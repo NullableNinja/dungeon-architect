@@ -4,6 +4,7 @@ import App from './App';
 import './styles.css';
 import './board.css';
 import './mobile.css';
+import './encounter.css';
 
 const root = document.getElementById('root');
 

@@ -8,6 +8,8 @@ import { monsterStats, lordAttack, entryDamage, poisonDamage } from './engine/mo
 
 import { Board, PaperArt, roomArtIndex } from './Board';
 import { MobileSheet } from './MobileSheet';
+import { BattleScene } from './BattleScene';
+import { IncidentReveal, IncidentResult } from './IncidentScene';
 
 type Speed = 1 | 2 | 4;
 
@@ -317,7 +319,7 @@ function IncidentOffer({ offer, incident, choose }: {
 }) {
   return (
     <section className="starter-choices" aria-label="Incident choices">
-      <p className="offer-description">{offer.description}</p>
+      {offer.kind === 'starter-build' ? <p className="offer-description">{offer.description}</p> : <IncidentReveal offer={offer} incident={incident}/>}
       <ul className={`room-offer ${offer.kind === 'construction' || offer.kind === 'starter-build' ? 'illustrated-offer' : ''}`} aria-label="Incident choices">
         {offer.options.map((option) => (
           <li className={`room-card ${option.id === 'skip' ? 'skip-card' : ''}`} key={option.id}>
@@ -453,12 +455,13 @@ export default function App() {
   const [saveRetry, setSaveRetry] = useState(0);
   const [moving, setMovingState] = useState(false);
   const setMoving = useCallback((value: boolean)=>setMovingState(value), []);
-  const [sheet, setSheet] = useState<'choices' | 'dungeon' | 'journal' | 'menu' | 'results' | null>(null);
+  const [sheet, setSheet] = useState<'choices' | 'dungeon' | 'journal' | 'menu' | 'results' | 'battle' | 'incident-result' | null>(null);
   const { quarter, view, paused, speed, error, recovery, savingDisabled, revision, playbackVersion } = game;
   const run = quarter?.run;
   const stage = quarter?.stage;
   const battle = quarter?.battle ?? null;
   const incident = run?.incident;
+  const battleId = battle?.id;
   const previewHeading = useRef<HTMLHeadingElement>(null);
   const startHeading = useRef<HTMLHeadingElement>(null);
   const seedField = useRef<HTMLInputElement>(null);
@@ -472,9 +475,11 @@ export default function App() {
     if (view !== 'run') { setSheet(null); return; }
     if (moving) { setSheet(null); return; }
     if (stage === 'starter' || stage === 'choice') setSheet('choices');
+    else if (stage === 'combat' || ((stage === 'review' || stage === 'complete') && battleId)) setSheet('battle');
+    else if (stage === 'review') setSheet('incident-result');
     else if (stage === 'complete') setSheet('results');
-    else setSheet(current => current === 'choices' || current === 'results' ? null : current);
-  }, [view, stage, incident, moving]);
+    else setSheet(current => current === 'choices' || current === 'results' || current === 'battle' || current === 'incident-result' ? null : current);
+  }, [view, stage, incident, moving, battleId]);
 
   // Persist accepted transitions before the next paint. A load alone never writes a save.
   // The entire immutable journal includes any changes React batches in the same render.
@@ -506,6 +511,18 @@ export default function App() {
     }, NORMAL_EVENT_MS / speed);
     return () => window.clearTimeout(timer);
   }, [view, stage, paused, speed, battle, incident, quarter, revision, playbackVersion]);
+
+  function togglePlayback() {
+    setGame(current => current.quarter?.stage === 'combat' ? {...current, paused:!current.paused, playbackVersion:current.playbackVersion+1}:current);
+  }
+  function changeSpeed(value: Speed) {
+    setGame(current => current.speed === value ? current : {...current,speed:value,playbackVersion:current.playbackVersion+1});
+  }
+  function closeBattle() {
+    // Closing an active theater is an explicit pause, never hidden playback.
+    setGame(current => current.quarter?.stage === 'combat' ? {...current,paused:true,playbackVersion:current.playbackVersion+1}:current);
+    setSheet(stage === 'complete' ? 'results' : null);
+  }
 
   function dispatch(command: QuarterCommand) {
     setGame((current) => transition(current, command));
@@ -670,17 +687,17 @@ export default function App() {
               : (stage === 'starter' || stage === 'choice') && pending ? (
                 <div className="action-caption"><strong>{pending.title}</strong><small>{pending.options.length} choices available</small></div>
               ) : (stage === 'ready' || playing) && hero ? (
-                <button type="button" className={`encounter-preview ${playing ? 'encounter-active' : ''}`} onClick={() => setSheet('journal')} aria-label="See encounter details">
+                <button type="button" className={`encounter-preview ${playing ? 'encounter-active' : ''}`} onClick={() => setSheet(playing ? 'battle' : 'journal')} aria-label={playing?'Open auto battle scene':'See encounter details'}>
                   <span className="hero-paper-token" data-class={hero.classId} aria-hidden="true"/>
                   <span className="preview-copy"><strong>{hero.name}</strong><small>{heroClass} · {personality} · Lv. {hero.level}</small>
                     {playing ? <small className="event-line" aria-live="off">{latestEvent?.message ?? 'Adventurer approaching…'}</small> : <small>{pending?.title}</small>}</span>
                   <span className="preview-hp"><b>{heroHp}/{hero.maxHp}</b><progress aria-label="Adventurer HP" value={heroHp} max={hero.maxHp}/></span>
                 </button>
               ) : stage === 'review' && latest ? (
-                <div className="action-caption review-flash" key={latest.incident}>
+                <button type="button" className="action-caption review-flash receipt-preview" key={latest.incident} onClick={()=>setSheet(battle ? 'battle' : 'incident-result')} aria-label="View incident result">
                   <strong>{latest.kind === 'elite-review' ? `Shift ${run.shift} complete` : 'Incident complete'}</strong>
                   <small>{latest.description}</small>
-                </div>
+                </button>
               ) : complete ? (
                 <div className="action-caption"><strong>{quarter.outcome === 'victory' ? 'Quarter won!' : quarter.outcome === 'defeat' ? 'Quarter lost' : 'Quarter abandoned'}</strong></div>
               ) : null}
@@ -689,16 +706,7 @@ export default function App() {
                 : stage === 'roll' ? <button className="roll-button" onClick={rollDice} type="button"><span aria-hidden="true">✦</span> Roll dice <span aria-hidden="true">✦</span></button>
                 : stage === 'starter' || stage === 'choice' ? <button className="primary-action" onClick={() => setSheet('choices')} type="button">{stage === 'starter' ? 'Choose your first room' : 'View choices'}</button>
                 : stage === 'ready' ? <button className="primary-action" disabled={path.length === 0} onClick={() => dispatch({ type:'start-battle',incident:run.incident })} type="button">Start encounter</button>
-                : playing ? <div className="playback-buttons">
-                    <button type="button" className="pause-button" aria-pressed={paused}
-                      onClick={() => setGame(current => current.quarter?.stage === 'combat' ? {...current,paused:!current.paused,playbackVersion:current.playbackVersion+1}:current)}>
-                      {paused ? '▶ Resume' : 'Ⅱ Pause'}
-                    </button>
-                    <div className="speed-controls" role="group" aria-label="Combat speed">
-                      {([1,2,4] as const).map(value => <button key={value} type="button" aria-pressed={speed===value}
-                        onClick={() => setGame(current => current.speed===value?current:{...current,speed:value,playbackVersion:current.playbackVersion+1})}>{value}×</button>)}
-                    </div>
-                  </div>
+                : playing ? <button className="primary-action" type="button" onClick={()=>setSheet('battle')}>Return to battle ›</button>
                 : stage === 'review' ? <button className="primary-action" onClick={() => dispatch({type:'next',incident:run.incident})} type="button">Next incident <span aria-hidden="true">›</span></button>
                 : complete ? <button className="primary-action" onClick={() => setSheet('results')} type="button">View results</button> : null}
             </div>
@@ -708,7 +716,12 @@ export default function App() {
             <button type="button" onClick={() => setSheet('journal')} disabled={moving}><PaperArt index={1}/><span>Journal</span></button>
             <button type="button" onClick={() => setSheet('menu')} disabled={moving}><PaperArt index={6}/><span>Run details</span></button>
           </nav>
-          {sheet && <MobileSheet key={sheet} title={sheet==='choices' ? (pending?.title ?? 'Choose') : sheet==='dungeon' ? 'Dungeon' : sheet==='journal' ? 'Incident journal' : sheet==='results' ? 'Quarter report' : 'Run details'} onClose={() => setSheet(null)}>
+          {sheet && <MobileSheet key={sheet} variant={sheet==='battle'?'theater':sheet==='incident-result'?'receipt':'sheet'}
+            title={sheet==='choices' ? (stage==='starter' ? (pending?.title ?? 'Choose') : 'New incident') : sheet==='battle' ? 'Auto battle' : sheet==='incident-result' ? 'Incident report' : sheet==='dungeon' ? 'Dungeon' : sheet==='journal' ? 'Incident journal' : sheet==='results' ? 'Quarter report' : 'Run details'}
+            onClose={sheet==='battle'?closeBattle:()=>setSheet(null)}>
+            {sheet==='battle' && battle && <><BattleScene run={run} battle={battle} paused={paused} speed={speed} onPause={togglePlayback} onSpeed={changeSpeed} onContinue={closeBattle}/>{storageNotice}</>}
+            {sheet==='incident-result' && <IncidentResult quarter={quarter} onContinue={()=>setSheet(null)}/>}
+
             {error && <p className="error-message" role="alert">{error}</p>}
             {sheet === 'choices' && pending && (stage === 'starter' || stage === 'choice') && <IncidentOffer offer={pending} incident={run.incident} choose={dispatch}/>}
             {sheet === 'dungeon' && (stage === 'starter' ? <p>Choose your first room to open the dungeon.</p> : <>
