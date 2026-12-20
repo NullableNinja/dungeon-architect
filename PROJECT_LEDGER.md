@@ -49,6 +49,7 @@ Approved direction = explicit user endorsement or clear agreement. Working defau
 | DEC-024 | APPROVED DIRECTION | Original layered, shaded papercraft visual language for HQ and the modular dungeon; concept references in [visual design](docs/09_VISUAL_AND_NAVIGATION.md). Earlier pixel/painted direction rejected; final UI and production asset specifications still open. |
 | DEC-025 | APPROVED DIRECTION | HQ launches with prominent Play/Resume and accessible offline revenue claim when unlocked; Marketplace is a primary destination for selling recovered dungeon loot and purchasing goods. Staged unlocks; no permanent economy or full hub in P00. |
 | DEC-027 | APPROVED DIRECTION | Board-first paper dungeon, visible dice and pawn movement, illustrated room selections; Tommy approved the concept and authorized the P00-B experiment. Exact tile schedule, die probabilities, and supply fallback are provisional. |
+| DEC-028 | APPROVED DIRECTION | More native mobile app feel: contained portrait board, persistent primary controls and tool dock, contextual sheets, tactile effects. Tommy requested mobile and animation polish; no gameplay or save-rule changes. |
 | DEC-026 | PROPOSED | ChatGPT/Codex leads narrative design and script writing, Claude owns runtime/dialogue integration, Tommy approves canon and copy. Narrative author assignment awaits Tommy's confirmation; code ownership unchanged. |
 
 Use stable IDs for new decisions; amend rationale with a new revision rather than deleting history. Do not apply future features simply because their concept was welcomed.
@@ -80,6 +81,7 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 | P00-05 (combat partial) | Codex independent QA agent | codex/p00-02-combat-slice | tests/combat-slice.test.ts | 2026-12-20 | 36 independently authored new tests passed, 52 total; full director/persistence/browser tests remain gated. No implementation edits. |
 | P00-03 | Codex modifiers / director / UI agents; coordinator | codex/p00-03-quarter | src/engine/state.ts, layout.ts, combat.ts, modifiers.ts; quarter.ts; App.tsx/styles.css | 2026-12-20 | [Contract](docs/12_P00_QUARTER_CONTRACT.md), seeded choices/full 15-slot flow implemented; fixture victories/defeat and 60 heuristic simulated quarters; build passed; review/merge pending |
 | P00-04 | Codex persistence agent | codex/p00-03-quarter | src/engine/save.ts | 2026-12-20 | Versioned replay envelope implemented; 1,432 exact round-trips/50 seeds; local UI autosave and recovery wired; browser reload pending |
+| P00-UX (board polish) | Codex | codex/p00-board-playtest | UI-only App.tsx, Board.tsx, MobileSheet.tsx, mobile.css, main.tsx, index.html | 2026-12-20 | Presentation implementation tested; browser smoke pending; no engine/save changes |
 | P00-05 (quarter/save partial) | Codex independent QA agent | codex/p00-03-quarter | tests/quarter.test.ts, tests/save.test.ts | 2026-12-20 | 59 new independent tests pass; 111 total; exact champion win/loss and save/replay; T07/T08 not accepted |
 
 ## Milestone checklist (do not execute all at once)
@@ -264,5 +266,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Current Pages artifact `af3f2192e8627648799cf36e1583c489f95e7ec1`, exact tree `79b7e442fa291f5df94f2412754d9f90d7af4f41`, pinned source `54a62a1cb44a20d308d25ae98c0951c6251a1aec`, PR #5. Pages workflow 50674135301 success. Verified versioned live link https://nullableninja.github.io/dungeon-architect/?v=af3f2192 (use version query if CDN shows old build).
 - Actual browser: corrected CSS loaded and cream-on-purple header visible; earlier board save resumed exactly at incident 3, rolled 6 to Raid, core 40/40 and 33g. Raid victory →41g; next roll 1 to Mystery, mandatory construction offer displayed; chose 12g Spike Corridor, actual board expanded to two rooms, 29g. Reload and resume preserved exact roll, gold, review and layout. [Work log](worklogs/codex/20261220-p00-board-final-live-001.md).
 - 115/115 automated tests; desktop live smoke verified; owner playtest, responsive/physical device QA, balance and final art remain gated. Source on PR #5, no merge, previous deployed versions recoverable.
+
+<!-- change: 20261220-p00-mobile-shell-001 -->
+### 20261220-p00-mobile-shell-001 — portrait mobile app shell and effects
+- Tommy requested a more mobile-app-like presentation and animation/effects. Codex claims UI-only paths on PR #5 `codex/p00-board-playtest` (parent `8a1be6616081db915f5fc34877fe3892cd3fcf00`). Existing board, seeded encounters, automated combat and v2 saves unchanged; no future feature expansion.
+- Portrait layout with top HUD/incident tracker, board as primary play surface, one thumb-friendly primary control, real dungeon/journal/run tools on bottom dock, and dismissible native bottom sheets for choices and details. Home Play/Resume and optional seed settings. State-driven gold/HP feedback, combat hit effects, dice landing spark, room pop and sheet transitions; respects reduced motion.
+- Fresh TypeScript/Vite build and 115/115 regression tests passed. Browser layout/interactions pending deployment; mobile physical device and native packaging remain pending. [Work log](worklogs/codex/20261220-p00-mobile-shell-001.md).
+- Next: publish isolated Pages artifact and verify, then Tommy playtest. No merge or commercial release.
 
 <!-- append new entries below -->

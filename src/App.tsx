@@ -7,6 +7,7 @@ import { BOARD_SAVE_KEY, loadQuarter, saveQuarter, clearQuarter } from './engine
 import { monsterStats, lordAttack, entryDamage, poisonDamage } from './engine/modifiers';
 
 import { Board, PaperArt, roomArtIndex } from './Board';
+import { MobileSheet } from './MobileSheet';
 
 type Speed = 1 | 2 | 4;
 
@@ -315,11 +316,7 @@ function IncidentOffer({ offer, incident, choose }: {
   choose: (command: QuarterCommand) => void;
 }) {
   return (
-    <section className="starter-choices" aria-labelledby="offer-title">
-      <div className="offer-heading">
-        <h2 id="offer-title">{offer.title}</h2>
-        <span className="offer-tag">{offerLabels[offer.kind]}</span>
-      </div>
+    <section className="starter-choices" aria-label="Incident choices">
       <p className="offer-description">{offer.description}</p>
       <ul className={`room-offer ${offer.kind === 'construction' || offer.kind === 'starter-build' ? 'illustrated-offer' : ''}`} aria-label="Incident choices">
         {offer.options.map((option) => (
@@ -456,7 +453,7 @@ export default function App() {
   const [saveRetry, setSaveRetry] = useState(0);
   const [moving, setMovingState] = useState(false);
   const setMoving = useCallback((value: boolean)=>setMovingState(value), []);
-  const inspector = useRef<HTMLDetailsElement>(null);
+  const [sheet, setSheet] = useState<'choices' | 'dungeon' | 'journal' | 'menu' | 'results' | null>(null);
   const { quarter, view, paused, speed, error, recovery, savingDisabled, revision, playbackVersion } = game;
   const run = quarter?.run;
   const stage = quarter?.stage;
@@ -469,9 +466,15 @@ export default function App() {
   useEffect(() => {
     if (view === 'run') previewHeading.current?.focus({preventScroll:true});
     else startHeading.current?.focus();
-  }, [view, stage, incident]);
+  }, [view]);
 
-  useEffect(() => { if (view === 'run') window.scrollTo({top:0, behavior:'instant'}); }, [view, incident]);
+  useEffect(() => {
+    if (view !== 'run') { setSheet(null); return; }
+    if (moving) { setSheet(null); return; }
+    if (stage === 'starter' || stage === 'choice') setSheet('choices');
+    else if (stage === 'complete') setSheet('results');
+    else setSheet(current => current === 'choices' || current === 'results' ? null : current);
+  }, [view, stage, incident, moving]);
 
   // Persist accepted transitions before the next paint. A load alone never writes a save.
   // The entire immutable journal includes any changes React batches in the same render.
@@ -550,6 +553,8 @@ export default function App() {
 
   function returnToStart() {
     setMoving(false);
+    setSheet(null);
+    setSeedInput('');
     setGame((current) => ({ ...current, view: 'home', paused: true, error: null, playbackVersion: current.playbackVersion + 1 }));
   }
 
@@ -589,164 +594,154 @@ export default function App() {
     </div>
   ) : null;
 
-  return (
-    <main className="app-shell">
-      <header className="app-header">
-        <span className="app-name">Dungeon Architect</span>
-        <span className="build-label">Board playtest</span>
-      </header>
+  const latest = quarter?.history.at(-1);
+  const latestEvent = battle && battle.cursor > 0 ? battle.events[battle.cursor - 1] : undefined;
+  const heroClass = hero ? CONTENT.classes.find(item => item.id === hero.classId)?.name : undefined;
+  const personality = hero ? CONTENT.personalities.find(item => item.id === hero.personalityId)?.name : undefined;
+  const heroHp = snapshot?.heroHp ?? hero?.hp ?? 0;
 
+  return (
+    <main className={`app-shell mobile-app ${view === 'run' ? 'app-in-run' : 'app-home'}`}>
       {view === 'home' || !run || !quarter ? (
-        <section className="start-paper" aria-labelledby="start-title">
-          <div className="paper-crest" aria-hidden="true">
-            <span className="crest-tower" />
-            <span className="crest-gate" />
-            <span className="crest-pennant" />
+        <section className="start-paper app-home-screen" aria-labelledby="start-title">
+          <div className="home-scene">
+            <div className="home-castle" aria-hidden="true"/>
+            <div className="home-stars" aria-hidden="true">✦ <span>✧</span> ✦</div>
+            <h1 id="start-title" ref={startHeading} tabIndex={-1}>DUNGEON<br/>ARCHITECT</h1>
+            <PaperArt index={11} className="home-king"/>
+            <div className="home-ribbon">{CONTENT.region.name}</div>
           </div>
-          <h1 id="start-title" ref={startHeading} tabIndex={-1}>Open your dungeon</h1>
-          <PaperArt index={11} className="home-king"/>
-          <p className="description">Roll the dice, build a dungeon and survive a quarter of {CONTENT.rules.incidentCount} incidents in the {CONTENT.region.name}.</p>
-          {storageNotice}
-          {quarter && (
-            <div className="saved-quarter">
-              <h2>{complete ? 'Last quarter' : savingDisabled || saveError ? 'Current session' : 'Saved quarter'}</h2>
-              <p>Incident {run?.incident}/{CONTENT.rules.incidentCount} · Shift {run?.shift}/{totalShifts}</p>
-              <p className="saved-seed"><code>{run?.seed}</code></p>
-              <button type="button" className="primary-action" onClick={resumeQuarter}>
-                {complete ? 'View results' : 'Resume quarter'}
-              </button>
-              {stage === 'combat' && <p className="field-hint">Combat resumes paused at the recorded event.</p>}
-            </div>
-          )}
-          {recovery && (
-            <div className="recovery-panel" role="alert">
-              <h2>Saved progress needs attention</h2>
-              <p>{recovery}</p>
-              <p>The existing save has not been overwritten. Retry loading or explicitly discard it before starting a new saved quarter.</p>
-              <button type="button" className="secondary-action" onClick={retryLoad}>Retry loading</button>
-              <button type="button" className="secondary-action destructive-action" onClick={discardSave}>Discard unreadable save</button>
-            </div>
-          )}
-          <form className="start-form" onSubmit={handlePlay}>
-            <label htmlFor="seed">Seed <span className="optional">(optional)</span></label>
-            <input
-              ref={seedField}
-              id="seed"
-              type="text"
-              maxLength={128}
-              value={seedInput}
-              onChange={(event) => setSeedInput(event.target.value)}
-              placeholder="Generate a new seed"
-              aria-describedby="seed-hint"
-              autoComplete="off"
-              autoCapitalize="none"
-              spellCheck={false}
-            />
-            <p className="field-hint" id="seed-hint">Enter the same seed to begin the same seeded quarter. Your choices determine its result.</p>
-            <button type="submit" className="primary-action" disabled={!!recovery}>{quarter ? 'Play new quarter' : 'Play'}</button>
+          <div className="home-controls">
+            {storageNotice}
+            {quarter && (
+              <div className="home-resume">
+                <span>{complete ? 'Last quarter' : 'Saved quarter'}</span>
+                <strong>Incident {run?.incident}/{CONTENT.rules.incidentCount} · Shift {run?.shift}/{totalShifts}</strong>
+                <progress aria-label="Quarter progress" max={CONTENT.rules.incidentCount} value={quarter.history.length}/>
+                <button type="button" className="primary-action home-play" onClick={resumeQuarter}>{complete ? 'View results' : 'Resume quarter'}</button>
+              </div>
+            )}
             {recovery && (
-              <button type="button" className="secondary-action"
-                onClick={() => {
-                  if (window.confirm('Play an unsaved quarter without changing your unreadable saved data? Closing or refreshing will lose this session.')) startFromInput(true);
-                }}>Play without saving</button>
+              <div className="recovery-panel" role="alert">
+                <h2>Saved progress needs attention</h2><p>{recovery}</p>
+                <p>The existing save has not been overwritten.</p>
+                <button type="button" className="secondary-action" onClick={retryLoad}>Retry loading</button>
+                <button type="button" className="secondary-action destructive-action" onClick={discardSave}>Discard unreadable save</button>
+              </div>
             )}
-            {seedInput && (
-              <button type="button" className="secondary-action" onClick={() => {
-                setSeedInput('');
-                seedField.current?.focus();
-              }}>Clear seed</button>
-            )}
-          </form>
-          <p className="prototype-note">A {CONTENT.rules.incidentCount}-incident prototype with local saves. Your quarter is saved in this browser after each accepted action when storage is available.</p>
-          {error && <p className="error-message" role="alert">{error}</p>}
+            <form className="start-form" onSubmit={handlePlay}>
+              <button type="submit" className={quarter ? 'secondary-action new-quarter' : 'primary-action home-play'} disabled={!!recovery}>
+                {quarter ? 'New quarter' : '▶  Play'}
+              </button>
+              {recovery && <button type="button" className="secondary-action" onClick={() => {
+                if (window.confirm('Play an unsaved quarter without changing your unreadable saved data? Closing or refreshing will lose this session.')) startFromInput(true);
+              }}>Play without saving</button>}
+              <details className="home-settings">
+                <summary>Run settings</summary>
+                <label htmlFor="seed">Seed (optional)</label>
+                <input ref={seedField} id="seed" type="text" maxLength={128} value={seedInput}
+                  onChange={event => setSeedInput(event.target.value)} placeholder="Generate a new seed"
+                  aria-describedby="seed-hint" autoComplete="off" autoCapitalize="none" spellCheck={false}/>
+                <p className="field-hint" id="seed-hint">Same seed, same starting quarter. Your choices determine the result.</p>
+                {seedInput && <button type="button" className="secondary-action" onClick={() => {setSeedInput(''); seedField.current?.focus();}}>Clear seed</button>}
+              </details>
+            </form>
+            <div className="home-footnote">15 incidents · Saved on this device</div>
+            {error && <p className="error-message" role="alert">{error}</p>}
+          </div>
         </section>
       ) : (
-        <section className="run-paper" aria-labelledby="run-title">
-          <button type="button" className="text-action" onClick={returnToStart}>← Return to start</button>
-          <h1 id="run-title" ref={previewHeading} tabIndex={-1}>{CONTENT.region.name}</h1>
-          <div className="run-seed">
-            <span>Seed</span>
-            <code>{run.seed}</code>
-          </div>
-          {storageNotice}
-          <Board quarter={quarter} snapshot={snapshot} moving={moving} setMoving={setMoving} onRoll={rollDice}
-            onInspect={()=>{if(inspector.current){inspector.current.open=true; inspector.current.scrollIntoView({behavior:'smooth',block:'nearest'});}}}/>
-          {moving ? <p className="rolling-status" role="status">Moving the dungeon lord…</p> : <div className="board-actions">
-          {(stage === 'starter' || stage === 'choice') && pending && (
-            <IncidentOffer offer={pending} incident={run.incident} choose={dispatch} />
-          )}
-          {stage === 'ready' && pending && (
-            <section className="ready-paper" aria-labelledby="ready-title">
-              <div className="offer-heading">
-                <h2 id="ready-title">{pending.title}</h2><span className="offer-tag">{offerLabels[pending.kind]}</span>
-              </div>
-              <p className="offer-description">{pending.description}</p>
-            </section>
-          )}
-          {complete && <QuarterSummary quarter={quarter} />}
-          {hero && <HeroCard hero={hero} snapshot={snapshot} current={battle !== null} kind={battle?.kind ?? pending?.battleKind} />}
-          {battle && <EncounterReport battle={battle} run={run} settled={!playing} />}
-          {stage === 'review' && <Review quarter={quarter} />}
-
-          {(stage === 'ready' || stage === 'combat' || stage === 'review' || complete) && (
-            <div className="command-bar">
-              {error && <p className="error-message command-error" role="alert">{error}</p>}
-              {(savingDisabled || saveError) && <p className="save-indicator">Progress may not be saved.</p>}
-              {stage === 'ready' ? (
-                <button type="button" className="primary-action" disabled={path.length === 0}
-                  onClick={() => dispatch({ type: 'start-battle', incident: run.incident })}>Start encounter</button>
-              ) : playing ? (
-                <div className="playback-controls">
-                  <div className="playback-status" role="status">{paused ? 'Combat paused' : `Combat active · ${speed}×`}</div>
-                  <div className="playback-buttons">
+        <section className="run-paper app-run-screen" aria-labelledby="run-title">
+          <header className="run-toolbar">
+            <button className="toolbar-button" type="button" aria-label="Return to start" onClick={returnToStart}>‹</button>
+            <div className="toolbar-heading">
+              <h1 id="run-title" ref={previewHeading} tabIndex={-1}>{CONTENT.region.name}</h1>
+              <span className="shift-track" aria-label={`${quarter.history.length} of ${CONTENT.rules.incidentCount} incidents completed`}>
+                {Array.from({length: CONTENT.rules.incidentCount}, (_, index) => <i key={index} className={index < quarter.history.length ? 'shift-done' : index + 1 === run.incident ? 'shift-current' : ''} />)}
+              </span>
+            </div>
+            <button className="toolbar-button" type="button" aria-label="Run menu" onClick={() => setSheet('menu')} disabled={moving}>⋯</button>
+          </header>
+          <Board quarter={quarter} snapshot={snapshot} moving={moving} setMoving={setMoving}/>
+          <div className={`app-actions stage-${stage}`}>
+            {storageNotice}
+            {error && <p className="error-message command-error" role="alert">{error}</p>}
+            {moving ? <div className="action-caption"><strong>Moving your dungeon lord…</strong></div>
+              : (stage === 'starter' || stage === 'choice') && pending ? (
+                <div className="action-caption"><strong>{pending.title}</strong><small>{pending.options.length} choices available</small></div>
+              ) : stage === 'roll' ? (
+                <div className="action-caption"><strong>Roll to discover your next incident</strong></div>
+              ) : (stage === 'ready' || playing) && hero ? (
+                <button type="button" className={`encounter-preview ${playing ? 'encounter-active' : ''}`} onClick={() => setSheet('journal')} aria-label="See encounter details">
+                  <span className="hero-paper-token" data-class={hero.classId} aria-hidden="true"/>
+                  <span className="preview-copy"><strong>{hero.name}</strong><small>{heroClass} · {personality} · Lv. {hero.level}</small>
+                    {playing ? <small className="event-line" aria-live="off">{latestEvent?.message ?? 'Adventurer approaching…'}</small> : <small>{pending?.title}</small>}</span>
+                  <span className="preview-hp"><b>{heroHp}/{hero.maxHp}</b><progress aria-label="Adventurer HP" value={heroHp} max={hero.maxHp}/></span>
+                </button>
+              ) : stage === 'review' && latest ? (
+                <div className="action-caption review-flash" key={latest.incident}>
+                  <strong>{latest.kind === 'elite-review' ? `Shift ${run.shift} complete` : 'Incident complete'}</strong>
+                  <small>{latest.description}</small>
+                </div>
+              ) : complete ? (
+                <div className="action-caption"><strong>{quarter.outcome === 'victory' ? 'Quarter won!' : quarter.outcome === 'defeat' ? 'Quarter lost' : 'Quarter abandoned'}</strong></div>
+              ) : null}
+            <div className="app-primary-controls">
+              {moving ? <button className="roll-button" disabled type="button">Rolling…</button>
+                : stage === 'roll' ? <button className="roll-button" onClick={rollDice} type="button"><span aria-hidden="true">✦</span> Roll dice <span aria-hidden="true">✦</span></button>
+                : stage === 'starter' || stage === 'choice' ? <button className="primary-action" onClick={() => setSheet('choices')} type="button">{stage === 'starter' ? 'Choose your first room' : 'View choices'}</button>
+                : stage === 'ready' ? <button className="primary-action" disabled={path.length === 0} onClick={() => dispatch({ type:'start-battle',incident:run.incident })} type="button">Start encounter</button>
+                : playing ? <div className="playback-buttons">
                     <button type="button" className="pause-button" aria-pressed={paused}
-                      onClick={() => setGame((current) => current.quarter?.stage === 'combat'
-                        ? { ...current, paused: !current.paused, playbackVersion: current.playbackVersion + 1 } : current)}>{paused ? 'Resume combat' : 'Pause'}</button>
+                      onClick={() => setGame(current => current.quarter?.stage === 'combat' ? {...current,paused:!current.paused,playbackVersion:current.playbackVersion+1}:current)}>
+                      {paused ? '▶ Resume' : 'Ⅱ Pause'}
+                    </button>
                     <div className="speed-controls" role="group" aria-label="Combat speed">
-                      {([1, 2, 4] as const).map((value) => (
-                        <button key={value} type="button" aria-pressed={speed === value}
-                          onClick={() => setGame((current) => current.speed === value ? current :
-                            { ...current, speed: value, playbackVersion: current.playbackVersion + 1 })}>{value}×</button>
-                      ))}
+                      {([1,2,4] as const).map(value => <button key={value} type="button" aria-pressed={speed===value}
+                        onClick={() => setGame(current => current.speed===value?current:{...current,speed:value,playbackVersion:current.playbackVersion+1})}>{value}×</button>)}
                     </div>
                   </div>
-                </div>
-              ) : stage === 'review' ? (
-                <button type="button" className="primary-action"
-                  onClick={() => dispatch({ type: 'next', incident: run.incident })}>Continue to next incident</button>
-              ) : complete ? (
-                <div className="run-actions">
-                  <button type="button" className="primary-action" onClick={() => start(run.seed)}>Retry same seed</button>
-                  <button type="button" className="secondary-action" onClick={() => {
-                    try { start(freshSeed()); }
-                    catch (cause) { setGame((current) => ({ ...current, error: errorMessage(cause) })); }
-                  }}>Try a new seed</button>
-                </div>
-              ) : null}
+                : stage === 'review' ? <button className="primary-action" onClick={() => dispatch({type:'next',incident:run.incident})} type="button">Next incident <span aria-hidden="true">›</span></button>
+                : complete ? <button className="primary-action" onClick={() => setSheet('results')} type="button">View results</button> : null}
             </div>
-          )}
-
-          <details className="panel-details dungeon-inspector" ref={inspector}>
-            <summary>Inspect dungeon · {path.length}/{CONTENT.rules.pathSlots} rooms</summary>
-            {stage === 'starter' ? <p className="field-hint">Choose your free starting room to open the dungeon.</p> : <>
-              <DungeonPath run={run} path={path} snapshot={playing ? snapshot : undefined}
-                planning={planning} dispatch={dispatch} />
-              <PlanningTools run={run} path={path} snapshot={playing ? snapshot : undefined}
-                planning={planning} dispatch={dispatch} />
+          </div>
+          <nav className="game-dock" aria-label="Dungeon tools">
+            <button type="button" onClick={() => setSheet('dungeon')} disabled={moving}><PaperArt index={13}/><span>Dungeon</span><small>{path.length}/{CONTENT.rules.pathSlots}</small></button>
+            <button type="button" onClick={() => setSheet('journal')} disabled={moving}><PaperArt index={1}/><span>Journal</span></button>
+            <button type="button" onClick={() => setSheet('menu')} disabled={moving}><PaperArt index={6}/><span>Run details</span></button>
+          </nav>
+          {sheet && <MobileSheet key={sheet} title={sheet==='choices' ? (pending?.title ?? 'Choose') : sheet==='dungeon' ? 'Dungeon' : sheet==='journal' ? 'Incident journal' : sheet==='results' ? 'Quarter report' : 'Run details'} onClose={() => setSheet(null)}>
+            {error && <p className="error-message" role="alert">{error}</p>}
+            {sheet === 'choices' && pending && (stage === 'starter' || stage === 'choice') && <IncidentOffer offer={pending} incident={run.incident} choose={dispatch}/>}
+            {sheet === 'dungeon' && (stage === 'starter' ? <p>Choose your first room to open the dungeon.</p> : <>
+              <DungeonPath run={run} path={path} snapshot={playing?snapshot:undefined} planning={planning} dispatch={dispatch}/>
+              <PlanningTools run={run} path={path} snapshot={playing?snapshot:undefined} planning={planning} dispatch={dispatch}/>
+            </>)}
+            {sheet === 'journal' && <>
+              {hero && <HeroCard hero={hero} snapshot={snapshot} current={battle !== null} kind={battle?.kind ?? pending?.battleKind}/>}
+              {battle && <EncounterReport battle={battle} run={run} settled={!playing}/>}
+              {stage==='review' && <Review quarter={quarter}/>}
+              <IncidentHistory quarter={quarter}/>
             </>}
-          </details>
-
-          <AcquiredUpgrades run={run} />
-          <IncidentHistory quarter={quarter} />
-          {!complete && (
-            <button type="button" className="text-action abandon-action" onClick={() => {
-              if (window.confirm('Abandon this quarter and end the run? You cannot continue it after abandoning.')) {
-                dispatch({ type: 'abandon', incident: run.incident });
-              }
-            }}>Abandon quarter</button>
-          )}
-          {(stage === 'starter' || stage === 'choice' || stage === 'roll') && error && <p className="error-message command-error" role="alert">{error}</p>}
-          </div>}
+            {sheet === 'menu' && <>
+              <div className="run-information">
+                <h3>Shift {run.shift}/{totalShifts}</h3>
+                <p>Seed: <code>{run.seed}</code></p>
+                <p>{savingDisabled || saveError ? 'Progress may not be saved.' : 'Progress is saved locally.'}</p>
+              </div>
+              <AcquiredUpgrades run={run}/>
+              <button type="button" className="secondary-action" onClick={returnToStart}>Return to start</button>
+              {!complete && <button type="button" className="secondary-action destructive-action" onClick={()=>{
+                if(window.confirm('Abandon this quarter and end the run? You cannot continue it after abandoning.')) dispatch({type:'abandon',incident:run.incident});
+              }}>Abandon quarter</button>}
+            </>}
+            {sheet === 'results' && complete && <>
+              <QuarterSummary quarter={quarter}/>
+              <button type="button" className="primary-action" onClick={()=>start(run.seed)}>Retry same seed</button>
+              <button type="button" className="secondary-action" onClick={()=>{try{start(freshSeed())}catch(cause){setGame(current=>({...current,error:errorMessage(cause)}))}}}>Try a new seed</button>
+              <button type="button" className="secondary-action" onClick={returnToStart}>Return to start</button>
+            </>}
+          </MobileSheet>}
         </section>
       )}
     </main>
