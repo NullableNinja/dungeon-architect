@@ -9,9 +9,9 @@
 | Track | Lead | Status | Next action |
 |---|---|---|---|
 | Product & approval | Tommy | Direction agreed | Review the integrated prototype with Claude; approve prototype assumptions via play |
-| Architecture & independent QA | Codex | READY FOR REVIEW (quarter code) | 111 passing tests (59 new); live desktop start, battle, pause/resume, refresh and settlement smoke passed; full viewport/mobile, diagnostics remain gated |
-| Implementation & integration | Claude | Ready for full quarter handoff upon usage reset | Review stacked PRs #1 → #3 → #4; reconcile art PR #2 and ledger; resume integration/browser QA; no overlap |
-| Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; GitHub Pages P00 playtest LIVE: https://nullableninja.github.io/dungeon-architect/ · pinned artifact 928a1585749d740478003a84d8d572fdddbbbc25 |
+| Architecture & independent QA | Codex | READY FOR REVIEW (quarter code) | 115 passing tests across original and board modes; live desktop dice, room build, battle, refresh and settlement smoke passed; full viewport/mobile, diagnostics remain gated |
+| Implementation & integration | Claude | Ready for full quarter handoff upon usage reset | Review stacked PRs #1 → #3 → #4 → #5 (board); reconcile art PR #2 and ledger; resume integration/browser QA; no overlap |
+| Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; GitHub Pages P00 playtest LIVE: https://nullableninja.github.io/dungeon-architect/ · pinned board artifact af3f2192e8627648799cf36e1583c489f95e7ec1 |
 | Art / commercial | Tommy | Art direction approved in principle; production deferred | Papercraft reference concepts captured; graybox first; final assets and public preview gates later |
 | Narrative / game script | Proposed: ChatGPT | OPEN — Tommy to confirm author ownership | Narrative/writing brief proposed; Claude owns integration; Tommy final creative approval |
 
@@ -253,5 +253,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - First board artifact `c0f47a408cbc1424ed2a61982e43cef3d915cd57`, Pages workflow 50673748608 success; tested actual live site at versioned URL. Seed board-playtest-001: choose Goblin Barracks; roll 2 to position 3/Build, scheduled raid override; reload/resume exactly; battle 21/21 at 4×, gold 25→33, core 40/40; incident 3 roll 6 to position 9/Raid, natural raid offer. No prior save overwrite.
 - Render check discovered stylesheet precedence overriding dark header text and original panel padding. Corrected CSS import order, header/action contrast, tile art size and paper layering, no engine changes. Fresh TypeScript, Vite build and 115 tests all passed before the corrected artifact. [Work log](worklogs/codex/20261220-p00-board-polish-001.md).
 - Remaining: verify corrected live render; Tommy playtest; physical device QA and final balance/art acceptance remain open. PR #5 review pending; previous artifacts retained, main unchanged.
+
+<!-- change: 20261220-p00-board-polished-pages-001 -->
+### 20261220-p00-board-polished-pages-001 — publish corrected board visual build
+- Artifact source `54a62a1cb44a20d308d25ae98c0951c6251a1aec`, verified tree `263fe7fddd96f350d084ba8d3d08021739a1790c`, previous board artifact `c0f47a408cbc1424ed2a61982e43cef3d915cd57` reachable as parent. Only visual polish/CSS cascade since tested board gameplay. 115 tests pass. Existing local board saves retained.
+- [Work log](worklogs/codex/20261220-p00-board-polished-pages-001.md). Verify live rendered revision after deployment. No main merge or production release.
+
+<!-- change: 20261220-p00-board-final-live-001 -->
+### 20261220-p00-board-final-live-001 — polished playable board verified on Pages
+- Current Pages artifact `af3f2192e8627648799cf36e1583c489f95e7ec1`, exact tree `79b7e442fa291f5df94f2412754d9f90d7af4f41`, pinned source `54a62a1cb44a20d308d25ae98c0951c6251a1aec`, PR #5. Pages workflow 50674135301 success. Verified versioned live link https://nullableninja.github.io/dungeon-architect/?v=af3f2192 (use version query if CDN shows old build).
+- Actual browser: corrected CSS loaded and cream-on-purple header visible; earlier board save resumed exactly at incident 3, rolled 6 to Raid, core 40/40 and 33g. Raid victory →41g; next roll 1 to Mystery, mandatory construction offer displayed; chose 12g Spike Corridor, actual board expanded to two rooms, 29g. Reload and resume preserved exact roll, gold, review and layout. [Work log](worklogs/codex/20261220-p00-board-final-live-001.md).
+- 115/115 automated tests; desktop live smoke verified; owner playtest, responsive/physical device QA, balance and final art remain gated. Source on PR #5, no merge, previous deployed versions recoverable.
 
 <!-- append new entries below -->
