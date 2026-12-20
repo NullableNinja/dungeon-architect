@@ -1,16 +1,16 @@
 # Dungeon Architect — living project ledger
 
 **Baseline:** v0.2 · 2026-12-19 (America/Chicago) · **Product owner:** Tommy
-**Current gate:** P00 / single-encounter combat sandbox ready for review · **Game code:** stacked implementation PR #3; foundation and art PRs still separate; full playable quarter not complete · **Public playable release:** not authorized
+**Current gate:** P00 / full quarter implementation ready for integration review · **Game code:** stacked implementation PR #4 on #3 on #1; separate art PR #2; browser and Tommy playtest gates open · **Public playable release:** not authorized
 **Canonical:** this file is the authoritative project status, decision register, scope, task ownership and revision history. Detailed specifications are linked below. Update this file on EVERY commit with the contributor's work log. Earlier GDD and chat examples are historical if inconsistent with the approved decisions here.
 
 ## Quick status
 
 | Track | Lead | Status | Next action |
 |---|---|---|---|
-| Product & approval | Tommy | Direction agreed | Create repo, import package, assign first tasks; approve prototype assumptions via play |
-| Architecture & independent QA | Codex | READY FOR REVIEW (combat sandbox only) | 52 passing tests (36 new), 300 deterministic encounter replays independently sampled; browser executable unavailable; director and saves remain gated |
-| Implementation & integration | Claude | Ready for foundation + combat handoff upon usage reset | Review stacked PR #3 and foundation PR #1; reconcile art PR #2; coordinate P00-03 after reviewing interfaces; no overlap |
+| Product & approval | Tommy | Direction agreed | Review the integrated prototype with Claude; approve prototype assumptions via play |
+| Architecture & independent QA | Codex | READY FOR REVIEW (quarter code) | 111 passing tests (59 new); 60 heuristic quarter simulations + 1,432 exact save round-trips; browser reload/mobile and diagnostics remain gated |
+| Implementation & integration | Claude | Ready for full quarter handoff upon usage reset | Review stacked PRs #1 → #3 → #4; reconcile art PR #2 and ledger; resume integration/browser QA; no overlap |
 | Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; preview deployment not configured |
 | Art / commercial | Tommy | Art direction approved in principle; production deferred | Papercraft reference concepts captured; graybox first; final assets and public preview gates later |
 | Narrative / game script | Proposed: ChatGPT | OPEN — Tommy to confirm author ownership | Narrative/writing brief proposed; Claude owns integration; Tommy final creative approval |
@@ -61,9 +61,9 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 | [x] | P00-00 | Tommy / ChatGPT | VERIFIED | — | Repo and main confirmed, push permission verified; package import commit + audit receipts |
 | [ ] | P00-01 | Codex coordinated agents (Tommy kickoff) | READY FOR REVIEW | 00 | Minimal Vite/TS build + headless engine contract + schema + seeded RNG, responsive starting screen; build/test logs |
 | [ ] | P00-02 | Codex coordinated agents (Tommy reassignment while Claude unavailable) | READY FOR REVIEW — single encounter sandbox; browser QA pending | 01 (stacked PR #1; review pending) | Room model, placement, generated heroes, auto combat, KO/core rules, 3 speeds; deterministic fixture |
-| [ ] | P00-03 | Codex coordinated agents (Tommy continuation) | CLAIMED — full quarter | 02 (stacked PR #3, review pending) | 15 incidents, offers, events, champion, victory/loss/restart; seed and complete-run replay |
-| [ ] | P00-04 | Codex save agent (Tommy continuation) | CLAIMED — replay-based save | 01–03 (coordinated interface) | Save/resume including offers/combat/checkpoint, version/read errors, no rerolls/dupes; browser reload and same-state test |
-| [ ] | P00-05 | Codex independent test agent | IN PROGRESS (52 total fixtures pass; full-run QA gated) | 01–02 contracts available on stacked branches | Independent engine fixtures, deterministic replay and diagnostic inspector, edge cases; no overlapping feature files |
+| [ ] | P00-03 | Codex coordinated agents (Tommy continuation) | READY FOR REVIEW — full quarter engine + UI; browser QA pending | 02 (stacked PR #3, review pending) | 15 incidents, offers, events, champion, victory/loss/restart; seed and complete-run replay |
+| [ ] | P00-04 | Codex save agent (Tommy continuation) | READY FOR REVIEW — exact replay save/load tested in engine; browser reload pending | 01–03 (coordinated interface) | Save/resume including offers/combat/checkpoint, version/read errors, no rerolls/dupes; browser reload and same-state test |
+| [ ] | P00-05 | Codex independent test agent | IN PROGRESS (111 tests pass; diagnostic inspector and browser QA gated) | 01–02 contracts available on stacked branches | Independent engine fixtures, deterministic replay and diagnostic inspector, edge cases; no overlapping feature files |
 | [ ] | P00-06 | Codex | TODO | 02–04 | Manual browser + viewport QA, actual test receipt, bugs by seed/screenshot; independently inspect evidence |
 | [ ] | P00-07 | Tommy + Claude | TODO | 01–06 | Tommy can play, win/lose/replay/resume; clear interaction/placement choices; documented session length and feedback |
 | [ ] | P00-08 | Tommy + Claude | TODO | 07 | Private preview or approved public web teaser, version and deploy smoke check, no claims of untested platforms |
@@ -77,10 +77,9 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 | P00-05 (partial) | Codex independent QA agent | codex/p00-01-foundation | tests/foundation.test.ts only | 2026-12-19 | Independent foundational fixtures delivered: 16/16 tests pass. Rest of T01–T08 awaits implementation and browser |
 | P00-02 | Codex layout / combat / UI agents; coordinator | codex/p00-02-combat-slice (stacked on PR #1) | state.ts + layout.ts; combat.ts; App.tsx + styles.css; coordinator index/docs | 2026-12-20 | Implemented single-encounter sandbox, state mutation guards, replay speeds; compiled and engine-tested, browser not verified. [Contract](docs/11_P00_COMBAT_SLICE_CONTRACT.md); PR #3 ready for review when integrated. No director/save/full art. |
 | P00-05 (combat partial) | Codex independent QA agent | codex/p00-02-combat-slice | tests/combat-slice.test.ts | 2026-12-20 | 36 independently authored new tests passed, 52 total; full director/persistence/browser tests remain gated. No implementation edits. |
-
-| P00-03 | Codex modifiers / director / UI agents; coordinator | codex/p00-03-quarter | src/engine/state.ts, layout.ts, combat.ts, modifiers.ts; quarter.ts; App.tsx/styles.css | 2026-12-20 | [Contract](docs/12_P00_QUARTER_CONTRACT.md), seeded choices/full 15-slot flow; no balance or production claim |
-| P00-04 | Codex persistence agent | codex/p00-03-quarter | src/engine/save.ts | 2026-12-20 | Versioned replay envelope; exact restore and corruption checks; UI integration via agreed contract |
-| P00-05 (quarter/save partial) | Codex independent QA agent | codex/p00-03-quarter | tests/quarter.test.ts, tests/save.test.ts | 2026-12-20 | Test legal choices/replay/upgrades/full run and save; no feature paths |
+| P00-03 | Codex modifiers / director / UI agents; coordinator | codex/p00-03-quarter | src/engine/state.ts, layout.ts, combat.ts, modifiers.ts; quarter.ts; App.tsx/styles.css | 2026-12-20 | [Contract](docs/12_P00_QUARTER_CONTRACT.md), seeded choices/full 15-slot flow implemented; fixture victories/defeat and 60 heuristic simulated quarters; build passed; review/merge pending |
+| P00-04 | Codex persistence agent | codex/p00-03-quarter | src/engine/save.ts | 2026-12-20 | Versioned replay envelope implemented; 1,432 exact round-trips/50 seeds; local UI autosave and recovery wired; browser reload pending |
+| P00-05 (quarter/save partial) | Codex independent QA agent | codex/p00-03-quarter | tests/quarter.test.ts, tests/save.test.ts | 2026-12-20 | 59 new independent tests pass; 111 total; exact champion win/loss and save/replay; T07/T08 not accepted |
 
 ## Milestone checklist (do not execute all at once)
 
@@ -208,5 +207,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-20 (America/Chicago); actor: ChatGPT/Codex coordinator; Tommy requested continued work. P00-03, P00-04, P00-05 partial. Stacked on PR #3 head 7f4f01b2d597c6c026ae274e4aeff9ef57027528 (local exact tree 13878f13f2ffe4b1a7731d645cd1a15921a04eeb); separate PRs #1 and #2 unchanged.
 - [Implementation contract](docs/12_P00_QUARTER_CONTRACT.md) reserves five independent paths, preserves existing combat and content, implements staged incident choices, upgrades and replay-based save/resume. No new production features, art, balancing claims, deployment or merge.
 - Evidence: GitHub refs/PRs and local tree checked; structural ledger guard; claim only, no implementation verified. [Log](worklogs/codex/20261220-p00-quarter-claim-001.md). Next: separate agents implement, coordinator verifies actual code and test results.
+
+<!-- change: 20261220-p00-quarter-001 -->
+### 20261220-p00-quarter-001 — implement the playable quarter and local replay persistence
+- Date: 2026-12-20 (America/Chicago); actor: ChatGPT/Codex coordinator and five independently scoped agents; P00-03, P00-04, P00-05 partial, using the agreed [quarter contract](docs/12_P00_QUARTER_CONTRACT.md). Tommy requested continuation while Claude usage resets. Stacked PR #4 base PR #3 head 7f4f01b2d597c6c026ae274e4aeff9ef57027528; claim parent 36a3b975eeb7db036b1a6a7b6a45950202a65584. Main, PR #1, PR #2 and PR #3 not changed by this implementation.
+- Full director uses all 15 authored incidents, guaranteed milestone and seeded eligible random choices, 5 events, 10 upgrades, all existing trap/recruit/build options, class/personality-generated hero previews, core/roster/layout, elite reviews, champion victory/defeat/explicit abandon, and one-time settlement. UI integrates real choices, free edits, pause/1×/2×/4×, reviewed results, seed and restart. Versioned local replay save restores exact choices and event cursor; validates schema/content version, journal bounds and legal transitions; reports read/write/corrupt save errors without silent discard. No balance values or new permanent systems added.
+- Evidence: 111/111 independent Vitest tests across four files (59 newly authored; 52 regressions); TypeScript and production Vite build pass. Same fixture seed qa-run-0 champion wins with Barracks/Barracks/Blacksmith (29 core, 25g) and Nest/Barracks/Blacksmith (1 core, 35g); qa-loss loses at incident 5, core zero. Independent heuristic 60-quarter sample across 30 seeds × two starter policies yielded 15/30 Barracks wins and 10/30 Spike wins, with repeat-identical outcomes; not balance acceptance. Save specialist confirmed 1,432 exact round-trips across 50 seeds, error handling and all 10 offer types. Built index and JS/CSS served by local HTTP preview; Chromium executable unavailable, so no rendered interaction/mobile/reload receipt. See [work log and individual receipts](worklogs/codex/20261220-p00-quarter-001.md).
+- Next: Claude reviews and integrates stacked branches in dependency order; reconcile separate reference art PR #2 and ledger histories; test real desktop/mobile browser interactions/resume, complete diagnostic inspector gate and playtest session length/staffing pacing with Tommy. No physical-device, marketing, release, platform or milestone acceptance. No cloud sync, cross-tab save coordination, production art or later economy/offline systems included; no merge/deploy.
 
 <!-- append new entries below -->

@@ -1,4 +1,5 @@
 import { CONTENT, type RoomDefinition } from './content';
+import { eligibleUpgrade, trapCost } from './modifiers';
 import type { RoomInstance, RosterMember, RunState } from './state';
 
 /** Commands mutate only a private copy. Failures never change the input. */
@@ -9,6 +10,7 @@ function copyRun(run: RunState): RunState {
     roomOffer: [...run.roomOffer],
     rooms: run.rooms.map(room => ({ ...room, occupantIds: [...room.occupantIds] })),
     roster: run.roster.map(member => ({ ...member })),
+    upgradeIds: [...(run.upgradeIds ?? [])],
   };
 }
 
@@ -130,12 +132,32 @@ export function buildRoom(run: RunState, definitionId: string, attachedPathId?: 
 }
 
 export function recruitMonster(run: RunState, definitionId: string): RunState {
-  const next = planningCopy(run);
   const definition = CONTENT.monsters.find(entry => entry.id === definitionId);
   if (!definition || definition.recruitmentCost === undefined) throw new Error('Monster is not recruitable.');
+  return recruitAtCost(run, definitionId, definition.recruitmentCost);
+}
+
+/** Trusted offer and event command. The director owns eligibility and the disclosed price. */
+export function recruitAtCost(run: RunState, definitionId: string, cost: number): RunState {
+  const next = planningCopy(run);
+  if (!CONTENT.monsters.some(monster => monster.id === definitionId)) throw new Error('Unknown monster.');
   if (next.roster.length >= CONTENT.rules.rosterCapacity) throw new Error('Roster is full.');
-  pay(next, definition.recruitmentCost);
+  pay(next, cost);
   addRecruit(next, definitionId);
+  return next;
+}
+
+/** Only acquisition changes the roster or core; persistent bonuses remain derived from content. */
+export function applyUpgrade(run: RunState, id: string): RunState {
+  const next = planningCopy(run);
+  if (!eligibleUpgrade(next, id)) throw new Error('Upgrade is not eligible.');
+  const effect = CONTENT.upgrades.find(upgrade => upgrade.id === id)!.effect;
+  if (effect.kind === 'repair-core') {
+    next.core.hp = Math.min(next.core.maxHp, next.core.hp + effect.amount);
+  } else if (effect.kind === 'recruit') {
+    for (let i = 0; i < effect.amount; i += 1) addRecruit(next, effect.targetId!);
+  }
+  next.upgradeIds!.push(id);
   return next;
 }
 
@@ -201,7 +223,7 @@ export function installTrap(run: RunState, roomId: string, trapId: string): RunS
   if (!trap) throw new Error('Unknown trap.');
   if (definition.kind !== 'path' || definition.trapSlots === 0) throw new Error('Room has no trap slot.');
   if (room.trapId !== undefined) throw new Error('Room already has a trap installed.');
-  pay(next, trap.cost);
+  pay(next, trapCost(next, trapId));
   room.trapId = trapId;
   return next;
 }

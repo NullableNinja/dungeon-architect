@@ -35,6 +35,8 @@ Original starter package imported to NullableNinja/dungeon-architect by Tommy’
 | [08_EXPANSION_BACKLOG](docs/08_EXPANSION_BACKLOG.md) | Captured future systems, modes, titles and separate Waste of Time concept |
 | [09_VISUAL_AND_NAVIGATION](docs/09_VISUAL_AND_NAVIGATION.md) | Approved papercraft direction, HQ/active-run concept images, mobile navigation and staged marketplace |
 | [10_NARRATIVE_AND_SCRIPT](docs/10_NARRATIVE_AND_SCRIPT.md) | Proposed narrative ownership, canon, dialogue and script workflow |
+| [11_P00_COMBAT_SLICE_CONTRACT](docs/11_P00_COMBAT_SLICE_CONTRACT.md) | Deterministic combat and mutable planning contracts |
+| [12_P00_QUARTER_CONTRACT](docs/12_P00_QUARTER_CONTRACT.md) | Full quarter, incident offers, upgrades and versioned local save |
 
 ## Start prompts
 
@@ -48,12 +50,12 @@ Read AGENTS.md, PROJECT_LEDGER.md, the prototype spec and workflow. You are inde
 
 ## Status
 
-This starter kit is a design and governance baseline, not a completed or tested game. The first objective is a **small playable web experiment**, not a full production platform. Numerical tuning and detailed combat defaults remain provisional and must be tested. The prior v0.1 GDD was used as source material; this kit supersedes it where later discussion changes direction.
+The original starter kit was a design and governance baseline. This stacked branch adds an implemented, engine-tested P00 quarter; it is not a released game. The first objective is a **small playable web experiment**, not a full production platform. Numerical tuning and detailed combat defaults remain provisional and must be tested. The prior v0.1 GDD was used as source material; this kit supersedes it where later discussion changes direction.
 
 
-## Run the P00 combat sandbox locally (stacked implementation branch)
+## Run the P00 quarter locally (stacked implementation branch)
 
-This slice exposes a seeded starter selection, paid room/trap and roster planning, and one deterministic automated encounter. **Not yet a full playable 15-incident quarter or resumable save.** See [P00-02 slice contract](docs/11_P00_COMBAT_SLICE_CONTRACT.md).
+This branch implements the first complete, original 15-incident dungeon quarter (three shifts), including deterministic adventurers, construction/recruitment/trap choices, upgrades, chance events, elite reviews, a champion, and local replay-based save/resume. The paper-token interface is a functional prototype, not production art. See [P00-03/04 contract](docs/12_P00_QUARTER_CONTRACT.md).
 
 Requirements: Node.js 22.12+ (verified using 24.24.0).
 
@@ -65,4 +67,8 @@ npm run build
 npm run preview
 ```
 
-Use the localhost URL printed by Vite. Enter a reproducible seed (e.g. `demo-001`), select Play, pick a free starter, plan room/monster/trap placement, and watch the first combat at 1×, 2× or 4× (pause available). Replay by starting another encounter sandbox with the same seed and choices. Gold, core status and the event log come from the simulation. The sandbox permits paid planning actions for testing; the normal incident director will restrict purchases to legal seeded offers. The Blacksmith support unlock is covered at the engine level; regular progression to the first review requires P00-03. Full runs, upgrades, save/resume, physical device QA and any preview are still gated. Do not deploy as a public game yet.
+Open Vite's localhost URL. Enter a reproducible seed (e.g. `quarter-policy-001`) or leave it blank, select **Play**, pick a free starter room, and assign any unassigned defenders. Start automated encounters, choose from legal incident offers, and rearrange rooms/recruits between encounters. Pause, 1×, 2×, and 4× playback change presentation only. Review each incident, proceed through the shifts, and defeat the champion or lose the core. Returning to the start pauses the session; **Resume quarter** restores the saved offer or paused battle, including cursor and prior rewards. A new quarter requires explicit replacement confirmation if one already exists. Save read/write failures are surfaced; an unreadable save is not silently deleted. You may elect to play without saving.
+
+The local save is a versioned seed and command journal, not cloud sync or tamper protection. Do not open concurrent sessions/tabs for the same save; no cross-tab coordination is implemented. Content/rules changes require a save compatibility review or version increment. All run upgrades reset on a new quarter. For P00, a bounded combat retreat counts as a defense; the interface reports it explicitly.
+
+No persistent HQ, marketplace selling, offline income, automated branches, native wrapper, production art, or public preview yet. Numerical pacing, user enjoyment, true browser/mobile interactions, and physical-device behavior must still be verified. Review stacked PRs #1, #3 and #4 in dependency order, reconcile reference art PR #2 and the shared ledger, and obtain Tommy's approval before publishing.

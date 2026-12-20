@@ -1,4 +1,5 @@
 import { CONTENT } from './content';
+import { battleReward, entryDamage, lordAttack, monsterStats, poisonDamage } from './modifiers';
 import { generateHero, type Hero, type RunState } from './state';
 
 export type BattleKind = 'regular' | 'elite' | 'champion';
@@ -57,7 +58,7 @@ function battleId(run: RunState, hero: Hero, kind: BattleKind): string {
       room.id, room.definitionId, room.occupantIds, room.trapId ?? null, room.attachedPathId ?? null,
     ]),
     hero.id, hero.classId, hero.personalityId, hero.level, hero.hp, hero.maxHp, hero.attack, hero.defense,
-    kind,
+    kind, run.upgradeIds ?? [],
   ]);
 }
 
@@ -82,7 +83,8 @@ function simulateBattle(run: RunState, inputHero: Hero, kind: BattleKind): Battl
     if (!member.id || roster.has(member.id) || member.id === hero.id || member.id === CONTENT.lord.id) {
       throw new Error('Invalid or duplicate roster identity.');
     }
-    roster.set(member.id, requireValue(CONTENT.monsters.find(entry => entry.id === member.definitionId), 'Unknown roster member.'));
+    const definition = requireValue(CONTENT.monsters.find(entry => entry.id === member.definitionId), 'Unknown roster member.');
+    roster.set(member.id, { ...definition, ...monsterStats(run, member.definitionId) });
   }
   if (roster.size > CONTENT.rules.rosterCapacity) throw new Error('Roster capacity exceeded.');
 
@@ -154,7 +156,7 @@ function simulateBattle(run: RunState, inputHero: Hero, kind: BattleKind): Battl
 
   function directEntryDamage(base: number, sourceId: string, sourceName: string): void {
     const modifier = personality.entryDamageModifier ?? 0;
-    const amount = Math.max(0, base + modifier);
+    const amount = Math.max(0, entryDamage(run, base) + modifier);
     const reason = modifier
       ? `${sourceName}, ${personality.name} ${modifier > 0 ? '+' : ''}${modifier} entry damage`
       : sourceName;
@@ -163,6 +165,7 @@ function simulateBattle(run: RunState, inputHero: Hero, kind: BattleKind): Battl
   }
 
   function applyPoison(damage: number, turns: number, sourceId: string, sourceName: string): void {
+    damage = poisonDamage(run, damage);
     poison = { damage, turns: Math.max(turns, poison?.turns ?? 0), sourceId };
     emit('status', `${sourceName} applies poison: ${damage} damage for ${poison.turns} hero turns.`,
       { sourceId, targetId: hero.id, amount: damage });
@@ -290,7 +293,7 @@ function simulateBattle(run: RunState, inputHero: Hero, kind: BattleKind): Battl
   if (!outcome) {
     enterRoom(CONTENT.lord.id, CONTENT.lord.name + "'s chamber");
     for (let rounds = 0; rounds < CONTENT.rules.maxRoundsPerRoom && coreHp > 0 && heroHp > 0; rounds += 1) {
-      const amount = Math.max(1, CONTENT.lord.attack - hero.defense);
+      const amount = Math.max(1, lordAttack(run) - hero.defense);
       emit('attack', `${CONTENT.lord.name} attacks ${hero.name}.`, { sourceId: CONTENT.lord.id, targetId: hero.id, amount });
       hurtHero(amount, CONTENT.lord.id, 'normal attack');
       if (heroHp > 0) heroTurn(CONTENT.lord.id);
@@ -301,7 +304,7 @@ function simulateBattle(run: RunState, inputHero: Hero, kind: BattleKind): Battl
   }
 
   // Provisional contract treats a bounded retreat as a successful dungeon defense.
-  const reward = outcome === 'loss' ? 0 : CONTENT.rules.rewards[kind];
+  const reward = outcome === 'loss' ? 0 : battleReward(run, kind);
   if (reward > 0) {
     emit('reward', `Earned ${reward} gold after ${outcome === 'retreat' ? 'hero retreat' : 'hero defeat'}.`,
       { sourceId: hero.id, targetId: CONTENT.lord.id, amount: reward });
@@ -334,6 +337,7 @@ export function beginBattle(
       ...run, phase: 'combat', battleId: battle.id, core: { ...run.core }, roomOffer: [...run.roomOffer],
       rooms: run.rooms.map(room => ({ ...room, occupantIds: [...room.occupantIds] })),
       roster: run.roster.map(member => ({ ...member })),
+      upgradeIds: [...(run.upgradeIds ?? [])],
     },
     battle,
   };
@@ -369,6 +373,7 @@ export function advanceBattle(run: RunState, battle: BattleSession, steps = 1): 
       ...run,
       phase: battle.outcome === 'loss' ? 'lost' : 'settled',
       gold: run.gold + battle.reward,
+      upgradeIds: [...(run.upgradeIds ?? [])],
       core: { ...run.core, hp: last.snapshot.coreHp },
     },
     battle: advanced,

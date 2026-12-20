@@ -27,6 +27,8 @@ export interface RunState {
   rooms: RoomInstance[];
   roster: RosterMember[];
   phase: RunPhase;
+  /** Acquired upgrades (optional for compatibility with older run fixtures). */
+  upgradeIds?: string[];
   /** Selected battle identity, retained through settlement to reject mismatched sessions. */
   battleId?: string;
   nextRoomId: number;
@@ -59,7 +61,7 @@ export function createRun(seed: string): RunState {
     seed, version: CONTENT.version, incident: 1, shift: 1,
     gold: CONTENT.rules.startGold,
     core: { hp: CONTENT.lord.hp, maxHp: CONTENT.lord.hp },
-    roomOffer, rooms: [], roster: [],
+    roomOffer, rooms: [], roster: [], upgradeIds: [],
     phase: 'starter', nextRoomId: 1, nextRosterId: 1,
   };
 }
