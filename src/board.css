@@ -68,3 +68,19 @@ body{background:radial-gradient(ellipse at 50% 0%,#f9e9cc 0,#e9cba2 80%);color:v
 .rolling-status{text-align:center;color:#715045;font-weight:700}
 @media (max-width:360px){.app-shell{padding-inline:7px}.app-header{margin-inline:-7px}.board-status{padding:7px 4px;gap:3px}.board-status .paper-art{width:15px}.dice-tray{gap:8px}.die{width:48px}.inspect-button{padding:6px 8px}.illustrated-offer .room-card{padding:4px}}
 @media (prefers-reduced-motion:reduce){.die-rolling,.board-pawn{animation:none}.board-tile{transition:none}}
+/* Finishing pass after rendered browser check: strengthen the printed paper shape
+   and ensure this sheet takes precedence over the original graybox styles. */
+.app-header{border-bottom:0;box-shadow:0 5px 0 #251731;font-size:1rem}
+.app-header .app-name{color:#fff0cd}.app-header .build-label{color:#f5d6a4}
+.run-paper>.text-action{min-height:24px}
+.board-tile{background:linear-gradient(135deg,#fff3d7,#e8c08a);border-radius:16%;box-shadow:0 4px 0 #a0754e,0 6px 4px #25162d,inset 0 0 0 1px #c59966}
+.tile-symbol{width:85%;max-height:79%;border-radius:9%}
+.tile-active{background:linear-gradient(145deg,#fff2bb,#eac06d);box-shadow:0 0 0 3px #ffcd55,0 0 18px #f6c349,0 5px 0 #98682f}
+.tabletop{filter:drop-shadow(0 4px 0 #9f77504a)}
+.cutaway-room.room-built{border-width:2px;background:linear-gradient(110deg,#51353c,#693f47)}
+.cutaway-art{width:48%;height:100%;max-width:none;border-radius:2px}
+.cutaway-core .paper-art{width:43%;height:100%;max-width:none}
+.board-actions .offer-heading h2{color:#fff0ce}
+.board-actions .command-bar{z-index:10}
+.board-actions .command-bar .playback-status{color:#fff1d4}
+.board-actions .command-bar .playback-controls{background:transparent}

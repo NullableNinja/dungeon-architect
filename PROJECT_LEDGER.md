@@ -243,4 +243,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: TypeScript and production build pass; 115/115 tests across five files (original 111 and four board-specific tests, including 100 sampled seeded full runs, exact replay, all faces and spaces, wrap, milestone and fallback, duplicate prevention and storage isolation). Browser and physical viewport acceptance pending. [Work log](worklogs/codex/20261220-p00-board-implementation-001.md).
 - Next: limited Pages deployment and live smoke; Claude reviews branch; Tommy decides whether this direction is fun. No main merge or production release.
 
+<!-- change: 20261220-p00-board-artifact-001 -->
+### 20261220-p00-board-artifact-001 — prepare Pages board playtest deployment
+- Tommy explicitly authorized publishing the board prototype to the existing Pages URL. Source `8165f7294fc04c402112f8cf4b3f045a3d9c4e77`, tree `96ec1932c48a5b28d37f31f84e0657e0d615611e`; 115 automated tests and fresh build pass. Static index, hashed assets and provenance replace previous artifact; original artifact retained in parent history. Main and earlier PRs untouched.
+- Evidence: exact build files staged; ledger and work log reconciled. [Work log](worklogs/codex/20261220-p00-board-artifact-001.md). Live verification pending; no production release or final design/balance approval.
+
+<!-- change: 20261220-p00-board-polish-001 -->
+### 20261220-p00-board-polish-001 — live smoke and board styling correction
+- First board artifact `c0f47a408cbc1424ed2a61982e43cef3d915cd57`, Pages workflow 50673748608 success; tested actual live site at versioned URL. Seed board-playtest-001: choose Goblin Barracks; roll 2 to position 3/Build, scheduled raid override; reload/resume exactly; battle 21/21 at 4×, gold 25→33, core 40/40; incident 3 roll 6 to position 9/Raid, natural raid offer. No prior save overwrite.
+- Render check discovered stylesheet precedence overriding dark header text and original panel padding. Corrected CSS import order, header/action contrast, tile art size and paper layering, no engine changes. Fresh TypeScript, Vite build and 115 tests all passed before the corrected artifact. [Work log](worklogs/codex/20261220-p00-board-polish-001.md).
+- Remaining: verify corrected live render; Tommy playtest; physical device QA and final balance/art acceptance remain open. PR #5 review pending; previous artifacts retained, main unchanged.
+
 <!-- append new entries below -->

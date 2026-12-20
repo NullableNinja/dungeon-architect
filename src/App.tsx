@@ -7,7 +7,6 @@ import { BOARD_SAVE_KEY, loadQuarter, saveQuarter, clearQuarter } from './engine
 import { monsterStats, lordAttack, entryDamage, poisonDamage } from './engine/modifiers';
 
 import { Board, PaperArt, roomArtIndex } from './Board';
-import './board.css';
 
 type Speed = 1 | 2 | 4;
 
