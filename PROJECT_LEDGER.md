@@ -1,7 +1,7 @@
 # Dungeon Architect — living project ledger
 
 **Baseline:** v0.2 · 2026-12-19 (America/Chicago) · **Product owner:** Tommy
-**Current gate:** P00 / pre-implementation · **Game code:** not started in this package · **Public playable release:** not authorized
+**Current gate:** P00 / foundation in progress · **Game code:** foundation claimed on isolated branch; not yet reviewed or integrated · **Public playable release:** not authorized
 **Canonical:** this file is the authoritative project status, decision register, scope, task ownership and revision history. Detailed specifications are linked below. Update this file on EVERY commit with the contributor's work log. Earlier GDD and chat examples are historical if inconsistent with the approved decisions here.
 
 ## Quick status
@@ -9,8 +9,8 @@
 | Track | Lead | Status | Next action |
 |---|---|---|---|
 | Product & approval | Tommy | Direction agreed | Create repo, import package, assign first tasks; approve prototype assumptions via play |
-| Architecture & independent QA | Codex | Ready, unclaimed | Review P00 contracts, smoke test and deterministic QA assignment |
-| Implementation & integration | Claude | Ready, unclaimed | Verify repo, claim P00-01, deliver smallest playable web slice |
+| Architecture & independent QA | Codex | CLAIMED | P00-01 foundation implementation and P00-05 initial independent fixtures via separate agents; no completed gameplay claim |
+| Implementation & integration | Claude | Ready; P00-01 reserved by Codex | Review foundation PR and coordinate P00-02 only after contracts are available; no overlap |
 | Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; preview deployment not configured |
 | Art / commercial | Tommy | Art direction approved in principle; production deferred | Papercraft reference concepts captured; graybox first; final assets and public preview gates later |
 | Narrative / game script | Proposed: ChatGPT | OPEN — Tommy to confirm author ownership | Narrative/writing brief proposed; Claude owns integration; Tommy final creative approval |
@@ -54,16 +54,16 @@ Use stable IDs for new decisions; amend rationale with a new revision rather tha
 
 ## Current P00 implementation checklist
 
-All tasks intentionally unclaimed. Use the task's testable contract in [05_PROTOTYPE_SPEC](docs/05_PROTOTYPE_SPEC.md). Owners below are suggested roles, not a claim. The first implementation burst should deliver P00-01 through P00-04 if practical; independent review and release gates may be separate bursts.
+Claims below are authoritative; unclaimed tasks remain TODO. Use the task's testable contract in [05_PROTOTYPE_SPEC](docs/05_PROTOTYPE_SPEC.md). Owners below are suggested roles, not a claim. The first implementation burst should deliver P00-01 through P00-04 if practical; independent review and release gates may be separate bursts.
 
 | Done | ID | Owner suggestion | Status | Dependency | Acceptance evidence |
 |---|---|---|---|---|---|
 | [x] | P00-00 | Tommy / ChatGPT | VERIFIED | — | Repo and main confirmed, push permission verified; package import commit + audit receipts |
-| [ ] | P00-01 | Claude | TODO | 00 | Minimal Vite/TS build + headless engine contract + schema + seeded RNG, responsive starting screen; build/test logs |
+| [ ] | P00-01 | Codex coordinated agents (Tommy kickoff) | CLAIMED | 00 | Minimal Vite/TS build + headless engine contract + schema + seeded RNG, responsive starting screen; build/test logs |
 | [ ] | P00-02 | Claude | TODO | 01 | Room model, placement, generated heroes, auto combat, KO/core rules, 3 speeds; deterministic fixture |
 | [ ] | P00-03 | Claude | TODO | 02 | 15 incidents, offers, events, champion, victory/loss/restart; seed and complete-run replay |
 | [ ] | P00-04 | Claude | TODO | 01–03 | Save/resume including offers/combat/checkpoint, version/read errors, no rerolls/dupes; browser reload and same-state test |
-| [ ] | P00-05 | Codex | TODO | 01 contracts available | Independent engine fixtures, deterministic replay and diagnostic inspector, edge cases; no overlapping feature files |
+| [ ] | P00-05 | Codex independent test agent | CLAIMED (foundation fixtures only) | 01 contracts available | Independent engine fixtures, deterministic replay and diagnostic inspector, edge cases; no overlapping feature files |
 | [ ] | P00-06 | Codex | TODO | 02–04 | Manual browser + viewport QA, actual test receipt, bugs by seed/screenshot; independently inspect evidence |
 | [ ] | P00-07 | Tommy + Claude | TODO | 01–06 | Tommy can play, win/lose/replay/resume; clear interaction/placement choices; documented session length and feedback |
 | [ ] | P00-08 | Tommy + Claude | TODO | 07 | Private preview or approved public web teaser, version and deploy smoke check, no claims of untested platforms |
@@ -73,7 +73,8 @@ All tasks intentionally unclaimed. Use the task's testable contract in [05_PROTO
 
 | Task | Owner | Branch / worktree | Owned paths | Started | Status / blockers / next handoff |
 |---|---|---|---|---|---|
-| — | — | — | — | — | No work claimed at kit creation |
+| P00-01 | Codex engine agent / Codex UI agent / coordinator | codex/p00-01-foundation | src/engine/** (engine); src/App.tsx, src/main.tsx, src/styles.css, index.html (UI); package/config/docs/ledger (coordinator) | 2026-12-19 | Implement only data/validation/RNG/initial state and functional prototype entry; no combat/director/persistent economy |
+| P00-05 (partial) | Codex independent QA agent | codex/p00-01-foundation | tests/foundation.test.ts only | 2026-12-19 | Independent foundational engine fixtures after agreed interface; rest of T01–T08 awaits implementation |
 
 ## Milestone checklist (do not execute all at once)
 
@@ -167,5 +168,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Decisions: DEC-024–025 approved direction; DEC-026 narrative author split proposed for Tommy's confirmation; prior art decision DEC-021 remains open for detailed production specifications.
 - Evidence: original approved concept images preserved as dimension-matched web-optimized WebP references; reconciled with current main and checked document links and work-log marker. No gameplay, real-device or deployment testing performed.
 - Next: preserve graybox P00; adopt design system incrementally, implement HQ/Marketplace and offline revenue at planned gates; Tommy confirm narrative ownership.
+
+<!-- change: 20261219-p00-kickoff-001 -->
+### 20261219-p00-kickoff-001 — reserve P00 foundation and independent fixtures
+- Date: 2026-12-19 (America/Chicago); actor: ChatGPT/Codex coordinator; tasks P00-01 and P00-05 (partial). Tommy requested agents begin implementation.
+- Verified remote main at 4bcc490cddde0bf5bb46735428325010adc67c98 with no visible implementation branches/issues or active ledger claims. Reserve branch codex/p00-01-foundation; agents own non-overlapping files and coordinator integrates. Claude retains lead integration role and later unclaimed tasks. No public deployment, scope expansion, gameplay completion or canon assignment.
+- Evidence: GitHub branch/commit/ledger checks; this is an assignment, not a code or QA completion. Next: agents build/test foundation and coordinator requests review; dependencies for P00-02 through 04 remain gated.
 
 <!-- append new entries below -->
