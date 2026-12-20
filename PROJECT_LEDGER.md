@@ -1,7 +1,7 @@
 # Dungeon Architect — living project ledger
 
 **Baseline:** v0.2 · 2026-12-19 (America/Chicago) · **Product owner:** Tommy
-**Current gate:** P00 / foundation in progress · **Game code:** foundation claimed on isolated branch; not yet reviewed or integrated · **Public playable release:** not authorized
+**Current gate:** P00 / foundation ready for review · **Game code:** tested foundation on isolated branch; not yet merged, playable quarter not complete · **Public playable release:** not authorized
 **Canonical:** this file is the authoritative project status, decision register, scope, task ownership and revision history. Detailed specifications are linked below. Update this file on EVERY commit with the contributor's work log. Earlier GDD and chat examples are historical if inconsistent with the approved decisions here.
 
 ## Quick status
@@ -9,8 +9,8 @@
 | Track | Lead | Status | Next action |
 |---|---|---|---|
 | Product & approval | Tommy | Direction agreed | Create repo, import package, assign first tasks; approve prototype assumptions via play |
-| Architecture & independent QA | Codex | CLAIMED | P00-01 foundation implementation and P00-05 initial independent fixtures via separate agents; no completed gameplay claim |
-| Implementation & integration | Claude | Ready; P00-01 reserved by Codex | Review foundation PR and coordinate P00-02 only after contracts are available; no overlap |
+| Architecture & independent QA | Codex | READY FOR REVIEW (foundation only) | Integrated engine/UI/16 independent tests; browser executable unavailable; full QA gated on combat, director and saves |
+| Implementation & integration | Claude | Ready for foundation review | Review PR and coordinate P00-02 after integrating contracts; no overlap |
 | Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; preview deployment not configured |
 | Art / commercial | Tommy | Art direction approved in principle; production deferred | Papercraft reference concepts captured; graybox first; final assets and public preview gates later |
 | Narrative / game script | Proposed: ChatGPT | OPEN — Tommy to confirm author ownership | Narrative/writing brief proposed; Claude owns integration; Tommy final creative approval |
@@ -59,11 +59,11 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 | Done | ID | Owner suggestion | Status | Dependency | Acceptance evidence |
 |---|---|---|---|---|---|
 | [x] | P00-00 | Tommy / ChatGPT | VERIFIED | — | Repo and main confirmed, push permission verified; package import commit + audit receipts |
-| [ ] | P00-01 | Codex coordinated agents (Tommy kickoff) | CLAIMED | 00 | Minimal Vite/TS build + headless engine contract + schema + seeded RNG, responsive starting screen; build/test logs |
+| [ ] | P00-01 | Codex coordinated agents (Tommy kickoff) | READY FOR REVIEW | 00 | Minimal Vite/TS build + headless engine contract + schema + seeded RNG, responsive starting screen; build/test logs |
 | [ ] | P00-02 | Claude | TODO | 01 | Room model, placement, generated heroes, auto combat, KO/core rules, 3 speeds; deterministic fixture |
 | [ ] | P00-03 | Claude | TODO | 02 | 15 incidents, offers, events, champion, victory/loss/restart; seed and complete-run replay |
 | [ ] | P00-04 | Claude | TODO | 01–03 | Save/resume including offers/combat/checkpoint, version/read errors, no rerolls/dupes; browser reload and same-state test |
-| [ ] | P00-05 | Codex independent test agent | CLAIMED (foundation fixtures only) | 01 contracts available | Independent engine fixtures, deterministic replay and diagnostic inspector, edge cases; no overlapping feature files |
+| [ ] | P00-05 | Codex independent test agent | IN PROGRESS (16 foundation tests pass; full-run QA gated) | 01 contracts available | Independent engine fixtures, deterministic replay and diagnostic inspector, edge cases; no overlapping feature files |
 | [ ] | P00-06 | Codex | TODO | 02–04 | Manual browser + viewport QA, actual test receipt, bugs by seed/screenshot; independently inspect evidence |
 | [ ] | P00-07 | Tommy + Claude | TODO | 01–06 | Tommy can play, win/lose/replay/resume; clear interaction/placement choices; documented session length and feedback |
 | [ ] | P00-08 | Tommy + Claude | TODO | 07 | Private preview or approved public web teaser, version and deploy smoke check, no claims of untested platforms |
@@ -73,8 +73,8 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 
 | Task | Owner | Branch / worktree | Owned paths | Started | Status / blockers / next handoff |
 |---|---|---|---|---|---|
-| P00-01 | Codex engine agent / Codex UI agent / coordinator | codex/p00-01-foundation | src/engine/** (engine); src/App.tsx, src/main.tsx, src/styles.css, index.html (UI); package/config/docs/ledger (coordinator) | 2026-12-19 | Implement only data/validation/RNG/initial state and functional prototype entry; no combat/director/persistent economy |
-| P00-05 (partial) | Codex independent QA agent | codex/p00-01-foundation | tests/foundation.test.ts only | 2026-12-19 | Independent foundational engine fixtures after agreed interface; rest of T01–T08 awaits implementation |
+| P00-01 | Codex engine agent / Codex UI agent / coordinator | codex/p00-01-foundation | src/engine/** (engine); src/App.tsx, src/main.tsx, src/styles.css, index.html (UI); package/config/docs/ledger (coordinator) | 2026-12-19 | Foundation implemented; npm ci offline in clean tree, build/typecheck and 16/16 independent tests passed; review/merge and browser smoke pending. No combat/director/persistent economy |
+| P00-05 (partial) | Codex independent QA agent | codex/p00-01-foundation | tests/foundation.test.ts only | 2026-12-19 | Independent foundational fixtures delivered: 16/16 tests pass. Rest of T01–T08 awaits implementation and browser |
 
 ## Milestone checklist (do not execute all at once)
 
@@ -174,5 +174,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-19 (America/Chicago); actor: ChatGPT/Codex coordinator; tasks P00-01 and P00-05 (partial). Tommy requested agents begin implementation.
 - Verified remote main at 4bcc490cddde0bf5bb46735428325010adc67c98 with no visible implementation branches/issues or active ledger claims. Reserve branch codex/p00-01-foundation; agents own non-overlapping files and coordinator integrates. Claude retains lead integration role and later unclaimed tasks. No public deployment, scope expansion, gameplay completion or canon assignment.
 - Evidence: GitHub branch/commit/ledger checks; this is an assignment, not a code or QA completion. Next: agents build/test foundation and coordinator requests review; dependencies for P00-02 through 04 remain gated.
+
+<!-- change: 20261219-p00-foundation-001 -->
+### 20261219-p00-foundation-001 — integrate first engine/UI foundation and independent fixtures
+- Date: 2026-12-19 (America/Chicago); actor: ChatGPT coordinator with isolated engine, UI, QA agents; tasks P00-01, P00-05 (foundation subset). Target branch codex/p00-01-foundation, review PR to main.
+- Change: Vite/React/TS locked project; pure seeded engine and typed/content validation (15-slot metadata, content counts, hero identities and threat stats); mobile-oriented papercraft start/seed/initial offer preview; independent tests. No placement, combat, choices/incident director execution, persistence, full HQ/economy, story expansion, or release.
+- Evidence: Node 24.24.0, npm 11.21.3; clean temporary source tree npm ci --offline exit 0, npm run build/typecheck exit 0 (Vite 8.4.4, 20 modules, 230.23 kB JS / 5.46 kB CSS), Vitest 5.1.2 16/16 pass (1 file). Browser smoke attempted; chromium wrapper's underlying binary and default Playwright executable missing, so T07/actual interaction not verified. T01/T03 foundation subset only; T02/T04–T10 and complete quarter are not accepted.
+- Next: Claude reviews and integrates via PR; perform viewport smoke in capable environment. Then claim P00-02 room placement/auto combat. Keep future milestones locked; no deploy.
 
 <!-- append new entries below -->

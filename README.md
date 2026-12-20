@@ -49,3 +49,20 @@ Read AGENTS.md, PROJECT_LEDGER.md, the prototype spec and workflow. You are inde
 ## Status
 
 This starter kit is a design and governance baseline, not a completed or tested game. The first objective is a **small playable web experiment**, not a full production platform. Numerical tuning and detailed combat defaults remain provisional and must be tested. The prior v0.1 GDD was used as source material; this kit supersedes it where later discussion changes direction.
+
+
+## Run the P00 foundation locally (implementation branch)
+
+This first implementation exposes the initial seed/offer preview only. **Not yet a playable combat quarter.**
+
+Requirements: Node.js 22.12+ (verified using 24.24.0).
+
+```sh
+npm ci
+npm run dev
+npm test
+npm run build
+npm run preview
+```
+
+Use the localhost URL printed by Vite. Enter a reproducible seed (e.g. demo-001), select Play, inspect the three starting room offers, repeat the seed or start a new one. Placement, encounters, complete play and resume are upcoming P00 tasks. Do not deploy as a public game yet.
