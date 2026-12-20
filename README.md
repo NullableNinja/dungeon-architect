@@ -53,6 +53,10 @@ Read AGENTS.md, PROJECT_LEDGER.md, the prototype spec and workflow. You are inde
 The original starter kit was a design and governance baseline. This stacked branch adds an implemented, engine-tested P00 quarter; it is not a released game. The first objective is a **small playable web experiment**, not a full production platform. Numerical tuning and detailed combat defaults remain provisional and must be tested. The prior v0.1 GDD was used as source material; this kit supersedes it where later discussion changes direction.
 
 
+## Play the hosted P00 prototype
+
+[Open the live GitHub Pages playtest](https://nullableninja.github.io/dungeon-architect/). The `gh-pages` branch is a compiled snapshot of implementation commit `0e33834e4dc4aece3fd86d6e72b25048d520d4a8` (deployment commit `928a1585749d740478003a84d8d572fdddbbbc25`). Live desktop start/choose/combat/pause/reload/resume/settlement smoke passed; mobile/full-run playtest still pending. Feedback: capture the seed and reproduction steps.
+
 ## Run the P00 quarter locally (stacked implementation branch)
 
 This branch implements the first complete, original 15-incident dungeon quarter (three shifts), including deterministic adventurers, construction/recruitment/trap choices, upgrades, chance events, elite reviews, a champion, and local replay-based save/resume. The paper-token interface is a functional prototype, not production art. See [P00-03/04 contract](docs/12_P00_QUARTER_CONTRACT.md).
