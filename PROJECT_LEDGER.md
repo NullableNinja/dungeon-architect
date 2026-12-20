@@ -11,7 +11,7 @@
 | Product & approval | Tommy | Direction agreed | Review the integrated prototype with Claude; approve prototype assumptions via play |
 | Architecture & independent QA | Codex | READY FOR REVIEW (quarter code) | 117 passing tests across original and board modes; live desktop dice, room build, battle, refresh and settlement smoke passed; full viewport/mobile, diagnostics remain gated |
 | Implementation & integration | Claude | Ready for full quarter handoff upon usage reset | Review stacked PRs #1 → #3 → #4 → #5 (board); reconcile art PR #2 and ledger; resume integration/browser QA; no overlap |
-| Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; GitHub Pages P00 playtest LIVE: https://nullableninja.github.io/dungeon-architect/ · pinned mobile artifact 6403dfe0c44cbd2ff5fdab618478dfeb6b38f1b4 |
+| Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; GitHub Pages P00 playtest LIVE: https://nullableninja.github.io/dungeon-architect/ · pinned encounter artifact 2ba711c14ceb5907ca0805bac15cbe6eba7c0ed3 |
 | Art / commercial | Tommy | Art direction approved in principle; production deferred | Papercraft reference concepts captured; graybox first; final assets and public preview gates later |
 | Narrative / game script | Proposed: ChatGPT | OPEN — Tommy to confirm author ownership | Narrative/writing brief proposed; Claude owns integration; Tommy final creative approval |
 
@@ -81,7 +81,7 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 | P00-05 (combat partial) | Codex independent QA agent | codex/p00-02-combat-slice | tests/combat-slice.test.ts | 2026-12-20 | 36 independently authored new tests passed, 52 total; full director/persistence/browser tests remain gated. No implementation edits. |
 | P00-03 | Codex modifiers / director / UI agents; coordinator | codex/p00-03-quarter | src/engine/state.ts, layout.ts, combat.ts, modifiers.ts; quarter.ts; App.tsx/styles.css | 2026-12-20 | [Contract](docs/12_P00_QUARTER_CONTRACT.md), seeded choices/full 15-slot flow implemented; fixture victories/defeat and 60 heuristic simulated quarters; build passed; review/merge pending |
 | P00-04 | Codex persistence agent | codex/p00-03-quarter | src/engine/save.ts | 2026-12-20 | Versioned replay envelope implemented; 1,432 exact round-trips/50 seeds; local UI autosave and recovery wired; browser reload pending |
-| P00-UX (board / encounter polish) | Codex | codex/p00-board-playtest | UI-only App.tsx, MobileSheet.tsx, BattleScene.tsx, BattleSprite.tsx, IncidentScene.tsx, encounterPresentation.ts, encounter.css, main.tsx, sprite/room assets, presentation tests | 2026-12-20 | Mobile shell verified; popup auto-battle and illustrated incident receipts implemented/tested; deployment and live scene smoke pending; device and Tommy acceptance pending; no engine/save changes |
+| P00-UX (board / encounter polish) | Codex | codex/p00-board-playtest | UI-only App.tsx, MobileSheet.tsx, BattleScene.tsx, BattleSprite.tsx, IncidentScene.tsx, encounterPresentation.ts, encounter.css, main.tsx, sprite/room assets, presentation tests | 2026-12-20 | Mobile shell verified; popup auto-battle and illustrated incident receipts deployed; live desktop scene, pause/reopen, settlement, receipt and reload verified; device and Tommy acceptance pending; no engine/save changes |
 | P00-05 (quarter/save partial) | Codex independent QA agent | codex/p00-03-quarter | tests/quarter.test.ts, tests/save.test.ts | 2026-12-20 | 59 new independent tests pass; 111 total; exact champion win/loss and save/replay; T07/T08 not accepted |
 
 ## Milestone checklist (do not execute all at once)
@@ -301,5 +301,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - All nonstarter noncombat offers get a contextual illustrated reveal and post-choice receipt (actual journal selection, recorded description and gold/core changes against previous receipt; no speculative reward). Receipt is reopenable during review and reconstructed on resume. Starter behavior, deterministic engine and save format unchanged.
 - Evidence: TypeScript/Vite build and 117/117 tests in 6 files, including new actual snapshot/consumed-route, actor HP and receipt/replay invariants across sampled seeded runs. Browser smoke, compact phone device and product acceptance pending. [Work log](worklogs/codex/20261220-p00-encounter-scene-001.md).
 - Next: build isolated Pages artifact, verify real user-facing combat and choice/receipt interactions. No merge, production launch or later systems.
+
+<!-- change: 20261220-p00-encounter-pages-001 -->
+### 20261220-p00-encounter-pages-001 — publish encounter theater playtest
+- Date: 2026-12-20 (America/Chicago); Codex. Tommy requested publishing the popup auto-battle and encounter detail/results. Pinned source `b5958db3bfa5cc410dfb15563132096b4d50fc26`, tree `94e01e169f0d2d9ec626f0d7a14be6d969a83f09`; previous artifact `6403dfe0c44cbd2ff5fdab618478dfeb6b38f1b4`. Fresh Vite/TypeScript and 117/117 tests; build and artwork only. Existing v2 saves and engine unchanged; Pages deployment and browser smoke to follow. [Work log](worklogs/codex/20261220-p00-encounter-pages-001.md).
+
+<!-- change: 20261220-p00-encounter-live-001 -->
+### 20261220-p00-encounter-live-001 — verify popup combat and incident result live
+- Date: 2026-12-20 America/Chicago; Codex. Pages commit `2ba711c14ceb5907ca0805bac15cbe6eba7c0ed3`, tree `2e26a3f000d43c80ee44a391edbf1b62dd589edb`, workflow 50697164917 successful. Play https://nullableninja.github.io/dungeon-architect/?v=2ba711c1.
+- Browser loaded final hashed CSS; prior board-playtest-001 save resumed at incident 6 with actual repair receipt (-4g/+4 HP, treasury 37g/core17). Incident 7 die 4, Mage Kevin Goldhand at Barracks: battle modal automatically opened; pause at cursor 1/25, Goblin Guard 14/14, hero 18/18, core17; close/reopen same pause and cursor. At 4× completed 25/25, hero 0/18, victory +8g, core unchanged; 45g. Incident 8 die 5, real recruitment reveal, Spider choice at 8g, receipt -8g/0 HP and 37g/core17; reload/resume exact receipt and balances. Visual check paper sprite and room scenery in centered popup; original room reference has its room label visible at bottom of theater. No physical device check or full quarter acceptance; individual hit FX timing not independently measured.
+- Source code unchanged by this receipt; no merge or production release. [Work log](worklogs/codex/20261220-p00-encounter-live-001.md).
 
 <!-- append new entries below -->
