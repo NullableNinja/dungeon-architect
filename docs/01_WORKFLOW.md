@@ -11,6 +11,7 @@
 | Debugging | Reproduces in play | Fixes assigned implementation issues | Diagnoses, verifies, reproduces |
 | Browser & physical device experience | Hands-on acceptance | Builds and fixes | Browser/device QA where able; disclose limits |
 | Art and lore | Final creative approval | Integrates | Concept/spec and audit, if assigned |
+| Narrative and script (proposed; Tommy to confirm author) | Approves voice, lore, characters, script and canon | Owns runtime, event/dialogue data integration and engine contracts | Proposed primary narrative designer/writer and continuity editor; draft and maintain script registry |
 | Publishing and release | Explicit approval | Prepares deploy and release | Independent smoke test and sign-off recommendation |
 | Shared ledger and task logs | May edit; final decision | Every commit | Every commit |
 

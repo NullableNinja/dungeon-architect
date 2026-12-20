@@ -8,6 +8,7 @@ Applies to every contributor and sub-agent in this repository. Read [PROJECT_LED
 - Claude: lead developer and implementation integrator. Own assigned feature code and integration, not unilateral design approval.
 - Codex / ChatGPT: lead architecture, game design specifications, balance models, independent review, QA and assigned isolated implementation. Codex can implement independently owned tasks, but must not silently change Claude's contracts.
 - Additional agents: narrowly scoped owners; coordinator is responsible for integration and evidence. Parallelize only non-overlapping tasks after interfaces are agreed.
+- Narrative/script ownership: proposed ChatGPT as primary narrative designer/writer and continuity editor; Claude as runtime integration owner; Tommy as final creative approver. Await Tommy's confirmation. Until then write only minimal functional prototype copy, do not introduce unapproved canon. See [narrative brief](docs/10_NARRATIVE_AND_SCRIPT.md).
 
 ## Before work
 

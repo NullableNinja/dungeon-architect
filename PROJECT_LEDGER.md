@@ -12,7 +12,8 @@
 | Architecture & independent QA | Codex | Ready, unclaimed | Review P00 contracts, smoke test and deterministic QA assignment |
 | Implementation & integration | Claude | Ready, unclaimed | Verify repo, claim P00-01, deliver smallest playable web slice |
 | Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; preview deployment not configured |
-| Art / commercial | Tommy | Deferred | Graybox only first; original art direction and public preview gates later |
+| Art / commercial | Tommy | Art direction approved in principle; production deferred | Papercraft reference concepts captured; graybox first; final assets and public preview gates later |
+| Narrative / game script | Proposed: ChatGPT | OPEN — Tommy to confirm author ownership | Narrative/writing brief proposed; Claude owns integration; Tommy final creative approval |
 
 **Status vocabulary:** TODO (unclaimed), CLAIMED, IN PROGRESS, BLOCKED, READY FOR REVIEW, VERIFIED, ACCEPTED (Tommy), DEFERRED. Check boxes only when evidence has been verified; note Tommy acceptance separately for milestone gates. No fictional completed implementation.
 
@@ -45,6 +46,9 @@ Approved direction = explicit user endorsement or clear agreement. Working defau
 | DEC-021 | OPEN | Art style beyond stylized readable cutaway 2D; production title and clearance, narrative details, exact economy/offline cap, prestige, long-run failure payout, physical device requirements. |
 | DEC-022 | EXPANSION | Branches/complex wings, evolution, reincarnation, QA equipment runs, rivals/reviews, programmable traps, cross-branch economy, restructuring, more modes and Waste of Time integration. |
 | DEC-023 | OPEN | Preview audience, public URL, marketing measurements, distribution/telemetry/privacy and commercial/store strategy; explicit approval before publication. |
+| DEC-024 | APPROVED DIRECTION | Original layered, shaded papercraft visual language for HQ and the modular dungeon; concept references in [visual design](docs/09_VISUAL_AND_NAVIGATION.md). Earlier pixel/painted direction rejected; final UI and production asset specifications still open. |
+| DEC-025 | APPROVED DIRECTION | HQ launches with prominent Play/Resume and accessible offline revenue claim when unlocked; Marketplace is a primary destination for selling recovered dungeon loot and purchasing goods. Staged unlocks; no permanent economy or full hub in P00. |
+| DEC-026 | PROPOSED | ChatGPT/Codex leads narrative design and script writing, Claude owns runtime/dialogue integration, Tommy approves canon and copy. Narrative author assignment awaits Tommy's confirmation; code ownership unchanged. |
 
 Use stable IDs for new decisions; amend rationale with a new revision rather than deleting history. Do not apply future features simply because their concept was welcomed.
 
@@ -109,6 +113,9 @@ All tasks intentionally unclaimed. Use the task's testable contract in [05_PROTO
 | REL-001 | CORE | P00/D00 | Private web test build and native compatibility spike |
 | REL-002 | EXPERIMENTAL | P00+ | Optional public web preview only with approval |
 | UX-001 | CORE | P00 | Mobile-first portrait, accessible controls |
+| UX-002 | V1 | P00 basic style / D04 HQ / D06 polish | Layered papercraft presentation, large Play/Resume, offline earnings and feature navigation; show only implemented functions |
+| ECO-004 | V1 | D04 (D03 inventory foundation) | Marketplace for eligible loot sales and purchases; locked/equipped items protected; advanced merchant systems deferred |
+| NAR-001 | V1 | P00 minimal event copy / D02+ staged | Narrative, character/personality dialogue, event and tutorial scripts; data-driven under approved canon |
 | REV-001 | EXPANSION | Post-V1 | Persistent rivals, reputation and reviews |
 | PRE-001 | EXPANSION | Post-V1 | Prestige, extreme scaling |
 | WOT-001 | BACKLOG | Separate project | Waste of Time, optional crossovers |
@@ -123,7 +130,8 @@ Classification: CORE = functionally necessary; V1 = release scope; EXPANSION = f
 | O-002 | Tommy + architecture | Does lord fight at end, core vs lord health, persistent KO consequences? | P00 uses reversible documented defaults; test before locking |
 | O-003 | Claude + Codex | Actual speed/feel, permits and basic room placement limits | Measure on phone-sized browser and physical device later |
 | O-004 | Codex | Threat/XP/loot/economy parameters and choice balance | Simulate and test, do not call provisional numbers balanced |
-| O-005 | Tommy | Title, art direction, public alpha and distribution | No publication or art production without decision |
+| O-005 | Tommy | Title, production art details, public alpha and distribution | Papercraft direction approved; final production assets/style QA and playable release remain open |
+| O-007 | Tommy | Confirm narrative/script lead and creative review split | Proposed ChatGPT as author/editor, Claude as implementation owner; no final assignment until approved |
 | O-006 | Claude | Stack/native bridge and storage support | Prove with spike; verify official current docs before selecting versions |
 
 ## Revision log (append-only entries, newest added at bottom)
@@ -151,5 +159,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - Import all agent instructions, specs, ledger, templates, work logs and guard into the repository root with one package commit on main, as explicitly requested.
 - Evidence: source package ZIP verified, relative links checked, audit guard tested in isolated temporary repo. Live repository metadata confirms owner, name, main, push access, previously empty. P00-00 documents-only gate; no game code or playable deployment.
 - Next: Claude and Codex synchronize main and claim tasks; Tommy approves playtest and any future public playable preview.
+
+<!-- change: 20261219-papercraft-001 -->
+### 20261219-papercraft-001 — papercraft direction, HQ and marketplace
+- Date: 2026-12-19 (America/Chicago); actor: ChatGPT / architecture; task: design clarification (no P00 code changes).
+- Tommy endorsed the papercraft concepts after rejecting the painted/pixel drafts. Added HQ and active-run visual references, mobile navigation and marketplace design with an explicit staging boundary. Concept screenshots are illustrative and not final stats/rules.
+- Decisions: DEC-024–025 approved direction; DEC-026 narrative author split proposed for Tommy's confirmation; prior art decision DEC-021 remains open for detailed production specifications.
+- Evidence: original approved concept images preserved as dimension-matched web-optimized WebP references; reconciled with current main and checked document links and work-log marker. No gameplay, real-device or deployment testing performed.
+- Next: preserve graybox P00; adopt design system incrementally, implement HQ/Marketplace and offline revenue at planned gates; Tommy confirm narrative ownership.
 
 <!-- append new entries below -->

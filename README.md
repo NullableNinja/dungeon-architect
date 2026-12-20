@@ -33,6 +33,8 @@ Original starter package imported to NullableNinja/dungeon-architect by Tommy’
 | [06_ARCHITECTURE_AND_MOBILE](docs/06_ARCHITECTURE_AND_MOBILE.md) | Technical architecture, saves, testing, developer tools, mobile and web preview strategy |
 | [07_DELIVERABLES](docs/07_DELIVERABLES.md) | Prototype bursts, D00–D07, launch criteria and marketing checkpoints |
 | [08_EXPANSION_BACKLOG](docs/08_EXPANSION_BACKLOG.md) | Captured future systems, modes, titles and separate Waste of Time concept |
+| [09_VISUAL_AND_NAVIGATION](docs/09_VISUAL_AND_NAVIGATION.md) | Approved papercraft direction, HQ/active-run concept images, mobile navigation and staged marketplace |
+| [10_NARRATIVE_AND_SCRIPT](docs/10_NARRATIVE_AND_SCRIPT.md) | Proposed narrative ownership, canon, dialogue and script workflow |
 
 ## Start prompts
 
