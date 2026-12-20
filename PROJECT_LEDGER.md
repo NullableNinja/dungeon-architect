@@ -229,4 +229,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: fresh 111/111 tests and local project-path asset smoke; exact artifact tree matched remote. Public site rendered and actual interaction verified as above. Full browser quarter, responsive viewport/touch/physical devices, 15-minute session and Tommy acceptance remain open. P00 remains prototype. No production release, marketing claim, additional progression or marketplace.
 - Next: Tommy playtests actual site; Claude integrates source PRs independently. Track feedback by seed, reproduction steps and expected/actual. Source ledger reconciles earlier deployment artifact marker/log; no source game logic changed in this receipt commit. [Work log](worklogs/codex/20261220-p00-pages-live-001.md).
 
+<!-- change: 20261220-p00-board-claim-001 -->
+### 20261220-p00-board-claim-001 — board-first playtest claim
+- Tommy approved the board concept and explicitly requested the actual game implementation and Pages playtest. Codex claims board director, board UI, versioned save, tests, and isolated deployment on `codex/p00-board-playtest` stacked on PR #4 `172125d8f5bce762b59f6dc32df7f5d6973cb95d`.
+- [P00-B contract](docs/13_P00_BOARD_PLAYTEST_CONTRACT.md); original quarter remains available in source and old saves retained. The dice, milestone schedule and supply fallback are provisional experiment rules, not canonical balance. No new permanent systems.
+- Evidence: existing source and deploy refs checked; separate worktree created; claim only. [Work log](worklogs/codex/20261220-p00-board-claim-001.md).
+
 <!-- append new entries below -->
