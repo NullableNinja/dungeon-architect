@@ -9,9 +9,9 @@
 | Track | Lead | Status | Next action |
 |---|---|---|---|
 | Product & approval | Tommy | Direction agreed | Review the integrated prototype with Claude; approve prototype assumptions via play |
-| Architecture & independent QA | Codex | READY FOR REVIEW (quarter code) | 111 passing tests (59 new); 60 heuristic quarter simulations + 1,432 exact save round-trips; browser reload/mobile and diagnostics remain gated |
+| Architecture & independent QA | Codex | READY FOR REVIEW (quarter code) | 111 passing tests (59 new); live desktop start, battle, pause/resume, refresh and settlement smoke passed; full viewport/mobile, diagnostics remain gated |
 | Implementation & integration | Claude | Ready for full quarter handoff upon usage reset | Review stacked PRs #1 → #3 → #4; reconcile art PR #2 and ledger; resume integration/browser QA; no overlap |
-| Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; dedicated gh-pages playtest artifact branch prepared; Pages still requires activation and live smoke |
+| Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; GitHub Pages P00 playtest LIVE: https://nullableninja.github.io/dungeon-architect/ · pinned artifact 928a1585749d740478003a84d8d572fdddbbbc25 |
 | Art / commercial | Tommy | Art direction approved in principle; production deferred | Papercraft reference concepts captured; graybox first; final assets and public preview gates later |
 | Narrative / game script | Proposed: ChatGPT | OPEN — Tommy to confirm author ownership | Narrative/writing brief proposed; Claude owns integration; Tommy final creative approval |
 
@@ -48,6 +48,7 @@ Approved direction = explicit user endorsement or clear agreement. Working defau
 | DEC-023 | OPEN | Preview audience, public URL, marketing measurements, distribution/telemetry/privacy and commercial/store strategy; explicit approval before publication. |
 | DEC-024 | APPROVED DIRECTION | Original layered, shaded papercraft visual language for HQ and the modular dungeon; concept references in [visual design](docs/09_VISUAL_AND_NAVIGATION.md). Earlier pixel/painted direction rejected; final UI and production asset specifications still open. |
 | DEC-025 | APPROVED DIRECTION | HQ launches with prominent Play/Resume and accessible offline revenue claim when unlocked; Marketplace is a primary destination for selling recovered dungeon loot and purchasing goods. Staged unlocks; no permanent economy or full hub in P00. |
+| DEC-027 | APPROVED DIRECTION | Board-first paper dungeon, visible dice and pawn movement, illustrated room selections; Tommy approved the concept and authorized the P00-B experiment. Exact tile schedule, die probabilities, and supply fallback are provisional. |
 | DEC-026 | PROPOSED | ChatGPT/Codex leads narrative design and script writing, Claude owns runtime/dialogue integration, Tommy approves canon and copy. Narrative author assignment awaits Tommy's confirmation; code ownership unchanged. |
 
 Use stable IDs for new decisions; amend rationale with a new revision rather than deleting history. Do not apply future features simply because their concept was welcomed.
@@ -63,10 +64,10 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 | [ ] | P00-02 | Codex coordinated agents (Tommy reassignment while Claude unavailable) | READY FOR REVIEW — single encounter sandbox; browser QA pending | 01 (stacked PR #1; review pending) | Room model, placement, generated heroes, auto combat, KO/core rules, 3 speeds; deterministic fixture |
 | [ ] | P00-03 | Codex coordinated agents (Tommy continuation) | READY FOR REVIEW — full quarter engine + UI; browser QA pending | 02 (stacked PR #3, review pending) | 15 incidents, offers, events, champion, victory/loss/restart; seed and complete-run replay |
 | [ ] | P00-04 | Codex save agent (Tommy continuation) | READY FOR REVIEW — exact replay save/load tested in engine; browser reload pending | 01–03 (coordinated interface) | Save/resume including offers/combat/checkpoint, version/read errors, no rerolls/dupes; browser reload and same-state test |
-| [ ] | P00-05 | Codex independent test agent | IN PROGRESS (111 tests pass; diagnostic inspector and browser QA gated) | 01–02 contracts available on stacked branches | Independent engine fixtures, deterministic replay and diagnostic inspector, edge cases; no overlapping feature files |
-| [ ] | P00-06 | Codex | TODO | 02–04 | Manual browser + viewport QA, actual test receipt, bugs by seed/screenshot; independently inspect evidence |
-| [ ] | P00-07 | Tommy + Claude | TODO | 01–06 | Tommy can play, win/lose/replay/resume; clear interaction/placement choices; documented session length and feedback |
-| [ ] | P00-08 | Tommy + Claude | IN PROGRESS — Tommy-approved limited playtest | 07 (playtest in progress) | Private preview or approved public web teaser, version and deploy smoke check, no claims of untested platforms |
+| [ ] | P00-05 | Codex independent test agent | IN PROGRESS (115 tests pass in board branch; diagnostic inspector and browser QA gated) | 01–02 contracts available on stacked branches | Independent engine fixtures, deterministic replay and diagnostic inspector, edge cases; no overlapping feature files |
+| [ ] | P00-06 | Codex | IN PROGRESS — live desktop interaction/resume smoke verified; viewport/full-run QA pending | 02–04 | Manual browser + viewport QA, actual test receipt, bugs by seed/screenshot; independently inspect evidence |
+| [ ] | P00-07 | Tommy + Claude | READY FOR PLAYTEST — hosted P00 | 01–06 | Tommy can play, win/lose/replay/resume; clear interaction/placement choices; documented session length and feedback |
+| [ ] | P00-08 | Tommy + Claude | LIVE — Tommy-approved limited playtest; desktop smoke verified, acceptance pending | 07 (playtest in progress) | Private preview or approved public web teaser, version and deploy smoke check, no claims of untested platforms |
 | [ ] | P00-09 | Claude + Codex | TODO | 07 | Minimal native Android packaging/storage/lifecycle spike before growth; real device check by Tommy; no assumption of store approval |
 
 ### Active task claims (append/update on claim — no simultaneous ownership)
@@ -221,5 +222,30 @@ Each commit must include at least one new change marker. Include date/time with 
 - Artifact branch `gh-pages` only: compile existing source unchanged; root index, relative hashed JS/CSS, `.nojekyll`, deployment provenance. Retain ledger, work logs and reference documentation; remove application source/build config from deploy snapshot only (full source preserved in PR #4 and parent history). No PR merge, main change, production release, monetization or new mechanics.
 - Evidence: fresh Vite build and TypeScript pass; 111/111 Vitest tests; bundle hashes match prior tested build. Local site root and relative assets served successfully at project-base path. GitHub Pages settings/live URL verification remain separate steps. [Work log](worklogs/codex/20261220-p00-pages-artifact-001.md).
 - Next: activate Pages serving `gh-pages` root; verify live game and record actual smoke results in source ledger. Tommy playtest; no release/milestone acceptance yet.
+
+<!-- change: 20261220-p00-pages-live-001 -->
+### 20261220-p00-pages-live-001 — live GitHub Pages playtest verified
+- Date: 2026-12-20 (America/Chicago); actor: ChatGPT/Codex. Tommy requested hosting the working prototype. Source code pinned to PR #4 implementation `0e33834e4dc4aece3fd86d6e72b25048d520d4a8`. Deployment `gh-pages` commit `928a1585749d740478003a84d8d572fdddbbbc25`, exact staged/static tree `6f35571b975d84990d37464046e8a6f2c013b033`; public Pages URL https://nullableninja.github.io/dungeon-architect/. `main` and earlier PRs unmerged and unchanged. Deployment branch auto-served successfully without settings changes; authenticated settings UI was not accessible, so specific Pages setting configuration was not independently inspected.
+- Live actual Chrome interaction: opened page with Play; seed `qa-run-0`, selected Goblin Barracks (25g, core 40/40), incident 2 ready, named reckless paladin preview. Started combat, set 4×, paused at 18/61 events (hero 16/20 HP, guard 6/14, core 40/40), refreshed and clicked Resume quarter: exact same cursor, HP and gold, paused 1×. Resumed at 4×; completed 61/61 with hero 0/20, gold 33 (+8), core 23/40, guard fully restored. Refreshed after settlement and resumed: exactly 33g, core 23/40, 61/61, incident 2/15 completed. Returned to start screen in test browser (sample save remains only in that browser).
+- Evidence: fresh 111/111 tests and local project-path asset smoke; exact artifact tree matched remote. Public site rendered and actual interaction verified as above. Full browser quarter, responsive viewport/touch/physical devices, 15-minute session and Tommy acceptance remain open. P00 remains prototype. No production release, marketing claim, additional progression or marketplace.
+- Next: Tommy playtests actual site; Claude integrates source PRs independently. Track feedback by seed, reproduction steps and expected/actual. Source ledger reconciles earlier deployment artifact marker/log; no source game logic changed in this receipt commit. [Work log](worklogs/codex/20261220-p00-pages-live-001.md).
+
+<!-- change: 20261220-p00-board-claim-001 -->
+### 20261220-p00-board-claim-001 — board-first playtest claim
+- Tommy approved the board concept and explicitly requested the actual game implementation and Pages playtest. Codex claims board director, board UI, versioned save, tests, and isolated deployment on `codex/p00-board-playtest` stacked on PR #4 `172125d8f5bce762b59f6dc32df7f5d6973cb95d`.
+- [P00-B contract](docs/13_P00_BOARD_PLAYTEST_CONTRACT.md); original quarter remains available in source and old saves retained. The dice, milestone schedule and supply fallback are provisional experiment rules, not canonical balance. No new permanent systems.
+- Evidence: existing source and deploy refs checked; separate worktree created; claim only. [Work log](worklogs/codex/20261220-p00-board-claim-001.md).
+
+<!-- change: 20261220-p00-board-implementation-001 -->
+### 20261220-p00-board-implementation-001 — implement board-first playable quarter
+- Codex implements approved board visual and play loop in source branch `codex/p00-board-playtest` stacked on PR #4, parent claim `5a06aaa1e17bde9e40d0a21c1f31ce3ac2d3729f`. See [P00-B contract](docs/13_P00_BOARD_PLAYTEST_CONTRACT.md). 12 clockwise tiles and seeded die, actual room/raid/event/loot/recruit/merchant/upgrade offers; mandatory incidents 2,4,5,10,15; unavailable options redirect to supply cache. Existing P00 rules and legacy mode preserved; separate v2 board save does not overwrite v1.
+- Paper atlas and board UI show actual pawn, die, room composition, current fighting room, resources and choices. Compact control, illustrated construction, inspectable layout and accessible controls. Prototype art only; no permanent economy, marketplace, extra content scope or final balance.
+- Evidence: TypeScript and production build pass; 115/115 tests across five files (original 111 and four board-specific tests, including 100 sampled seeded full runs, exact replay, all faces and spaces, wrap, milestone and fallback, duplicate prevention and storage isolation). Browser and physical viewport acceptance pending. [Work log](worklogs/codex/20261220-p00-board-implementation-001.md).
+- Next: limited Pages deployment and live smoke; Claude reviews branch; Tommy decides whether this direction is fun. No main merge or production release.
+
+<!-- change: 20261220-p00-board-artifact-001 -->
+### 20261220-p00-board-artifact-001 — prepare Pages board playtest deployment
+- Tommy explicitly authorized publishing the board prototype to the existing Pages URL. Source `8165f7294fc04c402112f8cf4b3f045a3d9c4e77`, tree `96ec1932c48a5b28d37f31f84e0657e0d615611e`; 115 automated tests and fresh build pass. Static index, hashed assets and provenance replace previous artifact; original artifact retained in parent history. Main and earlier PRs untouched.
+- Evidence: exact build files staged; ledger and work log reconciled. [Work log](worklogs/codex/20261220-p00-board-artifact-001.md). Live verification pending; no production release or final design/balance approval.
 
 <!-- append new entries below -->

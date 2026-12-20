@@ -1,8 +1,9 @@
 {
-  "milestone": "P00",
-  "channel": "playtest",
-  "sourceCommit": "0e33834e4dc4aece3fd86d6e72b25048d520d4a8",
-  "sourceTree": "0b55f4aa1ae8136ec58b426c852f70ace80f6eb1",
-  "automatedTests": { "passed": 111, "total": 111 },
-  "productionRelease": false
+  "milestone": "P00-B",
+  "channel": "board-playtest",
+  "sourceCommit": "8165f7294fc04c402112f8cf4b3f045a3d9c4e77",
+  "sourceTree": "96ec1932c48a5b28d37f31f84e0657e0d615611e",
+  "automatedTests": { "passed": 115, "total": 115 },
+  "productionRelease": false,
+  "previousDeployment": "928a1585749d740478003a84d8d572fdddbbbc25"
 }
