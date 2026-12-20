@@ -14,6 +14,8 @@ export interface RosterMember {
   definitionId: string;
 }
 
+export type RunPhase = 'starter' | 'planning' | 'combat' | 'settled' | 'lost';
+
 export interface RunState {
   seed: string;
   version: 1;
@@ -24,6 +26,11 @@ export interface RunState {
   roomOffer: string[];
   rooms: RoomInstance[];
   roster: RosterMember[];
+  phase: RunPhase;
+  /** Selected battle identity, retained through settlement to reject mismatched sessions. */
+  battleId?: string;
+  nextRoomId: number;
+  nextRosterId: number;
 }
 
 export interface Hero {
@@ -53,6 +60,7 @@ export function createRun(seed: string): RunState {
     gold: CONTENT.rules.startGold,
     core: { hp: CONTENT.lord.hp, maxHp: CONTENT.lord.hp },
     roomOffer, rooms: [], roster: [],
+    phase: 'starter', nextRoomId: 1, nextRosterId: 1,
   };
 }
 

@@ -51,9 +51,9 @@ Read AGENTS.md, PROJECT_LEDGER.md, the prototype spec and workflow. You are inde
 This starter kit is a design and governance baseline, not a completed or tested game. The first objective is a **small playable web experiment**, not a full production platform. Numerical tuning and detailed combat defaults remain provisional and must be tested. The prior v0.1 GDD was used as source material; this kit supersedes it where later discussion changes direction.
 
 
-## Run the P00 foundation locally (implementation branch)
+## Run the P00 combat sandbox locally (stacked implementation branch)
 
-This first implementation exposes the initial seed/offer preview only. **Not yet a playable combat quarter.**
+This slice exposes a seeded starter selection, paid room/trap and roster planning, and one deterministic automated encounter. **Not yet a full playable 15-incident quarter or resumable save.** See [P00-02 slice contract](docs/11_P00_COMBAT_SLICE_CONTRACT.md).
 
 Requirements: Node.js 22.12+ (verified using 24.24.0).
 
@@ -65,4 +65,4 @@ npm run build
 npm run preview
 ```
 
-Use the localhost URL printed by Vite. Enter a reproducible seed (e.g. demo-001), select Play, inspect the three starting room offers, repeat the seed or start a new one. Placement, encounters, complete play and resume are upcoming P00 tasks. Do not deploy as a public game yet.
+Use the localhost URL printed by Vite. Enter a reproducible seed (e.g. `demo-001`), select Play, pick a free starter, plan room/monster/trap placement, and watch the first combat at 1×, 2× or 4× (pause available). Replay by starting another encounter sandbox with the same seed and choices. Gold, core status and the event log come from the simulation. The sandbox permits paid planning actions for testing; the normal incident director will restrict purchases to legal seeded offers. The Blacksmith support unlock is covered at the engine level; regular progression to the first review requires P00-03. Full runs, upgrades, save/resume, physical device QA and any preview are still gated. Do not deploy as a public game yet.

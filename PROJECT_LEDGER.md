@@ -1,7 +1,7 @@
 # Dungeon Architect — living project ledger
 
 **Baseline:** v0.2 · 2026-12-19 (America/Chicago) · **Product owner:** Tommy
-**Current gate:** P00 / foundation ready for review · **Game code:** tested foundation on isolated branch; not yet merged, playable quarter not complete · **Public playable release:** not authorized
+**Current gate:** P00 / single-encounter combat sandbox ready for review · **Game code:** stacked implementation PR #3; foundation and art PRs still separate; full playable quarter not complete · **Public playable release:** not authorized
 **Canonical:** this file is the authoritative project status, decision register, scope, task ownership and revision history. Detailed specifications are linked below. Update this file on EVERY commit with the contributor's work log. Earlier GDD and chat examples are historical if inconsistent with the approved decisions here.
 
 ## Quick status
@@ -9,8 +9,8 @@
 | Track | Lead | Status | Next action |
 |---|---|---|---|
 | Product & approval | Tommy | Direction agreed | Create repo, import package, assign first tasks; approve prototype assumptions via play |
-| Architecture & independent QA | Codex | READY FOR REVIEW (foundation only) | Integrated engine/UI/16 independent tests; browser executable unavailable; full QA gated on combat, director and saves |
-| Implementation & integration | Claude | Ready for foundation review | Review PR and coordinate P00-02 after integrating contracts; no overlap |
+| Architecture & independent QA | Codex | READY FOR REVIEW (combat sandbox only) | 52 passing tests (36 new), 300 deterministic encounter replays independently sampled; browser executable unavailable; director and saves remain gated |
+| Implementation & integration | Claude | Ready for foundation + combat handoff upon usage reset | Review stacked PR #3 and foundation PR #1; reconcile art PR #2; coordinate P00-03 after reviewing interfaces; no overlap |
 | Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; preview deployment not configured |
 | Art / commercial | Tommy | Art direction approved in principle; production deferred | Papercraft reference concepts captured; graybox first; final assets and public preview gates later |
 | Narrative / game script | Proposed: ChatGPT | OPEN — Tommy to confirm author ownership | Narrative/writing brief proposed; Claude owns integration; Tommy final creative approval |
@@ -60,10 +60,10 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 |---|---|---|---|---|---|
 | [x] | P00-00 | Tommy / ChatGPT | VERIFIED | — | Repo and main confirmed, push permission verified; package import commit + audit receipts |
 | [ ] | P00-01 | Codex coordinated agents (Tommy kickoff) | READY FOR REVIEW | 00 | Minimal Vite/TS build + headless engine contract + schema + seeded RNG, responsive starting screen; build/test logs |
-| [ ] | P00-02 | Codex coordinated agents (Tommy reassignment while Claude unavailable) | CLAIMED — combat slice | 01 (stacked PR #1; review pending) | Room model, placement, generated heroes, auto combat, KO/core rules, 3 speeds; deterministic fixture |
+| [ ] | P00-02 | Codex coordinated agents (Tommy reassignment while Claude unavailable) | READY FOR REVIEW — single encounter sandbox; browser QA pending | 01 (stacked PR #1; review pending) | Room model, placement, generated heroes, auto combat, KO/core rules, 3 speeds; deterministic fixture |
 | [ ] | P00-03 | Claude | TODO | 02 | 15 incidents, offers, events, champion, victory/loss/restart; seed and complete-run replay |
 | [ ] | P00-04 | Claude | TODO | 01–03 | Save/resume including offers/combat/checkpoint, version/read errors, no rerolls/dupes; browser reload and same-state test |
-| [ ] | P00-05 | Codex independent test agent | IN PROGRESS (16 foundation tests pass; full-run QA gated) | 01 contracts available | Independent engine fixtures, deterministic replay and diagnostic inspector, edge cases; no overlapping feature files |
+| [ ] | P00-05 | Codex independent test agent | IN PROGRESS (52 total fixtures pass; full-run QA gated) | 01–02 contracts available on stacked branches | Independent engine fixtures, deterministic replay and diagnostic inspector, edge cases; no overlapping feature files |
 | [ ] | P00-06 | Codex | TODO | 02–04 | Manual browser + viewport QA, actual test receipt, bugs by seed/screenshot; independently inspect evidence |
 | [ ] | P00-07 | Tommy + Claude | TODO | 01–06 | Tommy can play, win/lose/replay/resume; clear interaction/placement choices; documented session length and feedback |
 | [ ] | P00-08 | Tommy + Claude | TODO | 07 | Private preview or approved public web teaser, version and deploy smoke check, no claims of untested platforms |
@@ -75,8 +75,8 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 |---|---|---|---|---|---|
 | P00-01 | Codex engine agent / Codex UI agent / coordinator | codex/p00-01-foundation | src/engine/** (engine); src/App.tsx, src/main.tsx, src/styles.css, index.html (UI); package/config/docs/ledger (coordinator) | 2026-12-19 | Foundation implemented; npm ci offline in clean tree, build/typecheck and 16/16 independent tests passed; review/merge and browser smoke pending. No combat/director/persistent economy |
 | P00-05 (partial) | Codex independent QA agent | codex/p00-01-foundation | tests/foundation.test.ts only | 2026-12-19 | Independent foundational fixtures delivered: 16/16 tests pass. Rest of T01–T08 awaits implementation and browser |
-| P00-02 | Codex layout / combat / UI agents; coordinator | codex/p00-02-combat-slice (stacked on PR #1) | state.ts + layout.ts; combat.ts; App.tsx + styles.css; coordinator index/docs | 2026-12-20 | Prototype scope: playable single-encounter sandbox, state mutation guards, replay speeds, no director/save/full art. [Contract](docs/11_P00_COMBAT_SLICE_CONTRACT.md) |
-| P00-05 (combat partial) | Codex independent QA agent | codex/p00-02-combat-slice | tests/combat-slice.test.ts | 2026-12-20 | Combat/room fixtures only; no edits to implementation |
+| P00-02 | Codex layout / combat / UI agents; coordinator | codex/p00-02-combat-slice (stacked on PR #1) | state.ts + layout.ts; combat.ts; App.tsx + styles.css; coordinator index/docs | 2026-12-20 | Implemented single-encounter sandbox, state mutation guards, replay speeds; compiled and engine-tested, browser not verified. [Contract](docs/11_P00_COMBAT_SLICE_CONTRACT.md); PR #3 ready for review when integrated. No director/save/full art. |
+| P00-05 (combat partial) | Codex independent QA agent | codex/p00-02-combat-slice | tests/combat-slice.test.ts | 2026-12-20 | 36 independently authored new tests passed, 52 total; full director/persistence/browser tests remain gated. No implementation edits. |
 
 ## Milestone checklist (do not execute all at once)
 
@@ -191,5 +191,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - [Contract](docs/11_P00_COMBAT_SLICE_CONTRACT.md) specifies independent ownership and pure room/placement, deterministic combat snapshot/replay, accessible paper UI, independent test fixtures. Single-encounter sandbox only; director, save/resume, real-device QA remain gated. No implementation claimed here.
 - Evidence: checked repository heads and local baseline tree; staged structural ledger guard. See [work log](worklogs/codex/20261220-p00-combat-claim-001.md).
 - Next: agents implement disjoint paths; coordinator integrates and verifies tests before stacked review PR; Claude remains lead integrator.
+
+<!-- change: 20261220-p00-combat-slice-001 -->
+### 20261220-p00-combat-slice-001 — implement the interactive combat sandbox
+- Date: 2026-12-20 (America/Chicago); actor: ChatGPT/Codex coordinator and four separately scoped agents; P00-02 and P00-05 partial, COM-001/002, DNG-001/002, UX-001. Tommy requested work while Claude waits for usage reset. Stacked on foundation PR #1 via claim 91bbcce2dab8c015c593d1776080620647c746fc; art PR #2 is reference, not merged.
+- Implemented immutable starter selection, paid sandbox room construction, recruitment, assignment, reordering, removal (UI confirmation), traps and engine support attachment. Deterministic auto combat uses authored trait/class effects, poison/net, KO, core defense, bound/retreat, event snapshots, actual selected battle identity and one-time gold/core settlement. Portrait paper-token UI replays current encounter at pause/1×/2×/4× with explicit sandbox label, real stats, result and restart. No canonical content/stat changes. Full incident director, upgrades, and save/resume are not implemented.
+- Evidence: final typecheck/build passed, Vitest 52/52 in two files (36 new independent tests, 16 existing). Independent engine-agent and coordinator 300-encounter samples each; coordinator checked 100 seeds × three starter rooms, deterministic 4-step vs instant outcomes/settlement; demo-001 fixture retained 34 core and 15g after planning with 7g, 55 events. Initial fight all sampled starters won; not balance or full-run proof. Local HTTP preview verified built index/assets; not a browser playtest. Browser payload absent. Fresh npm ci --offline failed due missing cached package why-is-node-running; reused existing locked installed dependency versions with no dependency/lock changes. Detailed [work log](worklogs/codex/20261220-p00-combat-slice-001.md) contains individual receipts.
+- Next: review PR #3 against foundation PR #1, reconcile art PR #2 and all ledger entries without losing history. Claude or explicitly assigned Codex agent can implement fixed/random 15-incident director (P00-03), then versioned save validation (P00-04), browser/physical QA, Tommy's playtest. No merge or public playable preview. Production visuals deferred; exact balance provisional.
 
 <!-- append new entries below -->
