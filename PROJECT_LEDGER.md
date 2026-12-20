@@ -9,9 +9,9 @@
 | Track | Lead | Status | Next action |
 |---|---|---|---|
 | Product & approval | Tommy | Direction agreed | Review the integrated prototype with Claude; approve prototype assumptions via play |
-| Architecture & independent QA | Codex | READY FOR REVIEW (quarter code) | 111 passing tests (59 new); live desktop start, battle, pause/resume, refresh and settlement smoke passed; full viewport/mobile, diagnostics remain gated |
-| Implementation & integration | Claude | Ready for full quarter handoff upon usage reset | Review stacked PRs #1 → #3 → #4; reconcile art PR #2 and ledger; resume integration/browser QA; no overlap |
-| Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; GitHub Pages P00 playtest LIVE: https://nullableninja.github.io/dungeon-architect/ · pinned artifact 928a1585749d740478003a84d8d572fdddbbbc25 |
+| Architecture & independent QA | Codex | READY FOR REVIEW (quarter code) | 115 passing tests across original and board modes; live desktop dice, room build, battle, refresh and settlement smoke passed; full viewport/mobile, diagnostics remain gated |
+| Implementation & integration | Claude | Ready for full quarter handoff upon usage reset | Review stacked PRs #1 → #3 → #4 → #5 (board); reconcile art PR #2 and ledger; resume integration/browser QA; no overlap |
+| Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; GitHub Pages P00 playtest LIVE: https://nullableninja.github.io/dungeon-architect/ · pinned board artifact af3f2192e8627648799cf36e1583c489f95e7ec1 |
 | Art / commercial | Tommy | Art direction approved in principle; production deferred | Papercraft reference concepts captured; graybox first; final assets and public preview gates later |
 | Narrative / game script | Proposed: ChatGPT | OPEN — Tommy to confirm author ownership | Narrative/writing brief proposed; Claude owns integration; Tommy final creative approval |
 
@@ -49,6 +49,7 @@ Approved direction = explicit user endorsement or clear agreement. Working defau
 | DEC-024 | APPROVED DIRECTION | Original layered, shaded papercraft visual language for HQ and the modular dungeon; concept references in [visual design](docs/09_VISUAL_AND_NAVIGATION.md). Earlier pixel/painted direction rejected; final UI and production asset specifications still open. |
 | DEC-025 | APPROVED DIRECTION | HQ launches with prominent Play/Resume and accessible offline revenue claim when unlocked; Marketplace is a primary destination for selling recovered dungeon loot and purchasing goods. Staged unlocks; no permanent economy or full hub in P00. |
 | DEC-027 | APPROVED DIRECTION | Board-first paper dungeon, visible dice and pawn movement, illustrated room selections; Tommy approved the concept and authorized the P00-B experiment. Exact tile schedule, die probabilities, and supply fallback are provisional. |
+| DEC-028 | APPROVED DIRECTION | More native mobile app feel: contained portrait board, persistent primary controls and tool dock, contextual sheets, tactile effects. Tommy requested mobile and animation polish; no gameplay or save-rule changes. |
 | DEC-026 | PROPOSED | ChatGPT/Codex leads narrative design and script writing, Claude owns runtime/dialogue integration, Tommy approves canon and copy. Narrative author assignment awaits Tommy's confirmation; code ownership unchanged. |
 
 Use stable IDs for new decisions; amend rationale with a new revision rather than deleting history. Do not apply future features simply because their concept was welcomed.
@@ -80,6 +81,7 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 | P00-05 (combat partial) | Codex independent QA agent | codex/p00-02-combat-slice | tests/combat-slice.test.ts | 2026-12-20 | 36 independently authored new tests passed, 52 total; full director/persistence/browser tests remain gated. No implementation edits. |
 | P00-03 | Codex modifiers / director / UI agents; coordinator | codex/p00-03-quarter | src/engine/state.ts, layout.ts, combat.ts, modifiers.ts; quarter.ts; App.tsx/styles.css | 2026-12-20 | [Contract](docs/12_P00_QUARTER_CONTRACT.md), seeded choices/full 15-slot flow implemented; fixture victories/defeat and 60 heuristic simulated quarters; build passed; review/merge pending |
 | P00-04 | Codex persistence agent | codex/p00-03-quarter | src/engine/save.ts | 2026-12-20 | Versioned replay envelope implemented; 1,432 exact round-trips/50 seeds; local UI autosave and recovery wired; browser reload pending |
+| P00-UX (board polish) | Codex | codex/p00-board-playtest | UI-only App.tsx, Board.tsx, MobileSheet.tsx, mobile.css, main.tsx, index.html | 2026-12-20 | Presentation implementation tested; browser smoke pending; no engine/save changes |
 | P00-05 (quarter/save partial) | Codex independent QA agent | codex/p00-03-quarter | tests/quarter.test.ts, tests/save.test.ts | 2026-12-20 | 59 new independent tests pass; 111 total; exact champion win/loss and save/replay; T07/T08 not accepted |
 
 ## Milestone checklist (do not execute all at once)
@@ -258,5 +260,23 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261220-p00-board-polished-pages-001 — publish corrected board visual build
 - Artifact source `54a62a1cb44a20d308d25ae98c0951c6251a1aec`, verified tree `263fe7fddd96f350d084ba8d3d08021739a1790c`, previous board artifact `c0f47a408cbc1424ed2a61982e43cef3d915cd57` reachable as parent. Only visual polish/CSS cascade since tested board gameplay. 115 tests pass. Existing local board saves retained.
 - [Work log](worklogs/codex/20261220-p00-board-polished-pages-001.md). Verify live rendered revision after deployment. No main merge or production release.
+
+<!-- change: 20261220-p00-board-final-live-001 -->
+### 20261220-p00-board-final-live-001 — polished playable board verified on Pages
+- Current Pages artifact `af3f2192e8627648799cf36e1583c489f95e7ec1`, exact tree `79b7e442fa291f5df94f2412754d9f90d7af4f41`, pinned source `54a62a1cb44a20d308d25ae98c0951c6251a1aec`, PR #5. Pages workflow 50674135301 success. Verified versioned live link https://nullableninja.github.io/dungeon-architect/?v=af3f2192 (use version query if CDN shows old build).
+- Actual browser: corrected CSS loaded and cream-on-purple header visible; earlier board save resumed exactly at incident 3, rolled 6 to Raid, core 40/40 and 33g. Raid victory →41g; next roll 1 to Mystery, mandatory construction offer displayed; chose 12g Spike Corridor, actual board expanded to two rooms, 29g. Reload and resume preserved exact roll, gold, review and layout. [Work log](worklogs/codex/20261220-p00-board-final-live-001.md).
+- 115/115 automated tests; desktop live smoke verified; owner playtest, responsive/physical device QA, balance and final art remain gated. Source on PR #5, no merge, previous deployed versions recoverable.
+
+<!-- change: 20261220-p00-mobile-shell-001 -->
+### 20261220-p00-mobile-shell-001 — portrait mobile app shell and effects
+- Tommy requested a more mobile-app-like presentation and animation/effects. Codex claims UI-only paths on PR #5 `codex/p00-board-playtest` (parent `8a1be6616081db915f5fc34877fe3892cd3fcf00`). Existing board, seeded encounters, automated combat and v2 saves unchanged; no future feature expansion.
+- Portrait layout with top HUD/incident tracker, board as primary play surface, one thumb-friendly primary control, real dungeon/journal/run tools on bottom dock, and dismissible native bottom sheets for choices and details. Home Play/Resume and optional seed settings. State-driven gold/HP feedback, combat hit effects, dice landing spark, room pop and sheet transitions; respects reduced motion.
+- Fresh TypeScript/Vite build and 115/115 regression tests passed. Browser layout/interactions pending deployment; mobile physical device and native packaging remain pending. [Work log](worklogs/codex/20261220-p00-mobile-shell-001.md).
+- Next: publish isolated Pages artifact and verify, then Tommy playtest. No merge or commercial release.
+
+<!-- change: 20261220-p00-mobile-artifact-001 -->
+### 20261220-p00-mobile-artifact-001 — publish mobile-first playtest artifact
+- Source `d51739e261a3253f7e3883849e300a9716c366ab`, tree `1a70c76a987ffe0c2d38db0f09a39499bdeac3c8`; previous artifact `af3f2192e8627648799cf36e1583c489f95e7ec1` remains parent. 115 tests and production build pass; new responsive UI and effects only. No save version change, main merge or production release.
+- [Work log](worklogs/codex/20261220-p00-mobile-artifact-001.md). Browser smoke pending actual Pages deployment.
 
 <!-- append new entries below -->

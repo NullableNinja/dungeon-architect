@@ -1,3 +1,3 @@
-# Dungeon Architect — board playtest
-This branch contains a static playable board-first prototype, deployed at https://nullableninja.github.io/dungeon-architect/. Source branch: `codex/p00-board-playtest`, implementation pinned to `54a62a1cb44a20d308d25ae98c0951c6251a1aec`. The former playtest remains recoverable in this branch's history. Board saves use a separate browser-local key and preserve original quarter saves.
-Build from source, not this deployment branch. No production release or final balance claim. See the ledger and work logs for exact evidence and current status.
+# Dungeon Architect — mobile-first board playtest
+Playable prototype: https://nullableninja.github.io/dungeon-architect/. Source: PR #5, codex/p00-board-playtest, pinned to d51739e261a3253f7e3883849e300a9716c366ab. Original board rules and v2 replay saves retained. The previous Pages snapshot is reachable from this deployment's parent.
+Develop in the source branch, not this static deployment branch. Physical device and native packaging are not accepted. See PROJECT_LEDGER.md and work logs for evidence.
