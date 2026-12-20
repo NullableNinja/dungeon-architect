@@ -12,7 +12,7 @@
 | Architecture & independent QA | Codex | CLAIMED | P00-01 foundation implementation and P00-05 initial independent fixtures via separate agents; no completed gameplay claim |
 | Implementation & integration | Claude | Ready; P00-01 reserved by Codex | Review foundation PR and coordinate P00-02 only after contracts are available; no overlap |
 | Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; preview deployment not configured |
-| Art / commercial | Tommy | Art direction approved in principle; production deferred | Papercraft reference concepts captured; graybox first; final assets and public preview gates later |
+| Art / commercial | Tommy (creative approval); Codex / ChatGPT (art spec and review); Claude (integration) | Modular papercraft direction endorsed; concept handoff READY FOR REVIEW; production deferred | [Art style guide and reference gallery](docs/style/ART_STYLE_GUIDE.md); use lightweight state-driven P00 tokens; final assets and public preview at later gates |
 | Narrative / game script | Proposed: ChatGPT | OPEN — Tommy to confirm author ownership | Narrative/writing brief proposed; Claude owns integration; Tommy final creative approval |
 
 **Status vocabulary:** TODO (unclaimed), CLAIMED, IN PROGRESS, BLOCKED, READY FOR REVIEW, VERIFIED, ACCEPTED (Tommy), DEFERRED. Check boxes only when evidence has been verified; note Tommy acceptance separately for milestone gates. No fictional completed implementation.
@@ -49,6 +49,7 @@ Approved direction = explicit user endorsement or clear agreement. Working defau
 | DEC-024 | APPROVED DIRECTION | Original layered, shaded papercraft visual language for HQ and the modular dungeon; concept references in [visual design](docs/09_VISUAL_AND_NAVIGATION.md). Earlier pixel/painted direction rejected; final UI and production asset specifications still open. |
 | DEC-025 | APPROVED DIRECTION | HQ launches with prominent Play/Resume and accessible offline revenue claim when unlocked; Marketplace is a primary destination for selling recovered dungeon loot and purchasing goods. Staged unlocks; no permanent economy or full hub in P00. |
 | DEC-026 | PROPOSED | ChatGPT/Codex leads narrative design and script writing, Claude owns runtime/dialogue integration, Tommy approves canon and copy. Narrative author assignment awaits Tommy's confirmation; code ownership unchanged. |
+| DEC-027 | APPROVED DIRECTION | Tommy endorsed the layered paper dungeon cutaway and modular room scenes. Use independently reusable room shell/background/dressing, gameplay objects, actor cutouts, foreground/effects and live UI; keep portrait path, support attachments and state-driven rendering. Four new references and staged asset guidelines in the [art style guide](docs/style/ART_STYLE_GUIDE.md). Character names/designs remain provisional; exact palette, dimensions, asset formats and animation contract are working proposals, not frozen production specs. P00 scope unchanged. |
 
 Use stable IDs for new decisions; amend rationale with a new revision rather than deleting history. Do not apply future features simply because their concept was welcomed.
 
@@ -75,6 +76,16 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 |---|---|---|---|---|---|
 | P00-01 | Codex engine agent / Codex UI agent / coordinator | codex/p00-01-foundation | src/engine/** (engine); src/App.tsx, src/main.tsx, src/styles.css, index.html (UI); package/config/docs/ledger (coordinator) | 2026-12-19 | Implement only data/validation/RNG/initial state and functional prototype entry; no combat/director/persistent economy |
 | P00-05 (partial) | Codex independent QA agent | codex/p00-01-foundation | tests/foundation.test.ts only | 2026-12-19 | Independent foundational engine fixtures after agreed interface; rest of T01–T08 awaits implementation |
+
+### Art direction handoff checklist (UX-002 / DEC-027; not additional P00 features)
+
+| Done | Item | Owner / gate | Status / receipt |
+|---|---|---|---|
+| [x] | Archive new cutaway, four-room sheet and two character sheets as references | Codex / ChatGPT (docs) | Four reference files decoded and dimensions verified; character designs provisional |
+| [x] | Shared art direction, modular layering, starter room map, workflow and review checklist | Codex / ChatGPT (docs) | [Art style guide](docs/style/ART_STYLE_GUIDE.md); linked in both agents' onboarding |
+| [ ] | State-driven room tokens in working portrait prototype; independent UI check | Claude / Codex, P00-02–06 as assigned | Pending implementation/QA; no production art or new mechanics |
+| [ ] | Approve representative reusable modules/actors and asset manifest/anchors | Tommy + Claude + Codex, after P00 | Deferred; first test a small slice, no mass generation |
+| [ ] | Production visual polish and device performance | Claude / Codex / Tommy, D06 | Deferred; actual device/testing and creative acceptance required |
 
 ## Milestone checklist (do not execute all at once)
 
@@ -174,5 +185,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-19 (America/Chicago); actor: ChatGPT/Codex coordinator; tasks P00-01 and P00-05 (partial). Tommy requested agents begin implementation.
 - Verified remote main at 4bcc490cddde0bf5bb46735428325010adc67c98 with no visible implementation branches/issues or active ledger claims. Reserve branch codex/p00-01-foundation; agents own non-overlapping files and coordinator integrates. Claude retains lead integration role and later unclaimed tasks. No public deployment, scope expansion, gameplay completion or canon assignment.
 - Evidence: GitHub branch/commit/ledger checks; this is an assignment, not a code or QA completion. Next: agents build/test foundation and coordinator requests review; dependencies for P00-02 through 04 remain gated.
+
+<!-- change: 20261219-modular-art-001 -->
+### 20261219-modular-art-001 — modular papercraft dungeon and character concepts
+- Date: 2026-12-19 (America/Chicago); actor: ChatGPT/Codex architecture; task: UX-002 design clarification, DEC-027.
+- Tommy endorsed the latest dungeon images and requested reference/guideline handoff in GitHub. Add the four new web-optimized, full-dimension illustrations and an art style guide anchored to the four canonical P00 room IDs, layered rendering, visual consistency and phased implementation. Character sheets remain provisional; no additional characters, rooms, mechanics or production assets approved.
+- Evidence: base tree verified against current main (40a7a7e80221f8ba20c2f51ae335b176d2bb6a52); all four WebP files decode at 1536×1024; static references, onboarding links and staged ledger guard checked in the exact-tree QA snapshot. See [work log](worklogs/codex/20261219-modular-art-001.md). Documentation/art references only; no gameplay, browser or physical-device testing, no deployment.
+- Next: review this isolated documentation handoff and reconcile ledger entries before integrating foundation PR #1; Claude uses the art direction within claimed P00 work, Codex reviews actual rendered states when available. Tommy approves later production art; no scope expansion.
 
 <!-- append new entries below -->
