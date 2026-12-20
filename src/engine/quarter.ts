@@ -1,3 +1,4 @@
+import { BOARD_TILES, initialBoard, rollBoard, type BoardState } from './board';
 import { CONTENT } from './content';
 import { beginBattle, advanceBattle, type BattleKind, type BattleSession } from './combat';
 import {
@@ -8,10 +9,10 @@ import { eligibleUpgrade, entryDamage, monsterStats, poisonDamage, trapCost } fr
 import { createRng } from './rng';
 import { createRun, generateHero, type Hero, type RoomInstance, type RunState } from './state';
 
-export type QuarterStage = 'starter' | 'choice' | 'ready' | 'combat' | 'review' | 'complete';
+export type QuarterStage = 'starter' | 'roll' | 'choice' | 'ready' | 'combat' | 'review' | 'complete';
 export type QuarterOutcome = 'victory' | 'defeat' | 'abandoned';
 export type OfferKind = 'starter-build' | 'combat' | 'construction' | 'elite-review' | 'upgrade'
-  | 'preparation' | 'champion' | 'event' | 'merchant' | 'recruit';
+  | 'preparation' | 'champion' | 'event' | 'merchant' | 'recruit' | 'loot';
 
 export interface QuarterOption {
   id: string;
@@ -42,6 +43,7 @@ export interface IncidentRecord {
 
 export type QuarterCommand = { incident: number } & (
   | { type: 'choose'; offerId: string; optionId: string }
+  | { type: 'roll' }
   | { type: 'start-battle' }
   | { type: 'advance-battle'; cursor: number; steps: number }
   | { type: 'next' }
@@ -60,6 +62,7 @@ export interface QuarterState {
   history: IncidentRecord[];
   outcome: QuarterOutcome | null;
   journal: QuarterCommand[];
+  board?: BoardState;
 }
 
 type OfferAction =
@@ -69,6 +72,7 @@ type OfferAction =
   | { type: 'recruit'; definitionId: string }
   | { type: 'trap'; definitionId: string; roomId: string }
   | { type: 'event'; eventId: string; choiceId: string }
+  | { type: 'loot' }
   | { type: 'skip' };
 type ActionOption = QuarterOption & { action: OfferAction };
 type EventDefinition = (typeof CONTENT.events)[number];
@@ -243,7 +247,12 @@ function incidentOffer(run: RunState): QuarterOffer {
   const schedule = CONTENT.incidentSchedule.find(entry => entry.incident === run.incident);
   if (!schedule) throw new Error('No scheduled incident.');
   const kind = schedule.kind === 'random' ? selectRandomKind(run) : schedule.kind;
+  return offerForKind(run, kind);
+}
+
+function offerForKind(run: RunState, kind: OfferKind): QuarterOffer {
   switch (kind) {
+    case 'loot': return offer(run, kind, 'Supply cache', 'Collect a company supply shipment.', [option('loot:supply', 'Collect 5 gold', 'Add 5 gold to this quarter.', 0, { type: 'loot' })]);
     case 'starter-build': return starterOffer(run);
     case 'combat': case 'elite-review': case 'champion': return battleOffer(run, kind);
     case 'construction': return offer(run, kind, 'Construction permit', 'Build one affordable room, or skip.', [...buildOptions(run), skip()]);
@@ -262,6 +271,7 @@ function incidentOffer(run: RunState): QuarterOffer {
 }
 
 function openIncident(state: QuarterState, run: RunState): QuarterState {
+  if (state.board) return { ...state, run, pending: null, battle: null, stage: 'roll' };
   const pending = incidentOffer(run);
   return { ...state, run, pending, battle: null,
     stage: pending.kind === 'starter-build' ? 'starter' : pending.hero ? 'ready' : 'choice' };
@@ -271,6 +281,29 @@ export function createQuarter(seed: string): QuarterState {
   if (typeof seed !== 'string' || seed.length === 0 || seed.length > 128) throw new Error('Seed must be 1–128 characters.');
   const run = createRun(seed);
   return { run, stage: 'starter', pending: starterOffer(run), battle: null, history: [], outcome: null, journal: [] };
+}
+
+/** Board mode retains the same quarter and combat engine; only encounter selection changes. */
+export function createBoardQuarter(seed: string): QuarterState {
+  return { ...createQuarter(seed), board: initialBoard() };
+}
+
+function rollIncident(state: QuarterState): QuarterState {
+  if (state.stage !== 'roll' || !state.board) throw new Error('No dice roll is available.');
+  const { run } = state;
+  let board = rollBoard(run.seed, run.incident, state.board);
+  const landed = BOARD_TILES[board.position]!.kind;
+  const milestone = run.incident === 2 ? 'combat' : run.incident === 4 ? 'construction'
+    : run.incident === 5 || run.incident === 10 ? 'elite-review' : run.incident === 15 ? 'champion' : null;
+  const kind = milestone ?? landed;
+  let pending = offerForKind(run, kind);
+  if (!pending.hero && pending.options.every(item => item.id === 'skip')) {
+    pending = offerForKind(run, 'loot');
+    board = { ...board, override: 'loot' };
+  } else if (milestone && milestone !== landed) {
+    board = { ...board, override: milestone };
+  }
+  return { ...state, board, pending, stage: pending.hero ? 'ready' : 'choice' };
 }
 
 function planning(run: RunState): RunState {
@@ -334,6 +367,7 @@ function choose(state: QuarterState, command: Extract<QuarterCommand, {type: 'ch
     case 'recruit': run = recruitAtCost(run, action.definitionId, selected.cost); break;
     case 'trap': run = installTrap(run, action.roomId, action.definitionId); break;
     case 'event': ({run, description} = applyEvent(run, action)); break;
+    case 'loot': run = { ...run, gold: run.gold + 5 }; description = 'Collected 5 gold from the supply cache.'; break;
     case 'skip': description = 'Skipped optional choice.'; break;
     case 'starter': throw new Error('Starter has already been chosen.');
   }
@@ -371,7 +405,7 @@ function nextIncident(state: QuarterState): QuarterState {
 }
 
 function requireFreeEdit(state: QuarterState): void {
-  if ((state.stage !== 'ready' && state.stage !== 'review') || state.run.phase !== 'planning') {
+  if ((state.stage !== 'ready' && state.stage !== 'review' && state.stage !== 'roll') || state.run.phase !== 'planning') {
     throw new Error('Free layout edits are only allowed before battle or during incident review.');
   }
 }
@@ -394,7 +428,7 @@ function canonicalCommand(command: QuarterCommand): QuarterCommand {
   const id = (value: string) => { if (!validId(value)) throw new Error('Invalid command identifier.'); return value; };
   switch (type) {
     case 'choose': keys('offerId', 'optionId'); return { incident, type, offerId: id(command.offerId), optionId: id(command.optionId) };
-    case 'start-battle': case 'next': case 'abandon': keys(); return { incident, type };
+    case 'roll': case 'start-battle': case 'next': case 'abandon': keys(); return { incident, type };
     case 'advance-battle': {
       keys('cursor', 'steps');
       if (!Number.isSafeInteger(command.cursor) || command.cursor < 0 || command.cursor > MAX_ADVANCE
@@ -422,6 +456,7 @@ export function dispatchQuarter(state: QuarterState, input: QuarterCommand): Qua
   let next: QuarterState;
   switch (command.type) {
     case 'choose': next = choose(state, command); break;
+    case 'roll': next = rollIncident(state); break;
     case 'start-battle': next = startBattle(state); break;
     case 'advance-battle': next = advance(state, command); break;
     case 'next': next = nextIncident(state); break;

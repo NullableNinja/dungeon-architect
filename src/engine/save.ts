@@ -1,8 +1,9 @@
 import { CONTENT } from './content';
-import { createQuarter, dispatchQuarter, type QuarterCommand, type QuarterState } from './quarter';
+import { createQuarter, createBoardQuarter, dispatchQuarter, type QuarterCommand, type QuarterState } from './quarter';
 
 /** Local-only P00 replay persistence. Changing rules requires a compatible migration or version bump. */
 export const SAVE_KEY = 'dungeon-architect:p00-quarter:v1';
+export const BOARD_SAVE_KEY = 'dungeon-architect:p00-board:v2';
 const SCHEMA_VERSION = 1;
 const MAX_SAVE_BYTES = 1024 * 1024;
 const MAX_JOURNAL_LENGTH = 10_000;
@@ -64,6 +65,7 @@ function canonicalCommand(value: unknown): QuarterCommand {
     case 'choose':
       exactKeys(command, ['type', 'incident', 'offerId', 'optionId']);
       return { type: 'choose', incident, offerId: id(command.offerId, 'Offer ID'), optionId: id(command.optionId, 'Option ID') };
+    case 'roll':
     case 'start-battle':
     case 'next':
     case 'abandon':
@@ -169,7 +171,7 @@ export function encodeQuarter(state: QuarterState): string {
     seed: boundedString(state.run.seed, 'Seed', MAX_SEED_LENGTH),
     journal: canonicalJournal(state.journal),
   };
-  const text = JSON.stringify(envelope);
+  const text = JSON.stringify(state.board ? { ...envelope, schemaVersion: 2, mode: 'board' } : envelope);
   checkTextSize(text);
   return text;
 }
@@ -185,12 +187,13 @@ export function decodeQuarter(text: string): QuarterState {
   }
   rejectDuplicateMemberNames(text);
   const envelope = record(parsed);
-  if (envelope.schemaVersion !== SCHEMA_VERSION) throw new Error('Incompatible save schema version.');
+  const board = envelope.schemaVersion === 2 && envelope.mode === 'board';
+  if (!board && envelope.schemaVersion !== SCHEMA_VERSION) throw new Error('Incompatible save schema version.');
   if (envelope.contentVersion !== CONTENT.version) throw new Error('Incompatible save content version.');
-  exactKeys(envelope, ['schemaVersion', 'contentVersion', 'seed', 'journal']);
+  exactKeys(envelope, board ? ['schemaVersion', 'contentVersion', 'seed', 'journal', 'mode'] : ['schemaVersion', 'contentVersion', 'seed', 'journal']);
   const seed = boundedString(envelope.seed, 'Seed', MAX_SEED_LENGTH);
   const journal = canonicalJournal(envelope.journal);
-  let state = createQuarter(seed);
+  let state = board ? createBoardQuarter(seed) : createQuarter(seed);
   for (let i = 0; i < journal.length; i++) {
     try {
       const next = dispatchQuarter(state, journal[i]!);
@@ -206,16 +209,18 @@ export function decodeQuarter(text: string): QuarterState {
 }
 
 /** Read errors and invalid saves remain distinguishable from no save. Never clear on failure. */
-export function loadQuarter(storage: Pick<Storage, 'getItem'>): LoadResult {
+export function loadQuarter(storage: Pick<Storage, 'getItem'>, key = SAVE_KEY): LoadResult {
   let text: string | null;
   try {
-    text = storage.getItem(SAVE_KEY);
+    text = storage.getItem(key);
   } catch (error) {
     return { status: 'error', message: `Could not read saved quarter: ${message(error)}` };
   }
   if (text === null) return { status: 'empty' };
   try {
-    return { status: 'ok', state: decodeQuarter(text) };
+    const state = decodeQuarter(text);
+    if ((key === BOARD_SAVE_KEY) !== Boolean(state.board)) throw new Error('Save belongs to a different playtest mode.');
+    return { status: 'ok', state };
   } catch (error) {
     return { status: 'error', message: `Could not resume saved quarter: ${message(error)}` };
   }
@@ -225,16 +230,16 @@ export function loadQuarter(storage: Pick<Storage, 'getItem'>): LoadResult {
 export function saveQuarter(storage: Pick<Storage, 'setItem'>, state: QuarterState): void {
   const text = encodeQuarter(state);
   try {
-    storage.setItem(SAVE_KEY, text);
+    storage.setItem(state.board ? BOARD_SAVE_KEY : SAVE_KEY, text);
   } catch (error) {
     throw new Error(`Could not write saved quarter: ${message(error)}`);
   }
 }
 
 /** Only an explicit caller/user discard may remove an old or incompatible save. */
-export function clearQuarter(storage: Pick<Storage, 'removeItem'>): void {
+export function clearQuarter(storage: Pick<Storage, 'removeItem'>, key = SAVE_KEY): void {
   try {
-    storage.removeItem(SAVE_KEY);
+    storage.removeItem(key);
   } catch (error) {
     throw new Error(`Could not discard saved quarter: ${message(error)}`);
   }

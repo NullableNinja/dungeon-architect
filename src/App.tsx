@@ -1,10 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { CONTENT, type RoomDefinition } from './engine/content';
 import { type Hero, type RoomInstance, type RunState } from './engine/state';
 import { type BattleSession, type BattleSnapshot } from './engine/combat';
-import { createQuarter, dispatchQuarter, type QuarterCommand, type QuarterOffer, type QuarterState } from './engine/quarter';
-import { loadQuarter, saveQuarter, clearQuarter } from './engine/save';
+import { createBoardQuarter, dispatchQuarter, type QuarterCommand, type QuarterOffer, type QuarterState } from './engine/quarter';
+import { BOARD_SAVE_KEY, loadQuarter, saveQuarter, clearQuarter } from './engine/save';
 import { monsterStats, lordAttack, entryDamage, poisonDamage } from './engine/modifiers';
+
+import { Board, PaperArt, roomArtIndex } from './Board';
+import './board.css';
 
 type Speed = 1 | 2 | 4;
 
@@ -28,7 +31,7 @@ const initialState: GameState = {
 
 function loadGame(): GameState {
   try {
-    const saved = loadQuarter(window.localStorage);
+    const saved = loadQuarter(window.localStorage, BOARD_SAVE_KEY);
     if (saved.status === 'ok') return { ...initialState, quarter: saved.state };
     if (saved.status === 'error') return { ...initialState, recovery: saved.message };
     return initialState;
@@ -79,18 +82,7 @@ function snapshotAt(battle: BattleSession): BattleSnapshot {
 
 /** Decorative paper scene; data and behavior are supplied entirely by room/roster state. */
 function RoomArt({ room }: { room: string }) {
-  const tone = room === 'SPIKE_CORRIDOR' ? 'spikes'
-    : room === 'GOBLIN_BARRACKS' ? 'barracks'
-      : room === 'MIMIC_NEST' ? 'nest' : room === 'BLACKSMITH' ? 'forge' : 'plain';
-  return (
-    <span className={`room-art art-${tone}`} aria-hidden="true">
-      <span className="art-back" />
-      <span className="art-prop prop-one" />
-      <span className="art-prop prop-two" />
-      <span className="art-prop prop-three" />
-      <span className="art-floor" />
-    </span>
-  );
+  return <PaperArt index={roomArtIndex(room)} className="room-art board-room-art"/>;
 }
 
 function Health({ label, hp, maxHp }: { label: string; hp: number; maxHp: number }) {
@@ -315,6 +307,7 @@ const offerLabels: Record<QuarterOffer['kind'], string> = {
   event: 'Event',
   merchant: 'Trap merchant',
   recruit: 'Recruitment',
+  loot: 'Loot',
 };
 
 function IncidentOffer({ offer, incident, choose }: {
@@ -329,9 +322,10 @@ function IncidentOffer({ offer, incident, choose }: {
         <span className="offer-tag">{offerLabels[offer.kind]}</span>
       </div>
       <p className="offer-description">{offer.description}</p>
-      <ul className="room-offer" aria-label="Incident choices">
+      <ul className={`room-offer ${offer.kind === 'construction' || offer.kind === 'starter-build' ? 'illustrated-offer' : ''}`} aria-label="Incident choices">
         {offer.options.map((option) => (
-          <li className="room-card" key={option.id}>
+          <li className={`room-card ${option.id === 'skip' ? 'skip-card' : ''}`} key={option.id}>
+            {option.id !== 'skip' && <PaperArt index={option.id.startsWith('starter:') || option.id.startsWith('build:') ? roomArtIndex(option.id.split(':')[1]!) : offer.kind === 'upgrade' ? 6 : offer.kind === 'recruit' ? 5 : offer.kind === 'merchant' || offer.kind === 'preparation' ? 8 : offer.kind === 'loot' ? 7 : 3} className="offer-art"/>}
             <div className="room-title">
               <h3>{option.label}</h3>
               <span className="offer-cost">{option.cost === 0 ? '0g' : `${option.cost}g`}</span>
@@ -340,7 +334,7 @@ function IncidentOffer({ offer, incident, choose }: {
             <button type="button" className="primary-action compact-action"
               aria-label={`Choose ${option.label} · ${option.cost} gold`}
               onClick={() => choose({ type: 'choose', incident, offerId: offer.id, optionId: option.id })}>
-              Choose {option.label}
+              {option.id.startsWith('starter:') ? 'Open room' : option.id.startsWith('build:') ? 'Build room' : option.id === 'skip' ? 'Skip' : option.label}
             </button>
           </li>
         ))}
@@ -461,6 +455,9 @@ export default function App() {
   const [game, setGame] = useState<GameState>(loadGame);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveRetry, setSaveRetry] = useState(0);
+  const [moving, setMovingState] = useState(false);
+  const setMoving = useCallback((value: boolean)=>setMovingState(value), []);
+  const inspector = useRef<HTMLDetailsElement>(null);
   const { quarter, view, paused, speed, error, recovery, savingDisabled, revision, playbackVersion } = game;
   const run = quarter?.run;
   const stage = quarter?.stage;
@@ -471,9 +468,11 @@ export default function App() {
   const seedField = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (view === 'run') previewHeading.current?.focus();
+    if (view === 'run') previewHeading.current?.focus({preventScroll:true});
     else startHeading.current?.focus();
   }, [view, stage, incident]);
+
+  useEffect(() => { if (view === 'run') window.scrollTo({top:0, behavior:'instant'}); }, [view, incident]);
 
   // Persist accepted transitions before the next paint. A load alone never writes a save.
   // The entire immutable journal includes any changes React batches in the same render.
@@ -510,11 +509,18 @@ export default function App() {
     setGame((current) => transition(current, command));
   }
 
+  function rollDice() {
+    if (moving || quarter?.stage !== 'roll') return;
+    setMoving(true);
+    dispatch({type:'roll',incident:quarter.run.incident});
+  }
+
   function start(seed: string, withoutSaving = savingDisabled) {
     if (recovery && !withoutSaving) return;
     if (quarter && !window.confirm('Start a new quarter? This replaces the current quarter and its progress.')) return;
     try {
-      const nextQuarter = createQuarter(seed);
+      setMoving(false);
+      const nextQuarter = createBoardQuarter(seed);
       setGame((current) => ({
         ...initialState, quarter: nextQuarter, view: 'run', paused: true, speed: 1,
         savingDisabled: withoutSaving, revision: current.revision + 1, playbackVersion: current.playbackVersion + 1,
@@ -544,13 +550,14 @@ export default function App() {
   }
 
   function returnToStart() {
+    setMoving(false);
     setGame((current) => ({ ...current, view: 'home', paused: true, error: null, playbackVersion: current.playbackVersion + 1 }));
   }
 
   function discardSave() {
     if (!window.confirm('Permanently discard the unreadable saved quarter? This cannot be undone.')) return;
     try {
-      clearQuarter(window.localStorage);
+      clearQuarter(window.localStorage, BOARD_SAVE_KEY);
       setGame(initialState);
       setSaveError(null);
     } catch (cause) {
@@ -566,10 +573,9 @@ export default function App() {
   const snapshot = battle ? snapshotAt(battle) : undefined;
   const hero = battle?.hero ?? quarter?.pending?.hero;
   const path = run ? pathRooms(run) : [];
-  const planning = run?.phase === 'planning' && (stage === 'ready' || stage === 'review');
+  const planning = run?.phase === 'planning' && (stage === 'ready' || stage === 'review' || stage === 'roll');
   const playing = stage === 'combat';
   const complete = stage === 'complete';
-  const completedCount = quarter?.history.length ?? 0;
   const totalShifts = CONTENT.rules.incidentCount / CONTENT.rules.incidentsPerShift;
   const pending = quarter?.pending ?? null;
 
@@ -588,7 +594,7 @@ export default function App() {
     <main className="app-shell">
       <header className="app-header">
         <span className="app-name">Dungeon Architect</span>
-        <span className="build-label">Quarter prototype</span>
+        <span className="build-label">Board playtest</span>
       </header>
 
       {view === 'home' || !run || !quarter ? (
@@ -599,7 +605,8 @@ export default function App() {
             <span className="crest-pennant" />
           </div>
           <h1 id="start-title" ref={startHeading} tabIndex={-1}>Open your dungeon</h1>
-          <p className="description">Build a dungeon and survive a quarter of {CONTENT.rules.incidentCount} incidents in the {CONTENT.region.name}.</p>
+          <PaperArt index={11} className="home-king"/>
+          <p className="description">Roll the dice, build a dungeon and survive a quarter of {CONTENT.rules.incidentCount} incidents in the {CONTENT.region.name}.</p>
           {storageNotice}
           {quarter && (
             <div className="saved-quarter">
@@ -663,22 +670,9 @@ export default function App() {
             <code>{run.seed}</code>
           </div>
           {storageNotice}
-          <dl className="run-stats">
-            <div className="stat">
-              <dt>Incident / Shift</dt>
-              <dd>{run.incident}/{CONTENT.rules.incidentCount} · {run.shift}/{totalShifts}</dd>
-            </div>
-            <div className="stat">
-              <dt>Run gold</dt>
-              <dd>{run.gold}g</dd>
-            </div>
-          </dl>
-          <div className="quarter-progress">
-            <p className="field-hint">{completedCount}/{CONTENT.rules.incidentCount} incidents completed</p>
-            <progress aria-label="Quarter progress" max={CONTENT.rules.incidentCount} value={completedCount} />
-          </div>
-          <Health label="Core integrity" hp={playing ? snapshot?.coreHp ?? run.core.hp : run.core.hp} maxHp={run.core.maxHp} />
-
+          <Board quarter={quarter} snapshot={snapshot} moving={moving} setMoving={setMoving} onRoll={rollDice}
+            onInspect={()=>{if(inspector.current){inspector.current.open=true; inspector.current.scrollIntoView({behavior:'smooth',block:'nearest'});}}}/>
+          {moving ? <p className="rolling-status" role="status">Moving the dungeon lord…</p> : <div className="board-actions">
           {(stage === 'starter' || stage === 'choice') && pending && (
             <IncidentOffer offer={pending} incident={run.incident} choose={dispatch} />
           )}
@@ -695,25 +689,6 @@ export default function App() {
           {battle && <EncounterReport battle={battle} run={run} settled={!playing} />}
           {stage === 'review' && <Review quarter={quarter} />}
 
-          {stage !== 'starter' && (
-            <>
-              <DungeonPath run={run} path={path} snapshot={playing ? snapshot : undefined}
-                planning={planning} dispatch={dispatch} />
-              <PlanningTools run={run} path={path} snapshot={playing ? snapshot : undefined}
-                planning={planning} dispatch={dispatch} />
-            </>
-          )}
-
-          <AcquiredUpgrades run={run} />
-          <IncidentHistory quarter={quarter} />
-          {!complete && (
-            <button type="button" className="text-action abandon-action" onClick={() => {
-              if (window.confirm('Abandon this quarter and end the run? You cannot continue it after abandoning.')) {
-                dispatch({ type: 'abandon', incident: run.incident });
-              }
-            }}>Abandon quarter</button>
-          )}
-          {(stage === 'starter' || stage === 'choice') && error && <p className="error-message command-error" role="alert">{error}</p>}
           {(stage === 'ready' || stage === 'combat' || stage === 'review' || complete) && (
             <div className="command-bar">
               {error && <p className="error-message command-error" role="alert">{error}</p>}
@@ -751,6 +726,28 @@ export default function App() {
               ) : null}
             </div>
           )}
+
+          <details className="panel-details dungeon-inspector" ref={inspector}>
+            <summary>Inspect dungeon · {path.length}/{CONTENT.rules.pathSlots} rooms</summary>
+            {stage === 'starter' ? <p className="field-hint">Choose your free starting room to open the dungeon.</p> : <>
+              <DungeonPath run={run} path={path} snapshot={playing ? snapshot : undefined}
+                planning={planning} dispatch={dispatch} />
+              <PlanningTools run={run} path={path} snapshot={playing ? snapshot : undefined}
+                planning={planning} dispatch={dispatch} />
+            </>}
+          </details>
+
+          <AcquiredUpgrades run={run} />
+          <IncidentHistory quarter={quarter} />
+          {!complete && (
+            <button type="button" className="text-action abandon-action" onClick={() => {
+              if (window.confirm('Abandon this quarter and end the run? You cannot continue it after abandoning.')) {
+                dispatch({ type: 'abandon', incident: run.incident });
+              }
+            }}>Abandon quarter</button>
+          )}
+          {(stage === 'starter' || stage === 'choice' || stage === 'roll') && error && <p className="error-message command-error" role="alert">{error}</p>}
+          </div>}
         </section>
       )}
     </main>
