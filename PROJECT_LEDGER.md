@@ -274,4 +274,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Fresh TypeScript/Vite build and 115/115 regression tests passed. Browser layout/interactions pending deployment; mobile physical device and native packaging remain pending. [Work log](worklogs/codex/20261220-p00-mobile-shell-001.md).
 - Next: publish isolated Pages artifact and verify, then Tommy playtest. No merge or commercial release.
 
+<!-- change: 20261220-p00-mobile-artifact-001 -->
+### 20261220-p00-mobile-artifact-001 — publish mobile-first playtest artifact
+- Source `d51739e261a3253f7e3883849e300a9716c366ab`, tree `1a70c76a987ffe0c2d38db0f09a39499bdeac3c8`; previous artifact `af3f2192e8627648799cf36e1583c489f95e7ec1` remains parent. 115 tests and production build pass; new responsive UI and effects only. No save version change, main merge or production release.
+- [Work log](worklogs/codex/20261220-p00-mobile-artifact-001.md). Browser smoke pending actual Pages deployment.
+
+<!-- change: 20261220-p00-mobile-polish-001 -->
+### 20261220-p00-mobile-polish-001 — live mobile-shell smoke and polish
+- Initial mobile artifact `9031dcb5587b812a0335498625ddaef0fb08514b` workflow 50694696581 success. Actual desktop browser 1363×936: app shell 480×936 with no outer scroll, board/dock/CTA within view. Prior v2 board save resumed at incident 4; dungeon sheet opened/closed. Incident 5 rolled 6, paused elite fight at 1/61 and reloaded exact state; resumed 4×, won for 12g (41g/core13). Incident 6 rolled 6 to repair choice; dismissed/reopened sheet, bought 4 HP for 4g with real delta effects; exact 37g/17HP persisted.
+- Fixed visually observed inspector card overlap, heading outline, review scroll cue; adjusted board text sizing, removed redundant roll text, added actual victory confetti/core impact. No game rule or save changes. Fresh TypeScript/Vite build and 115/115 tests pass. [Work log](worklogs/codex/20261220-p00-mobile-polish-001.md).
+- Next: publish corrected artifact and confirm browser. Real mobile viewport/physical device, native packaging, performance and Tommy's playtest acceptance still open.
+
 <!-- append new entries below -->

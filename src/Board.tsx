@@ -72,6 +72,9 @@ export function Board({ quarter, snapshot, moving, setMoving }: {
   const event = isCombat && quarter.battle && quarter.battle.cursor > 0 ? quarter.battle.events[quarter.battle.cursor - 1] : undefined;
   const impact = event && ['damage','trap','ko'].includes(event.kind);
   const rollResult = freshRoll && !moving;
+  const celebration = goldChange > 0 && (stage === 'review' || stage === 'complete') &&
+    quarter.battle?.outcome === 'win';
+
 
   return <section className="board-game" aria-label="Dungeon board">
     <div className="board-status"><div className="incident-hud"><span>SHIFT {run.shift}</span><strong>Incident {run.incident}/{CONTENT.rules.incidentCount}</strong></div><div className="resource-hud">
@@ -79,6 +82,9 @@ export function Board({ quarter, snapshot, moving, setMoving }: {
       <span className={`core-hud ${hpChange < 0 ? 'core-hit' : ''}`}>♥ <strong>{coreHp}/{run.core.maxHp}</strong>{hpChange !== 0 && <span key={coreHp} className={`resource-float ${hpChange > 0 ? 'gain' : 'spend'}`} aria-hidden="true">{hpChange > 0 ? '+' : ''}{hpChange} HP</span>}</span></div></div>
     <div className="board-space"><div className={`tabletop ${hpChange < 0 ? 'tabletop-hit' : ''}`} aria-label={`Board position ${pos+1}: ${BOARD_TILES[pos]!.label}`}>
       <div className="board-castle" aria-hidden="true"/>
+      {celebration && <div key={run.gold} className="victory-confetti" aria-hidden="true">
+        {Array.from({length:16},(_,i)=><i key={i} style={{'--piece':i,'--drift':((i%2===0?-1:1)*(10+i*3))+'px','--angle':(i*47)+'deg'} as CSSProperties}/>)}
+      </div>}
       <div className="board-track">
         {BOARD_TILES.map((tile,i)=>{
           const [x,y]=coordinates[i]!;
@@ -103,7 +109,7 @@ export function Board({ quarter, snapshot, moving, setMoving }: {
             </div>
           })}
         </div>
-        <div className="cutaway-core"><PaperArt index={11}/><div><strong>Dungeon core</strong><small>{isCombat ? snapshot?.coreHp ?? run.core.hp : run.core.hp}/{run.core.maxHp} HP</small></div></div>
+        <div className={`cutaway-core ${hpChange<0?'core-room-hit':''}`}><PaperArt index={11}/><div><strong>Dungeon core</strong><small>{isCombat ? snapshot?.coreHp ?? run.core.hp : run.core.hp}/{run.core.maxHp} HP</small></div></div>
       </div>
       <span className="board-banner banner-left" aria-hidden="true">◆</span><span className="board-banner banner-right" aria-hidden="true">◆</span>
     </div></div>

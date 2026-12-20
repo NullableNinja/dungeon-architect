@@ -132,3 +132,18 @@ body { background:radial-gradient(ellipse at 50% 30%, #503c54, #211926 78%); ove
 @media(prefers-reduced-motion:reduce){.mobile-app *,.mobile-sheet,.mobile-sheet *,.mobile-sheet::backdrop{animation:none!important;transition:none!important;scroll-behavior:auto!important}.resource-float,.landing-spark,.combat-impact{display:none}}
 .mobile-sheet { position:fixed; }
 @media(max-height:520px){.mobile-app{overflow:auto}.app-run-screen{height:540px;min-height:540px}}
+/* Final visual pass from the first rendered playtest. Focus landing targets are
+   headings, not interactive controls; keyboard controls keep their focus rings. */
+.home-scene h1:focus,.toolbar-heading h1:focus { outline:none; }
+.mobile-app .tabletop { container-type:inline-size; }
+.action-caption small { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; max-height:none; overflow:hidden; }
+.sheet-content .path-room-top { grid-template-columns:70px minmax(0,1fr); gap:9px; }
+.sheet-content .path-room-top .board-room-art { width:70px!important;height:70px!important; }
+.victory-confetti { position:absolute; inset:0; z-index:8; pointer-events:none; overflow:hidden; }
+.victory-confetti i { position:absolute; left:calc(5% + var(--piece)*6%); top:9%; width:8px;height:13px; background:#ffd46c;border-radius:2px; opacity:0; animation:paper-confetti .85s cubic-bezier(.18,.55,.3,1) both; animation-delay:calc(var(--piece)*8ms); }
+.victory-confetti i:nth-child(3n) { background:#a1c56e; }.victory-confetti i:nth-child(3n + 1) { background:#e57365; }.victory-confetti i:nth-child(4n) { background:#f7e5ba; }
+.core-room-hit { animation:core-room-flare .3s ease-out both; }
+@keyframes paper-confetti {0%{opacity:0;transform:translate(0,-18px) rotate(0deg) scale(.4)}18%{opacity:1;transform:translate(var(--drift),5px) rotate(var(--angle)) scale(1)}100%{opacity:0;transform:translate(calc(var(--drift)*2),180px) rotate(calc(var(--angle) + 350deg)) scale(.8)}}
+@keyframes core-room-flare {35%{box-shadow:0 0 11px #ff976e;background:#a84347}100%{box-shadow:none}}
+@media(max-width:350px){.sheet-content .path-room-top{grid-template-columns:56px minmax(0,1fr);gap:7px}.sheet-content .path-room-top .board-room-art{width:56px!important;height:56px!important}}
+@media(prefers-reduced-motion:reduce){.victory-confetti{display:none}}

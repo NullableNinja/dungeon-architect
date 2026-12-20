@@ -669,8 +669,6 @@ export default function App() {
             {moving ? <div className="action-caption"><strong>Moving your dungeon lord…</strong></div>
               : (stage === 'starter' || stage === 'choice') && pending ? (
                 <div className="action-caption"><strong>{pending.title}</strong><small>{pending.options.length} choices available</small></div>
-              ) : stage === 'roll' ? (
-                <div className="action-caption"><strong>Roll to discover your next incident</strong></div>
               ) : (stage === 'ready' || playing) && hero ? (
                 <button type="button" className={`encounter-preview ${playing ? 'encounter-active' : ''}`} onClick={() => setSheet('journal')} aria-label="See encounter details">
                   <span className="hero-paper-token" data-class={hero.classId} aria-hidden="true"/>
