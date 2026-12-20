@@ -1,7 +1,7 @@
 # Dungeon Architect — living project ledger
 
 **Baseline:** v0.2 · 2026-12-19 (America/Chicago) · **Product owner:** Tommy
-**Current gate:** P00 / full quarter implementation ready for integration review · **Game code:** stacked implementation PR #4 on #3 on #1; separate art PR #2; browser and Tommy playtest gates open · **Public playable release:** not authorized
+**Current gate:** P00 / full quarter implementation ready for integration review · **Game code:** stacked implementation PR #4 on #3 on #1; separate art PR #2; browser and Tommy playtest gates open · **Public playable release:** Tommy authorized limited GitHub Pages playtest; launch/marketing release not authorized
 **Canonical:** this file is the authoritative project status, decision register, scope, task ownership and revision history. Detailed specifications are linked below. Update this file on EVERY commit with the contributor's work log. Earlier GDD and chat examples are historical if inconsistent with the approved decisions here.
 
 ## Quick status
@@ -11,7 +11,7 @@
 | Product & approval | Tommy | Direction agreed | Review the integrated prototype with Claude; approve prototype assumptions via play |
 | Architecture & independent QA | Codex | READY FOR REVIEW (quarter code) | 111 passing tests (59 new); 60 heuristic quarter simulations + 1,432 exact save round-trips; browser reload/mobile and diagnostics remain gated |
 | Implementation & integration | Claude | Ready for full quarter handoff upon usage reset | Review stacked PRs #1 → #3 → #4; reconcile art PR #2 and ledger; resume integration/browser QA; no overlap |
-| Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; preview deployment not configured |
+| Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; dedicated gh-pages playtest artifact branch prepared; Pages still requires activation and live smoke |
 | Art / commercial | Tommy | Art direction approved in principle; production deferred | Papercraft reference concepts captured; graybox first; final assets and public preview gates later |
 | Narrative / game script | Proposed: ChatGPT | OPEN — Tommy to confirm author ownership | Narrative/writing brief proposed; Claude owns integration; Tommy final creative approval |
 
@@ -66,7 +66,7 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 | [ ] | P00-05 | Codex independent test agent | IN PROGRESS (111 tests pass; diagnostic inspector and browser QA gated) | 01–02 contracts available on stacked branches | Independent engine fixtures, deterministic replay and diagnostic inspector, edge cases; no overlapping feature files |
 | [ ] | P00-06 | Codex | TODO | 02–04 | Manual browser + viewport QA, actual test receipt, bugs by seed/screenshot; independently inspect evidence |
 | [ ] | P00-07 | Tommy + Claude | TODO | 01–06 | Tommy can play, win/lose/replay/resume; clear interaction/placement choices; documented session length and feedback |
-| [ ] | P00-08 | Tommy + Claude | TODO | 07 | Private preview or approved public web teaser, version and deploy smoke check, no claims of untested platforms |
+| [ ] | P00-08 | Tommy + Claude | IN PROGRESS — Tommy-approved limited playtest | 07 (playtest in progress) | Private preview or approved public web teaser, version and deploy smoke check, no claims of untested platforms |
 | [ ] | P00-09 | Claude + Codex | TODO | 07 | Minimal native Android packaging/storage/lifecycle spike before growth; real device check by Tommy; no assumption of store approval |
 
 ### Active task claims (append/update on claim — no simultaneous ownership)
@@ -214,5 +214,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Full director uses all 15 authored incidents, guaranteed milestone and seeded eligible random choices, 5 events, 10 upgrades, all existing trap/recruit/build options, class/personality-generated hero previews, core/roster/layout, elite reviews, champion victory/defeat/explicit abandon, and one-time settlement. UI integrates real choices, free edits, pause/1×/2×/4×, reviewed results, seed and restart. Versioned local replay save restores exact choices and event cursor; validates schema/content version, journal bounds and legal transitions; reports read/write/corrupt save errors without silent discard. No balance values or new permanent systems added.
 - Evidence: 111/111 independent Vitest tests across four files (59 newly authored; 52 regressions); TypeScript and production Vite build pass. Same fixture seed qa-run-0 champion wins with Barracks/Barracks/Blacksmith (29 core, 25g) and Nest/Barracks/Blacksmith (1 core, 35g); qa-loss loses at incident 5, core zero. Independent heuristic 60-quarter sample across 30 seeds × two starter policies yielded 15/30 Barracks wins and 10/30 Spike wins, with repeat-identical outcomes; not balance acceptance. Save specialist confirmed 1,432 exact round-trips across 50 seeds, error handling and all 10 offer types. Built index and JS/CSS served by local HTTP preview; Chromium executable unavailable, so no rendered interaction/mobile/reload receipt. See [work log and individual receipts](worklogs/codex/20261220-p00-quarter-001.md).
 - Next: Claude reviews and integrates stacked branches in dependency order; reconcile separate reference art PR #2 and ledger histories; test real desktop/mobile browser interactions/resume, complete diagnostic inspector gate and playtest session length/staffing pacing with Tommy. No physical-device, marketing, release, platform or milestone acceptance. No cloud sync, cross-tab save coordination, production art or later economy/offline systems included; no merge/deploy.
+
+<!-- change: 20261220-p00-pages-artifact-001 -->
+### 20261220-p00-pages-artifact-001 — build isolated GitHub Pages playtest branch
+- Date: 2026-12-20 (America/Chicago); actor: ChatGPT/Codex; Tommy explicitly requested a working Pages version for personal playtesting. P00-08 limited playtest authorization, not production release or prior gate acceptance. Source pinned to PR #4 head `0e33834e4dc4aece3fd86d6e72b25048d520d4a8`, verified local tree `0b55f4aa1ae8136ec58b426c852f70ace80f6eb1`.
+- Artifact branch `gh-pages` only: compile existing source unchanged; root index, relative hashed JS/CSS, `.nojekyll`, deployment provenance. Retain ledger, work logs and reference documentation; remove application source/build config from deploy snapshot only (full source preserved in PR #4 and parent history). No PR merge, main change, production release, monetization or new mechanics.
+- Evidence: fresh Vite build and TypeScript pass; 111/111 Vitest tests; bundle hashes match prior tested build. Local site root and relative assets served successfully at project-base path. GitHub Pages settings/live URL verification remain separate steps. [Work log](worklogs/codex/20261220-p00-pages-artifact-001.md).
+- Next: activate Pages serving `gh-pages` root; verify live game and record actual smoke results in source ledger. Tommy playtest; no release/milestone acceptance yet.
 
 <!-- append new entries below -->
