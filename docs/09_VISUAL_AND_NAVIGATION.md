@@ -1,6 +1,6 @@
 # Visual direction & mobile navigation
 
-**Decision:** DEC-024 and DEC-025 — approved art/experience direction, 2026-12-19. The user rejected the prior painted and retro pixel concepts, then endorsed the layered papercraft HQ and dungeon mockups. These are **concept references, not final UI, balanced stats, or game assets**. No full headquarters/marketplace or final-art production in P00.
+**Decision:** DEC-024, DEC-025 and DEC-027 — approved art/experience direction, 2026-12-19. The user rejected the prior painted and retro pixel concepts, then endorsed the layered papercraft HQ and dungeon mockups. These are **concept references, not final UI, balanced stats, or game assets**. No full headquarters/marketplace or final-art production in P00.
 
 ## Approved concepts
 
@@ -13,6 +13,10 @@
 ![Papercraft active quarter concept](style/concepts/run-papercraft.webp)
 
 These are web-optimized full-dimension copies of the generated concept art. The displayed counts, health, currencies and layout are illustrative. Do not extract components from these composites as production assets or hardcode the example values. Art and layout need mobile QA; e.g. both top-level integrity and lord/core bars must agree in the actual app.
+
+### Modular dungeon scenes and character explorations
+
+Tommy endorsed the latest paper dungeon direction on 2026-12-19. The [Papercraft Art Style Guide](style/ART_STYLE_GUIDE.md) is the shared handoff for implementation and future asset creation. It contains the new full dungeon cutaway, four P00 room concepts, two provisional character sheets, room/actor layering and anchor guidance, mobile review and staged asset acceptance. Use it alongside this navigation document; no new production asset or mechanic is approved simply because it appears in a picture.
 
 ## Art direction
 

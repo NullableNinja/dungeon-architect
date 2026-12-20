@@ -21,6 +21,7 @@ Applies to every contributor and sub-agent in this repository. Read [PROJECT_LED
 
 - Mobile first (portrait, touch, short sessions); web first to speed tests and deployment; native packaging later after a technical spike.
 - Keep gameplay simulation independent of UI, storage and platform APIs. Data-driven content, stable IDs, seeded RNG, versioned saves and rules. No duplicate engines or arbitrary hardcoding of content.
+- Before visual or asset work, read the [Dungeon Architect art style guide](docs/style/ART_STYLE_GUIDE.md) and [visual/navigation spec](docs/09_VISUAL_AND_NAVIGATION.md). Use the approved modular papercraft direction, independent layers and state-driven visuals; reference sheets are not production assets or approved character canon.
 - No generated production assets or huge content library before core fun is validated. Original assets, rules, names and visuals only; reference games are inspiration, not replicas.
 - Preserve established code conventions and identifiers unless explicitly approved to rename/refactor. Respect existing user changes. No destructive reset, force push, secret exposure or unsolicited publishing.
 - Test changes at the correct layer. Use deterministic replay, state invariants, browser/mobile viewport checks and eventually physical-device tests. Report test output, commands, environment, exact build/seed and untested claims. A green check without actual assertions is not evidence.
