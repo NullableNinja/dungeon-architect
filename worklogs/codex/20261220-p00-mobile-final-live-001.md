@@ -1,0 +1,5 @@
+# Final mobile playtest verification
+- Change ID: 20261220-p00-mobile-final-live-001
+- Date: 2026-12-20 America/Chicago; Codex.
+- Pages artifact 6403dfe0c44cbd2ff5fdab618478dfeb6b38f1b4, exact tree ad8e2e6389beb0b89a996da509f3c795aa1526a1; workflow 50695105448 successful. Live browser loaded ./assets/index-CtCqn2lX.css, title Dungeon Architect — Mobile Playtest. Resumed prior v2 board save: incident 6/15, 37 gold, 17/40 core, position 10 Mystery, die 6, Goblin Barracks and Spike Corridor, paid 4 gold/repaired 4 core. Desktop viewport 1363×936, body scroll dimensions 1363×936, portrait shell 480×936, dock bottom 936. Prior mobile artifact live gameplay smoke confirms combat speed/pause/resume and real gold/HP feedback.
+- Final build and 115/115 tests pass. Confetti timing not independently witnessed on final artifact; true mobile viewport, physical device, native packaging, full-run timing, diagnostic gate and Tommy approval remain open. No game engine/save changes, main merge or commercial release. Source-only receipt; deployed game unchanged.

@@ -11,7 +11,7 @@
 | Product & approval | Tommy | Direction agreed | Review the integrated prototype with Claude; approve prototype assumptions via play |
 | Architecture & independent QA | Codex | READY FOR REVIEW (quarter code) | 115 passing tests across original and board modes; live desktop dice, room build, battle, refresh and settlement smoke passed; full viewport/mobile, diagnostics remain gated |
 | Implementation & integration | Claude | Ready for full quarter handoff upon usage reset | Review stacked PRs #1 → #3 → #4 → #5 (board); reconcile art PR #2 and ledger; resume integration/browser QA; no overlap |
-| Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; GitHub Pages P00 playtest LIVE: https://nullableninja.github.io/dungeon-architect/ · pinned board artifact af3f2192e8627648799cf36e1583c489f95e7ec1 |
+| Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; GitHub Pages P00 playtest LIVE: https://nullableninja.github.io/dungeon-architect/ · pinned mobile artifact 6403dfe0c44cbd2ff5fdab618478dfeb6b38f1b4 |
 | Art / commercial | Tommy | Art direction approved in principle; production deferred | Papercraft reference concepts captured; graybox first; final assets and public preview gates later |
 | Narrative / game script | Proposed: ChatGPT | OPEN — Tommy to confirm author ownership | Narrative/writing brief proposed; Claude owns integration; Tommy final creative approval |
 
@@ -81,7 +81,7 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 | P00-05 (combat partial) | Codex independent QA agent | codex/p00-02-combat-slice | tests/combat-slice.test.ts | 2026-12-20 | 36 independently authored new tests passed, 52 total; full director/persistence/browser tests remain gated. No implementation edits. |
 | P00-03 | Codex modifiers / director / UI agents; coordinator | codex/p00-03-quarter | src/engine/state.ts, layout.ts, combat.ts, modifiers.ts; quarter.ts; App.tsx/styles.css | 2026-12-20 | [Contract](docs/12_P00_QUARTER_CONTRACT.md), seeded choices/full 15-slot flow implemented; fixture victories/defeat and 60 heuristic simulated quarters; build passed; review/merge pending |
 | P00-04 | Codex persistence agent | codex/p00-03-quarter | src/engine/save.ts | 2026-12-20 | Versioned replay envelope implemented; 1,432 exact round-trips/50 seeds; local UI autosave and recovery wired; browser reload pending |
-| P00-UX (board polish) | Codex | codex/p00-board-playtest | UI-only App.tsx, Board.tsx, MobileSheet.tsx, mobile.css, main.tsx, index.html | 2026-12-20 | Presentation implementation tested; browser smoke pending; no engine/save changes |
+| P00-UX (board polish) | Codex | codex/p00-board-playtest | UI-only App.tsx, Board.tsx, MobileSheet.tsx, mobile.css, main.tsx, index.html | 2026-12-20 | Mobile shell and effects deployed, live desktop interaction/resume smoke verified; true mobile viewport/device and Tommy acceptance pending; no engine/save changes |
 | P00-05 (quarter/save partial) | Codex independent QA agent | codex/p00-03-quarter | tests/quarter.test.ts, tests/save.test.ts | 2026-12-20 | 59 new independent tests pass; 111 total; exact champion win/loss and save/replay; T07/T08 not accepted |
 
 ## Milestone checklist (do not execute all at once)
@@ -284,5 +284,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - Initial mobile artifact `9031dcb5587b812a0335498625ddaef0fb08514b` workflow 50694696581 success. Actual desktop browser 1363×936: app shell 480×936 with no outer scroll, board/dock/CTA within view. Prior v2 board save resumed at incident 4; dungeon sheet opened/closed. Incident 5 rolled 6, paused elite fight at 1/61 and reloaded exact state; resumed 4×, won for 12g (41g/core13). Incident 6 rolled 6 to repair choice; dismissed/reopened sheet, bought 4 HP for 4g with real delta effects; exact 37g/17HP persisted.
 - Fixed visually observed inspector card overlap, heading outline, review scroll cue; adjusted board text sizing, removed redundant roll text, added actual victory confetti/core impact. No game rule or save changes. Fresh TypeScript/Vite build and 115/115 tests pass. [Work log](worklogs/codex/20261220-p00-mobile-polish-001.md).
 - Next: publish corrected artifact and confirm browser. Real mobile viewport/physical device, native packaging, performance and Tommy's playtest acceptance still open.
+
+<!-- change: 20261220-p00-mobile-polished-pages-001 -->
+### 20261220-p00-mobile-polished-pages-001 — publish final visual polish
+- Source `c98025ec4d8adc8bc9b4f830e2401cdbe0485a4b`, tree `2afc9c1d41269ed8cc1c5f543c9858737a6c5f33`; parent artifact `9031dcb5587b812a0335498625ddaef0fb08514b`. Rebuilt static index and relative JS/CSS; 115 tests pass. Existing saves and engine unchanged. Final live receipt pending. [Work log](worklogs/codex/20261220-p00-mobile-polished-pages-001.md).
+
+<!-- change: 20261220-p00-mobile-final-live-001 -->
+### 20261220-p00-mobile-final-live-001 — verify the polished mobile playtest
+- Date: 2026-12-20 (America/Chicago); Codex. GitHub Pages artifact `6403dfe0c44cbd2ff5fdab618478dfeb6b38f1b4`, tree `ad8e2e6389beb0b89a996da509f3c795aa1526a1`, workflow 50695105448 completed successfully. Live URL https://nullableninja.github.io/dungeon-architect/?v=6403dfe0.
+- Browser loaded final hashed stylesheet and mobile title; resumed existing board save at incident 6, 37g, core 17/40, position 10, die 6, repair settlement and both installed rooms. At 1363×936 desktop viewport the portrait 480×936 app shell and dock fit without outer scroll. Earlier live smoke verified combat pause/resume and state-driven gold/HP feedback. Final victory confetti timing, physical phone, true mobile viewport, full-run pacing, diagnostics and Tommy acceptance remain unverified. No main merge, native packaging or engine/save changes. [Work log](worklogs/codex/20261220-p00-mobile-final-live-001.md).
 
 <!-- append new entries below -->
