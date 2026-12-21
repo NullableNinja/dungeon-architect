@@ -40,7 +40,9 @@ Original starter package imported to NullableNinja/dungeon-architect by Tommy’
 | [09_VISUAL_AND_NAVIGATION](docs/09_VISUAL_AND_NAVIGATION.md) | Approved papercraft direction, HQ/active-run concept images, mobile navigation and staged marketplace |
 | [10_NARRATIVE_AND_SCRIPT](docs/10_NARRATIVE_AND_SCRIPT.md) | Proposed narrative ownership, canon, dialogue and script workflow |
 | [11_P00_COMBAT_SLICE_CONTRACT](docs/11_P00_COMBAT_SLICE_CONTRACT.md) | Deterministic combat and mutable planning contracts |
-| [12_P00_QUARTER_CONTRACT](docs/12_P00_QUARTER_CONTRACT.md) | Full quarter, incident offers, upgrades and versioned local save |
+| [12_P00_QUARTER_CONTRACT](docs/12_P00_QUARTER_CONTRACT.md) | Full shift, incident offers, upgrades and versioned local save |
+| [16_V02_COMPANY_OPERATIONS](docs/16_V02_COMPANY_OPERATIONS.md) | v0.2 economy, contracts and automation contract |
+| [17_MOBILE_ROGUELITE_CASE_STUDIES](docs/17_MOBILE_ROGUELITE_CASE_STUDIES.md) | Eight research case studies and proposed original progression, automation, collection and humor priorities |
 
 ## Start prompts
 
@@ -59,7 +61,7 @@ The original starter kit was a design and governance baseline. This stacked bran
 
 ## Play the hosted v0.2 prototype
 
-[Open the live GitHub Pages playtest](https://nullableninja.github.io/dungeon-architect/). The `gh-pages` branch is a compiled snapshot of implementation commit `0e33834e4dc4aece3fd86d6e72b25048d520d4a8` (deployment commit `928a1585749d740478003a84d8d572fdddbbbc25`). Live desktop start/choose/combat/pause/reload/resume/settlement smoke passed; mobile/full-run playtest still pending. Feedback: capture the seed and reproduction steps.
+[Open the live GitHub Pages v0.2 playtest](https://nullableninja.github.io/dungeon-architect/?v=b4175979). The `gh-pages` branch is a compiled snapshot of source `91f1f4e298c3ec7aef5091c8fa84e9ae9745b880` (deployment `b41759796b43247bd67e13f6a3f0d300e1410cbc`). The Pages workflow succeeded; 143 tests pass and live desktop operations, a manual cycle/claim and branch upgrade, prior save resume, automatic roll and a 4× battle were observed. Physical phone, balance, manager hiring/offline via UI and full Tommy playtest remain pending. Feedback: capture the seed and reproduction steps.
 
 ## Run the v0.2 shift locally (stacked implementation branch)
 
@@ -75,8 +77,8 @@ npm run build
 npm run preview
 ```
 
-Open Vite's localhost URL. Enter a reproducible seed (e.g. `quarter-policy-001`) or leave it blank, select **Play**, pick a free starter room, and assign any unassigned defenders. Start automated encounters, choose from legal incident offers, and rearrange rooms/recruits between encounters. Pause, 1×, 2×, and 4× playback change presentation only. Review each incident, proceed through the shifts, and defeat the champion or lose the core. Returning to the start pauses the session; **Resume quarter** restores the saved offer or paused battle, including cursor and prior rewards. A new quarter requires explicit replacement confirmation if one already exists. Save read/write failures are surfaced; an unreadable save is not silently deleted. You may elect to play without saving.
+Open Vite's localhost URL. Enter a reproducible seed (e.g. `quarter-policy-001`) or leave it blank, select **Play**, pick a free starter room, and assign any unassigned defenders. Start automated encounters, choose from legal incident offers, and rearrange rooms/recruits between encounters. Pause, 1×, 2×, and 4× playback change presentation only. Review each incident, proceed through the phases, and defeat the champion or lose the core. Returning to the start pauses the session; **Resume shift** restores the saved offer or paused battle, including cursor and prior rewards. A new shift requires explicit replacement confirmation if one already exists. Save read/write failures are surfaced; an unreadable save is not silently deleted. You may elect to play without saving.
 
-The local save is a versioned seed and command journal, not cloud sync or tamper protection. Do not open concurrent sessions/tabs for the same save; no cross-tab coordination is implemented. Content/rules changes require a save compatibility review or version increment. All run upgrades reset on a new quarter. For P00, a bounded combat retreat counts as a defense; the interface reports it explicitly.
+The local save is a versioned seed and command journal, not cloud sync or tamper protection. Do not open concurrent sessions/tabs for the same save; no cross-tab coordination is implemented. Content/rules changes require a save compatibility review or version increment. All run upgrades reset on a new shift. For P00, a bounded combat retreat counts as a defense; the interface reports it explicitly.
 
-No persistent HQ, marketplace selling, offline income, automated branches, native wrapper, production art, or public preview yet. Numerical pacing, user enjoyment, true browser/mobile interactions, and physical-device behavior must still be verified. Review stacked PRs #1, #3 and #4 in dependency order, reconcile reference art PR #2 and the shared ledger, and obtain Tommy's approval before publishing.
+v0.2 adds persistent HQ, sell-only marketplace, gear, research, managed branch income, capped offline claims and six difficulty contracts. The branches are economic tracks rather than independently played dungeons. Native wrapper, full production art, real multi-board automation, purchases and launch are deferred. Numerical pacing, user enjoyment and physical-device behavior must still be verified. Review stacked PRs #1, #3, #4 and #5 in dependency order, reconcile reference art PR #2 and the shared ledger, and obtain Tommy’s approval for the next slice and any commercial publishing.

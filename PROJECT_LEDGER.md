@@ -1,7 +1,7 @@
 # Dungeon Architect — living project ledger
 
 **Baseline:** v0.2 · 2026-12-19 (America/Chicago) · **Product owner:** Tommy
-**Current gate:** v0.2 limited playtest / company operations & contracts ready for review · **Game code:** stacked implementation PR #4 on #3 on #1; separate art PR #2; browser and Tommy playtest gates open · **Public playable release:** Tommy authorized limited GitHub Pages playtest; launch/marketing release not authorized
+**Current gate:** v0.2 limited playtest / company operations & contracts ready for review · **Game code:** stacked implementation PR #5 on #4 on #3 on #1; separate art PR #2; browser and Tommy playtest gates open · **Public playable release:** Tommy authorized limited GitHub Pages playtest; launch/marketing release not authorized
 **Canonical:** this file is the authoritative project status, decision register, scope, task ownership and revision history. Detailed specifications are linked below. Update this file on EVERY commit with the contributor's work log. Earlier GDD and chat examples are historical if inconsistent with the approved decisions here.
 
 ## Quick status
@@ -11,7 +11,7 @@
 | Product & approval | Tommy | Direction agreed | Review the integrated prototype with Claude; approve prototype assumptions via play |
 | Architecture & independent QA | Codex | READY FOR REVIEW (quarter code) | 143 passing tests across classic, expedition, and v0.2 contract boards (including treasure and company progression); live desktop dice, room build, battle, refresh and settlement smoke passed; full viewport/mobile, diagnostics remain gated |
 | Implementation & integration | Claude | Ready for full quarter handoff upon usage reset | Review stacked PRs #1 → #3 → #4 → #5 (board); reconcile art PR #2 and ledger; resume integration/browser QA; no overlap |
-| Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; GitHub Pages P00 playtest LIVE: https://nullableninja.github.io/dungeon-architect/ · v0.2 source ready; previous verified artifact d0d730c515c12eff2ae4f59c5080d386dc4f9918 |
+| Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; GitHub Pages P00 playtest LIVE: https://nullableninja.github.io/dungeon-architect/ · v0.2 live artifact b41759796b43247bd67e13f6a3f0d300e1410cbc; desktop smoke verified |
 | Art / commercial | Tommy | Art direction approved in principle; production deferred | Papercraft reference concepts captured; graybox first; final assets and public preview gates later |
 | Narrative / game script | Proposed: ChatGPT | OPEN — Tommy to confirm author ownership | Narrative/writing brief proposed; Claude owns integration; Tommy final creative approval |
 
@@ -53,6 +53,7 @@ Approved direction = explicit user endorsement or clear agreement. Working defau
 | DEC-030 | APPROVED SLICE / WORKING DEFAULTS | Tommy approved richer treasure, equipping/salvage, permanent upgrades and roughly double board complexity. P00-E new expedition has 24 spaces, d4/d6/d8, real fork choices, vault risk, relic raids with visible loot, single equipment slot and four tiered upgrades. Existing 12-space v2 runs retain their rules. Provisional balance; no full D03/D04 approval. |
 | DEC-031 | APPROVED | Tommy rejected “quarter.” Player-facing **Shift** = full run; **Phase** = group of five incidents; **Checkpoint** = banking/review at phase end; **Incident** = encounter. Existing code/save IDs and RNG domains remain unchanged. |
 | DEC-032 | APPROVED SLICE / WORKING DEFAULTS | Tommy requested v0.2 with at least double content/depth, management/automation, more progression, auto-roll, doubled sprites/animation/effects. Six branches with named managers and offline-cap income, ranks, contracts, research, extra equipment slots, 26 loot and 10 event definitions, 16 battle atlas poses, safe auto-roll. See [v0.2 contract](docs/16_V02_COMPANY_OPERATIONS.md); balance and owner acceptance pending. |
+| DEC-033 | PROPOSED RESEARCH | Eight reference-game studies completed at Tommy’s request; [synthesis and proposed next experiments](docs/17_MOBILE_ROGUELITE_CASE_STUDIES.md). Original doctrines, roster roles, standing orders, collection, mastery and comedy-event concepts remain backlog proposals; rating and v0.3 scope await Tommy. |
 | DEC-028 | APPROVED DIRECTION | More native mobile app feel: contained portrait board, persistent primary controls and tool dock, contextual sheets, tactile effects. Tommy requested mobile and animation polish; no gameplay or save-rule changes. |
 | DEC-026 | PROPOSED | ChatGPT/Codex leads narrative design and script writing, Claude owns runtime/dialogue integration, Tommy approves canon and copy. Narrative author assignment awaits Tommy's confirmation; code ownership unchanged. |
 
@@ -88,7 +89,7 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 | P00-UX (board / encounter polish) | Codex | codex/p00-board-playtest | UI-only App.tsx, MobileSheet.tsx, BattleScene.tsx, BattleSprite.tsx, IncidentScene.tsx, encounterPresentation.ts, encounter.css, main.tsx, sprite/room assets, presentation tests | 2026-12-20 | Mobile shell verified; popup auto-battle and illustrated incident receipts deployed; live desktop scene, pause/reopen, settlement, receipt and reload verified; device and Tommy acceptance pending; no engine/save changes |
 | P00-L | Codex | codex/p00-board-playtest (PR #5) | treasure/companySave modules, company UI, integration, treasure art + tests, ledger and Pages artifact | 2026-12-20 | Implemented early narrow treasure/warehouse/marketplace slice; 126/126 tests and build passed; live desktop migrated save, single sale, reload, elite reward and checkpoint delivery verified; physical phone and Tommy acceptance pending. [Contract](docs/14_TREASURE_MARKET_PLAYTEST.md) |
 | P00-E | Codex | codex/p00-board-playtest (PR #5) | board/quarter/save v3, progression/treasure/company codec, combat stat modifiers, board and HQ UI, tests, playtest artifact | 2026-12-20 | Implemented and tested 136/136; live desktop board, market/equip/salvage/upgrades, combat loot and refresh verified; Tommy/phone pending. [Contract](docs/15_EXPEDITION_PLAYTEST.md) |
-| V02-OPS | Codex | codex/p00-board-playtest (PR #5) | operations, new company/schema4 replay, contracts/events/loot/research/gear, HQ, auto-roll, battle action art/effects, tests/docs | 2026-12-20 | 143/143 tests passing, implementation ready for live deployment and product QA. [Contract](docs/16_V02_COMPANY_OPERATIONS.md) |
+| V02-OPS | Codex | codex/p00-board-playtest (PR #5) | operations, new company/schema4 replay, contracts/events/loot/research/gear, HQ, auto-roll, battle action art/effects, tests/docs | 2026-12-20 | 143/143 tests passing, deployed and desktop operations/manual-cycle/auto-roll/legacy resume/4× battle smoke verified; Tommy/phone/balance QA pending. [Contract](docs/16_V02_COMPANY_OPERATIONS.md) |
 | P00-05 (quarter/save partial) | Codex independent QA agent | codex/p00-03-quarter | tests/quarter.test.ts, tests/save.test.ts | 2026-12-20 | 59 new independent tests pass; 111 total; exact champion win/loss and save/replay; T07/T08 not accepted |
 
 ## Milestone checklist (do not execute all at once)
@@ -101,7 +102,7 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 | [ ] | D02 | First Quarter — ~15-min standard run, 40 incidents/4 shifts candidate |
 | [ ] | P00-L | Early treasure → warehouse → sell → persistent ledger experiment; live desktop smoke verified, Tommy acceptance and phone QA pending |
 | [ ] | P00-E | Expanded 24-tile expedition, dice and routes, loot visibility, equipment/salvage/upgrades; desktop smoke verified, physical phone and Tommy acceptance pending |
-| [ ] | V02-OPS | v0.2 company operations, automated branch economics, expanded content, contracts, auto-roll and battle presentation; live and owner QA pending |
+| [ ] | V02-OPS | v0.2 company operations, automated branch economics, expanded content, contracts, auto-roll and battle presentation; live desktop smoke verified, owner/phone QA pending |
 | [ ] | D03 | Monster Resources — persistent hybrid roster, levels, equipment |
 | [ ] | D04 | Open for Business — HQ, basic managers and offline incremental economy |
 | [ ] | D05 | Corporate Expansion — three distinct lords, branches and automation |
@@ -377,5 +378,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - New opt-in auto-roll continues only when no panel or outstanding decision; battle initiation and receipts remain explicit. Generated eight distinct papercraft action poses in companion 4×2 atlas (original eight retained); event-specific attack, trap, impact, magic, status, entry, core and KO FX. Art assets reused or original generated, no third-party game assets. Frontend v0.2.0.
 - Build plus 143/143 tests in 10 files (7 added), including 90 seeded v4 contract shifts with actual outcomes, salary/reputation, new loot/events and exact company replays, offline cap and no duplicate claims, old company versions, spend/gear constraints. Live Pages desktop and physical phone/owner acceptance pending. Provisional difficulty and economy balance; active branches are income tracks, not independently simulated boards, and rotating market purchasing and prestige are deferred. [Work log](worklogs/codex/20261220-v02-operations-001.md).
 - Research case study agent spun off separately at Tommy's request; findings not yet incorporated.
+
+<!-- change: 20261220-v02-pages-001 -->
+### 20261220-v02-pages-001 — publish v0.2 operations playtest
+- Date: 2026-12-20 (America/Chicago); Codex. Source `91f1f4e298c3ec7aef5091c8fa84e9ae9745b880`, tree `57b3f8fe7955d3d716a0b8b75a37c32af94c70ec`, previous Pages artifact `d0d730c515c12eff2ae4f59c5080d386dc4f9918`. Built exact dist, 143/143 tests and TypeScript/Vite success, no main merge or production launch. Live browser smoke, physical mobile and Tommy acceptance pending. [Work log](worklogs/codex/20261220-v02-pages-001.md).
+
+<!-- change: 20261220-v02-live-study-001 -->
+### 20261220-v02-live-study-001 — live operations smoke and eight reference case studies
+- Date: 2026-12-20 (America/Chicago); Codex. Artifact `b41759796b43247bd67e13f6a3f0d300e1410cbc`, exact tree `1d83ae55cce5657abd9b88ae15e37eb2f015ce4f`, workflow 50722534806 completed successfully. Play https://nullableninja.github.io/dungeon-architect/?v=b4175979.
+- Live desktop v0.2 retained prior incident 2 / phase 1, warehouse 1 item, 6g/1 part, rank 1 rep 8. Basement manual cycle finished in 8s, collected 3g to 9g, confirmed 8g upgrade to Level 2/25 paying 6g/8s, 1g left. Resume legacy battle receipt; auto-roll advanced and rolled into Crossroads incident 3 then paused at route choice. Rare relic shortcut moved to space 9 and paused for encounter start. Selected 4× auto-battle, observed evolving HP/action counters and papercraft combat scene. No live manager hire or offline claim, new contract shift, full completion, all FX timing, new phone/small viewport or balance proof; those user-facing gates remain open. Automated test count 143.
+- Eight independent research agents completed source-based case studies: Monopoly GO, Rogue Legend, Capybara Go, Disgaea 1, Blood Brothers, DragonSoul, Soda Dungeon 2 and Conker's Bad Fur Day. [Research and proposed priorities](docs/17_MOBILE_ROGUELITE_CASE_STUDIES.md), DEC-033. Proposed next slice: temporary doctrines, crew roles and synergies, visible goals and concise interactive comedy. No telemetry or hands-on comparison; no final rating/implementation authorization.
+- Docs-only revision. Tommy still owns playtest acceptance and scope; Claude reviews source PR #5. [Work log](worklogs/codex/20261220-v02-live-study-001.md).
 
 <!-- append new entries below -->
