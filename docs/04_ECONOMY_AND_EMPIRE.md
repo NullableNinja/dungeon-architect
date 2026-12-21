@@ -1,5 +1,7 @@
 # Corporate economy and lord tracks
 
+> 2026-12-20: Tommy authorized an early narrow [P00-L treasure / warehouse / sell-only marketplace experiment](14_TREASURE_MARKET_PLAYTEST.md). All other D03/D04 systems and final balance remain gated.
+
 No permanent economy in P00. Design below is future implementation, staged D03–D05 and expansions. Aim: active randomized dungeon play builds the empire; incremental revenue automates mastered content and supports new play rather than substituting for it.
 
 ## Currencies and rewards

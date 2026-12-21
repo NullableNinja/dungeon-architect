@@ -78,7 +78,7 @@ export function Board({ quarter, snapshot, moving, setMoving }: {
 
   return <section className="board-game" aria-label="Dungeon board">
     <div className="board-status"><div className="incident-hud"><span>SHIFT {run.shift}</span><strong>Incident {run.incident}/{CONTENT.rules.incidentCount}</strong></div><div className="resource-hud">
-      <span className="gold-hud"><PaperArt index={9}/><strong>{run.gold}</strong>{goldChange !== 0 && <span key={run.gold} className={`resource-float ${goldChange > 0 ? 'gain' : 'spend'}`} aria-hidden="true">{goldChange > 0 ? '+' : ''}{goldChange}g</span>}</span>
+      <span className="gold-hud" title="Run gold" aria-label={`Run gold: ${run.gold}`}><PaperArt index={9}/><strong>{run.gold}</strong>{goldChange !== 0 && <span key={run.gold} className={`resource-float ${goldChange > 0 ? 'gain' : 'spend'}`} aria-hidden="true">{goldChange > 0 ? '+' : ''}{goldChange}g</span>}</span>
       <span className={`core-hud ${hpChange < 0 ? 'core-hit' : ''}`}>♥ <strong>{coreHp}/{run.core.maxHp}</strong>{hpChange !== 0 && <span key={coreHp} className={`resource-float ${hpChange > 0 ? 'gain' : 'spend'}`} aria-hidden="true">{hpChange > 0 ? '+' : ''}{hpChange} HP</span>}</span></div></div>
     <div className="board-space"><div className={`tabletop ${hpChange < 0 ? 'tabletop-hit' : ''}`} aria-label={`Board position ${pos+1}: ${BOARD_TILES[pos]!.label}`}>
       <div className="board-castle" aria-hidden="true"/>

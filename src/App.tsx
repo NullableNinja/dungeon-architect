@@ -3,7 +3,9 @@ import { CONTENT, type RoomDefinition } from './engine/content';
 import { type Hero, type RoomInstance, type RunState } from './engine/state';
 import { type BattleSession, type BattleSnapshot } from './engine/combat';
 import { createBoardQuarter, dispatchQuarter, type QuarterCommand, type QuarterOffer, type QuarterState } from './engine/quarter';
-import { BOARD_SAVE_KEY, loadQuarter, saveQuarter, clearQuarter } from './engine/save';
+import { loadCompany, saveCompany, resetCompany } from './engine/companySave';
+import { bankTreasure, cargoTreasure, emptyCompany, nextCompanyRun, recoveredTreasure, sellTreasure, toggleTreasureLock, type CompanyState } from './engine/treasure';
+import { CompanyHub, Warehouse, Marketplace, CargoView, LootReveal, TreasureArt } from './CompanyUI';
 import { monsterStats, lordAttack, entryDamage, poisonDamage } from './engine/modifiers';
 
 import { Board, PaperArt, roomArtIndex } from './Board';
@@ -15,6 +17,8 @@ type Speed = 1 | 2 | 4;
 
 interface GameState {
   quarter: QuarterState | null;
+  company: CompanyState;
+  persistedText: string | null;
   view: 'home' | 'run';
   paused: boolean;
   speed: Speed;
@@ -27,14 +31,14 @@ interface GameState {
 
 const NORMAL_EVENT_MS = 650;
 const initialState: GameState = {
-  quarter: null, view: 'home', paused: true, speed: 1, error: null,
+  quarter: null, company: emptyCompany(), persistedText: null, view: 'home', paused: true, speed: 1, error: null,
   recovery: null, savingDisabled: false, revision: 0, playbackVersion: 0,
 };
 
 function loadGame(): GameState {
   try {
-    const saved = loadQuarter(window.localStorage, BOARD_SAVE_KEY);
-    if (saved.status === 'ok') return { ...initialState, quarter: saved.state };
+    const saved = loadCompany(window.localStorage);
+    if (saved.status === 'ok') return { ...initialState, quarter: saved.quarter, company: saved.company, persistedText: saved.raw, revision: saved.migrated ? 1 : 0 };
     if (saved.status === 'error') return { ...initialState, recovery: saved.message };
     return initialState;
   } catch (cause) {
@@ -48,7 +52,7 @@ function transition(game: GameState, command: QuarterCommand): GameState {
   try {
     const quarter = dispatchQuarter(game.quarter, command);
     return {
-      ...game, quarter, revision: game.revision + 1, error: null,
+      ...game, quarter, company: bankTreasure(game.company, quarter), revision: game.revision + 1, error: null,
       paused: command.type === 'start-battle' ? false : quarter.stage !== 'combat' || game.paused,
     };
   } catch (cause) {
@@ -451,12 +455,14 @@ function QuarterSummary({ quarter }: { quarter: QuarterState }) {
 export default function App() {
   const [seedInput, setSeedInput] = useState('');
   const [game, setGame] = useState<GameState>(loadGame);
+  const saveBaseline = useRef(game.persistedText);
+  const [homePanel, setHomePanel] = useState<'warehouse' | 'market' | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveRetry, setSaveRetry] = useState(0);
   const [moving, setMovingState] = useState(false);
   const setMoving = useCallback((value: boolean)=>setMovingState(value), []);
-  const [sheet, setSheet] = useState<'choices' | 'dungeon' | 'journal' | 'menu' | 'results' | 'battle' | 'incident-result' | null>(null);
-  const { quarter, view, paused, speed, error, recovery, savingDisabled, revision, playbackVersion } = game;
+  const [sheet, setSheet] = useState<'choices' | 'dungeon' | 'journal' | 'menu' | 'results' | 'battle' | 'incident-result' | 'cargo' | null>(null);
+  const { quarter, company, view, paused, speed, error, recovery, savingDisabled, revision, playbackVersion } = game;
   const run = quarter?.run;
   const stage = quarter?.stage;
   const battle = quarter?.battle ?? null;
@@ -484,14 +490,14 @@ export default function App() {
   // Persist accepted transitions before the next paint. A load alone never writes a save.
   // The entire immutable journal includes any changes React batches in the same render.
   useLayoutEffect(() => {
-    if (!quarter || revision === 0 || savingDisabled) return;
+    if (revision === 0 || savingDisabled) return;
     try {
-      saveQuarter(window.localStorage, quarter);
+      saveBaseline.current = saveCompany(window.localStorage, company, quarter, saveBaseline.current);
       setSaveError(null);
     } catch (cause) {
       setSaveError(errorMessage(cause));
     }
-  }, [quarter, revision, savingDisabled, saveRetry]);
+  }, [quarter, company, revision, savingDisabled, saveRetry]);
 
   useEffect(() => {
     if (view !== 'run' || stage !== 'combat' || paused || !battle || incident === undefined) return;
@@ -536,12 +542,13 @@ export default function App() {
 
   function start(seed: string, withoutSaving = savingDisabled) {
     if (recovery && !withoutSaving) return;
-    if (quarter && !window.confirm('Start a new quarter? This replaces the current quarter and its progress.')) return;
+    if (quarter && !window.confirm('Start a new quarter? Banked treasure stays in your warehouse, but any unbanked cargo is forfeited.')) return;
     try {
       setMoving(false);
+      setHomePanel(null);
       const nextQuarter = createBoardQuarter(seed);
       setGame((current) => ({
-        ...initialState, quarter: nextQuarter, view: 'run', paused: true, speed: 1,
+        ...initialState, company: nextCompanyRun(current.company), quarter: nextQuarter, view: 'run', paused: true, speed: 1,
         savingDisabled: withoutSaving, revision: current.revision + 1, playbackVersion: current.playbackVersion + 1,
       }));
       setSeedInput(nextQuarter.run.seed);
@@ -564,6 +571,7 @@ export default function App() {
   }
 
   function resumeQuarter() {
+    setHomePanel(null);
     setGame((current) => current.quarter
       ? { ...current, view: 'run', paused: true, speed: 1, error: null, playbackVersion: current.playbackVersion + 1 } : current);
   }
@@ -576,9 +584,9 @@ export default function App() {
   }
 
   function discardSave() {
-    if (!window.confirm('Permanently discard the unreadable saved quarter? This cannot be undone.')) return;
+    if (!window.confirm('Reset the unreadable company and quarter? Warehouse and treasury will be lost. This cannot be undone.')) return;
     try {
-      clearQuarter(window.localStorage, BOARD_SAVE_KEY);
+      saveBaseline.current = resetCompany(window.localStorage);
       setGame(initialState);
       setSaveError(null);
     } catch (cause) {
@@ -587,10 +595,27 @@ export default function App() {
   }
 
   function retryLoad() {
-    setGame(loadGame());
+    const loaded = loadGame();
+    saveBaseline.current = loaded.persistedText;
+    setGame(loaded);
     setSaveError(null);
   }
 
+  function mutateCompany(action: (company: CompanyState) => CompanyState) {
+    setGame(current => {
+      if (current.view !== 'home' || current.recovery) return current;
+      try { return {...current, company:action(current.company), revision:current.revision+1,error:null}; }
+      catch(cause) { return {...current,error:errorMessage(cause)}; }
+    });
+  }
+
+  const recovered = recoveredTreasure(quarter,company.runNumber);
+  const cargo = cargoTreasure(quarter,company);
+  const completedIncident = quarter?.history.at(-1)?.incident;
+  const currentLoot = recovered.filter(item=>item.incident===run?.incident);
+  const bankedNow = completedIncident===company.bankedThrough && completedIncident===run?.incident ?
+    recovered.filter(item=>item.incident<=company.bankedThrough && item.incident>Math.floor((company.bankedThrough-1)/CONTENT.rules.incidentsPerShift)*CONTENT.rules.incidentsPerShift) : [];
+  const loot = <LootReveal items={currentLoot} bankedThrough={company.bankedThrough} bankedNow={bankedNow}/>;
   const snapshot = battle ? snapshotAt(battle) : undefined;
   const hero = battle?.hero ?? quarter?.pending?.hero;
   const path = run ? pathRooms(run) : [];
@@ -607,7 +632,7 @@ export default function App() {
       <strong>{recovery ? 'Saved data could not be discarded.' : 'Progress could not be saved.'}</strong>
       <p>{saveError}</p>
       {!recovery && <><p>You can keep playing, but this progress may be lost if you leave the page.</p>
-        <button type="button" className="secondary-action" onClick={() => setSaveRetry((count) => count + 1)}>Retry save</button></>}
+        <button type="button" className="secondary-action" onClick={() => setSaveRetry((count) => count + 1)}>Retry save</button><button type="button" className="secondary-action" onClick={()=>{if(window.confirm('Discard unsaved changes and reload the stored company?')){setHomePanel(null);retryLoad();}}}>Reload saved company</button></>}
     </div>
   ) : null;
 
@@ -663,14 +688,20 @@ export default function App() {
                 {seedInput && <button type="button" className="secondary-action" onClick={() => {setSeedInput(''); seedField.current?.focus();}}>Clear seed</button>}
               </details>
             </form>
+            {!recovery && <CompanyHub company={company} open={setHomePanel}/>}
             <div className="home-footnote">15 incidents · Saved on this device</div>
             {error && <p className="error-message" role="alert">{error}</p>}
           </div>
+          {homePanel && !recovery && <MobileSheet key={homePanel} title={homePanel==='warehouse'?'Warehouse':'Marketplace'} onClose={()=>setHomePanel(null)}>
+            {storageNotice}
+            {error && <p className="error-message" role="alert">{error}</p>}
+            {homePanel==='warehouse' ? <Warehouse company={company} quarter={quarter} onLock={id=>mutateCompany(c=>toggleTreasureLock(c,id))} onMarket={()=>setHomePanel('market')}/> : <Marketplace company={company} onSell={ids=>mutateCompany(c=>sellTreasure(c,ids))} onWarehouse={()=>setHomePanel('warehouse')}/>}
+          </MobileSheet>}
         </section>
       ) : (
         <section className="run-paper app-run-screen" aria-labelledby="run-title">
           <header className="run-toolbar">
-            <button className="toolbar-button" type="button" aria-label="Return to start" onClick={returnToStart}>‹</button>
+            <button className="toolbar-button" type="button" aria-label="Return to headquarters" onClick={returnToStart}>‹</button>
             <div className="toolbar-heading">
               <h1 id="run-title" ref={previewHeading} tabIndex={-1}>{CONTENT.region.name}</h1>
               <span className="shift-track" aria-label={`${quarter.history.length} of ${CONTENT.rules.incidentCount} incidents completed`}>
@@ -714,13 +745,14 @@ export default function App() {
           <nav className="game-dock" aria-label="Dungeon tools">
             <button type="button" onClick={() => setSheet('dungeon')} disabled={moving}><PaperArt index={13}/><span>Dungeon</span><small>{path.length}/{CONTENT.rules.pathSlots}</small></button>
             <button type="button" onClick={() => setSheet('journal')} disabled={moving}><PaperArt index={1}/><span>Journal</span></button>
+            <button type="button" onClick={() => setSheet('cargo')} disabled={moving}><TreasureArt index={10}/><span>Cargo</span>{cargo.length>0&&<small>{cargo.length}</small>}</button>
             <button type="button" onClick={() => setSheet('menu')} disabled={moving}><PaperArt index={6}/><span>Run details</span></button>
           </nav>
           {sheet && <MobileSheet key={sheet} variant={sheet==='battle'?'theater':sheet==='incident-result'?'receipt':'sheet'}
-            title={sheet==='choices' ? (stage==='starter' ? (pending?.title ?? 'Choose') : 'New incident') : sheet==='battle' ? 'Auto battle' : sheet==='incident-result' ? 'Incident report' : sheet==='dungeon' ? 'Dungeon' : sheet==='journal' ? 'Incident journal' : sheet==='results' ? 'Quarter report' : 'Run details'}
+            title={sheet==='choices' ? (stage==='starter' ? (pending?.title ?? 'Choose') : 'New incident') : sheet==='battle' ? 'Auto battle' : sheet==='incident-result' ? 'Incident report' : sheet==='dungeon' ? 'Dungeon' : sheet==='journal' ? 'Incident journal' : sheet==='results' ? 'Quarter report' : sheet==='cargo' ? 'Cargo' : 'Run details'}
             onClose={sheet==='battle'?closeBattle:()=>setSheet(null)}>
-            {sheet==='battle' && battle && <><BattleScene run={run} battle={battle} paused={paused} speed={speed} onPause={togglePlayback} onSpeed={changeSpeed} onContinue={closeBattle}/>{storageNotice}</>}
-            {sheet==='incident-result' && <IncidentResult quarter={quarter} onContinue={()=>setSheet(null)}/>}
+            {sheet==='battle' && battle && <><BattleScene run={run} battle={battle} paused={paused} speed={speed} onPause={togglePlayback} onSpeed={changeSpeed} onContinue={closeBattle} loot={loot}/>{storageNotice}</>}
+            {sheet==='incident-result' && <IncidentResult quarter={quarter} onContinue={()=>setSheet(null)} loot={loot}/>}
 
             {error && <p className="error-message" role="alert">{error}</p>}
             {sheet === 'choices' && pending && (stage === 'starter' || stage === 'choice') && <IncidentOffer offer={pending} incident={run.incident} choose={dispatch}/>}
@@ -734,6 +766,7 @@ export default function App() {
               {stage==='review' && <Review quarter={quarter}/>}
               <IncidentHistory quarter={quarter}/>
             </>}
+            {sheet === 'cargo' && <CargoView quarter={quarter} company={company}/>}
             {sheet === 'menu' && <>
               <div className="run-information">
                 <h3>Shift {run.shift}/{totalShifts}</h3>
@@ -741,16 +774,17 @@ export default function App() {
                 <p>{savingDisabled || saveError ? 'Progress may not be saved.' : 'Progress is saved locally.'}</p>
               </div>
               <AcquiredUpgrades run={run}/>
-              <button type="button" className="secondary-action" onClick={returnToStart}>Return to start</button>
+              <button type="button" className="secondary-action" onClick={returnToStart}>Return to headquarters</button>
               {!complete && <button type="button" className="secondary-action destructive-action" onClick={()=>{
-                if(window.confirm('Abandon this quarter and end the run? You cannot continue it after abandoning.')) dispatch({type:'abandon',incident:run.incident});
+                if(window.confirm('Abandon this quarter? Banked items stay in your warehouse; unbanked cargo is forfeited.')) dispatch({type:'abandon',incident:run.incident});
               }}>Abandon quarter</button>}
             </>}
             {sheet === 'results' && complete && <>
               <QuarterSummary quarter={quarter}/>
+              <CargoView quarter={quarter} company={company}/>
               <button type="button" className="primary-action" onClick={()=>start(run.seed)}>Retry same seed</button>
               <button type="button" className="secondary-action" onClick={()=>{try{start(freshSeed())}catch(cause){setGame(current=>({...current,error:errorMessage(cause)}))}}}>Try a new seed</button>
-              <button type="button" className="secondary-action" onClick={returnToStart}>Return to start</button>
+              <button type="button" className="secondary-action" onClick={returnToStart}>Return to headquarters</button>
             </>}
           </MobileSheet>}
         </section>

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { PaperArt } from './Board';
 import { incidentReceipt, offerArtIndex } from './encounterPresentation';
 import type { QuarterOffer, QuarterState } from './engine/quarter';
@@ -15,7 +16,7 @@ function ResourceDelta({label, value, unit, image}: {label:string;value:number|n
   return <div className="receipt-delta"><PaperArt index={image}/><div><span>{label}</span><strong className={value>0?'positive':value<0?'negative':''}>{value>0?'+':''}{value} {unit}</strong></div></div>;
 }
 
-export function IncidentResult({quarter, onContinue}: {quarter:QuarterState;onContinue:()=>void}) {
+export function IncidentResult({quarter, onContinue, loot}: {quarter:QuarterState;onContinue:()=>void;loot?:ReactNode}) {
   const receipt=incidentReceipt(quarter);
   if (!receipt) return null;
   const {offer,record,selected,goldDelta,coreDelta,art}=receipt;
@@ -32,7 +33,8 @@ export function IncidentResult({quarter, onContinue}: {quarter:QuarterState;onCo
       <ResourceDelta label="Gold change" value={goldDelta} unit="g" image={9}/>
       <ResourceDelta label="Core change" value={coreDelta} unit="HP" image={0}/>
     </div>
-    <div className="receipt-totals"><span>Treasury <b>{record.gold}g</b></span><span>Core <b>{record.coreHp}/{quarter.run.core.maxHp}</b></span></div>
+    <div className="receipt-totals"><span>Run gold <b>{record.gold}g</b></span><span>Core <b>{record.coreHp}/{quarter.run.core.maxHp}</b></span></div>
+    {loot}
     <button className="primary-action" type="button" onClick={onContinue}>Back to dungeon ›</button>
   </section>;
 }

@@ -5,7 +5,7 @@ import { battleFrame } from './encounterPresentation';
 import { PaperArt, roomArtIndex } from './Board';
 import roomScenes from './assets/battle-room-scenes.webp';
 import { BattleSprite } from './BattleSprite';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 type Speed = 1 | 2 | 4;
 type Actor = { id: string; definitionId: string; name: string; hp: number; maxHp: number };
@@ -30,9 +30,9 @@ function Fighter({ actor, side, event, speed }: {actor: Actor; side: 'defender' 
   </div>;
 }
 
-export function BattleScene({run, battle, paused, speed, onPause, onSpeed, onContinue}: {
+export function BattleScene({run, battle, paused, speed, onPause, onSpeed, onContinue, loot}: {
   run: RunState; battle: BattleSession; paused: boolean; speed: Speed;
-  onPause: () => void; onSpeed: (speed: Speed) => void; onContinue: () => void;
+  onPause: () => void; onSpeed: (speed: Speed) => void; onContinue: () => void; loot?: ReactNode;
 }) {
   const { event, snapshot, room, lord, path, defenders, roomName, settled, visited } = battleFrame(run,battle);
   const hero = battle.hero;
@@ -73,7 +73,8 @@ export function BattleScene({run, battle, paused, speed, onPause, onSpeed, onCon
     {settled ? <div className={`battle-settlement ${battle.outcome === 'loss' ? 'settlement-loss' : 'settlement-win'}`} role="status">
       {battle.outcome === 'win' && <div className="receipt-confetti victory-confetti" aria-hidden="true">{Array.from({length:12},(_,i)=><i key={i} style={{'--piece':i,'--drift':((i%2===0?-1:1)*(10+i*3))+'px','--angle':(i*47)+'deg'} as CSSProperties}/>)}</div>}
       <div className="settlement-title"><PaperArt index={battle.outcome==='loss'?8:6}/><div><strong>{battle.outcome==='loss'?'CORE DESTROYED':battle.outcome==='retreat'?'ADVENTURER RETREATED':'DUNGEON DEFENDED!'}</strong><small>{battle.outcome==='loss'?'The quarter is over.':'Your dungeon survived the raid.'}</small></div></div>
-      <div className="settlement-metrics"><div><span>Gold earned</span><b className="positive">+{battle.reward}g</b></div><div><span>Core lost</span><b className={snapshot.coreHp < battle.initial.coreHp?'negative':''}>{snapshot.coreHp-battle.initial.coreHp} HP</b></div></div>
+      <div className="settlement-metrics"><div><span>Run gold earned</span><b className="positive">+{battle.reward}g</b></div><div><span>Core lost</span><b className={snapshot.coreHp < battle.initial.coreHp?'negative':''}>{snapshot.coreHp-battle.initial.coreHp} HP</b></div></div>
+      {loot}
       <button className="primary-action" onClick={onContinue}>Continue ›</button>
     </div> : <div className="battle-playback playback-buttons">
       <button type="button" aria-pressed={paused} onClick={onPause}>{paused ? '▶ Resume' : 'Ⅱ Pause'}</button>
