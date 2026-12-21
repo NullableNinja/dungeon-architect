@@ -61,9 +61,9 @@ Read AGENTS.md, PROJECT_LEDGER.md, the prototype spec and workflow. You are inde
 The original starter kit was a design and governance baseline. This stacked branch adds an implemented, engine-tested P00 quarter; it is not a released game. The first objective is a **small playable web experiment**, not a full production platform. Numerical tuning and detailed combat defaults remain provisional and must be tested. The prior v0.1 GDD was used as source material; this kit supersedes it where later discussion changes direction.
 
 
-## Play the hosted v0.2 prototype
+## Play the hosted v0.3 candidate
 
-[Open the live GitHub Pages v0.2 playtest](https://nullableninja.github.io/dungeon-architect/?v=b4175979). The `gh-pages` branch is a compiled snapshot of source `91f1f4e298c3ec7aef5091c8fa84e9ae9745b880` (deployment `b41759796b43247bd67e13f6a3f0d300e1410cbc`). The Pages workflow succeeded; 143 tests pass and live desktop operations, a manual cycle/claim and branch upgrade, prior save resume, automatic roll and a 4× battle were observed. Physical phone, balance, manager hiring/offline via UI and full Tommy playtest remain pending. Feedback: capture the seed and reproduction steps.
+[Open the live GitHub Pages v0.3 candidate](https://nullableninja.github.io/dungeon-architect/?v=23cd7815). Source `a61a22feea4e60e8bc84571f08f1a8cdf0290c60`, artifact `23cd7815b50950d592e0918801d29b726e2d656c`. Pages workflow succeeded; 169/169 tests. Live desktop smoke verified migration, craft/equip/consume, doctrine and replay, battle, checkpoint missions and museum, staff hiring and assignment. Phone, long-run balance and Tommy acceptance remain pending. See [candidate contract](docs/18_V03_CANDIDATE_CONTRACT.md) and [live receipt](worklogs/codex/20261220-v03-live-001.md). Feedback: capture seed and reproduction steps.
 
 ## Run the v0.3 candidate locally (stacked implementation branch)
 
