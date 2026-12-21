@@ -1,10 +1,12 @@
 {
-  "version": "0.2.0",
-  "milestone": "V02-OPS",
+  "version": "0.3.0-candidate.1",
+  "milestone": "V03-DEPTH",
   "channel": "mobile-playtest",
-  "sourceCommit": "91f1f4e298c3ec7aef5091c8fa84e9ae9745b880",
-  "sourceTree": "57b3f8fe7955d3d716a0b8b75a37c32af94c70ec",
-  "automatedTests": { "passed": 143, "total": 143 },
+  "sourceCommit": "a61a22feea4e60e8bc84571f08f1a8cdf0290c60",
+  "sourceTree": "9a7159cb7ed572e1e9da1e5d598c881a3444c015",
+  "automatedTests": {"passed": 169, "total": 169},
+  "artAtlasCells": 480,
+  "namedAnimationTracks": 366,
   "productionRelease": false,
-  "previousDeployment": "d0d730c515c12eff2ae4f59c5080d386dc4f9918"
+  "previousDeployment": "b41759796b43247bd67e13f6a3f0d300e1410cbc"
 }

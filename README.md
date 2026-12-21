@@ -1,3 +1,4 @@
-# Dungeon Architect v0.2 — company operations
-Playable prototype: https://nullableninja.github.io/dungeon-architect/. Source PR #5 (codex/p00-board-playtest) pinned to 91f1f4e298c3ec7aef5091c8fa84e9ae9745b880. Six economic branches and named dungeon-lord managers, automatic revenue and 8h idle claims, rank and difficulty contracts, expanded research, 26 treasure definitions and 10 events, three gear slots, 24-space board and opt-in auto-roll, sixteen battle sprite poses. Saved older shifts keep original rules and banked company stock. New shift uses the v0.2 contract.
-Develop in the source branch, not this static artifact. Phone playtesting, game balance and integration acceptance remain pending. See PROJECT_LEDGER.md and docs/16_V02_COMPANY_OPERATIONS.md.
+# Dungeon Architect — v0.3 candidate playtest
+Playable prototype: https://nullableninja.github.io/dungeon-architect/. Source PR #5 (codex/p00-board-playtest) pinned to a61a22feea4e60e8bc84571f08f1a8cdf0290c60.
+Six regional boards, doctrines, standing orders, permanent employees and promotions, missions, museum, 98 loot definitions, departure kits, 480 illustrated atlas cells, 366 authored named animation tracks. Prior saved shifts retain legacy rules; new shifts use v5. 169 automated tests pass.
+Develop in the source branch, not this static artifact. Tommy acceptance, physical phone, long-run progression, balance and production approval pending. See PROJECT_LEDGER.md and docs/18_V03_CANDIDATE_CONTRACT.md.
