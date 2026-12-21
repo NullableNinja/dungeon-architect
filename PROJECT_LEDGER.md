@@ -11,7 +11,7 @@
 | Product & approval | Tommy | Direction agreed | Review the integrated prototype with Claude; approve prototype assumptions via play |
 | Architecture & independent QA | Codex | READY FOR REVIEW (quarter code) | 136 passing tests across classic and expedition boards (including treasure and company progression); live desktop dice, room build, battle, refresh and settlement smoke passed; full viewport/mobile, diagnostics remain gated |
 | Implementation & integration | Claude | Ready for full quarter handoff upon usage reset | Review stacked PRs #1 → #3 → #4 → #5 (board); reconcile art PR #2 and ledger; resume integration/browser QA; no overlap |
-| Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; GitHub Pages P00 playtest LIVE: https://nullableninja.github.io/dungeon-architect/ · P00-E artifact 15e183f1253677f15f4a41d47573334dc2373531 (Pages workflow success; expanded-board browser smoke pending) |
+| Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; GitHub Pages P00 playtest LIVE: https://nullableninja.github.io/dungeon-architect/ · verified P00-E/DEC-031 artifact d0d730c515c12eff2ae4f59c5080d386dc4f9918 (desktop browser smoke; owner and physical phone pending) |
 | Art / commercial | Tommy | Art direction approved in principle; production deferred | Papercraft reference concepts captured; graybox first; final assets and public preview gates later |
 | Narrative / game script | Proposed: ChatGPT | OPEN — Tommy to confirm author ownership | Narrative/writing brief proposed; Claude owns integration; Tommy final creative approval |
 
@@ -86,7 +86,7 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 | P00-04 | Codex persistence agent | codex/p00-03-quarter | src/engine/save.ts | 2026-12-20 | Versioned replay envelope implemented; 1,432 exact round-trips/50 seeds; local UI autosave and recovery wired; browser reload pending |
 | P00-UX (board / encounter polish) | Codex | codex/p00-board-playtest | UI-only App.tsx, MobileSheet.tsx, BattleScene.tsx, BattleSprite.tsx, IncidentScene.tsx, encounterPresentation.ts, encounter.css, main.tsx, sprite/room assets, presentation tests | 2026-12-20 | Mobile shell verified; popup auto-battle and illustrated incident receipts deployed; live desktop scene, pause/reopen, settlement, receipt and reload verified; device and Tommy acceptance pending; no engine/save changes |
 | P00-L | Codex | codex/p00-board-playtest (PR #5) | treasure/companySave modules, company UI, integration, treasure art + tests, ledger and Pages artifact | 2026-12-20 | Implemented early narrow treasure/warehouse/marketplace slice; 126/126 tests and build passed; live desktop migrated save, single sale, reload, elite reward and checkpoint delivery verified; physical phone and Tommy acceptance pending. [Contract](docs/14_TREASURE_MARKET_PLAYTEST.md) |
-| P00-E | Codex | codex/p00-board-playtest (PR #5) | board/quarter/save v3, progression/treasure/company codec, combat stat modifiers, board and HQ UI, tests, playtest artifact | 2026-12-20 | Implemented and tested 136/136; Pages workflow succeeded for initial expedition artifact; live desktop and Tommy playtest pending. [Contract](docs/15_EXPEDITION_PLAYTEST.md) |
+| P00-E | Codex | codex/p00-board-playtest (PR #5) | board/quarter/save v3, progression/treasure/company codec, combat stat modifiers, board and HQ UI, tests, playtest artifact | 2026-12-20 | Implemented and tested 136/136; live desktop board, market/equip/salvage/upgrades, combat loot and refresh verified; Tommy/phone pending. [Contract](docs/15_EXPEDITION_PLAYTEST.md) |
 | P00-05 (quarter/save partial) | Codex independent QA agent | codex/p00-03-quarter | tests/quarter.test.ts, tests/save.test.ts | 2026-12-20 | 59 new independent tests pass; 111 total; exact champion win/loss and save/replay; T07/T08 not accepted |
 
 ## Milestone checklist (do not execute all at once)
@@ -98,7 +98,7 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 | [ ] | D01 | First Dungeon — expand tested combat/construction content |
 | [ ] | D02 | First Quarter — ~15-min standard run, 40 incidents/4 shifts candidate |
 | [ ] | P00-L | Early treasure → warehouse → sell → persistent ledger experiment; live desktop smoke verified, Tommy acceptance and phone QA pending |
-| [ ] | P00-E | Expanded 24-tile expedition, dice and routes, loot visibility, equipment/salvage/upgrades; browser and Tommy acceptance pending |
+| [ ] | P00-E | Expanded 24-tile expedition, dice and routes, loot visibility, equipment/salvage/upgrades; desktop smoke verified, physical phone and Tommy acceptance pending |
 | [ ] | D03 | Monster Resources — persistent hybrid roster, levels, equipment |
 | [ ] | D04 | Open for Business — HQ, basic managers and offline incremental economy |
 | [ ] | D05 | Corporate Expansion — three distinct lords, branches and automation |
@@ -355,5 +355,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-20 (America/Chicago); Codex. Tommy explicitly rejected the term quarter and preferred shifts. DEC-031 supersedes earlier terminology; P00-E follow-up on PR #5, owner Codex, UI copy and relevant human-facing engine messages/docs/tests only.
 - Shift is the full 15-incident run; phase is a five-incident group; checkpoint is the banking/review between phases. HQ, play/resume, board HUD, journal, cargo, equipment/upgrade copy, summary and confirmation/recovery messages use these terms. New random seeds have shift- prefix; stored seed values, engine identifiers, storage keys, canonical command/replay fields, RNG domains and mechanics remain unchanged.
 - Prior 24-space build Pages artifact 15e183f1253677f15f4a41d47573334dc2373531 completed workflow 50719053486 successfully; expanded-board browser smoke is still pending. Fresh TypeScript/Vite build and 136/136 automated tests (two new SSR UI terminology and legacy seed/replay assertions). Deploy revised artifact, verify UI and existing save; phone testing and Tommy acceptance remain open. [Work log](worklogs/codex/20261220-p00-shift-terms-001.md).
+
+<!-- change: 20261220-p00-shift-pages-001 -->
+### 20261220-p00-shift-pages-001 — publish shift terminology
+- Date: 2026-12-20 (America/Chicago); Codex. Pinned source `38400ebe13a567c31806f561a67851642777271a`, tree `1b5f6935360e867fa01c7d264376fe0992bba655`; previous Pages artifact `15e183f1253677f15f4a41d47573334dc2373531`. Exact freshly compiled dist, TypeScript/Vite and 136/136 tests. Terminology change only; no main merge or commercial release. Live browser verification and physical testing pending. [Work log](worklogs/codex/20261220-p00-shift-pages-001.md).
+
+<!-- change: 20261220-p00-shift-live-001 -->
+### 20261220-p00-shift-live-001 — verify expanded board and renamed shift live
+- Date: 2026-12-20 (America/Chicago); Codex. Pages commit `d0d730c515c12eff2ae4f59c5080d386dc4f9918`, tree `c58d885db1b649ef3267194eab67557a943cd51a`, workflow 50719719476 completed successfully. URL https://nullableninja.github.io/dungeon-architect/?v=d0d730c5.
+- Desktop browser 1363×936, 480px portrait shell. Initial P00-E artifact preserved classic test profile incident 10, 4g/4 items. Equipped locked Ring of Questionable Judgment (+3 defender HP), salvaged medal and spellbook for 2 parts each, sold contract for 12g, protected ring from sale. Bought Opening Capital Lv1 for 10g and Trap Research Lv1 for 3 parts; 6g, 1 part, ring retained. Reload after deployment displayed Saved shift, Phase 2/3 and Resume shift; stored balances preserved without restart.
+- New shift confirmed; selected Goblin Barracks. All 24 board tiles visible in shell, PHASE 1, incident 2, starting 31g/core40. D8 changed reachability to eight spaces; roll 3 from entrance to space 4, Mystery, scheduled raid override. Professor Robin Breakneck carried Overdue Spellbook (uncommon, 10g). 4× battle: Goblin Guard started at 17/17 (equipment applied); defended at 18/18 actions, core 40, 39g, exact previewed spellbook cargo recovered. Refresh/resume restored result, die, position, balances and cargo. No extra duplicate loot observed. New naming visible on HQ, board, cargo, and confirmation.
+- All 136 tests pass; new fork/vault paths and trap modifier covered by deterministic automated tests, not independently exercised in this live smoke. Physical phone, narrower viewport, full pacing/balance and Tommy approval remain pending. No main merge or production release. [Work log](worklogs/codex/20261220-p00-shift-live-001.md).
 
 <!-- append new entries below -->
