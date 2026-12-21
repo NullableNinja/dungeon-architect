@@ -1,4 +1,3 @@
-# Dungeon Architect — 24-space expedition
-Playable prototype: https://nullableninja.github.io/dungeon-architect/. Source: PR #5, codex/p00-board-playtest, pinned to 38400ebe13a567c31806f561a67851642777271a. Start a new shift to explore the 24-space board with selectable dice, fork routes, relic raids, vaults, previewed loot, gear, salvage and company upgrades; saved classic shifts retain original replay. Existing company stock remains. Each shift has three phases and 15 incidents. Previous Pages snapshot remains parent.
-
-Develop in source branch, not this static deployment branch. Physical devices and native packaging are not yet accepted. See PROJECT_LEDGER.md and work logs.
+# Dungeon Architect v0.2 — company operations
+Playable prototype: https://nullableninja.github.io/dungeon-architect/. Source PR #5 (codex/p00-board-playtest) pinned to 91f1f4e298c3ec7aef5091c8fa84e9ae9745b880. Six economic branches and named dungeon-lord managers, automatic revenue and 8h idle claims, rank and difficulty contracts, expanded research, 26 treasure definitions and 10 events, three gear slots, 24-space board and opt-in auto-roll, sixteen battle sprite poses. Saved older shifts keep original rules and banked company stock. New shift uses the v0.2 contract.
+Develop in the source branch, not this static artifact. Phone playtesting, game balance and integration acceptance remain pending. See PROJECT_LEDGER.md and docs/16_V02_COMPANY_OPERATIONS.md.
