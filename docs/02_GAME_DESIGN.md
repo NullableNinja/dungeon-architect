@@ -20,12 +20,12 @@ Understandable within a minute; one meaningful choice at a time; approximately 1
 ## Three loops
 
 1. **Incident** (seconds): prepare/forecast → resolve (hero combat, merchant, event, recruit, upgrade, discovery or business) → reward/outcome → optional dungeon change → advance.
-2. **Quarter** (~15 min): select region/lord/loadout, start small, earn run gold, choose random rooms/upgrades, survive escalating shifts and final champion, bank rewards and discoveries. Temporary state resets at settlement; failed run still retains eligible rewards later.
+2. **Shift** (~15 min): select region/lord/loadout, start small, earn run gold, choose random rooms/upgrades, survive escalating phases and final champion, bank rewards and discoveries. Temporary state resets at settlement; failed run still retains eligible rewards later.
 3. **Corporation** (weeks/months): upgrade HQ, hire and equip persistent employees, grow branches and research, unlock lords/regions, hire managers, automate proven operations, expand. Eventually prestige and production chains.
 
 ### Vocabulary workshop
 
-Working hierarchy: incident = encounter; shift = group of incidents; quarter = run; fiscal year = campaign milestone; corporate era = prestige cycle. Exact terms may change without changing engine IDs.
+**Canonical player-facing terms (DEC-031, Tommy 2026-12-20):** Shift = full run (~15 minutes); Phase = group of incidents (five in the prototype); Checkpoint = phase-end banking/review; Incident = encounter. The 15-incident prototype has three phases. Campaign and prestige labels remain provisional. Legacy engine identifiers, save fields and RNG streams still use the original names. Historical documents use “quarter” for Shift and “shift” for Phase.
 
 | Alternatives for encounter counter | Tone |
 |---|---|
@@ -34,11 +34,11 @@ Working hierarchy: incident = encounter; shift = group of incidents; quarter = r
 | Interruptions, situations, problems, complications, matters, affairs | comedy |
 | Customers, opportunities, milestones | commerce |
 
-Open for Business = start; Resume Operations = continue; Handle Next Incident = next; Performance Review = shift elite/boss; Profitable Quarter = victory; Operational Failure = defeat; Early Closure = retreat; Quarterly Report = summary; Corporate Restructuring = prestige; Operational Risk = difficulty; Mandatory Training = daily challenge; Employee Recognition = achievements; Unpaid Overtime = endless; New Employee Orientation = tutorial.
+Open for Business = start; Resume Operations = continue; Handle Next Incident = next; Performance Review = checkpoint elite/boss; Shift Survived = victory; Operational Failure = defeat; Early Closure = retreat; Shift Report = summary; Corporate Restructuring = prestige; Operational Risk = difficulty; Mandatory Training = daily challenge; Employee Recognition = achievements; Unpaid Overtime = endless; New Employee Orientation = tutorial.
 
 ### Encounter generation (standard run candidate)
 
-A standard quarter candidate has 40 incidents, four shifts of ten. Guaranteed starting construction at 1; construction at 5,15,25,35; elite/performance reviews at 10,20,30; regional champion at 40. The P00 15-incident version is a smaller separate schedule. Intro target 20–25 (5–10m), advanced 50–75 (15–25m), quick challenges 10–15 (3–5m), endless unlimited, future tuning. Normal random slots use weighted pools with prerequisites, not independent pure dice rolls; ensure enough building opportunities, viable options and boss preparation.
+A standard shift candidate has 40 incidents, four phases of ten. Guaranteed starting construction at 1; construction at 5,15,25,35; elite/performance reviews at 10,20,30; regional champion at 40. The P00 15-incident version is a smaller separate schedule. Intro target 20–25 (5–10m), advanced 50–75 (15–25m), quick challenges 10–15 (3–5m), endless unlimited, future tuning. Normal random slots use weighted pools with prerequisites, not independent pure dice rolls; ensure enough building opportunities, viable options and boss preparation.
 
 | Suggested random-slot type | Weight % |
 |---|---:|
@@ -55,7 +55,7 @@ A standard quarter candidate has 40 incidents, four shifts of ten. Guaranteed st
 
 Weights = 100 before filtering; renormalize eligible rows, handle zero eligible with safe fallback; save selected offers and outcomes before choice. P00 uses only eligible supported types and different explicit weights. Tags alter weights based on rooms, traits, upgrades and prior events without hard-countering every build; e.g., treasure → greedy heroes, undead → paladins, dragons → hunters, traps → disarmers, profit → investors/tax collectors, goblins → unions, magic → researchers/mishaps, low morale → strikes, high reputation → celebrities, escape history → negative reviews/revenge. No mandatory hidden punishment; show known costs, risks, explicit probability when relevant.
 
-Shift review: report heroes processed/escaped, revenue, integrity, casualties, satisfaction, management rating; opportunity to repair, reorganize, equip, spend, expand, adopt directive. Policies: Profit Above All (revenue/risk), Workplace Safety (reduce casualties), Aggressive Expansion (building), Customer Acquisition (hero frequency), Research Initiative (upgrade chances), Cost Cutting (expenses/morale), Mandatory Overtime (power/fatigue), Creative Accounting (volatile finance), Treasure Bonanza (loot/difficulty). Partial incident forecast may reveal general type, class, personality, motivation via reception/intelligence; allow retuning before battle. Auto-advance later pauses for choices, rare/boss encounters, high risk, major loot; never auto-pick consequential choices by default.
+Checkpoint review: report heroes processed/escaped, revenue, integrity, casualties, satisfaction, management rating; opportunity to repair, reorganize, equip, spend, expand, adopt directive. Policies: Profit Above All (revenue/risk), Workplace Safety (reduce casualties), Aggressive Expansion (building), Customer Acquisition (hero frequency), Research Initiative (upgrade chances), Cost Cutting (expenses/morale), Mandatory Overtime (power/fatigue), Creative Accounting (volatile finance), Treasure Bonanza (loot/difficulty). Partial incident forecast may reveal general type, class, personality, motivation via reception/intelligence; allow retuning before battle. Auto-advance later pauses for choices, rare/boss encounters, high risk, major loot; never auto-pick consequential choices by default.
 
 ## Dungeon construction
 
@@ -71,7 +71,7 @@ Later branching: reception → treasure/mimic route or undead crypt route → dr
 
 ### Building and room anatomy
 
-Blueprint unlocks expand offer pool; random 3-way offers select room or alternative (free milestone or paid merchant/event); insert into valid available slot. Run gold + capacity, later permits for build/expansion (replace permit optional). Rearrange/assign free outside combat when appropriate; demolish no refund or clearly disclosed salvage, upgrade/install trap cost gold. Ordinary changes optional; shift reviews larger changes. No forced rebuild each incident; preview placement bonuses, move/swaps, target support accurately, allow undo prior to combat if safe. Capacity/cost/permit choices testable defaults only.
+Blueprint unlocks expand offer pool; random 3-way offers select room or alternative (free milestone or paid merchant/event); insert into valid available slot. Run gold + capacity, later permits for build/expansion (replace permit optional). Rearrange/assign free outside combat when appropriate; demolish no refund or clearly disclosed salvage, upgrade/install trap cost gold. Ordinary changes optional; checkpoint reviews larger changes. No forced rebuild each incident; preview placement bonuses, move/swaps, target support accurately, allow undo prior to combat if safe. Capacity/cost/permit choices testable defaults only.
 
 Room properties: stable type/instance ID, level, rarity, path/support role, occupant capacity, trap capacity, modifier slots, special/adjacency/environment effects, durability (deferred), specialization. Separate room from occupants/traps/equipment/modifiers; fewer art pieces, many combinations. P00 subset only. Room levels initially run-specific; blueprint mastery permanent later. Support rooms are buffs/infrastructure; choose between defense and profit.
 
