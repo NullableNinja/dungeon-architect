@@ -1,4 +1,5 @@
-import { CONTENT, type RoomDefinition } from './content';
+import { contentFor, type RoomDefinition } from './content';
+import { roomPrice, recruitPrice } from './shiftPlan';
 import { eligibleUpgrade, trapCost } from './modifiers';
 import type { RoomInstance, RosterMember, RunState } from './state';
 
@@ -11,6 +12,7 @@ function copyRun(run: RunState): RunState {
     rooms: run.rooms.map(room => ({ ...room, occupantIds: [...room.occupantIds] })),
     roster: run.roster.map(member => ({ ...member })),
     upgradeIds: [...(run.upgradeIds ?? [])],
+    ...(run.doctrineIds?{doctrineIds:[...run.doctrineIds]}:{}),
   };
 }
 
@@ -19,8 +21,8 @@ function planningCopy(run: RunState): RunState {
   return copyRun(run);
 }
 
-function roomDefinition(definitionId: string): RoomDefinition {
-  const definition = CONTENT.rooms.find(entry => entry.id === definitionId);
+function roomDefinition(run:RunState, definitionId: string): RoomDefinition {
+  const definition = contentFor(run).rooms.find(entry => entry.id === definitionId);
   if (!definition) throw new Error('Unknown room definition.');
   return definition;
 }
@@ -31,20 +33,20 @@ function roomInstance(run: RunState, roomId: string): RoomInstance {
   return room;
 }
 
-function isPath(room: RoomInstance): boolean {
-  return roomDefinition(room.definitionId).kind === 'path';
+function isPath(run:RunState,room: RoomInstance): boolean {
+  return roomDefinition(run,room.definitionId).kind === 'path';
 }
 
 function occupiedPath(run: RunState, roomId: string): RoomInstance {
   const target = roomInstance(run, roomId);
-  if (!isPath(target) || target.occupantIds.length === 0) {
+  if (!isPath(run,target) || target.occupantIds.length === 0) {
     throw new Error('Support must attach to an occupied path room.');
   }
   return target;
 }
 
 function requireSupportUnlocked(run: RunState): void {
-  if (run.incident <= CONTENT.rules.supportUnlockIncident) {
+  if (run.incident <= contentFor(run).rules.supportUnlockIncident) {
     throw new Error('Support rooms unlock after the first checkpoint review.');
   }
 }
@@ -70,8 +72,8 @@ function addRoom(run: RunState, definitionId: string, attachedPathId?: string): 
 }
 
 function addRecruit(run: RunState, definitionId: string): RosterMember {
-  if (!CONTENT.monsters.some(monster => monster.id === definitionId)) throw new Error('Unknown monster.');
-  if (run.roster.length >= CONTENT.rules.rosterCapacity) throw new Error('Roster is full.');
+  if (!contentFor(run).monsters.some(monster => monster.id === definitionId)) throw new Error('Unknown monster.');
+  if (run.roster.length >= contentFor(run).rules.rosterCapacity) throw new Error('Roster is full.');
   if (!Number.isSafeInteger(run.nextRosterId) || run.nextRosterId < 1 || run.nextRosterId === Number.MAX_SAFE_INTEGER) {
     throw new Error('Monster ID counter is invalid.');
   }
@@ -87,7 +89,7 @@ function detachInvalidSupport(run: RunState): void {
   for (const room of run.rooms) {
     if (room.attachedPathId === undefined) continue;
     const target = run.rooms.find(entry => entry.id === room.attachedPathId);
-    if (!target || !isPath(target) || target.occupantIds.length === 0) delete room.attachedPathId;
+    if (!target || !isPath(run,target) || target.occupantIds.length === 0) delete room.attachedPathId;
   }
 }
 
@@ -96,7 +98,7 @@ export function chooseStarter(run: RunState, definitionId: string): RunState {
   if (run.phase !== 'starter' || run.incident !== 1 || run.rooms.length || run.roster.length) {
     throw new Error('Starter room has already been chosen.');
   }
-  const definition = roomDefinition(definitionId);
+  const definition = roomDefinition(run,definitionId);
   if (definition.kind !== 'path' || !run.roomOffer.includes(definitionId)) {
     throw new Error('Choose a path room from the current starter offer.');
   }
@@ -115,33 +117,33 @@ export function chooseStarter(run: RunState, definitionId: string): RunState {
 /** Paid sandbox construction. The later incident director restricts offered choices. */
 export function buildRoom(run: RunState, definitionId: string, attachedPathId?: string): RunState {
   const next = planningCopy(run);
-  const definition = roomDefinition(definitionId);
-  const count = next.rooms.filter(room => roomDefinition(room.definitionId).kind === definition.kind).length;
+  const definition = roomDefinition(run,definitionId);
+  const count = next.rooms.filter(room => roomDefinition(run,room.definitionId).kind === definition.kind).length;
   if (definition.kind === 'path') {
     if (attachedPathId !== undefined) throw new Error('Path rooms cannot attach to another room.');
-    if (count >= CONTENT.rules.pathSlots) throw new Error('All path room slots are occupied.');
+    if (count >= contentFor(run).rules.pathSlots) throw new Error('All path room slots are occupied.');
   } else {
     requireSupportUnlocked(next);
-    if (count >= CONTENT.rules.supportSlots) throw new Error('All support room slots are occupied.');
+    if (count >= contentFor(run).rules.supportSlots) throw new Error('All support room slots are occupied.');
     if (attachedPathId === undefined) throw new Error('Choose an occupied path room for this support.');
     occupiedPath(next, attachedPathId);
   }
-  pay(next, definition.cost);
+  pay(next, run.shiftPlan?roomPrice(run,definition.cost):definition.cost);
   addRoom(next, definitionId, attachedPathId);
   return next;
 }
 
 export function recruitMonster(run: RunState, definitionId: string): RunState {
-  const definition = CONTENT.monsters.find(entry => entry.id === definitionId);
+  const definition = contentFor(run).monsters.find(entry => entry.id === definitionId);
   if (!definition || definition.recruitmentCost === undefined) throw new Error('Monster is not recruitable.');
-  return recruitAtCost(run, definitionId, definition.recruitmentCost);
+  return recruitAtCost(run, definitionId,run.shiftPlan?recruitPrice(run,definition.recruitmentCost):definition.recruitmentCost);
 }
 
 /** Trusted offer and event command. The director owns eligibility and the disclosed price. */
 export function recruitAtCost(run: RunState, definitionId: string, cost: number): RunState {
   const next = planningCopy(run);
-  if (!CONTENT.monsters.some(monster => monster.id === definitionId)) throw new Error('Unknown monster.');
-  if (next.roster.length >= CONTENT.rules.rosterCapacity) throw new Error('Roster is full.');
+  if (!contentFor(run).monsters.some(monster => monster.id === definitionId)) throw new Error('Unknown monster.');
+  if (next.roster.length >= contentFor(run).rules.rosterCapacity) throw new Error('Roster is full.');
   pay(next, cost);
   addRecruit(next, definitionId);
   return next;
@@ -151,7 +153,7 @@ export function recruitAtCost(run: RunState, definitionId: string, cost: number)
 export function applyUpgrade(run: RunState, id: string): RunState {
   const next = planningCopy(run);
   if (!eligibleUpgrade(next, id)) throw new Error('Upgrade is not eligible.');
-  const effect = CONTENT.upgrades.find(upgrade => upgrade.id === id)!.effect;
+  const effect = contentFor(run).upgrades.find(upgrade => upgrade.id === id)!.effect;
   if (effect.kind === 'repair-core') {
     next.core.hp = Math.min(next.core.maxHp, next.core.hp + effect.amount);
   } else if (effect.kind === 'recruit') {
@@ -167,7 +169,7 @@ export function assignMonster(run: RunState, rosterId: string, roomId: string | 
   if (!next.roster.some(member => member.id === rosterId)) throw new Error('Monster is not in the roster.');
   const target = roomId === null ? undefined : roomInstance(next, roomId);
   if (target) {
-    const definition = roomDefinition(target.definitionId);
+    const definition = roomDefinition(run,target.definitionId);
     if (definition.kind !== 'path' || definition.capacity === 0) throw new Error('Room cannot house monsters.');
     const otherOccupants = target.occupantIds.filter(id => id !== rosterId).length;
     if (otherOccupants >= definition.capacity) throw new Error('Room is full.');
@@ -184,8 +186,8 @@ export function moveRoom(run: RunState, roomId: string, direction: -1 | 1): RunS
   const next = planningCopy(run);
   if (direction !== -1 && direction !== 1) throw new Error('Choose an adjacent direction.');
   const room = roomInstance(next, roomId);
-  if (!isPath(room)) throw new Error('Only path rooms can be reordered.');
-  const paths = next.rooms.filter(isPath);
+  if (!isPath(run,room)) throw new Error('Only path rooms can be reordered.');
+  const paths = next.rooms.filter(room=>isPath(run,room));
   const index = paths.findIndex(entry => entry.id === roomId);
   const neighbor = paths[index + direction];
   if (!neighbor) throw new Error('Room is already at the end of the path.');
@@ -209,7 +211,7 @@ export function attachSupport(run: RunState, supportId: string, pathId: string):
   const next = planningCopy(run);
   requireSupportUnlocked(next);
   const room = roomInstance(next, supportId);
-  if (isPath(room)) throw new Error('Choose a support room.');
+  if (isPath(run,room)) throw new Error('Choose a support room.');
   occupiedPath(next, pathId);
   room.attachedPathId = pathId;
   return next;
@@ -218,8 +220,8 @@ export function attachSupport(run: RunState, supportId: string, pathId: string):
 export function installTrap(run: RunState, roomId: string, trapId: string): RunState {
   const next = planningCopy(run);
   const room = roomInstance(next, roomId);
-  const definition = roomDefinition(room.definitionId);
-  const trap = CONTENT.traps.find(entry => entry.id === trapId);
+  const definition = roomDefinition(run,room.definitionId);
+  const trap = contentFor(run).traps.find(entry => entry.id === trapId);
   if (!trap) throw new Error('Unknown trap.');
   if (definition.kind !== 'path' || definition.trapSlots === 0) throw new Error('Room has no trap slot.');
   if (room.trapId !== undefined) throw new Error('Room already has a trap installed.');

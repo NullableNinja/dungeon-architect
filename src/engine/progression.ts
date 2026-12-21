@@ -1,6 +1,7 @@
 import { treasureDefinition, RARITY_ORDER, equippedIds, type CompanyState, type CompanyProgression, type TreasureItem } from './treasure';
 import { gearSlots, operations, researchBonuses } from './operations';
 import type { RunBonuses } from './state';
+import { selectedSupplyBonus } from './development';
 export type UpgradeId=keyof CompanyProgression['levels'];
 export const COMPANY_UPGRADES=[
   {id:'funding',name:'Opening Capital',description:'+6 starting run gold per level',art:8,base:10,currency:'gold'},
@@ -26,6 +27,7 @@ export function buyUpgrade(company:CompanyState,id:UpgradeId):CompanyState {
 export function equipmentBonus(item:TreasureItem):Partial<RunBonuses>|null {
   const d=treasureDefinition(item.definitionId);
   if(d.kind!=='Equipment'&&d.kind!=='Relic')return null;
+  if(d.bonus)return {...d.bonus};
   const tier=RARITY_ORDER[d.rarity]+1;
   if(['WOOD_SHIELD','GOLD_HELM','CHAMPION_CROWN','PAPER_BUCKLER','VAULT_PLATE','OBSIDIAN_CROWN'].includes(d.id))return {coreHp:tier*3};
   if(['SPELLBOOK','RUBY_RING','EMERALD','RENTAL_WAND','AMETHYST_SEAL','CURSED_LEDGER','MOONSTONE'].includes(d.id))return {guardHp:tier};
@@ -33,7 +35,7 @@ export function equipmentBonus(item:TreasureItem):Partial<RunBonuses>|null {
 }
 export function bonusLabel(item:TreasureItem):string {
   const b=equipmentBonus(item);if(!b)return 'Not equippable';
-  return b.coreHp?`+${b.coreHp} core HP`:b.guardHp?`+${b.guardHp} defender HP`:`+${b.lordAttack} lord ATK`;
+  return ([['coreHp','core HP'],['guardHp','defender HP'],['lordAttack','lord ATK'],['gold','opening gold'],['trapDamage','trap damage']] as const).filter(([k])=>b[k]).map(([k,label])=>`+${b[k]} ${label}`).join(', ');
 }
 export function equipTreasure(company:CompanyState,id:string|null,slot=0):CompanyState {
   if(!Number.isInteger(slot)||slot<0||slot>=gearSlots(company))throw new Error('Equipment slot is locked.');
@@ -54,5 +56,9 @@ export function startingBonuses(company:CompanyState):RunBonuses {
   const p=progress(company),r=researchBonuses(company);
   const bonuses:RunBonuses={gold:p.levels.funding*6+r.gold,coreHp:p.levels.fortification*5+r.coreHp,guardHp:p.levels.training*2+r.guardHp,lordAttack:r.lordAttack,trapDamage:p.levels.workshop+r.trapDamage};
   for(const id of equippedIds(company)){const item=company.inventory.find(i=>i.id===id);const gear=item?equipmentBonus(item):null;if(gear)for(const key of Object.keys(gear) as (keyof RunBonuses)[])bonuses[key]+=gear[key]??0;}
+  if(company.development){
+    const kit=selectedSupplyBonus(company),limits:RunBonuses={gold:70,coreHp:120,guardHp:40,lordAttack:30,trapDamage:20};
+    for(const k of Object.keys(limits) as (keyof RunBonuses)[])bonuses[k]=Math.min(limits[k],bonuses[k]+(kit[k]??0));
+  }
   return bonuses;
 }

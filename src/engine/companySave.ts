@@ -4,6 +4,7 @@ import { bankTreasure, eligibleBankThrough, emptyCompany, itemId, MAX_INVENTORY,
 import { CONTENT } from './content';
 import { BRANCHES, BRANCH_LEVEL_CAP, MANAGER_LEVEL_CAP, RESEARCH, RESEARCH_CAP, gearSlots, RANKS, type OperationsState, type BranchState } from './operations';
 import { COMPANY_UPGRADES, MAX_UPGRADE, equipmentBonus } from './progression';
+import { parseDevelopment } from './development';
 
 export const COMPANY_SAVE_KEY='dungeon-architect:company:v1';
 const MAX_TEXT=2*1024*1024;
@@ -22,12 +23,14 @@ function integer(value:unknown,min=0,max=Number.MAX_SAFE_INTEGER):number{
   if(typeof value!=='number'||!Number.isSafeInteger(value)||value<min||value>max)throw new Error('Invalid company ledger number.');
   return value;
 }
-function parseCompany(value:unknown,quarter:QuarterState|null,allowProgress=true,allowOperations=false):CompanyState{
+function parseCompany(value:unknown,quarter:QuarterState|null,allowProgress=true,allowOperations=false,allowDevelopment=false):CompanyState{
   const keys=['runNumber','bankedThrough','treasury','soldCount','inventory','lastSale'];
   const hasProgress=!!value&&typeof value==='object'&&Object.hasOwn(value,'progression');
   if(hasProgress&&allowProgress)keys.push('progression');
   const hasOperations=!!value&&typeof value==='object'&&Object.hasOwn(value,'operations');
   if(hasOperations&&allowOperations)keys.push('operations');
+  const hasDevelopment=!!value&&typeof value==='object'&&Object.hasOwn(value,'development');
+  if(hasDevelopment&&allowDevelopment)keys.push('development');
   const o=object(value,keys);
   const runNumber=integer(o.runNumber),bankedThrough=integer(o.bankedThrough,0,CONTENT.rules.incidentCount),treasury=integer(o.treasury),soldCount=integer(o.soldCount);
   if((quarter===null)!==(runNumber===0))throw new Error('Company run and replay do not agree.');
@@ -39,7 +42,7 @@ function parseCompany(value:unknown,quarter:QuarterState|null,allowProgress=true
     const i=object(value,['id','runNumber','incident','slot','definitionId','locked']);
     const r=integer(i.runNumber,1,runNumber),incident=integer(i.incident,1,CONTENT.rules.incidentCount),slot=integer(i.slot,0,1);
     if(typeof i.id!=='string'||i.id!==itemId(r,incident,slot)||seen.has(i.id)||typeof i.definitionId!=='string'||typeof i.locked!=='boolean')throw new Error('Invalid or duplicate warehouse item.');
-    treasureDefinition(i.definitionId);seen.add(i.id);
+    if(treasureDefinition(i.definitionId).region&&!allowDevelopment)throw new Error('Regional treasure needs development schema.');seen.add(i.id);
     if(r===runNumber&&(incident>bankedThrough||expectedItems.get(i.id)!==i.definitionId))throw new Error('Warehouse item does not match recovered treasure.');
     return {id:i.id,runNumber:r,incident,slot,definitionId:i.definitionId,locked:i.locked} satisfies TreasureItem;
   });
@@ -81,29 +84,33 @@ function parseCompany(value:unknown,quarter:QuarterState|null,allowProgress=true
     const slots=gearSlots({runNumber,bankedThrough,treasury,soldCount,inventory,lastSale:null,progression,operations});
     if((slots<2&&gear[0])||(slots<3&&gear[1]))throw new Error('Extra gear slot is locked.');
   }
-  const gross=treasury+(progression?.spentGold??0)+(operations?.spentGold??0)-(operations?.earned??0);
+  const normalized:CompanyState={runNumber,bankedThrough,treasury,soldCount,inventory,lastSale:null,...(progression?{progression}:{}),...(operations?{operations}:{})};
+  const development=hasDevelopment?parseDevelopment(o.development,normalized):undefined;
+  if(quarter?.run.shiftPlan&&(!development||!development.staff[quarter.run.shiftPlan.employee].hired||development.staff[quarter.run.shiftPlan.employee].promotion<quarter.run.shiftPlan.promotion))throw new Error('Shift plan has no corresponding employee contract.');
+  const gross=treasury+(progression?.spentGold??0)+(operations?.spentGold??0)+(development?.spentGold??0)-(operations?.earned??0);
   if(!Number.isSafeInteger(gross)||gross<0)throw new Error('Invalid gross treasury.');
   let lastSale:CompanyState['lastSale']=null;
   if(o.lastSale!==null){const sale=object(o.lastSale,['count','value']);lastSale={count:integer(sale.count,1,soldCount),value:integer(sale.value,1,gross)};}
   if((soldCount===0)!==(lastSale===null)||(gross===0)!==(soldCount===0))throw new Error('Company sale receipt does not agree with treasury.');
   if(!quarter&&(inventory.length||soldCount||(!operations&&(treasury||progression))))throw new Error('Empty company has nonempty inventory or treasury.');
-  return {runNumber,bankedThrough,treasury,soldCount,inventory,lastSale,...(progression?{progression}:{}),...(operations?{operations}:{})};
+  return {...normalized,lastSale,...(development?{development}:{})};
 }
 export function encodeCompany(company:CompanyState,quarter:QuarterState|null):string{
   if(quarter&&!quarter.board)throw new Error('Company requires a board shift.');
-  const canonical=parseCompany(company,quarter,true,true);
-  const text=JSON.stringify({schemaVersion:canonical.operations?3:2,company:canonical,quarter:quarter?encodeQuarter(quarter):null});
+  const canonical=parseCompany(company,quarter,true,true,true);
+  const text=JSON.stringify({schemaVersion:canonical.development?4:canonical.operations?3:2,company:canonical,quarter:quarter?encodeQuarter(quarter):null});
   if(text.length>MAX_TEXT||new TextEncoder().encode(text).length>MAX_TEXT)throw new Error('Company save is too large.');
   return text;
 }
 export function decodeCompany(text:string):{company:CompanyState;quarter:QuarterState|null}{
   if(text.length>MAX_TEXT||new TextEncoder().encode(text).length>MAX_TEXT)throw new Error('Company save is too large.');
   const o=object(JSON.parse(text),['schemaVersion','company','quarter']);
-  if((o.schemaVersion!==1&&o.schemaVersion!==2&&o.schemaVersion!==3)||(o.quarter!==null&&typeof o.quarter!=='string'))throw new Error('Incompatible company save.');
+  if((o.schemaVersion!==1&&o.schemaVersion!==2&&o.schemaVersion!==3&&o.schemaVersion!==4)||(o.quarter!==null&&typeof o.quarter!=='string'))throw new Error('Incompatible company save.');
   if(o.schemaVersion===3&&(!o.company||typeof o.company!=='object'||!Object.hasOwn(o.company,'operations')))throw new Error('Missing operations ledger.');
+  if(o.schemaVersion===4&&(!o.company||typeof o.company!=='object'||!Object.hasOwn(o.company,'development')))throw new Error('Missing development ledger.');
   const quarter=o.quarter===null?null:decodeQuarter(o.quarter as string);
   if(quarter&&!quarter.board)throw new Error('Company requires a board shift.');
-  return {company:parseCompany(o.company,quarter,o.schemaVersion!==1,o.schemaVersion===3),quarter};
+  return {company:parseCompany(o.company,quarter,o.schemaVersion!==1,o.schemaVersion===3||o.schemaVersion===4,o.schemaVersion===4),quarter};
 }
 export function loadCompany(storage:StorageReader):Load{
   try{

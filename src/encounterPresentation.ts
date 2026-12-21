@@ -1,4 +1,4 @@
-import { CONTENT } from './engine/content';
+import { CONTENT, contentFor } from './engine/content';
 import type { BattleSession } from './engine/combat';
 import type { QuarterOffer, QuarterState } from './engine/quarter';
 import type { RunState } from './engine/state';
@@ -7,24 +7,26 @@ import { monsterStats } from './engine/modifiers';
 /** This projection never reads unconsumed combat events or changes gameplay. */
 export function battleFrame(run: RunState, battle: BattleSession) {
   const event = battle.cursor > 0 ? battle.events[battle.cursor - 1] : undefined;
+  const previousSnapshot=battle.cursor>1?battle.events[battle.cursor-2]!.snapshot:battle.initial;
+  const content=contentFor(run);
   const snapshot = event?.snapshot ?? battle.initial;
   const room = run.rooms.find(item => item.id === snapshot.roomId);
   const lord = snapshot.roomId === CONTENT.lord.id;
-  const path = run.rooms.filter(item => CONTENT.rooms.find(def => def.id === item.definitionId)?.kind === 'path');
+  const path = run.rooms.filter(item => content.rooms.find(def => def.id === item.definitionId)?.kind === 'path');
   const defenders = lord ? [{
     id: CONTENT.lord.id, definitionId: CONTENT.lord.id, name: CONTENT.lord.name,
     hp: snapshot.coreHp, maxHp: run.core.maxHp,
   }] : (room?.occupantIds ?? []).flatMap(id => {
     const member = run.roster.find(item => item.id === id);
-    const def = CONTENT.monsters.find(item => item.id === member?.definitionId);
+    const def = content.monsters.find(item => item.id === member?.definitionId);
     if (!def) return [];
     const maxHp = monsterStats(run, def.id).hp;
     return [{ id, definitionId: def.id, name: def.name, hp: snapshot.monsterHp[id] ?? maxHp, maxHp }];
   });
   const visited = new Set(battle.events.slice(0, battle.cursor).filter(item => item.kind === 'entry').map(item => item.targetId));
   return {
-    event, snapshot, room, lord, path, defenders, visited,
-    roomName: lord ? "Goblin King's chamber" : CONTENT.rooms.find(def => def.id === room?.definitionId)?.name ?? 'Dungeon entrance',
+    event, snapshot, previousSnapshot, room, lord, path, defenders, visited,
+    roomName: lord ? "Goblin King's chamber" : content.rooms.find(def => def.id === room?.definitionId)?.name ?? 'Dungeon entrance',
     settled: battle.cursor === battle.events.length,
   };
 }
@@ -41,8 +43,9 @@ export function offerArtIndex(offer: QuarterOffer): number {
       default: return 3;
     }
   }
-  return { 'starter-build':13, combat:1, construction:2, 'elite-review':1, upgrade:6,
-    preparation:8, champion:11, merchant:4, recruit:5, loot:7, fork:3, vault:7 }[offer.kind];
+  const byKind:Record<string,number>={ 'starter-build':13, combat:1, construction:2, 'elite-review':1, upgrade:6,
+    preparation:8, champion:11, merchant:4, recruit:5, loot:7, fork:3, vault:7, doctrine:6 };
+  return byKind[offer.kind]??3;
 }
 
 /** History is the settlement receipt. Free planning edits cannot change gold/core. */

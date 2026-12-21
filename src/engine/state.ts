@@ -1,4 +1,5 @@
-import { CONTENT } from './content';
+import { CONTENT, contentFor } from './content';
+import type { ShiftPlan, DoctrineId } from './shiftPlan';
 import { createRng, type SeededRng } from './rng';
 
 export interface RoomInstance {
@@ -27,6 +28,9 @@ export function validateBonuses(b:RunBonuses,extended=false):RunBonuses {
 }
 export interface RunState {
   companyBonuses?:RunBonuses;
+  /** Immutable version-five-only shift configuration. */
+  shiftPlan?:ShiftPlan;
+  doctrineIds?:DoctrineId[];
   contractTier?:number;
   seed: string;
   version: 1;
@@ -83,21 +87,22 @@ function pick<T>(entries: readonly T[], rng: SeededRng): T {
 }
 
 /** Generate exactly one hero identity per seed/incident. Incident director will select elite flags. */
-export function generateHero(seed: string, incident: number, elite = false): Hero {
+export function generateHero(seed: string, incident: number, elite = false, plan?:ShiftPlan): Hero {
+  const content=contentFor({shiftPlan:plan});
   if (!Number.isInteger(incident) || incident < 1 || incident > CONTENT.rules.incidentCount) {
     throw new RangeError(`Incident must be an integer from 1 to ${CONTENT.rules.incidentCount}`);
   }
   const champion = incident === CONTENT.rules.incidentCount;
   const heroClass = champion
-    ? CONTENT.classes.find(entry => entry.id === CONTENT.champion.classId)!
-    : pick(CONTENT.classes, createRng(seed, `hero-class:${incident}`));
+    ? content.classes.find(entry => entry.id === (plan?({basement:'PALADIN',sewer:'RANGER',crypt:'CLERIC',foundry:'WARRIOR',tower:'MAGE',portal:'ROGUE'}[plan.region]):CONTENT.champion.classId))!
+    : pick(content.classes, createRng(seed, `hero-class:${incident}`));
   const personality = champion
-    ? CONTENT.personalities.find(entry => entry.id === CONTENT.champion.personalityId)!
-    : pick(CONTENT.personalities, createRng(seed, `hero-personality:${incident}`));
+    ? content.personalities.find(entry => entry.id === (plan?({basement:'RECKLESS',sewer:'FRUGAL',crypt:'CAUTIOUS',foundry:'RECKLESS',tower:'ARROGANT',portal:'CURIOUS'}[plan.region]):CONTENT.champion.personalityId))!
+    : pick(content.personalities, createRng(seed, `hero-personality:${incident}`));
   const cosmetics = createRng(seed, `hero-cosmetics:${incident}`);
-  const first = pick(CONTENT.firstNames, cosmetics);
+  const first = pick(content.firstNames, cosmetics);
   const surname = pick(personality.surnames, cosmetics);
-  const name = champion ? CONTENT.champion.name : cosmetics.nextFloat() < 0.15
+  const name = champion ? (plan ? ({basement:'Dame Terribly Professional',sewer:'Captain Drain Inspector',crypt:'Bishop Bone Collector',foundry:'Marshal Forge Regulator',tower:'Professor Arcane Auditor',portal:'Director Reality Compliance'}[plan.region]) : CONTENT.champion.name) : cosmetics.nextFloat() < 0.15
     ? first : `${heroClass.title} ${first} ${surname}`;
   const level = champion ? CONTENT.champion.level : 1 + Math.floor((incident - 1) / CONTENT.rules.incidentsPerShift);
   const threat = CONTENT.rules.threat;
@@ -107,6 +112,6 @@ export function generateHero(seed: string, incident: number, elite = false): Her
     + (champion ? CONTENT.champion.attackBonus : elite ? threat.eliteAttack : 0);
   return {
     id: `hero:${seed.length}:${seed}:${incident}`, name, classId: heroClass.id,
-    personalityId: personality.id, level, hp: maxHp, maxHp, attack, defense: heroClass.defense,
+    personalityId: personality.id, level, hp: maxHp, maxHp, attack:attack+(plan?.region==='portal'?1:0), defense: heroClass.defense,
   };
 }

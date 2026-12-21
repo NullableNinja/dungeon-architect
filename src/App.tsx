@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
-import { CONTENT, type RoomDefinition } from './engine/content';
+import { CONTENT, contentFor, ALL_ROOMS, ALL_MONSTERS, ALL_CLASSES, ALL_PERSONALITIES, ALL_TRAPS, ALL_UPGRADES, type RoomDefinition } from './engine/content';
 import { type Hero, type RoomInstance, type RunState } from './engine/state';
 import { type BattleSession, type BattleSnapshot } from './engine/combat';
-import { createExpeditionQuarter, dispatchQuarter, type QuarterCommand, type QuarterOffer, type QuarterState } from './engine/quarter';
+import { createCompanyShift, dispatchQuarter, type QuarterCommand, type QuarterOffer, type QuarterState } from './engine/quarter';
 import { loadCompany, saveCompany, resetCompany } from './engine/companySave';
 import { bankTreasure, cargoTreasure, emptyCompany, nextCompanyRun, recoveredTreasure, sellTreasure, toggleTreasureLock, type CompanyState } from './engine/treasure';
 import { CompanyHub, Warehouse, Marketplace, CargoView, LootReveal, TreasureArt, CompanyUpgrades, CarriedLoot } from './CompanyUI';
@@ -16,6 +16,10 @@ import { Board, PaperArt, roomArtIndex } from './Board';
 import { MobileSheet } from './MobileSheet';
 import { BattleScene } from './BattleScene';
 import { IncidentReveal, IncidentResult } from './IncidentScene';
+import { AtlasArt, actorArt, variantFor, doctrineArt, eventArt, roomAtlasIndex } from './V03Art';
+import { DeploymentCard, DeploymentPanel, StaffPanel, ArchivePanel, ExchangePanel, ShiftBuildReport, type DevelopmentPanel } from './V03UI';
+import { REGIONS, EMPLOYEES } from './engine/shiftPlan';
+import { ensureDevelopment, currentShiftPlan, consumeSelectedSupply, awardDevelopment, development } from './engine/development';
 
 type Speed = 1 | 2 | 4;
 
@@ -31,6 +35,7 @@ interface GameState {
   savingDisabled: boolean;
   revision: number;
   playbackVersion: number;
+  developmentReceipt?: {incident:number; xp:number; employee:string; discoveries:number; bonusGold:number; missionProgress:number};
 }
 
 const NORMAL_EVENT_MS = 650;
@@ -42,7 +47,7 @@ const initialState: GameState = {
 function loadGame(): GameState {
   try {
     const saved = loadCompany(window.localStorage);
-    if (saved.status === 'ok') return { ...initialState, quarter: saved.quarter, company: ensureOperations(saved.company), persistedText: saved.raw, revision: saved.migrated || !saved.company.operations ? 1 : 0 };
+    if (saved.status === 'ok') return { ...initialState, quarter: saved.quarter, company: ensureDevelopment(ensureOperations(saved.company)), persistedText: saved.raw, revision: saved.migrated || !saved.company.operations || !saved.company.development ? 1 : 0 };
     if (saved.status === 'error') return { ...initialState, recovery: saved.message };
     return initialState;
   } catch (cause) {
@@ -55,10 +60,13 @@ function transition(game: GameState, command: QuarterCommand): GameState {
   if (!game.quarter || game.view !== 'run') return game;
   try {
     const quarter = dispatchQuarter(game.quarter, command);
-    const company=ensureOperations(game.company),banked=bankTreasure(company,quarter);
+    const company=ensureDevelopment(ensureOperations(game.company)),banked=bankTreasure(company,quarter);
     const credited=awardOperations(banked,company.bankedThrough,banked.bankedThrough,quarter.run.contractTier??1,quarter.outcome==='victory');
+    const developed=awardDevelopment(credited,company.bankedThrough,quarter);
+    const p=quarter.run.shiftPlan, previous=development(company), next=development(developed);
+    const developmentReceipt=p&&banked.bankedThrough>company.bankedThrough?{incident:quarter.run.incident,employee:EMPLOYEES.find(e=>e.id===p.employee)!.name,xp:next.staff[p.employee].xp-previous.staff[p.employee].xp,discoveries:next.archive.length-previous.archive.length,bonusGold:developed.treasury-credited.treasury,missionProgress:next.missions[p.region].progress-previous.missions[p.region].progress}:game.developmentReceipt;
     return {
-      ...game, quarter, company: credited, revision: game.revision + 1, error: null,
+      ...game, quarter, company: developed, developmentReceipt, revision: game.revision + 1, error: null,
       paused: command.type === 'start-battle' ? false : quarter.stage !== 'combat' || game.paused,
     };
   } catch (cause) {
@@ -76,7 +84,7 @@ function errorMessage(cause: unknown): string {
 }
 
 function definition(room: RoomInstance): RoomDefinition | undefined {
-  return CONTENT.rooms.find((entry) => entry.id === room.definitionId);
+  return ALL_ROOMS.find((entry) => entry.id === room.definitionId);
 }
 
 function pathRooms(run: RunState): RoomInstance[] {
@@ -93,8 +101,8 @@ function snapshotAt(battle: BattleSession): BattleSnapshot {
 }
 
 /** Decorative paper scene; data and behavior are supplied entirely by room/roster state. */
-function RoomArt({ room }: { room: string }) {
-  return <PaperArt index={roomArtIndex(room)} className="room-art board-room-art"/>;
+function RoomArt({ room, region }: { room: string; region?:string }) {
+  return region?<AtlasArt sheet="rooms" index={roomAtlasIndex(room,region)} className="room-art board-room-art"/>:<PaperArt index={roomArtIndex(room)} className="room-art board-room-art"/>;
 }
 
 function Health({ label, hp, maxHp }: { label: string; hp: number; maxHp: number }) {
@@ -106,12 +114,12 @@ function Health({ label, hp, maxHp }: { label: string; hp: number; maxHp: number
   );
 }
 
-function HeroCard({ hero, snapshot, current, kind }: { hero: Hero; snapshot?: BattleSnapshot; current: boolean; kind?: BattleSession['kind'] }) {
-  const heroClass = CONTENT.classes.find((entry) => entry.id === hero.classId);
-  const personality = CONTENT.personalities.find((entry) => entry.id === hero.personalityId);
+function HeroCard({ hero, snapshot, current, kind, companyShift }: { hero: Hero; snapshot?: BattleSnapshot; current: boolean; kind?: BattleSession['kind'];companyShift?:boolean }) {
+  const heroClass = ALL_CLASSES.find((entry) => entry.id === hero.classId);
+  const personality = ALL_PERSONALITIES.find((entry) => entry.id === hero.personalityId);
   return (
     <section className={`hero-card${current ? ' current-hero' : ''}`} aria-labelledby="hero-title">
-      <span className="hero-paper-token" data-class={hero.classId} aria-hidden="true" />
+      {companyShift&&actorArt(hero.classId,variantFor(hero.id))?<AtlasArt {...actorArt(hero.classId,variantFor(hero.id))!}/>:<span className="hero-paper-token" data-class={hero.classId} aria-hidden="true" />}
       <div className="hero-details">
         <p className="eyebrow">{kind === 'champion' ? 'Final champion' : kind === 'elite' ? 'Elite adventurer' : current ? 'Encounter adventurer' : 'Incoming adventurer'}</p>
         <h2 id="hero-title">{hero.name}</h2>
@@ -138,7 +146,7 @@ function DungeonPath({ run, path, snapshot, planning, dispatch }: PathProps) {
     <section className="dungeon-section" aria-labelledby="dungeon-title">
       <div className="section-heading">
         <h2 id="dungeon-title">Dungeon path</h2>
-        <span>{path.length}/{CONTENT.rules.pathSlots} rooms</span>
+        <span>{path.length}/{contentFor(run).rules.pathSlots} rooms</span>
       </div>
       <p className="field-hint">{planning ? 'Arrange rooms from entrance to core. Keep at least one path room. Defenders and traps travel with their room.' : 'Room edits are available before combat and during incident review.'}</p>
       <div className="dungeon-stage">
@@ -148,14 +156,14 @@ function DungeonPath({ run, path, snapshot, planning, dispatch }: PathProps) {
             const roomDef = definition(room);
             if (!roomDef) return null;
             const active = snapshot?.roomId === room.id;
-            const trap = CONTENT.traps.find((entry) => entry.id === room.trapId);
+            const trap = ALL_TRAPS.find((entry) => entry.id === room.trapId);
             const linkedSupports = supports.filter((support) => support.attachedPathId === room.id);
             const name = roomName(room, path);
             return (
               <li className={`path-module${active ? ' active-module' : ''}`} key={room.id}>
                 <article className="path-room" aria-label={name} aria-current={active ? 'step' : undefined}>
                   <div className="path-room-top">
-                    <RoomArt room={room.definitionId} />
+                    <RoomArt room={room.definitionId} region={run.shiftPlan?.region}/>
                     <div>
                       <h3>{name}</h3>
                       <p className="room-instance">Room ID: {room.id}</p>
@@ -173,7 +181,7 @@ function DungeonPath({ run, path, snapshot, planning, dispatch }: PathProps) {
                     <ul className="occupant-list" aria-label={`Defenders in ${name}`}>
                       {room.occupantIds.map((rosterId) => {
                         const member = run.roster.find((entry) => entry.id === rosterId);
-                        const monster = CONTENT.monsters.find((entry) => entry.id === member?.definitionId);
+                        const monster = ALL_MONSTERS.find((entry) => entry.id === member?.definitionId);
                         if (!monster) return null;
                         const stats = monsterStats(run, monster.id);
                         const hp = snapshot?.monsterHp[rosterId] ?? stats.hp;
@@ -220,9 +228,9 @@ function DungeonPath({ run, path, snapshot, planning, dispatch }: PathProps) {
         </div>
       </div>
       <div className="support-panel">
-        <strong>Support · {supports.length}/{CONTENT.rules.supportSlots}</strong>
-        {run.incident <= CONTENT.rules.supportUnlockIncident ? (
-          <p>Locked until after incident {CONTENT.rules.supportUnlockIncident}.</p>
+        <strong>Support · {supports.length}/{contentFor(run).rules.supportSlots}</strong>
+        {run.incident <= contentFor(run).rules.supportUnlockIncident ? (
+          <p>Locked until after incident {contentFor(run).rules.supportUnlockIncident}.</p>
         ) : (
           <>
             {supports.map((support) => (
@@ -246,7 +254,7 @@ function DungeonPath({ run, path, snapshot, planning, dispatch }: PathProps) {
                   }}>Remove</button>
               </div>
             ))}
-            {supports.length < CONTENT.rules.supportSlots && <p>Support rooms may be offered during construction incidents.</p>}
+            {supports.length < contentFor(run).rules.supportSlots && <p>Support rooms may be offered during construction incidents.</p>}
           </>
         )}
       </div>
@@ -258,12 +266,12 @@ function PlanningTools({ run, path, snapshot, planning, dispatch }: PathProps) {
   return (
     <div className="planning-tools">
       <details className="panel-details" open={planning}>
-        <summary><span>Defender roster</span><span>{run.roster.length}/{CONTENT.rules.rosterCapacity}</span></summary>
+        <summary><span>Defender roster</span><span>{run.roster.length}/{contentFor(run).rules.rosterCapacity}</span></summary>
         <div className="panel-content">
           {run.roster.length === 0 && <p className="field-hint">No defenders recruited.</p>}
           <ul className="roster-list">
             {run.roster.map((member, index) => {
-              const monster = CONTENT.monsters.find((entry) => entry.id === member.definitionId);
+              const monster = ALL_MONSTERS.find((entry) => entry.id === member.definitionId);
               if (!monster) return null;
               const assigned = path.find((room) => room.occupantIds.includes(member.id));
               const stats = monsterStats(run, monster.id);
@@ -322,20 +330,27 @@ const offerLabels: Record<QuarterOffer['kind'], string> = {
   loot: 'Loot',
   fork:'Crossroads',
   vault:'Vault',
+  doctrine:'Dungeon doctrine',
 };
 
-function IncidentOffer({ offer, incident, choose }: {
+function IncidentOffer({ offer, incident, choose, region }: {
   offer: QuarterOffer;
   incident: number;
+  region?: string;
   choose: (command: QuarterCommand) => void;
 }) {
   return (
     <section className="starter-choices" aria-label="Incident choices">
-      {offer.kind === 'starter-build' ? <p className="offer-description">{offer.description}</p> : <IncidentReveal offer={offer} incident={incident}/>}
-      <ul className={`room-offer ${offer.kind === 'construction' || offer.kind === 'starter-build' ? 'illustrated-offer' : ''}`} aria-label="Incident choices">
+      {offer.kind === 'starter-build' ? <p className="offer-description">{offer.description}</p> : <IncidentReveal offer={offer} incident={incident} region={region}/>}
+      <ul className={`room-offer ${offer.kind === 'construction' || offer.kind === 'starter-build' || offer.kind==='doctrine' ? 'illustrated-offer' : ''}`} aria-label="Incident choices">
         {offer.options.map((option) => (
           <li className={`room-card ${option.id === 'skip' ? 'skip-card' : ''}`} key={option.id}>
-            {option.id !== 'skip' && <PaperArt index={option.id.startsWith('starter:') || option.id.startsWith('build:') ? roomArtIndex(option.id.split(':')[1]!) : offer.kind === 'upgrade' ? 6 : offer.kind === 'recruit' ? 5 : offer.kind === 'merchant' || offer.kind === 'preparation' ? 8 : offer.kind === 'loot' ? 7 : 3} className="offer-art"/>}
+            {option.id !== 'skip' && (region
+              ? option.id.startsWith('starter:')||option.id.startsWith('build:')?<AtlasArt sheet="rooms" index={roomAtlasIndex(option.id.split(':')[1]!,region)} className="offer-art"/>
+                : offer.kind==='doctrine'?<AtlasArt {...doctrineArt(option.id.split(':').at(-1)!)} className="offer-art"/>
+                : option.id.startsWith('recruit:')&&actorArt(option.id.split(':')[1]!)?<AtlasArt {...actorArt(option.id.split(':')[1]!)!} className="offer-art"/>
+                : <AtlasArt {...eventArt(option.id.split(':')[1]??option.id,incident)} className="offer-art"/>
+              : <PaperArt index={option.id.startsWith('starter:') || option.id.startsWith('build:') ? roomArtIndex(option.id.split(':')[1]!) : offer.kind === 'upgrade' ? 6 : offer.kind === 'recruit' ? 5 : offer.kind === 'merchant' || offer.kind === 'preparation' ? 8 : offer.kind === 'loot' ? 7 : 3} className="offer-art"/>)}
             <div className="room-title">
               <h3>{option.label}</h3>
               <span className="offer-cost">{option.cost === 0 ? '0g' : `${option.cost}g`}</span>
@@ -384,7 +399,7 @@ function EncounterReport({ battle, run, settled }: { battle: BattleSession; run:
 
 function AcquiredUpgrades({ run }: { run: RunState }) {
   const ids = run.upgradeIds ?? [];
-  const upgrades = CONTENT.upgrades.filter((entry) => ids.includes(entry.id));
+  const upgrades = ALL_UPGRADES.filter((entry) => ids.includes(entry.id));
   return (
     <details className="panel-details upgrades-panel" open={ids.length > 0}>
       <summary><span>Shift upgrades</span><span>{ids.length}</span></summary>
@@ -436,7 +451,7 @@ function Review({ quarter }: { quarter: QuarterState }) {
       <p>{latest.description}</p>
       <p>Gold: {latest.gold}g · Core: {latest.coreHp}/{run.core.maxHp}</p>
       {elite && <p>Adventurers defeated or repelled this phase: {defeated}</p>}
-      {elite && run.incident === CONTENT.rules.supportUnlockIncident && <p>Support construction unlocks next incident.</p>}
+      {elite && run.incident === contentFor(run).rules.supportUnlockIncident && <p>Support construction unlocks next incident.</p>}
       <p className="field-hint">Rearrange rooms and assign defenders for free before continuing.</p>
     </section>
   );
@@ -464,7 +479,7 @@ export default function App() {
   const [seedInput, setSeedInput] = useState('');
   const [game, setGame] = useState<GameState>(loadGame);
   const saveBaseline = useRef(game.persistedText);
-  const [homePanel, setHomePanel] = useState<'warehouse' | 'market' | 'company' | 'operations' | 'research' | null>(null)
+  const [homePanel, setHomePanel] = useState<'warehouse' | 'market' | 'company' | 'operations' | 'research' | DevelopmentPanel | null>(null)
   const [dieSides,setDieSides]=useState<DieSides>(6);
   const [autoRoll,setAutoRoll]=useState(false);
   const [contractTier,setContractTier]=useState(1);
@@ -569,10 +584,12 @@ export default function App() {
       setMoving(false);
       setHomePanel(null);
       if(!contractUnlocked(company,contractTier))throw new Error('This contract is locked.');
-      const nextQuarter = createExpeditionQuarter(seed,startingBonuses(company),contractTier);
+      const nextCompany=ensureDevelopment(ensureOperations(company));
+      const nextQuarter = createCompanyShift(seed,startingBonuses(nextCompany),contractTier,currentShiftPlan(nextCompany));
+      const startedCompany=nextCompanyRun(consumeSelectedSupply(nextCompany));
       setDieSides(6);
       setGame((current) => ({
-        ...initialState, company: nextCompanyRun(ensureOperations(current.company)), quarter: nextQuarter, view: 'run', paused: true, speed: 1,
+        ...initialState, company: startedCompany, quarter: nextQuarter, view: 'run', paused: true, speed: 1,
         savingDisabled: withoutSaving, revision: current.revision + 1, playbackVersion: current.playbackVersion + 1,
       }));
       setSeedInput(nextQuarter.run.seed);
@@ -628,7 +645,7 @@ export default function App() {
   function mutateCompany(action: (company: CompanyState) => CompanyState) {
     setGame(current => {
       if (current.view !== 'home' || current.recovery) return current;
-      try { return {...current, company:action(ensureOperations(current.company)), revision:current.revision+1,error:null}; }
+      try { return {...current, company:action(ensureDevelopment(ensureOperations(current.company))), revision:current.revision+1,error:null}; }
       catch(cause) { return {...current,error:errorMessage(cause)}; }
     });
   }
@@ -642,7 +659,7 @@ export default function App() {
   const operationsReceipt=run?.contractTier!==undefined&&completedIncident===run.incident&&completedIncident===company.bankedThrough&&company.bankedThrough>0
     ?{salary:(completedIncident-(Math.floor((completedIncident-1)/CONTENT.rules.incidentsPerShift)*CONTENT.rules.incidentsPerShift))*run.contractTier+(quarter?.outcome==='victory'?15*run.contractTier:0),
       reputation:(completedIncident-(Math.floor((completedIncident-1)/CONTENT.rules.incidentsPerShift)*CONTENT.rules.incidentsPerShift))*run.contractTier+(quarter?.outcome==='victory'?10*run.contractTier:0)}:null;
-  const loot = <><LootReveal items={currentLoot} bankedThrough={company.bankedThrough} bankedNow={bankedNow}/>{operationsReceipt&&<div className="bank-receipt" role="status">Company checkpoint: +{operationsReceipt.salary}g salary · +{operationsReceipt.reputation} reputation</div>}</>;
+  const loot = <><LootReveal items={currentLoot} bankedThrough={company.bankedThrough} bankedNow={bankedNow}/>{operationsReceipt&&<div className="bank-receipt" role="status">Company checkpoint: +{operationsReceipt.salary}g salary · +{operationsReceipt.reputation} reputation</div>}{game.developmentReceipt?.incident===run?.incident&&game.developmentReceipt&&<div className="development-receipt" role="status"><strong>Company development</strong><span>{game.developmentReceipt.employee} · +{game.developmentReceipt.xp} XP</span><span>Regional mission +{game.developmentReceipt.missionProgress} · Museum +{game.developmentReceipt.discoveries} discoveries</span>{game.developmentReceipt.bonusGold>0&&<b>Milestone reward +{game.developmentReceipt.bonusGold}g</b>}</div>}</>;
   const snapshot = battle ? snapshotAt(battle) : undefined;
   const hero = battle?.hero ?? quarter?.pending?.hero;
   const path = run ? pathRooms(run) : [];
@@ -665,26 +682,26 @@ export default function App() {
 
   const latest = quarter?.history.at(-1);
   const latestEvent = battle && battle.cursor > 0 ? battle.events[battle.cursor - 1] : undefined;
-  const heroClass = hero ? CONTENT.classes.find(item => item.id === hero.classId)?.name : undefined;
-  const personality = hero ? CONTENT.personalities.find(item => item.id === hero.personalityId)?.name : undefined;
+  const heroClass = hero ? ALL_CLASSES.find(item => item.id === hero.classId)?.name : undefined;
+  const personality = hero ? ALL_PERSONALITIES.find(item => item.id === hero.personalityId)?.name : undefined;
   const heroHp = snapshot?.heroHp ?? hero?.hp ?? 0;
 
   return (
     <main className={`app-shell mobile-app ${view === 'run' ? 'app-in-run' : 'app-home'}`}>
       {view === 'home' || !run || !quarter ? (
         <section className="start-paper app-home-screen" aria-labelledby="start-title">
-          <div className="home-scene">
+          <div className="home-scene v03-home">
             <div className="home-castle" aria-hidden="true"/>
             <div className="home-stars" aria-hidden="true">✦ <span>✧</span> ✦</div>
             <h1 id="start-title" ref={startHeading} tabIndex={-1}>DUNGEON<br/>ARCHITECT</h1>
             <PaperArt index={11} className="home-king"/>
-            <div className="home-ribbon">{CONTENT.region.name}</div>
+            <div className="home-ribbon">Dungeon Company Headquarters</div>
           </div>
           <div className="home-controls">
             {storageNotice}
             {quarter && (
               <div className="home-resume">
-                <span>{complete ? 'Last shift' : 'Saved shift'} · {quarter.board?.version===3?'Expedition':'Classic board'}</span>
+                <span>{complete ? 'Last shift' : 'Saved shift'} · {quarter.run.shiftPlan?'Company expedition':quarter.board?.version===3?'Expedition':'Classic board'}</span>
                 <strong>Incident {run?.incident}/{CONTENT.rules.incidentCount} · Phase {run?.shift}/{totalShifts}</strong>
                 <progress aria-label="Shift progress" max={CONTENT.rules.incidentCount} value={quarter.history.length}/>
                 <button type="button" className="primary-action home-play" onClick={resumeQuarter}>{complete ? 'View results' : 'Resume shift'}</button>
@@ -698,9 +715,10 @@ export default function App() {
                 <button type="button" className="secondary-action destructive-action" onClick={discardSave}>Discard unreadable save</button>
               </div>
             )}
+            {!recovery && <DeploymentCard company={company} onOpen={()=>setHomePanel('deployment')}/>}
             <form className="start-form" onSubmit={handlePlay}>
               <ContractPicker company={company} tier={contractTier} onChange={setContractTier}/>
-              <button type="submit" className={quarter ? 'secondary-action new-quarter' : 'primary-action home-play'} disabled={!!recovery}>
+              <button type="submit" className={quarter && !complete ? 'secondary-action new-quarter' : 'primary-action home-play'} disabled={!!recovery}>
                 {quarter ? 'New shift' : '▶  Start shift'}
               </button>
               {recovery && <button type="button" className="secondary-action" onClick={() => {
@@ -717,13 +735,13 @@ export default function App() {
               </details>
             </form>
             {!recovery && <CompanyHub company={company} open={setHomePanel} now={now} onClaim={()=>mutateCompany(c=>claimAll(c,Date.now()))}/>}
-            <div className="home-footnote">v0.2 · 24 spaces · 15 incidents per shift</div>
+            <div className="home-footnote">v0.3 candidate · 6 regions · 15 incidents per shift</div>
             {error && <p className="error-message" role="alert">{error}</p>}
           </div>
-          {homePanel && !recovery && <MobileSheet key={homePanel} variant="company" title={homePanel==='warehouse'?'Warehouse':homePanel==='company'?'Company upgrades':homePanel==='operations'?'Operations':homePanel==='research'?'Research & development':'Marketplace'} onClose={()=>setHomePanel(null)}>
+          {homePanel && !recovery && <MobileSheet key={homePanel} variant="company" title={homePanel==='warehouse'?'Warehouse':homePanel==='company'?'Company upgrades':homePanel==='operations'?'Operations':homePanel==='research'?'Research & development':homePanel==='deployment'?'Shift deployment':homePanel==='staff'?'Monster Resources':homePanel==='archive'?'Relic museum':homePanel==='exchange'?'Goblin Exchange':'Marketplace'} onClose={()=>setHomePanel(null)}>
             {storageNotice}
             {error && <p className="error-message" role="alert">{error}</p>}
-            {homePanel==='warehouse' ? <Warehouse company={company} quarter={quarter} onLock={id=>mutateCompany(c=>toggleTreasureLock(c,id))} onMarket={()=>setHomePanel('market')} onEquip={(id,slot)=>mutateCompany(c=>equipTreasure(c,id,slot))} onSalvage={id=>mutateCompany(c=>salvageTreasure(c,id))}/> : homePanel==='company'?<CompanyUpgrades company={company} onBuy={id=>mutateCompany(c=>buyUpgrade(c,id))} onWarehouse={()=>setHomePanel('warehouse')} onResearch={()=>setHomePanel('research')}/>:homePanel==='operations'?<OperationsPanel company={company} onAction={(id,action)=>{const t=Date.now();mutateCompany(c=>action==='start'?startBranch(c,id,t):action==='claim'?claimBranch(c,id,t):action==='level'?levelBranch(c,id,t):hireManager(c,id,t))}} onClaimAll={()=>mutateCompany(c=>claimAll(c,Date.now()))} onResearch={()=>setHomePanel('research')}/>:homePanel==='research'?<ResearchPanel company={company} onBuy={id=>mutateCompany(c=>buyResearch(c,id))}/>:<Marketplace company={company} onSell={ids=>mutateCompany(c=>sellTreasure(c,ids))} onWarehouse={()=>setHomePanel('warehouse')} onCompany={()=>setHomePanel('company')}/>}
+            {homePanel==='deployment'?<DeploymentPanel company={company} mutate={mutateCompany}/>:homePanel==='staff'?<StaffPanel company={company} mutate={mutateCompany}/>:homePanel==='archive'?<ArchivePanel company={company}/>:homePanel==='exchange'?<ExchangePanel company={company} mutate={mutateCompany} onSell={()=>setHomePanel('market')}/>:homePanel==='warehouse' ? <Warehouse company={company} quarter={quarter} onLock={id=>mutateCompany(c=>toggleTreasureLock(c,id))} onMarket={()=>setHomePanel('market')} onEquip={(id,slot)=>mutateCompany(c=>equipTreasure(c,id,slot))} onSalvage={id=>mutateCompany(c=>salvageTreasure(c,id))}/> : homePanel==='company'?<CompanyUpgrades company={company} onBuy={id=>mutateCompany(c=>buyUpgrade(c,id))} onWarehouse={()=>setHomePanel('warehouse')} onResearch={()=>setHomePanel('research')}/>:homePanel==='operations'?<OperationsPanel company={company} onAction={(id,action)=>{const t=Date.now();mutateCompany(c=>action==='start'?startBranch(c,id,t):action==='claim'?claimBranch(c,id,t):action==='level'?levelBranch(c,id,t):hireManager(c,id,t))}} onClaimAll={()=>mutateCompany(c=>claimAll(c,Date.now()))} onResearch={()=>setHomePanel('research')}/>:homePanel==='research'?<ResearchPanel company={company} onBuy={id=>mutateCompany(c=>buyResearch(c,id))}/>:<Marketplace company={company} onSell={ids=>mutateCompany(c=>sellTreasure(c,ids))} onWarehouse={()=>setHomePanel('warehouse')} onCompany={()=>setHomePanel('company')} onBuyGoods={()=>setHomePanel('exchange')}/>}
           </MobileSheet>}
         </section>
       ) : (
@@ -731,7 +749,7 @@ export default function App() {
           <header className="run-toolbar">
             <button className="toolbar-button" type="button" aria-label="Return to headquarters" onClick={returnToStart}>‹</button>
             <div className="toolbar-heading">
-              <h1 id="run-title" ref={previewHeading} tabIndex={-1}>{CONTENT.region.name}</h1>
+              <h1 id="run-title" ref={previewHeading} tabIndex={-1}>{REGIONS.find(r=>r.id===run.shiftPlan?.region)?.name??CONTENT.region.name}</h1>
               <span className="shift-track" aria-label={`${quarter.history.length} of ${CONTENT.rules.incidentCount} incidents completed`}>
                 {Array.from({length: CONTENT.rules.incidentCount}, (_, index) => <i key={index} className={index < quarter.history.length ? 'shift-done' : index + 1 === run.incident ? 'shift-current' : ''} />)}
               </span>
@@ -747,7 +765,7 @@ export default function App() {
                 <div className="action-caption"><strong>{pending.title}</strong><small>{pending.options.length} choices available</small></div>
               ) : (stage === 'ready' || playing) && hero ? (
                 <button type="button" className={`encounter-preview ${playing ? 'encounter-active' : ''}`} onClick={() => setSheet(playing ? 'battle' : 'journal')} aria-label={playing?'Open auto battle scene':'See encounter details'}>
-                  <span className="hero-paper-token" data-class={hero.classId} aria-hidden="true"/>
+                  {run.shiftPlan&&actorArt(hero.classId,variantFor(hero.id))?<AtlasArt {...actorArt(hero.classId,variantFor(hero.id))!} className="preview-portrait"/>:<span className="hero-paper-token" data-class={hero.classId} aria-hidden="true"/>}
                   <span className="preview-copy"><strong>{hero.name}</strong><small>{heroClass} · {personality} · Lv. {hero.level}</small>
                     {playing ? <small className="event-line" aria-live="off">{latestEvent?.message ?? 'Adventurer approaching…'}</small> : <small>{pending?.title}</small>}</span>
                   <span className="preview-hp"><b>{heroHp}/{hero.maxHp}</b><progress aria-label="Adventurer HP" value={heroHp} max={hero.maxHp}/></span>
@@ -773,7 +791,7 @@ export default function App() {
             </div>
           </div>
           <nav className="game-dock" aria-label="Dungeon tools">
-            <button type="button" onClick={() => setSheet('dungeon')} disabled={moving}><PaperArt index={13}/><span>Dungeon</span><small>{path.length}/{CONTENT.rules.pathSlots}</small></button>
+            <button type="button" onClick={() => setSheet('dungeon')} disabled={moving}><PaperArt index={13}/><span>Dungeon</span><small>{path.length}/{contentFor(run).rules.pathSlots}</small></button>
             <button type="button" onClick={() => setSheet('journal')} disabled={moving}><PaperArt index={1}/><span>Journal</span></button>
             <button type="button" onClick={() => setSheet('cargo')} disabled={moving}><TreasureArt index={10}/><span>Cargo</span>{cargo.length>0&&<small>{cargo.length}</small>}</button>
             <button type="button" onClick={() => setSheet('menu')} disabled={moving}><PaperArt index={6}/><span>Shift details</span></button>
@@ -785,13 +803,13 @@ export default function App() {
             {sheet==='incident-result' && <IncidentResult quarter={quarter} onContinue={()=>setSheet(null)} loot={loot}/>}
 
             {error && <p className="error-message" role="alert">{error}</p>}
-            {sheet === 'choices' && pending && (stage === 'starter' || stage === 'choice') && <IncidentOffer offer={pending} incident={run.incident} choose={dispatch}/>}
+            {sheet === 'choices' && pending && (stage === 'starter' || stage === 'choice') && <IncidentOffer offer={pending} incident={run.incident} choose={dispatch} region={run.shiftPlan?.region}/>}
             {sheet === 'dungeon' && (stage === 'starter' ? <p>Choose your first room to open the dungeon.</p> : <>
               <DungeonPath run={run} path={path} snapshot={playing?snapshot:undefined} planning={planning} dispatch={dispatch}/>
               <PlanningTools run={run} path={path} snapshot={playing?snapshot:undefined} planning={planning} dispatch={dispatch}/>
             </>)}
             {sheet === 'journal' && <>
-              {hero && <HeroCard hero={hero} snapshot={snapshot} current={battle !== null} kind={battle?.kind ?? pending?.battleKind}/>}
+              {hero && <HeroCard hero={hero} snapshot={snapshot} current={battle !== null} kind={battle?.kind ?? pending?.battleKind} companyShift={!!run.shiftPlan}/>}
               {pending?.lootId&&<CarriedLoot id={pending.lootId} champion={pending.kind==='champion'}/>}
               {battle && <EncounterReport battle={battle} run={run} settled={!playing}/>}
               {stage==='review' && <Review quarter={quarter}/>}
@@ -805,14 +823,14 @@ export default function App() {
                 {run.companyBonuses&&<p>Shift bonuses: +{run.companyBonuses.gold} initial gold, +{run.companyBonuses.coreHp} core HP, +{run.companyBonuses.guardHp} defender HP, +{run.companyBonuses.lordAttack} lord ATK, +{run.companyBonuses.trapDamage} entry damage.</p>}
                 <p>{savingDisabled || saveError ? 'Progress may not be saved.' : 'Progress is saved locally.'}</p>
               </div>
-              <AcquiredUpgrades run={run}/>
+              <ShiftBuildReport run={run}/><AcquiredUpgrades run={run}/>
               <button type="button" className="secondary-action" onClick={returnToStart}>Return to headquarters</button>
               {!complete && <button type="button" className="secondary-action destructive-action" onClick={()=>{
                 if(window.confirm('Abandon this shift? Banked items stay in your warehouse; unbanked cargo is forfeited.')) dispatch({type:'abandon',incident:run.incident});
               }}>Abandon shift</button>}
             </>}
             {sheet === 'results' && complete && <>
-              <QuarterSummary quarter={quarter}/>
+              <QuarterSummary quarter={quarter}/><ShiftBuildReport run={run}/>
               <CargoView quarter={quarter} company={company}/>
               <button type="button" className="primary-action" onClick={()=>start(run.seed)}>Retry same seed</button>
               <button type="button" className="secondary-action" onClick={()=>{try{start(freshSeed())}catch(cause){setGame(current=>({...current,error:errorMessage(cause)}))}}}>Try a new seed</button>

@@ -1,11 +1,12 @@
-import { CONTENT, type Stats } from './content';
+import { CONTENT, contentFor, type Stats } from './content';
+import { doctrineActive } from './shiftPlan';
 import type { BattleKind } from './combat';
 import type { RunState } from './state';
 
 /** Read authored stat effects only. Historical immediate-action upgrades do not reapply. */
 function sum(run: RunState, kind: string, targetId?: string): number {
   return (run.upgradeIds ?? []).reduce((total, id) => {
-    const effect = CONTENT.upgrades.find(upgrade => upgrade.id === id)?.effect;
+    const effect = contentFor(run).upgrades.find(upgrade => upgrade.id === id)?.effect;
     return effect?.kind === kind && (targetId === undefined || effect.targetId === targetId)
       ? total + effect.amount
       : total;
@@ -13,7 +14,7 @@ function sum(run: RunState, kind: string, targetId?: string): number {
 }
 
 export function monsterStats(run: RunState, definitionId: string): Stats {
-  const definition = CONTENT.monsters.find(monster => monster.id === definitionId);
+  const definition = contentFor(run).monsters.find(monster => monster.id === definitionId);
   if (!definition) throw new Error('Unknown monster.');
   return {
     hp: definition.hp + sum(run, 'all-monster-max-hp') + (run.companyBonuses?.guardHp??0),
@@ -27,11 +28,11 @@ export function lordAttack(run: RunState): number {
 }
 
 export function entryDamage(run: RunState, base: number): number {
-  return Math.max(0, base + sum(run, 'entry-trap-damage') + (run.companyBonuses?.trapDamage??0));
+  return Math.max(0, base + sum(run, 'entry-trap-damage') + (run.companyBonuses?.trapDamage??0)+(run.shiftPlan?.region==='foundry'?2:0)+(doctrineActive(run,'hazard')?2:0));
 }
 
 export function poisonDamage(run: RunState, base: number): number {
-  return Math.max(0, base + sum(run, 'poison-tick'));
+  return Math.max(0, base + sum(run, 'poison-tick')+(doctrineActive(run,'poison')?1:0));
 }
 
 export function battleReward(run: RunState, kind: BattleKind): number {
@@ -39,20 +40,20 @@ export function battleReward(run: RunState, kind: BattleKind): number {
 }
 
 export function trapCost(run: RunState, trapId: string): number {
-  const trap = CONTENT.traps.find(entry => entry.id === trapId);
+  const trap = contentFor(run).traps.find(entry => entry.id === trapId);
   if (!trap) throw new Error('Unknown trap.');
-  return Math.max(1, trap.cost + sum(run, 'trap-cost'));
+  return Math.max(1, trap.cost + sum(run, 'trap-cost')-(run.shiftPlan?.order==='frugal'?2:0));
 }
 
 /** Legal to offer, including persistent bonuses for future rooms, traps or recruits. */
 export function eligibleUpgrade(run: RunState, id: string): boolean {
-  const upgrade = CONTENT.upgrades.find(entry => entry.id === id);
+  const upgrade = contentFor(run).upgrades.find(entry => entry.id === id);
   if (!upgrade || (!upgrade.repeatable && (run.upgradeIds ?? []).includes(id))) return false;
   const effect = upgrade.effect;
   if (effect.kind === 'repair-core') return run.core.hp < run.core.maxHp;
   if (effect.kind === 'recruit') {
-    return run.roster.length + effect.amount <= CONTENT.rules.rosterCapacity
-      && CONTENT.monsters.some(monster => monster.id === effect.targetId);
+    return run.roster.length + effect.amount <= contentFor(run).rules.rosterCapacity
+      && contentFor(run).monsters.some(monster => monster.id === effect.targetId);
   }
   return true;
 }

@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
+import { AtlasArt, eventArt, doctrineArt } from './V03Art';
 import { PaperArt } from './Board';
 import { incidentReceipt, offerArtIndex } from './encounterPresentation';
 import type { QuarterOffer, QuarterState } from './engine/quarter';
 
-export function IncidentReveal({ offer, incident }: {offer: QuarterOffer; incident: number}) {
+export function IncidentReveal({ offer, incident, region }: {offer: QuarterOffer; incident: number;region?:string}) {
   if (offer.kind === 'starter-build') return null;
   return <div className="incident-reveal">
-    <div className="incident-illustration" aria-hidden="true"><span className="reveal-spark spark-left">✦</span><PaperArt index={offerArtIndex(offer)}/><span className="reveal-spark spark-right">✧</span></div>
+    <div className="incident-illustration" aria-hidden="true"><span className="reveal-spark spark-left">✦</span>{region?<AtlasArt {...(offer.kind==='doctrine'?doctrineArt(offer.options[0]?.id.split(':').at(-1)??''):eventArt(offer.options.find(o=>o.id.startsWith('event:'))?.id.split(':')[1]??offer.kind,incident))}/>:<PaperArt index={offerArtIndex(offer)}/>}<span className="reveal-spark spark-right">✧</span></div>
     <div className="incident-reveal-copy"><span>INCIDENT {incident}</span><h3>{offer.title}</h3><p>{offer.description}</p></div>
   </div>;
 }
@@ -23,7 +24,7 @@ export function IncidentResult({quarter, onContinue, loot}: {quarter:QuarterStat
   const declined=selected?.id==='skip'||selected?.id.endsWith(':decline');
   return <section className="incident-result" aria-label="Incident result">
     <div className="receipt-hero">
-      <div className="receipt-icon"><PaperArt index={art}/></div>
+      <div className="receipt-icon">{quarter.run.shiftPlan?<AtlasArt {...eventArt(offer.options.find(o=>o.id.startsWith('event:'))?.id.split(':')[1]??offer.kind,record.incident)}/>:<PaperArt index={art}/>}</div>
       <div className="receipt-stamp">{declined?'FILED':goldDelta!==null&&goldDelta<0&&selected?.id.endsWith(':accept')?'RESOLVED':'COMPLETE'}</div>
       <p>INCIDENT {record.incident} · {offer.title}</p>
       <h3>{selected?.label ?? offer.title}</h3>

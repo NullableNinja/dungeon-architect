@@ -4,8 +4,12 @@ import { bonusLabel, equipmentBonus, COMPANY_UPGRADES, MAX_UPGRADE, progress, up
 import { companyRank, operations, gearSlots, claimable, RANKS, BRANCHES } from './engine/operations';
 import type { QuarterState } from './engine/quarter';
 import atlas from './assets/treasure-atlas.webp';
+import { AtlasArt } from './V03Art';
+import { development } from './engine/development';
+import type { DevelopmentPanel } from './V03UI';
 
 export function TreasureArt({index, className=''}:{index:number;className?:string}) {
+  if(index>=12)return <AtlasArt sheet={index>=48?'oddities':'gear'} index={index-(index>=48?48:12)} className={`treasure-art ${className}`}/>;
   return <span aria-hidden="true" className={`treasure-art ${className}`} style={{backgroundImage:`url("${atlas}")`,backgroundPosition:`${index%4*100/3}% ${Math.floor(index/4)*50}%`} as CSSProperties}/>;
 }
 const number=(value:number)=>value.toLocaleString('en-US');
@@ -19,16 +23,18 @@ function ItemRow({item, children, equipped=false, footer}:{item:TreasureItem;chi
   </article>;
 }
 
-export function CompanyHub({company,open,now,onClaim}:{company:CompanyState;open:(panel:'warehouse'|'market'|'company'|'operations'|'research')=>void;now:number;onClaim:()=>void}) {
+export function CompanyHub({company,open,now,onClaim}:{company:CompanyState;open:(panel:'warehouse'|'market'|'company'|'operations'|'research'|DevelopmentPanel)=>void;now:number;onClaim:()=>void}) {
   const pending=claimable(company,now),rank=companyRank(company),p=operations(company);
-  return <section className="company-hub" aria-label="Company headquarters">
+  return <section className="company-hub v03-hub" aria-label="Company headquarters">
     <div className="company-treasury"><TreasureArt index={8}/><span>Company treasury<strong>{number(company.treasury)}g</strong></span><small>{number(progress(company).parts)} parts</small></div>
     <div className="company-rank-line"><strong>{RANKS[rank-1]!.name}</strong><small>Rank {rank} · {p.reputation} reputation</small></div>
     {pending>0&&<button className="primary-action revenue-claim" onClick={onClaim}>Collect branch revenue · {number(pending)}g</button>}
     <div className="company-nav">
       <button type="button" className="operations-nav" onClick={()=>open('operations')}><TreasureArt index={4}/><span>Operations<small>{BRANCHES.filter(d=>p.branches[d.id].level>0).length} branches</small></span></button>
       <button type="button" onClick={()=>open('warehouse')}><TreasureArt index={10}/><span>Warehouse<small>{company.inventory.length} items</small></span></button>
-      <button type="button" onClick={()=>open('market')}><TreasureArt index={9}/><span>Marketplace<small>Sell treasure</small></span></button>
+      <button type="button" onClick={()=>open('exchange')}><TreasureArt index={9}/><span>Marketplace<small>Buy · sell · craft</small></span></button>
+      <button type="button" className="hr-nav" onClick={()=>open('staff')}><AtlasArt sheet="employees" index={2}/><span>Monster HR<small>{Object.values(development(company).staff).filter(s=>s.hired).length} hired</small></span></button>
+      <button type="button" className="archive-nav" onClick={()=>open('archive')}><AtlasArt sheet="oddities" index={35}/><span>Museum<small>{development(company).archive.length} found</small></span></button>
       <button type="button" onClick={()=>open('company')}><TreasureArt index={11}/><span>Upgrades<small>Company power</small></span></button>
     </div>
   </section>;
@@ -81,7 +87,7 @@ export function Warehouse({company,quarter,onLock,onMarket,onEquip,onSalvage}:{c
   </section>;
 }
 
-export function Marketplace({company,onSell,onWarehouse,onCompany}:{company:CompanyState;onSell:(ids:string[])=>void;onWarehouse:()=>void;onCompany:()=>void}) {
+export function Marketplace({company,onSell,onWarehouse,onCompany,onBuyGoods}:{company:CompanyState;onSell:(ids:string[])=>void;onWarehouse:()=>void;onCompany:()=>void;onBuyGoods?:()=>void}) {
   const [pending,setPending]=useState<string[]|null>(null);
   const unlocked=company.inventory.filter(item=>!item.locked&&!equippedIds(company).includes(item.id));
   const selected=company.inventory.filter(item=>pending?.includes(item.id));
@@ -90,7 +96,7 @@ export function Marketplace({company,onSell,onWarehouse,onCompany}:{company:Comp
     <div className="market-banner"><TreasureArt index={8}/><div><strong>The Goblin Exchange</strong><p>“We buy what they left behind.”</p></div></div>
     <div className="treasure-stats"><div><span>Company gold</span><b>{number(company.treasury)}g</b></div><div><span>Available to sell</span><b>{unlocked.length} items</b></div></div>
     <p className="field-hint">Sell banked treasure at fixed prices. Locked and equipped items are protected. Spend company gold on permanent upgrades.</p>
-    <button type="button" className="secondary-action" onClick={onCompany}>Browse permanent upgrades ›</button>
+    {onBuyGoods&&<button type="button" className="primary-action" onClick={onBuyGoods}>Buy &amp; craft departure kits ›</button>}<button type="button" className="secondary-action" onClick={onCompany}>Browse permanent upgrades ›</button>
     {company.lastSale&&<p className="bank-receipt" role="status">Latest sale: {company.lastSale.count} {company.lastSale.count===1?'item':'items'} · +{number(company.lastSale.value)}g</p>}
     {pending?<section className="sale-preview" aria-label="Confirm sale"><strong>Sell {selected.length} {selected.length===1?'item':'items'} for {number(treasureValue(selected))}g?</strong>
       <p>{selected.length===1?treasureDefinition(selected[0]!.definitionId).name:'All selected unlocked treasure'} will leave your warehouse permanently.</p>

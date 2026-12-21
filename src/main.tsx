@@ -8,6 +8,7 @@ import './encounter.css';
 import './treasure.css';
 import './expedition.css';
 import './operations.css';
+import './v03.css';
 
 const root = document.getElementById('root');
 

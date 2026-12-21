@@ -1,4 +1,5 @@
-import { CONTRACT_EVENTS } from './content';
+import { CONTRACT_EVENTS, COMPANY_EVENTS, contentFor } from './content';
+import { DOCTRINES, DOCTRINE_DRAFTS, REGIONS, cacheGold, roomPrice, recruitPrice, validateShiftPlan, type ShiftPlan, type DoctrineId } from './shiftPlan';
 import { boardTiles, initialBoard, rollBoard, expeditionBoard, type BoardState, type DieSides } from './board';
 import { CONTENT } from './content';
 import { expeditionDrop, treasureDefinition } from './treasure';
@@ -14,7 +15,7 @@ import { createRun, generateHero, type Hero, type RoomInstance, type RunState, t
 export type QuarterStage = 'starter' | 'roll' | 'choice' | 'ready' | 'combat' | 'review' | 'complete';
 export type QuarterOutcome = 'victory' | 'defeat' | 'abandoned';
 export type OfferKind = 'starter-build' | 'combat' | 'construction' | 'elite-review' | 'upgrade'
-  | 'preparation' | 'champion' | 'event' | 'merchant' | 'recruit' | 'loot' | 'fork' | 'vault';
+  | 'preparation' | 'champion' | 'event' | 'merchant' | 'recruit' | 'loot' | 'fork' | 'vault' | 'doctrine';
 
 export interface QuarterOption {
   id: string;
@@ -80,6 +81,7 @@ type OfferAction =
   | { type: 'loot' }
   | { type: 'route'; risky:boolean }
   | { type: 'vault' }
+  | { type: 'doctrine'; doctrineId:DoctrineId }
   | { type: 'skip' };
 type ActionOption = QuarterOption & { action: OfferAction };
 type EventDefinition = (typeof CONTENT.events)[number];
@@ -89,8 +91,8 @@ type RandomKind = keyof typeof CONTENT.randomIncidentWeights;
 const MAX_JOURNAL = 10_000;
 const MAX_ADVANCE = 10_000;
 
-function isPath(room: RoomInstance): boolean {
-  return CONTENT.rooms.some(definition => definition.id === room.definitionId && definition.kind === 'path');
+function isPath(run:RunState,room: RoomInstance): boolean {
+  return contentFor(run).rooms.some(definition => definition.id === room.definitionId && definition.kind === 'path');
 }
 
 /** Deterministic sampling without replacement. Different purposes use independent RNG streams. */
@@ -118,69 +120,72 @@ function offer(run: RunState, kind: OfferKind, title: string, description: strin
 
 function starterOffer(run: RunState): QuarterOffer {
   const options = run.roomOffer.map(id => {
-    const room = CONTENT.rooms.find(entry => entry.id === id)!;
-    const recruit = CONTENT.monsters.find(entry => entry.id === room.starterMonsterId)!;
+    const room = contentFor(run).rooms.find(entry => entry.id === id)!;
+    const recruit = contentFor(run).monsters.find(entry => entry.id === room.starterMonsterId)!;
     return option(`starter:${id}`, room.name,
       `${room.description.split(' The free starter includes')[0]!} Includes one free ${recruit.name}${room.starterRecruitPlacement === 'unassigned' ? ' (unassigned)' : ' (assigned)'}.`,
       0, { type: 'starter', definitionId: id });
   });
-  return offer(run, 'starter-build', 'Open the basement', 'Choose one free starting room and its included recruit.', options);
+  return offer(run, 'starter-build', run.shiftPlan?'Open '+REGIONS.find(d=>d.id===run.shiftPlan!.region)!.name:'Open the basement', run.shiftPlan?'Choose one free starter room. '+REGIONS.find(d=>d.id===run.shiftPlan!.region)!.description:'Choose one free starting room and its included recruit.', options);
 }
 
 function buildOptions(run: RunState): ActionOption[] {
-  const paths = run.rooms.filter(isPath);
-  const supports = run.rooms.filter(room => !isPath(room));
+  const paths = run.rooms.filter(room=>isPath(run,room));
+  const supports = run.rooms.filter(room => !isPath(run,room));
   const occupied = paths.filter(room => room.occupantIds.length > 0);
   const options: ActionOption[] = [];
-  for (const definition of CONTENT.rooms) {
-    if (definition.cost > run.gold) continue;
+  for (const definition of contentFor(run).rooms) {
+    const price=run.shiftPlan?roomPrice(run,definition.cost):definition.cost;
+    if (price > run.gold) continue;
     if (definition.kind === 'path') {
-      if (paths.length >= CONTENT.rules.pathSlots) continue;
+      if (paths.length >= contentFor(run).rules.pathSlots) continue;
       // Starter bonuses apply only once, not to subsequent paid construction.
-      const description = definition.entryDamage !== undefined
+      const description = definition.entryDamage !== undefined && !run.shiftPlan
         ? `Deals ${entryDamage(run, definition.entryDamage)} direct entry damage before personality modifiers. One trap slot; no occupants.`
         : definition.description.split(' The free starter includes')[0]!;
       options.push(option(`build:${definition.id}`, `Build ${definition.name}`, `${description} No recruit included.`,
-        definition.cost, { type: 'build', definitionId: definition.id }));
+        price, { type: 'build', definitionId: definition.id }));
     } else {
-      if (run.incident <= CONTENT.rules.supportUnlockIncident || supports.length >= CONTENT.rules.supportSlots || !occupied.length) continue;
+      if (run.incident <= CONTENT.rules.supportUnlockIncident || supports.length >= contentFor(run).rules.supportSlots || !occupied.length) continue;
       const target = sample(run, `support-target:${definition.id}`, occupied, 1)[0]!;
-      const targetName = CONTENT.rooms.find(entry => entry.id === target.definitionId)!.name;
+      const targetName = contentFor(run).rooms.find(entry => entry.id === target.definitionId)!.name;
       options.push(option(`build:${definition.id}`, `Build ${definition.name}`,
         `${definition.description} Attaches to ${targetName} (${target.id}); may be reassigned during planning.`,
-        definition.cost, { type: 'build', definitionId: definition.id, target: target.id }));
+        price, { type: 'build', definitionId: definition.id, target: target.id }));
     }
   }
   return sample(run, 'construction', options, 3);
 }
 
 function upgradeOptions(run: RunState): ActionOption[] {
-  const candidates = CONTENT.upgrades.filter(entry => eligibleUpgrade(run, entry.id)).map(entry =>
+  const candidates = contentFor(run).upgrades.filter(entry => eligibleUpgrade(run, entry.id)).map(entry =>
     option(`upgrade:${entry.id}`, entry.name, entry.description, 0, { type: 'upgrade', definitionId: entry.id }));
   return sample(run, 'upgrade', candidates, 3);
 }
 
 function recruitOptions(run: RunState): ActionOption[] {
-  if (run.roster.length >= CONTENT.rules.rosterCapacity) return [];
-  return sample(run, 'recruit', CONTENT.monsters.flatMap(entry => {
-    if (entry.recruitmentCost === undefined || entry.recruitmentCost > run.gold) return [];
+  if (run.roster.length >= contentFor(run).rules.rosterCapacity) return [];
+  return sample(run, 'recruit', contentFor(run).monsters.flatMap(entry => {
+    if (entry.recruitmentCost === undefined) return [];
+    const price=run.shiftPlan?recruitPrice(run,entry.recruitmentCost):entry.recruitmentCost;
+    if(price>run.gold)return [];
     const stats = monsterStats(run, entry.id);
     return [option(`recruit:${entry.id}`, `Recruit ${entry.name}`,
       `${entry.description} Current stats: ${stats.hp} HP, ${stats.attack} ATK, ${stats.defense} DEF. Joins the unassigned roster.`,
-      entry.recruitmentCost, { type: 'recruit', definitionId: entry.id })];
+      price, { type: 'recruit', definitionId: entry.id })];
   }), 3);
 }
 
 function merchantOptions(run: RunState): ActionOption[] {
   const options: ActionOption[] = [];
   for (const room of run.rooms) {
-    const definition = CONTENT.rooms.find(entry => entry.id === room.definitionId)!;
+    const definition = contentFor(run).rooms.find(entry => entry.id === room.definitionId)!;
     if (definition.kind !== 'path' || definition.trapSlots < 1 || room.trapId !== undefined) continue;
-    for (const trap of CONTENT.traps) {
+    for (const trap of contentFor(run).traps) {
       const cost = trapCost(run, trap.id);
       if (cost > run.gold) continue;
       const description = trap.effect.kind === 'damage'
-        ? `Deals ${entryDamage(run, trap.effect.damage)} direct entry damage before personality modifiers.`
+        ? `Deals ${entryDamage(run, trap.effect.damage)} direct entry damage before personality modifiers.${trap.id==='TOLL_GATE'?' Earn 3 bonus run gold if activated on victory.':''}`
         : trap.effect.kind === 'poison'
           ? `Applies poison: ${poisonDamage(run, trap.effect.damage)} damage at the start of the next ${trap.effect.turns} hero turns.`
           : trap.description;
@@ -193,7 +198,7 @@ function merchantOptions(run: RunState): ActionOption[] {
 
 function eligibleEventChoice(run: RunState, choice: EventChoice): boolean {
   return (choice.cost ?? 0) <= run.gold
-    && (!choice.recruitId || run.roster.length < CONTENT.rules.rosterCapacity)
+    && (!choice.recruitId || run.roster.length < contentFor(run).rules.rosterCapacity)
     && (!choice.repair || run.core.hp < run.core.maxHp)
     && (!choice.chance || run.gold >= choice.chance.minGold);
 }
@@ -203,7 +208,7 @@ function eventOptions(run: RunState, event: EventDefinition): ActionOption[] {
     const description: string[] = [];
     if (choice.cost) description.push(`Pay ${choice.cost} gold.`);
     if (choice.reward) description.push(`Gain ${choice.reward} gold.`);
-    if (choice.recruitId) description.push(`Recruit one ${CONTENT.monsters.find(entry => entry.id === choice.recruitId)!.name} to the unassigned roster.`);
+    if (choice.recruitId) description.push(`Recruit one ${contentFor(run).monsters.find(entry => entry.id === choice.recruitId)!.name} to the unassigned roster.`);
     if (choice.repair) description.push(`Recover up to ${choice.repair} core HP.`);
     if (choice.chance) {
       const chance = choice.chance;
@@ -218,13 +223,13 @@ function eventOptions(run: RunState, event: EventDefinition): ActionOption[] {
 function eligibleEvents(run: RunState): EventDefinition[] {
   // Decline-only offers are not meaningful random incidents. Lost Tourist remains
   // available when the roster is full because charging requires no roster space.
-  return (run.contractTier===undefined?CONTENT.events:[...CONTENT.events,...CONTRACT_EVENTS]).filter(event => event.choices.some(choice =>
+  return (run.shiftPlan?[...CONTENT.events,...CONTRACT_EVENTS,...COMPANY_EVENTS]:run.contractTier===undefined?CONTENT.events:[...CONTENT.events,...CONTRACT_EVENTS]).filter(event => event.choices.some(choice =>
     Boolean(choice.reward || choice.recruitId || choice.repair || choice.chance) && eligibleEventChoice(run, choice)));
 }
 
 function battleOffer(run: RunState, kind: 'combat' | 'elite-review' | 'champion'): QuarterOffer {
   const battleKind: BattleKind = kind === 'elite-review' ? 'elite' : kind === 'champion' ? 'champion' : 'regular';
-  const baseHero = generateHero(run.seed, run.incident, battleKind === 'elite');
+  const baseHero = generateHero(run.seed, run.incident, battleKind === 'elite',run.shiftPlan);
   const threat=(run.contractTier??1)-1;
   const hero=threat?{...baseHero,level:baseHero.level+threat*2,hp:baseHero.hp+threat*(10+run.shift*2),maxHp:baseHero.maxHp+threat*(10+run.shift*2),attack:baseHero.attack+threat*2,defense:baseHero.defense+Math.floor(threat/2)}:baseHero;
   const title = kind === 'elite-review' ? 'Elite defense & checkpoint review' : kind === 'champion' ? 'Champion defense' : 'Routine defense';
@@ -261,13 +266,14 @@ function incidentOffer(run: RunState): QuarterOffer {
 
 function offerForKind(run: RunState, kind: OfferKind): QuarterOffer {
   switch (kind) {
+    case 'doctrine': return doctrineOffer(run);
     case 'fork': return offer(run,kind,'Crossroads','Choose the hidden supply tunnel or challenge a relic carrier. Both routes complete this incident.',[
-      option('route:safe','Supply tunnel · +1 space','Recover 5 run gold and a supply chest.',0,{type:'route',risky:false}),
+      option('route:safe','Supply tunnel · +1 space',`Recover ${cacheGold(run)} run gold and a supply chest.`,0,{type:'route',risky:false}),
       option('route:risk','Relic shortcut · +3 spaces','Fight an adventurer carrying rare-or-better treasure.',0,{type:'route',risky:true})]);
     case 'vault': return offer(run,kind,'Sealed vault','Open a safe cache or pay to attempt the secret vault.',[
-      option('loot:supply','Safe cache','Collect 5 run gold and a supply chest.',0,{type:'loot'}),
+      option('loot:supply','Safe cache',`Collect ${cacheGold(run)} run gold and a supply chest.`,0,{type:'loot'}),
       ...(run.gold>=4?[option('vault:open','Attempt secret vault','65% chance of rare-or-better treasure. Pay 4 run gold even if it fails.',4,{type:'vault'})]:[])]);
-    case 'loot': return offer(run, kind, 'Supply cache', 'Collect a company supply shipment.', [option('loot:supply', 'Collect 5 gold', 'Add 5 gold to this shift.', 0, { type: 'loot' })]);
+    case 'loot': return offer(run, kind, 'Supply cache', 'Collect a company supply shipment.', [option('loot:supply', `Collect ${cacheGold(run)} gold`, `Add ${cacheGold(run)} gold to this shift.`, 0, { type: 'loot' })]);
     case 'starter-build': return starterOffer(run);
     case 'combat': case 'elite-review': case 'champion': return battleOffer(run, kind);
     case 'construction': return offer(run, kind, 'Construction permit', 'Build one affordable room, or skip.', [...buildOptions(run), skip()]);
@@ -278,14 +284,31 @@ function offerForKind(run: RunState, kind: OfferKind): QuarterOffer {
       'Optionally buy one trap, or skip. Rearrange your layout and assign recruits during review before the champion.',
       [...merchantOptions(run), skip()]);
     case 'event': {
-      const event = sample(run, 'event', eligibleEvents(run), 1)[0];
+      const events=eligibleEvents(run);
+      const themedIds:Record<ShiftPlan['region'],readonly string[]>={basement:['GOBLIN_PODCAST','BONE_UNION','INSPECTION_LIFT'],sewer:['OOZE_CLEAN','SAFETY_CAKE','SPIDER_CONVENTION'],crypt:['GHOST_EXPENSE','BONE_AUDIT','BONE_UNION'],foundry:['INSPECTION_LIFT','GARGOYLE_PARK','SAFETY_CAKE'],tower:['RUNE_PAPERJAM','PORTAL_EXPERIMENT','GHOST_EXPENSE'],portal:['PORTAL_COURIER','RIVAL_BID','LIQUID_LUNCH']};
+      const themed=run.shiftPlan?events.filter(e=>themedIds[run.shiftPlan!.region].includes(e.id)):[];
+      const pool=themed.length&&createRng(run.seed,'company:regional-event:'+run.incident).nextFloat()<.5?themed:events;
+      const event = sample(run, 'event', pool, 1)[0];
       if (!event) throw new Error('No eligible event.');
       return offer(run, kind, event.name, event.description, eventOptions(run, event));
     }
   }
 }
 
+function doctrineOffer(run:RunState):QuarterOffer {
+  const available=DOCTRINES.filter(d=>!run.doctrineIds?.includes(d.id));
+  const preferredTags=new Set<string>();
+  if(run.rooms.some(r=>r.trapId||contentFor(run).rooms.find(d=>d.id===r.definitionId)?.entryDamage!==undefined))preferredTags.add('Trap');
+  if(run.rooms.some(r=>r.occupantIds.length))preferredTags.add('Crew');
+  if(run.rooms.some(r=>r.attachedPathId)||run.rooms.length>1)preferredTags.add('Layout');
+  if(run.core.hp<run.core.maxHp*.8)preferredTags.add('Recovery');
+  if(run.shiftPlan?.employee==='mimic'||run.shiftPlan?.order==='frugal'||run.gold<15)preferredTags.add('Profit');
+  const preferred=sample(run,'doctrine-synergy',available.filter(d=>preferredTags.has(d.tag)),1)[0];
+  const choices=[...(preferred?[preferred]:[]),...sample(run,'doctrine-draft',available.filter(d=>d.id!==preferred?.id),preferred?2:3)];
+  return offer(run,'doctrine','Dungeon doctrine — strategy card','Choose a temporary operational doctrine for this shift. It takes effect immediately, then you roll as usual.',choices.map(d=>option('doctrine:'+d.id,d.name,d.tag+' · '+d.description,0,{type:'doctrine',doctrineId:d.id})));
+}
 function openIncident(state: QuarterState, run: RunState): QuarterState {
+  if(run.shiftPlan&&DOCTRINE_DRAFTS.some(n=>n===run.incident))return {...state,run,pending:doctrineOffer(run),battle:null,stage:'choice'};
   if (state.board) return { ...state, run, pending: null, battle: null, stage: 'roll' };
   const pending = incidentOffer(run);
   return { ...state, run, pending, battle: null,
@@ -309,10 +332,20 @@ export function createExpeditionQuarter(seed:string,bonuses:RunBonuses=NO_BONUSE
   const run={...base.run,...(contractTier===undefined?{}:{contractTier}),companyBonuses:b,gold:base.run.gold+b.gold,core:{hp:base.run.core.hp+b.coreHp,maxHp:base.run.core.maxHp+b.coreHp}};
   return {...base,run,pending:starterOffer(run),board:expeditionBoard()};
 }
+/** Version five is additive: old board and contract constructors keep their exact rules. */
+export function createCompanyShift(seed:string,bonuses:RunBonuses,tier:number,plan:ShiftPlan):QuarterState {
+  const validated=validateShiftPlan(plan),base=createExpeditionQuarter(seed,bonuses,tier);
+  const run:RunState={...base.run,shiftPlan:validated,doctrineIds:[]};
+  const themed:Record<ShiftPlan['region'],string>={basement:'GOBLIN_BARRACKS',sewer:'SLIME_DRAIN',crypt:'BONE_OFFICE',foundry:'GAUNTLET',tower:'HAUNTED_HALL',portal:'VAULT_DESK'};
+  const primary=themed[validated.region];
+  const pathChoices=contentFor(run).rooms.filter(r=>r.kind==='path'&&r.id!==primary).map(r=>r.id);
+  run.roomOffer=[primary,...sample(run,'company-starter:'+validated.region,pathChoices,2)];
+  return {...base,run,pending:starterOffer(run),board:expeditionBoard(validated.region)};
+}
 function expeditionOffer(run:RunState,kind:OfferKind,relic=false):QuarterOffer {
   const pending=offerForKind(run,kind);
   if(!pending.hero)return pending;
-  const lootId=expeditionDrop(run.seed,run.incident,relic||kind==='champion'||(run.contractTier??1)>=4?'rare':kind==='elite-review'||(run.contractTier??1)>=2?'uncommon':'common',run.contractTier);
+  const lootId=expeditionDrop(run.seed,run.incident,relic||kind==='champion'||(run.contractTier??1)>=4?'rare':kind==='elite-review'||(run.contractTier??1)>=2?'uncommon':'common',run.contractTier,run.shiftPlan?.region);
   const loot=treasureDefinition(lootId);
   return {...pending,lootId,title:relic?'Relic raid':pending.title,description:`${pending.description} Carrying ${loot.name} (${loot.rarity}, ${loot.price} company gold).`};
 }
@@ -346,14 +379,14 @@ function record(state: QuarterState, run: RunState, kind: OfferKind, description
 }
 
 function applyEvent(run: RunState, action: Extract<OfferAction, {type: 'event'}>): {run: RunState; description: string} {
-  const event = (run.contractTier===undefined?CONTENT.events:[...CONTENT.events,...CONTRACT_EVENTS]).find(entry => entry.id === action.eventId);
+  const event = (run.shiftPlan?[...CONTENT.events,...CONTRACT_EVENTS,...COMPANY_EVENTS]:run.contractTier===undefined?CONTENT.events:[...CONTENT.events,...CONTRACT_EVENTS]).find(entry => entry.id === action.eventId);
   const choice = event?.choices.find(entry => entry.id === action.choiceId);
   if (!event || !choice || !eligibleEventChoice(run, choice)) throw new Error('Event choice is no longer legal.');
   const cost = choice.cost ?? 0;
   let next = choice.recruitId ? recruitAtCost(run, choice.recruitId, cost) : { ...run, gold: run.gold - cost };
   const details = [`${event.name}: ${choice.label}.`];
   if (cost) details.push(`Paid ${cost} gold.`);
-  if (choice.recruitId) details.push(`${CONTENT.monsters.find(entry => entry.id === choice.recruitId)!.name} joined the roster.`);
+  if (choice.recruitId) details.push(`${contentFor(run).monsters.find(entry => entry.id === choice.recruitId)!.name} joined the roster.`);
   if (choice.reward) {
     next = { ...next, gold: next.gold + choice.reward };
     details.push(`Earned ${choice.reward} gold.`);
@@ -386,6 +419,13 @@ function choose(state: QuarterState, command: Extract<QuarterCommand, {type: 'ch
     const history = record(state, { ...run, incident: state.run.incident }, pending.kind, `${selected.label} opened with its free recruit.`);
     return openIncident({ ...state, history }, run);
   }
+  if(action.type==='doctrine'){
+    if(!state.run.shiftPlan||state.run.doctrineIds?.includes(action.doctrineId)||!DOCTRINE_DRAFTS.some(n=>n===state.run.incident)||pending.kind!=='doctrine')throw new Error('Invalid doctrine choice.');
+    let run={...state.run,doctrineIds:[...(state.run.doctrineIds??[]),action.doctrineId]};
+    if(action.doctrineId==='rebate')run={...run,gold:run.gold+8};
+    if(action.doctrineId==='clinic')run={...run,core:{...run.core,hp:Math.min(run.core.maxHp,run.core.hp+12)}};
+    return {...state,run,pending:null,battle:null,stage:'roll'};
+  }
   if(action.type==='route'){
     if(state.board?.version!==3||pending.kind!=='fork')throw new Error('No crossroads available.');
     const from=state.board.position,position=(from+(action.risky?3:1))%boardTiles(state.board).length;
@@ -403,12 +443,12 @@ function choose(state: QuarterState, command: Extract<QuarterCommand, {type: 'ch
     case 'recruit': run = recruitAtCost(run, action.definitionId, selected.cost); break;
     case 'trap': run = installTrap(run, action.roomId, action.definitionId); break;
     case 'event': ({run, description} = applyEvent(run, action)); break;
-    case 'loot': run = { ...run, gold: run.gold + 5 }; description = 'Collected 5 gold from the supply cache.'; if(state.board?.version===3)lootId='SUPPLY_CHEST'; break;
+    case 'loot': run = { ...run, gold: run.gold + cacheGold(run) }; description = `Collected ${cacheGold(run)} gold from the supply cache.`; if(state.board?.version===3)lootId='SUPPLY_CHEST'; break;
     case 'vault': {
       if(state.board?.version!==3||run.gold<4)throw new Error('Cannot open the vault.');
       run={...run,gold:run.gold-4};
       const won=createRng(run.seed,`expedition:vault:${run.incident}`).nextFloat()<.65;
-      if(won)lootId=expeditionDrop(run.seed,run.incident,'rare',run.contractTier);
+      if(won)lootId=expeditionDrop(run.seed,run.incident,'rare',run.contractTier,run.shiftPlan?.region);
       description=won?`Vault opened! Recovered ${treasureDefinition(lootId!).name}. Paid 4 run gold.`:'Vault jammed. Paid 4 run gold; no treasure recovered.';
       break;
     }
@@ -519,8 +559,8 @@ export function dispatchQuarter(state: QuarterState, input: QuarterCommand): Qua
       next = { ...state, run: moveRoom(state.run, command.roomId, command.direction) }; break;
     case 'remove': {
       requireFreeEdit(state);
-      const path = state.run.rooms.find(room => room.id === command.roomId && isPath(room));
-      if (path && state.run.rooms.filter(isPath).length <= 1) throw new Error('Cannot remove the last path room.');
+      const path = state.run.rooms.find(room => room.id === command.roomId && isPath(state.run,room));
+      if (path && state.run.rooms.filter(room=>isPath(state.run,room)).length <= 1) throw new Error('Cannot remove the last path room.');
       next = { ...state, run: removeRoom(state.run, command.roomId) }; break;
     }
     case 'attach':

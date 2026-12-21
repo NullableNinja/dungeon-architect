@@ -1,5 +1,6 @@
 import type { CompanyState } from './treasure';
 import type { RunBonuses } from './state';
+import { branchStaffMultiplier, trainBranchStaff } from './development';
 
 export const OFFLINE_CAP_MS=8*60*60*1000;
 export const BRANCH_LEVEL_CAP=25;
@@ -52,8 +53,10 @@ const validTime=(now:number)=>{if(!Number.isSafeInteger(now)||now<0)throw new Er
 function def(id:BranchId){const d=BRANCHES.find(b=>b.id===id);if(!d)throw new Error('Unknown branch.');return d;}
 function safe(value:number){if(!Number.isSafeInteger(value)||value<0)throw new Error('Company ledger limit reached.');return value;}
 export function branchCycle(id:BranchId,s:BranchState):number {return Math.round(def(id).cycle*1000/(1+.2*s.manager));}
-export function branchPay(id:BranchId,s:BranchState):number {
- return Math.floor(def(id).payout*s.level*2**Math.floor(s.level/5)*(1+.25*s.manager));
+export function branchPay(id:BranchId,s:BranchState,company?:CompanyState):number {
+ const pay=Math.floor(def(id).payout*s.level*2**Math.floor(s.level/5)*(1+.25*s.manager));
+ const multiplier=company?branchStaffMultiplier(company,id):1;
+ return pay>0&&multiplier>1?pay+Math.max(1,Math.floor(pay*(multiplier-1))):pay;
 }
 export function branchCost(company:CompanyState,id:BranchId):number {
  const s=operations(company).branches[id],d=def(id);
@@ -62,13 +65,13 @@ export function branchCost(company:CompanyState,id:BranchId):number {
 export function managerCost(company:CompanyState,id:BranchId):number {
  return Math.ceil(def(id).hire*2.6**operations(company).branches[id].manager);
 }
-export function branchStatus(id:BranchId,s:BranchState,now:number){
+export function branchStatus(id:BranchId,s:BranchState,now:number,company?:CompanyState){
  validTime(now);
  const cycle=branchCycle(id,s),elapsed=s.since===null?0:Math.max(0,Math.min(OFFLINE_CAP_MS,now-s.since));
  const count=s.since===null||s.level===0?0:s.manager?Math.floor(elapsed/cycle):Math.min(1,Math.floor(elapsed/cycle));
- return {cycle,count,gold:count*branchPay(id,s),progress:s.since===null?0:s.manager?(elapsed%cycle)/cycle:Math.min(1,elapsed/cycle),remaining:s.since===null?cycle:Math.max(0,s.manager?cycle-elapsed%cycle:cycle-elapsed)};
+ return {cycle,count,gold:count*branchPay(id,s,company),progress:s.since===null?0:s.manager?(elapsed%cycle)/cycle:Math.min(1,elapsed/cycle),remaining:s.since===null?cycle:Math.max(0,s.manager?cycle-elapsed%cycle:cycle-elapsed)};
 }
-export function claimable(company:CompanyState,now:number):number{return BRANCHES.reduce((n,d)=>n+branchStatus(d.id,operations(company).branches[d.id],now).gold,0);}
+export function claimable(company:CompanyState,now:number):number{return BRANCHES.reduce((n,d)=>n+branchStatus(d.id,operations(company).branches[d.id],now,company).gold,0);}
 function setBranch(company:CompanyState,id:BranchId,state:BranchState):CompanyState {
  const p=operations(company);return {...company,operations:{...p,branches:{...p.branches,[id]:state}}};
 }
@@ -77,11 +80,11 @@ export function startBranch(company:CompanyState,id:BranchId,now:number):Company
  return setBranch(company,id,{...s,since:now});
 }
 export function claimBranch(company:CompanyState,id:BranchId,now:number):CompanyState{
- const p=operations(company),s=p.branches[id],status=branchStatus(id,s,now);
+ const p=operations(company),s=p.branches[id],status=branchStatus(id,s,now,company);
  if(!status.gold)return company;
  // Managed cycles retain unconsumed time; time beyond the offline cap is discarded.
  const nextSince=s.manager?(now-s.since!>OFFLINE_CAP_MS?now:s.since!+status.count*status.cycle):null;
- return {...company,treasury:safe(company.treasury+status.gold),operations:{...p,earned:safe(p.earned+status.gold),branches:{...p.branches,[id]:{...s,since:nextSince,lifetime:safe(s.lifetime+status.gold)}}}};
+ return trainBranchStaff({...company,treasury:safe(company.treasury+status.gold),operations:{...p,earned:safe(p.earned+status.gold),branches:{...p.branches,[id]:{...s,since:nextSince,lifetime:safe(s.lifetime+status.gold)}}}},id,status.count);
 }
 export function claimAll(company:CompanyState,now:number):CompanyState{return BRANCHES.reduce((c,d)=>claimBranch(c,d.id,now),company);}
 function spend(company:CompanyState,cost:number):CompanyState{

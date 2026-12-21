@@ -20,7 +20,9 @@ Original starter package imported to NullableNinja/dungeon-architect by Tommy’
 
 **Player-facing terminology:** Shift = a complete run, Phase = five incidents, Checkpoint = phase-end banking/review, Incident = encounter (DEC-031). Historical contracts and stable internal code/save identifiers retain their old names.
 
-**v0.2 playtest:** [Company operations & contracts](docs/16_V02_COMPANY_OPERATIONS.md) — six branches, managers, offline claims, company ranks, expanded research, difficulty contracts, 26 loot definitions, 10 events, extra gear slots and opt-in auto-roll. Prior saves remain readable.
+**Prior v0.2 playtest:** [Company operations & contracts](docs/16_V02_COMPANY_OPERATIONS.md) — six branches, managers, offline claims, company ranks, expanded research, difficulty contracts, 26 loot definitions, 10 events, extra gear slots and opt-in auto-roll. Prior saves remain readable.
+
+**v0.3 candidate:** [Strategic shifts and company depth](docs/18_V03_CANDIDATE_CONTRACT.md) — six regions, doctrine drafts, staff and promotions, regional missions, museum, departure kits, large original art and motion expansion. 169 tests pass; Tommy acceptance not yet earned.
 
 ## Read in this order
 
@@ -63,7 +65,7 @@ The original starter kit was a design and governance baseline. This stacked bran
 
 [Open the live GitHub Pages v0.2 playtest](https://nullableninja.github.io/dungeon-architect/?v=b4175979). The `gh-pages` branch is a compiled snapshot of source `91f1f4e298c3ec7aef5091c8fa84e9ae9745b880` (deployment `b41759796b43247bd67e13f6a3f0d300e1410cbc`). The Pages workflow succeeded; 143 tests pass and live desktop operations, a manual cycle/claim and branch upgrade, prior save resume, automatic roll and a 4× battle were observed. Physical phone, balance, manager hiring/offline via UI and full Tommy playtest remain pending. Feedback: capture the seed and reproduction steps.
 
-## Run the v0.2 shift locally (stacked implementation branch)
+## Run the v0.3 candidate locally (stacked implementation branch)
 
 This branch implements the first complete, original 15-incident dungeon shift (three phases), including deterministic adventurers, construction/recruitment/trap choices, upgrades, chance events, elite reviews, a champion, and local replay-based save/resume. The paper-token interface is a functional prototype, not production art. See [P00-03/04 contract](docs/12_P00_QUARTER_CONTRACT.md).
 

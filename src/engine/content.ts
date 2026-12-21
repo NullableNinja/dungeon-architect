@@ -267,3 +267,69 @@ export const CONTRACT_EVENTS:readonly EventDefinition[]=[
  {id:'HEALTH_AND_SAFETY',name:'Health & Safety Week',description:'Invest in emergency repairs, or accept a motivational poster and its budget.',choices:[{id:'repair',label:'Emergency repairs',cost:5,repair:8},{id:'poster',label:'Accept poster',reward:3}]},
  {id:'PORTAL_EXPERIMENT',name:'Portal Experiment',description:'A researcher promises a 2-in-3 chance of profit. The other outcome is expensive.',choices:[{id:'risk',label:'Fund the experiment',chance:{numerator:2,denominator:3,winGold:14,loseGold:7,minGold:7}},{id:'pass',label:'Take consulting fee',reward:2}]},
 ];
+
+/** v5-only expansion. Legacy replay content remains immutable. */
+const COMPANY_MONSTERS:readonly UnitDefinition[]=[
+ {id:'SKELETON_CLERK',name:'Skeleton Clerk',hp:12,attack:4,defense:1,recruitmentCost:7,description:'Bone-dry clerk. Combines with bone offices and union doctrine.'},
+ {id:'SLIME_ARCHIVIST',name:'Slime Archivist',hp:20,attack:3,defense:1,recruitmentCost:9,description:'Durable ooze. First strike coats opponents in mild poison.',firstAttackPoison:{damage:1,turns:2}},
+ {id:'WARDEN',name:'Stone Warden',hp:20,attack:4,defense:3,recruitmentCost:12,description:'Tank specialist; guards fragile defenders in the same room.'},
+ {id:'GARGOYLE',name:'Gargoyle Bouncer',hp:12,attack:6,defense:2,recruitmentCost:13,description:'Assault specialist with high opening damage.'},
+ {id:'GHOST',name:'Ghost Courier',hp:9,attack:5,defense:0,recruitmentCost:9,description:'Ghostly courier; attacks cautiously defended targets.'},
+];
+const COMPANY_CLASSES:readonly ClassDefinition[]=[
+ {id:'ROGUE',name:'Rogue',title:'Sneaky',hp:15,attack:5,defense:1,description:'Disrupts lucrative plans with swift strikes.',armorPenetration:1},
+ {id:'CLERIC',name:'Cleric',title:'Brother',hp:24,attack:3,defense:2,description:'Durable sanctification specialist.',lowHealthAttackBonus:2,lowHealthThreshold:.3},
+ {id:'RANGER',name:'Ranger',title:'Scout',hp:16,attack:6,defense:1,description:'Ranged specialist that penetrates defensive lines.',armorPenetration:2},
+];
+const COMPANY_PERSONALITIES:readonly PersonalityDefinition[]=[
+ {id:'CURIOUS',name:'Curious',surnames:['Pokesalot','Whatsinside','Nosy','Buttonpusher'],description:'Touches the shiny trap. Takes 2 extra entry damage.',entryDamageModifier:2},
+ {id:'ARROGANT',name:'Arrogant',surnames:['Absolutely','Obviously','Bigdeal','Overqualified'],description:'+2 to first normal attack.',firstNormalAttackModifier:2},
+ {id:'FRUGAL',name:'Frugal',surnames:['Coupon','Pinch','Halfprice','Taxcut'],description:'Disables trap materials; direct entry damage -2.',entryDamageModifier:-2},
+ {id:'GULLIBLE',name:'Gullible',surnames:['Trusts','Saysyes','Forreal','Veryofficial'],description:'Follows misleading paperwork; first normal attack -2.',firstNormalAttackModifier:-2},
+];
+const COMPANY_ROOMS:readonly RoomDefinition[]=[
+ {id:'WEB_WORKSHOP',name:'Web Workshop',kind:'path',cost:15,capacity:1,trapSlots:1,starterMonsterId:'SPIDER',starterRecruitPlacement:'assigned',description:'Spider strikes gain one extra poison turn. One defender and trap.'},
+ {id:'BONE_OFFICE',name:'Bone Office',kind:'path',cost:17,capacity:2,trapSlots:1,starterMonsterId:'SKELETON_CLERK',starterRecruitPlacement:'assigned',description:'Skeleton clerks gain 2 attack. Two defender slots and one trap.'},
+ {id:'SLIME_DRAIN',name:'Slime Drain',kind:'path',cost:15,capacity:1,trapSlots:1,entryDamage:2,starterMonsterId:'SLIME_ARCHIVIST',starterRecruitPlacement:'assigned',description:'2 entry damage; Slime Archivist gains 1 poison tick. One defender and trap.'},
+ {id:'GAUNTLET',name:'Stamping Gauntlet',kind:'path',cost:18,capacity:0,trapSlots:1,entryDamage:6,starterMonsterId:'WARDEN',starterRecruitPlacement:'unassigned',description:'6 direct entry damage and one trap slot.'},
+ {id:'VAULT_DESK',name:'Vault Desk',kind:'path',cost:19,capacity:2,trapSlots:1,starterMonsterId:'MIMIC',starterRecruitPlacement:'assigned',description:'Each Mimic deals +2 on first strike here. Two defender slots and trap.'},
+ {id:'HAUNTED_HALL',name:'Haunted Hall',kind:'path',cost:18,capacity:2,trapSlots:1,starterMonsterId:'GHOST',starterRecruitPlacement:'assigned',description:'Ghost attacks bypass another 2 defense here. Two slots and trap.'},
+ {id:'REPAIR_BAY',name:'Emergency Repair Bay',kind:'support',cost:15,capacity:0,trapSlots:0,occupantAttackBonus:1,description:'Attached defenders gain 1 attack and heal 2 HP on their first wounded strike.'},
+];
+const COMPANY_TRAPS:readonly TrapDefinition[]=[
+ {id:'FROST_SEAL',name:'Frost Seal',cost:9,effect:{kind:'skip-turn',turns:2},description:'Ice delays intruders for two normal attacks.'},
+ {id:'ACID_SPRAYER',name:'Acid Sprayer',cost:11,effect:{kind:'poison',damage:3,turns:3},description:'Acid poisons for 3 damage on 3 hero turns.'},
+ {id:'TOLL_GATE',name:'Toll Gate',cost:8,effect:{kind:'damage',damage:2},description:'2 entry damage; collect 3 bonus gold if activated on victory.'},
+];
+const COMPANY_UPGRADES:readonly UpgradeDefinition[]=[
+ {id:'U_WARDEN_FORGE',name:'Brigadier Boots',effect:{kind:'monster-attack',amount:3,targetId:'WARDEN'},description:'Wardens gain 3 attack.',repeatable:false},
+ {id:'U_UNDEAD_PAY',name:'Back Pay',effect:{kind:'monster-attack',amount:3,targetId:'SKELETON_CLERK'},description:'Skeleton Clerks gain 3 attack.',repeatable:false},
+ {id:'U_ETCHED_BOLTS',name:'Etched Bolts',effect:{kind:'entry-trap-damage',amount:3},description:'Direct trap damage +3.',repeatable:false},
+ {id:'U_REPAIR_CONTRACT',name:'Maintenance Contract',effect:{kind:'repair-core',amount:10},description:'Restore 10 core HP.',repeatable:true},
+ {id:'U_HAUNTED_PAYROLL',name:'Spectral Payroll',effect:{kind:'monster-attack',amount:3,targetId:'GHOST'},description:'Ghost Courier attack +3.',repeatable:false},
+ {id:'U_EIGHT_LEGS',name:'Eight-Legged Overtime',effect:{kind:'poison-tick',amount:2},description:'Poison tick damage +2.',repeatable:false},
+ {id:'U_SLIME_RECRUIT',name:'Archival Assistant',effect:{kind:'recruit',amount:1,targetId:'SLIME_ARCHIVIST'},description:'Recruit one Slime Archivist.',repeatable:false},
+];
+export const COMPANY_EVENTS:readonly EventDefinition[]=[
+ {id:'BONE_UNION',name:'Union Negotiations',description:'Skeletons demand benefits, having been denied both benefits and organs. Overtime pay or pension adjustment?',choices:[{id:'overtime',label:'Pay for a skeleton clerk',cost:5,recruitId:'SKELETON_CLERK'},{id:'pension',label:'Collect actuarial refund',reward:5}]},
+ {id:'INSPECTION_LIFT',name:'Executive Lift Safety Inspection',description:'The inspector notices an alarming spike pit. Guardrails cost money. An executive lift sign costs credibility.',choices:[{id:'fix',label:'Fit guardrails',cost:5,repair:10},{id:'sign',label:'Reclassify the pit',chance:{numerator:2,denominator:3,winGold:10,loseGold:5,minGold:5}},{id:'waive',label:'Request paperwork waiver',reward:2}]},
+ {id:'GHOST_EXPENSE',name:'Disembodied Expenses',description:'A ghost filed a claim for replacement bodily expenses. Pay the phantom or collect the processing fee.',choices:[{id:'hire',label:'Hire the ghost',cost:6,recruitId:'GHOST'},{id:'fee',label:'Process the claim',reward:4}]},
+ {id:'BONE_AUDIT',name:'An Audit of Souls',description:'A paladin took the word audit a little too literally. Reconcile the ledger or hire a warden.',choices:[{id:'audit',label:'Reconcile',reward:6},{id:'guard',label:'Retain Stone Warden',cost:8,recruitId:'WARDEN'}]},
+ {id:'OOZE_CLEAN',name:'Spill Management',description:'The mop bucket has become sentient. A job application has mysteriously appeared.',choices:[{id:'hire',label:'Hire the applicant',cost:5,recruitId:'SLIME_ARCHIVIST'},{id:'service',label:'Sell cleanup service',reward:4}]},
+ {id:'GARGOYLE_PARK',name:'Illegal Parking',description:'A gargoyle has perched on the accountant’s parking space. Negotiate a payroll deduction or hire security.',choices:[{id:'hire',label:'Hire the bouncer',cost:8,recruitId:'GARGOYLE'},{id:'fine',label:'Issue a parking fine',reward:5}]},
+ {id:'SAFETY_CAKE',name:'Five-Star Compliance Cake',description:'The department won a cake that contains suspiciously thick frosting. Repair staff or sell slices.',choices:[{id:'restore',label:'Host a maintenance break',cost:4,repair:8},{id:'slices',label:'Sell suspicious cake',reward:6}]},
+ {id:'RIVAL_BID',name:'Hostile Takeunder',description:'A rival wants to buy the monster company. Negotiate a risky consultancy or accept a small fee.',choices:[{id:'negotiate',label:'Take a consultancy risk',chance:{numerator:3,denominator:4,winGold:12,loseGold:8,minGold:8}},{id:'fee',label:'Decline with a fee',reward:3}]},
+ {id:'GOBLIN_PODCAST',name:'Goblin Leadership Podcast',description:'The floor manager sold a course about delegating dungeon fires. Accept the proceeds or spend them on training.',choices:[{id:'fund',label:'Hire a Guard',cost:3,recruitId:'GOBLIN_GUARD'},{id:'royalty',label:'Accept royalty',reward:3}]},
+ {id:'RUNE_PAPERJAM',name:'Megamagical Paper Jam',description:'The printer is recursively printing its own error message. Throw gold at the problem or sell scrap.',choices:[{id:'repair',label:'Repair construction supplies',cost:5,repair:9},{id:'scrap',label:'Sell scrap',reward:5}]},
+ {id:'LIQUID_LUNCH',name:'Mimic Business Lunch',description:'The table, waiter and check all appear to be chests. One of them offers employment terms.',choices:[{id:'hire',label:'Hire the check',cost:5,recruitId:'MIMIC'},{id:'expense',label:'Expense the meal',reward:4}]},
+ {id:'PORTAL_COURIER',name:'Wrong Dimension Delivery',description:'A mysterious parcel contains a spider, an invoice and no return address. Decide whether to keep the specialist.',choices:[{id:'hire',label:'Hire the specialist',cost:4,recruitId:'SPIDER'},{id:'return',label:'Charge return shipping',reward:6}]},
+];
+export const ALL_MONSTERS=[...CONTENT.monsters,...COMPANY_MONSTERS] as readonly UnitDefinition[];
+export const ALL_CLASSES=[...CONTENT.classes,...COMPANY_CLASSES] as readonly ClassDefinition[];
+export const ALL_PERSONALITIES=[...CONTENT.personalities,...COMPANY_PERSONALITIES] as readonly PersonalityDefinition[];
+export const ALL_ROOMS=[...CONTENT.rooms,...COMPANY_ROOMS] as readonly RoomDefinition[];
+export const ALL_TRAPS=[...CONTENT.traps,...COMPANY_TRAPS] as readonly TrapDefinition[];
+export const ALL_UPGRADES=[...CONTENT.upgrades,...COMPANY_UPGRADES] as readonly UpgradeDefinition[];
+const COMPANY_CONTENT={...CONTENT,monsters:ALL_MONSTERS,classes:ALL_CLASSES,personalities:ALL_PERSONALITIES,rooms:ALL_ROOMS,traps:ALL_TRAPS,upgrades:ALL_UPGRADES,firstNames:[...CONTENT.firstNames,'Terry','Beatrice','Pierre','Lupe','Kip','Gloria','Sven','Mal','Ari','Dorian','Taylor','Charlie'],rules:{...CONTENT.rules,pathSlots:4,supportSlots:2,rosterCapacity:7}};
+/** Mechanical lookups must consult the replay version, never the UI superset. */
+export function contentFor(run:{shiftPlan?:unknown}) {return run.shiftPlan?COMPANY_CONTENT:CONTENT;}

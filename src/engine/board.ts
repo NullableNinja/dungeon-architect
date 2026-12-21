@@ -1,4 +1,5 @@
 import { createRng } from './rng';
+import type { RegionId } from './shiftPlan';
 
 export const BOARD_TILES = [
   { label: 'Entrance', kind: 'loot', art: 0 },
@@ -17,6 +18,7 @@ export const BOARD_TILES = [
 
 export interface BoardState {
   version?: 3;
+  region?: RegionId;
   lastSides?: DieSides;
   branchFrom?: number;
   position: number;
@@ -29,7 +31,7 @@ export const initialBoard = (): BoardState => ({position: 0, from: 0, lastRoll: 
 export function rollBoard(seed: string, incident: number, board: BoardState, sides:DieSides=6): BoardState {
   if (![4,6,8].includes(sides) || (board.version!==3 && sides!==6)) throw new Error('Invalid die for this board.');
   const lastRoll = 1 + Math.floor(createRng(seed, `board:roll:${incident}`).nextFloat() * sides);
-  return { ...(board.version===3?{version:3 as const,lastSides:sides}:{}), from: board.position, position: (board.position + lastRoll) % boardTiles(board).length, lastRoll, rolledIncident: incident, override: null };
+  return { ...(board.version===3?{version:3 as const,lastSides:sides}:{}), ...(board.region?{region:board.region}:{}), from: board.position, position: (board.position + lastRoll) % boardTiles(board).length, lastRoll, rolledIncident: incident, override: null };
 }
 
 /** Expedition track, separate from the 12-space legacy replay contract. */
@@ -60,5 +62,42 @@ export const EXPEDITION_TILES = [
   {label:'Raid',kind:'combat',art:1},
 ] as const;
 export type DieSides = 4 | 6 | 8;
-export function boardTiles(board: BoardState) {return board.version===3?EXPEDITION_TILES:BOARD_TILES;}
-export function expeditionBoard():BoardState{return {...initialBoard(),version:3,lastSides:6};}
+export type BoardTile = {label:string;kind:typeof EXPEDITION_TILES[number]['kind'];art:number};
+const TILE_LIBRARY={
+ E:{label:'Entry',kind:'loot',art:0},
+ C:{label:'Raid',kind:'combat',art:1},
+ B:{label:'Build',kind:'construction',art:2},
+ M:{label:'Incident',kind:'event',art:3},
+ T:{label:'Traps',kind:'merchant',art:8},
+ F:{label:'Crossroads',kind:'fork',art:3},
+ L:{label:'Cache',kind:'loot',art:7},
+ R:{label:'Recruit',kind:'recruit',art:5},
+ X:{label:'Relic raid',kind:'relic-raid',art:1},
+ U:{label:'Upgrade',kind:'upgrade',art:6},
+ V:{label:'Vault',kind:'vault',art:7},
+} as const satisfies Record<string,BoardTile>;
+type TileKey=keyof typeof TILE_LIBRARY;
+const REGION_LAYOUTS:Record<RegionId,string>={
+ basement:'ECBM TFLRXUMV CRBTUFLMXTVC'.replaceAll(' ',''),
+ sewer:'ETMFCVRLTTUBMFXTLRMCVFTX',
+ crypt:'ERCMXLVRMUFCRVMTLBXURMCV',
+ foundry:'EBTTFXUCTMVRBTCTUXBVTMCL',
+ tower:'EUMXFCUVMTULRXFUBCMVUTLC',
+ portal:'EFVXMCLFXMURVCFXLBFMXTUV',
+};
+const REGION_LABELS:Record<RegionId,Partial<Record<TileKey,string>>>={
+ basement:{E:'Lobby',M:'HR',B:'Permit'},
+ sewer:{E:'Drain',T:'Sluice',M:'Spill',V:'Cistern',F:'Pipe junction',L:'Scrap'},
+ crypt:{E:'Catacomb',R:'Restless dead',M:'Séance',V:'Reliquary',X:'Relic hunt',B:'Tomb'},
+ foundry:{E:'Loading dock',T:'Press',B:'Forge',C:'Safety raid',U:'Blueprint',L:'Smelt'},
+ tower:{E:'Observatory',U:'Research',X:'Rune raid',M:'Experiment',V:'Ward',F:'Stairwell'},
+ portal:{E:'Customs',F:'Jump gate',X:'Contraband',V:'Cargo',M:'Anomaly',C:'Intruder'},
+};
+export const REGION_TILES=Object.fromEntries(Object.entries(REGION_LAYOUTS).map(([key,layout])=>{
+ const region=key as RegionId;
+ if(layout.length!==24)throw new Error('Invalid region board length '+region+': '+layout.length);
+ const tiles=Array.from(layout,letter=>{const token=letter as TileKey;const tile=TILE_LIBRARY[token];if(!tile)throw new Error('Invalid region tile.');return {...tile,label:REGION_LABELS[region][token]??tile.label};});
+ return [region,tiles];
+})) as unknown as Record<RegionId,readonly BoardTile[]>;
+export function boardTiles(board: BoardState):readonly BoardTile[] {return board.region?REGION_TILES[board.region]:board.version===3?EXPEDITION_TILES:BOARD_TILES;}
+export function expeditionBoard(region?:RegionId):BoardState{return {...initialBoard(),version:3,lastSides:6,...(region?{region}:{})};}

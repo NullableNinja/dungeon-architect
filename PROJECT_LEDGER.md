@@ -1,7 +1,7 @@
 # Dungeon Architect — living project ledger
 
-**Baseline:** v0.2 · 2026-12-19 (America/Chicago) · **Product owner:** Tommy
-**Current gate:** v0.2 limited playtest / company operations & contracts ready for review · **Game code:** stacked implementation PR #5 on #4 on #3 on #1; separate art PR #2; browser and Tommy playtest gates open · **Public playable release:** Tommy authorized limited GitHub Pages playtest; launch/marketing release not authorized
+**Baseline:** v0.3 candidate · 2026-12-19 (America/Chicago) · **Product owner:** Tommy
+**Current gate:** v0.3 candidate ready for limited playtest / Tommy acceptance pending · **Game code:** stacked implementation PR #5 on #4 on #3 on #1; separate art PR #2; browser and Tommy playtest gates open · **Public playable release:** Tommy authorized limited GitHub Pages playtest; launch/marketing release not authorized
 **Canonical:** this file is the authoritative project status, decision register, scope, task ownership and revision history. Detailed specifications are linked below. Update this file on EVERY commit with the contributor's work log. Earlier GDD and chat examples are historical if inconsistent with the approved decisions here.
 
 ## Quick status
@@ -9,7 +9,7 @@
 | Track | Lead | Status | Next action |
 |---|---|---|---|
 | Product & approval | Tommy | Direction agreed | Review the integrated prototype with Claude; approve prototype assumptions via play |
-| Architecture & independent QA | Codex | READY FOR REVIEW (quarter code) | 143 passing tests across classic, expedition, and v0.2 contract boards (including treasure and company progression); live desktop dice, room build, battle, refresh and settlement smoke passed; full viewport/mobile, diagnostics remain gated |
+| Architecture & independent QA | Codex | READY FOR REVIEW (v0.3 candidate) | 169 passing tests including strategic shifts, staff, missions, museum, departure kits and motion. v0.3 live QA, physical device and balance pending |
 | Implementation & integration | Claude | Ready for full quarter handoff upon usage reset | Review stacked PRs #1 → #3 → #4 → #5 (board); reconcile art PR #2 and ledger; resume integration/browser QA; no overlap |
 | Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; GitHub Pages P00 playtest LIVE: https://nullableninja.github.io/dungeon-architect/ · v0.2 live artifact b41759796b43247bd67e13f6a3f0d300e1410cbc; desktop smoke verified |
 | Art / commercial | Tommy | Art direction approved in principle; production deferred | Papercraft reference concepts captured; graybox first; final assets and public preview gates later |
@@ -54,6 +54,7 @@ Approved direction = explicit user endorsement or clear agreement. Working defau
 | DEC-031 | APPROVED | Tommy rejected “quarter.” Player-facing **Shift** = full run; **Phase** = group of five incidents; **Checkpoint** = banking/review at phase end; **Incident** = encounter. Existing code/save IDs and RNG domains remain unchanged. |
 | DEC-032 | APPROVED SLICE / WORKING DEFAULTS | Tommy requested v0.2 with at least double content/depth, management/automation, more progression, auto-roll, doubled sprites/animation/effects. Six branches with named managers and offline-cap income, ranks, contracts, research, extra equipment slots, 26 loot and 10 event definitions, 16 battle atlas poses, safe auto-roll. See [v0.2 contract](docs/16_V02_COMPANY_OPERATIONS.md); balance and owner acceptance pending. |
 | DEC-033 | PROPOSED RESEARCH | Eight reference-game studies completed at Tommy’s request; [synthesis and proposed next experiments](docs/17_MOBILE_ROGUELITE_CASE_STUDIES.md). Original doctrines, roster roles, standing orders, collection, mastery and comedy-event concepts remain backlog proposals; rating and v0.3 scope await Tommy. |
+| DEC-034 | APPROVED DIRECTION / WORKING DEFAULTS | Tommy rejected v0.2 depth and authorized further work plus 10× imagery/animation; v0.3 candidate adds regional rules, three doctrine drafts, orders, permanent employees, missions, museum and departure kits. Artwork/motion inventory and QA in [candidate contract](docs/18_V03_CANDIDATE_CONTRACT.md). Tommy alone determines whether v0.3 is earned. |
 | DEC-028 | APPROVED DIRECTION | More native mobile app feel: contained portrait board, persistent primary controls and tool dock, contextual sheets, tactile effects. Tommy requested mobile and animation polish; no gameplay or save-rule changes. |
 | DEC-026 | PROPOSED | ChatGPT/Codex leads narrative design and script writing, Claude owns runtime/dialogue integration, Tommy approves canon and copy. Narrative author assignment awaits Tommy's confirmation; code ownership unchanged. |
 
@@ -90,6 +91,7 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 | P00-L | Codex | codex/p00-board-playtest (PR #5) | treasure/companySave modules, company UI, integration, treasure art + tests, ledger and Pages artifact | 2026-12-20 | Implemented early narrow treasure/warehouse/marketplace slice; 126/126 tests and build passed; live desktop migrated save, single sale, reload, elite reward and checkpoint delivery verified; physical phone and Tommy acceptance pending. [Contract](docs/14_TREASURE_MARKET_PLAYTEST.md) |
 | P00-E | Codex | codex/p00-board-playtest (PR #5) | board/quarter/save v3, progression/treasure/company codec, combat stat modifiers, board and HQ UI, tests, playtest artifact | 2026-12-20 | Implemented and tested 136/136; live desktop board, market/equip/salvage/upgrades, combat loot and refresh verified; Tommy/phone pending. [Contract](docs/15_EXPEDITION_PLAYTEST.md) |
 | V02-OPS | Codex | codex/p00-board-playtest (PR #5) | operations, new company/schema4 replay, contracts/events/loot/research/gear, HQ, auto-roll, battle action art/effects, tests/docs | 2026-12-20 | 143/143 tests passing, deployed and desktop operations/manual-cycle/auto-roll/legacy resume/4× battle smoke verified; Tommy/phone/balance QA pending. [Contract](docs/16_V02_COMPANY_OPERATIONS.md) |
+| V03-DEPTH | Codex | codex/p00-board-playtest (PR #5) | v5 shift engine, company development, strategy, art/motion, UI and tests | 2026-12-20 | Candidate integrated; 169/169 passing; live, balance/phone, and Tommy acceptance pending. [Contract](docs/18_V03_CANDIDATE_CONTRACT.md) |
 | P00-05 (quarter/save partial) | Codex independent QA agent | codex/p00-03-quarter | tests/quarter.test.ts, tests/save.test.ts | 2026-12-20 | 59 new independent tests pass; 111 total; exact champion win/loss and save/replay; T07/T08 not accepted |
 
 ## Milestone checklist (do not execute all at once)
@@ -103,6 +105,7 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 | [ ] | P00-L | Early treasure → warehouse → sell → persistent ledger experiment; live desktop smoke verified, Tommy acceptance and phone QA pending |
 | [ ] | P00-E | Expanded 24-tile expedition, dice and routes, loot visibility, equipment/salvage/upgrades; desktop smoke verified, physical phone and Tommy acceptance pending |
 | [ ] | V02-OPS | v0.2 company operations, automated branch economics, expanded content, contracts, auto-roll and battle presentation; live desktop smoke verified, owner/phone QA pending |
+| [ ] | V03-DEPTH | v0.3 candidate: 6 regions, deeper strategic choices, permanent staff, missions, collection, consumable kits and 10× art/motion; automated verification complete, deployment/live and owner acceptance pending |
 | [ ] | D03 | Monster Resources — persistent hybrid roster, levels, equipment |
 | [ ] | D04 | Open for Business — HQ, basic managers and offline incremental economy |
 | [ ] | D05 | Corporate Expansion — three distinct lords, branches and automation |
@@ -389,5 +392,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Live desktop v0.2 retained prior incident 2 / phase 1, warehouse 1 item, 6g/1 part, rank 1 rep 8. Basement manual cycle finished in 8s, collected 3g to 9g, confirmed 8g upgrade to Level 2/25 paying 6g/8s, 1g left. Resume legacy battle receipt; auto-roll advanced and rolled into Crossroads incident 3 then paused at route choice. Rare relic shortcut moved to space 9 and paused for encounter start. Selected 4× auto-battle, observed evolving HP/action counters and papercraft combat scene. No live manager hire or offline claim, new contract shift, full completion, all FX timing, new phone/small viewport or balance proof; those user-facing gates remain open. Automated test count 143.
 - Eight independent research agents completed source-based case studies: Monopoly GO, Rogue Legend, Capybara Go, Disgaea 1, Blood Brothers, DragonSoul, Soda Dungeon 2 and Conker's Bad Fur Day. [Research and proposed priorities](docs/17_MOBILE_ROGUELITE_CASE_STUDIES.md), DEC-033. Proposed next slice: temporary doctrines, crew roles and synergies, visible goals and concise interactive comedy. No telemetry or hands-on comparison; no final rating/implementation authorization.
 - Docs-only revision. Tommy still owns playtest acceptance and scope; Claude reviews source PR #5. [Work log](worklogs/codex/20261220-v02-live-study-001.md).
+
+<!-- change: 20261220-v03-candidate-001 -->
+### 20261220-v03-candidate-001 — strategic shifts and company depth candidate
+- Date: 2026-12-20 (America/Chicago); Codex coordinator, three independent implementation agents. Tommy rejected v0.2's content depth and approved further work plus 10× imagery and animations. DEC-034, V03-DEPTH. [Contract and QA checklist](docs/18_V03_CANDIDATE_CONTRACT.md).
+- Six unique 24-space regional boards and laws, 18 doctrine options across three drafts, four standing orders, six supervisors, eight adventurer personalities, six classes, 8 monsters, 11 rooms, 6 traps, 17 upgrades, 22 events. Six persistent hires, three promotions, assignment bonuses and region missions with three milestones each; 98 treasure definitions, museum and six purchasable/craftable departure kits. Existing income tracks, auto-roll, gear, research and offline claims retained. New deterministic schema v5; legacy replay retained and company migration preserves stock.
+- Original art: 12 new 6×6 WebP sheets, 432 new cells plus 48 prior = 480 (10× atlas-cell count, not 480 characters/files). Named CSS tracks 33 → 366 (11.1×, not individually drawn sequences), region/board/employee/decision animation and extensive actual event-bound effects. New assets ~6 MiB; reserve variants not all rendered per playthrough.
+- TypeScript/Vite build, 169/169 tests across 14 files and diff check clean. 26 additional tests. Actual seeded-run replay, conditional rules and company progression, migration and binding evidence. Strong fixture bonuses not proof of economy balance. Live Pages candidate, physical phone, longer progression, balance and Tommy playtest approval pending. Passive branches still income tracks, not independent boards; prestige/native/commercial launch deferred. [Work log](worklogs/codex/20261220-v03-candidate-001.md).
 
 <!-- append new entries below -->
