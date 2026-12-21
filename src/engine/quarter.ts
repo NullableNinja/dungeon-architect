@@ -224,8 +224,8 @@ function eligibleEvents(run: RunState): EventDefinition[] {
 function battleOffer(run: RunState, kind: 'combat' | 'elite-review' | 'champion'): QuarterOffer {
   const battleKind: BattleKind = kind === 'elite-review' ? 'elite' : kind === 'champion' ? 'champion' : 'regular';
   const hero = generateHero(run.seed, run.incident, battleKind === 'elite');
-  const title = kind === 'elite-review' ? 'Elite defense & shift review' : kind === 'champion' ? 'Champion defense' : 'Routine defense';
-  const description = kind === 'champion' ? 'Survive the champion encounter to complete the quarter.'
+  const title = kind === 'elite-review' ? 'Elite defense & checkpoint review' : kind === 'champion' ? 'Champion defense' : 'Routine defense';
+  const description = kind === 'champion' ? 'Survive the champion encounter to complete the shift.'
     : 'Prepare your path and assigned roster before starting automated combat.';
   return { ...offer(run, kind, title, description, []), battleKind, hero };
 }
@@ -264,7 +264,7 @@ function offerForKind(run: RunState, kind: OfferKind): QuarterOffer {
     case 'vault': return offer(run,kind,'Sealed vault','Open a safe cache or pay to attempt the secret vault.',[
       option('loot:supply','Safe cache','Collect 5 run gold and a supply chest.',0,{type:'loot'}),
       ...(run.gold>=4?[option('vault:open','Attempt secret vault','65% chance of rare-or-better treasure. Pay 4 run gold even if it fails.',4,{type:'vault'})]:[])]);
-    case 'loot': return offer(run, kind, 'Supply cache', 'Collect a company supply shipment.', [option('loot:supply', 'Collect 5 gold', 'Add 5 gold to this quarter.', 0, { type: 'loot' })]);
+    case 'loot': return offer(run, kind, 'Supply cache', 'Collect a company supply shipment.', [option('loot:supply', 'Collect 5 gold', 'Add 5 gold to this shift.', 0, { type: 'loot' })]);
     case 'starter-build': return starterOffer(run);
     case 'combat': case 'elite-review': case 'champion': return battleOffer(run, kind);
     case 'construction': return offer(run, kind, 'Construction permit', 'Build one affordable room, or skip.', [...buildOptions(run), skip()]);
@@ -484,16 +484,16 @@ function canonicalCommand(command: QuarterCommand): QuarterCommand {
     }
     case 'remove': keys('roomId'); return { incident, type, roomId: id(command.roomId) };
     case 'attach': keys('supportId', 'pathId'); return { incident, type, supportId: id(command.supportId), pathId: id(command.pathId) };
-    default: throw new Error('Unknown quarter command.');
+    default: throw new Error('Unknown shift command.');
   }
 }
 
 /** Pure state-machine transition. Reject stale commands, append only accepted canonical actions. */
 export function dispatchQuarter(state: QuarterState, input: QuarterCommand): QuarterState {
   const command = canonicalCommand(input);
-  if (state.stage === 'complete') throw new Error('Quarter has already ended.');
+  if (state.stage === 'complete') throw new Error('Shift has already ended.');
   if (command.incident !== state.run.incident) throw new Error('Stale incident command.');
-  if (state.journal.length >= MAX_JOURNAL) throw new Error('Quarter command journal is full.');
+  if (state.journal.length >= MAX_JOURNAL) throw new Error('Shift command journal is full.');
   let next: QuarterState;
   switch (command.type) {
     case 'choose': next = choose(state, command); break;

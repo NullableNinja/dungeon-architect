@@ -64,7 +64,7 @@ function transition(game: GameState, command: QuarterCommand): GameState {
 
 function freshSeed(): string {
   const words = crypto.getRandomValues(new Uint32Array(2));
-  return `quarter-${Array.from(words, (word) => word.toString(16).padStart(8, '0')).join('')}`;
+  return `shift-${Array.from(words, (word) => word.toString(16).padStart(8, '0')).join('')}`;
 }
 
 function errorMessage(cause: unknown): string {
@@ -383,7 +383,7 @@ function AcquiredUpgrades({ run }: { run: RunState }) {
   const upgrades = CONTENT.upgrades.filter((entry) => ids.includes(entry.id));
   return (
     <details className="panel-details upgrades-panel" open={ids.length > 0}>
-      <summary><span>Quarter upgrades</span><span>{ids.length}</span></summary>
+      <summary><span>Shift upgrades</span><span>{ids.length}</span></summary>
       <div className="panel-content">
         {upgrades.length === 0 ? <p className="field-hint">No upgrades acquired yet.</p> : (
           <ul className="upgrade-list">
@@ -428,10 +428,10 @@ function Review({ quarter }: { quarter: QuarterState }) {
     && record.incident > (run.shift - 1) * CONTENT.rules.incidentsPerShift).length;
   return (
     <section className="review-paper" aria-labelledby="review-title">
-      <h2 id="review-title">{elite ? `Shift ${run.shift} review` : `${pending ? offerLabels[pending.kind] : 'Incident'} complete`}</h2>
+      <h2 id="review-title">{elite ? `Checkpoint ${run.shift} review` : `${pending ? offerLabels[pending.kind] : 'Incident'} complete`}</h2>
       <p>{latest.description}</p>
       <p>Gold: {latest.gold}g · Core: {latest.coreHp}/{run.core.maxHp}</p>
-      {elite && <p>Adventurers defeated or repelled this shift: {defeated}</p>}
+      {elite && <p>Adventurers defeated or repelled this phase: {defeated}</p>}
       {elite && run.incident === CONTENT.rules.supportUnlockIncident && <p>Support construction unlocks next incident.</p>}
       <p className="field-hint">Rearrange rooms and assign defenders for free before continuing.</p>
     </section>
@@ -443,9 +443,9 @@ function QuarterSummary({ quarter }: { quarter: QuarterState }) {
   return (
     <section className={`quarter-summary outcome-banner ${outcome === 'victory' ? 'outcome-win' : 'outcome-loss'}`}
       aria-labelledby="summary-title">
-      <h2 id="summary-title">{outcome === 'victory' ? 'Quarter won!' : outcome === 'defeat' ? 'Quarter lost' : 'Quarter abandoned'}</h2>
+      <h2 id="summary-title">{outcome === 'victory' ? 'Shift survived!' : outcome === 'defeat' ? 'Shift lost' : 'Shift abandoned'}</h2>
       <p>{outcome === 'victory' ? 'The dungeon survived the final champion.'
-        : outcome === 'defeat' ? 'The dungeon core was destroyed.' : 'This quarter ended by your choice. Unfinished encounters grant no settlement; only recorded progress is shown.'}</p>
+        : outcome === 'defeat' ? 'The dungeon core was destroyed.' : 'This shift ended by your choice. Unfinished encounters grant no settlement; only recorded progress is shown.'}</p>
       <dl className="summary-stats">
         <div><dt>Incidents completed</dt><dd>{history.length}/{CONTENT.rules.incidentCount}</dd></div>
         <div><dt>Adventurers defeated or repelled</dt><dd>{history.filter((entry) => entry.defeated).length}</dd></div>
@@ -547,7 +547,7 @@ export default function App() {
 
   function start(seed: string, withoutSaving = savingDisabled) {
     if (recovery && !withoutSaving) return;
-    if (quarter && !window.confirm('Start a new quarter? Banked treasure stays in your warehouse, but any unbanked cargo is forfeited.')) return;
+    if (quarter && !window.confirm('Start a new shift? Banked treasure stays in your warehouse, but any unbanked cargo is forfeited.')) return;
     try {
       setMoving(false);
       setHomePanel(null);
@@ -590,7 +590,7 @@ export default function App() {
   }
 
   function discardSave() {
-    if (!window.confirm('Reset the unreadable company and quarter? Warehouse and treasury will be lost. This cannot be undone.')) return;
+    if (!window.confirm('Reset the unreadable company and shift? Warehouse and treasury will be lost. This cannot be undone.')) return;
     try {
       saveBaseline.current = resetCompany(window.localStorage);
       setGame(initialState);
@@ -663,10 +663,10 @@ export default function App() {
             {storageNotice}
             {quarter && (
               <div className="home-resume">
-                <span>{complete ? 'Last quarter' : 'Saved quarter'} · {quarter.board?.version===3?'Expedition':'Classic board'}</span>
-                <strong>Incident {run?.incident}/{CONTENT.rules.incidentCount} · Shift {run?.shift}/{totalShifts}</strong>
-                <progress aria-label="Quarter progress" max={CONTENT.rules.incidentCount} value={quarter.history.length}/>
-                <button type="button" className="primary-action home-play" onClick={resumeQuarter}>{complete ? 'View results' : 'Resume quarter'}</button>
+                <span>{complete ? 'Last shift' : 'Saved shift'} · {quarter.board?.version===3?'Expedition':'Classic board'}</span>
+                <strong>Incident {run?.incident}/{CONTENT.rules.incidentCount} · Phase {run?.shift}/{totalShifts}</strong>
+                <progress aria-label="Shift progress" max={CONTENT.rules.incidentCount} value={quarter.history.length}/>
+                <button type="button" className="primary-action home-play" onClick={resumeQuarter}>{complete ? 'View results' : 'Resume shift'}</button>
               </div>
             )}
             {recovery && (
@@ -679,23 +679,23 @@ export default function App() {
             )}
             <form className="start-form" onSubmit={handlePlay}>
               <button type="submit" className={quarter ? 'secondary-action new-quarter' : 'primary-action home-play'} disabled={!!recovery}>
-                {quarter ? 'New expedition' : '▶  Play expedition'}
+                {quarter ? 'New shift' : '▶  Start shift'}
               </button>
               {recovery && <button type="button" className="secondary-action" onClick={() => {
-                if (window.confirm('Play an unsaved quarter without changing your unreadable saved data? Closing or refreshing will lose this session.')) startFromInput(true);
+                if (window.confirm('Play an unsaved shift without changing your unreadable saved data? Closing or refreshing will lose this session.')) startFromInput(true);
               }}>Play without saving</button>}
               <details className="home-settings">
-                <summary>Run settings</summary>
+                <summary>Shift settings</summary>
                 <label htmlFor="seed">Seed (optional)</label>
                 <input ref={seedField} id="seed" type="text" maxLength={128} value={seedInput}
                   onChange={event => setSeedInput(event.target.value)} placeholder="Generate a new seed"
                   aria-describedby="seed-hint" autoComplete="off" autoCapitalize="none" spellCheck={false}/>
-                <p className="field-hint" id="seed-hint">Same seed, same starting quarter. Your choices determine the result.</p>
+                <p className="field-hint" id="seed-hint">Same seed and loadout, same starting shift. Your choices determine the result.</p>
                 {seedInput && <button type="button" className="secondary-action" onClick={() => {setSeedInput(''); seedField.current?.focus();}}>Clear seed</button>}
               </details>
             </form>
             {!recovery && <CompanyHub company={company} open={setHomePanel}/>}
-            <div className="home-footnote">24-space expedition · 15 incidents · Local save</div>
+            <div className="home-footnote">24-space expedition · 15 incidents per shift · Local save</div>
             {error && <p className="error-message" role="alert">{error}</p>}
           </div>
           {homePanel && !recovery && <MobileSheet key={homePanel} variant="company" title={homePanel==='warehouse'?'Warehouse':homePanel==='company'?'Company upgrades':'Marketplace'} onClose={()=>setHomePanel(null)}>
@@ -714,7 +714,7 @@ export default function App() {
                 {Array.from({length: CONTENT.rules.incidentCount}, (_, index) => <i key={index} className={index < quarter.history.length ? 'shift-done' : index + 1 === run.incident ? 'shift-current' : ''} />)}
               </span>
             </div>
-            <button className="toolbar-button" type="button" aria-label="Run menu" onClick={() => setSheet('menu')} disabled={moving}>⋯</button>
+            <button className="toolbar-button" type="button" aria-label="Shift menu" onClick={() => setSheet('menu')} disabled={moving}>⋯</button>
           </header>
           <Board quarter={quarter} snapshot={snapshot} moving={moving} setMoving={setMoving} dieSides={dieSides} onDieSides={setDieSides}/>
           <div className={`app-actions stage-${stage}`}>
@@ -732,11 +732,11 @@ export default function App() {
                 </button>
               ) : stage === 'review' && latest ? (
                 <button type="button" className="action-caption review-flash receipt-preview" key={latest.incident} onClick={()=>setSheet(battle ? 'battle' : 'incident-result')} aria-label="View incident result">
-                  <strong>{latest.kind === 'elite-review' ? `Shift ${run.shift} complete` : 'Incident complete'}</strong>
+                  <strong>{latest.kind === 'elite-review' ? `Checkpoint ${run.shift} reached` : 'Incident complete'}</strong>
                   <small>{latest.description}</small>
                 </button>
               ) : complete ? (
-                <div className="action-caption"><strong>{quarter.outcome === 'victory' ? 'Quarter won!' : quarter.outcome === 'defeat' ? 'Quarter lost' : 'Quarter abandoned'}</strong></div>
+                <div className="action-caption"><strong>{quarter.outcome === 'victory' ? 'Shift survived!' : quarter.outcome === 'defeat' ? 'Shift lost' : 'Shift abandoned'}</strong></div>
               ) : null}
             {stage==='ready'&&pending?.lootId&&<CarriedLoot id={pending.lootId} champion={pending.kind==='champion'}/>}
             <div className="app-primary-controls">
@@ -753,10 +753,10 @@ export default function App() {
             <button type="button" onClick={() => setSheet('dungeon')} disabled={moving}><PaperArt index={13}/><span>Dungeon</span><small>{path.length}/{CONTENT.rules.pathSlots}</small></button>
             <button type="button" onClick={() => setSheet('journal')} disabled={moving}><PaperArt index={1}/><span>Journal</span></button>
             <button type="button" onClick={() => setSheet('cargo')} disabled={moving}><TreasureArt index={10}/><span>Cargo</span>{cargo.length>0&&<small>{cargo.length}</small>}</button>
-            <button type="button" onClick={() => setSheet('menu')} disabled={moving}><PaperArt index={6}/><span>Run details</span></button>
+            <button type="button" onClick={() => setSheet('menu')} disabled={moving}><PaperArt index={6}/><span>Shift details</span></button>
           </nav>
           {sheet && <MobileSheet key={sheet} variant={sheet==='battle'?'theater':sheet==='incident-result'?'receipt':'sheet'}
-            title={sheet==='choices' ? (stage==='starter' ? (pending?.title ?? 'Choose') : 'New incident') : sheet==='battle' ? 'Auto battle' : sheet==='incident-result' ? 'Incident report' : sheet==='dungeon' ? 'Dungeon' : sheet==='journal' ? 'Incident journal' : sheet==='results' ? 'Quarter report' : sheet==='cargo' ? 'Cargo' : 'Run details'}
+            title={sheet==='choices' ? (stage==='starter' ? (pending?.title ?? 'Choose') : 'New incident') : sheet==='battle' ? 'Auto battle' : sheet==='incident-result' ? 'Incident report' : sheet==='dungeon' ? 'Dungeon' : sheet==='journal' ? 'Incident journal' : sheet==='results' ? 'Shift report' : sheet==='cargo' ? 'Cargo' : 'Shift details'}
             onClose={sheet==='battle'?closeBattle:()=>setSheet(null)}>
             {sheet==='battle' && battle && <><BattleScene run={run} battle={battle} paused={paused} speed={speed} onPause={togglePlayback} onSpeed={changeSpeed} onContinue={closeBattle} loot={loot} lootPreview={pending?.lootId?<CarriedLoot id={pending.lootId} champion={pending.kind==='champion'}/>:undefined}/>{storageNotice}</>}
             {sheet==='incident-result' && <IncidentResult quarter={quarter} onContinue={()=>setSheet(null)} loot={loot}/>}
@@ -777,16 +777,16 @@ export default function App() {
             {sheet === 'cargo' && <CargoView quarter={quarter} company={company}/>}
             {sheet === 'menu' && <>
               <div className="run-information">
-                <h3>Shift {run.shift}/{totalShifts}</h3>
+                <h3>Phase {run.shift}/{totalShifts}</h3>
                 <p>Seed: <code>{run.seed}</code></p>
-                {run.companyBonuses&&<p>Quarter bonuses: +{run.companyBonuses.gold} initial gold, +{run.companyBonuses.coreHp} core HP, +{run.companyBonuses.guardHp} defender HP, +{run.companyBonuses.lordAttack} lord ATK, +{run.companyBonuses.trapDamage} entry damage.</p>}
+                {run.companyBonuses&&<p>Shift bonuses: +{run.companyBonuses.gold} initial gold, +{run.companyBonuses.coreHp} core HP, +{run.companyBonuses.guardHp} defender HP, +{run.companyBonuses.lordAttack} lord ATK, +{run.companyBonuses.trapDamage} entry damage.</p>}
                 <p>{savingDisabled || saveError ? 'Progress may not be saved.' : 'Progress is saved locally.'}</p>
               </div>
               <AcquiredUpgrades run={run}/>
               <button type="button" className="secondary-action" onClick={returnToStart}>Return to headquarters</button>
               {!complete && <button type="button" className="secondary-action destructive-action" onClick={()=>{
-                if(window.confirm('Abandon this quarter? Banked items stay in your warehouse; unbanked cargo is forfeited.')) dispatch({type:'abandon',incident:run.incident});
-              }}>Abandon quarter</button>}
+                if(window.confirm('Abandon this shift? Banked items stay in your warehouse; unbanked cargo is forfeited.')) dispatch({type:'abandon',incident:run.incident});
+              }}>Abandon shift</button>}
             </>}
             {sheet === 'results' && complete && <>
               <QuarterSummary quarter={quarter}/>

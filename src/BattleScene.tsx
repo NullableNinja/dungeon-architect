@@ -73,7 +73,7 @@ export function BattleScene({run, battle, paused, speed, onPause, onSpeed, onCon
     </div>
     {settled ? <div className={`battle-settlement ${battle.outcome === 'loss' ? 'settlement-loss' : 'settlement-win'}`} role="status">
       {battle.outcome === 'win' && <div className="receipt-confetti victory-confetti" aria-hidden="true">{Array.from({length:12},(_,i)=><i key={i} style={{'--piece':i,'--drift':((i%2===0?-1:1)*(10+i*3))+'px','--angle':(i*47)+'deg'} as CSSProperties}/>)}</div>}
-      <div className="settlement-title"><PaperArt index={battle.outcome==='loss'?8:6}/><div><strong>{battle.outcome==='loss'?'CORE DESTROYED':battle.outcome==='retreat'?'ADVENTURER RETREATED':'DUNGEON DEFENDED!'}</strong><small>{battle.outcome==='loss'?'The quarter is over.':'Your dungeon survived the raid.'}</small></div></div>
+      <div className="settlement-title"><PaperArt index={battle.outcome==='loss'?8:6}/><div><strong>{battle.outcome==='loss'?'CORE DESTROYED':battle.outcome==='retreat'?'ADVENTURER RETREATED':'DUNGEON DEFENDED!'}</strong><small>{battle.outcome==='loss'?'The shift is over.':'Your dungeon survived the raid.'}</small></div></div>
       <div className="settlement-metrics"><div><span>Run gold earned</span><b className="positive">+{battle.reward}g</b></div><div><span>Core lost</span><b className={snapshot.coreHp < battle.initial.coreHp?'negative':''}>{snapshot.coreHp-battle.initial.coreHp} HP</b></div></div>
       {loot}
       <button className="primary-action" onClick={onContinue}>Continue ›</button>

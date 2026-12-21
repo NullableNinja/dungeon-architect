@@ -1,5 +1,7 @@
 # P00-E — Expedition board and company progression
 
+> **DEC-031 terminology:** Shift = complete run (formerly quarter); Phase = five incidents (formerly shift); checkpoints bank cargo and review at phase end. All mechanics and stable internal/save identifiers below remain unchanged.
+
 Tommy approved the next limited playtest burst on 2026-12-20: more complex board (roughly double), richer loot, equipment, salvage and permanent upgrades. This is a reversible experiment, not approval of final pricing/pacing, full D03/D04/D05, or native release.
 
 - Existing v2 quarters retain their original 12-tile board, die stream, loot rules, replay, inventory, lock and treasury. New quarters use v3 (24 spaces, same 15 incidents/3 shifts), with explicit d4/d6/d8 choice before roll and a visible set of reachable tiles. Milestone incidents 2/4/5/10/15 still take priority. New rolls are seeded; no reroll/skip milestone.

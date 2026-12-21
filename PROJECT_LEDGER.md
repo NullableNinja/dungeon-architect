@@ -1,7 +1,7 @@
 # Dungeon Architect — living project ledger
 
 **Baseline:** v0.2 · 2026-12-19 (America/Chicago) · **Product owner:** Tommy
-**Current gate:** P00 / full quarter implementation ready for integration review · **Game code:** stacked implementation PR #4 on #3 on #1; separate art PR #2; browser and Tommy playtest gates open · **Public playable release:** Tommy authorized limited GitHub Pages playtest; launch/marketing release not authorized
+**Current gate:** P00 / full shift implementation ready for integration review · **Game code:** stacked implementation PR #4 on #3 on #1; separate art PR #2; browser and Tommy playtest gates open · **Public playable release:** Tommy authorized limited GitHub Pages playtest; launch/marketing release not authorized
 **Canonical:** this file is the authoritative project status, decision register, scope, task ownership and revision history. Detailed specifications are linked below. Update this file on EVERY commit with the contributor's work log. Earlier GDD and chat examples are historical if inconsistent with the approved decisions here.
 
 ## Quick status
@@ -9,9 +9,9 @@
 | Track | Lead | Status | Next action |
 |---|---|---|---|
 | Product & approval | Tommy | Direction agreed | Review the integrated prototype with Claude; approve prototype assumptions via play |
-| Architecture & independent QA | Codex | READY FOR REVIEW (quarter code) | 134 passing tests across classic and expedition boards (including treasure and company progression); live desktop dice, room build, battle, refresh and settlement smoke passed; full viewport/mobile, diagnostics remain gated |
+| Architecture & independent QA | Codex | READY FOR REVIEW (quarter code) | 136 passing tests across classic and expedition boards (including treasure and company progression); live desktop dice, room build, battle, refresh and settlement smoke passed; full viewport/mobile, diagnostics remain gated |
 | Implementation & integration | Claude | Ready for full quarter handoff upon usage reset | Review stacked PRs #1 → #3 → #4 → #5 (board); reconcile art PR #2 and ledger; resume integration/browser QA; no overlap |
-| Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; GitHub Pages P00 playtest LIVE: https://nullableninja.github.io/dungeon-architect/ · verified P00-L artifact 22c8d25fc4cafda2f6586ae12640a80ecd363434 |
+| Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; GitHub Pages P00 playtest LIVE: https://nullableninja.github.io/dungeon-architect/ · P00-E artifact 15e183f1253677f15f4a41d47573334dc2373531 (Pages workflow success; expanded-board browser smoke pending) |
 | Art / commercial | Tommy | Art direction approved in principle; production deferred | Papercraft reference concepts captured; graybox first; final assets and public preview gates later |
 | Narrative / game script | Proposed: ChatGPT | OPEN — Tommy to confirm author ownership | Narrative/writing brief proposed; Claude owns integration; Tommy final creative approval |
 
@@ -34,7 +34,7 @@ Approved direction = explicit user endorsement or clear agreement. Working defau
 | DEC-009 | APPROVED DIRECTION | Randomized construction/encounters and preparation; controlled randomness, meaningful order and room configuration, shift reviews and forecast concepts favored. Exact timing/costs provisional. |
 | DEC-010 | APPROVED DIRECTION | Many levelable systems and Disgaea-style long power ceiling; maintain progression registry, scope staged. No automatic enemy matching to player power as design default. |
 | DEC-011 | APPROVED | Agent-based bursts, small deliverables, checklists, revision history, shared document updated at every commit + personal work logs. |
-| DEC-012 | WORKING DEFAULT | Incidents (encounters), shifts (groups), quarters (runs), fiscal year (campaign), corporate era (prestige); terminology favored but not final UI copy. |
+| DEC-012 | SUPERSEDED BY DEC-031 | Original working naming: incidents (encounters), shifts (groups), quarters (runs). Campaign/prestige labels remain provisional. |
 | DEC-013 | WORKING DEFAULT | P00 = 15 incidents, 1 region, 1 lord, 3 monsters, 3 classes, 4 personalities, 4 rooms, 3 traps, 10 upgrades, 5 events, 1 champion; no HQ/economy/persistent roster yet. |
 | DEC-014 | WORKING DEFAULT | Initial target Android then iOS; React/TypeScript/Vite, platform-independent engine, PixiJS candidate, Capacitor packaging candidate after spike. Avoid requiring full renderer or native build for first graybox. |
 | DEC-015 | WORKING DEFAULT | 1×/2×/4×, pause; manual advance; auto-advance and faster/instant options later. Simulation speed must not change outcomes. |
@@ -51,6 +51,7 @@ Approved direction = explicit user endorsement or clear agreement. Working defau
 | DEC-027 | APPROVED DIRECTION | Board-first paper dungeon, visible dice and pawn movement, illustrated room selections; Tommy approved the concept and authorized the P00-B experiment. Exact tile schedule, die probabilities, and supply fallback are provisional. |
 | DEC-029 | APPROVED SLICE / WORKING DEFAULTS | Tommy authorized early P00-L treasure, warehouse and marketplace playtest (D03/D04 subset); shift-end and completed win/loss banking, forfeiture on abandon/replace, fixed-price sell-only marketplace, persistent company gold separate from run gold. Prices/rarities/checkpoints experimental; no equip/purchase/offline/production gate acceptance. |
 | DEC-030 | APPROVED SLICE / WORKING DEFAULTS | Tommy approved richer treasure, equipping/salvage, permanent upgrades and roughly double board complexity. P00-E new expedition has 24 spaces, d4/d6/d8, real fork choices, vault risk, relic raids with visible loot, single equipment slot and four tiered upgrades. Existing 12-space v2 runs retain their rules. Provisional balance; no full D03/D04 approval. |
+| DEC-031 | APPROVED | Tommy rejected “quarter.” Player-facing **Shift** = full run; **Phase** = group of five incidents; **Checkpoint** = banking/review at phase end; **Incident** = encounter. Existing code/save IDs and RNG domains remain unchanged. |
 | DEC-028 | APPROVED DIRECTION | More native mobile app feel: contained portrait board, persistent primary controls and tool dock, contextual sheets, tactile effects. Tommy requested mobile and animation polish; no gameplay or save-rule changes. |
 | DEC-026 | PROPOSED | ChatGPT/Codex leads narrative design and script writing, Claude owns runtime/dialogue integration, Tommy approves canon and copy. Narrative author assignment awaits Tommy's confirmation; code ownership unchanged. |
 
@@ -85,7 +86,7 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 | P00-04 | Codex persistence agent | codex/p00-03-quarter | src/engine/save.ts | 2026-12-20 | Versioned replay envelope implemented; 1,432 exact round-trips/50 seeds; local UI autosave and recovery wired; browser reload pending |
 | P00-UX (board / encounter polish) | Codex | codex/p00-board-playtest | UI-only App.tsx, MobileSheet.tsx, BattleScene.tsx, BattleSprite.tsx, IncidentScene.tsx, encounterPresentation.ts, encounter.css, main.tsx, sprite/room assets, presentation tests | 2026-12-20 | Mobile shell verified; popup auto-battle and illustrated incident receipts deployed; live desktop scene, pause/reopen, settlement, receipt and reload verified; device and Tommy acceptance pending; no engine/save changes |
 | P00-L | Codex | codex/p00-board-playtest (PR #5) | treasure/companySave modules, company UI, integration, treasure art + tests, ledger and Pages artifact | 2026-12-20 | Implemented early narrow treasure/warehouse/marketplace slice; 126/126 tests and build passed; live desktop migrated save, single sale, reload, elite reward and checkpoint delivery verified; physical phone and Tommy acceptance pending. [Contract](docs/14_TREASURE_MARKET_PLAYTEST.md) |
-| P00-E | Codex | codex/p00-board-playtest (PR #5) | board/quarter/save v3, progression/treasure/company codec, combat stat modifiers, board and HQ UI, tests, playtest artifact | 2026-12-20 | Implemented and tested 134/134; live desktop and Tommy playtest pending. [Contract](docs/15_EXPEDITION_PLAYTEST.md) |
+| P00-E | Codex | codex/p00-board-playtest (PR #5) | board/quarter/save v3, progression/treasure/company codec, combat stat modifiers, board and HQ UI, tests, playtest artifact | 2026-12-20 | Implemented and tested 136/136; Pages workflow succeeded for initial expedition artifact; live desktop and Tommy playtest pending. [Contract](docs/15_EXPEDITION_PLAYTEST.md) |
 | P00-05 (quarter/save partial) | Codex independent QA agent | codex/p00-03-quarter | tests/quarter.test.ts, tests/save.test.ts | 2026-12-20 | 59 new independent tests pass; 111 total; exact champion win/loss and save/replay; T07/T08 not accepted |
 
 ## Milestone checklist (do not execute all at once)
@@ -343,5 +344,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - 24-space expedition track (classic 12-space remains for v2 save); d4/d6/d8 selected before rolling, reachable tile highlights, pawn motion, preserved fixed incident milestones and 15-incident quarter. Non-milestone fork supply route +1 / rare relic raid +3; vault guaranteed supply or paid 65% rare-or-better risk; relic raids and all v3 hero previews advertise exact loot on successful defense. New legendary variant, original atlas reused. No hero equipment stat modifiers yet.
 - Company upgrades: one banked gear slot (actual lord ATK, core HP or defender HP); protected equipped/locked sale and salvage. Salvage parts fund tiered trap research. Company gold buys funding, fortification and defender training; five levels each. HQ changes apply **next new quarter**, immutable replay snapshot with actual combat modifiers; old run rules remain unchanged. Company local envelope supports schema 1 and 2; quarter replay schema 1/2/3. No full merchant purchasing/rotation, offline earnings or multibranch automation.
 - Fresh TypeScript and Vite build; 134/134 tests, 8 new tests incl 100 seeded expedition quarters, d4/d6/d8 wrap, real fork branch, vault risk, exact preview/settled loot, gear lock, gold and parts spend and real stats, v1 migration and invalid data. Physical phone, live smoke, balance and owner acceptance pending. [Work log](worklogs/codex/20261220-p00-expedition-001.md).
+
+<!-- change: 20261220-p00-expedition-pages-001 -->
+### 20261220-p00-expedition-pages-001 — publish expedition and permanent progression playtest
+- Date: 2026-12-20 (America/Chicago); Codex. Source `dd1418407e1658a746228f3af4d4174efaae7301`, exact tree `6a0a963d58b246dce5616a703c4ccd9b51bb98c5`, previous deployed artifact `22c8d25fc4cafda2f6586ae12640a80ecd363434`. Fresh Vite/TypeScript and 134/134 tests. Isolated static Pages update; existing classic v2 quarters still resume, new quarters use 24-space expedition with HQ bonuses. Tommy authorized continued limited playtest; no main merge or full release.
+- [Work log](worklogs/codex/20261220-p00-expedition-pages-001.md). Live browser verification and physical device acceptance pending.
+
+<!-- change: 20261220-p00-shift-terms-001 -->
+### 20261220-p00-shift-terms-001 — replace quarter with shift
+- Date: 2026-12-20 (America/Chicago); Codex. Tommy explicitly rejected the term quarter and preferred shifts. DEC-031 supersedes earlier terminology; P00-E follow-up on PR #5, owner Codex, UI copy and relevant human-facing engine messages/docs/tests only.
+- Shift is the full 15-incident run; phase is a five-incident group; checkpoint is the banking/review between phases. HQ, play/resume, board HUD, journal, cargo, equipment/upgrade copy, summary and confirmation/recovery messages use these terms. New random seeds have shift- prefix; stored seed values, engine identifiers, storage keys, canonical command/replay fields, RNG domains and mechanics remain unchanged.
+- Prior 24-space build Pages artifact 15e183f1253677f15f4a41d47573334dc2373531 completed workflow 50719053486 successfully; expanded-board browser smoke is still pending. Fresh TypeScript/Vite build and 136/136 automated tests (two new SSR UI terminology and legacy seed/replay assertions). Deploy revised artifact, verify UI and existing save; phone testing and Tommy acceptance remain open. [Work log](worklogs/codex/20261220-p00-shift-terms-001.md).
 
 <!-- append new entries below -->

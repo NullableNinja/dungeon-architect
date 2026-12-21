@@ -60,7 +60,7 @@ function parseCompany(value:unknown,quarter:QuarterState|null,allowProgress=true
   return {runNumber,bankedThrough,treasury,soldCount,inventory,lastSale,...(progression?{progression}:{})};
 }
 export function encodeCompany(company:CompanyState,quarter:QuarterState|null):string{
-  if(quarter&&!quarter.board)throw new Error('Company requires a board quarter.');
+  if(quarter&&!quarter.board)throw new Error('Company requires a board shift.');
   const canonical=parseCompany(company,quarter);
   const text=JSON.stringify({schemaVersion:2,company:canonical,quarter:quarter?encodeQuarter(quarter):null});
   if(text.length>MAX_TEXT||new TextEncoder().encode(text).length>MAX_TEXT)throw new Error('Company save is too large.');
@@ -71,7 +71,7 @@ export function decodeCompany(text:string):{company:CompanyState;quarter:Quarter
   const o=object(JSON.parse(text),['schemaVersion','company','quarter']);
   if((o.schemaVersion!==1&&o.schemaVersion!==2)||(o.quarter!==null&&typeof o.quarter!=='string'))throw new Error('Incompatible company save.');
   const quarter=o.quarter===null?null:decodeQuarter(o.quarter as string);
-  if(quarter&&!quarter.board)throw new Error('Company requires a board quarter.');
+  if(quarter&&!quarter.board)throw new Error('Company requires a board shift.');
   return {company:parseCompany(o.company,quarter,o.schemaVersion===2),quarter};
 }
 export function loadCompany(storage:StorageReader):Load{

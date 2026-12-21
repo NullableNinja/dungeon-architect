@@ -102,7 +102,7 @@ function canonicalCommand(value: unknown): QuarterCommand {
       exactKeys(command, ['type', 'incident', 'supportId', 'pathId']);
       return { type: 'attach', incident, supportId: id(command.supportId, 'Support ID'), pathId: id(command.pathId, 'Path ID') };
     default:
-      throw new Error('Unknown quarter command.');
+      throw new Error('Unknown shift command.');
   }
 }
 
@@ -170,7 +170,7 @@ function rejectDuplicateMemberNames(text: string): void {
 
 /** Persist only deterministic inputs. Do not serialize executable state or cached battle snapshots. */
 export function encodeQuarter(state: QuarterState): string {
-  if (state.run.version !== CONTENT.version) throw new Error('Incompatible quarter content version.');
+  if (state.run.version !== CONTENT.version) throw new Error('Incompatible shift content version.');
   const envelope: SaveEnvelope = {
     schemaVersion: SCHEMA_VERSION,
     contentVersion: CONTENT.version,
@@ -221,7 +221,7 @@ export function loadQuarter(storage: Pick<Storage, 'getItem'>, key = SAVE_KEY): 
   try {
     text = storage.getItem(key);
   } catch (error) {
-    return { status: 'error', message: `Could not read saved quarter: ${message(error)}` };
+    return { status: 'error', message: `Could not read saved shift: ${message(error)}` };
   }
   if (text === null) return { status: 'empty' };
   try {
@@ -229,7 +229,7 @@ export function loadQuarter(storage: Pick<Storage, 'getItem'>, key = SAVE_KEY): 
     if ((key === BOARD_SAVE_KEY) !== Boolean(state.board)) throw new Error('Save belongs to a different playtest mode.');
     return { status: 'ok', state };
   } catch (error) {
-    return { status: 'error', message: `Could not resume saved quarter: ${message(error)}` };
+    return { status: 'error', message: `Could not resume saved shift: ${message(error)}` };
   }
 }
 
@@ -239,7 +239,7 @@ export function saveQuarter(storage: Pick<Storage, 'setItem'>, state: QuarterSta
   try {
     storage.setItem(state.board ? BOARD_SAVE_KEY : SAVE_KEY, text);
   } catch (error) {
-    throw new Error(`Could not write saved quarter: ${message(error)}`);
+    throw new Error(`Could not write saved shift: ${message(error)}`);
   }
 }
 
@@ -248,6 +248,6 @@ export function clearQuarter(storage: Pick<Storage, 'removeItem'>, key = SAVE_KE
   try {
     storage.removeItem(key);
   } catch (error) {
-    throw new Error(`Could not discard saved quarter: ${message(error)}`);
+    throw new Error(`Could not discard saved shift: ${message(error)}`);
   }
 }

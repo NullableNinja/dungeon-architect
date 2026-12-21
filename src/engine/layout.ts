@@ -45,7 +45,7 @@ function occupiedPath(run: RunState, roomId: string): RoomInstance {
 
 function requireSupportUnlocked(run: RunState): void {
   if (run.incident <= CONTENT.rules.supportUnlockIncident) {
-    throw new Error('Support rooms unlock after the first shift review.');
+    throw new Error('Support rooms unlock after the first checkpoint review.');
   }
 }
 
