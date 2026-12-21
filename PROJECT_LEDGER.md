@@ -176,3 +176,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: GitHub branch/commit/ledger checks; this is an assignment, not a code or QA completion. Next: agents build/test foundation and coordinator requests review; dependencies for P00-02 through 04 remain gated.
 
 <!-- append new entries below -->
+
+<!-- change: 20261221-claude-v03-playtest-001 -->
+### 20261221-claude-v03-playtest-001 — Claude review and full-shift playtest of v0.3 candidate.2
+- Date: 2026-12-21 (America/Chicago); actor: Claude (lead developer/integrator); task: review of stacked PRs #1 → #3 → #4 → #5 at Tommy's request. Docs-only; no code, deployment or PR.
+- Build under test: `origin/codex/p00-board-playtest` 42695fb (v0.3.0-candidate.2). `npm ci`, `npm run build` exit 0; `npm test` 173/173. One full 15-incident shift played in headless Chromium at 390×844 with touch emulation; won with core 40/40; mid-combat reload resume verified.
+- Findings: the room-layout/doctrine synergy loop works and the art is strong. No difficulty after the first checkpoint (champion died at full core); long low-damage fights; the board gives little real decision (camera shows ~2 tiles ahead, 5/14 rolls overridden by schedule); reward inflation and an Empire clicker cut off from the run; scope well past the P00 gate without T09 passing; copy/UX defects. Details and recommendations in the [work log](worklogs/claude/20261221-claude-v03-playtest-001.md).
+- Proposals only, pending Tommy's decision: feature freeze until one shift is tense and fun on a phone; decide the board's role; difficulty tuned to build power; defer or fold in meta systems. Possible Codex/ChatGPT follow-ups (balance simulation, personality barks, core-loop brief) only if Tommy assigns them.
+- Note: `main`'s ledger is behind the PR #5 ledger; merge this entry into it on integration, keeping both histories.
