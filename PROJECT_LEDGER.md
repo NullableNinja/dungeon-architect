@@ -9,9 +9,9 @@
 | Track | Lead | Status | Next action |
 |---|---|---|---|
 | Product & approval | Tommy | Direction agreed | Review the integrated prototype with Claude; approve prototype assumptions via play |
-| Architecture & independent QA | Codex | READY FOR REVIEW (quarter code) | 117 passing tests across original and board modes; live desktop dice, room build, battle, refresh and settlement smoke passed; full viewport/mobile, diagnostics remain gated |
+| Architecture & independent QA | Codex | READY FOR REVIEW (quarter code) | 126 passing tests across original and board modes (including company treasure); live desktop dice, room build, battle, refresh and settlement smoke passed; full viewport/mobile, diagnostics remain gated |
 | Implementation & integration | Claude | Ready for full quarter handoff upon usage reset | Review stacked PRs #1 → #3 → #4 → #5 (board); reconcile art PR #2 and ledger; resume integration/browser QA; no overlap |
-| Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; GitHub Pages P00 playtest LIVE: https://nullableninja.github.io/dungeon-architect/ · pinned mobile artifact 6403dfe0c44cbd2ff5fdab618478dfeb6b38f1b4 |
+| Repository / hosting | Tommy + integrator | Repo confirmed | https://github.com/NullableNinja/dungeon-architect · main · initial documentation import; GitHub Pages P00 playtest LIVE: https://nullableninja.github.io/dungeon-architect/ · P00-L loot artifact pending deployment (previous 2ba711c14ceb5907ca0805bac15cbe6eba7c0ed3) |
 | Art / commercial | Tommy | Art direction approved in principle; production deferred | Papercraft reference concepts captured; graybox first; final assets and public preview gates later |
 | Narrative / game script | Proposed: ChatGPT | OPEN — Tommy to confirm author ownership | Narrative/writing brief proposed; Claude owns integration; Tommy final creative approval |
 
@@ -49,6 +49,7 @@ Approved direction = explicit user endorsement or clear agreement. Working defau
 | DEC-024 | APPROVED DIRECTION | Original layered, shaded papercraft visual language for HQ and the modular dungeon; concept references in [visual design](docs/09_VISUAL_AND_NAVIGATION.md). Earlier pixel/painted direction rejected; final UI and production asset specifications still open. |
 | DEC-025 | APPROVED DIRECTION | HQ launches with prominent Play/Resume and accessible offline revenue claim when unlocked; Marketplace is a primary destination for selling recovered dungeon loot and purchasing goods. Staged unlocks; no permanent economy or full hub in P00. |
 | DEC-027 | APPROVED DIRECTION | Board-first paper dungeon, visible dice and pawn movement, illustrated room selections; Tommy approved the concept and authorized the P00-B experiment. Exact tile schedule, die probabilities, and supply fallback are provisional. |
+| DEC-029 | APPROVED SLICE / WORKING DEFAULTS | Tommy authorized early P00-L treasure, warehouse and marketplace playtest (D03/D04 subset); shift-end and completed win/loss banking, forfeiture on abandon/replace, fixed-price sell-only marketplace, persistent company gold separate from run gold. Prices/rarities/checkpoints experimental; no equip/purchase/offline/production gate acceptance. |
 | DEC-028 | APPROVED DIRECTION | More native mobile app feel: contained portrait board, persistent primary controls and tool dock, contextual sheets, tactile effects. Tommy requested mobile and animation polish; no gameplay or save-rule changes. |
 | DEC-026 | PROPOSED | ChatGPT/Codex leads narrative design and script writing, Claude owns runtime/dialogue integration, Tommy approves canon and copy. Narrative author assignment awaits Tommy's confirmation; code ownership unchanged. |
 
@@ -65,7 +66,7 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 | [ ] | P00-02 | Codex coordinated agents (Tommy reassignment while Claude unavailable) | READY FOR REVIEW — single encounter sandbox; browser QA pending | 01 (stacked PR #1; review pending) | Room model, placement, generated heroes, auto combat, KO/core rules, 3 speeds; deterministic fixture |
 | [ ] | P00-03 | Codex coordinated agents (Tommy continuation) | READY FOR REVIEW — full quarter engine + UI; browser QA pending | 02 (stacked PR #3, review pending) | 15 incidents, offers, events, champion, victory/loss/restart; seed and complete-run replay |
 | [ ] | P00-04 | Codex save agent (Tommy continuation) | READY FOR REVIEW — exact replay save/load tested in engine; browser reload pending | 01–03 (coordinated interface) | Save/resume including offers/combat/checkpoint, version/read errors, no rerolls/dupes; browser reload and same-state test |
-| [ ] | P00-05 | Codex independent test agent | IN PROGRESS (115 tests pass in board branch; diagnostic inspector and browser QA gated) | 01–02 contracts available on stacked branches | Independent engine fixtures, deterministic replay and diagnostic inspector, edge cases; no overlapping feature files |
+| [ ] | P00-05 | Codex independent test agent | IN PROGRESS (126 tests pass in board branch; diagnostic inspector and browser QA gated) | 01–02 contracts available on stacked branches | Independent engine fixtures, deterministic replay and diagnostic inspector, edge cases; no overlapping feature files |
 | [ ] | P00-06 | Codex | IN PROGRESS — live desktop interaction/resume smoke verified; viewport/full-run QA pending | 02–04 | Manual browser + viewport QA, actual test receipt, bugs by seed/screenshot; independently inspect evidence |
 | [ ] | P00-07 | Tommy + Claude | READY FOR PLAYTEST — hosted P00 | 01–06 | Tommy can play, win/lose/replay/resume; clear interaction/placement choices; documented session length and feedback |
 | [ ] | P00-08 | Tommy + Claude | LIVE — Tommy-approved limited playtest; desktop smoke verified, acceptance pending | 07 (playtest in progress) | Private preview or approved public web teaser, version and deploy smoke check, no claims of untested platforms |
@@ -81,7 +82,8 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 | P00-05 (combat partial) | Codex independent QA agent | codex/p00-02-combat-slice | tests/combat-slice.test.ts | 2026-12-20 | 36 independently authored new tests passed, 52 total; full director/persistence/browser tests remain gated. No implementation edits. |
 | P00-03 | Codex modifiers / director / UI agents; coordinator | codex/p00-03-quarter | src/engine/state.ts, layout.ts, combat.ts, modifiers.ts; quarter.ts; App.tsx/styles.css | 2026-12-20 | [Contract](docs/12_P00_QUARTER_CONTRACT.md), seeded choices/full 15-slot flow implemented; fixture victories/defeat and 60 heuristic simulated quarters; build passed; review/merge pending |
 | P00-04 | Codex persistence agent | codex/p00-03-quarter | src/engine/save.ts | 2026-12-20 | Versioned replay envelope implemented; 1,432 exact round-trips/50 seeds; local UI autosave and recovery wired; browser reload pending |
-| P00-UX (board / encounter polish) | Codex | codex/p00-board-playtest | UI-only App.tsx, MobileSheet.tsx, BattleScene.tsx, BattleSprite.tsx, IncidentScene.tsx, encounterPresentation.ts, encounter.css, main.tsx, sprite/room assets, presentation tests | 2026-12-20 | Mobile shell verified; popup auto-battle and illustrated incident receipts implemented/tested; deployment and live scene smoke pending; device and Tommy acceptance pending; no engine/save changes |
+| P00-UX (board / encounter polish) | Codex | codex/p00-board-playtest | UI-only App.tsx, MobileSheet.tsx, BattleScene.tsx, BattleSprite.tsx, IncidentScene.tsx, encounterPresentation.ts, encounter.css, main.tsx, sprite/room assets, presentation tests | 2026-12-20 | Mobile shell verified; popup auto-battle and illustrated incident receipts deployed; live desktop scene, pause/reopen, settlement, receipt and reload verified; device and Tommy acceptance pending; no engine/save changes |
+| P00-L | Codex | codex/p00-board-playtest (PR #5) | treasure/companySave modules, company UI, integration, treasure art + tests, ledger and Pages artifact | 2026-12-20 | Implemented early narrow treasure/warehouse/marketplace slice; 126/126 tests and build passed; live verification pending. [Contract](docs/14_TREASURE_MARKET_PLAYTEST.md) |
 | P00-05 (quarter/save partial) | Codex independent QA agent | codex/p00-03-quarter | tests/quarter.test.ts, tests/save.test.ts | 2026-12-20 | 59 new independent tests pass; 111 total; exact champion win/loss and save/replay; T07/T08 not accepted |
 
 ## Milestone checklist (do not execute all at once)
@@ -92,6 +94,7 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 | [ ] | D00 | Minimal foundation verified, preview builds and Android spike; reusable architecture |
 | [ ] | D01 | First Dungeon — expand tested combat/construction content |
 | [ ] | D02 | First Quarter — ~15-min standard run, 40 incidents/4 shifts candidate |
+| [ ] | P00-L | Early treasure → warehouse → sell → persistent ledger experiment; browser and Tommy acceptance pending |
 | [ ] | D03 | Monster Resources — persistent hybrid roster, levels, equipment |
 | [ ] | D04 | Open for Business — HQ, basic managers and offline incremental economy |
 | [ ] | D05 | Corporate Expansion — three distinct lords, branches and automation |
@@ -123,7 +126,7 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 | REL-002 | EXPERIMENTAL | P00+ | Optional public web preview only with approval |
 | UX-001 | CORE | P00 | Mobile-first portrait, accessible controls |
 | UX-002 | V1 | P00 basic style / D04 HQ / D06 polish | Layered papercraft presentation, large Play/Resume, offline earnings and feature navigation; show only implemented functions |
-| ECO-004 | V1 | D04 (D03 inventory foundation) | Marketplace for eligible loot sales and purchases; locked/equipped items protected; advanced merchant systems deferred |
+| ECO-004 | V1 | D04 (D03 inventory foundation) | Marketplace for eligible loot sales and purchases; early sell-only P00-L slice implemented; buying/equipment and advanced merchant systems deferred |
 | NAR-001 | V1 | P00 minimal event copy / D02+ staged | Narrative, character/personality dialogue, event and tutorial scripts; data-driven under approved canon |
 | REV-001 | EXPANSION | Post-V1 | Persistent rivals, reputation and reviews |
 | PRE-001 | EXPANSION | Post-V1 | Prestige, extreme scaling |
@@ -305,5 +308,23 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261220-p00-encounter-pages-001 -->
 ### 20261220-p00-encounter-pages-001 — publish encounter theater playtest
 - Date: 2026-12-20 (America/Chicago); Codex. Tommy requested publishing the popup auto-battle and encounter detail/results. Pinned source `b5958db3bfa5cc410dfb15563132096b4d50fc26`, tree `94e01e169f0d2d9ec626f0d7a14be6d969a83f09`; previous artifact `6403dfe0c44cbd2ff5fdab618478dfeb6b38f1b4`. Fresh Vite/TypeScript and 117/117 tests; build and artwork only. Existing v2 saves and engine unchanged; Pages deployment and browser smoke to follow. [Work log](worklogs/codex/20261220-p00-encounter-pages-001.md).
+
+<!-- change: 20261220-p00-encounter-live-001 -->
+### 20261220-p00-encounter-live-001 — verify popup combat and incident result live
+- Date: 2026-12-20 America/Chicago; Codex. Pages commit `2ba711c14ceb5907ca0805bac15cbe6eba7c0ed3`, tree `2e26a3f000d43c80ee44a391edbf1b62dd589edb`, workflow 50697164917 successful. Play https://nullableninja.github.io/dungeon-architect/?v=2ba711c1.
+- Browser loaded final hashed CSS; prior board-playtest-001 save resumed at incident 6 with actual repair receipt (-4g/+4 HP, treasury 37g/core17). Incident 7 die 4, Mage Kevin Goldhand at Barracks: battle modal automatically opened; pause at cursor 1/25, Goblin Guard 14/14, hero 18/18, core17; close/reopen same pause and cursor. At 4× completed 25/25, hero 0/18, victory +8g, core unchanged; 45g. Incident 8 die 5, real recruitment reveal, Spider choice at 8g, receipt -8g/0 HP and 37g/core17; reload/resume exact receipt and balances. Visual check paper sprite and room scenery in centered popup; original room reference has its room label visible at bottom of theater. No physical device check or full quarter acceptance; individual hit FX timing not independently measured.
+- Source code unchanged by this receipt; no merge or production release. [Work log](worklogs/codex/20261220-p00-encounter-live-001.md).
+
+<!-- change: 20261220-p00-loot-market-001 -->
+### 20261220-p00-loot-market-001 — treasure, warehouse and marketplace
+- Date: 2026-12-20 (America/Chicago); Codex. Tommy approved implementing treasure, inventory and marketplace in limited playtest. Claim P00-L, source PR #5 parent f0701cecf35c36870533c5f8862c0364e228891e. [Contract](docs/14_TREASURE_MARKET_PLAYTEST.md).
+- Twelve original item definitions and generated paper treasure atlas; deterministic drops from completed successful defenses and collected supply caches; elite rarity floor and champion crown; unique company run/incident/slot instances. Cargo banks five-incident checkpoints or completed win/loss, forfeits unbanked items on abandonment/replacement. Persistent warehouse, rarity/lock filter, locked-item safeguard, sell-one/all unlocked preview and explicit confirm, fixed prices and company gold distinct from run gold. HQ navigation, cargo dock, settlement reveal and bank receipt.
+- Versioned company envelope wraps the existing exact v2 replay; legacy v2 imports once and retains v2 backup. Atomic local write, stale base check, validation, visible recovery. No original combat or v2 codec changes.
+- TypeScript/Vite fresh build and 126/126 tests (9 new), sampled actual seeded terminal/checkpoint/supply/elite outcomes, synthetic champion contract fixture, migration, locks/stale sales, corrupted/failed/conflicting saves. Physical mobile QA, playtest balance, purchases, equipment, automation, offline and later gates pending. [Work log](worklogs/codex/20261220-p00-loot-market-001.md).
+
+<!-- change: 20261220-p00-loot-pages-001 -->
+### 20261220-p00-loot-pages-001 — publish treasure and marketplace playtest
+- Date: 2026-12-20 (America/Chicago); Codex. Source `6515128905f39bc2344eecd9d0e6ca52e6f8991e`, verified tree `61c1b6ca609fd4a38a0daf4145200dee5b31d162`, previous deployed artifact `2ba711c14ceb5907ca0805bac15cbe6eba7c0ed3`. Tommy approved limited live playtest. TypeScript/Vite build and 126/126 tests passed. Static output includes loot atlas, HQ warehouse/marketplace and deterministic treasure/checkpoint storage integration; legacy board save migrates in place with backup.
+- No main merge, full milestone acceptance, commercial release, purchase or equipment progression. Live browser verification pending. [Work log](worklogs/codex/20261220-p00-loot-pages-001.md).
 
 <!-- append new entries below -->

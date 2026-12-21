@@ -1,5 +1,7 @@
 # Visual direction & mobile navigation
 
+> 2026-12-20: Tommy authorized an early narrow [P00-L treasure / warehouse / sell-only marketplace experiment](14_TREASURE_MARKET_PLAYTEST.md). All other D03/D04 systems and final balance remain gated.
+
 **Decision:** DEC-024 and DEC-025 — approved art/experience direction, 2026-12-19. The user rejected the prior painted and retro pixel concepts, then endorsed the layered papercraft HQ and dungeon mockups. These are **concept references, not final UI, balanced stats, or game assets**. No full headquarters/marketplace or final-art production in P00.
 
 ## Approved concepts

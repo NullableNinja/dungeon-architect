@@ -1,12 +1,12 @@
 {
-  "milestone": "P00-B",
+  "milestone": "P00-L",
   "channel": "mobile-playtest",
-  "sourceCommit": "b5958db3bfa5cc410dfb15563132096b4d50fc26",
-  "sourceTree": "94e01e169f0d2d9ec626f0d7a14be6d969a83f09",
+  "sourceCommit": "6515128905f39bc2344eecd9d0e6ca52e6f8991e",
+  "sourceTree": "61c1b6ca609fd4a38a0daf4145200dee5b31d162",
   "automatedTests": {
-    "passed": 117,
-    "total": 117
+    "passed": 126,
+    "total": 126
   },
   "productionRelease": false,
-  "previousDeployment": "6403dfe0c44cbd2ff5fdab618478dfeb6b38f1b4"
+  "previousDeployment": "2ba711c14ceb5907ca0805bac15cbe6eba7c0ed3"
 }
