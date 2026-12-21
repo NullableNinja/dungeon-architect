@@ -1,6 +1,7 @@
 import { CONTENT } from './content';
 import type { QuarterState } from './quarter';
 import { createRng } from './rng';
+import type { OperationsState } from './operations';
 
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
 export type TreasureKind = 'Equipment' | 'Curio' | 'Supply' | 'Relic';
@@ -20,12 +21,30 @@ export const TREASURE: readonly Definition[] = [
   {id:'CHAMPION_CROWN',name:'Champion’s Discount Crown',kind:'Relic',rarity:'legendary',price:150,art:11,description:'Definitely not purchased from the gift shop.'},
   {id:'FOUNDERS_BLADE',name:'Founder’s Ceremonial Blade',kind:'Equipment',rarity:'legendary',price:120,art:0,description:'A weapon so prestigious it requires a meeting.'},
 ] as const;
+
+export const V02_TREASURE:readonly Definition[]=[
+ {id:'BENT_DAGGER',name:'Budgetary Dagger',kind:'Equipment',rarity:'common',price:7,art:0,description:'Cuts expenses, occasionally fingers.'},
+ {id:'PAPER_BUCKLER',name:'Certified Cardboard Buckler',kind:'Equipment',rarity:'common',price:6,art:1,description:'Passed one inspection on a technicality.'},
+ {id:'DUST_BOTTLE',name:'Dust of Dubious Value',kind:'Supply',rarity:'common',price:8,art:6,description:'An artisanal blend of basement sweepings.'},
+ {id:'RENTAL_WAND',name:'Rental Wand',kind:'Equipment',rarity:'uncommon',price:16,art:2,description:'Please return by Tuesday.'},
+ {id:'UNION_BADGE',name:'Union Representative Badge',kind:'Curio',rarity:'uncommon',price:18,art:8,description:'Your workplace representative has arrived.'},
+ {id:'MIMIC_KEYS',name:'Mimic Maintenance Keys',kind:'Curio',rarity:'uncommon',price:17,art:7,description:'Most do not fit anything that holds still.'},
+ {id:'VAULT_PLATE',name:'Vaultkeeper Plate',kind:'Equipment',rarity:'rare',price:35,art:4,description:'Built to withstand budget reviews.'},
+ {id:'AMETHYST_SEAL',name:'Amethyst Seal of Approval',kind:'Equipment',rarity:'rare',price:32,art:5,description:'An approval seal with unusual authority.'},
+ {id:'CURSED_LEDGER',name:'Accursed General Ledger',kind:'Relic',rarity:'epic',price:85,art:2,description:'All liabilities have become literal.'},
+ {id:'DRAGON_DEPOSIT',name:'Dragon’s Security Deposit',kind:'Curio',rarity:'epic',price:105,art:3,description:'Refund subject to structural damage.'},
+ {id:'MOONSTONE',name:'Moonstone of Overtime',kind:'Relic',rarity:'epic',price:95,art:9,description:'Tuesday has been extended indefinitely.'},
+ {id:'OBSIDIAN_CROWN',name:'Obsidian Crown of Management',kind:'Equipment',rarity:'legendary',price:220,art:11,description:'Confers the right to schedule meetings.'},
+ {id:'VOID_SWORD',name:'Sword of Final Notice',kind:'Relic',rarity:'legendary',price:240,art:0,description:'Deliver personally, preferably with armor.'},
+];
+
 export const RARITY_ORDER: Record<Rarity, number> = {common:0,uncommon:1,rare:2,epic:3,legendary:4};
 export type TreasureItem = { id:string; runNumber:number; incident:number; slot:number; definitionId:string; locked:boolean };
 export interface SaleReceipt { count:number; value:number }
 export interface CompanyProgression { levels:{funding:number;fortification:number;training:number;workshop:number}; parts:number; spentGold:number; equippedId:string|null }
 export interface CompanyState {
   progression?:CompanyProgression;
+  operations?:OperationsState;
   runNumber:number; bankedThrough:number; treasury:number; soldCount:number;
   inventory:TreasureItem[]; lastSale:SaleReceipt|null;
 }
@@ -33,7 +52,7 @@ export interface CompanyState {
 const LIMIT = 5000;
 export const MAX_INVENTORY = LIMIT;
 export function treasureDefinition(id:string): Definition {
-  const definition=TREASURE.find(item=>item.id===id);
+  const definition=TREASURE.find(item=>item.id===id)??V02_TREASURE.find(item=>item.id===id);
   if (!definition) throw new Error('Unknown treasure definition.');
   return definition;
 }
@@ -99,23 +118,24 @@ export function toggleTreasureLock(company:CompanyState,id:string):CompanyState{
 }
 
 /** All-or-nothing sale against current inventory. Confirmed stale/protected IDs never pay. */
+export function equippedIds(company:CompanyState):string[]{return [company.progression?.equippedId,...(company.operations?.gear??[])].filter((id):id is string=>typeof id==='string');}
 export function sellTreasure(company:CompanyState,ids:readonly string[]):CompanyState{
   const selected=new Set(ids);
   if(!ids.length||selected.size!==ids.length)throw new Error('Select unique items to sell.');
   const items=company.inventory.filter(i=>selected.has(i.id));
   if(items.length!==selected.size)throw new Error('Some treasure is no longer available.');
-  if(items.some(item=>item.locked||item.id===company.progression?.equippedId))throw new Error('Locked or equipped treasure cannot be sold.');
+  if(items.some(item=>item.locked||equippedIds(company).includes(item.id)))throw new Error('Locked or equipped treasure cannot be sold.');
   const value=treasureValue(items),treasury=company.treasury+value,soldCount=company.soldCount+items.length;
   if(!Number.isSafeInteger(treasury)||!Number.isSafeInteger(soldCount))throw new Error('Company ledger limit reached.');
   return {...company,treasury,soldCount,lastSale:{count:items.length,value},inventory:company.inventory.filter(item=>!selected.has(item.id))};
 }
 
 /** V3-only visible loot uses a separate stream and never changes legacy drops. */
-export function expeditionDrop(seed:string,incident:number,minimum:Rarity='common'):string {
-  const rng=createRng(seed,`expedition:loot:${incident}`);
-  const roll=rng.nextFloat();
+export function expeditionDrop(seed:string,incident:number,minimum:Rarity='common',contractTier?:number):string {
+  const rng=createRng(seed,contractTier===undefined?`expedition:loot:${incident}`:`contract:loot:${contractTier}:${incident}`);
+  const roll=rng.nextFloat()/ (contractTier===undefined?1:1+(contractTier-1)*.16);
   const rarity:Rarity=roll<.012?'legendary':roll<.065?'epic':roll<.23?'rare':roll<.56?'uncommon':'common';
   const tier=RARITY_ORDER[rarity]<RARITY_ORDER[minimum]?minimum:rarity;
-  const pool=TREASURE.filter(d=>d.rarity===tier&&d.id!=='SUPPLY_CHEST'&&d.id!=='CHAMPION_CROWN');
+  const pool=(contractTier===undefined?TREASURE:[...TREASURE,...V02_TREASURE]).filter(d=>d.rarity===tier&&d.id!=='SUPPLY_CHEST'&&d.id!=='CHAMPION_CROWN');
   return pool[Math.floor(rng.nextFloat()*pool.length)]!.id;
 }

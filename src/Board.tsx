@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { boardTiles, type DieSides } from './engine/board';
 import { TreasureArt } from './CompanyUI';
+import { CONTRACTS } from './engine/operations';
 import { CONTENT } from './engine/content';
 import type { QuarterState } from './engine/quarter';
 import type { BattleSnapshot } from './engine/combat';
@@ -109,7 +110,7 @@ export function Board({ quarter, snapshot, moving, setMoving, dieSides=6, onDieS
           </div>
         })}
       </div>
-      {expanded&&<><div className="expedition-ribbon">EXPEDITION · 24 SPACES</div><span className="fork-link fork-link-ne" aria-hidden="true">⤴</span><span className="fork-link fork-link-sw" aria-hidden="true">⤵</span></>}
+      {expanded&&<><div className="expedition-ribbon">{run.contractTier!==undefined?CONTRACTS[run.contractTier-1]!.name.toUpperCase():'EXPEDITION'} · 24 SPACES</div><span className="fork-link fork-link-ne" aria-hidden="true">⤴</span><span className="fork-link fork-link-sw" aria-hidden="true">⤵</span></>}
       <div className="dungeon-cutaway" aria-label="Dungeon layout">
         <div className="cutaway-title">YOUR DUNGEON</div>
         <div className="cutaway-rooms">

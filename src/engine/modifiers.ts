@@ -35,7 +35,7 @@ export function poisonDamage(run: RunState, base: number): number {
 }
 
 export function battleReward(run: RunState, kind: BattleKind): number {
-  return CONTENT.rules.rewards[kind] + (kind === 'champion' ? 0 : sum(run, 'regular-elite-reward'));
+  return CONTENT.rules.rewards[kind] + (kind === 'champion' ? 0 : sum(run, 'regular-elite-reward')) + (run.contractTier===undefined?0:(run.contractTier-1)*(kind==='champion'?10:4));
 }
 
 export function trapCost(run: RunState, trapId: string): number {

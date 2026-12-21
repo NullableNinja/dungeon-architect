@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react';
-import { cargoTreasure, recoveredTreasure, treasureDefinition, treasureValue, type CompanyState, type Rarity, type TreasureItem } from './engine/treasure';
+import { cargoTreasure, recoveredTreasure, equippedIds, treasureDefinition, treasureValue, type CompanyState, type Rarity, type TreasureItem } from './engine/treasure';
 import { bonusLabel, equipmentBonus, COMPANY_UPGRADES, MAX_UPGRADE, progress, upgradeCost, salvageValue, startingBonuses, type UpgradeId } from './engine/progression';
+import { companyRank, operations, gearSlots, claimable, RANKS, BRANCHES } from './engine/operations';
 import type { QuarterState } from './engine/quarter';
 import atlas from './assets/treasure-atlas.webp';
 
@@ -18,10 +19,14 @@ function ItemRow({item, children, equipped=false, footer}:{item:TreasureItem;chi
   </article>;
 }
 
-export function CompanyHub({company,open}:{company:CompanyState;open:(panel:'warehouse'|'market'|'company')=>void}) {
+export function CompanyHub({company,open,now,onClaim}:{company:CompanyState;open:(panel:'warehouse'|'market'|'company'|'operations'|'research')=>void;now:number;onClaim:()=>void}) {
+  const pending=claimable(company,now),rank=companyRank(company),p=operations(company);
   return <section className="company-hub" aria-label="Company headquarters">
     <div className="company-treasury"><TreasureArt index={8}/><span>Company treasury<strong>{number(company.treasury)}g</strong></span><small>{number(progress(company).parts)} parts</small></div>
+    <div className="company-rank-line"><strong>{RANKS[rank-1]!.name}</strong><small>Rank {rank} · {p.reputation} reputation</small></div>
+    {pending>0&&<button className="primary-action revenue-claim" onClick={onClaim}>Collect branch revenue · {number(pending)}g</button>}
     <div className="company-nav">
+      <button type="button" className="operations-nav" onClick={()=>open('operations')}><TreasureArt index={4}/><span>Operations<small>{BRANCHES.filter(d=>p.branches[d.id].level>0).length} branches</small></span></button>
       <button type="button" onClick={()=>open('warehouse')}><TreasureArt index={10}/><span>Warehouse<small>{company.inventory.length} items</small></span></button>
       <button type="button" onClick={()=>open('market')}><TreasureArt index={9}/><span>Marketplace<small>Sell treasure</small></span></button>
       <button type="button" onClick={()=>open('company')}><TreasureArt index={11}/><span>Upgrades<small>Company power</small></span></button>
@@ -52,23 +57,24 @@ export function CargoView({quarter,company}:{quarter:QuarterState|null;company:C
   </section>;
 }
 
-export function Warehouse({company,quarter,onLock,onMarket,onEquip,onSalvage}:{company:CompanyState;quarter:QuarterState|null;onLock:(id:string)=>void;onMarket:()=>void;onEquip:(id:string|null)=>void;onSalvage:(id:string)=>void}) {
+export function Warehouse({company,quarter,onLock,onMarket,onEquip,onSalvage}:{company:CompanyState;quarter:QuarterState|null;onLock:(id:string)=>void;onMarket:()=>void;onEquip:(id:string|null,slot:number)=>void;onSalvage:(id:string)=>void}) {
   const [salvaging,setSalvaging]=useState<string|null>(null);
-  const p=progress(company);
+  const p=progress(company),slots=[p.equippedId,...operations(company).gear].slice(0,gearSlots(company));
   const [rarity,setRarity]=useState<Rarity|'all'|'locked'>('all');
   const inventory=company.inventory.filter(item=>rarity==='all'||(rarity==='locked'?item.locked:treasureDefinition(item.definitionId).rarity===rarity));
   const cargo=cargoTreasure(quarter,company);
   return <section className="company-panel">
     <div className="treasure-stats"><div><span>Warehouse</span><b>{number(company.inventory.length)} items</b></div><div><span>Estimated value</span><b>{number(treasureValue(company.inventory))}g</b></div></div>
-    <p className="field-hint">Equip one item for future shifts, sell it, or salvage it for forge parts. Locked and equipped items cannot be sold or salvaged.</p>
+    <p className="field-hint">Equip gear for future shifts. Sell or salvage the rest. Locked and equipped items are protected.</p>
     {cargo.length>0&&<p className="cargo-notice">{cargo.length} more items in transit. Reach the next checkpoint to bank them.</p>}
+    <div className="gear-slots">{slots.map((id,i)=><div key={i}><small>Slot {i+1}</small><strong>{id?treasureDefinition(company.inventory.find(item=>item.id===id)!.definitionId).name:'Empty'}</strong></div>)}{slots.length<3&&<small>More slots unlock at ranks {slots.length===1?'2 and 4':'4'}.</small>}</div>
     <div className="warehouse-tools"><label>Show <select value={rarity} onChange={event=>setRarity(event.target.value as typeof rarity)}>
       <option value="all">All treasure</option><option value="locked">Locked</option>{(['common','uncommon','rare','epic','legendary'] as const).map(r=><option key={r} value={r}>{r.charAt(0).toUpperCase()+r.slice(1)}</option>)}
     </select></label><button type="button" className="secondary-action" onClick={onMarket}>Marketplace ›</button></div>
     {inventory.length?inventory.map(item=>{
-      const equipped=p.equippedId===item.id,def=treasureDefinition(item.definitionId);
+      const slot=slots.indexOf(item.id),equipped=slot>=0,free=slots.indexOf(null),def=treasureDefinition(item.definitionId);
       return <ItemRow key={item.id} item={item} equipped={equipped} footer={salvaging===item.id?<div className="item-confirm"><strong>Salvage {def.name} for {salvageValue(item)} parts?</strong><span>It will be permanently removed from the warehouse.</span><div><button className="secondary-action" onClick={()=>setSalvaging(null)}>Cancel</button><button className="primary-action" disabled={item.locked||equipped} onClick={()=>{onSalvage(item.id);setSalvaging(null)}}>Confirm salvage</button></div></div>:undefined}>
-      {equipmentBonus(item)&&<button type="button" className="treasure-action" aria-pressed={equipped} aria-label={`${equipped?'Unequip':'Equip'} ${def.name} (${item.id})`} onClick={()=>onEquip(equipped?null:item.id)}>{equipped?'Unequip':'Equip'}</button>}
+      {equipmentBonus(item)&&<button type="button" className="treasure-action" aria-pressed={equipped} aria-label={`${equipped?'Unequip':'Equip'} ${def.name} (${item.id})`} disabled={!equipped&&free<0} onClick={()=>onEquip(equipped?null:item.id,equipped?slot:free)}>{equipped?'Unequip':'Equip'}</button>}
       <button type="button" className="treasure-action" aria-pressed={item.locked} aria-label={`${item.locked?'Unlock':'Lock'} ${def.name} (${item.id})`} onClick={()=>onLock(item.id)}>{item.locked?'Unlock':'Lock'}</button>
       <button type="button" className="treasure-action" disabled={item.locked||equipped} aria-label={`Salvage ${def.name} (${item.id})`} onClick={()=>setSalvaging(item.id)}>Salvage</button>
       </ItemRow>}):<div className="treasure-empty"><TreasureArt index={10}/><strong>{company.inventory.length?'No matching items':'Your warehouse is empty'}</strong><p>{company.inventory.length?'Change the filter to see more treasure.':'Reach a checkpoint to deliver treasure from the dungeon.'}</p></div>}
@@ -77,9 +83,9 @@ export function Warehouse({company,quarter,onLock,onMarket,onEquip,onSalvage}:{c
 
 export function Marketplace({company,onSell,onWarehouse,onCompany}:{company:CompanyState;onSell:(ids:string[])=>void;onWarehouse:()=>void;onCompany:()=>void}) {
   const [pending,setPending]=useState<string[]|null>(null);
-  const unlocked=company.inventory.filter(item=>!item.locked&&item.id!==progress(company).equippedId);
+  const unlocked=company.inventory.filter(item=>!item.locked&&!equippedIds(company).includes(item.id));
   const selected=company.inventory.filter(item=>pending?.includes(item.id));
-  const valid=!!pending&&selected.length===pending.length&&selected.every(i=>!i.locked&&i.id!==progress(company).equippedId);
+  const valid=!!pending&&selected.length===pending.length&&selected.every(i=>!i.locked&&!equippedIds(company).includes(i.id));
   return <section className="company-panel">
     <div className="market-banner"><TreasureArt index={8}/><div><strong>The Goblin Exchange</strong><p>“We buy what they left behind.”</p></div></div>
     <div className="treasure-stats"><div><span>Company gold</span><b>{number(company.treasury)}g</b></div><div><span>Available to sell</span><b>{unlocked.length} items</b></div></div>
@@ -90,18 +96,19 @@ export function Marketplace({company,onSell,onWarehouse,onCompany}:{company:Comp
       <p>{selected.length===1?treasureDefinition(selected[0]!.definitionId).name:'All selected unlocked treasure'} will leave your warehouse permanently.</p>
       <div><button type="button" className="secondary-action" onClick={()=>setPending(null)}>Cancel</button><button type="button" className="primary-action" disabled={!valid} onClick={()=>{if(valid){onSell(pending);setPending(null);}}}>Confirm sale</button></div></section>
       :<div className="warehouse-tools"><button type="button" className="secondary-action" onClick={onWarehouse}>‹ Warehouse</button><button type="button" className="primary-action" disabled={!unlocked.length} onClick={()=>setPending(unlocked.map(i=>i.id))}>Sell all · {number(treasureValue(unlocked))}g</button></div>}
-    {company.inventory.length?company.inventory.map(item=><ItemRow item={item} key={item.id} equipped={progress(company).equippedId===item.id}><button type="button" className="treasure-action" disabled={item.locked||progress(company).equippedId===item.id||!!pending} aria-label={`Sell ${treasureDefinition(item.definitionId).name} (${item.id})`} onClick={()=>setPending([item.id])}>{item.id===progress(company).equippedId?'Equipped':item.locked?'Locked':'Sell'}</button></ItemRow>):<div className="treasure-empty"><TreasureArt index={10}/><strong>Nothing to sell yet</strong><p>Recover treasure and bank it at a checkpoint.</p></div>}
+    {company.inventory.length?company.inventory.map(item=><ItemRow item={item} key={item.id} equipped={equippedIds(company).includes(item.id)}><button type="button" className="treasure-action" disabled={item.locked||equippedIds(company).includes(item.id)||!!pending} aria-label={`Sell ${treasureDefinition(item.definitionId).name} (${item.id})`} onClick={()=>setPending([item.id])}>{equippedIds(company).includes(item.id)?'Equipped':item.locked?'Locked':'Sell'}</button></ItemRow>):<div className="treasure-empty"><TreasureArt index={10}/><strong>Nothing to sell yet</strong><p>Recover treasure and bank it at a checkpoint.</p></div>}
   </section>;
 }
 
-export function CompanyUpgrades({company,onBuy,onWarehouse}:{company:CompanyState;onBuy:(id:UpgradeId)=>void;onWarehouse:()=>void}) {
+export function CompanyUpgrades({company,onBuy,onWarehouse,onResearch}:{company:CompanyState;onBuy:(id:UpgradeId)=>void;onWarehouse:()=>void;onResearch?:()=>void}) {
   const [confirm,setConfirm]=useState<UpgradeId|null>(null);
-  const p=progress(company),b=startingBonuses(company),gear=company.inventory.find(i=>i.id===p.equippedId);
+  const p=progress(company),b=startingBonuses(company),gear=company.inventory.filter(i=>equippedIds(company).includes(i.id));
   return <section className="company-panel" aria-label="Permanent company upgrades">
     <div className="treasure-stats"><div><span>Company gold</span><b>{number(company.treasury)}g</b></div><div><span>Forge parts</span><b>{number(p.parts)}</b></div></div>
     <div className="company-loadout"><strong>Next shift bonuses</strong><p>Active shifts retain their original loadout. All benefits apply when you start a new one.</p>
     <div className="loadout-stats"><span>+{b.gold} starting gold</span><span>+{b.coreHp} core HP</span><span>+{b.guardHp} defender HP</span><span>+{b.lordAttack} lord ATK</span><span>+{b.trapDamage} entry damage</span></div>
-    <p>{gear?`Equipped: ${treasureDefinition(gear.definitionId).name} · ${bonusLabel(gear)}`:'No equipment assigned.'}</p><button className="secondary-action" onClick={onWarehouse}>Manage equipment & salvage</button></div>
+    <p>{gear.length?`Equipped: ${gear.map(item=>treasureDefinition(item.definitionId).name+' · '+bonusLabel(item)).join('; ')}`:'No equipment assigned.'}</p><button className="secondary-action" onClick={onWarehouse}>Manage equipment & salvage</button></div>
+    {onResearch&&<button className="secondary-action" onClick={onResearch}>Research & development ›</button>}
     {COMPANY_UPGRADES.map(d=>{
       const level=p.levels[d.id],cost=upgradeCost(company,d.id),max=level===MAX_UPGRADE,affordable=d.currency==='gold'?company.treasury>=cost:p.parts>=cost;
       return <article className="company-upgrade" key={d.id}><TreasureArt index={d.art}/><div><strong>{d.name}</strong><p>{d.description}</p><small>Level {level}/{MAX_UPGRADE}</small><div className="upgrade-pips" aria-hidden="true">{Array.from({length:MAX_UPGRADE},(_,i)=><i key={i} className={i<level?'filled':''}/>)}</div></div><button type="button" className="treasure-action" disabled={max||!affordable} onClick={()=>setConfirm(d.id)} aria-label={`Upgrade ${d.name} for ${cost} ${d.currency}`}>{max?'Max':`${cost}${d.currency==='gold'?'g':' parts'}`}</button>

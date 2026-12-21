@@ -1,4 +1,5 @@
-import { treasureDefinition, RARITY_ORDER, type CompanyState, type CompanyProgression, type TreasureItem } from './treasure';
+import { treasureDefinition, RARITY_ORDER, equippedIds, type CompanyState, type CompanyProgression, type TreasureItem } from './treasure';
+import { gearSlots, operations, researchBonuses } from './operations';
 import type { RunBonuses } from './state';
 export type UpgradeId=keyof CompanyProgression['levels'];
 export const COMPANY_UPGRADES=[
@@ -26,26 +27,32 @@ export function equipmentBonus(item:TreasureItem):Partial<RunBonuses>|null {
   const d=treasureDefinition(item.definitionId);
   if(d.kind!=='Equipment'&&d.kind!=='Relic')return null;
   const tier=RARITY_ORDER[d.rarity]+1;
-  if(['WOOD_SHIELD','GOLD_HELM','CHAMPION_CROWN'].includes(d.id))return {coreHp:tier*3};
-  if(['SPELLBOOK','RUBY_RING','EMERALD'].includes(d.id))return {guardHp:tier};
+  if(['WOOD_SHIELD','GOLD_HELM','CHAMPION_CROWN','PAPER_BUCKLER','VAULT_PLATE','OBSIDIAN_CROWN'].includes(d.id))return {coreHp:tier*3};
+  if(['SPELLBOOK','RUBY_RING','EMERALD','RENTAL_WAND','AMETHYST_SEAL','CURSED_LEDGER','MOONSTONE'].includes(d.id))return {guardHp:tier};
   return {lordAttack:tier};
 }
 export function bonusLabel(item:TreasureItem):string {
   const b=equipmentBonus(item);if(!b)return 'Not equippable';
   return b.coreHp?`+${b.coreHp} core HP`:b.guardHp?`+${b.guardHp} defender HP`:`+${b.lordAttack} lord ATK`;
 }
-export function equipTreasure(company:CompanyState,id:string|null):CompanyState {
+export function equipTreasure(company:CompanyState,id:string|null,slot=0):CompanyState {
+  if(!Number.isInteger(slot)||slot<0||slot>=gearSlots(company))throw new Error('Equipment slot is locked.');
+  const existing=slot===0?progress(company).equippedId:operations(company).gear[slot-1];
+  if(id!==null&&id!==existing&&equippedIds(company).includes(id))throw new Error('Already equipped in another slot.');
   if(id!==null){const item=company.inventory.find(i=>i.id===id);if(!item||!equipmentBonus(item))throw new Error('That item cannot be equipped.');}
+  if(slot>0){const p=operations(company),gear=[...p.gear] as typeof p.gear;gear[slot-1]=id;return {...company,operations:{...p,gear}};}
   return {...company,progression:{...progress(company),equippedId:id}};
 }
 export function salvageValue(item:TreasureItem):number{return 1+RARITY_ORDER[treasureDefinition(item.definitionId).rarity];}
 export function salvageTreasure(company:CompanyState,id:string):CompanyState {
   const p=progress(company),item=company.inventory.find(i=>i.id===id);
-  if(!item||item.locked||id===p.equippedId)throw new Error('Locked, equipped or missing treasure cannot be salvaged.');
+  if(!item||item.locked||equippedIds(company).includes(id))throw new Error('Locked, equipped or missing treasure cannot be salvaged.');
   const parts=p.parts+salvageValue(item);if(!Number.isSafeInteger(parts))throw new Error('Parts limit reached.');
   return {...company,inventory:company.inventory.filter(i=>i.id!==id),progression:{...p,parts}};
 }
 export function startingBonuses(company:CompanyState):RunBonuses {
-  const p=progress(company),item=company.inventory.find(i=>i.id===p.equippedId),b=item?equipmentBonus(item):null;
-  return {gold:p.levels.funding*6,coreHp:p.levels.fortification*5+(b?.coreHp??0),guardHp:p.levels.training*2+(b?.guardHp??0),lordAttack:b?.lordAttack??0,trapDamage:p.levels.workshop};
+  const p=progress(company),r=researchBonuses(company);
+  const bonuses:RunBonuses={gold:p.levels.funding*6+r.gold,coreHp:p.levels.fortification*5+r.coreHp,guardHp:p.levels.training*2+r.guardHp,lordAttack:r.lordAttack,trapDamage:p.levels.workshop+r.trapDamage};
+  for(const id of equippedIds(company)){const item=company.inventory.find(i=>i.id===id);const gear=item?equipmentBonus(item):null;if(gear)for(const key of Object.keys(gear) as (keyof RunBonuses)[])bonuses[key]+=gear[key]??0;}
+  return bonuses;
 }

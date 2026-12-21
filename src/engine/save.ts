@@ -177,7 +177,7 @@ export function encodeQuarter(state: QuarterState): string {
     seed: boundedString(state.run.seed, 'Seed', MAX_SEED_LENGTH),
     journal: canonicalJournal(state.journal),
   };
-  const text = JSON.stringify(state.board?.version===3 ? { ...envelope,schemaVersion:3,mode:'expedition',bonuses:validateBonuses(state.run.companyBonuses!) } : state.board ? { ...envelope, schemaVersion: 2, mode: 'board' } : envelope);
+  const text = JSON.stringify(state.board?.version===3 ? state.run.contractTier!==undefined?{...envelope,schemaVersion:4,mode:'contract',bonuses:validateBonuses(state.run.companyBonuses!,true),tier:state.run.contractTier}:{ ...envelope,schemaVersion:3,mode:'expedition',bonuses:validateBonuses(state.run.companyBonuses!) } : state.board ? { ...envelope, schemaVersion: 2, mode: 'board' } : envelope);
   checkTextSize(text);
   return text;
 }
@@ -194,13 +194,14 @@ export function decodeQuarter(text: string): QuarterState {
   rejectDuplicateMemberNames(text);
   const envelope = record(parsed);
   const board = envelope.schemaVersion === 2 && envelope.mode === 'board';
+  const contract=envelope.schemaVersion===4&&envelope.mode==='contract';
   const expedition=envelope.schemaVersion===3&&envelope.mode==='expedition';
-  if (!board && !expedition && envelope.schemaVersion !== SCHEMA_VERSION) throw new Error('Incompatible save schema version.');
+  if (!board && !expedition && !contract && envelope.schemaVersion !== SCHEMA_VERSION) throw new Error('Incompatible save schema version.');
   if (envelope.contentVersion !== CONTENT.version) throw new Error('Incompatible save content version.');
-  exactKeys(envelope, expedition ? ['schemaVersion','contentVersion','seed','journal','mode','bonuses'] : board ? ['schemaVersion', 'contentVersion', 'seed', 'journal', 'mode'] : ['schemaVersion', 'contentVersion', 'seed', 'journal']);
+  exactKeys(envelope, contract?['schemaVersion','contentVersion','seed','journal','mode','bonuses','tier']:expedition ? ['schemaVersion','contentVersion','seed','journal','mode','bonuses'] : board ? ['schemaVersion', 'contentVersion', 'seed', 'journal', 'mode'] : ['schemaVersion', 'contentVersion', 'seed', 'journal']);
   const seed = boundedString(envelope.seed, 'Seed', MAX_SEED_LENGTH);
   const journal = canonicalJournal(envelope.journal);
-  let state = expedition ? createExpeditionQuarter(seed,validateBonuses(record(envelope.bonuses) as unknown as RunBonuses)) : board ? createBoardQuarter(seed) : createQuarter(seed);
+  let state = contract ? createExpeditionQuarter(seed,validateBonuses(record(envelope.bonuses) as unknown as RunBonuses,true),boundedInt(envelope.tier,'Contract tier',1,6)) : expedition ? createExpeditionQuarter(seed,validateBonuses(record(envelope.bonuses) as unknown as RunBonuses)) : board ? createBoardQuarter(seed) : createQuarter(seed);
   for (let i = 0; i < journal.length; i++) {
     try {
       const next = dispatchQuarter(state, journal[i]!);

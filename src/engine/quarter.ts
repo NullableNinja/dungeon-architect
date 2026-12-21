@@ -1,3 +1,4 @@
+import { CONTRACT_EVENTS } from './content';
 import { boardTiles, initialBoard, rollBoard, expeditionBoard, type BoardState, type DieSides } from './board';
 import { CONTENT } from './content';
 import { expeditionDrop, treasureDefinition } from './treasure';
@@ -217,13 +218,15 @@ function eventOptions(run: RunState, event: EventDefinition): ActionOption[] {
 function eligibleEvents(run: RunState): EventDefinition[] {
   // Decline-only offers are not meaningful random incidents. Lost Tourist remains
   // available when the roster is full because charging requires no roster space.
-  return CONTENT.events.filter(event => event.choices.some(choice =>
+  return (run.contractTier===undefined?CONTENT.events:[...CONTENT.events,...CONTRACT_EVENTS]).filter(event => event.choices.some(choice =>
     Boolean(choice.reward || choice.recruitId || choice.repair || choice.chance) && eligibleEventChoice(run, choice)));
 }
 
 function battleOffer(run: RunState, kind: 'combat' | 'elite-review' | 'champion'): QuarterOffer {
   const battleKind: BattleKind = kind === 'elite-review' ? 'elite' : kind === 'champion' ? 'champion' : 'regular';
-  const hero = generateHero(run.seed, run.incident, battleKind === 'elite');
+  const baseHero = generateHero(run.seed, run.incident, battleKind === 'elite');
+  const threat=(run.contractTier??1)-1;
+  const hero=threat?{...baseHero,level:baseHero.level+threat*2,hp:baseHero.hp+threat*(10+run.shift*2),maxHp:baseHero.maxHp+threat*(10+run.shift*2),attack:baseHero.attack+threat*2,defense:baseHero.defense+Math.floor(threat/2)}:baseHero;
   const title = kind === 'elite-review' ? 'Elite defense & checkpoint review' : kind === 'champion' ? 'Champion defense' : 'Routine defense';
   const description = kind === 'champion' ? 'Survive the champion encounter to complete the shift.'
     : 'Prepare your path and assigned roster before starting automated combat.';
@@ -300,15 +303,16 @@ export function createBoardQuarter(seed: string): QuarterState {
   return { ...createQuarter(seed), board: initialBoard() };
 }
 
-export function createExpeditionQuarter(seed:string,bonuses:RunBonuses=NO_BONUSES):QuarterState {
-  const base=createQuarter(seed),b=validateBonuses(bonuses);
-  const run={...base.run,companyBonuses:b,gold:base.run.gold+b.gold,core:{hp:base.run.core.hp+b.coreHp,maxHp:base.run.core.maxHp+b.coreHp}};
+export function createExpeditionQuarter(seed:string,bonuses:RunBonuses=NO_BONUSES,contractTier?:number):QuarterState {
+  if(contractTier!==undefined&&(!Number.isInteger(contractTier)||contractTier<1||contractTier>6))throw new Error('Invalid contract tier.');
+  const base=createQuarter(seed),b=validateBonuses(bonuses,contractTier!==undefined);
+  const run={...base.run,...(contractTier===undefined?{}:{contractTier}),companyBonuses:b,gold:base.run.gold+b.gold,core:{hp:base.run.core.hp+b.coreHp,maxHp:base.run.core.maxHp+b.coreHp}};
   return {...base,run,pending:starterOffer(run),board:expeditionBoard()};
 }
 function expeditionOffer(run:RunState,kind:OfferKind,relic=false):QuarterOffer {
   const pending=offerForKind(run,kind);
   if(!pending.hero)return pending;
-  const lootId=expeditionDrop(run.seed,run.incident,relic||kind==='champion'?'rare':kind==='elite-review'?'uncommon':'common');
+  const lootId=expeditionDrop(run.seed,run.incident,relic||kind==='champion'||(run.contractTier??1)>=4?'rare':kind==='elite-review'||(run.contractTier??1)>=2?'uncommon':'common',run.contractTier);
   const loot=treasureDefinition(lootId);
   return {...pending,lootId,title:relic?'Relic raid':pending.title,description:`${pending.description} Carrying ${loot.name} (${loot.rarity}, ${loot.price} company gold).`};
 }
@@ -342,7 +346,7 @@ function record(state: QuarterState, run: RunState, kind: OfferKind, description
 }
 
 function applyEvent(run: RunState, action: Extract<OfferAction, {type: 'event'}>): {run: RunState; description: string} {
-  const event = CONTENT.events.find(entry => entry.id === action.eventId);
+  const event = (run.contractTier===undefined?CONTENT.events:[...CONTENT.events,...CONTRACT_EVENTS]).find(entry => entry.id === action.eventId);
   const choice = event?.choices.find(entry => entry.id === action.choiceId);
   if (!event || !choice || !eligibleEventChoice(run, choice)) throw new Error('Event choice is no longer legal.');
   const cost = choice.cost ?? 0;
@@ -404,7 +408,7 @@ function choose(state: QuarterState, command: Extract<QuarterCommand, {type: 'ch
       if(state.board?.version!==3||run.gold<4)throw new Error('Cannot open the vault.');
       run={...run,gold:run.gold-4};
       const won=createRng(run.seed,`expedition:vault:${run.incident}`).nextFloat()<.65;
-      if(won)lootId=expeditionDrop(run.seed,run.incident,'rare');
+      if(won)lootId=expeditionDrop(run.seed,run.incident,'rare',run.contractTier);
       description=won?`Vault opened! Recovered ${treasureDefinition(lootId!).name}. Paid 4 run gold.`:'Vault jammed. Paid 4 run gold; no treasure recovered.';
       break;
     }

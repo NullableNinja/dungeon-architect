@@ -258,3 +258,12 @@ export function validateContent(): string[] {
   }
   return errors;
 }
+
+/** Additive contract-only incidents; legacy event draws are unchanged. */
+export const CONTRACT_EVENTS:readonly EventDefinition[]=[
+ {id:'CLAIMS_ADJUSTER',name:'Claims Adjuster',description:'A suspicious insurance goblin offers repairs or a small settlement.',choices:[{id:'repair',label:'Take repair service',cost:7,repair:10},{id:'cash',label:'Take settlement',reward:6}]},
+ {id:'SPIDER_CONVENTION',name:'Spider Convention',description:'Eight legs, zero registration fees. Hire a specialist or rent the venue.',choices:[{id:'hire',label:'Hire visiting Spider',cost:4,recruitId:'SPIDER'},{id:'host',label:'Rent venue',reward:5}]},
+ {id:'CHEST_AUCTION',name:'Unclaimed Baggage Auction',description:'Buy a suspicious chest or collect a broker’s commission.',choices:[{id:'hire',label:'Purchase Mimic',cost:7,recruitId:'MIMIC'},{id:'commission',label:'Take commission',reward:5}]},
+ {id:'HEALTH_AND_SAFETY',name:'Health & Safety Week',description:'Invest in emergency repairs, or accept a motivational poster and its budget.',choices:[{id:'repair',label:'Emergency repairs',cost:5,repair:8},{id:'poster',label:'Accept poster',reward:3}]},
+ {id:'PORTAL_EXPERIMENT',name:'Portal Experiment',description:'A researcher promises a 2-in-3 chance of profit. The other outcome is expensive.',choices:[{id:'risk',label:'Fund the experiment',chance:{numerator:2,denominator:3,winGold:14,loseGold:7,minGold:7}},{id:'pass',label:'Take consulting fee',reward:2}]},
+];

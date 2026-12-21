@@ -14,17 +14,21 @@ function Fighter({ actor, side, event, speed }: {actor: Actor; side: 'defender' 
   const attack = event?.kind === 'attack' && event.sourceId === actor.id;
   const hit = event?.kind === 'damage' && event.targetId === actor.id;
   const status = (event?.kind === 'status' || event?.kind === 'trap') && event.targetId === actor.id;
-  const active = attack || hit || status;
+  const knockout=event?.kind==='ko'&&event.targetId===actor.id;
+  const active = attack || hit || status || knockout;
+  const spell=actor.definitionId==='MAGE'||actor.definitionId==='GOBLIN_KING';
+  const poison=status&&/poison/i.test(event?.message??'');
   return <div className={`scene-fighter fighter-${side} ${actor.hp === 0 ? 'fighter-ko' : ''}`} style={{'--fx-ms':`${Math.max(105, 480 / speed)}ms`} as CSSProperties}>
     <div className="fighter-name">{actor.name}</div>
     <div className="fighter-hp"><progress aria-label={`${actor.name} HP`} max={actor.maxHp} value={actor.hp}/><b>{actor.hp}/{actor.maxHp}</b></div>
     <div className="fighter-stage">
-      <div key={active ? event?.id : 'idle'} className={`fighter-motion ${attack ? 'fighter-attack' : hit ? 'fighter-hit' : status ? 'fighter-status' : ''}`}>
-        <BattleSprite id={actor.definitionId}/>
-        {hit && <span className="fighter-slash" aria-hidden="true">✦</span>}
+      <div key={active ? event?.id : 'idle'} className={`fighter-motion ${attack ? 'fighter-attack' : hit ? 'fighter-hit' : status ? 'fighter-status' : knockout?'fighter-fall':''}`}>
+        <BattleSprite id={actor.definitionId} action={attack}/>
+        {attack&&<span className={`attack-effect ${spell?'attack-magic':actor.definitionId==='SPIDER'?'attack-venom':actor.definitionId==='MIMIC'?'attack-bite':'attack-sweep'}`} aria-hidden="true"><i/><i/><i/></span>}
+        {hit && <><span className="fighter-slash" aria-hidden="true">✦</span><span className="impact-particles" aria-hidden="true">{Array.from({length:6},(_,i)=><i key={i} style={{'--angle':`${i*60}deg`} as CSSProperties}/>)}</span></>}
       </div>
       {hit && <span key={event.id} className="fighter-damage" aria-label={`${event.amount ?? 0} damage`}>−{event.amount ?? 0}</span>}
-      {status && <span key={event.id} className="fighter-status-spark" aria-hidden="true">✧</span>}
+      {status && <span key={event.id} className={`fighter-status-spark ${poison?'poison-spark':'status-ring'}`} aria-hidden="true">✧</span>}
       {actor.hp === 0 && <span className="fighter-ko-label">KO</span>}
     </div>
   </div>;
@@ -55,13 +59,16 @@ export function BattleScene({run, battle, paused, speed, onPause, onSpeed, onCon
     </div>
     <div className="battle-stage-caption"><strong>{roomName}</strong><span>{className} · {personality} · Lv. {hero.level}</span></div>
     {!settled&&lootPreview}
-    <div className={`battle-theater ${lord?'theater-core':''} ${settled?'theater-settled':''}`} aria-label={roomName}>
+    <div className={`battle-theater ${lord?'theater-core':''} ${settled?'theater-settled':''} ${paused?'theater-paused':''}`} aria-label={roomName}>
       {art >= 0 && art <= 3 && <div key={room?.id} className="theater-scenery" aria-hidden="true"><img src={roomScenes} alt="" style={{left:art%2 ? '-100%' : '0',top:art>=2 ? '-112%' : '0'}}/></div>}
       {art < 0 && <div className="theater-stone" aria-hidden="true"><i/><i/><i/><i/><span>◆</span></div>}
       <div className="theater-floor" aria-hidden="true"/>
+      {event?.kind==='entry'&&<span key={event.id} className="room-entry-flash" aria-hidden="true"/>}
+      {event?.kind==='damage'&&event.targetId===CONTENT.lord.id&&<span key={event.id} className="core-crack-flash" aria-hidden="true"/>}
       <div className="arena-team">
         {defenders.length ? defenders.map(actor => <Fighter actor={actor} side="defender" event={event} speed={speed} key={actor.id}/>) :
-          <div className="empty-defense"><BattleSprite id={room?.definitionId === 'SPIKE_CORRIDOR' || trap ? 'TRAP' : 'EMPTY'}/><span>{trap?.name ?? (room?.definitionId==='SPIKE_CORRIDOR'?'Spike trap':room?'No stationed defenders':'Entrance')}</span></div>}
+          <div className="empty-defense"><BattleSprite id={room?.definitionId === 'SPIKE_CORRIDOR' || trap ? 'TRAP' : 'EMPTY'} action={event?.kind==='trap'}/>
+          {event?.kind==='trap'&&<span key={event.id} className="trap-burst" aria-hidden="true">✹</span>}<span>{trap?.name ?? (room?.definitionId==='SPIKE_CORRIDOR'?'Spike trap':room?'No stationed defenders':'Entrance')}</span></div>}
       </div>
       <div className="arena-versus" aria-hidden="true">⚔</div>
       <div className="arena-hero"><Fighter actor={heroActor} side="hero" event={event} speed={speed}/></div>

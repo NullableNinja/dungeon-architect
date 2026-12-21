@@ -6,6 +6,8 @@ import { createExpeditionQuarter, dispatchQuarter, type QuarterCommand, type Qua
 import { loadCompany, saveCompany, resetCompany } from './engine/companySave';
 import { bankTreasure, cargoTreasure, emptyCompany, nextCompanyRun, recoveredTreasure, sellTreasure, toggleTreasureLock, type CompanyState } from './engine/treasure';
 import { CompanyHub, Warehouse, Marketplace, CargoView, LootReveal, TreasureArt, CompanyUpgrades, CarriedLoot } from './CompanyUI';
+import { OperationsPanel, ResearchPanel, ContractPicker, useCompanyClock } from './OperationsUI';
+import { ensureOperations, awardOperations, claimAll, claimBranch, startBranch, levelBranch, hireManager, buyResearch, operations, companyRank, contractUnlocked, CONTRACTS } from './engine/operations';
 import { type DieSides } from './engine/board';
 import { buyUpgrade,equipTreasure,salvageTreasure,startingBonuses } from './engine/progression';
 import { monsterStats, lordAttack, entryDamage, poisonDamage } from './engine/modifiers';
@@ -40,7 +42,7 @@ const initialState: GameState = {
 function loadGame(): GameState {
   try {
     const saved = loadCompany(window.localStorage);
-    if (saved.status === 'ok') return { ...initialState, quarter: saved.quarter, company: saved.company, persistedText: saved.raw, revision: saved.migrated ? 1 : 0 };
+    if (saved.status === 'ok') return { ...initialState, quarter: saved.quarter, company: ensureOperations(saved.company), persistedText: saved.raw, revision: saved.migrated || !saved.company.operations ? 1 : 0 };
     if (saved.status === 'error') return { ...initialState, recovery: saved.message };
     return initialState;
   } catch (cause) {
@@ -53,8 +55,10 @@ function transition(game: GameState, command: QuarterCommand): GameState {
   if (!game.quarter || game.view !== 'run') return game;
   try {
     const quarter = dispatchQuarter(game.quarter, command);
+    const company=ensureOperations(game.company),banked=bankTreasure(company,quarter);
+    const credited=awardOperations(banked,company.bankedThrough,banked.bankedThrough,quarter.run.contractTier??1,quarter.outcome==='victory');
     return {
-      ...game, quarter, company: bankTreasure(game.company, quarter), revision: game.revision + 1, error: null,
+      ...game, quarter, company: credited, revision: game.revision + 1, error: null,
       paused: command.type === 'start-battle' ? false : quarter.stage !== 'combat' || game.paused,
     };
   } catch (cause) {
@@ -460,14 +464,17 @@ export default function App() {
   const [seedInput, setSeedInput] = useState('');
   const [game, setGame] = useState<GameState>(loadGame);
   const saveBaseline = useRef(game.persistedText);
-  const [homePanel, setHomePanel] = useState<'warehouse' | 'market' | 'company' | null>(null)
+  const [homePanel, setHomePanel] = useState<'warehouse' | 'market' | 'company' | 'operations' | 'research' | null>(null)
   const [dieSides,setDieSides]=useState<DieSides>(6);
+  const [autoRoll,setAutoRoll]=useState(false);
+  const [contractTier,setContractTier]=useState(1);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveRetry, setSaveRetry] = useState(0);
   const [moving, setMovingState] = useState(false);
   const setMoving = useCallback((value: boolean)=>setMovingState(value), []);
   const [sheet, setSheet] = useState<'choices' | 'dungeon' | 'journal' | 'menu' | 'results' | 'battle' | 'incident-result' | 'cargo' | null>(null);
   const { quarter, company, view, paused, speed, error, recovery, savingDisabled, revision, playbackVersion } = game;
+  const now=useCompanyClock(view==='home');
   const run = quarter?.run;
   const stage = quarter?.stage;
   const battle = quarter?.battle ?? null;
@@ -523,6 +530,16 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [view, stage, paused, speed, battle, incident, quarter, revision, playbackVersion]);
 
+  useEffect(()=>{
+    if(!autoRoll||view!=='run'||(stage!=='roll'&&stage!=='review')||moving||sheet||!quarter||error)return;
+    const timer=window.setTimeout(()=>{
+      if(stage==='roll')setMoving(true);
+      setGame(current=>current.quarter===quarter&&current.view==='run'&&current.quarter.stage===stage
+        ?transition(current,stage==='review'?{type:'next',incident:quarter.run.incident}:quarter.board?.version===3?{type:'roll-tactic',sides:dieSides,incident:quarter.run.incident}:{type:'roll',incident:quarter.run.incident}):current);
+    },stage==='review'?1600:1100);
+    return()=>window.clearTimeout(timer);
+  },[autoRoll,view,stage,moving,sheet,quarter,dieSides,error,setMoving]);
+
   function togglePlayback() {
     setGame(current => current.quarter?.stage === 'combat' ? {...current, paused:!current.paused, playbackVersion:current.playbackVersion+1}:current);
   }
@@ -551,10 +568,11 @@ export default function App() {
     try {
       setMoving(false);
       setHomePanel(null);
-      const nextQuarter = createExpeditionQuarter(seed,startingBonuses(company));
+      if(!contractUnlocked(company,contractTier))throw new Error('This contract is locked.');
+      const nextQuarter = createExpeditionQuarter(seed,startingBonuses(company),contractTier);
       setDieSides(6);
       setGame((current) => ({
-        ...initialState, company: nextCompanyRun(current.company), quarter: nextQuarter, view: 'run', paused: true, speed: 1,
+        ...initialState, company: nextCompanyRun(ensureOperations(current.company)), quarter: nextQuarter, view: 'run', paused: true, speed: 1,
         savingDisabled: withoutSaving, revision: current.revision + 1, playbackVersion: current.playbackVersion + 1,
       }));
       setSeedInput(nextQuarter.run.seed);
@@ -593,7 +611,7 @@ export default function App() {
     if (!window.confirm('Reset the unreadable company and shift? Warehouse and treasury will be lost. This cannot be undone.')) return;
     try {
       saveBaseline.current = resetCompany(window.localStorage);
-      setGame(initialState);
+      setGame(initialState);setContractTier(1);setAutoRoll(false);
       setSaveError(null);
     } catch (cause) {
       setSaveError(errorMessage(cause));
@@ -603,14 +621,14 @@ export default function App() {
   function retryLoad() {
     const loaded = loadGame();
     saveBaseline.current = loaded.persistedText;
-    setGame(loaded);
+    setGame(loaded);setContractTier(1);
     setSaveError(null);
   }
 
   function mutateCompany(action: (company: CompanyState) => CompanyState) {
     setGame(current => {
       if (current.view !== 'home' || current.recovery) return current;
-      try { return {...current, company:action(current.company), revision:current.revision+1,error:null}; }
+      try { return {...current, company:action(ensureOperations(current.company)), revision:current.revision+1,error:null}; }
       catch(cause) { return {...current,error:errorMessage(cause)}; }
     });
   }
@@ -621,7 +639,10 @@ export default function App() {
   const currentLoot = recovered.filter(item=>item.incident===run?.incident);
   const bankedNow = completedIncident===company.bankedThrough && completedIncident===run?.incident ?
     recovered.filter(item=>item.incident<=company.bankedThrough && item.incident>Math.floor((company.bankedThrough-1)/CONTENT.rules.incidentsPerShift)*CONTENT.rules.incidentsPerShift) : [];
-  const loot = <LootReveal items={currentLoot} bankedThrough={company.bankedThrough} bankedNow={bankedNow}/>;
+  const operationsReceipt=run?.contractTier!==undefined&&completedIncident===run.incident&&completedIncident===company.bankedThrough&&company.bankedThrough>0
+    ?{salary:(completedIncident-(Math.floor((completedIncident-1)/CONTENT.rules.incidentsPerShift)*CONTENT.rules.incidentsPerShift))*run.contractTier+(quarter?.outcome==='victory'?15*run.contractTier:0),
+      reputation:(completedIncident-(Math.floor((completedIncident-1)/CONTENT.rules.incidentsPerShift)*CONTENT.rules.incidentsPerShift))*run.contractTier+(quarter?.outcome==='victory'?10*run.contractTier:0)}:null;
+  const loot = <><LootReveal items={currentLoot} bankedThrough={company.bankedThrough} bankedNow={bankedNow}/>{operationsReceipt&&<div className="bank-receipt" role="status">Company checkpoint: +{operationsReceipt.salary}g salary · +{operationsReceipt.reputation} reputation</div>}</>;
   const snapshot = battle ? snapshotAt(battle) : undefined;
   const hero = battle?.hero ?? quarter?.pending?.hero;
   const path = run ? pathRooms(run) : [];
@@ -678,6 +699,7 @@ export default function App() {
               </div>
             )}
             <form className="start-form" onSubmit={handlePlay}>
+              <ContractPicker company={company} tier={contractTier} onChange={setContractTier}/>
               <button type="submit" className={quarter ? 'secondary-action new-quarter' : 'primary-action home-play'} disabled={!!recovery}>
                 {quarter ? 'New shift' : '▶  Start shift'}
               </button>
@@ -694,14 +716,14 @@ export default function App() {
                 {seedInput && <button type="button" className="secondary-action" onClick={() => {setSeedInput(''); seedField.current?.focus();}}>Clear seed</button>}
               </details>
             </form>
-            {!recovery && <CompanyHub company={company} open={setHomePanel}/>}
-            <div className="home-footnote">24-space expedition · 15 incidents per shift · Local save</div>
+            {!recovery && <CompanyHub company={company} open={setHomePanel} now={now} onClaim={()=>mutateCompany(c=>claimAll(c,Date.now()))}/>}
+            <div className="home-footnote">v0.2 · 24 spaces · 15 incidents per shift</div>
             {error && <p className="error-message" role="alert">{error}</p>}
           </div>
-          {homePanel && !recovery && <MobileSheet key={homePanel} variant="company" title={homePanel==='warehouse'?'Warehouse':homePanel==='company'?'Company upgrades':'Marketplace'} onClose={()=>setHomePanel(null)}>
+          {homePanel && !recovery && <MobileSheet key={homePanel} variant="company" title={homePanel==='warehouse'?'Warehouse':homePanel==='company'?'Company upgrades':homePanel==='operations'?'Operations':homePanel==='research'?'Research & development':'Marketplace'} onClose={()=>setHomePanel(null)}>
             {storageNotice}
             {error && <p className="error-message" role="alert">{error}</p>}
-            {homePanel==='warehouse' ? <Warehouse company={company} quarter={quarter} onLock={id=>mutateCompany(c=>toggleTreasureLock(c,id))} onMarket={()=>setHomePanel('market')} onEquip={id=>mutateCompany(c=>equipTreasure(c,id))} onSalvage={id=>mutateCompany(c=>salvageTreasure(c,id))}/> : homePanel==='company'?<CompanyUpgrades company={company} onBuy={id=>mutateCompany(c=>buyUpgrade(c,id))} onWarehouse={()=>setHomePanel('warehouse')}/>:<Marketplace company={company} onSell={ids=>mutateCompany(c=>sellTreasure(c,ids))} onWarehouse={()=>setHomePanel('warehouse')} onCompany={()=>setHomePanel('company')}/>}
+            {homePanel==='warehouse' ? <Warehouse company={company} quarter={quarter} onLock={id=>mutateCompany(c=>toggleTreasureLock(c,id))} onMarket={()=>setHomePanel('market')} onEquip={(id,slot)=>mutateCompany(c=>equipTreasure(c,id,slot))} onSalvage={id=>mutateCompany(c=>salvageTreasure(c,id))}/> : homePanel==='company'?<CompanyUpgrades company={company} onBuy={id=>mutateCompany(c=>buyUpgrade(c,id))} onWarehouse={()=>setHomePanel('warehouse')} onResearch={()=>setHomePanel('research')}/>:homePanel==='operations'?<OperationsPanel company={company} onAction={(id,action)=>{const t=Date.now();mutateCompany(c=>action==='start'?startBranch(c,id,t):action==='claim'?claimBranch(c,id,t):action==='level'?levelBranch(c,id,t):hireManager(c,id,t))}} onClaimAll={()=>mutateCompany(c=>claimAll(c,Date.now()))} onResearch={()=>setHomePanel('research')}/>:homePanel==='research'?<ResearchPanel company={company} onBuy={id=>mutateCompany(c=>buyResearch(c,id))}/>:<Marketplace company={company} onSell={ids=>mutateCompany(c=>sellTreasure(c,ids))} onWarehouse={()=>setHomePanel('warehouse')} onCompany={()=>setHomePanel('company')}/>}
           </MobileSheet>}
         </section>
       ) : (
@@ -740,6 +762,7 @@ export default function App() {
               ) : null}
             {stage==='ready'&&pending?.lootId&&<CarriedLoot id={pending.lootId} champion={pending.kind==='champion'}/>}
             <div className="app-primary-controls">
+              {(stage==='roll'||stage==='review')&&!moving&&<button type="button" className="auto-roll-toggle" aria-pressed={autoRoll} onClick={()=>setAutoRoll(v=>!v)}>Auto-roll {autoRoll?'ON':'OFF'}</button>}
               {moving ? <button className="roll-button" disabled type="button">Rolling…</button>
                 : stage === 'roll' ? <button className="roll-button" onClick={rollDice} type="button"><span aria-hidden="true">✦</span> {quarter.board?.version===3?`Roll D${dieSides}`:'Roll dice'} <span aria-hidden="true">✦</span></button>
                 : stage === 'starter' || stage === 'choice' ? <button className="primary-action" onClick={() => setSheet('choices')} type="button">{stage === 'starter' ? 'Choose your first room' : 'View choices'}</button>
@@ -778,7 +801,7 @@ export default function App() {
             {sheet === 'menu' && <>
               <div className="run-information">
                 <h3>Phase {run.shift}/{totalShifts}</h3>
-                <p>Seed: <code>{run.seed}</code></p>
+                <p>Contract: {CONTRACTS[(run.contractTier??1)-1]!.name}</p><p>Company rank {companyRank(company)} · {operations(company).reputation} reputation</p><p>Seed: <code>{run.seed}</code></p><button className="secondary-action" aria-pressed={autoRoll} onClick={()=>setAutoRoll(v=>!v)}>Auto-roll {autoRoll?'ON':'OFF'}</button>
                 {run.companyBonuses&&<p>Shift bonuses: +{run.companyBonuses.gold} initial gold, +{run.companyBonuses.coreHp} core HP, +{run.companyBonuses.guardHp} defender HP, +{run.companyBonuses.lordAttack} lord ATK, +{run.companyBonuses.trapDamage} entry damage.</p>}
                 <p>{savingDisabled || saveError ? 'Progress may not be saved.' : 'Progress is saved locally.'}</p>
               </div>

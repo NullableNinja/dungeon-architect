@@ -7,6 +7,7 @@ import './mobile.css';
 import './encounter.css';
 import './treasure.css';
 import './expedition.css';
+import './operations.css';
 
 const root = document.getElementById('root');
 

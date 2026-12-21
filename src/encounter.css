@@ -72,3 +72,32 @@
 @media(prefers-reduced-motion:reduce){.scene-dialog,.scene-dialog *{animation:none!important;transition:none!important}.fighter-damage{opacity:1;transform:translateX(-50%)}}
 
 .battle-settlement{position:relative;overflow:hidden}.receipt-confetti{z-index:1;pointer-events:none}.settlement-title,.settlement-metrics,.battle-settlement>.primary-action{position:relative;z-index:2}.receipt-confetti i{left:calc(8% + var(--piece)*7.5%)}
+
+/* v0.2: action pose + distinct consumed-event effects. */
+.attack-effect{position:absolute;z-index:3;left:55%;top:34%;width:72%;height:62%;pointer-events:none;transform-origin:0 50%;animation:attack-effect-pop var(--fx-ms) ease-out both}
+.fighter-hero .attack-effect{left:-28%;transform-origin:100% 50%}
+.attack-effect i{position:absolute;display:block;pointer-events:none}
+.attack-sweep i{width:90%;height:35%;border-top:4px solid #ffe5a2;border-radius:50%;filter:drop-shadow(0 0 4px #ff8d37);transform:rotate(-30deg)}
+.attack-sweep i:nth-child(2){top:25%;transform:rotate(-16deg);opacity:.7}.attack-sweep i:nth-child(3){top:50%;transform:rotate(7deg);opacity:.45}
+.fighter-hero .attack-sweep{scale:-1 1}
+.attack-magic i{width:17%;aspect-ratio:1;top:12%;background:#fff0f7;border:3px solid #c77cff;box-shadow:0 0 12px 4px #c26ff5;border-radius:50%;animation:spell-fly var(--fx-ms) ease-out both}
+.attack-magic i:nth-child(2){top:44%;animation-delay:30ms}.attack-magic i:nth-child(3){top:68%;animation-delay:60ms}
+.fighter-hero .attack-magic{scale:-1 1}
+.attack-venom i{width:14%;height:22%;background:#bde879;border-radius:60% 20% 60% 60%;box-shadow:0 0 8px #72c65b;animation:spell-fly var(--fx-ms) ease-out both}.attack-venom i:nth-child(2){top:28%}.attack-venom i:nth-child(3){top:55%}
+.attack-bite i{height:30%;width:38%;border-bottom:5px solid #fef0bb;transform:rotate(35deg);border-radius:4px}.attack-bite i:nth-child(2){left:25%;transform:rotate(-30deg)}.attack-bite i:nth-child(3){left:50%;transform:rotate(15deg)}
+.impact-particles{position:absolute;top:48%;left:50%;z-index:4;width:0;height:0;pointer-events:none}.impact-particles i{position:absolute;width:6px;height:9px;border-radius:1px;background:#ffdb91;box-shadow:0 0 4px #fd8737;animation:impact-fragment var(--fx-ms) ease-out both;rotate:var(--angle)}
+.poison-spark{color:#b0ed72;text-shadow:0 0 15px #69ae3c;filter:drop-shadow(0 0 4px #527b33)}
+.status-ring{border:3px dashed #d3baf4;border-radius:50%;width:54%;aspect-ratio:1;display:grid;place-items:center;color:#e4caff;text-shadow:0 0 9px #9767cb}
+.trap-burst{position:absolute;z-index:4;bottom:35%;left:28%;font-size:3.6rem;color:#ffd16e;text-shadow:0 0 12px #c96534;animation:trap-strike .35s ease-out both}
+.room-entry-flash,.core-crack-flash{position:absolute;inset:0;pointer-events:none;z-index:5;animation:theater-flash .42s ease-out both;background:radial-gradient(ellipse,transparent 35%,#e4b96c99)}
+.core-crack-flash{background:radial-gradient(ellipse,transparent 30%,#c94d50aa)}
+.fighter-motion.fighter-fall{animation:paper-fall var(--fx-ms) ease-out both}.fighter-ko-label{animation:ko-stamp .35s cubic-bezier(.15,.9,.35,1.3) both}
+.theater-paused *{animation-play-state:paused!important}
+@keyframes attack-effect-pop{0%{opacity:0;scale:.4}30%{opacity:1;scale:1.15}100%{opacity:0;scale:1.4}}
+@keyframes spell-fly{0%{translate:0 0;opacity:1}100%{translate:70px 0;opacity:0}}
+@keyframes impact-fragment{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-42px) scale(.3)}}
+@keyframes trap-strike{0%{opacity:0;transform:translateY(18px) scale(.4)}40%{opacity:1;transform:translateY(-8px) scale(1.2)}100%{opacity:0;transform:translateY(-20px) scale(.85)}}
+@keyframes theater-flash{0%{opacity:.9}100%{opacity:0}}
+@keyframes paper-fall{0%{transform:rotate(0)}100%{transform:rotate(-12deg) translateY(9px)}}
+@keyframes ko-stamp{0%{opacity:0;transform:translateX(-50%) rotate(-20deg) scale(1.8)}100%{opacity:1;transform:translateX(-50%) rotate(-10deg) scale(1)}}
+@media(prefers-reduced-motion:reduce){.attack-effect,.impact-particles,.trap-burst,.room-entry-flash,.core-crack-flash{display:none}}
