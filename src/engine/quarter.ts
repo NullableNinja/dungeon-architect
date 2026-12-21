@@ -1,3 +1,4 @@
+import { campaignPower, campaignThreat, validateCampaignSnapshot, validateSpecialty, type CampaignSnapshot, type RoomSpecialty } from './campaignRules';
 import { CONTRACT_EVENTS, COMPANY_EVENTS, contentFor } from './content';
 import { DOCTRINES, DOCTRINE_DRAFTS, REGIONS, cacheGold, roomPrice, recruitPrice, validateShiftPlan, type ShiftPlan, type DoctrineId } from './shiftPlan';
 import { boardTiles, initialBoard, rollBoard, expeditionBoard, type BoardState, type DieSides } from './board';
@@ -6,7 +7,7 @@ import { expeditionDrop, treasureDefinition } from './treasure';
 import { beginBattle, advanceBattle, type BattleKind, type BattleSession } from './combat';
 import {
   applyUpgrade, assignMonster, attachSupport, buildRoom, chooseStarter,
-  installTrap, moveRoom, recruitAtCost, removeRoom,
+  installTrap, moveRoom, recruitAtCost, removeRoom, directBuild, renovateRoom,
 } from './layout';
 import { eligibleUpgrade, entryDamage, monsterStats, poisonDamage, trapCost } from './modifiers';
 import { createRng } from './rng';
@@ -57,6 +58,8 @@ export type QuarterCommand = { incident: number } & (
   | { type: 'move'; roomId: string; direction: -1 | 1 }
   | { type: 'remove'; roomId: string }
   | { type: 'attach'; supportId: string; pathId: string }
+  | { type: 'build-room'; definitionId:string; attachedPathId:string|null }
+  | { type: 'renovate'; roomId:string; specialty:RoomSpecialty }
   | { type: 'abandon' }
 );
 
@@ -231,7 +234,8 @@ function battleOffer(run: RunState, kind: 'combat' | 'elite-review' | 'champion'
   const battleKind: BattleKind = kind === 'elite-review' ? 'elite' : kind === 'champion' ? 'champion' : 'regular';
   const baseHero = generateHero(run.seed, run.incident, battleKind === 'elite',run.shiftPlan);
   const threat=(run.contractTier??1)-1;
-  const hero=threat?{...baseHero,level:baseHero.level+threat*2,hp:baseHero.hp+threat*(10+run.shift*2),maxHp:baseHero.maxHp+threat*(10+run.shift*2),attack:baseHero.attack+threat*2,defense:baseHero.defense+Math.floor(threat/2)}:baseHero;
+  let hero=threat?{...baseHero,level:baseHero.level+threat*2,hp:baseHero.hp+threat*(10+run.shift*2),maxHp:baseHero.maxHp+threat*(10+run.shift*2),attack:baseHero.attack+threat*2,defense:baseHero.defense+Math.floor(threat/2)}:baseHero;
+  if(run.campaign){const t=campaignThreat(run.campaign,run.incident);hero={...hero,level:hero.level+t,hp:hero.hp+t*5,maxHp:hero.maxHp+t*5,attack:hero.attack+t*2,defense:hero.defense+Math.floor(t/4)};}
   const title = kind === 'elite-review' ? 'Elite defense & checkpoint review' : kind === 'champion' ? 'Champion defense' : 'Routine defense';
   const description = kind === 'champion' ? 'Survive the champion encounter to complete the shift.'
     : 'Prepare your path and assigned roster before starting automated combat.';
@@ -308,6 +312,7 @@ function doctrineOffer(run:RunState):QuarterOffer {
   return offer(run,'doctrine','Dungeon doctrine — strategy card','Choose a temporary operational doctrine for this shift. It takes effect immediately, then you roll as usual.',choices.map(d=>option('doctrine:'+d.id,d.name,d.tag+' · '+d.description,0,{type:'doctrine',doctrineId:d.id})));
 }
 function openIncident(state: QuarterState, run: RunState): QuarterState {
+  if(state.board?.route&&(run.incident===6||run.incident===11))state={...state,board:{...state.board,route:{...state.board.route,phase:run.shift}}};
   if(run.shiftPlan&&DOCTRINE_DRAFTS.some(n=>n===run.incident))return {...state,run,pending:doctrineOffer(run),battle:null,stage:'choice'};
   if (state.board) return { ...state, run, pending: null, battle: null, stage: 'roll' };
   const pending = incidentOffer(run);
@@ -333,14 +338,15 @@ export function createExpeditionQuarter(seed:string,bonuses:RunBonuses=NO_BONUSE
   return {...base,run,pending:starterOffer(run),board:expeditionBoard()};
 }
 /** Version five is additive: old board and contract constructors keep their exact rules. */
-export function createCompanyShift(seed:string,bonuses:RunBonuses,tier:number,plan:ShiftPlan):QuarterState {
+export function createCompanyShift(seed:string,bonuses:RunBonuses,tier:number,plan:ShiftPlan,campaign?:CampaignSnapshot):QuarterState {
   const validated=validateShiftPlan(plan),base=createExpeditionQuarter(seed,bonuses,tier);
   const run:RunState={...base.run,shiftPlan:validated,doctrineIds:[]};
+  if(campaign){run.campaign=validateCampaignSnapshot(campaign);const p=campaignPower(campaign);run.gold+=p.gold;run.core={hp:run.core.hp+p.coreHp,maxHp:run.core.maxHp+p.coreHp};}
   const themed:Record<ShiftPlan['region'],string>={basement:'GOBLIN_BARRACKS',sewer:'SLIME_DRAIN',crypt:'BONE_OFFICE',foundry:'GAUNTLET',tower:'HAUNTED_HALL',portal:'VAULT_DESK'};
   const primary=themed[validated.region];
   const pathChoices=contentFor(run).rooms.filter(r=>r.kind==='path'&&r.id!==primary).map(r=>r.id);
   run.roomOffer=[primary,...sample(run,'company-starter:'+validated.region,pathChoices,2)];
-  return {...base,run,pending:starterOffer(run),board:expeditionBoard(validated.region)};
+  return {...base,run,pending:starterOffer(run),board:{...expeditionBoard(validated.region),...(campaign?{route:{seed,stage:campaign.startStage}}:{})}};
 }
 function expeditionOffer(run:RunState,kind:OfferKind,relic=false):QuarterOffer {
   const pending=offerForKind(run,kind);
@@ -526,6 +532,8 @@ function canonicalCommand(command: QuarterCommand): QuarterCommand {
       if (command.direction !== -1 && command.direction !== 1) throw new Error('Invalid move direction.');
       return { incident, type, roomId: id(command.roomId), direction: command.direction };
     }
+    case 'build-room': keys('definitionId','attachedPathId');return {incident,type,definitionId:id(command.definitionId),attachedPathId:command.attachedPathId===null?null:id(command.attachedPathId)};
+    case 'renovate': keys('roomId','specialty');return {incident,type,roomId:id(command.roomId),specialty:validateSpecialty(command.specialty)};
     case 'remove': keys('roomId'); return { incident, type, roomId: id(command.roomId) };
     case 'attach': keys('supportId', 'pathId'); return { incident, type, supportId: id(command.supportId), pathId: id(command.pathId) };
     default: throw new Error('Unknown shift command.');
@@ -569,6 +577,8 @@ export function dispatchQuarter(state: QuarterState, input: QuarterCommand): Qua
         throw new Error('Support is already attached to that room.');
       }
       next = { ...state, run: attachSupport(state.run, command.supportId, command.pathId) }; break;
+    case 'build-room': requireFreeEdit(state);next={...state,run:directBuild(state.run,command.definitionId,command.attachedPathId??undefined)};break;
+    case 'renovate': requireFreeEdit(state);next={...state,run:renovateRoom(state.run,command.roomId,command.specialty)};break;
     case 'abandon':
       // No unresolved combat grants a partial payout. History tracks completed incidents only.
       next = { ...state, run: state.run.phase === 'combat' ? planning(state.run) : state.run,

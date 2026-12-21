@@ -22,7 +22,9 @@ Original starter package imported to NullableNinja/dungeon-architect by Tommy’
 
 **Prior v0.2 playtest:** [Company operations & contracts](docs/16_V02_COMPANY_OPERATIONS.md) — six branches, managers, offline claims, company ranks, expanded research, difficulty contracts, 26 loot definitions, 10 events, extra gear slots and opt-in auto-roll. Prior saves remain readable.
 
-**v0.3 candidate:** [Strategic shifts and company depth](docs/18_V03_CANDIDATE_CONTRACT.md) — six regions, doctrine drafts, staff and promotions, regional missions, museum, departure kits, large original art and motion expansion. 169 tests pass; Tommy acceptance not yet earned.
+**v0.3 candidate:** [Strategic shifts and company depth](docs/18_V03_CANDIDATE_CONTRACT.md) — six regions, doctrine drafts, staff and promotions, regional missions, museum, departure kits, large original art and motion expansion. 169 tests passed in candidate.1; Tommy acceptance not yet earned.
+
+**v0.3 candidate.2 (current development):** [Campaign and mobile cohesion](docs/19_CAMPAIGN_MOBILE_EXPERIENCE.md) — every current owner feedback point, persistent stages/XP/prestige, expanding dungeon, room specialties, full-screen HQ navigation, follow-camera route remix, event tracks, dice movement and fast combat polish. 173 tests pass; live/phone/balance/owner approval pending.
 
 ## Read in this order
 

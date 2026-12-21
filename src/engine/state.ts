@@ -1,3 +1,4 @@
+import type { CampaignSnapshot, RoomSpecialty } from './campaignRules';
 import { CONTENT, contentFor } from './content';
 import type { ShiftPlan, DoctrineId } from './shiftPlan';
 import { createRng, type SeededRng } from './rng';
@@ -7,6 +8,7 @@ export interface RoomInstance {
   definitionId: string;
   occupantIds: string[];
   trapId?: string;
+  renovation?:{kind:RoomSpecialty;level:number};
   attachedPathId?: string;
 }
 
@@ -28,6 +30,7 @@ export function validateBonuses(b:RunBonuses,extended=false):RunBonuses {
 }
 export interface RunState {
   companyBonuses?:RunBonuses;
+  campaign?:CampaignSnapshot;
   /** Immutable version-five-only shift configuration. */
   shiftPlan?:ShiftPlan;
   doctrineIds?:DoctrineId[];

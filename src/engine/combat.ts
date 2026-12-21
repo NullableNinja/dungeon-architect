@@ -62,6 +62,7 @@ function battleId(run: RunState, hero: Hero, kind: BattleKind): string {
     kind, run.upgradeIds ?? [],
     ...(run.companyBonuses ? [run.companyBonuses] : []),
     ...(run.shiftPlan ? [run.shiftPlan,run.doctrineIds??[]] : []),
+    ...(run.campaign?[run.campaign,run.rooms.map(r=>r.renovation??null)]:[]),
   ]);
 }
 
@@ -245,6 +246,7 @@ function simulateBattle(run: RunState, inputHero: Hero, kind: BattleKind): Battl
     if(plan?.order==='aggressive'){attack++;modifiers.push('Standing order: Aggressive +1 adventurer ATK');}
     if(doctrine('hazard')){attack++;modifiers.push('Doctrine: Unregulated Hazards +1 adventurer ATK');}
     let amount = Math.max(1, attack - Math.max(0, defense - penetration));
+    if(currentRoom?.renovation?.kind==='barricade'&&targetId!==CONTENT.lord.id){const blocked=Math.min(amount,currentRoom.renovation.level*2);amount-=blocked;modifiers.push('Barricades -'+blocked+' damage');}
     if(plan&&currentRoom&&targetId!==CONTENT.lord.id&&currentRoom.occupantIds.some(other=>other!==targetId&&roster.get(other)?.id==='WARDEN'&&monsterHp[other]!>0)){
       const blocked=Math.min(amount,2);amount-=blocked;modifiers.push('Stone Warden shielding -'+blocked+' damage');emit('status','Stone Warden shields a coworker from '+blocked+' damage.',{sourceId:currentRoom.id,targetId,amount:blocked});
     }
@@ -280,6 +282,7 @@ function simulateBattle(run: RunState, inputHero: Hero, kind: BattleKind): Battl
       if(currentRoom?.definitionId==='VAULT_DESK'&&member.id==='MIMIC'&&firstAttack){attack+=2;modifiers.push('Vault Desk synergy +2 ATK');}
       if(currentRoom?.definitionId==='HAUNTED_HALL'&&member.id==='GHOST'){bypass+=2;modifiers.push('Haunted Hall synergy -2 enemy DEF');}
     }
+    if(currentRoom?.renovation?.kind==='training'){attack+=currentRoom.renovation.level*2;modifiers.push('Training hall +'+(currentRoom.renovation.level*2)+' ATK');}
     const amount = Math.max(1, attack - Math.max(0,hero.defense-bypass));
     const reason = modifiers.length ? modifiers.join('; ') : 'normal attack';
     emit('attack', `${member.name} attacks ${hero.name} (${reason}).`, { sourceId: memberId, targetId: hero.id, amount });
@@ -309,9 +312,11 @@ function simulateBattle(run: RunState, inputHero: Hero, kind: BattleKind): Battl
       { sourceId: hero.id });
   }
 
-  let outcome: BattleSession['outcome'] | undefined;
+  let outcome: BattleSession['outcome'] | undefined;let officeGold=0;
   for (const [roomIndex,room] of paths.entries()) {
     enterRoom(room.id, room.definition.name);
+    if(room.renovation?.kind==='treasury')officeGold+=room.renovation.level*3;
+    if(room.renovation?.kind==='arcane'){const amount=room.renovation.level*4;emit('trap','Arcane workshop discharges.',{sourceId:room.id,targetId:hero.id,amount});hurtHero(amount,room.id,'arcane workshop');if(heroHp===0){outcome='win';break;}}
     if(plan&&roomIndex===0){
       if(plan.region==='sewer')applyPoison(1,2,room.id,'Region: Sewer Services');
       if(plan.region==='portal'){emit('trap','Region: Portal Logistics ricochet.',{sourceId:room.id,targetId:hero.id,amount:3});hurtHero(3,room.id,'planar ricochet');}
@@ -393,6 +398,7 @@ function simulateBattle(run: RunState, inputHero: Hero, kind: BattleKind): Battl
     if(plan.order==='salvage')add([...assignedIds].filter(id=>monsterHp[id]!>0).length+(activatedTraps?2:0),'Standing order: Salvage earns recovery fees');
     if(plan.employee==='mimic'&&personality.id==='GREEDY')add(3+promotion*2,'Supervisor: '+supervisor+' collection commission');
     if(plan.region==='portal')add(new Set(paths.map(r=>r.definitionId)).size*2,'Region: Portal Logistics pays dimensional fees');
+    if(officeGold)add(officeGold,'Toll office collects fees');
     if(tolls)add(tolls*3,'Toll Gate collects admission fees');
     if(doctrine('toll'))add(3,'Doctrine: Aggressive Accounting defense fees');
     if(doctrine('salvage'))add(paths.filter(r=>r.trapId).length*2,'Doctrine: Waste Not rebates');

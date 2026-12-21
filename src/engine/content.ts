@@ -1,3 +1,4 @@
+import { campaignCapacity, type CampaignSnapshot } from './campaignRules';
 /**
  * P00 provisional content. All values are from docs/05_PROTOTYPE_SPEC.md.
  * Definitions only: no combat, placement, upgrades, or event resolution here.
@@ -332,4 +333,4 @@ export const ALL_TRAPS=[...CONTENT.traps,...COMPANY_TRAPS] as readonly TrapDefin
 export const ALL_UPGRADES=[...CONTENT.upgrades,...COMPANY_UPGRADES] as readonly UpgradeDefinition[];
 const COMPANY_CONTENT={...CONTENT,monsters:ALL_MONSTERS,classes:ALL_CLASSES,personalities:ALL_PERSONALITIES,rooms:ALL_ROOMS,traps:ALL_TRAPS,upgrades:ALL_UPGRADES,firstNames:[...CONTENT.firstNames,'Terry','Beatrice','Pierre','Lupe','Kip','Gloria','Sven','Mal','Ari','Dorian','Taylor','Charlie'],rules:{...CONTENT.rules,pathSlots:4,supportSlots:2,rosterCapacity:7}};
 /** Mechanical lookups must consult the replay version, never the UI superset. */
-export function contentFor(run:{shiftPlan?:unknown}) {return run.shiftPlan?COMPANY_CONTENT:CONTENT;}
+export function contentFor(run:{shiftPlan?:unknown;campaign?:CampaignSnapshot}) {return run.shiftPlan?run.campaign?{...COMPANY_CONTENT,rules:{...COMPANY_CONTENT.rules,...campaignCapacity(run.campaign)}}:COMPANY_CONTENT:CONTENT;}

@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { ensureCampaign, awardCampaign, campaignSnapshot, prestigeCompany, claimCampaignEvent, campaign, clearedRecord } from './engine/campaign';
+import { CampaignPanel, RoomWorkshop } from './CampaignUI';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CONTENT, contentFor, ALL_ROOMS, ALL_MONSTERS, ALL_CLASSES, ALL_PERSONALITIES, ALL_TRAPS, ALL_UPGRADES, type RoomDefinition } from './engine/content';
 import { type Hero, type RoomInstance, type RunState } from './engine/state';
 import { type BattleSession, type BattleSnapshot } from './engine/combat';
 import { createCompanyShift, dispatchQuarter, type QuarterCommand, type QuarterOffer, type QuarterState } from './engine/quarter';
 import { loadCompany, saveCompany, resetCompany } from './engine/companySave';
 import { bankTreasure, cargoTreasure, emptyCompany, nextCompanyRun, recoveredTreasure, sellTreasure, toggleTreasureLock, type CompanyState } from './engine/treasure';
-import { CompanyHub, Warehouse, Marketplace, CargoView, LootReveal, TreasureArt, CompanyUpgrades, CarriedLoot } from './CompanyUI';
+import { Warehouse, Marketplace, CargoView, LootReveal, TreasureArt, CompanyUpgrades, CarriedLoot } from './CompanyUI';
 import { OperationsPanel, ResearchPanel, ContractPicker, useCompanyClock } from './OperationsUI';
 import { ensureOperations, awardOperations, claimAll, claimBranch, startBranch, levelBranch, hireManager, buyResearch, operations, companyRank, contractUnlocked, CONTRACTS } from './engine/operations';
 import { type DieSides } from './engine/board';
@@ -17,8 +19,9 @@ import { MobileSheet } from './MobileSheet';
 import { BattleScene } from './BattleScene';
 import { IncidentReveal, IncidentResult } from './IncidentScene';
 import { AtlasArt, actorArt, variantFor, doctrineArt, eventArt, roomAtlasIndex } from './V03Art';
-import { DeploymentCard, DeploymentPanel, StaffPanel, ArchivePanel, ExchangePanel, ShiftBuildReport, type DevelopmentPanel } from './V03UI';
+import { DeploymentPanel, StaffPanel, ArchivePanel, ExchangePanel, ShiftBuildReport } from './V03UI';
 import { REGIONS, EMPLOYEES } from './engine/shiftPlan';
+import { CompanyHUD, HomeNav, HomePageHeading, Headquarters, type HomePanel } from './MobileHome';
 import { ensureDevelopment, currentShiftPlan, consumeSelectedSupply, awardDevelopment, development } from './engine/development';
 
 type Speed = 1 | 2 | 4;
@@ -47,7 +50,7 @@ const initialState: GameState = {
 function loadGame(): GameState {
   try {
     const saved = loadCompany(window.localStorage);
-    if (saved.status === 'ok') return { ...initialState, quarter: saved.quarter, company: ensureDevelopment(ensureOperations(saved.company)), persistedText: saved.raw, revision: saved.migrated || !saved.company.operations || !saved.company.development ? 1 : 0 };
+    if (saved.status === 'ok') return { ...initialState, quarter: saved.quarter, company: ensureCampaign(ensureDevelopment(ensureOperations(saved.company))), persistedText: saved.raw, revision: saved.migrated || !saved.company.operations || !saved.company.development || !saved.company.campaign ? 1 : 0 };
     if (saved.status === 'error') return { ...initialState, recovery: saved.message };
     return initialState;
   } catch (cause) {
@@ -60,13 +63,13 @@ function transition(game: GameState, command: QuarterCommand): GameState {
   if (!game.quarter || game.view !== 'run') return game;
   try {
     const quarter = dispatchQuarter(game.quarter, command);
-    const company=ensureDevelopment(ensureOperations(game.company)),banked=bankTreasure(company,quarter);
+    const company=ensureCampaign(ensureDevelopment(ensureOperations(game.company))),banked=bankTreasure(company,quarter);
     const credited=awardOperations(banked,company.bankedThrough,banked.bankedThrough,quarter.run.contractTier??1,quarter.outcome==='victory');
     const developed=awardDevelopment(credited,company.bankedThrough,quarter);
     const p=quarter.run.shiftPlan, previous=development(company), next=development(developed);
     const developmentReceipt=p&&banked.bankedThrough>company.bankedThrough?{incident:quarter.run.incident,employee:EMPLOYEES.find(e=>e.id===p.employee)!.name,xp:next.staff[p.employee].xp-previous.staff[p.employee].xp,discoveries:next.archive.length-previous.archive.length,bonusGold:developed.treasury-credited.treasury,missionProgress:next.missions[p.region].progress-previous.missions[p.region].progress}:game.developmentReceipt;
     return {
-      ...game, quarter, company: developed, developmentReceipt, revision: game.revision + 1, error: null,
+      ...game, quarter, company: awardCampaign(developed,quarter), developmentReceipt, revision: game.revision + 1, error: null,
       paused: command.type === 'start-battle' ? false : quarter.stage !== 'combat' || game.paused,
     };
   } catch (cause) {
@@ -479,7 +482,7 @@ export default function App() {
   const [seedInput, setSeedInput] = useState('');
   const [game, setGame] = useState<GameState>(loadGame);
   const saveBaseline = useRef(game.persistedText);
-  const [homePanel, setHomePanel] = useState<'warehouse' | 'market' | 'company' | 'operations' | 'research' | DevelopmentPanel | null>(null)
+  const [homePanel, setHomePanel] = useState<HomePanel>(null)
   const [dieSides,setDieSides]=useState<DieSides>(6);
   const [autoRoll,setAutoRoll]=useState(false);
   const [contractTier,setContractTier]=useState(1);
@@ -541,7 +544,7 @@ export default function App() {
           || active.battle?.id !== id || active.battle.cursor !== cursor) return current;
         return transition(current, { type: 'advance-battle', incident, cursor, steps: 1 });
       });
-    }, NORMAL_EVENT_MS / speed);
+    }, Math.max(speed===4?240:0,NORMAL_EVENT_MS / speed));
     return () => window.clearTimeout(timer);
   }, [view, stage, paused, speed, battle, incident, quarter, revision, playbackVersion]);
 
@@ -584,8 +587,8 @@ export default function App() {
       setMoving(false);
       setHomePanel(null);
       if(!contractUnlocked(company,contractTier))throw new Error('This contract is locked.');
-      const nextCompany=ensureDevelopment(ensureOperations(company));
-      const nextQuarter = createCompanyShift(seed,startingBonuses(nextCompany),contractTier,currentShiftPlan(nextCompany));
+      const nextCompany=ensureCampaign(ensureDevelopment(ensureOperations(company)));
+      const nextQuarter = createCompanyShift(seed,startingBonuses(nextCompany),contractTier,currentShiftPlan(nextCompany),campaignSnapshot(nextCompany));
       const startedCompany=nextCompanyRun(consumeSelectedSupply(nextCompany));
       setDieSides(6);
       setGame((current) => ({
@@ -606,11 +609,6 @@ export default function App() {
     }
   }
 
-  function handlePlay(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    startFromInput();
-  }
-
   function resumeQuarter() {
     setHomePanel(null);
     setGame((current) => current.quarter
@@ -618,6 +616,7 @@ export default function App() {
   }
 
   function returnToStart() {
+    setHomePanel(null);
     setMoving(false);
     setSheet(null);
     setSeedInput('');
@@ -645,7 +644,7 @@ export default function App() {
   function mutateCompany(action: (company: CompanyState) => CompanyState) {
     setGame(current => {
       if (current.view !== 'home' || current.recovery) return current;
-      try { return {...current, company:action(ensureDevelopment(ensureOperations(current.company))), revision:current.revision+1,error:null}; }
+      try { return {...current, company:action(ensureCampaign(ensureDevelopment(ensureOperations(current.company)))), revision:current.revision+1,error:null}; }
       catch(cause) { return {...current,error:errorMessage(cause)}; }
     });
   }
@@ -689,60 +688,35 @@ export default function App() {
   return (
     <main className={`app-shell mobile-app ${view === 'run' ? 'app-in-run' : 'app-home'}`}>
       {view === 'home' || !run || !quarter ? (
-        <section className="start-paper app-home-screen" aria-labelledby="start-title">
-          <div className="home-scene v03-home">
-            <div className="home-castle" aria-hidden="true"/>
-            <div className="home-stars" aria-hidden="true">✦ <span>✧</span> ✦</div>
-            <h1 id="start-title" ref={startHeading} tabIndex={-1}>DUNGEON<br/>ARCHITECT</h1>
-            <PaperArt index={11} className="home-king"/>
-            <div className="home-ribbon">Dungeon Company Headquarters</div>
-          </div>
-          <div className="home-controls">
-            {storageNotice}
-            {quarter && (
-              <div className="home-resume">
-                <span>{complete ? 'Last shift' : 'Saved shift'} · {quarter.run.shiftPlan?'Company expedition':quarter.board?.version===3?'Expedition':'Classic board'}</span>
-                <strong>Incident {run?.incident}/{CONTENT.rules.incidentCount} · Phase {run?.shift}/{totalShifts}</strong>
-                <progress aria-label="Shift progress" max={CONTENT.rules.incidentCount} value={quarter.history.length}/>
-                <button type="button" className="primary-action home-play" onClick={resumeQuarter}>{complete ? 'View results' : 'Resume shift'}</button>
+        <section className="start-paper app-home-screen native-company" aria-label="Dungeon Architect">
+          <CompanyHUD company={company} isHome={!homePanel&&!recovery} onHome={()=>setHomePanel(null)} onDeployment={()=>setHomePanel('deployment')}/>
+          {recovery ? <div className="company-page native-recovery">
+            <h1 id="start-title" ref={startHeading} tabIndex={-1}>Saved progress needs attention</h1>
+            {storageNotice}<div className="recovery-panel" role="alert"><p>{recovery}</p><p>The existing save has not been overwritten.</p>
+            <button type="button" className="secondary-action" onClick={retryLoad}>Retry loading</button>
+            <button type="button" className="secondary-action destructive-action" onClick={discardSave}>Discard unreadable save</button>
+            <button type="button" className="secondary-action" onClick={()=>{if(window.confirm('Play an unsaved shift without changing your unreadable saved data? Closing or refreshing will lose this session.'))startFromInput(true);}}>Play without saving</button></div>
+          </div> : homePanel ? <>
+            <HomePageHeading panel={homePanel} onOpen={setHomePanel}/>
+            <div className="company-page native-scroll board-actions" key={homePanel} aria-labelledby="page-title">
+              {storageNotice}
+              {error&&<p className="error-message" role="alert">{error}</p>}
+              {homePanel==='deployment'?<>
+              <div className="deployment-settings">
+                <ContractPicker company={company} tier={contractTier} onChange={setContractTier}/>
+                <details className="home-settings"><summary>Advanced · seed</summary><label htmlFor="seed">Seed (optional)</label>
+                  <input ref={seedField} id="seed" type="text" maxLength={128} value={seedInput} onChange={event=>setSeedInput(event.target.value)} placeholder="Generate a new seed" autoComplete="off" autoCapitalize="none" spellCheck={false}/>
+                  {seedInput&&<button type="button" className="secondary-action" onClick={()=>setSeedInput('')}>Clear seed</button>}
+                </details>
               </div>
-            )}
-            {recovery && (
-              <div className="recovery-panel" role="alert">
-                <h2>Saved progress needs attention</h2><p>{recovery}</p>
-                <p>The existing save has not been overwritten.</p>
-                <button type="button" className="secondary-action" onClick={retryLoad}>Retry loading</button>
-                <button type="button" className="secondary-action destructive-action" onClick={discardSave}>Discard unreadable save</button>
-              </div>
-            )}
-            {!recovery && <DeploymentCard company={company} onOpen={()=>setHomePanel('deployment')}/>}
-            <form className="start-form" onSubmit={handlePlay}>
-              <ContractPicker company={company} tier={contractTier} onChange={setContractTier}/>
-              <button type="submit" className={quarter && !complete ? 'secondary-action new-quarter' : 'primary-action home-play'} disabled={!!recovery}>
-                {quarter ? 'New shift' : '▶  Start shift'}
-              </button>
-              {recovery && <button type="button" className="secondary-action" onClick={() => {
-                if (window.confirm('Play an unsaved shift without changing your unreadable saved data? Closing or refreshing will lose this session.')) startFromInput(true);
-              }}>Play without saving</button>}
-              <details className="home-settings">
-                <summary>Shift settings</summary>
-                <label htmlFor="seed">Seed (optional)</label>
-                <input ref={seedField} id="seed" type="text" maxLength={128} value={seedInput}
-                  onChange={event => setSeedInput(event.target.value)} placeholder="Generate a new seed"
-                  aria-describedby="seed-hint" autoComplete="off" autoCapitalize="none" spellCheck={false}/>
-                <p className="field-hint" id="seed-hint">Same seed and loadout, same starting shift. Your choices determine the result.</p>
-                {seedInput && <button type="button" className="secondary-action" onClick={() => {setSeedInput(''); seedField.current?.focus();}}>Clear seed</button>}
-              </details>
-            </form>
-            {!recovery && <CompanyHub company={company} open={setHomePanel} now={now} onClaim={()=>mutateCompany(c=>claimAll(c,Date.now()))}/>}
-            <div className="home-footnote">v0.3 candidate · 6 regions · 15 incidents per shift</div>
-            {error && <p className="error-message" role="alert">{error}</p>}
-          </div>
-          {homePanel && !recovery && <MobileSheet key={homePanel} variant="company" title={homePanel==='warehouse'?'Warehouse':homePanel==='company'?'Company upgrades':homePanel==='operations'?'Operations':homePanel==='research'?'Research & development':homePanel==='deployment'?'Shift deployment':homePanel==='staff'?'Monster Resources':homePanel==='archive'?'Relic museum':homePanel==='exchange'?'Goblin Exchange':'Marketplace'} onClose={()=>setHomePanel(null)}>
-            {storageNotice}
-            {error && <p className="error-message" role="alert">{error}</p>}
-            {homePanel==='deployment'?<DeploymentPanel company={company} mutate={mutateCompany}/>:homePanel==='staff'?<StaffPanel company={company} mutate={mutateCompany}/>:homePanel==='archive'?<ArchivePanel company={company}/>:homePanel==='exchange'?<ExchangePanel company={company} mutate={mutateCompany} onSell={()=>setHomePanel('market')}/>:homePanel==='warehouse' ? <Warehouse company={company} quarter={quarter} onLock={id=>mutateCompany(c=>toggleTreasureLock(c,id))} onMarket={()=>setHomePanel('market')} onEquip={(id,slot)=>mutateCompany(c=>equipTreasure(c,id,slot))} onSalvage={id=>mutateCompany(c=>salvageTreasure(c,id))}/> : homePanel==='company'?<CompanyUpgrades company={company} onBuy={id=>mutateCompany(c=>buyUpgrade(c,id))} onWarehouse={()=>setHomePanel('warehouse')} onResearch={()=>setHomePanel('research')}/>:homePanel==='operations'?<OperationsPanel company={company} onAction={(id,action)=>{const t=Date.now();mutateCompany(c=>action==='start'?startBranch(c,id,t):action==='claim'?claimBranch(c,id,t):action==='level'?levelBranch(c,id,t):hireManager(c,id,t))}} onClaimAll={()=>mutateCompany(c=>claimAll(c,Date.now()))} onResearch={()=>setHomePanel('research')}/>:homePanel==='research'?<ResearchPanel company={company} onBuy={id=>mutateCompany(c=>buyResearch(c,id))}/>:<Marketplace company={company} onSell={ids=>mutateCompany(c=>sellTreasure(c,ids))} onWarehouse={()=>setHomePanel('warehouse')} onCompany={()=>setHomePanel('company')} onBuyGoods={()=>setHomePanel('exchange')}/>}
-          </MobileSheet>}
+              <DeploymentPanel company={company} mutate={mutateCompany}/>
+            </>:homePanel==='campaign'?<CampaignPanel company={company} quarter={quarter} onPrestige={()=>{if(window.confirm('Reset current dungeon stage and XP for permanent seals? Your company and inventory will stay.'))mutateCompany(c=>prestigeCompany(c,quarter));}} onClaim={k=>mutateCompany(c=>claimCampaignEvent(c,k))}/>:homePanel==='staff'?<StaffPanel company={company} mutate={mutateCompany}/>:homePanel==='archive'?<ArchivePanel company={company}/>:homePanel==='exchange'?<ExchangePanel company={company} mutate={mutateCompany} onSell={()=>setHomePanel('market')}/>:homePanel==='warehouse' ? <Warehouse company={company} quarter={quarter} onLock={id=>mutateCompany(c=>toggleTreasureLock(c,id))} onMarket={()=>setHomePanel('market')} onEquip={(id,slot)=>mutateCompany(c=>equipTreasure(c,id,slot))} onSalvage={id=>mutateCompany(c=>salvageTreasure(c,id))}/> : homePanel==='company'?<CompanyUpgrades company={company} onBuy={id=>mutateCompany(c=>buyUpgrade(c,id))} onWarehouse={()=>setHomePanel('warehouse')} onResearch={()=>setHomePanel('research')}/>:homePanel==='operations'?<OperationsPanel company={company} onAction={(id,action)=>{const t=Date.now();mutateCompany(c=>action==='start'?startBranch(c,id,t):action==='claim'?claimBranch(c,id,t):action==='level'?levelBranch(c,id,t):hireManager(c,id,t))}} onClaimAll={()=>mutateCompany(c=>claimAll(c,Date.now()))} onResearch={()=>setHomePanel('research')}/>:homePanel==='research'?<ResearchPanel company={company} onBuy={id=>mutateCompany(c=>buyResearch(c,id))}/>:<Marketplace company={company} onSell={ids=>mutateCompany(c=>sellTreasure(c,ids))} onWarehouse={()=>setHomePanel('warehouse')} onCompany={()=>setHomePanel('company')} onBuyGoods={()=>setHomePanel('exchange')}/>}
+            </div>
+            {homePanel==='deployment'&&<div className="deployment-footer"><button type="button" className="primary-action" onClick={()=>setHomePanel(null)}>Confirm loadout</button><button type="button" className="secondary-action" onClick={()=>startFromInput()}>Start new shift</button></div>}
+          </> : <div className="native-scroll hq-scroll">
+            <Headquarters company={company} quarter={quarter} now={now} contractTier={contractTier} headingRef={startHeading} onOpen={setHomePanel} onClaim={()=>mutateCompany(c=>claimAll(c,Date.now()))} onResume={resumeQuarter} onStart={()=>startFromInput()} notice={<>{storageNotice}{error&&<p className="error-message" role="alert">{error}</p>}</>}/>
+          </div>}
+          {!recovery&&<HomeNav panel={homePanel} company={company} now={now} onOpen={setHomePanel}/>}
         </section>
       ) : (
         <section className="run-paper app-run-screen" aria-labelledby="run-title">
@@ -773,11 +747,12 @@ export default function App() {
               ) : stage === 'review' && latest ? (
                 <button type="button" className="action-caption review-flash receipt-preview" key={latest.incident} onClick={()=>setSheet(battle ? 'battle' : 'incident-result')} aria-label="View incident result">
                   <strong>{latest.kind === 'elite-review' ? `Checkpoint ${run.shift} reached` : 'Incident complete'}</strong>
-                  <small>{latest.description}</small>
+                  <small>{latest.description}</small>{run.campaign&&<small>Campaign · {campaign(company).cleared} banked stages · {quarter.history.filter(clearedRecord).length} cleared this shift</small>}
                 </button>
               ) : complete ? (
                 <div className="action-caption"><strong>{quarter.outcome === 'victory' ? 'Shift survived!' : quarter.outcome === 'defeat' ? 'Shift lost' : 'Shift abandoned'}</strong></div>
               ) : null}
+            {stage==='review'&&latest?.kind==='elite-review'&&<button className="checkpoint-link" type="button" onClick={returnToStart}><TreasureArt index={10}/><span>Checkpoint banked · manage your company</span><b>›</b></button>}
             {stage==='ready'&&pending?.lootId&&<CarriedLoot id={pending.lootId} champion={pending.kind==='champion'}/>}
             <div className="app-primary-controls">
               {(stage==='roll'||stage==='review')&&!moving&&<button type="button" className="auto-roll-toggle" aria-pressed={autoRoll} onClick={()=>setAutoRoll(v=>!v)}>Auto-roll {autoRoll?'ON':'OFF'}</button>}
@@ -796,7 +771,7 @@ export default function App() {
             <button type="button" onClick={() => setSheet('cargo')} disabled={moving}><TreasureArt index={10}/><span>Cargo</span>{cargo.length>0&&<small>{cargo.length}</small>}</button>
             <button type="button" onClick={() => setSheet('menu')} disabled={moving}><PaperArt index={6}/><span>Shift details</span></button>
           </nav>
-          {sheet && <MobileSheet key={sheet} variant={sheet==='battle'?'theater':sheet==='incident-result'?'receipt':'sheet'}
+          {sheet && <MobileSheet key={sheet} variant={sheet==='battle'?'theater':sheet==='incident-result'?'receipt':sheet==='choices'?'sheet':'detail'}
             title={sheet==='choices' ? (stage==='starter' ? (pending?.title ?? 'Choose') : 'New incident') : sheet==='battle' ? 'Auto battle' : sheet==='incident-result' ? 'Incident report' : sheet==='dungeon' ? 'Dungeon' : sheet==='journal' ? 'Incident journal' : sheet==='results' ? 'Shift report' : sheet==='cargo' ? 'Cargo' : 'Shift details'}
             onClose={sheet==='battle'?closeBattle:()=>setSheet(null)}>
             {sheet==='battle' && battle && <><BattleScene run={run} battle={battle} paused={paused} speed={speed} onPause={togglePlayback} onSpeed={changeSpeed} onContinue={closeBattle} loot={loot} lootPreview={pending?.lootId?<CarriedLoot id={pending.lootId} champion={pending.kind==='champion'}/>:undefined}/>{storageNotice}</>}
@@ -805,7 +780,7 @@ export default function App() {
             {error && <p className="error-message" role="alert">{error}</p>}
             {sheet === 'choices' && pending && (stage === 'starter' || stage === 'choice') && <IncidentOffer offer={pending} incident={run.incident} choose={dispatch} region={run.shiftPlan?.region}/>}
             {sheet === 'dungeon' && (stage === 'starter' ? <p>Choose your first room to open the dungeon.</p> : <>
-              <DungeonPath run={run} path={path} snapshot={playing?snapshot:undefined} planning={planning} dispatch={dispatch}/>
+              <RoomWorkshop run={run} planning={planning} dispatch={dispatch}/><DungeonPath run={run} path={path} snapshot={playing?snapshot:undefined} planning={planning} dispatch={dispatch}/>
               <PlanningTools run={run} path={path} snapshot={playing?snapshot:undefined} planning={planning} dispatch={dispatch}/>
             </>)}
             {sheet === 'journal' && <>

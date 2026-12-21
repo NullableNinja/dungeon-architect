@@ -19,6 +19,7 @@ export const BOARD_TILES = [
 export interface BoardState {
   version?: 3;
   region?: RegionId;
+  route?:{seed:string;stage:number;phase?:number};
   lastSides?: DieSides;
   branchFrom?: number;
   position: number;
@@ -31,7 +32,7 @@ export const initialBoard = (): BoardState => ({position: 0, from: 0, lastRoll: 
 export function rollBoard(seed: string, incident: number, board: BoardState, sides:DieSides=6): BoardState {
   if (![4,6,8].includes(sides) || (board.version!==3 && sides!==6)) throw new Error('Invalid die for this board.');
   const lastRoll = 1 + Math.floor(createRng(seed, `board:roll:${incident}`).nextFloat() * sides);
-  return { ...(board.version===3?{version:3 as const,lastSides:sides}:{}), ...(board.region?{region:board.region}:{}), from: board.position, position: (board.position + lastRoll) % boardTiles(board).length, lastRoll, rolledIncident: incident, override: null };
+  return { ...(board.version===3?{version:3 as const,lastSides:sides}:{}), ...(board.region?{region:board.region}:{}), ...(board.route?{route:board.route}:{}), from: board.position, position: (board.position + lastRoll) % boardTiles(board).length, lastRoll, rolledIncident: incident, override: null };
 }
 
 /** Expedition track, separate from the 12-space legacy replay contract. */
@@ -99,5 +100,21 @@ export const REGION_TILES=Object.fromEntries(Object.entries(REGION_LAYOUTS).map(
  const tiles=Array.from(layout,letter=>{const token=letter as TileKey;const tile=TILE_LIBRARY[token];if(!tile)throw new Error('Invalid region tile.');return {...tile,label:REGION_LABELS[region][token]??tile.label};});
  return [region,tiles];
 })) as unknown as Record<RegionId,readonly BoardTile[]>;
-export function boardTiles(board: BoardState):readonly BoardTile[] {return board.region?REGION_TILES[board.region]:board.version===3?EXPEDITION_TILES:BOARD_TILES;}
+/** Route shapes are stable within a shift; each new seed regenerates its mix and geometry. */
+export function routeCoordinates(board:BoardState):readonly (readonly [number,number])[]{
+ const r=board.route;if(!r)return [];
+ const t=Math.min(4,Math.floor((r.stage-1)/100)),rng=createRng(r.seed,'campaign:geometry');
+ const w=11+t*2+Math.floor(rng.nextFloat()*3),h=6+t+Math.floor(rng.nextFloat()*3);
+ const notch=2+Math.floor(rng.nextFloat()*(w-5)),top:(readonly [number,number])[]=[];
+ for(let x=0;x<w;x++){top.push([x,0]);if(x===notch){top.push([x,-1],[x+1,-1],[x+2,-1]);x+=1;}}
+ return [...top,...Array.from({length:h-1},(_,i)=>[w-1,i+1] as const),...Array.from({length:w-1},(_,i)=>[w-i-2,h-1] as const),...Array.from({length:h-2},(_,i)=>[0,h-i-2] as const)];
+}
+const campaignTileCache=new Map<string,readonly BoardTile[]>();
+function campaignTiles(board:BoardState):readonly BoardTile[]{
+ const r=board.route!,key=JSON.stringify([r,board.region]);const cached=campaignTileCache.get(key);if(cached)return cached;
+ const pool=REGION_TILES[board.region!]??EXPEDITION_TILES,rng=createRng(r.seed,'campaign:tiles:'+r.stage+':'+(r.phase??1)),length=routeCoordinates(board).length;
+ const tiles=Array.from({length},(_,i)=>i===0?pool[0]!:pool[1+Math.floor(rng.nextFloat()*(pool.length-1))]!);
+ if(campaignTileCache.size>=32)campaignTileCache.clear();campaignTileCache.set(key,tiles);return tiles;
+}
+export function boardTiles(board: BoardState):readonly BoardTile[] {return board.route?campaignTiles(board):board.region?REGION_TILES[board.region]:board.version===3?EXPEDITION_TILES:BOARD_TILES;}
 export function expeditionBoard(region?:RegionId):BoardState{return {...initialBoard(),version:3,lastSides:6,...(region?{region}:{})};}

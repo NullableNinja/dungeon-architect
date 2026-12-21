@@ -1,3 +1,4 @@
+import type { CampaignState } from './campaign';
 import { CONTENT } from './content';
 import type { QuarterState } from './quarter';
 import { createRng } from './rng';
@@ -102,6 +103,7 @@ export interface CompanyState {
   progression?:CompanyProgression;
   operations?:OperationsState;
   development?:DevelopmentState;
+  campaign?:CampaignState;
   runNumber:number; bankedThrough:number; treasury:number; soldCount:number;
   inventory:TreasureItem[]; lastSale:SaleReceipt|null;
 }
@@ -117,7 +119,7 @@ export function emptyCompany():CompanyState {return {runNumber:0,bankedThrough:0
 export function nextCompanyRun(company:CompanyState):CompanyState {
   if(company.runNumber>=Number.MAX_SAFE_INTEGER)throw new Error('Company run counter exhausted.');
   const runNumber=company.runNumber+1;
-  return {...company,runNumber,bankedThrough:0,...(company.development?{development:{...company.development,bankedRun:runNumber,bankedThrough:0}}:{})};
+  return {...company,runNumber,bankedThrough:0,...(company.campaign?{campaign:{...company.campaign,bankedRun:runNumber,bankedThrough:0}}:{}),...(company.development?{development:{...company.development,bankedRun:runNumber,bankedThrough:0}}:{})};
 }
 export function itemId(runNumber:number,incident:number,slot:number):string{return `run-${runNumber}:incident-${incident}:loot-${slot}`;}
 

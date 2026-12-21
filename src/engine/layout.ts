@@ -1,3 +1,4 @@
+import { validateSpecialty, type RoomSpecialty } from './campaignRules';
 import { contentFor, type RoomDefinition } from './content';
 import { roomPrice, recruitPrice } from './shiftPlan';
 import { eligibleUpgrade, trapCost } from './modifiers';
@@ -228,4 +229,17 @@ export function installTrap(run: RunState, roomId: string, trapId: string): RunS
   pay(next, trapCost(next, trapId));
   room.trapId = trapId;
   return next;
+}
+
+export function directBuild(run:RunState,definitionId:string,attachedPathId?:string):RunState {
+ if(!run.campaign)throw new Error('Direct construction requires a campaign shift.');
+ const next=buildRoom(run,definitionId,attachedPathId);pay(next,3);return next;
+}
+export function renovateRoom(run:RunState,roomId:string,kind:RoomSpecialty):RunState {
+ if(!run.campaign)throw new Error('Renovations require a campaign shift.');
+ validateSpecialty(kind);const next=planningCopy(run),room=roomInstance(next,roomId);
+ if(!isPath(next,room))throw new Error('Only path rooms can specialize.');
+ if(room.renovation&&room.renovation.kind!==kind)throw new Error('This room already has a specialty.');
+ const level=(room.renovation?.level??0)+1;if(level>3)throw new Error('Room is fully renovated.');
+ pay(next,level*6);room.renovation={kind,level};return next;
 }

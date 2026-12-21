@@ -94,7 +94,7 @@ describe('v0.3 deterministic presentation motion',()=>{
         s=dispatchQuarter(s,{type:'advance-battle',incident:s.run.incident,cursor:s.battle!.cursor,steps:1});
         const b=s.battle!,projection=battleFrame(s.run,b);
         const html=renderToStaticMarkup(createElement(BattleScene,{run:s.run,battle:b,paused:false,speed:4,onPause(){},onSpeed(){},onContinue(){}}));
-        expect(html).toContain('--event-fx-ms:150ms');
+        expect(html).toContain('--event-fx-ms:225ms');
         expect(html).toContain('data-motion-clip=');
         const stage=stageEffect(projection.event,projection.room?.definitionId,'GOBLIN_KING');
         if(stage){expect(html).toContain('data-motion-effect="'+stage+'"');seen.add(stage)}

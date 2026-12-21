@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react';
  * It is scoped visually to the game's portrait frame, not a new route.
  */
 export function MobileSheet({ title, onClose, children, variant = 'sheet' }: {
-  title: string; onClose: () => void; children: ReactNode; variant?: 'sheet' | 'theater' | 'receipt' | 'company';
+  title: string; onClose: () => void; children: ReactNode; variant?: 'sheet' | 'theater' | 'receipt' | 'company' | 'detail';
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {

@@ -19,3 +19,4 @@ createRoot(root).render(
     <App />
   </StrictMode>,
 );
+import './native.css';

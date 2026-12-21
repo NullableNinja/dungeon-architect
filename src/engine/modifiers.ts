@@ -1,3 +1,4 @@
+import { campaignPower } from './campaignRules';
 import { CONTENT, contentFor, type Stats } from './content';
 import { doctrineActive } from './shiftPlan';
 import type { BattleKind } from './combat';
@@ -17,18 +18,18 @@ export function monsterStats(run: RunState, definitionId: string): Stats {
   const definition = contentFor(run).monsters.find(monster => monster.id === definitionId);
   if (!definition) throw new Error('Unknown monster.');
   return {
-    hp: definition.hp + sum(run, 'all-monster-max-hp') + (run.companyBonuses?.guardHp??0),
-    attack: definition.attack + sum(run, 'monster-attack', definitionId),
+    hp: definition.hp + sum(run, 'all-monster-max-hp') + (run.companyBonuses?.guardHp??0) + campaignPower(run.campaign).guardHp,
+    attack: definition.attack + sum(run, 'monster-attack', definitionId) + campaignPower(run.campaign).guardAttack,
     defense: definition.defense,
   };
 }
 
 export function lordAttack(run: RunState): number {
-  return CONTENT.lord.attack + sum(run, 'lord-attack') + (run.companyBonuses?.lordAttack??0);
+  return CONTENT.lord.attack + sum(run, 'lord-attack') + (run.companyBonuses?.lordAttack??0) + campaignPower(run.campaign).lordAttack;
 }
 
 export function entryDamage(run: RunState, base: number): number {
-  return Math.max(0, base + sum(run, 'entry-trap-damage') + (run.companyBonuses?.trapDamage??0)+(run.shiftPlan?.region==='foundry'?2:0)+(doctrineActive(run,'hazard')?2:0));
+  return Math.max(0, base + sum(run, 'entry-trap-damage') + (run.companyBonuses?.trapDamage??0)+campaignPower(run.campaign).trapDamage+(run.shiftPlan?.region==='foundry'?2:0)+(doctrineActive(run,'hazard')?2:0));
 }
 
 export function poisonDamage(run: RunState, base: number): number {

@@ -1,3 +1,4 @@
+import { parseCampaign } from './campaign';
 import { BOARD_SAVE_KEY, encodeQuarter, decodeQuarter, loadQuarter } from './save';
 import type { QuarterState } from './quarter';
 import { bankTreasure, eligibleBankThrough, emptyCompany, itemId, MAX_INVENTORY, nextCompanyRun, recoveredTreasure, treasureDefinition, type CompanyState, type TreasureItem, type CompanyProgression } from './treasure';
@@ -23,7 +24,7 @@ function integer(value:unknown,min=0,max=Number.MAX_SAFE_INTEGER):number{
   if(typeof value!=='number'||!Number.isSafeInteger(value)||value<min||value>max)throw new Error('Invalid company ledger number.');
   return value;
 }
-function parseCompany(value:unknown,quarter:QuarterState|null,allowProgress=true,allowOperations=false,allowDevelopment=false):CompanyState{
+function parseCompany(value:unknown,quarter:QuarterState|null,allowProgress=true,allowOperations=false,allowDevelopment=false,allowCampaign=false):CompanyState{
   const keys=['runNumber','bankedThrough','treasury','soldCount','inventory','lastSale'];
   const hasProgress=!!value&&typeof value==='object'&&Object.hasOwn(value,'progression');
   if(hasProgress&&allowProgress)keys.push('progression');
@@ -31,6 +32,7 @@ function parseCompany(value:unknown,quarter:QuarterState|null,allowProgress=true
   if(hasOperations&&allowOperations)keys.push('operations');
   const hasDevelopment=!!value&&typeof value==='object'&&Object.hasOwn(value,'development');
   if(hasDevelopment&&allowDevelopment)keys.push('development');
+  const hasCampaign=!!value&&typeof value==='object'&&Object.hasOwn(value,'campaign');if(hasCampaign&&allowCampaign)keys.push('campaign');
   const o=object(value,keys);
   const runNumber=integer(o.runNumber),bankedThrough=integer(o.bankedThrough,0,CONTENT.rules.incidentCount),treasury=integer(o.treasury),soldCount=integer(o.soldCount);
   if((quarter===null)!==(runNumber===0))throw new Error('Company run and replay do not agree.');
@@ -93,24 +95,26 @@ function parseCompany(value:unknown,quarter:QuarterState|null,allowProgress=true
   if(o.lastSale!==null){const sale=object(o.lastSale,['count','value']);lastSale={count:integer(sale.count,1,soldCount),value:integer(sale.value,1,gross)};}
   if((soldCount===0)!==(lastSale===null)||(gross===0)!==(soldCount===0))throw new Error('Company sale receipt does not agree with treasury.');
   if(!quarter&&(inventory.length||soldCount||(!operations&&(treasury||progression))))throw new Error('Empty company has nonempty inventory or treasury.');
-  return {...normalized,lastSale,...(development?{development}:{})};
+  const campaign=hasCampaign?parseCampaign(o.campaign,normalized,quarter):undefined;if(quarter?.run.campaign&&!campaign)throw new Error('Missing campaign ledger.');
+  return {...normalized,lastSale,...(development?{development}:{}),...(campaign?{campaign}:{})};
 }
 export function encodeCompany(company:CompanyState,quarter:QuarterState|null):string{
   if(quarter&&!quarter.board)throw new Error('Company requires a board shift.');
-  const canonical=parseCompany(company,quarter,true,true,true);
-  const text=JSON.stringify({schemaVersion:canonical.development?4:canonical.operations?3:2,company:canonical,quarter:quarter?encodeQuarter(quarter):null});
+  const canonical=parseCompany(company,quarter,true,true,true,true);
+  const text=JSON.stringify({schemaVersion:canonical.campaign?5:canonical.development?4:canonical.operations?3:2,company:canonical,quarter:quarter?encodeQuarter(quarter):null});
   if(text.length>MAX_TEXT||new TextEncoder().encode(text).length>MAX_TEXT)throw new Error('Company save is too large.');
   return text;
 }
 export function decodeCompany(text:string):{company:CompanyState;quarter:QuarterState|null}{
   if(text.length>MAX_TEXT||new TextEncoder().encode(text).length>MAX_TEXT)throw new Error('Company save is too large.');
   const o=object(JSON.parse(text),['schemaVersion','company','quarter']);
-  if((o.schemaVersion!==1&&o.schemaVersion!==2&&o.schemaVersion!==3&&o.schemaVersion!==4)||(o.quarter!==null&&typeof o.quarter!=='string'))throw new Error('Incompatible company save.');
+  if((o.schemaVersion!==1&&o.schemaVersion!==2&&o.schemaVersion!==3&&o.schemaVersion!==4&&o.schemaVersion!==5)||(o.quarter!==null&&typeof o.quarter!=='string'))throw new Error('Incompatible company save.');
   if(o.schemaVersion===3&&(!o.company||typeof o.company!=='object'||!Object.hasOwn(o.company,'operations')))throw new Error('Missing operations ledger.');
-  if(o.schemaVersion===4&&(!o.company||typeof o.company!=='object'||!Object.hasOwn(o.company,'development')))throw new Error('Missing development ledger.');
+  if((o.schemaVersion===4||o.schemaVersion===5)&&(!o.company||typeof o.company!=='object'||!Object.hasOwn(o.company,'development')))throw new Error('Missing development ledger.');
+  if(o.schemaVersion===5&&(!o.company||typeof o.company!=='object'||!Object.hasOwn(o.company,'campaign')))throw new Error('Missing campaign ledger.');
   const quarter=o.quarter===null?null:decodeQuarter(o.quarter as string);
   if(quarter&&!quarter.board)throw new Error('Company requires a board shift.');
-  return {company:parseCompany(o.company,quarter,o.schemaVersion!==1,o.schemaVersion===3||o.schemaVersion===4,o.schemaVersion===4),quarter};
+  return {company:parseCompany(o.company,quarter,o.schemaVersion!==1,o.schemaVersion===3||o.schemaVersion===4||o.schemaVersion===5,o.schemaVersion===4||o.schemaVersion===5,o.schemaVersion===5),quarter};
 }
 export function loadCompany(storage:StorageReader):Load{
   try{

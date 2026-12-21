@@ -31,7 +31,7 @@ export function IncidentResult({quarter, onContinue, loot}: {quarter:QuarterStat
     </div>
     <p className="receipt-description" role="status">{record.description}</p>
     <div className="receipt-deltas">
-      <ResourceDelta label="Gold change" value={goldDelta} unit="g" image={9}/>
+      <ResourceDelta label={quarter.run.shiftPlan?"Net incident gold (incl. doctrine)":"Gold change"} value={goldDelta} unit="g" image={9}/>
       <ResourceDelta label="Core change" value={coreDelta} unit="HP" image={0}/>
     </div>
     <div className="receipt-totals"><span>Run gold <b>{record.gold}g</b></span><span>Core <b>{record.coreHp}/{quarter.run.core.maxHp}</b></span></div>

@@ -23,7 +23,7 @@ function Fighter({ actor, side, event, previousSnapshot, heroId, speed, beat, va
   const frameKey=reaction?event?.id:motion.phase;
   const hit=event?.kind==='damage'&&event.targetId===actor.id;
   return <div className={`scene-fighter fighter-${side} motion-profile-${profile}`} data-motion-clip={motion.clip}
-    style={{'--fx-ms':`${Math.max(115,600/speed)}ms`} as CSSProperties}>
+    data-speed={speed} style={{'--fx-ms':`${Math.max(225,600/speed)}ms`} as CSSProperties}>
     <div className="fighter-name">{actor.name}</div>
     <div className="fighter-hp"><progress aria-label={`${actor.name} HP`} max={actor.maxHp} value={actor.hp}/><b>{actor.hp}/{actor.maxHp}</b></div>
     <div className={`fighter-stage motion-phase-${motion.phase}`}>
@@ -70,7 +70,7 @@ export function BattleScene({run, battle, paused, speed, onPause, onSpeed, onCon
     </div>
     <div className="battle-stage-caption"><strong>{roomName}</strong><span>{className} · {personality} · Lv. {hero.level}</span></div>
     {!settled&&lootPreview}
-    <div className={`battle-theater ${lord?'theater-core':''} ${settled?'theater-settled':''} ${paused&&!settled?'theater-paused':''}`} aria-label={roomName} style={{'--event-fx-ms':`${Math.max(115,600/speed)}ms`} as CSSProperties}>
+    <div className={`battle-theater ${lord?'theater-core':''} ${settled?'theater-settled':''} ${paused&&!settled?'theater-paused':''}`} aria-label={roomName} data-speed={speed} style={{'--event-fx-ms':`${Math.max(225,600/speed)}ms`} as CSSProperties}>
       {v03&&room&&<div key={room.id} className="theater-v03-diorama" aria-hidden="true"><AtlasArt sheet="rooms" index={roomAtlasIndex(room.definitionId,region)}/></div>}
       {!v03&&art >= 0 && art <= 3 && <div key={room?.id} className="theater-scenery" aria-hidden="true"><img src={roomScenes} alt="" style={{left:art%2 ? '-100%' : '0',top:art>=2 ? '-112%' : '0'}}/></div>}
       {(!room||!v03&&art<0) && <div className="theater-stone" aria-hidden="true"><i/><i/><i/><i/><span>◆</span></div>}
