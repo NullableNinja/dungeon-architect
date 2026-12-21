@@ -33,7 +33,8 @@ Play → campaign stage → route movement → room decisions / defense → bank
 ## QA / handoff
 - [x] 173 tests at candidate.2, including 4 additional campaign tests with real seeded shifts through stage 100, exact replay, repeatable event claim, prestige retention, route connectivity/remix, larger capacity, direct build and arcane effect, malformed saves.
 - [x] TypeScript and Vite build; legacy suite retained except approved motion timing/empty-room semantic changes.
-- [ ] Verify actual Pages artifact once published, browser smoke / touch sizes and motion perceived at 4x (local Chromium binary unavailable, automated rendering assertions are not visual validation).
+- [x] Pages workflow 50837158486 success, deployed artifact 262d441b. Desktop cloud browser smoke: actual 38-space route, room purchases, cube tumble, camera alignment, 4x fight and reload verified. [Receipt](../worklogs/codex/20261221-v03-cohesion-live-001.md).
+- [ ] Visual follow-up: richer papercraft environment around camera route, audit sprite atlas edge bleed/diorama illustrated occupants, focus title highlight, actual 4x smoothness. Local headless Chromium binary unavailable; phone touch sizes and actual FPS remain unverified.
 - [ ] Phone playtest, frame pacing at 4x especially lower-powered devices, balance more stages with ordinary rather than boosted QA builds; tune first-hour curve, XP/power/reward rates, actual run length.
 - [ ] Deepen event tracks into actual original interactive event scenes, meaningful races/carnival challenges, event rotations, and connected progression. Do not claim full games implemented.
 - [ ] Consider larger winding/multi-route path topology, varied scenery, dynamic stage milestones and persist/select dungeon templates. Existing route uses cyclic notched loop and existing fork choices.
