@@ -42,7 +42,7 @@ export function offerArtIndex(offer: QuarterOffer): number {
     }
   }
   return { 'starter-build':13, combat:1, construction:2, 'elite-review':1, upgrade:6,
-    preparation:8, champion:11, merchant:4, recruit:5, loot:7 }[offer.kind];
+    preparation:8, champion:11, merchant:4, recruit:5, loot:7, fork:3, vault:7 }[offer.kind];
 }
 
 /** History is the settlement receipt. Free planning edits cannot change gold/core. */

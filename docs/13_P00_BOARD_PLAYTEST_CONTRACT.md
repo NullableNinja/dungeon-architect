@@ -1,4 +1,6 @@
 # P00-B — Board-first playtest
+
+> 2026-12-20: Tommy authorized [P00-E expedition and company progression](15_EXPEDITION_PLAYTEST.md). New runs use 24 spaces and company bonus snapshots; classic in-progress runs retain their original rules. The original contract below is historical where superseded.
 Tommy approved the looping paper dungeon concept and requested implementation and Pages deployment on 2026-12-20. Preserve the underlying P00 combat and room systems. This is a reversible experiment, not a final balance/design decision.
 
 - One deterministic six-sided die, twelve clockwise spaces, a paper pawn, a compact cutaway dungeon containing the actual rooms and assigned defenders; illustrated choices, gold/core HUD, existing combat playback and saves.

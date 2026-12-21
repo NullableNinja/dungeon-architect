@@ -1,5 +1,6 @@
-import { BOARD_TILES, initialBoard, rollBoard, type BoardState } from './board';
+import { boardTiles, initialBoard, rollBoard, expeditionBoard, type BoardState, type DieSides } from './board';
 import { CONTENT } from './content';
+import { expeditionDrop, treasureDefinition } from './treasure';
 import { beginBattle, advanceBattle, type BattleKind, type BattleSession } from './combat';
 import {
   applyUpgrade, assignMonster, attachSupport, buildRoom, chooseStarter,
@@ -7,12 +8,12 @@ import {
 } from './layout';
 import { eligibleUpgrade, entryDamage, monsterStats, poisonDamage, trapCost } from './modifiers';
 import { createRng } from './rng';
-import { createRun, generateHero, type Hero, type RoomInstance, type RunState } from './state';
+import { createRun, generateHero, type Hero, type RoomInstance, type RunState, type RunBonuses, validateBonuses, NO_BONUSES } from './state';
 
 export type QuarterStage = 'starter' | 'roll' | 'choice' | 'ready' | 'combat' | 'review' | 'complete';
 export type QuarterOutcome = 'victory' | 'defeat' | 'abandoned';
 export type OfferKind = 'starter-build' | 'combat' | 'construction' | 'elite-review' | 'upgrade'
-  | 'preparation' | 'champion' | 'event' | 'merchant' | 'recruit' | 'loot';
+  | 'preparation' | 'champion' | 'event' | 'merchant' | 'recruit' | 'loot' | 'fork' | 'vault';
 
 export interface QuarterOption {
   id: string;
@@ -28,6 +29,7 @@ export interface QuarterOffer {
   description: string;
   options: QuarterOption[];
   hero?: Hero;
+  lootId?:string;
   battleKind?: BattleKind;
 }
 
@@ -39,11 +41,13 @@ export interface IncidentRecord {
   coreHp: number;
   /** True only for a successful defense, including the explicit bounded-retreat fallback. */
   defeated: boolean;
+  lootId?:string;
 }
 
 export type QuarterCommand = { incident: number } & (
   | { type: 'choose'; offerId: string; optionId: string }
   | { type: 'roll' }
+  | { type: 'roll-tactic'; sides:DieSides }
   | { type: 'start-battle' }
   | { type: 'advance-battle'; cursor: number; steps: number }
   | { type: 'next' }
@@ -73,6 +77,8 @@ type OfferAction =
   | { type: 'trap'; definitionId: string; roomId: string }
   | { type: 'event'; eventId: string; choiceId: string }
   | { type: 'loot' }
+  | { type: 'route'; risky:boolean }
+  | { type: 'vault' }
   | { type: 'skip' };
 type ActionOption = QuarterOption & { action: OfferAction };
 type EventDefinition = (typeof CONTENT.events)[number];
@@ -252,6 +258,12 @@ function incidentOffer(run: RunState): QuarterOffer {
 
 function offerForKind(run: RunState, kind: OfferKind): QuarterOffer {
   switch (kind) {
+    case 'fork': return offer(run,kind,'Crossroads','Choose the hidden supply tunnel or challenge a relic carrier. Both routes complete this incident.',[
+      option('route:safe','Supply tunnel · +1 space','Recover 5 run gold and a supply chest.',0,{type:'route',risky:false}),
+      option('route:risk','Relic shortcut · +3 spaces','Fight an adventurer carrying rare-or-better treasure.',0,{type:'route',risky:true})]);
+    case 'vault': return offer(run,kind,'Sealed vault','Open a safe cache or pay to attempt the secret vault.',[
+      option('loot:supply','Safe cache','Collect 5 run gold and a supply chest.',0,{type:'loot'}),
+      ...(run.gold>=4?[option('vault:open','Attempt secret vault','65% chance of rare-or-better treasure. Pay 4 run gold even if it fails.',4,{type:'vault'})]:[])]);
     case 'loot': return offer(run, kind, 'Supply cache', 'Collect a company supply shipment.', [option('loot:supply', 'Collect 5 gold', 'Add 5 gold to this quarter.', 0, { type: 'loot' })]);
     case 'starter-build': return starterOffer(run);
     case 'combat': case 'elite-review': case 'champion': return battleOffer(run, kind);
@@ -288,15 +300,27 @@ export function createBoardQuarter(seed: string): QuarterState {
   return { ...createQuarter(seed), board: initialBoard() };
 }
 
-function rollIncident(state: QuarterState): QuarterState {
+export function createExpeditionQuarter(seed:string,bonuses:RunBonuses=NO_BONUSES):QuarterState {
+  const base=createQuarter(seed),b=validateBonuses(bonuses);
+  const run={...base.run,companyBonuses:b,gold:base.run.gold+b.gold,core:{hp:base.run.core.hp+b.coreHp,maxHp:base.run.core.maxHp+b.coreHp}};
+  return {...base,run,pending:starterOffer(run),board:expeditionBoard()};
+}
+function expeditionOffer(run:RunState,kind:OfferKind,relic=false):QuarterOffer {
+  const pending=offerForKind(run,kind);
+  if(!pending.hero)return pending;
+  const lootId=expeditionDrop(run.seed,run.incident,relic||kind==='champion'?'rare':kind==='elite-review'?'uncommon':'common');
+  const loot=treasureDefinition(lootId);
+  return {...pending,lootId,title:relic?'Relic raid':pending.title,description:`${pending.description} Carrying ${loot.name} (${loot.rarity}, ${loot.price} company gold).`};
+}
+function rollIncident(state: QuarterState,sides:DieSides=6): QuarterState {
   if (state.stage !== 'roll' || !state.board) throw new Error('No dice roll is available.');
   const { run } = state;
-  let board = rollBoard(run.seed, run.incident, state.board);
-  const landed = BOARD_TILES[board.position]!.kind;
+  let board = rollBoard(run.seed, run.incident, state.board,sides);
+  const landed = boardTiles(board)[board.position]!.kind;
   const milestone = run.incident === 2 ? 'combat' : run.incident === 4 ? 'construction'
     : run.incident === 5 || run.incident === 10 ? 'elite-review' : run.incident === 15 ? 'champion' : null;
-  const kind = milestone ?? landed;
-  let pending = offerForKind(run, kind);
+  const kind = milestone ?? (landed==='relic-raid'?'combat':landed);
+  let pending = board.version===3?expeditionOffer(run,kind,!milestone&&landed==='relic-raid'):offerForKind(run, kind);
   if (!pending.hero && pending.options.every(item => item.id === 'skip')) {
     pending = offerForKind(run, 'loot');
     board = { ...board, override: 'loot' };
@@ -312,9 +336,9 @@ function planning(run: RunState): RunState {
   return next;
 }
 
-function record(state: QuarterState, run: RunState, kind: OfferKind, description: string, defeated = false): IncidentRecord[] {
+function record(state: QuarterState, run: RunState, kind: OfferKind, description: string, defeated = false, lootId?:string): IncidentRecord[] {
   if (state.history.some(entry => entry.incident === run.incident)) throw new Error('Incident is already recorded.');
-  return [...state.history, { incident: run.incident, kind, description, gold: run.gold, coreHp: run.core.hp, defeated }];
+  return [...state.history, { incident: run.incident, kind, description, gold: run.gold, coreHp: run.core.hp, defeated, ...(lootId?{lootId}:{}) }];
 }
 
 function applyEvent(run: RunState, action: Extract<OfferAction, {type: 'event'}>): {run: RunState; description: string} {
@@ -358,7 +382,15 @@ function choose(state: QuarterState, command: Extract<QuarterCommand, {type: 'ch
     const history = record(state, { ...run, incident: state.run.incident }, pending.kind, `${selected.label} opened with its free recruit.`);
     return openIncident({ ...state, history }, run);
   }
+  if(action.type==='route'){
+    if(state.board?.version!==3||pending.kind!=='fork')throw new Error('No crossroads available.');
+    const from=state.board.position,position=(from+(action.risky?3:1))%boardTiles(state.board).length;
+    const board={...state.board,position,branchFrom:from};
+    const next=expeditionOffer(state.run,action.risky?'combat':'loot',action.risky);
+    return {...state,board,pending:next,stage:next.hero?'ready':'choice'};
+  }
   let run = state.run;
+  let lootId:string|undefined;
   let description = `${selected.label}.`;
   if (selected.cost) description += ` Paid ${selected.cost} gold.`;
   switch (action.type) {
@@ -367,11 +399,19 @@ function choose(state: QuarterState, command: Extract<QuarterCommand, {type: 'ch
     case 'recruit': run = recruitAtCost(run, action.definitionId, selected.cost); break;
     case 'trap': run = installTrap(run, action.roomId, action.definitionId); break;
     case 'event': ({run, description} = applyEvent(run, action)); break;
-    case 'loot': run = { ...run, gold: run.gold + 5 }; description = 'Collected 5 gold from the supply cache.'; break;
+    case 'loot': run = { ...run, gold: run.gold + 5 }; description = 'Collected 5 gold from the supply cache.'; if(state.board?.version===3)lootId='SUPPLY_CHEST'; break;
+    case 'vault': {
+      if(state.board?.version!==3||run.gold<4)throw new Error('Cannot open the vault.');
+      run={...run,gold:run.gold-4};
+      const won=createRng(run.seed,`expedition:vault:${run.incident}`).nextFloat()<.65;
+      if(won)lootId=expeditionDrop(run.seed,run.incident,'rare');
+      description=won?`Vault opened! Recovered ${treasureDefinition(lootId!).name}. Paid 4 run gold.`:'Vault jammed. Paid 4 run gold; no treasure recovered.';
+      break;
+    }
     case 'skip': description = 'Skipped optional choice.'; break;
     case 'starter': throw new Error('Starter has already been chosen.');
   }
-  return { ...state, run, stage: 'review', history: record(state, run, pending.kind, description) };
+  return { ...state, run, stage: 'review', history: record(state, run, pending.kind, description, false, lootId) };
 }
 
 function startBattle(state: QuarterState): QuarterState {
@@ -390,7 +430,7 @@ function advance(state: QuarterState, command: Extract<QuarterCommand, {type:'ad
     ? `${result.battle.hero.name} retreated at the combat round limit. Earned ${result.battle.reward} gold.`
     : defeated ? `${result.battle.hero.name} defeated. Earned ${result.battle.reward} gold.`
       : `${result.battle.hero.name} destroyed the core.`;
-  const history = record(state, result.run, pending.kind, description, defeated);
+  const history = record(state, result.run, pending.kind, description, defeated, defeated?pending.lootId:undefined);
   if (!defeated || result.run.core.hp === 0) return { ...state, ...result, history, stage: 'complete', outcome: 'defeat' };
   if (pending.kind === 'champion') return { ...state, ...result, history, stage: 'complete', outcome: 'victory' };
   // Keep the settled combat report until Next, but open free edits during review.
@@ -428,6 +468,7 @@ function canonicalCommand(command: QuarterCommand): QuarterCommand {
   const id = (value: string) => { if (!validId(value)) throw new Error('Invalid command identifier.'); return value; };
   switch (type) {
     case 'choose': keys('offerId', 'optionId'); return { incident, type, offerId: id(command.offerId), optionId: id(command.optionId) };
+    case 'roll-tactic': keys('sides'); if(![4,6,8].includes(command.sides))throw new Error('Invalid die.');return {incident,type,sides:command.sides};
     case 'roll': case 'start-battle': case 'next': case 'abandon': keys(); return { incident, type };
     case 'advance-battle': {
       keys('cursor', 'steps');
@@ -457,6 +498,7 @@ export function dispatchQuarter(state: QuarterState, input: QuarterCommand): Qua
   switch (command.type) {
     case 'choose': next = choose(state, command); break;
     case 'roll': next = rollIncident(state); break;
+    case 'roll-tactic': if(state.board?.version!==3)throw new Error('Special dice require an expedition.');next=rollIncident(state,command.sides);break;
     case 'start-battle': next = startBattle(state); break;
     case 'advance-battle': next = advance(state, command); break;
     case 'next': next = nextIncident(state); break;

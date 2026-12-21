@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { BOARD_TILES } from './engine/board';
+import { boardTiles, type DieSides } from './engine/board';
+import { TreasureArt } from './CompanyUI';
 import { CONTENT } from './engine/content';
 import type { QuarterState } from './engine/quarter';
 import type { BattleSnapshot } from './engine/combat';
@@ -14,16 +15,23 @@ export function PaperArt({ index, className = '' }: {index: number; className?: 
 }
 
 const coordinates = [[0,0],[1,0],[2,0],[3,0],[3,1],[3,2],[3,3],[2,3],[1,3],[0,3],[0,2],[0,1]] as const;
+const expeditionCoordinates: readonly (readonly [number,number])[]=[
+  ...Array.from({length:7},(_,x)=>[x,0] as const),
+  ...Array.from({length:6},(_,i)=>[6,i+1] as const),
+  ...Array.from({length:6},(_,i)=>[5-i,6] as const),
+  ...Array.from({length:5},(_,i)=>[0,5-i] as const)
+];
 const pipPositions: Record<number, number[]> = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-export function Die({ value, rolling }: {value: number | null; rolling: boolean}) {
+export function Die({ value, rolling, sides=6 }: {value: number | null; rolling: boolean;sides?:DieSides}) {
+  if(sides!==6)return <div className={`die die-special die-d${sides} ${rolling?'die-rolling':''}`} role="img" aria-label={value?`D${sides} showing ${value}`:`D${sides} ready`}><b>{value??sides}</b><small>D{sides}</small></div>;
   return <div className={`die ${rolling ? 'die-rolling' : ''}`} role="img" aria-label={value ? `Die showing ${value}` : 'Dice ready'}>
     {Array.from({length:9},(_, i)=><span className={pipPositions[value ?? 5]?.includes(i) ? 'pip visible' : 'pip'} key={i}/>)}
   </div>;
 }
 
 const overrideLabels = {combat:'Scheduled raid',construction:'Construction permit','elite-review':'Elite inspection',champion:'Final champion',loot:'All slots unavailable — supply cache'};
-export function Board({ quarter, snapshot, moving, setMoving }: {
-  quarter: QuarterState; snapshot?: BattleSnapshot; moving: boolean; setMoving: (value: boolean)=>void;
+export function Board({ quarter, snapshot, moving, setMoving, dieSides=6, onDieSides }: {
+  quarter: QuarterState; snapshot?: BattleSnapshot; moving: boolean; setMoving: (value: boolean)=>void; dieSides?:DieSides;onDieSides?:(value:DieSides)=>void;
 }) {
   const {board, run, stage} = quarter;
   const [animationStep, setAnimationStep] = useState(0);
@@ -63,10 +71,13 @@ export function Board({ quarter, snapshot, moving, setMoving }: {
     return () => window.clearInterval(timer);
   }, [moving, board, roll, setMoving]);
   if (!board) return null;
-  const pos = moving ? (board.from + Math.min(animationStep,roll)) % BOARD_TILES.length : board.position;
+  const tiles=boardTiles(board);
+  const expanded=board.version===3;
+  const pos = moving ? (board.from + Math.min(animationStep,roll)) % tiles.length : board.position;
+  const reachable=new Set(expanded&&stage==='roll'&&!moving?Array.from({length:dieSides},(_,i)=>(board.position+i+1)%tiles.length):[]);
   const path = run.rooms.filter(room=>CONTENT.rooms.find(def=>def.id===room.definitionId)?.kind==='path');
   const supports = run.rooms.filter(room=>CONTENT.rooms.find(def=>def.id===room.definitionId)?.kind==='support');
-  const currentTile = BOARD_TILES[board.position]!;
+  const currentTile = tiles[board.position]!;
   const freshRoll = board.rolledIncident === run.incident;
   const isCombat = stage === 'combat';
   const event = isCombat && quarter.battle && quarter.battle.cursor > 0 ? quarter.battle.events[quarter.battle.cursor - 1] : undefined;
@@ -80,22 +91,25 @@ export function Board({ quarter, snapshot, moving, setMoving }: {
     <div className="board-status"><div className="incident-hud"><span>SHIFT {run.shift}</span><strong>Incident {run.incident}/{CONTENT.rules.incidentCount}</strong></div><div className="resource-hud">
       <span className="gold-hud" title="Run gold" aria-label={`Run gold: ${run.gold}`}><PaperArt index={9}/><strong>{run.gold}</strong>{goldChange !== 0 && <span key={run.gold} className={`resource-float ${goldChange > 0 ? 'gain' : 'spend'}`} aria-hidden="true">{goldChange > 0 ? '+' : ''}{goldChange}g</span>}</span>
       <span className={`core-hud ${hpChange < 0 ? 'core-hit' : ''}`}>♥ <strong>{coreHp}/{run.core.maxHp}</strong>{hpChange !== 0 && <span key={coreHp} className={`resource-float ${hpChange > 0 ? 'gain' : 'spend'}`} aria-hidden="true">{hpChange > 0 ? '+' : ''}{hpChange} HP</span>}</span></div></div>
-    <div className="board-space"><div className={`tabletop ${hpChange < 0 ? 'tabletop-hit' : ''}`} aria-label={`Board position ${pos+1}: ${BOARD_TILES[pos]!.label}`}>
+    <div className="board-space"><div className={`tabletop ${expanded?'expedition-tabletop':''} ${hpChange < 0 ? 'tabletop-hit' : ''}`} aria-label={`Board position ${pos+1}: ${tiles[pos]!.label}`}>
       <div className="board-castle" aria-hidden="true"/>
       {celebration && <div key={run.gold} className="victory-confetti" aria-hidden="true">
         {Array.from({length:16},(_,i)=><i key={i} style={{'--piece':i,'--drift':((i%2===0?-1:1)*(10+i*3))+'px','--angle':(i*47)+'deg'} as CSSProperties}/>)}
       </div>}
       <div className="board-track">
-        {BOARD_TILES.map((tile,i)=>{
-          const [x,y]=coordinates[i]!;
-          return <div className={`board-tile tile-${tile.kind} ${pos===i?'tile-active':''}`} key={i} style={{'--tx':x,'--ty':y} as CSSProperties} aria-current={pos===i?'location':undefined}>
-            <PaperArt index={tile.art} className="tile-symbol"/>
-            <span className="tile-caption">{tile.label}</span>
+        {tiles.map((tile,i)=>{
+          const [x,y]=(expanded?expeditionCoordinates:coordinates)[i]!;
+          return <div className={`board-tile tile-${tile.kind} ${pos===i?'tile-active':''} ${reachable.has(i)?'tile-reachable':''}`} key={i} title={`Space ${i+1}: ${tile.label}`} aria-label={`Space ${i+1}: ${tile.label}${reachable.has(i)?', reachable':''}`} style={{'--tx':x,'--ty':y} as CSSProperties} aria-current={pos===i?'location':undefined}>
+            {expanded&&(tile.kind==='vault'||tile.kind==='relic-raid')?<TreasureArt index={tile.kind==='vault'?10:9} className="tile-symbol"/>:<PaperArt index={tile.art} className="tile-symbol"/>}
+            <span className="tile-caption">{tile.kind==='relic-raid'?'Relic':tile.label}</span>
+            {tile.kind==='fork'&&<span className="fork-mark" aria-hidden="true">↗</span>}
+            {reachable.has(i)&&<span className="reachable-mark" aria-hidden="true"/>}
             {pos===i && <PaperArt index={10} className="board-pawn"/>}
             {pos===i && rollResult && <span key={board.rolledIncident} className="landing-spark" aria-hidden="true">✦</span>}
           </div>
         })}
       </div>
+      {expanded&&<><div className="expedition-ribbon">EXPEDITION · 24 SPACES</div><span className="fork-link fork-link-ne" aria-hidden="true">⤴</span><span className="fork-link fork-link-sw" aria-hidden="true">⤵</span></>}
       <div className="dungeon-cutaway" aria-label="Dungeon layout">
         <div className="cutaway-title">YOUR DUNGEON</div>
         <div className="cutaway-rooms">
@@ -114,9 +128,10 @@ export function Board({ quarter, snapshot, moving, setMoving }: {
       <span className="board-banner banner-left" aria-hidden="true">◆</span><span className="board-banner banner-right" aria-hidden="true">◆</span>
     </div></div>
     <div className="dice-tray">
-      <div className={`dice-cup ${moving?'dice-cup-active':''}`}><Die value={board.lastRoll} rolling={moving}/></div>
-      <div className="dice-copy" aria-live="polite">{moving?<strong>Rolling…</strong>:stage==='starter'?<strong>Choose your first room</strong>:stage==='roll'?<><strong>Ready to roll</strong><small>Move clockwise · 1–6 spaces</small></>:freshRoll?<><strong>Rolled {board.lastRoll} · {currentTile.label}</strong>{board.override&&<small>{overrideLabels[board.override]}{board.override!=='loot'?' takes priority':''}</small>}</>:<strong>Board ready</strong>}</div>
+      <div className={`dice-cup ${moving?'dice-cup-active':''}`}><Die value={stage==='roll'&&!moving?null:board.lastRoll} rolling={moving} sides={expanded?(stage==='roll'&&!moving?dieSides:board.lastSides??6):6}/></div>
+      <div className="dice-copy" aria-live="polite">{moving?<strong>Rolling…</strong>:stage==='starter'?<strong>Choose your first room</strong>:stage==='roll'?<><strong>Ready to roll</strong><small>Move clockwise · 1–{expanded?dieSides:6} spaces</small></>:freshRoll?<><strong>Rolled {board.lastRoll} · {currentTile.label}</strong>{board.branchFrom!==undefined&&<small>Fork route → {currentTile.label}</small>}{board.override&&<small>{overrideLabels[board.override]}{board.override!=='loot'?' takes priority':''}</small>}</>:<strong>Board ready</strong>}</div>
 
+      {expanded&&stage==='roll'&&!moving&&<div className="die-options" role="group" aria-label="Choose dice">{([4,6,8] as const).map(s=><button type="button" key={s} aria-pressed={dieSides===s} onClick={()=>onDieSides?.(s)} title={s===4?'Careful route':s===6?'Standard route':'Long route'}>D{s}</button>)}</div>}
     </div>
   </section>;
 }

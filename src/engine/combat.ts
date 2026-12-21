@@ -59,6 +59,7 @@ function battleId(run: RunState, hero: Hero, kind: BattleKind): string {
     ]),
     hero.id, hero.classId, hero.personalityId, hero.level, hero.hp, hero.maxHp, hero.attack, hero.defense,
     kind, run.upgradeIds ?? [],
+    ...(run.companyBonuses ? [run.companyBonuses] : []),
   ]);
 }
 

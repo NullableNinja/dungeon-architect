@@ -1,5 +1,7 @@
 import { CONTENT } from './content';
-import { createQuarter, createBoardQuarter, dispatchQuarter, type QuarterCommand, type QuarterState } from './quarter';
+import { createQuarter, createBoardQuarter, createExpeditionQuarter, dispatchQuarter, type QuarterCommand, type QuarterState } from './quarter';
+
+import { validateBonuses, type RunBonuses } from './state';
 
 /** Local-only P00 replay persistence. Changing rules requires a compatible migration or version bump. */
 export const SAVE_KEY = 'dungeon-architect:p00-quarter:v1';
@@ -65,6 +67,10 @@ function canonicalCommand(value: unknown): QuarterCommand {
     case 'choose':
       exactKeys(command, ['type', 'incident', 'offerId', 'optionId']);
       return { type: 'choose', incident, offerId: id(command.offerId, 'Offer ID'), optionId: id(command.optionId, 'Option ID') };
+    case 'roll-tactic':
+      exactKeys(command,['type','incident','sides']);
+      if(command.sides!==4&&command.sides!==6&&command.sides!==8)throw new Error('Invalid die sides.');
+      return {type:'roll-tactic',incident,sides:command.sides};
     case 'roll':
     case 'start-battle':
     case 'next':
@@ -171,7 +177,7 @@ export function encodeQuarter(state: QuarterState): string {
     seed: boundedString(state.run.seed, 'Seed', MAX_SEED_LENGTH),
     journal: canonicalJournal(state.journal),
   };
-  const text = JSON.stringify(state.board ? { ...envelope, schemaVersion: 2, mode: 'board' } : envelope);
+  const text = JSON.stringify(state.board?.version===3 ? { ...envelope,schemaVersion:3,mode:'expedition',bonuses:validateBonuses(state.run.companyBonuses!) } : state.board ? { ...envelope, schemaVersion: 2, mode: 'board' } : envelope);
   checkTextSize(text);
   return text;
 }
@@ -188,12 +194,13 @@ export function decodeQuarter(text: string): QuarterState {
   rejectDuplicateMemberNames(text);
   const envelope = record(parsed);
   const board = envelope.schemaVersion === 2 && envelope.mode === 'board';
-  if (!board && envelope.schemaVersion !== SCHEMA_VERSION) throw new Error('Incompatible save schema version.');
+  const expedition=envelope.schemaVersion===3&&envelope.mode==='expedition';
+  if (!board && !expedition && envelope.schemaVersion !== SCHEMA_VERSION) throw new Error('Incompatible save schema version.');
   if (envelope.contentVersion !== CONTENT.version) throw new Error('Incompatible save content version.');
-  exactKeys(envelope, board ? ['schemaVersion', 'contentVersion', 'seed', 'journal', 'mode'] : ['schemaVersion', 'contentVersion', 'seed', 'journal']);
+  exactKeys(envelope, expedition ? ['schemaVersion','contentVersion','seed','journal','mode','bonuses'] : board ? ['schemaVersion', 'contentVersion', 'seed', 'journal', 'mode'] : ['schemaVersion', 'contentVersion', 'seed', 'journal']);
   const seed = boundedString(envelope.seed, 'Seed', MAX_SEED_LENGTH);
   const journal = canonicalJournal(envelope.journal);
-  let state = board ? createBoardQuarter(seed) : createQuarter(seed);
+  let state = expedition ? createExpeditionQuarter(seed,validateBonuses(record(envelope.bonuses) as unknown as RunBonuses)) : board ? createBoardQuarter(seed) : createQuarter(seed);
   for (let i = 0; i < journal.length; i++) {
     try {
       const next = dispatchQuarter(state, journal[i]!);

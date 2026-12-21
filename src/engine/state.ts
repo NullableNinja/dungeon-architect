@@ -16,7 +16,17 @@ export interface RosterMember {
 
 export type RunPhase = 'starter' | 'planning' | 'combat' | 'settled' | 'lost';
 
+export interface RunBonuses { gold:number; coreHp:number; guardHp:number; lordAttack:number; trapDamage:number }
+export const NO_BONUSES:RunBonuses={gold:0,coreHp:0,guardHp:0,lordAttack:0,trapDamage:0};
+export function validateBonuses(b:RunBonuses):RunBonuses {
+  const limits:RunBonuses={gold:30,coreHp:45,guardHp:15,lordAttack:10,trapDamage:10};
+  if(!b||typeof b!=='object'||Object.keys(b).length!==5||!Object.keys(limits).every(key=>{
+    const k=key as keyof RunBonuses;return Number.isSafeInteger(b[k])&&b[k]>=0&&b[k]<=limits[k];
+  }))throw new Error('Invalid expedition bonuses.');
+  return {...b};
+}
 export interface RunState {
+  companyBonuses?:RunBonuses;
   seed: string;
   version: 1;
   incident: number;

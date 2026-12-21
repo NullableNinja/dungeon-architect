@@ -2,10 +2,12 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEve
 import { CONTENT, type RoomDefinition } from './engine/content';
 import { type Hero, type RoomInstance, type RunState } from './engine/state';
 import { type BattleSession, type BattleSnapshot } from './engine/combat';
-import { createBoardQuarter, dispatchQuarter, type QuarterCommand, type QuarterOffer, type QuarterState } from './engine/quarter';
+import { createExpeditionQuarter, dispatchQuarter, type QuarterCommand, type QuarterOffer, type QuarterState } from './engine/quarter';
 import { loadCompany, saveCompany, resetCompany } from './engine/companySave';
 import { bankTreasure, cargoTreasure, emptyCompany, nextCompanyRun, recoveredTreasure, sellTreasure, toggleTreasureLock, type CompanyState } from './engine/treasure';
-import { CompanyHub, Warehouse, Marketplace, CargoView, LootReveal, TreasureArt } from './CompanyUI';
+import { CompanyHub, Warehouse, Marketplace, CargoView, LootReveal, TreasureArt, CompanyUpgrades, CarriedLoot } from './CompanyUI';
+import { type DieSides } from './engine/board';
+import { buyUpgrade,equipTreasure,salvageTreasure,startingBonuses } from './engine/progression';
 import { monsterStats, lordAttack, entryDamage, poisonDamage } from './engine/modifiers';
 
 import { Board, PaperArt, roomArtIndex } from './Board';
@@ -314,6 +316,8 @@ const offerLabels: Record<QuarterOffer['kind'], string> = {
   merchant: 'Trap merchant',
   recruit: 'Recruitment',
   loot: 'Loot',
+  fork:'Crossroads',
+  vault:'Vault',
 };
 
 function IncidentOffer({ offer, incident, choose }: {
@@ -456,7 +460,8 @@ export default function App() {
   const [seedInput, setSeedInput] = useState('');
   const [game, setGame] = useState<GameState>(loadGame);
   const saveBaseline = useRef(game.persistedText);
-  const [homePanel, setHomePanel] = useState<'warehouse' | 'market' | null>(null);
+  const [homePanel, setHomePanel] = useState<'warehouse' | 'market' | 'company' | null>(null)
+  const [dieSides,setDieSides]=useState<DieSides>(6);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveRetry, setSaveRetry] = useState(0);
   const [moving, setMovingState] = useState(false);
@@ -537,7 +542,7 @@ export default function App() {
   function rollDice() {
     if (moving || quarter?.stage !== 'roll') return;
     setMoving(true);
-    dispatch({type:'roll',incident:quarter.run.incident});
+    dispatch(quarter.board?.version===3?{type:'roll-tactic',sides:dieSides,incident:quarter.run.incident}:{type:'roll',incident:quarter.run.incident});
   }
 
   function start(seed: string, withoutSaving = savingDisabled) {
@@ -546,7 +551,8 @@ export default function App() {
     try {
       setMoving(false);
       setHomePanel(null);
-      const nextQuarter = createBoardQuarter(seed);
+      const nextQuarter = createExpeditionQuarter(seed,startingBonuses(company));
+      setDieSides(6);
       setGame((current) => ({
         ...initialState, company: nextCompanyRun(current.company), quarter: nextQuarter, view: 'run', paused: true, speed: 1,
         savingDisabled: withoutSaving, revision: current.revision + 1, playbackVersion: current.playbackVersion + 1,
@@ -657,7 +663,7 @@ export default function App() {
             {storageNotice}
             {quarter && (
               <div className="home-resume">
-                <span>{complete ? 'Last quarter' : 'Saved quarter'}</span>
+                <span>{complete ? 'Last quarter' : 'Saved quarter'} · {quarter.board?.version===3?'Expedition':'Classic board'}</span>
                 <strong>Incident {run?.incident}/{CONTENT.rules.incidentCount} · Shift {run?.shift}/{totalShifts}</strong>
                 <progress aria-label="Quarter progress" max={CONTENT.rules.incidentCount} value={quarter.history.length}/>
                 <button type="button" className="primary-action home-play" onClick={resumeQuarter}>{complete ? 'View results' : 'Resume quarter'}</button>
@@ -673,7 +679,7 @@ export default function App() {
             )}
             <form className="start-form" onSubmit={handlePlay}>
               <button type="submit" className={quarter ? 'secondary-action new-quarter' : 'primary-action home-play'} disabled={!!recovery}>
-                {quarter ? 'New quarter' : '▶  Play'}
+                {quarter ? 'New expedition' : '▶  Play expedition'}
               </button>
               {recovery && <button type="button" className="secondary-action" onClick={() => {
                 if (window.confirm('Play an unsaved quarter without changing your unreadable saved data? Closing or refreshing will lose this session.')) startFromInput(true);
@@ -689,13 +695,13 @@ export default function App() {
               </details>
             </form>
             {!recovery && <CompanyHub company={company} open={setHomePanel}/>}
-            <div className="home-footnote">15 incidents · Saved on this device</div>
+            <div className="home-footnote">24-space expedition · 15 incidents · Local save</div>
             {error && <p className="error-message" role="alert">{error}</p>}
           </div>
-          {homePanel && !recovery && <MobileSheet key={homePanel} title={homePanel==='warehouse'?'Warehouse':'Marketplace'} onClose={()=>setHomePanel(null)}>
+          {homePanel && !recovery && <MobileSheet key={homePanel} variant="company" title={homePanel==='warehouse'?'Warehouse':homePanel==='company'?'Company upgrades':'Marketplace'} onClose={()=>setHomePanel(null)}>
             {storageNotice}
             {error && <p className="error-message" role="alert">{error}</p>}
-            {homePanel==='warehouse' ? <Warehouse company={company} quarter={quarter} onLock={id=>mutateCompany(c=>toggleTreasureLock(c,id))} onMarket={()=>setHomePanel('market')}/> : <Marketplace company={company} onSell={ids=>mutateCompany(c=>sellTreasure(c,ids))} onWarehouse={()=>setHomePanel('warehouse')}/>}
+            {homePanel==='warehouse' ? <Warehouse company={company} quarter={quarter} onLock={id=>mutateCompany(c=>toggleTreasureLock(c,id))} onMarket={()=>setHomePanel('market')} onEquip={id=>mutateCompany(c=>equipTreasure(c,id))} onSalvage={id=>mutateCompany(c=>salvageTreasure(c,id))}/> : homePanel==='company'?<CompanyUpgrades company={company} onBuy={id=>mutateCompany(c=>buyUpgrade(c,id))} onWarehouse={()=>setHomePanel('warehouse')}/>:<Marketplace company={company} onSell={ids=>mutateCompany(c=>sellTreasure(c,ids))} onWarehouse={()=>setHomePanel('warehouse')} onCompany={()=>setHomePanel('company')}/>}
           </MobileSheet>}
         </section>
       ) : (
@@ -710,7 +716,7 @@ export default function App() {
             </div>
             <button className="toolbar-button" type="button" aria-label="Run menu" onClick={() => setSheet('menu')} disabled={moving}>⋯</button>
           </header>
-          <Board quarter={quarter} snapshot={snapshot} moving={moving} setMoving={setMoving}/>
+          <Board quarter={quarter} snapshot={snapshot} moving={moving} setMoving={setMoving} dieSides={dieSides} onDieSides={setDieSides}/>
           <div className={`app-actions stage-${stage}`}>
             {storageNotice}
             {error && <p className="error-message command-error" role="alert">{error}</p>}
@@ -732,9 +738,10 @@ export default function App() {
               ) : complete ? (
                 <div className="action-caption"><strong>{quarter.outcome === 'victory' ? 'Quarter won!' : quarter.outcome === 'defeat' ? 'Quarter lost' : 'Quarter abandoned'}</strong></div>
               ) : null}
+            {stage==='ready'&&pending?.lootId&&<CarriedLoot id={pending.lootId} champion={pending.kind==='champion'}/>}
             <div className="app-primary-controls">
               {moving ? <button className="roll-button" disabled type="button">Rolling…</button>
-                : stage === 'roll' ? <button className="roll-button" onClick={rollDice} type="button"><span aria-hidden="true">✦</span> Roll dice <span aria-hidden="true">✦</span></button>
+                : stage === 'roll' ? <button className="roll-button" onClick={rollDice} type="button"><span aria-hidden="true">✦</span> {quarter.board?.version===3?`Roll D${dieSides}`:'Roll dice'} <span aria-hidden="true">✦</span></button>
                 : stage === 'starter' || stage === 'choice' ? <button className="primary-action" onClick={() => setSheet('choices')} type="button">{stage === 'starter' ? 'Choose your first room' : 'View choices'}</button>
                 : stage === 'ready' ? <button className="primary-action" disabled={path.length === 0} onClick={() => dispatch({ type:'start-battle',incident:run.incident })} type="button">Start encounter</button>
                 : playing ? <button className="primary-action" type="button" onClick={()=>setSheet('battle')}>Return to battle ›</button>
@@ -751,7 +758,7 @@ export default function App() {
           {sheet && <MobileSheet key={sheet} variant={sheet==='battle'?'theater':sheet==='incident-result'?'receipt':'sheet'}
             title={sheet==='choices' ? (stage==='starter' ? (pending?.title ?? 'Choose') : 'New incident') : sheet==='battle' ? 'Auto battle' : sheet==='incident-result' ? 'Incident report' : sheet==='dungeon' ? 'Dungeon' : sheet==='journal' ? 'Incident journal' : sheet==='results' ? 'Quarter report' : sheet==='cargo' ? 'Cargo' : 'Run details'}
             onClose={sheet==='battle'?closeBattle:()=>setSheet(null)}>
-            {sheet==='battle' && battle && <><BattleScene run={run} battle={battle} paused={paused} speed={speed} onPause={togglePlayback} onSpeed={changeSpeed} onContinue={closeBattle} loot={loot}/>{storageNotice}</>}
+            {sheet==='battle' && battle && <><BattleScene run={run} battle={battle} paused={paused} speed={speed} onPause={togglePlayback} onSpeed={changeSpeed} onContinue={closeBattle} loot={loot} lootPreview={pending?.lootId?<CarriedLoot id={pending.lootId} champion={pending.kind==='champion'}/>:undefined}/>{storageNotice}</>}
             {sheet==='incident-result' && <IncidentResult quarter={quarter} onContinue={()=>setSheet(null)} loot={loot}/>}
 
             {error && <p className="error-message" role="alert">{error}</p>}
@@ -762,6 +769,7 @@ export default function App() {
             </>)}
             {sheet === 'journal' && <>
               {hero && <HeroCard hero={hero} snapshot={snapshot} current={battle !== null} kind={battle?.kind ?? pending?.battleKind}/>}
+              {pending?.lootId&&<CarriedLoot id={pending.lootId} champion={pending.kind==='champion'}/>}
               {battle && <EncounterReport battle={battle} run={run} settled={!playing}/>}
               {stage==='review' && <Review quarter={quarter}/>}
               <IncidentHistory quarter={quarter}/>
@@ -771,6 +779,7 @@ export default function App() {
               <div className="run-information">
                 <h3>Shift {run.shift}/{totalShifts}</h3>
                 <p>Seed: <code>{run.seed}</code></p>
+                {run.companyBonuses&&<p>Quarter bonuses: +{run.companyBonuses.gold} initial gold, +{run.companyBonuses.coreHp} core HP, +{run.companyBonuses.guardHp} defender HP, +{run.companyBonuses.lordAttack} lord ATK, +{run.companyBonuses.trapDamage} entry damage.</p>}
                 <p>{savingDisabled || saveError ? 'Progress may not be saved.' : 'Progress is saved locally.'}</p>
               </div>
               <AcquiredUpgrades run={run}/>

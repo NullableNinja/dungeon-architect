@@ -16,18 +16,18 @@ export function monsterStats(run: RunState, definitionId: string): Stats {
   const definition = CONTENT.monsters.find(monster => monster.id === definitionId);
   if (!definition) throw new Error('Unknown monster.');
   return {
-    hp: definition.hp + sum(run, 'all-monster-max-hp'),
+    hp: definition.hp + sum(run, 'all-monster-max-hp') + (run.companyBonuses?.guardHp??0),
     attack: definition.attack + sum(run, 'monster-attack', definitionId),
     defense: definition.defense,
   };
 }
 
 export function lordAttack(run: RunState): number {
-  return CONTENT.lord.attack + sum(run, 'lord-attack');
+  return CONTENT.lord.attack + sum(run, 'lord-attack') + (run.companyBonuses?.lordAttack??0);
 }
 
 export function entryDamage(run: RunState, base: number): number {
-  return Math.max(0, base + sum(run, 'entry-trap-damage'));
+  return Math.max(0, base + sum(run, 'entry-trap-damage') + (run.companyBonuses?.trapDamage??0));
 }
 
 export function poisonDamage(run: RunState, base: number): number {

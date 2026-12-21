@@ -1,7 +1,8 @@
 import { BOARD_SAVE_KEY, encodeQuarter, decodeQuarter, loadQuarter } from './save';
 import type { QuarterState } from './quarter';
-import { bankTreasure, eligibleBankThrough, emptyCompany, itemId, MAX_INVENTORY, nextCompanyRun, recoveredTreasure, treasureDefinition, type CompanyState, type TreasureItem } from './treasure';
+import { bankTreasure, eligibleBankThrough, emptyCompany, itemId, MAX_INVENTORY, nextCompanyRun, recoveredTreasure, treasureDefinition, type CompanyState, type TreasureItem, type CompanyProgression } from './treasure';
 import { CONTENT } from './content';
+import { COMPANY_UPGRADES, MAX_UPGRADE, equipmentBonus } from './progression';
 
 export const COMPANY_SAVE_KEY='dungeon-architect:company:v1';
 const MAX_TEXT=2*1024*1024;
@@ -20,8 +21,11 @@ function integer(value:unknown,min=0,max=Number.MAX_SAFE_INTEGER):number{
   if(typeof value!=='number'||!Number.isSafeInteger(value)||value<min||value>max)throw new Error('Invalid company ledger number.');
   return value;
 }
-function parseCompany(value:unknown,quarter:QuarterState|null):CompanyState{
-  const o=object(value,['runNumber','bankedThrough','treasury','soldCount','inventory','lastSale']);
+function parseCompany(value:unknown,quarter:QuarterState|null,allowProgress=true):CompanyState{
+  const keys=['runNumber','bankedThrough','treasury','soldCount','inventory','lastSale'];
+  const hasProgress=!!value&&typeof value==='object'&&Object.hasOwn(value,'progression');
+  if(hasProgress&&allowProgress)keys.push('progression');
+  const o=object(value,keys);
   const runNumber=integer(o.runNumber),bankedThrough=integer(o.bankedThrough,0,CONTENT.rules.incidentCount),treasury=integer(o.treasury),soldCount=integer(o.soldCount);
   if((quarter===null)!==(runNumber===0))throw new Error('Company run and replay do not agree.');
   if(bankedThrough!==eligibleBankThrough(quarter))throw new Error('Company checkpoint and replay do not agree.');
@@ -36,26 +40,39 @@ function parseCompany(value:unknown,quarter:QuarterState|null):CompanyState{
     if(r===runNumber&&(incident>bankedThrough||expectedItems.get(i.id)!==i.definitionId))throw new Error('Warehouse item does not match recovered treasure.');
     return {id:i.id,runNumber:r,incident,slot,definitionId:i.definitionId,locked:i.locked} satisfies TreasureItem;
   });
+  let progression:CompanyProgression|undefined;
+  if(hasProgress){
+    const p=object(o.progression,['levels','parts','spentGold','equippedId']);
+    const l=object(p.levels,['funding','fortification','training','workshop']);
+    const levels={funding:integer(l.funding,0,MAX_UPGRADE),fortification:integer(l.fortification,0,MAX_UPGRADE),training:integer(l.training,0,MAX_UPGRADE),workshop:integer(l.workshop,0,MAX_UPGRADE)};
+    const spentGold=integer(p.spentGold),parts=integer(p.parts);
+    const expectedSpent=COMPANY_UPGRADES.filter(d=>d.currency==='gold').reduce((sum,d)=>sum+d.base*levels[d.id]*(levels[d.id]+1)/2,0);
+    if(spentGold!==expectedSpent)throw new Error('Company gold spending does not match upgrades.');
+    if(p.equippedId!==null&&(typeof p.equippedId!=='string'||!inventory.some(i=>i.id===p.equippedId&&equipmentBonus(i))))throw new Error('Invalid equipped treasure.');
+    progression={levels,parts,spentGold,equippedId:p.equippedId as string|null};
+  }
+  const gross=treasury+(progression?.spentGold??0);
+  if(!Number.isSafeInteger(gross))throw new Error('Invalid gross treasury.');
   let lastSale:CompanyState['lastSale']=null;
-  if(o.lastSale!==null){const sale=object(o.lastSale,['count','value']);lastSale={count:integer(sale.count,1,soldCount),value:integer(sale.value,1,treasury)};}
-  if((soldCount===0)!==(lastSale===null)||(treasury===0)!==(soldCount===0))throw new Error('Company sale receipt does not agree with treasury.');
-  if(!quarter&&(inventory.length||soldCount||treasury))throw new Error('Empty company has nonempty inventory or treasury.');
-  return {runNumber,bankedThrough,treasury,soldCount,inventory,lastSale};
+  if(o.lastSale!==null){const sale=object(o.lastSale,['count','value']);lastSale={count:integer(sale.count,1,soldCount),value:integer(sale.value,1,gross)};}
+  if((soldCount===0)!==(lastSale===null)||(gross===0)!==(soldCount===0))throw new Error('Company sale receipt does not agree with treasury.');
+  if(!quarter&&(inventory.length||soldCount||treasury||progression))throw new Error('Empty company has nonempty inventory or treasury.');
+  return {runNumber,bankedThrough,treasury,soldCount,inventory,lastSale,...(progression?{progression}:{})};
 }
 export function encodeCompany(company:CompanyState,quarter:QuarterState|null):string{
   if(quarter&&!quarter.board)throw new Error('Company requires a board quarter.');
   const canonical=parseCompany(company,quarter);
-  const text=JSON.stringify({schemaVersion:1,company:canonical,quarter:quarter?encodeQuarter(quarter):null});
+  const text=JSON.stringify({schemaVersion:2,company:canonical,quarter:quarter?encodeQuarter(quarter):null});
   if(text.length>MAX_TEXT||new TextEncoder().encode(text).length>MAX_TEXT)throw new Error('Company save is too large.');
   return text;
 }
 export function decodeCompany(text:string):{company:CompanyState;quarter:QuarterState|null}{
   if(text.length>MAX_TEXT||new TextEncoder().encode(text).length>MAX_TEXT)throw new Error('Company save is too large.');
   const o=object(JSON.parse(text),['schemaVersion','company','quarter']);
-  if(o.schemaVersion!==1||(o.quarter!==null&&typeof o.quarter!=='string'))throw new Error('Incompatible company save.');
+  if((o.schemaVersion!==1&&o.schemaVersion!==2)||(o.quarter!==null&&typeof o.quarter!=='string'))throw new Error('Incompatible company save.');
   const quarter=o.quarter===null?null:decodeQuarter(o.quarter as string);
   if(quarter&&!quarter.board)throw new Error('Company requires a board quarter.');
-  return {company:parseCompany(o.company,quarter),quarter};
+  return {company:parseCompany(o.company,quarter,o.schemaVersion===2),quarter};
 }
 export function loadCompany(storage:StorageReader):Load{
   try{

@@ -1,5 +1,7 @@
 # P00-L — treasure, warehouse and marketplace experiment
 
+> 2026-12-20: Tommy authorized [P00-E expedition and company progression](15_EXPEDITION_PLAYTEST.md). New runs use 24 spaces and company bonus snapshots; classic in-progress runs retain their original rules. The original contract below is historical where superseded.
+
 Tommy approved advancing the narrow treasure/inventory/marketplace slice ahead of full D03/D04 on 2026-12-20. This is **not** acceptance of those milestones or final balance.
 
 - **Recovery:** one deterministic item per successful regular defense; elite defense gives a higher rarity floor; champion defense adds its guaranteed crown and a rare-or-better item. Supply cache (the actual chosen supply option) drops a chest item in addition to existing run gold. No drop for defeats or unplayed/previewed encounters. Retreat is an existing successful defense for prototype rules. Each catalog item has fixed rarity, type, price and art. Item IDs use monotonically allocated company run number + incident + slot; same seed replays item definitions but fresh run IDs. Loot derives only from completed incidents/journal, never unconsumed battle events.

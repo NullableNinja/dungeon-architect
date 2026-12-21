@@ -30,9 +30,9 @@ function Fighter({ actor, side, event, speed }: {actor: Actor; side: 'defender' 
   </div>;
 }
 
-export function BattleScene({run, battle, paused, speed, onPause, onSpeed, onContinue, loot}: {
+export function BattleScene({run, battle, paused, speed, onPause, onSpeed, onContinue, loot, lootPreview}: {
   run: RunState; battle: BattleSession; paused: boolean; speed: Speed;
-  onPause: () => void; onSpeed: (speed: Speed) => void; onContinue: () => void; loot?: ReactNode;
+  onPause: () => void; onSpeed: (speed: Speed) => void; onContinue: () => void; loot?: ReactNode; lootPreview?:ReactNode;
 }) {
   const { event, snapshot, room, lord, path, defenders, roomName, settled, visited } = battleFrame(run,battle);
   const hero = battle.hero;
@@ -54,6 +54,7 @@ export function BattleScene({run, battle, paused, speed, onPause, onSpeed, onCon
       <div className="battle-core"><span>♥ CORE</span><strong>{snapshot.coreHp}/{run.core.maxHp}</strong><progress aria-label="Core integrity" value={snapshot.coreHp} max={run.core.maxHp}/></div>
     </div>
     <div className="battle-stage-caption"><strong>{roomName}</strong><span>{className} · {personality} · Lv. {hero.level}</span></div>
+    {!settled&&lootPreview}
     <div className={`battle-theater ${lord?'theater-core':''} ${settled?'theater-settled':''}`} aria-label={roomName}>
       {art >= 0 && art <= 3 && <div key={room?.id} className="theater-scenery" aria-hidden="true"><img src={roomScenes} alt="" style={{left:art%2 ? '-100%' : '0',top:art>=2 ? '-112%' : '0'}}/></div>}
       {art < 0 && <div className="theater-stone" aria-hidden="true"><i/><i/><i/><i/><span>◆</span></div>}

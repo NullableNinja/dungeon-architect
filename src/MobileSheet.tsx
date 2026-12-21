@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react';
  * It is scoped visually to the game's portrait frame, not a new route.
  */
 export function MobileSheet({ title, onClose, children, variant = 'sheet' }: {
-  title: string; onClose: () => void; children: ReactNode; variant?: 'sheet' | 'theater' | 'receipt';
+  title: string; onClose: () => void; children: ReactNode; variant?: 'sheet' | 'theater' | 'receipt' | 'company';
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
@@ -12,7 +12,7 @@ export function MobileSheet({ title, onClose, children, variant = 'sheet' }: {
     if (element && !element.open) element.showModal();
   }, []);
   return (
-    <dialog ref={dialog} className={`mobile-sheet ${variant === 'sheet' ? '' : `scene-dialog ${variant}-dialog`}`} aria-labelledby="sheet-title"
+    <dialog ref={dialog} className={`mobile-sheet ${variant === 'sheet' ? '' : variant==='company'?'company-dialog':`scene-dialog ${variant}-dialog`}`} aria-labelledby="sheet-title"
       onCancel={event => { event.preventDefault(); onClose(); }}
       onClick={event => {
         if (event.target !== event.currentTarget) return;

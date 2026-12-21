@@ -18,11 +18,14 @@ export const TREASURE: readonly Definition[] = [
   {id:'EMERALD',name:'Exceptional Emerald',kind:'Relic',rarity:'epic',price:65,art:9,description:'Accounting has requested a separate safe.'},
   {id:'SUPPLY_CHEST',name:'Recovered Supply Chest',kind:'Supply',rarity:'uncommon',price:15,art:10,description:'A fully itemized package of vaguely valuable goods.'},
   {id:'CHAMPION_CROWN',name:'Champion’s Discount Crown',kind:'Relic',rarity:'legendary',price:150,art:11,description:'Definitely not purchased from the gift shop.'},
+  {id:'FOUNDERS_BLADE',name:'Founder’s Ceremonial Blade',kind:'Equipment',rarity:'legendary',price:120,art:0,description:'A weapon so prestigious it requires a meeting.'},
 ] as const;
 export const RARITY_ORDER: Record<Rarity, number> = {common:0,uncommon:1,rare:2,epic:3,legendary:4};
 export type TreasureItem = { id:string; runNumber:number; incident:number; slot:number; definitionId:string; locked:boolean };
 export interface SaleReceipt { count:number; value:number }
+export interface CompanyProgression { levels:{funding:number;fortification:number;training:number;workshop:number}; parts:number; spentGold:number; equippedId:string|null }
 export interface CompanyState {
+  progression?:CompanyProgression;
   runNumber:number; bankedThrough:number; treasury:number; soldCount:number;
   inventory:TreasureItem[]; lastSale:SaleReceipt|null;
 }
@@ -46,7 +49,7 @@ function drop(seed:string,incident:number,minimum:Rarity):string {
   const roll=rng.nextFloat();
   const rarity:Rarity=roll<0.03?'epic':roll<0.17?'rare':roll<0.52?'uncommon':'common';
   const tier=RARITY_ORDER[rarity]<RARITY_ORDER[minimum]?minimum:rarity;
-  const pool=TREASURE.filter(d=>d.rarity===tier&&d.id!=='SUPPLY_CHEST'&&d.id!=='CHAMPION_CROWN');
+  const pool=TREASURE.filter(d=>d.rarity===tier&&d.id!=='SUPPLY_CHEST'&&d.id!=='CHAMPION_CROWN'&&d.id!=='FOUNDERS_BLADE');
   return pool[Math.floor(rng.nextFloat()*pool.length)]!.id;
 }
 
@@ -57,9 +60,10 @@ export function recoveredTreasure(quarter:QuarterState|null,runNumber:number):Tr
   return quarter.history.flatMap(record=>{
     let ids:string[]=[];
     if(record.defeated){
-      ids=[drop(quarter.run.seed,record.incident,record.kind==='champion'?'rare':record.kind==='elite-review'?'uncommon':'common')];
+      ids=[record.lootId??drop(quarter.run.seed,record.incident,record.kind==='champion'?'rare':record.kind==='elite-review'?'uncommon':'common')];
       if(record.kind==='champion')ids.push('CHAMPION_CROWN');
-    } else if(record.kind==='loot'&&supplyClaims.has(record.incident))ids=['SUPPLY_CHEST'];
+    } else if(record.lootId)ids=[record.lootId];
+    else if(record.kind==='loot'&&supplyClaims.has(record.incident))ids=['SUPPLY_CHEST'];
     return ids.map((definitionId,slot)=>({id:itemId(runNumber,record.incident,slot),runNumber,incident:record.incident,slot,definitionId,locked:false}));
   });
 }
@@ -100,8 +104,18 @@ export function sellTreasure(company:CompanyState,ids:readonly string[]):Company
   if(!ids.length||selected.size!==ids.length)throw new Error('Select unique items to sell.');
   const items=company.inventory.filter(i=>selected.has(i.id));
   if(items.length!==selected.size)throw new Error('Some treasure is no longer available.');
-  if(items.some(item=>item.locked))throw new Error('Locked treasure cannot be sold.');
+  if(items.some(item=>item.locked||item.id===company.progression?.equippedId))throw new Error('Locked or equipped treasure cannot be sold.');
   const value=treasureValue(items),treasury=company.treasury+value,soldCount=company.soldCount+items.length;
   if(!Number.isSafeInteger(treasury)||!Number.isSafeInteger(soldCount))throw new Error('Company ledger limit reached.');
   return {...company,treasury,soldCount,lastSale:{count:items.length,value},inventory:company.inventory.filter(item=>!selected.has(item.id))};
+}
+
+/** V3-only visible loot uses a separate stream and never changes legacy drops. */
+export function expeditionDrop(seed:string,incident:number,minimum:Rarity='common'):string {
+  const rng=createRng(seed,`expedition:loot:${incident}`);
+  const roll=rng.nextFloat();
+  const rarity:Rarity=roll<.012?'legendary':roll<.065?'epic':roll<.23?'rare':roll<.56?'uncommon':'common';
+  const tier=RARITY_ORDER[rarity]<RARITY_ORDER[minimum]?minimum:rarity;
+  const pool=TREASURE.filter(d=>d.rarity===tier&&d.id!=='SUPPLY_CHEST'&&d.id!=='CHAMPION_CROWN');
+  return pool[Math.floor(rng.nextFloat()*pool.length)]!.id;
 }
