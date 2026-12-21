@@ -161,3 +161,6 @@ Equipment QA mode (later): stress test durability, damage assessment, enchantmen
 ## Simulation tools
 
 XP reward/curve timelines (time to milestones, no droughts), headless battle distribution (not just wins), loot/drop rate, difficulty, economy buys/production, offline/clock rollback, prestige, procedural identity, room combinations, build diversity, monster & recruit/transfer invariants. Generate deterministic charts/CSV from configuration. Simulations identify issues, not prove fun. Full progression and extreme numbers deferred until their gate.
+
+## 2026-12-21 candidate.2 implementation overlay
+See [DEC-035 campaign rules](19_CAMPAIGN_MOBILE_EXPERIENCE.md) for authoritative provisional runtime behavior: banked stage/XP, dungeon level, tier every 100 stages, prestige seals, carnival and relay, expanded room capacity. Room specialties and shift upgrades are run-local; prestige retains company assets and event history. Earlier registry proposals are not automatically implemented.
