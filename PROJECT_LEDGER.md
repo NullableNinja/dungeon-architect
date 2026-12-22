@@ -1032,3 +1032,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - The buyout engine commit landed before the suite finished: five save round-trip tests failed because load added shares/buyouts that new companies lacked. newCompany and the fresh-save default now start both at 0.
 - Evidence: Full suite 50 files / 576 tests green (was 5 failing at 1f08467). [Work log](worklogs/claude/20261222-claude-v07-buyout-fix-001.md).
 - Next: Buyout UI.
+
+<!-- change: 20261222-claude-v07-chatgpt-request-001 -->
+### 20261222-claude-v07-chatgpt-request-001 — docs(v0.7): one paste-ready ChatGPT request for all v0.7 art and text (D1–D9)
+- Date: 2026-12-22 (America/Chicago); actor: Claude (request-writer sub-agent); task: V05-RAID-BOARD (DEC-038), v0.7a/b content; branch worktree-agent-a6ad50c7a24cfa1b7 (base 2155031).
+- Added docs/29_V07_CHATGPT_REQUEST.md: a boxed prompt (paste once per batch), then per deliverable the exact ids copied from the code (THEME_IDS and dungeons.json lordName, V07_MONSTER_IDS, BRANCH_IDS and node numbers, CAREER_GRADES and all 96 CAREER_PATHS ids, PAGE_IDS and the 15 Special Cases card ids, OBJECTIVE_KINDS, SLOTS), files under art-source/{director,roster,company,fx,biome}-library, sizes, cell layouts (roster sheets in the v0.5 monster-library format exactly), manifest fields, nine text-file schemas, four batches, acceptance checks and Claude's integration blockers. Where code has no ids (investors, Division realms) the doc fixes provisional ids and says so. Resource list §D marks D1–D9 READY with batch numbers.
+- Evidence: docs only, no source change; ids re-read from src/v04/engine (career path effects and roster specs dumped with a throwaway vitest script, not committed). check_ledger --staged PASS. [Work log](worklogs/claude/20261222-claude-v07-chatgpt-request-001.md).
+- Next: Tommy pastes the box with BATCH = 1; integrator builds the Director loader, the roster-library processor step and look re-pick for bare-type looks before batch 1 merges (doc 29 §14).

@@ -1,6 +1,6 @@
 # Everything Claude needs from ChatGPT: master list
 
-**Updated:** 2026-12-22 · Status key: **READY** (a prompt exists, paste it) · **NEXT** (prompt follows with the v0.7 design) · **DONE** (merged).
+**Updated:** 2026-12-22 (v0.7 request added: doc 29) · Status key: **READY** (a prompt exists, paste it) · **NEXT** (prompt to follow) · **DONE** (merged).
 
 All art: dimensional layered-cardstock papercraft (the approved style), now framed by the "Corporate Hell" interface (black, crimson, hot pink, gold art deco).
 
@@ -28,18 +28,20 @@ All art: dimensional layered-cardstock papercraft (the approved style), now fram
 | C2 | **Resource icons:** bones, gems, bone pile, gem cluster | Add to `icons_stats.webp` or a new 4×4 `icons_resources.webp` (cells 0 bones, 1 gems, 2 bone pile, 3 gem cluster) |
 | C3 | **Forge station art** (optional): an anvil-and-bellows vignette for the Gear tab header | 1536×640 opaque, side-on, `art-source/ui-kit/backgrounds/forge.webp` |
 
-## D. Needed for v0.7 (the seven ideas). Exact prompt follows with the v0.7 design
-| # | Feature | Art | Text |
-|---|---|---|---|
-| D1 | **Directors** (dungeon lords as management) | 6 full-body Director characters (the dungeon lords in `dungeons.json`), idle and action poses like the character library; a portrait crop each | Director titles, aura and ability names and flavour, intro, promotion and defeat lines |
-| D2 | **Item Audit** (Disgaea Item World) | 3–4 "inside the item" floor-plan backgrounds (weapon, armour, trinket, absurd) and an audit-floor stamp | Audit flavour lines, floor names |
-| D3 | **Investor Buyout** (prestige) | Boardroom scene (1536×1024), 6 investor characters (demonic VCs), share-certificate art | Investor names and pitches, buyout ceremony text |
-| D4 | **Case Files album** (Monopoly GO stickers) | A case-file card frame (by rarity), album page art, and a "page complete" stamp. Card faces reuse existing portraits | Album page names and themes, card blurbs for story parties and champions |
-| D5 | **Daily Shift Briefing** | A clipboard/briefing-board vignette and objective icons (12) | ≥ 60 daily objective lines in the company voice |
-| D6 | **Strategy Board** (talent tree) | ~40 talent node icons in 4 branches (Operations, HR, Finance, R&D) and a branch-banner background | Talent names and one-line effects (the effects are Claude's mechanics; ChatGPT names and flavours them) |
-| D8 | **Employee careers** (PR #10 follow-up) | 9 career-grade badges (Intern → Legend) as gold and crimson pins; a promotion burst effect (4 frames); later a pilot of career outfit accents for 8 monsters (32 frames) | 24 specialisation names and one-line flavours (3 per monster type), grade titles, Career Renewal ceremony lines |
-| D9 | **Expanded Roster: 24 new monster types** (v0.7 design §13) | 6 looks per type (144 looks, 288 idle/action frames) in the monster-library format (`monsterId` = new type id, facing right) | Per type: name, description, special name and flavour, 3 hire lines, barks (the monsters.json schema), plus 3 career paths each |
-| D7 | **Expansion Divisions** (new realms) | Per realm: board backdrop, battle stage, 3 boss stages and a tile-skin atlas. Start with 2 realms: Purgatory Postal Service and Hell's Kitchen | Realm descriptions, party templates, memo events |
+## D. Needed for v0.7 (the seven ideas, careers and the expanded roster): READY
+All of D1–D9 are in one paste-ready request, **`docs/29_V07_CHATGPT_REQUEST.md`** (boxed prompt at the top; exact ids, files, layouts, manifests and text schemas; four batches). Paste the box once per batch.
+
+| # | Feature | Art | Text | Status |
+|---|---|---|---|---|
+| D1 | **Directors** (dungeon lords as management) | 6 full-body Director characters (the dungeon lords in `dungeons.json`), idle and action poses like the character library; a portrait crop each | Director titles, aura and ability names and flavour, intro, promotion and defeat lines | **READY**: doc 29, batch 1 |
+| D2 | **Item Audit** (Disgaea Item World) | 3–4 "inside the item" floor-plan backgrounds (weapon, armour, trinket, absurd) and an audit-floor stamp | Audit flavour lines, floor names | **READY**: doc 29, batch 3 |
+| D3 | **Investor Buyout** (prestige) | Boardroom scene (1536×1024), 6 investor characters (demonic VCs), share-certificate art | Investor names and pitches, buyout ceremony text | **READY**: doc 29, batch 4 |
+| D4 | **Case Files album** (Monopoly GO stickers) | A case-file card frame (by rarity), album page art, and a "page complete" stamp. Card faces reuse existing portraits | Album page names and themes, card blurbs for story parties and champions | **READY**: doc 29, batch 2 |
+| D5 | **Daily Shift Briefing** | A clipboard/briefing-board vignette and objective icons (12) | ≥ 60 daily objective lines in the company voice | **READY**: doc 29, batch 3 |
+| D6 | **Strategy Board** (talent tree) | ~40 talent node icons in 4 branches (Operations, HR, Finance, R&D) and a branch-banner background | Talent names and one-line effects (the effects are Claude's mechanics; ChatGPT names and flavours them) | **READY**: doc 29, batch 2 |
+| D8 | **Employee careers** (PR #10 follow-up) | 9 career-grade badges (Intern → Legend) as gold and crimson pins; a promotion burst effect (4 frames); later a pilot of career outfit accents for 8 monsters (32 frames) | 24 specialisation names and one-line flavours (3 per monster type), grade titles, Career Renewal ceremony lines | **READY**: doc 29, batch 2 (now 96 path names for 32 types; the outfit-accent pilot is not included) |
+| D9 | **Expanded Roster: 24 new monster types** (v0.7 design §13) | 6 looks per type (144 looks, 288 idle/action frames) in the monster-library format (`monsterId` = new type id, facing right) | Per type: name, description, special name and flavour, 3 hire lines, barks (the monsters.json schema), plus 3 career paths each | **READY**: doc 29, batch 1 (looks 01–02) and 3 (looks 03–06) |
+| D7 | **Expansion Divisions** (new realms) | Per realm: board backdrop, battle stage, 3 boss stages and a tile-skin atlas. Start with 2 realms: Purgatory Postal Service and Hell's Kitchen | Realm descriptions, party templates, memo events | **READY**: doc 29, batch 4 |
 
 ## E. Standing rules for every ChatGPT delivery
 - **Branch and files:** one branch per batch (`codex/<topic>-batch-N`); touch only `art-source/<library>/**` and the named `src/v04/content/*.json`.
