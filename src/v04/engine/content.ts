@@ -95,7 +95,7 @@ export const PLACEHOLDER: Omit<Content, 'source'> = {
     { id: 'second_chance', name: 'Second Interview', flavor: 'One KO gets a second chance.', rarity: 'epic', effect: { type: 'revive_once', value: 50 } },
   ],
   company: {
-    ranks: ['Intern', 'Junior Associate', 'Associate', 'Manager', 'Senior Manager', 'Director', 'Vice President', 'Senior VP', 'Chief Operating Overlord', 'CEO', 'Chairman of the Board', 'Dark Overlord Emeritus']
+    ranks: ['Intern', 'Associate', 'Manager', 'Senior Manager', 'Director', 'Vice President', 'Senior VP', 'Chief Operating Overlord', 'CEO', 'Chairman of the Board', 'Dark Overlord', 'Dark Overlord Emeritus']
       .map((title, i) => ({ rank: i + 1, title, description: `Rank ${i + 1} of the corporate ladder.`, promotionSpeech: `Congratulations on your promotion to ${title}. Your office is now slightly less damp.` })),
     attributes: [
       { id: 'might', name: 'Might', description: 'Hit harder. Crit harder. Invoice harder.' },

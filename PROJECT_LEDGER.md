@@ -577,3 +577,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - src/v04/ui: app shell (rank header, wallet, five tabs with lock states, toasts, promotion ceremony with unlock notes, settings for sound/vibration/new company, save on every change with load-error protection), Floor (floor picker, crew strip, shift with wave pips, BattleView playback, 1x/2x/4x and Skip, card pick with rarities, shift results), Crew (lineup, bench, stats, gear slots and equip picker), Company (rank card, promotion review, five attributes with Free/Max, souls fine-tuning), Blacksmith (locked until Manager, then level/+10/merge/lock/sell), Tavern (three hires). Battle playback groups events into one beat per action with a 320 ms floor at 4x, effects on their own 650 ms timer and fixed fighter slots with transform-only motion (the user-reported 4x strobe and position-jump glitch). Original procedural Web Audio SFX and haptics. Art resolver uses ChatGPT's art when present, v0.3 atlas placeholders otherwise. main.tsx now ships v0.4 only; title and version 0.4.0-alpha.1.
 - Evidence: tests/v04-ui.test.tsx 9/9; full suite green; build OK (JS 290 kB). Browser 390x844: all five screens render, no page errors; at 4x fighter slot styles stayed identical across 12 samples (no position jumps). [Work log](worklogs/claude/20261222-claude-v04-ui-001.md).
 - Next: Longer browser playthrough, then publish.
+
+<!-- change: 20261222-claude-v04-release-001 -->
+### 20261222-claude-v04-release-001 — chore(v0.4): rank 3 is Manager; version 0.4.0
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- Placeholder rank ladder reordered so rank 3 (Blacksmith unlock) is Manager, matching the design and lock text. Version 0.4.0. Browser session: 29 shifts with skip, 2 promotion ceremonies, rank 3 reached, Blacksmith opened, no page errors.
+- Evidence: Full suite 260/260; build OK. [Work log](worklogs/claude/20261222-claude-v04-release-001.md).
+- Next: Publish v0.4.0 to Pages.
