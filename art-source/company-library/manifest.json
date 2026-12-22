@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "library": "company-library",
+  "purpose": "Papercraft company art and ceremony assets; art only.",
+  "sheets": [
+    {
+      "id": "boardroom",
+      "file": "boardroom/boardroom.webp",
+      "batch": 4,
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1
+    },
+    {
+      "id": "investors",
+      "file": "boardroom/investors.webp",
+      "batch": 4,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGBA",
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 6
+    },
+    {
+      "id": "certificate",
+      "file": "boardroom/certificate.webp",
+      "batch": 4,
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGBA",
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1
+    }
+  ],
+  "entries": [
+    {
+      "id": "boardroom",
+      "kind": "scene",
+      "sheetId": "boardroom",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "investor_01",
+      "name": "Orrin Nightledger",
+      "kind": "investor",
+      "facing": "left",
+      "sheetId": "investors",
+      "tier": "approved-upcoming",
+      "baselineY": 225,
+      "actionHint": "Points to an unseen chart",
+      "frames": [
+        {
+          "frame": 0,
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "investor_02",
+      "name": "Cinder Flintwick",
+      "kind": "investor",
+      "facing": "left",
+      "sheetId": "investors",
+      "tier": "approved-upcoming",
+      "baselineY": 225,
+      "actionHint": "Offers a term sheet",
+      "frames": [
+        {
+          "frame": 0,
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "investor_03",
+      "name": "Garran Stonevest",
+      "kind": "investor",
+      "facing": "left",
+      "sheetId": "investors",
+      "tier": "approved-upcoming",
+      "baselineY": 225,
+      "actionHint": "Slides forward an agreement",
+      "frames": [
+        {
+          "frame": 0,
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "investor_04",
+      "name": "Neris Inkcurrent",
+      "kind": "investor",
+      "facing": "left",
+      "sheetId": "investors",
+      "tier": "approved-upcoming",
+      "baselineY": 225,
+      "actionHint": "Presents an open briefcase",
+      "frames": [
+        {
+          "frame": 0,
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "investor_05",
+      "name": "Vesper Silktally",
+      "kind": "investor",
+      "facing": "left",
+      "sheetId": "investors",
+      "tier": "approved-upcoming",
+      "baselineY": 225,
+      "actionHint": "Raises a lorgnette",
+      "frames": [
+        {
+          "frame": 0,
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "investor_06",
+      "name": "Facet Aureline",
+      "kind": "investor",
+      "facing": "left",
+      "sheetId": "investors",
+      "tier": "approved-upcoming",
+      "baselineY": 225,
+      "actionHint": "Presents a share paper",
+      "frames": [
+        {
+          "frame": 0,
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "certificate",
+      "kind": "certificate",
+      "sheetId": "certificate",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ]
+    }
+  ]
+}
