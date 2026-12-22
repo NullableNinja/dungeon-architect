@@ -549,3 +549,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - [x] Six JSON catalogs authored: 8 monsters, 8 classes, 12 personalities, 60 first names, 3 champions, 60 gear pieces with ordered icon cells, 36 cards (24 common/9 rare/3 epic), 12 company ranks, 5 attributes, 3 themes, tavern and loading copy. Card percentages are provisional contract-compliant data for Claude to tune; no engine or economy changed.
 - Evidence: local Python JSON contract checks passed (exact field sets, IDs, counts, uniqueness, string lengths, enum membership, champion class mapping, ordered gear cells and card value ranges). [Work log](worklogs/codex/20261222-codex-v04-content-001.md).
 - [ ] Original art generation and visual QA in progress; later commit on this branch. Claude may integrate text independently; native UI, simulation balance, Pages and Tommy playtest remain Claude/Tommy-owned.
+
+<!-- change: 20261222-codex-v04-art-001 -->
+### 20261222-codex-v04-art-001 — v0.4 Monster Crew art: crew and six environments (DEC-037)
+- Date: 2026-12-21 (America/Chicago); actor: Codex / ChatGPT; task: DEC-037 art, branch `codex/v04-content-art`.
+- [x] Eight crew sprites and six scene backgrounds delivered. Original papercraft art, WebP quality 90 (explicitly permitted by handoff); stable ID stems. Crew source sprites normalized to 1024×1024 and approximately 70% visible height / 88% baseline; transparent. Battle landscapes 1536×1024, building portraits 1024×1536, opaque.
+- Evidence: visual contact-sheet review of all 14 completed assets, source dimensions/alpha checked, sprites face right, source-to-blob hashes verified. [Work log](worklogs/codex/20261222-codex-v04-art-001.md). [Art notes](art-source/v04/NOTES.md).
+- [ ] Remaining 11 adventurer/champion sprites and 5 icon sheets undergoing restyle and format/grid QA. Claude owns runtime slicing, event animation and integration; no deployment or playtest acceptance claimed.
