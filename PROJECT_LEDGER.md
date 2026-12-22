@@ -1213,3 +1213,20 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261222-codex-pr25-ledger-order-001 — reconcile ledger for ordered art review
 - Date: 2026-12-22 (America/Chicago). PR #25 on `codex/art-biome-library-batch-4`. Integrated its review predecessor `codex/art-portrait-library-batch-1` at `410e2e4926f4` and retained both ledger histories.
 - Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr25-ledger-order-001.md).
+
+<!-- change: 20261222-codex-v07-company-directors-001 -->
+### 20261222-codex-v07-company-directors-001 — art and copy: six Directors
+- Date: 2026-12-22 (America/Chicago). Codex Director production and coordination. Branch `codex/v07-company-directors` on Claude’s development track, v0.7 D1.
+- Six canonical Dungeon Lords with right-facing idle and action poses and matching busts, plus Director copy. Three RGBA atlases total 736,668 bytes. [Gallery](art-source/director-library/README.md).
+- Evidence: `PASS: 3 Director atlases; 6 Director IDs and portraits; 18 unique frames; 84 event lines.` Content delivery and roster tests passed 41/41. Reviewed packed frames at 96 px. [Work log](worklogs/codex/20261222-codex-v07-company-directors-001.md).
+- Claude owns asset processor, Director battle rendering, dialogue loader and in-game QA.
+
+<!-- change: 20261222-codex-v07-directors-sync-001 -->
+### 20261222-codex-v07-directors-sync-001 — reconcile source delivery with its review base
+- Date: 2026-12-22 (America/Chicago). Codex integration. Merged `origin/claude/focused-ptolemy-0g8hln` at `d11d2a8` into `codex/v07-company-directors` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-v07-directors-sync-001.md).
+
+<!-- change: 20261222-codex-pr22-ledger-order-001 -->
+### 20261222-codex-pr22-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #22 on `codex/v07-company-directors`. Integrated its review predecessor `codex/art-biome-library-batch-4` at `d65fb38df034` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr22-ledger-order-001.md).
