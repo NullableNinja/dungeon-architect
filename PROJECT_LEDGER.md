@@ -908,3 +908,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy asked about ChatGPT's career proposal (PR #10). v0.7 design §12 adds career grades from level (Intern…Legend), three specialisations per monster type with passives, and optional Career Renewal (personal prestige with permanent stars, kept through buyouts); level caps rise to 25×rank+25×renewals. Resource list gains D8 (badges, promotion effect, career names).
 - Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v07-careers-001.md).
 - Next: Build in v0.7a.
+
+<!-- change: 20261222-claude-v07-roster-001 -->
+### 20261222-claude-v07-roster-001 — docs: v0.7 Expanded Roster — 32 monster types with rarity tiers and an ability kit
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy wants dozens of demon types. v0.7 design §13: types as data plus 12 new reusable specials (charm, raise, regrow, gaze, howl, scream, cleanse, hoard, trapcraft, counter, drain, multi); 24 new types across uncommon/rare/epic tiers by rank and legendary types via gem Hiring Contracts; resource list D9 (144 looks + text).
+- Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v07-roster-001.md).
+- Next: Build in v0.7a.

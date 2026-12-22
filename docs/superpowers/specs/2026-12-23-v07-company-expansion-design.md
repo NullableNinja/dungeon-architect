@@ -172,3 +172,37 @@
   - **now:** grade badges (9) and a promotion burst effect;
   - **later:** career outfit accents at Lead and Principal for a pilot of 8 monsters (32 frames) before expanding.
 - **UI:** the personnel file shows grade, career and stars, and a "Choose your career path" card at Associate. A Renewal button appears at the cap, with a confirmation that it's optional and what's kept.
+
+## 13. Expanded Roster — 8 → 32 monster types (Tommy, 2026-12-22: "we need like dozens of types of demons") — v0.7a
+- **Types are data plus an ability kit.** A type is `{ id, role, attack, base stats, special, taunt?, targetsBack?, rarity, unlockRank }` in `MONSTERS`, with its text in `monsters.json` and its looks in the monster library. Missing text or art falls back to a placeholder, so a type never blocks on content.
+- **New specials (battle.ts):**
+
+  | Special | Effect |
+  |---|---|
+  | `charm` | target hero's next action hits its own ally |
+  | `raise` | revive a fallen coworker at 30%, once per fight |
+  | `regrow` | heal 6% max HP every action, ×2 below half HP |
+  | `gaze` | freeze the highest-attack hero |
+  | `howl` | all crew +20% attack for 2 actions |
+  | `scream` | stun all heroes, 40% chance each |
+  | `cleanse` | remove statuses from an ally and heal it |
+  | `hoard` | damage +1% per 1,000 gold banked, capped +50% |
+  | `trapcraft` | passive: traps in its dungeon +15% |
+  | `counter` | strikes back 50% when hit |
+  | `drain` | lifesteal 50% on hit |
+  | `multi` | hits 3 random heroes at 0.5× |
+
+- **Rarity and unlock:**
+
+  | Tier | Rarity | Unlock | Hire price | Types |
+  |---|---|---|---|---|
+  | Common | existing 8 | rank 1 | ×1 | the current 8 |
+  | Uncommon | 8 types | rank 2 | ×2 | Hellhound Courier, Gargoyle Night Guard, Kobold Trap Technician, Orc Union Rep, Mummy Records Clerk, Gremlin IT, Cultist Compliance Officer, Will-o'-wisp Consultant |
+  | Rare | 8 types | rank 4 | ×4 | Succubus Sales Rep, Lich Accountant, Minotaur Middle-Manager, Werewolf Night-Shift Lead, Banshee Receptionist, Plague Doctor, Brimstone Golem Doorman, Wraith Auditor |
+  | Epic | 4 types | rank 6 | ×8 | Fallen-Angel Chaplain, Beholder Auditor, Djinn Concierge, Chimera Cross-Department Liaison |
+  | Legendary | 4 types | gem **Hiring Contracts** only (Treasury: 150 gems, guaranteed legendary-type recruit, pity like chests) | — | Hydra Board Member, Dragon CFO, Kraken Logistics Chief, Archdemon Vice President |
+
+  The tavern rolls each candidate's rarity by rank *(Claude call: rank 6 is 50 / 30 / 15 / 5 % across common / uncommon / rare / epic)*.
+- **Careers:** each new type gets 3 specialisation paths (§12), designed with ChatGPT.
+- **Art:** a first pass of 6 looks per new type (144 looks; 288 idle/action frames), in the monster-library format (manifest `monsterId` = new type id). Resource list D9.
+- **Balance:** the simulator hires across tiers; rarity raises base stats by `1.0 / 1.15 / 1.32 / 1.52 / 1.75`. Pacing bands are re-checked.
