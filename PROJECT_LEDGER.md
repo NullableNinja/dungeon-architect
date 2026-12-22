@@ -625,3 +625,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - All six JSON catalogs validate and load instead of placeholders (new tests/v04-content-delivery.test.ts). tools/process-v04-art.py converts the 30 source images into 113 runtime WebPs in src/v04/art (characters 384 px, battle backgrounds 960x640, building backgrounds 640x960, icon sheets sliced into 88 cells at 128 px; 1.8 MB total).
 - UI: building scene banners (tavern, blacksmith, company); larger battle arena and fighters for the new art; only v0.3 placeholder sprites are mirrored (ChatGPT adventurers already face left).
 - Evidence: tsc clean; npm test 26 files / 268 tests (incl. the economy pacing test with ChatGPT's card values); build OK; browser 390x844 with the real art: no page errors. [Work log](worklogs/claude/20261222-claude-v04-integrate-art-001.md).
+
+<!-- change: 20261222-claude-v04-review-fixes-001 -->
+### 20261222-claude-v04-review-fixes-001 — v0.4 whole-branch review fixes
+- Date: 2026-12-22 (America/Chicago); actor: Claude. Independent reviewer: no defects in reload safety, balances, locks or big numbers; one critical and several important findings, fixed test-first.
+- C1: a saved card offer with card ids missing from new content crashed the app to a blank screen on every reload. Saves now redraw stale offers on load; the card screen skips unknown ids; a top-level error boundary offers reload or back-up-and-reset.
+- I1–I3: stricter content validator (every field the screens read, ≥3 unique cards, a gear item per slot, numbered ranks, non-empty titles); content JSON parsed at runtime so a malformed file falls back instead of breaking the build; rejections logged in dev; delivery test validates every shipped file.
+- I4: merges never consume copies another monster is wearing. 4× fix completed: the Special! banner and damage numbers run on their own timers (shortest banner 250 → 550 ms; 28 → 4 numbers in the page). Soul fine-tuning stops at the useful crit/dodge caps.
+- Evidence: npm test 26 files / 275 tests; tsc clean; build OK; Playwright 4× probe and stale-offer reload check pass. Deferred minors listed in the work log. [Work log](worklogs/claude/20261222-claude-v04-review-fixes-001.md).

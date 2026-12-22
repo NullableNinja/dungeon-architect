@@ -1,4 +1,6 @@
 import type { CompanyState } from './company';
+import { drawCards } from './actions';
+import { CONTENT } from './content';
 
 export const V04_SAVE_KEY = 'dungeon-architect:v04:company';
 const FORMAT = 'dungeon-architect-v04';
@@ -20,6 +22,15 @@ export function decodeSave(text: string): CompanyState {
     throw new Error('Save is missing company data.');
   }
   if (!c.lineup.every(uid => c.monsters.some(m => m.uid === uid))) throw new Error('Save crew does not match its monsters.');
+  return repairForContent(c);
+}
+
+/** A content update can remove card ids that a saved offer still holds; redraw so the pick screen always works. */
+function repairForContent(c: CompanyState): CompanyState {
+  const s = c.shift;
+  if (s?.stage === 'pick' && (!s.offer?.length || s.offer.some(id => !CONTENT.cards.some(card => card.id === id)))) {
+    return { ...c, shift: { ...s, offer: drawCards(s) } };
+  }
   return c;
 }
 

@@ -41,7 +41,7 @@ export function BlacksmithScreen({ company, act }: { company: CompanyState; act:
   const mergeReady = item ? mergeCandidates(company, item.uid).length >= 2 && item.rarity !== 'absurd' : false;
   return <div className="v4-screen v4-smith">
     <SceneBanner id="bg_blacksmith" />
-    <p className="v4-muted">{CONTENT.company.buildings.blacksmith} Merge three of the same item and rarity into the next rarity.</p>
+    <p className="v4-muted">{CONTENT.company.buildings.blacksmith} Merge three of the same item and rarity into the next rarity. Copies another monster is wearing are never used up.</p>
     {item && def && <section className={`v4-item-detail rarity-${item.rarity}`}>
       <GearIcon defId={item.defId} rarity={item.rarity} className="big" />
       <div className="v4-item-copy">
@@ -54,7 +54,7 @@ export function BlacksmithScreen({ company, act }: { company: CompanyState; act:
       <div className="v4-item-actions">
         <button type="button" className="v4-buy" disabled={item.level >= GEAR_MAX_LEVEL || company.gold < cost} onClick={() => act(c => levelItem(c, item.uid), 'level')}>Level up · <UiIcon name="gold" /> {abbreviate(cost)}</button>
         <button type="button" className="v4-buy-max" disabled={item.level >= GEAR_MAX_LEVEL || company.gold < cost} onClick={() => act(c => levelUpMany(c, item.uid, 10), 'level')}>+10</button>
-        <button type="button" className="v4-secondary" disabled={!mergeReady} onClick={() => act(c => mergeItems(c, item.uid), 'rankup')}>Merge ({1 + mergeCandidates(company, item.uid).length}/3)</button>
+        <button type="button" className="v4-secondary" disabled={!mergeReady} onClick={() => act(c => mergeItems(c, item.uid), 'rankup')}>Merge ({1 + mergeCandidates(company, item.uid).length}/3 spare copies)</button>
         <button type="button" className="v4-secondary" onClick={() => act(c => toggleLock(c, item.uid), 'tap')}>{item.locked ? 'Unlock' : 'Lock'}</button>
         <button type="button" className="v4-secondary" disabled={!!item.locked || !!owner} onClick={() => { setSelected(null); act(c => sellItem(c, item.uid), 'coin'); }}>Sell · {abbreviate(itemValue(item))}</button>
       </div>

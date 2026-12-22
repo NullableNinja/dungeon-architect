@@ -117,8 +117,13 @@ export const PLACEHOLDER: Omit<Content, 'source'> = {
   },
 };
 
-const files = import.meta.glob('../content/*.json', { eager: true, import: 'default' }) as Record<string, unknown>;
-const file = (name: string) => files[`../content/${name}.json`];
+/** Content files are read as text and parsed here, so a malformed delivery falls back instead of breaking the build. */
+const files = import.meta.glob('../content/*.json', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
+export function parseContentFile(text: string | undefined): unknown {
+  if (typeof text !== 'string') return undefined;
+  try { return JSON.parse(text) as unknown; } catch { return undefined; }
+}
+const file = (name: string) => parseContentFile(files[`../content/${name}.json`]);
 
 /** Validate a ChatGPT delivery. Returns readable problems; empty means the file is safe to use. */
 export function validateContent(name: string, data: unknown): string[] {
@@ -131,30 +136,42 @@ export function validateContent(name: string, data: unknown): string[] {
     for (const id of expected) need(got.filter(g => g === id).length === 1, `${label} must contain id "${id}" exactly once`);
   };
   const str = (v: unknown, max: number, label: string) => need(typeof v === 'string' && v.length > 0 && v.length <= max * 1.5, `${label} must be a string up to ~${max} chars`);
+  const strs = (v: unknown, label: string) => need(Array.isArray(v) && v.length > 0 && v.every(x => typeof x === 'string' && x.length > 0), `${label} must be a non-empty list of strings`);
   try {
-    if (name === 'monsters') { ids(data, MONSTER_IDS, 'monsters'); for (const m of (data as MonsterText[]) ?? []) { str(m.name, 22, `${m.id}.name`); str(m.description, 140, `${m.id}.description`); } }
+    if (name === 'monsters') {
+      ids(data, MONSTER_IDS, 'monsters');
+      for (const m of (data as MonsterText[]) ?? []) {
+        str(m.name, 22, `${m.id}.name`); str(m.description, 140, `${m.id}.description`); str(m.specialName, 24, `${m.id}.specialName`); str(m.specialFlavor, 80, `${m.id}.specialFlavor`);
+        strs(m.hireLines, `${m.id}.hireLines`); strs(m.barks?.enter, `${m.id}.barks.enter`); strs(m.barks?.ko, `${m.id}.barks.ko`);
+      }
+    }
     if (name === 'adventurers') {
       const a = data as AdventurerContent;
       ids(a?.classes, CLASS_IDS, 'classes'); ids(a?.champions, CHAMPION_IDS, 'champions');
+      for (const c of a?.classes ?? []) { str(c.name, 16, `${c.id}.name`); strs(c.titles, `${c.id}.titles`); }
       need(Array.isArray(a?.personalities) && a.personalities.length >= 4, 'personalities needs at least 4 entries');
-      for (const p of a?.personalities ?? []) need((PERSONALITY_EFFECTS as readonly string[]).includes(p.statEffect) && Array.isArray(p.surnames) && p.surnames.length > 0, `personality ${p.id} needs a valid statEffect and surnames`);
-      need(Array.isArray(a?.firstNames) && a.firstNames.length >= 10, 'firstNames needs at least 10 names');
-      for (const c of a?.champions ?? []) need((CLASS_IDS as readonly string[]).includes(c.classId), `champion ${c.id} has unknown classId`);
+      for (const p of a?.personalities ?? []) { need((PERSONALITY_EFFECTS as readonly string[]).includes(p.statEffect), `personality ${p.id} needs a valid statEffect`); strs(p.surnames, `personality ${p.id}.surnames`); }
+      need(Array.isArray(a?.firstNames) && a.firstNames.length >= 10 && a.firstNames.every(n => typeof n === 'string' && n), 'firstNames needs at least 10 names');
+      for (const c of a?.champions ?? []) { need((CLASS_IDS as readonly string[]).includes(c.classId), `champion ${c.id} has unknown classId`); str(c.name, 28, `${c.id}.name`); }
     }
     if (name === 'gear') {
       const g = data as GearDef[];
-      need(Array.isArray(g) && g.length >= 3, 'gear needs items');
+      need(Array.isArray(g) && SLOTS.every(slot => g.some(item => item.slot === slot)), 'gear needs at least one item for every slot');
       const seen = new Set<string>();
-      for (const item of g ?? []) {
+      for (const item of Array.isArray(g) ? g : []) {
         need(!seen.has(item.id), `duplicate gear id ${item.id}`); seen.add(item.id);
         need((SLOTS as readonly string[]).includes(item.slot), `${item.id} has unknown slot`);
         need((STAT_PROFILES as readonly string[]).includes(item.statProfile), `${item.id} has unknown statProfile`);
-        need(!!item.icon && typeof item.icon.cell === 'number', `${item.id} needs icon.sheet and icon.cell`);
-        str(item.name, 28, `${item.id}.name`);
+        need(!!item.icon && typeof item.icon.sheet === 'string' && Number.isInteger(item.icon.cell), `${item.id} needs icon.sheet and icon.cell`);
+        str(item.name, 28, `${item.id}.name`); str(item.description, 110, `${item.id}.description`);
       }
     }
     if (name === 'cards') {
-      for (const card of (data as CardDef[]) ?? []) {
+      const cards = data as CardDef[];
+      need(Array.isArray(cards) && cards.length >= 3, 'cards needs at least 3 cards');
+      need(Array.isArray(cards) && new Set(cards.map(c => c.id)).size === cards.length, 'card ids must be unique');
+      for (const card of Array.isArray(cards) ? cards : []) {
+        str(card.name, 22, `card ${card.id}.name`); str(card.flavor, 80, `card ${card.id}.flavor`);
         need((CARD_EFFECT_TYPES as readonly string[]).includes(card.effect?.type), `card ${card.id} has unknown effect type`);
         need(card.effect?.type !== 'stat_pct' || (STAT_KEYS as readonly string[]).includes(card.effect.stat ?? ''), `card ${card.id} stat_pct needs a valid stat`);
         need(Number.isInteger(card.effect?.value) && card.effect.value > 0 && card.effect.value <= 100, `card ${card.id} needs an integer value 1-100`);
@@ -163,10 +180,16 @@ export function validateContent(name: string, data: unknown): string[] {
     }
     if (name === 'company') {
       const c = data as CompanyText;
-      need(Array.isArray(c?.ranks) && c.ranks.length === 12, 'ranks must have 12 entries');
+      need(Array.isArray(c?.ranks) && c.ranks.length === 12 && c.ranks.every((r, i) => r.rank === i + 1 && typeof r.title === 'string' && r.title && typeof r.promotionSpeech === 'string'), 'ranks must be 12 entries numbered 1-12 with titles and speeches');
       ids(c?.attributes, CORES, 'attributes');
+      for (const key of ['tavern', 'blacksmith', 'company', 'blacksmithLocked'] as const) str(c?.buildings?.[key], 120, `buildings.${key}`);
     }
-    if (name === 'floors') { const f = data as FloorsText; ids(f?.themes, ['basement', 'crypt', 'vault'], 'themes'); }
+    if (name === 'floors') {
+      const f = data as FloorsText;
+      ids(f?.themes, ['basement', 'crypt', 'vault'], 'themes');
+      for (const t of f?.themes ?? []) { str(t.name, 24, `theme ${t.id}.name`); str(t.description, 100, `theme ${t.id}.description`); }
+      str(f?.tavern?.boardTitle, 28, 'tavern.boardTitle'); strs(f?.tavern?.postings, 'tavern.postings'); strs(f?.tavern?.barkeepLines, 'tavern.barkeepLines'); strs(f?.loading, 'loading');
+    }
   } catch (error) { errors.push(`${name}: unreadable (${(error as Error).message})`); }
   return errors;
 }
@@ -175,7 +198,11 @@ function load(): Content {
   const source: Content['source'] = {};
   const pick = <K extends keyof Omit<Content, 'source'>>(key: K): Omit<Content, 'source'>[K] => {
     const data = file(key);
-    if (data !== undefined && validateContent(key, data).length === 0) { source[key] = 'chatgpt'; return data as Content[K]; }
+    if (data !== undefined) {
+      const problems = validateContent(key, data);
+      if (problems.length === 0) { source[key] = 'chatgpt'; return data as Omit<Content, 'source'>[K]; }
+      if (import.meta.env?.DEV) console.warn(`[v0.4 content] ${key}.json rejected, using placeholders:`, problems);
+    } else if (files[`../content/${key}.json`] !== undefined && import.meta.env?.DEV) console.warn(`[v0.4 content] ${key}.json is not valid JSON, using placeholders.`);
     source[key] = 'placeholder';
     return PLACEHOLDER[key];
   };

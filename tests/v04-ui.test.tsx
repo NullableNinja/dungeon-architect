@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
-import { startShift } from '../src/v04/engine/actions';
+import { resolveBattle, soulCap, startShift } from '../src/v04/engine/actions';
 import { groupBeats, beatDelay, EFFECT_MS } from '../src/v04/ui/beats';
 import { FloorScreen } from '../src/v04/ui/FloorScreen';
 import { CompanyScreen } from '../src/v04/ui/CompanyScreen';
@@ -63,5 +63,18 @@ describe('screens', () => {
   it('describes card effects in plain words', () => {
     expect(cardText({ type: 'stat_pct', stat: 'atk', value: 15 })).toBe('+15% attack');
     expect(cardText({ type: 'revive_once', value: 50 })).toMatch(/revive/i);
+  });
+
+  it('survives a card offer that names cards which no longer exist', () => {
+    let c = startShift(company, 1);
+    c = resolveBattle(c);
+    if (c.shift!.stage !== 'pick') return;
+    const stale: CompanyState = { ...c, shift: { ...c.shift!, offer: ['gone_a', c.shift!.offer![0]!, 'gone_b'] } };
+    const html = renderToStaticMarkup(<FloorScreen company={stale} act={act} speed={1} onSpeed={act} />);
+    expect(html.match(/class="v4-card /g)).toHaveLength(1);
+  });
+  it('marks capped soul stats instead of selling useless levels', () => {
+    const c: CompanyState = { ...company, rank: 2, souls: 1e9, soulLevels: { ...company.soulLevels, crit: soulCap('crit')! } };
+    expect(renderToStaticMarkup(<CompanyScreen company={c} act={act} />)).toContain('Capped');
   });
 });

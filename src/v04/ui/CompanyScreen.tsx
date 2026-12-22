@@ -1,5 +1,5 @@
 import type { CompanyState } from '../engine/company';
-import { buyAttribute, buySoulLevel, promote } from '../engine/actions';
+import { buyAttribute, buySoulLevel, promote, soulCap } from '../engine/actions';
 import { CONTENT, rankTitle } from '../engine/content';
 import { attributeCost, canPromote, promotionFloor, rankCap, soulCost } from '../engine/economy';
 import { SOUL_EFFECT, UNLOCKS, MAX_RANK } from '../engine/data';
@@ -70,9 +70,11 @@ export function CompanyScreen({ company, act }: { company: CompanyState; act: Ac
           const level = company.soulLevels[sub];
           const cost = soulCost(level + 1);
           const per = SOUL_EFFECT[sub];
+          const cap = soulCap(sub);
+          const capped = cap !== null && level >= cap;
           return <li key={sub}>
-            <span>{STAT_NAMES[sub]} <small>Lv {level} · +{per}{sub === 'crit' || sub === 'critdmg' || sub === 'dodge' ? '' : '%'} each</small></span>
-            <button type="button" className="v4-buy small" disabled={company.souls < cost} onClick={() => act(c => buySoulLevel(c, sub), 'heal')}><UiIcon name="soul" /> {abbreviate(cost)}</button>
+            <span>{STAT_NAMES[sub]} <small>Lv {level}{cap !== null ? `/${cap}` : ''} · +{per}{sub === 'crit' || sub === 'critdmg' || sub === 'dodge' ? '' : '%'} each</small></span>
+            <button type="button" className="v4-buy small" disabled={capped || company.souls < cost} onClick={() => act(c => buySoulLevel(c, sub), 'heal')}>{capped ? 'Capped' : <><UiIcon name="soul" /> {abbreviate(cost)}</>}</button>
           </li>;
         })}
       </ul>}

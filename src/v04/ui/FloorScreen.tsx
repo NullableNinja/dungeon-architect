@@ -82,8 +82,9 @@ function CardPick({ company, act }: { company: CompanyState; act: Act }) {
     <RewardStrip company={company} />
     <h3>Wave {s.wave} cleared! Pick a perk</h3>
     <div className="v4-cards">
-      {s.offer!.map((id, i) => {
-        const card = CONTENT.cards.find(c => c.id === id)!;
+      {(s.offer ?? []).flatMap((id, i) => {
+        const card = CONTENT.cards.find(c => c.id === id);
+        if (!card) return [];
         return <button type="button" key={id} className={`v4-card rarity-card-${card.rarity}`} style={{ animationDelay: `${i * 90}ms` }} onClick={() => act(c => pickCard(c, id), 'card')}>
           <span className="v4-card-rarity">{card.rarity}</span>
           <strong>{card.name}</strong>

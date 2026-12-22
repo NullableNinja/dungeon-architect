@@ -1,5 +1,5 @@
 import { createRng } from '../../engine/rng';
-import { CREW_SLOTS, DROP_RARITY_WEIGHTS, GEAR_MAX_LEVEL, MAX_RANK, MONSTERS, MONSTER_LEVEL_CAP, RARITY_MULT, TUNING, UNLOCKS } from './data';
+import { CREW_SLOTS, DROP_RARITY_WEIGHTS, GEAR_MAX_LEVEL, MAX_RANK, MONSTERS, MONSTER_LEVEL_CAP, RARITY_MULT, SOUL_EFFECT, STAT_CAPS, TUNING, UNLOCKS } from './data';
 import { CONTENT, gearDef } from './content';
 import { attributeCost, canPromote, gearLevelCost, hireCost, promotionFloor, rankCap, soulCost } from './economy';
 import { companyBonus, monsterStats } from './stats';
@@ -25,8 +25,16 @@ export function promote(c: CompanyState): CompanyState {
   if (c.floor.bestCleared < promotionFloor(c.rank)) fail(`Performance review: clear floor ${promotionFloor(c.rank)} first.`);
   return { ...c, rank: c.rank + 1, counters: { ...c.counters, promotions: c.counters.promotions + 1 } };
 }
+/** Highest useful soul level: crit and dodge are capped (100 / 60), so levels past that would waste souls. */
+export function soulCap(sub: SubId): number | null {
+  if (sub === 'crit') return Math.ceil(STAT_CAPS.crit / SOUL_EFFECT.crit);
+  if (sub === 'dodge') return Math.ceil(STAT_CAPS.dodge / SOUL_EFFECT.dodge);
+  return null;
+}
 export function buySoulLevel(c: CompanyState, sub: SubId): CompanyState {
   if (c.rank < UNLOCKS.soulTuning) fail(`Souls fine-tuning opens at rank ${UNLOCKS.soulTuning}.`);
+  const cap = soulCap(sub);
+  if (cap !== null && c.soulLevels[sub] >= cap) fail('That stat is already at its cap.');
   const cost = soulCost(c.soulLevels[sub] + 1);
   if (c.souls < cost) fail(`Not enough souls (${cost} needed).`);
   return { ...c, souls: c.souls - cost, soulLevels: { ...c.soulLevels, [sub]: c.soulLevels[sub] + 1 } };
@@ -111,8 +119,9 @@ export function mergeCandidates(c: CompanyState, itemUid: string): ItemInstance[
   const item = c.inventory.find(i => i.uid === itemUid);
   if (!item) return [];
   return c.inventory
-    .filter(i => i.uid !== itemUid && i.defId === item.defId && i.rarity === item.rarity && !i.locked)
-    .sort((a, b) => Number(!!equippedBy(c, a.uid)) - Number(!!equippedBy(c, b.uid)) || a.level - b.level)
+    // Copies another monster is wearing are never consumed (review I4): unequip them first to merge them.
+    .filter(i => i.uid !== itemUid && i.defId === item.defId && i.rarity === item.rarity && !i.locked && !equippedBy(c, i.uid))
+    .sort((a, b) => a.level - b.level)
     .slice(0, 2);
 }
 export function mergeItems(c: CompanyState, itemUid: string): CompanyState {
@@ -123,7 +132,7 @@ export function mergeItems(c: CompanyState, itemUid: string): CompanyState {
   const next = RARITY_IDS[index + 1]!;
   if (next === 'absurd' && c.rank < UNLOCKS.absurdMerge) fail(`Absurd merges unlock at rank ${UNLOCKS.absurdMerge}.`);
   const others = mergeCandidates(c, itemUid);
-  if (others.length < 2) fail('Merging needs three unlocked copies of the same item and rarity.');
+  if (others.length < 2) fail('Merging needs three copies of the same item and rarity that are unlocked and not worn by another monster.');
   const level = Math.max(item!.level, ...others.map(o => o.level));
   const merged = withoutItems(c, others.map(o => o.uid));
   return { ...merged, inventory: merged.inventory.map(i => (i.uid === itemUid ? { ...i, rarity: next, level } : i)) };
@@ -169,7 +178,7 @@ export function waveGold(floor: number, wave: number): number {
   const kind = waveKind(wave);
   return TUNING.goldPerWave * TUNING.goldFloorGrowth ** (floor - 1) * (1 + 0.05 * (wave - 1)) * (kind === 'champion' ? 6 : kind === 'elite' ? 2.5 : 1);
 }
-function drawCards(s: ShiftState): string[] {
+export function drawCards(s: ShiftState): string[] {
   const rng = createRng(s.seed, `v04-cards:${s.wave}`);
   const weights = { common: 70, rare: 25, epic: 5 };
   const picks: string[] = [];

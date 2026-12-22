@@ -18,10 +18,11 @@ export function BattleView({ battle, speed, onDone, theme = 'basement' }: { batt
   const beats = useMemo(() => groupBeats(battle.events), [battle]);
   const [beat, setBeat] = useState(0);
   const [floats, setFloats] = useState<Float[]>([]);
+  const [banner, setBanner] = useState<string | null>(null);
   const done = useRef(false);
   const unitIndex = useMemo(() => new Map(battle.units.map((u, i) => [u.id, i])), [battle]);
 
-  useEffect(() => { setBeat(0); setFloats([]); done.current = false; }, [battle]);
+  useEffect(() => { setBeat(0); setFloats([]); setBanner(null); done.current = false; }, [battle]);
   useEffect(() => {
     if (beat >= beats.length - 1) {
       const t = window.setTimeout(() => { if (!done.current) { done.current = true; onDone(); } }, EFFECT_MS + 250);
@@ -47,17 +48,21 @@ export function BattleView({ battle, speed, onDone, theme = 'basement' }: { batt
       else if (e.kind === 'ko') sound = 'ko';
     }
     if (sound) { play(sound); if (sound === 'crit' || sound === 'ko') buzz(sound === 'ko' ? 25 : 12); }
-    if (!added.length) return;
-    setFloats(f => [...f, ...added.filter(a => a.text)]);
-    const t = window.setTimeout(() => setFloats(f => f.filter(x => !added.some(a => a.key === x.key))), EFFECT_MS);
-    return () => window.clearTimeout(t);
+    if (current.events[0]?.special) setBanner(`b${beat}`);
+    // Each float removes itself when its own animation ends (EFFECT_MS), never when the next beat starts.
+    if (added.length) setFloats(f => [...f, ...added.filter(a => a.text)]);
   }, [beat, beats, unitIndex]);
+  // The special banner also runs on its own clock, so a fast next beat can't cut it short.
+  useEffect(() => {
+    if (!banner) return;
+    const t = window.setTimeout(() => setBanner(null), EFFECT_MS);
+    return () => window.clearTimeout(t);
+  }, [banner]);
 
   const current = beats[beat];
   const hp = current?.events.at(-1)?.hp ?? battle.events[0]!.hp;
   const actor = current?.events[0]?.kind === 'action' ? current.events[0].actor : undefined;
   const hitTargets = new Set(current?.events.filter(e => e.kind === 'damage' && (e.amount ?? 0) > 0).map(e => e.target));
-  const special = current?.events[0]?.special;
   const caption = current?.events.find(e => e.kind === 'damage' || e.kind === 'heal' || e.kind === 'ko' || e.kind === 'status')?.text ?? current?.events[0]?.text ?? '';
   const crewCount = battle.units.filter(u => u.side === 'crew').length;
   const enemyCount = battle.units.length - crewCount;
@@ -74,10 +79,11 @@ export function BattleView({ battle, speed, onDone, theme = 'basement' }: { batt
           </div>
           <div className="v4-hpbar" aria-label={`${u.name} HP`}><i style={{ width: `${Math.max(0, Math.min(100, ((hp[i] ?? 0) / u.maxHp) * 100))}%` }} /></div>
           <span className="v4-fighter-name">{u.name}</span>
-          {floats.filter(f => f.unit === i).map(f => <span key={f.key} className={`v4-float v4-float-${f.kind}`} style={{ animationDuration: `${EFFECT_MS}ms` }}>{f.text}</span>)}
+          {floats.filter(f => f.unit === i).map(f => <span key={f.key} className={`v4-float v4-float-${f.kind}`} style={{ animationDuration: `${EFFECT_MS}ms` }}
+            onAnimationEnd={() => setFloats(list => list.filter(x => x.key !== f.key))}>{f.text}</span>)}
         </div>;
       })}
-      {special && <div key={`sp${beat}`} className="v4-special-banner" style={{ animationDuration: `${EFFECT_MS}ms` }}>Special!</div>}
+      {banner && <div key={banner} className="v4-special-banner" style={{ animationDuration: `${EFFECT_MS}ms` }}>Special!</div>}
     </div>
     <p className="v4-battle-caption" aria-live="polite">{caption}</p>
     <div className="v4-battle-progress"><i style={{ width: `${(beat / Math.max(1, beats.length - 1)) * 100}%` }} /></div>
