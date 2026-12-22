@@ -978,3 +978,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - [x] 3 transparent 1024×1024 WebP atlases, 16 families × 3 visual variants; 48 fully populated new catalogue rows (name, description, flavor, suggested stat profile, icon), 60 preserved existing IDs categorized by slot/family. [Gallery](art-source/gear-library/README.md), [catalogue](art-source/gear-library/catalog.json), [family mapping](art-source/gear-library/families.json).
 - Evidence: gear validator PASS 48 unique icon frames, 48 catalogue rows, 60 legacy IDs; visual check; source gear JSON verified against parent commit. [Work log](worklogs/codex/20261222-codex-art-gear-library-batch1-001.md).
 - [ ] Claude imports, tunes profile/drop pools and tests merge cadence. Stack after biome PRs per Tommy's approved order; no runtime edits. Next: armor, trinkets.
+
+<!-- change: 20261222-codex-art-gear-library-batch2-001 -->
+### 20261222-codex-art-gear-library-batch2-001 — art: 48 armor illustrations and catalogue rows
+- Date: 2026-12-22 (America/Chicago); actor: ChatGPT / Codex; branch codex/art-gear-library-batch-2; roadmap batch 5.
+- [x] 48 armor icons (16 families × 3 independent looks), 3 new transparent atlas sheets, 48 new catalogue entries with names, descriptions, flavor and suggested profiles. [Gallery](art-source/gear-library/README.md).
+- Evidence: 6 sheets / 96 unique icons and catalogue rows / 60 unchanged legacy IDs mapped; visual QA, alpha/cell/text/ID checks. [Work log](worklogs/codex/20261222-codex-art-gear-library-batch2-001.md).
+- [ ] Claude integrates and tests; continue trinkets. Stack after weapon PR #14, as authorized.

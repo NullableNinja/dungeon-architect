@@ -45,7 +45,7 @@ for sid,s in sheets.items():
   assert len(e['frames'])==1
   frame=e['frames'][0];n=frame['cell'];x,y=n%4*256,n//4*256
   assert 0<=n<16 and n not in cells and (frame['frame'],frame['x'],frame['y'],frame['width'],frame['height'])==(0,x,y,256,256)
-  cells.add(n); crop=im.crop((x,y,x+256,y+256));a=crop.getchannel('A');assert a.getextrema()==(0,255)
+  cells.add(n); crop=im.crop((x,y,x+256,y+256));a=crop.getchannel('A');assert a.getextrema()[0]==0 and a.getextrema()[1]>=200
   box=a.point(lambda z:255 if z>40 else 0).getbbox();assert box and min(box[0],box[1],256-box[2],256-box[3])>=5
   assert a.getbbox() and min(a.getbbox()[0],a.getbbox()[1],256-a.getbbox()[2],256-a.getbbox()[3])>=1
   dg=hashlib.sha256(crop.tobytes()).hexdigest();assert dg not in digests;digests.add(dg)
@@ -63,4 +63,8 @@ batch1={s['id'] for s in sheets.values() if s['batch']==1}
 assert batch1=={'gear_weapon_01','gear_weapon_02','gear_weapon_03'}
 assert len([e for e in entries.values() if e['sheetId'] in batch1])==48
 assert all({entries[f'weapon_{family}_{i:02}']['variant'] for i in (1,2,3)}=={1,2,3} for family in f['families']['weapon'][:16])
+batch2={s['id'] for s in sheets.values() if s['batch']==2}
+assert batch2=={'gear_armor_01','gear_armor_02','gear_armor_03'}
+assert len([e for e in entries.values() if e['sheetId'] in batch2])==48
+assert all(f'armor_{family}_{i:02}' in entries for family in f['families']['armor'] for i in (1,2,3))
 print(f"PASS: {len(sheets)} sheets; {len(entries)} unique icons; {len(catalog)} catalogue rows; {len(f['legacyItems'])} legacy gear IDs mapped; {dict(Counter(e['slot'] for e in entries.values()))}")

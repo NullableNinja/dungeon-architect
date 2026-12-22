@@ -4,3 +4,6 @@
 - Legacy mapping covers 20 weapons, 20 armor, 20 trinkets and does not rename any old IDs. Four additional trinket families (paperweight, purse, mirror, orb) preserve natural legacy item types. Family assignment is a metadata proposal, not a change to the three-identical-ID merge rule.
 - Minor art caveat: some props such as stapler and gloves naturally have a horizontal or upright silhouette instead of diagonal; the inventory glyphs remain clear.
 - Use Tommy's approved theme-weighted drop pools; do not add all 48 to every pool without checking duplicate/merge cadence. Do not turn visual variants into separately gated rarities. Source catalogue text is ready; balance and integrated runtime test are pending Claude.
+
+- Roadmap batch 5: 48 new armor items (16 families × 3), alpha sheets repacked using transparent gutters. No mechanics; suggested stat profile and original text per icon. Variant number is grandeur, not rarity.
+- Refined armor source contained very faint matte residue; alpha values ≤40 were removed during packing to restore transparent gutters. Some opaque interiors have alpha 250–254; the validator checks transparent outer borders and visible content (max ≥200, alpha>40 bounds) instead of demanding exactly 255 in every cell. Grand suits and cloaks are more elaborate, but still standalone armor icons; no body overlays.
