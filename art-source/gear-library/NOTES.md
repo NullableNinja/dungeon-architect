@@ -1,0 +1,12 @@
+# Gear library production notes
+- 48 individually distinct illustrations across 3 generated 4×4 source atlases, true RGBA. Repacked from 1254 square sheets using transparent gutters, artwork up to 194px per 256px cell, WebP q90. Checked all rows visually. No rarity frame, label, glow or equipped overlays.
+- 01 humble, 02 refined, 03 grand are independent variants; the numbers are not rarity tiers. All item names and flavor are original. Profile suggestions follow the art production brief; Claude can tune without changing IDs.
+- Legacy mapping covers 20 weapons, 20 armor, 20 trinkets and does not rename any old IDs. Four additional trinket families (paperweight, purse, mirror, orb) preserve natural legacy item types. Family assignment is a metadata proposal, not a change to the three-identical-ID merge rule.
+- Minor art caveat: some props such as stapler and gloves naturally have a horizontal or upright silhouette instead of diagonal; the inventory glyphs remain clear.
+- Use Tommy's approved theme-weighted drop pools; do not add all 48 to every pool without checking duplicate/merge cadence. Do not turn visual variants into separately gated rarities. Source catalogue text is ready; balance and integrated runtime test are pending Claude.
+
+- Roadmap batch 5: 48 new armor items (16 families × 3), alpha sheets repacked using transparent gutters. No mechanics; suggested stat profile and original text per icon. Variant number is grandeur, not rarity.
+- Refined armor source contained very faint matte residue; alpha values ≤40 were removed during packing to restore transparent gutters. Some opaque interiors have alpha 250–254; the validator checks transparent outer borders and visible content (max ≥200, alpha>40 bounds) instead of demanding exactly 255 in every cell. Grand suits and cloaks are more elaborate, but still standalone armor icons; no body overlays.
+
+- Roadmap batch 6: 48 new trinket items (16 families × 3), alpha sheets repacked using transparent gutters. No mechanics; suggested stat profile and original text per icon. Variant number is grandeur, not rarity.
+- Humble trinket source had faint low-opacity matte residue; alpha values ≤40 were removed on packing to transparent gutters. All three trinket sheets visually checked after packing. Coins use abstract marks, badges blank, no labels. Jar wisps are folded paper, not combat effects. Total 144 new item icons, 48 per slot; 60 prior gear IDs still preserved.
