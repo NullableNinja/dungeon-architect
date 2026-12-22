@@ -336,3 +336,13 @@ button.v6-chip { cursor: pointer; text-align: right; }
 .v61-build header > :first-child img, .v61-build-option > :first-child img, .v61-build-option > :first-child svg { width: 100%; height: 100%; object-fit: contain; }
 .v61-build-option { grid-template-columns: 34px 1fr; padding: 6px 8px; }
 .v61-build-option small { line-height: 1.25; }
+/* Papercraft cut-out outline (Tommy: "a white outline behind the character sprites so they LOOK like paper"). */
+:root { --paper-cut: 2px; --paper-edge: #fffaf0; }
+.v4-sprite, .v5-char, .v5-mon {
+  filter: drop-shadow(var(--paper-cut) 0 0 var(--paper-edge)) drop-shadow(calc(-1 * var(--paper-cut)) 0 0 var(--paper-edge))
+    drop-shadow(0 var(--paper-cut) 0 var(--paper-edge)) drop-shadow(0 calc(-1 * var(--paper-cut)) 0 var(--paper-edge))
+    drop-shadow(0 4px 3px #000b);
+}
+.v5-arena .v4-crew .v5-mon, .v5-arena .v4-crew .v5-char, .v5-arena .v4-enemy .v5-char { filter: drop-shadow(3px 0 0 var(--paper-edge)) drop-shadow(-3px 0 0 var(--paper-edge)) drop-shadow(0 3px 0 var(--paper-edge)) drop-shadow(0 -3px 0 var(--paper-edge)) drop-shadow(0 6px 4px #000a); }
+.v5-portrait .v5-mon, .v5-portrait .v5-char, .v5-portrait .v4-sprite, .v6-room-crew .v5-mon { --paper-cut: 1.5px; }
+.v5-portrait.tiny .v5-mon, .v5-portrait.tiny .v5-char { --paper-cut: 1px; }

@@ -971,3 +971,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Version 0.6.1: Tommy's playtest fixes (clear-out sale, Crew filters/personnel file/rename/full stats, build-site spotlight and promotion, supervisor gear).
 - Evidence: Ledger guard on staged changes. [Work log](worklogs/claude/20261222-claude-v061-version-001.md).
 - Next: Clean build/test and publish.
+
+<!-- change: 20261222-claude-paper-outline-001 -->
+### 20261222-claude-paper-outline-001 — style: white papercraft cut-out outline on character and monster sprites
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy: make sprites look like paper (as in Dojo Deckbuilder). Four-way white drop-shadow outline plus a soft ground shadow on every adventurer/monster sprite, thicker on the battle stage, thinner in small portraits.
+- Evidence: Build OK; browser 390×844 crew list and battle checked. [Work log](worklogs/claude/20261222-claude-paper-outline-001.md).
+- Next: Merge v0.7 branches.
