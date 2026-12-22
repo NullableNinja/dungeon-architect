@@ -944,9 +944,44 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: Ledger guard on staged changes. [Work log](worklogs/claude/20261222-claude-v060-version-001.md).
 - Next: Clean-worktree build/test and publish to Pages.
 
+<!-- change: 20261222-claude-v060-live-001 -->
+### 20261222-claude-v060-live-001 — docs: record v0.6.0 publish and live verification
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Published v0.6.0 (source 96638da) to gh-pages as 61aa2a8.
+- Evidence: Live site served index-BulazGIA.js ~160 s after push. Phone-sized Playwright runs on the live site: home, staffing drawer, incident report, raid with coach, gear, treasury and company screens captured; at 360×640 the raid board is 47% of the screen; Auto-roll holds while a drawer is open and resumes after; zero page errors. [Work log](worklogs/claude/20261222-claude-v060-live-001.md).
+- Next: Tommy playtests v0.6; v0.7 (design ready) next; ChatGPT resource list B/C/D outstanding.
+
+<!-- change: 20261222-claude-v061-engine-001 -->
+### 20261222-claude-v061-engine-001 — feat(v0.6.1): bulk sell/salvage, monster rename fee, supervisors collect gear
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy's playtest notes: bulkCandidates/bulkSell/bulkSalvage (unworn, unlocked, at or below a rarity); renameMonster with a rank-scaled gold fee (24-char limit, trimmed); supervisors gather gear (0.5/h at level 1, +10% per level; fractional carry in itemDust; seeded by the claim) banked on Collect; lastClaim never moves backwards (review M2); save repairs itemDust.
+- Evidence: tests/v061-quality.test.ts 7/7; tsc clean. [Work log](worklogs/claude/20261222-claude-v061-engine-001.md).
+- Next: v0.6.1 UI (Gear clear-out, Crew personnel drawer with filters/rename/full stats, build-pick highlight and promotion animation).
+
+<!-- change: 20261222-claude-v061-ui-001 -->
+### 20261222-claude-v061-ui-001 — feat(v0.6.1): clear-out sale, Crew filters and personnel file with rename and full stats, build-site spotlight and promotion performance, supervisor gear on Collect
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy's playtest notes: Gear tab clear-out (sell or salvage all spare gear at or below a rarity, with confirmation); Crew screen filters (All, On duty, Break room, per dungeon) with sort and power, break-room explanation, personnel file in a drawer (no scrolling) with rename for a gold fee, full ten-stat performance review and affix-aware gear lines; raid build site rewritten as a bottom sheet in plain language (what, where relative to the party, what it does), the chosen option spotlit on the floor plan with the camera panning to it, and taking it flips the tile with shimmer, confetti and a LEVEL N / NEW TRAP stamp; autopilot waits for the celebration. Collect buttons show supervisor gear. Kept the deliberate clock re-stamp (the max() change broke the fast-clock fix); vitest ignores agent worktrees.
+- Evidence: Suite 38 files / 417 tests + tests/v061-ui.test.tsx 3/3; tsc clean; browser 390×844: build sheet readable, spotlight visible above the sheet, promotion stamp in view, Crew filters and personnel file, zero page errors. [Work log](worklogs/claude/20261222-claude-v061-ui-001.md).
+- Next: Economy fix (hiring curve, desks, temp agency, buyout) pending Tommy; audit agents.
+
+<!-- change: 20261222-claude-v061-version-001 -->
+### 20261222-claude-v061-version-001 — chore: version 0.6.1
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Version 0.6.1: Tommy's playtest fixes (clear-out sale, Crew filters/personnel file/rename/full stats, build-site spotlight and promotion, supervisor gear).
+- Evidence: Ledger guard on staged changes. [Work log](worklogs/claude/20261222-claude-v061-version-001.md).
+- Next: Clean build/test and publish.
+
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
 - Static build of source 96638da2ec058280ca33ab7845552e8035789e01 (tree a960d72a2ba7d23d243915b9f48a8ecb5c82617d) from a clean detached worktree: npm ci, build, 410/410 tests. Previous deployment 8dd9ade.
 - Evidence: [work log](worklogs/claude/20261222-claude-v060-publish-001.md); live verification follows in the source branch.
 - Next: verify the live bundle and a phone-sized playthrough.
+
+<!-- change: 20261222-claude-v061-publish-001 -->
+### 20261222-claude-v061-publish-001 — Publish v0.6.1 to GitHub Pages
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 playtest fixes, branch gh-pages (authorized Pages publish).
+- Static build of source 1ed798ba8064081543ae1fe82fb54a42c6e1e9ae (tree 453ca3453a4a4fb4803c2578dd56d468a4af079f) from a clean detached worktree: npm ci, build, 420/420 tests. Previous deployment 61aa2a8.
+- Evidence: [work log](worklogs/claude/20261222-claude-v061-publish-001.md).
+- Next: live verification; economy fix pending Tommy's decision.

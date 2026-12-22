@@ -1,12 +1,12 @@
 {
-  "version": "0.6.0",
-  "milestone": "v0.6 Corporate Hell: new look and navigation, dungeon home screen, onboarding and Handbook, Forge & Treasury (bones, gems, chests, affixes), supervisors, auto-equip",
+  "version": "0.6.1",
+  "milestone": "v0.6.1 playtest fixes: clear-out sale, Crew filters and personnel file (rename, full stats), build-site spotlight and promotion, supervisors collect gear",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "96638da2ec058280ca33ab7845552e8035789e01",
-  "sourceTree": "a960d72a2ba7d23d243915b9f48a8ecb5c82617d",
-  "automatedTests": { "passed": 410, "total": 410 },
+  "sourceCommit": "1ed798ba8064081543ae1fe82fb54a42c6e1e9ae",
+  "sourceTree": "453ca3453a4a4fb4803c2578dd56d468a4af079f",
+  "automatedTests": { "passed": 420, "total": 420 },
   "contentSource": "ChatGPT/Codex PRs #7, #8, #9, #10",
   "productionRelease": false,
-  "previousDeployment": "8dd9ade"
+  "previousDeployment": "61aa2a8"
 }
