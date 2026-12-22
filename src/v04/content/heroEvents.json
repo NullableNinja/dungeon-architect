@@ -1,0 +1,60 @@
+{
+  "campfire": [
+    "Nobody speak. I have finally found a warm rock.",
+    "Can we add this fire to our travel expenses?",
+    "I shall call this a strategic lunch break.",
+    "All in favor of a nap? Unanimous.",
+    "The dungeon smells much nicer when it is not chasing us.",
+    "I rescued the marshmallows. The mission has changed.",
+    "Warm yourselves. Then resume the terrible decisions.",
+    "Somebody fetch the fallen hero a blanket.",
+    "The cook says the stew is mostly legal.",
+    "This is the first meeting today that could not be an email.",
+    "A little rest and we are almost as irresponsible as before.",
+    "I vote we keep the campfire and return the dungeon."
+  ],
+  "shrines": [
+    {
+      "id": "attack",
+      "name": "Shrine of Boldness",
+      "line": "By this blessing, our arguments will arrive with greater force."
+    },
+    {
+      "id": "defence",
+      "name": "Shrine of Denial",
+      "line": "The shrine grants protection from blades and, briefly, criticism."
+    },
+    {
+      "id": "speed",
+      "name": "Shrine of Hurry",
+      "line": "Suddenly I have time for three more bad decisions."
+    },
+    {
+      "id": "luck",
+      "name": "Shrine of Receipt",
+      "line": "May every shiny object be slightly more likely to fall into our hands."
+    }
+  ],
+  "vault": [
+    "I am placing this in the shared loot sack. Do not ask about my pockets.",
+    "It is not theft if we fill out a form afterward.",
+    "This will be excellent for the guild treasury.",
+    "Quick, before the chest remembers it belongs to somebody!",
+    "The treasure has volunteered for a change of employer.",
+    "We shall categorize this as a successful field expense.",
+    "The coins appear to be in excellent working condition.",
+    "The sack is heavier. My conscience remains conveniently light.",
+    "I call this a favorable audit result.",
+    "That vault door has an unexpectedly generous return policy."
+  ],
+  "lap": [
+    "We have passed this ticket booth before. Have we not?",
+    "Another ticket? I thought this was an all-day pass.",
+    "We are learning something. It is mostly the layout of the basement.",
+    "The clerk recognizes us now. That cannot be a good sign.",
+    "We have completed a circuit without completing the objective.",
+    "The ticket booth has better customer service than our guild.",
+    "Could we collect loyalty points for this?",
+    "I am starting to suspect this route is circular."
+  ]
+}

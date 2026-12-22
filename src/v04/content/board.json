@@ -1,0 +1,118 @@
+{
+  "tiles": [
+    {
+      "id": "start",
+      "name": "Ticket Booth",
+      "description": "Passing earns ticket gold and makes the adventurers more experienced."
+    },
+    {
+      "id": "minion_room",
+      "name": "Monster Room",
+      "description": "Stationed monsters defend this room; injuries persist during the raid."
+    },
+    {
+      "id": "trap",
+      "name": "Trap",
+      "description": "An automated hazard takes action against the party."
+    },
+    {
+      "id": "vault",
+      "name": "Treasure Vault",
+      "description": "Heroes move raid-pot gold into their loot sack. Win it back by defeating them."
+    },
+    {
+      "id": "campfire",
+      "name": "Campfire",
+      "description": "Heroes heal and may revive a fallen comrade. Inconveniently cozy."
+    },
+    {
+      "id": "shrine",
+      "name": "Hero Shrine",
+      "description": "Grants the adventurers a buff for the rest of this raid."
+    },
+    {
+      "id": "build",
+      "name": "Build Permit",
+      "description": "Choose a room or trap improvement, or fortify your next boss."
+    },
+    {
+      "id": "card_shrine",
+      "name": "Card Shrine",
+      "description": "Choose one temporary upgrade for the dungeon defenders."
+    },
+    {
+      "id": "memo",
+      "name": "Corporate Memo",
+      "description": "A workplace dilemma. Choose how to deal with it."
+    },
+    {
+      "id": "corridor",
+      "name": "Empty Corridor",
+      "description": "Nobody has filled in the appropriate construction paperwork yet."
+    }
+  ],
+  "traps": [
+    {
+      "id": "spikes",
+      "name": "Surprise Floor Spikes",
+      "description": "Deal damage from below. Not covered by standard footwear."
+    },
+    {
+      "id": "fire_jet",
+      "name": "Emergency Fire Jet",
+      "description": "Sprays fire and burns heroes. No marshmallows, please."
+    },
+    {
+      "id": "ice_floor",
+      "name": "Unmarked Ice Floor",
+      "description": "Deals icy damage with a chance to freeze. The sign was requisitioned."
+    },
+    {
+      "id": "lightning_rod",
+      "name": "Unpaid Lightning Rod",
+      "description": "Shocks the party. Electrifying workplace culture."
+    },
+    {
+      "id": "poison_gas",
+      "name": "Questionable Air Vent",
+      "description": "Poisons heroes. Facilities is looking into the ventilation."
+    },
+    {
+      "id": "net",
+      "name": "Networking Trap",
+      "description": "May skip a hero turn. A literal networking opportunity."
+    }
+  ],
+  "statuses": [
+    {
+      "id": "burn",
+      "name": "Burn",
+      "description": "Lingering fire damage. Please remain calm while smoldering."
+    },
+    {
+      "id": "freeze",
+      "name": "Freeze",
+      "description": "A frozen hero loses an action. Mandatory cooling-off period."
+    },
+    {
+      "id": "shock",
+      "name": "Shock",
+      "description": "Electric status. Can chain to another hero with the right combo."
+    },
+    {
+      "id": "poison",
+      "name": "Poison",
+      "description": "Lingering toxic damage. The air has a concerning aftertaste."
+    },
+    {
+      "id": "bleed",
+      "name": "Bleed",
+      "description": "Damage over time from small wounds. Crits can double the bleed."
+    }
+  ],
+  "bosses": {
+    "mini": "Supervisor on Duty",
+    "mid": "Management Escalation",
+    "final": "The Dungeon Heart"
+  }
+}

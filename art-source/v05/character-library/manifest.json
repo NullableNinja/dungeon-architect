@@ -1,0 +1,5406 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Optional additive art library; existing class/personality/name catalogs unchanged.",
+  "frameCount": 432,
+  "characterCount": 216,
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "facing": "left",
+  "baselineY": 225,
+  "classCounts": {
+    "knight": 29,
+    "mage": 29,
+    "cleric": 26,
+    "rogue": 26,
+    "ranger": 28,
+    "barbarian": 28,
+    "bard": 26,
+    "paladin": 24
+  },
+  "sheets": [
+    {
+      "id": "knight_a",
+      "file": "knight_a.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "knight_b",
+      "file": "knight_b.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "mage_a",
+      "file": "mage_a.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "mage_b",
+      "file": "mage_b.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "cleric_a",
+      "file": "cleric_a.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "cleric_b",
+      "file": "cleric_b.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "rogue_a",
+      "file": "rogue_a.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "rogue_b",
+      "file": "rogue_b.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "ranger_a",
+      "file": "ranger_a.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "ranger_b",
+      "file": "ranger_b.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "barbarian_a",
+      "file": "barbarian_a.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "barbarian_b",
+      "file": "barbarian_b.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "bard_a",
+      "file": "bard_a.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "bard_b",
+      "file": "bard_b.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "paladin_a",
+      "file": "paladin_a.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "paladin_b",
+      "file": "paladin_b.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "special_a",
+      "file": "special_a.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "special_b",
+      "file": "special_b.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    }
+  ],
+  "characters": [
+    {
+      "id": "knight_a_01",
+      "classId": "knight",
+      "sheetId": "knight_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "knight_a_02",
+      "classId": "knight",
+      "sheetId": "knight_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "knight_a_03",
+      "classId": "knight",
+      "sheetId": "knight_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "knight_a_04",
+      "classId": "knight",
+      "sheetId": "knight_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "knight_a_05",
+      "classId": "knight",
+      "sheetId": "knight_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "knight_a_06",
+      "classId": "knight",
+      "sheetId": "knight_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "knight_a_07",
+      "classId": "knight",
+      "sheetId": "knight_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "knight_a_08",
+      "classId": "knight",
+      "sheetId": "knight_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "knight_a_09",
+      "classId": "knight",
+      "sheetId": "knight_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "knight_a_10",
+      "classId": "knight",
+      "sheetId": "knight_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "knight_a_11",
+      "classId": "knight",
+      "sheetId": "knight_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "knight_a_12",
+      "classId": "knight",
+      "sheetId": "knight_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "knight_b_01",
+      "classId": "knight",
+      "sheetId": "knight_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "knight_b_02",
+      "classId": "knight",
+      "sheetId": "knight_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "knight_b_03",
+      "classId": "knight",
+      "sheetId": "knight_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "knight_b_04",
+      "classId": "knight",
+      "sheetId": "knight_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "knight_b_05",
+      "classId": "knight",
+      "sheetId": "knight_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "knight_b_06",
+      "classId": "knight",
+      "sheetId": "knight_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "knight_b_07",
+      "classId": "knight",
+      "sheetId": "knight_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "knight_b_08",
+      "classId": "knight",
+      "sheetId": "knight_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "knight_b_09",
+      "classId": "knight",
+      "sheetId": "knight_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "knight_b_10",
+      "classId": "knight",
+      "sheetId": "knight_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "knight_b_11",
+      "classId": "knight",
+      "sheetId": "knight_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "knight_b_12",
+      "classId": "knight",
+      "sheetId": "knight_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_a_01",
+      "classId": "mage",
+      "sheetId": "mage_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_a_02",
+      "classId": "mage",
+      "sheetId": "mage_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_a_03",
+      "classId": "mage",
+      "sheetId": "mage_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_a_04",
+      "classId": "mage",
+      "sheetId": "mage_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_a_05",
+      "classId": "mage",
+      "sheetId": "mage_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_a_06",
+      "classId": "mage",
+      "sheetId": "mage_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_a_07",
+      "classId": "mage",
+      "sheetId": "mage_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_a_08",
+      "classId": "mage",
+      "sheetId": "mage_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_a_09",
+      "classId": "mage",
+      "sheetId": "mage_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_a_10",
+      "classId": "mage",
+      "sheetId": "mage_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_a_11",
+      "classId": "mage",
+      "sheetId": "mage_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_a_12",
+      "classId": "mage",
+      "sheetId": "mage_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_b_01",
+      "classId": "mage",
+      "sheetId": "mage_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_b_02",
+      "classId": "mage",
+      "sheetId": "mage_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_b_03",
+      "classId": "mage",
+      "sheetId": "mage_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_b_04",
+      "classId": "mage",
+      "sheetId": "mage_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_b_05",
+      "classId": "mage",
+      "sheetId": "mage_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_b_06",
+      "classId": "mage",
+      "sheetId": "mage_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_b_07",
+      "classId": "mage",
+      "sheetId": "mage_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_b_08",
+      "classId": "mage",
+      "sheetId": "mage_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_b_09",
+      "classId": "mage",
+      "sheetId": "mage_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_b_10",
+      "classId": "mage",
+      "sheetId": "mage_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_b_11",
+      "classId": "mage",
+      "sheetId": "mage_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "mage_b_12",
+      "classId": "mage",
+      "sheetId": "mage_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_a_01",
+      "classId": "cleric",
+      "sheetId": "cleric_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_a_02",
+      "classId": "cleric",
+      "sheetId": "cleric_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_a_03",
+      "classId": "cleric",
+      "sheetId": "cleric_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_a_04",
+      "classId": "cleric",
+      "sheetId": "cleric_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_a_05",
+      "classId": "cleric",
+      "sheetId": "cleric_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_a_06",
+      "classId": "cleric",
+      "sheetId": "cleric_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_a_07",
+      "classId": "cleric",
+      "sheetId": "cleric_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_a_08",
+      "classId": "cleric",
+      "sheetId": "cleric_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_a_09",
+      "classId": "cleric",
+      "sheetId": "cleric_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_a_10",
+      "classId": "cleric",
+      "sheetId": "cleric_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_a_11",
+      "classId": "cleric",
+      "sheetId": "cleric_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_a_12",
+      "classId": "cleric",
+      "sheetId": "cleric_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_b_01",
+      "classId": "cleric",
+      "sheetId": "cleric_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_b_02",
+      "classId": "cleric",
+      "sheetId": "cleric_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_b_03",
+      "classId": "cleric",
+      "sheetId": "cleric_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_b_04",
+      "classId": "cleric",
+      "sheetId": "cleric_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_b_05",
+      "classId": "cleric",
+      "sheetId": "cleric_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_b_06",
+      "classId": "cleric",
+      "sheetId": "cleric_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_b_07",
+      "classId": "cleric",
+      "sheetId": "cleric_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_b_08",
+      "classId": "cleric",
+      "sheetId": "cleric_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_b_09",
+      "classId": "cleric",
+      "sheetId": "cleric_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_b_10",
+      "classId": "cleric",
+      "sheetId": "cleric_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_b_11",
+      "classId": "cleric",
+      "sheetId": "cleric_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "cleric_b_12",
+      "classId": "cleric",
+      "sheetId": "cleric_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_a_01",
+      "classId": "rogue",
+      "sheetId": "rogue_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_a_02",
+      "classId": "rogue",
+      "sheetId": "rogue_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_a_03",
+      "classId": "rogue",
+      "sheetId": "rogue_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_a_04",
+      "classId": "rogue",
+      "sheetId": "rogue_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_a_05",
+      "classId": "rogue",
+      "sheetId": "rogue_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_a_06",
+      "classId": "rogue",
+      "sheetId": "rogue_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_a_07",
+      "classId": "rogue",
+      "sheetId": "rogue_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_a_08",
+      "classId": "rogue",
+      "sheetId": "rogue_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_a_09",
+      "classId": "rogue",
+      "sheetId": "rogue_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_a_10",
+      "classId": "rogue",
+      "sheetId": "rogue_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_a_11",
+      "classId": "rogue",
+      "sheetId": "rogue_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_a_12",
+      "classId": "rogue",
+      "sheetId": "rogue_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_b_01",
+      "classId": "rogue",
+      "sheetId": "rogue_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_b_02",
+      "classId": "rogue",
+      "sheetId": "rogue_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_b_03",
+      "classId": "rogue",
+      "sheetId": "rogue_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_b_04",
+      "classId": "rogue",
+      "sheetId": "rogue_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_b_05",
+      "classId": "rogue",
+      "sheetId": "rogue_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_b_06",
+      "classId": "rogue",
+      "sheetId": "rogue_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_b_07",
+      "classId": "rogue",
+      "sheetId": "rogue_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_b_08",
+      "classId": "rogue",
+      "sheetId": "rogue_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_b_09",
+      "classId": "rogue",
+      "sheetId": "rogue_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_b_10",
+      "classId": "rogue",
+      "sheetId": "rogue_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_b_11",
+      "classId": "rogue",
+      "sheetId": "rogue_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "rogue_b_12",
+      "classId": "rogue",
+      "sheetId": "rogue_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_a_01",
+      "classId": "ranger",
+      "sheetId": "ranger_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_a_02",
+      "classId": "ranger",
+      "sheetId": "ranger_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_a_03",
+      "classId": "ranger",
+      "sheetId": "ranger_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_a_04",
+      "classId": "ranger",
+      "sheetId": "ranger_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_a_05",
+      "classId": "ranger",
+      "sheetId": "ranger_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_a_06",
+      "classId": "ranger",
+      "sheetId": "ranger_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_a_07",
+      "classId": "ranger",
+      "sheetId": "ranger_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_a_08",
+      "classId": "ranger",
+      "sheetId": "ranger_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_a_09",
+      "classId": "ranger",
+      "sheetId": "ranger_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_a_10",
+      "classId": "ranger",
+      "sheetId": "ranger_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_a_11",
+      "classId": "ranger",
+      "sheetId": "ranger_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_a_12",
+      "classId": "ranger",
+      "sheetId": "ranger_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_b_01",
+      "classId": "ranger",
+      "sheetId": "ranger_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_b_02",
+      "classId": "ranger",
+      "sheetId": "ranger_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_b_03",
+      "classId": "ranger",
+      "sheetId": "ranger_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_b_04",
+      "classId": "ranger",
+      "sheetId": "ranger_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_b_05",
+      "classId": "ranger",
+      "sheetId": "ranger_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_b_06",
+      "classId": "ranger",
+      "sheetId": "ranger_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_b_07",
+      "classId": "ranger",
+      "sheetId": "ranger_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_b_08",
+      "classId": "ranger",
+      "sheetId": "ranger_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_b_09",
+      "classId": "ranger",
+      "sheetId": "ranger_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_b_10",
+      "classId": "ranger",
+      "sheetId": "ranger_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_b_11",
+      "classId": "ranger",
+      "sheetId": "ranger_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ranger_b_12",
+      "classId": "ranger",
+      "sheetId": "ranger_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_a_01",
+      "classId": "barbarian",
+      "sheetId": "barbarian_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_a_02",
+      "classId": "barbarian",
+      "sheetId": "barbarian_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_a_03",
+      "classId": "barbarian",
+      "sheetId": "barbarian_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_a_04",
+      "classId": "barbarian",
+      "sheetId": "barbarian_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_a_05",
+      "classId": "barbarian",
+      "sheetId": "barbarian_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_a_06",
+      "classId": "barbarian",
+      "sheetId": "barbarian_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_a_07",
+      "classId": "barbarian",
+      "sheetId": "barbarian_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_a_08",
+      "classId": "barbarian",
+      "sheetId": "barbarian_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_a_09",
+      "classId": "barbarian",
+      "sheetId": "barbarian_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_a_10",
+      "classId": "barbarian",
+      "sheetId": "barbarian_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_a_11",
+      "classId": "barbarian",
+      "sheetId": "barbarian_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_a_12",
+      "classId": "barbarian",
+      "sheetId": "barbarian_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_b_01",
+      "classId": "barbarian",
+      "sheetId": "barbarian_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_b_02",
+      "classId": "barbarian",
+      "sheetId": "barbarian_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_b_03",
+      "classId": "barbarian",
+      "sheetId": "barbarian_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_b_04",
+      "classId": "barbarian",
+      "sheetId": "barbarian_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_b_05",
+      "classId": "barbarian",
+      "sheetId": "barbarian_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_b_06",
+      "classId": "barbarian",
+      "sheetId": "barbarian_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_b_07",
+      "classId": "barbarian",
+      "sheetId": "barbarian_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_b_08",
+      "classId": "barbarian",
+      "sheetId": "barbarian_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_b_09",
+      "classId": "barbarian",
+      "sheetId": "barbarian_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_b_10",
+      "classId": "barbarian",
+      "sheetId": "barbarian_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_b_11",
+      "classId": "barbarian",
+      "sheetId": "barbarian_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "barbarian_b_12",
+      "classId": "barbarian",
+      "sheetId": "barbarian_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_a_01",
+      "classId": "bard",
+      "sheetId": "bard_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_a_02",
+      "classId": "bard",
+      "sheetId": "bard_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_a_03",
+      "classId": "bard",
+      "sheetId": "bard_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_a_04",
+      "classId": "bard",
+      "sheetId": "bard_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_a_05",
+      "classId": "bard",
+      "sheetId": "bard_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_a_06",
+      "classId": "bard",
+      "sheetId": "bard_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_a_07",
+      "classId": "bard",
+      "sheetId": "bard_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_a_08",
+      "classId": "bard",
+      "sheetId": "bard_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_a_09",
+      "classId": "bard",
+      "sheetId": "bard_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_a_10",
+      "classId": "bard",
+      "sheetId": "bard_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_a_11",
+      "classId": "bard",
+      "sheetId": "bard_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_a_12",
+      "classId": "bard",
+      "sheetId": "bard_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_b_01",
+      "classId": "bard",
+      "sheetId": "bard_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_b_02",
+      "classId": "bard",
+      "sheetId": "bard_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_b_03",
+      "classId": "bard",
+      "sheetId": "bard_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_b_04",
+      "classId": "bard",
+      "sheetId": "bard_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_b_05",
+      "classId": "bard",
+      "sheetId": "bard_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_b_06",
+      "classId": "bard",
+      "sheetId": "bard_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_b_07",
+      "classId": "bard",
+      "sheetId": "bard_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_b_08",
+      "classId": "bard",
+      "sheetId": "bard_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_b_09",
+      "classId": "bard",
+      "sheetId": "bard_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_b_10",
+      "classId": "bard",
+      "sheetId": "bard_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_b_11",
+      "classId": "bard",
+      "sheetId": "bard_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "bard_b_12",
+      "classId": "bard",
+      "sheetId": "bard_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_a_01",
+      "classId": "paladin",
+      "sheetId": "paladin_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_a_02",
+      "classId": "paladin",
+      "sheetId": "paladin_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_a_03",
+      "classId": "paladin",
+      "sheetId": "paladin_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_a_04",
+      "classId": "paladin",
+      "sheetId": "paladin_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_a_05",
+      "classId": "paladin",
+      "sheetId": "paladin_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_a_06",
+      "classId": "paladin",
+      "sheetId": "paladin_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_a_07",
+      "classId": "paladin",
+      "sheetId": "paladin_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_a_08",
+      "classId": "paladin",
+      "sheetId": "paladin_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_a_09",
+      "classId": "paladin",
+      "sheetId": "paladin_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_a_10",
+      "classId": "paladin",
+      "sheetId": "paladin_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_a_11",
+      "classId": "paladin",
+      "sheetId": "paladin_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_a_12",
+      "classId": "paladin",
+      "sheetId": "paladin_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_b_01",
+      "classId": "paladin",
+      "sheetId": "paladin_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_b_02",
+      "classId": "paladin",
+      "sheetId": "paladin_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_b_03",
+      "classId": "paladin",
+      "sheetId": "paladin_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_b_04",
+      "classId": "paladin",
+      "sheetId": "paladin_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_b_05",
+      "classId": "paladin",
+      "sheetId": "paladin_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_b_06",
+      "classId": "paladin",
+      "sheetId": "paladin_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_b_07",
+      "classId": "paladin",
+      "sheetId": "paladin_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_b_08",
+      "classId": "paladin",
+      "sheetId": "paladin_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_b_09",
+      "classId": "paladin",
+      "sheetId": "paladin_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_b_10",
+      "classId": "paladin",
+      "sheetId": "paladin_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_b_11",
+      "classId": "paladin",
+      "sheetId": "paladin_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paladin_b_12",
+      "classId": "paladin",
+      "sheetId": "paladin_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_a_01",
+      "classId": "knight",
+      "sheetId": "special_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_a_02",
+      "classId": "mage",
+      "sheetId": "special_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_a_03",
+      "classId": "rogue",
+      "sheetId": "special_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_a_04",
+      "classId": "barbarian",
+      "sheetId": "special_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_a_05",
+      "classId": "ranger",
+      "sheetId": "special_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_a_06",
+      "classId": "bard",
+      "sheetId": "special_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_a_07",
+      "classId": "cleric",
+      "sheetId": "special_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_a_08",
+      "classId": "knight",
+      "sheetId": "special_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_a_09",
+      "classId": "mage",
+      "sheetId": "special_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_a_10",
+      "classId": "barbarian",
+      "sheetId": "special_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_a_11",
+      "classId": "ranger",
+      "sheetId": "special_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_a_12",
+      "classId": "mage",
+      "sheetId": "special_a",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_b_01",
+      "classId": "ranger",
+      "sheetId": "special_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_b_02",
+      "classId": "mage",
+      "sheetId": "special_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_b_03",
+      "classId": "barbarian",
+      "sheetId": "special_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_b_04",
+      "classId": "knight",
+      "sheetId": "special_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_b_05",
+      "classId": "bard",
+      "sheetId": "special_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_b_06",
+      "classId": "ranger",
+      "sheetId": "special_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_b_07",
+      "classId": "cleric",
+      "sheetId": "special_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_b_08",
+      "classId": "barbarian",
+      "sheetId": "special_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_b_09",
+      "classId": "mage",
+      "sheetId": "special_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_b_10",
+      "classId": "knight",
+      "sheetId": "special_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_b_11",
+      "classId": "rogue",
+      "sheetId": "special_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "special_b_12",
+      "classId": "knight",
+      "sheetId": "special_b",
+      "facing": "left",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    }
+  ]
+}

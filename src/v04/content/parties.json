@@ -1,0 +1,775 @@
+{
+  "story": [
+    {
+      "dungeon": 1,
+      "slot": "first",
+      "name": "The One-Man Committee",
+      "goal": "Garran is here to recover a lunchbox he insists the dungeon swallowed.",
+      "intro": "I am a committee of one. I voted unanimously to kick your door in.",
+      "midLine": "The committee has entered its difficult phase.",
+      "heroesWin": "I found lunch money and a souvenir. Meeting adjourned.",
+      "heroesLose": "The committee regrets to announce a very short recess.",
+      "members": [
+        {
+          "name": "Garran Bonkfirst",
+          "classId": "barbarian",
+          "personalityId": "RECKLESS",
+          "line": "I do not need a committee. I have an axe."
+        }
+      ]
+    },
+    {
+      "dungeon": 1,
+      "slot": "mid",
+      "name": "The Unpaid Investigators",
+      "goal": "Three clerics investigate a missing donation receipt and hope to settle everything peacefully.",
+      "intro": "We request dialogue, tea and a receipt. Preferably all three.",
+      "midLine": "We are still trying to negotiate with the furniture.",
+      "heroesWin": "We shall classify this gold as a recovered donation.",
+      "heroesLose": "The dungeon has rejected our application for mercy.",
+      "members": [
+        {
+          "name": "Sister Asha Braceford",
+          "classId": "cleric",
+          "personalityId": "CAUTIOUS",
+          "line": "I have bandages for everyone, even the furniture."
+        },
+        {
+          "name": "Brother Kevin Restmore",
+          "classId": "cleric",
+          "personalityId": "LAZY",
+          "line": "Could we resolve this from a chair?"
+        },
+        {
+          "name": "Chaplain Noor Pagewell",
+          "classId": "cleric",
+          "personalityId": "BOOKISH",
+          "line": "The receipt should be in appendix four."
+        }
+      ]
+    },
+    {
+      "dungeon": 1,
+      "slot": "mid",
+      "name": "The Pocket Patrol",
+      "goal": "A cautious knight and an overconfident rogue seek a misplaced insurance deposit.",
+      "intro": "We came to retrieve a small deposit. If it has grown, we are flexible.",
+      "midLine": "The deposit has become a considerably larger problem.",
+      "heroesWin": "The deposit is returned. With very creative interest.",
+      "heroesLose": "Our insurer is not going to like this.",
+      "members": [
+        {
+          "name": "Dame Tessa Lockridge",
+          "classId": "knight",
+          "personalityId": "CAUTIOUS",
+          "line": "Check the ceiling. Then check it again."
+        },
+        {
+          "name": "Agent Finn Smirkton",
+          "classId": "rogue",
+          "personalityId": "SMUG",
+          "line": "I can pick locks and very good accountants."
+        }
+      ]
+    },
+    {
+      "dungeon": 1,
+      "slot": "champion",
+      "name": "The Platinum Inspectors",
+      "goal": "Dame Terribly Professional has brought a full inspection team to audit your dangerous workplace.",
+      "intro": "We have reviewed your premises. Please prepare to be found noncompliant.",
+      "midLine": "Your mid-level supervision has failed our first test.",
+      "heroesWin": "The evidence has been confiscated. It is mostly gold.",
+      "heroesLose": "I shall file a report. It will be extremely detailed.",
+      "members": [
+        {
+          "name": "Dame Terribly Professional",
+          "classId": "paladin",
+          "personalityId": "METHODICAL",
+          "line": "I will need three copies of that defeat."
+        },
+        {
+          "name": "Professor Mei Inkwood",
+          "classId": "mage",
+          "personalityId": "BOOKISH",
+          "line": "The fire code has some intriguing exceptions."
+        },
+        {
+          "name": "Scout Priya Skipstone",
+          "classId": "ranger",
+          "personalityId": "FIDGETY",
+          "line": "I checked the exits. All of them."
+        },
+        {
+          "name": "Brother Omar Stonechin",
+          "classId": "cleric",
+          "personalityId": "STUBBORN",
+          "line": "I decline your offer of constructive feedback."
+        }
+      ]
+    },
+    {
+      "dungeon": 2,
+      "slot": "first",
+      "name": "The Bardic Collective",
+      "goal": "Four performers want the crypt for a concert because the audience never complains.",
+      "intro": "We heard the acoustics were to die for. We brought the entire band.",
+      "midLine": "The echo is magnificent. The management is less so.",
+      "heroesWin": "We paid ourselves in gold. An encore is negotiable.",
+      "heroesLose": "We are calling this a rehearsal. Nobody review it.",
+      "members": [
+        {
+          "name": "Maestro Luca Fanfare",
+          "classId": "bard",
+          "personalityId": "DRAMATIC",
+          "line": "Please cue the entrance music!"
+        },
+        {
+          "name": "Minstrel Yara Goldstar",
+          "classId": "bard",
+          "personalityId": "SMUG",
+          "line": "I shall sign my lute after the performance."
+        },
+        {
+          "name": "Squire Nia Zipwell",
+          "classId": "bard",
+          "personalityId": "HYPER",
+          "line": "Is it time for the chorus already?"
+        },
+        {
+          "name": "Maestro Ben Copperpockets",
+          "classId": "bard",
+          "personalityId": "GREEDY",
+          "line": "I refuse to perform without a tip jar."
+        }
+      ]
+    },
+    {
+      "dungeon": 2,
+      "slot": "mid",
+      "name": "The Office Archaeologists",
+      "goal": "A mage and ranger seek an ancient attendance register reputed to predict future absences.",
+      "intro": "We are scholars. Our funding expires before the next full moon.",
+      "midLine": "That door is statistically significant.",
+      "heroesWin": "At last! Research equipment and several gold coins.",
+      "heroesLose": "Peer review was harsher than expected.",
+      "members": [
+        {
+          "name": "Professor Ravi Footnote",
+          "classId": "mage",
+          "personalityId": "BOOKISH",
+          "line": "I have a citation for this."
+        },
+        {
+          "name": "Warden Hana Fleetwood",
+          "classId": "ranger",
+          "personalityId": "HYPER",
+          "line": "Can we dig a little faster?"
+        }
+      ]
+    },
+    {
+      "dungeon": 2,
+      "slot": "mid",
+      "name": "The Rival Interns",
+      "goal": "Three recruits from a competing dungeon company have been assigned an impossible benchmarking trip.",
+      "intro": "Our manager asked us to see how successful companies operate.",
+      "midLine": "This will make an excellent graph if we survive.",
+      "heroesWin": "We have benchmarks, samples and a conflict of interest.",
+      "heroesLose": "Our internship evaluation has been postponed indefinitely.",
+      "members": [
+        {
+          "name": "Sir Kevin Halfstep",
+          "classId": "knight",
+          "personalityId": "LAZY",
+          "line": "I was promised professional development."
+        },
+        {
+          "name": "Shadow Rosa Cashford",
+          "classId": "rogue",
+          "personalityId": "GREEDY",
+          "line": "We can expense the loot, right?"
+        },
+        {
+          "name": "Magister Kai Jitters",
+          "classId": "mage",
+          "personalityId": "FIDGETY",
+          "line": "I keep losing my visitor badge."
+        }
+      ]
+    },
+    {
+      "dungeon": 2,
+      "slot": "champion",
+      "name": "The Distinguished Faculty",
+      "goal": "Dean Incanterclock leads tenured specialists seeking the legendary First Memo of the Dead.",
+      "intro": "Welcome to our field seminar. Attendance is mandatory for the dungeon.",
+      "midLine": "Excellent specimen. Consider revising the curriculum.",
+      "heroesWin": "Our expedition has secured a grant of entirely unexpected size.",
+      "heroesLose": "This is merely an unfavorable peer review.",
+      "members": [
+        {
+          "name": "Dean Incanterclock",
+          "classId": "mage",
+          "personalityId": "BOOKISH",
+          "line": "I have taught this subject for three centuries."
+        },
+        {
+          "name": "Dame Lucia Standfast",
+          "classId": "paladin",
+          "personalityId": "STUBBORN",
+          "line": "I will not be moved from the syllabus."
+        },
+        {
+          "name": "Chaplain Tariq Oakheart",
+          "classId": "cleric",
+          "personalityId": "HEARTY",
+          "line": "Everyone gets a snack after class."
+        },
+        {
+          "name": "Minstrel Amina Grandiose",
+          "classId": "bard",
+          "personalityId": "DRAMATIC",
+          "line": "Our conclusion requires a musical number."
+        }
+      ]
+    },
+    {
+      "dungeon": 3,
+      "slot": "first",
+      "name": "The Fiscal Fitness Club",
+      "goal": "A ranger and a barbarian argue that raiding the vault qualifies as cardiovascular reimbursement.",
+      "intro": "We are here for wellness. The gold is a medically necessary bonus.",
+      "midLine": "We have exceeded our recommended daily stairs.",
+      "heroesWin": "The wellness budget is looking unusually healthy.",
+      "heroesLose": "We would like to cancel our membership.",
+      "members": [
+        {
+          "name": "Scout Mateo Dashley",
+          "classId": "ranger",
+          "personalityId": "HYPER",
+          "line": "Keep moving! My watch thinks we are walking."
+        },
+        {
+          "name": "Chief Amara Smashford",
+          "classId": "barbarian",
+          "personalityId": "RECKLESS",
+          "line": "Financial wellness begins with lifting."
+        }
+      ]
+    },
+    {
+      "dungeon": 3,
+      "slot": "mid",
+      "name": "The Advisory Board",
+      "goal": "A smug knight, greedy mage and dramatic bard seek a lucrative endorsement from the vault.",
+      "intro": "We have prepared a short pitch and an extremely long invoice.",
+      "midLine": "Your objections have been noted by our advisory group.",
+      "heroesWin": "The venture was profitable. Please admire our exit strategy.",
+      "heroesLose": "Our investors would prefer that we call this a learning round.",
+      "members": [
+        {
+          "name": "Marshal Hugo Topnotch",
+          "classId": "knight",
+          "personalityId": "SMUG",
+          "line": "I am on three advisory boards."
+        },
+        {
+          "name": "Doctor Cleo Coinwright",
+          "classId": "mage",
+          "personalityId": "GREEDY",
+          "line": "The gold needs to demonstrate traction."
+        },
+        {
+          "name": "Maestro Zuri Swoonwell",
+          "classId": "bard",
+          "personalityId": "DRAMATIC",
+          "line": "Our pitch has a costume change."
+        }
+      ]
+    },
+    {
+      "dungeon": 3,
+      "slot": "mid",
+      "name": "The Locked-Box Society",
+      "goal": "A patient paladin and fidgety rogue seek a single forgotten safe key, ostensibly to return it.",
+      "intro": "We have a perfectly legal reason to enter. The legal reason is in my other pocket.",
+      "midLine": "That safe looks like it has opinions.",
+      "heroesWin": "We returned the key. The chest was surprisingly generous.",
+      "heroesLose": "The society is now holding an emergency closed session.",
+      "members": [
+        {
+          "name": "Sir Ravi Bythebook",
+          "classId": "paladin",
+          "personalityId": "METHODICAL",
+          "line": "For every key there is an appropriate procedure."
+        },
+        {
+          "name": "Agent Bao Twitcher",
+          "classId": "rogue",
+          "personalityId": "FIDGETY",
+          "line": "I have twelve keys. One of them is correct."
+        }
+      ]
+    },
+    {
+      "dungeon": 3,
+      "slot": "champion",
+      "name": "The Unreasonable Tour",
+      "goal": "The Unreasonable Encore leads an all-star touring party after the vault's mythical golden stage pass.",
+      "intro": "Good evening, treasury! Tonight's performance includes an unscheduled withdrawal.",
+      "midLine": "We are contractually obliged to finish the second act.",
+      "heroesWin": "Our tour gross was spectacular. Thank you for your generous involuntary support.",
+      "heroesLose": "The encore has been canceled due to circumstances beyond our dignity.",
+      "members": [
+        {
+          "name": "The Unreasonable Encore",
+          "classId": "bard",
+          "personalityId": "DRAMATIC",
+          "line": "I need lights, loot and absolute silence!"
+        },
+        {
+          "name": "Chief Hugo Goldgrab",
+          "classId": "barbarian",
+          "personalityId": "GREEDY",
+          "line": "I carry the tour equipment and the gold."
+        },
+        {
+          "name": "Warden Ines Quickfoot",
+          "classId": "ranger",
+          "personalityId": "HYPER",
+          "line": "I can catch up with the encore van."
+        },
+        {
+          "name": "Sister Mina Goodstock",
+          "classId": "cleric",
+          "personalityId": "HEARTY",
+          "line": "Drink water before the big finale."
+        }
+      ]
+    }
+  ],
+  "who": [
+    {
+      "text": "A disgraced knight and her accountant",
+      "classes": [
+        "knight",
+        "mage"
+      ]
+    },
+    {
+      "text": "A barbarian who declined group work",
+      "classes": [
+        "barbarian"
+      ]
+    },
+    {
+      "text": "Four bards with one tour contract",
+      "classes": [
+        "bard",
+        "bard",
+        "bard",
+        "bard"
+      ]
+    },
+    {
+      "text": "Three clerics on a peaceful mission",
+      "classes": [
+        "cleric",
+        "cleric",
+        "cleric"
+      ]
+    },
+    {
+      "text": "A mage and a very nervous knight",
+      "classes": [
+        "mage",
+        "knight"
+      ]
+    },
+    {
+      "text": "Two rogues sharing one expense account",
+      "classes": [
+        "rogue",
+        "rogue"
+      ]
+    },
+    {
+      "text": "A paladin and their union representative",
+      "classes": [
+        "paladin",
+        "bard"
+      ]
+    },
+    {
+      "text": "A ranger who lost the company map",
+      "classes": [
+        "ranger"
+      ]
+    },
+    {
+      "text": "A grumpy mage and cheerful cleric",
+      "classes": [
+        "mage",
+        "cleric"
+      ]
+    },
+    {
+      "text": "A bard with an ambitious security detail",
+      "classes": [
+        "bard",
+        "knight",
+        "barbarian"
+      ]
+    },
+    {
+      "text": "Three interns from a rival dungeon",
+      "classes": [
+        "knight",
+        "rogue",
+        "mage"
+      ]
+    },
+    {
+      "text": "A pair of overqualified paladins",
+      "classes": [
+        "paladin",
+        "paladin"
+      ]
+    },
+    {
+      "text": "A knight, a rogue and their life coach",
+      "classes": [
+        "knight",
+        "rogue",
+        "cleric"
+      ]
+    },
+    {
+      "text": "A ranger and a bard on a retreat",
+      "classes": [
+        "ranger",
+        "bard"
+      ]
+    },
+    {
+      "text": "A mage studying forbidden bookkeeping",
+      "classes": [
+        "mage"
+      ]
+    },
+    {
+      "text": "A rogue who claims to be an auditor",
+      "classes": [
+        "rogue"
+      ]
+    },
+    {
+      "text": "Two barbarians comparing axe warranties",
+      "classes": [
+        "barbarian",
+        "barbarian"
+      ]
+    },
+    {
+      "text": "A cleric with a suspiciously large mace",
+      "classes": [
+        "cleric"
+      ]
+    },
+    {
+      "text": "A knight supervising two apprentice mages",
+      "classes": [
+        "knight",
+        "mage",
+        "mage"
+      ]
+    },
+    {
+      "text": "A ranger, a rogue and an insurance agent",
+      "classes": [
+        "ranger",
+        "rogue",
+        "paladin"
+      ]
+    },
+    {
+      "text": "An entire adventuring ethics committee",
+      "classes": [
+        "knight",
+        "cleric",
+        "paladin",
+        "mage"
+      ]
+    },
+    {
+      "text": "A lonely bard in search of backup vocals",
+      "classes": [
+        "bard"
+      ]
+    },
+    {
+      "text": "Two rangers who disagree on directions",
+      "classes": [
+        "ranger",
+        "ranger"
+      ]
+    },
+    {
+      "text": "A paladin and a barbarian in couples therapy",
+      "classes": [
+        "paladin",
+        "barbarian"
+      ]
+    },
+    {
+      "text": "A cleric and two exhausted rogues",
+      "classes": [
+        "cleric",
+        "rogue",
+        "rogue"
+      ]
+    },
+    {
+      "text": "A mage posing as dungeon management",
+      "classes": [
+        "mage"
+      ]
+    },
+    {
+      "text": "A quartet of former office colleagues",
+      "classes": [
+        "rogue",
+        "knight",
+        "bard",
+        "cleric"
+      ]
+    },
+    {
+      "text": "A suspiciously organized adventuring guild",
+      "classes": [
+        "knight",
+        "ranger",
+        "mage",
+        "cleric"
+      ]
+    },
+    {
+      "text": "A paladin with a clipboard",
+      "classes": [
+        "paladin"
+      ]
+    },
+    {
+      "text": "Two bards and a very patient cleric",
+      "classes": [
+        "bard",
+        "bard",
+        "cleric"
+      ]
+    },
+    {
+      "text": "A knight, a mage and a dramatic barbarian",
+      "classes": [
+        "knight",
+        "mage",
+        "barbarian"
+      ]
+    },
+    {
+      "text": "Four volunteers from the break room",
+      "classes": [
+        "bard",
+        "ranger",
+        "rogue",
+        "barbarian"
+      ]
+    },
+    {
+      "text": "A cleric and their enthusiastic bodyguard",
+      "classes": [
+        "cleric",
+        "knight"
+      ]
+    },
+    {
+      "text": "A rogue and two increasingly annoyed mages",
+      "classes": [
+        "rogue",
+        "mage",
+        "mage"
+      ]
+    },
+    {
+      "text": "A paladin escorting a traveling bard",
+      "classes": [
+        "paladin",
+        "bard"
+      ]
+    },
+    {
+      "text": "Three knights in a leadership seminar",
+      "classes": [
+        "knight",
+        "knight",
+        "knight"
+      ]
+    },
+    {
+      "text": "A mage and a ranger with matching backpacks",
+      "classes": [
+        "mage",
+        "ranger"
+      ]
+    },
+    {
+      "text": "A ranger and two competitive barbarians",
+      "classes": [
+        "ranger",
+        "barbarian",
+        "barbarian"
+      ]
+    },
+    {
+      "text": "A rogue and a paladin with conflicting contracts",
+      "classes": [
+        "rogue",
+        "paladin"
+      ]
+    },
+    {
+      "text": "A knight and three self-appointed advisors",
+      "classes": [
+        "knight",
+        "mage",
+        "bard",
+        "cleric"
+      ]
+    },
+    {
+      "text": "A cleric, a ranger and a forgetful mage",
+      "classes": [
+        "cleric",
+        "ranger",
+        "mage"
+      ]
+    },
+    {
+      "text": "Four paladins from the inspection bureau",
+      "classes": [
+        "paladin",
+        "paladin",
+        "paladin",
+        "paladin"
+      ]
+    },
+    {
+      "text": "A barbarian and the bard who documents them",
+      "classes": [
+        "barbarian",
+        "bard"
+      ]
+    },
+    {
+      "text": "A knight and a rogue arguing over parking",
+      "classes": [
+        "knight",
+        "rogue"
+      ]
+    },
+    {
+      "text": "An exceptionally polite pair of mages",
+      "classes": [
+        "mage",
+        "mage"
+      ]
+    },
+    {
+      "text": "Two clerics and their reluctant ranger",
+      "classes": [
+        "cleric",
+        "cleric",
+        "ranger"
+      ]
+    },
+    {
+      "text": "A paladin, a mage and two eager rogues",
+      "classes": [
+        "paladin",
+        "mage",
+        "rogue",
+        "rogue"
+      ]
+    },
+    {
+      "text": "A ranger, a barbarian and a quiet bard",
+      "classes": [
+        "ranger",
+        "barbarian",
+        "bard"
+      ]
+    }
+  ],
+  "why": [
+    "…seeking the Lost Stapler of Destiny.",
+    "…recovering a missing holiday bonus.",
+    "…trying to expense a heroic lunch.",
+    "…fulfilling a poorly written job description.",
+    "…looking for the dungeon's oldest coffee mug.",
+    "…requesting reimbursement for a damaged shield.",
+    "…settling a dispute over the last office pastry.",
+    "…looking for a new place to hold team meetings.",
+    "…auditing the local supply of gold.",
+    "…seeking a mythical sword with a lifetime warranty.",
+    "…fulfilling a prophecy written on a sticky note.",
+    "…trying to raise funds for a very small castle.",
+    "…visiting on a misguided wellness retreat.",
+    "…conducting an unauthorized safety inspection.",
+    "…recovering the original copy of their resignation.",
+    "…searching for a legendary ergonomic chair.",
+    "…completing a quest accidentally assigned to everyone.",
+    "…auditioning for a traveling dungeon musical.",
+    "…looking for a stolen royal expense report.",
+    "…trying to locate a missing third-party contractor.",
+    "…celebrating the anniversary of a very minor victory.",
+    "…investigating suspiciously cheerful dungeon lighting.",
+    "…hunting for a safe place to take a lunch break.",
+    "…delivering a late invoice to the dungeon lord.",
+    "…attempting to claim a deposit on a rented sword.",
+    "…seeking a potion that prevents awkward meetings.",
+    "…exploring a property they mistakenly purchased.",
+    "…returning a borrowed cup with interest.",
+    "…looking for a treasure chest that owes them money.",
+    "…collecting evidence for a very petty grievance.",
+    "…chasing a map printed upside down.",
+    "…trying to find the source of a strange office smell.",
+    "…looking for a door with excellent acoustics.",
+    "…recovering a family heirloom shaped like a paperclip.",
+    "…hoping to recruit a monster for their bowling team.",
+    "…investigating an anonymous memo from the basement.",
+    "…trying to secure a grant for professional adventuring.",
+    "…seeking the legendary Key to the Break Room.",
+    "…disputing a charge for miscellaneous screaming.",
+    "…following the directions on a suspicious coupon.",
+    "…searching for a spell that sorts laundry.",
+    "…filming a training demonstration for their guild.",
+    "…looking for an affordable enchanted lunchbox.",
+    "…searching for the mysterious missing fifth chair.",
+    "…competing for a trophy nobody remembers buying.",
+    "…conducting a survey of regional dungeon morale.",
+    "…hoping to buy authentic cursed merchandise.",
+    "…retrieving an important document from the wrong vault.",
+    "…trying to prove their boss does not exist.",
+    "…recovering a helmet that was still under warranty.",
+    "…seeking the legendary Crown of Temporary Authority.",
+    "…inspecting the dungeon before a possible merger.",
+    "…seeking a bag that never runs out of snacks.",
+    "…looking for their last surviving vacation day.",
+    "…settling a bet about the depth of the basement.",
+    "…testing a potion with alarming fine print.",
+    "…trying to return an axe without the original receipt.",
+    "…seeking a lost meeting invitation from centuries ago.",
+    "…collecting donations for the Guild of Lost Socks.",
+    "…hoping to acquire a dramatically overpriced relic."
+  ]
+}

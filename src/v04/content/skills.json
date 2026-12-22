@@ -1,0 +1,58 @@
+[
+  {
+    "id": "throwing_stars",
+    "name": "Throwing Stars",
+    "flavor": "Multiple paper projectiles. Hazard pay not included.",
+    "evolvedName": "Hazard Pay Stars",
+    "evolvedFlavor": "Every star now leaves a bleeding complaint."
+  },
+  {
+    "id": "fireball",
+    "name": "Fireball",
+    "flavor": "A scorching hit with lingering heat. Please notify facilities.",
+    "evolvedName": "Inferno",
+    "evolvedFlavor": "Flames spread to adjacent heroes. The fire drill was not hypothetical."
+  },
+  {
+    "id": "chain_lightning",
+    "name": "Chain Lightning",
+    "flavor": "A spark passed between heroes like an urgent email.",
+    "evolvedName": "Storm Front",
+    "evolvedFlavor": "Shock ignores defense. The forwarding policy is absolute."
+  },
+  {
+    "id": "ice_shard",
+    "name": "Ice Shard",
+    "flavor": "An icy projectile that may freeze a hero in place.",
+    "evolvedName": "Glacier",
+    "evolvedFlavor": "Freezes the entire party once per fight. Mandatory pause."
+  },
+  {
+    "id": "poison_cloud",
+    "name": "Poison Cloud",
+    "flavor": "Applies poison to all heroes. Air quality concerns have been noted.",
+    "evolvedName": "Toxic Workplace",
+    "evolvedFlavor": "Poison stacks. No number of committees can dilute it."
+  },
+  {
+    "id": "meteor",
+    "name": "Meteor",
+    "flavor": "A heavy impact hits every hero. Something is falling from management.",
+    "evolvedName": "Extinction Event",
+    "evolvedFlavor": "Meteor also stuns. The meeting has been formally canceled."
+  },
+  {
+    "id": "paper_cut",
+    "name": "Paper Cut",
+    "flavor": "Many small hits that inflict bleed. The paperwork fights back.",
+    "evolvedName": "Thousand Cuts",
+    "evolvedFlavor": "An entire archive of tiny injuries. Please file carefully."
+  },
+  {
+    "id": "arcane_memo",
+    "name": "Arcane Memo",
+    "flavor": "A spell that bypasses resistance. No exemptions apply.",
+    "evolvedName": "Mandatory Reading",
+    "evolvedFlavor": "Ignores resistance and lowers hero attack. Read it and weep."
+  }
+]

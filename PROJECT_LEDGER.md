@@ -660,3 +660,25 @@ Each commit must include at least one new change marker. Include date/time with 
 - DEC-038 design: one story party per raid on a Monopoly-style board, per-dungeon stationed monsters, persistent board building, boss alarm gates, loot either way, elemental skills with levels/evolutions/combos, dungeons on a growing raids-to-clear curve with managers and passive income. Builder check answered (per-dungeon stationing, persistent building, raids-won promotion review, raid prize pot) as marked Claude calls. ChatGPT prompt: 6 new JSON files and 28 images with exact ids, sizes and paths.
 - Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v05-design-001.md).
 - Next: Tommy reviews the design; hand the prompt to ChatGPT; Claude plans and builds v0.5 on approval.
+
+<!-- change: 20261222-codex-v05-content-001 -->
+### 20261222-codex-v05-content-001 — v0.5 Raid Board text content (DEC-038)
+- Date: 2026-12-22 (America/Chicago); actor: Codex / ChatGPT; task: DEC-038 assigned content/art, branch `codex/v05-content-art`, base c50a0fad2b6e582ffb092a6792fc6cf07d680541.
+- [x] Six new catalogs only: 6 dungeon themes/managers/lords, 12 story parties (one first, two mid, one champion per authored dungeon), 48 who and 60 why templates, 8 elemental skills/evolutions, 10 tiles/6 traps/5 statuses/3 boss titles, 26 memo choices, and hero events. Uses existing v0.4 class and personality IDs; no prior catalogs or engine files altered. Memo values provisional for Claude to tune.
+- Evidence: local Python strict contract passed, including UTF-8 JSON, exact keys, fixed IDs, counts, uniqueness, all phone length limits, party composition bounds and cross-references, memo effect enums and integer ranges. [Work log](worklogs/codex/20261222-codex-v05-content-001.md).
+- [ ] 28 required original papercraft images in progress. Tommy additionally requested 200–250 distinct characters in this style with multiple animation frames; separately scoped art-source extension in progress, no new engine contract or scope change to Claude's 28-file art list. Claude owns all mechanics, integration and Pages.
+
+<!-- change: 20261222-codex-v05-art-002 -->
+### 20261222-codex-v05-art-002 — v0.5 Raid Board art and expanded adventurer appearance library (DEC-038)
+- Date: 2026-12-22 (America/Chicago); actor: Codex / ChatGPT; task: DEC-038; branch `codex/v05-content-art`; parent content commit a60430ef60810788ef9e82d8815dbc0441cf34d3.
+- [x] All 28 required art sources under `art-source/v05/`: 2 icon atlases, 8 skill effects, 6 boards, 3 boss stages, 1 company map, 8 full-resolution class variants. WebP filenames preserve requested stems; alpha/dimension/occupancy checks passed. [Notes](art-source/v05/NOTES.md).
+- [x] Tommy's explicit request for 200–250 appearances in first approved layered cardstock sprite style with a couple animation frames: 216 additional appearance IDs, 432 idle/action frames, 18 transparent 4×6 atlases, 24–29 per class. [Gallery](art-source/v05/character-library/README.md) and [manifest](art-source/v05/character-library/manifest.json); two poses per ID, not full animated sequences or new gameplay classes. Variants may share related facial/costume archetypes.
+- Evidence: local strict JSON rerun passed; image file count, exact size/mode, visible foreground, hero baseline, 16+11 icon cells and five transparent trap cells, every atlas cell's padding/baseline/occupancy and unique manifest IDs passed. Visual pairing and scenery review. Total WebPs 10,776,062 bytes. [Work log](worklogs/codex/20261222-codex-v05-art-002.md).
+- [ ] Claude integrates, processes art and validates runtime/frame switching, board route placement, phone performance, migration/balance and Pages. No code, existing content, or publishing changes; no milestone acceptance or live deployment claimed. Tommy approves creative direction and playtest.
+
+<!-- change: 20261222-claude-v05-integrate-chatgpt-001 -->
+### 20261222-claude-v05-integrate-chatgpt-001 — merge: ChatGPT v0.5 content, art and 216-appearance library (PR #7)
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Merged codex/v05-content-art at 7a57603 (PR #7) into the v0.5 branch: six v0.5 catalogs (12 story parties, 48 who / 60 why templates, 26 memos, skills, board, hero events, dungeon themes), the 28 requested images and the 216-appearance character library (18 atlases, 432 poses, manifest). No conflicts; ChatGPT's ledger entries kept.
+- Evidence: All six catalogs pass validateContent05 and load as source=chatgpt (no placeholder fallback). Art processing, appearance integration and animation follow in the v0.5 build commits. [Work log](worklogs/claude/20261222-claude-v05-integrate-chatgpt-001.md).
+- Next: Process art for runtime (per-appearance strips, lazy loading); wire appearances into hero generation; v0.5 UI.

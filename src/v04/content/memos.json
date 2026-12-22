@@ -1,0 +1,444 @@
+[
+  {
+    "id": "union_break",
+    "title": "Union Break",
+    "text": "The union offers a small break allowance. Cash it out or share emergency snacks with the crew.",
+    "choices": [
+      {
+        "label": "Cash out allowance",
+        "effect": "gold_gain",
+        "value": 12
+      },
+      {
+        "label": "Share emergency snacks",
+        "effect": "monster_heal",
+        "value": 15
+      }
+    ]
+  },
+  {
+    "id": "vendor_refund",
+    "title": "Vendor Refund",
+    "text": "A defective spike shipment earns compensation. You may take cash or accept upgraded trap hardware.",
+    "choices": [
+      {
+        "label": "Take the refund",
+        "effect": "gold_gain",
+        "value": 18
+      },
+      {
+        "label": "Upgrade a trap",
+        "effect": "trap_upgrade",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "hero_concession",
+    "title": "Hero Concession Stand",
+    "text": "The concession vendor can sell the party snacks for a fee to your bank or keep them hungry and upset.",
+    "choices": [
+      {
+        "label": "Authorize snacks",
+        "effect": "party_heal",
+        "value": 12
+      },
+      {
+        "label": "Refund the vendor",
+        "effect": "gold_loss",
+        "value": 10
+      }
+    ]
+  },
+  {
+    "id": "flooring_dispute",
+    "title": "Flooring Dispute",
+    "text": "A slick floor needs attention. Claim a deferred maintenance rebate or use the hazard against the party.",
+    "choices": [
+      {
+        "label": "Claim rebate",
+        "effect": "gold_gain",
+        "value": 14
+      },
+      {
+        "label": "Keep the hazard",
+        "effect": "party_damage",
+        "value": 10
+      }
+    ]
+  },
+  {
+    "id": "training_budget",
+    "title": "Training Budget",
+    "text": "Your training grant may become a tactical upgrade or a little extra working capital.",
+    "choices": [
+      {
+        "label": "Book a seminar",
+        "effect": "card_draw",
+        "value": 1
+      },
+      {
+        "label": "Take the cash",
+        "effect": "gold_gain",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "id": "shrine_inspection",
+    "title": "Shrine Inspection",
+    "text": "The shrine inspector insists on a heroic blessing or a small administrative payment.",
+    "choices": [
+      {
+        "label": "Allow blessing",
+        "effect": "party_buff",
+        "value": 10
+      },
+      {
+        "label": "Pay the fee",
+        "effect": "gold_loss",
+        "value": 12
+      }
+    ]
+  },
+  {
+    "id": "soul_overage",
+    "title": "Soul Overage",
+    "text": "The clerk found unallocated soul credit and a coupon for a trap improvement. Only one may be redeemed.",
+    "choices": [
+      {
+        "label": "Claim soul credit",
+        "effect": "soul_gain",
+        "value": 8
+      },
+      {
+        "label": "Redeem trap coupon",
+        "effect": "trap_upgrade",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "ventilation_survey",
+    "title": "Ventilation Survey",
+    "text": "An inspector finds an uncomfortable gas vent. Claim a replacement voucher or use the vent against the heroes.",
+    "choices": [
+      {
+        "label": "Claim voucher",
+        "effect": "gold_gain",
+        "value": 10
+      },
+      {
+        "label": "Leave it running",
+        "effect": "party_damage",
+        "value": 8
+      }
+    ]
+  },
+  {
+    "id": "lost_lunches",
+    "title": "Lost Lunches",
+    "text": "A delivery of extra lunches may replenish your defenders or be sold to the catering company.",
+    "choices": [
+      {
+        "label": "Feed the crew",
+        "effect": "monster_heal",
+        "value": 18
+      },
+      {
+        "label": "Sell the leftovers",
+        "effect": "gold_gain",
+        "value": 15
+      }
+    ]
+  },
+  {
+    "id": "mandatory_fun",
+    "title": "Mandatory Fun",
+    "text": "An office morale grant can provide a training card or refresh your tired monsters.",
+    "choices": [
+      {
+        "label": "Training activity",
+        "effect": "card_draw",
+        "value": 1
+      },
+      {
+        "label": "Paid break",
+        "effect": "monster_heal",
+        "value": 16
+      }
+    ]
+  },
+  {
+    "id": "hero_fan_club",
+    "title": "Hero Fan Club",
+    "text": "A fan club wants to sponsor the invaders. Either let them heal or reimburse the deposit.",
+    "choices": [
+      {
+        "label": "Let fans help",
+        "effect": "party_heal",
+        "value": 10
+      },
+      {
+        "label": "Return deposit",
+        "effect": "gold_loss",
+        "value": 9
+      }
+    ]
+  },
+  {
+    "id": "surplus_paperwork",
+    "title": "Surplus Paperwork",
+    "text": "An absurd pile of misfiled documents may be liquidated for gold or converted to a new tactical filing.",
+    "choices": [
+      {
+        "label": "Sell waste paper",
+        "effect": "gold_gain",
+        "value": 14
+      },
+      {
+        "label": "Study the forms",
+        "effect": "card_draw",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "hazard_bonus",
+    "title": "Hazard Bonus",
+    "text": "A safety audit offers a limited grant. Strengthen a trap or compensate the monsters with a chance to recover.",
+    "choices": [
+      {
+        "label": "Improve equipment",
+        "effect": "trap_upgrade",
+        "value": 1
+      },
+      {
+        "label": "Rest the crew",
+        "effect": "monster_heal",
+        "value": 14
+      }
+    ]
+  },
+  {
+    "id": "unclaimed_souls",
+    "title": "Unclaimed Souls",
+    "text": "A bundle of unclaimed spirit vouchers can be redeemed for soul credit or sold for gold.",
+    "choices": [
+      {
+        "label": "Bank the souls",
+        "effect": "soul_gain",
+        "value": 12
+      },
+      {
+        "label": "Take gold instead",
+        "effect": "gold_gain",
+        "value": 24
+      }
+    ]
+  },
+  {
+    "id": "misplaced_keys",
+    "title": "Misplaced Keys",
+    "text": "A courier demands a finder fee. Pay in gold or allow the party access to a restorative shortcut.",
+    "choices": [
+      {
+        "label": "Pay the finder",
+        "effect": "gold_loss",
+        "value": 11
+      },
+      {
+        "label": "Open the shortcut",
+        "effect": "party_heal",
+        "value": 14
+      }
+    ]
+  },
+  {
+    "id": "overtime_invoice",
+    "title": "Overtime Invoice",
+    "text": "An unusual overtime allowance buys either immediate training or a little soul-based investment.",
+    "choices": [
+      {
+        "label": "Approve training",
+        "effect": "card_draw",
+        "value": 1
+      },
+      {
+        "label": "Claim soul allowance",
+        "effect": "soul_gain",
+        "value": 10
+      }
+    ]
+  },
+  {
+    "id": "accidental_alarm",
+    "title": "Accidental Alarm",
+    "text": "A malfunctioning bell has salvage value. Sell it for gold or let the dangerous vibrations injure the heroes.",
+    "choices": [
+      {
+        "label": "Sell the bell",
+        "effect": "gold_gain",
+        "value": 8
+      },
+      {
+        "label": "Let it ring",
+        "effect": "party_damage",
+        "value": 9
+      }
+    ]
+  },
+  {
+    "id": "gold_or_grit",
+    "title": "Gold or Grit",
+    "text": "A generous vendor offers a recovery tonic for defenders or a cash adjustment to your account.",
+    "choices": [
+      {
+        "label": "Hand out tonics",
+        "effect": "monster_heal",
+        "value": 20
+      },
+      {
+        "label": "Collect adjustment",
+        "effect": "gold_gain",
+        "value": 18
+      }
+    ]
+  },
+  {
+    "id": "warranty_claim",
+    "title": "Warranty Claim",
+    "text": "A trap warranty covers an upgraded replacement or a generous cash settlement.",
+    "choices": [
+      {
+        "label": "Replace the trap",
+        "effect": "trap_upgrade",
+        "value": 1
+      },
+      {
+        "label": "Accept settlement",
+        "effect": "gold_gain",
+        "value": 28
+      }
+    ]
+  },
+  {
+    "id": "visitor_liability",
+    "title": "Visitor Liability",
+    "text": "Guild regulations demand either a heroic protection blessing or a deductible from the dungeon bank.",
+    "choices": [
+      {
+        "label": "Grant protection",
+        "effect": "party_buff",
+        "value": 8
+      },
+      {
+        "label": "Pay deductible",
+        "effect": "gold_loss",
+        "value": 16
+      }
+    ]
+  },
+  {
+    "id": "training_materials",
+    "title": "Training Materials",
+    "text": "The bulk training shipment contains a set of tactical guides and extra soul coupons. You may claim one.",
+    "choices": [
+      {
+        "label": "Read the guides",
+        "effect": "card_draw",
+        "value": 1
+      },
+      {
+        "label": "Claim coupons",
+        "effect": "soul_gain",
+        "value": 9
+      }
+    ]
+  },
+  {
+    "id": "canteen_inventory",
+    "title": "Canteen Inventory",
+    "text": "Expired rations can be repurchased for gold, or the guild can have fresh snacks for the heroes.",
+    "choices": [
+      {
+        "label": "Pay for replacement",
+        "effect": "gold_loss",
+        "value": 13
+      },
+      {
+        "label": "Feed the visitors",
+        "effect": "party_heal",
+        "value": 16
+      }
+    ]
+  },
+  {
+    "id": "emergency_fund",
+    "title": "Emergency Fund",
+    "text": "A budget envelope has room for exactly one reimbursement: liquid cash or an upgraded trap.",
+    "choices": [
+      {
+        "label": "Refund the budget",
+        "effect": "gold_gain",
+        "value": 25
+      },
+      {
+        "label": "Buy trap parts",
+        "effect": "trap_upgrade",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "break_room_voucher",
+    "title": "Break Room Voucher",
+    "text": "A rare voucher covers a full crew rest or a short arcane briefing. Redeem only one.",
+    "choices": [
+      {
+        "label": "Restore crew",
+        "effect": "monster_heal",
+        "value": 24
+      },
+      {
+        "label": "Attend briefing",
+        "effect": "card_draw",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "ghost_consultant",
+    "title": "Ghost Consultant",
+    "text": "An ethereal consultant can teach a tactical lesson or return the unused fee in souls.",
+    "choices": [
+      {
+        "label": "Hire the consultant",
+        "effect": "card_draw",
+        "value": 1
+      },
+      {
+        "label": "Recover the souls",
+        "effect": "soul_gain",
+        "value": 14
+      }
+    ]
+  },
+  {
+    "id": "performance_bonus",
+    "title": "Performance Bonus",
+    "text": "Management approved a small discretionary bonus. Pocket the cash or reinvest it in morale.",
+    "choices": [
+      {
+        "label": "Collect bonus",
+        "effect": "gold_gain",
+        "value": 22
+      },
+      {
+        "label": "Reward the crew",
+        "effect": "monster_heal",
+        "value": 20
+      }
+    ]
+  }
+]
