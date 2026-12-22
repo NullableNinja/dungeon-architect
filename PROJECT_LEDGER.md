@@ -60,6 +60,7 @@ Approved direction = explicit user endorsement or clear agreement. Working defau
 | DEC-026 | PROPOSED | ChatGPT/Codex leads narrative design and script writing, Claude owns runtime/dialogue integration, Tommy approves canon and copy. Narrative author assignment awaits Tommy's confirmation; code ownership unchanged. |
 | DEC-036 | APPROVED DIRECTION | 2026-12-22 Tommy: the board becomes the heroes' route through the player's dungeon (Option B of the [Claude v0.3 review](worklogs/claude/20261221-claude-v03-playtest-001.md)). Traps fire when passed; guards fight only on the room a hero lands on; class sets the hero's die; personality picks forks; non-combat incidents arrive as cards between heroes. Tommy delegated executive decisions to Claude until this prototype is online. Details: [design](docs/superpowers/specs/2026-12-22-hero-route-board-design.md). |
 | DEC-037 | APPROVED DIRECTION | 2026-12-22 Tommy: **v0.4 Monster Crew** replaces the hero-route board (DEC-036) and the v0.3 system pile as the game's direction. You run the dungeon with a tavern-recruited monster crew in side-on team auto-battles against adventurer parties; Capybara Go-style 10-wave floors with pick-1-of-3 cards; company-wide core attributes (Might, Grit, Hustle, Luck, Sorcery) with sub-attributes, rising gold costs and corporate ranks; souls fine-tuning; monsters keep their own levels and gear; Disgaea-style gear looted from adventurers, levels 1-100, rarities Common→Mythic(+Absurd), 3-to-1 merges at a Blacksmith unlocked by rank. Businesses/managers/investor prestige and the dice board follow later. [Design](docs/superpowers/specs/2026-12-22-v04-monster-crew-design.md), [work split and ChatGPT prompt](docs/20_V04_WORK_SPLIT_AND_CHATGPT_PROMPT.md). |
+| DEC-038 | APPROVED DIRECTION | 2026-12-22 Tommy: **v0.5 Raid Board**. One story party per raid (each with a reason) circles the dungeon's Monopoly-style board by dice; stationed monsters (per dungeon) in minion rooms; traps, treasure vaults, build tiles and card shrines are yours; campfires and shrines are theirs; a boss alarm pulls the party to the mini-boss, mid-boss and final boss after set numbers of rolls; heroes win → they steal gold and one treasure, monsters win → you loot all their gear and gold; elemental skills (stars, fire, lightning, ice…) with levels and evolutions; dungeons need 5 × 1.25^(n−1) raids to clear, then a manager runs them for passive income; near-endless. Supersedes the v0.4 shift structure; keeps crew, company, gear and Blacksmith. [Design](docs/superpowers/specs/2026-12-22-v05-raid-board-design.md), [work split and ChatGPT prompt](docs/21_V05_WORK_SPLIT_AND_CHATGPT_PROMPT.md). |
 
 Use stable IDs for new decisions; amend rationale with a new revision rather than deleting history. Do not apply future features simply because their concept was welcomed.
 
@@ -638,3 +639,102 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261222-claude-v04-publish-002 — publish v0.4.1 (ChatGPT content and art, review fixes)
 - Date: 2026-12-22 (America/Chicago); actor: Claude. Source f3c36c67c73f56e93accbc286a007ed65c15f592 (tree d572a2927b7c4539fa09ce80bafa2839129ca181); previous Pages artifact 3338e28 (v0.4.0 placeholders).
 - Evidence: clean worktree `npm ci`, `npm run build` OK, `npm test` 275/275. [Work log](worklogs/claude/20261222-claude-v04-publish-002.md).
+
+<!-- change: 20261222-claude-v04-live-002 -->
+### 20261222-claude-v04-live-002 — docs: record v0.4.1 publish and live verification
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- Published gh-pages e924667 (source f3c36c6) replacing v0.4.0 placeholders (3338e28). Live served index-GAzPW8on.js within ~1 minute.
+- Evidence: Live Chromium 390x844: 10 scripted shifts in 61 s, no page errors; reload mid-battle restored the identical battle; ChatGPT art and text in place. [Work log](worklogs/claude/20261222-claude-v04-live-002.md).
+- Next: Tommy phone playtest; deferred minors in 20261222-claude-v04-review-fixes-001 work log.
+
+<!-- change: 20261222-claude-v04-cleanup-001 -->
+### 20261222-claude-v04-cleanup-001 — chore: remove test screenshots committed by mistake
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- Playwright screenshots written to shots/ inside the integration worktree were swept into the integration commit by git add -A. Removed from the repo (kept in Claude's scratch space). Pages artifact unaffected (it copies only index.html, assets, docs, worklogs, scripts and root docs).
+- Evidence: git ls-files shots → 0 after this commit. [Work log](worklogs/claude/20261222-claude-v04-cleanup-001.md).
+- Next: None.
+
+<!-- change: 20261222-claude-v05-design-001 -->
+### 20261222-claude-v05-design-001 — docs: v0.5 Raid Board design, work split and ChatGPT prompt
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- DEC-038 design: one story party per raid on a Monopoly-style board, per-dungeon stationed monsters, persistent board building, boss alarm gates, loot either way, elemental skills with levels/evolutions/combos, dungeons on a growing raids-to-clear curve with managers and passive income. Builder check answered (per-dungeon stationing, persistent building, raids-won promotion review, raid prize pot) as marked Claude calls. ChatGPT prompt: 6 new JSON files and 28 images with exact ids, sizes and paths.
+- Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v05-design-001.md).
+- Next: Tommy reviews the design; hand the prompt to ChatGPT; Claude plans and builds v0.5 on approval.
+
+<!-- change: 20261222-codex-v05-content-001 -->
+### 20261222-codex-v05-content-001 — v0.5 Raid Board text content (DEC-038)
+- Date: 2026-12-22 (America/Chicago); actor: Codex / ChatGPT; task: DEC-038 assigned content/art, branch `codex/v05-content-art`, base c50a0fad2b6e582ffb092a6792fc6cf07d680541.
+- [x] Six new catalogs only: 6 dungeon themes/managers/lords, 12 story parties (one first, two mid, one champion per authored dungeon), 48 who and 60 why templates, 8 elemental skills/evolutions, 10 tiles/6 traps/5 statuses/3 boss titles, 26 memo choices, and hero events. Uses existing v0.4 class and personality IDs; no prior catalogs or engine files altered. Memo values provisional for Claude to tune.
+- Evidence: local Python strict contract passed, including UTF-8 JSON, exact keys, fixed IDs, counts, uniqueness, all phone length limits, party composition bounds and cross-references, memo effect enums and integer ranges. [Work log](worklogs/codex/20261222-codex-v05-content-001.md).
+- [ ] 28 required original papercraft images in progress. Tommy additionally requested 200–250 distinct characters in this style with multiple animation frames; separately scoped art-source extension in progress, no new engine contract or scope change to Claude's 28-file art list. Claude owns all mechanics, integration and Pages.
+
+<!-- change: 20261222-codex-v05-art-002 -->
+### 20261222-codex-v05-art-002 — v0.5 Raid Board art and expanded adventurer appearance library (DEC-038)
+- Date: 2026-12-22 (America/Chicago); actor: Codex / ChatGPT; task: DEC-038; branch `codex/v05-content-art`; parent content commit a60430ef60810788ef9e82d8815dbc0441cf34d3.
+- [x] All 28 required art sources under `art-source/v05/`: 2 icon atlases, 8 skill effects, 6 boards, 3 boss stages, 1 company map, 8 full-resolution class variants. WebP filenames preserve requested stems; alpha/dimension/occupancy checks passed. [Notes](art-source/v05/NOTES.md).
+- [x] Tommy's explicit request for 200–250 appearances in first approved layered cardstock sprite style with a couple animation frames: 216 additional appearance IDs, 432 idle/action frames, 18 transparent 4×6 atlases, 24–29 per class. [Gallery](art-source/v05/character-library/README.md) and [manifest](art-source/v05/character-library/manifest.json); two poses per ID, not full animated sequences or new gameplay classes. Variants may share related facial/costume archetypes.
+- Evidence: local strict JSON rerun passed; image file count, exact size/mode, visible foreground, hero baseline, 16+11 icon cells and five transparent trap cells, every atlas cell's padding/baseline/occupancy and unique manifest IDs passed. Visual pairing and scenery review. Total WebPs 10,776,062 bytes. [Work log](worklogs/codex/20261222-codex-v05-art-002.md).
+- [ ] Claude integrates, processes art and validates runtime/frame switching, board route placement, phone performance, migration/balance and Pages. No code, existing content, or publishing changes; no milestone acceptance or live deployment claimed. Tommy approves creative direction and playtest.
+
+<!-- change: 20261222-claude-v05-integrate-chatgpt-001 -->
+### 20261222-claude-v05-integrate-chatgpt-001 — merge: ChatGPT v0.5 content, art and 216-appearance library (PR #7)
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Merged codex/v05-content-art at 7a57603 (PR #7) into the v0.5 branch: six v0.5 catalogs (12 story parties, 48 who / 60 why templates, 26 memos, skills, board, hero events, dungeon themes), the 28 requested images and the 216-appearance character library (18 atlases, 432 poses, manifest). No conflicts; ChatGPT's ledger entries kept.
+- Evidence: All six catalogs pass validateContent05 and load as source=chatgpt (no placeholder fallback). Art processing, appearance integration and animation follow in the v0.5 build commits. [Work log](worklogs/claude/20261222-claude-v05-integrate-chatgpt-001.md).
+- Next: Process art for runtime (per-appearance strips, lazy loading); wire appearances into hero generation; v0.5 UI.
+
+<!-- change: 20261222-claude-v05-build-001 -->
+### 20261222-claude-v05-build-001 — feat: v0.5 Raid Board engine, UI, art pipeline and tuning
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- v0.5 Raid Board (DEC-038): raid state machine (dice board, boss alarm gates, tile effects, build/card/memo picks, loot or theft outcomes), per-dungeon stations and persistent building, dungeons on the 5×1.25^(n−1) curve with managers and capped offline income, elemental skills/statuses/combos/resistances in battle, persistent hero identities with 216 ChatGPT appearances, save v2 with v0.4 migration and repair, art pipeline (269 runtime WebPs, 5.9 MiB, per-appearance strips loaded lazily), new Dungeons/raid/stations/build/outcome screens and an animated battle theatre. Balance: fixed walls found by simulation (manager staffing lock, stacked bard haste, small-party damage, theft death-spiral, champion spikes, runaway income).
+- Evidence: npx tsc clean; npm test 31 files / 316 tests; npm run build OK; v05-economy pacing: first win 0.23 h, dungeon 1 1.36 h, rank 3 2.7 h (25 h sim: dungeon 5 8.7 h, dungeon 10 24 h). [Work log](worklogs/claude/20261222-claude-v05-build-001.md).
+- Next: Browser playtest at phone size, fix what feels off, publish to Pages. Known gap: dungeons 2–5 clear faster than design targets.
+
+<!-- change: 20261222-codex-v05-monster-staff-001 -->
+### 20261222-codex-v05-monster-staff-001 — Expanded dungeon monster and employee appearance library (DEC-038 follow-on)
+- Date: 2026-12-22 (America/Chicago); actor: Codex / ChatGPT; task: V05-MONSTER-STAFF-ART (Tommy explicitly approved an additional 200–250 monster/employee appearances and paired animation frames in layered cardstock style); branch codex/v05-monster-staff-art; base 8653f32d4112361f8c609632b04ae14d02408341.
+- [x] 216 additional appearance IDs, 432 idle/action frames, 18 transparent 4×6 WebP atlases (256×256 cells) under art-source/v05/monster-library; 192 appearances (24 for each of eight existing monster IDs), 24 optional visual office/support roles. Right-facing to oppose left-facing adventurers. Existing catalog and mechanics unchanged; optional support roles are not mechanically recruitable until separately designed and approved.
+- [x] [Visual gallery](art-source/v05/monster-library/README.md), [manifest](art-source/v05/monster-library/manifest.json), and [source validator](art-source/v05/monster-library/validate.py). Evidence: local manifest and independent Pillow validation passed all 18 atlases, exact mapping, 216 unique IDs, 432 distinct nonempty padded frames, transparency, baseline and bounds. All binary source blob hashes verified. Visual review for identity pairing, style and actions; two skeleton atlases' translucent backdrop normalized before recheck. Payload 5,321,854 bytes (~5.08 MiB); [work log](worklogs/codex/20261222-codex-v05-monster-staff-001.md).
+- [ ] Claude integrates type-aware, persistent appearance selection, two-pose playback/tweens, lazy loading and optional staff visuals; validates runtime and mobile performance. Two poses only, with some subtle prop/gesture changes; not full frame-by-frame animation. No engine, balance, save schema, prior content or publishing changes and no milestone acceptance claimed. Tommy owns playtest/creative approval.
+
+<!-- change: 20261222-claude-v05-integrate-monsters-001 -->
+### 20261222-claude-v05-integrate-monsters-001 — merge: ChatGPT monster and office-staff appearance library (PR #8)
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Merged codex/v05-monster-staff-art at 1b55f43 (PR #8): 216 paired appearances (192 combat monsters, 24 per monster type; 24 office staff) in 18 right-facing atlases with manifest, gallery and validator. No conflicts; ChatGPT's ledger entry kept.
+- Evidence: Manifest checked: 216 ids, 432 frames, monsterCounts 24 × 8 types, 24 office_staff with roleHint, facing right, baseline 225. [Work log](worklogs/claude/20261222-claude-v05-integrate-monsters-001.md).
+- Next: Process into per-appearance strips; persistent monster identities (name, look, personality); support staff across screens.
+
+<!-- change: 20261222-claude-v05-ledger-fix-001 -->
+### 20261222-claude-v05-ledger-fix-001 — docs: remove merge conflict markers from the ledger
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- The PR #8 merge commit (69e305d) left Git conflict markers around the two ledger entries added on each side (Claude's v05-build-001 and Codex's v05-monster-staff-001). Both entries are kept intact; only the markers are removed. The commit helper now refuses to commit while markers are present.
+- Evidence: grep finds no conflict markers in PROJECT_LEDGER.md; check_ledger --staged passes. [Work log](worklogs/claude/20261222-claude-v05-ledger-fix-001.md).
+- Next: None.
+
+<!-- change: 20261222-claude-v05-identities-001 -->
+### 20261222-claude-v05-identities-001 — feat: persistent monster identities, monster/staff art, support staff, gear-picker clarity
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Monsters now have persistent identities (name, appearance from the 192-look monster library, personality stat quirk) decided once in the tavern (you hire exactly who is shown), kept in saves, assigned stably to older saves, and shown in tavern, crew, stations, battle and level-up cards. Monster strips (216, lazy, ~22 KB each) via the art pipeline; per-monster battle motion (goblin swing, slime squash/absorb, mimic chomp, ogre punch with shake, caster glows and coloured projectiles). 24 office staff appear where their jobs exist (HR recruiter, forge worker, payroll, maintenance, security, couriers, appraiser, managers, promotion applause); unbuilt roles documented in docs/23_SUPPORT_STAFF_BACKLOG.md. Tommy's request: the gear picker separates Available from Worn by other monsters, labels 'Take from <name>', and confirms the move. First raid is a gentler tutorial; two free hires; low-staff warning and first-time welcome on the map.
+- Evidence: npm test all green (see run); phone playtest: first raid won, zero console errors; screenshots reviewed (map, tavern, crew, stations, battle, outcome). [Work log](worklogs/claude/20261222-claude-v05-identities-001.md).
+- Next: Commit the art production brief and ChatGPT prompt when drafted; final review; publish.
+
+<!-- change: 20261222-claude-art-brief-001 -->
+### 20261222-claude-art-brief-001 — docs: long-term art production brief and ChatGPT prompt; as-built v0.5 tuning
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Art production brief (docs/22_ART_PRODUCTION_BRIEF.md) for Tommy's 11 categories with EXISTING / APPROVED-UPCOMING / SPECULATIVE tiers, decided conventions (standalone item icons, rarity drawn by code, item families, modular biome kits, 256 px atlases with manifests, per-library validators, codex/art-<library>-batch-N branches), a 14-batch roadmap starting with the effects library, and one consolidated ChatGPT prompt. Work split: ChatGPT produces art-source/<library>/ (art, manifests, validators, catalogue text) and two text files (names.json, staff.json); Claude owns processing, runtime, mechanics, IDs. Also: design doc section 14 records as-built tuning; process-v05-art.py --force no longer crashes (missing import); support-staff backlog doc.
+- Evidence: Brief reviewed; script parses; repo facts cross-checked by the drafting agent (inconsistencies listed in the brief §6 and ledger). [Work log](worklogs/claude/20261222-claude-art-brief-001.md).
+- Next: Tommy hands section 8 to ChatGPT. Decision needed before large gear batches: bounded theme-weighted drop pool vs family merges (brief §6.1).
+
+<!-- change: 20261222-claude-v05-drops-review-001 -->
+### 20261222-claude-v05-drops-review-001 — feat: every hero drops gear, souls on defeat, grounded battle stage; review fixes
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy's calls: theme-weighted drop pools (per-theme deterministic loot table, favourites ×3) and the Soda Dungeon rule — every hero carries gear and drops it the moment they go down (kept even on a lost raid; never re-stolen); souls are paid per hero downed and a fallen hero becomes a glowing collectable soul in battle and on the party panel. Battle stage grounded: fighters stand on the floor band in front/back rows with contact shadows and nameplates, sized by crowd. Review fixes: 'Next dungeon' no longer starts an unstaffed dungeon (startRaid refuses; outcome offers 'Staff the new dungeon'); speed change mid-tumble no longer freezes the raid; memo heal never lowers HP; Collect re-stamps a clock that ran fast; hero slots re-indexed; loss screen shows dropped gear. Version 0.5.0.
+- Evidence: npm test 31 files / 332 tests incl. pacing; browser: 4× pressed mid-tumble → raid continues; grounded stage screenshots reviewed; zero console errors. [Work log](worklogs/claude/20261222-claude-v05-drops-review-001.md).
+- Next: Publish v0.5 to GitHub Pages and verify live.
+
+<!-- change: 20261222-claude-v05-publish-001 -->
+### 20261222-claude-v05-publish-001 — Publish v0.5.0 Raid Board to GitHub Pages
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch gh-pages (authorized Pages publish).
+- Static build of source commit 8ad427730fc1b89ff37d29aba8c0d6a8bc999744 (tree 5e404baa) from a clean detached worktree: npm ci, npm run build, npm test (31 files / 332 tests). Provenance in playtest-build.json; previous deployment e924667.
+- Evidence: see [work log](worklogs/claude/20261222-claude-v05-publish-001.md); live verification follows in the source branch.
+- Next: verify the live bundle hash and a phone-sized playthrough on https://nullableninja.github.io/dungeon-architect/.
