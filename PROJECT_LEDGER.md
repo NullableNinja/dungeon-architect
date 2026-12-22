@@ -1128,3 +1128,15 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261222-codex-pr14-ledger-order-001 — reconcile ledger for ordered art review
 - Date: 2026-12-22 (America/Chicago). PR #14 on `codex/art-gear-library-batch-1`. Integrated its review predecessor `codex/art-biome-library-batch-2` at `1517f75a0c79` and retained both ledger histories.
 - Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr14-ledger-order-001.md).
+
+<!-- change: 20261222-codex-art-gear-library-batch2-001 -->
+### 20261222-codex-art-gear-library-batch2-001 — art: 48 armor illustrations and catalogue rows
+- Date: 2026-12-22 (America/Chicago); actor: ChatGPT / Codex; branch codex/art-gear-library-batch-2; roadmap batch 5.
+- [x] 48 armor icons (16 families × 3 independent looks), 3 new transparent atlas sheets, 48 new catalogue entries with names, descriptions, flavor and suggested profiles. [Gallery](art-source/gear-library/README.md).
+- Evidence: 6 sheets / 96 unique icons and catalogue rows / 60 unchanged legacy IDs mapped; visual QA, alpha/cell/text/ID checks. [Work log](worklogs/codex/20261222-codex-art-gear-library-batch2-001.md).
+- [ ] Claude integrates and tests; continue trinkets. Stack after weapon PR #14, as authorized.
+
+<!-- change: 20261222-codex-pr15-ledger-order-001 -->
+### 20261222-codex-pr15-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #15 on `codex/art-gear-library-batch-2`. Integrated its review predecessor `codex/art-gear-library-batch-1` at `159daf48abde` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr15-ledger-order-001.md).

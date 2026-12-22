@@ -622,5 +622,629 @@
       "sheet": "gear_weapon_03",
       "cell": 15
     }
+  },
+  {
+    "id": "armor_helm_01",
+    "name": "Helmet of Attendance",
+    "slot": "armor",
+    "family": "helm",
+    "statProfile": "DEF",
+    "description": "Plain iron open helmet.",
+    "flavor": "Wearing it counts as showing up.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 0
+    }
+  },
+  {
+    "id": "armor_hat_01",
+    "name": "Hat of Best Effort",
+    "slot": "armor",
+    "family": "hat",
+    "statProfile": "RES",
+    "description": "A plain pointed brown work hat.",
+    "flavor": "No overtime implied.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 1
+    }
+  },
+  {
+    "id": "armor_hood_01",
+    "name": "Hood of Anonymity",
+    "slot": "armor",
+    "family": "hood",
+    "statProfile": "DODGE",
+    "description": "A simple cloth hood.",
+    "flavor": "Ideal for meetings you weren't invited to.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 2
+    }
+  },
+  {
+    "id": "armor_vest_01",
+    "name": "Vest of Small Claims",
+    "slot": "armor",
+    "family": "vest",
+    "statProfile": "HP",
+    "description": "A padded linen vest.",
+    "flavor": "Covers all minor workplace mishaps.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 3
+    }
+  },
+  {
+    "id": "armor_coat_01",
+    "name": "Coat of Clocking Out",
+    "slot": "armor",
+    "family": "coat",
+    "statProfile": "HP_DEF",
+    "description": "A plain brown work coat.",
+    "flavor": "Not legal grounds for leaving early.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 4
+    }
+  },
+  {
+    "id": "armor_robe_01",
+    "name": "Robe of Minor Meetings",
+    "slot": "armor",
+    "family": "robe",
+    "statProfile": "MAG_RES",
+    "description": "A plain plum robe.",
+    "flavor": "Wizard dress code, section four.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 5
+    }
+  },
+  {
+    "id": "armor_cardigan_01",
+    "name": "Cardigan of Comfort",
+    "slot": "armor",
+    "family": "cardigan",
+    "statProfile": "RES",
+    "description": "A soft knitted cardigan.",
+    "flavor": "Unofficial office thermostat solution.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 6
+    }
+  },
+  {
+    "id": "armor_plate_01",
+    "name": "Breastplate of Standards",
+    "slot": "armor",
+    "family": "plate",
+    "statProfile": "DEF",
+    "description": "A plain iron breastplate.",
+    "flavor": "Meets the absolute minimum.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 7
+    }
+  },
+  {
+    "id": "armor_cloak_01",
+    "name": "Cloak of Half Measures",
+    "slot": "armor",
+    "family": "cloak",
+    "statProfile": "DODGE",
+    "description": "A plain short cloak.",
+    "flavor": "Covers about half the problem.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 8
+    }
+  },
+  {
+    "id": "armor_boots_01",
+    "name": "Boots of Being There",
+    "slot": "armor",
+    "family": "boots",
+    "statProfile": "SPD",
+    "description": "A pair of plain leather boots.",
+    "flavor": "Presence detected.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 9
+    }
+  },
+  {
+    "id": "armor_gauntlets_01",
+    "name": "Gloves of Handling",
+    "slot": "armor",
+    "family": "gauntlets",
+    "statProfile": "ATK",
+    "description": "A pair of plain leather gloves.",
+    "flavor": "Please handle complaints with care.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 10
+    }
+  },
+  {
+    "id": "armor_shield_01",
+    "name": "Shield of Objections",
+    "slot": "armor",
+    "family": "shield",
+    "statProfile": "DEF",
+    "description": "A round wooden shield.",
+    "flavor": "Objection sustained with wood.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 11
+    }
+  },
+  {
+    "id": "armor_apron_01",
+    "name": "Apron of Lunch Duty",
+    "slot": "armor",
+    "family": "apron",
+    "statProfile": "HP",
+    "description": "A stained work apron.",
+    "flavor": "No one knows whose turn it is.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 12
+    }
+  },
+  {
+    "id": "armor_crown_01",
+    "name": "Circlet of Acting Rank",
+    "slot": "armor",
+    "family": "crown",
+    "statProfile": "RES",
+    "description": "A simple brass crown circlet.",
+    "flavor": "Promotion pending.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 13
+    }
+  },
+  {
+    "id": "armor_goggles_01",
+    "name": "Goggles of Seeing Things",
+    "slot": "armor",
+    "family": "goggles",
+    "statProfile": "CRIT",
+    "description": "Simple round brass goggles.",
+    "flavor": "Witness statements not included.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 14
+    }
+  },
+  {
+    "id": "armor_suit_01",
+    "name": "Suit of First Impressions",
+    "slot": "armor",
+    "family": "suit",
+    "statProfile": "HP_DEF",
+    "description": "A plain dark office suit.",
+    "flavor": "Dry clean before orientation.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 15
+    }
+  },
+  {
+    "id": "armor_helm_02",
+    "name": "Helmet of Escalation",
+    "slot": "armor",
+    "family": "helm",
+    "statProfile": "DEF",
+    "description": "A brass-trimmed knight helmet.",
+    "flavor": "Escalate impacts to your supervisor.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 0
+    }
+  },
+  {
+    "id": "armor_hat_02",
+    "name": "Hat of Decisive Decisions",
+    "slot": "armor",
+    "family": "hat",
+    "statProfile": "RES",
+    "description": "A smart burgundy wide-brim hat.",
+    "flavor": "It looks like a decision was made.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 1
+    }
+  },
+  {
+    "id": "armor_hood_02",
+    "name": "Hood of Quiet Quitting",
+    "slot": "armor",
+    "family": "hood",
+    "statProfile": "DODGE",
+    "description": "A reinforced embroidered hood.",
+    "flavor": "Works exactly as contracted.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 2
+    }
+  },
+  {
+    "id": "armor_vest_02",
+    "name": "Vest of Extra Coverage",
+    "slot": "armor",
+    "family": "vest",
+    "statProfile": "HP",
+    "description": "A reinforced padded vest.",
+    "flavor": "Terms and exclusions apply.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 3
+    }
+  },
+  {
+    "id": "armor_coat_02",
+    "name": "Coat of Second Chances",
+    "slot": "armor",
+    "family": "coat",
+    "statProfile": "HP_DEF",
+    "description": "A double-breasted long coat.",
+    "flavor": "Performance improvement plan included.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 4
+    }
+  },
+  {
+    "id": "armor_robe_02",
+    "name": "Robe of Revised Policy",
+    "slot": "armor",
+    "family": "robe",
+    "statProfile": "MAG_RES",
+    "description": "A silver-trimmed arcane robe.",
+    "flavor": "Policy changed while you were reading.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 5
+    }
+  },
+  {
+    "id": "armor_cardigan_02",
+    "name": "Cardigan of Seniority",
+    "slot": "armor",
+    "family": "cardigan",
+    "statProfile": "RES",
+    "description": "A tailored cardigan with elbow patches.",
+    "flavor": "The patches have their own tenure.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 6
+    }
+  },
+  {
+    "id": "armor_plate_02",
+    "name": "Cuirass of Commitments",
+    "slot": "armor",
+    "family": "plate",
+    "statProfile": "DEF",
+    "description": "A layered steel cuirass.",
+    "flavor": "Heavy on promises.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 7
+    }
+  },
+  {
+    "id": "armor_cloak_02",
+    "name": "Cloak of Plausible Denial",
+    "slot": "armor",
+    "family": "cloak",
+    "statProfile": "DODGE",
+    "description": "A dramatic wine-colored cloak.",
+    "flavor": "Wasn't me. Check the minutes.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 8
+    }
+  },
+  {
+    "id": "armor_boots_02",
+    "name": "Boots of Firm Footing",
+    "slot": "armor",
+    "family": "boots",
+    "statProfile": "SPD",
+    "description": "Brass-toed steel boots.",
+    "flavor": "For standing your ground in reviews.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 9
+    }
+  },
+  {
+    "id": "armor_gauntlets_02",
+    "name": "Gauntlets of Delegation",
+    "slot": "armor",
+    "family": "gauntlets",
+    "statProfile": "ATK",
+    "description": "Reinforced steel gauntlets.",
+    "flavor": "Point at the nearest intern.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 10
+    }
+  },
+  {
+    "id": "armor_shield_02",
+    "name": "Shield of Counterarguments",
+    "slot": "armor",
+    "family": "shield",
+    "statProfile": "DEF",
+    "description": "An embossed kite shield.",
+    "flavor": "Please submit objections in writing.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 11
+    }
+  },
+  {
+    "id": "armor_apron_02",
+    "name": "Apron of Occupational Risk",
+    "slot": "armor",
+    "family": "apron",
+    "statProfile": "HP",
+    "description": "A reinforced leather smith apron.",
+    "flavor": "Hazard pay remains under review.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 12
+    }
+  },
+  {
+    "id": "armor_crown_02",
+    "name": "Crown of Interim Authority",
+    "slot": "armor",
+    "family": "crown",
+    "statProfile": "RES",
+    "description": "A spiked brass crown.",
+    "flavor": "Interim since last century.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 13
+    }
+  },
+  {
+    "id": "armor_goggles_02",
+    "name": "Goggles of Due Diligence",
+    "slot": "armor",
+    "family": "goggles",
+    "statProfile": "CRIT",
+    "description": "Sophisticated dual-lens goggles.",
+    "flavor": "Everything looks billable.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 14
+    }
+  },
+  {
+    "id": "armor_suit_02",
+    "name": "Suit of Business Casualties",
+    "slot": "armor",
+    "family": "suit",
+    "statProfile": "HP_DEF",
+    "description": "A tailored burgundy pinstripe suit.",
+    "flavor": "The dress code is rather literal.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 15
+    }
+  },
+  {
+    "id": "armor_helm_03",
+    "name": "Greathelm of Governance",
+    "slot": "armor",
+    "family": "helm",
+    "statProfile": "DEF",
+    "description": "An ornate steel greathelm.",
+    "flavor": "The committee approves of your forehead.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 0
+    }
+  },
+  {
+    "id": "armor_hat_03",
+    "name": "Hat of Upper Management",
+    "slot": "armor",
+    "family": "hat",
+    "statProfile": "RES",
+    "description": "An elaborate feathered executive hat.",
+    "flavor": "It comes with a bigger hat budget.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 1
+    }
+  },
+  {
+    "id": "armor_hood_03",
+    "name": "Hood of Strategic Retreat",
+    "slot": "armor",
+    "family": "hood",
+    "statProfile": "DODGE",
+    "description": "A richly embroidered violet hood.",
+    "flavor": "A retreat is just a forward-looking exit.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 2
+    }
+  },
+  {
+    "id": "armor_vest_03",
+    "name": "Vest of Contingencies",
+    "slot": "armor",
+    "family": "vest",
+    "statProfile": "HP",
+    "description": "A grand gilded protective vest.",
+    "flavor": "There is a contingency for each button.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 3
+    }
+  },
+  {
+    "id": "armor_coat_03",
+    "name": "Coat of the Chief Executive",
+    "slot": "armor",
+    "family": "coat",
+    "statProfile": "HP_DEF",
+    "description": "A ceremonial high-collared coat.",
+    "flavor": "Includes a golden parachute clause.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 4
+    }
+  },
+  {
+    "id": "armor_robe_03",
+    "name": "Robe of Supreme Mandates",
+    "slot": "armor",
+    "family": "robe",
+    "statProfile": "MAG_RES",
+    "description": "A magnificent layered archmage robe.",
+    "flavor": "All staff must attend the ceremony.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 5
+    }
+  },
+  {
+    "id": "armor_cardigan_03",
+    "name": "Cardigan of Eternal Tenure",
+    "slot": "armor",
+    "family": "cardigan",
+    "statProfile": "RES",
+    "description": "A grand embroidered cardigan.",
+    "flavor": "Retirement is a theoretical concept.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 6
+    }
+  },
+  {
+    "id": "armor_plate_03",
+    "name": "Plate of Executive Immunity",
+    "slot": "armor",
+    "family": "plate",
+    "statProfile": "DEF",
+    "description": "An elaborate brass and steel cuirass.",
+    "flavor": "Exceptions have exceptions.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 7
+    }
+  },
+  {
+    "id": "armor_cloak_03",
+    "name": "Cloak of the Fine Print",
+    "slot": "armor",
+    "family": "cloak",
+    "statProfile": "DODGE",
+    "description": "An ornate crimson cloak with a gold clasp.",
+    "flavor": "Small terms, large consequences.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 8
+    }
+  },
+  {
+    "id": "armor_boots_03",
+    "name": "Boots of Career Advancement",
+    "slot": "armor",
+    "family": "boots",
+    "statProfile": "SPD",
+    "description": "A pair of magnificent plated boots.",
+    "flavor": "Climbing the ladder, one rung at a time.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 9
+    }
+  },
+  {
+    "id": "armor_gauntlets_03",
+    "name": "Gauntlets of Consolidation",
+    "slot": "armor",
+    "family": "gauntlets",
+    "statProfile": "ATK",
+    "description": "Ornate layered plate gauntlets.",
+    "flavor": "A particularly firm handshake.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 10
+    }
+  },
+  {
+    "id": "armor_shield_03",
+    "name": "Shield of No Comment",
+    "slot": "armor",
+    "family": "shield",
+    "statProfile": "DEF",
+    "description": "A majestic gold and steel tower shield.",
+    "flavor": "The spokesperson is unavailable.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 11
+    }
+  },
+  {
+    "id": "armor_apron_03",
+    "name": "Apron of Industrial Might",
+    "slot": "armor",
+    "family": "apron",
+    "statProfile": "HP",
+    "description": "A splendid arcane smith apron.",
+    "flavor": "Contractually protected against spills.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 12
+    }
+  },
+  {
+    "id": "armor_crown_03",
+    "name": "Crown of the Last Word",
+    "slot": "armor",
+    "family": "crown",
+    "statProfile": "RES",
+    "description": "A lavish crimson and gold crown.",
+    "flavor": "The debate has been concluded.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 13
+    }
+  },
+  {
+    "id": "armor_goggles_03",
+    "name": "Goggles of Total Oversight",
+    "slot": "armor",
+    "family": "goggles",
+    "statProfile": "CRIT",
+    "description": "Elaborate brass multi-lens goggles.",
+    "flavor": "Finally, a 360-degree performance review.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 14
+    }
+  },
+  {
+    "id": "armor_suit_03",
+    "name": "Suit of the Unassailable",
+    "slot": "armor",
+    "family": "suit",
+    "statProfile": "HP_DEF",
+    "description": "A lavish black and crimson brocade power suit.",
+    "flavor": "All complaints will be redirected.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 15
+    }
   }
 ]

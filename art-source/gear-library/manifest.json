@@ -47,6 +47,48 @@
       "frameHeight": 256,
       "entryCount": 16,
       "transparent": true
+    },
+    {
+      "id": "gear_armor_01",
+      "file": "gear_armor_01.webp",
+      "batch": 2,
+      "roadmapBatch": 5,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "gear_armor_02",
+      "file": "gear_armor_02.webp",
+      "batch": 2,
+      "roadmapBatch": 5,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "gear_armor_03",
+      "file": "gear_armor_03.webp",
+      "batch": 2,
+      "roadmapBatch": 5,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
     }
   ],
   "entries": [
@@ -1046,6 +1088,1014 @@
       "family": "kitchen",
       "variant": 3,
       "statProfile": "CRITDMG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_helm_01",
+      "name": "Helmet of Attendance",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "helm",
+      "variant": 1,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_hat_01",
+      "name": "Hat of Best Effort",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "hat",
+      "variant": 1,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_hood_01",
+      "name": "Hood of Anonymity",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "hood",
+      "variant": 1,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_vest_01",
+      "name": "Vest of Small Claims",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "vest",
+      "variant": 1,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_coat_01",
+      "name": "Coat of Clocking Out",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "coat",
+      "variant": 1,
+      "statProfile": "HP_DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_robe_01",
+      "name": "Robe of Minor Meetings",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "robe",
+      "variant": 1,
+      "statProfile": "MAG_RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_cardigan_01",
+      "name": "Cardigan of Comfort",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "cardigan",
+      "variant": 1,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_plate_01",
+      "name": "Breastplate of Standards",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "plate",
+      "variant": 1,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_cloak_01",
+      "name": "Cloak of Half Measures",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "cloak",
+      "variant": 1,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_boots_01",
+      "name": "Boots of Being There",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "boots",
+      "variant": 1,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_gauntlets_01",
+      "name": "Gloves of Handling",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "gauntlets",
+      "variant": 1,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_shield_01",
+      "name": "Shield of Objections",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "shield",
+      "variant": 1,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_apron_01",
+      "name": "Apron of Lunch Duty",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "apron",
+      "variant": 1,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_crown_01",
+      "name": "Circlet of Acting Rank",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "crown",
+      "variant": 1,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_goggles_01",
+      "name": "Goggles of Seeing Things",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "goggles",
+      "variant": 1,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_suit_01",
+      "name": "Suit of First Impressions",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "suit",
+      "variant": 1,
+      "statProfile": "HP_DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_helm_02",
+      "name": "Helmet of Escalation",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "helm",
+      "variant": 2,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_hat_02",
+      "name": "Hat of Decisive Decisions",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "hat",
+      "variant": 2,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_hood_02",
+      "name": "Hood of Quiet Quitting",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "hood",
+      "variant": 2,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_vest_02",
+      "name": "Vest of Extra Coverage",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "vest",
+      "variant": 2,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_coat_02",
+      "name": "Coat of Second Chances",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "coat",
+      "variant": 2,
+      "statProfile": "HP_DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_robe_02",
+      "name": "Robe of Revised Policy",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "robe",
+      "variant": 2,
+      "statProfile": "MAG_RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_cardigan_02",
+      "name": "Cardigan of Seniority",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "cardigan",
+      "variant": 2,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_plate_02",
+      "name": "Cuirass of Commitments",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "plate",
+      "variant": 2,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_cloak_02",
+      "name": "Cloak of Plausible Denial",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "cloak",
+      "variant": 2,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_boots_02",
+      "name": "Boots of Firm Footing",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "boots",
+      "variant": 2,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_gauntlets_02",
+      "name": "Gauntlets of Delegation",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "gauntlets",
+      "variant": 2,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_shield_02",
+      "name": "Shield of Counterarguments",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "shield",
+      "variant": 2,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_apron_02",
+      "name": "Apron of Occupational Risk",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "apron",
+      "variant": 2,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_crown_02",
+      "name": "Crown of Interim Authority",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "crown",
+      "variant": 2,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_goggles_02",
+      "name": "Goggles of Due Diligence",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "goggles",
+      "variant": 2,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_suit_02",
+      "name": "Suit of Business Casualties",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "suit",
+      "variant": 2,
+      "statProfile": "HP_DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_helm_03",
+      "name": "Greathelm of Governance",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "helm",
+      "variant": 3,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_hat_03",
+      "name": "Hat of Upper Management",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "hat",
+      "variant": 3,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_hood_03",
+      "name": "Hood of Strategic Retreat",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "hood",
+      "variant": 3,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_vest_03",
+      "name": "Vest of Contingencies",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "vest",
+      "variant": 3,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_coat_03",
+      "name": "Coat of the Chief Executive",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "coat",
+      "variant": 3,
+      "statProfile": "HP_DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_robe_03",
+      "name": "Robe of Supreme Mandates",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "robe",
+      "variant": 3,
+      "statProfile": "MAG_RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_cardigan_03",
+      "name": "Cardigan of Eternal Tenure",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "cardigan",
+      "variant": 3,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_plate_03",
+      "name": "Plate of Executive Immunity",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "plate",
+      "variant": 3,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_cloak_03",
+      "name": "Cloak of the Fine Print",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "cloak",
+      "variant": 3,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_boots_03",
+      "name": "Boots of Career Advancement",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "boots",
+      "variant": 3,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_gauntlets_03",
+      "name": "Gauntlets of Consolidation",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "gauntlets",
+      "variant": 3,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_shield_03",
+      "name": "Shield of No Comment",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "shield",
+      "variant": 3,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_apron_03",
+      "name": "Apron of Industrial Might",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "apron",
+      "variant": 3,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_crown_03",
+      "name": "Crown of the Last Word",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "crown",
+      "variant": 3,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_goggles_03",
+      "name": "Goggles of Total Oversight",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "goggles",
+      "variant": 3,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_suit_03",
+      "name": "Suit of the Unassailable",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "suit",
+      "variant": 3,
+      "statProfile": "HP_DEF",
       "legacyId": null,
       "frames": [
         {
