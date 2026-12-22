@@ -817,3 +817,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Design for Tommy's direction: adult, deadpan-corporate presentation (ink/brass/oxblood tokens, serif titles, hairline ledger styling, paperwork motifs), bar + full-bleed + drawers layout, onboarding (guided first raid, per-screen ?, Employee Handbook, one-time explainers, glossary), and auto-equip with pinning and undo. Builder check answered as marked Claude calls (§11).
 - Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v06-design-001.md).
 - Next: Plan and build v0.6.
+
+<!-- change: 20261222-claude-v06-plan-001 -->
+### 20261222-claude-v06-plan-001 — docs: v0.6 corporate dark fantasy implementation plan
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Eight-task plan for the v0.6 design: auto-equip engine, tokens and font, paperwork primitives, app frame, raid screen and paperwork moments, onboarding (Handbook, explainers, guided first raid, glossary), remaining screens with auto-equip UI, review and publish.
+- Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v06-plan-001.md).
+- Next: Execute natively (Tommy prefers autonomous progress).
