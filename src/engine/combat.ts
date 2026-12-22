@@ -2,6 +2,8 @@ import { CONTENT, contentFor } from './content';
 import { doctrineActive, EMPLOYEES } from './shiftPlan';
 import { battleReward, entryDamage, lordAttack, monsterStats, poisonDamage } from './modifiers';
 import { generateHero, type Hero, type RunState } from './state';
+import { createRng } from './rng';
+import { branchLabel, branchOf, chooseBranch, heroDie, routeSquares, type SquareId } from './route';
 
 export type BattleKind = 'regular' | 'elite' | 'champion';
 
@@ -10,11 +12,13 @@ export interface BattleSnapshot {
   coreHp: number;
   monsterHp: Record<string, number>;
   roomId: string | null;
+  /** Hero-route pawn position (route mode only). */
+  square?: SquareId | 'entrance' | 'king';
 }
 
 export interface BattleEvent {
   id: string;
-  kind: 'entry' | 'trap' | 'attack' | 'damage' | 'status' | 'ko' | 'exit' | 'reward' | 'settlement' | 'timeout';
+  kind: 'entry' | 'trap' | 'attack' | 'damage' | 'status' | 'ko' | 'exit' | 'reward' | 'settlement' | 'timeout' | 'roll' | 'move';
   message: string;
   sourceId?: string;
   targetId?: string;
@@ -63,6 +67,7 @@ function battleId(run: RunState, hero: Hero, kind: BattleKind): string {
     ...(run.companyBonuses ? [run.companyBonuses] : []),
     ...(run.shiftPlan ? [run.shiftPlan,run.doctrineIds??[]] : []),
     ...(run.campaign?[run.campaign,run.rooms.map(r=>r.renovation??null)]:[]),
+    ...(run.heroRoute?['route',run.rooms.map(r=>r.square??null)]:[]),
   ]);
 }
 
@@ -131,6 +136,7 @@ function simulateBattle(run: RunState, inputHero: Hero, kind: BattleKind): Battl
   let heroHp = hero.hp;
   let coreHp = run.core.hp;
   let roomId: string | null = null;
+  let square: NonNullable<BattleSnapshot['square']> = 'entrance';
   let poison: { turns: number; damage: number; sourceId: string } | null = null;
   let netSource: string | null = null;
   let netTurns=0;
@@ -143,7 +149,7 @@ function simulateBattle(run: RunState, inputHero: Hero, kind: BattleKind): Battl
   const doctorHealed=new Set<string>(),repairHealed=new Set<string>();
   const staffedDistinct=new Set(paths.filter(room=>room.occupantIds.length).map(room=>room.definitionId)).size;
   const pathById=()=>paths.find(r=>r.id===roomId);
-  const snapshot = (): BattleSnapshot => ({ heroHp, coreHp, monsterHp: { ...monsterHp }, roomId });
+  const snapshot = (): BattleSnapshot => ({ heroHp, coreHp, monsterHp: { ...monsterHp }, roomId, ...(run.heroRoute ? { square } : {}) });
   const initial = snapshot();
 
   function emit(eventKind: BattleEvent['kind'], message: string, detail: EventDetail = {}): void {
@@ -313,24 +319,26 @@ function simulateBattle(run: RunState, inputHero: Hero, kind: BattleKind): Battl
   }
 
   let outcome: BattleSession['outcome'] | undefined;let officeGold=0;
-  for (const [roomIndex,room] of paths.entries()) {
-    enterRoom(room.id, room.definition.name);
+  type PathRoom = (typeof paths)[number];
+  /** One room visit. Passing fires the room's own hazards; landing (always true off-route) also fights its occupants. */
+  function visitRoom(room: PathRoom, previous: PathRoom | undefined, first: boolean, landed: boolean): BattleSession['outcome'] | undefined {
+    if (landed) enterRoom(room.id, room.definition.name);
     if(room.renovation?.kind==='treasury')officeGold+=room.renovation.level*3;
-    if(room.renovation?.kind==='arcane'){const amount=room.renovation.level*4;emit('trap','Arcane workshop discharges.',{sourceId:room.id,targetId:hero.id,amount});hurtHero(amount,room.id,'arcane workshop');if(heroHp===0){outcome='win';break;}}
-    if(plan&&roomIndex===0){
+    if(room.renovation?.kind==='arcane'){const amount=room.renovation.level*4;emit('trap','Arcane workshop discharges.',{sourceId:room.id,targetId:hero.id,amount});hurtHero(amount,room.id,'arcane workshop');if(heroHp===0)return 'win';}
+    if(plan&&first){
       if(plan.region==='sewer')applyPoison(1,2,room.id,'Region: Sewer Services');
       if(plan.region==='portal'){emit('trap','Region: Portal Logistics ricochet.',{sourceId:room.id,targetId:hero.id,amount:3});hurtHero(3,room.id,'planar ricochet');}
       if(heroHp>0&&doctrine('toll')&&personality.id==='GREEDY'){emit('trap','Doctrine: Aggressive Accounting charges a greedy intruder in HP.',{sourceId:room.id,targetId:hero.id,amount:5});hurtHero(5,room.id,'aggressive accounting');}
       if(plan.employee==='mimic'&&personality.id==='GREEDY'){netSource=room.id;netTurns=Math.max(1,netTurns);emit('status','Supervisor: '+supervisor+' delays this greedy customer at the toll counter.',{sourceId:room.id,targetId:hero.id});}
     }
-    if(heroHp>0&&roomIndex>0&&doctrine('adjacent')){const damage=paths[roomIndex-1]!.definitionId===room.definitionId?4:2;emit('trap','Doctrine: Haunted Infrastructure creates adjacency resonance.',{sourceId:room.id,targetId:hero.id,amount:damage});hurtHero(damage,room.id,'adjacency resonance');}
+    if(heroHp>0&&previous&&doctrine('adjacent')){const damage=previous.definitionId===room.definitionId?4:2;emit('trap','Doctrine: Haunted Infrastructure creates adjacency resonance.',{sourceId:room.id,targetId:hero.id,amount:damage});hurtHero(damage,room.id,'adjacency resonance');}
     if(heroHp>0&&plan?.region==='foundry'&&supports.some(s=>s.attachedPathId===room.id)){emit('trap','Region: Infernal Foundry support hammer strikes.',{sourceId:room.id,targetId:hero.id,amount:2});hurtHero(2,room.id,'support hammer');}
-    if(heroHp>0&&room.occupantIds.length&&!firstStaffed){firstStaffed=true;if(doctrine('mimic')&&room.occupantIds.some(id=>roster.get(id)?.id==='MIMIC')){netSource=room.id;netTurns=Math.max(1,netTurns);emit('status','Doctrine: Surprise Invoice delays the intruder.',{sourceId:room.id,targetId:hero.id});}}
-    if(heroHp===0){outcome='win';break;}
+    if(heroHp>0&&landed&&room.occupantIds.length&&!firstStaffed){firstStaffed=true;if(doctrine('mimic')&&room.occupantIds.some(id=>roster.get(id)?.id==='MIMIC')){netSource=room.id;netTurns=Math.max(1,netTurns);emit('status','Doctrine: Surprise Invoice delays the intruder.',{sourceId:room.id,targetId:hero.id});}}
+    if(heroHp===0)return 'win';
     if (room.definition.entryDamage !== undefined) {
       directEntryDamage(room.definition.entryDamage, room.id, room.definition.name);
     }
-    if (heroHp === 0) { outcome = 'win'; break; }
+    if (heroHp === 0) return 'win';
 
     if (room.trapId) {
       const trap = content.traps.find(entry => entry.id === room.trapId)!;
@@ -355,8 +363,9 @@ function simulateBattle(run: RunState, inputHero: Hero, kind: BattleKind): Battl
           break;
       }
     }
-    if (heroHp === 0) { outcome = 'win'; break; }
+    if (heroHp === 0) return 'win';
 
+    if (!landed) return undefined;
     const occupants = run.roster.filter(member => room.occupantIds.includes(member.id)).map(member => member.id);
     const alive = () => occupants.filter(memberId => monsterHp[memberId]! > 0);
     const supportBonus = supports.filter(support => support.attachedPathId === room.id)
@@ -372,9 +381,47 @@ function simulateBattle(run: RunState, inputHero: Hero, kind: BattleKind): Battl
       heroTurn(alive()[0]!);
       if (heroHp === 0) break;
     }
-    if (heroHp === 0) { outcome = 'win'; break; }
-    if (alive().length > 0) { timeout(); outcome = 'retreat'; break; }
+    if (heroHp === 0) return 'win';
+    if (alive().length > 0) { timeout(); return 'retreat'; }
     leaveRoom(room.definition.name);
+    return undefined;
+  }
+  if (!run.heroRoute) {
+    for (const [roomIndex, room] of paths.entries()) {
+      outcome = visitRoom(room, paths[roomIndex - 1], roomIndex === 0, true);
+      if (outcome) break;
+    }
+  } else {
+    // DEC-036 hero route: roll, hop square by square; passing fires hazards, landing also fights.
+    const { branch, reason } = chooseBranch(run, hero);
+    const route = routeSquares(branch);
+    const die = heroDie(hero, kind === 'champion');
+    const bySquare = new Map(paths.filter(room => room.square).map(room => [room.square!, room] as const));
+    let position = 0, rolls = 0, visited = false, forkAnnounced = false;
+    walk: while (position < route.length) {
+      rolls += 1;
+      const value = 1 + Math.floor(createRng(run.seed, `hero-route:${run.incident}:${rolls}`).nextFloat() * die);
+      emit('roll', `${hero.name} rolls ${value} on a D${die}.`, { sourceId: hero.id, amount: value });
+      for (let step = 1; step <= value && position < route.length; step += 1) {
+        const next = route[position]!;
+        if (!forkAnnounced && branchOf(next)) {
+          forkAnnounced = true;
+          emit('status', `Fork: ${hero.name} takes the ${branchLabel(branch)} branch. ${reason}`, { sourceId: hero.id });
+        }
+        const previous = position > 0 ? bySquare.get(route[position - 1]!) : undefined;
+        position += 1;
+        square = next;
+        const room = bySquare.get(next);
+        const landed = step === value;
+        emit('move', room ? `${hero.name} ${landed ? 'lands on' : 'passes'} ${room.definition.name}.` : `${hero.name} ${landed ? 'stops in' : 'walks along'} the corridor.`, { sourceId: hero.id, targetId: next });
+        if (room) {
+          outcome = visitRoom(room, previous, !visited, landed);
+          visited = true;
+          if (outcome) break walk;
+        }
+      }
+    }
+    if (!outcome) { square = 'king'; emit('move', `${hero.name} reaches the ${CONTENT.lord.name}'s chamber.`, { sourceId: hero.id, targetId: 'king' }); }
   }
 
   if (!outcome) {

@@ -162,6 +162,8 @@ export function eventCaption(event:BattleEvent|undefined):string {
     case 'timeout':return 'RETREAT';
     case 'reward':return 'REWARD';
     case 'settlement':return 'RESULT';
+    case 'roll':return 'DICE ROLL';
+    case 'move':return 'ON THE MOVE';
   }
 }
 

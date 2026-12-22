@@ -459,3 +459,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - New src/engine/route.ts: 14-square floor with one fork, class dice (Paladin/Cleric D4, Warrior/Mage/Ranger D6, Rogue D8, champion D4), personality fork choice, exact landing odds and auto-placement. RoomInstance.square and RunState.heroRoute added (optional; legacy unaffected).
 - Evidence: tsc clean; npx vitest run tests/route.test.ts 11/11; npm test full suite green. [Work log](worklogs/claude/20261222-claude-hero-route-rules-001.md).
 - Next: Plan task 2: hero walk in combat.
+
+<!-- change: 20261222-claude-hero-route-combat-001 -->
+### 20261222-claude-hero-route-combat-001 — feat: heroes walk the floor by dice in route-mode combat
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- combat.ts: room loop refactored into visitRoom(room, previous, first, landed); legacy order calls it with landed=true (identical events). Route mode rolls the class die, hops square by square (passing fires entry damage/arcane/traps; landing also fights), announces the fork with the personality reason, then the King fight. New event kinds roll/move; snapshot.square in route mode only; battleId includes squares in route mode.
+- Evidence: tsc clean; tests/route-combat.test.ts 7/7 (incl. 600 bounded walks); full suite 191/191 with all legacy combat tests unchanged. [Work log](worklogs/claude/20261222-claude-hero-route-combat-001.md).
+- Next: Plan task 3: route shift mode, place command, saves.
