@@ -950,3 +950,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Published v0.6.0 (source 96638da) to gh-pages as 61aa2a8.
 - Evidence: Live site served index-BulazGIA.js ~160 s after push. Phone-sized Playwright runs on the live site: home, staffing drawer, incident report, raid with coach, gear, treasury and company screens captured; at 360×640 the raid board is 47% of the screen; Auto-roll holds while a drawer is open and resumes after; zero page errors. [Work log](worklogs/claude/20261222-claude-v060-live-001.md).
 - Next: Tommy playtests v0.6; v0.7 (design ready) next; ChatGPT resource list B/C/D outstanding.
+
+<!-- change: 20261222-claude-v061-engine-001 -->
+### 20261222-claude-v061-engine-001 — feat(v0.6.1): bulk sell/salvage, monster rename fee, supervisors collect gear
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy's playtest notes: bulkCandidates/bulkSell/bulkSalvage (unworn, unlocked, at or below a rarity); renameMonster with a rank-scaled gold fee (24-char limit, trimmed); supervisors gather gear (0.5/h at level 1, +10% per level; fractional carry in itemDust; seeded by the claim) banked on Collect; lastClaim never moves backwards (review M2); save repairs itemDust.
+- Evidence: tests/v061-quality.test.ts 7/7; tsc clean. [Work log](worklogs/claude/20261222-claude-v061-engine-001.md).
+- Next: v0.6.1 UI (Gear clear-out, Crew personnel drawer with filters/rename/full stats, build-pick highlight and promotion animation).

@@ -83,3 +83,20 @@ export function openChest(c: CompanyState, id: ChestId): { company: CompanyState
   const items = uids.map(uid => company.inventory.find(i => i.uid === uid)).filter((i): i is ItemInstance => !!i);
   return { company, items };
 }
+
+// ---------- v0.6.1 supervisors collect gear (Tommy) ----------
+/** Gear a supervisor gathers per hour: one every two hours at level 1, +10% per level. */
+export const gearPerManagerHour = (level: number) => 0.5 * (1 + 0.1 * (Math.max(1, Math.floor(level)) - 1));
+/** Roll `count` items from dungeon n's theme pool at its raid gear level; seeded by the claim so a reload gives the same items. */
+export function grantManagerGear(c: CompanyState, n: number, count: number, salt: string): CompanyState {
+  if (count <= 0) return c;
+  const rng = createRng(c.seed, `v061-mgr:${n}:${salt}`);
+  const pool = dropPool(n);
+  const level = Math.max(1, Math.round(heroLevel(n, 1) / 2));
+  let company = c;
+  for (let k = 0; k < count; k++) {
+    const defId = drawItem(rng, pool), rarity = drawRarity(rng, 1);
+    company = grantItem(company, defId, rarity, level, rollAffix(`${c.seed}:mgr:${n}:${salt}:${k}`, rarity, level));
+  }
+  return company;
+}

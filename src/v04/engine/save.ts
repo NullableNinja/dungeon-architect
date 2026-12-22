@@ -68,6 +68,7 @@ export function repair(c: CompanyState): CompanyState {
       fixed.rooms[String(i)] = keep(d.rooms?.[String(i)]).slice(0, capacity(fixed, post, c.rank));
     });
     if (!finite(fixed.lastClaim)) fixed.lastClaim = 0;
+    if (fixed.itemDust !== undefined && !(finite(fixed.itemDust) && fixed.itemDust >= 0)) fixed.itemDust = 0;
     return fixed;
   });
   // Older saves: every employee gets a persistent identity once, keyed by company seed and uid (stable across reloads).

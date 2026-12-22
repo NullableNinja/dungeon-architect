@@ -2,7 +2,7 @@ import { createRng } from '../../engine/rng';
 import { RARITY_COST, RARITY_MULT, UNLOCKS } from './data';
 import { gearDef } from './content';
 import { gearStats } from './economy';
-import { mergeCandidates, mergeItems } from './actions';
+import { itemValue, mergeCandidates, mergeItems } from './actions';
 import type { CompanyState } from './company';
 import { RARITY_IDS, SUBS, type Affix, type ItemInstance, type Rarity, type Slot, type SubId } from './types';
 
@@ -103,4 +103,23 @@ export function salvageItem(c: CompanyState, uid: string): CompanyState {
   if (item!.locked) fail('Unlock the item before salvaging it.');
   if (wornBy(c, uid)) fail('Unequip the item before salvaging it.');
   return { ...c, bones: c.bones + salvageValue(item!), inventory: c.inventory.filter(i => i.uid !== uid) };
+}
+
+// ---------- v0.6.1 bulk clear-out (Tommy: "a quick and easy way to mass sell / mass salvage") ----------
+/** Unworn, unlocked items at or below `maxRarity`, lowest first. */
+export function bulkCandidates(c: CompanyState, maxRarity: Rarity): ItemInstance[] {
+  const top = RARITY_IDS.indexOf(maxRarity);
+  return c.inventory.filter(i => !i.locked && !wornBy(c, i.uid) && RARITY_IDS.indexOf(i.rarity) <= top)
+    .sort((a, b) => RARITY_IDS.indexOf(a.rarity) - RARITY_IDS.indexOf(b.rarity) || a.level - b.level);
+}
+export function bulkSell(c: CompanyState, maxRarity: Rarity): { company: CompanyState; count: number; gold: number } {
+  const items = bulkCandidates(c, maxRarity), drop = new Set(items.map(i => i.uid));
+  const gold = items.reduce((t, i) => t + itemValue(i), 0);
+  return { company: { ...c, gold: c.gold + gold, inventory: c.inventory.filter(i => !drop.has(i.uid)) }, count: items.length, gold };
+}
+export function bulkSalvage(c: CompanyState, maxRarity: Rarity): { company: CompanyState; count: number; bones: number } {
+  requireSmith(c);
+  const items = bulkCandidates(c, maxRarity), drop = new Set(items.map(i => i.uid));
+  const bones = items.reduce((t, i) => t + salvageValue(i), 0);
+  return { company: { ...c, bones: c.bones + bones, inventory: c.inventory.filter(i => !drop.has(i.uid)) }, count: items.length, bones };
 }

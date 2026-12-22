@@ -159,3 +159,17 @@ export function sellItem(c: CompanyState, itemUid: string): CompanyState {
   if (equippedBy(c, itemUid)) fail('Unequip the item before selling it.');
   return { ...withoutItems(c, [itemUid]), gold: c.gold + itemValue(item!) };
 }
+
+// ---------- v0.6.1 rename (Tommy: "rename demons, for a fee of course, because business") ----------
+/** Name-change paperwork fee: grows with company rank. */
+export const renameFee = (c: Pick<CompanyState, 'rank'>) => Math.round(150 * 1.6 ** (c.rank - 1));
+export const NAME_MAX = 24;
+export function renameMonster(c: CompanyState, uid: string, raw: string): CompanyState {
+  const name = raw.replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim();
+  if (!name) fail('A name needs at least one character.');
+  if (name.length > NAME_MAX) fail(`Names are at most ${NAME_MAX} characters.`);
+  if (!c.monsters.some(m => m.uid === uid)) fail('No such monster.');
+  const fee = renameFee(c);
+  if (c.gold < fee) fail(`The name-change form costs ${fee} gold.`);
+  return { ...c, gold: c.gold - fee, monsters: c.monsters.map(m => (m.uid === uid ? { ...m, name } : m)) };
+}

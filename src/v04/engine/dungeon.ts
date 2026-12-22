@@ -1,3 +1,4 @@
+import { gearPerManagerHour, grantManagerGear } from './treasury';
 import { createRng } from '../../engine/rng';
 import { GEMS_PER_MANAGER_HOUR, addTrapCost, alarmGates, bossSlots, boardSize, incomePerHour, managerCost, managerLevelCost, managerXpPerHour, offlineCapHours, partiesToClear, roomSlots, soulsPerHour, themeFor, upgradeCost } from './data05';
 import { BOSS_GATES, TRAP_IDS, type BossGate, type ThemeId, type TileId, type TrapId } from './types';
@@ -12,6 +13,8 @@ export interface DungeonState {
   rooms: Record<string, string[]>; bosses: Record<BossGate, string[]>;
   raidsWon: number; raidsLost: number; cleared: boolean;
   manager: { level: number } | null;
+  /** v0.6.1: fractional supervisor gear carried between collects. */
+  itemDust?: number;
   /** When passive income was last claimed (ms since epoch). */
   lastClaim: number;
   /** Shortcut-corridor length of the floor plan (v0.5 branching boards); absent on older ring-only boards. */
@@ -133,7 +136,7 @@ export function hireManager(c: CompanyState, n: number, now: number): CompanySta
  * What a claim would bank. `gems` is the whole gems Collect banks now (including the company's carried `gemDust`);
  * `gemDust` is the fractional gems this dungeon earned in the period (0.125 per hour).
  */
-export interface Income { hours: number; gold: number; souls: number; xp: number; gems: number; gemDust: number }
+export interface Income { hours: number; gold: number; souls: number; xp: number; gems: number; gemDust: number; items: number; itemDust: number }
 
 /** v0.6 §16: raise a managed dungeon's supervisor one level (gold). Unclaimed income is paid at the new rate. */
 export function levelUpManager(c: CompanyState, n: number): CompanyState {
@@ -145,7 +148,7 @@ export function levelUpManager(c: CompanyState, n: number): CompanyState {
 }
 /** What a managed dungeon has earned since the last claim, capped; clock skew (now before lastClaim) earns nothing. */
 export function pendingIncome(c: CompanyState, d: DungeonState, now: number): Income {
-  if (!d.manager || !Number.isFinite(now)) return { hours: 0, gold: 0, souls: 0, xp: 0, gems: 0, gemDust: 0 };
+  if (!d.manager || !Number.isFinite(now)) return { hours: 0, gold: 0, souls: 0, xp: 0, gems: 0, gemDust: 0, items: 0, itemDust: 0 };
   const hours = Math.min(offlineCapHours(c.rank), Math.max(0, (now - d.lastClaim) / 3_600_000));
   const staff = stationedIn(d).filter(uid => c.monsters.some(m => m.uid === uid)).length;
   const level = d.manager.level ?? 1;
@@ -157,14 +160,18 @@ export function pendingIncome(c: CompanyState, d: DungeonState, now: number): In
     xp: Math.floor(managerXpPerHour(d.n) * hours),
     gems: Math.floor((c.gemDust ?? 0) + gemDust + 1e-9),
     gemDust,
+    items: Math.floor((d.itemDust ?? 0) + gearPerManagerHour(level) * hours + 1e-9),
+    itemDust: gearPerManagerHour(level) * hours,
   };
 }
 /** Bank a managed dungeon's earnings; XP goes to the monsters stationed there. */
 export function claimIncome(c: CompanyState, n: number, now: number, addXp: (c: CompanyState, uids: string[], xp: number) => CompanyState): CompanyState {
   const d = dungeonOf(c, n);
   const income = pendingIncome(c, d, now);
-  const stamped = replaceDungeon(c, { ...d, lastClaim: Number.isFinite(now) ? Math.max(now, 0) : d.lastClaim });
-  if (!income.hours) return stamped;
+  const itemTotal = (d.itemDust ?? 0) + income.itemDust;
+  const stamped0 = replaceDungeon(c, { ...d, lastClaim: Number.isFinite(now) ? Math.max(now, 0, d.lastClaim) : d.lastClaim, itemDust: Math.max(0, itemTotal - income.items) });
+  if (!income.hours) return replaceDungeon(c, { ...d, lastClaim: Number.isFinite(now) ? Math.max(now, 0, d.lastClaim) : d.lastClaim });
+  const stamped = grantManagerGear(stamped0, n, income.items, String(d.lastClaim));
   const dust = (c.gemDust ?? 0) + income.gemDust;
   const gems = Math.floor(dust + 1e-9);
   return addXp({ ...stamped, gold: stamped.gold + income.gold, souls: stamped.souls + income.souls, gems: (c.gems ?? 0) + gems, gemDust: Math.max(0, dust - gems) }, stationedIn(d), income.xp);
