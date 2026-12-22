@@ -1032,3 +1032,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - The buyout engine commit landed before the suite finished: five save round-trip tests failed because load added shares/buyouts that new companies lacked. newCompany and the fresh-save default now start both at 0.
 - Evidence: Full suite 50 files / 576 tests green (was 5 failing at 1f08467). [Work log](worklogs/claude/20261222-claude-v07-buyout-fix-001.md).
 - Next: Buyout UI.
+
+<!-- change: 20261222-claude-v07-buyout-ui-001 -->
+### 20261222-claude-v07-buyout-ui-001 — feat(v0.7): Investor Buyout term sheet in the Company tab
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Company tab entry 'Sell to investors' shows the live offer (new shares and the resulting bonus) or the unlock rule; the drawer is a stamped term sheet with the share ledger, what resets and what is kept, and a two-step confirm. Toasts the result.
+- Evidence: tests/v07-buyout.test.ts 5/5; full suite green; tsc clean. [Work log](worklogs/claude/20261222-claude-v07-buyout-ui-001.md).
+- Next: Merge agent work as it lands; v0.7 review and publish.

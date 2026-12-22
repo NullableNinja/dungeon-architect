@@ -141,7 +141,7 @@ export function V04App() {
       {company.raid && !raidOpen && <button type="button" className="v6-raid-pill" onClick={() => { play('tap'); setTab('home'); setRaidOpen(true); }}>Raid in progress · <b>Return</b></button>}
       {tab === 'home' && dungeons}
       {tab === 'crew' && <CrewScreen company={company} act={act} onNotice={setToast} />}
-      {tab === 'company' && <CompanyScreen company={company} act={act} />}
+      {tab === 'company' && <CompanyScreen company={company} act={act} onNotice={setToast} />}
       {tab === 'gear' && <GearScreen company={company} act={act} onNotice={setToast} />}
       {tab === 'hire' && <TavernScreen company={company} act={act} />}
     </div>

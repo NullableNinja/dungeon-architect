@@ -57,3 +57,11 @@ describe('Investor Buyout', () => {
     expect(back.buyouts).toBe(1);
   });
 });
+
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement } from 'react';
+import { BuyoutButton } from '../src/v04/ui/Buyout';
+it('Company tab shows the buyout entry with the offer or the unlock rule', () => {
+  expect(renderToStaticMarkup(createElement(BuyoutButton, { company: newCompany('ui'), act: () => {} }))).toMatch(/Opens after dungeon 5/);
+  expect(renderToStaticMarkup(createElement(BuyoutButton, { company: cleared(8), act: () => {} }))).toMatch(/Offer on the table: \d+ shares/);
+});
