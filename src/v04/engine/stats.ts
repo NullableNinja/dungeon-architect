@@ -1,3 +1,4 @@
+import { shareMult } from './buyout';
 import { CORE_EFFECTS, MONSTERS, POINT_STATS, SOUL_EFFECT, STAT_CAPS, TUNING } from './data';
 import { RARITY_STAT_MULT } from './data07';
 import { monsterRarity } from './recruit';
@@ -54,7 +55,7 @@ export function monsterStats(company: CompanyState, monster: MonsterInstance): F
     out[key] = raw * core[key] * (1 + bonus[key] / 100) * (SCALES_WITH_RANK.has(key) ? rankMult : 1);
   }
   // v0.7 roster and careers: the monster's rarity, career grade and renewal stars multiply the scaling stats; a career path adds its own.
-  const v07 = RARITY_STAT_MULT[monsterRarity(monster)] * careerMultiplier(monster);
+  const v07 = RARITY_STAT_MULT[monsterRarity(monster)] * careerMultiplier(monster) * shareMult(company);
   for (const key of SCALES_WITH_RANK) out[key as keyof Stats] *= v07;
   for (const e of careerEffects(monster)) {
     if (e.kind !== 'stat_pct') continue;

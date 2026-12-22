@@ -62,6 +62,9 @@ export interface CompanyState {
   contractPity: number;
   /** v0.7 Mythic Contracts signed in a row that brought a type already on staff at mythic (pity). */
   mythicPity: number;
+  /** v0.7 Investor Buyout: shares held (+2% gold, XP, bones, monster stats each) and buyouts completed. */
+  shares?: number;
+  buyouts?: number;
 }
 
 export function newCompany(seed: string, now = 0): CompanyState {

@@ -1018,3 +1018,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Mounted the roster merge: personnel file shows the career grade, career path choice, renewal and Promote (merge three of the same type and rank); Crew rows carry rarity frames, rarity and grade badges and the renewal-aware level cap; Treasury gets Hiring Contracts. Merge resolution unified prices: hireCostFor and tileUpgradeCost now apply both career and Strategy Board discounts once (hirePrice = cheapest offer; upgradePrice delegates).
 - Evidence: Suite green; tsc clean; browser 390×844 Crew, personnel file, Treasury, Hire with zero page errors. [Work log](worklogs/claude/20261222-claude-v07-roster-mount-001.md).
 - Next: Investor Buyout; economy package from the audit agent.
+
+<!-- change: 20261222-claude-v07-buyout-engine-001 -->
+### 20261222-claude-v07-buyout-engine-001 — feat(v0.7): Investor Buyout engine — shares, resets and keeps, unlock at dungeon 5
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Investor Buyout (design v0.7 §5, earlier unlock approved by Tommy with the economy package): unlock after dungeon 5 is cleared; shares = floor((deepest − 3)^1.8); each share +2% gold (raids, consolation, supervisors), XP, bones and monster stats. Resets gold, rank, training, dungeons, counters, tavern, monster levels; keeps monsters (identity, rarity, career, stars, gear), inventory, souls, soul tuning, talents, bones, gems, chests, Directors, Case Files, lifetime stats, daily briefing. New run seed so parties differ. Top three employees by rank open the new Dungeon Heart. Blocked during a raid or an open audit. Save repairs shares/buyouts.
+- Evidence: tests/v07-buyout.test.ts 4/4; full suite green; tsc clean. [Work log](worklogs/claude/20261222-claude-v07-buyout-engine-001.md).
+- Next: Buyout ceremony UI; more agents per Tommy.

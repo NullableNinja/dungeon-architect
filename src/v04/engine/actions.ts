@@ -1,3 +1,4 @@
+import { shareMult } from './buyout';
 import { createRng } from '../../engine/rng';
 import { GEAR_MAX_LEVEL, MAX_RANK, MONSTER_LEVEL_CAP, RARITY_MULT, SOUL_EFFECT, STAT_CAPS, UNLOCKS } from './data';
 import { GEMS, reviewRaids } from './data05';
@@ -90,7 +91,7 @@ export function addXp(c: CompanyState, uids: string[], xp: number): CompanyState
     if (!uids.includes(m.uid)) return m;
     // v0.7 careers: 25 levels per rank plus 25 per Career Renewal star.
     const cap = MONSTER_LEVEL_CAP(c.rank, m.renewals ?? 0);
-    let { level, xp: have } = m; have += xp;
+    let { level, xp: have } = m; have += Math.round(xp * shareMult(c));
     while (level < cap && have >= xpToNext(level)) { have -= xpToNext(level); level += 1; }
     return { ...m, level, xp: level >= cap ? 0 : have };
   }) };

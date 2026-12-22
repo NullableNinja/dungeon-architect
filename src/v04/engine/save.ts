@@ -120,6 +120,7 @@ export function repair(c: CompanyState): CompanyState {
     album: repairAlbum(c.album), albumClaimed: repairAlbumClaimed(c.albumClaimed), daily: repairDaily(c.daily), talents,
     stats: repairStats(c.stats, c.counters?.raidsWon),
     contractPity: Math.floor(count(c.contractPity)), mythicPity: Math.floor(count(c.mythicPity)),
+    shares: Math.floor(count(c.shares)), buyouts: Math.floor(count(c.buyouts)),
   };
 }
 

@@ -1,3 +1,4 @@
+import { shareMult } from './buyout';
 import { gearPerManagerHour, grantManagerGear } from './treasury';
 import { createRng } from '../../engine/rng';
 import { GEMS_PER_MANAGER_HOUR, addTrapCost, alarmGates, bossSlots, boardSize, incomePerHour, managerCost, managerLevelCost, managerXpPerHour, offlineCapHours, partiesToClear, roomSlots, soulsPerHour, themeFor, upgradeCost } from './data05';
@@ -203,7 +204,7 @@ export function claimIncome(c: CompanyState, n: number, now: number, addXp: (c: 
   const stamped = grantManagerGear(stamped0, n, income.items, String(d.lastClaim));
   const dust = (c.gemDust ?? 0) + income.gemDust;
   const gems = Math.floor(dust + 1e-9);
-  return addXp({ ...bump(stamped, 'collects'), gold: stamped.gold + income.gold, souls: stamped.souls + income.souls, gems: (c.gems ?? 0) + gems, gemDust: Math.max(0, dust - gems) }, stationedIn(d), income.xp);
+  return addXp({ ...bump(stamped, 'collects'), gold: stamped.gold + Math.round(income.gold * shareMult(c)), souls: stamped.souls + income.souls, gems: (c.gems ?? 0) + gems, gemDust: Math.max(0, dust - gems) }, stationedIn(d), income.xp);
 }
 
 /** Put a new hire at the first open post of the newest dungeon (boss rooms first, then minion rooms). */

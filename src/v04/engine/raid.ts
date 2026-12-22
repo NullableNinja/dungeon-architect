@@ -1,3 +1,4 @@
+import { shareMult } from './buyout';
 import { createRng } from '../../engine/rng';
 import { CLASSES, TUNING } from './data';
 import { BONES, GEMS, RAID, bonesPerAction, firstClearGems, partiesToClear, ticketGold, trapDamagePct, TRAP_BASE } from './data05';
@@ -75,7 +76,7 @@ const pushLog = (r: RaidState, entry: Landing): RaidState => ({ ...r, log: [...r
 export const heroesAlive = (r: RaidState) => r.heroes.filter(h => h.hp > 0);
 /** v0.6: bank `actions` × bonesPerAction(n) bones on the company immediately and count them on the raid. */
 const bank = (c: CompanyState, r: RaidState, actions: number): [CompanyState, RaidState] => {
-  const bones = Math.round(actions * bonesPerAction(r.dungeon));
+  const bones = Math.round(actions * bonesPerAction(r.dungeon) * shareMult(c));
   if (bones <= 0) return [c, r];
   return [{ ...c, bones: (c.bones ?? 0) + bones }, { ...r, bones: (r.bones ?? 0) + bones }];
 };
@@ -455,12 +456,12 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   next = { ...next, souls: next.souls + souls };
   if (won) {
     const heroGold = r.heroes.reduce((t, h) => t + h.gold, 0);
-    gold = Math.round((r.pot + r.sack * (1 + RAID.vaultInterestPct / 100) + heroGold) * (1 + goldFind(c, d) / 100) * (1 + cardSum('gold_pct') / 100) * (1 + dungeonCareerSum(c, d, 'gold_pct') / 100)); // v0.7 careers: gold_pct
+    gold = Math.round((r.pot + r.sack * (1 + RAID.vaultInterestPct / 100) + heroGold) * (1 + goldFind(c, d) / 100) * (1 + cardSum('gold_pct') / 100) * (1 + dungeonCareerSum(c, d, 'gold_pct') / 100) * shareMult(c)); // v0.7 careers: gold_pct; buyout shares
     next = { ...next, gold: next.gold + gold };
   } else {
     // Consolation: every hero your dungeon downed still pays out, so a losing streak keeps moving you forward.
     const downed = r.heroes.filter(h => h.hp <= 0).length;
-    gold = Math.round(r.pot * RAID.consolationPct / 100 * downed);
+    gold = Math.round(r.pot * RAID.consolationPct / 100 * downed * shareMult(c));
     next = { ...next, gold: next.gold + gold };
   }
   if (!won && !abandoned) {
