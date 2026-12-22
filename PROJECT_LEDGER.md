@@ -542,3 +542,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - DEC-037: v0.4 Monster Crew design (team battles, waves and cards, company attributes and ranks, souls, monster levels, looted levelable gear with rarities and merges, staged unlocks) and the Claude/ChatGPT work split with a ready-to-paste ChatGPT prompt: six JSON content files and 30 images with exact sizes, file names, ids and grid layouts. The hero-route candidates (DEC-036) are retired as an exploratory step.
 - Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v04-design-001.md).
 - Next: Claude builds src/v04 engine and UI with placeholders; ChatGPT delivers content and art on codex/v04-content-art.
+
+<!-- change: 20261222-claude-v04-core-001 -->
+### 20261222-claude-v04-core-001 — feat(v0.4): engine core — data, cost curves, stats, content contract
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- src/v04/engine: types (fixed ids per design §10), data (all numbers/tuning), economy (first-level-free attribute curve ×1.10 with rank step, soul/gear/hire costs, gear stats with rarity ×1 to ×9.5), stats (level × company attributes × rank × souls + gear), format (1.2K…aa), content (ChatGPT JSON loader with validator and placeholder fallback), company (initial state with 3 starter monsters).
+- Evidence: tests/v04-economy-curves.test.ts 7/7; full suite green; tsc clean. [Work log](worklogs/claude/20261222-claude-v04-core-001.md).
+- Next: Plan task 2: battle simulator.
