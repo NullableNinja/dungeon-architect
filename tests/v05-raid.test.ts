@@ -192,8 +192,8 @@ describe('managers and passive income', () => {
     c = claimIncome(c, 1, 3 * H, addXp);
     expect(c.gold).toBeGreaterThan(gold);
     expect(claimIncome(c, 1, 3 * H, addXp).gold).toBe(c.gold);
-    c = claimIncome(c, 1, 1 * H, addXp); // clock went backwards: nothing paid, clock re-stamped
-    expect(dungeonOf(c, 1).lastClaim).toBe(1 * H);
+    c = claimIncome(c, 1, 1 * H, addXp); // clock went backwards: nothing paid, and (v0.6.1 review M2) lastClaim never moves backwards
+    expect(dungeonOf(c, 1).lastClaim).toBe(3 * H);
   });
 });
 

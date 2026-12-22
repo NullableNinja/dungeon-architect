@@ -4,6 +4,7 @@ import { GEMS_PER_MANAGER_HOUR, addTrapCost, alarmGates, bossSlots, boardSize, i
 import { BOSS_GATES, TRAP_IDS, type BossGate, type ThemeId, type TileId, type TrapId } from './types';
 import { CHORD_LENGTH, boardLayout, type BoardLayout } from './board';
 import type { CompanyState } from './company';
+import { dungeonCareerSum } from './careers';
 
 /** One tile of a dungeon board. Rooms and traps have levels that persist between raids. */
 export interface BoardTile { kind: TileId; trap?: TrapId; level: number }
@@ -72,7 +73,7 @@ export function capacity(d: DungeonState, post: Post, rank: number): number {
   if (!tile || tile.kind !== 'minion_room') fail('That tile is not a minion room.');
   return roomSlots(tile!.level);
 }
-const withoutMonsters = (d: DungeonState, uids: string[]): DungeonState => ({
+export const withoutMonsters = (d: DungeonState, uids: string[]): DungeonState => ({
   ...d,
   rooms: Object.fromEntries(Object.entries(d.rooms).map(([k, v]) => [k, v.filter(u => !uids.includes(u))])),
   bosses: { mini: d.bosses.mini.filter(u => !uids.includes(u)), mid: d.bosses.mid.filter(u => !uids.includes(u)), final: d.bosses.final.filter(u => !uids.includes(u)) },
@@ -108,9 +109,17 @@ export function unstation(c: CompanyState, uid: string): CompanyState {
 export function upgradeTile(c: CompanyState, n: number, index: number): CompanyState {
   const d = dungeonOf(c, n), tile = d.tiles[index];
   if (!tile || (tile.kind !== 'minion_room' && tile.kind !== 'trap')) fail('Only rooms and traps can be upgraded.');
-  const cost = upgradeCost(tile!.kind as 'minion_room' | 'trap', tile!.level, n);
+  const cost = tileUpgradeCost(c, n, index);
   if (c.gold < cost) fail(`Not enough gold (${cost} needed).`);
   return replaceDungeon({ ...c, gold: c.gold - cost }, { ...d, tiles: d.tiles.map((t, i) => (i === index ? { ...t, level: t.level + 1 } : t)) });
+}
+/** v0.7 careers: the gold price of upgrading a room or trap, after Foreman-type careers stationed there (capped at −50%). */
+export function tileUpgradeCost(c: CompanyState, n: number, index: number): number {
+  const d = dungeonOf(c, n), tile = d.tiles[index];
+  if (!tile || (tile.kind !== 'minion_room' && tile.kind !== 'trap')) return Infinity;
+  const base = upgradeCost(tile.kind, tile.level, n);
+  const off = Math.min(50, dungeonCareerSum(c, d, 'room_cost_pct'));
+  return off > 0 ? Math.round(base * (1 - off / 100)) : base;
 }
 export const trapCount = (d: DungeonState) => d.tiles.filter(t => t.kind === 'trap').length;
 /** Turn an empty corridor into a trap (gold). */
