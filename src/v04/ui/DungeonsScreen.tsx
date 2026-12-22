@@ -13,17 +13,17 @@ import { reviewRaids } from '../engine/data05';
 import { GearIcon, UiIcon } from './art';
 import { BoardTileIcon, MonsterSprite, TrapIcon, companyMapUrl } from './art05';
 import type { Act } from './act';
-import { RaidView } from './RaidView';
+import { RaidView, type Autopilot } from './RaidView';
 import { StaffCameo } from './StaffCameo';
 
 
 const GATE_NAME: Record<BossGate, string> = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart (final boss)' };
 const name = (d: DungeonState) => dungeonName(d.n, themeText(d.theme).name);
 
-export function DungeonsScreen({ company, act, speed, onSpeed }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void }) {
+export function DungeonsScreen({ company, act, speed, onSpeed, autopilot = 'off', onAutopilot = () => {} }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void; autopilot?: Autopilot; onAutopilot?: (a: Autopilot) => void }) {
   const [view, setView] = useState<{ kind: 'map' } | { kind: 'stations' | 'build'; n: number }>({ kind: 'map' });
-  if (company.raid) return <RaidView company={company} act={act} speed={speed} onSpeed={onSpeed} />;
-  if (company.lastOutcome) return <Outcome company={company} act={act} openStations={n => { act(dismissOutcome); setView({ kind: 'stations', n }); }} />;
+  if (company.raid) return <RaidView company={company} act={act} speed={speed} onSpeed={onSpeed} autopilot={autopilot} onAutopilot={onAutopilot} />;
+  if (company.lastOutcome) return <Outcome company={company} act={act} autopilot={autopilot} onAutopilot={onAutopilot} openStations={n => { act(dismissOutcome); setView({ kind: 'stations', n }); }} />;
   if (view.kind === 'stations') return <Stations company={company} act={act} n={view.n} onBack={() => setView({ kind: 'map' })} />;
   if (view.kind === 'build') return <Build company={company} act={act} n={view.n} onBack={() => setView({ kind: 'map' })} />;
   return <CompanyMap company={company} act={act} open={(kind, n) => setView({ kind, n })} />;
@@ -185,11 +185,19 @@ function Build({ company, act, n, onBack }: { company: CompanyState; act: Act; n
   </div>;
 }
 
-function Outcome({ company, act, openStations }: { company: CompanyState; act: Act; openStations: (n: number) => void }) {
+function Outcome({ company, act, openStations, autopilot, onAutopilot }: { company: CompanyState; act: Act; openStations: (n: number) => void; autopilot: Autopilot; onAutopilot: (a: Autopilot) => void }) {
   const o = company.lastOutcome!;
   const d = dungeonOf(company, o.dungeon);
   const nextN = o.newDungeon ?? o.dungeon;
   const nextStaffed = stationedIn(dungeonOf(company, nextN)).length > 0;
+  // Auto-continue keeps the company working: the next raid opens by itself (a new, unstaffed dungeon stops it).
+  const [countdown, setCountdown] = useState(autopilot === 'continue' && nextStaffed ? 4 : 0);
+  useEffect(() => {
+    if (autopilot !== 'continue' || !nextStaffed) { setCountdown(0); return; }
+    if (countdown <= 0) return;
+    const t = window.setTimeout(() => { if (countdown === 1) act(c => (c.lastOutcome ? startRaid(dismissOutcome(c), nextN) : c), 'card'); setCountdown(countdown - 1); }, 1000);
+    return () => window.clearTimeout(t);
+  }, [autopilot, countdown, nextStaffed, nextN, act]);
   return <div className={`v4-screen v5-outcome ${o.won ? 'won' : 'lost'}`}>
     <div className="v5-outcome-card">
       <small>{name(d)} · {o.partyName}</small>
@@ -210,6 +218,8 @@ function Outcome({ company, act, openStations }: { company: CompanyState; act: A
       {o.won && o.items.length > 0 && <StaffCameo roles={['appraiser']} staffKey="appraiser" line={`${o.items.length} piece${o.items.length === 1 ? '' : 's'} of gear logged into the vault.`} className="compact" />}
       {!o.won && !o.abandoned && <StaffCameo roles={['security']} staffKey="stations" fallbackLine="In my defence, they had a very convincing clipboard." className="compact" />}
       {o.cleared && <p className="v4-unlock">Dungeon cleared! {o.newDungeon ? `${name(dungeonOf(company, o.newDungeon))} is now open, and` : ''} you can hire a manager to run {name(d)} for passive income.</p>}
+      {countdown > 0 && <p className="v5-autonext">Auto-continue: next raid in {countdown}… <button type="button" className="v4-secondary" onClick={() => onAutopilot('path')}>Stop</button></p>}
+      {autopilot === 'continue' && !nextStaffed && <p className="v5-warning">Auto-continue paused: staff the new dungeon first.</p>}
       <div className="v5-outcome-actions">
         <button type="button" className="v4-secondary" onClick={() => act(dismissOutcome, 'tap')}>Back to the map</button>
         {nextStaffed

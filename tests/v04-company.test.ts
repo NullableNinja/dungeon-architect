@@ -6,7 +6,7 @@ import {
 } from '../src/v04/engine/actions';
 import { attributeCost } from '../src/v04/engine/economy';
 import { postOf } from '../src/v04/engine/dungeon';
-import { chooseBuild, chooseMemo, pickOffer, resolveRaidBattle, rollDie, startRaid } from '../src/v04/engine/raid';
+import { chooseBuild, chooseMemo, choosePath, pickOffer, resolveRaidBattle, rollDie, startRaid } from '../src/v04/engine/raid';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import { validateContent, parseContentFile, CONTENT, PLACEHOLDER } from '../src/v04/engine/content';
 import { CORES } from '../src/v04/engine/types';
@@ -20,6 +20,7 @@ function playRaid(c: CompanyState): CompanyState {
     else if (r.stage === 'battle') c = resolveRaidBattle(c);
     else if (r.stage === 'pick') c = pickOffer(c, r.offer![0]!);
     else if (r.stage === 'build') c = chooseBuild(c, 0);
+    else if (r.stage === 'fork') c = choosePath(c, r.fork!.options[0]!);
     else c = chooseMemo(c, 0);
   }
   return c;

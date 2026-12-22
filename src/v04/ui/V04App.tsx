@@ -41,7 +41,7 @@ export function V04App() {
   const [levelUps, setLevelUps] = useState<{ key: string; uid: string; level: number }[]>([]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settings, setSettings] = useState(() => {
-    try { return { sound: true, haptics: true, speed: 1, ...JSON.parse(window.localStorage.getItem(SETTINGS_KEY) ?? '{}') }; } catch { return { sound: true, haptics: true, speed: 1 }; }
+    try { return { sound: true, haptics: true, speed: 1, autopilot: 'off', ...JSON.parse(window.localStorage.getItem(SETTINGS_KEY) ?? '{}') }; } catch { return { sound: true, haptics: true, speed: 1, autopilot: 'off' }; }
   });
   const saveBlocked = useRef(!!loadError);
 
@@ -91,7 +91,7 @@ export function V04App() {
     </header>
     <div className="v4-content">
       {loadError && <div className="v4-banner" role="alert">Your saved company couldn’t be read ({loadError}). It has not been changed. Playing here won’t save until you start a new company in Settings.</div>}
-      {tab === 'dungeons' && <DungeonsScreen company={company} act={act} speed={settings.speed} onSpeed={speed => setSettings((s: typeof settings) => ({ ...s, speed }))} />}
+      {tab === 'dungeons' && <DungeonsScreen company={company} act={act} speed={settings.speed} onSpeed={speed => setSettings((s: typeof settings) => ({ ...s, speed }))} autopilot={settings.autopilot} onAutopilot={autopilot => setSettings((s: typeof settings) => ({ ...s, autopilot }))} />}
       {tab === 'crew' && <CrewScreen company={company} act={act} onNotice={setToast} />}
       {tab === 'company' && <CompanyScreen company={company} act={act} />}
       {tab === 'blacksmith' && <BlacksmithScreen company={company} act={act} />}

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { soulCap } from '../src/v04/engine/actions';
-import { rollDie, startRaid, type RaidState } from '../src/v04/engine/raid';
+import { choosePath, rollDie, startRaid, type RaidState } from '../src/v04/engine/raid';
 import { station } from '../src/v04/engine/dungeon';
 import { groupBeats, beatDelay, EFFECT_MS } from '../src/v04/ui/beats';
 import { DungeonsScreen } from '../src/v04/ui/DungeonsScreen';
@@ -18,7 +18,7 @@ const company = newCompany('ui-test');
 /** A raid that has reached its first battle (the mini-boss room is staffed, so the alarm forces one). */
 function raidInBattle(): CompanyState {
   let c = startRaid(station(company, 1, { kind: 'boss', gate: 'mini' }, ['m:1']), 1);
-  for (let i = 0; i < 40 && c.raid?.stage !== 'battle'; i++) c = c.raid!.stage === 'roll' ? rollDie(c) : { ...c, raid: { ...c.raid!, stage: 'roll' } as RaidState };
+  for (let i = 0; i < 40 && c.raid?.stage !== 'battle'; i++) c = c.raid!.stage === 'roll' ? rollDie(c) : c.raid!.stage === 'fork' ? choosePath(c, c.raid!.fork!.options[0]!) : { ...c, raid: { ...c.raid!, stage: 'roll' } as RaidState };
   return c;
 }
 
@@ -48,7 +48,8 @@ describe('screens', () => {
   it('raid screen draws the board, the party and the roll button', () => {
     const c = startRaid(company, 1);
     const html = renderToStaticMarkup(<DungeonsScreen company={c} act={act} speed={1} onSpeed={act} />);
-    expect(html.match(/class="v5-tile /g)).toHaveLength(24);
+    expect(html.match(/class="v5-node /g)).toHaveLength(24);
+    expect(html).toMatch(/Autopilot/);
     expect(html.match(/class="v5-hero-chip/g)!.length).toBe(c.raid!.heroes.length);
     expect(html).toContain(c.raid!.info.name);
     expect(html).toMatch(/Roll the die/);

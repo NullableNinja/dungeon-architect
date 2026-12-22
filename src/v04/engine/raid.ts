@@ -6,17 +6,20 @@ import { CONTENT05, trapText } from './content05';
 import { simulateBattle, type BattleMods, type BattleResult, type Combatant } from './battle';
 import { buildCrew } from './shift';
 import { generateRaidParty, heroResist, type Hero, type HeroItem, type PartyInfo } from './heroes';
-import { dungeonOf, gatesFor, newDungeon, stationedIn, type DungeonState } from './dungeon';
+import { dungeonOf, gatesFor, layoutOf, newDungeon, stationedIn, type DungeonState } from './dungeon';
+import { walk } from './board';
 import { companyBonus, monsterStats } from './stats';
 import { SKILL_MAX_LEVEL } from './skills';
 import { SKILL_IDS, TRAP_IDS, type BossGate, type CardEffect, type SkillId, type TileId, type TrapId } from './types';
 import type { CompanyState } from './company';
 import { addXp, refreshTavern } from './actions';
 
-export type RaidStage = 'roll' | 'battle' | 'pick' | 'build' | 'memo';
+export type RaidStage = 'roll' | 'battle' | 'pick' | 'build' | 'memo' | 'fork';
 export type BattleContext = { kind: 'room'; tile: number } | { kind: 'boss'; gate: BossGate };
 export type BuildOption = { kind: 'add_trap'; tile: number; trap: TrapId } | { kind: 'upgrade'; tile: number } | { kind: 'fortify'; gate: BossGate };
-export interface Landing { turn: number; roll: number | null; tile: number; kind: TileId | 'boss' | 'net'; text: string; lap?: boolean; gate?: BossGate; gold?: number }
+export interface Landing { turn: number; roll: number | null; tile: number; kind: TileId | 'boss' | 'net' | 'fork'; text: string; lap?: boolean; gate?: BossGate; gold?: number;
+  /** Tiles walked in this movement segment (for the token animation) and its sequence number. */
+  path?: number[]; move?: number }
 export interface RaidState {
   seed: string; dungeon: number; raidNo: number; replay: boolean;
   info: PartyInfo; heroes: Hero[];
@@ -35,6 +38,10 @@ export interface RaidState {
   paid: number;
   /** Gear dropped by heroes the moment they went down: yours whatever the raid's outcome. */
   dropped?: HeroItem[];
+  /** A move paused at a fork: the dungeon chooses which corridor the party takes. */
+  fork?: { at: number; options: number[]; steps: number; die: number } | null;
+  /** Movement segments so far (the UI animates each new one). */
+  moves?: number;
 }
 export interface RaidOutcome {
   dungeon: number; raidNo: number; won: boolean; abandoned: boolean; partyName: string; line: string;
@@ -163,26 +170,44 @@ export function rollDie(c: CompanyState): CompanyState {
   }
   if (r.netted) return { ...c, raid: pushLog({ ...r, netted: false }, { turn, roll: null, tile: r.pos, kind: 'net', text: 'The party is still untangling itself from the net.' }) };
   const die = nextDie(r0);
-  const size = d.tiles.length;
-  const moved = r.pos + die;
+  return move(c, r, die, die);
+}
+
+/** Walk the party along the floor plan; at a fork the move pauses for the dungeon to choose (stage 'fork'). */
+function move(c: CompanyState, r0: RaidState, die: number, steps: number, choice?: number): CompanyState {
+  const d = dungeonOf(c, r0.dungeon);
+  const result = walk(layoutOf(d), r0.pos, steps, choice);
+  let r: RaidState = { ...r0, moves: (r0.moves ?? 0) + 1 };
   let company = c;
   let lapText = '';
   let lapGold = 0;
-  if (moved >= size) {
+  if (result.path.includes(0)) {
     lapGold = Math.round(ticketGold(r.dungeon) * (1 + goldFind(c, d) / 100));
     company = { ...company, gold: company.gold + lapGold, counters: { ...company.counters, laps: company.counters.laps + 1 } };
     r = { ...r, laps: r.laps + 1, paid: r.paid + lapGold };
-    lapText = `${pickFrom(createRng(r.seed, `lap:${turn}`), CONTENT05.heroEvents.lap)} (+${lapGold} ticket gold) `;
+    lapText = `${pickFrom(createRng(r.seed, `lap:${r.turn}`), CONTENT05.heroEvents.lap)} (+${lapGold} ticket gold) `;
   }
-  r = { ...r, pos: moved % size };
-  return land(company, r, die, lapText, lapGold);
+  r = { ...r, pos: result.path.at(-1) ?? r.pos };
+  if (result.stop) {
+    return { ...company, raid: pushLog({ ...r, stage: 'fork', fork: { ...result.stop, die } },
+      { turn: r.turn, roll: die, tile: r.pos, kind: 'fork', text: `${lapText}The corridor forks. Which way do you herd them?`, path: result.path, move: r.moves, lap: !!lapText, gold: lapGold || undefined }) };
+  }
+  return land(company, { ...r, fork: null }, die, lapText, lapGold, result.path);
 }
 
-function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapGold: number): CompanyState {
+/** At a fork, send the party down `option` (one of raid.fork.options) and finish the move. */
+export function choosePath(c: CompanyState, option: number): CompanyState {
+  const r = requireRaid(c, 'fork');
+  const fork = r.fork ?? fail('There is no fork to choose.');
+  if (!fork!.options.includes(option)) fail('That corridor is not an option.');
+  return move(c, { ...r, stage: 'roll', fork: null }, fork!.die, fork!.steps, option);
+}
+
+function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapGold: number, path: number[] = []): CompanyState {
   const d = dungeonOf(c, r0.dungeon);
   const tile = d.tiles[r0.pos]!;
   const rng = createRng(r0.seed, `v05-land:${r0.turn}`);
-  const entry = (text: string, extra: Partial<Landing> = {}): Landing => ({ turn: r0.turn, roll: die, tile: r0.pos, kind: tile.kind, text: lapText + text, lap: !!lapText, gold: lapGold || undefined, ...extra });
+  const entry = (text: string, extra: Partial<Landing> = {}): Landing => ({ turn: r0.turn, roll: die, tile: r0.pos, kind: tile.kind, text: lapText + text, lap: !!lapText, gold: lapGold || undefined, path, move: r0.moves, ...extra });
   let r = r0;
   switch (tile.kind) {
     case 'minion_room': {
@@ -363,7 +388,9 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   // Every hero who went down dropped their gear and their soul; on a win the survivors' gear is looted too.
   const downed = won ? r.heroes.length : r.heroes.filter(h => h.hp <= 0).length;
   const fresh = new Set<string>();
-  for (const item of [...(r.dropped ?? []), ...(won ? r.heroes.flatMap(h => h.gear) : [])]) {
+  // Survivors who leave the dungeon (they won, or you closed up early) still surrender one item at the door.
+  const surrendered = won ? [] : r.heroes.filter(h => h.hp > 0 && h.gear.length).map(h => h.gear[0]!);
+  for (const item of [...(r.dropped ?? []), ...(won ? r.heroes.flatMap(h => h.gear) : surrendered)]) {
     items.push(item);
     fresh.add(`i:${next.nextUid}`);
     next = { ...next, inventory: [...next.inventory, { uid: `i:${next.nextUid}`, defId: item.defId, rarity: item.rarity, level: item.level }], nextUid: next.nextUid + 1 };

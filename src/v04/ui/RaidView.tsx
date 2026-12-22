@@ -2,78 +2,107 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import type { CompanyState } from '../engine/company';
 import { CONTENT } from '../engine/content';
 import { CONTENT05, skillText, themeText, tileText, trapText } from '../engine/content05';
-import { dungeonOf, gatesFor } from '../engine/dungeon';
+import { dungeonOf, gatesFor, layoutOf } from '../engine/dungeon';
+import { BOARD_ASPECT, reachableTiles } from '../engine/board';
 import { partiesToClear } from '../engine/data05';
 import { abbreviate } from '../engine/format';
-import { abandonRaid, chooseBuild, chooseMemo, heroesAlive, isSkillOffer, offerSkill, pickOffer, resolveRaidBattle, rollDie, type BuildOption, type RaidState } from '../engine/raid';
+import { abandonRaid, chooseBuild, chooseMemo, choosePath, heroesAlive, isSkillOffer, offerSkill, pickOffer, resolveRaidBattle, rollDie, type BuildOption, type RaidState } from '../engine/raid';
 import { SKILL_MAX_LEVEL } from '../engine/skills';
 import type { BossGate, SkillId } from '../engine/types';
 import { BattleView } from './BattleView';
 import { UiIcon } from './art';
 import { StaffCameo } from './StaffCameo';
 
-import { BoardTileIcon, CharacterSprite, EffectSprite, StatusIcon, TrapIcon, boardBackgroundUrl, preloadLooks } from './art05';
-import { boardGrid, hopPath } from './boardLayout';
+import { BoardTileIcon, CharacterSprite, EffectSprite, StatusIcon, TrapIcon, boardBackgroundUrl, bossBackgroundUrl, preloadLooks } from './art05';
+
 import { cardText } from './describe';
 import type { Act } from './act';
 import { buzz, play } from './sound';
 
-const TILE = 66;
+const NODE = 46;
 const GATE_LABEL: Record<BossGate, string> = { mini: 'Mini-boss', mid: 'Mid-boss', final: 'Final boss' };
 const battleTheme = (theme: string) => (['basement', 'crypt', 'vault'].includes(theme) ? theme : theme === 'sewer' ? 'basement' : theme === 'foundry' ? 'crypt' : 'vault');
+export type Autopilot = 'off' | 'roll' | 'path' | 'continue';
+export const AUTOPILOT: { id: Autopilot; label: string; hint: string }[] = [
+  { id: 'off', label: 'Off', hint: 'You roll and choose every move.' },
+  { id: 'roll', label: 'Auto-roll', hint: 'Rolls for you; you pick forks and cards.' },
+  { id: 'path', label: 'Auto-path', hint: 'Rolls and herds the party at forks; you pick cards.' },
+  { id: 'continue', label: 'Auto-continue', hint: 'Plays on by itself: rolls, forks, picks and the next raid.' },
+];
+const autoLevel = (a: Autopilot) => ({ off: 0, roll: 1, path: 2, continue: 3 })[a];
 
 type Phase = { kind: 'settled' } | { kind: 'dice'; value: number } | { kind: 'hop'; path: number[]; step: number } | { kind: 'pause' };
+const entryKey = (e: { turn: number; move?: number; kind: string } | undefined) => (e ? `${e.turn}:${e.move ?? '-'}:${e.kind}` : '');
 
-export function RaidView({ company, act, speed, onSpeed }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void }) {
+/** Which way to herd the party at a fork: towards your staffed rooms and traps, away from their campfires and loot. */
+export function bestBranch(company: CompanyState, r: RaidState): number {
+  const d = dungeonOf(company, r.dungeon), layout = layoutOf(d);
+  const score = (start: number) => {
+    let at = start, total = 0;
+    for (let i = 0; i < 5; i++) {
+      const tile = d.tiles[at]!;
+      if (tile.kind === 'trap') total += 2;
+      if (tile.kind === 'minion_room') total += (d.rooms[String(at)] ?? []).filter(uid => (r.monsterHp[uid] ?? 1) > 0).length * 2;
+      if (tile.kind === 'campfire' || tile.kind === 'shrine' || tile.kind === 'vault') total -= 2;
+      at = layout.links[at]?.[0] ?? at;
+    }
+    return total;
+  };
+  const options = r.fork?.options ?? [];
+  return options.reduce((best, o) => (score(o) > score(best) ? o : best), options[0] ?? 0);
+}
+
+export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void; autopilot: Autopilot; onAutopilot: (a: Autopilot) => void }) {
   const r = company.raid!;
   const d = dungeonOf(company, r.dungeon);
-  const size = d.tiles.length;
-  const grid = useMemo(() => boardGrid(size), [size]);
+  const layout = layoutOf(d);
   const [shown, setShown] = useState(r.pos);
   const [phase, setPhase] = useState<Phase>({ kind: 'settled' });
-  const [popup, setPopup] = useState<{ key: number; text: string; kind: string } | null>(null);
-  const [auto, setAuto] = useState(false);
+  const [popup, setPopup] = useState<{ key: string; text: string; kind: string } | null>(null);
   const [showIntro, setShowIntro] = useState(r.turn === 0);
-  const lastTurn = useRef(r.turn);
-  const lastPos = useRef(r.pos);
+  const lastEntry = useRef(entryKey(r.log.at(-1)));
+  const diceTurn = useRef(r.turn);
   const settled = phase.kind === 'settled';
-  const hopMs = Math.max(90, Math.round(210 / speed));
+  const speedRef = useRef(speed); speedRef.current = speed;
+  const level = autoLevel(autopilot);
 
   useEffect(() => { preloadLooks(r.heroes.map(h => h.look)); }, [r.heroes]);
 
-  // A new turn arrived from the engine: tumble the die, then hop the token tile by tile.
-  const speedRef = useRef(speed); speedRef.current = speed;
+  // A new log entry from the engine: tumble the die (first segment of a turn), then walk the token along its path.
   useEffect(() => {
-    if (r.turn === lastTurn.current) return;
-    lastTurn.current = r.turn;
-    const entry = r.log.filter(l => l.turn === r.turn).at(-1);
-    const from = lastPos.current;
-    lastPos.current = r.pos;
-    if (entry?.roll) {
-      setPhase({ kind: 'dice', value: entry.roll });
-      play('card');
-      // No cleanup on purpose: changing speed (or any re-render) mid-tumble must never strand the die (review finding).
-      const path = hopPath(from, entry.roll!, size);
-      window.setTimeout(() => setPhase(p => (p.kind === 'dice' ? { kind: 'hop', path, step: 0 } : p)), Math.max(380, Math.round(700 / speedRef.current)));
+    const entry = r.log.at(-1);
+    const key = entryKey(entry);
+    if (!entry || key === lastEntry.current) return;
+    lastEntry.current = key;
+    if (entry.path?.length) {
+      const path = entry.path;
+      if (entry.roll && diceTurn.current !== entry.turn) {
+        diceTurn.current = entry.turn;
+        setPhase({ kind: 'dice', value: entry.roll });
+        play('card');
+        // No cleanup on purpose: a speed change mid-tumble must never strand the die.
+        window.setTimeout(() => setPhase(p => (p.kind === 'dice' ? { kind: 'hop', path, step: 0 } : p)), Math.max(650, Math.round(1150 / speedRef.current)));
+      } else setPhase({ kind: 'hop', path, step: 0 });
       return;
     }
     setShown(r.pos);
-    if (entry) { setPopup({ key: r.turn, text: entry.text, kind: entry.kind }); if (entry.kind === 'boss') { play('crit'); buzz(30); } }
-    // Let the boss alarm (or the net) land before the battle overlay covers it.
+    setPopup({ key, text: entry.text, kind: entry.kind });
+    if (entry.kind === 'boss') { play('crit'); buzz(30); }
     setPhase({ kind: 'pause' });
-  }, [r.turn, r.pos, r.log, size]);
+  }, [r.log, r.pos]);
 
+  const hopMs = Math.max(110, Math.round(260 / speed));
   useEffect(() => {
     if (phase.kind !== 'hop') return;
     if (phase.step >= phase.path.length) {
-      const entry = r.log.filter(l => l.turn === r.turn).at(-1);
-      setPhase(r.stage === 'roll' ? { kind: 'settled' } : { kind: 'pause' });
-      if (entry) { setPopup({ key: r.turn, text: entry.text, kind: entry.kind }); if (entry.lap) play('coin'); if (entry.kind === 'minion_room' && r.stage === 'battle') play('crit'); }
+      const entry = r.log.at(-1);
+      setPhase(r.stage === 'roll' || r.stage === 'fork' ? { kind: 'settled' } : { kind: 'pause' });
+      if (entry) { setPopup({ key: entryKey(entry), text: entry.text, kind: entry.kind }); if (entry.lap) play('coin'); if (r.stage === 'battle') play('crit'); }
       return;
     }
     const t = window.setTimeout(() => { setShown(phase.path[phase.step]!); play('tap'); setPhase({ ...phase, step: phase.step + 1 }); }, hopMs);
     return () => window.clearTimeout(t);
-  }, [phase, hopMs, r.log, r.turn, r.stage]);
+  }, [phase, hopMs, r.log, r.stage]);
 
   useEffect(() => {
     if (phase.kind !== 'pause') return;
@@ -83,32 +112,61 @@ export function RaidView({ company, act, speed, onSpeed }: { company: CompanySta
   useEffect(() => { if (!popup) return; const t = window.setTimeout(() => setPopup(null), Math.max(1400, 2600 / speed)); return () => window.clearTimeout(t); }, [popup, speed]);
 
   const roll = useCallback(() => { setShowIntro(false); act(c => (c.raid?.stage === 'roll' ? rollDie(c) : c)); }, [act]);
+  const goTo = useCallback((option: number) => act(c => (c.raid?.stage === 'fork' ? choosePath(c, option) : c), 'tap'), [act]);
+
+  // Autopilot: roll, herd at forks, and (Auto-continue) take the picks too — the raid plays on by itself.
   useEffect(() => {
-    if (!auto || !settled || r.stage !== 'roll' || showIntro) return;
-    const t = window.setTimeout(roll, Math.max(450, 1100 / speed));
+    if (level === 0 || !settled || showIntro) return;
+    const wait = Math.max(450, 1000 / speed);
+    let run: (() => void) | null = null;
+    if (r.stage === 'roll' && level >= 1) run = roll;
+    else if (r.stage === 'fork' && level >= 2) run = () => goTo(bestBranch(company, r));
+    else if (level >= 3 && r.stage === 'pick' && r.offer?.length) { const id = r.offer.find(isSkillOffer) ?? r.offer[0]!; run = () => act(c => pickOffer(c, id), 'card'); }
+    else if (level >= 3 && r.stage === 'build' && r.build?.length) run = () => act(c => chooseBuild(c, 0), 'level');
+    else if (level >= 3 && r.stage === 'memo') run = () => act(c => chooseMemo(c, 0), 'card');
+    if (!run) return;
+    const t = window.setTimeout(run, wait);
     return () => window.clearTimeout(t);
-  }, [auto, settled, r.stage, r.turn, roll, speed, showIntro]);
+  }, [level, settled, showIntro, r.stage, r.turn, r.moves, roll, goTo, speed, act, company, r]);
 
   const resolve = useCallback(() => act(c => (c.raid?.stage === 'battle' ? resolveRaidBattle(c) : c), 'tap'), [act]);
   const gates = gatesFor(d);
   const nextGate = r.gatesDone < 3 ? gates[r.gatesDone]! : null;
-  const reach = settled && r.stage === 'roll' && !r.netted && !(nextGate !== null && r.turn + 1 >= nextGate) ? new Set([1, 2, 3, 4, 5, 6].map(s => (r.pos + s) % size)) : new Set<number>();
+  const bossNext = nextGate !== null && r.turn + 1 >= nextGate;
+  const reach = settled && r.stage === 'roll' && !r.netted && !bossNext ? reachableTiles(layout, r.pos) : new Map<number, number>();
+  const forkOptions = settled && r.stage === 'fork' ? r.fork?.options ?? [] : [];
+  const here = d.tiles[shown];
 
   return <div className="v5-raid">
     <PartyPanel r={r} />
     <AlarmMeter r={r} gates={gates} />
-    <Board company={company} r={r} grid={grid} shown={shown} reach={reach} theme={d.theme} hopping={phase.kind === 'hop'} />
+    <div className="v5-board-wrap">
+      <p className="v5-here"><b>Here</b> {here ? (here.kind === 'trap' ? trapText(here.trap ?? 'spikes').name : tileText(here.kind).name) : '—'}
+        <span><b>Ahead</b> {nextGate !== null ? `${CONTENT05.board.bosses[(['mini', 'mid', 'final'] as const)[r.gatesDone]!]} in ${Math.max(0, nextGate - r.turn)} turn${nextGate - r.turn === 1 ? '' : 's'}` : 'The Dungeon Heart'}</span></p>
+      <Board company={company} r={r} shown={shown} reach={reach} forkOptions={forkOptions} onChoose={goTo} hopping={phase.kind === 'hop'} />
+      {phase.kind === 'dice' && <div className="v5-dice-stage" aria-live="polite"><Die value={phase.value} rolling big /><b key={phase.value} className="v5-dice-result">{phase.value}</b></div>}
+      {forkOptions.length > 0 && <div className="v5-fork-bar" role="group" aria-label="Choose a corridor">
+        <small>The corridor forks — herd them:</small>
+        {forkOptions.map(o => {
+          const tile = d.tiles[o]!;
+          const shortcut = layout.chords.some(ch => ch.nodes[0] === o);
+          return <button key={o} type="button" className="v4-secondary" onClick={() => goTo(o)}>{shortcut ? 'Shortcut' : 'Outer corridor'} <small>→ {tile.kind === 'trap' ? trapText(tile.trap ?? 'spikes').name : tileText(tile.kind).name}</small></button>;
+        })}
+      </div>}
+    </div>
     {popup && <div key={popup.key} className={`v5-landing v5-landing-${popup.kind}`} role="status">{popup.text}</div>}
+    <div className="v5-autopilot" role="group" aria-label="Autopilot">
+      <small>Autopilot</small>
+      {AUTOPILOT.map(a => <button key={a.id} type="button" aria-pressed={autopilot === a.id} onClick={() => onAutopilot(a.id)}>{a.label}</button>)}
+      <p>{AUTOPILOT.find(a => a.id === autopilot)!.hint}</p>
+    </div>
     <div className="v5-raid-controls">
-      <button type="button" className="v4-secondary" onClick={() => { if (window.confirm('Leave this raid? It counts as a loss, but nothing is stolen.')) act(abandonRaid); }}>Leave</button>
+      <button type="button" className="v4-secondary" onClick={() => { if (window.confirm('Leave this raid? It counts as a loss; the party leaves with its loot (minus one item each), but nothing is stolen.')) act(abandonRaid); }}>Leave</button>
       <button type="button" className={`v5-roll ${phase.kind === 'dice' ? 'rolling' : ''}`} disabled={!settled || r.stage !== 'roll'} onClick={roll} aria-label="Roll the die">
-        <Die value={phase.kind === 'dice' ? phase.value : r.log.at(-1)?.roll ?? 1} rolling={phase.kind === 'dice'} />
-        <span>{nextGate !== null && r.turn + 1 >= nextGate ? 'Boss!' : 'Roll'}</span>
+        <Die value={phase.kind === 'dice' ? phase.value : r.log.at(-1)?.roll ?? 1} rolling={false} />
+        <span>{bossNext ? 'Boss!' : 'Roll dice'}</span>
       </button>
-      <div className="v5-raid-toggles">
-        <label className="v5-auto"><input type="checkbox" checked={auto} onChange={e => setAuto(e.target.checked)} /> Auto</label>
-        <div className="v4-speed" role="group" aria-label="Speed">{[1, 2, 4].map(v => <button key={v} type="button" aria-pressed={speed === v} onClick={() => onSpeed(v)}>{v}×</button>)}</div>
-      </div>
+      <div className="v4-speed" role="group" aria-label="Speed">{[1, 2, 4].map(v => <button key={v} type="button" aria-pressed={speed === v} onClick={() => onSpeed(v)}>{v}×</button>)}</div>
     </div>
     {showIntro && r.turn === 0 && <PartyIntro r={r} onGo={() => { setShowIntro(false); play('card'); }} />}
     {settled && r.stage === 'battle' && r.battle && <div className="v5-overlay v5-battle-overlay">
@@ -119,15 +177,15 @@ export function RaidView({ company, act, speed, onSpeed }: { company: CompanySta
         <button type="button" className="v4-secondary" onClick={resolve}>Skip ›</button>
       </div>
     </div>}
-    {settled && r.stage === 'pick' && <PickOverlay r={r} act={act} />}
-    {settled && r.stage === 'build' && <BuildOverlay company={company} r={r} act={act} />}
-    {settled && r.stage === 'memo' && <MemoOverlay r={r} act={act} />}
+    {settled && r.stage === 'pick' && level < 3 && <PickOverlay r={r} act={act} />}
+    {settled && r.stage === 'build' && level < 3 && <BuildOverlay company={company} r={r} act={act} />}
+    {settled && r.stage === 'memo' && level < 3 && <MemoOverlay r={r} act={act} />}
   </div>;
 }
 
-function Die({ value, rolling }: { value: number; rolling: boolean }) {
+function Die({ value, rolling, big = false }: { value: number; rolling: boolean; big?: boolean }) {
   const pips: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
-  return <span className={`v5-die ${rolling ? 'tumble' : ''}`} aria-hidden="true">
+  return <span className={`v5-die ${big ? 'big' : ''} ${rolling ? 'tumble' : ''}`} aria-hidden="true">
     {Array.from({ length: 9 }, (_, i) => <i key={i} className={pips[value]?.includes(i) ? 'on' : ''} />)}
   </span>;
 }
@@ -165,8 +223,9 @@ function AlarmMeter({ r, gates }: { r: RaidState; gates: [number, number, number
   </div>;
 }
 
-function Board({ company, r, grid, shown, reach, theme, hopping }: { company: CompanyState; r: RaidState; grid: ReturnType<typeof boardGrid>; shown: number; reach: Set<number>; theme: string; hopping: boolean }) {
+function Board({ company, r, shown, reach, forkOptions, onChoose, hopping }: { company: CompanyState; r: RaidState; shown: number; reach: Map<number, number>; forkOptions: number[]; onChoose: (n: number) => void; hopping: boolean }) {
   const d = dungeonOf(company, r.dungeon);
+  const layout = layoutOf(d);
   const viewport = useRef<HTMLDivElement>(null);
   const [view, setView] = useState({ w: 360, h: 420 });
   useLayoutEffect(() => {
@@ -177,35 +236,51 @@ function Board({ company, r, grid, shown, reach, theme, hopping }: { company: Co
     ro?.observe(el);
     return () => ro?.disconnect();
   }, []);
-  const width = grid.cols * TILE, height = grid.rows * TILE;
-  const cell = grid.cells[shown] ?? grid.cells[0]!;
-  // Camera: keep the party token centred, clamped to the board edges.
-  const clamp = (v: number, min: number, max: number) => (min > max ? (min + max) / 2 : Math.min(max, Math.max(min, v)));
-  const camX = clamp(view.w / 2 - (cell.x + 0.5) * TILE, view.w - width, 0);
-  const camY = clamp(view.h / 2 - (cell.y + 0.5) * TILE, view.h - height, 0);
+  const W = Math.max(280, view.w), H = W * BOARD_ASPECT;
+  const at = (i: number) => { const p = layout.pos[i] ?? layout.pos[0]!; return { x: p.x * W, y: p.y * W }; };
+  const token = at(shown);
+  // Camera: follow the party down the floor plan, clamped to the room.
+  const camY = Math.min(0, Math.max(view.h - H, view.h / 2 - token.y));
   const lead = r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!;
-  const bg = boardBackgroundUrl(theme as never);
+  const bg = boardBackgroundUrl(d.theme as never);
+  // Boss rooms drawn inside the floor plan, between the corridors.
+  const ys = layout.chords.map(c => c.y * W).sort((a, b) => a - b);
+  const bands = ys.length === 2 ? [[0.11 * W, ys[0]!], [ys[0]!, ys[1]!], [ys[1]!, H - 0.11 * W]] : [[0, H / 3], [H / 3, (2 * H) / 3], [(2 * H) / 3, H]];
+  const rooms: { gate: BossGate; band: number[] }[] = [{ gate: 'final', band: bands[0]! }, { gate: 'mid', band: bands[1]! }, { gate: 'mini', band: bands[2]! }];
+  const gateIndex: Record<BossGate, number> = { mini: 0, mid: 1, final: 2 };
   return <div className="v5-board-viewport" ref={viewport}>
-    <div className="v5-board" style={{ width, height, transform: `translate(${camX}px, ${camY}px)` } as CSSProperties}>
-      {bg && <img className="v5-board-bg" src={bg} alt="" aria-hidden="true" draggable={false} style={{ left: TILE * 0.5, top: TILE * 0.5, width: width - TILE, height: height - TILE }} />}
-      <div className="v5-board-center" style={{ left: TILE, top: TILE, width: width - 2 * TILE, height: height - 2 * TILE }}>
-        <b>{themeText(d.theme).name}</b>
-        <small>{r.replay ? 'Replay raid' : `Raid ${r.raidNo} of ${partiesToClear(r.dungeon)}`}</small>
-      </div>
+    <div className="v5-board v5-plan" style={{ width: W, height: H, transform: `translateY(${camY}px)` } as CSSProperties}>
+      {bg ? <img className="v5-plan-bg" src={bg} alt="" aria-hidden="true" draggable={false} /> : <div className="v5-plan-bg v5-plan-fallback" />}
+      {rooms.map(({ gate, band }) => {
+        const staff = d.bosses[gate].length;
+        const done = r.gatesDone > gateIndex[gate], next = r.gatesDone === gateIndex[gate];
+        const url = bossBackgroundUrl(gate);
+        return <div key={gate} className={`v5-plan-room ${done ? 'done' : ''} ${next ? 'next' : ''}`} style={{ left: W * 0.25, width: W * 0.5, top: (band[0]! + band[1]!) / 2 - W * 0.13, height: W * 0.26 }}>
+          {url && <img src={url} alt="" aria-hidden="true" draggable={false} />}
+          <span><b>{CONTENT05.board.bosses[gate]}</b><small>{GATE_LABEL[gate]} · {staff} on duty{done ? ' · cleared' : next ? ' · next' : ''}</small></span>
+        </div>;
+      })}
+      <svg className="v5-plan-paths" width={W} height={H} aria-hidden="true">
+        {layout.links.flatMap((next, i) => next.map(j => { const a = at(i), b = at(j); return <line key={`${i}-${j}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={layout.chords.some(c => c.nodes.includes(j) || c.nodes.includes(i)) ? 'shortcut' : ''} />; }))}
+      </svg>
       {d.tiles.map((tile, i) => {
-        const c = grid.cells[i]!;
+        const p = at(i);
         const staff = tile.kind === 'minion_room' ? (d.rooms[String(i)] ?? []) : [];
         const alive = staff.filter(uid => (r.monsterHp[uid] ?? 1) > 0).length;
-        const step = (i - r.pos + d.tiles.length) % d.tiles.length;
-        return <div key={i} className={`v5-tile v5-tile-${tile.kind} ${reach.has(i) ? 'reach' : ''} ${i === shown ? 'here' : ''}`}
-          style={{ left: c.x * TILE, top: c.y * TILE, width: TILE, height: TILE }} title={tile.kind === 'trap' ? trapText(tile.trap ?? 'spikes').name : tileText(tile.kind).name}>
+        const step = reach.get(i);
+        const fork = forkOptions.includes(i);
+        const label = tile.kind === 'trap' ? trapText(tile.trap ?? 'spikes').name : tileText(tile.kind).name;
+        const Tag = fork ? 'button' : 'div';
+        return <Tag key={i} {...(fork ? { type: 'button' as const, onClick: () => onChoose(i), 'aria-label': `Send them this way: ${label}` } : { title: label })}
+          className={`v5-node v5-tile-${tile.kind} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${i === shown ? 'here' : ''}`}
+          style={{ left: p.x - NODE / 2, top: p.y - NODE / 2, width: NODE, height: NODE }}>
           {tile.kind === 'trap' ? <TrapIcon trap={tile.trap ?? 'spikes'} /> : <BoardTileIcon id={tile.kind} />}
           {(tile.kind === 'trap' || tile.kind === 'minion_room') && tile.level > 1 && <span className="v5-tile-level">{tile.level}</span>}
           {tile.kind === 'minion_room' && <span className={`v5-tile-staff ${staff.length && !alive ? 'empty' : ''}`}>{alive}/{staff.length}</span>}
-          {reach.has(i) && <span className="v5-tile-step">{step}</span>}
-        </div>;
+          {step && <span className="v5-tile-step">{step}</span>}
+        </Tag>;
       })}
-      <div className={`v5-token ${hopping ? 'hop' : ''}`} style={{ transform: `translate(${cell.x * TILE + 4}px, ${cell.y * TILE - 10}px)` }}>
+      <div className={`v5-token ${hopping ? 'hop' : ''}`} style={{ transform: `translate(${token.x - 29}px, ${token.y - 46}px)` }}>
         <CharacterSprite look={lead.look} classId={lead.classId} pose="idle" />
         <span className="v5-token-count">{heroesAlive(r).length}</span>
       </div>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { addTrap, claimIncome, hireManager, newDungeon, pendingIncome, postOf, station, upgradeTile, autoStation, dungeonOf } from '../src/v04/engine/dungeon';
-import { abandonRaid, chooseBuild, chooseMemo, finishRaid, nextDie, pickOffer, resolveRaidBattle, rollDie, startRaid, type RaidState } from '../src/v04/engine/raid';
+import { abandonRaid, chooseBuild, chooseMemo, choosePath, finishRaid, nextDie, pickOffer, resolveRaidBattle, rollDie, startRaid, type RaidState } from '../src/v04/engine/raid';
 import { addXp, hire, promote, tavernOffers } from '../src/v04/engine/actions';
 import { alarmGates, boardSize, bossSlots, partiesToClear, roomSlots, addTrapCost, upgradeCost, managerCost } from '../src/v04/engine/data05';
 import { dropPool, generateRaidParty, storyFor } from '../src/v04/engine/heroes';
@@ -18,6 +18,7 @@ function playOut(c: CompanyState, guard = 400): CompanyState {
     else if (r.stage === 'pick') c = pickOffer(c, r.offer![0]!);
     else if (r.stage === 'build') c = chooseBuild(c, 0);
     else if (r.stage === 'memo') c = chooseMemo(c, 0);
+    else if (r.stage === 'fork') c = choosePath(c, r.fork!.options[0]!);
   }
   return c;
 }
@@ -134,7 +135,7 @@ describe('raids', () => {
     const out = playOut(startEmpty(c));
     expect(out.lastOutcome?.won).toBe(false);
     expect(out.lastOutcome!.stolenItem?.rarity).toBe('epic');
-    expect(out.inventory.map(i => i.uid).sort()).toEqual(['i:a', 'i:b', 'i:d']);
+    expect(out.inventory.map(i => i.uid).filter(uid => ['i:a', 'i:b', 'i:c', 'i:d'].includes(uid)).sort()).toEqual(['i:a', 'i:b', 'i:d']);
     expect(out.lastOutcome!.stolenGold).toBeLessThanOrEqual(Math.floor(out.gold / 0.85 * 0.15) + 1);
     expect(out.lastOutcome!.stolenGold).toBeGreaterThan(0);
     expect(dungeonOf(out, 1).raidsWon).toBe(0);
@@ -288,10 +289,12 @@ describe('loot drops and souls (Soda Dungeon rule)', () => {
     const fallen = { ...first!, hp: 0, gear: [] };
     const lost = finishRaid({ ...c, raid: { ...r, heroes: [fallen, ...rest], dropped: first!.gear } }, false);
     expect(lost.lastOutcome!.won).toBe(false);
-    expect(lost.lastOutcome!.items).toEqual(first!.gear);
+    // The downed hero drops everything; each survivor surrenders one item on the way out.
+    const surrendered = rest.filter(h => h.gear.length).map(h => h.gear[0]!);
+    expect(lost.lastOutcome!.items).toEqual([...first!.gear, ...surrendered]);
     expect(lost.lastOutcome!.souls).toBeGreaterThan(0);
     // The fresh loot is never what the thieves take.
-    expect(lost.inventory.length).toBe(first!.gear.length);
+    expect(lost.inventory.length).toBe(first!.gear.length + surrendered.length);
   });
   it('a hero downed by a battle drops gear immediately and is not looted twice', () => {
     let c = strong(newCompany('drops2'));

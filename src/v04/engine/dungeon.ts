@@ -1,6 +1,7 @@
 import { createRng } from '../../engine/rng';
 import { addTrapCost, alarmGates, bossSlots, boardSize, incomePerHour, managerCost, managerXpPerHour, offlineCapHours, partiesToClear, roomSlots, soulsPerHour, themeFor, upgradeCost } from './data05';
 import { BOSS_GATES, TRAP_IDS, type BossGate, type ThemeId, type TileId, type TrapId } from './types';
+import { CHORD_LENGTH, boardLayout, type BoardLayout } from './board';
 import type { CompanyState } from './company';
 
 /** One tile of a dungeon board. Rooms and traps have levels that persist between raids. */
@@ -13,6 +14,8 @@ export interface DungeonState {
   manager: { level: number } | null;
   /** When passive income was last claimed (ms since epoch). */
   lastClaim: number;
+  /** Shortcut-corridor length of the floor plan (v0.5 branching boards); absent on older ring-only boards. */
+  chords?: number;
 }
 export type Post = { kind: 'room'; tile: number } | { kind: 'boss'; gate: BossGate };
 
@@ -34,9 +37,17 @@ export function newDungeon(seed: string, n: number, now = 0): DungeonState {
   const tiles: BoardTile[] = [{ kind: 'start', level: 1 }, ...bag.map(kind => ({ kind, level: 1, ...(kind === 'trap' ? { trap: TRAP_IDS[Math.floor(rng.nextFloat() * TRAP_IDS.length)]! } : {}) }))];
   const rooms: Record<string, string[]> = {};
   tiles.forEach((t, i) => { if (t.kind === 'minion_room') rooms[String(i)] = []; });
-  return { n, theme: themeFor(n), tiles, rooms, bosses: { mini: [], mid: [], final: [] }, raidsWon: 0, raidsLost: 0, cleared: false, manager: null, lastClaim: now };
+  return { n, theme: themeFor(n), tiles, rooms, bosses: { mini: [], mid: [], final: [] }, raidsWon: 0, raidsLost: 0, cleared: false, manager: null, lastClaim: now, chords: CHORD_LENGTH };
 }
 
+const layouts = new Map<string, BoardLayout>();
+/** The dungeon's floor plan (route graph + drawing positions), derived from its size and corridor setting. */
+export function layoutOf(d: DungeonState): BoardLayout {
+  const key = `${d.tiles.length}:${d.chords ?? 0}`;
+  let layout = layouts.get(key);
+  if (!layout) { layout = boardLayout(d.tiles.length, d.chords ?? 0); layouts.set(key, layout); }
+  return layout;
+}
 export const dungeonOf = (c: CompanyState, n: number): DungeonState => c.dungeons.find(d => d.n === n) ?? fail(`Dungeon ${n} is not open yet.`);
 export const gatesFor = (d: DungeonState) => alarmGates(d.n);
 export const raidsNeeded = (d: DungeonState) => partiesToClear(d.n);

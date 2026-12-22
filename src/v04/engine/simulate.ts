@@ -5,7 +5,7 @@ import { addXp, buySoulLevel, buyAttribute, equip, hire, levelItem, mergeCandida
 import { newCompany, type CompanyState } from './company';
 import { capacity, claimIncome, dungeonOf, hireManager, station, stationedIn, upgradeTile, type Post } from './dungeon';
 import { managerCost, upgradeCost } from './data05';
-import { chooseBuild, chooseMemo, isSkillOffer, pickOffer, resolveRaidBattle, rollDie, startRaid } from './raid';
+import { chooseBuild, chooseMemo, choosePath, isSkillOffer, pickOffer, resolveRaidBattle, rollDie, startRaid } from './raid';
 import { monsterStats } from './stats';
 import { CORES, SLOTS, type SubId } from './types';
 
@@ -96,6 +96,7 @@ export function playRaid(c: CompanyState, n: number): { company: CompanyState; s
       c = pickOffer(c, best); seconds += SECONDS.choice;
     } else if (r.stage === 'build') { c = chooseBuild(c, 0); seconds += SECONDS.choice; }
     else if (r.stage === 'memo') { c = chooseMemo(c, 0); seconds += SECONDS.choice; }
+    else if (r.stage === 'fork') { c = choosePath(c, r.fork!.options[r.turn % r.fork!.options.length]!); seconds += SECONDS.choice / 2; }
   }
   return { company: c, seconds, won: !!c.lastOutcome?.won };
 }

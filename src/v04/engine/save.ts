@@ -79,6 +79,7 @@ export function repair(c: CompanyState): CompanyState {
     if (raid.stage === 'pick' && (!raid.offer?.length || !raid.offer.every(validOffer))) raid = { ...raid, offer: drawOffer(raid) };
     if (raid.stage === 'memo' && !CONTENT05.memos.some(m => m.id === raid!.memo)) raid = { ...raid, memo: CONTENT05.memos[0]!.id };
     if (raid.stage === 'build' && !raid.build?.length) raid = { ...raid, stage: 'roll', build: null };
+    if (raid.stage === 'fork' && !raid.fork?.options?.length) raid = { ...raid, stage: 'roll', fork: null };
   }
   const tavern = { ...c.tavern, offers: tavernOffers(c) };
   return { ...c, dungeons, monsters, raid, tavern, lastOutcome: c.lastOutcome ?? null };
