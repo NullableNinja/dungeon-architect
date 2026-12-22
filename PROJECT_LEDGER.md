@@ -929,3 +929,17 @@ Each commit must include at least one new change marker. Include date/time with 
 - Fresh-reviewer findings fixed: C1 auto-equip oscillation (bare-stat scaling + keep-current margin), I1 Gear badge cost (gearBadge + memo), I2 autopilot paused while any drawer is open (drawer-open store), I3 raid board gets the flexible space, M6/M1 re-graded Important and fixed (double-tap chest purchase; supervisor promotion collects waiting income at the old rate first). Deferred minors M2–M5, M7, M8 and the auto-equip Undo recorded in the plan ledger.
 - Evidence: C1 and I1 tests RED→GREEN; suite 37 files / 410 tests; browser 360×640: auto-roll holds at turn 0 with a drawer open and resumes after; board 47% of viewport; zero page errors. [Work log](worklogs/claude/20261222-claude-v06-review-fixes-001.md).
 - Next: Publish v0.6.0.
+
+<!-- change: 20261222-claude-v051-publish-001 -->
+### 20261222-claude-v051-publish-001 — Publish v0.5.1 Raid Board to GitHub Pages
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch gh-pages (authorized Pages publish).
+- Static build of source ecc8122a2ae106d89880107b829f81b950923980 (tree 12f5a82e60d75a56865c5ebd4ccbaaea15597aaa) from a clean detached worktree: npm ci, build, 338/338 tests. Previous deployment dfa3bae.
+- Evidence: [work log](worklogs/claude/20261222-claude-v051-publish-001.md); live verification follows in the source branch.
+- Next: verify the live bundle and a phone-sized playthrough.
+
+<!-- change: 20261222-claude-v060-version-001 -->
+### 20261222-claude-v060-version-001 — chore: version 0.6.0; carry the v0.5.1 publish entry into the source ledger
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Version 0.6.0 (Corporate Hell presentation, navigation, dungeon home, onboarding, Forge & Treasury, supervisors, auto-equip). The gh-pages-only ledger entry 20261222-claude-v051-publish-001 and its work log are copied into the source branch so the Pages publish keeps full history.
+- Evidence: Ledger guard on staged changes. [Work log](worklogs/claude/20261222-claude-v060-version-001.md).
+- Next: Clean-worktree build/test and publish to Pages.
