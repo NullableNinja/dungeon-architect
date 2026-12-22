@@ -89,6 +89,48 @@
       "frameHeight": 256,
       "entryCount": 16,
       "transparent": true
+    },
+    {
+      "id": "gear_trinket_01",
+      "file": "gear_trinket_01.webp",
+      "batch": 3,
+      "roadmapBatch": 6,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "gear_trinket_02",
+      "file": "gear_trinket_02.webp",
+      "batch": 3,
+      "roadmapBatch": 6,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "gear_trinket_03",
+      "file": "gear_trinket_03.webp",
+      "batch": 3,
+      "roadmapBatch": 6,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
     }
   ],
   "entries": [
@@ -2096,6 +2138,1014 @@
       "family": "suit",
       "variant": 3,
       "statProfile": "HP_DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_coin_01",
+      "name": "Copper of Hope",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "coin",
+      "variant": 1,
+      "statProfile": "GOLDFIND",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_mug_01",
+      "name": "Breakroom Mug",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "mug",
+      "variant": 1,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_hourglass_01",
+      "name": "Hourglass of Waiting",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "hourglass",
+      "variant": 1,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_lanyard_01",
+      "name": "Temporary Pass",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "lanyard",
+      "variant": 1,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_ring_01",
+      "name": "Ring of Agreement",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "ring",
+      "variant": 1,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_amulet_01",
+      "name": "Copper Amulet",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "amulet",
+      "variant": 1,
+      "statProfile": "MAG_RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_stamp_01",
+      "name": "Stamp of Acknowledgment",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "stamp",
+      "variant": 1,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_abacus_01",
+      "name": "Abacus of Arithmetic",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "abacus",
+      "variant": 1,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_clipboard_01",
+      "name": "Clipboard of Presence",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "clipboard",
+      "variant": 1,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_fan_01",
+      "name": "Personal Climate Fan",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "fan",
+      "variant": 1,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_inkwell_01",
+      "name": "Inkwell of Notes",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "inkwell",
+      "variant": 1,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_cufflinks_01",
+      "name": "Bronze Button Pair",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "cufflinks",
+      "variant": 1,
+      "statProfile": "CRITDMG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_plant_01",
+      "name": "Desk Succulent",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "plant",
+      "variant": 1,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_jar_01",
+      "name": "Jar of Residual Spirit",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "jar",
+      "variant": 1,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_whistle_01",
+      "name": "Whistle of Attention",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "whistle",
+      "variant": 1,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_piggy_bank_01",
+      "name": "Savings Swine",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "piggy_bank",
+      "variant": 1,
+      "statProfile": "GOLDFIND",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_coin_02",
+      "name": "Silver of Reimbursement",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "coin",
+      "variant": 2,
+      "statProfile": "GOLDFIND",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_mug_02",
+      "name": "Mug of Medium Morale",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "mug",
+      "variant": 2,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_hourglass_02",
+      "name": "Hourglass of Grace Periods",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "hourglass",
+      "variant": 2,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_lanyard_02",
+      "name": "Pass of Restricted Access",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "lanyard",
+      "variant": 2,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_ring_02",
+      "name": "Signet of Verification",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "ring",
+      "variant": 2,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_amulet_02",
+      "name": "Amulet of Risk Transfer",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "amulet",
+      "variant": 2,
+      "statProfile": "MAG_RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_stamp_02",
+      "name": "Stamp of Second Review",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "stamp",
+      "variant": 2,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_abacus_02",
+      "name": "Abacus of Discrepancy",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "abacus",
+      "variant": 2,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_clipboard_02",
+      "name": "Clipboard of Escalation",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "clipboard",
+      "variant": 2,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_fan_02",
+      "name": "Fan of Internal Affairs",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "fan",
+      "variant": 2,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_inkwell_02",
+      "name": "Inkwell of Amendments",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "inkwell",
+      "variant": 2,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_cufflinks_02",
+      "name": "Cufflinks of Confidentiality",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "cufflinks",
+      "variant": 2,
+      "statProfile": "CRITDMG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_plant_02",
+      "name": "Cactus of Boundaries",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "plant",
+      "variant": 2,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_jar_02",
+      "name": "Jar of Departed Talent",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "jar",
+      "variant": 2,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_whistle_02",
+      "name": "Whistle of Incident Control",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "whistle",
+      "variant": 2,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_piggy_bank_02",
+      "name": "Piggy of Interest",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "piggy_bank",
+      "variant": 2,
+      "statProfile": "GOLDFIND",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_coin_03",
+      "name": "Coin of the Final Bonus",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "coin",
+      "variant": 3,
+      "statProfile": "GOLDFIND",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_mug_03",
+      "name": "Mug of Executive Resolve",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "mug",
+      "variant": 3,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_hourglass_03",
+      "name": "Hourglass of the Epoch",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "hourglass",
+      "variant": 3,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_lanyard_03",
+      "name": "Credential of All Access",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "lanyard",
+      "variant": 3,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_ring_03",
+      "name": "Ring of Absolute Approval",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "ring",
+      "variant": 3,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_amulet_03",
+      "name": "Amulet of Liability Waiver",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "amulet",
+      "variant": 3,
+      "statProfile": "MAG_RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_stamp_03",
+      "name": "Stamp of Final Approval",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "stamp",
+      "variant": 3,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_abacus_03",
+      "name": "Abacus of Infinite Budget",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "abacus",
+      "variant": 3,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_clipboard_03",
+      "name": "Clipboard of Omniscience",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "clipboard",
+      "variant": 3,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_fan_03",
+      "name": "Fan of the Upper Floors",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "fan",
+      "variant": 3,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_inkwell_03",
+      "name": "Inkwell of Actual Authority",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "inkwell",
+      "variant": 3,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_cufflinks_03",
+      "name": "Cufflinks of Prestige",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "cufflinks",
+      "variant": 3,
+      "statProfile": "CRITDMG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_plant_03",
+      "name": "Bonsai of Strategic Growth",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "plant",
+      "variant": 3,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_jar_03",
+      "name": "Jar of Executive Essence",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "jar",
+      "variant": 3,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_whistle_03",
+      "name": "Whistle of Final Arbitration",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "whistle",
+      "variant": 3,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_piggy_bank_03",
+      "name": "Golden Retirement Pig",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "piggy_bank",
+      "variant": 3,
+      "statProfile": "GOLDFIND",
       "legacyId": null,
       "frames": [
         {

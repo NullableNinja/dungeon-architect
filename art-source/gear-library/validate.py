@@ -67,4 +67,8 @@ batch2={s['id'] for s in sheets.values() if s['batch']==2}
 assert batch2=={'gear_armor_01','gear_armor_02','gear_armor_03'}
 assert len([e for e in entries.values() if e['sheetId'] in batch2])==48
 assert all(f'armor_{family}_{i:02}' in entries for family in f['families']['armor'] for i in (1,2,3))
+batch3={s['id'] for s in sheets.values() if s['batch']==3}
+assert batch3=={'gear_trinket_01','gear_trinket_02','gear_trinket_03'}
+assert len([e for e in entries.values() if e['sheetId'] in batch3])==48
+assert all(f'trinket_{family}_{i:02}' in entries for family in f['families']['trinket'][:16] for i in (1,2,3))
 print(f"PASS: {len(sheets)} sheets; {len(entries)} unique icons; {len(catalog)} catalogue rows; {len(f['legacyItems'])} legacy gear IDs mapped; {dict(Counter(e['slot'] for e in entries.values()))}")

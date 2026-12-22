@@ -1140,3 +1140,15 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261222-codex-pr15-ledger-order-001 — reconcile ledger for ordered art review
 - Date: 2026-12-22 (America/Chicago). PR #15 on `codex/art-gear-library-batch-2`. Integrated its review predecessor `codex/art-gear-library-batch-1` at `159daf48abde` and retained both ledger histories.
 - Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr15-ledger-order-001.md).
+
+<!-- change: 20261222-codex-art-gear-library-batch3-001 -->
+### 20261222-codex-art-gear-library-batch3-001 — art: 48 trinket illustrations and catalogue rows
+- Date: 2026-12-22 (America/Chicago); actor: ChatGPT / Codex; branch codex/art-gear-library-batch-3; roadmap batch 6.
+- [x] 48 new trinket icons (16 defined families × 3 variants), 3 transparent atlas sheets and complete catalogue rows. Cumulative gear library now 144 new icons/rows over nine sheets, 48 per slot; 60 original IDs mapped without renaming. [Gallery](art-source/gear-library/README.md), [catalogue](art-source/gear-library/catalog.json).
+- Evidence: gear validator PASS 9 sheets, 144 unique icons/rows, 60 legacy IDs; visual QA and exact frame, alpha, text and ID checks. [Work log](worklogs/codex/20261222-codex-art-gear-library-batch3-001.md).
+- [ ] Claude imports and balances theme-weighted pools, preserves 3 identical-ID merge rule and tests mobile runtime. Stack after armor PR #15. Next roadmap batch 7 (nine basement/crypt/vault boss stages), then trap progression, loot ceremony and portraits.
+
+<!-- change: 20261222-codex-pr16-ledger-order-001 -->
+### 20261222-codex-pr16-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #16 on `codex/art-gear-library-batch-3`. Integrated its review predecessor `codex/art-gear-library-batch-2` at `f62064951164` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr16-ledger-order-001.md).

@@ -21,3 +21,11 @@ Validate from repo root: `python3 art-source/gear-library/validate.py` (Pillow).
 | ![01](gear_armor_01.webp) | ![02](gear_armor_02.webp) | ![03](gear_armor_03.webp) |
 
 Row-major families: helm, hat, hood, vest, coat, robe, cardigan, plate, cloak, boots, gauntlets, shield, apron, crown, goggles, suit.
+
+## Trinket variants (roadmap batch 6)
+
+| 01 — Humble | 02 — Refined | 03 — Grand |
+|---|---|---|
+| ![01](gear_trinket_01.webp) | ![02](gear_trinket_02.webp) | ![03](gear_trinket_03.webp) |
+
+Row-major families: coin, mug, hourglass, lanyard, ring, amulet, stamp, abacus, clipboard, fan, inkwell, cufflinks, plant, jar, whistle, piggy_bank.

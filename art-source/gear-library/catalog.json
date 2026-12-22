@@ -1246,5 +1246,629 @@
       "sheet": "gear_armor_03",
       "cell": 15
     }
+  },
+  {
+    "id": "trinket_coin_01",
+    "name": "Copper of Hope",
+    "slot": "trinket",
+    "family": "coin",
+    "statProfile": "GOLDFIND",
+    "description": "A single worn copper coin.",
+    "flavor": "Your retirement fund begins here.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 0
+    }
+  },
+  {
+    "id": "trinket_mug_01",
+    "name": "Breakroom Mug",
+    "slot": "trinket",
+    "family": "mug",
+    "statProfile": "HP",
+    "description": "A plain pottery coffee mug.",
+    "flavor": "One refill per emergency.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 1
+    }
+  },
+  {
+    "id": "trinket_hourglass_01",
+    "name": "Hourglass of Waiting",
+    "slot": "trinket",
+    "family": "hourglass",
+    "statProfile": "SPD",
+    "description": "A simple wooden hourglass.",
+    "flavor": "The queue is moving, technically.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 2
+    }
+  },
+  {
+    "id": "trinket_lanyard_01",
+    "name": "Temporary Pass",
+    "slot": "trinket",
+    "family": "lanyard",
+    "statProfile": "RES",
+    "description": "A plain burgundy lanyard with blank badge.",
+    "flavor": "Valid until the supervisor notices.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 3
+    }
+  },
+  {
+    "id": "trinket_ring_01",
+    "name": "Ring of Agreement",
+    "slot": "trinket",
+    "family": "ring",
+    "statProfile": "CRIT",
+    "description": "A simple brass band ring.",
+    "flavor": "By wearing it you accept the terms.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 4
+    }
+  },
+  {
+    "id": "trinket_amulet_01",
+    "name": "Copper Amulet",
+    "slot": "trinket",
+    "family": "amulet",
+    "statProfile": "MAG_RES",
+    "description": "A plain copper medallion.",
+    "flavor": "No warranty against curses.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 5
+    }
+  },
+  {
+    "id": "trinket_stamp_01",
+    "name": "Stamp of Acknowledgment",
+    "slot": "trinket",
+    "family": "stamp",
+    "statProfile": "ATK",
+    "description": "A plain wooden rubber stamp.",
+    "flavor": "Received does not mean approved.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 6
+    }
+  },
+  {
+    "id": "trinket_abacus_01",
+    "name": "Abacus of Arithmetic",
+    "slot": "trinket",
+    "family": "abacus",
+    "statProfile": "CRIT",
+    "description": "A simple wooden bead abacus.",
+    "flavor": "Runs without a subscription.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 7
+    }
+  },
+  {
+    "id": "trinket_clipboard_01",
+    "name": "Clipboard of Presence",
+    "slot": "trinket",
+    "family": "clipboard",
+    "statProfile": "DEF",
+    "description": "A plain wood clipboard with blank paper.",
+    "flavor": "Everyone looks busy holding one.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 8
+    }
+  },
+  {
+    "id": "trinket_fan_01",
+    "name": "Personal Climate Fan",
+    "slot": "trinket",
+    "family": "fan",
+    "statProfile": "DODGE",
+    "description": "A small desk fan.",
+    "flavor": "The air is now circulating in circles.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 9
+    }
+  },
+  {
+    "id": "trinket_inkwell_01",
+    "name": "Inkwell of Notes",
+    "slot": "trinket",
+    "family": "inkwell",
+    "statProfile": "MAG",
+    "description": "A plain dark inkwell.",
+    "flavor": "Contains meeting minutes in liquid form.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 10
+    }
+  },
+  {
+    "id": "trinket_cufflinks_01",
+    "name": "Bronze Button Pair",
+    "slot": "trinket",
+    "family": "cufflinks",
+    "statProfile": "CRITDMG",
+    "description": "Simple bronze cufflinks.",
+    "flavor": "Keeps sleeves out of trouble.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 11
+    }
+  },
+  {
+    "id": "trinket_plant_01",
+    "name": "Desk Succulent",
+    "slot": "trinket",
+    "family": "plant",
+    "statProfile": "HP",
+    "description": "A tiny potted succulent.",
+    "flavor": "The staff member with lowest turnover.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 12
+    }
+  },
+  {
+    "id": "trinket_jar_01",
+    "name": "Jar of Residual Spirit",
+    "slot": "trinket",
+    "family": "jar",
+    "statProfile": "MAG",
+    "description": "A sealed glass jar holding a paper soul wisp.",
+    "flavor": "Please do not open in the breakroom.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 13
+    }
+  },
+  {
+    "id": "trinket_whistle_01",
+    "name": "Whistle of Attention",
+    "slot": "trinket",
+    "family": "whistle",
+    "statProfile": "SPD",
+    "description": "A small brass whistle.",
+    "flavor": "Audible confirmation of irritation.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 14
+    }
+  },
+  {
+    "id": "trinket_piggy_bank_01",
+    "name": "Savings Swine",
+    "slot": "trinket",
+    "family": "piggy_bank",
+    "statProfile": "GOLDFIND",
+    "description": "A plain terracotta piggy bank.",
+    "flavor": "Do not feed with credit.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 15
+    }
+  },
+  {
+    "id": "trinket_coin_02",
+    "name": "Silver of Reimbursement",
+    "slot": "trinket",
+    "family": "coin",
+    "statProfile": "GOLDFIND",
+    "description": "An embossed silver coin.",
+    "flavor": "Expenses approved after three moons.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 0
+    }
+  },
+  {
+    "id": "trinket_mug_02",
+    "name": "Mug of Medium Morale",
+    "slot": "trinket",
+    "family": "mug",
+    "statProfile": "HP",
+    "description": "A decorated ceramic coffee mug.",
+    "flavor": "Productivity rises with temperature.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 1
+    }
+  },
+  {
+    "id": "trinket_hourglass_02",
+    "name": "Hourglass of Grace Periods",
+    "slot": "trinket",
+    "family": "hourglass",
+    "statProfile": "SPD",
+    "description": "A polished brass hourglass.",
+    "flavor": "You have exactly this much time.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 2
+    }
+  },
+  {
+    "id": "trinket_lanyard_02",
+    "name": "Pass of Restricted Access",
+    "slot": "trinket",
+    "family": "lanyard",
+    "statProfile": "RES",
+    "description": "A plum lanyard with blank metal badge.",
+    "flavor": "Opens doors and creates new problems.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 3
+    }
+  },
+  {
+    "id": "trinket_ring_02",
+    "name": "Signet of Verification",
+    "slot": "trinket",
+    "family": "ring",
+    "statProfile": "CRIT",
+    "description": "A red gemstone signet ring.",
+    "flavor": "Authentication by dramatic flourish.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 4
+    }
+  },
+  {
+    "id": "trinket_amulet_02",
+    "name": "Amulet of Risk Transfer",
+    "slot": "trinket",
+    "family": "amulet",
+    "statProfile": "MAG_RES",
+    "description": "A decorated silver medallion.",
+    "flavor": "Your risk is now someone else's.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 5
+    }
+  },
+  {
+    "id": "trinket_stamp_02",
+    "name": "Stamp of Second Review",
+    "slot": "trinket",
+    "family": "stamp",
+    "statProfile": "ATK",
+    "description": "A brass-handled rubber stamp.",
+    "flavor": "Review of the review is scheduled.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 6
+    }
+  },
+  {
+    "id": "trinket_abacus_02",
+    "name": "Abacus of Discrepancy",
+    "slot": "trinket",
+    "family": "abacus",
+    "statProfile": "CRIT",
+    "description": "An ornate brass and wood abacus.",
+    "flavor": "One bead is unaccounted for.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 7
+    }
+  },
+  {
+    "id": "trinket_clipboard_02",
+    "name": "Clipboard of Escalation",
+    "slot": "trinket",
+    "family": "clipboard",
+    "statProfile": "DEF",
+    "description": "A reinforced leather clipboard.",
+    "flavor": "Carries complaints to higher floors.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 8
+    }
+  },
+  {
+    "id": "trinket_fan_02",
+    "name": "Fan of Internal Affairs",
+    "slot": "trinket",
+    "family": "fan",
+    "statProfile": "DODGE",
+    "description": "A vintage brass desk fan.",
+    "flavor": "Circulates only approved rumors.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 9
+    }
+  },
+  {
+    "id": "trinket_inkwell_02",
+    "name": "Inkwell of Amendments",
+    "slot": "trinket",
+    "family": "inkwell",
+    "statProfile": "MAG",
+    "description": "A decorative glass and brass inkwell.",
+    "flavor": "Everything is subject to change.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 10
+    }
+  },
+  {
+    "id": "trinket_cufflinks_02",
+    "name": "Cufflinks of Confidentiality",
+    "slot": "trinket",
+    "family": "cufflinks",
+    "statProfile": "CRITDMG",
+    "description": "A pair of fine gold cufflinks.",
+    "flavor": "Your wrists signed the agreement.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 11
+    }
+  },
+  {
+    "id": "trinket_plant_02",
+    "name": "Cactus of Boundaries",
+    "slot": "trinket",
+    "family": "plant",
+    "statProfile": "HP",
+    "description": "A luxuriant little potted cactus.",
+    "flavor": "Nobody schedules it after five.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 12
+    }
+  },
+  {
+    "id": "trinket_jar_02",
+    "name": "Jar of Departed Talent",
+    "slot": "trinket",
+    "family": "jar",
+    "statProfile": "MAG",
+    "description": "A decorative jar containing a blue paper wisp.",
+    "flavor": "Talent retention, technically.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 13
+    }
+  },
+  {
+    "id": "trinket_whistle_02",
+    "name": "Whistle of Incident Control",
+    "slot": "trinket",
+    "family": "whistle",
+    "statProfile": "SPD",
+    "description": "An ornate brass whistle.",
+    "flavor": "One blow for minor chaos. Two for lunch.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 14
+    }
+  },
+  {
+    "id": "trinket_piggy_bank_02",
+    "name": "Piggy of Interest",
+    "slot": "trinket",
+    "family": "piggy_bank",
+    "statProfile": "GOLDFIND",
+    "description": "A painted brass-trimmed piggy bank.",
+    "flavor": "Savings grow when no one is looking.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 15
+    }
+  },
+  {
+    "id": "trinket_coin_03",
+    "name": "Coin of the Final Bonus",
+    "slot": "trinket",
+    "family": "coin",
+    "statProfile": "GOLDFIND",
+    "description": "An elaborate embossed golden coin.",
+    "flavor": "A bonus so large it has its own budget.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 0
+    }
+  },
+  {
+    "id": "trinket_mug_03",
+    "name": "Mug of Executive Resolve",
+    "slot": "trinket",
+    "family": "mug",
+    "statProfile": "HP",
+    "description": "A regal gilded coffee mug with crimson handle.",
+    "flavor": "Caffeine is the official corporate strategy.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 1
+    }
+  },
+  {
+    "id": "trinket_hourglass_03",
+    "name": "Hourglass of the Epoch",
+    "slot": "trinket",
+    "family": "hourglass",
+    "statProfile": "SPD",
+    "description": "An ornate astrolabe hourglass.",
+    "flavor": "A lifetime of meetings in one container.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 2
+    }
+  },
+  {
+    "id": "trinket_lanyard_03",
+    "name": "Credential of All Access",
+    "slot": "trinket",
+    "family": "lanyard",
+    "statProfile": "RES",
+    "description": "A scarlet lanyard with a grand golden credential.",
+    "flavor": "Almost all doors. One remains suspicious.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 3
+    }
+  },
+  {
+    "id": "trinket_ring_03",
+    "name": "Ring of Absolute Approval",
+    "slot": "trinket",
+    "family": "ring",
+    "statProfile": "CRIT",
+    "description": "A regal violet gemstone ring.",
+    "flavor": "Approved in perpetuity.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 4
+    }
+  },
+  {
+    "id": "trinket_amulet_03",
+    "name": "Amulet of Liability Waiver",
+    "slot": "trinket",
+    "family": "amulet",
+    "statProfile": "MAG_RES",
+    "description": "An elaborate gothic gold amulet.",
+    "flavor": "All curses are at your own risk.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 5
+    }
+  },
+  {
+    "id": "trinket_stamp_03",
+    "name": "Stamp of Final Approval",
+    "slot": "trinket",
+    "family": "stamp",
+    "statProfile": "ATK",
+    "description": "A gold and black executive rubber stamp.",
+    "flavor": "There will be no further meetings.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 6
+    }
+  },
+  {
+    "id": "trinket_abacus_03",
+    "name": "Abacus of Infinite Budget",
+    "slot": "trinket",
+    "family": "abacus",
+    "statProfile": "CRIT",
+    "description": "A magnificent art deco abacus.",
+    "flavor": "It counts money we don't have yet.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 7
+    }
+  },
+  {
+    "id": "trinket_clipboard_03",
+    "name": "Clipboard of Omniscience",
+    "slot": "trinket",
+    "family": "clipboard",
+    "statProfile": "DEF",
+    "description": "A lavish gold-clasp black clipboard.",
+    "flavor": "Every mistake is on the list.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 8
+    }
+  },
+  {
+    "id": "trinket_fan_03",
+    "name": "Fan of the Upper Floors",
+    "slot": "trinket",
+    "family": "fan",
+    "statProfile": "DODGE",
+    "description": "An ornate art deco desk fan.",
+    "flavor": "The lower floors are not air-conditioned.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 9
+    }
+  },
+  {
+    "id": "trinket_inkwell_03",
+    "name": "Inkwell of Actual Authority",
+    "slot": "trinket",
+    "family": "inkwell",
+    "statProfile": "MAG",
+    "description": "An exquisite layered plum glass inkwell.",
+    "flavor": "Every drop is legally binding.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 10
+    }
+  },
+  {
+    "id": "trinket_cufflinks_03",
+    "name": "Cufflinks of Prestige",
+    "slot": "trinket",
+    "family": "cufflinks",
+    "statProfile": "CRITDMG",
+    "description": "Lavish gemstone cufflinks.",
+    "flavor": "Even the sleeves have a promotion.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 11
+    }
+  },
+  {
+    "id": "trinket_plant_03",
+    "name": "Bonsai of Strategic Growth",
+    "slot": "trinket",
+    "family": "plant",
+    "statProfile": "HP",
+    "description": "A miniature regal potted bonsai.",
+    "flavor": "Growth was deliberately constrained.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 12
+    }
+  },
+  {
+    "id": "trinket_jar_03",
+    "name": "Jar of Executive Essence",
+    "slot": "trinket",
+    "family": "jar",
+    "statProfile": "MAG",
+    "description": "A gilded cage jar holding a folded purple spirit.",
+    "flavor": "Leadership presence, bottled.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 13
+    }
+  },
+  {
+    "id": "trinket_whistle_03",
+    "name": "Whistle of Final Arbitration",
+    "slot": "trinket",
+    "family": "whistle",
+    "statProfile": "SPD",
+    "description": "An ornate ceremonial gold whistle.",
+    "flavor": "Last word in conveniently portable form.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 14
+    }
+  },
+  {
+    "id": "trinket_piggy_bank_03",
+    "name": "Golden Retirement Pig",
+    "slot": "trinket",
+    "family": "piggy_bank",
+    "statProfile": "GOLDFIND",
+    "description": "A lavish golden piggy bank.",
+    "flavor": "Financial freedom has four little legs.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 15
+    }
   }
 ]

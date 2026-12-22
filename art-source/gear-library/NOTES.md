@@ -7,3 +7,6 @@
 
 - Roadmap batch 5: 48 new armor items (16 families × 3), alpha sheets repacked using transparent gutters. No mechanics; suggested stat profile and original text per icon. Variant number is grandeur, not rarity.
 - Refined armor source contained very faint matte residue; alpha values ≤40 were removed during packing to restore transparent gutters. Some opaque interiors have alpha 250–254; the validator checks transparent outer borders and visible content (max ≥200, alpha>40 bounds) instead of demanding exactly 255 in every cell. Grand suits and cloaks are more elaborate, but still standalone armor icons; no body overlays.
+
+- Roadmap batch 6: 48 new trinket items (16 families × 3), alpha sheets repacked using transparent gutters. No mechanics; suggested stat profile and original text per icon. Variant number is grandeur, not rarity.
+- Humble trinket source had faint low-opacity matte residue; alpha values ≤40 were removed on packing to transparent gutters. All three trinket sheets visually checked after packing. Coins use abstract marks, badges blank, no labels. Jar wisps are folded paper, not combat effects. Total 144 new item icons, 48 per slot; 60 prior gear IDs still preserved.
