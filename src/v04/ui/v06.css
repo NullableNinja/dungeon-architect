@@ -359,3 +359,19 @@ button.v6-chip { cursor: pointer; text-align: right; }
 .v6-home { display: flex; flex-direction: column; }
 .v6-home > .v6-home-plan { flex: 1 1 auto; min-height: 0; }
 .v6-home > :not(.v6-home-plan) { flex: none; }
+
+/* Playtest audit (20261222-claude-playtest-audit-001): the roll bar stays in reach on short phones (the guided raid's
+   coach pushed it below the fold at 360×640), and the three speed buttons fit at 360 px (4× was cut off). */
+.v6-raid-mode .v5-raid-controls { position: sticky; bottom: -16px; z-index: 6; margin: 0 -10px; padding: 6px 10px calc(16px + env(safe-area-inset-bottom)); background: linear-gradient(#0b060700, var(--ink-0) 14px); }
+@media (max-width: 380px) {
+  .v5-raid-controls .v4-speed { gap: 4px; }
+  .v5-raid-controls .v4-speed button { min-width: 38px; padding: 0 4px; }
+}
+/* Playtest audit: the home floor plan scrolls (it was clipped, leaving the mini-boss room and lower rooms untappable). */
+.v5-board-viewport.v61-scroll { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
+.v5-board-viewport.v61-scroll::-webkit-scrollbar { display: none; }
+.v61-scroll-spacer { width: 1px; pointer-events: none; }
+/* Playtest audit: staff-picker portraits were 56 px in a 44 px column and covered the first letters of names. */
+.v5-roster-row .v5-portrait { width: 44px; height: 44px; }
+/* Playtest audit: at 360×640 three build offers pushed "Sign off on this job" below the sheet's fold. */
+.v61-build .v61-signoff { position: sticky; bottom: 0; z-index: 1; box-shadow: 0 -10px 16px #0b0607; }
