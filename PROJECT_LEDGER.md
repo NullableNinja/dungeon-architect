@@ -838,3 +838,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Task 1: engine/equip.ts (itemScore per design §11.3, autoEquip in frontier→other dungeons→break room priority, Heart→mid→mini→rooms), MonsterInstance.keepLoadout, CompanyState.prefs.autoEquip (default on; old saves repaired to on), finishRaid auto-equips looted gear and records outcome.issued; paused during raids.
 - Evidence: tests/v06-equip.test.ts 6/6; full suite 32 files / 344 tests. [Work log](worklogs/claude/20261222-claude-v06-t1-equip-001.md).
 - Next: Task 2: tokens, font, base frame styles.
+
+<!-- change: 20261222-claude-v06-direction-a-001 -->
+### 20261222-claude-v06-direction-a-001 — docs: v0.6 direction A 'Corporate Hell' and dungeon home screen
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy chose mockup A (Disgaea / Hazbin Hotel adult cartoon in corporate paperwork). Design §12 records palette, Anton display type, angular art-deco shapes and the dungeon-as-home screen with a horned OPEN FOR RAIDS button; plan ruling updated; ChatGPT UI-kit request re-tuned to the new palette.
+- Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v06-direction-a-001.md).
+- Next: Task 2 tokens and font.

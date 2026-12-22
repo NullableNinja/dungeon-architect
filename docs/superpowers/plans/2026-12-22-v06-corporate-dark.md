@@ -9,7 +9,9 @@
 - **UI:** a new token stylesheet `v06.css` loaded last replaces the v04/v05 look. Shared primitives (`ui/paper.tsx`: Sheet, Stamp, Ledger, Drawer) carry the paperwork motifs.
 - **Onboarding:** lives in `ui/help/` (handbook content, explainers, coach marks).
 
-**Tech Stack:** React 19, TypeScript 5.9, Vite 8, Vitest 5; `@fontsource/cormorant-garamond` (600 weight, latin subset) for titles.
+**Tech Stack:** React 19, TypeScript 5.9, Vite 8, Vitest 5; `@fontsource/anton` (latin subset) for display titles.
+
+**Ruling (Tommy chose mockup A, design §12):** tokens, type and shapes follow §12 "Corporate Hell"; wherever this plan names §4.1–4.2 values or the serif, §12 wins. Task 7's Portfolio becomes the **home screen** (§12): the current dungeon's floor plan with tap-to-staff/upgrade drawers, a dungeon switcher, chips, and a horned OPEN FOR RAIDS button; the old list becomes "All dungeons".
 
 **Spec:** `docs/superpowers/specs/2026-12-22-v06-corporate-dark-design.md`
 

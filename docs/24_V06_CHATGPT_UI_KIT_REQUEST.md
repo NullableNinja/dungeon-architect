@@ -16,15 +16,15 @@ Claude is restyling the interface to an ink-and-brass "corporate dark fantasy" f
 ````text
 You are the artist and writer for "Dungeon Architect" (repo NullableNinja/dungeon-architect). Read
 docs/superpowers/specs/2026-12-22-v06-corporate-dark-design.md first. The interface is being restyled from a bright
-"kids' game" look into an adult, deadpan corporate dark fantasy: near-black warm ink panels, brass accents, oxblood
-for danger, verdigris for gains, a sharp serif for titles, hairline rules. The joke is that the dungeon is a
+"kids' game" look into an adult cartoon "Corporate Hell" (think Disgaea / Hazbin Hotel): near-black panels, gold
+art-deco frames, crimson and hot-pink accents, bold condensed capitals, sharp angular shapes. The joke is that the dungeon is a
 company and the UI is its paperwork. Your existing papercraft characters stay as-is; this batch is the FRAME around them.
 Work on branch `codex/v06-ui-kit` and touch ONLY art-source/ui-kit/** and src/v04/content/handbook.json. Follow
 AGENTS.md (append one PROJECT_LEDGER.md entry and your own worklogs/codex/<change-id>.md in the same commit).
 
-STYLE FOR THIS BATCH: still layered cut-cardstock papercraft, but in a restrained, premium palette — brass/gold foil
-cardstock (#c8a25a family), aged ivory paper (#e9dfcb), oxblood (#8e2f2b), verdigris (#5e9c86), arcane violet
-(#7f74c9), on transparent backgrounds. Think embossed brass emblems and engraved company seals, not toys. No faces,
+STYLE FOR THIS BATCH: still layered cut-cardstock papercraft, in the Corporate Hell palette — gold foil cardstock
+(#e7b84c), crimson (#b3122e), hot pink (#ff3d8b), mint (#3ecf9a), arcane violet (#9b7bff), cream paper (#f1e3d3),
+on transparent backgrounds. Think art-deco hellfire company seals, horns and filigree, sharp and stylish, not toys. No faces,
 no text in icons, no cute rounding, no candy colours. Readable at 24 px.
 
 ART (WebP or PNG, transparent unless stated):
@@ -35,11 +35,11 @@ A1. art-source/ui-kit/icons_ui.webp — 1024×1024, 4×4 grid of 256 px cells, o
     14 alert (bell), 15 handbook (bound manual).
 A2. art-source/ui-kit/icons_stats.webp — 1024×1024, 4×4: 0 might, 1 grit, 2 hustle, 3 luck, 4 sorcery, 5 hp, 6 attack,
     7 defence, 8 magic, 9 resistance, 10 speed, 11 crit, 12 dodge, 13 card, 14 chest (loot), 15 promotion (laurel).
-A3. art-source/ui-kit/ranks.webp — 1024×1024, 4×4: cells 0–11 are rank insignia 1–12 as brass lapel pins of rising
+A3. art-source/ui-kit/ranks.webp — 1024×1024, 4×4: cells 0–11 are rank insignia 1–12 as gold-and-crimson demonic lapel pins (horns grow grander with rank) of rising
     grandeur (Intern → the top rank in src/v04/content/company.json), cells 12–15 empty.
 A4. art-source/ui-kit/stamps/<id>.webp — 1024×512 each, rubber-stamp impressions with slight ink texture and tilt-ready
-    composition, ONE colour each, transparent background: approved (verdigris), written_off (oxblood), certified
-    (brass), filed (ink grey), confidential (oxblood), past_due (oxblood), promoted (brass), void (ink grey).
+    composition, ONE colour each, transparent background: approved (mint), written_off (crimson), certified
+    (gold), filed (ink grey), confidential (crimson), past_due (crimson), promoted (gold), void (ink grey).
     The stamp text IS required here (the word in caps, e.g. "APPROVED"); keep it legible.
 A5. art-source/ui-kit/textures/ — OPAQUE, seamlessly tileable: paper_aged.webp 512×512 (subtle fibres, no stains),
     paper_ledger.webp 512×512 (faint ruled lines), panel_ink.webp 512×512 (dark leather/linen, very low contrast),

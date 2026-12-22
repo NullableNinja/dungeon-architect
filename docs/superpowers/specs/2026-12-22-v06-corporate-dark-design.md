@@ -175,3 +175,21 @@ Text and tone come from existing ChatGPT content; new interface microcopy is Cla
    - tapping the rank opens the Company tab;
    - the company bar keeps a settings button and gains a "?" button opening the Handbook for the current screen;
    - the Handbook is also listed on the Company tab.
+
+## 12. Direction A — "Corporate Hell" (Tommy, 2026-12-22) — supersedes §4.1–4.2 where they differ
+Tommy chose mockup A: an adult *cartoon* in the spirit of Disgaea and Hazbin Hotel, still told through deadpan corporate paperwork (it's a corporation in Hell).
+- **Palette:**
+  - surfaces: `--ink-0 #0b0607`, `--ink-1 #170a0d`, `--ink-2 #22111a`, `--rule #4a2a30`;
+  - text: `--text #f6e7ea`, `--text-dim #b79aa2`;
+  - accents: `--gold #e7b84c` (lines, frames, currency), `--crimson #b3122e` (primary actions, heroes, danger), `--hot #ff3d8b` (highlights, paths, labels), `--mint #3ecf9a` (gains, healing), `--arcane #9b7bff` (souls, magic);
+  - paper sheets: `--paper #f1e3d3` with crimson ink.
+- **Type:**
+  - display/titles: a bold condensed face, ALL CAPS, with an offset crimson drop shadow *(Claude call: "Anton", OFL, self-hosted latin subset)*;
+  - UI: system sans with tabular numbers;
+  - labels: letter-spaced small caps in hot pink or gold.
+- **Shape:** sharp and angular, with clipped corners on frames, chevron/slanted chips, and gold double-rule art-deco borders; no soft pill shapes. Horned frames for key actions (the PLAY button, the promotion letter).
+- **Home screen** (replaces the Dungeons list as the default view):
+  - The current dungeon's floor plan fills the screen. Tap any minion room, trap or corridor to staff or upgrade it in a drawer; tap a boss room to staff it.
+  - Arrows switch dungeons. "All dungeons" opens the Portfolio list (clears, managers, replays).
+  - Chips show the next party and manager income (collect).
+  - A big horned **OPEN FOR RAIDS** button sits in the middle (bottom third), with the next raid's name under it.
