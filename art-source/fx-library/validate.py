@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Batch 1 art source contract. Requires Pillow."""
+"""fx-library art source contract (batch 1 combat/skill/status effects; batch 2 career effects, doc 29 §7.2).
+Batch 1 is required; batch 2 (fx_career_01) is optional, but once its sheet is in the manifest it must be complete.
+Requires Pillow. Run from the repo root: python3 art-source/fx-library/validate.py"""
 import hashlib
 import json
 from pathlib import Path
@@ -13,17 +15,24 @@ expected={
 'fx_combat_01':['hit_spark','crit_burst','heal_sparkle','shield_bubble','ko_puff','dodge_whoosh'],
 'fx_status_01':['status_burn','status_freeze','status_shock','status_poison','status_bleed','status_weaken']
 }
+batch2={'fx_career_01':['grade_up','rarity_promotion','career_renewal']}
+career=set(batch2['fx_career_01'])
 skills={'throwing_stars','fireball','chain_lightning','ice_shard','poison_cloud','meteor','paper_cut','arcane_memo'}
 statuses={'burn','freeze','shock','poison','bleed'}
 sheets={s['id']:s for s in m['sheets']}; entries=m['entries']
 assert m['schemaVersion']==1 and m['library']=='fx-library'
-assert len(m['sheets'])==5 and set(sheets)==set(expected)
-assert len(entries)==30 and {e['id'] for e in entries}=={i for rows in expected.values() for i in rows}
+has2='fx_career_01' in sheets
+if has2:expected.update(batch2)
+assert len(m['sheets'])==len(expected) and set(sheets)==set(expected)
+assert all(sheets[a].get('batch',1)==1 for a in expected if a not in batch2)
+assert not has2 or sheets['fx_career_01'].get('batch')==2
+assert len(entries)==sum(map(len,expected.values())) and {e['id'] for e in entries}=={i for rows in expected.values() for i in rows}
+assert len({e['id'] for e in entries})==len(entries)
 assert {s['file'] for s in sheets.values()}=={p.name for p in ROOT.glob('*.webp')}
-assert sum(len(e['frames']) for e in entries)==104
+assert sum(len(e['frames']) for e in entries)==104+(12 if has2 else 0)
 used={aid:set() for aid in sheets}
-for s in sheets.values():
-    assert (s['width'],s['height'],s['columns'],s['rows'],s['frameWidth'],s['frameHeight'],s['entryCount'])==(1024,1536,4,6,256,256,6)
+for aid,s in sheets.items():
+    assert (s['width'],s['height'],s['columns'],s['rows'],s['frameWidth'],s['frameHeight'],s['entryCount'])==(1024,1536,4,6,256,256,len(expected[aid]))
 for e in entries:
     aid,row=e['sheetId'],e['row']; eid=e['id']; kind=e['kind']
     assert 0<=row<6 and expected[aid][row]==eid
@@ -32,6 +41,7 @@ for e in entries:
     assert e['skillId'] in skills|{None} and e['statusId'] in statuses|{None}
     assert e['combo'] in {'shatter','chain_jump',None}
     assert e['evolved']==('_evo_' in eid)
+    if eid in career:assert kind=='impact' and e['element']=='magic' and e['skillId'] is None and e['statusId'] is None and e['combo'] is None
     if eid.endswith('_evo_proj'):assert kind=='projectile'
     elif eid.startswith('status_') or eid=='shield_bubble':assert kind=='loop'
     else:assert kind=='impact'
@@ -59,4 +69,5 @@ for aid,s in sheets.items():
         for i in set(range(24))-used[aid]:
             x,y=i%4*256,i//4*256
             assert a.crop((x,y,x+256,y+256)).getextrema()[1]==0
-print('PASS: 5 RGBA 1024×1536 sheets, 30 exact effect IDs, 104 distinct-within-effect padded cells, 16 fully transparent unused cells.')
+n=len(expected);ids=len(entries);cells=sum(len(e['frames']) for e in entries);empty=24*n-cells
+print(f"PASS: {n} RGBA 1024×1536 sheets (batch 1{' + 2' if has2 else ''}), {ids} exact effect IDs, {cells} distinct-within-effect padded cells, {empty} fully transparent unused cells.")

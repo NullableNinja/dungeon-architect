@@ -11,6 +11,8 @@ import {
 } from '../engine/audit';
 import type { ItemInstance, MonsterInstance } from '../engine/types';
 import { GearIcon } from './art';
+import { auditStageUrl } from './art05'; // v0.7 art plumbing: audit stages
+import { auditStageOf } from '../engine/text07';
 import { BattleView } from './BattleView';
 import { Ledger, Sheet, Stamp } from './paper';
 import type { Act } from './act';
@@ -114,7 +116,7 @@ function AuditBattle({ company, act, run, speed }: { company: CompanyState; act:
   const done = useCallback(() => act(resolveAuditFloor), [act]);
   return <section className="v7-audit" aria-label="Item Audit battle">
     <p className="v7-floor"><small>{item ? itemName(item) : 'Audit'}{isSeniorFloor(run.floor) ? ' · Senior Auditor' : ''}</small>Floor {run.floor}</p>
-    <BattleView battle={run.battle!} speed={speed} onDone={done} theme="tower" />
+    <BattleView battle={run.battle!} speed={speed} onDone={done} theme="tower" stage={item ? auditStageUrl(auditStageOf(item)) : undefined} />
     <button type="button" className="v7-btn" onClick={done}>Skip to the result</button>
   </section>;
 }

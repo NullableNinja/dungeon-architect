@@ -1,18 +1,18 @@
 import { useState } from 'react';
 import type { CompanyState } from '../engine/company';
-import { CONTENT } from '../engine/content';
 import {
   PAGE_IDS, PAGE_REWARD, SHRED_COPIES, SPECIAL_PAGE, albumPage, claimPageReward, claimablePages, copies, duplicates, pageProgress, shredDuplicates,
   shredValue, specialCards, type AlbumPageId,
 } from '../engine/album';
 import type { ClassId } from '../engine/types';
 import { CharacterSprite } from './art05';
+import { albumPageTitle } from '../engine/text07';
 import { Drawer } from './paper';
 import type { Act } from './act';
 import './v07.css';
 
-const className = (id: ClassId) => CONTENT.adventurers.classes.find(c => c.id === id)?.name ?? id;
-const pageName = (id: AlbumPageId) => (id === SPECIAL_PAGE ? 'Special Cases' : className(id));
+// v0.7 art plumbing: page names come from caseFiles.json, else the class names and 'Special Cases'.
+const pageName = (id: AlbumPageId) => albumPageTitle(id);
 const Gem = () => <i className="v7-glyph v7-gem" aria-hidden="true" />;
 /** Cards filed across every page (one per distinct card). */
 const filedTotal = (c: CompanyState) => PAGE_IDS.reduce((t, id) => t + pageProgress(c, id).owned, 0);

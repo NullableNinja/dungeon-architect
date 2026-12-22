@@ -403,7 +403,7 @@ Facts: a path is chosen once at Associate (level 10); a respec costs gems; renew
 ### 8.2 Text: `src/v04/content/caseFiles.json` (new file)
 ```json
 { "schemaVersion": 1,
-  "pages": [ { "id": "knight", "title": "<≤ 28, e.g. 'Knights of Questionable Repute'>", "subtitle": "<≤ 70>" } ],
+  "pages": [ { "id": "knight", "title": "<≤ 28, e.g. 'Knights of Dubious Repute'>", "subtitle": "<≤ 70>" } ],
   "cards": { "story:1:the-one-man-committee": { "blurb": "<≤ 120: the case file summary>" } },
   "lines": { "pageComplete": ["<≥ 3 × ≤ 90>"], "shred": ["<≥ 3 × ≤ 90: duplicates shredded for gems>"], "filed": ["<≥ 3 × ≤ 60: a new card filed>"] } }
 ```
@@ -555,3 +555,12 @@ What the code needs before each delivery shows in game:
 7. **Investor Buyout has no UI and no investor roster;** this request fixes `investor_01`…`investor_06`.
 8. **Divisions have no engine:** `postal`/`kitchen` and the tiles `sorting`, `dead_letter`, `walk_in` and `grill` are not in `THEME_IDS`/`TILE_IDS`. Adopt or remap them before batch 4 is merged.
 9. **Design-doc mismatches resolved in favour of the code:** the Director names in design §3 (Grumbles the Goblin King…) are the old placeholders; the game uses `dungeons.json` `lordName`. Design §6's "card frame by rarity" has no rarity in code, so frames are by card kind. Resource list D5's "12 icons" are the 9 objective kinds plus 2 state icons. Resource list D8's "24 specialisation names" are now 96 (32 types × 3).
+
+### 14.1 Status: integration plumbing built (change 20261222-claude-v07-art-plumbing-001)
+
+Items 1–6 above are built and tested with every asset missing; item 7 has text loaders only (no ceremony UI), item 8 is resolved (the Divisions engine uses `postal`/`kitchen` and the four tile ids). On each batch merge:
+1. Run every `validate.py` the batch ships, plus `python3 art-source/fx-library/validate.py` (accepts batch 1 alone or batch 1 + a complete `fx_career_01`).
+2. `python3 -I tools/process-v05-art.py` (incremental; `--force` re-encodes everything). It reads `art-source/v05/monster-library` and `art-source/roster-library` for all 32 `MONSTER_IDS`, `art-source/director-library` (to `src/v04/art/v05/directors/<theme>.webp` 1024×512 and `portrait_<theme>.webp` 256), `art-source/company-library` (to `src/v04/art/v05/company/<entryId>.webp`, sized by `kind`) and the fx library (batch-2 effects reach `fx.json`). Read the printed anomalies: they should be none.
+3. Text files in `src/v04/content/` load by themselves (`src/v04/engine/content07.ts` and `text07.ts`); a rejected entry keeps its placeholder and is listed in the dev console and in `TEXT07_SOURCE`. A bad `monsters.json` roster entry now falls back alone instead of rejecting the file.
+4. `npx tsc --noEmit`, `npx vitest run`, `python3 -I tests/test_art_processor.py`; then view the art at 390×844.
+Not wired yet (screens other agents own): biome-library (batch 4 realm kits) processing and display, the Strategy Board and Case Files art (resolvers exist: `companyArtUrl(id)`), the Briefing clipboard and objective icons, investor art and the buyout ceremony, and the Senior Auditor stage tint. Note: the §8.2 example title "Knights of Dubious Repute" is 30 characters, over that field's 28 limit; the loader enforces 28.

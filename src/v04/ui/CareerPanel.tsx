@@ -7,13 +7,17 @@ import {
 import { abbreviate } from '../engine/format';
 import type { MonsterInstance } from '../engine/types';
 import type { Act } from './act';
+import { gradeBadgeUrl } from './art05'; // v0.7 art plumbing: badges, names and career moments
+import { CareerMoments } from './CareerFx';
+import { careerPathName, gradeTitle } from '../engine/text07';
 import './v07.css';
 
-/** Code-drawn grade badge (design §12 art phase A): the grade number in a plaque, the grade name beside it. */
+/** Grade badge: the company-library badge art once it exists (cell capped at 8), else the code-drawn plaque with the grade number. */
 export function GradeBadge({ level, compact = false }: { level: number; compact?: boolean }) {
   const grade = careerGrade(level);
-  return <span className={`v7-grade grade-${Math.min(grade.index, 8)} ${compact ? 'compact' : ''}`} data-grade={grade.index} title={grade.name}>
-    <b aria-hidden="true">{grade.index + 1}</b>{!compact && <span>{grade.name}</span>}
+  const name = gradeTitle(grade.index), art = gradeBadgeUrl(grade.index);
+  return <span className={`v7-grade grade-${Math.min(grade.index, 8)} ${compact ? 'compact' : ''}`} data-grade={grade.index} data-art={art ? 'true' : undefined} title={name}>
+    {art ? <img src={art} alt="" aria-hidden="true" draggable={false} style={{ width: '1.8em', height: '1.8em' }} /> : <b aria-hidden="true">{grade.index + 1}</b>}{!compact && <span>{name}</span>}
   </span>;
 }
 
@@ -40,11 +44,12 @@ export function CareerPanel({ company, monster, act, initialMode = 'idle' }: { c
   const raid = !!company.raid;
   const cost = renewalCost(stars);
   const nextGrade = careerGrade(grade.next);
-  return <section className="v7-career" data-career-panel>
+  return <section className="v7-career" data-career-panel style={{ position: 'relative' }}>
+    <CareerMoments monster={monster} />
     <header className="v7-career-head">
       <GradeBadge level={monster.level} />
       <span className="v7-career-meta">
-        <small>Lv {monster.level} of {cap}{grade.next <= cap ? ` · ${nextGrade.name} at Lv ${grade.next}` : ''}</small>
+        <small>Lv {monster.level} of {cap}{grade.next <= cap ? ` · ${gradeTitle(nextGrade.index)} at Lv ${grade.next}` : ''}</small>
         <small>Grade bonus +{gradeBonusPct(monster.level)}% stats{stars ? ` · Renewal +${RENEWAL_STAR_PCT * stars}%` : ''}</small>
       </span>
       <RenewalStars stars={stars} />
@@ -52,7 +57,7 @@ export function CareerPanel({ company, monster, act, initialMode = 'idle' }: { c
 
     {path ? <div className="v7-career-current" data-career={path.id}>
       <span className="v6-label">Career path</span>
-      <b>{path.name}</b><small>{careerPathText(path)}</small>
+      <b>{careerPathName(monster.type, path.id)}</b><small>{careerPathText(path)}</small>
       <button type="button" className="v4-secondary" onClick={() => setMode(mode === 'respec' ? 'idle' : 'respec')}>{mode === 'respec' ? 'Keep this path' : `Change path · ${RESPEC_GEMS} gems`}</button>
     </div>
       : monster.level >= CAREER_UNLOCK_LEVEL ? <div className="v7-career-choose" data-choose-career>
@@ -60,7 +65,7 @@ export function CareerPanel({ company, monster, act, initialMode = 'idle' }: { c
         <h4>Choose your career path</h4>
         <p className="v4-muted">Pick once; it is free now. Changing later costs {RESPEC_GEMS} gems.</p>
         {paths.map(p => <button type="button" key={p.id} className="v7-path" data-path={p.id} onClick={() => act(c => chooseCareer(c, monster.uid, p.id), 'level')}>
-          <b>{p.name}</b><small>{careerPathText(p)}</small>
+          <b>{careerPathName(monster.type, p.id)}</b><small>{careerPathText(p)}</small>
         </button>)}
       </div>
       : <p className="v4-muted v7-career-locked">Career paths open at Lv {CAREER_UNLOCK_LEVEL} (Associate): {CAREER_UNLOCK_LEVEL - monster.level} to go. {GRADE_BONUS_PCT}% stats for every grade.</p>}
@@ -68,7 +73,7 @@ export function CareerPanel({ company, monster, act, initialMode = 'idle' }: { c
     {path && mode === 'respec' && <div className="v7-career-choose" data-respec>
       {paths.filter(p => p.id !== path.id).map(p => <button type="button" key={p.id} className="v7-path" data-path={p.id} disabled={raid || company.gems < RESPEC_GEMS}
         onClick={() => { act(c => respecCareer(c, monster.uid, p.id), 'level'); setMode('idle'); }}>
-        <b>{p.name}</b><small>{careerPathText(p)}</small><em>{raid ? 'After the raid' : `${RESPEC_GEMS} gems`}</em>
+        <b>{careerPathName(monster.type, p.id)}</b><small>{careerPathText(p)}</small><em>{raid ? 'After the raid' : `${RESPEC_GEMS} gems`}</em>
       </button>)}
     </div>}
 

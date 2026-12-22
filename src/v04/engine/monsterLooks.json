@@ -207,7 +207,31 @@
    "spider_hr_b_10",
    "spider_hr_b_11",
    "spider_hr_b_12"
-  ]
+  ],
+  "hellhound_courier": [],
+  "gargoyle_night_guard": [],
+  "kobold_trap_technician": [],
+  "orc_union_rep": [],
+  "mummy_records_clerk": [],
+  "gremlin_it": [],
+  "cultist_compliance_officer": [],
+  "wisp_consultant": [],
+  "succubus_sales_rep": [],
+  "lich_accountant": [],
+  "minotaur_middle_manager": [],
+  "werewolf_night_lead": [],
+  "banshee_receptionist": [],
+  "plague_doctor": [],
+  "brimstone_golem_doorman": [],
+  "wraith_auditor": [],
+  "fallen_angel_chaplain": [],
+  "beholder_auditor": [],
+  "djinn_concierge": [],
+  "chimera_liaison": [],
+  "hydra_board_member": [],
+  "dragon_cfo": [],
+  "kraken_logistics_chief": [],
+  "archdemon_vp": []
  },
  "staff": [
   {

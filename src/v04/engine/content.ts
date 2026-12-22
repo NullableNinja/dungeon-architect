@@ -200,6 +200,27 @@ export function validateContent(name: string, data: unknown): string[] {
   return errors;
 }
 
+/**
+ * v0.7 roster: monsters.json gains 24 entries (doc 29 §5.4). When the file fails only because of some of those, keep
+ * the file minus the bad roster entries (each falls back to its roster07Text.ts placeholder) instead of rejecting all
+ * 32. Returns the usable list and what was dropped, or null when the common eight themselves are invalid.
+ */
+export function salvageMonsters(data: unknown): { monsters: MonsterText[]; dropped: string[]; problems: string[] } | null {
+  if (!Array.isArray(data)) return null;
+  const common = data.filter(m => (COMMON_MONSTER_IDS as readonly unknown[]).includes((m as MonsterText)?.id));
+  if (validateContent('monsters', common).length) return null;
+  const seen = new Set<string>();
+  const dropped: string[] = [], problems: string[] = [];
+  const extras = data.filter(m => !common.includes(m)).filter(m => {
+    const id = String((m as MonsterText)?.id);
+    const errors = seen.has(id) ? [`monsters has repeated id "${id}"`] : validateContent('monsters', [...common, m]);
+    seen.add(id);
+    if (errors.length) { dropped.push(id); problems.push(...errors); }
+    return errors.length === 0;
+  });
+  return { monsters: [...common, ...extras] as MonsterText[], dropped, problems };
+}
+
 function load(): Content {
   const source: Content['source'] = {};
   const pick = <K extends keyof Omit<Content, 'source'>>(key: K): Omit<Content, 'source'>[K] => {
@@ -207,6 +228,12 @@ function load(): Content {
     if (data !== undefined) {
       const problems = validateContent(key, data);
       if (problems.length === 0) { source[key] = 'chatgpt'; return data as Omit<Content, 'source'>[K]; }
+      const salvaged = key === 'monsters' ? salvageMonsters(data) : null;
+      if (salvaged) {
+        if (import.meta.env?.DEV) console.warn(`[v0.7 content] monsters.json: kept the file, roster entries ${salvaged.dropped.join(', ')} use placeholders:`, salvaged.problems);
+        source[key] = 'chatgpt';
+        return salvaged.monsters as Omit<Content, 'source'>[K];
+      }
       if (import.meta.env?.DEV) console.warn(`[v0.4 content] ${key}.json rejected, using placeholders:`, problems);
     } else if (files[`../content/${key}.json`] !== undefined && import.meta.env?.DEV) console.warn(`[v0.4 content] ${key}.json is not valid JSON, using placeholders.`);
     source[key] = 'placeholder';

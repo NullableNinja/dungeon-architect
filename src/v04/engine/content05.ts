@@ -1,5 +1,5 @@
 import { CONTENT, parseContentFile } from './content';
-import { DIVISION_TILE_TEXT } from './divisionsText'; // v0.7b divisions
+import { divisionTileText } from './content07'; // v0.7b divisions (divisions.json over divisionsText.ts)
 import type { DivisionTileId } from './types'; // v0.7b divisions
 import { CLASS_IDS, MEMO_EFFECTS, SKILL_IDS, STATUS_IDS, THEME_IDS, TILE_IDS, TRAP_IDS, type ClassId, type MemoEffect, type SkillId, type StatusId, type ThemeId, type TileId, type TrapId } from './types';
 
@@ -196,5 +196,5 @@ export const CONTENT05 = load();
 export const themeText = (id: ThemeId) => CONTENT05.dungeons.themes.find(t => t.id === id) ?? PLACEHOLDER05.dungeons.themes.find(t => t.id === id)!;
 export const skillText = (id: SkillId) => CONTENT05.skills.find(s => s.id === id) ?? PLACEHOLDER05.skills.find(s => s.id === id)!;
 export const tileText = (id: TileId) => CONTENT05.board.tiles.find(t => t.id === id) ?? PLACEHOLDER05.board.tiles.find(t => t.id === id)
-  ?? DIVISION_TILE_TEXT[id as DivisionTileId]; // v0.7b divisions: division tiles have their own text
+  ?? divisionTileText(id as DivisionTileId); // v0.7b divisions: division tiles have their own text
 export const trapText = (id: TrapId) => CONTENT05.board.traps.find(t => t.id === id) ?? PLACEHOLDER05.board.traps.find(t => t.id === id)!;

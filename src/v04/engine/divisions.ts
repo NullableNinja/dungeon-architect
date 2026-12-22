@@ -5,6 +5,7 @@ import { BOSS_GATES, DIVISION_TILE_IDS, type DivisionTileId, type TileId } from 
 import type { CompanyState } from './company';
 import type { RaidState } from './raid';
 import { DIVISION_IDS, DIVISION_TEXT, type DivisionId } from './divisionsText';
+import { divisionName } from './content07'; // v0.7 text: divisions.json names over the placeholders
 
 export { DIVISION_IDS, DIVISION_TEXT, type DivisionId };
 
@@ -71,7 +72,7 @@ export function divisionPostOf(c: CompanyState, uid: string): { division: Divisi
 export function divisionTabs(c: CompanyState): { id: DivisionId; name: string; short: string; active: boolean; block: string | null; opened: number; cleared: number }[] {
   return DIVISION_IDS.map(id => {
     const list = divisionDungeons(c, id);
-    return { id, name: DIVISION_TEXT[id].name, short: DIVISION_TEXT[id].short, active: id === activeDivision(c), block: divisionBlock(c, id),
+    return { id, name: divisionName(id), short: DIVISION_TEXT[id].short, active: id === activeDivision(c), block: divisionBlock(c, id),
       opened: list.length, cleared: list.reduce((n, d) => (d.cleared ? Math.max(n, d.n) : n), 0) };
   });
 }
