@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "directors": [
+    {
+      "id": "basement",
+      "title": "Director of Boiler Operations",
+      "bio": "Grundel kept the boiler running through three evacuations. He joined to give his goblins a voice, then sent the board an invoice for the megaphone.",
+      "auraName": "Boiler Pride",
+      "auraFlavor": "Goblins hit harder when the Baron is on shift. They've heard his performance reviews.",
+      "abilityName": "Mob Rule",
+      "abilityFlavor": "A blast from the megaphone speeds up the entire crew. The boiler takes its cue too.",
+      "lines": {
+        "join": ["You cleared my Basement. Good. I want a board seat and the boiler wants a formal apology.", "I'll join. Somebody upstairs ought to recognize the sound of a correctly tightened valve."],
+        "tenure": ["Another Basement cleared. Put a notch in my wrench and another year on my file.", "Two things improve with tenure: my grip and the volume of my objections."],
+        "levelUp": ["Souls in the gauge. That needle hasn't moved this far since the evacuation.", "Give the pilot light a minute. It likes to inspect donations."],
+        "seated": ["Bolt the chair down. I conduct meetings at operating pressure.", "I claim this seat on behalf of everyone who knows which pipe knocks."],
+        "enter": ["You made it past the valves. Now there's me.", "Goblins! Show them what a staffed shift looks like."],
+        "ability": ["On my whistle! Yes, the whole crew!", "Double time! The megaphone says so!"],
+        "ko": ["Someone keep an eye on the pressure.", "My wrench goes on the next shift."]
+      }
+    },
+    {
+      "id": "crypt",
+      "title": "Director of Arrears",
+      "bio": "Morta audited the Crypt's overdue notices for longer than anyone has been alive. A board seat finally gives her access to the executive address book.",
+      "auraName": "Overdue Balance",
+      "auraFlavor": "Burn, poison and bleed bite harder while Morta tracks what is still outstanding.",
+      "abilityName": "Late Fees",
+      "abilityFlavor": "Morta debits every hero's vitality and credits the proceeds straight to herself.",
+      "lines": {
+        "join": ["You cleared the Crypt. I'll take that board seat. I see you've been returning my mail unopened.", "At last, a board seat with room for my ledger. Our next agenda is your outstanding balance."],
+        "tenure": ["Another Crypt cleared. I'll increase my tenure and date it in triplicate.", "My tenure has accrued. I have the receipts and several witnesses of disputed mortality."],
+        "levelUp": ["Souls received. I'll write you a receipt in ink that outlives the paper.", "Those souls have cleared. Levelling me is the only transaction I do promptly."],
+        "seated": ["This chair will do. Fetch a second one for the arrears ledger.", "Have all notices forwarded here. I shall deal with the living first."],
+        "enter": ["Darlings, your grace period expired at the door.", "Names in the ledger, please. I'll take them down myself."],
+        "ability": ["I'll be debiting all of you.", "Please remit the remainder of your vitality."],
+        "ko": ["Kindly mark me as temporarily uncollectable.", "Someone blot the ledger."]
+      }
+    },
+    {
+      "id": "vault",
+      "title": "Chief Treasury Officer",
+      "bio": "Brassmaw can spot an uncounted coin with the lid shut. He joined the board when the Vault cleared and asked if the chair came with a cash drawer.",
+      "auraName": "Healthy Reserves",
+      "auraFlavor": "The raid pot grows under Brassmaw's supervision. He measures it by the mouthful.",
+      "abilityName": "Compound Interest",
+      "abilityFlavor": "Each strike hits harder than the last. Brassmaw recalculates it personally.",
+      "lines": {
+        "join": ["Vault cleared. I'll join the board on condition that its cash drawer opens toward me.", "I counted every coin you brought back. Your request for a treasury director has been approved."],
+        "tenure": ["Another Vault clear. Tenure is up. Please call it appreciation so the abacus understands.", "I marked the new tenure with a brass tally. That's the good brass."],
+        "levelUp": ["Souls in the treasury. They rattle nicely if you close my lid.", "Level purchased. I checked the sum with both hands and several teeth."],
+        "seated": ["This will suit me. Is this chair insured for its contents?", "Place the cash drawer to my right. I prefer an unobstructed bite."],
+        "enter": ["Your valuables will be assessed directly.", "Kindly stand where I can calculate the bite."],
+        "ability": ["The next instalment will be larger.", "That rate compounds. I brought the abacus."],
+        "ko": ["Don't count my teeth as liquid assets.", "Close the lid. My balance is showing."]
+      }
+    },
+    {
+      "id": "sewer",
+      "title": "Director of Wastewater",
+      "bio": "Sludgemire ran Sewer Services from the elegant end of the drain. She joined the board to get a vote on which way the pipes should slope.",
+      "auraName": "Ambient Discharge",
+      "auraFlavor": "Heroes enter every fight poisoned. Her ladyship keeps the water features running.",
+      "abilityName": "Backflow",
+      "abilityFlavor": "Backwash poisons every hero and hits already poisoned heroes twice as hard.",
+      "lines": {
+        "join": ["You cleared my sewers. I'll take a seat upstairs. Tell the board to put something under the chair.", "A board seat at last. I have a motion concerning gravity and the executive washroom."],
+        "tenure": ["Another Sewer Services clear. My tenure improves with age, as does the outflow.", "More tenure. Do ask Facilities to move the high-water mark up a notch."],
+        "levelUp": ["The souls have dissolved beautifully. I should have used the good strainer.", "Excellent. That's a full level's worth of bubbles."],
+        "seated": ["Turn my chair toward the drain. It saves an embarrassing conversation.", "I approve this seat. Have someone test the upholstery against the tide."],
+        "enter": ["Welcome. I hope those boots aren't suede.", "Perfect timing. The water just came back."],
+        "ability": ["Backflow. Kindly keep your mouths shut.", "The return valve is taking questions."],
+        "ko": ["I appear to be seeking a lower level.", "Save the pearls. The rest will settle."]
+      }
+    },
+    {
+      "id": "foundry",
+      "title": "Director of Forge Shifts",
+      "bio": "Clangrift treats the Foundry punch clock as a sacred instrument. Once the Works cleared, he joined the board to find out who kept resetting it.",
+      "auraName": "Harder Tooling",
+      "auraFlavor": "Traps deal more damage with Clangrift on site. He checks their work with a hammer.",
+      "abilityName": "Overtime",
+      "abilityFlavor": "Clangrift calls overtime and the crew deals extra damage until the fight ends.",
+      "lines": {
+        "join": ["Foundry's clear. I'll join the board. Which one of you keeps resetting my punch clock?", "Count me in. I measured the board table and the hammer just fits."],
+        "tenure": ["Another clean Foundry shift. Put the tenure on my timecard.", "More tenure. I can finally make the clock take its own lunch break."],
+        "levelUp": ["Chuck the souls in the furnace. Level up when the steel goes white.", "That's another level in the apron. Have a glove ready for the heat."],
+        "seated": ["Chair's solid. Floor's questionable. I'll fetch my hammer.", "I can work from here. Mount the clock where I can see its face."],
+        "enter": ["Goggles down. We've got work.", "I punch out after the last hero."],
+        "ability": ["Clock says overtime. Swing harder.", "Stay on the clock. This shift is getting heavy."],
+        "ko": ["Clock me out. You're authorized.", "Put the hammer somewhere it can cool."]
+      }
+    },
+    {
+      "id": "tower",
+      "title": "Director of Arcane Process",
+      "bio": "Vellumspark spent years authorizing his own research. He joined the board after the Tower cleared to gain access to a second signature.",
+      "auraName": "Cold Processing",
+      "auraFlavor": "Ice effects freeze more often when Vellumspark holds the paperwork for review.",
+      "abilityName": "Bureaucracy",
+      "abilityFlavor": "Once per fight, one stroke of the rubber stamp freezes every hero pending review.",
+      "lines": {
+        "join": ["You cleared the Tower. I'll join the board. Tell me which of you can provide a second signature.", "My appointment form has cleared. Please countersign the icicle at the foot of the page."],
+        "tenure": ["The Tower cleared again. My tenure has been approved by the only signature that matters. Mine.", "A later clear and a longer tenure. I have appended a page to accommodate my initials."],
+        "levelUp": ["Soul allocation approved. You may defrost the requisition form now.", "I stamped the level request so hard that the copy underneath also got promoted."],
+        "seated": ["I accept this chair pending inspection of its supporting documentation.", "Leave the stamp within reach. It dislikes being delegated."],
+        "enter": ["Take a number. Preferably a low temperature.", "I have reviewed your entry. It is excessive."],
+        "ability": ["All parties frozen pending review.", "One stamp. Everyone hold still."],
+        "ko": ["This hearing will reconvene after the thaw.", "Please stamp the adjournment for me."]
+      }
+    }
+  ]
+}

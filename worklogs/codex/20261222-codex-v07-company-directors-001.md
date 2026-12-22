@@ -1,0 +1,7 @@
+# 20261222-codex-v07-company-directors-001
+
+- Change ID: 20261222-codex-v07-company-directors-001
+- Date: 2026-12-22 (America/Chicago). Tommy requested parallel production. Codex Director art and text owner with coordinator integration. v0.7 Batch 1, D1 scope, from Claude's `claude/focused-ptolemy-0g8hln` at `b41e869fbfdb09be89ed3ea26accad35daabf419`.
+- Scope: `art-source/director-library/` and `src/v04/content/directors.json`. Six existing Lords in distinct right-facing idle/action pairs plus six matching bust portraits. Their theme IDs, Lord names, abilities and existing mechanics are preserved. Dialogue includes all seven event groups, 84 lines total.
+- Source art payload: `directors_01.webp` 296,458 bytes, `directors_02.webp` 336,130 bytes, `portraits.webp` 104,080 bytes, 736,668 bytes total. Six original transparent production sheets were visually reviewed and packed on clean gutters. One preliminary Basement sheet had residual haze and was regenerated. Reviewed the packed cells at 96 px for facing, pair continuity, action readability, and clean silhouettes.
+- `python3 art-source/director-library/validate.py` (Pillow 13.0.0): `PASS: 3 Director atlases; 6 Director IDs and portraits; 18 unique frames; 84 event lines.` Both new JSON files parsed. `npx vitest run tests/v04-content-delivery.test.ts tests/v07-roster.test.ts` passed all 41 tests across two files (Node 24.22.3). Claude owns loader wiring and in-game verification.
