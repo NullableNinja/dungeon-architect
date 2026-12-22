@@ -866,3 +866,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Task 2: src/v04/ui/v06.css loaded last — palette per design §12 (ink, gold, crimson, hot pink, mint, arcane), v0.4/v0.5 variables re-pointed, every card/button/meter/board/battle frame restyled to clipped-corner gold-ruled ink panels with crimson horned primaries; @fontsource/anton latin 400 (18.6 KB woff2) for display caps.
 - Evidence: Full suite green (log t2-full.log); build OK; screenshot of the raid screen reviewed. [Work log](worklogs/claude/20261222-claude-v06-t2-tokens-001.md).
 - Next: Task 3: paperwork primitives (Sheet, Stamp, Ledger, Drawer).
+
+<!-- change: 20261222-claude-v06-t3-paper-001 -->
+### 20261222-claude-v06-t3-paper-001 — feat(v0.6): paperwork primitives (Sheet, Stamp, Ledger, Drawer) and phone Back stack
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Task 3: ui/paper.tsx (Sheet kinds report/statement/memo/order/letter/cv with meta table, Stamp tones, Ledger rows, bottom Drawer with scrim/✕/Escape/Back) and ui/nav.ts (history-armed back stack, useBack hook) per design §13; styles in v06.css.
+- Evidence: tests/v06-ui.test.tsx 5/5; tsc clean. [Work log](worklogs/claude/20261222-claude-v06-t3-paper-001.md).
+- Next: Task 4: app frame and navigation.

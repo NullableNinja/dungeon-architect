@@ -1,0 +1,34 @@
+import { useEffect, type ReactNode } from 'react';
+import { useBack } from './nav';
+
+/** Company paperwork (design §4.4): report, statement, memo, work order, letter, CV. */
+export function Sheet({ kind, title, meta = [], stamp, children, className = '' }: { kind: 'report' | 'statement' | 'memo' | 'order' | 'letter' | 'cv'; title: string; meta?: [string, string][]; stamp?: ReactNode; children?: ReactNode; className?: string }) {
+  return <section className={`v6-sheet ${className}`} data-kind={kind}>
+    <header className="v6-sheet-head"><h3 className="v6-sheet-title">{title}</h3>{stamp}</header>
+    {meta.length > 0 && <dl className="v6-sheet-meta">{meta.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+    <div className="v6-sheet-body">{children}</div>
+  </section>;
+}
+export function Stamp({ text, tone }: { text: string; tone: 'approved' | 'void' | 'pending' | 'certified' }) {
+  return <span className="v6-stamp" data-tone={tone} aria-label={text}>{text}</span>;
+}
+export function Ledger({ rows }: { rows: { label: ReactNode; value: ReactNode; tone?: 'gain' | 'loss' | 'total' }[] }) {
+  return <table className="v6-ledger"><tbody>{rows.map((r, i) => <tr key={i} data-tone={r.tone}><th scope="row">{r.label}</th><td>{r.value}</td></tr>)}</tbody></table>;
+}
+/** Bottom drawer over the current screen; closes on the scrim, the ✕, Escape or the phone's Back. */
+export function Drawer({ open, onClose, title, children, wide = false }: { open: boolean; onClose: () => void; title: ReactNode; children?: ReactNode; wide?: boolean }) {
+  useBack(open, onClose);
+  useEffect(() => {
+    if (!open || typeof window === 'undefined') return;
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [open, onClose]);
+  if (!open) return null;
+  return <div className="v6-drawer-scrim" onClick={onClose}>
+    <div className={`v6-drawer ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined} onClick={e => e.stopPropagation()}>
+      <header className="v6-drawer-head"><span className="v6-drawer-grip" aria-hidden="true" /><h2>{title}</h2><button type="button" className="v6-drawer-x" aria-label="Close" onClick={onClose}>✕</button></header>
+      <div className="v6-drawer-body">{children}</div>
+    </div>
+  </div>;
+}
