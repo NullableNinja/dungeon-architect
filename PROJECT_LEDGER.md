@@ -782,3 +782,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged codex/progression-design-proposal at 12814bb (PR #10): docs/superpowers/specs/2026-12-22-equipment-careers-proposal.md (equipment mastery beyond level 100, affixes, legendary effects, sets, collection, marketplace; employee career grades, specializations and Career Renewal; incremental career art). Draft only; no mechanics implemented. Ledger conflict resolved keeping both sides.
 - Evidence: Docs only; ledger guard passes. [Work log](worklogs/claude/20261222-claude-progression-proposal-merge-001.md).
 - Next: Tommy prioritises which proposal pieces to build (and approves Investor Buyout prestige, design §15).
+
+<!-- change: 20261222-claude-v051-version-001 -->
+### 20261222-claude-v051-version-001 — chore: version 0.5.1
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Version 0.5.1: floor-plan board, Autopilot, pacing cap, fx batch 1, ChatGPT names and quips.
+- Evidence: package.json only. [Work log](worklogs/claude/20261222-claude-v051-version-001.md).
+- Next: Publish to Pages.
