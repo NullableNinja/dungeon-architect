@@ -1,0 +1,49 @@
+import type { CompanyState } from '../engine/company';
+import type { RaidState } from '../engine/raid';
+import { HEAT, PARCELS, divisionTabs, divisionsUnlocked, switchDivision } from '../engine/divisions';
+import type { Act } from './act';
+import './v07b.css';
+
+/**
+ * v0.7b Expansion Divisions (design v0.7 §9). Mount `DivisionSwitcher` at the top of the Home screen; it swaps the
+ * Home dungeon list between Headquarters and the two division branches. Locked tabs say why.
+ */
+export function DivisionSwitcher({ company, act, now }: { company: CompanyState; act: Act; now?: () => number }) {
+  const tabs = divisionTabs(company);
+  return <div className="v7b-switcher" role="tablist" aria-label="Divisions">
+    {tabs.map(t => {
+      const locked = t.id !== 'hq' && !divisionsUnlocked(company);
+      const note = t.active ? (t.opened ? `${t.opened} dungeon${t.opened === 1 ? '' : 's'} open` : 'Open') : t.block ?? (t.opened ? `${t.cleared} cleared` : 'Not opened yet');
+      return <button key={t.id} type="button" role="tab" className="v7b-tab" data-division={t.id} data-locked={locked} aria-selected={t.active}
+        disabled={!t.active && t.block !== null} title={t.block ?? t.name}
+        onClick={() => { if (!t.active) act(c => switchDivision(c, t.id, now ? now() : Date.now())); }}>
+        <b>{t.name}</b>
+        <small>{note}</small>
+      </button>;
+    })}
+  </div>;
+}
+
+/** Raid strip (Purgatory Postal Service): parcels the party still carries and parcels your crew has stolen. */
+export function ParcelCounter({ raid }: { raid: RaidState | null | undefined }) {
+  if (!raid || raid.division !== 'postal') return null;
+  const carried = raid.parcels ?? 0, stolen = raid.parcelsStolen ?? 0, gems = stolen * PARCELS.gemsEach;
+  return <span className="v7b-parcels" title="Parcels: land the party on a Dead Letter Office to steal one" aria-label={`Parcels: ${carried} carried, ${stolen} stolen`}>
+    {Array.from({ length: carried }, (_, i) => <i key={`c${i}`} className="v7b-parcel" aria-hidden="true" />)}
+    {Array.from({ length: stolen }, (_, i) => <i key={`s${i}`} className="v7b-parcel" data-stolen="true" aria-hidden="true" />)}
+    <span>{carried} carried · {stolen} stolen</span>
+    {gems > 0 && <small>+{gems} gem{gems === 1 ? '' : 's'}</small>}
+  </span>;
+}
+
+/** Raid strip (Hell's Kitchen): the heat meter; at 100 every battle starts in Overtime. */
+export function HeatMeter({ raid }: { raid: RaidState | null | undefined }) {
+  if (!raid || raid.division !== 'kitchen') return null;
+  const heat = Math.min(HEAT.max, Math.max(0, raid.heat ?? 0)), full = heat >= HEAT.max;
+  return <span className="v7b-heat" data-overtime={full} role="meter" aria-label="Kitchen heat" aria-valuemin={0} aria-valuemax={HEAT.max} aria-valuenow={heat}>
+    <span>Heat</span>
+    <span className="v7b-heat-bar"><i style={{ width: `${(heat / HEAT.max) * 100}%` }} /></span>
+    <span>{heat}/{HEAT.max}</span>
+    {full ? <small>Overtime from the first swing</small> : <small>+{HEAT.perTurn} a turn</small>}
+  </span>;
+}

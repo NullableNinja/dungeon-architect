@@ -12,6 +12,7 @@ import type { BossGate, SkillId } from '../engine/types';
 import { BattleView } from './BattleView';
 import { Drawer, Sheet, Stamp, useAnyDrawerOpen } from './paper';
 import { Coach } from './help/Coach';
+import { HeatMeter, ParcelCounter } from './Divisions';
 import { Explainer, HelpButton } from './help/Help';
 import { explainerDue } from './help/seen';
 import { FloorPlan } from './FloorPlan';
@@ -161,6 +162,8 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   return <div className="v5-raid">
     <div className="v6-raid-top"><button type="button" className="v4-secondary v6-hq" onClick={onHQ}>‹ HQ</button><span className="v6-label">{r.info.champion ? 'Champion raid' : r.replay ? 'Replay raid' : `Raid ${r.raidNo}`} · Dungeon {r.dungeon}</span><span className="v6-raid-wallet"><UiIcon name="gold" />{abbreviate(company.gold)} <UiIcon name="soul" />{abbreviate(company.souls)}</span></div>
     <PartyPanel r={r} />
+    <ParcelCounter raid={r} />
+    <HeatMeter raid={r} />
     <AlarmMeter r={r} gates={gates} />
     <div className="v5-board-wrap">
       <p className="v5-here"><b>Here</b> {here ? (here.kind === 'trap' ? trapText(here.trap ?? 'spikes').name : tileText(here.kind).name) : '—'}

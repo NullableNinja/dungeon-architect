@@ -14,6 +14,7 @@ import { repairAlbum, repairAlbumClaimed } from './album';
 import { repairDaily } from './daily';
 import { repairStats } from './lifetime';
 import { repairTalents } from './talents';
+import { repairDivisions } from './divisions'; // v0.7b divisions
 
 export const V04_SAVE_KEY = 'dungeon-architect:v04:company';
 const FORMAT = 'dungeon-architect-v04';
@@ -111,7 +112,7 @@ export function repair(c: CompanyState): CompanyState {
   const directors = repairDirectors(c.directors);
   const chaired = repairChairs(dungeons, directors);
   const fixed = { ...c, monsters, inventory };
-  return {
+  return repairDivisions({ // v0.7b divisions: parked division tracks and division raid fields
     ...c, dungeons: chaired, monsters, inventory, raid, tavern, directors, audit: repairAudit(fixed, c.audit), auditsRun: Math.floor(count(c.auditsRun)), lastOutcome: c.lastOutcome ?? null, prefs: { autoEquip: c.prefs?.autoEquip ?? true },
     bones: count(c.bones), gems: Math.floor(count(c.gems)), gemDust: Math.min(0.999999, count(c.gemDust)),
     chestPity: Math.floor(count(c.chestPity)), chestsOpened: Math.floor(count(c.chestsOpened)),
@@ -121,7 +122,7 @@ export function repair(c: CompanyState): CompanyState {
     stats: repairStats(c.stats, c.counters?.raidsWon),
     contractPity: Math.floor(count(c.contractPity)), mythicPity: Math.floor(count(c.mythicPity)),
     shares: Math.floor(count(c.shares)), buyouts: Math.floor(count(c.buyouts)),
-  };
+  });
 }
 
 export function loadSave(storage: Pick<Storage, 'getItem'>): { status: 'empty' } | { status: 'ok'; company: CompanyState } | { status: 'error'; message: string } {

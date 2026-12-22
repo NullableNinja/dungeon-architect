@@ -104,6 +104,8 @@ export function station(c: CompanyState, n: number, post: Post, uids: string[]):
   for (const uid of uids) { const at = postOf(c, uid); if (at && at.n !== n && busy.includes(at.n)) fail('That monster is defending a raid in progress.'); }
   if (fightHere(c, n)) fail(FIGHT_LOCK);
   let next: CompanyState = { ...c, dungeons: c.dungeons.map(d => withoutMonsters(d, uids)) };
+  // v0.7b divisions: one post across ALL divisions, so the monster also leaves any parked division's track.
+  if (c.divisions) next = { ...next, divisions: Object.fromEntries(Object.entries(c.divisions).map(([id, list]) => [id, list?.map(d => withoutMonsters(d, uids))])) };
   const d = dungeonOf(next, n);
   const placed = post.kind === 'boss' ? { ...d, bosses: { ...d.bosses, [post.gate]: [...uids] } } : { ...d, rooms: { ...d.rooms, [String(post.tile)]: [...uids] } };
   next = replaceDungeon(next, placed);

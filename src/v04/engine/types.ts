@@ -69,7 +69,12 @@ export interface MonsterInstance {
 
 // ---------- v0.5 Raid Board (DEC-038) ----------
 export const TILE_IDS = ['start', 'minion_room', 'trap', 'vault', 'campfire', 'shrine', 'build', 'card_shrine', 'memo', 'corridor'] as const;
-export type TileId = typeof TILE_IDS[number];
+// v0.7b divisions: Expansion Division tiles (design v0.7 §9). Kept out of TILE_IDS so HQ boards, content files and the
+// HQ icon sheet are unchanged; only division boards hold these kinds.
+export const DIVISION_TILE_IDS = ['sorting', 'dead_letter', 'walk_in', 'grill'] as const;
+export type DivisionTileId = typeof DIVISION_TILE_IDS[number];
+// end v0.7b divisions
+export type TileId = typeof TILE_IDS[number] | DivisionTileId;
 export const TRAP_IDS = ['spikes', 'fire_jet', 'ice_floor', 'lightning_rod', 'poison_gas', 'net'] as const;
 export type TrapId = typeof TRAP_IDS[number];
 export const SKILL_IDS = ['throwing_stars', 'fireball', 'chain_lightning', 'ice_shard', 'poison_cloud', 'meteor', 'paper_cut', 'arcane_memo'] as const;

@@ -13,6 +13,7 @@ import { FloorPlan } from './FloorPlan';
 import { ManageDrawer, type ManageTarget } from './ManageDrawer';
 import { Drawer } from './paper';
 import { DailyBriefingCard } from './DailyBriefing';
+import { DivisionSwitcher } from './Divisions';
 import { DirectorChair } from './Directors';
 import { Explainer, OrientationOffer, ScreenExplainer } from './help/Help';
 import { explainerDue } from './help/seen';
@@ -47,6 +48,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const go = (delta: number) => { const t = company.dungeons[index + delta]; if (t) { play('tap'); setN(t.n); onFocus?.(t.n); } };
   return <div className="v6-home">
     <OrientationOffer company={company} act={act} />
+    <DivisionSwitcher company={company} act={act} />
     <Explainer id="managers" company={company} act={act} when={explainerDue(company, 'managers')} />
     <ScreenExplainer screen="home" company={company} act={act} />
     <header className="v6-home-head">
