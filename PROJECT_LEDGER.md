@@ -563,3 +563,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - actions.ts: buy attributes (rank cap, gold), promote (all five at cap), souls fine-tuning (rank 2+), tavern candidates and hiring (rising cost, fills crew slots), lineup by rank slots, XP levels to the rank cap, gear grant/equip/unequip/sell/lock, blacksmith level-up and 3-to-1 merges keeping the highest level (rank 3+, Absurd at rank 9+), shift start/resolve/pick/end with pre-simulated battles (reload-safe, pays once), wave gold/souls/XP, drops with luck-shifted rarity, between-wave healing and KO recovery, floor unlocks. save.ts: versioned v0.4 save under its own key with sanity checks.
 - Evidence: tests/v04-company.test.ts 16/16; full suite green; tsc clean. [Work log](worklogs/claude/20261222-claude-v04-company-001.md).
 - Next: Plan task 4: economy simulator and tuning.
+
+<!-- change: 20261222-claude-v04-economy-001 -->
+### 20261222-claude-v04-economy-001 — feat(v0.4): economy simulator, pacing test and tuning
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- simulate.ts: sensible-player policy (promote, hire, cheapest attribute vs gear level-up, souls, merges, best-in-slot equip, card preference, farm-then-retry). Tuning: core attribute levels and monster levels now compound (4%/3%); attribute base 36, ×1.10 per level, ×2.0 per rank; adventurers ×1.07 per floor; gold ×1.065 per floor; promotion adds a performance-review floor; an action-cap stalemate is now a loss (outlasting exploit). Design updated to match; rulings in the work log.
+- Evidence: tests/v04-economy.test.ts (45 simulated hours, 2 seeds) asserts rank bands; 4-seed 60 h sims: R2 0.43 h, R3 1.22 h, R4 3.2-3.5 h, R5 5.7-6.8 h, R6 9.9-12.5 h, R8 30-35 h; floors ~16 @1h, ~55 @5h, ~66 @10h, ~78 @20h, ~87 @60h. Full suite green; tsc clean. [Work log](worklogs/claude/20261222-claude-v04-economy-001.md).
+- Next: Plan task 5: mobile UI. Known: late floors slow to ~1 per 5 h after hour 40; offline Overtime and businesses (later ranks) are meant to supply that income.

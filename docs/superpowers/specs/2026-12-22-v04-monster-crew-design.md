@@ -59,7 +59,7 @@ Company (attributes → rank) ◀── Blacksmith (gear levels, merges) ◀─�
 - **Targeting:** attacks hit the front-most living enemy unless a role says otherwise. Tanks draw hits (taunt); casters hit the lowest-HP enemy; healers heal the lowest-HP ally.
 - **Damage:** `damage = power × 100 / (100 + defence)`, rounded, minimum 1. Here `power` is ATK for physical attacks or MAG for magic, and `defence` is DEF or RES to match. Crit: chance CRIT%, multiplier `1.5 + CRITDMG%`. Dodge: chance DODGE% to take 0. Fights are tuned to finish in about 6–12 actions per unit, so hits are big and readable, not 1s.
 - **Abilities:** every monster and adventurer class has one special that fires every Nth action (N = 3 by default) from a fixed list of mechanics (section 10).
-- **Bounds:** a battle ends at 120 total actions; if both sides still stand, the adventurers retreat and the crew wins at half reward (shown in the log).
+- **Bounds:** a battle ends at 120 total actions; if both sides still stand, the crew is exhausted and **loses** the wave *(revised 2026-12-22: the economy simulator showed tanky crews clearing any floor by outlasting the cap)*.
 - **Determinism:** seed = shift seed + floor + wave; same inputs give the same event log. The event log drives all animation, as today.
 
 ## 8. Company attributes and ranks
@@ -73,7 +73,7 @@ Company (attributes → rank) ◀── Blacksmith (gear levels, merges) ◀─�
 | **Luck** | CRIT%, GOLD FIND |
 | **Sorcery** | MAG, RES |
 
-- **Core levels cost gold** and add a company-wide percentage to both of their sub-attributes for every monster: for example, Might L adds `+6% × L` to ATK and `+1% × L` to CRIT DMG *(Claude call; tuned by simulator)*.
+- **Core levels cost gold.** Each level **compounds** its scaling sub-attributes for every monster (Might ×1.04 ATK per level; Grit ×1.04 HP and ×1.03 DEF; Hustle ×1.01 SPD; Sorcery ×1.04 MAG and ×1.03 RES), and adds points to crit, crit damage and dodge (+0.25–1 per level) and +3% gold find per Luck level. Compounding keeps level 100 worth as much as level 10 against compounding adventurers *(tuned by simulator)*.
 - **Sub-attribute fine-tuning costs souls**, is permanent, and adds `+2%` per level to that one sub-attribute *(Claude call)*.
 
 ### 8.2 Costs (the "first hit is free" curve)
@@ -82,7 +82,7 @@ Company (attributes → rank) ◀── Blacksmith (gear levels, merges) ◀─�
 - Soul fine-tuning: `round(s0 × 1.15^L)` souls.
 
 ### 8.3 Ranks (corporate ladder)
-- Rank R caps every core at `10 × R` levels. When all five cores reach the cap, the player can file for **Promotion**: a rank-up ceremony, a permanent ×1.15 multiplier to all crew stats, a higher cap, and an unlock.
+- Rank R caps every core at `10 × R` levels. When all five cores reach the cap **and** the player has cleared the rank's **performance review floor** (3, 10, 20, 32, 45, 60, 75, 90, 110, 130, 150), they can file for **Promotion** *(review floor added 2026-12-22 after simulation: it lets floors pace ranks without walling progress)*: a rank-up ceremony, a permanent ×1.15 multiplier to all crew stats, a higher cap, and an unlock.
 - Twelve ranks to start (names written by ChatGPT, section 10.5). Rank unlocks *(Claude call)*:
 
 | Rank | Unlock |
@@ -97,24 +97,24 @@ Company (attributes → rank) ◀── Blacksmith (gear levels, merges) ◀─�
 | 8 | Investor prestige (section 12; locked) |
 | 9–12 | Bigger multipliers, deeper monster level caps, absurd-tier gear |
 
-### 8.4 Pacing targets for the simulator (active play ~30 min/day)
+### 8.4 Pacing targets for the simulator (cumulative active play)
 | Milestone | Target |
 |---|---|
-| Rank 2 | 20–30 minutes |
-| Rank 3 (Blacksmith) | 1–2 hours |
-| Rank 4 | day 2 |
-| Rank 5 | day 4–5 |
-| Rank 6 | week 2 |
-| Rank 8 | week 4–6 |
-| Floor 100 | about month 2 |
+| Rank 2 | 20–40 minutes |
+| Rank 3 (Blacksmith) | 1–2.5 hours |
+| Rank 4 | 3–6 hours |
+| Rank 5 | 6–12 hours |
+| Rank 6 | 12–24 hours |
+| Rank 8 | 30–60 hours |
 
+*(Ruling 2026-12-22: the first draft mixed days and hours, e.g. rank 3 at 1–2 h but rank 4 on "day 2" at 30 min/day, which contradicts itself. Targets are now cumulative active hours; offline income (R4+) will shorten calendar time later.)*
 These are pass/fail checks for a seeded simulator (`tests/v04-economy.test.ts`), using a sensible spending policy. Adventurer party power grows about 7–9% per floor, plus jumps at elite and champion waves; player power must keep pace only if the player keeps spending.
 
 ## 9. Crew, tavern, gear, blacksmith
 
 ### 9.1 Monsters (crew)
 - Hired at the Tavern for gold (cost rises with each hire). The tavern shows 3 candidates, refreshed after each shift (free) *(Claude call)*. Eight monster types in v0.4 (section 10.1), with four unlocking at rank 1 and the rest by rank.
-- Monsters gain **XP** from waves; levels come automatically. The level cap is `20 × rank`. Stats are `base × (1 + 0.09 × (level − 1))`, then the company attribute and rank multipliers, plus gear.
+- Monsters gain **XP** from waves; levels come automatically. The level cap is `20 × rank`. Stats are `base × 1.03^(level − 1)`, then the company attribute and rank multipliers, plus gear.
 - Each monster has **three gear slots**: weapon, armour, trinket.
 
 ### 9.2 Gear

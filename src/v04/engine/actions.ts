@@ -1,7 +1,7 @@
 import { createRng } from '../../engine/rng';
 import { CREW_SLOTS, DROP_RARITY_WEIGHTS, GEAR_MAX_LEVEL, MAX_RANK, MONSTERS, MONSTER_LEVEL_CAP, RARITY_MULT, TUNING, UNLOCKS } from './data';
 import { CONTENT, gearDef } from './content';
-import { attributeCost, canPromote, gearLevelCost, hireCost, rankCap, soulCost } from './economy';
+import { attributeCost, canPromote, gearLevelCost, hireCost, promotionFloor, rankCap, soulCost } from './economy';
 import { companyBonus, monsterStats } from './stats';
 import { simulateBattle, type BattleMods } from './battle';
 import { generateParty, waveKind } from './party';
@@ -22,6 +22,7 @@ export function buyAttribute(c: CompanyState, core: CoreId): CompanyState {
 export function promote(c: CompanyState): CompanyState {
   if (c.rank >= MAX_RANK) fail('Already at the top of the ladder.');
   if (!canPromote(c.attributes, c.rank)) fail('Every core attribute must reach the rank cap first.');
+  if (c.floor.bestCleared < promotionFloor(c.rank)) fail(`Performance review: clear floor ${promotionFloor(c.rank)} first.`);
   return { ...c, rank: c.rank + 1, counters: { ...c.counters, promotions: c.counters.promotions + 1 } };
 }
 export function buySoulLevel(c: CompanyState, sub: SubId): CompanyState {

@@ -98,4 +98,11 @@ describe('crew from the company', () => {
     const buffed = buildCrew(company, [{ type: 'stat_pct', stat: 'atk', value: 50 }], {});
     expect(buffed[0]!.stats.atk).toBeGreaterThan(crew[0]!.stats.atk);
   });
+
+  it('counts a stalemate at the action cap as a loss, so outlasting is not a win', () => {
+    const result = run([unit('crew', 'slime_intern', 0, { atk: 1, hp: 99999 })], [unit('enemy', 'knight', 0, { atk: 1, hp: 99999 })], 'stalemate');
+    expect(result.actions).toBe(120);
+    expect(result.retreat).toBe(true);
+    expect(result.winner).toBe('enemy');
+  });
 });

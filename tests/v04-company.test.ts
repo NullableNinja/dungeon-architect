@@ -4,7 +4,7 @@ import {
   buyAttribute, promote, buySoulLevel, hire, setLineup, equip, unequip, levelItem, mergeItems, toggleLock, sellItem,
   startShift, resolveBattle, pickCard, endShift, xpToNext, grantItem,
 } from '../src/v04/engine/actions';
-import { attributeCost } from '../src/v04/engine/economy';
+import { attributeCost, promotionFloor } from '../src/v04/engine/economy';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import { validateContent, PLACEHOLDER } from '../src/v04/engine/content';
 import { CORES } from '../src/v04/engine/types';
@@ -37,7 +37,8 @@ describe('company attributes and ranks', () => {
     expect(() => buyAttribute(c, 'might')).toThrow(/cap/i);
     expect(() => promote(c)).toThrow();
     for (const core of CORES) while (c.attributes[core] < 10) c = buyAttribute(c, core);
-    c = promote(c);
+    expect(() => promote(c)).toThrow(/floor/i);
+    c = promote({ ...c, floor: { unlocked: promotionFloor(1) + 1, bestCleared: promotionFloor(1) } });
     expect(c.rank).toBe(2);
     expect(c.counters.promotions).toBe(1);
     c = buyAttribute(c, 'might');

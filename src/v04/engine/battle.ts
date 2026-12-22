@@ -159,9 +159,10 @@ export function simulateBattle({ crew, enemies, seed, mods }: { crew: Combatant[
     actions += 1;
   }
   const crewAlive = alive('crew').length > 0, enemiesAlive = alive('enemy').length > 0;
+  // A stalemate at the action cap is a loss: the crew is exhausted (outlasting is not winning).
   const retreat = crewAlive && enemiesAlive;
-  const winner: 'crew' | 'enemy' = crewAlive ? 'crew' : 'enemy';
-  emit('end', retreat ? 'The adventurers give up and retreat. Half pay today.' : winner === 'crew' ? 'Shift saved! The adventurers are out.' : 'Your crew has been cleared out.');
+  const winner: 'crew' | 'enemy' = crewAlive && !enemiesAlive ? 'crew' : 'enemy';
+  emit('end', retreat ? 'Overtime! Your exhausted crew clocks out and the adventurers push through.' : winner === 'crew' ? 'Shift saved! The adventurers are out.' : 'Your crew has been cleared out.');
   return {
     units: units.map(u => ({ id: u.id, side: u.side, name: u.name, kind: u.kind, maxHp: u.maxHp, boss: u.boss, slot: u.slot })),
     events, winner, retreat, actions,

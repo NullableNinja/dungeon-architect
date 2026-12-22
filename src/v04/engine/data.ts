@@ -13,26 +13,29 @@ export const GEAR_MAX_LEVEL = 100;
 export const DROP_RARITY_WEIGHTS: Record<Rarity, number> = { common: 60, uncommon: 25, rare: 10, epic: 4, legendary: 0.9, mythic: 0.1, absurd: 0 };
 
 export const TUNING = {
-  attributeBase: 10, attributeGrowth: 1.1, rankCostStep: 1.6,
+  attributeBase: 36, attributeGrowth: 1.1, rankCostStep: 2,
   soulBase: 3, soulGrowth: 1.15,
   gearBase: 6, gearGrowth: 1.07,
   hireBase: 30, hireGrowth: 1.7, freeHires: 3,
-  monsterLevelGrowth: 0.09, rankStatMult: 1.15,
+  monsterLevelGrowth: 0.03, rankStatMult: 1.15,
   gearLevelGrowth: 0.1, gearPointGrowth: 0.02,
-  enemyFloorGrowth: 1.085, enemyWaveGrowth: 0.03, eliteMult: 1.5, championMult: 2.4,
-  goldPerWave: 10, goldFloorGrowth: 1.09, soulsPerKill: 1,
+  enemyFloorGrowth: 1.07, enemyWaveGrowth: 0.03, eliteMult: 1.5, championMult: 2.4,
+  goldPerWave: 10, goldFloorGrowth: 1.065, soulsPerKill: 1,
   xpPerWave: 12, xpFloorGrowth: 1.08,
   dropChance: 0.35, eliteDropChance: 0.7, waveHealPct: 25, reviveHpPct: 25,
   maxActions: 120, specialEvery: 3,
 };
 
-/** Percentage (or percentage-point for crit/dodge/critdmg) per core level, per sub-attribute. */
+/**
+ * Per core level: scaling stats (atk/hp/def/spd/mag/res) COMPOUND by this percent per level, so late levels stay
+ * meaningful against compounding adventurer growth; crit/critdmg/dodge add points; goldfind adds percent.
+ */
 export const CORE_EFFECTS: Record<CoreId, Partial<Record<SubId, number>>> = {
-  might: { atk: 6, critdmg: 1 },
-  grit: { hp: 6, def: 4 },
-  hustle: { spd: 1.5, dodge: 0.25 },
+  might: { atk: 4, critdmg: 1 },
+  grit: { hp: 4, def: 3 },
+  hustle: { spd: 1, dodge: 0.25 },
   luck: { crit: 0.25, goldfind: 3 },
-  sorcery: { mag: 6, res: 4 },
+  sorcery: { mag: 4, res: 3 },
 };
 /** Souls fine-tuning per level: percent for scaling stats, percentage points for crit/critdmg/dodge. */
 export const SOUL_EFFECT: Record<SubId, number> = { atk: 2, hp: 2, def: 2, mag: 2, res: 2, spd: 1, goldfind: 2, crit: 0.5, critdmg: 1, dodge: 0.3 };

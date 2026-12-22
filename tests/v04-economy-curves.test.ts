@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { attributeCost, canPromote, gearLevelCost, gearStats, hireCost, rankCap, soulCost } from '../src/v04/engine/economy';
+import { attributeCost, canPromote, promotionFloor, gearLevelCost, gearStats, hireCost, rankCap, soulCost } from '../src/v04/engine/economy';
 import { RARITIES, RARITY_MULT, GEAR_MAX_LEVEL } from '../src/v04/engine/data';
 import { monsterStats } from '../src/v04/engine/stats';
 import { abbreviate } from '../src/v04/engine/format';
@@ -23,6 +23,11 @@ describe('cost curves', () => {
     expect(canPromote(full, 1)).toBe(true);
     expect(canPromote({ ...full, luck: 9 }, 1)).toBe(false);
     expect(canPromote(full, 2)).toBe(false);
+  });
+
+  it('asks for a deeper floor at every performance review', () => {
+    for (let rank = 1; rank < 12; rank++) expect(promotionFloor(rank + 1)).toBeGreaterThan(promotionFloor(rank));
+    expect(promotionFloor(1)).toBeGreaterThanOrEqual(2);
   });
 
   it('grows soul, gear and hire costs', () => {
