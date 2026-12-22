@@ -1,12 +1,12 @@
 {
-  "version": "0.5.1",
-  "milestone": "v0.5.1 Raid Board: floor-plan board with branching corridors, Autopilot, capped raid pacing, combat FX batch 1",
+  "version": "0.6.0",
+  "milestone": "v0.6 Corporate Hell: new look and navigation, dungeon home screen, onboarding and Handbook, Forge & Treasury (bones, gems, chests, affixes), supervisors, auto-equip",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "ecc8122a2ae106d89880107b829f81b950923980",
-  "sourceTree": "12f5a82e60d75a56865c5ebd4ccbaaea15597aaa",
-  "automatedTests": { "passed": 338, "total": 338 },
-  "contentSource": "ChatGPT/Codex PRs #7, #8, #9 (fx-library batch 1, names, staff quips)",
+  "sourceCommit": "96638da2ec058280ca33ab7845552e8035789e01",
+  "sourceTree": "a960d72a2ba7d23d243915b9f48a8ecb5c82617d",
+  "automatedTests": { "passed": 410, "total": 410 },
+  "contentSource": "ChatGPT/Codex PRs #7, #8, #9, #10",
   "productionRelease": false,
-  "previousDeployment": "dfa3bae"
+  "previousDeployment": "8dd9ade"
 }

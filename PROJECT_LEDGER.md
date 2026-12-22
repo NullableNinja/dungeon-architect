@@ -790,13 +790,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: package.json only. [Work log](worklogs/claude/20261222-claude-v051-version-001.md).
 - Next: Publish to Pages.
 
-<!-- change: 20261222-claude-v051-publish-001 -->
-### 20261222-claude-v051-publish-001 — Publish v0.5.1 Raid Board to GitHub Pages
-- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch gh-pages (authorized Pages publish).
-- Static build of source ecc8122a2ae106d89880107b829f81b950923980 (tree 12f5a82e60d75a56865c5ebd4ccbaaea15597aaa) from a clean detached worktree: npm ci, build, 338/338 tests. Previous deployment dfa3bae.
-- Evidence: [work log](worklogs/claude/20261222-claude-v051-publish-001.md); live verification follows in the source branch.
-- Next: verify the live bundle and a phone-sized playthrough.
-
 <!-- change: 20261222-claude-v05-publish-001 -->
 ### 20261222-claude-v05-publish-001 — Publish v0.5.0 Raid Board to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch gh-pages (authorized Pages publish).
@@ -810,3 +803,150 @@ Each commit must include at least one new change marker. Include date/time with 
 - The v0.5.1 publish (gh-pages ffbe620) copied the source ledger over the Pages ledger and dropped 20261222-claude-v05-publish-001, which existed only on gh-pages. The guard flagged it but the publish script hid its exit code. The entry and its work log are restored on both branches (gh-pages and the source branch) so later publishes keep them.
 - Evidence: python3 scripts/check_ledger.py --staged passes on both branches. [Work log](worklogs/claude/20261222-claude-ledger-restore-001.md).
 - Next: publish steps now stop on a guard failure (no piping of the guard's output).
+
+<!-- change: 20261222-claude-v051-live-001 -->
+### 20261222-claude-v051-live-001 — docs: record v0.5.1 publish and live verification
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Published v0.5.1 (source ecc8122) to gh-pages as ffbe620, ledger history restored in 8dd9ade.
+- Evidence: Live site served index-B4qJLNry.js ~240 s after push; phone-sized (390×844) Playwright run on the live site: floor plan, visible dice, fork choice, then Auto-continue finished raid 1 (won) and opened raid 2 by itself; zero page errors. [Work log](worklogs/claude/20261222-claude-v051-live-001.md).
+- Next: v0.6 presentation overhaul (corporate dark fantasy), onboarding and auto-equip: design under builder check.
+
+<!-- change: 20261222-claude-v06-design-001 -->
+### 20261222-claude-v06-design-001 — docs: v0.6 corporate dark fantasy presentation, onboarding and auto-equip design
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Design for Tommy's direction: adult, deadpan-corporate presentation (ink/brass/oxblood tokens, serif titles, hairline ledger styling, paperwork motifs), bar + full-bleed + drawers layout, onboarding (guided first raid, per-screen ?, Employee Handbook, one-time explainers, glossary), and auto-equip with pinning and undo. Builder check answered as marked Claude calls (§11).
+- Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v06-design-001.md).
+- Next: Plan and build v0.6.
+
+<!-- change: 20261222-claude-v06-plan-001 -->
+### 20261222-claude-v06-plan-001 — docs: v0.6 corporate dark fantasy implementation plan
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Eight-task plan for the v0.6 design: auto-equip engine, tokens and font, paperwork primitives, app frame, raid screen and paperwork moments, onboarding (Handbook, explainers, guided first raid, glossary), remaining screens with auto-equip UI, review and publish.
+- Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v06-plan-001.md).
+- Next: Execute natively (Tommy prefers autonomous progress).
+
+<!-- change: 20261222-claude-v06-chatgpt-request-001 -->
+### 20261222-claude-v06-chatgpt-request-001 — docs: v0.6 ChatGPT UI-kit and handbook request
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Request for ChatGPT: brass/ink papercraft UI icon set (32 icons), rank insignia, rubber stamps, paper/ink textures with manifest and validator (art-source/ui-kit), and handbook.json (13 handbook pages, 7 coach lines, 5 explainers, 10 glossary terms) with fixed ids for v0.6 onboarding.
+- Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v06-chatgpt-request-001.md).
+- Next: Tommy hands the prompt to ChatGPT; Claude builds v0.6 with placeholders meanwhile.
+
+<!-- change: 20261222-claude-v06-t1-equip-001 -->
+### 20261222-claude-v06-t1-equip-001 — feat(v0.6): auto-equip engine with pinning and post-raid auto-equip
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Task 1: engine/equip.ts (itemScore per design §11.3, autoEquip in frontier→other dungeons→break room priority, Heart→mid→mini→rooms), MonsterInstance.keepLoadout, CompanyState.prefs.autoEquip (default on; old saves repaired to on), finishRaid auto-equips looted gear and records outcome.issued; paused during raids.
+- Evidence: tests/v06-equip.test.ts 6/6; full suite 32 files / 344 tests. [Work log](worklogs/claude/20261222-claude-v06-t1-equip-001.md).
+- Next: Task 2: tokens, font, base frame styles.
+
+<!-- change: 20261222-claude-v06-direction-a-001 -->
+### 20261222-claude-v06-direction-a-001 — docs: v0.6 direction A 'Corporate Hell' and dungeon home screen
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy chose mockup A (Disgaea / Hazbin Hotel adult cartoon in corporate paperwork). Design §12 records palette, Anton display type, angular art-deco shapes and the dungeon-as-home screen with a horned OPEN FOR RAIDS button; plan ruling updated; ChatGPT UI-kit request re-tuned to the new palette.
+- Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v06-direction-a-001.md).
+- Next: Task 2 tokens and font.
+
+<!-- change: 20261222-claude-v06-nav-001 -->
+### 20261222-claude-v06-nav-001 — docs: v0.6 navigation model (tabs, drawers, raid mode, back)
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy flagged rough navigation. Design §13: five tabs (Home, Crew, Gear, Hire, Company) with action badges; secondary views as drawers; raids as full-screen mode with Back to HQ and a return pill; phone back closes drawers / leaves raid mode via history state.
+- Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v06-nav-001.md).
+- Next: Build tokens (Task 2), primitives incl. Drawer (Task 3), then the frame and navigation (Task 4).
+
+<!-- change: 20261222-claude-v06-manage-001 -->
+### 20261222-claude-v06-manage-001 — docs: v0.6 build and restaff during raids; easier staffing drawer
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy: upgrading only between raids is painful, assigning monsters is hard and unavailable monsters clutter the list. Design §14: build/upgrade from the raid board between rolls, restaff mid-raid (not during battles; downed monsters stay down), staffing drawer shows available monsters by default with an opt-in for moving others, greyed downed monsters, power sort and Fill with best available.
+- Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v06-manage-001.md).
+- Next: Implement within Tasks 4, 5 and 7.
+
+<!-- change: 20261222-claude-v06-t2-tokens-001 -->
+### 20261222-claude-v06-t2-tokens-001 — feat(v0.6): Corporate Hell design tokens, Anton display type, angular gold-ruled surfaces
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Task 2: src/v04/ui/v06.css loaded last — palette per design §12 (ink, gold, crimson, hot pink, mint, arcane), v0.4/v0.5 variables re-pointed, every card/button/meter/board/battle frame restyled to clipped-corner gold-ruled ink panels with crimson horned primaries; @fontsource/anton latin 400 (18.6 KB woff2) for display caps.
+- Evidence: Full suite green (log t2-full.log); build OK; screenshot of the raid screen reviewed. [Work log](worklogs/claude/20261222-claude-v06-t2-tokens-001.md).
+- Next: Task 3: paperwork primitives (Sheet, Stamp, Ledger, Drawer).
+
+<!-- change: 20261222-claude-v06-t3-paper-001 -->
+### 20261222-claude-v06-t3-paper-001 — feat(v0.6): paperwork primitives (Sheet, Stamp, Ledger, Drawer) and phone Back stack
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Task 3: ui/paper.tsx (Sheet kinds report/statement/memo/order/letter/cv with meta table, Stamp tones, Ledger rows, bottom Drawer with scrim/✕/Escape/Back) and ui/nav.ts (history-armed back stack, useBack hook) per design §13; styles in v06.css.
+- Evidence: tests/v06-ui.test.tsx 5/5; tsc clean. [Work log](worklogs/claude/20261222-claude-v06-t3-paper-001.md).
+- Next: Task 4: app frame and navigation.
+
+<!-- change: 20261222-claude-v06-t4-frame-001 -->
+### 20261222-claude-v06-t4-frame-001 — feat(v0.6): new app frame — Home/Crew/Gear/Hire/Company tabs with badges, full-screen raid mode, Back to HQ, phone Back
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Task 4 (with design §13 navigation): tabs renamed to Home, Crew, Gear (Blacksmith), Hire (Tavern), Company with action badges (manager income or thin frontier staffing, affordable hire, better unequipped gear, promotion or affordable training); raids run full-screen with their own top strip (‹ HQ, raid label, gold/souls) and no tab bar; HQ shows a 'Raid in progress · Return' pill; a new raid opens raid mode once; rank opens Company; '?' opens the Handbook drawer (placeholder until Task 6); phone Back closes drawers, leaves raid mode or returns Home. Design §15 (auto-merge now, Forge & Treasury in v0.7) and §16 (supervisor levels, manager souls) recorded.
+- Evidence: Full suite 33 files / 349 tests (log t4-full.log); browser: ‹ HQ leaves raid mode, Return re-enters it, phone Back leaves raid mode; zero page errors. [Work log](worklogs/claude/20261222-claude-v06-t4-frame-001.md).
+- Next: Home screen (dungeon floor plan, staffing and build drawers, OPEN FOR RAIDS), then raid screen, onboarding, supervisors, auto-merge.
+
+<!-- change: 20261222-claude-v06-forge-design-001 -->
+### 20261222-claude-v06-forge-design-001 — docs: v0.6 Forge & Treasury design (bones, gems, chests, forge, supervisors)
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy moved Forge & Treasury into v0.6. Design §17: bones from every board action, gems from clears/champions/promotions/managers, Treasury chests (gold Supply Crate, gem Rare and Legendary with pity), Forge (bone upgrades, auto-merge, affixes, reforge, salvage), supervisor levels and manager souls, plus the exact engine/UI contract for parallel work.
+- Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v06-forge-design-001.md).
+- Next: Parallel build: engine agent (Forge & Treasury + supervisors), onboarding agent, then Forge/Treasury UI; Claude builds the home screen, drawers and raid layout and integrates.
+
+<!-- change: 20261222-claude-chatgpt-resource-list-001 -->
+### 20261222-claude-chatgpt-resource-list-001 — docs: master list of everything needed from ChatGPT
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- docs/25_CHATGPT_RESOURCE_LIST.md: merged deliveries, ready-to-send prompts (UI kit + handbook with added forge/treasury ids, biome stages batch 2, tile skins batch 3), v0.6 Forge & Treasury extras (chests, bones/gems icons, forge vignette), and the v0.7 feature needs (Directors, Item Audit, Investor Buyout, Case Files, Daily Shift Briefing, Strategy Board, Expansion Divisions) whose prompt follows with the v0.7 design.
+- Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-chatgpt-resource-list-001.md).
+- Next: Tommy sends B1–B4 (+C) now; v0.7 prompt after the v0.7 design.
+
+<!-- change: 20261222-claude-v07-design-001 -->
+### 20261222-claude-v07-design-001 — docs: v0.7 Company Expansion design (Directors, Item Audits, Investor Buyout, Case Files, Daily Briefing, Strategy Board, Divisions)
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Design for the seven ideas Tommy approved: Directors (theme lords as Director's Chair bosses with auras and abilities, levelled with souls), Item Audits (mastery beyond 100 via auditor floors), Investor Buyout (shares, resets/keeps), Case Files album (216-look Rogues' Gallery + Special Cases, gem rewards), Daily Shift Briefing (3 counter-based objectives), Strategy Board (4×10 soul talent tree), Expansion Divisions (v0.7b). Phased 7a then 7b.
+- Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v07-design-001.md).
+- Next: Build after v0.6 ships, with parallel agents per feature.
+
+<!-- change: 20261222-claude-v07-careers-001 -->
+### 20261222-claude-v07-careers-001 — docs: add employee careers (grades, specialisations, Career Renewal) to v0.7
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy asked about ChatGPT's career proposal (PR #10). v0.7 design §12 adds career grades from level (Intern…Legend), three specialisations per monster type with passives, and optional Career Renewal (personal prestige with permanent stars, kept through buyouts); level caps rise to 25×rank+25×renewals. Resource list gains D8 (badges, promotion effect, career names).
+- Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v07-careers-001.md).
+- Next: Build in v0.7a.
+
+<!-- change: 20261222-claude-v07-roster-001 -->
+### 20261222-claude-v07-roster-001 — docs: v0.7 Expanded Roster — 32 monster types with rarity tiers and an ability kit
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy wants dozens of demon types. v0.7 design §13: types as data plus 12 new reusable specials (charm, raise, regrow, gaze, howl, scream, cleanse, hoard, trapcraft, counter, drain, multi); 24 new types across uncommon/rare/epic tiers by rank and legendary types via gem Hiring Contracts; resource list D9 (144 looks + text).
+- Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v07-roster-001.md).
+- Next: Build in v0.7a.
+
+<!-- change: 20261222-claude-v06-integration-001 -->
+### 20261222-claude-v06-integration-001 — feat(v0.6): dungeon home screen, management drawers, Forge & Treasury, onboarding, Incident Report and Quarterly Statement
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Integrated v0.6. Claude: the dungeon floor plan as the Home screen (tap rooms/traps/corridors/boss rooms to staff or upgrade in drawers, dungeon switcher, All-dungeons portfolio, supervisor drawer with hire/collect/promote, horned OPEN FOR RAIDS), shared FloorPlan component, ManageDrawer with filtered StaffPicker (available first, opt-in moves, downed greyed, Fill with best), build and restaff from the raid board between rolls, Incident Report intro, Quarterly Statement outcome with stamps and ledger, ticker line, party drawer, Crew auto-equip and Keep-my-loadout pin, bones/gems in the wallet, Handbook row with replay orientation. Engine agent: Forge (bone upgrades, affixes, reforge, salvage, auto-merge), Treasury (gold Supply Crate, gem Rare/Legendary chests with pity), bones from board actions, gems (clears, champions, promotions, supervisors), supervisor levels with ×2 milestones and manager souls, mid-raid restaffing rule. Onboarding agent: handbook/coach/explainers/glossary with handbook.json loader. Gear agent: Gear tab (Inventory, Forge, Treasury with chest reveal).
+- Evidence: npm test 37 files / 407 tests; tsc clean; browser 390×844: home, staffing drawer, incident report, raid with coach, gear, treasury, company — zero page errors. 30 h sim (engine agent): first win 0.06 h, dungeon 1 0.78 h, rank 3 3.07 h, dungeon 5 9.0 h, dungeon 10 19.8 h, 18 dungeons by 30 h. [Work log](worklogs/claude/20261222-claude-v06-integration-001.md).
+- Next: Final whole-branch review, fixes, publish v0.6.
+
+<!-- change: 20261222-claude-v06-review-fixes-001 -->
+### 20261222-claude-v06-review-fixes-001 — fix(v0.6): final review — auto-equip settles, cheap gear badge, autopilot pauses under drawers, board flex, chest double-tap, supervisor promote collects first
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Fresh-reviewer findings fixed: C1 auto-equip oscillation (bare-stat scaling + keep-current margin), I1 Gear badge cost (gearBadge + memo), I2 autopilot paused while any drawer is open (drawer-open store), I3 raid board gets the flexible space, M6/M1 re-graded Important and fixed (double-tap chest purchase; supervisor promotion collects waiting income at the old rate first). Deferred minors M2–M5, M7, M8 and the auto-equip Undo recorded in the plan ledger.
+- Evidence: C1 and I1 tests RED→GREEN; suite 37 files / 410 tests; browser 360×640: auto-roll holds at turn 0 with a drawer open and resumes after; board 47% of viewport; zero page errors. [Work log](worklogs/claude/20261222-claude-v06-review-fixes-001.md).
+- Next: Publish v0.6.0.
+
+<!-- change: 20261222-claude-v051-publish-001 -->
+### 20261222-claude-v051-publish-001 — Publish v0.5.1 Raid Board to GitHub Pages
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch gh-pages (authorized Pages publish).
+- Static build of source ecc8122a2ae106d89880107b829f81b950923980 (tree 12f5a82e60d75a56865c5ebd4ccbaaea15597aaa) from a clean detached worktree: npm ci, build, 338/338 tests. Previous deployment dfa3bae.
+- Evidence: [work log](worklogs/claude/20261222-claude-v051-publish-001.md); live verification follows in the source branch.
+- Next: verify the live bundle and a phone-sized playthrough.
+
+<!-- change: 20261222-claude-v060-version-001 -->
+### 20261222-claude-v060-version-001 — chore: version 0.6.0; carry the v0.5.1 publish entry into the source ledger
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Version 0.6.0 (Corporate Hell presentation, navigation, dungeon home, onboarding, Forge & Treasury, supervisors, auto-equip). The gh-pages-only ledger entry 20261222-claude-v051-publish-001 and its work log are copied into the source branch so the Pages publish keeps full history.
+- Evidence: Ledger guard on staged changes. [Work log](worklogs/claude/20261222-claude-v060-version-001.md).
+- Next: Clean-worktree build/test and publish to Pages.
+
+<!-- change: 20261222-claude-v060-publish-001 -->
+### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
+- Static build of source 96638da2ec058280ca33ab7845552e8035789e01 (tree a960d72a2ba7d23d243915b9f48a8ecb5c82617d) from a clean detached worktree: npm ci, build, 410/410 tests. Previous deployment 8dd9ade.
+- Evidence: [work log](worklogs/claude/20261222-claude-v060-publish-001.md); live verification follows in the source branch.
+- Next: verify the live bundle and a phone-sized playthrough.
