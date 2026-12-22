@@ -1,0 +1,71 @@
+{
+ "schemaVersion": 1,
+ "divisions": [
+  {
+   "id": "postal",
+   "name": "Purgatory Post",
+   "description": "Parcels, stamps and eternal queues.",
+   "rule": "Parties carry parcels. Steal them.",
+   "tiles": {
+    "sorting": {
+     "name": "Sorting Machine",
+     "description": "The party is sorted and loses a turn."
+    },
+    "grill": {
+     "name": "x",
+     "description": "y"
+    }
+   },
+   "who": [
+    {
+     "text": "A courier who refuses to sign",
+     "classes": [
+      "rogue"
+     ]
+    }
+   ],
+   "why": [
+    "…to deliver a parcel to the wrong address."
+   ],
+   "memos": [
+    {
+     "id": "lost_parcel",
+     "title": "Lost Parcel",
+     "text": "A parcel has no address.",
+     "choices": [
+      {
+       "label": "Open it",
+       "effect": "gold_gain",
+       "value": 10
+      },
+      {
+       "label": "Return it",
+       "effect": "soul_gain",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "id": "Bad Id",
+     "title": "x",
+     "text": "y",
+     "choices": []
+    }
+   ]
+  },
+  {
+   "id": "kitchen",
+   "name": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+   "description": "d",
+   "rule": "r",
+   "who": [
+    {
+     "text": "Chef",
+     "classes": [
+      "chef"
+     ]
+    }
+   ]
+  }
+ ]
+}

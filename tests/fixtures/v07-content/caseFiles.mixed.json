@@ -1,0 +1,38 @@
+{
+ "schemaVersion": 1,
+ "pages": [
+  {
+   "id": "knight",
+   "title": "Knights of Ill Repute",
+   "subtitle": "Armour, oaths, overdue invoices."
+  },
+  {
+   "id": "special",
+   "title": "Special Cases",
+   "subtitle": "The ones we talk about."
+  },
+  {
+   "id": "wizard",
+   "title": "x",
+   "subtitle": "y"
+  }
+ ],
+ "cards": {
+  "champion:champion_bard": {
+   "blurb": "Played one encore too many."
+  },
+  "champion:nobody": {
+   "blurb": "x"
+  }
+ },
+ "lines": {
+  "filed": [
+   "Filed.",
+   "Another one.",
+   "Into the binder."
+  ],
+  "shred": [
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  ]
+ }
+}

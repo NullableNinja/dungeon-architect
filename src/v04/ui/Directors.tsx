@@ -9,26 +9,27 @@ import {
   type DirectorState,
 } from '../engine/directors';
 import { THEME_IDS, type ThemeId } from '../engine/types';
-import { MonsterSprite, type Pose } from './art05';
+import { DirectorSprite, directorPortraitUrl, type Pose } from './art05';
+import { directorAbilityName } from '../engine/text07'; // v0.7 art plumbing: directors.json names
 import type { Act } from './act';
 import './v07.css';
 
 /**
  * v0.7 Directors (design 2026-12-23 §3): the roster (level, tenure, aura, ability, Level up, Assign) and the
- * Director's Chair for a dungeon's home screen. Directors have no art yet: the theme's monster with a crown.
+ * Director's Chair for a dungeon's home screen. Until the director-library art lands: the theme's monster with a crown.
  */
 const placeName = (c: CompanyState, n: number) => `D${n} · ${dungeonName(n, themeText(dungeonOf(c, n).theme).name)}`;
 
-/** Placeholder Director art: the theme's monster, gold-lit, with a CSS crown. */
+/** Director portrait: the director-library bust once it exists, else the theme's monster, gold-lit, with a CSS crown. */
 export function DirectorPortrait({ id, pose = 'idle', small = false, locked = false }: { id: ThemeId; pose?: Pose; small?: boolean; locked?: boolean }) {
-  return <span className={`v7-portrait ${small ? 'small' : ''}`} data-theme={id} data-locked={locked ? 'true' : undefined} aria-hidden="true">
-    <span className="v7-crown" />
-    <MonsterSprite type={DIRECTORS[id].placeholder} pose={pose} />
+  const art = directorPortraitUrl(id);
+  return <span className={`v7-portrait ${small ? 'small' : ''}`} data-theme={id} data-locked={locked ? 'true' : undefined} data-art={art ? 'true' : undefined} aria-hidden="true">
+    {art ? <img src={art} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }} /> : <DirectorSprite theme={id} pose={pose} />}
   </span>;
 }
 
 /** One-line description of what a Director does, for chairs and pickers. */
-export const directorBlurb = (id: ThemeId) => `${DIRECTORS[id].auraText} · ${DIRECTORS[id].abilityName}`;
+export const directorBlurb = (id: ThemeId) => `${DIRECTORS[id].auraText} · ${directorAbilityName(id)}`;
 
 /** Company tab → Directors: every theme Lord, joined or not. */
 export function DirectorsScreen({ company, act }: { company: CompanyState; act: Act }) {
@@ -69,7 +70,7 @@ function DirectorCard({ company, act, dir }: { company: CompanyState; act: Act; 
           <span className={`v7-tag ${seat ? 'hot' : ''}`}>{seat ? `Sits in D${seat}` : 'Unseated'}</span></div></div></div>
     <dl className="v7-stats">{(['hp', 'atk', 'def', 'spd'] as const).map(k => <div key={k}><dt>{k.toUpperCase()}</dt><dd>{abbreviate(Math.round(stats[k]))}</dd></div>)}</dl>
     <p className="v7-perk"><b>Aura</b> {spec.auraText} (every battle in their dungeon)</p>
-    <p className="v7-perk"><b>{spec.abilityName}</b> {spec.abilityText} (every 3rd action, in the Dungeon Heart)</p>
+    <p className="v7-perk"><b>{directorAbilityName(dir.id)}</b> {spec.abilityText} (every 3rd action, in the Dungeon Heart)</p>
     <div className="v7-row">
       <button type="button" className="v7-btn primary" disabled={!!block} onClick={() => act(c => levelUpDirector(c, dir.id), 'level')}>
         Level up<small>{block ?? `${abbreviate(cost)} souls`}</small></button>

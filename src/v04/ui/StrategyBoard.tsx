@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { abbreviate } from '../engine/format';
 import { BRANCHES, NODES_PER_BRANCH, buyTalent, nextTalentCost, talentsOwned, type Branch } from '../engine/talents';
+import { branchBlurb, branchName, talentTitle } from '../engine/text07'; // v0.7 art plumbing: talents.json names
 import { Drawer } from './paper';
 import type { Act } from './act';
 import './v07.css';
@@ -25,15 +26,15 @@ export function StrategyBoard({ company, act }: { company: CompanyState; act: Ac
 
 function Lane({ branch, company, act, cost }: { branch: Branch; company: CompanyState; act: Act; cost: number }) {
   const owned = company.talents?.[branch.id] ?? 0;
-  return <section className="v7-lane" data-branch={branch.id} aria-label={branch.name}>
-    <h3>{branch.name}</h3>
-    <small>{branch.blurb} {owned}/{NODES_PER_BRANCH}</small>
+  return <section className="v7-lane" data-branch={branch.id} aria-label={branchName(branch.id)}>
+    <h3>{branchName(branch.id)}</h3>
+    <small>{branchBlurb(branch.id)} {owned}/{NODES_PER_BRANCH}</small>
     <ol className="v7-nodes">
       {branch.nodes.map((node, i) => {
         const state = i < owned ? 'owned' : i === owned ? 'next' : 'locked';
-        return <li key={node.title} className="v7-node" data-state={state} data-milestone={!!node.milestone}>
+        return <li key={i} className="v7-node" data-state={state} data-milestone={!!node.milestone}>
           <span>{i + 1}</span>
-          <b>{node.title}</b>
+          <b>{talentTitle(branch.id, i + 1)}</b>
           <small>{node.text}</small>
           {state === 'next' && <button type="button" className="v7-btn" disabled={company.souls < cost} onClick={() => act(c => buyTalent(c, branch.id), 'level')}>
             Approve <Soul /> {abbreviate(cost)}</button>}

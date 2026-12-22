@@ -15,6 +15,7 @@ import { repairDaily } from './daily';
 import { repairStats } from './lifetime';
 import { repairTalents } from './talents';
 import { repairDivisions } from './divisions'; // v0.7b divisions
+import { MONSTER_LOOKS, pickMonsterLook } from './monsterLooks';
 
 export const V04_SAVE_KEY = 'dungeon-architect:v04:company';
 const FORMAT = 'dungeon-architect-v04';
@@ -63,6 +64,17 @@ export function migrateV1(old: V1Company): CompanyState {
   return repair(c);
 }
 
+/**
+ * v0.7 art plumbing (doc 29 §14 item 3): a monster hired before its type had art keeps the bare type id as its look
+ * (pickMonsterLook's fallback). Once the library has looks for that type, it gets a real one at load, picked
+ * deterministically from the company seed and uid (the same key rollIdentity uses), so every reload agrees. Chosen
+ * at load rather than at render so the save, the battle units and every screen show the same look.
+ */
+export function repairLook(seed: string, m: Pick<MonsterInstance, 'type' | 'uid' | 'look'>): string | undefined {
+  if (m.look !== m.type || !(MONSTER_LOOKS[m.type]?.length)) return m.look;
+  return pickMonsterLook(m.type, `${seed}:${m.uid}`);
+}
+
 /** Make a loaded save safe to play: drop references to missing monsters/items/content, never throw. */
 export function repair(c: CompanyState): CompanyState {
   const owned = new Set(c.monsters.map(m => m.uid));
@@ -87,7 +99,8 @@ export function repair(c: CompanyState): CompanyState {
   // Older saves: every employee gets a persistent identity once, keyed by company seed and uid (stable across reloads).
   const monsters = c.monsters.map(m => ({ ...(m.name && m.look && m.personality !== undefined ? {} : rollIdentity(m.type, `${c.seed}:${m.uid}`)), ...m, gear: Object.fromEntries(Object.entries(m.gear ?? {}).filter(([, uid]) => uid && items.has(uid))) }))
     // v0.7 careers: a path must be one of the type's three; renewal stars are whole and non-negative.
-    .map(({ career, renewals, ...m }) => ({ ...m, rarity: monsterRarity(m), ...(careerPath(m.type, career) ? { career } : {}), ...(finite(renewals) && Number.isInteger(renewals) && renewals! > 0 ? { renewals } : {}) }));
+    .map(({ career, renewals, ...m }) => ({ ...m, rarity: monsterRarity(m), ...(careerPath(m.type, career) ? { career } : {}), ...(finite(renewals) && Number.isInteger(renewals) && renewals! > 0 ? { renewals } : {}) }))
+    .map(m => { const look = repairLook(c.seed, m); return look === m.look ? m : { ...m, look }; });
   let raid = c.raid;
   if (raid && !dungeons.some(d => d.n === raid!.dungeon)) raid = null;
   if (raid) {

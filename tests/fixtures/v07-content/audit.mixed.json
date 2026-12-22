@@ -1,0 +1,43 @@
+{
+ "schemaVersion": 1,
+ "stages": [
+  {
+   "id": "weapon",
+   "name": "The Blade Interior",
+   "floorNames": [
+    "Edge 1",
+    "Edge 2",
+    "Edge 3",
+    "Edge 4",
+    "Edge 5",
+    "Edge 6",
+    "Edge 7",
+    "Edge 8",
+    "Edge 9",
+    "Edge 10"
+   ]
+  },
+  {
+   "id": "armor",
+   "name": "Plate",
+   "floorNames": [
+    "Only one"
+   ]
+  }
+ ],
+ "seniorTitles": [
+  "Senior Auditor",
+  "Chief Examiner"
+ ],
+ "lines": {
+  "start": [
+   "Opening the books on {item}."
+  ],
+  "cashOut": [
+   "Kept {mastery} mastery."
+  ],
+  "fallen": [
+   "Fell on {item}."
+  ]
+ }
+}

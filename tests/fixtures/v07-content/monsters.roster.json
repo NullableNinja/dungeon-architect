@@ -1,0 +1,64 @@
+[
+ {
+  "id": "hellhound_courier",
+  "name": "Ember Courier",
+  "description": "Delivers anything, bites everything.",
+  "specialName": "Signed For",
+  "specialFlavor": "Heals for half the damage it bites off. No signature required.",
+  "hireLines": [
+   "Parcel for you.",
+   "Sign here.",
+   "Where to?"
+  ],
+  "barks": {
+   "enter": [
+    "Delivery!",
+    "On time."
+   ],
+   "crit": [
+    "Express!",
+    "Rush job."
+   ],
+   "ko": [
+    "Return to sender.",
+    "Lost in transit."
+   ]
+  }
+ },
+ {
+  "id": "gargoyle_night_guard",
+  "name": "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+  "description": "Too long a name.",
+  "specialName": "Counter",
+  "specialFlavor": "Strikes back.",
+  "hireLines": [
+   "Hm."
+  ],
+  "barks": {
+   "enter": [
+    "Halt."
+   ],
+   "ko": [
+    "Crumble."
+   ]
+  }
+ },
+ {
+  "id": "not_a_monster",
+  "name": "Nobody",
+  "description": "x",
+  "specialName": "x",
+  "specialFlavor": "x",
+  "hireLines": [
+   "x"
+  ],
+  "barks": {
+   "enter": [
+    "x"
+   ],
+   "ko": [
+    "x"
+   ]
+  }
+ }
+]

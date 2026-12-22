@@ -1,0 +1,57 @@
+{
+ "schemaVersion": 1,
+ "grades": [
+  {
+   "index": 0,
+   "title": "New Hire",
+   "line": "Welcome aboard. Sign here."
+  },
+  {
+   "index": 8,
+   "title": "Hall of Fame",
+   "line": "A legend among legends."
+  },
+  {
+   "index": 9,
+   "title": "Nope",
+   "line": "No such grade."
+  }
+ ],
+ "paths": {
+  "goblin_grunt": {
+   "enforcer": {
+    "name": "Floor Enforcer",
+    "flavor": "Hits harder where it counts."
+   },
+   "astronaut": {
+    "name": "x",
+    "flavor": "y"
+   }
+  },
+  "hellhound_courier": {
+   "express": {
+    "name": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+    "flavor": "Too long a name."
+   }
+  },
+  "dragon": {}
+ },
+ "choose": [
+  "Pick a path.",
+  "Choose wisely.",
+  "Your future, your form."
+ ],
+ "promotion": [],
+ "renewal": {
+  "offer": [
+   "Fresh start?",
+   "Renew?",
+   "Sign again?"
+  ],
+  "ceremony": [
+   "Renewed.",
+   "Again!",
+   "Back to one."
+  ]
+ }
+}

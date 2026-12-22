@@ -31,6 +31,8 @@ export function careerGrade(level: number): CareerGrade {
   return { index, name: CAREER_GRADES[index]!.name, next: CAREER_GRADES[index + 1]?.level ?? DISTINCTION_STEP };
 }
 export const gradeBonusPct = (level: number) => GRADE_BONUS_PCT * careerGrade(level).index;
+/** v0.7 art: the badge cell for a grade index (doc 29 §7.1): 0–7 by grade, 8 for every Legendary Distinction. */
+export const gradeBadgeCell = (index: number) => Math.max(0, Math.min(CAREER_GRADES.length, Math.floor(index)));
 
 // ---------- renewal ----------
 export const RENEWAL_STAR_PCT = 10;

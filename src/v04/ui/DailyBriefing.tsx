@@ -3,6 +3,7 @@ import type { CompanyState } from '../engine/company';
 import { CONTENT } from '../engine/content';
 import { DAILY_REWARD, claimObjective, claimableCount, ensureDaily, localDateKey, objectiveDone, objectiveProgress, type DailyObjective, type DailyState } from '../engine/daily';
 import { Drawer } from './paper';
+import { objectiveFlavor } from '../engine/text07'; // v0.7 art plumbing: daily.json flavour subtitles
 import type { Act } from './act';
 import './v07.css';
 
@@ -49,6 +50,7 @@ export function DailyBriefingPanel({ company, act, today }: { company: CompanySt
         const state = daily.claimed[i] ? 'claimed' : ready ? 'ready' : 'open';
         return <li key={o.id} className="v7-objective" data-state={state} data-kind={o.kind}>
           <b>{objectiveText(o)}</b>
+          {objectiveFlavor(o) && <em className="v7-dim">{objectiveFlavor(o)}</em>}
           <div className={`v7-bar ${progress >= o.target ? 'done' : ''}`} role="progressbar" aria-valuemin={0} aria-valuemax={o.target} aria-valuenow={progress}>
             <i style={{ width: `${(100 * progress) / o.target}%` }} /></div>
           <small>{progress}/{o.target} · reward {DAILY_REWARD.perObjective} gems</small>

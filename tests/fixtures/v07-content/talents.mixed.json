@@ -1,0 +1,45 @@
+{
+ "schemaVersion": 1,
+ "branches": [
+  {
+   "id": "operations",
+   "name": "Site Operations",
+   "blurb": "Traps, rooms and concrete.",
+   "nodes": [
+    {
+     "node": 1,
+     "title": "Signed Waiver",
+     "flavor": "Initial here, here and here."
+    },
+    {
+     "node": 11,
+     "title": "Extra",
+     "flavor": "x"
+    },
+    {
+     "node": 2,
+     "title": "SSSSSSSSSSSSSSSSSSSSSSSSS",
+     "flavor": "Too long a title."
+    }
+   ]
+  },
+  {
+   "id": "hr",
+   "name": "HHHHHHHHHHHHHHHHHHHHH",
+   "blurb": "Too long a name.",
+   "nodes": [
+    {
+     "node": 3,
+     "title": "Buddy System",
+     "flavor": "Pair up or else."
+    }
+   ]
+  },
+  {
+   "id": "legal",
+   "name": "Legal",
+   "blurb": "Not a branch.",
+   "nodes": []
+  }
+ ]
+}

@@ -6,12 +6,13 @@ import { skillText } from '../engine/content05';
 import { CLASSES, MONSTERS } from '../engine/data';
 import { SKILL_IDS, type BossGate, type ClassId, type MonsterId, type SkillId, type StatusId } from '../engine/types';
 import { Background, Sprite, UiIcon } from './art';
-import { CharacterSprite, EffectSprite, FxSprite, MonsterSprite, StatusIcon, bossBackgroundUrl } from './art05';
+import { CharacterSprite, DirectorSprite, EffectSprite, FxSprite, MonsterSprite, StatusIcon, bossBackgroundUrl, hasDirectorArt } from './art05';
 import { fxFor } from '../engine/fx';
 import { beatDelay, EFFECT_MS, groupBeats } from './beats';
 import { buzz, play } from './sound';
 // v0.7 directors: the seated Director renders as a crowned placeholder and names its ability.
-import { DIRECTORS, directorOfUnit, isDirectorUnit } from '../engine/directors';
+import { directorOfUnit, isDirectorUnit } from '../engine/directors';
+import { directorAbilityName } from '../engine/text07'; // v0.7 art plumbing: directors.json names
 import './v07.css';
 
 interface Float { key: string; unit: number; text: string; kind: 'damage' | 'crit' | 'heal' | 'miss' | 'status'; status?: StatusId }
@@ -44,7 +45,8 @@ function centre(side: 'crew' | 'enemy', index: number, count: number): { x: numb
 const STATUS_IDS: StatusId[] = ['burn', 'freeze', 'shock', 'poison', 'bleed'];
 const STATUS_TEXT: Record<string, string> = { stun: 'Stunned!', stunned: 'Stunned!', frozen: 'Frozen!', weaken: 'ATK ↓', execute: 'Laid off!', shatter: 'SHATTER!', glacier: 'Glacier!', revive: 'Back up!' };
 
-export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate, evolved }: { battle: BattleResult; speed: number; onDone: () => void; theme?: string; bossGate?: BossGate; evolved?: ReadonlySet<SkillId> }) {
+/** `stage`: optional background URL that overrides the theme and boss stages (Item Audits use their own stages). */
+export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate, evolved, stage }: { battle: BattleResult; speed: number; onDone: () => void; theme?: string; bossGate?: BossGate; evolved?: ReadonlySet<SkillId>; stage?: string }) {
   const beats = useMemo(() => groupBeats(battle.events), [battle]);
   const [beat, setBeat] = useState(0);
   const [floats, setFloats] = useState<Float[]>([]);
@@ -126,7 +128,7 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
   const critTargets = new Set(current?.events.filter(e => e.kind === 'damage' && e.crit).map(e => e.target));
   const healTargets = new Set(current?.events.filter(e => e.kind === 'heal').map(e => e.target));
   const caption = current?.events.find(e => e.kind === 'damage' || e.kind === 'heal' || e.kind === 'ko' || e.kind === 'status')?.text ?? current?.events[0]?.text ?? '';
-  const bossBg = bossGate ? bossBackgroundUrl(bossGate) : undefined;
+  const bossBg = stage ?? (bossGate ? bossBackgroundUrl(bossGate) : undefined);
   const motion = { ['--beat' as string]: `${delay}ms`, ['--fx' as string]: `${EFFECT_MS}ms` } as CSSProperties;
 
   return <section className="v4-battle" aria-label="Auto battle">
@@ -134,16 +136,18 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
       {bossBg ? <img className="v4-bg-img" src={bossBg} alt="" aria-hidden="true" draggable={false} /> : <Background id={`battle_${theme}`} />}
       {battle.units.map((u, i) => {
         const alive = (hp[i] ?? 0) > 0;
+        const lord = u.side === 'crew' ? directorOfUnit(u.id) : null; // v0.7 directors: their own art once it exists
         const acting = actor === u.id;
         const ranged = u.side === 'enemy' ? CLASSES[u.kind as ClassId]?.attack === 'magic' || u.kind === 'ranger' : MONSTERS[u.kind as MonsterId]?.attack === 'magic';
         const classes = ['v4-fighter', `v4-${u.side}`, slot(u.side, u.slot, counts[u.side]).back ? 'v5-back' : 'v5-front', u.boss ? 'v4-boss' : '', isDirectorUnit(u.id) ? 'v7-director' : '', !alive ? 'v4-ko v5-ko' : '', acting ? (ranged ? 'v5-cast' : 'v5-lunge') : '',
           hitTargets.has(u.id) ? (critTargets.has(u.id) ? 'v5-hit v5-crit-hit' : 'v5-hit') : '', healTargets.has(u.id) ? 'v5-healed' : ''].filter(Boolean).join(' ');
         return <div key={u.id} data-fighter={u.id} data-kind={u.kind} className={classes} style={{ ...slotStyle(u.side, u.slot, counts[u.side]), ['--idle-delay' as string]: `${(i * 173) % 900}ms` }}>
           <div key={acting || hitTargets.has(u.id) || healTargets.has(u.id) ? `b${beat}` : 'idle'} className="v4-fighter-body">
-            {isDirectorUnit(u.id) && <span className="v7-crown" aria-hidden="true" />}
+            {isDirectorUnit(u.id) && !(lord && hasDirectorArt(lord)) && <span className="v7-crown" aria-hidden="true" />}
             <div className="v5-breathe">
               {u.side === 'enemy' && u.look
                 ? <CharacterSprite look={u.look} classId={(CLASSES[u.kind as ClassId] ? u.kind : 'knight') as ClassId} pose={acting && alive ? 'action' : 'idle'} />
+                : lord ? <DirectorSprite theme={lord} crown={false} pose={acting && alive ? 'action' : 'idle'} />
                 : u.side === 'crew' ? <MonsterSprite look={u.look} type={u.kind as MonsterId} pose={acting && alive ? 'action' : 'idle'} />
                 : <Sprite kind="adventurer" id={u.kind} />}
             </div>
@@ -184,7 +188,7 @@ function specialName(battle: BattleResult, actorIdx: number, special: string): s
   if (SKILL_IDS.includes(special as SkillId)) return skillText(special as SkillId).name;
   const u = battle.units[actorIdx]!;
   const lord = directorOfUnit(u.id); // v0.7 directors
-  if (lord) return DIRECTORS[lord].abilityName;
+  if (lord) return directorAbilityName(lord);
   if (u.side === 'crew' && MONSTERS[u.kind as MonsterId]) return monsterText(u.kind as MonsterId).specialName;
   if (CLASSES[u.kind as ClassId]) return classText(u.kind as ClassId).specialName;
   return 'Special!';

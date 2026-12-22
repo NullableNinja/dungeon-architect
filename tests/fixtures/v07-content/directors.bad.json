@@ -1,0 +1,214 @@
+{
+ "schemaVersion": 1,
+ "directors": [
+  {
+   "id": "basement",
+   "title": "Director of Boilers",
+   "bio": "Joined the board after the Boilers audit went sideways.",
+   "auraName": "Boilers Aura",
+   "auraFlavor": "Everyone on shift feels management watching.",
+   "abilityName": "Boilers Memo",
+   "abilityFlavor": "Policy, enforced immediately.",
+   "lines": {
+    "join": [
+     "I accept the seat 1.",
+     "I accept the seat 2."
+    ],
+    "tenure": [
+     "Another term 1.",
+     "Another term 2."
+    ],
+    "levelUp": [
+     "Raise approved 1.",
+     "Raise approved 2."
+    ],
+    "seated": [
+     "This chair will do 1.",
+     "This chair will do 2."
+    ],
+    "enter": [
+     "Meeting starts now 1.",
+     "Meeting starts now 2."
+    ],
+    "ability": [
+     "Per policy 1.",
+     "Per policy 2."
+    ],
+    "ko": [
+     "Adjourned 1.",
+     "Adjourned 2."
+    ]
+   }
+  },
+  {
+   "id": "crypt",
+   "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+   "bio": "Joined the board after the Ledgers audit went sideways.",
+   "auraName": "Ledgers Aura",
+   "auraFlavor": "Everyone on shift feels management watching.",
+   "abilityName": "Ledgers Memo",
+   "abilityFlavor": "Policy, enforced immediately.",
+   "lines": {
+    "join": [
+     "I accept the seat 1.",
+     "I accept the seat 2."
+    ],
+    "tenure": [
+     "Another term 1.",
+     "Another term 2."
+    ],
+    "levelUp": [
+     "Raise approved 1.",
+     "Raise approved 2."
+    ],
+    "seated": [
+     "This chair will do 1.",
+     "This chair will do 2."
+    ],
+    "enter": [
+     "Meeting starts now 1.",
+     "Meeting starts now 2."
+    ],
+    "ability": [
+     "Per policy 1.",
+     "Per policy 2."
+    ],
+    "ko": [
+     "Adjourned 1.",
+     "Adjourned 2."
+    ]
+   }
+  },
+  {
+   "id": "attic",
+   "title": "Director of Attics",
+   "bio": "Joined the board after the Attics audit went sideways.",
+   "auraName": "Attics Aura",
+   "auraFlavor": "Everyone on shift feels management watching.",
+   "abilityName": "Attics Memo",
+   "abilityFlavor": "Policy, enforced immediately.",
+   "lines": {
+    "join": [
+     "I accept the seat 1.",
+     "I accept the seat 2."
+    ],
+    "tenure": [
+     "Another term 1.",
+     "Another term 2."
+    ],
+    "levelUp": [
+     "Raise approved 1.",
+     "Raise approved 2."
+    ],
+    "seated": [
+     "This chair will do 1.",
+     "This chair will do 2."
+    ],
+    "enter": [
+     "Meeting starts now 1.",
+     "Meeting starts now 2."
+    ],
+    "ability": [
+     "Per policy 1.",
+     "Per policy 2."
+    ],
+    "ko": [
+     "Adjourned 1.",
+     "Adjourned 2."
+    ]
+   }
+  },
+  {
+   "id": "basement",
+   "title": "Director of Again",
+   "bio": "Joined the board after the Again audit went sideways.",
+   "auraName": "Again Aura",
+   "auraFlavor": "Everyone on shift feels management watching.",
+   "abilityName": "Again Memo",
+   "abilityFlavor": "Policy, enforced immediately.",
+   "lines": {
+    "join": [
+     "I accept the seat 1.",
+     "I accept the seat 2."
+    ],
+    "tenure": [
+     "Another term 1.",
+     "Another term 2."
+    ],
+    "levelUp": [
+     "Raise approved 1.",
+     "Raise approved 2."
+    ],
+    "seated": [
+     "This chair will do 1.",
+     "This chair will do 2."
+    ],
+    "enter": [
+     "Meeting starts now 1.",
+     "Meeting starts now 2."
+    ],
+    "ability": [
+     "Per policy 1.",
+     "Per policy 2."
+    ],
+    "ko": [
+     "Adjourned 1.",
+     "Adjourned 2."
+    ]
+   }
+  },
+  {
+   "id": "vault",
+   "title": "Director of Coins",
+   "bio": "Joined the board after the Coins audit went sideways.",
+   "auraName": "Coins Aura",
+   "auraFlavor": "Everyone on shift feels management watching.",
+   "abilityName": "Coins Memo",
+   "abilityFlavor": "Policy, enforced immediately.",
+   "lines": {
+    "join": [
+     "ok"
+    ]
+   }
+  },
+  {
+   "id": "sewer",
+   "title": "Director of Pipes",
+   "bio": "Joined the board after the Pipes audit went sideways.",
+   "auraName": "Pipes Aura",
+   "auraFlavor": "Everyone on shift feels management watching.",
+   "abilityName": "Use {item} now",
+   "abilityFlavor": "Policy, enforced immediately.",
+   "lines": {
+    "join": [
+     "I accept the seat 1.",
+     "I accept the seat 2."
+    ],
+    "tenure": [
+     "Another term 1.",
+     "Another term 2."
+    ],
+    "levelUp": [
+     "Raise approved 1.",
+     "Raise approved 2."
+    ],
+    "seated": [
+     "This chair will do 1.",
+     "This chair will do 2."
+    ],
+    "enter": [
+     "Meeting starts now 1.",
+     "Meeting starts now 2."
+    ],
+    "ability": [
+     "Per policy 1.",
+     "Per policy 2."
+    ],
+    "ko": [
+     "Adjourned 1.",
+     "Adjourned 2."
+    ]
+   }
+  }
+ ]
+}

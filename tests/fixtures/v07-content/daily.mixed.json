@@ -1,0 +1,28 @@
+{
+ "schemaVersion": 1,
+ "objectives": {
+  "down": [
+   "Management wants {n} heroes processed by close of business."
+  ],
+  "down_class": [
+   "{n} {class} visitors, please."
+  ],
+  "chest": [
+   "Treat yourself, {n} times."
+  ],
+  "win": [
+   "Win {n}. Use {crew}."
+  ],
+  "laundry": [
+   "Not a kind."
+  ]
+ },
+ "briefing": {
+  "headers": [
+   "MEMO: Today"
+  ],
+  "streak": [
+   "{days} days without an incident."
+  ]
+ }
+}

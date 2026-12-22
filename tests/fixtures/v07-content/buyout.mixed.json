@@ -1,0 +1,34 @@
+{
+ "schemaVersion": 1,
+ "investors": [
+  {
+   "id": "investor_01",
+   "name": "Mammon Ventures",
+   "firm": "Brimstone Capital",
+   "title": "Managing Partner",
+   "pitch": "We love what you have built. We would love it more as ours.",
+   "signLine": "Pleasure doing business."
+  },
+  {
+   "id": "investor_02",
+   "name": "Too Short"
+  },
+  {
+   "id": "investor_07",
+   "name": "x",
+   "firm": "y",
+   "title": "z",
+   "pitch": "p",
+   "signLine": "s"
+  }
+ ],
+ "ceremony": {
+  "certificateTitle": "Certificate of Ownership",
+  "signed": [
+   "{shares} shares issued."
+  ],
+  "terms": [
+   "Gold resets {now}."
+  ]
+ }
+}
