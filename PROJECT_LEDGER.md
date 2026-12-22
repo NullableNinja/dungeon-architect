@@ -796,3 +796,17 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source ecc8122a2ae106d89880107b829f81b950923980 (tree 12f5a82e60d75a56865c5ebd4ccbaaea15597aaa) from a clean detached worktree: npm ci, build, 338/338 tests. Previous deployment dfa3bae.
 - Evidence: [work log](worklogs/claude/20261222-claude-v051-publish-001.md); live verification follows in the source branch.
 - Next: verify the live bundle and a phone-sized playthrough.
+
+<!-- change: 20261222-claude-v05-publish-001 -->
+### 20261222-claude-v05-publish-001 — Publish v0.5.0 Raid Board to GitHub Pages
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch gh-pages (authorized Pages publish).
+- Static build of source commit 8ad427730fc1b89ff37d29aba8c0d6a8bc999744 (tree 5e404baa) from a clean detached worktree: npm ci, npm run build, npm test (31 files / 332 tests). Provenance in playtest-build.json; previous deployment e924667.
+- Evidence: see [work log](worklogs/claude/20261222-claude-v05-publish-001.md); live verification follows in the source branch.
+- Next: verify the live bundle hash and a phone-sized playthrough on https://nullableninja.github.io/dungeon-architect/.
+
+<!-- change: 20261222-claude-ledger-restore-001 -->
+### 20261222-claude-ledger-restore-001 — Restore a ledger entry dropped by the v0.5.1 Pages publish
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038).
+- The v0.5.1 publish (gh-pages ffbe620) copied the source ledger over the Pages ledger and dropped 20261222-claude-v05-publish-001, which existed only on gh-pages. The guard flagged it but the publish script hid its exit code. The entry and its work log are restored on both branches (gh-pages and the source branch) so later publishes keep them.
+- Evidence: python3 scripts/check_ledger.py --staged passes on both branches. [Work log](worklogs/claude/20261222-claude-ledger-restore-001.md).
+- Next: publish steps now stop on a guard failure (no piping of the guard's output).
