@@ -13,7 +13,7 @@ import { companyBonus, monsterStats } from './stats';
 import { SKILL_MAX_LEVEL } from './skills';
 import { SKILL_IDS, TRAP_IDS, type BossGate, type CardEffect, type SkillId, type TileId, type TrapId } from './types';
 import type { CompanyState } from './company';
-import { addXp, refreshTavern } from './actions';
+import { addXp, grantItem, refreshTavern } from './actions';
 import { autoEquip } from './equip';
 import { DIRECTOR_AURA, DIRECTOR_UNIT_PREFIX, directorCombatant, directorConfig, hasAura, onThemeCleared, type DirectorEvent } from './directors';
 import { talentBonus } from './talents';
@@ -449,7 +449,8 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   const cardSum = (type: string) => r.cards.filter(e => e.type === type).reduce((t, e) => t + e.value, 0);
   const t = talentBonus(c);
   const xp = Math.round(RAID.xpPerRaid * RAID.xpDungeonGrowth ** (n - 1) * (won ? 1 : RAID.xpLossMult) * (r.info.champion ? 2 : 1) * t.xpMult * (1 + dungeonCareerSum(c, d, 'xp_pct') / 100)); // v0.7 talents + careers
-  let next = addXp(c, r.fought.filter(uid => c.monsters.some(m => m.uid === uid)), xp);
+  const trained = r.fought.filter(uid => c.monsters.some(m => m.uid === uid));
+  let next = addXp(c, trained, xp);
   let gold = 0, souls = 0, stolenGold = 0;
   let stolenItem: HeroItem | null = null;
   const items: HeroItem[] = [];
@@ -466,7 +467,8 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
     const item = up ? { ...looted, rarity: RARITY_IDS[RARITY_IDS.indexOf(looted.rarity) + 1]! } : looted;
     items.push(item);
     fresh.add(`i:${next.nextUid}`);
-    next = { ...next, inventory: [...next.inventory, { uid: `i:${next.nextUid}`, defId: item.defId, rarity: item.rarity, level: item.level, ...(item.affix ? { affix: { ...item.affix } } : {}) }], nextUid: next.nextUid + 1 };
+    // Mechanics audit A-02: through grantItem, so raid loot respects the 200-item cap like every other source.
+    next = grantItem(next, item.defId, item.rarity, item.level, item.affix ? { ...item.affix } : undefined);
   }
   souls = Math.round(downed * RAID.soulsPerHero * RAID.soulsDungeonGrowth ** (n - 1) * (won && r.info.champion ? 3 : 1) * (1 + cardSum('souls_pct') / 100));
   if (won) souls = Math.max(1, souls);
@@ -507,7 +509,8 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   if (clearsNow && !next.dungeons.some(x => x.n === n + 1)) { next = { ...next, dungeons: [...next.dungeons, r.division ? newDivisionDungeon(next.seed, r.division, n + 1, d.lastClaim) : newDungeon(next.seed, n + 1, d.lastClaim)] }; opened = n + 1; } // v0.7b divisions
   const outcome: RaidOutcome = {
     dungeon: n, raidNo: r.raidNo, won, abandoned, partyName: r.info.name, line: won ? r.info.heroesLose : r.info.heroesWin,
-    gold, souls, xp, items, stolenGold, stolenItem, cleared: clearsNow, newDungeon: opened, bones: r.bones ?? 0, gems,
+    // Mechanics audit A-17: report training only when somebody fought (a Leave before any fight trains nobody).
+    gold, souls, xp: trained.length ? xp : 0, items, stolenGold, stolenItem, cleared: clearsNow, newDungeon: opened, bones: r.bones ?? 0, gems,
     ...(director ? { director } : {}),
     ...(parcels ? { parcelGems: parcels } : {}), // v0.7b divisions
   };

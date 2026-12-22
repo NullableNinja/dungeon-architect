@@ -135,6 +135,8 @@ export function promoteMonster(c: CompanyState, keepUid: string, donorUids: read
   return {
     ...c, gold: c.gold - preview.fee,
     dungeons: c.dungeons.map(d => withoutMonsters(d, gone)),
+    // Mechanics audit A-19: donors also leave any post in a parked division's track (as station() does).
+    ...(c.divisions ? { divisions: Object.fromEntries(Object.entries(c.divisions).map(([id, list]) => [id, list?.map(d => withoutMonsters(d, gone))])) } : {}),
     monsters: c.monsters.filter(m => !gone.includes(m.uid)).map(m => (m.uid === keepUid ? preview.result : m)),
   };
 }

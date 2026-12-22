@@ -16,6 +16,7 @@ import { repairStats } from './lifetime';
 import { repairTalents } from './talents';
 import { repairDivisions } from './divisions'; // v0.7b divisions
 import { MONSTER_LOOKS, pickMonsterLook } from './monsterLooks';
+import { sanitizeCompany, sanitizeWorld } from './saveGuard';
 
 export const V04_SAVE_KEY = 'dungeon-architect:v04:company';
 const FORMAT = 'dungeon-architect-v04';
@@ -37,7 +38,7 @@ export function decodeSave(text: string): CompanyState {
       || !Array.isArray(c.monsters) || !Array.isArray(c.inventory) || !c.attributes || !c.soulLevels) {
     throw new Error('Save is missing company data.');
   }
-  if (envelope.version === 1) return migrateV1(c as unknown as V1Company);
+  if (envelope.version === 1) return migrateV1(sanitizeCompany(c) as unknown as V1Company);
   if (!Array.isArray(c.dungeons) || !c.dungeons.length || !c.counters) throw new Error('Save is missing dungeon data.');
   return repair(c);
 }
@@ -76,7 +77,9 @@ export function repairLook(seed: string, m: Pick<MonsterInstance, 'type' | 'uid'
 }
 
 /** Make a loaded save safe to play: drop references to missing monsters/items/content, never throw. */
-export function repair(c: CompanyState): CompanyState {
+export function repair(loaded: CompanyState): CompanyState {
+  // Mechanics audit A-01: every field the engine reads is well-formed before the reference repairs below.
+  const c = sanitizeWorld(loaded);
   const owned = new Set(c.monsters.map(m => m.uid));
   const items = new Set(c.inventory.map(i => i.uid));
   const seen = new Set<string>();

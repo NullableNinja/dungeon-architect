@@ -1091,3 +1091,29 @@ Each commit must include at least one new change marker. Include date/time with 
 - Processor: `--root`, ids from types.ts, roster-library looks for all 32 MONSTER_IDS, new director-library (1024×512 strips, 256 portraits) and company-library (by kind) steps, every library optional. fx-library validator accepts batch 2 (fx_career_01). Loaders for directors, talents, careers, caseFiles, daily, audit, buyout and divisions JSON (content07.ts merge per entry over placeholders, text07.ts accessors); monsters.json roster entries fall back one by one. Name lookups (Director abilities, Strategy Board, grades, career paths, Case Files pages, divisions and division tiles) are loader-backed. DirectorSprite, portrait, badge, audit-stage and company-art resolvers with stand-in fallbacks; BattleView `stage` prop and Director branch; AuditView stages; career-moment bursts (fx art or the existing confetti). Save repair re-picks bare type-id looks at load once a type has art.
 - Evidence: tsc clean; vitest 54 files / 644 tests green (new tests/v07-art-plumbing.test.tsx 20); python3 -I tests/test_art_processor.py 4 OK; fx and v05 monster validators PASS; real-repo processor run encoded 0, unchanged 515, anomalies none. [Work log](worklogs/claude/20261222-claude-v07-art-plumbing-001.md).
 - Next: on each ChatGPT batch, validate, run the processor and the suite, view at 390×844 (doc 29 §14.1); owners of the Strategy Board, Case Files, Briefing, Gear and buyout screens wire the remaining company-library art through `companyArtUrl`; biome-library processing waits for batch 4.
+
+<!-- change: 20261222-claude-mechanics-audit-001 -->
+### 20261222-claude-mechanics-audit-001 — test/fix: mechanics audit — seeded action and save fuzzers, save guard, inventory cap, supervisor income fractions, parked-division donors
+- Date: 2026-12-22 (America/Chicago); actor: Claude (audit sub-agent); task: V05-RAID-BOARD (DEC-038) mechanics audit; branch worktree-agent-a8f03ccb12f721fe9 rebased onto claude/focused-ptolemy-0g8hln 7f8afc2.
+- [docs/27_MECHANICS_AUDIT.md](docs/27_MECHANICS_AUDIT.md) lists 20 findings (1 Critical, 6 Important, 13 Minor).
+- Fixed test-first:
+  - A-01: damaged saves loaded into NaN stats or crashes; the new src/v04/engine/saveGuard.ts runs before repair;
+  - A-02: raid loot ignored the 200-item cap;
+  - A-03: the cap sold levelled junk first;
+  - A-04: frequent Collect forfeited fractional souls, gold and XP (`DungeonState.incomeDust`, `Income.dust`);
+  - A-17: the outcome showed XP nobody got;
+  - A-19: merge promotion left donors posted in parked divisions.
+- Left for Tommy:
+  - A-05 Critical: Leave on turn 0 farms identical gear and re-rolls the tavern;
+  - A-06: Leave dominates losing;
+  - A-07: staffing a supervised dungeon just before Collect;
+  - A-08: device clock cycles;
+  - A-18: an audited item can be sold, merged or stolen;
+  - A-20: buyouts re-earn first-clear and promotion gems.
+- Evidence:
+  - on 7f8afc2: `npx tsc --noEmit` exit 0; `npx vitest run` 57 files / 699 tests green;
+  - soak `AUDIT_SEEDS=200 AUDIT_STEPS=500 AUDIT_MUTATIONS=40000` on v0.6.1: 206/206;
+  - soak `AUDIT_SEEDS=150 AUDIT_STEPS=400 AUDIT_MUTATIONS=40000` on b41e869 (with v0.7 actions): 156/156 in 209 s;
+  - soak `AUDIT_SEEDS=60 AUDIT_STEPS=400 AUDIT_MUTATIONS=10000` on 7f8afc2: 84/84 (both audit files).
+  - [Work log](worklogs/claude/20261222-claude-mechanics-audit-001.md).
+- Next: Tommy decides A-05/A-06/A-07/A-08/A-18/A-20; UI owner A-10 and A-14; integrator merges this branch.

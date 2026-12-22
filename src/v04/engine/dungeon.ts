@@ -19,6 +19,8 @@ export interface DungeonState {
   manager: { level: number } | null;
   /** v0.6.1: fractional supervisor gear carried between collects. */
   itemDust?: number;
+  /** Mechanics audit A-04: fractional supervisor gold, souls and XP carried between collects (each below 1). */
+  incomeDust?: IncomeDust;
   /** When passive income was last claimed (ms since epoch). */
   lastClaim: number;
   /** Shortcut-corridor length of the floor plan (v0.5 branching boards); absent on older ring-only boards. */
@@ -167,7 +169,12 @@ export function hireManager(c: CompanyState, n: number, now: number): CompanySta
  * What a claim would bank. `gems` is the whole gems Collect banks now (including the company's carried `gemDust`);
  * `gemDust` is the fractional gems this dungeon earned in the period (0.125 per hour).
  */
-export interface Income { hours: number; gold: number; souls: number; xp: number; gems: number; gemDust: number; items: number; itemDust: number }
+export interface Income { hours: number; gold: number; souls: number; xp: number; gems: number; gemDust: number; items: number; itemDust: number;
+  /** The fractions of gold, souls and XP left over once the whole amounts above are paid (kept on the dungeon). */
+  dust?: IncomeDust }
+export interface IncomeDust { gold: number; souls: number; xp: number }
+/** Whole amount and leftover fraction of `carried + earned` (the epsilon absorbs float error, as for gems and items). */
+const split = (carried: number, earned: number): [number, number] => { const total = carried + earned, whole = Math.floor(total + 1e-9); return [whole, Math.max(0, total - whole)]; };
 
 /** v0.6 §16: raise a managed dungeon's supervisor one level (gold). Unclaimed income is paid at the new rate. */
 export function levelUpManager(c: CompanyState, n: number): CompanyState {
@@ -185,11 +192,13 @@ export function pendingIncome(c: CompanyState, d: DungeonState, now: number): In
   const level = d.manager.level ?? 1;
   const gemDust = GEMS_PER_MANAGER_HOUR * hours;
   const t = talentBonus(c);
+  // A-04: fractions carry over, so collecting often pays the same as collecting rarely.
+  const carried = d.incomeDust ?? { gold: 0, souls: 0, xp: 0 };
+  const [gold, goldDust] = split(carried.gold, incomePerHour(d.n, totalLevels(d), staff, d.tiles.filter(t => t.kind === 'minion_room' || t.kind === 'trap').length, level) * t.supervisorMult * hours);
+  const [souls, soulDust] = split(carried.souls, soulsPerHour(d.n, level) * hours);
+  const [xp, xpDust] = split(carried.xp, managerXpPerHour(d.n) * t.xpMult * hours);
   return {
-    hours,
-    gold: Math.floor(incomePerHour(d.n, totalLevels(d), staff, d.tiles.filter(t => t.kind === 'minion_room' || t.kind === 'trap').length, level) * t.supervisorMult * hours),
-    souls: Math.floor(soulsPerHour(d.n, level) * hours),
-    xp: Math.floor(managerXpPerHour(d.n) * t.xpMult * hours),
+    hours, gold, souls, xp, dust: { gold: goldDust, souls: soulDust, xp: xpDust },
     gems: Math.floor((c.gemDust ?? 0) + gemDust + 1e-9),
     gemDust,
     items: Math.floor((d.itemDust ?? 0) + gearPerManagerHour(level) * hours + 1e-9),
@@ -201,7 +210,7 @@ export function claimIncome(c: CompanyState, n: number, now: number, addXp: (c: 
   const d = dungeonOf(c, n);
   const income = pendingIncome(c, d, now);
   const itemTotal = (d.itemDust ?? 0) + income.itemDust;
-  const stamped0 = replaceDungeon(c, { ...d, lastClaim: Number.isFinite(now) ? Math.max(now, 0) : d.lastClaim, itemDust: Math.max(0, itemTotal - income.items) });
+  const stamped0 = replaceDungeon(c, { ...d, lastClaim: Number.isFinite(now) ? Math.max(now, 0) : d.lastClaim, itemDust: Math.max(0, itemTotal - income.items), ...(income.dust ? { incomeDust: income.dust } : {}) });
   if (!income.hours) return replaceDungeon(c, { ...d, lastClaim: Number.isFinite(now) ? Math.max(now, 0) : d.lastClaim });
   const stamped = grantManagerGear(stamped0, n, income.items, String(d.lastClaim));
   const dust = (c.gemDust ?? 0) + income.gemDust;
