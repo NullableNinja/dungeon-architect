@@ -633,3 +633,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - I1–I3: stricter content validator (every field the screens read, ≥3 unique cards, a gear item per slot, numbered ranks, non-empty titles); content JSON parsed at runtime so a malformed file falls back instead of breaking the build; rejections logged in dev; delivery test validates every shipped file.
 - I4: merges never consume copies another monster is wearing. 4× fix completed: the Special! banner and damage numbers run on their own timers (shortest banner 250 → 550 ms; 28 → 4 numbers in the page). Soul fine-tuning stops at the useful crit/dodge caps.
 - Evidence: npm test 26 files / 275 tests; tsc clean; build OK; Playwright 4× probe and stale-offer reload check pass. Deferred minors listed in the work log. [Work log](worklogs/claude/20261222-claude-v04-review-fixes-001.md).
+
+<!-- change: 20261222-claude-v04-publish-002 -->
+### 20261222-claude-v04-publish-002 — publish v0.4.1 (ChatGPT content and art, review fixes)
+- Date: 2026-12-22 (America/Chicago); actor: Claude. Source f3c36c67c73f56e93accbc286a007ed65c15f592 (tree d572a2927b7c4539fa09ce80bafa2839129ca181); previous Pages artifact 3338e28 (v0.4.0 placeholders).
+- Evidence: clean worktree `npm ci`, `npm run build` OK, `npm test` 275/275. [Work log](worklogs/claude/20261222-claude-v04-publish-002.md).
+
+<!-- change: 20261222-claude-v04-live-002 -->
+### 20261222-claude-v04-live-002 — docs: record v0.4.1 publish and live verification
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- Published gh-pages e924667 (source f3c36c6) replacing v0.4.0 placeholders (3338e28). Live served index-GAzPW8on.js within ~1 minute.
+- Evidence: Live Chromium 390x844: 10 scripted shifts in 61 s, no page errors; reload mid-battle restored the identical battle; ChatGPT art and text in place. [Work log](worklogs/claude/20261222-claude-v04-live-002.md).
+- Next: Tommy phone playtest; deferred minors in 20261222-claude-v04-review-fixes-001 work log.
