@@ -16,7 +16,9 @@ export interface Combatant {
 /** Run-card effects that act inside a battle (crew side only). */
 export interface BattleMods { lifesteal: number; thorns: number; doubleStrike: number; shieldStart: number; executeBelow: number; reviveCharges: number; reviveHpPct: number; skills?: { id: SkillId; level: number }[];
   /** v0.7 Strategy Board (R&D): skill damage multiplier (default 1) and the skill level that counts as evolved (default 5). */
-  skillPower?: number; evolveAt?: number }
+  skillPower?: number; evolveAt?: number;
+  /** v0.7b divisions (Hell's Kitchen heat): the action count at which Overtime begins (default TUNING.overtimeAt; 0 = from the first action). */
+  overtimeFrom?: number }
 export type BattleEventKind = 'start' | 'action' | 'damage' | 'heal' | 'miss' | 'shield' | 'status' | 'ko' | 'end';
 export interface BattleEvent {
   i: number; kind: BattleEventKind; actor?: string; target?: string; amount?: number; crit?: boolean; special?: string; text: string;
@@ -73,6 +75,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
     events.push({ i: events.length, kind, text, ...extra, hp: units.map(u => u.hp) });
   const alive = (side: 'crew' | 'enemy') => units.filter(u => u.side === side && u.hp > 0);
   const foes = (u: Live) => alive(u.side === 'crew' ? 'enemy' : 'crew');
+  const overtimeAt = Math.max(0, mods.overtimeFrom ?? TUNING.overtimeAt); // v0.7b divisions
 
   if (mods.shieldStart > 0) for (const u of units) if (u.side === 'crew' && u.hp > 0) u.shield = Math.round(u.maxHp * mods.shieldStart / 100);
   // v0.7 roster: career shields and career auras that lower the other side's stats (each stat capped at −30%).
@@ -141,6 +144,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   }
   // end v0.7 directors
   emit('start', `${enemies.length > 1 ? 'A party of adventurers' : 'An adventurer'} barges in!`);
+  if (overtimeAt === 0) emit('status', 'OVERTIME from the first swing! Everyone hits harder and heals less.', { special: 'overtime' }); // v0.7b divisions
 
   function pickTarget(attacker: Live): Live | undefined {
     const options = foes(attacker);
@@ -168,7 +172,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
 
   function hurt(target: Live, raw: number, attacker: Live, extra: Partial<BattleEvent>) {
     const shocked = target.shock > 0 ? Math.round(raw * (1 + STATUS.shock.damageTakenPct / 100)) : raw;
-    const amount = actions >= TUNING.overtimeAt || (crewOvertime && attacker.side === 'crew') ? Math.round(shocked * TUNING.overtimeDamage) : shocked; // v0.7 directors: early Overtime
+    const amount = actions >= overtimeAt || (crewOvertime && attacker.side === 'crew') ? Math.round(shocked * TUNING.overtimeDamage) : shocked; // v0.7 directors: early Overtime
     let damage = amount;
     if (target.shield > 0) { const absorbed = Math.min(target.shield, damage); target.shield -= absorbed; damage -= absorbed; }
     target.hp = Math.max(0, target.hp - damage);
@@ -300,7 +304,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   function heal(healer: Live, target: Live, amount: number, special: string, quiet = false) {
     if (healer.career?.healPct) amount *= 1 + healer.career.healPct / 100; // v0.7 careers
     const before = target.hp;
-    target.hp = Math.min(target.maxHp, target.hp + Math.max(0, Math.round(amount * (actions >= TUNING.overtimeAt ? TUNING.overtimeHeal : 1))));
+    target.hp = Math.min(target.maxHp, target.hp + Math.max(0, Math.round(amount * (actions >= overtimeAt ? TUNING.overtimeHeal : 1))));
     if (!quiet || target.hp > before) emit('heal', `${target.name} recovers ${target.hp - before} HP.`, { actor: healer.id, target: target.id, amount: target.hp - before, special });
   }
 
@@ -476,7 +480,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
     next.gauge -= 1000;
     act(next);
     actions += 1;
-    if (actions === TUNING.overtimeAt && alive('crew').length && alive('enemy').length) emit('status', 'OVERTIME! Everyone hits harder and heals less.', { special: 'overtime' });
+    if (actions === overtimeAt && overtimeAt > 0 && alive('crew').length && alive('enemy').length) emit('status', 'OVERTIME! Everyone hits harder and heals less.', { special: 'overtime' });
   }
   const crewAlive = alive('crew').length > 0, enemiesAlive = alive('enemy').length > 0;
   // A stalemate at the action cap is a loss: the crew is exhausted (outlasting is not winning).

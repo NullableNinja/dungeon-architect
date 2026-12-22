@@ -10,6 +10,7 @@ import type { AlbumPageId } from './album';
 import type { DailyState } from './daily';
 import { newStats, type LifetimeStats } from './lifetime';
 import { newTalents, type Talents } from './talents';
+import type { DivisionId } from './divisionsText'; // v0.7b divisions
 
 export interface CompanyState {
   version: 2;
@@ -65,6 +66,12 @@ export interface CompanyState {
   /** v0.7 Investor Buyout: shares held (+2% gold, XP, bones, monster stats each) and buyouts completed. */
   shares?: number;
   buyouts?: number;
+  // v0.7b divisions (design v0.7 §9): `dungeons` is the active division's track; the others are parked here.
+  /** The active division (absent = 'hq'). */
+  division?: DivisionId;
+  /** Parked tracks of the divisions that are not active (never the active one). */
+  divisions?: Partial<Record<DivisionId, DungeonState[]>>;
+  // end v0.7b divisions
 }
 
 export function newCompany(seed: string, now = 0): CompanyState {

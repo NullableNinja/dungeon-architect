@@ -2,6 +2,7 @@ import type { CompanyState } from './company';
 import { newCompany } from './company';
 import { monsterRarity } from './recruit';
 import { RARITY_STAT_MULT } from './data07';
+import { divisionsAfterBuyout } from './divisions'; // v0.7b divisions
 
 /**
  * v0.7 Investor Buyout (design 2026-12-23 §5; Tommy approved the earlier unlock with the economy package, 2026-12-22).
@@ -11,7 +12,9 @@ import { RARITY_STAT_MULT } from './data07';
 export const BUYOUT = { unlockDungeon: 5, sharePct: 2, base: 3, power: 1.8 } as const;
 
 const fail = (message: string): never => { throw new Error(message); };
-export const deepestCleared = (c: CompanyState) => c.dungeons.reduce((n, d) => (d.cleared ? Math.max(n, d.n) : n), 0);
+// v0.7b divisions: shares count Headquarters' track, whichever division the company is looking at.
+const hqTrack = (c: CompanyState) => (c.division && c.division !== 'hq' ? c.divisions?.hq ?? [] : c.dungeons);
+export const deepestCleared = (c: CompanyState) => hqTrack(c).reduce((n, d) => (d.cleared ? Math.max(n, d.n) : n), 0);
 /** New shares a buyout would issue right now. */
 export const buyoutShares = (c: CompanyState) => {
   const deep = deepestCleared(c);
@@ -44,5 +47,6 @@ export function investorBuyout(c: CompanyState, now = 0): CompanyState {
     tavern: fresh.tavern,
     counters: fresh.counters,
     shares: (c.shares ?? 0) + buyoutShares(c), buyouts,
+    ...divisionsAfterBuyout(c), // v0.7b divisions: every division restarts; back to Headquarters
   };
 }

@@ -21,6 +21,8 @@ import { fileCard, fileDowned, specialCaseFor } from './album';
 import { bump } from './lifetime';
 import { careerEffects, dungeonCareerSum, effectSum, trapBonusPct } from './careers';
 import { RARITY_IDS } from './types';
+// v0.7b divisions
+import { SKIP_TEXT, activeDivision, divisionBattleMods, divisionLanding, divisionParty, divisionRaidFields, heatTick, isDivisionTile, newDivisionDungeon, parcelGems, type BranchId, type SkipTile } from './divisions';
 
 export type RaidStage = 'roll' | 'battle' | 'pick' | 'build' | 'memo' | 'fork';
 export type BattleContext = { kind: 'room'; tile: number } | { kind: 'boss'; gate: BossGate };
@@ -52,6 +54,15 @@ export interface RaidState {
   moves?: number;
   /** v0.6: bones earned so far this raid (already banked in company.bones; the raid strip's running counter). */
   bones?: number;
+  // v0.7b divisions: set only on raids in a division (never on Headquarters raids).
+  division?: BranchId;
+  /** Purgatory Postal Service: parcels the party still carries, and parcels the crew stole (gems at the end). */
+  parcels?: number; parcelsStolen?: number;
+  /** Hell's Kitchen: heat 0-100; at 100 every battle starts in Overtime. */
+  heat?: number;
+  /** A division tile cost the party its next turn. */
+  skipTurn?: SkipTile | null;
+  // end v0.7b divisions
 }
 export interface RaidOutcome {
   dungeon: number; raidNo: number; won: boolean; abandoned: boolean; partyName: string; line: string;
@@ -62,6 +73,8 @@ export interface RaidOutcome {
   bones: number; gems: number;
   /** v0.7: a first clear made this theme's Lord join the board as a Director, or added +1 tenure. */
   director?: DirectorEvent;
+  /** v0.7b divisions: gems paid for stolen parcels (already included in `gems`). */
+  parcelGems?: number;
 }
 
 const fail = (message: string): never => { throw new Error(message); };
@@ -91,7 +104,8 @@ export function startRaid(c: CompanyState, n: number): CompanyState {
   const replay = d.cleared;
   const raidNo = replay ? Math.max(1, Math.ceil(total * RAID.replayDifficulty)) : Math.min(total, d.raidsWon + 1);
   const seed = `${c.seed}:raid:${c.counters.raids}`;
-  const { info, heroes, pot: basePot } = generateRaidParty(replay ? seed : `${c.seed}:d${n}`, n, raidNo, total, replay);
+  const division = activeDivision(c); // v0.7b divisions: division raids have their own parties and difficulty
+  const { info, heroes, pot: basePot } = division !== 'hq' ? divisionParty(c, division, n, raidNo, total, replay, seed) : generateRaidParty(replay ? seed : `${c.seed}:d${n}`, n, raidNo, total, replay);
   const pot = hasAura(c, d, 'pot_bonus') ? Math.round(basePot * (1 + DIRECTOR_AURA.potPct / 100)) : basePot; // v0.7 directors
   // v0.7 Strategy Board (R&D node 6): the raid opens with one random skill at level 1.
   const opening: Partial<Record<SkillId, number>> = talentBonus(c).startSkill ? { [pickFrom(createRng(seed, 'v07-start-skill'), SKILL_IDS)]: 1 } : {};
@@ -100,6 +114,7 @@ export function startRaid(c: CompanyState, n: number): CompanyState {
     battle: null, context: null, offer: null, build: null, memo: null, cardIds: [], cards: [], skills: opening,
     monsterHp: {}, fought: [], revivesLeft: 0, pot, sack: 0, buffs: { attack: 0, defence: 0, speed: 0, luck: 0 }, fortify: {},
     log: [{ turn: 0, roll: null, tile: 0, kind: 'start', text: info.intro }], paid: 0,
+    ...divisionRaidFields(division, n, replay), // v0.7b divisions
   };
   return { ...c, raid, lastOutcome: null, counters: { ...c.counters, raids: c.counters.raids + 1 } };
 }
@@ -155,7 +170,7 @@ function fight(c: CompanyState, r: RaidState, context: BattleContext): RaidState
   // v0.7 Strategy Board: trap statuses at double strength (Operations 10), skill damage and early evolutions (R&D).
   const enemies = t.trapStatusPower > 1 ? heroCombatants(r).map(u => ({ ...u, statusPower: t.trapStatusPower })) : heroCombatants(r);
   const talentMods = { ...(t.skillDamageMult !== 1 ? { skillPower: t.skillDamageMult } : {}), ...(t.evolveAt !== SKILL_MAX_LEVEL ? { evolveAt: t.evolveAt } : {}) };
-  const battle = simulateBattle({ crew, enemies, seed: `${r.seed}:b:${r.turn}:${r.gatesDone}`, mods: { ...mods(r), ...talentMods }, director: directorConfig(c, d, !!lord) });
+  const battle = simulateBattle({ crew, enemies, seed: `${r.seed}:b:${r.turn}:${r.gatesDone}`, mods: { ...mods(r), ...talentMods, ...divisionBattleMods(r) }, director: directorConfig(c, d, !!lord) }); // v0.7b divisions: heat
   return { ...r, stage: 'battle', battle, context };
 }
 
@@ -197,7 +212,7 @@ export function rollDie(c: CompanyState): CompanyState {
   const r0 = requireRaid(c, 'roll');
   const d = dungeonOf(c, r0.dungeon);
   const turn = r0.turn + 1;
-  let r: RaidState = { ...r0, turn };
+  let r: RaidState = heatTick({ ...r0, turn }); // v0.7b divisions: the kitchen heats up every turn
   const gate = gateAt(d, r.gatesDone, turn);
   if (gate) {
     const fought = fight(c, r, { kind: 'boss', gate });
@@ -207,6 +222,7 @@ export function rollDie(c: CompanyState): CompanyState {
     return { ...c, raid: pushLog({ ...r, gatesDone: r.gatesDone + 1 }, { turn, roll: null, tile: r.pos, kind: 'boss', gate, text: `${bossName} is unstaffed. The party strolls past.` }) };
   }
   if (r.netted) return { ...c, raid: pushLog({ ...r, netted: false }, { turn, roll: null, tile: r.pos, kind: 'net', text: 'The party is still untangling itself from the net.' }) };
+  if (r.skipTurn) return { ...c, raid: pushLog({ ...r, skipTurn: null }, { turn, roll: null, tile: r.pos, kind: r.skipTurn, text: SKIP_TEXT[r.skipTurn] }) }; // v0.7b divisions
   const die = nextDie(r0);
   return move(c, r, die, die);
 }
@@ -248,6 +264,7 @@ function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapG
   const rng = createRng(r0.seed, `v05-land:${r0.turn}`);
   const entry = (text: string, extra: Partial<Landing> = {}): Landing => ({ turn: r0.turn, roll: die, tile: r0.pos, kind: tile.kind, text: lapText + text, lap: !!lapText, gold: lapGold || undefined, path, move: r0.moves, ...extra });
   let r = r0;
+  if (isDivisionTile(tile.kind)) { const landed = divisionLanding(r, tile.kind); return { ...c, raid: pushLog(landed.raid, entry(landed.text)) }; } // v0.7b divisions
   switch (tile.kind) {
     case 'minion_room': {
       const fought = fight(c, r, { kind: 'room', tile: r.pos });
@@ -476,21 +493,23 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   const clearsNow = won && !d.cleared && raidsWon >= total;
   next = replaceDungeon(next, { ...d, raidsWon, raidsLost: d.raidsLost + (won ? 0 : 1), cleared: d.cleared || clearsNow });
   // v0.6 gems (design §17.1): the first clear of dungeon n and every champion raid won.
-  const gems = (clearsNow ? firstClearGems(n) : 0) + (won && r.info.champion ? GEMS.champion : 0);
+  const parcels = parcelGems(r); // v0.7b divisions: stolen parcels pay whatever the outcome
+  const gems = (clearsNow ? firstClearGems(n) : 0) + (won && r.info.champion ? GEMS.champion : 0) + parcels;
   if (gems) next = { ...next, gems: (next.gems ?? 0) + gems };
   // v0.7 directors: a first clear recruits this theme's Lord, or adds tenure if they already sit on the board.
   let director: DirectorEvent | undefined;
   if (clearsNow) ({ company: next, event: director } = onThemeCleared(next, d.theme));
   // v0.7 Case Files: defeating a story party or a champion files its Special Cases card.
-  const special = won ? specialCaseFor(r) : null;
+  const special = won && !r.division ? specialCaseFor(r) : null; // v0.7b divisions: Case Files come from HQ parties only
   if (special) next = fileCard(next, special);
   if (won) next = bump(next, 'raidsWon');
   let opened: number | null = null;
-  if (clearsNow && !next.dungeons.some(x => x.n === n + 1)) { next = { ...next, dungeons: [...next.dungeons, newDungeon(next.seed, n + 1, d.lastClaim)] }; opened = n + 1; }
+  if (clearsNow && !next.dungeons.some(x => x.n === n + 1)) { next = { ...next, dungeons: [...next.dungeons, r.division ? newDivisionDungeon(next.seed, r.division, n + 1, d.lastClaim) : newDungeon(next.seed, n + 1, d.lastClaim)] }; opened = n + 1; } // v0.7b divisions
   const outcome: RaidOutcome = {
     dungeon: n, raidNo: r.raidNo, won, abandoned, partyName: r.info.name, line: won ? r.info.heroesLose : r.info.heroesWin,
     gold, souls, xp, items, stolenGold, stolenItem, cleared: clearsNow, newDungeon: opened, bones: r.bones ?? 0, gems,
     ...(director ? { director } : {}),
+    ...(parcels ? { parcelGems: parcels } : {}), // v0.7b divisions
   };
   const done: CompanyState = {
     ...next, raid: null, lastOutcome: outcome,
