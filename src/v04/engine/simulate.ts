@@ -1,7 +1,7 @@
 import { RARITY_MULT, UNLOCKS } from './data';
 import { CONTENT, gearDef } from './content';
 import { attributeCost, canPromote, rankCap, soulCost } from './economy';
-import { addXp, buySoulLevel, buyAttribute, equip, hire, hirePrice, levelItem, levelItemCost, promote } from './actions';
+import { addXp, buySoulLevel, buyAttribute, equip, hire, hirePrice, levelItem, levelItemCost, promote, tavernRarities } from './actions';
 import { newCompany, type CompanyState } from './company';
 import { capacity, claimIncome, dungeonOf, hireManager, levelUpManager, station, stationedIn, totalLevels, upgradePrice, upgradeTile, type Post } from './dungeon';
 import { incomePerHour, managerCost, managerLevelCost } from './data05';
@@ -12,6 +12,10 @@ import { chestPrice, openChest } from './treasury';
 import { chooseBuild, chooseMemo, choosePath, isSkillOffer, pickOffer, resolveRaidBattle, rollDie, startRaid } from './raid';
 import { monsterStats } from './stats';
 import { CORES, SLOTS, type SubId } from './types';
+import { monsterRarity, rarityIndex } from './recruit';
+import { CONTRACT, TIER_UNLOCK_RANK } from './data07';
+import { LEGENDARY_IDS, hireContract, hireCostFor, lockedByRaid, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
+import { CAREER_UNLOCK_LEVEL, careerPaths, chooseCareer, type CareerEffectKind, type CareerPath } from './careers';
 
 /** Seconds of real play: a roll with its landing, a battle at 2×, and a pick or choice. */
 export const SECONDS = { roll: 5, battle: 22, choice: 6 };
@@ -58,8 +62,10 @@ export function spend(c: CompanyState, n: number, now: number, opts: SimOptions 
   for (let guard = 0; guard < 5000; guard++) {
     if (canPromote(c.attributes, c.rank)) { const up = attempt(() => promote(c)); if (up) { c = up; continue; } }
     const managed = c.dungeons.filter(x => x.manager).reduce((t, x) => t + stationedIn(x).length, 0);
-    if (c.monsters.length < posts() + managed && c.gold >= hirePrice(c) && hirePrice(c) < c.gold * 0.6) {
-      const hired = attempt(() => hire(c, 0)); if (hired) { c = hired; continue; }
+    // v0.7 roster: hire the highest-tier candidate whose tiered price fits the budget.
+    if (c.monsters.length < posts() + managed) {
+      const pick = bestCandidate(c);
+      if (pick !== null) { const hired = attempt(() => hire(c, pick)); if (hired) { c = hired; continue; } }
     }
     const core = [...CORES].filter(k => c.attributes[k] < rankCap(c.rank)).sort((a, b) => c.attributes[a] - c.attributes[b])[0];
     const coreCost = core ? attributeCost(c.attributes[core] + 1, c.rank) : Infinity;
@@ -91,6 +97,11 @@ export function spend(c: CompanyState, n: number, now: number, opts: SimOptions 
     if (c.souls >= soulPrice) { c = buySoulLevel(c, sub); continue; }
     break;
   }
+  // v0.7 roster: from rank 6, a Hiring Contract whenever 150 gems are banked, until every legendary type is on staff.
+  if (c.rank >= TIER_UNLOCK_RANK.epic) for (let guard = 0; guard < 4 && c.gems >= CONTRACT.gems && LEGENDARY_IDS.some(id => !c.monsters.some(m => m.type === id)); guard++) c = hireContract(c);
+  // v0.7 careers: everyone at Associate without a path picks the one that helps fights most; then merge duplicates.
+  c = pickCareers(c);
+  c = mergeDuplicates(c);
   // Treasury: a Rare Chest whenever 40+ gems are banked.
   for (let guard = 0; guard < 50 && c.gems >= chestPrice(c, 'rare'); guard++) c = openChest(c, 'rare').company;
   if (c.rank >= UNLOCKS.blacksmith) {
@@ -107,6 +118,44 @@ export function spend(c: CompanyState, n: number, now: number, opts: SimOptions 
     if (bestItem) { used.add(bestItem.uid); if (c.monsters.find(x => x.uid === m.uid)!.gear[slot] !== bestItem.uid) c = equip(c, m.uid, bestItem.uid); }
   }
   return arrange(c, n);
+}
+
+// ---------- v0.7 roster & careers policy ----------
+/** Index of the best affordable tavern candidate (highest tier, then cheapest), or null. */
+export function bestCandidate(c: CompanyState): number | null {
+  let best: { i: number; tier: number; cost: number } | null = null;
+  const rarities = tavernRarities(c);
+  c.tavern.candidates.forEach((type, i) => {
+    const rarity = rarities[i]!;
+    const cost = hireCostFor(c, type, rarity), tier = rarityIndex(rarity);
+    if (c.gold < cost || cost >= c.gold * 0.6) return;
+    if (!best || tier > best.tier || (tier === best.tier && cost < best.cost)) best = { i, tier, cost };
+  });
+  return (best as { i: number } | null)?.i ?? null;
+}
+const CAREER_PRIORITY: CareerEffectKind[] = ['post_stat_pct', 'stat_pct', 'shield_start', 'enemy_stat_pct', 'lifesteal', 'heal_pct', 'heal_post', 'ignore_def', 'splash',
+  'taunt', 'weaken_on_hit', 'skill_level', 'poison_stack', 'cleanse_once', 'xp_pct', 'trap_pct', 'gold_pct', 'loot_upgrade', 'bones_per_fight', 'vault_guard', 'room_cost_pct', 'memo_pct', 'hire_pct'];
+const pathScore = (path: CareerPath) => Math.min(...path.effects.map(e => CAREER_PRIORITY.indexOf(e.kind)));
+/** Merge duplicates: three unpinned, unraided monsters of one type and rarity become one of the next (up to epic). */
+export function mergeDuplicates(c: CompanyState): CompanyState {
+  for (let guard = 0; guard < 50; guard++) {
+    const keep = [...c.monsters].sort((a, b) => b.level - a.level).find(m => !lockedByRaid(c, m.uid) && promotionTarget(monsterRarity(m)) && promoteDonors(c, m.uid).length >= 2
+      && promoteFee(c, monsterRarity(m)) < c.gold * 0.5);
+    if (!keep) break;
+    const merged = attempt(() => promoteMonster(c, keep.uid, promoteDonors(c, keep.uid).slice(0, 2).map(m => m.uid)));
+    if (!merged) break;
+    c = merged;
+  }
+  return c;
+}
+/** Every Associate-or-better monster without a path picks its best-scoring one. */
+export function pickCareers(c: CompanyState): CompanyState {
+  for (const m of c.monsters) {
+    if (m.career || m.level < CAREER_UNLOCK_LEVEL) continue;
+    const path = [...careerPaths(m.type)].sort((a, b) => pathScore(a) - pathScore(b))[0];
+    if (path) c = chooseCareer(c, m.uid, path.id);
+  }
+  return c;
 }
 
 /** Play one raid to the end. Returns the company and the seconds it took. */

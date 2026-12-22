@@ -18,6 +18,8 @@ import { DIRECTOR_AURA, DIRECTOR_UNIT_PREFIX, directorCombatant, directorConfig,
 import { talentBonus } from './talents';
 import { fileCard, fileDowned, specialCaseFor } from './album';
 import { bump } from './lifetime';
+import { careerEffects, dungeonCareerSum, effectSum, trapBonusPct } from './careers';
+import { RARITY_IDS } from './types';
 
 export type RaidStage = 'roll' | 'battle' | 'pick' | 'build' | 'memo' | 'fork';
 export type BattleContext = { kind: 'room'; tile: number } | { kind: 'boss'; gate: BossGate };
@@ -168,11 +170,16 @@ export function resolveRaidBattle(c: CompanyState): CompanyState {
   // Overtime card: monsters still standing patch up after each fight.
   const heal = r.cards.filter(e => e.type === 'heal_after_wave').reduce((t, e) => t + e.value, 0);
   if (heal > 0) for (const unit of result!.units.filter(u => u.side === 'crew')) if ((monsterHp[unit.id] ?? 0) > 0) monsterHp[unit.id] = Math.min(unit.maxHp, Math.round(monsterHp[unit.id]! + unit.maxHp * heal / 100));
+  // v0.7 careers: heal_post (survivors at this post patch up) and bones_per_fight.
+  const postEffects = crewIds.flatMap(id => { const m = c.monsters.find(x => x.uid === id); return m ? careerEffects(m) : []; });
+  const postHeal = effectSum(postEffects, 'heal_post');
+  if (postHeal > 0) for (const unit of result!.units.filter(u => u.side === 'crew')) if ((monsterHp[unit.id] ?? 0) > 0) monsterHp[unit.id] = Math.min(unit.maxHp, Math.round(monsterHp[unit.id]! + unit.maxHp * postHeal / 100));
+  const careerBones = effectSum(postEffects, 'bones_per_fight');
   const fought = [...new Set([...r.fought, ...crewIds])];
   let next: RaidState = { ...r, heroes, monsterHp, fought, dropped: [...(r.dropped ?? []), ...fallen.flatMap(h => h.gear)], battle: null, revivesLeft: Math.max(0, r.revivesLeft - result!.revivesUsed), stage: 'roll' };
   const kills = result!.kills;
   let company: CompanyState = fileDowned({ ...c, counters: { ...c.counters, kills: c.counters.kills + kills } }, fallen);
-  [company, next] = bank(company, next, BONES.battle + BONES.heroDowned * fallen.length);
+  [company, next] = bank(company, next, BONES.battle + BONES.heroDowned * fallen.length + careerBones);
   if (!heroesAlive(next).length) return finishRaid({ ...company, raid: next }, true);
   const context = r.context!;
   next = { ...next, context: null };
@@ -248,8 +255,8 @@ function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapG
     }
     case 'trap': {
       const trap = tile.trap ?? 'spikes';
-      // v0.7 directors: Forgemaster's traps hit harder; v0.7 Strategy Board: trap damage talents.
-      const pct = trapDamagePct(trap, tile.level) * talentBonus(c).trapDamageMult * (hasAura(c, d, 'trap_damage') ? 1 + DIRECTOR_AURA.trapPct / 100 : 1);
+      // v0.7: Forgemaster's aura, Strategy Board trap talents, Trapcraft and trap careers.
+      const pct = trapDamagePct(trap, tile.level) * talentBonus(c).trapDamageMult * (hasAura(c, d, 'trap_damage') ? 1 + DIRECTOR_AURA.trapPct / 100 : 1) * (1 + trapBonusPct(c, d) / 100);
       const status = TRAP_BASE[trap].status;
       const freezeChance = 50 + 3 * tile.level + (hasAura(c, d, 'freeze_chance') ? DIRECTOR_AURA.freezePct : 0);
       r = { ...r, heroes: r.heroes.map(h => {
@@ -267,7 +274,7 @@ function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapG
       return { ...company, raid: pushLog(r, entry(text)) };
     }
     case 'vault': {
-      const grab = Math.round(r.pot * RAID.vaultGrabPct / 100);
+      const grab = Math.round(r.pot * RAID.vaultGrabPct / 100 * (1 - Math.min(90, dungeonCareerSum(c, d, 'vault_guard')) / 100)); // v0.7 careers
       r = { ...r, pot: r.pot - grab, sack: r.sack + grab, heroes: healHeroes(r.heroes, RAID.vaultHealPct, false) };
       return { ...c, raid: pushLog(r, entry(`${pickFrom(rng, CONTENT05.heroEvents.vault)} They stuff ${grab} gold into their loot sack.`)) };
     }
@@ -380,7 +387,7 @@ export function chooseMemo(c: CompanyState, choice: number): CompanyState {
   let next: RaidState = { ...r, stage: 'roll', memo: null };
   let company = c;
   switch (pick!.effect) {
-    case 'gold_gain': { const g = Math.round(r.pot * value / 100); company = { ...company, gold: company.gold + g }; next = { ...next, paid: next.paid + g }; break; }
+    case 'gold_gain': { const g = Math.round(r.pot * value / 100 * (1 + dungeonCareerSum(c, dungeonOf(c, r.dungeon), 'memo_pct') / 100)); company = { ...company, gold: company.gold + g }; next = { ...next, paid: next.paid + g }; break; }
     case 'gold_loss': company = { ...company, gold: Math.max(0, company.gold - Math.round(r.pot * value / 100)) }; break;
     case 'party_heal': next = { ...next, heroes: healHeroes(next.heroes, value, false) }; break;
     case 'party_damage': next = { ...next, heroes: next.heroes.map(h => (h.hp > 0 ? { ...h, hp: Math.max(1, h.hp - Math.round(h.maxHp * value / 100)) } : h)) }; break;
@@ -423,7 +430,7 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   const n = r.dungeon;
   const cardSum = (type: string) => r.cards.filter(e => e.type === type).reduce((t, e) => t + e.value, 0);
   const t = talentBonus(c);
-  const xp = Math.round(RAID.xpPerRaid * RAID.xpDungeonGrowth ** (n - 1) * (won ? 1 : RAID.xpLossMult) * (r.info.champion ? 2 : 1) * t.xpMult);
+  const xp = Math.round(RAID.xpPerRaid * RAID.xpDungeonGrowth ** (n - 1) * (won ? 1 : RAID.xpLossMult) * (r.info.champion ? 2 : 1) * t.xpMult * (1 + dungeonCareerSum(c, d, 'xp_pct') / 100)); // v0.7 talents + careers
   let next = addXp(c, r.fought.filter(uid => c.monsters.some(m => m.uid === uid)), xp);
   let gold = 0, souls = 0, stolenGold = 0;
   let stolenItem: HeroItem | null = null;
@@ -433,7 +440,12 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   const fresh = new Set<string>();
   // Survivors who leave the dungeon (they won, or you closed up early) still surrender one item at the door.
   const surrendered = won ? [] : r.heroes.filter(h => h.hp > 0 && h.gear.length).map(h => h.gear[0]!);
-  for (const item of [...(r.dropped ?? []), ...(won ? r.heroes.flatMap(h => h.gear) : surrendered)]) {
+  // v0.7 careers: loot_upgrade gives each looted item a chance to rise one rarity (seeded per raid; Absurd stays merge-only).
+  const lootUp = Math.min(60, dungeonCareerSum(c, d, 'loot_upgrade'));
+  const lootRng = createRng(r.seed, 'v07-loot-upgrade');
+  for (const looted of [...(r.dropped ?? []), ...(won ? r.heroes.flatMap(h => h.gear) : surrendered)]) {
+    const up = lootUp > 0 && RARITY_IDS.indexOf(looted.rarity) < RARITY_IDS.indexOf('mythic') && lootRng.nextFloat() * 100 < lootUp;
+    const item = up ? { ...looted, rarity: RARITY_IDS[RARITY_IDS.indexOf(looted.rarity) + 1]! } : looted;
     items.push(item);
     fresh.add(`i:${next.nextUid}`);
     next = { ...next, inventory: [...next.inventory, { uid: `i:${next.nextUid}`, defId: item.defId, rarity: item.rarity, level: item.level, ...(item.affix ? { affix: { ...item.affix } } : {}) }], nextUid: next.nextUid + 1 };
@@ -443,7 +455,7 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   next = { ...next, souls: next.souls + souls };
   if (won) {
     const heroGold = r.heroes.reduce((t, h) => t + h.gold, 0);
-    gold = Math.round((r.pot + r.sack * (1 + RAID.vaultInterestPct / 100) + heroGold) * (1 + goldFind(c, d) / 100) * (1 + cardSum('gold_pct') / 100));
+    gold = Math.round((r.pot + r.sack * (1 + RAID.vaultInterestPct / 100) + heroGold) * (1 + goldFind(c, d) / 100) * (1 + cardSum('gold_pct') / 100) * (1 + dungeonCareerSum(c, d, 'gold_pct') / 100)); // v0.7 careers: gold_pct
     next = { ...next, gold: next.gold + gold };
   } else {
     // Consolation: every hero your dungeon downed still pays out, so a losing streak keeps moving you forward.

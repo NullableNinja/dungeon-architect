@@ -7,7 +7,7 @@ import { APPEARANCES, appearanceClass, pickAppearance } from '../src/v04/engine/
 import { MONSTER_LOOKS, STAFF, actionHint, monsterLookType, pickMonsterLook, staffFor } from '../src/v04/engine/monsterLooks';
 import fxManifest from '../art-source/fx-library/manifest.json';
 import { FX, FX_IDS, GENERIC_FX, fxFor } from '../src/v04/engine/fx';
-import { BOSS_GATES, CLASS_IDS, MONSTER_IDS, SKILL_IDS, STATUS_IDS, THEME_IDS, TILE_IDS, TRAP_IDS } from '../src/v04/engine/types';
+import { BOSS_GATES, CLASS_IDS, COMMON_MONSTER_IDS, MONSTER_IDS, SKILL_IDS, STATUS_IDS, THEME_IDS, TILE_IDS, TRAP_IDS } from '../src/v04/engine/types';
 import {
   BoardTileIcon, CharacterSprite, EffectSprite, FxSprite, MonsterSprite, fxUrl, StaffSprite, StatusIcon, TrapIcon, monsterStripUrl, boardBackgroundUrl, boardIconUrl, bossBackgroundUrl,
   characterStripUrl, companyMapUrl, effectUrl, heroVariantUrl, preloadLooks, statusIconUrl, trapIconUrl, type BoardIconId,
@@ -135,9 +135,17 @@ describe('v0.5 monster & office-staff library', () => {
     expect(entries.filter(e => !monsterStripUrl(e.id)).map(e => e.id)).toEqual([]);
   });
 
+  // v0.7 roster: the 24 new types have no looks yet; they fall back to their type id (and a placeholder sprite).
+  const ART_TYPES = MONSTER_IDS.filter(type => (monsterManifest.monsterCounts as Record<string, number>)[type]);
   it('MONSTER_LOOKS matches the manifest monsterCounts and types', () => {
     expect(Object.keys(MONSTER_LOOKS).sort()).toEqual([...MONSTER_IDS].sort());
-    for (const type of MONSTER_IDS) {
+    expect([...ART_TYPES].sort()).toEqual([...COMMON_MONSTER_IDS].sort());
+    for (const type of MONSTER_IDS.filter(t => !ART_TYPES.includes(t))) {
+      expect(MONSTER_LOOKS[type]).toEqual([]);
+      expect(pickMonsterLook(type, 'any')).toBe(type);
+      expect(monsterLookType(type)).toBe(type);
+    }
+    for (const type of ART_TYPES) {
       expect(MONSTER_LOOKS[type]).toHaveLength((monsterManifest.monsterCounts as Record<string, number>)[type]!);
       expect(MONSTER_LOOKS[type]).toEqual(combat.filter(e => e.monsterId === type).map(e => e.id));
       for (const id of MONSTER_LOOKS[type]) {
@@ -156,7 +164,7 @@ describe('v0.5 monster & office-staff library', () => {
   });
 
   it('pickMonsterLook is deterministic, type-correct and spread', () => {
-    for (const type of MONSTER_IDS) {
+    for (const type of ART_TYPES) {
       const seen = new Set<string>();
       for (let i = 0; i < 200; i += 1) {
         const look = pickMonsterLook(type, `mon-${i}`);

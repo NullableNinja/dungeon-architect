@@ -37,10 +37,30 @@ export type DirectorAbility = 'mob_rule' | 'late_fees' | 'compound_interest' | '
 /** `unit` is the crew Combatant id of the Director when it fights in this battle (the final boss); the aura applies regardless. */
 export interface DirectorConfig { aura: DirectorAura; ability: DirectorAbility; unit?: string }
 // end v0.7 directors
+// v0.7 roster: extra combatant fields (declaration merging keeps the v0.5 interface untouched).
+/** In-battle part of a monster's career path (v0.7, built by shift.ts careerBattle). */
+export interface CareerBattle {
+  shieldStartPct?: number; ignoreDefPct?: number; skillLevel?: number; healPct?: number; lifesteal?: number; weakenOnHit?: number;
+  splashPct?: number; poisonStack?: boolean; cleanseOnce?: boolean;
+  /** Percent change to the opposing side's stats while this unit is in the fight (negative values). */
+  enemyPct?: Partial<Record<'atk' | 'mag' | 'def' | 'res' | 'spd', number>>;
+}
+export interface Combatant {
+  /** v0.7 Hoard special: damage bonus percent from banked gold (already capped). */
+  hoardPct?: number;
+  career?: CareerBattle;
+}
+// end v0.7 roster
 
 interface Dot { ticks: number; damage: number; from: string }
 interface Live extends Combatant { gauge: number; actions: number; shield: number; stunned: number; poison: Dot | null; weakened: number; openedCrit: boolean; maxHp: number;
   burn: Dot | null; bleed: Dot | null; shock: number; frozen: number; glacier: boolean }
+// v0.7 roster: per-fight state for the new specials (optional, so the v0.5 initialiser stays as it is).
+interface Live { charmed?: number; howl?: number; raiseUsed?: boolean; cleanseUsed?: boolean }
+/** v0.7 roster tuning (design §13). */
+export const ROSTER_TUNING = { raiseHpPct: 30, regrowPct: 6, howlPct: 20, howlActions: 2, screamChance: 40, cleanseHealMag: 1.6, hoardCapPct: 50,
+  counterPct: 50, drainPct: 50, multiHits: 3, multiScale: 0.5, enemyPctCap: 30 };
+// end v0.7 roster
 
 export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: Combatant[]; enemies: Combatant[]; seed: string; mods: BattleMods; director?: DirectorConfig }): BattleResult {
   const rng = createRng(seed, 'v04-battle');
@@ -55,6 +75,14 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   const foes = (u: Live) => alive(u.side === 'crew' ? 'enemy' : 'crew');
 
   if (mods.shieldStart > 0) for (const u of units) if (u.side === 'crew' && u.hp > 0) u.shield = Math.round(u.maxHp * mods.shieldStart / 100);
+  // v0.7 roster: career shields and career auras that lower the other side's stats (each stat capped at −30%).
+  for (const u of units) if (u.hp > 0 && u.career?.shieldStartPct) u.shield += Math.round(u.maxHp * u.career.shieldStartPct / 100);
+  for (const side of ['crew', 'enemy'] as const) {
+    const pct: Record<string, number> = {};
+    for (const u of units) if (u.side === side && u.hp > 0) for (const [k, value] of Object.entries(u.career?.enemyPct ?? {})) pct[k] = (pct[k] ?? 0) + value!;
+    for (const [k, value] of Object.entries(pct)) for (const o of units) if (o.side !== side) o.stats[k as keyof Stats] *= 1 + Math.max(-ROSTER_TUNING.enemyPctCap, value) / 100;
+  }
+  // end v0.7 roster
   for (const u of units) for (const status of u.statuses ?? []) if (u.hp > 0) {
     const power = u.statusPower ?? 1;
     applyStatus(u, u, status, Math.round(u.maxHp * ((STATUS as Record<string, { pctMaxHp?: number }>)[status]?.pctMaxHp ?? 0) / 100 * power), true);
@@ -159,7 +187,8 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
     const magic = attacker.attack === 'magic';
     let power = (magic ? attacker.stats.mag : attacker.stats.atk) * scale;
     if (attacker.weakened > 0) power *= 0.8;
-    const defence = (magic ? target.stats.res : target.stats.def) * (1 - ignoreDefPct / 100);
+    power *= rosterPower(attacker); // v0.7 roster: Howl, Hoard
+    const defence = (magic ? target.stats.res : target.stats.def) * (1 - Math.min(100, ignoreDefPct + (attacker.career?.ignoreDefPct ?? 0)) / 100);
     let damage = resisted(target, magic ? 'magic' : 'physical', Math.max(1, Math.round(power * 100 / (100 + Math.max(0, defence)))));
     const crit = forceCrit || chance(attacker.stats.crit);
     if (crit) damage = Math.round(damage * (1.5 + attacker.stats.critdmg / 100));
@@ -175,6 +204,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
       attacker.stunned = 1;
       emit('status', `${target.name} stuns ${attacker.name}!`, { actor: target.id, target: attacker.id, special: 'stun' });
     }
+    rosterAfterHit(attacker, target, damage); // v0.7 roster: Drain, Counter, career lifesteal and weaken
   }
 
   function resisted(target: Live, element: Element, damage: number): number {
@@ -212,6 +242,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   }
 
   function fireSkill(u: Live, id: SkillId, level: number) {
+    if (u.career?.skillLevel) level += u.career.skillLevel; // v0.7 careers
     const spec = SKILLS[id], mult = skillLevelMult(level), evo = mods.evolveAt ? level >= mods.evolveAt : isEvolved(level);
     const power = Math.max(u.stats.atk, u.stats.mag) * (mods.skillPower ?? 1);
     const others = () => foes(u);
@@ -267,6 +298,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   }
 
   function heal(healer: Live, target: Live, amount: number, special: string, quiet = false) {
+    if (healer.career?.healPct) amount *= 1 + healer.career.healPct / 100; // v0.7 careers
     const before = target.hp;
     target.hp = Math.min(target.maxHp, target.hp + Math.max(0, Math.round(amount * (actions >= TUNING.overtimeAt ? TUNING.overtimeHeal : 1))));
     if (!quiet || target.hp > before) emit('heal', `${target.name} recovers ${target.hp - before} HP.`, { actor: healer.id, target: target.id, amount: target.hp - before, special });
@@ -288,18 +320,24 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
     directorTick(u); // v0.7 directors
     if (tick(u, 'poison', 'poison') || tick(u, 'burn', 'burn') || tick(u, 'bleed', 'bleed')) return;
     if (u.shock > 0) u.shock -= 1;
+    if (u.special === 'regrow' && u.hp > 0) heal(u, u, u.maxHp * ROSTER_TUNING.regrowPct / 100 * (u.hp < u.maxHp / 2 ? 2 : 1), 'regrow', true); // v0.7 roster
     if (u.frozen > 0) { u.frozen -= 1; emit('status', `${u.name} is frozen solid and loses a turn.`, { actor: u.id, target: u.id, special: 'frozen' }); return; }
     if (u.stunned > 0) { u.stunned -= 1; emit('status', `${u.name} is stunned and loses a turn.`, { actor: u.id, target: u.id, special: 'stunned' }); return; }
     if (u.weakened > 0) u.weakened -= 1;
+    if (rosterTurn(u)) return; // v0.7 roster: a charmed unit hits its own side; careers cleanse once
     const special = u.actions % TUNING.specialEvery === 0;
     const target = pickTarget(u);
     if (!target) return;
     emit('action', special ? `${u.name} uses a special!` : `${u.name} attacks.`, { actor: u.id, target: target.id, special: special ? u.special : undefined });
     try { if (!(special && directorTurn(u, target))) attackStep(u, target, special); } finally { if (u.side === 'crew' && u.hp > 0) for (const skill of mods.skills ?? []) if (u.actions % SKILLS[skill.id].every === 0) fireSkill(u, skill.id, skill.level); }
+    // v0.7 roster: career splash on specials; Howl lasts a number of the unit's own actions.
+    if (special && u.career?.splashPct && u.hp > 0) for (const f of foes(u)) if (f !== target) strike(u, f, u.career.splashPct / 100, 'splash');
+    if (u.howl) u.howl -= 1;
   }
 
   function attackStep(u: Live, target: Live, special: boolean) {
     if (u.special === 'opening_crit' && !u.openedCrit) { u.openedCrit = true; strike(u, target, 1, 'opening_crit', true); return; }
+    if (special && rosterSpecial(u, target)) return; // v0.7 roster
     if (!special) {
       strike(u, target);
       if (u.side === 'crew' && chance(mods.doubleStrike)) strike(u, pickTarget(u) ?? target, 1, 'double_strike_card');
@@ -324,6 +362,107 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
       default: strike(u, target);
     }
   }
+
+  // ---------- v0.7 roster: the twelve new specials and career hooks ----------
+  function rosterPower(u: Live): number {
+    let mult = 1;
+    if (u.howl) mult *= 1 + ROSTER_TUNING.howlPct / 100;
+    if (u.special === 'hoard' && u.hoardPct) mult *= 1 + Math.min(ROSTER_TUNING.hoardCapPct, u.hoardPct) / 100;
+    return mult;
+  }
+  function rosterAfterHit(attacker: Live, target: Live, damage: number) {
+    if (attacker.special === 'drain' && attacker.hp > 0) heal(attacker, attacker, damage * ROSTER_TUNING.drainPct / 100, 'drain', true);
+    if (attacker.career?.lifesteal && attacker.hp > 0) heal(attacker, attacker, damage * attacker.career.lifesteal / 100, 'lifesteal', true);
+    if (target.special === 'counter' && target.hp > 0 && attacker.hp > 0) hurt(attacker, Math.max(1, Math.round(damage * ROSTER_TUNING.counterPct / 100)), target, { special: 'counter' });
+    if (attacker.career?.weakenOnHit && target.hp > 0 && attacker.hp > 0 && chance(attacker.career.weakenOnHit)) {
+      target.weakened = 3;
+      emit('status', `${target.name} is put on a performance plan (attack down).`, { actor: attacker.id, target: target.id, special: 'weaken' });
+    }
+  }
+  const afflicted = (u: Live) => !!(u.poison || u.burn || u.bleed || u.shock > 0 || u.frozen > 0 || u.stunned > 0 || u.weakened > 0 || u.charmed);
+  function clearStatuses(u: Live) { u.poison = null; u.burn = null; u.bleed = null; u.shock = 0; u.frozen = 0; u.stunned = 0; u.weakened = 0; u.charmed = 0; }
+  const neediest = (list: Live[]) => list.reduce((a, b) => (b.hp / b.maxHp < a.hp / a.maxHp ? b : a));
+  /** Start-of-action effects; true when the action is used up. */
+  function rosterTurn(u: Live): boolean {
+    if (u.career?.cleanseOnce && !u.cleanseUsed) {
+      const sick = alive(u.side).filter(afflicted);
+      if (sick.length) {
+        const who = neediest(sick);
+        u.cleanseUsed = true; clearStatuses(who);
+        emit('status', `${u.name} files the paperwork: ${who.name} is cured.`, { actor: u.id, target: who.id, special: 'cleanse' });
+      }
+    }
+    if (!u.charmed) return false;
+    u.charmed = 0;
+    const victims = alive(u.side).filter(a => a !== u);
+    if (!victims.length) { emit('status', `${u.name} is charmed and forgets what they were doing.`, { actor: u.id, target: u.id, special: 'charmed' }); return true; }
+    const victim = victims[0]!;
+    emit('action', `${u.name} is charmed and turns on ${victim.name}!`, { actor: u.id, target: victim.id, special: 'charmed' });
+    strike(u, victim, 1, 'charmed');
+    return true;
+  }
+  /** The new specials; false lets the v0.5 switch handle it (passives fall through to a plain hit). */
+  function rosterSpecial(u: Live, target: Live): boolean {
+    switch (u.special) {
+      case 'charm':
+        strike(u, target, 1, 'charm');
+        if (target.hp > 0) { target.charmed = 1; emit('status', `${target.name} is charmed!`, { actor: u.id, target: target.id, special: 'charm' }); }
+        return true;
+      case 'raise': {
+        const fallen = units.filter(x => x.side === u.side && x !== u && x.hp <= 0);
+        if (!u.raiseUsed && fallen.length) {
+          const who = fallen[0]!;
+          u.raiseUsed = true; clearStatuses(who); who.gauge = 0;
+          who.hp = Math.max(1, Math.round(who.maxHp * ROSTER_TUNING.raiseHpPct / 100));
+          emit('heal', `${u.name} raises ${who.name} back onto the payroll!`, { actor: u.id, target: who.id, amount: who.hp, special: 'raise' });
+          return true;
+        }
+        const hurtAlly = neediest(alive(u.side));
+        if (hurtAlly.hp < hurtAlly.maxHp) { heal(u, hurtAlly, u.stats.mag * 2.2, 'heal_ally'); return true; }
+        return false;
+      }
+      case 'gaze': {
+        const options = foes(u);
+        const strongest = options.reduce((a, b) => (Math.max(b.stats.atk, b.stats.mag) > Math.max(a.stats.atk, a.stats.mag) ? b : a));
+        applyStatus(u, strongest, 'freeze', 0);
+        strike(u, target, 1, 'gaze');
+        return true;
+      }
+      case 'howl':
+        for (const ally of alive(u.side)) ally.howl = ROSTER_TUNING.howlActions;
+        emit('status', `${u.name} howls. The whole crew hits harder!`, { actor: u.id, special: 'howl' });
+        strike(u, target, 1, 'howl');
+        return true;
+      case 'scream': {
+        let stunned = 0;
+        for (const f of foes(u)) if (chance(ROSTER_TUNING.screamChance)) { f.stunned = Math.max(f.stunned, 1); stunned += 1; emit('status', `${f.name} is stunned by the scream!`, { actor: u.id, target: f.id, special: 'scream' }); }
+        if (!stunned) emit('status', `${u.name} screams. Nobody flinches.`, { actor: u.id, special: 'scream' });
+        return true;
+      }
+      case 'cleanse': {
+        const allies = alive(u.side);
+        const sick = allies.filter(afflicted);
+        const who = sick.length ? neediest(sick) : neediest(allies);
+        if (!sick.length && who.hp >= who.maxHp) return false;
+        if (sick.length) { clearStatuses(who); emit('status', `${u.name} cleanses ${who.name}.`, { actor: u.id, target: who.id, special: 'cleanse' }); }
+        heal(u, who, u.stats.mag * ROSTER_TUNING.cleanseHealMag, 'cleanse');
+        return true;
+      }
+      case 'multi':
+        for (let i = 0; i < ROSTER_TUNING.multiHits; i++) {
+          const list = foes(u); if (!list.length) break;
+          strike(u, list[Math.floor(rng.nextFloat() * list.length)]!, ROSTER_TUNING.multiScale, 'multi');
+        }
+        return true;
+      case 'poison':
+        if (!u.career?.poisonStack) return false;
+        strike(u, target, 1, 'poison');
+        if (target.hp > 0) { const d = Math.max(1, Math.round(u.stats.atk * 0.25)); target.poison = { ticks: 3, damage: (target.poison?.damage ?? 0) + d, from: u.id }; }
+        return true;
+      default: return false;
+    }
+  }
+  // end v0.7 roster
 
   let actions = 0;
   while (alive('crew').length && alive('enemy').length && actions < TUNING.maxActions) {

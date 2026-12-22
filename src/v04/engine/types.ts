@@ -15,8 +15,23 @@ export type Slot = typeof SLOTS[number];
 export const STAT_PROFILES = ['ATK', 'DEF', 'HP', 'MAG', 'RES', 'SPD', 'CRIT', 'CRITDMG', 'DODGE', 'ATK_SPD', 'HP_DEF', 'MAG_RES', 'GOLDFIND'] as const;
 export type StatProfile = typeof STAT_PROFILES[number];
 
-export const MONSTER_IDS = ['goblin_grunt', 'slime_intern', 'goblin_shaman', 'skeleton_clerk', 'mimic_accountant', 'imp_marketing', 'ogre_bouncer', 'spider_hr'] as const;
+/** The original eight v0.4 types (the Common tier; every one has art). */
+export const COMMON_MONSTER_IDS = ['goblin_grunt', 'slime_intern', 'goblin_shaman', 'skeleton_clerk', 'mimic_accountant', 'imp_marketing', 'ogre_bouncer', 'spider_hr'] as const;
+/** v0.7 Expanded Roster (design §13): 8 uncommon, 8 rare, 4 epic and 4 legendary types. Art and text may arrive later. */
+export const V07_MONSTER_IDS = [
+  'hellhound_courier', 'gargoyle_night_guard', 'kobold_trap_technician', 'orc_union_rep', 'mummy_records_clerk', 'gremlin_it', 'cultist_compliance_officer', 'wisp_consultant',
+  'succubus_sales_rep', 'lich_accountant', 'minotaur_middle_manager', 'werewolf_night_lead', 'banshee_receptionist', 'plague_doctor', 'brimstone_golem_doorman', 'wraith_auditor',
+  'fallen_angel_chaplain', 'beholder_auditor', 'djinn_concierge', 'chimera_liaison',
+  'hydra_board_member', 'dragon_cfo', 'kraken_logistics_chief', 'archdemon_vp',
+] as const;
+export const MONSTER_IDS = [...COMMON_MONSTER_IDS, ...V07_MONSTER_IDS] as const;
 export type MonsterId = typeof MONSTER_IDS[number];
+/** v0.7 monster rarity tiers (a property of the type, not of the recruit). */
+export const MONSTER_TIERS = ['common', 'uncommon', 'rare', 'epic', 'legendary'] as const;
+export type MonsterTier = typeof MONSTER_TIERS[number];
+/** v0.7 per-monster rarity (Tommy, "ranked monsters"): a type's tier is its starting rarity; mythic has special sources only. */
+export const MONSTER_RARITIES = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'] as const;
+export type MonsterRarity = typeof MONSTER_RARITIES[number];
 export const CLASS_IDS = ['knight', 'mage', 'cleric', 'rogue', 'ranger', 'barbarian', 'bard', 'paladin'] as const;
 export type ClassId = typeof CLASS_IDS[number];
 export const CHAMPION_IDS = ['champion_paladin', 'champion_archmage', 'champion_bard'] as const;
@@ -44,6 +59,12 @@ export interface MonsterInstance {
   name?: string; look?: string; personality?: string;
   /** v0.6: auto-equip never changes this monster's gear. */
   keepLoadout?: boolean;
+  /** v0.7 careers (design §12): the specialisation path id (one of its type's three), chosen at Associate. */
+  career?: string;
+  /** v0.7 rarity of this employee (at least its type's tier); promotion by merge raises it up to epic. */
+  rarity?: MonsterRarity;
+  /** v0.7 Career Renewal stars: +10% stats each, +25 level cap each. */
+  renewals?: number;
 }
 
 // ---------- v0.5 Raid Board (DEC-038) ----------
