@@ -17,6 +17,10 @@ export interface DungeonState {
   rooms: Record<string, string[]>; bosses: Record<BossGate, string[]>;
   raidsWon: number; raidsLost: number; cleared: boolean;
   manager: { level: number } | null;
+  /** Lead-dev ruling A-07: staff on duty at the last Collect (income counts the lower of this and now). */
+  staffAtClaim?: number;
+  /** Lead-dev ruling A-08: collects so far; seeds supervisor gear so clock tricks can't replay a haul. */
+  claims?: number;
   /** v0.6.1: fractional supervisor gear carried between collects. */
   itemDust?: number;
   /** Mechanics audit A-04: fractional supervisor gold, souls and XP carried between collects (each below 1). */
@@ -163,7 +167,7 @@ export function hireManager(c: CompanyState, n: number, now: number): CompanySta
   if (d.manager) fail('This dungeon already has a manager.');
   const cost = managerCost(n);
   if (c.gold < cost) fail(`Not enough gold (${cost} needed).`);
-  return replaceDungeon({ ...c, gold: c.gold - cost }, { ...d, manager: { level: 1 }, lastClaim: now });
+  return replaceDungeon({ ...c, gold: c.gold - cost }, { ...d, manager: { level: 1 }, lastClaim: now, staffAtClaim: stationedIn(d).filter(uid => c.monsters.some(m => m.uid === uid)).length });
 }
 /**
  * What a claim would bank. `gems` is the whole gems Collect banks now (including the company's carried `gemDust`);
@@ -188,7 +192,8 @@ export function levelUpManager(c: CompanyState, n: number): CompanyState {
 export function pendingIncome(c: CompanyState, d: DungeonState, now: number): Income {
   if (!d.manager || !Number.isFinite(now)) return { hours: 0, gold: 0, souls: 0, xp: 0, gems: 0, gemDust: 0, items: 0, itemDust: 0 };
   const hours = Math.min(offlineCapHours(c.rank), Math.max(0, (now - d.lastClaim) / 3_600_000));
-  const staff = stationedIn(d).filter(uid => c.monsters.some(m => m.uid === uid)).length;
+  const staffNow = stationedIn(d).filter(uid => c.monsters.some(m => m.uid === uid)).length;
+  const staff = Math.min(staffNow, d.staffAtClaim ?? staffNow); // A-07
   const level = d.manager.level ?? 1;
   const gemDust = GEMS_PER_MANAGER_HOUR * hours;
   const t = talentBonus(c);
@@ -210,9 +215,11 @@ export function claimIncome(c: CompanyState, n: number, now: number, addXp: (c: 
   const d = dungeonOf(c, n);
   const income = pendingIncome(c, d, now);
   const itemTotal = (d.itemDust ?? 0) + income.itemDust;
-  const stamped0 = replaceDungeon(c, { ...d, lastClaim: Number.isFinite(now) ? Math.max(now, 0) : d.lastClaim, itemDust: Math.max(0, itemTotal - income.items), ...(income.dust ? { incomeDust: income.dust } : {}) });
-  if (!income.hours) return replaceDungeon(c, { ...d, lastClaim: Number.isFinite(now) ? Math.max(now, 0) : d.lastClaim });
-  const stamped = grantManagerGear(stamped0, n, income.items, String(d.lastClaim));
+  const staffNow = stationedIn(d).filter(uid => c.monsters.some(m => m.uid === uid)).length;
+  const claims = (d.claims ?? 0) + 1;
+  const stamped0 = replaceDungeon(c, { ...d, lastClaim: Number.isFinite(now) ? Math.max(now, 0) : d.lastClaim, staffAtClaim: staffNow, claims, itemDust: Math.max(0, itemTotal - income.items), ...(income.dust ? { incomeDust: income.dust } : {}) });
+  if (!income.hours) return replaceDungeon(c, { ...d, lastClaim: Number.isFinite(now) ? Math.max(now, 0) : d.lastClaim, staffAtClaim: staffNow });
+  const stamped = grantManagerGear(stamped0, n, income.items, `c${claims}`);
   const dust = (c.gemDust ?? 0) + income.gemDust;
   const gems = Math.floor(dust + 1e-9);
   return addXp({ ...bump(stamped, 'collects'), gold: stamped.gold + Math.round(income.gold * shareMult(c)), souls: stamped.souls + income.souls, gems: (c.gems ?? 0) + gems, gemDust: Math.max(0, dust - gems) }, stationedIn(d), income.xp);

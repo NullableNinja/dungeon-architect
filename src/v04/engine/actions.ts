@@ -148,7 +148,9 @@ export function levelItemCost(item: Pick<ItemInstance, 'level' | 'rarity'>): { g
 export function mergeCandidates(c: CompanyState, itemUid: string): ItemInstance[] {
   const item = c.inventory.find(i => i.uid === itemUid);
   if (!item) return [];
+  if (inAudit(c, itemUid)) return [];
   return c.inventory
+    .filter(i => !inAudit(c, i.uid))
     // Copies another monster is wearing are never consumed (review I4): unequip them first to merge them.
     .filter(i => i.uid !== itemUid && i.defId === item.defId && i.rarity === item.rarity && !i.locked && !equippedBy(c, i.uid))
     .sort((a, b) => a.level - b.level)
@@ -175,8 +177,11 @@ export function mergeItems(c: CompanyState, itemUid: string): CompanyState {
 }
 export const toggleLock = (c: CompanyState, itemUid: string): CompanyState =>
   ({ ...c, inventory: c.inventory.map(i => (i.uid === itemUid ? { ...i, locked: !i.locked } : i)) });
+/** Lead-dev ruling A-18: an item out for audit is untouchable until the audit closes. */
+export const inAudit = (c: Pick<CompanyState, 'audit'>, uid: string) => c.audit?.item === uid;
 export function sellItem(c: CompanyState, itemUid: string): CompanyState {
   const item = c.inventory.find(i => i.uid === itemUid) ?? fail('No such item.');
+  if (inAudit(c, itemUid)) fail('That item is out for audit. Close the audit first.');
   if (item!.locked) fail('Unlock the item before selling it.');
   if (equippedBy(c, itemUid)) fail('Unequip the item before selling it.');
   return { ...withoutItems(c, [itemUid]), gold: c.gold + itemValue(item!) };

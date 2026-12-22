@@ -458,7 +458,9 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   const downed = won ? r.heroes.length : r.heroes.filter(h => h.hp <= 0).length;
   const fresh = new Set<string>();
   // Survivors who leave the dungeon (they won, or you closed up early) still surrender one item at the door.
-  const surrendered = won ? [] : r.heroes.filter(h => h.hp > 0 && h.gear.length).map(h => h.gear[0]!);
+  // Lead-dev ruling A-05: the exit toll is only owed once your crew has actually fought this party (no turn-0 Leave farm).
+  const exitToll = !abandoned || r.fought.length > 0 || r.gatesDone > 0;
+  const surrendered = won || !exitToll ? [] : r.heroes.filter(h => h.hp > 0 && h.gear.length).map(h => h.gear[0]!);
   // v0.7 careers: loot_upgrade gives each looted item a chance to rise one rarity (seeded per raid; Absurd stays merge-only).
   const lootUp = Math.min(60, dungeonCareerSum(c, d, 'loot_upgrade'));
   const lootRng = createRng(r.seed, 'v07-loot-upgrade');
@@ -480,13 +482,13 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   } else {
     // Consolation: every hero your dungeon downed still pays out, so a losing streak keeps moving you forward.
     const downed = r.heroes.filter(h => h.hp <= 0).length;
-    gold = Math.round(r.pot * RAID.consolationPct / 100 * downed * shareMult(c));
+    gold = abandoned ? 0 : Math.round(r.pot * RAID.consolationPct / 100 * downed * shareMult(c)); // ruling A-06: Leave forfeits consolation
     next = { ...next, gold: next.gold + gold };
   }
   if (!won && !abandoned) {
     stolenGold = Math.floor(Math.min(Math.floor(next.gold * RAID.theftPct / 100), r.pot * RAID.theftCapPots) * t.theftMult);
     const worn = new Set(next.monsters.flatMap(m => Object.values(m.gear)));
-    const loot = t.noItemTheft ? undefined : next.inventory.filter(i => !i.locked && !worn.has(i.uid) && !fresh.has(i.uid)).sort((a, b) => itemWorth(b.rarity, b.level) - itemWorth(a.rarity, a.level))[0];
+    const loot = t.noItemTheft ? undefined : next.inventory.filter(i => !i.locked && !worn.has(i.uid) && !fresh.has(i.uid) && next.audit?.item !== i.uid).sort((a, b) => itemWorth(b.rarity, b.level) - itemWorth(a.rarity, a.level))[0];
     if (loot) stolenItem = { defId: loot.defId, rarity: loot.rarity, level: loot.level, ...(loot.affix ? { affix: loot.affix } : {}) };
     next = { ...next, gold: next.gold - stolenGold, inventory: loot ? next.inventory.filter(i => i.uid !== loot.uid) : next.inventory };
   }

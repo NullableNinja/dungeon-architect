@@ -1117,3 +1117,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - soak `AUDIT_SEEDS=60 AUDIT_STEPS=400 AUDIT_MUTATIONS=10000` on 7f8afc2: 84/84 (both audit files).
   - [Work log](worklogs/claude/20261222-claude-mechanics-audit-001.md).
 - Next: Tommy decides A-05/A-06/A-07/A-08/A-18/A-20; UI owner A-10 and A-14; integrator merges this branch.
+
+<!-- change: 20261222-claude-exploit-rulings-001 -->
+### 20261222-claude-exploit-rulings-001 — fix: close the turn-0 Leave gear farm, Collect-time staffing, supervisor-gear clock replay and audit-item selling
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Lead-dev rulings on the mechanics audit (Tommy delegated product calls while away): A-05 the exit toll is owed only once the crew has fought the party (no turn-0 Leave farm); A-06 Leave forfeits consolation gold; A-07 supervisor income counts the lower of staff at the last Collect and now; A-08 supervisor gear is seeded by a per-dungeon claim counter; A-18 an item out for audit cannot be sold, salvaged, merged, bulk-cleared or stolen. A-20 (buyout re-earns first-clear and promotion gems; Case Files stay) kept as intended prestige reward. Save repairs the new fields.
+- Evidence: tests/v07-exploit-rulings.test.ts 4/4 RED→GREEN; full suite 58 files / 703 tests (--maxWorkers=2); tsc clean. [Work log](worklogs/claude/20261222-claude-exploit-rulings-001.md).
+- Next: Economy package; v0.7 review and publish.

@@ -108,6 +108,7 @@ export function salvageItem(c: CompanyState, uid: string): CompanyState {
   requireSmith(c);
   const item = c.inventory.find(i => i.uid === uid) ?? fail('No such item.');
   if (item!.locked) fail('Unlock the item before salvaging it.');
+  if (c.audit?.item === uid) fail('That item is out for audit. Close the audit first.');
   if (wornBy(c, uid)) fail('Unequip the item before salvaging it.');
   return { ...c, bones: c.bones + salvageValue(item!), inventory: c.inventory.filter(i => i.uid !== uid) };
 }
@@ -116,7 +117,7 @@ export function salvageItem(c: CompanyState, uid: string): CompanyState {
 /** Unworn, unlocked items at or below `maxRarity`, lowest first. */
 export function bulkCandidates(c: CompanyState, maxRarity: Rarity): ItemInstance[] {
   const top = RARITY_IDS.indexOf(maxRarity);
-  return c.inventory.filter(i => !i.locked && !wornBy(c, i.uid) && RARITY_IDS.indexOf(i.rarity) <= top)
+  return c.inventory.filter(i => !i.locked && !wornBy(c, i.uid) && c.audit?.item !== i.uid && RARITY_IDS.indexOf(i.rarity) <= top)
     .sort((a, b) => RARITY_IDS.indexOf(a.rarity) - RARITY_IDS.indexOf(b.rarity) || a.level - b.level);
 }
 export function bulkSell(c: CompanyState, maxRarity: Rarity): { company: CompanyState; count: number; gold: number } {

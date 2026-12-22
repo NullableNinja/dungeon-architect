@@ -97,6 +97,8 @@ export function repair(loaded: CompanyState): CompanyState {
     });
     if (!finite(fixed.lastClaim)) fixed.lastClaim = 0;
     if (fixed.itemDust !== undefined && !(finite(fixed.itemDust) && fixed.itemDust >= 0)) fixed.itemDust = 0;
+    if (fixed.staffAtClaim !== undefined && !(finite(fixed.staffAtClaim) && fixed.staffAtClaim >= 0)) delete fixed.staffAtClaim;
+    if (fixed.claims !== undefined && !(finite(fixed.claims) && fixed.claims >= 0)) fixed.claims = 0;
     return fixed;
   });
   // Older saves: every employee gets a persistent identity once, keyed by company seed and uid (stable across reloads).
