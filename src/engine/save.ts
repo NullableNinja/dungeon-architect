@@ -1,6 +1,7 @@
 import { validateCampaignSnapshot, validateSpecialty } from './campaignRules';
 import { CONTENT } from './content';
-import { createQuarter, createBoardQuarter, createExpeditionQuarter, createCompanyShift, dispatchQuarter, type QuarterCommand, type QuarterState } from './quarter';
+import { isSquareId } from './route';
+import { createQuarter, createBoardQuarter, createExpeditionQuarter, createCompanyShift, createRouteShift, dispatchQuarter, type QuarterCommand, type QuarterState } from './quarter';
 
 import { validateBonuses, type RunBonuses } from './state';
 import { validateShiftPlan } from './shiftPlan';
@@ -102,6 +103,10 @@ function canonicalCommand(value: unknown): QuarterCommand {
     case 'remove':
       exactKeys(command, ['type', 'incident', 'roomId']);
       return { type: 'remove', incident, roomId: id(command.roomId, 'Room ID') };
+    case 'place':
+      exactKeys(command, ['type', 'incident', 'roomId', 'square']);
+      if (!isSquareId(command.square)) throw new Error('Unknown floor square.');
+      return { type: 'place', incident, roomId: id(command.roomId, 'Room ID'), square: command.square };
     case 'attach':
       exactKeys(command, ['type', 'incident', 'supportId', 'pathId']);
       return { type: 'attach', incident, supportId: id(command.supportId, 'Support ID'), pathId: id(command.pathId, 'Path ID') };
@@ -181,7 +186,8 @@ export function encodeQuarter(state: QuarterState): string {
     seed: boundedString(state.run.seed, 'Seed', MAX_SEED_LENGTH),
     journal: canonicalJournal(state.journal),
   };
-  const text = JSON.stringify(state.board?.version===3 ? state.run.shiftPlan?{...envelope,schemaVersion:state.run.campaign?6:5,mode:state.run.campaign?'campaign-shift':'company-shift',...(state.run.campaign?{campaign:validateCampaignSnapshot(state.run.campaign)}:{}),bonuses:validateBonuses(state.run.companyBonuses!,true),tier:state.run.contractTier,plan:validateShiftPlan(state.run.shiftPlan)}:state.run.contractTier!==undefined?{...envelope,schemaVersion:4,mode:'contract',bonuses:validateBonuses(state.run.companyBonuses!,true),tier:state.run.contractTier}:{ ...envelope,schemaVersion:3,mode:'expedition',bonuses:validateBonuses(state.run.companyBonuses!) } : state.board ? { ...envelope, schemaVersion: 2, mode: 'board' } : envelope);
+  const routeFields=()=>({schemaVersion:7,mode:'route-shift',...(state.run.campaign?{campaign:validateCampaignSnapshot(state.run.campaign)}:{}),bonuses:validateBonuses(state.run.companyBonuses!,true),tier:state.run.contractTier,plan:validateShiftPlan(state.run.shiftPlan!)});
+  const text = JSON.stringify(state.route ? {...envelope,...routeFields()} : state.board?.version===3 ? state.run.shiftPlan?{...envelope,schemaVersion:state.run.campaign?6:5,mode:state.run.campaign?'campaign-shift':'company-shift',...(state.run.campaign?{campaign:validateCampaignSnapshot(state.run.campaign)}:{}),bonuses:validateBonuses(state.run.companyBonuses!,true),tier:state.run.contractTier,plan:validateShiftPlan(state.run.shiftPlan)}:state.run.contractTier!==undefined?{...envelope,schemaVersion:4,mode:'contract',bonuses:validateBonuses(state.run.companyBonuses!,true),tier:state.run.contractTier}:{ ...envelope,schemaVersion:3,mode:'expedition',bonuses:validateBonuses(state.run.companyBonuses!) } : state.board ? { ...envelope, schemaVersion: 2, mode: 'board' } : envelope);
   checkTextSize(text);
   return text;
 }
@@ -198,16 +204,18 @@ export function decodeQuarter(text: string): QuarterState {
   rejectDuplicateMemberNames(text);
   const envelope = record(parsed);
   const board = envelope.schemaVersion === 2 && envelope.mode === 'board';
+  const route=envelope.schemaVersion===7&&envelope.mode==='route-shift';
+  const routeCampaign=route&&Object.hasOwn(envelope,'campaign');
   const campaign=envelope.schemaVersion===6&&envelope.mode==='campaign-shift';
   const company=campaign||(envelope.schemaVersion===5&&envelope.mode==='company-shift');
   const contract=envelope.schemaVersion===4&&envelope.mode==='contract';
   const expedition=envelope.schemaVersion===3&&envelope.mode==='expedition';
-  if (!board && !expedition && !contract && !company && envelope.schemaVersion !== SCHEMA_VERSION) throw new Error('Incompatible save schema version.');
+  if (!route && !board && !expedition && !contract && !company && envelope.schemaVersion !== SCHEMA_VERSION) throw new Error('Incompatible save schema version.');
   if (envelope.contentVersion !== CONTENT.version) throw new Error('Incompatible save content version.');
-  exactKeys(envelope, company?['schemaVersion','contentVersion','seed','journal','mode','bonuses','tier','plan',...(campaign?['campaign']:[])]:contract?['schemaVersion','contentVersion','seed','journal','mode','bonuses','tier']:expedition ? ['schemaVersion','contentVersion','seed','journal','mode','bonuses'] : board ? ['schemaVersion', 'contentVersion', 'seed', 'journal', 'mode'] : ['schemaVersion', 'contentVersion', 'seed', 'journal']);
+  exactKeys(envelope, route?['schemaVersion','contentVersion','seed','journal','mode','bonuses','tier','plan',...(routeCampaign?['campaign']:[])]:company?['schemaVersion','contentVersion','seed','journal','mode','bonuses','tier','plan',...(campaign?['campaign']:[])]:contract?['schemaVersion','contentVersion','seed','journal','mode','bonuses','tier']:expedition ? ['schemaVersion','contentVersion','seed','journal','mode','bonuses'] : board ? ['schemaVersion', 'contentVersion', 'seed', 'journal', 'mode'] : ['schemaVersion', 'contentVersion', 'seed', 'journal']);
   const seed = boundedString(envelope.seed, 'Seed', MAX_SEED_LENGTH);
   const journal = canonicalJournal(envelope.journal);
-  let state = company?createCompanyShift(seed,validateBonuses(record(envelope.bonuses) as unknown as RunBonuses,true),boundedInt(envelope.tier,'Contract tier',1,6),validateShiftPlan(envelope.plan),campaign?validateCampaignSnapshot(envelope.campaign):undefined):contract ? createExpeditionQuarter(seed,validateBonuses(record(envelope.bonuses) as unknown as RunBonuses,true),boundedInt(envelope.tier,'Contract tier',1,6)) : expedition ? createExpeditionQuarter(seed,validateBonuses(record(envelope.bonuses) as unknown as RunBonuses)) : board ? createBoardQuarter(seed) : createQuarter(seed);
+  let state = route?createRouteShift(seed,validateBonuses(record(envelope.bonuses) as unknown as RunBonuses,true),boundedInt(envelope.tier,'Contract tier',1,6),validateShiftPlan(envelope.plan),routeCampaign?validateCampaignSnapshot(envelope.campaign):undefined):company?createCompanyShift(seed,validateBonuses(record(envelope.bonuses) as unknown as RunBonuses,true),boundedInt(envelope.tier,'Contract tier',1,6),validateShiftPlan(envelope.plan),campaign?validateCampaignSnapshot(envelope.campaign):undefined):contract ? createExpeditionQuarter(seed,validateBonuses(record(envelope.bonuses) as unknown as RunBonuses,true),boundedInt(envelope.tier,'Contract tier',1,6)) : expedition ? createExpeditionQuarter(seed,validateBonuses(record(envelope.bonuses) as unknown as RunBonuses)) : board ? createBoardQuarter(seed) : createQuarter(seed);
   for (let i = 0; i < journal.length; i++) {
     try {
       const next = dispatchQuarter(state, journal[i]!);
@@ -233,7 +241,7 @@ export function loadQuarter(storage: Pick<Storage, 'getItem'>, key = SAVE_KEY): 
   if (text === null) return { status: 'empty' };
   try {
     const state = decodeQuarter(text);
-    if ((key === BOARD_SAVE_KEY) !== Boolean(state.board)) throw new Error('Save belongs to a different playtest mode.');
+    if ((key === BOARD_SAVE_KEY) !== Boolean(state.board || state.route)) throw new Error('Save belongs to a different playtest mode.');
     return { status: 'ok', state };
   } catch (error) {
     return { status: 'error', message: `Could not resume saved shift: ${message(error)}` };
@@ -244,7 +252,7 @@ export function loadQuarter(storage: Pick<Storage, 'getItem'>, key = SAVE_KEY): 
 export function saveQuarter(storage: Pick<Storage, 'setItem'>, state: QuarterState): void {
   const text = encodeQuarter(state);
   try {
-    storage.setItem(state.board ? BOARD_SAVE_KEY : SAVE_KEY, text);
+    storage.setItem(state.board || state.route ? BOARD_SAVE_KEY : SAVE_KEY, text);
   } catch (error) {
     throw new Error(`Could not write saved shift: ${message(error)}`);
   }

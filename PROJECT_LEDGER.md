@@ -466,3 +466,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - combat.ts: room loop refactored into visitRoom(room, previous, first, landed); legacy order calls it with landed=true (identical events). Route mode rolls the class die, hops square by square (passing fires entry damage/arcane/traps; landing also fights), announces the fork with the personality reason, then the King fight. New event kinds roll/move; snapshot.square in route mode only; battleId includes squares in route mode.
 - Evidence: tsc clean; tests/route-combat.test.ts 7/7 (incl. 600 bounded walks); full suite 191/191 with all legacy combat tests unchanged. [Work log](worklogs/claude/20261222-claude-hero-route-combat-001.md).
 - Next: Plan task 3: route shift mode, place command, saves.
+
+<!-- change: 20261222-claude-hero-route-shift-001 -->
+### 20261222-claude-hero-route-shift-001 — feat: route shift mode with card incidents, place command and schema-7 saves
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- quarter.ts: createRouteShift (company shift without a token board, run.heroRoute), incidents as cards from the 15-incident schedule (random: raid 45, event 25, upgrade 10, merchant 10, recruit 5, vault 5), doctrine card before the incident card, loot/vault as expeditions, place command (swap on occupied square; also allowed while a card is open), auto-placement after every command, routeHeroPreview. save.ts schema 7 'route-shift'; companySave accepts route quarters. Ruling: only 'place' is allowed while a card is open, to avoid invalidating offers.
+- Evidence: tsc clean; tests/route-shift.test.ts 10/10 (50 full shifts, save round-trip at every step, company save, legacy board save); full suite green. [Work log](worklogs/claude/20261222-claude-hero-route-shift-001.md).
+- Next: Plan task 4: balance pass.

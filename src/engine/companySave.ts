@@ -99,7 +99,7 @@ function parseCompany(value:unknown,quarter:QuarterState|null,allowProgress=true
   return {...normalized,lastSale,...(development?{development}:{}),...(campaign?{campaign}:{})};
 }
 export function encodeCompany(company:CompanyState,quarter:QuarterState|null):string{
-  if(quarter&&!quarter.board)throw new Error('Company requires a board shift.');
+  if(quarter&&!quarter.board&&!quarter.route)throw new Error('Company requires a board shift.');
   const canonical=parseCompany(company,quarter,true,true,true,true);
   const text=JSON.stringify({schemaVersion:canonical.campaign?5:canonical.development?4:canonical.operations?3:2,company:canonical,quarter:quarter?encodeQuarter(quarter):null});
   if(text.length>MAX_TEXT||new TextEncoder().encode(text).length>MAX_TEXT)throw new Error('Company save is too large.');
@@ -113,7 +113,7 @@ export function decodeCompany(text:string):{company:CompanyState;quarter:Quarter
   if((o.schemaVersion===4||o.schemaVersion===5)&&(!o.company||typeof o.company!=='object'||!Object.hasOwn(o.company,'development')))throw new Error('Missing development ledger.');
   if(o.schemaVersion===5&&(!o.company||typeof o.company!=='object'||!Object.hasOwn(o.company,'campaign')))throw new Error('Missing campaign ledger.');
   const quarter=o.quarter===null?null:decodeQuarter(o.quarter as string);
-  if(quarter&&!quarter.board)throw new Error('Company requires a board shift.');
+  if(quarter&&!quarter.board&&!quarter.route)throw new Error('Company requires a board shift.');
   return {company:parseCompany(o.company,quarter,o.schemaVersion!==1,o.schemaVersion===3||o.schemaVersion===4||o.schemaVersion===5,o.schemaVersion===4||o.schemaVersion===5,o.schemaVersion===5),quarter};
 }
 export function loadCompany(storage:StorageReader):Load{

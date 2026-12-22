@@ -11,6 +11,7 @@ import {
 } from './layout';
 import { eligibleUpgrade, entryDamage, monsterStats, poisonDamage, trapCost } from './modifiers';
 import { createRng } from './rng';
+import { chooseBranch, heroDie, isSquareId, withSquares, type Branch, type DieSize, type SquareId } from './route';
 import { createRun, generateHero, type Hero, type RoomInstance, type RunState, type RunBonuses, validateBonuses, NO_BONUSES } from './state';
 
 export type QuarterStage = 'starter' | 'roll' | 'choice' | 'ready' | 'combat' | 'review' | 'complete';
@@ -60,6 +61,7 @@ export type QuarterCommand = { incident: number } & (
   | { type: 'attach'; supportId: string; pathId: string }
   | { type: 'build-room'; definitionId:string; attachedPathId:string|null }
   | { type: 'renovate'; roomId:string; specialty:RoomSpecialty }
+  | { type: 'place'; roomId: string; square: SquareId }
   | { type: 'abandon' }
 );
 
@@ -72,6 +74,8 @@ export interface QuarterState {
   outcome: QuarterOutcome | null;
   journal: QuarterCommand[];
   board?: BoardState;
+  /** DEC-036 hero-route shift: incidents are cards; heroes walk the floor. */
+  route?: { version: 1 };
 }
 
 type OfferAction =
@@ -268,6 +272,39 @@ function incidentOffer(run: RunState): QuarterOffer {
   return offerForKind(run, kind);
 }
 
+const ROUTE_RANDOM_WEIGHTS = { combat: 45, event: 25, upgrade: 10, merchant: 10, recruit: 5, vault: 5 } as const;
+function routeRandomKind(run: RunState): keyof typeof ROUTE_RANDOM_WEIGHTS {
+  const eligible: Record<keyof typeof ROUTE_RANDOM_WEIGHTS, boolean> = {
+    combat: true, vault: true,
+    event: eligibleEvents(run).length > 0,
+    upgrade: upgradeOptions(run).length > 0,
+    merchant: merchantOptions(run).length > 0,
+    recruit: recruitOptions(run).length > 0,
+  };
+  const kinds = (Object.keys(ROUTE_RANDOM_WEIGHTS) as (keyof typeof ROUTE_RANDOM_WEIGHTS)[]).filter(kind => eligible[kind]);
+  let roll = createRng(run.seed, `route:${run.incident}:incident-kind`).nextFloat() * kinds.reduce((sum, kind) => sum + ROUTE_RANDOM_WEIGHTS[kind], 0);
+  for (const kind of kinds) { roll -= ROUTE_RANDOM_WEIGHTS[kind]; if (roll < 0) return kind; }
+  return 'combat';
+}
+/** Route shifts: the scheduled incident as a card; heroes carry loot as expeditions do. */
+function routeIncidentOffer(run: RunState): QuarterOffer {
+  const schedule = CONTENT.incidentSchedule.find(entry => entry.incident === run.incident);
+  if (!schedule) throw new Error('No scheduled incident.');
+  const kind: OfferKind = schedule.kind === 'random' ? routeRandomKind(run) : schedule.kind;
+  const pending = expeditionOffer(run, kind);
+  return !pending.hero && pending.options.every(item => item.id === 'skip') ? offerForKind(run, 'loot') : pending;
+}
+function routeCard(state: QuarterState, run: RunState): QuarterState {
+  const pending = routeIncidentOffer(run);
+  return { ...state, run, pending, battle: null, stage: pending.hero ? 'ready' : 'choice' };
+}
+/** The upcoming hero's die and fork choice against the current layout (route shifts only). */
+export function routeHeroPreview(state: QuarterState): { die: DieSize; branch: Branch; reason: string } | null {
+  const hero = state.route ? state.pending?.hero : undefined;
+  if (!hero) return null;
+  return { die: heroDie(hero, state.pending!.kind === 'champion'), ...chooseBranch(state.run, hero) };
+}
+
 function offerForKind(run: RunState, kind: OfferKind): QuarterOffer {
   switch (kind) {
     case 'doctrine': return doctrineOffer(run);
@@ -314,6 +351,7 @@ function doctrineOffer(run:RunState):QuarterOffer {
 function openIncident(state: QuarterState, run: RunState): QuarterState {
   if(state.board?.route&&(run.incident===6||run.incident===11))state={...state,board:{...state.board,route:{...state.board.route,phase:run.shift}}};
   if(run.shiftPlan&&DOCTRINE_DRAFTS.some(n=>n===run.incident))return {...state,run,pending:doctrineOffer(run),battle:null,stage:'choice'};
+  if (state.route) return routeCard(state, run);
   if (state.board) return { ...state, run, pending: null, battle: null, stage: 'roll' };
   const pending = incidentOffer(run);
   return { ...state, run, pending, battle: null,
@@ -347,6 +385,11 @@ export function createCompanyShift(seed:string,bonuses:RunBonuses,tier:number,pl
   const pathChoices=contentFor(run).rooms.filter(r=>r.kind==='path'&&r.id!==primary).map(r=>r.id);
   run.roomOffer=[primary,...sample(run,'company-starter:'+validated.region,pathChoices,2)];
   return {...base,run,pending:starterOffer(run),board:{...expeditionBoard(validated.region),...(campaign?{route:{seed,stage:campaign.startStage}}:{})}};
+}
+/** DEC-036: same inputs as a company shift; no token board, heroes walk the floor. */
+export function createRouteShift(seed:string,bonuses:RunBonuses,tier:number,plan:ShiftPlan,campaign?:CampaignSnapshot):QuarterState {
+  const { board: _board, ...base } = createCompanyShift(seed, bonuses, tier, plan, campaign);
+  return { ...base, route: { version: 1 }, run: { ...base.run, heroRoute: true } };
 }
 function expeditionOffer(run:RunState,kind:OfferKind,relic=false):QuarterOffer {
   const pending=offerForKind(run,kind);
@@ -430,6 +473,7 @@ function choose(state: QuarterState, command: Extract<QuarterCommand, {type: 'ch
     let run={...state.run,doctrineIds:[...(state.run.doctrineIds??[]),action.doctrineId]};
     if(action.doctrineId==='rebate')run={...run,gold:run.gold+8};
     if(action.doctrineId==='clinic')run={...run,core:{...run.core,hp:Math.min(run.core.maxHp,run.core.hp+12)}};
+    if(state.route)return routeCard(state,run);
     return {...state,run,pending:null,battle:null,stage:'roll'};
   }
   if(action.type==='route'){
@@ -449,9 +493,9 @@ function choose(state: QuarterState, command: Extract<QuarterCommand, {type: 'ch
     case 'recruit': run = recruitAtCost(run, action.definitionId, selected.cost); break;
     case 'trap': run = installTrap(run, action.roomId, action.definitionId); break;
     case 'event': ({run, description} = applyEvent(run, action)); break;
-    case 'loot': run = { ...run, gold: run.gold + cacheGold(run) }; description = `Collected ${cacheGold(run)} gold from the supply cache.`; if(state.board?.version===3)lootId='SUPPLY_CHEST'; break;
+    case 'loot': run = { ...run, gold: run.gold + cacheGold(run) }; description = `Collected ${cacheGold(run)} gold from the supply cache.`; if(state.board?.version===3||state.route)lootId='SUPPLY_CHEST'; break;
     case 'vault': {
-      if(state.board?.version!==3||run.gold<4)throw new Error('Cannot open the vault.');
+      if((state.board?.version!==3&&!state.route)||run.gold<4)throw new Error('Cannot open the vault.');
       run={...run,gold:run.gold-4};
       const won=createRng(run.seed,`expedition:vault:${run.incident}`).nextFloat()<.65;
       if(won)lootId=expeditionDrop(run.seed,run.incident,'rare',run.contractTier,run.shiftPlan?.region);
@@ -494,8 +538,8 @@ function nextIncident(state: QuarterState): QuarterState {
   return openIncident(state, run);
 }
 
-function requireFreeEdit(state: QuarterState): void {
-  if ((state.stage !== 'ready' && state.stage !== 'review' && state.stage !== 'roll') || state.run.phase !== 'planning') {
+function requireFreeEdit(state: QuarterState, allowChoice = false): void {
+  if ((state.stage !== 'ready' && state.stage !== 'review' && state.stage !== 'roll' && !(allowChoice && state.stage === 'choice')) || state.run.phase !== 'planning') {
     throw new Error('Free layout edits are only allowed before battle or during incident review.');
   }
 }
@@ -535,6 +579,7 @@ function canonicalCommand(command: QuarterCommand): QuarterCommand {
     case 'build-room': keys('definitionId','attachedPathId');return {incident,type,definitionId:id(command.definitionId),attachedPathId:command.attachedPathId===null?null:id(command.attachedPathId)};
     case 'renovate': keys('roomId','specialty');return {incident,type,roomId:id(command.roomId),specialty:validateSpecialty(command.specialty)};
     case 'remove': keys('roomId'); return { incident, type, roomId: id(command.roomId) };
+    case 'place': keys('roomId','square'); if (!isSquareId(command.square)) throw new Error('Unknown floor square.'); return { incident, type, roomId: id(command.roomId), square: command.square };
     case 'attach': keys('supportId', 'pathId'); return { incident, type, supportId: id(command.supportId), pathId: id(command.pathId) };
     default: throw new Error('Unknown shift command.');
   }
@@ -579,10 +624,21 @@ export function dispatchQuarter(state: QuarterState, input: QuarterCommand): Qua
       next = { ...state, run: attachSupport(state.run, command.supportId, command.pathId) }; break;
     case 'build-room': requireFreeEdit(state);next={...state,run:directBuild(state.run,command.definitionId,command.attachedPathId??undefined)};break;
     case 'renovate': requireFreeEdit(state);next={...state,run:renovateRoom(state.run,command.roomId,command.specialty)};break;
+    case 'place': {
+      if (!state.route) throw new Error('Floor squares exist only on hero-route shifts.');
+      requireFreeEdit(state, true);
+      const room = state.run.rooms.find(entry => entry.id === command.roomId);
+      if (!room?.square) throw new Error('Only path rooms can be placed on the floor.');
+      if (room.square === command.square) throw new Error('Room is already on that square.');
+      const from = room.square;
+      next = { ...state, run: { ...state.run, rooms: state.run.rooms.map(entry => entry.id === room.id ? { ...entry, square: command.square } : entry.square === command.square ? { ...entry, square: from } : entry) } };
+      break;
+    }
     case 'abandon':
       // No unresolved combat grants a partial payout. History tracks completed incidents only.
       next = { ...state, run: state.run.phase === 'combat' ? planning(state.run) : state.run,
         pending: null, battle: null, stage: 'complete', outcome: 'abandoned' }; break;
   }
+  if (next.route) next = { ...next, run: withSquares(next.run) };
   return { ...next, journal: [...state.journal, command] };
 }
