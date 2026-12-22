@@ -1,15 +1,15 @@
 {
-  "version": "0.4.0",
-  "milestone": "v0.4 Monster Crew (DEC-037)",
+  "version": "0.4.1",
+  "milestone": "v0.4 Monster Crew (DEC-037) with ChatGPT content and art",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "38794c2c91380658cc48ec4991762cf0acf155a4",
-  "sourceTree": "a0d6235638af5e9a33bc7e718da3126e52a43c3d",
+  "sourceCommit": "f3c36c67c73f56e93accbc286a007ed65c15f592",
+  "sourceTree": "d572a2927b7c4539fa09ce80bafa2839129ca181",
   "automatedTests": {
-    "passed": 260,
-    "total": 260
+    "passed": 275,
+    "total": 275
   },
-  "contentSource": "placeholder text and v0.3 placeholder art until ChatGPT's v0.4 content/art lands",
+  "contentSource": "ChatGPT/Codex v0.4 content and art (codex/v04-content-art 38d835b)",
   "productionRelease": false,
-  "previousDeployment": "01d2844"
+  "previousDeployment": "3338e28"
 }
