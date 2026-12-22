@@ -1164,3 +1164,15 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261222-codex-pr17-ledger-order-001 — reconcile ledger for ordered art review
 - Date: 2026-12-22 (America/Chicago). PR #17 on `codex/art-biome-library-batch-3`. Integrated its review predecessor `codex/art-gear-library-batch-3` at `8f431b8409c8` and retained both ledger histories.
 - Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr17-ledger-order-001.md).
+
+<!-- change: 20261222-codex-art-trap-library-batch1-001 -->
+### 20261222-codex-art-trap-library-batch1-001 — art: roadmap batch 8, trap progression
+- Date: 2026-12-22 (America/Chicago). Codex trap production and coordination. Branch `codex/art-trap-library-batch-1`; stacked on PR #17.
+- One 1024×1536 transparent atlas (395,744 bytes), with level 1, 10 and 25 looks for the six existing traps and a centered trigger overlay for each. [Gallery](art-source/trap-library/README.md).
+- Evidence: `PASS: 1 transparent trap atlas; 6 trap IDs; 24 unique padded frames.` JSON parsed and 24 frames reviewed at 128 px. [Work log](worklogs/codex/20261222-codex-art-trap-library-batch1-001.md).
+- Claude owns loader, placement and timing checks in the runtime. The loot ceremony is next in the stack.
+
+<!-- change: 20261222-codex-pr18-ledger-order-001 -->
+### 20261222-codex-pr18-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #18 on `codex/art-trap-library-batch-1`. Integrated its review predecessor `codex/art-biome-library-batch-3` at `7782a10dd2da` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr18-ledger-order-001.md).
