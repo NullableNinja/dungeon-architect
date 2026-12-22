@@ -887,3 +887,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy moved Forge & Treasury into v0.6. Design §17: bones from every board action, gems from clears/champions/promotions/managers, Treasury chests (gold Supply Crate, gem Rare and Legendary with pity), Forge (bone upgrades, auto-merge, affixes, reforge, salvage), supervisor levels and manager souls, plus the exact engine/UI contract for parallel work.
 - Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v06-forge-design-001.md).
 - Next: Parallel build: engine agent (Forge & Treasury + supervisors), onboarding agent, then Forge/Treasury UI; Claude builds the home screen, drawers and raid layout and integrates.
+
+<!-- change: 20261222-claude-chatgpt-resource-list-001 -->
+### 20261222-claude-chatgpt-resource-list-001 — docs: master list of everything needed from ChatGPT
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- docs/25_CHATGPT_RESOURCE_LIST.md: merged deliveries, ready-to-send prompts (UI kit + handbook with added forge/treasury ids, biome stages batch 2, tile skins batch 3), v0.6 Forge & Treasury extras (chests, bones/gems icons, forge vignette), and the v0.7 feature needs (Directors, Item Audit, Investor Buyout, Case Files, Daily Shift Briefing, Strategy Board, Expansion Divisions) whose prompt follows with the v0.7 design.
+- Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-chatgpt-resource-list-001.md).
+- Next: Tommy sends B1–B4 (+C) now; v0.7 prompt after the v0.7 design.
