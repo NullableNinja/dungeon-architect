@@ -549,3 +549,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - src/v04/engine: types (fixed ids per design §10), data (all numbers/tuning), economy (first-level-free attribute curve ×1.10 with rank step, soul/gear/hire costs, gear stats with rarity ×1 to ×9.5), stats (level × company attributes × rank × souls + gear), format (1.2K…aa), content (ChatGPT JSON loader with validator and placeholder fallback), company (initial state with 3 starter monsters).
 - Evidence: tests/v04-economy-curves.test.ts 7/7; full suite green; tsc clean. [Work log](worklogs/claude/20261222-claude-v04-core-001.md).
 - Next: Plan task 2: battle simulator.
+
+<!-- change: 20261222-claude-v04-battle-001 -->
+### 20261222-claude-v04-battle-001 — feat(v0.4): team battle simulator and adventurer parties
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- battle.ts: deterministic speed-gauge team battles with power×100/(100+def) damage, crits, dodges, shields, taunt/back-row/lowest-HP targeting, every-3rd-action specials (double strike, shield, AoE, heal, opening crit, weaken, poison, stun, pierce, rage, haste, self-heal), card mods (lifesteal, thorns, double strike, start shield, execute, revive), 120-action cap with retreat, per-event HP snapshots for playback. party.ts: parties scaling 8.5%/floor, elites and named champions at waves 5/10, personality stat effects and generated names. shift.ts buildCrew: lineup to combatants with card stat bonuses and carried HP.
+- Evidence: tests/v04-battle.test.ts 13/13; full suite green; tsc clean; sample floor 1 fights end in 6-44 actions. [Work log](worklogs/claude/20261222-claude-v04-battle-001.md).
+- Next: Plan task 3: company and shift state machine, saves.
