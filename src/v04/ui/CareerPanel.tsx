@@ -1,0 +1,90 @@
+import { useState } from 'react';
+import type { CompanyState } from '../engine/company';
+import {
+  CAREER_UNLOCK_LEVEL, GRADE_BONUS_PCT, RENEWAL_STAR_PCT, RESPEC_GEMS, careerGrade, careerOf, careerPathText, careerPaths, chooseCareer,
+  gradeBonusPct, monsterLevelCap, renewCareer, renewalCost, renewalStars, respecCareer,
+} from '../engine/careers';
+import { abbreviate } from '../engine/format';
+import type { MonsterInstance } from '../engine/types';
+import type { Act } from './act';
+import './v07.css';
+
+/** Code-drawn grade badge (design §12 art phase A): the grade number in a plaque, the grade name beside it. */
+export function GradeBadge({ level, compact = false }: { level: number; compact?: boolean }) {
+  const grade = careerGrade(level);
+  return <span className={`v7-grade grade-${Math.min(grade.index, 8)} ${compact ? 'compact' : ''}`} data-grade={grade.index} title={grade.name}>
+    <b aria-hidden="true">{grade.index + 1}</b>{!compact && <span>{grade.name}</span>}
+  </span>;
+}
+
+/** Renewal stars as text glyph-free pips (no emoji). */
+export function RenewalStars({ stars }: { stars: number }) {
+  if (stars <= 0) return null;
+  return <span className="v7-stars" data-stars={stars} aria-label={`${stars} Career Renewal star${stars === 1 ? '' : 's'}`}>
+    {Array.from({ length: Math.min(stars, 5) }, (_, i) => <i key={i} />)}{stars > 5 && <small>×{stars}</small>}
+  </span>;
+}
+
+export type CareerPanelMode = 'idle' | 'respec' | 'renew';
+/**
+ * v0.7 personnel-file block (design §12): grade, career path, renewal stars, the "Choose your career path" card at
+ * Associate, path changes for gems, and Career Renewal with a confirmation of what is kept.
+ */
+export function CareerPanel({ company, monster, act, initialMode = 'idle' }: { company: CompanyState; monster: MonsterInstance; act: Act; initialMode?: CareerPanelMode }) {
+  const [mode, setMode] = useState<CareerPanelMode>(initialMode);
+  const grade = careerGrade(monster.level);
+  const stars = renewalStars(monster);
+  const cap = monsterLevelCap(company, monster);
+  const path = careerOf(monster);
+  const paths = careerPaths(monster.type);
+  const raid = !!company.raid;
+  const cost = renewalCost(stars);
+  const nextGrade = careerGrade(grade.next);
+  return <section className="v7-career" data-career-panel>
+    <header className="v7-career-head">
+      <GradeBadge level={monster.level} />
+      <span className="v7-career-meta">
+        <small>Lv {monster.level} of {cap}{grade.next <= cap ? ` · ${nextGrade.name} at Lv ${grade.next}` : ''}</small>
+        <small>Grade bonus +{gradeBonusPct(monster.level)}% stats{stars ? ` · Renewal +${RENEWAL_STAR_PCT * stars}%` : ''}</small>
+      </span>
+      <RenewalStars stars={stars} />
+    </header>
+
+    {path ? <div className="v7-career-current" data-career={path.id}>
+      <span className="v6-label">Career path</span>
+      <b>{path.name}</b><small>{careerPathText(path)}</small>
+      <button type="button" className="v4-secondary" onClick={() => setMode(mode === 'respec' ? 'idle' : 'respec')}>{mode === 'respec' ? 'Keep this path' : `Change path · ${RESPEC_GEMS} gems`}</button>
+    </div>
+      : monster.level >= CAREER_UNLOCK_LEVEL ? <div className="v7-career-choose" data-choose-career>
+        <span className="v6-label">Promotion to Associate</span>
+        <h4>Choose your career path</h4>
+        <p className="v4-muted">Pick once; it is free now. Changing later costs {RESPEC_GEMS} gems.</p>
+        {paths.map(p => <button type="button" key={p.id} className="v7-path" data-path={p.id} onClick={() => act(c => chooseCareer(c, monster.uid, p.id), 'level')}>
+          <b>{p.name}</b><small>{careerPathText(p)}</small>
+        </button>)}
+      </div>
+      : <p className="v4-muted v7-career-locked">Career paths open at Lv {CAREER_UNLOCK_LEVEL} (Associate): {CAREER_UNLOCK_LEVEL - monster.level} to go. {GRADE_BONUS_PCT}% stats for every grade.</p>}
+
+    {path && mode === 'respec' && <div className="v7-career-choose" data-respec>
+      {paths.filter(p => p.id !== path.id).map(p => <button type="button" key={p.id} className="v7-path" data-path={p.id} disabled={raid || company.gems < RESPEC_GEMS}
+        onClick={() => { act(c => respecCareer(c, monster.uid, p.id), 'level'); setMode('idle'); }}>
+        <b>{p.name}</b><small>{careerPathText(p)}</small><em>{raid ? 'After the raid' : `${RESPEC_GEMS} gems`}</em>
+      </button>)}
+    </div>}
+
+    {monster.level >= cap
+      ? mode === 'renew'
+        ? <div className="v7-renewal-confirm" role="alertdialog" aria-label="Career Renewal" data-renew-confirm>
+          <h4>Career Renewal (optional)</h4>
+          <p>Back to Lv 1, with a permanent Renewal star: +{RENEWAL_STAR_PCT}% stats and +25 to the level cap.</p>
+          <p className="v7-kept"><b>Kept:</b> name, look, personality, gear, career path and loadout pin. Stars are kept through Investor Buyouts too.</p>
+          <p className="v7-cost">Costs {abbreviate(cost)} souls · you have {abbreviate(company.souls)}</p>
+          <div className="v4-detail-actions">
+            <button type="button" className="v4-primary" disabled={raid || company.souls < cost} onClick={() => { act(c => renewCareer(c, monster.uid), 'rankup'); setMode('idle'); }}>Renew contract</button>
+            <button type="button" className="v4-secondary" onClick={() => setMode('idle')}>Not now</button>
+          </div>
+        </div>
+        : <button type="button" className="v4-primary v7-renew" data-renew onClick={() => setMode('renew')}>Career Renewal · {abbreviate(cost)} souls</button>
+      : stars > 0 || monster.level >= cap - 5 ? <small className="v4-muted">Career Renewal opens at the level cap (Lv {cap}).</small> : null}
+  </section>;
+}

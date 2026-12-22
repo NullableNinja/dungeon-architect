@@ -37,10 +37,17 @@ export function rollAffix(seed: string, rarity: Rarity, level: number): Affix | 
 export function rescaleAffix(item: ItemInstance): ItemInstance {
   return item.affix ? { ...item, affix: { stat: item.affix.stat, value: affixValue(item.affix.stat, item.rarity, item.level) } } : item;
 }
-/** Flat stats an item grants: its gear profile plus its affix. Used by monster stats, auto-equip scores and the UI. */
-export function itemStats(item: Pick<ItemInstance, 'defId' | 'rarity' | 'level' | 'affix'>, slotHint?: Slot): Partial<Record<SubId, number>> {
-  const out = gearStats(gearDef(item.defId, slotHint).statProfile, item.rarity, item.level);
-  if (item.affix && Number.isFinite(item.affix.value)) out[item.affix.stat] = (out[item.affix.stat] ?? 0) + item.affix.value;
+/** v0.7 Item Audits: the level an item's stats use — its level plus its audit mastery (mastery is uncapped). */
+export const effectiveLevel = (item: Pick<ItemInstance, 'level' | 'mastery'>) => item.level + Math.max(0, item.mastery ?? 0);
+/**
+ * Flat stats an item grants: its gear profile plus its affix, both at the effective level (level + mastery).
+ * Used by monster stats, auto-equip scores and the UI.
+ */
+export function itemStats(item: Pick<ItemInstance, 'defId' | 'rarity' | 'level' | 'affix' | 'mastery'>, slotHint?: Slot): Partial<Record<SubId, number>> {
+  const level = effectiveLevel(item);
+  const out = gearStats(gearDef(item.defId, slotHint).statProfile, item.rarity, level);
+  // The stored affix value follows `level`; mastery scales it on by the same per-level growth.
+  if (item.affix && Number.isFinite(item.affix.value)) out[item.affix.stat] = (out[item.affix.stat] ?? 0) + item.affix.value * levelScale(level) / levelScale(item.level);
   return out;
 }
 
