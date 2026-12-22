@@ -1,0 +1,194 @@
+{
+  "office_staff_a_01": {
+    "role": "Maintenance technician",
+    "lines": [
+      "The leak has been promoted to feature.",
+      "That noise is within acceptable limits.",
+      "I ordered a wrench. We're renting it."
+    ]
+  },
+  "office_staff_a_02": {
+    "role": "Payroll clerk",
+    "lines": [
+      "Your bones aren't deductible.",
+      "Overtime is currently a rounding error.",
+      "Please stop paying yourself in teeth."
+    ]
+  },
+  "office_staff_a_03": {
+    "role": "Mailroom courier",
+    "lines": [
+      "Special delivery! It is surprisingly warm.",
+      "I deliver everything except bad news.",
+      "One envelope has requested a transfer."
+    ]
+  },
+  "office_staff_a_04": {
+    "role": "Marketing caller",
+    "lines": [
+      "Have you considered our premium screams?",
+      "Your feedback has been monetized.",
+      "We're disrupting the interruption market."
+    ]
+  },
+  "office_staff_a_05": {
+    "role": "Facilities security",
+    "lines": [
+      "The door has been thoroughly defended.",
+      "Your badge appears to be a cracker.",
+      "No unauthorized heroism beyond this point."
+    ]
+  },
+  "office_staff_a_06": {
+    "role": "HR recruiter",
+    "lines": [
+      "Can you work weekends and under bridges?",
+      "Our benefits include a chair. Sometimes.",
+      "Let's discuss your career in mild menace."
+    ]
+  },
+  "office_staff_a_07": {
+    "role": "Forge worker",
+    "lines": [
+      "I temper steel and workplace expectations.",
+      "The forge is on a performance plan.",
+      "That's not smoke. It's a visual KPI."
+    ]
+  },
+  "office_staff_a_08": {
+    "role": "Janitor",
+    "lines": [
+      "The mop has seniority over both of us.",
+      "I swept up three prophecies this morning.",
+      "Please use the designated slime spill area."
+    ]
+  },
+  "office_staff_a_09": {
+    "role": "Stockroom assistant",
+    "lines": [
+      "We're out of everything except boxes.",
+      "Inventory counted itself. Most unusual.",
+      "The shelves have requested reinforcements."
+    ]
+  },
+  "office_staff_a_10": {
+    "role": "Cafeteria chef",
+    "lines": [
+      "Today's soup is an internal matter.",
+      "The special is surprisingly food-shaped.",
+      "If it bubbles, it's included in the price."
+    ]
+  },
+  "office_staff_a_11": {
+    "role": "Medic",
+    "lines": [
+      "Please stop putting armor in your wound.",
+      "Rest is not a disciplinary action.",
+      "I prescribe one hour of not being stabbed."
+    ]
+  },
+  "office_staff_a_12": {
+    "role": "Parcel courier",
+    "lines": [
+      "The package is arguing with its label.",
+      "Please sign here, not on the package.",
+      "Delivering to the other basement again."
+    ]
+  },
+  "office_staff_b_01": {
+    "role": "Records archivist",
+    "lines": [
+      "That document predates the building.",
+      "Everything here has a permanent record.",
+      "The file cabinet is filing a grievance."
+    ]
+  },
+  "office_staff_b_02": {
+    "role": "IT shaman",
+    "lines": [
+      "Have you tried turning the curse off?",
+      "The rune network is experiencing omens.",
+      "Please attach a screenshot of the haunting."
+    ]
+  },
+  "office_staff_b_03": {
+    "role": "Hospitality attendant",
+    "lines": [
+      "Coffee? Or the reason we have coffee?",
+      "Room service includes existential towels.",
+      "Enjoy your stay. Do not feed the carpet."
+    ]
+  },
+  "office_staff_b_04": {
+    "role": "Finance manager",
+    "lines": [
+      "Our profit margin is mostly teeth.",
+      "I have balanced the books. They bite.",
+      "This is a very liquid slime investment."
+    ]
+  },
+  "office_staff_b_05": {
+    "role": "Benefits specialist",
+    "lines": [
+      "Your dental plan covers two tusks.",
+      "Yes, resurrection requires a form.",
+      "The pension does not survive the pensioner."
+    ]
+  },
+  "office_staff_b_06": {
+    "role": "PR executive",
+    "lines": [
+      "We prefer the term strategic haunting.",
+      "All screams are positive engagement.",
+      "Please direct complaints to the void."
+    ]
+  },
+  "office_staff_b_07": {
+    "role": "Cafeteria cook",
+    "lines": [
+      "The onions have passed inspection.",
+      "Lunch is served. The bowl is optional.",
+      "We have gluten-free and ghost-free menus."
+    ]
+  },
+  "office_staff_b_08": {
+    "role": "Building inspector",
+    "lines": [
+      "The load-bearing cobweb is not licensed.",
+      "This dungeon needs more emergency exits.",
+      "Your ceiling is aggressively innovative."
+    ]
+  },
+  "office_staff_b_09": {
+    "role": "Treasure appraiser",
+    "lines": [
+      "Genuine gold. Questionable curse.",
+      "A fine piece of stolen office furniture.",
+      "I appraise the chest, not its intentions."
+    ]
+  },
+  "office_staff_b_10": {
+    "role": "Alchemist",
+    "lines": [
+      "The potion is now a beverage, legally.",
+      "Do not mix this with an expense report.",
+      "Today's experiment has learned to blink."
+    ]
+  },
+  "office_staff_b_11": {
+    "role": "Armor mail carrier",
+    "lines": [
+      "I have two letters and no elbows.",
+      "Return to sender. The sender was a ghost.",
+      "The helmet is my secure mailbox."
+    ]
+  },
+  "office_staff_b_12": {
+    "role": "Executive assistant",
+    "lines": [
+      "Your meeting has been moved to the crypt.",
+      "I booked a room with fewer teeth.",
+      "The agenda is breathing. Shall I cancel?"
+    ]
+  }
+}

@@ -652,3 +652,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Playwright screenshots written to shots/ inside the integration worktree were swept into the integration commit by git add -A. Removed from the repo (kept in Claude's scratch space). Pages artifact unaffected (it copies only index.html, assets, docs, worklogs, scripts and root docs).
 - Evidence: git ls-files shots → 0 after this commit. [Work log](worklogs/claude/20261222-claude-v04-cleanup-001.md).
 - Next: None.
+
+<!-- change: 20261222-codex-art-fx-library-batch1-001 -->
+### 20261222-codex-art-fx-library-batch1-001 — Art production brief Batch 1: evolved combat FX and staff text
+- Date: 2026-12-22 (America/Chicago); actor: Codex / ChatGPT; branch codex/art-fx-library-batch-1, main base 668d2a6af567252e2d4794a0f6ac0303dffa26f8; scope per Claude's art production brief §8 supplied by Tommy.
+- [x] 5 exact 1024×1536 transparent atlases, 30 effects, 104 populated cells (16 unused transparent), including eight evolved skill bodies/trails and impacts, two combos, six general combat rows, six status overlays. [Gallery](art-source/fx-library/README.md), [manifest](art-source/fx-library/manifest.json), [notes](art-source/fx-library/NOTES.md), [validator](art-source/fx-library/validate.py). Combined WebPs 1,000,992 bytes. All rows visually reviewed, mechanical cell alignment; one boundary-overlapping bleed droplet assigned to intended cell.
+- [x] Two new files: src/v04/content/names.json (200 unique names, <=12 chars, no hero-name overlap), src/v04/content/staff.json (24 exact staff IDs/role strings, 72 quips <=70 chars). Existing content and runtime code untouched.
+- Evidence: source validator PASS exact sheets/IDs/dimensions/mode/frames/transparency/geometry/within-effect uniqueness; separate JSON checks PASS; staged ledger guard and diff check. [Work log](worklogs/codex/20261222-codex-art-fx-library-batch1-001.md).
+- [ ] Claude processes and integrates art and text, reconciles both ledger histories in feature branch, verifies gameplay and mobile performance. No live deployment or creative approval claimed. Batch 2 awaits merge per Claude's brief.
