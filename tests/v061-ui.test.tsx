@@ -36,3 +36,14 @@ describe('v0.6.1 screens', () => {
     if (corridor >= 0) expect(buildCopy(c, 1, { kind: 'add_trap', tile: corridor, trap: 'spikes' }, 0).title).toMatch(/^New trap: /);
   });
 });
+
+import { noteOutcome, AUTO_LOSS_LIMIT } from '../src/v04/ui/DungeonsScreen';
+it('auto-continue counts losses in a row once per outcome and resets on a win', () => {
+  const seen = new Set<string>();
+  noteOutcome(true, 'w0', seen);
+  expect(noteOutcome(false, 'a', seen)).toBe(1);
+  expect(noteOutcome(false, 'a', seen)).toBe(1); // re-render of the same outcome doesn't count twice
+  expect(noteOutcome(false, 'b', seen)).toBe(2);
+  expect(noteOutcome(false, 'c', seen)).toBe(AUTO_LOSS_LIMIT);
+  expect(noteOutcome(true, 'd', seen)).toBe(0);
+});
