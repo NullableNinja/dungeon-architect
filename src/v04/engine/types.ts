@@ -35,6 +35,8 @@ export interface ItemInstance {
   affix?: Affix;
   /** v0.6 times this item has been reforged (seeds the next reforge). */
   reforges?: number;
+  /** v0.7 Item Audits: mastery from audit floors (uncapped; stats use level + mastery) and the deepest floor reached. */
+  mastery?: number; auditDepth?: number;
 }
 export interface MonsterInstance {
   uid: string; type: MonsterId; level: number; xp: number; gear: Partial<Record<Slot, string>>;

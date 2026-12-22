@@ -27,11 +27,18 @@ export interface BattleResult {
   finalHp: Record<string, number>;
 }
 
+// v0.7 directors — the seated Director's aura and ability (design v0.7 §3). Optional: without it nothing changes.
+export type DirectorAura = 'goblin_attack' | 'dot_boost' | 'pot_bonus' | 'start_poison' | 'trap_damage' | 'freeze_chance';
+export type DirectorAbility = 'mob_rule' | 'late_fees' | 'compound_interest' | 'backflow' | 'overtime' | 'bureaucracy';
+/** `unit` is the crew Combatant id of the Director when it fights in this battle (the final boss); the aura applies regardless. */
+export interface DirectorConfig { aura: DirectorAura; ability: DirectorAbility; unit?: string }
+// end v0.7 directors
+
 interface Dot { ticks: number; damage: number; from: string }
 interface Live extends Combatant { gauge: number; actions: number; shield: number; stunned: number; poison: Dot | null; weakened: number; openedCrit: boolean; maxHp: number;
   burn: Dot | null; bleed: Dot | null; shock: number; frozen: number; glacier: boolean }
 
-export function simulateBattle({ crew, enemies, seed, mods }: { crew: Combatant[]; enemies: Combatant[]; seed: string; mods: BattleMods }): BattleResult {
+export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: Combatant[]; enemies: Combatant[]; seed: string; mods: BattleMods; director?: DirectorConfig }): BattleResult {
   const rng = createRng(seed, 'v04-battle');
   const chance = (percent: number) => percent > 0 && rng.nextFloat() * 100 < percent;
   const units: Live[] = [...crew, ...enemies].map(u => ({ ...u, stats: { ...u.stats }, gauge: 0, actions: 0, shield: 0, stunned: 0, poison: null, weakened: 0, openedCrit: false, maxHp: Math.max(1, Math.round(u.stats.hp)), hp: Math.max(0, Math.round(u.hp)),
@@ -45,6 +52,57 @@ export function simulateBattle({ crew, enemies, seed, mods }: { crew: Combatant[
 
   if (mods.shieldStart > 0) for (const u of units) if (u.side === 'crew' && u.hp > 0) u.shield = Math.round(u.maxHp * mods.shieldStart / 100);
   for (const u of units) for (const status of u.statuses ?? []) if (u.hp > 0) applyStatus(u, u, status, Math.round(u.maxHp * ((STATUS as Record<string, { pctMaxHp?: number }>)[status]?.pctMaxHp ?? 0) / 100), true);
+  // v0.7 directors — aura setup, ability state and hooks. Every hook is a no-op when `director` is undefined.
+  let crewOvertime = false, bureaucracyDone = false, compoundUses = 0;
+  const hasted = new Map<Live, number>();
+  const freezeBonus = director?.aura === 'freeze_chance' ? 15 : 0;
+  const dotMult = (u: Live) => (director?.aura === 'dot_boost' && u.side === 'enemy' ? 1.5 : 1);
+  if (director?.aura === 'goblin_attack') for (const u of units) if (u.side === 'crew' && String(u.kind).includes('goblin')) { u.stats.atk *= 1.2; u.stats.mag *= 1.2; }
+  if (director?.aura === 'start_poison') for (const u of units) if (u.side === 'enemy' && u.hp > 0) applyStatus(u, u, 'poison', Math.round(u.maxHp * STATUS.poison.pctMaxHp / 100), true);
+  /** Mob Rule wears off after the hasted unit's next two actions. */
+  function directorTick(u: Live) {
+    const left = hasted.get(u);
+    if (left === undefined) return;
+    if (left <= 1) { hasted.delete(u); u.stats.spd /= 1.3; } else hasted.set(u, left - 1);
+  }
+  /** The Director's ability on its special action; false = no ability this turn (fall back to a normal special). */
+  function directorTurn(u: Live, target: Live): boolean {
+    if (!director || u.id !== director.unit) return false;
+    const heroes = foes(u);
+    switch (director.ability) {
+      case 'mob_rule':
+        for (const ally of alive(u.side)) { if (!hasted.has(ally)) ally.stats.spd *= 1.3; hasted.set(ally, 2); }
+        emit('status', `${u.name} declares Mob Rule! The crew speeds up.`, { actor: u.id, special: 'mob_rule' });
+        return true;
+      case 'late_fees': {
+        let drained = 0;
+        for (const h of heroes) { const fee = Math.max(1, Math.round(h.maxHp * 0.08)); drained += fee; hurt(h, fee, u, { special: 'late_fees' }); }
+        heal(u, u, drained, 'late_fees');
+        return true;
+      }
+      case 'compound_interest':
+        strike(u, target, 1.2 * 1.2 ** compoundUses, 'compound_interest');
+        compoundUses += 1;
+        return true;
+      case 'backflow': {
+        const base = Math.max(1, Math.round(u.stats.atk * 0.25));
+        for (const h of heroes) applyStatus(u, h, 'poison', h.poison ? base * 2 : base);
+        return true;
+      }
+      case 'overtime':
+        if (crewOvertime) return false;
+        crewOvertime = true;
+        emit('status', `${u.name} calls Overtime early! The crew hits harder for the rest of the fight.`, { actor: u.id, special: 'overtime' });
+        return true;
+      case 'bureaucracy':
+        if (bureaucracyDone) return false;
+        bureaucracyDone = true;
+        for (const h of heroes) applyStatus(u, h, 'freeze', 0);
+        return true;
+    }
+    return false;
+  }
+  // end v0.7 directors
   emit('start', `${enemies.length > 1 ? 'A party of adventurers' : 'An adventurer'} barges in!`);
 
   function pickTarget(attacker: Live): Live | undefined {
@@ -73,7 +131,7 @@ export function simulateBattle({ crew, enemies, seed, mods }: { crew: Combatant[
 
   function hurt(target: Live, raw: number, attacker: Live, extra: Partial<BattleEvent>) {
     const shocked = target.shock > 0 ? Math.round(raw * (1 + STATUS.shock.damageTakenPct / 100)) : raw;
-    const amount = actions >= TUNING.overtimeAt ? Math.round(shocked * TUNING.overtimeDamage) : shocked;
+    const amount = actions >= TUNING.overtimeAt || (crewOvertime && attacker.side === 'crew') ? Math.round(shocked * TUNING.overtimeDamage) : shocked; // v0.7 directors: early Overtime
     let damage = amount;
     if (target.shield > 0) { const absorbed = Math.min(target.shield, damage); target.shield -= absorbed; damage -= absorbed; }
     target.hp = Math.max(0, target.hp - damage);
@@ -178,7 +236,7 @@ export function simulateBattle({ crew, enemies, seed, mods }: { crew: Combatant[
         const burning = !!t.burn;
         const hit = skillHit(u, t, spec.scale * mult, spec.element, id);
         if (burning && t.hp > 0) { t.burn = null; emit('status', `Shatter! Fire and ice collide on ${t.name}.`, { actor: u.id, target: t.id, special: 'shatter' }); hurt(t, Math.max(1, Math.round(hit * 0.5)), u, { special: 'shatter' }); }
-        if (t.hp > 0 && chance(25 + 8 * (Math.min(level, 5) - 1))) applyStatus(u, t, 'freeze', 0);
+        if (t.hp > 0 && chance(25 + 8 * (Math.min(level, 5) - 1) + freezeBonus)) applyStatus(u, t, 'freeze', 0); // v0.7 directors: freezeBonus
         break;
       }
       case 'poison_cloud':
@@ -208,8 +266,9 @@ export function simulateBattle({ crew, enemies, seed, mods }: { crew: Combatant[
   function tick(u: Live, key: 'poison' | 'burn' | 'bleed', label: string): boolean {
     const p = u[key];
     if (!p) return false;
-    u.hp = Math.max(0, u.hp - p.damage); p.ticks -= 1;
-    emit('damage', `${u.name} suffers ${p.damage} ${label} damage.`, { actor: p.from, target: u.id, amount: p.damage, special: key });
+    const damage = Math.round(p.damage * dotMult(u)); // v0.7 directors: dotMult
+    u.hp = Math.max(0, u.hp - damage); p.ticks -= 1;
+    emit('damage', `${u.name} suffers ${damage} ${label} damage.`, { actor: p.from, target: u.id, amount: damage, special: key });
     if (p.ticks <= 0) u[key] = null;
     if (u.hp === 0) { knockOut(u, units.find(x => x.id === p.from) ?? u); return true; }
     return false;
@@ -217,6 +276,7 @@ export function simulateBattle({ crew, enemies, seed, mods }: { crew: Combatant[
 
   function act(u: Live) {
     u.actions += 1;
+    directorTick(u); // v0.7 directors
     if (tick(u, 'poison', 'poison') || tick(u, 'burn', 'burn') || tick(u, 'bleed', 'bleed')) return;
     if (u.shock > 0) u.shock -= 1;
     if (u.frozen > 0) { u.frozen -= 1; emit('status', `${u.name} is frozen solid and loses a turn.`, { actor: u.id, target: u.id, special: 'frozen' }); return; }
@@ -226,7 +286,7 @@ export function simulateBattle({ crew, enemies, seed, mods }: { crew: Combatant[
     const target = pickTarget(u);
     if (!target) return;
     emit('action', special ? `${u.name} uses a special!` : `${u.name} attacks.`, { actor: u.id, target: target.id, special: special ? u.special : undefined });
-    try { attackStep(u, target, special); } finally { if (u.side === 'crew' && u.hp > 0) for (const skill of mods.skills ?? []) if (u.actions % SKILLS[skill.id].every === 0) fireSkill(u, skill.id, skill.level); }
+    try { if (!(special && directorTurn(u, target))) attackStep(u, target, special); } finally { if (u.side === 'crew' && u.hp > 0) for (const skill of mods.skills ?? []) if (u.actions % SKILLS[skill.id].every === 0) fireSkill(u, skill.id, skill.level); }
   }
 
   function attackStep(u: Live, target: Live, special: boolean) {

@@ -19,6 +19,8 @@ export interface DungeonState {
   lastClaim: number;
   /** Shortcut-corridor length of the floor plan (v0.5 branching boards); absent on older ring-only boards. */
   chords?: number;
+  /** v0.7 Director's Chair: the id (theme) of the Director seated here. */
+  director?: string;
 }
 export type Post = { kind: 'room'; tile: number } | { kind: 'boss'; gate: BossGate };
 

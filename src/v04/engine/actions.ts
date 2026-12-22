@@ -149,7 +149,11 @@ export function mergeItems(c: CompanyState, itemUid: string): CompanyState {
   // v0.6: the kept copy keeps its affix (or inherits one from a consumed copy); reaching rare+ guarantees one.
   const affix = item!.affix ?? others.find(o => o.affix)?.affix ?? rollAffix(`${c.seed}:merge:${itemUid}:${next}`, next, level);
   const merged = withoutItems(c, others.map(o => o.uid));
-  return { ...merged, inventory: merged.inventory.map(i => (i.uid === itemUid ? rescaleAffix({ ...i, rarity: next, level, ...(affix ? { affix } : {}) }) : i)) };
+  // v0.7 Item Audits: the merged item keeps the best mastery and the deepest audit of the three.
+  const all = [item!, ...others];
+  const mastery = Math.max(...all.map(i => i.mastery ?? 0)), auditDepth = Math.max(...all.map(i => i.auditDepth ?? 0));
+  const audit = { ...(mastery > 0 ? { mastery } : {}), ...(auditDepth > 0 ? { auditDepth } : {}) };
+  return { ...merged, inventory: merged.inventory.map(i => (i.uid === itemUid ? rescaleAffix({ ...i, rarity: next, level, ...(affix ? { affix } : {}), ...audit }) : i)) };
 }
 export const toggleLock = (c: CompanyState, itemUid: string): CompanyState =>
   ({ ...c, inventory: c.inventory.map(i => (i.uid === itemUid ? { ...i, locked: !i.locked } : i)) });

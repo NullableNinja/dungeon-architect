@@ -3,6 +3,8 @@ import { newDungeon, type DungeonState } from './dungeon';
 import type { CoreId, ItemInstance, MonsterId, MonsterInstance, SubId } from './types';
 import { rollIdentity, type MonsterIdentity } from './names';
 import type { RaidOutcome, RaidState } from './raid';
+import type { DirectorState } from './directors';
+import type { AuditRun } from './audit';
 
 export interface CompanyState {
   version: 2;
@@ -35,6 +37,12 @@ export interface CompanyState {
   chestsOpened: number;
   /** v0.6 onboarding: ids of explanations the player has already seen. */
   seen: string[];
+  /** v0.7 Directors: the theme Lords who joined the board (repaired to [] on load). */
+  directors?: DirectorState[];
+  /** v0.7 Item Audits: the run in progress, if any (a reload resumes it). */
+  audit?: AuditRun | null;
+  /** Audits opened so far: seeds the next run, so a retry is a fresh set of auditors. */
+  auditsRun?: number;
 }
 
 export function newCompany(seed: string, now = 0): CompanyState {
@@ -53,5 +61,6 @@ export function newCompany(seed: string, now = 0): CompanyState {
     counters: { raids: 0, raidsWon: 0, raidsLost: 0, kills: 0, promotions: 0, laps: 0 },
     dungeons: [first], raid: null, lastOutcome: null, prefs: { autoEquip: true },
     bones: 0, gems: 0, gemDust: 0, chestPity: 0, chestsOpened: 0, seen: [],
+    directors: [], audit: null, auditsRun: 0,
   };
 }
