@@ -514,3 +514,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Independent whole-branch review: no critical findings; legacy battle equivalence confirmed across 2,442 settled battles. Fixed: hero preview/odds now only while a hero is pending or walking (not in review after a fight); battle theatre opens only for guarded rooms and the King (routeFightOpen); fork names upper/lower to match the drawing; workshop builds close the sheet only after a successful tapped-square build (afterBuildAt). Ruled out #5 (stale build square) as unreachable: the sheet is a modal dialog and every close path clears it. Deferred minors #6-#9 listed in the work log.
 - Evidence: Four new failing tests turned green; full suite 211/211; tsc and vite build OK; browser: tapped-square build lands on B2 and closes the sheet; full 15-incident browser shift with no page errors. [Work log](worklogs/claude/20261222-claude-hero-route-review-fixes-001.md).
 - Next: Republish to Pages and re-verify live.
+
+<!-- change: 20261222-claude-hero-route-pages-002 -->
+### 20261222-claude-hero-route-pages-002 — chore: v0.4.0-candidate.2 hero-route playtest build
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- Version 0.4.0-candidate.2 with the review fixes; source for the second Pages publish (provenance in gh-pages playtest-build.json).
+- Evidence: Clean-checkout build and tests recorded with the publish. [Work log](worklogs/claude/20261222-claude-hero-route-pages-002.md).
+- Next: Publish to gh-pages and verify live.

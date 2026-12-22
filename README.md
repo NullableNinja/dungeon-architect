@@ -2,7 +2,7 @@
 
 **Working title:** Dungeon Architect · **Version:** design baseline 0.2 · **Prepared:** 2026-12-19 (America/Chicago)
 
-> **2026-12-22 — v0.4.0 hero-route candidate (DEC-036).** The dice board is now the heroes' route through your dungeon: rooms sit on floor squares, heroes roll their class die (Paladin/Cleric D4, Warrior/Mage/Ranger D6, Rogue D8, champions D4), traps fire as they pass, guards fight only where they land, and personality picks the fork. Design: [docs/superpowers/specs/2026-12-22-hero-route-board-design.md](docs/superpowers/specs/2026-12-22-hero-route-board-design.md). Older saved shifts keep their original rules.
+> **2026-12-22 — v0.4.0 hero-route candidate.2 (DEC-036).** The dice board is now the heroes' route through your dungeon: rooms sit on floor squares, heroes roll their class die (Paladin/Cleric D4, Warrior/Mage/Ranger D6, Rogue D8, champions D4), traps fire as they pass, guards fight only where they land, and personality picks the fork. Design: [docs/superpowers/specs/2026-12-22-hero-route-board-design.md](docs/superpowers/specs/2026-12-22-hero-route-board-design.md). Older saved shifts keep their original rules.
 
 > Build the dungeon. Break the heroes. Balance the books.
 
