@@ -1006,3 +1006,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - One 1024×1536 transparent atlas (395,744 bytes), with level 1, 10 and 25 looks for the six existing traps and a centered trigger overlay for each. [Gallery](art-source/trap-library/README.md).
 - Evidence: `PASS: 1 transparent trap atlas; 6 trap IDs; 24 unique padded frames.` JSON parsed and 24 frames reviewed at 128 px. [Work log](worklogs/codex/20261222-codex-art-trap-library-batch1-001.md).
 - Claude owns loader, placement and timing checks in the runtime. The loot ceremony is next in the stack.
+
+<!-- change: 20261222-codex-art-fx-library-batch2-001 -->
+### 20261222-codex-art-fx-library-batch2-001 — art: roadmap batch 9, loot ceremonies
+- Date: 2026-12-22 (America/Chicago). Codex loot art production and coordination. Branch `codex/art-fx-library-batch-2`; stacked after trap progression.
+- Added 24 cells (277,732 bytes) for a coin shower loop, three impacts, four bag states and four vault door states, all named in the cumulative manifest. [Gallery](art-source/fx-library/README.md).
+- Evidence: `PASS: 6 RGBA 1024×1536 sheets, 36 exact effect IDs, 128 distinct padded cells, 16 fully transparent unused cells.` Five previous WebPs and 30 entries preserved. [Work log](worklogs/codex/20261222-codex-art-fx-library-batch2-001.md).
+- Claude owns ceremony wiring and runtime playback. The vault panels are discrete states.
