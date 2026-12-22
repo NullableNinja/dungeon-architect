@@ -1264,3 +1264,20 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261222-codex-pr23-ledger-order-001 — reconcile ledger for ordered art review
 - Date: 2026-12-22 (America/Chicago). PR #23 on `codex/v07-company-audit`. Integrated its review predecessor `codex/v07-company-buyout` at `0654a1ccd3ad` and retained both ledger histories.
 - Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr23-ledger-order-001.md).
+
+<!-- change: 20261222-codex-v07-company-strategy-001 -->
+### 20261222-codex-v07-company-strategy-001 — art and copy: Strategy Board
+- Date: 2026-12-22 (America/Chicago). Codex source artwork and coordination. Branch `codex/v07-company-strategy`; v0.7 D6, stacked after Item Audits.
+- 40 talent emblems, four branch emblems and portrait background (557,018 bytes). Eight milestone nodes have larger silhouettes and additional gold accents. Matching text covers 40 canonically named nodes. [Gallery](art-source/company-library/README.md#strategy-board-v07-d6).
+- Evidence: company source validator passed all 13 cumulative WebPs, 20 spare cells and three catalogues. All 44 emblems reviewed at 96 px. Eight prior sheets and 13 entries preserved. [Work log](worklogs/codex/20261222-codex-v07-company-strategy-001.md).
+- Claude owns asset processing, loader, lane alignment and in-game verification.
+
+<!-- change: 20261222-codex-v07-strategy-sync-001 -->
+### 20261222-codex-v07-strategy-sync-001 — reconcile source delivery with its review base
+- Date: 2026-12-22 (America/Chicago). Codex integration. Merged `codex/v07-company-audit` at `e771050` into `codex/v07-company-strategy` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-v07-strategy-sync-001.md).
+
+<!-- change: 20261222-codex-pr24-ledger-order-001 -->
+### 20261222-codex-pr24-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #24 on `codex/v07-company-strategy`. Integrated its review predecessor `codex/v07-company-audit` at `1485b24b5d8a` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr24-ledger-order-001.md).

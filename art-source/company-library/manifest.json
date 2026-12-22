@@ -106,6 +106,71 @@
       "frameWidth": 1024,
       "frameHeight": 512,
       "entryCount": 1
+    },
+    {
+      "id": "talents_operations",
+      "file": "strategy/talents_operations.webp",
+      "batch": 2,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGBA",
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 11
+    },
+    {
+      "id": "talents_hr",
+      "file": "strategy/talents_hr.webp",
+      "batch": 2,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGBA",
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 11
+    },
+    {
+      "id": "talents_finance",
+      "file": "strategy/talents_finance.webp",
+      "batch": 2,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGBA",
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 11
+    },
+    {
+      "id": "talents_rnd",
+      "file": "strategy/talents_rnd.webp",
+      "batch": 2,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGBA",
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 11
+    },
+    {
+      "id": "strategy_bg",
+      "file": "strategy/strategy_bg.webp",
+      "batch": 2,
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGB",
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1024,
+      "frameHeight": 1536,
+      "entryCount": 1
     }
   ],
   "entries": [
@@ -402,6 +467,895 @@
           "y": 0,
           "width": 1024,
           "height": 512
+        }
+      ]
+    },
+    {
+      "id": "talent_operations_01",
+      "name": "Safety Waiver",
+      "kind": "talent",
+      "branchId": "operations",
+      "node": 1,
+      "milestone": false,
+      "sheetId": "talents_operations",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_operations_02",
+      "name": "Sharper Spikes",
+      "kind": "talent",
+      "branchId": "operations",
+      "node": 2,
+      "milestone": false,
+      "sheetId": "talents_operations",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_operations_03",
+      "name": "Load-Bearing Walls",
+      "kind": "talent",
+      "branchId": "operations",
+      "node": 3,
+      "milestone": false,
+      "sheetId": "talents_operations",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_operations_04",
+      "name": "Bulk Concrete",
+      "kind": "talent",
+      "branchId": "operations",
+      "node": 4,
+      "milestone": false,
+      "sheetId": "talents_operations",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_operations_05",
+      "name": "Fourth Quote",
+      "kind": "talent",
+      "branchId": "operations",
+      "node": 5,
+      "milestone": true,
+      "sheetId": "talents_operations",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_operations_06",
+      "name": "Hazard Pay",
+      "kind": "talent",
+      "branchId": "operations",
+      "node": 6,
+      "milestone": false,
+      "sheetId": "talents_operations",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_operations_07",
+      "name": "Spec Sheet",
+      "kind": "talent",
+      "branchId": "operations",
+      "node": 7,
+      "milestone": false,
+      "sheetId": "talents_operations",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_operations_08",
+      "name": "Value Engineering",
+      "kind": "talent",
+      "branchId": "operations",
+      "node": 8,
+      "milestone": false,
+      "sheetId": "talents_operations",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_operations_09",
+      "name": "Site Survey",
+      "kind": "talent",
+      "branchId": "operations",
+      "node": 9,
+      "milestone": false,
+      "sheetId": "talents_operations",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_operations_10",
+      "name": "Double Dose",
+      "kind": "talent",
+      "branchId": "operations",
+      "node": 10,
+      "milestone": true,
+      "sheetId": "talents_operations",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "branch_operations",
+      "name": "Operations",
+      "kind": "branch",
+      "branchId": "operations",
+      "sheetId": "talents_operations",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_hr_01",
+      "name": "Referral Bonus",
+      "kind": "talent",
+      "branchId": "hr",
+      "node": 1,
+      "milestone": false,
+      "sheetId": "talents_hr",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_hr_02",
+      "name": "Onboarding Deck",
+      "kind": "talent",
+      "branchId": "hr",
+      "node": 2,
+      "milestone": false,
+      "sheetId": "talents_hr",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_hr_03",
+      "name": "Mentorship",
+      "kind": "talent",
+      "branchId": "hr",
+      "node": 3,
+      "milestone": false,
+      "sheetId": "talents_hr",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_hr_04",
+      "name": "Team Building",
+      "kind": "talent",
+      "branchId": "hr",
+      "node": 4,
+      "milestone": false,
+      "sheetId": "talents_hr",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_hr_05",
+      "name": "Open Plan",
+      "kind": "talent",
+      "branchId": "hr",
+      "node": 5,
+      "milestone": true,
+      "sheetId": "talents_hr",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_hr_06",
+      "name": "Career Ladder",
+      "kind": "talent",
+      "branchId": "hr",
+      "node": 6,
+      "milestone": false,
+      "sheetId": "talents_hr",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_hr_07",
+      "name": "Lunch and Learn",
+      "kind": "talent",
+      "branchId": "hr",
+      "node": 7,
+      "milestone": false,
+      "sheetId": "talents_hr",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_hr_08",
+      "name": "Talent Pipeline",
+      "kind": "talent",
+      "branchId": "hr",
+      "node": 8,
+      "milestone": false,
+      "sheetId": "talents_hr",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_hr_09",
+      "name": "Succession Plan",
+      "kind": "talent",
+      "branchId": "hr",
+      "node": 9,
+      "milestone": false,
+      "sheetId": "talents_hr",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_hr_10",
+      "name": "Executive Suite",
+      "kind": "talent",
+      "branchId": "hr",
+      "node": 10,
+      "milestone": true,
+      "sheetId": "talents_hr",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "branch_hr",
+      "name": "Human Resources",
+      "kind": "branch",
+      "branchId": "hr",
+      "sheetId": "talents_hr",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_finance_01",
+      "name": "Petty Cash",
+      "kind": "talent",
+      "branchId": "finance",
+      "node": 1,
+      "milestone": false,
+      "sheetId": "talents_finance",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_finance_02",
+      "name": "Cost Centre",
+      "kind": "talent",
+      "branchId": "finance",
+      "node": 2,
+      "milestone": false,
+      "sheetId": "talents_finance",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_finance_03",
+      "name": "Accruals",
+      "kind": "talent",
+      "branchId": "finance",
+      "node": 3,
+      "milestone": false,
+      "sheetId": "talents_finance",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_finance_04",
+      "name": "Overhead Audit",
+      "kind": "talent",
+      "branchId": "finance",
+      "node": 4,
+      "milestone": false,
+      "sheetId": "talents_finance",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_finance_05",
+      "name": "Quarterly Close",
+      "kind": "talent",
+      "branchId": "finance",
+      "node": 5,
+      "milestone": false,
+      "sheetId": "talents_finance",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_finance_06",
+      "name": "Compound Ledger",
+      "kind": "talent",
+      "branchId": "finance",
+      "node": 6,
+      "milestone": false,
+      "sheetId": "talents_finance",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_finance_07",
+      "name": "Shrinkage Report",
+      "kind": "talent",
+      "branchId": "finance",
+      "node": 7,
+      "milestone": false,
+      "sheetId": "talents_finance",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_finance_08",
+      "name": "Hedge Fund",
+      "kind": "talent",
+      "branchId": "finance",
+      "node": 8,
+      "milestone": false,
+      "sheetId": "talents_finance",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_finance_09",
+      "name": "Offshore Account",
+      "kind": "talent",
+      "branchId": "finance",
+      "node": 9,
+      "milestone": false,
+      "sheetId": "talents_finance",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_finance_10",
+      "name": "Iron Vault",
+      "kind": "talent",
+      "branchId": "finance",
+      "node": 10,
+      "milestone": true,
+      "sheetId": "talents_finance",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "branch_finance",
+      "name": "Finance",
+      "kind": "branch",
+      "branchId": "finance",
+      "sheetId": "talents_finance",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_rnd_01",
+      "name": "Whiteboard",
+      "kind": "talent",
+      "branchId": "rnd",
+      "node": 1,
+      "milestone": false,
+      "sheetId": "talents_rnd",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_rnd_02",
+      "name": "Prototype",
+      "kind": "talent",
+      "branchId": "rnd",
+      "node": 2,
+      "milestone": false,
+      "sheetId": "talents_rnd",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_rnd_03",
+      "name": "Card Index",
+      "kind": "talent",
+      "branchId": "rnd",
+      "node": 3,
+      "milestone": true,
+      "sheetId": "talents_rnd",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_rnd_04",
+      "name": "Lab Budget",
+      "kind": "talent",
+      "branchId": "rnd",
+      "node": 4,
+      "milestone": false,
+      "sheetId": "talents_rnd",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_rnd_05",
+      "name": "Peer Review",
+      "kind": "talent",
+      "branchId": "rnd",
+      "node": 5,
+      "milestone": false,
+      "sheetId": "talents_rnd",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_rnd_06",
+      "name": "Field Kit",
+      "kind": "talent",
+      "branchId": "rnd",
+      "node": 6,
+      "milestone": true,
+      "sheetId": "talents_rnd",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_rnd_07",
+      "name": "Patent Office",
+      "kind": "talent",
+      "branchId": "rnd",
+      "node": 7,
+      "milestone": false,
+      "sheetId": "talents_rnd",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_rnd_08",
+      "name": "Skunkworks",
+      "kind": "talent",
+      "branchId": "rnd",
+      "node": 8,
+      "milestone": false,
+      "sheetId": "talents_rnd",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_rnd_09",
+      "name": "Moonshot",
+      "kind": "talent",
+      "branchId": "rnd",
+      "node": 9,
+      "milestone": false,
+      "sheetId": "talents_rnd",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "talent_rnd_10",
+      "name": "Early Adopter",
+      "kind": "talent",
+      "branchId": "rnd",
+      "node": 10,
+      "milestone": true,
+      "sheetId": "talents_rnd",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "branch_rnd",
+      "name": "R&D",
+      "kind": "branch",
+      "branchId": "rnd",
+      "sheetId": "talents_rnd",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "strategy_bg",
+      "name": "Strategy Board",
+      "kind": "background",
+      "sheetId": "strategy_bg",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 1536
         }
       ]
     }

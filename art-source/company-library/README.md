@@ -29,3 +29,29 @@ The investor atlas alternates idle then action. [The manifest](manifest.json) ha
 ## Item Audits (v0.7 D2)
 
 [Four stages and a cleared-floor stamp](audit/README.md) · [Audit copy](../../src/v04/content/audit.json)
+
+## Strategy Board (v0.7 D6)
+
+Each branch atlas has ten node emblems in cells 0–9, a branch emblem in cell 10, and transparent spare cells 11–15. Node numbering starts at 1. The [manifest](manifest.json) records the node numbers, milestone flags and source rectangles. [talents.json](../../src/v04/content/talents.json) holds the corresponding branch and node flavor text.
+
+### Operations
+
+![Crimson and steel Operations icons](strategy/talents_operations.webp)
+
+### Human Resources
+
+![Pink Human Resources icons](strategy/talents_hr.webp)
+
+### Finance
+
+![Gold Finance icons](strategy/talents_finance.webp)
+
+### R&D
+
+![Violet R&D icons](strategy/talents_rnd.webp)
+
+### Strategy backdrop
+
+![Dark Strategy Board backdrop with four vertical lanes](strategy/strategy_bg.webp)
+
+Use `python3 art-source/company-library/validate.py` with Pillow to verify the source package.

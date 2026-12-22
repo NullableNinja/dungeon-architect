@@ -29,6 +29,39 @@ AUDIT_LINES = {
     "fallen": (4, 90, ("{floor}",)),
 }
 
+STRATEGY_BRANCHES = {
+    "operations": (
+        "Operations",
+        ("Safety Waiver", "Sharper Spikes", "Load-Bearing Walls", "Bulk Concrete", "Fourth Quote",
+         "Hazard Pay", "Spec Sheet", "Value Engineering", "Site Survey", "Double Dose"),
+        {5, 10},
+    ),
+    "hr": (
+        "Human Resources",
+        ("Referral Bonus", "Onboarding Deck", "Mentorship", "Team Building", "Open Plan",
+         "Career Ladder", "Lunch and Learn", "Talent Pipeline", "Succession Plan", "Executive Suite"),
+        {5, 10},
+    ),
+    "finance": (
+        "Finance",
+        ("Petty Cash", "Cost Centre", "Accruals", "Overhead Audit", "Quarterly Close", "Compound Ledger",
+         "Shrinkage Report", "Hedge Fund", "Offshore Account", "Iron Vault"),
+        {10},
+    ),
+    "rnd": (
+        "R&D",
+        ("Whiteboard", "Prototype", "Card Index", "Lab Budget", "Peer Review", "Field Kit",
+         "Patent Office", "Skunkworks", "Moonshot", "Early Adopter"),
+        {3, 6, 10},
+    ),
+}
+STRATEGY_SHEET_IDS = {"strategy_bg", *(f"talents_{branch}" for branch in STRATEGY_BRANCHES)}
+STRATEGY_ENTRY_IDS = {
+    "strategy_bg",
+    *(f"branch_{branch}" for branch in STRATEGY_BRANCHES),
+    *(f"talent_{branch}_{node:02d}" for branch in STRATEGY_BRANCHES for node in range(1, 11)),
+}
+
 
 def check_transparent_border(alpha):
     width, height = alpha.size
@@ -167,13 +200,96 @@ def validate_audit_text():
             check_text(line, limit, allowed)
 
 
+def validate_strategy_icon(image, entry, cell, hashes):
+    x, y = cell % 4 * 256, cell // 4 * 256
+    assert entry["frames"] == [
+        {"frame": 0, "cell": cell, "x": x, "y": y, "width": 256, "height": 256}
+    ], entry["id"]
+    frame = image.crop((x, y, x + 256, y + 256))
+    alpha = frame.getchannel("A")
+    bounds = alpha.point(VISIBLE_ALPHA).getbbox()
+    assert bounds and 5 < bounds[0] < bounds[2] <= 251 and 5 < bounds[1] < bounds[3] <= 251, (
+        entry["id"], bounds
+    )
+    visible_extent = max(bounds[2] - bounds[0], bounds[3] - bounds[1])
+    if entry.get("milestone"):
+        assert 175 <= visible_extent <= 195, (entry["id"], visible_extent)
+    else:
+        assert 140 <= visible_extent <= 170, (entry["id"], visible_extent)
+    check_transparent_border(alpha)
+    digest = hashlib.sha256(frame.tobytes()).digest()
+    assert digest not in hashes, entry["id"]
+    hashes.add(digest)
+
+
+def validate_strategy_art(sheets, entries):
+    background = sheets["strategy_bg"]
+    assert background["file"] == "strategy/strategy_bg.webp" and background["batch"] == 2
+    assert (background["width"], background["height"], background["mode"]) == (1024, 1536, "RGB")
+    assert (background["columns"], background["rows"], background["entryCount"]) == (1, 1, 1)
+    assert (background["frameWidth"], background["frameHeight"]) == (1024, 1536)
+    file_path = ROOT / background["file"]
+    assert file_path.stat().st_size <= 900_000
+    with Image.open(file_path) as image:
+        assert (image.format, image.size, image.mode) == ("WEBP", (1024, 1536), "RGB")
+    entry = entries["strategy_bg"]
+    assert (entry["sheetId"], entry["kind"]) == ("strategy_bg", "background")
+    assert entry["frames"] == [{"frame": 0, "cell": 0, "x": 0, "y": 0, "width": 1024, "height": 1536}]
+
+    hashes = set()
+    for branch_id, (name, titles, milestones) in STRATEGY_BRANCHES.items():
+        sheet_id = f"talents_{branch_id}"
+        sheet = sheets[sheet_id]
+        assert sheet["file"] == f"strategy/{sheet_id}.webp" and sheet["batch"] == 2, sheet_id
+        assert (sheet["width"], sheet["height"], sheet["mode"]) == (1024, 1024, "RGBA"), sheet_id
+        assert (sheet["columns"], sheet["rows"], sheet["entryCount"]) == (4, 4, 11), sheet_id
+        assert (sheet["frameWidth"], sheet["frameHeight"]) == (256, 256), sheet_id
+        file_path = ROOT / sheet["file"]
+        assert file_path.stat().st_size <= 300_000, sheet_id
+        with Image.open(file_path) as atlas:
+            assert (atlas.format, atlas.size, atlas.mode) == ("WEBP", (1024, 1024), "RGBA"), sheet_id
+            for node, title in enumerate(titles, 1):
+                entry = entries[f"talent_{branch_id}_{node:02d}"]
+                assert (entry["sheetId"], entry["branchId"], entry["kind"]) == (sheet_id, branch_id, "talent"), entry["id"]
+                assert entry["node"] == node and entry["name"] == title, entry["id"]
+                assert entry["milestone"] is (node in milestones), entry["id"]
+                validate_strategy_icon(atlas, entry, node - 1, hashes)
+
+            entry = entries[f"branch_{branch_id}"]
+            assert (entry["sheetId"], entry["branchId"], entry["kind"]) == (sheet_id, branch_id, "branch"), entry["id"]
+            assert entry["name"] == name, entry["id"]
+            validate_strategy_icon(atlas, entry, 10, hashes)
+            for cell in range(11, 16):
+                x, y = cell % 4 * 256, cell // 4 * 256
+                assert atlas.getchannel("A").crop((x, y, x + 256, y + 256)).getextrema()[1] == 0, (
+                    sheet_id, cell
+                )
+    assert len(hashes) == 44
+
+
+def validate_strategy_text():
+    content = json.loads((CONTENT / "talents.json").read_text(encoding="utf-8"))
+    assert content["schemaVersion"] == 1
+    assert [branch["id"] for branch in content["branches"]] == list(STRATEGY_BRANCHES)
+    for branch in content["branches"]:
+        name, titles, _ = STRATEGY_BRANCHES[branch["id"]]
+        assert branch["name"] == name and 0 < len(name) <= 20, branch["id"]
+        assert 0 < len(branch["blurb"]) <= 60, branch["id"]
+        assert [entry["node"] for entry in branch["nodes"]] == list(range(1, 11)), branch["id"]
+        assert [entry["title"] for entry in branch["nodes"]] == list(titles), branch["id"]
+        for entry in branch["nodes"]:
+            flavor = entry["flavor"]
+            assert 0 < len(entry["title"]) <= 24 and 0 < len(flavor) <= 80, entry["title"]
+            assert all(not character.isdigit() and character not in "%{}" for character in flavor), entry["title"]
+
+
 def main():
     manifest = json.loads((ROOT / "manifest.json").read_text())
     assert manifest["schemaVersion"] == 1 and manifest["library"] == "company-library"
     sheets = {sheet["id"]: sheet for sheet in manifest["sheets"]}
     entries = {entry["id"]: entry for entry in manifest["entries"]}
-    assert set(sheets) == set(BOARDROOM_SHEETS) | AUDIT_SHEETS and len(sheets) == len(manifest["sheets"])
-    assert set(entries) == {"boardroom", "certificate", *INVESTOR_IDS} | AUDIT_ENTRIES
+    assert set(sheets) == set(BOARDROOM_SHEETS) | AUDIT_SHEETS | STRATEGY_SHEET_IDS and len(sheets) == len(manifest["sheets"])
+    assert set(entries) == {"boardroom", "certificate", *INVESTOR_IDS} | AUDIT_ENTRIES | STRATEGY_ENTRY_IDS
     assert len(entries) == len(manifest["entries"])
     declared = {sheet["file"] for sheet in sheets.values()}
     assert declared == {path.relative_to(ROOT).as_posix() for path in ROOT.rglob("*.webp")}
@@ -181,7 +297,10 @@ def main():
     validate_buyout_text(entries)
     validate_audit_art(sheets, entries)
     validate_audit_text()
-    print("PASS: 8 company WebPs, 6 investor IDs and 12 poses, 4 Audit stages, 1 stamp, both text catalogues.")
+    validate_strategy_art(sheets, entries)
+    validate_strategy_text()
+    print("PASS: 13 company WebPs, 12 Investor poses, 4 Audit stages and stamp, "
+          "40 Strategy Board nodes, 8 milestones, 4 emblems, 20 spare cells, 3 text catalogues.")
 
 
 if __name__ == "__main__":

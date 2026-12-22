@@ -10,3 +10,10 @@
 ## Item Audits (v0.7 D2)
 
 See [Item Audit production notes](audit/NOTES.md) for stage selection and positioning.
+
+## Strategy Board (v0.7 D6)
+
+- Source payload 557,018 bytes. The four 1024×1024 RGBA atlases use 115,508 bytes for Operations, 100,846 for HR, 126,266 for Finance and 127,834 for R&D. The 1024×1536 RGB backdrop uses 86,564 bytes. Each WebP meets its source budget.
+- Reviewed each atlas at 96 px per cell. Branch colors distinguish the four lanes, milestone designs use additional gold paper and a larger silhouette, and the unused bottom cells are transparent. The dark backdrop has four subdued gold lanes.
+- Compared all titles and milestone positions directly to the current `talents.ts`. The 40 flavor lines stay with the node themes and leave mechanics to the runtime effect text.
+- Claude owns loading, runtime sizing, lane alignment and mobile review.
