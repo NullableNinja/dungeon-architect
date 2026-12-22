@@ -2,6 +2,7 @@ import type { CampaignSnapshot, RoomSpecialty } from './campaignRules';
 import { CONTENT, contentFor } from './content';
 import type { ShiftPlan, DoctrineId } from './shiftPlan';
 import { createRng, type SeededRng } from './rng';
+import type { SquareId } from './route';
 
 export interface RoomInstance {
   id: string;
@@ -10,6 +11,8 @@ export interface RoomInstance {
   trapId?: string;
   renovation?:{kind:RoomSpecialty;level:number};
   attachedPathId?: string;
+  /** Hero-route floor square (DEC-036); path rooms only. */
+  square?: SquareId;
 }
 
 export interface RosterMember {
@@ -31,6 +34,8 @@ export function validateBonuses(b:RunBonuses,extended=false):RunBonuses {
 export interface RunState {
   companyBonuses?:RunBonuses;
   campaign?:CampaignSnapshot;
+  /** DEC-036: heroes walk the floor by dice instead of every room in order. */
+  heroRoute?: true;
   /** Immutable version-five-only shift configuration. */
   shiftPlan?:ShiftPlan;
   doctrineIds?:DoctrineId[];

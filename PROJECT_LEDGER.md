@@ -452,3 +452,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Design (docs/superpowers/specs/2026-12-22-hero-route-board-design.md) and plan (docs/superpowers/plans/2026-12-22-hero-route-board.md) for DEC-036. Claude calls under delegated authority are marked in the design.
 - Evidence: Docs only; no tests affected. [Work log](worklogs/claude/20261222-claude-hero-route-design-001.md).
 - Next: Implement plan tasks 1-6.
+
+<!-- change: 20261222-claude-hero-route-rules-001 -->
+### 20261222-claude-hero-route-rules-001 — feat: hero-route floor rules (squares, dice, forks, odds, placement)
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- New src/engine/route.ts: 14-square floor with one fork, class dice (Paladin/Cleric D4, Warrior/Mage/Ranger D6, Rogue D8, champion D4), personality fork choice, exact landing odds and auto-placement. RoomInstance.square and RunState.heroRoute added (optional; legacy unaffected).
+- Evidence: tsc clean; npx vitest run tests/route.test.ts 11/11; npm test full suite green. [Work log](worklogs/claude/20261222-claude-hero-route-rules-001.md).
+- Next: Plan task 2: hero walk in combat.
