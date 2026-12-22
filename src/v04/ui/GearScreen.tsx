@@ -12,6 +12,7 @@ import { GearIcon, UiIcon } from './art';
 import { MonsterSprite } from './art05';
 import { Drawer } from './paper';
 import { AuditView } from './AuditView';
+import { HiringContractCard } from './RosterUi';
 import { auditLabel } from '../engine/audit';
 import { useBack } from './nav';
 import { STAT_SHORT } from './describe';
@@ -357,6 +358,7 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
     {tab === 'inventory' && <ClearOut company={company} act={act} onNotice={onNotice} />}
     {tab === 'inventory' && <Inventory company={company} worn={worn} onPick={setSelected} />}
     {tab === 'forge' && <Forge company={company} worn={worn} act={act} onPick={setSelected} />}
+    {tab === 'treasury' && <HiringContractCard company={company} act={act} />}
     {tab === 'treasury' && <Treasury company={company} onOpen={open} />}
     <Drawer open={!!item} onClose={() => setSelected(null)} title={item ? 'Item file' : ''}>
       {item && <ItemDrawer company={company} item={item} owner={worn.get(item.uid)} act={act} onClose={() => setSelected(null)} onAudit={uid => { setSelected(null); setAuditing(uid); }} />}

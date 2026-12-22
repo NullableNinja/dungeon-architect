@@ -19,6 +19,9 @@ import { Drawer } from './paper';
 import { HelpButton } from './help/Help';
 import type { Act } from './act';
 import { autoEquip } from '../engine/equip';
+import { CareerPanel, GradeBadge } from './CareerPanel';
+import { PromotePanel, RarityBadge, rarityFrameClass } from './RosterUi';
+import { monsterRarity } from '../engine/recruit';
 
 const PERCENT = new Set(['crit', 'critdmg', 'dodge', 'goldfind']);
 const fmtStat = (key: string, v: number) => (PERCENT.has(key) ? `${Math.round(v * 10) / 10}%` : abbreviate(Math.round(v)));
@@ -40,12 +43,12 @@ type Sort = 'power' | 'level' | 'name';
 
 function MonsterRow({ company, monster, onOpen }: { company: CompanyState; monster: MonsterInstance; onOpen: () => void }) {
   const spec = MONSTERS[monster.type];
-  const atCap = monster.level >= MONSTER_LEVEL_CAP(company.rank);
+  const atCap = monster.level >= MONSTER_LEVEL_CAP(company.rank, monster.renewals);
   const posted = postOf(company, monster.uid);
-  return <button type="button" className={`v4-monster-card v61-row ${posted ? '' : 'idle'}`} onClick={onOpen}>
+  return <button type="button" className={`v4-monster-card v61-row ${posted ? '' : 'idle'} ${rarityFrameClass(monster)}`} onClick={onOpen}>
     <span className="v5-portrait"><MonsterSprite look={monster.look} type={monster.type} /></span>
     <span className="v4-monster-copy">
-      <strong>{monsterName(monster)} <small className="v5-type-tag">{monsterText(monster.type).name}</small></strong>
+      <strong>{monsterName(monster)} <small className="v5-type-tag">{monsterText(monster.type).name}</small> <RarityBadge rarity={monsterRarity(monster)} /> <GradeBadge level={monster.level} compact /></strong>
       <small>{ROLE_NAMES[spec.role]} · Lv {monster.level}{atCap ? ' (max)' : ''} · <span className={posted ? 'v61-duty' : 'v61-break'}>{where(company, monster.uid)}</span></small>
       <span className="v4-meter thin"><i style={{ width: `${atCap ? 100 : (monster.xp / xpToNext(monster.level)) * 100}%` }} /></span>
     </span>
@@ -74,7 +77,7 @@ function PersonnelFile({ company, act, monster, onNotice }: { company: CompanySt
               <button type="submit" className="v4-primary" disabled={!renaming.trim() || company.gold < fee}>File · <UiIcon name="gold" />{abbreviate(fee)}</button>
               <button type="button" className="v4-secondary" onClick={() => setRenaming(null)}>Cancel</button>
             </form>}
-        <p className="v4-muted">Lv {monster.level} / {MONSTER_LEVEL_CAP(company.rank)} · {abbreviate(monster.xp)} / {abbreviate(xpToNext(monster.level))} XP</p>
+        <p className="v4-muted">Lv {monster.level} / {MONSTER_LEVEL_CAP(company.rank, monster.renewals)} · {abbreviate(monster.xp)} / {abbreviate(xpToNext(monster.level))} XP</p>
       </div>
     </div>
     <p className="v4-muted">{monsterText(monster.type).description}</p>
@@ -83,6 +86,8 @@ function PersonnelFile({ company, act, monster, onNotice }: { company: CompanySt
     <dl className="v61-stats">{statKeys.map(k => <div key={k}><dt title={STAT_NAMES[k]}>{STAT_SHORT[k]}</dt><dd>{fmtStat(k, stats[k])}</dd></div>)}</dl>
     <p className="v4-muted small">Attacks with {spec.attack === 'magic' ? 'magic (MAG vs RES)' : 'weapons (ATK vs DEF)'}{spec.taunt ? ' · draws enemy attacks' : ''}. Includes gear, training and rank bonuses.</p>
 
+    <CareerPanel company={company} monster={monster} act={act} />
+    <PromotePanel company={company} monster={monster} act={act} />
     <h4 className="v6-label">Posting</h4>
     <p className={posted ? 'v61-duty' : 'v61-break'}>{where(company, monster.uid)}</p>
     {!posted && <p className="v4-muted small">In the break room: hired but not posted anywhere, so not fighting and not earning. Tap a room on Home to post them.</p>}
