@@ -494,3 +494,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Version 0.4.0-candidate.1; README note on the hero-route candidate. This commit is the source for the GitHub Pages publish (gh-pages playtest-build.json records the exact commit and tree). Tommy delegated executive decisions until the prototype is online (DEC-036); limited Pages playtest was already authorized.
 - Evidence: Build and full test run from a clean checkout of this commit are recorded in gh-pages playtest-build.json and the follow-up live-verification entry. [Work log](worklogs/claude/20261222-claude-hero-route-pages-001.md).
 - Next: Publish to gh-pages, verify the live URL, record live verification.
+
+<!-- change: 20261222-claude-hero-route-publish-001 -->
+### 20261222-claude-hero-route-publish-001 — publish v0.4.0 hero-route candidate.1 to GitHub Pages
+- Date: 2026-12-22 (America/Chicago); actor: Claude. Source a6779dabf24995463b5ea40f8fb3ce1aed737126 (tree be135963a50d30455e09ad4b2a0606a149b045d5) on claude/focused-ptolemy-0g8hln; previous Pages artifact 262d441bb1156daafca713942da2fe4a081c083e (v0.3 candidate.2, preserved in history).
+- Authority: Tommy delegated executive decisions until the prototype is online (DEC-036); limited Pages playtest already authorized. Not a production release.
+- Evidence: clean worktree `npm ci` (0 vulnerabilities), `npm run build` OK, `npm test` 207/207. Live verification follows in a separate entry. [Work log](worklogs/claude/20261222-claude-hero-route-publish-001.md).
+
+<!-- change: 20261222-claude-hero-route-live-001 -->
+### 20261222-claude-hero-route-live-001 — docs: record hero-route publish and live verification
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- Published gh-pages e5ff5a5 (source a6779da, tree be13596) replacing v0.3 candidate.2 (262d441, kept in history). Live URL https://nullableninja.github.io/dungeon-architect/ served index-DFoN0uCS.js within ~1 minute. Mirrors the publish ledger entry and work log from gh-pages.
+- Evidence: Live Chromium 390x844 touch: new shift on the hero route, walk paused for Roll D6, reload restored the same square/HP/pending roll, no page errors; a scripted full 15-incident live shift completed (lost to the champion, 12/40 core) with no page errors. [Work log](worklogs/claude/20261222-claude-hero-route-live-001.md).
+- Next: Independent whole-branch review in progress; physical phone and Tommy acceptance pending.
