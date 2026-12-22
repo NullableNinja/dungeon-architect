@@ -660,3 +660,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - DEC-038 design: one story party per raid on a Monopoly-style board, per-dungeon stationed monsters, persistent board building, boss alarm gates, loot either way, elemental skills with levels/evolutions/combos, dungeons on a growing raids-to-clear curve with managers and passive income. Builder check answered (per-dungeon stationing, persistent building, raids-won promotion review, raid prize pot) as marked Claude calls. ChatGPT prompt: 6 new JSON files and 28 images with exact ids, sizes and paths.
 - Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v05-design-001.md).
 - Next: Tommy reviews the design; hand the prompt to ChatGPT; Claude plans and builds v0.5 on approval.
+
+<!-- change: 20261222-codex-v05-content-001 -->
+### 20261222-codex-v05-content-001 — v0.5 Raid Board text content (DEC-038)
+- Date: 2026-12-22 (America/Chicago); actor: Codex / ChatGPT; task: DEC-038 assigned content/art, branch `codex/v05-content-art`, base c50a0fad2b6e582ffb092a6792fc6cf07d680541.
+- [x] Six new catalogs only: 6 dungeon themes/managers/lords, 12 story parties (one first, two mid, one champion per authored dungeon), 48 who and 60 why templates, 8 elemental skills/evolutions, 10 tiles/6 traps/5 statuses/3 boss titles, 26 memo choices, and hero events. Uses existing v0.4 class and personality IDs; no prior catalogs or engine files altered. Memo values provisional for Claude to tune.
+- Evidence: local Python strict contract passed, including UTF-8 JSON, exact keys, fixed IDs, counts, uniqueness, all phone length limits, party composition bounds and cross-references, memo effect enums and integer ranges. [Work log](worklogs/codex/20261222-codex-v05-content-001.md).
+- [ ] 28 required original papercraft images in progress. Tommy additionally requested 200–250 distinct characters in this style with multiple animation frames; separately scoped art-source extension in progress, no new engine contract or scope change to Claude's 28-file art list. Claude owns all mechanics, integration and Pages.

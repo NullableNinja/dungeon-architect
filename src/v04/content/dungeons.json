@@ -1,0 +1,58 @@
+{
+  "themes": [
+    {
+      "id": "basement",
+      "name": "Basement",
+      "description": "A damp first office with jurisdiction over the boiler, three crates and all suspicious noises.",
+      "lordName": "Baron Grundel of the Boiler",
+      "managerName": "Mosswick Dampwell",
+      "managerTitle": "Basement Site Supervisor",
+      "managerLine": "I brought my own mop. I expect the mop to be reimbursed."
+    },
+    {
+      "id": "crypt",
+      "name": "Crypt Annex",
+      "description": "The historical records department, where former employees have very long notice periods.",
+      "lordName": "Countess Morta Ledgerbone",
+      "managerName": "Mervin Ribstock",
+      "managerTitle": "Records Operations Manager",
+      "managerLine": "I can run this archive until retirement. Mine was centuries ago."
+    },
+    {
+      "id": "vault",
+      "name": "Vault Division",
+      "description": "A fortified treasury where every coin is counted, insured and occasionally licked by the accountant.",
+      "lordName": "Grand Treasurer Brassmaw",
+      "managerName": "Penny Pinchfang",
+      "managerTitle": "Treasury Operations Chief",
+      "managerLine": "Every chest will balance. Whether the chest agrees is immaterial."
+    },
+    {
+      "id": "sewer",
+      "name": "Sewer Services",
+      "description": "A fragrant infrastructure division with excellent drainage and questionable employee morale.",
+      "lordName": "Lady Sludgemire",
+      "managerName": "Glubba Valvewhistle",
+      "managerTitle": "Wastewater Director",
+      "managerLine": "Nobody appreciates the pipes until the pipes appreciate nobody."
+    },
+    {
+      "id": "foundry",
+      "name": "Foundry Works",
+      "description": "Hot enough to forge absurd weapons, constitutions and exceptionally firm opinions.",
+      "lordName": "Forge Lord Clangrift",
+      "managerName": "Brakka Ironmemo",
+      "managerTitle": "Foundry Plant Manager",
+      "managerLine": "We make things hot, then we make them somebody else's problem."
+    },
+    {
+      "id": "tower",
+      "name": "Arcane Tower",
+      "description": "The research division overlooks several kingdoms and the consequences of its own experiments.",
+      "lordName": "Archdirector Vellumspark",
+      "managerName": "Quilla Inkstorm",
+      "managerTitle": "Arcane Research Director",
+      "managerLine": "The tower has passed inspection. The inspection has not returned."
+    }
+  ]
+}
