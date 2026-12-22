@@ -10,6 +10,9 @@ import { CharacterSprite, EffectSprite, FxSprite, MonsterSprite, StatusIcon, bos
 import { fxFor } from '../engine/fx';
 import { beatDelay, EFFECT_MS, groupBeats } from './beats';
 import { buzz, play } from './sound';
+// v0.7 directors: the seated Director renders as a crowned placeholder and names its ability.
+import { DIRECTORS, directorOfUnit, isDirectorUnit } from '../engine/directors';
+import './v07.css';
 
 interface Float { key: string; unit: number; text: string; kind: 'damage' | 'crit' | 'heal' | 'miss' | 'status'; status?: StatusId }
 interface Shot { key: string; from: number; to: number; skill?: SkillId; kind: 'orb' | 'arrow' | 'slash' | 'skill'; evolved?: boolean }
@@ -133,10 +136,11 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
         const alive = (hp[i] ?? 0) > 0;
         const acting = actor === u.id;
         const ranged = u.side === 'enemy' ? CLASSES[u.kind as ClassId]?.attack === 'magic' || u.kind === 'ranger' : MONSTERS[u.kind as MonsterId]?.attack === 'magic';
-        const classes = ['v4-fighter', `v4-${u.side}`, slot(u.side, u.slot, counts[u.side]).back ? 'v5-back' : 'v5-front', u.boss ? 'v4-boss' : '', !alive ? 'v4-ko v5-ko' : '', acting ? (ranged ? 'v5-cast' : 'v5-lunge') : '',
+        const classes = ['v4-fighter', `v4-${u.side}`, slot(u.side, u.slot, counts[u.side]).back ? 'v5-back' : 'v5-front', u.boss ? 'v4-boss' : '', isDirectorUnit(u.id) ? 'v7-director' : '', !alive ? 'v4-ko v5-ko' : '', acting ? (ranged ? 'v5-cast' : 'v5-lunge') : '',
           hitTargets.has(u.id) ? (critTargets.has(u.id) ? 'v5-hit v5-crit-hit' : 'v5-hit') : '', healTargets.has(u.id) ? 'v5-healed' : ''].filter(Boolean).join(' ');
         return <div key={u.id} data-fighter={u.id} data-kind={u.kind} className={classes} style={{ ...slotStyle(u.side, u.slot, counts[u.side]), ['--idle-delay' as string]: `${(i * 173) % 900}ms` }}>
           <div key={acting || hitTargets.has(u.id) || healTargets.has(u.id) ? `b${beat}` : 'idle'} className="v4-fighter-body">
+            {isDirectorUnit(u.id) && <span className="v7-crown" aria-hidden="true" />}
             <div className="v5-breathe">
               {u.side === 'enemy' && u.look
                 ? <CharacterSprite look={u.look} classId={(CLASSES[u.kind as ClassId] ? u.kind : 'knight') as ClassId} pose={acting && alive ? 'action' : 'idle'} />
@@ -179,6 +183,8 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
 function specialName(battle: BattleResult, actorIdx: number, special: string): string {
   if (SKILL_IDS.includes(special as SkillId)) return skillText(special as SkillId).name;
   const u = battle.units[actorIdx]!;
+  const lord = directorOfUnit(u.id); // v0.7 directors
+  if (lord) return DIRECTORS[lord].abilityName;
   if (u.side === 'crew' && MONSTERS[u.kind as MonsterId]) return monsterText(u.kind as MonsterId).specialName;
   if (CLASSES[u.kind as ClassId]) return classText(u.kind as ClassId).specialName;
   return 'Special!';

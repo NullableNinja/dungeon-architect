@@ -1,0 +1,89 @@
+import { useEffect, useState } from 'react';
+import type { CompanyState } from '../engine/company';
+import { CONTENT } from '../engine/content';
+import { DAILY_REWARD, claimObjective, claimableCount, ensureDaily, localDateKey, objectiveDone, objectiveProgress, type DailyObjective, type DailyState } from '../engine/daily';
+import { Drawer } from './paper';
+import type { Act } from './act';
+import './v07.css';
+
+const plural = (n: number, one: string, many = `${one}s`) => (n === 1 ? one : many);
+const className = (id: string | undefined) => CONTENT.adventurers.classes.find(c => c.id === id)?.name ?? 'adventurer';
+/** Plain wording for one objective. */
+export function objectiveText(o: DailyObjective): string {
+  switch (o.kind) {
+    case 'down': return `Down ${o.target} ${plural(o.target, 'hero', 'heroes')}`;
+    case 'down_class': return `Down ${o.target} ${className(o.classId)} ${plural(o.target, 'hero', 'heroes')}`;
+    case 'win': return `Win ${o.target} ${plural(o.target, 'raid')}`;
+    case 'upgrade': return `Upgrade or build ${o.target} rooms or traps`;
+    case 'hire': return `Hire ${o.target} ${plural(o.target, 'monster')}`;
+    case 'merge': return `Merge ${o.target} ${plural(o.target, 'item')} at the Forge`;
+    case 'chest': return 'Buy and open a chest in the Treasury';
+    case 'collect': return 'Collect supervisor income';
+    case 'traps': return `Herd parties through ${o.target} of your traps`;
+  }
+}
+
+/** Today's briefing as shown: the stored one, or (before it is stored) a preview rolled the same way. */
+const briefingFor = (c: CompanyState, date: string): DailyState => (c.daily?.date === date ? c.daily : ensureDaily(c, date).daily!);
+/** Roll and store today's briefing once the screen is up (a new local day re-rolls it). */
+function useBriefing(company: CompanyState, act: Act, date: string) {
+  const stored = company.daily?.date;
+  useEffect(() => { if (stored !== date) act(c => ensureDaily(c, date)); }, [stored, date, act]);
+}
+
+/**
+ * v0.7 Daily Shift Briefing (design §7): the list of today's three objectives with claim buttons, the all-three
+ * Supply Crate and the 7-day streak. `today` is a yyyy-mm-dd key (defaults to the device's local date).
+ */
+export function DailyBriefingPanel({ company, act, today }: { company: CompanyState; act: Act; today?: string }) {
+  const date = today ?? localDateKey(new Date());
+  useBriefing(company, act, date);
+  const daily = briefingFor(company, date);
+  const view = { ...company, daily };
+  const done = daily.claimed.filter(Boolean).length;
+  const streakDay = daily.streak % DAILY_REWARD.streakDays;
+  return <div className="v7-clipboard" data-date={date}>
+    <ul className="v7-objectives">
+      {daily.objectives.map((o, i) => {
+        const progress = objectiveProgress(view, o), ready = !daily.claimed[i] && objectiveDone(view, o);
+        const state = daily.claimed[i] ? 'claimed' : ready ? 'ready' : 'open';
+        return <li key={o.id} className="v7-objective" data-state={state} data-kind={o.kind}>
+          <b>{objectiveText(o)}</b>
+          <div className={`v7-bar ${progress >= o.target ? 'done' : ''}`} role="progressbar" aria-valuemin={0} aria-valuemax={o.target} aria-valuenow={progress}>
+            <i style={{ width: `${(100 * progress) / o.target}%` }} /></div>
+          <small>{progress}/{o.target} · reward {DAILY_REWARD.perObjective} gems</small>
+          {daily.claimed[i] ? <span className="v7-badge quiet">Filed</span>
+            : <button type="button" className="v7-btn" disabled={!ready} onClick={() => act(c => claimObjective(ensureDaily(c, date), i), 'coin')}>Claim</button>}
+        </li>;
+      })}
+    </ul>
+    <div className="v7-briefing-foot">
+      <span>{done}/{daily.objectives.length} filed today · all three: a free Supply Crate</span>
+      <span>Streak: {daily.streak} {plural(daily.streak, 'day')} · every {DAILY_REWARD.streakDays}th day in a row pays +{DAILY_REWARD.streakGems} gems</span>
+      <span className="v7-streak" aria-label={`${streakDay} of ${DAILY_REWARD.streakDays} days toward the streak bonus`}>
+        {Array.from({ length: DAILY_REWARD.streakDays }, (_, k) => <i key={k} data-on={k < streakDay || (streakDay === 0 && daily.streak > 0)} />)}
+      </span>
+      <span className="v7-dim">A new briefing arrives every day at midnight, local time.</span>
+    </div>
+  </div>;
+}
+
+/** Home-screen clipboard: "Today's Briefing · 1/3", opening the briefing in a drawer. */
+export function DailyBriefingCard({ company, act, today }: { company: CompanyState; act: Act; today?: string }) {
+  const date = today ?? localDateKey(new Date());
+  useBriefing(company, act, date);
+  const [open, setOpen] = useState(false);
+  const daily = briefingFor(company, date);
+  const ready = claimableCount({ ...company, daily });
+  const done = daily.claimed.filter(Boolean).length;
+  return <>
+    <button type="button" className="v7-entry v7-clipboard" aria-haspopup="dialog" onClick={() => setOpen(true)} data-ready={ready}>
+      <b>Today’s Briefing · {done}/{daily.objectives.length}</b>
+      <small>{daily.objectives.map(objectiveText).join(' · ')}</small>
+      {ready > 0 ? <span className="v7-badge">{ready} to claim</span> : <span className="v7-badge quiet">Streak {daily.streak}</span>}
+    </button>
+    <Drawer open={open} onClose={() => setOpen(false)} title="Daily Shift Briefing">
+      <DailyBriefingPanel company={company} act={act} today={date} />
+    </Drawer>
+  </>;
+}

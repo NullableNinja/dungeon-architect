@@ -1,0 +1,841 @@
+{
+  "schemaVersion": 1,
+  "sheets": [
+    {
+      "id": "icons_ui",
+      "file": "icons_ui.webp",
+      "width": 1024,
+      "height": 1024,
+      "cellWidth": 256,
+      "cellHeight": 256,
+      "columns": 4,
+      "rows": 4,
+      "transparent": true
+    },
+    {
+      "id": "icons_stats",
+      "file": "icons_stats.webp",
+      "width": 1024,
+      "height": 1024,
+      "cellWidth": 256,
+      "cellHeight": 256,
+      "columns": 4,
+      "rows": 4,
+      "transparent": true
+    },
+    {
+      "id": "ranks",
+      "file": "ranks.webp",
+      "width": 1024,
+      "height": 1024,
+      "cellWidth": 256,
+      "cellHeight": 256,
+      "columns": 4,
+      "rows": 4,
+      "transparent": true
+    },
+    {
+      "id": "icons_resources",
+      "file": "icons_resources.webp",
+      "width": 1024,
+      "height": 1024,
+      "cellWidth": 256,
+      "cellHeight": 256,
+      "columns": 4,
+      "rows": 4,
+      "transparent": true
+    },
+    {
+      "id": "stamp_approved",
+      "file": "stamps/approved.webp",
+      "width": 1024,
+      "height": 512,
+      "cellWidth": 1024,
+      "cellHeight": 512,
+      "columns": 1,
+      "rows": 1,
+      "transparent": true
+    },
+    {
+      "id": "stamp_written_off",
+      "file": "stamps/written_off.webp",
+      "width": 1024,
+      "height": 512,
+      "cellWidth": 1024,
+      "cellHeight": 512,
+      "columns": 1,
+      "rows": 1,
+      "transparent": true
+    },
+    {
+      "id": "stamp_certified",
+      "file": "stamps/certified.webp",
+      "width": 1024,
+      "height": 512,
+      "cellWidth": 1024,
+      "cellHeight": 512,
+      "columns": 1,
+      "rows": 1,
+      "transparent": true
+    },
+    {
+      "id": "stamp_filed",
+      "file": "stamps/filed.webp",
+      "width": 1024,
+      "height": 512,
+      "cellWidth": 1024,
+      "cellHeight": 512,
+      "columns": 1,
+      "rows": 1,
+      "transparent": true
+    },
+    {
+      "id": "stamp_confidential",
+      "file": "stamps/confidential.webp",
+      "width": 1024,
+      "height": 512,
+      "cellWidth": 1024,
+      "cellHeight": 512,
+      "columns": 1,
+      "rows": 1,
+      "transparent": true
+    },
+    {
+      "id": "stamp_past_due",
+      "file": "stamps/past_due.webp",
+      "width": 1024,
+      "height": 512,
+      "cellWidth": 1024,
+      "cellHeight": 512,
+      "columns": 1,
+      "rows": 1,
+      "transparent": true
+    },
+    {
+      "id": "stamp_promoted",
+      "file": "stamps/promoted.webp",
+      "width": 1024,
+      "height": 512,
+      "cellWidth": 1024,
+      "cellHeight": 512,
+      "columns": 1,
+      "rows": 1,
+      "transparent": true
+    },
+    {
+      "id": "stamp_void",
+      "file": "stamps/void.webp",
+      "width": 1024,
+      "height": 512,
+      "cellWidth": 1024,
+      "cellHeight": 512,
+      "columns": 1,
+      "rows": 1,
+      "transparent": true
+    },
+    {
+      "id": "texture_paper_aged",
+      "file": "textures/paper_aged.webp",
+      "width": 512,
+      "height": 512,
+      "cellWidth": 512,
+      "cellHeight": 512,
+      "columns": 1,
+      "rows": 1,
+      "transparent": false
+    },
+    {
+      "id": "texture_paper_ledger",
+      "file": "textures/paper_ledger.webp",
+      "width": 512,
+      "height": 512,
+      "cellWidth": 512,
+      "cellHeight": 512,
+      "columns": 1,
+      "rows": 1,
+      "transparent": false
+    },
+    {
+      "id": "texture_panel_ink",
+      "file": "textures/panel_ink.webp",
+      "width": 512,
+      "height": 512,
+      "cellWidth": 512,
+      "cellHeight": 512,
+      "columns": 1,
+      "rows": 1,
+      "transparent": false
+    },
+    {
+      "id": "texture_brass_foil",
+      "file": "textures/brass_foil.webp",
+      "width": 256,
+      "height": 256,
+      "cellWidth": 256,
+      "cellHeight": 256,
+      "columns": 1,
+      "rows": 1,
+      "transparent": false
+    }
+  ],
+  "entries": [
+    {
+      "id": "dungeons",
+      "sheetId": "icons_ui",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "kind": "ui"
+    },
+    {
+      "id": "crew",
+      "sheetId": "icons_ui",
+      "cell": 1,
+      "x": 256,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "kind": "ui"
+    },
+    {
+      "id": "company",
+      "sheetId": "icons_ui",
+      "cell": 2,
+      "x": 512,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "kind": "ui"
+    },
+    {
+      "id": "blacksmith",
+      "sheetId": "icons_ui",
+      "cell": 3,
+      "x": 768,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "kind": "ui"
+    },
+    {
+      "id": "tavern",
+      "sheetId": "icons_ui",
+      "cell": 4,
+      "x": 0,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "kind": "ui"
+    },
+    {
+      "id": "gold",
+      "sheetId": "icons_ui",
+      "cell": 5,
+      "x": 256,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "kind": "ui"
+    },
+    {
+      "id": "souls",
+      "sheetId": "icons_ui",
+      "cell": 6,
+      "x": 512,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "kind": "ui"
+    },
+    {
+      "id": "settings",
+      "sheetId": "icons_ui",
+      "cell": 7,
+      "x": 768,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "kind": "ui"
+    },
+    {
+      "id": "help",
+      "sheetId": "icons_ui",
+      "cell": 8,
+      "x": 0,
+      "y": 512,
+      "width": 256,
+      "height": 256,
+      "kind": "ui"
+    },
+    {
+      "id": "roll",
+      "sheetId": "icons_ui",
+      "cell": 9,
+      "x": 256,
+      "y": 512,
+      "width": 256,
+      "height": 256,
+      "kind": "ui"
+    },
+    {
+      "id": "autopilot",
+      "sheetId": "icons_ui",
+      "cell": 10,
+      "x": 512,
+      "y": 512,
+      "width": 256,
+      "height": 256,
+      "kind": "ui"
+    },
+    {
+      "id": "speed",
+      "sheetId": "icons_ui",
+      "cell": 11,
+      "x": 768,
+      "y": 512,
+      "width": 256,
+      "height": 256,
+      "kind": "ui"
+    },
+    {
+      "id": "leave",
+      "sheetId": "icons_ui",
+      "cell": 12,
+      "x": 0,
+      "y": 768,
+      "width": 256,
+      "height": 256,
+      "kind": "ui"
+    },
+    {
+      "id": "lock",
+      "sheetId": "icons_ui",
+      "cell": 13,
+      "x": 256,
+      "y": 768,
+      "width": 256,
+      "height": 256,
+      "kind": "ui"
+    },
+    {
+      "id": "alert",
+      "sheetId": "icons_ui",
+      "cell": 14,
+      "x": 512,
+      "y": 768,
+      "width": 256,
+      "height": 256,
+      "kind": "ui"
+    },
+    {
+      "id": "handbook",
+      "sheetId": "icons_ui",
+      "cell": 15,
+      "x": 768,
+      "y": 768,
+      "width": 256,
+      "height": 256,
+      "kind": "ui"
+    },
+    {
+      "id": "might",
+      "sheetId": "icons_stats",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "kind": "stat"
+    },
+    {
+      "id": "grit",
+      "sheetId": "icons_stats",
+      "cell": 1,
+      "x": 256,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "kind": "stat"
+    },
+    {
+      "id": "hustle",
+      "sheetId": "icons_stats",
+      "cell": 2,
+      "x": 512,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "kind": "stat"
+    },
+    {
+      "id": "luck",
+      "sheetId": "icons_stats",
+      "cell": 3,
+      "x": 768,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "kind": "stat"
+    },
+    {
+      "id": "sorcery",
+      "sheetId": "icons_stats",
+      "cell": 4,
+      "x": 0,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "kind": "stat"
+    },
+    {
+      "id": "hp",
+      "sheetId": "icons_stats",
+      "cell": 5,
+      "x": 256,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "kind": "stat"
+    },
+    {
+      "id": "attack",
+      "sheetId": "icons_stats",
+      "cell": 6,
+      "x": 512,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "kind": "stat"
+    },
+    {
+      "id": "defence",
+      "sheetId": "icons_stats",
+      "cell": 7,
+      "x": 768,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "kind": "stat"
+    },
+    {
+      "id": "magic",
+      "sheetId": "icons_stats",
+      "cell": 8,
+      "x": 0,
+      "y": 512,
+      "width": 256,
+      "height": 256,
+      "kind": "stat"
+    },
+    {
+      "id": "resistance",
+      "sheetId": "icons_stats",
+      "cell": 9,
+      "x": 256,
+      "y": 512,
+      "width": 256,
+      "height": 256,
+      "kind": "stat"
+    },
+    {
+      "id": "speed",
+      "sheetId": "icons_stats",
+      "cell": 10,
+      "x": 512,
+      "y": 512,
+      "width": 256,
+      "height": 256,
+      "kind": "stat"
+    },
+    {
+      "id": "crit",
+      "sheetId": "icons_stats",
+      "cell": 11,
+      "x": 768,
+      "y": 512,
+      "width": 256,
+      "height": 256,
+      "kind": "stat"
+    },
+    {
+      "id": "dodge",
+      "sheetId": "icons_stats",
+      "cell": 12,
+      "x": 0,
+      "y": 768,
+      "width": 256,
+      "height": 256,
+      "kind": "stat"
+    },
+    {
+      "id": "card",
+      "sheetId": "icons_stats",
+      "cell": 13,
+      "x": 256,
+      "y": 768,
+      "width": 256,
+      "height": 256,
+      "kind": "stat"
+    },
+    {
+      "id": "chest",
+      "sheetId": "icons_stats",
+      "cell": 14,
+      "x": 512,
+      "y": 768,
+      "width": 256,
+      "height": 256,
+      "kind": "stat"
+    },
+    {
+      "id": "promotion",
+      "sheetId": "icons_stats",
+      "cell": 15,
+      "x": 768,
+      "y": 768,
+      "width": 256,
+      "height": 256,
+      "kind": "stat"
+    },
+    {
+      "id": "rank_1",
+      "sheetId": "ranks",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "kind": "rank"
+    },
+    {
+      "id": "rank_2",
+      "sheetId": "ranks",
+      "cell": 1,
+      "x": 256,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "kind": "rank"
+    },
+    {
+      "id": "rank_3",
+      "sheetId": "ranks",
+      "cell": 2,
+      "x": 512,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "kind": "rank"
+    },
+    {
+      "id": "rank_4",
+      "sheetId": "ranks",
+      "cell": 3,
+      "x": 768,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "kind": "rank"
+    },
+    {
+      "id": "rank_5",
+      "sheetId": "ranks",
+      "cell": 4,
+      "x": 0,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "kind": "rank"
+    },
+    {
+      "id": "rank_6",
+      "sheetId": "ranks",
+      "cell": 5,
+      "x": 256,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "kind": "rank"
+    },
+    {
+      "id": "rank_7",
+      "sheetId": "ranks",
+      "cell": 6,
+      "x": 512,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "kind": "rank"
+    },
+    {
+      "id": "rank_8",
+      "sheetId": "ranks",
+      "cell": 7,
+      "x": 768,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "kind": "rank"
+    },
+    {
+      "id": "rank_9",
+      "sheetId": "ranks",
+      "cell": 8,
+      "x": 0,
+      "y": 512,
+      "width": 256,
+      "height": 256,
+      "kind": "rank"
+    },
+    {
+      "id": "rank_10",
+      "sheetId": "ranks",
+      "cell": 9,
+      "x": 256,
+      "y": 512,
+      "width": 256,
+      "height": 256,
+      "kind": "rank"
+    },
+    {
+      "id": "rank_11",
+      "sheetId": "ranks",
+      "cell": 10,
+      "x": 512,
+      "y": 512,
+      "width": 256,
+      "height": 256,
+      "kind": "rank"
+    },
+    {
+      "id": "rank_12",
+      "sheetId": "ranks",
+      "cell": 11,
+      "x": 768,
+      "y": 512,
+      "width": 256,
+      "height": 256,
+      "kind": "rank"
+    },
+    {
+      "id": "bones",
+      "sheetId": "icons_resources",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "kind": "stat"
+    },
+    {
+      "id": "gems",
+      "sheetId": "icons_resources",
+      "cell": 1,
+      "x": 256,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "kind": "stat"
+    },
+    {
+      "id": "bone_pile",
+      "sheetId": "icons_resources",
+      "cell": 2,
+      "x": 512,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "kind": "stat"
+    },
+    {
+      "id": "gem_cluster",
+      "sheetId": "icons_resources",
+      "cell": 3,
+      "x": 768,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "kind": "stat"
+    },
+    {
+      "id": "approved",
+      "sheetId": "stamp_approved",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 512,
+      "kind": "stamp"
+    },
+    {
+      "id": "written_off",
+      "sheetId": "stamp_written_off",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 512,
+      "kind": "stamp"
+    },
+    {
+      "id": "certified",
+      "sheetId": "stamp_certified",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 512,
+      "kind": "stamp"
+    },
+    {
+      "id": "filed",
+      "sheetId": "stamp_filed",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 512,
+      "kind": "stamp"
+    },
+    {
+      "id": "confidential",
+      "sheetId": "stamp_confidential",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 512,
+      "kind": "stamp"
+    },
+    {
+      "id": "past_due",
+      "sheetId": "stamp_past_due",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 512,
+      "kind": "stamp"
+    },
+    {
+      "id": "promoted",
+      "sheetId": "stamp_promoted",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 512,
+      "kind": "stamp"
+    },
+    {
+      "id": "void",
+      "sheetId": "stamp_void",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 512,
+      "kind": "stamp"
+    },
+    {
+      "id": "paper_aged",
+      "sheetId": "texture_paper_aged",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 512,
+      "height": 512,
+      "kind": "texture"
+    },
+    {
+      "id": "paper_ledger",
+      "sheetId": "texture_paper_ledger",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 512,
+      "height": 512,
+      "kind": "texture"
+    },
+    {
+      "id": "panel_ink",
+      "sheetId": "texture_panel_ink",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 512,
+      "height": 512,
+      "kind": "texture"
+    },
+    {
+      "id": "brass_foil",
+      "sheetId": "texture_brass_foil",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "kind": "texture"
+    }
+  ],
+  "extras": [
+    {
+      "id": "supply_closed",
+      "file": "chests/supply_closed.webp",
+      "width": 1024,
+      "height": 1024,
+      "transparent": true,
+      "kind": "chest"
+    },
+    {
+      "id": "supply_open",
+      "file": "chests/supply_open.webp",
+      "width": 1024,
+      "height": 1024,
+      "transparent": true,
+      "kind": "chest"
+    },
+    {
+      "id": "rare_closed",
+      "file": "chests/rare_closed.webp",
+      "width": 1024,
+      "height": 1024,
+      "transparent": true,
+      "kind": "chest"
+    },
+    {
+      "id": "rare_open",
+      "file": "chests/rare_open.webp",
+      "width": 1024,
+      "height": 1024,
+      "transparent": true,
+      "kind": "chest"
+    },
+    {
+      "id": "legendary_closed",
+      "file": "chests/legendary_closed.webp",
+      "width": 1024,
+      "height": 1024,
+      "transparent": true,
+      "kind": "chest"
+    },
+    {
+      "id": "legendary_open",
+      "file": "chests/legendary_open.webp",
+      "width": 1024,
+      "height": 1024,
+      "transparent": true,
+      "kind": "chest"
+    },
+    {
+      "id": "forge",
+      "file": "backgrounds/forge.webp",
+      "width": 1536,
+      "height": 640,
+      "transparent": false,
+      "kind": "background"
+    }
+  ]
+}

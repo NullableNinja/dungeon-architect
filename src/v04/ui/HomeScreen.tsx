@@ -12,7 +12,11 @@ import type { Act } from './act';
 import { FloorPlan } from './FloorPlan';
 import { ManageDrawer, type ManageTarget } from './ManageDrawer';
 import { Drawer } from './paper';
-import { Explainer, OrientationOffer } from './help/Help';
+import { DailyBriefingCard } from './DailyBriefing';
+import { DivisionSwitcher } from './Divisions';
+import { divisionsUnlocked } from '../engine/divisions';
+import { DirectorChair } from './Directors';
+import { Explainer, OrientationOffer, ScreenExplainer } from './help/Help';
 import { explainerDue } from './help/seen';
 import { play } from './sound';
 
@@ -45,7 +49,9 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const go = (delta: number) => { const t = company.dungeons[index + delta]; if (t) { play('tap'); setN(t.n); onFocus?.(t.n); } };
   return <div className="v6-home">
     <OrientationOffer company={company} act={act} />
+    {divisionsUnlocked(company) && <DivisionSwitcher company={company} act={act} />}
     <Explainer id="managers" company={company} act={act} when={explainerDue(company, 'managers')} />
+    <ScreenExplainer screen="home" company={company} act={act} />
     <header className="v6-home-head">
       <div><span className="v6-label">Dungeon {d.n} · {d.cleared ? `Cleared · ${d.raidsWon} raids repelled` : `Raid ${raidNo} of ${total}`}</span><h1>{dname(company, d.n)}</h1></div>
       <div className="v6-home-nav">
@@ -57,11 +63,12 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
     <div className="v6-home-chips">
         {next && <div className="v6-chip"><span className="v6-label">Next party</span>{next.name}</div>}
         <button type="button" className="v6-chip" onClick={() => setOffice(true)}><span className="v6-label">{d.manager ? `Supervisor Lv ${d.manager.level}` : d.cleared ? 'Hire a supervisor' : 'Supervisor'}</span>
-          {d.manager ? <>Collect <UiIcon name="gold" />{abbreviate(income.gold)} <UiIcon name="soul" />{abbreviate(income.souls)}</> : d.cleared ? <>From <UiIcon name="gold" />{abbreviate(managerCost(d.n))}</> : 'Clear the dungeon to hire'}</button>
+          {d.manager ? <>Collect <UiIcon name="gold" />{abbreviate(income.gold)} <UiIcon name="soul" />{abbreviate(income.souls)}{income.items > 0 ? ` · ${income.items} gear` : ''}</> : d.cleared ? <>From <UiIcon name="gold" />{abbreviate(managerCost(d.n))}</> : 'Clear the dungeon to hire'}</button>
       </div>
+    <div className="v7-home-row"><DailyBriefingCard company={company} act={act} />{(company.directors ?? []).length > 0 && <DirectorChair company={company} act={act} n={d.n} />}</div>
     <div className="v6-home-plan">
-      <FloorPlan company={company} d={d} follow={false} onTile={company.raid?.dungeon === d.n ? undefined : setManage} onBossRoom={company.raid?.dungeon === d.n ? undefined : g => setManage({ gate: g })} />
-      <p className="v6-plan-hint">Tap a room, trap or boss room to staff or upgrade it</p>
+      <FloorPlan company={company} d={d} follow={false} scrollTail={110} onTile={company.raid?.dungeon === d.n ? undefined : setManage} onBossRoom={company.raid?.dungeon === d.n ? undefined : g => setManage({ gate: g })} />
+      <p className="v6-plan-hint">{company.raid?.dungeon === d.n ? 'Raid on: manage rooms between rolls' : 'Tap a room, trap or boss room to staff or upgrade it'}</p>
       <button type="button" className="v6-play" disabled={!staff || !!company.raid} onClick={() => act(c => startRaid(c, d.n), 'card')}>
         <b>{company.raid ? 'Raid in progress' : d.cleared ? 'Replay raid' : 'Open for raids'}</b>
         <small>{!staff ? 'Station monsters first — tap a boss room' : company.raid ? 'Use Return above' : next ? next.name : 'Random party at top difficulty'}</small>
@@ -77,7 +84,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
       {d.manager && <>
         <p><b>{themeText(d.theme).managerName}</b> · Lv {d.manager.level} supervisor · income ×{managerMult(d.manager.level).toFixed(2)}</p>
         <button type="button" className="v4-primary" disabled={income.gold <= 0 && income.souls <= 0 && d.lastClaim <= now} onClick={() => act(c => claimIncome(c, d.n, Date.now(), addXp), 'coin')}>
-          Collect <UiIcon name="gold" />{abbreviate(income.gold)} <UiIcon name="soul" />{abbreviate(income.souls)}</button>
+          Collect <UiIcon name="gold" />{abbreviate(income.gold)} <UiIcon name="soul" />{abbreviate(income.souls)}{income.items > 0 ? ` · ${income.items} gear` : ''}</button>
         <button type="button" className="v4-buy" disabled={company.gold < managerLevelCost(d.n, d.manager.level)} onClick={() => act(c => levelUpManager(claimIncome(c, d.n, Date.now(), addXp), d.n), 'level')}>
           Promote to Lv {d.manager.level + 1} (×{managerMult(d.manager.level + 1).toFixed(2)}) · <UiIcon name="gold" />{abbreviate(managerLevelCost(d.n, d.manager.level))}</button>
         <p className="v4-muted">Every level adds 25% income; every 10th level doubles it. Earnings bank for up to {company.rank >= 4 ? 12 : 8} hours.</p>
