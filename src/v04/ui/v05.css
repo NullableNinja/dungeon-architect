@@ -208,3 +208,67 @@
   .v5-breathe, .v5-tile.reach::before, .v5-raid-pips i.next { animation: none; }
   .v5-board, .v5-token { transition-duration: .01s; }
 }
+
+/* ---------- per-monster personality in motion (data-kind on the fighter) ---------- */
+.v5-portrait { display: block; width: 56px; height: 56px; flex: none; border-radius: 14px; overflow: hidden; background: radial-gradient(circle at 50% 45%, #fff6e6, #e5c99c); box-shadow: inset 0 0 0 2px var(--line); }
+.v5-portrait.big { width: 88px; height: 88px; }
+.v5-portrait .v5-char, .v5-portrait .v5-mon { transform: scale(1.25) translateY(6%); }
+.v5-type-tag { font-weight: 600; color: var(--muted); font-size: .72rem; }
+.v5-slot .v5-char, .v5-slot .v5-mon { transform: scale(1.2) translateY(6%); }
+.v5-arena .v4-crew .v5-mon, .v5-arena .v4-crew .v5-char, .v5-arena .v4-enemy .v5-char { filter: drop-shadow(0 4px 2px #0006); }
+/* Goblin grunt: wind-up, then an overhead club swing. */
+.v4-crew[data-kind="goblin_grunt"].v5-lunge .v4-fighter-body { animation-name: v5-swing; }
+@keyframes v5-swing { 0% { transform: none; } 25% { transform: translateX(-6%) rotate(-10deg); } 55% { transform: translateX(28%) rotate(12deg) scale(1.06); } 100% { transform: none; } }
+/* Slime intern: squash, stretch, splat forward; absorbs hits with a wobble instead of being knocked back. */
+.v4-crew[data-kind="slime_intern"].v5-lunge .v4-fighter-body { animation-name: v5-slime; transform-origin: 50% 90%; }
+@keyframes v5-slime { 0% { transform: none; } 25% { transform: scale(1.18, .78); } 55% { transform: translateX(26%) scale(.86, 1.2); } 75% { transform: translateX(10%) scale(1.1, .9); } 100% { transform: none; } }
+.v4-crew[data-kind="slime_intern"].v5-hit .v4-fighter-body { animation: v5-absorb 380ms ease-out both; transform-origin: 50% 90%; }
+@keyframes v5-absorb { 0% { filter: brightness(2.2) hue-rotate(40deg); } 30% { transform: scale(1.16, .82); } 60% { transform: scale(.92, 1.1); } 100% { transform: none; filter: none; } }
+/* Mimic accountant: a quick vertical chomp-snap. */
+.v4-crew[data-kind="mimic_accountant"].v5-lunge .v4-fighter-body { animation-name: v5-chomp; transform-origin: 50% 85%; }
+@keyframes v5-chomp { 0% { transform: none; } 30% { transform: translateX(18%) scale(1.05, 1.18); } 45% { transform: translateX(24%) scale(1.1, .8); } 60% { transform: translateX(24%) scale(1, 1.12); } 75% { transform: translateX(22%) scale(1.08, .86); } 100% { transform: none; } }
+/* Ogre bouncer: slow heavy wind-up and a huge punch (the arena shakes). */
+.v4-crew[data-kind="ogre_bouncer"].v5-lunge .v4-fighter-body { animation-name: v5-punch; animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
+@keyframes v5-punch { 0% { transform: none; } 40% { transform: translateX(-12%) rotate(-6deg) scale(1.04); } 62% { transform: translateX(36%) rotate(4deg) scale(1.12); } 100% { transform: none; } }
+/* Casters: shaman (purple hex), imp (marketing sparkle), skeleton clerk (green paperwork), spider HR (toxic review). */
+.v4-crew[data-kind="goblin_shaman"].v5-cast .v4-fighter-body { filter: drop-shadow(0 0 10px #b9a2ff); }
+.v4-crew[data-kind="imp_marketing"].v5-cast .v4-fighter-body { animation-name: v5-pitch; filter: drop-shadow(0 0 10px #ff8ad8); }
+@keyframes v5-pitch { 30% { transform: translateY(-10%) rotate(-6deg) scale(1.06); } 60% { transform: translateY(-4%) rotate(5deg); } 100% { transform: none; } }
+.v4-crew[data-kind="skeleton_clerk"].v5-cast .v4-fighter-body { filter: drop-shadow(0 0 12px #8ef07a); }
+.v4-crew[data-kind="spider_hr"].v5-lunge .v4-fighter-body, .v4-crew[data-kind="spider_hr"].v5-cast .v4-fighter-body { animation-name: v5-scuttle; filter: drop-shadow(0 0 8px #7dff6a); }
+@keyframes v5-scuttle { 0% { transform: none; } 20% { transform: translateX(6%) translateY(-4%); } 40% { transform: translateX(14%) translateY(2%); } 60% { transform: translateX(26%) translateY(-3%) scale(1.05); } 100% { transform: none; } }
+.v5-shot-orb[data-from="imp_marketing"] i { background: radial-gradient(circle, #fff, #ff8ad8 45%, #c2307e 70%, transparent 72%); box-shadow: 0 0 14px 4px #ff8ad8; }
+.v5-shot-orb[data-from="skeleton_clerk"] i { border-radius: 3px; background: linear-gradient(#fffdf2, #e8e0c8); box-shadow: 0 0 12px 3px #8ef07a; transform: rotate(12deg); }
+.v5-shot-orb[data-from="spider_hr"] i, .v5-shot-slash[data-from="spider_hr"] i { border-color: #7dff6a; background: radial-gradient(circle, #e9ffd9, #7dff6a 45%, #2f8a24 70%, transparent 72%); box-shadow: 0 0 14px 4px #7dff6a; }
+.v5-shot-orb[data-from="cleric"] i, .v5-shot-orb[data-from="paladin"] i { background: radial-gradient(circle, #fff, #ffe28a 45%, #d79b1f 70%, transparent 72%); box-shadow: 0 0 14px 4px #ffe28a; }
+.v5-shot-orb[data-from="mage"] i { background: radial-gradient(circle, #fff, #8ad4ff 45%, #2f6ad0 70%, transparent 72%); box-shadow: 0 0 14px 4px #8ad4ff; }
+/* Knockback reads harder when an ogre does it. */
+@media (prefers-reduced-motion: reduce) { .v4-fighter-body { animation-duration: .01ms !important; } }
+.v5-levelups { position: absolute; left: 50%; top: 64px; z-index: 60; display: grid; gap: 6px; transform: translateX(-50%); pointer-events: none; }
+.v5-levelup { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 16px; background: linear-gradient(#fff6e6, #ffe39a); box-shadow: inset 0 0 0 2px var(--gold), 0 4px 0 #0005; animation: v5-levelup 2.6s ease both; }
+.v5-levelup span:last-child { display: grid; line-height: 1.1; color: var(--plum); }
+.v5-levelup small { color: var(--burgundy); font-weight: 800; }
+.v5-levelup .v5-portrait { width: 44px; height: 44px; }
+@keyframes v5-levelup { from { opacity: 0; transform: translateY(-14px) scale(.8); } 10% { opacity: 1; transform: none; } 85% { opacity: 1; } to { opacity: 0; transform: translateY(-8px); } }
+.v5-staffcam { display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 6px; border-radius: 14px; background: #fff3dccc; box-shadow: inset 0 0 0 2px var(--line); color: var(--plum); }
+.v5-staff-art { width: 56px; height: 56px; flex: none; }
+.v5-staff-art .v5-staff { animation: v5-breathe 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
+.v5-staff-copy { display: grid; gap: 2px; min-width: 0; }
+.v5-staff-copy small { text-transform: uppercase; letter-spacing: .06em; font-size: .62rem; font-weight: 900; color: var(--burgundy); }
+.v5-staff-copy q { font-size: .78rem; font-style: italic; }
+.v5-staffcam.compact { padding: 4px 8px 4px 4px; }
+.v5-staffcam.compact .v5-staff-art { width: 40px; height: 40px; }
+.v5-applause { display: flex; gap: 8px; justify-content: center; }
+.v5-applause .v5-staff-art .v5-staff { animation: v5-clap .5s ease-in-out infinite alternate; }
+@keyframes v5-clap { to { transform: translateY(-8%) scale(1.04); } }
+.v5-manager-cameo { padding: 0; background: none; box-shadow: none; }
+.v5-manager-cameo .v5-staff-copy { display: none; }
+.v5-warning { margin: 0; padding: 6px 10px; border-radius: 10px; background: #ffd9cf; color: #6a1f20; font-size: .76rem; font-weight: 700; }
+.v5-welcome { position: relative; display: grid; gap: 8px; padding: 10px; border-radius: 16px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--gold), 0 4px 0 #a8875e; }
+.v5-welcome ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--ink); font-size: .8rem; }
+.v5-pick-head { margin: 4px 2px 0; color: var(--plum); font-size: .82rem; display: flex; justify-content: space-between; gap: 8px; }
+.v5-pick-head small { color: var(--muted); font-weight: 600; }
+.v5-worn { opacity: .92; background: repeating-linear-gradient(135deg, #fffaf0 0 10px, #f3e6cf 10px 20px) !important; }
+.v5-worn-by { display: grid; justify-items: center; gap: 2px; margin-left: auto; }
+.v5-worn-by small { font-size: .62rem; font-weight: 800; color: var(--burgundy); white-space: nowrap; }
+.v5-portrait.tiny { width: 30px; height: 30px; border-radius: 8px; }

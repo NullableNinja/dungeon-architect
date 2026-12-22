@@ -3,6 +3,8 @@ import { gearDef } from './content';
 import { gearStats } from './economy';
 import type { CompanyState } from './company';
 import type { MonsterInstance, Stats, SubId } from './types';
+import { CONTENT } from './content';
+import { applyPersonality } from './party';
 import { CORES, SLOTS, STAT_KEYS } from './types';
 
 export type FullStats = Stats & { goldfind: number };
@@ -49,6 +51,8 @@ export function monsterStats(company: CompanyState, monster: MonsterInstance): F
     const raw = (key === 'spd' ? base[key] : base[key] * levelMult) + (gear[key] ?? 0);
     out[key] = raw * core[key] * (1 + bonus[key] / 100) * (SCALES_WITH_RANK.has(key) ? rankMult : 1);
   }
+  // Personality quirk (the same small effects heroes have), e.g. Hearty +15% HP or Reckless glass cannon.
+  if (monster.personality) applyPersonality(out, CONTENT.adventurers.personalities.find(p => p.id === monster.personality)?.statEffect);
   out.crit = Math.min(STAT_CAPS.crit, out.crit);
   out.dodge = Math.min(STAT_CAPS.dodge, out.dodge);
   for (const key of STAT_KEYS) out[key] = Math.round(out[key] * 10) / 10;

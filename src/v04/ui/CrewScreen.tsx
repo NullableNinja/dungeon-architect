@@ -9,7 +9,9 @@ import { MONSTERS, MONSTER_LEVEL_CAP, RARITY_MULT } from '../engine/data';
 import { abbreviate } from '../engine/format';
 import { monsterStats } from '../engine/stats';
 import { SLOTS, type MonsterInstance } from '../engine/types';
-import { GearIcon, Sprite } from './art';
+import { GearIcon } from './art';
+import { MonsterSprite } from './art05';
+import { CONTENT } from '../engine/content';
 import { ROLE_NAMES } from './describe';
 import { statLine } from './BlacksmithScreen';
 import type { Act } from './act';
@@ -22,13 +24,14 @@ function where(company: CompanyState, uid: string): string {
   return `${dungeonName(d.n, themeText(d.theme).name)} · ${place}`;
 }
 
+const personalityName = (id?: string) => CONTENT.adventurers.personalities.find(p => p.id === id)?.name ?? '';
 function MonsterCard({ company, monster, selected, onSelect }: { company: CompanyState; monster: MonsterInstance; selected: boolean; onSelect: () => void }) {
   const stats = monsterStats(company, monster), spec = MONSTERS[monster.type];
   const atCap = monster.level >= MONSTER_LEVEL_CAP(company.rank);
   return <button type="button" className={`v4-monster-card ${selected ? 'selected' : ''}`} onClick={onSelect}>
-    <Sprite kind="monster" id={monster.type} />
+    <span className="v5-portrait"><MonsterSprite look={monster.look} type={monster.type} /></span>
     <span className="v4-monster-copy">
-      <strong>{monsterText(monster.type).name}</strong>
+      <strong>{monster.name ?? monsterText(monster.type).name} <small className="v5-type-tag">{monsterText(monster.type).name}{monster.personality ? ` · ${personalityName(monster.personality)}` : ''}</small></strong>
       <small>{ROLE_NAMES[spec.role]} · Lv {monster.level}{atCap ? ' (max for rank)' : ''} · {where(company, monster.uid)}</small>
       <span className="v4-meter thin"><i style={{ width: `${atCap ? 100 : (monster.xp / xpToNext(monster.level)) * 100}%` }} /></span>
       <small className="v4-stat-line">HP {abbreviate(stats.hp)} · {spec.attack === 'magic' ? `MAG ${abbreviate(stats.mag)}` : `ATK ${abbreviate(stats.atk)}`} · DEF {abbreviate(stats.def)} · SPD {Math.round(stats.spd)}</small>
@@ -38,7 +41,7 @@ function MonsterCard({ company, monster, selected, onSelect }: { company: Compan
   </button>;
 }
 
-export function CrewScreen({ company, act }: { company: CompanyState; act: Act }) {
+export function CrewScreen({ company, act, onNotice = () => {} }: { company: CompanyState; act: Act; onNotice?: (message: string) => void }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [picking, setPicking] = useState<(typeof SLOTS)[number] | null>(null);
   const monster = company.monsters.find(m => m.uid === selected);
@@ -62,12 +65,27 @@ export function CrewScreen({ company, act }: { company: CompanyState; act: Act }
       })}</div>
       {picking && <div className="v4-gear-picker" role="list">
         {monster.gear[picking] && <button type="button" className="v4-secondary" onClick={() => { act(c => unequip(c, monster.uid, picking), 'tap'); setPicking(null); }}>Unequip</button>}
-        {company.inventory.filter(i => gearDef(i.defId).slot === picking && i.uid !== monster.gear[picking]).sort((a, b) => score(b.uid) - score(a.uid)).slice(0, 30).map(i => {
-          const holder = company.monsters.find(m => Object.values(m.gear).includes(i.uid));
-          return <button type="button" role="listitem" key={i.uid} className={`v4-pick-item rarity-${i.rarity}`} onClick={() => { act(c => equip(c, monster.uid, i.uid), 'tap'); setPicking(null); }}>
-            <GearIcon defId={i.defId} rarity={i.rarity} /><span><b>{gearDef(i.defId).name}</b><small>{i.rarity} · Lv {i.level} · {statLine(i)}{holder ? ` · on ${monsterText(holder.type).name}` : ''}</small></span>
-          </button>;
-        })}
+        {(() => {
+          const holderOf = (uid: string) => company.monsters.find(m => Object.values(m.gear).includes(uid));
+          const options = company.inventory.filter(i => gearDef(i.defId).slot === picking && i.uid !== monster.gear[picking]).sort((a, b) => score(b.uid) - score(a.uid));
+          const free = options.filter(i => !holderOf(i.uid)).slice(0, 30);
+          const worn = options.filter(i => holderOf(i.uid)).slice(0, 30);
+          const row = (i: typeof options[number]) => {
+            const holder = holderOf(i.uid);
+            const holderName = holder ? holder.name ?? monsterText(holder.type).name : '';
+            return <button type="button" role="listitem" key={i.uid} className={`v4-pick-item rarity-${i.rarity} ${holder ? 'v5-worn' : ''}`}
+              onClick={() => { act(c => equip(c, monster.uid, i.uid), 'tap'); if (holder) onNotice(`${gearDef(i.defId).name} moved from ${holderName} to ${monster.name ?? monsterText(monster.type).name}.`); setPicking(null); }}>
+              <GearIcon defId={i.defId} rarity={i.rarity} />
+              <span><b>{gearDef(i.defId).name}</b><small>{i.rarity} · Lv {i.level} · {statLine(i)}</small></span>
+              {holder && <span className="v5-worn-by"><span className="v5-portrait tiny"><MonsterSprite look={holder.look} type={holder.type} /></span><small>Take from {holderName}</small></span>}
+            </button>;
+          };
+          return <>
+            <h4 className="v5-pick-head">Available <small>{free.length}</small></h4>
+            {free.length ? free.map(row) : <p className="v4-muted">No spare {picking}s — everything is being worn.</p>}
+            {worn.length > 0 && <><h4 className="v5-pick-head">Worn by other monsters <small>equipping takes it off them</small></h4>{worn.map(row)}</>}
+          </>;
+        })()}
         {!company.inventory.some(i => gearDef(i.defId).slot === picking) && <p className="v4-muted">No {picking}s yet — defeat adventurers to loot some.</p>}
       </div>}
     </section>}

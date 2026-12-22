@@ -7,6 +7,8 @@ import { SOUL_EFFECT, UNLOCKS, MAX_RANK } from '../engine/data';
 import { abbreviate } from '../engine/format';
 import { CORES, SUBS, type CoreId } from '../engine/types';
 import { RankBadge, SceneBanner, UiIcon } from './art';
+import { StaffCameo } from './StaffCameo';
+
 import { coreText, STAT_NAMES } from './describe';
 import type { Act } from './act';
 
@@ -27,6 +29,7 @@ export function CompanyScreen({ company, act }: { company: CompanyState; act: Ac
   const ready = canPromote(company.attributes, company.rank) && company.counters.raidsWon >= review && company.rank < MAX_RANK;
   return <div className="v4-screen v4-company">
     <SceneBanner id="bg_company" />
+    <StaffCameo roles={['payroll']} staffKey="payroll" line="Training invoices go through me. The first one’s on the house." className="compact" />
     <section className="v4-rank-card">
       <RankBadge rank={company.rank} />
       <div className="v4-rank-copy">

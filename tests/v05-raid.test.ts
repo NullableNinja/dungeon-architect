@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { addTrap, claimIncome, hireManager, newDungeon, pendingIncome, postOf, station, upgradeTile, autoStation, dungeonOf } from '../src/v04/engine/dungeon';
 import { abandonRaid, chooseBuild, chooseMemo, finishRaid, nextDie, pickOffer, resolveRaidBattle, rollDie, startRaid, type RaidState } from '../src/v04/engine/raid';
-import { addXp, hire, promote } from '../src/v04/engine/actions';
+import { addXp, hire, promote, tavernOffers } from '../src/v04/engine/actions';
 import { alarmGates, boardSize, bossSlots, partiesToClear, roomSlots, addTrapCost, upgradeCost, managerCost } from '../src/v04/engine/data05';
 import { generateRaidParty, storyFor } from '../src/v04/engine/heroes';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
@@ -232,4 +232,36 @@ it('finishRaid handles a party with no gear and no inventory', () => {
   const won = finishRaid({ ...c, raid: { ...c.raid!, heroes: c.raid!.heroes.map(h => ({ ...h, gear: [], hp: 0 })) } }, true);
   expect(won.lastOutcome?.won).toBe(true);
   void autoStation;
+});
+
+describe('employee identities', () => {
+  it('hires exactly the recruit on display, and the identity survives save/load', () => {
+    let c: CompanyState = { ...newCompany('who'), gold: 1e6 };
+    const shown = tavernOffers(c)[1]!;
+    c = hire(c, 1);
+    const hired = c.monsters.at(-1)!;
+    expect({ name: hired.name, look: hired.look, personality: hired.personality }).toEqual(shown);
+    expect(hired.look!.startsWith(hired.type)).toBe(true);
+    const reloaded = decodeSave(encodeSave(c));
+    expect(reloaded.monsters.at(-1)).toEqual(hired);
+    // The other recruits on offer did not change when one was hired.
+    expect(tavernOffers(c)[0]).toEqual(tavernOffers({ ...newCompany('who'), gold: 1e6 })[0]);
+  });
+  it('gives starters and migrated employees stable identities', () => {
+    const c = newCompany('who');
+    expect(c.monsters.every(m => m.name && m.look && m.personality)).toBe(true);
+    const bare = { ...c, monsters: c.monsters.map(({ name: _n, look: _l, personality: _p, ...m }) => m) };
+    const a = decodeSave(encodeSave(bare)), b = decodeSave(encodeSave(bare));
+    expect(a.monsters).toEqual(b.monsters);
+    expect(a.monsters.every(m => m.name && m.look)).toBe(true);
+  });
+  it('shows individual names and looks in battle', () => {
+    let c = station(newCompany('who'), 1, { kind: 'boss', gate: 'mini' }, ['m:1']);
+    c = startRaid(c, 1);
+    c = { ...c, raid: { ...c.raid!, turn: alarmGates(1)[0] - 1 } };
+    c = rollDie(c);
+    const unit = c.raid!.battle!.units.find(u => u.id === 'm:1')!;
+    expect(unit.name).toBe(c.monsters[0]!.name);
+    expect(unit.look).toBe(c.monsters[0]!.look);
+  });
 });

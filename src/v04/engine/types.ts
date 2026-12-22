@@ -28,7 +28,11 @@ export type CardEffectType = typeof CARD_EFFECT_TYPES[number];
 export interface CardEffect { type: CardEffectType; stat?: StatKey; value: number }
 
 export interface ItemInstance { uid: string; defId: string; rarity: Rarity; level: number; locked?: boolean }
-export interface MonsterInstance { uid: string; type: MonsterId; level: number; xp: number; gear: Partial<Record<Slot, string>> }
+export interface MonsterInstance {
+  uid: string; type: MonsterId; level: number; xp: number; gear: Partial<Record<Slot, string>>;
+  /** v0.5 persistent identity: a name, an appearance from the monster library and a personality (stat quirk). */
+  name?: string; look?: string; personality?: string;
+}
 
 // ---------- v0.5 Raid Board (DEC-038) ----------
 export const TILE_IDS = ['start', 'minion_room', 'trap', 'vault', 'campfire', 'shrine', 'build', 'card_shrine', 'memo', 'corridor'] as const;

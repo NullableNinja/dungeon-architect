@@ -10,10 +10,12 @@ import { dismissOutcome, startRaid } from '../engine/raid';
 import { monsterStats } from '../engine/stats';
 import { TRAP_IDS, type BossGate, type TrapId } from '../engine/types';
 import { reviewRaids } from '../engine/data05';
-import { GearIcon, Sprite, UiIcon } from './art';
-import { BoardTileIcon, TrapIcon, companyMapUrl } from './art05';
+import { GearIcon, UiIcon } from './art';
+import { BoardTileIcon, MonsterSprite, TrapIcon, companyMapUrl } from './art05';
 import type { Act } from './act';
 import { RaidView } from './RaidView';
+import { StaffCameo } from './StaffCameo';
+
 
 const GATE_NAME: Record<BossGate, string> = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart (final boss)' };
 const name = (d: DungeonState) => dungeonName(d.n, themeText(d.theme).name);
@@ -44,6 +46,14 @@ function CompanyMap({ company, act, open }: { company: CompanyState; act: Act; o
       <h2>Dungeon portfolio</h2>
       <p>{company.counters.raidsWon} raids repelled · performance review: {company.counters.raidsWon >= review ? 'passed ✓' : `${company.counters.raidsWon}/${review} raids`}</p>
     </header>
+    {company.counters.raidsWon === 0 && <section className="v5-welcome">
+      <StaffCameo roles={['executive assistant']} staffKey="promo-a" line="Welcome aboard, Intern. Adventurers are queuing at the door." className="compact" />
+      <ol>
+        <li><b>Station</b> your monsters: boss rooms fight every raid, minion rooms fight when the party lands there.</li>
+        <li><b>Open for raids</b> and roll the party around the board. The boss alarm drags them to your bosses.</li>
+        <li><b>Spend the loot</b>: Company training, Tavern hires, and Build upgrades. Then do it again, bigger.</li>
+      </ol>
+    </section>}
     <div className="v5-dungeon-list">
       {dungeons.map(d => {
         const needed = partiesToClear(d.n);
@@ -60,8 +70,9 @@ function CompanyMap({ company, act, open }: { company: CompanyState; act: Act; o
             {Array.from({ length: Math.min(needed, 30) }, (_, i) => <i key={i} className={i < d.raidsWon ? 'won' : i === d.raidsWon && frontier ? 'next' : ''} data-champion={i === needed - 1 ? '' : undefined} />)}
           </div>
           <p className="v5-dungeon-meta">{frontier ? `Raid ${Math.min(needed, d.raidsWon + 1)} of ${needed}${d.raidsWon + 1 >= needed ? ' — the champion party!' : ''}` : `${d.raidsWon} raids repelled`} · {staff} monster{staff === 1 ? '' : 's'} on staff{d.raidsLost ? ` · ${d.raidsLost} lost` : ''}</p>
+          {frontier && staff < 3 && <p className="v5-warning">{staff === 0 ? 'Nobody is stationed here — the heroes would walk straight in.' : `Only ${staff} monster${staff === 1 ? '' : 's'} on duty. Station more (or hire at the Tavern) before opening.`}</p>}
           {d.cleared && (d.manager
-            ? <div className="v5-manager"><span><b>{themeText(d.theme).managerName}</b> <small>{themeText(d.theme).managerTitle}</small></span>
+            ? <div className="v5-manager"><StaffCameo roles={['manager', 'executive', 'archivist', 'inspector', 'finance']} staffKey={`manager:${d.n}`} className="compact v5-manager-cameo" /><span><b>{themeText(d.theme).managerName}</b> <small>{themeText(d.theme).managerTitle}</small></span>
               <button type="button" className="v4-secondary" disabled={income.gold <= 0 && income.souls <= 0} onClick={() => act(c => claimIncome(c, d.n, Date.now(), addXp), 'coin')}>
                 Collect <UiIcon name="gold" />{abbreviate(income.gold)}{income.souls > 0 && <> <UiIcon name="soul" />{abbreviate(income.souls)}</>}
               </button></div>
@@ -93,6 +104,7 @@ function Stations({ company, act, n, onBack }: { company: CompanyState; act: Act
   const uidsAt = (p: Post) => (p.kind === 'boss' ? d.bosses[p.gate] : d.rooms[String(p.tile)] ?? []);
   return <div className="v4-screen v5-stations">
     <header className="v5-sub-head"><button type="button" className="v4-secondary" onClick={onBack}>‹ Map</button><h2>{name(d)} · Stations</h2></header>
+    <StaffCameo roles={['security']} staffKey="stations" line="Rotas are posted. Nobody guards two doors at once." className="compact" />
     <p className="v4-muted">Each monster guards one post in one dungeon. Boss rooms fight every raid; minion rooms fight when the party lands on them. Knocked-out monsters stay down until the raid ends.</p>
     <div className="v5-post-list">
       {posts.map(p => {
@@ -104,7 +116,7 @@ function Stations({ company, act, n, onBack }: { company: CompanyState; act: Act
           <span className="v5-post-name">{p.kind === 'boss' ? GATE_NAME[p.gate] : `Minion room · tile ${p.tile} · Lv ${d.tiles[p.tile]?.level ?? 1}`}</span>
           <span className="v5-post-slots">{Array.from({ length: cap }, (_, i) => {
             const m = company.monsters.find(x => x.uid === uids[i]);
-            return <span key={i} className="v5-slot">{m ? <Sprite kind="monster" id={m.type} /> : <i>+</i>}</span>;
+            return <span key={i} className="v5-slot">{m ? <MonsterSprite look={m.look} type={m.type} /> : <i>+</i>}</span>;
           })}</span>
         </button>;
       })}
@@ -127,7 +139,7 @@ function PostEditor({ company, act, d, post, current, onClose }: { company: Comp
           const on = picked.includes(m.uid);
           const s = monsterStats(company, m);
           return <button key={m.uid} type="button" className={`v5-roster-row ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => toggle(m.uid)}>
-            <Sprite kind="monster" id={m.type} /><span><b>{monsterText(m.type).name}</b> <small>Lv {m.level}</small><br /><small>{on ? 'Assigned here' : postLabel(company, m.uid)}</small></span>
+            <span className="v5-portrait"><MonsterSprite look={m.look} type={m.type} /></span><span><b>{m.name ?? monsterText(m.type).name}</b> <small>{monsterText(m.type).name} · Lv {m.level}</small><br /><small>{on ? 'Assigned here' : postLabel(company, m.uid)}</small></span>
             <small className="v5-roster-stats">❤ {abbreviate(s.hp)} ⚔ {abbreviate(Math.max(s.atk, s.mag))}</small>
             {Object.values(m.gear).length > 0 && <span className="v5-roster-gear">{Object.values(m.gear).map(uid => { const it = company.inventory.find(i => i.uid === uid); return it ? <GearIcon key={uid} defId={it.defId} rarity={it.rarity} /> : null; })}</span>}
           </button>;
@@ -144,6 +156,7 @@ function Build({ company, act, n, onBack }: { company: CompanyState; act: Act; n
   const rows = d.tiles.map((t, i) => ({ t, i })).filter(({ t }) => t.kind === 'minion_room' || t.kind === 'trap' || t.kind === 'corridor');
   return <div className="v4-screen v5-build">
     <header className="v5-sub-head"><button type="button" className="v4-secondary" onClick={onBack}>‹ Map</button><h2>{name(d)} · Build</h2></header>
+    <StaffCameo roles={['maintenance']} staffKey="build" line="Point me at a corridor and I’ll make it dangerous." className="compact" />
     <p className="v4-muted">Upgrades are permanent for this dungeon. Rooms gain +4% monster stats per level and extra guard slots at Lv 5 and 15; traps hit harder. Higher levels also raise a manager’s income.</p>
     <div className="v5-build-list">
       {rows.map(({ t, i }) => {
@@ -191,6 +204,8 @@ function Outcome({ company, act }: { company: CompanyState; act: Act }) {
         {!o.abandoned && <p className="v5-theft">They stole <UiIcon name="gold" />{abbreviate(o.stolenGold)}{o.stolenItem && <> and your <GearIcon defId={o.stolenItem.defId} rarity={o.stolenItem.rarity} /> {o.stolenItem.rarity} treasure</>}.</p>}
         <p className="v4-muted">Your monsters kept {abbreviate(o.xp)} XP. Same party next time — upgrade, restation, and try again.</p>
       </>}
+      {o.won && o.items.length > 0 && <StaffCameo roles={['appraiser']} staffKey="appraiser" line={`${o.items.length} piece${o.items.length === 1 ? '' : 's'} of gear logged into the vault.`} className="compact" />}
+      {!o.won && !o.abandoned && <StaffCameo roles={['security']} staffKey="stations" line="In my defence, they had a very convincing clipboard." className="compact" />}
       {o.cleared && <p className="v4-unlock">Dungeon cleared! {o.newDungeon ? `${name(dungeonOf(company, o.newDungeon))} is now open, and` : ''} you can hire a manager to run {name(d)} for passive income.</p>}
       <div className="v5-outcome-actions">
         <button type="button" className="v4-secondary" onClick={() => act(dismissOutcome, 'tap')}>Back to the map</button>

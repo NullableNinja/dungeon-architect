@@ -5,6 +5,10 @@ import { UNLOCKS } from '../engine/data';
 import { abbreviate } from '../engine/format';
 import { loadSave, V04_SAVE_KEY, writeSave } from '../engine/save';
 import { RankBadge, UiIcon } from './art';
+import { MonsterSprite } from './art05';
+import { StaffCameo } from './StaffCameo';
+
+import { monsterText } from '../engine/content';
 import { DungeonsScreen } from './DungeonsScreen';
 import type { Act } from './act';
 import { CrewScreen } from './CrewScreen';
@@ -34,6 +38,7 @@ export function V04App() {
   const [tab, setTab] = useState<Tab>('dungeons');
   const [toast, setToast] = useState<string | null>(null);
   const [ceremony, setCeremony] = useState<number | null>(null);
+  const [levelUps, setLevelUps] = useState<{ key: string; uid: string; level: number }[]>([]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settings, setSettings] = useState(() => {
     try { return { sound: true, haptics: true, speed: 1, ...JSON.parse(window.localStorage.getItem(SETTINGS_KEY) ?? '{}') }; } catch { return { sound: true, haptics: true, speed: 1 }; }
@@ -52,7 +57,9 @@ export function V04App() {
       try {
         const next = fn(current.company);
         if (next.rank > current.company.rank) window.setTimeout(() => setCeremony(next.rank), 0);
-        const levelled = next.monsters.some(m => (current.company.monsters.find(x => x.uid === m.uid)?.level ?? m.level) < m.level);
+        const grown = next.monsters.filter(m => (current.company.monsters.find(x => x.uid === m.uid)?.level ?? m.level) < m.level);
+        const levelled = grown.length > 0;
+        if (levelled) window.setTimeout(() => setLevelUps(list => [...list, ...grown.slice(0, 3).map(m => ({ key: `${m.uid}:${m.level}:${Date.now()}`, uid: m.uid, level: m.level }))].slice(-3)), 0);
         if (sfx) play(levelled ? 'level' : sfx);
         buzz(8);
         return { ...current, company: next };
@@ -85,7 +92,7 @@ export function V04App() {
     <div className="v4-content">
       {loadError && <div className="v4-banner" role="alert">Your saved company couldn’t be read ({loadError}). It has not been changed. Playing here won’t save until you start a new company in Settings.</div>}
       {tab === 'dungeons' && <DungeonsScreen company={company} act={act} speed={settings.speed} onSpeed={speed => setSettings((s: typeof settings) => ({ ...s, speed }))} />}
-      {tab === 'crew' && <CrewScreen company={company} act={act} />}
+      {tab === 'crew' && <CrewScreen company={company} act={act} onNotice={setToast} />}
       {tab === 'company' && <CompanyScreen company={company} act={act} />}
       {tab === 'blacksmith' && <BlacksmithScreen company={company} act={act} />}
       {tab === 'tavern' && <TavernScreen company={company} act={act} />}
@@ -100,9 +107,18 @@ export function V04App() {
       })}
     </nav>
     {toast && <div className="v4-toast" role="status">{toast}</div>}
+    {levelUps.length > 0 && <div className="v5-levelups" aria-live="polite">{levelUps.map(l => {
+      const m = company.monsters.find(x => x.uid === l.uid);
+      if (!m) return null;
+      return <div key={l.key} className="v5-levelup" onAnimationEnd={() => setLevelUps(list => list.filter(x => x.key !== l.key))}>
+        <span className="v5-portrait"><MonsterSprite look={m.look} type={m.type} pose="action" /></span>
+        <span><b>{m.name ?? monsterText(m.type).name}</b><small>reached level {l.level}!</small></span>
+      </div>;
+    })}</div>}
     {ceremony && <div className="v4-ceremony" role="dialog" aria-label="Promotion">
       <div className="v4-confetti" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <i key={i} style={{ ['--i' as string]: i }} />)}</div>
       <RankBadge rank={ceremony} />
+      <div className="v5-applause"><StaffCameo roles={['executive assistant']} staffKey="promo-a" className="compact" /><StaffCameo roles={['pr executive']} staffKey="promo-b" className="compact" /></div>
       <small>Promotion</small>
       <h2>{rankTitle(ceremony)}</h2>
       <p>{CONTENT.company.ranks.find(r => r.rank === ceremony)?.promotionSpeech}</p>

@@ -1,6 +1,7 @@
 import { STARTER_MONSTERS } from './data';
 import { newDungeon, type DungeonState } from './dungeon';
 import type { CoreId, ItemInstance, MonsterId, MonsterInstance, SubId } from './types';
+import { rollIdentity, type MonsterIdentity } from './names';
 import type { RaidOutcome, RaidState } from './raid';
 
 export interface CompanyState {
@@ -13,7 +14,8 @@ export interface CompanyState {
   soulLevels: Record<SubId, number>;
   monsters: MonsterInstance[];
   inventory: ItemInstance[];
-  tavern: { candidates: MonsterId[]; refresh: number };
+  /** Recruits on offer; `offers[i]` is the exact identity (name, look, personality) of `candidates[i]`. */
+  tavern: { candidates: MonsterId[]; refresh: number; offers?: MonsterIdentity[] };
   nextUid: number;
   counters: { raids: number; raidsWon: number; raidsLost: number; kills: number; promotions: number; laps: number };
   /** Every dungeon opened so far, in order (dungeon n is at index n − 1). */
@@ -24,7 +26,8 @@ export interface CompanyState {
 }
 
 export function newCompany(seed: string, now = 0): CompanyState {
-  const monsters: MonsterInstance[] = STARTER_MONSTERS.map((type, i) => ({ uid: `m:${i + 1}`, type, level: 1, xp: 0, gear: {} }));
+  const monsters: MonsterInstance[] = STARTER_MONSTERS.map((type, i) => ({ uid: `m:${i + 1}`, type, level: 1, xp: 0, gear: {}, ...rollIdentity(type, `${seed}:starter:${i}`) }));
+  const candidates: MonsterId[] = ['skeleton_clerk', 'goblin_grunt', 'slime_intern'];
   const first = newDungeon(seed, 1, now);
   // The starting crew guards the Dungeon Heart; the player spreads them out from there.
   first.bosses.final = monsters.map(m => m.uid);
@@ -33,7 +36,7 @@ export function newCompany(seed: string, now = 0): CompanyState {
     attributes: { might: 0, grit: 0, hustle: 0, luck: 0, sorcery: 0 },
     soulLevels: { atk: 0, critdmg: 0, hp: 0, def: 0, spd: 0, dodge: 0, crit: 0, goldfind: 0, mag: 0, res: 0 },
     monsters, inventory: [],
-    tavern: { candidates: ['skeleton_clerk', 'goblin_grunt', 'slime_intern'], refresh: 0 },
+    tavern: { candidates, refresh: 0, offers: candidates.map((type, i) => rollIdentity(type, `${seed}:tavern:0:${i}`)) },
     nextUid: monsters.length + 1,
     counters: { raids: 0, raidsWon: 0, raidsLost: 0, kills: 0, promotions: 0, laps: 0 },
     dungeons: [first], raid: null, lastOutcome: null,

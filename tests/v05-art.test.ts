@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import manifest from '../art-source/v05/character-library/manifest.json';
+import monsterManifest from '../art-source/v05/monster-library/manifest.json';
 import { APPEARANCES, appearanceClass, pickAppearance } from '../src/v04/engine/appearances';
-import { BOSS_GATES, CLASS_IDS, SKILL_IDS, STATUS_IDS, THEME_IDS, TILE_IDS, TRAP_IDS } from '../src/v04/engine/types';
+import { MONSTER_LOOKS, STAFF, actionHint, monsterLookType, pickMonsterLook, staffFor } from '../src/v04/engine/monsterLooks';
+import { BOSS_GATES, CLASS_IDS, MONSTER_IDS, SKILL_IDS, STATUS_IDS, THEME_IDS, TILE_IDS, TRAP_IDS } from '../src/v04/engine/types';
 import {
-  BoardTileIcon, CharacterSprite, EffectSprite, StatusIcon, TrapIcon, boardBackgroundUrl, boardIconUrl, bossBackgroundUrl,
+  BoardTileIcon, CharacterSprite, EffectSprite, MonsterSprite, StaffSprite, StatusIcon, TrapIcon, monsterStripUrl, boardBackgroundUrl, boardIconUrl, bossBackgroundUrl,
   characterStripUrl, companyMapUrl, effectUrl, heroVariantUrl, preloadLooks, statusIconUrl, trapIconUrl, type BoardIconId,
 } from '../src/v04/ui/art05';
 
@@ -117,5 +119,84 @@ describe('CharacterSprite', () => {
     } finally {
       if (had) g.Image = prev; else delete g.Image;
     }
+  });
+});
+
+describe('v0.5 monster & office-staff library', () => {
+  const entries = monsterManifest.characters;
+  const combat = entries.filter(e => e.kind === 'combat_monster');
+  const staff = entries.filter(e => e.kind === 'office_staff');
+
+  it('has a strip for every combat look and every staff look', () => {
+    expect(entries).toHaveLength(216);
+    expect(combat).toHaveLength(192);
+    expect(entries.filter(e => !monsterStripUrl(e.id)).map(e => e.id)).toEqual([]);
+  });
+
+  it('MONSTER_LOOKS matches the manifest monsterCounts and types', () => {
+    expect(Object.keys(MONSTER_LOOKS).sort()).toEqual([...MONSTER_IDS].sort());
+    for (const type of MONSTER_IDS) {
+      expect(MONSTER_LOOKS[type]).toHaveLength((monsterManifest.monsterCounts as Record<string, number>)[type]!);
+      expect(MONSTER_LOOKS[type]).toEqual(combat.filter(e => e.monsterId === type).map(e => e.id));
+      for (const id of MONSTER_LOOKS[type]) {
+        expect(monsterLookType(id)).toBe(type);
+        expect(actionHint(id)).toBeTruthy();
+      }
+    }
+    expect(monsterLookType(staff[0]!.id)).toBeNull();
+    expect(monsterLookType('nope')).toBeNull();
+  });
+
+  it('STAFF has 24 looks with roles, none of them combat types', () => {
+    expect(STAFF).toHaveLength(24);
+    expect(STAFF.map(s => s.id)).toEqual(staff.map(e => e.id));
+    for (const s of STAFF) expect(s.role.length).toBeGreaterThan(2);
+  });
+
+  it('pickMonsterLook is deterministic, type-correct and spread', () => {
+    for (const type of MONSTER_IDS) {
+      const seen = new Set<string>();
+      for (let i = 0; i < 200; i += 1) {
+        const look = pickMonsterLook(type, `mon-${i}`);
+        expect(look).toBe(pickMonsterLook(type, `mon-${i}`));
+        expect(monsterLookType(look)).toBe(type);
+        seen.add(look);
+      }
+      expect(seen.size).toBeGreaterThanOrEqual(15);
+    }
+  });
+
+  it('staffFor matches role keywords deterministically and falls back to anyone', () => {
+    const chef = staffFor(['chef'], 'tavern');
+    expect(chef.role.toLowerCase()).toContain('chef');
+    expect(staffFor(['chef'], 'tavern')).toEqual(chef);
+    expect(staffFor(['medic', 'mushroom'], 'clinic').role).toBe('Medic');
+    const cooks = new Set(Array.from({ length: 60 }, (_, i) => staffFor(['Cafeteria'], `k${i}`).role));
+    expect([...cooks].sort()).toEqual(['Cafeteria chef', 'Cafeteria cook']);
+    const anyone = staffFor(['astronaut'], 'x');
+    expect(STAFF.map(s => s.id)).toContain(anyone.id);
+  });
+
+  it('MonsterSprite renders idle and action halves and falls back to the v0.4 sprite', () => {
+    const look = MONSTER_LOOKS.slime_intern[3]!;
+    const idle = renderToStaticMarkup(createElement(MonsterSprite, { look, type: 'slime_intern' }));
+    const action = renderToStaticMarkup(createElement(MonsterSprite, { look, type: 'slime_intern', pose: 'action' }));
+    expect(idle).toContain('data-pose="idle"');
+    expect(idle).toContain('background-position:0% 0%');
+    expect(action).toContain('background-position:100% 0%');
+    expect(action).toContain(monsterStripUrl(look)!);
+    for (const bad of ['no_such_look', undefined, null]) {
+      const html = renderToStaticMarkup(createElement(MonsterSprite, { look: bad, type: 'ogre_bouncer', pose: 'action' }));
+      expect(html).toContain('v5-mon-fallback');
+      expect(html).toContain('v4-sprite');
+    }
+  });
+
+  it('StaffSprite renders a strip, or a labelled emoji for an unknown look', () => {
+    const html = renderToStaticMarkup(createElement(StaffSprite, { look: STAFF[0]!.id, pose: 'action' }));
+    expect(html).toContain('background-position:100% 0%');
+    const fallback = renderToStaticMarkup(createElement(StaffSprite, { look: 'nobody' }));
+    expect(fallback).toContain('v5-staff-fallback');
+    expect(fallback).toContain('aria-label="Office staff"');
   });
 });

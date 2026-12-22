@@ -8,7 +8,7 @@ export const RAID = {
   // Boss alarm turns for dungeon 1; +1 per gate every two dungeons, capped.
   alarmBase: [8, 16, 24] as const, alarmMax: [12, 24, 36] as const,
   // Hero power: per dungeon (compounding) and per raid inside a dungeon (linear).
-  heroBase: 1.6, heroHpMult: 2.2, dungeonPower: 1.9, raidPower: 0.08, championMult: 1.15, lapPower: 0.05,
+  heroBase: 1.6, heroHpMult: 2.2, tutorialMult: 0.45, dungeonPower: 1.9, raidPower: 0.08, championMult: 1.15, lapPower: 0.05,
   // Solo heroes and small parties are individually tougher.
   sizeMult: [0, 2.7, 1.65, 1.2, 1] as const,
   // Gold: raid prize pot, ticket booth per lap, hero pocket money.

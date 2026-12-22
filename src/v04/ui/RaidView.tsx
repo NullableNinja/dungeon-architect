@@ -9,6 +9,8 @@ import { abandonRaid, chooseBuild, chooseMemo, heroesAlive, isSkillOffer, offerS
 import { SKILL_MAX_LEVEL } from '../engine/skills';
 import type { BossGate } from '../engine/types';
 import { BattleView } from './BattleView';
+import { StaffCameo } from './StaffCameo';
+
 import { BoardTileIcon, CharacterSprite, EffectSprite, StatusIcon, TrapIcon, boardBackgroundUrl, preloadLooks } from './art05';
 import { boardGrid, hopPath } from './boardLayout';
 import { cardText } from './describe';
@@ -252,7 +254,7 @@ export function buildLabel(company: CompanyState, n: number, o: BuildOption): st
   const d = dungeonOf(company, n);
   if (o.kind === 'fortify') return `Fortify the ${GATE_LABEL[o.gate].toLowerCase()} room: +25% stats this raid`;
   const tile = d.tiles[o.tile];
-  if (o.kind === 'add_trap') return `Build a ${trapText(o.trap).name} in the corridor (tile ${o.tile})`;
+  if (o.kind === 'add_trap') return `Build: ${trapText(o.trap).name} in the corridor (tile ${o.tile})`;
   return tile?.kind === 'trap' ? `Upgrade ${trapText(tile.trap ?? 'spikes').name} (tile ${o.tile}) to Lv ${(tile.level ?? 1) + 1}` : `Upgrade minion room (tile ${o.tile}) to Lv ${(tile?.level ?? 1) + 1}`;
 }
 function BuildOverlay({ company, r, act }: { company: CompanyState; r: RaidState; act: Act }) {
@@ -273,7 +275,7 @@ const EFFECT_HINT: Record<string, string> = {
 function MemoOverlay({ r, act }: { r: RaidState; act: Act }) {
   const memo = CONTENT05.memos.find(m => m.id === r.memo) ?? CONTENT05.memos[0]!;
   return <div className="v5-overlay v5-sheet-overlay"><div className="v5-sheet v5-memo">
-    <BoardTileIcon id="memo" className="v5-memo-seal" />
+    <StaffCameo roles={['mailroom', 'courier']} staffKey={`memo:${r.turn}`} line="Memo for management. Sign here, please." className="compact" />
     <h3>{memo.title}</h3>
     <p>{memo.text}</p>
     <div className="v5-options">

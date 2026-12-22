@@ -29,6 +29,6 @@ export function buildCrew(company: CompanyState, uids: string[], cards: CardEffe
     const maxHp = Math.round(stats.hp);
     const hp = carriedHp[uid] === undefined ? maxHp : Math.min(maxHp, carriedHp[uid]!);
     if (hp <= 0) return [];
-    return [{ id: uid, side: 'crew' as const, name: monsterText(monster.type).name, kind: monster.type, slot, role: spec.role, attack: spec.attack, special: spec.special, taunt: spec.taunt, stats, hp }];
+    return [{ id: uid, side: 'crew' as const, name: monster.name ?? monsterText(monster.type).name, kind: monster.type, slot, role: spec.role, attack: spec.attack, special: spec.special, taunt: spec.taunt, stats, hp, ...(monster.look ? { look: monster.look } : {}) }];
   }).map((u, slot) => ({ ...u, slot }));
 }

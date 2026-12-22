@@ -73,6 +73,8 @@ describe('tavern', () => {
     const before = c.monsters.length;
     c = hire(c, 0);
     expect(c.monsters).toHaveLength(before + 1);
+    expect(c.gold).toBe(1000); // the first two hires are free
+    c = hire(hire(c, 0), 0);
     expect(c.gold).toBeLessThan(1000);
     expect(postOf(c, c.monsters.at(-1)!.uid)).not.toBeNull();
   });

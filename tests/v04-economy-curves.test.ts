@@ -35,7 +35,8 @@ describe('cost curves', () => {
     expect(soulCost(2)).toBeGreaterThan(soulCost(1));
     expect(gearLevelCost(50, 'common')).toBeGreaterThan(gearLevelCost(10, 'common'));
     expect(gearLevelCost(10, 'legendary')).toBeGreaterThan(gearLevelCost(10, 'common'));
-    expect(hireCost(4)).toBeGreaterThan(hireCost(3));
+    expect(hireCost(4)).toBe(0); // two free hires on top of the three starters
+    expect(hireCost(6)).toBeGreaterThan(hireCost(5));
     expect(Number.isFinite(gearLevelCost(GEAR_MAX_LEVEL - 1, 'absurd'))).toBe(true);
   });
 });

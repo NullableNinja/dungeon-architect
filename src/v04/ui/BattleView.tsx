@@ -6,7 +6,7 @@ import { skillText } from '../engine/content05';
 import { CLASSES, MONSTERS } from '../engine/data';
 import { SKILL_IDS, type BossGate, type ClassId, type MonsterId, type SkillId, type StatusId } from '../engine/types';
 import { Background, Sprite } from './art';
-import { CharacterSprite, EffectSprite, StatusIcon, bossBackgroundUrl } from './art05';
+import { CharacterSprite, EffectSprite, MonsterSprite, StatusIcon, bossBackgroundUrl } from './art05';
 import { beatDelay, EFFECT_MS, groupBeats } from './beats';
 import { buzz, play } from './sound';
 
@@ -83,7 +83,7 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
       } else if (e.kind === 'ko') sound = 'ko';
     }
     if (sound) { play(sound); if (sound === 'crit' || sound === 'ko') buzz(sound === 'ko' ? 25 : 14); }
-    if (crit) setShake(`s${beat}`);
+    if (crit || (actorIdx !== undefined && battle.units[actorIdx]!.kind === 'ogre_bouncer' && current.events.some(e => e.kind === 'damage'))) setShake(`s${beat}`);
     const special = action?.special;
     if (special && actorIdx !== undefined) setBanner({ key: `b${beat}`, text: specialName(battle, actorIdx, special) });
     if (added.length) setFloats(f => [...f, ...added.filter(a => a.text || a.status)]);
@@ -111,12 +111,13 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
         const ranged = u.side === 'enemy' ? CLASSES[u.kind as ClassId]?.attack === 'magic' || u.kind === 'ranger' : MONSTERS[u.kind as MonsterId]?.attack === 'magic';
         const classes = ['v4-fighter', `v4-${u.side}`, u.boss ? 'v4-boss' : '', !alive ? 'v4-ko v5-ko' : '', acting ? (ranged ? 'v5-cast' : 'v5-lunge') : '',
           hitTargets.has(u.id) ? (critTargets.has(u.id) ? 'v5-hit v5-crit-hit' : 'v5-hit') : '', healTargets.has(u.id) ? 'v5-healed' : ''].filter(Boolean).join(' ');
-        return <div key={u.id} data-fighter={u.id} className={classes} style={{ ...slotStyle(u.side, u.slot, counts[u.side]), ['--idle-delay' as string]: `${(i * 173) % 900}ms` }}>
+        return <div key={u.id} data-fighter={u.id} data-kind={u.kind} className={classes} style={{ ...slotStyle(u.side, u.slot, counts[u.side]), ['--idle-delay' as string]: `${(i * 173) % 900}ms` }}>
           <div key={acting || hitTargets.has(u.id) || healTargets.has(u.id) ? `b${beat}` : 'idle'} className="v4-fighter-body">
             <div className="v5-breathe">
               {u.side === 'enemy' && u.look
                 ? <CharacterSprite look={u.look} classId={(CLASSES[u.kind as ClassId] ? u.kind : 'knight') as ClassId} pose={acting && alive ? 'action' : 'idle'} />
-                : <Sprite kind={u.side === 'crew' ? 'monster' : 'adventurer'} id={u.kind} />}
+                : u.side === 'crew' ? <MonsterSprite look={u.look} type={u.kind as MonsterId} pose={acting && alive ? 'action' : 'idle'} />
+                : <Sprite kind="adventurer" id={u.kind} />}
             </div>
             {healTargets.has(u.id) && <span className="v5-heal-sparkles" aria-hidden="true"><i /><i /><i /></span>}
           </div>
@@ -131,7 +132,7 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
         const p0 = centre(a.side, a.slot, counts[a.side]), p1 = centre(b.side, b.slot, counts[b.side]);
         const style = { ['--x0' as string]: `${p0.x}%`, ['--y0' as string]: `${p0.y}%`, ['--x1' as string]: `${p1.x}%`, ['--y1' as string]: `${p1.y}%`,
           ['--flip' as string]: a.side === 'enemy' ? '-1' : '1', animationDuration: `${Math.min(EFFECT_MS, Math.max(260, delay * 0.8))}ms` } as CSSProperties;
-        return <span key={s.key} className={`v5-shot v5-shot-${s.kind}`} style={style} aria-hidden="true" onAnimationEnd={() => setShots(list => list.filter(x => x.key !== s.key))}>
+        return <span key={s.key} className={`v5-shot v5-shot-${s.kind}`} data-from={a.kind} style={style} aria-hidden="true" onAnimationEnd={() => setShots(list => list.filter(x => x.key !== s.key))}>
           {s.skill ? <EffectSprite skill={s.skill} /> : <i />}
         </span>;
       })}

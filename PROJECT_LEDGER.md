@@ -710,3 +710,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - The PR #8 merge commit (69e305d) left Git conflict markers around the two ledger entries added on each side (Claude's v05-build-001 and Codex's v05-monster-staff-001). Both entries are kept intact; only the markers are removed. The commit helper now refuses to commit while markers are present.
 - Evidence: grep finds no conflict markers in PROJECT_LEDGER.md; check_ledger --staged passes. [Work log](worklogs/claude/20261222-claude-v05-ledger-fix-001.md).
 - Next: None.
+
+<!-- change: 20261222-claude-v05-identities-001 -->
+### 20261222-claude-v05-identities-001 — feat: persistent monster identities, monster/staff art, support staff, gear-picker clarity
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Monsters now have persistent identities (name, appearance from the 192-look monster library, personality stat quirk) decided once in the tavern (you hire exactly who is shown), kept in saves, assigned stably to older saves, and shown in tavern, crew, stations, battle and level-up cards. Monster strips (216, lazy, ~22 KB each) via the art pipeline; per-monster battle motion (goblin swing, slime squash/absorb, mimic chomp, ogre punch with shake, caster glows and coloured projectiles). 24 office staff appear where their jobs exist (HR recruiter, forge worker, payroll, maintenance, security, couriers, appraiser, managers, promotion applause); unbuilt roles documented in docs/23_SUPPORT_STAFF_BACKLOG.md. Tommy's request: the gear picker separates Available from Worn by other monsters, labels 'Take from <name>', and confirms the move. First raid is a gentler tutorial; two free hires; low-staff warning and first-time welcome on the map.
+- Evidence: npm test all green (see run); phone playtest: first raid won, zero console errors; screenshots reviewed (map, tavern, crew, stations, battle, outcome). [Work log](worklogs/claude/20261222-claude-v05-identities-001.md).
+- Next: Commit the art production brief and ChatGPT prompt when drafted; final review; publish.

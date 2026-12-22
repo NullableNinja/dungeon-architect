@@ -4,6 +4,8 @@ import { CONTENT05 } from './content05';
 import { autoStation, capacity, newDungeon, type DungeonState, type Post } from './dungeon';
 import { drawOffer, isSkillOffer, offerSkill } from './raid';
 import { BOSS_GATES, SKILL_IDS, type MonsterInstance } from './types';
+import { rollIdentity } from './names';
+import { tavernOffers } from './actions';
 
 export const V04_SAVE_KEY = 'dungeon-architect:v04:company';
 const FORMAT = 'dungeon-architect-v04';
@@ -67,7 +69,8 @@ export function repair(c: CompanyState): CompanyState {
     if (!finite(fixed.lastClaim)) fixed.lastClaim = 0;
     return fixed;
   });
-  const monsters = c.monsters.map(m => ({ ...m, gear: Object.fromEntries(Object.entries(m.gear ?? {}).filter(([, uid]) => uid && items.has(uid))) }));
+  // Older saves: every employee gets a persistent identity once, keyed by company seed and uid (stable across reloads).
+  const monsters = c.monsters.map(m => ({ ...(m.name && m.look && m.personality !== undefined ? {} : rollIdentity(m.type, `${c.seed}:${m.uid}`)), ...m, gear: Object.fromEntries(Object.entries(m.gear ?? {}).filter(([, uid]) => uid && items.has(uid))) }));
   let raid = c.raid;
   if (raid && !dungeons.some(d => d.n === raid!.dungeon)) raid = null;
   if (raid) {
@@ -77,7 +80,8 @@ export function repair(c: CompanyState): CompanyState {
     if (raid.stage === 'memo' && !CONTENT05.memos.some(m => m.id === raid!.memo)) raid = { ...raid, memo: CONTENT05.memos[0]!.id };
     if (raid.stage === 'build' && !raid.build?.length) raid = { ...raid, stage: 'roll', build: null };
   }
-  return { ...c, dungeons, monsters, raid, lastOutcome: c.lastOutcome ?? null };
+  const tavern = { ...c.tavern, offers: tavernOffers(c) };
+  return { ...c, dungeons, monsters, raid, tavern, lastOutcome: c.lastOutcome ?? null };
 }
 
 export function loadSave(storage: Pick<Storage, 'getItem'>): { status: 'empty' } | { status: 'ok'; company: CompanyState } | { status: 'error'; message: string } {

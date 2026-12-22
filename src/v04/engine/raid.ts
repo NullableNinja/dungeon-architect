@@ -11,7 +11,7 @@ import { companyBonus, monsterStats } from './stats';
 import { SKILL_MAX_LEVEL } from './skills';
 import { SKILL_IDS, TRAP_IDS, type BossGate, type CardEffect, type SkillId, type TileId, type TrapId } from './types';
 import type { CompanyState } from './company';
-import { addXp, rollCandidates } from './actions';
+import { addXp, refreshTavern } from './actions';
 
 export type RaidStage = 'roll' | 'battle' | 'pick' | 'build' | 'memo';
 export type BattleContext = { kind: 'room'; tile: number } | { kind: 'boss'; gate: BossGate };
@@ -386,11 +386,10 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
     dungeon: n, raidNo: r.raidNo, won, abandoned, partyName: r.info.name, line: won ? r.info.heroesLose : r.info.heroesWin,
     gold, souls, xp, items, stolenGold, stolenItem, cleared: clearsNow, newDungeon: opened,
   };
-  const refresh = next.tavern.refresh + 1;
   return {
     ...next, raid: null, lastOutcome: outcome,
     counters: { ...next.counters, raidsWon: next.counters.raidsWon + (won ? 1 : 0), raidsLost: next.counters.raidsLost + (won ? 0 : 1) },
-    tavern: { refresh, candidates: rollCandidates(next, refresh) },
+    tavern: refreshTavern(next),
   };
 }
 /** Leave mid-raid: counts as a loss, but nothing is stolen. */

@@ -5,6 +5,7 @@ import { gearDef } from './content';
 import { attributeCost, canPromote, gearLevelCost, hireCost, rankCap, soulCost } from './economy';
 import { autoStation } from './dungeon';
 import type { CompanyState } from './company';
+import { rollIdentity, type MonsterIdentity } from './names';
 import { MONSTER_IDS, RARITY_IDS, type CoreId, type ItemInstance, type MonsterId, type Rarity, type Slot, type SubId } from './types';
 
 const fail = (message: string): never => { throw new Error(message); };
@@ -44,16 +45,28 @@ export function rollCandidates(c: CompanyState, refresh = c.tavern.refresh): Mon
   const pool = MONSTER_IDS.filter(id => MONSTERS[id].unlockRank <= c.rank);
   return [0, 1, 2].map(() => pool[Math.floor(rng.nextFloat() * pool.length)]!);
 }
+/** The exact identities on offer in the tavern (older saves without stored offers get them derived once). */
+export function tavernOffers(c: CompanyState): MonsterIdentity[] {
+  const stored = c.tavern.offers;
+  return c.tavern.candidates.map((type, i) => stored?.[i] ?? rollIdentity(type, `${c.seed}:tavern:${c.tavern.refresh}:${i}`));
+}
+/** New faces in the tavern (after each raid). */
+export function refreshTavern(c: CompanyState, refresh = c.tavern.refresh + 1): CompanyState['tavern'] {
+  const candidates = rollCandidates(c, refresh);
+  return { candidates, refresh, offers: candidates.map((type, i) => rollIdentity(type, `${c.seed}:tavern:${refresh}:${i}`)) };
+}
 export function hire(c: CompanyState, index: number): CompanyState {
   const type = c.tavern.candidates[index];
   if (!type) fail('No candidate in that spot.');
   const paid = spend(c, hireCost(c.monsters.length));
   const uid = `m:${c.nextUid}`;
-  const monsters = [...c.monsters, { uid, type: type!, level: 1, xp: 0, gear: {} }];
+  const identity = tavernOffers(c)[index]!;
+  const monsters = [...c.monsters, { uid, type: type!, level: 1, xp: 0, gear: {}, ...identity }];
   const replacement = createRng(c.seed, `v04-hire:${c.nextUid}`);
   const pool = MONSTER_IDS.filter(id => MONSTERS[id].unlockRank <= c.rank);
   const candidates = c.tavern.candidates.map((id, i) => (i === index ? pool[Math.floor(replacement.nextFloat() * pool.length)]! : id));
-  return autoStation({ ...paid, monsters, nextUid: c.nextUid + 1, tavern: { ...c.tavern, candidates } }, uid);
+  const offers = tavernOffers(c).map((o, i) => (i === index ? rollIdentity(candidates[i]!, `${c.seed}:hire:${c.nextUid}`) : o));
+  return autoStation({ ...paid, monsters, nextUid: c.nextUid + 1, tavern: { ...c.tavern, candidates, offers } }, uid);
 }
 export const xpToNext = (level: number) => Math.round(20 * 1.15 ** (level - 1));
 export function addXp(c: CompanyState, uids: string[], xp: number): CompanyState {

@@ -16,7 +16,7 @@ export const TUNING = {
   attributeBase: 36, attributeGrowth: 1.1, rankCostStep: 1.6,
   soulBase: 3, soulGrowth: 1.15,
   gearBase: 6, gearGrowth: 1.07,
-  hireBase: 30, hireGrowth: 1.7, freeHires: 3,
+  hireBase: 30, hireGrowth: 1.45, freeHires: 5,
   monsterLevelGrowth: 0.03, rankStatMult: 1.15,
   gearLevelGrowth: 0.1, gearPointGrowth: 0.02,
   enemyFloorGrowth: 1.07, enemyWaveGrowth: 0.03, eliteMult: 1.5, championMult: 2.4,
