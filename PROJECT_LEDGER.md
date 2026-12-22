@@ -683,9 +683,25 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: All six catalogs pass validateContent05 and load as source=chatgpt (no placeholder fallback). Art processing, appearance integration and animation follow in the v0.5 build commits. [Work log](worklogs/claude/20261222-claude-v05-integrate-chatgpt-001.md).
 - Next: Process art for runtime (per-appearance strips, lazy loading); wire appearances into hero generation; v0.5 UI.
 
+<<<<<<< HEAD
 <!-- change: 20261222-claude-v05-build-001 -->
 ### 20261222-claude-v05-build-001 — feat: v0.5 Raid Board engine, UI, art pipeline and tuning
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
 - v0.5 Raid Board (DEC-038): raid state machine (dice board, boss alarm gates, tile effects, build/card/memo picks, loot or theft outcomes), per-dungeon stations and persistent building, dungeons on the 5×1.25^(n−1) curve with managers and capped offline income, elemental skills/statuses/combos/resistances in battle, persistent hero identities with 216 ChatGPT appearances, save v2 with v0.4 migration and repair, art pipeline (269 runtime WebPs, 5.9 MiB, per-appearance strips loaded lazily), new Dungeons/raid/stations/build/outcome screens and an animated battle theatre. Balance: fixed walls found by simulation (manager staffing lock, stacked bard haste, small-party damage, theft death-spiral, champion spikes, runaway income).
 - Evidence: npx tsc clean; npm test 31 files / 316 tests; npm run build OK; v05-economy pacing: first win 0.23 h, dungeon 1 1.36 h, rank 3 2.7 h (25 h sim: dungeon 5 8.7 h, dungeon 10 24 h). [Work log](worklogs/claude/20261222-claude-v05-build-001.md).
 - Next: Browser playtest at phone size, fix what feels off, publish to Pages. Known gap: dungeons 2–5 clear faster than design targets.
+=======
+<!-- change: 20261222-codex-v05-monster-staff-001 -->
+### 20261222-codex-v05-monster-staff-001 — Expanded dungeon monster and employee appearance library (DEC-038 follow-on)
+- Date: 2026-12-22 (America/Chicago); actor: Codex / ChatGPT; task: V05-MONSTER-STAFF-ART (Tommy explicitly approved an additional 200–250 monster/employee appearances and paired animation frames in layered cardstock style); branch codex/v05-monster-staff-art; base 8653f32d4112361f8c609632b04ae14d02408341.
+- [x] 216 additional appearance IDs, 432 idle/action frames, 18 transparent 4×6 WebP atlases (256×256 cells) under art-source/v05/monster-library; 192 appearances (24 for each of eight existing monster IDs), 24 optional visual office/support roles. Right-facing to oppose left-facing adventurers. Existing catalog and mechanics unchanged; optional support roles are not mechanically recruitable until separately designed and approved.
+- [x] [Visual gallery](art-source/v05/monster-library/README.md), [manifest](art-source/v05/monster-library/manifest.json), and [source validator](art-source/v05/monster-library/validate.py). Evidence: local manifest and independent Pillow validation passed all 18 atlases, exact mapping, 216 unique IDs, 432 distinct nonempty padded frames, transparency, baseline and bounds. All binary source blob hashes verified. Visual review for identity pairing, style and actions; two skeleton atlases' translucent backdrop normalized before recheck. Payload 5,321,854 bytes (~5.08 MiB); [work log](worklogs/codex/20261222-codex-v05-monster-staff-001.md).
+- [ ] Claude integrates type-aware, persistent appearance selection, two-pose playback/tweens, lazy loading and optional staff visuals; validates runtime and mobile performance. Two poses only, with some subtle prop/gesture changes; not full frame-by-frame animation. No engine, balance, save schema, prior content or publishing changes and no milestone acceptance claimed. Tommy owns playtest/creative approval.
+>>>>>>> origin/codex/v05-monster-staff-art
+
+<!-- change: 20261222-claude-v05-integrate-monsters-001 -->
+### 20261222-claude-v05-integrate-monsters-001 — merge: ChatGPT monster and office-staff appearance library (PR #8)
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Merged codex/v05-monster-staff-art at 1b55f43 (PR #8): 216 paired appearances (192 combat monsters, 24 per monster type; 24 office staff) in 18 right-facing atlases with manifest, gallery and validator. No conflicts; ChatGPT's ledger entry kept.
+- Evidence: Manifest checked: 216 ids, 432 frames, monsterCounts 24 × 8 types, 24 office_staff with roleHint, facing right, baseline 225. [Work log](worklogs/claude/20261222-claude-v05-integrate-monsters-001.md).
+- Next: Process into per-appearance strips; persistent monster identities (name, look, personality); support staff across screens.

@@ -1,0 +1,5840 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Additive appearance options for existing dungeon monster employees, plus optional non-combat office staff art. No new unit types or mechanics.",
+  "characterCount": 216,
+  "frameCount": 432,
+  "combatMonsterCount": 192,
+  "officeStaffCount": 24,
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "facing": "right",
+  "baselineY": 225,
+  "monsterCounts": {
+    "goblin_grunt": 24,
+    "slime_intern": 24,
+    "goblin_shaman": 24,
+    "skeleton_clerk": 24,
+    "mimic_accountant": 24,
+    "imp_marketing": 24,
+    "ogre_bouncer": 24,
+    "spider_hr": 24
+  },
+  "sheets": [
+    {
+      "id": "goblin_grunt_a",
+      "file": "goblin_grunt_a.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "goblin_grunt_b",
+      "file": "goblin_grunt_b.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "slime_intern_a",
+      "file": "slime_intern_a.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "slime_intern_b",
+      "file": "slime_intern_b.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "goblin_shaman_a",
+      "file": "goblin_shaman_a.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "goblin_shaman_b",
+      "file": "goblin_shaman_b.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "skeleton_clerk_a",
+      "file": "skeleton_clerk_a.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "skeleton_clerk_b",
+      "file": "skeleton_clerk_b.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "mimic_accountant_a",
+      "file": "mimic_accountant_a.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "mimic_accountant_b",
+      "file": "mimic_accountant_b.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "imp_marketing_a",
+      "file": "imp_marketing_a.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "imp_marketing_b",
+      "file": "imp_marketing_b.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "ogre_bouncer_a",
+      "file": "ogre_bouncer_a.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "ogre_bouncer_b",
+      "file": "ogre_bouncer_b.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "spider_hr_a",
+      "file": "spider_hr_a.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "spider_hr_b",
+      "file": "spider_hr_b.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "office_staff_a",
+      "file": "office_staff_a.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "office_staff_b",
+      "file": "office_staff_b.webp",
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    }
+  ],
+  "characters": [
+    {
+      "id": "goblin_grunt_a_01",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "goblin_grunt_a_02",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "goblin_grunt_a_03",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "goblin_grunt_a_04",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "goblin_grunt_a_05",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "goblin_grunt_a_06",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "goblin_grunt_a_07",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "goblin_grunt_a_08",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "goblin_grunt_a_09",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "goblin_grunt_a_10",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "goblin_grunt_a_11",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "goblin_grunt_a_12",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "goblin_grunt_b_01",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "goblin_grunt_b_02",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "goblin_grunt_b_03",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "goblin_grunt_b_04",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "goblin_grunt_b_05",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "goblin_grunt_b_06",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "goblin_grunt_b_07",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "goblin_grunt_b_08",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "goblin_grunt_b_09",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "goblin_grunt_b_10",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "goblin_grunt_b_11",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "goblin_grunt_b_12",
+      "kind": "combat_monster",
+      "monsterId": "goblin_grunt",
+      "sheetId": "goblin_grunt_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Club or tool swing"
+    },
+    {
+      "id": "slime_intern_a_01",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "slime_intern_a_02",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "slime_intern_a_03",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "slime_intern_a_04",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "slime_intern_a_05",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "slime_intern_a_06",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "slime_intern_a_07",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "slime_intern_a_08",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "slime_intern_a_09",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "slime_intern_a_10",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "slime_intern_a_11",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "slime_intern_a_12",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "slime_intern_b_01",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "slime_intern_b_02",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "slime_intern_b_03",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "slime_intern_b_04",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "slime_intern_b_05",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "slime_intern_b_06",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "slime_intern_b_07",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "slime_intern_b_08",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "slime_intern_b_09",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "slime_intern_b_10",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "slime_intern_b_11",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "slime_intern_b_12",
+      "kind": "combat_monster",
+      "monsterId": "slime_intern",
+      "sheetId": "slime_intern_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Shield-forming squash/stretch"
+    },
+    {
+      "id": "goblin_shaman_a_01",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "goblin_shaman_a_02",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "goblin_shaman_a_03",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "goblin_shaman_a_04",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "goblin_shaman_a_05",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "goblin_shaman_a_06",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "goblin_shaman_a_07",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "goblin_shaman_a_08",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "goblin_shaman_a_09",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "goblin_shaman_a_10",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "goblin_shaman_a_11",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "goblin_shaman_a_12",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "goblin_shaman_b_01",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "goblin_shaman_b_02",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "goblin_shaman_b_03",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "goblin_shaman_b_04",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "goblin_shaman_b_05",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "goblin_shaman_b_06",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "goblin_shaman_b_07",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "goblin_shaman_b_08",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "goblin_shaman_b_09",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "goblin_shaman_b_10",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "goblin_shaman_b_11",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "goblin_shaman_b_12",
+      "kind": "combat_monster",
+      "monsterId": "goblin_shaman",
+      "sheetId": "goblin_shaman_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Staff cast"
+    },
+    {
+      "id": "skeleton_clerk_a_01",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "skeleton_clerk_a_02",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "skeleton_clerk_a_03",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "skeleton_clerk_a_04",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "skeleton_clerk_a_05",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "skeleton_clerk_a_06",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "skeleton_clerk_a_07",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "skeleton_clerk_a_08",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "skeleton_clerk_a_09",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "skeleton_clerk_a_10",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "skeleton_clerk_a_11",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "skeleton_clerk_a_12",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "skeleton_clerk_b_01",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "skeleton_clerk_b_02",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "skeleton_clerk_b_03",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "skeleton_clerk_b_04",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "skeleton_clerk_b_05",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "skeleton_clerk_b_06",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "skeleton_clerk_b_07",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "skeleton_clerk_b_08",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "skeleton_clerk_b_09",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "skeleton_clerk_b_10",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "skeleton_clerk_b_11",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "skeleton_clerk_b_12",
+      "kind": "combat_monster",
+      "monsterId": "skeleton_clerk",
+      "sheetId": "skeleton_clerk_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Ledger/form-based healing gesture"
+    },
+    {
+      "id": "mimic_accountant_a_01",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "mimic_accountant_a_02",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "mimic_accountant_a_03",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "mimic_accountant_a_04",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "mimic_accountant_a_05",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "mimic_accountant_a_06",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "mimic_accountant_a_07",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "mimic_accountant_a_08",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "mimic_accountant_a_09",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "mimic_accountant_a_10",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "mimic_accountant_a_11",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "mimic_accountant_a_12",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "mimic_accountant_b_01",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "mimic_accountant_b_02",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "mimic_accountant_b_03",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "mimic_accountant_b_04",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "mimic_accountant_b_05",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "mimic_accountant_b_06",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "mimic_accountant_b_07",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "mimic_accountant_b_08",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "mimic_accountant_b_09",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "mimic_accountant_b_10",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "mimic_accountant_b_11",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "mimic_accountant_b_12",
+      "kind": "combat_monster",
+      "monsterId": "mimic_accountant",
+      "sheetId": "mimic_accountant_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lid snap or ledger lunge"
+    },
+    {
+      "id": "imp_marketing_a_01",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "imp_marketing_a_02",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "imp_marketing_a_03",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "imp_marketing_a_04",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "imp_marketing_a_05",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "imp_marketing_a_06",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "imp_marketing_a_07",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "imp_marketing_a_08",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "imp_marketing_a_09",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "imp_marketing_a_10",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "imp_marketing_a_11",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "imp_marketing_a_12",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "imp_marketing_b_01",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "imp_marketing_b_02",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "imp_marketing_b_03",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "imp_marketing_b_04",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "imp_marketing_b_05",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "imp_marketing_b_06",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "imp_marketing_b_07",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "imp_marketing_b_08",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "imp_marketing_b_09",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "imp_marketing_b_10",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "imp_marketing_b_11",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "imp_marketing_b_12",
+      "kind": "combat_monster",
+      "monsterId": "imp_marketing",
+      "sheetId": "imp_marketing_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Megaphone projection"
+    },
+    {
+      "id": "ogre_bouncer_a_01",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "ogre_bouncer_a_02",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "ogre_bouncer_a_03",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "ogre_bouncer_a_04",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "ogre_bouncer_a_05",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "ogre_bouncer_a_06",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "ogre_bouncer_a_07",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "ogre_bouncer_a_08",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "ogre_bouncer_a_09",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "ogre_bouncer_a_10",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "ogre_bouncer_a_11",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "ogre_bouncer_a_12",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "ogre_bouncer_b_01",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "ogre_bouncer_b_02",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "ogre_bouncer_b_03",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "ogre_bouncer_b_04",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "ogre_bouncer_b_05",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "ogre_bouncer_b_06",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "ogre_bouncer_b_07",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "ogre_bouncer_b_08",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "ogre_bouncer_b_09",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "ogre_bouncer_b_10",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "ogre_bouncer_b_11",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "ogre_bouncer_b_12",
+      "kind": "combat_monster",
+      "monsterId": "ogre_bouncer",
+      "sheetId": "ogre_bouncer_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Blocking or shoving stance"
+    },
+    {
+      "id": "spider_hr_a_01",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "spider_hr_a_02",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "spider_hr_a_03",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "spider_hr_a_04",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "spider_hr_a_05",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "spider_hr_a_06",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "spider_hr_a_07",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "spider_hr_a_08",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "spider_hr_a_09",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "spider_hr_a_10",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "spider_hr_a_11",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "spider_hr_a_12",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "spider_hr_b_01",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "spider_hr_b_02",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "spider_hr_b_03",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "spider_hr_b_04",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "spider_hr_b_05",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "spider_hr_b_06",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "spider_hr_b_07",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "spider_hr_b_08",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "spider_hr_b_09",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "spider_hr_b_10",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "spider_hr_b_11",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "spider_hr_b_12",
+      "kind": "combat_monster",
+      "monsterId": "spider_hr",
+      "sheetId": "spider_hr_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Clipboard gesture"
+    },
+    {
+      "id": "office_staff_a_01",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "Maintenance technician"
+    },
+    {
+      "id": "office_staff_a_02",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "Payroll clerk"
+    },
+    {
+      "id": "office_staff_a_03",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "Mailroom courier"
+    },
+    {
+      "id": "office_staff_a_04",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "Marketing caller"
+    },
+    {
+      "id": "office_staff_a_05",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "Facilities security"
+    },
+    {
+      "id": "office_staff_a_06",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "HR recruiter"
+    },
+    {
+      "id": "office_staff_a_07",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "Forge worker"
+    },
+    {
+      "id": "office_staff_a_08",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "Janitor"
+    },
+    {
+      "id": "office_staff_a_09",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "Stockroom assistant"
+    },
+    {
+      "id": "office_staff_a_10",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "Cafeteria chef"
+    },
+    {
+      "id": "office_staff_a_11",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "Medic"
+    },
+    {
+      "id": "office_staff_a_12",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_a",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "Parcel courier"
+    },
+    {
+      "id": "office_staff_b_01",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "Records archivist"
+    },
+    {
+      "id": "office_staff_b_02",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "IT shaman"
+    },
+    {
+      "id": "office_staff_b_03",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "Hospitality attendant"
+    },
+    {
+      "id": "office_staff_b_04",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "Finance manager"
+    },
+    {
+      "id": "office_staff_b_05",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "Benefits specialist"
+    },
+    {
+      "id": "office_staff_b_06",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "PR executive"
+    },
+    {
+      "id": "office_staff_b_07",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "Cafeteria cook"
+    },
+    {
+      "id": "office_staff_b_08",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "Building inspector"
+    },
+    {
+      "id": "office_staff_b_09",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "Treasure appraiser"
+    },
+    {
+      "id": "office_staff_b_10",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "Alchemist"
+    },
+    {
+      "id": "office_staff_b_11",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "Armor mail carrier"
+    },
+    {
+      "id": "office_staff_b_12",
+      "kind": "office_staff",
+      "monsterId": null,
+      "sheetId": "office_staff_b",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "roleHint": "Executive assistant"
+    }
+  ]
+}
