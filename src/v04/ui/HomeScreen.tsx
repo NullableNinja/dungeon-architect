@@ -14,6 +14,7 @@ import { ManageDrawer, type ManageTarget } from './ManageDrawer';
 import { Drawer } from './paper';
 import { DailyBriefingCard } from './DailyBriefing';
 import { DivisionSwitcher } from './Divisions';
+import { divisionsUnlocked } from '../engine/divisions';
 import { DirectorChair } from './Directors';
 import { Explainer, OrientationOffer, ScreenExplainer } from './help/Help';
 import { explainerDue } from './help/seen';
@@ -48,7 +49,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const go = (delta: number) => { const t = company.dungeons[index + delta]; if (t) { play('tap'); setN(t.n); onFocus?.(t.n); } };
   return <div className="v6-home">
     <OrientationOffer company={company} act={act} />
-    <DivisionSwitcher company={company} act={act} />
+    {divisionsUnlocked(company) && <DivisionSwitcher company={company} act={act} />}
     <Explainer id="managers" company={company} act={act} when={explainerDue(company, 'managers')} />
     <ScreenExplainer screen="home" company={company} act={act} />
     <header className="v6-home-head">
@@ -66,8 +67,8 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
       </div>
     <div className="v7-home-row"><DailyBriefingCard company={company} act={act} />{(company.directors ?? []).length > 0 && <DirectorChair company={company} act={act} n={d.n} />}</div>
     <div className="v6-home-plan">
-      <FloorPlan company={company} d={d} follow={false} onTile={company.raid?.dungeon === d.n ? undefined : setManage} onBossRoom={company.raid?.dungeon === d.n ? undefined : g => setManage({ gate: g })} />
-      <p className="v6-plan-hint">Tap a room, trap or boss room to staff or upgrade it</p>
+      <FloorPlan company={company} d={d} follow={false} scrollTail={110} onTile={company.raid?.dungeon === d.n ? undefined : setManage} onBossRoom={company.raid?.dungeon === d.n ? undefined : g => setManage({ gate: g })} />
+      <p className="v6-plan-hint">{company.raid?.dungeon === d.n ? 'Raid on: manage rooms between rolls' : 'Tap a room, trap or boss room to staff or upgrade it'}</p>
       <button type="button" className="v6-play" disabled={!staff || !!company.raid} onClick={() => act(c => startRaid(c, d.n), 'card')}>
         <b>{company.raid ? 'Raid in progress' : d.cleared ? 'Replay raid' : 'Open for raids'}</b>
         <small>{!staff ? 'Station monsters first — tap a boss room' : company.raid ? 'Use Return above' : next ? next.name : 'Random party at top difficulty'}</small>

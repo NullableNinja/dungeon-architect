@@ -44,19 +44,33 @@ function postLabel(company: CompanyState, uid: string): string {
   return `${name(d)} · ${at.post.kind === 'boss' ? GATE_NAME[at.post.gate].split(' (')[0] : `room ${at.post.tile}`}`;
 }
 
+/** Auto-continue pauses after this many losses in a row, so an unattended company doesn't bleed gold and items to thieves. */
+export const AUTO_LOSS_LIMIT = 3;
+let lossStreak = 0;
+/** Count consecutive losses as outcomes are shown (exported for tests). */
+export function noteOutcome(won: boolean, key: string, seen: Set<string> = noted): number {
+  if (seen.has(key)) return lossStreak;
+  seen.add(key);
+  lossStreak = won ? 0 : lossStreak + 1;
+  return lossStreak;
+}
+const noted = new Set<string>();
+
 function Outcome({ company, act, openStations, autopilot, onAutopilot }: { company: CompanyState; act: Act; openStations: (n: number) => void; autopilot: Autopilot; onAutopilot: (a: Autopilot) => void }) {
   const o = company.lastOutcome!;
   const d = dungeonOf(company, o.dungeon);
   const nextN = o.newDungeon ?? o.dungeon;
   const nextStaffed = stationedIn(dungeonOf(company, nextN)).length > 0;
+  const streak = noteOutcome(o.won, `${o.dungeon}:${o.raidNo ?? ''}:${company.counters.raids}`);
+  const tooManyLosses = streak >= AUTO_LOSS_LIMIT;
   // Auto-continue keeps the company working: the next raid opens by itself (a new, unstaffed dungeon stops it).
-  const [countdown, setCountdown] = useState(autopilot === 'continue' && nextStaffed ? 4 : 0);
+  const [countdown, setCountdown] = useState(autopilot === 'continue' && nextStaffed && !tooManyLosses ? 4 : 0);
   useEffect(() => {
-    if (autopilot !== 'continue' || !nextStaffed) { setCountdown(0); return; }
+    if (autopilot !== 'continue' || !nextStaffed || tooManyLosses) { setCountdown(0); return; }
     if (countdown <= 0) return;
     const t = window.setTimeout(() => { if (countdown === 1) act(c => (c.lastOutcome ? startRaid(dismissOutcome(c), nextN) : c), 'card'); setCountdown(countdown - 1); }, 1000);
     return () => window.clearTimeout(t);
-  }, [autopilot, countdown, nextStaffed, nextN, act]);
+  }, [autopilot, countdown, nextStaffed, nextN, act, tooManyLosses]);
   const bones = (o as { bones?: number }).bones ?? 0, gems = (o as { gems?: number }).gems ?? 0;
   const rows = [
     ...(o.won ? [{ label: 'Raid pot, loot sack & hero purses', value: `+${abbreviate(o.gold)} gold`, tone: 'gain' as const }] : o.gold > 0 ? [{ label: 'Consolation (heroes downed)', value: `+${abbreviate(o.gold)} gold`, tone: 'gain' as const }] : []),
@@ -82,6 +96,7 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
     {o.won && o.items.length > 0 && <StaffCameo roles={['appraiser']} staffKey="appraiser" line={`${o.items.length} piece${o.items.length === 1 ? '' : 's'} of gear logged into the vault.`} className="compact" />}
     {!o.won && !o.abandoned && <StaffCameo roles={['security']} staffKey="stations" fallbackLine="In my defence, they had a very convincing clipboard." className="compact" />}
     <Coach company={company} act={act} />
+    {autopilot === 'continue' && tooManyLosses && <p className="v61-note">Auto-continue paused: {streak} raids lost in a row. Thieves take gold and gear on every loss, so strengthen the crew (staff, gear, room upgrades) or replay an easier dungeon before starting the next raid.</p>}
     {countdown > 0 && <p className="v5-autonext">Auto-continue: next raid in {countdown}… <button type="button" className="v4-secondary" onClick={() => onAutopilot('path')}>Stop</button></p>}
     {autopilot === 'continue' && !nextStaffed && <p className="v5-warning">Auto-continue paused: staff the new dungeon first.</p>}
     <div className="v5-outcome-actions">
