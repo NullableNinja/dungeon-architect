@@ -244,3 +244,62 @@ Tommy chose mockup A: an adult *cartoon* in the spirit of Disgaea and Hazbin Hot
   - managers earn `3 × 1.25^(n − 1)` souls per hour, times the same level multiplier (up from 0.6/h);
   - the Collect button always shows both gold and souls.
 - The pacing simulator buys supervisor levels when they pay back within ~2 hours of income, and the pacing bands are re-checked.
+
+## 17. Forge & Treasury — now in v0.6 (Tommy, 2026-12-22: "add Forge & Treasury to v0.6, this will be a substantial upgrade")
+All numbers are *(Claude calls)* tuned later by the simulator; names are fixed contracts between engine and UI.
+
+### 17.1 Resources (CompanyState additions; old saves repaired to 0)
+- **`bones: number`**: common, earned automatically on the board. Every movement step gives `bonesPerAction(n)` = `round(2 × 1.25^(n−1))`. On top of that:
+  - a trap hitting the party: +1×;
+  - any battle fought: +3×;
+  - each hero downed: +5×.
+
+  Bones are banked the moment they're earned, so they're kept win or lose. The raid strip shows a running "+bones" counter.
+- **`gems: number`**: rare. Sources:
+  - first clear of dungeon n: `25 + 5n`;
+  - winning a champion raid: 10;
+  - each promotion: 20;
+  - managers: 0.125 gems per hour per managed dungeon, banked with Collect (whole gems only, remainder kept as `gemDust`).
+- **`chestPity: number`**: legendary chests opened since the last legendary item.
+
+### 17.2 Treasury (chests)
+| Chest | Price | Items | Guarantee |
+|---|---|---|---|
+| Supply Crate | `round(400 × 1.42^(f−1))` gold (f = frontier dungeon) | 2 | none |
+| Rare Chest | 40 gems | 3 | at least 1 rare+ |
+| Legendary Chest | 120 gems | 4 | at least 1 epic+; a legendary+ at the latest on the 10th legendary chest since the last (pity) |
+- **Item draws:** from the frontier dungeon's theme drop pool (`dropPool`), at item level `max(1, round(heroLevel(f, 1) / 2))`. Rarity weights favour higher tiers per chest: Supply ×1, Rare ×3, Legendary ×6 on non-common weights.
+- **Determinism:** seeded by company seed plus a `chestsOpened` counter, so a reload never re-rolls a chest.
+
+### 17.3 Forge (Gear tab; the Blacksmith still opens at rank 3 for upgrade, reforge and salvage; merging and auto-merge also open at rank 3)
+- **Upgrade:** `levelItem` now costs **bones** `round(3 × 1.06^(level−1) × RARITY_COST[rarity])` plus gold at half of today's price. Cap stays 100.
+- **Merge and auto-merge:**
+  - existing 3→1 rules;
+  - `autoMerge(c)` repeats `mergeItems` over every eligible stack, highest rarity first, never locked or worn items, respecting the Absurd rank gate;
+  - it returns `{ company, merges: { defId, from: Rarity, to: Rarity }[] }`.
+- **Affixes:**
+  - `ItemInstance.affix?: { stat: SubId; value: number }` is one bonus stat line;
+  - value = `AFFIX_BASE[stat] × RARITY_MULT[rarity] × (1 + 0.05 × (level − 1))`, with `AFFIX_BASE` = atk 3, def 3, hp 12, mag 3, res 3, spd 1.5, crit 1, critdmg 3, dodge 0.6, goldfind 2;
+  - new drops and chest items roll an affix: rare and above always, uncommon 50%, common never;
+  - `gearStats` callers include the affix through a new `itemStats(item)` helper used by `monsterStats`, `itemScore` and the UI.
+- **Reforge:** `reforgeItem(c, uid)` re-rolls the affix stat for `round(25 × RARITY_COST[rarity] × (1 + 0.05 × (level − 1)))` bones; it's seeded by a per-item reforge counter.
+- **Salvage:** `salvageItem(c, uid)` destroys an unlocked, unworn item for `round(10 × RARITY_MULT[rarity]^1.3 × (1 + 0.05 × (level − 1)))` bones. Selling for gold stays.
+- **Sets:** deferred to the equipment-mastery follow-up (ChatGPT PR #10).
+
+### 17.4 Supervisors and manager souls
+Implements §16: `levelUpManager(c, n)`, `managerLevelCost(n, level)`, and income and souls multiplied by `managerMult(level)`.
+
+### 17.5 Contract (engine exports the UI relies on)
+- `engine/treasury.ts`:
+  - `CHESTS: { id: 'supply' | 'rare' | 'legendary'; name; items; currency: 'gold' | 'gems' }[]`;
+  - `chestPrice(c, id): number`;
+  - `openChest(c, id): { company; items: ItemInstance[] }`.
+- `engine/forge.ts`:
+  - `bonesLevelCost(level, rarity)`;
+  - `autoMerge(c)`, `reforgeItem(c, uid)`, `reforgeCost(item)`;
+  - `salvageItem(c, uid)`, `salvageValue(item)`;
+  - `itemStats(item): Partial<Record<SubId, number>>`;
+  - `rollAffix(seed, rarity, level)`.
+- `engine/data05.ts`: `bonesPerAction(n)`, `managerLevelCost(n, level)`, `managerMult(level)`.
+- `engine/dungeon.ts`: `levelUpManager(c, n)`.
+- `CompanyState`: `bones`, `gems`, `gemDust`, `chestPity`, `chestsOpened`. `RaidOutcome` gains `bones: number` and `gems: number`.
