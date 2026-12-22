@@ -1,11 +1,14 @@
 {
-  "version": "0.4.0-candidate.1",
+  "version": "0.4.0-candidate.2",
   "milestone": "HERO-ROUTE (DEC-036)",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "a6779dabf24995463b5ea40f8fb3ce1aed737126",
-  "sourceTree": "be135963a50d30455e09ad4b2a0606a149b045d5",
-  "automatedTests": {"passed": 207, "total": 207},
+  "sourceCommit": "d7ef4df8301104a342dd3216cab3a888e5841229",
+  "sourceTree": "c6898ba0007209c167b80f7b48e31dd8711b7fed",
+  "automatedTests": {
+    "passed": 211,
+    "total": 211
+  },
   "productionRelease": false,
-  "previousDeployment": "262d441bb1156daafca713942da2fe4a081c083e"
+  "previousDeployment": "e5ff5a5"
 }
