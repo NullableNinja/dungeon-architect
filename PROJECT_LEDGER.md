@@ -731,3 +731,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy's calls: theme-weighted drop pools (per-theme deterministic loot table, favourites ×3) and the Soda Dungeon rule — every hero carries gear and drops it the moment they go down (kept even on a lost raid; never re-stolen); souls are paid per hero downed and a fallen hero becomes a glowing collectable soul in battle and on the party panel. Battle stage grounded: fighters stand on the floor band in front/back rows with contact shadows and nameplates, sized by crowd. Review fixes: 'Next dungeon' no longer starts an unstaffed dungeon (startRaid refuses; outcome offers 'Staff the new dungeon'); speed change mid-tumble no longer freezes the raid; memo heal never lowers HP; Collect re-stamps a clock that ran fast; hero slots re-indexed; loss screen shows dropped gear. Version 0.5.0.
 - Evidence: npm test 31 files / 332 tests incl. pacing; browser: 4× pressed mid-tumble → raid continues; grounded stage screenshots reviewed; zero console errors. [Work log](worklogs/claude/20261222-claude-v05-drops-review-001.md).
 - Next: Publish v0.5 to GitHub Pages and verify live.
+
+<!-- change: 20261222-claude-v05-live-001 -->
+### 20261222-claude-v05-live-001 — docs: record v0.5.0 publish and live verification
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Published v0.5.0 (source 8ad4277, tree 5e404baa) to gh-pages as dfa3bae (previous deployment e924667) after a clean-worktree npm ci, build and 332/332 tests.
+- Evidence: Live https://nullableninja.github.io/dungeon-architect/ served index-0IokQUWD.js about 50 s after push. Phone-sized (390×844) Playwright run on the live site: fresh company, first raid opened, 4× pressed mid-tumble (raid continued), battles at 4×, raid won with loot, souls, appraiser and level-up cards; zero page errors. [Work log](worklogs/claude/20261222-claude-v05-live-001.md).
+- Next: Tommy playtests. Next: ChatGPT art batch 1 (effects library) integration; tune dungeons 2–5 pacing; support-staff backlog decisions.
