@@ -999,3 +999,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - [x] Nine original native 1536×1024 RGB WebPs across basement, crypt and vault mini/mid/final. 3,501,528 bytes new paintings. Six existing theme kits now have 18 dedicated boss stages; cumulative manifest/gallery/validator updated.
 - Evidence: Independent visual QA and source-validator PASS: 6 theme kits; 27 source sheets; 117 entries (3 battle, 6 each boss tier, 96 tiles). Prior 18 WebPs byte-identical; earlier 108 entries and 18 sheets preserved. [Work log](worklogs/codex/20261222-codex-art-biome-library-batch3-001.md).
 - [ ] Claude integration, runtime and mobile validation; Floor-band estimates 35.5–41.8%, not precise actor coordinates; basement and vault share amber crystals in distinct settings. No gameplay or release claim.
+
+<!-- change: 20261222-codex-art-trap-library-batch1-001 -->
+### 20261222-codex-art-trap-library-batch1-001 — art: roadmap batch 8, trap progression
+- Date: 2026-12-22 (America/Chicago). Codex trap production and coordination. Branch `codex/art-trap-library-batch-1`; stacked on PR #17.
+- One 1024×1536 transparent atlas (395,744 bytes), with level 1, 10 and 25 looks for the six existing traps and a centered trigger overlay for each. [Gallery](art-source/trap-library/README.md).
+- Evidence: `PASS: 1 transparent trap atlas; 6 trap IDs; 24 unique padded frames.` JSON parsed and 24 frames reviewed at 128 px. [Work log](worklogs/codex/20261222-codex-art-trap-library-batch1-001.md).
+- Claude owns loader, placement and timing checks in the runtime. The loot ceremony is next in the stack.
