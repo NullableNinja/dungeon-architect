@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { newCompany, type CompanyState } from '../engine/company';
 import { CONTENT, rankTitle } from '../engine/content';
 import { UNLOCKS } from '../engine/data';
@@ -10,7 +10,7 @@ import { StaffCameo } from './StaffCameo';
 
 import { monsterText } from '../engine/content';
 import { DungeonsScreen } from './DungeonsScreen';
-import { HelpButton, Explainer } from './help/Help';
+import { HelpButton, Explainer, ScreenExplainer } from './help/Help';
 import { explainerDue, nextExplainer } from './help/seen';
 import { CHESTS, chestPrice } from '../engine/treasury';
 import type { PageId } from './help/handbook';
@@ -18,7 +18,8 @@ const HELP_TOPIC: Record<'home' | 'crew' | 'gear' | 'hire' | 'company', PageId> 
 import { useBack } from './nav';
 import { gearBadge } from '../engine/equip';
 import { pendingIncome, stationedIn } from '../engine/dungeon';
-import { attributeCost, canPromote, hireCost, rankCap } from '../engine/economy';
+import { attributeCost, canPromote, rankCap } from '../engine/economy';
+import { hirePrice } from '../engine/actions';
 import { reviewRaids } from '../engine/data05';
 import { CORES } from '../engine/types';
 
@@ -26,6 +27,17 @@ import { CORES } from '../engine/types';
 function RaidBack({ onBack }: { onBack: () => void }) { useBack(true, onBack); return null; }
 /** Phone Back from another tab returns Home. */
 function TabBack({ active, onBack }: { active: boolean; onBack: () => void }) { useBack(active, onBack); return null; }
+/** Playtest audit: Back and Escape close an overlay (Settings, the promotion ceremony) instead of leaving the app. */
+function OverlayBack({ active, onBack }: { active: boolean; onBack: () => void }) {
+  useBack(active, onBack);
+  useEffect(() => {
+    if (!active) return;
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onBack(); };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [active, onBack]);
+  return null;
+}
 import type { Act } from './act';
 import { CrewScreen } from './CrewScreen';
 import { CompanyScreen } from './CompanyScreen';
@@ -33,6 +45,7 @@ import { GearScreen } from './GearScreen';
 import './gear.css';
 import { TavernScreen } from './TavernScreen';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
+import { version as APP_VERSION } from '../../../package.json';
 
 type Tab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
 const TABS: { id: Tab; label: string; icon: 'floor' | 'crew' | 'promotion' | 'blacksmith' | 'tavern' }[] = [
@@ -47,7 +60,7 @@ function badges(c: CompanyState): Partial<Record<Tab, boolean>> {
   const core = CORES.find(k => c.attributes[k] < rankCap(c.rank));
   return {
     home: c.dungeons.some(d => pendingIncome(c, d, now).gold > 0) || (!!frontier && stationedIn(frontier).length < 3),
-    hire: c.gold >= hireCost(c.monsters.length),
+    hire: c.gold >= hirePrice(c),
     gear: betterGear,
     company: (canPromote(c.attributes, c.rank) && c.counters.raidsWon >= reviewRaids(c.rank)) || (!!core && c.gold >= attributeCost(c.attributes[core] + 1, c.rank)),
   };
@@ -114,6 +127,11 @@ export function V04App() {
   }
 
   const raidMode = !!company.raid && raidOpen;
+  const closeSettings = useCallback(() => setSettingsOpen(false), []);
+  // Playtest audit: every tab opens at its top (the shared scroller kept the last tab's scroll, e.g. Gear opened at the bottom).
+  const content = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { content.current?.scrollTo?.(0, 0); }, [tab]);
+  const closeCeremony = useCallback(() => setCeremony(null), []);
   const marks = useMemo(() => badges(company), [company]);
   const dungeons = <DungeonsScreen company={company} act={act} speed={settings.speed} onSpeed={speed => setSettings((s: typeof settings) => ({ ...s, speed }))}
     autopilot={settings.autopilot} onAutopilot={autopilot => setSettings((s: typeof settings) => ({ ...s, autopilot }))}
@@ -135,12 +153,12 @@ export function V04App() {
       <HelpButton topic={HELP_TOPIC[tab]} className="v4-icon-button" />
       <button type="button" className="v4-icon-button" aria-label="Settings" onClick={() => setSettingsOpen(true)}>⚙</button>
     </header>
-    <div className="v4-content">
+    <div className="v4-content" ref={content}>
       {loadError && <div className="v4-banner" role="alert">Your saved company couldn’t be read ({loadError}). It has not been changed. Playing here won’t save until you start a new company in Settings.</div>}
       {company.raid && !raidOpen && <button type="button" className="v6-raid-pill" onClick={() => { play('tap'); setTab('home'); setRaidOpen(true); }}>Raid in progress · <b>Return</b></button>}
       {tab === 'home' && dungeons}
       {tab === 'crew' && <CrewScreen company={company} act={act} onNotice={setToast} />}
-      {tab === 'company' && <CompanyScreen company={company} act={act} />}
+      {tab === 'company' && <CompanyScreen company={company} act={act} onNotice={setToast} />}
       {tab === 'gear' && <GearScreen company={company} act={act} onNotice={setToast} />}
       {tab === 'hire' && <TavernScreen company={company} act={act} />}
     </div>
@@ -150,6 +168,9 @@ export function V04App() {
       </button>)}
     </nav>
     <TabBack active={tab !== 'home'} onBack={() => setTab('home')} />
+    {(tab === 'crew' || tab === 'gear' || tab === 'hire' || tab === 'company') && <ScreenExplainer screen={tab} company={company} act={act} />}
+    <OverlayBack active={settingsOpen} onBack={closeSettings} />
+    <OverlayBack active={ceremony !== null} onBack={closeCeremony} />
     {tab === 'company' && <Explainer id="soul_tuning" company={company} act={act} when={explainerDue(company, 'soul_tuning')} />}
     {tab === 'gear' && (() => { const id = nextExplainer(company, ['blacksmith', 'treasury'], { chestAffordable: CHESTS.some(ch => (ch.currency === 'gold' ? company.gold : company.gems) >= chestPrice(company, ch.id)) }); return id ? <Explainer id={id} company={company} act={act} /> : null; })()}
     {toast && <div className="v4-toast" role="status">{toast}</div>}
@@ -179,7 +200,7 @@ export function V04App() {
         <h2>Settings</h2>
         <label className="v4-toggle"><input type="checkbox" checked={settings.sound} onChange={e => setSettings((s: typeof settings) => ({ ...s, sound: e.target.checked }))} /> Sound effects</label>
         <label className="v4-toggle"><input type="checkbox" checked={settings.haptics} onChange={e => setSettings((s: typeof settings) => ({ ...s, haptics: e.target.checked }))} /> Vibration</label>
-        <p className="v4-muted">Dungeon Architect v0.5 · Raid Board prototype.</p>
+        <p className="v4-muted">Dungeon Architect v{APP_VERSION} · playtest build.</p>
         <button type="button" className="v4-secondary danger" onClick={resetCompany}>Start a new company</button>
         <button type="button" className="v4-primary" onClick={() => setSettingsOpen(false)}>Done</button>
       </div>

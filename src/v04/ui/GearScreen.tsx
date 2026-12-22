@@ -4,13 +4,16 @@ import { itemValue, levelItem, levelItemCost, mergeCandidates, mergeItems, sellI
 import { gearDef, monsterText, rankTitle } from '../engine/content';
 import { GEAR_MAX_LEVEL, RARITIES, UNLOCKS } from '../engine/data';
 import { autoEquip } from '../engine/equip';
-import { autoMerge, itemStats, reforgeCost, reforgeItem, rescaleAffix, salvageItem, salvageValue, type MergeRecord } from '../engine/forge';
+import { autoMerge, bulkCandidates, bulkSalvage, bulkSell, itemStats, reforgeCost, reforgeItem, rescaleAffix, salvageItem, salvageValue, type MergeRecord } from '../engine/forge';
 import { CHESTS, chestPrice, openChest, type ChestDef, type ChestId } from '../engine/treasury';
 import { abbreviate } from '../engine/format';
 import type { ItemInstance, MonsterInstance, Rarity, Slot, SubId } from '../engine/types';
 import { GearIcon, UiIcon } from './art';
 import { MonsterSprite } from './art05';
 import { Drawer } from './paper';
+import { AuditView } from './AuditView';
+import { HiringContractCard } from './RosterUi';
+import { auditLabel } from '../engine/audit';
 import { useBack } from './nav';
 import { STAT_SHORT } from './describe';
 import type { Act } from './act';
@@ -88,7 +91,7 @@ function Cost({ bones, gold, gems }: { bones?: number; gold?: number; gems?: num
 }
 
 // ---------- item drawer ----------
-function ItemDrawer({ company, item, owner, act, onClose }: { company: CompanyState; item: ItemInstance; owner?: MonsterInstance; act: Act; onClose: () => void }) {
+function ItemDrawer({ company, item, owner, act, onClose, onAudit }: { company: CompanyState; item: ItemInstance; owner?: MonsterInstance; act: Act; onClose: () => void; onAudit?: (uid: string) => void }) {
   const def = gearDef(item.defId);
   const open = smithOpen(company);
   const cost = upgradeCost(item);
@@ -136,6 +139,9 @@ function ItemDrawer({ company, item, owner, act, onClose }: { company: CompanySt
       <button type="button" className="g6-btn" disabled={!!reforgeBlock} onClick={() => act(c => reforgeItem(c, item.uid), 'rankup')}>
         <span>{item.affix ? `Reforge ${STAT_SHORT[item.affix.stat]}` : 'Add affix'}</span><Cost bones={rerollCost} />{reforgeBlock && <small>{reforgeBlock}</small>}
       </button>
+      {onAudit && <button type="button" className="g6-btn" disabled={!!company.raid || !!company.audit} onClick={() => onAudit(item.uid)}>
+        <span>Internal audit</span><small>{company.raid ? 'Not during a raid' : company.audit ? 'Another audit is open' : `Fight floors inside it for mastery${auditLabel(item) ? ` · ${auditLabel(item)}` : ''}${item.mastery ? ` · +${item.mastery} mastery` : ''}`}</small>
+      </button>}
       {mergeShown && <button type="button" className="g6-btn" disabled={!!mergeBlock} onClick={() => act(c => mergeItems(c, item.uid), 'rankup')}>
         <span>Merge 3 → {nextRarity}</span>{mergeBlock && <small>{mergeBlock}</small>}
       </button>}
@@ -151,6 +157,34 @@ function ItemDrawer({ company, item, owner, act, onClose }: { company: CompanySt
 }
 
 // ---------- inventory ----------
+const CLEAR_TIERS: { rarity: Rarity; label: string }[] = [{ rarity: 'common', label: 'Common' }, { rarity: 'uncommon', label: 'Uncommon & below' }, { rarity: 'rare', label: 'Rare & below' }, { rarity: 'epic', label: 'Epic & below' }];
+/** v0.6.1: mass sell / salvage everything spare (unworn, unlocked) at or below a rarity. */
+function ClearOut({ company, act, onNotice }: { company: CompanyState; act: Act; onNotice: (m: string) => void }) {
+  const [tier, setTier] = useState<Rarity>('common');
+  const [confirm, setConfirm] = useState<'sell' | 'salvage' | null>(null);
+  const items = bulkCandidates(company, tier);
+  const gold = items.reduce((t, i) => t + itemValue(i), 0), bones = items.reduce((t, i) => t + salvageValue(i), 0);
+  const smith = company.rank >= UNLOCKS.blacksmith;
+  const run = (mode: 'sell' | 'salvage') => {
+    setConfirm(null);
+    if (mode === 'sell') { act(c => bulkSell(c, tier).company, 'coin'); onNotice(`Liquidated ${items.length} item${items.length === 1 ? '' : 's'} for ${abbreviate(gold)} gold.`); }
+    else { act(c => bulkSalvage(c, tier).company, 'coin'); onNotice(`Salvaged ${items.length} item${items.length === 1 ? '' : 's'} for ${abbreviate(bones)} bones.`); }
+  };
+  return <section className="g6-clear" aria-label="Clear out spare gear">
+    <header><span className="v6-label">Clear-out sale</span><small>Spare gear only: never worn or locked items. Lock anything you want to keep.</small></header>
+    <div className="g6-clear-tiers" role="radiogroup" aria-label="Rarity to clear">{CLEAR_TIERS.map(t =>
+      <button type="button" key={t.rarity} role="radio" aria-checked={tier === t.rarity} className={`g6-chip rarity-${t.rarity} ${tier === t.rarity ? 'on' : ''}`} onClick={() => { setTier(t.rarity); setConfirm(null); }}>{t.label}</button>)}</div>
+    {confirm
+      ? <div className="g6-clear-confirm"><p>{confirm === 'sell' ? `Sell ${items.length} item${items.length === 1 ? '' : 's'} for ${abbreviate(gold)} gold?` : `Salvage ${items.length} item${items.length === 1 ? '' : 's'} for ${abbreviate(bones)} bones?`} This can't be undone.</p>
+          <button type="button" className="g6-btn danger" onClick={() => run(confirm)}>Yes, {confirm} them</button>
+          <button type="button" className="g6-btn" onClick={() => setConfirm(null)}>Cancel</button></div>
+      : <div className="g6-clear-actions">
+          <button type="button" className="g6-btn primary" disabled={!items.length} onClick={() => setConfirm('sell')}>Sell {items.length} · <UiIcon name="gold" />{abbreviate(gold)}</button>
+          <button type="button" className="g6-btn" disabled={!items.length || !smith} onClick={() => setConfirm('salvage')}>{smith ? <>Salvage {items.length} · <i className="g6-glyph g6-bone" aria-hidden="true" />{abbreviate(bones)}</> : `Salvage opens at rank ${UNLOCKS.blacksmith}`}</button>
+        </div>}
+  </section>;
+}
+
 function Inventory({ company, worn, onPick }: { company: CompanyState; worn: Map<string, MonsterInstance>; onPick: (uid: string) => void }) {
   const [slot, setSlot] = useState<SlotFilter>('all');
   const [sort, setSort] = useState<SortKey>('rarity');
@@ -265,8 +299,13 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
 }) {
   const [tab, setTab] = useState<GearTab>(initialTab);
   const [selected, setSelected] = useState<string | null>(initialItem);
+  const [auditing, setAuditing] = useState<string | null>(null);
   const [reveal, setReveal] = useState<{ chest: ChestId; items: ItemInstance[] } | null>(null);
   const pending = useRef<{ chest: ChestId; opened: number; before: Set<string> } | null>(null);
+  // Playtest audit: a double-tap still bought two chests (the first purchase settled between the taps), so the
+  // Treasury stays busy until the reveal is closed; a purchase that never lands releases it after a moment.
+  const busy = useRef(false);
+  const closeReveal = () => { busy.current = false; setReveal(null); };
   const worn = useMemo(() => wearers(company), [company]);
   const item = company.inventory.find(i => i.uid === selected) ?? null;
 
@@ -295,9 +334,12 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
     onNotice(`${merges.length} merge${merges.length === 1 ? '' : 's'}: ${mergeSummary(merges)}.`);
   };
   const open = (id: ChestId) => {
-    if (pending.current) return; // review M6: a double-tap must not buy two chests
-    pending.current = { chest: id, opened: company.chestsOpened ?? 0, before: new Set(company.inventory.map(i => i.uid)) };
+    if (pending.current || busy.current || reveal) return; // review M6: a double-tap must not buy two chests
+    busy.current = true;
+    const mark = { chest: id, opened: company.chestsOpened ?? 0, before: new Set(company.inventory.map(i => i.uid)) };
+    pending.current = mark;
     act(c => openChest(c, id).company, 'coin');
+    window.setTimeout(() => { if (pending.current === mark) { pending.current = null; busy.current = false; } }, 1500);
   };
   const tabs: { id: GearTab; label: string }[] = [{ id: 'inventory', label: 'Inventory' }, { id: 'forge', label: 'Forge' }, { id: 'treasury', label: 'Treasury' }];
 
@@ -319,12 +361,18 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
     <nav className="g6-tabs" role="tablist" aria-label="Gear sections">{tabs.map(t => <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className="g6-tab" onClick={() => setTab(t.id)}>
       {t.label}{t.id === 'forge' && !smithOpen(company) && <LockGlyph />}
     </button>)}</nav>
+    {company.audit && !auditing && <button type="button" className="v6-handbook-row" onClick={() => setAuditing(company.audit!.item)}><span className="v6-label">Audit in progress</span><b>Floor {company.audit.floor} · tap to continue</b></button>}
+    {tab === 'inventory' && <ClearOut company={company} act={act} onNotice={onNotice} />}
     {tab === 'inventory' && <Inventory company={company} worn={worn} onPick={setSelected} />}
     {tab === 'forge' && <Forge company={company} worn={worn} act={act} onPick={setSelected} />}
+    {tab === 'treasury' && <HiringContractCard company={company} act={act} />}
     {tab === 'treasury' && <Treasury company={company} onOpen={open} />}
     <Drawer open={!!item} onClose={() => setSelected(null)} title={item ? 'Item file' : ''}>
-      {item && <ItemDrawer company={company} item={item} owner={worn.get(item.uid)} act={act} onClose={() => setSelected(null)} />}
+      {item && <ItemDrawer company={company} item={item} owner={worn.get(item.uid)} act={act} onClose={() => setSelected(null)} onAudit={uid => { setSelected(null); setAuditing(uid); }} />}
     </Drawer>
-    {reveal && <ChestReveal chest={reveal.chest} items={reveal.items} onEquip={() => { equipBest(); setReveal(null); }} onClose={() => setReveal(null)} />}
+    <Drawer open={!!auditing || !!company.audit} onClose={() => setAuditing(null)} title="Internal audit" wide>
+      {(auditing || company.audit) && <AuditView company={company} act={act} itemUid={company.audit?.item ?? auditing ?? undefined} onClose={() => setAuditing(null)} />}
+    </Drawer>
+    {reveal && <ChestReveal chest={reveal.chest} items={reveal.items} onEquip={() => { equipBest(); closeReveal(); }} onClose={closeReveal} />}
   </div>;
 }

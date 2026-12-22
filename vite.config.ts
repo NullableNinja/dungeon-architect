@@ -1,2 +1,3 @@
 import { defineConfig } from 'vite';
-export default defineConfig({ base: './' });
+import { configDefaults } from 'vitest/config';
+export default defineConfig({ base: './', test: { exclude: [...configDefaults.exclude, '.claude/**'] } });

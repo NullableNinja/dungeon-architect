@@ -1,6 +1,8 @@
 import type { CSSProperties } from 'react';
 import { Sprite } from './art';
-import type { BossGate, ClassId, MonsterId, SkillId, StatusId, ThemeId, TileId, TrapId } from '../engine/types';
+import type { BossGate, ClassId, DivisionTileId, MonsterId, SkillId, StatusId, ThemeId, TileId, TrapId } from '../engine/types';
+import { DIVISION_TILE_IDS } from '../engine/types'; // v0.7b divisions
+import './v07b.css'; // v0.7b divisions: CSS tile icons
 import { STAFF } from '../engine/monsterLooks';
 import { FX } from '../engine/fx';
 
@@ -17,11 +19,13 @@ export type Pose = 'idle' | 'action';
 export type BoardIconId = TileId | 'mini' | 'mid' | 'final' | 'die' | 'alarm' | 'sack';
 
 /** Row-major cell order of art-source/v05/icons/board.webp. */
-const BOARD_CELL: Record<BoardIconId, number> = {
+/** v0.7b divisions: the division tiles have no cell on the HQ sheet; they draw as CSS icons (DivisionTileIcon). */
+type SheetIconId = Exclude<BoardIconId, DivisionTileId>;
+const BOARD_CELL: Record<SheetIconId, number> = {
   start: 0, minion_room: 1, trap: 2, vault: 3, campfire: 4, shrine: 5, build: 6, card_shrine: 7, memo: 8, corridor: 9,
   mini: 10, mid: 11, final: 12, die: 13, alarm: 14, sack: 15,
 };
-const BOARD_EMOJI: Record<BoardIconId, string> = {
+const BOARD_EMOJI: Record<SheetIconId, string> = {
   start: '🚪', minion_room: '🛡️', trap: '⚠️', vault: '💰', campfire: '🔥', shrine: '⛩️', build: '🔨', card_shrine: '🃏', memo: '✉️', corridor: '▫️',
   mini: '👹', mid: '👺', final: '💀', die: '🎲', alarm: '🔔', sack: '💰',
 };
@@ -47,7 +51,7 @@ export const heroVariantUrl = (look: string): string | undefined => fileUrl('adv
 export const fxUrl = (id: string): string | undefined => fileUrl('fx', id);
 export const effectUrl = (skill: SkillId): string | undefined => fileUrl('effects', skill);
 export const boardIconUrl = (id: BoardIconId): string | undefined =>
-  BOARD_CELL[id] === undefined ? undefined : fileUrl('icons', `board-${BOARD_CELL[id]}`);
+  (BOARD_CELL as Partial<Record<BoardIconId, number>>)[id] === undefined ? undefined : fileUrl('icons', `board-${BOARD_CELL[id as SheetIconId]}`);
 export const trapIconUrl = (trap: TrapId): string | undefined =>
   TRAP_CELL[trap] === undefined ? undefined : fileUrl('icons', `traps-${TRAP_CELL[trap]}`);
 export const statusIconUrl = (status: StatusId): string | undefined =>
@@ -160,7 +164,15 @@ export function EffectSprite({ skill, className = '', style }: { skill: SkillId;
   return <Icon url={effectUrl(skill)} fallback={SKILL_EMOJI[skill] ?? '✨'} name={skill} kind="effect" className={className} style={style} />;
 }
 export function BoardTileIcon({ id, className = '', style }: { id: BoardIconId; className?: string; style?: CSSProperties }) {
-  return <Icon url={boardIconUrl(id)} fallback={BOARD_EMOJI[id] ?? '▫️'} name={id} kind="tile" className={className} style={style} />;
+  if ((DIVISION_TILE_IDS as readonly string[]).includes(id)) return <DivisionTileIcon id={id as DivisionTileId} className={className} style={style} />; // v0.7b divisions
+  return <Icon url={boardIconUrl(id)} fallback={BOARD_EMOJI[id as SheetIconId] ?? '▫️'} name={id} kind="tile" className={className} style={style} />;
+}
+/**
+ * v0.7b divisions: CSS-drawn board icon for a division tile (no art yet, no emoji). Same box as the sheet icons;
+ * the drawing comes from v07b.css by `data-tile`.
+ */
+export function DivisionTileIcon({ id, className = '', style }: { id: DivisionTileId; className?: string; style?: CSSProperties }) {
+  return <span className={`v5-icon v5-icon-fallback v5-icon-tile v7b-tile-icon ${className}`} data-tile={id} role="img" aria-label={label(id)} title={label(id)} style={style}><i aria-hidden="true" /></span>;
 }
 export function TrapIcon({ trap, className = '', style }: { trap: TrapId; className?: string; style?: CSSProperties }) {
   return <Icon url={trapIconUrl(trap)} fallback={TRAP_EMOJI[trap] ?? '⚠️'} name={trap} kind="trap" className={className} style={style} />;

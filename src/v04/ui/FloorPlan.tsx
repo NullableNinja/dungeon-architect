@@ -15,12 +15,21 @@ const GATE_INDEX: Record<BossGate, number> = { mini: 0, mid: 1, final: 2 };
  * screen (manage the dungeon) and the raid (party token, reachable tiles, forks). Any tile or boss room can be made
  * tappable for management.
  */
-export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true }: {
+export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail }: {
   company: CompanyState; d: DungeonState;
   token?: { at: number; look: string; classId: ClassId; count: number; hopping?: boolean };
   reach?: Map<number, number>; forkOptions?: number[]; onChoose?: (n: number) => void;
   onTile?: (target: { tile: number }) => void; onBossRoom?: (gate: BossGate) => void;
   monsterHp?: Record<string, number>; gatesDone?: number; follow?: boolean;
+  /** v0.6.1: a tile the player is being offered (build pick) — highlighted, and the camera pans to it. */
+  spotlight?: number | null;
+  /** v0.6.1: a tile that was just built or levelled — flips, shimmers, confetti and a stamp. */
+  promoted?: { tile: number; label: string; key: number } | null;
+  /**
+   * Playtest audit: the home plan scrolls instead of following a party, with this much room (px) below the plan so its
+   * last row clears the OPEN FOR RAIDS button. Without it the lower rooms were unreachable on phones.
+   */
+  scrollTail?: number;
 }) {
   const layout = layoutOf(d);
   const viewport = useRef<HTMLDivElement>(null);
@@ -36,13 +45,15 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
   const W = Math.max(280, view.w), H = W * BOARD_ASPECT;
   const at = (i: number) => { const p = layout.pos[i] ?? layout.pos[0]!; return { x: p.x * W, y: p.y * W }; };
   const focus = token ? at(token.at) : { x: W / 2, y: H / 2 };
+  const lookAt = spotlight != null ? at(spotlight) : promoted ? at(promoted.tile) : focus;
   // Camera: follow the party (or centre the room), clamped to the plan.
-  const camY = follow ? Math.min(0, Math.max(view.h - H, view.h / 2 - focus.y)) : 0;
+  const camY = follow ? Math.min(0, Math.max(view.h - H - (spotlight != null ? view.h * 0.6 : 0), (spotlight != null ? view.h * 0.28 : view.h / 2) - lookAt.y)) : 0;
   const bg = boardBackgroundUrl(d.theme);
   const ys = layout.chords.map(c => c.y * W).sort((a, b) => a - b);
   const bands = ys.length === 2 ? [[0.11 * W, ys[0]!], [ys[0]!, ys[1]!], [ys[1]!, H - 0.11 * W]] : [[0, H / 3], [H / 3, (2 * H) / 3], [(2 * H) / 3, H]];
   const rooms: { gate: BossGate; band: number[] }[] = [{ gate: 'final', band: bands[0]! }, { gate: 'mid', band: bands[1]! }, { gate: 'mini', band: bands[2]! }];
-  return <div className="v5-board-viewport" ref={viewport}>
+  return <div className={`v5-board-viewport ${scrollTail !== undefined ? 'v61-scroll' : ''}`} ref={viewport}>
+    {scrollTail !== undefined && <div className="v61-scroll-spacer" aria-hidden="true" style={{ height: H + scrollTail }} />}
     <div className="v5-board v5-plan" style={{ width: W, height: H, transform: `translateY(${camY}px)` } as CSSProperties}>
       {bg ? <img className="v5-plan-bg" src={bg} alt="" aria-hidden="true" draggable={false} /> : <div className="v5-plan-bg v5-plan-fallback" />}
       {rooms.map(({ gate, band }) => {
@@ -54,7 +65,7 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
           className={`v5-plan-room ${done ? 'done' : ''} ${next ? 'next' : ''} ${onBossRoom ? 'tappable' : ''}`} style={{ left: W * 0.24, width: W * 0.52, top: (band[0]! + band[1]!) / 2 - W * 0.14, height: W * 0.28 }}>
           {url && <img src={url} alt="" aria-hidden="true" draggable={false} />}
           <span><b>{CONTENT05.board.bosses[gate]}</b>
-            <small>{GATE_LABEL[gate]} · {staff.length ? '' : 'unstaffed'}{done ? ' · cleared' : next ? ' · next' : ''}</small>
+            <small>{GATE_LABEL[gate]} · {staff.length ? `${staff.length} on duty` : 'unstaffed'}{done ? ' · cleared' : next ? ' · next' : ''}</small>
             <i className="v6-room-crew">{staff.map(uid => { const m = company.monsters.find(x => x.uid === uid); return m ? <MonsterSprite key={uid} look={m.look} type={m.type} className={(monsterHp[uid] ?? 1) <= 0 ? 'down' : ''} /> : null; })}</i>
           </span>
         </Tag>;
@@ -72,8 +83,9 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
         const label = tile.kind === 'trap' ? trapText(tile.trap ?? 'spikes').name : tileText(tile.kind).name;
         const click = fork ? () => onChoose?.(i) : manageable ? () => onTile!({ tile: i }) : undefined;
         const Tag = click ? 'button' : 'div';
-        return <Tag key={i} {...(click ? { type: 'button' as const, onClick: click, 'aria-label': fork ? `Send them this way: ${label}` : `Manage ${label}` } : { title: label })}
-          className={`v5-node v5-tile-${tile.kind} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''}`}
+        return <Tag {...(click ? { type: 'button' as const, onClick: click, 'aria-label': fork ? `Send them this way: ${label}` : `Manage ${label}` } : { title: label })}
+          className={`v5-node v5-tile-${tile.kind} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''}`}
+          key={promoted?.tile === i ? `p${promoted.key}` : i}
           style={{ left: p.x - NODE / 2, top: p.y - NODE / 2, width: NODE, height: NODE }}>
           {tile.kind === 'trap' ? <TrapIcon trap={tile.trap ?? 'spikes'} /> : <BoardTileIcon id={tile.kind} />}
           {(tile.kind === 'trap' || tile.kind === 'minion_room') && tile.level > 1 && <span className="v5-tile-level">{tile.level}</span>}
@@ -81,6 +93,10 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
           {step && <span className="v5-tile-step">{step}</span>}
         </Tag>;
       })}
+      {promoted && (() => { const p = at(promoted.tile); const shift = Math.max(72 - p.x, Math.min(0, W - 72 - p.x)); return <div key={promoted.key} className="v61-promo" style={{ left: p.x, top: p.y, '--shift': `${shift}px` } as CSSProperties} aria-live="polite">
+        {Array.from({ length: 18 }, (_, k) => <i key={k} style={{ '--a': `${k * 20}deg`, '--d': `${40 + (k % 3) * 18}px`, '--c': ['var(--gold6)', 'var(--hot)', 'var(--crimson)', '#fff3c4'][k % 4] } as CSSProperties} />)}
+        <b>{promoted.label}</b>
+      </div>; })()}
       {token && <div className={`v5-token ${token.hopping ? 'hop' : ''}`} style={{ transform: `translate(${focus.x - 29}px, ${focus.y - 46}px)` }}>
         <CharacterSprite look={token.look} classId={token.classId} pose="idle" />
         <span className="v5-token-count">{token.count}</span>
