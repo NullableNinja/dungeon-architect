@@ -1,0 +1,480 @@
+{
+  "schemaVersion": 1,
+  "library": "trap-library",
+  "purpose": "Board trap upgrades and separate trigger overlays for the six existing trap IDs. Adds art only.",
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "facing": "n/a",
+  "sheets": [
+    {
+      "id": "traps_levels_01",
+      "file": "traps_levels_01.webp",
+      "batch": 1,
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 24
+    }
+  ],
+  "entries": [
+    {
+      "id": "trap_spikes_lv1",
+      "name": "Surprise Floor Spikes",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "spikes",
+      "look": "lv1",
+      "minLevel": 1,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trap_spikes_lv10",
+      "name": "Surprise Floor Spikes",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "spikes",
+      "look": "lv10",
+      "minLevel": 10,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trap_spikes_lv25",
+      "name": "Surprise Floor Spikes",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "spikes",
+      "look": "lv25",
+      "minLevel": 25,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trap_spikes_triggered",
+      "name": "Surprise Floor Spikes",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "spikes",
+      "look": "triggered",
+      "minLevel": 1,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trap_fire_jet_lv1",
+      "name": "Emergency Fire Jet",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "fire_jet",
+      "look": "lv1",
+      "minLevel": 1,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trap_fire_jet_lv10",
+      "name": "Emergency Fire Jet",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "fire_jet",
+      "look": "lv10",
+      "minLevel": 10,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trap_fire_jet_lv25",
+      "name": "Emergency Fire Jet",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "fire_jet",
+      "look": "lv25",
+      "minLevel": 25,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trap_fire_jet_triggered",
+      "name": "Emergency Fire Jet",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "fire_jet",
+      "look": "triggered",
+      "minLevel": 1,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trap_ice_floor_lv1",
+      "name": "Unmarked Ice Floor",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "ice_floor",
+      "look": "lv1",
+      "minLevel": 1,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trap_ice_floor_lv10",
+      "name": "Unmarked Ice Floor",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "ice_floor",
+      "look": "lv10",
+      "minLevel": 10,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trap_ice_floor_lv25",
+      "name": "Unmarked Ice Floor",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "ice_floor",
+      "look": "lv25",
+      "minLevel": 25,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trap_ice_floor_triggered",
+      "name": "Unmarked Ice Floor",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "ice_floor",
+      "look": "triggered",
+      "minLevel": 1,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trap_lightning_rod_lv1",
+      "name": "Unpaid Lightning Rod",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "lightning_rod",
+      "look": "lv1",
+      "minLevel": 1,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trap_lightning_rod_lv10",
+      "name": "Unpaid Lightning Rod",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "lightning_rod",
+      "look": "lv10",
+      "minLevel": 10,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trap_lightning_rod_lv25",
+      "name": "Unpaid Lightning Rod",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "lightning_rod",
+      "look": "lv25",
+      "minLevel": 25,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trap_lightning_rod_triggered",
+      "name": "Unpaid Lightning Rod",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "lightning_rod",
+      "look": "triggered",
+      "minLevel": 1,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trap_poison_gas_lv1",
+      "name": "Questionable Air Vent",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "poison_gas",
+      "look": "lv1",
+      "minLevel": 1,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trap_poison_gas_lv10",
+      "name": "Questionable Air Vent",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "poison_gas",
+      "look": "lv10",
+      "minLevel": 10,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trap_poison_gas_lv25",
+      "name": "Questionable Air Vent",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "poison_gas",
+      "look": "lv25",
+      "minLevel": 25,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trap_poison_gas_triggered",
+      "name": "Questionable Air Vent",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "poison_gas",
+      "look": "triggered",
+      "minLevel": 1,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trap_net_lv1",
+      "name": "Networking Trap",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "net",
+      "look": "lv1",
+      "minLevel": 1,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trap_net_lv10",
+      "name": "Networking Trap",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "net",
+      "look": "lv10",
+      "minLevel": 10,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trap_net_lv25",
+      "name": "Networking Trap",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "net",
+      "look": "lv25",
+      "minLevel": 25,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trap_net_triggered",
+      "name": "Networking Trap",
+      "sheetId": "traps_levels_01",
+      "tier": "approved-upcoming",
+      "trapId": "net",
+      "look": "triggered",
+      "minLevel": 1,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    }
+  ]
+}

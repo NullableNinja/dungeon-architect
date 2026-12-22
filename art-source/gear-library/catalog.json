@@ -1,0 +1,1874 @@
+[
+  {
+    "id": "weapon_sword_wood_01",
+    "name": "Reclaimed Oak Blade",
+    "slot": "weapon",
+    "family": "sword_wood",
+    "statProfile": "ATK",
+    "description": "Oak training sword cut from an obsolete desk.",
+    "flavor": "Still smells faintly of coffee.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 0
+    }
+  },
+  {
+    "id": "weapon_sword_steel_01",
+    "name": "Probationary Longsword",
+    "slot": "weapon",
+    "family": "sword_steel",
+    "statProfile": "ATK",
+    "description": "Plain iron longsword with a practical guard.",
+    "flavor": "Passes inspection on a technicality.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 1
+    }
+  },
+  {
+    "id": "weapon_axe_01",
+    "name": "Firewood Requisition",
+    "slot": "weapon",
+    "family": "axe",
+    "statProfile": "ATK",
+    "description": "Short iron axe suited to chopping wood or budgets.",
+    "flavor": "Procurement approved one tree.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 2
+    }
+  },
+  {
+    "id": "weapon_mace_01",
+    "name": "Meeting Adjournment",
+    "slot": "weapon",
+    "family": "mace",
+    "statProfile": "ATK",
+    "description": "A sturdy wood club reinforced with iron studs.",
+    "flavor": "Anyone got any other business?",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 3
+    }
+  },
+  {
+    "id": "weapon_hammer_01",
+    "name": "The Work Order",
+    "slot": "weapon",
+    "family": "hammer",
+    "statProfile": "CRITDMG",
+    "description": "A plain workshop hammer with a square steel head.",
+    "flavor": "Submit one form per dent.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 4
+    }
+  },
+  {
+    "id": "weapon_dagger_01",
+    "name": "Fine Print Shiv",
+    "slot": "weapon",
+    "family": "dagger",
+    "statProfile": "SPD",
+    "description": "A short utility dagger with a wooden grip.",
+    "flavor": "Please read the sharp bits.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 5
+    }
+  },
+  {
+    "id": "weapon_spear_01",
+    "name": "Point of Clarification",
+    "slot": "weapon",
+    "family": "spear",
+    "statProfile": "CRIT",
+    "description": "An iron spear on a straight wooden shaft.",
+    "flavor": "For when explanations need a point.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 6
+    }
+  },
+  {
+    "id": "weapon_stationery_01",
+    "name": "Pencil of Censure",
+    "slot": "weapon",
+    "family": "stationery",
+    "statProfile": "CRIT",
+    "description": "An oversized pencil with a rather formidable point.",
+    "flavor": "Erases mistakes, not evidence.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 7
+    }
+  },
+  {
+    "id": "weapon_bow_01",
+    "name": "Deadline Shortbow",
+    "slot": "weapon",
+    "family": "bow",
+    "statProfile": "ATK_SPD",
+    "description": "A simple wooden bow with a taut string.",
+    "flavor": "Excellent at reaching distant deadlines.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 8
+    }
+  },
+  {
+    "id": "weapon_crossbow_01",
+    "name": "The Inbox Clearing",
+    "slot": "weapon",
+    "family": "crossbow",
+    "statProfile": "ATK_SPD",
+    "description": "A basic carved wooden crossbow.",
+    "flavor": "No need to reply all.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 9
+    }
+  },
+  {
+    "id": "weapon_staff_01",
+    "name": "Branch Supervisor",
+    "slot": "weapon",
+    "family": "staff",
+    "statProfile": "MAG",
+    "description": "A knotted wooden staff for practical casting.",
+    "flavor": "The branch was promoted.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 10
+    }
+  },
+  {
+    "id": "weapon_wand_01",
+    "name": "Wand of Pending Review",
+    "slot": "weapon",
+    "family": "wand",
+    "statProfile": "MAG",
+    "description": "A carved wooden wand with a brass tip.",
+    "flavor": "Your spell is awaiting approval.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 11
+    }
+  },
+  {
+    "id": "weapon_scepter_01",
+    "name": "Deputy Baton",
+    "slot": "weapon",
+    "family": "scepter",
+    "statProfile": "MAG_RES",
+    "description": "A modest brass sceptre for minor arcane authority.",
+    "flavor": "Mostly ceremonial. Mostly.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 12
+    }
+  },
+  {
+    "id": "weapon_whip_01",
+    "name": "Leather Warning",
+    "slot": "weapon",
+    "family": "whip",
+    "statProfile": "DODGE",
+    "description": "A coil of sturdy leather whip.",
+    "flavor": "First warning was verbal.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 13
+    }
+  },
+  {
+    "id": "weapon_fist_01",
+    "name": "Dispute Resolution Mitts",
+    "slot": "weapon",
+    "family": "fist",
+    "statProfile": "ATK",
+    "description": "Padded punching gloves stitched from brown leather.",
+    "flavor": "Please settle this amicably.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 14
+    }
+  },
+  {
+    "id": "weapon_kitchen_01",
+    "name": "Overtime Dinner Fork",
+    "slot": "weapon",
+    "family": "kitchen",
+    "statProfile": "CRITDMG",
+    "description": "An oversized steel dinner fork with a plain handle.",
+    "flavor": "Meal break is now a combat action.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 15
+    }
+  },
+  {
+    "id": "weapon_sword_wood_02",
+    "name": "Ashwood Job Aid",
+    "slot": "weapon",
+    "family": "sword_wood",
+    "statProfile": "ATK",
+    "description": "An ash sword bound with a polished brass guard.",
+    "flavor": "Instruction manual sold separately.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 0
+    }
+  },
+  {
+    "id": "weapon_sword_steel_02",
+    "name": "Sabre of Severance",
+    "slot": "weapon",
+    "family": "sword_steel",
+    "statProfile": "ATK",
+    "description": "A tempered curved blade with an ornate guard.",
+    "flavor": "Your exit interview just got interesting.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 1
+    }
+  },
+  {
+    "id": "weapon_axe_02",
+    "name": "Budget Crescent",
+    "slot": "weapon",
+    "family": "axe",
+    "statProfile": "ATK",
+    "description": "A broad crescent axe with bronze detailing.",
+    "flavor": "Cuts discretionary spending.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 2
+    }
+  },
+  {
+    "id": "weapon_mace_02",
+    "name": "Consensus Breaker",
+    "slot": "weapon",
+    "family": "mace",
+    "statProfile": "ATK",
+    "description": "A spiked steel mace on an elaborate handle.",
+    "flavor": "Unanimous agreement optional.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 3
+    }
+  },
+  {
+    "id": "weapon_hammer_02",
+    "name": "Smith's Red Stamp",
+    "slot": "weapon",
+    "family": "hammer",
+    "statProfile": "CRITDMG",
+    "description": "A reinforced workshop hammer with brass plates.",
+    "flavor": "Approved with extreme prejudice.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 4
+    }
+  },
+  {
+    "id": "weapon_dagger_02",
+    "name": "Annex A",
+    "slot": "weapon",
+    "family": "dagger",
+    "statProfile": "SPD",
+    "description": "A curved brass dagger with a decorative grip.",
+    "flavor": "The other annexes were classified.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 5
+    }
+  },
+  {
+    "id": "weapon_spear_02",
+    "name": "Point of No Return",
+    "slot": "weapon",
+    "family": "spear",
+    "statProfile": "CRIT",
+    "description": "A barbed steel spear with a sturdy decorated shaft.",
+    "flavor": "Please route questions to nobody.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 6
+    }
+  },
+  {
+    "id": "weapon_stationery_02",
+    "name": "Stapler of Finality",
+    "slot": "weapon",
+    "family": "stationery",
+    "statProfile": "CRIT",
+    "description": "A brass desktop stapler of unreasonable heft.",
+    "flavor": "Staples the whole incident report.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 7
+    }
+  },
+  {
+    "id": "weapon_bow_02",
+    "name": "Overdue Recurve",
+    "slot": "weapon",
+    "family": "bow",
+    "statProfile": "ATK_SPD",
+    "description": "A laminated recurve bow in brass and wood.",
+    "flavor": "Late fees travel fast.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 8
+    }
+  },
+  {
+    "id": "weapon_crossbow_02",
+    "name": "Paper Trail Crossbow",
+    "slot": "weapon",
+    "family": "crossbow",
+    "statProfile": "ATK_SPD",
+    "description": "A reinforced steel and wood crossbow.",
+    "flavor": "Clears a queue without documentation.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 9
+    }
+  },
+  {
+    "id": "weapon_staff_02",
+    "name": "Scroll of Escalation",
+    "slot": "weapon",
+    "family": "staff",
+    "statProfile": "MAG",
+    "description": "An ash staff topped with a bound parchment scroll.",
+    "flavor": "Escalate until someone responds.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 10
+    }
+  },
+  {
+    "id": "weapon_wand_02",
+    "name": "Audit Prism",
+    "slot": "weapon",
+    "family": "wand",
+    "statProfile": "MAG",
+    "description": "A polished wand capped with a faceted crystal.",
+    "flavor": "Findings may be refracted.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 11
+    }
+  },
+  {
+    "id": "weapon_scepter_02",
+    "name": "Acting Director",
+    "slot": "weapon",
+    "family": "scepter",
+    "statProfile": "MAG_RES",
+    "description": "A heraldic art-deco brass sceptre.",
+    "flavor": "The title is temporary. The ego is not.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 12
+    }
+  },
+  {
+    "id": "weapon_whip_02",
+    "name": "Performance Lash",
+    "slot": "weapon",
+    "family": "whip",
+    "statProfile": "DODGE",
+    "description": "A braided leather whip with a reinforced grip.",
+    "flavor": "Constructive feedback, allegedly.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 13
+    }
+  },
+  {
+    "id": "weapon_fist_02",
+    "name": "Brass Negotiators",
+    "slot": "weapon",
+    "family": "fist",
+    "statProfile": "ATK",
+    "description": "A pair of gauntlets with reinforced brass knuckles.",
+    "flavor": "Excellent at breaking deadlocks.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 14
+    }
+  },
+  {
+    "id": "weapon_kitchen_02",
+    "name": "Slice of the Bonus",
+    "slot": "weapon",
+    "family": "kitchen",
+    "statProfile": "CRITDMG",
+    "description": "A polished steel pie server with a carved handle.",
+    "flavor": "Management already took the big slice.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 15
+    }
+  },
+  {
+    "id": "weapon_sword_wood_03",
+    "name": "Ebony Deskcalibur",
+    "slot": "weapon",
+    "family": "sword_wood",
+    "statProfile": "ATK",
+    "description": "A grand ebony practice greatsword with brass fittings.",
+    "flavor": "Expensed as a standing desk accessory.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 0
+    }
+  },
+  {
+    "id": "weapon_sword_steel_03",
+    "name": "Executive Greatsword",
+    "slot": "weapon",
+    "family": "sword_steel",
+    "statProfile": "ATK",
+    "description": "An ornate steel greatsword with layered brass guard.",
+    "flavor": "Cuts through any chain of command.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 1
+    }
+  },
+  {
+    "id": "weapon_axe_03",
+    "name": "Double Entry Axe",
+    "slot": "weapon",
+    "family": "axe",
+    "statProfile": "ATK",
+    "description": "A double-bladed axe decorated with bronze fittings.",
+    "flavor": "Accounting insists on two sides.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 2
+    }
+  },
+  {
+    "id": "weapon_mace_03",
+    "name": "Mace of the Minutes",
+    "slot": "weapon",
+    "family": "mace",
+    "statProfile": "ATK",
+    "description": "A flanged steel mace with elaborate metalwork.",
+    "flavor": "Every motion has been recorded.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 3
+    }
+  },
+  {
+    "id": "weapon_hammer_03",
+    "name": "Hammer of Unanimity",
+    "slot": "weapon",
+    "family": "hammer",
+    "statProfile": "CRITDMG",
+    "description": "A heavy double-faced warhammer in burnished metal.",
+    "flavor": "All votes are now in.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 4
+    }
+  },
+  {
+    "id": "weapon_dagger_03",
+    "name": "Stiletto of Exceptions",
+    "slot": "weapon",
+    "family": "dagger",
+    "statProfile": "SPD",
+    "description": "A ceremonial pointed stiletto with a carved gold guard.",
+    "flavor": "Policy exceptions are painful.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 5
+    }
+  },
+  {
+    "id": "weapon_spear_03",
+    "name": "Triple Bottom Line",
+    "slot": "weapon",
+    "family": "spear",
+    "statProfile": "CRIT",
+    "description": "An ornate trident with three steel points.",
+    "flavor": "Three targets. One quarterly report.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 6
+    }
+  },
+  {
+    "id": "weapon_stationery_03",
+    "name": "Ruler of Appraisals",
+    "slot": "weapon",
+    "family": "stationery",
+    "statProfile": "CRIT",
+    "description": "A grand brass ruler sharpened into an improbable blade.",
+    "flavor": "Measures success in inches.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 7
+    }
+  },
+  {
+    "id": "weapon_bow_03",
+    "name": "Compound Interest",
+    "slot": "weapon",
+    "family": "bow",
+    "statProfile": "ATK_SPD",
+    "description": "A complex compound bow with ornate pulley hardware.",
+    "flavor": "Growth is aggressively accelerated.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 8
+    }
+  },
+  {
+    "id": "weapon_crossbow_03",
+    "name": "Crossbow of Red Tape",
+    "slot": "weapon",
+    "family": "crossbow",
+    "statProfile": "ATK_SPD",
+    "description": "A heavy mechanical crossbow with elaborate brass fittings.",
+    "flavor": "Several approvals were bypassed.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 9
+    }
+  },
+  {
+    "id": "weapon_staff_03",
+    "name": "Astrolabe of Deadlines",
+    "slot": "weapon",
+    "family": "staff",
+    "statProfile": "MAG",
+    "description": "An arcane staff crowned by an intricate brass astrolabe.",
+    "flavor": "The planets refuse to synchronize calendars.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 10
+    }
+  },
+  {
+    "id": "weapon_wand_03",
+    "name": "Quill of Arcane Policy",
+    "slot": "weapon",
+    "family": "wand",
+    "statProfile": "MAG",
+    "description": "A quill-like wand with ornate golden paper feathers.",
+    "flavor": "The policy edits itself.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 11
+    }
+  },
+  {
+    "id": "weapon_scepter_03",
+    "name": "Sceptre of the Board",
+    "slot": "weapon",
+    "family": "scepter",
+    "statProfile": "MAG_RES",
+    "description": "A regal crowned sceptre in gold and deep red.",
+    "flavor": "Includes a reserved parking spot.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 12
+    }
+  },
+  {
+    "id": "weapon_whip_03",
+    "name": "Chain of Command",
+    "slot": "weapon",
+    "family": "whip",
+    "statProfile": "DODGE",
+    "description": "A segmented brass chain whip with reinforced handle.",
+    "flavor": "Finally, a useful org chart.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 13
+    }
+  },
+  {
+    "id": "weapon_fist_03",
+    "name": "Hostile Acquisition",
+    "slot": "weapon",
+    "family": "fist",
+    "statProfile": "ATK",
+    "description": "A pair of ornate steel-plated combat gauntlets.",
+    "flavor": "The merger was not voluntary.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 14
+    }
+  },
+  {
+    "id": "weapon_kitchen_03",
+    "name": "Cleaver of Catering",
+    "slot": "weapon",
+    "family": "kitchen",
+    "statProfile": "CRITDMG",
+    "description": "A ceremonial cleaver with an etched broad blade.",
+    "flavor": "The buffet shall not be divided fairly.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 15
+    }
+  },
+  {
+    "id": "armor_helm_01",
+    "name": "Helmet of Attendance",
+    "slot": "armor",
+    "family": "helm",
+    "statProfile": "DEF",
+    "description": "Plain iron open helmet.",
+    "flavor": "Wearing it counts as showing up.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 0
+    }
+  },
+  {
+    "id": "armor_hat_01",
+    "name": "Hat of Best Effort",
+    "slot": "armor",
+    "family": "hat",
+    "statProfile": "RES",
+    "description": "A plain pointed brown work hat.",
+    "flavor": "No overtime implied.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 1
+    }
+  },
+  {
+    "id": "armor_hood_01",
+    "name": "Hood of Anonymity",
+    "slot": "armor",
+    "family": "hood",
+    "statProfile": "DODGE",
+    "description": "A simple cloth hood.",
+    "flavor": "Ideal for meetings you weren't invited to.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 2
+    }
+  },
+  {
+    "id": "armor_vest_01",
+    "name": "Vest of Small Claims",
+    "slot": "armor",
+    "family": "vest",
+    "statProfile": "HP",
+    "description": "A padded linen vest.",
+    "flavor": "Covers all minor workplace mishaps.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 3
+    }
+  },
+  {
+    "id": "armor_coat_01",
+    "name": "Coat of Clocking Out",
+    "slot": "armor",
+    "family": "coat",
+    "statProfile": "HP_DEF",
+    "description": "A plain brown work coat.",
+    "flavor": "Not legal grounds for leaving early.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 4
+    }
+  },
+  {
+    "id": "armor_robe_01",
+    "name": "Robe of Minor Meetings",
+    "slot": "armor",
+    "family": "robe",
+    "statProfile": "MAG_RES",
+    "description": "A plain plum robe.",
+    "flavor": "Wizard dress code, section four.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 5
+    }
+  },
+  {
+    "id": "armor_cardigan_01",
+    "name": "Cardigan of Comfort",
+    "slot": "armor",
+    "family": "cardigan",
+    "statProfile": "RES",
+    "description": "A soft knitted cardigan.",
+    "flavor": "Unofficial office thermostat solution.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 6
+    }
+  },
+  {
+    "id": "armor_plate_01",
+    "name": "Breastplate of Standards",
+    "slot": "armor",
+    "family": "plate",
+    "statProfile": "DEF",
+    "description": "A plain iron breastplate.",
+    "flavor": "Meets the absolute minimum.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 7
+    }
+  },
+  {
+    "id": "armor_cloak_01",
+    "name": "Cloak of Half Measures",
+    "slot": "armor",
+    "family": "cloak",
+    "statProfile": "DODGE",
+    "description": "A plain short cloak.",
+    "flavor": "Covers about half the problem.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 8
+    }
+  },
+  {
+    "id": "armor_boots_01",
+    "name": "Boots of Being There",
+    "slot": "armor",
+    "family": "boots",
+    "statProfile": "SPD",
+    "description": "A pair of plain leather boots.",
+    "flavor": "Presence detected.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 9
+    }
+  },
+  {
+    "id": "armor_gauntlets_01",
+    "name": "Gloves of Handling",
+    "slot": "armor",
+    "family": "gauntlets",
+    "statProfile": "ATK",
+    "description": "A pair of plain leather gloves.",
+    "flavor": "Please handle complaints with care.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 10
+    }
+  },
+  {
+    "id": "armor_shield_01",
+    "name": "Shield of Objections",
+    "slot": "armor",
+    "family": "shield",
+    "statProfile": "DEF",
+    "description": "A round wooden shield.",
+    "flavor": "Objection sustained with wood.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 11
+    }
+  },
+  {
+    "id": "armor_apron_01",
+    "name": "Apron of Lunch Duty",
+    "slot": "armor",
+    "family": "apron",
+    "statProfile": "HP",
+    "description": "A stained work apron.",
+    "flavor": "No one knows whose turn it is.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 12
+    }
+  },
+  {
+    "id": "armor_crown_01",
+    "name": "Circlet of Acting Rank",
+    "slot": "armor",
+    "family": "crown",
+    "statProfile": "RES",
+    "description": "A simple brass crown circlet.",
+    "flavor": "Promotion pending.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 13
+    }
+  },
+  {
+    "id": "armor_goggles_01",
+    "name": "Goggles of Seeing Things",
+    "slot": "armor",
+    "family": "goggles",
+    "statProfile": "CRIT",
+    "description": "Simple round brass goggles.",
+    "flavor": "Witness statements not included.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 14
+    }
+  },
+  {
+    "id": "armor_suit_01",
+    "name": "Suit of First Impressions",
+    "slot": "armor",
+    "family": "suit",
+    "statProfile": "HP_DEF",
+    "description": "A plain dark office suit.",
+    "flavor": "Dry clean before orientation.",
+    "icon": {
+      "sheet": "gear_armor_01",
+      "cell": 15
+    }
+  },
+  {
+    "id": "armor_helm_02",
+    "name": "Helmet of Escalation",
+    "slot": "armor",
+    "family": "helm",
+    "statProfile": "DEF",
+    "description": "A brass-trimmed knight helmet.",
+    "flavor": "Escalate impacts to your supervisor.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 0
+    }
+  },
+  {
+    "id": "armor_hat_02",
+    "name": "Hat of Decisive Decisions",
+    "slot": "armor",
+    "family": "hat",
+    "statProfile": "RES",
+    "description": "A smart burgundy wide-brim hat.",
+    "flavor": "It looks like a decision was made.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 1
+    }
+  },
+  {
+    "id": "armor_hood_02",
+    "name": "Hood of Quiet Quitting",
+    "slot": "armor",
+    "family": "hood",
+    "statProfile": "DODGE",
+    "description": "A reinforced embroidered hood.",
+    "flavor": "Works exactly as contracted.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 2
+    }
+  },
+  {
+    "id": "armor_vest_02",
+    "name": "Vest of Extra Coverage",
+    "slot": "armor",
+    "family": "vest",
+    "statProfile": "HP",
+    "description": "A reinforced padded vest.",
+    "flavor": "Terms and exclusions apply.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 3
+    }
+  },
+  {
+    "id": "armor_coat_02",
+    "name": "Coat of Second Chances",
+    "slot": "armor",
+    "family": "coat",
+    "statProfile": "HP_DEF",
+    "description": "A double-breasted long coat.",
+    "flavor": "Performance improvement plan included.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 4
+    }
+  },
+  {
+    "id": "armor_robe_02",
+    "name": "Robe of Revised Policy",
+    "slot": "armor",
+    "family": "robe",
+    "statProfile": "MAG_RES",
+    "description": "A silver-trimmed arcane robe.",
+    "flavor": "Policy changed while you were reading.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 5
+    }
+  },
+  {
+    "id": "armor_cardigan_02",
+    "name": "Cardigan of Seniority",
+    "slot": "armor",
+    "family": "cardigan",
+    "statProfile": "RES",
+    "description": "A tailored cardigan with elbow patches.",
+    "flavor": "The patches have their own tenure.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 6
+    }
+  },
+  {
+    "id": "armor_plate_02",
+    "name": "Cuirass of Commitments",
+    "slot": "armor",
+    "family": "plate",
+    "statProfile": "DEF",
+    "description": "A layered steel cuirass.",
+    "flavor": "Heavy on promises.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 7
+    }
+  },
+  {
+    "id": "armor_cloak_02",
+    "name": "Cloak of Plausible Denial",
+    "slot": "armor",
+    "family": "cloak",
+    "statProfile": "DODGE",
+    "description": "A dramatic wine-colored cloak.",
+    "flavor": "Wasn't me. Check the minutes.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 8
+    }
+  },
+  {
+    "id": "armor_boots_02",
+    "name": "Boots of Firm Footing",
+    "slot": "armor",
+    "family": "boots",
+    "statProfile": "SPD",
+    "description": "Brass-toed steel boots.",
+    "flavor": "For standing your ground in reviews.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 9
+    }
+  },
+  {
+    "id": "armor_gauntlets_02",
+    "name": "Gauntlets of Delegation",
+    "slot": "armor",
+    "family": "gauntlets",
+    "statProfile": "ATK",
+    "description": "Reinforced steel gauntlets.",
+    "flavor": "Point at the nearest intern.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 10
+    }
+  },
+  {
+    "id": "armor_shield_02",
+    "name": "Shield of Counterarguments",
+    "slot": "armor",
+    "family": "shield",
+    "statProfile": "DEF",
+    "description": "An embossed kite shield.",
+    "flavor": "Please submit objections in writing.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 11
+    }
+  },
+  {
+    "id": "armor_apron_02",
+    "name": "Apron of Occupational Risk",
+    "slot": "armor",
+    "family": "apron",
+    "statProfile": "HP",
+    "description": "A reinforced leather smith apron.",
+    "flavor": "Hazard pay remains under review.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 12
+    }
+  },
+  {
+    "id": "armor_crown_02",
+    "name": "Crown of Interim Authority",
+    "slot": "armor",
+    "family": "crown",
+    "statProfile": "RES",
+    "description": "A spiked brass crown.",
+    "flavor": "Interim since last century.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 13
+    }
+  },
+  {
+    "id": "armor_goggles_02",
+    "name": "Goggles of Due Diligence",
+    "slot": "armor",
+    "family": "goggles",
+    "statProfile": "CRIT",
+    "description": "Sophisticated dual-lens goggles.",
+    "flavor": "Everything looks billable.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 14
+    }
+  },
+  {
+    "id": "armor_suit_02",
+    "name": "Suit of Business Casualties",
+    "slot": "armor",
+    "family": "suit",
+    "statProfile": "HP_DEF",
+    "description": "A tailored burgundy pinstripe suit.",
+    "flavor": "The dress code is rather literal.",
+    "icon": {
+      "sheet": "gear_armor_02",
+      "cell": 15
+    }
+  },
+  {
+    "id": "armor_helm_03",
+    "name": "Greathelm of Governance",
+    "slot": "armor",
+    "family": "helm",
+    "statProfile": "DEF",
+    "description": "An ornate steel greathelm.",
+    "flavor": "The committee approves of your forehead.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 0
+    }
+  },
+  {
+    "id": "armor_hat_03",
+    "name": "Hat of Upper Management",
+    "slot": "armor",
+    "family": "hat",
+    "statProfile": "RES",
+    "description": "An elaborate feathered executive hat.",
+    "flavor": "It comes with a bigger hat budget.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 1
+    }
+  },
+  {
+    "id": "armor_hood_03",
+    "name": "Hood of Strategic Retreat",
+    "slot": "armor",
+    "family": "hood",
+    "statProfile": "DODGE",
+    "description": "A richly embroidered violet hood.",
+    "flavor": "A retreat is just a forward-looking exit.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 2
+    }
+  },
+  {
+    "id": "armor_vest_03",
+    "name": "Vest of Contingencies",
+    "slot": "armor",
+    "family": "vest",
+    "statProfile": "HP",
+    "description": "A grand gilded protective vest.",
+    "flavor": "There is a contingency for each button.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 3
+    }
+  },
+  {
+    "id": "armor_coat_03",
+    "name": "Coat of the Chief Executive",
+    "slot": "armor",
+    "family": "coat",
+    "statProfile": "HP_DEF",
+    "description": "A ceremonial high-collared coat.",
+    "flavor": "Includes a golden parachute clause.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 4
+    }
+  },
+  {
+    "id": "armor_robe_03",
+    "name": "Robe of Supreme Mandates",
+    "slot": "armor",
+    "family": "robe",
+    "statProfile": "MAG_RES",
+    "description": "A magnificent layered archmage robe.",
+    "flavor": "All staff must attend the ceremony.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 5
+    }
+  },
+  {
+    "id": "armor_cardigan_03",
+    "name": "Cardigan of Eternal Tenure",
+    "slot": "armor",
+    "family": "cardigan",
+    "statProfile": "RES",
+    "description": "A grand embroidered cardigan.",
+    "flavor": "Retirement is a theoretical concept.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 6
+    }
+  },
+  {
+    "id": "armor_plate_03",
+    "name": "Plate of Executive Immunity",
+    "slot": "armor",
+    "family": "plate",
+    "statProfile": "DEF",
+    "description": "An elaborate brass and steel cuirass.",
+    "flavor": "Exceptions have exceptions.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 7
+    }
+  },
+  {
+    "id": "armor_cloak_03",
+    "name": "Cloak of the Fine Print",
+    "slot": "armor",
+    "family": "cloak",
+    "statProfile": "DODGE",
+    "description": "An ornate crimson cloak with a gold clasp.",
+    "flavor": "Small terms, large consequences.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 8
+    }
+  },
+  {
+    "id": "armor_boots_03",
+    "name": "Boots of Career Advancement",
+    "slot": "armor",
+    "family": "boots",
+    "statProfile": "SPD",
+    "description": "A pair of magnificent plated boots.",
+    "flavor": "Climbing the ladder, one rung at a time.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 9
+    }
+  },
+  {
+    "id": "armor_gauntlets_03",
+    "name": "Gauntlets of Consolidation",
+    "slot": "armor",
+    "family": "gauntlets",
+    "statProfile": "ATK",
+    "description": "Ornate layered plate gauntlets.",
+    "flavor": "A particularly firm handshake.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 10
+    }
+  },
+  {
+    "id": "armor_shield_03",
+    "name": "Shield of No Comment",
+    "slot": "armor",
+    "family": "shield",
+    "statProfile": "DEF",
+    "description": "A majestic gold and steel tower shield.",
+    "flavor": "The spokesperson is unavailable.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 11
+    }
+  },
+  {
+    "id": "armor_apron_03",
+    "name": "Apron of Industrial Might",
+    "slot": "armor",
+    "family": "apron",
+    "statProfile": "HP",
+    "description": "A splendid arcane smith apron.",
+    "flavor": "Contractually protected against spills.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 12
+    }
+  },
+  {
+    "id": "armor_crown_03",
+    "name": "Crown of the Last Word",
+    "slot": "armor",
+    "family": "crown",
+    "statProfile": "RES",
+    "description": "A lavish crimson and gold crown.",
+    "flavor": "The debate has been concluded.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 13
+    }
+  },
+  {
+    "id": "armor_goggles_03",
+    "name": "Goggles of Total Oversight",
+    "slot": "armor",
+    "family": "goggles",
+    "statProfile": "CRIT",
+    "description": "Elaborate brass multi-lens goggles.",
+    "flavor": "Finally, a 360-degree performance review.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 14
+    }
+  },
+  {
+    "id": "armor_suit_03",
+    "name": "Suit of the Unassailable",
+    "slot": "armor",
+    "family": "suit",
+    "statProfile": "HP_DEF",
+    "description": "A lavish black and crimson brocade power suit.",
+    "flavor": "All complaints will be redirected.",
+    "icon": {
+      "sheet": "gear_armor_03",
+      "cell": 15
+    }
+  },
+  {
+    "id": "trinket_coin_01",
+    "name": "Copper of Hope",
+    "slot": "trinket",
+    "family": "coin",
+    "statProfile": "GOLDFIND",
+    "description": "A single worn copper coin.",
+    "flavor": "Your retirement fund begins here.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 0
+    }
+  },
+  {
+    "id": "trinket_mug_01",
+    "name": "Breakroom Mug",
+    "slot": "trinket",
+    "family": "mug",
+    "statProfile": "HP",
+    "description": "A plain pottery coffee mug.",
+    "flavor": "One refill per emergency.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 1
+    }
+  },
+  {
+    "id": "trinket_hourglass_01",
+    "name": "Hourglass of Waiting",
+    "slot": "trinket",
+    "family": "hourglass",
+    "statProfile": "SPD",
+    "description": "A simple wooden hourglass.",
+    "flavor": "The queue is moving, technically.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 2
+    }
+  },
+  {
+    "id": "trinket_lanyard_01",
+    "name": "Temporary Pass",
+    "slot": "trinket",
+    "family": "lanyard",
+    "statProfile": "RES",
+    "description": "A plain burgundy lanyard with blank badge.",
+    "flavor": "Valid until the supervisor notices.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 3
+    }
+  },
+  {
+    "id": "trinket_ring_01",
+    "name": "Ring of Agreement",
+    "slot": "trinket",
+    "family": "ring",
+    "statProfile": "CRIT",
+    "description": "A simple brass band ring.",
+    "flavor": "By wearing it you accept the terms.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 4
+    }
+  },
+  {
+    "id": "trinket_amulet_01",
+    "name": "Copper Amulet",
+    "slot": "trinket",
+    "family": "amulet",
+    "statProfile": "MAG_RES",
+    "description": "A plain copper medallion.",
+    "flavor": "No warranty against curses.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 5
+    }
+  },
+  {
+    "id": "trinket_stamp_01",
+    "name": "Stamp of Acknowledgment",
+    "slot": "trinket",
+    "family": "stamp",
+    "statProfile": "ATK",
+    "description": "A plain wooden rubber stamp.",
+    "flavor": "Received does not mean approved.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 6
+    }
+  },
+  {
+    "id": "trinket_abacus_01",
+    "name": "Abacus of Arithmetic",
+    "slot": "trinket",
+    "family": "abacus",
+    "statProfile": "CRIT",
+    "description": "A simple wooden bead abacus.",
+    "flavor": "Runs without a subscription.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 7
+    }
+  },
+  {
+    "id": "trinket_clipboard_01",
+    "name": "Clipboard of Presence",
+    "slot": "trinket",
+    "family": "clipboard",
+    "statProfile": "DEF",
+    "description": "A plain wood clipboard with blank paper.",
+    "flavor": "Everyone looks busy holding one.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 8
+    }
+  },
+  {
+    "id": "trinket_fan_01",
+    "name": "Personal Climate Fan",
+    "slot": "trinket",
+    "family": "fan",
+    "statProfile": "DODGE",
+    "description": "A small desk fan.",
+    "flavor": "The air is now circulating in circles.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 9
+    }
+  },
+  {
+    "id": "trinket_inkwell_01",
+    "name": "Inkwell of Notes",
+    "slot": "trinket",
+    "family": "inkwell",
+    "statProfile": "MAG",
+    "description": "A plain dark inkwell.",
+    "flavor": "Contains meeting minutes in liquid form.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 10
+    }
+  },
+  {
+    "id": "trinket_cufflinks_01",
+    "name": "Bronze Button Pair",
+    "slot": "trinket",
+    "family": "cufflinks",
+    "statProfile": "CRITDMG",
+    "description": "Simple bronze cufflinks.",
+    "flavor": "Keeps sleeves out of trouble.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 11
+    }
+  },
+  {
+    "id": "trinket_plant_01",
+    "name": "Desk Succulent",
+    "slot": "trinket",
+    "family": "plant",
+    "statProfile": "HP",
+    "description": "A tiny potted succulent.",
+    "flavor": "The staff member with lowest turnover.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 12
+    }
+  },
+  {
+    "id": "trinket_jar_01",
+    "name": "Jar of Residual Spirit",
+    "slot": "trinket",
+    "family": "jar",
+    "statProfile": "MAG",
+    "description": "A sealed glass jar holding a paper soul wisp.",
+    "flavor": "Please do not open in the breakroom.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 13
+    }
+  },
+  {
+    "id": "trinket_whistle_01",
+    "name": "Whistle of Attention",
+    "slot": "trinket",
+    "family": "whistle",
+    "statProfile": "SPD",
+    "description": "A small brass whistle.",
+    "flavor": "Audible confirmation of irritation.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 14
+    }
+  },
+  {
+    "id": "trinket_piggy_bank_01",
+    "name": "Savings Swine",
+    "slot": "trinket",
+    "family": "piggy_bank",
+    "statProfile": "GOLDFIND",
+    "description": "A plain terracotta piggy bank.",
+    "flavor": "Do not feed with credit.",
+    "icon": {
+      "sheet": "gear_trinket_01",
+      "cell": 15
+    }
+  },
+  {
+    "id": "trinket_coin_02",
+    "name": "Silver of Reimbursement",
+    "slot": "trinket",
+    "family": "coin",
+    "statProfile": "GOLDFIND",
+    "description": "An embossed silver coin.",
+    "flavor": "Expenses approved after three moons.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 0
+    }
+  },
+  {
+    "id": "trinket_mug_02",
+    "name": "Mug of Medium Morale",
+    "slot": "trinket",
+    "family": "mug",
+    "statProfile": "HP",
+    "description": "A decorated ceramic coffee mug.",
+    "flavor": "Productivity rises with temperature.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 1
+    }
+  },
+  {
+    "id": "trinket_hourglass_02",
+    "name": "Hourglass of Grace Periods",
+    "slot": "trinket",
+    "family": "hourglass",
+    "statProfile": "SPD",
+    "description": "A polished brass hourglass.",
+    "flavor": "You have exactly this much time.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 2
+    }
+  },
+  {
+    "id": "trinket_lanyard_02",
+    "name": "Pass of Restricted Access",
+    "slot": "trinket",
+    "family": "lanyard",
+    "statProfile": "RES",
+    "description": "A plum lanyard with blank metal badge.",
+    "flavor": "Opens doors and creates new problems.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 3
+    }
+  },
+  {
+    "id": "trinket_ring_02",
+    "name": "Signet of Verification",
+    "slot": "trinket",
+    "family": "ring",
+    "statProfile": "CRIT",
+    "description": "A red gemstone signet ring.",
+    "flavor": "Authentication by dramatic flourish.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 4
+    }
+  },
+  {
+    "id": "trinket_amulet_02",
+    "name": "Amulet of Risk Transfer",
+    "slot": "trinket",
+    "family": "amulet",
+    "statProfile": "MAG_RES",
+    "description": "A decorated silver medallion.",
+    "flavor": "Your risk is now someone else's.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 5
+    }
+  },
+  {
+    "id": "trinket_stamp_02",
+    "name": "Stamp of Second Review",
+    "slot": "trinket",
+    "family": "stamp",
+    "statProfile": "ATK",
+    "description": "A brass-handled rubber stamp.",
+    "flavor": "Review of the review is scheduled.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 6
+    }
+  },
+  {
+    "id": "trinket_abacus_02",
+    "name": "Abacus of Discrepancy",
+    "slot": "trinket",
+    "family": "abacus",
+    "statProfile": "CRIT",
+    "description": "An ornate brass and wood abacus.",
+    "flavor": "One bead is unaccounted for.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 7
+    }
+  },
+  {
+    "id": "trinket_clipboard_02",
+    "name": "Clipboard of Escalation",
+    "slot": "trinket",
+    "family": "clipboard",
+    "statProfile": "DEF",
+    "description": "A reinforced leather clipboard.",
+    "flavor": "Carries complaints to higher floors.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 8
+    }
+  },
+  {
+    "id": "trinket_fan_02",
+    "name": "Fan of Internal Affairs",
+    "slot": "trinket",
+    "family": "fan",
+    "statProfile": "DODGE",
+    "description": "A vintage brass desk fan.",
+    "flavor": "Circulates only approved rumors.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 9
+    }
+  },
+  {
+    "id": "trinket_inkwell_02",
+    "name": "Inkwell of Amendments",
+    "slot": "trinket",
+    "family": "inkwell",
+    "statProfile": "MAG",
+    "description": "A decorative glass and brass inkwell.",
+    "flavor": "Everything is subject to change.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 10
+    }
+  },
+  {
+    "id": "trinket_cufflinks_02",
+    "name": "Cufflinks of Confidentiality",
+    "slot": "trinket",
+    "family": "cufflinks",
+    "statProfile": "CRITDMG",
+    "description": "A pair of fine gold cufflinks.",
+    "flavor": "Your wrists signed the agreement.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 11
+    }
+  },
+  {
+    "id": "trinket_plant_02",
+    "name": "Cactus of Boundaries",
+    "slot": "trinket",
+    "family": "plant",
+    "statProfile": "HP",
+    "description": "A luxuriant little potted cactus.",
+    "flavor": "Nobody schedules it after five.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 12
+    }
+  },
+  {
+    "id": "trinket_jar_02",
+    "name": "Jar of Departed Talent",
+    "slot": "trinket",
+    "family": "jar",
+    "statProfile": "MAG",
+    "description": "A decorative jar containing a blue paper wisp.",
+    "flavor": "Talent retention, technically.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 13
+    }
+  },
+  {
+    "id": "trinket_whistle_02",
+    "name": "Whistle of Incident Control",
+    "slot": "trinket",
+    "family": "whistle",
+    "statProfile": "SPD",
+    "description": "An ornate brass whistle.",
+    "flavor": "One blow for minor chaos. Two for lunch.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 14
+    }
+  },
+  {
+    "id": "trinket_piggy_bank_02",
+    "name": "Piggy of Interest",
+    "slot": "trinket",
+    "family": "piggy_bank",
+    "statProfile": "GOLDFIND",
+    "description": "A painted brass-trimmed piggy bank.",
+    "flavor": "Savings grow when no one is looking.",
+    "icon": {
+      "sheet": "gear_trinket_02",
+      "cell": 15
+    }
+  },
+  {
+    "id": "trinket_coin_03",
+    "name": "Coin of the Final Bonus",
+    "slot": "trinket",
+    "family": "coin",
+    "statProfile": "GOLDFIND",
+    "description": "An elaborate embossed golden coin.",
+    "flavor": "A bonus so large it has its own budget.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 0
+    }
+  },
+  {
+    "id": "trinket_mug_03",
+    "name": "Mug of Executive Resolve",
+    "slot": "trinket",
+    "family": "mug",
+    "statProfile": "HP",
+    "description": "A regal gilded coffee mug with crimson handle.",
+    "flavor": "Caffeine is the official corporate strategy.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 1
+    }
+  },
+  {
+    "id": "trinket_hourglass_03",
+    "name": "Hourglass of the Epoch",
+    "slot": "trinket",
+    "family": "hourglass",
+    "statProfile": "SPD",
+    "description": "An ornate astrolabe hourglass.",
+    "flavor": "A lifetime of meetings in one container.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 2
+    }
+  },
+  {
+    "id": "trinket_lanyard_03",
+    "name": "Credential of All Access",
+    "slot": "trinket",
+    "family": "lanyard",
+    "statProfile": "RES",
+    "description": "A scarlet lanyard with a grand golden credential.",
+    "flavor": "Almost all doors. One remains suspicious.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 3
+    }
+  },
+  {
+    "id": "trinket_ring_03",
+    "name": "Ring of Absolute Approval",
+    "slot": "trinket",
+    "family": "ring",
+    "statProfile": "CRIT",
+    "description": "A regal violet gemstone ring.",
+    "flavor": "Approved in perpetuity.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 4
+    }
+  },
+  {
+    "id": "trinket_amulet_03",
+    "name": "Amulet of Liability Waiver",
+    "slot": "trinket",
+    "family": "amulet",
+    "statProfile": "MAG_RES",
+    "description": "An elaborate gothic gold amulet.",
+    "flavor": "All curses are at your own risk.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 5
+    }
+  },
+  {
+    "id": "trinket_stamp_03",
+    "name": "Stamp of Final Approval",
+    "slot": "trinket",
+    "family": "stamp",
+    "statProfile": "ATK",
+    "description": "A gold and black executive rubber stamp.",
+    "flavor": "There will be no further meetings.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 6
+    }
+  },
+  {
+    "id": "trinket_abacus_03",
+    "name": "Abacus of Infinite Budget",
+    "slot": "trinket",
+    "family": "abacus",
+    "statProfile": "CRIT",
+    "description": "A magnificent art deco abacus.",
+    "flavor": "It counts money we don't have yet.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 7
+    }
+  },
+  {
+    "id": "trinket_clipboard_03",
+    "name": "Clipboard of Omniscience",
+    "slot": "trinket",
+    "family": "clipboard",
+    "statProfile": "DEF",
+    "description": "A lavish gold-clasp black clipboard.",
+    "flavor": "Every mistake is on the list.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 8
+    }
+  },
+  {
+    "id": "trinket_fan_03",
+    "name": "Fan of the Upper Floors",
+    "slot": "trinket",
+    "family": "fan",
+    "statProfile": "DODGE",
+    "description": "An ornate art deco desk fan.",
+    "flavor": "The lower floors are not air-conditioned.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 9
+    }
+  },
+  {
+    "id": "trinket_inkwell_03",
+    "name": "Inkwell of Actual Authority",
+    "slot": "trinket",
+    "family": "inkwell",
+    "statProfile": "MAG",
+    "description": "An exquisite layered plum glass inkwell.",
+    "flavor": "Every drop is legally binding.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 10
+    }
+  },
+  {
+    "id": "trinket_cufflinks_03",
+    "name": "Cufflinks of Prestige",
+    "slot": "trinket",
+    "family": "cufflinks",
+    "statProfile": "CRITDMG",
+    "description": "Lavish gemstone cufflinks.",
+    "flavor": "Even the sleeves have a promotion.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 11
+    }
+  },
+  {
+    "id": "trinket_plant_03",
+    "name": "Bonsai of Strategic Growth",
+    "slot": "trinket",
+    "family": "plant",
+    "statProfile": "HP",
+    "description": "A miniature regal potted bonsai.",
+    "flavor": "Growth was deliberately constrained.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 12
+    }
+  },
+  {
+    "id": "trinket_jar_03",
+    "name": "Jar of Executive Essence",
+    "slot": "trinket",
+    "family": "jar",
+    "statProfile": "MAG",
+    "description": "A gilded cage jar holding a folded purple spirit.",
+    "flavor": "Leadership presence, bottled.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 13
+    }
+  },
+  {
+    "id": "trinket_whistle_03",
+    "name": "Whistle of Final Arbitration",
+    "slot": "trinket",
+    "family": "whistle",
+    "statProfile": "SPD",
+    "description": "An ornate ceremonial gold whistle.",
+    "flavor": "Last word in conveniently portable form.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 14
+    }
+  },
+  {
+    "id": "trinket_piggy_bank_03",
+    "name": "Golden Retirement Pig",
+    "slot": "trinket",
+    "family": "piggy_bank",
+    "statProfile": "GOLDFIND",
+    "description": "A lavish golden piggy bank.",
+    "flavor": "Financial freedom has four little legs.",
+    "icon": {
+      "sheet": "gear_trinket_03",
+      "cell": 15
+    }
+  }
+]

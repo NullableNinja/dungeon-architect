@@ -1078,6 +1078,142 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: Suite green; new streak test; tsc clean. [Work log](worklogs/claude/20261222-claude-auto-loss-pause-001.md).
 - Next: Economy package; designer pipeline.
 
+<!-- change: 20261222-codex-v06-ui-kit-001 -->
+### 20261222-codex-v06-ui-kit-001 — art + text: Corporate Hell UI kit, Forge & Treasury and Employee Handbook
+- Date: 2026-12-22 (America/Chicago); actor: ChatGPT / Codex; branch codex/v06-ui-kit; task: v0.6 resource list B1/B2/C1–C3.
+- [x] 32 navigation/stat icons, 12 company rank pins, 4 bone/gem icons, 8 rubber-stamp impressions, 4 repeating material textures, 6 open/closed chest states, 1 optional forge header. [Kit notes and gallery](art-source/ui-kit/NOTES.md), [manifest](art-source/ui-kit/manifest.json), [validator](art-source/ui-kit/validate.py). Generated alpha and exact packing; corrected two source sheets (rank and chests). Chest output resolution uses scaled shared-atlas cuts.
+- [x] [Handbook](src/v04/content/handbook.json): 15 pages, 7 coach lines, 6 explainers, 13 glossary definitions, including new Forge/Treasury/supervisor content. Matched current v0.6 runtime design, distinguishes reforge-affix from future mastery.
+- Evidence: source validation PASS (16 sheets, 60 entries, 7 extras, exact geometry, transparency, IDs, texture seams and 41 text entries); visual checks at 24 px and stamp/chest contact sheet; actual mergeHandbook function at ref af5d641 accepted all 41 entries with exact values and no fallbacks. [Work log](worklogs/codex/20261222-codex-v06-ui-kit-001.md).
+- [ ] Claude integrates and verifies live runtime, performance and phone-sized readability; no runtime or deployment change here. B3/B4 biome and tile work remain separate.
+
+<!-- change: 20261222-codex-v06-ui-kit-sync-001 -->
+### 20261222-codex-v06-ui-kit-sync-001 — synchronize UI-kit PR #11 with Claude's branch
+- Date: 2026-12-22 (America/Chicago); actor: Codex; branch `codex/v06-ui-kit`; review handoff for B1/B2/C1–C3.
+- Reconciled the shared ledger with current Claude target `d11d2a886341d98d677e0945728de72689919bd7`. Preserved the original PR head and delivery assets and accepted current Claude history. Updated the help rendering test to assert the loaded handbook copy after React's escaping.
+- Evidence: UI-kit validator passed 16 sheets, 60 entries and 7 extras. The shipping handbook loader accepted all 41 authored entries. Both help files passed 37 tests. The full suite passed all 631 tests across 54 files. TypeScript and the production build passed. [Work log](worklogs/codex/20261222-codex-v06-ui-kit-sync-001.md).
+- Claude owns runtime art processing, phone readability and integration review.
+
+<!-- change: 20261222-codex-art-biome-library-batch1-001 -->
+### 20261222-codex-art-biome-library-batch1-001 — art: missing Sewer, Foundry and Tower battle + boss stages
+- Date: 2026-12-22 (America/Chicago); actor: ChatGPT / Codex; branch codex/art-biome-library-batch-1; task: resource B3 / roadmap batch 2.
+- [x] 12 full-size, opaque 1536×1024 papercraft WebPs (4,270,584 bytes total), room battle + mini/mid/final boss stages for each of three existing themes. [Gallery](art-source/biome-library/README.md), [manifest](art-source/biome-library/manifest.json), [validator](art-source/biome-library/validate.py). Six reusable theme kits refer to existing boards and earlier theme fallbacks without editing legacy art.
+- Evidence: PASS 6 kits, 12 sheets, 12 entries (3 each stage), geometry/mode/paths/distinct images verified. Legacy path blobs verified against target. Visual review: empty floor bands approx. 34–42%, not precisely 40%; Claude must test sprite grounding. [Work log](worklogs/codex/20261222-codex-art-biome-library-batch1-001.md).
+- Tommy explicitly approved ordered stacked PRs before preceding batch merges; preserve cumulative manifests and reconcile ledger at integration. [ ] Claude processes and verifies runtime; no deployment here. Next: dependent tile-skins, then separately scoped gear.
+
+<!-- change: 20261222-codex-pr12-ledger-order-001 -->
+### 20261222-codex-pr12-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #12 on `codex/art-biome-library-batch-1`. Integrated its review predecessor `codex/v06-ui-kit` at `483458d8c710` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr12-ledger-order-001.md).
+
+<!-- change: 20261222-codex-art-biome-library-batch2-001 -->
+### 20261222-codex-art-biome-library-batch2-001 — art: six themed board tile atlases
+- Date: 2026-12-22 (America/Chicago); actor: ChatGPT / Codex; branch codex/art-biome-library-batch-2; roadmap batch 3.
+- [x] Six 1024×1024 transparent WebP tile sheets; 96 new illustrations: 10 tile types, three gates and three filler types per theme; exact row-major IDs, cumulative biome manifest, gallery and validator. [Gallery](art-source/biome-library/README.md).
+- Evidence: 6 theme kits, 18 source sheets, 108 entries; 96 unique tile frames, geometry/alpha/IDs verified and each atlas visually checked. Sewer gate Heart is amber, versus emerald in the stage. [Work log](worklogs/codex/20261222-codex-art-biome-library-batch2-001.md).
+- Tommy explicitly approved stack order. [ ] Claude integrates dynamic tile rendering and tests mobile. Next: 48 weapon icons and catalogue.
+
+<!-- change: 20261222-codex-pr13-ledger-order-001 -->
+### 20261222-codex-pr13-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #13 on `codex/art-biome-library-batch-2`. Integrated its review predecessor `codex/art-biome-library-batch-1` at `926ce7c924e9` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr13-ledger-order-001.md).
+
+<!-- change: 20261222-codex-art-gear-library-batch1-001 -->
+### 20261222-codex-art-gear-library-batch1-001 — art: 48 weapons plus legacy gear family map
+- Date: 2026-12-22 (America/Chicago); actor: ChatGPT / Codex; branch codex/art-gear-library-batch-1; roadmap batch 4.
+- [x] 3 transparent 1024×1024 WebP atlases, 16 families × 3 visual variants; 48 fully populated new catalogue rows (name, description, flavor, suggested stat profile, icon), 60 preserved existing IDs categorized by slot/family. [Gallery](art-source/gear-library/README.md), [catalogue](art-source/gear-library/catalog.json), [family mapping](art-source/gear-library/families.json).
+- Evidence: gear validator PASS 48 unique icon frames, 48 catalogue rows, 60 legacy IDs; visual check; source gear JSON verified against parent commit. [Work log](worklogs/codex/20261222-codex-art-gear-library-batch1-001.md).
+- [ ] Claude imports, tunes profile/drop pools and tests merge cadence. Stack after biome PRs per Tommy's approved order; no runtime edits. Next: armor, trinkets.
+
+<!-- change: 20261222-codex-pr14-ledger-order-001 -->
+### 20261222-codex-pr14-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #14 on `codex/art-gear-library-batch-1`. Integrated its review predecessor `codex/art-biome-library-batch-2` at `1517f75a0c79` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr14-ledger-order-001.md).
+
+<!-- change: 20261222-codex-art-gear-library-batch2-001 -->
+### 20261222-codex-art-gear-library-batch2-001 — art: 48 armor illustrations and catalogue rows
+- Date: 2026-12-22 (America/Chicago); actor: ChatGPT / Codex; branch codex/art-gear-library-batch-2; roadmap batch 5.
+- [x] 48 armor icons (16 families × 3 independent looks), 3 new transparent atlas sheets, 48 new catalogue entries with names, descriptions, flavor and suggested profiles. [Gallery](art-source/gear-library/README.md).
+- Evidence: 6 sheets / 96 unique icons and catalogue rows / 60 unchanged legacy IDs mapped; visual QA, alpha/cell/text/ID checks. [Work log](worklogs/codex/20261222-codex-art-gear-library-batch2-001.md).
+- [ ] Claude integrates and tests; continue trinkets. Stack after weapon PR #14, as authorized.
+
+<!-- change: 20261222-codex-pr15-ledger-order-001 -->
+### 20261222-codex-pr15-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #15 on `codex/art-gear-library-batch-2`. Integrated its review predecessor `codex/art-gear-library-batch-1` at `159daf48abde` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr15-ledger-order-001.md).
+
+<!-- change: 20261222-codex-art-gear-library-batch3-001 -->
+### 20261222-codex-art-gear-library-batch3-001 — art: 48 trinket illustrations and catalogue rows
+- Date: 2026-12-22 (America/Chicago); actor: ChatGPT / Codex; branch codex/art-gear-library-batch-3; roadmap batch 6.
+- [x] 48 new trinket icons (16 defined families × 3 variants), 3 transparent atlas sheets and complete catalogue rows. Cumulative gear library now 144 new icons/rows over nine sheets, 48 per slot; 60 original IDs mapped without renaming. [Gallery](art-source/gear-library/README.md), [catalogue](art-source/gear-library/catalog.json).
+- Evidence: gear validator PASS 9 sheets, 144 unique icons/rows, 60 legacy IDs; visual QA and exact frame, alpha, text and ID checks. [Work log](worklogs/codex/20261222-codex-art-gear-library-batch3-001.md).
+- [ ] Claude imports and balances theme-weighted pools, preserves 3 identical-ID merge rule and tests mobile runtime. Stack after armor PR #15. Next roadmap batch 7 (nine basement/crypt/vault boss stages), then trap progression, loot ceremony and portraits.
+
+<!-- change: 20261222-codex-pr16-ledger-order-001 -->
+### 20261222-codex-pr16-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #16 on `codex/art-gear-library-batch-3`. Integrated its review predecessor `codex/art-gear-library-batch-2` at `f62064951164` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr16-ledger-order-001.md).
+
+<!-- change: 20261222-codex-art-biome-library-batch3-001 -->
+### 20261222-codex-art-biome-library-batch3-001 — art: roadmap batch 7 — remaining nine themed boss stages
+- Date: 2026-12-22 (America/Chicago); actor: ChatGPT / Codex; branch codex/art-biome-library-batch-3; owner: biome_art agent (production), ChatGPT (orchestration and commit).
+- [x] Nine original native 1536×1024 RGB WebPs across basement, crypt and vault mini/mid/final. 3,501,528 bytes new paintings. Six existing theme kits now have 18 dedicated boss stages; cumulative manifest/gallery/validator updated.
+- Evidence: Independent visual QA and source-validator PASS: 6 theme kits; 27 source sheets; 117 entries (3 battle, 6 each boss tier, 96 tiles). Prior 18 WebPs byte-identical; earlier 108 entries and 18 sheets preserved. [Work log](worklogs/codex/20261222-codex-art-biome-library-batch3-001.md).
+- [ ] Claude integration, runtime and mobile validation; Floor-band estimates 35.5–41.8%, not precise actor coordinates; basement and vault share amber crystals in distinct settings. No gameplay or release claim.
+
+<!-- change: 20261222-codex-pr17-ledger-order-001 -->
+### 20261222-codex-pr17-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #17 on `codex/art-biome-library-batch-3`. Integrated its review predecessor `codex/art-gear-library-batch-3` at `8f431b8409c8` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr17-ledger-order-001.md).
+
+<!-- change: 20261222-codex-art-trap-library-batch1-001 -->
+### 20261222-codex-art-trap-library-batch1-001 — art: roadmap batch 8, trap progression
+- Date: 2026-12-22 (America/Chicago). Codex trap production and coordination. Branch `codex/art-trap-library-batch-1`; stacked on PR #17.
+- One 1024×1536 transparent atlas (395,744 bytes), with level 1, 10 and 25 looks for the six existing traps and a centered trigger overlay for each. [Gallery](art-source/trap-library/README.md).
+- Evidence: `PASS: 1 transparent trap atlas; 6 trap IDs; 24 unique padded frames.` JSON parsed and 24 frames reviewed at 128 px. [Work log](worklogs/codex/20261222-codex-art-trap-library-batch1-001.md).
+- Claude owns loader, placement and timing checks in the runtime. The loot ceremony is next in the stack.
+
+<!-- change: 20261222-codex-pr18-ledger-order-001 -->
+### 20261222-codex-pr18-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #18 on `codex/art-trap-library-batch-1`. Integrated its review predecessor `codex/art-biome-library-batch-3` at `7782a10dd2da` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr18-ledger-order-001.md).
+
+<!-- change: 20261222-codex-art-fx-library-batch2-001 -->
+### 20261222-codex-art-fx-library-batch2-001 — art: roadmap batch 9, loot ceremonies
+- Date: 2026-12-22 (America/Chicago). Codex loot art production and coordination. Branch `codex/art-fx-library-batch-2`; stacked after trap progression.
+- Added 24 cells (277,732 bytes) for a coin shower loop, three impacts, four bag states and four vault door states, all named in the cumulative manifest. [Gallery](art-source/fx-library/README.md).
+- Evidence: `PASS: 6 RGBA 1024×1536 sheets, 36 exact effect IDs, 128 distinct padded cells, 16 fully transparent unused cells.` Five previous WebPs and 30 entries preserved. [Work log](worklogs/codex/20261222-codex-art-fx-library-batch2-001.md).
+- Claude owns ceremony wiring and runtime playback. The vault panels are discrete states.
+
+<!-- change: 20261222-codex-pr19-ledger-order-001 -->
+### 20261222-codex-pr19-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #19 on `codex/art-fx-library-batch-2`. Integrated its review predecessor `codex/art-trap-library-batch-1` at `62700cc2446d` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr19-ledger-order-001.md).
+- `npx --no-install vitest run tests/v05-art.test.ts` passed 19/19. Scoped the existing combat runtime assertions to batch 1, while the source validator covers all 36 FX entries, including loot ceremony assets.
+
+<!-- change: 20261222-codex-art-portrait-library-batch1-001 -->
+### 20261222-codex-art-portrait-library-batch1-001 — art: roadmap batch 10, champion portraits
+- Date: 2026-12-22 (America/Chicago). Codex source artwork and coordination. Branch `codex/art-portrait-library-batch-1`; stacked after the loot ceremony.
+- Three left-facing champion busts following the established character designs in one transparent atlas (137,288 bytes). [Gallery](art-source/portrait-library/README.md).
+- Evidence: `PASS: 1 portrait atlas, 3 champion busts, 13 transparent cells`. Verified IDs and visual legibility at 128 px. [Work log](worklogs/codex/20261222-codex-art-portrait-library-batch1-001.md).
+- The v0.7 Director brief places the six Lord portraits in the Director library. Claude owns champion intro-card integration and runtime review.
+
+<!-- change: 20261222-codex-pr20-ledger-order-001 -->
+### 20261222-codex-pr20-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #20 on `codex/art-portrait-library-batch-1`. Integrated its review predecessor `codex/art-fx-library-batch-2` at `ac23c1eb28f0` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr20-ledger-order-001.md).
+
+<!-- change: 20261222-codex-art-biome-library-batch4-001 -->
+### 20261222-codex-art-biome-library-batch4-001 — art and copy: Expansion Divisions
+- Date: 2026-12-22 (America/Chicago). Codex source artwork and independent QA. Branch `codex/art-biome-library-batch-4`; v0.7 D7 stacked on the existing art roadmap.
+- Two six-image kits for Purgatory Postal Service and Hell’s Kitchen (4,083,542 bytes), with 32 tile sprites and two division text bundles. [Gallery](art-source/biome-library/README.md#expansion-divisions-v07-d7).
+- Evidence: cumulative source validator passed 8 theme kits, 39 source sheets, 159 entries and both division text bundles with 12 memos. Existing assets and manifest records preserved. Checked IDs against `d11d2a8`. [Work log](worklogs/codex/20261222-codex-art-biome-library-batch4-001.md).
+- Claude owns loading the kits and text, actor grounding, route contrast and runtime QA.
+
+<!-- change: 20261222-codex-pr25-ledger-order-001 -->
+### 20261222-codex-pr25-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #25 on `codex/art-biome-library-batch-4`. Integrated its review predecessor `codex/art-portrait-library-batch-1` at `410e2e4926f4` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr25-ledger-order-001.md).
+
 <!-- change: 20261222-codex-v07-company-directors-001 -->
 ### 20261222-codex-v07-company-directors-001 — art and copy: six Directors
 - Date: 2026-12-22 (America/Chicago). Codex Director production and coordination. Branch `codex/v07-company-directors` on Claude’s development track, v0.7 D1.
@@ -1089,6 +1225,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261222-codex-v07-directors-sync-001 — reconcile source delivery with its review base
 - Date: 2026-12-22 (America/Chicago). Codex integration. Merged `origin/claude/focused-ptolemy-0g8hln` at `d11d2a8` into `codex/v07-company-directors` and retained both ledger histories.
 - Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-v07-directors-sync-001.md).
+
+<!-- change: 20261222-codex-pr22-ledger-order-001 -->
+### 20261222-codex-pr22-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #22 on `codex/v07-company-directors`. Integrated its review predecessor `codex/art-biome-library-batch-4` at `d65fb38df034` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr22-ledger-order-001.md).
 
 <!-- change: 20261222-codex-v07-company-buyout-001 -->
 ### 20261222-codex-v07-company-buyout-001 — art and copy: Investor Buyout
@@ -1102,6 +1243,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-22 (America/Chicago). Codex integration. Merged `codex/v07-company-directors` at `c7c762c` into `codex/v07-company-buyout` and retained both ledger histories.
 - Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-v07-buyout-sync-001.md).
 
+<!-- change: 20261222-codex-pr21-ledger-order-001 -->
+### 20261222-codex-pr21-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #21 on `codex/v07-company-buyout`. Integrated its review predecessor `codex/v07-company-directors` at `ad94d6d1f69e` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr21-ledger-order-001.md).
+
 <!-- change: 20261222-codex-v07-company-audit-001 -->
 ### 20261222-codex-v07-company-audit-001 — art and copy: Item Audit environments
 - Date: 2026-12-22 (America/Chicago). Codex source artwork and coordination. Branch `codex/v07-company-audit`; v0.7 D2, stacked after the company-library buyout delivery.
@@ -1114,6 +1260,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-22 (America/Chicago). Codex integration. Merged `codex/v07-company-buyout` at `553bf36` into `codex/v07-company-audit` and retained both ledger histories.
 - Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-v07-audit-sync-001.md).
 
+<!-- change: 20261222-codex-pr23-ledger-order-001 -->
+### 20261222-codex-pr23-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #23 on `codex/v07-company-audit`. Integrated its review predecessor `codex/v07-company-buyout` at `0654a1ccd3ad` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr23-ledger-order-001.md).
+
 <!-- change: 20261222-codex-v07-company-strategy-001 -->
 ### 20261222-codex-v07-company-strategy-001 — art and copy: Strategy Board
 - Date: 2026-12-22 (America/Chicago). Codex source artwork and coordination. Branch `codex/v07-company-strategy`; v0.7 D6, stacked after Item Audits.
@@ -1125,3 +1276,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261222-codex-v07-strategy-sync-001 — reconcile source delivery with its review base
 - Date: 2026-12-22 (America/Chicago). Codex integration. Merged `codex/v07-company-audit` at `e771050` into `codex/v07-company-strategy` and retained both ledger histories.
 - Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-v07-strategy-sync-001.md).
+
+<!-- change: 20261222-codex-pr24-ledger-order-001 -->
+### 20261222-codex-pr24-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #24 on `codex/v07-company-strategy`. Integrated its review predecessor `codex/v07-company-audit` at `1485b24b5d8a` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr24-ledger-order-001.md).

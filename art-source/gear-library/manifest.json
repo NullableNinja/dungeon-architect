@@ -1,0 +1,3162 @@
+{
+  "schemaVersion": 1,
+  "library": "gear-library",
+  "purpose": "Standalone gear icon expansion and suggested text; no mechanics.",
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "facing": "right",
+  "sheets": [
+    {
+      "id": "gear_weapon_01",
+      "file": "gear_weapon_01.webp",
+      "batch": 1,
+      "roadmapBatch": 4,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "gear_weapon_02",
+      "file": "gear_weapon_02.webp",
+      "batch": 1,
+      "roadmapBatch": 4,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "gear_weapon_03",
+      "file": "gear_weapon_03.webp",
+      "batch": 1,
+      "roadmapBatch": 4,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "gear_armor_01",
+      "file": "gear_armor_01.webp",
+      "batch": 2,
+      "roadmapBatch": 5,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "gear_armor_02",
+      "file": "gear_armor_02.webp",
+      "batch": 2,
+      "roadmapBatch": 5,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "gear_armor_03",
+      "file": "gear_armor_03.webp",
+      "batch": 2,
+      "roadmapBatch": 5,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "gear_trinket_01",
+      "file": "gear_trinket_01.webp",
+      "batch": 3,
+      "roadmapBatch": 6,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "gear_trinket_02",
+      "file": "gear_trinket_02.webp",
+      "batch": 3,
+      "roadmapBatch": 6,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "gear_trinket_03",
+      "file": "gear_trinket_03.webp",
+      "batch": 3,
+      "roadmapBatch": 6,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    }
+  ],
+  "entries": [
+    {
+      "id": "weapon_sword_wood_01",
+      "name": "Reclaimed Oak Blade",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "sword_wood",
+      "variant": 1,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_sword_steel_01",
+      "name": "Probationary Longsword",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "sword_steel",
+      "variant": 1,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_axe_01",
+      "name": "Firewood Requisition",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "axe",
+      "variant": 1,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_mace_01",
+      "name": "Meeting Adjournment",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "mace",
+      "variant": 1,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_hammer_01",
+      "name": "The Work Order",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "hammer",
+      "variant": 1,
+      "statProfile": "CRITDMG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_dagger_01",
+      "name": "Fine Print Shiv",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "dagger",
+      "variant": 1,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_spear_01",
+      "name": "Point of Clarification",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "spear",
+      "variant": 1,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_stationery_01",
+      "name": "Pencil of Censure",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "stationery",
+      "variant": 1,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_bow_01",
+      "name": "Deadline Shortbow",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "bow",
+      "variant": 1,
+      "statProfile": "ATK_SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_crossbow_01",
+      "name": "The Inbox Clearing",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "crossbow",
+      "variant": 1,
+      "statProfile": "ATK_SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_staff_01",
+      "name": "Branch Supervisor",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "staff",
+      "variant": 1,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_wand_01",
+      "name": "Wand of Pending Review",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "wand",
+      "variant": 1,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_scepter_01",
+      "name": "Deputy Baton",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "scepter",
+      "variant": 1,
+      "statProfile": "MAG_RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_whip_01",
+      "name": "Leather Warning",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "whip",
+      "variant": 1,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_fist_01",
+      "name": "Dispute Resolution Mitts",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "fist",
+      "variant": 1,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_kitchen_01",
+      "name": "Overtime Dinner Fork",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "kitchen",
+      "variant": 1,
+      "statProfile": "CRITDMG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_sword_wood_02",
+      "name": "Ashwood Job Aid",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "sword_wood",
+      "variant": 2,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_sword_steel_02",
+      "name": "Sabre of Severance",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "sword_steel",
+      "variant": 2,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_axe_02",
+      "name": "Budget Crescent",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "axe",
+      "variant": 2,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_mace_02",
+      "name": "Consensus Breaker",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "mace",
+      "variant": 2,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_hammer_02",
+      "name": "Smith's Red Stamp",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "hammer",
+      "variant": 2,
+      "statProfile": "CRITDMG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_dagger_02",
+      "name": "Annex A",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "dagger",
+      "variant": 2,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_spear_02",
+      "name": "Point of No Return",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "spear",
+      "variant": 2,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_stationery_02",
+      "name": "Stapler of Finality",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "stationery",
+      "variant": 2,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_bow_02",
+      "name": "Overdue Recurve",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "bow",
+      "variant": 2,
+      "statProfile": "ATK_SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_crossbow_02",
+      "name": "Paper Trail Crossbow",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "crossbow",
+      "variant": 2,
+      "statProfile": "ATK_SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_staff_02",
+      "name": "Scroll of Escalation",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "staff",
+      "variant": 2,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_wand_02",
+      "name": "Audit Prism",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "wand",
+      "variant": 2,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_scepter_02",
+      "name": "Acting Director",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "scepter",
+      "variant": 2,
+      "statProfile": "MAG_RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_whip_02",
+      "name": "Performance Lash",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "whip",
+      "variant": 2,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_fist_02",
+      "name": "Brass Negotiators",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "fist",
+      "variant": 2,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_kitchen_02",
+      "name": "Slice of the Bonus",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "kitchen",
+      "variant": 2,
+      "statProfile": "CRITDMG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_sword_wood_03",
+      "name": "Ebony Deskcalibur",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "sword_wood",
+      "variant": 3,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_sword_steel_03",
+      "name": "Executive Greatsword",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "sword_steel",
+      "variant": 3,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_axe_03",
+      "name": "Double Entry Axe",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "axe",
+      "variant": 3,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_mace_03",
+      "name": "Mace of the Minutes",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "mace",
+      "variant": 3,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_hammer_03",
+      "name": "Hammer of Unanimity",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "hammer",
+      "variant": 3,
+      "statProfile": "CRITDMG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_dagger_03",
+      "name": "Stiletto of Exceptions",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "dagger",
+      "variant": 3,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_spear_03",
+      "name": "Triple Bottom Line",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "spear",
+      "variant": 3,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_stationery_03",
+      "name": "Ruler of Appraisals",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "stationery",
+      "variant": 3,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_bow_03",
+      "name": "Compound Interest",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "bow",
+      "variant": 3,
+      "statProfile": "ATK_SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_crossbow_03",
+      "name": "Crossbow of Red Tape",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "crossbow",
+      "variant": 3,
+      "statProfile": "ATK_SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_staff_03",
+      "name": "Astrolabe of Deadlines",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "staff",
+      "variant": 3,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_wand_03",
+      "name": "Quill of Arcane Policy",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "wand",
+      "variant": 3,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_scepter_03",
+      "name": "Sceptre of the Board",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "scepter",
+      "variant": 3,
+      "statProfile": "MAG_RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_whip_03",
+      "name": "Chain of Command",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "whip",
+      "variant": 3,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_fist_03",
+      "name": "Hostile Acquisition",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "fist",
+      "variant": 3,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_kitchen_03",
+      "name": "Cleaver of Catering",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "kitchen",
+      "variant": 3,
+      "statProfile": "CRITDMG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_helm_01",
+      "name": "Helmet of Attendance",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "helm",
+      "variant": 1,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_hat_01",
+      "name": "Hat of Best Effort",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "hat",
+      "variant": 1,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_hood_01",
+      "name": "Hood of Anonymity",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "hood",
+      "variant": 1,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_vest_01",
+      "name": "Vest of Small Claims",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "vest",
+      "variant": 1,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_coat_01",
+      "name": "Coat of Clocking Out",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "coat",
+      "variant": 1,
+      "statProfile": "HP_DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_robe_01",
+      "name": "Robe of Minor Meetings",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "robe",
+      "variant": 1,
+      "statProfile": "MAG_RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_cardigan_01",
+      "name": "Cardigan of Comfort",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "cardigan",
+      "variant": 1,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_plate_01",
+      "name": "Breastplate of Standards",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "plate",
+      "variant": 1,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_cloak_01",
+      "name": "Cloak of Half Measures",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "cloak",
+      "variant": 1,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_boots_01",
+      "name": "Boots of Being There",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "boots",
+      "variant": 1,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_gauntlets_01",
+      "name": "Gloves of Handling",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "gauntlets",
+      "variant": 1,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_shield_01",
+      "name": "Shield of Objections",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "shield",
+      "variant": 1,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_apron_01",
+      "name": "Apron of Lunch Duty",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "apron",
+      "variant": 1,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_crown_01",
+      "name": "Circlet of Acting Rank",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "crown",
+      "variant": 1,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_goggles_01",
+      "name": "Goggles of Seeing Things",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "goggles",
+      "variant": 1,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_suit_01",
+      "name": "Suit of First Impressions",
+      "sheetId": "gear_armor_01",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "suit",
+      "variant": 1,
+      "statProfile": "HP_DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_helm_02",
+      "name": "Helmet of Escalation",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "helm",
+      "variant": 2,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_hat_02",
+      "name": "Hat of Decisive Decisions",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "hat",
+      "variant": 2,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_hood_02",
+      "name": "Hood of Quiet Quitting",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "hood",
+      "variant": 2,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_vest_02",
+      "name": "Vest of Extra Coverage",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "vest",
+      "variant": 2,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_coat_02",
+      "name": "Coat of Second Chances",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "coat",
+      "variant": 2,
+      "statProfile": "HP_DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_robe_02",
+      "name": "Robe of Revised Policy",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "robe",
+      "variant": 2,
+      "statProfile": "MAG_RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_cardigan_02",
+      "name": "Cardigan of Seniority",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "cardigan",
+      "variant": 2,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_plate_02",
+      "name": "Cuirass of Commitments",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "plate",
+      "variant": 2,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_cloak_02",
+      "name": "Cloak of Plausible Denial",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "cloak",
+      "variant": 2,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_boots_02",
+      "name": "Boots of Firm Footing",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "boots",
+      "variant": 2,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_gauntlets_02",
+      "name": "Gauntlets of Delegation",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "gauntlets",
+      "variant": 2,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_shield_02",
+      "name": "Shield of Counterarguments",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "shield",
+      "variant": 2,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_apron_02",
+      "name": "Apron of Occupational Risk",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "apron",
+      "variant": 2,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_crown_02",
+      "name": "Crown of Interim Authority",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "crown",
+      "variant": 2,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_goggles_02",
+      "name": "Goggles of Due Diligence",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "goggles",
+      "variant": 2,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_suit_02",
+      "name": "Suit of Business Casualties",
+      "sheetId": "gear_armor_02",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "suit",
+      "variant": 2,
+      "statProfile": "HP_DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_helm_03",
+      "name": "Greathelm of Governance",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "helm",
+      "variant": 3,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_hat_03",
+      "name": "Hat of Upper Management",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "hat",
+      "variant": 3,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_hood_03",
+      "name": "Hood of Strategic Retreat",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "hood",
+      "variant": 3,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_vest_03",
+      "name": "Vest of Contingencies",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "vest",
+      "variant": 3,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_coat_03",
+      "name": "Coat of the Chief Executive",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "coat",
+      "variant": 3,
+      "statProfile": "HP_DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_robe_03",
+      "name": "Robe of Supreme Mandates",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "robe",
+      "variant": 3,
+      "statProfile": "MAG_RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_cardigan_03",
+      "name": "Cardigan of Eternal Tenure",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "cardigan",
+      "variant": 3,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_plate_03",
+      "name": "Plate of Executive Immunity",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "plate",
+      "variant": 3,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_cloak_03",
+      "name": "Cloak of the Fine Print",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "cloak",
+      "variant": 3,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_boots_03",
+      "name": "Boots of Career Advancement",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "boots",
+      "variant": 3,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_gauntlets_03",
+      "name": "Gauntlets of Consolidation",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "gauntlets",
+      "variant": 3,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_shield_03",
+      "name": "Shield of No Comment",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "shield",
+      "variant": 3,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_apron_03",
+      "name": "Apron of Industrial Might",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "apron",
+      "variant": 3,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_crown_03",
+      "name": "Crown of the Last Word",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "crown",
+      "variant": 3,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_goggles_03",
+      "name": "Goggles of Total Oversight",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "goggles",
+      "variant": 3,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "armor_suit_03",
+      "name": "Suit of the Unassailable",
+      "sheetId": "gear_armor_03",
+      "tier": "approved-upcoming",
+      "slot": "armor",
+      "family": "suit",
+      "variant": 3,
+      "statProfile": "HP_DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_coin_01",
+      "name": "Copper of Hope",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "coin",
+      "variant": 1,
+      "statProfile": "GOLDFIND",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_mug_01",
+      "name": "Breakroom Mug",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "mug",
+      "variant": 1,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_hourglass_01",
+      "name": "Hourglass of Waiting",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "hourglass",
+      "variant": 1,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_lanyard_01",
+      "name": "Temporary Pass",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "lanyard",
+      "variant": 1,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_ring_01",
+      "name": "Ring of Agreement",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "ring",
+      "variant": 1,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_amulet_01",
+      "name": "Copper Amulet",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "amulet",
+      "variant": 1,
+      "statProfile": "MAG_RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_stamp_01",
+      "name": "Stamp of Acknowledgment",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "stamp",
+      "variant": 1,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_abacus_01",
+      "name": "Abacus of Arithmetic",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "abacus",
+      "variant": 1,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_clipboard_01",
+      "name": "Clipboard of Presence",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "clipboard",
+      "variant": 1,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_fan_01",
+      "name": "Personal Climate Fan",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "fan",
+      "variant": 1,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_inkwell_01",
+      "name": "Inkwell of Notes",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "inkwell",
+      "variant": 1,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_cufflinks_01",
+      "name": "Bronze Button Pair",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "cufflinks",
+      "variant": 1,
+      "statProfile": "CRITDMG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_plant_01",
+      "name": "Desk Succulent",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "plant",
+      "variant": 1,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_jar_01",
+      "name": "Jar of Residual Spirit",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "jar",
+      "variant": 1,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_whistle_01",
+      "name": "Whistle of Attention",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "whistle",
+      "variant": 1,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_piggy_bank_01",
+      "name": "Savings Swine",
+      "sheetId": "gear_trinket_01",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "piggy_bank",
+      "variant": 1,
+      "statProfile": "GOLDFIND",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_coin_02",
+      "name": "Silver of Reimbursement",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "coin",
+      "variant": 2,
+      "statProfile": "GOLDFIND",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_mug_02",
+      "name": "Mug of Medium Morale",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "mug",
+      "variant": 2,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_hourglass_02",
+      "name": "Hourglass of Grace Periods",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "hourglass",
+      "variant": 2,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_lanyard_02",
+      "name": "Pass of Restricted Access",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "lanyard",
+      "variant": 2,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_ring_02",
+      "name": "Signet of Verification",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "ring",
+      "variant": 2,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_amulet_02",
+      "name": "Amulet of Risk Transfer",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "amulet",
+      "variant": 2,
+      "statProfile": "MAG_RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_stamp_02",
+      "name": "Stamp of Second Review",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "stamp",
+      "variant": 2,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_abacus_02",
+      "name": "Abacus of Discrepancy",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "abacus",
+      "variant": 2,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_clipboard_02",
+      "name": "Clipboard of Escalation",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "clipboard",
+      "variant": 2,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_fan_02",
+      "name": "Fan of Internal Affairs",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "fan",
+      "variant": 2,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_inkwell_02",
+      "name": "Inkwell of Amendments",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "inkwell",
+      "variant": 2,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_cufflinks_02",
+      "name": "Cufflinks of Confidentiality",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "cufflinks",
+      "variant": 2,
+      "statProfile": "CRITDMG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_plant_02",
+      "name": "Cactus of Boundaries",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "plant",
+      "variant": 2,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_jar_02",
+      "name": "Jar of Departed Talent",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "jar",
+      "variant": 2,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_whistle_02",
+      "name": "Whistle of Incident Control",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "whistle",
+      "variant": 2,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_piggy_bank_02",
+      "name": "Piggy of Interest",
+      "sheetId": "gear_trinket_02",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "piggy_bank",
+      "variant": 2,
+      "statProfile": "GOLDFIND",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_coin_03",
+      "name": "Coin of the Final Bonus",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "coin",
+      "variant": 3,
+      "statProfile": "GOLDFIND",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_mug_03",
+      "name": "Mug of Executive Resolve",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "mug",
+      "variant": 3,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_hourglass_03",
+      "name": "Hourglass of the Epoch",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "hourglass",
+      "variant": 3,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_lanyard_03",
+      "name": "Credential of All Access",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "lanyard",
+      "variant": 3,
+      "statProfile": "RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_ring_03",
+      "name": "Ring of Absolute Approval",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "ring",
+      "variant": 3,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_amulet_03",
+      "name": "Amulet of Liability Waiver",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "amulet",
+      "variant": 3,
+      "statProfile": "MAG_RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_stamp_03",
+      "name": "Stamp of Final Approval",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "stamp",
+      "variant": 3,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_abacus_03",
+      "name": "Abacus of Infinite Budget",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "abacus",
+      "variant": 3,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_clipboard_03",
+      "name": "Clipboard of Omniscience",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "clipboard",
+      "variant": 3,
+      "statProfile": "DEF",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_fan_03",
+      "name": "Fan of the Upper Floors",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "fan",
+      "variant": 3,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_inkwell_03",
+      "name": "Inkwell of Actual Authority",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "inkwell",
+      "variant": 3,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_cufflinks_03",
+      "name": "Cufflinks of Prestige",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "cufflinks",
+      "variant": 3,
+      "statProfile": "CRITDMG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_plant_03",
+      "name": "Bonsai of Strategic Growth",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "plant",
+      "variant": 3,
+      "statProfile": "HP",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_jar_03",
+      "name": "Jar of Executive Essence",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "jar",
+      "variant": 3,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_whistle_03",
+      "name": "Whistle of Final Arbitration",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "whistle",
+      "variant": 3,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "trinket_piggy_bank_03",
+      "name": "Golden Retirement Pig",
+      "sheetId": "gear_trinket_03",
+      "tier": "approved-upcoming",
+      "slot": "trinket",
+      "family": "piggy_bank",
+      "variant": 3,
+      "statProfile": "GOLDFIND",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    }
+  ]
+}

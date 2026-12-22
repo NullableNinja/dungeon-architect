@@ -65,6 +65,18 @@
       "frameWidth": 256,
       "frameHeight": 256,
       "entryCount": 6
+    },
+    {
+      "id": "fx_loot_01",
+      "file": "fx_loot_01.webp",
+      "batch": 2,
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 6
     }
   ],
   "entries": [
@@ -1453,6 +1465,314 @@
           "y": 1280,
           "width": 256,
           "height": 256
+        }
+      ]
+    },
+    {
+      "id": "coin_shower",
+      "name": "Coin Shower",
+      "sheetId": "fx_loot_01",
+      "row": 0,
+      "kind": "loop",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": null,
+      "combo": null,
+      "element": "physical",
+      "fps": 8,
+      "loop": true,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "gear_pour",
+      "name": "Gear Pour",
+      "sheetId": "fx_loot_01",
+      "row": 1,
+      "kind": "impact",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": null,
+      "combo": null,
+      "element": "physical",
+      "fps": 12,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "soul_gain",
+      "name": "Soul Gain",
+      "sheetId": "fx_loot_01",
+      "row": 2,
+      "kind": "impact",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": null,
+      "combo": null,
+      "element": "magic",
+      "fps": 12,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "thief_dash",
+      "name": "Thief Dash",
+      "sheetId": "fx_loot_01",
+      "row": 3,
+      "kind": "impact",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": null,
+      "combo": null,
+      "element": "physical",
+      "fps": 12,
+      "loop": false,
+      "anchor": "ground",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "loot_sack_states",
+      "name": "Loot Sack States",
+      "sheetId": "fx_loot_01",
+      "row": 4,
+      "kind": "states",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": null,
+      "combo": null,
+      "element": "physical",
+      "fps": null,
+      "loop": false,
+      "anchor": "ground",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256,
+          "state": "empty"
+        },
+        {
+          "frame": 1,
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256,
+          "state": "half"
+        },
+        {
+          "frame": 2,
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256,
+          "state": "full"
+        },
+        {
+          "frame": 3,
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256,
+          "state": "bursting"
+        }
+      ]
+    },
+    {
+      "id": "vault_door_states",
+      "name": "Vault Door States",
+      "sheetId": "fx_loot_01",
+      "row": 5,
+      "kind": "states",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": null,
+      "combo": null,
+      "element": "physical",
+      "fps": null,
+      "loop": false,
+      "anchor": "ground",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256,
+          "state": "closed"
+        },
+        {
+          "frame": 1,
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256,
+          "state": "ajar"
+        },
+        {
+          "frame": 2,
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256,
+          "state": "open"
+        },
+        {
+          "frame": 3,
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256,
+          "state": "open_glowing"
         }
       ]
     }
