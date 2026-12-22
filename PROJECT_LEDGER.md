@@ -542,3 +542,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - DEC-037: v0.4 Monster Crew design (team battles, waves and cards, company attributes and ranks, souls, monster levels, looted levelable gear with rarities and merges, staged unlocks) and the Claude/ChatGPT work split with a ready-to-paste ChatGPT prompt: six JSON content files and 30 images with exact sizes, file names, ids and grid layouts. The hero-route candidates (DEC-036) are retired as an exploratory step.
 - Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v04-design-001.md).
 - Next: Claude builds src/v04 engine and UI with placeholders; ChatGPT delivers content and art on codex/v04-content-art.
+
+<!-- change: 20261222-codex-v04-content-001 -->
+### 20261222-codex-v04-content-001 — v0.4 Monster Crew text catalogs (DEC-037)
+- Date: 2026-12-21 (America/Chicago); actor: Codex / ChatGPT; task: DEC-037 content/art, branch `codex/v04-content-art`; base Claude design commit b410651e7543179b8d8afb3471b598720febdc44.
+- [x] Six JSON catalogs authored: 8 monsters, 8 classes, 12 personalities, 60 first names, 3 champions, 60 gear pieces with ordered icon cells, 36 cards (24 common/9 rare/3 epic), 12 company ranks, 5 attributes, 3 themes, tavern and loading copy. Card percentages are provisional contract-compliant data for Claude to tune; no engine or economy changed.
+- Evidence: local Python JSON contract checks passed (exact field sets, IDs, counts, uniqueness, string lengths, enum membership, champion class mapping, ordered gear cells and card value ranges). [Work log](worklogs/codex/20261222-codex-v04-content-001.md).
+- [ ] Original art generation and visual QA in progress; later commit on this branch. Claude may integrate text independently; native UI, simulation balance, Pages and Tommy playtest remain Claude/Tommy-owned.

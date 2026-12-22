@@ -1,0 +1,515 @@
+{
+  "classes": [
+    {
+      "id": "knight",
+      "name": "Knight",
+      "description": "A front-line shield with a person attached. Takes the hits while everyone else looks impressive.",
+      "specialName": "Stand Firm",
+      "titles": [
+        "Sir",
+        "Dame",
+        "Marshal"
+      ]
+    },
+    {
+      "id": "mage",
+      "name": "Mage",
+      "description": "Casts elaborate area spells and insists that collateral damage is an instructional aid.",
+      "specialName": "Area Study",
+      "titles": [
+        "Professor",
+        "Magister",
+        "Doctor"
+      ]
+    },
+    {
+      "id": "cleric",
+      "name": "Cleric",
+      "description": "Keeps allies alive with holy magic and a relentlessly positive bedside manner.",
+      "specialName": "Divine Coverage",
+      "titles": [
+        "Brother",
+        "Sister",
+        "Chaplain"
+      ]
+    },
+    {
+      "id": "rogue",
+      "name": "Rogue",
+      "description": "Acts quickly and lands critical strikes. Probably knows where you keep the petty cash.",
+      "specialName": "Fine Print",
+      "titles": [
+        "Agent",
+        "Shadow",
+        "Mister"
+      ]
+    },
+    {
+      "id": "ranger",
+      "name": "Ranger",
+      "description": "A patient archer who targets the back row instead of arguing with the front.",
+      "specialName": "Long Distance Call",
+      "titles": [
+        "Scout",
+        "Warden",
+        "Tracker"
+      ]
+    },
+    {
+      "id": "barbarian",
+      "name": "Barbarian",
+      "description": "Enormous attack, questionable defense. Treats an axe as a complete professional toolkit.",
+      "specialName": "Direct Action",
+      "titles": [
+        "Chief",
+        "Big",
+        "Warrior"
+      ]
+    },
+    {
+      "id": "bard",
+      "name": "Bard",
+      "description": "Speeds up the party with music, confidence and an inappropriate number of encores.",
+      "specialName": "Upbeat Meeting",
+      "titles": [
+        "Maestro",
+        "Minstrel",
+        "Squire"
+      ]
+    },
+    {
+      "id": "paladin",
+      "name": "Paladin",
+      "description": "A steadfast tank whose holy vows include self-healing and keeping the team moving.",
+      "specialName": "Self-Care Vow",
+      "titles": [
+        "Dame",
+        "Sir",
+        "Justiciar"
+      ]
+    }
+  ],
+  "personalities": [
+    {
+      "id": "RECKLESS",
+      "name": "Reckless",
+      "description": "Hits harder because thinking is a second step.",
+      "statEffect": "ATK_UP",
+      "surnames": [
+        "Rushmore",
+        "Bonkfirst",
+        "Crashwell",
+        "NoBrakes",
+        "Wildstep",
+        "Smashford"
+      ],
+      "barks": {
+        "enter": [
+          "I have a plan! It is me!",
+          "We can skip the briefing."
+        ],
+        "hit": [
+          "That felt like progress!",
+          "Still going!"
+        ],
+        "ko": [
+          "Maybe the plan had holes.",
+          "I regret nothing. Mostly."
+        ]
+      }
+    },
+    {
+      "id": "CAUTIOUS",
+      "name": "Cautious",
+      "description": "Extra defense and three contingency plans.",
+      "statEffect": "DEF_UP",
+      "surnames": [
+        "Shieldwell",
+        "Safely",
+        "Lockridge",
+        "Planbaker",
+        "Braceford",
+        "Checktwice"
+      ],
+      "barks": {
+        "enter": [
+          "I checked the exits.",
+          "Wait, is this insured?"
+        ],
+        "hit": [
+          "As anticipated.",
+          "That was in the risk register."
+        ],
+        "ko": [
+          "Contingency exhausted.",
+          "Use exit plan C."
+        ]
+      }
+    },
+    {
+      "id": "HEARTY",
+      "name": "Hearty",
+      "description": "So much health that getting tired seems like a scheduling error.",
+      "statEffect": "HP_UP",
+      "surnames": [
+        "Stonebelly",
+        "Bigbreath",
+        "Oakheart",
+        "Stewpot",
+        "Goodstock",
+        "Longhaul"
+      ],
+      "barks": {
+        "enter": [
+          "Had a good breakfast!",
+          "Plenty of room for trouble."
+        ],
+        "hit": [
+          "Still feeling hearty!",
+          "That only tickled my lunch."
+        ],
+        "ko": [
+          "Need a much bigger lunch.",
+          "Call it a recovery day."
+        ]
+      }
+    },
+    {
+      "id": "HYPER",
+      "name": "Hyper",
+      "description": "Fast enough to finish a sentence before starting it.",
+      "statEffect": "SPD_UP",
+      "surnames": [
+        "Quickfoot",
+        "Zipwell",
+        "Dashley",
+        "Fastrun",
+        "Fleetwood",
+        "Scamper"
+      ],
+      "barks": {
+        "enter": [
+          "Go go go!",
+          "Are we done yet?"
+        ],
+        "hit": [
+          "Next! Next!",
+          "I have time for one more!"
+        ],
+        "ko": [
+          "Battery empty.",
+          "I need a very short nap."
+        ]
+      }
+    },
+    {
+      "id": "SMUG",
+      "name": "Smug",
+      "description": "Higher critical chance. Has already composed the victory speech.",
+      "statEffect": "CRIT_UP",
+      "surnames": [
+        "Goldstar",
+        "Bestwick",
+        "Bragmoor",
+        "Slickside",
+        "Smirkton",
+        "Topnotch"
+      ],
+      "barks": {
+        "enter": [
+          "Autographs after the fight.",
+          "You are welcome in advance."
+        ],
+        "hit": [
+          "Nailed it, obviously.",
+          "Did everyone see that?"
+        ],
+        "ko": [
+          "That was an artistic choice.",
+          "Ignore the footage."
+        ]
+      }
+    },
+    {
+      "id": "FIDGETY",
+      "name": "Fidgety",
+      "description": "Dodges danger by never staying in one place.",
+      "statEffect": "DODGE_UP",
+      "surnames": [
+        "Twitcher",
+        "Wriggle",
+        "Skipstone",
+        "Jitters",
+        "Sidlefoot",
+        "Hopkins"
+      ],
+      "barks": {
+        "enter": [
+          "Where do I stand?",
+          "I cannot feel my elbows."
+        ],
+        "hit": [
+          "Oh! Sorry!",
+          "I moved, I think!"
+        ],
+        "ko": [
+          "Should have stood elsewhere.",
+          "I ran out of directions."
+        ]
+      }
+    },
+    {
+      "id": "BOOKISH",
+      "name": "Bookish",
+      "description": "Extra magic attack from reading the forbidden footnotes.",
+      "statEffect": "MAG_UP",
+      "surnames": [
+        "Footnote",
+        "Quillson",
+        "Bookford",
+        "Inkwood",
+        "Pagewell",
+        "Marginalia"
+      ],
+      "barks": {
+        "enter": [
+          "According to chapter seven...",
+          "Please do not crease the tome."
+        ],
+        "hit": [
+          "Peer reviewed!",
+          "The math checks out!"
+        ],
+        "ko": [
+          "A limitation of the study.",
+          "A revised edition is needed."
+        ]
+      }
+    },
+    {
+      "id": "STUBBORN",
+      "name": "Stubborn",
+      "description": "Resists magic and any suggestion that might improve morale.",
+      "statEffect": "RES_UP",
+      "surnames": [
+        "Stonechin",
+        "Nochange",
+        "Hardline",
+        "Standfast",
+        "Hedgerow",
+        "Brickford"
+      ],
+      "barks": {
+        "enter": [
+          "No, I will not reconsider.",
+          "I have done this for years."
+        ],
+        "hit": [
+          "Absolutely not.",
+          "Still disagree."
+        ],
+        "ko": [
+          "My position remains unchanged.",
+          "This is not an admission."
+        ]
+      }
+    },
+    {
+      "id": "LAZY",
+      "name": "Lazy",
+      "description": "Trades attack for more health. Excellent at conserving energy.",
+      "statEffect": "ATK_DOWN_HP_UP",
+      "surnames": [
+        "Napworth",
+        "Slowroll",
+        "Dozebury",
+        "Snoozewell",
+        "Restmore",
+        "Halfstep"
+      ],
+      "barks": {
+        "enter": [
+          "Can we fight sitting down?",
+          "Let me finish my break."
+        ],
+        "hit": [
+          "Ugh. Fine.",
+          "That counted as cardio."
+        ],
+        "ko": [
+          "Finally, a floor.",
+          "Wake me for payroll."
+        ]
+      }
+    },
+    {
+      "id": "METHODICAL",
+      "name": "Methodical",
+      "description": "Moves slowly in exchange for stronger defense.",
+      "statEffect": "SPD_DOWN_DEF_UP",
+      "surnames": [
+        "Checklist",
+        "Noteworthy",
+        "Sortwell",
+        "Orderly",
+        "Stepwise",
+        "Bythebook"
+      ],
+      "barks": {
+        "enter": [
+          "First, we inventory the threats.",
+          "Please form an orderly queue."
+        ],
+        "hit": [
+          "Item complete.",
+          "Logging this occurrence."
+        ],
+        "ko": [
+          "Procedure unsuccessful.",
+          "Requesting a revised process."
+        ]
+      }
+    },
+    {
+      "id": "DRAMATIC",
+      "name": "Dramatic",
+      "description": "Huge offense, fragile defenses. Every encounter is opening night.",
+      "statEffect": "GLASS_CANNON",
+      "surnames": [
+        "Grandiose",
+        "Stagewise",
+        "Swoonwell",
+        "Curtain",
+        "Starpuff",
+        "Fanfare"
+      ],
+      "barks": {
+        "enter": [
+          "Behold my entrance!",
+          "Cue the ominous music!"
+        ],
+        "hit": [
+          "A masterful delivery!",
+          "My finest scene!"
+        ],
+        "ko": [
+          "Tell them how I fell!",
+          "And... curtain."
+        ]
+      }
+    },
+    {
+      "id": "GREEDY",
+      "name": "Greedy",
+      "description": "Unusually lucky, especially when something shiny is involved.",
+      "statEffect": "LUCKY",
+      "surnames": [
+        "Copperpockets",
+        "Coinwright",
+        "Goldgrab",
+        "Pennywell",
+        "Cashford",
+        "Lootmore"
+      ],
+      "barks": {
+        "enter": [
+          "Is that coin real?",
+          "I call dibs on the furniture."
+        ],
+        "hit": [
+          "That should pay nicely.",
+          "Finders keepers!"
+        ],
+        "ko": [
+          "Do I keep the deposit?",
+          "Not the loot!"
+        ]
+      }
+    }
+  ],
+  "firstNames": [
+    "Kevin",
+    "Asha",
+    "Mei",
+    "Omar",
+    "Lucia",
+    "Nia",
+    "Hugo",
+    "Priya",
+    "Imani",
+    "Leon",
+    "Ravi",
+    "Yara",
+    "Luca",
+    "Taro",
+    "Noor",
+    "Ana",
+    "Ezra",
+    "Suki",
+    "Amara",
+    "Ben",
+    "Kai",
+    "Rosa",
+    "Mateo",
+    "Hana",
+    "Sam",
+    "Amina",
+    "Finn",
+    "Dario",
+    "Cleo",
+    "Moss",
+    "Ines",
+    "Tariq",
+    "Gwen",
+    "Ivo",
+    "Esme",
+    "Lucaia",
+    "Niko",
+    "Sanaa",
+    "Edda",
+    "Bao",
+    "Leila",
+    "Kofi",
+    "Alice",
+    "Terry",
+    "Arthur",
+    "June",
+    "Malika",
+    "Jiro",
+    "Nadia",
+    "Paco",
+    "Dara",
+    "Tessa",
+    "Mina",
+    "Zuri",
+    "Rafi",
+    "Connie",
+    "Marta",
+    "Bodhi",
+    "Jo",
+    "Remy"
+  ],
+  "champions": [
+    {
+      "id": "champion_paladin",
+      "name": "Dame Terribly Professional",
+      "classId": "paladin",
+      "intro": "I have inspected your dungeon and found several opportunities for improvement. The first is you.",
+      "defeat": "I shall mark this as a development opportunity on my quarterly review."
+    },
+    {
+      "id": "champion_archmage",
+      "name": "Dean Incanterclock",
+      "classId": "mage",
+      "intro": "I have prepared a short seminar on total annihilation. There will be questions at the end.",
+      "defeat": "We shall revisit the material after I find the other half of my beard."
+    },
+    {
+      "id": "champion_bard",
+      "name": "The Unreasonable Encore",
+      "classId": "bard",
+      "intro": "Good evening, basement! I am contracted for an encore, whether you survive the first song or not.",
+      "defeat": "Please direct all refund requests to my very unavailable agent."
+    }
+  ]
+}

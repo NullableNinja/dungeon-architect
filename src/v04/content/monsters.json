@@ -1,0 +1,210 @@
+[
+  {
+    "id": "goblin_grunt",
+    "name": "Goblin Grunt",
+    "description": "A remarkably enthusiastic employee with a club, a safety vest and no understanding of the safety manual.",
+    "specialName": "Two for One",
+    "specialFlavor": "Every third action: attack twice. Bulk violence, retail pricing.",
+    "hireLines": [
+      "Is the helmet deductible?",
+      "I brought my own club. Still in the packaging!",
+      "My references are mostly dents."
+    ],
+    "barks": {
+      "enter": [
+        "Clocked in!",
+        "Occupational hazard, coming through!"
+      ],
+      "crit": [
+        "That was the bonus hit!",
+        "Buy one bruise, get one free!"
+      ],
+      "ko": [
+        "I need a sit-down.",
+        "Please clock me out."
+      ]
+    }
+  },
+  {
+    "id": "slime_intern",
+    "name": "Slime Intern",
+    "description": "An unpaid puddle whose greatest skill is absorbing constructive criticism. Also swords.",
+    "specialName": "Absorb Feedback",
+    "specialFlavor": "Draws attacks. Every third action, gains an absorbing shield.",
+    "hireLines": [
+      "Do I get a mug?",
+      "I can fill any opening. Literally.",
+      "Is this experience transferable?"
+    ],
+    "barks": {
+      "enter": [
+        "I am very available.",
+        "Put it on my plate!"
+      ],
+      "crit": [
+        "Look, I made an impact!",
+        "That is going on my resume."
+      ],
+      "ko": [
+        "I have become a carpet.",
+        "Time for a liquid lunch."
+      ]
+    }
+  },
+  {
+    "id": "goblin_shaman",
+    "name": "Goblin Shaman",
+    "description": "A cardigan-clad mystic who treats ancient curses as an increasingly urgent group email.",
+    "specialName": "Reply All",
+    "specialFlavor": "Every third action, magic hits every enemy.",
+    "hireLines": [
+      "I have access to the very old intranet.",
+      "My staff and I accept the position.",
+      "The spirits asked for flex time."
+    ],
+    "barks": {
+      "enter": [
+        "You are all on the list.",
+        "Opening the circle."
+      ],
+      "crit": [
+        "Everyone got that, yes?",
+        "Regards, the underworld."
+      ],
+      "ko": [
+        "Connection lost.",
+        "The spirits are out of office."
+      ]
+    }
+  },
+  {
+    "id": "skeleton_clerk",
+    "name": "Skeleton Clerk",
+    "description": "The only employee with decades of experience after retirement. Organizes injuries by severity and alphabet.",
+    "specialName": "Urgent Care Form",
+    "specialFlavor": "Every third action, heals the most injured ally.",
+    "hireLines": [
+      "I can start immediately. Or next century.",
+      "Benefits? I have no organs.",
+      "My filing system is immaculate."
+    ],
+    "barks": {
+      "enter": [
+        "I have the necessary forms.",
+        "Let us address the backlog."
+      ],
+      "crit": [
+        "A clean audit!",
+        "Filed under: excellent."
+      ],
+      "ko": [
+        "Back to the archive.",
+        "I appear to be unsorted."
+      ]
+    }
+  },
+  {
+    "id": "mimic_accountant",
+    "name": "Mimic Accountant",
+    "description": "A chest with impeccable books and an unfortunate habit of eating receipts. Every coin is accounted for.",
+    "specialName": "Opening Balance",
+    "specialFlavor": "First attack each wave crits; defeating a foe earns extra gold.",
+    "hireLines": [
+      "I can balance your books and your diet.",
+      "No receipt? No problem. I ate it.",
+      "You may call me a growth asset."
+    ],
+    "barks": {
+      "enter": [
+        "Show me the opening balance.",
+        "The books are hungry."
+      ],
+      "crit": [
+        "Profit recognized!",
+        "An unexpected windfall!"
+      ],
+      "ko": [
+        "That is a material loss.",
+        "Close the books. And my lid."
+      ]
+    }
+  },
+  {
+    "id": "imp_marketing",
+    "name": "Imp Marketing Rep",
+    "description": "A firebrand with wings, a megaphone and a deck announcing a bold new direction: away from the enemy.",
+    "specialName": "Bad Press",
+    "specialFlavor": "Every third action, lowers enemy attack.",
+    "hireLines": [
+      "I can rebrand the screams.",
+      "I work for exposure. Preferably theirs.",
+      "Our value proposition is fear."
+    ],
+    "barks": {
+      "enter": [
+        "Activate the campaign!",
+        "Let us generate some buzz."
+      ],
+      "crit": [
+        "Now THAT is engagement!",
+        "Organic reach!"
+      ],
+      "ko": [
+        "The campaign has paused.",
+        "Please do not read the comments."
+      ]
+    }
+  },
+  {
+    "id": "ogre_bouncer",
+    "name": "Ogre Bouncer",
+    "description": "Security with excellent boundaries and shoulders wide enough to enforce them.",
+    "specialName": "Not on the List",
+    "specialFlavor": "Draws attacks and may stun anyone who hits him.",
+    "hireLines": [
+      "Door work. I do the door part.",
+      "Can I keep my velvet rope?",
+      "I protect the whole shift."
+    ],
+    "barks": {
+      "enter": [
+        "Queue starts over there.",
+        "Got an appointment?"
+      ],
+      "crit": [
+        "That is a firm no.",
+        "Access revoked."
+      ],
+      "ko": [
+        "Need a bigger chair.",
+        "Shift change, boss."
+      ]
+    }
+  },
+  {
+    "id": "spider_hr",
+    "name": "Spider HR",
+    "description": "Eight limbs, seven policies and an alarming dedication to a toxic workplace improvement plan.",
+    "specialName": "Toxic Workplace",
+    "specialFlavor": "Every third action, poisons an enemy over time.",
+    "hireLines": [
+      "Let us discuss employee retention.",
+      "My web is a collaborative space.",
+      "I wrote the handbook. All eight editions."
+    ],
+    "barks": {
+      "enter": [
+        "This is a safe space for spiders.",
+        "We need to talk."
+      ],
+      "crit": [
+        "Feedback delivered!",
+        "Your review was constructive."
+      ],
+      "ko": [
+        "I am taking personal time.",
+        "Escalate to somebody else."
+      ]
+    }
+  }
+]

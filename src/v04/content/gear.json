@@ -1,0 +1,662 @@
+[
+  {
+    "id": "discount_wooden_sword",
+    "name": "Discount Wooden Sword",
+    "slot": "weapon",
+    "statProfile": "ATK",
+    "description": "Made from reclaimed meeting tables. Splinters included.",
+    "icon": {
+      "sheet": "gear-weapons",
+      "cell": 0
+    }
+  },
+  {
+    "id": "club_of_consensus",
+    "name": "Club of Consensus",
+    "slot": "weapon",
+    "statProfile": "ATK",
+    "description": "A convincing argument with a comfortable grip.",
+    "icon": {
+      "sheet": "gear-weapons",
+      "cell": 1
+    }
+  },
+  {
+    "id": "reply_all_wand",
+    "name": "Reply-All Wand",
+    "slot": "weapon",
+    "statProfile": "MAG",
+    "description": "Every spell is sent to an unnecessary number of recipients.",
+    "icon": {
+      "sheet": "gear-weapons",
+      "cell": 2
+    }
+  },
+  {
+    "id": "queue_cutter",
+    "name": "Queue Cutter",
+    "slot": "weapon",
+    "statProfile": "SPD",
+    "description": "A dagger for those unwilling to wait their turn.",
+    "icon": {
+      "sheet": "gear-weapons",
+      "cell": 3
+    }
+  },
+  {
+    "id": "spork_of_destiny",
+    "name": "Spork of Destiny",
+    "slot": "weapon",
+    "statProfile": "CRITDMG",
+    "description": "Forged in the cafeteria during an exceptionally consequential lunch.",
+    "icon": {
+      "sheet": "gear-weapons",
+      "cell": 4
+    }
+  },
+  {
+    "id": "fiscal_axe",
+    "name": "Fiscal Axe",
+    "slot": "weapon",
+    "statProfile": "ATK",
+    "description": "Excellent for cutting overhead. And furniture.",
+    "icon": {
+      "sheet": "gear-weapons",
+      "cell": 5
+    }
+  },
+  {
+    "id": "performance_bow",
+    "name": "Performance Bow",
+    "slot": "weapon",
+    "statProfile": "ATK_SPD",
+    "description": "Targets are reviewed individually. Bowstrings are reviewed annually.",
+    "icon": {
+      "sheet": "gear-weapons",
+      "cell": 6
+    }
+  },
+  {
+    "id": "desk_lamp_scepter",
+    "name": "Desk Lamp Scepter",
+    "slot": "weapon",
+    "statProfile": "MAG_RES",
+    "description": "Illuminates the problem and makes it somebody else's.",
+    "icon": {
+      "sheet": "gear-weapons",
+      "cell": 7
+    }
+  },
+  {
+    "id": "mace_of_minutes",
+    "name": "Mace of Minutes",
+    "slot": "weapon",
+    "statProfile": "ATK",
+    "description": "Condenses a long meeting into one memorable point.",
+    "icon": {
+      "sheet": "gear-weapons",
+      "cell": 8
+    }
+  },
+  {
+    "id": "letter_opener",
+    "name": "Executive Letter Opener",
+    "slot": "weapon",
+    "statProfile": "CRIT",
+    "description": "Unnecessarily fancy for a very simple task.",
+    "icon": {
+      "sheet": "gear-weapons",
+      "cell": 9
+    }
+  },
+  {
+    "id": "fountain_pen_staff",
+    "name": "Fountain Pen Staff",
+    "slot": "weapon",
+    "statProfile": "MAG",
+    "description": "Permanent ink. Results may also be permanent.",
+    "icon": {
+      "sheet": "gear-weapons",
+      "cell": 10
+    }
+  },
+  {
+    "id": "hammer_of_approval",
+    "name": "Hammer of Approval",
+    "slot": "weapon",
+    "statProfile": "ATK",
+    "description": "Stamps approved requests directly into the ground.",
+    "icon": {
+      "sheet": "gear-weapons",
+      "cell": 11
+    }
+  },
+  {
+    "id": "paperclip_whip",
+    "name": "Paperclip Whip",
+    "slot": "weapon",
+    "statProfile": "DODGE",
+    "description": "A flexible binding solution for flexible workplace situations.",
+    "icon": {
+      "sheet": "gear-weapons",
+      "cell": 12
+    }
+  },
+  {
+    "id": "bonus_blade",
+    "name": "Bonus Blade",
+    "slot": "weapon",
+    "statProfile": "GOLDFIND",
+    "description": "Compensation is performance based. Handle with care.",
+    "icon": {
+      "sheet": "gear-weapons",
+      "cell": 13
+    }
+  },
+  {
+    "id": "staple_gun_crossbow",
+    "name": "Staple-Gun Crossbow",
+    "slot": "weapon",
+    "statProfile": "ATK_SPD",
+    "description": "For fastening documents to very distant objects.",
+    "icon": {
+      "sheet": "gear-weapons",
+      "cell": 14
+    }
+  },
+  {
+    "id": "mop_of_malice",
+    "name": "Mop of Malice",
+    "slot": "weapon",
+    "statProfile": "MAG",
+    "description": "It does not clean the floor. It resolves the floor.",
+    "icon": {
+      "sheet": "gear-weapons",
+      "cell": 15
+    }
+  },
+  {
+    "id": "boxing_gloves_hr",
+    "name": "HR Boxing Gloves",
+    "slot": "weapon",
+    "statProfile": "ATK",
+    "description": "For addressing concerns in a hands-on manner.",
+    "icon": {
+      "sheet": "gear-weapons",
+      "cell": 16
+    }
+  },
+  {
+    "id": "wand_of_oh_no",
+    "name": "Wand of Oh No",
+    "slot": "weapon",
+    "statProfile": "MAG",
+    "description": "The instructions were redacted after the incident.",
+    "icon": {
+      "sheet": "gear-weapons",
+      "cell": 17
+    }
+  },
+  {
+    "id": "sabre_of_the_board",
+    "name": "Sabre of the Board",
+    "slot": "weapon",
+    "statProfile": "CRITDMG",
+    "description": "Drawn only when the board refuses to reach a decision.",
+    "icon": {
+      "sheet": "gear-weapons",
+      "cell": 18
+    }
+  },
+  {
+    "id": "ultimate_pie_server",
+    "name": "Ultimate Pie Server",
+    "slot": "weapon",
+    "statProfile": "CRIT",
+    "description": "A legendary implement for slicing pies and expectations.",
+    "icon": {
+      "sheet": "gear-weapons",
+      "cell": 19
+    }
+  },
+  {
+    "id": "helm_of_mild_concern",
+    "name": "Helm of Mild Concern",
+    "slot": "armor",
+    "statProfile": "DEF",
+    "description": "Offers moderate protection from alarming developments.",
+    "icon": {
+      "sheet": "gear-armor",
+      "cell": 0
+    }
+  },
+  {
+    "id": "probationary_vest",
+    "name": "Probationary Vest",
+    "slot": "armor",
+    "statProfile": "HP",
+    "description": "Bright enough that nobody can pretend they did not see you.",
+    "icon": {
+      "sheet": "gear-armor",
+      "cell": 1
+    }
+  },
+  {
+    "id": "cardigan_of_compliance",
+    "name": "Cardigan of Compliance",
+    "slot": "armor",
+    "statProfile": "RES",
+    "description": "The dress code says casual. The enchantment says no.",
+    "icon": {
+      "sheet": "gear-armor",
+      "cell": 2
+    }
+  },
+  {
+    "id": "quartermaster_coat",
+    "name": "Quartermaster Coat",
+    "slot": "armor",
+    "statProfile": "HP_DEF",
+    "description": "Has enough pockets to hide a small operational crisis.",
+    "icon": {
+      "sheet": "gear-armor",
+      "cell": 3
+    }
+  },
+  {
+    "id": "steel_toed_slippers",
+    "name": "Steel-Toed Slippers",
+    "slot": "armor",
+    "statProfile": "DEF",
+    "description": "Business at the toes, leisure everywhere else.",
+    "icon": {
+      "sheet": "gear-armor",
+      "cell": 4
+    }
+  },
+  {
+    "id": "apron_of_liability",
+    "name": "Apron of Liability",
+    "slot": "armor",
+    "statProfile": "DEF",
+    "description": "Protects the wearer from spills and some responsibilities.",
+    "icon": {
+      "sheet": "gear-armor",
+      "cell": 5
+    }
+  },
+  {
+    "id": "cape_of_side_quests",
+    "name": "Cape of Side Quests",
+    "slot": "armor",
+    "statProfile": "SPD",
+    "description": "Makes arriving late look like a dramatic entrance.",
+    "icon": {
+      "sheet": "gear-armor",
+      "cell": 6
+    }
+  },
+  {
+    "id": "shield_of_denial",
+    "name": "Shield of Denial",
+    "slot": "armor",
+    "statProfile": "DEF",
+    "description": "That incoming attack was never formally acknowledged.",
+    "icon": {
+      "sheet": "gear-armor",
+      "cell": 7
+    }
+  },
+  {
+    "id": "suit_of_armor",
+    "name": "Executive Power Suit",
+    "slot": "armor",
+    "statProfile": "HP_DEF",
+    "description": "Impenetrable to swords, criticism and reasonable requests.",
+    "icon": {
+      "sheet": "gear-armor",
+      "cell": 8
+    }
+  },
+  {
+    "id": "goggles_of_oversight",
+    "name": "Goggles of Oversight",
+    "slot": "armor",
+    "statProfile": "RES",
+    "description": "See every problem except your own.",
+    "icon": {
+      "sheet": "gear-armor",
+      "cell": 9
+    }
+  },
+  {
+    "id": "hard_hat_of_prophecy",
+    "name": "Hard Hat of Prophecy",
+    "slot": "armor",
+    "statProfile": "HP",
+    "description": "Foresees falling objects approximately one second too late.",
+    "icon": {
+      "sheet": "gear-armor",
+      "cell": 10
+    }
+  },
+  {
+    "id": "robe_of_technicalities",
+    "name": "Robe of Technicalities",
+    "slot": "armor",
+    "statProfile": "MAG_RES",
+    "description": "Woven from loopholes and very expensive thread.",
+    "icon": {
+      "sheet": "gear-armor",
+      "cell": 11
+    }
+  },
+  {
+    "id": "comfy_combat_boots",
+    "name": "Comfy Combat Boots",
+    "slot": "armor",
+    "statProfile": "DODGE",
+    "description": "Orthopedic support for irresponsible decisions.",
+    "icon": {
+      "sheet": "gear-armor",
+      "cell": 12
+    }
+  },
+  {
+    "id": "paper_plate_armor",
+    "name": "Paper Plate Armor",
+    "slot": "armor",
+    "statProfile": "DEF",
+    "description": "Suitable for one battle or two slices of cake.",
+    "icon": {
+      "sheet": "gear-armor",
+      "cell": 13
+    }
+  },
+  {
+    "id": "vest_of_reserves",
+    "name": "Vest of Reserves",
+    "slot": "armor",
+    "statProfile": "HP",
+    "description": "Emergency rations have never been this close to the heart.",
+    "icon": {
+      "sheet": "gear-armor",
+      "cell": 14
+    }
+  },
+  {
+    "id": "gauntlets_of_grit",
+    "name": "Gauntlets of Grit",
+    "slot": "armor",
+    "statProfile": "HP_DEF",
+    "description": "When the going gets tough, the fingers stay protected.",
+    "icon": {
+      "sheet": "gear-armor",
+      "cell": 15
+    }
+  },
+  {
+    "id": "raincoat_of_omen",
+    "name": "Raincoat of Omen",
+    "slot": "armor",
+    "statProfile": "RES",
+    "description": "Repels curses, rain and unsolicited feedback.",
+    "icon": {
+      "sheet": "gear-armor",
+      "cell": 16
+    }
+  },
+  {
+    "id": "crown_of_middle_management",
+    "name": "Middle Management Crown",
+    "slot": "armor",
+    "statProfile": "DEF",
+    "description": "Looks important without offering any actual authority.",
+    "icon": {
+      "sheet": "gear-armor",
+      "cell": 17
+    }
+  },
+  {
+    "id": "cloak_of_executive_escape",
+    "name": "Cloak of Executive Escape",
+    "slot": "armor",
+    "statProfile": "DODGE",
+    "description": "Disappears whenever a difficult question is raised.",
+    "icon": {
+      "sheet": "gear-armor",
+      "cell": 18
+    }
+  },
+  {
+    "id": "armor_of_unlimited_pto",
+    "name": "Armor of Unlimited Leave",
+    "slot": "armor",
+    "statProfile": "HP",
+    "description": "Contains an enormous reserve of time off never actually taken.",
+    "icon": {
+      "sheet": "gear-armor",
+      "cell": 19
+    }
+  },
+  {
+    "id": "lucky_copper",
+    "name": "Lucky Copper",
+    "slot": "trinket",
+    "statProfile": "GOLDFIND",
+    "description": "The first coin you found. It has a surprisingly strong network.",
+    "icon": {
+      "sheet": "gear-trinkets",
+      "cell": 0
+    }
+  },
+  {
+    "id": "mug_of_morale",
+    "name": "Mug of Morale",
+    "slot": "trinket",
+    "statProfile": "HP",
+    "description": "Filled with something hot and emotionally necessary.",
+    "icon": {
+      "sheet": "gear-trinkets",
+      "cell": 1
+    }
+  },
+  {
+    "id": "cracked_hourglass",
+    "name": "Cracked Hourglass",
+    "slot": "trinket",
+    "statProfile": "SPD",
+    "description": "Time flies. Some of it leaks out the side.",
+    "icon": {
+      "sheet": "gear-trinkets",
+      "cell": 2
+    }
+  },
+  {
+    "id": "lanyard_of_authority",
+    "name": "Lanyard of Authority",
+    "slot": "trinket",
+    "statProfile": "DEF",
+    "description": "Nobody checks what the badge actually says.",
+    "icon": {
+      "sheet": "gear-trinkets",
+      "cell": 3
+    }
+  },
+  {
+    "id": "bone_paperweight",
+    "name": "Bone Paperweight",
+    "slot": "trinket",
+    "statProfile": "RES",
+    "description": "Keeps papers and restless spirits in their assigned areas.",
+    "icon": {
+      "sheet": "gear-trinkets",
+      "cell": 4
+    }
+  },
+  {
+    "id": "rubber_stamp",
+    "name": "Rubber Stamp of Yes",
+    "slot": "trinket",
+    "statProfile": "ATK",
+    "description": "For swift approval of very bad ideas.",
+    "icon": {
+      "sheet": "gear-trinkets",
+      "cell": 5
+    }
+  },
+  {
+    "id": "coin_purse_of_surplus",
+    "name": "Coin Purse of Surplus",
+    "slot": "trinket",
+    "statProfile": "GOLDFIND",
+    "description": "There is always room for one more questionable expense.",
+    "icon": {
+      "sheet": "gear-trinkets",
+      "cell": 6
+    }
+  },
+  {
+    "id": "abacus_of_fate",
+    "name": "Abacus of Fate",
+    "slot": "trinket",
+    "statProfile": "CRIT",
+    "description": "Luck can be calculated, given enough beads.",
+    "icon": {
+      "sheet": "gear-trinkets",
+      "cell": 7
+    }
+  },
+  {
+    "id": "ring_of_plausibility",
+    "name": "Ring of Plausibility",
+    "slot": "trinket",
+    "statProfile": "CRITDMG",
+    "description": "Makes an unlikely success look entirely intentional.",
+    "icon": {
+      "sheet": "gear-trinkets",
+      "cell": 8
+    }
+  },
+  {
+    "id": "tiny_desk_fan",
+    "name": "Tiny Desk Fan",
+    "slot": "trinket",
+    "statProfile": "DODGE",
+    "description": "An exceedingly small wind elemental with an unpaid internship.",
+    "icon": {
+      "sheet": "gear-trinkets",
+      "cell": 9
+    }
+  },
+  {
+    "id": "inkwell_of_ancients",
+    "name": "Inkwell of Ancients",
+    "slot": "trinket",
+    "statProfile": "MAG",
+    "description": "The contents were signed off long before written language.",
+    "icon": {
+      "sheet": "gear-trinkets",
+      "cell": 10
+    }
+  },
+  {
+    "id": "executive_cufflinks",
+    "name": "Executive Cufflinks",
+    "slot": "trinket",
+    "statProfile": "CRIT",
+    "description": "Formal accessories for informal carnage.",
+    "icon": {
+      "sheet": "gear-trinkets",
+      "cell": 11
+    }
+  },
+  {
+    "id": "pocket_mushroom",
+    "name": "Pocket Mushroom",
+    "slot": "trinket",
+    "statProfile": "HP",
+    "description": "No watering needed. Do not ask what it eats.",
+    "icon": {
+      "sheet": "gear-trinkets",
+      "cell": 12
+    }
+  },
+  {
+    "id": "unbreakable_clipboard",
+    "name": "Unbreakable Clipboard",
+    "slot": "trinket",
+    "statProfile": "DEF",
+    "description": "The report can wait. The clipboard cannot be destroyed.",
+    "icon": {
+      "sheet": "gear-trinkets",
+      "cell": 13
+    }
+  },
+  {
+    "id": "souvenir_soul_wisp",
+    "name": "Souvenir Soul Wisp",
+    "slot": "trinket",
+    "statProfile": "MAG_RES",
+    "description": "It remembers a lovely holiday it never took.",
+    "icon": {
+      "sheet": "gear-trinkets",
+      "cell": 14
+    }
+  },
+  {
+    "id": "emergency_whistle",
+    "name": "Emergency Whistle",
+    "slot": "trinket",
+    "statProfile": "SPD",
+    "description": "For when a strongly worded memo is too slow.",
+    "icon": {
+      "sheet": "gear-trinkets",
+      "cell": 15
+    }
+  },
+  {
+    "id": "charm_of_side_eye",
+    "name": "Charm of Side-Eye",
+    "slot": "trinket",
+    "statProfile": "DODGE",
+    "description": "A constant reminder to evaluate the room.",
+    "icon": {
+      "sheet": "gear-trinkets",
+      "cell": 16
+    }
+  },
+  {
+    "id": "pocket_mirror",
+    "name": "Pocket Reflection",
+    "slot": "trinket",
+    "statProfile": "RES",
+    "description": "Reflects magical interference and professional self-doubt.",
+    "icon": {
+      "sheet": "gear-trinkets",
+      "cell": 17
+    }
+  },
+  {
+    "id": "pension_piggy",
+    "name": "Pension Piggy",
+    "slot": "trinket",
+    "statProfile": "GOLDFIND",
+    "description": "A retirement plan with a slot in its back and no guarantees.",
+    "icon": {
+      "sheet": "gear-trinkets",
+      "cell": 18
+    }
+  },
+  {
+    "id": "orb_of_excess",
+    "name": "Orb of Excess",
+    "slot": "trinket",
+    "statProfile": "MAG",
+    "description": "An unnecessarily large amount of magic in an unnecessarily small sphere.",
+    "icon": {
+      "sheet": "gear-trinkets",
+      "cell": 19
+    }
+  }
+]
