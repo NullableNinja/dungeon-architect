@@ -732,9 +732,67 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: npm test 31 files / 332 tests incl. pacing; browser: 4× pressed mid-tumble → raid continues; grounded stage screenshots reviewed; zero console errors. [Work log](worklogs/claude/20261222-claude-v05-drops-review-001.md).
 - Next: Publish v0.5 to GitHub Pages and verify live.
 
-<!-- change: 20261222-claude-v05-publish-001 -->
-### 20261222-claude-v05-publish-001 — Publish v0.5.0 Raid Board to GitHub Pages
+<!-- change: 20261222-claude-v05-live-001 -->
+### 20261222-claude-v05-live-001 — docs: record v0.5.0 publish and live verification
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Published v0.5.0 (source 8ad4277, tree 5e404baa) to gh-pages as dfa3bae (previous deployment e924667) after a clean-worktree npm ci, build and 332/332 tests.
+- Evidence: Live https://nullableninja.github.io/dungeon-architect/ served index-0IokQUWD.js about 50 s after push. Phone-sized (390×844) Playwright run on the live site: fresh company, first raid opened, 4× pressed mid-tumble (raid continued), battles at 4×, raid won with loot, souls, appraiser and level-up cards; zero page errors. [Work log](worklogs/claude/20261222-claude-v05-live-001.md).
+- Next: Tommy playtests. Next: ChatGPT art batch 1 (effects library) integration; tune dungeons 2–5 pacing; support-staff backlog decisions.
+
+<!-- change: 20261222-codex-art-fx-library-batch1-001 -->
+### 20261222-codex-art-fx-library-batch1-001 — Art production brief Batch 1: evolved combat FX and staff text
+- Date: 2026-12-22 (America/Chicago); actor: Codex / ChatGPT; branch codex/art-fx-library-batch-1, main base 668d2a6af567252e2d4794a0f6ac0303dffa26f8; scope per Claude's art production brief §8 supplied by Tommy.
+- [x] 5 exact 1024×1536 transparent atlases, 30 effects, 104 populated cells (16 unused transparent), including eight evolved skill bodies/trails and impacts, two combos, six general combat rows, six status overlays. [Gallery](art-source/fx-library/README.md), [manifest](art-source/fx-library/manifest.json), [notes](art-source/fx-library/NOTES.md), [validator](art-source/fx-library/validate.py). Combined WebPs 1,000,992 bytes. All rows visually reviewed, mechanical cell alignment; one boundary-overlapping bleed droplet assigned to intended cell.
+- [x] Two new files: src/v04/content/names.json (200 unique names, <=12 chars, no hero-name overlap), src/v04/content/staff.json (24 exact staff IDs/role strings, 72 quips <=70 chars). Existing content and runtime code untouched.
+- Evidence: source validator PASS exact sheets/IDs/dimensions/mode/frames/transparency/geometry/within-effect uniqueness; separate JSON checks PASS; staged ledger guard and diff check. [Work log](worklogs/codex/20261222-codex-art-fx-library-batch1-001.md).
+- [ ] Claude processes and integrates art and text, reconciles both ledger histories in feature branch, verifies gameplay and mobile performance. No live deployment or creative approval claimed. Batch 2 awaits merge per Claude's brief.
+
+<!-- change: 20261222-claude-fx-batch1-merge-001 -->
+### 20261222-claude-fx-batch1-merge-001 — merge: ChatGPT combat FX batch 1, monster names and staff quips (PR #9)
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Merged codex/art-fx-library-batch-1 at bae39a9 (PR #9): fx-library (5 atlases, 30 effects: 8 evolved-skill projectiles, 15 impacts incl. combos and generic hit/crit/heal/shield/KO/dodge, 7 status loops) with manifest and validator; src/v04/content/names.json (200 monster first names) and staff.json (24 roles × 3 quips). Ledger conflict resolved keeping both sides' entries.
+- Evidence: Manifest read: 30 entries (impact 15, projectile 8, loop 7), entries[] schema; names 200; staff 24. [Work log](worklogs/claude/20261222-claude-fx-batch1-merge-001.md).
+- Next: Process fx into runtime strips and play them in battle; load names/staff text; tune pacing (capped raids per dungeon).
+
+<!-- change: 20261222-claude-v05-pacing-fx-001 -->
+### 20261222-claude-v05-pacing-fx-001 — feat: capped raids per dungeon, escalating difficulty, overtime enrage; play fx-library in battle; ChatGPT names and staff quips
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy's finding: raids to clear grew without limit (dungeon 100 ≈ 19.6 billion raids). Now 5, 6, 8, 10 then capped at 10 (dungeon 100 ≈ 990 raids); depth comes from escalating difficulty (×2.0 per dungeon, step growing ×1.15). Overtime enrage from action 60 (damage ×1.5, healing ×0.5) ends sustain stalemates. Dungeon 1 on-ramp 45/60/70/80/85%, small-party HP bonus eased. Proposed Investor Buyout prestige written up in design §15 for approval. Battle now plays ChatGPT's fx-library (hit spark, crit burst, heal sparkle, shield bubble, KO puff, dodge whoosh, status loops, shatter and chain-jump combos, evolved-skill projectiles and impacts). Monster names and office-staff quips come from ChatGPT's names.json and staff.json.
+- Evidence: npm test 31 files / 335 tests; 30 h simulation: first win 0.05 h, dungeon 1 0.73 h, rank 3 2.0 h, dungeon 5 10.1 h, dungeon 10 23.8 h, dungeon 14 29.4 h. [Work log](worklogs/claude/20261222-claude-v05-pacing-fx-001.md).
+- Next: Tommy: prestige approval (§15). Next: top-down branching dungeon board, visible dice, continuous auto.
+
+<!-- change: 20261222-claude-v05-floorplan-001 -->
+### 20261222-claude-v05-floorplan-001 — feat: top-down dungeon floor-plan board with branching corridors, visible dice roll, four-mode Autopilot; survivors surrender an item
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy: board like the Dojo Deckbuilder story board. The raid board is now a floor plan: the themed top-down dungeon art with an outer corridor loop and two shortcut corridors drawn as dotted paths, round tile nodes, boss-room cards inside the room, a Here/Ahead strip and step numbers for every reachable tile. At a fork the move pauses (new 'fork' stage, saved and reload-safe) and the dungeon chooses which way to herd the party (tap the glowing node or the labelled button). A big die tumbles across the board before the party walks its route. Autopilot: Off / Auto-roll / Auto-path (herds toward your staffed rooms and traps, away from campfires) / Auto-continue (also takes picks and opens the next raid, stopping at an unstaffed dungeon); saved in settings. Older ring boards keep working. Also: survivors who leave surrender one item (ChatGPT/Tommy rule); only downed heroes drop everything and give souls.
+- Evidence: npm test all green; new tests/v05-board.test.ts (layout connectivity, fork stop/continue, reload mid-fork, legacy ring); browser at 390×844: floor plan, dice roll and fork screenshots reviewed; Auto-continue ran hands-off for 150 s, finished raid 1 (won) and opened raid 2 by itself; zero console errors. [Work log](worklogs/claude/20261222-claude-v05-floorplan-001.md).
+- Next: Merge PR #10 (design docs), publish v0.5.1.
+
+<!-- change: 20261222-codex-progression-design-001 -->
+### 20261222-codex-progression-design-001 — design: equipment mastery, personal careers and long-run pacing
+- Date: 2026-12-22 (America/Chicago); actor: ChatGPT / Codex; branch codex/progression-design-proposal; status: proposal only.
+- Tommy confirmed theme-weighted drop pools and optional same-employee prestige. EVERY departing adventurer should drop equipment; existing defeated-only drops do not yet satisfy survivor exits. Proposed one-item survivor exit toll, all carried gear on defeat, defeat-only souls, and exactly-once receipts. Grounded stage and soul visual feedback recorded; Claude's latest implementation already reports these visual fixes.
+- [Design proposal](docs/superpowers/specs/2026-12-22-equipment-careers-proposal.md): item rarity/level/mastery, exact-copy merging and marketplace loop, career grades/specializations/renewal, staged appearance variants preserving identity, finite rarity art with scalable progression. Inspected raid-count curve reaches 19,636,373,861 at dungeon 100; propose bounded clears plus increasing challenge. Numerical tuning and art pilot require review.
+- Evidence: design reviewed against inspected v0.5 content and latest Claude ledger, refreshed after Batch 1 merge and v0.5 publication. [Work log](worklogs/codex/20261222-codex-progression-design-001.md).
+- [ ] Tommy approves prototype parameters; Claude resolves survivor drops, simulates pacing, plans schema/save migrations, implements and verifies a vertical slice. No runtime code or Pages change in this commit.
+
+<!-- change: 20261222-claude-progression-proposal-merge-001 -->
+### 20261222-claude-progression-proposal-merge-001 — merge: ChatGPT equipment mastery and employee careers design proposal (PR #10)
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Merged codex/progression-design-proposal at 12814bb (PR #10): docs/superpowers/specs/2026-12-22-equipment-careers-proposal.md (equipment mastery beyond level 100, affixes, legendary effects, sets, collection, marketplace; employee career grades, specializations and Career Renewal; incremental career art). Draft only; no mechanics implemented. Ledger conflict resolved keeping both sides.
+- Evidence: Docs only; ledger guard passes. [Work log](worklogs/claude/20261222-claude-progression-proposal-merge-001.md).
+- Next: Tommy prioritises which proposal pieces to build (and approves Investor Buyout prestige, design §15).
+
+<!-- change: 20261222-claude-v051-version-001 -->
+### 20261222-claude-v051-version-001 — chore: version 0.5.1
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Version 0.5.1: floor-plan board, Autopilot, pacing cap, fx batch 1, ChatGPT names and quips.
+- Evidence: package.json only. [Work log](worklogs/claude/20261222-claude-v051-version-001.md).
+- Next: Publish to Pages.
+
+<!-- change: 20261222-claude-v051-publish-001 -->
+### 20261222-claude-v051-publish-001 — Publish v0.5.1 Raid Board to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch gh-pages (authorized Pages publish).
-- Static build of source commit 8ad427730fc1b89ff37d29aba8c0d6a8bc999744 (tree 5e404baa) from a clean detached worktree: npm ci, npm run build, npm test (31 files / 332 tests). Provenance in playtest-build.json; previous deployment e924667.
-- Evidence: see [work log](worklogs/claude/20261222-claude-v05-publish-001.md); live verification follows in the source branch.
-- Next: verify the live bundle hash and a phone-sized playthrough on https://nullableninja.github.io/dungeon-architect/.
+- Static build of source ecc8122a2ae106d89880107b829f81b950923980 (tree 12f5a82e60d75a56865c5ebd4ccbaaea15597aaa) from a clean detached worktree: npm ci, build, 338/338 tests. Previous deployment dfa3bae.
+- Evidence: [work log](worklogs/claude/20261222-claude-v051-publish-001.md); live verification follows in the source branch.
+- Next: verify the live bundle and a phone-sized playthrough.

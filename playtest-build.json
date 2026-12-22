@@ -1,12 +1,12 @@
 {
-  "version": "0.5.0",
-  "milestone": "v0.5 Raid Board (DEC-038) with ChatGPT content, 216 adventurer and 216 monster/staff appearances",
+  "version": "0.5.1",
+  "milestone": "v0.5.1 Raid Board: floor-plan board with branching corridors, Autopilot, capped raid pacing, combat FX batch 1",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "8ad427730fc1b89ff37d29aba8c0d6a8bc999744",
-  "sourceTree": "5e404baa14ce7f935b182fabafc9ad09d5e5e4b2",
-  "automatedTests": { "passed": 332, "total": 332 },
-  "contentSource": "ChatGPT/Codex codex/v05-content-art 7a57603 (PR #7) and codex/v05-monster-staff-art 1b55f43 (PR #8)",
+  "sourceCommit": "ecc8122a2ae106d89880107b829f81b950923980",
+  "sourceTree": "12f5a82e60d75a56865c5ebd4ccbaaea15597aaa",
+  "automatedTests": { "passed": 338, "total": 338 },
+  "contentSource": "ChatGPT/Codex PRs #7, #8, #9 (fx-library batch 1, names, staff quips)",
   "productionRelease": false,
-  "previousDeployment": "e924667"
+  "previousDeployment": "dfa3bae"
 }
