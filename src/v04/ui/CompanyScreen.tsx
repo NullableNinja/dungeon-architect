@@ -1,0 +1,79 @@
+import type { CompanyState } from '../engine/company';
+import { buyAttribute, buySoulLevel, promote } from '../engine/actions';
+import { CONTENT, rankTitle } from '../engine/content';
+import { attributeCost, canPromote, promotionFloor, rankCap, soulCost } from '../engine/economy';
+import { SOUL_EFFECT, UNLOCKS, MAX_RANK } from '../engine/data';
+import { abbreviate } from '../engine/format';
+import { CORES, SUBS, type CoreId } from '../engine/types';
+import { RankBadge, UiIcon } from './art';
+import { coreText, STAT_NAMES } from './describe';
+import type { Act } from './FloorScreen';
+
+/** Buy as many levels of one core as gold allows (stops at the cap). */
+function buyMax(c: CompanyState, core: CoreId): CompanyState {
+  for (let i = 0; i < 1000; i++) {
+    const next = c.attributes[core] + 1;
+    if (next > rankCap(c.rank) || c.gold < attributeCost(next, c.rank)) break;
+    c = buyAttribute(c, core);
+  }
+  return c;
+}
+
+export function CompanyScreen({ company, act }: { company: CompanyState; act: Act }) {
+  const cap = rankCap(company.rank);
+  const done = CORES.reduce((t, k) => t + Math.min(company.attributes[k], cap) - Math.min(company.attributes[k], rankCap(company.rank - 1)), 0);
+  const review = promotionFloor(company.rank);
+  const ready = canPromote(company.attributes, company.rank) && company.floor.bestCleared >= review && company.rank < MAX_RANK;
+  return <div className="v4-screen v4-company">
+    <section className="v4-rank-card">
+      <RankBadge rank={company.rank} />
+      <div className="v4-rank-copy">
+        <small>Rank {company.rank}</small>
+        <h2>{rankTitle(company.rank)}</h2>
+        <div className="v4-meter" aria-label={`${done} of 50 levels this rank`}><i style={{ width: `${(done / 50) * 100}%` }} /></div>
+        <p>{done}/50 training levels · Review: floor {review} {company.floor.bestCleared >= review ? '✓' : `(best ${company.floor.bestCleared})`}</p>
+      </div>
+      <button type="button" className={`v4-primary ${ready ? 'v4-glow' : ''}`} disabled={!ready} onClick={() => act(promote, 'rankup')}>
+        {company.rank >= MAX_RANK ? 'Top of the ladder' : ready ? `Promote to ${rankTitle(company.rank + 1)}` : 'Promotion'}
+      </button>
+    </section>
+
+    <h3 className="v4-section-title">Company training <small>applies to every monster</small></h3>
+    <ul className="v4-attr-list">
+      {CORES.map(core => {
+        const level = company.attributes[core];
+        const atCap = level >= cap;
+        const cost = attributeCost(level + 1, company.rank);
+        const text = CONTENT.company.attributes.find(a => a.id === core);
+        return <li key={core} className="v4-attr">
+          <UiIcon name={core} />
+          <div className="v4-attr-copy">
+            <strong>{text?.name ?? core} <span>Lv {level}/{cap}</span></strong>
+            <small>{coreText(core)}</small>
+            <div className="v4-meter thin"><i style={{ width: `${((level - rankCap(company.rank - 1)) / 10) * 100}%` }} /></div>
+          </div>
+          <div className="v4-attr-buy">
+            <button type="button" className="v4-buy" disabled={atCap || company.gold < cost} onClick={() => act(c => buyAttribute(c, core), 'coin')}>
+              {atCap ? 'Capped' : cost === 0 ? 'Free' : <><UiIcon name="gold" /> {abbreviate(cost)}</>}
+            </button>
+            {!atCap && <button type="button" className="v4-buy-max" disabled={company.gold < cost} onClick={() => act(c => buyMax(c, core), 'coin')}>Max</button>}
+          </div>
+        </li>;
+      })}
+    </ul>
+
+    <h3 className="v4-section-title">Soul fine-tuning <small>permanent, one stat at a time</small></h3>
+    {company.rank < UNLOCKS.soulTuning ? <p className="v4-locked"><UiIcon name="lock" /> Unlocks at {rankTitle(UNLOCKS.soulTuning)} (rank {UNLOCKS.soulTuning}). Souls you collect now are saved.</p> :
+      <ul className="v4-soul-list">
+        {SUBS.map(sub => {
+          const level = company.soulLevels[sub];
+          const cost = soulCost(level + 1);
+          const per = SOUL_EFFECT[sub];
+          return <li key={sub}>
+            <span>{STAT_NAMES[sub]} <small>Lv {level} · +{per}{sub === 'crit' || sub === 'critdmg' || sub === 'dodge' ? '' : '%'} each</small></span>
+            <button type="button" className="v4-buy small" disabled={company.souls < cost} onClick={() => act(c => buySoulLevel(c, sub), 'heal')}><UiIcon name="soul" /> {abbreviate(cost)}</button>
+          </li>;
+        })}
+      </ul>}
+  </div>;
+}
