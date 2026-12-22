@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { newCompany, type CompanyState } from '../engine/company';
 import { CONTENT, rankTitle } from '../engine/content';
 import { UNLOCKS } from '../engine/data';
@@ -16,7 +16,7 @@ import { CHESTS, chestPrice } from '../engine/treasury';
 import type { PageId } from './help/handbook';
 const HELP_TOPIC: Record<'home' | 'crew' | 'gear' | 'hire' | 'company', PageId> = { home: 'raids', crew: 'crew', gear: 'blacksmith', hire: 'tavern', company: 'promotion' };
 import { useBack } from './nav';
-import { autoEquip } from '../engine/equip';
+import { gearBadge } from '../engine/equip';
 import { pendingIncome, stationedIn } from '../engine/dungeon';
 import { attributeCost, canPromote, hireCost, rankCap } from '../engine/economy';
 import { reviewRaids } from '../engine/data05';
@@ -43,8 +43,7 @@ const TABS: { id: Tab; label: string; icon: 'floor' | 'crew' | 'promotion' | 'bl
 function badges(c: CompanyState): Partial<Record<Tab, boolean>> {
   const frontier = c.dungeons.filter(d => !d.cleared).at(-1);
   const now = Date.now();
-  let betterGear = false;
-  if (!c.raid) { try { betterGear = autoEquip(c).changes.length > 0; } catch { betterGear = false; } }
+  const betterGear = gearBadge(c);
   const core = CORES.find(k => c.attributes[k] < rankCap(c.rank));
   return {
     home: c.dungeons.some(d => pendingIncome(c, d, now).gold > 0) || (!!frontier && stationedIn(frontier).length < 3),
@@ -115,7 +114,7 @@ export function V04App() {
   }
 
   const raidMode = !!company.raid && raidOpen;
-  const marks = badges(company);
+  const marks = useMemo(() => badges(company), [company]);
   const dungeons = <DungeonsScreen company={company} act={act} speed={settings.speed} onSpeed={speed => setSettings((s: typeof settings) => ({ ...s, speed }))}
     autopilot={settings.autopilot} onAutopilot={autopilot => setSettings((s: typeof settings) => ({ ...s, autopilot }))}
     showRaid={raidOpen} onRaidOpen={setRaidOpen} />;

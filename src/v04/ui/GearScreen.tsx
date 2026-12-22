@@ -295,6 +295,7 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
     onNotice(`${merges.length} merge${merges.length === 1 ? '' : 's'}: ${mergeSummary(merges)}.`);
   };
   const open = (id: ChestId) => {
+    if (pending.current) return; // review M6: a double-tap must not buy two chests
     pending.current = { chest: id, opened: company.chestsOpened ?? 0, before: new Set(company.inventory.map(i => i.uid)) };
     act(c => openChest(c, id).company, 'coin');
   };

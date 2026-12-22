@@ -78,7 +78,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
         <p><b>{themeText(d.theme).managerName}</b> · Lv {d.manager.level} supervisor · income ×{managerMult(d.manager.level).toFixed(2)}</p>
         <button type="button" className="v4-primary" disabled={income.gold <= 0 && income.souls <= 0 && d.lastClaim <= now} onClick={() => act(c => claimIncome(c, d.n, Date.now(), addXp), 'coin')}>
           Collect <UiIcon name="gold" />{abbreviate(income.gold)} <UiIcon name="soul" />{abbreviate(income.souls)}</button>
-        <button type="button" className="v4-buy" disabled={company.gold < managerLevelCost(d.n, d.manager.level)} onClick={() => act(c => levelUpManager(c, d.n), 'level')}>
+        <button type="button" className="v4-buy" disabled={company.gold < managerLevelCost(d.n, d.manager.level)} onClick={() => act(c => levelUpManager(claimIncome(c, d.n, Date.now(), addXp), d.n), 'level')}>
           Promote to Lv {d.manager.level + 1} (×{managerMult(d.manager.level + 1).toFixed(2)}) · <UiIcon name="gold" />{abbreviate(managerLevelCost(d.n, d.manager.level))}</button>
         <p className="v4-muted">Every level adds 25% income; every 10th level doubles it. Earnings bank for up to {company.rank >= 4 ? 12 : 8} hours.</p>
       </>}

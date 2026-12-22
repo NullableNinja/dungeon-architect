@@ -37,3 +37,10 @@ describe('paperwork primitives', () => {
     expect(backStack.pop()).toBe(false);
   });
 });
+
+it('I2: drawers report themselves open while mounted (autopilot pauses)', async () => {
+  const { useAnyDrawerOpen } = await import('../src/v04/ui/paper');
+  expect(typeof useAnyDrawerOpen).toBe('function');
+  // Server render of an open drawer must not throw and must not leave the count raised (effects don't run on the server).
+  expect(renderToStaticMarkup(<Drawer open onClose={() => {}} title="T">x</Drawer>)).toContain('role="dialog"');
+});

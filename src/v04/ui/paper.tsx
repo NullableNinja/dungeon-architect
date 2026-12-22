@@ -1,4 +1,12 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
+
+/** How many drawers are open right now (autopilot pauses while you read or edit one — review I2). */
+let openDrawers = 0;
+const listeners = new Set<() => void>();
+const notify = () => listeners.forEach(l => l());
+export function useAnyDrawerOpen(): boolean {
+  return useSyncExternalStore(l => { listeners.add(l); return () => listeners.delete(l); }, () => openDrawers > 0, () => false);
+}
 import { useBack } from './nav';
 
 /** Company paperwork (design §4.4): report, statement, memo, work order, letter, CV. */
@@ -18,6 +26,7 @@ export function Ledger({ rows }: { rows: { label: ReactNode; value: ReactNode; t
 /** Bottom drawer over the current screen; closes on the scrim, the ✕, Escape or the phone's Back. */
 export function Drawer({ open, onClose, title, children, wide = false }: { open: boolean; onClose: () => void; title: ReactNode; children?: ReactNode; wide?: boolean }) {
   useBack(open, onClose);
+  useEffect(() => { if (!open) return; openDrawers += 1; notify(); return () => { openDrawers -= 1; notify(); }; }, [open]);
   useEffect(() => {
     if (!open || typeof window === 'undefined') return;
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };

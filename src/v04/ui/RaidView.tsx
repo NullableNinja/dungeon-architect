@@ -10,7 +10,7 @@ import { abandonRaid, chooseBuild, chooseMemo, choosePath, heroesAlive, isSkillO
 import { SKILL_MAX_LEVEL } from '../engine/skills';
 import type { BossGate, SkillId } from '../engine/types';
 import { BattleView } from './BattleView';
-import { Drawer, Sheet, Stamp } from './paper';
+import { Drawer, Sheet, Stamp, useAnyDrawerOpen } from './paper';
 import { Coach } from './help/Coach';
 import { Explainer, HelpButton } from './help/Help';
 import { explainerDue } from './help/seen';
@@ -67,6 +67,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   const [popup, setPopup] = useState<{ key: string; text: string; kind: string } | null>(null);
   const [showIntro, setShowIntro] = useState(r.turn === 0);
   const [manage, setManage] = useState<ManageTarget | null>(null);
+  const drawerOpen = useAnyDrawerOpen();
   const lastEntry = useRef(entryKey(r.log.at(-1)));
   const diceTurn = useRef(r.turn);
   const settled = phase.kind === 'settled';
@@ -123,7 +124,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
 
   // Autopilot: roll, herd at forks, and (Auto-continue) take the picks too — the raid plays on by itself.
   useEffect(() => {
-    if (level === 0 || !settled || showIntro) return;
+    if (level === 0 || !settled || showIntro || drawerOpen) return;
     const wait = Math.max(450, 1000 / speed);
     let run: (() => void) | null = null;
     if (r.stage === 'roll' && level >= 1) run = roll;
@@ -134,7 +135,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     if (!run) return;
     const t = window.setTimeout(run, wait);
     return () => window.clearTimeout(t);
-  }, [level, settled, showIntro, r.stage, r.turn, r.moves, roll, goTo, speed, act, company, r]);
+  }, [level, settled, showIntro, drawerOpen, r.stage, r.turn, r.moves, roll, goTo, speed, act, company, r]);
 
   const resolve = useCallback(() => act(c => (c.raid?.stage === 'battle' ? resolveRaidBattle(c) : c), 'tap'), [act]);
   const gates = gatesFor(d);
