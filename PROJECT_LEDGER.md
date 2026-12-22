@@ -1189,3 +1189,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-22 (America/Chicago). PR #19 on `codex/art-fx-library-batch-2`. Integrated its review predecessor `codex/art-trap-library-batch-1` at `62700cc2446d` and retained both ledger histories.
 - Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr19-ledger-order-001.md).
 - `npx --no-install vitest run tests/v05-art.test.ts` passed 19/19. Scoped the existing combat runtime assertions to batch 1, while the source validator covers all 36 FX entries, including loot ceremony assets.
+
+<!-- change: 20261222-codex-art-portrait-library-batch1-001 -->
+### 20261222-codex-art-portrait-library-batch1-001 — art: roadmap batch 10, champion portraits
+- Date: 2026-12-22 (America/Chicago). Codex source artwork and coordination. Branch `codex/art-portrait-library-batch-1`; stacked after the loot ceremony.
+- Three left-facing champion busts following the established character designs in one transparent atlas (137,288 bytes). [Gallery](art-source/portrait-library/README.md).
+- Evidence: `PASS: 1 portrait atlas, 3 champion busts, 13 transparent cells`. Verified IDs and visual legibility at 128 px. [Work log](worklogs/codex/20261222-codex-art-portrait-library-batch1-001.md).
+- The v0.7 Director brief places the six Lord portraits in the Director library. Claude owns champion intro-card integration and runtime review.
+
+<!-- change: 20261222-codex-pr20-ledger-order-001 -->
+### 20261222-codex-pr20-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #20 on `codex/art-portrait-library-batch-1`. Integrated its review predecessor `codex/art-fx-library-batch-2` at `ac23c1eb28f0` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr20-ledger-order-001.md).
