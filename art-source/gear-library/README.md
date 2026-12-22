@@ -1,0 +1,15 @@
+# Gear library — inventory illustrations
+First delivery (roadmap batch 4) adds 48 distinct weapons spanning 16 families with independent visual variants. Variant numbers do **not** denote rarity or gear level. Rarity stays in code.
+
+| 01 — Humble | 02 — Refined | 03 — Grand |
+|---|---|---|
+| ![Weapon variants 01](gear_weapon_01.webp) | ![Weapon variants 02](gear_weapon_02.webp) | ![Weapon variants 03](gear_weapon_03.webp) |
+
+Row-major families: sword_wood, sword_steel, axe, mace, hammer, dagger, spear, stationery, bow, crossbow, staff, wand, scepter, whip, fist, kitchen.
+
+- [Catalogue](catalog.json) — 48 new item definitions, name, description, flavor, suggested stat profile, icon coordinates.
+- [Family map](families.json) — all 60 legacy IDs preserved, grouped by slot and family; armor and trinket families are reserved for later art.
+- [Manifest](manifest.json) — authoritative source sheet and cell rectangles.
+- [Notes](NOTES.md) — decisions, visual QA and integration directions.
+
+Validate from repo root: `python3 art-source/gear-library/validate.py` (Pillow). Claude owns merging item definitions into runtime gear, theme-weighted drop pool balance, rarity treatment, stat tuning and the art processor. This batch contains no runtime or save changes.

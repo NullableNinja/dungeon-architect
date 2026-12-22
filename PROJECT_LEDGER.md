@@ -1116,3 +1116,15 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261222-codex-pr13-ledger-order-001 — reconcile ledger for ordered art review
 - Date: 2026-12-22 (America/Chicago). PR #13 on `codex/art-biome-library-batch-2`. Integrated its review predecessor `codex/art-biome-library-batch-1` at `926ce7c924e9` and retained both ledger histories.
 - Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr13-ledger-order-001.md).
+
+<!-- change: 20261222-codex-art-gear-library-batch1-001 -->
+### 20261222-codex-art-gear-library-batch1-001 — art: 48 weapons plus legacy gear family map
+- Date: 2026-12-22 (America/Chicago); actor: ChatGPT / Codex; branch codex/art-gear-library-batch-1; roadmap batch 4.
+- [x] 3 transparent 1024×1024 WebP atlases, 16 families × 3 visual variants; 48 fully populated new catalogue rows (name, description, flavor, suggested stat profile, icon), 60 preserved existing IDs categorized by slot/family. [Gallery](art-source/gear-library/README.md), [catalogue](art-source/gear-library/catalog.json), [family mapping](art-source/gear-library/families.json).
+- Evidence: gear validator PASS 48 unique icon frames, 48 catalogue rows, 60 legacy IDs; visual check; source gear JSON verified against parent commit. [Work log](worklogs/codex/20261222-codex-art-gear-library-batch1-001.md).
+- [ ] Claude imports, tunes profile/drop pools and tests merge cadence. Stack after biome PRs per Tommy's approved order; no runtime edits. Next: armor, trinkets.
+
+<!-- change: 20261222-codex-pr14-ledger-order-001 -->
+### 20261222-codex-pr14-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #14 on `codex/art-gear-library-batch-1`. Integrated its review predecessor `codex/art-biome-library-batch-2` at `1517f75a0c79` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr14-ledger-order-001.md).
