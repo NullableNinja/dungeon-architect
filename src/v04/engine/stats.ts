@@ -1,4 +1,8 @@
+import { shareMult } from './buyout';
 import { CORE_EFFECTS, MONSTERS, POINT_STATS, SOUL_EFFECT, STAT_CAPS, TUNING } from './data';
+import { RARITY_STAT_MULT } from './data07';
+import { monsterRarity } from './recruit';
+import { careerEffects, careerMultiplier } from './careers';
 import { itemStats } from './forge';
 import type { CompanyState } from './company';
 import type { MonsterInstance, Stats, SubId } from './types';
@@ -49,6 +53,16 @@ export function monsterStats(company: CompanyState, monster: MonsterInstance): F
     }
     const raw = (key === 'spd' ? base[key] : base[key] * levelMult) + (gear[key] ?? 0);
     out[key] = raw * core[key] * (1 + bonus[key] / 100) * (SCALES_WITH_RANK.has(key) ? rankMult : 1);
+  }
+  // v0.7 roster and careers: the monster's rarity, career grade and renewal stars multiply the scaling stats; a career path adds its own.
+  const v07 = RARITY_STAT_MULT[monsterRarity(monster)] * careerMultiplier(monster) * shareMult(company);
+  for (const key of SCALES_WITH_RANK) out[key as keyof Stats] *= v07;
+  for (const e of careerEffects(monster)) {
+    if (e.kind !== 'stat_pct') continue;
+    for (const key of e.stat === 'all' ? [...SCALES_WITH_RANK] : [e.stat]) {
+      if (POINT_STATS.has(key)) out[key as keyof Stats] += e.value;
+      else out[key as keyof Stats] *= 1 + e.value / 100;
+    }
   }
   // Personality quirk (the same small effects heroes have), e.g. Hearty +15% HP or Reckless glass cannon.
   if (monster.personality) applyPersonality(out, CONTENT.adventurers.personalities.find(p => p.id === monster.personality)?.statEffect);

@@ -1,0 +1,88 @@
+import { useState } from 'react';
+import type { CompanyState } from '../engine/company';
+import { monsterText } from '../engine/content';
+import { CONTRACT, MYTHIC_CONTRACT } from '../engine/data07';
+import { abbreviate } from '../engine/format';
+import {
+  LEGENDARY_IDS, contractGuaranteesNew, contractPity, hireContract, mythicContract, mythicGuaranteesNew, mythicPity, promoteDonors,
+  promoteMonster, promotePreview, promotionTarget,
+} from '../engine/roster';
+import { monsterRarity } from '../engine/recruit';
+import { monsterStats } from '../engine/stats';
+import type { MonsterInstance, MonsterRarity } from '../engine/types';
+import { MonsterSprite } from './art05';
+import type { Act } from './act';
+import './v07.css';
+
+export const RARITY_NAMES: Record<MonsterRarity, string> = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' };
+/** Class names for a rarity frame on any monster card (CSS only; colours match gear rarities). */
+export const rarityFrameClass = (m: Pick<MonsterInstance, 'type' | 'rarity'>) => `v7-rarity-frame rarity-${monsterRarity(m)}`;
+
+export function RarityBadge({ rarity }: { rarity: MonsterRarity }) {
+  return <span className={`v7-rarity-badge rarity-${rarity}`} data-rarity={rarity}>{RARITY_NAMES[rarity]}</span>;
+}
+
+/** Treasury / tavern card: gem Hiring Contract (legendary) and Mythic Contract, with their pity counters. */
+export function HiringContractCard({ company, act }: { company: CompanyState; act: Act }) {
+  const gems = company.gems ?? 0;
+  const owned = new Set(company.monsters.map(m => m.type));
+  const row = (kind: 'legendary' | 'mythic') => {
+    const terms = kind === 'mythic' ? MYTHIC_CONTRACT : CONTRACT;
+    const pity = kind === 'mythic' ? mythicPity(company) : contractPity(company);
+    const sure = kind === 'mythic' ? mythicGuaranteesNew(company) : contractGuaranteesNew(company);
+    return <div className={`v7-contract rarity-${kind}`} data-contract={kind}>
+      <span className="v7-contract-copy">
+        <b>{kind === 'mythic' ? 'Mythic Contract' : 'Hiring Contract'}</b>
+        <small>{kind === 'mythic' ? 'A mythic recruit of a legendary type.' : 'A guaranteed legendary recruit.'}{' '}
+          {sure ? 'This one guarantees a type you do not have yet.' : `A new type is guaranteed within ${terms.pity - pity} contract${terms.pity - pity === 1 ? '' : 's'}.`}</small>
+      </span>
+      <button type="button" className="v4-buy" disabled={gems < terms.gems} onClick={() => act(c => (kind === 'mythic' ? mythicContract(c) : hireContract(c)), 'rankup')}>Sign · {terms.gems} gems</button>
+    </div>;
+  };
+  return <section className="v7-contracts" data-hiring-contracts>
+    <h3 className="v4-section-title">Executive search <small>{LEGENDARY_IDS.filter(id => owned.has(id)).length} of {LEGENDARY_IDS.length} legendary types on staff · {gems} gems</small></h3>
+    {row('legendary')}
+    {row('mythic')}
+  </section>;
+}
+
+const nameOf = (m: MonsterInstance) => m.name ?? monsterText(m.type).name;
+/**
+ * Personnel-file block: merge two same-type, same-rarity coworkers into this one for the next rarity (up to epic).
+ * Pinned coworkers are listed separately and only merged when explicitly picked.
+ */
+export function PromotePanel({ company, monster, act, initialPick }: { company: CompanyState; monster: MonsterInstance; act: Act; initialPick?: string[] }) {
+  const rarity = monsterRarity(monster);
+  const target = promotionTarget(rarity);
+  const donors = promoteDonors(company, monster.uid);
+  const pinned = promoteDonors(company, monster.uid, { includePinned: true }).filter(m => m.keepLoadout);
+  const [pick, setPick] = useState<string[]>(initialPick ?? donors.slice(0, 2).map(m => m.uid));
+  const live = pick.filter(uid => company.monsters.some(m => m.uid === uid));
+  if (!target) return <section className="v7-promote" data-promote="none"><small className="v4-muted">{RARITY_NAMES[rarity]}: merging reaches Epic at most. Legendary and Mythic come from contracts.</small></section>;
+  const includePinned = live.some(uid => pinned.some(m => m.uid === uid));
+  let preview: ReturnType<typeof promotePreview> | null = null;
+  let problem = '';
+  try { preview = promotePreview(company, monster.uid, live, { includePinned }); } catch (e) { problem = (e as Error).message; }
+  const toggle = (uid: string) => setPick(live.includes(uid) ? live.filter(x => x !== uid) : [...live, uid].slice(-2));
+  const row = (m: MonsterInstance) => <button type="button" key={m.uid} className={`v7-donor ${live.includes(m.uid) ? 'on' : ''} ${rarityFrameClass(m)}`} data-donor={m.uid} aria-pressed={live.includes(m.uid)} onClick={() => toggle(m.uid)}>
+    <span className="v5-portrait tiny"><MonsterSprite look={m.look} type={m.type} /></span>
+    <span><b>{nameOf(m)}</b><small>Lv {m.level}{m.career ? ' · has a career' : ''}{m.renewals ? ` · ${m.renewals} renewal${m.renewals === 1 ? '' : 's'}` : ''}{Object.keys(m.gear).length ? ' · gear goes to stockroom' : ''}</small></span>
+  </button>;
+  const before = monsterStats(company, monster);
+  const after = preview ? monsterStats(company, preview.result) : null;
+  return <section className="v7-promote" data-promote={target}>
+    <h4>Promote to <RarityBadge rarity={target} /></h4>
+    <p className="v4-muted">Merge two other {RARITY_NAMES[rarity]} {monsterText(monster.type).name}s into {nameOf(monster)}. {nameOf(monster)} keeps name, look, personality, career, renewals and gear; the two others leave the company.</p>
+    {donors.length + pinned.length < 2 && <p className="v4-muted" data-promote-short>Needs two more {RARITY_NAMES[rarity]} {monsterText(monster.type).name}s ({donors.length + pinned.length} available).</p>}
+    <div className="v7-donors">{donors.map(row)}</div>
+    {pinned.length > 0 && <><h5 className="v5-pick-head">Pinned <small>only merged if you pick them</small></h5><div className="v7-donors">{pinned.map(row)}</div></>}
+    {preview && after && <div className="v7-promote-preview" data-promote-preview>
+      <span><RarityBadge rarity={preview.from} /> Lv {monster.level} → <RarityBadge rarity={preview.to} /> Lv {preview.level}</span>
+      <small>HP {abbreviate(before.hp)} → {abbreviate(after.hp)} · ATK {abbreviate(before.atk)} → {abbreviate(after.atk)} · MAG {abbreviate(before.mag)} → {abbreviate(after.mag)} · DEF {abbreviate(before.def)} → {abbreviate(after.def)}</small>
+    </div>}
+    {problem && live.length === 2 && <p className="v4-muted">{problem}</p>}
+    <button type="button" className="v4-primary" disabled={!preview || company.gold < preview.fee} onClick={() => { act(c => promoteMonster(c, monster.uid, live, { includePinned }), 'rankup'); setPick([]); }}>
+      Promote · {preview ? abbreviate(preview.fee) : '—'} gold
+    </button>
+  </section>;
+}
