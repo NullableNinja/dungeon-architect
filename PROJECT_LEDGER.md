@@ -1230,3 +1230,20 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261222-codex-pr22-ledger-order-001 — reconcile ledger for ordered art review
 - Date: 2026-12-22 (America/Chicago). PR #22 on `codex/v07-company-directors`. Integrated its review predecessor `codex/art-biome-library-batch-4` at `d65fb38df034` and retained both ledger histories.
 - Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr22-ledger-order-001.md).
+
+<!-- change: 20261222-codex-v07-company-buyout-001 -->
+### 20261222-codex-v07-company-buyout-001 — art and copy: Investor Buyout
+- Date: 2026-12-22 (America/Chicago). Codex artwork and coordination. Branch `codex/v07-company-buyout` on Claude’s development track, D3 from `docs/29_V07_CHATGPT_REQUEST.md`.
+- Corporate Hell boardroom, six left-facing investors with two poses each, blank share certificate and ceremony copy. Total WebPs: 888,352 bytes. [Gallery](art-source/company-library/README.md).
+- Evidence: `PASS: 3 buyout WebPs, 6 investor IDs, 12 distinct poses, 4 empty cells, and buyout copy within limits.` Checked pose pairs at 96 px and clear floor area. [Work log](worklogs/codex/20261222-codex-v07-company-buyout-001.md).
+- Claude owns ceremony and copy wiring, runtime stage positioning and mobile verification.
+
+<!-- change: 20261222-codex-v07-buyout-sync-001 -->
+### 20261222-codex-v07-buyout-sync-001 — reconcile source delivery with its review base
+- Date: 2026-12-22 (America/Chicago). Codex integration. Merged `codex/v07-company-directors` at `c7c762c` into `codex/v07-company-buyout` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-v07-buyout-sync-001.md).
+
+<!-- change: 20261222-codex-pr21-ledger-order-001 -->
+### 20261222-codex-pr21-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #21 on `codex/v07-company-buyout`. Integrated its review predecessor `codex/v07-company-directors` at `ad94d6d1f69e` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr21-ledger-order-001.md).

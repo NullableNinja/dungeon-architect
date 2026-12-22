@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "investors": [
+    {
+      "id": "investor_01",
+      "name": "Orrin Nightledger",
+      "firm": "After Hours Capital",
+      "title": "Managing Partner",
+      "pitch": "I read your books after midnight. There was no daylight between the numbers and the horror. I would like to invest.",
+      "signLine": "The night desk can file this before anyone turns on a light."
+    },
+    {
+      "id": "investor_02",
+      "name": "Cinder Flintwick",
+      "firm": "Pilot Light Ventures",
+      "title": "Founding Partner",
+      "pitch": "I started with one pilot light and a permit to use it indoors. You've got the crew and that kind of promise.",
+      "signLine": "The ink is fireproof. I insisted."
+    },
+    {
+      "id": "investor_03",
+      "name": "Garran Stonevest",
+      "firm": "Cornice Holdings",
+      "title": "Chair of Acquisitions",
+      "pitch": "My last holding sat on a roof for two centuries. I can afford to be patient when the foundations are this sound.",
+      "signLine": "One signature should do. I can carve another if needed."
+    },
+    {
+      "id": "investor_04",
+      "name": "Neris Inkcurrent",
+      "firm": "Undertow Partners",
+      "title": "Deal Lead",
+      "pitch": "I brought one copy of the deal for each arm. That last set of initials is a lot less daunting with the right anatomy.",
+      "signLine": "I'll provide the ink. I've had a very productive morning."
+    },
+    {
+      "id": "investor_05",
+      "name": "Vesper Silktally",
+      "firm": "Lamplight Equity",
+      "title": "Principal",
+      "pitch": "I followed a light in your window and stayed for the projections. You have my undivided attention until the next lamp comes on.",
+      "signLine": "May I sit beside the desk lamp while we sign?"
+    },
+    {
+      "id": "investor_06",
+      "name": "Facet Aureline",
+      "firm": "Gilt Angle Capital",
+      "title": "Portfolio Director",
+      "pitch": "Most pitches promise clarity. I've looked at this one from every facet, and I can still see a future in it.",
+      "signLine": "Tip the certificate toward the light. The foil is part of the occasion."
+    }
+  ],
+  "ceremony": {
+    "certificateTitle": "Infernal Share Certificate",
+    "opening": [
+      "The boardroom doors open. The visitors request that the minutes describe the heat as deliberate.",
+      "Six investors cross the floor in single file. Someone has brought a bound copy of the annex to the annex.",
+      "A luggage cart of term sheets arrives before the investors do. Nobody is quite sure who's chairing."
+    ],
+    "terms": [
+      "Gold, rank and company training reset. Your dungeon operations return to the first basement and supervisors start over.",
+      "The whole crew stays at level one with identities, rarities, careers, stars and gear intact. The inventory and its mastery stay too.",
+      "Souls, tuning, Strategy Board, bones, gems, chests, Directors, Case Files and lifetime records stay on the books.",
+      "Each share permanently adds 2% to gold, XP, bones and monster stats. I will gladly repeat that for the minutes."
+    ],
+    "signed": [
+      "The board issues {shares} shares. Finance found an envelope that can take the heat.",
+      "The deal is signed and {shares} shares are entered in the ledger. Please return the ceremonial pen.",
+      "Your allotment is {shares} shares. The ink should be dry by the time you reach the basement."
+    ]
+  }
+}
