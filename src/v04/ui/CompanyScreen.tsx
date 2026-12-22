@@ -10,6 +10,11 @@ import { CORES, SUBS, type CoreId } from '../engine/types';
 import { RankBadge, SceneBanner, UiIcon } from './art';
 import { StaffCameo } from './StaffCameo';
 import { HandbookDrawer } from './help/Help';
+import { Drawer } from './paper';
+import { StrategyBoardButton } from './StrategyBoard';
+import { CaseFilesButton } from './CaseFiles';
+import { DirectorsScreen } from './Directors';
+import { BuyoutButton } from './Buyout';
 import { requestOrientation } from './help/seen';
 
 import { coreText, STAT_NAMES } from './describe';
@@ -25,14 +30,17 @@ function buyMax(c: CompanyState, core: CoreId): CompanyState {
   return c;
 }
 
-export function CompanyScreen({ company, act }: { company: CompanyState; act: Act }) {
+export function CompanyScreen({ company, act, onNotice = () => {} }: { company: CompanyState; act: Act; onNotice?: (m: string) => void }) {
   const cap = rankCap(company.rank);
   const done = CORES.reduce((t, k) => t + Math.min(company.attributes[k], cap) - Math.min(company.attributes[k], rankCap(company.rank - 1)), 0);
   const review = reviewRaids(company.rank);
   const ready = canPromote(company.attributes, company.rank) && company.counters.raidsWon >= review && company.rank < MAX_RANK;
   const [handbook, setHandbook] = useState(false);
+  const [board, setBoard] = useState(false);
   return <div className="v4-screen v4-company">
     <button type="button" className="v6-handbook-row" onClick={() => setHandbook(true)}><span className="v6-label">Employee Handbook</span><b>How everything works · replay the orientation</b></button>
+    <div className="v7-company-row"><StrategyBoardButton company={company} act={act} /><CaseFilesButton company={company} act={act} /><BuyoutButton company={company} act={act} onNotice={onNotice} /><button type="button" className="v6-handbook-row" onClick={() => setBoard(true)}><span className="v6-label">The Board of Directors</span><b>{(company.directors ?? []).length} of 6 Lords on the board</b></button></div>
+    <Drawer open={board} onClose={() => setBoard(false)} title="Board of Directors" wide><DirectorsScreen company={company} act={act} /></Drawer>
     <HandbookDrawer open={handbook} onClose={() => setHandbook(false)} onReplayOrientation={() => { act(requestOrientation); setHandbook(false); }} />
     <SceneBanner id="bg_company" />
     <StaffCameo roles={['payroll']} staffKey="payroll" fallbackLine="Training invoices go through me. The first one’s on the house." className="compact" />
