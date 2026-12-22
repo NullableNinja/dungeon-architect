@@ -753,3 +753,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged codex/art-fx-library-batch-1 at bae39a9 (PR #9): fx-library (5 atlases, 30 effects: 8 evolved-skill projectiles, 15 impacts incl. combos and generic hit/crit/heal/shield/KO/dodge, 7 status loops) with manifest and validator; src/v04/content/names.json (200 monster first names) and staff.json (24 roles × 3 quips). Ledger conflict resolved keeping both sides' entries.
 - Evidence: Manifest read: 30 entries (impact 15, projectile 8, loop 7), entries[] schema; names 200; staff 24. [Work log](worklogs/claude/20261222-claude-fx-batch1-merge-001.md).
 - Next: Process fx into runtime strips and play them in battle; load names/staff text; tune pacing (capped raids per dungeon).
+
+<!-- change: 20261222-codex-progression-design-001 -->
+### 20261222-codex-progression-design-001 — design: equipment mastery, personal careers and long-run pacing
+- Date: 2026-12-22 (America/Chicago); actor: ChatGPT / Codex; branch codex/progression-design-proposal; status: proposal only.
+- Tommy confirmed theme-weighted drop pools and optional same-employee prestige. EVERY departing adventurer should drop equipment; existing defeated-only drops do not yet satisfy survivor exits. Proposed one-item survivor exit toll, all carried gear on defeat, defeat-only souls, and exactly-once receipts. Grounded stage and soul visual feedback recorded; Claude's latest implementation already reports these visual fixes.
+- [Design proposal](docs/superpowers/specs/2026-12-22-equipment-careers-proposal.md): item rarity/level/mastery, exact-copy merging and marketplace loop, career grades/specializations/renewal, staged appearance variants preserving identity, finite rarity art with scalable progression. Inspected raid-count curve reaches 19,636,373,861 at dungeon 100; propose bounded clears plus increasing challenge. Numerical tuning and art pilot require review.
+- Evidence: design reviewed against inspected v0.5 content and latest Claude ledger, refreshed after Batch 1 merge and v0.5 publication. [Work log](worklogs/codex/20261222-codex-progression-design-001.md).
+- [ ] Tommy approves prototype parameters; Claude resolves survivor drops, simulates pacing, plans schema/save migrations, implements and verifies a vertical slice. No runtime code or Pages change in this commit.
