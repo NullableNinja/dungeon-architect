@@ -18,7 +18,8 @@ const HELP_TOPIC: Record<'home' | 'crew' | 'gear' | 'hire' | 'company', PageId> 
 import { useBack } from './nav';
 import { gearBadge } from '../engine/equip';
 import { pendingIncome, stationedIn } from '../engine/dungeon';
-import { attributeCost, canPromote, hireCost, rankCap } from '../engine/economy';
+import { attributeCost, canPromote, rankCap } from '../engine/economy';
+import { hirePrice } from '../engine/actions';
 import { reviewRaids } from '../engine/data05';
 import { CORES } from '../engine/types';
 
@@ -47,7 +48,7 @@ function badges(c: CompanyState): Partial<Record<Tab, boolean>> {
   const core = CORES.find(k => c.attributes[k] < rankCap(c.rank));
   return {
     home: c.dungeons.some(d => pendingIncome(c, d, now).gold > 0) || (!!frontier && stationedIn(frontier).length < 3),
-    hire: c.gold >= hireCost(c.monsters.length),
+    hire: c.gold >= hirePrice(c),
     gear: betterGear,
     company: (canPromote(c.attributes, c.rank) && c.counters.raidsWon >= reviewRaids(c.rank)) || (!!core && c.gold >= attributeCost(c.attributes[core] + 1, c.rank)),
   };

@@ -15,6 +15,7 @@ import { BoardTileIcon, MonsterSprite, TrapIcon, companyMapUrl } from './art05';
 import type { Act } from './act';
 import { RaidView, type Autopilot } from './RaidView';
 import { Ledger, Sheet, Stamp } from './paper';
+import { directorName } from '../engine/directors';
 import { Coach } from './help/Coach';
 import { HomeScreen } from './HomeScreen';
 import { StaffCameo } from './StaffCameo';
@@ -66,6 +67,7 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
     ...(gems ? [{ label: 'Gems', value: `+${gems}`, tone: 'gain' as const }] : []),
     { label: 'Staff training (XP)', value: `+${abbreviate(o.xp)}` },
     ...(o.items.length ? [{ label: 'Assets acquired', value: `${o.items.length} item${o.items.length === 1 ? '' : 's'}` }] : []),
+    ...(o.director ? [{ label: o.director.joined ? 'Joined the Board of Directors' : 'Director tenure', value: o.director.joined ? directorName(o.director.id) : `${directorName(o.director.id)} · tenure ${o.director.tenure}`, tone: 'gain' as const }] : []),
     ...(o.issued ? [{ label: 'Issued to crew (auto-equip)', value: `${o.issued} change${o.issued === 1 ? '' : 's'}` }] : []),
   ];
   return <div className={`v4-screen v5-outcome ${o.won ? 'won' : 'lost'}`}>

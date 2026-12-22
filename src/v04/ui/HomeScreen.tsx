@@ -12,6 +12,8 @@ import type { Act } from './act';
 import { FloorPlan } from './FloorPlan';
 import { ManageDrawer, type ManageTarget } from './ManageDrawer';
 import { Drawer } from './paper';
+import { DailyBriefingCard } from './DailyBriefing';
+import { DirectorChair } from './Directors';
 import { Explainer, OrientationOffer } from './help/Help';
 import { explainerDue } from './help/seen';
 import { play } from './sound';
@@ -59,6 +61,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
         <button type="button" className="v6-chip" onClick={() => setOffice(true)}><span className="v6-label">{d.manager ? `Supervisor Lv ${d.manager.level}` : d.cleared ? 'Hire a supervisor' : 'Supervisor'}</span>
           {d.manager ? <>Collect <UiIcon name="gold" />{abbreviate(income.gold)} <UiIcon name="soul" />{abbreviate(income.souls)}{income.items > 0 ? ` · ${income.items} gear` : ''}</> : d.cleared ? <>From <UiIcon name="gold" />{abbreviate(managerCost(d.n))}</> : 'Clear the dungeon to hire'}</button>
       </div>
+    <div className="v7-home-row"><DailyBriefingCard company={company} act={act} />{(company.directors ?? []).length > 0 && <DirectorChair company={company} act={act} n={d.n} />}</div>
     <div className="v6-home-plan">
       <FloorPlan company={company} d={d} follow={false} onTile={company.raid?.dungeon === d.n ? undefined : setManage} onBossRoom={company.raid?.dungeon === d.n ? undefined : g => setManage({ gate: g })} />
       <p className="v6-plan-hint">Tap a room, trap or boss room to staff or upgrade it</p>

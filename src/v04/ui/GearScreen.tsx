@@ -11,6 +11,8 @@ import type { ItemInstance, MonsterInstance, Rarity, Slot, SubId } from '../engi
 import { GearIcon, UiIcon } from './art';
 import { MonsterSprite } from './art05';
 import { Drawer } from './paper';
+import { AuditView } from './AuditView';
+import { auditLabel } from '../engine/audit';
 import { useBack } from './nav';
 import { STAT_SHORT } from './describe';
 import type { Act } from './act';
@@ -88,7 +90,7 @@ function Cost({ bones, gold, gems }: { bones?: number; gold?: number; gems?: num
 }
 
 // ---------- item drawer ----------
-function ItemDrawer({ company, item, owner, act, onClose }: { company: CompanyState; item: ItemInstance; owner?: MonsterInstance; act: Act; onClose: () => void }) {
+function ItemDrawer({ company, item, owner, act, onClose, onAudit }: { company: CompanyState; item: ItemInstance; owner?: MonsterInstance; act: Act; onClose: () => void; onAudit?: (uid: string) => void }) {
   const def = gearDef(item.defId);
   const open = smithOpen(company);
   const cost = upgradeCost(item);
@@ -136,6 +138,9 @@ function ItemDrawer({ company, item, owner, act, onClose }: { company: CompanySt
       <button type="button" className="g6-btn" disabled={!!reforgeBlock} onClick={() => act(c => reforgeItem(c, item.uid), 'rankup')}>
         <span>{item.affix ? `Reforge ${STAT_SHORT[item.affix.stat]}` : 'Add affix'}</span><Cost bones={rerollCost} />{reforgeBlock && <small>{reforgeBlock}</small>}
       </button>
+      {onAudit && <button type="button" className="g6-btn" disabled={!!company.raid || !!company.audit} onClick={() => onAudit(item.uid)}>
+        <span>Internal audit</span><small>{company.raid ? 'Not during a raid' : company.audit ? 'Another audit is open' : `Fight floors inside it for mastery${auditLabel(item) ? ` · ${auditLabel(item)}` : ''}${item.mastery ? ` · +${item.mastery} mastery` : ''}`}</small>
+      </button>}
       {mergeShown && <button type="button" className="g6-btn" disabled={!!mergeBlock} onClick={() => act(c => mergeItems(c, item.uid), 'rankup')}>
         <span>Merge 3 → {nextRarity}</span>{mergeBlock && <small>{mergeBlock}</small>}
       </button>}
@@ -293,6 +298,7 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
 }) {
   const [tab, setTab] = useState<GearTab>(initialTab);
   const [selected, setSelected] = useState<string | null>(initialItem);
+  const [auditing, setAuditing] = useState<string | null>(null);
   const [reveal, setReveal] = useState<{ chest: ChestId; items: ItemInstance[] } | null>(null);
   const pending = useRef<{ chest: ChestId; opened: number; before: Set<string> } | null>(null);
   const worn = useMemo(() => wearers(company), [company]);
@@ -347,12 +353,16 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
     <nav className="g6-tabs" role="tablist" aria-label="Gear sections">{tabs.map(t => <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className="g6-tab" onClick={() => setTab(t.id)}>
       {t.label}{t.id === 'forge' && !smithOpen(company) && <LockGlyph />}
     </button>)}</nav>
+    {company.audit && !auditing && <button type="button" className="v6-handbook-row" onClick={() => setAuditing(company.audit!.item)}><span className="v6-label">Audit in progress</span><b>Floor {company.audit.floor} · tap to continue</b></button>}
     {tab === 'inventory' && <ClearOut company={company} act={act} onNotice={onNotice} />}
     {tab === 'inventory' && <Inventory company={company} worn={worn} onPick={setSelected} />}
     {tab === 'forge' && <Forge company={company} worn={worn} act={act} onPick={setSelected} />}
     {tab === 'treasury' && <Treasury company={company} onOpen={open} />}
     <Drawer open={!!item} onClose={() => setSelected(null)} title={item ? 'Item file' : ''}>
-      {item && <ItemDrawer company={company} item={item} owner={worn.get(item.uid)} act={act} onClose={() => setSelected(null)} />}
+      {item && <ItemDrawer company={company} item={item} owner={worn.get(item.uid)} act={act} onClose={() => setSelected(null)} onAudit={uid => { setSelected(null); setAuditing(uid); }} />}
+    </Drawer>
+    <Drawer open={!!auditing || !!company.audit} onClose={() => setAuditing(null)} title="Internal audit" wide>
+      {(auditing || company.audit) && <AuditView company={company} act={act} itemUid={company.audit?.item ?? auditing ?? undefined} onClose={() => setAuditing(null)} />}
     </Drawer>
     {reveal && <ChestReveal chest={reveal.chest} items={reveal.items} onEquip={() => { equipBest(); setReveal(null); }} onClose={() => setReveal(null)} />}
   </div>;

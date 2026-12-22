@@ -998,3 +998,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - v0.6.1 (source 1ed798b) published as gh-pages d0fa55c; GitHub Pages deploy was queued ~10 min, then served index-CRaLTP1h.js.
 - Evidence: Live Playwright run at 390×844: build-site sheet shown, promotion played, Crew and Gear screens opened, zero page errors. [Work log](worklogs/claude/20261222-claude-v061-live-001.md).
 - Next: Mount v0.7 features; economy package awaits Tommy.
+
+<!-- change: 20261222-claude-v07-mount-001 -->
+### 20261222-claude-v07-mount-001 — feat(v0.7): put Directors, Item Audits, Case Files, Daily Briefing and Strategy Board on screen; v0.8 Franchise Builder proposal
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Mounted the merged v0.7 features: Home shows a one-line Daily Briefing chip and the Director's Chair (once a Director exists); Company tab gets Strategy Board, Case Files and Board of Directors entries; Gear item file gets Internal audit (drawer; resumes an open audit); the Quarterly Statement notes a Director joining or gaining tenure; the Hire badge uses talent-discounted prices. Home switched to a flex column so only the floor plan stretches (61% of a 390×844 screen). Fixed a stylesheet comment broken by the merge. Added Tommy's v0.8 Franchise Builder (player-designed dungeons) as a proposal doc.
+- Evidence: Suite 46 files / 516 tests; tsc clean; build OK; browser 390×844 Home, Company, Strategy Board, Case Files, Directors with zero page errors. [Work log](worklogs/claude/20261222-claude-v07-mount-001.md).
+- Next: Roster/careers/ranked-monsters merge; economy package after Tommy approves; audit agents' findings.

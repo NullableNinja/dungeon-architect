@@ -346,3 +346,16 @@ button.v6-chip { cursor: pointer; text-align: right; }
 .v5-arena .v4-crew .v5-mon, .v5-arena .v4-crew .v5-char, .v5-arena .v4-enemy .v5-char { filter: drop-shadow(3px 0 0 var(--paper-edge)) drop-shadow(-3px 0 0 var(--paper-edge)) drop-shadow(0 3px 0 var(--paper-edge)) drop-shadow(0 -3px 0 var(--paper-edge)) drop-shadow(0 6px 4px #000a); }
 .v5-portrait .v5-mon, .v5-portrait .v5-char, .v5-portrait .v4-sprite, .v6-room-crew .v5-mon { --paper-cut: 1.5px; }
 .v5-portrait.tiny .v5-mon, .v5-portrait.tiny .v5-char { --paper-cut: 1px; }
+/* v0.7 mounts */
+.v7-home-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.v7-home-row > * { min-width: 0; }
+.v7-company-row { display: grid; gap: 6px; }
+/* keep Home compact: the briefing and chair are one-line chips here; details open in their drawers */
+.v7-home-row { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.v7-home-row .v7-clipboard { min-height: 0; padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.v7-home-row .v7-clipboard > small, .v7-home-row .v7-chair-copy > small:last-child { display: none; }
+.v7-home-row .v7-clipboard b { font-size: .85rem; }
+.v7-home-row .v7-chair { padding: 4px 8px; }
+.v6-home { display: flex; flex-direction: column; }
+.v6-home > .v6-home-plan { flex: 1 1 auto; min-height: 0; }
+.v6-home > :not(.v6-home-plan) { flex: none; }
