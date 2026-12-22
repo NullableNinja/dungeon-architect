@@ -1,5 +1,5 @@
-# Dungeon Architect — v0.3 campaign candidate.2
-Playable prototype: https://nullableninja.github.io/dungeon-architect/. Source PR #5 (codex/p00-board-playtest), pinned to 512b0d2190f06f50067a151a7fa28e0e511242c9.
+# Dungeon Architect — v0.4.0 hero-route candidate.1
+Playable prototype: https://nullableninja.github.io/dungeon-architect/. Source branch `claude/focused-ptolemy-0g8hln`, pinned to a6779dabf24995463b5ea40f8fb3ce1aed737126.
 
-Persistent stages, dungeon XP and prestige, expandable room capacity and specialties, mobile HQ and navigation, generated camera-follow routes and phase remix, Carnival and Relay tracks, 3D dice and fast-mode combat effects. Legacy saved shifts remain readable; start a new shift to activate the campaign. 173 automated tests pass. See [all owner feedback and current contract](docs/19_CAMPAIGN_MOBILE_EXPERIENCE.md).
-Develop in the source branch, not this static artifact. Owner acceptance, actual phone testing, event minigames, long-run balance and production approval pending.
+The dice board is now the heroes' route through your dungeon (DEC-036). Rooms sit on a 14-square floor with one fork; heroes roll their class die (Paladin/Cleric D4, Warrior/Mage/Ranger D6, Rogue D8, champions D4), traps fire as they pass, guards fight only where a hero lands, and personality picks the fork. Every square shows its landing odds; tap a room, then a square, to move it. Incidents between heroes are cards. HQ, company, campaign and older saved shifts are unchanged; start a new shift to play the hero route. 207 automated tests pass. Design: [docs/superpowers/specs/2026-12-22-hero-route-board-design.md](docs/superpowers/specs/2026-12-22-hero-route-board-design.md).
+Develop in the source branch, not this static artifact. The previous v0.3 candidate.2 build is preserved in this branch's history (262d441). Owner acceptance, physical phone testing and long-run balance pending.

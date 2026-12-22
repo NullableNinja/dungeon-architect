@@ -18,9 +18,11 @@ Original 48 existing illustrated atlas cells (board 16, room scene 4, treasure 1
 - [x] TypeScript and Vite production build.
 - [x] Entire test suite: 169/169 across 14 files. 26 more than v0.2. Actual seeded shifts, conditional effects, exact replay, checkpoint idempotency, employee assignment, missions, archive, supplies, legacy migration and UI/presentation tests.
 - [x] Art inventory and animation count verified from source. Motion tests check named bindings, actual event cues, identity, speed, pause and reduced motion. Does not prove every track visually played.
-- [ ] Exact Pages candidate artifact published and workflow verified; record source/tree/artifact in ledger.
-- [ ] Browser smoke on deployed version, including old save, new shift, strategic choices, combat and persistence.
+- [x] Exact Pages candidate artifact published and workflow verified; source/tree/artifact recorded in ledger.
+- [x] Desktop browser smoke: legacy profile, kit crafting and consumption, new shift, doctrine, combat, checkpoint/milestone banking, exact resume and staff hire/assignment. Detailed receipt and limitations in [work log](../worklogs/codex/20261220-v03-live-001.md).
 - [ ] Tommy assesses multi-run depth and whether v0.3 is earned.
 - [ ] Balance, pacing, physical Android/iOS device and narrower-viewport QA, long-run progression and performance. No production approval.
 
 Implementation ownership: Codex coordinated independent workstreams for shift engine, company engine and combat motion; integrated original art and mobile surfaces. Claude reviews PR #5 and the contracts upon reset; Tommy owns acceptance. Continue ledger+worklog on every commit. Deferred: independently simulated passive dungeon boards, full rotating merchant and equipment purchasing, prestige/reincarnation, native app and commercial launch.
+
+Known polish backlog: distinguish doctrine and encounter gold in incident receipt (aggregate correctly reflects ledger); refine representative kit icons and room scene backgrounds with occupants.

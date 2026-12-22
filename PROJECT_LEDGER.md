@@ -58,6 +58,7 @@ Approved direction = explicit user endorsement or clear agreement. Working defau
 | DEC-035 | APPROVED DIRECTION / PROVISIONAL IMPLEMENTATION | Tommy: cohesive native-feeling game, near-infinite campaign stages and dungeon XP, visible prestige, larger expandable rooms and deep room choices, camera following piece, larger non-square dynamic routes, connected carnival/racing-like event systems, proper dice roll/movement and 4× combat animation, all feedback recorded. [Full owner feedback and contract](docs/19_CAMPAIGN_MOBILE_EXPERIENCE.md). |
 | DEC-028 | APPROVED DIRECTION | More native mobile app feel: contained portrait board, persistent primary controls and tool dock, contextual sheets, tactile effects. Tommy requested mobile and animation polish; no gameplay or save-rule changes. |
 | DEC-026 | PROPOSED | ChatGPT/Codex leads narrative design and script writing, Claude owns runtime/dialogue integration, Tommy approves canon and copy. Narrative author assignment awaits Tommy's confirmation; code ownership unchanged. |
+| DEC-036 | APPROVED DIRECTION | 2026-12-22 Tommy: the board becomes the heroes' route through the player's dungeon (Option B of the [Claude v0.3 review](worklogs/claude/20261221-claude-v03-playtest-001.md)). Traps fire when passed; guards fight only on the room a hero lands on; class sets the hero's die; personality picks forks; non-combat incidents arrive as cards between heroes. Tommy delegated executive decisions to Claude until this prototype is online. Details: [design](docs/superpowers/specs/2026-12-22-hero-route-board-design.md). |
 
 Use stable IDs for new decisions; amend rationale with a new revision rather than deleting history. Do not apply future features simply because their concept was welcomed.
 
@@ -93,7 +94,7 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 | P00-E | Codex | codex/p00-board-playtest (PR #5) | board/quarter/save v3, progression/treasure/company codec, combat stat modifiers, board and HQ UI, tests, playtest artifact | 2026-12-20 | Implemented and tested 136/136; live desktop board, market/equip/salvage/upgrades, combat loot and refresh verified; Tommy/phone pending. [Contract](docs/15_EXPEDITION_PLAYTEST.md) |
 | V02-OPS | Codex | codex/p00-board-playtest (PR #5) | operations, new company/schema4 replay, contracts/events/loot/research/gear, HQ, auto-roll, battle action art/effects, tests/docs | 2026-12-20 | 143/143 tests passing, deployed and desktop operations/manual-cycle/auto-roll/legacy resume/4× battle smoke verified; Tommy/phone/balance QA pending. [Contract](docs/16_V02_COMPANY_OPERATIONS.md) |
 | V03-DEPTH | Codex | codex/p00-board-playtest (PR #5) | v5 shift engine, company development, strategy, art/motion, UI and tests | 2026-12-20 | Candidate integrated; 169/169 passing; deployed and desktop checkpoint, crafting, doctrine, resume and HR assignment verified; balance/phone and Tommy acceptance pending. [Contract](docs/18_V03_CANDIDATE_CONTRACT.md) |
-| V03-COHESION | Codex | codex/p00-board-playtest (PR #5) | v6 replay/campaign, company schema 5, mobile navigation/camera, room development, side events, dice/combat FX | 2026-12-21 | Candidate.2 integrated; 173/173 tests passed; build passes; publishing/live phone/balance/approval pending. [Feedback and rules](docs/19_CAMPAIGN_MOBILE_EXPERIENCE.md) |
+| V03-COHESION | Codex | codex/p00-board-playtest (PR #5) | v6 replay/campaign, company schema 5, mobile navigation/camera, room development, side events, dice/combat FX | 2026-12-21 | Candidate.2 integrated and live on Pages; 173/173 tests, build and desktop smoke pass. Physical phone/balance/visual defects/owner approval pending. [Feedback and rules](docs/19_CAMPAIGN_MOBILE_EXPERIENCE.md) |
 | P00-05 (quarter/save partial) | Codex independent QA agent | codex/p00-03-quarter | tests/quarter.test.ts, tests/save.test.ts | 2026-12-20 | 59 new independent tests pass; 111 total; exact champion win/loss and save/replay; T07/T08 not accepted |
 
 ## Milestone checklist (do not execute all at once)
@@ -108,7 +109,7 @@ Claims below are authoritative; unclaimed tasks remain TODO. Use the task's test
 | [ ] | P00-E | Expanded 24-tile expedition, dice and routes, loot visibility, equipment/salvage/upgrades; desktop smoke verified, physical phone and Tommy acceptance pending |
 | [ ] | V02-OPS | v0.2 company operations, automated branch economics, expanded content, contracts, auto-roll and battle presentation; live desktop smoke verified, owner/phone QA pending |
 | [ ] | V03-DEPTH | v0.3 candidate: 6 regions, deeper strategic choices, permanent staff, missions, collection, consumable kits and 10× art/motion; automated verification and desktop candidate smoke complete; physical phone, balance, owner acceptance pending |
-| [ ] | V03-COHESION | Candidate.2: native-feel HQ/navigation, campaign stages/XP/prestige, more rooms and specialties, camera/dynamic routes, connected side events, dice/hop/4× effects; tests/build complete, live UI, physical device, balance, owner review pending |
+| [ ] | V03-COHESION | Candidate.2: native-feel HQ/navigation, campaign stages/XP/prestige, more rooms and specialties, camera/dynamic routes, connected side events, dice/hop/4× effects; tests/build and live desktop smoke complete; physical device, visual polish, balance, owner review pending |
 | [ ] | D03 | Monster Resources — persistent hybrid roster, levels, equipment |
 | [ ] | D04 | Open for Business — HQ, basic managers and offline incremental economy |
 | [ ] | D05 | Corporate Expansion — three distinct lords, branches and automation |
@@ -423,4 +424,79 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261221-v03-cohesion-pages-001 — publish campaign/mobile candidate.2
 - Date: 2026-12-21 America/Chicago; Codex. Exact source commit 512b0d2190f06f50067a151a7fa28e0e511242c9, source tree 4ec557cad6ab3011a0373f50c569fd661d3429c8. 173/173 tests, TypeScript/Vite build; assets and index byte-for-byte match. Prior Pages deployment 23cd7815b50950d592e0918801d29b726e2d656c. All owner feedback and worklog synchronized; source PR #5 not merged. Pages workflow and live browser, phone, balance and owner acceptance remain to be verified. [Work log](worklogs/codex/20261221-v03-cohesion-pages-001.md).
 
+<!-- change: 20261221-v03-cohesion-live-001 -->
+### 20261221-v03-cohesion-live-001 — verify candidate.2 live and hand off
+- Date: 2026-12-21 America/Chicago; Codex. Pages artifact 262d441bb1156daafca713942da2fe4a081c083e, tree 3da91b0eca6f7184db19925e8efa1c1c143620a0; workflow 50837158486 success. [Play candidate.2](https://nullableninja.github.io/dungeon-architect/?v=262d441b).
+- Live 480px-wide portrait shell in desktop Chrome: existing QA save migrated without invented credit; visible prestige lock/6+3 slots/event tracks; started actual 38-space generated shift, purchased Arcane Workshop 6g then Spike Corridor 13g (31→12g, 2/6). Captured dice mid-tumble with two faces, confirmed landing 2/38 and camera/pawn centered after movement. Selected 4×, observed effect and changing HP, 39/39 result (core40, +8g, amethyst), saved and reloaded incident 2/15. Actual computed 225ms fast-impact; perceived smoothness and all individual motion/actor combinations unproven.
+- Visual QA: surrounding map too sparse, atlas adjacent figure/occupied backdrop artifacts, title focus highlight; Claude to audit and refine. No full physical device test, long ordinary-run campaign balance, live prestige or event claim (engine tests cover these), or owner approval; not production. [Live test receipt](worklogs/codex/20261221-v03-cohesion-live-001.md). All feedback kept in [document 19](docs/19_CAMPAIGN_MOBILE_EXPERIENCE.md).
+
 <!-- append new entries below -->
+
+<!-- change: 20261221-claude-v03-playtest-001 -->
+### 20261221-claude-v03-playtest-001 — Claude review and full-shift playtest of v0.3 candidate.2
+- Date: 2026-12-21 (America/Chicago); actor: Claude (lead developer/integrator); task: review of stacked PRs #1 → #3 → #4 → #5 at Tommy's request. Docs-only; no code, deployment or PR.
+- Build under test: `origin/codex/p00-board-playtest` 42695fb (v0.3.0-candidate.2). `npm ci`, `npm run build` exit 0; `npm test` 173/173. One full 15-incident shift played in headless Chromium at 390×844 with touch emulation; won with core 40/40; mid-combat reload resume verified.
+- Findings: the room-layout/doctrine synergy loop works and the art is strong. No difficulty after the first checkpoint (champion died at full core); long low-damage fights; the board gives little real decision (camera shows ~2 tiles ahead, 5/14 rolls overridden by schedule); reward inflation and an Empire clicker cut off from the run; scope well past the P00 gate without T09 passing; copy/UX defects. Details and recommendations in the [work log](worklogs/claude/20261221-claude-v03-playtest-001.md).
+- Proposals only, pending Tommy's decision: feature freeze until one shift is tense and fun on a phone; decide the board's role; difficulty tuned to build power; defer or fold in meta systems. Possible Codex/ChatGPT follow-ups (balance simulation, personality barks, core-loop brief) only if Tommy assigns them.
+- Note: `main`'s ledger is behind the PR #5 ledger; merge this entry into it on integration, keeping both histories.
+
+<!-- change: 20261222-claude-integrate-v03-001 -->
+### 20261222-claude-integrate-v03-001 — bring v0.3 candidate.2 onto Claude's branch; record DEC-036
+- Date: 2026-12-22 (America/Chicago); actor: Claude. Merged `origin/codex/p00-board-playtest` 42695fb (PR #5 stack) into `claude/focused-ptolemy-0g8hln` as the base for the hero-route board. Ledger auto-merged with both histories kept. No source changes in this commit.
+- Tommy chose the hero-route board (DEC-036) and delegated executive decisions to Claude until the prototype is online.
+- Evidence: `npm ci`, `npm run build` exit 0, `npm test` 173/173 on the merged tree. [Work log](worklogs/claude/20261222-claude-integrate-v03-001.md).
+
+<!-- change: 20261222-claude-hero-route-design-001 -->
+### 20261222-claude-hero-route-design-001 — docs: hero-route board design and implementation plan
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- Design (docs/superpowers/specs/2026-12-22-hero-route-board-design.md) and plan (docs/superpowers/plans/2026-12-22-hero-route-board.md) for DEC-036. Claude calls under delegated authority are marked in the design.
+- Evidence: Docs only; no tests affected. [Work log](worklogs/claude/20261222-claude-hero-route-design-001.md).
+- Next: Implement plan tasks 1-6.
+
+<!-- change: 20261222-claude-hero-route-rules-001 -->
+### 20261222-claude-hero-route-rules-001 — feat: hero-route floor rules (squares, dice, forks, odds, placement)
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- New src/engine/route.ts: 14-square floor with one fork, class dice (Paladin/Cleric D4, Warrior/Mage/Ranger D6, Rogue D8, champion D4), personality fork choice, exact landing odds and auto-placement. RoomInstance.square and RunState.heroRoute added (optional; legacy unaffected).
+- Evidence: tsc clean; npx vitest run tests/route.test.ts 11/11; npm test full suite green. [Work log](worklogs/claude/20261222-claude-hero-route-rules-001.md).
+- Next: Plan task 2: hero walk in combat.
+
+<!-- change: 20261222-claude-hero-route-combat-001 -->
+### 20261222-claude-hero-route-combat-001 — feat: heroes walk the floor by dice in route-mode combat
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- combat.ts: room loop refactored into visitRoom(room, previous, first, landed); legacy order calls it with landed=true (identical events). Route mode rolls the class die, hops square by square (passing fires entry damage/arcane/traps; landing also fights), announces the fork with the personality reason, then the King fight. New event kinds roll/move; snapshot.square in route mode only; battleId includes squares in route mode.
+- Evidence: tsc clean; tests/route-combat.test.ts 7/7 (incl. 600 bounded walks); full suite 191/191 with all legacy combat tests unchanged. [Work log](worklogs/claude/20261222-claude-hero-route-combat-001.md).
+- Next: Plan task 3: route shift mode, place command, saves.
+
+<!-- change: 20261222-claude-hero-route-shift-001 -->
+### 20261222-claude-hero-route-shift-001 — feat: route shift mode with card incidents, place command and schema-7 saves
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- quarter.ts: createRouteShift (company shift without a token board, run.heroRoute), incidents as cards from the 15-incident schedule (random: raid 45, event 25, upgrade 10, merchant 10, recruit 5, vault 5), doctrine card before the incident card, loot/vault as expeditions, place command (swap on occupied square; also allowed while a card is open), auto-placement after every command, routeHeroPreview. save.ts schema 7 'route-shift'; companySave accepts route quarters. Ruling: only 'place' is allowed while a card is open, to avoid invalidating offers.
+- Evidence: tsc clean; tests/route-shift.test.ts 10/10 (50 full shifts, save round-trip at every step, company save, legacy board save); full suite green. [Work log](worklogs/claude/20261222-claude-hero-route-shift-001.md).
+- Next: Plan task 4: balance pass.
+
+<!-- change: 20261222-claude-hero-route-balance-001 -->
+### 20261222-claude-hero-route-balance-001 — feat: route balance (King +4/+1, guards +1) with seeded balance test
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- ROUTE_TUNING in route.ts, applied only on hero-route shifts: King +4 ATK / +1 DEF, guards +1 ATK ('home turf'). Seeded simple-policy simulator in tests/route-balance.test.ts. Untuned baseline: 4% wins, 89% of heroes reach the King. Sweep (300 seeds): chosen values give best-placement 60% vs worst-placement 49% wins, ~20/40 core lost per win; champion wins ~38% when reached. Ruling: added the guard knob rather than touching hero threat, to keep the placement decision meaningful.
+- Evidence: tests/route-balance.test.ts: winRate 0.595, meanCoreLost 19.9, champion pass 0.62, King reached 84% (200 seeds); asserts 40-80% band. Full suite 202/202. [Work log](worklogs/claude/20261222-claude-hero-route-balance-001.md).
+- Next: Plan task 5: floor UI.
+
+<!-- change: 20261222-claude-hero-route-ui-001 -->
+### 20261222-claude-hero-route-ui-001 — feat: hero-route floor UI (4x4 floor, odds, tap-to-place, roll-to-walk)
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- New RouteFloor.tsx + route.css: 4x4 snake floor (Entrance→s1..s4, fork into left/right rows, s5..s8→King), room art and guard/trap/support/specialty badges, landing odds % for the next hero's die and branch, predicted branch highlight with personality reason, hero pawn hopping with damage pops, tumbling die. App: new shifts use createRouteShift; walk pauses for 'Roll D#' (auto-roll toggle skips), battle theatre opens only for fights and the King; tap room then square to move; tap empty square to build there; HUD reads Incident n/15; route DungeonPath shows the square instead of room id and hides up/down ordering; trap offers name squares instead of room ids.
+- Evidence: tsc + vite build OK; tests/route-ui.test.tsx 4/4; route-shift 11/11; full suite 207/207. Browser (Chromium 390x844, touch): full 15-incident shift played to completion with no page errors; reload while waiting for a roll restored the same square, HP and pending roll. [Work log](worklogs/claude/20261222-claude-hero-route-ui-001.md).
+- Next: Plan task 6: deploy to GitHub Pages and verify live.
+
+<!-- change: 20261222-claude-hero-route-pages-001 -->
+### 20261222-claude-hero-route-pages-001 — chore: v0.4.0-candidate.1 hero-route playtest build
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- Version 0.4.0-candidate.1; README note on the hero-route candidate. This commit is the source for the GitHub Pages publish (gh-pages playtest-build.json records the exact commit and tree). Tommy delegated executive decisions until the prototype is online (DEC-036); limited Pages playtest was already authorized.
+- Evidence: Build and full test run from a clean checkout of this commit are recorded in gh-pages playtest-build.json and the follow-up live-verification entry. [Work log](worklogs/claude/20261222-claude-hero-route-pages-001.md).
+- Next: Publish to gh-pages, verify the live URL, record live verification.
+
+<!-- change: 20261222-claude-hero-route-publish-001 -->
+### 20261222-claude-hero-route-publish-001 — publish v0.4.0 hero-route candidate.1 to GitHub Pages
+- Date: 2026-12-22 (America/Chicago); actor: Claude. Source a6779dabf24995463b5ea40f8fb3ce1aed737126 (tree be135963a50d30455e09ad4b2a0606a149b045d5) on claude/focused-ptolemy-0g8hln; previous Pages artifact 262d441bb1156daafca713942da2fe4a081c083e (v0.3 candidate.2, preserved in history).
+- Authority: Tommy delegated executive decisions until the prototype is online (DEC-036); limited Pages playtest already authorized. Not a production release.
+- Evidence: clean worktree `npm ci` (0 vulnerabilities), `npm run build` OK, `npm test` 207/207. Live verification follows in a separate entry. [Work log](worklogs/claude/20261222-claude-hero-route-publish-001.md).

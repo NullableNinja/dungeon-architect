@@ -1,10 +1,11 @@
 {
-  "version": "0.3.0-candidate.2",
-  "milestone": "V03-COHESION",
+  "version": "0.4.0-candidate.1",
+  "milestone": "HERO-ROUTE (DEC-036)",
   "channel": "mobile-playtest",
-  "sourceCommit": "512b0d2190f06f50067a151a7fa28e0e511242c9",
-  "sourceTree": "4ec557cad6ab3011a0373f50c569fd661d3429c8",
-  "automatedTests": {"passed": 173, "total": 173},
+  "sourceBranch": "claude/focused-ptolemy-0g8hln",
+  "sourceCommit": "a6779dabf24995463b5ea40f8fb3ce1aed737126",
+  "sourceTree": "be135963a50d30455e09ad4b2a0606a149b045d5",
+  "automatedTests": {"passed": 207, "total": 207},
   "productionRelease": false,
-  "previousDeployment": "23cd7815b50950d592e0918801d29b726e2d656c"
+  "previousDeployment": "262d441bb1156daafca713942da2fe4a081c083e"
 }
