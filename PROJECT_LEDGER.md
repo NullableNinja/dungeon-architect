@@ -943,3 +943,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Version 0.6.0 (Corporate Hell presentation, navigation, dungeon home, onboarding, Forge & Treasury, supervisors, auto-equip). The gh-pages-only ledger entry 20261222-claude-v051-publish-001 and its work log are copied into the source branch so the Pages publish keeps full history.
 - Evidence: Ledger guard on staged changes. [Work log](worklogs/claude/20261222-claude-v060-version-001.md).
 - Next: Clean-worktree build/test and publish to Pages.
+
+<!-- change: 20261222-claude-v060-live-001 -->
+### 20261222-claude-v060-live-001 — docs: record v0.6.0 publish and live verification
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Published v0.6.0 (source 96638da) to gh-pages as 61aa2a8.
+- Evidence: Live site served index-BulazGIA.js ~160 s after push. Phone-sized Playwright runs on the live site: home, staffing drawer, incident report, raid with coach, gear, treasury and company screens captured; at 360×640 the raid board is 47% of the screen; Auto-roll holds while a drawer is open and resumes after; zero page errors. [Work log](worklogs/claude/20261222-claude-v060-live-001.md).
+- Next: Tommy playtests v0.6; v0.7 (design ready) next; ChatGPT resource list B/C/D outstanding.
