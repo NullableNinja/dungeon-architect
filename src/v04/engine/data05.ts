@@ -3,14 +3,16 @@ import { THEME_IDS } from './types';
 
 /** v0.5 Raid Board tuning (DEC-038). Every number lives here; the economy simulator checks the pacing targets. */
 export const RAID = {
-  partiesBase: 5, partiesGrowth: 1.25,
+  // Raids to clear grow 5, 6, 8, 10… then CAP: endless depth comes from escalating difficulty and prestige, never from
+  // an exponential raid count (uncapped, dungeon 100 needed ~19.6 billion raids — Tommy, 2026-12-22).
+  partiesBase: 5, partiesGrowth: 1.25, partiesCap: 10,
   boardBase: 24, boardStep: 2, boardMax: 40,
   // Boss alarm turns for dungeon 1; +1 per gate every two dungeons, capped.
   alarmBase: [8, 16, 24] as const, alarmMax: [12, 24, 36] as const,
   // Hero power: per dungeon (compounding) and per raid inside a dungeon (linear).
-  heroBase: 1.6, heroHpMult: 2.2, tutorialMult: 0.45, dungeonPower: 1.9, raidPower: 0.08, championMult: 1.15, lapPower: 0.05,
+  heroBase: 1.6, heroHpMult: 2.2, tutorialMult: 0.45, dungeonPower: 2.0, dungeonEscalation: 1.15, raidPower: 0.08, championMult: 1.15, lapPower: 0.05,
   // Solo heroes and small parties are individually tougher.
-  sizeMult: [0, 2.7, 1.65, 1.2, 1] as const,
+  sizeMult: [0, 2.3, 1.45, 1.15, 1] as const,
   // Gold: raid prize pot, ticket booth per lap, hero pocket money.
   potBase: 250, potDungeonGrowth: 1.42, potRaidGrowth: 0.08, championPot: 2.5,
   ticketBase: 12, heroGoldPct: 8,
@@ -22,7 +24,7 @@ export const RAID = {
   heroGearChance: 0.8, roomLevelBonusPct: 4, fortifyPct: 25,
 };
 
-export const partiesToClear = (n: number) => Math.round(RAID.partiesBase * RAID.partiesGrowth ** (n - 1));
+export const partiesToClear = (n: number) => Math.min(RAID.partiesCap, Math.round(RAID.partiesBase * RAID.partiesGrowth ** (Math.min(n, 60) - 1)));
 export const boardSize = (n: number) => Math.min(RAID.boardMax, RAID.boardBase + RAID.boardStep * (n - 1));
 export function alarmGates(n: number): [number, number, number] {
   const step = Math.floor((n - 1) / 2);
@@ -32,7 +34,11 @@ export const themeFor = (n: number): ThemeId => THEME_IDS[(n - 1) % THEME_IDS.le
 export const dungeonName = (n: number, themeName: string) => (n > THEME_IDS.length ? `${themeName} ${'I'.repeat(Math.min(3, Math.ceil(n / THEME_IDS.length)))}` : themeName);
 
 /** Party scale for raid `raid` (1-based) of dungeon n. */
-export const heroScale = (n: number, raid: number) => RAID.heroBase * RAID.dungeonPower ** (n - 1) * (1 + RAID.raidPower * (raid - 1));
+/**
+ * Party scale for raid `raid` (1-based) of dungeon n. Each dungeon is `dungeonPower`× harder, and that step itself grows by
+ * `dungeonEscalation` per dungeon, so the curve eventually outruns player compounding: the soft wall prestige resets.
+ */
+export const heroScale = (n: number, raid: number) => RAID.heroBase * RAID.dungeonPower ** (n - 1) * RAID.dungeonEscalation ** ((n - 1) * (n - 2) / 2) * (1 + RAID.raidPower * (raid - 1));
 export const raidPot = (n: number, raid: number, champion: boolean) => Math.round(RAID.potBase * RAID.potDungeonGrowth ** (n - 1) * (1 + RAID.potRaidGrowth * (raid - 1)) * (champion ? RAID.championPot : 1));
 export const ticketGold = (n: number) => Math.round(RAID.ticketBase * RAID.potDungeonGrowth ** (n - 1));
 export const heroLevel = (n: number, raid: number) => 1 + 4 * (n - 1) + (raid - 1);

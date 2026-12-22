@@ -30,7 +30,8 @@ const strong = (c: CompanyState): CompanyState => ({ ...c, monsters: c.monsters.
 
 describe('curves', () => {
   it('grows parties to clear, board size and alarm gates on curves with caps', () => {
-    expect([1, 2, 3, 4, 5, 6].map(partiesToClear)).toEqual([5, 6, 8, 10, 12, 15]);
+    expect([1, 2, 3, 4, 5, 6, 100].map(partiesToClear)).toEqual([5, 6, 8, 10, 10, 10, 10]);
+    expect(Array.from({ length: 100 }, (_, i) => partiesToClear(i + 1)).reduce((a, b) => a + b, 0)).toBeLessThan(1000);
     expect(boardSize(1)).toBe(24); expect(boardSize(200)).toBe(40);
     expect(alarmGates(1)).toEqual([8, 16, 24]); expect(alarmGates(200)).toEqual([12, 24, 36]);
     expect(bossSlots('final', 1)).toBe(3); expect(bossSlots('final', 12)).toBe(5);

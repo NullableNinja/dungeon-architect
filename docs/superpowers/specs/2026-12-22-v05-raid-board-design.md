@@ -179,3 +179,34 @@ The simulator (src/v04/engine/simulate.ts, tests/v05-economy.test.ts) moved seve
 - Stacked bard haste is split between bards; two free tavern hires; hire growth 1.45; attribute rank step 1.6; manager income base 200/h.
 - Pacing (pace-a): first win 0.23 h, dungeon 1 1.36 h, rank 3 2.7 h, dungeon 5 ≈ 8.7 h (target 15–25 h: known gap), dungeon 10 ≈ 24 h.
 - Not yet built from §8: Absurd-tier drops from champion parties at rank 7 (absurd drop weight is 0; Absurd comes only from merges).
+
+## 15. Pacing fix and proposed prestige (Tommy, 2026-12-22)
+**Finding (Tommy):** raids to clear grew as 5 × 1.25^(n−1) without limit; dungeon 100 needed ~19.6 billion raids, a hidden wall.
+
+**Implemented:**
+- Raids to clear are 5, 6, 8, 10, then **capped at 10** (dungeon 100 ≈ 990 raids in total).
+- Depth comes from **escalating difficulty**: each dungeon is `dungeonPower` 2.0× harder, and that step grows by `dungeonEscalation` 1.15 per dungeon, so the curve eventually outruns player compounding.
+- **Overtime enrage:** from the 60th action of any battle, damage ×1.5 and healing ×0.5, so sustain parties (three clerics) can't stall a fight into a free win.
+- **Dungeon 1 on-ramp:** party strength runs 45%, 60%, 70%, 80%, then an 85% champion; small-party HP bonus 2.3/1.45/1.15/1.
+- **Simulated pacing:**
+  - first win 3 min; dungeon 1 0.7 h; rank 3 2.0 h; dungeon 5 10 h; dungeon 10 24 h; dungeon 14 29 h;
+  - each later dungeon takes ~1.5–2.5 h and slows as escalation bites.
+
+**Proposed: Investor Buyout (repeatable prestige) — awaiting Tommy's approval.**
+- **Unlock:** clear dungeon 8 (≈ 20 h). The company map then shows "Sell to investors".
+- **Reward:** Investor Shares = floor((deepest dungeon cleared − 5)^2.2). Each share gives +2% gold, XP and monster stats, permanently. Shares stack across buyouts. Deeper runs give disproportionately more, so every buyout is worth pushing.
+- **Resets:**
+  - gold, company attributes and rank;
+  - dungeons (back to dungeon 1, boards rebuilt at level 1);
+  - managers;
+  - monster levels.
+- **Keeps:**
+  - every monster, with its identity, gear and personality (your named crew persists);
+  - the inventory;
+  - soul fine-tuning levels and souls;
+  - shares and lifetime stats (the archivist's hall of fame).
+- **Loop:** the first run walls around dungeon 12–15. With shares the next run blows through early dungeons in minutes, then pushes deeper. That is AdVenture Capitalist's angel loop on Capybara Go's chapters.
+- **Open questions for Tommy:**
+  1. Do monsters reset to level 1 or keep levels? Resetting is more "prestige".
+  2. Do souls reset? I propose keeping them.
+  3. Should gear levels reset? I propose keeping them, since gear is the collection.

@@ -72,7 +72,8 @@ export function simulateBattle({ crew, enemies, seed, mods }: { crew: Combatant[
   }
 
   function hurt(target: Live, raw: number, attacker: Live, extra: Partial<BattleEvent>) {
-    const amount = target.shock > 0 ? Math.round(raw * (1 + STATUS.shock.damageTakenPct / 100)) : raw;
+    const shocked = target.shock > 0 ? Math.round(raw * (1 + STATUS.shock.damageTakenPct / 100)) : raw;
+    const amount = actions >= TUNING.overtimeAt ? Math.round(shocked * TUNING.overtimeDamage) : shocked;
     let damage = amount;
     if (target.shield > 0) { const absorbed = Math.min(target.shield, damage); target.shield -= absorbed; damage -= absorbed; }
     target.hp = Math.max(0, target.hp - damage);
@@ -200,7 +201,7 @@ export function simulateBattle({ crew, enemies, seed, mods }: { crew: Combatant[
 
   function heal(healer: Live, target: Live, amount: number, special: string, quiet = false) {
     const before = target.hp;
-    target.hp = Math.min(target.maxHp, target.hp + Math.max(0, Math.round(amount)));
+    target.hp = Math.min(target.maxHp, target.hp + Math.max(0, Math.round(amount * (actions >= TUNING.overtimeAt ? TUNING.overtimeHeal : 1))));
     if (!quiet || target.hp > before) emit('heal', `${target.name} recovers ${target.hp - before} HP.`, { actor: healer.id, target: target.id, amount: target.hp - before, special });
   }
 
@@ -267,6 +268,7 @@ export function simulateBattle({ crew, enemies, seed, mods }: { crew: Combatant[
     next.gauge -= 1000;
     act(next);
     actions += 1;
+    if (actions === TUNING.overtimeAt && alive('crew').length && alive('enemy').length) emit('status', 'OVERTIME! Everyone hits harder and heals less.', { special: 'overtime' });
   }
   const crewAlive = alive('crew').length > 0, enemiesAlive = alive('enemy').length > 0;
   // A stalemate at the action cap is a loss: the crew is exhausted (outlasting is not winning).

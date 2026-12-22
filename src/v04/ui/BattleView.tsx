@@ -6,12 +6,15 @@ import { skillText } from '../engine/content05';
 import { CLASSES, MONSTERS } from '../engine/data';
 import { SKILL_IDS, type BossGate, type ClassId, type MonsterId, type SkillId, type StatusId } from '../engine/types';
 import { Background, Sprite, UiIcon } from './art';
-import { CharacterSprite, EffectSprite, MonsterSprite, StatusIcon, bossBackgroundUrl } from './art05';
+import { CharacterSprite, EffectSprite, FxSprite, MonsterSprite, StatusIcon, bossBackgroundUrl } from './art05';
+import { fxFor } from '../engine/fx';
 import { beatDelay, EFFECT_MS, groupBeats } from './beats';
 import { buzz, play } from './sound';
 
 interface Float { key: string; unit: number; text: string; kind: 'damage' | 'crit' | 'heal' | 'miss' | 'status'; status?: StatusId }
-interface Shot { key: string; from: number; to: number; skill?: SkillId; kind: 'orb' | 'arrow' | 'slash' | 'skill' }
+interface Shot { key: string; from: number; to: number; skill?: SkillId; kind: 'orb' | 'arrow' | 'slash' | 'skill'; evolved?: boolean }
+/** A one-shot papercraft effect (ChatGPT fx-library) played over a fighter. */
+interface Impact { key: string; unit: number; fx: string; delay: number }
 
 /**
  * Fixed fighter slots standing ON the stage floor: a front row and a slightly smaller back row per side, feet on the
@@ -38,11 +41,12 @@ function centre(side: 'crew' | 'enemy', index: number, count: number): { x: numb
 const STATUS_IDS: StatusId[] = ['burn', 'freeze', 'shock', 'poison', 'bleed'];
 const STATUS_TEXT: Record<string, string> = { stun: 'Stunned!', stunned: 'Stunned!', frozen: 'Frozen!', weaken: 'ATK ↓', execute: 'Laid off!', shatter: 'SHATTER!', glacier: 'Glacier!', revive: 'Back up!' };
 
-export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate }: { battle: BattleResult; speed: number; onDone: () => void; theme?: string; bossGate?: BossGate }) {
+export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate, evolved }: { battle: BattleResult; speed: number; onDone: () => void; theme?: string; bossGate?: BossGate; evolved?: ReadonlySet<SkillId> }) {
   const beats = useMemo(() => groupBeats(battle.events), [battle]);
   const [beat, setBeat] = useState(0);
   const [floats, setFloats] = useState<Float[]>([]);
   const [shots, setShots] = useState<Shot[]>([]);
+  const [impacts, setImpacts] = useState<Impact[]>([]);
   const [banner, setBanner] = useState<{ key: string; text: string } | null>(null);
   const [shake, setShake] = useState<string | null>(null);
   const done = useRef(false);
@@ -50,7 +54,7 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
   const counts = useMemo(() => ({ crew: battle.units.filter(u => u.side === 'crew').length, enemy: battle.units.filter(u => u.side === 'enemy').length }), [battle]);
   const delay = beatDelay(speed);
 
-  useEffect(() => { setBeat(0); setFloats([]); setShots([]); setBanner(null); done.current = false; }, [battle]);
+  useEffect(() => { setBeat(0); setFloats([]); setShots([]); setImpacts([]); setBanner(null); done.current = false; }, [battle]);
   useEffect(() => {
     if (beat >= beats.length - 1) {
       const t = window.setTimeout(() => { if (!done.current) { done.current = true; onDone(); } }, EFFECT_MS + 250);
@@ -64,7 +68,10 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
   useEffect(() => {
     const current = beats[beat];
     if (!current) return;
-    const added: Float[] = [], flying: Shot[] = [];
+    const added: Float[] = [], flying: Shot[] = [], booms: Impact[] = [];
+    const boom = (unit: number, fx: string | undefined, key: string, delay = 0) => { if (fx && !booms.some(b => b.unit === unit && b.fx === fx)) booms.push({ key: `${key}:${fx}`, unit, fx, delay }); };
+    const travel = Math.min(EFFECT_MS, Math.max(260, delay * 0.8));
+    let chainHits = 0;
     let sound: Parameters<typeof play>[0] | null = null;
     let crit = false;
     const action = current.events[0]?.kind === 'action' ? current.events[0] : undefined;
@@ -76,20 +83,27 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
       const key = `${beat}:${e.i}`;
       const skill = SKILL_IDS.includes(e.special as SkillId) ? (e.special as SkillId) : undefined;
       if (e.kind === 'damage' && actorIdx !== undefined && e.actor === action?.actor && unit !== actorIdx) {
-        if (skill) { if (!seenSkill.has(`${skill}:${unit}`)) { seenSkill.add(`${skill}:${unit}`); flying.push({ key, from: actorIdx, to: unit, skill, kind: 'skill' }); } }
+        if (skill) {
+          if (!seenSkill.has(`${skill}:${unit}`)) { seenSkill.add(`${skill}:${unit}`); flying.push({ key, from: actorIdx, to: unit, skill, kind: 'skill', evolved: !!evolved?.has(skill) }); }
+          if (evolved?.has(skill)) boom(unit, fxFor.evolvedImpact(skill), key, travel * 0.85);
+          if (skill === 'chain_lightning' && chainHits++ > 0) boom(unit, fxFor.combo('chain_jump'), key, travel * 0.85);
+        }
         else if (!flying.some(f => f.to === unit && !f.skill)) {
           const attacker = battle.units[actorIdx]!;
           const ranged = attacker.side === 'enemy' ? CLASSES[attacker.kind as ClassId]?.attack === 'magic' || attacker.kind === 'ranger' : MONSTERS[attacker.kind as MonsterId]?.attack === 'magic';
           flying.push({ key, from: actorIdx, to: unit, kind: ranged ? (attacker.kind === 'ranger' ? 'arrow' : 'orb') : 'slash' });
         }
       }
-      if (e.kind === 'damage') { added.push({ key, unit, text: `−${abbreviate(e.amount ?? 0)}`, kind: e.crit ? 'crit' : 'damage' }); if (e.crit) crit = true; sound = e.crit ? 'crit' : sound ?? 'hit'; }
-      else if (e.kind === 'heal') { added.push({ key, unit, text: `+${abbreviate(e.amount ?? 0)}`, kind: 'heal' }); sound = sound ?? 'heal'; }
-      else if (e.kind === 'miss') { added.push({ key, unit, text: 'Dodged!', kind: 'miss' }); sound = sound ?? 'miss'; }
+      if (e.kind === 'damage') { added.push({ key, unit, text: `−${abbreviate(e.amount ?? 0)}`, kind: e.crit ? 'crit' : 'damage' }); if (e.crit) crit = true; sound = e.crit ? 'crit' : sound ?? 'hit';
+        if (!['burn', 'poison', 'bleed'].includes(e.special ?? '')) boom(unit, fxFor.generic(e.crit ? 'crit_burst' : 'hit_spark'), key, e.actor === action?.actor && unit !== actorIdx ? travel * 0.8 : 0); }
+      else if (e.kind === 'heal') { added.push({ key, unit, text: `+${abbreviate(e.amount ?? 0)}`, kind: 'heal' }); sound = sound ?? 'heal'; boom(unit, fxFor.generic('heal_sparkle'), key); }
+      else if (e.kind === 'shield') boom(unit, fxFor.generic('shield_bubble'), key);
+      else if (e.kind === 'miss') { added.push({ key, unit, text: 'Dodged!', kind: 'miss' }); sound = sound ?? 'miss'; boom(unit, fxFor.generic('dodge_whoosh'), key); }
       else if (e.kind === 'status' && e.special && e.special !== 'haste_party') {
         const status = STATUS_IDS.includes(e.special as StatusId) ? (e.special as StatusId) : undefined;
         added.push({ key, unit, text: status ? '' : STATUS_TEXT[e.special] ?? '', kind: 'status', status });
-      } else if (e.kind === 'ko') sound = 'ko';
+        boom(unit, status ? fxFor.statusLoop(status) : e.special === 'weaken' ? fxFor.statusLoop('weaken') : e.special === 'shatter' ? fxFor.combo('shatter') : e.special === 'frozen' ? fxFor.statusLoop('freeze') : undefined, key);
+      } else if (e.kind === 'ko') { sound = 'ko'; boom(unit, fxFor.generic('ko_puff'), key, 120); }
     }
     if (sound) { play(sound); if (sound === 'crit' || sound === 'ko') buzz(sound === 'ko' ? 25 : 14); }
     if (crit || (actorIdx !== undefined && battle.units[actorIdx]!.kind === 'ogre_bouncer' && current.events.some(e => e.kind === 'damage'))) setShake(`s${beat}`);
@@ -97,6 +111,7 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
     if (special && actorIdx !== undefined) setBanner({ key: `b${beat}`, text: specialName(battle, actorIdx, special) });
     if (added.length) setFloats(f => [...f, ...added.filter(a => a.text || a.status)]);
     if (flying.length) setShots(s => [...s, ...flying]);
+    if (booms.length) setImpacts(list => [...list, ...booms].slice(-24));
   }, [beat, beats, unitIndex, battle]);
   useEffect(() => { if (!banner) return; const t = window.setTimeout(() => setBanner(null), EFFECT_MS + 150); return () => window.clearTimeout(t); }, [banner]);
   useEffect(() => { if (!shake) return; const t = window.setTimeout(() => setShake(null), 360); return () => window.clearTimeout(t); }, [shake]);
@@ -143,7 +158,15 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
         const style = { ['--x0' as string]: `${p0.x}%`, ['--y0' as string]: `${p0.y}%`, ['--x1' as string]: `${p1.x}%`, ['--y1' as string]: `${p1.y}%`,
           ['--flip' as string]: a.side === 'enemy' ? '-1' : '1', animationDuration: `${Math.min(EFFECT_MS, Math.max(260, delay * 0.8))}ms` } as CSSProperties;
         return <span key={s.key} className={`v5-shot v5-shot-${s.kind}`} data-from={a.kind} style={style} aria-hidden="true" onAnimationEnd={() => setShots(list => list.filter(x => x.key !== s.key))}>
-          {s.skill ? <EffectSprite skill={s.skill} /> : <i />}
+          {s.skill ? (s.evolved && fxFor.evolvedProjectile(s.skill) ? <FxSprite id={fxFor.evolvedProjectile(s.skill)!} flip={a.side === 'enemy'} /> : <EffectSprite skill={s.skill} />) : <i />}
+        </span>;
+      })}
+      {impacts.map(f => {
+        const u = battle.units[f.unit]!;
+        const p = centre(u.side, u.slot, counts[u.side]);
+        return <span key={f.key} className="v5-impact" style={{ left: `${p.x}%`, top: `${p.y}%`, animationDuration: `${EFFECT_MS}ms`, animationDelay: `${Math.round(f.delay)}ms` }}
+          onAnimationEnd={e => { if (e.target === e.currentTarget) setImpacts(list => list.filter(x => x.key !== f.key)); }}>
+          <FxSprite id={f.fx} play="once" durationMs={Math.min(420, EFFECT_MS)} style={{ animationDelay: `${Math.round(f.delay)}ms` }} />
         </span>;
       })}
       {banner && <div key={banner.key} className="v4-special-banner" style={{ animationDuration: `${EFFECT_MS + 150}ms` }}>{banner.text}</div>}

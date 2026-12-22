@@ -47,7 +47,7 @@ function CompanyMap({ company, act, open }: { company: CompanyState; act: Act; o
       <p>{company.counters.raidsWon} raids repelled · performance review: {company.counters.raidsWon >= review ? 'passed ✓' : `${company.counters.raidsWon}/${review} raids`}</p>
     </header>
     {company.counters.raidsWon === 0 && <section className="v5-welcome">
-      <StaffCameo roles={['executive assistant']} staffKey="promo-a" line="Welcome aboard, Intern. Adventurers are queuing at the door." className="compact" />
+      <StaffCameo roles={['executive assistant']} staffKey="promo-a" fallbackLine="Welcome aboard, Intern. Adventurers are queuing at the door." className="compact" />
       <ol>
         <li><b>Station</b> your monsters: boss rooms fight every raid, minion rooms fight when the party lands there.</li>
         <li><b>Open for raids</b> and roll the party around the board. The boss alarm drags them to your bosses.</li>
@@ -104,7 +104,7 @@ function Stations({ company, act, n, onBack }: { company: CompanyState; act: Act
   const uidsAt = (p: Post) => (p.kind === 'boss' ? d.bosses[p.gate] : d.rooms[String(p.tile)] ?? []);
   return <div className="v4-screen v5-stations">
     <header className="v5-sub-head"><button type="button" className="v4-secondary" onClick={onBack}>‹ Map</button><h2>{name(d)} · Stations</h2></header>
-    <StaffCameo roles={['security']} staffKey="stations" line="Rotas are posted. Nobody guards two doors at once." className="compact" />
+    <StaffCameo roles={['security']} staffKey="stations" fallbackLine="Rotas are posted. Nobody guards two doors at once." className="compact" />
     <p className="v4-muted">Each monster guards one post in one dungeon. Boss rooms fight every raid; minion rooms fight when the party lands on them. Knocked-out monsters stay down until the raid ends.</p>
     <div className="v5-post-list">
       {posts.map(p => {
@@ -156,7 +156,7 @@ function Build({ company, act, n, onBack }: { company: CompanyState; act: Act; n
   const rows = d.tiles.map((t, i) => ({ t, i })).filter(({ t }) => t.kind === 'minion_room' || t.kind === 'trap' || t.kind === 'corridor');
   return <div className="v4-screen v5-build">
     <header className="v5-sub-head"><button type="button" className="v4-secondary" onClick={onBack}>‹ Map</button><h2>{name(d)} · Build</h2></header>
-    <StaffCameo roles={['maintenance']} staffKey="build" line="Point me at a corridor and I’ll make it dangerous." className="compact" />
+    <StaffCameo roles={['maintenance']} staffKey="build" fallbackLine="Point me at a corridor and I’ll make it dangerous." className="compact" />
     <p className="v4-muted">Upgrades are permanent for this dungeon. Rooms gain +4% monster stats per level and extra guard slots at Lv 5 and 15; traps hit harder. Higher levels also raise a manager’s income.</p>
     <div className="v5-build-list">
       {rows.map(({ t, i }) => {
@@ -208,7 +208,7 @@ function Outcome({ company, act, openStations }: { company: CompanyState; act: A
         <p className="v4-muted">Your monsters kept {abbreviate(o.xp)} XP. Same party next time — upgrade, restation, and try again.</p>
       </>}
       {o.won && o.items.length > 0 && <StaffCameo roles={['appraiser']} staffKey="appraiser" line={`${o.items.length} piece${o.items.length === 1 ? '' : 's'} of gear logged into the vault.`} className="compact" />}
-      {!o.won && !o.abandoned && <StaffCameo roles={['security']} staffKey="stations" line="In my defence, they had a very convincing clipboard." className="compact" />}
+      {!o.won && !o.abandoned && <StaffCameo roles={['security']} staffKey="stations" fallbackLine="In my defence, they had a very convincing clipboard." className="compact" />}
       {o.cleared && <p className="v4-unlock">Dungeon cleared! {o.newDungeon ? `${name(dungeonOf(company, o.newDungeon))} is now open, and` : ''} you can hire a manager to run {name(d)} for passive income.</p>}
       <div className="v5-outcome-actions">
         <button type="button" className="v4-secondary" onClick={() => act(dismissOutcome, 'tap')}>Back to the map</button>

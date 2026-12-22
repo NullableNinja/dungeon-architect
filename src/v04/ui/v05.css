@@ -292,3 +292,8 @@
 @keyframes v5-fade-body { to { opacity: 0; transform: translateY(10%) scale(.9); filter: grayscale(1) brightness(1.6); } }
 .v4-enemy.v5-ko .v4-fighter-body { animation: none; }
 .v5-hero-portrait { position: relative; }
+/* papercraft fx (ChatGPT fx-library) over fighters */
+.v5-impact { position: absolute; z-index: 40; width: 26%; max-width: 120px; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; animation: v5-impact-life linear both; }
+@keyframes v5-impact-life { from { opacity: 1; } to { opacity: 1; } }
+.v5-shot .v5-fx { width: 100%; height: 100%; }
+@media (prefers-reduced-motion: reduce) { .v5-fx { animation-duration: .01ms !important; } }

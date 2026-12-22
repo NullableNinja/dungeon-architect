@@ -24,6 +24,8 @@ export const TUNING = {
   xpPerWave: 12, xpFloorGrowth: 1.08,
   dropChance: 0.35, eliteDropChance: 0.7, waveHealPct: 25, reviveHpPct: 25,
   maxActions: 120, specialEvery: 3,
+  /** Enrage timer: from this action on, all damage ×1.5 and healing ×0.5 (sustain parties can't stall forever). */
+  overtimeAt: 60, overtimeDamage: 1.5, overtimeHeal: 0.5,
 };
 
 /**

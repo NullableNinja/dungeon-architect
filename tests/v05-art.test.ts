@@ -5,9 +5,11 @@ import manifest from '../art-source/v05/character-library/manifest.json';
 import monsterManifest from '../art-source/v05/monster-library/manifest.json';
 import { APPEARANCES, appearanceClass, pickAppearance } from '../src/v04/engine/appearances';
 import { MONSTER_LOOKS, STAFF, actionHint, monsterLookType, pickMonsterLook, staffFor } from '../src/v04/engine/monsterLooks';
+import fxManifest from '../art-source/fx-library/manifest.json';
+import { FX, FX_IDS, GENERIC_FX, fxFor } from '../src/v04/engine/fx';
 import { BOSS_GATES, CLASS_IDS, MONSTER_IDS, SKILL_IDS, STATUS_IDS, THEME_IDS, TILE_IDS, TRAP_IDS } from '../src/v04/engine/types';
 import {
-  BoardTileIcon, CharacterSprite, EffectSprite, MonsterSprite, StaffSprite, StatusIcon, TrapIcon, monsterStripUrl, boardBackgroundUrl, boardIconUrl, bossBackgroundUrl,
+  BoardTileIcon, CharacterSprite, EffectSprite, FxSprite, MonsterSprite, fxUrl, StaffSprite, StatusIcon, TrapIcon, monsterStripUrl, boardBackgroundUrl, boardIconUrl, bossBackgroundUrl,
   characterStripUrl, companyMapUrl, effectUrl, heroVariantUrl, preloadLooks, statusIconUrl, trapIconUrl, type BoardIconId,
 } from '../src/v04/ui/art05';
 
@@ -198,5 +200,68 @@ describe('v0.5 monster & office-staff library', () => {
     const fallback = renderToStaticMarkup(createElement(StaffSprite, { look: 'nobody' }));
     expect(fallback).toContain('v5-staff-fallback');
     expect(fallback).toContain('aria-label="Office staff"');
+  });
+});
+
+describe('v0.5 combat effects library', () => {
+  const entries = fxManifest.entries;
+
+  it('has a strip and metadata for every manifest effect', () => {
+    expect(entries).toHaveLength(30);
+    expect(FX_IDS.sort()).toEqual(entries.map(e => e.id).sort());
+    expect(entries.filter(e => !fxUrl(e.id)).map(e => e.id)).toEqual([]);
+    const kinds = (list: { kind: string }[]) => list.reduce<Record<string, number>>((m, e) => ({ ...m, [e.kind]: (m[e.kind] ?? 0) + 1 }), {});
+    expect(kinds(Object.values(FX))).toEqual(kinds(entries));
+    expect(kinds(entries)).toEqual({ projectile: 8, impact: 15, loop: 7 });
+    for (const e of entries) {
+      const m = FX[e.id]!;
+      expect(m.frames).toBe(e.frames.length);
+      expect([m.kind, m.fps, m.loop, m.skillId, m.evolved, m.statusId, m.combo, m.element, m.anchor])
+        .toEqual([e.kind, e.fps, e.loop, e.skillId, e.evolved, e.statusId, e.combo, e.element, e.anchor]);
+      if (e.kind === 'projectile') expect(m.parts).toEqual(['body', 'trail']);
+      else expect(m.parts).toBeUndefined();
+    }
+  });
+
+  it('fxFor resolves evolved skills, statuses + weaken, combos and the generic six', () => {
+    for (const skill of SKILL_IDS) {
+      expect(FX[fxFor.evolvedProjectile(skill)!]?.kind, skill).toBe('projectile');
+      expect(FX[fxFor.evolvedImpact(skill)!]?.skillId, skill).toBe(skill);
+    }
+    for (const status of [...STATUS_IDS, 'weaken'] as const) expect(FX[fxFor.statusLoop(status)!]?.kind, status).toBe('loop');
+    expect(fxFor.statusLoop('weaken')).toBe('status_weaken');
+    expect(fxFor.combo('shatter')).toBe('combo_shatter');
+    expect(fxFor.combo('chain_jump')).toBe('combo_chain_jump');
+    expect(GENERIC_FX.map(g => fxFor.generic(g))).toEqual([...GENERIC_FX]);
+    expect(fxFor.generic('status_burn')).toBeUndefined();
+    expect(fxFor.generic('nope')).toBeUndefined();
+  });
+
+  it('FxSprite steps impacts once, loops loops, layers projectiles and returns null when unknown', () => {
+    const impact = renderToStaticMarkup(createElement(FxSprite, { id: 'fireball_evo_impact' }));
+    expect(impact).toContain('v5-fx-impact');
+    expect(impact).toContain('background-size:400% 100%');
+    expect(impact).toContain('steps(4, jump-none)');
+    expect(impact).toContain('333ms'); // 4 frames at 12 fps
+    expect(impact).toContain('data-play="once"');
+    expect(impact).toMatch(/animation:[^"]*v5fx-fade 333ms/);
+    expect(impact).toContain('@keyframes v5fx-frames');
+
+    const loop = renderToStaticMarkup(createElement(FxSprite, { id: 'status_burn' }));
+    expect(loop).toContain('v5-fx-loop');
+    expect(loop).toContain('500ms steps(4, jump-none) 0ms infinite'); // 4 frames at 8 fps
+    expect(loop).not.toMatch(/animation:[^"]*v5fx-fade/);
+    const fast = renderToStaticMarkup(createElement(FxSprite, { id: 'hit_spark', durationMs: 120, play: 'loop' }));
+    expect(fast).toContain('120ms steps(4, jump-none) 0ms infinite');
+
+    const proj = renderToStaticMarkup(createElement(FxSprite, { id: 'meteor_evo_proj', flip: true }));
+    expect(proj).toContain('v5-fx-projectile');
+    expect(proj.indexOf('class="v5-fx-layer v5-fx-trail"')).toBeGreaterThan(0);
+    expect(proj.indexOf('class="v5-fx-layer v5-fx-trail"')).toBeLessThan(proj.indexOf('class="v5-fx-layer v5-fx-body"')); // trail painted behind body
+    expect(proj).not.toContain('steps(');
+    expect(proj).toContain('scaleX(-1)');
+    expect(proj.split(fxUrl('meteor_evo_proj')!).length - 1).toBe(2);
+
+    expect(renderToStaticMarkup(createElement(FxSprite, { id: 'nope' }))).toBe('');
   });
 });

@@ -8,6 +8,9 @@
 - icons/board-<0..15>.webp, icons/traps-<0..10>.webp  128x128 (sliced on the 256 px grid, then resized)
 - monsters/<id>.webp    512x256 idle|action strip per monster-library entry (combat monsters and office staff, facing right)
 - src/v04/engine/appearances.json  { classId: [appearance ids in manifest order] }
+- fx/<id>.webp          art-source/fx-library effects: horizontal strip of the entry's frames in manifest order,
+                        each 160x160 (projectiles: body, trail = two simultaneous layers, not a sequence)
+- src/v04/engine/fx.json { id: { name, kind, frames, fps, loop, skillId, evolved, statusId, combo, element, anchor, parts? } }
 - src/v04/engine/monsterLooks.json { monsters: { monsterId: [ids] }, staff: [{ id, role }], hints: { id: actionHint } }
 
 Idempotent and incremental: each output is keyed by a hash of its source pixels and encode settings
@@ -134,6 +137,38 @@ def monsters(w: Writer, anomalies: list[str]) -> dict:
     return looks
 
 
+FX_CELL = 160
+
+
+def fx(w: Writer, anomalies: list[str]) -> dict:
+    lib = root / 'art-source' / 'fx-library'
+    manifest = json.loads((lib / 'manifest.json').read_text())
+    sheets = {s['id']: Image.open(lib / s['file']).convert('RGBA') for s in manifest['sheets']}
+    meta: dict = {}
+    for e in manifest['entries']:
+        frames = sorted(e['frames'], key=lambda f: f.get('frame', 0))
+        if not frames:
+            anomalies.append(f"fx {e['id']}: no frames")
+            continue
+        strip = Image.new('RGBA', (FX_CELL * len(frames), FX_CELL), (0, 0, 0, 0))
+        for i, f in enumerate(frames):
+            cell = sheets[e['sheetId']].crop((f['x'], f['y'], f['x'] + f['width'], f['y'] + f['height']))
+            if cell.getchannel('A').getbbox() is None:
+                anomalies.append(f"fx {e['id']} frame {i}: empty cell")
+            strip.paste(cell.resize((FX_CELL, FX_CELL), Image.LANCZOS), (i * FX_CELL, 0))
+        w.save(strip, out / 'fx' / f"{e['id']}.webp")
+        item = {k: e.get(k) for k in ('name', 'kind', 'fps', 'loop', 'skillId', 'evolved', 'statusId', 'combo', 'element', 'anchor')}
+        item['frames'] = len(frames)
+        if e['kind'] == 'projectile':
+            item['parts'] = [f.get('part') for f in frames]
+            if item['parts'] != ['body', 'trail']:
+                anomalies.append(f"fx {e['id']}: projectile parts {item['parts']}")
+        elif any(f.get('part') for f in frames):
+            anomalies.append(f"fx {e['id']}: {e['kind']} frames carry parts")
+        meta[e['id']] = item
+    return meta
+
+
 def scenery(w: Writer, anomalies: list[str]) -> None:
     for f in sorted((src / 'effects').glob('*.webp')):
         w.save(Image.open(f).convert('RGBA'), out / 'effects' / f.name, (256, 256))
@@ -168,6 +203,7 @@ def main() -> None:
         w = Writer(pool, cache)
         by_class = characters(w, anomalies)
         looks = monsters(w, anomalies)
+        fx_meta = fx(w, anomalies)
         scenery(w, anomalies)
         written = w.results()
     # Remove outputs that no longer correspond to any source (renamed/removed art).
@@ -177,6 +213,7 @@ def main() -> None:
         p.unlink()
     CACHE.write_text(json.dumps(dict(sorted(w.keys.items())), indent=0) + '\n')
     (root / 'src' / 'v04' / 'engine' / 'appearances.json').write_text(json.dumps(by_class, indent=1) + '\n')
+    (root / 'src' / 'v04' / 'engine' / 'fx.json').write_text(json.dumps(fx_meta, indent=1) + '\n')
     (root / 'src' / 'v04' / 'engine' / 'monsterLooks.json').write_text(json.dumps(looks, indent=1) + '\n')
     print(f'encoded {len(w.pending)}, unchanged {w.skipped}, removed {len(stale)} stale')
 
@@ -191,6 +228,8 @@ def main() -> None:
         print(f'  {g:12s} {size:>10,} bytes')
     mons = [p for p in written if p.parent.name == 'monsters']
     big_m = max(mons, key=lambda p: p.stat().st_size)
+    from collections import Counter
+    print(f"  fx: {len(fx_meta)} effects ({dict(Counter(m['kind'] for m in fx_meta.values()))})")
     print(f'  biggest monster/staff strip: {big_m.name} {big_m.stat().st_size:,} bytes; '
           f'mean {sum(p.stat().st_size for p in mons) // len(mons):,} bytes over {len(mons)} strips')
     print('  looks per monster: ' + ', '.join(f'{m} {len(v)}' for m, v in looks['monsters'].items()) + f"; staff {len(looks['staff'])}")

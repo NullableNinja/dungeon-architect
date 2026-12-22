@@ -7,7 +7,7 @@ import { partiesToClear } from '../engine/data05';
 import { abbreviate } from '../engine/format';
 import { abandonRaid, chooseBuild, chooseMemo, heroesAlive, isSkillOffer, offerSkill, pickOffer, resolveRaidBattle, rollDie, type BuildOption, type RaidState } from '../engine/raid';
 import { SKILL_MAX_LEVEL } from '../engine/skills';
-import type { BossGate } from '../engine/types';
+import type { BossGate, SkillId } from '../engine/types';
 import { BattleView } from './BattleView';
 import { UiIcon } from './art';
 import { StaffCameo } from './StaffCameo';
@@ -113,7 +113,7 @@ export function RaidView({ company, act, speed, onSpeed }: { company: CompanySta
     {showIntro && r.turn === 0 && <PartyIntro r={r} onGo={() => { setShowIntro(false); play('card'); }} />}
     {settled && r.stage === 'battle' && r.battle && <div className="v5-overlay v5-battle-overlay">
       <header className="v5-battle-head"><b>{r.context?.kind === 'boss' ? CONTENT05.board.bosses[r.context.gate] : tileText('minion_room').name}</b><span>{r.info.name}</span></header>
-      <BattleView battle={r.battle} speed={speed} onDone={resolve} theme={battleTheme(d.theme)} bossGate={r.context?.kind === 'boss' ? r.context.gate : undefined} />
+      <BattleView battle={r.battle} speed={speed} onDone={resolve} theme={battleTheme(d.theme)} bossGate={r.context?.kind === 'boss' ? r.context.gate : undefined} evolved={new Set((Object.entries(r.skills) as [SkillId, number][]).filter(([, l]) => l >= SKILL_MAX_LEVEL).map(([id]) => id))} />
       <div className="v4-battle-controls">
         <div className="v4-speed" role="group" aria-label="Battle speed">{[1, 2, 4].map(v => <button key={v} type="button" aria-pressed={speed === v} onClick={() => onSpeed(v)}>{v}×</button>)}</div>
         <button type="button" className="v4-secondary" onClick={resolve}>Skip ›</button>
@@ -279,7 +279,7 @@ const EFFECT_HINT: Record<string, string> = {
 function MemoOverlay({ r, act }: { r: RaidState; act: Act }) {
   const memo = CONTENT05.memos.find(m => m.id === r.memo) ?? CONTENT05.memos[0]!;
   return <div className="v5-overlay v5-sheet-overlay"><div className="v5-sheet v5-memo">
-    <StaffCameo roles={['mailroom', 'courier']} staffKey={`memo:${r.turn}`} line="Memo for management. Sign here, please." className="compact" />
+    <StaffCameo roles={['mailroom', 'courier']} staffKey={`memo:${r.turn}`} fallbackLine="Memo for management. Sign here, please." className="compact" />
     <h3>{memo.title}</h3>
     <p>{memo.text}</p>
     <div className="v5-options">

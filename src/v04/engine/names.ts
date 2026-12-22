@@ -1,5 +1,5 @@
 import { createRng } from '../../engine/rng';
-import { CONTENT } from './content';
+import { CONTENT, parseContentFile } from './content';
 import { pickMonsterLook } from './monsterLooks';
 import type { MonsterId } from './types';
 
@@ -15,12 +15,37 @@ export const MONSTER_NAMES = [
   'Percival', 'Rusty', 'Spud', 'Trudy', 'Umbridge', 'Vex', 'Wilma', 'Yarnell', 'Zog', 'Brenda', 'Cuthbert', 'Doris',
 ];
 
+const files = import.meta.glob('../content/{names,staff}.json', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
+const okString = (v: unknown, max: number) => typeof v === 'string' && v.trim().length > 0 && v.length <= max;
+/** ChatGPT's name catalogue (src/v04/content/names.json) when valid, else the placeholders above. */
+export const EMPLOYEE_NAMES: string[] = (() => {
+  const data = parseContentFile(files['../content/names.json']) as { monsterFirstNames?: unknown } | undefined;
+  const list = Array.isArray(data?.monsterFirstNames) ? data!.monsterFirstNames.filter(n => okString(n, 16)) as string[] : [];
+  return list.length >= 20 ? [...new Set(list)] : MONSTER_NAMES;
+})();
+/** ChatGPT's office-staff quips (src/v04/content/staff.json), keyed by staff look id. */
+export const STAFF_LINES: Record<string, string[]> = (() => {
+  const data = parseContentFile(files['../content/staff.json']) as Record<string, { lines?: unknown }> | undefined;
+  const out: Record<string, string[]> = {};
+  if (data && typeof data === 'object') for (const [id, v] of Object.entries(data)) {
+    const lines = Array.isArray(v?.lines) ? v.lines.filter(l => okString(l, 90)) as string[] : [];
+    if (lines.length) out[id] = lines;
+  }
+  return out;
+})();
+/** A stable quip for a staff member in a given spot (same spot, same line). */
+export function staffQuip(id: string, key: string): string | undefined {
+  const lines = STAFF_LINES[id];
+  if (!lines?.length) return undefined;
+  return lines[Math.floor(createRng(key, 'staff-quip').nextFloat() * lines.length)];
+}
+
 export interface MonsterIdentity { name: string; look: string; personality: string }
 
 /** A recruit's identity, decided once when they appear in the tavern and kept for life. */
 export function rollIdentity(type: MonsterId, key: string): MonsterIdentity {
   const rng = createRng(key, 'monster-identity');
-  const name = MONSTER_NAMES[Math.floor(rng.nextFloat() * MONSTER_NAMES.length)]!;
+  const name = EMPLOYEE_NAMES[Math.floor(rng.nextFloat() * EMPLOYEE_NAMES.length)]!;
   const personalities = CONTENT.adventurers.personalities;
   const personality = personalities.length ? personalities[Math.floor(rng.nextFloat() * personalities.length)]!.id : '';
   return { name, look: pickMonsterLook(type, key), personality };

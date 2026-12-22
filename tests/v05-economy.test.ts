@@ -11,7 +11,7 @@ describe('v0.5 economy pacing', () => {
     const r = simulatePacing('pace-a', 8);
     expect(r.firstWinHours, 'first raid won').not.toBeNull();
     expect(r.firstWinHours!).toBeLessThanOrEqual(0.3);
-    expect(r.clearHours[1], 'dungeon 1 cleared').toBeGreaterThanOrEqual(0.7);
+    expect(r.clearHours[1], 'dungeon 1 cleared').toBeGreaterThanOrEqual(0.5);
     expect(r.clearHours[1]!).toBeLessThanOrEqual(2.5);
     expect(r.rankHours[3], 'rank 3 / Blacksmith').toBeGreaterThanOrEqual(1);
     expect(r.rankHours[3]!).toBeLessThanOrEqual(3.5);

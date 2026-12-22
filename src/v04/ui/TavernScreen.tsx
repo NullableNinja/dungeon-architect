@@ -17,7 +17,7 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
   const line = tavern.barkeepLines[company.tavern.refresh % tavern.barkeepLines.length];
   return <div className="v4-screen v4-tavern">
     <SceneBanner id="bg_tavern" />
-    <StaffCameo roles={['hr recruiter', 'recruiter']} staffKey="recruiter" line="Every hire reports to the first open post. I do the paperwork." className="compact" />
+    <StaffCameo roles={['hr recruiter', 'recruiter']} staffKey="recruiter" fallbackLine="Every hire reports to the first open post. I do the paperwork." className="compact" />
     <div className="v4-tavern-board"><h2>{tavern.boardTitle}</h2><p>“{line}”</p>
       <small>{company.monsters.length} on staff · new hires report to the first open post · new faces after every raid</small></div>
     <div className="v4-candidates">
