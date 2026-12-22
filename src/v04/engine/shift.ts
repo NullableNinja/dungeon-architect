@@ -2,7 +2,8 @@ import { MONSTERS } from './data';
 import { monsterText } from './content';
 import { monsterStats } from './stats';
 import type { CompanyState } from './company';
-import type { Combatant } from './battle';
+import type { CareerBattle, Combatant } from './battle';
+import { careerEffects, effectSum, type CareerEffect } from './careers';
 import type { CardEffect, Stats } from './types';
 import { STAT_KEYS } from './types';
 
@@ -15,6 +16,14 @@ const SCALING = new Set(['hp', 'atk', 'def', 'mag', 'res']);
 export function buildCrew(company: CompanyState, uids: string[], cards: CardEffect[], carriedHp: Record<string, number>, postMult = 1): Combatant[] {
   const pct = Object.fromEntries(STAT_KEYS.map(k => [k, 0])) as Stats;
   for (const card of cards) if (card.type === 'stat_pct' && card.stat) pct[card.stat] += card.value;
+  // v0.7 careers: post-wide stat bonuses from everyone at this post (on top of the run cards).
+  for (const uid of uids) {
+    const m = company.monsters.find(x => x.uid === uid);
+    if (m && (carriedHp[uid] === undefined || carriedHp[uid]! > 0)) for (const e of careerEffects(m)) {
+      if (e.kind !== 'post_stat_pct') continue;
+      for (const key of e.stat === 'all' ? [...SCALING] : [e.stat]) pct[key as keyof Stats] += e.value;
+    }
+  }
   return uids.flatMap((uid, slot) => {
     const monster = company.monsters.find(m => m.uid === uid);
     if (!monster) return [];
@@ -29,6 +38,35 @@ export function buildCrew(company: CompanyState, uids: string[], cards: CardEffe
     const maxHp = Math.round(stats.hp);
     const hp = carriedHp[uid] === undefined ? maxHp : Math.min(maxHp, carriedHp[uid]!);
     if (hp <= 0) return [];
-    return [{ id: uid, side: 'crew' as const, name: monster.name ?? monsterText(monster.type).name, kind: monster.type, slot, role: spec.role, attack: spec.attack, special: spec.special, taunt: spec.taunt, stats, hp, ...(monster.look ? { look: monster.look } : {}) }];
+    // v0.7 roster and careers: back-row targeting, career taunt, Hoard's banked-gold bonus and in-battle career effects.
+    const effects = careerEffects(monster);
+    const career = careerBattle(effects);
+    const v07: Partial<Combatant> = {
+      ...(spec.targetsBack ? { targetsBack: true } : {}),
+      ...(spec.special === 'hoard' ? { hoardPct: hoardPct(company.gold) } : {}),
+      ...(career ? { career } : {}),
+    };
+    return [{ id: uid, side: 'crew' as const, name: monster.name ?? monsterText(monster.type).name, kind: monster.type, slot, role: spec.role, attack: spec.attack, special: spec.special, taunt: spec.taunt || effects.some(e => e.kind === 'taunt') || undefined, stats, hp, ...(monster.look ? { look: monster.look } : {}), ...v07 }];
   }).map((u, slot) => ({ ...u, slot }));
+}
+
+// ---------- v0.7 roster & careers ----------
+/** Hoard: +1% damage per 1,000 gold banked, capped at +50%. */
+export const hoardPct = (gold: number) => Math.min(50, Math.max(0, Math.floor(gold / 1000)));
+/** The in-battle part of a career path, or undefined when it has none. */
+export function careerBattle(effects: CareerEffect[]): CareerBattle | undefined {
+  if (!effects.length) return undefined;
+  const out: CareerBattle = {};
+  const num = (kind: CareerEffect['kind']) => effectSum(effects, kind);
+  if (num('shield_start')) out.shieldStartPct = num('shield_start');
+  if (num('ignore_def')) out.ignoreDefPct = num('ignore_def');
+  if (num('skill_level')) out.skillLevel = num('skill_level');
+  if (num('heal_pct')) out.healPct = num('heal_pct');
+  if (num('lifesteal')) out.lifesteal = num('lifesteal');
+  if (num('weaken_on_hit')) out.weakenOnHit = num('weaken_on_hit');
+  if (num('splash')) out.splashPct = num('splash');
+  if (effects.some(e => e.kind === 'poison_stack')) out.poisonStack = true;
+  if (effects.some(e => e.kind === 'cleanse_once')) out.cleanseOnce = true;
+  for (const e of effects) if (e.kind === 'enemy_stat_pct') for (const key of e.stats) out.enemyPct = { ...out.enemyPct, [key]: (out.enemyPct?.[key] ?? 0) + e.value };
+  return Object.keys(out).length ? out : undefined;
 }

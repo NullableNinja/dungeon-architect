@@ -62,3 +62,27 @@ describe('auto-equip', () => {
     expect(off.lastOutcome!.issued ?? 0).toBe(0);
   });
 });
+
+describe('review fixes', () => {
+  it('C1: auto-equip settles — a second pass changes nothing', async () => {
+    const { hire } = await import('../src/v04/engine/actions');
+    let c: CompanyState = { ...company(), gold: 1e9 };
+    for (let i = 0; i < 6; i++) c = hire(c, 0);
+    const kinds: [string, string][] = [['weapon', 'ATK'], ['weapon', 'CRIT'], ['weapon', 'CRITDMG'], ['armor', 'DEF'], ['armor', 'HP'], ['trinket', 'GOLDFIND'], ['trinket', 'DODGE']];
+    const inv: ItemInstance[] = [];
+    kinds.forEach(([slot, prof], k) => { if (CONTENT.gear.some(g => g.slot === slot && g.statProfile === prof)) for (let i = 0; i < 4; i++) inv.push(item(`i:${k}${i}`, slot, prof, (['common', 'rare', 'epic', 'legendary'] as const)[i], 1 + i * 7)); });
+    c = { ...c, inventory: inv };
+    const first = autoEquip(c);
+    const second = autoEquip(first.company);
+    expect(second.changes).toEqual([]);
+  });
+});
+
+it('I1: the Gear badge uses a cheap check — lit only when a free item fits an empty slot', async () => {
+  const { gearBadge } = await import('../src/v04/engine/equip');
+  const c = company();
+  expect(gearBadge(c)).toBe(false);
+  const withItem = { ...c, inventory: [item('i:5', 'weapon', 'ATK')] };
+  expect(gearBadge(withItem)).toBe(true);
+  expect(gearBadge(autoEquip(withItem).company)).toBe(false);
+});

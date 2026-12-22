@@ -15,8 +15,23 @@ export type Slot = typeof SLOTS[number];
 export const STAT_PROFILES = ['ATK', 'DEF', 'HP', 'MAG', 'RES', 'SPD', 'CRIT', 'CRITDMG', 'DODGE', 'ATK_SPD', 'HP_DEF', 'MAG_RES', 'GOLDFIND'] as const;
 export type StatProfile = typeof STAT_PROFILES[number];
 
-export const MONSTER_IDS = ['goblin_grunt', 'slime_intern', 'goblin_shaman', 'skeleton_clerk', 'mimic_accountant', 'imp_marketing', 'ogre_bouncer', 'spider_hr'] as const;
+/** The original eight v0.4 types (the Common tier; every one has art). */
+export const COMMON_MONSTER_IDS = ['goblin_grunt', 'slime_intern', 'goblin_shaman', 'skeleton_clerk', 'mimic_accountant', 'imp_marketing', 'ogre_bouncer', 'spider_hr'] as const;
+/** v0.7 Expanded Roster (design §13): 8 uncommon, 8 rare, 4 epic and 4 legendary types. Art and text may arrive later. */
+export const V07_MONSTER_IDS = [
+  'hellhound_courier', 'gargoyle_night_guard', 'kobold_trap_technician', 'orc_union_rep', 'mummy_records_clerk', 'gremlin_it', 'cultist_compliance_officer', 'wisp_consultant',
+  'succubus_sales_rep', 'lich_accountant', 'minotaur_middle_manager', 'werewolf_night_lead', 'banshee_receptionist', 'plague_doctor', 'brimstone_golem_doorman', 'wraith_auditor',
+  'fallen_angel_chaplain', 'beholder_auditor', 'djinn_concierge', 'chimera_liaison',
+  'hydra_board_member', 'dragon_cfo', 'kraken_logistics_chief', 'archdemon_vp',
+] as const;
+export const MONSTER_IDS = [...COMMON_MONSTER_IDS, ...V07_MONSTER_IDS] as const;
 export type MonsterId = typeof MONSTER_IDS[number];
+/** v0.7 monster rarity tiers (a property of the type, not of the recruit). */
+export const MONSTER_TIERS = ['common', 'uncommon', 'rare', 'epic', 'legendary'] as const;
+export type MonsterTier = typeof MONSTER_TIERS[number];
+/** v0.7 per-monster rarity (Tommy, "ranked monsters"): a type's tier is its starting rarity; mythic has special sources only. */
+export const MONSTER_RARITIES = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'] as const;
+export type MonsterRarity = typeof MONSTER_RARITIES[number];
 export const CLASS_IDS = ['knight', 'mage', 'cleric', 'rogue', 'ranger', 'barbarian', 'bard', 'paladin'] as const;
 export type ClassId = typeof CLASS_IDS[number];
 export const CHAMPION_IDS = ['champion_paladin', 'champion_archmage', 'champion_bard'] as const;
@@ -35,6 +50,8 @@ export interface ItemInstance {
   affix?: Affix;
   /** v0.6 times this item has been reforged (seeds the next reforge). */
   reforges?: number;
+  /** v0.7 Item Audits: mastery from audit floors (uncapped; stats use level + mastery) and the deepest floor reached. */
+  mastery?: number; auditDepth?: number;
 }
 export interface MonsterInstance {
   uid: string; type: MonsterId; level: number; xp: number; gear: Partial<Record<Slot, string>>;
@@ -42,11 +59,22 @@ export interface MonsterInstance {
   name?: string; look?: string; personality?: string;
   /** v0.6: auto-equip never changes this monster's gear. */
   keepLoadout?: boolean;
+  /** v0.7 careers (design §12): the specialisation path id (one of its type's three), chosen at Associate. */
+  career?: string;
+  /** v0.7 rarity of this employee (at least its type's tier); promotion by merge raises it up to epic. */
+  rarity?: MonsterRarity;
+  /** v0.7 Career Renewal stars: +10% stats each, +25 level cap each. */
+  renewals?: number;
 }
 
 // ---------- v0.5 Raid Board (DEC-038) ----------
 export const TILE_IDS = ['start', 'minion_room', 'trap', 'vault', 'campfire', 'shrine', 'build', 'card_shrine', 'memo', 'corridor'] as const;
-export type TileId = typeof TILE_IDS[number];
+// v0.7b divisions: Expansion Division tiles (design v0.7 §9). Kept out of TILE_IDS so HQ boards, content files and the
+// HQ icon sheet are unchanged; only division boards hold these kinds.
+export const DIVISION_TILE_IDS = ['sorting', 'dead_letter', 'walk_in', 'grill'] as const;
+export type DivisionTileId = typeof DIVISION_TILE_IDS[number];
+// end v0.7b divisions
+export type TileId = typeof TILE_IDS[number] | DivisionTileId;
 export const TRAP_IDS = ['spikes', 'fire_jet', 'ice_floor', 'lightning_rod', 'poison_gas', 'net'] as const;
 export type TrapId = typeof TRAP_IDS[number];
 export const SKILL_IDS = ['throwing_stars', 'fireball', 'chain_lightning', 'ice_shard', 'poison_cloud', 'meteor', 'paper_cut', 'arcane_memo'] as const;

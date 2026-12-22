@@ -5,7 +5,16 @@ import { autoStation, capacity, newDungeon, type DungeonState, type Post } from 
 import { drawOffer, isSkillOffer, offerSkill } from './raid';
 import { BOSS_GATES, SKILL_IDS, SUBS, type MonsterInstance } from './types';
 import { rollIdentity } from './names';
-import { tavernOffers } from './actions';
+import { tavernOffers, tavernRarities } from './actions';
+import { careerPath } from './careers';
+import { monsterRarity } from './recruit';
+import { repairChairs, repairDirectors } from './directors';
+import { repairAudit } from './audit';
+import { repairAlbum, repairAlbumClaimed } from './album';
+import { repairDaily } from './daily';
+import { repairStats } from './lifetime';
+import { repairTalents } from './talents';
+import { repairDivisions } from './divisions'; // v0.7b divisions
 
 export const V04_SAVE_KEY = 'dungeon-architect:v04:company';
 const FORMAT = 'dungeon-architect-v04';
@@ -47,7 +56,8 @@ export function migrateV1(old: V1Company): CompanyState {
     nextUid: old.nextUid ?? old.monsters.length + old.inventory.length + 1,
     counters: { raids: old.counters?.shifts ?? 0, raidsWon: 0, raidsLost: 0, kills: old.counters?.kills ?? 0, promotions: old.counters?.promotions ?? 0, laps: 0 },
     dungeons: [first], raid: null, lastOutcome: null, prefs: { autoEquip: true },
-    bones: 0, gems: 0, gemDust: 0, chestPity: 0, chestsOpened: 0, seen: [],
+    bones: 0, gems: 0, gemDust: 0, chestPity: 0, chestsOpened: 0, seen: [], contractPity: 0, mythicPity: 0, shares: 0, buyouts: 0,
+    album: {}, albumClaimed: [], daily: null, talents: repairTalents(null), stats: repairStats(null),
   };
   for (const uid of [...lineup, ...old.monsters.map(m => m.uid).filter(uid => !lineup.includes(uid))]) c = autoStation(c, uid);
   return repair(c);
@@ -58,20 +68,26 @@ export function repair(c: CompanyState): CompanyState {
   const owned = new Set(c.monsters.map(m => m.uid));
   const items = new Set(c.inventory.map(i => i.uid));
   const seen = new Set<string>();
+  // v0.7: talents first, because Strategy Board HR nodes add station slots.
+  const talents = repairTalents(c.talents);
+  const slotsFor = { rank: c.rank, talents };
   const keep = (uids: unknown) => (Array.isArray(uids) ? uids : []).filter((uid): uid is string => typeof uid === 'string' && owned.has(uid) && !seen.has(uid) && (seen.add(uid), true));
   const dungeons: DungeonState[] = c.dungeons.map(d => {
     const fixed: DungeonState = { ...d, bosses: { mini: [], mid: [], final: [] }, rooms: {} };
-    for (const gate of BOSS_GATES) fixed.bosses[gate] = keep(d.bosses?.[gate]).slice(0, capacity(fixed, { kind: 'boss', gate }, c.rank));
+    for (const gate of BOSS_GATES) fixed.bosses[gate] = keep(d.bosses?.[gate]).slice(0, capacity(fixed, { kind: 'boss', gate }, slotsFor));
     d.tiles.forEach((t, i) => {
       if (t.kind !== 'minion_room') return;
       const post: Post = { kind: 'room', tile: i };
-      fixed.rooms[String(i)] = keep(d.rooms?.[String(i)]).slice(0, capacity(fixed, post, c.rank));
+      fixed.rooms[String(i)] = keep(d.rooms?.[String(i)]).slice(0, capacity(fixed, post, slotsFor));
     });
     if (!finite(fixed.lastClaim)) fixed.lastClaim = 0;
+    if (fixed.itemDust !== undefined && !(finite(fixed.itemDust) && fixed.itemDust >= 0)) fixed.itemDust = 0;
     return fixed;
   });
   // Older saves: every employee gets a persistent identity once, keyed by company seed and uid (stable across reloads).
-  const monsters = c.monsters.map(m => ({ ...(m.name && m.look && m.personality !== undefined ? {} : rollIdentity(m.type, `${c.seed}:${m.uid}`)), ...m, gear: Object.fromEntries(Object.entries(m.gear ?? {}).filter(([, uid]) => uid && items.has(uid))) }));
+  const monsters = c.monsters.map(m => ({ ...(m.name && m.look && m.personality !== undefined ? {} : rollIdentity(m.type, `${c.seed}:${m.uid}`)), ...m, gear: Object.fromEntries(Object.entries(m.gear ?? {}).filter(([, uid]) => uid && items.has(uid))) }))
+    // v0.7 careers: a path must be one of the type's three; renewal stars are whole and non-negative.
+    .map(({ career, renewals, ...m }) => ({ ...m, rarity: monsterRarity(m), ...(careerPath(m.type, career) ? { career } : {}), ...(finite(renewals) && Number.isInteger(renewals) && renewals! > 0 ? { renewals } : {}) }));
   let raid = c.raid;
   if (raid && !dungeons.some(d => d.n === raid!.dungeon)) raid = null;
   if (raid) {
@@ -82,20 +98,31 @@ export function repair(c: CompanyState): CompanyState {
     if (raid.stage === 'build' && !raid.build?.length) raid = { ...raid, stage: 'roll', build: null };
     if (raid.stage === 'fork' && !raid.fork?.options?.length) raid = { ...raid, stage: 'roll', fork: null };
   }
-  const tavern = { ...c.tavern, offers: tavernOffers(c) };
+  const tavern = { ...c.tavern, offers: tavernOffers(c), rarities: tavernRarities(c) };
   const count = (n: unknown) => (finite(n) ? (n as number) : 0);
   // v0.6 Forge: drop malformed affixes and reforge counters rather than the item.
   const inventory = c.inventory.map(i => {
-    const { affix, reforges, ...rest } = i;
+    const { affix, reforges, mastery, auditDepth, ...rest } = i;
     const okAffix = affix && (SUBS as readonly string[]).includes(affix.stat) && finite(affix.value);
-    return { ...rest, ...(okAffix ? { affix: { stat: affix.stat, value: affix.value } } : {}), ...(finite(reforges) && Number.isInteger(reforges) ? { reforges } : {}) };
+    // v0.7 Item Audits: whole, non-negative mastery and audit depth (absent = 0).
+    const audit = { ...(finite(mastery) && Math.floor(mastery!) > 0 ? { mastery: Math.floor(mastery!) } : {}), ...(finite(auditDepth) && Math.floor(auditDepth!) > 0 ? { auditDepth: Math.floor(auditDepth!) } : {}) };
+    return { ...rest, ...(okAffix ? { affix: { stat: affix.stat, value: affix.value } } : {}), ...(finite(reforges) && Number.isInteger(reforges) ? { reforges } : {}), ...audit };
   });
-  return {
-    ...c, dungeons, monsters, inventory, raid, tavern, lastOutcome: c.lastOutcome ?? null, prefs: { autoEquip: c.prefs?.autoEquip ?? true },
+  // v0.7 Directors: valid unique Directors; each chair names a joined Director, and a Director sits in one chair.
+  const directors = repairDirectors(c.directors);
+  const chaired = repairChairs(dungeons, directors);
+  const fixed = { ...c, monsters, inventory };
+  return repairDivisions({ // v0.7b divisions: parked division tracks and division raid fields
+    ...c, dungeons: chaired, monsters, inventory, raid, tavern, directors, audit: repairAudit(fixed, c.audit), auditsRun: Math.floor(count(c.auditsRun)), lastOutcome: c.lastOutcome ?? null, prefs: { autoEquip: c.prefs?.autoEquip ?? true },
     bones: count(c.bones), gems: Math.floor(count(c.gems)), gemDust: Math.min(0.999999, count(c.gemDust)),
     chestPity: Math.floor(count(c.chestPity)), chestsOpened: Math.floor(count(c.chestsOpened)),
     seen: Array.isArray(c.seen) ? [...new Set(c.seen.filter((x): x is string => typeof x === 'string'))] : [],
-  };
+    // v0.7 Case Files, Daily Briefing, Strategy Board and lifetime counters (design §10): additive, repaired to defaults.
+    album: repairAlbum(c.album), albumClaimed: repairAlbumClaimed(c.albumClaimed), daily: repairDaily(c.daily), talents,
+    stats: repairStats(c.stats, c.counters?.raidsWon),
+    contractPity: Math.floor(count(c.contractPity)), mythicPity: Math.floor(count(c.mythicPity)),
+    shares: Math.floor(count(c.shares)), buyouts: Math.floor(count(c.buyouts)),
+  });
 }
 
 export function loadSave(storage: Pick<Storage, 'getItem'>): { status: 'empty' } | { status: 'ok'; company: CompanyState } | { status: 'error'; message: string } {

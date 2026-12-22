@@ -1,5 +1,6 @@
-import type { ClassId, CoreId, MonsterId, Rarity, Role, Stats, StatProfile, SubId } from './types';
+import type { ClassId, CoreId, MonsterId, MonsterTier, Rarity, Role, Stats, StatProfile, SubId } from './types';
 import { RARITY_IDS } from './types';
+import { V07_MONSTERS } from './data07';
 
 /**
  * All v0.4 numbers live here (Claude-owned, design sections 7–9). Text lives in content.
@@ -44,7 +45,11 @@ export const SOUL_EFFECT: Record<SubId, number> = { atk: 2, hp: 2, def: 2, mag: 
 export const POINT_STATS = new Set(['crit', 'critdmg', 'dodge']);
 export const STAT_CAPS = { crit: 100, dodge: 60 };
 
-export interface MonsterSpec { role: Role; attack: 'physical' | 'magic'; base: Stats; special: string; unlockRank: number; taunt?: boolean }
+export interface MonsterSpec {
+  role: Role; attack: 'physical' | 'magic'; base: Stats; special: string; unlockRank: number; taunt?: boolean;
+  /** v0.7: the type's rarity tier (default common) and back-row targeting. */
+  rarity?: MonsterTier; targetsBack?: boolean;
+}
 const s = (hp: number, atk: number, def: number, mag: number, res: number, spd: number, crit: number, dodge: number): Stats =>
   ({ hp, atk, def, mag, res, spd, crit, critdmg: 0, dodge });
 export const MONSTERS: Record<MonsterId, MonsterSpec> = {
@@ -56,7 +61,11 @@ export const MONSTERS: Record<MonsterId, MonsterSpec> = {
   imp_marketing: { role: 'caster', attack: 'magic', base: s(85, 8, 6, 22, 12, 115, 6, 10), special: 'weaken', unlockRank: 3 },
   ogre_bouncer: { role: 'tank', attack: 'physical', base: s(260, 20, 22, 0, 10, 70, 4, 0), special: 'stun_attacker', unlockRank: 4, taunt: true },
   spider_hr: { role: 'caster', attack: 'physical', base: s(95, 20, 8, 0, 10, 110, 8, 8), special: 'poison', unlockRank: 5 },
+  // v0.7 roster: 24 more types (data07.ts).
+  ...V07_MONSTERS,
 };
+/** v0.7: a type's rarity tier. */
+export const monsterTier = (type: MonsterId): MonsterTier => MONSTERS[type]?.rarity ?? 'common';
 export const STARTER_MONSTERS: MonsterId[] = ['goblin_grunt', 'slime_intern', 'goblin_shaman'];
 
 export interface ClassSpec { role: Role; attack: 'physical' | 'magic'; base: Stats; special: string; taunt?: boolean; targetsBack?: boolean }
@@ -82,5 +91,6 @@ export const PROFILE_BASE: Record<StatProfile, Partial<Record<SubId, number>>> =
 /** Rank unlocks (design 8.3). */
 export const UNLOCKS = { soulTuning: 2, blacksmith: 3, overtime: 4, businesses: 6, board: 7, prestige: 8, absurdMerge: 9 };
 export const CREW_SLOTS = (rank: number) => (rank >= 5 ? 5 : rank >= 2 ? 4 : 3);
-export const MONSTER_LEVEL_CAP = (rank: number) => 20 * rank;
+/** v0.7 careers (design §12): 25 levels per company rank plus 25 per Career Renewal star. */
+export const MONSTER_LEVEL_CAP = (rank: number, renewals = 0) => 25 * rank + 25 * Math.max(0, Math.floor(renewals));
 export const MAX_RANK = 12;

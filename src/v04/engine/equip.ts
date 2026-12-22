@@ -18,7 +18,8 @@ export function itemScore(c: CompanyState, monster: MonsterInstance, itemUid: st
   if (!item) return 0;
   const s = itemStats(item);
   const magic = MONSTERS[monster.type].attack === 'magic';
-  const base = monsterStats(c, monster);
+  // Scale by the monster's BARE stats (no gear), so the score never depends on what it already wears (review C1).
+  const base = monsterStats(c, { ...monster, gear: {} });
   const main = Math.max(1, magic ? base.mag : base.atk);
   const points = (s.crit ?? 0) + (s.critdmg ?? 0) + (s.dodge ?? 0);
   return (s.hp ?? 0) / 4 + (magic ? s.mag ?? 0 : s.atk ?? 0) + (s.def ?? 0) / 2 + (s.res ?? 0) / 2 + (s.spd ?? 0) / 2
@@ -59,6 +60,10 @@ export function autoEquip(c: CompanyState): { company: CompanyState; changes: Eq
         const score = itemScore(c, monster, item.uid, frontier);
         if (score > bestScore) { best = item.uid; bestScore = score; }
       }
+      // Keep the current item unless the best is clearly better (stops near-ties swapping back and forth).
+      const current = monster.gear[slot];
+      if (current && best !== current && !taken.has(current) && !reserved.has(current) && c.inventory.some(i => i.uid === current)
+          && bestScore <= itemScore(c, monster, current, frontier) * 1.02) best = current;
       if (best) { loadout[slot] = best; taken.add(best); }
     }
     gear.set(uid, loadout);
@@ -71,4 +76,14 @@ export function autoEquip(c: CompanyState): { company: CompanyState; changes: Eq
     return { ...m, gear: next };
   });
   return { company: { ...c, monsters }, changes };
+}
+
+/** Cheap "something to equip" check for the Gear tab badge (review I1): an unpinned monster has an empty slot that a free item could fill. */
+export function gearBadge(c: CompanyState): boolean {
+  if (c.raid) return false;
+  const worn = new Set(c.monsters.flatMap(m => Object.values(m.gear)).filter((x): x is string => !!x));
+  const freeSlots = new Set<Slot>();
+  for (const item of c.inventory) if (!worn.has(item.uid)) freeSlots.add(gearDef(item.defId).slot);
+  if (!freeSlots.size) return false;
+  return c.monsters.some(m => !m.keepLoadout && SLOTS.some(slot => !m.gear[slot] && freeSlots.has(slot)));
 }

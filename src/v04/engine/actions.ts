@@ -1,13 +1,18 @@
+import { shareMult } from './buyout';
 import { createRng } from '../../engine/rng';
-import { GEAR_MAX_LEVEL, MAX_RANK, MONSTERS, MONSTER_LEVEL_CAP, RARITY_MULT, SOUL_EFFECT, STAT_CAPS, UNLOCKS } from './data';
+import { GEAR_MAX_LEVEL, MAX_RANK, MONSTER_LEVEL_CAP, RARITY_MULT, SOUL_EFFECT, STAT_CAPS, UNLOCKS } from './data';
 import { GEMS, reviewRaids } from './data05';
 import { gearDef } from './content';
 import { attributeCost, canPromote, gearLevelCost, hireCost, rankCap, soulCost } from './economy';
+import { hireCostFor, rollTavernType } from './roster';
 import { autoStation } from './dungeon';
 import { bonesLevelCost, rescaleAffix, rollAffix } from './forge';
 import type { CompanyState } from './company';
+import { bump } from './lifetime';
+import { talentBonus } from './talents';
 import { rollIdentity, type MonsterIdentity } from './names';
-import { MONSTER_IDS, RARITY_IDS, type Affix, type CoreId, type ItemInstance, type MonsterId, type Rarity, type Slot, type SubId } from './types';
+import { monsterRarity, recruitRarity } from './recruit';
+import { RARITY_IDS, type MonsterRarity, type Affix, type CoreId, type ItemInstance, type MonsterId, type Rarity, type Slot, type SubId } from './types';
 
 const fail = (message: string): never => { throw new Error(message); };
 const spend = (c: CompanyState, gold: number): CompanyState => (c.gold < gold ? fail(`Not enough gold (${gold} needed).`) : { ...c, gold: c.gold - gold });
@@ -44,38 +49,49 @@ export function buySoulLevel(c: CompanyState, sub: SubId): CompanyState {
 // ---------- tavern & crew ----------
 export function rollCandidates(c: CompanyState, refresh = c.tavern.refresh): MonsterId[] {
   const rng = createRng(c.seed, `v04-tavern:${refresh}`);
-  const pool = MONSTER_IDS.filter(id => MONSTERS[id].unlockRank <= c.rank);
-  return [0, 1, 2].map(() => pool[Math.floor(rng.nextFloat() * pool.length)]!);
+  // v0.7 roster: each candidate's tier is rolled by rank, then a type of that tier (rank 1 rolls commons exactly as before).
+  return [0, 1, 2].map(() => rollTavernType(c.rank, rng));
 }
 /** The exact identities on offer in the tavern (older saves without stored offers get them derived once). */
 export function tavernOffers(c: CompanyState): MonsterIdentity[] {
   const stored = c.tavern.offers;
   return c.tavern.candidates.map((type, i) => stored?.[i] ?? rollIdentity(type, `${c.seed}:tavern:${c.tavern.refresh}:${i}`));
 }
+/** v0.7: the rarity of each recruit on offer (never below the type's tier; older saves derive it from the same key). */
+export function tavernRarities(c: CompanyState): MonsterRarity[] {
+  const stored = c.tavern.rarities;
+  return c.tavern.candidates.map((type, i) => monsterRarity({ type, rarity: stored?.[i] ?? recruitRarity(type, c.rank, `${c.seed}:tavern:${c.tavern.refresh}:${i}`) }));
+}
 /** New faces in the tavern (after each raid). */
 export function refreshTavern(c: CompanyState, refresh = c.tavern.refresh + 1): CompanyState['tavern'] {
   const candidates = rollCandidates(c, refresh);
-  return { candidates, refresh, offers: candidates.map((type, i) => rollIdentity(type, `${c.seed}:tavern:${refresh}:${i}`)) };
+  return { candidates, refresh, offers: candidates.map((type, i) => rollIdentity(type, `${c.seed}:tavern:${refresh}:${i}`)),
+    rarities: candidates.map((type, i) => recruitRarity(type, c.rank, `${c.seed}:tavern:${refresh}:${i}`)) };
 }
+/** v0.7: gold for the next hire, after the Strategy Board HR discount. */
+/** Cheapest hire on offer right now (for badges); each candidate's own price is hireCostFor. */
+export const hirePrice = (c: CompanyState) => { const offers = c.tavern.candidates.map((t, i) => hireCostFor(c, t, tavernRarities(c)[i])); return offers.length ? Math.min(...offers) : Math.round(hireCost(c.monsters.length) * talentBonus(c).hireCostMult); };
 export function hire(c: CompanyState, index: number): CompanyState {
   const type = c.tavern.candidates[index];
   if (!type) fail('No candidate in that spot.');
-  const paid = spend(c, hireCost(c.monsters.length));
+  // v0.7 roster: the price follows the recruit's rarity (×1 / ×2 / ×4 / ×8), and the recruit keeps that rarity.
+  const identity = tavernOffers(c)[index]!, rarity = tavernRarities(c)[index]!;
+  const paid = bump(spend(c, hireCostFor(c, type!, rarity)), 'hires');
   const uid = `m:${c.nextUid}`;
-  const identity = tavernOffers(c)[index]!;
-  const monsters = [...c.monsters, { uid, type: type!, level: 1, xp: 0, gear: {}, ...identity }];
+  const monsters = [...c.monsters, { uid, type: type!, level: 1, xp: 0, gear: {}, ...identity, rarity }];
   const replacement = createRng(c.seed, `v04-hire:${c.nextUid}`);
-  const pool = MONSTER_IDS.filter(id => MONSTERS[id].unlockRank <= c.rank);
-  const candidates = c.tavern.candidates.map((id, i) => (i === index ? pool[Math.floor(replacement.nextFloat() * pool.length)]! : id));
+  const candidates = c.tavern.candidates.map((id, i) => (i === index ? rollTavernType(c.rank, replacement) : id));
   const offers = tavernOffers(c).map((o, i) => (i === index ? rollIdentity(candidates[i]!, `${c.seed}:hire:${c.nextUid}`) : o));
-  return autoStation({ ...paid, monsters, nextUid: c.nextUid + 1, tavern: { ...c.tavern, candidates, offers } }, uid);
+  const rarities = tavernRarities(c).map((r, i) => (i === index ? recruitRarity(candidates[i]!, c.rank, `${c.seed}:hire:${c.nextUid}`) : r));
+  return autoStation({ ...paid, monsters, nextUid: c.nextUid + 1, tavern: { ...c.tavern, candidates, offers, rarities } }, uid);
 }
 export const xpToNext = (level: number) => Math.round(20 * 1.15 ** (level - 1));
 export function addXp(c: CompanyState, uids: string[], xp: number): CompanyState {
-  const cap = MONSTER_LEVEL_CAP(c.rank);
   return { ...c, monsters: c.monsters.map(m => {
     if (!uids.includes(m.uid)) return m;
-    let { level, xp: have } = m; have += xp;
+    // v0.7 careers: 25 levels per rank plus 25 per Career Renewal star.
+    const cap = MONSTER_LEVEL_CAP(c.rank, m.renewals ?? 0);
+    let { level, xp: have } = m; have += Math.round(xp * shareMult(c));
     while (level < cap && have >= xpToNext(level)) { have -= xpToNext(level); level += 1; }
     return { ...m, level, xp: level >= cap ? 0 : have };
   }) };
@@ -148,8 +164,12 @@ export function mergeItems(c: CompanyState, itemUid: string): CompanyState {
   const level = Math.max(item!.level, ...others.map(o => o.level));
   // v0.6: the kept copy keeps its affix (or inherits one from a consumed copy); reaching rare+ guarantees one.
   const affix = item!.affix ?? others.find(o => o.affix)?.affix ?? rollAffix(`${c.seed}:merge:${itemUid}:${next}`, next, level);
-  const merged = withoutItems(c, others.map(o => o.uid));
-  return { ...merged, inventory: merged.inventory.map(i => (i.uid === itemUid ? rescaleAffix({ ...i, rarity: next, level, ...(affix ? { affix } : {}) }) : i)) };
+  const merged = bump(withoutItems(c, others.map(o => o.uid)), 'merges');
+  // v0.7 Item Audits: the merged item keeps the best mastery and the deepest audit of the three.
+  const all = [item!, ...others];
+  const mastery = Math.max(...all.map(i => i.mastery ?? 0)), auditDepth = Math.max(...all.map(i => i.auditDepth ?? 0));
+  const audit = { ...(mastery > 0 ? { mastery } : {}), ...(auditDepth > 0 ? { auditDepth } : {}) };
+  return { ...merged, inventory: merged.inventory.map(i => (i.uid === itemUid ? rescaleAffix({ ...i, rarity: next, level, ...(affix ? { affix } : {}), ...audit }) : i)) };
 }
 export const toggleLock = (c: CompanyState, itemUid: string): CompanyState =>
   ({ ...c, inventory: c.inventory.map(i => (i.uid === itemUid ? { ...i, locked: !i.locked } : i)) });
@@ -158,4 +178,18 @@ export function sellItem(c: CompanyState, itemUid: string): CompanyState {
   if (item!.locked) fail('Unlock the item before selling it.');
   if (equippedBy(c, itemUid)) fail('Unequip the item before selling it.');
   return { ...withoutItems(c, [itemUid]), gold: c.gold + itemValue(item!) };
+}
+
+// ---------- v0.6.1 rename (Tommy: "rename demons, for a fee of course, because business") ----------
+/** Name-change paperwork fee: grows with company rank. */
+export const renameFee = (c: Pick<CompanyState, 'rank'>) => Math.round(150 * 1.6 ** (c.rank - 1));
+export const NAME_MAX = 24;
+export function renameMonster(c: CompanyState, uid: string, raw: string): CompanyState {
+  const name = raw.replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim();
+  if (!name) fail('A name needs at least one character.');
+  if (name.length > NAME_MAX) fail(`Names are at most ${NAME_MAX} characters.`);
+  if (!c.monsters.some(m => m.uid === uid)) fail('No such monster.');
+  const fee = renameFee(c);
+  if (c.gold < fee) fail(`The name-change form costs ${fee} gold.`);
+  return { ...c, gold: c.gold - fee, monsters: c.monsters.map(m => (m.uid === uid ? { ...m, name } : m)) };
 }
