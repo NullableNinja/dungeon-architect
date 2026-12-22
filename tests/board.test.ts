@@ -81,5 +81,5 @@ describe('P00 board variant',()=>{
     expect(faces.size).toBe(6);expect(visited.size).toBe(12);expect(wrap).toBeGreaterThan(0);expect(loot).toBeGreaterThan(0);expect(kinds.size).toBeGreaterThanOrEqual(8);
     expect(champion).toBeGreaterThan(0);expect(defeats).toBeGreaterThan(0);
     console.info({champion,victories,defeats,wrap,loot,replayed});
-  });
+  }, 30_000);
 });

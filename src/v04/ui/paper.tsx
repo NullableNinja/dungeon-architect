@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
 /** How many drawers are open right now (autopilot pauses while you read or edit one — review I2). */
 let openDrawers = 0;
@@ -34,10 +35,12 @@ export function Drawer({ open, onClose, title, children, wide = false }: { open:
     return () => window.removeEventListener('keydown', key);
   }, [open, onClose]);
   if (!open) return null;
-  return <div className="v6-drawer-scrim" onClick={onClose}>
+  const sheet = <div className="v6-drawer-scrim" onClick={onClose}>
     <div className={`v6-drawer ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined} onClick={e => e.stopPropagation()}>
       <header className="v6-drawer-head"><span className="v6-drawer-grip" aria-hidden="true" /><h2>{title}</h2><button type="button" className="v6-drawer-x" aria-label="Close" onClick={onClose}>✕</button></header>
       <div className="v6-drawer-body">{children}</div>
     </div>
   </div>;
+  // Portal to <body> so no screen's stacking context (e.g. Home's PLAY button) can sit above a drawer (art audit 4.6.1).
+  return typeof document !== 'undefined' && document.body ? createPortal(sheet, document.body) : sheet;
 }

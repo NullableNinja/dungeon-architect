@@ -28,6 +28,20 @@ edge, a small soft offset shadow, upper-left key light, chibi proportions for ch
 Corporate Hell accents: black, crimson #b3122e, hot pink #ff3d8b, gold foil #e7b84c, art-deco filigree, horns.
 Do NOT paint a white outline or halo around characters: the game draws the white cut-paper edge itself.
 
+PAPER MATERIAL ADDENDUM (binding for every character, Director, investor and icon):
+- Clean alpha edge with clear space: the processor cuts a white die-cut edge around every figure, so keep the
+  visible silhouette at least 12 px inside each 256 px cell (content within 12..244) and at least 24 px inside
+  each 512 px Director cell (24..488). Baselines stay as specified (y ~225 / ~450).
+- One light: key light from the upper left. Internal layer shadows fall down and to the RIGHT. Draw NO ground or
+  cast shadow under the feet (the game places a contact shadow), and no rim light from the right.
+- Layers: monster employees 3-5 stacked card layers; Directors and legendary types 5-7 (grander, more trim).
+  Each layer shows a thin lighter bevel on its upper-left edge and a darker card edge on its lower-right edge.
+- Palette: characters keep the warm library palette (parchment, plum, burgundy, terracotta, goblin green, gold).
+  Corporate Hell black, crimson, hot pink and gold foil appear as ACCENTS (pins, ties, trim, crowns), never as a
+  dark wash over the whole figure; the figure must read on near-black (#170a0d) AND on cream (#f1e3d3).
+- BATCHES 2-4: do not start them from this doc alone; wait for docs/30_PAPER_MATERIAL_ART_REQUEST.md, which
+  aligns their frames, stamps, stages and icons with the Paper Material reference sheet.
+
 DELIVERY for batch N:
 - Branch codex/v07-company-batch-N from the latest claude/focused-ptolemy-0g8hln (or main if it has merged).
 - Touch ONLY the art-source/<library>/** folders and src/v04/content/*.json files that §3 lists for batch N.
@@ -74,7 +88,7 @@ glow, frame or sparkle (code draws rarity); original names only; PG-13 (no gore,
 - **v0.7 specifics:**
   - **White outline:** the game draws the white cut-paper outline around characters (`src/v04/ui/v06.css`). Keep a clean alpha edge: no painted white rim, halo or glow.
   - **Rarity is drawn by code** (frames, tints, glow). A legendary monster type may look grander (more layers, gold trim), but carries no rarity aura.
-  - **Cells:** 256 px unless stated; content inside ~12% padding (visible box strictly within 5…251 px); unused cells exactly alpha 0; 1 px cell borders transparent; no two frames identical.
+  - **Cells:** 256 px unless stated; content inside ~12% padding (visible box strictly within 12…244 px: Paper Material addendum); unused cells exactly alpha 0; 1 px cell borders transparent; no two frames identical.
   - **Formats:** WebP (lossless or q90). PNG only if WebP is impossible, with the same stem names.
   - **Budgets:** character atlases ≤ 450 KB each, stages and scenes ≤ 900 KB each, icon atlases ≤ 300 KB each. Report sizes in the ledger.
 
@@ -118,7 +132,7 @@ Directors are **bosses**: grander and taller than monster employees (still chibi
 | `directors_02.webp` | 1024×1536 RGBA | 2 × 3 of 512 | row 0 `sewer`, row 1 `foundry`, row 2 `tower`; column 0 idle, column 1 action |
 | `portraits.webp` | 1024×1024 RGBA | 4×4 of 256 | cells 0–5 in `THEME_IDS` order (`basement`, `crypt`, `vault`, `sewer`, `foundry`, `tower`): head-and-shoulders bust, facing right, no frame or background; cells 6–15 empty (alpha 0) |
 
-- Full-body cells: facing **right**, side three-quarter, feet on a baseline at y ≈ 450 of the 512 cell (bottom of the visible box between 440 and 460), visible box strictly within 10…502, same identity, scale and baseline across idle and action.
+- Full-body cells: facing **right**, side three-quarter, feet on a baseline at y ≈ 450 of the 512 cell (bottom of the visible box between 440 and 460), visible box strictly within 24…488 (Paper Material addendum), same identity, scale and baseline across idle and action.
 - **Idle**: a confident management stance. **Action**: the ability (for example Grundel bellowing into the megaphone, Vellumspark slamming the rubber stamp). Small props or paper particles may differ between poses.
 - These portraits replace the "6 lords" cells planned for the portrait library (art brief §4.11); the ids keep that brief's convention.
 

@@ -1077,3 +1077,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Playtest audit: unattended Auto-continue kept replaying a losing raid, bleeding gold and a rare item to thieves. It now pauses after 3 consecutive losses with an explanation of what to do (staff, gear, upgrades, or replay an easier dungeon). Ruling made for Tommy (he delegated product calls while away); easy to retune via AUTO_LOSS_LIMIT.
 - Evidence: Suite green; new streak test; tsc clean. [Work log](worklogs/claude/20261222-claude-auto-loss-pause-001.md).
 - Next: Economy package; designer pipeline.
+
+<!-- change: 20261222-claude-art-phase1-fixes-001 -->
+### 20261222-claude-art-phase1-fixes-001 — fix: drawers portal above every screen; readable titles; level-up notes top-right; Paper Material addendum for doc 29 batch 1
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Art director phase 1 (Paper Material) results: doc 29 gains the binding Paper Material addendum (12 px / 24 px clear space for a processor-baked white edge, upper-left light, no ground shadow, layer counts, accent-only Corporate Hell colours) and batches 2-4 wait for doc 30. Fixed the audit's bugs: drawers render through a portal so Home's PLAY button can't sit above them; small titles use a dark offset instead of crimson-on-crimson; level-up notes stack top-right (max 2) instead of covering the Quarterly Statement; Daily Briefing list uses the full drawer width. The heavy P00 board sampling test gets a 30 s limit (it timed out only under parallel-agent load; 2.5 s alone).
+- Evidence: Suite 54 files / 630 pass + board test passes alone; tsc clean. [Work log](worklogs/claude/20261222-claude-art-phase1-fixes-001.md).
+- Next: Paper-spring ruling; designer pipeline; v0.7 publish.
