@@ -14,6 +14,7 @@
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
+    "@fontsource/anton": "^5.3.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

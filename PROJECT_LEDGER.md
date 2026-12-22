@@ -859,3 +859,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy: upgrading only between raids is painful, assigning monsters is hard and unavailable monsters clutter the list. Design §14: build/upgrade from the raid board between rolls, restaff mid-raid (not during battles; downed monsters stay down), staffing drawer shows available monsters by default with an opt-in for moving others, greyed downed monsters, power sort and Fill with best available.
 - Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v06-manage-001.md).
 - Next: Implement within Tasks 4, 5 and 7.
+
+<!-- change: 20261222-claude-v06-t2-tokens-001 -->
+### 20261222-claude-v06-t2-tokens-001 — feat(v0.6): Corporate Hell design tokens, Anton display type, angular gold-ruled surfaces
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Task 2: src/v04/ui/v06.css loaded last — palette per design §12 (ink, gold, crimson, hot pink, mint, arcane), v0.4/v0.5 variables re-pointed, every card/button/meter/board/battle frame restyled to clipped-corner gold-ruled ink panels with crimson horned primaries; @fontsource/anton latin 400 (18.6 KB woff2) for display caps.
+- Evidence: Full suite green (log t2-full.log); build OK; screenshot of the raid screen reviewed. [Work log](worklogs/claude/20261222-claude-v06-t2-tokens-001.md).
+- Next: Task 3: paperwork primitives (Sheet, Stamp, Ledger, Drawer).
