@@ -1,9 +1,67 @@
 #!/usr/bin/env python3
 """Validate modular biome source library (Pillow required). Later batches append assets."""
 from pathlib import Path
-import hashlib, json
+import hashlib, json, re
 from collections import Counter
 from PIL import Image, ImageStat
+
+# DIVISION_IDS (excluding HQ) from divisionsText.ts and DIVISION_TILE_IDS from types.ts.
+DIVISION_TILES = {'postal': ('sorting', 'dead_letter'), 'kitchen': ('walk_in', 'grill')}
+CLASS_IDS = ('knight', 'mage', 'cleric', 'rogue', 'ranger', 'barbarian', 'bard', 'paladin')
+MEMO_EFFECTS = (
+    'gold_gain', 'gold_loss', 'party_heal', 'party_damage', 'party_buff', 'monster_heal',
+    'trap_upgrade', 'card_draw', 'soul_gain', 'nothing',
+)
+
+
+def validate_division_text(path):
+    def text(value, limit, label):
+        assert isinstance(value, str) and value == value.strip() and 0 < len(value) <= limit, label
+
+    def collection(items, minimum, label):
+        assert isinstance(items, list) and len(items) >= minimum, label
+
+    data = json.loads(Path(path).read_text(encoding='utf-8'))
+    assert type(data['schemaVersion']) is int and data['schemaVersion'] == 1, 'divisions schemaVersion'
+    divisions = data['divisions']
+    assert isinstance(divisions, list) and [division['id'] for division in divisions] == list(DIVISION_TILES), 'division IDs'
+    memo_ids = set()
+    for division in divisions:
+        realm = division['id']
+        text(division['name'], 28, (realm, 'name'))
+        text(division['description'], 110, (realm, 'description'))
+        text(division['rule'], 140, (realm, 'rule'))
+        tiles = division['tiles']
+        assert isinstance(tiles, dict) and set(tiles) == set(DIVISION_TILES[realm]), (realm, 'tile IDs')
+        for tile_id, tile in tiles.items():
+            text(tile['name'], 22, (realm, tile_id, 'name'))
+            text(tile['description'], 110, (realm, tile_id, 'description'))
+        collection(division['who'], 6, (realm, 'party groups'))
+        for group in division['who']:
+            text(group['text'], 60, (realm, 'party name'))
+            classes = group['classes']
+            assert isinstance(classes, list) and 1 <= len(classes) <= 4, (realm, group['text'], 'party size')
+            assert all(class_id in CLASS_IDS for class_id in classes), (realm, group['text'], 'class IDs')
+        collection(division['why'], 6, (realm, 'party motives'))
+        for reason in division['why']:
+            text(reason, 70, (realm, 'party motive'))
+            assert reason.startswith('…') and len(reason) > 1, (realm, 'party motive must start with …')
+        collection(division['memos'], 6, (realm, 'memos'))
+        for memo in division['memos']:
+            memo_id = memo['id']
+            assert re.fullmatch(r'[a-z][a-z0-9]*(?:_[a-z0-9]+)*', memo_id), (realm, memo_id, 'memo ID format')
+            assert memo_id not in memo_ids, (realm, memo_id, 'duplicate memo ID')
+            memo_ids.add(memo_id)
+            text(memo['title'], 28, (realm, memo_id, 'title'))
+            text(memo['text'], 140, (realm, memo_id, 'text'))
+            choices = memo['choices']
+            assert isinstance(choices, list) and len(choices) == 2, (realm, memo_id, 'memo choice count')
+            for choice in choices:
+                text(choice['label'], 28, (realm, memo_id, 'choice label'))
+                assert choice['effect'] in MEMO_EFFECTS, (realm, memo_id, 'unknown memo effect')
+                assert type(choice['value']) is int and 1 <= choice['value'] <= 50, (realm, memo_id, 'memo choice value')
+    return len(divisions), len(memo_ids)
+
 
 root=Path(__file__).resolve().parent
 repo=root.parents[1]
@@ -17,6 +75,18 @@ core={'basement','crypt','vault','sewer','foundry','tower'}
 assert core<=set(themes)
 stages=('battle','boss_mini','boss_mid','boss_final')
 tile_names='start minion_room trap vault campfire shrine build card_shrine memo corridor mini mid final path corner prop'.split()
+division_ids = {theme_id for theme_id, kit in themes.items() if kit.get('division')}
+if division_ids:
+ assert division_ids == set(DIVISION_TILES)
+ assert all(themes[realm]['status'] == 'proposed' for realm in division_ids)
+
+
+def tile_order(theme_id):
+ if theme_id in division_ids:
+  return (*tile_names[:13], *DIVISION_TILES[theme_id], 'path')
+ return tile_names
+
+
 seen=set(); digests=set(); tile_digests=set()
 for sid,s in sheets.items():
  path=root/s['file']; assert path.resolve().is_relative_to(root) and path.is_file(),s
@@ -45,9 +115,15 @@ for sid,s in sheets.items():
    assert kind=='tile' and s['columns']==s['rows']==4 and (w,h)==(256,256) and im.mode=='RGBA' and s['transparent'] is True
    a=im.crop((x,y,x+w,y+h)).getchannel('A'); assert a.getextrema()==(0,255)
    bb=a.getbbox(); assert bb and min(bb[0],bb[1],w-bb[2],h-bb[3])>=10
-   assert e['id']==f"tiles_{e['themeId']}_{tile_names[n]}"
-   key='tileId' if n<10 else 'gate' if n<13 else 'filler'
-   assert e[key]==tile_names[n] and sum(k in e for k in ('tileId','gate','filler'))==1
+   tile_name = tile_order(e['themeId'])[n]
+   assert e['id']==f"tiles_{e['themeId']}_{tile_name}"
+   if 10 <= n < 13:
+    key = 'gate'
+   elif n < 10 or tile_name in DIVISION_TILES.get(e['themeId'], ()):
+    key = 'tileId'
+   else:
+    key = 'filler'
+   assert e[key]==tile_name and sum(k in e for k in ('tileId','gate','filler'))==1
    frame=im.crop((x,y,x+w,y+h))
    digest=hashlib.sha256(frame.tobytes()).hexdigest();assert digest not in tile_digests;tile_digests.add(digest)
  if s['transparent']:
@@ -73,7 +149,7 @@ for theme,kit in themes.items():
   assert Image.open(p).size==(1024,1024)
  else:
   p=repo/kit['tiles'];assert p.is_file() and p.relative_to(root).as_posix() in seen
-  assert all(f'tiles_{theme}_{name}' in entries for name in tile_names)
+  assert all(f'tiles_{theme}_{name}' in entries for name in tile_order(theme))
 # Roadmap batch 2: three missing battle stages and matching boss stages.
 for theme in ('sewer','foundry','tower'):
  for kind in stages:
@@ -88,4 +164,18 @@ for theme in core:
   assert e['floorBand']['height']==1024-e['floorBand']['y'] and 0<e['floorBand']['height']<1024
 assert len({themes[t][k] for t in core for k in ('boss_mini','boss_mid','boss_final')})==18
 assert len(tile_digests)>=96 and all(themes[t]['tiles'] for t in core)
-print('PASS:',len(themes),'theme kits;',len(sheets),'source sheets;',len(entries),'entries;',dict(Counter(e['kind'] for e in entries.values())))
+division_summary = ''
+if division_ids:
+ for realm in division_ids:
+  for asset in ('board', *stages, 'tiles'):
+   sheet = sheets[f'{realm}_{asset}']
+   assert sheet['file'] == f'{realm}/{asset}.webp' and sheet['batch'] == 4
+   assert (root / sheet['file']).stat().st_size <= (300_000 if asset == 'tiles' else 900_000)
+   if asset in stages:
+    floor = entries[f'{realm}_{asset}']['floorBand']
+    assert floor['estimated'] is True and 0 < floor['y'] < 1024
+    assert floor['height'] == 1024 - floor['y']
+ divisions, memos = validate_division_text(repo / 'src/v04/content/divisions.json')
+ division_summary = f'; {divisions} division text bundles and {memos} memos'
+counts = dict(Counter(entry['kind'] for entry in entries.values()))
+print(f'PASS: {len(themes)} theme kits; {len(sheets)} source sheets; {len(entries)} entries; {counts}{division_summary}')

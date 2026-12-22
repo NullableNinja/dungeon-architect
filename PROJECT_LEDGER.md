@@ -1020,3 +1020,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Three left-facing champion busts following the established character designs in one transparent atlas (137,288 bytes). [Gallery](art-source/portrait-library/README.md).
 - Evidence: `PASS: 1 portrait atlas, 3 champion busts, 13 transparent cells`. Verified IDs and visual legibility at 128 px. [Work log](worklogs/codex/20261222-codex-art-portrait-library-batch1-001.md).
 - The v0.7 Director brief places the six Lord portraits in the Director library. Claude owns champion intro-card integration and runtime review.
+
+<!-- change: 20261222-codex-art-biome-library-batch4-001 -->
+### 20261222-codex-art-biome-library-batch4-001 — art and copy: Expansion Divisions
+- Date: 2026-12-22 (America/Chicago). Codex source artwork and independent QA. Branch `codex/art-biome-library-batch-4`; v0.7 D7 stacked on the existing art roadmap.
+- Two six-image kits for Purgatory Postal Service and Hell’s Kitchen (4,083,542 bytes), with 32 tile sprites and two division text bundles. [Gallery](art-source/biome-library/README.md#expansion-divisions-v07-d7).
+- Evidence: cumulative source validator passed 8 theme kits, 39 source sheets, 159 entries and both division text bundles with 12 memos. Existing assets and manifest records preserved. Checked IDs against `d11d2a8`. [Work log](worklogs/codex/20261222-codex-art-biome-library-batch4-001.md).
+- Claude owns loading the kits and text, actor grounding, route contrast and runtime QA.
