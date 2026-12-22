@@ -824,3 +824,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Eight-task plan for the v0.6 design: auto-equip engine, tokens and font, paperwork primitives, app frame, raid screen and paperwork moments, onboarding (Handbook, explainers, guided first raid, glossary), remaining screens with auto-equip UI, review and publish.
 - Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v06-plan-001.md).
 - Next: Execute natively (Tommy prefers autonomous progress).
+
+<!-- change: 20261222-claude-v06-chatgpt-request-001 -->
+### 20261222-claude-v06-chatgpt-request-001 — docs: v0.6 ChatGPT UI-kit and handbook request
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Request for ChatGPT: brass/ink papercraft UI icon set (32 icons), rank insignia, rubber stamps, paper/ink textures with manifest and validator (art-source/ui-kit), and handbook.json (13 handbook pages, 7 coach lines, 5 explainers, 10 glossary terms) with fixed ids for v0.6 onboarding.
+- Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v06-chatgpt-request-001.md).
+- Next: Tommy hands the prompt to ChatGPT; Claude builds v0.6 with placeholders meanwhile.
