@@ -1176,3 +1176,16 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261222-codex-pr18-ledger-order-001 — reconcile ledger for ordered art review
 - Date: 2026-12-22 (America/Chicago). PR #18 on `codex/art-trap-library-batch-1`. Integrated its review predecessor `codex/art-biome-library-batch-3` at `7782a10dd2da` and retained both ledger histories.
 - Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr18-ledger-order-001.md).
+
+<!-- change: 20261222-codex-art-fx-library-batch2-001 -->
+### 20261222-codex-art-fx-library-batch2-001 — art: roadmap batch 9, loot ceremonies
+- Date: 2026-12-22 (America/Chicago). Codex loot art production and coordination. Branch `codex/art-fx-library-batch-2`; stacked after trap progression.
+- Added 24 cells (277,732 bytes) for a coin shower loop, three impacts, four bag states and four vault door states, all named in the cumulative manifest. [Gallery](art-source/fx-library/README.md).
+- Evidence: `PASS: 6 RGBA 1024×1536 sheets, 36 exact effect IDs, 128 distinct padded cells, 16 fully transparent unused cells.` Five previous WebPs and 30 entries preserved. [Work log](worklogs/codex/20261222-codex-art-fx-library-batch2-001.md).
+- Claude owns ceremony wiring and runtime playback. The vault panels are discrete states.
+
+<!-- change: 20261222-codex-pr19-ledger-order-001 -->
+### 20261222-codex-pr19-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #19 on `codex/art-fx-library-batch-2`. Integrated its review predecessor `codex/art-trap-library-batch-1` at `62700cc2446d` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr19-ledger-order-001.md).
+- `npx --no-install vitest run tests/v05-art.test.ts` passed 19/19. Scoped the existing combat runtime assertions to batch 1, while the source validator covers all 36 FX entries, including loot ceremony assets.

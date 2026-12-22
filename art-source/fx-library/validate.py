@@ -1,62 +1,172 @@
 #!/usr/bin/env python3
-"""Batch 1 art source contract. Requires Pillow."""
+"""Validate cumulative FX source atlases and their manifest. Requires Pillow."""
+
 import hashlib
 import json
 from pathlib import Path
+
 from PIL import Image
-ROOT=Path(__file__).resolve().parent
-m=json.loads((ROOT/'manifest.json').read_text())
-expected={
-'fx_skills_01':['throwing_stars_evo_proj','throwing_stars_evo_impact','fireball_evo_proj','fireball_evo_impact','chain_lightning_evo_proj','chain_lightning_evo_impact'],
-'fx_skills_02':['ice_shard_evo_proj','ice_shard_evo_impact','poison_cloud_evo_proj','poison_cloud_evo_impact','meteor_evo_proj','meteor_evo_impact'],
-'fx_skills_03':['paper_cut_evo_proj','paper_cut_evo_impact','arcane_memo_evo_proj','arcane_memo_evo_impact','combo_shatter','combo_chain_jump'],
-'fx_combat_01':['hit_spark','crit_burst','heal_sparkle','shield_bubble','ko_puff','dodge_whoosh'],
-'fx_status_01':['status_burn','status_freeze','status_shock','status_poison','status_bleed','status_weaken']
+
+
+ROOT = Path(__file__).resolve().parent
+FRAME_SIZE = 256
+COLUMNS = 4
+ROWS = 6
+SHEET_SIZE = (COLUMNS * FRAME_SIZE, ROWS * FRAME_SIZE)
+EXPECTED_ROWS = {
+    "fx_skills_01": (
+        "throwing_stars_evo_proj", "throwing_stars_evo_impact",
+        "fireball_evo_proj", "fireball_evo_impact",
+        "chain_lightning_evo_proj", "chain_lightning_evo_impact",
+    ),
+    "fx_skills_02": (
+        "ice_shard_evo_proj", "ice_shard_evo_impact",
+        "poison_cloud_evo_proj", "poison_cloud_evo_impact",
+        "meteor_evo_proj", "meteor_evo_impact",
+    ),
+    "fx_skills_03": (
+        "paper_cut_evo_proj", "paper_cut_evo_impact",
+        "arcane_memo_evo_proj", "arcane_memo_evo_impact",
+        "combo_shatter", "combo_chain_jump",
+    ),
+    "fx_combat_01": (
+        "hit_spark", "crit_burst", "heal_sparkle", "shield_bubble", "ko_puff", "dodge_whoosh",
+    ),
+    "fx_status_01": (
+        "status_burn", "status_freeze", "status_shock", "status_poison", "status_bleed", "status_weaken",
+    ),
+    "fx_loot_01": (
+        "coin_shower", "gear_pour", "soul_gain", "thief_dash", "loot_sack_states", "vault_door_states",
+    ),
 }
-skills={'throwing_stars','fireball','chain_lightning','ice_shard','poison_cloud','meteor','paper_cut','arcane_memo'}
-statuses={'burn','freeze','shock','poison','bleed'}
-sheets={s['id']:s for s in m['sheets']}; entries=m['entries']
-assert m['schemaVersion']==1 and m['library']=='fx-library'
-assert len(m['sheets'])==5 and set(sheets)==set(expected)
-assert len(entries)==30 and {e['id'] for e in entries}=={i for rows in expected.values() for i in rows}
-assert {s['file'] for s in sheets.values()}=={p.name for p in ROOT.glob('*.webp')}
-assert sum(len(e['frames']) for e in entries)==104
-used={aid:set() for aid in sheets}
-for s in sheets.values():
-    assert (s['width'],s['height'],s['columns'],s['rows'],s['frameWidth'],s['frameHeight'],s['entryCount'])==(1024,1536,4,6,256,256,6)
-for e in entries:
-    aid,row=e['sheetId'],e['row']; eid=e['id']; kind=e['kind']
-    assert 0<=row<6 and expected[aid][row]==eid
-    assert len(e['name'])<=28 and e['tier']=='approved-upcoming'
-    assert e['element'] in {'physical','magic','fire','ice','shock','poison'}
-    assert e['skillId'] in skills|{None} and e['statusId'] in statuses|{None}
-    assert e['combo'] in {'shatter','chain_jump',None}
-    assert e['evolved']==('_evo_' in eid)
-    if eid.endswith('_evo_proj'):assert kind=='projectile'
-    elif eid.startswith('status_') or eid=='shield_bubble':assert kind=='loop'
-    else:assert kind=='impact'
-    assert e['fps']==(None if kind=='projectile' else 8 if kind=='loop' else 12)
-    assert e['loop']==(kind=='loop') and e['anchor']==('torso' if kind=='loop' else 'center')
-    assert len(e['frames'])==(2 if kind=='projectile' else 4)
-    with Image.open(ROOT/sheets[aid]['file']) as im:
-        assert im.mode=='RGBA' and im.size==(1024,1536)
-        hashes=set()
-        for i,f in enumerate(e['frames']):
-            c=row*4+i;x,y=c%4*256,c//4*256
-            assert (f['frame'],f['cell'],f['x'],f['y'],f['width'],f['height'])==(i,c,x,y,256,256)
-            assert c not in used[aid];used[aid].add(c)
-            if kind=='projectile':assert f['part']==['body','trail'][i]
-            else:assert 'part' not in f
-            frame=im.crop((x,y,x+256,y+256));alpha=frame.getchannel('A')
-            bb=alpha.point(lambda x:255 if x>40 else 0).getbbox()
-            assert bb and 5<bb[0]<bb[2]<=251 and 5<bb[1]<bb[3]<=251,(eid,i,bb)
-            assert all(alpha.crop(r).getextrema()[1]==0 for r in [(0,0,256,1),(0,255,256,256),(0,0,1,256),(255,0,256,256)])
-            h=hashlib.sha256(frame.tobytes()).hexdigest()
-            assert h not in hashes,(eid,i,'duplicate frame');hashes.add(h)
-for aid,s in sheets.items():
-    with Image.open(ROOT/s['file']) as im:
-        a=im.getchannel('A')
-        for i in set(range(24))-used[aid]:
-            x,y=i%4*256,i//4*256
-            assert a.crop((x,y,x+256,y+256)).getextrema()[1]==0
-print('PASS: 5 RGBA 1024×1536 sheets, 30 exact effect IDs, 104 distinct-within-effect padded cells, 16 fully transparent unused cells.')
+STATIC_STATES = {
+    "loot_sack_states": ("empty", "half", "full", "bursting"),
+    "vault_door_states": ("closed", "ajar", "open", "open_glowing"),
+}
+SKILLS = {
+    "throwing_stars", "fireball", "chain_lightning", "ice_shard",
+    "poison_cloud", "meteor", "paper_cut", "arcane_memo",
+}
+STATUS_IDS = {"burn", "freeze", "shock", "poison", "bleed"}
+BORDERS = (
+    (0, 0, FRAME_SIZE, 1),
+    (0, FRAME_SIZE - 1, FRAME_SIZE, FRAME_SIZE),
+    (0, 0, 1, FRAME_SIZE),
+    (FRAME_SIZE - 1, 0, FRAME_SIZE, FRAME_SIZE),
+)
+ALPHA_THRESHOLD = [0] * 41 + [255] * 215
+
+
+def frame_rect(cell):
+    x = cell % COLUMNS * FRAME_SIZE
+    y = cell // COLUMNS * FRAME_SIZE
+    return x, y, x + FRAME_SIZE, y + FRAME_SIZE
+
+
+def validate_effect(entry, expected_id):
+    entry_id = entry["id"]
+    assert entry_id == expected_id, (expected_id, entry_id)
+    assert len(entry["name"]) <= 28 and entry["tier"] == "approved-upcoming", entry_id
+    assert entry["element"] in {"physical", "magic", "fire", "ice", "shock", "poison"}, entry_id
+    assert entry["skillId"] in SKILLS | {None}, entry_id
+    assert entry["statusId"] in STATUS_IDS | {None}, entry_id
+    assert entry["combo"] in {"shatter", "chain_jump", None}, entry_id
+    assert entry["evolved"] == ("_evo_" in entry_id), entry_id
+
+    if entry_id in STATIC_STATES:
+        kind, fps, anchor = "states", None, "ground"
+    elif entry_id.endswith("_evo_proj"):
+        kind, fps, anchor = "projectile", None, "center"
+    elif entry_id == "coin_shower":
+        kind, fps, anchor = "loop", 8, "center"
+    elif entry_id.startswith("status_") or entry_id == "shield_bubble":
+        kind, fps, anchor = "loop", 8, "torso"
+    else:
+        kind, fps, anchor = "impact", 12, "ground" if entry_id == "thief_dash" else "center"
+
+    assert (entry["kind"], entry["fps"], entry["anchor"]) == (kind, fps, anchor), entry_id
+    assert entry["loop"] is (kind == "loop"), entry_id
+    assert len(entry["frames"]) == (2 if kind == "projectile" else COLUMNS), entry_id
+    if entry["sheetId"] == "fx_loot_01":
+        assert entry["skillId"] is entry["statusId"] is entry["combo"] is None, entry_id
+        assert entry["element"] == ("magic" if entry_id == "soul_gain" else "physical"), entry_id
+
+
+def validate_frame(image, entry, column, frame, used_cells, frame_hashes):
+    entry_id = entry["id"]
+    cell = entry["row"] * COLUMNS + column
+    rect = frame_rect(cell)
+    assert (frame["frame"], frame["cell"], frame["x"], frame["y"],
+            frame["width"], frame["height"]) == (column, cell, *rect[:2], FRAME_SIZE, FRAME_SIZE), (
+        entry_id, column, "frame geometry"
+    )
+    assert cell not in used_cells, (entry_id, cell, "duplicate cell")
+    used_cells.add(cell)
+    if entry["kind"] == "projectile":
+        assert frame["part"] == ("body", "trail")[column], (entry_id, column)
+    else:
+        assert "part" not in frame, (entry_id, column)
+    if entry_id in STATIC_STATES:
+        assert frame["state"] == STATIC_STATES[entry_id][column], (entry_id, column)
+    else:
+        assert "state" not in frame, (entry_id, column)
+
+    cropped = image.crop(rect)
+    alpha = cropped.getchannel("A")
+    bounds = alpha.point(ALPHA_THRESHOLD).getbbox()
+    assert bounds and 5 < bounds[0] < bounds[2] <= 251 and 5 < bounds[1] < bounds[3] <= 251, (
+        entry_id, column, bounds
+    )
+    assert all(alpha.crop(border).getextrema()[1] == 0 for border in BORDERS), (entry_id, column)
+    frame_hash = hashlib.sha256(cropped.tobytes()).digest()
+    assert frame_hash not in frame_hashes, (entry_id, column, "duplicate frame")
+    frame_hashes.add(frame_hash)
+
+
+def main():
+    manifest = json.loads((ROOT / "manifest.json").read_text())
+    assert manifest["schemaVersion"] == 1 and manifest["library"] == "fx-library"
+    assert manifest["frameWidth"] == manifest["frameHeight"] == FRAME_SIZE
+
+    sheets = {sheet["id"]: sheet for sheet in manifest["sheets"]}
+    entries = {entry["id"]: entry for entry in manifest["entries"]}
+    assert len(manifest["sheets"]) == len(sheets) == 6
+    assert set(sheets) == set(EXPECTED_ROWS)
+    assert len(manifest["entries"]) == len(entries) == 36
+    assert set(entries) == {entry_id for row_ids in EXPECTED_ROWS.values() for entry_id in row_ids}
+    assert {sheet["file"] for sheet in sheets.values()} == {path.name for path in ROOT.glob("*.webp")}
+
+    frame_hashes = set()
+    unused_count = 0
+    for sheet_id, expected_entries in EXPECTED_ROWS.items():
+        sheet = sheets[sheet_id]
+        assert sheet["file"] == f"{sheet_id}.webp", sheet_id
+        assert sheet["batch"] == (2 if sheet_id == "fx_loot_01" else 1), sheet_id
+        assert (sheet["width"], sheet["height"]) == SHEET_SIZE, sheet_id
+        assert (sheet["columns"], sheet["rows"]) == (COLUMNS, ROWS), sheet_id
+        assert sheet["frameWidth"] == sheet["frameHeight"] == FRAME_SIZE, sheet_id
+        assert sheet["entryCount"] == len(expected_entries) == ROWS, sheet_id
+
+        used_cells = set()
+        with Image.open(ROOT / sheet["file"]) as image:
+            assert image.format == "WEBP" and image.mode == "RGBA" and image.size == SHEET_SIZE, sheet_id
+            for row, entry_id in enumerate(expected_entries):
+                entry = entries[entry_id]
+                assert (entry["sheetId"], entry["row"]) == (sheet_id, row), entry_id
+                validate_effect(entry, entry_id)
+                for column, frame in enumerate(entry["frames"]):
+                    validate_frame(image, entry, column, frame, used_cells, frame_hashes)
+
+            alpha = image.getchannel("A")
+            unused_cells = set(range(COLUMNS * ROWS)) - used_cells
+            for cell in unused_cells:
+                assert alpha.crop(frame_rect(cell)).getextrema()[1] == 0, (sheet_id, cell)
+            unused_count += len(unused_cells)
+
+    assert len(frame_hashes) == 128 and unused_count == 16
+    print("PASS: 6 RGBA 1024×1536 sheets, 36 exact effect IDs, 128 distinct padded cells, "
+          "16 fully transparent unused cells.")
+
+
+if __name__ == "__main__":
+    main()
