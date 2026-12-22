@@ -173,6 +173,90 @@
       "frameHeight": 1024,
       "entryCount": 1,
       "transparent": false
+    },
+    {
+      "id": "tiles_basement",
+      "file": "basement/tiles.webp",
+      "batch": 2,
+      "roadmapBatch": 3,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "tiles_crypt",
+      "file": "crypt/tiles.webp",
+      "batch": 2,
+      "roadmapBatch": 3,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "tiles_vault",
+      "file": "vault/tiles.webp",
+      "batch": 2,
+      "roadmapBatch": 3,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "tiles_sewer",
+      "file": "sewer/tiles.webp",
+      "batch": 2,
+      "roadmapBatch": 3,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "tiles_foundry",
+      "file": "foundry/tiles.webp",
+      "batch": 2,
+      "roadmapBatch": 3,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "tiles_tower",
+      "file": "tower/tiles.webp",
+      "batch": 2,
+      "roadmapBatch": 3,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
     }
   ],
   "entries": [
@@ -475,6 +559,1734 @@
       },
       "asset": "boss_final",
       "file": "tower/boss_final.webp"
+    },
+    {
+      "id": "tiles_basement_start",
+      "sheetId": "tiles_basement",
+      "tier": "approved-upcoming",
+      "themeId": "basement",
+      "kind": "tile",
+      "tileId": "start",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_basement_minion_room",
+      "sheetId": "tiles_basement",
+      "tier": "approved-upcoming",
+      "themeId": "basement",
+      "kind": "tile",
+      "tileId": "minion_room",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_basement_trap",
+      "sheetId": "tiles_basement",
+      "tier": "approved-upcoming",
+      "themeId": "basement",
+      "kind": "tile",
+      "tileId": "trap",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_basement_vault",
+      "sheetId": "tiles_basement",
+      "tier": "approved-upcoming",
+      "themeId": "basement",
+      "kind": "tile",
+      "tileId": "vault",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_basement_campfire",
+      "sheetId": "tiles_basement",
+      "tier": "approved-upcoming",
+      "themeId": "basement",
+      "kind": "tile",
+      "tileId": "campfire",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_basement_shrine",
+      "sheetId": "tiles_basement",
+      "tier": "approved-upcoming",
+      "themeId": "basement",
+      "kind": "tile",
+      "tileId": "shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_basement_build",
+      "sheetId": "tiles_basement",
+      "tier": "approved-upcoming",
+      "themeId": "basement",
+      "kind": "tile",
+      "tileId": "build",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_basement_card_shrine",
+      "sheetId": "tiles_basement",
+      "tier": "approved-upcoming",
+      "themeId": "basement",
+      "kind": "tile",
+      "tileId": "card_shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_basement_memo",
+      "sheetId": "tiles_basement",
+      "tier": "approved-upcoming",
+      "themeId": "basement",
+      "kind": "tile",
+      "tileId": "memo",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_basement_corridor",
+      "sheetId": "tiles_basement",
+      "tier": "approved-upcoming",
+      "themeId": "basement",
+      "kind": "tile",
+      "tileId": "corridor",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_basement_mini",
+      "sheetId": "tiles_basement",
+      "tier": "approved-upcoming",
+      "themeId": "basement",
+      "kind": "tile",
+      "gate": "mini",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_basement_mid",
+      "sheetId": "tiles_basement",
+      "tier": "approved-upcoming",
+      "themeId": "basement",
+      "kind": "tile",
+      "gate": "mid",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_basement_final",
+      "sheetId": "tiles_basement",
+      "tier": "approved-upcoming",
+      "themeId": "basement",
+      "kind": "tile",
+      "gate": "final",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_basement_path",
+      "sheetId": "tiles_basement",
+      "tier": "approved-upcoming",
+      "themeId": "basement",
+      "kind": "tile",
+      "filler": "path",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_basement_corner",
+      "sheetId": "tiles_basement",
+      "tier": "approved-upcoming",
+      "themeId": "basement",
+      "kind": "tile",
+      "filler": "corner",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_basement_prop",
+      "sheetId": "tiles_basement",
+      "tier": "approved-upcoming",
+      "themeId": "basement",
+      "kind": "tile",
+      "filler": "prop",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_crypt_start",
+      "sheetId": "tiles_crypt",
+      "tier": "approved-upcoming",
+      "themeId": "crypt",
+      "kind": "tile",
+      "tileId": "start",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_crypt_minion_room",
+      "sheetId": "tiles_crypt",
+      "tier": "approved-upcoming",
+      "themeId": "crypt",
+      "kind": "tile",
+      "tileId": "minion_room",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_crypt_trap",
+      "sheetId": "tiles_crypt",
+      "tier": "approved-upcoming",
+      "themeId": "crypt",
+      "kind": "tile",
+      "tileId": "trap",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_crypt_vault",
+      "sheetId": "tiles_crypt",
+      "tier": "approved-upcoming",
+      "themeId": "crypt",
+      "kind": "tile",
+      "tileId": "vault",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_crypt_campfire",
+      "sheetId": "tiles_crypt",
+      "tier": "approved-upcoming",
+      "themeId": "crypt",
+      "kind": "tile",
+      "tileId": "campfire",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_crypt_shrine",
+      "sheetId": "tiles_crypt",
+      "tier": "approved-upcoming",
+      "themeId": "crypt",
+      "kind": "tile",
+      "tileId": "shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_crypt_build",
+      "sheetId": "tiles_crypt",
+      "tier": "approved-upcoming",
+      "themeId": "crypt",
+      "kind": "tile",
+      "tileId": "build",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_crypt_card_shrine",
+      "sheetId": "tiles_crypt",
+      "tier": "approved-upcoming",
+      "themeId": "crypt",
+      "kind": "tile",
+      "tileId": "card_shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_crypt_memo",
+      "sheetId": "tiles_crypt",
+      "tier": "approved-upcoming",
+      "themeId": "crypt",
+      "kind": "tile",
+      "tileId": "memo",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_crypt_corridor",
+      "sheetId": "tiles_crypt",
+      "tier": "approved-upcoming",
+      "themeId": "crypt",
+      "kind": "tile",
+      "tileId": "corridor",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_crypt_mini",
+      "sheetId": "tiles_crypt",
+      "tier": "approved-upcoming",
+      "themeId": "crypt",
+      "kind": "tile",
+      "gate": "mini",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_crypt_mid",
+      "sheetId": "tiles_crypt",
+      "tier": "approved-upcoming",
+      "themeId": "crypt",
+      "kind": "tile",
+      "gate": "mid",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_crypt_final",
+      "sheetId": "tiles_crypt",
+      "tier": "approved-upcoming",
+      "themeId": "crypt",
+      "kind": "tile",
+      "gate": "final",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_crypt_path",
+      "sheetId": "tiles_crypt",
+      "tier": "approved-upcoming",
+      "themeId": "crypt",
+      "kind": "tile",
+      "filler": "path",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_crypt_corner",
+      "sheetId": "tiles_crypt",
+      "tier": "approved-upcoming",
+      "themeId": "crypt",
+      "kind": "tile",
+      "filler": "corner",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_crypt_prop",
+      "sheetId": "tiles_crypt",
+      "tier": "approved-upcoming",
+      "themeId": "crypt",
+      "kind": "tile",
+      "filler": "prop",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_vault_start",
+      "sheetId": "tiles_vault",
+      "tier": "approved-upcoming",
+      "themeId": "vault",
+      "kind": "tile",
+      "tileId": "start",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_vault_minion_room",
+      "sheetId": "tiles_vault",
+      "tier": "approved-upcoming",
+      "themeId": "vault",
+      "kind": "tile",
+      "tileId": "minion_room",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_vault_trap",
+      "sheetId": "tiles_vault",
+      "tier": "approved-upcoming",
+      "themeId": "vault",
+      "kind": "tile",
+      "tileId": "trap",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_vault_vault",
+      "sheetId": "tiles_vault",
+      "tier": "approved-upcoming",
+      "themeId": "vault",
+      "kind": "tile",
+      "tileId": "vault",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_vault_campfire",
+      "sheetId": "tiles_vault",
+      "tier": "approved-upcoming",
+      "themeId": "vault",
+      "kind": "tile",
+      "tileId": "campfire",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_vault_shrine",
+      "sheetId": "tiles_vault",
+      "tier": "approved-upcoming",
+      "themeId": "vault",
+      "kind": "tile",
+      "tileId": "shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_vault_build",
+      "sheetId": "tiles_vault",
+      "tier": "approved-upcoming",
+      "themeId": "vault",
+      "kind": "tile",
+      "tileId": "build",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_vault_card_shrine",
+      "sheetId": "tiles_vault",
+      "tier": "approved-upcoming",
+      "themeId": "vault",
+      "kind": "tile",
+      "tileId": "card_shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_vault_memo",
+      "sheetId": "tiles_vault",
+      "tier": "approved-upcoming",
+      "themeId": "vault",
+      "kind": "tile",
+      "tileId": "memo",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_vault_corridor",
+      "sheetId": "tiles_vault",
+      "tier": "approved-upcoming",
+      "themeId": "vault",
+      "kind": "tile",
+      "tileId": "corridor",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_vault_mini",
+      "sheetId": "tiles_vault",
+      "tier": "approved-upcoming",
+      "themeId": "vault",
+      "kind": "tile",
+      "gate": "mini",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_vault_mid",
+      "sheetId": "tiles_vault",
+      "tier": "approved-upcoming",
+      "themeId": "vault",
+      "kind": "tile",
+      "gate": "mid",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_vault_final",
+      "sheetId": "tiles_vault",
+      "tier": "approved-upcoming",
+      "themeId": "vault",
+      "kind": "tile",
+      "gate": "final",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_vault_path",
+      "sheetId": "tiles_vault",
+      "tier": "approved-upcoming",
+      "themeId": "vault",
+      "kind": "tile",
+      "filler": "path",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_vault_corner",
+      "sheetId": "tiles_vault",
+      "tier": "approved-upcoming",
+      "themeId": "vault",
+      "kind": "tile",
+      "filler": "corner",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_vault_prop",
+      "sheetId": "tiles_vault",
+      "tier": "approved-upcoming",
+      "themeId": "vault",
+      "kind": "tile",
+      "filler": "prop",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_sewer_start",
+      "sheetId": "tiles_sewer",
+      "tier": "approved-upcoming",
+      "themeId": "sewer",
+      "kind": "tile",
+      "tileId": "start",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_sewer_minion_room",
+      "sheetId": "tiles_sewer",
+      "tier": "approved-upcoming",
+      "themeId": "sewer",
+      "kind": "tile",
+      "tileId": "minion_room",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_sewer_trap",
+      "sheetId": "tiles_sewer",
+      "tier": "approved-upcoming",
+      "themeId": "sewer",
+      "kind": "tile",
+      "tileId": "trap",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_sewer_vault",
+      "sheetId": "tiles_sewer",
+      "tier": "approved-upcoming",
+      "themeId": "sewer",
+      "kind": "tile",
+      "tileId": "vault",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_sewer_campfire",
+      "sheetId": "tiles_sewer",
+      "tier": "approved-upcoming",
+      "themeId": "sewer",
+      "kind": "tile",
+      "tileId": "campfire",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_sewer_shrine",
+      "sheetId": "tiles_sewer",
+      "tier": "approved-upcoming",
+      "themeId": "sewer",
+      "kind": "tile",
+      "tileId": "shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_sewer_build",
+      "sheetId": "tiles_sewer",
+      "tier": "approved-upcoming",
+      "themeId": "sewer",
+      "kind": "tile",
+      "tileId": "build",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_sewer_card_shrine",
+      "sheetId": "tiles_sewer",
+      "tier": "approved-upcoming",
+      "themeId": "sewer",
+      "kind": "tile",
+      "tileId": "card_shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_sewer_memo",
+      "sheetId": "tiles_sewer",
+      "tier": "approved-upcoming",
+      "themeId": "sewer",
+      "kind": "tile",
+      "tileId": "memo",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_sewer_corridor",
+      "sheetId": "tiles_sewer",
+      "tier": "approved-upcoming",
+      "themeId": "sewer",
+      "kind": "tile",
+      "tileId": "corridor",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_sewer_mini",
+      "sheetId": "tiles_sewer",
+      "tier": "approved-upcoming",
+      "themeId": "sewer",
+      "kind": "tile",
+      "gate": "mini",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_sewer_mid",
+      "sheetId": "tiles_sewer",
+      "tier": "approved-upcoming",
+      "themeId": "sewer",
+      "kind": "tile",
+      "gate": "mid",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_sewer_final",
+      "sheetId": "tiles_sewer",
+      "tier": "approved-upcoming",
+      "themeId": "sewer",
+      "kind": "tile",
+      "gate": "final",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_sewer_path",
+      "sheetId": "tiles_sewer",
+      "tier": "approved-upcoming",
+      "themeId": "sewer",
+      "kind": "tile",
+      "filler": "path",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_sewer_corner",
+      "sheetId": "tiles_sewer",
+      "tier": "approved-upcoming",
+      "themeId": "sewer",
+      "kind": "tile",
+      "filler": "corner",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_sewer_prop",
+      "sheetId": "tiles_sewer",
+      "tier": "approved-upcoming",
+      "themeId": "sewer",
+      "kind": "tile",
+      "filler": "prop",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_foundry_start",
+      "sheetId": "tiles_foundry",
+      "tier": "approved-upcoming",
+      "themeId": "foundry",
+      "kind": "tile",
+      "tileId": "start",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_foundry_minion_room",
+      "sheetId": "tiles_foundry",
+      "tier": "approved-upcoming",
+      "themeId": "foundry",
+      "kind": "tile",
+      "tileId": "minion_room",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_foundry_trap",
+      "sheetId": "tiles_foundry",
+      "tier": "approved-upcoming",
+      "themeId": "foundry",
+      "kind": "tile",
+      "tileId": "trap",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_foundry_vault",
+      "sheetId": "tiles_foundry",
+      "tier": "approved-upcoming",
+      "themeId": "foundry",
+      "kind": "tile",
+      "tileId": "vault",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_foundry_campfire",
+      "sheetId": "tiles_foundry",
+      "tier": "approved-upcoming",
+      "themeId": "foundry",
+      "kind": "tile",
+      "tileId": "campfire",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_foundry_shrine",
+      "sheetId": "tiles_foundry",
+      "tier": "approved-upcoming",
+      "themeId": "foundry",
+      "kind": "tile",
+      "tileId": "shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_foundry_build",
+      "sheetId": "tiles_foundry",
+      "tier": "approved-upcoming",
+      "themeId": "foundry",
+      "kind": "tile",
+      "tileId": "build",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_foundry_card_shrine",
+      "sheetId": "tiles_foundry",
+      "tier": "approved-upcoming",
+      "themeId": "foundry",
+      "kind": "tile",
+      "tileId": "card_shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_foundry_memo",
+      "sheetId": "tiles_foundry",
+      "tier": "approved-upcoming",
+      "themeId": "foundry",
+      "kind": "tile",
+      "tileId": "memo",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_foundry_corridor",
+      "sheetId": "tiles_foundry",
+      "tier": "approved-upcoming",
+      "themeId": "foundry",
+      "kind": "tile",
+      "tileId": "corridor",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_foundry_mini",
+      "sheetId": "tiles_foundry",
+      "tier": "approved-upcoming",
+      "themeId": "foundry",
+      "kind": "tile",
+      "gate": "mini",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_foundry_mid",
+      "sheetId": "tiles_foundry",
+      "tier": "approved-upcoming",
+      "themeId": "foundry",
+      "kind": "tile",
+      "gate": "mid",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_foundry_final",
+      "sheetId": "tiles_foundry",
+      "tier": "approved-upcoming",
+      "themeId": "foundry",
+      "kind": "tile",
+      "gate": "final",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_foundry_path",
+      "sheetId": "tiles_foundry",
+      "tier": "approved-upcoming",
+      "themeId": "foundry",
+      "kind": "tile",
+      "filler": "path",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_foundry_corner",
+      "sheetId": "tiles_foundry",
+      "tier": "approved-upcoming",
+      "themeId": "foundry",
+      "kind": "tile",
+      "filler": "corner",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_foundry_prop",
+      "sheetId": "tiles_foundry",
+      "tier": "approved-upcoming",
+      "themeId": "foundry",
+      "kind": "tile",
+      "filler": "prop",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_tower_start",
+      "sheetId": "tiles_tower",
+      "tier": "approved-upcoming",
+      "themeId": "tower",
+      "kind": "tile",
+      "tileId": "start",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_tower_minion_room",
+      "sheetId": "tiles_tower",
+      "tier": "approved-upcoming",
+      "themeId": "tower",
+      "kind": "tile",
+      "tileId": "minion_room",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_tower_trap",
+      "sheetId": "tiles_tower",
+      "tier": "approved-upcoming",
+      "themeId": "tower",
+      "kind": "tile",
+      "tileId": "trap",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_tower_vault",
+      "sheetId": "tiles_tower",
+      "tier": "approved-upcoming",
+      "themeId": "tower",
+      "kind": "tile",
+      "tileId": "vault",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_tower_campfire",
+      "sheetId": "tiles_tower",
+      "tier": "approved-upcoming",
+      "themeId": "tower",
+      "kind": "tile",
+      "tileId": "campfire",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_tower_shrine",
+      "sheetId": "tiles_tower",
+      "tier": "approved-upcoming",
+      "themeId": "tower",
+      "kind": "tile",
+      "tileId": "shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_tower_build",
+      "sheetId": "tiles_tower",
+      "tier": "approved-upcoming",
+      "themeId": "tower",
+      "kind": "tile",
+      "tileId": "build",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_tower_card_shrine",
+      "sheetId": "tiles_tower",
+      "tier": "approved-upcoming",
+      "themeId": "tower",
+      "kind": "tile",
+      "tileId": "card_shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_tower_memo",
+      "sheetId": "tiles_tower",
+      "tier": "approved-upcoming",
+      "themeId": "tower",
+      "kind": "tile",
+      "tileId": "memo",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_tower_corridor",
+      "sheetId": "tiles_tower",
+      "tier": "approved-upcoming",
+      "themeId": "tower",
+      "kind": "tile",
+      "tileId": "corridor",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_tower_mini",
+      "sheetId": "tiles_tower",
+      "tier": "approved-upcoming",
+      "themeId": "tower",
+      "kind": "tile",
+      "gate": "mini",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_tower_mid",
+      "sheetId": "tiles_tower",
+      "tier": "approved-upcoming",
+      "themeId": "tower",
+      "kind": "tile",
+      "gate": "mid",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_tower_final",
+      "sheetId": "tiles_tower",
+      "tier": "approved-upcoming",
+      "themeId": "tower",
+      "kind": "tile",
+      "gate": "final",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_tower_path",
+      "sheetId": "tiles_tower",
+      "tier": "approved-upcoming",
+      "themeId": "tower",
+      "kind": "tile",
+      "filler": "path",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_tower_corner",
+      "sheetId": "tiles_tower",
+      "tier": "approved-upcoming",
+      "themeId": "tower",
+      "kind": "tile",
+      "filler": "corner",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_tower_prop",
+      "sheetId": "tiles_tower",
+      "tier": "approved-upcoming",
+      "themeId": "tower",
+      "kind": "tile",
+      "filler": "prop",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
     }
   ],
   "themes": [
@@ -483,7 +2295,7 @@
       "status": "existing",
       "name": "Basement",
       "board": "art-source/v05/boards/board_basement.webp",
-      "tiles": null,
+      "tiles": "art-source/biome-library/basement/tiles.webp",
       "fallbackTiles": "art-source/v05/icons/board.webp",
       "battle": "art-source/v04/backgrounds/battle_basement.webp",
       "boss_mini": "art-source/v05/backgrounds/boss_mini.webp",
@@ -495,7 +2307,7 @@
       "status": "existing",
       "name": "Crypt Annex",
       "board": "art-source/v05/boards/board_crypt.webp",
-      "tiles": null,
+      "tiles": "art-source/biome-library/crypt/tiles.webp",
       "fallbackTiles": "art-source/v05/icons/board.webp",
       "battle": "art-source/v04/backgrounds/battle_crypt.webp",
       "boss_mini": "art-source/v05/backgrounds/boss_mini.webp",
@@ -507,7 +2319,7 @@
       "status": "existing",
       "name": "Vault Division",
       "board": "art-source/v05/boards/board_vault.webp",
-      "tiles": null,
+      "tiles": "art-source/biome-library/vault/tiles.webp",
       "fallbackTiles": "art-source/v05/icons/board.webp",
       "battle": "art-source/v04/backgrounds/battle_vault.webp",
       "boss_mini": "art-source/v05/backgrounds/boss_mini.webp",
@@ -519,7 +2331,7 @@
       "status": "existing",
       "name": "Sewer Services",
       "board": "art-source/v05/boards/board_sewer.webp",
-      "tiles": null,
+      "tiles": "art-source/biome-library/sewer/tiles.webp",
       "fallbackTiles": "art-source/v05/icons/board.webp",
       "battle": "art-source/biome-library/sewer/battle.webp",
       "boss_mini": "art-source/biome-library/sewer/boss_mini.webp",
@@ -531,7 +2343,7 @@
       "status": "existing",
       "name": "Foundry Works",
       "board": "art-source/v05/boards/board_foundry.webp",
-      "tiles": null,
+      "tiles": "art-source/biome-library/foundry/tiles.webp",
       "fallbackTiles": "art-source/v05/icons/board.webp",
       "battle": "art-source/biome-library/foundry/battle.webp",
       "boss_mini": "art-source/biome-library/foundry/boss_mini.webp",
@@ -543,7 +2355,7 @@
       "status": "existing",
       "name": "Arcane Tower",
       "board": "art-source/v05/boards/board_tower.webp",
-      "tiles": null,
+      "tiles": "art-source/biome-library/tower/tiles.webp",
       "fallbackTiles": "art-source/v05/icons/board.webp",
       "battle": "art-source/biome-library/tower/battle.webp",
       "boss_mini": "art-source/biome-library/tower/boss_mini.webp",

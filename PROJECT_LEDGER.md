@@ -1104,3 +1104,15 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261222-codex-pr12-ledger-order-001 — reconcile ledger for ordered art review
 - Date: 2026-12-22 (America/Chicago). PR #12 on `codex/art-biome-library-batch-1`. Integrated its review predecessor `codex/v06-ui-kit` at `483458d8c710` and retained both ledger histories.
 - Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr12-ledger-order-001.md).
+
+<!-- change: 20261222-codex-art-biome-library-batch2-001 -->
+### 20261222-codex-art-biome-library-batch2-001 — art: six themed board tile atlases
+- Date: 2026-12-22 (America/Chicago); actor: ChatGPT / Codex; branch codex/art-biome-library-batch-2; roadmap batch 3.
+- [x] Six 1024×1024 transparent WebP tile sheets; 96 new illustrations: 10 tile types, three gates and three filler types per theme; exact row-major IDs, cumulative biome manifest, gallery and validator. [Gallery](art-source/biome-library/README.md).
+- Evidence: 6 theme kits, 18 source sheets, 108 entries; 96 unique tile frames, geometry/alpha/IDs verified and each atlas visually checked. Sewer gate Heart is amber, versus emerald in the stage. [Work log](worklogs/codex/20261222-codex-art-biome-library-batch2-001.md).
+- Tommy explicitly approved stack order. [ ] Claude integrates dynamic tile rendering and tests mobile. Next: 48 weapon icons and catalogue.
+
+<!-- change: 20261222-codex-pr13-ledger-order-001 -->
+### 20261222-codex-pr13-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #13 on `codex/art-biome-library-batch-2`. Integrated its review predecessor `codex/art-biome-library-batch-1` at `926ce7c924e9` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr13-ledger-order-001.md).

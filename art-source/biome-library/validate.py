@@ -17,7 +17,7 @@ core={'basement','crypt','vault','sewer','foundry','tower'}
 assert core<=set(themes)
 stages=('battle','boss_mini','boss_mid','boss_final')
 tile_names='start minion_room trap vault campfire shrine build card_shrine memo corridor mini mid final path corner prop'.split()
-seen=set(); digests=set()
+seen=set(); digests=set(); tile_digests=set()
 for sid,s in sheets.items():
  path=root/s['file']; assert path.resolve().is_relative_to(root) and path.is_file(),s
  assert path.suffix=='.webp'
@@ -46,6 +46,10 @@ for sid,s in sheets.items():
    a=im.crop((x,y,x+w,y+h)).getchannel('A'); assert a.getextrema()==(0,255)
    bb=a.getbbox(); assert bb and min(bb[0],bb[1],w-bb[2],h-bb[3])>=10
    assert e['id']==f"tiles_{e['themeId']}_{tile_names[n]}"
+   key='tileId' if n<10 else 'gate' if n<13 else 'filler'
+   assert e[key]==tile_names[n] and sum(k in e for k in ('tileId','gate','filler'))==1
+   frame=im.crop((x,y,x+w,y+h))
+   digest=hashlib.sha256(frame.tobytes()).hexdigest();assert digest not in tile_digests;tile_digests.add(digest)
  if s['transparent']:
   for n in set(range(s['columns']*s['rows']))-cells:
    x,y=n%s['columns']*s['frameWidth'],n//s['columns']*s['frameHeight']
@@ -74,4 +78,5 @@ for theme,kit in themes.items():
 for theme in ('sewer','foundry','tower'):
  for kind in stages:
   assert f'{theme}_{kind}' in entries and themes[theme][kind]==f'art-source/biome-library/{theme}/{kind}.webp'
+assert len(tile_digests)>=96 and all(themes[t]['tiles'] for t in core)
 print('PASS:',len(themes),'theme kits;',len(sheets),'source sheets;',len(entries),'entries;',dict(Counter(e['kind'] for e in entries.values())))
