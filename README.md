@@ -2,6 +2,8 @@
 
 **Working title:** Dungeon Architect · **Version:** design baseline 0.2 · **Prepared:** 2026-12-19 (America/Chicago)
 
+> **2026-12-22 — v0.4.0 hero-route candidate (DEC-036).** The dice board is now the heroes' route through your dungeon: rooms sit on floor squares, heroes roll their class die (Paladin/Cleric D4, Warrior/Mage/Ranger D6, Rogue D8, champions D4), traps fire as they pass, guards fight only where they land, and personality picks the fork. Design: [docs/superpowers/specs/2026-12-22-hero-route-board-design.md](docs/superpowers/specs/2026-12-22-hero-route-board-design.md). Older saved shifts keep their original rules.
+
 > Build the dungeon. Break the heroes. Balance the books.
 
 A mobile-first, reverse-perspective roguelite in which you establish dungeons, survive increasingly capable (and ridiculous) adventurers, develop monster employees, and ultimately automate a dungeon corporation. The first playable prototype will be a web game that Tommy can quickly test and potentially share as a public preview. The long-term goal is packaged mobile apps and, where viable, other platforms.

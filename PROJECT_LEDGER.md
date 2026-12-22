@@ -487,3 +487,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - New RouteFloor.tsx + route.css: 4x4 snake floor (Entrance→s1..s4, fork into left/right rows, s5..s8→King), room art and guard/trap/support/specialty badges, landing odds % for the next hero's die and branch, predicted branch highlight with personality reason, hero pawn hopping with damage pops, tumbling die. App: new shifts use createRouteShift; walk pauses for 'Roll D#' (auto-roll toggle skips), battle theatre opens only for fights and the King; tap room then square to move; tap empty square to build there; HUD reads Incident n/15; route DungeonPath shows the square instead of room id and hides up/down ordering; trap offers name squares instead of room ids.
 - Evidence: tsc + vite build OK; tests/route-ui.test.tsx 4/4; route-shift 11/11; full suite 207/207. Browser (Chromium 390x844, touch): full 15-incident shift played to completion with no page errors; reload while waiting for a roll restored the same square, HP and pending roll. [Work log](worklogs/claude/20261222-claude-hero-route-ui-001.md).
 - Next: Plan task 6: deploy to GitHub Pages and verify live.
+
+<!-- change: 20261222-claude-hero-route-pages-001 -->
+### 20261222-claude-hero-route-pages-001 — chore: v0.4.0-candidate.1 hero-route playtest build
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- Version 0.4.0-candidate.1; README note on the hero-route candidate. This commit is the source for the GitHub Pages publish (gh-pages playtest-build.json records the exact commit and tree). Tommy delegated executive decisions until the prototype is online (DEC-036); limited Pages playtest was already authorized.
+- Evidence: Build and full test run from a clean checkout of this commit are recorded in gh-pages playtest-build.json and the follow-up live-verification entry. [Work log](worklogs/claude/20261222-claude-hero-route-pages-001.md).
+- Next: Publish to gh-pages, verify the live URL, record live verification.
