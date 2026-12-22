@@ -193,3 +193,24 @@ Tommy chose mockup A: an adult *cartoon* in the spirit of Disgaea and Hazbin Hot
   - Arrows switch dungeons. "All dungeons" opens the Portfolio list (clears, managers, replays).
   - Chips show the next party and manager income (collect).
   - A big horned **OPEN FOR RAIDS** button sits in the middle (bottom third), with the next raid's name under it.
+
+## 13. Navigation (Tommy, 2026-12-22: "the navigation … is pretty rough") — supersedes §5.1 and §11.5 where they differ
+- **Diagnosis (Claude):**
+  - nested sub-pages (Stations and Build behind "‹ Map");
+  - the crew detail renders below a long list, off-screen;
+  - a raid hijacks the Dungeons tab;
+  - the phone back gesture does nothing (no history);
+  - tabs never signal pending actions.
+- **Tabs (5):** Home (current dungeon) · Crew · Gear (Blacksmith plus inventory; the forge section stays locked until rank 3; auto-equip lives here and on Crew) · Hire (Tavern) · Company (training, ranks, Handbook). Each tab shows a **badge** when something is actionable:
+  - Hire: free or affordable hire;
+  - Gear: better unequipped gear exists;
+  - Company: promotion ready or an affordable core;
+  - Home: manager income or an unstaffed frontier post.
+- **Drawers, not pages:** all secondary views open as bottom drawers over the current screen, closed by swipe-down, tapping the scrim or Back:
+  - staff a room or boss room;
+  - upgrade a trap or room;
+  - a monster's personnel file;
+  - the gear picker;
+  - the dungeon list ("All dungeons").
+- **Raid mode:** full-screen with its own top strip and no tab bar. **Back to HQ** returns to the tabs while the raid keeps its state. A slim "Raid in progress · Return" pill shows on every HQ screen.
+- **Back:** the browser/phone back action closes the top drawer, else leaves raid mode to HQ, else returns to Home. Implemented with history state, with no URL routing library *(Claude call)*.

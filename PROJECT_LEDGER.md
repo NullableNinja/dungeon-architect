@@ -845,3 +845,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy chose mockup A (Disgaea / Hazbin Hotel adult cartoon in corporate paperwork). Design §12 records palette, Anton display type, angular art-deco shapes and the dungeon-as-home screen with a horned OPEN FOR RAIDS button; plan ruling updated; ChatGPT UI-kit request re-tuned to the new palette.
 - Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v06-direction-a-001.md).
 - Next: Task 2 tokens and font.
+
+<!-- change: 20261222-claude-v06-nav-001 -->
+### 20261222-claude-v06-nav-001 — docs: v0.6 navigation model (tabs, drawers, raid mode, back)
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy flagged rough navigation. Design §13: five tabs (Home, Crew, Gear, Hire, Company) with action badges; secondary views as drawers; raids as full-screen mode with Back to HQ and a return pill; phone back closes drawers / leaves raid mode via history state.
+- Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v06-nav-001.md).
+- Next: Build tokens (Task 2), primitives incl. Drawer (Task 3), then the frame and navigation (Task 4).
