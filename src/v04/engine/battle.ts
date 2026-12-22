@@ -10,9 +10,13 @@ export interface Combatant {
   stats: Stats; hp: number; boss?: boolean; personality?: string;
   /** v0.5: statuses carried in from the board (traps), percent resistances by element, and the art look id. */
   statuses?: StatusId[]; resist?: Partial<Record<Element, number>>; look?: string;
+  /** v0.7 Strategy Board (Operations node 10): carried-in statuses hit this many times as hard (default 1). */
+  statusPower?: number;
 }
 /** Run-card effects that act inside a battle (crew side only). */
-export interface BattleMods { lifesteal: number; thorns: number; doubleStrike: number; shieldStart: number; executeBelow: number; reviveCharges: number; reviveHpPct: number; skills?: { id: SkillId; level: number }[] }
+export interface BattleMods { lifesteal: number; thorns: number; doubleStrike: number; shieldStart: number; executeBelow: number; reviveCharges: number; reviveHpPct: number; skills?: { id: SkillId; level: number }[];
+  /** v0.7 Strategy Board (R&D): skill damage multiplier (default 1) and the skill level that counts as evolved (default 5). */
+  skillPower?: number; evolveAt?: number }
 export type BattleEventKind = 'start' | 'action' | 'damage' | 'heal' | 'miss' | 'shield' | 'status' | 'ko' | 'end';
 export interface BattleEvent {
   i: number; kind: BattleEventKind; actor?: string; target?: string; amount?: number; crit?: boolean; special?: string; text: string;
@@ -44,7 +48,12 @@ export function simulateBattle({ crew, enemies, seed, mods }: { crew: Combatant[
   const foes = (u: Live) => alive(u.side === 'crew' ? 'enemy' : 'crew');
 
   if (mods.shieldStart > 0) for (const u of units) if (u.side === 'crew' && u.hp > 0) u.shield = Math.round(u.maxHp * mods.shieldStart / 100);
-  for (const u of units) for (const status of u.statuses ?? []) if (u.hp > 0) applyStatus(u, u, status, Math.round(u.maxHp * ((STATUS as Record<string, { pctMaxHp?: number }>)[status]?.pctMaxHp ?? 0) / 100), true);
+  for (const u of units) for (const status of u.statuses ?? []) if (u.hp > 0) {
+    const power = u.statusPower ?? 1;
+    applyStatus(u, u, status, Math.round(u.maxHp * ((STATUS as Record<string, { pctMaxHp?: number }>)[status]?.pctMaxHp ?? 0) / 100 * power), true);
+    if (power > 1 && status === 'freeze') u.frozen = Math.round(u.frozen * power);
+    if (power > 1 && status === 'shock') u.shock = Math.round(u.shock * power);
+  }
   emit('start', `${enemies.length > 1 ? 'A party of adventurers' : 'An adventurer'} barges in!`);
 
   function pickTarget(attacker: Live): Live | undefined {
@@ -134,7 +143,7 @@ export function simulateBattle({ crew, enemies, seed, mods }: { crew: Combatant[
   /** Skill damage: never dodged, may crit, uses the better of attack and magic. */
   function skillHit(u: Live, target: Live, scale: number, element: Element, skill: SkillId, opts: { ignoreDefPct?: number; ignoreResist?: boolean } = {}): number {
     if (target.hp <= 0 || u.hp <= 0) return 0;
-    const power = Math.max(u.stats.atk, u.stats.mag) * scale * (u.weakened > 0 ? 0.8 : 1);
+    const power = Math.max(u.stats.atk, u.stats.mag) * scale * (u.weakened > 0 ? 0.8 : 1) * (mods.skillPower ?? 1);
     const defence = (element === 'physical' ? target.stats.def : target.stats.res) * (1 - (opts.ignoreDefPct ?? 0) / 100);
     let damage = Math.max(1, Math.round(power * 100 / (100 + Math.max(0, defence))));
     if (!opts.ignoreResist) damage = resisted(target, element, damage);
@@ -145,8 +154,8 @@ export function simulateBattle({ crew, enemies, seed, mods }: { crew: Combatant[
   }
 
   function fireSkill(u: Live, id: SkillId, level: number) {
-    const spec = SKILLS[id], mult = skillLevelMult(level), evo = isEvolved(level);
-    const power = Math.max(u.stats.atk, u.stats.mag);
+    const spec = SKILLS[id], mult = skillLevelMult(level), evo = mods.evolveAt ? level >= mods.evolveAt : isEvolved(level);
+    const power = Math.max(u.stats.atk, u.stats.mag) * (mods.skillPower ?? 1);
     const others = () => foes(u);
     const first = () => pickTarget(u);
     const random = () => { const list = others(); return list[Math.floor(rng.nextFloat() * list.length)]; };

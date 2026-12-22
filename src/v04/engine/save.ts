@@ -6,6 +6,10 @@ import { drawOffer, isSkillOffer, offerSkill } from './raid';
 import { BOSS_GATES, SKILL_IDS, SUBS, type MonsterInstance } from './types';
 import { rollIdentity } from './names';
 import { tavernOffers } from './actions';
+import { repairAlbum, repairAlbumClaimed } from './album';
+import { repairDaily } from './daily';
+import { repairStats } from './lifetime';
+import { repairTalents } from './talents';
 
 export const V04_SAVE_KEY = 'dungeon-architect:v04:company';
 const FORMAT = 'dungeon-architect-v04';
@@ -48,6 +52,7 @@ export function migrateV1(old: V1Company): CompanyState {
     counters: { raids: old.counters?.shifts ?? 0, raidsWon: 0, raidsLost: 0, kills: old.counters?.kills ?? 0, promotions: old.counters?.promotions ?? 0, laps: 0 },
     dungeons: [first], raid: null, lastOutcome: null, prefs: { autoEquip: true },
     bones: 0, gems: 0, gemDust: 0, chestPity: 0, chestsOpened: 0, seen: [],
+    album: {}, albumClaimed: [], daily: null, talents: repairTalents(null), stats: repairStats(null),
   };
   for (const uid of [...lineup, ...old.monsters.map(m => m.uid).filter(uid => !lineup.includes(uid))]) c = autoStation(c, uid);
   return repair(c);
@@ -58,14 +63,17 @@ export function repair(c: CompanyState): CompanyState {
   const owned = new Set(c.monsters.map(m => m.uid));
   const items = new Set(c.inventory.map(i => i.uid));
   const seen = new Set<string>();
+  // v0.7: talents first, because Strategy Board HR nodes add station slots.
+  const talents = repairTalents(c.talents);
+  const slotsFor = { rank: c.rank, talents };
   const keep = (uids: unknown) => (Array.isArray(uids) ? uids : []).filter((uid): uid is string => typeof uid === 'string' && owned.has(uid) && !seen.has(uid) && (seen.add(uid), true));
   const dungeons: DungeonState[] = c.dungeons.map(d => {
     const fixed: DungeonState = { ...d, bosses: { mini: [], mid: [], final: [] }, rooms: {} };
-    for (const gate of BOSS_GATES) fixed.bosses[gate] = keep(d.bosses?.[gate]).slice(0, capacity(fixed, { kind: 'boss', gate }, c.rank));
+    for (const gate of BOSS_GATES) fixed.bosses[gate] = keep(d.bosses?.[gate]).slice(0, capacity(fixed, { kind: 'boss', gate }, slotsFor));
     d.tiles.forEach((t, i) => {
       if (t.kind !== 'minion_room') return;
       const post: Post = { kind: 'room', tile: i };
-      fixed.rooms[String(i)] = keep(d.rooms?.[String(i)]).slice(0, capacity(fixed, post, c.rank));
+      fixed.rooms[String(i)] = keep(d.rooms?.[String(i)]).slice(0, capacity(fixed, post, slotsFor));
     });
     if (!finite(fixed.lastClaim)) fixed.lastClaim = 0;
     if (fixed.itemDust !== undefined && !(finite(fixed.itemDust) && fixed.itemDust >= 0)) fixed.itemDust = 0;
@@ -96,6 +104,9 @@ export function repair(c: CompanyState): CompanyState {
     bones: count(c.bones), gems: Math.floor(count(c.gems)), gemDust: Math.min(0.999999, count(c.gemDust)),
     chestPity: Math.floor(count(c.chestPity)), chestsOpened: Math.floor(count(c.chestsOpened)),
     seen: Array.isArray(c.seen) ? [...new Set(c.seen.filter((x): x is string => typeof x === 'string'))] : [],
+    // v0.7 Case Files, Daily Briefing, Strategy Board and lifetime counters (design §10): additive, repaired to defaults.
+    album: repairAlbum(c.album), albumClaimed: repairAlbumClaimed(c.albumClaimed), daily: repairDaily(c.daily), talents,
+    stats: repairStats(c.stats, c.counters?.raidsWon),
   };
 }
 

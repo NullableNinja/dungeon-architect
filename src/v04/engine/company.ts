@@ -3,6 +3,10 @@ import { newDungeon, type DungeonState } from './dungeon';
 import type { CoreId, ItemInstance, MonsterId, MonsterInstance, SubId } from './types';
 import { rollIdentity, type MonsterIdentity } from './names';
 import type { RaidOutcome, RaidState } from './raid';
+import type { AlbumPageId } from './album';
+import type { DailyState } from './daily';
+import { newStats, type LifetimeStats } from './lifetime';
+import { newTalents, type Talents } from './talents';
 
 export interface CompanyState {
   version: 2;
@@ -35,6 +39,16 @@ export interface CompanyState {
   chestsOpened: number;
   /** v0.6 onboarding: ids of explanations the player has already seen. */
   seen: string[];
+  /** v0.7 Case Files (design §6): copies filed per card id (hero look id, or `story:…` / `champion:…`). */
+  album: Record<string, number>;
+  /** v0.7 Case Files pages whose completion reward was claimed. */
+  albumClaimed: AlbumPageId[];
+  /** v0.7 Daily Shift Briefing (design §7); null until the first briefing is rolled. */
+  daily: DailyState | null;
+  /** v0.7 Strategy Board (design §8): nodes owned per branch. */
+  talents: Talents;
+  /** v0.7 lifetime counters (design §7, §10): never reset. */
+  stats: LifetimeStats;
 }
 
 export function newCompany(seed: string, now = 0): CompanyState {
@@ -53,5 +67,6 @@ export function newCompany(seed: string, now = 0): CompanyState {
     counters: { raids: 0, raidsWon: 0, raidsLost: 0, kills: 0, promotions: 0, laps: 0 },
     dungeons: [first], raid: null, lastOutcome: null, prefs: { autoEquip: true },
     bones: 0, gems: 0, gemDust: 0, chestPity: 0, chestsOpened: 0, seen: [],
+    album: {}, albumClaimed: [], daily: null, talents: newTalents(), stats: newStats(),
   };
 }

@@ -4,6 +4,8 @@ import { GEMS_PER_MANAGER_HOUR, addTrapCost, alarmGates, bossSlots, boardSize, i
 import { BOSS_GATES, TRAP_IDS, type BossGate, type ThemeId, type TileId, type TrapId } from './types';
 import { CHORD_LENGTH, boardLayout, type BoardLayout } from './board';
 import type { CompanyState } from './company';
+import { talentBonus } from './talents';
+import { bump } from './lifetime';
 
 /** One tile of a dungeon board. Rooms and traps have levels that persist between raids. */
 export interface BoardTile { kind: TileId; trap?: TrapId; level: number }
@@ -66,11 +68,17 @@ export const postOf = (c: CompanyState, uid: string): { n: number; post: Post } 
   }
   return null;
 };
-export function capacity(d: DungeonState, post: Post, rank: number): number {
-  if (post.kind === 'boss') return bossSlots(post.gate, rank);
+/**
+ * Slots at a post. Pass the company (v0.7: Strategy Board HR nodes add a slot to every minion room at node 5 and to
+ * every boss room at node 10); a bare rank still works and gives the base count without talents.
+ */
+export function capacity(d: DungeonState, post: Post, who: number | Pick<CompanyState, 'rank' | 'talents'>): number {
+  const rank = typeof who === 'number' ? who : who.rank;
+  const extra = typeof who === 'number' ? { roomSlots: 0, bossSlots: 0 } : talentBonus(who);
+  if (post.kind === 'boss') return bossSlots(post.gate, rank) + extra.bossSlots;
   const tile = d.tiles[post.tile];
   if (!tile || tile.kind !== 'minion_room') fail('That tile is not a minion room.');
-  return roomSlots(tile!.level);
+  return roomSlots(tile!.level) + extra.roomSlots;
 }
 const withoutMonsters = (d: DungeonState, uids: string[]): DungeonState => ({
   ...d,
@@ -87,7 +95,7 @@ const FIGHT_LOCK = 'Stations are locked during a fight.';
 export function station(c: CompanyState, n: number, post: Post, uids: string[]): CompanyState {
   const target = dungeonOf(c, n);
   if (new Set(uids).size !== uids.length || uids.some(uid => !c.monsters.some(m => m.uid === uid))) fail('Unknown or repeated monster.');
-  if (uids.length > capacity(target, post, c.rank)) fail(`Only ${capacity(target, post, c.rank)} slot(s) at that post.`);
+  if (uids.length > capacity(target, post, c)) fail(`Only ${capacity(target, post, c)} slot(s) at that post.`);
   const busy = c.raid ? [c.raid.dungeon] : [];
   for (const uid of uids) { const at = postOf(c, uid); if (at && at.n !== n && busy.includes(at.n)) fail('That monster is defending a raid in progress.'); }
   if (fightHere(c, n)) fail(FIGHT_LOCK);
@@ -104,13 +112,22 @@ export function unstation(c: CompanyState, uid: string): CompanyState {
   return { ...c, dungeons: c.dungeons.map(d => withoutMonsters(d, [uid])) };
 }
 
+/** v0.7: gold to upgrade tile `index` of dungeon n, after the Strategy Board build discount. */
+export function upgradePrice(c: CompanyState, n: number, index: number): number {
+  const tile = dungeonOf(c, n).tiles[index];
+  if (!tile || (tile.kind !== 'minion_room' && tile.kind !== 'trap')) fail('Only rooms and traps can be upgraded.');
+  return Math.round(upgradeCost(tile!.kind as 'minion_room' | 'trap', tile!.level, n) * talentBonus(c).buildCostMult);
+}
+/** v0.7: gold to build the next trap in dungeon n, after the Strategy Board build discount. */
+export const addTrapPrice = (c: CompanyState, n: number) => Math.round(addTrapCost(n, trapCount(dungeonOf(c, n))) * talentBonus(c).buildCostMult);
+
 /** Raise a room or trap one level (gold). Persists for every later raid in this dungeon. */
 export function upgradeTile(c: CompanyState, n: number, index: number): CompanyState {
   const d = dungeonOf(c, n), tile = d.tiles[index];
   if (!tile || (tile.kind !== 'minion_room' && tile.kind !== 'trap')) fail('Only rooms and traps can be upgraded.');
-  const cost = upgradeCost(tile!.kind as 'minion_room' | 'trap', tile!.level, n);
+  const cost = upgradePrice(c, n, index);
   if (c.gold < cost) fail(`Not enough gold (${cost} needed).`);
-  return replaceDungeon({ ...c, gold: c.gold - cost }, { ...d, tiles: d.tiles.map((t, i) => (i === index ? { ...t, level: t.level + 1 } : t)) });
+  return bump(replaceDungeon({ ...c, gold: c.gold - cost }, { ...d, tiles: d.tiles.map((t, i) => (i === index ? { ...t, level: t.level + 1 } : t)) }), 'upgrades');
 }
 export const trapCount = (d: DungeonState) => d.tiles.filter(t => t.kind === 'trap').length;
 /** Turn an empty corridor into a trap (gold). */
@@ -118,9 +135,9 @@ export function addTrap(c: CompanyState, n: number, index: number, trap: TrapId)
   const d = dungeonOf(c, n), tile = d.tiles[index];
   if (!tile || tile.kind !== 'corridor') fail('Traps can only be built on empty corridors.');
   if (!TRAP_IDS.includes(trap)) fail('Unknown trap.');
-  const cost = addTrapCost(n, trapCount(d));
+  const cost = addTrapPrice(c, n);
   if (c.gold < cost) fail(`Not enough gold (${cost} needed).`);
-  return replaceDungeon({ ...c, gold: c.gold - cost }, { ...d, tiles: d.tiles.map((t, i) => (i === index ? { kind: 'trap', trap, level: 1 } : t)) });
+  return bump(replaceDungeon({ ...c, gold: c.gold - cost }, { ...d, tiles: d.tiles.map((t, i) => (i === index ? { kind: 'trap', trap, level: 1 } : t)) }), 'upgrades');
 }
 
 // ---------- managers & passive income ----------
@@ -153,11 +170,12 @@ export function pendingIncome(c: CompanyState, d: DungeonState, now: number): In
   const staff = stationedIn(d).filter(uid => c.monsters.some(m => m.uid === uid)).length;
   const level = d.manager.level ?? 1;
   const gemDust = GEMS_PER_MANAGER_HOUR * hours;
+  const t = talentBonus(c);
   return {
     hours,
-    gold: Math.floor(incomePerHour(d.n, totalLevels(d), staff, d.tiles.filter(t => t.kind === 'minion_room' || t.kind === 'trap').length, level) * hours),
+    gold: Math.floor(incomePerHour(d.n, totalLevels(d), staff, d.tiles.filter(t => t.kind === 'minion_room' || t.kind === 'trap').length, level) * t.supervisorMult * hours),
     souls: Math.floor(soulsPerHour(d.n, level) * hours),
-    xp: Math.floor(managerXpPerHour(d.n) * hours),
+    xp: Math.floor(managerXpPerHour(d.n) * t.xpMult * hours),
     gems: Math.floor((c.gemDust ?? 0) + gemDust + 1e-9),
     gemDust,
     items: Math.floor((d.itemDust ?? 0) + gearPerManagerHour(level) * hours + 1e-9),
@@ -174,7 +192,7 @@ export function claimIncome(c: CompanyState, n: number, now: number, addXp: (c: 
   const stamped = grantManagerGear(stamped0, n, income.items, String(d.lastClaim));
   const dust = (c.gemDust ?? 0) + income.gemDust;
   const gems = Math.floor(dust + 1e-9);
-  return addXp({ ...stamped, gold: stamped.gold + income.gold, souls: stamped.souls + income.souls, gems: (c.gems ?? 0) + gems, gemDust: Math.max(0, dust - gems) }, stationedIn(d), income.xp);
+  return addXp({ ...bump(stamped, 'collects'), gold: stamped.gold + income.gold, souls: stamped.souls + income.souls, gems: (c.gems ?? 0) + gems, gemDust: Math.max(0, dust - gems) }, stationedIn(d), income.xp);
 }
 
 /** Put a new hire at the first open post of the newest dungeon (boss rooms first, then minion rooms). */
@@ -188,7 +206,7 @@ export function autoStation(c: CompanyState, uid: string): CompanyState {
   ];
   for (const post of posts) {
     const current = post.kind === 'boss' ? d.bosses[post.gate] : d.rooms[String(post.tile)] ?? [];
-    if (current.length < capacity(d, post, c.rank)) return station(c, d.n, post, [...current, uid]);
+    if (current.length < capacity(d, post, c)) return station(c, d.n, post, [...current, uid]);
   }
   return c;
 }

@@ -6,6 +6,8 @@ import { attributeCost, canPromote, gearLevelCost, hireCost, rankCap, soulCost }
 import { autoStation } from './dungeon';
 import { bonesLevelCost, rescaleAffix, rollAffix } from './forge';
 import type { CompanyState } from './company';
+import { bump } from './lifetime';
+import { talentBonus } from './talents';
 import { rollIdentity, type MonsterIdentity } from './names';
 import { MONSTER_IDS, RARITY_IDS, type Affix, type CoreId, type ItemInstance, type MonsterId, type Rarity, type Slot, type SubId } from './types';
 
@@ -57,10 +59,12 @@ export function refreshTavern(c: CompanyState, refresh = c.tavern.refresh + 1): 
   const candidates = rollCandidates(c, refresh);
   return { candidates, refresh, offers: candidates.map((type, i) => rollIdentity(type, `${c.seed}:tavern:${refresh}:${i}`)) };
 }
+/** v0.7: gold for the next hire, after the Strategy Board HR discount. */
+export const hirePrice = (c: CompanyState) => Math.round(hireCost(c.monsters.length) * talentBonus(c).hireCostMult);
 export function hire(c: CompanyState, index: number): CompanyState {
   const type = c.tavern.candidates[index];
   if (!type) fail('No candidate in that spot.');
-  const paid = spend(c, hireCost(c.monsters.length));
+  const paid = bump(spend(c, hirePrice(c)), 'hires');
   const uid = `m:${c.nextUid}`;
   const identity = tavernOffers(c)[index]!;
   const monsters = [...c.monsters, { uid, type: type!, level: 1, xp: 0, gear: {}, ...identity }];
@@ -148,7 +152,7 @@ export function mergeItems(c: CompanyState, itemUid: string): CompanyState {
   const level = Math.max(item!.level, ...others.map(o => o.level));
   // v0.6: the kept copy keeps its affix (or inherits one from a consumed copy); reaching rare+ guarantees one.
   const affix = item!.affix ?? others.find(o => o.affix)?.affix ?? rollAffix(`${c.seed}:merge:${itemUid}:${next}`, next, level);
-  const merged = withoutItems(c, others.map(o => o.uid));
+  const merged = bump(withoutItems(c, others.map(o => o.uid)), 'merges');
   return { ...merged, inventory: merged.inventory.map(i => (i.uid === itemUid ? rescaleAffix({ ...i, rarity: next, level, ...(affix ? { affix } : {}) }) : i)) };
 }
 export const toggleLock = (c: CompanyState, itemUid: string): CompanyState =>

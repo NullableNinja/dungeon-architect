@@ -1,10 +1,12 @@
 import { RARITY_MULT, UNLOCKS } from './data';
 import { CONTENT, gearDef } from './content';
-import { attributeCost, canPromote, hireCost, rankCap, soulCost } from './economy';
-import { addXp, buySoulLevel, buyAttribute, equip, hire, levelItem, levelItemCost, promote } from './actions';
+import { attributeCost, canPromote, rankCap, soulCost } from './economy';
+import { addXp, buySoulLevel, buyAttribute, equip, hire, hirePrice, levelItem, levelItemCost, promote } from './actions';
 import { newCompany, type CompanyState } from './company';
-import { capacity, claimIncome, dungeonOf, hireManager, levelUpManager, station, stationedIn, totalLevels, upgradeTile, type Post } from './dungeon';
-import { incomePerHour, managerCost, managerLevelCost, upgradeCost } from './data05';
+import { capacity, claimIncome, dungeonOf, hireManager, levelUpManager, station, stationedIn, totalLevels, upgradePrice, upgradeTile, type Post } from './dungeon';
+import { incomePerHour, managerCost, managerLevelCost } from './data05';
+import { NODES_PER_BRANCH, buyTalent, nextTalentCost, type BranchId } from './talents';
+import { claimObjective, ensureDaily, objectiveDone } from './daily';
 import { autoMerge, salvageItem } from './forge';
 import { chestPrice, openChest } from './treasury';
 import { chooseBuild, chooseMemo, choosePath, isSkillOffer, pickOffer, resolveRaidBattle, rollDie, startRaid } from './raid';
@@ -16,6 +18,11 @@ export const SECONDS = { roll: 5, battle: 22, choice: 6 };
 const CARD_PREFERENCE = ['revive_once', 'lifesteal', 'heal_after_wave', 'stat_pct', 'shield_start', 'double_strike_chance', 'execute_below', 'thorns', 'gold_pct', 'souls_pct'];
 const SOUL_PRIORITY: SubId[] = ['hp', 'atk', 'mag', 'def', 'res', 'spd', 'crit', 'critdmg', 'dodge', 'goldfind'];
 const attempt = <T,>(fn: () => T): T | null => { try { return fn(); } catch { return null; } };
+/** v0.7 Strategy Board climb order for the policy player: the branch with the fewest nodes, ties in this order. */
+const TALENT_ORDER: BranchId[] = ['finance', 'hr', 'operations', 'rnd'];
+/** v0.7 simulator switches (design §10): buy Strategy Board nodes, claim the Daily Briefing (4 h of play = 1 day). */
+export interface SimOptions { talents: boolean; dailies: boolean }
+export const SIM_DEFAULTS: SimOptions = { talents: true, dailies: true };
 const power = (c: CompanyState, uid: string) => { const m = c.monsters.find(x => x.uid === uid); if (!m) return 0; const s = monsterStats(c, m); return s.hp * 0.25 + s.atk + s.mag + s.def + s.res; };
 
 /** Strongest monsters guard the Dungeon Heart, then the mid- and mini-boss, then rooms. */
@@ -27,7 +34,7 @@ export function arrange(c: CompanyState, n: number): CompanyState {
     ...Object.keys(d.rooms).map(k => ({ kind: 'room' as const, tile: Number(k) }))];
   let i = 0;
   for (const post of posts) {
-    const take = free.slice(i, i + capacity(d, post, c.rank));
+    const take = free.slice(i, i + capacity(d, post, c));
     i += take.length;
     c = station(c, n, post, take);
   }
@@ -35,7 +42,7 @@ export function arrange(c: CompanyState, n: number): CompanyState {
 }
 
 /** A sensible-but-simple player's spending between raids. */
-export function spend(c: CompanyState, n: number, now: number): CompanyState {
+export function spend(c: CompanyState, n: number, now: number, opts: SimOptions = SIM_DEFAULTS): CompanyState {
   for (const d of c.dungeons) if (d.cleared && !d.manager && c.gold >= managerCost(d.n) * 1.5) c = hireManager(c, d.n, now);
   // Supervisor levels that pay for themselves within ~2 hours of that dungeon's income.
   for (const x of c.dungeons) for (let guard = 0; guard < 100; guard++) {
@@ -47,11 +54,11 @@ export function spend(c: CompanyState, n: number, now: number): CompanyState {
     c = levelUpManager(c, m.n);
   }
   const d = () => dungeonOf(c, n);
-  const posts = () => capacity(d(), { kind: 'boss', gate: 'final' }, c.rank) + capacity(d(), { kind: 'boss', gate: 'mid' }, c.rank) + capacity(d(), { kind: 'boss', gate: 'mini' }, c.rank) + Object.keys(d().rooms).length;
+  const posts = () => capacity(d(), { kind: 'boss', gate: 'final' }, c) + capacity(d(), { kind: 'boss', gate: 'mid' }, c) + capacity(d(), { kind: 'boss', gate: 'mini' }, c) + Object.keys(d().rooms).length;
   for (let guard = 0; guard < 5000; guard++) {
     if (canPromote(c.attributes, c.rank)) { const up = attempt(() => promote(c)); if (up) { c = up; continue; } }
     const managed = c.dungeons.filter(x => x.manager).reduce((t, x) => t + stationedIn(x).length, 0);
-    if (c.monsters.length < posts() + managed && c.gold >= hireCost(c.monsters.length) && hireCost(c.monsters.length) < c.gold * 0.6) {
+    if (c.monsters.length < posts() + managed && c.gold >= hirePrice(c) && hirePrice(c) < c.gold * 0.6) {
       const hired = attempt(() => hire(c, 0)); if (hired) { c = hired; continue; }
     }
     const core = [...CORES].filter(k => c.attributes[k] < rankCap(c.rank)).sort((a, b) => c.attributes[a] - c.attributes[b])[0];
@@ -65,7 +72,7 @@ export function spend(c: CompanyState, n: number, now: number): CompanyState {
       }
     }
     const tiles = d().tiles.map((t, i) => ({ t, i })).filter(({ t }) => t.kind === 'minion_room' || t.kind === 'trap');
-    const tilePick = tiles.map(({ t, i }) => ({ i, cost: upgradeCost(t.kind as 'minion_room' | 'trap', t.level, n) })).sort((a, b) => a.cost - b.cost)[0];
+    const tilePick = tiles.map(({ i }) => ({ i, cost: upgradePrice(c, n, i) })).sort((a, b) => a.cost - b.cost)[0];
     // Training toward the next promotion comes first; rooms, traps and gear get cheap leftovers.
     const options = [
       core ? { kind: 'core', cost: coreCost } : null,
@@ -76,10 +83,12 @@ export function spend(c: CompanyState, n: number, now: number): CompanyState {
     if (best?.kind === 'core') { c = buyAttribute(c, core!); continue; }
     if (best?.kind === 'gear') { c = levelItem(c, gearPick!.uid); continue; }
     if (best?.kind === 'tile') { c = upgradeTile(c, n, tilePick!.i); continue; }
-    if (c.rank >= UNLOCKS.soulTuning) {
-      const sub = [...SOUL_PRIORITY].sort((a, b) => c.soulLevels[a] - c.soulLevels[b])[0]!;
-      if (c.souls >= soulCost(c.soulLevels[sub] + 1)) { c = buySoulLevel(c, sub); continue; }
-    }
+    const sub = [...SOUL_PRIORITY].sort((a, b) => c.soulLevels[a] - c.soulLevels[b])[0]!;
+    const soulPrice = c.rank >= UNLOCKS.soulTuning ? soulCost(c.soulLevels[sub] + 1) : Infinity;
+    // v0.7: a Strategy Board node when it costs no more than three soul-tuning levels would.
+    const branch = TALENT_ORDER.filter(b => c.talents[b] < NODES_PER_BRANCH).sort((a, b) => c.talents[a] - c.talents[b])[0];
+    if (opts.talents && branch && c.souls >= nextTalentCost(c) && nextTalentCost(c) <= 3 * soulPrice) { c = buyTalent(c, branch); continue; }
+    if (c.souls >= soulPrice) { c = buySoulLevel(c, sub); continue; }
     break;
   }
   // Treasury: a Rare Chest whenever 40+ gems are banked.
@@ -127,7 +136,7 @@ export interface PacingReport {
   trace: Record<string, [number, number]>;
 }
 /** Play until `maxHours` of active play; offline time is not simulated (managers are claimed in active time only). */
-export function simulatePacing(seed: string, maxHours: number): PacingReport {
+export function simulatePacing(seed: string, maxHours: number, opts: SimOptions = SIM_DEFAULTS): PacingReport {
   let c = newCompany(seed, 0);
   let seconds = 0, losses = 0, raids = 0, wins = 0, passive = 0, active = 0;
   let firstWin: number | null = null;
@@ -141,7 +150,12 @@ export function simulatePacing(seed: string, maxHours: number): PacingReport {
     // After repeated losses at the frontier, farm the last cleared dungeon for loot and XP.
     const farm = losses >= 3 ? c.dungeons.filter(d => d.cleared).at(-1) : undefined;
     const n = farm?.n ?? frontier.n;
-    c = spend(c, n, now);
+    if (opts.dailies) {
+      // A simulated day is 4 hours of play; claim whatever the briefing has finished.
+      c = ensureDaily(c, simDate(seconds));
+      c.daily!.objectives.forEach((o, i) => { if (!c.daily!.claimed[i] && objectiveDone(c, o)) c = claimObjective(c, i); });
+    }
+    c = spend(c, n, now, opts);
     const before = c.gold;
     const raidKey = `${n}:${dungeonOf(c, n).cleared ? 'R' : dungeonOf(c, n).raidsWon + 1}`;
     const result = playRaid(c, n);
@@ -155,3 +169,5 @@ export function simulatePacing(seed: string, maxHours: number): PacingReport {
   }
   return { rankHours, clearHours, firstWinHours: firstWin, raids, wins, hours: seconds / 3600, company: c, passiveShare: passive / Math.max(1, passive + active), trace };
 }
+/** Simulated calendar day for `seconds` of play (4 h a day), as a yyyy-mm-dd key from 2027-01-01. */
+export const simDate = (seconds: number) => new Date(Date.UTC(2027, 0, 1) + Math.floor(seconds / 14_400) * 86_400_000).toISOString().slice(0, 10);
