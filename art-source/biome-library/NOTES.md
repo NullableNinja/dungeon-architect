@@ -5,3 +5,8 @@
 - Existing six board backdrops, three old battle stages and three neutral boss backgrounds are referenced unchanged; generic board icons are declared separately as fallbackTiles. Themed tiles are null until library batch 2 / roadmap batch 3. No implied new mechanics or theme IDs.
 - Per-theme paths are repository-relative in themes[]; new sheet and entry file paths are library-relative. Stage sheet IDs include theme because stems repeat; canonical stage asset and file also appear in entries[].
 - Tommy approved stacked PRs on 2026-12-22 so dependent art deliveries can be prepared before preceding merges. Integrate in order: first this stage batch, then the tile batch, then future cumulative biome batches. Claude remains integrator and Pages publisher.
+
+## Batch 2 / roadmap 3
+- Six independent transparent source sheets, mechanically cropped on transparent inter-cell gutters and repacked from 1254×1254 to 1024×1024 (4×4, 256 px cells; art max 194 px). True alpha; no baked labels. 96 individual new cell illustrations.
+- Retained exact 10 tile, 3 gate and 3 filler IDs per theme; generic fallback paths remain intact. Theme artwork shares the semantic silhouettes and palette; sewer final gate uses amber rather than the green stage Heart, so this is a visual approximation, not a literal Heart match. Crypt shrine fire is pale cyan; backgrounds are unchanged.
+- QA: visual contact sheet plus geometry, opacity, unique pixel hashes, exact IDs. Claude owns runtime scaling, path connections and dynamic board placement.

@@ -11,3 +11,31 @@ Batch 2 of the art roadmap (biome-library batch 1) fills the missing rooms and b
 [Manifest](manifest.json) · [Production notes](NOTES.md) · [Validator](validate.py)
 
 Run `python3 art-source/biome-library/validate.py` from repo root (Pillow required). Claude owns processing to 960×640 runtime assets, theme resolution, stage grounding and integration.
+
+## Themed tile skins (roadmap batch 3)
+
+All six use the same row-major order: start, minion_room, trap, vault, campfire, shrine, build, card_shrine, memo, corridor, mini, mid, final, path, corner, prop. The board layout remains dynamic; code supplies path and tile placement.
+
+### Basement
+
+![basement tiles](basement/tiles.webp)
+
+### Crypt
+
+![crypt tiles](crypt/tiles.webp)
+
+### Vault
+
+![vault tiles](vault/tiles.webp)
+
+### Sewer
+
+![sewer tiles](sewer/tiles.webp)
+
+### Foundry
+
+![foundry tiles](foundry/tiles.webp)
+
+### Tower
+
+![tower tiles](tower/tiles.webp)
