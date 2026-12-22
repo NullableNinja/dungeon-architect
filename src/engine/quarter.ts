@@ -196,7 +196,7 @@ function merchantOptions(run: RunState): ActionOption[] {
         : trap.effect.kind === 'poison'
           ? `Applies poison: ${poisonDamage(run, trap.effect.damage)} damage at the start of the next ${trap.effect.turns} hero turns.`
           : trap.description;
-      options.push(option(`trap:${trap.id}:${room.id}`, `Install ${trap.name} — ${definition.name} (${room.id})`,
+      options.push(option(`trap:${trap.id}:${room.id}`, `Install ${trap.name} — ${definition.name} (${run.heroRoute&&room.square?`square ${room.square.toUpperCase()}`:room.id})`,
         description, cost, { type: 'trap', definitionId: trap.id, roomId: room.id }));
     }
   }

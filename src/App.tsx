@@ -4,7 +4,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { CONTENT, contentFor, ALL_ROOMS, ALL_MONSTERS, ALL_CLASSES, ALL_PERSONALITIES, ALL_TRAPS, ALL_UPGRADES, type RoomDefinition } from './engine/content';
 import { type Hero, type RoomInstance, type RunState } from './engine/state';
 import { type BattleSession, type BattleSnapshot } from './engine/combat';
-import { createCompanyShift, dispatchQuarter, type QuarterCommand, type QuarterOffer, type QuarterState } from './engine/quarter';
+import { createRouteShift, dispatchQuarter, type QuarterCommand, type QuarterOffer, type QuarterState } from './engine/quarter';
+import { RouteFloor } from './RouteFloor';
+import { heroDie, type SquareId } from './engine/route';
 import { loadCompany, saveCompany, resetCompany } from './engine/companySave';
 import { bankTreasure, cargoTreasure, emptyCompany, nextCompanyRun, recoveredTreasure, sellTreasure, toggleTreasureLock, type CompanyState } from './engine/treasure';
 import { Warehouse, Marketplace, CargoView, LootReveal, TreasureArt, CompanyUpgrades, CarriedLoot } from './CompanyUI';
@@ -42,6 +44,12 @@ interface GameState {
 }
 
 const NORMAL_EVENT_MS = 650;
+/** Route walk pacing: hold after a roll for the tumble, hop quickly, fights at the normal beat. */
+function routeEventDelay(battle: BattleSession, speed: Speed): number {
+  const previous = battle.events[battle.cursor - 1];
+  const base = previous?.kind === 'roll' ? 700 : previous?.kind === 'move' ? 330 : NORMAL_EVENT_MS;
+  return Math.max(speed === 4 ? 160 : 0, base / speed);
+}
 const initialState: GameState = {
   quarter: null, company: emptyCompany(), persistedText: null, view: 'home', paused: true, speed: 1, error: null,
   recovery: null, savingDisabled: false, revision: 0, playbackVersion: 0,
@@ -141,9 +149,10 @@ interface PathProps {
   snapshot?: BattleSnapshot;
   planning: boolean;
   dispatch: (command: QuarterCommand) => void;
+  route?: boolean;
 }
 
-function DungeonPath({ run, path, snapshot, planning, dispatch }: PathProps) {
+function DungeonPath({ run, path, snapshot, planning, dispatch, route = false }: PathProps) {
   const supports = run.rooms.filter((room) => definition(room)?.kind === 'support');
   return (
     <section className="dungeon-section" aria-labelledby="dungeon-title">
@@ -151,7 +160,7 @@ function DungeonPath({ run, path, snapshot, planning, dispatch }: PathProps) {
         <h2 id="dungeon-title">Dungeon path</h2>
         <span>{path.length}/{contentFor(run).rules.pathSlots} rooms</span>
       </div>
-      <p className="field-hint">{planning ? 'Arrange rooms from entrance to core. Keep at least one path room. Defenders and traps travel with their room.' : 'Room edits are available before combat and during incident review.'}</p>
+      <p className="field-hint">{route && planning ? 'Arrange rooms on the floor map: tap a room, then tap the square to move it to.' : planning ? 'Arrange rooms from entrance to core. Keep at least one path room. Defenders and traps travel with their room.' : 'Room edits are available before combat and during incident review.'}</p>
       <div className="dungeon-stage">
         <div className="stage-marker">Entrance</div>
         <ol className="path-list">
@@ -169,7 +178,7 @@ function DungeonPath({ run, path, snapshot, planning, dispatch }: PathProps) {
                     <RoomArt room={room.definitionId} region={run.shiftPlan?.region}/>
                     <div>
                       <h3>{name}</h3>
-                      <p className="room-instance">Room ID: {room.id}</p>
+                      {route ? <p className="room-instance">On square {room.square?.toUpperCase()}</p> : <p className="room-instance">Room ID: {room.id}</p>}
                       {active && <span className="active-label">Adventurer here</span>}
                       <p>{roomDef.entryDamage !== undefined ? `Base entry damage: ${entryDamage(run, roomDef.entryDamage)}` : `${room.occupantIds.length}/${roomDef.capacity} defenders`}</p>
                       <p>{trap ? `Trap: ${trap.name}` : roomDef.trapSlots > 0 ? 'Trap slot empty' : 'No trap slots'}</p>
@@ -199,12 +208,12 @@ function DungeonPath({ run, path, snapshot, planning, dispatch }: PathProps) {
                     </ul>
                   )}
                   <div className="room-controls">
-                    <button type="button" disabled={!planning || index === 0}
+                    {!route && <><button type="button" disabled={!planning || index === 0}
                       aria-label={`Move ${name} toward entrance`}
                       onClick={() => dispatch({ type: 'move', roomId: room.id, direction: -1, incident: run.incident })}>↑ Entrance</button>
                     <button type="button" disabled={!planning || index === path.length - 1}
                       aria-label={`Move ${name} toward core`}
-                      onClick={() => dispatch({ type: 'move', roomId: room.id, direction: 1, incident: run.incident })}>↓ Core</button>
+                      onClick={() => dispatch({ type: 'move', roomId: room.id, direction: 1, incident: run.incident })}>↓ Core</button></>}
                     <button type="button" disabled={!planning || path.length === 1} className="remove-button"
                       aria-label={`Remove ${name}`}
                       onClick={() => {
@@ -485,6 +494,8 @@ export default function App() {
   const [homePanel, setHomePanel] = useState<HomePanel>(null)
   const [dieSides,setDieSides]=useState<DieSides>(6);
   const [autoRoll,setAutoRoll]=useState(false);
+  const [selectedRoom,setSelectedRoom]=useState<string|null>(null);
+  const [buildSquare,setBuildSquare]=useState<SquareId|null>(null);
   const [contractTier,setContractTier]=useState(1);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveRetry, setSaveRetry] = useState(0);
@@ -498,6 +509,10 @@ export default function App() {
   const battle = quarter?.battle ?? null;
   const incident = run?.incident;
   const battleId = battle?.id;
+  const routeShift = !!quarter?.route;
+  const nextEvent = battle && battle.cursor < battle.events.length ? battle.events[battle.cursor] : undefined;
+  const awaitingRoll = routeShift && stage === 'combat' && nextEvent?.kind === 'roll' && !autoRoll;
+  const routeInRoom = routeShift && stage === 'combat' && !!battle && (battle.cursor === 0 ? battle.initial : battle.events[battle.cursor - 1]!.snapshot).roomId !== null;
   const previewHeading = useRef<HTMLHeadingElement>(null);
   const startHeading = useRef<HTMLHeadingElement>(null);
   const seedField = useRef<HTMLInputElement>(null);
@@ -511,11 +526,14 @@ export default function App() {
     if (view !== 'run') { setSheet(null); return; }
     if (moving) { setSheet(null); return; }
     if (stage === 'starter' || stage === 'choice') setSheet('choices');
+    else if (stage === 'combat' && routeShift && !routeInRoom) setSheet(current => current === 'battle' || current === 'choices' ? null : current);
     else if (stage === 'combat' || ((stage === 'review' || stage === 'complete') && battleId)) setSheet('battle');
     else if (stage === 'review') setSheet('incident-result');
     else if (stage === 'complete') setSheet('results');
     else setSheet(current => current === 'choices' || current === 'results' || current === 'battle' || current === 'incident-result' ? null : current);
-  }, [view, stage, incident, moving, battleId]);
+  }, [view, stage, incident, moving, battleId, routeShift, routeInRoom]);
+
+  useEffect(() => { setSelectedRoom(null); }, [stage, incident]);
 
   // Persist accepted transitions before the next paint. A load alone never writes a save.
   // The entire immutable journal includes any changes React batches in the same render.
@@ -530,7 +548,7 @@ export default function App() {
   }, [quarter, company, revision, savingDisabled, saveRetry]);
 
   useEffect(() => {
-    if (view !== 'run' || stage !== 'combat' || paused || !battle || incident === undefined) return;
+    if (view !== 'run' || stage !== 'combat' || paused || !battle || incident === undefined || awaitingRoll) return;
     const cursor = battle.cursor;
     const id = battle.id;
     const timer = window.setTimeout(() => {
@@ -544,12 +562,12 @@ export default function App() {
           || active.battle?.id !== id || active.battle.cursor !== cursor) return current;
         return transition(current, { type: 'advance-battle', incident, cursor, steps: 1 });
       });
-    }, Math.max(speed===4?240:0,NORMAL_EVENT_MS / speed));
+    }, routeShift ? routeEventDelay(battle, speed) : Math.max(speed===4?240:0,NORMAL_EVENT_MS / speed));
     return () => window.clearTimeout(timer);
-  }, [view, stage, paused, speed, battle, incident, quarter, revision, playbackVersion]);
+  }, [view, stage, paused, speed, battle, incident, quarter, revision, playbackVersion, awaitingRoll, routeShift]);
 
   useEffect(()=>{
-    if(!autoRoll||view!=='run'||(stage!=='roll'&&stage!=='review')||moving||sheet||!quarter||error)return;
+    if(!autoRoll||view!=='run'||(stage!=='roll'&&stage!=='review')||moving||sheet||!quarter||quarter.route||error)return;
     const timer=window.setTimeout(()=>{
       if(stage==='roll')setMoving(true);
       setGame(current=>current.quarter===quarter&&current.view==='run'&&current.quarter.stage===stage
@@ -580,6 +598,24 @@ export default function App() {
     dispatch(quarter.board?.version===3?{type:'roll-tactic',sides:dieSides,incident:quarter.run.incident}:{type:'roll',incident:quarter.run.incident});
   }
 
+  function rollForHero() {
+    if (!awaitingRoll || !battle || incident === undefined) return;
+    setGame(current => current.quarter?.battle?.id === battle.id && current.quarter.battle.cursor === battle.cursor
+      ? { ...transition(current, { type: 'advance-battle', incident, cursor: battle.cursor, steps: 1 }), paused: false } : current);
+  }
+  /** Build-at-square: a construction followed by placing the new room on the tapped square. */
+  function dispatchBuild(command: QuarterCommand) {
+    setGame(current => {
+      const before = current.quarter?.run.rooms.map(room => room.id) ?? [];
+      const built = transition(current, command);
+      if (command.type !== 'build-room' || !buildSquare || built.error || !built.quarter) return built;
+      const added = built.quarter.run.rooms.find(room => !before.includes(room.id) && room.square);
+      if (!added || added.square === buildSquare) return built;
+      return transition(built, { type: 'place', incident: built.quarter.run.incident, roomId: added.id, square: buildSquare });
+    });
+    if (command.type === 'build-room') { setBuildSquare(null); setSheet(null); }
+  }
+
   function start(seed: string, withoutSaving = savingDisabled) {
     if (recovery && !withoutSaving) return;
     if (quarter && !window.confirm('Start a new shift? Banked treasure stays in your warehouse, but any unbanked cargo is forfeited.')) return;
@@ -588,7 +624,7 @@ export default function App() {
       setHomePanel(null);
       if(!contractUnlocked(company,contractTier))throw new Error('This contract is locked.');
       const nextCompany=ensureCampaign(ensureDevelopment(ensureOperations(company)));
-      const nextQuarter = createCompanyShift(seed,startingBonuses(nextCompany),contractTier,currentShiftPlan(nextCompany),campaignSnapshot(nextCompany));
+      const nextQuarter = createRouteShift(seed,startingBonuses(nextCompany),contractTier,currentShiftPlan(nextCompany),campaignSnapshot(nextCompany));
       const startedCompany=nextCompanyRun(consumeSelectedSupply(nextCompany));
       setDieSides(6);
       setGame((current) => ({
@@ -730,7 +766,11 @@ export default function App() {
             </div>
             <button className="toolbar-button" type="button" aria-label="Shift menu" onClick={() => setSheet('menu')} disabled={moving}>⋯</button>
           </header>
-          <Board quarter={quarter} snapshot={snapshot} moving={moving} setMoving={setMoving} dieSides={dieSides} onDieSides={setDieSides}/>
+          {quarter.route ? <RouteFloor quarter={quarter} snapshot={snapshot} selected={selectedRoom} awaitingRoll={awaitingRoll}
+            onSelect={setSelectedRoom}
+            onPlace={(roomId, square) => { setSelectedRoom(null); dispatch({ type: 'place', incident: run.incident, roomId, square }); }}
+            onBuildAt={square => { setBuildSquare(square); setSheet('dungeon'); }}/>
+            : <Board quarter={quarter} snapshot={snapshot} moving={moving} setMoving={setMoving} dieSides={dieSides} onDieSides={setDieSides}/>}
           <div className={`app-actions stage-${stage}`}>
             {storageNotice}
             {error && <p className="error-message command-error" role="alert">{error}</p>}
@@ -755,11 +795,13 @@ export default function App() {
             {stage==='review'&&latest?.kind==='elite-review'&&<button className="checkpoint-link" type="button" onClick={returnToStart}><TreasureArt index={10}/><span>Checkpoint banked · manage your company</span><b>›</b></button>}
             {stage==='ready'&&pending?.lootId&&<CarriedLoot id={pending.lootId} champion={pending.kind==='champion'}/>}
             <div className="app-primary-controls">
-              {(stage==='roll'||stage==='review')&&!moving&&<button type="button" className="auto-roll-toggle" aria-pressed={autoRoll} onClick={()=>setAutoRoll(v=>!v)}>Auto-roll {autoRoll?'ON':'OFF'}</button>}
+              {(routeShift?(stage==='ready'||stage==='combat'):(stage==='roll'||stage==='review'))&&!moving&&<button type="button" className="auto-roll-toggle" aria-pressed={autoRoll} onClick={()=>setAutoRoll(v=>!v)}>Auto-roll {autoRoll?'ON':'OFF'}</button>}
               {moving ? <button className="roll-button" disabled type="button">Rolling…</button>
                 : stage === 'roll' ? <button className="roll-button" onClick={rollDice} type="button"><span aria-hidden="true">✦</span> {quarter.board?.version===3?`Roll D${dieSides}`:'Roll dice'} <span aria-hidden="true">✦</span></button>
                 : stage === 'starter' || stage === 'choice' ? <button className="primary-action" onClick={() => setSheet('choices')} type="button">{stage === 'starter' ? 'Choose your first room' : 'View choices'}</button>
-                : stage === 'ready' ? <button className="primary-action" disabled={path.length === 0} onClick={() => dispatch({ type:'start-battle',incident:run.incident })} type="button">Start encounter</button>
+                : awaitingRoll ? <button className="roll-button roll-hero-button" onClick={rollForHero} type="button"><span aria-hidden="true">✦</span> Roll D{battle ? heroDie(battle.hero, battle.kind === 'champion') : 6} <span aria-hidden="true">✦</span></button>
+                : playing && routeShift && !routeInRoom ? <button className="primary-action" type="button" onClick={togglePlayback}>{paused ? '▶ Resume walk' : 'Ⅱ Pause'}</button>
+                : stage === 'ready' ? <button className="primary-action" disabled={path.length === 0} onClick={() => dispatch({ type:'start-battle',incident:run.incident })} type="button">{routeShift ? 'Open the doors' : 'Start encounter'}</button>
                 : playing ? <button className="primary-action" type="button" onClick={()=>setSheet('battle')}>Return to battle ›</button>
                 : stage === 'review' ? <button className="primary-action" onClick={() => dispatch({type:'next',incident:run.incident})} type="button">Next incident <span aria-hidden="true">›</span></button>
                 : complete ? <button className="primary-action" onClick={() => setSheet('results')} type="button">View results</button> : null}
@@ -773,14 +815,15 @@ export default function App() {
           </nav>
           {sheet && <MobileSheet key={sheet} variant={sheet==='battle'?'theater':sheet==='incident-result'?'receipt':sheet==='choices'?'sheet':'detail'}
             title={sheet==='choices' ? (stage==='starter' ? (pending?.title ?? 'Choose') : 'New incident') : sheet==='battle' ? 'Auto battle' : sheet==='incident-result' ? 'Incident report' : sheet==='dungeon' ? 'Dungeon' : sheet==='journal' ? 'Incident journal' : sheet==='results' ? 'Shift report' : sheet==='cargo' ? 'Cargo' : 'Shift details'}
-            onClose={sheet==='battle'?closeBattle:()=>setSheet(null)}>
+            onClose={sheet==='battle'?closeBattle:()=>{setSheet(null);setBuildSquare(null);}}>
             {sheet==='battle' && battle && <><BattleScene run={run} battle={battle} paused={paused} speed={speed} onPause={togglePlayback} onSpeed={changeSpeed} onContinue={closeBattle} loot={loot} lootPreview={pending?.lootId?<CarriedLoot id={pending.lootId} champion={pending.kind==='champion'}/>:undefined}/>{storageNotice}</>}
             {sheet==='incident-result' && <IncidentResult quarter={quarter} onContinue={()=>setSheet(null)} loot={loot}/>}
 
             {error && <p className="error-message" role="alert">{error}</p>}
             {sheet === 'choices' && pending && (stage === 'starter' || stage === 'choice') && <IncidentOffer offer={pending} incident={run.incident} choose={dispatch} region={run.shiftPlan?.region}/>}
             {sheet === 'dungeon' && (stage === 'starter' ? <p>Choose your first room to open the dungeon.</p> : <>
-              <RoomWorkshop run={run} planning={planning} dispatch={dispatch}/><DungeonPath run={run} path={path} snapshot={playing?snapshot:undefined} planning={planning} dispatch={dispatch}/>
+              {buildSquare&&<p className="field-hint build-square-hint">Building on square {buildSquare.toUpperCase()}. Pick a room below.</p>}
+              <RoomWorkshop run={run} planning={planning} dispatch={routeShift?dispatchBuild:dispatch}/><DungeonPath run={run} path={path} snapshot={playing?snapshot:undefined} planning={planning} dispatch={dispatch} route={routeShift}/>
               <PlanningTools run={run} path={path} snapshot={playing?snapshot:undefined} planning={planning} dispatch={dispatch}/>
             </>)}
             {sheet === 'journal' && <>

@@ -20,3 +20,4 @@ createRoot(root).render(
   </StrictMode>,
 );
 import './native.css';
+import './route.css';

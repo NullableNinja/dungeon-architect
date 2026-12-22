@@ -140,4 +140,12 @@ describe('route shift', () => {
     }
     expect(tested).toBe(true);
   });
+
+  it('names floor squares, not internal room ids, in trap offers', () => {
+    const q = play(shift('route-labels'), s => s.run.incident === 14 && s.stage === 'choice');
+    expect(q.pending!.kind).toBe('preparation');
+    const labels = q.pending!.options.filter(o => o.id.startsWith('trap:')).map(o => o.label);
+    expect(labels.length).toBeGreaterThan(0);
+    for (const label of labels) { expect(label).not.toMatch(/room:/); expect(label).toMatch(/square [SAB]\d/); }
+  });
 });
