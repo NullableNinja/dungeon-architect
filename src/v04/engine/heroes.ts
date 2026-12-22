@@ -8,7 +8,8 @@ import { gearStats } from './economy';
 import { gearDef } from './content';
 import { CLASS_RESIST } from './skills';
 import { pickAppearance } from './appearances';
-import { CLASS_IDS, RARITY_IDS, type ClassId, type Rarity, type Stats, type StatusId } from './types';
+import { themeFor } from './data05';
+import { CLASS_IDS, RARITY_IDS, SLOTS, type ClassId, type Rarity, type Stats, type StatusId } from './types';
 
 export interface HeroItem { defId: string; rarity: Rarity; level: number }
 export interface Hero {
@@ -23,6 +24,28 @@ export interface PartyInfo {
 }
 const SCALED: (keyof Stats)[] = ['hp', 'atk', 'def', 'mag', 'res'];
 const ROLE_ORDER = { tank: 0, bruiser: 1, caster: 2, support: 3 } as const;
+
+/**
+ * Theme-weighted loot table (Tommy, 2026-12-22): each dungeon theme draws from its own deterministic pool of up to
+ * 20 items per slot, with 8 favourites per slot weighted ×3, so duplicates keep coming for 3→1 merges however large
+ * the gear catalogue grows.
+ */
+export function dropPool(n: number): { id: string; weight: number }[] {
+  const theme = themeFor(n);
+  const rng = createRng('v05-drop-pool', theme);
+  const pool: { id: string; weight: number }[] = [];
+  for (const slot of SLOTS) {
+    const items = CONTENT.gear.filter(g => g.slot === slot).map(g => g.id);
+    for (let i = items.length - 1; i > 0; i--) { const j = Math.floor(rng.nextFloat() * (i + 1)); [items[i], items[j]] = [items[j]!, items[i]!]; }
+    items.slice(0, 20).forEach((id, i) => pool.push({ id, weight: i < 8 ? 3 : 1 }));
+  }
+  return pool.length ? pool : CONTENT.gear.map(g => ({ id: g.id, weight: 1 }));
+}
+function pickWeighted(rng: { nextFloat(): number }, pool: { id: string; weight: number }[]): string {
+  let roll = rng.nextFloat() * pool.reduce((t, p) => t + p.weight, 0);
+  for (const p of pool) { roll -= p.weight; if (roll < 0) return p.id; }
+  return pool[pool.length - 1]!.id;
+}
 
 /** Which authored story (if any) plays raid `raid` of `total` in dungeon n. */
 export function storyFor(n: number, raid: number, total: number): StoryParty | null {
@@ -94,9 +117,11 @@ export function generateRaidParty(seed: string, n: number, raid: number, total: 
     stats.spd *= Math.min(2, 1 + 0.04 * (n - 1));
     applyPersonality(stats, personality?.statEffect);
     const gear: HeroItem[] = [];
-    const items = (champion ? 1 : 0) + (rng.nextFloat() < RAID.heroGearChance ? 1 : 0);
+    // Every adventurer carries gear (Soda Dungeon rule): one piece, champions two. It drops the moment they go down.
+    const items = champion ? 2 : 1;
+    const pool = dropPool(n);
     for (let k = 0; k < items; k++) {
-      const def = pick(CONTENT.gear);
+      const def = gearDef(pickWeighted(rng, pool));
       gear.push({ defId: def.id, rarity: rollRarity(rng, n, champion), level: Math.max(1, Math.round(heroLevel(n, raid) / 2)) });
     }
     for (const item of gear) for (const [stat, value] of Object.entries(gearStats(gearDef(item.defId).statProfile, item.rarity, item.level))) {

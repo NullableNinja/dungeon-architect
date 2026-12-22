@@ -5,7 +5,7 @@ import { classText, monsterText } from '../engine/content';
 import { skillText } from '../engine/content05';
 import { CLASSES, MONSTERS } from '../engine/data';
 import { SKILL_IDS, type BossGate, type ClassId, type MonsterId, type SkillId, type StatusId } from '../engine/types';
-import { Background, Sprite } from './art';
+import { Background, Sprite, UiIcon } from './art';
 import { CharacterSprite, EffectSprite, MonsterSprite, StatusIcon, bossBackgroundUrl } from './art05';
 import { beatDelay, EFFECT_MS, groupBeats } from './beats';
 import { buzz, play } from './sound';
@@ -13,18 +13,27 @@ import { buzz, play } from './sound';
 interface Float { key: string; unit: number; text: string; kind: 'damage' | 'crit' | 'heal' | 'miss' | 'status'; status?: StatusId }
 interface Shot { key: string; from: number; to: number; skill?: SkillId; kind: 'orb' | 'arrow' | 'slash' | 'skill' }
 
-/** Fixed fighter slot (percent of the arena): crew on the left, adventurers on the right. Motion is transforms only. */
-function slot(side: 'crew' | 'enemy', index: number, count: number): { top: number; inset: number } {
-  return { top: count <= 1 ? 30 : 4 + (index * 52) / (count - 1), inset: 3 + (index % 2) * 11 };
+/**
+ * Fixed fighter slots standing ON the stage floor: a front row and a slightly smaller back row per side, feet on the
+ * floor band (the art's feet sit at 88% of each box), with a contact shadow. Motion is transforms only.
+ */
+function slot(side: 'crew' | 'enemy', index: number, count: number): { bottom: number; inset: number; back: boolean } {
+  const back = count > 2 && index % 2 === 1;
+  const col = count > 2 ? Math.floor(index / 2) : index;
+  const step = count > 2 ? 21 : 24;
+  return { back, bottom: back ? 19 : 4, inset: 1 + col * step + (back ? 11 : 0) };
 }
 function slotStyle(side: 'crew' | 'enemy', index: number, count: number): CSSProperties {
   const s = slot(side, index, count);
-  return side === 'crew' ? { top: `${s.top}%`, left: `${s.inset}%`, zIndex: 10 + index } : { top: `${s.top}%`, right: `${s.inset}%`, zIndex: 10 + index };
+  const z = s.back ? 10 + index : 30 + index;
+  // Fighters shrink a little as a side gets crowded, so five monsters still read as five.
+  const width = count <= 2 ? 'clamp(96px, 30%, 136px)' : count === 3 ? 'clamp(84px, 26%, 120px)' : 'clamp(76px, 23%, 108px)';
+  return side === 'crew' ? { bottom: `${s.bottom}%`, left: `${s.inset}%`, zIndex: z, width } : { bottom: `${s.bottom}%`, right: `${s.inset}%`, zIndex: z, width };
 }
-/** Approximate centre of a fighter (arena percent) for projectiles. */
+/** Approximate centre of a fighter's body (arena percent) for projectiles. */
 function centre(side: 'crew' | 'enemy', index: number, count: number): { x: number; y: number } {
   const s = slot(side, index, count);
-  return { x: side === 'crew' ? s.inset + 16 : 100 - s.inset - 16, y: s.top + 17 };
+  return { x: side === 'crew' ? s.inset + 15 : 100 - s.inset - 15, y: 100 - s.bottom - (s.back ? 22 : 24) };
 }
 const STATUS_IDS: StatusId[] = ['burn', 'freeze', 'shock', 'poison', 'bleed'];
 const STATUS_TEXT: Record<string, string> = { stun: 'Stunned!', stunned: 'Stunned!', frozen: 'Frozen!', weaken: 'ATK ↓', execute: 'Laid off!', shatter: 'SHATTER!', glacier: 'Glacier!', revive: 'Back up!' };
@@ -109,7 +118,7 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
         const alive = (hp[i] ?? 0) > 0;
         const acting = actor === u.id;
         const ranged = u.side === 'enemy' ? CLASSES[u.kind as ClassId]?.attack === 'magic' || u.kind === 'ranger' : MONSTERS[u.kind as MonsterId]?.attack === 'magic';
-        const classes = ['v4-fighter', `v4-${u.side}`, u.boss ? 'v4-boss' : '', !alive ? 'v4-ko v5-ko' : '', acting ? (ranged ? 'v5-cast' : 'v5-lunge') : '',
+        const classes = ['v4-fighter', `v4-${u.side}`, slot(u.side, u.slot, counts[u.side]).back ? 'v5-back' : 'v5-front', u.boss ? 'v4-boss' : '', !alive ? 'v4-ko v5-ko' : '', acting ? (ranged ? 'v5-cast' : 'v5-lunge') : '',
           hitTargets.has(u.id) ? (critTargets.has(u.id) ? 'v5-hit v5-crit-hit' : 'v5-hit') : '', healTargets.has(u.id) ? 'v5-healed' : ''].filter(Boolean).join(' ');
         return <div key={u.id} data-fighter={u.id} data-kind={u.kind} className={classes} style={{ ...slotStyle(u.side, u.slot, counts[u.side]), ['--idle-delay' as string]: `${(i * 173) % 900}ms` }}>
           <div key={acting || hitTargets.has(u.id) || healTargets.has(u.id) ? `b${beat}` : 'idle'} className="v4-fighter-body">
@@ -120,6 +129,7 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
                 : <Sprite kind="adventurer" id={u.kind} />}
             </div>
             {healTargets.has(u.id) && <span className="v5-heal-sparkles" aria-hidden="true"><i /><i /><i /></span>}
+            {!alive && u.side === 'enemy' && <span className="v5-soul" aria-label={`${u.name}'s soul, collected`}><UiIcon name="soul" /></span>}
           </div>
           <div className="v4-hpbar" aria-label={`${u.name} HP`}><i style={{ width: `${Math.max(0, Math.min(100, ((hp[i] ?? 0) / u.maxHp) * 100))}%` }} /></div>
           <span className="v4-fighter-name">{u.name}</span>

@@ -4,8 +4,9 @@ import { addTrap, claimIncome, hireManager, newDungeon, pendingIncome, postOf, s
 import { abandonRaid, chooseBuild, chooseMemo, finishRaid, nextDie, pickOffer, resolveRaidBattle, rollDie, startRaid, type RaidState } from '../src/v04/engine/raid';
 import { addXp, hire, promote, tavernOffers } from '../src/v04/engine/actions';
 import { alarmGates, boardSize, bossSlots, partiesToClear, roomSlots, addTrapCost, upgradeCost, managerCost } from '../src/v04/engine/data05';
-import { generateRaidParty, storyFor } from '../src/v04/engine/heroes';
+import { dropPool, generateRaidParty, storyFor } from '../src/v04/engine/heroes';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
+import { CONTENT05 } from '../src/v04/engine/content05';
 
 const H = 3_600_000;
 /** Advance the raid until it ends, always taking the first option. */
@@ -20,6 +21,11 @@ function playOut(c: CompanyState, guard = 400): CompanyState {
   }
   return c;
 }
+/** Start a raid, then empty every post (the "heroes walk right in" case; startRaid itself refuses an unstaffed dungeon). */
+const startEmpty = (c: CompanyState): CompanyState => {
+  const started = startRaid(c, 1);
+  return { ...started, dungeons: started.dungeons.map(d => ({ ...d, rooms: Object.fromEntries(Object.keys(d.rooms).map(k => [k, []])), bosses: { mini: [], mid: [], final: [] } })) };
+};
 const strong = (c: CompanyState): CompanyState => ({ ...c, monsters: c.monsters.map(m => ({ ...m, level: 60 })), rank: 3, attributes: { might: 30, grit: 30, hustle: 30, luck: 30, sorcery: 30 } });
 
 describe('curves', () => {
@@ -118,14 +124,13 @@ describe('raids', () => {
   });
   it('an empty dungeon lets the heroes win; they steal 15% gold and the best unequipped, unlocked item only', () => {
     let c: CompanyState = { ...newCompany('s'), gold: 1000 };
-    c = { ...c, dungeons: c.dungeons.map(d => ({ ...d, bosses: { mini: [], mid: [], final: [] } })) };
     c = { ...c, inventory: [
       { uid: 'i:a', defId: 'x', rarity: 'mythic', level: 1, locked: true },
       { uid: 'i:b', defId: 'x', rarity: 'legendary', level: 1 },
       { uid: 'i:c', defId: 'x', rarity: 'epic', level: 1 },
       { uid: 'i:d', defId: 'x', rarity: 'common', level: 1 },
     ], monsters: c.monsters.map(m => (m.uid === 'm:1' ? { ...m, gear: { weapon: 'i:b' } } : m)) };
-    const out = playOut(startRaid(c, 1));
+    const out = playOut(startEmpty(c));
     expect(out.lastOutcome?.won).toBe(false);
     expect(out.lastOutcome!.stolenItem?.rarity).toBe('epic');
     expect(out.inventory.map(i => i.uid).sort()).toEqual(['i:a', 'i:b', 'i:d']);
@@ -134,10 +139,11 @@ describe('raids', () => {
     expect(dungeonOf(out, 1).raidsWon).toBe(0);
   });
   it('the next raid after a loss is the same story party', () => {
-    let c: CompanyState = newCompany('s');
-    c = { ...c, dungeons: c.dungeons.map(d => ({ ...d, bosses: { mini: [], mid: [], final: [] } })) };
+    const c: CompanyState = newCompany('s');
     const first = startRaid(c, 1).raid!.info.name;
-    const again = startRaid(playOut(startRaid(c, 1)), 1).raid!.info.name;
+    const lost = playOut(startEmpty(c));
+    expect(lost.lastOutcome!.won).toBe(false);
+    const again = startRaid({ ...lost, dungeons: c.dungeons }, 1).raid!.info.name;
     expect(again).toBe(first);
   });
   it('abandoning counts as a loss without theft', () => {
@@ -263,5 +269,62 @@ describe('employee identities', () => {
     const unit = c.raid!.battle!.units.find(u => u.id === 'm:1')!;
     expect(unit.name).toBe(c.monsters[0]!.name);
     expect(unit.look).toBe(c.monsters[0]!.look);
+  });
+});
+
+describe('loot drops and souls (Soda Dungeon rule)', () => {
+  it('every hero carries gear from the dungeon theme pool', () => {
+    const pool = new Set(dropPool(2).map(p => p.id));
+    const { heroes } = generateRaidParty('drops', 2, 3, partiesToClear(2));
+    expect(heroes.every(h => h.gear.length >= 1)).toBe(true);
+    expect(heroes.flatMap(h => h.gear).every(g => pool.has(g.defId))).toBe(true);
+    expect(dropPool(1).filter(p => p.weight > 1).length).toBeGreaterThan(0);
+  });
+  it('keeps gear and souls from heroes downed in a raid you still lose', () => {
+    const c = startRaid({ ...newCompany('drops'), gold: 100 }, 1);
+    const r = c.raid!;
+    const [first, ...rest] = r.heroes;
+    const fallen = { ...first!, hp: 0, gear: [] };
+    const lost = finishRaid({ ...c, raid: { ...r, heroes: [fallen, ...rest], dropped: first!.gear } }, false);
+    expect(lost.lastOutcome!.won).toBe(false);
+    expect(lost.lastOutcome!.items).toEqual(first!.gear);
+    expect(lost.lastOutcome!.souls).toBeGreaterThan(0);
+    // The fresh loot is never what the thieves take.
+    expect(lost.inventory.length).toBe(first!.gear.length);
+  });
+  it('a hero downed by a battle drops gear immediately and is not looted twice', () => {
+    let c = strong(newCompany('drops2'));
+    c = playOut(startRaid(c, 1));
+    const o = c.lastOutcome!;
+    expect(o.won).toBe(true);
+    expect(c.inventory.length).toBe(o.items.length);
+  });
+});
+
+it('refuses to open an unstaffed dungeon for raids', () => {
+  const c = newCompany('empty');
+  const bare = { ...c, dungeons: c.dungeons.map(d => ({ ...d, bosses: { mini: [], mid: [], final: [] } })) };
+  expect(() => startRaid(bare, 1)).toThrow(/stationed/);
+});
+
+describe('review regressions', () => {
+  it('re-indexes living heroes into consecutive battle slots', () => {
+    let c = station(newCompany('slots'), 1, { kind: 'boss', gate: 'mini' }, ['m:1']);
+    c = startRaid(c, 1);
+    const heroes = c.raid!.heroes.length > 1 ? c.raid!.heroes.map((h, i) => (i === 0 ? { ...h, hp: 0 } : h)) : c.raid!.heroes;
+    c = { ...c, raid: { ...c.raid!, heroes, turn: alarmGates(1)[0] - 1 } };
+    c = rollDie(c);
+    const slots = c.raid!.battle!.units.filter(u => u.side === 'enemy').map(u => u.slot);
+    expect(slots).toEqual(slots.map((_, i) => i));
+  });
+  it('the monsters-heal memo never lowers anyone’s HP', () => {
+    const c = startRaid(newCompany('memo'), 1);
+    const memo = { id: 'heal_test', title: 'T', text: 'T', choices: [{ label: 'a', effect: 'monster_heal' as const, value: 10 }, { label: 'b', effect: 'nothing' as const, value: 1 }] };
+    CONTENT05.memos.push(memo);
+    try {
+      const raid = { ...c.raid!, stage: 'memo' as const, memo: 'heal_test', monsterHp: { 'm:1': 99999 } };
+      const out = chooseMemo({ ...c, raid }, 0);
+      expect(out.raid!.monsterHp['m:1']).toBe(99999);
+    } finally { CONTENT05.memos.pop(); }
   });
 });

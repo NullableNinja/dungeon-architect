@@ -9,6 +9,7 @@ import { abandonRaid, chooseBuild, chooseMemo, heroesAlive, isSkillOffer, offerS
 import { SKILL_MAX_LEVEL } from '../engine/skills';
 import type { BossGate } from '../engine/types';
 import { BattleView } from './BattleView';
+import { UiIcon } from './art';
 import { StaffCameo } from './StaffCameo';
 
 import { BoardTileIcon, CharacterSprite, EffectSprite, StatusIcon, TrapIcon, boardBackgroundUrl, preloadLooks } from './art05';
@@ -41,6 +42,7 @@ export function RaidView({ company, act, speed, onSpeed }: { company: CompanySta
   useEffect(() => { preloadLooks(r.heroes.map(h => h.look)); }, [r.heroes]);
 
   // A new turn arrived from the engine: tumble the die, then hop the token tile by tile.
+  const speedRef = useRef(speed); speedRef.current = speed;
   useEffect(() => {
     if (r.turn === lastTurn.current) return;
     lastTurn.current = r.turn;
@@ -50,14 +52,16 @@ export function RaidView({ company, act, speed, onSpeed }: { company: CompanySta
     if (entry?.roll) {
       setPhase({ kind: 'dice', value: entry.roll });
       play('card');
-      const t = window.setTimeout(() => setPhase({ kind: 'hop', path: hopPath(from, entry.roll!, size), step: 0 }), Math.max(380, Math.round(700 / speed)));
-      return () => window.clearTimeout(t);
+      // No cleanup on purpose: changing speed (or any re-render) mid-tumble must never strand the die (review finding).
+      const path = hopPath(from, entry.roll!, size);
+      window.setTimeout(() => setPhase(p => (p.kind === 'dice' ? { kind: 'hop', path, step: 0 } : p)), Math.max(380, Math.round(700 / speedRef.current)));
+      return;
     }
     setShown(r.pos);
     if (entry) { setPopup({ key: r.turn, text: entry.text, kind: entry.kind }); if (entry.kind === 'boss') { play('crit'); buzz(30); } }
     // Let the boss alarm (or the net) land before the battle overlay covers it.
     setPhase({ kind: 'pause' });
-  }, [r.turn, r.pos, r.log, size, speed]);
+  }, [r.turn, r.pos, r.log, size]);
 
   useEffect(() => {
     if (phase.kind !== 'hop') return;
@@ -133,7 +137,7 @@ function PartyPanel({ r }: { r: RaidState }) {
     <div className="v5-party-name"><b>{r.info.name}</b><small>{r.info.goal}</small></div>
     <div className="v5-party-heroes">
       {r.heroes.map(h => <div key={h.id} className={`v5-hero-chip ${h.hp <= 0 ? 'down' : ''}`}>
-        <div className="v5-hero-portrait"><CharacterSprite look={h.look} classId={h.classId} pose="idle" /></div>
+        <div className="v5-hero-portrait"><CharacterSprite look={h.look} classId={h.classId} pose="idle" />{h.hp <= 0 && <span className="v5-soul small" aria-label="Soul collected"><UiIcon name="soul" /></span>}</div>
         <span className="v5-hero-name">{h.name}</span>
         <div className="v4-hpbar"><i style={{ width: `${Math.max(0, Math.min(100, (h.hp / h.maxHp) * 100))}%` }} /></div>
         <span className="v5-hero-status">{h.pending.map(s => <StatusIcon key={s} status={s} />)}</span>

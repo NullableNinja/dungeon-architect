@@ -6,7 +6,7 @@ import { CONTENT05, trapText } from './content05';
 import { simulateBattle, type BattleMods, type BattleResult, type Combatant } from './battle';
 import { buildCrew } from './shift';
 import { generateRaidParty, heroResist, type Hero, type HeroItem, type PartyInfo } from './heroes';
-import { dungeonOf, gatesFor, newDungeon, type DungeonState } from './dungeon';
+import { dungeonOf, gatesFor, newDungeon, stationedIn, type DungeonState } from './dungeon';
 import { companyBonus, monsterStats } from './stats';
 import { SKILL_MAX_LEVEL } from './skills';
 import { SKILL_IDS, TRAP_IDS, type BossGate, type CardEffect, type SkillId, type TileId, type TrapId } from './types';
@@ -33,6 +33,8 @@ export interface RaidState {
   log: Landing[];
   /** Gold paid out during the raid (ticket booth, memos), already banked. */
   paid: number;
+  /** Gear dropped by heroes the moment they went down: yours whatever the raid's outcome. */
+  dropped?: HeroItem[];
 }
 export interface RaidOutcome {
   dungeon: number; raidNo: number; won: boolean; abandoned: boolean; partyName: string; line: string;
@@ -55,6 +57,7 @@ const pickFrom = <T,>(rng: { nextFloat(): number }, list: readonly T[]): T => li
 export function startRaid(c: CompanyState, n: number): CompanyState {
   if (c.raid) fail('A raid is already in progress.');
   const d = dungeonOf(c, n);
+  if (!stationedIn(d).some(uid => c.monsters.some(m => m.uid === uid))) fail('Nobody is stationed in this dungeon yet. Assign monsters on its Stations screen first.');
   const total = partiesToClear(n);
   const replay = d.cleared;
   const raidNo = replay ? Math.max(1, Math.ceil(total * RAID.replayDifficulty)) : Math.min(total, d.raidsWon + 1);
@@ -95,7 +98,7 @@ function heroCombatants(r: RaidState): Combatant[] {
     return [{ id: h.id, side: 'enemy' as const, name: h.name, kind: h.classId, slot, role: spec.role, attack: spec.attack, special: spec.special,
       taunt: spec.taunt, targetsBack: spec.targetsBack, stats: s, hp: h.hp, boss: r.info.champion && slot === 0, personality: h.personality,
       statuses: h.pending, resist: heroResist(h.classId), look: h.look }];
-  });
+  }).map((u, slot) => ({ ...u, slot }));
 }
 function mods(r: RaidState): BattleMods {
   const sum = (type: string) => r.cards.filter(e => e.type === type).reduce((t, e) => t + e.value, 0);
@@ -121,7 +124,8 @@ function fight(c: CompanyState, r: RaidState, context: BattleContext): RaidState
 export function resolveRaidBattle(c: CompanyState): CompanyState {
   const r = requireRaid(c, 'battle');
   const result = r.battle ?? fail('No battle to resolve.');
-  const heroes = r.heroes.map(h => (result!.finalHp[h.id] === undefined ? h : { ...h, hp: result!.finalHp[h.id]!, pending: [] }));
+  const fallen = r.heroes.filter(h => h.hp > 0 && (result!.finalHp[h.id] ?? h.hp) <= 0);
+  const heroes = r.heroes.map(h => (result!.finalHp[h.id] === undefined ? h : { ...h, hp: result!.finalHp[h.id]!, pending: [], ...(result!.finalHp[h.id]! <= 0 ? { gear: [] } : {}) }));
   const monsterHp = { ...r.monsterHp };
   const crewIds = result!.units.filter(u => u.side === 'crew').map(u => u.id);
   for (const id of crewIds) monsterHp[id] = result!.finalHp[id] ?? 0;
@@ -129,7 +133,7 @@ export function resolveRaidBattle(c: CompanyState): CompanyState {
   const heal = r.cards.filter(e => e.type === 'heal_after_wave').reduce((t, e) => t + e.value, 0);
   if (heal > 0) for (const unit of result!.units.filter(u => u.side === 'crew')) if ((monsterHp[unit.id] ?? 0) > 0) monsterHp[unit.id] = Math.min(unit.maxHp, Math.round(monsterHp[unit.id]! + unit.maxHp * heal / 100));
   const fought = [...new Set([...r.fought, ...crewIds])];
-  let next: RaidState = { ...r, heroes, monsterHp, fought, battle: null, revivesLeft: Math.max(0, r.revivesLeft - result!.revivesUsed), stage: 'roll' };
+  let next: RaidState = { ...r, heroes, monsterHp, fought, dropped: [...(r.dropped ?? []), ...fallen.flatMap(h => h.gear)], battle: null, revivesLeft: Math.max(0, r.revivesLeft - result!.revivesUsed), stage: 'roll' };
   const kills = result!.kills;
   const company: CompanyState = { ...c, counters: { ...c.counters, kills: c.counters.kills + kills } };
   if (!heroesAlive(next).length) return finishRaid({ ...company, raid: next }, true);
@@ -197,6 +201,8 @@ function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapG
         const gets = status && (status !== 'freeze' || rng.nextFloat() * 100 < freezeChance);
         return { ...h, hp, pending: gets && !h.pending.includes(status!) ? [...h.pending, status!] : h.pending };
       }), netted: trap === 'net' ? true : r.netted };
+      const fallen = r0.heroes.filter((h, i) => h.hp > 0 && r.heroes[i]!.hp <= 0);
+      if (fallen.length) r = { ...r, heroes: r.heroes.map(h => (fallen.some(f => f.id === h.id) ? { ...h, gear: [] } : h)), dropped: [...(r.dropped ?? []), ...fallen.flatMap(h => h.gear)] };
       const text = `${trapText(trap).name} (lv ${tile.level})! ${trapText(trap).description}`;
       if (!heroesAlive(r).length) return finishRaid({ ...c, raid: pushLog(r, entry(text)) }, true);
       return { ...c, raid: pushLog(r, entry(text)) };
@@ -319,7 +325,7 @@ export function chooseMemo(c: CompanyState, choice: number): CompanyState {
       const hp: Record<string, number> = {};
       for (const [uid, left] of Object.entries(next.monsterHp)) {
         const m = c.monsters.find(x => x.uid === uid);
-        hp[uid] = left > 0 && m ? Math.min(Math.round(monsterStats(c, m).hp), Math.round(left + monsterStats(c, m).hp * value / 100)) : left;
+        hp[uid] = left > 0 && m ? Math.max(left, Math.min(Math.round(monsterStats(c, m).hp), Math.round(left + monsterStats(c, m).hp * value / 100))) : left;
       }
       next = { ...next, monsterHp: hp }; break;
     }
@@ -354,15 +360,21 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   let gold = 0, souls = 0, stolenGold = 0;
   let stolenItem: HeroItem | null = null;
   const items: HeroItem[] = [];
+  // Every hero who went down dropped their gear and their soul; on a win the survivors' gear is looted too.
+  const downed = won ? r.heroes.length : r.heroes.filter(h => h.hp <= 0).length;
+  const fresh = new Set<string>();
+  for (const item of [...(r.dropped ?? []), ...(won ? r.heroes.flatMap(h => h.gear) : [])]) {
+    items.push(item);
+    fresh.add(`i:${next.nextUid}`);
+    next = { ...next, inventory: [...next.inventory, { uid: `i:${next.nextUid}`, defId: item.defId, rarity: item.rarity, level: item.level }], nextUid: next.nextUid + 1 };
+  }
+  souls = Math.round(downed * RAID.soulsPerHero * RAID.soulsDungeonGrowth ** (n - 1) * (won && r.info.champion ? 3 : 1) * (1 + cardSum('souls_pct') / 100));
+  if (won) souls = Math.max(1, souls);
+  next = { ...next, souls: next.souls + souls };
   if (won) {
     const heroGold = r.heroes.reduce((t, h) => t + h.gold, 0);
     gold = Math.round((r.pot + r.sack * (1 + RAID.vaultInterestPct / 100) + heroGold) * (1 + goldFind(c, d) / 100) * (1 + cardSum('gold_pct') / 100));
-    souls = Math.max(1, Math.round(r.heroes.length * RAID.soulsPerHero * RAID.soulsDungeonGrowth ** (n - 1) * (r.info.champion ? 3 : 1) * (1 + cardSum('souls_pct') / 100)));
-    next = { ...next, gold: next.gold + gold, souls: next.souls + souls };
-    for (const h of r.heroes) for (const item of h.gear) {
-      items.push(item);
-      next = { ...next, inventory: [...next.inventory, { uid: `i:${next.nextUid}`, defId: item.defId, rarity: item.rarity, level: item.level }], nextUid: next.nextUid + 1 };
-    }
+    next = { ...next, gold: next.gold + gold };
   } else {
     // Consolation: every hero your dungeon downed still pays out, so a losing streak keeps moving you forward.
     const downed = r.heroes.filter(h => h.hp <= 0).length;
@@ -372,7 +384,7 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   if (!won && !abandoned) {
     stolenGold = Math.min(Math.floor(next.gold * RAID.theftPct / 100), r.pot * RAID.theftCapPots);
     const worn = new Set(next.monsters.flatMap(m => Object.values(m.gear)));
-    const loot = next.inventory.filter(i => !i.locked && !worn.has(i.uid)).sort((a, b) => itemWorth(b.rarity, b.level) - itemWorth(a.rarity, a.level))[0];
+    const loot = next.inventory.filter(i => !i.locked && !worn.has(i.uid) && !fresh.has(i.uid)).sort((a, b) => itemWorth(b.rarity, b.level) - itemWorth(a.rarity, a.level))[0];
     if (loot) stolenItem = { defId: loot.defId, rarity: loot.rarity, level: loot.level };
     next = { ...next, gold: next.gold - stolenGold, inventory: loot ? next.inventory.filter(i => i.uid !== loot.uid) : next.inventory };
   }

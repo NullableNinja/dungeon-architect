@@ -23,7 +23,7 @@ const name = (d: DungeonState) => dungeonName(d.n, themeText(d.theme).name);
 export function DungeonsScreen({ company, act, speed, onSpeed }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void }) {
   const [view, setView] = useState<{ kind: 'map' } | { kind: 'stations' | 'build'; n: number }>({ kind: 'map' });
   if (company.raid) return <RaidView company={company} act={act} speed={speed} onSpeed={onSpeed} />;
-  if (company.lastOutcome) return <Outcome company={company} act={act} />;
+  if (company.lastOutcome) return <Outcome company={company} act={act} openStations={n => { act(dismissOutcome); setView({ kind: 'stations', n }); }} />;
   if (view.kind === 'stations') return <Stations company={company} act={act} n={view.n} onBack={() => setView({ kind: 'map' })} />;
   if (view.kind === 'build') return <Build company={company} act={act} n={view.n} onBack={() => setView({ kind: 'map' })} />;
   return <CompanyMap company={company} act={act} open={(kind, n) => setView({ kind, n })} />;
@@ -73,7 +73,7 @@ function CompanyMap({ company, act, open }: { company: CompanyState; act: Act; o
           {frontier && staff < 3 && <p className="v5-warning">{staff === 0 ? 'Nobody is stationed here — the heroes would walk straight in.' : `Only ${staff} monster${staff === 1 ? '' : 's'} on duty. Station more (or hire at the Tavern) before opening.`}</p>}
           {d.cleared && (d.manager
             ? <div className="v5-manager"><StaffCameo roles={['manager', 'executive', 'archivist', 'inspector', 'finance']} staffKey={`manager:${d.n}`} className="compact v5-manager-cameo" /><span><b>{themeText(d.theme).managerName}</b> <small>{themeText(d.theme).managerTitle}</small></span>
-              <button type="button" className="v4-secondary" disabled={income.gold <= 0 && income.souls <= 0} onClick={() => act(c => claimIncome(c, d.n, Date.now(), addXp), 'coin')}>
+              <button type="button" className="v4-secondary" disabled={income.gold <= 0 && income.souls <= 0 && d.lastClaim <= now} onClick={() => act(c => claimIncome(c, d.n, Date.now(), addXp), 'coin')}>
                 Collect <UiIcon name="gold" />{abbreviate(income.gold)}{income.souls > 0 && <> <UiIcon name="soul" />{abbreviate(income.souls)}</>}
               </button></div>
             : <div className="v5-manager hire"><span>Hire <b>{themeText(d.theme).managerName}</b> to run this dungeon for passive income.</span>
@@ -185,9 +185,11 @@ function Build({ company, act, n, onBack }: { company: CompanyState; act: Act; n
   </div>;
 }
 
-function Outcome({ company, act }: { company: CompanyState; act: Act }) {
+function Outcome({ company, act, openStations }: { company: CompanyState; act: Act; openStations: (n: number) => void }) {
   const o = company.lastOutcome!;
   const d = dungeonOf(company, o.dungeon);
+  const nextN = o.newDungeon ?? o.dungeon;
+  const nextStaffed = stationedIn(dungeonOf(company, nextN)).length > 0;
   return <div className={`v4-screen v5-outcome ${o.won ? 'won' : 'lost'}`}>
     <div className="v5-outcome-card">
       <small>{name(d)} · {o.partyName}</small>
@@ -201,6 +203,7 @@ function Outcome({ company, act }: { company: CompanyState; act: Act }) {
         </dl>
         {o.items.length > 0 && <div className="v5-loot-pour" aria-label="Looted gear">{o.items.map((it, i) => <span key={i} style={{ animationDelay: `${i * 110}ms` }}><GearIcon defId={it.defId} rarity={it.rarity} /></span>)}</div>}
       </> : <>
+        {o.items.length > 0 && <><p className="v4-muted">But the heroes your monsters downed dropped their gear (and their souls: +{abbreviate(o.souls)}):</p><div className="v5-loot-pour" aria-label="Dropped gear">{o.items.map((it, i) => <span key={i} style={{ animationDelay: `${i * 110}ms` }}><GearIcon defId={it.defId} rarity={it.rarity} /></span>)}</div></>}
         {!o.abandoned && <p className="v5-theft">They stole <UiIcon name="gold" />{abbreviate(o.stolenGold)}{o.stolenItem && <> and your <GearIcon defId={o.stolenItem.defId} rarity={o.stolenItem.rarity} /> {o.stolenItem.rarity} treasure</>}.</p>}
         <p className="v4-muted">Your monsters kept {abbreviate(o.xp)} XP. Same party next time — upgrade, restation, and try again.</p>
       </>}
@@ -209,7 +212,9 @@ function Outcome({ company, act }: { company: CompanyState; act: Act }) {
       {o.cleared && <p className="v4-unlock">Dungeon cleared! {o.newDungeon ? `${name(dungeonOf(company, o.newDungeon))} is now open, and` : ''} you can hire a manager to run {name(d)} for passive income.</p>}
       <div className="v5-outcome-actions">
         <button type="button" className="v4-secondary" onClick={() => act(dismissOutcome, 'tap')}>Back to the map</button>
-        <button type="button" className="v4-primary" onClick={() => act(c => startRaid(dismissOutcome(c), o.newDungeon ?? o.dungeon), 'card')}>{o.newDungeon ? 'Next dungeon' : 'Next raid'}</button>
+        {nextStaffed
+          ? <button type="button" className="v4-primary" onClick={() => act(c => startRaid(dismissOutcome(c), nextN), 'card')}>{o.newDungeon ? 'Next dungeon' : 'Next raid'}</button>
+          : <button type="button" className="v4-primary" onClick={() => openStations(nextN)}>Staff the new dungeon</button>}
       </div>
     </div>
   </div>;
