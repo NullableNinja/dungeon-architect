@@ -13,7 +13,7 @@ export const GEAR_MAX_LEVEL = 100;
 export const DROP_RARITY_WEIGHTS: Record<Rarity, number> = { common: 60, uncommon: 25, rare: 10, epic: 4, legendary: 0.9, mythic: 0.1, absurd: 0 };
 
 export const TUNING = {
-  attributeBase: 36, attributeGrowth: 1.1, rankCostStep: 2,
+  attributeBase: 36, attributeGrowth: 1.1, rankCostStep: 1.6,
   soulBase: 3, soulGrowth: 1.15,
   gearBase: 6, gearGrowth: 1.07,
   hireBase: 30, hireGrowth: 1.7, freeHires: 3,

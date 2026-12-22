@@ -1,0 +1,114 @@
+import { createRng } from '../../engine/rng';
+import { CLASSES, DROP_RARITY_WEIGHTS } from './data';
+import { RAID, heroLevel, heroScale, raidPot } from './data05';
+import { CONTENT } from './content';
+import { CONTENT05, type StoryParty } from './content05';
+import { applyPersonality } from './party';
+import { gearStats } from './economy';
+import { gearDef } from './content';
+import { CLASS_RESIST } from './skills';
+import { pickAppearance } from './appearances';
+import { CLASS_IDS, RARITY_IDS, type ClassId, type Rarity, type Stats, type StatusId } from './types';
+
+export interface HeroItem { defId: string; rarity: Rarity; level: number }
+export interface Hero {
+  id: string; name: string; classId: ClassId; personality: string; look: string; level: number;
+  stats: Stats; maxHp: number; hp: number; gear: HeroItem[]; gold: number;
+  /** Statuses from traps, applied at the start of the next fight. */
+  pending: StatusId[]; line: string;
+}
+export interface PartyInfo {
+  name: string; goal: string; intro: string; midLine: string; heroesWin: string; heroesLose: string;
+  story: StoryParty['slot'] | null; champion: boolean;
+}
+const SCALED: (keyof Stats)[] = ['hp', 'atk', 'def', 'mag', 'res'];
+const ROLE_ORDER = { tank: 0, bruiser: 1, caster: 2, support: 3 } as const;
+
+/** Which authored story (if any) plays raid `raid` of `total` in dungeon n. */
+export function storyFor(n: number, raid: number, total: number): StoryParty | null {
+  const stories = CONTENT05.parties.story.filter(s => s.dungeon === n);
+  if (!stories.length) return null;
+  if (raid === 1) return stories.find(s => s.slot === 'first') ?? null;
+  if (raid === total) return stories.find(s => s.slot === 'champion') ?? null;
+  const mids = stories.filter(s => s.slot === 'mid');
+  for (let k = 0; k < mids.length; k++) {
+    const at = Math.min(total - 1, Math.max(2, Math.round(((k + 1) * total) / (mids.length + 1))));
+    if (at === raid) return mids[k]!;
+  }
+  return null;
+}
+
+function rollRarity(rng: { nextFloat(): number }, n: number, champion: boolean): Rarity {
+  const boost = 1 + 0.35 * (n - 1) + (champion ? 1.5 : 0);
+  const weights = RARITY_IDS.map(r => DROP_RARITY_WEIGHTS[r] * (r === 'common' ? 1 : boost));
+  let roll = rng.nextFloat() * weights.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < weights.length; i++) { roll -= weights[i]!; if (roll < 0) return RARITY_IDS[i]!; }
+  return 'common';
+}
+
+/**
+ * The raiding party for raid `raid` (1-based) of dungeon n. Authored stories where they exist, otherwise a generated
+ * who + why. Deterministic per seed. `replay` raids in a cleared dungeon are always generated.
+ */
+export function generateRaidParty(seed: string, n: number, raid: number, total: number, replay = false): { info: PartyInfo; heroes: Hero[]; pot: number } {
+  const rng = createRng(seed, `v05-party:${n}:${raid}:${replay ? 'r' : 's'}`);
+  const pick = <T,>(list: readonly T[]): T => list[Math.floor(rng.nextFloat() * list.length)]!;
+  const story = replay ? null : storyFor(n, raid, total);
+  const champion = !replay && raid === total;
+  const { personalities, firstNames, classes, champions } = CONTENT.adventurers;
+  /** Identity key per member: the same story hero or champion always has the same appearance. */
+  let members: { name: string; classId: ClassId; personalityId: string; line: string; key?: string }[];
+  let info: PartyInfo;
+  if (story) {
+    members = story.members.map(m => ({ ...m, key: `story:${n}:${story.name}:${m.name}` }));
+    info = { name: story.name, goal: story.goal, intro: story.intro, midLine: story.midLine, heroesWin: story.heroesWin, heroesLose: story.heroesLose, story: story.slot, champion };
+  } else {
+    const who = pick(CONTENT05.parties.who), why = pick(CONTENT05.parties.why);
+    const leader = champion ? champions[(n - 1) % champions.length] : undefined;
+    const classIds: ClassId[] = leader ? [leader.classId, ...who.classes.slice(0, 2)] : [...who.classes];
+    members = classIds.map((classId, i) => {
+      const personality = pick(personalities);
+      const title = pick(classes.find(c => c.id === classId)?.titles ?? ['']);
+      const name = i === 0 && leader ? leader.name : `${title} ${pick(firstNames)}`.trim();
+      return { name, classId, personalityId: personality.id, line: pick(personality.barks.enter), key: i === 0 && leader ? `champion:${leader.name}` : undefined };
+    });
+    const name = leader ? `${leader.name}’s Elite` : who.text;
+    info = {
+      name, goal: `${who.text} ${why}`, intro: leader?.intro ?? `${who.text} ${why}`, midLine: 'Is it just me, or are these rooms getting meaner?',
+      heroesWin: 'Thanks for the loot! Five stars, would raid again.', heroesLose: leader?.defeat ?? 'We demand a refund…', story: null, champion,
+    };
+  }
+  const size = Math.max(1, Math.min(4, members.length));
+  const base = heroScale(n, raid) * (champion ? RAID.championMult : 1);
+  // Small parties: full toughness bonus on HP, square-rooted on damage (two bonuses multiplied would square the threat).
+  const hpScale = base * RAID.heroHpMult * RAID.sizeMult[size]!, hitScale = base * Math.sqrt(RAID.sizeMult[size]!);
+  const pot = raidPot(n, raid, champion);
+  const heroes = members.slice(0, 4).map((m, i): Hero => {
+    const classId = (CLASS_IDS as readonly string[]).includes(m.classId) ? m.classId : 'knight';
+    const spec = CLASSES[classId];
+    const personality = personalities.find(p => p.id === m.personalityId) ?? personalities[0]!;
+    const stats = { ...spec.base };
+    for (const key of SCALED) stats[key] *= key === 'atk' || key === 'mag' ? hitScale : hpScale;
+    stats.spd *= Math.min(2, 1 + 0.04 * (n - 1));
+    applyPersonality(stats, personality?.statEffect);
+    const gear: HeroItem[] = [];
+    const items = (champion ? 1 : 0) + (rng.nextFloat() < RAID.heroGearChance ? 1 : 0);
+    for (let k = 0; k < items; k++) {
+      const def = pick(CONTENT.gear);
+      gear.push({ defId: def.id, rarity: rollRarity(rng, n, champion), level: Math.max(1, Math.round(heroLevel(n, raid) / 2)) });
+    }
+    for (const item of gear) for (const [stat, value] of Object.entries(gearStats(gearDef(item.defId).statProfile, item.rarity, item.level))) {
+      if (stat in stats) stats[stat as keyof Stats] += value ?? 0;
+    }
+    for (const key of Object.keys(stats) as (keyof Stats)[]) stats[key] = Math.round(stats[key] * 10) / 10;
+    const maxHp = Math.max(1, Math.round(stats.hp));
+    return {
+      id: `h:${i}`, name: m.name, classId, personality: personality?.id ?? '', look: pickAppearance(classId, m.key ?? `${seed}:${n}:${raid}:${replay ? 'r' : 's'}:${i}:${m.name}`),
+      level: heroLevel(n, raid), stats, maxHp, hp: maxHp, gear, gold: Math.round(pot * RAID.heroGoldPct / 100 / size), pending: [], line: m.line,
+    };
+  });
+  heroes.sort((a, b) => ROLE_ORDER[CLASSES[a.classId].role] - ROLE_ORDER[CLASSES[b.classId].role]);
+  return { info, heroes: heroes.map((h, i) => ({ ...h, id: `h:${i}` })), pot };
+}
+
+export const heroResist = (classId: ClassId) => CLASS_RESIST[classId];

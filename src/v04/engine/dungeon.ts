@@ -1,0 +1,154 @@
+import { createRng } from '../../engine/rng';
+import { addTrapCost, alarmGates, bossSlots, boardSize, incomePerHour, managerCost, managerXpPerHour, offlineCapHours, partiesToClear, roomSlots, soulsPerHour, themeFor, upgradeCost } from './data05';
+import { BOSS_GATES, TRAP_IDS, type BossGate, type ThemeId, type TileId, type TrapId } from './types';
+import type { CompanyState } from './company';
+
+/** One tile of a dungeon board. Rooms and traps have levels that persist between raids. */
+export interface BoardTile { kind: TileId; trap?: TrapId; level: number }
+export interface DungeonState {
+  n: number; theme: ThemeId; tiles: BoardTile[];
+  /** Minion-room stations keyed by tile index, and boss-room stations. Monster uids in fighting order. */
+  rooms: Record<string, string[]>; bosses: Record<BossGate, string[]>;
+  raidsWon: number; raidsLost: number; cleared: boolean;
+  manager: { level: number } | null;
+  /** When passive income was last claimed (ms since epoch). */
+  lastClaim: number;
+}
+export type Post = { kind: 'room'; tile: number } | { kind: 'boss'; gate: BossGate };
+
+const fail = (message: string): never => { throw new Error(message); };
+
+/** Build dungeon n's board deterministically: START at 0, then a seeded shuffle of the template. */
+export function newDungeon(seed: string, n: number, now = 0): DungeonState {
+  const size = boardSize(n), extra = size - 24;
+  const rng = createRng(seed, `v05-board:${n}`);
+  const counts: [TileId, number][] = [
+    ['minion_room', 5 + Math.ceil(extra / 4)], ['trap', 3 + Math.floor(extra / 6)], ['vault', 2], ['campfire', 2], ['shrine', 2],
+    ['build', 3], ['card_shrine', 3], ['memo', 2],
+  ];
+  const bag: TileId[] = counts.flatMap(([kind, count]) => Array<TileId>(count).fill(kind));
+  while (bag.length < size - 1) bag.push('corridor');
+  for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(rng.nextFloat() * (i + 1)); [bag[i], bag[j]] = [bag[j]!, bag[i]!]; }
+  // Keep the first two tiles after START gentle: no hero campfire or shrine before the party has been hurt.
+  for (let i = 0; i < 2; i++) if (bag[i] === 'campfire' || bag[i] === 'shrine') { const k = bag.findIndex((t, idx) => idx > 3 && (t === 'minion_room' || t === 'trap')); if (k > 0) [bag[i], bag[k]] = [bag[k]!, bag[i]!]; }
+  const tiles: BoardTile[] = [{ kind: 'start', level: 1 }, ...bag.map(kind => ({ kind, level: 1, ...(kind === 'trap' ? { trap: TRAP_IDS[Math.floor(rng.nextFloat() * TRAP_IDS.length)]! } : {}) }))];
+  const rooms: Record<string, string[]> = {};
+  tiles.forEach((t, i) => { if (t.kind === 'minion_room') rooms[String(i)] = []; });
+  return { n, theme: themeFor(n), tiles, rooms, bosses: { mini: [], mid: [], final: [] }, raidsWon: 0, raidsLost: 0, cleared: false, manager: null, lastClaim: now };
+}
+
+export const dungeonOf = (c: CompanyState, n: number): DungeonState => c.dungeons.find(d => d.n === n) ?? fail(`Dungeon ${n} is not open yet.`);
+export const gatesFor = (d: DungeonState) => alarmGates(d.n);
+export const raidsNeeded = (d: DungeonState) => partiesToClear(d.n);
+export const totalLevels = (d: DungeonState) => d.tiles.reduce((t, tile) => t + (tile.kind === 'minion_room' || tile.kind === 'trap' ? tile.level : 0), 0);
+export function stationedIn(d: DungeonState): string[] {
+  return [...Object.values(d.rooms).flat(), ...BOSS_GATES.flatMap(g => d.bosses[g])];
+}
+/** The dungeon a monster guards, if any. */
+export const postOf = (c: CompanyState, uid: string): { n: number; post: Post } | null => {
+  for (const d of c.dungeons) {
+    for (const [tile, uids] of Object.entries(d.rooms)) if (uids.includes(uid)) return { n: d.n, post: { kind: 'room', tile: Number(tile) } };
+    for (const gate of BOSS_GATES) if (d.bosses[gate].includes(uid)) return { n: d.n, post: { kind: 'boss', gate } };
+  }
+  return null;
+};
+export function capacity(d: DungeonState, post: Post, rank: number): number {
+  if (post.kind === 'boss') return bossSlots(post.gate, rank);
+  const tile = d.tiles[post.tile];
+  if (!tile || tile.kind !== 'minion_room') fail('That tile is not a minion room.');
+  return roomSlots(tile!.level);
+}
+const withoutMonsters = (d: DungeonState, uids: string[]): DungeonState => ({
+  ...d,
+  rooms: Object.fromEntries(Object.entries(d.rooms).map(([k, v]) => [k, v.filter(u => !uids.includes(u))])),
+  bosses: { mini: d.bosses.mini.filter(u => !uids.includes(u)), mid: d.bosses.mid.filter(u => !uids.includes(u)), final: d.bosses.final.filter(u => !uids.includes(u)) },
+});
+const replaceDungeon = (c: CompanyState, d: DungeonState): CompanyState => ({ ...c, dungeons: c.dungeons.map(x => (x.n === d.n ? d : x)) });
+const raidHere = (c: CompanyState, n: number) => c.raid !== null && c.raid.dungeon === n;
+
+/** Station monsters at one post. A monster guards one post in one dungeon: it leaves wherever it was. */
+export function station(c: CompanyState, n: number, post: Post, uids: string[]): CompanyState {
+  const target = dungeonOf(c, n);
+  if (new Set(uids).size !== uids.length || uids.some(uid => !c.monsters.some(m => m.uid === uid))) fail('Unknown or repeated monster.');
+  if (uids.length > capacity(target, post, c.rank)) fail(`Only ${capacity(target, post, c.rank)} slot(s) at that post.`);
+  const busy = c.raid ? [c.raid.dungeon] : [];
+  for (const uid of uids) { const at = postOf(c, uid); if (at && at.n !== n && busy.includes(at.n)) fail('That monster is defending a raid in progress.'); }
+  if (raidHere(c, n)) fail('Stations are locked while a raid is in progress here.');
+  let next: CompanyState = { ...c, dungeons: c.dungeons.map(d => withoutMonsters(d, uids)) };
+  const d = dungeonOf(next, n);
+  const placed = post.kind === 'boss' ? { ...d, bosses: { ...d.bosses, [post.gate]: [...uids] } } : { ...d, rooms: { ...d.rooms, [String(post.tile)]: [...uids] } };
+  next = replaceDungeon(next, placed);
+  return next;
+}
+export function unstation(c: CompanyState, uid: string): CompanyState {
+  const at = postOf(c, uid);
+  if (!at) return c;
+  if (raidHere(c, at.n)) fail('Stations are locked while a raid is in progress here.');
+  return { ...c, dungeons: c.dungeons.map(d => withoutMonsters(d, [uid])) };
+}
+
+/** Raise a room or trap one level (gold). Persists for every later raid in this dungeon. */
+export function upgradeTile(c: CompanyState, n: number, index: number): CompanyState {
+  const d = dungeonOf(c, n), tile = d.tiles[index];
+  if (!tile || (tile.kind !== 'minion_room' && tile.kind !== 'trap')) fail('Only rooms and traps can be upgraded.');
+  const cost = upgradeCost(tile!.kind as 'minion_room' | 'trap', tile!.level, n);
+  if (c.gold < cost) fail(`Not enough gold (${cost} needed).`);
+  return replaceDungeon({ ...c, gold: c.gold - cost }, { ...d, tiles: d.tiles.map((t, i) => (i === index ? { ...t, level: t.level + 1 } : t)) });
+}
+export const trapCount = (d: DungeonState) => d.tiles.filter(t => t.kind === 'trap').length;
+/** Turn an empty corridor into a trap (gold). */
+export function addTrap(c: CompanyState, n: number, index: number, trap: TrapId): CompanyState {
+  const d = dungeonOf(c, n), tile = d.tiles[index];
+  if (!tile || tile.kind !== 'corridor') fail('Traps can only be built on empty corridors.');
+  if (!TRAP_IDS.includes(trap)) fail('Unknown trap.');
+  const cost = addTrapCost(n, trapCount(d));
+  if (c.gold < cost) fail(`Not enough gold (${cost} needed).`);
+  return replaceDungeon({ ...c, gold: c.gold - cost }, { ...d, tiles: d.tiles.map((t, i) => (i === index ? { kind: 'trap', trap, level: 1 } : t)) });
+}
+
+// ---------- managers & passive income ----------
+export function hireManager(c: CompanyState, n: number, now: number): CompanyState {
+  const d = dungeonOf(c, n);
+  if (!d.cleared) fail('Clear this dungeon before hiring its manager.');
+  if (d.manager) fail('This dungeon already has a manager.');
+  const cost = managerCost(n);
+  if (c.gold < cost) fail(`Not enough gold (${cost} needed).`);
+  return replaceDungeon({ ...c, gold: c.gold - cost }, { ...d, manager: { level: 1 }, lastClaim: now });
+}
+export interface Income { hours: number; gold: number; souls: number; xp: number }
+/** What a managed dungeon has earned since the last claim, capped; clock skew (now before lastClaim) earns nothing. */
+export function pendingIncome(c: CompanyState, d: DungeonState, now: number): Income {
+  if (!d.manager || !Number.isFinite(now)) return { hours: 0, gold: 0, souls: 0, xp: 0 };
+  const hours = Math.min(offlineCapHours(c.rank), Math.max(0, (now - d.lastClaim) / 3_600_000));
+  const staff = stationedIn(d).filter(uid => c.monsters.some(m => m.uid === uid)).length;
+  return {
+    hours,
+    gold: Math.floor(incomePerHour(d.n, totalLevels(d), staff, d.tiles.filter(t => t.kind === 'minion_room' || t.kind === 'trap').length) * hours),
+    souls: Math.floor(soulsPerHour(d.n) * hours),
+    xp: Math.floor(managerXpPerHour(d.n) * hours),
+  };
+}
+/** Bank a managed dungeon's earnings; XP goes to the monsters stationed there. */
+export function claimIncome(c: CompanyState, n: number, now: number, addXp: (c: CompanyState, uids: string[], xp: number) => CompanyState): CompanyState {
+  const d = dungeonOf(c, n);
+  const income = pendingIncome(c, d, now);
+  const stamped = replaceDungeon(c, { ...d, lastClaim: Number.isFinite(now) ? Math.max(now, 0) : d.lastClaim });
+  if (!income.hours) return stamped;
+  return addXp({ ...stamped, gold: stamped.gold + income.gold, souls: stamped.souls + income.souls }, stationedIn(d), income.xp);
+}
+
+/** Put a new hire at the first open post of the newest dungeon (boss rooms first, then minion rooms). */
+export function autoStation(c: CompanyState, uid: string): CompanyState {
+  if (postOf(c, uid)) return c;
+  const d = c.dungeons[c.dungeons.length - 1];
+  if (!d || raidHere(c, d.n)) return c;
+  const posts: Post[] = [
+    { kind: 'boss', gate: 'final' }, { kind: 'boss', gate: 'mid' }, { kind: 'boss', gate: 'mini' },
+    ...Object.keys(d.rooms).map(k => ({ kind: 'room' as const, tile: Number(k) })).sort((a, b) => a.tile - b.tile),
+  ];
+  for (const post of posts) {
+    const current = post.kind === 'boss' ? d.bosses[post.gate] : d.rooms[String(post.tile)] ?? [];
+    if (current.length < capacity(d, post, c.rank)) return station(c, d.n, post, [...current, uid]);
+  }
+  return c;
+}

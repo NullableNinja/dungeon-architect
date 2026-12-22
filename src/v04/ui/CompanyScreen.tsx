@@ -1,13 +1,14 @@
 import type { CompanyState } from '../engine/company';
 import { buyAttribute, buySoulLevel, promote, soulCap } from '../engine/actions';
 import { CONTENT, rankTitle } from '../engine/content';
-import { attributeCost, canPromote, promotionFloor, rankCap, soulCost } from '../engine/economy';
+import { attributeCost, canPromote, rankCap, soulCost } from '../engine/economy';
+import { reviewRaids } from '../engine/data05';
 import { SOUL_EFFECT, UNLOCKS, MAX_RANK } from '../engine/data';
 import { abbreviate } from '../engine/format';
 import { CORES, SUBS, type CoreId } from '../engine/types';
 import { RankBadge, SceneBanner, UiIcon } from './art';
 import { coreText, STAT_NAMES } from './describe';
-import type { Act } from './FloorScreen';
+import type { Act } from './act';
 
 /** Buy as many levels of one core as gold allows (stops at the cap). */
 function buyMax(c: CompanyState, core: CoreId): CompanyState {
@@ -22,8 +23,8 @@ function buyMax(c: CompanyState, core: CoreId): CompanyState {
 export function CompanyScreen({ company, act }: { company: CompanyState; act: Act }) {
   const cap = rankCap(company.rank);
   const done = CORES.reduce((t, k) => t + Math.min(company.attributes[k], cap) - Math.min(company.attributes[k], rankCap(company.rank - 1)), 0);
-  const review = promotionFloor(company.rank);
-  const ready = canPromote(company.attributes, company.rank) && company.floor.bestCleared >= review && company.rank < MAX_RANK;
+  const review = reviewRaids(company.rank);
+  const ready = canPromote(company.attributes, company.rank) && company.counters.raidsWon >= review && company.rank < MAX_RANK;
   return <div className="v4-screen v4-company">
     <SceneBanner id="bg_company" />
     <section className="v4-rank-card">
@@ -32,7 +33,7 @@ export function CompanyScreen({ company, act }: { company: CompanyState; act: Ac
         <small>Rank {company.rank}</small>
         <h2>{rankTitle(company.rank)}</h2>
         <div className="v4-meter" aria-label={`${done} of 50 levels this rank`}><i style={{ width: `${(done / 50) * 100}%` }} /></div>
-        <p>{done}/50 training levels · Review: floor {review} {company.floor.bestCleared >= review ? '✓' : `(best ${company.floor.bestCleared})`}</p>
+        <p>{done}/50 training levels · Review: {review} raids won {company.counters.raidsWon >= review ? '✓' : `(${company.counters.raidsWon} so far)`}</p>
       </div>
       <button type="button" className={`v4-primary ${ready ? 'v4-glow' : ''}`} disabled={!ready} onClick={() => act(promote, 'rankup')}>
         {company.rank >= MAX_RANK ? 'Top of the ladder' : ready ? `Promote to ${rankTitle(company.rank + 1)}` : 'Promotion'}

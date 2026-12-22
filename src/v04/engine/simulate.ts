@@ -1,92 +1,137 @@
-import { CREW_SLOTS, RARITY_MULT, UNLOCKS } from './data';
+import { RARITY_MULT, UNLOCKS } from './data';
 import { CONTENT, gearDef } from './content';
 import { attributeCost, canPromote, gearLevelCost, hireCost, rankCap, soulCost } from './economy';
-import { buyAttribute, buySoulLevel, endShift, equip, hire, levelItem, mergeCandidates, mergeItems, pickCard, promote, resolveBattle, setLineup, startShift } from './actions';
+import { addXp, buySoulLevel, buyAttribute, equip, hire, levelItem, mergeCandidates, mergeItems, promote } from './actions';
 import { newCompany, type CompanyState } from './company';
+import { capacity, claimIncome, dungeonOf, hireManager, station, stationedIn, upgradeTile, type Post } from './dungeon';
+import { managerCost, upgradeCost } from './data05';
+import { chooseBuild, chooseMemo, isSkillOffer, pickOffer, resolveRaidBattle, rollDie, startRaid } from './raid';
+import { monsterStats } from './stats';
 import { CORES, SLOTS, type SubId } from './types';
 
-/** Seconds of real play per wave (battle at 2× plus the card pick) — used to convert waves into hours. */
-export const SECONDS_PER_WAVE = 22;
+/** Seconds of real play: a roll with its landing, a battle at 2×, and a pick or choice. */
+export const SECONDS = { roll: 5, battle: 22, choice: 6 };
 const CARD_PREFERENCE = ['revive_once', 'lifesteal', 'heal_after_wave', 'stat_pct', 'shield_start', 'double_strike_chance', 'execute_below', 'thorns', 'gold_pct', 'souls_pct'];
 const SOUL_PRIORITY: SubId[] = ['hp', 'atk', 'mag', 'def', 'res', 'spd', 'crit', 'critdmg', 'dodge', 'goldfind'];
-
 const attempt = <T,>(fn: () => T): T | null => { try { return fn(); } catch { return null; } };
+const power = (c: CompanyState, uid: string) => { const m = c.monsters.find(x => x.uid === uid); if (!m) return 0; const s = monsterStats(c, m); return s.hp * 0.25 + s.atk + s.mag + s.def + s.res; };
 
-/** A sensible-but-simple player's spending between shifts. */
-export function spend(c: CompanyState): CompanyState {
+/** Strongest monsters guard the Dungeon Heart, then the mid- and mini-boss, then rooms. */
+export function arrange(c: CompanyState, n: number): CompanyState {
+  const d = dungeonOf(c, n);
+  // The best monsters defend the dungeon being raided; managed dungeons keep earning with whoever is left.
+  const free = c.monsters.map(m => m.uid).sort((a, b) => power(c, b) - power(c, a));
+  const posts: Post[] = [{ kind: 'boss', gate: 'final' }, { kind: 'boss', gate: 'mid' }, { kind: 'boss', gate: 'mini' },
+    ...Object.keys(d.rooms).map(k => ({ kind: 'room' as const, tile: Number(k) }))];
+  let i = 0;
+  for (const post of posts) {
+    const take = free.slice(i, i + capacity(d, post, c.rank));
+    i += take.length;
+    c = station(c, n, post, take);
+  }
+  return c;
+}
+
+/** A sensible-but-simple player's spending between raids. */
+export function spend(c: CompanyState, n: number, now: number): CompanyState {
+  for (const d of c.dungeons) if (d.cleared && !d.manager && c.gold >= managerCost(d.n) * 1.5) c = hireManager(c, d.n, now);
+  const d = () => dungeonOf(c, n);
+  const posts = () => capacity(d(), { kind: 'boss', gate: 'final' }, c.rank) + capacity(d(), { kind: 'boss', gate: 'mid' }, c.rank) + capacity(d(), { kind: 'boss', gate: 'mini' }, c.rank) + Object.keys(d().rooms).length;
   for (let guard = 0; guard < 5000; guard++) {
     if (canPromote(c.attributes, c.rank)) { const up = attempt(() => promote(c)); if (up) { c = up; continue; } }
-    if (c.monsters.length < CREW_SLOTS(c.rank) && c.gold >= hireCost(c.monsters.length)) {
+    const managed = c.dungeons.filter(x => x.manager).reduce((t, x) => t + stationedIn(x).length, 0);
+    if (c.monsters.length < posts() + managed && c.gold >= hireCost(c.monsters.length) && hireCost(c.monsters.length) < c.gold * 0.6) {
       const hired = attempt(() => hire(c, 0)); if (hired) { c = hired; continue; }
     }
-    // Cheapest core below the cap.
     const core = [...CORES].filter(k => c.attributes[k] < rankCap(c.rank)).sort((a, b) => c.attributes[a] - c.attributes[b])[0];
     const coreCost = core ? attributeCost(c.attributes[core] + 1, c.rank) : Infinity;
-    // Cheapest equipped item level-up (blacksmith).
     let gearPick: { uid: string; cost: number } | null = null;
-    if (c.rank >= UNLOCKS.blacksmith) for (const uid of c.lineup) {
-      const m = c.monsters.find(x => x.uid === uid)!;
-      for (const slot of SLOTS) {
-        const item = m.gear[slot] && c.inventory.find(i => i.uid === m.gear[slot]);
-        if (item && item.level < 100) { const cost = gearLevelCost(item.level, item.rarity); if (!gearPick || cost < gearPick.cost) gearPick = { uid: item.uid, cost }; }
-      }
+    if (c.rank >= UNLOCKS.blacksmith) for (const m of c.monsters) for (const slot of SLOTS) {
+      const item = m.gear[slot] && c.inventory.find(i => i.uid === m.gear[slot]);
+      if (item && item.level < 100) { const cost = gearLevelCost(item.level, item.rarity); if (!gearPick || cost < gearPick.cost) gearPick = { uid: item.uid, cost }; }
     }
-    if (core && c.gold >= coreCost && (!gearPick || coreCost <= gearPick.cost * 2)) { c = buyAttribute(c, core); continue; }
-    if (gearPick && c.gold >= gearPick.cost) { c = levelItem(c, gearPick.uid); continue; }
-    if (core && c.gold >= coreCost) { c = buyAttribute(c, core); continue; }
+    const tiles = d().tiles.map((t, i) => ({ t, i })).filter(({ t }) => t.kind === 'minion_room' || t.kind === 'trap');
+    const tilePick = tiles.map(({ t, i }) => ({ i, cost: upgradeCost(t.kind as 'minion_room' | 'trap', t.level, n) })).sort((a, b) => a.cost - b.cost)[0];
+    // Training toward the next promotion comes first; rooms, traps and gear get cheap leftovers.
+    const options = [
+      core ? { kind: 'core', cost: coreCost } : null,
+      gearPick ? { kind: 'gear', cost: gearPick.cost * (core ? 4 : 1.5) } : null,
+      tilePick ? { kind: 'tile', cost: tilePick.cost * (core ? 5 : 2) } : null,
+    ].filter((o): o is { kind: string; cost: number } => !!o).sort((a, b) => a.cost - b.cost);
+    const best = options.find(o => c.gold >= (o.kind === 'gear' ? gearPick!.cost : o.kind === 'tile' ? tilePick!.cost : o.cost));
+    if (best?.kind === 'core') { c = buyAttribute(c, core!); continue; }
+    if (best?.kind === 'gear') { c = levelItem(c, gearPick!.uid); continue; }
+    if (best?.kind === 'tile') { c = upgradeTile(c, n, tilePick!.i); continue; }
     if (c.rank >= UNLOCKS.soulTuning) {
       const sub = [...SOUL_PRIORITY].sort((a, b) => c.soulLevels[a] - c.soulLevels[b])[0]!;
       if (c.souls >= soulCost(c.soulLevels[sub] + 1)) { c = buySoulLevel(c, sub); continue; }
     }
     break;
   }
-  // Merge everything mergeable, then equip the best item per slot.
   if (c.rank >= UNLOCKS.blacksmith) for (let guard = 0; guard < 200; guard++) {
     const target = c.inventory.find(i => mergeCandidates(c, i.uid).length === 2 && !(i.rarity === 'mythic' && c.rank < UNLOCKS.absurdMerge) && i.rarity !== 'absurd');
     if (!target) break; c = mergeItems(c, target.uid);
   }
   const score = (uid: string) => { const i = c.inventory.find(x => x.uid === uid)!; return RARITY_MULT[i.rarity] * (1 + 0.1 * (i.level - 1)); };
   const used = new Set<string>();
-  for (const uid of c.lineup) for (const slot of SLOTS) {
-    const best = c.inventory.filter(i => gearDef(i.defId).slot === slot && !used.has(i.uid)).sort((a, b) => score(b.uid) - score(a.uid))[0];
-    if (best) { used.add(best.uid); if (c.monsters.find(m => m.uid === uid)!.gear[slot] !== best.uid) c = equip(c, uid, best.uid); }
+  for (const m of [...c.monsters].sort((a, b) => power(c, b.uid) - power(c, a.uid))) for (const slot of SLOTS) {
+    const bestItem = c.inventory.filter(i => gearDef(i.defId).slot === slot && !used.has(i.uid)).sort((a, b) => score(b.uid) - score(a.uid))[0];
+    if (bestItem) { used.add(bestItem.uid); if (c.monsters.find(x => x.uid === m.uid)!.gear[slot] !== bestItem.uid) c = equip(c, m.uid, bestItem.uid); }
   }
-  if (c.lineup.length < Math.min(CREW_SLOTS(c.rank), c.monsters.length)) c = setLineup(c, c.monsters.slice(0, CREW_SLOTS(c.rank)).map(m => m.uid));
-  return c;
+  return arrange(c, n);
 }
 
-export function playShift(c: CompanyState, floor: number): { company: CompanyState; waves: number; cleared: boolean } {
-  c = startShift(c, floor);
-  let waves = 0;
-  for (let guard = 0; guard < 60 && c.shift; guard++) {
-    const s = c.shift;
-    if (s.stage === 'battle') { c = resolveBattle(c); waves += 1; }
-    else if (s.stage === 'pick') {
-      const offer = s.offer!;
-      const best = [...offer].sort((a, b) => CARD_PREFERENCE.indexOf(CONTENT.cards.find(x => x.id === a)!.effect.type) - CARD_PREFERENCE.indexOf(CONTENT.cards.find(x => x.id === b)!.effect.type))[0]!;
-      c = pickCard(c, best);
-    } else { const cleared = s.stage === 'won'; return { company: endShift(c), waves, cleared }; }
+/** Play one raid to the end. Returns the company and the seconds it took. */
+export function playRaid(c: CompanyState, n: number): { company: CompanyState; seconds: number; won: boolean } {
+  c = startRaid(c, n);
+  let seconds = 0;
+  for (let guard = 0; guard < 600 && c.raid; guard++) {
+    const r = c.raid;
+    if (r.stage === 'roll') { c = rollDie(c); seconds += SECONDS.roll; }
+    else if (r.stage === 'battle') { c = resolveRaidBattle(c); seconds += SECONDS.battle; }
+    else if (r.stage === 'pick') {
+      const offer = r.offer!;
+      const skill = offer.find(isSkillOffer);
+      const best = skill ?? [...offer].sort((a, b) => CARD_PREFERENCE.indexOf(CONTENT.cards.find(x => x.id === a)?.effect.type ?? '') - CARD_PREFERENCE.indexOf(CONTENT.cards.find(x => x.id === b)?.effect.type ?? ''))[0]!;
+      c = pickOffer(c, best); seconds += SECONDS.choice;
+    } else if (r.stage === 'build') { c = chooseBuild(c, 0); seconds += SECONDS.choice; }
+    else if (r.stage === 'memo') { c = chooseMemo(c, 0); seconds += SECONDS.choice; }
   }
-  return { company: endShift(c), waves, cleared: false };
+  return { company: c, seconds, won: !!c.lastOutcome?.won };
 }
 
-export interface PacingReport { rankHours: Record<number, number>; floorAtHours: Record<number, number>; hours: number; company: CompanyState }
-/** Play until `maxHours` of active play; returns when each rank was reached and floor depth over time. */
-export function simulatePacing(seed: string, maxHours: number, checkpoints: number[] = [1, 5, 10, 20, 40]): PacingReport {
-  let c = newCompany(seed);
-  let seconds = 0, failsAtTop = 0;
+export interface PacingReport {
+  rankHours: Record<number, number>; clearHours: Record<number, number>; firstWinHours: number | null;
+  raids: number; wins: number; hours: number; company: CompanyState; passiveShare: number;
+  /** Attempts and wins per `dungeon:raid` (replays as `dungeon:R`). */
+  trace: Record<string, [number, number]>;
+}
+/** Play until `maxHours` of active play; offline time is not simulated (managers are claimed in active time only). */
+export function simulatePacing(seed: string, maxHours: number): PacingReport {
+  let c = newCompany(seed, 0);
+  let seconds = 0, losses = 0, raids = 0, wins = 0, passive = 0, active = 0;
+  let firstWin: number | null = null;
   const rankHours: Record<number, number> = { 1: 0 };
-  const floorAtHours: Record<number, number> = {};
+  const clearHours: Record<number, number> = {};
+  const trace: Record<string, [number, number]> = {};
   while (seconds < maxHours * 3600) {
-    c = spend(c);
-    const floor = failsAtTop >= 2 && c.floor.bestCleared > 0 ? Math.max(1, c.floor.bestCleared) : c.floor.unlocked;
-    const top = floor === c.floor.unlocked;
-    const result = playShift(c, floor);
-    c = result.company;
-    seconds += Math.max(1, result.waves) * SECONDS_PER_WAVE;
-    failsAtTop = top ? (result.cleared ? 0 : failsAtTop + 1) : 0;
+    const now = seconds * 1000;
+    for (const d of c.dungeons) if (d.manager) { const before = c.gold; c = claimIncome(c, d.n, now, addXp); passive += c.gold - before; }
+    const frontier = c.dungeons.filter(d => !d.cleared).at(-1) ?? c.dungeons.at(-1)!;
+    // After repeated losses at the frontier, farm the last cleared dungeon for loot and XP.
+    const farm = losses >= 3 ? c.dungeons.filter(d => d.cleared).at(-1) : undefined;
+    const n = farm?.n ?? frontier.n;
+    c = spend(c, n, now);
+    const before = c.gold;
+    const raidKey = `${n}:${dungeonOf(c, n).cleared ? 'R' : dungeonOf(c, n).raidsWon + 1}`;
+    const result = playRaid(c, n);
+    const t = trace[raidKey] ?? [0, 0]; trace[raidKey] = [t[0] + 1, t[1] + (result.won ? 1 : 0)];
+    c = result.company; seconds += Math.max(30, result.seconds); raids += 1;
+    active += Math.max(0, c.gold - before);
+    if (result.won) { wins += 1; if (firstWin === null) firstWin = seconds / 3600; }
+    losses = n === frontier.n ? (result.won ? 0 : losses + 1) : Math.max(0, losses - 2);
     if (rankHours[c.rank] === undefined) rankHours[c.rank] = seconds / 3600;
-    for (const h of checkpoints) if (floorAtHours[h] === undefined && seconds >= h * 3600) floorAtHours[h] = c.floor.bestCleared;
+    for (const d of c.dungeons) if (d.cleared && clearHours[d.n] === undefined) clearHours[d.n] = seconds / 3600;
   }
-  return { rankHours, floorAtHours, hours: seconds / 3600, company: c };
+  return { rankHours, clearHours, firstWinHours: firstWin, raids, wins, hours: seconds / 3600, company: c, passiveShare: passive / Math.max(1, passive + active), trace };
 }

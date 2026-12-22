@@ -90,13 +90,16 @@ describe('adventurer parties', () => {
 });
 
 describe('crew from the company', () => {
-  it('builds the lineup in order with effective stats and carried-over HP', () => {
+  it('builds a post in order with effective stats, carried-over HP, and skips knocked-out monsters', () => {
     const company = newCompany('crew');
-    const crew = buildCrew(company, [], { [company.lineup[0]!]: 10 });
-    expect(crew.map(c => c.id)).toEqual(company.lineup);
+    const uids = company.monsters.map(m => m.uid);
+    const crew = buildCrew(company, uids, [], { [uids[0]!]: 10 });
+    expect(crew.map(c => c.id)).toEqual(uids);
     expect(crew[0]!.hp).toBe(10);
-    const buffed = buildCrew(company, [{ type: 'stat_pct', stat: 'atk', value: 50 }], {});
+    const buffed = buildCrew(company, uids, [{ type: 'stat_pct', stat: 'atk', value: 50 }], {});
     expect(buffed[0]!.stats.atk).toBeGreaterThan(crew[0]!.stats.atk);
+    expect(buildCrew(company, uids, [], { [uids[0]!]: 0 }).map(c => c.id)).toEqual(uids.slice(1));
+    expect(buildCrew(company, uids, [], {}, 2)[0]!.stats.hp).toBeCloseTo(crew[0]!.stats.hp * 2, 0);
   });
 
   it('counts a stalemate at the action cap as a loss, so outlasting is not a win', () => {

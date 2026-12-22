@@ -11,9 +11,6 @@ export const rankCap = (rank: number) => 10 * rank;
 export function canPromote(attributes: Record<CoreId, number>, rank: number): boolean {
   return CORES.every(core => attributes[core] >= rankCap(rank));
 }
-const REVIEW_FLOORS = [3, 10, 20, 32, 45, 60, 75, 90, 110, 130, 150];
-/** Performance review: the floor that must be cleared to promote out of `rank`. */
-export const promotionFloor = (rank: number) => REVIEW_FLOORS[rank - 1] ?? 150 + 25 * (rank - 11);
 /** Souls to buy fine-tuning level `level` (1-based). */
 export const soulCost = (level: number) => Math.ceil(TUNING.soulBase * TUNING.soulGrowth ** (level - 1));
 /** Gold to raise an item from `level` to `level + 1`. */

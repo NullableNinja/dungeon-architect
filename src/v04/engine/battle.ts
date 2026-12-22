@@ -1,15 +1,18 @@
 import { createRng } from '../../engine/rng';
 import { TUNING } from './data';
-import type { ClassId, ChampionId, MonsterId, Role, Stats } from './types';
+import type { ClassId, ChampionId, MonsterId, Role, SkillId, Stats, StatusId } from './types';
+import { SKILLS, STATUS, isEvolved, skillLevelMult, type Element } from './skills';
 
 /** One fighter in a team battle. Crew stats are already effective (company, gear, cards applied). */
 export interface Combatant {
   id: string; side: 'crew' | 'enemy'; name: string; kind: MonsterId | ClassId | ChampionId; slot: number;
   role: Role; attack: 'physical' | 'magic'; special: string; taunt?: boolean; targetsBack?: boolean;
   stats: Stats; hp: number; boss?: boolean; personality?: string;
+  /** v0.5: statuses carried in from the board (traps), percent resistances by element, and the art look id. */
+  statuses?: StatusId[]; resist?: Partial<Record<Element, number>>; look?: string;
 }
 /** Run-card effects that act inside a battle (crew side only). */
-export interface BattleMods { lifesteal: number; thorns: number; doubleStrike: number; shieldStart: number; executeBelow: number; reviveCharges: number; reviveHpPct: number }
+export interface BattleMods { lifesteal: number; thorns: number; doubleStrike: number; shieldStart: number; executeBelow: number; reviveCharges: number; reviveHpPct: number; skills?: { id: SkillId; level: number }[] }
 export type BattleEventKind = 'start' | 'action' | 'damage' | 'heal' | 'miss' | 'shield' | 'status' | 'ko' | 'end';
 export interface BattleEvent {
   i: number; kind: BattleEventKind; actor?: string; target?: string; amount?: number; crit?: boolean; special?: string; text: string;
@@ -17,17 +20,22 @@ export interface BattleEvent {
   hp: number[];
 }
 export interface BattleResult {
-  units: { id: string; side: 'crew' | 'enemy'; name: string; kind: string; maxHp: number; boss?: boolean; slot: number }[];
+  units: { id: string; side: 'crew' | 'enemy'; name: string; kind: string; maxHp: number; boss?: boolean; slot: number; look?: string }[];
   events: BattleEvent[]; winner: 'crew' | 'enemy'; retreat: boolean; actions: number;
   crewHp: Record<string, number>; kills: number; revivesUsed: number; bonusGold: number;
+  /** HP of every unit at the end (v0.5 carries both sides' HP across a raid). */
+  finalHp: Record<string, number>;
 }
 
-interface Live extends Combatant { gauge: number; actions: number; shield: number; stunned: number; poison: { ticks: number; damage: number; from: string } | null; weakened: number; openedCrit: boolean; maxHp: number }
+interface Dot { ticks: number; damage: number; from: string }
+interface Live extends Combatant { gauge: number; actions: number; shield: number; stunned: number; poison: Dot | null; weakened: number; openedCrit: boolean; maxHp: number;
+  burn: Dot | null; bleed: Dot | null; shock: number; frozen: number; glacier: boolean }
 
 export function simulateBattle({ crew, enemies, seed, mods }: { crew: Combatant[]; enemies: Combatant[]; seed: string; mods: BattleMods }): BattleResult {
   const rng = createRng(seed, 'v04-battle');
   const chance = (percent: number) => percent > 0 && rng.nextFloat() * 100 < percent;
-  const units: Live[] = [...crew, ...enemies].map(u => ({ ...u, stats: { ...u.stats }, gauge: 0, actions: 0, shield: 0, stunned: 0, poison: null, weakened: 0, openedCrit: false, maxHp: Math.max(1, Math.round(u.stats.hp)), hp: Math.max(0, Math.round(u.hp)) }));
+  const units: Live[] = [...crew, ...enemies].map(u => ({ ...u, stats: { ...u.stats }, gauge: 0, actions: 0, shield: 0, stunned: 0, poison: null, weakened: 0, openedCrit: false, maxHp: Math.max(1, Math.round(u.stats.hp)), hp: Math.max(0, Math.round(u.hp)),
+    burn: null, bleed: null, shock: 0, frozen: 0, glacier: false }));
   const events: BattleEvent[] = [];
   let reviveCharges = mods.reviveCharges, revivesUsed = 0, kills = 0, bonusGold = 0;
   const emit = (kind: BattleEventKind, text: string, extra: Partial<BattleEvent> = {}) =>
@@ -36,6 +44,7 @@ export function simulateBattle({ crew, enemies, seed, mods }: { crew: Combatant[
   const foes = (u: Live) => alive(u.side === 'crew' ? 'enemy' : 'crew');
 
   if (mods.shieldStart > 0) for (const u of units) if (u.side === 'crew' && u.hp > 0) u.shield = Math.round(u.maxHp * mods.shieldStart / 100);
+  for (const u of units) for (const status of u.statuses ?? []) if (u.hp > 0) applyStatus(u, u, status, Math.round(u.maxHp * ((STATUS as Record<string, { pctMaxHp?: number }>)[status]?.pctMaxHp ?? 0) / 100), true);
   emit('start', `${enemies.length > 1 ? 'A party of adventurers' : 'An adventurer'} barges in!`);
 
   function pickTarget(attacker: Live): Live | undefined {
@@ -62,7 +71,8 @@ export function simulateBattle({ crew, enemies, seed, mods }: { crew: Combatant[
     }
   }
 
-  function hurt(target: Live, amount: number, attacker: Live, extra: Partial<BattleEvent>) {
+  function hurt(target: Live, raw: number, attacker: Live, extra: Partial<BattleEvent>) {
+    const amount = target.shock > 0 ? Math.round(raw * (1 + STATUS.shock.damageTakenPct / 100)) : raw;
     let damage = amount;
     if (target.shield > 0) { const absorbed = Math.min(target.shield, damage); target.shield -= absorbed; damage -= absorbed; }
     target.hp = Math.max(0, target.hp - damage);
@@ -82,7 +92,7 @@ export function simulateBattle({ crew, enemies, seed, mods }: { crew: Combatant[
     let power = (magic ? attacker.stats.mag : attacker.stats.atk) * scale;
     if (attacker.weakened > 0) power *= 0.8;
     const defence = (magic ? target.stats.res : target.stats.def) * (1 - ignoreDefPct / 100);
-    let damage = Math.max(1, Math.round(power * 100 / (100 + Math.max(0, defence))));
+    let damage = resisted(target, magic ? 'magic' : 'physical', Math.max(1, Math.round(power * 100 / (100 + Math.max(0, defence)))));
     const crit = forceCrit || chance(attacker.stats.crit);
     if (crit) damage = Math.round(damage * (1.5 + attacker.stats.critdmg / 100));
     hurt(target, damage, attacker, { crit, special });
@@ -99,26 +109,126 @@ export function simulateBattle({ crew, enemies, seed, mods }: { crew: Combatant[
     }
   }
 
+  function resisted(target: Live, element: Element, damage: number): number {
+    const pct = target.resist?.[element] ?? 0;
+    return pct ? Math.max(1, Math.round(damage * (1 - pct / 100))) : damage;
+  }
+
+  function applyStatus(source: Live, target: Live, status: StatusId, damage: number, quiet = false, stack = false) {
+    if (target.hp <= 0) return;
+    const dot = (key: 'burn' | 'poison' | 'bleed', ticks: number, stack = false) => {
+      const d = Math.max(1, damage);
+      const old = target[key];
+      target[key] = stack && old ? { ticks: Math.max(old.ticks, ticks), damage: old.damage + d, from: source.id } : { ticks, damage: Math.max(d, old?.damage ?? 0), from: source.id };
+    };
+    if (status === 'burn') dot('burn', STATUS.burn.ticks);
+    if (status === 'poison') dot('poison', STATUS.poison.ticks, stack);
+    if (status === 'bleed') dot('bleed', STATUS.bleed.ticks);
+    if (status === 'shock') target.shock = STATUS.shock.ticks;
+    if (status === 'freeze') target.frozen = Math.max(target.frozen, STATUS.freeze.skips);
+    if (!quiet) emit('status', `${target.name} is afflicted: ${status}!`, { actor: source.id, target: target.id, special: status });
+    else emit('status', `${target.name} arrives with ${status}.`, { target: target.id, special: status });
+  }
+
+  /** Skill damage: never dodged, may crit, uses the better of attack and magic. */
+  function skillHit(u: Live, target: Live, scale: number, element: Element, skill: SkillId, opts: { ignoreDefPct?: number; ignoreResist?: boolean } = {}): number {
+    if (target.hp <= 0 || u.hp <= 0) return 0;
+    const power = Math.max(u.stats.atk, u.stats.mag) * scale * (u.weakened > 0 ? 0.8 : 1);
+    const defence = (element === 'physical' ? target.stats.def : target.stats.res) * (1 - (opts.ignoreDefPct ?? 0) / 100);
+    let damage = Math.max(1, Math.round(power * 100 / (100 + Math.max(0, defence))));
+    if (!opts.ignoreResist) damage = resisted(target, element, damage);
+    const crit = chance(u.stats.crit);
+    if (crit) { damage = Math.round(damage * (1.5 + u.stats.critdmg / 100)); if (target.bleed) target.bleed.damage *= 2; }
+    hurt(target, damage, u, { crit, special: skill });
+    return damage;
+  }
+
+  function fireSkill(u: Live, id: SkillId, level: number) {
+    const spec = SKILLS[id], mult = skillLevelMult(level), evo = isEvolved(level);
+    const power = Math.max(u.stats.atk, u.stats.mag);
+    const others = () => foes(u);
+    const first = () => pickTarget(u);
+    const random = () => { const list = others(); return list[Math.floor(rng.nextFloat() * list.length)]; };
+    if (!others().length) return;
+    switch (id) {
+      case 'throwing_stars':
+        for (let i = 0; i < 2 + (Math.min(level, 5) - 1); i++) { const t = random(); if (!t) break; skillHit(u, t, spec.scale * (evo ? 1.2 : 1), spec.element, id); if (evo) applyStatus(u, t, 'bleed', Math.round(power * 0.1)); }
+        break;
+      case 'fireball': {
+        const t = first(); if (!t) break;
+        skillHit(u, t, spec.scale * mult, spec.element, id); applyStatus(u, t, 'burn', Math.round(power * 0.2 * mult));
+        if (evo) for (const o of others()) if (o !== t) skillHit(u, o, spec.scale * mult * 0.4, spec.element, id);
+        break;
+      }
+      case 'chain_lightning': {
+        const start = first(); if (!start) break;
+        const jumps = 2 + (Math.min(level, 5) - 1) + (start.poison || start.frozen ? 1 : 0);
+        const list = others(); const begin = Math.max(0, list.indexOf(start));
+        for (let i = 0; i < jumps; i++) {
+          const live = others(); if (!live.length) break;
+          const t = live[(begin + i) % live.length]!;
+          skillHit(u, t, spec.scale * mult, spec.element, id, { ignoreDefPct: evo ? 100 : 0 }); applyStatus(u, t, 'shock', 0);
+        }
+        break;
+      }
+      case 'ice_shard': {
+        if (evo && !u.glacier) { u.glacier = true; for (const o of others()) applyStatus(u, o, 'freeze', 0); emit('status', `${u.name} unleashes a Glacier!`, { actor: u.id, special: 'glacier' }); }
+        const t = first(); if (!t) break;
+        const burning = !!t.burn;
+        const hit = skillHit(u, t, spec.scale * mult, spec.element, id);
+        if (burning && t.hp > 0) { t.burn = null; emit('status', `Shatter! Fire and ice collide on ${t.name}.`, { actor: u.id, target: t.id, special: 'shatter' }); hurt(t, Math.max(1, Math.round(hit * 0.5)), u, { special: 'shatter' }); }
+        if (t.hp > 0 && chance(25 + 8 * (Math.min(level, 5) - 1))) applyStatus(u, t, 'freeze', 0);
+        break;
+      }
+      case 'poison_cloud':
+        for (const o of others()) applyStatus(u, o, 'poison', Math.round(power * spec.scale * mult), false, evo);
+        break;
+      case 'meteor':
+        for (const o of others()) { skillHit(u, o, spec.scale * mult, spec.element, id); if (evo) applyStatus(u, o, 'freeze', 0); }
+        break;
+      case 'paper_cut':
+        for (let i = 0; i < 4 + (evo ? 3 : 0); i++) { const t = random(); if (!t) break; skillHit(u, t, spec.scale * mult, spec.element, id); applyStatus(u, t, 'bleed', Math.round(power * 0.08 * mult)); }
+        break;
+      case 'arcane_memo': {
+        const t = first(); if (!t) break;
+        skillHit(u, t, spec.scale * mult, spec.element, id, { ignoreDefPct: 30, ignoreResist: true });
+        if (evo && t.hp > 0) { t.weakened = 3; emit('status', `${t.name} must read the memo (attack down).`, { actor: u.id, target: t.id, special: 'weaken' }); }
+        break;
+      }
+    }
+  }
+
   function heal(healer: Live, target: Live, amount: number, special: string, quiet = false) {
     const before = target.hp;
     target.hp = Math.min(target.maxHp, target.hp + Math.max(0, Math.round(amount)));
     if (!quiet || target.hp > before) emit('heal', `${target.name} recovers ${target.hp - before} HP.`, { actor: healer.id, target: target.id, amount: target.hp - before, special });
   }
 
+  function tick(u: Live, key: 'poison' | 'burn' | 'bleed', label: string): boolean {
+    const p = u[key];
+    if (!p) return false;
+    u.hp = Math.max(0, u.hp - p.damage); p.ticks -= 1;
+    emit('damage', `${u.name} suffers ${p.damage} ${label} damage.`, { actor: p.from, target: u.id, amount: p.damage, special: key });
+    if (p.ticks <= 0) u[key] = null;
+    if (u.hp === 0) { knockOut(u, units.find(x => x.id === p.from) ?? u); return true; }
+    return false;
+  }
+
   function act(u: Live) {
     u.actions += 1;
-    if (u.poison) {
-      const p = u.poison; u.hp = Math.max(0, u.hp - p.damage); p.ticks -= 1;
-      emit('damage', `${u.name} suffers ${p.damage} poison damage.`, { actor: p.from, target: u.id, amount: p.damage, special: 'poison' });
-      if (p.ticks <= 0) u.poison = null;
-      if (u.hp === 0) { knockOut(u, units.find(x => x.id === p.from) ?? u); return; }
-    }
+    if (tick(u, 'poison', 'poison') || tick(u, 'burn', 'burn') || tick(u, 'bleed', 'bleed')) return;
+    if (u.shock > 0) u.shock -= 1;
+    if (u.frozen > 0) { u.frozen -= 1; emit('status', `${u.name} is frozen solid and loses a turn.`, { actor: u.id, target: u.id, special: 'frozen' }); return; }
     if (u.stunned > 0) { u.stunned -= 1; emit('status', `${u.name} is stunned and loses a turn.`, { actor: u.id, target: u.id, special: 'stunned' }); return; }
     if (u.weakened > 0) u.weakened -= 1;
     const special = u.actions % TUNING.specialEvery === 0;
     const target = pickTarget(u);
     if (!target) return;
     emit('action', special ? `${u.name} uses a special!` : `${u.name} attacks.`, { actor: u.id, target: target.id, special: special ? u.special : undefined });
+    try { attackStep(u, target, special); } finally { if (u.side === 'crew' && u.hp > 0) for (const skill of mods.skills ?? []) if (u.actions % SKILLS[skill.id].every === 0) fireSkill(u, skill.id, skill.level); }
+  }
+
+  function attackStep(u: Live, target: Live, special: boolean) {
     if (u.special === 'opening_crit' && !u.openedCrit) { u.openedCrit = true; strike(u, target, 1, 'opening_crit', true); return; }
     if (!special) {
       strike(u, target);
@@ -139,7 +249,7 @@ export function simulateBattle({ crew, enemies, seed, mods }: { crew: Combatant[
       case 'poison': strike(u, target, 1, 'poison'); if (target.hp > 0) target.poison = { ticks: 3, damage: Math.max(1, Math.round(u.stats.atk * 0.25)), from: u.id }; break;
       case 'pierce': strike(u, target, 1, 'pierce', false, 50); break;
       case 'rage': strike(u, target, 1.8, 'rage'); break;
-      case 'haste_party': for (const ally of alive(u.side)) if (ally !== u) ally.gauge += 300; emit('status', `${u.name} plays a power ballad. The party speeds up!`, { actor: u.id, special: 'haste_party' }); break;
+      case 'haste_party': { const bards = Math.max(1, alive(u.side).filter(a => a.special === 'haste_party').length); for (const ally of alive(u.side)) if (ally !== u) ally.gauge += Math.round(300 / bards); } emit('status', `${u.name} plays a power ballad. The party speeds up!`, { actor: u.id, special: 'haste_party' }); break;
       case 'self_heal': heal(u, u, u.maxHp * 0.2, 'self_heal'); strike(u, target); break;
       default: strike(u, target);
     }
@@ -164,9 +274,10 @@ export function simulateBattle({ crew, enemies, seed, mods }: { crew: Combatant[
   const winner: 'crew' | 'enemy' = crewAlive && !enemiesAlive ? 'crew' : 'enemy';
   emit('end', retreat ? 'Overtime! Your exhausted crew clocks out and the adventurers push through.' : winner === 'crew' ? 'Shift saved! The adventurers are out.' : 'Your crew has been cleared out.');
   return {
-    units: units.map(u => ({ id: u.id, side: u.side, name: u.name, kind: u.kind, maxHp: u.maxHp, boss: u.boss, slot: u.slot })),
+    units: units.map(u => ({ id: u.id, side: u.side, name: u.name, kind: u.kind, maxHp: u.maxHp, boss: u.boss, slot: u.slot, ...(u.look ? { look: u.look } : {}) })),
     events, winner, retreat, actions,
     crewHp: Object.fromEntries(units.filter(u => u.side === 'crew').map(u => [u.id, u.hp])),
     kills, revivesUsed, bonusGold,
+    finalHp: Object.fromEntries(units.map(u => [u.id, u.hp])),
   };
 }

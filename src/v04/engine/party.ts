@@ -13,7 +13,7 @@ export function partySize(floor: number, wave: number): number {
 export const waveKind = (wave: number) => wave === 10 ? 'champion' : wave === 5 ? 'elite' : 'normal';
 export const championFor = (floor: number): ChampionId => CHAMPION_IDS[(floor - 1) % CHAMPION_IDS.length]!;
 
-function applyPersonality(stats: Stats, effect: PersonalityEffect | undefined) {
+export function applyPersonality(stats: Stats, effect: PersonalityEffect | undefined) {
   const pct = (k: keyof Stats, p: number) => { stats[k] = stats[k] * (1 + p / 100); };
   switch (effect) {
     case 'ATK_UP': pct('atk', 10); break; case 'DEF_UP': pct('def', 15); break; case 'HP_UP': pct('hp', 15); break;

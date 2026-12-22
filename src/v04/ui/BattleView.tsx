@@ -1,91 +1,152 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import type { BattleResult } from '../engine/battle';
+import type { BattleEvent, BattleResult } from '../engine/battle';
 import { abbreviate } from '../engine/format';
+import { classText, monsterText } from '../engine/content';
+import { skillText } from '../engine/content05';
+import { CLASSES, MONSTERS } from '../engine/data';
+import { SKILL_IDS, type BossGate, type ClassId, type MonsterId, type SkillId, type StatusId } from '../engine/types';
 import { Background, Sprite } from './art';
+import { CharacterSprite, EffectSprite, StatusIcon, bossBackgroundUrl } from './art05';
 import { beatDelay, EFFECT_MS, groupBeats } from './beats';
 import { buzz, play } from './sound';
 
-interface Float { key: string; unit: number; text: string; kind: 'damage' | 'crit' | 'heal' | 'miss' | 'status' }
+interface Float { key: string; unit: number; text: string; kind: 'damage' | 'crit' | 'heal' | 'miss' | 'status'; status?: StatusId }
+interface Shot { key: string; from: number; to: number; skill?: SkillId; kind: 'orb' | 'arrow' | 'slash' | 'skill' }
 
-/** Fixed fighter slot (percent of the arena): crew on the left, adventurers on the right, never moving. */
-function slotPosition(side: 'crew' | 'enemy', index: number, count: number): CSSProperties {
-  const top = count <= 1 ? 28 : 3 + (index * 54) / (count - 1);
-  const inset = 4 + (index % 2) * 11;
-  return side === 'crew' ? { top: `${top}%`, left: `${inset}%`, zIndex: 10 + index } : { top: `${top}%`, right: `${inset}%`, zIndex: 10 + index };
+/** Fixed fighter slot (percent of the arena): crew on the left, adventurers on the right. Motion is transforms only. */
+function slot(side: 'crew' | 'enemy', index: number, count: number): { top: number; inset: number } {
+  return { top: count <= 1 ? 30 : 4 + (index * 52) / (count - 1), inset: 3 + (index % 2) * 11 };
 }
+function slotStyle(side: 'crew' | 'enemy', index: number, count: number): CSSProperties {
+  const s = slot(side, index, count);
+  return side === 'crew' ? { top: `${s.top}%`, left: `${s.inset}%`, zIndex: 10 + index } : { top: `${s.top}%`, right: `${s.inset}%`, zIndex: 10 + index };
+}
+/** Approximate centre of a fighter (arena percent) for projectiles. */
+function centre(side: 'crew' | 'enemy', index: number, count: number): { x: number; y: number } {
+  const s = slot(side, index, count);
+  return { x: side === 'crew' ? s.inset + 16 : 100 - s.inset - 16, y: s.top + 17 };
+}
+const STATUS_IDS: StatusId[] = ['burn', 'freeze', 'shock', 'poison', 'bleed'];
+const STATUS_TEXT: Record<string, string> = { stun: 'Stunned!', stunned: 'Stunned!', frozen: 'Frozen!', weaken: 'ATK ↓', execute: 'Laid off!', shatter: 'SHATTER!', glacier: 'Glacier!', revive: 'Back up!' };
 
-export function BattleView({ battle, speed, onDone, theme = 'basement' }: { battle: BattleResult; speed: number; onDone: () => void; theme?: string }) {
+export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate }: { battle: BattleResult; speed: number; onDone: () => void; theme?: string; bossGate?: BossGate }) {
   const beats = useMemo(() => groupBeats(battle.events), [battle]);
   const [beat, setBeat] = useState(0);
   const [floats, setFloats] = useState<Float[]>([]);
-  const [banner, setBanner] = useState<string | null>(null);
+  const [shots, setShots] = useState<Shot[]>([]);
+  const [banner, setBanner] = useState<{ key: string; text: string } | null>(null);
+  const [shake, setShake] = useState<string | null>(null);
   const done = useRef(false);
   const unitIndex = useMemo(() => new Map(battle.units.map((u, i) => [u.id, i])), [battle]);
+  const counts = useMemo(() => ({ crew: battle.units.filter(u => u.side === 'crew').length, enemy: battle.units.filter(u => u.side === 'enemy').length }), [battle]);
+  const delay = beatDelay(speed);
 
-  useEffect(() => { setBeat(0); setFloats([]); setBanner(null); done.current = false; }, [battle]);
+  useEffect(() => { setBeat(0); setFloats([]); setShots([]); setBanner(null); done.current = false; }, [battle]);
   useEffect(() => {
     if (beat >= beats.length - 1) {
       const t = window.setTimeout(() => { if (!done.current) { done.current = true; onDone(); } }, EFFECT_MS + 250);
       return () => window.clearTimeout(t);
     }
-    const t = window.setTimeout(() => setBeat(b => b + 1), beatDelay(speed));
+    const t = window.setTimeout(() => setBeat(b => b + 1), delay);
     return () => window.clearTimeout(t);
-  }, [beat, beats.length, speed, onDone]);
+  }, [beat, beats.length, delay, onDone]);
 
-  // Effects live on their own timer (EFFECT_MS), so fast beats never cut a number or flash short.
+  // Effects run on their own clocks (EFFECT_MS / animationend), so 4× never strobes or cuts them short.
   useEffect(() => {
     const current = beats[beat];
     if (!current) return;
-    const added: Float[] = [];
+    const added: Float[] = [], flying: Shot[] = [];
     let sound: Parameters<typeof play>[0] | null = null;
+    let crit = false;
+    const action = current.events[0]?.kind === 'action' ? current.events[0] : undefined;
+    const actorIdx = action?.actor ? unitIndex.get(action.actor) : undefined;
+    const seenSkill = new Set<string>();
     for (const e of current.events) {
       const unit = e.target ? unitIndex.get(e.target) : undefined;
       if (unit === undefined) continue;
-      if (e.kind === 'damage') { added.push({ key: `${beat}:${e.i}`, unit, text: `−${abbreviate(e.amount ?? 0)}`, kind: e.crit ? 'crit' : 'damage' }); sound = e.crit ? 'crit' : sound ?? 'hit'; }
-      else if (e.kind === 'heal') { added.push({ key: `${beat}:${e.i}`, unit, text: `+${abbreviate(e.amount ?? 0)}`, kind: 'heal' }); sound = sound ?? 'heal'; }
-      else if (e.kind === 'miss') { added.push({ key: `${beat}:${e.i}`, unit, text: 'Dodged!', kind: 'miss' }); sound = sound ?? 'miss'; }
-      else if (e.kind === 'status' && e.special && e.special !== 'haste_party') added.push({ key: `${beat}:${e.i}`, unit, text: e.special === 'stun' || e.special === 'stunned' ? 'Stunned!' : e.special === 'weaken' ? 'ATK ↓' : e.special === 'execute' ? 'Laid off!' : '', kind: 'status' });
-      else if (e.kind === 'ko') sound = 'ko';
+      const key = `${beat}:${e.i}`;
+      const skill = SKILL_IDS.includes(e.special as SkillId) ? (e.special as SkillId) : undefined;
+      if (e.kind === 'damage' && actorIdx !== undefined && e.actor === action?.actor && unit !== actorIdx) {
+        if (skill) { if (!seenSkill.has(`${skill}:${unit}`)) { seenSkill.add(`${skill}:${unit}`); flying.push({ key, from: actorIdx, to: unit, skill, kind: 'skill' }); } }
+        else if (!flying.some(f => f.to === unit && !f.skill)) {
+          const attacker = battle.units[actorIdx]!;
+          const ranged = attacker.side === 'enemy' ? CLASSES[attacker.kind as ClassId]?.attack === 'magic' || attacker.kind === 'ranger' : MONSTERS[attacker.kind as MonsterId]?.attack === 'magic';
+          flying.push({ key, from: actorIdx, to: unit, kind: ranged ? (attacker.kind === 'ranger' ? 'arrow' : 'orb') : 'slash' });
+        }
+      }
+      if (e.kind === 'damage') { added.push({ key, unit, text: `−${abbreviate(e.amount ?? 0)}`, kind: e.crit ? 'crit' : 'damage' }); if (e.crit) crit = true; sound = e.crit ? 'crit' : sound ?? 'hit'; }
+      else if (e.kind === 'heal') { added.push({ key, unit, text: `+${abbreviate(e.amount ?? 0)}`, kind: 'heal' }); sound = sound ?? 'heal'; }
+      else if (e.kind === 'miss') { added.push({ key, unit, text: 'Dodged!', kind: 'miss' }); sound = sound ?? 'miss'; }
+      else if (e.kind === 'status' && e.special && e.special !== 'haste_party') {
+        const status = STATUS_IDS.includes(e.special as StatusId) ? (e.special as StatusId) : undefined;
+        added.push({ key, unit, text: status ? '' : STATUS_TEXT[e.special] ?? '', kind: 'status', status });
+      } else if (e.kind === 'ko') sound = 'ko';
     }
-    if (sound) { play(sound); if (sound === 'crit' || sound === 'ko') buzz(sound === 'ko' ? 25 : 12); }
-    if (current.events[0]?.special) setBanner(`b${beat}`);
-    // Each float removes itself when its own animation ends (EFFECT_MS), never when the next beat starts.
-    if (added.length) setFloats(f => [...f, ...added.filter(a => a.text)]);
-  }, [beat, beats, unitIndex]);
-  // The special banner also runs on its own clock, so a fast next beat can't cut it short.
-  useEffect(() => {
-    if (!banner) return;
-    const t = window.setTimeout(() => setBanner(null), EFFECT_MS);
-    return () => window.clearTimeout(t);
-  }, [banner]);
+    if (sound) { play(sound); if (sound === 'crit' || sound === 'ko') buzz(sound === 'ko' ? 25 : 14); }
+    if (crit) setShake(`s${beat}`);
+    const special = action?.special;
+    if (special && actorIdx !== undefined) setBanner({ key: `b${beat}`, text: specialName(battle, actorIdx, special) });
+    if (added.length) setFloats(f => [...f, ...added.filter(a => a.text || a.status)]);
+    if (flying.length) setShots(s => [...s, ...flying]);
+  }, [beat, beats, unitIndex, battle]);
+  useEffect(() => { if (!banner) return; const t = window.setTimeout(() => setBanner(null), EFFECT_MS + 150); return () => window.clearTimeout(t); }, [banner]);
+  useEffect(() => { if (!shake) return; const t = window.setTimeout(() => setShake(null), 360); return () => window.clearTimeout(t); }, [shake]);
 
   const current = beats[beat];
   const hp = current?.events.at(-1)?.hp ?? battle.events[0]!.hp;
   const actor = current?.events[0]?.kind === 'action' ? current.events[0].actor : undefined;
   const hitTargets = new Set(current?.events.filter(e => e.kind === 'damage' && (e.amount ?? 0) > 0).map(e => e.target));
+  const critTargets = new Set(current?.events.filter(e => e.kind === 'damage' && e.crit).map(e => e.target));
+  const healTargets = new Set(current?.events.filter(e => e.kind === 'heal').map(e => e.target));
   const caption = current?.events.find(e => e.kind === 'damage' || e.kind === 'heal' || e.kind === 'ko' || e.kind === 'status')?.text ?? current?.events[0]?.text ?? '';
-  const crewCount = battle.units.filter(u => u.side === 'crew').length;
-  const enemyCount = battle.units.length - crewCount;
+  const bossBg = bossGate ? bossBackgroundUrl(bossGate) : undefined;
+  const motion = { ['--beat' as string]: `${delay}ms`, ['--fx' as string]: `${EFFECT_MS}ms` } as CSSProperties;
 
   return <section className="v4-battle" aria-label="Auto battle">
-    <div className="v4-arena" data-speed={speed}>
-      <Background id={`battle_${theme}`} />
+    <div className={`v4-arena v5-arena ${shake ? 'v5-shake' : ''}`} data-speed={speed} style={motion}>
+      {bossBg ? <img className="v4-bg-img" src={bossBg} alt="" aria-hidden="true" draggable={false} /> : <Background id={`battle_${theme}`} />}
       {battle.units.map((u, i) => {
         const alive = (hp[i] ?? 0) > 0;
-        const classes = ['v4-fighter', `v4-${u.side}`, u.boss ? 'v4-boss' : '', !alive ? 'v4-ko' : '', actor === u.id ? 'v4-acting' : '', hitTargets.has(u.id) ? 'v4-hit' : ''].filter(Boolean).join(' ');
-        return <div key={u.id} data-fighter={u.id} className={classes} style={slotPosition(u.side, u.slot, u.side === 'crew' ? crewCount : enemyCount)}>
-          <div key={actor === u.id || hitTargets.has(u.id) ? `b${beat}` : 'idle'} className="v4-fighter-body">
-            <Sprite kind={u.side === 'crew' ? 'monster' : 'adventurer'} id={u.kind} />
+        const acting = actor === u.id;
+        const ranged = u.side === 'enemy' ? CLASSES[u.kind as ClassId]?.attack === 'magic' || u.kind === 'ranger' : MONSTERS[u.kind as MonsterId]?.attack === 'magic';
+        const classes = ['v4-fighter', `v4-${u.side}`, u.boss ? 'v4-boss' : '', !alive ? 'v4-ko v5-ko' : '', acting ? (ranged ? 'v5-cast' : 'v5-lunge') : '',
+          hitTargets.has(u.id) ? (critTargets.has(u.id) ? 'v5-hit v5-crit-hit' : 'v5-hit') : '', healTargets.has(u.id) ? 'v5-healed' : ''].filter(Boolean).join(' ');
+        return <div key={u.id} data-fighter={u.id} className={classes} style={{ ...slotStyle(u.side, u.slot, counts[u.side]), ['--idle-delay' as string]: `${(i * 173) % 900}ms` }}>
+          <div key={acting || hitTargets.has(u.id) || healTargets.has(u.id) ? `b${beat}` : 'idle'} className="v4-fighter-body">
+            <div className="v5-breathe">
+              {u.side === 'enemy' && u.look
+                ? <CharacterSprite look={u.look} classId={(CLASSES[u.kind as ClassId] ? u.kind : 'knight') as ClassId} pose={acting && alive ? 'action' : 'idle'} />
+                : <Sprite kind={u.side === 'crew' ? 'monster' : 'adventurer'} id={u.kind} />}
+            </div>
+            {healTargets.has(u.id) && <span className="v5-heal-sparkles" aria-hidden="true"><i /><i /><i /></span>}
           </div>
           <div className="v4-hpbar" aria-label={`${u.name} HP`}><i style={{ width: `${Math.max(0, Math.min(100, ((hp[i] ?? 0) / u.maxHp) * 100))}%` }} /></div>
           <span className="v4-fighter-name">{u.name}</span>
           {floats.filter(f => f.unit === i).map(f => <span key={f.key} className={`v4-float v4-float-${f.kind}`} style={{ animationDuration: `${EFFECT_MS}ms` }}
-            onAnimationEnd={() => setFloats(list => list.filter(x => x.key !== f.key))}>{f.text}</span>)}
+            onAnimationEnd={() => setFloats(list => list.filter(x => x.key !== f.key))}>{f.status ? <StatusIcon status={f.status} /> : f.text}</span>)}
         </div>;
       })}
-      {banner && <div key={banner} className="v4-special-banner" style={{ animationDuration: `${EFFECT_MS}ms` }}>Special!</div>}
+      {shots.map(s => {
+        const a = battle.units[s.from]!, b = battle.units[s.to]!;
+        const p0 = centre(a.side, a.slot, counts[a.side]), p1 = centre(b.side, b.slot, counts[b.side]);
+        const style = { ['--x0' as string]: `${p0.x}%`, ['--y0' as string]: `${p0.y}%`, ['--x1' as string]: `${p1.x}%`, ['--y1' as string]: `${p1.y}%`,
+          ['--flip' as string]: a.side === 'enemy' ? '-1' : '1', animationDuration: `${Math.min(EFFECT_MS, Math.max(260, delay * 0.8))}ms` } as CSSProperties;
+        return <span key={s.key} className={`v5-shot v5-shot-${s.kind}`} style={style} aria-hidden="true" onAnimationEnd={() => setShots(list => list.filter(x => x.key !== s.key))}>
+          {s.skill ? <EffectSprite skill={s.skill} /> : <i />}
+        </span>;
+      })}
+      {banner && <div key={banner.key} className="v4-special-banner" style={{ animationDuration: `${EFFECT_MS + 150}ms` }}>{banner.text}</div>}
     </div>
     <p className="v4-battle-caption" aria-live="polite">{caption}</p>
     <div className="v4-battle-progress"><i style={{ width: `${(beat / Math.max(1, beats.length - 1)) * 100}%` }} /></div>
   </section>;
 }
+
+function specialName(battle: BattleResult, actorIdx: number, special: string): string {
+  if (SKILL_IDS.includes(special as SkillId)) return skillText(special as SkillId).name;
+  const u = battle.units[actorIdx]!;
+  if (u.side === 'crew' && MONSTERS[u.kind as MonsterId]) return monsterText(u.kind as MonsterId).specialName;
+  if (CLASSES[u.kind as ClassId]) return classText(u.kind as ClassId).specialName;
+  return 'Special!';
+}
+export type { BattleEvent };

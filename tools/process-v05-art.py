@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Turn ChatGPT's v0.5 source art (art-source/v05) into lazily loadable runtime WebP files (src/v04/art/v05).
+
+- characters/<id>.webp  one 512x256 strip per manifest appearance: idle cell at x=0, action cell at x=256
+                        (exact 256 px manifest rects, alpha kept) so a battle only fetches the few heroes on screen.
+- effects/<skill>.webp  256x256        boards/<theme>.webp  640x960        adventurers/<class>_2.webp  384x384
+- backgrounds/boss_<gate>.webp 960x640, backgrounds/company_map.webp 640x960
+- icons/board-<0..15>.webp, icons/traps-<0..10>.webp  128x128 (sliced on the 256 px grid, then resized)
+- src/v04/engine/appearances.json  { classId: [appearance ids in manifest order] }
+
+Idempotent: the output folder is rebuilt from scratch on each run; WebP encoding (method 6) runs on all cores.
+Run: python3 -I tools/process-v05-art.py"""
+import json
+import os
+import shutil
+from concurrent.futures import Future, ProcessPoolExecutor
+from pathlib import Path
+from PIL import Image
+
+root = Path(__file__).resolve().parent.parent
+src, out = root / 'art-source' / 'v05', root / 'src' / 'v04' / 'art' / 'v05'
+CLASSES = ['knight', 'mage', 'cleric', 'rogue', 'ranger', 'barbarian', 'bard', 'paladin']
+BOARD_CELLS, TRAP_CELLS = 16, 11
+
+
+def encode(im: Image.Image, path: Path, quality: int) -> Path:
+    im.save(path, 'WEBP', quality=quality, method=6)
+    return path
+
+
+class Writer:
+    """Resizes in-process and hands the slow WebP encode to a worker pool."""
+
+    def __init__(self, pool: ProcessPoolExecutor):
+        self.pool, self.pending = pool, []  # type: ProcessPoolExecutor, list[Future]
+
+    def save(self, im: Image.Image, path: Path, size=None, quality=82):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if size and im.size != size:
+            im = im.resize(size, Image.LANCZOS)
+        self.pending.append(self.pool.submit(encode, im, path, quality))
+
+    def results(self) -> list[Path]:
+        return [f.result() for f in self.pending]
+
+
+def characters(w: Writer, anomalies: list[str]) -> dict[str, list[str]]:
+    manifest = json.loads((src / 'character-library' / 'manifest.json').read_text())
+    sheets = {s['id']: Image.open(src / 'character-library' / s['file']).convert('RGBA') for s in manifest['sheets']}
+    by_class: dict[str, list[str]] = {c: [] for c in CLASSES}
+    for ch in manifest['characters']:
+        sheet = sheets[ch['sheetId']]
+        poses = {f['pose']: f for f in ch['frames']}
+        if set(poses) != {'idle', 'action'}:
+            anomalies.append(f"{ch['id']}: poses {sorted(poses)}")
+            continue
+        strip = Image.new('RGBA', (512, 256), (0, 0, 0, 0))
+        for slot, pose in enumerate(('idle', 'action')):
+            f = poses[pose]
+            cell = sheet.crop((f['x'], f['y'], f['x'] + f['width'], f['y'] + f['height']))
+            if cell.size != (256, 256):
+                anomalies.append(f"{ch['id']}/{pose}: {cell.size}")
+                cell = cell.resize((256, 256), Image.LANCZOS)
+            if cell.getchannel('A').getbbox() is None:
+                anomalies.append(f"{ch['id']}/{pose}: empty cell")
+            strip.paste(cell, (slot * 256, 0))
+        w.save(strip, out / 'characters' / f"{ch['id']}.webp")
+        if ch['classId'] not in by_class:
+            anomalies.append(f"{ch['id']}: unknown class {ch['classId']}")
+            continue
+        by_class[ch['classId']].append(ch['id'])
+    for cls, count in manifest['classCounts'].items():
+        if len(by_class.get(cls, [])) != count:
+            anomalies.append(f'{cls}: {len(by_class.get(cls, []))} appearances, manifest classCounts says {count}')
+    return by_class
+
+
+def scenery(w: Writer, anomalies: list[str]) -> None:
+    for f in sorted((src / 'effects').glob('*.webp')):
+        w.save(Image.open(f).convert('RGBA'), out / 'effects' / f.name, (256, 256))
+    for f in sorted((src / 'boards').glob('board_*.webp')):
+        w.save(Image.open(f).convert('RGB'), out / 'boards' / f"{f.stem.removeprefix('board_')}.webp", (640, 960), quality=80)
+    for f in sorted((src / 'backgrounds').glob('*.webp')):
+        im = Image.open(f).convert('RGB')
+        w.save(im, out / 'backgrounds' / f.name, (960, 640) if im.width > im.height else (640, 960), quality=80)
+    for f in sorted((src / 'adventurers').glob('*_2.webp')):
+        w.save(Image.open(f).convert('RGBA'), out / 'adventurers' / f.name, (384, 384))
+    for stem, cells in (('board', BOARD_CELLS), ('traps', TRAP_CELLS)):
+        sheet = Image.open(src / 'icons' / f'{stem}.webp').convert('RGBA')
+        cols = sheet.width // 256
+        for cell in range(cells):
+            x, y = (cell % cols) * 256, (cell // cols) * 256
+            tile = sheet.crop((x, y, x + 256, y + 256))
+            if tile.getchannel('A').getbbox() is None:
+                anomalies.append(f'icons/{stem} cell {cell}: empty')
+            w.save(tile, out / 'icons' / f'{stem}-{cell}.webp', (128, 128))
+
+
+def main() -> None:
+    if out.exists():
+        shutil.rmtree(out)
+    anomalies: list[str] = []
+    with ProcessPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
+        w = Writer(pool)
+        by_class = characters(w, anomalies)
+        scenery(w, anomalies)
+        written = w.results()
+    (root / 'src' / 'v04' / 'engine' / 'appearances.json').write_text(json.dumps(by_class, indent=1) + '\n')
+
+    total = sum(p.stat().st_size for p in written)
+    chars = [p for p in written if p.parent.name == 'characters']
+    biggest = max(chars, key=lambda p: p.stat().st_size)
+    groups: dict[str, int] = {}
+    for p in written:
+        groups[p.parent.name] = groups.get(p.parent.name, 0) + p.stat().st_size
+    print(f'wrote {len(written)} runtime images to {out.relative_to(root)}: {total:,} bytes ({total / 1048576:.2f} MiB)')
+    for g, size in sorted(groups.items()):
+        print(f'  {g:12s} {size:>10,} bytes')
+    print(f'  biggest character strip: {biggest.name} {biggest.stat().st_size:,} bytes; '
+          f'mean {sum(p.stat().st_size for p in chars) // len(chars):,} bytes over {len(chars)} strips')
+    print('  appearances per class: ' + ', '.join(f'{c} {len(v)}' for c, v in by_class.items()))
+    print('  anomalies: ' + ('; '.join(anomalies) if anomalies else 'none'))
+
+
+if __name__ == '__main__':
+    main()

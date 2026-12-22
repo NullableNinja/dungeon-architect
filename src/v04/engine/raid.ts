@@ -1,0 +1,398 @@
+import { createRng } from '../../engine/rng';
+import { CLASSES, TUNING } from './data';
+import { RAID, partiesToClear, ticketGold, trapDamagePct, TRAP_BASE } from './data05';
+import { CONTENT } from './content';
+import { CONTENT05, trapText } from './content05';
+import { simulateBattle, type BattleMods, type BattleResult, type Combatant } from './battle';
+import { buildCrew } from './shift';
+import { generateRaidParty, heroResist, type Hero, type HeroItem, type PartyInfo } from './heroes';
+import { dungeonOf, gatesFor, newDungeon, type DungeonState } from './dungeon';
+import { companyBonus, monsterStats } from './stats';
+import { SKILL_MAX_LEVEL } from './skills';
+import { SKILL_IDS, TRAP_IDS, type BossGate, type CardEffect, type SkillId, type TileId, type TrapId } from './types';
+import type { CompanyState } from './company';
+import { addXp, rollCandidates } from './actions';
+
+export type RaidStage = 'roll' | 'battle' | 'pick' | 'build' | 'memo';
+export type BattleContext = { kind: 'room'; tile: number } | { kind: 'boss'; gate: BossGate };
+export type BuildOption = { kind: 'add_trap'; tile: number; trap: TrapId } | { kind: 'upgrade'; tile: number } | { kind: 'fortify'; gate: BossGate };
+export interface Landing { turn: number; roll: number | null; tile: number; kind: TileId | 'boss' | 'net'; text: string; lap?: boolean; gate?: BossGate; gold?: number }
+export interface RaidState {
+  seed: string; dungeon: number; raidNo: number; replay: boolean;
+  info: PartyInfo; heroes: Hero[];
+  pos: number; turn: number; laps: number; gatesDone: number; netted: boolean;
+  stage: RaidStage;
+  battle: BattleResult | null; context: BattleContext | null;
+  offer: string[] | null; build: BuildOption[] | null; memo: string | null;
+  cardIds: string[]; cards: CardEffect[]; skills: Partial<Record<SkillId, number>>;
+  /** HP of this dungeon's monsters during the raid; missing = full, 0 = knocked out until the raid ends. */
+  monsterHp: Record<string, number>; fought: string[]; revivesLeft: number;
+  pot: number; sack: number;
+  buffs: { attack: number; defence: number; speed: number; luck: number };
+  fortify: Partial<Record<BossGate, number>>;
+  log: Landing[];
+  /** Gold paid out during the raid (ticket booth, memos), already banked. */
+  paid: number;
+}
+export interface RaidOutcome {
+  dungeon: number; raidNo: number; won: boolean; abandoned: boolean; partyName: string; line: string;
+  gold: number; souls: number; xp: number; items: HeroItem[]; stolenGold: number; stolenItem: HeroItem | null; cleared: boolean; newDungeon: number | null;
+}
+
+const fail = (message: string): never => { throw new Error(message); };
+const SKILL_PREFIX = 'skill:';
+const replaceDungeon = (c: CompanyState, d: DungeonState): CompanyState => ({ ...c, dungeons: c.dungeons.map(x => (x.n === d.n ? d : x)) });
+const requireRaid = (c: CompanyState, stage?: RaidStage): RaidState => {
+  const r = c.raid ?? fail('No raid in progress.');
+  if (stage && r!.stage !== stage) fail(`The raid is not waiting for that (${r!.stage}).`);
+  return r!;
+};
+const pushLog = (r: RaidState, entry: Landing): RaidState => ({ ...r, log: [...r.log, entry].slice(-8) });
+export const heroesAlive = (r: RaidState) => r.heroes.filter(h => h.hp > 0);
+const pickFrom = <T,>(rng: { nextFloat(): number }, list: readonly T[]): T => list[Math.floor(rng.nextFloat() * list.length)]!;
+
+// ---------- start ----------
+export function startRaid(c: CompanyState, n: number): CompanyState {
+  if (c.raid) fail('A raid is already in progress.');
+  const d = dungeonOf(c, n);
+  const total = partiesToClear(n);
+  const replay = d.cleared;
+  const raidNo = replay ? Math.max(1, Math.ceil(total * RAID.replayDifficulty)) : Math.min(total, d.raidsWon + 1);
+  const seed = `${c.seed}:raid:${c.counters.raids}`;
+  const { info, heroes, pot } = generateRaidParty(replay ? seed : `${c.seed}:d${n}`, n, raidNo, total, replay);
+  const raid: RaidState = {
+    seed, dungeon: n, raidNo, replay, info, heroes, pos: 0, turn: 0, laps: 0, gatesDone: 0, netted: false, stage: 'roll',
+    battle: null, context: null, offer: null, build: null, memo: null, cardIds: [], cards: [], skills: {},
+    monsterHp: {}, fought: [], revivesLeft: 0, pot, sack: 0, buffs: { attack: 0, defence: 0, speed: 0, luck: 0 }, fortify: {},
+    log: [{ turn: 0, roll: null, tile: 0, kind: 'start', text: info.intro }], paid: 0,
+  };
+  return { ...c, raid, lastOutcome: null, counters: { ...c.counters, raids: c.counters.raids + 1 } };
+}
+
+/** The boss gate the alarm reaches on `turn`, if any. */
+export function gateAt(d: DungeonState, gatesDone: number, turn: number): BossGate | null {
+  const gates = gatesFor(d);
+  return gatesDone < 3 && turn >= gates[gatesDone]! ? (['mini', 'mid', 'final'] as const)[gatesDone]! : null;
+}
+/** Tiles a roll of 1–6 would reach from the current position (for the board highlight). */
+export function reachable(r: RaidState, size: number): number[] {
+  return [1, 2, 3, 4, 5, 6].map(step => (r.pos + step) % size);
+}
+/** The die result for the next roll (deterministic: reloading never re-rolls). */
+export const nextDie = (r: RaidState) => 1 + Math.floor(createRng(r.seed, `v05-roll:${r.turn + 1}`).nextFloat() * 6);
+
+// ---------- battles ----------
+function heroCombatants(r: RaidState): Combatant[] {
+  const lap = RAID.lapPower * r.laps;
+  return r.heroes.flatMap((h, slot) => {
+    if (h.hp <= 0) return [];
+    const spec = CLASSES[h.classId];
+    const s = { ...h.stats };
+    s.atk *= 1 + lap + r.buffs.attack / 100; s.mag *= 1 + lap + r.buffs.attack / 100;
+    s.def *= 1 + lap + r.buffs.defence / 100; s.res *= 1 + lap + r.buffs.defence / 100;
+    s.spd *= 1 + r.buffs.speed / 100; s.crit += r.buffs.luck / 2; s.dodge = Math.min(60, s.dodge + r.buffs.luck / 2);
+    s.hp = h.maxHp;
+    return [{ id: h.id, side: 'enemy' as const, name: h.name, kind: h.classId, slot, role: spec.role, attack: spec.attack, special: spec.special,
+      taunt: spec.taunt, targetsBack: spec.targetsBack, stats: s, hp: h.hp, boss: r.info.champion && slot === 0, personality: h.personality,
+      statuses: h.pending, resist: heroResist(h.classId), look: h.look }];
+  });
+}
+function mods(r: RaidState): BattleMods {
+  const sum = (type: string) => r.cards.filter(e => e.type === type).reduce((t, e) => t + e.value, 0);
+  const revive = r.cards.filter(e => e.type === 'revive_once').reduce((m, e) => Math.max(m, e.value), 0);
+  return { lifesteal: sum('lifesteal'), thorns: sum('thorns'), doubleStrike: sum('double_strike_chance'), shieldStart: sum('shield_start'),
+    executeBelow: r.cards.filter(e => e.type === 'execute_below').reduce((m, e) => Math.max(m, e.value), 0), reviveCharges: r.revivesLeft,
+    reviveHpPct: revive || TUNING.reviveHpPct, skills: (Object.entries(r.skills) as [SkillId, number][]).map(([id, level]) => ({ id, level })) };
+}
+export function postMonsters(d: DungeonState, context: BattleContext): string[] {
+  return context.kind === 'boss' ? d.bosses[context.gate] : d.rooms[String(context.tile)] ?? [];
+}
+function fight(c: CompanyState, r: RaidState, context: BattleContext): RaidState | null {
+  const d = dungeonOf(c, r.dungeon);
+  const tile = context.kind === 'room' ? d.tiles[context.tile] : undefined;
+  const mult = context.kind === 'boss' ? 1 + (r.fortify[context.gate] ?? 0) / 100 : 1 + RAID.roomLevelBonusPct * ((tile?.level ?? 1) - 1) / 100;
+  const crew = buildCrew(c, postMonsters(d, context), r.cards, r.monsterHp, mult);
+  if (!crew.length) return null;
+  const battle = simulateBattle({ crew, enemies: heroCombatants(r), seed: `${r.seed}:b:${r.turn}:${r.gatesDone}`, mods: mods(r) });
+  return { ...r, stage: 'battle', battle, context };
+}
+
+/** Apply a finished battle: carry HP for both sides, then win the raid, let the party through, or offer the boss pick. */
+export function resolveRaidBattle(c: CompanyState): CompanyState {
+  const r = requireRaid(c, 'battle');
+  const result = r.battle ?? fail('No battle to resolve.');
+  const heroes = r.heroes.map(h => (result!.finalHp[h.id] === undefined ? h : { ...h, hp: result!.finalHp[h.id]!, pending: [] }));
+  const monsterHp = { ...r.monsterHp };
+  const crewIds = result!.units.filter(u => u.side === 'crew').map(u => u.id);
+  for (const id of crewIds) monsterHp[id] = result!.finalHp[id] ?? 0;
+  // Overtime card: monsters still standing patch up after each fight.
+  const heal = r.cards.filter(e => e.type === 'heal_after_wave').reduce((t, e) => t + e.value, 0);
+  if (heal > 0) for (const unit of result!.units.filter(u => u.side === 'crew')) if ((monsterHp[unit.id] ?? 0) > 0) monsterHp[unit.id] = Math.min(unit.maxHp, Math.round(monsterHp[unit.id]! + unit.maxHp * heal / 100));
+  const fought = [...new Set([...r.fought, ...crewIds])];
+  let next: RaidState = { ...r, heroes, monsterHp, fought, battle: null, revivesLeft: Math.max(0, r.revivesLeft - result!.revivesUsed), stage: 'roll' };
+  const kills = result!.kills;
+  const company: CompanyState = { ...c, counters: { ...c.counters, kills: c.counters.kills + kills } };
+  if (!heroesAlive(next).length) return finishRaid({ ...company, raid: next }, true);
+  const context = r.context!;
+  next = { ...next, context: null };
+  if (context.kind === 'boss') {
+    if (context.gate === 'final') return finishRaid({ ...company, raid: next }, false);
+    next = pushLog({ ...next, gatesDone: next.gatesDone + 1 }, { turn: r.turn, roll: null, tile: r.pos, kind: 'boss', gate: context.gate, text: context.gate === 'mid' ? r.info.midLine : 'The party fights its way past the boss.' });
+    return { ...company, raid: { ...next, stage: 'pick', offer: drawOffer(next) } };
+  }
+  return { ...company, raid: next };
+}
+
+// ---------- rolling and landing ----------
+export function rollDie(c: CompanyState): CompanyState {
+  const r0 = requireRaid(c, 'roll');
+  const d = dungeonOf(c, r0.dungeon);
+  const turn = r0.turn + 1;
+  let r: RaidState = { ...r0, turn };
+  const gate = gateAt(d, r.gatesDone, turn);
+  if (gate) {
+    const fought = fight(c, r, { kind: 'boss', gate });
+    const bossName = CONTENT05.board.bosses[gate];
+    if (fought) return { ...c, raid: pushLog(fought, { turn, roll: null, tile: r.pos, kind: 'boss', gate, text: `The boss alarm rings! The party is pulled into ${bossName}.` }) };
+    if (gate === 'final') return finishRaid({ ...c, raid: pushLog(r, { turn, roll: null, tile: r.pos, kind: 'boss', gate, text: `${bossName} is empty. The heroes walk right in.` }) }, false);
+    return { ...c, raid: pushLog({ ...r, gatesDone: r.gatesDone + 1 }, { turn, roll: null, tile: r.pos, kind: 'boss', gate, text: `${bossName} is unstaffed. The party strolls past.` }) };
+  }
+  if (r.netted) return { ...c, raid: pushLog({ ...r, netted: false }, { turn, roll: null, tile: r.pos, kind: 'net', text: 'The party is still untangling itself from the net.' }) };
+  const die = nextDie(r0);
+  const size = d.tiles.length;
+  const moved = r.pos + die;
+  let company = c;
+  let lapText = '';
+  let lapGold = 0;
+  if (moved >= size) {
+    lapGold = Math.round(ticketGold(r.dungeon) * (1 + goldFind(c, d) / 100));
+    company = { ...company, gold: company.gold + lapGold, counters: { ...company.counters, laps: company.counters.laps + 1 } };
+    r = { ...r, laps: r.laps + 1, paid: r.paid + lapGold };
+    lapText = `${pickFrom(createRng(r.seed, `lap:${turn}`), CONTENT05.heroEvents.lap)} (+${lapGold} ticket gold) `;
+  }
+  r = { ...r, pos: moved % size };
+  return land(company, r, die, lapText, lapGold);
+}
+
+function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapGold: number): CompanyState {
+  const d = dungeonOf(c, r0.dungeon);
+  const tile = d.tiles[r0.pos]!;
+  const rng = createRng(r0.seed, `v05-land:${r0.turn}`);
+  const entry = (text: string, extra: Partial<Landing> = {}): Landing => ({ turn: r0.turn, roll: die, tile: r0.pos, kind: tile.kind, text: lapText + text, lap: !!lapText, gold: lapGold || undefined, ...extra });
+  let r = r0;
+  switch (tile.kind) {
+    case 'minion_room': {
+      const fought = fight(c, r, { kind: 'room', tile: r.pos });
+      if (fought) return { ...c, raid: pushLog(fought, entry('Your minions spring out of the room!')) };
+      return { ...c, raid: pushLog(r, entry('An empty minion room. Nobody was on shift.')) };
+    }
+    case 'trap': {
+      const trap = tile.trap ?? 'spikes';
+      const pct = trapDamagePct(trap, tile.level);
+      const status = TRAP_BASE[trap].status;
+      const freezeChance = 50 + 3 * tile.level;
+      r = { ...r, heroes: r.heroes.map(h => {
+        if (h.hp <= 0) return h;
+        const hp = Math.max(0, h.hp - Math.max(1, Math.round(h.maxHp * pct / 100)));
+        const gets = status && (status !== 'freeze' || rng.nextFloat() * 100 < freezeChance);
+        return { ...h, hp, pending: gets && !h.pending.includes(status!) ? [...h.pending, status!] : h.pending };
+      }), netted: trap === 'net' ? true : r.netted };
+      const text = `${trapText(trap).name} (lv ${tile.level})! ${trapText(trap).description}`;
+      if (!heroesAlive(r).length) return finishRaid({ ...c, raid: pushLog(r, entry(text)) }, true);
+      return { ...c, raid: pushLog(r, entry(text)) };
+    }
+    case 'vault': {
+      const grab = Math.round(r.pot * RAID.vaultGrabPct / 100);
+      r = { ...r, pot: r.pot - grab, sack: r.sack + grab, heroes: healHeroes(r.heroes, RAID.vaultHealPct, false) };
+      return { ...c, raid: pushLog(r, entry(`${pickFrom(rng, CONTENT05.heroEvents.vault)} They stuff ${grab} gold into their loot sack.`)) };
+    }
+    case 'campfire':
+      r = { ...r, heroes: healHeroes(r.heroes, RAID.campfireHealPct, true) };
+      return { ...c, raid: pushLog(r, entry(pickFrom(rng, CONTENT05.heroEvents.campfire))) };
+    case 'shrine': {
+      const shrine = pickFrom(rng, CONTENT05.heroEvents.shrines);
+      r = { ...r, buffs: { ...r.buffs, [shrine.id]: r.buffs[shrine.id] + RAID.shrineBuffPct } };
+      return { ...c, raid: pushLog(r, entry(`${shrine.name}: ${shrine.line}`)) };
+    }
+    case 'build': {
+      const options = buildOptions(d, r);
+      if (!options.length) return { ...c, raid: pushLog(r, entry('The build site is already fully kitted out.')) };
+      return { ...c, raid: pushLog({ ...r, stage: 'build', build: options }, entry('Build site! Pick an upgrade for your dungeon.')) };
+    }
+    case 'card_shrine':
+      return { ...c, raid: pushLog({ ...r, stage: 'pick', offer: drawOffer(r) }, entry('Card shrine! Your monsters learn a new trick.')) };
+    case 'memo': {
+      const memo = pickFrom(rng, CONTENT05.memos);
+      return { ...c, raid: pushLog({ ...r, stage: 'memo', memo: memo.id }, entry(`Memo: ${memo.title}`)) };
+    }
+    case 'start':
+      return { ...c, raid: pushLog(r, entry('The party lands on the ticket booth and pays full price.')) };
+    default:
+      return { ...c, raid: pushLog(r, entry('An empty corridor. The party walks on, nervously.')) };
+  }
+}
+function healHeroes(heroes: Hero[], pct: number, revive: boolean): Hero[] {
+  let revived = !revive;
+  return heroes.map(h => {
+    if (h.hp > 0) return { ...h, hp: Math.min(h.maxHp, h.hp + Math.round(h.maxHp * pct / 100)) };
+    if (!revived) { revived = true; return { ...h, hp: Math.round(h.maxHp * RAID.campfireRevivePct / 100) }; }
+    return h;
+  });
+}
+
+// ---------- picks: cards & skills ----------
+/** Three offers: skills (new or level-up, never past level 5) and v0.4 stat cards. Deterministic per raid turn. */
+export function drawOffer(r: RaidState): string[] {
+  const rng = createRng(r.seed, `v05-offer:${r.turn}:${r.gatesDone}`);
+  const picks: string[] = [];
+  for (let guard = 0; picks.length < 3 && guard < 200; guard++) {
+    if (rng.nextFloat() < 0.55) {
+      const open = SKILL_IDS.filter(id => (r.skills[id] ?? 0) < SKILL_MAX_LEVEL && !picks.includes(SKILL_PREFIX + id));
+      if (open.length) { picks.push(SKILL_PREFIX + pickFrom(rng, open)); continue; }
+    }
+    const roll = rng.nextFloat() * 100;
+    const rarity = roll < 5 ? 'epic' : roll < 30 ? 'rare' : 'common';
+    const pool = CONTENT.cards.filter(card => card.rarity === rarity && !picks.includes(card.id));
+    const from = pool.length ? pool : CONTENT.cards.filter(card => !picks.includes(card.id));
+    if (from.length) picks.push(pickFrom(rng, from).id);
+  }
+  return picks;
+}
+export const isSkillOffer = (id: string) => id.startsWith(SKILL_PREFIX);
+export const offerSkill = (id: string) => id.slice(SKILL_PREFIX.length) as SkillId;
+export function pickOffer(c: CompanyState, id: string): CompanyState {
+  const r = requireRaid(c, 'pick');
+  if (!r.offer?.includes(id)) fail('That card is not on offer.');
+  if (isSkillOffer(id)) {
+    const skill = offerSkill(id);
+    if (!SKILL_IDS.includes(skill)) fail('Unknown skill.');
+    return { ...c, raid: { ...r, stage: 'roll', offer: null, skills: { ...r.skills, [skill]: Math.min(SKILL_MAX_LEVEL, (r.skills[skill] ?? 0) + 1) } } };
+  }
+  const card = CONTENT.cards.find(x => x.id === id) ?? fail('Unknown card.');
+  return { ...c, raid: { ...r, stage: 'roll', offer: null, cardIds: [...r.cardIds, id], cards: [...r.cards, card!.effect], revivesLeft: r.revivesLeft + (card!.effect.type === 'revive_once' ? 1 : 0) } };
+}
+
+// ---------- build tiles ----------
+export function buildOptions(d: DungeonState, r: RaidState): BuildOption[] {
+  const rng = createRng(r.seed, `v05-build:${r.turn}`);
+  const corridors = d.tiles.map((t, i) => (t.kind === 'corridor' ? i : -1)).filter(i => i >= 0);
+  const rooms = d.tiles.map((t, i) => (t.kind === 'minion_room' ? i : -1)).filter(i => i >= 0);
+  const traps = d.tiles.map((t, i) => (t.kind === 'trap' ? i : -1)).filter(i => i >= 0);
+  const options: BuildOption[] = [];
+  if (corridors.length) options.push({ kind: 'add_trap', tile: pickFrom(rng, corridors), trap: pickFrom(rng, TRAP_IDS) });
+  if (rooms.length) options.push({ kind: 'upgrade', tile: pickFrom(rng, rooms) });
+  if (traps.length) options.push({ kind: 'upgrade', tile: pickFrom(rng, traps) });
+  const gate = (['mini', 'mid', 'final'] as const)[r.gatesDone];
+  if (gate && options.length < 3) options.push({ kind: 'fortify', gate });
+  if (options.length < 3 && rooms.length > 1) options.push({ kind: 'upgrade', tile: pickFrom(rng, rooms.filter(t => !options.some(o => o.kind === 'upgrade' && o.tile === t))) ?? rooms[0]! });
+  return options.slice(0, 3);
+}
+export function chooseBuild(c: CompanyState, index: number): CompanyState {
+  const r = requireRaid(c, 'build');
+  const option = r.build?.[index] ?? fail('No such build option.');
+  const d = dungeonOf(c, r.dungeon);
+  const done: RaidState = { ...r, stage: 'roll', build: null };
+  if (option!.kind === 'fortify') return { ...c, raid: { ...done, fortify: { ...r.fortify, [option!.gate]: (r.fortify[option!.gate] ?? 0) + RAID.fortifyPct } } };
+  const tiles = d.tiles.map((t, i) => {
+    if (i !== option!.tile) return t;
+    if (option!.kind === 'add_trap') return t.kind === 'corridor' ? { kind: 'trap' as const, trap: option!.trap, level: 1 } : t;
+    return t.kind === 'minion_room' || t.kind === 'trap' ? { ...t, level: t.level + 1 } : t;
+  });
+  return { ...replaceDungeon(c, { ...d, tiles }), raid: done };
+}
+
+// ---------- memos ----------
+export function chooseMemo(c: CompanyState, choice: number): CompanyState {
+  const r = requireRaid(c, 'memo');
+  const memo = CONTENT05.memos.find(m => m.id === r.memo) ?? CONTENT05.memos[0]!;
+  const pick = memo.choices[choice] ?? fail('No such choice.');
+  const value = pick!.value;
+  let next: RaidState = { ...r, stage: 'roll', memo: null };
+  let company = c;
+  switch (pick!.effect) {
+    case 'gold_gain': { const g = Math.round(r.pot * value / 100); company = { ...company, gold: company.gold + g }; next = { ...next, paid: next.paid + g }; break; }
+    case 'gold_loss': company = { ...company, gold: Math.max(0, company.gold - Math.round(r.pot * value / 100)) }; break;
+    case 'party_heal': next = { ...next, heroes: healHeroes(next.heroes, value, false) }; break;
+    case 'party_damage': next = { ...next, heroes: next.heroes.map(h => (h.hp > 0 ? { ...h, hp: Math.max(1, h.hp - Math.round(h.maxHp * value / 100)) } : h)) }; break;
+    case 'party_buff': next = { ...next, buffs: { ...next.buffs, attack: next.buffs.attack + value } }; break;
+    case 'monster_heal': {
+      const hp: Record<string, number> = {};
+      for (const [uid, left] of Object.entries(next.monsterHp)) {
+        const m = c.monsters.find(x => x.uid === uid);
+        hp[uid] = left > 0 && m ? Math.min(Math.round(monsterStats(c, m).hp), Math.round(left + monsterStats(c, m).hp * value / 100)) : left;
+      }
+      next = { ...next, monsterHp: hp }; break;
+    }
+    case 'trap_upgrade': {
+      const d = dungeonOf(company, r.dungeon);
+      let left = Math.min(3, value);
+      const tiles = d.tiles.map(t => (t.kind === 'trap' && left-- > 0 ? { ...t, level: t.level + 1 } : t));
+      company = replaceDungeon(company, { ...d, tiles }); break;
+    }
+    case 'card_draw': next = { ...next, stage: 'pick', offer: drawOffer({ ...next, turn: next.turn + 1000 }) }; break;
+    case 'soul_gain': company = { ...company, souls: company.souls + value }; break;
+    default: break;
+  }
+  return { ...company, raid: pushLog(next, { turn: r.turn, roll: null, tile: r.pos, kind: 'memo', text: `${memo.title}: ${pick!.label}.` }) };
+}
+
+// ---------- the end ----------
+export function goldFind(c: CompanyState, d: DungeonState): number {
+  const staff = new Set([...Object.values(d.rooms).flat(), ...d.bosses.mini, ...d.bosses.mid, ...d.bosses.final]);
+  return companyBonus(c).goldfind + c.monsters.filter(m => staff.has(m.uid)).reduce((t, m) => t + monsterStats(c, m).goldfind, 0);
+}
+const itemWorth = (rarity: string, level: number) => ({ common: 1, uncommon: 1.5, rare: 2.2, epic: 3.2, legendary: 4.6, mythic: 6.6, absurd: 9.5 } as Record<string, number>)[rarity]! * (1 + 0.05 * (level - 1));
+
+/** End the raid. Monsters win: loot everything. Heroes win: they take 15% of banked gold (capped) and one treasure. */
+export function finishRaid(c: CompanyState, won: boolean, abandoned = false): CompanyState {
+  const r = requireRaid(c);
+  const d = dungeonOf(c, r.dungeon);
+  const n = r.dungeon;
+  const cardSum = (type: string) => r.cards.filter(e => e.type === type).reduce((t, e) => t + e.value, 0);
+  const xp = Math.round(RAID.xpPerRaid * RAID.xpDungeonGrowth ** (n - 1) * (won ? 1 : RAID.xpLossMult) * (r.info.champion ? 2 : 1));
+  let next = addXp(c, r.fought.filter(uid => c.monsters.some(m => m.uid === uid)), xp);
+  let gold = 0, souls = 0, stolenGold = 0;
+  let stolenItem: HeroItem | null = null;
+  const items: HeroItem[] = [];
+  if (won) {
+    const heroGold = r.heroes.reduce((t, h) => t + h.gold, 0);
+    gold = Math.round((r.pot + r.sack * (1 + RAID.vaultInterestPct / 100) + heroGold) * (1 + goldFind(c, d) / 100) * (1 + cardSum('gold_pct') / 100));
+    souls = Math.max(1, Math.round(r.heroes.length * RAID.soulsPerHero * RAID.soulsDungeonGrowth ** (n - 1) * (r.info.champion ? 3 : 1) * (1 + cardSum('souls_pct') / 100)));
+    next = { ...next, gold: next.gold + gold, souls: next.souls + souls };
+    for (const h of r.heroes) for (const item of h.gear) {
+      items.push(item);
+      next = { ...next, inventory: [...next.inventory, { uid: `i:${next.nextUid}`, defId: item.defId, rarity: item.rarity, level: item.level }], nextUid: next.nextUid + 1 };
+    }
+  } else {
+    // Consolation: every hero your dungeon downed still pays out, so a losing streak keeps moving you forward.
+    const downed = r.heroes.filter(h => h.hp <= 0).length;
+    gold = Math.round(r.pot * RAID.consolationPct / 100 * downed);
+    next = { ...next, gold: next.gold + gold };
+  }
+  if (!won && !abandoned) {
+    stolenGold = Math.min(Math.floor(next.gold * RAID.theftPct / 100), r.pot * RAID.theftCapPots);
+    const worn = new Set(next.monsters.flatMap(m => Object.values(m.gear)));
+    const loot = next.inventory.filter(i => !i.locked && !worn.has(i.uid)).sort((a, b) => itemWorth(b.rarity, b.level) - itemWorth(a.rarity, a.level))[0];
+    if (loot) stolenItem = { defId: loot.defId, rarity: loot.rarity, level: loot.level };
+    next = { ...next, gold: next.gold - stolenGold, inventory: loot ? next.inventory.filter(i => i.uid !== loot.uid) : next.inventory };
+  }
+  const total = partiesToClear(n);
+  const raidsWon = d.raidsWon + (won ? 1 : 0);
+  const clearsNow = won && !d.cleared && raidsWon >= total;
+  next = replaceDungeon(next, { ...d, raidsWon, raidsLost: d.raidsLost + (won ? 0 : 1), cleared: d.cleared || clearsNow });
+  let opened: number | null = null;
+  if (clearsNow && !next.dungeons.some(x => x.n === n + 1)) { next = { ...next, dungeons: [...next.dungeons, newDungeon(next.seed, n + 1, d.lastClaim)] }; opened = n + 1; }
+  const outcome: RaidOutcome = {
+    dungeon: n, raidNo: r.raidNo, won, abandoned, partyName: r.info.name, line: won ? r.info.heroesLose : r.info.heroesWin,
+    gold, souls, xp, items, stolenGold, stolenItem, cleared: clearsNow, newDungeon: opened,
+  };
+  const refresh = next.tavern.refresh + 1;
+  return {
+    ...next, raid: null, lastOutcome: outcome,
+    counters: { ...next.counters, raidsWon: next.counters.raidsWon + (won ? 1 : 0), raidsLost: next.counters.raidsLost + (won ? 0 : 1) },
+    tavern: { refresh, candidates: rollCandidates(next, refresh) },
+  };
+}
+/** Leave mid-raid: counts as a loss, but nothing is stolen. */
+export const abandonRaid = (c: CompanyState): CompanyState => finishRaid(c, false, true);
+export const dismissOutcome = (c: CompanyState): CompanyState => ({ ...c, lastOutcome: null });

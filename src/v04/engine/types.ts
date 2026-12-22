@@ -29,3 +29,19 @@ export interface CardEffect { type: CardEffectType; stat?: StatKey; value: numbe
 
 export interface ItemInstance { uid: string; defId: string; rarity: Rarity; level: number; locked?: boolean }
 export interface MonsterInstance { uid: string; type: MonsterId; level: number; xp: number; gear: Partial<Record<Slot, string>> }
+
+// ---------- v0.5 Raid Board (DEC-038) ----------
+export const TILE_IDS = ['start', 'minion_room', 'trap', 'vault', 'campfire', 'shrine', 'build', 'card_shrine', 'memo', 'corridor'] as const;
+export type TileId = typeof TILE_IDS[number];
+export const TRAP_IDS = ['spikes', 'fire_jet', 'ice_floor', 'lightning_rod', 'poison_gas', 'net'] as const;
+export type TrapId = typeof TRAP_IDS[number];
+export const SKILL_IDS = ['throwing_stars', 'fireball', 'chain_lightning', 'ice_shard', 'poison_cloud', 'meteor', 'paper_cut', 'arcane_memo'] as const;
+export type SkillId = typeof SKILL_IDS[number];
+export const STATUS_IDS = ['burn', 'freeze', 'shock', 'poison', 'bleed'] as const;
+export type StatusId = typeof STATUS_IDS[number];
+export const THEME_IDS = ['basement', 'crypt', 'vault', 'sewer', 'foundry', 'tower'] as const;
+export type ThemeId = typeof THEME_IDS[number];
+export const MEMO_EFFECTS = ['gold_gain', 'gold_loss', 'party_heal', 'party_damage', 'party_buff', 'monster_heal', 'trap_upgrade', 'card_draw', 'soul_gain', 'nothing'] as const;
+export type MemoEffect = typeof MEMO_EFFECTS[number];
+export const BOSS_GATES = ['mini', 'mid', 'final'] as const;
+export type BossGate = typeof BOSS_GATES[number];

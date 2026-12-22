@@ -1,21 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import {
-  buyAttribute, promote, buySoulLevel, hire, setLineup, equip, unequip, levelItem, mergeItems, toggleLock, sellItem,
-  startShift, resolveBattle, pickCard, endShift, xpToNext, grantItem, soulCap,
+  buyAttribute, promote, buySoulLevel, hire, equip, unequip, levelItem, mergeItems, toggleLock, sellItem,
+  xpToNext, grantItem, soulCap,
 } from '../src/v04/engine/actions';
-import { attributeCost, promotionFloor } from '../src/v04/engine/economy';
+import { attributeCost } from '../src/v04/engine/economy';
+import { postOf } from '../src/v04/engine/dungeon';
+import { chooseBuild, chooseMemo, pickOffer, resolveRaidBattle, rollDie, startRaid } from '../src/v04/engine/raid';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import { validateContent, parseContentFile, CONTENT, PLACEHOLDER } from '../src/v04/engine/content';
 import { CORES } from '../src/v04/engine/types';
 
 const rich = (c: CompanyState, gold = 1e9, souls = 1e9): CompanyState => ({ ...c, gold, souls });
-function playShift(c: CompanyState, floor = 1): CompanyState {
-  c = startShift(c, floor);
-  for (let i = 0; i < 40 && c.shift; i++) {
-    if (c.shift.stage === 'battle') c = resolveBattle(c);
-    else if (c.shift.stage === 'pick') c = pickCard(c, c.shift.offer![0]!);
-    else c = endShift(c);
+function playRaid(c: CompanyState): CompanyState {
+  c = startRaid(c, 1);
+  for (let i = 0; i < 400 && c.raid; i++) {
+    const r = c.raid;
+    if (r.stage === 'roll') c = rollDie(c);
+    else if (r.stage === 'battle') c = resolveRaidBattle(c);
+    else if (r.stage === 'pick') c = pickOffer(c, r.offer![0]!);
+    else if (r.stage === 'build') c = chooseBuild(c, 0);
+    else c = chooseMemo(c, 0);
   }
   return c;
 }
@@ -37,8 +42,8 @@ describe('company attributes and ranks', () => {
     expect(() => buyAttribute(c, 'might')).toThrow(/cap/i);
     expect(() => promote(c)).toThrow();
     for (const core of CORES) while (c.attributes[core] < 10) c = buyAttribute(c, core);
-    expect(() => promote(c)).toThrow(/floor/i);
-    c = promote({ ...c, floor: { unlocked: promotionFloor(1) + 1, bestCleared: promotionFloor(1) } });
+    expect(() => promote(c)).toThrow(/raids/i);
+    c = promote({ ...c, counters: { ...c.counters, raidsWon: 1 } });
     expect(c.rank).toBe(2);
     expect(c.counters.promotions).toBe(1);
     c = buyAttribute(c, 'might');
@@ -62,19 +67,14 @@ describe('company attributes and ranks', () => {
   });
 });
 
-describe('tavern and lineup', () => {
-  it('hires a candidate, raises the next price and fills an open crew slot', () => {
+describe('tavern', () => {
+  it('hires a candidate, raises the next price and stations the hire at an open post', () => {
     let c = rich(newCompany('hire'), 1000);
     const before = c.monsters.length;
     c = hire(c, 0);
     expect(c.monsters).toHaveLength(before + 1);
     expect(c.gold).toBeLessThan(1000);
-    expect(c.lineup).toHaveLength(3);
-    c = setLineup({ ...c, rank: 2 }, [...c.monsters.map(m => m.uid)].slice(0, 4));
-    expect(c.lineup).toHaveLength(4);
-    expect(() => setLineup(c, c.monsters.map(m => m.uid).slice(0, 4))).not.toThrow();
-    expect(() => setLineup({ ...c, rank: 1 }, c.monsters.map(m => m.uid).slice(0, 4))).toThrow(/slots/i);
-    expect(() => setLineup(c, ['nope'])).toThrow();
+    expect(postOf(c, c.monsters.at(-1)!.uid)).not.toBeNull();
   });
 });
 
@@ -137,59 +137,15 @@ describe('gear', () => {
   });
 });
 
-describe('shifts', () => {
-  it('starts on an unlocked floor with a pre-simulated battle', () => {
-    const c = startShift(newCompany('shift'), 1);
-    expect(c.shift).toMatchObject({ floor: 1, wave: 1, stage: 'battle' });
-    expect(c.shift!.battle!.events.length).toBeGreaterThan(1);
-    expect(() => startShift(newCompany('shift'), 2)).toThrow(/locked/i);
-  });
-
-  it('pays out a won wave exactly once, then offers three different cards', () => {
-    let c = startShift(newCompany('pay'), 1);
-    c = resolveBattle(c);
-    expect(c.shift!.stage === 'pick' || c.shift!.stage === 'lost').toBe(true);
-    if (c.shift!.stage === 'pick') {
-      expect(c.gold).toBeGreaterThan(0);
-      expect(new Set(c.shift!.offer).size).toBe(3);
-      expect(() => resolveBattle(c)).toThrow();
-    }
-  });
-
-  it('survives a save/reload mid-battle without re-rolling', () => {
-    const c = startShift(newCompany('reload'), 1);
-    const reloaded = decodeSave(encodeSave(c));
-    expect(reloaded.shift!.battle).toEqual(c.shift!.battle);
-    expect(resolveBattle(reloaded)).toEqual(resolveBattle(c));
-  });
-
-  it('plays whole shifts: keeps earnings on a loss, unlocks the next floor on a clear', () => {
-    let c = newCompany('whole');
-    for (let i = 0; i < 6; i++) c = playShift(c, c.floor.unlocked);
-    expect(c.shift).toBeNull();
-    expect(c.counters.shifts).toBe(6);
-    expect(c.gold + c.souls).toBeGreaterThan(0);
-    expect(c.monsters.every(m => m.level >= 1)).toBe(true);
-  });
-
+describe('monsters', () => {
   it('levels monsters with XP up to the rank cap', () => {
     expect(xpToNext(2)).toBeGreaterThan(xpToNext(1));
   });
 });
 
 describe('saves and content', () => {
-  it('repairs a saved card offer whose cards no longer exist (content update)', () => {
-    let c = startShift(newCompany('stale-offer'), 1);
-    c = resolveBattle(c);
-    if (c.shift!.stage !== 'pick') return;
-    const stale = { ...c, shift: { ...c.shift!, offer: ['gone_a', 'gone_b', 'gone_c'] } };
-    const repaired = decodeSave(encodeSave(stale));
-    expect(repaired.shift!.offer).toHaveLength(3);
-    for (const id of repaired.shift!.offer!) expect(CONTENT.cards.some(card => card.id === id)).toBe(true);
-  });
-
   it('round-trips the company and rejects garbage without throwing away data', () => {
-    const c = playShift(newCompany('save'));
+    const c = playRaid(newCompany('save'));
     expect(decodeSave(encodeSave(c))).toEqual(c);
     expect(() => decodeSave('{"nope":1}')).toThrow();
     expect(() => decodeSave('not json')).toThrow();

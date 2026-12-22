@@ -1,15 +1,26 @@
 import { useState } from 'react';
 import type { CompanyState } from '../engine/company';
-import { equip, setLineup, unequip, xpToNext } from '../engine/actions';
+import { equip, unequip, xpToNext } from '../engine/actions';
+import { dungeonOf, postOf, unstation } from '../engine/dungeon';
+import { dungeonName } from '../engine/data05';
+import { themeText } from '../engine/content05';
 import { gearDef, monsterText } from '../engine/content';
-import { CREW_SLOTS, MONSTERS, MONSTER_LEVEL_CAP, RARITY_MULT } from '../engine/data';
+import { MONSTERS, MONSTER_LEVEL_CAP, RARITY_MULT } from '../engine/data';
 import { abbreviate } from '../engine/format';
 import { monsterStats } from '../engine/stats';
 import { SLOTS, type MonsterInstance } from '../engine/types';
 import { GearIcon, Sprite } from './art';
 import { ROLE_NAMES } from './describe';
 import { statLine } from './BlacksmithScreen';
-import type { Act } from './FloorScreen';
+import type { Act } from './act';
+
+function where(company: CompanyState, uid: string): string {
+  const at = postOf(company, uid);
+  if (!at) return 'Break room (not stationed)';
+  const d = dungeonOf(company, at.n);
+  const place = at.post.kind === 'boss' ? { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart' }[at.post.gate] : `Minion room ${at.post.tile}`;
+  return `${dungeonName(d.n, themeText(d.theme).name)} · ${place}`;
+}
 
 function MonsterCard({ company, monster, selected, onSelect }: { company: CompanyState; monster: MonsterInstance; selected: boolean; onSelect: () => void }) {
   const stats = monsterStats(company, monster), spec = MONSTERS[monster.type];
@@ -18,7 +29,7 @@ function MonsterCard({ company, monster, selected, onSelect }: { company: Compan
     <Sprite kind="monster" id={monster.type} />
     <span className="v4-monster-copy">
       <strong>{monsterText(monster.type).name}</strong>
-      <small>{ROLE_NAMES[spec.role]} · Lv {monster.level}{atCap ? ' (max for rank)' : ''}</small>
+      <small>{ROLE_NAMES[spec.role]} · Lv {monster.level}{atCap ? ' (max for rank)' : ''} · {where(company, monster.uid)}</small>
       <span className="v4-meter thin"><i style={{ width: `${atCap ? 100 : (monster.xp / xpToNext(monster.level)) * 100}%` }} /></span>
       <small className="v4-stat-line">HP {abbreviate(stats.hp)} · {spec.attack === 'magic' ? `MAG ${abbreviate(stats.mag)}` : `ATK ${abbreviate(stats.atk)}`} · DEF {abbreviate(stats.def)} · SPD {Math.round(stats.spd)}</small>
     </span>
@@ -30,24 +41,17 @@ function MonsterCard({ company, monster, selected, onSelect }: { company: Compan
 export function CrewScreen({ company, act }: { company: CompanyState; act: Act }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [picking, setPicking] = useState<(typeof SLOTS)[number] | null>(null);
-  const slots = CREW_SLOTS(company.rank);
-  const bench = company.monsters.filter(m => !company.lineup.includes(m.uid));
   const monster = company.monsters.find(m => m.uid === selected);
-  const inCrew = monster ? company.lineup.includes(monster.uid) : false;
+  const posted = monster ? postOf(company, monster.uid) : null;
   const score = (uid: string) => { const i = company.inventory.find(x => x.uid === uid)!; return RARITY_MULT[i.rarity] * (1 + 0.1 * (i.level - 1)); };
+  const order = [...company.monsters].sort((a, b) => (postOf(company, a.uid) ? 0 : 1) - (postOf(company, b.uid) ? 0 : 1) || b.level - a.level);
   return <div className="v4-screen v4-crew">
-    <h3 className="v4-section-title">Crew <small>{company.lineup.length}/{slots} · front of the list fights first</small></h3>
-    <div className="v4-monster-list">{company.lineup.map(uid => {
-      const m = company.monsters.find(x => x.uid === uid)!;
-      return <MonsterCard key={uid} company={company} monster={m} selected={selected === uid} onSelect={() => { setSelected(selected === uid ? null : uid); setPicking(null); }} />;
-    })}</div>
+    <h3 className="v4-section-title">Monsters <small>{company.monsters.length} on payroll · station them from a dungeon’s Stations screen</small></h3>
+    <div className="v4-monster-list">{order.map(m => <MonsterCard key={m.uid} company={company} monster={m} selected={selected === m.uid} onSelect={() => { setSelected(selected === m.uid ? null : m.uid); setPicking(null); }} />)}</div>
     {monster && <section className="v4-monster-detail">
       <p className="v4-muted">{monsterText(monster.type).description}</p>
       <div className="v4-detail-actions">
-        {inCrew ? <>
-          <button type="button" className="v4-secondary" disabled={company.lineup[0] === monster.uid} onClick={() => act(c => setLineup(c, [monster.uid, ...c.lineup.filter(u => u !== monster.uid)]), 'tap')}>Move to front</button>
-          <button type="button" className="v4-secondary" disabled={company.lineup.length <= 1} onClick={() => act(c => setLineup(c, c.lineup.filter(u => u !== monster.uid)), 'tap')}>Bench</button>
-        </> : <button type="button" className="v4-primary" disabled={company.lineup.length >= slots} onClick={() => act(c => setLineup(c, [...c.lineup, monster.uid]), 'tap')}>{company.lineup.length >= slots ? 'Crew is full' : 'Add to crew'}</button>}
+        <button type="button" className="v4-secondary" disabled={!posted || (company.raid?.dungeon === posted.n)} onClick={() => act(c => unstation(c, monster.uid), 'tap')}>Send to break room</button>
       </div>
       <div className="v4-gear-slots">{SLOTS.map(slot => {
         const uid = monster.gear[slot]; const item = uid && company.inventory.find(i => i.uid === uid);
@@ -67,7 +71,5 @@ export function CrewScreen({ company, act }: { company: CompanyState; act: Act }
         {!company.inventory.some(i => gearDef(i.defId).slot === picking) && <p className="v4-muted">No {picking}s yet — defeat adventurers to loot some.</p>}
       </div>}
     </section>}
-    {bench.length > 0 && <><h3 className="v4-section-title">Bench <small>{bench.length}</small></h3>
-      <div className="v4-monster-list">{bench.map(m => <MonsterCard key={m.uid} company={company} monster={m} selected={selected === m.uid} onSelect={() => { setSelected(selected === m.uid ? null : m.uid); setPicking(null); }} />)}</div></>}
   </div>;
 }

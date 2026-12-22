@@ -1,0 +1,75 @@
+import type { BossGate, ThemeId, TrapId } from './types';
+import { THEME_IDS } from './types';
+
+/** v0.5 Raid Board tuning (DEC-038). Every number lives here; the economy simulator checks the pacing targets. */
+export const RAID = {
+  partiesBase: 5, partiesGrowth: 1.25,
+  boardBase: 24, boardStep: 2, boardMax: 40,
+  // Boss alarm turns for dungeon 1; +1 per gate every two dungeons, capped.
+  alarmBase: [8, 16, 24] as const, alarmMax: [12, 24, 36] as const,
+  // Hero power: per dungeon (compounding) and per raid inside a dungeon (linear).
+  heroBase: 1.6, heroHpMult: 2.2, dungeonPower: 1.9, raidPower: 0.08, championMult: 1.15, lapPower: 0.05,
+  // Solo heroes and small parties are individually tougher.
+  sizeMult: [0, 2.7, 1.65, 1.2, 1] as const,
+  // Gold: raid prize pot, ticket booth per lap, hero pocket money.
+  potBase: 250, potDungeonGrowth: 1.42, potRaidGrowth: 0.08, championPot: 2.5,
+  ticketBase: 12, heroGoldPct: 8,
+  vaultGrabPct: 15, vaultInterestPct: 50, vaultHealPct: 10,
+  campfireHealPct: 25, campfireRevivePct: 30, shrineBuffPct: 10,
+  theftPct: 15, theftCapPots: 1, consolationPct: 12, replayDifficulty: 0.7,
+  soulsPerHero: 1, soulsDungeonGrowth: 1.25,
+  xpPerRaid: 30, xpDungeonGrowth: 1.25, xpLossMult: 0.5,
+  heroGearChance: 0.8, roomLevelBonusPct: 4, fortifyPct: 25,
+};
+
+export const partiesToClear = (n: number) => Math.round(RAID.partiesBase * RAID.partiesGrowth ** (n - 1));
+export const boardSize = (n: number) => Math.min(RAID.boardMax, RAID.boardBase + RAID.boardStep * (n - 1));
+export function alarmGates(n: number): [number, number, number] {
+  const step = Math.floor((n - 1) / 2);
+  return [0, 1, 2].map(i => Math.min(RAID.alarmMax[i]!, RAID.alarmBase[i]! + step * (i + 1))) as [number, number, number];
+}
+export const themeFor = (n: number): ThemeId => THEME_IDS[(n - 1) % THEME_IDS.length]!;
+export const dungeonName = (n: number, themeName: string) => (n > THEME_IDS.length ? `${themeName} ${'I'.repeat(Math.min(3, Math.ceil(n / THEME_IDS.length)))}` : themeName);
+
+/** Party scale for raid `raid` (1-based) of dungeon n. */
+export const heroScale = (n: number, raid: number) => RAID.heroBase * RAID.dungeonPower ** (n - 1) * (1 + RAID.raidPower * (raid - 1));
+export const raidPot = (n: number, raid: number, champion: boolean) => Math.round(RAID.potBase * RAID.potDungeonGrowth ** (n - 1) * (1 + RAID.potRaidGrowth * (raid - 1)) * (champion ? RAID.championPot : 1));
+export const ticketGold = (n: number) => Math.round(RAID.ticketBase * RAID.potDungeonGrowth ** (n - 1));
+export const heroLevel = (n: number, raid: number) => 1 + 4 * (n - 1) + (raid - 1);
+
+// ---------- stations ----------
+export const BOSS_SLOTS_BASE: Record<BossGate, number> = { mini: 2, mid: 3, final: 3 };
+export const bossSlots = (gate: BossGate, rank: number) => Math.min(5, BOSS_SLOTS_BASE[gate] + [2, 5, 8].filter(r => rank >= r).length);
+export const roomSlots = (level: number) => (level >= 15 ? 3 : level >= 5 ? 2 : 1);
+
+// ---------- building (gold, between raids) ----------
+export const upgradeCost = (kind: 'minion_room' | 'trap', level: number, n: number) =>
+  Math.round((kind === 'minion_room' ? 30 : 24) * 1.16 ** (level - 1) * 1.45 ** (n - 1));
+export const addTrapCost = (n: number, trapsOnBoard: number) => Math.round(60 * 1.45 ** (n - 1) * 1.25 ** trapsOnBoard);
+/** Percent of each hero's max HP a trap deals on landing, by level (capped). */
+export const TRAP_BASE: Record<TrapId, { damagePct: number; status?: 'burn' | 'freeze' | 'shock' | 'poison' }> = {
+  spikes: { damagePct: 9 }, fire_jet: { damagePct: 5, status: 'burn' }, ice_floor: { damagePct: 3, status: 'freeze' },
+  lightning_rod: { damagePct: 4, status: 'shock' }, poison_gas: { damagePct: 3, status: 'poison' }, net: { damagePct: 2 },
+};
+export const trapDamagePct = (trap: TrapId, level: number) => Math.min(30, TRAP_BASE[trap].damagePct + 0.8 * (level - 1));
+
+// ---------- managers & passive income ----------
+export const managerCost = (n: number) => Math.round(400 * 2.4 ** (n - 1));
+export const offlineCapHours = (rank: number) => (rank >= 4 ? 12 : 8);
+/**
+ * Gold per hour for a managed dungeon: grows with the dungeon number, its room/trap levels, ×2 each time the
+ * AVERAGE tile level passes a multiple of 25 (AdVenture Capitalist milestones — per-tile costs keep this bounded),
+ * and its staff.
+ */
+export function incomePerHour(n: number, totalLevels: number, staff: number, tiles = 10): number {
+  const average = totalLevels / Math.max(1, tiles);
+  const value = 200 * RAID.potDungeonGrowth ** (n - 1) * (1 + 0.05 * totalLevels) * 2 ** Math.floor(average / 25) * (1 + 0.1 * staff);
+  return Number.isFinite(value) ? value : Number.MAX_SAFE_INTEGER;
+}
+export const soulsPerHour = (n: number) => 0.6 * RAID.soulsDungeonGrowth ** (n - 1);
+export const managerXpPerHour = (n: number) => 20 * RAID.xpDungeonGrowth ** (n - 1);
+
+// ---------- promotion ----------
+const REVIEW_RAIDS = [1, 3, 6, 10, 15, 22, 30, 40, 52, 66, 82];
+/** Performance review: total raids won needed to promote out of `rank`. */
+export const reviewRaids = (rank: number) => REVIEW_RAIDS[rank - 1] ?? 82 + 18 * (rank - 11);

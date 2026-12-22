@@ -129,3 +129,34 @@ art-source/v05/NOTES.md listing anything you could not match. Validate JSON pars
 2. Tests and economy simulator against the design section 9 pacing.
 3. UI: company map, raid board with party panel, boss alarm, dice and build/card picks, battle theatre for room and boss fights, loot ceremonies, stations editor, manager screens; sound for the new events.
 4. Integrate ChatGPT's v0.5 files (validation, art processing), browser playtest, publish.
+
+---
+
+## Character pack (~200 animated characters) — delivery rules
+
+Tommy is commissioning about 200 characters in the chibi papercraft style (reference: a hooded rogue with twin curved blades). The engine gives every hero and monster a **look** id, separate from its class or monster type, so any number of looks can share one class's mechanics. To drop in without rework, the pack should follow these rules. Paste this block to ChatGPT along with the character request.
+
+````text
+CHARACTER PACK DELIVERY RULES (Dungeon Architect)
+1. One folder per character: art-source/characters/<look_id>/ ; look_id = snake_case, unique (e.g. rogue_crimson_hood).
+2. Frames: separate transparent PNG or WebP files, 1024×1024 each, named exactly:
+     idle_1, idle_2          (required: a gentle breathing/bob loop)
+     attack_1, attack_2      (required: wind-up, then the strike)
+     hit_1                   (required: flinch)
+     ko_1                    (optional: knocked out / slumped)
+3. REGISTRATION (most important): every frame of a character uses the SAME canvas framing — the character is the same
+   size, the feet sit on the same baseline (88% of the height, horizontally centred), and only the pose changes. Frames
+   that shift position or scale make the game jitter. Character height about 70% of the canvas, nothing cut off.
+4. Facing: heroes (adventurers) face LEFT; monsters face RIGHT. Same facing in every frame.
+5. No text, no background, no ground shadow baked in beyond a soft contact shadow under the feet (optional).
+6. Manifest: art-source/characters/manifest.json, an array with one entry per character:
+   { "id": "<look_id>", "name": "<display name ≤28>", "side": "hero" | "monster",
+     "classId": "<for heroes: knight|mage|cleric|rogue|ranger|barbarian|bard|paladin>",
+     "basedOn": "<for monsters: goblin_grunt|slime_intern|goblin_shaman|skeleton_clerk|mimic_accountant|imp_marketing|ogre_bouncer|spider_hr — the existing monster whose fighting style it uses>",
+     "frames": ["idle_1","idle_2","attack_1","attack_2","hit_1"] (list what exists) }
+   Heroes pick a classId so the game knows how they fight; monsters pick basedOn for the same reason (new monster
+   mechanics can be added later). Aim for a spread: every class and every monster type should have several looks.
+7. Deliver in batches (e.g. 25 at a time) on branch codex/characters-batch-N; each batch is usable on its own.
+````
+
+Claude processes the frames (resize to 384 px, WebP), validates the manifest and registration (baseline and bounding-box drift between frames), and plays idle, attack and hit frames in the battle theatre. Characters without a manifest entry are skipped with a warning, never a crash.

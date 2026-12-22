@@ -5,16 +5,17 @@ import { UNLOCKS } from '../engine/data';
 import { abbreviate } from '../engine/format';
 import { loadSave, V04_SAVE_KEY, writeSave } from '../engine/save';
 import { RankBadge, UiIcon } from './art';
-import { FloorScreen, type Act } from './FloorScreen';
+import { DungeonsScreen } from './DungeonsScreen';
+import type { Act } from './act';
 import { CrewScreen } from './CrewScreen';
 import { CompanyScreen } from './CompanyScreen';
 import { BlacksmithScreen } from './BlacksmithScreen';
 import { TavernScreen } from './TavernScreen';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
 
-type Tab = 'floor' | 'crew' | 'company' | 'blacksmith' | 'tavern';
+type Tab = 'dungeons' | 'crew' | 'company' | 'blacksmith' | 'tavern';
 const TABS: { id: Tab; label: string; icon: 'floor' | 'crew' | 'promotion' | 'blacksmith' | 'tavern' }[] = [
-  { id: 'floor', label: 'Floor', icon: 'floor' }, { id: 'crew', label: 'Crew', icon: 'crew' }, { id: 'company', label: 'Company', icon: 'promotion' },
+  { id: 'dungeons', label: 'Dungeons', icon: 'floor' }, { id: 'crew', label: 'Crew', icon: 'crew' }, { id: 'company', label: 'Company', icon: 'promotion' },
   { id: 'blacksmith', label: 'Blacksmith', icon: 'blacksmith' }, { id: 'tavern', label: 'Tavern', icon: 'tavern' },
 ];
 const SETTINGS_KEY = 'dungeon-architect:v04:settings';
@@ -30,7 +31,7 @@ function initial(): { company: CompanyState; error: string | null } {
 
 export function V04App() {
   const [{ company, error: loadError }, setState] = useState(initial);
-  const [tab, setTab] = useState<Tab>('floor');
+  const [tab, setTab] = useState<Tab>('dungeons');
   const [toast, setToast] = useState<string | null>(null);
   const [ceremony, setCeremony] = useState<number | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -68,10 +69,10 @@ export function V04App() {
     try { const raw = window.localStorage.getItem(V04_SAVE_KEY); if (raw) window.localStorage.setItem(`${V04_SAVE_KEY}:backup`, raw); } catch { /* best effort */ }
     saveBlocked.current = false;
     setState({ company: newCompany(freshSeed()), error: null });
-    setSettingsOpen(false); setTab('floor');
+    setSettingsOpen(false); setTab('dungeons');
   }
 
-  const inShift = !!company.shift;
+  const inShift = !!company.raid;
   return <main className="v4-app">
     <header className="v4-header">
       <div className="v4-header-rank"><RankBadge rank={company.rank} /><span><small>Rank {company.rank}</small><b>{rankTitle(company.rank)}</b></span></div>
@@ -83,7 +84,7 @@ export function V04App() {
     </header>
     <div className="v4-content">
       {loadError && <div className="v4-banner" role="alert">Your saved company couldn’t be read ({loadError}). It has not been changed. Playing here won’t save until you start a new company in Settings.</div>}
-      {tab === 'floor' && <FloorScreen company={company} act={act} speed={settings.speed} onSpeed={speed => setSettings((s: typeof settings) => ({ ...s, speed }))} />}
+      {tab === 'dungeons' && <DungeonsScreen company={company} act={act} speed={settings.speed} onSpeed={speed => setSettings((s: typeof settings) => ({ ...s, speed }))} />}
       {tab === 'crew' && <CrewScreen company={company} act={act} />}
       {tab === 'company' && <CompanyScreen company={company} act={act} />}
       {tab === 'blacksmith' && <BlacksmithScreen company={company} act={act} />}
@@ -92,9 +93,9 @@ export function V04App() {
     <nav className="v4-tabs" aria-label="Main">
       {TABS.map(t => {
         const locked = t.id === 'blacksmith' && company.rank < UNLOCKS.blacksmith;
-        const busy = inShift && t.id === 'floor' && tab !== 'floor';
+        const busy = inShift && t.id === 'dungeons' && tab !== 'dungeons';
         return <button key={t.id} type="button" aria-current={tab === t.id ? 'page' : undefined} className={locked ? 'locked' : ''} onClick={() => { play('tap'); setTab(t.id); }}>
-          <UiIcon name={locked ? 'lock' : t.icon} /><span>{t.label}</span>{busy && <i className="v4-tab-dot" aria-label="Shift in progress" />}
+          <UiIcon name={locked ? 'lock' : t.icon} /><span>{t.label}</span>{busy && <i className="v4-tab-dot" aria-label="Raid in progress" />}
         </button>;
       })}
     </nav>
@@ -105,9 +106,10 @@ export function V04App() {
       <small>Promotion</small>
       <h2>{rankTitle(ceremony)}</h2>
       <p>{CONTENT.company.ranks.find(r => r.rank === ceremony)?.promotionSpeech}</p>
-      {ceremony === UNLOCKS.soulTuning && <p className="v4-unlock">Unlocked: a 4th crew slot and soul fine-tuning!</p>}
+      {ceremony === UNLOCKS.soulTuning && <p className="v4-unlock">Unlocked: soul fine-tuning and +1 slot in every boss room!</p>}
       {ceremony === UNLOCKS.blacksmith && <p className="v4-unlock">Unlocked: the Blacksmith — level up and merge your gear!</p>}
-      {ceremony === 5 && <p className="v4-unlock">Unlocked: a 5th crew slot and rarer tavern hires!</p>}
+      {ceremony === 5 && <p className="v4-unlock">Unlocked: +1 boss-room slot and rarer tavern hires!</p>}
+      {ceremony === 4 && <p className="v4-unlock">Unlocked: managers bank up to 12 hours of passive income!</p>}
       <button type="button" className="v4-primary v4-big" onClick={() => setCeremony(null)}>Back to work</button>
     </div>}
     {settingsOpen && <div className="v4-sheet-backdrop" onClick={() => setSettingsOpen(false)}>
@@ -115,7 +117,7 @@ export function V04App() {
         <h2>Settings</h2>
         <label className="v4-toggle"><input type="checkbox" checked={settings.sound} onChange={e => setSettings((s: typeof settings) => ({ ...s, sound: e.target.checked }))} /> Sound effects</label>
         <label className="v4-toggle"><input type="checkbox" checked={settings.haptics} onChange={e => setSettings((s: typeof settings) => ({ ...s, haptics: e.target.checked }))} /> Vibration</label>
-        <p className="v4-muted">Dungeon Architect v0.4 · Monster Crew prototype. Art and text marked as placeholders will be replaced.</p>
+        <p className="v4-muted">Dungeon Architect v0.5 · Raid Board prototype.</p>
         <button type="button" className="v4-secondary danger" onClick={resetCompany}>Start a new company</button>
         <button type="button" className="v4-primary" onClick={() => setSettingsOpen(false)}>Done</button>
       </div>

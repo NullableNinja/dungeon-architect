@@ -8,7 +8,7 @@ import { abbreviate } from '../engine/format';
 import type { ItemInstance, SubId } from '../engine/types';
 import { GearIcon, SceneBanner, UiIcon } from './art';
 import { STAT_SHORT } from './describe';
-import type { Act } from './FloorScreen';
+import type { Act } from './act';
 
 export const sortItems = (items: ItemInstance[]) =>
   [...items].sort((a, b) => RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity) || b.level - a.level || a.defId.localeCompare(b.defId));

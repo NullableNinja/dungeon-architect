@@ -1,37 +1,83 @@
 import type { CompanyState } from './company';
-import { drawCards } from './actions';
 import { CONTENT } from './content';
+import { CONTENT05 } from './content05';
+import { autoStation, capacity, newDungeon, type DungeonState, type Post } from './dungeon';
+import { drawOffer, isSkillOffer, offerSkill } from './raid';
+import { BOSS_GATES, SKILL_IDS, type MonsterInstance } from './types';
 
 export const V04_SAVE_KEY = 'dungeon-architect:v04:company';
 const FORMAT = 'dungeon-architect-v04';
 
 export function encodeSave(company: CompanyState): string {
-  return JSON.stringify({ format: FORMAT, version: 1, company });
+  return JSON.stringify({ format: FORMAT, version: 2, company });
 }
 
-/** Parse and sanity-check a save. Throws on anything unreadable; the caller keeps the raw text. */
+const finite = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0;
+
+/** Parse and sanity-check a save; v0.4 (version 1) saves are migrated. Throws on anything unreadable; the caller keeps the raw text. */
 export function decodeSave(text: string): CompanyState {
   let parsed: unknown;
   try { parsed = JSON.parse(text); } catch { throw new Error('Save is not valid JSON.'); }
-  const envelope = parsed as { format?: string; version?: number; company?: CompanyState };
-  if (envelope?.format !== FORMAT || envelope.version !== 1 || !envelope.company) throw new Error('Not a v0.4 save.');
-  const c = envelope.company;
-  const finite = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0;
-  if (c.version !== 1 || typeof c.seed !== 'string' || !finite(c.gold) || !finite(c.souls) || !Number.isInteger(c.rank) || c.rank < 1
-      || !Array.isArray(c.monsters) || !Array.isArray(c.lineup) || !Array.isArray(c.inventory) || !c.attributes || !c.soulLevels || !c.floor) {
+  const envelope = parsed as { format?: string; version?: number; company?: Record<string, unknown> };
+  if (envelope?.format !== FORMAT || !envelope.company || (envelope.version !== 1 && envelope.version !== 2)) throw new Error('Not a Dungeon Architect save.');
+  const c = envelope.company as unknown as CompanyState & { lineup?: string[] };
+  if (typeof c.seed !== 'string' || !finite(c.gold) || !finite(c.souls) || !Number.isInteger(c.rank) || c.rank < 1
+      || !Array.isArray(c.monsters) || !Array.isArray(c.inventory) || !c.attributes || !c.soulLevels) {
     throw new Error('Save is missing company data.');
   }
-  if (!c.lineup.every(uid => c.monsters.some(m => m.uid === uid))) throw new Error('Save crew does not match its monsters.');
-  return repairForContent(c);
+  if (envelope.version === 1) return migrateV1(c as unknown as V1Company);
+  if (!Array.isArray(c.dungeons) || !c.dungeons.length || !c.counters) throw new Error('Save is missing dungeon data.');
+  return repair(c);
 }
 
-/** A content update can remove card ids that a saved offer still holds; redraw so the pick screen always works. */
-function repairForContent(c: CompanyState): CompanyState {
-  const s = c.shift;
-  if (s?.stage === 'pick' && (!s.offer?.length || s.offer.some(id => !CONTENT.cards.some(card => card.id === id)))) {
-    return { ...c, shift: { ...s, offer: drawCards(s) } };
+interface V1Company { seed: string; gold: number; souls: number; rank: number; attributes: CompanyState['attributes']; soulLevels: CompanyState['soulLevels'];
+  monsters: MonsterInstance[]; lineup?: string[]; inventory: CompanyState['inventory']; tavern?: CompanyState['tavern']; nextUid?: number;
+  counters?: { shifts?: number; kills?: number; promotions?: number } }
+
+/** v0.4 → v0.5: keep the whole company; floors and shifts are gone; the old crew guards the Dungeon Heart. */
+export function migrateV1(old: V1Company): CompanyState {
+  const first = newDungeon(old.seed, 1);
+  const lineup = (old.lineup ?? []).filter(uid => old.monsters.some(m => m.uid === uid));
+  let c: CompanyState = {
+    version: 2, seed: old.seed, gold: old.gold, souls: old.souls, rank: old.rank, attributes: old.attributes, soulLevels: old.soulLevels,
+    monsters: old.monsters, inventory: old.inventory,
+    tavern: old.tavern ?? { candidates: ['goblin_grunt', 'slime_intern', 'skeleton_clerk'], refresh: 0 },
+    nextUid: old.nextUid ?? old.monsters.length + old.inventory.length + 1,
+    counters: { raids: old.counters?.shifts ?? 0, raidsWon: 0, raidsLost: 0, kills: old.counters?.kills ?? 0, promotions: old.counters?.promotions ?? 0, laps: 0 },
+    dungeons: [first], raid: null, lastOutcome: null,
+  };
+  for (const uid of [...lineup, ...old.monsters.map(m => m.uid).filter(uid => !lineup.includes(uid))]) c = autoStation(c, uid);
+  return repair(c);
+}
+
+/** Make a loaded save safe to play: drop references to missing monsters/items/content, never throw. */
+export function repair(c: CompanyState): CompanyState {
+  const owned = new Set(c.monsters.map(m => m.uid));
+  const items = new Set(c.inventory.map(i => i.uid));
+  const seen = new Set<string>();
+  const keep = (uids: unknown) => (Array.isArray(uids) ? uids : []).filter((uid): uid is string => typeof uid === 'string' && owned.has(uid) && !seen.has(uid) && (seen.add(uid), true));
+  const dungeons: DungeonState[] = c.dungeons.map(d => {
+    const fixed: DungeonState = { ...d, bosses: { mini: [], mid: [], final: [] }, rooms: {} };
+    for (const gate of BOSS_GATES) fixed.bosses[gate] = keep(d.bosses?.[gate]).slice(0, capacity(fixed, { kind: 'boss', gate }, c.rank));
+    d.tiles.forEach((t, i) => {
+      if (t.kind !== 'minion_room') return;
+      const post: Post = { kind: 'room', tile: i };
+      fixed.rooms[String(i)] = keep(d.rooms?.[String(i)]).slice(0, capacity(fixed, post, c.rank));
+    });
+    if (!finite(fixed.lastClaim)) fixed.lastClaim = 0;
+    return fixed;
+  });
+  const monsters = c.monsters.map(m => ({ ...m, gear: Object.fromEntries(Object.entries(m.gear ?? {}).filter(([, uid]) => uid && items.has(uid))) }));
+  let raid = c.raid;
+  if (raid && !dungeons.some(d => d.n === raid!.dungeon)) raid = null;
+  if (raid) {
+    if (raid.stage === 'battle' && !raid.battle) raid = { ...raid, stage: 'roll' };
+    const validOffer = (id: string) => (isSkillOffer(id) ? SKILL_IDS.includes(offerSkill(id)) : CONTENT.cards.some(card => card.id === id));
+    if (raid.stage === 'pick' && (!raid.offer?.length || !raid.offer.every(validOffer))) raid = { ...raid, offer: drawOffer(raid) };
+    if (raid.stage === 'memo' && !CONTENT05.memos.some(m => m.id === raid!.memo)) raid = { ...raid, memo: CONTENT05.memos[0]!.id };
+    if (raid.stage === 'build' && !raid.build?.length) raid = { ...raid, stage: 'roll', build: null };
   }
-  return c;
+  return { ...c, dungeons, monsters, raid, lastOutcome: c.lastOutcome ?? null };
 }
 
 export function loadSave(storage: Pick<Storage, 'getItem'>): { status: 'empty' } | { status: 'ok'; company: CompanyState } | { status: 'error'; message: string } {

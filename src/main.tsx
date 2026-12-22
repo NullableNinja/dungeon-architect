@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { V04App } from './v04/ui/V04App';
 import { ErrorBoundary } from './v04/ui/ErrorBoundary';
 import './v04/ui/v04.css';
+import './v04/ui/v05.css';
 
 /** v0.4 Monster Crew (DEC-037). The v0.3 app in ./App stays in the repo for its tests but no longer ships. */
 const root = document.getElementById('root');
