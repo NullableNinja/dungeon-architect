@@ -957,3 +957,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy's playtest notes: bulkCandidates/bulkSell/bulkSalvage (unworn, unlocked, at or below a rarity); renameMonster with a rank-scaled gold fee (24-char limit, trimmed); supervisors gather gear (0.5/h at level 1, +10% per level; fractional carry in itemDust; seeded by the claim) banked on Collect; lastClaim never moves backwards (review M2); save repairs itemDust.
 - Evidence: tests/v061-quality.test.ts 7/7; tsc clean. [Work log](worklogs/claude/20261222-claude-v061-engine-001.md).
 - Next: v0.6.1 UI (Gear clear-out, Crew personnel drawer with filters/rename/full stats, build-pick highlight and promotion animation).
+
+<!-- change: 20261222-codex-art-biome-library-batch1-001 -->
+### 20261222-codex-art-biome-library-batch1-001 — art: missing Sewer, Foundry and Tower battle + boss stages
+- Date: 2026-12-22 (America/Chicago); actor: ChatGPT / Codex; branch codex/art-biome-library-batch-1; task: resource B3 / roadmap batch 2.
+- [x] 12 full-size, opaque 1536×1024 papercraft WebPs (4,270,584 bytes total), room battle + mini/mid/final boss stages for each of three existing themes. [Gallery](art-source/biome-library/README.md), [manifest](art-source/biome-library/manifest.json), [validator](art-source/biome-library/validate.py). Six reusable theme kits refer to existing boards and earlier theme fallbacks without editing legacy art.
+- Evidence: PASS 6 kits, 12 sheets, 12 entries (3 each stage), geometry/mode/paths/distinct images verified. Legacy path blobs verified against target. Visual review: empty floor bands approx. 34–42%, not precisely 40%; Claude must test sprite grounding. [Work log](worklogs/codex/20261222-codex-art-biome-library-batch1-001.md).
+- Tommy explicitly approved ordered stacked PRs before preceding batch merges; preserve cumulative manifests and reconcile ledger at integration. [ ] Claude processes and verifies runtime; no deployment here. Next: dependent tile-skins, then separately scoped gear.
