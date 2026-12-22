@@ -521,3 +521,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Version 0.4.0-candidate.2 with the review fixes; source for the second Pages publish (provenance in gh-pages playtest-build.json).
 - Evidence: Clean-checkout build and tests recorded with the publish. [Work log](worklogs/claude/20261222-claude-hero-route-pages-002.md).
 - Next: Publish to gh-pages and verify live.
+
+<!-- change: 20261222-claude-hero-route-publish-002 -->
+### 20261222-claude-hero-route-publish-002 — publish v0.4.0 hero-route candidate.2 (review fixes)
+- Date: 2026-12-22 (America/Chicago); actor: Claude. Source d7ef4df8301104a342dd3216cab3a888e5841229 (tree c6898ba0007209c167b80f7b48e31dd8711b7fed); previous Pages artifact e5ff5a5 (candidate.1).
+- Includes the independent-review fixes (hero preview only while a hero is pending, theatre only for guarded rooms/King, upper/lower branch names, build sheet behaviour).
+- Evidence: clean worktree `npm ci`, `npm run build` OK, `npm test` 211/211. [Work log](worklogs/claude/20261222-claude-hero-route-publish-002.md).
+
+<!-- change: 20261222-claude-hero-route-live-002 -->
+### 20261222-claude-hero-route-live-002 — docs: record candidate.2 publish and live verification
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- Published gh-pages 01d2844 (source d7ef4df, tree c6898ba) replacing candidate.1 (e5ff5a5). Live URL served index-B8pPskC2.js within ~1 minute. Mirrors the publish entry and work log from gh-pages.
+- Evidence: Live Chromium 390x844 touch: new hero-route shift, fork message reads upper/lower, reload mid-walk restored the same square and HP (paused with Resume walk), no page errors; scripted full live shift completed (lost to the champion at 13/40 core), no page errors. [Work log](worklogs/claude/20261222-claude-hero-route-live-002.md).
+- Next: Tommy playtest on a real phone; deferred review minors #6-#9 in the review-fixes work log; Codex PRs #1-#5 untouched.
