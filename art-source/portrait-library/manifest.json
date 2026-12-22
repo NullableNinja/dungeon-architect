@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "library": "portrait-library",
+  "purpose": "Source art for the three existing champion intro portraits.",
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "facing": "left",
+  "sheets": [
+    {
+      "id": "portraits_01",
+      "file": "portraits_01.webp",
+      "batch": 1,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 3
+    }
+  ],
+  "entries": [
+    {
+      "id": "portrait_champion_paladin",
+      "subject": "champion",
+      "refId": "champion_paladin",
+      "facing": "left",
+      "tier": "approved-upcoming",
+      "sheetId": "portraits_01",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "portrait_champion_archmage",
+      "subject": "champion",
+      "refId": "champion_archmage",
+      "facing": "left",
+      "tier": "approved-upcoming",
+      "sheetId": "portraits_01",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "portrait_champion_bard",
+      "subject": "champion",
+      "refId": "champion_bard",
+      "facing": "left",
+      "tier": "approved-upcoming",
+      "sheetId": "portraits_01",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    }
+  ]
+}
