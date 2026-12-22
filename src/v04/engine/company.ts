@@ -1,8 +1,16 @@
 import { STARTER_MONSTERS } from './data';
 import { newDungeon, type DungeonState } from './dungeon';
-import type { CoreId, ItemInstance, MonsterId, MonsterInstance, SubId } from './types';
+import type { CoreId, ItemInstance, MonsterId, MonsterInstance, MonsterRarity, SubId } from './types';
 import { rollIdentity, type MonsterIdentity } from './names';
+import { recruitRarity } from './recruit';
 import type { RaidOutcome, RaidState } from './raid';
+import type { DirectorState } from './directors';
+import type { AuditRun } from './audit';
+import type { AlbumPageId } from './album';
+import type { DailyState } from './daily';
+import { newStats, type LifetimeStats } from './lifetime';
+import { newTalents, type Talents } from './talents';
+import type { DivisionId } from './divisionsText'; // v0.7b divisions
 
 export interface CompanyState {
   version: 2;
@@ -15,7 +23,7 @@ export interface CompanyState {
   monsters: MonsterInstance[];
   inventory: ItemInstance[];
   /** Recruits on offer; `offers[i]` is the exact identity (name, look, personality) of `candidates[i]`. */
-  tavern: { candidates: MonsterId[]; refresh: number; offers?: MonsterIdentity[] };
+  tavern: { candidates: MonsterId[]; refresh: number; offers?: MonsterIdentity[]; /** v0.7: the rarity of each recruit on offer. */ rarities?: MonsterRarity[] };
   nextUid: number;
   counters: { raids: number; raidsWon: number; raidsLost: number; kills: number; promotions: number; laps: number };
   /** Every dungeon opened so far, in order (dungeon n is at index n − 1). */
@@ -35,10 +43,39 @@ export interface CompanyState {
   chestsOpened: number;
   /** v0.6 onboarding: ids of explanations the player has already seen. */
   seen: string[];
+  /** v0.7 Directors: the theme Lords who joined the board (repaired to [] on load). */
+  directors?: DirectorState[];
+  /** v0.7 Item Audits: the run in progress, if any (a reload resumes it). */
+  audit?: AuditRun | null;
+  /** Audits opened so far: seeds the next run, so a retry is a fresh set of auditors. */
+  auditsRun?: number;
+  /** v0.7 Case Files (design §6): copies filed per card id (hero look id, or `story:…` / `champion:…`). */
+  album: Record<string, number>;
+  /** v0.7 Case Files pages whose completion reward was claimed. */
+  albumClaimed: AlbumPageId[];
+  /** v0.7 Daily Shift Briefing (design §7); null until the first briefing is rolled. */
+  daily: DailyState | null;
+  /** v0.7 Strategy Board (design §8): nodes owned per branch. */
+  talents: Talents;
+  /** v0.7 lifetime counters (design §7, §10): never reset. */
+  stats: LifetimeStats;
+  /** v0.7 Hiring Contracts signed in a row that brought a legendary type already on staff (pity). */
+  contractPity: number;
+  /** v0.7 Mythic Contracts signed in a row that brought a type already on staff at mythic (pity). */
+  mythicPity: number;
+  /** v0.7 Investor Buyout: shares held (+2% gold, XP, bones, monster stats each) and buyouts completed. */
+  shares?: number;
+  buyouts?: number;
+  // v0.7b divisions (design v0.7 §9): `dungeons` is the active division's track; the others are parked here.
+  /** The active division (absent = 'hq'). */
+  division?: DivisionId;
+  /** Parked tracks of the divisions that are not active (never the active one). */
+  divisions?: Partial<Record<DivisionId, DungeonState[]>>;
+  // end v0.7b divisions
 }
 
 export function newCompany(seed: string, now = 0): CompanyState {
-  const monsters: MonsterInstance[] = STARTER_MONSTERS.map((type, i) => ({ uid: `m:${i + 1}`, type, level: 1, xp: 0, gear: {}, ...rollIdentity(type, `${seed}:starter:${i}`) }));
+  const monsters: MonsterInstance[] = STARTER_MONSTERS.map((type, i) => ({ uid: `m:${i + 1}`, type, level: 1, xp: 0, gear: {}, rarity: 'common' as const, ...rollIdentity(type, `${seed}:starter:${i}`) }));
   const candidates: MonsterId[] = ['skeleton_clerk', 'goblin_grunt', 'slime_intern'];
   const first = newDungeon(seed, 1, now);
   // The starting crew guards the Dungeon Heart; the player spreads them out from there.
@@ -48,10 +85,13 @@ export function newCompany(seed: string, now = 0): CompanyState {
     attributes: { might: 0, grit: 0, hustle: 0, luck: 0, sorcery: 0 },
     soulLevels: { atk: 0, critdmg: 0, hp: 0, def: 0, spd: 0, dodge: 0, crit: 0, goldfind: 0, mag: 0, res: 0 },
     monsters, inventory: [],
-    tavern: { candidates, refresh: 0, offers: candidates.map((type, i) => rollIdentity(type, `${seed}:tavern:0:${i}`)) },
+    tavern: { candidates, refresh: 0, offers: candidates.map((type, i) => rollIdentity(type, `${seed}:tavern:0:${i}`)),
+      rarities: candidates.map((type, i) => recruitRarity(type, 1, `${seed}:tavern:0:${i}`)) },
     nextUid: monsters.length + 1,
     counters: { raids: 0, raidsWon: 0, raidsLost: 0, kills: 0, promotions: 0, laps: 0 },
     dungeons: [first], raid: null, lastOutcome: null, prefs: { autoEquip: true },
-    bones: 0, gems: 0, gemDust: 0, chestPity: 0, chestsOpened: 0, seen: [],
+    bones: 0, gems: 0, gemDust: 0, chestPity: 0, chestsOpened: 0, seen: [], contractPity: 0, mythicPity: 0, shares: 0, buyouts: 0,
+    directors: [], audit: null, auditsRun: 0,
+    album: {}, albumClaimed: [], daily: null, talents: newTalents(), stats: newStats(),
   };
 }

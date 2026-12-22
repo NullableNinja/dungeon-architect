@@ -1,0 +1,171 @@
+{
+  "pages": [
+    {
+      "id": "raids",
+      "title": "Raids & Floor Plans",
+      "body": "Open for raids to admit one party. Roll to move it across your dungeon; the landing tile takes effect. Defeat every hero to win. If they beat the final boss, they win. The first four dungeons need 5, 6, 8 and 10 raid wins to clear; later dungeons need 10. Clear a dungeon to open the next. Repeat customers are a mixed blessing.",
+      "example": "A party lands in a staffed room. Your crew fights them automatically, then the surviving heroes continue."
+    },
+    {
+      "id": "forks",
+      "title": "Forks & Corridor Management",
+      "body": "When a party reaches a fork, choose which corridor it takes. Check the route for staffed rooms, traps or helpful tiles before deciding. The party finishes its remaining movement along your selected path. Customer traffic is your responsibility.",
+      "example": "Pick the route toward a spike trap instead of the one toward a campfire."
+    },
+    {
+      "id": "alarm",
+      "title": "Boss Alarm & Boss Rooms",
+      "body": "The alarm advances with each turn. In dungeon 1 it triggers at turns 8, 16 and 24, pulling the party into the mini-boss, mid-boss and Dungeon Heart in order. Later dungeons extend the thresholds. Staff all three before a raid. Heroes who survive a preliminary boss return to the board; if they defeat the final boss, they win.",
+      "example": "When the first alarm threshold is reached, the party fights your mini-boss even if it is elsewhere on the board."
+    },
+    {
+      "id": "stations",
+      "title": "Stations & Personnel",
+      "body": "Tap a room or boss station to assign a monster. Minion rooms start with one slot, gain a second at room level 5 and a third at 15. Boss rooms gain seats with company rank. One monster can hold only one post. Between rolls you can restaff the raided dungeon; HP follows each monster, and knocked-out staff stay down until the raid ends.",
+      "example": "Move your toughest guard to the Dungeon Heart. Fill an empty minion room with an available employee."
+    },
+    {
+      "id": "traps",
+      "title": "Traps & Construction",
+      "body": "Tap a trap or room to spend gold on upgrades; add traps to eligible corridors. A build tile can offer free construction, upgrades or temporary boss fortification. Permanent improvements stay in that dungeon. Traps fire when heroes land on them. Safety signage is decorative.",
+      "example": "Upgrade a fire jet to improve its damage, then direct the party toward it at the next fork."
+    },
+    {
+      "id": "cards",
+      "title": "Cards & Training Seminars",
+      "body": "Choose one of three cards or skills at a card shrine or after preliminary boss battles. Cards grant temporary crew perks; skills add automatic attacks. Repeat a skill to level it up. At level 5 it evolves. All raid cards and skills expire when the raid ends. The training budget resets.",
+      "example": "Take Fireball again to improve it. At skill level 5, it becomes Inferno."
+    },
+    {
+      "id": "loot",
+      "title": "Loot, Souls & Theft",
+      "body": "Downed heroes drop all carried gear and pay souls. Every surviving visitor surrenders one item on departure. Win for the prize pot, loot sack with interest, and hero purses. If they beat your final boss, they steal 15% of banked gold (capped) and one unlocked, unworn item, if available. Leaving early avoids theft but counts as a loss.",
+      "example": "Even a lost raid can leave you with equipment and souls. Lock prized gear before opening."
+    },
+    {
+      "id": "managers",
+      "title": "Managers & Passive Income",
+      "body": "Clear a dungeon to hire a manager for gold. The manager accrues gold, souls and a trickle of gems; stationed crew earn XP. Upgrade supervisors and room/trap levels to raise output. Tap Collect to bank earnings. Offline accrual caps at 8 hours (12 from rank 4). Middle management is surprisingly productive.",
+      "example": "Hire a supervisor for your cleared basement and use its income to fund the next dungeon."
+    },
+    {
+      "id": "promotion",
+      "title": "Promotion & Performance Review",
+      "body": "Open Company to see the review. Spend gold on all five core attributes until each reaches 10 times your rank; win the required lifetime raid count, then claim the promotion. Promotions raise growth caps and give 20 gems. Rank 2 unlocks soul tuning; Rank 3 unlocks the Forge. Your new title does not come with a parking space.",
+      "example": "As an Intern, reach level 10 in all five core attributes and win one raid to promote to Shift Supervisor."
+    },
+    {
+      "id": "blacksmith",
+      "title": "Blacksmith & Gear",
+      "body": "The Blacksmith (Forge) opens at company rank 3 in Gear. Spend bones and gold to upgrade, merge matching items for higher rarity, reforge a bonus stat or salvage unwanted gear. Auto-merge repeats eligible merges; Absurd merges require rank 9. Lock valuable equipment to protect it. The anvil is not a suggestion box.",
+      "example": "Three unlocked, unworn copies of the same item and rarity can merge into one higher-rarity item."
+    },
+    {
+      "id": "autopilot",
+      "title": "Autopilot & Delegation",
+      "body": "Off: you roll and choose everything. Auto-roll: rolls automatically; you make fork and pick choices. Auto-path: also chooses corridors. Auto-continue: handles choices and starts the next raid. Switch modes at any time from the raid screen. Check your staffing before you delegate.",
+      "example": "Use Auto-roll while watching the board; switch Off when you want to manage each roll personally."
+    },
+    {
+      "id": "tavern",
+      "title": "Tavern & Hiring",
+      "body": "Open Hire to see available monsters. Hiring is free until you employ five monsters; further hires cost gold and become more expensive. They report to the first open post in the newest dungeon or the break room. Candidates refresh after raids; higher ranks bring better recruits. No prior haunting experience required.",
+      "example": "Hire a defensive monster to hold your boss room while a caster handles damage."
+    },
+    {
+      "id": "crew",
+      "title": "Crew & Issued Equipment",
+      "body": "Inspect a monster’s level, stats, job assignment and equipment in Crew. Issue a weapon, armor and trinket. Auto-equip prioritizes the frontier and important posts; pin Keep my loadout to protect chosen gear. Fighting and managed posts earn XP. Unassigned staff wait in the break room.",
+      "example": "Pin your favorite tank's equipment, then use Auto-equip to improve the rest of the roster."
+    },
+    {
+      "id": "forge",
+      "title": "Bones & Forge Operations",
+      "body": "Every board step earns bones, plus more from trap hits, battles and downed heroes. Bones are banked win or lose. At rank 3, spend bones and gold to level gear up to 100. Merge matching items, reforge a bonus stat, or salvage spare gear for bones. Rare or better items carry a bonus stat (affix). Protect the items you want to keep.",
+      "example": "A six-step roll earns 12 bones in dungeon 1, before a trap or battle pays extra."
+    },
+    {
+      "id": "treasury",
+      "title": "Gems & Treasury",
+      "body": "Treasury chests draw gear from your frontier dungeon. Supply Crates cost gold and give 2 items; Rare Chests cost 40 gems and give 3 (at least one rare+); Legendary Chests cost 120 gems and give 4 (at least one epic+, legendary+ by the tenth Legendary Chest since the last). Gems come from first clears, champion wins, promotions and supervisors.",
+      "example": "Save 40 gems for a Rare Chest or 120 for a Legendary Chest. Check the listed guarantee before buying."
+    }
+  ],
+  "coach": [
+    {
+      "id": "intro",
+      "line": "A party has arrived. Read their incident report, then open for raids. We don't validate parking."
+    },
+    {
+      "id": "stations",
+      "line": "Assign monsters to guard rooms and bosses. Empty stations provide exceptionally poor service."
+    },
+    {
+      "id": "roll",
+      "line": "Tap Roll. The die moves the visiting party; your crew fights automatically."
+    },
+    {
+      "id": "tiles",
+      "line": "Traps hurt visitors; campfires heal them. Staffed rooms are our preferred complaint resolution."
+    },
+    {
+      "id": "alarm",
+      "line": "When the alarm reaches a marked gate, the party is pulled into that boss room. Stay staffed."
+    },
+    {
+      "id": "fork",
+      "line": "Choose the better corridor for your dungeon. The party will finish its move down that route."
+    },
+    {
+      "id": "outcome",
+      "line": "Review the statement for gear, souls, gold and theft. Win or lose, HR requires a receipt."
+    }
+  ],
+  "explainers": [
+    {
+      "id": "forks",
+      "title": "Route Authorization",
+      "body": "Pick a corridor when the party reaches a fork. Let them finish their remaining steps toward a hazard rather than a helpful tile. You control the floor plan, not the die."
+    },
+    {
+      "id": "cards",
+      "title": "One-Time Training",
+      "body": "Pick a card to strengthen the crew during this raid. Repeating a skill increases its level; level 5 evolves it. All temporary training expires when the raid ends."
+    },
+    {
+      "id": "blacksmith",
+      "title": "Forge Unlocked",
+      "body": "Rank 3 opens the Forge. Upgrade gear with bones and gold, merge three matching unlocked and unworn copies, reforge an affix, or salvage unwanted equipment."
+    },
+    {
+      "id": "managers",
+      "title": "Appoint a Supervisor",
+      "body": "Hire a manager once a dungeon is cleared. Collect passive gold, souls and other rewards even after time away, up to the offline cap. Level the supervisor to raise output."
+    },
+    {
+      "id": "soul_tuning",
+      "title": "Metaphysical Budget",
+      "body": "Rank 2 opens soul-based stat fine-tuning in Company. Spend souls on targeted improvements to support your crew. Accounting has accepted the currency reluctantly."
+    },
+    {
+      "id": "treasury",
+      "title": "Open the Treasury",
+      "body": "Buy Supply Crates with gold or save earned gems for Rare and Legendary Chests. Each draws equipment from your frontier theme. Higher-tier chests have rarity guarantees."
+    }
+  ],
+  "glossary": {
+    "Overtime": "From action 60 in a battle, damage is 1.5× and healing is halved.",
+    "Shatter": "Ice Shard hitting a burning hero ends the burn and deals 50% bonus damage.",
+    "Ticket Booth": "Passing this tile pays ticket gold to the company and boosts the adventurers' power.",
+    "Loot sack": "Gold heroes grab from the raid pot. Recover it with 50% interest on a win.",
+    "Fortify": "A build option: strengthen the next boss-room crew by 25% for the current raid.",
+    "Replay": "Raid a cleared dungeon again to earn loot and XP at reduced difficulty.",
+    "Boss alarm": "Turn-based meter that summons the party to each of the three boss rooms in order.",
+    "Station": "A room or boss post assigned to one or more monsters.",
+    "Evolve": "A skill's enhanced form unlocked by leveling that skill to 5 during a raid.",
+    "Theft": "On a hero victory, they take 15% of your gold (capped) and your best unlocked, unworn item.",
+    "Bones": "Common board and combat rewards. Spend them at the Forge or recover them by salvaging gear.",
+    "Gems": "Rare rewards from clears, champion wins, promotions and managed dungeons; buy higher-tier chests.",
+    "Supervisor": "A manager assigned to a cleared dungeon. Level them to raise passive income."
+  }
+}
