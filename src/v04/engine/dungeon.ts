@@ -169,8 +169,8 @@ export function claimIncome(c: CompanyState, n: number, now: number, addXp: (c: 
   const d = dungeonOf(c, n);
   const income = pendingIncome(c, d, now);
   const itemTotal = (d.itemDust ?? 0) + income.itemDust;
-  const stamped0 = replaceDungeon(c, { ...d, lastClaim: Number.isFinite(now) ? Math.max(now, 0, d.lastClaim) : d.lastClaim, itemDust: Math.max(0, itemTotal - income.items) });
-  if (!income.hours) return replaceDungeon(c, { ...d, lastClaim: Number.isFinite(now) ? Math.max(now, 0, d.lastClaim) : d.lastClaim });
+  const stamped0 = replaceDungeon(c, { ...d, lastClaim: Number.isFinite(now) ? Math.max(now, 0) : d.lastClaim, itemDust: Math.max(0, itemTotal - income.items) });
+  if (!income.hours) return replaceDungeon(c, { ...d, lastClaim: Number.isFinite(now) ? Math.max(now, 0) : d.lastClaim });
   const stamped = grantManagerGear(stamped0, n, income.items, String(d.lastClaim));
   const dust = (c.gemDust ?? 0) + income.gemDust;
   const gems = Math.floor(dust + 1e-9);

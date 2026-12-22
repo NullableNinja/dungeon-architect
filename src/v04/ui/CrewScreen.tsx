@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { CompanyState } from '../engine/company';
-import { equip, unequip, xpToNext } from '../engine/actions';
+import { equip, renameFee, renameMonster, NAME_MAX, unequip, xpToNext } from '../engine/actions';
 import { dungeonOf, postOf, unstation } from '../engine/dungeon';
 import { dungeonName } from '../engine/data05';
 import { themeText } from '../engine/content05';
@@ -8,92 +8,154 @@ import { gearDef, monsterText } from '../engine/content';
 import { MONSTERS, MONSTER_LEVEL_CAP, RARITY_MULT } from '../engine/data';
 import { abbreviate } from '../engine/format';
 import { monsterStats } from '../engine/stats';
-import { SLOTS, type MonsterInstance } from '../engine/types';
-import { GearIcon } from './art';
+import { itemStats } from '../engine/forge';
+import { SLOTS, type ItemInstance, type MonsterInstance, type SubId } from '../engine/types';
+import { GearIcon, UiIcon } from './art';
 import { MonsterSprite } from './art05';
 import { CONTENT } from '../engine/content';
-import { ROLE_NAMES } from './describe';
-import { statLine } from './BlacksmithScreen';
+import { ROLE_NAMES, STAT_NAMES, STAT_SHORT } from './describe';
+import { monsterPower } from './ManageDrawer';
+import { Drawer } from './paper';
+import { HelpButton } from './help/Help';
 import type { Act } from './act';
 import { autoEquip } from '../engine/equip';
 
+const PERCENT = new Set(['crit', 'critdmg', 'dodge', 'goldfind']);
+const fmtStat = (key: string, v: number) => (PERCENT.has(key) ? `${Math.round(v * 10) / 10}%` : abbreviate(Math.round(v)));
+/** Gear stat line including the affix (review M8). */
+export const itemLine = (item: ItemInstance) => (Object.entries(itemStats(item)) as [SubId, number][]).map(([k, v]) => `${STAT_SHORT[k]} +${fmtStat(k, v)}`).join(' · ');
+
+const monsterName = (m: MonsterInstance) => m.name ?? monsterText(m.type).name;
 function where(company: CompanyState, uid: string): string {
   const at = postOf(company, uid);
-  if (!at) return 'Break room (not stationed)';
+  if (!at) return 'Break room';
   const d = dungeonOf(company, at.n);
   const place = at.post.kind === 'boss' ? { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart' }[at.post.gate] : `Minion room ${at.post.tile}`;
   return `${dungeonName(d.n, themeText(d.theme).name)} · ${place}`;
 }
-
 const personalityName = (id?: string) => CONTENT.adventurers.personalities.find(p => p.id === id)?.name ?? '';
-function MonsterCard({ company, monster, selected, onSelect }: { company: CompanyState; monster: MonsterInstance; selected: boolean; onSelect: () => void }) {
-  const stats = monsterStats(company, monster), spec = MONSTERS[monster.type];
+
+type Filter = 'all' | 'duty' | 'break' | `d${number}`;
+type Sort = 'power' | 'level' | 'name';
+
+function MonsterRow({ company, monster, onOpen }: { company: CompanyState; monster: MonsterInstance; onOpen: () => void }) {
+  const spec = MONSTERS[monster.type];
   const atCap = monster.level >= MONSTER_LEVEL_CAP(company.rank);
-  return <button type="button" className={`v4-monster-card ${selected ? 'selected' : ''}`} onClick={onSelect}>
+  const posted = postOf(company, monster.uid);
+  return <button type="button" className={`v4-monster-card v61-row ${posted ? '' : 'idle'}`} onClick={onOpen}>
     <span className="v5-portrait"><MonsterSprite look={monster.look} type={monster.type} /></span>
     <span className="v4-monster-copy">
-      <strong>{monster.name ?? monsterText(monster.type).name} <small className="v5-type-tag">{monsterText(monster.type).name}{monster.personality ? ` · ${personalityName(monster.personality)}` : ''}</small></strong>
-      <small>{ROLE_NAMES[spec.role]} · Lv {monster.level}{atCap ? ' (max for rank)' : ''} · {where(company, monster.uid)}</small>
+      <strong>{monsterName(monster)} <small className="v5-type-tag">{monsterText(monster.type).name}</small></strong>
+      <small>{ROLE_NAMES[spec.role]} · Lv {monster.level}{atCap ? ' (max)' : ''} · <span className={posted ? 'v61-duty' : 'v61-break'}>{where(company, monster.uid)}</span></small>
       <span className="v4-meter thin"><i style={{ width: `${atCap ? 100 : (monster.xp / xpToNext(monster.level)) * 100}%` }} /></span>
-      <small className="v4-stat-line">HP {abbreviate(stats.hp)} · {spec.attack === 'magic' ? `MAG ${abbreviate(stats.mag)}` : `ATK ${abbreviate(stats.atk)}`} · DEF {abbreviate(stats.def)} · SPD {Math.round(stats.spd)}</small>
     </span>
-    <span className="v4-gear-mini">{SLOTS.map(slot => { const uid = monster.gear[slot]; const item = uid && company.inventory.find(i => i.uid === uid);
-      return item ? <GearIcon key={slot} defId={item.defId} rarity={item.rarity} /> : <i key={slot} className="v4-empty-slot" aria-label={`No ${slot}`} />; })}</span>
+    <span className="v61-pwr"><small>PWR</small><b>{abbreviate(monsterPower(company, monster))}</b></span>
   </button>;
 }
 
-export function CrewScreen({ company, act, onNotice = () => {} }: { company: CompanyState; act: Act; onNotice?: (message: string) => void }) {
-  const [selected, setSelected] = useState<string | null>(null);
+/** The personnel file: identity, rename, full stats, posting, gear. */
+function PersonnelFile({ company, act, monster, onNotice }: { company: CompanyState; act: Act; monster: MonsterInstance; onNotice: (m: string) => void }) {
   const [picking, setPicking] = useState<(typeof SLOTS)[number] | null>(null);
-  const monster = company.monsters.find(m => m.uid === selected);
-  const posted = monster ? postOf(company, monster.uid) : null;
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const posted = postOf(company, monster.uid);
+  const stats = monsterStats(company, monster), spec = MONSTERS[monster.type];
+  const fee = renameFee(company);
   const score = (uid: string) => { const i = company.inventory.find(x => x.uid === uid)!; return RARITY_MULT[i.rarity] * (1 + 0.1 * (i.level - 1)); };
-  const order = [...company.monsters].sort((a, b) => (postOf(company, a.uid) ? 0 : 1) - (postOf(company, b.uid) ? 0 : 1) || b.level - a.level);
+  const statKeys = ['hp', 'atk', 'mag', 'def', 'res', 'spd', 'crit', 'critdmg', 'dodge', 'goldfind'] as const;
+  return <div className="v61-file">
+    <div className="v61-file-head">
+      <span className="v5-portrait big"><MonsterSprite look={monster.look} type={monster.type} /></span>
+      <div>
+        <span className="v6-label">{monsterText(monster.type).name} · {ROLE_NAMES[spec.role]}{monster.personality ? ` · ${personalityName(monster.personality)}` : ''}</span>
+        {renaming === null
+          ? <h3 className="v61-name">{monsterName(monster)} <button type="button" className="v61-link" onClick={() => setRenaming(monsterName(monster))}>Rename</button></h3>
+          : <form className="v61-rename" onSubmit={e => { e.preventDefault(); try { act(c => renameMonster(c, monster.uid, renaming), 'tap'); onNotice(`Name-change form filed: ${fee} gold.`); setRenaming(null); } catch (err) { onNotice((err as Error).message); } }}>
+              <input aria-label="New name" value={renaming} maxLength={NAME_MAX} autoFocus onChange={e => setRenaming(e.target.value)} />
+              <button type="submit" className="v4-primary" disabled={!renaming.trim() || company.gold < fee}>File · <UiIcon name="gold" />{abbreviate(fee)}</button>
+              <button type="button" className="v4-secondary" onClick={() => setRenaming(null)}>Cancel</button>
+            </form>}
+        <p className="v4-muted">Lv {monster.level} / {MONSTER_LEVEL_CAP(company.rank)} · {abbreviate(monster.xp)} / {abbreviate(xpToNext(monster.level))} XP</p>
+      </div>
+    </div>
+    <p className="v4-muted">{monsterText(monster.type).description}</p>
+
+    <h4 className="v6-label">Performance review</h4>
+    <dl className="v61-stats">{statKeys.map(k => <div key={k}><dt title={STAT_NAMES[k]}>{STAT_SHORT[k]}</dt><dd>{fmtStat(k, stats[k])}</dd></div>)}</dl>
+    <p className="v4-muted small">Attacks with {spec.attack === 'magic' ? 'magic (MAG vs RES)' : 'weapons (ATK vs DEF)'}{spec.taunt ? ' · draws enemy attacks' : ''}. Includes gear, training and rank bonuses.</p>
+
+    <h4 className="v6-label">Posting</h4>
+    <p className={posted ? 'v61-duty' : 'v61-break'}>{where(company, monster.uid)}</p>
+    {!posted && <p className="v4-muted small">In the break room: hired but not posted anywhere, so not fighting and not earning. Tap a room on Home to post them.</p>}
+    <div className="v4-detail-actions">
+      <button type="button" className="v4-secondary" disabled={!posted || (company.raid?.dungeon === posted.n && company.raid.stage === 'battle')} onClick={() => act(c => unstation(c, monster.uid), 'tap')}>Send to break room</button>
+      <label className="v4-toggle"><input type="checkbox" checked={!!monster.keepLoadout} onChange={e => { const on = e.target.checked; act(c => ({ ...c, monsters: c.monsters.map(m => (m.uid === monster.uid ? { ...m, keepLoadout: on } : m)) })); }} /> Keep my loadout (auto-equip skips them)</label>
+    </div>
+
+    <h4 className="v6-label">Equipment</h4>
+    <div className="v4-gear-slots">{SLOTS.map(slot => {
+      const uid = monster.gear[slot]; const item = uid && company.inventory.find(i => i.uid === uid);
+      return <button type="button" key={slot} className={`v4-gear-slot ${picking === slot ? 'selected' : ''}`} onClick={() => setPicking(picking === slot ? null : slot)}>
+        {item ? <GearIcon defId={item.defId} rarity={item.rarity} /> : <i className="v4-empty-slot" />}
+        <span><small>{slot}</small><b>{item ? gearDef(item.defId).name : 'Empty'}</b>{item && <small>Lv {item.level} · {itemLine(item)}</small>}</span>
+      </button>;
+    })}</div>
+    {picking && <div className="v4-gear-picker" role="list">
+      {monster.gear[picking] && <button type="button" className="v4-secondary" onClick={() => { act(c => unequip(c, monster.uid, picking), 'tap'); setPicking(null); }}>Unequip</button>}
+      {(() => {
+        const holderOf = (uid: string) => company.monsters.find(m => Object.values(m.gear).includes(uid));
+        const options = company.inventory.filter(i => gearDef(i.defId).slot === picking && i.uid !== monster.gear[picking]).sort((a, b) => score(b.uid) - score(a.uid));
+        const free = options.filter(i => !holderOf(i.uid)).slice(0, 30);
+        const worn = options.filter(i => holderOf(i.uid)).slice(0, 30);
+        const row = (i: ItemInstance) => {
+          const holder = holderOf(i.uid);
+          return <button type="button" role="listitem" key={i.uid} className={`v4-pick-item rarity-${i.rarity} ${holder ? 'v5-worn' : ''}`}
+            onClick={() => { act(c => equip(c, monster.uid, i.uid), 'tap'); if (holder) onNotice(`${gearDef(i.defId).name} moved from ${monsterName(holder)} to ${monsterName(monster)}.`); setPicking(null); }}>
+            <GearIcon defId={i.defId} rarity={i.rarity} />
+            <span><b>{gearDef(i.defId).name}</b><small>{i.rarity} · Lv {i.level} · {itemLine(i)}</small></span>
+            {holder && <span className="v5-worn-by"><span className="v5-portrait tiny"><MonsterSprite look={holder.look} type={holder.type} /></span><small>Take from {monsterName(holder)}</small></span>}
+          </button>;
+        };
+        return <>
+          <h4 className="v5-pick-head">Available <small>{free.length}</small></h4>
+          {free.length ? free.map(row) : <p className="v4-muted">No spare {picking}s: everything is being worn.</p>}
+          {worn.length > 0 && <><h4 className="v5-pick-head">Worn by other monsters <small>equipping takes it off them</small></h4>{worn.map(row)}</>}
+        </>;
+      })()}
+    </div>}
+  </div>;
+}
+
+export function CrewScreen({ company, act, onNotice = () => {} }: { company: CompanyState; act: Act; onNotice?: (message: string) => void }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [sort, setSort] = useState<Sort>('power');
+  const monster = company.monsters.find(m => m.uid === open);
+  const postN = (m: MonsterInstance) => postOf(company, m.uid)?.n ?? 0;
+  const onDuty = company.monsters.filter(m => postN(m) > 0).length;
+  const counts = new Map<number, number>();
+  for (const m of company.monsters) { const n = postN(m); if (n) counts.set(n, (counts.get(n) ?? 0) + 1); }
+  const shown = company.monsters.filter(m => filter === 'all' || (filter === 'duty' ? postN(m) > 0 : filter === 'break' ? postN(m) === 0 : postN(m) === Number(filter.slice(1))));
+  const power = new Map(shown.map(m => [m.uid, monsterPower(company, m)]));
+  shown.sort((a, b) => (sort === 'power' ? power.get(b.uid)! - power.get(a.uid)! : sort === 'level' ? b.level - a.level : monsterName(a).localeCompare(monsterName(b))));
+  const chips: { id: Filter; label: string }[] = [
+    { id: 'all', label: `All ${company.monsters.length}` }, { id: 'duty', label: `On duty ${onDuty}` }, { id: 'break', label: `Break room ${company.monsters.length - onDuty}` },
+    ...[...counts.keys()].sort((a, b) => a - b).map(n => ({ id: `d${n}` as Filter, label: `D${n} · ${counts.get(n)}` })),
+  ];
   return <div className="v4-screen v4-crew">
     <div className="v6-crew-tools">
       <button type="button" className="v4-primary" disabled={!!company.raid} onClick={() => { let n = 0; try { n = autoEquip(company).changes.length; } catch { /* paused */ } act(c => autoEquip(c).company, 'level'); onNotice(n ? `Auto-equip: ${n} upgrade${n === 1 ? '' : 's'} issued.` : 'Everyone already has their best gear.'); }}>{company.raid ? 'Auto-equip paused during a raid' : 'Auto-equip best gear'}</button>
       <label className="v4-toggle"><input type="checkbox" checked={company.prefs.autoEquip} onChange={e => { const on = e.target.checked; act(c => ({ ...c, prefs: { ...c.prefs, autoEquip: on } })); }} /> Auto-equip after each raid</label>
     </div>
-    <h3 className="v4-section-title">Personnel <small>{company.monsters.length} on payroll · station them by tapping rooms on Home</small></h3>
-    <div className="v4-monster-list">{order.map(m => <MonsterCard key={m.uid} company={company} monster={m} selected={selected === m.uid} onSelect={() => { setSelected(selected === m.uid ? null : m.uid); setPicking(null); }} />)}</div>
-    {monster && <section className="v4-monster-detail">
-      <p className="v4-muted">{monsterText(monster.type).description}</p>
-      <div className="v4-detail-actions">
-        <button type="button" className="v4-secondary" disabled={!posted || (company.raid?.dungeon === posted.n && company.raid.stage === 'battle')} onClick={() => act(c => unstation(c, monster.uid), 'tap')}>Send to break room</button>
-        <label className="v4-toggle"><input type="checkbox" checked={!!monster.keepLoadout} onChange={e => { const on = e.target.checked; act(c => ({ ...c, monsters: c.monsters.map(m => (m.uid === monster.uid ? { ...m, keepLoadout: on } : m)) })); }} /> Keep my loadout (auto-equip skips this monster)</label>
-      </div>
-      <div className="v4-gear-slots">{SLOTS.map(slot => {
-        const uid = monster.gear[slot]; const item = uid && company.inventory.find(i => i.uid === uid);
-        return <button type="button" key={slot} className={`v4-gear-slot ${picking === slot ? 'selected' : ''}`} onClick={() => setPicking(picking === slot ? null : slot)}>
-          {item ? <GearIcon defId={item.defId} rarity={item.rarity} /> : <i className="v4-empty-slot" />}
-          <span><small>{slot}</small><b>{item ? gearDef(item.defId).name : 'Empty'}</b>{item && <small>Lv {item.level} · {statLine(item)}</small>}</span>
-        </button>;
-      })}</div>
-      {picking && <div className="v4-gear-picker" role="list">
-        {monster.gear[picking] && <button type="button" className="v4-secondary" onClick={() => { act(c => unequip(c, monster.uid, picking), 'tap'); setPicking(null); }}>Unequip</button>}
-        {(() => {
-          const holderOf = (uid: string) => company.monsters.find(m => Object.values(m.gear).includes(uid));
-          const options = company.inventory.filter(i => gearDef(i.defId).slot === picking && i.uid !== monster.gear[picking]).sort((a, b) => score(b.uid) - score(a.uid));
-          const free = options.filter(i => !holderOf(i.uid)).slice(0, 30);
-          const worn = options.filter(i => holderOf(i.uid)).slice(0, 30);
-          const row = (i: typeof options[number]) => {
-            const holder = holderOf(i.uid);
-            const holderName = holder ? holder.name ?? monsterText(holder.type).name : '';
-            return <button type="button" role="listitem" key={i.uid} className={`v4-pick-item rarity-${i.rarity} ${holder ? 'v5-worn' : ''}`}
-              onClick={() => { act(c => equip(c, monster.uid, i.uid), 'tap'); if (holder) onNotice(`${gearDef(i.defId).name} moved from ${holderName} to ${monster.name ?? monsterText(monster.type).name}.`); setPicking(null); }}>
-              <GearIcon defId={i.defId} rarity={i.rarity} />
-              <span><b>{gearDef(i.defId).name}</b><small>{i.rarity} · Lv {i.level} · {statLine(i)}</small></span>
-              {holder && <span className="v5-worn-by"><span className="v5-portrait tiny"><MonsterSprite look={holder.look} type={holder.type} /></span><small>Take from {holderName}</small></span>}
-            </button>;
-          };
-          return <>
-            <h4 className="v5-pick-head">Available <small>{free.length}</small></h4>
-            {free.length ? free.map(row) : <p className="v4-muted">No spare {picking}s — everything is being worn.</p>}
-            {worn.length > 0 && <><h4 className="v5-pick-head">Worn by other monsters <small>equipping takes it off them</small></h4>{worn.map(row)}</>}
-          </>;
-        })()}
-        {!company.inventory.some(i => gearDef(i.defId).slot === picking) && <p className="v4-muted">No {picking}s yet — defeat adventurers to loot some.</p>}
-      </div>}
-    </section>}
+    <h3 className="v4-section-title">Personnel <HelpButton topic="crew" /></h3>
+    <div className="v61-filters" role="radiogroup" aria-label="Show">{chips.map(ch =>
+      <button type="button" key={ch.id} role="radio" aria-checked={filter === ch.id} className={`g6-chip ${filter === ch.id ? 'on' : ''}`} onClick={() => setFilter(ch.id)}>{ch.label}</button>)}</div>
+    <div className="v61-sort"><span className="v6-label">Sort</span>{(['power', 'level', 'name'] as Sort[]).map(s =>
+      <button type="button" key={s} aria-pressed={sort === s} className={`g6-chip ${sort === s ? 'on' : ''}`} onClick={() => setSort(s)}>{s === 'power' ? 'Power' : s === 'level' ? 'Level' : 'Name'}</button>)}</div>
+    {filter === 'break' && <p className="v61-note">The <b>break room</b> is where hired monsters wait when they aren't posted to a dungeon. They don't fight, earn or gain supervisor XP there. Tap a room on Home to post them.</p>}
+    <div className="v4-monster-list">{shown.map(m => <MonsterRow key={m.uid} company={company} monster={m} onOpen={() => setOpen(m.uid)} />)}</div>
+    {!shown.length && <p className="v4-muted">Nobody here.</p>}
+    <Drawer open={!!monster} onClose={() => setOpen(null)} title="Personnel file" wide>
+      {monster && <PersonnelFile key={monster.uid} company={company} act={act} monster={monster} onNotice={onNotice} />}
+    </Drawer>
   </div>;
 }

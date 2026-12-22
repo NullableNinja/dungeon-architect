@@ -4,7 +4,7 @@ import { itemValue, levelItem, levelItemCost, mergeCandidates, mergeItems, sellI
 import { gearDef, monsterText, rankTitle } from '../engine/content';
 import { GEAR_MAX_LEVEL, RARITIES, UNLOCKS } from '../engine/data';
 import { autoEquip } from '../engine/equip';
-import { autoMerge, itemStats, reforgeCost, reforgeItem, rescaleAffix, salvageItem, salvageValue, type MergeRecord } from '../engine/forge';
+import { autoMerge, bulkCandidates, bulkSalvage, bulkSell, itemStats, reforgeCost, reforgeItem, rescaleAffix, salvageItem, salvageValue, type MergeRecord } from '../engine/forge';
 import { CHESTS, chestPrice, openChest, type ChestDef, type ChestId } from '../engine/treasury';
 import { abbreviate } from '../engine/format';
 import type { ItemInstance, MonsterInstance, Rarity, Slot, SubId } from '../engine/types';
@@ -151,6 +151,34 @@ function ItemDrawer({ company, item, owner, act, onClose }: { company: CompanySt
 }
 
 // ---------- inventory ----------
+const CLEAR_TIERS: { rarity: Rarity; label: string }[] = [{ rarity: 'common', label: 'Common' }, { rarity: 'uncommon', label: 'Uncommon & below' }, { rarity: 'rare', label: 'Rare & below' }, { rarity: 'epic', label: 'Epic & below' }];
+/** v0.6.1: mass sell / salvage everything spare (unworn, unlocked) at or below a rarity. */
+function ClearOut({ company, act, onNotice }: { company: CompanyState; act: Act; onNotice: (m: string) => void }) {
+  const [tier, setTier] = useState<Rarity>('common');
+  const [confirm, setConfirm] = useState<'sell' | 'salvage' | null>(null);
+  const items = bulkCandidates(company, tier);
+  const gold = items.reduce((t, i) => t + itemValue(i), 0), bones = items.reduce((t, i) => t + salvageValue(i), 0);
+  const smith = company.rank >= UNLOCKS.blacksmith;
+  const run = (mode: 'sell' | 'salvage') => {
+    setConfirm(null);
+    if (mode === 'sell') { act(c => bulkSell(c, tier).company, 'coin'); onNotice(`Liquidated ${items.length} item${items.length === 1 ? '' : 's'} for ${abbreviate(gold)} gold.`); }
+    else { act(c => bulkSalvage(c, tier).company, 'coin'); onNotice(`Salvaged ${items.length} item${items.length === 1 ? '' : 's'} for ${abbreviate(bones)} bones.`); }
+  };
+  return <section className="g6-clear" aria-label="Clear out spare gear">
+    <header><span className="v6-label">Clear-out sale</span><small>Spare gear only: never worn or locked items. Lock anything you want to keep.</small></header>
+    <div className="g6-clear-tiers" role="radiogroup" aria-label="Rarity to clear">{CLEAR_TIERS.map(t =>
+      <button type="button" key={t.rarity} role="radio" aria-checked={tier === t.rarity} className={`g6-chip rarity-${t.rarity} ${tier === t.rarity ? 'on' : ''}`} onClick={() => { setTier(t.rarity); setConfirm(null); }}>{t.label}</button>)}</div>
+    {confirm
+      ? <div className="g6-clear-confirm"><p>{confirm === 'sell' ? `Sell ${items.length} items for ${abbreviate(gold)} gold?` : `Salvage ${items.length} items for ${abbreviate(bones)} bones?`} This can't be undone.</p>
+          <button type="button" className="g6-btn danger" onClick={() => run(confirm)}>Yes, {confirm} them</button>
+          <button type="button" className="g6-btn" onClick={() => setConfirm(null)}>Cancel</button></div>
+      : <div className="g6-clear-actions">
+          <button type="button" className="g6-btn primary" disabled={!items.length} onClick={() => setConfirm('sell')}>Sell {items.length} · <UiIcon name="gold" />{abbreviate(gold)}</button>
+          <button type="button" className="g6-btn" disabled={!items.length || !smith} onClick={() => setConfirm('salvage')}>{smith ? <>Salvage {items.length} · <i className="g6-glyph g6-bone" aria-hidden="true" />{abbreviate(bones)}</> : `Salvage opens at rank ${UNLOCKS.blacksmith}`}</button>
+        </div>}
+  </section>;
+}
+
 function Inventory({ company, worn, onPick }: { company: CompanyState; worn: Map<string, MonsterInstance>; onPick: (uid: string) => void }) {
   const [slot, setSlot] = useState<SlotFilter>('all');
   const [sort, setSort] = useState<SortKey>('rarity');
@@ -319,6 +347,7 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
     <nav className="g6-tabs" role="tablist" aria-label="Gear sections">{tabs.map(t => <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className="g6-tab" onClick={() => setTab(t.id)}>
       {t.label}{t.id === 'forge' && !smithOpen(company) && <LockGlyph />}
     </button>)}</nav>
+    {tab === 'inventory' && <ClearOut company={company} act={act} onNotice={onNotice} />}
     {tab === 'inventory' && <Inventory company={company} worn={worn} onPick={setSelected} />}
     {tab === 'forge' && <Forge company={company} worn={worn} act={act} onPick={setSelected} />}
     {tab === 'treasury' && <Treasury company={company} onOpen={open} />}

@@ -15,12 +15,16 @@ const GATE_INDEX: Record<BossGate, number> = { mini: 0, mid: 1, final: 2 };
  * screen (manage the dungeon) and the raid (party token, reachable tiles, forks). Any tile or boss room can be made
  * tappable for management.
  */
-export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true }: {
+export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted }: {
   company: CompanyState; d: DungeonState;
   token?: { at: number; look: string; classId: ClassId; count: number; hopping?: boolean };
   reach?: Map<number, number>; forkOptions?: number[]; onChoose?: (n: number) => void;
   onTile?: (target: { tile: number }) => void; onBossRoom?: (gate: BossGate) => void;
   monsterHp?: Record<string, number>; gatesDone?: number; follow?: boolean;
+  /** v0.6.1: a tile the player is being offered (build pick) — highlighted, and the camera pans to it. */
+  spotlight?: number | null;
+  /** v0.6.1: a tile that was just built or levelled — flips, shimmers, confetti and a stamp. */
+  promoted?: { tile: number; label: string; key: number } | null;
 }) {
   const layout = layoutOf(d);
   const viewport = useRef<HTMLDivElement>(null);
@@ -36,8 +40,9 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
   const W = Math.max(280, view.w), H = W * BOARD_ASPECT;
   const at = (i: number) => { const p = layout.pos[i] ?? layout.pos[0]!; return { x: p.x * W, y: p.y * W }; };
   const focus = token ? at(token.at) : { x: W / 2, y: H / 2 };
+  const lookAt = spotlight != null ? at(spotlight) : promoted ? at(promoted.tile) : focus;
   // Camera: follow the party (or centre the room), clamped to the plan.
-  const camY = follow ? Math.min(0, Math.max(view.h - H, view.h / 2 - focus.y)) : 0;
+  const camY = follow ? Math.min(0, Math.max(view.h - H - (spotlight != null ? view.h * 0.6 : 0), (spotlight != null ? view.h * 0.28 : view.h / 2) - lookAt.y)) : 0;
   const bg = boardBackgroundUrl(d.theme);
   const ys = layout.chords.map(c => c.y * W).sort((a, b) => a - b);
   const bands = ys.length === 2 ? [[0.11 * W, ys[0]!], [ys[0]!, ys[1]!], [ys[1]!, H - 0.11 * W]] : [[0, H / 3], [H / 3, (2 * H) / 3], [(2 * H) / 3, H]];
@@ -72,8 +77,9 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
         const label = tile.kind === 'trap' ? trapText(tile.trap ?? 'spikes').name : tileText(tile.kind).name;
         const click = fork ? () => onChoose?.(i) : manageable ? () => onTile!({ tile: i }) : undefined;
         const Tag = click ? 'button' : 'div';
-        return <Tag key={i} {...(click ? { type: 'button' as const, onClick: click, 'aria-label': fork ? `Send them this way: ${label}` : `Manage ${label}` } : { title: label })}
-          className={`v5-node v5-tile-${tile.kind} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''}`}
+        return <Tag {...(click ? { type: 'button' as const, onClick: click, 'aria-label': fork ? `Send them this way: ${label}` : `Manage ${label}` } : { title: label })}
+          className={`v5-node v5-tile-${tile.kind} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''}`}
+          key={promoted?.tile === i ? `p${promoted.key}` : i}
           style={{ left: p.x - NODE / 2, top: p.y - NODE / 2, width: NODE, height: NODE }}>
           {tile.kind === 'trap' ? <TrapIcon trap={tile.trap ?? 'spikes'} /> : <BoardTileIcon id={tile.kind} />}
           {(tile.kind === 'trap' || tile.kind === 'minion_room') && tile.level > 1 && <span className="v5-tile-level">{tile.level}</span>}
@@ -81,6 +87,10 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
           {step && <span className="v5-tile-step">{step}</span>}
         </Tag>;
       })}
+      {promoted && (() => { const p = at(promoted.tile); const shift = Math.max(72 - p.x, Math.min(0, W - 72 - p.x)); return <div key={promoted.key} className="v61-promo" style={{ left: p.x, top: p.y, '--shift': `${shift}px` } as CSSProperties} aria-live="polite">
+        {Array.from({ length: 18 }, (_, k) => <i key={k} style={{ '--a': `${k * 20}deg`, '--d': `${40 + (k % 3) * 18}px`, '--c': ['var(--gold6)', 'var(--hot)', 'var(--crimson)', '#fff3c4'][k % 4] } as CSSProperties} />)}
+        <b>{promoted.label}</b>
+      </div>; })()}
       {token && <div className={`v5-token ${token.hopping ? 'hop' : ''}`} style={{ transform: `translate(${focus.x - 29}px, ${focus.y - 46}px)` }}>
         <CharacterSprite look={token.look} classId={token.classId} pose="idle" />
         <span className="v5-token-count">{token.count}</span>

@@ -4,7 +4,7 @@ import { CONTENT } from '../engine/content';
 import { CONTENT05, skillText, themeText, tileText, trapText } from '../engine/content05';
 import { dungeonOf, gatesFor, layoutOf } from '../engine/dungeon';
 import { BOARD_ASPECT, reachableTiles } from '../engine/board';
-import { partiesToClear } from '../engine/data05';
+import { partiesToClear, roomSlots } from '../engine/data05';
 import { abbreviate } from '../engine/format';
 import { abandonRaid, chooseBuild, chooseMemo, choosePath, heroesAlive, isSkillOffer, offerSkill, pickOffer, resolveRaidBattle, rollDie, type BuildOption, type RaidState } from '../engine/raid';
 import { SKILL_MAX_LEVEL } from '../engine/skills';
@@ -67,6 +67,19 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   const [popup, setPopup] = useState<{ key: string; text: string; kind: string } | null>(null);
   const [showIntro, setShowIntro] = useState(r.turn === 0);
   const [manage, setManage] = useState<ManageTarget | null>(null);
+  // v0.6.1 build pick: the option being looked at (spotlit on the board) and the tile just promoted (celebration).
+  const [buildPick, setBuildPick] = useState(0);
+  const [promo, setPromo] = useState<{ tile: number; label: string; key: number } | null>(null);
+  useEffect(() => { if (!promo) return; const t = window.setTimeout(() => setPromo(null), Math.max(1600, 2600 / speed)); return () => window.clearTimeout(t); }, [promo, speed]);
+  useEffect(() => { setBuildPick(0); }, [r.turn]);
+  const takeBuild = useCallback((i: number) => {
+    const o = r.build?.[i]; if (!o) return;
+    if (o.kind !== 'fortify') {
+      const t = d.tiles[o.tile];
+      setPromo({ tile: o.tile, label: o.kind === 'add_trap' ? 'New trap' : `Level ${(t && 'level' in t ? t.level : 1) + 1}`, key: Date.now() });
+    }
+    act(c => (c.raid?.stage === 'build' ? chooseBuild(c, i) : c), 'level');
+  }, [r.build, d, act]);
   const drawerOpen = useAnyDrawerOpen();
   const lastEntry = useRef(entryKey(r.log.at(-1)));
   const diceTurn = useRef(r.turn);
@@ -124,18 +137,18 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
 
   // Autopilot: roll, herd at forks, and (Auto-continue) take the picks too — the raid plays on by itself.
   useEffect(() => {
-    if (level === 0 || !settled || showIntro || drawerOpen) return;
+    if (level === 0 || !settled || showIntro || drawerOpen || promo) return;
     const wait = Math.max(450, 1000 / speed);
     let run: (() => void) | null = null;
     if (r.stage === 'roll' && level >= 1) run = roll;
     else if (r.stage === 'fork' && level >= 2) run = () => goTo(bestBranch(company, r));
     else if (level >= 3 && r.stage === 'pick' && r.offer?.length) { const id = r.offer.find(isSkillOffer) ?? r.offer[0]!; run = () => act(c => pickOffer(c, id), 'card'); }
-    else if (level >= 3 && r.stage === 'build' && r.build?.length) run = () => act(c => chooseBuild(c, 0), 'level');
+    else if (level >= 3 && r.stage === 'build' && r.build?.length) run = () => takeBuild(0);
     else if (level >= 3 && r.stage === 'memo') run = () => act(c => chooseMemo(c, 0), 'card');
     if (!run) return;
     const t = window.setTimeout(run, wait);
     return () => window.clearTimeout(t);
-  }, [level, settled, showIntro, drawerOpen, r.stage, r.turn, r.moves, roll, goTo, speed, act, company, r]);
+  }, [level, settled, showIntro, drawerOpen, promo, takeBuild, r.stage, r.turn, r.moves, roll, goTo, speed, act, company, r]);
 
   const resolve = useCallback(() => act(c => (c.raid?.stage === 'battle' ? resolveRaidBattle(c) : c), 'tap'), [act]);
   const gates = gatesFor(d);
@@ -154,6 +167,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
         <span><b>Ahead</b> {nextGate !== null ? `${CONTENT05.board.bosses[(['mini', 'mid', 'final'] as const)[r.gatesDone]!]} in ${Math.max(0, nextGate - r.turn)} turn${nextGate - r.turn === 1 ? '' : 's'}` : 'The Dungeon Heart'}</span></p>
       <FloorPlan company={company} d={d} token={{ at: shown, look: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).look, classId: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).classId, count: heroesAlive(r).length, hopping: phase.kind === 'hop' }}
         reach={reach} forkOptions={forkOptions} onChoose={goTo} monsterHp={r.monsterHp} gatesDone={r.gatesDone}
+        spotlight={settled && r.stage === 'build' && level < 3 ? buildTile(r.build?.[buildPick]) : null} promoted={promo}
         onTile={settled && (r.stage === 'roll' || r.stage === 'fork') ? setManage : undefined} onBossRoom={settled && (r.stage === 'roll' || r.stage === 'fork') ? g => setManage({ gate: g }) : undefined} />
       {phase.kind === 'dice' && <div className="v5-dice-stage" aria-live="polite"><Die value={phase.value} rolling big /><b key={phase.value} className="v5-dice-result">{phase.value}</b></div>}
       {forkOptions.length > 0 && <div className="v5-fork-bar" role="group" aria-label="Choose a corridor">
@@ -193,7 +207,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     </div>}
     <ManageDrawer company={company} act={act} n={r.dungeon} target={manage} onClose={() => setManage(null)} />
     {settled && r.stage === 'pick' && level < 3 && <PickOverlay r={r} act={act} />}
-    {settled && r.stage === 'build' && level < 3 && <BuildOverlay company={company} r={r} act={act} />}
+    {settled && r.stage === 'build' && level < 3 && <BuildSheet company={company} r={r} pick={buildPick} onPick={setBuildPick} onTake={takeBuild} />}
     {settled && r.stage === 'memo' && level < 3 && <MemoOverlay r={r} act={act} />}
   </div>;
 }
@@ -291,23 +305,47 @@ function PickOverlay({ r, act }: { r: RaidState; act: Act }) {
   </div></div>;
 }
 
-export function buildLabel(company: CompanyState, n: number, o: BuildOption): string {
-  const d = dungeonOf(company, n);
-  if (o.kind === 'fortify') return `Fortify the ${GATE_LABEL[o.gate].toLowerCase()} room: +25% stats this raid`;
-  const tile = d.tiles[o.tile];
-  if (o.kind === 'add_trap') return `Build: ${trapText(o.trap).name} in the corridor (tile ${o.tile})`;
-  return tile?.kind === 'trap' ? `Upgrade ${trapText(tile.trap ?? 'spikes').name} (tile ${o.tile}) to Lv ${(tile.level ?? 1) + 1}` : `Upgrade minion room (tile ${o.tile}) to Lv ${(tile?.level ?? 1) + 1}`;
+const buildTile = (o?: BuildOption) => (o && o.kind !== 'fortify' ? o.tile : null);
+/** Steps along the board's paths from `from` to `to` (forward only), or null. */
+function stepsTo(links: number[][], from: number, to: number): number | null {
+  const seen = new Map<number, number>([[from, 0]]), queue = [from];
+  while (queue.length) { const i = queue.shift()!; if (i === to) return seen.get(i)!; for (const j of links[i] ?? []) if (!seen.has(j)) { seen.set(j, seen.get(i)! + 1); queue.push(j); } }
+  return null;
 }
-function BuildOverlay({ company, r, act }: { company: CompanyState; r: RaidState; act: Act }) {
-  return <div className="v5-overlay v5-sheet-overlay"><div className="v5-sheet">
-    <h3><BoardTileIcon id="build" /> Build site — free upgrade</h3>
-    <div className="v5-options">
-      {(r.build ?? []).map((o, i) => <button key={i} type="button" className="v5-option" onClick={() => act(c => chooseBuild(c, i), 'level')}>
-        {o.kind === 'add_trap' ? <TrapIcon trap={o.trap} /> : o.kind === 'fortify' ? <BoardTileIcon id={o.gate} /> : <BoardTileIcon id={dungeonOf(company, r.dungeon).tiles[o.tile]?.kind ?? 'build'} />}
-        <span>{buildLabel(company, r.dungeon, o)}</span>
-      </button>)}
-    </div>
-  </div></div>;
+/** Where a tile sits relative to the party, in words. */
+function whereFrom(links: number[][], from: number, tile: number): string {
+  const ahead = stepsTo(links, from, tile), behind = stepsTo(links, tile, from);
+  if (ahead === 0) return 'right where the party stands';
+  if (ahead !== null && (behind === null || ahead <= behind)) return `${ahead} tile${ahead === 1 ? '' : 's'} ahead of the party`;
+  if (behind !== null) return `${behind} tile${behind === 1 ? '' : 's'} behind the party`;
+  return 'on the floor plan';
+}
+/** v0.6.1: plain-language build offer: what it is, where it is, and what it does. */
+export function buildCopy(company: CompanyState, n: number, o: BuildOption, partyAt: number): { title: string; where: string; detail: string } {
+  const d = dungeonOf(company, n);
+  if (o.kind === 'fortify') return { title: `Fortify the ${GATE_LABEL[o.gate]} room`, where: 'Boss room', detail: 'Everyone stationed there fights with +25% stats for the rest of this raid.' };
+  const where = whereFrom(layoutOf(d).links, partyAt, o.tile);
+  if (o.kind === 'add_trap') { const t = trapText(o.trap); return { title: `New trap: ${t.name}`, where: `Empty corridor, ${where}`, detail: `${t.description} Heroes who land on it get hurt, and it earns bones every time it fires.` }; }
+  const tile = d.tiles[o.tile];
+  if (tile?.kind === 'trap') { const t = trapText(tile.trap ?? 'spikes'); return { title: `Upgrade ${t.name}: Lv ${tile.level} → ${tile.level + 1}`, where: `Your trap, ${where}`, detail: 'Hits harder every time a hero lands on it, and raises supervisor income.' }; }
+  const lv = tile && 'level' in tile ? tile.level : 1;
+  const slot = roomSlots(lv + 1) > roomSlots(lv);
+  return { title: `Expand minion room: Lv ${lv} → ${lv + 1}`, where: `Minion room, ${where}`, detail: slot ? 'Unlocks another staff desk in this room: post one more monster here.' : `Raises supervisor income. Lv 5 and Lv 15 each add a staff desk.` };
+}
+export const buildLabel = (company: CompanyState, n: number, o: BuildOption) => buildCopy(company, n, o, 0).title;
+
+function BuildSheet({ company, r, pick, onPick, onTake }: { company: CompanyState; r: RaidState; pick: number; onPick: (i: number) => void; onTake: (i: number) => void }) {
+  const options = r.build ?? [];
+  const tiles = dungeonOf(company, r.dungeon).tiles;
+  return <div className="v61-build" role="dialog" aria-label="Build site: one free job">
+    <header><BoardTileIcon id="build" /><div><span className="v6-label">Build site</span><b>The contractors offer one free job</b><small>Tap an option to see it on the floor plan, then sign off.</small></div></header>
+    <div className="v61-build-options" role="radiogroup">{options.map((o, i) => { const copy = buildCopy(company, r.dungeon, o, r.pos);
+      return <button key={i} type="button" role="radio" aria-checked={pick === i} className={`v61-build-option ${pick === i ? 'on' : ''}`} onClick={() => onPick(i)}>
+        {o.kind === 'add_trap' ? <TrapIcon trap={o.trap} /> : o.kind === 'fortify' ? <BoardTileIcon id={o.gate} /> : <BoardTileIcon id={tiles[o.tile]?.kind ?? 'build'} />}
+        <span><b>{copy.title}</b><small className="v61-where">{copy.where}</small><small>{copy.detail}</small></span>
+      </button>; })}</div>
+    <button type="button" className="v4-primary v61-signoff" disabled={!options[pick]} onClick={() => onTake(pick)}>Sign off on this job</button>
+  </div>;
 }
 const EFFECT_HINT: Record<string, string> = {
   gold_gain: 'Gain gold', gold_loss: 'Lose gold', party_heal: 'Heroes heal', party_damage: 'Heroes take damage', party_buff: 'Heroes get stronger',
