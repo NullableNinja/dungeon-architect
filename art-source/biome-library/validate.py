@@ -74,9 +74,18 @@ for theme,kit in themes.items():
  else:
   p=repo/kit['tiles'];assert p.is_file() and p.relative_to(root).as_posix() in seen
   assert all(f'tiles_{theme}_{name}' in entries for name in tile_names)
-# Batch 2 minimum: three missing battle environments and all nine matching boss environments.
+# Roadmap batch 2: three missing battle stages and matching boss stages.
 for theme in ('sewer','foundry','tower'):
  for kind in stages:
   assert f'{theme}_{kind}' in entries and themes[theme][kind]==f'art-source/biome-library/{theme}/{kind}.webp'
+# Roadmap batch 7: independently painted boss stages for all six existing themes.
+for theme in core:
+ for kind in ('boss_mini','boss_mid','boss_final'):
+  key=f'{theme}_{kind}'
+  assert key in entries and themes[theme][kind]==f'art-source/biome-library/{theme}/{kind}.webp'
+  e=entries[key]
+  assert e['floorBand']['estimated'] is True
+  assert e['floorBand']['height']==1024-e['floorBand']['y'] and 0<e['floorBand']['height']<1024
+assert len({themes[t][k] for t in core for k in ('boss_mini','boss_mid','boss_final')})==18
 assert len(tile_digests)>=96 and all(themes[t]['tiles'] for t in core)
 print('PASS:',len(themes),'theme kits;',len(sheets),'source sheets;',len(entries),'entries;',dict(Counter(e['kind'] for e in entries.values())))

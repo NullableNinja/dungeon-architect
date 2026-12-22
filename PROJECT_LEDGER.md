@@ -1152,3 +1152,15 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261222-codex-pr16-ledger-order-001 — reconcile ledger for ordered art review
 - Date: 2026-12-22 (America/Chicago). PR #16 on `codex/art-gear-library-batch-3`. Integrated its review predecessor `codex/art-gear-library-batch-2` at `f62064951164` and retained both ledger histories.
 - Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr16-ledger-order-001.md).
+
+<!-- change: 20261222-codex-art-biome-library-batch3-001 -->
+### 20261222-codex-art-biome-library-batch3-001 — art: roadmap batch 7 — remaining nine themed boss stages
+- Date: 2026-12-22 (America/Chicago); actor: ChatGPT / Codex; branch codex/art-biome-library-batch-3; owner: biome_art agent (production), ChatGPT (orchestration and commit).
+- [x] Nine original native 1536×1024 RGB WebPs across basement, crypt and vault mini/mid/final. 3,501,528 bytes new paintings. Six existing theme kits now have 18 dedicated boss stages; cumulative manifest/gallery/validator updated.
+- Evidence: Independent visual QA and source-validator PASS: 6 theme kits; 27 source sheets; 117 entries (3 battle, 6 each boss tier, 96 tiles). Prior 18 WebPs byte-identical; earlier 108 entries and 18 sheets preserved. [Work log](worklogs/codex/20261222-codex-art-biome-library-batch3-001.md).
+- [ ] Claude integration, runtime and mobile validation; Floor-band estimates 35.5–41.8%, not precise actor coordinates; basement and vault share amber crystals in distinct settings. No gameplay or release claim.
+
+<!-- change: 20261222-codex-pr17-ledger-order-001 -->
+### 20261222-codex-pr17-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #17 on `codex/art-biome-library-batch-3`. Integrated its review predecessor `codex/art-gear-library-batch-3` at `8f431b8409c8` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr17-ledger-order-001.md).

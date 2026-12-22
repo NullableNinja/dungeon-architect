@@ -257,6 +257,132 @@
       "frameHeight": 256,
       "entryCount": 16,
       "transparent": true
+    },
+    {
+      "id": "basement_boss_mini",
+      "file": "basement/boss_mini.webp",
+      "batch": 3,
+      "roadmapBatch": 7,
+      "width": 1536,
+      "height": 1024,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1,
+      "transparent": false
+    },
+    {
+      "id": "basement_boss_mid",
+      "file": "basement/boss_mid.webp",
+      "batch": 3,
+      "roadmapBatch": 7,
+      "width": 1536,
+      "height": 1024,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1,
+      "transparent": false
+    },
+    {
+      "id": "basement_boss_final",
+      "file": "basement/boss_final.webp",
+      "batch": 3,
+      "roadmapBatch": 7,
+      "width": 1536,
+      "height": 1024,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1,
+      "transparent": false
+    },
+    {
+      "id": "crypt_boss_mini",
+      "file": "crypt/boss_mini.webp",
+      "batch": 3,
+      "roadmapBatch": 7,
+      "width": 1536,
+      "height": 1024,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1,
+      "transparent": false
+    },
+    {
+      "id": "crypt_boss_mid",
+      "file": "crypt/boss_mid.webp",
+      "batch": 3,
+      "roadmapBatch": 7,
+      "width": 1536,
+      "height": 1024,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1,
+      "transparent": false
+    },
+    {
+      "id": "crypt_boss_final",
+      "file": "crypt/boss_final.webp",
+      "batch": 3,
+      "roadmapBatch": 7,
+      "width": 1536,
+      "height": 1024,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1,
+      "transparent": false
+    },
+    {
+      "id": "vault_boss_mini",
+      "file": "vault/boss_mini.webp",
+      "batch": 3,
+      "roadmapBatch": 7,
+      "width": 1536,
+      "height": 1024,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1,
+      "transparent": false
+    },
+    {
+      "id": "vault_boss_mid",
+      "file": "vault/boss_mid.webp",
+      "batch": 3,
+      "roadmapBatch": 7,
+      "width": 1536,
+      "height": 1024,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1,
+      "transparent": false
+    },
+    {
+      "id": "vault_boss_final",
+      "file": "vault/boss_final.webp",
+      "batch": 3,
+      "roadmapBatch": 7,
+      "width": 1536,
+      "height": 1024,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1,
+      "transparent": false
     }
   ],
   "entries": [
@@ -2287,6 +2413,231 @@
           "height": 256
         }
       ]
+    },
+    {
+      "id": "basement_boss_mini",
+      "name": "Basement Mini",
+      "sheetId": "basement_boss_mini",
+      "tier": "approved-upcoming",
+      "themeId": "basement",
+      "kind": "boss_mini",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ],
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": true
+      },
+      "asset": "boss_mini",
+      "file": "basement/boss_mini.webp"
+    },
+    {
+      "id": "basement_boss_mid",
+      "name": "Basement Mid",
+      "sheetId": "basement_boss_mid",
+      "tier": "approved-upcoming",
+      "themeId": "basement",
+      "kind": "boss_mid",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ],
+      "floorBand": {
+        "y": 596,
+        "height": 428,
+        "estimated": true
+      },
+      "asset": "boss_mid",
+      "file": "basement/boss_mid.webp"
+    },
+    {
+      "id": "basement_boss_final",
+      "name": "Basement Final",
+      "sheetId": "basement_boss_final",
+      "tier": "approved-upcoming",
+      "themeId": "basement",
+      "kind": "boss_final",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ],
+      "floorBand": {
+        "y": 660,
+        "height": 364,
+        "estimated": true
+      },
+      "asset": "boss_final",
+      "file": "basement/boss_final.webp"
+    },
+    {
+      "id": "crypt_boss_mini",
+      "name": "Crypt Annex Mini",
+      "sheetId": "crypt_boss_mini",
+      "tier": "approved-upcoming",
+      "themeId": "crypt",
+      "kind": "boss_mini",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ],
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": true
+      },
+      "asset": "boss_mini",
+      "file": "crypt/boss_mini.webp"
+    },
+    {
+      "id": "crypt_boss_mid",
+      "name": "Crypt Annex Mid",
+      "sheetId": "crypt_boss_mid",
+      "tier": "approved-upcoming",
+      "themeId": "crypt",
+      "kind": "boss_mid",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ],
+      "floorBand": {
+        "y": 632,
+        "height": 392,
+        "estimated": true
+      },
+      "asset": "boss_mid",
+      "file": "crypt/boss_mid.webp"
+    },
+    {
+      "id": "crypt_boss_final",
+      "name": "Crypt Annex Final",
+      "sheetId": "crypt_boss_final",
+      "tier": "approved-upcoming",
+      "themeId": "crypt",
+      "kind": "boss_final",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ],
+      "floorBand": {
+        "y": 616,
+        "height": 408,
+        "estimated": true
+      },
+      "asset": "boss_final",
+      "file": "crypt/boss_final.webp"
+    },
+    {
+      "id": "vault_boss_mini",
+      "name": "Vault Division Mini",
+      "sheetId": "vault_boss_mini",
+      "tier": "approved-upcoming",
+      "themeId": "vault",
+      "kind": "boss_mini",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ],
+      "floorBand": {
+        "y": 632,
+        "height": 392,
+        "estimated": true
+      },
+      "asset": "boss_mini",
+      "file": "vault/boss_mini.webp"
+    },
+    {
+      "id": "vault_boss_mid",
+      "name": "Vault Division Mid",
+      "sheetId": "vault_boss_mid",
+      "tier": "approved-upcoming",
+      "themeId": "vault",
+      "kind": "boss_mid",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ],
+      "floorBand": {
+        "y": 612,
+        "height": 412,
+        "estimated": true
+      },
+      "asset": "boss_mid",
+      "file": "vault/boss_mid.webp"
+    },
+    {
+      "id": "vault_boss_final",
+      "name": "Vault Division Final",
+      "sheetId": "vault_boss_final",
+      "tier": "approved-upcoming",
+      "themeId": "vault",
+      "kind": "boss_final",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ],
+      "floorBand": {
+        "y": 644,
+        "height": 380,
+        "estimated": true
+      },
+      "asset": "boss_final",
+      "file": "vault/boss_final.webp"
     }
   ],
   "themes": [
@@ -2298,9 +2649,9 @@
       "tiles": "art-source/biome-library/basement/tiles.webp",
       "fallbackTiles": "art-source/v05/icons/board.webp",
       "battle": "art-source/v04/backgrounds/battle_basement.webp",
-      "boss_mini": "art-source/v05/backgrounds/boss_mini.webp",
-      "boss_mid": "art-source/v05/backgrounds/boss_mid.webp",
-      "boss_final": "art-source/v05/backgrounds/boss_final.webp"
+      "boss_mini": "art-source/biome-library/basement/boss_mini.webp",
+      "boss_mid": "art-source/biome-library/basement/boss_mid.webp",
+      "boss_final": "art-source/biome-library/basement/boss_final.webp"
     },
     {
       "themeId": "crypt",
@@ -2310,9 +2661,9 @@
       "tiles": "art-source/biome-library/crypt/tiles.webp",
       "fallbackTiles": "art-source/v05/icons/board.webp",
       "battle": "art-source/v04/backgrounds/battle_crypt.webp",
-      "boss_mini": "art-source/v05/backgrounds/boss_mini.webp",
-      "boss_mid": "art-source/v05/backgrounds/boss_mid.webp",
-      "boss_final": "art-source/v05/backgrounds/boss_final.webp"
+      "boss_mini": "art-source/biome-library/crypt/boss_mini.webp",
+      "boss_mid": "art-source/biome-library/crypt/boss_mid.webp",
+      "boss_final": "art-source/biome-library/crypt/boss_final.webp"
     },
     {
       "themeId": "vault",
@@ -2322,9 +2673,9 @@
       "tiles": "art-source/biome-library/vault/tiles.webp",
       "fallbackTiles": "art-source/v05/icons/board.webp",
       "battle": "art-source/v04/backgrounds/battle_vault.webp",
-      "boss_mini": "art-source/v05/backgrounds/boss_mini.webp",
-      "boss_mid": "art-source/v05/backgrounds/boss_mid.webp",
-      "boss_final": "art-source/v05/backgrounds/boss_final.webp"
+      "boss_mini": "art-source/biome-library/vault/boss_mini.webp",
+      "boss_mid": "art-source/biome-library/vault/boss_mid.webp",
+      "boss_final": "art-source/biome-library/vault/boss_final.webp"
     },
     {
       "themeId": "sewer",
