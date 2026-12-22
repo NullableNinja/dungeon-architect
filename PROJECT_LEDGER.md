@@ -958,6 +958,141 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: tests/v061-quality.test.ts 7/7; tsc clean. [Work log](worklogs/claude/20261222-claude-v061-engine-001.md).
 - Next: v0.6.1 UI (Gear clear-out, Crew personnel drawer with filters/rename/full stats, build-pick highlight and promotion animation).
 
+<!-- change: 20261222-claude-v061-ui-001 -->
+### 20261222-claude-v061-ui-001 — feat(v0.6.1): clear-out sale, Crew filters and personnel file with rename and full stats, build-site spotlight and promotion performance, supervisor gear on Collect
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy's playtest notes: Gear tab clear-out (sell or salvage all spare gear at or below a rarity, with confirmation); Crew screen filters (All, On duty, Break room, per dungeon) with sort and power, break-room explanation, personnel file in a drawer (no scrolling) with rename for a gold fee, full ten-stat performance review and affix-aware gear lines; raid build site rewritten as a bottom sheet in plain language (what, where relative to the party, what it does), the chosen option spotlit on the floor plan with the camera panning to it, and taking it flips the tile with shimmer, confetti and a LEVEL N / NEW TRAP stamp; autopilot waits for the celebration. Collect buttons show supervisor gear. Kept the deliberate clock re-stamp (the max() change broke the fast-clock fix); vitest ignores agent worktrees.
+- Evidence: Suite 38 files / 417 tests + tests/v061-ui.test.tsx 3/3; tsc clean; browser 390×844: build sheet readable, spotlight visible above the sheet, promotion stamp in view, Crew filters and personnel file, zero page errors. [Work log](worklogs/claude/20261222-claude-v061-ui-001.md).
+- Next: Economy fix (hiring curve, desks, temp agency, buyout) pending Tommy; audit agents.
+
+<!-- change: 20261222-claude-v061-version-001 -->
+### 20261222-claude-v061-version-001 — chore: version 0.6.1
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Version 0.6.1: Tommy's playtest fixes (clear-out sale, Crew filters/personnel file/rename/full stats, build-site spotlight and promotion, supervisor gear).
+- Evidence: Ledger guard on staged changes. [Work log](worklogs/claude/20261222-claude-v061-version-001.md).
+- Next: Clean build/test and publish.
+
+<!-- change: 20261222-claude-paper-outline-001 -->
+### 20261222-claude-paper-outline-001 — style: white papercraft cut-out outline on character and monster sprites
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy: make sprites look like paper (as in Dojo Deckbuilder). Four-way white drop-shadow outline plus a soft ground shadow on every adventurer/monster sprite, thicker on the battle stage, thinner in small portraits.
+- Evidence: Build OK; browser 390×844 crew list and battle checked. [Work log](worklogs/claude/20261222-claude-paper-outline-001.md).
+- Next: Merge v0.7 branches.
+<!-- change: 20261222-claude-v07-directors-001 -->
+### 20261222-claude-v07-directors-001 — feat(v0.7): Directors (theme Lords in the Director's Chair) and Item Audits (mastery floors)
+- Date: 2026-12-22 (America/Chicago); actor: Claude (feature agent); task: V05-RAID-BOARD (DEC-038), v0.7a design §3, §4; branch worktree-agent-af05e863cf7f6533c (for the integrator to merge).
+- Directors: Lords join on a theme's first clear, tenure on later first clears; 3× goblin stats scaled by level, tenure and rank; soul levels to 25 × rank; one Director per chair; final-boss unit plus dungeon-wide aura and every-3rd-action ability through an optional, fenced `simulateBattle` hook (no config, no change). Item Audits: mastery adds to the level for item stats, merges keep the max; persisted runs of auditor floors (+1, Senior +3 and bones every 10th), 30% heal between floors, cash out any time, bones fee; never alongside a raid. Save repair for every new field (version 2). UI: DirectorsScreen, DirectorChair, AuditView, crowned Director in BattleView. Stale v05-raid lastClaim assertion updated to the v0.6.1 rule.
+- Evidence: tsc clean; vitest 41 files / 472 tests; v05 economy pacing unchanged (simulator seats no Directors); scratch 20 h variant seating Directors clears 13 dungeons vs 11. [Work log](worklogs/claude/20261222-claude-v07-directors-001.md).
+- Next: Integrator mounts the screens (Company tab, dungeon home, Gear drawer) and the outcome notice; simulator policy for Directors and audits; Director art (D1).
+<!-- change: 20261222-claude-v07-meta-001 -->
+### 20261222-claude-v07-meta-001 — feat(v0.7): Case Files album, Daily Shift Briefing, Strategy Board talent tree
+- Date: 2026-12-22 (America/Chicago); actor: Claude (sub-agent, worktree branch worktree-agent-acaef9e8d5e034f1e, base a35c8dd); task: v0.7a design §6, §7, §8, §10 (Tommy approved all seven v0.7 ideas, 2026-12-22).
+- Engine: album.ts (cards keyed by hero look id, 8 class pages + Special Cases for story parties and champions; page reward 30 gems + free Rare Chest, Special Cases a free Legendary Chest, claimed from the binder; shred 5 duplicates → 1 gem); daily.ts (3 objectives per local date from seed + date, snapshot baselines over new lifetime counters, 5 gems each, free Supply Crate for all three, +20 gems every 7th consecutive day); talents.ts (4 × 10 nodes at round(15 × 1.35^owned) souls, talentBonus wired into trap damage, room level bonus, build/hire prices, XP, raid gold, supervisor income, theft, skill damage, shrine cards, build options, station slots, opening skill, evolutions at level 4, double-strength trap statuses); lifetime.ts counters bumped at the existing call sites; openChest gains a free option; capacity accepts the company; saves repair album/albumClaimed/daily/talents/stats (format version stays 2). Simulator buys nodes and claims dailies (4 h = 1 day).
+- UI (not mounted; integrator mounts): CaseFiles.tsx, DailyBriefing.tsx, StrategyBoard.tsx, v07.css; ManageDrawer and TavernScreen show talent-discounted prices.
+- Evidence: tsc clean; vitest 42 files / 458 tests green (new v07-album 9, v07-daily 10, v07-talents 16, v07-meta-ui 6; stale v05-raid lastClaim assertion updated to the v0.6.1 M2 rule). Pacing pace-a/b/c 12 h, all-off vs talents+dailies: D1 0.78/0.74/1.05 → 0.87/0.74/0.90 h, rank 3 3.05/2.71/3.09 → 2.92/2.72/2.98 h; v05-economy bands pass. [Work log](worklogs/claude/20261222-claude-v07-meta-001.md).
+- Next: integrator mounts the three components and switches UI capacity() calls to pass the company; Tommy reviews the judgment calls in the work log.
+
+<!-- change: 20261222-claude-v061-live-001 -->
+### 20261222-claude-v061-live-001 — docs: record v0.6.1 live verification
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- v0.6.1 (source 1ed798b) published as gh-pages d0fa55c; GitHub Pages deploy was queued ~10 min, then served index-CRaLTP1h.js.
+- Evidence: Live Playwright run at 390×844: build-site sheet shown, promotion played, Crew and Gear screens opened, zero page errors. [Work log](worklogs/claude/20261222-claude-v061-live-001.md).
+- Next: Mount v0.7 features; economy package awaits Tommy.
+
+<!-- change: 20261222-claude-v07-mount-001 -->
+### 20261222-claude-v07-mount-001 — feat(v0.7): put Directors, Item Audits, Case Files, Daily Briefing and Strategy Board on screen; v0.8 Franchise Builder proposal
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Mounted the merged v0.7 features: Home shows a one-line Daily Briefing chip and the Director's Chair (once a Director exists); Company tab gets Strategy Board, Case Files and Board of Directors entries; Gear item file gets Internal audit (drawer; resumes an open audit); the Quarterly Statement notes a Director joining or gaining tenure; the Hire badge uses talent-discounted prices. Home switched to a flex column so only the floor plan stretches (61% of a 390×844 screen). Fixed a stylesheet comment broken by the merge. Added Tommy's v0.8 Franchise Builder (player-designed dungeons) as a proposal doc.
+- Evidence: Suite 46 files / 516 tests; tsc clean; build OK; browser 390×844 Home, Company, Strategy Board, Case Files, Directors with zero page errors. [Work log](worklogs/claude/20261222-claude-v07-mount-001.md).
+- Next: Roster/careers/ranked-monsters merge; economy package after Tommy approves; audit agents' findings.
+<!-- change: 20261222-claude-v07-roster-careers-001 -->
+### 20261222-claude-v07-roster-careers-001 — feat(v0.7): Expanded Roster (32 types, 12 specials), ranked monsters with merge promotion and contracts, employee careers
+- Date: 2026-12-22 (America/Chicago); actor: Claude (roster/careers sub-agent); task: v0.7a §12, §13 and Tommy's per-monster rarity addition, branch worktree-agent-ae8bdce6e3bbcbd55 (base a35c8dd).
+- 24 new types (8 uncommon, 8 rare, 4 epic, 4 legendary) with placeholder text; twelve new specials fenced in battle.ts; tavern tier odds by rank (rank 6 = 50/30/15/5); per-monster rarity common…mythic (stat ×1.0–2.05, hire ×1/2/4/8), promotion by merging three of a kind up to epic, Hiring Contract (150 gems) and Mythic Contract (600 gems) with new-type pity, grantMythic hook; career grades (+2%/grade), level cap 25 × rank + 25 × renewals, three paths per type over a 23-kind effect vocabulary, 30-gem respec, Career Renewal (souls 50 × 2^stars, +10% stats). Save repair for every new field (version 2). UI: CareerPanel, PromotePanel, HiringContractCard, RarityBadge/rarityFrameClass, tavern badges and prices. Simulator hires by rarity, picks careers, merges, signs contracts from rank 6.
+- Evidence: tsc clean; vitest 41 files / 473 tests; v05-economy bands held (pace-a 8 h: dungeon 1 0.78 h, rank 3 2.96 h, dungeon 2 1.67 h); 30 h pace-a 19 → 26 dungeons. v05-raid clock-skew assertion aligned with the v0.6.1 lastClaim rule (it failed on a35c8dd). [Work log](worklogs/claude/20261222-claude-v07-roster-careers-001.md).
+- Next: integrator mounts the panels (Crew, Treasury), passes renewals to the Crew level cap, uses tileUpgradeCost for build prices; Tommy reviews faster late-game pacing; ChatGPT text and looks for the new types and paths.
+
+<!-- change: 20261222-claude-v07-roster-mount-001 -->
+### 20261222-claude-v07-roster-mount-001 — feat(v0.7): careers, ranked-monster promotion, rarity frames and Hiring Contracts on screen
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Mounted the roster merge: personnel file shows the career grade, career path choice, renewal and Promote (merge three of the same type and rank); Crew rows carry rarity frames, rarity and grade badges and the renewal-aware level cap; Treasury gets Hiring Contracts. Merge resolution unified prices: hireCostFor and tileUpgradeCost now apply both career and Strategy Board discounts once (hirePrice = cheapest offer; upgradePrice delegates).
+- Evidence: Suite green; tsc clean; browser 390×844 Crew, personnel file, Treasury, Hire with zero page errors. [Work log](worklogs/claude/20261222-claude-v07-roster-mount-001.md).
+- Next: Investor Buyout; economy package from the audit agent.
+
+<!-- change: 20261222-claude-v07-buyout-engine-001 -->
+### 20261222-claude-v07-buyout-engine-001 — feat(v0.7): Investor Buyout engine — shares, resets and keeps, unlock at dungeon 5
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Investor Buyout (design v0.7 §5, earlier unlock approved by Tommy with the economy package): unlock after dungeon 5 is cleared; shares = floor((deepest − 3)^1.8); each share +2% gold (raids, consolation, supervisors), XP, bones and monster stats. Resets gold, rank, training, dungeons, counters, tavern, monster levels; keeps monsters (identity, rarity, career, stars, gear), inventory, souls, soul tuning, talents, bones, gems, chests, Directors, Case Files, lifetime stats, daily briefing. New run seed so parties differ. Top three employees by rank open the new Dungeon Heart. Blocked during a raid or an open audit. Save repairs shares/buyouts.
+- Evidence: tests/v07-buyout.test.ts 4/4; full suite green; tsc clean. [Work log](worklogs/claude/20261222-claude-v07-buyout-engine-001.md).
+- Next: Buyout ceremony UI; more agents per Tommy.
+
+<!-- change: 20261222-claude-v07-buyout-fix-001 -->
+### 20261222-claude-v07-buyout-fix-001 — fix(v0.7): new companies carry shares/buyouts so save round trips stay exact
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- The buyout engine commit landed before the suite finished: five save round-trip tests failed because load added shares/buyouts that new companies lacked. newCompany and the fresh-save default now start both at 0.
+- Evidence: Full suite 50 files / 576 tests green (was 5 failing at 1f08467). [Work log](worklogs/claude/20261222-claude-v07-buyout-fix-001.md).
+- Next: Buyout UI.
+
+<!-- change: 20261222-claude-v07-buyout-ui-001 -->
+### 20261222-claude-v07-buyout-ui-001 — feat(v0.7): Investor Buyout term sheet in the Company tab
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Company tab entry 'Sell to investors' shows the live offer (new shares and the resulting bonus) or the unlock rule; the drawer is a stamped term sheet with the share ledger, what resets and what is kept, and a two-step confirm. Toasts the result.
+- Evidence: tests/v07-buyout.test.ts 5/5; full suite green; tsc clean. [Work log](worklogs/claude/20261222-claude-v07-buyout-ui-001.md).
+- Next: Merge agent work as it lands; v0.7 review and publish.
+<!-- change: 20261222-claude-v07-chatgpt-request-001 -->
+### 20261222-claude-v07-chatgpt-request-001 — docs(v0.7): one paste-ready ChatGPT request for all v0.7 art and text (D1–D9)
+- Date: 2026-12-22 (America/Chicago); actor: Claude (request-writer sub-agent); task: V05-RAID-BOARD (DEC-038), v0.7a/b content; branch worktree-agent-a6ad50c7a24cfa1b7 (base 2155031).
+- Added docs/29_V07_CHATGPT_REQUEST.md: a boxed prompt (paste once per batch), then per deliverable the exact ids copied from the code (THEME_IDS and dungeons.json lordName, V07_MONSTER_IDS, BRANCH_IDS and node numbers, CAREER_GRADES and all 96 CAREER_PATHS ids, PAGE_IDS and the 15 Special Cases card ids, OBJECTIVE_KINDS, SLOTS), files under art-source/{director,roster,company,fx,biome}-library, sizes, cell layouts (roster sheets in the v0.5 monster-library format exactly), manifest fields, nine text-file schemas, four batches, acceptance checks and Claude's integration blockers. Where code has no ids (investors, Division realms) the doc fixes provisional ids and says so. Resource list §D marks D1–D9 READY with batch numbers.
+- Evidence: docs only, no source change; ids re-read from src/v04/engine (career path effects and roster specs dumped with a throwaway vitest script, not committed). check_ledger --staged PASS. [Work log](worklogs/claude/20261222-claude-v07-chatgpt-request-001.md).
+- Next: Tommy pastes the box with BATCH = 1; integrator builds the Director loader, the roster-library processor step and look re-pick for bare-type looks before batch 1 merges (doc 29 §14).
+<!-- change: 20261222-claude-v07-help-001 -->
+### 20261222-claude-v07-help-001 — feat(v0.7): Handbook pages, one-time explainers and glossary for every v0.7 system
+- Date: 2026-12-22 (America/Chicago); actor: Claude (help sub-agent); task: V05-RAID-BOARD (DEC-038), worktree branch off claude/focused-ptolemy-0g8hln (base 2155031).
+- Nine Handbook pages (strategy_board, case_files, daily_briefing, directors, item_audits, ranked_monsters, contracts, careers, buyout) with numbers read from the engine; eight explainers with explainerDue triggers (node affordable; claimable page or 10 cards; Home after rank 1; first Director; item level 20 or Blacksmith; promotable trio; Associate; dungeon 5 cleared); eleven glossary terms; v07ExplainerFor(company, screen) and ScreenExplainer keep one card at a time and none during the coach tour or while a v0.6 explainer is due. docs/25 row B2 updated. No screen files edited.
+- Evidence: tsc clean; vitest 51 files / 598 tests green (tests/v07-help.test.tsx 21 tests). [Work log](worklogs/claude/20261222-claude-v07-help-001.md).
+- Next: Integrator mounts ScreenExplainer on Home, Crew, Gear, Hire and Company and the optional HelpButtons (work log lists them); ChatGPT handbook.json covers the new ids.
+
+<!-- change: 20261222-claude-v07-help-mount-001 -->
+### 20261222-claude-v07-help-mount-001 — feat(v0.7): mount v0.7 explainers and Handbook help buttons
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- ScreenExplainer on Home and on the Crew, Gear, Hire and Company tabs (one at a time, never during the tour); help buttons for buyouts, careers and ranked monsters.
+- Evidence: Full suite green; tsc clean. [Work log](worklogs/claude/20261222-claude-v07-help-mount-001.md).
+- Next: Merge remaining agents; v0.7 review and publish.
+<!-- change: 20261222-claude-v07b-divisions-001 -->
+### 20261222-claude-v07b-divisions-001 — feat(v0.7b): Expansion Divisions engine and minimal UI — Purgatory Postal Service and Hell's Kitchen
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), design v0.7 §9; branch: worktree of claude/focused-ptolemy-0g8hln.
+- Divisions unlock after the first Investor Buyout. `company.dungeons` stays the active division's track (every existing caller unchanged); the others are parked in `company.divisions`, `company.division` names the active one (absent = Headquarters, so old saves load into HQ). Switching is refused during a raid. One post per monster across all divisions (station strips parked tracks; a switch clears stale postings and Director chairs held elsewhere). Postal: parcels per raid (3, +1 every 3 dungeons, max 6; replays 1), `sorting` (lose next turn), `dead_letter` (steal a parcel; 1 gem each at raid end, win or lose). Kitchen: heat +5 a turn, at 100 every battle starts in Overtime (new optional BattleMods.overtimeFrom), `walk_in` (skip a turn), `grill` (5% scorch, never below 1 HP, plus burn). Division parties are generated at HQ difficulty n+1 (Postal) / n+2 (Kitchen), never HQ stories or champions; Case Files come from HQ raids only. A buyout counts HQ only, restarts every division and returns to HQ. Save repair for all new fields; save version stays 2. UI: DivisionSwitcher, ParcelCounter, HeatMeter (src/v04/ui/Divisions.tsx), CSS board icons for the four tiles (no emoji).
+- Evidence: tsc clean; vitest 52 files / 601 tests green (new tests/v07b-divisions.test.ts 19, tests/v07b-divisions-ui.test.tsx 6). [Work log](worklogs/claude/20261222-claude-v07b-divisions-001.md).
+- Next: integrator mounts DivisionSwitcher (Home top), ParcelCounter and HeatMeter (RaidView strip) and shows divisionPostOf on Crew; simulator checks parcel gems against the 60% dailies-plus-album target; Tommy reviews difficulty offsets, delivery tiles (not built) and the staffing pressure of three tracks sharing one crew.
+<!-- change: 20261222-claude-playtest-audit-001 -->
+### 20261222-claude-playtest-audit-001 — fix: phone playtest audit of v0.6.1 (Auto-continue intro stall, unreachable home rooms, double-tap purchases, Back from Settings)
+- Date: 2026-12-22 (America/Chicago); actor: Claude (QA playtest agent); task: V05-RAID-BOARD (DEC-038), branch worktree-agent-a92cc8393bee562cf from 1ed798b.
+- Played v0.6.1 at 360×640 and 390×844 (guided raid, all raid stages, 16 min of 4× Auto-continue, dungeon 1 → 2, every HQ tab, Back/Escape/reload, double-taps). UI-only fixes: Auto-continue opens the Incident Report by itself; home floor plan scrolls (mini-boss room and lower rooms were unreachable or under OPEN FOR RAIDS); raid action bar sticks to the bottom and 4× fits at 360; Hire and chest double-taps buy once; Back/Escape close Settings and the promotion ceremony; tabs open at the top; build sign-off sticky; picker portraits, Fill-with-best disabled state, same-name rename, raid hint, boss-room staff count, version text, plural. Findings and product decisions in docs/28_PLAYTEST_REPORT.md.
+- Evidence: tsc clean; suite 40 files / 426 tests (tests/playtest-audit.test.tsx 6/6); browser retests on the rebuilt bundle (hire 3→4, chests 9→10, 0 unreachable home tiles, Settings Back stays, Roll in view at 360×640); zero page errors; heap flat at 10 MB at 4×. [Work log](worklogs/claude/20261222-claude-playtest-audit-001.md).
+- Next: Tommy decides Auto-continue loss handling, unattended hiring, Fill-with-best moves, room badge meaning and room names.
+
+<!-- change: 20261222-claude-auto-loss-pause-001 -->
+### 20261222-claude-auto-loss-pause-001 — fix: Auto-continue pauses after 3 losses in a row
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Playtest audit: unattended Auto-continue kept replaying a losing raid, bleeding gold and a rare item to thieves. It now pauses after 3 consecutive losses with an explanation of what to do (staff, gear, upgrades, or replay an easier dungeon). Ruling made for Tommy (he delegated product calls while away); easy to retune via AUTO_LOSS_LIMIT.
+- Evidence: Suite green; new streak test; tsc clean. [Work log](worklogs/claude/20261222-claude-auto-loss-pause-001.md).
+- Next: Economy package; designer pipeline.
+
+<!-- change: 20261222-codex-v06-ui-kit-001 -->
+### 20261222-codex-v06-ui-kit-001 — art + text: Corporate Hell UI kit, Forge & Treasury and Employee Handbook
+- Date: 2026-12-22 (America/Chicago); actor: ChatGPT / Codex; branch codex/v06-ui-kit; task: v0.6 resource list B1/B2/C1–C3.
+- [x] 32 navigation/stat icons, 12 company rank pins, 4 bone/gem icons, 8 rubber-stamp impressions, 4 repeating material textures, 6 open/closed chest states, 1 optional forge header. [Kit notes and gallery](art-source/ui-kit/NOTES.md), [manifest](art-source/ui-kit/manifest.json), [validator](art-source/ui-kit/validate.py). Generated alpha and exact packing; corrected two source sheets (rank and chests). Chest output resolution uses scaled shared-atlas cuts.
+- [x] [Handbook](src/v04/content/handbook.json): 15 pages, 7 coach lines, 6 explainers, 13 glossary definitions, including new Forge/Treasury/supervisor content. Matched current v0.6 runtime design, distinguishes reforge-affix from future mastery.
+- Evidence: source validation PASS (16 sheets, 60 entries, 7 extras, exact geometry, transparency, IDs, texture seams and 41 text entries); visual checks at 24 px and stamp/chest contact sheet; actual mergeHandbook function at ref af5d641 accepted all 41 entries with exact values and no fallbacks. [Work log](worklogs/codex/20261222-codex-v06-ui-kit-001.md).
+- [ ] Claude integrates and verifies live runtime, performance and phone-sized readability; no runtime or deployment change here. B3/B4 biome and tile work remain separate.
+
+<!-- change: 20261222-codex-v06-ui-kit-sync-001 -->
+### 20261222-codex-v06-ui-kit-sync-001 — synchronize UI-kit PR #11 with Claude's branch
+- Date: 2026-12-22 (America/Chicago); actor: Codex; branch `codex/v06-ui-kit`; review handoff for B1/B2/C1–C3.
+- Reconciled the shared ledger with current Claude target `d11d2a886341d98d677e0945728de72689919bd7`. Preserved the original PR head and delivery assets and accepted current Claude history. Updated the help rendering test to assert the loaded handbook copy after React's escaping.
+- Evidence: UI-kit validator passed 16 sheets, 60 entries and 7 extras. The shipping handbook loader accepted all 41 authored entries. Both help files passed 37 tests. The full suite passed all 631 tests across 54 files. TypeScript and the production build passed. [Work log](worklogs/codex/20261222-codex-v06-ui-kit-sync-001.md).
+- Claude owns runtime art processing, phone readability and integration review.
+
 <!-- change: 20261222-codex-art-biome-library-batch1-001 -->
 ### 20261222-codex-art-biome-library-batch1-001 — art: missing Sewer, Foundry and Tower battle + boss stages
 - Date: 2026-12-22 (America/Chicago); actor: ChatGPT / Codex; branch codex/art-biome-library-batch-1; task: resource B3 / roadmap batch 2.
@@ -965,9 +1100,19 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: PASS 6 kits, 12 sheets, 12 entries (3 each stage), geometry/mode/paths/distinct images verified. Legacy path blobs verified against target. Visual review: empty floor bands approx. 34–42%, not precisely 40%; Claude must test sprite grounding. [Work log](worklogs/codex/20261222-codex-art-biome-library-batch1-001.md).
 - Tommy explicitly approved ordered stacked PRs before preceding batch merges; preserve cumulative manifests and reconcile ledger at integration. [ ] Claude processes and verifies runtime; no deployment here. Next: dependent tile-skins, then separately scoped gear.
 
+<!-- change: 20261222-codex-pr12-ledger-order-001 -->
+### 20261222-codex-pr12-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #12 on `codex/art-biome-library-batch-1`. Integrated its review predecessor `codex/v06-ui-kit` at `483458d8c710` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr12-ledger-order-001.md).
+
 <!-- change: 20261222-codex-art-biome-library-batch2-001 -->
 ### 20261222-codex-art-biome-library-batch2-001 — art: six themed board tile atlases
 - Date: 2026-12-22 (America/Chicago); actor: ChatGPT / Codex; branch codex/art-biome-library-batch-2; roadmap batch 3.
 - [x] Six 1024×1024 transparent WebP tile sheets; 96 new illustrations: 10 tile types, three gates and three filler types per theme; exact row-major IDs, cumulative biome manifest, gallery and validator. [Gallery](art-source/biome-library/README.md).
 - Evidence: 6 theme kits, 18 source sheets, 108 entries; 96 unique tile frames, geometry/alpha/IDs verified and each atlas visually checked. Sewer gate Heart is amber, versus emerald in the stage. [Work log](worklogs/codex/20261222-codex-art-biome-library-batch2-001.md).
 - Tommy explicitly approved stack order. [ ] Claude integrates dynamic tile rendering and tests mobile. Next: 48 weapon icons and catalogue.
+
+<!-- change: 20261222-codex-pr13-ledger-order-001 -->
+### 20261222-codex-pr13-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #13 on `codex/art-biome-library-batch-2`. Integrated its review predecessor `codex/art-biome-library-batch-1` at `926ce7c924e9` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr13-ledger-order-001.md).

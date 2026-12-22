@@ -1,4 +1,5 @@
-import { CARD_EFFECT_TYPES, CHAMPION_IDS, CLASS_IDS, CORES, MONSTER_IDS, SLOTS, STAT_KEYS, STAT_PROFILES } from './types';
+import { CARD_EFFECT_TYPES, CHAMPION_IDS, CLASS_IDS, COMMON_MONSTER_IDS, CORES, MONSTER_IDS, SLOTS, STAT_KEYS, STAT_PROFILES } from './types';
+import { V07_MONSTER_TEXT } from './roster07Text';
 import type { CardEffect, ClassId, MonsterId, Slot, StatProfile } from './types';
 
 /** Text content contract shared with ChatGPT (docs/20_V04_WORK_SPLIT_AND_CHATGPT_PROMPT.md, Part A). */
@@ -32,6 +33,8 @@ export const PLACEHOLDER: Omit<Content, 'source'> = {
     { id: 'imp_marketing', name: 'Marketing Imp', description: 'Turns morale into a measurable KPI, then lowers yours.', specialName: 'Negative Campaign', specialFlavor: 'Every third action, lowers an enemy’s attack.', hireLines: ['Let’s circle back to your weaknesses.'], barks: b('Synergy time!', 'Viral!', 'This is fine. Brand-wise.') },
     { id: 'ogre_bouncer', name: 'Ogre Bouncer', description: 'You’re not on the list.', specialName: 'Strict Door Policy', specialFlavor: 'Draws attacks; sometimes stuns whoever hits it.', hireLines: ['Name?'], barks: b('Not on the list.', 'Out!', 'Taking my break.') },
     { id: 'spider_hr', name: 'HR Spider', description: 'Eight hands for paperwork, two fangs for disputes.', specialName: 'Toxic Workplace', specialFlavor: 'Every third action, poisons an enemy over time.', hireLines: ['Let’s schedule a quick chat.'], barks: b('Per my last email…', 'This will go on your record.', 'I’m escalating this.') },
+    // v0.7 roster placeholders (roster07Text.ts).
+    ...V07_MONSTER_TEXT,
   ],
   adventurers: {
     classes: [
@@ -139,7 +142,10 @@ export function validateContent(name: string, data: unknown): string[] {
   const strs = (v: unknown, label: string) => need(Array.isArray(v) && v.length > 0 && v.every(x => typeof x === 'string' && x.length > 0), `${label} must be a non-empty list of strings`);
   try {
     if (name === 'monsters') {
-      ids(data, MONSTER_IDS, 'monsters');
+      // v0.7: the Common eight are required; the 24 roster types are optional (each falls back to placeholder text alone).
+      ids(data, COMMON_MONSTER_IDS, 'monsters');
+      const extra = Array.isArray(data) ? (data as MonsterText[]).map(m => m?.id).filter(id => !(COMMON_MONSTER_IDS as readonly string[]).includes(id)) : [];
+      for (const id of new Set(extra)) need((MONSTER_IDS as readonly string[]).includes(id) && extra.filter(x => x === id).length === 1, `monsters has unknown or repeated id "${id}"`);
       for (const m of (data as MonsterText[]) ?? []) {
         str(m.name, 22, `${m.id}.name`); str(m.description, 140, `${m.id}.description`); str(m.specialName, 24, `${m.id}.specialName`); str(m.specialFlavor, 80, `${m.id}.specialFlavor`);
         strs(m.hireLines, `${m.id}.hireLines`); strs(m.barks?.enter, `${m.id}.barks.enter`); strs(m.barks?.ko, `${m.id}.barks.ko`);
