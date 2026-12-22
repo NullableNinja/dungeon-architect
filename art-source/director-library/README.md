@@ -1,0 +1,24 @@
+# Director art library
+
+Dungeon Lords join the board as Directors after the first clear of their theme. This source library supplies a right-facing idle pose and ability action for each Director, plus a matching bust portrait. The [manifest](manifest.json) maps art to the six existing theme IDs. [Directors text](../../src/v04/content/directors.json) supplies titles, biographies, aura and ability flavor, and board and battle lines. Lord names come from the existing dungeon catalogue.
+
+## Director sprites
+
+Each row contains one Director. The idle frame is at left, with the action at right. Full-body cells are 512×512 with a common baseline near 450 px.
+
+| Atlas | Row 0 | Row 1 | Row 2 |
+|---|---|---|---|
+| `directors_01` | Basement | Crypt Annex | Vault Division |
+| `directors_02` | Sewer Services | Foundry Works | Arcane Tower |
+
+![Basement, Crypt Annex, and Vault Division Directors in idle and action poses](directors_01.webp)
+
+![Sewer Services, Foundry Works, and Arcane Tower Directors in idle and action poses](directors_02.webp)
+
+## Lord portraits
+
+The first six 256×256 cells follow `THEME_IDS`. Cells 6–15 are reserved and fully transparent.
+
+![Six Lord portraits from Basement through Arcane Tower](portraits.webp)
+
+Run `python3 art-source/director-library/validate.py` from the repository root with Pillow installed.

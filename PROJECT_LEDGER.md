@@ -1064,6 +1064,31 @@ Each commit must include at least one new change marker. Include date/time with 
 - Divisions unlock after the first Investor Buyout. `company.dungeons` stays the active division's track (every existing caller unchanged); the others are parked in `company.divisions`, `company.division` names the active one (absent = Headquarters, so old saves load into HQ). Switching is refused during a raid. One post per monster across all divisions (station strips parked tracks; a switch clears stale postings and Director chairs held elsewhere). Postal: parcels per raid (3, +1 every 3 dungeons, max 6; replays 1), `sorting` (lose next turn), `dead_letter` (steal a parcel; 1 gem each at raid end, win or lose). Kitchen: heat +5 a turn, at 100 every battle starts in Overtime (new optional BattleMods.overtimeFrom), `walk_in` (skip a turn), `grill` (5% scorch, never below 1 HP, plus burn). Division parties are generated at HQ difficulty n+1 (Postal) / n+2 (Kitchen), never HQ stories or champions; Case Files come from HQ raids only. A buyout counts HQ only, restarts every division and returns to HQ. Save repair for all new fields; save version stays 2. UI: DivisionSwitcher, ParcelCounter, HeatMeter (src/v04/ui/Divisions.tsx), CSS board icons for the four tiles (no emoji).
 - Evidence: tsc clean; vitest 52 files / 601 tests green (new tests/v07b-divisions.test.ts 19, tests/v07b-divisions-ui.test.tsx 6). [Work log](worklogs/claude/20261222-claude-v07b-divisions-001.md).
 - Next: integrator mounts DivisionSwitcher (Home top), ParcelCounter and HeatMeter (RaidView strip) and shows divisionPostOf on Crew; simulator checks parcel gems against the 60% dailies-plus-album target; Tommy reviews difficulty offsets, delivery tiles (not built) and the staffing pressure of three tracks sharing one crew.
+<!-- change: 20261222-claude-playtest-audit-001 -->
+### 20261222-claude-playtest-audit-001 — fix: phone playtest audit of v0.6.1 (Auto-continue intro stall, unreachable home rooms, double-tap purchases, Back from Settings)
+- Date: 2026-12-22 (America/Chicago); actor: Claude (QA playtest agent); task: V05-RAID-BOARD (DEC-038), branch worktree-agent-a92cc8393bee562cf from 1ed798b.
+- Played v0.6.1 at 360×640 and 390×844 (guided raid, all raid stages, 16 min of 4× Auto-continue, dungeon 1 → 2, every HQ tab, Back/Escape/reload, double-taps). UI-only fixes: Auto-continue opens the Incident Report by itself; home floor plan scrolls (mini-boss room and lower rooms were unreachable or under OPEN FOR RAIDS); raid action bar sticks to the bottom and 4× fits at 360; Hire and chest double-taps buy once; Back/Escape close Settings and the promotion ceremony; tabs open at the top; build sign-off sticky; picker portraits, Fill-with-best disabled state, same-name rename, raid hint, boss-room staff count, version text, plural. Findings and product decisions in docs/28_PLAYTEST_REPORT.md.
+- Evidence: tsc clean; suite 40 files / 426 tests (tests/playtest-audit.test.tsx 6/6); browser retests on the rebuilt bundle (hire 3→4, chests 9→10, 0 unreachable home tiles, Settings Back stays, Roll in view at 360×640); zero page errors; heap flat at 10 MB at 4×. [Work log](worklogs/claude/20261222-claude-playtest-audit-001.md).
+- Next: Tommy decides Auto-continue loss handling, unattended hiring, Fill-with-best moves, room badge meaning and room names.
+
+<!-- change: 20261222-claude-auto-loss-pause-001 -->
+### 20261222-claude-auto-loss-pause-001 — fix: Auto-continue pauses after 3 losses in a row
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Playtest audit: unattended Auto-continue kept replaying a losing raid, bleeding gold and a rare item to thieves. It now pauses after 3 consecutive losses with an explanation of what to do (staff, gear, upgrades, or replay an easier dungeon). Ruling made for Tommy (he delegated product calls while away); easy to retune via AUTO_LOSS_LIMIT.
+- Evidence: Suite green; new streak test; tsc clean. [Work log](worklogs/claude/20261222-claude-auto-loss-pause-001.md).
+- Next: Economy package; designer pipeline.
+
+<!-- change: 20261222-codex-v07-company-directors-001 -->
+### 20261222-codex-v07-company-directors-001 — art and copy: six Directors
+- Date: 2026-12-22 (America/Chicago). Codex Director production and coordination. Branch `codex/v07-company-directors` on Claude’s development track, v0.7 D1.
+- Six canonical Dungeon Lords with right-facing idle and action poses and matching busts, plus Director copy. Three RGBA atlases total 736,668 bytes. [Gallery](art-source/director-library/README.md).
+- Evidence: `PASS: 3 Director atlases; 6 Director IDs and portraits; 18 unique frames; 84 event lines.` Content delivery and roster tests passed 41/41. Reviewed packed frames at 96 px. [Work log](worklogs/codex/20261222-codex-v07-company-directors-001.md).
+- Claude owns asset processor, Director battle rendering, dialogue loader and in-game QA.
+
+<!-- change: 20261222-codex-v07-directors-sync-001 -->
+### 20261222-codex-v07-directors-sync-001 — reconcile source delivery with its review base
+- Date: 2026-12-22 (America/Chicago). Codex integration. Merged `origin/claude/focused-ptolemy-0g8hln` at `d11d2a8` into `codex/v07-company-directors` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-v07-directors-sync-001.md).
 
 <!-- change: 20261222-codex-v07-company-buyout-001 -->
 ### 20261222-codex-v07-company-buyout-001 — art and copy: Investor Buyout
@@ -1071,3 +1096,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Corporate Hell boardroom, six left-facing investors with two poses each, blank share certificate and ceremony copy. Total WebPs: 888,352 bytes. [Gallery](art-source/company-library/README.md).
 - Evidence: `PASS: 3 buyout WebPs, 6 investor IDs, 12 distinct poses, 4 empty cells, and buyout copy within limits.` Checked pose pairs at 96 px and clear floor area. [Work log](worklogs/codex/20261222-codex-v07-company-buyout-001.md).
 - Claude owns ceremony and copy wiring, runtime stage positioning and mobile verification.
+
+<!-- change: 20261222-codex-v07-buyout-sync-001 -->
+### 20261222-codex-v07-buyout-sync-001 — reconcile source delivery with its review base
+- Date: 2026-12-22 (America/Chicago). Codex integration. Merged `codex/v07-company-directors` at `c7c762c` into `codex/v07-company-buyout` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-v07-buyout-sync-001.md).
