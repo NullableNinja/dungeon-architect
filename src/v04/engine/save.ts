@@ -46,7 +46,7 @@ export function migrateV1(old: V1Company): CompanyState {
     tavern: old.tavern ?? { candidates: ['goblin_grunt', 'slime_intern', 'skeleton_clerk'], refresh: 0 },
     nextUid: old.nextUid ?? old.monsters.length + old.inventory.length + 1,
     counters: { raids: old.counters?.shifts ?? 0, raidsWon: 0, raidsLost: 0, kills: old.counters?.kills ?? 0, promotions: old.counters?.promotions ?? 0, laps: 0 },
-    dungeons: [first], raid: null, lastOutcome: null,
+    dungeons: [first], raid: null, lastOutcome: null, prefs: { autoEquip: true },
   };
   for (const uid of [...lineup, ...old.monsters.map(m => m.uid).filter(uid => !lineup.includes(uid))]) c = autoStation(c, uid);
   return repair(c);
@@ -82,7 +82,7 @@ export function repair(c: CompanyState): CompanyState {
     if (raid.stage === 'fork' && !raid.fork?.options?.length) raid = { ...raid, stage: 'roll', fork: null };
   }
   const tavern = { ...c.tavern, offers: tavernOffers(c) };
-  return { ...c, dungeons, monsters, raid, tavern, lastOutcome: c.lastOutcome ?? null };
+  return { ...c, dungeons, monsters, raid, tavern, lastOutcome: c.lastOutcome ?? null, prefs: { autoEquip: c.prefs?.autoEquip ?? true } };
 }
 
 export function loadSave(storage: Pick<Storage, 'getItem'>): { status: 'empty' } | { status: 'ok'; company: CompanyState } | { status: 'error'; message: string } {

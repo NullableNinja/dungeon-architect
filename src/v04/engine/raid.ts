@@ -13,6 +13,7 @@ import { SKILL_MAX_LEVEL } from './skills';
 import { SKILL_IDS, TRAP_IDS, type BossGate, type CardEffect, type SkillId, type TileId, type TrapId } from './types';
 import type { CompanyState } from './company';
 import { addXp, refreshTavern } from './actions';
+import { autoEquip } from './equip';
 
 export type RaidStage = 'roll' | 'battle' | 'pick' | 'build' | 'memo' | 'fork';
 export type BattleContext = { kind: 'room'; tile: number } | { kind: 'boss'; gate: BossGate };
@@ -46,6 +47,8 @@ export interface RaidState {
 export interface RaidOutcome {
   dungeon: number; raidNo: number; won: boolean; abandoned: boolean; partyName: string; line: string;
   gold: number; souls: number; xp: number; items: HeroItem[]; stolenGold: number; stolenItem: HeroItem | null; cleared: boolean; newDungeon: number | null;
+  /** Gear auto-equip issued to the crew after the raid. */
+  issued?: number;
 }
 
 const fail = (message: string): never => { throw new Error(message); };
@@ -425,11 +428,14 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
     dungeon: n, raidNo: r.raidNo, won, abandoned, partyName: r.info.name, line: won ? r.info.heroesLose : r.info.heroesWin,
     gold, souls, xp, items, stolenGold, stolenItem, cleared: clearsNow, newDungeon: opened,
   };
-  return {
+  const done: CompanyState = {
     ...next, raid: null, lastOutcome: outcome,
     counters: { ...next.counters, raidsWon: next.counters.raidsWon + (won ? 1 : 0), raidsLost: next.counters.raidsLost + (won ? 0 : 1) },
     tavern: refreshTavern(next),
   };
+  if (!done.prefs?.autoEquip) return done;
+  const equipped = autoEquip(done);
+  return { ...equipped.company, lastOutcome: { ...outcome, issued: equipped.changes.length } };
 }
 /** Leave mid-raid: counts as a loss, but nothing is stolen. */
 export const abandonRaid = (c: CompanyState): CompanyState => finishRaid(c, false, true);

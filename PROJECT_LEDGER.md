@@ -831,3 +831,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Request for ChatGPT: brass/ink papercraft UI icon set (32 icons), rank insignia, rubber stamps, paper/ink textures with manifest and validator (art-source/ui-kit), and handbook.json (13 handbook pages, 7 coach lines, 5 explainers, 10 glossary terms) with fixed ids for v0.6 onboarding.
 - Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v06-chatgpt-request-001.md).
 - Next: Tommy hands the prompt to ChatGPT; Claude builds v0.6 with placeholders meanwhile.
+
+<!-- change: 20261222-claude-v06-t1-equip-001 -->
+### 20261222-claude-v06-t1-equip-001 — feat(v0.6): auto-equip engine with pinning and post-raid auto-equip
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Task 1: engine/equip.ts (itemScore per design §11.3, autoEquip in frontier→other dungeons→break room priority, Heart→mid→mini→rooms), MonsterInstance.keepLoadout, CompanyState.prefs.autoEquip (default on; old saves repaired to on), finishRaid auto-equips looted gear and records outcome.issued; paused during raids.
+- Evidence: tests/v06-equip.test.ts 6/6; full suite 32 files / 344 tests. [Work log](worklogs/claude/20261222-claude-v06-t1-equip-001.md).
+- Next: Task 2: tokens, font, base frame styles.

@@ -23,6 +23,8 @@ export interface CompanyState {
   raid: RaidState | null;
   /** The last finished raid, for the outcome ceremony. */
   lastOutcome: RaidOutcome | null;
+  /** v0.6 player preferences that belong to the company save. */
+  prefs: { autoEquip: boolean };
 }
 
 export function newCompany(seed: string, now = 0): CompanyState {
@@ -39,6 +41,6 @@ export function newCompany(seed: string, now = 0): CompanyState {
     tavern: { candidates, refresh: 0, offers: candidates.map((type, i) => rollIdentity(type, `${seed}:tavern:0:${i}`)) },
     nextUid: monsters.length + 1,
     counters: { raids: 0, raidsWon: 0, raidsLost: 0, kills: 0, promotions: 0, laps: 0 },
-    dungeons: [first], raid: null, lastOutcome: null,
+    dungeons: [first], raid: null, lastOutcome: null, prefs: { autoEquip: true },
   };
 }

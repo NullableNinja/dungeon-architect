@@ -32,6 +32,8 @@ export interface MonsterInstance {
   uid: string; type: MonsterId; level: number; xp: number; gear: Partial<Record<Slot, string>>;
   /** v0.5 persistent identity: a name, an appearance from the monster library and a personality (stat quirk). */
   name?: string; look?: string; personality?: string;
+  /** v0.6: auto-equip never changes this monster's gear. */
+  keepLoadout?: boolean;
 }
 
 // ---------- v0.5 Raid Board (DEC-038) ----------

@@ -1,0 +1,74 @@
+import { gearDef } from './content';
+import { gearStats } from './economy';
+import { MONSTERS } from './data';
+import { monsterStats } from './stats';
+import { SLOTS, type MonsterInstance, type Slot } from './types';
+import type { CompanyState } from './company';
+
+/**
+ * Auto-equip (Tommy, v0.6 design §7 and §11): put the best available gear on the crew where it matters most.
+ * Order: the frontier dungeon's Dungeon Heart, mid-boss, mini-boss, then minion rooms; then other dungeons newest
+ * first; then the break room. Monsters pinned with "Keep my loadout" are never touched, nor is the gear they wear.
+ */
+export interface EquipChange { uid: string; slot: Slot; from?: string; to: string }
+
+/** Combat value an item adds to this monster (gold-find counts when the monster guards the dungeon being raided). */
+export function itemScore(c: CompanyState, monster: MonsterInstance, itemUid: string, goldMatters: boolean): number {
+  const item = c.inventory.find(i => i.uid === itemUid);
+  if (!item) return 0;
+  const s = gearStats(gearDef(item.defId).statProfile, item.rarity, item.level);
+  const magic = MONSTERS[monster.type].attack === 'magic';
+  const base = monsterStats(c, monster);
+  const main = Math.max(1, magic ? base.mag : base.atk);
+  const points = (s.crit ?? 0) + (s.critdmg ?? 0) + (s.dodge ?? 0);
+  return (s.hp ?? 0) / 4 + (magic ? s.mag ?? 0 : s.atk ?? 0) + (s.def ?? 0) / 2 + (s.res ?? 0) / 2 + (s.spd ?? 0) / 2
+    + points * main / 20 + (s.goldfind ?? 0) * main / (goldMatters ? 25 : 2500);
+}
+
+/** Monster uids in auto-equip priority order, with the frontier dungeon's staff flagged. */
+function priority(c: CompanyState): { uid: string; frontier: boolean }[] {
+  const frontier = c.dungeons.filter(d => !d.cleared).at(-1) ?? c.dungeons.at(-1);
+  const dungeons = frontier ? [frontier, ...c.dungeons.filter(d => d !== frontier).sort((a, b) => b.n - a.n)] : [];
+  const seen = new Set<string>();
+  const out: { uid: string; frontier: boolean }[] = [];
+  for (const d of dungeons) {
+    const rooms = Object.keys(d.rooms).map(Number).sort((a, b) => a - b).flatMap(t => d.rooms[String(t)] ?? []);
+    for (const uid of [...d.bosses.final, ...d.bosses.mid, ...d.bosses.mini, ...rooms]) {
+      if (!seen.has(uid)) { seen.add(uid); out.push({ uid, frontier: d === frontier }); }
+    }
+  }
+  const power = (m: MonsterInstance) => { const s = monsterStats(c, m); return s.hp / 4 + s.atk + s.mag + s.def + s.res; };
+  for (const m of [...c.monsters].sort((a, b) => power(b) - power(a))) if (!seen.has(m.uid)) out.push({ uid: m.uid, frontier: false });
+  return out;
+}
+
+export function autoEquip(c: CompanyState): { company: CompanyState; changes: EquipChange[] } {
+  if (c.raid) throw new Error('Auto-equip is paused while a raid is in progress.');
+  const pinned = new Set(c.monsters.filter(m => m.keepLoadout).map(m => m.uid));
+  const reserved = new Set(c.monsters.filter(m => pinned.has(m.uid)).flatMap(m => Object.values(m.gear)).filter((x): x is string => !!x));
+  const taken = new Set<string>();
+  const gear = new Map<string, Partial<Record<Slot, string>>>();
+  for (const { uid, frontier } of priority(c)) {
+    const monster = c.monsters.find(m => m.uid === uid);
+    if (!monster || pinned.has(uid)) continue;
+    const loadout: Partial<Record<Slot, string>> = {};
+    for (const slot of SLOTS) {
+      let best: string | undefined, bestScore = 0;
+      for (const item of c.inventory) {
+        if (taken.has(item.uid) || reserved.has(item.uid) || gearDef(item.defId).slot !== slot) continue;
+        const score = itemScore(c, monster, item.uid, frontier);
+        if (score > bestScore) { best = item.uid; bestScore = score; }
+      }
+      if (best) { loadout[slot] = best; taken.add(best); }
+    }
+    gear.set(uid, loadout);
+  }
+  const changes: EquipChange[] = [];
+  const monsters = c.monsters.map(m => {
+    const next = gear.get(m.uid);
+    if (!next) return m;
+    for (const slot of SLOTS) if (next[slot] && next[slot] !== m.gear[slot]) changes.push({ uid: m.uid, slot, from: m.gear[slot], to: next[slot]! });
+    return { ...m, gear: next };
+  });
+  return { company: { ...c, monsters }, changes };
+}
