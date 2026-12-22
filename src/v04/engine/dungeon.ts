@@ -1,5 +1,5 @@
 import { createRng } from '../../engine/rng';
-import { addTrapCost, alarmGates, bossSlots, boardSize, incomePerHour, managerCost, managerXpPerHour, offlineCapHours, partiesToClear, roomSlots, soulsPerHour, themeFor, upgradeCost } from './data05';
+import { GEMS_PER_MANAGER_HOUR, addTrapCost, alarmGates, bossSlots, boardSize, incomePerHour, managerCost, managerLevelCost, managerXpPerHour, offlineCapHours, partiesToClear, roomSlots, soulsPerHour, themeFor, upgradeCost } from './data05';
 import { BOSS_GATES, TRAP_IDS, type BossGate, type ThemeId, type TileId, type TrapId } from './types';
 import { CHORD_LENGTH, boardLayout, type BoardLayout } from './board';
 import type { CompanyState } from './company';
@@ -76,6 +76,9 @@ const withoutMonsters = (d: DungeonState, uids: string[]): DungeonState => ({
 });
 const replaceDungeon = (c: CompanyState, d: DungeonState): CompanyState => ({ ...c, dungeons: c.dungeons.map(x => (x.n === d.n ? d : x)) });
 const raidHere = (c: CompanyState, n: number) => c.raid !== null && c.raid.dungeon === n;
+/** v0.6 §14: the raided dungeon can be restaffed between rolls, never while a fight is on. */
+const fightHere = (c: CompanyState, n: number) => raidHere(c, n) && c.raid!.stage === 'battle';
+const FIGHT_LOCK = 'Stations are locked during a fight.';
 
 /** Station monsters at one post. A monster guards one post in one dungeon: it leaves wherever it was. */
 export function station(c: CompanyState, n: number, post: Post, uids: string[]): CompanyState {
@@ -84,7 +87,7 @@ export function station(c: CompanyState, n: number, post: Post, uids: string[]):
   if (uids.length > capacity(target, post, c.rank)) fail(`Only ${capacity(target, post, c.rank)} slot(s) at that post.`);
   const busy = c.raid ? [c.raid.dungeon] : [];
   for (const uid of uids) { const at = postOf(c, uid); if (at && at.n !== n && busy.includes(at.n)) fail('That monster is defending a raid in progress.'); }
-  if (raidHere(c, n)) fail('Stations are locked while a raid is in progress here.');
+  if (fightHere(c, n)) fail(FIGHT_LOCK);
   let next: CompanyState = { ...c, dungeons: c.dungeons.map(d => withoutMonsters(d, uids)) };
   const d = dungeonOf(next, n);
   const placed = post.kind === 'boss' ? { ...d, bosses: { ...d.bosses, [post.gate]: [...uids] } } : { ...d, rooms: { ...d.rooms, [String(post.tile)]: [...uids] } };
@@ -94,7 +97,7 @@ export function station(c: CompanyState, n: number, post: Post, uids: string[]):
 export function unstation(c: CompanyState, uid: string): CompanyState {
   const at = postOf(c, uid);
   if (!at) return c;
-  if (raidHere(c, at.n)) fail('Stations are locked while a raid is in progress here.');
+  if (fightHere(c, at.n)) fail(FIGHT_LOCK);
   return { ...c, dungeons: c.dungeons.map(d => withoutMonsters(d, [uid])) };
 }
 
@@ -126,17 +129,34 @@ export function hireManager(c: CompanyState, n: number, now: number): CompanySta
   if (c.gold < cost) fail(`Not enough gold (${cost} needed).`);
   return replaceDungeon({ ...c, gold: c.gold - cost }, { ...d, manager: { level: 1 }, lastClaim: now });
 }
-export interface Income { hours: number; gold: number; souls: number; xp: number }
+/**
+ * What a claim would bank. `gems` is the whole gems Collect banks now (including the company's carried `gemDust`);
+ * `gemDust` is the fractional gems this dungeon earned in the period (0.125 per hour).
+ */
+export interface Income { hours: number; gold: number; souls: number; xp: number; gems: number; gemDust: number }
+
+/** v0.6 §16: raise a managed dungeon's supervisor one level (gold). Unclaimed income is paid at the new rate. */
+export function levelUpManager(c: CompanyState, n: number): CompanyState {
+  const d = dungeonOf(c, n);
+  if (!d.manager) fail('Hire a manager for this dungeon first.');
+  const cost = managerLevelCost(n, d.manager!.level);
+  if (!Number.isFinite(cost) || c.gold < cost) fail(`Not enough gold (${cost} needed).`);
+  return replaceDungeon({ ...c, gold: c.gold - cost }, { ...d, manager: { ...d.manager!, level: d.manager!.level + 1 } });
+}
 /** What a managed dungeon has earned since the last claim, capped; clock skew (now before lastClaim) earns nothing. */
 export function pendingIncome(c: CompanyState, d: DungeonState, now: number): Income {
-  if (!d.manager || !Number.isFinite(now)) return { hours: 0, gold: 0, souls: 0, xp: 0 };
+  if (!d.manager || !Number.isFinite(now)) return { hours: 0, gold: 0, souls: 0, xp: 0, gems: 0, gemDust: 0 };
   const hours = Math.min(offlineCapHours(c.rank), Math.max(0, (now - d.lastClaim) / 3_600_000));
   const staff = stationedIn(d).filter(uid => c.monsters.some(m => m.uid === uid)).length;
+  const level = d.manager.level ?? 1;
+  const gemDust = GEMS_PER_MANAGER_HOUR * hours;
   return {
     hours,
-    gold: Math.floor(incomePerHour(d.n, totalLevels(d), staff, d.tiles.filter(t => t.kind === 'minion_room' || t.kind === 'trap').length) * hours),
-    souls: Math.floor(soulsPerHour(d.n) * hours),
+    gold: Math.floor(incomePerHour(d.n, totalLevels(d), staff, d.tiles.filter(t => t.kind === 'minion_room' || t.kind === 'trap').length, level) * hours),
+    souls: Math.floor(soulsPerHour(d.n, level) * hours),
     xp: Math.floor(managerXpPerHour(d.n) * hours),
+    gems: Math.floor((c.gemDust ?? 0) + gemDust + 1e-9),
+    gemDust,
   };
 }
 /** Bank a managed dungeon's earnings; XP goes to the monsters stationed there. */
@@ -145,14 +165,16 @@ export function claimIncome(c: CompanyState, n: number, now: number, addXp: (c: 
   const income = pendingIncome(c, d, now);
   const stamped = replaceDungeon(c, { ...d, lastClaim: Number.isFinite(now) ? Math.max(now, 0) : d.lastClaim });
   if (!income.hours) return stamped;
-  return addXp({ ...stamped, gold: stamped.gold + income.gold, souls: stamped.souls + income.souls }, stationedIn(d), income.xp);
+  const dust = (c.gemDust ?? 0) + income.gemDust;
+  const gems = Math.floor(dust + 1e-9);
+  return addXp({ ...stamped, gold: stamped.gold + income.gold, souls: stamped.souls + income.souls, gems: (c.gems ?? 0) + gems, gemDust: Math.max(0, dust - gems) }, stationedIn(d), income.xp);
 }
 
 /** Put a new hire at the first open post of the newest dungeon (boss rooms first, then minion rooms). */
 export function autoStation(c: CompanyState, uid: string): CompanyState {
   if (postOf(c, uid)) return c;
   const d = c.dungeons[c.dungeons.length - 1];
-  if (!d || raidHere(c, d.n)) return c;
+  if (!d || fightHere(c, d.n)) return c;
   const posts: Post[] = [
     { kind: 'boss', gate: 'final' }, { kind: 'boss', gate: 'mid' }, { kind: 'boss', gate: 'mini' },
     ...Object.keys(d.rooms).map(k => ({ kind: 'room' as const, tile: Number(k) })).sort((a, b) => a.tile - b.tile),

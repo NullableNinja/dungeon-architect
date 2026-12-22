@@ -1,10 +1,12 @@
 import { RARITY_MULT, UNLOCKS } from './data';
 import { CONTENT, gearDef } from './content';
-import { attributeCost, canPromote, gearLevelCost, hireCost, rankCap, soulCost } from './economy';
-import { addXp, buySoulLevel, buyAttribute, equip, hire, levelItem, mergeCandidates, mergeItems, promote } from './actions';
+import { attributeCost, canPromote, hireCost, rankCap, soulCost } from './economy';
+import { addXp, buySoulLevel, buyAttribute, equip, hire, levelItem, levelItemCost, promote } from './actions';
 import { newCompany, type CompanyState } from './company';
-import { capacity, claimIncome, dungeonOf, hireManager, station, stationedIn, upgradeTile, type Post } from './dungeon';
-import { managerCost, upgradeCost } from './data05';
+import { capacity, claimIncome, dungeonOf, hireManager, levelUpManager, station, stationedIn, totalLevels, upgradeTile, type Post } from './dungeon';
+import { incomePerHour, managerCost, managerLevelCost, upgradeCost } from './data05';
+import { autoMerge, salvageItem } from './forge';
+import { chestPrice, openChest } from './treasury';
 import { chooseBuild, chooseMemo, choosePath, isSkillOffer, pickOffer, resolveRaidBattle, rollDie, startRaid } from './raid';
 import { monsterStats } from './stats';
 import { CORES, SLOTS, type SubId } from './types';
@@ -35,6 +37,15 @@ export function arrange(c: CompanyState, n: number): CompanyState {
 /** A sensible-but-simple player's spending between raids. */
 export function spend(c: CompanyState, n: number, now: number): CompanyState {
   for (const d of c.dungeons) if (d.cleared && !d.manager && c.gold >= managerCost(d.n) * 1.5) c = hireManager(c, d.n, now);
+  // Supervisor levels that pay for themselves within ~2 hours of that dungeon's income.
+  for (const x of c.dungeons) for (let guard = 0; guard < 100; guard++) {
+    const m = dungeonOf(c, x.n);
+    if (!m.manager) break;
+    const staff = stationedIn(m).length, tiles = m.tiles.filter(t => t.kind === 'minion_room' || t.kind === 'trap').length;
+    const cost = managerLevelCost(m.n, m.manager.level);
+    if (cost > 2 * incomePerHour(m.n, totalLevels(m), staff, tiles, m.manager.level) || c.gold < cost) break;
+    c = levelUpManager(c, m.n);
+  }
   const d = () => dungeonOf(c, n);
   const posts = () => capacity(d(), { kind: 'boss', gate: 'final' }, c.rank) + capacity(d(), { kind: 'boss', gate: 'mid' }, c.rank) + capacity(d(), { kind: 'boss', gate: 'mini' }, c.rank) + Object.keys(d().rooms).length;
   for (let guard = 0; guard < 5000; guard++) {
@@ -48,7 +59,10 @@ export function spend(c: CompanyState, n: number, now: number): CompanyState {
     let gearPick: { uid: string; cost: number } | null = null;
     if (c.rank >= UNLOCKS.blacksmith) for (const m of c.monsters) for (const slot of SLOTS) {
       const item = m.gear[slot] && c.inventory.find(i => i.uid === m.gear[slot]);
-      if (item && item.level < 100) { const cost = gearLevelCost(item.level, item.rarity); if (!gearPick || cost < gearPick.cost) gearPick = { uid: item.uid, cost }; }
+      if (item && item.level < 100) {
+        const price = levelItemCost(item);
+        if (price.bones <= c.bones && (!gearPick || price.gold < gearPick.cost)) gearPick = { uid: item.uid, cost: price.gold };
+      }
     }
     const tiles = d().tiles.map((t, i) => ({ t, i })).filter(({ t }) => t.kind === 'minion_room' || t.kind === 'trap');
     const tilePick = tiles.map(({ t, i }) => ({ i, cost: upgradeCost(t.kind as 'minion_room' | 'trap', t.level, n) })).sort((a, b) => a.cost - b.cost)[0];
@@ -68,9 +82,14 @@ export function spend(c: CompanyState, n: number, now: number): CompanyState {
     }
     break;
   }
-  if (c.rank >= UNLOCKS.blacksmith) for (let guard = 0; guard < 200; guard++) {
-    const target = c.inventory.find(i => mergeCandidates(c, i.uid).length === 2 && !(i.rarity === 'mythic' && c.rank < UNLOCKS.absurdMerge) && i.rarity !== 'absurd');
-    if (!target) break; c = mergeItems(c, target.uid);
+  // Treasury: a Rare Chest whenever 40+ gems are banked.
+  for (let guard = 0; guard < 50 && c.gems >= chestPrice(c, 'rare'); guard++) c = openChest(c, 'rare').company;
+  if (c.rank >= UNLOCKS.blacksmith) {
+    c = autoMerge(c).company;
+    // Salvage spare commons for bones once the stockroom passes 60 items.
+    const worn = new Set(c.monsters.flatMap(m => Object.values(m.gear)));
+    const spare = c.inventory.filter(i => i.rarity === 'common' && !i.locked && !worn.has(i.uid)).sort((a, b) => a.level - b.level);
+    for (const item of spare) { if (c.inventory.length <= 60) break; c = salvageItem(c, item.uid); }
   }
   const score = (uid: string) => { const i = c.inventory.find(x => x.uid === uid)!; return RARITY_MULT[i.rarity] * (1 + 0.1 * (i.level - 1)); };
   const used = new Set<string>();

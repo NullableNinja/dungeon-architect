@@ -3,7 +3,7 @@ import { CONTENT } from './content';
 import { CONTENT05 } from './content05';
 import { autoStation, capacity, newDungeon, type DungeonState, type Post } from './dungeon';
 import { drawOffer, isSkillOffer, offerSkill } from './raid';
-import { BOSS_GATES, SKILL_IDS, type MonsterInstance } from './types';
+import { BOSS_GATES, SKILL_IDS, SUBS, type MonsterInstance } from './types';
 import { rollIdentity } from './names';
 import { tavernOffers } from './actions';
 
@@ -47,6 +47,7 @@ export function migrateV1(old: V1Company): CompanyState {
     nextUid: old.nextUid ?? old.monsters.length + old.inventory.length + 1,
     counters: { raids: old.counters?.shifts ?? 0, raidsWon: 0, raidsLost: 0, kills: old.counters?.kills ?? 0, promotions: old.counters?.promotions ?? 0, laps: 0 },
     dungeons: [first], raid: null, lastOutcome: null, prefs: { autoEquip: true },
+    bones: 0, gems: 0, gemDust: 0, chestPity: 0, chestsOpened: 0, seen: [],
   };
   for (const uid of [...lineup, ...old.monsters.map(m => m.uid).filter(uid => !lineup.includes(uid))]) c = autoStation(c, uid);
   return repair(c);
@@ -82,7 +83,19 @@ export function repair(c: CompanyState): CompanyState {
     if (raid.stage === 'fork' && !raid.fork?.options?.length) raid = { ...raid, stage: 'roll', fork: null };
   }
   const tavern = { ...c.tavern, offers: tavernOffers(c) };
-  return { ...c, dungeons, monsters, raid, tavern, lastOutcome: c.lastOutcome ?? null, prefs: { autoEquip: c.prefs?.autoEquip ?? true } };
+  const count = (n: unknown) => (finite(n) ? (n as number) : 0);
+  // v0.6 Forge: drop malformed affixes and reforge counters rather than the item.
+  const inventory = c.inventory.map(i => {
+    const { affix, reforges, ...rest } = i;
+    const okAffix = affix && (SUBS as readonly string[]).includes(affix.stat) && finite(affix.value);
+    return { ...rest, ...(okAffix ? { affix: { stat: affix.stat, value: affix.value } } : {}), ...(finite(reforges) && Number.isInteger(reforges) ? { reforges } : {}) };
+  });
+  return {
+    ...c, dungeons, monsters, inventory, raid, tavern, lastOutcome: c.lastOutcome ?? null, prefs: { autoEquip: c.prefs?.autoEquip ?? true },
+    bones: count(c.bones), gems: Math.floor(count(c.gems)), gemDust: Math.min(0.999999, count(c.gemDust)),
+    chestPity: Math.floor(count(c.chestPity)), chestsOpened: Math.floor(count(c.chestsOpened)),
+    seen: Array.isArray(c.seen) ? [...new Set(c.seen.filter((x): x is string => typeof x === 'string'))] : [],
+  };
 }
 
 export function loadSave(storage: Pick<Storage, 'getItem'>): { status: 'empty' } | { status: 'ok'; company: CompanyState } | { status: 'error'; message: string } {

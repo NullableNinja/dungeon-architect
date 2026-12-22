@@ -15,6 +15,7 @@ import { CONTENT } from '../engine/content';
 import { ROLE_NAMES } from './describe';
 import { statLine } from './BlacksmithScreen';
 import type { Act } from './act';
+import { autoEquip } from '../engine/equip';
 
 function where(company: CompanyState, uid: string): string {
   const at = postOf(company, uid);
@@ -49,12 +50,17 @@ export function CrewScreen({ company, act, onNotice = () => {} }: { company: Com
   const score = (uid: string) => { const i = company.inventory.find(x => x.uid === uid)!; return RARITY_MULT[i.rarity] * (1 + 0.1 * (i.level - 1)); };
   const order = [...company.monsters].sort((a, b) => (postOf(company, a.uid) ? 0 : 1) - (postOf(company, b.uid) ? 0 : 1) || b.level - a.level);
   return <div className="v4-screen v4-crew">
-    <h3 className="v4-section-title">Monsters <small>{company.monsters.length} on payroll · station them from a dungeon’s Stations screen</small></h3>
+    <div className="v6-crew-tools">
+      <button type="button" className="v4-primary" disabled={!!company.raid} onClick={() => { let n = 0; try { n = autoEquip(company).changes.length; } catch { /* paused */ } act(c => autoEquip(c).company, 'level'); onNotice(n ? `Auto-equip: ${n} upgrade${n === 1 ? '' : 's'} issued.` : 'Everyone already has their best gear.'); }}>{company.raid ? 'Auto-equip paused during a raid' : 'Auto-equip best gear'}</button>
+      <label className="v4-toggle"><input type="checkbox" checked={company.prefs.autoEquip} onChange={e => { const on = e.target.checked; act(c => ({ ...c, prefs: { ...c.prefs, autoEquip: on } })); }} /> Auto-equip after each raid</label>
+    </div>
+    <h3 className="v4-section-title">Personnel <small>{company.monsters.length} on payroll · station them by tapping rooms on Home</small></h3>
     <div className="v4-monster-list">{order.map(m => <MonsterCard key={m.uid} company={company} monster={m} selected={selected === m.uid} onSelect={() => { setSelected(selected === m.uid ? null : m.uid); setPicking(null); }} />)}</div>
     {monster && <section className="v4-monster-detail">
       <p className="v4-muted">{monsterText(monster.type).description}</p>
       <div className="v4-detail-actions">
-        <button type="button" className="v4-secondary" disabled={!posted || (company.raid?.dungeon === posted.n)} onClick={() => act(c => unstation(c, monster.uid), 'tap')}>Send to break room</button>
+        <button type="button" className="v4-secondary" disabled={!posted || (company.raid?.dungeon === posted.n && company.raid.stage === 'battle')} onClick={() => act(c => unstation(c, monster.uid), 'tap')}>Send to break room</button>
+        <label className="v4-toggle"><input type="checkbox" checked={!!monster.keepLoadout} onChange={e => { const on = e.target.checked; act(c => ({ ...c, monsters: c.monsters.map(m => (m.uid === monster.uid ? { ...m, keepLoadout: on } : m)) })); }} /> Keep my loadout (auto-equip skips this monster)</label>
       </div>
       <div className="v4-gear-slots">{SLOTS.map(slot => {
         const uid = monster.gear[slot]; const item = uid && company.inventory.find(i => i.uid === uid);

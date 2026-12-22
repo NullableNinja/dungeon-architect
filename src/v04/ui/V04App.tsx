@@ -10,7 +10,11 @@ import { StaffCameo } from './StaffCameo';
 
 import { monsterText } from '../engine/content';
 import { DungeonsScreen } from './DungeonsScreen';
-import { Drawer } from './paper';
+import { HelpButton, Explainer } from './help/Help';
+import { explainerDue, nextExplainer } from './help/seen';
+import { CHESTS, chestPrice } from '../engine/treasury';
+import type { PageId } from './help/handbook';
+const HELP_TOPIC: Record<'home' | 'crew' | 'gear' | 'hire' | 'company', PageId> = { home: 'raids', crew: 'crew', gear: 'blacksmith', hire: 'tavern', company: 'promotion' };
 import { useBack } from './nav';
 import { autoEquip } from '../engine/equip';
 import { pendingIncome, stationedIn } from '../engine/dungeon';
@@ -25,7 +29,8 @@ function TabBack({ active, onBack }: { active: boolean; onBack: () => void }) { 
 import type { Act } from './act';
 import { CrewScreen } from './CrewScreen';
 import { CompanyScreen } from './CompanyScreen';
-import { BlacksmithScreen } from './BlacksmithScreen';
+import { GearScreen } from './GearScreen';
+import './gear.css';
 import { TavernScreen } from './TavernScreen';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
 
@@ -66,7 +71,6 @@ export function V04App() {
   // A NEW raid (new seed) opens raid mode; returning to HQ mid-raid stays in HQ until Return.
   const lastRaid = useRef<string | undefined>(undefined);
   useEffect(() => { const seed = company.raid?.seed; if (seed && seed !== lastRaid.current) setRaidOpen(true); lastRaid.current = seed; }, [company.raid?.seed]);
-  const [helpOpen, setHelpOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [ceremony, setCeremony] = useState<number | null>(null);
   const [levelUps, setLevelUps] = useState<{ key: string; uid: string; level: number }[]>([]);
@@ -126,8 +130,10 @@ export function V04App() {
       <div className="v4-wallet">
         <span aria-label={`Gold ${company.gold}`}><UiIcon name="gold" />{abbreviate(company.gold)}</span>
         <span aria-label={`Souls ${company.souls}`}><UiIcon name="soul" />{abbreviate(company.souls)}</span>
+        <span aria-label={`Bones ${company.bones}`} className="v6-wallet-extra"><i className="g6-glyph g6-bone" aria-hidden="true" />{abbreviate(company.bones)}</span>
+        <span aria-label={`Gems ${company.gems}`} className="v6-wallet-extra"><i className="g6-glyph g6-gem" aria-hidden="true" />{abbreviate(company.gems)}</span>
       </div>
-      <button type="button" className="v4-icon-button" aria-label="Help" onClick={() => setHelpOpen(true)}>?</button>
+      <HelpButton topic={HELP_TOPIC[tab]} className="v4-icon-button" />
       <button type="button" className="v4-icon-button" aria-label="Settings" onClick={() => setSettingsOpen(true)}>⚙</button>
     </header>
     <div className="v4-content">
@@ -136,7 +142,7 @@ export function V04App() {
       {tab === 'home' && dungeons}
       {tab === 'crew' && <CrewScreen company={company} act={act} onNotice={setToast} />}
       {tab === 'company' && <CompanyScreen company={company} act={act} />}
-      {tab === 'gear' && <BlacksmithScreen company={company} act={act} />}
+      {tab === 'gear' && <GearScreen company={company} act={act} onNotice={setToast} />}
       {tab === 'hire' && <TavernScreen company={company} act={act} />}
     </div>
     <nav className="v4-tabs" aria-label="Main">
@@ -145,7 +151,8 @@ export function V04App() {
       </button>)}
     </nav>
     <TabBack active={tab !== 'home'} onBack={() => setTab('home')} />
-    <Drawer open={helpOpen} onClose={() => setHelpOpen(false)} title="Employee Handbook"><p className="v4-muted">The Employee Handbook is being printed. Every screen will get its own page.</p></Drawer>
+    {tab === 'company' && <Explainer id="soul_tuning" company={company} act={act} when={explainerDue(company, 'soul_tuning')} />}
+    {tab === 'gear' && (() => { const id = nextExplainer(company, ['blacksmith', 'treasury'], { chestAffordable: CHESTS.some(ch => (ch.currency === 'gold' ? company.gold : company.gems) >= chestPrice(company, ch.id)) }); return id ? <Explainer id={id} company={company} act={act} /> : null; })()}
     {toast && <div className="v4-toast" role="status">{toast}</div>}
     {levelUps.length > 0 && <div className="v5-levelups" aria-live="polite">{levelUps.map(l => {
       const m = company.monsters.find(x => x.uid === l.uid);

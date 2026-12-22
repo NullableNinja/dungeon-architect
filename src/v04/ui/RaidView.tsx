@@ -10,6 +10,12 @@ import { abandonRaid, chooseBuild, chooseMemo, choosePath, heroesAlive, isSkillO
 import { SKILL_MAX_LEVEL } from '../engine/skills';
 import type { BossGate, SkillId } from '../engine/types';
 import { BattleView } from './BattleView';
+import { Drawer, Sheet, Stamp } from './paper';
+import { Coach } from './help/Coach';
+import { Explainer, HelpButton } from './help/Help';
+import { explainerDue } from './help/seen';
+import { FloorPlan } from './FloorPlan';
+import { ManageDrawer, type ManageTarget } from './ManageDrawer';
 import { UiIcon } from './art';
 import { StaffCameo } from './StaffCameo';
 
@@ -60,6 +66,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   const [phase, setPhase] = useState<Phase>({ kind: 'settled' });
   const [popup, setPopup] = useState<{ key: string; text: string; kind: string } | null>(null);
   const [showIntro, setShowIntro] = useState(r.turn === 0);
+  const [manage, setManage] = useState<ManageTarget | null>(null);
   const lastEntry = useRef(entryKey(r.log.at(-1)));
   const diceTurn = useRef(r.turn);
   const settled = phase.kind === 'settled';
@@ -144,7 +151,9 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     <div className="v5-board-wrap">
       <p className="v5-here"><b>Here</b> {here ? (here.kind === 'trap' ? trapText(here.trap ?? 'spikes').name : tileText(here.kind).name) : '—'}
         <span><b>Ahead</b> {nextGate !== null ? `${CONTENT05.board.bosses[(['mini', 'mid', 'final'] as const)[r.gatesDone]!]} in ${Math.max(0, nextGate - r.turn)} turn${nextGate - r.turn === 1 ? '' : 's'}` : 'The Dungeon Heart'}</span></p>
-      <Board company={company} r={r} shown={shown} reach={reach} forkOptions={forkOptions} onChoose={goTo} hopping={phase.kind === 'hop'} />
+      <FloorPlan company={company} d={d} token={{ at: shown, look: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).look, classId: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).classId, count: heroesAlive(r).length, hopping: phase.kind === 'hop' }}
+        reach={reach} forkOptions={forkOptions} onChoose={goTo} monsterHp={r.monsterHp} gatesDone={r.gatesDone}
+        onTile={settled && (r.stage === 'roll' || r.stage === 'fork') ? setManage : undefined} onBossRoom={settled && (r.stage === 'roll' || r.stage === 'fork') ? g => setManage({ gate: g }) : undefined} />
       {phase.kind === 'dice' && <div className="v5-dice-stage" aria-live="polite"><Die value={phase.value} rolling big /><b key={phase.value} className="v5-dice-result">{phase.value}</b></div>}
       {forkOptions.length > 0 && <div className="v5-fork-bar" role="group" aria-label="Choose a corridor">
         <small>The corridor forks — herd them:</small>
@@ -155,9 +164,12 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
         })}
       </div>}
     </div>
-    {popup && <div key={popup.key} className={`v5-landing v5-landing-${popup.kind}`} role="status">{popup.text}</div>}
+    <p key={popup?.key ?? 'idle'} className={`v6-ticker ${popup ? 'fresh' : ''} v6-ticker-${popup?.kind ?? r.log.at(-1)?.kind ?? 'start'}`} role="status" aria-live="polite">{r.log.at(-1)?.text ?? r.info.intro}</p>
+    <Coach company={company} act={act} />
+    <Explainer id="forks" company={company} act={act} when={explainerDue(company, 'forks')} />
+    <Explainer id="cards" company={company} act={act} when={explainerDue(company, 'cards')} />
     <div className="v5-autopilot" role="group" aria-label="Autopilot">
-      <small>Autopilot</small>
+      <small>Autopilot <HelpButton topic="autopilot" /></small>
       {AUTOPILOT.map(a => <button key={a.id} type="button" aria-pressed={autopilot === a.id} onClick={() => onAutopilot(a.id)}>{a.label}</button>)}
       <p>{AUTOPILOT.find(a => a.id === autopilot)!.hint}</p>
     </div>
@@ -178,6 +190,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
         <button type="button" className="v4-secondary" onClick={resolve}>Skip ›</button>
       </div>
     </div>}
+    <ManageDrawer company={company} act={act} n={r.dungeon} target={manage} onClose={() => setManage(null)} />
     {settled && r.stage === 'pick' && level < 3 && <PickOverlay r={r} act={act} />}
     {settled && r.stage === 'build' && level < 3 && <BuildOverlay company={company} r={r} act={act} />}
     {settled && r.stage === 'memo' && level < 3 && <MemoOverlay r={r} act={act} />}
@@ -192,8 +205,18 @@ function Die({ value, rolling, big = false }: { value: number; rolling: boolean;
 }
 
 function PartyPanel({ r }: { r: RaidState }) {
-  return <section className="v5-party" aria-label="Raiding party">
-    <div className="v5-party-name"><b>{r.info.name}</b><small>{r.info.goal}</small></div>
+  const [open, setOpen] = useState(false);
+  return <section className="v5-party v6-party" aria-label="Raiding party">
+    <button type="button" className="v5-party-name v6-party-open" onClick={() => setOpen(true)}><b>{r.info.name}</b><small>Party file ›</small></button>
+    <Drawer open={open} onClose={() => setOpen(false)} title={r.info.name}>
+      <p><b>Purpose of visit:</b> {r.info.goal}</p>
+      {r.heroes.map(h => <div key={h.id} className={`v6-hero-row ${h.hp <= 0 ? 'down' : ''}`}>
+        <span className="v5-portrait"><CharacterSprite look={h.look} classId={h.classId} pose="idle" /></span>
+        <span><b>{h.name}</b><small>Lv {h.level} {CONTENT.adventurers.classes.find(c => c.id === h.classId)?.name ?? h.classId} · {h.hp <= 0 ? 'down (soul collected)' : `${Math.round(h.hp)}/${h.maxHp} HP`}</small>
+          <small>Carrying {h.gear.length} item{h.gear.length === 1 ? '' : 's'}{h.pending.length ? ` · arriving with ${h.pending.join(', ')}` : ''}</small></span>
+      </div>)}
+      <p className="v4-muted">Loot sack: {abbreviate(r.sack)} gold. Win and you take it back with 50% interest. Every hero you down drops everything they carry.</p>
+    </Drawer>
     <div className="v5-party-heroes">
       {r.heroes.map(h => <div key={h.id} className={`v5-hero-chip ${h.hp <= 0 ? 'down' : ''}`}>
         <div className="v5-hero-portrait"><CharacterSprite look={h.look} classId={h.classId} pose="idle" />{h.hp <= 0 && <span className="v5-soul small" aria-label="Soul collected"><UiIcon name="soul" /></span>}</div>
@@ -224,83 +247,20 @@ function AlarmMeter({ r, gates }: { r: RaidState; gates: [number, number, number
   </div>;
 }
 
-function Board({ company, r, shown, reach, forkOptions, onChoose, hopping }: { company: CompanyState; r: RaidState; shown: number; reach: Map<number, number>; forkOptions: number[]; onChoose: (n: number) => void; hopping: boolean }) {
-  const d = dungeonOf(company, r.dungeon);
-  const layout = layoutOf(d);
-  const viewport = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState({ w: 360, h: 420 });
-  useLayoutEffect(() => {
-    const el = viewport.current; if (!el) return;
-    const measure = () => setView({ w: el.clientWidth, h: el.clientHeight });
-    measure();
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
-    ro?.observe(el);
-    return () => ro?.disconnect();
-  }, []);
-  const W = Math.max(280, view.w), H = W * BOARD_ASPECT;
-  const at = (i: number) => { const p = layout.pos[i] ?? layout.pos[0]!; return { x: p.x * W, y: p.y * W }; };
-  const token = at(shown);
-  // Camera: follow the party down the floor plan, clamped to the room.
-  const camY = Math.min(0, Math.max(view.h - H, view.h / 2 - token.y));
-  const lead = r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!;
-  const bg = boardBackgroundUrl(d.theme as never);
-  // Boss rooms drawn inside the floor plan, between the corridors.
-  const ys = layout.chords.map(c => c.y * W).sort((a, b) => a - b);
-  const bands = ys.length === 2 ? [[0.11 * W, ys[0]!], [ys[0]!, ys[1]!], [ys[1]!, H - 0.11 * W]] : [[0, H / 3], [H / 3, (2 * H) / 3], [(2 * H) / 3, H]];
-  const rooms: { gate: BossGate; band: number[] }[] = [{ gate: 'final', band: bands[0]! }, { gate: 'mid', band: bands[1]! }, { gate: 'mini', band: bands[2]! }];
-  const gateIndex: Record<BossGate, number> = { mini: 0, mid: 1, final: 2 };
-  return <div className="v5-board-viewport" ref={viewport}>
-    <div className="v5-board v5-plan" style={{ width: W, height: H, transform: `translateY(${camY}px)` } as CSSProperties}>
-      {bg ? <img className="v5-plan-bg" src={bg} alt="" aria-hidden="true" draggable={false} /> : <div className="v5-plan-bg v5-plan-fallback" />}
-      {rooms.map(({ gate, band }) => {
-        const staff = d.bosses[gate].length;
-        const done = r.gatesDone > gateIndex[gate], next = r.gatesDone === gateIndex[gate];
-        const url = bossBackgroundUrl(gate);
-        return <div key={gate} className={`v5-plan-room ${done ? 'done' : ''} ${next ? 'next' : ''}`} style={{ left: W * 0.25, width: W * 0.5, top: (band[0]! + band[1]!) / 2 - W * 0.13, height: W * 0.26 }}>
-          {url && <img src={url} alt="" aria-hidden="true" draggable={false} />}
-          <span><b>{CONTENT05.board.bosses[gate]}</b><small>{GATE_LABEL[gate]} · {staff} on duty{done ? ' · cleared' : next ? ' · next' : ''}</small></span>
-        </div>;
-      })}
-      <svg className="v5-plan-paths" width={W} height={H} aria-hidden="true">
-        {layout.links.flatMap((next, i) => next.map(j => { const a = at(i), b = at(j); return <line key={`${i}-${j}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={layout.chords.some(c => c.nodes.includes(j) || c.nodes.includes(i)) ? 'shortcut' : ''} />; }))}
-      </svg>
-      {d.tiles.map((tile, i) => {
-        const p = at(i);
-        const staff = tile.kind === 'minion_room' ? (d.rooms[String(i)] ?? []) : [];
-        const alive = staff.filter(uid => (r.monsterHp[uid] ?? 1) > 0).length;
-        const step = reach.get(i);
-        const fork = forkOptions.includes(i);
-        const label = tile.kind === 'trap' ? trapText(tile.trap ?? 'spikes').name : tileText(tile.kind).name;
-        const Tag = fork ? 'button' : 'div';
-        return <Tag key={i} {...(fork ? { type: 'button' as const, onClick: () => onChoose(i), 'aria-label': `Send them this way: ${label}` } : { title: label })}
-          className={`v5-node v5-tile-${tile.kind} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${i === shown ? 'here' : ''}`}
-          style={{ left: p.x - NODE / 2, top: p.y - NODE / 2, width: NODE, height: NODE }}>
-          {tile.kind === 'trap' ? <TrapIcon trap={tile.trap ?? 'spikes'} /> : <BoardTileIcon id={tile.kind} />}
-          {(tile.kind === 'trap' || tile.kind === 'minion_room') && tile.level > 1 && <span className="v5-tile-level">{tile.level}</span>}
-          {tile.kind === 'minion_room' && <span className={`v5-tile-staff ${staff.length && !alive ? 'empty' : ''}`}>{alive}/{staff.length}</span>}
-          {step && <span className="v5-tile-step">{step}</span>}
-        </Tag>;
-      })}
-      <div className={`v5-token ${hopping ? 'hop' : ''}`} style={{ transform: `translate(${token.x - 29}px, ${token.y - 46}px)` }}>
-        <CharacterSprite look={lead.look} classId={lead.classId} pose="idle" />
-        <span className="v5-token-count">{heroesAlive(r).length}</span>
-      </div>
-    </div>
-  </div>;
-}
-
 function PartyIntro({ r, onGo }: { r: RaidState; onGo: () => void }) {
-  return <div className="v5-overlay v5-intro" role="dialog" aria-label="A raiding party arrives">
-    <small>{r.info.champion ? 'Champion party' : r.info.story ? 'Story party' : 'Raiding party'}</small>
-    <h2>{r.info.name}</h2>
-    <p className="v5-intro-goal">{r.info.goal}</p>
-    <div className="v5-intro-heroes">
-      {r.heroes.map((h, i) => <figure key={h.id} style={{ animationDelay: `${i * 120}ms` }}>
-        <CharacterSprite look={h.look} classId={h.classId} pose="action" />
-        <figcaption><b>{h.name}</b><small>Lv {h.level} {CONTENT.adventurers.classes.find(c => c.id === h.classId)?.name ?? h.classId}</small><q>{h.line}</q></figcaption>
-      </figure>)}
-    </div>
-    <blockquote>{r.info.intro}</blockquote>
+  const threat = r.info.champion ? 'Extreme' : r.heroes.length >= 4 ? 'High' : r.heroes.length >= 2 ? 'Moderate' : 'Unusual';
+  return <div className="v5-overlay v5-intro" role="dialog" aria-label="Incident report: a raiding party arrives">
+    <Sheet kind="report" title="Incident Report" stamp={<Stamp text={r.info.champion ? 'Priority' : 'Filed'} tone={r.info.champion ? 'void' : 'pending'} />}
+      meta={[['Case', `DA-${r.dungeon}-${r.raidNo}`], ['Filed by', 'Front Desk'], ['Party', r.info.name], ['Threat', threat]]}>
+      <p><b>Purpose of visit:</b> {r.info.goal}</p>
+      <div className="v5-intro-heroes">
+        {r.heroes.map((h, i) => <figure key={h.id} style={{ animationDelay: `${i * 120}ms` }}>
+          <CharacterSprite look={h.look} classId={h.classId} pose="action" />
+          <figcaption><b>{h.name}</b><small>Lv {h.level} {CONTENT.adventurers.classes.find(c => c.id === h.classId)?.name ?? h.classId}</small><q>{h.line}</q></figcaption>
+        </figure>)}
+      </div>
+      <blockquote>“{r.info.intro}”</blockquote>
+    </Sheet>
     <button type="button" className="v4-primary v4-big" onClick={onGo}>Open the doors</button>
   </div>;
 }

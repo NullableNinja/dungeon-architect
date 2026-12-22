@@ -1,0 +1,85 @@
+import { createRng } from '../../engine/rng';
+import { DROP_RARITY_WEIGHTS } from './data';
+import { RAID, heroLevel } from './data05';
+import { dropPool } from './heroes';
+import { grantItem } from './actions';
+import { rollAffix } from './forge';
+import type { CompanyState } from './company';
+import { RARITY_IDS, type ItemInstance, type Rarity } from './types';
+
+/**
+ * v0.6 Treasury (design §17.2): gear chests bought with gold or gems. Each chest is seeded by the company seed and
+ * `chestsOpened`, so opening the same chest after a reload gives the same items.
+ */
+export type ChestId = 'supply' | 'rare' | 'legendary';
+export interface ChestDef {
+  id: ChestId; name: string; items: number; currency: 'gold' | 'gems';
+  /** Multiplier on the non-common rarity weights. */
+  boost: number;
+  /** At least one item of this rarity or better. */
+  guarantee: Rarity | null;
+  /** Pity: a legendary-or-better item at the latest on this many chests since the last one (legendary chest only). */
+  pity: number | null;
+}
+export const CHESTS: ChestDef[] = [
+  { id: 'supply', name: 'Supply Crate', items: 2, currency: 'gold', boost: 1, guarantee: null, pity: null },
+  { id: 'rare', name: 'Rare Chest', items: 3, currency: 'gems', boost: 3, guarantee: 'rare', pity: null },
+  { id: 'legendary', name: 'Legendary Chest', items: 4, currency: 'gems', boost: 6, guarantee: 'epic', pity: 10 },
+];
+const GEM_PRICES: Record<Exclude<ChestId, 'supply'>, number> = { rare: 40, legendary: 120 };
+
+const fail = (message: string): never => { throw new Error(message); };
+const chestDef = (id: ChestId): ChestDef => CHESTS.find(x => x.id === id) ?? fail('Unknown chest.');
+/** The frontier: the newest dungeon opened. Chest prices and loot follow it. */
+export const chestFrontier = (c: CompanyState) => c.dungeons.reduce((n, d) => Math.max(n, d.n), 1);
+/** Item level of chest gear: the same as hero drops on the frontier's first raid. */
+export const chestItemLevel = (c: CompanyState) => Math.max(1, Math.round(heroLevel(chestFrontier(c), 1) / 2));
+
+/** Price in the chest's currency (gold for the Supply Crate, gems otherwise). */
+export function chestPrice(c: CompanyState, id: ChestId): number {
+  if (id === 'supply') return Math.round(400 * RAID.potDungeonGrowth ** (chestFrontier(c) - 1));
+  chestDef(id);
+  return GEM_PRICES[id];
+}
+
+const rank = (r: Rarity) => RARITY_IDS.indexOf(r);
+function drawRarity(rng: { nextFloat(): number }, boost: number, atLeast: Rarity = 'common'): Rarity {
+  const weights = RARITY_IDS.map(r => (rank(r) < rank(atLeast) ? 0 : DROP_RARITY_WEIGHTS[r] * (r === 'common' ? 1 : boost)));
+  let roll = rng.nextFloat() * weights.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < weights.length; i++) { if (weights[i]! <= 0) continue; roll -= weights[i]!; if (roll < 0) return RARITY_IDS[i]!; }
+  for (let i = weights.length - 1; i >= 0; i--) if (weights[i]! > 0) return RARITY_IDS[i]!;
+  return atLeast;
+}
+function drawItem(rng: { nextFloat(): number }, pool: { id: string; weight: number }[]): string {
+  let roll = rng.nextFloat() * pool.reduce((t, p) => t + p.weight, 0);
+  for (const p of pool) { roll -= p.weight; if (roll < 0) return p.id; }
+  return pool[pool.length - 1]!.id;
+}
+
+/** Pay for and open a chest: its items go straight into the inventory (with affixes). */
+export function openChest(c: CompanyState, id: ChestId): { company: CompanyState; items: ItemInstance[] } {
+  const chest = chestDef(id);
+  const price = chestPrice(c, id);
+  if (chest.currency === 'gold' && c.gold < price) fail(`Not enough gold (${price} needed).`);
+  if (chest.currency === 'gems' && (c.gems ?? 0) < price) fail(`Not enough gems (${price} needed).`);
+  const opened = c.chestsOpened ?? 0, pity = c.chestPity ?? 0;
+  const rng = createRng(c.seed, `v06-chest:${opened}`);
+  const pool = dropPool(chestFrontier(c));
+  const level = chestItemLevel(c);
+  const draws = Array.from({ length: chest.items }, () => ({ defId: drawItem(rng, pool), rarity: drawRarity(rng, chest.boost) }));
+  // Guarantees replace the last item's rarity with one drawn from the guaranteed tiers only.
+  const best = () => Math.max(...draws.map(d => rank(d.rarity)));
+  if (chest.guarantee && best() < rank(chest.guarantee)) draws[draws.length - 1]!.rarity = drawRarity(rng, chest.boost, chest.guarantee);
+  if (chest.pity && pity >= chest.pity - 1 && best() < rank('legendary')) draws[draws.length - 1]!.rarity = drawRarity(rng, chest.boost, 'legendary');
+  let company: CompanyState = chest.currency === 'gold' ? { ...c, gold: c.gold - price } : { ...c, gems: (c.gems ?? 0) - price };
+  const uids: string[] = [];
+  draws.forEach((d, k) => {
+    uids.push(`i:${company.nextUid}`);
+    company = grantItem(company, d.defId, d.rarity, level, rollAffix(`${c.seed}:chest:${opened}:${k}`, d.rarity, level));
+  });
+  const chestPity = chest.pity ? (best() >= rank('legendary') ? 0 : pity + 1) : pity;
+  company = { ...company, chestsOpened: opened + 1, chestPity };
+  // At the 200-item cap, grantItem sells old junk; a common from this same chest could be sold by a later draw.
+  const items = uids.map(uid => company.inventory.find(i => i.uid === uid)).filter((i): i is ItemInstance => !!i);
+  return { company, items };
+}

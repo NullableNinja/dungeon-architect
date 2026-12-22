@@ -1,0 +1,102 @@
+import { describe, expect, it } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { newCompany, type CompanyState } from '../src/v04/engine/company';
+import { equip, grantItem, levelItemCost, toggleLock } from '../src/v04/engine/actions';
+import { CONTENT, gearDef } from '../src/v04/engine/content';
+import { itemStats } from '../src/v04/engine/forge';
+import { CHESTS, chestPrice } from '../src/v04/engine/treasury';
+import { abbreviate } from '../src/v04/engine/format';
+import { GearScreen } from '../src/v04/ui/GearScreen';
+import type { Act } from '../src/v04/ui/act';
+
+const act: Act = () => {};
+const bySlot = (slot: 'weapon' | 'armor' | 'trinket') => CONTENT.gear.find(g => g.slot === slot)!.id;
+
+/** A company with three items: a worn weapon, a locked armour piece with an affix, and a spare trinket. */
+function company(rank = 1): CompanyState {
+  let c = newCompany('gear-ui');
+  c = grantItem(c, bySlot('weapon'), 'rare', 4, { stat: 'atk', value: 9.5 });
+  c = grantItem(c, bySlot('armor'), 'uncommon', 2);
+  c = grantItem(c, bySlot('trinket'), 'common', 1);
+  const [weapon, armor] = c.inventory;
+  c = equip(c, c.monsters[0]!.uid, weapon!.uid);
+  c = toggleLock(c, armor!.uid);
+  return { ...c, rank, gold: 5000, bones: 400, gems: 50 };
+}
+
+describe('Gear tab — inventory', () => {
+  it('renders every item as a rarity-framed cell with worn and lock badges', () => {
+    const c = company();
+    const html = renderToStaticMarkup(<GearScreen company={c} act={act} />);
+    expect(html.match(/class="g6-cell"/g)).toHaveLength(3);
+    expect(html).toContain('data-rarity="rare"');
+    expect(html).toContain('g6-badge worn');
+    expect(html).toContain(`worn by ${c.monsters[0]!.name}`);
+    expect(html).toContain('g6-badge locked');
+    expect(html).toContain(', locked');
+    expect(html).toContain('Weapon');
+    expect(html).toContain('Trinket');
+  });
+  it('shows the bones and gems balance and the auto actions', () => {
+    const html = renderToStaticMarkup(<GearScreen company={company()} act={act} />);
+    expect(html).toContain('Bones 400');
+    expect(html).toContain('Gems 50');
+    expect(html).toContain('Auto-equip best gear');
+    expect(html).toContain('Auto-merge');
+  });
+});
+
+describe('Gear tab — forge', () => {
+  it('is locked below rank 3 and names the rank and what it unlocks', () => {
+    const html = renderToStaticMarkup(<GearScreen company={company(2)} act={act} initialTab="forge" />);
+    expect(html).toContain('The Forge is closed');
+    expect(html).toContain('(rank 3)');
+    expect(html).toContain('reforging');
+    expect(html).not.toContain('g6-forge-row');
+  });
+  it('lists worn gear with quick upgrade buttons from rank 3', () => {
+    const c = company(3);
+    const html = renderToStaticMarkup(<GearScreen company={c} act={act} initialTab="forge" />);
+    expect(html.match(/g6-forge-row/g)).toHaveLength(1);
+    expect(html).toContain(`Upgrade ${gearDef(c.inventory[0]!.defId).name}`);
+  });
+});
+
+describe('Gear tab — treasury', () => {
+  it('shows the three chests with prices, guarantees and the legendary pity counter', () => {
+    const c = { ...company(), chestPity: 3 };
+    const html = renderToStaticMarkup(<GearScreen company={c} act={act} initialTab="treasury" />);
+    expect(html.match(/class="g6-chest-card"/g)).toHaveLength(3);
+    for (const chest of CHESTS) {
+      expect(html).toContain(chest.name);
+      expect(html).toContain(`Open ${chest.name} for ${chestPrice(c, chest.id)} ${chest.currency}`);
+    }
+    expect(html).toContain('At least 1 Rare or better');
+    expect(html).toContain('Guaranteed Legendary within 7 chests');
+  });
+});
+
+describe('Gear tab — item drawer', () => {
+  it('shows the upgrade cost in bones and gold, next-level stats and the highlighted affix', () => {
+    const c = company(3);
+    const weapon = c.inventory[0]!;
+    const html = renderToStaticMarkup(<GearScreen company={c} act={act} initialItem={weapon.uid} />);
+    expect(html).toContain('role="dialog"');
+    expect(html).toContain(gearDef(weapon.defId).name);
+    const cost = levelItemCost(weapon);
+    expect(html).toContain(abbreviate(cost.bones));
+    expect(html).toContain(abbreviate(cost.gold));
+    expect(html).toContain('Lv 5');
+    const nextAtk = itemStats({ ...weapon, level: 5 }).atk!;
+    expect(nextAtk).toBeGreaterThan(itemStats(weapon).atk!);
+    expect(html).toContain('class="affix"');
+    expect(html).toContain('Worn by');
+    expect(html).toContain('Salvage');
+    expect(html).toContain('Reforge ATK');
+  });
+  it('disables the upgrade with the reason below rank 3', () => {
+    const c = company(1);
+    const html = renderToStaticMarkup(<GearScreen company={c} act={act} initialItem={c.inventory[2]!.uid} />);
+    expect(html).toMatch(/<button type="button" class="g6-btn primary" disabled="">.*?Upgrade.*?Opens at .*?\(rank 3\)/);
+  });
+});

@@ -27,7 +27,15 @@ export const CARD_EFFECT_TYPES = ['stat_pct', 'heal_after_wave', 'revive_once', 
 export type CardEffectType = typeof CARD_EFFECT_TYPES[number];
 export interface CardEffect { type: CardEffectType; stat?: StatKey; value: number }
 
-export interface ItemInstance { uid: string; defId: string; rarity: Rarity; level: number; locked?: boolean }
+/** v0.6 Forge (design §17.3): one bonus stat line, rolled on drops and chest items, re-rolled at the Forge. */
+export interface Affix { stat: SubId; value: number }
+export interface ItemInstance {
+  uid: string; defId: string; rarity: Rarity; level: number; locked?: boolean;
+  /** v0.6 bonus stat line; its value follows the item's rarity and level. */
+  affix?: Affix;
+  /** v0.6 times this item has been reforged (seeds the next reforge). */
+  reforges?: number;
+}
 export interface MonsterInstance {
   uid: string; type: MonsterId; level: number; xp: number; gear: Partial<Record<Slot, string>>;
   /** v0.5 persistent identity: a name, an appearance from the monster library and a personality (stat quirk). */

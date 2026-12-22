@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { buyAttribute, buySoulLevel, promote, soulCap } from '../engine/actions';
 import { CONTENT, rankTitle } from '../engine/content';
@@ -8,6 +9,8 @@ import { abbreviate } from '../engine/format';
 import { CORES, SUBS, type CoreId } from '../engine/types';
 import { RankBadge, SceneBanner, UiIcon } from './art';
 import { StaffCameo } from './StaffCameo';
+import { HandbookDrawer } from './help/Help';
+import { requestOrientation } from './help/seen';
 
 import { coreText, STAT_NAMES } from './describe';
 import type { Act } from './act';
@@ -27,7 +30,10 @@ export function CompanyScreen({ company, act }: { company: CompanyState; act: Ac
   const done = CORES.reduce((t, k) => t + Math.min(company.attributes[k], cap) - Math.min(company.attributes[k], rankCap(company.rank - 1)), 0);
   const review = reviewRaids(company.rank);
   const ready = canPromote(company.attributes, company.rank) && company.counters.raidsWon >= review && company.rank < MAX_RANK;
+  const [handbook, setHandbook] = useState(false);
   return <div className="v4-screen v4-company">
+    <button type="button" className="v6-handbook-row" onClick={() => setHandbook(true)}><span className="v6-label">Employee Handbook</span><b>How everything works · replay the orientation</b></button>
+    <HandbookDrawer open={handbook} onClose={() => setHandbook(false)} onReplayOrientation={() => { act(requestOrientation); setHandbook(false); }} />
     <SceneBanner id="bg_company" />
     <StaffCameo roles={['payroll']} staffKey="payroll" fallbackLine="Training invoices go through me. The first one’s on the house." className="compact" />
     <section className="v4-rank-card">

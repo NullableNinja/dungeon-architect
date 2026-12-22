@@ -1,0 +1,106 @@
+import { createRng } from '../../engine/rng';
+import { RARITY_COST, RARITY_MULT, UNLOCKS } from './data';
+import { gearDef } from './content';
+import { gearStats } from './economy';
+import { mergeCandidates, mergeItems } from './actions';
+import type { CompanyState } from './company';
+import { RARITY_IDS, SUBS, type Affix, type ItemInstance, type Rarity, type Slot, type SubId } from './types';
+
+/**
+ * v0.6 Forge (design §17.3): bones-priced upgrades, auto-merge, affixes, reforge and salvage.
+ * Every random roll is seeded (company seed + item uid + counter), so a reload never re-rolls.
+ */
+const fail = (message: string): never => { throw new Error(message); };
+const requireSmith = (c: CompanyState) => { if (c.rank < UNLOCKS.blacksmith) fail(`The Blacksmith opens at rank ${UNLOCKS.blacksmith} (Manager).`); };
+const levelScale = (level: number) => 1 + 0.05 * (level - 1);
+const wornBy = (c: CompanyState, uid: string) => c.monsters.some(m => Object.values(m.gear).includes(uid));
+
+// ---------- upgrade ----------
+/** Bones to raise an item from `level` to `level + 1` (the gold price is half the v0.5 price on top). */
+export const bonesLevelCost = (level: number, rarity: Rarity) => Math.round(3 * 1.06 ** (level - 1) * RARITY_COST[rarity]);
+
+// ---------- affixes ----------
+export const AFFIX_BASE: Record<SubId, number> = { atk: 3, def: 3, hp: 12, mag: 3, res: 3, spd: 1.5, crit: 1, critdmg: 3, dodge: 0.6, goldfind: 2 };
+/** An affix line's value for an item of this rarity and level. */
+export const affixValue = (stat: SubId, rarity: Rarity, level: number) => Math.round(AFFIX_BASE[stat] * RARITY_MULT[rarity] * levelScale(level) * 100) / 100;
+/** Chance (0–1) that a fresh item of this rarity rolls an affix: common never, uncommon 50%, rare and above always. */
+export const affixChance = (rarity: Rarity) => (rarity === 'common' ? 0 : rarity === 'uncommon' ? 0.5 : 1);
+
+/** Roll the affix for a new drop or chest item; `undefined` when it rolls none. Deterministic per seed. */
+export function rollAffix(seed: string, rarity: Rarity, level: number): Affix | undefined {
+  const rng = createRng(seed, 'v06-affix');
+  if (rng.nextFloat() >= affixChance(rarity)) return undefined;
+  const stat = SUBS[Math.floor(rng.nextFloat() * SUBS.length)]!;
+  return { stat, value: affixValue(stat, rarity, level) };
+}
+/** The item with its affix value brought in line with its current rarity and level (after an upgrade or merge). */
+export function rescaleAffix(item: ItemInstance): ItemInstance {
+  return item.affix ? { ...item, affix: { stat: item.affix.stat, value: affixValue(item.affix.stat, item.rarity, item.level) } } : item;
+}
+/** Flat stats an item grants: its gear profile plus its affix. Used by monster stats, auto-equip scores and the UI. */
+export function itemStats(item: Pick<ItemInstance, 'defId' | 'rarity' | 'level' | 'affix'>, slotHint?: Slot): Partial<Record<SubId, number>> {
+  const out = gearStats(gearDef(item.defId, slotHint).statProfile, item.rarity, item.level);
+  if (item.affix && Number.isFinite(item.affix.value)) out[item.affix.stat] = (out[item.affix.stat] ?? 0) + item.affix.value;
+  return out;
+}
+
+// ---------- merge ----------
+export interface MergeRecord { defId: string; from: Rarity; to: Rarity }
+/**
+ * Merge every eligible 3-of-a-kind (same item and rarity, unlocked and not worn — all three), repeatedly, highest
+ * rarity first, so fresh merges can chain upward. Respects the Absurd rank gate.
+ */
+export function autoMerge(c: CompanyState): { company: CompanyState; merges: MergeRecord[] } {
+  requireSmith(c);
+  const merges: MergeRecord[] = [];
+  const top = RARITY_IDS.indexOf(c.rank >= UNLOCKS.absurdMerge ? 'mythic' : 'legendary');
+  for (let guard = 0; guard < 10_000; guard++) {
+    let target: ItemInstance | undefined;
+    for (let r = top; r >= 0 && !target; r--) {
+      const rarity = RARITY_IDS[r]!;
+      const free = c.inventory.filter(i => i.rarity === rarity && !i.locked && !wornBy(c, i.uid));
+      const counts = new Map<string, number>();
+      for (const i of free) counts.set(i.defId, (counts.get(i.defId) ?? 0) + 1);
+      // Keep the highest-level copy; the two lowest-level copies are consumed.
+      target = free.filter(i => (counts.get(i.defId) ?? 0) >= 3).sort((a, b) => b.level - a.level || a.uid.localeCompare(b.uid))[0];
+    }
+    if (!target || mergeCandidates(c, target.uid).length < 2) break;
+    const from = target.rarity;
+    c = mergeItems(c, target.uid);
+    merges.push({ defId: target.defId, from, to: RARITY_IDS[RARITY_IDS.indexOf(from) + 1]! });
+  }
+  return { company: c, merges };
+}
+
+// ---------- reforge ----------
+/** Bones to re-roll an item's affix stat. */
+export const reforgeCost = (item: Pick<ItemInstance, 'rarity' | 'level'>) => Math.round(25 * RARITY_COST[item.rarity] * levelScale(item.level));
+/**
+ * Re-roll an item's affix to a different stat (an uncommon without an affix gains one). Seeded by the item's reforge
+ * counter, so the result is the same after a reload. Commons can't hold affixes.
+ */
+export function reforgeItem(c: CompanyState, uid: string): CompanyState {
+  requireSmith(c);
+  const item = c.inventory.find(i => i.uid === uid) ?? fail('No such item.');
+  if (item!.rarity === 'common') fail('Common items have no bonus stat to reforge.');
+  const cost = reforgeCost(item!);
+  if (c.bones < cost) fail(`Not enough bones (${cost} needed).`);
+  const reforges = (item!.reforges ?? 0) + 1;
+  const rng = createRng(`${c.seed}:reforge:${uid}`, String(reforges));
+  const options = SUBS.filter(s => s !== item!.affix?.stat);
+  const stat = options[Math.floor(rng.nextFloat() * options.length)]!;
+  const affix: Affix = { stat, value: affixValue(stat, item!.rarity, item!.level) };
+  return { ...c, bones: c.bones - cost, inventory: c.inventory.map(i => (i.uid === uid ? { ...i, affix, reforges } : i)) };
+}
+
+// ---------- salvage ----------
+/** Bones an item salvages for. */
+export const salvageValue = (item: Pick<ItemInstance, 'rarity' | 'level'>) => Math.round(10 * RARITY_MULT[item.rarity] ** 1.3 * levelScale(item.level));
+/** Destroy an unlocked, unworn item for bones. */
+export function salvageItem(c: CompanyState, uid: string): CompanyState {
+  requireSmith(c);
+  const item = c.inventory.find(i => i.uid === uid) ?? fail('No such item.');
+  if (item!.locked) fail('Unlock the item before salvaging it.');
+  if (wornBy(c, uid)) fail('Unequip the item before salvaging it.');
+  return { ...c, bones: c.bones + salvageValue(item!), inventory: c.inventory.filter(i => i.uid !== uid) };
+}

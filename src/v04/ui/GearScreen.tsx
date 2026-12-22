@@ -1,0 +1,329 @@
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import type { CompanyState } from '../engine/company';
+import { itemValue, levelItem, levelItemCost, mergeCandidates, mergeItems, sellItem, toggleLock } from '../engine/actions';
+import { gearDef, monsterText, rankTitle } from '../engine/content';
+import { GEAR_MAX_LEVEL, RARITIES, UNLOCKS } from '../engine/data';
+import { autoEquip } from '../engine/equip';
+import { autoMerge, itemStats, reforgeCost, reforgeItem, rescaleAffix, salvageItem, salvageValue, type MergeRecord } from '../engine/forge';
+import { CHESTS, chestPrice, openChest, type ChestDef, type ChestId } from '../engine/treasury';
+import { abbreviate } from '../engine/format';
+import type { ItemInstance, MonsterInstance, Rarity, Slot, SubId } from '../engine/types';
+import { GearIcon, UiIcon } from './art';
+import { MonsterSprite } from './art05';
+import { Drawer } from './paper';
+import { useBack } from './nav';
+import { STAT_SHORT } from './describe';
+import type { Act } from './act';
+import './gear.css';
+
+/**
+ * Gear tab (v0.6 design §13, §15, §17): inventory, the Forge (upgrade, reforge, salvage, merge, auto-merge; rank 3)
+ * and the Treasury (chests bought with gold or gems). Replaces BlacksmithScreen.
+ */
+export type GearTab = 'inventory' | 'forge' | 'treasury';
+type SlotFilter = 'all' | Slot;
+type SortKey = 'rarity' | 'level' | 'newest';
+
+const POINT = new Set<SubId>(['crit', 'critdmg', 'dodge', 'goldfind']);
+const fmt = (stat: SubId, v: number) => (POINT.has(stat) ? v.toFixed(1) : abbreviate(Math.round(v)));
+const TOP_TIER = new Set<Rarity>(['legendary', 'mythic', 'absurd']);
+const CHEST_TAG: Record<ChestId, string> = { supply: 'Requisition form 1-A', rare: 'Requisition form 3-R', legendary: 'Executive form 9-L' };
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const guaranteeText = (chest: ChestDef) => (chest.guarantee ? `At least 1 ${cap(chest.guarantee)} or better.` : 'No guarantee. It’s a crate.');
+/** Chests left until the pity guarantee (a legendary-or-better item at the latest on the `pity`-th chest). */
+const pityLeft = (c: CompanyState, chest: ChestDef) => (chest.pity ? Math.max(1, chest.pity - (c.chestPity ?? 0)) : null);
+const SLOT_FILTERS: { id: SlotFilter; label: string }[] = [{ id: 'all', label: 'All' }, { id: 'weapon', label: 'Weapon' }, { id: 'armor', label: 'Armor' }, { id: 'trinket', label: 'Trinket' }];
+const SORTS: { id: SortKey; label: string }[] = [{ id: 'rarity', label: 'Rarity' }, { id: 'level', label: 'Level' }, { id: 'newest', label: 'Newest' }];
+
+const monsterName = (m: MonsterInstance) => m.name ?? monsterText(m.type).name;
+const smithOpen = (c: CompanyState) => c.rank >= UNLOCKS.blacksmith;
+const smithReason = () => `Opens at ${rankTitle(UNLOCKS.blacksmith)} (rank ${UNLOCKS.blacksmith})`;
+const rarityStyle = (r: Rarity) => ({ '--rc': `var(--r-${r})` }) as CSSProperties;
+
+/** Upgrade price (design §17.3): bones plus half the v0.5 gold price. */
+export const upgradeCost = (item: ItemInstance): { bones: number; gold: number } => levelItemCost(item);
+function wearers(c: CompanyState): Map<string, MonsterInstance> {
+  const out = new Map<string, MonsterInstance>();
+  for (const m of c.monsters) for (const uid of Object.values(m.gear)) if (uid) out.set(uid, m);
+  return out;
+}
+/** Monster uids in owner priority: frontier dungeon (Heart, mid, mini, rooms), other dungeons newest first, then the rest. */
+function ownerPriority(c: CompanyState): string[] {
+  const frontier = c.dungeons.filter(d => !d.cleared).at(-1) ?? c.dungeons.at(-1);
+  const dungeons = frontier ? [frontier, ...c.dungeons.filter(d => d !== frontier).sort((a, b) => b.n - a.n)] : [];
+  const seen: string[] = [];
+  for (const d of dungeons) {
+    const rooms = Object.keys(d.rooms).map(Number).sort((a, b) => a - b).flatMap(t => d.rooms[String(t)] ?? []);
+    for (const uid of [...d.bosses.final, ...d.bosses.mid, ...d.bosses.mini, ...rooms]) if (!seen.includes(uid)) seen.push(uid);
+  }
+  for (const m of [...c.monsters].sort((a, b) => b.level - a.level)) if (!seen.includes(m.uid)) seen.push(m.uid);
+  return seen;
+}
+function statRows(item: ItemInstance): [SubId, number][] {
+  return Object.entries(itemStats(item)).filter((e): e is [SubId, number] => typeof e[1] === 'number');
+}
+function mergeSummary(merges: MergeRecord[]): string {
+  const counts = new Map<string, number>();
+  for (const m of merges) { const k = `${gearDef(m.defId).name} ${m.from}→${m.to}`; counts.set(k, (counts.get(k) ?? 0) + 1); }
+  return [...counts].map(([k, n]) => (n > 1 ? `${k} ×${n}` : k)).join(', ');
+}
+
+// ---------- small art ----------
+function BoneGlyph() { return <i className="g6-glyph g6-bone" aria-hidden="true" />; }
+function GemGlyph() { return <i className="g6-glyph g6-gem" aria-hidden="true" />; }
+function LockGlyph() { return <i className="g6-glyph g6-lock" aria-hidden="true" />; }
+/** Papercraft chest built from CSS shapes (no image asset): angular lid, body, bands and a lock plate. */
+export function ChestArt({ id, opening = false }: { id: ChestId; opening?: boolean }) {
+  return <span className={`g6-chest ${opening ? 'opening' : ''}`} data-chest={id} aria-hidden="true">
+    <span className="g6-chest-lid"><i /></span>
+    <span className="g6-chest-body"><i className="g6-chest-band l" /><i className="g6-chest-band r" /><i className="g6-chest-plate" /></span>
+  </span>;
+}
+function Cost({ bones, gold, gems }: { bones?: number; gold?: number; gems?: number }) {
+  return <span className="g6-cost">
+    {bones !== undefined && <span><BoneGlyph />{abbreviate(bones)}</span>}
+    {gold !== undefined && <span><UiIcon name="gold" />{abbreviate(gold)}</span>}
+    {gems !== undefined && <span><GemGlyph />{abbreviate(gems)}</span>}
+  </span>;
+}
+
+// ---------- item drawer ----------
+function ItemDrawer({ company, item, owner, act, onClose }: { company: CompanyState; item: ItemInstance; owner?: MonsterInstance; act: Act; onClose: () => void }) {
+  const def = gearDef(item.defId);
+  const open = smithOpen(company);
+  const cost = upgradeCost(item);
+  const maxed = item.level >= GEAR_MAX_LEVEL;
+  const upgradeBlock = !open ? smithReason() : maxed ? 'Already at max level' : company.bones < cost.bones ? `Need ${abbreviate(cost.bones - company.bones)} more bones` : company.gold < cost.gold ? `Need ${abbreviate(cost.gold - company.gold)} more gold` : null;
+  const now = statRows(item);
+  const next = maxed ? [] : statRows(rescaleAffix({ ...item, level: item.level + 1 }));
+  const nextOf = new Map(next);
+  const rerollCost = reforgeCost(item);
+  const reforgeBlock = !open ? smithReason() : item.rarity === 'common' ? 'Commons hold no affix' : company.bones < rerollCost ? `Need ${abbreviate(rerollCost - company.bones)} more bones` : null;
+  const salvage = salvageValue(item);
+  const salvageBlock = !open ? smithReason() : item.locked ? 'Unlock it first' : owner ? `Worn by ${monsterName(owner)}` : null;
+  const sellBlock = item.locked ? 'Unlock it first' : owner ? `Worn by ${monsterName(owner)}` : null;
+  const spares = mergeCandidates(company, item.uid);
+  const nextRarity = RARITIES[RARITIES.indexOf(item.rarity) + 1];
+  const mergeShown = spares.length >= 2 && !!nextRarity;
+  const mergeBlock = !open ? smithReason() : nextRarity === 'absurd' && company.rank < UNLOCKS.absurdMerge ? `Absurd merges open at rank ${UNLOCKS.absurdMerge}` : null;
+  return <div className="g6-item" data-rarity={item.rarity} style={rarityStyle(item.rarity)}>
+    <header className="g6-item-head">
+      <GearIcon defId={item.defId} rarity={item.rarity} className="big" />
+      <div>
+        <span className="g6-rarity">{item.rarity} · {def.slot}</span>
+        <h3 className="g6-item-name">{def.name}</h3>
+        <span className="g6-item-level v6-num">Lv {item.level}/{GEAR_MAX_LEVEL}{item.locked ? ' · Locked' : ''}</span>
+      </div>
+    </header>
+    {def.description && <p className="g6-dim">{def.description}</p>}
+    <table className="g6-stats">
+      <thead><tr><th scope="col">Stat</th><th scope="col">Now</th>{!maxed && <th scope="col">Lv {item.level + 1}</th>}</tr></thead>
+      <tbody>{now.map(([stat, v]) => <tr key={stat} className={item.affix?.stat === stat ? 'affix' : ''}>
+        <th scope="row">{STAT_SHORT[stat]}</th><td className="v6-num">+{fmt(stat, v)}</td>
+        {!maxed && <td className="v6-num g6-next">+{fmt(stat, nextOf.get(stat) ?? v)}</td>}
+      </tr>)}</tbody>
+    </table>
+    {item.affix
+      ? <p className="g6-affix">Affix <b>+{fmt(item.affix.stat, item.affix.value)} {STAT_SHORT[item.affix.stat]}</b></p>
+      : <p className="g6-dim">No affix. Uncommon and better drops may roll one.</p>}
+    <div className="g6-wearer-line">{owner
+      ? <><span className="g6-mini"><MonsterSprite look={owner.look} type={owner.type} /></span>Worn by <b>{monsterName(owner)}</b></>
+      : 'In storage, not worn.'}</div>
+    <div className="g6-actions">
+      <button type="button" className="g6-btn primary" disabled={!!upgradeBlock} onClick={() => act(c => levelItem(c, item.uid), 'level')}>
+        <span>Upgrade</span><Cost bones={cost.bones} gold={cost.gold} />{upgradeBlock && <small>{upgradeBlock}</small>}
+      </button>
+      <button type="button" className="g6-btn" disabled={!!reforgeBlock} onClick={() => act(c => reforgeItem(c, item.uid), 'rankup')}>
+        <span>{item.affix ? `Reforge ${STAT_SHORT[item.affix.stat]}` : 'Add affix'}</span><Cost bones={rerollCost} />{reforgeBlock && <small>{reforgeBlock}</small>}
+      </button>
+      {mergeShown && <button type="button" className="g6-btn" disabled={!!mergeBlock} onClick={() => act(c => mergeItems(c, item.uid), 'rankup')}>
+        <span>Merge 3 → {nextRarity}</span>{mergeBlock && <small>{mergeBlock}</small>}
+      </button>}
+      <button type="button" className="g6-btn" onClick={() => act(c => toggleLock(c, item.uid), 'tap')}><span>{item.locked ? 'Unlock' : 'Lock'}</span></button>
+      <button type="button" className="g6-btn danger" disabled={!!salvageBlock} onClick={() => { onClose(); act(c => salvageItem(c, item.uid), 'coin'); }}>
+        <span>Salvage</span><Cost bones={salvage} />{salvageBlock && <small>{salvageBlock}</small>}
+      </button>
+      <button type="button" className="g6-btn danger" disabled={!!sellBlock} onClick={() => { onClose(); act(c => sellItem(c, item.uid), 'coin'); }}>
+        <span>Sell</span><Cost gold={itemValue(item)} />{sellBlock && <small>{sellBlock}</small>}
+      </button>
+    </div>
+  </div>;
+}
+
+// ---------- inventory ----------
+function Inventory({ company, worn, onPick }: { company: CompanyState; worn: Map<string, MonsterInstance>; onPick: (uid: string) => void }) {
+  const [slot, setSlot] = useState<SlotFilter>('all');
+  const [sort, setSort] = useState<SortKey>('rarity');
+  const order = new Map(company.inventory.map((i, n) => [i.uid, n]));
+  const items = company.inventory
+    .filter(i => slot === 'all' || gearDef(i.defId).slot === slot)
+    .sort((a, b) => {
+      const r = RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity), l = b.level - a.level, n = order.get(b.uid)! - order.get(a.uid)!;
+      return sort === 'rarity' ? r || l || n : sort === 'level' ? l || r || n : n;
+    });
+  return <section className="g6-inventory" aria-label="Inventory">
+    <div className="g6-filters">
+      <div className="g6-chips" role="group" aria-label="Slot">{SLOT_FILTERS.map(f => <button key={f.id} type="button" className="g6-chip" aria-pressed={slot === f.id} onClick={() => setSlot(f.id)}>{f.label}</button>)}</div>
+      <div className="g6-chips" role="group" aria-label="Sort">{SORTS.map(s => <button key={s.id} type="button" className="g6-chip sort" aria-pressed={sort === s.id} onClick={() => setSort(s.id)}>{s.label}</button>)}</div>
+    </div>
+    <p className="g6-dim g6-count v6-num">{items.length} of {company.inventory.length} item{company.inventory.length === 1 ? '' : 's'}</p>
+    {items.length ? <div className="g6-grid" role="list">{items.map(i => {
+      const m = worn.get(i.uid);
+      return <button key={i.uid} type="button" role="listitem" className="g6-cell" data-rarity={i.rarity} style={rarityStyle(i.rarity)} onClick={() => onPick(i.uid)}
+        aria-label={`${gearDef(i.defId).name}, ${i.rarity}, level ${i.level}${m ? `, worn by ${monsterName(m)}` : ''}${i.locked ? ', locked' : ''}`}>
+        <GearIcon defId={i.defId} rarity={i.rarity} />
+        <small className="g6-cell-lv v6-num">{i.level}</small>
+        {m && <span className="g6-badge worn" title={`Worn by ${monsterName(m)}`}><MonsterSprite look={m.look} type={m.type} /></span>}
+        {i.locked && <span className="g6-badge locked" title="Locked"><LockGlyph /></span>}
+        {i.affix && <span className="g6-badge affix" aria-hidden="true" />}
+      </button>;
+    })}</div> : <p className="g6-empty">{company.inventory.length ? 'Nothing in this slot.' : 'Storage is empty. Heroes drop gear when your crew downs them, and the Treasury sells chests.'}</p>}
+  </section>;
+}
+
+// ---------- forge ----------
+function Forge({ company, worn, act, onPick }: { company: CompanyState; worn: Map<string, MonsterInstance>; act: Act; onPick: (uid: string) => void }) {
+  if (!smithOpen(company)) return <section className="g6-locked" aria-label="Forge locked">
+    <LockGlyph />
+    <h3>The Forge is closed</h3>
+    <p>{smithReason()}. Unlocks upgrading with bones, reforging affixes, salvaging gear for bones, merging three of a kind and Auto-merge.</p>
+    <p className="g6-dim">You can still equip, lock and sell gear, and open chests in the Treasury.</p>
+  </section>;
+  const priority = ownerPriority(company);
+  const rows = company.inventory.filter(i => worn.has(i.uid))
+    .sort((a, b) => priority.indexOf(worn.get(a.uid)!.uid) - priority.indexOf(worn.get(b.uid)!.uid) || gearDef(a.defId).slot.localeCompare(gearDef(b.defId).slot));
+  return <section className="g6-forge" aria-label="Forge">
+    <h3 className="g6-h">Upgrade worn gear <small>front-line staff first</small></h3>
+    {!rows.length && <p className="g6-empty">Nobody is wearing anything. Try Auto-equip best gear.</p>}
+    <ul className="g6-forge-list">{rows.map(i => {
+      const m = worn.get(i.uid)!, cost = upgradeCost(i), maxed = i.level >= GEAR_MAX_LEVEL;
+      const can = !maxed && company.bones >= cost.bones && company.gold >= cost.gold;
+      return <li key={i.uid} className="g6-forge-row" style={rarityStyle(i.rarity)}>
+        <button type="button" className="g6-forge-item" onClick={() => onPick(i.uid)} aria-label={`${gearDef(i.defId).name} details`}>
+          <GearIcon defId={i.defId} rarity={i.rarity} />
+          <span className="g6-forge-copy"><b>{gearDef(i.defId).name}</b><small><span className="g6-mini"><MonsterSprite look={m.look} type={m.type} /></span>{monsterName(m)} · Lv {i.level}</small></span>
+        </button>
+        <button type="button" className="g6-btn primary compact" disabled={!can} onClick={() => act(c => levelItem(c, i.uid), 'level')} aria-label={`Upgrade ${gearDef(i.defId).name}`}>
+          {maxed ? <span>Max</span> : <><span>Upgrade</span><Cost bones={cost.bones} gold={cost.gold} /></>}
+        </button>
+      </li>;
+    })}</ul>
+  </section>;
+}
+
+// ---------- treasury ----------
+function Treasury({ company, onOpen }: { company: CompanyState; onOpen: (id: ChestId) => void }) {
+  return <section className="g6-treasury" aria-label="Treasury">
+    <h3 className="g6-h">Treasury <small>chests of gear, paid in gold or gems</small></h3>
+    <div className="g6-chests">{CHESTS.map(chest => {
+      const price = chestPrice(company, chest.id);
+      const have = chest.currency === 'gold' ? company.gold : company.gems;
+      const left = pityLeft(company, chest);
+      return <article key={chest.id} className="g6-chest-card" data-chest={chest.id}>
+        <ChestArt id={chest.id} />
+        <div className="g6-chest-copy">
+          <span className="g6-rarity">{CHEST_TAG[chest.id]}</span>
+          <h4>{chest.name}</h4>
+          <p className="v6-num">{chest.items} items · {guaranteeText(chest)}</p>
+          {left !== null && <p className="g6-pity v6-num">Guaranteed Legendary within {left} chest{left === 1 ? '' : 's'}</p>}
+        </div>
+        <button type="button" className="g6-btn primary" disabled={have < price} onClick={() => onOpen(chest.id)} aria-label={`Open ${chest.name} for ${price} ${chest.currency}`}>
+          <span>Open</span>{chest.currency === 'gold' ? <Cost gold={price} /> : <Cost gems={price} />}
+          {have < price && <small>Need {abbreviate(price - have)} more {chest.currency}</small>}
+        </button>
+      </article>;
+    })}</div>
+  </section>;
+}
+
+/** Full-screen chest opening: the chest shakes, the lid pops, then each item flies out ~180 ms apart. */
+export function ChestReveal({ chest, items, onEquip, onClose }: { chest: ChestId; items: ItemInstance[]; onEquip: () => void; onClose: () => void }) {
+  useBack(true, onClose);
+  const name = CHESTS.find(c => c.id === chest)?.name ?? 'Chest';
+  return <div className="g6-reveal" role="dialog" aria-modal="true" aria-label={`${name} opened`}>
+    <div className="g6-reveal-stage">
+      <h2 className="g6-reveal-title">{name}</h2>
+      <ChestArt id={chest} opening />
+      <ul className="g6-reveal-items">{items.map((i, n) => <li key={i.uid} className={`g6-reveal-item ${TOP_TIER.has(i.rarity) ? 'burst' : ''}`} data-rarity={i.rarity}
+        style={{ ...rarityStyle(i.rarity), animationDelay: `${900 + n * 180}ms` }}>
+        <GearIcon defId={i.defId} rarity={i.rarity} className="big" />
+        <span className="g6-rarity">{i.rarity}</span>
+        <b>{gearDef(i.defId).name}</b>
+        {i.affix && <small>+{fmt(i.affix.stat, i.affix.value)} {STAT_SHORT[i.affix.stat]}</small>}
+      </li>)}</ul>
+      <div className="g6-reveal-actions" style={{ animationDelay: `${900 + items.length * 180}ms` }}>
+        <button type="button" className="g6-btn primary" onClick={onEquip}><span>Equip best</span></button>
+        <button type="button" className="g6-btn" onClick={onClose}><span>Done</span></button>
+      </div>
+    </div>
+  </div>;
+}
+
+// ---------- screen ----------
+export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'inventory', initialItem = null }: {
+  company: CompanyState; act: Act; onNotice?: (message: string) => void; initialTab?: GearTab; initialItem?: string | null;
+}) {
+  const [tab, setTab] = useState<GearTab>(initialTab);
+  const [selected, setSelected] = useState<string | null>(initialItem);
+  const [reveal, setReveal] = useState<{ chest: ChestId; items: ItemInstance[] } | null>(null);
+  const pending = useRef<{ chest: ChestId; opened: number; before: Set<string> } | null>(null);
+  const worn = useMemo(() => wearers(company), [company]);
+  const item = company.inventory.find(i => i.uid === selected) ?? null;
+
+  // Chest results: diff the inventory once the engine has counted the opening (act applies changes asynchronously).
+  useEffect(() => {
+    const p = pending.current;
+    if (!p || (company.chestsOpened ?? 0) <= p.opened) return;
+    pending.current = null;
+    const count = CHESTS.find(c => c.id === p.chest)?.items ?? 0;
+    const fresh = company.inventory.filter(i => !p.before.has(i.uid));
+    setReveal({ chest: p.chest, items: fresh.length ? fresh : company.inventory.slice(-count) });
+  }, [company]);
+
+  const equipBest = () => {
+    let changes = 0;
+    try { changes = autoEquip(company).changes.length; } catch (e) { onNotice((e as Error).message); return; }
+    if (!changes) { onNotice('Everyone already wears their best gear.'); return; }
+    act(c => autoEquip(c).company, 'tap');
+    onNotice(`Auto-equip: ${changes} change${changes === 1 ? '' : 's'}.`);
+  };
+  const mergeAll = () => {
+    let merges: MergeRecord[] = [];
+    try { merges = autoMerge(company).merges; } catch (e) { onNotice((e as Error).message); return; }
+    if (!merges.length) { onNotice('Nothing to merge: no unlocked, unworn sets of three.'); return; }
+    act(c => autoMerge(c).company, 'rankup');
+    onNotice(`${merges.length} merge${merges.length === 1 ? '' : 's'}: ${mergeSummary(merges)}.`);
+  };
+  const open = (id: ChestId) => {
+    pending.current = { chest: id, opened: company.chestsOpened ?? 0, before: new Set(company.inventory.map(i => i.uid)) };
+    act(c => openChest(c, id).company, 'coin');
+  };
+  const tabs: { id: GearTab; label: string }[] = [{ id: 'inventory', label: 'Inventory' }, { id: 'forge', label: 'Forge' }, { id: 'treasury', label: 'Treasury' }];
+
+  return <div className="v4-screen g6-screen">
+    <header className="g6-head">
+      <div className="g6-balance" aria-label="Forge and Treasury balances">
+        <span className="g6-res bones" aria-label={`Bones ${company.bones}`}><BoneGlyph /><b className="v6-num">{abbreviate(company.bones)}</b><small>Bones</small></span>
+        <span className="g6-res gems" aria-label={`Gems ${company.gems}`}><GemGlyph /><b className="v6-num">{abbreviate(company.gems)}</b><small>Gems</small></span>
+      </div>
+      <div className="g6-head-actions">
+        <button type="button" className="g6-btn primary" disabled={!!company.raid} onClick={equipBest}>
+          <span>Auto-equip best gear</span>{company.raid && <small>Paused during a raid</small>}
+        </button>
+        <button type="button" className="g6-btn" disabled={!smithOpen(company)} onClick={mergeAll}>
+          <span>Auto-merge</span>{!smithOpen(company) && <small>{smithReason()}</small>}
+        </button>
+      </div>
+    </header>
+    <nav className="g6-tabs" role="tablist" aria-label="Gear sections">{tabs.map(t => <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className="g6-tab" onClick={() => setTab(t.id)}>
+      {t.label}{t.id === 'forge' && !smithOpen(company) && <LockGlyph />}
+    </button>)}</nav>
+    {tab === 'inventory' && <Inventory company={company} worn={worn} onPick={setSelected} />}
+    {tab === 'forge' && <Forge company={company} worn={worn} act={act} onPick={setSelected} />}
+    {tab === 'treasury' && <Treasury company={company} onOpen={open} />}
+    <Drawer open={!!item} onClose={() => setSelected(null)} title={item ? 'Item file' : ''}>
+      {item && <ItemDrawer company={company} item={item} owner={worn.get(item.uid)} act={act} onClose={() => setSelected(null)} />}
+    </Drawer>
+    {reveal && <ChestReveal chest={reveal.chest} items={reveal.items} onEquip={() => { equipBest(); setReveal(null); }} onClose={() => setReveal(null)} />}
+  </div>;
+}

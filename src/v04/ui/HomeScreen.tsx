@@ -1,0 +1,97 @@
+import { useEffect, useMemo, useState } from 'react';
+import type { CompanyState } from '../engine/company';
+import { themeText } from '../engine/content05';
+import { dungeonName, managerCost, managerLevelCost, managerMult, partiesToClear } from '../engine/data05';
+import { claimIncome, dungeonOf, hireManager, levelUpManager, pendingIncome, stationedIn } from '../engine/dungeon';
+import { addXp } from '../engine/actions';
+import { abbreviate } from '../engine/format';
+import { generateRaidParty } from '../engine/heroes';
+import { startRaid } from '../engine/raid';
+import { UiIcon } from './art';
+import type { Act } from './act';
+import { FloorPlan } from './FloorPlan';
+import { ManageDrawer, type ManageTarget } from './ManageDrawer';
+import { Drawer } from './paper';
+import { Explainer, OrientationOffer } from './help/Help';
+import { explainerDue } from './help/seen';
+import { play } from './sound';
+
+function useNow(ms = 5000) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), ms); return () => window.clearInterval(t); }, [ms]);
+  return now;
+}
+const dname = (c: CompanyState, n: number) => { const d = dungeonOf(c, n); return dungeonName(d.n, themeText(d.theme).name); };
+
+/**
+ * Home (design §12–14): the current dungeon IS the home screen. Tap rooms, traps, corridors or boss rooms to staff or
+ * upgrade them; switch dungeons with the arrows; one big horned OPEN FOR RAIDS button in the middle.
+ */
+export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyState; act: Act; focus?: number; onFocus?: (n: number) => void }) {
+  const frontier = company.dungeons.filter(x => !x.cleared).at(-1) ?? company.dungeons.at(-1)!;
+  const [n, setN] = useState(focus ?? frontier.n);
+  useEffect(() => { if (focus) setN(focus); }, [focus]);
+  const d = dungeonOf(company, company.dungeons.some(x => x.n === n) ? n : frontier.n);
+  const [manage, setManage] = useState<ManageTarget | null>(null);
+  const [portfolio, setPortfolio] = useState(false);
+  const [office, setOffice] = useState(false);
+  const now = useNow();
+  const total = partiesToClear(d.n);
+  const raidNo = d.cleared ? total : Math.min(total, d.raidsWon + 1);
+  const next = useMemo(() => (d.cleared ? null : generateRaidParty(`${company.seed}:d${d.n}`, d.n, raidNo, total).info), [company.seed, d.n, d.cleared, raidNo, total]);
+  const staff = stationedIn(d).length;
+  const income = pendingIncome(company, d, now);
+  const index = company.dungeons.findIndex(x => x.n === d.n);
+  const go = (delta: number) => { const t = company.dungeons[index + delta]; if (t) { play('tap'); setN(t.n); onFocus?.(t.n); } };
+  return <div className="v6-home">
+    <OrientationOffer company={company} act={act} />
+    <Explainer id="managers" company={company} act={act} when={explainerDue(company, 'managers')} />
+    <header className="v6-home-head">
+      <div><span className="v6-label">Dungeon {d.n} · {d.cleared ? `Cleared · ${d.raidsWon} raids repelled` : `Raid ${raidNo} of ${total}`}</span><h1>{dname(company, d.n)}</h1></div>
+      <div className="v6-home-nav">
+        <button type="button" className="v4-secondary" aria-label="Previous dungeon" disabled={index <= 0} onClick={() => go(-1)}>‹</button>
+        <button type="button" className="v4-secondary" aria-label="Next dungeon" disabled={index >= company.dungeons.length - 1} onClick={() => go(1)}>›</button>
+        <button type="button" className="v4-secondary" onClick={() => setPortfolio(true)}>All</button>
+      </div>
+    </header>
+    <div className="v6-home-chips">
+        {next && <div className="v6-chip"><span className="v6-label">Next party</span>{next.name}</div>}
+        <button type="button" className="v6-chip" onClick={() => setOffice(true)}><span className="v6-label">{d.manager ? `Supervisor Lv ${d.manager.level}` : d.cleared ? 'Hire a supervisor' : 'Supervisor'}</span>
+          {d.manager ? <>Collect <UiIcon name="gold" />{abbreviate(income.gold)} <UiIcon name="soul" />{abbreviate(income.souls)}</> : d.cleared ? <>From <UiIcon name="gold" />{abbreviate(managerCost(d.n))}</> : 'Clear the dungeon to hire'}</button>
+      </div>
+    <div className="v6-home-plan">
+      <FloorPlan company={company} d={d} follow={false} onTile={company.raid?.dungeon === d.n ? undefined : setManage} onBossRoom={company.raid?.dungeon === d.n ? undefined : g => setManage({ gate: g })} />
+      <p className="v6-plan-hint">Tap a room, trap or boss room to staff or upgrade it</p>
+      <button type="button" className="v6-play" disabled={!staff || !!company.raid} onClick={() => act(c => startRaid(c, d.n), 'card')}>
+        <b>{company.raid ? 'Raid in progress' : d.cleared ? 'Replay raid' : 'Open for raids'}</b>
+        <small>{!staff ? 'Station monsters first — tap a boss room' : company.raid ? 'Use Return above' : next ? next.name : 'Random party at top difficulty'}</small>
+      </button>
+    </div>
+    <ManageDrawer company={company} act={act} n={d.n} target={manage} onClose={() => setManage(null)} />
+    <Drawer open={office} onClose={() => setOffice(false)} title={`${dname(company, d.n)} · Supervisor`}>
+      {!d.cleared && <p className="v4-muted">Clear this dungeon ({d.raidsWon}/{total} raids) to hire a supervisor who runs it while you're away: gold, souls and a trickle of gems every hour.</p>}
+      {d.cleared && !d.manager && <>
+        <p>Hire <b>{themeText(d.theme).managerName}</b>, {themeText(d.theme).managerTitle}. “{themeText(d.theme).managerLine}”</p>
+        <button type="button" className="v4-primary" disabled={company.gold < managerCost(d.n)} onClick={() => act(c => hireManager(c, d.n, Date.now()), 'coin')}>Hire · <UiIcon name="gold" />{abbreviate(managerCost(d.n))}</button>
+      </>}
+      {d.manager && <>
+        <p><b>{themeText(d.theme).managerName}</b> · Lv {d.manager.level} supervisor · income ×{managerMult(d.manager.level).toFixed(2)}</p>
+        <button type="button" className="v4-primary" disabled={income.gold <= 0 && income.souls <= 0 && d.lastClaim <= now} onClick={() => act(c => claimIncome(c, d.n, Date.now(), addXp), 'coin')}>
+          Collect <UiIcon name="gold" />{abbreviate(income.gold)} <UiIcon name="soul" />{abbreviate(income.souls)}</button>
+        <button type="button" className="v4-buy" disabled={company.gold < managerLevelCost(d.n, d.manager.level)} onClick={() => act(c => levelUpManager(c, d.n), 'level')}>
+          Promote to Lv {d.manager.level + 1} (×{managerMult(d.manager.level + 1).toFixed(2)}) · <UiIcon name="gold" />{abbreviate(managerLevelCost(d.n, d.manager.level))}</button>
+        <p className="v4-muted">Every level adds 25% income; every 10th level doubles it. Earnings bank for up to {company.rank >= 4 ? 12 : 8} hours.</p>
+      </>}
+    </Drawer>
+    <Drawer open={portfolio} onClose={() => setPortfolio(false)} title="Dungeon portfolio">
+      {[...company.dungeons].reverse().map(x => {
+        const inc = pendingIncome(company, x, now);
+        return <button key={x.n} type="button" className={`v6-portfolio-row ${x.n === d.n ? 'on' : ''}`} onClick={() => { setN(x.n); onFocus?.(x.n); setPortfolio(false); }}>
+          <span className="v5-dungeon-num">#{x.n}</span>
+          <span><b>{dname(company, x.n)}</b><small>{x.cleared ? `Cleared · ${x.manager ? `supervisor Lv ${x.manager.level}` : 'no supervisor'}` : `${x.raidsWon}/${partiesToClear(x.n)} raids`} · {stationedIn(x).length} on staff</small></span>
+          {x.manager && inc.gold > 0 && <small className="v6-portfolio-income"><UiIcon name="gold" />{abbreviate(inc.gold)}</small>}
+        </button>;
+      })}
+    </Drawer>
+  </div>;
+}

@@ -1,0 +1,90 @@
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import type { CompanyState } from '../engine/company';
+import { CONTENT05, tileText, trapText } from '../engine/content05';
+import { layoutOf, type DungeonState } from '../engine/dungeon';
+import { BOARD_ASPECT } from '../engine/board';
+import type { BossGate, ClassId } from '../engine/types';
+import { BoardTileIcon, CharacterSprite, MonsterSprite, TrapIcon, boardBackgroundUrl, bossBackgroundUrl } from './art05';
+
+const NODE = 46;
+const GATE_LABEL: Record<BossGate, string> = { mini: 'Mini-boss', mid: 'Mid-boss', final: 'Final boss' };
+const GATE_INDEX: Record<BossGate, number> = { mini: 0, mid: 1, final: 2 };
+
+/**
+ * The dungeon's top-down floor plan (design §12–14): corridors, tile nodes and the three boss rooms. Used by the home
+ * screen (manage the dungeon) and the raid (party token, reachable tiles, forks). Any tile or boss room can be made
+ * tappable for management.
+ */
+export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true }: {
+  company: CompanyState; d: DungeonState;
+  token?: { at: number; look: string; classId: ClassId; count: number; hopping?: boolean };
+  reach?: Map<number, number>; forkOptions?: number[]; onChoose?: (n: number) => void;
+  onTile?: (target: { tile: number }) => void; onBossRoom?: (gate: BossGate) => void;
+  monsterHp?: Record<string, number>; gatesDone?: number; follow?: boolean;
+}) {
+  const layout = layoutOf(d);
+  const viewport = useRef<HTMLDivElement>(null);
+  const [view, setView] = useState({ w: 360, h: 420 });
+  useLayoutEffect(() => {
+    const el = viewport.current; if (!el) return;
+    const measure = () => setView({ w: el.clientWidth, h: el.clientHeight });
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, []);
+  const W = Math.max(280, view.w), H = W * BOARD_ASPECT;
+  const at = (i: number) => { const p = layout.pos[i] ?? layout.pos[0]!; return { x: p.x * W, y: p.y * W }; };
+  const focus = token ? at(token.at) : { x: W / 2, y: H / 2 };
+  // Camera: follow the party (or centre the room), clamped to the plan.
+  const camY = follow ? Math.min(0, Math.max(view.h - H, view.h / 2 - focus.y)) : 0;
+  const bg = boardBackgroundUrl(d.theme);
+  const ys = layout.chords.map(c => c.y * W).sort((a, b) => a - b);
+  const bands = ys.length === 2 ? [[0.11 * W, ys[0]!], [ys[0]!, ys[1]!], [ys[1]!, H - 0.11 * W]] : [[0, H / 3], [H / 3, (2 * H) / 3], [(2 * H) / 3, H]];
+  const rooms: { gate: BossGate; band: number[] }[] = [{ gate: 'final', band: bands[0]! }, { gate: 'mid', band: bands[1]! }, { gate: 'mini', band: bands[2]! }];
+  return <div className="v5-board-viewport" ref={viewport}>
+    <div className="v5-board v5-plan" style={{ width: W, height: H, transform: `translateY(${camY}px)` } as CSSProperties}>
+      {bg ? <img className="v5-plan-bg" src={bg} alt="" aria-hidden="true" draggable={false} /> : <div className="v5-plan-bg v5-plan-fallback" />}
+      {rooms.map(({ gate, band }) => {
+        const staff = d.bosses[gate];
+        const done = gatesDone !== undefined && gatesDone > GATE_INDEX[gate], next = gatesDone === GATE_INDEX[gate];
+        const url = bossBackgroundUrl(gate);
+        const Tag = onBossRoom ? 'button' : 'div';
+        return <Tag key={gate} {...(onBossRoom ? { type: 'button' as const, onClick: () => onBossRoom(gate), 'aria-label': `Staff the ${GATE_LABEL[gate]} room` } : {})}
+          className={`v5-plan-room ${done ? 'done' : ''} ${next ? 'next' : ''} ${onBossRoom ? 'tappable' : ''}`} style={{ left: W * 0.24, width: W * 0.52, top: (band[0]! + band[1]!) / 2 - W * 0.14, height: W * 0.28 }}>
+          {url && <img src={url} alt="" aria-hidden="true" draggable={false} />}
+          <span><b>{CONTENT05.board.bosses[gate]}</b>
+            <small>{GATE_LABEL[gate]} · {staff.length ? '' : 'unstaffed'}{done ? ' · cleared' : next ? ' · next' : ''}</small>
+            <i className="v6-room-crew">{staff.map(uid => { const m = company.monsters.find(x => x.uid === uid); return m ? <MonsterSprite key={uid} look={m.look} type={m.type} className={(monsterHp[uid] ?? 1) <= 0 ? 'down' : ''} /> : null; })}</i>
+          </span>
+        </Tag>;
+      })}
+      <svg className="v5-plan-paths" width={W} height={H} aria-hidden="true">
+        {layout.links.flatMap((next, i) => next.map(j => { const a = at(i), b = at(j); return <line key={`${i}-${j}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={layout.chords.some(c => c.nodes.includes(j) || c.nodes.includes(i)) ? 'shortcut' : ''} />; }))}
+      </svg>
+      {d.tiles.map((tile, i) => {
+        const p = at(i);
+        const staff = tile.kind === 'minion_room' ? (d.rooms[String(i)] ?? []) : [];
+        const alive = staff.filter(uid => (monsterHp[uid] ?? 1) > 0).length;
+        const step = reach?.get(i);
+        const fork = forkOptions.includes(i);
+        const manageable = !!onTile && (tile.kind === 'minion_room' || tile.kind === 'trap' || tile.kind === 'corridor');
+        const label = tile.kind === 'trap' ? trapText(tile.trap ?? 'spikes').name : tileText(tile.kind).name;
+        const click = fork ? () => onChoose?.(i) : manageable ? () => onTile!({ tile: i }) : undefined;
+        const Tag = click ? 'button' : 'div';
+        return <Tag key={i} {...(click ? { type: 'button' as const, onClick: click, 'aria-label': fork ? `Send them this way: ${label}` : `Manage ${label}` } : { title: label })}
+          className={`v5-node v5-tile-${tile.kind} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''}`}
+          style={{ left: p.x - NODE / 2, top: p.y - NODE / 2, width: NODE, height: NODE }}>
+          {tile.kind === 'trap' ? <TrapIcon trap={tile.trap ?? 'spikes'} /> : <BoardTileIcon id={tile.kind} />}
+          {(tile.kind === 'trap' || tile.kind === 'minion_room') && tile.level > 1 && <span className="v5-tile-level">{tile.level}</span>}
+          {tile.kind === 'minion_room' && <span className={`v5-tile-staff ${!staff.length || !alive ? 'empty' : ''}`}>{alive}/{staff.length}</span>}
+          {step && <span className="v5-tile-step">{step}</span>}
+        </Tag>;
+      })}
+      {token && <div className={`v5-token ${token.hopping ? 'hop' : ''}`} style={{ transform: `translate(${focus.x - 29}px, ${focus.y - 46}px)` }}>
+        <CharacterSprite look={token.look} classId={token.classId} pose="idle" />
+        <span className="v5-token-count">{token.count}</span>
+      </div>}
+    </div>
+  </div>;
+}

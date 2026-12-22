@@ -1,0 +1,101 @@
+import { useMemo, useState } from 'react';
+import type { CompanyState } from '../engine/company';
+import { monsterText } from '../engine/content';
+import { tileText, trapText } from '../engine/content05';
+import { addTrapCost, roomSlots, trapDamagePct, upgradeCost } from '../engine/data05';
+import { addTrap, capacity, dungeonOf, postOf, station, trapCount, upgradeTile, type Post } from '../engine/dungeon';
+import { abbreviate } from '../engine/format';
+import { monsterStats } from '../engine/stats';
+import { TRAP_IDS, type BossGate, type MonsterInstance } from '../engine/types';
+import { UiIcon } from './art';
+import { BoardTileIcon, MonsterSprite, TrapIcon } from './art05';
+import type { Act } from './act';
+import { Drawer } from './paper';
+
+export type ManageTarget = { tile: number } | { gate: BossGate };
+const GATE_NAME: Record<BossGate, string> = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart' };
+export const monsterPower = (c: CompanyState, m: MonsterInstance) => { const s = monsterStats(c, m); return Math.round(s.hp / 4 + Math.max(s.atk, s.mag) + s.def + s.res); };
+
+/** Manage one room, trap, corridor or boss room — on the home screen or between rolls mid-raid (design §14). */
+export function ManageDrawer({ company, act, n, target, onClose }: { company: CompanyState; act: Act; n: number; target: ManageTarget | null; onClose: () => void }) {
+  if (!target) return null;
+  const d = dungeonOf(company, n);
+  if ('gate' in target) return <Drawer open onClose={onClose} title={GATE_NAME[target.gate]}>
+    <p className="v4-muted">Boss rooms fight every raid when the alarm pulls the party in. Put your strongest here.</p>
+    <StaffPicker company={company} act={act} n={n} post={{ kind: 'boss', gate: target.gate }} onDone={onClose} />
+  </Drawer>;
+  const tile = d.tiles[target.tile];
+  if (!tile) return null;
+  if (tile.kind === 'minion_room') {
+    const cost = upgradeCost('minion_room', tile.level, n);
+    return <Drawer open onClose={onClose} title={`Minion room · Lv ${tile.level}`}>
+      <div className="v6-manage-row"><BoardTileIcon id="minion_room" /><span><b>{roomSlots(tile.level)} guard slot{roomSlots(tile.level) > 1 ? 's' : ''}</b><small>+{4 * (tile.level - 1)}% monster stats here · more slots at Lv 5 and 15</small></span>
+        <button type="button" className="v4-buy" disabled={company.gold < cost} onClick={() => act(c => upgradeTile(c, n, target.tile), 'level')}>Lv {tile.level + 1} <UiIcon name="gold" />{abbreviate(cost)}</button></div>
+      <StaffPicker company={company} act={act} n={n} post={{ kind: 'room', tile: target.tile }} onDone={onClose} />
+    </Drawer>;
+  }
+  if (tile.kind === 'trap') {
+    const trap = tile.trap ?? 'spikes';
+    const cost = upgradeCost('trap', tile.level, n);
+    return <Drawer open onClose={onClose} title={`${trapText(trap).name} · Lv ${tile.level}`}>
+      <div className="v6-manage-row"><TrapIcon trap={trap} /><span><b>{trapText(trap).description}</b><small>Hits each hero for {trapDamagePct(trap, tile.level).toFixed(1)}% of max HP → {trapDamagePct(trap, tile.level + 1).toFixed(1)}% at Lv {tile.level + 1}</small></span></div>
+      <button type="button" className="v4-buy" disabled={company.gold < cost} onClick={() => act(c => upgradeTile(c, n, target.tile), 'level')}>Upgrade to Lv {tile.level + 1} · <UiIcon name="gold" />{abbreviate(cost)}</button>
+    </Drawer>;
+  }
+  if (tile.kind === 'corridor') {
+    const cost = addTrapCost(n, trapCount(d));
+    return <Drawer open onClose={onClose} title="Empty corridor">
+      <p className="v4-muted">Build a trap here. Every trap built raises the price of the next. Cost: <UiIcon name="gold" />{abbreviate(cost)}</p>
+      <div className="v5-options">{TRAP_IDS.map(trap => <button key={trap} type="button" className="v5-option" disabled={company.gold < cost} onClick={() => { act(c => addTrap(c, n, target.tile, trap), 'level'); onClose(); }}>
+        <TrapIcon trap={trap} /><span><b>{trapText(trap).name}</b><small>{trapText(trap).description}</small></span></button>)}</div>
+    </Drawer>;
+  }
+  return <Drawer open onClose={onClose} title={tileText(tile.kind).name}><p>{tileText(tile.kind).description}</p></Drawer>;
+}
+
+function postName(c: CompanyState, uid: string): string {
+  const at = postOf(c, uid);
+  if (!at) return 'Break room';
+  return at.post.kind === 'boss' ? `D${at.n} ${GATE_NAME[at.post.gate]}` : `D${at.n} room ${at.post.tile}`;
+}
+
+/** Pick who guards a post. Available monsters first; others only on request; knocked-out monsters can't be picked. */
+export function StaffPicker({ company, act, n, post, onDone }: { company: CompanyState; act: Act; n: number; post: Post; onDone: () => void }) {
+  const d = dungeonOf(company, n);
+  const current = post.kind === 'boss' ? d.bosses[post.gate] : d.rooms[String(post.tile)] ?? [];
+  const cap = capacity(d, post, company.rank);
+  const [picked, setPicked] = useState<string[]>(current);
+  const [showAll, setShowAll] = useState(false);
+  const raidHp = company.raid?.dungeon === n ? company.raid.monsterHp : {};
+  const fighting = company.raid?.dungeon === n && company.raid.stage === 'battle';
+  const rows = useMemo(() => company.monsters
+    .map(m => ({ m, power: monsterPower(company, m), here: current.includes(m.uid), free: !postOf(company, m.uid), down: (raidHp[m.uid] ?? 1) <= 0 }))
+    .sort((a, b) => Number(b.here) - Number(a.here) || Number(b.free) - Number(a.free) || b.power - a.power), [company, current, raidHp]);
+  const visible = rows.filter(r => showAll || r.here || r.free || picked.includes(r.m.uid));
+  const hidden = rows.length - visible.length;
+  const toggle = (uid: string) => setPicked(p => (p.includes(uid) ? p.filter(x => x !== uid) : p.length < cap ? [...p, uid] : p));
+  const fillBest = () => setPicked(p => {
+    const next = [...p];
+    for (const r of rows) if (next.length < cap && !next.includes(r.m.uid) && (r.free || r.here) && !r.down) next.push(r.m.uid);
+    return next;
+  });
+  return <div className="v6-staff-picker">
+    <div className="v6-picker-head"><span className="v6-label">{picked.length}/{cap} assigned</span>
+      <button type="button" className="v4-secondary" onClick={fillBest} disabled={picked.length >= cap}>Fill with best available</button></div>
+    {fighting && <p className="v5-warning">Stations are locked during a fight. Change them after the battle.</p>}
+    <div className="v5-roster">
+      {visible.map(({ m, power, here, free, down }) => {
+        const on = picked.includes(m.uid);
+        return <button key={m.uid} type="button" className={`v5-roster-row ${on ? 'on' : ''} ${down ? 'down' : ''}`} aria-pressed={on} disabled={down && !on} onClick={() => toggle(m.uid)}>
+          <span className="v5-portrait"><MonsterSprite look={m.look} type={m.type} /></span>
+          <span><b>{m.name ?? monsterText(m.type).name}</b> <small>{monsterText(m.type).name} · Lv {m.level}</small><br />
+            <small>{down ? 'Knocked out this raid' : on ? (here ? 'On duty here' : free ? 'Assigning from the break room' : `Move from ${postName(company, m.uid)}`) : free ? 'Break room · available' : `On ${postName(company, m.uid)}`}</small></span>
+          <small className="v5-roster-stats">PWR {abbreviate(power)}</small>
+        </button>;
+      })}
+    </div>
+    {hidden > 0 && <button type="button" className="v4-secondary" onClick={() => setShowAll(true)}>Show {hidden} monster{hidden === 1 ? '' : 's'} on other posts</button>}
+    {!rows.some(r => r.free) && !showAll && <p className="v4-muted">Everyone is posted somewhere. Hire more at the Tavern (Hire tab), or show monsters on other posts to move them.</p>}
+    <button type="button" className="v4-primary" disabled={fighting} onClick={() => { act(c => station(c, n, post, picked), 'tap'); onDone(); }}>Save assignments</button>
+  </div>;
+}

@@ -1,6 +1,5 @@
 import { CORE_EFFECTS, MONSTERS, POINT_STATS, SOUL_EFFECT, STAT_CAPS, TUNING } from './data';
-import { gearDef } from './content';
-import { gearStats } from './economy';
+import { itemStats } from './forge';
 import type { CompanyState } from './company';
 import type { MonsterInstance, Stats, SubId } from './types';
 import { CONTENT } from './content';
@@ -37,7 +36,7 @@ export function monsterStats(company: CompanyState, monster: MonsterInstance): F
     const uid = monster.gear[slot];
     const item = uid ? company.inventory.find(i => i.uid === uid) : undefined;
     if (!item) continue;
-    for (const [stat, value] of Object.entries(gearStats(gearDef(item.defId, slot).statProfile, item.rarity, item.level)) as [SubId, number][]) gear[stat] = (gear[stat] ?? 0) + value;
+    for (const [stat, value] of Object.entries(itemStats(item, slot)) as [SubId, number][]) gear[stat] = (gear[stat] ?? 0) + value;
   }
   const bonus = companyBonus(company);
   const core = coreMultiplier(company);

@@ -1,0 +1,72 @@
+/*
+ * Onboarding layer (design §6) in the "Corporate Hell" frame (§12): ink panels, gold rules, crimson actions, hot-pink
+ * labels, clipped corners. No rounded pills, no emoji. Uses the tokens from v06.css.
+ */
+
+/* ---------- shared buttons ---------- */
+.v6h-btn { min-height: 44px; padding: 8px 14px; border: 0; background: var(--ink-1); color: var(--gold6); box-shadow: inset 0 0 0 1px var(--gold6);
+  font: 800 .78rem/1.1 var(--sans); letter-spacing: .06em; text-transform: uppercase; clip-path: var(--cut-sm); cursor: pointer; }
+.v6h-btn.primary { background: linear-gradient(var(--hot), var(--crimson) 55%, #5e0718); color: #fff; box-shadow: inset 0 -3px 0 #3a0010; text-shadow: 0 1px 0 #3a0010; }
+.v6h-btn.ghost { background: transparent; color: var(--text-dim); box-shadow: inset 0 0 0 1px var(--rule); }
+.v6h-btn:not(:disabled):active { transform: translateY(2px); }
+.v6h-btn:focus-visible, .v6h-link:focus-visible, .v6h-help:focus-visible, .v6h-term-word:focus-visible, .v6h-index button:focus-visible { outline: 2px solid var(--hot); outline-offset: 2px; }
+.v6h-link { min-height: 44px; padding: 0 2px; border: 0; background: none; color: var(--hot); font: 800 .78rem/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; text-align: left; cursor: pointer; justify-self: start; }
+.v6h-link.back { color: var(--gold6); }
+.v6h-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* ---------- the "?" on screen headers ---------- */
+.v6h-help { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; background: var(--ink-1); color: var(--gold6);
+  box-shadow: inset 0 0 0 1px var(--gold6); font: 400 1.25rem/1 var(--display); clip-path: var(--cut-sm); cursor: pointer; }
+.v6h-help:active { background: var(--crimson); color: #fff; }
+
+/* ---------- handbook ---------- */
+.v6h-fineprint { margin: 0; color: var(--text-dim); font-size: .82rem; font-style: italic; }
+.v6h-index { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.v6h-index button { width: 100%; min-height: 48px; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 12px;
+  border: 0; background: linear-gradient(180deg, var(--ink-2), var(--ink-1)); color: var(--text); box-shadow: inset 0 0 0 1px var(--rule); clip-path: var(--cut-sm);
+  text-align: left; cursor: pointer; }
+.v6h-index button:hover, .v6h-index button:active { box-shadow: inset 0 0 0 1px var(--gold6), inset 3px 0 0 var(--crimson); }
+.v6h-index-no { font: 400 1rem/1 var(--display); color: var(--gold6); }
+.v6h-index-title { font: 400 1.02rem/1.1 var(--display); text-transform: uppercase; letter-spacing: .03em; }
+.v6h-index button > span:last-child { color: var(--hot); font-weight: 900; }
+.v6h-page .v6h-page-body { margin: 0; font-size: .92rem; line-height: 1.45; }
+.v6h-example { margin: 0; padding: 8px 10px; background: #b3122e14; border-left: 3px solid var(--crimson); font-size: .86rem; line-height: 1.4; }
+.v6h-example .v6-label { display: block; margin-bottom: 2px; color: var(--crimson); }
+
+/* ---------- first-time explainer ---------- */
+.v6h-explainer { display: grid; gap: 12px; justify-items: start; }
+.v6h-explainer p { margin: 0; font-size: .95rem; line-height: 1.45; color: var(--text); }
+.v6h-explainer .v6-stamp { color: var(--gold6); font-size: .95rem; }
+
+/* ---------- glossary term ---------- */
+.v6h-term { position: relative; display: inline; }
+.v6h-term-word { display: inline; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline dotted var(--gold6); text-decoration-thickness: 2px;
+  text-underline-offset: 3px; cursor: help; }
+.v6h-term-word[aria-expanded='true'] { color: var(--hot); }
+.v6h-term-pop { position: absolute; z-index: 60; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: max-content; max-width: min(260px, 80vw);
+  padding: 8px 10px; background: var(--ink-0); color: var(--text); box-shadow: inset 0 0 0 1px var(--gold6), 0 8px 20px #000c; clip-path: var(--cut-sm);
+  font: 500 .82rem/1.35 var(--sans); text-align: left; text-transform: none; letter-spacing: 0; white-space: normal; }
+.v6h-term-pop b { display: block; margin-bottom: 2px; color: var(--hot); font-size: .64rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+
+/* ---------- guided first raid: slim non-modal bar above the action bar ---------- */
+.v6h-coach { position: relative; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; margin: 6px 0; padding: 6px 8px 6px 6px;
+  background: linear-gradient(90deg, #2c0a13, var(--ink-1)); box-shadow: inset 0 0 0 1px var(--gold6), inset 3px 0 0 var(--crimson); clip-path: var(--cut-sm);
+  animation: v6h-in .22s cubic-bezier(.2, .8, .3, 1); }
+.v6h-coach .v5-staffcam { background: none; box-shadow: none; clip-path: none; padding: 0; margin: 0; min-width: 0; }
+.v6h-coach .v5-staff-copy small { color: var(--hot); letter-spacing: .14em; text-transform: uppercase; font-size: .6rem; font-weight: 800; }
+.v6h-coach .v5-staff-copy q { color: var(--text); font-size: .88rem; line-height: 1.3; quotes: none; }
+.v6h-coach-actions { display: grid; grid-auto-flow: column; align-items: center; gap: 6px; }
+.v6h-coach-count { color: var(--text-dim); font-size: .7rem; font-variant-numeric: tabular-nums; }
+.v6h-coach .v6h-btn { min-height: 44px; padding: 6px 10px; font-size: .7rem; }
+@media (max-width: 380px) {
+  .v6h-coach { grid-template-columns: 1fr; }
+  .v6h-coach-actions { justify-content: end; }
+}
+@keyframes v6h-in { from { transform: translateY(10px); opacity: 0; } }
+
+/* ---------- "Orientation available" card ---------- */
+.v6h-offer { display: grid; gap: 8px; padding: 12px; background: linear-gradient(180deg, var(--ink-2), var(--ink-1));
+  box-shadow: inset 0 0 0 1px var(--gold6), inset 0 0 0 3px var(--ink-1), inset 0 0 0 4px var(--crimson); clip-path: var(--cut); }
+.v6h-offer .v5-staffcam { background: none; box-shadow: none; clip-path: none; padding: 0; }
+
+@media (prefers-reduced-motion: reduce) { .v6h-coach { animation: none; } }

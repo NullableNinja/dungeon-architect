@@ -65,14 +65,31 @@ export const offlineCapHours = (rank: number) => (rank >= 4 ? 12 : 8);
 /**
  * Gold per hour for a managed dungeon: grows with the dungeon number, its room/trap levels, ×2 each time the
  * AVERAGE tile level passes a multiple of 25 (AdVenture Capitalist milestones — per-tile costs keep this bounded),
- * and its staff.
+ * its staff and (v0.6) its supervisor's level multiplier.
  */
-export function incomePerHour(n: number, totalLevels: number, staff: number, tiles = 10): number {
+export function incomePerHour(n: number, totalLevels: number, staff: number, tiles = 10, managerLevel = 1): number {
   const average = totalLevels / Math.max(1, tiles);
-  const value = 200 * RAID.potDungeonGrowth ** (n - 1) * (1 + 0.05 * totalLevels) * 2 ** Math.floor(average / 25) * (1 + 0.1 * staff);
+  const value = 200 * RAID.potDungeonGrowth ** (n - 1) * (1 + 0.05 * totalLevels) * 2 ** Math.floor(average / 25) * (1 + 0.1 * staff) * managerMult(managerLevel);
   return Number.isFinite(value) ? value : Number.MAX_SAFE_INTEGER;
 }
-export const soulsPerHour = (n: number) => 0.6 * RAID.soulsDungeonGrowth ** (n - 1);
+/** Souls per hour a managed dungeon earns (design §16: 3 × 1.25^(n−1), up from 0.6/h), times the supervisor multiplier. */
+export const soulsPerHour = (n: number, managerLevel = 1) => 3 * RAID.soulsDungeonGrowth ** (n - 1) * managerMult(managerLevel);
+/** Gems per hour each managed dungeon accrues (design §17.1); fractions are kept as `gemDust`. */
+export const GEMS_PER_MANAGER_HOUR = 0.125;
+
+// ---------- v0.6 supervisor levels (design §16) ----------
+/** Gold to raise dungeon n's supervisor from `level` to `level + 1`. */
+export const managerLevelCost = (n: number, level: number) => Math.round(managerCost(n) * 0.5 * 1.32 ** (level - 1));
+/** Income and souls multiplier for a supervisor at `level`: +25% a level, ×2 at every tenth level (AdVenture Capitalist milestones). */
+export const managerMult = (level: number) => { const l = Math.max(1, Math.floor(level)); return (1 + 0.25 * (l - 1)) * 2 ** Math.floor(l / 10); };
+
+// ---------- v0.6 Forge & Treasury resources (design §17.1) ----------
+/** Bones per movement step in dungeon n; traps ×1, battles ×3 and downed heroes ×5 on top. */
+export const bonesPerAction = (n: number) => Math.round(2 * 1.25 ** (n - 1));
+export const BONES = { trapHit: 1, battle: 3, heroDowned: 5 };
+export const GEMS = { firstClearBase: 25, firstClearPerDungeon: 5, champion: 10, promotion: 20 };
+/** Gems for the first clear of dungeon n. */
+export const firstClearGems = (n: number) => GEMS.firstClearBase + GEMS.firstClearPerDungeon * n;
 export const managerXpPerHour = (n: number) => 20 * RAID.xpDungeonGrowth ** (n - 1);
 
 // ---------- promotion ----------

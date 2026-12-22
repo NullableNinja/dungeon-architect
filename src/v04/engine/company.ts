@@ -25,6 +25,16 @@ export interface CompanyState {
   lastOutcome: RaidOutcome | null;
   /** v0.6 player preferences that belong to the company save. */
   prefs: { autoEquip: boolean };
+  /** v0.6 Forge & Treasury (design §17.1): bones from every board action, rare gems, fractional manager gems. */
+  bones: number;
+  gems: number;
+  gemDust: number;
+  /** Legendary chests opened since the last one that held a legendary-or-better item. */
+  chestPity: number;
+  /** Chests opened so far: seeds the next chest, so a reload never re-rolls one. */
+  chestsOpened: number;
+  /** v0.6 onboarding: ids of explanations the player has already seen. */
+  seen: string[];
 }
 
 export function newCompany(seed: string, now = 0): CompanyState {
@@ -42,5 +52,6 @@ export function newCompany(seed: string, now = 0): CompanyState {
     nextUid: monsters.length + 1,
     counters: { raids: 0, raidsWon: 0, raidsLost: 0, kills: 0, promotions: 0, laps: 0 },
     dungeons: [first], raid: null, lastOutcome: null, prefs: { autoEquip: true },
+    bones: 0, gems: 0, gemDust: 0, chestPity: 0, chestsOpened: 0, seen: [],
   };
 }

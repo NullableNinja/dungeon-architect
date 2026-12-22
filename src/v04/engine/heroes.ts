@@ -5,13 +5,15 @@ import { CONTENT } from './content';
 import { CONTENT05, type StoryParty } from './content05';
 import { applyPersonality } from './party';
 import { gearStats } from './economy';
+import { rollAffix } from './forge';
 import { gearDef } from './content';
 import { CLASS_RESIST } from './skills';
 import { pickAppearance } from './appearances';
 import { themeFor } from './data05';
-import { CLASS_IDS, RARITY_IDS, SLOTS, type ClassId, type Rarity, type Stats, type StatusId } from './types';
+import { CLASS_IDS, RARITY_IDS, SLOTS, type ClassId, type Affix, type Rarity, type Stats, type StatusId } from './types';
 
-export interface HeroItem { defId: string; rarity: Rarity; level: number }
+/** Gear a hero carries (and drops). v0.6: may carry an affix, which stays on the item when you loot it. */
+export interface HeroItem { defId: string; rarity: Rarity; level: number; affix?: Affix }
 export interface Hero {
   id: string; name: string; classId: ClassId; personality: string; look: string; level: number;
   stats: Stats; maxHp: number; hp: number; gear: HeroItem[]; gold: number;
@@ -123,7 +125,10 @@ export function generateRaidParty(seed: string, n: number, raid: number, total: 
     const pool = dropPool(n);
     for (let k = 0; k < items; k++) {
       const def = gearDef(pickWeighted(rng, pool));
-      gear.push({ defId: def.id, rarity: rollRarity(rng, n, champion), level: Math.max(1, Math.round(heroLevel(n, raid) / 2)) });
+      const rarity = rollRarity(rng, n, champion), level = Math.max(1, Math.round(heroLevel(n, raid) / 2));
+      // Affixes use their own stream so the v0.5 party rolls (and the tuned difficulty) are unchanged.
+      const affix = rollAffix(`${seed}:${n}:${raid}:${replay ? 'r' : 's'}:${i}:${k}`, rarity, level);
+      gear.push({ defId: def.id, rarity, level, ...(affix ? { affix } : {}) });
     }
     for (const item of gear) for (const [stat, value] of Object.entries(gearStats(gearDef(item.defId).statProfile, item.rarity, item.level))) {
       if (stat in stats) stats[stat as keyof Stats] += value ?? 0;

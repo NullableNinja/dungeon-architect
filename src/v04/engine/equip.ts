@@ -1,5 +1,5 @@
 import { gearDef } from './content';
-import { gearStats } from './economy';
+import { itemStats } from './forge';
 import { MONSTERS } from './data';
 import { monsterStats } from './stats';
 import { SLOTS, type MonsterInstance, type Slot } from './types';
@@ -16,7 +16,7 @@ export interface EquipChange { uid: string; slot: Slot; from?: string; to: strin
 export function itemScore(c: CompanyState, monster: MonsterInstance, itemUid: string, goldMatters: boolean): number {
   const item = c.inventory.find(i => i.uid === itemUid);
   if (!item) return 0;
-  const s = gearStats(gearDef(item.defId).statProfile, item.rarity, item.level);
+  const s = itemStats(item);
   const magic = MONSTERS[monster.type].attack === 'magic';
   const base = monsterStats(c, monster);
   const main = Math.max(1, magic ? base.mag : base.atk);

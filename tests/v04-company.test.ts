@@ -98,7 +98,8 @@ describe('gear', () => {
   it('needs the blacksmith (rank 3) to level and merge', () => {
     const c = rich(grantItem(newCompany('smith'), 'placeholder_wooden_sword', 'common'));
     expect(() => levelItem(c, c.inventory[0]!.uid)).toThrow(/Manager|rank/i);
-    const r3 = levelItem({ ...c, rank: 3 }, c.inventory[0]!.uid);
+    expect(() => levelItem({ ...c, rank: 3, bones: 0 }, c.inventory[0]!.uid)).toThrow(/bones/i);
+    const r3 = levelItem({ ...c, rank: 3, bones: 100 }, c.inventory[0]!.uid);
     expect(r3.inventory[0]!.level).toBe(2);
   });
 

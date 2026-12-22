@@ -1,0 +1,199 @@
+/**
+ * The Employee Handbook, coach marks, first-time explainers and glossary (design §6, §17).
+ *
+ * The copy below is Claude's placeholder in the deadpan company voice: plain explanation first, the joke second. ChatGPT
+ * may deliver `src/v04/content/handbook.json` (schema in docs/24_V06_CHATGPT_UI_KIT_REQUEST.md); every entry in it that
+ * validates (known id, non-empty, within the length limit) replaces the placeholder with the same id, and anything
+ * missing or invalid falls back here.
+ */
+
+export const PAGE_IDS = ['raids', 'forks', 'alarm', 'stations', 'traps', 'cards', 'loot', 'managers', 'promotion', 'blacksmith', 'autopilot', 'tavern', 'crew', 'forge', 'treasury'] as const;
+export const COACH_IDS = ['intro', 'stations', 'roll', 'tiles', 'alarm', 'fork', 'outcome'] as const;
+export const EXPLAINER_IDS = ['forks', 'cards', 'blacksmith', 'managers', 'soul_tuning', 'treasury'] as const;
+export const GLOSSARY_TERMS = ['Overtime', 'Shatter', 'Ticket Booth', 'Loot sack', 'Fortify', 'Replay', 'Boss alarm', 'Station', 'Evolve', 'Theft', 'Bones', 'Gems', 'Supervisor'] as const;
+export type PageId = typeof PAGE_IDS[number];
+export type CoachId = typeof COACH_IDS[number];
+export type ExplainerId = typeof EXPLAINER_IDS[number];
+export type GlossaryTerm = typeof GLOSSARY_TERMS[number];
+
+export interface HandbookPage { id: PageId; title: string; body: string; example: string }
+export interface ExplainerText { title: string; body: string }
+export interface Handbook {
+  pages: HandbookPage[];
+  coach: Record<CoachId, string>;
+  explainers: Record<ExplainerId, ExplainerText>;
+  glossary: Record<GlossaryTerm, string>;
+}
+
+/** Character limits from the ChatGPT request (docs/24). */
+export const LIMITS = { pageTitle: 32, pageBody: 420, pageExample: 160, coach: 110, explainerTitle: 32, explainerBody: 220, glossary: 110 } as const;
+
+// ---------- placeholder copy ----------
+const PH_PAGES: HandbookPage[] = [
+  { id: 'raids', title: 'Raids and the Board',
+    body: 'One party of adventurers raids at a time. Each turn they roll a die and walk that far around your floor plan, and the tile they land on happens to them: rooms start fights, traps hurt, campfires heal. Every lap past the Ticket Booth pays you. You win when every hero is down; they win by beating your final boss. Win 5, 6, 8, then 10 raids to clear a dungeon. Repeat customers are the business model.',
+    example: 'A party rolls a 3 and lands on Surprise Floor Spikes: every hero loses 9% of their max HP. Nobody files a complaint in time.' },
+  { id: 'forks', title: 'Forks',
+    body: 'Some corridors split. When the party reaches a fork, the move pauses and you choose the corridor; they walk the rest of their roll that way. Herd them into traps and staffed rooms, and away from campfires and the vault. Auto-path chooses for you. Free will is not included in the admission price.',
+    example: 'A roll of 5 stops at a fork after 2 steps. Take the shortcut and the last 3 steps end in a staffed minion room.' },
+  { id: 'alarm', title: 'Boss Alarm and Bosses',
+    body: 'The boss alarm counts turns. On set turns (8, 16 and 24 in the first dungeon) it rings and pulls the party into your mini-boss, then the mid-boss, then the final boss at the Dungeon Heart. Down every hero at any boss and you win. If they get past the mini- or mid-boss, the raid goes on and your crew picks a card. If they beat the final boss, they win. An unstaffed boss room is waved through.',
+    example: 'Turn 8: the alarm rings and the party is marched into the mini-boss room. Attendance is mandatory.' },
+  { id: 'stations', title: 'Stations and Rooms',
+    body: 'A station is a post your monsters guard: a minion room on the board or one of the three boss rooms. A minion room holds 1 monster, 2 from room level 5 and 3 from level 15; boss rooms gain seats as you rank up. Each monster holds one post at a time. An unstaffed room is just a room. Between rolls you can restaff the dungeon being raided, but knocked-out monsters stay out until the raid ends.',
+    example: 'Move your goblin into the room two tiles past the Ticket Booth. Every party that lands there now has a meeting with a goblin.' },
+  { id: 'traps', title: 'Traps and Building',
+    body: 'A trap hits every standing hero for a share of their max HP when the party lands on it. Some add burn, freeze, shock or poison; a net holds the party for a turn. Spend gold to upgrade rooms and traps or to turn an empty corridor into a trap. Upgrades last for every later raid. A Build Permit tile offers a free upgrade or Fortify mid-raid. Capital expenditure, but pointier.',
+    example: 'Upgrade Surprise Floor Spikes from level 1 to 6 and each landing takes 13% of every hero’s max HP instead of 9%.' },
+  { id: 'cards', title: 'Cards, Skills and Evolutions',
+    body: 'When the party lands on a Card Shrine, or gets past your mini- or mid-boss, you pick one of three: a card (a crew-wide perk such as lifesteal or thorns) or a skill your stationed monsters cast in fights. Picking a skill again levels it up; at level 5 it evolves into a stronger form. Cards and skills last for this raid only. The training budget resets at the end of every raid.',
+    example: 'Pick Fireball three times and it hits 50% harder than at level 1. Two more picks and it evolves into Inferno.' },
+  { id: 'loot', title: 'Loot, Souls and Theft',
+    body: 'Every hero your crew downs drops all their gear and their soul, and you keep both whatever happens. Win the raid and you also take the prize pot, their loot sack with interest and their pocket money. Lose and each survivor still hands over one item at the door, you get a small consolation, and they steal 15% of your gold (capped) plus your best unlocked, unworn item. Lock what you love.',
+    example: 'They win while you hold 1,000 gold: they leave with 150 of it and your best spare sword. Lock the sword next time.' },
+  { id: 'managers', title: 'Managers and Passive Income',
+    body: 'Clear a dungeon and you can hire its manager. A managed dungeon earns gold, souls and a trickle of gems every hour, and its stationed monsters earn XP, even while you are away (up to 8 hours, 12 from rank 4). Tap Collect to bank it. Room and trap levels and staff raise the income; supervisor levels multiply it. Middle management, finally useful.',
+    example: 'Hire dungeon 1’s manager, come back after lunch and tap Collect: three hours of gold and souls, filed and banked.' },
+  { id: 'promotion', title: 'Promotion and Reviews',
+    body: 'Your rank is your job title. Spend gold on the five core attributes; each is capped at 10 × your rank. To promote, raise every core attribute to the cap and pass your performance review by winning enough raids in total (1, then 3, 6, 10…). Each promotion raises the caps, pays 20 gems and unlocks things: soul tuning at rank 2, the Blacksmith at rank 3. The ladder has no top you will enjoy.',
+    example: 'As a Dungeon Intern, raise all five attributes to 10 and win 1 raid. File the paperwork. Congratulations, Shift Supervisor.' },
+  { id: 'blacksmith', title: 'The Blacksmith',
+    body: 'Opens at rank 3 on the Gear tab. Upgrade gear with bones and gold, up to level 100. Merge three copies of the same item and rarity into one of the next rarity; Auto-merge does every eligible stack at once, highest rarity first. Reforge rerolls an item’s bonus stat for bones. Salvage scraps a spare item for bones. Locked and worn items are never merged or salvaged. Absurd merges wait for rank 9.',
+    example: 'Three common Discount Wooden Swords merge into one uncommon one, at the highest level of the three.' },
+  { id: 'autopilot', title: 'Autopilot',
+    body: 'Autopilot plays the dull parts. Off: you roll and choose everything. Auto-roll: it rolls; you choose forks, cards, builds and memos. Auto-path: it also herds the party at forks. Auto-continue: it does all of that, takes the picks and starts the next raid by itself. Change it any time on the raid screen. Delegation is a leadership skill.',
+    example: 'Set Auto-continue, put the phone down, and the dungeon keeps taking meetings without you.' },
+  { id: 'tavern', title: 'The Tavern',
+    body: 'The Tavern lists monsters looking for work. Hiring is free until you employ 5 monsters; each hire after that costs more. A new hire reports to the first open post in your newest dungeon, or the break room if there is none. The candidates change after every raid, and better monster types join the pool as your rank rises. Every position is entry level. Forever.',
+    example: 'Your sixth monster costs 30 gold. The seventh costs more. That is how hiring works everywhere, apparently.' },
+  { id: 'crew', title: 'Crew and Gear',
+    body: 'The Crew tab holds every personnel file. Each monster has a type, a level and three gear slots: weapon, armor and trinket. Monsters earn XP from raids they fight in and from managed dungeons. Open a file to change gear or move the monster to another post. Auto-equip hands out the best gear, frontier dungeon first; pin Keep my loadout to protect a hand-built set.',
+    example: 'Tap Auto-equip best gear: your Dungeon Heart crew gets the sharpest swords before the break room gets anything.' },
+  { id: 'forge', title: 'Bones and the Forge',
+    body: 'Bones are the everyday forge currency. You earn them automatically on the board: every step the party takes, plus more when a trap hits them, a battle is fought or a hero goes down. They are banked the moment you earn them, so you keep them win or lose. Spend bones at the Blacksmith to upgrade, reforge and salvage gear. Rare and better items carry one bonus stat, called an affix.',
+    example: 'In dungeon 1, a party walking 6 tiles earns you 12 bones before anyone is even hurt.' },
+  { id: 'treasury', title: 'Gems and the Treasury',
+    body: 'Gems are the rare currency. You earn them from first clears, champion raids, promotions and, slowly, managers. The Treasury sells chests of gear: a Supply Crate for gold, a Rare Chest for 40 gems (at least one rare item) and a Legendary Chest for 120 gems (at least one epic, and a legendary by the 10th chest at the latest). Chest items suit your newest dungeon.',
+    example: 'Clear dungeon 1 for 30 gems, get promoted for 20 more, and buy a Rare Chest: three items, one of them rare or better.' },
+];
+
+const PH_COACH: Record<CoachId, string> = {
+  intro: 'This Incident Report is today’s raiding party. Your job: they leave poorer, or not at all.',
+  stations: 'Your monsters guard the rooms on this floor plan. Tap a room to see who is on shift.',
+  roll: 'Tap Roll. The party walks that many tiles, and whatever they land on happens to them.',
+  tiles: 'Traps hurt them, campfires heal them, staffed rooms start fights. The board does the paperwork.',
+  alarm: 'The boss alarm counts turns. When it rings, the party is dragged to your next boss.',
+  fork: 'A fork. Tap a corridor to herd them toward traps and staffed rooms, away from the campfire.',
+  outcome: 'Raid filed. Downed heroes paid in gear and souls; winners take a cut. Same time next raid.',
+};
+
+const PH_EXPLAINERS: Record<ExplainerId, ExplainerText> = {
+  forks: { title: 'Forks: You Choose',
+    body: 'The party stopped at a fork. Tap a corridor and they walk the rest of their roll that way. Steer them into traps and staffed rooms. Auto-path can do this for you, minus the satisfaction.' },
+  cards: { title: 'Card Shrine',
+    body: 'Pick one of three: a perk for your whole crew or a skill your monsters cast in fights. Picking a skill again levels it; level 5 evolves it. All of it resets when the raid ends.' },
+  blacksmith: { title: 'The Blacksmith Is Open',
+    body: 'Rank 3 opens the Blacksmith on the Gear tab: upgrade gear with bones and gold, merge three copies into a rarer one, reforge bonus stats, salvage spares. Auto-merge does the tedious part.' },
+  managers: { title: 'Dungeon Cleared',
+    body: 'This dungeon is cleared and the next one is open. Hire its manager to earn gold, souls and gems every hour, even offline, then tap Collect. Level the supervisor to multiply it.' },
+  soul_tuning: { title: 'Soul Tuning',
+    body: 'Rank 2 lets you spend souls on fine-tuning: permanent boosts to one stat at a time, such as attack, HP or crit, for your whole crew. Souls come from downed heroes. Ethically sourced, mostly.' },
+  treasury: { title: 'A Chest Is Affordable',
+    body: 'You can afford a chest in the Treasury. Supply Crates cost gold; Rare and Legendary Chests cost gems and guarantee better rarities. Items suit your newest dungeon. Spending is encouraged.' },
+};
+
+const PH_GLOSSARY: Record<GlossaryTerm, string> = {
+  Overtime: 'From a battle’s 60th action, damage is ×1.5 and healing ×0.5. Nobody gets paid extra.',
+  Shatter: 'Ice Shard hitting a burning hero ends the burn and deals 50% bonus damage. A frank exchange of views.',
+  'Ticket Booth': 'The start tile. Every lap the party passes it, they pay you a ticket fee in gold.',
+  'Loot sack': 'Gold the heroes grab from your vault. Beat them and you get it back with 50% interest.',
+  Fortify: 'A build option: your next boss room’s crew fights 25% stronger for the rest of the raid.',
+  Replay: 'Raiding a dungeon you already cleared. Easier parties, still paid, still counts for your review.',
+  'Boss alarm': 'A turn counter. When it rings, the party is pulled into your next boss room, ready or not.',
+  Station: 'A post your monsters guard: a minion room or a boss room. One post per monster.',
+  Evolve: 'A raid skill picked up to level 5 becomes its stronger evolved form until the raid ends.',
+  Theft: 'If heroes win, they take 15% of your gold (capped) and your best unlocked, unworn item.',
+  Bones: 'Common currency earned on every board move, trap hit, battle and downed hero. Spent at the Forge.',
+  Gems: 'Rare currency from first clears, champion wins, promotions and managers. Buys chests of gear.',
+  Supervisor: 'A dungeon’s manager. Level them up with gold to multiply that dungeon’s gold and soul income.',
+};
+
+export const PLACEHOLDER: Handbook = { pages: PH_PAGES, coach: PH_COACH, explainers: PH_EXPLAINERS, glossary: PH_GLOSSARY };
+
+// ---------- the ChatGPT delivery ----------
+type Obj = Record<string, unknown>;
+const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
+const okStr = (v: unknown, max: number): v is string => typeof v === 'string' && v.trim().length > 0 && v.length <= max;
+
+/**
+ * Merge a handbook.json-shaped object over the placeholders, entry by entry. Unknown ids, duplicates, empty or
+ * over-long strings are rejected (listed in `problems`) and that entry keeps its placeholder.
+ */
+export function mergeHandbook(data: unknown): Handbook & { problems: string[] } {
+  const problems: string[] = [];
+  const out: Handbook = { pages: PH_PAGES.map(p => ({ ...p })), coach: { ...PH_COACH }, explainers: { ...PH_EXPLAINERS }, glossary: { ...PH_GLOSSARY } };
+  if (data === undefined) return { ...out, problems };
+  if (!isObj(data)) return { ...out, problems: ['handbook.json must be an object'] };
+  const entries = (key: string, known: readonly string[]): Obj[] => {
+    const list = data[key];
+    if (list === undefined) return [];
+    if (!Array.isArray(list)) { problems.push(`${key} must be an array`); return []; }
+    const seen = new Set<string>();
+    return list.filter((e): e is Obj => {
+      const id = isObj(e) ? e.id : undefined;
+      if (typeof id !== 'string' || !known.includes(id)) { problems.push(`${key}: unknown id ${JSON.stringify(id)}`); return false; }
+      if (seen.has(id)) { problems.push(`${key}: duplicate id "${id}"`); return false; }
+      seen.add(id);
+      return true;
+    });
+  };
+  for (const e of entries('pages', PAGE_IDS)) {
+    if (okStr(e.title, LIMITS.pageTitle) && okStr(e.body, LIMITS.pageBody) && okStr(e.example, LIMITS.pageExample)) {
+      out.pages = out.pages.map(p => (p.id === e.id ? { id: p.id, title: e.title as string, body: e.body as string, example: e.example as string } : p));
+    } else problems.push(`pages.${String(e.id)}: title ≤ ${LIMITS.pageTitle}, body ≤ ${LIMITS.pageBody} and example ≤ ${LIMITS.pageExample} chars, all non-empty`);
+  }
+  for (const e of entries('coach', COACH_IDS)) {
+    if (okStr(e.line, LIMITS.coach)) out.coach[e.id as CoachId] = e.line;
+    else problems.push(`coach.${String(e.id)}: line must be 1–${LIMITS.coach} chars`);
+  }
+  for (const e of entries('explainers', EXPLAINER_IDS)) {
+    if (okStr(e.title, LIMITS.explainerTitle) && okStr(e.body, LIMITS.explainerBody)) out.explainers[e.id as ExplainerId] = { title: e.title, body: e.body };
+    else problems.push(`explainers.${String(e.id)}: title ≤ ${LIMITS.explainerTitle} and body ≤ ${LIMITS.explainerBody} chars, non-empty`);
+  }
+  if (data.glossary !== undefined) {
+    if (!isObj(data.glossary)) problems.push('glossary must be an object');
+    else for (const [term, line] of Object.entries(data.glossary)) {
+      const known = GLOSSARY_TERMS.find(t => t.toLowerCase() === term.toLowerCase());
+      if (!known) problems.push(`glossary: unknown term "${term}"`);
+      else if (!okStr(line, LIMITS.glossary)) problems.push(`glossary.${term}: must be 1–${LIMITS.glossary} chars`);
+      else out.glossary[known] = line;
+    }
+  }
+  return { ...out, problems };
+}
+
+const files = import.meta.glob('../../content/handbook.json', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
+function parse(text: string | undefined): unknown {
+  if (typeof text !== 'string') return undefined;
+  try { return JSON.parse(text) as unknown; } catch { return null; }
+}
+const loaded = mergeHandbook(parse(files['../../content/handbook.json']));
+if (loaded.problems.length && import.meta.env?.DEV) console.warn('[v0.6 handbook] handbook.json entries rejected, using placeholders:', loaded.problems);
+
+/** Handbook pages in display order. */
+export const HANDBOOK: HandbookPage[] = loaded.pages;
+/** Coach marks for the guided first raid, keyed by step. */
+export const COACH: Record<CoachId, string> = loaded.coach;
+/** First-time explainer cards, keyed by id. */
+export const EXPLAINERS: Record<ExplainerId, ExplainerText> = loaded.explainers;
+/** One-line glossary definitions, keyed by term. */
+export const GLOSSARY: Record<GlossaryTerm, string> = loaded.glossary;
+/** Problems found in handbook.json (rejected entries fall back to the placeholders); empty when it is absent or clean. */
+export const HANDBOOK_SOURCE = { rejected: loaded.problems };
+
+export const handbookPage = (id: PageId): HandbookPage => HANDBOOK.find(p => p.id === id) ?? PH_PAGES.find(p => p.id === id)!;
+/** Glossary line for a term, case-insensitive; undefined for unknown terms. */
+export function glossaryLine(word: string): string | undefined {
+  const term = GLOSSARY_TERMS.find(t => t.toLowerCase() === word.trim().toLowerCase());
+  return term ? GLOSSARY[term] : undefined;
+}

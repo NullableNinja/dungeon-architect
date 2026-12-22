@@ -1,6 +1,6 @@
 import { createRng } from '../../engine/rng';
 import { CLASSES, TUNING } from './data';
-import { RAID, partiesToClear, ticketGold, trapDamagePct, TRAP_BASE } from './data05';
+import { BONES, GEMS, RAID, bonesPerAction, firstClearGems, partiesToClear, ticketGold, trapDamagePct, TRAP_BASE } from './data05';
 import { CONTENT } from './content';
 import { CONTENT05, trapText } from './content05';
 import { simulateBattle, type BattleMods, type BattleResult, type Combatant } from './battle';
@@ -43,12 +43,16 @@ export interface RaidState {
   fork?: { at: number; options: number[]; steps: number; die: number } | null;
   /** Movement segments so far (the UI animates each new one). */
   moves?: number;
+  /** v0.6: bones earned so far this raid (already banked in company.bones; the raid strip's running counter). */
+  bones?: number;
 }
 export interface RaidOutcome {
   dungeon: number; raidNo: number; won: boolean; abandoned: boolean; partyName: string; line: string;
   gold: number; souls: number; xp: number; items: HeroItem[]; stolenGold: number; stolenItem: HeroItem | null; cleared: boolean; newDungeon: number | null;
   /** Gear auto-equip issued to the crew after the raid. */
   issued?: number;
+  /** v0.6: bones earned during the raid (banked as they came) and gems earned by it (first clear, champion). */
+  bones: number; gems: number;
 }
 
 const fail = (message: string): never => { throw new Error(message); };
@@ -61,6 +65,12 @@ const requireRaid = (c: CompanyState, stage?: RaidStage): RaidState => {
 };
 const pushLog = (r: RaidState, entry: Landing): RaidState => ({ ...r, log: [...r.log, entry].slice(-8) });
 export const heroesAlive = (r: RaidState) => r.heroes.filter(h => h.hp > 0);
+/** v0.6: bank `actions` × bonesPerAction(n) bones on the company immediately and count them on the raid. */
+const bank = (c: CompanyState, r: RaidState, actions: number): [CompanyState, RaidState] => {
+  const bones = Math.round(actions * bonesPerAction(r.dungeon));
+  if (bones <= 0) return [c, r];
+  return [{ ...c, bones: (c.bones ?? 0) + bones }, { ...r, bones: (r.bones ?? 0) + bones }];
+};
 const pickFrom = <T,>(rng: { nextFloat(): number }, list: readonly T[]): T => list[Math.floor(rng.nextFloat() * list.length)]!;
 
 // ---------- start ----------
@@ -145,7 +155,8 @@ export function resolveRaidBattle(c: CompanyState): CompanyState {
   const fought = [...new Set([...r.fought, ...crewIds])];
   let next: RaidState = { ...r, heroes, monsterHp, fought, dropped: [...(r.dropped ?? []), ...fallen.flatMap(h => h.gear)], battle: null, revivesLeft: Math.max(0, r.revivesLeft - result!.revivesUsed), stage: 'roll' };
   const kills = result!.kills;
-  const company: CompanyState = { ...c, counters: { ...c.counters, kills: c.counters.kills + kills } };
+  let company: CompanyState = { ...c, counters: { ...c.counters, kills: c.counters.kills + kills } };
+  [company, next] = bank(company, next, BONES.battle + BONES.heroDowned * fallen.length);
   if (!heroesAlive(next).length) return finishRaid({ ...company, raid: next }, true);
   const context = r.context!;
   next = { ...next, context: null };
@@ -182,6 +193,7 @@ function move(c: CompanyState, r0: RaidState, die: number, steps: number, choice
   const result = walk(layoutOf(d), r0.pos, steps, choice);
   let r: RaidState = { ...r0, moves: (r0.moves ?? 0) + 1 };
   let company = c;
+  [company, r] = bank(company, r, result.path.length);
   let lapText = '';
   let lapGold = 0;
   if (result.path.includes(0)) {
@@ -232,8 +244,10 @@ function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapG
       const fallen = r0.heroes.filter((h, i) => h.hp > 0 && r.heroes[i]!.hp <= 0);
       if (fallen.length) r = { ...r, heroes: r.heroes.map(h => (fallen.some(f => f.id === h.id) ? { ...h, gear: [] } : h)), dropped: [...(r.dropped ?? []), ...fallen.flatMap(h => h.gear)] };
       const text = `${trapText(trap).name} (lv ${tile.level})! ${trapText(trap).description}`;
-      if (!heroesAlive(r).length) return finishRaid({ ...c, raid: pushLog(r, entry(text)) }, true);
-      return { ...c, raid: pushLog(r, entry(text)) };
+      let company = c;
+      if (heroesAlive(r0).length) [company, r] = bank(company, r, BONES.trapHit + BONES.heroDowned * fallen.length);
+      if (!heroesAlive(r).length) return finishRaid({ ...company, raid: pushLog(r, entry(text)) }, true);
+      return { ...company, raid: pushLog(r, entry(text)) };
     }
     case 'vault': {
       const grab = Math.round(r.pot * RAID.vaultGrabPct / 100);
@@ -396,7 +410,7 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   for (const item of [...(r.dropped ?? []), ...(won ? r.heroes.flatMap(h => h.gear) : surrendered)]) {
     items.push(item);
     fresh.add(`i:${next.nextUid}`);
-    next = { ...next, inventory: [...next.inventory, { uid: `i:${next.nextUid}`, defId: item.defId, rarity: item.rarity, level: item.level }], nextUid: next.nextUid + 1 };
+    next = { ...next, inventory: [...next.inventory, { uid: `i:${next.nextUid}`, defId: item.defId, rarity: item.rarity, level: item.level, ...(item.affix ? { affix: { ...item.affix } } : {}) }], nextUid: next.nextUid + 1 };
   }
   souls = Math.round(downed * RAID.soulsPerHero * RAID.soulsDungeonGrowth ** (n - 1) * (won && r.info.champion ? 3 : 1) * (1 + cardSum('souls_pct') / 100));
   if (won) souls = Math.max(1, souls);
@@ -415,18 +429,21 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
     stolenGold = Math.min(Math.floor(next.gold * RAID.theftPct / 100), r.pot * RAID.theftCapPots);
     const worn = new Set(next.monsters.flatMap(m => Object.values(m.gear)));
     const loot = next.inventory.filter(i => !i.locked && !worn.has(i.uid) && !fresh.has(i.uid)).sort((a, b) => itemWorth(b.rarity, b.level) - itemWorth(a.rarity, a.level))[0];
-    if (loot) stolenItem = { defId: loot.defId, rarity: loot.rarity, level: loot.level };
+    if (loot) stolenItem = { defId: loot.defId, rarity: loot.rarity, level: loot.level, ...(loot.affix ? { affix: loot.affix } : {}) };
     next = { ...next, gold: next.gold - stolenGold, inventory: loot ? next.inventory.filter(i => i.uid !== loot.uid) : next.inventory };
   }
   const total = partiesToClear(n);
   const raidsWon = d.raidsWon + (won ? 1 : 0);
   const clearsNow = won && !d.cleared && raidsWon >= total;
   next = replaceDungeon(next, { ...d, raidsWon, raidsLost: d.raidsLost + (won ? 0 : 1), cleared: d.cleared || clearsNow });
+  // v0.6 gems (design §17.1): the first clear of dungeon n and every champion raid won.
+  const gems = (clearsNow ? firstClearGems(n) : 0) + (won && r.info.champion ? GEMS.champion : 0);
+  if (gems) next = { ...next, gems: (next.gems ?? 0) + gems };
   let opened: number | null = null;
   if (clearsNow && !next.dungeons.some(x => x.n === n + 1)) { next = { ...next, dungeons: [...next.dungeons, newDungeon(next.seed, n + 1, d.lastClaim)] }; opened = n + 1; }
   const outcome: RaidOutcome = {
     dungeon: n, raidNo: r.raidNo, won, abandoned, partyName: r.info.name, line: won ? r.info.heroesLose : r.info.heroesWin,
-    gold, souls, xp, items, stolenGold, stolenItem, cleared: clearsNow, newDungeon: opened,
+    gold, souls, xp, items, stolenGold, stolenItem, cleared: clearsNow, newDungeon: opened, bones: r.bones ?? 0, gems,
   };
   const done: CompanyState = {
     ...next, raid: null, lastOutcome: outcome,

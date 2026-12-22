@@ -1,0 +1,107 @@
+import { useEffect, useId, useState, type ReactNode } from 'react';
+import type { CompanyState } from '../../engine/company';
+import type { Act } from '../act';
+import { Drawer, Sheet, Stamp } from '../paper';
+import { StaffCameo } from '../StaffCameo';
+import { EXPLAINERS, GLOSSARY_TERMS, HANDBOOK, glossaryLine, handbookPage, type ExplainerId, type HandbookPage, type PageId } from './handbook';
+import { hasSeen, markSeen, orientationOfferDue, requestOrientation } from './seen';
+import './help.css';
+
+/** Which Handbook page explains each first-time explainer in more depth. */
+const EXPLAINER_PAGE: Record<ExplainerId, PageId> = { forks: 'forks', cards: 'cards', blacksmith: 'blacksmith', managers: 'managers', soul_tuning: 'promotion', treasury: 'treasury' };
+const section = (id: PageId) => `§${HANDBOOK.findIndex(p => p.id === id) + 1}`;
+
+/** One Handbook page as a memo: plain explanation, then a worked example. */
+export function HandbookPageView({ page }: { page: HandbookPage }) {
+  return <Sheet kind="memo" title={page.title} meta={[['Section', section(page.id)], ['Dept.', 'Onboarding']]} className="v6h-page">
+    <p className="v6h-page-body">{page.body}</p>
+    <p className="v6h-example"><b className="v6-label">Example</b> {page.example}</p>
+  </Sheet>;
+}
+
+/** The "?" on a screen header: opens that screen's Handbook page, with a way into the full Handbook. */
+export function HelpButton({ topic, className = '' }: { topic: PageId; className?: string }) {
+  const [open, setOpen] = useState<'page' | 'book' | null>(null);
+  const page = handbookPage(topic);
+  return <>
+    <button type="button" className={`v6h-help ${className}`} aria-label={`Help: ${page.title}`} aria-haspopup="dialog" onClick={() => setOpen('page')}>?</button>
+    <Drawer open={open === 'page'} onClose={() => setOpen(null)} title="Employee Handbook">
+      <HandbookPageView page={page} />
+      <button type="button" className="v6h-link" onClick={() => setOpen('book')}>Open the full Handbook ›</button>
+    </Drawer>
+    <HandbookDrawer open={open === 'book'} onClose={() => setOpen(null)} initial={topic} />
+  </>;
+}
+
+/** The Employee Handbook: a contents list, one page at a time. `onReplayOrientation` adds "Replay orientation". */
+export function HandbookDrawer({ open, onClose, initial, onReplayOrientation }: { open: boolean; onClose: () => void; initial?: PageId; onReplayOrientation?: () => void }) {
+  const [current, setCurrent] = useState<PageId | null>(initial ?? null);
+  useEffect(() => { if (open) setCurrent(initial ?? null); }, [open, initial]);
+  const page = current ? handbookPage(current) : null;
+  return <Drawer open={open} onClose={onClose} title="Employee Handbook" wide>
+    {page ? <>
+      <button type="button" className="v6h-link back" onClick={() => setCurrent(null)}>‹ Contents</button>
+      <HandbookPageView page={page} />
+    </> : <>
+      <p className="v6h-fineprint">Required reading. Nobody reads it. Be the exception.</p>
+      <ol className="v6h-index">
+        {HANDBOOK.map((p, i) => <li key={p.id}>
+          <button type="button" onClick={() => setCurrent(p.id)}><span className="v6h-index-no">§{i + 1}</span><span className="v6h-index-title">{p.title}</span><span aria-hidden="true">›</span></button>
+        </li>)}
+      </ol>
+      {onReplayOrientation && <button type="button" className="v6h-btn" onClick={() => { onReplayOrientation(); onClose(); }}>Replay orientation</button>}
+    </>}
+  </Drawer>;
+}
+
+/**
+ * A first-time explainer card (design §6.4): shown once, until "Got it" (or closing it) marks it seen. Mount it where
+ * its trigger happens and gate it with `when` (see `explainerDue` / `nextExplainer` in ./seen).
+ */
+export function Explainer({ id, company, act, when = true }: { id: ExplainerId; company: CompanyState; act: Act; when?: boolean }) {
+  const [more, setMore] = useState(false);
+  const shown = when && !hasSeen(company, id);
+  const text = EXPLAINERS[id];
+  const done = () => act(c => markSeen(c, id));
+  return <>
+    <Drawer open={shown && !more} onClose={done} title={text.title}>
+      <div className="v6h-explainer">
+        <Stamp text="New policy" tone="certified" />
+        <p>{text.body}</p>
+        <div className="v6h-row">
+          <button type="button" className="v6h-btn primary" onClick={done}>Got it</button>
+          <button type="button" className="v6h-link" onClick={() => setMore(true)}>Read the Handbook page ›</button>
+        </div>
+      </div>
+    </Drawer>
+    <HandbookDrawer open={shown && more} onClose={() => { setMore(false); done(); }} initial={EXPLAINER_PAGE[id]} />
+  </>;
+}
+
+/** A glossary term: dotted underline; tap (or long-press) for its one-line definition. Don't nest inside a button. */
+export function Term({ word, children }: { word: string; children?: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const tipId = useId();
+  const line = glossaryLine(word);
+  if (!line) return <>{children ?? word}</>;
+  const term = GLOSSARY_TERMS.find(t => t.toLowerCase() === word.trim().toLowerCase()) ?? word;
+  return <span className="v6h-term">
+    <button type="button" className="v6h-term-word" aria-expanded={open} aria-describedby={open ? tipId : undefined}
+      onClick={() => setOpen(o => !o)} onContextMenu={e => { e.preventDefault(); setOpen(true); }} onBlur={() => setOpen(false)}
+      onKeyDown={e => { if (e.key === 'Escape') setOpen(false); }}>{children ?? word}</button>
+    {open && <span role="tooltip" id={tipId} className="v6h-term-pop"><b>{term}</b> {line}</span>}
+  </span>;
+}
+
+/** The one-time "Orientation available" card for existing saves (§11.4). Both answers mark it seen. */
+export function OrientationOffer({ company, act, onStart }: { company: CompanyState; act: Act; onStart?: () => void }) {
+  if (!orientationOfferDue(company)) return null;
+  return <section className="v6h-offer" aria-label="Orientation available">
+    <span className="v6-label">Orientation available</span>
+    <StaffCameo roles={['executive assistant']} staffKey="coach" line="We have a new two-minute guided raid. Attendance optional, for once." />
+    <div className="v6h-row">
+      <button type="button" className="v6h-btn primary" onClick={() => { act(c => requestOrientation(markSeen(c, 'orientation-offer'))); onStart?.(); }}>Take the 2-minute orientation</button>
+      <button type="button" className="v6h-btn" onClick={() => act(c => markSeen(c, 'orientation-offer'))}>No thanks</button>
+    </div>
+  </section>;
+}

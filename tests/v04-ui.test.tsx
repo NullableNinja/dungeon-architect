@@ -43,7 +43,7 @@ describe('screens', () => {
     const html = renderToStaticMarkup(<DungeonsScreen company={company} act={act} speed={1} onSpeed={act} />);
     expect(html).toMatch(/Raid 1 of 5/);
     expect(html).toMatch(/Open for raids/);
-    expect(html).toMatch(/Stations/);
+    expect(html).toMatch(/Tap a room/);
   });
   it('raid screen draws the board, the party and the roll button', () => {
     const c = startRaid(company, 1);

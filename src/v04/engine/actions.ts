@@ -1,12 +1,13 @@
 import { createRng } from '../../engine/rng';
 import { GEAR_MAX_LEVEL, MAX_RANK, MONSTERS, MONSTER_LEVEL_CAP, RARITY_MULT, SOUL_EFFECT, STAT_CAPS, UNLOCKS } from './data';
-import { reviewRaids } from './data05';
+import { GEMS, reviewRaids } from './data05';
 import { gearDef } from './content';
 import { attributeCost, canPromote, gearLevelCost, hireCost, rankCap, soulCost } from './economy';
 import { autoStation } from './dungeon';
+import { bonesLevelCost, rescaleAffix, rollAffix } from './forge';
 import type { CompanyState } from './company';
 import { rollIdentity, type MonsterIdentity } from './names';
-import { MONSTER_IDS, RARITY_IDS, type CoreId, type ItemInstance, type MonsterId, type Rarity, type Slot, type SubId } from './types';
+import { MONSTER_IDS, RARITY_IDS, type Affix, type CoreId, type ItemInstance, type MonsterId, type Rarity, type Slot, type SubId } from './types';
 
 const fail = (message: string): never => { throw new Error(message); };
 const spend = (c: CompanyState, gold: number): CompanyState => (c.gold < gold ? fail(`Not enough gold (${gold} needed).`) : { ...c, gold: c.gold - gold });
@@ -22,7 +23,8 @@ export function promote(c: CompanyState): CompanyState {
   if (c.rank >= MAX_RANK) fail('Already at the top of the ladder.');
   if (!canPromote(c.attributes, c.rank)) fail('Every core attribute must reach the rank cap first.');
   if (c.counters.raidsWon < reviewRaids(c.rank)) fail(`Performance review: win ${reviewRaids(c.rank)} raids first (${c.counters.raidsWon} so far).`);
-  return { ...c, rank: c.rank + 1, counters: { ...c.counters, promotions: c.counters.promotions + 1 } };
+  // v0.6: every promotion pays a gem bonus (design §17.1).
+  return { ...c, rank: c.rank + 1, gems: (c.gems ?? 0) + GEMS.promotion, counters: { ...c.counters, promotions: c.counters.promotions + 1 } };
 }
 /** Highest useful soul level: crit and dodge are capped (100 / 60), so levels past that would waste souls. */
 export function soulCap(sub: SubId): number | null {
@@ -87,8 +89,8 @@ const withoutItems = (c: CompanyState, uids: string[]) => ({
   inventory: c.inventory.filter(i => !uids.includes(i.uid)),
   monsters: c.monsters.map(m => ({ ...m, gear: Object.fromEntries(Object.entries(m.gear).filter(([, uid]) => !uids.includes(uid!))) as Partial<Record<Slot, string>> })),
 });
-export function grantItem(c: CompanyState, defId: string, rarity: Rarity, level = 1): CompanyState {
-  const item: ItemInstance = { uid: `i:${c.nextUid}`, defId, rarity, level };
+export function grantItem(c: CompanyState, defId: string, rarity: Rarity, level = 1, affix?: Affix): CompanyState {
+  const item: ItemInstance = { uid: `i:${c.nextUid}`, defId, rarity, level, ...(affix ? { affix } : {}) };
   let next: CompanyState = { ...c, inventory: [...c.inventory, item], nextUid: c.nextUid + 1 };
   if (next.inventory.length > 200) {
     const junk = next.inventory.find(i => (i.rarity === 'common' || i.rarity === 'uncommon') && !i.locked && !equippedBy(next, i.uid) && i.uid !== item.uid);
@@ -116,8 +118,14 @@ export function levelItem(c: CompanyState, itemUid: string): CompanyState {
   requireSmith(c);
   const item = c.inventory.find(i => i.uid === itemUid) ?? fail('No such item.');
   if (item!.level >= GEAR_MAX_LEVEL) fail('Already at level 100.');
-  const paid = spend(c, gearLevelCost(item!.level, item!.rarity));
-  return { ...paid, inventory: paid.inventory.map(i => (i.uid === itemUid ? { ...i, level: i.level + 1 } : i)) };
+  const { gold, bones } = levelItemCost(item!);
+  if ((c.bones ?? 0) < bones) fail(`Not enough bones (${bones} needed).`);
+  const paid = spend(c, gold);
+  return { ...paid, bones: (c.bones ?? 0) - bones, inventory: paid.inventory.map(i => (i.uid === itemUid ? rescaleAffix({ ...i, level: i.level + 1 }) : i)) };
+}
+/** v0.6 Forge price of one upgrade: bones plus half the v0.5 gold price (design §17.3). */
+export function levelItemCost(item: Pick<ItemInstance, 'level' | 'rarity'>): { gold: number; bones: number } {
+  return { gold: Math.round(gearLevelCost(item.level, item.rarity) / 2), bones: bonesLevelCost(item.level, item.rarity) };
 }
 export function mergeCandidates(c: CompanyState, itemUid: string): ItemInstance[] {
   const item = c.inventory.find(i => i.uid === itemUid);
@@ -138,8 +146,10 @@ export function mergeItems(c: CompanyState, itemUid: string): CompanyState {
   const others = mergeCandidates(c, itemUid);
   if (others.length < 2) fail('Merging needs three copies of the same item and rarity that are unlocked and not worn by another monster.');
   const level = Math.max(item!.level, ...others.map(o => o.level));
+  // v0.6: the kept copy keeps its affix (or inherits one from a consumed copy); reaching rare+ guarantees one.
+  const affix = item!.affix ?? others.find(o => o.affix)?.affix ?? rollAffix(`${c.seed}:merge:${itemUid}:${next}`, next, level);
   const merged = withoutItems(c, others.map(o => o.uid));
-  return { ...merged, inventory: merged.inventory.map(i => (i.uid === itemUid ? { ...i, rarity: next, level } : i)) };
+  return { ...merged, inventory: merged.inventory.map(i => (i.uid === itemUid ? rescaleAffix({ ...i, rarity: next, level, ...(affix ? { affix } : {}) }) : i)) };
 }
 export const toggleLock = (c: CompanyState, itemUid: string): CompanyState =>
   ({ ...c, inventory: c.inventory.map(i => (i.uid === itemUid ? { ...i, locked: !i.locked } : i)) });
