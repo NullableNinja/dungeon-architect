@@ -991,3 +991,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - UI (not mounted; integrator mounts): CaseFiles.tsx, DailyBriefing.tsx, StrategyBoard.tsx, v07.css; ManageDrawer and TavernScreen show talent-discounted prices.
 - Evidence: tsc clean; vitest 42 files / 458 tests green (new v07-album 9, v07-daily 10, v07-talents 16, v07-meta-ui 6; stale v05-raid lastClaim assertion updated to the v0.6.1 M2 rule). Pacing pace-a/b/c 12 h, all-off vs talents+dailies: D1 0.78/0.74/1.05 → 0.87/0.74/0.90 h, rank 3 3.05/2.71/3.09 → 2.92/2.72/2.98 h; v05-economy bands pass. [Work log](worklogs/claude/20261222-claude-v07-meta-001.md).
 - Next: integrator mounts the three components and switches UI capacity() calls to pass the company; Tommy reviews the judgment calls in the work log.
+
+<!-- change: 20261222-claude-v061-live-001 -->
+### 20261222-claude-v061-live-001 — docs: record v0.6.1 live verification
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- v0.6.1 (source 1ed798b) published as gh-pages d0fa55c; GitHub Pages deploy was queued ~10 min, then served index-CRaLTP1h.js.
+- Evidence: Live Playwright run at 390×844: build-site sheet shown, promotion played, Crew and Gear screens opened, zero page errors. [Work log](worklogs/claude/20261222-claude-v061-live-001.md).
+- Next: Mount v0.7 features; economy package awaits Tommy.
