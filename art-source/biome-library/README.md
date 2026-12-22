@@ -51,3 +51,12 @@ The three original battle stages are retained. Each original theme now has a ded
 | Vault Division | ![Battle](../v04/backgrounds/battle_vault.webp) | ![Checkpoint](vault/boss_mini.webp) | ![Antechamber](vault/boss_mid.webp) | ![Heart](vault/boss_final.webp) |
 
 The new files are opaque 1536×1024 WebP backgrounds with continuous empty lower floors. The estimates in the manifest are guidance for integration and not physical hitboxes.
+
+## Expansion Divisions (v0.7 D7)
+
+| Division | Board | Battle | Supervisor | Management | Dungeon Heart | Tiles |
+|---|---|---|---|---|---|---|
+| Purgatory Postal Service | ![Postal board](postal/board.webp) | ![Sorting room](postal/battle.webp) | ![Intake gate](postal/boss_mini.webp) | ![Dispatch antechamber](postal/boss_mid.webp) | ![Dead-letter cathedral](postal/boss_final.webp) | ![Postal tiles](postal/tiles.webp) |
+| Hell’s Kitchen | ![Kitchen board](kitchen/board.webp) | ![Prep line](kitchen/battle.webp) | ![Tasting hatch](kitchen/boss_mini.webp) | ![Executive tasting room](kitchen/boss_mid.webp) | ![Heart oven](kitchen/boss_final.webp) | ![Kitchen tiles](kitchen/tiles.webp) |
+
+Tiles 0–12 follow the existing common tile and boss gate order. Postal cells 13 and 14 contain `sorting` and `dead_letter`. Kitchen cells 13 and 14 contain `walk_in` and `grill`. Cell 15 is a plain path slab for both divisions. [Division copy](../../src/v04/content/divisions.json)

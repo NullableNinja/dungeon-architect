@@ -1201,3 +1201,15 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261222-codex-pr20-ledger-order-001 — reconcile ledger for ordered art review
 - Date: 2026-12-22 (America/Chicago). PR #20 on `codex/art-portrait-library-batch-1`. Integrated its review predecessor `codex/art-fx-library-batch-2` at `ac23c1eb28f0` and retained both ledger histories.
 - Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr20-ledger-order-001.md).
+
+<!-- change: 20261222-codex-art-biome-library-batch4-001 -->
+### 20261222-codex-art-biome-library-batch4-001 — art and copy: Expansion Divisions
+- Date: 2026-12-22 (America/Chicago). Codex source artwork and independent QA. Branch `codex/art-biome-library-batch-4`; v0.7 D7 stacked on the existing art roadmap.
+- Two six-image kits for Purgatory Postal Service and Hell’s Kitchen (4,083,542 bytes), with 32 tile sprites and two division text bundles. [Gallery](art-source/biome-library/README.md#expansion-divisions-v07-d7).
+- Evidence: cumulative source validator passed 8 theme kits, 39 source sheets, 159 entries and both division text bundles with 12 memos. Existing assets and manifest records preserved. Checked IDs against `d11d2a8`. [Work log](worklogs/codex/20261222-codex-art-biome-library-batch4-001.md).
+- Claude owns loading the kits and text, actor grounding, route contrast and runtime QA.
+
+<!-- change: 20261222-codex-pr25-ledger-order-001 -->
+### 20261222-codex-pr25-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #25 on `codex/art-biome-library-batch-4`. Integrated its review predecessor `codex/art-portrait-library-batch-1` at `410e2e4926f4` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr25-ledger-order-001.md).
