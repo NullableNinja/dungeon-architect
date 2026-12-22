@@ -584,3 +584,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Placeholder rank ladder reordered so rank 3 (Blacksmith unlock) is Manager, matching the design and lock text. Version 0.4.0. Browser session: 29 shifts with skip, 2 promotion ceremonies, rank 3 reached, Blacksmith opened, no page errors.
 - Evidence: Full suite 260/260; build OK. [Work log](worklogs/claude/20261222-claude-v04-release-001.md).
 - Next: Publish v0.4.0 to Pages.
+
+<!-- change: 20261222-claude-v04-publish-001 -->
+### 20261222-claude-v04-publish-001 — publish v0.4.0 Monster Crew to GitHub Pages
+- Date: 2026-12-22 (America/Chicago); actor: Claude. Source 38794c2c91380658cc48ec4991762cf0acf155a4 (tree a0d6235638af5e9a33bc7e718da3126e52a43c3d); previous Pages artifact 01d2844 (hero-route candidate.2, kept in history).
+- Authority: Tommy asked for a functional v0.4 prototype; limited Pages playtest previously authorized. Placeholder text/art until ChatGPT's deliverables land. Not a production release.
+- Evidence: clean worktree `npm ci`, `npm run build` OK, `npm test` 260/260. [Work log](worklogs/claude/20261222-claude-v04-publish-001.md).
+
+<!-- change: 20261222-claude-v04-live-001 -->
+### 20261222-claude-v04-live-001 — docs: record v0.4.0 publish and live verification
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- Published gh-pages 3338e28 (source 38794c2, tree a0d6235) replacing hero-route candidate.2 (01d2844, kept in history). Live URL served index-BfbtUAXv.js within ~1 minute.
+- Evidence: Live Chromium 390x844: 10 scripted shifts in 60 s with skip, no page errors; reload mid-battle restored the identical battle (same fighters, no re-roll); card pick and Company screens render. Known placeholder issue: a few borrowed v0.3 sprite cells (e.g. rogue) have square backgrounds until ChatGPT art lands. [Work log](worklogs/claude/20261222-claude-v04-live-001.md).
+- Next: Final whole-branch review; ChatGPT content/art integration; Tommy phone playtest.
