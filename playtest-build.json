@@ -1,14 +1,15 @@
 {
-  "version": "0.4.0-candidate.2",
-  "milestone": "HERO-ROUTE (DEC-036)",
+  "version": "0.4.0",
+  "milestone": "v0.4 Monster Crew (DEC-037)",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "d7ef4df8301104a342dd3216cab3a888e5841229",
-  "sourceTree": "c6898ba0007209c167b80f7b48e31dd8711b7fed",
+  "sourceCommit": "38794c2c91380658cc48ec4991762cf0acf155a4",
+  "sourceTree": "a0d6235638af5e9a33bc7e718da3126e52a43c3d",
   "automatedTests": {
-    "passed": 211,
-    "total": 211
+    "passed": 260,
+    "total": 260
   },
+  "contentSource": "placeholder text and v0.3 placeholder art until ChatGPT's v0.4 content/art lands",
   "productionRelease": false,
-  "previousDeployment": "e5ff5a5"
+  "previousDeployment": "01d2844"
 }

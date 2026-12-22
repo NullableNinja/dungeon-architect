@@ -59,6 +59,7 @@ Approved direction = explicit user endorsement or clear agreement. Working defau
 | DEC-028 | APPROVED DIRECTION | More native mobile app feel: contained portrait board, persistent primary controls and tool dock, contextual sheets, tactile effects. Tommy requested mobile and animation polish; no gameplay or save-rule changes. |
 | DEC-026 | PROPOSED | ChatGPT/Codex leads narrative design and script writing, Claude owns runtime/dialogue integration, Tommy approves canon and copy. Narrative author assignment awaits Tommy's confirmation; code ownership unchanged. |
 | DEC-036 | APPROVED DIRECTION | 2026-12-22 Tommy: the board becomes the heroes' route through the player's dungeon (Option B of the [Claude v0.3 review](worklogs/claude/20261221-claude-v03-playtest-001.md)). Traps fire when passed; guards fight only on the room a hero lands on; class sets the hero's die; personality picks forks; non-combat incidents arrive as cards between heroes. Tommy delegated executive decisions to Claude until this prototype is online. Details: [design](docs/superpowers/specs/2026-12-22-hero-route-board-design.md). |
+| DEC-037 | APPROVED DIRECTION | 2026-12-22 Tommy: **v0.4 Monster Crew** replaces the hero-route board (DEC-036) and the v0.3 system pile as the game's direction. You run the dungeon with a tavern-recruited monster crew in side-on team auto-battles against adventurer parties; Capybara Go-style 10-wave floors with pick-1-of-3 cards; company-wide core attributes (Might, Grit, Hustle, Luck, Sorcery) with sub-attributes, rising gold costs and corporate ranks; souls fine-tuning; monsters keep their own levels and gear; Disgaea-style gear looted from adventurers, levels 1-100, rarities Common→Mythic(+Absurd), 3-to-1 merges at a Blacksmith unlocked by rank. Businesses/managers/investor prestige and the dice board follow later. [Design](docs/superpowers/specs/2026-12-22-v04-monster-crew-design.md), [work split and ChatGPT prompt](docs/20_V04_WORK_SPLIT_AND_CHATGPT_PROMPT.md). |
 
 Use stable IDs for new decisions; amend rationale with a new revision rather than deleting history. Do not apply future features simply because their concept was welcomed.
 
@@ -527,3 +528,65 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-22 (America/Chicago); actor: Claude. Source d7ef4df8301104a342dd3216cab3a888e5841229 (tree c6898ba0007209c167b80f7b48e31dd8711b7fed); previous Pages artifact e5ff5a5 (candidate.1).
 - Includes the independent-review fixes (hero preview only while a hero is pending, theatre only for guarded rooms/King, upper/lower branch names, build sheet behaviour).
 - Evidence: clean worktree `npm ci`, `npm run build` OK, `npm test` 211/211. [Work log](worklogs/claude/20261222-claude-hero-route-publish-002.md).
+
+<!-- change: 20261222-claude-hero-route-live-002 -->
+### 20261222-claude-hero-route-live-002 — docs: record candidate.2 publish and live verification
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- Published gh-pages 01d2844 (source d7ef4df, tree c6898ba) replacing candidate.1 (e5ff5a5). Live URL served index-B8pPskC2.js within ~1 minute. Mirrors the publish entry and work log from gh-pages.
+- Evidence: Live Chromium 390x844 touch: new hero-route shift, fork message reads upper/lower, reload mid-walk restored the same square and HP (paused with Resume walk), no page errors; scripted full live shift completed (lost to the champion at 13/40 core), no page errors. [Work log](worklogs/claude/20261222-claude-hero-route-live-002.md).
+- Next: Tommy playtest on a real phone; deferred review minors #6-#9 in the review-fixes work log; Codex PRs #1-#5 untouched.
+
+<!-- change: 20261222-claude-v04-design-001 -->
+### 20261222-claude-v04-design-001 — docs: v0.4 Monster Crew design, work split and ChatGPT prompt
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- DEC-037: v0.4 Monster Crew design (team battles, waves and cards, company attributes and ranks, souls, monster levels, looted levelable gear with rarities and merges, staged unlocks) and the Claude/ChatGPT work split with a ready-to-paste ChatGPT prompt: six JSON content files and 30 images with exact sizes, file names, ids and grid layouts. The hero-route candidates (DEC-036) are retired as an exploratory step.
+- Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v04-design-001.md).
+- Next: Claude builds src/v04 engine and UI with placeholders; ChatGPT delivers content and art on codex/v04-content-art.
+
+<!-- change: 20261222-claude-v04-core-001 -->
+### 20261222-claude-v04-core-001 — feat(v0.4): engine core — data, cost curves, stats, content contract
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- src/v04/engine: types (fixed ids per design §10), data (all numbers/tuning), economy (first-level-free attribute curve ×1.10 with rank step, soul/gear/hire costs, gear stats with rarity ×1 to ×9.5), stats (level × company attributes × rank × souls + gear), format (1.2K…aa), content (ChatGPT JSON loader with validator and placeholder fallback), company (initial state with 3 starter monsters).
+- Evidence: tests/v04-economy-curves.test.ts 7/7; full suite green; tsc clean. [Work log](worklogs/claude/20261222-claude-v04-core-001.md).
+- Next: Plan task 2: battle simulator.
+
+<!-- change: 20261222-claude-v04-battle-001 -->
+### 20261222-claude-v04-battle-001 — feat(v0.4): team battle simulator and adventurer parties
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- battle.ts: deterministic speed-gauge team battles with power×100/(100+def) damage, crits, dodges, shields, taunt/back-row/lowest-HP targeting, every-3rd-action specials (double strike, shield, AoE, heal, opening crit, weaken, poison, stun, pierce, rage, haste, self-heal), card mods (lifesteal, thorns, double strike, start shield, execute, revive), 120-action cap with retreat, per-event HP snapshots for playback. party.ts: parties scaling 8.5%/floor, elites and named champions at waves 5/10, personality stat effects and generated names. shift.ts buildCrew: lineup to combatants with card stat bonuses and carried HP.
+- Evidence: tests/v04-battle.test.ts 13/13; full suite green; tsc clean; sample floor 1 fights end in 6-44 actions. [Work log](worklogs/claude/20261222-claude-v04-battle-001.md).
+- Next: Plan task 3: company and shift state machine, saves.
+
+<!-- change: 20261222-claude-v04-company-001 -->
+### 20261222-claude-v04-company-001 — feat(v0.4): company actions, shift flow, gear rules and saves
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- actions.ts: buy attributes (rank cap, gold), promote (all five at cap), souls fine-tuning (rank 2+), tavern candidates and hiring (rising cost, fills crew slots), lineup by rank slots, XP levels to the rank cap, gear grant/equip/unequip/sell/lock, blacksmith level-up and 3-to-1 merges keeping the highest level (rank 3+, Absurd at rank 9+), shift start/resolve/pick/end with pre-simulated battles (reload-safe, pays once), wave gold/souls/XP, drops with luck-shifted rarity, between-wave healing and KO recovery, floor unlocks. save.ts: versioned v0.4 save under its own key with sanity checks.
+- Evidence: tests/v04-company.test.ts 16/16; full suite green; tsc clean. [Work log](worklogs/claude/20261222-claude-v04-company-001.md).
+- Next: Plan task 4: economy simulator and tuning.
+
+<!-- change: 20261222-claude-v04-economy-001 -->
+### 20261222-claude-v04-economy-001 — feat(v0.4): economy simulator, pacing test and tuning
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- simulate.ts: sensible-player policy (promote, hire, cheapest attribute vs gear level-up, souls, merges, best-in-slot equip, card preference, farm-then-retry). Tuning: core attribute levels and monster levels now compound (4%/3%); attribute base 36, ×1.10 per level, ×2.0 per rank; adventurers ×1.07 per floor; gold ×1.065 per floor; promotion adds a performance-review floor; an action-cap stalemate is now a loss (outlasting exploit). Design updated to match; rulings in the work log.
+- Evidence: tests/v04-economy.test.ts (45 simulated hours, 2 seeds) asserts rank bands; 4-seed 60 h sims: R2 0.43 h, R3 1.22 h, R4 3.2-3.5 h, R5 5.7-6.8 h, R6 9.9-12.5 h, R8 30-35 h; floors ~16 @1h, ~55 @5h, ~66 @10h, ~78 @20h, ~87 @60h. Full suite green; tsc clean. [Work log](worklogs/claude/20261222-claude-v04-economy-001.md).
+- Next: Plan task 5: mobile UI. Known: late floors slow to ~1 per 5 h after hour 40; offline Overtime and businesses (later ranks) are meant to supply that income.
+
+<!-- change: 20261222-claude-v04-ui-001 -->
+### 20261222-claude-v04-ui-001 — feat(v0.4): mobile UI — floor/battle, cards, crew, company, blacksmith, tavern
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- src/v04/ui: app shell (rank header, wallet, five tabs with lock states, toasts, promotion ceremony with unlock notes, settings for sound/vibration/new company, save on every change with load-error protection), Floor (floor picker, crew strip, shift with wave pips, BattleView playback, 1x/2x/4x and Skip, card pick with rarities, shift results), Crew (lineup, bench, stats, gear slots and equip picker), Company (rank card, promotion review, five attributes with Free/Max, souls fine-tuning), Blacksmith (locked until Manager, then level/+10/merge/lock/sell), Tavern (three hires). Battle playback groups events into one beat per action with a 320 ms floor at 4x, effects on their own 650 ms timer and fixed fighter slots with transform-only motion (the user-reported 4x strobe and position-jump glitch). Original procedural Web Audio SFX and haptics. Art resolver uses ChatGPT's art when present, v0.3 atlas placeholders otherwise. main.tsx now ships v0.4 only; title and version 0.4.0-alpha.1.
+- Evidence: tests/v04-ui.test.tsx 9/9; full suite green; build OK (JS 290 kB). Browser 390x844: all five screens render, no page errors; at 4x fighter slot styles stayed identical across 12 samples (no position jumps). [Work log](worklogs/claude/20261222-claude-v04-ui-001.md).
+- Next: Longer browser playthrough, then publish.
+
+<!-- change: 20261222-claude-v04-release-001 -->
+### 20261222-claude-v04-release-001 — chore(v0.4): rank 3 is Manager; version 0.4.0
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- Placeholder rank ladder reordered so rank 3 (Blacksmith unlock) is Manager, matching the design and lock text. Version 0.4.0. Browser session: 29 shifts with skip, 2 promotion ceremonies, rank 3 reached, Blacksmith opened, no page errors.
+- Evidence: Full suite 260/260; build OK. [Work log](worklogs/claude/20261222-claude-v04-release-001.md).
+- Next: Publish v0.4.0 to Pages.
+
+<!-- change: 20261222-claude-v04-publish-001 -->
+### 20261222-claude-v04-publish-001 — publish v0.4.0 Monster Crew to GitHub Pages
+- Date: 2026-12-22 (America/Chicago); actor: Claude. Source 38794c2c91380658cc48ec4991762cf0acf155a4 (tree a0d6235638af5e9a33bc7e718da3126e52a43c3d); previous Pages artifact 01d2844 (hero-route candidate.2, kept in history).
+- Authority: Tommy asked for a functional v0.4 prototype; limited Pages playtest previously authorized. Placeholder text/art until ChatGPT's deliverables land. Not a production release.
+- Evidence: clean worktree `npm ci`, `npm run build` OK, `npm test` 260/260. [Work log](worklogs/claude/20261222-claude-v04-publish-001.md).
