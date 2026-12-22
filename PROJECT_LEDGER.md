@@ -1078,3 +1078,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Four Item Audit stage illustrations and a gold transparent AUDITED stamp (1,558,368 bytes), plus a floor title and event catalogue. [Gallery](art-source/company-library/audit/README.md).
 - Evidence: `PASS: 8 company WebPs, 6 investor IDs and 12 poses, 4 Audit stages, 1 stamp, both text catalogues.` Source layouts reviewed with about 35–45% clear floor across the four stages. [Work log](worklogs/codex/20261222-codex-v07-company-audit-001.md).
 - Claude owns the renderer stage URL, copy loading and actor placement checks. Absurd rarity selects its dedicated stage for any slot.
+
+<!-- change: 20261222-codex-v07-company-strategy-001 -->
+### 20261222-codex-v07-company-strategy-001 — art and copy: Strategy Board
+- Date: 2026-12-22 (America/Chicago). Codex source artwork and coordination. Branch `codex/v07-company-strategy`; v0.7 D6, stacked after Item Audits.
+- 40 talent emblems, four branch emblems and portrait background (557,018 bytes). Eight milestone nodes have larger silhouettes and additional gold accents. Matching text covers 40 canonically named nodes. [Gallery](art-source/company-library/README.md#strategy-board-v07-d6).
+- Evidence: company source validator passed all 13 cumulative WebPs, 20 spare cells and three catalogues. All 44 emblems reviewed at 96 px. Eight prior sheets and 13 entries preserved. [Work log](worklogs/codex/20261222-codex-v07-company-strategy-001.md).
+- Claude owns asset processing, loader, lane alignment and in-game verification.
