@@ -55,7 +55,7 @@ export function migrateV1(old: V1Company): CompanyState {
     nextUid: old.nextUid ?? old.monsters.length + old.inventory.length + 1,
     counters: { raids: old.counters?.shifts ?? 0, raidsWon: 0, raidsLost: 0, kills: old.counters?.kills ?? 0, promotions: old.counters?.promotions ?? 0, laps: 0 },
     dungeons: [first], raid: null, lastOutcome: null, prefs: { autoEquip: true },
-    bones: 0, gems: 0, gemDust: 0, chestPity: 0, chestsOpened: 0, seen: [], contractPity: 0, mythicPity: 0,
+    bones: 0, gems: 0, gemDust: 0, chestPity: 0, chestsOpened: 0, seen: [], contractPity: 0, mythicPity: 0, shares: 0, buyouts: 0,
     album: {}, albumClaimed: [], daily: null, talents: repairTalents(null), stats: repairStats(null),
   };
   for (const uid of [...lineup, ...old.monsters.map(m => m.uid).filter(uid => !lineup.includes(uid))]) c = autoStation(c, uid);
