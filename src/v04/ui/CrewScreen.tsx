@@ -74,7 +74,7 @@ function PersonnelFile({ company, act, monster, onNotice }: { company: CompanySt
           ? <h3 className="v61-name">{monsterName(monster)} <button type="button" className="v61-link" onClick={() => setRenaming(monsterName(monster))}>Rename</button></h3>
           : <form className="v61-rename" onSubmit={e => { e.preventDefault(); try { act(c => renameMonster(c, monster.uid, renaming), 'tap'); onNotice(`Name-change form filed: ${fee} gold.`); setRenaming(null); } catch (err) { onNotice((err as Error).message); } }}>
               <input aria-label="New name" value={renaming} maxLength={NAME_MAX} autoFocus onChange={e => setRenaming(e.target.value)} />
-              <button type="submit" className="v4-primary" disabled={!renaming.trim() || company.gold < fee}>File · <UiIcon name="gold" />{abbreviate(fee)}</button>
+              <button type="submit" className="v4-primary" disabled={!renaming.trim() || renaming.trim() === monsterName(monster) || company.gold < fee}>File · <UiIcon name="gold" />{abbreviate(fee)}</button>
               <button type="button" className="v4-secondary" onClick={() => setRenaming(null)}>Cancel</button>
             </form>}
         <p className="v4-muted">Lv {monster.level} / {MONSTER_LEVEL_CAP(company.rank, monster.renewals)} · {abbreviate(monster.xp)} / {abbreviate(xpToNext(monster.level))} XP</p>
