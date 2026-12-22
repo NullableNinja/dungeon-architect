@@ -810,3 +810,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Published v0.5.1 (source ecc8122) to gh-pages as ffbe620, ledger history restored in 8dd9ade.
 - Evidence: Live site served index-B4qJLNry.js ~240 s after push; phone-sized (390×844) Playwright run on the live site: floor plan, visible dice, fork choice, then Auto-continue finished raid 1 (won) and opened raid 2 by itself; zero page errors. [Work log](worklogs/claude/20261222-claude-v051-live-001.md).
 - Next: v0.6 presentation overhaul (corporate dark fantasy), onboarding and auto-equip: design under builder check.
+
+<!-- change: 20261222-claude-v06-design-001 -->
+### 20261222-claude-v06-design-001 — docs: v0.6 corporate dark fantasy presentation, onboarding and auto-equip design
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Design for Tommy's direction: adult, deadpan-corporate presentation (ink/brass/oxblood tokens, serif titles, hairline ledger styling, paperwork motifs), bar + full-bleed + drawers layout, onboarding (guided first raid, per-screen ?, Employee Handbook, one-time explainers, glossary), and auto-equip with pinning and undo. Builder check answered as marked Claude calls (§11).
+- Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v06-design-001.md).
+- Next: Plan and build v0.6.

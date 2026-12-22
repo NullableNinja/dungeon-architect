@@ -150,3 +150,28 @@ Text and tone come from existing ChatGPT content; new interface microcopy is Cla
 - The precise coach-mark copy.
 - Glyph set for icon fallbacks.
 - Whether v04.css and v05.css are replaced by a single new stylesheet (recommended) or layered.
+
+## 11. Calls settled after the builder check *(all Claude calls, for Tommy to check)*
+1. **Auto-equip order across dungeons:**
+   - the frontier dungeon (newest uncleared, or the one being raided) goes first, through all its posts (Heart, mid-boss, mini-boss, rooms);
+   - then other dungeons newest to oldest;
+   - then the break room.
+
+   Gear goes where you are actually fighting. Managed income doesn't depend on gear.
+2. **Auto-equip after each raid:**
+   - runs the same full optimisation as the button, but skips any monster with **"Keep my loadout"** pinned (a new toggle on the personnel file), so hand-built loadouts are protected;
+   - the outcome statement lists what was issued, and Undo restores the previous assignment for that run.
+3. **Item scoring:**
+   - value = HP/4 + main attack stat (atk or mag by the monster's attack type) + def/2 + res/2 + spd/2;
+   - crit, crit damage and dodge count as `points × mainStat / 20`, so they scale with level;
+   - gold-find counts as `goldfind × mainStat / 25` for monsters stationed in the dungeon being raided, and is a tiebreaker elsewhere, so gold-find loadouts aren't silently stripped.
+4. **Explainers for existing saves:**
+   - missing seen-flags mean unseen, but explainers show **one at a time, only when you visit the screen they belong to**, so nothing stacks up on first load;
+   - existing saves get a one-time "Orientation available" card offering the guided raid (also in the Handbook as "Replay orientation").
+5. **Frame during a raid:**
+   - the company bar collapses (gold and souls move into the raid's top strip) to give the board room;
+   - the five tabs stay, so you can still pop into Crew or Blacksmith mid-raid, as today.
+6. **No separate Company drawer:**
+   - tapping the rank opens the Company tab;
+   - the company bar keeps a settings button and gains a "?" button opening the Handbook for the current screen;
+   - the Handbook is also listed on the Company tab.
