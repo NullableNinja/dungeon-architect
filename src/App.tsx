@@ -5,7 +5,7 @@ import { CONTENT, contentFor, ALL_ROOMS, ALL_MONSTERS, ALL_CLASSES, ALL_PERSONAL
 import { type Hero, type RoomInstance, type RunState } from './engine/state';
 import { type BattleSession, type BattleSnapshot } from './engine/combat';
 import { createRouteShift, dispatchQuarter, type QuarterCommand, type QuarterOffer, type QuarterState } from './engine/quarter';
-import { RouteFloor } from './RouteFloor';
+import { RouteFloor, afterBuildAt, routeFightOpen } from './RouteFloor';
 import { heroDie, type SquareId } from './engine/route';
 import { loadCompany, saveCompany, resetCompany } from './engine/companySave';
 import { bankTreasure, cargoTreasure, emptyCompany, nextCompanyRun, recoveredTreasure, sellTreasure, toggleTreasureLock, type CompanyState } from './engine/treasure';
@@ -512,7 +512,7 @@ export default function App() {
   const routeShift = !!quarter?.route;
   const nextEvent = battle && battle.cursor < battle.events.length ? battle.events[battle.cursor] : undefined;
   const awaitingRoll = routeShift && stage === 'combat' && nextEvent?.kind === 'roll' && !autoRoll;
-  const routeInRoom = routeShift && stage === 'combat' && !!battle && (battle.cursor === 0 ? battle.initial : battle.events[battle.cursor - 1]!.snapshot).roomId !== null;
+  const routeInRoom = routeShift && stage === 'combat' && !!battle && !!run && routeFightOpen(run, battle.cursor === 0 ? battle.initial : battle.events[battle.cursor - 1]!.snapshot);
   const previewHeading = useRef<HTMLHeadingElement>(null);
   const startHeading = useRef<HTMLHeadingElement>(null);
   const seedField = useRef<HTMLInputElement>(null);
@@ -605,15 +605,14 @@ export default function App() {
   }
   /** Build-at-square: a construction followed by placing the new room on the tapped square. */
   function dispatchBuild(command: QuarterCommand) {
-    setGame(current => {
-      const before = current.quarter?.run.rooms.map(room => room.id) ?? [];
-      const built = transition(current, command);
-      if (command.type !== 'build-room' || !buildSquare || built.error || !built.quarter) return built;
-      const added = built.quarter.run.rooms.find(room => !before.includes(room.id) && room.square);
-      if (!added || added.square === buildSquare) return built;
-      return transition(built, { type: 'place', incident: built.quarter.run.incident, roomId: added.id, square: buildSquare });
-    });
-    if (command.type === 'build-room') { setBuildSquare(null); setSheet(null); }
+    const target = command.type === 'build-room' ? buildSquare : null;
+    const before = game.quarter?.run.rooms.map(room => room.id) ?? [];
+    const built = transition(game, command);
+    const next = !built.error && built.quarter ? afterBuildAt(target, before, built.quarter) : { place: null, close: false };
+    const result = next.place && built.quarter ? transition(built, { type: 'place', incident: built.quarter.run.incident, ...next.place }) : built;
+    // Planning has no running timers; if state moved on anyway, fall back to a plain dispatch.
+    setGame(current => current === game ? result : transition(current, command));
+    if (next.close) { setBuildSquare(null); setSheet(null); }
   }
 
   function start(seed: string, withoutSaving = savingDisabled) {

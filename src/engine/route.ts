@@ -14,7 +14,7 @@ const AFTER_FORK: readonly SquareId[] = ['s5', 's6', 's7', 's8'];
 export const SQUARES: readonly SquareId[] = [...BEFORE_FORK, ...BRANCH.a, ...BRANCH.b, ...AFTER_FORK];
 export const isSquareId = (value: unknown): value is SquareId => SQUARES.includes(value as SquareId);
 export const branchOf = (square: SquareId): Branch | null => square[0] === 'a' ? 'a' : square[0] === 'b' ? 'b' : null;
-export const branchLabel = (branch: Branch) => branch === 'a' ? 'left' : 'right';
+export const branchLabel = (branch: Branch) => branch === 'a' ? 'upper' : 'lower';
 
 /** The squares a hero walks, in order, for one branch. The King follows the last square. */
 export function routeSquares(branch: Branch): SquareId[] {

@@ -507,3 +507,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Published gh-pages e5ff5a5 (source a6779da, tree be13596) replacing v0.3 candidate.2 (262d441, kept in history). Live URL https://nullableninja.github.io/dungeon-architect/ served index-DFoN0uCS.js within ~1 minute. Mirrors the publish ledger entry and work log from gh-pages.
 - Evidence: Live Chromium 390x844 touch: new shift on the hero route, walk paused for Roll D6, reload restored the same square/HP/pending roll, no page errors; a scripted full 15-incident live shift completed (lost to the champion, 12/40 core) with no page errors. [Work log](worklogs/claude/20261222-claude-hero-route-live-001.md).
 - Next: Independent whole-branch review in progress; physical phone and Tommy acceptance pending.
+
+<!-- change: 20261222-claude-hero-route-review-fixes-001 -->
+### 20261222-claude-hero-route-review-fixes-001 — fix: hero-route review fixes (stale preview, theatre flashes, branch names, build sheet)
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- Independent whole-branch review: no critical findings; legacy battle equivalence confirmed across 2,442 settled battles. Fixed: hero preview/odds now only while a hero is pending or walking (not in review after a fight); battle theatre opens only for guarded rooms and the King (routeFightOpen); fork names upper/lower to match the drawing; workshop builds close the sheet only after a successful tapped-square build (afterBuildAt). Ruled out #5 (stale build square) as unreachable: the sheet is a modal dialog and every close path clears it. Deferred minors #6-#9 listed in the work log.
+- Evidence: Four new failing tests turned green; full suite 211/211; tsc and vite build OK; browser: tapped-square build lands on B2 and closes the sheet; full 15-incident browser shift with no page errors. [Work log](worklogs/claude/20261222-claude-hero-route-review-fixes-001.md).
+- Next: Republish to Pages and re-verify live.

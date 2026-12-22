@@ -300,7 +300,7 @@ function routeCard(state: QuarterState, run: RunState): QuarterState {
 }
 /** The upcoming hero's die and fork choice against the current layout (route shifts only). */
 export function routeHeroPreview(state: QuarterState): { die: DieSize; branch: Branch; reason: string } | null {
-  const hero = state.route ? state.pending?.hero : undefined;
+  const hero = state.route && (state.stage === 'ready' || state.stage === 'combat') ? state.pending?.hero : undefined;
   if (!hero) return null;
   return { die: heroDie(hero, state.pending!.kind === 'champion'), ...chooseBranch(state.run, hero) };
 }

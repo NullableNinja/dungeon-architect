@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createRun, type Hero, type RunState, type RoomInstance } from '../src/engine/state';
-import { SQUARES, chooseBranch, firstEmptySquare, heroDie, landingOdds, routeSquares, withSquares } from '../src/engine/route';
+import { SQUARES, branchLabel, chooseBranch, firstEmptySquare, heroDie, landingOdds, routeSquares, withSquares } from '../src/engine/route';
 
 const hero = (classId: string, personalityId = 'LAZY'): Hero => ({
   id: `hero:test:${classId}:${personalityId}`, name: 'Test Hero', classId, personalityId,
@@ -97,5 +97,12 @@ describe('auto-placement', () => {
     const squares = withSquares(run).rooms.map(r => r.square);
     expect(new Set(squares).size).toBe(14);
     expect(firstEmptySquare(withSquares(run).rooms)).toBeNull();
+  });
+});
+
+describe('branch names match the floor drawing', () => {
+  it('calls the a-branch upper and the b-branch lower', () => {
+    expect(branchLabel('a')).toBe('upper');
+    expect(branchLabel('b')).toBe('lower');
   });
 });

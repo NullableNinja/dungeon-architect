@@ -148,4 +148,10 @@ describe('route shift', () => {
     expect(labels.length).toBeGreaterThan(0);
     for (const label of labels) { expect(label).not.toMatch(/room:/); expect(label).toMatch(/square [SAB]\d/); }
   });
+
+  it('has no hero preview once the hero has gone (review after a fight)', () => {
+    const q = play(shift('rv-1'), s => s.stage === 'review' && !!s.battle);
+    expect(q.pending?.hero).toBeTruthy();
+    expect(routeHeroPreview(q)).toBeNull();
+  });
 });

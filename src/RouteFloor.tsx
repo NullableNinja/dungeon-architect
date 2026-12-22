@@ -3,6 +3,7 @@ import { CONTENT, ALL_ROOMS, ALL_TRAPS, ALL_CLASSES } from './engine/content';
 import type { QuarterState } from './engine/quarter';
 import { routeHeroPreview } from './engine/quarter';
 import type { BattleSnapshot } from './engine/combat';
+import type { RunState } from './engine/state';
 import { branchLabel, branchOf, landingOdds, type SquareId } from './engine/route';
 import { REGIONS } from './engine/shiftPlan';
 import { AtlasArt, actorArt, roomAtlasIndex, variantFor } from './V03Art';
@@ -39,6 +40,22 @@ export interface RouteFloorProps {
   onBuildAt: (square: SquareId) => void;
   /** True while the walk is paused waiting for the player to roll. */
   awaitingRoll?: boolean;
+}
+
+/** The battle theatre opens only for a fight: a guarded room the hero landed in, or the King. */
+export function routeFightOpen(run: RunState, snapshot: BattleSnapshot | undefined): boolean {
+  const roomId = snapshot?.roomId;
+  if (!roomId) return false;
+  if (roomId === CONTENT.lord.id) return true;
+  return (run.rooms.find(room => room.id === roomId)?.occupantIds.length ?? 0) > 0;
+}
+
+/** After a workshop build: move the new room to the tapped square, and close only when a tapped-square build succeeded. */
+export function afterBuildAt(buildSquare: SquareId | null, roomIdsBefore: readonly string[], after: QuarterState):
+  { place: { roomId: string; square: SquareId } | null; close: boolean } {
+  const added = after.run.rooms.find(room => !roomIdsBefore.includes(room.id) && room.square);
+  if (!buildSquare || !added) return { place: null, close: false };
+  return { place: added.square === buildSquare ? null : { roomId: added.id, square: buildSquare }, close: true };
 }
 
 const shortName = (name: string) => name.replace(/^(Goblin|Emergency|Stamping) /, '');

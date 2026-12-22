@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { RouteFloor, FLOOR_CELLS } from '../src/RouteFloor';
+import { RouteFloor, FLOOR_CELLS, routeFightOpen, afterBuildAt } from '../src/RouteFloor';
 import { createRouteShift, dispatchQuarter, type QuarterState } from '../src/engine/quarter';
 import { emptyCompany } from '../src/engine/treasure';
 import { ensureOperations } from '../src/engine/operations';
@@ -34,7 +34,7 @@ describe('route floor UI', () => {
     const html = render(readyShift());
     expect(html).toMatch(/\d+%/);
     expect(html).toMatch(/D[468]/);
-    expect(html).toMatch(/(left|right) branch/);
+    expect(html).toMatch(/(upper|lower) branch/);
   });
 
   it('labels incidents as incidents, not shifts', () => {
@@ -47,5 +47,26 @@ describe('route floor UI', () => {
     const q = readyShift();
     const room = q.run.rooms.find(r => r.square)!;
     expect(render(q, { selected: room.id })).toContain('floor-cell-selected');
+  });
+});
+
+describe('route sheet rules', () => {
+  const q = readyShift();
+  const staffed = q.run.rooms.find(r => r.square && r.occupantIds.length)!;
+  const snap = (roomId: string | null) => ({ heroHp: 10, coreHp: 40, monsterHp: {}, roomId, square: 's1' as const });
+  it('opens the battle theatre only for guarded rooms and the King', () => {
+    const empty = { ...q.run, rooms: [...q.run.rooms, { id: 'room:spikes', definitionId: 'SPIKE_CORRIDOR', occupantIds: [], square: 's2' as const }] };
+    expect(routeFightOpen(empty, snap('room:spikes'))).toBe(false);
+    expect(routeFightOpen(q.run, snap(staffed.id))).toBe(true);
+    expect(routeFightOpen(q.run, snap('GOBLIN_KING'))).toBe(true);
+    expect(routeFightOpen(q.run, snap(null))).toBe(false);
+  });
+  it('places a room built from a tapped square there and closes; otherwise leaves the sheet open', () => {
+    const after = { ...q, run: { ...q.run, rooms: [...q.run.rooms, { id: 'room:new', definitionId: 'SPIKE_CORRIDOR', occupantIds: [], square: 's2' as const }] } };
+    const before = q.run.rooms.map(r => r.id);
+    expect(afterBuildAt('b2', before, after)).toEqual({ place: { roomId: 'room:new', square: 'b2' }, close: true });
+    expect(afterBuildAt('s2', before, after)).toEqual({ place: null, close: true });
+    expect(afterBuildAt(null, before, after)).toEqual({ place: null, close: false });
+    expect(afterBuildAt('b2', before, q)).toEqual({ place: null, close: false });
   });
 });
