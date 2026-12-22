@@ -5,6 +5,10 @@ import { rollIdentity, type MonsterIdentity } from './names';
 import type { RaidOutcome, RaidState } from './raid';
 import type { DirectorState } from './directors';
 import type { AuditRun } from './audit';
+import type { AlbumPageId } from './album';
+import type { DailyState } from './daily';
+import { newStats, type LifetimeStats } from './lifetime';
+import { newTalents, type Talents } from './talents';
 
 export interface CompanyState {
   version: 2;
@@ -43,6 +47,16 @@ export interface CompanyState {
   audit?: AuditRun | null;
   /** Audits opened so far: seeds the next run, so a retry is a fresh set of auditors. */
   auditsRun?: number;
+  /** v0.7 Case Files (design §6): copies filed per card id (hero look id, or `story:…` / `champion:…`). */
+  album: Record<string, number>;
+  /** v0.7 Case Files pages whose completion reward was claimed. */
+  albumClaimed: AlbumPageId[];
+  /** v0.7 Daily Shift Briefing (design §7); null until the first briefing is rolled. */
+  daily: DailyState | null;
+  /** v0.7 Strategy Board (design §8): nodes owned per branch. */
+  talents: Talents;
+  /** v0.7 lifetime counters (design §7, §10): never reset. */
+  stats: LifetimeStats;
 }
 
 export function newCompany(seed: string, now = 0): CompanyState {
@@ -62,5 +76,6 @@ export function newCompany(seed: string, now = 0): CompanyState {
     dungeons: [first], raid: null, lastOutcome: null, prefs: { autoEquip: true },
     bones: 0, gems: 0, gemDust: 0, chestPity: 0, chestsOpened: 0, seen: [],
     directors: [], audit: null, auditsRun: 0,
+    album: {}, albumClaimed: [], daily: null, talents: newTalents(), stats: newStats(),
   };
 }

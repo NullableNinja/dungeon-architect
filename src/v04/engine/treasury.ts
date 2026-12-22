@@ -6,6 +6,7 @@ import { grantItem } from './actions';
 import { rollAffix } from './forge';
 import type { CompanyState } from './company';
 import { RARITY_IDS, type ItemInstance, type Rarity } from './types';
+import { bump } from './lifetime';
 
 /**
  * v0.6 Treasury (design §17.2): gear chests bought with gold or gems. Each chest is seeded by the company seed and
@@ -56,10 +57,14 @@ function drawItem(rng: { nextFloat(): number }, pool: { id: string; weight: numb
   return pool[pool.length - 1]!.id;
 }
 
-/** Pay for and open a chest: its items go straight into the inventory (with affixes). */
-export function openChest(c: CompanyState, id: ChestId): { company: CompanyState; items: ItemInstance[] } {
+/**
+ * Pay for and open a chest: its items go straight into the inventory (with affixes). v0.7: `free` opens a reward
+ * chest (Case Files, Daily Briefing) without charging; it uses the same seed stream and pity, but does not count
+ * toward the "open a chest" daily objective.
+ */
+export function openChest(c: CompanyState, id: ChestId, opts: { free?: boolean } = {}): { company: CompanyState; items: ItemInstance[] } {
   const chest = chestDef(id);
-  const price = chestPrice(c, id);
+  const price = opts.free ? 0 : chestPrice(c, id);
   if (chest.currency === 'gold' && c.gold < price) fail(`Not enough gold (${price} needed).`);
   if (chest.currency === 'gems' && (c.gems ?? 0) < price) fail(`Not enough gems (${price} needed).`);
   const opened = c.chestsOpened ?? 0, pity = c.chestPity ?? 0;
@@ -79,6 +84,7 @@ export function openChest(c: CompanyState, id: ChestId): { company: CompanyState
   });
   const chestPity = chest.pity ? (best() >= rank('legendary') ? 0 : pity + 1) : pity;
   company = { ...company, chestsOpened: opened + 1, chestPity };
+  if (!opts.free) company = bump(company, 'chestsOpened');
   // At the 200-item cap, grantItem sells old junk; a common from this same chest could be sold by a later draw.
   const items = uids.map(uid => company.inventory.find(i => i.uid === uid)).filter((i): i is ItemInstance => !!i);
   return { company, items };

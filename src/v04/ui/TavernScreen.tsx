@@ -1,8 +1,7 @@
 import type { CompanyState } from '../engine/company';
-import { hire, tavernOffers } from '../engine/actions';
+import { hire, hirePrice, tavernOffers } from '../engine/actions';
 import { CONTENT, monsterText } from '../engine/content';
 import { MONSTERS } from '../engine/data';
-import { hireCost } from '../engine/economy';
 import { abbreviate } from '../engine/format';
 import { SceneBanner, UiIcon } from './art';
 import { MonsterSprite } from './art05';
@@ -12,7 +11,7 @@ import { ROLE_NAMES } from './describe';
 import type { Act } from './act';
 
 export function TavernScreen({ company, act }: { company: CompanyState; act: Act }) {
-  const cost = hireCost(company.monsters.length);
+  const cost = hirePrice(company);
   const tavern = CONTENT.floors.tavern;
   const line = tavern.barkeepLines[company.tavern.refresh % tavern.barkeepLines.length];
   return <div className="v4-screen v4-tavern">
