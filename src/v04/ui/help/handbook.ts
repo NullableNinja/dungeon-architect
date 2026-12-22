@@ -7,10 +7,30 @@
  * missing or invalid falls back here.
  */
 
-export const PAGE_IDS = ['raids', 'forks', 'alarm', 'stations', 'traps', 'cards', 'loot', 'managers', 'promotion', 'blacksmith', 'autopilot', 'tavern', 'crew', 'forge', 'treasury'] as const;
+import { PAGE_REWARD, SHRED_COPIES, albumPage } from '../../engine/album';
+import { BUYOUT, buyoutShares } from '../../engine/buyout';
+import { CAREER_GRADES, CAREER_UNLOCK_LEVEL, GRADE_BONUS_PCT, RENEWAL_STAR_PCT, RESPEC_GEMS, renewalCost } from '../../engine/careers';
+import type { CompanyState } from '../../engine/company';
+import { CONTENT } from '../../engine/content';
+import { themeFor } from '../../engine/data05';
+import { CONTRACT, MYTHIC_CONTRACT, PROMOTE, RARITY_STAT_MULT, TIER_UNLOCK_RANK } from '../../engine/data07';
+import { DAILY_REWARD } from '../../engine/daily';
+import { GEAR_MAX_LEVEL, MONSTER_LEVEL_CAP } from '../../engine/data';
+import { DIRECTORS, DIRECTOR_TUNING, directorLevelCost } from '../../engine/directors';
+import { AUDIT, auditEntryFee } from '../../engine/audit';
+import { LEGENDARY_IDS, promoteFee } from '../../engine/roster';
+import { MILESTONES, NODES_PER_BRANCH, TALENT_STEP, talentCost } from '../../engine/talents';
+import { CLASS_IDS } from '../../engine/types';
+
+/** The v0.7 additions (Strategy Board, Case Files, Daily Briefing, Directors, Item Audits, roster, careers, buyout). */
+export const V07_PAGE_IDS = ['strategy_board', 'case_files', 'daily_briefing', 'directors', 'item_audits', 'ranked_monsters', 'contracts', 'careers', 'buyout'] as const;
+export const V07_EXPLAINER_IDS = ['strategy_board', 'case_files', 'daily_briefing', 'directors', 'item_audits', 'ranked_monsters', 'careers', 'buyout'] as const;
+export const V07_GLOSSARY_TERMS = ['Shares', 'Mastery', 'Tenure', 'Director', 'Career grade', 'Renewal star', 'Promotion (monster)', 'Contract', 'Pity', 'Briefing streak', 'Talent'] as const;
+
+export const PAGE_IDS = ['raids', 'forks', 'alarm', 'stations', 'traps', 'cards', 'loot', 'managers', 'promotion', 'blacksmith', 'autopilot', 'tavern', 'crew', 'forge', 'treasury', ...V07_PAGE_IDS] as const;
 export const COACH_IDS = ['intro', 'stations', 'roll', 'tiles', 'alarm', 'fork', 'outcome'] as const;
-export const EXPLAINER_IDS = ['forks', 'cards', 'blacksmith', 'managers', 'soul_tuning', 'treasury'] as const;
-export const GLOSSARY_TERMS = ['Overtime', 'Shatter', 'Ticket Booth', 'Loot sack', 'Fortify', 'Replay', 'Boss alarm', 'Station', 'Evolve', 'Theft', 'Bones', 'Gems', 'Supervisor'] as const;
+export const EXPLAINER_IDS = ['forks', 'cards', 'blacksmith', 'managers', 'soul_tuning', 'treasury', ...V07_EXPLAINER_IDS] as const;
+export const GLOSSARY_TERMS = ['Overtime', 'Shatter', 'Ticket Booth', 'Loot sack', 'Fortify', 'Replay', 'Boss alarm', 'Station', 'Evolve', 'Theft', 'Bones', 'Gems', 'Supervisor', ...V07_GLOSSARY_TERMS] as const;
 export type PageId = typeof PAGE_IDS[number];
 export type CoachId = typeof COACH_IDS[number];
 export type ExplainerId = typeof EXPLAINER_IDS[number];
@@ -77,6 +97,46 @@ const PH_PAGES: HandbookPage[] = [
     example: 'Clear dungeon 1 for 30 gems, get promoted for 20 more, and buy a Rare Chest: three items, one of them rare or better.' },
 ];
 
+// v0.7 pages: every number is read from the engine, so a tuning change updates the copy.
+const pct = (mult: number) => Math.round((mult - 1) * 100);
+const sharesAt = (deepest: number) => buyoutShares({ dungeons: [{ n: deepest, cleared: true }] } as unknown as CompanyState);
+const firstClass = CLASS_IDS[0];
+const firstClassName = CONTENT.adventurers.classes.find(c => c.id === firstClass)?.name ?? firstClass;
+const repeatTheme = Array.from({ length: 24 }, (_, i) => i + 2).find(n => themeFor(n) === themeFor(1)) ?? 7;
+const grades = CAREER_GRADES.slice(1, 4).map(g => `${g.name} at ${g.level}`).join(', ');
+const FIRST_BUYOUT = BUYOUT.unlockDungeon, LATER_BUYOUT = BUYOUT.unlockDungeon + 3;
+
+const PH_PAGES_V07: HandbookPage[] = [
+  { id: 'strategy_board', title: 'The Strategy Board',
+    body: `The Strategy Board, on the Company tab, sells permanent upgrades for souls. Four branches of ${NODES_PER_BRANCH} nodes: Operations (traps, rooms, building), Human Resources (hiring, XP, extra slots), Finance (gold, supervisors, less theft) and R&D (skills, cards, evolutions). Each node needs the one before it in its branch, and every node bought raises the price of all the others. Strategy is budgeting with a whiteboard.`,
+    example: `Nodes cost ${talentCost(0)}, ${talentCost(1)}, then ${talentCost(2)} souls. ${MILESTONES.buildOption} Operations nodes: traps +${TALENT_STEP.trapDamagePct * MILESTONES.buildOption}% damage and a 4th build option.` },
+  { id: 'case_files', title: 'Case Files',
+    body: `Every hero your crew downs files one copy of their card in Case Files, on the Company tab. Each hero class has a page of looks, and Special Cases collects the story parties and champions you defeat. Complete a page to claim ${PAGE_REWARD.gems} gems and a free Rare Chest; Special Cases pays a free Legendary Chest. Shred spare copies at ${SHRED_COPIES} per gem. The heroes are gone; the paperwork is forever.`,
+    example: `The ${firstClassName} page holds ${albumPage(firstClass).cards.length} cards. File them all for ${PAGE_REWARD.gems} gems and a Rare Chest. ${SHRED_COPIES * 2} spare copies shred into 2 gems.` },
+  { id: 'daily_briefing', title: 'The Daily Shift Briefing',
+    body: `Each day the Home tab posts three objectives, such as downing heroes, winning raids, upgrading or hiring. They change at local midnight. Each finished objective pays ${DAILY_REWARD.perObjective} gems when you claim it; claiming all three also opens a free Supply Crate and extends your streak. Every ${DAILY_REWARD.streakDays}th day in a row with all three claimed pays ${DAILY_REWARD.streakGems} gems more. Miss a day and the streak starts over. HR notices.`,
+    example: `Claim all three today: ${3 * DAILY_REWARD.perObjective} gems and a Supply Crate. Keep it up and day ${DAILY_REWARD.streakDays} pays ${3 * DAILY_REWARD.perObjective + DAILY_REWARD.streakGems} gems plus the crate.` },
+  { id: 'directors', title: 'Directors and the Chair',
+    body: `The first time you clear a dungeon of a theme, that theme’s Lord joins your Board of Directors. Seat one in a dungeon’s Director's Chair, on Home: the Director fights in that dungeon’s final-boss battle and its aura covers the whole dungeon. Level Directors with souls, up to ${DIRECTOR_TUNING.levelsPerRank} levels per company rank. Each later first clear of the same theme adds tenure: +${DIRECTOR_TUNING.tenurePct}% stats. Board seats are not decorative.`,
+    example: `Clear dungeon 1 and its Lord joins: ${DIRECTORS[themeFor(1)].auraText}. Level 2 costs ${directorLevelCost(1)} souls. Dungeon ${repeatTheme} shares the theme: +${DIRECTOR_TUNING.tenurePct}% tenure.` },
+  { id: 'item_audits', title: 'Item Audits and Mastery',
+    body: `Open an item on the Gear tab and choose Internal audit. Up to ${AUDIT.crewMax} monsters fight Internal Auditors floor by floor, for a bones fee. Each floor cleared adds +${AUDIT.floorMastery} mastery at once; every ${AUDIT.seniorEvery}th floor is a Senior Auditor worth +${AUDIT.seniorMastery} and bones. Mastery adds to the item’s level for its stats, even past ${GEAR_MAX_LEVEL}. Wounds carry over, healed ${AUDIT.healPct}% a floor. Cash out any time: gains stay.`,
+    example: `Auditing a common item costs ${auditEntryFee({ rarity: 'common', mastery: 0 })} bones, a rare one ${auditEntryFee({ rarity: 'rare', mastery: 0 })}. Clear ${AUDIT.seniorEvery} floors: +${(AUDIT.seniorEvery - 1) * AUDIT.floorMastery + AUDIT.seniorMastery} mastery, Senior Auditor included.` },
+  { id: 'ranked_monsters', title: 'Monster Ranks and Merging',
+    body: `Every monster has a rank: common, uncommon, rare, epic, legendary or mythic. Higher ranks have more HP, attack, defence, magic and resistance. The Tavern offers uncommon types from company rank ${TIER_UNLOCK_RANK.uncommon}, rare from ${TIER_UNLOCK_RANK.rare}, epic from ${TIER_UNLOCK_RANK.epic}. Promote by merging three of one type and rank into one of the next rank, up to ${PROMOTE.maxRarity}, for gold. The keeper takes the highest level; the other two leave.`,
+    example: `Three common goblins merge into one uncommon goblin with ${pct(RARITY_STAT_MULT.uncommon)}% higher main stats. At company rank 1 the paperwork costs ${promoteFee({ rank: 1 }, 'common')} gold.` },
+  { id: 'contracts', title: 'Hiring and Mythic Contracts',
+    body: `Contracts, on the Hire tab and in the Treasury, trade gems for a guaranteed recruit. A Hiring Contract costs ${CONTRACT.gems} gems for a legendary monster; a Mythic Contract costs ${MYTHIC_CONTRACT.gems} gems for a mythic one. Mythic never comes from the Tavern or from merging. Pity: after ${CONTRACT.pity - 1} contracts in a row bring a type you already employ, the next brings one you don’t, while any remain. Reloading changes nothing. Nice try.`,
+    example: `There are ${LEGENDARY_IDS.length} legendary types. If two Hiring Contracts in a row bring types you have, the third (${CONTRACT.gems} gems) brings a new one.` },
+  { id: 'careers', title: 'Careers, Grades and Renewal',
+    body: `Monsters earn career grades by level: ${grades} and beyond. Each grade above Intern adds +${GRADE_BONUS_PCT}% to their main stats. At ${CAREER_GRADES[1].name} (level ${CAREER_UNLOCK_LEVEL}) choose one of three career paths on the Crew tab, free; switching later costs ${RESPEC_GEMS} gems. A monster’s level cap is ${MONSTER_LEVEL_CAP(1)} × company rank. At the cap, Career Renewal sends it back to level 1 for souls and a star: +${RENEWAL_STAR_PCT}% stats, +${MONSTER_LEVEL_CAP(0, 1)} cap.`,
+    example: `At rank 2 a monster caps at ${MONSTER_LEVEL_CAP(2)}. Renew for ${renewalCost(0)} souls: level 1, one star, +${RENEWAL_STAR_PCT}% stats, cap ${MONSTER_LEVEL_CAP(2, 1)}. The next renewal costs ${renewalCost(1)}.` },
+  { id: 'buyout', title: 'The Investor Buyout',
+    body: `Once dungeon ${BUYOUT.unlockDungeon} is cleared, you can sell the company to investors. Gold, rank, training, dungeons and monster levels reset. What you collected stays: monsters with their rank, career, stars and gear, items, gems, souls, Case Files, the Strategy Board and Directors. You get shares; each adds +${BUYOUT.sharePct}% gold, XP, bones and monster stats for good. Clear deeper first for more shares.`,
+    example: `Sell after clearing dungeon ${FIRST_BUYOUT}: ${sharesAt(FIRST_BUYOUT)} shares, +${sharesAt(FIRST_BUYOUT) * BUYOUT.sharePct}% for good. Hold out to dungeon ${LATER_BUYOUT}: ${sharesAt(LATER_BUYOUT)} shares, +${sharesAt(LATER_BUYOUT) * BUYOUT.sharePct}%.` },
+];
+PH_PAGES.push(...PH_PAGES_V07);
+
 const PH_COACH: Record<CoachId, string> = {
   intro: 'This Incident Report is today’s raiding party. Your job: they leave poorer, or not at all.',
   stations: 'Your monsters guard the rooms on this floor plan. Tap a room to see who is on shift.',
@@ -100,6 +160,22 @@ const PH_EXPLAINERS: Record<ExplainerId, ExplainerText> = {
     body: 'Rank 2 lets you spend souls on fine-tuning: permanent boosts to one stat at a time, such as attack, HP or crit, for your whole crew. Souls come from downed heroes. Ethically sourced, mostly.' },
   treasury: { title: 'A Chest Is Affordable',
     body: 'You can afford a chest in the Treasury. Supply Crates cost gold; Rare and Legendary Chests cost gems and guarantee better rarities. Items suit your newest dungeon. Spending is encouraged.' },
+  strategy_board: { title: 'Souls to Spend',
+    body: `You can afford a Strategy Board node. It is on the Company tab: four branches of ${NODES_PER_BRANCH} permanent upgrades, bought with souls. Every node raises the price of all the others, so pick an order.` },
+  case_files: { title: 'Case Files',
+    body: `Every hero you down files a card in Case Files, on the Company tab. Complete a class page for ${PAGE_REWARD.gems} gems and a Rare Chest. Shred spare copies at ${SHRED_COPIES} per gem. Nobody leaves without a record.` },
+  daily_briefing: { title: 'Your Daily Shift Briefing',
+    body: `Three objectives a day, here on Home. Each claimed pays ${DAILY_REWARD.perObjective} gems; all three open a free Supply Crate. Claim all three ${DAILY_REWARD.streakDays} days running for ${DAILY_REWARD.streakGems} gems more. New orders at midnight.` },
+  directors: { title: 'A Director Joins the Board',
+    body: 'A Lord joined your Board of Directors. Seat them in a dungeon’s Director’s Chair on Home: they fight in its final-boss battle and their aura covers the dungeon. Level them with souls.' },
+  item_audits: { title: 'Item Audits',
+    body: `Open an item on the Gear tab and choose Internal audit. Your crew fights auditors floor by floor; each floor adds +${AUDIT.floorMastery} mastery, raising the item’s stats past level ${GEAR_MAX_LEVEL}. Cash out any time: gains stay.` },
+  ranked_monsters: { title: 'Three of a Kind',
+    body: `You have three monsters of one type and rank. Open one on the Crew tab and Promote: the other two merge into it, one rank up (to ${PROMOTE.maxRarity} at most), for gold. It keeps the highest level.` },
+  careers: { title: 'Promoted to Associate',
+    body: `A monster reached ${CAREER_GRADES[1].name} (level ${CAREER_UNLOCK_LEVEL}). Open its file on the Crew tab and choose a career path, free. Each grade adds +${GRADE_BONUS_PCT}% stats; at the level cap, Career Renewal adds a star.` },
+  buyout: { title: 'Investors Are Interested',
+    body: `Dungeon ${BUYOUT.unlockDungeon} is cleared, so you can sell the company. Gold, rank, training, dungeons and levels reset; monsters, gear, gems and souls stay. Each share: +${BUYOUT.sharePct}% gold, XP, bones and stats, for good.` },
 };
 
 const PH_GLOSSARY: Record<GlossaryTerm, string> = {
@@ -116,6 +192,17 @@ const PH_GLOSSARY: Record<GlossaryTerm, string> = {
   Bones: 'Common currency earned on every board move, trap hit, battle and downed hero. Spent at the Forge.',
   Gems: 'Rare currency from first clears, champion wins, promotions and managers. Buys chests of gear.',
   Supervisor: 'A dungeon’s manager. Level them up with gold to multiply that dungeon’s gold and soul income.',
+  Shares: `Earned by an Investor Buyout. Each adds +${BUYOUT.sharePct}% gold, XP, bones and monster stats, permanently.`,
+  Mastery: 'Bonus levels from Item Audits. Added to an item’s level for its stats, with no cap.',
+  Tenure: `A Director’s seniority: +${DIRECTOR_TUNING.tenurePct}% stats for each later first clear of a dungeon of its theme.`,
+  Director: 'A theme’s Lord on your board. Seated in a dungeon’s chair, it fights the final-boss battle there.',
+  'Career grade': `A monster’s title by level, ${CAREER_GRADES[0].name} to ${CAREER_GRADES.at(-1)!.name}. Each grade above ${CAREER_GRADES[0].name} adds +${GRADE_BONUS_PCT}% stats.`,
+  'Renewal star': `From Career Renewal at the level cap: back to level 1, +${RENEWAL_STAR_PCT}% stats and +${MONSTER_LEVEL_CAP(0, 1)} level cap, for good.`,
+  'Promotion (monster)': `Merging three monsters of one type and rank into one of the next rank, up to ${PROMOTE.maxRarity}, for gold.`,
+  Contract: `Gems for a guaranteed recruit: ${CONTRACT.gems} for a legendary, ${MYTHIC_CONTRACT.gems} for a mythic. Pity applies.`,
+  Pity: `Contract insurance: after ${CONTRACT.pity - 1} in a row bring types you employ, the next brings a new one.`,
+  'Briefing streak': `Days in a row with all three briefing objectives claimed. Every ${DAILY_REWARD.streakDays}th day pays +${DAILY_REWARD.streakGems} gems.`,
+  Talent: 'A Strategy Board node: a permanent upgrade bought with souls. Each one bought makes every other dearer.',
 };
 
 export const PLACEHOLDER: Handbook = { pages: PH_PAGES, coach: PH_COACH, explainers: PH_EXPLAINERS, glossary: PH_GLOSSARY };

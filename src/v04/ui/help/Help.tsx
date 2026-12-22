@@ -4,11 +4,15 @@ import type { Act } from '../act';
 import { Drawer, Sheet, Stamp } from '../paper';
 import { StaffCameo } from '../StaffCameo';
 import { EXPLAINERS, GLOSSARY_TERMS, HANDBOOK, glossaryLine, handbookPage, type ExplainerId, type HandbookPage, type PageId } from './handbook';
-import { hasSeen, markSeen, orientationOfferDue, requestOrientation } from './seen';
+import { hasSeen, markSeen, orientationOfferDue, requestOrientation, v07ExplainerFor, type HelpScreen } from './seen';
 import './help.css';
 
 /** Which Handbook page explains each first-time explainer in more depth. */
-const EXPLAINER_PAGE: Record<ExplainerId, PageId> = { forks: 'forks', cards: 'cards', blacksmith: 'blacksmith', managers: 'managers', soul_tuning: 'promotion', treasury: 'treasury' };
+export const EXPLAINER_PAGE: Record<ExplainerId, PageId> = {
+  forks: 'forks', cards: 'cards', blacksmith: 'blacksmith', managers: 'managers', soul_tuning: 'promotion', treasury: 'treasury',
+  strategy_board: 'strategy_board', case_files: 'case_files', daily_briefing: 'daily_briefing', directors: 'directors', item_audits: 'item_audits',
+  ranked_monsters: 'ranked_monsters', careers: 'careers', buyout: 'buyout',
+};
 const section = (id: PageId) => `§${HANDBOOK.findIndex(p => p.id === id) + 1}`;
 
 /** One Handbook page as a memo: plain explanation, then a worked example. */
@@ -76,6 +80,15 @@ export function Explainer({ id, company, act, when = true }: { id: ExplainerId; 
     </Drawer>
     <HandbookDrawer open={shown && more} onClose={() => { setMore(false); done(); }} initial={EXPLAINER_PAGE[id]} />
   </>;
+}
+
+/**
+ * v0.7: the one first-time explainer this screen is due to show (see `v07ExplainerFor`), or nothing. Mount one per
+ * screen, beside that screen's v0.6 explainers; it stays quiet while they or the guided raid are up.
+ */
+export function ScreenExplainer({ screen, company, act }: { screen: HelpScreen; company: CompanyState; act: Act }) {
+  const id = v07ExplainerFor(company, screen);
+  return id ? <Explainer key={id} id={id} company={company} act={act} /> : null;
 }
 
 /** A glossary term: dotted underline; tap (or long-press) for its one-line definition. Don't nest inside a button. */
