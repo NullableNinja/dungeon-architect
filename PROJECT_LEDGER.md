@@ -971,3 +971,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - [x] Six 1024×1024 transparent WebP tile sheets; 96 new illustrations: 10 tile types, three gates and three filler types per theme; exact row-major IDs, cumulative biome manifest, gallery and validator. [Gallery](art-source/biome-library/README.md).
 - Evidence: 6 theme kits, 18 source sheets, 108 entries; 96 unique tile frames, geometry/alpha/IDs verified and each atlas visually checked. Sewer gate Heart is amber, versus emerald in the stage. [Work log](worklogs/codex/20261222-codex-art-biome-library-batch2-001.md).
 - Tommy explicitly approved stack order. [ ] Claude integrates dynamic tile rendering and tests mobile. Next: 48 weapon icons and catalogue.
+
+<!-- change: 20261222-codex-art-gear-library-batch1-001 -->
+### 20261222-codex-art-gear-library-batch1-001 — art: 48 weapons plus legacy gear family map
+- Date: 2026-12-22 (America/Chicago); actor: ChatGPT / Codex; branch codex/art-gear-library-batch-1; roadmap batch 4.
+- [x] 3 transparent 1024×1024 WebP atlases, 16 families × 3 visual variants; 48 fully populated new catalogue rows (name, description, flavor, suggested stat profile, icon), 60 preserved existing IDs categorized by slot/family. [Gallery](art-source/gear-library/README.md), [catalogue](art-source/gear-library/catalog.json), [family mapping](art-source/gear-library/families.json).
+- Evidence: gear validator PASS 48 unique icon frames, 48 catalogue rows, 60 legacy IDs; visual check; source gear JSON verified against parent commit. [Work log](worklogs/codex/20261222-codex-art-gear-library-batch1-001.md).
+- [ ] Claude imports, tunes profile/drop pools and tests merge cadence. Stack after biome PRs per Tommy's approved order; no runtime edits. Next: armor, trinkets.

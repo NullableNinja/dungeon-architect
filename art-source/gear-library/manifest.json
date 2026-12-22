@@ -1,0 +1,1062 @@
+{
+  "schemaVersion": 1,
+  "library": "gear-library",
+  "purpose": "Standalone gear icon expansion and suggested text; no mechanics.",
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "facing": "right",
+  "sheets": [
+    {
+      "id": "gear_weapon_01",
+      "file": "gear_weapon_01.webp",
+      "batch": 1,
+      "roadmapBatch": 4,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "gear_weapon_02",
+      "file": "gear_weapon_02.webp",
+      "batch": 1,
+      "roadmapBatch": 4,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "gear_weapon_03",
+      "file": "gear_weapon_03.webp",
+      "batch": 1,
+      "roadmapBatch": 4,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    }
+  ],
+  "entries": [
+    {
+      "id": "weapon_sword_wood_01",
+      "name": "Reclaimed Oak Blade",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "sword_wood",
+      "variant": 1,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_sword_steel_01",
+      "name": "Probationary Longsword",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "sword_steel",
+      "variant": 1,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_axe_01",
+      "name": "Firewood Requisition",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "axe",
+      "variant": 1,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_mace_01",
+      "name": "Meeting Adjournment",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "mace",
+      "variant": 1,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_hammer_01",
+      "name": "The Work Order",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "hammer",
+      "variant": 1,
+      "statProfile": "CRITDMG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_dagger_01",
+      "name": "Fine Print Shiv",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "dagger",
+      "variant": 1,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_spear_01",
+      "name": "Point of Clarification",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "spear",
+      "variant": 1,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_stationery_01",
+      "name": "Pencil of Censure",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "stationery",
+      "variant": 1,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_bow_01",
+      "name": "Deadline Shortbow",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "bow",
+      "variant": 1,
+      "statProfile": "ATK_SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_crossbow_01",
+      "name": "The Inbox Clearing",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "crossbow",
+      "variant": 1,
+      "statProfile": "ATK_SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_staff_01",
+      "name": "Branch Supervisor",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "staff",
+      "variant": 1,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_wand_01",
+      "name": "Wand of Pending Review",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "wand",
+      "variant": 1,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_scepter_01",
+      "name": "Deputy Baton",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "scepter",
+      "variant": 1,
+      "statProfile": "MAG_RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_whip_01",
+      "name": "Leather Warning",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "whip",
+      "variant": 1,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_fist_01",
+      "name": "Dispute Resolution Mitts",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "fist",
+      "variant": 1,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_kitchen_01",
+      "name": "Overtime Dinner Fork",
+      "sheetId": "gear_weapon_01",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "kitchen",
+      "variant": 1,
+      "statProfile": "CRITDMG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_sword_wood_02",
+      "name": "Ashwood Job Aid",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "sword_wood",
+      "variant": 2,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_sword_steel_02",
+      "name": "Sabre of Severance",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "sword_steel",
+      "variant": 2,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_axe_02",
+      "name": "Budget Crescent",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "axe",
+      "variant": 2,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_mace_02",
+      "name": "Consensus Breaker",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "mace",
+      "variant": 2,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_hammer_02",
+      "name": "Smith's Red Stamp",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "hammer",
+      "variant": 2,
+      "statProfile": "CRITDMG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_dagger_02",
+      "name": "Annex A",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "dagger",
+      "variant": 2,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_spear_02",
+      "name": "Point of No Return",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "spear",
+      "variant": 2,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_stationery_02",
+      "name": "Stapler of Finality",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "stationery",
+      "variant": 2,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_bow_02",
+      "name": "Overdue Recurve",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "bow",
+      "variant": 2,
+      "statProfile": "ATK_SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_crossbow_02",
+      "name": "Paper Trail Crossbow",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "crossbow",
+      "variant": 2,
+      "statProfile": "ATK_SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_staff_02",
+      "name": "Scroll of Escalation",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "staff",
+      "variant": 2,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_wand_02",
+      "name": "Audit Prism",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "wand",
+      "variant": 2,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_scepter_02",
+      "name": "Acting Director",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "scepter",
+      "variant": 2,
+      "statProfile": "MAG_RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_whip_02",
+      "name": "Performance Lash",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "whip",
+      "variant": 2,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_fist_02",
+      "name": "Brass Negotiators",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "fist",
+      "variant": 2,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_kitchen_02",
+      "name": "Slice of the Bonus",
+      "sheetId": "gear_weapon_02",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "kitchen",
+      "variant": 2,
+      "statProfile": "CRITDMG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_sword_wood_03",
+      "name": "Ebony Deskcalibur",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "sword_wood",
+      "variant": 3,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_sword_steel_03",
+      "name": "Executive Greatsword",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "sword_steel",
+      "variant": 3,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_axe_03",
+      "name": "Double Entry Axe",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "axe",
+      "variant": 3,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_mace_03",
+      "name": "Mace of the Minutes",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "mace",
+      "variant": 3,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_hammer_03",
+      "name": "Hammer of Unanimity",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "hammer",
+      "variant": 3,
+      "statProfile": "CRITDMG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_dagger_03",
+      "name": "Stiletto of Exceptions",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "dagger",
+      "variant": 3,
+      "statProfile": "SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_spear_03",
+      "name": "Triple Bottom Line",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "spear",
+      "variant": 3,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_stationery_03",
+      "name": "Ruler of Appraisals",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "stationery",
+      "variant": 3,
+      "statProfile": "CRIT",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_bow_03",
+      "name": "Compound Interest",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "bow",
+      "variant": 3,
+      "statProfile": "ATK_SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_crossbow_03",
+      "name": "Crossbow of Red Tape",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "crossbow",
+      "variant": 3,
+      "statProfile": "ATK_SPD",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_staff_03",
+      "name": "Astrolabe of Deadlines",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "staff",
+      "variant": 3,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_wand_03",
+      "name": "Quill of Arcane Policy",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "wand",
+      "variant": 3,
+      "statProfile": "MAG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_scepter_03",
+      "name": "Sceptre of the Board",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "scepter",
+      "variant": 3,
+      "statProfile": "MAG_RES",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_whip_03",
+      "name": "Chain of Command",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "whip",
+      "variant": 3,
+      "statProfile": "DODGE",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_fist_03",
+      "name": "Hostile Acquisition",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "fist",
+      "variant": 3,
+      "statProfile": "ATK",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "weapon_kitchen_03",
+      "name": "Cleaver of Catering",
+      "sheetId": "gear_weapon_03",
+      "tier": "approved-upcoming",
+      "slot": "weapon",
+      "family": "kitchen",
+      "variant": 3,
+      "statProfile": "CRITDMG",
+      "legacyId": null,
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    }
+  ]
+}

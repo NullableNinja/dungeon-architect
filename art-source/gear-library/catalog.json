@@ -1,0 +1,626 @@
+[
+  {
+    "id": "weapon_sword_wood_01",
+    "name": "Reclaimed Oak Blade",
+    "slot": "weapon",
+    "family": "sword_wood",
+    "statProfile": "ATK",
+    "description": "Oak training sword cut from an obsolete desk.",
+    "flavor": "Still smells faintly of coffee.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 0
+    }
+  },
+  {
+    "id": "weapon_sword_steel_01",
+    "name": "Probationary Longsword",
+    "slot": "weapon",
+    "family": "sword_steel",
+    "statProfile": "ATK",
+    "description": "Plain iron longsword with a practical guard.",
+    "flavor": "Passes inspection on a technicality.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 1
+    }
+  },
+  {
+    "id": "weapon_axe_01",
+    "name": "Firewood Requisition",
+    "slot": "weapon",
+    "family": "axe",
+    "statProfile": "ATK",
+    "description": "Short iron axe suited to chopping wood or budgets.",
+    "flavor": "Procurement approved one tree.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 2
+    }
+  },
+  {
+    "id": "weapon_mace_01",
+    "name": "Meeting Adjournment",
+    "slot": "weapon",
+    "family": "mace",
+    "statProfile": "ATK",
+    "description": "A sturdy wood club reinforced with iron studs.",
+    "flavor": "Anyone got any other business?",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 3
+    }
+  },
+  {
+    "id": "weapon_hammer_01",
+    "name": "The Work Order",
+    "slot": "weapon",
+    "family": "hammer",
+    "statProfile": "CRITDMG",
+    "description": "A plain workshop hammer with a square steel head.",
+    "flavor": "Submit one form per dent.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 4
+    }
+  },
+  {
+    "id": "weapon_dagger_01",
+    "name": "Fine Print Shiv",
+    "slot": "weapon",
+    "family": "dagger",
+    "statProfile": "SPD",
+    "description": "A short utility dagger with a wooden grip.",
+    "flavor": "Please read the sharp bits.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 5
+    }
+  },
+  {
+    "id": "weapon_spear_01",
+    "name": "Point of Clarification",
+    "slot": "weapon",
+    "family": "spear",
+    "statProfile": "CRIT",
+    "description": "An iron spear on a straight wooden shaft.",
+    "flavor": "For when explanations need a point.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 6
+    }
+  },
+  {
+    "id": "weapon_stationery_01",
+    "name": "Pencil of Censure",
+    "slot": "weapon",
+    "family": "stationery",
+    "statProfile": "CRIT",
+    "description": "An oversized pencil with a rather formidable point.",
+    "flavor": "Erases mistakes, not evidence.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 7
+    }
+  },
+  {
+    "id": "weapon_bow_01",
+    "name": "Deadline Shortbow",
+    "slot": "weapon",
+    "family": "bow",
+    "statProfile": "ATK_SPD",
+    "description": "A simple wooden bow with a taut string.",
+    "flavor": "Excellent at reaching distant deadlines.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 8
+    }
+  },
+  {
+    "id": "weapon_crossbow_01",
+    "name": "The Inbox Clearing",
+    "slot": "weapon",
+    "family": "crossbow",
+    "statProfile": "ATK_SPD",
+    "description": "A basic carved wooden crossbow.",
+    "flavor": "No need to reply all.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 9
+    }
+  },
+  {
+    "id": "weapon_staff_01",
+    "name": "Branch Supervisor",
+    "slot": "weapon",
+    "family": "staff",
+    "statProfile": "MAG",
+    "description": "A knotted wooden staff for practical casting.",
+    "flavor": "The branch was promoted.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 10
+    }
+  },
+  {
+    "id": "weapon_wand_01",
+    "name": "Wand of Pending Review",
+    "slot": "weapon",
+    "family": "wand",
+    "statProfile": "MAG",
+    "description": "A carved wooden wand with a brass tip.",
+    "flavor": "Your spell is awaiting approval.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 11
+    }
+  },
+  {
+    "id": "weapon_scepter_01",
+    "name": "Deputy Baton",
+    "slot": "weapon",
+    "family": "scepter",
+    "statProfile": "MAG_RES",
+    "description": "A modest brass sceptre for minor arcane authority.",
+    "flavor": "Mostly ceremonial. Mostly.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 12
+    }
+  },
+  {
+    "id": "weapon_whip_01",
+    "name": "Leather Warning",
+    "slot": "weapon",
+    "family": "whip",
+    "statProfile": "DODGE",
+    "description": "A coil of sturdy leather whip.",
+    "flavor": "First warning was verbal.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 13
+    }
+  },
+  {
+    "id": "weapon_fist_01",
+    "name": "Dispute Resolution Mitts",
+    "slot": "weapon",
+    "family": "fist",
+    "statProfile": "ATK",
+    "description": "Padded punching gloves stitched from brown leather.",
+    "flavor": "Please settle this amicably.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 14
+    }
+  },
+  {
+    "id": "weapon_kitchen_01",
+    "name": "Overtime Dinner Fork",
+    "slot": "weapon",
+    "family": "kitchen",
+    "statProfile": "CRITDMG",
+    "description": "An oversized steel dinner fork with a plain handle.",
+    "flavor": "Meal break is now a combat action.",
+    "icon": {
+      "sheet": "gear_weapon_01",
+      "cell": 15
+    }
+  },
+  {
+    "id": "weapon_sword_wood_02",
+    "name": "Ashwood Job Aid",
+    "slot": "weapon",
+    "family": "sword_wood",
+    "statProfile": "ATK",
+    "description": "An ash sword bound with a polished brass guard.",
+    "flavor": "Instruction manual sold separately.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 0
+    }
+  },
+  {
+    "id": "weapon_sword_steel_02",
+    "name": "Sabre of Severance",
+    "slot": "weapon",
+    "family": "sword_steel",
+    "statProfile": "ATK",
+    "description": "A tempered curved blade with an ornate guard.",
+    "flavor": "Your exit interview just got interesting.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 1
+    }
+  },
+  {
+    "id": "weapon_axe_02",
+    "name": "Budget Crescent",
+    "slot": "weapon",
+    "family": "axe",
+    "statProfile": "ATK",
+    "description": "A broad crescent axe with bronze detailing.",
+    "flavor": "Cuts discretionary spending.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 2
+    }
+  },
+  {
+    "id": "weapon_mace_02",
+    "name": "Consensus Breaker",
+    "slot": "weapon",
+    "family": "mace",
+    "statProfile": "ATK",
+    "description": "A spiked steel mace on an elaborate handle.",
+    "flavor": "Unanimous agreement optional.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 3
+    }
+  },
+  {
+    "id": "weapon_hammer_02",
+    "name": "Smith's Red Stamp",
+    "slot": "weapon",
+    "family": "hammer",
+    "statProfile": "CRITDMG",
+    "description": "A reinforced workshop hammer with brass plates.",
+    "flavor": "Approved with extreme prejudice.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 4
+    }
+  },
+  {
+    "id": "weapon_dagger_02",
+    "name": "Annex A",
+    "slot": "weapon",
+    "family": "dagger",
+    "statProfile": "SPD",
+    "description": "A curved brass dagger with a decorative grip.",
+    "flavor": "The other annexes were classified.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 5
+    }
+  },
+  {
+    "id": "weapon_spear_02",
+    "name": "Point of No Return",
+    "slot": "weapon",
+    "family": "spear",
+    "statProfile": "CRIT",
+    "description": "A barbed steel spear with a sturdy decorated shaft.",
+    "flavor": "Please route questions to nobody.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 6
+    }
+  },
+  {
+    "id": "weapon_stationery_02",
+    "name": "Stapler of Finality",
+    "slot": "weapon",
+    "family": "stationery",
+    "statProfile": "CRIT",
+    "description": "A brass desktop stapler of unreasonable heft.",
+    "flavor": "Staples the whole incident report.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 7
+    }
+  },
+  {
+    "id": "weapon_bow_02",
+    "name": "Overdue Recurve",
+    "slot": "weapon",
+    "family": "bow",
+    "statProfile": "ATK_SPD",
+    "description": "A laminated recurve bow in brass and wood.",
+    "flavor": "Late fees travel fast.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 8
+    }
+  },
+  {
+    "id": "weapon_crossbow_02",
+    "name": "Paper Trail Crossbow",
+    "slot": "weapon",
+    "family": "crossbow",
+    "statProfile": "ATK_SPD",
+    "description": "A reinforced steel and wood crossbow.",
+    "flavor": "Clears a queue without documentation.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 9
+    }
+  },
+  {
+    "id": "weapon_staff_02",
+    "name": "Scroll of Escalation",
+    "slot": "weapon",
+    "family": "staff",
+    "statProfile": "MAG",
+    "description": "An ash staff topped with a bound parchment scroll.",
+    "flavor": "Escalate until someone responds.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 10
+    }
+  },
+  {
+    "id": "weapon_wand_02",
+    "name": "Audit Prism",
+    "slot": "weapon",
+    "family": "wand",
+    "statProfile": "MAG",
+    "description": "A polished wand capped with a faceted crystal.",
+    "flavor": "Findings may be refracted.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 11
+    }
+  },
+  {
+    "id": "weapon_scepter_02",
+    "name": "Acting Director",
+    "slot": "weapon",
+    "family": "scepter",
+    "statProfile": "MAG_RES",
+    "description": "A heraldic art-deco brass sceptre.",
+    "flavor": "The title is temporary. The ego is not.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 12
+    }
+  },
+  {
+    "id": "weapon_whip_02",
+    "name": "Performance Lash",
+    "slot": "weapon",
+    "family": "whip",
+    "statProfile": "DODGE",
+    "description": "A braided leather whip with a reinforced grip.",
+    "flavor": "Constructive feedback, allegedly.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 13
+    }
+  },
+  {
+    "id": "weapon_fist_02",
+    "name": "Brass Negotiators",
+    "slot": "weapon",
+    "family": "fist",
+    "statProfile": "ATK",
+    "description": "A pair of gauntlets with reinforced brass knuckles.",
+    "flavor": "Excellent at breaking deadlocks.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 14
+    }
+  },
+  {
+    "id": "weapon_kitchen_02",
+    "name": "Slice of the Bonus",
+    "slot": "weapon",
+    "family": "kitchen",
+    "statProfile": "CRITDMG",
+    "description": "A polished steel pie server with a carved handle.",
+    "flavor": "Management already took the big slice.",
+    "icon": {
+      "sheet": "gear_weapon_02",
+      "cell": 15
+    }
+  },
+  {
+    "id": "weapon_sword_wood_03",
+    "name": "Ebony Deskcalibur",
+    "slot": "weapon",
+    "family": "sword_wood",
+    "statProfile": "ATK",
+    "description": "A grand ebony practice greatsword with brass fittings.",
+    "flavor": "Expensed as a standing desk accessory.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 0
+    }
+  },
+  {
+    "id": "weapon_sword_steel_03",
+    "name": "Executive Greatsword",
+    "slot": "weapon",
+    "family": "sword_steel",
+    "statProfile": "ATK",
+    "description": "An ornate steel greatsword with layered brass guard.",
+    "flavor": "Cuts through any chain of command.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 1
+    }
+  },
+  {
+    "id": "weapon_axe_03",
+    "name": "Double Entry Axe",
+    "slot": "weapon",
+    "family": "axe",
+    "statProfile": "ATK",
+    "description": "A double-bladed axe decorated with bronze fittings.",
+    "flavor": "Accounting insists on two sides.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 2
+    }
+  },
+  {
+    "id": "weapon_mace_03",
+    "name": "Mace of the Minutes",
+    "slot": "weapon",
+    "family": "mace",
+    "statProfile": "ATK",
+    "description": "A flanged steel mace with elaborate metalwork.",
+    "flavor": "Every motion has been recorded.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 3
+    }
+  },
+  {
+    "id": "weapon_hammer_03",
+    "name": "Hammer of Unanimity",
+    "slot": "weapon",
+    "family": "hammer",
+    "statProfile": "CRITDMG",
+    "description": "A heavy double-faced warhammer in burnished metal.",
+    "flavor": "All votes are now in.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 4
+    }
+  },
+  {
+    "id": "weapon_dagger_03",
+    "name": "Stiletto of Exceptions",
+    "slot": "weapon",
+    "family": "dagger",
+    "statProfile": "SPD",
+    "description": "A ceremonial pointed stiletto with a carved gold guard.",
+    "flavor": "Policy exceptions are painful.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 5
+    }
+  },
+  {
+    "id": "weapon_spear_03",
+    "name": "Triple Bottom Line",
+    "slot": "weapon",
+    "family": "spear",
+    "statProfile": "CRIT",
+    "description": "An ornate trident with three steel points.",
+    "flavor": "Three targets. One quarterly report.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 6
+    }
+  },
+  {
+    "id": "weapon_stationery_03",
+    "name": "Ruler of Appraisals",
+    "slot": "weapon",
+    "family": "stationery",
+    "statProfile": "CRIT",
+    "description": "A grand brass ruler sharpened into an improbable blade.",
+    "flavor": "Measures success in inches.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 7
+    }
+  },
+  {
+    "id": "weapon_bow_03",
+    "name": "Compound Interest",
+    "slot": "weapon",
+    "family": "bow",
+    "statProfile": "ATK_SPD",
+    "description": "A complex compound bow with ornate pulley hardware.",
+    "flavor": "Growth is aggressively accelerated.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 8
+    }
+  },
+  {
+    "id": "weapon_crossbow_03",
+    "name": "Crossbow of Red Tape",
+    "slot": "weapon",
+    "family": "crossbow",
+    "statProfile": "ATK_SPD",
+    "description": "A heavy mechanical crossbow with elaborate brass fittings.",
+    "flavor": "Several approvals were bypassed.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 9
+    }
+  },
+  {
+    "id": "weapon_staff_03",
+    "name": "Astrolabe of Deadlines",
+    "slot": "weapon",
+    "family": "staff",
+    "statProfile": "MAG",
+    "description": "An arcane staff crowned by an intricate brass astrolabe.",
+    "flavor": "The planets refuse to synchronize calendars.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 10
+    }
+  },
+  {
+    "id": "weapon_wand_03",
+    "name": "Quill of Arcane Policy",
+    "slot": "weapon",
+    "family": "wand",
+    "statProfile": "MAG",
+    "description": "A quill-like wand with ornate golden paper feathers.",
+    "flavor": "The policy edits itself.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 11
+    }
+  },
+  {
+    "id": "weapon_scepter_03",
+    "name": "Sceptre of the Board",
+    "slot": "weapon",
+    "family": "scepter",
+    "statProfile": "MAG_RES",
+    "description": "A regal crowned sceptre in gold and deep red.",
+    "flavor": "Includes a reserved parking spot.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 12
+    }
+  },
+  {
+    "id": "weapon_whip_03",
+    "name": "Chain of Command",
+    "slot": "weapon",
+    "family": "whip",
+    "statProfile": "DODGE",
+    "description": "A segmented brass chain whip with reinforced handle.",
+    "flavor": "Finally, a useful org chart.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 13
+    }
+  },
+  {
+    "id": "weapon_fist_03",
+    "name": "Hostile Acquisition",
+    "slot": "weapon",
+    "family": "fist",
+    "statProfile": "ATK",
+    "description": "A pair of ornate steel-plated combat gauntlets.",
+    "flavor": "The merger was not voluntary.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 14
+    }
+  },
+  {
+    "id": "weapon_kitchen_03",
+    "name": "Cleaver of Catering",
+    "slot": "weapon",
+    "family": "kitchen",
+    "statProfile": "CRITDMG",
+    "description": "A ceremonial cleaver with an etched broad blade.",
+    "flavor": "The buffet shall not be divided fairly.",
+    "icon": {
+      "sheet": "gear_weapon_03",
+      "cell": 15
+    }
+  }
+]
