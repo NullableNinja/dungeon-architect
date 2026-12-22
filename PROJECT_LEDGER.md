@@ -985,3 +985,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - [x] 48 armor icons (16 families × 3 independent looks), 3 new transparent atlas sheets, 48 new catalogue entries with names, descriptions, flavor and suggested profiles. [Gallery](art-source/gear-library/README.md).
 - Evidence: 6 sheets / 96 unique icons and catalogue rows / 60 unchanged legacy IDs mapped; visual QA, alpha/cell/text/ID checks. [Work log](worklogs/codex/20261222-codex-art-gear-library-batch2-001.md).
 - [ ] Claude integrates and tests; continue trinkets. Stack after weapon PR #14, as authorized.
+
+<!-- change: 20261222-codex-art-gear-library-batch3-001 -->
+### 20261222-codex-art-gear-library-batch3-001 — art: 48 trinket illustrations and catalogue rows
+- Date: 2026-12-22 (America/Chicago); actor: ChatGPT / Codex; branch codex/art-gear-library-batch-3; roadmap batch 6.
+- [x] 48 new trinket icons (16 defined families × 3 variants), 3 transparent atlas sheets and complete catalogue rows. Cumulative gear library now 144 new icons/rows over nine sheets, 48 per slot; 60 original IDs mapped without renaming. [Gallery](art-source/gear-library/README.md), [catalogue](art-source/gear-library/catalog.json).
+- Evidence: gear validator PASS 9 sheets, 144 unique icons/rows, 60 legacy IDs; visual QA and exact frame, alpha, text and ID checks. [Work log](worklogs/codex/20261222-codex-art-gear-library-batch3-001.md).
+- [ ] Claude imports and balances theme-weighted pools, preserves 3 identical-ID merge rule and tests mobile runtime. Stack after armor PR #15. Next roadmap batch 7 (nine basement/crypt/vault boss stages), then trap progression, loot ceremony and portraits.
