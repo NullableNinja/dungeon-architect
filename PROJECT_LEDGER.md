@@ -556,3 +556,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - battle.ts: deterministic speed-gauge team battles with power×100/(100+def) damage, crits, dodges, shields, taunt/back-row/lowest-HP targeting, every-3rd-action specials (double strike, shield, AoE, heal, opening crit, weaken, poison, stun, pierce, rage, haste, self-heal), card mods (lifesteal, thorns, double strike, start shield, execute, revive), 120-action cap with retreat, per-event HP snapshots for playback. party.ts: parties scaling 8.5%/floor, elites and named champions at waves 5/10, personality stat effects and generated names. shift.ts buildCrew: lineup to combatants with card stat bonuses and carried HP.
 - Evidence: tests/v04-battle.test.ts 13/13; full suite green; tsc clean; sample floor 1 fights end in 6-44 actions. [Work log](worklogs/claude/20261222-claude-v04-battle-001.md).
 - Next: Plan task 3: company and shift state machine, saves.
+
+<!-- change: 20261222-claude-v04-company-001 -->
+### 20261222-claude-v04-company-001 — feat(v0.4): company actions, shift flow, gear rules and saves
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- actions.ts: buy attributes (rank cap, gold), promote (all five at cap), souls fine-tuning (rank 2+), tavern candidates and hiring (rising cost, fills crew slots), lineup by rank slots, XP levels to the rank cap, gear grant/equip/unequip/sell/lock, blacksmith level-up and 3-to-1 merges keeping the highest level (rank 3+, Absurd at rank 9+), shift start/resolve/pick/end with pre-simulated battles (reload-safe, pays once), wave gold/souls/XP, drops with luck-shifted rarity, between-wave healing and KO recovery, floor unlocks. save.ts: versioned v0.4 save under its own key with sanity checks.
+- Evidence: tests/v04-company.test.ts 16/16; full suite green; tsc clean. [Work log](worklogs/claude/20261222-claude-v04-company-001.md).
+- Next: Plan task 4: economy simulator and tuning.

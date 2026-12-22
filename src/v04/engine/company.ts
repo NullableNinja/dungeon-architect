@@ -1,5 +1,18 @@
 import { STARTER_MONSTERS } from './data';
-import type { CoreId, ItemInstance, MonsterId, MonsterInstance, SubId } from './types';
+import type { CardEffect, CoreId, ItemInstance, MonsterId, MonsterInstance, SubId } from './types';
+import type { BattleResult } from './battle';
+
+export interface ShiftEarnings { gold: number; souls: number; xp: number; items: string[]; kills: number; waves: number }
+export interface ShiftState {
+  seed: string; floor: number; wave: number;
+  stage: 'battle' | 'pick' | 'won' | 'lost';
+  cardIds: string[]; cards: CardEffect[];
+  crewHp: Record<string, number>; revivesLeft: number;
+  battle: BattleResult | null; offer: string[] | null;
+  earned: ShiftEarnings;
+  /** What the last resolved wave paid, for the result toast. */
+  lastReward: { gold: number; souls: number; xp: number; item?: string; floorClear?: boolean } | null;
+}
 
 export interface CompanyState {
   version: 1;
@@ -18,6 +31,7 @@ export interface CompanyState {
   tavern: { candidates: MonsterId[]; refresh: number };
   nextUid: number;
   counters: { shifts: number; waves: number; kills: number; promotions: number };
+  shift: ShiftState | null;
 }
 
 export function newCompany(seed: string): CompanyState {
@@ -31,5 +45,6 @@ export function newCompany(seed: string): CompanyState {
     tavern: { candidates: ['skeleton_clerk', 'goblin_grunt', 'slime_intern'], refresh: 0 },
     nextUid: monsters.length + 1,
     counters: { shifts: 0, waves: 0, kills: 0, promotions: 0 },
+    shift: null,
   };
 }
