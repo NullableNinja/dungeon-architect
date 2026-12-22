@@ -214,3 +214,16 @@ Tommy chose mockup A: an adult *cartoon* in the spirit of Disgaea and Hazbin Hot
   - the dungeon list ("All dungeons").
 - **Raid mode:** full-screen with its own top strip and no tab bar. **Back to HQ** returns to the tabs while the raid keeps its state. A slim "Raid in progress · Return" pill shows on every HQ screen.
 - **Back:** the browser/phone back action closes the top drawer, else leaves raid mode to HQ, else returns to Home. Implemented with history state, with no URL routing library *(Claude call)*.
+
+## 14. Dungeon management during raids and easier staffing (Tommy, 2026-12-22)
+- **Build mid-raid:** tapping a minion room, trap or corridor on the raid board between rolls (stage roll or fork, never during a battle or pick) opens the same upgrade / add-trap drawer as on the home screen. The engine already allows `upgradeTile` and `addTrap` during a raid; only the UI hid them.
+- **Restaff mid-raid:**
+  - the engine allows `station()` in the raided dungeon between rolls (not in stage `battle`);
+  - a monster's raid HP travels with it, and knocked-out monsters stay knocked out wherever they're moved;
+  - pending battles always use the stations as they were when the fight started (already true: battles are pre-simulated).
+- **Staffing drawer:**
+  - shows available monsters by default: the break room plus whoever is already at this post;
+  - monsters posted elsewhere hide behind "Show monsters on other posts" and are labelled "Move from <post>";
+  - during a raid, knocked-out monsters are shown greyed and can't be picked;
+  - rows show portrait, name, type, level and a power number, sorted by power;
+  - a "Fill with best available" button fills the post's free slots with the strongest available monsters.

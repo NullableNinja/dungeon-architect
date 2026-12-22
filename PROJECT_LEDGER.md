@@ -852,3 +852,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy flagged rough navigation. Design §13: five tabs (Home, Crew, Gear, Hire, Company) with action badges; secondary views as drawers; raids as full-screen mode with Back to HQ and a return pill; phone back closes drawers / leaves raid mode via history state.
 - Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v06-nav-001.md).
 - Next: Build tokens (Task 2), primitives incl. Drawer (Task 3), then the frame and navigation (Task 4).
+
+<!-- change: 20261222-claude-v06-manage-001 -->
+### 20261222-claude-v06-manage-001 — docs: v0.6 build and restaff during raids; easier staffing drawer
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy: upgrading only between raids is painful, assigning monsters is hard and unavailable monsters clutter the list. Design §14: build/upgrade from the raid board between rolls, restaff mid-raid (not during battles; downed monsters stay down), staffing drawer shows available monsters by default with an opt-in for moving others, greyed downed monsters, power sort and Fill with best available.
+- Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v06-manage-001.md).
+- Next: Implement within Tasks 4, 5 and 7.
