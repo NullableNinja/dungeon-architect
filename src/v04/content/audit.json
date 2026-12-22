@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "stages": [
+    {
+      "id": "weapon",
+      "name": "Blade Inspection",
+      "floorNames": [
+        "Loading Tang", "Bevel Intake", "Edge Calibration", "Rivet Corridor", "Sharpening Bay",
+        "Warranty Bevel", "Spine Records", "Proof-Strike Vault", "Burr Appeals", "Final Edge Review"
+      ]
+    },
+    {
+      "id": "armor",
+      "name": "Plate Compliance",
+      "floorNames": [
+        "Lining Reception", "Rivet Registry", "Gorget Landing", "Buckle Bridge", "Padding Annex",
+        "Greave Storage", "Cuirass Records", "Visor Hearing", "Dent Appeals", "Pressure Review"
+      ]
+    },
+    {
+      "id": "trinket",
+      "name": "Facet Appraisal",
+      "floorNames": [
+        "Clasp Reception", "Proof of Sparkle", "Ring-Size Counter", "Setting Workshop", "Facet Clerk's Desk",
+        "Chain of Custody", "Prong Inspection", "Appraisal Vault", "Polish Appeals", "Final Valuation"
+      ]
+    },
+    {
+      "id": "absurd",
+      "name": "Impossible Records",
+      "floorNames": [
+        "Provisional Entrance", "Infinite In-Tray", "Deferred Stairwell", "Reverse Filing", "Duplicate Mezzanine",
+        "Unfolded Corridor", "Overflow Hour", "Signed Before Printing", "Missing Appendix", "End of the Beginning"
+      ]
+    }
+  ],
+  "seniorTitles": [
+    "Senior Exception Auditor", "Principal Claims Examiner", "Director of Due Diligence",
+    "Chief Variance Reviewer", "Senior Filing Adjudicator"
+  ],
+  "lines": {
+    "start": [
+      "Your bones covered the filing fee. Please step inside {item}.",
+      "The audit crew is assembled. The auditors have prepared objections.",
+      "Security has accepted your bones and issued a visitor lanyard.",
+      "The entry fee is paid. The hallway inside {item} is now your problem."
+    ],
+    "floorCleared": [
+      "Floor {floor} signed off. The mastery is already on the item.",
+      "One floor settled. The crew gets a breather before the next hearing.",
+      "Floor {floor} is cleared. File this under professional development.",
+      "{item} has accepted the correction. The auditors have declined comment.",
+      "The floor is cleared. Someone has to update the index tabs.",
+      "The auditors withdrew their objections on floor {floor}."
+    ],
+    "seniorCleared": [
+      "Senior review closed on floor {floor}. The bones and mastery have posted.",
+      "The senior auditor released the bone reserve. The crew can leave with it.",
+      "Floor {floor} has a senior signature. It is suspiciously legible.",
+      "Senior review yielded extra mastery and bones. Keep the good copy."
+    ],
+    "cashOut": [
+      "Audit closed. The item keeps all {mastery} mastery earned on this run.",
+      "You stepped out with the mastery filed and the crew off the clock.",
+      "The exit stamp is dry. Your corrections are already on the item.",
+      "Handed in the lanyards. Kept the upgrades."
+    ],
+    "fallen": [
+      "The crew fell on floor {floor}. All earlier mastery is safely on the item.",
+      "The floor stands. The item has already kept the crew's earlier work.",
+      "Emergency exit opened on floor {floor}. Filed mastery came with you.",
+      "The crew is done for today. All cleared-floor improvements are on record."
+    ]
+  }
+}
