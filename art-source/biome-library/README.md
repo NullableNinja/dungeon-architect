@@ -39,3 +39,15 @@ All six use the same row-major order: start, minion_room, trap, vault, campfire,
 ### Tower
 
 ![tower tiles](tower/tiles.webp)
+
+## Remaining biome boss stages (roadmap batch 7)
+
+The three original battle stages are retained. Each original theme now has a dedicated supervisor checkpoint, management antechamber, and Dungeon Heart chamber. All six established biome kits resolve to their own boss stages, rather than the three shared neutral fallbacks.
+
+| Theme | Room battle (legacy) | Mini-boss | Mid-boss | Dungeon Heart |
+|---|---|---|---|---|
+| Basement | ![Battle](../v04/backgrounds/battle_basement.webp) | ![Checkpoint](basement/boss_mini.webp) | ![Antechamber](basement/boss_mid.webp) | ![Heart](basement/boss_final.webp) |
+| Crypt Annex | ![Battle](../v04/backgrounds/battle_crypt.webp) | ![Checkpoint](crypt/boss_mini.webp) | ![Antechamber](crypt/boss_mid.webp) | ![Heart](crypt/boss_final.webp) |
+| Vault Division | ![Battle](../v04/backgrounds/battle_vault.webp) | ![Checkpoint](vault/boss_mini.webp) | ![Antechamber](vault/boss_mid.webp) | ![Heart](vault/boss_final.webp) |
+
+The new files are opaque 1536×1024 WebP backgrounds with continuous empty lower floors. The estimates in the manifest are guidance for integration and not physical hitboxes.
