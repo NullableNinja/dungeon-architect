@@ -1,0 +1,47 @@
+/*
+ * Dungeon Architect v0.7b — Expansion Divisions (design 2026-12-23 §9). Corporate Hell tokens from v06.css.
+ * Division tiles have no art yet: CSS-drawn icons stand in (no emoji).
+ */
+
+/* ---------- division tile icons ---------- */
+.v7b-tile-icon { position: relative; display: inline-block; width: 28px; height: 28px; aspect-ratio: 1; }
+.v7b-tile-icon > i { position: absolute; inset: 14%; display: block; }
+/* Sorting Office: a stack of three envelopes. */
+.v7b-tile-icon[data-tile='sorting'] > i { background:
+  linear-gradient(#f4e3c1, #f4e3c1) 0 0 / 100% 26% no-repeat, linear-gradient(#e2c995, #e2c995) 0 37% / 100% 26% no-repeat, linear-gradient(#c9a86a, #c9a86a) 0 74% / 100% 26% no-repeat;
+  box-shadow: 0 0 0 2px #6b4a3a; }
+/* Dead Letter Office: an envelope struck through in crimson. */
+.v7b-tile-icon[data-tile='dead_letter'] > i { inset: 22% 10%; background: linear-gradient(to bottom right, transparent 46%, #6b4a3a 47% 53%, transparent 54%), linear-gradient(to bottom left, transparent 46%, #6b4a3a 47% 53%, transparent 54%), #f4e3c1;
+  box-shadow: 0 0 0 2px #6b4a3a; }
+.v7b-tile-icon[data-tile='dead_letter']::after { content: ''; position: absolute; inset: 46% 6%; background: #b3122e; transform: rotate(-35deg); border-radius: 2px; }
+/* Walk-in Freezer: an icy door with a frost cross. */
+.v7b-tile-icon[data-tile='walk_in'] > i { inset: 10% 18%; border-radius: 3px; background: linear-gradient(90deg, transparent 44%, #ffffffcc 45% 55%, transparent 56%), linear-gradient(transparent 44%, #ffffffcc 45% 55%, transparent 56%), linear-gradient(160deg, #cfeeff, #5aa6d6);
+  box-shadow: 0 0 0 2px #24506e; }
+/* Grill Station: dark bars over a flame glow. */
+.v7b-tile-icon[data-tile='grill'] > i { border-radius: 4px; background: repeating-linear-gradient(90deg, #2a1a14 0 3px, transparent 3px 7px), radial-gradient(circle at 50% 85%, #ffd45a, #ff7a1a 45%, #b3122e 80%);
+  box-shadow: 0 0 0 2px #2a1a14; }
+.v5-node.v5-tile-sorting, .v5-node.v5-tile-dead_letter { box-shadow: 0 0 0 3px #a8792c, 0 4px 0 #0008; }
+.v5-node.v5-tile-walk_in, .v5-node.v5-tile-grill { box-shadow: 0 0 0 3px #b3122e, 0 4px 0 #0008; }
+
+/* ---------- division switcher ---------- */
+.v7b-switcher { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--ink-0); box-shadow: inset 0 0 0 1px var(--rule); }
+.v7b-tab { display: grid; gap: 2px; align-content: center; min-height: 52px; padding: 6px 8px; border: 0; border-radius: 0; cursor: pointer; text-align: left;
+  background: var(--ink-1); color: var(--text); clip-path: var(--cut-sm); font: inherit; }
+.v7b-tab b { font-size: .76rem; letter-spacing: .04em; line-height: 1.15; }
+.v7b-tab small { font-size: .62rem; color: var(--text-dim); line-height: 1.2; }
+.v7b-tab[aria-selected='true'] { background: linear-gradient(180deg, var(--crimson), var(--ink-2)); box-shadow: inset 0 0 0 1px var(--gold6); }
+.v7b-tab[aria-selected='true'] b { color: var(--gold6); }
+.v7b-tab:disabled { cursor: not-allowed; opacity: .6; }
+.v7b-tab[data-locked='true'] b::before { content: ''; display: inline-block; width: .6em; height: .7em; margin-right: .35em; vertical-align: -.05em;
+  background: var(--text-dim); clip-path: polygon(15% 40%, 15% 20%, 30% 0, 70% 0, 85% 20%, 85% 40%, 100% 40%, 100% 100%, 0 100%, 0 40%, 30% 40%, 30% 25%, 38% 14%, 62% 14%, 70% 25%, 70% 40%, 15% 40%); }
+
+/* ---------- raid strip: parcels and heat ---------- */
+.v7b-parcels, .v7b-heat { display: inline-flex; align-items: center; gap: 6px; font-size: .74rem; font-weight: 800; letter-spacing: .04em; color: var(--text); }
+.v7b-parcels .v7b-parcel { display: inline-block; width: 12px; height: 9px; background: linear-gradient(to bottom right, transparent 46%, #6b4a3a 47% 53%, transparent 54%), linear-gradient(to bottom left, transparent 46%, #6b4a3a 47% 53%, transparent 54%), #f4e3c1; box-shadow: 0 0 0 1px #6b4a3a; }
+.v7b-parcels .v7b-parcel[data-stolen='true'] { background-color: var(--gold6); }
+.v7b-parcels small, .v7b-heat small { color: var(--text-dim); font-weight: 600; }
+.v7b-heat-bar { position: relative; display: inline-block; width: 84px; height: 10px; background: var(--ink-0); box-shadow: inset 0 0 0 1px var(--rule); overflow: hidden; }
+.v7b-heat-bar > i { position: absolute; inset: 0 auto 0 0; display: block; background: linear-gradient(90deg, #ffd45a, #ff7a1a 60%, #b3122e); transition: width .3s ease; }
+.v7b-heat[data-overtime='true'] { color: var(--hot); }
+.v7b-heat[data-overtime='true'] .v7b-heat-bar { box-shadow: inset 0 0 0 1px var(--hot), 0 0 8px #ff7a1a88; }
+@media (prefers-reduced-motion: reduce) { .v7b-heat-bar > i { transition: none; } }

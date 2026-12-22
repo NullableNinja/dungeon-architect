@@ -16,6 +16,15 @@ const MONSTER_PLACEHOLDER: Record<string, ArtRef | undefined> = {
   goblin_shaman: actorPoseArt('GOBLIN_KING', 'anticipate'), skeleton_clerk: actorPoseArt('SKELETON_CLERK', 'recover'),
   mimic_accountant: actorPoseArt('MIMIC', 'recover'), imp_marketing: actorPoseArt('GARGOYLE', 'recover'),
   ogre_bouncer: actorPoseArt('WARDEN', 'recover'), spider_hr: actorPoseArt('SPIDER', 'recover'),
+  // v0.7 roster: nearest legacy figure until the monster library has looks for the new types (resource list D9).
+  ...Object.fromEntries(([
+    ['hellhound_courier', 'GOBLIN_GUARD'], ['gargoyle_night_guard', 'GARGOYLE'], ['kobold_trap_technician', 'GOBLIN_GUARD'], ['orc_union_rep', 'GOBLIN_KING'],
+    ['mummy_records_clerk', 'SKELETON_CLERK'], ['gremlin_it', 'GOBLIN_GUARD'], ['cultist_compliance_officer', 'SKELETON_CLERK'], ['wisp_consultant', 'GHOST'],
+    ['succubus_sales_rep', 'GHOST'], ['lich_accountant', 'SKELETON_CLERK'], ['minotaur_middle_manager', 'WARDEN'], ['werewolf_night_lead', 'WARDEN'],
+    ['banshee_receptionist', 'GHOST'], ['plague_doctor', 'SKELETON_CLERK'], ['brimstone_golem_doorman', 'WARDEN'], ['wraith_auditor', 'GHOST'],
+    ['fallen_angel_chaplain', 'GHOST'], ['beholder_auditor', 'SLIME_ARCHIVIST'], ['djinn_concierge', 'GHOST'], ['chimera_liaison', 'GARGOYLE'],
+    ['hydra_board_member', 'SPIDER'], ['dragon_cfo', 'GARGOYLE'], ['kraken_logistics_chief', 'SPIDER'], ['archdemon_vp', 'GOBLIN_KING'],
+  ] as const).map(([type, actor]) => [type, actorPoseArt(actor, 'anticipate')])),
 };
 const ADVENTURER_PLACEHOLDER: Record<string, ArtRef | undefined> = {
   knight: actorPoseArt('WARRIOR', 'recover'), mage: actorPoseArt('MAGE', 'recover'), cleric: actorPoseArt('CLERIC', 'recover'),
