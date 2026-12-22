@@ -964,3 +964,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy's playtest notes: Gear tab clear-out (sell or salvage all spare gear at or below a rarity, with confirmation); Crew screen filters (All, On duty, Break room, per dungeon) with sort and power, break-room explanation, personnel file in a drawer (no scrolling) with rename for a gold fee, full ten-stat performance review and affix-aware gear lines; raid build site rewritten as a bottom sheet in plain language (what, where relative to the party, what it does), the chosen option spotlit on the floor plan with the camera panning to it, and taking it flips the tile with shimmer, confetti and a LEVEL N / NEW TRAP stamp; autopilot waits for the celebration. Collect buttons show supervisor gear. Kept the deliberate clock re-stamp (the max() change broke the fast-clock fix); vitest ignores agent worktrees.
 - Evidence: Suite 38 files / 417 tests + tests/v061-ui.test.tsx 3/3; tsc clean; browser 390×844: build sheet readable, spotlight visible above the sheet, promotion stamp in view, Crew filters and personnel file, zero page errors. [Work log](worklogs/claude/20261222-claude-v061-ui-001.md).
 - Next: Economy fix (hiring curve, desks, temp agency, buyout) pending Tommy; audit agents.
+
+<!-- change: 20261222-claude-v061-version-001 -->
+### 20261222-claude-v061-version-001 — chore: version 0.6.1
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Version 0.6.1: Tommy's playtest fixes (clear-out sale, Crew filters/personnel file/rename/full stats, build-site spotlight and promotion, supervisor gear).
+- Evidence: Ledger guard on staged changes. [Work log](worklogs/claude/20261222-claude-v061-version-001.md).
+- Next: Clean build/test and publish.
