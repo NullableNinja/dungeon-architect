@@ -1,5 +1,9 @@
 # Corporate economy and lord tracks
 
+> 2026-12-20: Tommy authorized [P00-E expedition and company progression](15_EXPEDITION_PLAYTEST.md). New runs use 24 spaces and company bonus snapshots; classic in-progress runs retain their original rules. The original contract below is historical where superseded.
+
+> 2026-12-20: Tommy authorized an early narrow [P00-L treasure / warehouse / sell-only marketplace experiment](14_TREASURE_MARKET_PLAYTEST.md). All other D03/D04 systems and final balance remain gated.
+
 No permanent economy in P00. Design below is future implementation, staged D03–D05 and expansions. Aim: active randomized dungeon play builds the empire; incremental revenue automates mastered content and supports new play rather than substituting for it.
 
 ## Currencies and rewards
