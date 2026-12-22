@@ -14,6 +14,7 @@ import { SKILL_IDS, TRAP_IDS, type BossGate, type CardEffect, type SkillId, type
 import type { CompanyState } from './company';
 import { addXp, refreshTavern } from './actions';
 import { autoEquip } from './equip';
+import { DIRECTOR_AURA, DIRECTOR_UNIT_PREFIX, directorCombatant, directorConfig, hasAura, onThemeCleared, type DirectorEvent } from './directors';
 
 export type RaidStage = 'roll' | 'battle' | 'pick' | 'build' | 'memo' | 'fork';
 export type BattleContext = { kind: 'room'; tile: number } | { kind: 'boss'; gate: BossGate };
@@ -53,6 +54,8 @@ export interface RaidOutcome {
   issued?: number;
   /** v0.6: bones earned during the raid (banked as they came) and gems earned by it (first clear, champion). */
   bones: number; gems: number;
+  /** v0.7: a first clear made this theme's Lord join the board as a Director, or added +1 tenure. */
+  director?: DirectorEvent;
 }
 
 const fail = (message: string): never => { throw new Error(message); };
@@ -82,7 +85,8 @@ export function startRaid(c: CompanyState, n: number): CompanyState {
   const replay = d.cleared;
   const raidNo = replay ? Math.max(1, Math.ceil(total * RAID.replayDifficulty)) : Math.min(total, d.raidsWon + 1);
   const seed = `${c.seed}:raid:${c.counters.raids}`;
-  const { info, heroes, pot } = generateRaidParty(replay ? seed : `${c.seed}:d${n}`, n, raidNo, total, replay);
+  const { info, heroes, pot: basePot } = generateRaidParty(replay ? seed : `${c.seed}:d${n}`, n, raidNo, total, replay);
+  const pot = hasAura(c, d, 'pot_bonus') ? Math.round(basePot * (1 + DIRECTOR_AURA.potPct / 100)) : basePot; // v0.7 directors
   const raid: RaidState = {
     seed, dungeon: n, raidNo, replay, info, heroes, pos: 0, turn: 0, laps: 0, gatesDone: 0, netted: false, stage: 'roll',
     battle: null, context: null, offer: null, build: null, memo: null, cardIds: [], cards: [], skills: {},
@@ -134,9 +138,12 @@ function fight(c: CompanyState, r: RaidState, context: BattleContext): RaidState
   const d = dungeonOf(c, r.dungeon);
   const tile = context.kind === 'room' ? d.tiles[context.tile] : undefined;
   const mult = context.kind === 'boss' ? 1 + (r.fortify[context.gate] ?? 0) / 100 : 1 + RAID.roomLevelBonusPct * ((tile?.level ?? 1) - 1) / 100;
-  const crew = buildCrew(c, postMonsters(d, context), r.cards, r.monsterHp, mult);
+  const staff = buildCrew(c, postMonsters(d, context), r.cards, r.monsterHp, mult);
+  // v0.7 directors: the seated Director fronts the final-boss battle; its aura covers every battle in this dungeon.
+  const lord = context.kind === 'boss' && context.gate === 'final' && d.director ? directorCombatant(c, d, r.monsterHp[DIRECTOR_UNIT_PREFIX + d.director]) : null;
+  const crew = lord ? [lord, ...staff].map((u, slot) => ({ ...u, slot })) : staff;
   if (!crew.length) return null;
-  const battle = simulateBattle({ crew, enemies: heroCombatants(r), seed: `${r.seed}:b:${r.turn}:${r.gatesDone}`, mods: mods(r) });
+  const battle = simulateBattle({ crew, enemies: heroCombatants(r), seed: `${r.seed}:b:${r.turn}:${r.gatesDone}`, mods: mods(r), director: directorConfig(c, d, !!lord) });
   return { ...r, stage: 'battle', battle, context };
 }
 
@@ -232,9 +239,10 @@ function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapG
     }
     case 'trap': {
       const trap = tile.trap ?? 'spikes';
-      const pct = trapDamagePct(trap, tile.level);
+      // v0.7 directors: Forgemaster's traps hit harder; Red Tape's ice traps freeze more often.
+      const pct = trapDamagePct(trap, tile.level) * (hasAura(c, d, 'trap_damage') ? 1 + DIRECTOR_AURA.trapPct / 100 : 1);
       const status = TRAP_BASE[trap].status;
-      const freezeChance = 50 + 3 * tile.level;
+      const freezeChance = 50 + 3 * tile.level + (hasAura(c, d, 'freeze_chance') ? DIRECTOR_AURA.freezePct : 0);
       r = { ...r, heroes: r.heroes.map(h => {
         if (h.hp <= 0) return h;
         const hp = Math.max(0, h.hp - Math.max(1, Math.round(h.maxHp * pct / 100)));
@@ -439,11 +447,15 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   // v0.6 gems (design §17.1): the first clear of dungeon n and every champion raid won.
   const gems = (clearsNow ? firstClearGems(n) : 0) + (won && r.info.champion ? GEMS.champion : 0);
   if (gems) next = { ...next, gems: (next.gems ?? 0) + gems };
+  // v0.7 directors: a first clear recruits this theme's Lord, or adds tenure if they already sit on the board.
+  let director: DirectorEvent | undefined;
+  if (clearsNow) ({ company: next, event: director } = onThemeCleared(next, d.theme));
   let opened: number | null = null;
   if (clearsNow && !next.dungeons.some(x => x.n === n + 1)) { next = { ...next, dungeons: [...next.dungeons, newDungeon(next.seed, n + 1, d.lastClaim)] }; opened = n + 1; }
   const outcome: RaidOutcome = {
     dungeon: n, raidNo: r.raidNo, won, abandoned, partyName: r.info.name, line: won ? r.info.heroesLose : r.info.heroesWin,
     gold, souls, xp, items, stolenGold, stolenItem, cleared: clearsNow, newDungeon: opened, bones: r.bones ?? 0, gems,
+    ...(director ? { director } : {}),
   };
   const done: CompanyState = {
     ...next, raid: null, lastOutcome: outcome,

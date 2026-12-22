@@ -6,6 +6,8 @@ import { drawOffer, isSkillOffer, offerSkill } from './raid';
 import { BOSS_GATES, SKILL_IDS, SUBS, type MonsterInstance } from './types';
 import { rollIdentity } from './names';
 import { tavernOffers } from './actions';
+import { repairChairs, repairDirectors } from './directors';
+import { repairAudit } from './audit';
 
 export const V04_SAVE_KEY = 'dungeon-architect:v04:company';
 const FORMAT = 'dungeon-architect-v04';
@@ -87,12 +89,18 @@ export function repair(c: CompanyState): CompanyState {
   const count = (n: unknown) => (finite(n) ? (n as number) : 0);
   // v0.6 Forge: drop malformed affixes and reforge counters rather than the item.
   const inventory = c.inventory.map(i => {
-    const { affix, reforges, ...rest } = i;
+    const { affix, reforges, mastery, auditDepth, ...rest } = i;
     const okAffix = affix && (SUBS as readonly string[]).includes(affix.stat) && finite(affix.value);
-    return { ...rest, ...(okAffix ? { affix: { stat: affix.stat, value: affix.value } } : {}), ...(finite(reforges) && Number.isInteger(reforges) ? { reforges } : {}) };
+    // v0.7 Item Audits: whole, non-negative mastery and audit depth (absent = 0).
+    const audit = { ...(finite(mastery) && Math.floor(mastery!) > 0 ? { mastery: Math.floor(mastery!) } : {}), ...(finite(auditDepth) && Math.floor(auditDepth!) > 0 ? { auditDepth: Math.floor(auditDepth!) } : {}) };
+    return { ...rest, ...(okAffix ? { affix: { stat: affix.stat, value: affix.value } } : {}), ...(finite(reforges) && Number.isInteger(reforges) ? { reforges } : {}), ...audit };
   });
+  // v0.7 Directors: valid unique Directors; each chair names a joined Director, and a Director sits in one chair.
+  const directors = repairDirectors(c.directors);
+  const chaired = repairChairs(dungeons, directors);
+  const fixed = { ...c, monsters, inventory };
   return {
-    ...c, dungeons, monsters, inventory, raid, tavern, lastOutcome: c.lastOutcome ?? null, prefs: { autoEquip: c.prefs?.autoEquip ?? true },
+    ...c, dungeons: chaired, monsters, inventory, raid, tavern, directors, audit: repairAudit(fixed, c.audit), auditsRun: Math.floor(count(c.auditsRun)), lastOutcome: c.lastOutcome ?? null, prefs: { autoEquip: c.prefs?.autoEquip ?? true },
     bones: count(c.bones), gems: Math.floor(count(c.gems)), gemDust: Math.min(0.999999, count(c.gemDust)),
     chestPity: Math.floor(count(c.chestPity)), chestsOpened: Math.floor(count(c.chestsOpened)),
     seen: Array.isArray(c.seen) ? [...new Set(c.seen.filter((x): x is string => typeof x === 'string'))] : [],
