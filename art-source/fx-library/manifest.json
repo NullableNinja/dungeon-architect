@@ -1,0 +1,1460 @@
+{
+  "schemaVersion": 1,
+  "library": "fx-library",
+  "purpose": "Animated papercraft combat effects; additive art, no new mechanics.",
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "facing": "right",
+  "sheets": [
+    {
+      "id": "fx_skills_01",
+      "file": "fx_skills_01.webp",
+      "batch": 1,
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 6
+    },
+    {
+      "id": "fx_skills_02",
+      "file": "fx_skills_02.webp",
+      "batch": 1,
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 6
+    },
+    {
+      "id": "fx_skills_03",
+      "file": "fx_skills_03.webp",
+      "batch": 1,
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 6
+    },
+    {
+      "id": "fx_combat_01",
+      "file": "fx_combat_01.webp",
+      "batch": 1,
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 6
+    },
+    {
+      "id": "fx_status_01",
+      "file": "fx_status_01.webp",
+      "batch": 1,
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 6
+    }
+  ],
+  "entries": [
+    {
+      "id": "throwing_stars_evo_proj",
+      "name": "Hazard Pay Stars",
+      "sheetId": "fx_skills_01",
+      "row": 0,
+      "kind": "projectile",
+      "tier": "approved-upcoming",
+      "skillId": "throwing_stars",
+      "evolved": true,
+      "statusId": null,
+      "combo": null,
+      "element": "physical",
+      "fps": null,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256,
+          "part": "body"
+        },
+        {
+          "frame": 1,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256,
+          "part": "trail"
+        }
+      ]
+    },
+    {
+      "id": "throwing_stars_evo_impact",
+      "name": "Hazard Pay Stars Impact",
+      "sheetId": "fx_skills_01",
+      "row": 1,
+      "kind": "impact",
+      "tier": "approved-upcoming",
+      "skillId": "throwing_stars",
+      "evolved": true,
+      "statusId": null,
+      "combo": null,
+      "element": "physical",
+      "fps": 12,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "fireball_evo_proj",
+      "name": "Inferno",
+      "sheetId": "fx_skills_01",
+      "row": 2,
+      "kind": "projectile",
+      "tier": "approved-upcoming",
+      "skillId": "fireball",
+      "evolved": true,
+      "statusId": null,
+      "combo": null,
+      "element": "fire",
+      "fps": null,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256,
+          "part": "body"
+        },
+        {
+          "frame": 1,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256,
+          "part": "trail"
+        }
+      ]
+    },
+    {
+      "id": "fireball_evo_impact",
+      "name": "Inferno Impact",
+      "sheetId": "fx_skills_01",
+      "row": 3,
+      "kind": "impact",
+      "tier": "approved-upcoming",
+      "skillId": "fireball",
+      "evolved": true,
+      "statusId": null,
+      "combo": null,
+      "element": "fire",
+      "fps": 12,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "chain_lightning_evo_proj",
+      "name": "Storm Front",
+      "sheetId": "fx_skills_01",
+      "row": 4,
+      "kind": "projectile",
+      "tier": "approved-upcoming",
+      "skillId": "chain_lightning",
+      "evolved": true,
+      "statusId": null,
+      "combo": null,
+      "element": "shock",
+      "fps": null,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256,
+          "part": "body"
+        },
+        {
+          "frame": 1,
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256,
+          "part": "trail"
+        }
+      ]
+    },
+    {
+      "id": "chain_lightning_evo_impact",
+      "name": "Storm Front Impact",
+      "sheetId": "fx_skills_01",
+      "row": 5,
+      "kind": "impact",
+      "tier": "approved-upcoming",
+      "skillId": "chain_lightning",
+      "evolved": true,
+      "statusId": null,
+      "combo": null,
+      "element": "shock",
+      "fps": 12,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ice_shard_evo_proj",
+      "name": "Glacier",
+      "sheetId": "fx_skills_02",
+      "row": 0,
+      "kind": "projectile",
+      "tier": "approved-upcoming",
+      "skillId": "ice_shard",
+      "evolved": true,
+      "statusId": null,
+      "combo": null,
+      "element": "ice",
+      "fps": null,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256,
+          "part": "body"
+        },
+        {
+          "frame": 1,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256,
+          "part": "trail"
+        }
+      ]
+    },
+    {
+      "id": "ice_shard_evo_impact",
+      "name": "Glacier Impact",
+      "sheetId": "fx_skills_02",
+      "row": 1,
+      "kind": "impact",
+      "tier": "approved-upcoming",
+      "skillId": "ice_shard",
+      "evolved": true,
+      "statusId": null,
+      "combo": null,
+      "element": "ice",
+      "fps": 12,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "poison_cloud_evo_proj",
+      "name": "Toxic Workplace",
+      "sheetId": "fx_skills_02",
+      "row": 2,
+      "kind": "projectile",
+      "tier": "approved-upcoming",
+      "skillId": "poison_cloud",
+      "evolved": true,
+      "statusId": null,
+      "combo": null,
+      "element": "poison",
+      "fps": null,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256,
+          "part": "body"
+        },
+        {
+          "frame": 1,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256,
+          "part": "trail"
+        }
+      ]
+    },
+    {
+      "id": "poison_cloud_evo_impact",
+      "name": "Toxic Workplace Impact",
+      "sheetId": "fx_skills_02",
+      "row": 3,
+      "kind": "impact",
+      "tier": "approved-upcoming",
+      "skillId": "poison_cloud",
+      "evolved": true,
+      "statusId": null,
+      "combo": null,
+      "element": "poison",
+      "fps": 12,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "meteor_evo_proj",
+      "name": "Extinction Event",
+      "sheetId": "fx_skills_02",
+      "row": 4,
+      "kind": "projectile",
+      "tier": "approved-upcoming",
+      "skillId": "meteor",
+      "evolved": true,
+      "statusId": null,
+      "combo": null,
+      "element": "fire",
+      "fps": null,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256,
+          "part": "body"
+        },
+        {
+          "frame": 1,
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256,
+          "part": "trail"
+        }
+      ]
+    },
+    {
+      "id": "meteor_evo_impact",
+      "name": "Extinction Event Impact",
+      "sheetId": "fx_skills_02",
+      "row": 5,
+      "kind": "impact",
+      "tier": "approved-upcoming",
+      "skillId": "meteor",
+      "evolved": true,
+      "statusId": null,
+      "combo": null,
+      "element": "fire",
+      "fps": 12,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "paper_cut_evo_proj",
+      "name": "Thousand Cuts",
+      "sheetId": "fx_skills_03",
+      "row": 0,
+      "kind": "projectile",
+      "tier": "approved-upcoming",
+      "skillId": "paper_cut",
+      "evolved": true,
+      "statusId": null,
+      "combo": null,
+      "element": "physical",
+      "fps": null,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256,
+          "part": "body"
+        },
+        {
+          "frame": 1,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256,
+          "part": "trail"
+        }
+      ]
+    },
+    {
+      "id": "paper_cut_evo_impact",
+      "name": "Thousand Cuts Impact",
+      "sheetId": "fx_skills_03",
+      "row": 1,
+      "kind": "impact",
+      "tier": "approved-upcoming",
+      "skillId": "paper_cut",
+      "evolved": true,
+      "statusId": null,
+      "combo": null,
+      "element": "physical",
+      "fps": 12,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "arcane_memo_evo_proj",
+      "name": "Mandatory Reading",
+      "sheetId": "fx_skills_03",
+      "row": 2,
+      "kind": "projectile",
+      "tier": "approved-upcoming",
+      "skillId": "arcane_memo",
+      "evolved": true,
+      "statusId": null,
+      "combo": null,
+      "element": "magic",
+      "fps": null,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256,
+          "part": "body"
+        },
+        {
+          "frame": 1,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256,
+          "part": "trail"
+        }
+      ]
+    },
+    {
+      "id": "arcane_memo_evo_impact",
+      "name": "Mandatory Reading Impact",
+      "sheetId": "fx_skills_03",
+      "row": 3,
+      "kind": "impact",
+      "tier": "approved-upcoming",
+      "skillId": "arcane_memo",
+      "evolved": true,
+      "statusId": null,
+      "combo": null,
+      "element": "magic",
+      "fps": 12,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "combo_shatter",
+      "name": "Combo Shatter",
+      "sheetId": "fx_skills_03",
+      "row": 4,
+      "kind": "impact",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": null,
+      "combo": "shatter",
+      "element": "ice",
+      "fps": 12,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "combo_chain_jump",
+      "name": "Combo Chain Jump",
+      "sheetId": "fx_skills_03",
+      "row": 5,
+      "kind": "impact",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": null,
+      "combo": "chain_jump",
+      "element": "shock",
+      "fps": 12,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "hit_spark",
+      "name": "Hit Spark",
+      "sheetId": "fx_combat_01",
+      "row": 0,
+      "kind": "impact",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": null,
+      "combo": null,
+      "element": "physical",
+      "fps": 12,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "crit_burst",
+      "name": "Critical Burst",
+      "sheetId": "fx_combat_01",
+      "row": 1,
+      "kind": "impact",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": null,
+      "combo": null,
+      "element": "physical",
+      "fps": 12,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "heal_sparkle",
+      "name": "Heal Sparkle",
+      "sheetId": "fx_combat_01",
+      "row": 2,
+      "kind": "impact",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": null,
+      "combo": null,
+      "element": "magic",
+      "fps": 12,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "shield_bubble",
+      "name": "Shield Bubble",
+      "sheetId": "fx_combat_01",
+      "row": 3,
+      "kind": "loop",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": null,
+      "combo": null,
+      "element": "magic",
+      "fps": 8,
+      "loop": true,
+      "anchor": "torso",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "ko_puff",
+      "name": "KO Puff",
+      "sheetId": "fx_combat_01",
+      "row": 4,
+      "kind": "impact",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": null,
+      "combo": null,
+      "element": "physical",
+      "fps": 12,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "dodge_whoosh",
+      "name": "Dodge Whoosh",
+      "sheetId": "fx_combat_01",
+      "row": 5,
+      "kind": "impact",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": null,
+      "combo": null,
+      "element": "physical",
+      "fps": 12,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "status_burn",
+      "name": "Burn",
+      "sheetId": "fx_status_01",
+      "row": 0,
+      "kind": "loop",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": "burn",
+      "combo": null,
+      "element": "fire",
+      "fps": 8,
+      "loop": true,
+      "anchor": "torso",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "status_freeze",
+      "name": "Freeze",
+      "sheetId": "fx_status_01",
+      "row": 1,
+      "kind": "loop",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": "freeze",
+      "combo": null,
+      "element": "ice",
+      "fps": 8,
+      "loop": true,
+      "anchor": "torso",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "status_shock",
+      "name": "Shock",
+      "sheetId": "fx_status_01",
+      "row": 2,
+      "kind": "loop",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": "shock",
+      "combo": null,
+      "element": "shock",
+      "fps": 8,
+      "loop": true,
+      "anchor": "torso",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "status_poison",
+      "name": "Poison",
+      "sheetId": "fx_status_01",
+      "row": 3,
+      "kind": "loop",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": "poison",
+      "combo": null,
+      "element": "poison",
+      "fps": 8,
+      "loop": true,
+      "anchor": "torso",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "status_bleed",
+      "name": "Bleed",
+      "sheetId": "fx_status_01",
+      "row": 4,
+      "kind": "loop",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": "bleed",
+      "combo": null,
+      "element": "physical",
+      "fps": 8,
+      "loop": true,
+      "anchor": "torso",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "status_weaken",
+      "name": "Weaken",
+      "sheetId": "fx_status_01",
+      "row": 5,
+      "kind": "loop",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": null,
+      "combo": null,
+      "element": "magic",
+      "fps": 8,
+      "loop": true,
+      "anchor": "torso",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    }
+  ]
+}

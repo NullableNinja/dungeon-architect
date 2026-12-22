@@ -738,3 +738,18 @@ Each commit must include at least one new change marker. Include date/time with 
 - Published v0.5.0 (source 8ad4277, tree 5e404baa) to gh-pages as dfa3bae (previous deployment e924667) after a clean-worktree npm ci, build and 332/332 tests.
 - Evidence: Live https://nullableninja.github.io/dungeon-architect/ served index-0IokQUWD.js about 50 s after push. Phone-sized (390×844) Playwright run on the live site: fresh company, first raid opened, 4× pressed mid-tumble (raid continued), battles at 4×, raid won with loot, souls, appraiser and level-up cards; zero page errors. [Work log](worklogs/claude/20261222-claude-v05-live-001.md).
 - Next: Tommy playtests. Next: ChatGPT art batch 1 (effects library) integration; tune dungeons 2–5 pacing; support-staff backlog decisions.
+
+<!-- change: 20261222-codex-art-fx-library-batch1-001 -->
+### 20261222-codex-art-fx-library-batch1-001 — Art production brief Batch 1: evolved combat FX and staff text
+- Date: 2026-12-22 (America/Chicago); actor: Codex / ChatGPT; branch codex/art-fx-library-batch-1, main base 668d2a6af567252e2d4794a0f6ac0303dffa26f8; scope per Claude's art production brief §8 supplied by Tommy.
+- [x] 5 exact 1024×1536 transparent atlases, 30 effects, 104 populated cells (16 unused transparent), including eight evolved skill bodies/trails and impacts, two combos, six general combat rows, six status overlays. [Gallery](art-source/fx-library/README.md), [manifest](art-source/fx-library/manifest.json), [notes](art-source/fx-library/NOTES.md), [validator](art-source/fx-library/validate.py). Combined WebPs 1,000,992 bytes. All rows visually reviewed, mechanical cell alignment; one boundary-overlapping bleed droplet assigned to intended cell.
+- [x] Two new files: src/v04/content/names.json (200 unique names, <=12 chars, no hero-name overlap), src/v04/content/staff.json (24 exact staff IDs/role strings, 72 quips <=70 chars). Existing content and runtime code untouched.
+- Evidence: source validator PASS exact sheets/IDs/dimensions/mode/frames/transparency/geometry/within-effect uniqueness; separate JSON checks PASS; staged ledger guard and diff check. [Work log](worklogs/codex/20261222-codex-art-fx-library-batch1-001.md).
+- [ ] Claude processes and integrates art and text, reconciles both ledger histories in feature branch, verifies gameplay and mobile performance. No live deployment or creative approval claimed. Batch 2 awaits merge per Claude's brief.
+
+<!-- change: 20261222-claude-fx-batch1-merge-001 -->
+### 20261222-claude-fx-batch1-merge-001 — merge: ChatGPT combat FX batch 1, monster names and staff quips (PR #9)
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Merged codex/art-fx-library-batch-1 at bae39a9 (PR #9): fx-library (5 atlases, 30 effects: 8 evolved-skill projectiles, 15 impacts incl. combos and generic hit/crit/heal/shield/KO/dodge, 7 status loops) with manifest and validator; src/v04/content/names.json (200 monster first names) and staff.json (24 roles × 3 quips). Ledger conflict resolved keeping both sides' entries.
+- Evidence: Manifest read: 30 entries (impact 15, projectile 8, loop 7), entries[] schema; names 200; staff 24. [Work log](worklogs/claude/20261222-claude-fx-batch1-merge-001.md).
+- Next: Process fx into runtime strips and play them in battle; load names/staff text; tune pacing (capped raids per dungeon).
