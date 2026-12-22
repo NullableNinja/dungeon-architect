@@ -803,3 +803,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - The v0.5.1 publish (gh-pages ffbe620) copied the source ledger over the Pages ledger and dropped 20261222-claude-v05-publish-001, which existed only on gh-pages. The guard flagged it but the publish script hid its exit code. The entry and its work log are restored on both branches (gh-pages and the source branch) so later publishes keep them.
 - Evidence: python3 scripts/check_ledger.py --staged passes on both branches. [Work log](worklogs/claude/20261222-claude-ledger-restore-001.md).
 - Next: publish steps now stop on a guard failure (no piping of the guard's output).
+
+<!-- change: 20261222-claude-v051-live-001 -->
+### 20261222-claude-v051-live-001 — docs: record v0.5.1 publish and live verification
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Published v0.5.1 (source ecc8122) to gh-pages as ffbe620, ledger history restored in 8dd9ade.
+- Evidence: Live site served index-B4qJLNry.js ~240 s after push; phone-sized (390×844) Playwright run on the live site: floor plan, visible dice, fork choice, then Auto-continue finished raid 1 (won) and opened raid 2 by itself; zero page errors. [Work log](worklogs/claude/20261222-claude-v051-live-001.md).
+- Next: v0.6 presentation overhaul (corporate dark fantasy), onboarding and auto-equip: design under builder check.

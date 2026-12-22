@@ -1,0 +1,152 @@
+# Dungeon Architect v0.6 — "Corporate dark fantasy" presentation, onboarding and auto-equip
+
+**Decision:** Tommy, 2026-12-22 ("Run with the corporate dark fantasy direction, also … auto equip with best possible gear for the crew"). Items marked *(Claude call)* are proposals inside that direction.
+
+## 1. Why
+- Tommy: the gameplay direction is right, but "the game feels like it's made for a 10 year old, not for an adult". He likes what exists and does not want to lose it; the visual style and layout need re-imagining.
+- Tommy: "it needs some explanations … right now it's just 'Here ya go, figure it out' … even I (the creator) was missing things."
+- Diagnosis (Claude, from the live build): the childish read comes from the *frame*, not the papercraft characters. The causes are a rounded bubbly font (ui-rounded / Nunito), cream parchment cards on every surface, candy-coloured chunky buttons with heavy drop shadows, bouncy pop-in animations, emoji fallbacks, and every screen being a stack of similar boxes.
+
+## 2. Goals
+1. **An adult, premium look** that keeps the approved papercraft characters, effects and environments as the colourful centre, framed by a mature interface.
+2. **Deadpan corporate satire:** the interface reads as the dungeon company's own paperwork (reports, memos, statements, ledgers), so the humour lands through tone rather than cartoon chrome.
+3. **A clearer layout:** one persistent company status bar, full-bleed play areas, and secondary detail in drawers instead of stacked boxes.
+4. **Explanations everywhere a player could get lost**, without walls of text.
+5. **Auto-equip:** one tap (and optionally every raid) puts the best available gear on the crew.
+
+## 3. Non-goals and anti-goals
+- **Non-goals:**
+  - No new gameplay systems (prestige, careers, marketplace stay as separate decisions).
+  - No new character art; ChatGPT art keeps its current role.
+  - No rebalancing beyond what auto-equip implies.
+- **Anti-goals** (a failure even if it works):
+  - Grimdark misery. It must stay funny.
+  - Losing the papercraft warmth in a sea of grey.
+  - Smaller tap targets or text below legible sizes on a phone.
+  - Tutorials that block play for minutes.
+  - A restyle that breaks the 4× battle readability fixed earlier.
+
+## 4. Visual language
+### 4.1 Palette (design tokens)
+| Token | Use | Value *(Claude call)* |
+|---|---|---|
+| `--ink-0` | app background | #12100f (near-black warm) |
+| `--ink-1` | panels | #1b1816 |
+| `--ink-2` | raised panels, drawers | #24201d |
+| `--rule` | hairline rules and borders | #3a332d |
+| `--paper` | document surfaces (memos, reports) | #e9dfcb (aged paper, used sparingly) |
+| `--text` | primary text on ink | #ece3d2 |
+| `--text-dim` | secondary text | #a89c88 |
+| `--brass` | primary accent, active states, currency | #c8a25a |
+| `--oxblood` | danger, heroes, losses, alarm | #8e2f2b |
+| `--verdigris` | gains, healing, success | #5e9c86 |
+| `--arcane` | souls, magic | #7f74c9 |
+
+The rarity colours are kept but desaturated about 15% so they sit on ink.
+
+### 4.2 Type
+- **Titles:** a sharp, high-contrast serif. *(Claude call:* a bundled open-licence font, e.g. "Cormorant Garamond" SemiBold, self-hosted, ≤ 60 KB subset; system serif fallback*)*.
+- **UI and body:** a neutral sans. *(Claude call:* system UI stack, `ui-sans-serif, system-ui, -apple-system, "Segoe UI"`, with tabular numerals for all numbers*)*.
+- **Small caps and letter-spaced labels** for section headers (`RAID REPORT · DUNGEON 1`), like a corporate filing.
+- No rounded fonts, and no emoji anywhere in the interface; missing art falls back to monochrome line glyphs.
+
+### 4.3 Shape and motion
+- **Corners:** 4–6 px radius on panels, 0 on document sheets.
+- **Edges:** 1 px rules and inset borders instead of thick outlines and drop shadows. Buttons are flat ink with a brass hairline; the primary action is solid brass with dark text.
+- **Motion:** short and eased, 120–220 ms, no overshoot or bounce on interface elements. Game feel (dice, hits, crits, souls, loot) keeps its physicality. Respect `prefers-reduced-motion`.
+- **Papercraft as exhibit:** characters, boards and effects sit on ink with a soft vignette and a thin brass frame where they're framed (portraits, cards), so they read as the colourful "product".
+
+### 4.4 Paperwork motifs (the satire layer)
+| Moment | Presented as |
+|---|---|
+| Raid intro | **Incident Report**: case number, party name, "purpose of visit" (their goal), threat assessment (level, classes) and a "filed by: Front Desk" stamp |
+| Raid outcome | **Quarterly Statement**: line items (pot, sack + interest, hero purses), deductions (theft), assets acquired (gear), and an APPROVED or WRITTEN OFF stamp |
+| Memo event | a real memo sheet on `--paper`: TO / FROM / RE, the staff courier's line, two signature-line choices |
+| Card shrine | **Training Seminar**: skill cards as certificates; evolution as "Certified" |
+| Build site | **Work Order**: options as checkboxes with cost "Waived" |
+| Promotion | **Letter of Promotion** with the rank title, signed by the executive assistant |
+| Company map | **Portfolio**: dungeons as asset sheets (status, staff, YTD raids, manager) |
+| Crew | **Personnel Files**: portrait, name, title, personality as "HR notes", gear as "Issued Equipment" |
+| Tavern | **Applicant Pool**: candidates as CVs |
+
+Text and tone come from existing ChatGPT content; new interface microcopy is Claude's, deadpan and short.
+
+## 5. Layout
+### 5.1 App frame
+- **Top: one compact company bar.** Rank badge and title, gold, souls, and an alert dot when something needs attention (manager income ready, promotion available, an unlock). Tapping the rank opens the Company drawer.
+- **Bottom: five tabs** (Dungeons, Crew, Company, Blacksmith, Tavern), restyled as flat icons with labels. Inactive tabs are dim; the active one is brass with an underline.
+- **Middle: the screen.** The play area goes full-bleed; secondary information lives in **drawers**, panels sliding up from the bottom that you drag or tap closed.
+
+### 5.2 Raid screen (the main event)
+- **Full-bleed floor plan** with the camera following the token, as now.
+- **Thin overlay strip at the top:** party chip (portraits, total HP), the boss alarm track and Here / Ahead. Tapping the party chip opens a **Party drawer** with each hero's card, statuses and loot sack.
+- **Bottom action bar:** Leave · ROLL (the big brass button) · speed · an Autopilot pill. Tapping the Autopilot pill opens the 4-way choice; the current one-line hint moves into the drawer.
+- The landing popup becomes a slim **ticker line** above the action bar ("Spike Pit — Lv 3. Garran takes 54."), not a big bubble over the board.
+- The battle theatre is unchanged in function. Its frame is restyled with an ink letterbox, serif captions and brass HP bars, with the oxblood/verdigris colours meaning heroes and crew.
+
+### 5.3 Other screens
+- **Dungeons (Portfolio):**
+  - a list of asset sheets, with the frontier first;
+  - Stations and Build open as full-screen sheets with a back chevron, keeping their current content restyled.
+- **Crew (Personnel):**
+  - a dense list of rows (portrait, name, type, level, post);
+  - tapping a row opens the personnel file drawer (stats, issued equipment, post);
+  - **Auto-equip** sits at the top of the screen (section 7).
+- **Company:**
+  - attributes as a ledger table: core, level/cap, effect, cost, Buy;
+  - the promotion review as a checklist (✓ training complete, ✓ raids won 6/6).
+- **Blacksmith and Tavern:** the same restyle, with the staff cameo as a slim byline, not a speech bubble.
+
+## 6. Explanations (onboarding)
+1. **Guided first raid** *(Claude call: on a new company only, skippable at any point)*:
+   - the executive assistant narrates the first raid in 6–8 short coach marks, one line each, pointing at the real control;
+   - the marks cover the party (Incident Report), stations ("your monsters guard these rooms"), Roll, tile meaning (traps hurt them; campfires heal them), the boss alarm, a fork (herd them), the battle, and the outcome (loot or theft);
+   - the raid plays normally; marks never block more than one tap.
+2. **"?" on every screen header**, opening that screen's page of the handbook.
+3. **Employee Handbook** (Company → Handbook): one short page per system, plain language with one example each:
+   - raids and boards;
+   - forks;
+   - boss alarm and bosses;
+   - stations and rooms;
+   - traps and building;
+   - cards, skills and evolutions;
+   - loot, souls and theft;
+   - managers and passive income;
+   - promotion and reviews;
+   - Blacksmith;
+   - autopilot.
+4. **First-time explainers:** the first time a system unlocks or appears (first fork, first card shrine, Blacksmith at rank 3, first cleared dungeon / manager, soul tuning at rank 2), a one-card explainer appears once. Seen flags are kept in the save.
+5. **Glossary tooltips:** long-press (or tap the dotted underline on) a term such as "Overtime", "Shatter" or "Ticket Booth" for a one-line definition.
+- All explainer text is Claude's placeholder, in the deadpan company voice. ChatGPT can later polish it via a text request.
+
+## 7. Auto-equip (Tommy)
+- **Crew screen → "Auto-equip best gear":**
+  - reassigns gear across the whole roster to maximise the crew where it matters;
+  - priority order: monsters on the Dungeon Heart, then mid-boss, then mini-boss, then minion rooms, then the break room; ties break by monster power.
+  - Each gets the item per slot that raises its combat value most. Value is a simple score: HP/4 + main attack stat (atk or mag by attack type) + def + res, with crit/critdmg/dodge weighted as points.
+- **Rules:**
+  - never equips over a monster's slot when nothing better exists;
+  - locked items can be equipped (locks only stop selling and merging);
+  - never moves gear onto a monster in a raid that's in progress *(Claude call: auto-equip is disabled during a raid, like stations)*.
+- **"Auto-equip after each raid" toggle** *(Claude call: on by default, since Tommy asked for it)*: when a raid ends, newly looted gear is equipped automatically and the outcome statement lists "Issued: 2 items".
+- **Shows what changed:** a summary toast ("3 upgrades: Grubnik +12% power …") and an Undo for that single action *(Claude call)*.
+
+## 8. Constraints
+- **Keep:**
+  - every mechanic, save format (no breaking change; seen-flags and settings are additive), test and approved art;
+  - the 4× battle readability rules (beats, EFFECT_MS).
+- **Phone first** at 360–430 px wide; tap targets ≥ 44 px; body text ≥ 14 px; contrast WCAG AA on ink.
+- **Performance:** one extra font file at most (subset, ≤ 60 KB), no new heavy dependencies.
+- **Ownership:** Claude owns UI, CSS, microcopy and engine changes. ChatGPT may later be asked for paper textures, a brass UI icon set and stamp art (a separate request).
+
+## 9. Approaches considered
+1. **Re-skin and re-layout in place (chosen):** keep the React screens and engine, replace the visual tokens and CSS, restructure screens into bar, full-bleed and drawers, add the onboarding layer. It keeps everything that works and is the fastest to a playable result.
+2. A fresh UI framework or component library (e.g. a design-system kit). Rejected: heavy, generic-looking, and fights the bespoke paperwork motifs.
+3. Commission ChatGPT for a full painted UI kit first, then build. Rejected for now: it blocks the work on art round-trips. The token-based restyle can adopt painted textures later without a rewrite.
+
+## 10. Left to the builder
+- Exact spacing and type scale, provided they meet section 8.
+- Component structure (shared Drawer, Sheet, Stamp, Ledger primitives).
+- The precise coach-mark copy.
+- Glyph set for icon fallbacks.
+- Whether v04.css and v05.css are replaced by a single new stylesheet (recommended) or layered.
