@@ -1,0 +1,134 @@
+# Dungeon Architect v0.7 — "Company Expansion": Directors, Item Audits, Investor Buyout, Case Files, Daily Briefing, Strategy Board, Divisions
+
+**Decision:** Tommy, 2026-12-22: "I agree with all of your ideas, please design them and implement them." Builds on v0.6 (Corporate Hell, Forge & Treasury). Numbers marked *(Claude call)* are tuning targets checked by the simulator.
+
+## 1. Why
+- Tommy wants depth and longevity like Capybara Go, Rogue Legend, Disgaea, AdVenture Capitalist and Monopoly GO, in this game's own voice (a corporation in Hell), not pets.
+- Ideas Claude proposed and Tommy approved (all seven):
+  1. Directors (demons as management);
+  2. Item Audits (Disgaea Item World);
+  3. Investor Buyout (prestige);
+  4. Case Files album;
+  5. Daily Shift Briefing;
+  6. Strategy Board talent tree;
+  7. Expansion Divisions.
+
+## 2. Phasing *(Claude call)*
+- **v0.7a:** Directors, Item Audits, Investor Buyout, Case Files, Daily Briefing, Strategy Board. Each stands alone but shares the company save.
+- **v0.7b:** Expansion Divisions. It needs Investor Buyout as its unlock and a second board ruleset, so it ships after 7a is stable.
+
+## 3. Directors — demons are management
+- **Who:** each dungeon theme's Lord (`dungeons.json` `lordName`; e.g. Grumbles the Goblin King, Countess Overdue, Baron Compound Interest, The Grand Clog, Forgemaster Overtime, Archmage Red Tape) joins as a **Director** the first time you clear a dungeon of that theme. Six Directors exist.
+- **Tenure:** clearing a later dungeon of the same theme (dungeon 7 repeats basement, and so on) grants **+1 Tenure**, which is +10% Director stats.
+- **The Director's Chair:** a dedicated slot in each dungeon's Dungeon Heart, on top of the boss slots. One Director per chair, and a Director sits in one dungeon at a time.
+  - The seated Director fights in the final-boss battle as a boss unit (crew side, `boss: true`).
+  - Their **aura** applies to every battle in that dungeon.
+- **Stats:** `base = 3 × goblin_grunt base` scaled by `1.12^(level − 1) × (1 + 0.1 × tenure) × rank stat multiplier` *(Claude call)*.
+- **Levelling:** levels cost **souls**: `round(20 × 1.18^(level − 1))`. Max level = 25 × rank.
+
+| Theme | Director | Aura (whole dungeon) | Ability (every 3rd action) |
+|---|---|---|---|
+| basement | Grumbles the Goblin King | Goblins +20% attack | **Mob Rule**: all crew +30% speed for 2 actions |
+| crypt | Countess Overdue | Burn, poison and bleed +50% | **Late Fees**: drains 8% max HP from every hero, healing herself |
+| vault | Baron Compound Interest | Raid pot +25% | **Compound Interest**: hits for 1.2×, +20% per previous use |
+| sewer | The Grand Clog | Heroes start each fight poisoned | **Backflow**: poison every hero, ×2 if already poisoned |
+| foundry | Forgemaster Overtime | Traps +40% damage | **Overtime**: crew deal ×1.5 damage for the rest of the fight (Overtime starts early) |
+| tower | Archmage Red Tape | Freeze chance +15% for all ice effects | **Bureaucracy**: freeze every hero once |
+
+- **Text and art:** ChatGPT provides full-body art (idle and action) and portraits (resource list D1). Until then, the theme's board art plus a crowned monster placeholder.
+
+## 4. Item Audits — the Item World
+- Any item can be **audited**: a dive into its own floors to raise **Mastery** beyond level 100.
+- `ItemInstance.mastery: number`, default 0. Effective level for stats is `level + mastery`; the level cap stays 100, but mastery is uncapped. Merges keep max(mastery).
+- **An Audit run:**
+  - Choose the item, then a crew of up to 4 monsters. Default: the item's wearer plus the strongest monsters in the break room.
+  - Floors are single battles against **Internal Auditors**, generated adventurer parties scaled by `rarityMult × (1 + 0.15 × floor) × itemLevel/20` *(Claude call)*.
+  - Each floor cleared gives **+1 mastery**; every 10th floor is a **Senior Auditor** boss giving +3 mastery plus bones.
+  - HP carries between floors, with a 30% heal after each floor.
+  - The run ends when the crew falls or the player cashes out. Mastery gains are kept either way.
+- **Entry fee:** bones, `round(20 × RARITY_COST[rarity] × (1 + item.mastery / 10))`.
+- **Deepest floor reached:** recorded per item, shown as "Audited to floor N".
+- **Reuse:** the battle engine as-is; no new board.
+
+## 5. Investor Buyout — repeatable prestige (approves design v0.5 §15)
+- **Unlock:** clear dungeon 8. The Company tab shows **Sell to Investors** with a preview of shares.
+- **Shares:** `floor((deepest cleared − 5) ^ 2.2)` new shares per buyout; they accumulate. Each share is **+2%** gold, XP, bones and monster stats (multiplicative bucket).
+- **Resets:**
+  - gold, company attributes and rank;
+  - dungeons (back to dungeon 1, boards rebuilt), supervisors, the Daily Briefing streak;
+  - monster **levels** (back to 1).
+- **Keeps:**
+  - every monster (identity, personality, gear, loadout pins);
+  - inventory with levels and mastery;
+  - souls and soul tuning;
+  - the Strategy Board, bones, gems and chest pity;
+  - Directors (levels kept, seats cleared);
+  - Case Files and lifetime stats.
+- **Ceremony:** a boardroom scene, the investors' pitch, a signed share certificate with stamps.
+- **Open (defaults applied, Tommy may override):** monsters reset to level 1 *(Claude call: the standard prestige feel)*.
+
+## 6. Case Files — the album (Monopoly GO stickers)
+- Every hero you **down** files a card. Cards are keyed by appearance id (216 looks), so the album is the **Rogues' Gallery**: 8 pages, one per class, 24–29 cards each.
+- Story parties add **Special Cases** cards: one per authored story party (12 now), filed on defeating that party, plus champion cards.
+- `CompanyState.album: Record<cardId, number>` counts copies.
+- **Rewards:**
+  - completing a page: 30 gems plus a Rare Chest;
+  - Special Cases complete: a Legendary Chest;
+  - duplicates: each 5 duplicate copies can be **shredded** for 1 gem.
+- **UI:** Company tab → Case Files: a binder with pages, card grid (silhouette when missing), page progress and a "Shred duplicates" button.
+
+## 7. Daily Shift Briefing
+- **Three objectives per day.** "Day" is the local date (yyyy-mm-dd); a new day re-rolls from the company seed and the date.
+- Objectives come from **templates over existing counters**. Progress is the current counter minus the snapshot taken at briefing start. `CompanyState.daily: { date, objectives: { id, kind, target, base }[], claimed: boolean[] }`.
+- **Kinds:**
+  - down N heroes (N 6–20);
+  - down N heroes of class X;
+  - win N raids (1–3);
+  - upgrade N rooms or traps;
+  - hire N monsters;
+  - merge N items;
+  - open a chest;
+  - collect supervisor income;
+  - herd the party through N of your traps.
+- **Rewards:**
+  - each objective: 5 gems;
+  - all three: a free Supply Crate;
+  - a streak of 7 consecutive complete days: +20 gems *(Claude call)*.
+- **UI:** a clipboard card on Home ("Today's Briefing · 1/3"), opening a drawer.
+
+## 8. Strategy Board — talent tree
+- **Four branches** of 10 nodes, bought with **souls** at `round(15 × 1.35^(nodesOwned))` *(Claude call: price grows with total nodes, so branch order matters)*. Each node requires the previous node in its branch.
+- **Operations:** trap damage +8% per node; room level bonus +1% per node; build costs −4% per node; node 5 adds a 4th build option; node 10: traps also apply their status twice.
+- **HR:** hire cost −5% per node; monster XP +6% per node; node 5 gives +1 slot in every minion room; node 10 gives +1 slot in every boss room.
+- **Finance:** gold +5% per node; supervisor income +8% per node; theft −5% per node; node 10: thieves never take items.
+- **R&D:** skill damage +6% per node; node 3: card shrines offer 4 cards; node 6: raids start with a random level-1 skill; node 10: evolutions happen at level 4.
+- **UI:** Company tab → Strategy: four vertical lanes of nodes in gold deco frames, with current and next effect and cost.
+- **Old soul tuning:** stays as-is (the flat per-stat track).
+
+## 9. Expansion Divisions (v0.7b)
+- **Unlock:** after the first Investor Buyout.
+- A **Division** is a parallel company branch with its own endless dungeon track, board rules and party types, sharing the crew, gear, Directors and currencies.
+- **Purgatory Postal Service:**
+  - parties carry **parcels**; delivery tiles score them;
+  - new tile kind `sorting` (the party loses a turn);
+  - `dead_letter` (you steal a parcel for gems).
+- **Hell's Kitchen:**
+  - a **heat** meter rises each turn; at 100 every battle starts in Overtime;
+  - new tile kind `walk_in` (freeze the party);
+  - `grill` (burn).
+- The Divisions screen (Company tab) switches the Home dungeon list between divisions.
+- **Art and text:** resource list D7.
+
+## 10. Cross-cutting
+- **Save:** additive fields, repaired to defaults on load (`directors`, `mastery`, `shares`, `album`, `daily`, `talents`, `division`). The save format version stays 2.
+- **Simulator:** the policy player buys talents, levels Directors, does an audit run when an item hits level 100, and claims dailies (simulated days = 4 hours of play each).
+- **Pacing targets:**
+  - first buyout around 25–35 h;
+  - the second run reaches the previous deepest dungeon in under half the time;
+  - gems from dailies plus the album are about 60% of gem income.
+- **Tests:** each feature's engine rules (costs, unlocks, resets, determinism, save repair). UI tests render each new screen.
+
+## 11. Approaches considered
+1. **Ship the seven as one huge drop.** Rejected: too much at once to review or tune; Divisions depends on Buyout.
+2. **v0.7a (six features) then v0.7b (Divisions)** (chosen).
+3. **One feature per version.** Rejected: too slow for Tommy's momentum. The features are independent enough to build in parallel.

@@ -894,3 +894,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - docs/25_CHATGPT_RESOURCE_LIST.md: merged deliveries, ready-to-send prompts (UI kit + handbook with added forge/treasury ids, biome stages batch 2, tile skins batch 3), v0.6 Forge & Treasury extras (chests, bones/gems icons, forge vignette), and the v0.7 feature needs (Directors, Item Audit, Investor Buyout, Case Files, Daily Shift Briefing, Strategy Board, Expansion Divisions) whose prompt follows with the v0.7 design.
 - Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-chatgpt-resource-list-001.md).
 - Next: Tommy sends B1–B4 (+C) now; v0.7 prompt after the v0.7 design.
+
+<!-- change: 20261222-claude-v07-design-001 -->
+### 20261222-claude-v07-design-001 — docs: v0.7 Company Expansion design (Directors, Item Audits, Investor Buyout, Case Files, Daily Briefing, Strategy Board, Divisions)
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Design for the seven ideas Tommy approved: Directors (theme lords as Director's Chair bosses with auras and abilities, levelled with souls), Item Audits (mastery beyond 100 via auditor floors), Investor Buyout (shares, resets/keeps), Case Files album (216-look Rogues' Gallery + Special Cases, gem rewards), Daily Shift Briefing (3 counter-based objectives), Strategy Board (4×10 soul talent tree), Expansion Divisions (v0.7b). Phased 7a then 7b.
+- Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v07-design-001.md).
+- Next: Build after v0.6 ships, with parallel agents per feature.
