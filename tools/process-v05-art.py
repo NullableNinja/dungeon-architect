@@ -14,6 +14,7 @@ Idempotent and incremental: each output is keyed by a hash of its source pixels 
 (src/v04/art/v05/.process-cache.json); unchanged files are not re-encoded, stale files are removed.
 WebP encoding (method 6) runs on all cores. Run: python3 -I tools/process-v05-art.py [--force]"""
 import hashlib
+import shutil
 import json
 import os
 import sys

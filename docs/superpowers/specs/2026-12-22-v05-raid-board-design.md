@@ -169,3 +169,13 @@ ChatGPT delivers:
 1. **Evolve v0.4 into v0.5 (chosen):** everything Tommy likes about v0.4 carries over; the new raid layer sits on the proven battle engine.
 2. Start a fresh engine around the board. Rejected: it throws away tested systems and art for no gain.
 3. Keep v0.4 shifts and add the board as a separate mode. Rejected: two cores competing is the old two-maps problem.
+
+## 14. As built (tuning after simulation, 2026-12-22)
+The simulator (src/v04/engine/simulate.ts, tests/v05-economy.test.ts) moved several numbers; `src/v04/engine/data05.ts` is the source of truth.
+- Boss alarm gates start at **8 / 16 / 24** turns (not 6/12/18): longer raids, still capped at 12/24/36.
+- Hero power: `heroBase 1.6 × dungeonPower 1.9^(n−1) × (1 + 0.08 × (raid−1))`; HP ×2.2 (attrition over burst); small parties get the size bonus fully on HP and square-rooted on damage; champions ×1.15; the very first raid ×0.45 (tutorial).
+- Board for dungeon 1: 5 minion rooms, 3 traps, 2 vaults, 2 campfires, 2 shrines, 3 build sites, 3 card shrines, 2 memos, 1 corridor; bigger boards add rooms, traps and corridors.
+- Losses: theft capped at one raid pot; consolation gold per hero downed (12% of the pot each); replays run at 70% of a dungeon's top difficulty.
+- Stacked bard haste is split between bards; two free tavern hires; hire growth 1.45; attribute rank step 1.6; manager income base 200/h.
+- Pacing (pace-a): first win 0.23 h, dungeon 1 1.36 h, rank 3 2.7 h, dungeon 5 ≈ 8.7 h (target 15–25 h: known gap), dungeon 10 ≈ 24 h.
+- Not yet built from §8: Absurd-tier drops from champion parties at rank 7 (absurd drop weight is 0; Absurd comes only from merges).
