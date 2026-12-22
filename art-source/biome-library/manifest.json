@@ -1,0 +1,554 @@
+{
+  "schemaVersion": 1,
+  "library": "biome-library",
+  "purpose": "Modular reusable environments; art only, no mechanics.",
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "facing": "n/a",
+  "sheets": [
+    {
+      "id": "sewer_battle",
+      "file": "sewer/battle.webp",
+      "batch": 1,
+      "roadmapBatch": 2,
+      "width": 1536,
+      "height": 1024,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1,
+      "transparent": false
+    },
+    {
+      "id": "sewer_boss_mini",
+      "file": "sewer/boss_mini.webp",
+      "batch": 1,
+      "roadmapBatch": 2,
+      "width": 1536,
+      "height": 1024,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1,
+      "transparent": false
+    },
+    {
+      "id": "sewer_boss_mid",
+      "file": "sewer/boss_mid.webp",
+      "batch": 1,
+      "roadmapBatch": 2,
+      "width": 1536,
+      "height": 1024,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1,
+      "transparent": false
+    },
+    {
+      "id": "sewer_boss_final",
+      "file": "sewer/boss_final.webp",
+      "batch": 1,
+      "roadmapBatch": 2,
+      "width": 1536,
+      "height": 1024,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1,
+      "transparent": false
+    },
+    {
+      "id": "foundry_battle",
+      "file": "foundry/battle.webp",
+      "batch": 1,
+      "roadmapBatch": 2,
+      "width": 1536,
+      "height": 1024,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1,
+      "transparent": false
+    },
+    {
+      "id": "foundry_boss_mini",
+      "file": "foundry/boss_mini.webp",
+      "batch": 1,
+      "roadmapBatch": 2,
+      "width": 1536,
+      "height": 1024,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1,
+      "transparent": false
+    },
+    {
+      "id": "foundry_boss_mid",
+      "file": "foundry/boss_mid.webp",
+      "batch": 1,
+      "roadmapBatch": 2,
+      "width": 1536,
+      "height": 1024,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1,
+      "transparent": false
+    },
+    {
+      "id": "foundry_boss_final",
+      "file": "foundry/boss_final.webp",
+      "batch": 1,
+      "roadmapBatch": 2,
+      "width": 1536,
+      "height": 1024,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1,
+      "transparent": false
+    },
+    {
+      "id": "tower_battle",
+      "file": "tower/battle.webp",
+      "batch": 1,
+      "roadmapBatch": 2,
+      "width": 1536,
+      "height": 1024,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1,
+      "transparent": false
+    },
+    {
+      "id": "tower_boss_mini",
+      "file": "tower/boss_mini.webp",
+      "batch": 1,
+      "roadmapBatch": 2,
+      "width": 1536,
+      "height": 1024,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1,
+      "transparent": false
+    },
+    {
+      "id": "tower_boss_mid",
+      "file": "tower/boss_mid.webp",
+      "batch": 1,
+      "roadmapBatch": 2,
+      "width": 1536,
+      "height": 1024,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1,
+      "transparent": false
+    },
+    {
+      "id": "tower_boss_final",
+      "file": "tower/boss_final.webp",
+      "batch": 1,
+      "roadmapBatch": 2,
+      "width": 1536,
+      "height": 1024,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1,
+      "transparent": false
+    }
+  ],
+  "entries": [
+    {
+      "id": "sewer_battle",
+      "name": "Sewer Services Battle",
+      "sheetId": "sewer_battle",
+      "tier": "approved-upcoming",
+      "themeId": "sewer",
+      "kind": "battle",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ],
+      "floorBand": {
+        "y": 624,
+        "height": 400,
+        "estimated": true
+      },
+      "asset": "battle",
+      "file": "sewer/battle.webp"
+    },
+    {
+      "id": "sewer_boss_mini",
+      "name": "Sewer Services Mini",
+      "sheetId": "sewer_boss_mini",
+      "tier": "approved-upcoming",
+      "themeId": "sewer",
+      "kind": "boss_mini",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ],
+      "floorBand": {
+        "y": 624,
+        "height": 400,
+        "estimated": true
+      },
+      "asset": "boss_mini",
+      "file": "sewer/boss_mini.webp"
+    },
+    {
+      "id": "sewer_boss_mid",
+      "name": "Sewer Services Mid",
+      "sheetId": "sewer_boss_mid",
+      "tier": "approved-upcoming",
+      "themeId": "sewer",
+      "kind": "boss_mid",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ],
+      "floorBand": {
+        "y": 607,
+        "height": 417,
+        "estimated": true
+      },
+      "asset": "boss_mid",
+      "file": "sewer/boss_mid.webp"
+    },
+    {
+      "id": "sewer_boss_final",
+      "name": "Sewer Services Final",
+      "sheetId": "sewer_boss_final",
+      "tier": "approved-upcoming",
+      "themeId": "sewer",
+      "kind": "boss_final",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ],
+      "floorBand": {
+        "y": 634,
+        "height": 390,
+        "estimated": true
+      },
+      "asset": "boss_final",
+      "file": "sewer/boss_final.webp"
+    },
+    {
+      "id": "foundry_battle",
+      "name": "Foundry Works Battle",
+      "sheetId": "foundry_battle",
+      "tier": "approved-upcoming",
+      "themeId": "foundry",
+      "kind": "battle",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ],
+      "floorBand": {
+        "y": 596,
+        "height": 428,
+        "estimated": true
+      },
+      "asset": "battle",
+      "file": "foundry/battle.webp"
+    },
+    {
+      "id": "foundry_boss_mini",
+      "name": "Foundry Works Mini",
+      "sheetId": "foundry_boss_mini",
+      "tier": "approved-upcoming",
+      "themeId": "foundry",
+      "kind": "boss_mini",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ],
+      "floorBand": {
+        "y": 630,
+        "height": 394,
+        "estimated": true
+      },
+      "asset": "boss_mini",
+      "file": "foundry/boss_mini.webp"
+    },
+    {
+      "id": "foundry_boss_mid",
+      "name": "Foundry Works Mid",
+      "sheetId": "foundry_boss_mid",
+      "tier": "approved-upcoming",
+      "themeId": "foundry",
+      "kind": "boss_mid",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ],
+      "floorBand": {
+        "y": 628,
+        "height": 396,
+        "estimated": true
+      },
+      "asset": "boss_mid",
+      "file": "foundry/boss_mid.webp"
+    },
+    {
+      "id": "foundry_boss_final",
+      "name": "Foundry Works Final",
+      "sheetId": "foundry_boss_final",
+      "tier": "approved-upcoming",
+      "themeId": "foundry",
+      "kind": "boss_final",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ],
+      "floorBand": {
+        "y": 680,
+        "height": 344,
+        "estimated": true
+      },
+      "asset": "boss_final",
+      "file": "foundry/boss_final.webp"
+    },
+    {
+      "id": "tower_battle",
+      "name": "Arcane Tower Battle",
+      "sheetId": "tower_battle",
+      "tier": "approved-upcoming",
+      "themeId": "tower",
+      "kind": "battle",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ],
+      "floorBand": {
+        "y": 628,
+        "height": 396,
+        "estimated": true
+      },
+      "asset": "battle",
+      "file": "tower/battle.webp"
+    },
+    {
+      "id": "tower_boss_mini",
+      "name": "Arcane Tower Mini",
+      "sheetId": "tower_boss_mini",
+      "tier": "approved-upcoming",
+      "themeId": "tower",
+      "kind": "boss_mini",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ],
+      "floorBand": {
+        "y": 661,
+        "height": 363,
+        "estimated": true
+      },
+      "asset": "boss_mini",
+      "file": "tower/boss_mini.webp"
+    },
+    {
+      "id": "tower_boss_mid",
+      "name": "Arcane Tower Mid",
+      "sheetId": "tower_boss_mid",
+      "tier": "approved-upcoming",
+      "themeId": "tower",
+      "kind": "boss_mid",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ],
+      "floorBand": {
+        "y": 628,
+        "height": 396,
+        "estimated": true
+      },
+      "asset": "boss_mid",
+      "file": "tower/boss_mid.webp"
+    },
+    {
+      "id": "tower_boss_final",
+      "name": "Arcane Tower Final",
+      "sheetId": "tower_boss_final",
+      "tier": "approved-upcoming",
+      "themeId": "tower",
+      "kind": "boss_final",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ],
+      "floorBand": {
+        "y": 638,
+        "height": 386,
+        "estimated": true
+      },
+      "asset": "boss_final",
+      "file": "tower/boss_final.webp"
+    }
+  ],
+  "themes": [
+    {
+      "themeId": "basement",
+      "status": "existing",
+      "name": "Basement",
+      "board": "art-source/v05/boards/board_basement.webp",
+      "tiles": null,
+      "fallbackTiles": "art-source/v05/icons/board.webp",
+      "battle": "art-source/v04/backgrounds/battle_basement.webp",
+      "boss_mini": "art-source/v05/backgrounds/boss_mini.webp",
+      "boss_mid": "art-source/v05/backgrounds/boss_mid.webp",
+      "boss_final": "art-source/v05/backgrounds/boss_final.webp"
+    },
+    {
+      "themeId": "crypt",
+      "status": "existing",
+      "name": "Crypt Annex",
+      "board": "art-source/v05/boards/board_crypt.webp",
+      "tiles": null,
+      "fallbackTiles": "art-source/v05/icons/board.webp",
+      "battle": "art-source/v04/backgrounds/battle_crypt.webp",
+      "boss_mini": "art-source/v05/backgrounds/boss_mini.webp",
+      "boss_mid": "art-source/v05/backgrounds/boss_mid.webp",
+      "boss_final": "art-source/v05/backgrounds/boss_final.webp"
+    },
+    {
+      "themeId": "vault",
+      "status": "existing",
+      "name": "Vault Division",
+      "board": "art-source/v05/boards/board_vault.webp",
+      "tiles": null,
+      "fallbackTiles": "art-source/v05/icons/board.webp",
+      "battle": "art-source/v04/backgrounds/battle_vault.webp",
+      "boss_mini": "art-source/v05/backgrounds/boss_mini.webp",
+      "boss_mid": "art-source/v05/backgrounds/boss_mid.webp",
+      "boss_final": "art-source/v05/backgrounds/boss_final.webp"
+    },
+    {
+      "themeId": "sewer",
+      "status": "existing",
+      "name": "Sewer Services",
+      "board": "art-source/v05/boards/board_sewer.webp",
+      "tiles": null,
+      "fallbackTiles": "art-source/v05/icons/board.webp",
+      "battle": "art-source/biome-library/sewer/battle.webp",
+      "boss_mini": "art-source/biome-library/sewer/boss_mini.webp",
+      "boss_mid": "art-source/biome-library/sewer/boss_mid.webp",
+      "boss_final": "art-source/biome-library/sewer/boss_final.webp"
+    },
+    {
+      "themeId": "foundry",
+      "status": "existing",
+      "name": "Foundry Works",
+      "board": "art-source/v05/boards/board_foundry.webp",
+      "tiles": null,
+      "fallbackTiles": "art-source/v05/icons/board.webp",
+      "battle": "art-source/biome-library/foundry/battle.webp",
+      "boss_mini": "art-source/biome-library/foundry/boss_mini.webp",
+      "boss_mid": "art-source/biome-library/foundry/boss_mid.webp",
+      "boss_final": "art-source/biome-library/foundry/boss_final.webp"
+    },
+    {
+      "themeId": "tower",
+      "status": "existing",
+      "name": "Arcane Tower",
+      "board": "art-source/v05/boards/board_tower.webp",
+      "tiles": null,
+      "fallbackTiles": "art-source/v05/icons/board.webp",
+      "battle": "art-source/biome-library/tower/battle.webp",
+      "boss_mini": "art-source/biome-library/tower/boss_mini.webp",
+      "boss_mid": "art-source/biome-library/tower/boss_mid.webp",
+      "boss_final": "art-source/biome-library/tower/boss_final.webp"
+    }
+  ]
+}

@@ -1092,3 +1092,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Reconciled the shared ledger with current Claude target `d11d2a886341d98d677e0945728de72689919bd7`. Preserved the original PR head and delivery assets and accepted current Claude history. Updated the help rendering test to assert the loaded handbook copy after React's escaping.
 - Evidence: UI-kit validator passed 16 sheets, 60 entries and 7 extras. The shipping handbook loader accepted all 41 authored entries. Both help files passed 37 tests. The full suite passed all 631 tests across 54 files. TypeScript and the production build passed. [Work log](worklogs/codex/20261222-codex-v06-ui-kit-sync-001.md).
 - Claude owns runtime art processing, phone readability and integration review.
+
+<!-- change: 20261222-codex-art-biome-library-batch1-001 -->
+### 20261222-codex-art-biome-library-batch1-001 — art: missing Sewer, Foundry and Tower battle + boss stages
+- Date: 2026-12-22 (America/Chicago); actor: ChatGPT / Codex; branch codex/art-biome-library-batch-1; task: resource B3 / roadmap batch 2.
+- [x] 12 full-size, opaque 1536×1024 papercraft WebPs (4,270,584 bytes total), room battle + mini/mid/final boss stages for each of three existing themes. [Gallery](art-source/biome-library/README.md), [manifest](art-source/biome-library/manifest.json), [validator](art-source/biome-library/validate.py). Six reusable theme kits refer to existing boards and earlier theme fallbacks without editing legacy art.
+- Evidence: PASS 6 kits, 12 sheets, 12 entries (3 each stage), geometry/mode/paths/distinct images verified. Legacy path blobs verified against target. Visual review: empty floor bands approx. 34–42%, not precisely 40%; Claude must test sprite grounding. [Work log](worklogs/codex/20261222-codex-art-biome-library-batch1-001.md).
+- Tommy explicitly approved ordered stacked PRs before preceding batch merges; preserve cumulative manifests and reconcile ledger at integration. [ ] Claude processes and verifies runtime; no deployment here. Next: dependent tile-skins, then separately scoped gear.
+
+<!-- change: 20261222-codex-pr12-ledger-order-001 -->
+### 20261222-codex-pr12-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #12 on `codex/art-biome-library-batch-1`. Integrated its review predecessor `codex/v06-ui-kit` at `483458d8c710` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr12-ledger-order-001.md).
