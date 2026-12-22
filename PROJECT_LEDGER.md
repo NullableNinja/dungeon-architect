@@ -873,3 +873,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Task 3: ui/paper.tsx (Sheet kinds report/statement/memo/order/letter/cv with meta table, Stamp tones, Ledger rows, bottom Drawer with scrim/✕/Escape/Back) and ui/nav.ts (history-armed back stack, useBack hook) per design §13; styles in v06.css.
 - Evidence: tests/v06-ui.test.tsx 5/5; tsc clean. [Work log](worklogs/claude/20261222-claude-v06-t3-paper-001.md).
 - Next: Task 4: app frame and navigation.
+
+<!-- change: 20261222-claude-v06-t4-frame-001 -->
+### 20261222-claude-v06-t4-frame-001 — feat(v0.6): new app frame — Home/Crew/Gear/Hire/Company tabs with badges, full-screen raid mode, Back to HQ, phone Back
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Task 4 (with design §13 navigation): tabs renamed to Home, Crew, Gear (Blacksmith), Hire (Tavern), Company with action badges (manager income or thin frontier staffing, affordable hire, better unequipped gear, promotion or affordable training); raids run full-screen with their own top strip (‹ HQ, raid label, gold/souls) and no tab bar; HQ shows a 'Raid in progress · Return' pill; a new raid opens raid mode once; rank opens Company; '?' opens the Handbook drawer (placeholder until Task 6); phone Back closes drawers, leaves raid mode or returns Home. Design §15 (auto-merge now, Forge & Treasury in v0.7) and §16 (supervisor levels, manager souls) recorded.
+- Evidence: Full suite 33 files / 349 tests (log t4-full.log); browser: ‹ HQ leaves raid mode, Return re-enters it, phone Back leaves raid mode; zero page errors. [Work log](worklogs/claude/20261222-claude-v06-t4-frame-001.md).
+- Next: Home screen (dungeon floor plan, staffing and build drawers, OPEN FOR RAIDS), then raid screen, onboarding, supervisors, auto-merge.

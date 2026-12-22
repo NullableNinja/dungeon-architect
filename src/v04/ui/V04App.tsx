@@ -10,6 +10,18 @@ import { StaffCameo } from './StaffCameo';
 
 import { monsterText } from '../engine/content';
 import { DungeonsScreen } from './DungeonsScreen';
+import { Drawer } from './paper';
+import { useBack } from './nav';
+import { autoEquip } from '../engine/equip';
+import { pendingIncome, stationedIn } from '../engine/dungeon';
+import { attributeCost, canPromote, hireCost, rankCap } from '../engine/economy';
+import { reviewRaids } from '../engine/data05';
+import { CORES } from '../engine/types';
+
+/** Phone Back: leave raid mode for HQ (the raid keeps its place). */
+function RaidBack({ onBack }: { onBack: () => void }) { useBack(true, onBack); return null; }
+/** Phone Back from another tab returns Home. */
+function TabBack({ active, onBack }: { active: boolean; onBack: () => void }) { useBack(active, onBack); return null; }
 import type { Act } from './act';
 import { CrewScreen } from './CrewScreen';
 import { CompanyScreen } from './CompanyScreen';
@@ -17,11 +29,25 @@ import { BlacksmithScreen } from './BlacksmithScreen';
 import { TavernScreen } from './TavernScreen';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
 
-type Tab = 'dungeons' | 'crew' | 'company' | 'blacksmith' | 'tavern';
+type Tab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
 const TABS: { id: Tab; label: string; icon: 'floor' | 'crew' | 'promotion' | 'blacksmith' | 'tavern' }[] = [
-  { id: 'dungeons', label: 'Dungeons', icon: 'floor' }, { id: 'crew', label: 'Crew', icon: 'crew' }, { id: 'company', label: 'Company', icon: 'promotion' },
-  { id: 'blacksmith', label: 'Blacksmith', icon: 'blacksmith' }, { id: 'tavern', label: 'Tavern', icon: 'tavern' },
+  { id: 'home', label: 'Home', icon: 'floor' }, { id: 'crew', label: 'Crew', icon: 'crew' }, { id: 'gear', label: 'Gear', icon: 'blacksmith' },
+  { id: 'hire', label: 'Hire', icon: 'tavern' }, { id: 'company', label: 'Company', icon: 'promotion' },
 ];
+/** Tabs with something to do (design §13). */
+function badges(c: CompanyState): Partial<Record<Tab, boolean>> {
+  const frontier = c.dungeons.filter(d => !d.cleared).at(-1);
+  const now = Date.now();
+  let betterGear = false;
+  if (!c.raid) { try { betterGear = autoEquip(c).changes.length > 0; } catch { betterGear = false; } }
+  const core = CORES.find(k => c.attributes[k] < rankCap(c.rank));
+  return {
+    home: c.dungeons.some(d => pendingIncome(c, d, now).gold > 0) || (!!frontier && stationedIn(frontier).length < 3),
+    hire: c.gold >= hireCost(c.monsters.length),
+    gear: betterGear,
+    company: (canPromote(c.attributes, c.rank) && c.counters.raidsWon >= reviewRaids(c.rank)) || (!!core && c.gold >= attributeCost(c.attributes[core] + 1, c.rank)),
+  };
+}
 const SETTINGS_KEY = 'dungeon-architect:v04:settings';
 const freshSeed = () => `company-${Array.from(crypto.getRandomValues(new Uint32Array(2)), w => w.toString(16)).join('')}`;
 
@@ -35,7 +61,12 @@ function initial(): { company: CompanyState; error: string | null } {
 
 export function V04App() {
   const [{ company, error: loadError }, setState] = useState(initial);
-  const [tab, setTab] = useState<Tab>('dungeons');
+  const [tab, setTab] = useState<Tab>('home');
+  const [raidOpen, setRaidOpen] = useState(true);
+  // A NEW raid (new seed) opens raid mode; returning to HQ mid-raid stays in HQ until Return.
+  const lastRaid = useRef<string | undefined>(undefined);
+  useEffect(() => { const seed = company.raid?.seed; if (seed && seed !== lastRaid.current) setRaidOpen(true); lastRaid.current = seed; }, [company.raid?.seed]);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [ceremony, setCeremony] = useState<number | null>(null);
   const [levelUps, setLevelUps] = useState<{ key: string; uid: string; level: number }[]>([]);
@@ -76,36 +107,45 @@ export function V04App() {
     try { const raw = window.localStorage.getItem(V04_SAVE_KEY); if (raw) window.localStorage.setItem(`${V04_SAVE_KEY}:backup`, raw); } catch { /* best effort */ }
     saveBlocked.current = false;
     setState({ company: newCompany(freshSeed()), error: null });
-    setSettingsOpen(false); setTab('dungeons');
+    setSettingsOpen(false); setTab('home');
   }
 
-  const inShift = !!company.raid;
+  const raidMode = !!company.raid && raidOpen;
+  const marks = badges(company);
+  const dungeons = <DungeonsScreen company={company} act={act} speed={settings.speed} onSpeed={speed => setSettings((s: typeof settings) => ({ ...s, speed }))}
+    autopilot={settings.autopilot} onAutopilot={autopilot => setSettings((s: typeof settings) => ({ ...s, autopilot }))}
+    showRaid={raidOpen} onRaidOpen={setRaidOpen} />;
+  if (raidMode) return <main className="v4-app v6-raid-mode">
+    <div className="v4-content v6-raid-content">{dungeons}</div>
+    {toast && <div className="v4-toast" role="status">{toast}</div>}
+    <RaidBack onBack={() => setRaidOpen(false)} />
+  </main>;
   return <main className="v4-app">
     <header className="v4-header">
-      <div className="v4-header-rank"><RankBadge rank={company.rank} /><span><small>Rank {company.rank}</small><b>{rankTitle(company.rank)}</b></span></div>
+      <button type="button" className="v4-header-rank v6-rank-button" onClick={() => { play('tap'); setTab('company'); }} aria-label="Company and rank"><RankBadge rank={company.rank} /><span><small>Rank {company.rank}</small><b>{rankTitle(company.rank)}</b></span></button>
       <div className="v4-wallet">
         <span aria-label={`Gold ${company.gold}`}><UiIcon name="gold" />{abbreviate(company.gold)}</span>
         <span aria-label={`Souls ${company.souls}`}><UiIcon name="soul" />{abbreviate(company.souls)}</span>
       </div>
+      <button type="button" className="v4-icon-button" aria-label="Help" onClick={() => setHelpOpen(true)}>?</button>
       <button type="button" className="v4-icon-button" aria-label="Settings" onClick={() => setSettingsOpen(true)}>⚙</button>
     </header>
     <div className="v4-content">
       {loadError && <div className="v4-banner" role="alert">Your saved company couldn’t be read ({loadError}). It has not been changed. Playing here won’t save until you start a new company in Settings.</div>}
-      {tab === 'dungeons' && <DungeonsScreen company={company} act={act} speed={settings.speed} onSpeed={speed => setSettings((s: typeof settings) => ({ ...s, speed }))} autopilot={settings.autopilot} onAutopilot={autopilot => setSettings((s: typeof settings) => ({ ...s, autopilot }))} />}
+      {company.raid && !raidOpen && <button type="button" className="v6-raid-pill" onClick={() => { play('tap'); setTab('home'); setRaidOpen(true); }}>Raid in progress · <b>Return</b></button>}
+      {tab === 'home' && dungeons}
       {tab === 'crew' && <CrewScreen company={company} act={act} onNotice={setToast} />}
       {tab === 'company' && <CompanyScreen company={company} act={act} />}
-      {tab === 'blacksmith' && <BlacksmithScreen company={company} act={act} />}
-      {tab === 'tavern' && <TavernScreen company={company} act={act} />}
+      {tab === 'gear' && <BlacksmithScreen company={company} act={act} />}
+      {tab === 'hire' && <TavernScreen company={company} act={act} />}
     </div>
     <nav className="v4-tabs" aria-label="Main">
-      {TABS.map(t => {
-        const locked = t.id === 'blacksmith' && company.rank < UNLOCKS.blacksmith;
-        const busy = inShift && t.id === 'dungeons' && tab !== 'dungeons';
-        return <button key={t.id} type="button" aria-current={tab === t.id ? 'page' : undefined} className={locked ? 'locked' : ''} onClick={() => { play('tap'); setTab(t.id); }}>
-          <UiIcon name={locked ? 'lock' : t.icon} /><span>{t.label}</span>{busy && <i className="v4-tab-dot" aria-label="Raid in progress" />}
-        </button>;
-      })}
+      {TABS.map(t => <button key={t.id} type="button" aria-current={tab === t.id ? 'page' : undefined} onClick={() => { play('tap'); setTab(t.id); }}>
+        <UiIcon name={t.icon} /><span>{t.label}</span>{marks[t.id] && <i className="v4-tab-dot" aria-label="Something to do" />}
+      </button>)}
     </nav>
+    <TabBack active={tab !== 'home'} onBack={() => setTab('home')} />
+    <Drawer open={helpOpen} onClose={() => setHelpOpen(false)} title="Employee Handbook"><p className="v4-muted">The Employee Handbook is being printed. Every screen will get its own page.</p></Drawer>
     {toast && <div className="v4-toast" role="status">{toast}</div>}
     {levelUps.length > 0 && <div className="v5-levelups" aria-live="polite">{levelUps.map(l => {
       const m = company.monsters.find(x => x.uid === l.uid);

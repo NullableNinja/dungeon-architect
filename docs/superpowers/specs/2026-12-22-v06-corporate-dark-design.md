@@ -227,3 +227,20 @@ Tommy chose mockup A: an adult *cartoon* in the spirit of Disgaea and Hazbin Hot
   - during a raid, knocked-out monsters are shown greyed and can't be picked;
   - rows show portrait, name, type, level and a power number, sorted by power;
   - a "Fill with best available" button fills the post's free slots with the strongest available monsters.
+
+## 15. Auto-merge (Tommy, 2026-12-22) and the v0.7 follow-up
+- **v0.6:** Gear tab gets **Auto-merge**: one tap merges every eligible 3-of-a-kind (same item and rarity, unlocked, not worn), repeatedly, highest rarity first, respecting the Absurd rank gate. It shows a summary ("4 merges: …").
+- **Deferred to v0.7 "Forge & Treasury"** (its own design, with Tommy):
+  - a deeper Blacksmith in the Capybara Go / Rogue Legend mould: upgrade, merge, reforge, salvage, sets (with ChatGPT's PR #10 proposal);
+  - **bones**, earned automatically from every board action;
+  - **gems**, a rare resource that buys gear chests.
+
+## 16. Supervisor levels and manager souls (Tommy, 2026-12-22: gold is slow; managers should collect souls)
+- **Managers level up:**
+  - **Level up** on a managed dungeon costs gold: `managerCost(n) × 0.5 × 1.32^(level − 1)`;
+  - income multiplier = `(1 + 0.25 × (level − 1)) × 2^floor(level / 10)` *(Claude call; AdVenture Capitalist milestones)*;
+  - shown as "Lv N supervisor" with the next level's income.
+- **Souls:**
+  - managers earn `3 × 1.25^(n − 1)` souls per hour, times the same level multiplier (up from 0.6/h);
+  - the Collect button always shows both gold and souls.
+- The pacing simulator buys supervisor levels when they pay back within ~2 hours of income, and the pacing bands are re-checked.

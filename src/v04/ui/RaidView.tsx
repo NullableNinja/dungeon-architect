@@ -52,7 +52,7 @@ export function bestBranch(company: CompanyState, r: RaidState): number {
   return options.reduce((best, o) => (score(o) > score(best) ? o : best), options[0] ?? 0);
 }
 
-export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void; autopilot: Autopilot; onAutopilot: (a: Autopilot) => void }) {
+export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot, onHQ = () => {} }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void; autopilot: Autopilot; onAutopilot: (a: Autopilot) => void; onHQ?: () => void }) {
   const r = company.raid!;
   const d = dungeonOf(company, r.dungeon);
   const layout = layoutOf(d);
@@ -138,6 +138,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot 
   const here = d.tiles[shown];
 
   return <div className="v5-raid">
+    <div className="v6-raid-top"><button type="button" className="v4-secondary v6-hq" onClick={onHQ}>‹ HQ</button><span className="v6-label">{r.info.champion ? 'Champion raid' : r.replay ? 'Replay raid' : `Raid ${r.raidNo}`} · Dungeon {r.dungeon}</span><span className="v6-raid-wallet"><UiIcon name="gold" />{abbreviate(company.gold)} <UiIcon name="soul" />{abbreviate(company.souls)}</span></div>
     <PartyPanel r={r} />
     <AlarmMeter r={r} gates={gates} />
     <div className="v5-board-wrap">

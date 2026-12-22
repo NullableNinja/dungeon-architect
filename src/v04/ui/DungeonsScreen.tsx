@@ -20,9 +20,9 @@ import { StaffCameo } from './StaffCameo';
 const GATE_NAME: Record<BossGate, string> = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart (final boss)' };
 const name = (d: DungeonState) => dungeonName(d.n, themeText(d.theme).name);
 
-export function DungeonsScreen({ company, act, speed, onSpeed, autopilot = 'off', onAutopilot = () => {} }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void; autopilot?: Autopilot; onAutopilot?: (a: Autopilot) => void }) {
+export function DungeonsScreen({ company, act, speed, onSpeed, autopilot = 'off', onAutopilot = () => {}, showRaid = true, onRaidOpen = () => {} }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void; autopilot?: Autopilot; onAutopilot?: (a: Autopilot) => void; showRaid?: boolean; onRaidOpen?: (open: boolean) => void }) {
   const [view, setView] = useState<{ kind: 'map' } | { kind: 'stations' | 'build'; n: number }>({ kind: 'map' });
-  if (company.raid) return <RaidView company={company} act={act} speed={speed} onSpeed={onSpeed} autopilot={autopilot} onAutopilot={onAutopilot} />;
+  if (company.raid && showRaid) return <RaidView company={company} act={act} speed={speed} onSpeed={onSpeed} autopilot={autopilot} onAutopilot={onAutopilot} onHQ={() => onRaidOpen(false)} />;
   if (company.lastOutcome) return <Outcome company={company} act={act} autopilot={autopilot} onAutopilot={onAutopilot} openStations={n => { act(dismissOutcome); setView({ kind: 'stations', n }); }} />;
   if (view.kind === 'stations') return <Stations company={company} act={act} n={view.n} onBack={() => setView({ kind: 'map' })} />;
   if (view.kind === 'build') return <Build company={company} act={act} n={view.n} onBack={() => setView({ kind: 'map' })} />;
