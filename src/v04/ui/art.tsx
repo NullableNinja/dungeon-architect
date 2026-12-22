@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import type React from 'react';
 import { AtlasArt, actorPoseArt, type ArtRef } from '../../V03Art';
 import { gearDef } from '../engine/content';
 import type { Rarity } from '../engine/types';
@@ -38,6 +39,13 @@ export function GearIcon({ defId, rarity, className = '' }: { defId: string; rar
   return <span className={`v4-gear-icon rarity-${rarity} ${className}`}>
     {url ? <img src={url} alt="" aria-hidden="true" draggable={false} /> : <AtlasArt sheet="gear" index={hash} />}
   </span>;
+}
+
+/** Building scene banner (tavern/blacksmith/company); renders nothing until ChatGPT's background exists. */
+export function SceneBanner({ id, children }: { id: string; children?: React.ReactNode }) {
+  const url = fileUrl('backgrounds', id);
+  if (!url) return null;
+  return <div className="v4-scene-banner"><img src={url} alt="" aria-hidden="true" draggable={false} />{children}</div>;
 }
 
 export function Background({ id }: { id: string }) {

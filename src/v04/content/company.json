@@ -1,0 +1,109 @@
+{
+  "ranks": [
+    {
+      "rank": 1,
+      "title": "Dungeon Intern",
+      "description": "Three crew slots. Welcome to the basement of the corporate ladder.",
+      "promotionSpeech": "Your onboarding is complete. Please sign here, here, and anywhere the paper is not on fire."
+    },
+    {
+      "rank": 2,
+      "title": "Shift Supervisor",
+      "description": "A fourth crew slot and soul-based fine-tuning.",
+      "promotionSpeech": "You have proven capable of supervising things that bite. Here is another chair and a metaphysical budget."
+    },
+    {
+      "rank": 3,
+      "title": "Manager",
+      "description": "The Blacksmith opens for gear improvement and merging.",
+      "promotionSpeech": "Congratulations, Manager. You may now submit purchase orders directly to the forge. Wear goggles."
+    },
+    {
+      "rank": 4,
+      "title": "Senior Manager",
+      "description": "Offline earnings become available when the system is ready.",
+      "promotionSpeech": "We recognize the importance of doing business even when you are not looking at it."
+    },
+    {
+      "rank": 5,
+      "title": "Dungeon Director",
+      "description": "A fifth crew slot and access to rare recruits.",
+      "promotionSpeech": "We are increasing your headcount. Some of the new heads have extra eyes."
+    },
+    {
+      "rank": 6,
+      "title": "Regional Director",
+      "description": "Business expansion is planned for a later update.",
+      "promotionSpeech": "Territories await. Until then, enjoy the enlarged nameplate and the existing territories."
+    },
+    {
+      "rank": 7,
+      "title": "Vice President",
+      "description": "Board excursions are planned for a later update.",
+      "promotionSpeech": "The board would like to see you. The other board. We will clarify this during a future expansion."
+    },
+    {
+      "rank": 8,
+      "title": "Senior VP",
+      "description": "Prestige is planned for a later update.",
+      "promotionSpeech": "You are approaching the point where the ladder loops back on itself. The paperwork is not ready yet."
+    },
+    {
+      "rank": 9,
+      "title": "Dark Division Chief",
+      "description": "A higher ceiling for company and crew growth.",
+      "promotionSpeech": "The division has voted unanimously to become more dreadful. You may begin immediately."
+    },
+    {
+      "rank": 10,
+      "title": "Chief Dungeon Officer",
+      "description": "Bigger numbers and more opportunities to outfit your crew.",
+      "promotionSpeech": "Your credentials now include an entire wing of the building. Please avoid the wing with the leak."
+    },
+    {
+      "rank": 11,
+      "title": "Arch-Executive",
+      "description": "Keep climbing. The vault is running out of shelf space.",
+      "promotionSpeech": "We have replaced the ordinary executive desk with a minor throne. Please do not expense a major throne."
+    },
+    {
+      "rank": 12,
+      "title": "Chief Overlord Deluxe",
+      "description": "The top title. The floors, challenges and bigger numbers keep coming.",
+      "promotionSpeech": "All hail the Chief Overlord Deluxe! Your ceremonial crown has been approved. The ladder remains operational."
+    }
+  ],
+  "attributes": [
+    {
+      "id": "might",
+      "name": "Might",
+      "description": "Raises attack and critical damage: a stronger argument, delivered more firmly."
+    },
+    {
+      "id": "grit",
+      "name": "Grit",
+      "description": "Raises HP and defense: built to survive both meetings and monsters."
+    },
+    {
+      "id": "hustle",
+      "name": "Hustle",
+      "description": "Raises speed and dodge: clock in, move fast, stay out of trouble."
+    },
+    {
+      "id": "luck",
+      "name": "Luck",
+      "description": "Raises critical chance and gold find: the budget smiles upon you."
+    },
+    {
+      "id": "sorcery",
+      "name": "Sorcery",
+      "description": "Raises magic and resistance: arcane training with suspiciously good benefits."
+    }
+  ],
+  "buildings": {
+    "tavern": "Find your next employee among the regulars. Experience optional; willingness to enter a dungeon required.",
+    "blacksmith": "Improve gear levels and merge three matching pieces into a higher rarity. Mind the sparks.",
+    "company": "Invest in company attributes, check the corporate ladder and prepare your crew for deeper floors.",
+    "blacksmithLocked": "Opens at Manager (Rank 3). Until then, please do not touch the furnace."
+  }
+}

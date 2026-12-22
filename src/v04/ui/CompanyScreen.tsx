@@ -5,7 +5,7 @@ import { attributeCost, canPromote, promotionFloor, rankCap, soulCost } from '..
 import { SOUL_EFFECT, UNLOCKS, MAX_RANK } from '../engine/data';
 import { abbreviate } from '../engine/format';
 import { CORES, SUBS, type CoreId } from '../engine/types';
-import { RankBadge, UiIcon } from './art';
+import { RankBadge, SceneBanner, UiIcon } from './art';
 import { coreText, STAT_NAMES } from './describe';
 import type { Act } from './FloorScreen';
 
@@ -25,6 +25,7 @@ export function CompanyScreen({ company, act }: { company: CompanyState; act: Ac
   const review = promotionFloor(company.rank);
   const ready = canPromote(company.attributes, company.rank) && company.floor.bestCleared >= review && company.rank < MAX_RANK;
   return <div className="v4-screen v4-company">
+    <SceneBanner id="bg_company" />
     <section className="v4-rank-card">
       <RankBadge rank={company.rank} />
       <div className="v4-rank-copy">

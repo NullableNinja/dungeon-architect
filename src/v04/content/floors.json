@@ -1,0 +1,59 @@
+{
+  "themes": [
+    {
+      "id": "basement",
+      "name": "The Lower Basement",
+      "description": "The pipes complain, the crates wobble and the damp has its own department."
+    },
+    {
+      "id": "crypt",
+      "name": "Records & Remains",
+      "description": "The candlelit archive keeps its staff and its files indefinitely."
+    },
+    {
+      "id": "vault",
+      "name": "The Fiscal Abyss",
+      "description": "A lavish vault where even the velvet ropes seem to charge a fee."
+    }
+  ],
+  "tavern": {
+    "boardTitle": "Now Hiring: Monster Crew",
+    "postings": [
+      "Goblin wanted. Club experience preferred, but not required.",
+      "Slime opening. Flexible hours, flexible everything.",
+      "Arcane consultant. Must know how to mute the spirit realm.",
+      "Clerk needed. Prior life experience entirely optional.",
+      "Accountant wanted. Please refrain from eating the interview.",
+      "Marketing role. Small wings, huge ambitions.",
+      "Security role. Must be able to stand near a door.",
+      "HR specialist. Ability to web multiple tasks a plus."
+    ],
+    "barkeepLines": [
+      "Mind the floorboards. They are still technically employees.",
+      "That one owes me a mug. Actually, that one IS a mug.",
+      "Good help is hard to find. Strange help is everywhere.",
+      "Buy a round later. Hire a crew now.",
+      "Most applicants have references. Some have witnesses.",
+      "A solid crew beats an impressive business card.",
+      "The hiring board is enchanted. It still loses notes.",
+      "I serve all kinds here, provided they do not eat the bar."
+    ]
+  },
+  "loading": [
+    "Your crew is preparing a strongly worded battle plan.",
+    "The dungeon has not passed inspection. It has passed something.",
+    "Company attributes strengthen your crew across runs.",
+    "Between waves, pick an upgrade that suits your current crew.",
+    "A monster with good gear is still a monster. A better one.",
+    "Three matching gear pieces can merge at the Blacksmith.",
+    "The Blacksmith opens at Manager. The heat is already on.",
+    "Deep floors bring stronger adventurers. They also bring more paperwork.",
+    "The tavern accepts resumes and surprisingly small handwritten shrieks.",
+    "No actual stairs were harmed in the making of this floor.",
+    "The clerk requests that you file casualties in alphabetical order.",
+    "Luck improves critical chance and gold find. Try not to spend it all in one place.",
+    "Your batch of internal memos is currently being eaten.",
+    "We are not understaffed. We are extremely efficient.",
+    "The company encourages breaks. Especially between runs."
+  ]
+}

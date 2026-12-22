@@ -597,3 +597,31 @@ Each commit must include at least one new change marker. Include date/time with 
 - Published gh-pages 3338e28 (source 38794c2, tree a0d6235) replacing hero-route candidate.2 (01d2844, kept in history). Live URL served index-BfbtUAXv.js within ~1 minute.
 - Evidence: Live Chromium 390x844: 10 scripted shifts in 60 s with skip, no page errors; reload mid-battle restored the identical battle (same fighters, no re-roll); card pick and Company screens render. Known placeholder issue: a few borrowed v0.3 sprite cells (e.g. rogue) have square backgrounds until ChatGPT art lands. [Work log](worklogs/claude/20261222-claude-v04-live-001.md).
 - Next: Final whole-branch review; ChatGPT content/art integration; Tommy phone playtest.
+
+<!-- change: 20261222-codex-v04-content-001 -->
+### 20261222-codex-v04-content-001 — v0.4 Monster Crew text catalogs (DEC-037)
+- Date: 2026-12-21 (America/Chicago); actor: Codex / ChatGPT; task: DEC-037 content/art, branch `codex/v04-content-art`; base Claude design commit b410651e7543179b8d8afb3471b598720febdc44.
+- [x] Six JSON catalogs authored: 8 monsters, 8 classes, 12 personalities, 60 first names, 3 champions, 60 gear pieces with ordered icon cells, 36 cards (24 common/9 rare/3 epic), 12 company ranks, 5 attributes, 3 themes, tavern and loading copy. Card percentages are provisional contract-compliant data for Claude to tune; no engine or economy changed.
+- Evidence: local Python JSON contract checks passed (exact field sets, IDs, counts, uniqueness, string lengths, enum membership, champion class mapping, ordered gear cells and card value ranges). [Work log](worklogs/codex/20261222-codex-v04-content-001.md).
+- [ ] Original art generation and visual QA in progress; later commit on this branch. Claude may integrate text independently; native UI, simulation balance, Pages and Tommy playtest remain Claude/Tommy-owned.
+
+<!-- change: 20261222-codex-v04-art-001 -->
+### 20261222-codex-v04-art-001 — v0.4 Monster Crew art: crew and six environments (DEC-037)
+- Date: 2026-12-21 (America/Chicago); actor: Codex / ChatGPT; task: DEC-037 art, branch `codex/v04-content-art`.
+- [x] Eight crew sprites and six scene backgrounds delivered. Original papercraft art, WebP quality 90 (explicitly permitted by handoff); stable ID stems. Crew source sprites normalized to 1024×1024 and approximately 70% visible height / 88% baseline; transparent. Battle landscapes 1536×1024, building portraits 1024×1536, opaque.
+- Evidence: visual contact-sheet review of all 14 completed assets, source dimensions/alpha checked, sprites face right, source-to-blob hashes verified. [Work log](worklogs/codex/20261222-codex-v04-art-001.md). [Art notes](art-source/v04/NOTES.md).
+- [ ] Remaining 11 adventurer/champion sprites and 5 icon sheets undergoing restyle and format/grid QA. Claude owns runtime slicing, event animation and integration; no deployment or playtest acceptance claimed.
+
+<!-- change: 20261222-codex-v04-art-002 -->
+### 20261222-codex-v04-art-002 — v0.4 Monster Crew art completion and content contract audit (DEC-037)
+- Date: 2026-12-21 (America/Chicago); actor: Codex / ChatGPT; task: DEC-037 text/art, branch `codex/v04-content-art`.
+- [x] Eleven left-facing original adventurer/champion sprites and all five transparent icon sheets delivered; together with prior checkpoint, 30 unique source images and all six content catalogs are present. Rejected realistic initial adventurer/icon drafts and regenerated to match angular papercraft crew. Source sprites mechanically normalized; grid objects recentered without changing row-major identity; blank cells exactly transparent. WebP q90, not PNG, as expressly permitted.
+- Evidence: local Python contracts passed; Claude's current real content loader copied from `98b808629a1b16e7cdb592ac9232b0e141e69d13` selected all 6 ChatGPT catalogs (Vitest 6/6, isolated QA). Art audit passed: 19 transparent square sprites at ~70% visible height and ~88% baseline; 6 opaque scenes; five exact 256px grids with 88 used and 16 completely blank cells, minimum visible per-cell padding 30px. Visual review and matching gear ordering passed; source art notes disclose limitations. [Art notes](art-source/v04/NOTES.md) · [Work log](worklogs/codex/20261222-codex-v04-art-002.md).
+- [ ] Claude to reconcile both append-only ledger histories, merge/review PR #6, validate/tune merged game, slice/wire assets, animate and publish; Tommy to approve aesthetic, physical mobile experience and gameplay. No playtest acceptance, release, balance or future-feature implementation claimed.
+
+<!-- change: 20261222-claude-v04-integrate-art-001 -->
+### 20261222-claude-v04-integrate-art-001 — integrate ChatGPT's v0.4 content and art
+- Date: 2026-12-22 (America/Chicago); actor: Claude. Merged `origin/codex/v04-content-art` (38d835b; ChatGPT/Codex entries 20261222-codex-v04-content-001, -art-001, -art-002 kept) into the v0.4 build. Ledger conflict resolved by keeping both agents' entries.
+- All six JSON catalogs validate and load instead of placeholders (new tests/v04-content-delivery.test.ts). tools/process-v04-art.py converts the 30 source images into 113 runtime WebPs in src/v04/art (characters 384 px, battle backgrounds 960x640, building backgrounds 640x960, icon sheets sliced into 88 cells at 128 px; 1.8 MB total).
+- UI: building scene banners (tavern, blacksmith, company); larger battle arena and fighters for the new art; only v0.3 placeholder sprites are mirrored (ChatGPT adventurers already face left).
+- Evidence: tsc clean; npm test 26 files / 268 tests (incl. the economy pacing test with ChatGPT's card values); build OK; browser 390x844 with the real art: no page errors. [Work log](worklogs/claude/20261222-claude-v04-integrate-art-001.md).

@@ -6,7 +6,7 @@ import { gearLevelCost, gearStats } from '../engine/economy';
 import { GEAR_MAX_LEVEL, RARITIES, UNLOCKS } from '../engine/data';
 import { abbreviate } from '../engine/format';
 import type { ItemInstance, SubId } from '../engine/types';
-import { GearIcon, UiIcon } from './art';
+import { GearIcon, SceneBanner, UiIcon } from './art';
 import { STAT_SHORT } from './describe';
 import type { Act } from './FloorScreen';
 
@@ -28,6 +28,7 @@ function levelUpMany(c: CompanyState, uid: string, times: number): CompanyState 
 export function BlacksmithScreen({ company, act }: { company: CompanyState; act: Act }) {
   const [selected, setSelected] = useState<string | null>(null);
   if (company.rank < UNLOCKS.blacksmith) return <div className="v4-screen v4-smith-locked">
+    <SceneBanner id="bg_blacksmith" />
     <div className="v4-locked-card"><UiIcon name="blacksmith" className="big" />
       <h2>The Blacksmith</h2><p>{CONTENT.company.buildings.blacksmithLocked}</p>
       <p><UiIcon name="lock" /> Opens at {rankTitle(UNLOCKS.blacksmith)} (rank {UNLOCKS.blacksmith}). Loot you collect is safe in storage — equip it from the Crew tab.</p>
@@ -39,6 +40,7 @@ export function BlacksmithScreen({ company, act }: { company: CompanyState; act:
   const cost = item ? gearLevelCost(item.level, item.rarity) : 0;
   const mergeReady = item ? mergeCandidates(company, item.uid).length >= 2 && item.rarity !== 'absurd' : false;
   return <div className="v4-screen v4-smith">
+    <SceneBanner id="bg_blacksmith" />
     <p className="v4-muted">{CONTENT.company.buildings.blacksmith} Merge three of the same item and rarity into the next rarity.</p>
     {item && def && <section className={`v4-item-detail rarity-${item.rarity}`}>
       <GearIcon defId={item.defId} rarity={item.rarity} className="big" />

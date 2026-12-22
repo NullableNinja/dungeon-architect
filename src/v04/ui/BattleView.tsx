@@ -9,7 +9,7 @@ interface Float { key: string; unit: number; text: string; kind: 'damage' | 'cri
 
 /** Fixed fighter slot (percent of the arena): crew on the left, adventurers on the right, never moving. */
 function slotPosition(side: 'crew' | 'enemy', index: number, count: number): CSSProperties {
-  const top = count <= 1 ? 30 : 6 + (index * 56) / (count - 1);
+  const top = count <= 1 ? 28 : 3 + (index * 54) / (count - 1);
   const inset = 4 + (index % 2) * 11;
   return side === 'crew' ? { top: `${top}%`, left: `${inset}%`, zIndex: 10 + index } : { top: `${top}%`, right: `${inset}%`, zIndex: 10 + index };
 }

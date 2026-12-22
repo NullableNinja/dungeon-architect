@@ -1,0 +1,379 @@
+[
+  {
+    "id": "mandatory_fun_day",
+    "name": "Mandatory Fun Day",
+    "flavor": "Team spirit has been weaponized.",
+    "rarity": "common",
+    "effect": {
+      "type": "stat_pct",
+      "stat": "atk",
+      "value": 10
+    }
+  },
+  {
+    "id": "ergonomic_workshop",
+    "name": "Ergonomic Workshop",
+    "flavor": "Bend at the knees. Block at the elbows.",
+    "rarity": "common",
+    "effect": {
+      "type": "stat_pct",
+      "stat": "def",
+      "value": 10
+    }
+  },
+  {
+    "id": "free_pizza_friday",
+    "name": "Free Pizza Friday",
+    "flavor": "Morale is round, cheesy and tax deductible.",
+    "rarity": "common",
+    "effect": {
+      "type": "heal_after_wave",
+      "value": 15
+    }
+  },
+  {
+    "id": "office_snack_stash",
+    "name": "Office Snack Stash",
+    "flavor": "Collective health, individual crumbs.",
+    "rarity": "common",
+    "effect": {
+      "type": "stat_pct",
+      "stat": "hp",
+      "value": 10
+    }
+  },
+  {
+    "id": "wizard_cpd",
+    "name": "Wizard Training",
+    "flavor": "Mandatory continuing magical education.",
+    "rarity": "common",
+    "effect": {
+      "type": "stat_pct",
+      "stat": "mag",
+      "value": 10
+    }
+  },
+  {
+    "id": "spellcheck",
+    "name": "Spellcheck",
+    "flavor": "Fewer errors, fewer curses.",
+    "rarity": "common",
+    "effect": {
+      "type": "stat_pct",
+      "stat": "res",
+      "value": 10
+    }
+  },
+  {
+    "id": "espresso_policy",
+    "name": "Espresso Policy",
+    "flavor": "The break room is a strategic resource.",
+    "rarity": "common",
+    "effect": {
+      "type": "stat_pct",
+      "stat": "spd",
+      "value": 10
+    }
+  },
+  {
+    "id": "peer_review",
+    "name": "Peer Review",
+    "flavor": "Your coworkers identified a weak point.",
+    "rarity": "common",
+    "effect": {
+      "type": "stat_pct",
+      "stat": "crit",
+      "value": 8
+    }
+  },
+  {
+    "id": "constructive_feedback",
+    "name": "Constructive Feedback",
+    "flavor": "The feedback lands particularly hard.",
+    "rarity": "common",
+    "effect": {
+      "type": "stat_pct",
+      "stat": "critdmg",
+      "value": 10
+    }
+  },
+  {
+    "id": "flexible_hours",
+    "name": "Flexible Hours",
+    "flavor": "Be elsewhere when the blade arrives.",
+    "rarity": "common",
+    "effect": {
+      "type": "stat_pct",
+      "stat": "dodge",
+      "value": 8
+    }
+  },
+  {
+    "id": "hazard_pay",
+    "name": "Hazard Pay",
+    "flavor": "The danger is included in the compensation package.",
+    "rarity": "common",
+    "effect": {
+      "type": "gold_pct",
+      "value": 15
+    }
+  },
+  {
+    "id": "soul_survey",
+    "name": "Soul Survey",
+    "flavor": "Please rate your afterlife experience.",
+    "rarity": "common",
+    "effect": {
+      "type": "souls_pct",
+      "value": 15
+    }
+  },
+  {
+    "id": "team_building",
+    "name": "Team Building",
+    "flavor": "Turns out the second swing is a trust exercise.",
+    "rarity": "common",
+    "effect": {
+      "type": "double_strike_chance",
+      "value": 8
+    }
+  },
+  {
+    "id": "safety_briefing",
+    "name": "Safety Briefing",
+    "flavor": "The vest is surprisingly enchanted.",
+    "rarity": "common",
+    "effect": {
+      "type": "shield_start",
+      "value": 12
+    }
+  },
+  {
+    "id": "office_thistles",
+    "name": "Office Thistles",
+    "flavor": "The plants have learned to enforce boundaries.",
+    "rarity": "common",
+    "effect": {
+      "type": "thorns",
+      "value": 12
+    }
+  },
+  {
+    "id": "blood_donation",
+    "name": "Blood Donation",
+    "flavor": "The benefit is unusually immediate.",
+    "rarity": "common",
+    "effect": {
+      "type": "lifesteal",
+      "value": 5
+    }
+  },
+  {
+    "id": "early_checkout",
+    "name": "Early Checkout",
+    "flavor": "Terminally unproductive targets can go home early.",
+    "rarity": "common",
+    "effect": {
+      "type": "execute_below",
+      "value": 8
+    }
+  },
+  {
+    "id": "heavy_lifting",
+    "name": "Heavy Lifting",
+    "flavor": "Remember: equipment does not lift itself.",
+    "rarity": "common",
+    "effect": {
+      "type": "stat_pct",
+      "stat": "atk",
+      "value": 8
+    }
+  },
+  {
+    "id": "padded_chairs",
+    "name": "Padded Chairs",
+    "flavor": "Back support, front protection.",
+    "rarity": "common",
+    "effect": {
+      "type": "stat_pct",
+      "stat": "def",
+      "value": 8
+    }
+  },
+  {
+    "id": "group_insurance",
+    "name": "Group Insurance",
+    "flavor": "Additional coverage, fewer catastrophic surprises.",
+    "rarity": "common",
+    "effect": {
+      "type": "stat_pct",
+      "stat": "hp",
+      "value": 8
+    }
+  },
+  {
+    "id": "focus_time",
+    "name": "Focus Time",
+    "flavor": "Close the door. Open the grimoire.",
+    "rarity": "common",
+    "effect": {
+      "type": "stat_pct",
+      "stat": "mag",
+      "value": 8
+    }
+  },
+  {
+    "id": "quiet_quitting",
+    "name": "Quiet Quitting",
+    "flavor": "Hostile magic can take a number.",
+    "rarity": "common",
+    "effect": {
+      "type": "stat_pct",
+      "stat": "res",
+      "value": 8
+    }
+  },
+  {
+    "id": "fast_lane",
+    "name": "Fast Lane",
+    "flavor": "Stop scheduling. Start moving.",
+    "rarity": "common",
+    "effect": {
+      "type": "stat_pct",
+      "stat": "spd",
+      "value": 8
+    }
+  },
+  {
+    "id": "minor_miracle",
+    "name": "Minor Miracle",
+    "flavor": "Some paperwork has been returned from the dead.",
+    "rarity": "common",
+    "effect": {
+      "type": "revive_once",
+      "value": 20
+    }
+  },
+  {
+    "id": "annual_bonus",
+    "name": "Annual Bonus",
+    "flavor": "Leadership has located some money!",
+    "rarity": "rare",
+    "effect": {
+      "type": "gold_pct",
+      "value": 35
+    }
+  },
+  {
+    "id": "cemetery_benefits",
+    "name": "Cemetery Benefits",
+    "flavor": "Every departed soul is a satisfied stakeholder.",
+    "rarity": "rare",
+    "effect": {
+      "type": "souls_pct",
+      "value": 35
+    }
+  },
+  {
+    "id": "double_booked",
+    "name": "Double Booked",
+    "flavor": "Both appointments are with the same enemy.",
+    "rarity": "rare",
+    "effect": {
+      "type": "double_strike_chance",
+      "value": 18
+    }
+  },
+  {
+    "id": "executive_cover",
+    "name": "Executive Cover",
+    "flavor": "Nothing gets through the layers of management.",
+    "rarity": "rare",
+    "effect": {
+      "type": "shield_start",
+      "value": 28
+    }
+  },
+  {
+    "id": "escalation_path",
+    "name": "Escalation Path",
+    "flavor": "Complaints go back to their original sender.",
+    "rarity": "rare",
+    "effect": {
+      "type": "thorns",
+      "value": 28
+    }
+  },
+  {
+    "id": "vampire_wellness",
+    "name": "Vampire Wellness",
+    "flavor": "Our wellness initiative is self-funding.",
+    "rarity": "rare",
+    "effect": {
+      "type": "lifesteal",
+      "value": 15
+    }
+  },
+  {
+    "id": "termination_notice",
+    "name": "Termination Notice",
+    "flavor": "Low-health targets receive expedited offboarding.",
+    "rarity": "rare",
+    "effect": {
+      "type": "execute_below",
+      "value": 15
+    }
+  },
+  {
+    "id": "award_winning_care",
+    "name": "Award-Winning Care",
+    "flavor": "The break room now has medical privileges.",
+    "rarity": "rare",
+    "effect": {
+      "type": "heal_after_wave",
+      "value": 30
+    }
+  },
+  {
+    "id": "performance_review",
+    "name": "Performance Review",
+    "flavor": "Exceptional damage exceeds expectations.",
+    "rarity": "rare",
+    "effect": {
+      "type": "stat_pct",
+      "stat": "critdmg",
+      "value": 28
+    }
+  },
+  {
+    "id": "severance_package",
+    "name": "Severance Package",
+    "flavor": "Death is not a permanent employment status.",
+    "rarity": "epic",
+    "effect": {
+      "type": "revive_once",
+      "value": 60
+    }
+  },
+  {
+    "id": "hostile_takeover",
+    "name": "Hostile Takeover",
+    "flavor": "Synergy, but with considerably more swinging.",
+    "rarity": "epic",
+    "effect": {
+      "type": "stat_pct",
+      "stat": "atk",
+      "value": 40
+    }
+  },
+  {
+    "id": "golden_parachute",
+    "name": "Golden Parachute",
+    "flavor": "The company will survive this, financially.",
+    "rarity": "epic",
+    "effect": {
+      "type": "gold_pct",
+      "value": 50
+    }
+  }
+]
