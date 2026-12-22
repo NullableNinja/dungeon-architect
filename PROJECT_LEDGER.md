@@ -645,3 +645,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Published gh-pages e924667 (source f3c36c6) replacing v0.4.0 placeholders (3338e28). Live served index-GAzPW8on.js within ~1 minute.
 - Evidence: Live Chromium 390x844: 10 scripted shifts in 61 s, no page errors; reload mid-battle restored the identical battle; ChatGPT art and text in place. [Work log](worklogs/claude/20261222-claude-v04-live-002.md).
 - Next: Tommy phone playtest; deferred minors in 20261222-claude-v04-review-fixes-001 work log.
+
+<!-- change: 20261222-claude-v04-cleanup-001 -->
+### 20261222-claude-v04-cleanup-001 — chore: remove test screenshots committed by mistake
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- Playwright screenshots written to shots/ inside the integration worktree were swept into the integration commit by git add -A. Removed from the repo (kept in Claude's scratch space). Pages artifact unaffected (it copies only index.html, assets, docs, worklogs, scripts and root docs).
+- Evidence: git ls-files shots → 0 after this commit. [Work log](worklogs/claude/20261222-claude-v04-cleanup-001.md).
+- Next: None.
