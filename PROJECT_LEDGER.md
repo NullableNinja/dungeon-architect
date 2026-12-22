@@ -473,3 +473,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - quarter.ts: createRouteShift (company shift without a token board, run.heroRoute), incidents as cards from the 15-incident schedule (random: raid 45, event 25, upgrade 10, merchant 10, recruit 5, vault 5), doctrine card before the incident card, loot/vault as expeditions, place command (swap on occupied square; also allowed while a card is open), auto-placement after every command, routeHeroPreview. save.ts schema 7 'route-shift'; companySave accepts route quarters. Ruling: only 'place' is allowed while a card is open, to avoid invalidating offers.
 - Evidence: tsc clean; tests/route-shift.test.ts 10/10 (50 full shifts, save round-trip at every step, company save, legacy board save); full suite green. [Work log](worklogs/claude/20261222-claude-hero-route-shift-001.md).
 - Next: Plan task 4: balance pass.
+
+<!-- change: 20261222-claude-hero-route-balance-001 -->
+### 20261222-claude-hero-route-balance-001 — feat: route balance (King +4/+1, guards +1) with seeded balance test
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- ROUTE_TUNING in route.ts, applied only on hero-route shifts: King +4 ATK / +1 DEF, guards +1 ATK ('home turf'). Seeded simple-policy simulator in tests/route-balance.test.ts. Untuned baseline: 4% wins, 89% of heroes reach the King. Sweep (300 seeds): chosen values give best-placement 60% vs worst-placement 49% wins, ~20/40 core lost per win; champion wins ~38% when reached. Ruling: added the guard knob rather than touching hero threat, to keep the placement decision meaningful.
+- Evidence: tests/route-balance.test.ts: winRate 0.595, meanCoreLost 19.9, champion pass 0.62, King reached 84% (200 seeds); asserts 40-80% band. Full suite 202/202. [Work log](worklogs/claude/20261222-claude-hero-route-balance-001.md).
+- Next: Plan task 5: floor UI.

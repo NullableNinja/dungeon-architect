@@ -107,3 +107,9 @@ export function withSquares(run: RunState): RunState {
   }
   return { ...run, rooms };
 }
+
+/**
+ * Route-mode balance (DEC-036). Heroes usually skip some guards, so the King's chamber is a
+ * real last line of defense. Values tuned with tests/route-balance.test.ts; see the work log.
+ */
+export const ROUTE_TUNING = { lordAttack: 4, lordDefense: 1, guardAttack: 1 };

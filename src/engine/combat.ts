@@ -3,7 +3,7 @@ import { doctrineActive, EMPLOYEES } from './shiftPlan';
 import { battleReward, entryDamage, lordAttack, monsterStats, poisonDamage } from './modifiers';
 import { generateHero, type Hero, type RunState } from './state';
 import { createRng } from './rng';
-import { branchLabel, branchOf, chooseBranch, heroDie, routeSquares, type SquareId } from './route';
+import { ROUTE_TUNING, branchLabel, branchOf, chooseBranch, heroDie, routeSquares, type SquareId } from './route';
 
 export type BattleKind = 'regular' | 'elite' | 'champion';
 
@@ -234,7 +234,7 @@ function simulateBattle(run: RunState, inputHero: Hero, kind: BattleKind): Battl
     const currentRoom=pathById();
     if(doctrine('reinforce')&&currentRoom?.trapId&&currentRoom.occupantIds.length&&!roomShields.has(currentRoom.id)){roomShields.add(currentRoom.id);emit('status','Doctrine: Emergency Ordinance blocks the first hostile strike in this room.',{sourceId:currentRoom.id,targetId:hero.id});return;}
     const name = targetId === CONTENT.lord.id ? CONTENT.lord.name : roster.get(targetId)!.name;
-    const defense = targetId === CONTENT.lord.id ? CONTENT.lord.defense : roster.get(targetId)!.defense;
+    const defense = targetId === CONTENT.lord.id ? CONTENT.lord.defense + (run.heroRoute ? ROUTE_TUNING.lordDefense : 0) : roster.get(targetId)!.defense;
     let attack = hero.attack;
     const modifiers: string[] = [];
     if (heroClass.lowHealthAttackBonus !== undefined && heroClass.lowHealthThreshold !== undefined
@@ -271,6 +271,7 @@ function simulateBattle(run: RunState, inputHero: Hero, kind: BattleKind): Battl
     let attack = member.attack + supportBonus;
     const modifiers: string[] = [];
     if (supportBonus > 0) modifiers.push(`Blacksmith +${supportBonus} ATK`);
+    if (run.heroRoute && ROUTE_TUNING.guardAttack) { attack += ROUTE_TUNING.guardAttack; modifiers.push(`home turf +${ROUTE_TUNING.guardAttack} ATK`); }
     const firstAttack = !monsterAttackUsed.has(memberId);
     if (firstAttack && personality.id === 'GREEDY' && member.firstAttackBonusVsGreedy) {
       attack += member.firstAttackBonusVsGreedy;
@@ -427,7 +428,7 @@ function simulateBattle(run: RunState, inputHero: Hero, kind: BattleKind): Battl
   if (!outcome) {
     enterRoom(CONTENT.lord.id, CONTENT.lord.name + "'s chamber");
     for (let rounds = 0; rounds < CONTENT.rules.maxRoundsPerRoom && coreHp > 0 && heroHp > 0; rounds += 1) {
-      const amount = Math.max(1, lordAttack(run) - hero.defense);
+      const amount = Math.max(1, lordAttack(run) + (run.heroRoute ? ROUTE_TUNING.lordAttack : 0) - hero.defense);
       emit('attack', `${CONTENT.lord.name} attacks ${hero.name}.`, { sourceId: CONTENT.lord.id, targetId: hero.id, amount });
       hurtHero(amount, CONTENT.lord.id, 'normal attack');
       if (heroHp > 0) heroTurn(CONTENT.lord.id);
