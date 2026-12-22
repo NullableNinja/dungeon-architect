@@ -41,6 +41,71 @@
       "frameWidth": 1536,
       "frameHeight": 1024,
       "entryCount": 1
+    },
+    {
+      "id": "stage_weapon",
+      "file": "audit/stage_weapon.webp",
+      "batch": 3,
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1
+    },
+    {
+      "id": "stage_armor",
+      "file": "audit/stage_armor.webp",
+      "batch": 3,
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1
+    },
+    {
+      "id": "stage_trinket",
+      "file": "audit/stage_trinket.webp",
+      "batch": 3,
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1
+    },
+    {
+      "id": "stage_absurd",
+      "file": "audit/stage_absurd.webp",
+      "batch": 3,
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1024,
+      "entryCount": 1
+    },
+    {
+      "id": "stamp_audited",
+      "file": "audit/stamp_audited.webp",
+      "batch": 3,
+      "width": 1024,
+      "height": 512,
+      "mode": "RGBA",
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1024,
+      "frameHeight": 512,
+      "entryCount": 1
     }
   ],
   "entries": [
@@ -253,6 +318,90 @@
           "y": 0,
           "width": 1536,
           "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "audit_weapon",
+      "sheetId": "stage_weapon",
+      "tier": "approved-upcoming",
+      "kind": "stage",
+      "slot": "weapon",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "audit_armor",
+      "sheetId": "stage_armor",
+      "tier": "approved-upcoming",
+      "kind": "stage",
+      "slot": "armor",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "audit_trinket",
+      "sheetId": "stage_trinket",
+      "tier": "approved-upcoming",
+      "kind": "stage",
+      "slot": "trinket",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "audit_absurd",
+      "sheetId": "stage_absurd",
+      "tier": "approved-upcoming",
+      "kind": "stage",
+      "rarity": "absurd",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1536,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "stamp_audited",
+      "sheetId": "stamp_audited",
+      "tier": "approved-upcoming",
+      "kind": "stamp",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 512
         }
       ]
     }

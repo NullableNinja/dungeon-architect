@@ -25,3 +25,7 @@
 | 12–15 | | Empty |
 
 The investor atlas alternates idle then action. [The manifest](manifest.json) has the source rectangles and framing. The investor and ceremony copy lives in [buyout.json](../../src/v04/content/buyout.json). Run `python3 art-source/company-library/validate.py` from the repository root with Pillow installed.
+
+## Item Audits (v0.7 D2)
+
+[Four stages and a cleared-floor stamp](audit/README.md) · [Audit copy](../../src/v04/content/audit.json)

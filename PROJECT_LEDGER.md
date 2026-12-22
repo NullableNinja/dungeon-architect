@@ -1247,3 +1247,20 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261222-codex-pr21-ledger-order-001 — reconcile ledger for ordered art review
 - Date: 2026-12-22 (America/Chicago). PR #21 on `codex/v07-company-buyout`. Integrated its review predecessor `codex/v07-company-directors` at `ad94d6d1f69e` and retained both ledger histories.
 - Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr21-ledger-order-001.md).
+
+<!-- change: 20261222-codex-v07-company-audit-001 -->
+### 20261222-codex-v07-company-audit-001 — art and copy: Item Audit environments
+- Date: 2026-12-22 (America/Chicago). Codex source artwork and coordination. Branch `codex/v07-company-audit`; v0.7 D2, stacked after the company-library buyout delivery.
+- Four Item Audit stage illustrations and a gold transparent AUDITED stamp (1,558,368 bytes), plus a floor title and event catalogue. [Gallery](art-source/company-library/audit/README.md).
+- Evidence: `PASS: 8 company WebPs, 6 investor IDs and 12 poses, 4 Audit stages, 1 stamp, both text catalogues.` Source layouts reviewed with about 35–45% clear floor across the four stages. [Work log](worklogs/codex/20261222-codex-v07-company-audit-001.md).
+- Claude owns the renderer stage URL, copy loading and actor placement checks. Absurd rarity selects its dedicated stage for any slot.
+
+<!-- change: 20261222-codex-v07-audit-sync-001 -->
+### 20261222-codex-v07-audit-sync-001 — reconcile source delivery with its review base
+- Date: 2026-12-22 (America/Chicago). Codex integration. Merged `codex/v07-company-buyout` at `553bf36` into `codex/v07-company-audit` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-v07-audit-sync-001.md).
+
+<!-- change: 20261222-codex-pr23-ledger-order-001 -->
+### 20261222-codex-pr23-ledger-order-001 — reconcile ledger for ordered art review
+- Date: 2026-12-22 (America/Chicago). PR #23 on `codex/v07-company-audit`. Integrated its review predecessor `codex/v07-company-buyout` at `0654a1ccd3ad` and retained both ledger histories.
+- Source validator and staged ledger guard passed. [Work log](worklogs/codex/20261222-codex-pr23-ledger-order-001.md).
