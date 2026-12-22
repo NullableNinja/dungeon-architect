@@ -445,3 +445,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-22 (America/Chicago); actor: Claude. Merged `origin/codex/p00-board-playtest` 42695fb (PR #5 stack) into `claude/focused-ptolemy-0g8hln` as the base for the hero-route board. Ledger auto-merged with both histories kept. No source changes in this commit.
 - Tommy chose the hero-route board (DEC-036) and delegated executive decisions to Claude until the prototype is online.
 - Evidence: `npm ci`, `npm run build` exit 0, `npm test` 173/173 on the merged tree. [Work log](worklogs/claude/20261222-claude-integrate-v03-001.md).
+
+<!-- change: 20261222-claude-hero-route-design-001 -->
+### 20261222-claude-hero-route-design-001 — docs: hero-route board design and implementation plan
+- Date: 2026-12-21 (America/Chicago); actor: Claude; task: HERO-ROUTE (DEC-036), branch claude/focused-ptolemy-0g8hln.
+- Design (docs/superpowers/specs/2026-12-22-hero-route-board-design.md) and plan (docs/superpowers/plans/2026-12-22-hero-route-board.md) for DEC-036. Claude calls under delegated authority are marked in the design.
+- Evidence: Docs only; no tests affected. [Work log](worklogs/claude/20261222-claude-hero-route-design-001.md).
+- Next: Implement plan tasks 1-6.
