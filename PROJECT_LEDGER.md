@@ -901,3 +901,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Design for the seven ideas Tommy approved: Directors (theme lords as Director's Chair bosses with auras and abilities, levelled with souls), Item Audits (mastery beyond 100 via auditor floors), Investor Buyout (shares, resets/keeps), Case Files album (216-look Rogues' Gallery + Special Cases, gem rewards), Daily Shift Briefing (3 counter-based objectives), Strategy Board (4×10 soul talent tree), Expansion Divisions (v0.7b). Phased 7a then 7b.
 - Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v07-design-001.md).
 - Next: Build after v0.6 ships, with parallel agents per feature.
+
+<!-- change: 20261222-claude-v07-careers-001 -->
+### 20261222-claude-v07-careers-001 — docs: add employee careers (grades, specialisations, Career Renewal) to v0.7
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy asked about ChatGPT's career proposal (PR #10). v0.7 design §12 adds career grades from level (Intern…Legend), three specialisations per monster type with passives, and optional Career Renewal (personal prestige with permanent stars, kept through buyouts); level caps rise to 25×rank+25×renewals. Resource list gains D8 (badges, promotion effect, career names).
+- Evidence: Docs only. [Work log](worklogs/claude/20261222-claude-v07-careers-001.md).
+- Next: Build in v0.7a.

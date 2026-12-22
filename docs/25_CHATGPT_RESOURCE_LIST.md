@@ -37,6 +37,7 @@ All art: dimensional layered-cardstock papercraft (the approved style), now fram
 | D4 | **Case Files album** (Monopoly GO stickers) | A case-file card frame (by rarity), album page art, and a "page complete" stamp. Card faces reuse existing portraits | Album page names and themes, card blurbs for story parties and champions |
 | D5 | **Daily Shift Briefing** | A clipboard/briefing-board vignette and objective icons (12) | ≥ 60 daily objective lines in the company voice |
 | D6 | **Strategy Board** (talent tree) | ~40 talent node icons in 4 branches (Operations, HR, Finance, R&D) and a branch-banner background | Talent names and one-line effects (the effects are Claude's mechanics; ChatGPT names and flavours them) |
+| D8 | **Employee careers** (PR #10 follow-up) | 9 career-grade badges (Intern → Legend) as gold and crimson pins; a promotion burst effect (4 frames); later a pilot of career outfit accents for 8 monsters (32 frames) | 24 specialisation names and one-line flavours (3 per monster type), grade titles, Career Renewal ceremony lines |
 | D7 | **Expansion Divisions** (new realms) | Per realm: board backdrop, battle stage, 3 boss stages and a tile-skin atlas. Start with 2 realms: Purgatory Postal Service and Hell's Kitchen | Realm descriptions, party templates, memo events |
 
 ## E. Standing rules for every ChatGPT delivery

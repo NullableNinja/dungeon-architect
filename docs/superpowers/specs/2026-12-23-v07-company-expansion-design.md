@@ -132,3 +132,43 @@
 1. **Ship the seven as one huge drop.** Rejected: too much at once to review or tune; Divisions depends on Buyout.
 2. **v0.7a (six features) then v0.7b (Divisions)** (chosen).
 3. **One feature per version.** Rejected: too slow for Tommy's momentum. The features are independent enough to build in parallel.
+
+## 12. Employee careers (from ChatGPT's PR #10 proposal; Tommy, 2026-12-22) — v0.7a
+- **Career grade** derives from a monster's level and shows as its title. Each grade adds a small permanent bonus *(Claude call: +2% all stats per grade above Intern)*.
+
+  | Level | Grade |
+  |---|---|
+  | 1 | Intern |
+  | 10 | Associate |
+  | 25 | Specialist |
+  | 50 | Senior Specialist |
+  | 75 | Lead |
+  | 100 | Principal |
+  | 250 | Distinguished |
+  | 500 | Legend |
+  | 1000+ | numbered Legendary distinctions |
+
+  Monster level caps move from `20 × rank` to `25 × rank + 25 × renewals` *(Claude call)*, so later grades are reachable.
+- **Specialisation** (`MonsterInstance.career?: string`): chosen once on reaching Associate, from 3 paths per monster type (PR #10 table). Respec costs gems.
+
+  | Type | Paths |
+  |---|---|
+  | Goblin | Enforcer (+15% crit), Safety Inspector (traps in its dungeon +10% damage), Foreman (room upgrades in its dungeon −10% cost) |
+  | Slime | Absorption Specialist (shield on start), Recycling Specialist (+bones per fight), Sanitation Lead (cleanses one status per fight) |
+  | Shaman | Arcane Auditor (ignores 20% resistance), Elemental Technician (+1 skill level in fights), Ritual Coordinator (heals the post 10% after each fight) |
+  | Skeleton | Claims Medic (heals +30%), Records Archivist (+20% XP to its post), Compliance Officer (heroes −10% attack) |
+  | Mimic | Revenue Collector (+10% raid gold), Vault Custodian (vault grabs −50%), Procurement Lead (better loot rarity) |
+  | Imp | Campaign Blaster (AoE specials), Brand Hexer (weaken on hit), PR Director (memo choices pay +50%) |
+  | Ogre | Enforcer (taunt + 20% HP), Security Specialist (+def/res), Shift Marshal (all crew +10% speed) |
+  | Spider | Toxic Relations (poison stacks), Benefits Specialist (+5% stats for the post), Recruitment Lead (hires −10%) |
+
+  Exact numbers are tuned by the simulator. Path names and flavour come from ChatGPT (resource list D8).
+- **Career Renewal** (personal prestige, optional):
+  - available at the level cap;
+  - resets the monster to level 1 and keeps name, look, personality, gear, career and loadout pin;
+  - grants **+1 Renewal star**: +10% all stats, permanent, also kept through Investor Buyouts;
+  - costs souls `round(50 × 2^stars)`.
+- **Art (incremental, per PR #10):**
+  - **now:** grade badges (9) and a promotion burst effect;
+  - **later:** career outfit accents at Lead and Principal for a pilot of 8 monsters (32 frames) before expanding.
+- **UI:** the personnel file shows grade, career and stars, and a "Choose your career path" card at Associate. A Renewal button appears at the cap, with a confirmation that it's optional and what's kept.
