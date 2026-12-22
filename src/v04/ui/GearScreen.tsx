@@ -169,7 +169,7 @@ function ClearOut({ company, act, onNotice }: { company: CompanyState; act: Act;
     <div className="g6-clear-tiers" role="radiogroup" aria-label="Rarity to clear">{CLEAR_TIERS.map(t =>
       <button type="button" key={t.rarity} role="radio" aria-checked={tier === t.rarity} className={`g6-chip rarity-${t.rarity} ${tier === t.rarity ? 'on' : ''}`} onClick={() => { setTier(t.rarity); setConfirm(null); }}>{t.label}</button>)}</div>
     {confirm
-      ? <div className="g6-clear-confirm"><p>{confirm === 'sell' ? `Sell ${items.length} items for ${abbreviate(gold)} gold?` : `Salvage ${items.length} items for ${abbreviate(bones)} bones?`} This can't be undone.</p>
+      ? <div className="g6-clear-confirm"><p>{confirm === 'sell' ? `Sell ${items.length} item${items.length === 1 ? '' : 's'} for ${abbreviate(gold)} gold?` : `Salvage ${items.length} item${items.length === 1 ? '' : 's'} for ${abbreviate(bones)} bones?`} This can't be undone.</p>
           <button type="button" className="g6-btn danger" onClick={() => run(confirm)}>Yes, {confirm} them</button>
           <button type="button" className="g6-btn" onClick={() => setConfirm(null)}>Cancel</button></div>
       : <div className="g6-clear-actions">
@@ -295,6 +295,10 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
   const [selected, setSelected] = useState<string | null>(initialItem);
   const [reveal, setReveal] = useState<{ chest: ChestId; items: ItemInstance[] } | null>(null);
   const pending = useRef<{ chest: ChestId; opened: number; before: Set<string> } | null>(null);
+  // Playtest audit: a double-tap still bought two chests (the first purchase settled between the taps), so the
+  // Treasury stays busy until the reveal is closed; a purchase that never lands releases it after a moment.
+  const busy = useRef(false);
+  const closeReveal = () => { busy.current = false; setReveal(null); };
   const worn = useMemo(() => wearers(company), [company]);
   const item = company.inventory.find(i => i.uid === selected) ?? null;
 
@@ -323,9 +327,12 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
     onNotice(`${merges.length} merge${merges.length === 1 ? '' : 's'}: ${mergeSummary(merges)}.`);
   };
   const open = (id: ChestId) => {
-    if (pending.current) return; // review M6: a double-tap must not buy two chests
-    pending.current = { chest: id, opened: company.chestsOpened ?? 0, before: new Set(company.inventory.map(i => i.uid)) };
+    if (pending.current || busy.current || reveal) return; // review M6: a double-tap must not buy two chests
+    busy.current = true;
+    const mark = { chest: id, opened: company.chestsOpened ?? 0, before: new Set(company.inventory.map(i => i.uid)) };
+    pending.current = mark;
     act(c => openChest(c, id).company, 'coin');
+    window.setTimeout(() => { if (pending.current === mark) { pending.current = null; busy.current = false; } }, 1500);
   };
   const tabs: { id: GearTab; label: string }[] = [{ id: 'inventory', label: 'Inventory' }, { id: 'forge', label: 'Forge' }, { id: 'treasury', label: 'Treasury' }];
 
@@ -354,6 +361,6 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
     <Drawer open={!!item} onClose={() => setSelected(null)} title={item ? 'Item file' : ''}>
       {item && <ItemDrawer company={company} item={item} owner={worn.get(item.uid)} act={act} onClose={() => setSelected(null)} />}
     </Drawer>
-    {reveal && <ChestReveal chest={reveal.chest} items={reveal.items} onEquip={() => { equipBest(); setReveal(null); }} onClose={() => setReveal(null)} />}
+    {reveal && <ChestReveal chest={reveal.chest} items={reveal.items} onEquip={() => { equipBest(); closeReveal(); }} onClose={closeReveal} />}
   </div>;
 }

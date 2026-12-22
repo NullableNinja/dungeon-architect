@@ -36,6 +36,10 @@ export const AUTOPILOT: { id: Autopilot; label: string; hint: string }[] = [
   { id: 'continue', label: 'Auto-continue', hint: 'Plays on by itself: rolls, forks, picks and the next raid.' },
 ];
 const autoLevel = (a: Autopilot) => ({ off: 0, roll: 1, path: 2, continue: 3 })[a];
+/** Playtest audit: under Auto-continue the Incident Report closes by itself after a short read (ms), else null. */
+export function introAutoCloseMs(autopilot: Autopilot, speed: number): number | null {
+  return autoLevel(autopilot) >= 3 ? Math.max(1500, Math.round(4000 / Math.max(1, speed))) : null;
+}
 
 type Phase = { kind: 'settled' } | { kind: 'dice'; value: number } | { kind: 'hop'; path: number[]; step: number } | { kind: 'pause' };
 const entryKey = (e: { turn: number; move?: number; kind: string } | undefined) => (e ? `${e.turn}:${e.move ?? '-'}:${e.kind}` : '');
@@ -150,6 +154,14 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     return () => window.clearTimeout(t);
   }, [level, settled, showIntro, drawerOpen, promo, takeBuild, r.stage, r.turn, r.moves, roll, goTo, speed, act, company, r]);
 
+  // Auto-continue must not stall on every new raid's Incident Report (playtest audit): open the doors after a short read.
+  const introMs = introAutoCloseMs(autopilot, speed);
+  useEffect(() => {
+    if (!showIntro || introMs === null || drawerOpen) return;
+    const t = window.setTimeout(() => setShowIntro(false), introMs);
+    return () => window.clearTimeout(t);
+  }, [showIntro, introMs, drawerOpen]);
+
   const resolve = useCallback(() => act(c => (c.raid?.stage === 'battle' ? resolveRaidBattle(c) : c), 'tap'), [act]);
   const gates = gatesFor(d);
   const nextGate = r.gatesDone < 3 ? gates[r.gatesDone]! : null;
@@ -196,7 +208,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
       </button>
       <div className="v4-speed" role="group" aria-label="Speed">{[1, 2, 4].map(v => <button key={v} type="button" aria-pressed={speed === v} onClick={() => onSpeed(v)}>{v}×</button>)}</div>
     </div>
-    {showIntro && r.turn === 0 && <PartyIntro r={r} onGo={() => { setShowIntro(false); play('card'); }} />}
+    {showIntro && r.turn === 0 && <PartyIntro r={r} auto={introMs !== null} onGo={() => { setShowIntro(false); play('card'); }} />}
     {settled && r.stage === 'battle' && r.battle && <div className="v5-overlay v5-battle-overlay">
       <header className="v5-battle-head"><b>{r.context?.kind === 'boss' ? CONTENT05.board.bosses[r.context.gate] : tileText('minion_room').name}</b><span>{r.info.name}</span></header>
       <BattleView battle={r.battle} speed={speed} onDone={resolve} theme={battleTheme(d.theme)} bossGate={r.context?.kind === 'boss' ? r.context.gate : undefined} evolved={new Set((Object.entries(r.skills) as [SkillId, number][]).filter(([, l]) => l >= SKILL_MAX_LEVEL).map(([id]) => id))} />
@@ -262,7 +274,7 @@ function AlarmMeter({ r, gates }: { r: RaidState; gates: [number, number, number
   </div>;
 }
 
-function PartyIntro({ r, onGo }: { r: RaidState; onGo: () => void }) {
+function PartyIntro({ r, onGo, auto = false }: { r: RaidState; onGo: () => void; auto?: boolean }) {
   const threat = r.info.champion ? 'Extreme' : r.heroes.length >= 4 ? 'High' : r.heroes.length >= 2 ? 'Moderate' : 'Unusual';
   return <div className="v5-overlay v5-intro" role="dialog" aria-label="Incident report: a raiding party arrives">
     <Sheet kind="report" title="Incident Report" stamp={<Stamp text={r.info.champion ? 'Priority' : 'Filed'} tone={r.info.champion ? 'void' : 'pending'} />}
@@ -276,6 +288,7 @@ function PartyIntro({ r, onGo }: { r: RaidState; onGo: () => void }) {
       </div>
       <blockquote>“{r.info.intro}”</blockquote>
     </Sheet>
+    {auto && <p className="v5-autonext">Auto-continue opens the doors in a moment.</p>}
     <button type="button" className="v4-primary v4-big" onClick={onGo}>Open the doors</button>
   </div>;
 }

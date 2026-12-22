@@ -15,7 +15,7 @@ const GATE_INDEX: Record<BossGate, number> = { mini: 0, mid: 1, final: 2 };
  * screen (manage the dungeon) and the raid (party token, reachable tiles, forks). Any tile or boss room can be made
  * tappable for management.
  */
-export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted }: {
+export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail }: {
   company: CompanyState; d: DungeonState;
   token?: { at: number; look: string; classId: ClassId; count: number; hopping?: boolean };
   reach?: Map<number, number>; forkOptions?: number[]; onChoose?: (n: number) => void;
@@ -25,6 +25,11 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
   spotlight?: number | null;
   /** v0.6.1: a tile that was just built or levelled — flips, shimmers, confetti and a stamp. */
   promoted?: { tile: number; label: string; key: number } | null;
+  /**
+   * Playtest audit: the home plan scrolls instead of following a party, with this much room (px) below the plan so its
+   * last row clears the OPEN FOR RAIDS button. Without it the lower rooms were unreachable on phones.
+   */
+  scrollTail?: number;
 }) {
   const layout = layoutOf(d);
   const viewport = useRef<HTMLDivElement>(null);
@@ -47,7 +52,8 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
   const ys = layout.chords.map(c => c.y * W).sort((a, b) => a - b);
   const bands = ys.length === 2 ? [[0.11 * W, ys[0]!], [ys[0]!, ys[1]!], [ys[1]!, H - 0.11 * W]] : [[0, H / 3], [H / 3, (2 * H) / 3], [(2 * H) / 3, H]];
   const rooms: { gate: BossGate; band: number[] }[] = [{ gate: 'final', band: bands[0]! }, { gate: 'mid', band: bands[1]! }, { gate: 'mini', band: bands[2]! }];
-  return <div className="v5-board-viewport" ref={viewport}>
+  return <div className={`v5-board-viewport ${scrollTail !== undefined ? 'v61-scroll' : ''}`} ref={viewport}>
+    {scrollTail !== undefined && <div className="v61-scroll-spacer" aria-hidden="true" style={{ height: H + scrollTail }} />}
     <div className="v5-board v5-plan" style={{ width: W, height: H, transform: `translateY(${camY}px)` } as CSSProperties}>
       {bg ? <img className="v5-plan-bg" src={bg} alt="" aria-hidden="true" draggable={false} /> : <div className="v5-plan-bg v5-plan-fallback" />}
       {rooms.map(({ gate, band }) => {
@@ -59,7 +65,7 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
           className={`v5-plan-room ${done ? 'done' : ''} ${next ? 'next' : ''} ${onBossRoom ? 'tappable' : ''}`} style={{ left: W * 0.24, width: W * 0.52, top: (band[0]! + band[1]!) / 2 - W * 0.14, height: W * 0.28 }}>
           {url && <img src={url} alt="" aria-hidden="true" draggable={false} />}
           <span><b>{CONTENT05.board.bosses[gate]}</b>
-            <small>{GATE_LABEL[gate]} · {staff.length ? '' : 'unstaffed'}{done ? ' · cleared' : next ? ' · next' : ''}</small>
+            <small>{GATE_LABEL[gate]} · {staff.length ? `${staff.length} on duty` : 'unstaffed'}{done ? ' · cleared' : next ? ' · next' : ''}</small>
             <i className="v6-room-crew">{staff.map(uid => { const m = company.monsters.find(x => x.uid === uid); return m ? <MonsterSprite key={uid} look={m.look} type={m.type} className={(monsterHp[uid] ?? 1) <= 0 ? 'down' : ''} /> : null; })}</i>
           </span>
         </Tag>;

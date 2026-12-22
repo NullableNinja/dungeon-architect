@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { hire, tavernOffers } from '../engine/actions';
 import { CONTENT, monsterText } from '../engine/content';
@@ -11,8 +12,13 @@ import { StaffCameo } from './StaffCameo';
 import { ROLE_NAMES } from './describe';
 import type { Act } from './act';
 
+/** Playtest audit: how long a hired candidate's button rests, so a double-tap can't also hire their unseen replacement. */
+export const HIRE_COOLDOWN_MS = 900;
+
 export function TavernScreen({ company, act }: { company: CompanyState; act: Act }) {
   const cost = hireCost(company.monsters.length);
+  const [hired, setHired] = useState<number | null>(null);
+  useEffect(() => { if (hired === null) return; const t = window.setTimeout(() => setHired(null), HIRE_COOLDOWN_MS); return () => window.clearTimeout(t); }, [hired]);
   const tavern = CONTENT.floors.tavern;
   const line = tavern.barkeepLines[company.tavern.refresh % tavern.barkeepLines.length];
   return <div className="v4-screen v4-tavern">
@@ -32,7 +38,7 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
             <p><b>{text.specialName}:</b> {text.specialFlavor}</p>
             <q>{text.hireLines[0]}</q>
           </div>
-          <button type="button" className="v4-buy" disabled={company.gold < cost} onClick={() => act(c => hire(c, i), 'coin')}>Hire · {cost === 0 ? 'Free' : <><UiIcon name="gold" /> {abbreviate(cost)}</>}</button>
+          <button type="button" className="v4-buy" disabled={company.gold < cost || hired === i} onClick={() => { if (hired === i) return; setHired(i); act(c => hire(c, i), 'coin'); }}>{hired === i ? 'Hired ✓' : <>Hire · {cost === 0 ? 'Free' : <><UiIcon name="gold" /> {abbreviate(cost)}</>}</>}</button>
         </article>;
       })}
     </div>

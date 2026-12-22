@@ -971,3 +971,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Version 0.6.1: Tommy's playtest fixes (clear-out sale, Crew filters/personnel file/rename/full stats, build-site spotlight and promotion, supervisor gear).
 - Evidence: Ledger guard on staged changes. [Work log](worklogs/claude/20261222-claude-v061-version-001.md).
 - Next: Clean build/test and publish.
+
+<!-- change: 20261222-claude-playtest-audit-001 -->
+### 20261222-claude-playtest-audit-001 — fix: phone playtest audit of v0.6.1 (Auto-continue intro stall, unreachable home rooms, double-tap purchases, Back from Settings)
+- Date: 2026-12-22 (America/Chicago); actor: Claude (QA playtest agent); task: V05-RAID-BOARD (DEC-038), branch worktree-agent-a92cc8393bee562cf from 1ed798b.
+- Played v0.6.1 at 360×640 and 390×844 (guided raid, all raid stages, 16 min of 4× Auto-continue, dungeon 1 → 2, every HQ tab, Back/Escape/reload, double-taps). UI-only fixes: Auto-continue opens the Incident Report by itself; home floor plan scrolls (mini-boss room and lower rooms were unreachable or under OPEN FOR RAIDS); raid action bar sticks to the bottom and 4× fits at 360; Hire and chest double-taps buy once; Back/Escape close Settings and the promotion ceremony; tabs open at the top; build sign-off sticky; picker portraits, Fill-with-best disabled state, same-name rename, raid hint, boss-room staff count, version text, plural. Findings and product decisions in docs/28_PLAYTEST_REPORT.md.
+- Evidence: tsc clean; suite 40 files / 426 tests (tests/playtest-audit.test.tsx 6/6); browser retests on the rebuilt bundle (hire 3→4, chests 9→10, 0 unreachable home tiles, Settings Back stays, Roll in view at 360×640); zero page errors; heap flat at 10 MB at 4×. [Work log](worklogs/claude/20261222-claude-playtest-audit-001.md).
+- Next: Tommy decides Auto-continue loss handling, unattended hiring, Fill-with-best moves, room badge meaning and room names.

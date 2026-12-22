@@ -81,7 +81,7 @@ export function StaffPicker({ company, act, n, post, onDone }: { company: Compan
   });
   return <div className="v6-staff-picker">
     <div className="v6-picker-head"><span className="v6-label">{picked.length}/{cap} assigned</span>
-      <button type="button" className="v4-secondary" onClick={fillBest} disabled={picked.length >= cap}>Fill with best available</button></div>
+      <button type="button" className="v4-secondary" onClick={fillBest} disabled={picked.length >= cap || !rows.some(r => !picked.includes(r.m.uid) && (r.free || r.here) && !r.down)}>{picked.length >= cap ? 'All desks filled' : 'Fill with best available'}</button></div>
     {fighting && <p className="v5-warning">Stations are locked during a fight. Change them after the battle.</p>}
     <div className="v5-roster">
       {visible.map(({ m, power, here, free, down }) => {
