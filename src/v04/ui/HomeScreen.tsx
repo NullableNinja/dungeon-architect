@@ -14,7 +14,7 @@ import { ManageDrawer, type ManageTarget } from './ManageDrawer';
 import { Drawer } from './paper';
 import { DailyBriefingCard } from './DailyBriefing';
 import { DirectorChair } from './Directors';
-import { Explainer, OrientationOffer } from './help/Help';
+import { Explainer, OrientationOffer, ScreenExplainer } from './help/Help';
 import { explainerDue } from './help/seen';
 import { play } from './sound';
 
@@ -48,6 +48,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   return <div className="v6-home">
     <OrientationOffer company={company} act={act} />
     <Explainer id="managers" company={company} act={act} when={explainerDue(company, 'managers')} />
+    <ScreenExplainer screen="home" company={company} act={act} />
     <header className="v6-home-head">
       <div><span className="v6-label">Dungeon {d.n} · {d.cleared ? `Cleared · ${d.raidsWon} raids repelled` : `Raid ${raidNo} of ${total}`}</span><h1>{dname(company, d.n)}</h1></div>
       <div className="v6-home-nav">

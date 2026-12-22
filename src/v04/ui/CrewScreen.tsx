@@ -86,6 +86,7 @@ function PersonnelFile({ company, act, monster, onNotice }: { company: CompanySt
     <dl className="v61-stats">{statKeys.map(k => <div key={k}><dt title={STAT_NAMES[k]}>{STAT_SHORT[k]}</dt><dd>{fmtStat(k, stats[k])}</dd></div>)}</dl>
     <p className="v4-muted small">Attacks with {spec.attack === 'magic' ? 'magic (MAG vs RES)' : 'weapons (ATK vs DEF)'}{spec.taunt ? ' · draws enemy attacks' : ''}. Includes gear, training and rank bonuses.</p>
 
+    <p className="v4-muted small">Careers and promotions <HelpButton topic="careers" /> <HelpButton topic="ranked_monsters" /></p>
     <CareerPanel company={company} monster={monster} act={act} />
     <PromotePanel company={company} monster={monster} act={act} />
     <h4 className="v6-label">Posting</h4>

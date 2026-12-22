@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { BUYOUT, buyoutBlock, buyoutShares, deepestCleared, investorBuyout, shareMult } from '../engine/buyout';
 import { Drawer, Ledger, Sheet, Stamp } from './paper';
+import { HelpButton } from './help/Help';
 import type { Act } from './act';
 
 const pct = (m: number) => `+${Math.round((m - 1) * 100)}%`;
@@ -20,6 +21,7 @@ export function BuyoutButton({ company, act, onNotice = () => {} }: { company: C
       <b>{offer > 0 ? `Offer on the table: ${offer} shares (${pct(after)} on everything)` : `Opens after dungeon ${BUYOUT.unlockDungeon} is cleared`}{shares ? ` · holding ${shares}` : ''}</b>
     </button>
     <Drawer open={open} onClose={close} title="Investor Buyout" wide>
+      <p className="v4-muted">How buyouts work <HelpButton topic="buyout" /></p>
       <Sheet kind="letter" title="Term sheet" meta={[['From', 'The Board of Infernal Investors'], ['Re', 'Acquisition of your dungeon company'], ['Deepest dungeon cleared', String(deepestCleared(company))]]}
         stamp={<Stamp text={offer > 0 && !block ? 'Offer' : 'Pending'} tone={offer > 0 && !block ? 'certified' : 'pending'} />}>
         <p>We buy the company, you keep running it. Start over at dungeon 1 with a fat stack of shares; every share makes everything you do pay more, forever. The deeper you go before selling, the bigger the offer.</p>

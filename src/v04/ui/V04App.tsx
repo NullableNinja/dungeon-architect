@@ -10,7 +10,7 @@ import { StaffCameo } from './StaffCameo';
 
 import { monsterText } from '../engine/content';
 import { DungeonsScreen } from './DungeonsScreen';
-import { HelpButton, Explainer } from './help/Help';
+import { HelpButton, Explainer, ScreenExplainer } from './help/Help';
 import { explainerDue, nextExplainer } from './help/seen';
 import { CHESTS, chestPrice } from '../engine/treasury';
 import type { PageId } from './help/handbook';
@@ -151,6 +151,7 @@ export function V04App() {
       </button>)}
     </nav>
     <TabBack active={tab !== 'home'} onBack={() => setTab('home')} />
+    {(tab === 'crew' || tab === 'gear' || tab === 'hire' || tab === 'company') && <ScreenExplainer screen={tab} company={company} act={act} />}
     {tab === 'company' && <Explainer id="soul_tuning" company={company} act={act} when={explainerDue(company, 'soul_tuning')} />}
     {tab === 'gear' && (() => { const id = nextExplainer(company, ['blacksmith', 'treasury'], { chestAffordable: CHESTS.some(ch => (ch.currency === 'gold' ? company.gold : company.gems) >= chestPrice(company, ch.id)) }); return id ? <Explainer id={id} company={company} act={act} /> : null; })()}
     {toast && <div className="v4-toast" role="status">{toast}</div>}

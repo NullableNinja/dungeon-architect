@@ -1051,3 +1051,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Nine Handbook pages (strategy_board, case_files, daily_briefing, directors, item_audits, ranked_monsters, contracts, careers, buyout) with numbers read from the engine; eight explainers with explainerDue triggers (node affordable; claimable page or 10 cards; Home after rank 1; first Director; item level 20 or Blacksmith; promotable trio; Associate; dungeon 5 cleared); eleven glossary terms; v07ExplainerFor(company, screen) and ScreenExplainer keep one card at a time and none during the coach tour or while a v0.6 explainer is due. docs/25 row B2 updated. No screen files edited.
 - Evidence: tsc clean; vitest 51 files / 598 tests green (tests/v07-help.test.tsx 21 tests). [Work log](worklogs/claude/20261222-claude-v07-help-001.md).
 - Next: Integrator mounts ScreenExplainer on Home, Crew, Gear, Hire and Company and the optional HelpButtons (work log lists them); ChatGPT handbook.json covers the new ids.
+
+<!-- change: 20261222-claude-v07-help-mount-001 -->
+### 20261222-claude-v07-help-mount-001 — feat(v0.7): mount v0.7 explainers and Handbook help buttons
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- ScreenExplainer on Home and on the Crew, Gear, Hire and Company tabs (one at a time, never during the tour); help buttons for buyouts, careers and ranked monsters.
+- Evidence: Full suite green; tsc clean. [Work log](worklogs/claude/20261222-claude-v07-help-mount-001.md).
+- Next: Merge remaining agents; v0.7 review and publish.
