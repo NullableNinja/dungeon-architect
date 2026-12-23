@@ -17,8 +17,10 @@ const GATE_INDEX: Record<BossGate, number> = { mini: 0, mid: 1, final: 2 };
  * screen (manage the dungeon) and the raid (party token, reachable tiles, forks). Any tile or boss room can be made
  * tappable for management.
  */
-export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail }: {
+export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail, burnt = [] }: {
   company: CompanyState; d: DungeonState;
+  /** v0.8 WP-01: campfires this raid has burnt out (drawn as cold ashes). */
+  burnt?: number[];
   token?: { at: number; look: string; classId: ClassId; count: number; hopping?: boolean };
   reach?: Map<number, number>; forkOptions?: number[]; onChoose?: (n: number) => void;
   onTile?: (target: { tile: number }) => void; onBossRoom?: (gate: BossGate) => void;
@@ -49,7 +51,7 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
   const plot = plotTiles(layout, W);
   const at = (i: number) => plot.pos[i] ?? plot.pos[0]!;
   const { tip, props: tipProps } = useTileTips(token?.at);
-  const tipInfo = tip ? tileInfo(company, d, tip.tile, monsterHp) : null;
+  const tipInfo = tip ? tileInfo(company, d, tip.tile, monsterHp, burnt) : null; // v0.8 WP-01: burnt campfires
   const tipId = `v8b-tip-${d.n}`;
   const focus = token ? at(token.at) : { x: W / 2, y: H / 2 };
   const lookAt = spotlight != null ? at(spotlight) : promoted ? at(promoted.tile) : focus;
@@ -93,7 +95,7 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
         const Tag = click ? 'button' : 'div';
         return <Tag {...(click ? { type: 'button' as const, onClick: click, 'aria-label': fork ? `Send them this way: ${label}` : `Manage ${label}` } : { role: 'group', 'aria-label': label })}
           {...tipProps(i)} aria-describedby={tip?.tile === i ? tipId : undefined} data-cat={categoryOf(tile.kind)}
-          className={`v5-node v5-tile-${tile.kind} v8b-chit ${plot.circle >= 52 ? 'v8b-roomy' : ''} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''}`}
+          className={`v5-node v5-tile-${tile.kind} v8b-chit ${plot.circle >= 52 ? 'v8b-roomy' : ''} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''} ${tile.kind === 'campfire' && burnt.includes(i) ? 'v8-ash' : ''}`}
           key={promoted?.tile === i ? `p${promoted.key}` : i}
           style={{ left: p.x - plot.box / 2, top: p.y - plot.box / 2, width: plot.box, height: plot.box, '--chit': `${plot.circle}px`, '--chit-inset': `${(plot.box - plot.circle) / 2}px` } as CSSProperties}>
           {tile.kind === 'trap' ? <TrapIcon trap={tile.trap ?? 'spikes'} level={tile.level} triggered={token?.at === i} /> : <BoardTileIcon id={tile.kind} kit={kit} />}

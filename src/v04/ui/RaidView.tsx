@@ -5,9 +5,9 @@ import { CONTENT05, skillText, themeText, tileText, trapText } from '../engine/c
 import { dungeonOf, gatesFor, layoutOf } from '../engine/dungeon';
 import { BOARD_ASPECT, reachableTiles, walk } from '../engine/board';
 import { bestFork } from '../engine/forkChoice';
-import { partiesToClear, roomSlots } from '../engine/data05';
+import { RAID, partiesToClear, roomSlots } from '../engine/data05'; // v0.8 WP-01: RAID
 import { abbreviate } from '../engine/format';
-import { abandonRaid, chooseBuild, chooseMemo, choosePath, heroesAlive, isSkillOffer, offerSkill, pickOffer, resolveRaidBattle, rollDie, type BuildOption, type RaidState } from '../engine/raid';
+import { abandonRaid, chooseBuild, chooseMemo, choosePath, heroesAlive, isSkillOffer, offerSkill, partyWinded, pickOffer, resolveRaidBattle, rollDie, type BuildOption, type RaidState } from '../engine/raid';
 import { SKILL_MAX_LEVEL } from '../engine/skills';
 import type { BossGate, SkillId } from '../engine/types';
 import { BattleView } from './BattleView';
@@ -20,7 +20,7 @@ import { ManageDrawer, type ManageTarget } from './ManageDrawer';
 import { UiIcon } from './art';
 import { StaffCameo } from './StaffCameo';
 
-import { BoardTileIcon, CharacterSprite, EffectSprite, HeroFace, LootSack, StatusIcon, TrapIcon, boardBackgroundUrl, bossBackgroundUrl, dungeonKit, preloadLooks } from './art05';
+import { BoardTileIcon, CharacterSprite, EffectSprite, HeroFace, LootSack, StatusIcon, TrapIcon, WindedIcon, boardBackgroundUrl, bossBackgroundUrl, dungeonKit, preloadLooks } from './art05';
 import { lootSackStateFor } from '../engine/fx'; // art wire: loot sack states
 import { activeDivision } from '../engine/divisions'; // art wire: division stages
 
@@ -55,7 +55,7 @@ export function introAutoCloseMs(autopilot: Autopilot, speed: number): number | 
 type Phase = { kind: 'settled' } | { kind: 'dice'; value: number } | { kind: 'hop'; path: number[]; step: number } | { kind: 'pause' };
 const entryKey = (e: { turn: number; move?: number; kind: string } | undefined) => (e ? `${e.turn}:${e.move ?? '-'}:${e.kind}` : '');
 
-/** Which way to herd the party at a fork (v0.7.2: landing-aware, scored in the engine by `bestFork`). */
+/** Which way to herd the party at a fork (v0.7.2: landing-aware, scored in the engine by `bestFork`; v0.8 WP-01: burnt-out campfires are harmless). */
 export const bestBranch = (company: CompanyState, r: RaidState): number => bestFork(company, r);
 
 export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot, onHQ = () => {} }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void; autopilot: Autopilot; onAutopilot: (a: Autopilot) => void; onHQ?: () => void }) {
@@ -178,7 +178,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
         <span><b>Ahead</b> {nextGate !== null ? `${CONTENT05.board.bosses[(['mini', 'mid', 'final'] as const)[r.gatesDone]!]} in ${Math.max(0, nextGate - r.turn)} turn${nextGate - r.turn === 1 ? '' : 's'}` : 'The Dungeon Heart'}</span>
         {/* v0.8 board legibility */}<LegendButton withDivision={d.tiles.some(t => isDivisionTile(t.kind))} kit={dungeonKit(d.theme, activeDivision(company))} /></p>
       <FloorPlan company={company} d={d} token={{ at: shown, look: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).look, classId: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).classId, count: heroesAlive(r).length, hopping: phase.kind === 'hop' }}
-        reach={reach} forkOptions={forkOptions} onChoose={goTo} monsterHp={r.monsterHp} gatesDone={r.gatesDone}
+        reach={reach} forkOptions={forkOptions} onChoose={goTo} monsterHp={r.monsterHp} gatesDone={r.gatesDone} burnt={r.burnt}
         spotlight={settled && r.stage === 'build' && level < 3 ? buildTile(r.build?.[buildPick]) : null} promoted={promo}
         onTile={settled && (r.stage === 'roll' || r.stage === 'fork') ? setManage : undefined} onBossRoom={settled && (r.stage === 'roll' || r.stage === 'fork') ? g => setManage({ gate: g }) : undefined} />
       {/* v0.8 events */}<EventLayer company={company} raid={r} speed={speed} autopilot={level >= 1} ready={phase.kind === 'pause' || settled} blocked={settled && (r.stage === 'battle' || (level < 3 && (r.stage === 'pick' || r.stage === 'memo')))} />{/* end v0.8 events */}
@@ -260,6 +260,8 @@ function PartyPanel({ r }: { r: RaidState }) {
     <div className="v5-party-meta">
       <span title="Loot sack"><LootSack state={lootSackStateFor(r.sack, r.pot)} /> {abbreviate(r.sack)}</span>
       <span title="Laps">Lap {r.laps + 1}</span>
+      {/* v0.8 WP-01: the party's Winded stacks, until the next boss fight */}
+      {partyWinded(r) > 0 && <span className="v8-winded-chip" title={`Winded: −${RAID.windedPct * partyWinded(r)}% attack and defence until the next boss fight`}><WindedIcon /> Winded ×{partyWinded(r)}</span>}
       {Object.entries(r.skills).map(([id, level]) => <span key={id} className="v5-skill-chip" title={skillText(id as never).name}><EffectSprite skill={id as never} /> {level}</span>)}
     </div>
   </section>;

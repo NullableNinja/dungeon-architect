@@ -47,6 +47,8 @@ export interface SimOptions {
   temps?: boolean | 'bosses';
   /** Start from this company instead of a new one (buyout modelling), and stop once this dungeon is cleared. */
   start?: CompanyState; stopAtClear?: number;
+  /** v0.8 WP-01: how forks are played. 'random' (default) is `turn % options`; 'smart' previews where each corridor lands. */
+  forks?: ForkPolicy;
   /** Recruiting-economy study (docs/36_RECRUITING_ECONOMY.md): optional policy hooks; absent = the shipped policy player. */
   policy?: SimPolicy;
 }
@@ -68,6 +70,24 @@ export interface SimPolicy {
   /** Sees every booked amount with its time (finer windows than `perHour`). */
   onBook?: (kind: GoldIn | GoldOut, amount: number, seconds: number) => void;
 }
+/** v0.8 WP-01 fork policies (the designer's probe: a landing-aware player against the v0.5 `turn % length` player). */
+export type ForkPolicy = 'random' | 'smart';
+/** v0.8 WP-01: what a landing is worth to the dungeon (design team B's probe scores; burnt fires and empty rooms are 0). */
+const LANDING_SCORE: Partial<Record<string, number>> = { trap: 3, minion_room: 2, build: 1, card_shrine: 1, vault: -1, shrine: -2, campfire: -3 };
+/** v0.8 WP-01: the landing-aware fork choice: preview each corridor's landing and take the best-scoring one. */
+export function smartFork(c: CompanyState): number {
+  const r = c.raid!, d = dungeonOf(c, r.dungeon);
+  let best = r.fork!.options[0]!, bestScore = -Infinity;
+  for (const option of r.fork!.options) {
+    const pos = attempt(() => choosePath(c, option))?.raid?.pos ?? r.pos;
+    const tile = d.tiles[pos];
+    const spent = (tile?.kind === 'campfire' && r.burnt?.includes(pos)) || (tile?.kind === 'minion_room' && !(d.rooms[String(pos)] ?? []).some(uid => (r.monsterHp[uid] ?? 1) > 0));
+    const score = spent ? 0 : LANDING_SCORE[tile?.kind ?? ''] ?? 0;
+    if (score > bestScore) { bestScore = score; best = option; }
+  }
+  return best;
+}
+// end v0.8 WP-01
 type ResolvedOptions = Required<Pick<SimOptions, 'talents' | 'dailies' | 'crew' | 'temps'>> & SimOptions;
 export const SIM_DEFAULTS: Readonly<ResolvedOptions> = { talents: true, dailies: true, crew: 'roaming', temps: false };
 /** SIM_DEFAULTS merged with the caller's options (HEAD-style `{ talents, dailies }` or audit-style `{ crew, temps, start }`). */
@@ -282,7 +302,7 @@ const rollSeconds = (speed: number) => Math.max(0.65, 1.15 / speed) + 4 * Math.m
 export const raidMinutes = (s: RaidShape, speed = 1) => (s.rolls * rollSeconds(speed) + s.battles * 3 + s.actions * Math.max(0.32, 0.95 / speed) + s.choices * 6) / 60;
 
 /** Play one raid to the end. Returns the company and the seconds it took. */
-export function playRaid(c: CompanyState, n: number, book: Book = () => {}): { company: CompanyState; seconds: number; won: boolean; shape: RaidShape } {
+export function playRaid(c: CompanyState, n: number, book: Book = () => {}, forks: ForkPolicy = 'random'): { company: CompanyState; seconds: number; won: boolean; shape: RaidShape } {
   const start = c.gold;
   c = startRaid(c, n);
   let seconds = 0, memos = 0;
@@ -298,7 +318,7 @@ export function playRaid(c: CompanyState, n: number, book: Book = () => {}): { c
       c = pickOffer(c, best); seconds += SECONDS.choice; shape.choices += 1;
     } else if (r.stage === 'build') { c = chooseBuild(c, 0); seconds += SECONDS.choice; shape.choices += 1; }
     else if (r.stage === 'memo') { const g = c.gold; c = chooseMemo(c, 0); seconds += SECONDS.choice; shape.choices += 1; if (c.raid) memos += c.gold - g; }
-    else if (r.stage === 'fork') { c = choosePath(c, r.fork!.options[r.turn % r.fork!.options.length]!); seconds += SECONDS.choice / 2; shape.choices += 0.5; }
+    else if (r.stage === 'fork') { c = choosePath(c, forks === 'smart' ? smartFork(c) : r.fork!.options[r.turn % r.fork!.options.length]!); seconds += SECONDS.choice / 2; shape.choices += 0.5; }
   }
   const o = c.lastOutcome;
   if (o) {
@@ -391,7 +411,7 @@ export function simulatePacing(seed: string, maxHours: number, options: SimOptio
     const starved = unstaffed > 0;
     const before = c.gold;
     const raidKey = `${n}:${dungeonOf(c, n).cleared ? 'R' : dungeonOf(c, n).raidsWon + 1}`;
-    const result = playRaid(c, n, book);
+    const result = playRaid(c, n, book, opts.forks); // v0.8 WP-01: fork policy
     const t = trace[raidKey] ?? [0, 0]; trace[raidKey] = [t[0] + 1, t[1] + (result.won ? 1 : 0)];
     if (!dungeonOf(c, n).cleared) shapes.push({ n, shape: result.shape, won: result.won });
     const took = Math.max(30, result.seconds);

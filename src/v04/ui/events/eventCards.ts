@@ -1,6 +1,6 @@
 import { CONTENT } from '../../engine/content';
 import { CONTENT05, skillText, tileText, trapText } from '../../engine/content05';
-import type { Landing, RaidState } from '../../engine/raid';
+import { CAMPFIRE_ASHES, type Landing, type RaidState } from '../../engine/raid'; // v0.8 WP-01: CAMPFIRE_ASHES
 import { SKILL_MAX_LEVEL } from '../../engine/skills';
 import type { BossGate, SkillId, StatusId, TileId, TrapId } from '../../engine/types';
 import { cardText } from '../describe';
@@ -67,6 +67,7 @@ function landingCard(e: Landing, key: string): EventCard | null {
         ...(downed ? { stamp: 'Knocked out' } : {}) };
     }
     case 'campfire': {
+      if (e.text === CAMPFIRE_ASHES) return { ...base, tone: 'info', icon: { type: 'tile', id: 'campfire' }, headline: 'Cold ashes', why: 'This campfire already burnt out this raid, so nothing happens.' }; // v0.8 WP-01 Burn-out
       if (!ev.heroes) return { ...base, tone: 'bad', icon: { type: 'tile', id: 'campfire' }, fx: { id: 'heal_sparkle' }, headline: 'Campfire', why: e.text };
       const revived = ev.revived ?? 0;
       return { ...base, tone: 'bad', icon: { type: 'tile', id: 'campfire' }, fx: { id: 'heal_sparkle' },

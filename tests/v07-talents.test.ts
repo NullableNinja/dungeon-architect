@@ -3,7 +3,7 @@ import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { hire, hirePrice } from '../src/v04/engine/actions';
 import { hireCost } from '../src/v04/engine/economy';
 import { addTrapCost, upgradeCost, roomSlots, bossSlots } from '../src/v04/engine/data05';
-import { addTrapPrice, capacity, claimIncome, dungeonOf, hireManager, pendingIncome, station, upgradePrice, upgradeTile } from '../src/v04/engine/dungeon';
+import { addTrapPrice, capacity, claimIncome, dungeonOf, hireManager, newDungeon, pendingIncome, station, upgradePrice, upgradeTile } from '../src/v04/engine/dungeon';
 import { addXp } from '../src/v04/engine/actions';
 import { buildOptions, choosePath, finishRaid, goldFind, rollDie, startRaid } from '../src/v04/engine/raid';
 import { simulateBattle, type BattleMods, type Combatant } from '../src/v04/engine/battle';
@@ -110,7 +110,9 @@ describe('wired into the formulas', () => {
   it('cuts theft and, at Finance 10, thieves take no items', () => {
     const rich = (t: Partial<Talents>) => {
       const c = withTalents({ ...newCompany('theft'), gold: 100000, inventory: [{ uid: 'i:loot', defId: 'placeholder_wooden_sword', rarity: 'epic' as const, level: 5 }] }, t);
-      return finishRaid(startRaid(c, 1), false).lastOutcome!;
+      // v0.8 WP-15: dungeons 1–2 never steal items, so this raids dungeon 3.
+      const d3 = station({ ...c, dungeons: [...c.dungeons, newDungeon(c.seed, 2), newDungeon(c.seed, 3)] }, 3, { kind: 'boss', gate: 'final' }, ['m:1']);
+      return finishRaid(startRaid(d3, 3), false).lastOutcome!;
     };
     const plain = rich({}), half = rich({ finance: 9 }), safe = rich({ finance: 10 });
     expect(plain.stolenGold).toBeGreaterThan(0);

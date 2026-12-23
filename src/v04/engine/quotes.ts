@@ -73,6 +73,7 @@ export function landingQuote(c: CompanyState, r: RaidState, tile: number): strin
       return staff ? `${staff} of your crew fight` : 'empty room';
     }
     case 'campfire': {
+      if (r.burnt?.includes(tile)) return ''; // v0.8 WP-01 Burn-out: cold ashes do nothing
       const down = r.heroes.some(h => h.hp <= 0);
       return `heroes +${RAID.campfireHealPct}% HP${down && RAID.campfireRevivePct > 0 ? `, revives 1 at ${RAID.campfireRevivePct}%` : ''}`;
     }

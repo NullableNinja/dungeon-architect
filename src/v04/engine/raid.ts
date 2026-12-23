@@ -1,7 +1,7 @@
 import { shareMult } from './buyout';
 import { createRng } from '../../engine/rng';
 import { CLASSES, TUNING } from './data';
-import { BONES, GEMS, RAID, bonesPerAction, firstClearGems, partiesToClear, tempSalary, ticketGold, trapDamagePct, TRAP_BASE } from './data05';
+import { BONES, GEMS, RAID, bonesPerAction, firstClearGems, partiesToClear, tempSalary, ticketGold, trapDamagePct, TRAP_BASE, windedMult } from './data05';
 import { CONTENT } from './content';
 import { CONTENT05, trapText } from './content05';
 import { simulateBattle, type BattleMods, type BattleResult, type Combatant } from './battle';
@@ -98,6 +98,8 @@ export interface RaidState {
   /** A division tile cost the party its next turn. */
   skipTurn?: SkipTile | null;
   // end v0.7b divisions
+  // v0.8 WP-01: party-wide Winded stacks (0–3) and the campfire tiles already burnt out this raid. Missing = 0 / none.
+  winded?: number; burnt?: number[];
 }
 export interface RaidOutcome {
   dungeon: number; raidNo: number; won: boolean; abandoned: boolean; partyName: string; line: string;
@@ -169,14 +171,16 @@ export function reachable(r: RaidState, size: number): number[] {
 export const nextDie = (r: RaidState) => 1 + Math.floor(createRng(r.seed, `v05-roll:${r.turn + 1}`).nextFloat() * 6);
 
 // ---------- battles ----------
-function heroCombatants(r: RaidState): Combatant[] {
+export function heroCombatants(r: RaidState): Combatant[] { // v0.8 WP-01: exported for the Winded tests
   const lap = RAID.lapPower * r.laps;
+  const winded = windedMult(r.winded); // v0.8 WP-01: Winded lowers attack and defence until the next boss fight is over
   return r.heroes.flatMap((h, slot) => {
     if (h.hp <= 0) return [];
     const spec = CLASSES[h.classId];
     const s = { ...h.stats };
     s.atk *= 1 + lap + r.buffs.attack / 100; s.mag *= 1 + lap + r.buffs.attack / 100;
     s.def *= 1 + lap + r.buffs.defence / 100; s.res *= 1 + lap + r.buffs.defence / 100;
+    if (winded !== 1) { s.atk *= winded; s.mag *= winded; s.def *= winded; s.res *= winded; }
     s.spd *= 1 + r.buffs.speed / 100; s.crit += r.buffs.luck / 2; s.dodge = Math.min(60, s.dodge + r.buffs.luck / 2);
     s.hp = h.maxHp;
     return [{ id: h.id, side: 'enemy' as const, name: h.name, kind: h.classId, slot, role: spec.role, attack: spec.attack, special: spec.special,
@@ -211,7 +215,8 @@ function fight(c: CompanyState, r: RaidState, context: BattleContext): RaidState
   // v0.7 Strategy Board: trap statuses at double strength (Operations 10), skill damage and early evolutions (R&D).
   const enemies = t.trapStatusPower > 1 ? heroCombatants(r).map(u => ({ ...u, statusPower: t.trapStatusPower })) : heroCombatants(r);
   const talentMods = { ...(t.skillDamageMult !== 1 ? { skillPower: t.skillDamageMult } : {}), ...(t.evolveAt !== SKILL_MAX_LEVEL ? { evolveAt: t.evolveAt } : {}) };
-  const battle = simulateBattle({ crew, enemies, seed: `${r.seed}:b:${r.turn}:${r.gatesDone}`, mods: { ...mods(r), ...talentMods, ...divisionBattleMods(r) }, director: directorConfig(c, d, !!lord) }); // v0.7b divisions: heat
+  const ambush = context.kind === 'room' ? { ambush: true } : {}; // v0.8 WP-01: the crew acts first in round 1 of a room fight
+  const battle = simulateBattle({ crew, enemies, seed: `${r.seed}:b:${r.turn}:${r.gatesDone}`, mods: { ...mods(r), ...talentMods, ...divisionBattleMods(r), ...ambush }, director: directorConfig(c, d, !!lord) }); // v0.7b divisions: heat
   return { ...r, stage: 'battle', battle, context };
 }
 
@@ -233,7 +238,7 @@ export function resolveRaidBattle(c: CompanyState): CompanyState {
   if (postHeal > 0) for (const unit of result!.units.filter(u => u.side === 'crew')) if ((monsterHp[unit.id] ?? 0) > 0) monsterHp[unit.id] = Math.min(unit.maxHp, Math.round(monsterHp[unit.id]! + unit.maxHp * postHeal / 100));
   const careerBones = capCareer('bones_per_fight', effectSum(postEffects, 'bones_per_fight')); // v0.8 X-06: capped
   const fought = [...new Set([...r.fought, ...crewIds])];
-  let next: RaidState = { ...r, heroes, monsterHp, fought, dropped: [...(r.dropped ?? []), ...fallen.flatMap(h => h.gear)], battle: null, revivesLeft: Math.max(0, r.revivesLeft - result!.revivesUsed), stage: 'roll' };
+  let next: RaidState = { ...r, heroes, monsterHp, fought, winded: windedAfter(r), dropped: [...(r.dropped ?? []), ...fallen.flatMap(h => h.gear)], battle: null, revivesLeft: Math.max(0, r.revivesLeft - result!.revivesUsed), stage: 'roll' };
   const kills = result!.kills;
   let company: CompanyState = fileDowned({ ...c, counters: { ...c.counters, kills: c.counters.kills + kills } }, fallen, r.replay); // v0.8 X-11
   [company, next] = bank(company, next, BONES.battle + BONES.heroDowned * fallen.length + careerBones);
@@ -248,6 +253,13 @@ export function resolveRaidBattle(c: CompanyState): CompanyState {
   return { ...company, raid: next };
 }
 
+// v0.8 WP-01: the party gains a Winded stack after each room fight (max 3); a boss fight clears it.
+const windedAfter = (r: RaidState): number => (r.context?.kind === 'room' ? Math.min(RAID.windedMax, (r.winded ?? 0) + 1) : 0);
+/** v0.8 WP-01: the party's Winded stacks (the party chip and the boss log line). */
+export const partyWinded = (r: RaidState) => Math.max(0, Math.min(RAID.windedMax, r.winded ?? 0));
+export const windedText = (stacks: number) => (stacks > 0 ? ` Winded ×${stacks}: −${Math.round(RAID.windedPct * stacks)}% for the boss.` : '');
+// end v0.8 WP-01
+
 // ---------- rolling and landing ----------
 export function rollDie(c: CompanyState): CompanyState {
   const r0 = requireRaid(c, 'roll');
@@ -258,7 +270,7 @@ export function rollDie(c: CompanyState): CompanyState {
   if (gate) {
     const fought = fight(c, r, { kind: 'boss', gate });
     const bossName = CONTENT05.board.bosses[gate];
-    if (fought) return { ...c, raid: pushLog(fought, { turn, roll: null, tile: r.pos, kind: 'boss', gate, text: `The boss alarm rings! The party is pulled into ${bossName}.`, ev: { step: 'alarm', monsters: fought.battle?.units.filter(u => u.side === 'crew').length } }) }; // v0.8 events: ev
+    if (fought) return { ...c, raid: pushLog(fought, { turn, roll: null, tile: r.pos, kind: 'boss', gate, text: `The boss alarm rings! The party is pulled into ${bossName}.${windedText(partyWinded(r))}`, ev: { step: 'alarm', monsters: fought.battle?.units.filter(u => u.side === 'crew').length } }) }; // v0.8 events: ev; v0.8 WP-01: Winded line
     if (gate === 'final') return finishRaid({ ...c, raid: pushLog(r, { turn, roll: null, tile: r.pos, kind: 'boss', gate, text: `${bossName} is empty. The heroes walk right in.`, ev: { step: 'unstaffed' } }) }, false); // v0.8 events: ev
     return { ...c, raid: pushLog({ ...r, gatesDone: r.gatesDone + 1 }, { turn, roll: null, tile: r.pos, kind: 'boss', gate, text: `${bossName} is unstaffed. The party strolls past.`, ev: { step: 'unstaffed' } }) }; // v0.8 events: ev
   }
@@ -338,13 +350,15 @@ function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapG
     }
     case 'vault': {
       const grab = Math.round(r.pot * RAID.vaultGrabPct / 100 * (1 - dungeonCareerPct(c, d, 'vault_guard') / 100)); // v0.7 careers (capped)
-      r = { ...r, pot: r.pot - grab, sack: r.sack + grab, heroes: healHeroes(r.heroes, RAID.vaultHealPct, false) };
+      r = { ...r, pot: r.pot - grab, sack: r.sack + grab, ...(RAID.vaultHealPct > 0 ? { heroes: healHeroes(r.heroes, RAID.vaultHealPct, false) } : {}) }; // v0.8 WP-01: vaults no longer heal
       const ev: LandingEvent = { ...heroDelta(r0.heroes, r.heroes), grab: r.sack - r0.sack, sack: r.sack }; // v0.8 events
       return { ...c, raid: pushLog(r, entry(`${pickFrom(rng, CONTENT05.heroEvents.vault)} They stuff ${grab} gold into their loot sack.`, { ev })) };
     }
     case 'campfire':
-      r = { ...r, heroes: healHeroes(r.heroes, RAID.campfireHealPct, true) };
-      return { ...c, raid: pushLog(r, entry(pickFrom(rng, CONTENT05.heroEvents.campfire), { ev: heroDelta(r0.heroes, r.heroes) })) }; // v0.8 events: ev
+      // v0.8 WP-01 Burn-out: each campfire heals once per raid, then it is cold ashes.
+      if (r.burnt?.includes(r.pos)) return { ...c, raid: pushLog(r, entry(CAMPFIRE_ASHES, { ev: heroDelta(r0.heroes, r.heroes) })) }; // v0.8 events: ev (no change)
+      r = { ...r, heroes: healHeroes(r.heroes, RAID.campfireHealPct, true), burnt: [...(r.burnt ?? []), r.pos] };
+      return { ...c, raid: pushLog(r, entry(`${pickFrom(rng, CONTENT05.heroEvents.campfire)} The fire burns out.`, { ev: heroDelta(r0.heroes, r.heroes) })) }; // v0.8 events: ev
     case 'shrine': {
       const shrine = pickFrom(rng, CONTENT05.heroEvents.shrines);
       r = { ...r, buffs: { ...r.buffs, [shrine.id]: r.buffs[shrine.id] + RAID.shrineBuffPct } };
@@ -368,6 +382,10 @@ function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapG
       return { ...c, raid: pushLog(r, entry('An empty corridor. The party walks on, nervously.')) };
   }
 }
+/** v0.8 WP-01: the log line for a burnt-out campfire. */
+export const CAMPFIRE_ASHES = 'Cold ashes. Nothing happens.';
+/** v0.8 WP-01: true when this raid has already burnt out the campfire on `tile`. */
+export const isBurnt = (r: RaidState, tile: number) => !!r.burnt?.includes(tile);
 function healHeroes(heroes: Hero[], pct: number, revive: boolean): Hero[] {
   let revived = !revive;
   return heroes.map(h => {
@@ -547,7 +565,8 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   if (!won && !abandoned) {
     stolenGold = Math.floor(Math.min(Math.floor(next.gold * RAID.theftPct / 100), r.pot * RAID.theftCapPots) * t.theftMult);
     const worn = new Set(next.monsters.flatMap(m => Object.values(m.gear)));
-    const loot = t.noItemTheft ? undefined : next.inventory.filter(i => !i.locked && !worn.has(i.uid) && !fresh.has(i.uid) && next.audit?.item !== i.uid).sort((a, b) => itemWorth(b.rarity, b.level) - itemWorth(a.rarity, a.level))[0];
+    const probation = !r.division && n <= RAID.probationDungeons; // v0.8 WP-15: no item theft on dungeons 1–2 (gold theft stays)
+    const loot = t.noItemTheft || probation ? undefined : next.inventory.filter(i => !i.locked && !worn.has(i.uid) && !fresh.has(i.uid) && next.audit?.item !== i.uid).sort((a, b) => itemWorth(b.rarity, b.level) - itemWorth(a.rarity, a.level))[0];
     if (loot) stolenItem = { defId: loot.defId, rarity: loot.rarity, level: loot.level, ...(loot.affix ? { affix: loot.affix } : {}) };
     next = { ...next, gold: next.gold - stolenGold, inventory: loot ? next.inventory.filter(i => i.uid !== loot.uid) : next.inventory };
   }

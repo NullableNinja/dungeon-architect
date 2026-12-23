@@ -137,7 +137,7 @@ export interface TileInfo {
   level?: number;
   staff?: { names: string[]; temps: number; filled: number; desks: number };
 }
-export function tileInfo(company: CompanyState, d: DungeonState, i: number, monsterHp: Record<string, number> = {}): TileInfo | null {
+export function tileInfo(company: CompanyState, d: DungeonState, i: number, monsterHp: Record<string, number> = {}, burnt: number[] = []): TileInfo | null {
   const tile = d.tiles[i]; if (!tile) return null;
   const kind = tile.kind;
   const base = { tile: i, kind, category: categoryOf(kind) };
@@ -153,6 +153,7 @@ export function tileInfo(company: CompanyState, d: DungeonState, i: number, mons
     return { ...base, name: roomName(d, i), does: tileText(kind).description, level: tile.level, staff: { names, temps, filled: alive + temps, desks: capacity(d, post, company) } };
   }
   const text = tileText(kind);
+  if (kind === 'campfire' && burnt.includes(i)) return { ...base, name: `${text.name} (burnt out)`, does: 'Cold ashes: it already healed them once this raid.' }; // v0.8 WP-01 Burn-out
   return { ...base, name: text.name, does: text.description };
 }
 const staffLine = (s: NonNullable<TileInfo['staff']>) => {

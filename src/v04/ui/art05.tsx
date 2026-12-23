@@ -252,6 +252,14 @@ export function StatusIcon({ status, className = '', style }: { status: StatusId
   return <Icon url={statusIconUrl(status)} fallback={STATUS_EMOJI[status] ?? '•'} name={status} kind="status" className={className} style={style} />;
 }
 
+// v0.8 WP-01: the Winded emblem (a sweat-drop paper chit). No atlas cell yet, so it always draws the CSS fallback chit;
+// point `windedIconUrl` at the P1 stat-atlas cell once that art lands.
+export const windedIconUrl = (): string | undefined => undefined;
+export function WindedIcon({ className = '', style }: { className?: string; style?: CSSProperties }) {
+  return <Icon url={windedIconUrl()} fallback="💧" name="winded" kind="status" className={`v8-winded-icon ${className}`} style={style} />;
+}
+// end v0.8 WP-01
+
 // ---------- animated combat effects ----------
 /**
  * Keyframes shared by every FxSprite. Rendered as a React 19 hoistable <style> (href + precedence), so React
