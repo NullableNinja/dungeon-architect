@@ -57,7 +57,7 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
           <div className="v4-candidate-copy">
             <strong>{who.name} <small className="v5-type-tag">the {text.name}</small> <RarityBadge rarity={rarity} /></strong><small>{ROLE_NAMES[spec.role]} · {spec.attack === 'magic' ? 'magic' : 'physical'}{quirk ? ` · ${quirk.name}: ${quirk.description}` : ''}</small>
             <p><b>{text.specialName}:</b> {specialFlavorFor(company, type)}</p>
-            <q>{text.hireLines[0]}</q>
+            <q>{text.hireLines[(company.tavern.refresh + company.tavern.candidates.slice(0, i).filter(t => t === type).length) % Math.max(1, text.hireLines.length)]}</q>{/* v1.0 UX pass 2 (#13): same-type candidates never share a line on one screen */}
           </div>
           <button type="button" className="v4-buy" disabled={company.gold < cost || hired === i} onClick={() => take(i, false)}>{hired === i ? 'Hired ✓' : later !== null ? <>Hire · <UiIcon name="gold" /> {abbreviate(later)}<small className="v92-after-free">after your free hire{freeLeft === 1 ? '' : 's'}</small></> : <>Hire · {cost === 0 ? 'Free' : <><UiIcon name="gold" /> {abbreviate(cost)}</>}</>}</button>
           {vouchers > 0 && hired !== i && <button type="button" className="v4-secondary v8-voucher-hire" data-voucher-hire={i} disabled={cost === 0} onClick={() => take(i, true)}>{cost === 0 ? 'Already free (keep the voucher)' : 'Hire free (voucher)'}</button>}{/* v0.8 recruiting D2 */}

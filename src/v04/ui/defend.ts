@@ -70,6 +70,8 @@ export function previewRaid(c: CompanyState, n: number): { party: string; threat
   return { party: raid.raid!.info.name, threat };
 }
 
+/** v1.0 UX pass 2 (C3): characters the Defend status shows in full at 360–390 px (two lines). */
+export const STATUS_FIT = 26;
 export const THREAT_WORD: Record<ThreatLevel | 'unstaffed', string> = { ...THREAT_LABEL, unstaffed: 'Boss room empty' };
 
 /**
@@ -93,7 +95,11 @@ export function defendState(c: CompanyState, opts: { awayPending?: boolean; thre
   const threat = opts.threat ?? undefined;
   const party = opts.party ?? undefined;
   // The threat leads (it is the decision), then the party: "Risky · The One-Man Committee".
-  const detail = [threat ? THREAT_WORD[threat] : null, d.cleared ? 'Replay' : null, party ?? null].filter(Boolean).join(' · ');
+  // v1.0 UX pass 2 (C3): the status line must fit (it was cut off: "Boss room empty · The…"). An empty boss room says
+  // only that (the fix is the point); a long party name drops out of the line (it stays on the Incident Report).
+  const word = threat ? THREAT_WORD[threat] : null;
+  const full = [word, d.cleared ? 'Replay' : null, threat === 'unstaffed' ? null : party ?? null].filter(Boolean).join(' · ');
+  const detail = full.length <= STATUS_FIT ? full : [word, d.cleared ? 'Replay' : null].filter(Boolean).join(' · ') || (party ?? '');
   if (opts.awayPending) return { mode: 'collect', label: 'Defend', status: 'Collect first', target: d.n, party, threat };
   return { mode: 'start', label: 'Defend', status: detail || `Dungeon ${d.n} · raid ${d.cleared ? 'replay' : Math.min(partiesToClear(d.n), d.raidsWon + 1)}`, target: d.n, party, threat };
 }

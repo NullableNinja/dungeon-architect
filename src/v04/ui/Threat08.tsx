@@ -2,7 +2,8 @@
 import { useMemo } from 'react';
 import type { CompanyState } from '../engine/company';
 import { CONTENT05 } from '../engine/content05';
-import { getStronger } from '../engine/advice';
+import { getStronger, type Advice } from '../engine/advice';
+import { strongerExtras, type ExtraRow } from './ux2/batch'; // v1.0 UX pass 2 (readiness #6)
 import { THREAT_HINT, THREAT_LABEL, threatRead, type GateThreat } from '../engine/threat';
 import { abbreviate } from '../engine/format';
 import { countersParty, directorName, recommendDirector } from '../engine/directors'; // v0.10 R-081
@@ -59,18 +60,43 @@ export function ThreatList({ company }: { company: CompanyState }) {
   </section>;
 }
 
-/** After a loss: at most four one-tap fixes the player can afford now, strongest first. */
+/** One row of the card: an engine fix (scored) or a v1.0 UX pass 2 extra (a real spend the score can't see). */
+type StrongerRow = { key: string; title: string; detail: string; gain: number; cost: string | null; replay: boolean; apply: (c: CompanyState) => CompanyState };
+/**
+ * v1.0 UX pass 2 (readiness #6): the rows, real fixes first. Exit Interview vouchers lead, then the engine's scored fixes,
+ * then empty desks to fill, a round of training and the cheapest trap or room level (when the engine has no row of that
+ * kind), and only then "raid again". Never only "raid again" while something can be bought or posted.
+ */
+export function strongerRows(company: CompanyState, n: number, max = 5): StrongerRow[] {
+  const engine = getStronger(company, n);
+  const extras = strongerExtras(company, n);
+  const kinds = new Set(engine.map(a => a.kind));
+  const costOf = (a: Advice) => (a.cost?.gold ? `${abbreviate(a.cost.gold)} gold` : a.cost?.souls ? `${abbreviate(a.cost.souls)} souls` : null);
+  const fromEngine = (a: Advice): StrongerRow => ({ key: a.kind, title: a.title, detail: a.detail, gain: a.gainPct, cost: costOf(a), replay: a.kind === 'replay', apply: a.apply });
+  const fromExtra = (x: ExtraRow): StrongerRow => ({ key: x.kind, title: x.title, detail: x.detail, gain: 0, cost: x.cost, replay: false, apply: x.apply });
+  const skip = (x: ExtraRow) => (x.kind === 'desks' && (kinds.has('hire') || kinds.has('staff'))) || (x.kind === 'cheap' && kinds.has('upgrade'));
+  const trainAll = extras.find(x => x.kind === 'trainall');
+  const rows = [
+    ...extras.filter(x => x.kind === 'vouchers').map(fromExtra),
+    ...engine.filter(a => a.kind !== 'replay').map(a => (a.kind === 'train' && trainAll ? fromExtra(trainAll) : fromEngine(a))),
+    ...extras.filter(x => x.kind !== 'vouchers' && !(x.kind === 'trainall' && kinds.has('train')) && !skip(x)).map(fromExtra),
+  ].slice(0, max);
+  const replay = engine.find(a => a.kind === 'replay');
+  return replay && rows.length < max ? [...rows, fromEngine(replay)] : rows;
+}
+
+/** After a loss: the fixes the player can afford now, strongest first, then raid again. */
 export function GetStronger({ company, act, n }: { company: CompanyState; act: Act; n: number }) {
-  const rows = useMemo(() => getStronger(company, n), [company, n]);
+  const rows = useMemo(() => strongerRows(company, n), [company, n]);
   return <section className="v8-stronger" aria-label="Get stronger">
     <h3>Get Stronger</h3>
     {rows.length ? <p>Fixes you can afford right now, biggest first (crew power at Dungeon {n}):</p>
       : <p>Nothing affordable yet. Every raid still trains the crew; run it again, or collect supervisor income first.</p>}
-    {rows.map(a => <div key={a.kind} className="v8-stronger-row">
+    {rows.map(a => <div key={a.key} className="v8-stronger-row" data-stronger={a.key}>
       <span><b>{a.title}</b><small>{a.detail}</small></span>
-      {a.gainPct > 0 && <em>+{a.gainPct < 10 ? a.gainPct.toFixed(1) : Math.round(a.gainPct)}%</em>}
-      <button type="button" className={a.cost ? 'v4-primary' : 'v4-secondary'} onClick={() => act(a.apply, a.kind === 'replay' ? 'card' : 'level')}>
-        {a.cost?.gold ? `${abbreviate(a.cost.gold)} gold` : a.cost?.souls ? `${abbreviate(a.cost.souls)} souls` : a.kind === 'replay' ? 'Go' : 'Free'}
+      {a.gain > 0 && <em>+{a.gain < 10 ? a.gain.toFixed(1) : Math.round(a.gain)}%</em>}
+      <button type="button" className={a.cost ? 'v4-primary' : 'v4-secondary'} onClick={() => act(a.apply, a.replay ? 'card' : 'level')}>
+        {a.cost ?? (a.replay ? 'Go' : 'Free')}
       </button>
     </div>)}
   </section>;

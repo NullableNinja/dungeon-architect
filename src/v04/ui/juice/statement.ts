@@ -9,6 +9,7 @@ import { dungeonOf } from '../../engine/dungeon';
 import type { RaidOutcome } from '../../engine/raid';
 import type { BossGate } from '../../engine/types';
 import type { RaidJournal } from './journal';
+import { countedList, theName } from '../ux2/copy';
 
 /** The heroes still standing at the end and their share of max HP left, or null without a snapshot. */
 export function escapees(j: RaidJournal | null): { names: string[]; pct: number } | null {
@@ -46,17 +47,17 @@ export function lossReason(c: CompanyState, o: Pick<RaidOutcome, 'won' | 'abando
 }
 
 const times = (n: number) => (n === 1 ? 'once' : `${n}×`);
-const list = (xs: string[]) => (xs.length <= 2 ? xs.join(' and ') : `${xs.slice(0, 2).join(', ')} and ${xs.length - 2} more`);
 /** "Your calls": what the player chose by hand this raid, most telling first (at most four lines; none = autopilot). */
 export function yourCalls(j: RaidJournal | null): string[] {
   if (!j) return [];
   const c = j.calls, lines: string[] = [];
   const herded = Object.entries(c.herded).sort((a, b) => b[1].times - a[1].times || b[1].pct - a[1].pct);
-  for (const [name, h] of herded.slice(0, 2)) lines.push(`You herded them into the ${name} ${times(h.times)}${h.pct >= 1 ? ` (−${Math.round(h.pct)}% HP)` : ''}.`);
+  // v1.0 UX pass 2 (#13): "into the Copy Room", never "into the The Copy Room"; repeated cards counted, not listed twice
+  for (const [name, h] of herded.slice(0, 2)) lines.push(`You herded them into ${theName(name)} ${times(h.times)}${h.pct >= 1 ? ` (−${Math.round(h.pct)}% HP)` : ''}.`);
   const avoided = Object.entries(c.avoided).sort((a, b) => b[1] - a[1]);
-  if (avoided[0]) lines.push(`You steered them clear of the ${avoided[0][0]} ${times(avoided[0][1])}.`);
+  if (avoided[0]) lines.push(`You steered them clear of ${theName(avoided[0][0])} ${times(avoided[0][1])}.`);
   if (c.bent) lines.push(`You bent ${c.bent === 1 ? 'a roll' : `${c.bent} rolls`} with Red Tape.`);
-  if (c.cards.length) lines.push(`You picked ${list(c.cards)}.`);
+  if (c.cards.length) lines.push(`You picked ${countedList(c.cards)}.`);
   if (c.memos.length) lines.push(c.memos.length === 1 ? `You signed off “${c.memos[0]}”.` : `You signed off ${c.memos.length} memos.`);
   if (c.builds) lines.push(`You signed off ${c.builds === 1 ? 'a build job' : `${c.builds} build jobs`}.`);
   return lines.slice(0, 4);

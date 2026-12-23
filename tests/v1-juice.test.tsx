@@ -289,9 +289,22 @@ describe('R-008 the sound pass and the Grand Opening', () => {
     expect(document.querySelector('[data-grand-opening]')).toBeNull();
     expect(anyDrawerOpenNow()).toBe(false);
   });
-  it('under Auto-continue it files itself after a short beat, and shows once per clear', () => {
+  it('v1.0 UX pass 2 (#3): the first clear waits for a tap even under Auto-continue', () => {
     vi.useFakeTimers();
-    const c = clearing('grand-auto');
+    const c = clearing('grand-first');
+    mount(<GrandOpening company={c} o={c.lastOutcome!} autopilot="continue" speed={4} />);
+    expect(document.querySelector('[data-grand-hold]')).toBeTruthy();
+    advance(30_000);
+    expect(document.querySelector('[data-grand-opening]')).toBeTruthy();
+    reactAct(() => { document.querySelector<HTMLElement>('[data-grand-continue]')!.click(); });
+    expect(document.querySelector('[data-grand-opening]')).toBeNull();
+  });
+  it('under Auto-continue a later clear files itself after a short beat, and shows once per clear', () => {
+    vi.useFakeTimers();
+    const one = clearing('grand-auto');
+    // a company with an earlier clear already behind it (the auto-file is for clears after the first)
+    expect(one.dungeons.length).toBeGreaterThan(1);
+    const c = { ...one, dungeons: one.dungeons.map(d => (d.n === 2 ? { ...d, cleared: true } : d)) };
     mount(<GrandOpening company={c} o={c.lastOutcome!} autopilot="continue" speed={2} />);
     expect(document.querySelector('[data-grand-opening]')).toBeTruthy();
     advance(autoBeatMs(2) + 900);

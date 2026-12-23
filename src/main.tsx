@@ -29,6 +29,8 @@ import './v04/ui/v1-screens.css';
 import './v04/ui/v1-polish.css';
 // v1.0 W5 (docs/47): accessibility and readability on the theme's tokens (readable font, contrast, ring patterns, zoom).
 import './v04/ui/a11y/a11y.css';
+// v1.0 UX pass 2 (20261225-claude-v1-ux-001): the Big Call, fight panel, loss pause, stop cue and C3 papercuts. Loaded last.
+import './v04/ui/ux2/ux2.css';
 
 /** v0.4 Monster Crew (DEC-037). The v0.3 app in ./App stays in the repo for its tests but no longer ships. */
 const root = document.getElementById('root');

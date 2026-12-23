@@ -74,9 +74,11 @@ export const DEPARTMENT_TOURS: Record<Exclude<FeatureId, 'hire' | 'stations' | '
 export const departmentTour = (id: FeatureId): SpotStep[] => (DEPARTMENT_TOURS as Partial<Record<FeatureId, SpotStep[]>>)[id] ?? [];
 
 /** The first Home of a new company: the empty boss room (R-007 a, JUN-04). */
-export const FIRST_HOME_TOUR = (gate: BossGate, again = false): SpotStep[] => [
+export const FIRST_HOME_TOUR = (gate: BossGate, again = false, idle = true): SpotStep[] => [
   // v1.0 polish (R-057): replayed from Tips & memos, the room may be staffed by now, so the line says what it is for.
-  { target: bossRoomTarget(gate), line: again ? 'Boss rooms: tap one to post staff. An empty one lets parties walk straight past it.' : 'Empty boss room: parties walk straight past it. Tap it to post someone.' },
+  // v1.0 UX pass 2 (readiness #7): with nobody idle the line says what the drawer really offers (a one-tap move).
+  { target: bossRoomTarget(gate), line: again ? 'Boss rooms: tap one to post staff. An empty one lets parties walk straight past it.'
+    : idle ? 'Empty boss room: parties walk straight past it. Tap it to post someone.' : 'Empty boss room: parties walk straight past it. Tap it, then move a guard in with one tap.' },
 ];
 
 /** The Spotlight a next-step row runs once its Go has opened the right screen (empty: the Go itself is the landing). */
@@ -86,7 +88,7 @@ export function stepTour(step: NextStep): SpotStep[] {
     { target: '[data-staffing-chip]', line: 'Your Staffing plan: every idle monster and every empty desk.' },
     { target: '[data-fill-all]', line: 'Posts your strongest idle monsters at the most important desks, in one tap.' },
   ];
-  if ('boss' in go) return [{ target: bossRoomTarget(go.boss), line: 'Empty boss room: tap it, then post a monster (move one from a room if nobody is idle).' }];
+  if ('boss' in go) return [{ target: bossRoomTarget(go.boss), line: 'Empty boss room: tap it, then post a monster (one tap moves a guard in if nobody is idle).' }];
   if ('chair' in go) return [{ target: '.v7-chair[data-empty="true"] .v7d-btn', line: 'Seat a Lord here: their aura covers every battle in this dungeon.' }];
   if ('tab' in go && go.tab === 'company' && step.id === 'promote') return [{ target: '.v4-rank-card .v4-primary', line: 'Every attribute is trained and your review is passed. File it.' }];
   if ('tab' in go && go.tab === 'company' && step.id.startsWith('train-free')) return [{ target: '.v4-attr-list .v4-buy', line: 'The first level of every attribute is free each rank. Tap to train.' }];

@@ -14,7 +14,7 @@ import { buzz, play } from './sound';
 import { directorOfUnit, isDirectorUnit } from '../engine/directors';
 import { directorAbilityName } from '../engine/text07'; // v0.7 art plumbing: directors.json names
 import './v07.css';
-import { IncidentCard, incidentMs } from './BattleControls'; // v0.10 Workplace Incidents
+import { IncidentCard, incidentCard, incidentMs } from './BattleControls'; // v0.10 Workplace Incidents
 import { announce } from './a11y/announce'; // v1.0 W5 R-087
 
 interface Float { key: string; unit: number; text: string; kind: 'damage' | 'crit' | 'heal' | 'miss' | 'status'; status?: StatusId }
@@ -48,7 +48,8 @@ const STATUS_IDS: StatusId[] = ['burn', 'freeze', 'shock', 'poison', 'bleed'];
 const STATUS_TEXT: Record<string, string> = { stun: 'Stunned!', stunned: 'Stunned!', frozen: 'Frozen!', weaken: 'ATK ↓', execute: 'Laid off!', shatter: 'SHATTER!', glacier: 'Glacier!', revive: 'Back up!' };
 
 /** `stage`: optional background URL that overrides the theme and boss stages (Item Audits use their own stages). */
-export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate, evolved, stage, paused = false }: { battle: BattleResult; speed: number; onDone: () => void; theme?: string; bossGate?: BossGate; evolved?: ReadonlySet<SkillId>; stage?: string; /** v0.10: hold on the first beat (the battle intro) */ paused?: boolean }) {
+export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate, evolved, stage, paused = false, panel }: { battle: BattleResult; speed: number; onDone: () => void; theme?: string; bossGate?: BossGate; evolved?: ReadonlySet<SkillId>; stage?: string; /** v0.10: hold on the first beat (the battle intro) */ paused?: boolean;
+  /** v1.0 UX pass 2 (readiness #14): the fight panel under the arena (both sides' HP, the stance, the incident warning) */ panel?: { stance: string | null } }) {
   const beats = useMemo(() => groupBeats(battle.events), [battle]);
   const [beat, setBeat] = useState(0);
   const [floats, setFloats] = useState<Float[]>([]);
@@ -200,6 +201,7 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
     </div>
     <p className="v4-battle-caption">{caption}</p>
     <div className="v4-battle-progress"><i style={{ width: `${(beat / Math.max(1, beats.length - 1)) * 100}%` }} /></div>
+    {panel && <FightPanel battle={battle} hp={hp} beats={beats} beat={beat} stance={panel.stance} />}
   </section>;
 }
 
@@ -216,3 +218,42 @@ export type { BattleEvent };
 
 /** v0.8 WP-10 bug sweep: long hero names overlapped in battle; the label shows the first name (full name on hover). */
 export const fighterLabel = (name: string) => (name.length > 11 ? name.split(/\s+/)[0]!.slice(0, 11) : name);
+
+/**
+ * v1.0 UX pass 2 (readiness #14, PRIYA-11): the fight's key information in the lower third, which used to be empty:
+ * both sides' total HP as two bars (the momentum), the stance this post fights in, and the Workplace Incident warned for
+ * the next turn (or the one that just fired). Read from the same beats the arena plays; nothing new is simulated.
+ */
+export function FightPanel({ battle, hp, beats, beat, stance }: { battle: BattleResult; hp: readonly number[]; beats: ReturnType<typeof groupBeats>; beat: number; stance: string | null }) {
+  const side = (s: 'crew' | 'enemy') => {
+    let now = 0, max = 0;
+    battle.units.forEach((u, i) => { if (u.side === s) { now += Math.max(0, hp[i] ?? 0); max += Math.max(1, u.maxHp); } });
+    return Math.max(0, Math.min(100, Math.round((now / Math.max(1, max)) * 100)));
+  };
+  const crew = side('crew'), party = side('enemy');
+  // The last incident event so far: a warning still pending, or the incident that fired (until two beats later).
+  let warn: BattleEvent | null = null, fired: { e: BattleEvent; at: number } | null = null;
+  for (let b = 0; b <= beat && b < beats.length; b++) for (const e of beats[b]!.events) {
+    if (e.kind !== 'incident') continue;
+    if (e.phase === 'warn') { warn = e; fired = null; } else { warn = null; fired = { e, at: b }; }
+  }
+  const card = warn ? incidentCard(warn) : fired && beat - fired.at <= 2 ? incidentCard(fired.e) : null;
+  const lead = crew === party ? 'Dead even' : crew > party ? 'Your crew leads' : 'The party leads';
+  return <div className="ux2-fight" data-fight-panel>
+    <div className="ux2-fight-bars">
+      <div className="ux2-fight-side" data-side="crew"><span className="ux2-fight-label"><b>Your crew</b><small>{crew}%</small></span>
+        <div className="ux2-fight-bar" role="img" aria-label={`Your crew: ${crew}% HP left`}><i style={{ width: `${crew}%` }} /></div></div>
+      <div className="ux2-fight-side" data-side="party"><span className="ux2-fight-label"><b>The party</b><small>{party}%</small></span>
+        <div className="ux2-fight-bar" role="img" aria-label={`The party: ${party}% HP left`}><i style={{ width: `${party}%` }} /></div></div>
+    </div>
+    <p className="ux2-fight-lead" data-lead={crew > party ? 'crew' : crew < party ? 'party' : 'even'}>{lead}</p>
+    <div className="ux2-fight-row">
+      {stance && <span className="ux2-fight-chip" data-fight-stance><small>Stance</small><b>{stance}</b></span>}
+      <span className={`ux2-fight-chip ux2-fight-incident ${card ? `is-${warn ? 'warn' : 'fired'}` : ''}`} data-fight-incident={card ? (warn ? 'warn' : 'fired') : 'none'}>
+        <small>{warn ? 'Next turn' : card ? 'Incident' : 'Incidents'}</small>
+        <b>{card ? card.headline : 'None warned'}</b>
+        {card && <span className="ux2-fight-why">{card.why}</span>}
+      </span>
+    </div>
+  </div>;
+}

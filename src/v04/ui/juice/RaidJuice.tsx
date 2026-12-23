@@ -141,7 +141,7 @@ export function ChampionIntro({ company, r, auto, speed, onDone, onHand }: { com
           <figcaption>{lead.name}<small>Lv {lead.level} {cls}</small></figcaption></figure>
       </div>
       <p className="jc-champ-party"><b>{r.info.name}</b> · {r.heroes.length} hero{r.heroes.length === 1 ? '' : 'es'}</p>
-      <blockquote className="jc-champ-quote">“{lead.line || r.info.intro}”</blockquote>
+      <blockquote className="jc-champ-quote">“{r.info.intro || lead.line}”</blockquote>{/* v1.0 UX pass 2 (#13): the champion's own intro, not a personality bark ("Already done!") */}
       {auto && <p className="v5-autonext">Auto-continue opens the doors in a moment.</p>}
       <div className="jc-actions">
         {auto && onHand && <button type="button" className="v4-secondary" onClick={() => { onHand(); finish(); }}>Herd this one by hand</button>}

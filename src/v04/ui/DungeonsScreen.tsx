@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { monsterText } from '../engine/content';
 import { themeText, trapText } from '../engine/content05';
@@ -27,16 +27,20 @@ import { roomName } from '../engine/content07'; // v0.8 WP-10
 import { autoContinuePrep, relocateSource, relocateTeam } from '../engine/staffing'; // v0.8 WP-09/WP-10
 import { LootCeremony } from './LootCeremony'; // art wire: loot ceremony fx
 import { directorLine } from '../engine/text07'; // art wire: directors.json lines
-import { GrandOpening, SoClose, StatementStinger, YourCalls } from './juice/StatementJuice'; // v1 juice (docs/43 W3)
+import { GrandOpening, SoClose, StatementStinger, YourCalls, outcomeKey } from './juice/StatementJuice'; // v1 juice (docs/43 W3)
 import { FirstLossPointer, HandPlayInvite } from './guide/Cues'; // v1.0 W4 R-007
+import { AUTO_LOSS_PAUSE, LossPause } from './ux2/LossPause'; // v1.0 UX pass 2 (Readiness #2)
+import { StopCue, stopReason } from './ux2/StopCue'; // v1.0 UX pass 2 (#15)
 import { Term } from './help/Help'; // v1.0 W4 R-046
+import { markSeen } from './help/seen'; // v1.0 UX pass 2 (#5)
 import { announce, quietFor, setAnnounceQuiet } from './a11y/announce'; // v1.0 W5 R-087
 
 
 const GATE_NAME: Record<BossGate, string> = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart (final boss)' };
 const name = (d: DungeonState) => dungeonName(d.n, themeText(d.theme).name);
 
-export function DungeonsScreen({ company, act, speed, onSpeed, autopilot = 'off', onAutopilot = () => {}, showRaid = true, onRaidOpen = () => {} }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void; autopilot?: Autopilot; onAutopilot?: (a: Autopilot) => void; showRaid?: boolean; onRaidOpen?: (open: boolean) => void }) {
+export function DungeonsScreen({ company, act, speed, onSpeed, autopilot = 'off', onAutopilot = () => {}, showRaid = true, onRaidOpen = () => {}, onClockOut, shiftStart = null }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void; autopilot?: Autopilot; onAutopilot?: (a: Autopilot) => void; showRaid?: boolean; onRaidOpen?: (open: boolean) => void;
+  /** v1.0 UX pass 2 (readiness #15): Clock out, and when this shift started (the stop cue) */ onClockOut?: () => void; shiftStart?: number | null }) {
   const [focus, setFocus] = useState<number | undefined>(undefined);
   // v0.8 WP-04: explainers know the autopilot and whether a raid is on screen (calm moments only).
   const shell = useContext(CalmContext); // v0.9.2 R-023: the app shell's sheets (away sheet, Settings) still count
@@ -47,7 +51,7 @@ export function DungeonsScreen({ company, act, speed, onSpeed, autopilot = 'off'
   return <CalmContext.Provider value={calm}>{dungeonsBody()}</CalmContext.Provider>;
   function dungeonsBody() {
   if (company.raid && showRaid) return <RaidView company={company} act={act} speed={speed} onSpeed={onSpeed} autopilot={autopilot} onAutopilot={onAutopilot} onHQ={() => onRaidOpen(false)} />;
-  if (company.lastOutcome) return <Outcome company={company} act={act} autopilot={autopilot} onAutopilot={onAutopilot} openStations={n => { act(dismissOutcome); setFocus(n); }} />;
+  if (company.lastOutcome) return <Outcome company={company} act={act} autopilot={autopilot} onAutopilot={onAutopilot} openStations={n => { act(dismissOutcome); setFocus(n); }} onClockOut={onClockOut} shiftStart={shiftStart} />;
   return <HomeScreen company={company} act={act} focus={focus} onFocus={setFocus} />;
   } // end v0.8 WP-04
 }
@@ -65,8 +69,11 @@ function postLabel(company: CompanyState, uid: string): string {
   return `${name(d)} · ${at.post.kind === 'boss' ? GATE_NAME[at.post.gate].split(' (')[0] : roomName(d, at.post.tile)}`; // v0.8 WP-10
 }
 
-/** Auto-continue pauses after this many losses in a row, so an unattended company doesn't bleed gold and items to thieves. */
-export const AUTO_LOSS_LIMIT = 3;
+/**
+ * Auto-continue pauses after this many losses in a row, so an unattended company doesn't bleed gold and items to thieves.
+ * v1.0 UX pass 2 (docs/43 decision "Readiness #2"): 3 → 2, with the hand-play invite, why we lost and the one fix.
+ */
+export const AUTO_LOSS_LIMIT = AUTO_LOSS_PAUSE;
 let lossStreak = 0;
 /** Count consecutive losses as outcomes are shown (exported for tests). */
 export function noteOutcome(won: boolean, key: string, seen: Set<string> = noted): number {
@@ -77,7 +84,7 @@ export function noteOutcome(won: boolean, key: string, seen: Set<string> = noted
 }
 const noted = new Set<string>();
 
-function Outcome({ company, act, openStations, autopilot, onAutopilot }: { company: CompanyState; act: Act; openStations: (n: number) => void; autopilot: Autopilot; onAutopilot: (a: Autopilot) => void }) {
+function Outcome({ company, act, openStations, autopilot, onAutopilot, onClockOut, shiftStart = null }: { company: CompanyState; act: Act; openStations: (n: number) => void; autopilot: Autopilot; onAutopilot: (a: Autopilot) => void; onClockOut?: () => void; shiftStart?: number | null }) {
   const o = company.lastOutcome!;
   const d = dungeonOf(company, o.dungeon);
   const nextN = o.newDungeon ?? o.dungeon;
@@ -90,19 +97,23 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
   // Tommy's bug (v0.9): a raid the player left by hand is a stop signal; Auto-continue must not start the next one.
   const leftByHand = !!o.abandoned;
   const drawerOpen = useAnyDrawerOpen();
+  // v1.0 UX pass 2 (readiness #15): Clock out on this statement holds the countdown (Auto-continue stays on for next time).
+  const [clocked, setClocked] = useState(false);
+  const stop = useMemo(() => stopReason(company, o, shiftStart, Date.now(), outcomeKey(company, o)), [o, shiftStart]); // eslint-disable-line react-hooks/exhaustive-deps
+  const clockOut = onClockOut ? () => { setClocked(true); onClockOut(); } : undefined;
   // Auto-continue keeps the company working: the next raid opens by itself (a new, unstaffed dungeon stops it).
-  const gateOpen = autopilot === 'continue' && nextStaffed && !tooManyLosses && !leftByHand;
+  const gateOpen = autopilot === 'continue' && nextStaffed && !tooManyLosses && !leftByHand && !clocked;
   const [countdown, setCountdown] = useState(gateOpen ? 4 : 0);
   // v0.9.2 R-021 (REX-02): the countdown re-arms when the gate opens on this statement (Relocate team staffs the new
   // dungeon), instead of waiting forever with no note.
   const wasOpen = useRef(gateOpen);
   useEffect(() => { if (gateOpen && !wasOpen.current) setCountdown(4); wasOpen.current = gateOpen; }, [gateOpen]);
   useEffect(() => {
-    if (autopilot !== 'continue' || !nextStaffed || tooManyLosses || leftByHand) { setCountdown(0); return; }
+    if (autopilot !== 'continue' || !nextStaffed || tooManyLosses || leftByHand || clocked) { setCountdown(0); return; }
     if (countdown <= 0 || drawerOpen) return; // UI review: never launch a raid over an open drawer
     const t = window.setTimeout(() => { if (countdown === 1) act(c => (c.lastOutcome ? startRaid(autoContinuePrep(dismissOutcome(c), nextN), nextN) : c), 'card'); /* v0.8 WP-09: free hires and empty desks first */ setCountdown(countdown - 1); }, 1000);
     return () => window.clearTimeout(t);
-  }, [autopilot, countdown, nextStaffed, nextN, act, tooManyLosses, drawerOpen, leftByHand]);
+  }, [autopilot, countdown, nextStaffed, nextN, act, tooManyLosses, drawerOpen, leftByHand, clocked]);
   const bones = (o as { bones?: number }).bones ?? 0, gems = (o as { gems?: number }).gems ?? 0;
   // v1.0 W5 R-087: the result, once per statement (it must not be dropped by the rate limit)
   useEffect(() => { announce(`${o.won ? 'Raid repelled' : o.abandoned ? 'Raid abandoned' : 'Raid lost: the heroes got away'}. ${o.partyName}. ${o.won ? `+${abbreviate(o.gold)} gold` : ''}`, { priority: 2 }); }, [o]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -126,22 +137,26 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
   // below the fold, under the ledger and the cameos, so the stop looked like a stall).
   const paused: { key: string; text: string } | null = autopilot !== 'continue' ? null
     : leftByHand ? { key: 'left', text: 'you left the raid. Start the next one when you\u2019re ready and Auto-continue picks up from there.' }
-    : tooManyLosses ? { key: 'losses', text: `${streak} raids lost in a row. Thieves take gold and gear on every loss, so strengthen the crew (staff, gear, room upgrades) or replay an easier dungeon before starting the next raid.` }
+    : tooManyLosses ? null /* v1.0 UX pass 2: the LossPause card below says why, the one fix and invites hand play */
     : !nextStaffed ? { key: 'staff', text: `staff the new dungeon first${relocateFrom !== null ? ' (one tap: Relocate team)' : ''}.` }
     : null;
   return <div className={`v4-screen v5-outcome ${o.won ? 'won' : 'lost'}`}>
     {paused && <p className="v92-auto-banner" role="status" data-auto-paused={paused.key}><b>Auto-continue paused:</b> {paused.text}</p>}
     {countdown > 0 && <p className="v5-autonext v92-auto-banner">Auto-continue: next raid in {countdown}… <button type="button" className="v4-secondary" onClick={() => onAutopilot('path')}>Stop</button></p>}
-    {/* v1.0 W4 R-007 (DANA-02): autopilot teaches passivity; at the loss wall and before a new dungeon, invite hand play */}
-    {autopilot !== 'off' && !o.won && tooManyLosses && nextStaffed && <HandPlayInvite line={`${streak} losses in a row. Autopilot plays it safe, and you can herd better: send them over traps, away from campfires.`}
-      action="Try this one by hand" onHand={() => { onAutopilot('off'); act(c => (c.lastOutcome ? startRaid(dismissOutcome(c), nextN) : c), 'card'); }} />}
+    {/* v1.0 UX pass 2 (readiness #15): a good place to stop (after a clear, or 20 minutes in); never a pause by itself */}
+    {stop && clockOut && !clocked && (countdown > 0 ? <StopCue compact reason={stop} onClockOut={clockOut} /> : <StopCue reason={stop} onClockOut={clockOut} supervisors={company.dungeons.some(x => !!x.manager)} />)}
+    {clocked && <p className="v92-auto-banner ux2-clocked" role="status">Clocked out. Your shift report waits for you next time.{autopilot === 'continue' ? ' Auto-continue picks up when you start the next raid.' : ''}</p>}
+    {/* v1.0 W4 R-007 (DANA-02): autopilot teaches passivity; at the loss wall and before a new dungeon, invite hand play.
+        v1.0 UX pass 2 (Readiness #2): after the 2nd loss in a row, one card: why we lost, the one fix, and hand play. */}
+    {autopilot !== 'off' && !o.won && !o.abandoned && tooManyLosses && nextStaffed && <LossPause company={company} o={o} streak={streak} act={act}
+      onHand={() => { onAutopilot('off'); act(c => (c.lastOutcome ? startRaid(dismissOutcome(c), nextN) : c), 'card'); }} />}
     {autopilot !== 'off' && o.newDungeon && nextStaffed && <HandPlayInvite line="Next up: a brand-new floor plan. Play its first raid by hand to learn where the traps and forks are."
       action="Play the next raid by hand" onHand={() => onAutopilot('off')} />}
     <FirstLossPointer company={company} onBack={() => openStations(o.dungeon)} />
     <Sheet kind="statement" title="Quarterly Statement" level={2} meta={[['Account', name(d)], ['Re', o.partyName]]}
       stamp={<Stamp text={o.won ? 'Approved' : o.abandoned ? 'Void' : 'Written off'} tone={o.won ? 'approved' : 'void'} />}>
       <p className="v6-outcome-headline">{o.won ? 'Raid repelled.' : o.abandoned ? 'Raid abandoned.' : 'The heroes got away with it.'}</p>
-      {/* v1 juice R-015 */}<SoClose company={company} o={o} />
+      {/* v1 juice R-015 */}<SoClose company={company} o={o} hideWhy={autopilot !== 'off' && tooManyLosses && nextStaffed} />
       <blockquote>“{o.line}”</blockquote>
       <LootCeremony won={o.won} abandoned={!!o.abandoned} gold={o.gold} souls={o.souls ?? 0} items={o.items.length} stolen={!!o.stolenGold || !!o.stolenItem} />
       <Ledger rows={rows} />
@@ -155,7 +170,7 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
     {!o.won && !o.abandoned && <StaffCameo roles={['security']} staffKey={`stations#${company.seed}:${o.dungeon}:${o.raidNo}:${company.counters.raids}` /* v1.0 W7 (DANA-05): a new line per loss */} fallbackLine="In my defence, they had a very convincing clipboard." className="compact" />}
     {/* v0.8 WP-08 */}{!o.won && <GetStronger company={company} act={act} n={o.dungeon} />}
     <Coach company={company} act={act} />
-    {/* v1 juice R-008: the stingers, and the Grand Opening on a clear */}<StatementStinger company={company} o={o} /><GrandOpening company={company} o={o} autopilot={autopilot} />
+    {/* v1 juice R-008: the stingers, and the Grand Opening on a clear */}<StatementStinger company={company} o={o} /><GrandOpening company={company} o={o} autopilot={autopilot} onFiled={() => act(c => markSeen(c, 'managers'))} />
     <div className="v5-outcome-actions">
       <button type="button" className="v4-secondary" onClick={() => act(dismissOutcome, 'tap')}>Back to the dungeon</button>
       {nextStaffed

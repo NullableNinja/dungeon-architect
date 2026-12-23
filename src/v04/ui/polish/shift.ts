@@ -10,6 +10,7 @@ import { rankTitle } from '../../engine/content';
 import { themeText } from '../../engine/content05';
 import { dungeonName } from '../../engine/data05';
 import { abbreviate } from '../../engine/format';
+import { midSentence } from '../ux2/copy'; // v1.0 UX pass 2 (#13): "Repelled a quartet", not "Repelled A quartet"
 
 export const SHIFT_KEY = 'dungeon-architect:v04:shift';
 /** Hidden (or silent) this long and the shift is over; the next open shows its report. */
@@ -65,7 +66,7 @@ export function trackShift(s: Shift, c: CompanyState, now: number): Shift {
   }
   if (was.merges > s.start.merges) { const k = was.merges - s.start.merges; best = better(best, { kind: 'merge', text: k > 1 ? `Signed ${k} mergers` : 'Signed a merger' }); }
   const o = c.lastOutcome;
-  if (o?.won && fin(o.gold) > 0) best = better(best, { kind: 'win', text: `Repelled ${o.partyName} for +${abbreviate(o.gold)} gold`, gold: fin(o.gold) });
+  if (o?.won && fin(o.gold) > 0) best = better(best, { kind: 'win', text: `Repelled ${midSentence(o.partyName)} for +${abbreviate(o.gold)} gold`, gold: fin(o.gold) });
   return { ...s, gold: s.gold + earned, lastGold: gold, best, lastSeen: Math.max(s.lastSeen, now) };
 }
 /** Whether the shift is over at `now`: hidden for SHIFT_END_MS, or no sign of life for that long (the tab was closed). */

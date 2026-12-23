@@ -184,7 +184,10 @@ describe('WP-04: explainers wait for calm moments', () => {
     expect(explainerDue({ ...inRaid, raid: { ...inRaid.raid!, stage: 'pick' } }, 'cards')).toBe(false);
     expect(explainerDue({ ...v, lastOutcome: finishRaid(inRaid, true).lastOutcome }, 'forks')).toBe(false);
     expect(explainerDue(v, 'forks')).toBe(true);
-    expect(explainerDue(v, 'cards')).toBe(true);
+    // v1.0 UX pass 2 (readiness #5): the cards card is said at the first card shrine (first use), never on Home later;
+    // forks wait on Home only for a company whose coach never showed the fork chip (it is the forks card at first use).
+    expect(explainerDue(v, 'cards')).toBe(false);
+    expect(explainerDue({ ...v, seen: [...(v.seen ?? []), 'coach:fork'] }, 'forks')).toBe(false);
     expect(explainerDue({ ...v, counters: { ...v.counters, raids: 1 } }, 'forks')).toBe(false);
     expect(explainerDue({ ...v, counters: { ...v.counters, raids: 2 } }, 'cards')).toBe(false);
   });

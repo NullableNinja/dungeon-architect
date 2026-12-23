@@ -9,7 +9,7 @@ import { promotionTarget } from '../../engine/roster';
 import { nextTalentCost, talentsOwned } from '../../engine/talents';
 import { CHESTS, chestPrice } from '../../engine/treasury';
 import type { CoachId, ExplainerId, PageId } from './handbook';
-import { announcementPending, isUnlocked, opensAtLabel, type FeatureId } from '../../engine/unlocks'; // v0.8 rollout
+import { announceMark, announcementPending, isUnlocked, opensAtLabel, type FeatureId } from '../../engine/unlocks'; // v0.8 rollout
 
 /**
  * v0.8 rollout (docs/35_FEATURE_ROLLOUT.md): the department each explainer belongs to. An explainer waits until its
@@ -101,6 +101,14 @@ export function orientationOfferDue(c: CompanyState): boolean {
   return c.counters.raids > 1 && !hasSeen(c, 'orientation-offer') && !hasSeen(c, 'orientation') && !coachTouched(c);
 }
 
+/**
+ * v1.0 UX pass 2 (readiness #5): explainers a department memo already covers, word for word (the Forge memo and "The
+ * Forge Is Open"; the Mergers memo and "Three of a Kind"). The memo's "Show me" tour is the first-use guidance.
+ */
+export const MEMO_COVERS: Partial<Record<ExplainerId, FeatureId>> = { forge: 'forge', ranked_monsters: 'merging' };
+/** The first-use note inside the first card shrine (the `cards` card, said where it is used). */
+export const CARDS_FIRST_USE = 'cards';
+
 /** v0.7 explainer thresholds (Tommy's brief, 2026-12-22): Case Files after 10 distinct cards, Item Audits at item level 20. */
 export const V07_EXPLAINER_THRESHOLDS = { caseFilesCards: 10, auditItemLevel: 20 } as const;
 
@@ -129,11 +137,16 @@ export const chestAffordable = (c: CompanyState) => CHESTS.some(ch => (ch.curren
 export function explainerDue(c: CompanyState, id: ExplainerId, ctx: { chestAffordable?: boolean } = {}): boolean {
   if (hasSeen(c, id) || coachActive(c)) return false;
   if (!isUnlocked(c, EXPLAINER_FEATURE[id]) || announcementPending(c, EXPLAINER_FEATURE[id])) return false; // v0.8 rollout: memo first
+  // v1.0 UX pass 2 (readiness #5): a department memo that already said the same thing counts as this card read.
+  const covered = MEMO_COVERS[id];
+  if (covered && hasSeen(c, announceMark(covered))) return false;
   switch (id) {
     // v0.8 WP-04: forks and cards wait for a calm moment on Home (no raid running) instead of interrupting one. Not
     // after the first raid: the coach just showed forks, and that first Home visit belongs to the Interim Supervisor.
-    case 'forks': return !c.raid && !c.lastOutcome && c.counters.raids >= 2;
-    case 'cards': return !c.raid && !c.lastOutcome && c.counters.raids >= 3;
+    // v1.0 UX pass 2 (readiness #5): explained at first USE, not after. The coach's fork chip is the forks card at the
+    // first fork (so it never comes back three raids later); the cards card shows inside the first card shrine itself.
+    case 'forks': return !hasSeen(c, 'coach:fork') && !c.raid && !c.lastOutcome && c.counters.raids >= 2;
+    case 'cards': return false;
     case 'blacksmith': return c.rank >= UNLOCKS.blacksmith;
     // v0.9.2 R-016: the Forge opens at the Dungeon 1 clear, at rank 1. A save that read the rank 3 card knows it already.
     case 'forge': return !hasSeen(c, 'blacksmith');

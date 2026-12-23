@@ -79,6 +79,19 @@ export function HandbookDrawer({ open, onClose, initial, onReplayOrientation, co
  * A first-time explainer card (design §6.4): shown once, until "Got it" (or closing it) marks it seen. Mount it where
  * its trigger happens and gate it with `when` (see `explainerDue` / `nextExplainer` in ./seen).
  */
+// v1.0 UX pass 2 (readiness #5): at most one explainer per room visit. The app names each visit (room and a counter);
+// the first explainer shown in it keeps the floor, and the next one waits for another visit. No key, no limit (tests).
+let visit = { key: '', id: null as string | null };
+/** The app shell: a new room visit started. */
+export function setExplainerVisit(key: string): void { if (visit.key !== key) visit = { key, id: null }; }
+/** Whether `id` may show in this visit (and claim it). */
+function visitAllows(id: string, claim: boolean): boolean {
+  if (!visit.key) return true;
+  if (visit.id && visit.id !== id) return false;
+  if (claim) visit.id = id;
+  return true;
+}
+
 export function Explainer({ id, company, act, when = true }: { id: ExplainerId; company: CompanyState; act: Act; when?: boolean }) {
   const [more, setMore] = useState(false);
   const calm = useContext(CalmContext); // v0.8 WP-04: never while an autopilot runs a raid; forks copy follows autopilot
@@ -86,10 +99,10 @@ export function Explainer({ id, company, act, when = true }: { id: ExplainerId; 
   // drawer is in the count, so the check only applies while it is not showing yet.
   const drawerOpen = useAnyDrawerOpen();
   const showing = useRef(false);
-  const want = when && !hasSeen(company, id) && !explainersBlocked(calm) && (showing.current || !drawerOpen);
+  const want = when && !hasSeen(company, id) && !explainersBlocked(calm) && (showing.current || !drawerOpen) && visitAllows(id, false);
   const turn = useGuideTurn('explainer', id, want); // v1.0 W4 R-023: never over a tour or a memo
   const shown = want && turn;
-  useLayoutEffect(() => { showing.current = shown; });
+  useLayoutEffect(() => { showing.current = shown; if (shown) visitAllows(id, true); });
   const text = id === 'forks' && calm.autopilot !== 'off' ? FORKS_AUTO : EXPLAINERS[id];
   const done = () => act(c => markSeen(c, id));
   return <>

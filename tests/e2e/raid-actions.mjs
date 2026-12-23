@@ -1,5 +1,8 @@
 import { button, expect, readCompany } from './session.mjs';
 
+/** v1.0 UX pass 2: the Big Call card (once per raid, a modal choice at one fork; its corridors are the same "Choose a corridor" group). */
+export const bigCallCard = page => page.locator('[data-big-call]');
+
 export function firstOffer(page, stage) {
   switch (stage) {
     case 'fork': return page.getByRole('group', { name: 'Choose a corridor' }).getByRole('button').first();

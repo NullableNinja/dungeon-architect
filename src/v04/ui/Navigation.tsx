@@ -79,9 +79,10 @@ export function QuickRow({ actions, onAction, max = actions.length, className = 
 
 /** Company HQ: the directory of every room and department, with to-do badges and the rollout's "Opens after" notes. */
 export function HqScreen({ groups, quick, onAction, onGo, tray, footer }: { groups: HqGroup[]; quick: QuickAction[]; onAction: (id: QuickId) => void; onGo: (t: NavTarget, feature?: FeatureId) => void;
-  /** v1.0 polish (R-057): the New departments tray, under To do now */ tray?: ReactNode; /** v1.0 polish (R-026): Clock out, at the end */ footer?: ReactNode }) {
+  /** v1.0 polish (R-057): the New departments tray, under To do now */ tray?: ReactNode;
+  /** v1.0 polish (R-026): Clock out. v1.0 UX pass 2 (C3): at the top beside the lede, not buried under Settings */ footer?: ReactNode }) {
   return <div className="v4-screen v10-hq">
-    <p className="v10-hq-lede">Defend is the red button. Everything else lives here.</p>
+    <div className="ux2-hq-top"><p className="v10-hq-lede">Defend is the red button. Everything else lives here.</p>{footer}</div>
     {quick.length > 0 && <section className="v10-hq-quick" aria-label="To do now"><h2 className="v10-hq-h">To do now</h2><QuickRow actions={quick} onAction={onAction} /></section>}
     {tray}
     {groups.map(g => <section key={g.id} className="v10-hq-group" aria-labelledby={`hq-${g.id}`}>
@@ -101,7 +102,6 @@ export function HqScreen({ groups, quick, onAction, onGo, tray, footer }: { grou
             </button>}
       </li>)}</ul>
     </section>)}
-    {footer}
   </div>;
 }
 

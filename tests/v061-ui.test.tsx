@@ -44,7 +44,8 @@ it('auto-continue counts losses in a row once per outcome and resets on a win', 
   expect(noteOutcome(false, 'a', seen)).toBe(1);
   expect(noteOutcome(false, 'a', seen)).toBe(1); // re-render of the same outcome doesn't count twice
   expect(noteOutcome(false, 'b', seen)).toBe(2);
-  expect(noteOutcome(false, 'c', seen)).toBe(AUTO_LOSS_LIMIT);
+  expect(noteOutcome(false, 'c', seen)).toBe(3);
+  expect(AUTO_LOSS_LIMIT).toBe(2); // v1.0 UX pass 2 (docs/43 Readiness #2): Auto-continue pauses after the 2nd loss in a row
   expect(noteOutcome(true, 'd', seen)).toBe(0);
 });
 

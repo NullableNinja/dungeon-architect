@@ -97,7 +97,14 @@ export function StaffPicker({ company, act, n, post, onDone }: { company: Compan
     for (const r of rows) if (next.length < cap && !next.includes(r.m.uid) && (r.free || r.here) && !r.down) next.push(r.m.uid);
     return next;
   });
+  // v1.0 UX pass 2 (readiness #7): an empty boss room with nobody idle gets a one-tap "Move X here" (a minion-room guard,
+  // strongest first; else the weakest of a boss room that has company), so the first tip is never a dead end.
+  const mover = post.kind === 'boss' && current.length === 0 && !rows.some(r => r.free && !r.down) && !fighting ? moveCandidate(company, n, raidHp) : null;
   return <div className="v6-staff-picker">
+    {mover && <div className="ux2-move" data-move-in={mover.uid}>
+      <button type="button" className="v4-primary" onClick={() => { act(c => station(c, n, post, [mover.uid]), 'tap'); onDone(); }}>Move {mover.name} here<small>from {mover.from}</small></button>
+      <small className="v4-muted">Nobody is idle, so one of your guards changes desks. You can move them back any time.</small>
+    </div>}
     <div className="v6-picker-head"><span className="v6-label">{picked.length}/{cap} assigned</span>
       <button type="button" className="v4-secondary" onClick={fillBest} disabled={picked.length >= cap || !rows.some(r => !picked.includes(r.m.uid) && (r.free || r.here) && !r.down)}>{picked.length >= cap ? 'All desks filled' : 'Fill with best available'}<WhyNot reason={picked.length < cap && !rows.some(r => !picked.includes(r.m.uid) && (r.free || r.here) && !r.down) ? FILL_BEST_REASON : null} /></button></div>
     {fighting && <p className="v5-warning">Stations are locked during a fight. Change them after the battle.</p>}
@@ -117,4 +124,25 @@ export function StaffPicker({ company, act, n, post, onDone }: { company: Compan
     {!rows.some(r => r.free) && !showAll && <p className="v4-muted">Everyone is posted somewhere. Hire more at the Tavern (Hire), or show monsters on other posts to move them.</p>}
     <button type="button" className="v4-primary" disabled={fighting} onClick={() => { act(c => station(c, n, post, picked), 'tap'); onDone(); }}>Save assignments</button>
   </div>;
+}
+
+/** v1.0 UX pass 2 (#7): who to move into an empty boss room when the break room is empty, or null. */
+export function moveCandidate(c: CompanyState, n: number, raidHp: Record<string, number> = {}): { uid: string; name: string; from: string } | null {
+  const up = (uid: string) => (raidHp[uid] ?? 1) > 0;
+  const named = (uid: string) => { const m = c.monsters.find(x => x.uid === uid)!; return { uid, name: m.name ?? monsterText(m.type).name, from: postName(c, uid) }; };
+  const power = (uid: string) => { const m = c.monsters.find(x => x.uid === uid); return m ? monsterPower(c, m) : 0; };
+  const d = dungeonOf(c, n);
+  const busy = c.raid && c.raid.dungeon !== n ? c.raid.dungeon : null; // a monster defending another raid can't move
+  const rooms = Object.values(d.rooms).flat().filter(up).sort((a, b) => power(b) - power(a));
+  if (rooms[0]) return named(rooms[0]);
+  for (const g of ['mini', 'mid', 'final'] as const) {
+    const here = d.bosses[g].filter(up);
+    if (here.length > 1) return named([...here].sort((a, b) => power(a) - power(b))[0]!);
+  }
+  if (busy === null) for (const x of c.dungeons) {
+    if (x.n === n) continue;
+    const spare = Object.values(x.rooms).flat().filter(up).sort((a, b) => power(b) - power(a))[0];
+    if (spare) return named(spare);
+  }
+  return null;
 }

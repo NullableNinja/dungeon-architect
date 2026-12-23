@@ -24,6 +24,7 @@ import { autoBeatMs, prefersReducedMotion } from './motion';
 import { countRaid } from './playStats';
 import { useCues, type CuePlan } from './sfx';
 import { comboLine, lossReason, soCloseLine, yourCalls } from './statement';
+import { bigCallFor, bigCallLine, useBigCalls } from '../ux2/BigCall'; // v1.0 UX pass 2
 import './juice.css';
 
 /** The statement's identity: one stinger, one stats count and one ceremony per raid. */
@@ -43,10 +44,10 @@ export function StatementStinger({ company, o }: { company: CompanyState; o: Rai
 }
 
 /** R-015: the near-miss line and the reason, under the headline of a lost raid. */
-export function SoClose({ company, o }: { company: CompanyState; o: RaidOutcome }) {
+export function SoClose({ company, o, hideWhy = false }: { company: CompanyState; o: RaidOutcome; /** v1.0 UX pass 2: the loss pause card already says why */ hideWhy?: boolean }) {
   if (o.won || o.abandoned) return null;
   const j = journalForOutcome(o, company.seed);
-  const close = soCloseLine(o, j), why = lossReason(company, o, j);
+  const close = soCloseLine(o, j), why = hideWhy ? null : lossReason(company, o, j);
   if (!close && !why) return null;
   return <div className="jc-so-close" data-so-close={close ? 'yes' : 'no'}>
     {close && <p className="jc-close-line"><b>{close}</b></p>}
@@ -56,28 +57,35 @@ export function SoClose({ company, o }: { company: CompanyState; o: RaidOutcome 
 
 /** R-041 + R-035: what the player chose by hand, and the raid's best trap combo. Hidden when there's nothing to credit. */
 export function YourCalls({ company, o }: { company: CompanyState; o: RaidOutcome }) {
+  useBigCalls(); // v1.0 UX pass 2: the Big Call is credited first
   if (o.abandoned) return null;
   const j = journalForOutcome(o, company.seed);
-  const calls = yourCalls(j), combo = comboLine(j);
+  const big = bigCallFor(o, company.seed);
+  // The Big Call made by hand is also a herded fork in the journal: credit it once, as the Big Call.
+  const herded = big?.byHand && big.landed && j?.calls.herded[big.landed] ? { ...j.calls.herded, [big.landed]: { ...j.calls.herded[big.landed]!, times: j.calls.herded[big.landed]!.times - 1 } } : null;
+  const own = herded ? { ...j!, calls: { ...j!.calls, herded: Object.fromEntries(Object.entries(herded).filter(([, h]) => h.times > 0)) } } : j;
+  const calls = [...(big ? [bigCallLine(big)] : []), ...yourCalls(own)].slice(0, 4), combo = comboLine(j);
   if (!calls.length && !combo) return null;
   return <section className="jc-calls" aria-label="Your calls" data-your-calls={calls.length}>
-    {calls.length > 0 && <><h3>Your calls</h3><ul>{calls.map(line => <li key={line}>{line}</li>)}</ul></>}
+    {calls.length > 0 && <><h3>Your calls</h3><ul>{calls.map((line, i) => <li key={line} data-big-call-line={big && i === 0 ? (big.byHand ? 'hand' : 'auto') : undefined}>{line}</li>)}</ul></>}
     {combo && <p className="jc-best-combo" data-best-combo>{combo}</p>}
   </section>;
 }
 
 const opened = new Set<string>();
+/** v1.0 UX pass 2 (#3): this statement is the company's first dungeon clear (only one dungeon cleared so far). */
+export const firstClearOf = (c: CompanyState, o: RaidOutcome) => !!o.cleared && o.won && c.dungeons.filter(d => d.cleared).length <= 1;
 /**
  * R-008 (PRIYA-01): every dungeon clear gets a Grand Opening. A horned wax seal stamps CLEARED, the dungeon's name is
  * hand-lettered, the next dungeon's blueprint unrolls, paper confetti and the fanfare, then Continue. It holds the
  * statement like a drawer (so Auto-continue's countdown waits under it) and, under Auto-continue, files itself after a
  * short beat. Reduced motion shows the finished card at once, without confetti.
  */
-export function GrandOpening({ company, o, autopilot, speed = 1 }: { company: CompanyState; o: RaidOutcome; autopilot: string; speed?: number }) {
+export function GrandOpening({ company, o, autopilot, speed = 1, onFiled }: { company: CompanyState; o: RaidOutcome; autopilot: string; speed?: number; /** v1.0 UX pass 2 (#5): it says what the Dungeon Cleared card said */ onFiled?: () => void }) {
   const key = outcomeKey(company, o);
   const [open, setOpen] = useState(() => o.cleared && o.won && !opened.has(key));
   const reduced = useRef(prefersReducedMotion()).current;
-  const close = () => { opened.add(key); setOpen(false); };
+  const close = () => { opened.add(key); setOpen(false); onFiled?.(); };
   useEffect(() => { if (open) opened.add(key); }, [open, key]);
   useDrawerHold(open);
   useBack(open, close);
@@ -89,7 +97,10 @@ export function GrandOpening({ company, o, autopilot, speed = 1 }: { company: Co
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
   }); // eslint-disable-line react-hooks/exhaustive-deps
-  const auto = autopilot === 'continue';
+  // v1.0 UX pass 2 (readiness #3): the company's FIRST clear waits for a tap even under Auto-continue (autopilot waits
+  // behind it, as it does for any drawer); later clears may still file themselves after a short beat.
+  const first = firstClearOf(company, o);
+  const auto = autopilot === 'continue' && !first;
   useEffect(() => {
     if (!open || !auto) return;
     const t = window.setTimeout(close, autoBeatMs(speed) + 800);
@@ -122,6 +133,7 @@ export function GrandOpening({ company, o, autopilot, speed = 1 }: { company: Co
       </div>}
       <p className="jc-tally">Your company now runs {count} dungeon{count === 1 ? '' : 's'}{o.gems ? ` · +${o.gems} gems` : ''}.</p>
       {auto && <p className="v5-autonext">Auto-continue files this in a moment.</p>}
+      {first && autopilot === 'continue' && <p className="v5-autonext" data-grand-hold>Your first clear. Auto-continue waits until you tap Continue.</p>}
       <button type="button" ref={go} className="v4-primary v4-big jc-continue" onClick={() => { buzz(14); close(); }} data-grand-continue>Continue</button>
     </div>
   </div>;

@@ -114,3 +114,55 @@ test('dialog focus is taken, trapped and returned (Settings), and the readable-t
   await expect(defendButton(page)).toBeInViewport();
   await expect(barItem(page, 'Crew')).toBeInViewport();
 });
+
+// v1.0 UX pass 2 (20261225-claude-v1-ux-001): the Big Call card (focus taken and kept inside), the fight panel in the
+// battle's lower third, and the 2-loss autopilot pause all pass axe with no text under 12 px; every new control is 44 px.
+// One test each: a context runs one company tab at a time (R-001's tab lock).
+const seedUx2 = (page, raw, settings) => page.addInitScript(({ key, raw, settings }) => {
+  if (sessionStorage.getItem('ux2')) return;
+  sessionStorage.setItem('ux2', '1'); localStorage.setItem(key, raw);
+  if (settings) localStorage.setItem('dungeon-architect:v04:settings', settings);
+}, { key: SAVE_KEY, raw, settings });
+async function tapSize(locator) {
+  for (const b of await locator.all()) { const box = await b.boundingBox(); expect(box?.height ?? 0, 'tap height').toBeGreaterThanOrEqual(44); expect(box?.width ?? 0, 'tap width').toBeGreaterThanOrEqual(44); }
+}
+
+test('UX pass 2: the Big Call card under Auto-continue passes axe, keeps focus and has 44 px corridors', async ({ app }, info) => {
+  const { page } = app;
+  await seedUx2(page, save('raid-fork'), JSON.stringify({ sound: false, haptics: false, speed: 1, autopilot: 'continue' }));
+  await page.goto('./');
+  await dismissAway(page);
+  const card = page.getByRole('dialog', { name: /this fork decides the raid/i });
+  await expect(card).toBeVisible();
+  await expect(card.locator('[data-big-call-timer]')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[data-big-call]'))).toBe(true);
+  await checkHere(page, `${info.project.name} Big Call`);
+  await tapSize(card.locator('.ux2-bigcall-option'));
+  // Unattended play never stalls: the card takes the Auto-path pick by itself.
+  await expect(card).toBeHidden({ timeout: 15_000 });
+});
+
+test('UX pass 2: the fight panel passes axe with no text under 12 px', async ({ app }, info) => {
+  const { page } = app;
+  await seedUx2(page, save('raid-battle'));
+  await page.goto('./');
+  await dismissAway(page);
+  await expect(page.locator('[data-fight-panel]')).toBeVisible();
+  await checkHere(page, `${info.project.name} fight panel`);
+});
+
+test('UX pass 2: the 2-loss autopilot pause passes axe; its buttons are 44 px', async ({ app }, info) => {
+  const { page } = app;
+  const lost = JSON.parse(save('state-outcome'));
+  test.skip(!lost.company?.lastOutcome, 'state-outcome has no statement');
+  lost.company.lastOutcome = { ...lost.company.lastOutcome, won: false, abandoned: false, cleared: false, newDungeon: null };
+  lost.company.lossStreak = 2;
+  await seedUx2(page, JSON.stringify(lost), JSON.stringify({ sound: false, haptics: false, speed: 1, autopilot: 'continue' }));
+  await page.goto('./');
+  await dismissAway(page);
+  const pause = page.locator('[data-auto-paused="losses"]');
+  await expect(pause).toBeVisible();
+  await closeExplainers(page);
+  await checkHere(page, `${info.project.name} loss pause`);
+  await tapSize(pause.locator('button'));
+});

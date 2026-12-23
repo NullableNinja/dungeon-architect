@@ -14,7 +14,7 @@ import { startRaid } from '../src/v04/engine/raid';
 import { decodeSave, V04_SAVE_KEY } from '../src/v04/engine/save';
 import { breakRoom } from '../src/v04/engine/staffing';
 import { FEATURE_UNLOCKS, setShowAllFeatures } from '../src/v04/engine/unlocks';
-import { canDefend, defendState, frontierOf, previewRaid, runDefend, runFix } from '../src/v04/ui/defend';
+import { canDefend, defendState, frontierOf, previewRaid, runDefend, runFix, STATUS_FIT } from '../src/v04/ui/defend';
 import { backStack } from '../src/v04/ui/nav';
 import {
   BAR, barOf, EVERYTHING, hqGroups, LEGACY_TAB, PARENT, quickActions, ROOM, ROOMS, targetOfTab, targetOfWhere, trail,
@@ -35,7 +35,9 @@ describe('Defend: states and targets', () => {
     expect(p.party).toBe(startRaid(c, 1).raid!.info.name);
     const s = defendState(c, { party: p.party, threat: p.threat });
     expect(s).toMatchObject({ mode: 'start', label: 'Defend', target: 1 });
-    expect(s.status).toContain(p.party);
+    // v1.0 UX pass 2 (C3): an empty boss room says only that (the line fits); otherwise the party is named
+    if (p.threat === 'unstaffed') expect(s.status).toBe('Boss room empty'); else expect(s.status).toContain(p.party);
+    expect(s.status.length).toBeLessThanOrEqual(STATUS_FIT);
     const next = runDefend(c, s, 0);
     expect(next.raid?.dungeon).toBe(1);
     expect(next.raid?.turn).toBe(0); // turn 0: the Incident Report opens first

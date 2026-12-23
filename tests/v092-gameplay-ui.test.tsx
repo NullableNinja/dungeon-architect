@@ -213,7 +213,9 @@ describe('R-016: the Forge and Fine-Tuning explainers match the rollout', () => 
     const c = earn(cleared(base('r016'), 1), ['forge', 'treasury', 'traps']);
     expect(c.rank).toBe(1);
     expect(isUnlocked(c, 'forge')).toBe(true);
-    expect(nextExplainer(c, ['forge', 'blacksmith', 'treasury'])).toBe('forge');
+    // v1.0 UX pass 2 (readiness #5): the Forge memo says what the Forge card said, so once it is read the card is too.
+    expect(nextExplainer(showAll({ ...c, seen: (c.seen ?? []).filter(id => id !== 'unlock:forge') }), ['forge', 'blacksmith', 'treasury'])).toBe('forge'); // no memo (Show all features): the card still explains
+    expect(explainerDue(c, 'forge')).toBe(false);
     expect(EXPLAINERS.forge.body).toMatch(/bones/i);
     expect(EXPLAINERS.blacksmith.body).not.toMatch(/Rank 3 opens the Forge/);
     expect(EXPLAINERS.blacksmith.body).toMatch(/Rank 3 adds/);

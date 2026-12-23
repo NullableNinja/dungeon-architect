@@ -6,7 +6,9 @@ import { dungeonOf, gatesFor, layoutOf } from '../engine/dungeon';
 import { BOARD_ASPECT, reachableTiles, walk } from '../engine/board';
 import { bestFork, bestNudge, nudgeLandings } from '../engine/forkChoice';
 import { memoChoices, nudgeChoices, pendingDie } from '../engine/raid'; // v0.9 WP-02
-import { applyRecommendedStance, battleStanceOptions, lockBattleStance, redTapeStunTarget } from '../engine/raid'; // v0.10 battle controls; R-039
+import { applyRecommendedStance, battleStance, battleStanceOptions, lockBattleStance, redTapeStunTarget } from '../engine/raid'; // v0.10 battle controls; R-039
+import { STANCE_TEXT } from '../engine/battleControls'; // v1.0 UX pass 2 (#14)
+import { isUnlocked } from '../engine/unlocks';
 import { BattleIntro } from './BattleControls'; // v0.10 battle controls
 import { redTapeRaid, type Nudge } from '../engine/redTape'; // v0.9 WP-02
 import { NudgeBar, RedTapeCount, RedTapeIcon, RedTapeSnip, spentRedTape } from './RedTape'; // v0.9 WP-02
@@ -21,6 +23,10 @@ import { Drawer, Sheet, Stamp, useAnyDrawerOpen } from './paper';
 import { Coach } from './help/Coach';
 import { HeatMeter, ParcelCounter } from './Divisions';
 import { HelpButton } from './help/Help';
+import { EXPLAINERS } from './help/handbook'; // v1.0 UX pass 2 (#5)
+import { purposeOfVisit } from './ux2/copy'; // v1.0 UX pass 2 (#13)
+import { BigCallCard, bigCallDue, closeBigCall, forkKey, openBigCall, useBigCalls } from './ux2/BigCall'; // v1.0 UX pass 2: the Big Call
+import { CARDS_FIRST_USE, hasSeen, markSeen } from './help/seen';
 import { FloorPlan } from './FloorPlan';
 import { ManageDrawer, type ManageTarget } from './ManageDrawer';
 import { UiIcon } from './art';
@@ -224,20 +230,26 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   }, [phase, level, autopilot, r.stage, r.turn, bend, company]);
   const goTo = useCallback((option: number) => act(c => (c.raid?.stage === 'fork' ? choosePath(c, option) : c), 'tap'), [act]);
 
+  // v1.0 UX pass 2: the Big Call (once per raid, the fork that matters) pauses even autopilot on its own card.
+  useBigCalls();
+  const big = settled && !showIntro && r.stage === 'fork' && bigCallDue(company, r);
+  useEffect(() => { if (big) openBigCall(company, r); }, [big]); // eslint-disable-line react-hooks/exhaustive-deps
+  const takeBigCall = useCallback((o: number, byHand: boolean) => { closeBigCall(company, r, o, byHand); goTo(o); }, [company, r, goTo]);
+
   // Autopilot: roll, herd at forks, and (Auto-continue) take the picks too — the raid plays on by itself.
   useEffect(() => {
     if (level === 0 || !settled || showIntro || drawerOpen || promo) return;
     const wait = Math.max(450, 1000 / speed);
     let run: (() => void) | null = null;
     if (r.stage === 'roll' && level >= 1) run = roll;
-    else if (r.stage === 'fork' && level >= 2) run = () => goTo(bestBranch(company, r));
+    else if (r.stage === 'fork' && level >= 2 && !big) run = () => goTo(bestBranch(company, r));
     else if (level >= 3 && r.stage === 'pick' && r.offer?.length) { const id = r.offer.find(isSkillOffer) ?? r.offer[0]!; run = () => act(c => pickOffer(c, id), 'card'); }
     else if (level >= 3 && r.stage === 'build' && r.build?.length) run = () => takeBuild(0);
     else if (level >= 3 && r.stage === 'memo') run = () => act(c => chooseMemo(c, 0), 'card');
     if (!run) return;
     const t = window.setTimeout(run, wait);
     return () => window.clearTimeout(t);
-  }, [level, settled, showIntro, drawerOpen, promo, takeBuild, r.stage, r.turn, r.moves, roll, goTo, speed, act, company, r]);
+  }, [level, settled, showIntro, drawerOpen, promo, takeBuild, r.stage, r.turn, r.moves, roll, goTo, speed, act, company, r, big]);
 
   // Auto-continue must not stall on every new raid's Incident Report (playtest audit): open the doors after a short read.
   const introMs = introAutoCloseMs(autopilot, speed);
@@ -292,7 +304,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
       <TrapCombo j={journal} landed={landed} />{/* v1 juice R-035 */}
       {/* v0.9 WP-02 */}{phase.kind === 'nudge' && r.stage === 'roll' && r.turn + 1 === phase.turn && <NudgeBar company={company} die={phase.die} onChoose={bend} />}
       {snip && <RedTapeSnip key={snip} />}
-      {forkOptions.length > 0 && <div className="v5-fork-bar" role="group" aria-label="Choose a corridor">
+      {forkOptions.length > 0 && !big && <div className="v5-fork-bar" role="group" aria-label="Choose a corridor">
         <small>The corridor forks — herd them:</small>
         {forkOptions.map((o, oi) => {
           const shortcut = layout.chords.some(ch => ch.nodes[0] === o);
@@ -333,14 +345,15 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     {settled && r.stage === 'battle' && r.battle && <div className="v5-overlay v5-battle-overlay">
       <header className="v5-battle-head"><b>{r.context?.kind === 'boss' ? CONTENT05.board.bosses[r.context.gate] : r.context?.kind === 'room' ? roomName(d, r.context.tile) : tileText('minion_room').name}</b><span>{r.info.name}</span></header>
       {/* v0.10 */}{intro && <BattleIntro company={company} act={act} manual={level === 0} onFight={startFight} speed={speed} hold={drawerOpen} />}
-      <BattleView paused={intro} battle={r.battle} speed={speed} onDone={resolve} theme={dungeonKit(d.theme, activeDivision(company))} bossGate={r.context?.kind === 'boss' ? r.context.gate : undefined} evolved={new Set((Object.entries(r.skills) as [SkillId, number][]).filter(([, l]) => l >= SKILL_MAX_LEVEL).map(([id]) => id))} />
+      <BattleView paused={intro} battle={r.battle} speed={speed} onDone={resolve} panel={{ stance: isUnlocked(company, 'stances') ? STANCE_TEXT[battleStance(company)].name : null }} /* v1.0 UX pass 2 (#14) */ theme={dungeonKit(d.theme, activeDivision(company))} bossGate={r.context?.kind === 'boss' ? r.context.gate : undefined} evolved={new Set((Object.entries(r.skills) as [SkillId, number][]).filter(([, l]) => l >= SKILL_MAX_LEVEL).map(([id]) => id))} />
       <div className="v4-battle-controls">
         <div className="v4-speed" role="group" aria-label="Battle speed">{[1, 2, 4].map(v => <button key={v} type="button" aria-pressed={speed === v} onClick={() => onSpeed(v)}>{v}×</button>)}</div>
         <button type="button" className="v4-secondary" onClick={resolve}>Skip ›</button>
       </div>
     </div>}
     <ManageDrawer company={company} act={act} n={r.dungeon} target={manage} onClose={() => setManage(null)} />
-    {settled && r.stage === 'pick' && level < 3 && <PickOverlay r={r} act={act} />}
+    {big && <BigCallCard key={forkKey(r)} company={company} r={r} auto={level >= 2} onChoose={takeBigCall} />}{/* v1.0 UX pass 2: the Big Call */}
+    {settled && r.stage === 'pick' && level < 3 && <PickOverlay company={company} r={r} act={act} />}
     {settled && r.stage === 'build' && level < 3 && <BuildSheet company={company} r={r} pick={buildPick} onPick={setBuildPick} onTake={takeBuild} />}
     {settled && r.stage === 'memo' && level < 3 && <MemoOverlay company={company} r={r} act={act} /* v0.8 WP-08 */ />}
   </div>;
@@ -358,7 +371,7 @@ function PartyPanel({ r }: { r: RaidState }) {
   return <section className="v5-party v6-party" aria-label="Raiding party">
     <button type="button" className="v5-party-name v6-party-open" onClick={() => setOpen(true)}><b>{r.info.name}</b><small>Party file ›</small></button>
     <Drawer open={open} onClose={() => setOpen(false)} title={r.info.name}>
-      <p><b>Purpose of visit:</b> {r.info.goal}</p>
+      <p><b>Purpose of visit:</b> {purposeOfVisit(r)}</p>
       {r.heroes.map(h => <div key={h.id} className={`v6-hero-row ${h.hp <= 0 ? 'down' : ''}`}>
         <span className="v5-portrait"><HeroFace raid={r} hero={h} /></span>
         <span><b>{h.name}</b><small>Lv {h.level} {CONTENT.adventurers.classes.find(c => c.id === h.classId)?.name ?? h.classId} · {h.hp <= 0 ? 'down (soul collected)' : `${Math.round(h.hp)}/${h.maxHp} HP`}</small>
@@ -407,7 +420,7 @@ function PartyIntro({ r, onGo, auto = false, odds = null, premise = null }: { r:
     <Sheet kind="report" title="Incident Report" level={2} stamp={<Stamp text={r.info.champion ? 'Priority' : 'Filed'} tone={r.info.champion ? 'void' : 'pending'} />}
       meta={[['Case', `DA-${r.dungeon}-${r.raidNo}`], ['Filed by', 'Front Desk'], ['Party', r.info.name], ['Threat', threat]]}>
       {premise}
-      <p><b>Purpose of visit:</b> {r.info.goal}</p>
+      <p><b>Purpose of visit:</b> {purposeOfVisit(r)}</p>{/* v1.0 UX pass 2 (#13, DANA-17): the champion leads the line */}
       <div className="v5-intro-heroes">
         {r.heroes.map((h, i) => <figure key={h.id} style={{ animationDelay: `${i * 120}ms` }}>
           <HeroFace raid={r} hero={h} pose="action" />
@@ -422,18 +435,22 @@ function PartyIntro({ r, onGo, auto = false, odds = null, premise = null }: { r:
   </div>;
 }
 
-function PickOverlay({ r, act }: { r: RaidState; act: Act }) {
+function PickOverlay({ company, r, act }: { company: CompanyState; r: RaidState; act: Act }) {
   const box = useRef<HTMLDivElement>(null), title = useRef<HTMLHeadingElement>(null); // v1.0 W5 R-033: take, trap, return focus
   useDialogFocus(true, box, title);
+  // v1.0 UX pass 2 (readiness #5): the cards explainer is said here, at the first shrine, and filed by the pick.
+  const firstUse = !hasSeen(company, CARDS_FIRST_USE);
+  const take = (id: string) => act(c => { const next = pickOffer(c, id); return firstUse ? markSeen(next, CARDS_FIRST_USE) : next; }, 'card');
   return <div className="v5-overlay v5-sheet-overlay" role="dialog" aria-modal="true" aria-labelledby={`pick-${r.turn}`} ref={box}><div className="v5-sheet">
     <h2 className="v1p-overlay-title" id={`pick-${r.turn}`} ref={title} tabIndex={-1}>Card shrine — teach your monsters a trick</h2>
+    {firstUse && <p className="ux2-first-use" data-first-use="cards"><b>{EXPLAINERS.cards.title}.</b> {EXPLAINERS.cards.body}</p>}
     {/* v0.8 WP-08 */}<p className="v8-party-resists"><b>Party resists:</b> {partyResists(r, className).join(' · ')}</p>
     <div className="v4-cards">
       {(r.offer ?? []).flatMap((id, i) => {
         if (isSkillOffer(id)) {
           const skill = offerSkill(id), have = r.skills[skill] ?? 0, text = skillText(skill);
           const evolve = have + 1 >= SKILL_MAX_LEVEL;
-          return [<button type="button" key={id} className={`v4-card v5-skill-card ${evolve ? 'evolve' : ''}`} style={{ animationDelay: `${i * 90}ms` }} onClick={() => act(c => pickOffer(c, id), 'card')}>
+          return [<button type="button" key={id} className={`v4-card v5-skill-card ${evolve ? 'evolve' : ''}`} style={{ animationDelay: `${i * 90}ms` }} onClick={() => take(id)}>
             <EffectSprite skill={skill} className="v5-card-art" />
             <span className="v4-card-rarity">{have ? (evolve ? 'Evolve!' : `Lv ${have} → ${have + 1}`) : 'New skill'}</span>
             <strong>{evolve ? text.evolvedName : text.name}</strong>
@@ -444,7 +461,7 @@ function PickOverlay({ r, act }: { r: RaidState; act: Act }) {
         }
         const card = CONTENT.cards.find(c => c.id === id);
         if (!card) return [];
-        return [<button type="button" key={id} className={`v4-card rarity-card-${card.rarity}`} style={{ animationDelay: `${i * 90}ms` }} onClick={() => act(c => pickOffer(c, id), 'card')}>
+        return [<button type="button" key={id} className={`v4-card rarity-card-${card.rarity}`} style={{ animationDelay: `${i * 90}ms` }} onClick={() => take(id)}>
           <span className="v4-card-rarity">{card.rarity}</span><strong>{card.name}</strong><span className="v4-card-effect">{cardText(shrineEffect(card.effect)) /* v0.8 WP-08 */}</span><small>{card.flavor}</small>
         </button>];
       })}

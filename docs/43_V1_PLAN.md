@@ -51,6 +51,7 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Always-visible red Defend button; Company HQ rooms; where-am-I headers; predictable back; shortcuts | Tommy; doc 41 IA rows | merged on v1-int (doc 42) |
 | Map every old screen to its new home; an "everything" index | Jun | merged on v1-int |
 | Collapse the Dungeons header cards at 360×640 (crowded above the board) | JUN-12, R-063, nav report | built, in review (`20261224-claude-v1-polish-001`): screens ≤ 760 px tall fold the chips, goals, to-do list and department chips into one desk row (Now + More); board top in view at 360×640 on the fresh, 3 h and 20 h saves; tours into the row open it; 390×844 unchanged |
+| C3 papercuts: Defend's status line fits (an empty boss room says only that; a long party name drops out, ≤ 26 characters); the 4× speed button stays on screen at a fork; Clock out at the top of Company HQ and near the top of Settings | readiness audit C3 | built, in review (`20261225-claude-v1-ux-001`) |
 
 ### W2 — Systems integration and balance (C5)
 | Item | Source | Status |
@@ -80,6 +81,10 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | So close + one-line loss reason; "Your calls" credit on the statement; trap combo counter | R-015, R-041, R-035 | built, in review (20261224-claude-v1-juice-001) |
 | Shift report and "Since you left" headlines | R-026, R-047 | built, in review (`20261224-claude-v1-polish-001`): a shift ends after 2 min hidden or on Clock out (Settings, HQ); the next open shows one card (raids won/lost, best moment, gold earned, the next step) through the guidance queue; the away sheet gains up to 3 headlines (supervisors, best haul, one thing ready), no sales or guilt copy; local-only, never in the save |
 | Local, private play counters (to measure the rest) | R-067 | built, in review (20261224-claude-v1-juice-001) |
+| The first clear's Grand Opening waits for a tap even under Auto-continue (later clears still file themselves) | readiness #3 | built, in review (`20261225-claude-v1-ux-001`) |
+| The fight panel in the battle's empty lower third: both sides' HP bars and who leads, the post's stance, the incident warned for the next turn (or the one that fired) | readiness #14, PRIYA-11 | built, in review (`20261225-claude-v1-ux-001`) |
+| The Big Call: once per raid the first fork whose corridors land a whole Auto-path step apart pauses even autopilot on a choice card; under Auto-path and Auto-continue it takes the Auto-path pick after an 8 s countdown; the statement credits it ("Your call: …" or "Big Call: the timer ran out…") | readiness "make it special" #1 | built, in review (`20261225-claude-v1-ux-001`) |
+| A good place to stop: after a dungeon clear, or once a shift has run 20 minutes (once a shift), a gentle card on the statement with Clock out and Keep going; beside the countdown under Auto-continue; never pauses anything by itself | readiness #15, PRIYA rule 5 | built, in review (`20261225-claude-v1-ux-001`) |
 
 ### W4 — Guidance and clarity (C6)
 | Item | Source | Status |
@@ -89,6 +94,11 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Handbook pages for Red Tape, Remodel, Temp Agency, room levels, build sites, memos, vouchers, Divisions; glossary mounted | R-075, R-046 | merged on v1-int (placeholder copy for the narrative owner) |
 | Why-can't-I reasons on disabled buttons; choice cues on forks and memos | R-018, R-019 | merged on v1-int |
 | First-session package: premise on the first Incident Report, the empty boss desk, invite hand play at the D2 wall | R-007 | merged on v1-int (presentation only; Dungeon 1 length, Decision 7, still open) |
+| Auto-continue pauses after the 2nd loss in a row (was 3) with one card: why we lost (one clause), the one fix (a Get Stronger action) and "Try this one by hand" | readiness #2 (decision "Readiness #2") | built, in review (`20261225-claude-v1-ux-001`); the raid-3 softening itself is the engine team's |
+| Explainers at first use: the forks card is the coach's fork chip (never three raids later); the cards card is said inside the first card shrine; the Forge and Three of a Kind cards count as read once their department memo is; the Grand Opening files "Dungeon Cleared"; at most one explainer per room visit | readiness #5 | built, in review (`20261225-claude-v1-ux-001`) |
+| Get Stronger names real fixes: Exit Interview vouchers first (says when they are at the cap), the engine's scored fixes, empty desks to fill, a round of training, the cheapest trap or room level, then raid again | readiness #6 | built, in review (`20261225-claude-v1-ux-001`) |
+| The first tip matches the state: with nobody idle it says to move a guard in, and the empty boss room's drawer has a one-tap "Move X here" | readiness #7 | built, in review (`20261225-claude-v1-ux-001`) |
+| Now batches the tap farm: "Post all N", "Train 5 free levels", "Train N levels: all five to Lv X" (with the promotion path), and a paid upgrade done in place | readiness #8 | built, in review (`20261225-claude-v1-ux-001`) |
 
 ### W5 — Accessibility and readability (C9)
 | Item | Source | Status |
@@ -108,6 +118,7 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Item | Source | Status |
 |---|---|---|
 | Line pools so flavour never repeats within a session (traps, Security, courier, win quotes, hero lines) | R-020, R-089, DANA-05 | built, in review (`20261224-claude-v1-content-001`: 15 pools in `content/lines.json`, no-repeat rotation picker, 20-minute session test; Claude drafts for the narrative owner) |
+| Copy bugs: "into the The Copy Room", repeated cards in Your calls (now "×2"), "Repelled A quartet", a champion's purpose of visit names the champion, the champion card quotes the champion's intro, same-type Hire candidates never share a line | readiness #13 (C12) | built, in review (`20261225-claude-v1-ux-001`) |
 | Narration strip shows the punchline (3 lines, flavour first) | R-013, DANA-04 | built, in review (`20261224-claude-v1-content-001`) |
 | Store blurb and screenshot storyboard for v1.0 | DANA pitch | draft for Tommy ([doc 49](49_STORE_COPY.md)) |
 | Narrative pass over W4 placeholder copy (Handbook pages, glossary, tour lines, premise, invites) | W4 report | todo (narrative owner) |
@@ -146,3 +157,6 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Shift report (R-026): the card shows on the next open, waits for a calm moment and never pauses Auto-continue (PRIYA-06's statement pause and "Overtime" button not built); a shift ends after 2 minutes hidden or on Clock out | keep (Tommy may ask for the statement pause later) | lead |
 | Dungeons desk fold (R-063): only screens 760 px tall or less fold the cards; 390×844 keeps them open (its 20 h board top sits near the bar: fold there too if Tommy wants the board bigger) | keep | lead |
 | Away sheet cap line reworded to a fact ("Supervisors hold up to 8 hours of earnings at a time"; was "Collect before then to keep them earning"): the copy half of Decision 9 / PRIYA-07 | yes | lead |
+| Readiness #2 as built: Auto-continue's loss pause moves from 3 to 2 losses in a row (the saved `lossStreak`, R-071); the card carries why and the one fix. No engine flag was needed | yes (`20261225-claude-v1-ux-001`) | lead |
+| The Big Call: the first fork of a raid whose corridors score ≥ 10 apart on Auto-path's landing score; never in the first raid (the coach) or a replay; pauses Auto-path and Auto-continue for 8 s, then takes the Auto-path pick; memory only (a reload may pick a later fork) | yes (`20261225-claude-v1-ux-001`) | lead |
+| The stop cue never pauses Auto-continue (it sits beside the countdown); Clock out on a statement holds that statement's countdown only | yes (`20261225-claude-v1-ux-001`) | lead |

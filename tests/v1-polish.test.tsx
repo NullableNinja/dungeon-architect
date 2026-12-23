@@ -35,7 +35,7 @@ import {
   shiftEnded, startShift, trackShift, worthReporting, writeShiftStore, type ShiftStore,
 } from '../src/v04/ui/polish/shift';
 import { ShiftReportCard } from '../src/v04/ui/polish/ShiftReport';
-import { nextSteps } from '../src/v04/engine/nextStep';
+import { uxNextSteps } from '../src/v04/ui/ux2/nowSteps';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const fixture = (name: string) => readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8');
@@ -149,7 +149,7 @@ describe('R-026 the shift report card', () => {
     expect(d.textContent).toMatch(/Raids lost\s*2/);
     expect(d.textContent).toContain('+18.4K');
     expect(d.querySelector('[data-moment="clear"]')!.textContent).toContain('Cleared Crypt Annex');
-    const next = nextSteps(c, Date.now(), localDateKey(new Date()), 1)[0]!;
+    const next = uxNextSteps(c, Date.now(), localDateKey(new Date()), 1)[0]!; // v1.0 UX pass 2: the batched wording
     expect(d.querySelector('[data-next]')!.textContent).toContain(next.text);
     expect(d.contains(document.activeElement)).toBe(true); // the shared Drawer takes focus
   });

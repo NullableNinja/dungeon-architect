@@ -15,7 +15,8 @@ import { useDialogFocus } from './focus'; // v0.10 navigation (JUN-21)
 import { Drawer, Ledger, Sheet, Stamp, anyDrawerOpenNow, useDrawerHold } from './paper';
 import { Preview } from './Unlocks'; // v0.9.2 R-051
 import { buzz, play } from './sound';
-import { nextSteps, type NextStep } from '../engine/nextStep'; // v1.0 W4 R-049
+import type { NextStep } from '../engine/nextStep'; // v1.0 W4 R-049
+import { uxNextSteps } from './ux2/nowSteps'; // v1.0 UX pass 2 (#7, #8): batched rows
 import { NextStepButton } from './guide/NextStep';
 import { sinceYouLeft } from './polish/headlines'; // v1.0 polish R-047
 import { startTour } from './guide/Spotlight';
@@ -23,6 +24,7 @@ import { FIRST_HOME_TOUR, stepTour } from './guide/tours';
 import { FIRST_HOME_MARK, emptyBossDesk, firstHomeDue } from './guide/Cues';
 import { guideHolder } from './guide/queue';
 import { markSeen } from './help/seen';
+import { postOf } from '../engine/dungeon';
 import './away.css';
 
 /**
@@ -233,8 +235,8 @@ export function GoalsStrip({ company, act, onHome, today: fixedToday, now: fixed
   const goals = nextGoals(company, fixedNow ?? tick, today);
   // v1.0 W4 (R-049): Now is the next-step helper's first row (free blockers before paid upgrades); the list opens below.
   const minute = Math.floor((fixedNow ?? tick) / 60_000);
-  const first = useMemo(() => nextSteps(company, fixedNow ?? tick, today, 1)[0], [company, minute, today]); // eslint-disable-line react-hooks/exhaustive-deps
-  const loadSteps = useCallback(() => nextSteps(company, Date.now(), today), [company, today]);
+  const first = useMemo(() => uxNextSteps(company, fixedNow ?? tick, today, 1)[0], [company, minute, today]); // v1.0 UX pass 2: batched (#8) // eslint-disable-line react-hooks/exhaustive-deps
+  const loadSteps = useCallback(() => uxNextSteps(company, Date.now(), today), [company, today]);
   const nowCell: Goal = first ? { id: first.id, text: first.text, detail: first.detail ?? first.cost, free: CLAIMS.has(first.id), go: { tab: 'company' } } : goals.now;
   // v1.0 W4 (R-007 a, JUN-04): a new company's first Home points at the empty boss room, once.
   const firstHome = firstHomeDue(company);
@@ -244,7 +246,7 @@ export function GoalsStrip({ company, act, onHome, today: fixedToday, now: fixed
       const gate = emptyBossDesk(company, company.dungeons[0]!.n);
       if (!gate || anyDrawerOpenNow() || guideHolder()) return;
       act(c => markSeen(c, FIRST_HOME_MARK));
-      startTour({ id: 'first-home', steps: FIRST_HOME_TOUR(gate) });
+      startTour({ id: 'first-home', steps: FIRST_HOME_TOUR(gate, false, company.monsters.some(m => !postOf(company, m.uid))) }); // v1.0 UX pass 2 (#7)
     }, 1200);
     return () => window.clearTimeout(t);
   }, [firstHome]); // eslint-disable-line react-hooks/exhaustive-deps

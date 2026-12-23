@@ -18,7 +18,7 @@ import { StaffCameo } from './StaffCameo';
 
 import { monsterText } from '../engine/content';
 import { DungeonsScreen } from './DungeonsScreen';
-import { Explainer, HandbookDrawer, ScreenExplainer } from './help/Help';
+import { Explainer, HandbookDrawer, ScreenExplainer, setExplainerVisit } from './help/Help';
 import { explainerDue, nextExplainer } from './help/seen';
 import { CHESTS, chestPrice } from '../engine/treasury';
 import { useBack } from './nav';
@@ -148,6 +148,11 @@ export function V04App() {
   // on the 20 h save at 4x CPU); now the browser lays the new room out once, in its own frame.
   const content = useRef<HTMLDivElement>(null);
   const setRoom = useCallback((to: Room) => { content.current?.scrollTo?.(0, 0); setRoomNow(to); }, []);
+  // v1.0 UX pass 2 (readiness #5): each room visit may show one first-time explainer, no more. Counted during render, so
+  // the new room's first render already reads the new visit (idempotent).
+  const visit = useRef({ room, n: 0 });
+  if (visit.current.room !== room) visit.current = { room, n: visit.current.n + 1 };
+  setExplainerVisit(`${room}:${visit.current.n}`);
   const tab = TAB_OF[room]; // the v0.9 tab name of this room (null on Company HQ)
   const [companySection, setCompanySection] = useState<{ id: CompanySection; key: number; from: Room } | null>(null);
   const [shellSheet, setShellSheet] = useState<'briefing' | 'everything' | 'handbook' | null>(null);
@@ -386,7 +391,7 @@ export function V04App() {
   }), [act, go]);
   const dungeons = <DungeonsScreen company={company} act={act} speed={settings.speed} onSpeed={speed => setSettings((s: typeof settings) => ({ ...s, speed }))}
     autopilot={settings.autopilot} onAutopilot={autopilot => setSettings((s: typeof settings) => ({ ...s, autopilot }))}
-    showRaid={raidOpen} onRaidOpen={setRaidOpen} />;
+    showRaid={raidOpen} onRaidOpen={setRaidOpen} onClockOut={clockOut} shiftStart={shift.startedAt} />;
 
   // ---------- v0.10 navigation: the Defend button (docs/42) ----------
   // The party and threat read for the next raid run battle previews, so they are memoised on what changes the crew's
@@ -462,8 +467,7 @@ export function V04App() {
       {room === 'hq' && <HqScreen groups={hqGroups(company, clock, today, companyBadge(company))} quick={quick} onAction={quickAction}
         onGo={(t, feature) => { if (feature) act(c => markVisited(c, [feature])); go(t); }}
         tray={<NewDepartmentsTray company={company} onOpen={replayDept} onClear={ids => act(c => markVisited(c, ids))} />}
-        footer={<section className="v1p-clock" aria-label="Clock out"><button type="button" className="v4-secondary v1p-clock-btn" data-clock-out onClick={clockOut}>Clock out</button>
-          <small>Ends this shift. A one-page shift report waits for you next time you open the company.</small></section>} />}
+        footer={<button type="button" className="v4-secondary v1p-clock-btn ux2-clock-top" data-clock-out onClick={clockOut} title="Ends this shift. A one-page shift report waits for you next time.">Clock out</button>} />}
       <Suspense fallback={null}>
       {room === 'crew' && <CrewScreen company={company} act={act} onNotice={setToast} />}
       {room === 'company' && <CompanyScreen key={companySection?.key ?? 0} company={company} act={act} onNotice={setToast} section={companySection?.id}
@@ -506,6 +510,8 @@ export function V04App() {
         <label className="v4-toggle"><input type="checkbox" checked={settings.sound} onChange={e => setSettings((s: typeof settings) => ({ ...s, sound: e.target.checked }))} /> Sound effects</label>
         <label className="v4-toggle"><input type="checkbox" checked={settings.haptics} onChange={e => setSettings((s: typeof settings) => ({ ...s, haptics: e.target.checked }))} /> Vibration</label>
         <TextSettings font={settings.font} size={settings.textSize} onFont={font => setSettings((s: typeof settings) => ({ ...s, font }))} onSize={textSize => setSettings((s: typeof settings) => ({ ...s, textSize }))} />{/* v1.0 W5 R-042 */}
+        <button type="button" className="v4-secondary v1p-clock-btn" data-clock-out onClick={clockOut}>Clock out</button>{/* v1.0 polish R-026; v1.0 UX pass 2 (C3): near the top */}
+        <p className="v4-muted small v8u-setting-note">Ends this shift. A one-page shift report waits for you next time you open the company.</p>
         {/* v0.8 rollout: veterans and testers can open every department at once (saved with the company). */}
         <label className="v4-toggle"><input type="checkbox" checked={showAllFeatures(company)} onChange={e => { const on = e.target.checked; act(c => setShowAllFeatures(c, on)); }} /> Show all features</label>
         <p className="v4-muted small v8u-setting-note">Departments normally open as your company grows. This shows them all now.</p>
@@ -514,8 +520,6 @@ export function V04App() {
         <DeviceStatus />{/* v1.0 W8: saves protected, offline, install */}
         <BackupRestore storage={window.localStorage} onRestore={restoreBackup} />{/* v0.9.2 R-004 */}
         <YourStats />{/* v1 juice R-067: private local play counters */}
-        <button type="button" className="v4-secondary v1p-clock-btn" data-clock-out onClick={clockOut}>Clock out</button>{/* v1.0 polish R-026 */}
-        <p className="v4-muted small v8u-setting-note">Ends this shift. A one-page shift report waits for you next time you open the company.</p>
         <button type="button" className="v4-secondary danger" onClick={resetCompany}>Start a new company</button>
         <button type="button" className="v4-primary" onClick={() => setSettingsOpen(false)}>Done</button>
     </SettingsSheet>}

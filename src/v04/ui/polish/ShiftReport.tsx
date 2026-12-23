@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { localDateKey } from '../../engine/daily';
 import { abbreviate } from '../../engine/format';
-import { nextSteps } from '../../engine/nextStep';
+import { uxNextSteps } from '../ux2/nowSteps'; // v1.0 UX pass 2: the same batched wording as Now
 import { durationText } from '../juice/playStats';
 import { Drawer, Ledger, Sheet, Stamp } from '../paper';
 import { useCues } from '../juice/sfx';
@@ -22,7 +22,7 @@ const WRITE_MS = 2000;
  * mark it hidden when the app goes to the background, note gold and big moments as the company changes. Returns the
  * report due now (null when none), `file` to mark it read, and `clockOut` (true when the shift had something to report).
  */
-export function useShift(company: CompanyState, live: boolean): { report: ShiftReport | null; file: () => void; clockOut: () => boolean } {
+export function useShift(company: CompanyState, live: boolean): { report: ShiftReport | null; file: () => void; clockOut: () => boolean; /** v1.0 UX pass 2 (#15) */ startedAt: number | null } {
   const store = useRef<ShiftStore | null>(null);
   const latest = useRef(company); latest.current = company;
   const [report, setReport] = useState<ShiftReport | null>(null);
@@ -57,14 +57,14 @@ export function useShift(company: CompanyState, live: boolean): { report: ShiftR
     store.current = r.store; save();
     return r.reported;
   }, [save]);
-  return { report, file, clockOut: out };
+  return { report, file, clockOut: out, startedAt: store.current?.current?.startedAt ?? null };
 }
 
 const MOMENT_STAMP: Record<MomentKind, string> = { promotion: 'Promoted', clear: 'Cleared', merge: 'Merged', win: 'Approved' };
 /** The card. `company` is the company now, for the next step (read when the card opens). */
 export function ShiftReportCard({ report, company, open, onClose }: { report: ShiftReport; company: CompanyState; open: boolean; onClose: () => void }) {
   // The next step is read once, when the card opens (not on every tick while it is up).
-  const next = useMemo(() => (open ? nextSteps(company, Date.now(), localDateKey(new Date()), 1)[0] ?? null : null), [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  const next = useMemo(() => (open ? uxNextSteps(company, Date.now(), localDateKey(new Date()), 1)[0] ?? null : null), [open]); // eslint-disable-line react-hooks/exhaustive-deps
   useCues(open ? `shift:${report.startedAt}` : null, [[0, 'paper_rustle'], [200, 'stamp']]);
   const length = Math.max(0, report.endedAt - report.startedAt);
   const rows = [

@@ -1,0 +1,97 @@
+/* v1.0 UX pass 2 (change 20261225-claude-v1-ux-001; readiness audit #2, #3, #5–#8, #13–#15, C3, the Big Call).
+   On the infernal scrapbook theme's tokens; loaded last. Tap targets 44 px, text 12 px or more, reduced motion honoured. */
+
+/* ---------- C3: the 4x speed button no longer pushed off screen by a long roll label ("Choose a corridor") ---------- */
+.v5-raid-controls { grid-template-columns: auto minmax(0, 1fr) auto; }
+.v5-raid-controls .v5-roll { min-width: 0; max-width: 100%; justify-self: stretch; justify-content: center; padding-inline: 8px; }
+.v5-raid-controls .v5-roll > span:not(.v5-die):not(.a11y-sr) { min-width: 0; overflow-wrap: anywhere; font-size: clamp(.8rem, 3.6vw, 1.05rem); line-height: 1.05; }
+.v5-raid-controls .v4-speed { flex-wrap: nowrap; }
+.v5-raid-controls .v4-speed button { min-width: 44px; }
+
+/* ---------- C3: Clock out near the top of Company HQ ---------- */
+.ux2-hq-top { display: flex; align-items: center; gap: 10px; }
+.ux2-hq-top .v10-hq-lede { flex: 1; margin: 0; }
+.ux2-clock-top { flex: none; min-height: 44px; padding: 0 14px; font-size: .85rem; }
+
+/* ---------- #7: one-tap "Move X here" in an empty boss room ---------- */
+.ux2-move { display: grid; gap: 6px; margin: 4px 0 10px; }
+.ux2-move .v4-primary { display: grid; gap: 2px; min-height: 48px; }
+.ux2-move .v4-primary small { font-size: .75rem; font-weight: 700; opacity: .92; }
+.ux2-move > small { font-size: .78rem; }
+
+/* ---------- #2: the loss pause (2 in a row) ---------- */
+.ux2-loss-pause { display: grid; gap: 8px; margin: 0 0 10px; padding: 12px; border: 1px solid var(--v9-note-edge); border-radius: var(--v9-r-sm);
+  background: var(--v9-note); color: var(--v9-ink); font: 700 .9rem/1.35 var(--v9-body); box-shadow: var(--v9-lift); }
+.ux2-loss-pause p { margin: 0; }
+.ux2-loss-head b, .ux2-loss-why b, .ux2-loss-fix b { color: var(--v9-tomato-ink); }
+.ux2-loss-fix { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ux2-loss-fix p { flex: 1 1 180px; }
+.ux2-loss-fix button, .ux2-loss-pause .ux2-hand { min-height: 44px; }
+
+/* ---------- #15: a good place to stop ---------- */
+.ux2-stop { display: grid; gap: 8px; margin: 0 0 10px; padding: 12px; border: 1px dashed var(--v9-teal-dk); border-radius: var(--v9-r-sm);
+  background: var(--v9-card); color: var(--v9-ink); font: 700 .9rem/1.35 var(--v9-body); }
+.ux2-stop p { margin: 0; }
+.ux2-stop b { color: var(--v9-teal-dk); }
+.ux2-stop-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.ux2-stop-actions button { min-height: 44px; }
+.ux2-stop.ux2-stop-compact { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.ux2-stop.ux2-stop-compact button { min-height: 44px; margin-left: auto; }
+.ux2-clocked { font-weight: 700; }
+
+/* ---------- #5: the cards explainer, said at the first card shrine ---------- */
+.ux2-first-use { margin: 0 0 8px; padding: 8px 10px; border-left: 4px solid var(--v9-mustard); border-radius: var(--v9-r-sm); background: var(--v9-note);
+  color: var(--v9-ink); font: 700 .85rem/1.35 var(--v9-body); }
+
+/* ---------- #14: the fight panel in the battle's lower third ---------- */
+.ux2-fight { display: grid; gap: 8px; margin-top: 10px; padding: 10px 12px; border-radius: var(--v9-r); background: var(--v9-card); color: var(--v9-ink);
+  box-shadow: var(--v9-lift); font-family: var(--v9-body); }
+.ux2-fight-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ux2-fight-side { display: grid; gap: 4px; }
+.ux2-fight-label { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: .85rem; }
+.ux2-fight-label small { font-size: .8rem; font-weight: 800; color: var(--v9-ink-2); font-variant-numeric: tabular-nums; }
+.ux2-fight-bar { height: 12px; border-radius: var(--v9-r-pill); background: var(--v9-tab); overflow: hidden; box-shadow: inset 0 1px 2px rgb(0 0 0 / .18); }
+.ux2-fight-bar i { display: block; height: 100%; border-radius: inherit; transition: width 260ms var(--v9-ease); }
+.ux2-fight-side[data-side='crew'] .ux2-fight-bar i { background: var(--v9-teal); }
+.ux2-fight-side[data-side='party'] .ux2-fight-bar i { background: repeating-linear-gradient(-45deg, var(--v9-tomato) 0 6px, var(--v9-wax-hi) 6px 10px); }
+.ux2-fight-lead { margin: 0; text-align: center; font: 400 1.15rem/1 var(--v9-brush); color: var(--v9-ink-2); }
+.ux2-fight-lead[data-lead='crew'] { color: var(--v9-teal-dk); }
+.ux2-fight-lead[data-lead='party'] { color: var(--v9-tomato-ink); }
+.ux2-fight-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.ux2-fight-chip { display: grid; gap: 1px; flex: 1 1 120px; min-height: 44px; padding: 6px 10px; border-radius: var(--v9-r-sm); background: var(--v9-tab); font-size: .85rem; }
+.ux2-fight-chip small { font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--v9-ink-2); }
+.ux2-fight-incident { flex: 2 1 180px; }
+.ux2-fight-incident.is-warn { background: var(--v9-note); box-shadow: inset 0 0 0 2px var(--v9-note-edge); }
+.ux2-fight-incident.is-fired { background: var(--v9-manila); }
+.ux2-fight-why { font-size: .78rem; font-weight: 700; color: var(--v9-ink-2); }
+
+/* ---------- the Big Call ---------- */
+.ux2-bigcall { z-index: 60; align-content: safe center; }
+.ux2-bigcall-card { display: grid; gap: 10px; width: min(100%, 380px); margin: 0 auto; padding: 18px 14px 16px; border-radius: var(--v9-r); text-align: center;
+  background: var(--art-paper-lined, repeating-linear-gradient(transparent 0 25px, var(--v9-rule) 25px 26px)) 0 0 / 512px 512px repeat, var(--v9-page);
+  color: var(--v9-ink); box-shadow: var(--v9-lift); animation: ux2-rise 360ms var(--v9-ease) both; }
+.ux2-bigcall-card h2 { margin: 0; font: 400 1.7rem/1.05 var(--v9-brush); color: var(--v9-tomato-ink); }
+.ux2-bigcall-card h2:focus { outline: none; }
+.ux2-bigcall-sub { margin: 0; font: 700 .88rem/1.35 var(--v9-body); color: var(--v9-ink-2); }
+.ux2-bigcall-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.ux2-bigcall-option { position: relative; display: grid; gap: 4px; justify-items: center; align-content: start; min-height: 120px; padding: 12px 8px 10px;
+  border: 2px solid var(--v9-card-edge-dk); border-radius: var(--v9-r); background: var(--v9-card); color: var(--v9-ink); font-family: var(--v9-body); cursor: pointer; box-shadow: var(--v9-lift); }
+.ux2-bigcall-option[data-tone='good'] { border-color: var(--v9-teal); }
+.ux2-bigcall-option[data-tone='bad'] { border-color: var(--v9-tomato); }
+.ux2-bigcall-option[data-recommended] { box-shadow: 0 0 0 3px var(--v9-mustard), var(--v9-lift); }
+.ux2-bigcall-option small { font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--v9-ink-2); }
+.ux2-bigcall-option b { font: 400 1.35rem/1.05 var(--v9-brush); }
+.ux2-bigcall-effect { font-size: .85rem; font-weight: 800; color: var(--v9-mustard-ink); }
+.ux2-bigcall-option:active { translate: 0 2px; }
+.ux2-bigcall-option:focus-visible { outline: 3px solid var(--v9-ink); outline-offset: 2px; }
+.ux2-bigcall-timer { display: grid; gap: 6px; }
+.ux2-bigcall-timer p { margin: 0; font: 700 .88rem/1.3 var(--v9-body); color: var(--v9-ink-2); }
+.ux2-bigcall-timer b { color: var(--v9-ink); font-variant-numeric: tabular-nums; }
+.ux2-bigcall-bar { display: block; height: 6px; border-radius: var(--v9-r-pill); background: var(--v9-mustard); transform-origin: left center; animation: ux2-drain linear both; }
+@keyframes ux2-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes ux2-rise { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ux2-bigcall-card, .ux2-bigcall-bar { animation: none !important; }
+  .ux2-fight-bar i { transition: none; }
+}

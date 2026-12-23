@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { advanceRaid, firstOffer } from './raid-actions.mjs';
+import { advanceRaid, bigCallCard, firstOffer } from './raid-actions.mjs';
 import { barItem, button, checkScreen, defendButton, dismissTip, expect, mainNav, readCompany, recordSkip, roomTitle, SAVE_KEY, selectRoom, test, dismissAway } from './session.mjs';
 
 const fixtureDirectory = process.env.C4_SAVE_DIR ?? fileURLToPath(new URL('../fixtures/saves/', import.meta.url));
@@ -50,6 +50,11 @@ async function walkTabs(app, info, prefix) {
       await dismissExplainers(app, info, `${prefix}-resume-${i}`);
       const company = await readCompany(page);
       const stage = company?.raid?.stage;
+      // v1.0 UX pass 2: the Big Call is a modal choice card at its fork; make the call, then leave at the next stop.
+      if (stage === 'fork' && await bigCallCard(page).isVisible()) {
+        await advanceRaid(page, company, firstOffer(page, 'fork'));
+        continue;
+      }
       if (!stage || stage === 'roll' || stage === 'fork') {
         await hq.tap();
         break;
