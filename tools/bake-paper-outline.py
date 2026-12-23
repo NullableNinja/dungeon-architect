@@ -1,0 +1,162 @@
+"""Bake the papercraft die-cut edge into processed runtime sprites (Paper Material §4.4, performance audit 32).
+
+The CSS outline (four offset drop-shadows plus a cast shadow on every sprite) was the largest raster cost in a raid.
+This post-process draws the same white edge (#fffaf0) into the image itself, once, by dilating each cell's alpha
+silhouette with a disc and laying the white edge under the art. The CSS then needs only one cast shadow.
+
+It runs AFTER tools/process-v05-art.py (and never edits it). Two manifests:
+- tools/paper-baked.lock.json: every baked file with the SHA-256 of its baked bytes (for this script only);
+- src/v04/art/paper-baked.json: the baked sprite ids per folder, which the runtime (src/v04/ui/art05.tsx, art.tsx)
+  reads to mark those sprites `data-baked`; every other sprite keeps the CSS outline as a fallback.
+Idempotent: a file whose bytes still match its lock entry is already baked and is skipped, so a re-run never
+thickens an edge; a file the art processor rewrote (new bytes) is baked again. A cell whose silhouette would reach the cell border is left unbaked (CSS fallback) and reported.
+
+Edge width: --radius px per 256 px cell, scaled with the cell size (384 px cells get 1.5x). The default (9) matches the
+CSS outline at the board and battle sizes (2 px at ~57 px, 3 px at ~85 px on screen); see docs/32_PERFORMANCE_AUDIT.md.
+
+Which sprites: v05/characters (all), v05/adventurers (all), v05/monsters for combat looks only (office staff portraits
+never had an outline), and the v0.4 art/monsters and art/adventurers single sprites.
+
+Run: python3 -I tools/bake-paper-outline.py [--radius 9] [--quality 86] [--check] [--force]
+  --check  report what would be baked; write nothing (exit 1 if anything is unbaked)
+  --force  re-bake from the current bytes even if the manifest says baked (thickens the edge: only after reprocessing)
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+ART = ROOT / 'src' / 'v04' / 'art'
+LOCK = ROOT / 'tools' / 'paper-baked.lock.json'
+MANIFEST = ART / 'paper-baked.json'
+EDGE = (0xFF, 0xFA, 0xF0)
+
+
+def disc(radius: float) -> list[tuple[int, int, float]]:
+    """Offsets of a disc with an anti-aliased rim: (dx, dy, weight)."""
+    r = int(np.ceil(radius))
+    out = []
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            d = (dx * dx + dy * dy) ** 0.5
+            w = min(1.0, max(0.0, radius + 0.5 - d))
+            if w > 0:
+                out.append((dx, dy, w))
+    return out
+
+
+def dilate(alpha: np.ndarray, radius: float) -> np.ndarray:
+    """Grey-scale dilation of alpha (0..1) by a disc."""
+    r = int(np.ceil(radius))
+    h, w = alpha.shape
+    pad = np.pad(alpha, r)
+    out = np.zeros_like(alpha)
+    for dx, dy, wt in disc(radius):
+        np.maximum(out, pad[r + dy:r + dy + h, r + dx:r + dx + w] * wt, out=out)
+    return out
+
+
+def bake_cell(cell: np.ndarray, radius: float) -> np.ndarray | None:
+    """RGBA float cell -> baked cell, or None when the edge would reach the cell border."""
+    a = cell[..., 3]
+    edge = dilate(a, radius)
+    if edge[0, :].max() > 0.02 or edge[-1, :].max() > 0.02 or edge[:, 0].max() > 0.02 or edge[:, -1].max() > 0.02:
+        return None
+    out = np.empty_like(cell)
+    # Source over the white edge (straight alpha).
+    ea = edge * (1 - a)
+    oa = a + ea
+    safe = np.where(oa > 0, oa, 1)
+    for c in range(3):
+        out[..., c] = (cell[..., c] * a + (EDGE[c] / 255) * ea) / safe
+    out[..., 3] = oa
+    return out
+
+
+def cells_of(path: Path) -> tuple[int, int]:
+    """(cell size, cell count) for a runtime sprite: 2W x W strips hold two cells, squares one."""
+    w, h = Image.open(path).size
+    if w == 2 * h:
+        return h, 2
+    if w == h:
+        return h, 1
+    raise ValueError(f'{path.name}: unexpected size {w}x{h}')
+
+
+def bake_file(job: tuple[str, float, int]) -> tuple[str, str | None, str]:
+    rel, radius256, quality = job
+    path = ART / rel
+    size, count = cells_of(path)
+    im = np.asarray(Image.open(path).convert('RGBA'), dtype=np.float32) / 255
+    radius = radius256 * size / 256
+    parts = []
+    for i in range(count):
+        baked = bake_cell(im[:, i * size:(i + 1) * size], radius)
+        if baked is None:
+            return rel, None, f'edge would reach the cell border (cell {i}); left for the CSS fallback'
+        parts.append(baked)
+    out = np.concatenate(parts, axis=1)
+    Image.fromarray(np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8), 'RGBA').save(path, 'WEBP', quality=quality, method=6)
+    return rel, hashlib.sha256(path.read_bytes()).hexdigest(), 'baked'
+
+
+def targets() -> list[str]:
+    looks = json.loads((ROOT / 'src' / 'v04' / 'engine' / 'monsterLooks.json').read_text())
+    combat = {look for ids in looks['monsters'].values() for look in ids}
+    rels = []
+    for group in ('v05/characters', 'v05/adventurers', 'monsters', 'adventurers'):
+        rels += [p.relative_to(ART).as_posix() for p in sorted((ART / group).glob('*.webp'))]
+    rels += [p.relative_to(ART).as_posix() for p in sorted((ART / 'v05' / 'monsters').glob('*.webp')) if p.stem in combat]
+    return rels
+
+
+def write_runtime_manifest(lock: dict[str, str]) -> None:
+    groups: dict[str, list[str]] = {}
+    for rel in sorted(lock):
+        folder, _, name = rel.rpartition('/')
+        groups.setdefault(folder, []).append(name.removesuffix('.webp'))
+    MANIFEST.write_text(json.dumps(groups, separators=(',', ':'), sort_keys=True) + '\n')
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--radius', type=float, default=9.0, help='edge width in px per 256 px cell (default 9)')
+    ap.add_argument('--quality', type=int, default=86, help='WebP quality for the re-encode (default 86)')
+    ap.add_argument('--check', action='store_true', help='report only; exit 1 if any target is unbaked')
+    ap.add_argument('--force', action='store_true', help='bake even files the manifest lists as baked')
+    args = ap.parse_args()
+    manifest: dict[str, str] = json.loads(LOCK.read_text()) if LOCK.exists() else {}
+    rels = targets()
+    todo = [r for r in rels if args.force or manifest.get(r) != hashlib.sha256((ART / r).read_bytes()).hexdigest()]
+    print(f'{len(rels)} sprites, {len(rels) - len(todo)} already baked, {len(todo)} to bake (radius {args.radius}/256 px)')
+    if args.check:
+        for r in todo:
+            print('  unbaked:', r)
+        return 1 if todo else 0
+    skipped = []
+    with ProcessPoolExecutor() as pool:
+        for rel, digest, note in pool.map(bake_file, [(r, args.radius, args.quality) for r in todo]):
+            if digest:
+                manifest[rel] = digest
+            else:
+                manifest.pop(rel, None)
+                skipped.append((rel, note))
+    manifest = {k: manifest[k] for k in sorted(manifest) if (ART / k).exists()}
+    LOCK.write_text(json.dumps(manifest, indent=0, sort_keys=True) + '\n')
+    write_runtime_manifest(manifest)
+    for rel, note in skipped:
+        print('  skipped:', rel, '-', note)
+    print(f'baked {len(todo) - len(skipped)}, skipped {len(skipped)}; manifest lists {len(manifest)}')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

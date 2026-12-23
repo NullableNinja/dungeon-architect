@@ -64,13 +64,28 @@ export const totalLevels = (d: DungeonState) => d.tiles.reduce((t, tile) => t + 
 export function stationedIn(d: DungeonState): string[] {
   return [...Object.values(d.rooms).flat(), ...BOSS_GATES.flatMap(g => d.bosses[g])];
 }
+/**
+ * Performance audit (docs/32): every monster's post, indexed once per `dungeons` array. Dungeon updates are
+ * immutable (a new array on every change), so the index is rebuilt exactly when stations change. Before this, each
+ * lookup scanned every room of every dungeon: Crew with 120 monsters and 51 dungeons spent ~300 ms (4x CPU) here.
+ */
+const postIndex = new WeakMap<readonly DungeonState[], Map<string, { n: number; post: Post }>>();
+function postsOf(dungeons: readonly DungeonState[]): Map<string, { n: number; post: Post }> {
+  let index = postIndex.get(dungeons);
+  if (index) return index;
+  index = new Map();
+  for (const d of dungeons) {
+    // First match wins, in the same order as the original scan (rooms, then boss gates, dungeon by dungeon).
+    for (const [tile, uids] of Object.entries(d.rooms)) for (const uid of uids) if (!index.has(uid)) index.set(uid, { n: d.n, post: { kind: 'room', tile: Number(tile) } });
+    for (const gate of BOSS_GATES) for (const uid of d.bosses[gate]) if (!index.has(uid)) index.set(uid, { n: d.n, post: { kind: 'boss', gate } });
+  }
+  postIndex.set(dungeons, index);
+  return index;
+}
 /** The dungeon a monster guards, if any. */
 export const postOf = (c: CompanyState, uid: string): { n: number; post: Post } | null => {
-  for (const d of c.dungeons) {
-    for (const [tile, uids] of Object.entries(d.rooms)) if (uids.includes(uid)) return { n: d.n, post: { kind: 'room', tile: Number(tile) } };
-    for (const gate of BOSS_GATES) if (d.bosses[gate].includes(uid)) return { n: d.n, post: { kind: 'boss', gate } };
-  }
-  return null;
+  const hit = postsOf(c.dungeons).get(uid);
+  return hit ? { n: hit.n, post: { ...hit.post } } : null;
 };
 /**
  * Slots at a post. Pass the company (v0.7: Strategy Board HR nodes add a slot to every minion room at node 5 and to

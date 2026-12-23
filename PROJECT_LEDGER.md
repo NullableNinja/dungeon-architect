@@ -1064,3 +1064,26 @@ Each commit must include at least one new change marker. Include date/time with 
 - Divisions unlock after the first Investor Buyout. `company.dungeons` stays the active division's track (every existing caller unchanged); the others are parked in `company.divisions`, `company.division` names the active one (absent = Headquarters, so old saves load into HQ). Switching is refused during a raid. One post per monster across all divisions (station strips parked tracks; a switch clears stale postings and Director chairs held elsewhere). Postal: parcels per raid (3, +1 every 3 dungeons, max 6; replays 1), `sorting` (lose next turn), `dead_letter` (steal a parcel; 1 gem each at raid end, win or lose). Kitchen: heat +5 a turn, at 100 every battle starts in Overtime (new optional BattleMods.overtimeFrom), `walk_in` (skip a turn), `grill` (5% scorch, never below 1 HP, plus burn). Division parties are generated at HQ difficulty n+1 (Postal) / n+2 (Kitchen), never HQ stories or champions; Case Files come from HQ raids only. A buyout counts HQ only, restarts every division and returns to HQ. Save repair for all new fields; save version stays 2. UI: DivisionSwitcher, ParcelCounter, HeatMeter (src/v04/ui/Divisions.tsx), CSS board icons for the four tiles (no emoji).
 - Evidence: tsc clean; vitest 52 files / 601 tests green (new tests/v07b-divisions.test.ts 19, tests/v07b-divisions-ui.test.tsx 6). [Work log](worklogs/claude/20261222-claude-v07b-divisions-001.md).
 - Next: integrator mounts DivisionSwitcher (Home top), ParcelCounter and HeatMeter (RaidView strip) and shows divisionPostOf on Crew; simulator checks parcel gems against the 60% dailies-plus-album target; Tommy reviews difficulty offsets, delivery tiles (not built) and the staffing pressure of three tracks sharing one crew.
+
+<!-- change: 20261222-claude-perf-audit-001 -->
+### 20261222-claude-perf-audit-001 — perf: mobile performance audit — baked papercraft outline, compositor-only Play glow, per-tab chunks, coalesced saves, fast autoEquip/postOf
+- Date: 2026-12-22/23 (America/Chicago); actor: Claude (performance sub-agent); task: V05-RAID-BOARD (DEC-038) v0.7 quality; worktree branch off claude/focused-ptolemy-0g8hln (base b41e869).
+- Measured the production build on a 390×844 DPR 3 phone profile with 4× CPU throttling (Fast 3G for loads), using a 40 h late-game save (120 monsters, 268 items, 51 dungeons). Findings, method and options are in docs/32_PERFORMANCE_AUDIT.md.
+- Fixes:
+  - `tools/bake-paper-outline.py`: a new post-process that bakes the white die-cut edge into 435 sprites (9 px per 256 px cell). It is idempotent via `tools/paper-baked.lock.json`; the runtime list `src/v04/art/paper-baked.json` drives `data-baked`. Baked sprites draw one down-right cast shadow, and the CSS stack stays as the fallback (`v06.css`).
+  - The Play-button glow animates brightness only; the clipped, invisible drop-shadow had kept Home repainting at 60 fps.
+  - Lazy Crew/Gear/Company/Hire chunks are prefetched after paint (`lazyScreens.ts`). The `art.tsx` glob no longer duplicates the v05 map, and there is no base64 asset inlining.
+  - `saveScheduler.ts` coalesces saves (flushed on hide, pagehide and unload).
+  - `postOf` uses an index; `autoEquip` precomputes its inputs, with byte-identical output.
+- Tried and reverted: `content-visibility` on the lists (Gear scroll 58→9 fps). Rejected: an SVG feMorphology outline (no raster gain, main thread +8%).
+- Evidence (paired before → after):
+  - Entry JS 285.2 → 209.6 KB gzip; FCP 3.29–3.37 → 2.78–2.89 s; LCP fresh 5.68–6.09 → 5.50–5.61 s.
+  - Home idle main thread 183–544 → 11–35 ms/s; raid raster per 30 s (all art baked) 2.9–3.5 → 1.6–1.7 s.
+  - Save writes 19–20 → 8–10 per minute; autoEquip 147–187 → 7–16 ms; Crew tab render 944 → 321 ms (switch long tasks 1.0–1.16 → 0.42 s).
+  - Heap is flat over a 10-minute auto session.
+  - tsc clean; vitest 55 files / 631 tests green (baseline 53 / 624; new tests/perf-save-scheduler.test.ts, tests/perf-lazy-screens.test.tsx); bake `--check` 435/435.
+  - [Work log](worklogs/claude/20261222-claude-perf-audit-001.md).
+- Next:
+  - Art director: confirm the edge width (the brief's ~2 px/256 would be sub-pixel on screen).
+  - Run the bake after processing D9 art.
+  - When BattleView/RaidView/CrewScreen are free: React.memo board tiles and rows; move projectiles and fx stepping to transforms; windowed Gear grid; `fetchpriority` on the board background.
