@@ -2,14 +2,17 @@ import type { CSSProperties } from 'react';
 import type React from 'react';
 import { AtlasArt, actorPoseArt, type ArtRef } from '../../V03Art';
 import { gearDef } from '../engine/content';
+import { gearArtId } from '../engine/artLibrary'; // art wire: gear-library icons by legacy id
+import { v05File } from './artFiles';
 import type { Rarity } from '../engine/types';
 
 /**
  * Art resolver. ChatGPT's processed art lives in src/v04/art/<group>/<id>.webp (see the work-split doc);
  * until a file exists, the matching v0.3 atlas cell is used as a placeholder.
  */
-const files = import.meta.glob('../art/**/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-const fileUrl = (group: string, id: string) => files[`../art/${group}/${id}.webp`];
+// Art wire: v0.5+ files (src/v04/art/v05/**) come from the shared table in artFiles.ts, so each URL is bundled once.
+const files = import.meta.glob(['../art/**/*.webp', '!../art/v05/**'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const fileUrl = (group: string, id: string) => (group.startsWith('v05/') ? v05File(group.slice(4), id) : files[`../art/${group}/${id}.webp`]);
 
 const MONSTER_PLACEHOLDER: Record<string, ArtRef | undefined> = {
   goblin_grunt: actorPoseArt('GOBLIN_GUARD', 'recover'), slime_intern: actorPoseArt('SLIME_ARCHIVIST', 'recover'),
@@ -40,13 +43,20 @@ export function Sprite({ kind, id, className = '', style }: { kind: 'monster' | 
   return <AtlasArt {...ref} className={`v4-sprite v4-sprite-atlas ${className}`} style={style} />;
 }
 
-/** Icon sheets from ChatGPT are sliced into src/v04/art/icons/<sheet>-<cell>.webp; v0.3 gear atlas as placeholder. */
+/**
+ * Gear icon: the gear-library illustration (art wire; legacy ids map through families.json, ids unchanged), then the
+ * v0.4 sliced sheet cell, then the v0.3 gear atlas as the last placeholder.
+ */
+export const gearIconUrl = (defId: string): string | undefined => {
+  const art = gearArtId(defId);
+  return art ? fileUrl('v05/gear', art) : undefined;
+};
 export function GearIcon({ defId, rarity, className = '' }: { defId: string; rarity: Rarity; className?: string }) {
   const def = gearDef(defId);
-  const url = fileUrl('icons', `${def.icon.sheet}-${def.icon.cell}`);
+  const url = gearIconUrl(defId) ?? fileUrl('icons', `${def.icon.sheet}-${def.icon.cell}`);
   const hash = [...defId].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 36;
-  return <span className={`v4-gear-icon rarity-${rarity} ${className}`}>
-    {url ? <img src={url} alt="" aria-hidden="true" draggable={false} /> : <AtlasArt sheet="gear" index={hash} />}
+  return <span className={`v4-gear-icon rarity-${rarity} ${className}`} data-art={gearArtId(defId) ?? undefined}>
+    {url ? <img src={url} alt="" aria-hidden="true" draggable={false} loading="lazy" /> : <AtlasArt sheet="gear" index={hash} />}
   </span>;
 }
 
@@ -63,13 +73,57 @@ export function Background({ id }: { id: string }) {
 }
 
 const UI_CELLS = ['gold', 'soul', 'might', 'grit', 'hustle', 'luck', 'sorcery', 'crew', 'tavern', 'blacksmith', 'floor', 'card', 'chest', 'promotion', 'lock', 'speed'] as const;
-const UI_FALLBACK: Record<string, string> = { gold: '🪙', soul: '👻', might: '💪', grit: '🛡️', hustle: '👟', luck: '🍀', sorcery: '📖', crew: '👺', tavern: '🍺', blacksmith: '⚒️', floor: '🪜', card: '🃏', chest: '🧰', promotion: '💼', lock: '🔒', speed: '⏩' };
-export function UiIcon({ name, className = '' }: { name: typeof UI_CELLS[number]; className?: string }) {
-  const url = fileUrl('icons', `ui-${UI_CELLS.indexOf(name)}`);
+const UI_FALLBACK = {
+  gold: '🪙', soul: '👻', might: '💪', grit: '🛡️', hustle: '👟', luck: '🍀', sorcery: '📖', crew: '👺', tavern: '🍺', blacksmith: '⚒️', floor: '🪜', card: '🃏', chest: '🧰', promotion: '💼', lock: '🔒', speed: '⏩',
+  company: '🏢', settings: '⚙️', help: '❔', roll: '🎲', autopilot: '🔁', leave: '🚪', alert: '❗', handbook: '📘',
+  hp: '❤️', attack: '⚔️', defence: '🛡️', magic: '✨', resistance: '🔰', crit: '💥', dodge: '💨', bones: '🦴', gems: '💎', bone_pile: '🦴', gem_cluster: '💎',
+} as const satisfies Record<string, string>;
+/**
+ * Art wire: UiIcon name -> ui-kit entry (kind, id). Key by kind AND id: `speed` is both a ui and a stat icon in the kit.
+ * The original sixteen names keep their meaning; the rest are additive.
+ */
+const UI_KIT: Record<UiIconName, [kind: 'ui' | 'stat', id: string]> = {
+  gold: ['ui', 'gold'], soul: ['ui', 'souls'], crew: ['ui', 'crew'], tavern: ['ui', 'tavern'], blacksmith: ['ui', 'blacksmith'], floor: ['ui', 'dungeons'],
+  lock: ['ui', 'lock'], speed: ['ui', 'speed'], company: ['ui', 'company'], settings: ['ui', 'settings'], help: ['ui', 'help'], roll: ['ui', 'roll'],
+  autopilot: ['ui', 'autopilot'], leave: ['ui', 'leave'], alert: ['ui', 'alert'], handbook: ['ui', 'handbook'],
+  might: ['stat', 'might'], grit: ['stat', 'grit'], hustle: ['stat', 'hustle'], luck: ['stat', 'luck'], sorcery: ['stat', 'sorcery'],
+  card: ['stat', 'card'], chest: ['stat', 'chest'], promotion: ['stat', 'promotion'], hp: ['stat', 'hp'], attack: ['stat', 'attack'], defence: ['stat', 'defence'],
+  magic: ['stat', 'magic'], resistance: ['stat', 'resistance'], crit: ['stat', 'crit'], dodge: ['stat', 'dodge'],
+  bones: ['stat', 'bones'], gems: ['stat', 'gems'], bone_pile: ['stat', 'bone_pile'], gem_cluster: ['stat', 'gem_cluster'],
+};
+export type UiIconName = keyof typeof UI_FALLBACK;
+/** URL of a ui-kit entry by (kind, id): ui, stat, rank, stamp, texture or chest. */
+export const uiKitUrl = (kind: 'ui' | 'stat' | 'rank' | 'stamp' | 'texture' | 'chest', id: string): string | undefined => fileUrl('v05/ui', `${kind}-${id}`);
+/** UiIcon art: the ui-kit icon, then the v0.4 ui sheet cell (original sixteen names only); undefined -> emoji. */
+export function uiIconUrl(name: string): string | undefined {
+  const kit = (UI_KIT as Record<string, [kind: 'ui' | 'stat', id: string] | undefined>)[name];
+  const cell = (UI_CELLS as readonly string[]).indexOf(name);
+  return (kit ? uiKitUrl(kit[0], kit[1]) : undefined) ?? (cell >= 0 ? fileUrl('icons', `ui-${cell}`) : undefined);
+}
+export function UiIcon({ name, className = '' }: { name: UiIconName; className?: string }) {
+  const url = uiIconUrl(name);
   return url ? <img className={`v4-ui-icon ${className}`} src={url} alt="" aria-hidden="true" draggable={false} />
     : <span className={`v4-ui-icon v4-ui-emoji ${className}`} aria-hidden="true">{UI_FALLBACK[name]}</span>;
 }
+/** Company rank pin 1-12 (ui-kit `rank_<n>`), then the v0.4 rank sheet cell, then a numbered fallback. */
+export const rankPinUrl = (rank: number): string | undefined => {
+  const r = Math.max(1, Math.min(12, Math.round(rank) || 1));
+  return uiKitUrl('rank', `rank_${r}`) ?? fileUrl('icons', `ranks-${r - 1}`);
+};
 export function RankBadge({ rank }: { rank: number }) {
-  const url = fileUrl('icons', `ranks-${rank - 1}`);
-  return url ? <img className="v4-rank-badge" src={url} alt="" aria-hidden="true" /> : <span className="v4-rank-badge v4-rank-fallback" aria-hidden="true">{rank}</span>;
+  const url = rankPinUrl(rank);
+  return url ? <img className="v4-rank-badge" src={url} alt="" aria-hidden="true" data-rank={rank} /> : <span className="v4-rank-badge v4-rank-fallback" aria-hidden="true">{rank}</span>;
 }
+
+/** Stamp art key for a label: lower case, spaces to underscores ("Written off" -> written_off). */
+export const stampKey = (text: string) => text.trim().toLowerCase().replace(/[\s-]+/g, '_');
+/** ui-kit stamp (approved, written_off, certified, filed, confidential, past_due, promoted, void) or the company-library
+ * `stamp_audited` for `audited`; undefined for any other label (the CSS text stamp stays). */
+export const stampArtUrl = (labelOrId: string): string | undefined => {
+  const key = stampKey(labelOrId);
+  return key === 'audited' ? fileUrl('v05/company', 'stamp_audited') : uiKitUrl('stamp', key);
+};
+/** Treasury chest art (ui-kit `<chest>_closed` / `<chest>_open`). */
+export const chestArtUrl = (chest: string, open: boolean): string | undefined => uiKitUrl('chest', `${chest}_${open ? 'open' : 'closed'}`);
+/** Forge header vignette (ui-kit extras). */
+export const forgeBannerUrl = (): string | undefined => fileUrl('v05/backgrounds', 'forge');

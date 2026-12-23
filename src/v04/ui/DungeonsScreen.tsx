@@ -19,6 +19,8 @@ import { directorName } from '../engine/directors';
 import { Coach } from './help/Coach';
 import { HomeScreen } from './HomeScreen';
 import { StaffCameo } from './StaffCameo';
+import { LootCeremony } from './LootCeremony'; // art wire: loot ceremony fx
+import { directorLine } from '../engine/text07'; // art wire: directors.json lines
 
 
 const GATE_NAME: Record<BossGate, string> = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart (final boss)' };
@@ -91,7 +93,9 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
       stamp={<Stamp text={o.won ? 'Approved' : o.abandoned ? 'Void' : 'Written off'} tone={o.won ? 'approved' : 'void'} />}>
       <p className="v6-outcome-headline">{o.won ? 'Raid repelled.' : o.abandoned ? 'Raid abandoned.' : 'The heroes got away with it.'}</p>
       <blockquote>“{o.line}”</blockquote>
+      <LootCeremony won={o.won} abandoned={!!o.abandoned} gold={o.gold} souls={o.souls ?? 0} items={o.items.length} stolen={!!o.stolenGold || !!o.stolenItem} />
       <Ledger rows={rows} />
+      {o.director && (() => { const line = directorLine(o.director.id, o.director.joined ? 'join' : 'tenure', `${o.dungeon}:${o.raidNo ?? ''}`); return line ? <blockquote className="v8-director-line">{directorName(o.director.id)}: “{line}”</blockquote> : null; })()}
       {o.items.length > 0 && <div className="v5-loot-pour" aria-label="Gear acquired">{o.items.map((it, i) => <span key={i} style={{ animationDelay: `${i * 110}ms` }}><GearIcon defId={it.defId} rarity={it.rarity} /></span>)}</div>}
       {o.cleared && <p className="v4-unlock">Dungeon cleared. {o.newDungeon ? `${name(dungeonOf(company, o.newDungeon))} is now open, and ` : ''}you can hire a supervisor to run {name(d)} for passive income.</p>}
     </Sheet>

@@ -1468,6 +1468,19 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy's request: Settings shows 'Dungeon Architect v0.7.1 · build <commit> · <date>' (vite define __BUILD_SHA__/__BUILD_DATE__ via buildInfo.ts) so he can tell whether he is on the latest build. Version bumped to 0.7.1 for the art drop.
 - Evidence: Full suite green; build embeds the commit; tsc clean. [Work log](worklogs/claude/20261223-claude-build-stamp-001.md).
 - Next: Merge the art wiring; publish v0.7.1.
+<!-- change: 20261223-claude-art-wire-001 -->
+### 20261223-claude-art-wire-001 — Wire the Codex art stack and authored copy into the runtime
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: art wire (Tommy's request), base 369c756.
+- Processor: ui-kit, biome-library (stages with floor bands, division boards, 8×16 tile atlases), gear-library (+ legacy-id map, 56 of 60 ids; 4 families have no art), trap-library (lv1/lv10/lv25 + trigger), portrait-library; fx `states` entries addressable by name (`fxStateUrl`, `lootSackState`, `vaultDoorState`) with ground baselines; idempotent, `anomalies: none`. Loaders and screens wired through art.tsx/art05.tsx (fallbacks kept): UiIcon, rank pins, stamps, chests, kit tiles/traps/stages/boards, champion busts, loot ceremony, Directors, Buyout, Strategy Board, Item Audit; delivered directors/talents/audit/buyout/divisions text shown. No id, save or gameplay change.
+- Evidence: 8 source validators PASS; tests/test_art_processor.py OK; vitest 728 passed; build clean (JS 921.5 → 957.9 kB, gzip 311.5 → 312.5 kB); 390×844 smoke: 0 broken images, 0 errors. [Work log](worklogs/claude/20261223-claude-art-wire-001.md).
+- Not integrated: textures, forge vignette, tile fillers, 88 new catalogue items (gameplay), extra Director lines and division memos; see work log.
+
+<!-- change: 20261223-claude-v071-art-drop-001 -->
+### 20261223-claude-v071-art-drop-001 — feat(v0.7.1): art drop — processed runtime art for every delivered library, including the batch 1 roster looks
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Merged the art wiring (58771dc) onto the release branch and re-ran the processor so Paper Material batch 1's roster-library looks (24 new types x 2) are included; anomalies: none. The v0.5 art test now accepts delivered roster looks per type. Every component keeps its fallback.
+- Evidence: Suite green; tests/test_art_processor.py OK; all source validators PASS; build OK; 390×844 smoke (Home, incident report, raid, Treasury, Company, Buyout boardroom, Strategy Board, Hire): zero page errors, zero HTTP errors, zero broken images. [Work log](worklogs/claude/20261223-claude-v071-art-drop-001.md).
+- Next: Publish v0.7.1 (approved by Tommy).
 
 <!-- change: 20261223-codex-text-careers-001 -->
 ### 20261223-codex-text-careers-001 — content: v0.8 careers copy
@@ -1482,3 +1495,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Preserved Claude's build-stamp revision and the original Careers delivery. Resolved the ledger-only conflict with the full target history followed by the Careers entry.
 - Evidence: `npx vitest run tests/v07-careers.test.ts tests/content-gate.test.ts` — `Test Files  2 passed (2)`, `Tests  98 passed (98)`. JSON structure — `PASS: 32 types x 3 paths, 9 grades`. [Work log](worklogs/codex/20261223-codex-text-careers-sync-001.md).
 - Next: Review Careers PR #27 against Claude's integration branch.
+
+<!-- change: 20261223-codex-text-careers-sync-002 -->
+### 20261223-codex-text-careers-sync-002 — coordination: sync Careers after the v0.7.1 art drop
+- Date: 2026-12-23 (UTC). Actor: Codex. Task: Doc 33 T1 branch sync, codex/v08-text-careers, incorporating target ec5033b.
+- Preserved Claude's art wiring and art-drop revisions, the Careers delivery and its prior sync record. Resolved the sole ledger conflict without changing the Careers JSON.
+- Evidence: `npx vitest run tests/v07-careers.test.ts tests/content-gate.test.ts --maxWorkers=2` — `Test Files  2 passed (2)`, `Tests  98 passed (98)`. JSON structure — `PASS: 32 types x 3 paths, 9 grades`. [Work log](worklogs/codex/20261223-codex-text-careers-sync-002.md).
+- Next: Review Careers PR #27 against Claude's updated integration branch.
