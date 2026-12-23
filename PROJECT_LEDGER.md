@@ -1759,3 +1759,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - After syncing v08-int with the v0.7.1 release line (art drop, batch 2, doc 33 merges), vault_door_states now has processed art, so the fallback test points at an fx id with no strip.
 - Evidence: v08-int full suite: 976 passed + this file 15/15. [Work log](worklogs/claude/20261223-claude-v08-sync-001.md).
 - Next: Tiered rollout, board legibility, recruiting economy teams.
+
+<!-- change: 20261223-claude-recruiting-econ-001 -->
+### 20261223-claude-recruiting-econ-001 — docs/sim: recruiting economy study (Mergers vs hire prices), doc 36
+- Date: 2026-12-23 UTC. Actor: Claude, economy study. Base `v08-int` 362e9b1. No gameplay or tuning change.
+- Measured:
+  - The hire price follows head count, and only Mergers lower it (−12.7% per Merger). A keep-crews player's next common hire is 4,348 gold at 8 h (71 on staff), or 311 with merging (32 on staff).
+  - A merge-focused player puts 24–42% of its first-3-h income into Merger fees; the fee, not recruit supply, gates rarity.
+- Proposed (needs Tommy, doc 36 §8): Merger fee base 250 → 150, plus Exit Interview: 25% per frontier win, one free tavern hire, hold 3.
+  - Paired over 12 seeds: first Epic −2.5 to −2.7 h for merging players; neutral for non-mergers; doc 26 targets hold.
+  - Rejected: rarity-only pricing, duplicate discounts, a referral per Merger, Job Fair, a head-count cap, bones-paid fees at 1:1.
+- Code: default-off `SimPolicy` hooks plus a `merge` gold sink in `simulate.ts`; `tools/sim/recruiting*.ts`, skipped unless `RECRUIT_STUDY=1`; `tests/sim-policy-hooks.test.ts`.
+- Evidence: `npx tsc --noEmit` exit 0; `npx vitest run --maxWorkers=2` 980 passed, 2 skipped; study runs 37 variants × 12 seeds × 20 h. [Doc 36](docs/36_RECRUITING_ECONOMY.md), [work log](worklogs/claude/20261223-claude-recruiting-econ-001.md).
+- Next: Tommy decides D1–D4. The lead looks at the Daily "merge" objective, which counts Forge item merges rather than monster Mergers.

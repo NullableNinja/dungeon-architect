@@ -21,3 +21,15 @@ PROBE_SEEDS=probe-a,probe-b PROBE_HOURS=1 PROBE_RAIDS=2 npx vitest run --config 
 - Board damage and healing sum each hero's HP decreases and increases during non-battle transitions. Room damage sums net HP lost by individual heroes in minion-room fights. Both percentages use original party max HP. The aggregate healing ratio divides summed normalized healing by summed normalized damage, with a dash whenever the denominator is zero.
 - The WP-15 result uses the median champion-raid attempts from independent dungeon-1 pacing runs stopped on the first clear. A seed that has not won within the 20-hour simulation window is marked incomplete and the median is omitted.
 - The WP-01 target line gives comparison thresholds. The measured baseline values are observations. Runs fail if a raid reaches an unhandled stage or exceeds 600 transitions.
+
+# Recruiting-economy study
+
+`recruiting.ts` and `recruiting.sim.ts` back [doc 36](../../docs/36_RECRUITING_ECONOMY.md): Mergers, hire prices and recruiting options. Every option is a simulator policy (`SimPolicy` hooks in `src/v04/engine/simulate.ts`, off by default) or a temporary patch of `PROMOTE` that is restored after each run; no engine default changes. The runner is skipped unless `RECRUIT_STUDY=1`:
+
+```sh
+RECRUIT_STUDY=1 npx vitest run --config tools/sim/vitest.config.ts tools/sim/recruiting.sim.ts
+RECRUIT_STUDY=1 RECRUIT_SEEDS=pace-a,pace-b RECRUIT_HOURS=8 RECRUIT_VARIANTS=current,merge-focus RECRUIT_OUT=/tmp/r.json \
+  npx vitest run --config tools/sim/vitest.config.ts tools/sim/recruiting.sim.ts
+```
+
+Defaults: seeds `pace-a` to `pace-f`, 20 h of active play, every variant in `STUDY_VARIANTS` (about 6 minutes per 14 variants on 4 cores; sticky-crew variants are the slow ones). Doc 36 used `pace-a` to `pace-l` in four parallel shards. The runner prints the doc's tables and writes `tools/sim/out/recruiting.json` (gitignored).

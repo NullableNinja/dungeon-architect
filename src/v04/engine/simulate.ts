@@ -47,6 +47,26 @@ export interface SimOptions {
   temps?: boolean | 'bosses';
   /** Start from this company instead of a new one (buyout modelling), and stop once this dungeon is cleared. */
   start?: CompanyState; stopAtClear?: number;
+  /** Recruiting-economy study (docs/36_RECRUITING_ECONOMY.md): optional policy hooks; absent = the shipped policy player. */
+  policy?: SimPolicy;
+}
+/** Context handed to `SimPolicy` hooks: the dungeon about to be raided, seconds of play so far and the gold book. */
+export interface PolicyContext { n: number; seconds: number; book: Book }
+/**
+ * Prototype hooks for recruiting options (docs/36). Each is optional and none changes engine rules: prices are settled
+ * around the engine's own `hire`, and anything else is a CompanyState → CompanyState step the study harness supplies.
+ */
+export interface SimPolicy {
+  /** Runs at the start of `spend`, after supervisors (free recruits, merge-focused buying, bulk recruits). */
+  beforeSpend?: (c: CompanyState, ctx: PolicyContext) => CompanyState;
+  /** Gold the policy player pays for tavern candidate `index` instead of `hireCostFor` (discount prototypes). */
+  hirePrice?: (c: CompanyState, index: number) => number;
+  /** Replaces `mergeDuplicates` at the end of `spend` (its gold is booked as 'merge'). */
+  merge?: (c: CompanyState, ctx: PolicyContext) => CompanyState;
+  /** Runs after every raid (defections, vouchers). */
+  afterRaid?: (c: CompanyState, ctx: PolicyContext & { won: boolean }) => CompanyState;
+  /** Sees every booked amount with its time (finer windows than `perHour`). */
+  onBook?: (kind: GoldIn | GoldOut, amount: number, seconds: number) => void;
 }
 type ResolvedOptions = Required<Pick<SimOptions, 'talents' | 'dailies' | 'crew' | 'temps'>> & SimOptions;
 export const SIM_DEFAULTS: Readonly<ResolvedOptions> = { talents: true, dailies: true, crew: 'roaming', temps: false };
@@ -55,7 +75,7 @@ export const simOptions = (options: SimOptions = {}): ResolvedOptions =>
   ({ ...SIM_DEFAULTS, ...Object.fromEntries(Object.entries(options).filter(([, v]) => v !== undefined)) } as ResolvedOptions);
 /** Where gold came from and went, per hour of play (economy audit, docs/26_ECONOMY_AUDIT.md). */
 export const GOLD_IN = ['pot', 'consolation', 'tickets', 'memos', 'supervisor', 'sales', 'daily'] as const;
-export const GOLD_OUT = ['theft', 'salary', 'hire', 'build', 'forge', 'training', 'supervisors'] as const;
+export const GOLD_OUT = ['theft', 'salary', 'hire', 'merge', 'build', 'forge', 'training', 'supervisors'] as const;
 export type GoldIn = typeof GOLD_IN[number];
 export type GoldOut = typeof GOLD_OUT[number];
 export type Book = (kind: GoldIn | GoldOut, amount: number) => void;
@@ -117,6 +137,8 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
   const opts = simOptions(options);
   const crew = opts.crew;
   const track = (kind: GoldOut, next: CompanyState): CompanyState => { book(kind, c.gold - next.gold); return next; };
+  const policy = opts.policy;
+  const ctx: PolicyContext = { n, seconds: now / 1000, book };
   for (const d of c.dungeons) if (d.cleared && !d.manager && c.gold >= managerCost(d.n) * 1.5) c = track('supervisors', hireManager(c, d.n, now));
   // Supervisor levels that pay for themselves within ~2 hours of that dungeon's income.
   for (const x of c.dungeons) for (let guard = 0; guard < 100; guard++) {
@@ -127,6 +149,7 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
     if (cost > 2 * incomePerHour(m.n, totalLevels(m), staff, tiles, m.manager.level) || c.gold < cost) break;
     c = track('supervisors', levelUpManager(c, m.n));
   }
+  if (policy?.beforeSpend) c = policy.beforeSpend(c, ctx);
   const d = () => dungeonOf(c, n);
   for (let guard = 0; guard < 5000; guard++) {
     if (canPromote(c.attributes, c.rank)) { const up = attempt(() => promote(c)); if (up) { c = up; continue; } }
@@ -138,8 +161,8 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
       : c.monsters.length < deskTotal(c, d()) + managed;
     // v0.7 roster: hire the highest-tier candidate whose tiered price (hireCostFor) fits the budget.
     if (wanted) {
-      const pick = bestCandidate(c);
-      if (pick !== null) { const hired = attempt(() => hire(c, pick)); if (hired) { c = track('hire', hired); continue; } }
+      const pick = bestCandidate(c, policy?.hirePrice);
+      if (pick !== null) { const hired = attempt(() => hireAt(c, pick, policy?.hirePrice?.(c, pick))); if (hired) { c = track('hire', hired); continue; } }
     }
     const core = [...CORES].filter(k => c.attributes[k] < rankCap(c.rank)).sort((a, b) => c.attributes[a] - c.attributes[b])[0];
     const coreCost = core ? attributeCost(c.attributes[core] + 1, c.rank) : Infinity;
@@ -176,7 +199,8 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
   if (c.rank >= TIER_UNLOCK_RANK.epic) for (let guard = 0; guard < 4 && contractPool().length > 0 && c.gems >= CONTRACT.gems && LEGENDARY_IDS.some(id => !c.monsters.some(m => m.type === id)); guard++) c = hireContract(c); // v0.8 WP-07: art-ready types only
   // v0.7 careers: everyone at Associate without a path picks the one that helps fights most; then merge duplicates.
   c = pickCareers(c);
-  c = track('hire', mergeDuplicates(c));
+  // Merger fees are their own sink (they were booked as 'hire' before the recruiting study).
+  c = track('merge', policy?.merge ? policy.merge(c, ctx) : mergeDuplicates(c));
   // Treasury: a Rare Chest whenever 40+ gems are banked.
   for (let guard = 0; guard < 50 && c.gems >= chestPrice(c, 'rare'); guard++) { const g = c.gold; c = openChest(c, 'rare').company; book('sales', c.gold - g); }
   if (c.rank >= UNLOCKS.blacksmith) {
@@ -201,17 +225,26 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
 }
 
 // ---------- v0.7 roster & careers policy ----------
-/** Index of the best affordable tavern candidate (highest tier, then cheapest), or null. */
-export function bestCandidate(c: CompanyState): number | null {
+/** Index of the best affordable tavern candidate (highest tier, then cheapest), or null. `price` overrides `hireCostFor`. */
+export function bestCandidate(c: CompanyState, price?: (c: CompanyState, index: number) => number): number | null {
   let best: { i: number; tier: number; cost: number } | null = null;
   const rarities = tavernRarities(c);
   c.tavern.candidates.forEach((type, i) => {
     const rarity = rarities[i]!;
-    const cost = hireCostFor(c, type, rarity), tier = rarityIndex(rarity);
+    const cost = price ? price(c, i) : hireCostFor(c, type, rarity), tier = rarityIndex(rarity);
     if (c.gold < cost || cost >= c.gold * 0.6) return;
     if (!best || tier > best.tier || (tier === best.tier && cost < best.cost)) best = { i, tier, cost };
   });
   return (best as { i: number } | null)?.i ?? null;
+}
+/** Hire tavern candidate `index` for `price` gold (default: the engine's own price). The engine's `hire` does the rest. */
+export function hireAt(c: CompanyState, index: number, price?: number): CompanyState {
+  if (price === undefined) return hire(c, index);
+  if (c.gold < price) throw new Error(`Not enough gold (${price} needed).`);
+  const type = c.tavern.candidates[index];
+  if (!type) throw new Error('No candidate in that spot.');
+  const engine = hireCostFor(c, type, tavernRarities(c)[index]);
+  return { ...hire({ ...c, gold: c.gold + engine }, index), gold: c.gold - price };
 }
 const CAREER_PRIORITY: CareerEffectKind[] = ['post_stat_pct', 'stat_pct', 'shield_start', 'enemy_stat_pct', 'lifesteal', 'heal_pct', 'heal_post', 'ignore_def', 'splash',
   'taunt', 'weaken_on_hit', 'skill_level', 'poison_stack', 'cleanse_once', 'xp_pct', 'trap_pct', 'gold_pct', 'loot_upgrade', 'bones_per_fight', 'vault_guard', 'room_cost_pct', 'memo_pct', 'hire_pct'];
@@ -329,6 +362,7 @@ export function simulatePacing(seed: string, maxHours: number, options: SimOptio
   const hourAt = (t: number) => { const h = Math.floor(t / 3600); while (perHour.length <= h) perHour.push(emptyHour(perHour.length + 1)); return perHour[h]!; };
   const book: Book = (kind, amount) => {
     if (!amount) return;
+    opts.policy?.onBook?.(kind, amount, seconds);
     const h = hourAt(seconds);
     if ((GOLD_IN as readonly string[]).includes(kind)) h.income[kind as GoldIn] += amount; else h.spend[kind as GoldOut] += amount;
   };
@@ -367,6 +401,7 @@ export function simulatePacing(seed: string, maxHours: number, options: SimOptio
     h.desks += (crew === 'dedicated' ? c.dungeons : crew === 'sticky' ? [c.dungeons.at(-1)!] : [dungeonOf(c, n)]).reduce((t, x) => t + deskTotal(c, x), 0) * took;
     if (starved) h.starvedSeconds += took;
     c = result.company; seconds += took; raids += 1;
+    if (opts.policy?.afterRaid) c = opts.policy.afterRaid(c, { n, seconds, book, won: result.won });
     active += Math.max(0, c.gold - before);
     if (result.won) { wins += 1; if (firstWin === null) firstWin = seconds / 3600; }
     losses = n === frontier.n ? (result.won ? 0 : losses + 1) : Math.max(0, losses - 2);
