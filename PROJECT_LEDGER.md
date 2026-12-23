@@ -1374,3 +1374,26 @@ Each commit must include at least one new change marker. Include date/time with 
 - Reviewed PRs #11 → #12 → #13 → #14 → #15 → #16 → #17 → #18 → #19 → #20 → #25 → #22 → #21 → #23 → #24 against their immediate bases: each touches only its art-source library, its content JSON, the ledger and work logs (plus two sound test updates: escaped Handbook titles; v0.5 combat-fx test scoped to batch-1 sheets). Every per-head validator passes, every commit passes the ledger guard, all JSON parses; spot-checked art is on-style papercraft. The chain is linear (fast-forwarded d11d2a8 → bb470afcd454 head by head) and merged into the branch (which had advanced), reconciling the ledger by change ID (177 unique entries). fx-library/validate.py takes the delivered stack's version (batch 2 = loot ceremony); the plumbing's career-batch tests were replaced with a repo-library check; two plumbing text tests now expect delivered copy instead of placeholders.
 - Evidence: all 8 source validators PASS; tests/test_art_processor.py OK; vitest Tests  713 passed; tsc clean. [Work log](worklogs/claude/20261223-claude-art-stack-land-001.md).
 - Next: wire the artwork into the runtime (processor + loaders), loot-effects states by name with ground anchors, 390×844 smoke test.
+
+<!-- change: 20261222-claude-paper-material-001 -->
+### 20261222-claude-paper-material-001 — docs: Paper Material art request (doc 30) and interface spec (doc 31)
+- Date: 2026-12-23 (America/Chicago); actor: Claude (art director, reskin pipeline); task: Paper Material reskin (Tommy: "Google Material Design meets Paper Mario"); branch worktree-agent-a744064638aca64e8, based on claude/focused-ptolemy-0g8hln at 369c756 (art stack #11–#25 merged). Docs only; no source changes. Not pushed.
+- [docs/30_PAPER_MATERIAL_ART_REQUEST.md](docs/30_PAPER_MATERIAL_ART_REQUEST.md): one paste-ready ChatGPT request in 5 batches, ordered by player visibility (44 images, 144 monster looks, 5 text files):
+  - batch 1 (today): a Paper Material reference sheet (the consistency anchor), a new `paper-kit` library (16 v0.8 emblems including Winded, Red Tape, permit, Remodel, the break_room/records/furnace chit faces, goals and haul; 16 ornaments), 3 threat stamps, epic and legendary monster looks (`roster_03`/`roster_04`), the 24 `monsters.json` entries and a new `roomNames.json`;
+  - batch 2: the remaining looks 01–02 and the WP-06 reward kit (`fx_paper_01`, card back, haul header, 5 reward stamps, 4 textures);
+  - batch 3: doc 29 careers and Case Files under Paper Material (Title rename, fx batch renumbered);
+  - batch 4: looks 03–06 and a one-column Briefing header;
+  - batch 5: redo of the Postal and Kitchen boards and tiles, the only delivered art that breaks the look.
+  It supersedes doc 29 §3's batch plan for the undelivered items, while §5 and §7–§9 stay binding for ids and schemas. It adds clear-margin (12..244) and no-halo checks to the validators.
+- [docs/31_PAPER_MATERIAL_UI_SPEC.md](docs/31_PAPER_MATERIAL_UI_SPEC.md):
+  - elevation tokens z1–z5 with an upper-left light, z-index bands, material and text rules;
+  - utility classes and the component mapping;
+  - the processor bakes the white die-cut edge (2.4% of the cell side), replacing the five CSS drop-shadows per sprite;
+  - the reward-moment sequences, loaders and performance budgets.
+  The spring easing is limited to pop-ups, rewards, stamps and tokens (Tommy's ruling).
+- Evidence:
+  - phase-1 audit: 130 screenshots at 390×844 of every screen;
+  - every delivered sheet in the merged stack reviewed on a dark backdrop;
+  - existing character cells measured at ≥ 22 px clear margin, so the edge bake is safe;
+  - check_ledger --staged passes. [Work log](worklogs/claude/20261222-claude-paper-material-001.md).
+- Next: Tommy pastes doc 30 with BATCH = 1. The integrator implements doc 31 (paper.css, the processor edge bake, paper-kit and roster loaders).
