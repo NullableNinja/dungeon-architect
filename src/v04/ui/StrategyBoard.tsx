@@ -2,7 +2,8 @@ import { useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { abbreviate } from '../engine/format';
 import { BRANCHES, NODES_PER_BRANCH, buyTalent, nextTalentCost, talentsOwned, type Branch } from '../engine/talents';
-import { branchBlurb, branchName, talentTitle } from '../engine/text07'; // v0.7 art plumbing: talents.json names
+import { branchBlurb, branchName, talentFlavor, talentTitle } from '../engine/text07'; // v0.7 art plumbing: talents.json names
+import { branchIconUrl, companyArtUrl, talentIconUrl } from './art05'; // art wire: Strategy Board node icons
 import { Drawer } from './paper';
 import type { Act } from './act';
 import './v07.css';
@@ -15,7 +16,8 @@ const Soul = () => <i className="v7-glyph v7-soul" aria-hidden="true" />;
  */
 export function StrategyBoard({ company, act }: { company: CompanyState; act: Act }) {
   const cost = nextTalentCost(company);
-  return <div className="v7-board">
+  const art = companyArtUrl('strategy_bg');
+  return <div className={`v7-board ${art ? 'v8-board-art' : ''}`} style={art ? { ['--board-art' as string]: `url("${art}")` } : undefined}>
     <div className="v7-board-head">
       <span><Soul /> <b className="v6-num">{abbreviate(company.souls)}</b> souls · {talentsOwned(company)}/{BRANCHES.length * NODES_PER_BRANCH} nodes</span>
       <span className="v7-dim">Next node: {abbreviate(cost)} souls. Every node bought raises the price of all the others.</span>
@@ -27,15 +29,16 @@ export function StrategyBoard({ company, act }: { company: CompanyState; act: Ac
 function Lane({ branch, company, act, cost }: { branch: Branch; company: CompanyState; act: Act; cost: number }) {
   const owned = company.talents?.[branch.id] ?? 0;
   return <section className="v7-lane" data-branch={branch.id} aria-label={branchName(branch.id)}>
-    <h3>{branchName(branch.id)}</h3>
+    <h3>{branchIconUrl(branch.id) && <img className="v8-branch-icon" src={branchIconUrl(branch.id)} alt="" aria-hidden="true" draggable={false} />}{branchName(branch.id)}</h3>
     <small>{branchBlurb(branch.id)} {owned}/{NODES_PER_BRANCH}</small>
     <ol className="v7-nodes">
       {branch.nodes.map((node, i) => {
         const state = i < owned ? 'owned' : i === owned ? 'next' : 'locked';
         return <li key={i} className="v7-node" data-state={state} data-milestone={!!node.milestone}>
-          <span>{i + 1}</span>
+          {talentIconUrl(branch.id, i + 1) ? <img className="v8-node-icon" src={talentIconUrl(branch.id, i + 1)} alt="" aria-hidden="true" draggable={false} loading="lazy" data-node={i + 1} /> : <span>{i + 1}</span>}
           <b>{talentTitle(branch.id, i + 1)}</b>
           <small>{node.text}</small>
+          {talentFlavor(branch.id, i + 1) && <em className="v8-node-flavor">{talentFlavor(branch.id, i + 1)}</em>}
           {state === 'next' && <button type="button" className="v7-btn" disabled={company.souls < cost} onClick={() => act(c => buyTalent(c, branch.id), 'level')}>
             Approve <Soul /> {abbreviate(cost)}</button>}
         </li>;

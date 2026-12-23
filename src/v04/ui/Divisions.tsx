@@ -2,6 +2,7 @@ import type { CompanyState } from '../engine/company';
 import type { RaidState } from '../engine/raid';
 import { HEAT, PARCELS, divisionTabs, divisionsUnlocked, switchDivision } from '../engine/divisions';
 import type { Act } from './act';
+import { divisionText } from '../engine/text07'; // art wire: divisions.json description and rule
 import './v07b.css';
 
 /**
@@ -15,12 +16,13 @@ export function DivisionSwitcher({ company, act, now }: { company: CompanyState;
       const locked = t.id !== 'hq' && !divisionsUnlocked(company);
       const note = t.active ? (t.opened ? `${t.opened} dungeon${t.opened === 1 ? '' : 's'} open` : 'Open') : t.block ?? (t.opened ? `${t.cleared} cleared` : 'Not opened yet');
       return <button key={t.id} type="button" role="tab" className="v7b-tab" data-division={t.id} data-locked={locked} aria-selected={t.active}
-        disabled={!t.active && t.block !== null} title={t.block ?? t.name}
+        disabled={!t.active && t.block !== null} title={t.block ?? (t.id === 'hq' ? t.name : `${t.name}: ${divisionText(t.id).description}`)}
         onClick={() => { if (!t.active) act(c => switchDivision(c, t.id, now ? now() : Date.now())); }}>
         <b>{t.name}</b>
         <small>{note}</small>
       </button>;
     })}
+    {(() => { const t = tabs.find(x => x.active && x.id !== 'hq'); const rule = t ? divisionText(t.id as 'postal' | 'kitchen').rule : ''; return rule ? <small className="v8-division-rule">{rule}</small> : null; })()}
   </div>;
 }
 
