@@ -94,10 +94,10 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .v4-bg-fallback.v4-bg-battle_crypt { background: linear-gradient(180deg, transparent 58%, #3e4a40 58%, #2c3830 100%), radial-gradient(ellipse at 50% 35%, #5c7a62 0%, #34483e 55%, #1c2a22 100%); }
 .v4-bg-fallback.v4-bg-battle_vault { background: linear-gradient(180deg, transparent 58%, #6a5230 58%, #4e3c22 100%), radial-gradient(ellipse at 50% 35%, #b08a4a 0%, #6a5030 55%, #2e2216 100%); }
 .v4-fighter { position: absolute; width: clamp(100px, 33%, 140px); display: grid; justify-items: center; transition: opacity .4s, filter .4s; }
-.v4-fighter-body { width: 100%; aspect-ratio: 1; will-change: transform; }
+.v4-fighter-body { width: 100%; aspect-ratio: 1; } /* v0.7.2: no will-change (no filters on a forced fighter layer) */
 .v4-enemy .v4-fighter-body .v4-sprite-atlas { transform: scaleX(-1); } /* v0.3 placeholders face right; ChatGPT adventurers already face left */
 .v4-boss { width: clamp(120px, 40%, 170px); }
-.v4-boss .v4-fighter-body { filter: drop-shadow(0 0 8px #ffcf6a); }
+.v4-boss { --glow: drop-shadow(0 0 8px #ffcf6a); }
 .v4-fighter-name { max-width: 110%; font-size: .58rem; font-weight: 700; color: #fff6e6; text-shadow: 0 1px 2px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .v4-hpbar { width: 80%; height: 6px; margin-top: -2px; border-radius: 99px; background: #1d1522; box-shadow: 0 0 0 1px #000a; overflow: hidden; }
 .v4-hpbar i { display: block; height: 100%; background: linear-gradient(90deg, #6fcf5a, #a6e06a); transition: width .3s ease; }
@@ -106,10 +106,10 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .v4-crew.v4-acting .v4-fighter-body { animation: v4-lunge-right 360ms ease-out; }
 .v4-enemy.v4-acting .v4-fighter-body { animation: v4-lunge-left 360ms ease-out; }
 .v4-hit .v4-fighter-body { animation: v4-shake 300ms ease-out; }
-.v4-ko { opacity: .25; filter: grayscale(1); }
+.v4-ko { opacity: .25; --tone: grayscale(1); }
 @keyframes v4-lunge-right { 40% { transform: translateX(22%) scale(1.06); } }
 @keyframes v4-lunge-left { 40% { transform: translateX(-22%) scale(1.06); } }
-@keyframes v4-shake { 20% { transform: translateX(-6%) rotate(-4deg); filter: brightness(1.8); } 50% { transform: translateX(5%); } 80% { transform: translateX(-2%); } }
+@keyframes v4-shake { 20% { transform: translateX(-6%) rotate(-4deg); } 50% { transform: translateX(5%); } 80% { transform: translateX(-2%); } }
 .v4-float { position: absolute; top: 4%; left: 50%; z-index: 30; font-weight: 900; font-size: 1.05rem; pointer-events: none; white-space: nowrap; text-shadow: 0 2px 0 #000, 0 0 6px #000a; animation: v4-float ease-out forwards; }
 .v4-float-damage { color: #fff; } .v4-float-crit { color: #ffd23f; font-size: 1.45rem; }
 .v4-float-heal { color: #8ef07a; } .v4-float-miss { color: #cfe3ff; font-size: .85rem; } .v4-float-status { color: #f0b0ff; font-size: .8rem; }

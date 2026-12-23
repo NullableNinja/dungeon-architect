@@ -6,7 +6,8 @@ import { MONSTERS, monsterTier } from './data';
 import { CONTRACT, MYTHIC_CONTRACT, PROMOTE, RARITY_HIRE_MULT, TAVERN_TIERS, tavernTierOdds } from './data07';
 import { hireCost } from './economy';
 import { hireDiscountPct } from './careers';
-import { autoStation, dungeonOf, stationedIn, withoutMonsters } from './dungeon';
+import { dungeonOf, stationedIn, withoutMonsters } from './dungeon';
+import { stationBest } from './staffing';
 import { EMPLOYEE_NAMES, rollIdentity } from './names';
 import { MONSTER_LOOKS } from './monsterLooks'; // v0.8 WP-07
 import { MONSTER_LEVEL_CAP } from './data'; // v0.8 WP-07
@@ -105,7 +106,7 @@ function signContract(c: CompanyState, kind: 'legendary' | 'mythic', opts: Contr
   const recruit: MonsterInstance = { uid, type, level: recruitLevel(c, 'contract'), xp: 0, gear: {}, ...identity, name: uniqueName(c, identity.name), rarity: kind };
   const pity = owned.has(type) ? (kind === 'mythic' ? mythicPity(c) : contractPity(c)) + 1 : 0;
   const next: CompanyState = { ...c, gems: (c.gems ?? 0) - terms.gems, monsters: [...c.monsters, recruit], nextUid: c.nextUid + 1, ...(kind === 'mythic' ? { mythicPity: pity } : { contractPity: pity }) };
-  return autoStation(bump(next, 'hires'), uid); // review M5: contract recruits count as hires
+  return stationBest(bump(next, 'hires'), uid); // review M5: contract recruits count as hires
 }
 /**
  * Hiring Contract: 150 gems for a guaranteed legendary recruit (a legendary type), seeded by the company seed and

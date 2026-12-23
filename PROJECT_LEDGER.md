@@ -1838,3 +1838,42 @@ Each commit must include at least one new change marker. Include date/time with 
   - Tommy: D1 champion attempts (on-ramp) and the deferred A-06/Hoard calls.
   - Codex: update the e2e smoke for the v0.8 away sheet.
   - Integration: when merging the v0.7.2 supervisor-XP cap, keep `claimIncome`'s `worked` parameter.
+<!-- change: 20261223-claude-v072-001 -->
+### 20261223-claude-v072-001 — feat(v0.7.2): monster auto-merge, Staffing plan, landing-aware Auto-path, supervisor training cap, battle sprite box fix
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: v0.7.2 point release (Tommy's requests and playtest), branch claude/focused-ptolemy-0g8hln, base e646ba6. Version 0.7.2.
+- Auto-merge (Tommy: "an auto merge functionality for monsters"): engine `autoMergeMonsters(c, { includePinned })` in src/v04/engine/staffing.ts merges three same-type, same-rarity monsters up to epic. It goes cheapest rarity first, so merges chain. It keeps the highest level, then the posted one. Pinned monsters and raid defenders are left out, and it stops at the first fee that gold can't cover. The Crew tab's Auto-merge button opens a preview of every merger (portraits, from → to, fee) and the total; Confirm shows a toast summary. With nothing to merge, the button is disabled and says why.
+- Staffing plan (Tommy: "a better system for filling rooms"): engine `staffAll(c, { rebalance, only, uids })` puts the strongest break-room monster (engine `monsterPower`, the Crew PWR) at the highest-priority open desk. Priority runs from the frontier dungeon first: Dungeon Heart, mid, mini, then minion rooms in route order. Rebalance also moves minion-room monsters out of cleared, supervised dungeons. It never takes a dungeon below its boss-room desks, never moves anyone out of a raided dungeon, and does nothing during a fight. A dungeon in a fight is never touched. The drawer opens from the Home chip and from Crew. It shows filled/total desks per dungeon, the break room, the rebalance toggle, a who-goes-where preview, "Fill every empty desk", "Fill this dungeon", and Temp Agency temps for desks still empty. New hires, contract recruits and merge results go to the best open desk (`stationBest`). The Temp Agency chip says "N idle monsters: staff them first".
+- Auto-path (Tommy: "Does the AI ALWAYS take the shortcut?"): engine `bestFork` (src/v04/engine/forkChoice.ts) scores each option by where the party lands, using the fork buttons' own `walk`. Traps and staffed live rooms score up, campfire/vault/shrine score down, and tiles passed break ties. RaidView's Auto-path and Auto-continue call it. The simulator's alternating fork policy is unchanged, so economy baselines hold.
+- Idle training exploit (lead-dev ruling, Tommy's report): supervisor XP trains monsters only up to `trainingCap(difficulty) = heroLevel(difficulty, partiesToClear(difficulty)) + 2` (D1 = Lv 7, D2 = Lv 12; divisions add their offset). Monsters at or above the cap get none, and others stop at it. Raid XP is unchanged. The supervisor drawer says "Trains crew up to Lv N."
+- Battle sprite box (Tommy's 4× screenshot, Grumble): animated `filter` on the fighter wrapper caused it. The cast/crit `drop-shadow` and the hit/crit `brightness(3–4) saturate(0)` keyframes ran on `.v4-fighter-body`, which `will-change: transform` forced onto its own layer. Headless Chromium drew the cast glow as a soft lavender haze around the whole sprite box. On a GPU or WebKit path the brightness filter can light the layer's transparent rectangle. Headless Chromium and WebKit 26.6 never drew a hard cream box, so the exact phone frame is not reproduced. Fix: no filter is set or animated on any fighter wrapper, and `will-change` is gone. Glows and the knock-out tone ride as `--glow`/`--tone` in the sprite's own paper-outline chain. The hit flash is a white silhouette (the strip as a CSS mask) that fades by opacity, on strip art only. A CSS guard test keeps it that way.
+- Evidence: tsc clean; vitest 914 passed / 2 skipped (67 files; new tests/v072-staffing.test.ts 20, tests/v072-staffing-ui.test.tsx 10); npm run build OK; phone smoke (tests/e2e, alternate port) 40 passed; Playwright 390×844 Staffing plan, rebalance, fill, Auto-merge preview and confirm: zero page errors, new controls ≥ 44 px. Battle frames at 4× were checked before and after in Chromium, with forced flash and glow frames in Chromium and WebKit. [Work log](worklogs/claude/20261223-claude-v072-001.md).
+- Next: Tommy playtests on the phone and confirms the box is gone. Approve or adjust the training-cap margin (+2). Possible follow-up: let the balance simulator use `bestFork`/`staffAll` once baselines are re-cut.
+
+<!-- change: 20261223-claude-theme-case-study-001 -->
+### 20261223-claude-theme-case-study-001 — docs: theme case study (doc 37) — Scrapbook vs Paper Office vs Drafting Table, with mockups
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Same three screens (Home, Raid board, Incident Report) with the real game art, re-dressed in three paper framings plus the recommended blend; blind first-impression proxy (three fresh reviewers, one framing each); scorecard; recommendation: Scrapbook frame, blueprint raid board, office props as content. Target v0.9.
+- Evidence: Mockups rendered at 390×844 with zero load errors; blind check: all three framings read 'monster company, you are the boss', 4/5 each. [Work log](worklogs/claude/20261223-claude-theme-case-study-001.md).
+- Next: Tommy picks a framing; v0.9 token sheet and re-skin.
+
+<!-- change: 20261223-claude-theme-case-study-002 -->
+### 20261223-claude-theme-case-study-002 — docs: theme case study — infernal pass and infernal desk (the company is demons)
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy noted the game is about a company of demons. The first blind check could not separate the framings (same copy) and no reviewer said 'demons'. Added an infernal layer (singed paper, ember accents, horned wax seal, archdemon VP, demon staff) and a basalt-and-lava desk variant; second blind check with sharper questions now reads 'imps and horned demons... a fantasy underworld run as a corporation... you're a demon VP'.
+- Evidence: Mockups render with zero load errors; second blind check recorded in doc 37. [Work log](worklogs/claude/20261223-claude-theme-case-study-002.md).
+- Next: Tommy picks; v0.9 token sheet; art requests for singed paper, wax seals, infernal stationery.
+
+<!-- change: 20261223-claude-v072-live-001 -->
+### 20261223-claude-v072-live-001 — v0.7.2 verified live; phone smoke tests work under a sub-path
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V07.2 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages deployed gh-pages 3ffa1d0 (queued ~14 min); live bundle index-BxneyT0o.js confirmed.
+- Live phone smoke (tests/e2e against https://nullableninja.github.io/dungeon-architect/, pre-installed Chromium): first session and fresh-company tab tour at 390×844 and 360×640 passed, zero browser errors; the golden-save tours ran on the release build before publishing (40/40).
+- Fix: the smoke tests navigated to '/', which is the domain root under a GitHub Pages sub-path (404); they now use './'.
+- Evidence: [work log](worklogs/claude/20261223-claude-v072-live-001.md).
+
+<!-- change: 20261223-claude-theme-decision-001 -->
+### 20261223-claude-theme-decision-001 — docs: v0.9 theme decided — company scrapbook blend with the infernal layer and desk
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy chose the top-scoring option from doc 37: the Scrapbook frame (28/35) as the company's own scrapbook, blueprint raid board, office props as content, plus the infernal layer (singed paper, ember accents, horned wax seals, demons in the visible slots) on the basalt-and-lava desk. Queue gains a HOLD item for the v0.9 theme art.
+- Evidence: Docs only; ledger guard. [Work log](worklogs/claude/20261223-claude-theme-decision-001.md).
+- Next: v0.9: token sheet and re-skin after v0.8 ships.

@@ -18,6 +18,7 @@
 | 6 | **MERGED** (T1 PR #27, T2 PR #29, T3 PR #28) | Authored text T1 careers.json, T2 daily.json, T3 caseFiles.json | `docs/33_CHATGPT_WORK_PACKAGES.md` §T1–T3; every text package must pass `tests/content-gate.test.ts` (already on the branch) | `codex/v08-text-careers`, `codex/v08-text-daily`, `codex/v08-text-casefiles` |
 | 7 | **MERGED** (C1 PR #31, C2 PR #30, C3 PR #32, C4 PR #34; Claude wires C1 into sound) | Code modules C1 paper sound pack, C2 golden save corpus, C3 board attrition probe, C4 Playwright smoke tests (new files only; Claude wires them) | doc 33 §C1–C4 | per package |
 | 8 | HOLD (v0.9) | C5 share card for Franchise layout codes | doc 33 §C5 | `codex/v09-share-card` |
+| 9 | **HOLD** (v0.9; GO after Tommy opens it) | Paper Material art for the v0.9 theme (doc 37): singed-edge paper surfaces, a horned wax-seal set, Infernal Board stationery (letterhead, crest), a basalt-and-lava desk texture | docs/37_THEME_CASE_STUDY.md |
 
 **Notes:**
 - Text overlap: doc 30 batches 3 and 4 also list careers, daily and caseFiles TEXT. Doc 33's text packages (#6) take precedence. When a batch reaches those items and the JSON is already merged, deliver the ART only.

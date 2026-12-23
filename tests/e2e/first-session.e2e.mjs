@@ -13,7 +13,7 @@ async function dismissCoach(page) {
 test('a fresh phone session finishes a raid and returns Home', async ({ app }, info) => {
   test.setTimeout(180_000);
   const { page } = app;
-  await page.goto('/');
+  await page.goto('./');
   await expect(mainNav(page)).toBeVisible();
   const start = button(page, /^open for raids/i);
   await expect(start).toBeEnabled();

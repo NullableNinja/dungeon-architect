@@ -8,6 +8,7 @@ import {
   promoteMonster, promotePreview, promotionTarget,
 } from '../engine/roster';
 import { monsterRarity } from '../engine/recruit';
+import { promoteAndPlace } from '../engine/staffing';
 import { monsterStats } from '../engine/stats';
 import type { MonsterInstance, MonsterRarity } from '../engine/types';
 import { MonsterSprite } from './art05';
@@ -86,7 +87,7 @@ export function PromotePanel({ company, monster, act, initialPick }: { company: 
       <small>HP {abbreviate(before.hp)} → {abbreviate(after.hp)} · ATK {abbreviate(before.atk)} → {abbreviate(after.atk)} · MAG {abbreviate(before.mag)} → {abbreviate(after.mag)} · DEF {abbreviate(before.def)} → {abbreviate(after.def)}</small>
     </div>}
     {problem && live.length === 2 && <p className="v4-muted">{problem}</p>}
-    <button type="button" className="v4-primary" disabled={!preview || company.gold < preview.fee} onClick={() => { act(withReward(c => promoteMonster(c, monster.uid, live, { includePinned }), (b, a) => mergerMoment(b, a, monster.uid)), 'rankup'); setPick([]); }}>{/* v0.8 WP-06 */}
+    <button type="button" className="v4-primary" disabled={!preview || company.gold < preview.fee} onClick={() => { act(withReward(c => promoteAndPlace(c, monster.uid, live, { includePinned }), (b, a) => mergerMoment(b, a, monster.uid)), 'rankup'); setPick([]); }}>{/* v0.8 WP-06 */}
       {preview ? `Merge · ${abbreviate(preview.fee)} gold` : donors.length + pinned.length < 2 ? 'Merger needs 2 more' : 'Pick 2 to merge'}
     </button>
   </section>;

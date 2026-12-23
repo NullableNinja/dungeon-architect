@@ -110,7 +110,7 @@ async function walkTabs(app, info, prefix) {
 }
 
 test('each Main tab and drawer opens for a fresh company', async ({ app }, info) => {
-  await app.page.goto('/');
+  await app.page.goto('./');
   await walkTabs(app, info, 'tabs-fresh');
 });
 
@@ -128,7 +128,7 @@ for (const file of fixtures) {
     const seed = JSON.parse(raw).company?.seed;
     expect(seed, `${file}: fixture seed`).toBeTruthy();
     await app.page.addInitScript(({ key, raw }) => localStorage.setItem(key, raw), { key: SAVE_KEY, raw });
-    await app.page.goto('/');
+    await app.page.goto('./');
     await walkTabs(app, info, `save-${file.replace(/\.json$/, '')}`);
     expect((await readCompany(app.page))?.seed, `${file}: loaded the fixture`).toBe(seed);
   });

@@ -1,7 +1,7 @@
 import { shareMult } from './buyout';
 import { gearPerManagerHour, grantManagerGear } from './treasury';
 import { createRng } from '../../engine/rng';
-import { GEMS_PER_MANAGER_HOUR, addTrapCost, alarmGates, bossSlots, boardSize, incomePerHour, managerCost, managerLevelCost, managerXpPerHour, offlineCapHours, partiesToClear, roomSlots, soulsPerHour, themeFor, upgradeCost } from './data05';
+import { GEMS_PER_MANAGER_HOUR, addTrapCost, alarmGates, bossSlots, boardSize, heroLevel, incomePerHour, managerCost, managerLevelCost, managerXpPerHour, offlineCapHours, partiesToClear, roomSlots, soulsPerHour, themeFor, upgradeCost } from './data05';
 import { BOSS_GATES, TRAP_IDS, type BossGate, type ThemeId, type TileId, type TrapId } from './types';
 import { CHORD_LENGTH, boardLayout, type BoardLayout } from './board';
 import type { CompanyState } from './company';
@@ -9,6 +9,7 @@ import { talentBonus } from './talents';
 import { bump } from './lifetime';
 import { dungeonCareerPct } from './careers';
 import { FIRST_SESSION, firstRaidPending, interimMult, interimWaiting, isInterim } from './firstSession'; // v0.8 WP-03
+import { activeDivision, difficultyOf } from './divisions';
 
 /** One tile of a dungeon board. Rooms and traps have levels that persist between raids. */
 export interface BoardTile { kind: TileId; trap?: TrapId; level: number }
@@ -288,6 +289,15 @@ export function pendingIncome(c: CompanyState, d: DungeonState, now: number, wor
   };
 }
 /**
+ * v0.7.2 lead-dev ruling (Tommy's idle-training exploit): a supervisor trains its crew only up to the dungeon's level
+ * band, so monsters parked in an early dungeon don't outgrow it and get yoinked to plough ahead. The band is the hero
+ * level of the dungeon's last raid (`heroLevel(difficulty, partiesToClear)`) plus TRAINING_MARGIN. Raid XP is uncapped.
+ */
+export const TRAINING_MARGIN = 2;
+export const trainingCap = (difficulty: number) => heroLevel(difficulty, partiesToClear(difficulty)) + TRAINING_MARGIN;
+/** The training cap of dungeon n in the active division (divisions add their difficulty offset). */
+export const trainingCapOf = (c: CompanyState, n: number) => trainingCap(difficultyOf(activeDivision(c), n));
+/**
  * Bank a managed dungeon's earnings; XP goes to the monsters stationed there. v0.8 X-04: `worked` pays the period at
  * the staffing it had before a station change that has already been applied (XP to those monsters).
  */
@@ -307,7 +317,13 @@ export function claimIncome(c: CompanyState, n: number, now: number, addXp: (c: 
   const stamped = grantManagerGear(stamped0, n, income.items, `c${claims}`);
   const dust = (c.gemDust ?? 0) + income.gemDust;
   const gems = Math.floor(dust + 1e-9);
-  return addXp({ ...bump(stamped, 'collects'), gold: stamped.gold + Math.round(income.gold * shareMult(c)), souls: stamped.souls + income.souls, gems: (c.gems ?? 0) + gems, gemDust: Math.max(0, dust - gems) }, worked?.uids ?? stationedIn(d), income.xp);
+  const banked: CompanyState = { ...bump(stamped, 'collects'), gold: stamped.gold + Math.round(income.gold * shareMult(c)), souls: stamped.souls + income.souls, gems: (c.gems ?? 0) + gems, gemDust: Math.max(0, dust - gems) };
+  // v0.7.2 training cap, applied to whoever worked the period (v0.8 X-04 banking passes the staff from before a move).
+  const cap = trainingCapOf(c, n);
+  const trainees = (worked?.uids ?? stationedIn(d)).filter(uid => (c.monsters.find(m => m.uid === uid)?.level ?? cap) < cap);
+  const trained = addXp(banked, trainees, income.xp);
+  // Nobody passes the cap on supervisor XP: whoever reached it stops there (with no XP carried towards the next level).
+  return { ...trained, monsters: trained.monsters.map(m => (trainees.includes(m.uid) && m.level >= cap ? { ...m, level: cap, xp: 0 } : m)) };
 }
 
 /** Put a new hire at the first open post of the newest dungeon (boss rooms first, then minion rooms). */

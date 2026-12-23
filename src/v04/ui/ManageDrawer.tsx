@@ -6,8 +6,8 @@ import { RAID, trapDamagePct } from '../engine/data05';
 import { talentBonus } from '../engine/talents';
 import { addTrap, addTrapPrice, capacity, dungeonOf, postOf, station, upgradePrice, upgradeTile, type Post } from '../engine/dungeon';
 import { abbreviate } from '../engine/format';
-import { monsterStats } from '../engine/stats';
-import { TRAP_IDS, type BossGate, type MonsterInstance } from '../engine/types';
+import { monsterPower } from '../engine/staffing';
+import { TRAP_IDS, type BossGate } from '../engine/types';
 import { UiIcon } from './art';
 import { BoardTileIcon, MonsterSprite, TrapIcon } from './art05';
 import type { Act } from './act';
@@ -18,7 +18,8 @@ import { LockedChip } from './Unlocks';
 
 export type ManageTarget = { tile: number } | { gate: BossGate };
 const GATE_NAME: Record<BossGate, string> = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart' };
-export const monsterPower = (c: CompanyState, m: MonsterInstance) => { const s = monsterStats(c, m); return Math.round(s.hp / 4 + Math.max(s.atk, s.mag) + s.def + s.res); };
+/** The Crew screen's PWR (v0.7.2: computed in the engine, so the Staffing plan ranks monsters the same way). */
+export { monsterPower };
 
 /** Manage one room, trap, corridor or boss room — on the home screen or between rolls mid-raid (design §14). */
 export function ManageDrawer({ company, act, n, target, onClose }: { company: CompanyState; act: Act; n: number; target: ManageTarget | null; onClose: () => void }) {

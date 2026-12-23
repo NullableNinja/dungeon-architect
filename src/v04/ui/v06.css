@@ -343,7 +343,9 @@ button.v6-chip { cursor: pointer; text-align: right; }
     drop-shadow(0 var(--paper-cut) 0 var(--paper-edge)) drop-shadow(0 calc(-1 * var(--paper-cut)) 0 var(--paper-edge))
     drop-shadow(0 4px 3px #000b);
 }
-.v5-arena .v4-crew .v5-mon, .v5-arena .v4-crew .v5-char, .v5-arena .v4-enemy .v5-char { filter: drop-shadow(3px 0 0 var(--paper-edge)) drop-shadow(-3px 0 0 var(--paper-edge)) drop-shadow(0 3px 0 var(--paper-edge)) drop-shadow(0 -3px 0 var(--paper-edge)) drop-shadow(0 6px 4px #000a); }
+/* v0.7.2: the battle glows (--glow) and the knock-out tone (--tone) ride in the sprite's own chain, never on the animated wrappers. */
+.v5-arena .v4-fighter { --glow: drop-shadow(0 0 0 #0000); --tone: saturate(1); }
+.v5-arena .v4-crew .v5-mon, .v5-arena .v4-crew .v5-char, .v5-arena .v4-enemy .v5-char, .v5-arena .v7-dir-art { filter: drop-shadow(3px 0 0 var(--paper-edge)) drop-shadow(-3px 0 0 var(--paper-edge)) drop-shadow(0 3px 0 var(--paper-edge)) drop-shadow(0 -3px 0 var(--paper-edge)) drop-shadow(0 6px 4px #000a) var(--glow) var(--tone); }
 .v5-portrait .v5-mon, .v5-portrait .v5-char, .v5-portrait .v4-sprite, .v6-room-crew .v5-mon { --paper-cut: 1.5px; }
 .v5-portrait.tiny .v5-mon, .v5-portrait.tiny .v5-char { --paper-cut: 1px; }
 /* v0.7 mounts */
@@ -395,3 +397,17 @@ h3, h4, .v4-section-title { text-shadow: 1px 1px 0 #000; }
 /* UI review 5: the floor plan never collapses at 360 px; Home scrolls instead */
 .v6-home { overflow-y: auto; }
 .v6-home > .v6-home-plan { min-height: 300px; }
+/* v0.7.2 battle glows (lowest to highest priority) and the hit flash (Tommy's "box around Grumble"). The flash is a white
+   silhouette (the sprite strip as a mask) fading by opacity; no brightness()/drop-shadow animates on a fighter wrapper. */
+.v5-arena .v4-fighter.v4-boss { --glow: drop-shadow(0 0 8px #ffcf6a); }
+.v5-arena .v4-fighter.v4-ko { --tone: grayscale(1); }
+.v5-arena .v4-fighter.v5-cast { --glow: drop-shadow(0 0 10px #b9a2ff); }
+.v5-arena .v4-fighter.v5-healed { --glow: drop-shadow(0 0 10px #8ef07a); }
+.v5-arena .v4-fighter.v5-crit-hit { --glow: drop-shadow(0 0 10px #ffd23f); }
+.v5-arena [data-art="strip"] { position: relative; }
+.v5-arena [data-art="strip"]::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: #fffdf6;
+  -webkit-mask: var(--strip) var(--strip-x, 0%) 0% / 200% 100% no-repeat; mask: var(--strip) var(--strip-x, 0%) 0% / 200% 100% no-repeat; }
+.v5-arena .v5-hit [data-art="strip"]::after { animation: v72-flash 340ms ease-out both; }
+.v5-arena .v5-crit-hit [data-art="strip"]::after { animation-duration: 420ms; }
+@keyframes v72-flash { 0% { opacity: .9; } 30% { opacity: .5; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .v5-arena [data-art="strip"]::after { animation: none !important; } }

@@ -1,0 +1,423 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: 'Brush'; src: url(f/caveat-brush-latin-400-normal.woff2); }
+@font-face { font-family: 'Hand'; src: url(f/patrick-hand-latin-400-normal.woff2); }
+@font-face { font-family: 'Nunito'; font-weight: 400; src: url(f/nunito-latin-400-normal.woff2); }
+@font-face { font-family: 'Nunito'; font-weight: 700; src: url(f/nunito-latin-700-normal.woff2); }
+@font-face { font-family: 'Nunito'; font-weight: 800; src: url(f/nunito-latin-800-normal.woff2); }
+@font-face { font-family: 'Nunito'; font-weight: 900; src: url(f/nunito-latin-900-normal.woff2); }
+
+/* ============ The Field Journal: tokens ============ */
+:root {
+  --kraft: #b8895a; --kraft-dk: #8c5f34; --kraft-lt: #d2ab7c;
+  --page: #f8f1e3; --page-hi: #fffaf0; --card: #fffdf7;
+  --grid: rgba(62, 104, 158, .12); --rule: rgba(62, 104, 158, .22); --margin: rgba(214, 74, 58, .45);
+  --ink: #23304b; --ink-2: #56607a; --ink-3: #8a90a3;
+  --tomato: #df5236; --tomato-dk: #a8361f;   /* raids, danger, the primary action */
+  --teal: #23968b;   --teal-dk: #16695f;     /* crew, help, healing */
+  --mustard: #eaaa25; --mustard-dk: #b07a0d; /* gold, loot, rewards */
+  --plum: #7b4799;   --plum-dk: #55296f;     /* bosses, gems, rare things */
+  --note: #fbe68a; --note-dk: #e7c94a;
+  --lift: 0 1px 0 rgba(60,40,20,.10), 0 3px 6px rgba(60,40,20,.16), 0 10px 18px -8px rgba(60,40,20,.28);
+  --sticker: drop-shadow(0 1.5px 0 rgba(60,40,20,.25)) drop-shadow(0 4px 5px rgba(60,40,20,.18));
+  --hand: 'Hand', 'Comic Sans MS', cursive; --brush: 'Brush', var(--hand); --sans: 'Nunito', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #2b2420; display: flex; gap: 28px; padding: 28px; font-family: var(--sans); color: var(--ink); }
+
+/* The phone: a kraft journal cover with a cream page laid on top */
+.phone { width: 390px; height: 844px; position: relative; overflow: hidden; border-radius: 34px;
+  background: var(--kraft) url(a/texture-paper_manila.webp); background-blend-mode: multiply; }
+.phone::before { content: ''; position: absolute; inset: 0; background: url(a/texture-ink_speckle.webp); opacity: .16; pointer-events: none; }
+.page { position: absolute; left: 10px; right: 10px; top: 58px; bottom: 74px; border-radius: 6px 6px 4px 4px;
+  background: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 18px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 18px 100%, var(--page);
+  box-shadow: var(--lift); overflow: hidden; }
+.page.lined { background: linear-gradient(90deg, transparent 30px, var(--margin) 30px, var(--margin) 31.5px, transparent 31.5px), linear-gradient(var(--rule) 1px, transparent 1px) 0 6px / 100% 26px, var(--page); }
+
+/* ---- status bar: ticket-stub currency chips ---- */
+.wallet { position: absolute; top: 12px; left: 10px; right: 10px; display: flex; gap: 6px; }
+.stub { flex: 1; height: 36px; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 4px; background: var(--page-hi);
+  font: 400 19px/1 var(--hand); color: var(--ink); box-shadow: 0 1px 0 rgba(60,40,20,.25), 0 2px 4px rgba(60,40,20,.2);
+  -webkit-mask: radial-gradient(circle 5px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat; }
+.stub img { width: 28px; height: 28px; filter: var(--sticker); }
+.stub small { font: 800 9px var(--sans); color: var(--ink-3); letter-spacing: .06em; margin-left: auto; }
+
+/* ---- washi tape ---- */
+.tape { position: absolute; height: 22px; opacity: .88; z-index: 3; mix-blend-mode: multiply;
+  clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 16% 8%, 20% 0, 24% 10%, 28% 0, 72% 0, 76% 8%, 80% 0, 84% 10%, 88% 0, 92% 8%, 96% 0, 100% 10%, 100% 92%, 96% 100%, 92% 90%, 88% 100%, 84% 92%, 80% 100%, 76% 90%, 72% 100%, 28% 100%, 24% 92%, 20% 100%, 16% 90%, 12% 100%, 8% 92%, 4% 100%, 0 90%); }
+.tape.t-tomato { background: repeating-linear-gradient(45deg, #ee7a62 0 6px, #e4634a 6px 12px); }
+.tape.t-teal { background: repeating-linear-gradient(90deg, #5fbcb2 0 5px, #4aaea3 5px 10px); }
+.tape.t-mustard { background: radial-gradient(circle at 4px 4px, #f6cf6e 2px, transparent 2.5px) 0 0 / 9px 9px, #f2bf45; }
+.tape.t-plum { background: repeating-linear-gradient(-45deg, #a77bc0 0 5px, #9467ad 5px 10px); }
+.tape span { display: block; font: 800 10px/22px var(--sans); letter-spacing: .14em; color: #fff; text-align: center; text-transform: uppercase; mix-blend-mode: normal; }
+
+/* ---- hand lettering ---- */
+.h-brush { font: 400 34px/1 var(--brush); color: var(--ink); letter-spacing: .5px; }
+.h-hand { font: 400 22px/1.05 var(--hand); color: var(--ink); }
+.label { font: 900 10px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+
+/* ---- index card ---- */
+.card { position: relative; background: var(--card); border-radius: 3px; box-shadow: var(--lift);
+  background-image: linear-gradient(var(--card) 26px, transparent 26px), linear-gradient(transparent 25px, rgba(214,74,58,.55) 25px, rgba(214,74,58,.55) 26.5px, transparent 26.5px), linear-gradient(var(--rule) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 20px; background-position: 0 0, 0 0, 0 6px; }
+
+/* ---- buttons: cardstock with a stitched edge and a pressed lip ---- */
+.btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; border: 0; border-radius: 10px; cursor: pointer;
+  font: 400 27px/1 var(--brush); color: #fff; letter-spacing: .5px; position: relative;
+  background: var(--tomato); box-shadow: 0 4px 0 var(--tomato-dk), 0 8px 14px -4px rgba(120,40,20,.45); }
+.btn::before { content: ''; position: absolute; inset: 4px; border: 2px dashed rgba(255,255,255,.55); border-radius: 7px; pointer-events: none; }
+.btn.teal { background: var(--teal); box-shadow: 0 4px 0 var(--teal-dk), 0 8px 14px -4px rgba(20,80,70,.45); }
+.btn.ghost { background: var(--page-hi); color: var(--ink); box-shadow: 0 3px 0 #d8ccb4, 0 6px 10px -4px rgba(60,40,20,.3); font-size: 22px; }
+.btn.ghost::before { border-color: rgba(35,48,75,.25); }
+.btn img { width: 40px; height: 40px; filter: var(--sticker); }
+
+/* ---- bottom navigation: notebook index tabs ---- */
+.tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 80px; display: flex; gap: 4px; padding: 0 10px 14px; align-items: flex-end; }
+.tab { flex: 1; height: 58px; border-radius: 12px 12px 4px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  background: #eadfc9; color: var(--ink-2); font: 800 10.5px var(--sans); letter-spacing: .04em; box-shadow: 0 -1px 0 rgba(60,40,20,.12) inset, 0 2px 4px rgba(60,40,20,.25); }
+.tab img { width: 30px; height: 30px; filter: var(--sticker); }
+.tab.on { height: 70px; background: var(--page); color: var(--ink); box-shadow: var(--lift); }
+.tab.on::before { content: ''; position: absolute; }
+.tab .dot { position: absolute; margin: -34px 0 0 26px; width: 10px; height: 10px; border-radius: 50%; background: var(--tomato); box-shadow: 0 0 0 2px var(--page); }
+
+/* ---- stickers & polaroids ---- */
+.sprite { background-size: 200% 100%; background-position: 0 0; background-repeat: no-repeat; filter: var(--sticker); }
+.polaroid { background: #fff; padding: 6px 6px 22px; box-shadow: var(--lift); position: relative; }
+.polaroid .shot { width: 100%; aspect-ratio: 1; background: #efe6d4 url(a/texture-paper_manila.webp); background-size: cover; position: relative; overflow: hidden; }
+.polaroid .cap { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font: 400 15px var(--hand); color: var(--ink); }
+.stamp { position: absolute; filter: drop-shadow(0 0 0 transparent); mix-blend-mode: multiply; opacity: .92; }
+.note { background: var(--note); box-shadow: 0 1px 0 rgba(0,0,0,.08), 0 6px 10px -4px rgba(120,90,10,.35); padding: 10px 12px; position: relative; }
+.note::after { content: ''; position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; background: linear-gradient(135deg, var(--note-dk) 50%, #2b242000 50%); }
+.pin { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8f7a, var(--tomato) 45%, var(--tomato-dk)); box-shadow: 0 2px 2px rgba(0,0,0,.35); z-index: 4; }
+
+/* =================== Screen 1: Home =================== */
+.home-head { padding: 10px 16px 0 38px; display: flex; gap: 12px; align-items: center; }
+.home-head .who { flex: 1; }
+.home-head .co { font: 400 33px/0.95 var(--brush); }
+.home-head .rank { display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; padding: 3px 9px 3px 4px; background: var(--plum); color: #fff;
+  font: 800 11px var(--sans); letter-spacing: .06em; border-radius: 3px 12px 12px 3px; }
+.home-head .rank img { width: 20px; height: 20px; }
+.dlist { padding: 10px 12px 0 38px; display: grid; gap: 8px; }
+.dun { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 10px; padding: 7px 10px 7px 8px; background: var(--card); border-radius: 4px; box-shadow: var(--lift); position: relative; }
+.dun .ic { width: 48px; height: 48px; border-radius: 50%; background: var(--page); display: grid; place-items: center; box-shadow: inset 0 0 0 3px var(--teal); }
+.dun .ic img { width: 38px; height: 38px; filter: var(--sticker); }
+.dun h4 { font: 400 23px/1 var(--hand); }
+.dun .meta { font: 700 11.5px var(--sans); color: var(--ink-2); margin-top: 3px; }
+.pencil { height: 9px; margin-top: 6px; border-radius: 5px; background: #eee5d3; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(35,48,75,.15); }
+.pencil i { display: block; height: 100%; background: repeating-linear-gradient(-55deg, var(--teal) 0 3px, #4fb3a8 3px 6px); }
+.dun.front { padding: 12px; grid-template-columns: 62px 1fr; border-radius: 4px; }
+.dun.front .ic { width: 62px; height: 62px; box-shadow: inset 0 0 0 3.5px var(--tomato); }
+.dun.front .ic img { width: 50px; height: 50px; }
+.dun.front h4 { font-size: 27px; }
+.dun.front .pencil i { background: repeating-linear-gradient(-55deg, var(--tomato) 0 3px, #ec7b63 3px 6px); }
+.dun.front .crew { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 0; margin: 2px 0 -2px; }
+.dun.front .crew .sprite { width: 46px; height: 46px; margin-right: -8px; }
+.dun.front .crew span { margin-left: 14px; font: 400 17px var(--hand); color: var(--ink-2); }
+.dun.front .btn { grid-column: 1 / -1; margin-top: 4px; }
+.dun .meta .inc { color: var(--teal-dk); font-weight: 800; }
+.dun .chk { font: 400 15px var(--hand); color: var(--teal-dk); text-align: right; line-height: 1.1; }
+.home .note { margin: 8px 14px 0 44px; padding: 8px 12px; transform: rotate(-1.2deg); font: 400 18px/1.15 var(--hand); }
+.home .note b { font-weight: 400; color: var(--tomato-dk); }
+.home .note .go { display: inline-block; margin-top: 6px; font: 800 11px var(--sans); letter-spacing: .1em; color: var(--ink); border-bottom: 2px solid var(--ink); }
+
+.drawer { padding: 12px 12px 0 38px; }
+.tags { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tag { position: relative; display: grid; grid-template-columns: 32px 1fr; align-items: center; column-gap: 4px; padding: 12px 6px 6px; background: var(--card); border-radius: 4px 4px 10px 10px; box-shadow: var(--lift); border-top: 5px solid var(--c); }
+.tag::before { content: ''; position: absolute; top: 3px; left: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--page); box-shadow: inset 0 1px 2px rgba(0,0,0,.35); }
+.tag img { width: 32px; height: 32px; filter: var(--sticker); grid-row: span 2; }
+.tag b { font: 400 21px/1 var(--hand); }
+.tag small { font: 800 9px var(--sans); white-space: nowrap; color: var(--ink-2); letter-spacing: .04em; }
+/* =================== Screen 2: Raid board =================== */
+.raid .top { position: absolute; top: 12px; left: 10px; right: 10px; display: flex; gap: 6px; align-items: center; }
+.raid .top .leave { height: 36px; padding: 0 12px; display: flex; align-items: center; gap: 4px; background: var(--page-hi); border-radius: 3px 14px 14px 3px; font: 800 12px var(--sans); letter-spacing: .08em; box-shadow: 0 2px 4px rgba(60,40,20,.25); }
+.raid .top .leave img { width: 22px; }
+.raid .top .party { flex: 1; height: 36px; display: flex; align-items: center; padding: 0 10px; background: var(--page-hi); font: 400 18px var(--hand); box-shadow: 0 2px 4px rgba(60,40,20,.25); border-radius: 3px; overflow: hidden; white-space: nowrap; }
+.raid .top .party small { font: 800 10px var(--sans); color: var(--ink-3); margin-left: 6px; letter-spacing: .06em; }
+.raid .page { top: 58px; bottom: 182px; }
+.mapttl { position: absolute; top: 10px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: baseline; }
+.mapttl .label b { color: var(--tomato-dk); }
+.board { position: absolute; inset: 34px 6px 6px; }
+.board svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tile { position: absolute; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: var(--card); display: grid; place-items: center;
+  box-shadow: 0 0 0 3.5px #fff, 0 3px 5px 2px rgba(60,40,20,.28); }
+.tile::before { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 4px var(--ring); }
+.tile img { width: 38px; height: 38px; position: relative; filter: drop-shadow(0 1px 0 rgba(60,40,20,.3)); }
+.tile.danger { --ring: var(--tomato); } .tile.help { --ring: var(--teal); } .tile.loot { --ring: var(--mustard); } .tile.boss { --ring: var(--plum); width: 66px; height: 66px; margin: -33px 0 0 -33px; }
+.tile.boss img { width: 48px; height: 48px; } .tile.plain { --ring: #cbbfa6; } .tile.plain img { opacity: .75; }
+.tile .n { position: absolute; right: -6px; top: -6px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: var(--ink); color: #fff; font: 900 12px/22px var(--sans); text-align: center; box-shadow: 0 0 0 2px #fff; }
+.tile .lv { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); padding: 1px 6px; background: var(--tomato); color: #fff; font: 900 9.5px var(--sans); border-radius: 8px; box-shadow: 0 0 0 2px #fff; white-space: nowrap; }
+.token { position: absolute; width: 84px; height: 70px; margin: 0 0 0 -42px; z-index: 5; }
+.token .sprite { position: absolute; width: 62px; height: 62px; }
+.youare { position: absolute; font: 400 17px/1 var(--hand); color: var(--tomato-dk); transform: rotate(-6deg); z-index: 5; }
+.raid .event { position: absolute; top: 300px; left: 92px; right: 92px; transform: rotate(1.4deg); z-index: 6; font: 400 17px/1.15 var(--hand); }
+.raid .event .t { font: 900 10px var(--sans); letter-spacing: .12em; color: var(--tomato-dk); margin-bottom: 3px; }
+.raid .event img { position: absolute; right: -16px; top: -14px; width: 46px; filter: var(--sticker); transform: rotate(8deg); }
+.controls { position: absolute; left: 12px; right: 12px; bottom: 84px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.controls .btn.roll { grid-column: 1 / -1; min-height: 60px; font-size: 32px; }
+.seg { display: flex; background: #eadfc9; border-radius: 10px; padding: 3px; box-shadow: inset 0 1px 2px rgba(60,40,20,.25); }
+.seg b { flex: 1; height: 38px; display: grid; place-items: center; font: 400 20px var(--hand); color: var(--ink-2); border-radius: 8px; }
+.seg b.on { background: var(--page-hi); color: var(--ink); box-shadow: 0 2px 3px rgba(60,40,20,.25); }
+.seg.auto b { font: 800 11.5px var(--sans); letter-spacing: .04em; }
+.legend { position: absolute; right: 14px; bottom: 12px; padding: 6px 10px; background: var(--page-hi); border-radius: 14px; font: 800 10.5px var(--sans); letter-spacing: .08em; box-shadow: 0 2px 4px rgba(60,40,20,.25); display: flex; gap: 5px; align-items: center; }
+.legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+/* =================== Screen 3: Incident report =================== */
+.report .page { background: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 18px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 18px 100%, var(--page); }
+.receipt { position: absolute; left: 26px; right: 20px; top: 18px; padding: 20px 18px 24px; background: #fffef9; transform: rotate(-1deg); box-shadow: var(--lift);
+  -webkit-mask: linear-gradient(#000, #000) top / 100% calc(100% - 10px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 10px repeat-x; }
+.receipt::before { content: ''; position: absolute; top: 7px; left: 50%; width: 46px; height: 7px; margin-left: -23px; border-radius: 2px; background: linear-gradient(#cfd3da, #8f96a3); box-shadow: 0 1px 1px rgba(0,0,0,.3); }
+.receipt .lbl { text-align: center; }
+.receipt h2 { font: 400 32px/1 var(--brush); text-align: center; margin: 4px 0 2px; }
+.receipt .vs { text-align: center; font: 400 17px var(--hand); color: var(--ink-2); }
+.receipt .heroes { display: flex; justify-content: center; margin: 4px 0 2px; height: 60px; }
+.receipt .heroes .sprite { width: 62px; height: 62px; margin: 0 -8px; }
+.line { display: flex; align-items: baseline; gap: 6px; font: 700 14px var(--sans); padding: 3px 0; }
+.line .dots { flex: 1; border-bottom: 2px dotted rgba(35,48,75,.3); transform: translateY(-4px); }
+.line b { font: 400 21px var(--hand); }
+.line img { width: 22px; height: 22px; align-self: center; filter: var(--sticker); }
+.total { margin-top: 6px; padding-top: 8px; border-top: 2px solid var(--ink); display: flex; justify-content: space-between; align-items: center; font: 900 12px var(--sans); letter-spacing: .12em; }
+.total b { font: 400 34px/1 var(--brush); color: var(--mustard-dk); display: flex; align-items: center; gap: 6px; }
+.total b img { width: 34px; filter: var(--sticker); }
+.loot { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+.loot .it { width: 58px; height: 58px; border-radius: 10px; background: var(--page); display: grid; place-items: center; box-shadow: inset 0 0 0 3px var(--ring); position: relative; }
+.loot .it img { width: 46px; filter: var(--sticker); }
+.loot .it small { position: absolute; bottom: -8px; padding: 0 5px; border-radius: 6px; background: var(--ring); color: #fff; font: 900 9px/14px var(--sans); letter-spacing: .06em; }
+.report .stamp-c { position: absolute; width: 150px; right: 18px; top: 104px; transform: rotate(-13deg); z-index: 5; mix-blend-mode: multiply; }
+.clip { position: absolute; left: 30px; bottom: 150px; width: 128px; transform: rotate(-4deg); z-index: 4; }
+.clip .polaroid .shot .sprite { position: absolute; inset: 8% 4% 0; width: 92%; height: 92%; }
+.clip .tape { left: 40px; top: -9px; width: 72px; transform: rotate(-8deg); }
+.report .note { position: absolute; right: 22px; bottom: 166px; width: 176px; transform: rotate(3deg); font: 400 17px/1.15 var(--hand); z-index: 4; }
+.report .actions { position: absolute; left: 14px; right: 14px; bottom: 86px; display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; }
+
+@font-face { font-family: 'Type'; src: url(f/special-elite-latin-400-normal.woff2); }
+@font-face { font-family: 'Mono'; font-weight: 400; src: url(f/courier-prime-latin-400-normal.woff2); }
+@font-face { font-family: 'Mono'; font-weight: 700; src: url(f/courier-prime-latin-700-normal.woff2); }
+@font-face { font-family: 'Arch'; src: url(f/architects-daughter-latin-400-normal.woff2); }
+
+/* ================= C. THE DRAFTING TABLE: the Dungeon Architect's own drawings ================= */
+:root { --page: #f6f4ec; --page-hi: #fffefa; --card: #fffefa; --ink: #1d2b45;
+  --tomato: #e8622a; --tomato-dk: #a9430f; --teal: #24868a; --teal-dk: #155d60; --mustard: #e0a526; --mustard-dk: #9a6c08; --plum: #5a4a9c;
+  --brush: 'Arch', cursive; --hand: 'Arch', cursive; --grid: rgba(48,98,165,.09); --rule: rgba(48,98,165,.16); --margin: transparent; }
+/* a cutting mat (papercraft is cut on one) */
+.phone { background: linear-gradient(rgba(255,255,255,.30) 1.5px, transparent 1.5px) 0 0 / 100px 100px, linear-gradient(90deg, rgba(255,255,255,.30) 1.5px, transparent 1.5px) 0 0 / 100px 100px,
+  linear-gradient(rgba(255,255,255,.14) 1px, transparent 1px) 0 0 / 20px 20px, linear-gradient(90deg, rgba(255,255,255,.14) 1px, transparent 1px) 0 0 / 20px 20px, #4e8d73; }
+.phone::before { display: none; }
+/* drafting paper with a fine blue grid */
+.page, .page.lined { background: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 12px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 12px 100%, var(--page); border-radius: 2px; }
+/* masking tape */
+.tape { background: rgba(238,224,178,.92) !important; mix-blend-mode: normal; opacity: 1; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.tape span { color: var(--ink); }
+.home-head .co { font: 400 31px/1 var(--brush); }
+.dun { border-radius: 2px; border: 1.5px solid var(--ink); box-shadow: 3px 3px 0 rgba(29,43,69,.18); }
+.dun h4 { font: 400 22px/1 var(--hand); }
+.dun.front { border-width: 2px; }
+.label { font-family: var(--sans); }
+/* progress bars are rulers */
+.pencil { height: 12px; border-radius: 0; background: repeating-linear-gradient(90deg, rgba(29,43,69,.45) 0 1px, transparent 1px 7px) bottom / 100% 4px no-repeat, #fbf3d6; box-shadow: inset 0 0 0 1px rgba(29,43,69,.35); }
+.pencil i { background: var(--teal); opacity: .9; } .dun.front .pencil i { background: var(--tomato); }
+.stub { -webkit-mask: none; border-radius: 2px; border: 1.5px solid var(--ink); font: 400 18px/1 var(--hand); }
+.btn { font: 400 24px/1 var(--brush); border-radius: 4px; }
+.btn::before { border: 1.5px solid rgba(255,255,255,.55); border-radius: 2px; }
+.btn.ghost { border: 1.5px solid var(--ink); box-shadow: 3px 3px 0 rgba(29,43,69,.18); }
+/* spec card instead of a polaroid; tracing-paper notes */
+.polaroid { border: 1.5px solid var(--ink); box-shadow: 3px 3px 0 rgba(29,43,69,.18); }
+.polaroid .cap { font: 400 13px var(--hand); }
+.note { background: rgba(255,255,255,.78); border: 1px solid rgba(29,43,69,.25); box-shadow: 0 4px 10px -4px rgba(29,43,69,.35); font-family: var(--hand); }
+.note::after { background: linear-gradient(135deg, rgba(29,43,69,.12) 50%, transparent 50%); }
+.tag { border-top-width: 4px; border: 1.5px solid var(--ink); border-top: 5px solid var(--c); box-shadow: 3px 3px 0 rgba(29,43,69,.18); }
+/* the raid board is a blueprint */
+.raid .page { background: linear-gradient(rgba(255,255,255,.10) 1px, transparent 1px) 0 0 / 100% 18px, linear-gradient(90deg, rgba(255,255,255,.10) 1px, transparent 1px) 0 0 / 18px 100%, #22548e; }
+.raid .board svg path { stroke: #fff; stroke-opacity: .75; stroke-width: 2.2; stroke-dasharray: 9 6; }
+.raid .mapttl .label { color: #fff; } .raid .mapttl .label b { color: #ffd166; }
+.youare { color: #ffd166; font: 400 17px var(--hand); }
+.raid .top .party { font: 400 17px var(--hand); }
+.seg b { font: 400 18px var(--hand); }
+.legend { border: 1.5px solid var(--ink); }
+/* the incident report is an inspection sheet with a title block */
+.receipt { -webkit-mask: none; border: 1.5px solid var(--ink); box-shadow: 4px 4px 0 rgba(29,43,69,.18); transform: rotate(-.5deg); padding-bottom: 50px;
+  background: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 12px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 12px 100%, var(--card); }
+.receipt::before { display: none; }
+.receipt::after { content: 'GRIMDEEP HOLDINGS   ·   SHEET 4 / 12   ·   CHECKED: THE BOSS'; position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 6px 8px; border: 1.5px solid var(--ink); font: 800 8.5px var(--sans); letter-spacing: .12em; text-align: center; }
+.receipt h2 { font: 400 29px/1 var(--brush); }
+.receipt .vs { font: 400 16px var(--hand); }
+.line b { font: 400 19px var(--hand); }
+.total b { font: 400 30px/1 var(--brush); }
+.tab { font-family: var(--sans); background: #e4e0d2; border: 1.5px solid rgba(29,43,69,.35); border-bottom: 0; } .tab.on { background: var(--page); }
+
+</style></head>
+<body>
+
+<!-- =============== 1. HOME =============== -->
+<div class="phone home" id="home">
+  <div class="wallet">
+    <div class="stub"><img src="a/ui-gold.webp">1.24M</div>
+    <div class="stub"><img src="a/ui-souls.webp">43</div>
+    <div class="stub"><img src="a/stat-bones.webp">2.8K</div>
+    <div class="stub"><img src="a/stat-gems.webp">152</div>
+  </div>
+  <div class="page lined">
+    <div class="tape t-mustard" style="left:150px;top:-4px;width:92px;transform:rotate(2deg)"></div>
+    <div class="home-head">
+      <div class="who">
+        <div class="label">Project sheet · day 12</div>
+        <div class="co">Grimdeep Holdings</div>
+        <div class="rank"><img src="a/rank-rank_3.webp">RANK 3 · MANAGER</div>
+      </div>
+      <div class="polaroid" style="width:76px;transform:rotate(4deg)">
+        <div class="shot"><div class="sprite" style="position:absolute;inset:6% 2% 0;background-image:url(a/goblin_shaman_a_01.webp)"></div></div>
+        <div class="cap">the boss</div>
+      </div>
+    </div>
+    <div class="note"><b>3 monsters idle</b> in the break room. Staff them before the next raid.<br><span class="go">STAFFING PLAN →</span></div>
+    <div class="dlist">
+      <div class="dun front">
+        <div class="tape t-tomato" style="right:-8px;top:-10px;width:96px;transform:rotate(5deg)"><span>In progress</span></div>
+        <div class="ic"><img src="a/board-11.webp"></div>
+        <div><h4>The Crypt Annex</h4><div class="meta">Dungeon 3 · raid 2 of 6 · desks 11/15</div><div class="pencil"><i style="width:33%"></i></div></div>
+        <div class="crew">
+          <div class="sprite" style="background-image:url(a/skeleton_clerk_a_01.webp)"></div>
+          <div class="sprite" style="background-image:url(a/goblin_grunt_a_01.webp)"></div>
+          <div class="sprite" style="background-image:url(a/slime_intern_a_01.webp)"></div>
+          <div class="sprite" style="background-image:url(a/imp_marketing_a_01.webp)"></div>
+          <span>+7 on duty</span>
+        </div>
+        <button class="btn"><img src="a/board-13.webp">Open for raids</button>
+      </div>
+      <div class="dun">
+        <div class="ic"><img src="a/board-10.webp"></div>
+        <div><h4>Sewer Works</h4><div class="meta">Dungeon 2 · desks 14/14 · <span class="inc">+3.1K an hour</span></div><div class="pencil"><i style="width:100%"></i></div></div>
+        <img class="stamp" src="a/stamp-cleared.webp" style="position:static;width:76px;transform:rotate(-9deg)">
+      </div>
+      <div class="dun">
+        <div class="ic"><img src="a/board-0.webp"></div>
+        <div><h4>The Basement</h4><div class="meta">Dungeon 1 · desks 14/14 · <span class="inc">+1.2K an hour</span></div><div class="pencil"><i style="width:100%"></i></div></div>
+        <img class="stamp" src="a/stamp-cleared.webp" style="position:static;width:76px;transform:rotate(7deg)">
+      </div>
+    </div>
+    <div class="drawer">
+      <div class="label" style="margin:0 0 8px 2px">On the table</div>
+      <div class="tags">
+        <div class="tag" style="--c:var(--mustard)"><img src="a/board-15.webp"><b>4.3K</b><small>Collect</small></div>
+        <div class="tag" style="--c:var(--teal)"><img src="a/board-8.webp"><b>2 / 3</b><small>Briefing</small></div>
+        <div class="tag" style="--c:var(--plum)"><img src="a/stat-card.webp"><b>189</b><small>Case Files</small></div>
+      </div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab on"><img src="a/ui-dungeons.webp">Home</div>
+    <div class="tab"><img src="a/ui-crew.webp">Crew<span class="dot"></span></div>
+    <div class="tab"><img src="a/ui-blacksmith.webp">Gear</div>
+    <div class="tab"><img src="a/ui-tavern.webp">Hire</div>
+    <div class="tab"><img src="a/ui-company.webp">Company</div>
+  </div>
+</div>
+
+<!-- =============== 2. RAID BOARD =============== -->
+<div class="phone raid" id="raid">
+  <div class="top">
+    <div class="leave"><img src="a/ui-leave.webp">LEAVE</div>
+    <div class="party">The Rival Interns <small>LAP 1 · TURN 9</small></div>
+  </div>
+  <div class="page">
+    <div class="mapttl"><div class="label">Site plan · <b>The Crypt Annex</b></div><div class="label">Boss in 7</div></div>
+    <div class="board" id="board">
+      <svg viewBox="0 0 370 420" preserveAspectRatio="none"><path id="route" d="" fill="none" stroke="#23304b" stroke-opacity=".35" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round"/></svg>
+    </div>
+    <div class="note event"><div class="t">TRAP SPRUNG</div>Spikes caught the Bard. Party −12% health.<img src="a/traps-3.webp"></div>
+    <div class="legend"><i style="background:var(--tomato)"></i><i style="background:var(--teal)"></i><i style="background:var(--mustard)"></i><i style="background:var(--plum)"></i>LEGEND</div>
+  </div>
+  <div class="controls">
+    <button class="btn roll"><img src="a/board-13.webp">Roll the die</button>
+    <div class="seg"><b>1×</b><b class="on">2×</b><b>4×</b></div>
+    <div class="seg auto"><b>OFF</b><b class="on">AUTO</b><b>PATH</b></div>
+  </div>
+  <div class="tabs">
+    <div class="tab on"><img src="a/ui-dungeons.webp">Raid</div>
+    <div class="tab"><img src="a/ui-crew.webp">Crew</div>
+    <div class="tab"><img src="a/ui-blacksmith.webp">Gear</div>
+    <div class="tab"><img src="a/ui-tavern.webp">Hire</div>
+    <div class="tab"><img src="a/ui-company.webp">Company</div>
+  </div>
+</div>
+
+<!-- =============== 3. INCIDENT REPORT =============== -->
+<div class="phone report" id="report">
+  <div class="wallet">
+    <div class="stub"><img src="a/ui-gold.webp">1.26M</div>
+    <div class="stub"><img src="a/ui-souls.webp">45</div>
+    <div class="stub"><img src="a/stat-bones.webp">2.9K</div>
+    <div class="stub"><img src="a/stat-gems.webp">158</div>
+  </div>
+  <div class="page">
+    <div class="receipt">
+      <div class="label lbl">Inspection report № 0412</div>
+      <h2>Party dispatched</h2>
+      <div class="vs">The Rival Interns · Crypt Annex</div>
+      <div class="heroes">
+        <div class="sprite" style="background-image:url(a/knight_a_01.webp);background-position:100% 0;filter:var(--sticker) grayscale(.6) brightness(.95)"></div>
+        <div class="sprite" style="background-image:url(a/mage_a_01.webp);background-position:100% 0;filter:var(--sticker) grayscale(.6) brightness(.95)"></div>
+        <div class="sprite" style="background-image:url(a/cleric_a_01.webp);background-position:100% 0;filter:var(--sticker) grayscale(.6) brightness(.95)"></div>
+      </div>
+      <div class="line"><img src="a/ui-gold.webp">Raid pot<span class="dots"></span><b>12,400</b></div>
+      <div class="line"><img src="a/board-15.webp">Pocket change<span class="dots"></span><b>+1,850</b></div>
+      <div class="line"><img src="a/stat-bones.webp">Bones<span class="dots"></span><b>+64</b></div>
+      <div class="line"><img src="a/stat-card.webp">Case Files<span class="dots"></span><b>+3 filed</b></div>
+      <div class="total">TOTAL TAKE <b><img src="a/ui-gold.webp">14,250</b></div>
+      <div class="loot">
+        <div class="it" style="--ring:var(--plum)"><img src="a/gear1.webp"><small>EPIC</small></div>
+        <div class="it" style="--ring:var(--teal)"><img src="a/gear2.webp"><small>RARE</small></div>
+        <div class="it" style="--ring:#a89c84"><img src="a/gear3.webp"><small>COMMON</small></div>
+      </div>
+    </div>
+    <img class="stamp-c" src="a/stamp-cleared.webp">
+  </div>
+  <div class="clip">
+    <div class="tape t-teal"></div>
+    <div class="polaroid"><div class="shot"><div class="sprite" style="background-image:url(a/spider_hr_a_01.webp)"></div></div><div class="cap">Spec: Wendy, 3 KOs</div></div>
+  </div>
+  <div class="note"><b style="font-weight:400;color:var(--teal-dk)">Wendy reached Lv 14.</b> Her room is now Lv 3.</div>
+  <div class="actions">
+    <button class="btn ghost">Back to HQ</button>
+    <button class="btn">Run it back</button>
+  </div>
+  <div class="tabs">
+    <div class="tab on"><img src="a/ui-dungeons.webp">Home</div>
+    <div class="tab"><img src="a/ui-crew.webp">Crew</div>
+    <div class="tab"><img src="a/ui-blacksmith.webp">Gear</div>
+    <div class="tab"><img src="a/ui-tavern.webp">Hire</div>
+    <div class="tab"><img src="a/ui-company.webp">Company</div>
+  </div>
+</div>
+
+<script>
+// Board: a loop route traced in pencil, with sticker tiles on it (coordinates in the 370×420 board box)
+const W = 358, H = 470; // board box size inside the page
+const pts = [ [42,36],[112,28],[184,26],[256,30],[318,48], [328,122],[316,196],[326,270], [304,340],[228,358],[152,356],[80,346], [36,282],[46,208],[30,132] ];
+const kinds = [
+  ['plain','board-0'],['danger','board-1',2],['danger','traps-3','Lv 3'],['help','board-4'],['loot','board-3'],
+  ['boss','board-10'],['danger','board-1',3],['plain','board-9'],
+  ['danger','traps-6','Lv 5'],['help','board-5'],['danger','board-1',1],['loot','board-15'],
+  ['boss','board-11'],['help','board-4'],['danger','board-1',2],
+];
+const b = document.getElementById('board');
+const path = 'M' + pts.map(p => p.join(',')).join(' L') + ' Z';
+const svg = b.querySelector('svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); document.getElementById('route').setAttribute('d', path);
+pts.forEach(([x, y], i) => {
+  const [k, icon, extra] = kinds[i];
+  const t = document.createElement('div'); t.className = 'tile ' + k;
+  t.style.left = (x / W * 100) + '%'; t.style.top = (y / H * 100) + '%';
+  t.innerHTML = `<img src="a/${icon}.webp">` + (typeof extra === 'number' ? `<span class="n">${extra}</span>` : extra ? `<span class="lv">${extra}</span>` : '');
+  b.appendChild(t);
+});
+// party token sits on tile 2 (the sprung trap) with a pushpin
+const [tx, ty] = pts[2];
+const tok = document.createElement('div'); tok.className = 'token'; tok.style.left = (tx / W * 100) + '%'; tok.style.top = (ty / H * 100 + 9) + '%';
+tok.innerHTML = `<span class="pin" style="left:36px;top:2px"></span>
+  <div class="sprite" style="left:-6px;top:6px;background-image:url(a/knight_a_01.webp);background-position:100% 0"></div>
+  <div class="sprite" style="left:28px;top:10px;background-image:url(a/mage_a_01.webp);background-position:100% 0"></div>`;
+b.appendChild(tok);
+const ya = document.createElement('div'); ya.className = 'youare'; ya.style.left = '150px'; ya.style.top = '178px'; ya.textContent = '↑ they are here';
+b.appendChild(ya);
+</script>
+</body></html>

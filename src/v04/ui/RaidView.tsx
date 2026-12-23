@@ -4,6 +4,7 @@ import { CONTENT } from '../engine/content';
 import { CONTENT05, skillText, themeText, tileText, trapText } from '../engine/content05';
 import { dungeonOf, gatesFor, layoutOf } from '../engine/dungeon';
 import { BOARD_ASPECT, reachableTiles, walk } from '../engine/board';
+import { bestFork } from '../engine/forkChoice';
 import { partiesToClear, roomSlots } from '../engine/data05';
 import { abbreviate } from '../engine/format';
 import { abandonRaid, chooseBuild, chooseMemo, choosePath, heroesAlive, isSkillOffer, offerSkill, pickOffer, resolveRaidBattle, rollDie, type BuildOption, type RaidState } from '../engine/raid';
@@ -54,23 +55,8 @@ export function introAutoCloseMs(autopilot: Autopilot, speed: number): number | 
 type Phase = { kind: 'settled' } | { kind: 'dice'; value: number } | { kind: 'hop'; path: number[]; step: number } | { kind: 'pause' };
 const entryKey = (e: { turn: number; move?: number; kind: string } | undefined) => (e ? `${e.turn}:${e.move ?? '-'}:${e.kind}` : '');
 
-/** Which way to herd the party at a fork: towards your staffed rooms and traps, away from their campfires and loot. */
-export function bestBranch(company: CompanyState, r: RaidState): number {
-  const d = dungeonOf(company, r.dungeon), layout = layoutOf(d);
-  const score = (start: number) => {
-    let at = start, total = 0;
-    for (let i = 0; i < 5; i++) {
-      const tile = d.tiles[at]!;
-      if (tile.kind === 'trap') total += 2;
-      if (tile.kind === 'minion_room') total += (d.rooms[String(at)] ?? []).filter(uid => (r.monsterHp[uid] ?? 1) > 0).length * 2;
-      if (tile.kind === 'campfire' || tile.kind === 'shrine' || tile.kind === 'vault') total -= 2;
-      at = layout.links[at]?.[0] ?? at;
-    }
-    return total;
-  };
-  const options = r.fork?.options ?? [];
-  return options.reduce((best, o) => (score(o) > score(best) ? o : best), options[0] ?? 0);
-}
+/** Which way to herd the party at a fork (v0.7.2: landing-aware, scored in the engine by `bestFork`). */
+export const bestBranch = (company: CompanyState, r: RaidState): number => bestFork(company, r);
 
 export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot, onHQ = () => {} }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void; autopilot: Autopilot; onAutopilot: (a: Autopilot) => void; onHQ?: () => void }) {
   const r = company.raid!;
