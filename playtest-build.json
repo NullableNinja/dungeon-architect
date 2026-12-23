@@ -1,12 +1,12 @@
 {
-  "version": "0.7.0",
-  "milestone": "v0.7 Company Expansion: Directors, Item Audits, Case Files, Daily Briefing, Strategy Board, 32 monster types with ranks, careers, contracts, Investor Buyout, Expansion Divisions, economy package and Temp Agency",
+  "version": "0.7.1",
+  "milestone": "v0.7.1 art drop: the Codex art stack and Paper Material batch 1 wired into the game (themed boards, tiles, traps, stages, gear icons, chests, Directors, investors, audit stages, talent icons, loot ceremony, 24 new monster types' looks); version and build stamp in Settings",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "c259332598df418380029178ed7c5170b169073e",
-  "sourceTree": "90fbef01614b9c50c7e225ce07081a5d8884a1b1",
-  "automatedTests": { "passed": 716, "total": 716, "skipped": 2 },
-  "contentSource": "ChatGPT/Codex PRs #7–#25",
+  "sourceCommit": "ec5033b169ba590b7a7d6985577d6ad169f4829c",
+  "sourceTree": "4b10fe6097a43b2e3bf45ff146be69209d8a7d55",
+  "automatedTests": { "passed": 813, "total": 813, "skipped": 2 },
+  "contentSource": "ChatGPT/Codex PRs #7–#26",
   "productionRelease": false,
-  "previousDeployment": "d0fa55c"
+  "previousDeployment": "277c943"
 }
