@@ -40,7 +40,7 @@ export function ManageDrawer({ company, act, n, target, onClose }: { company: Co
     const trap = tile.trap ?? 'spikes';
     const cost = upgradePrice(company, n, target.tile);
     return <Drawer open onClose={onClose} title={`${trapText(trap).name} · Lv ${tile.level}`}>
-      <div className="v6-manage-row"><TrapIcon trap={trap} /><span><b>{trapText(trap).description}</b><small>Hits each hero for {(trapDamagePct(trap, tile.level) * talentBonus(company).trapDamageMult).toFixed(1)}% of max HP → {(trapDamagePct(trap, tile.level + 1) * talentBonus(company).trapDamageMult).toFixed(1)}% at Lv {tile.level + 1}</small></span></div>
+      <div className="v6-manage-row"><TrapIcon trap={trap} level={tile.level} /><span><b>{trapText(trap).description}</b><small>Hits each hero for {(trapDamagePct(trap, tile.level) * talentBonus(company).trapDamageMult).toFixed(1)}% of max HP → {(trapDamagePct(trap, tile.level + 1) * talentBonus(company).trapDamageMult).toFixed(1)}% at Lv {tile.level + 1}</small></span></div>
       <button type="button" className="v4-buy" disabled={company.gold < cost} onClick={() => act(c => upgradeTile(c, n, target.tile), 'level')}>Upgrade to Lv {tile.level + 1} · <UiIcon name="gold" />{abbreviate(cost)}</button>
     </Drawer>;
   }

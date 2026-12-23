@@ -12,7 +12,7 @@ import {
 import type { ItemInstance, MonsterInstance } from '../engine/types';
 import { GearIcon } from './art';
 import { auditStageUrl } from './art05'; // v0.7 art plumbing: audit stages
-import { auditStageOf } from '../engine/text07';
+import { auditFloorName, auditLine, auditSeniorTitle, auditStageName, auditStageOf } from '../engine/text07'; // art wire: audit.json copy
 import { BattleView } from './BattleView';
 import { Ledger, Sheet, Stamp } from './paper';
 import type { Act } from './act';
@@ -92,13 +92,19 @@ function AuditFloor({ company, act, run }: { company: CompanyState; act: Act; ru
   const item = company.inventory.find(i => i.uid === run.item);
   const senior = isSeniorFloor(run.floor);
   const standing = auditCrewStanding(run).length;
+  // Art wire: audit.json lines (start of a run, after a cleared floor) and the stage's floor names.
+  const stage = item ? auditStageOf(item) : null;
+  const quote = !item ? undefined : run.last?.won
+    ? auditLine(isSeniorFloor(run.last.floor) ? 'seniorCleared' : 'floorCleared', `${run.item}:${run.last.floor}`, { floor: run.last.floor, item: itemName(item) })
+    : !run.gained.floors ? auditLine('start', run.item, { item: itemName(item) }) : undefined;
   const block = company.raid ? 'Audits pause while a raid is in progress' : !item ? 'The audited item is gone' : !standing ? 'The whole crew is down' : null;
   return <section className="v7-audit" aria-label="Item Audit">
     <Sheet kind="order" title={`Audit · ${item ? itemName(item) : 'missing item'}`} meta={[['Mastery this run', `+${run.gained.mastery}`], ['Floors cleared', String(run.gained.floors)]]}
-      stamp={run.last?.won ? <Stamp text="PASSED" tone="approved" /> : undefined}>
+      stamp={run.last?.won ? <Stamp text="PASSED" tone="approved" art="audited" /> : undefined}>
       {run.last?.won && <p className="v7-note">Floor {run.last.floor} cleared: +{run.last.mastery} mastery{run.last.bones ? `, +${abbreviate(run.last.bones)} bones` : ''}. The crew heals {AUDIT.healPct}%.</p>}
-      <p className="v7-floor"><small>Next</small>Floor {run.floor}</p>
-      {senior ? <p className="v7-senior">Senior Auditor floor: +{floorMastery(run.floor)} mastery and {item ? abbreviate(seniorBones(item.rarity, run.floor)) : 0} bones</p>
+      {quote && <blockquote>“{quote}”</blockquote>}
+      <p className="v7-floor"><small>Next{stage && auditFloorName(stage, run.floor) ? ` · ${auditFloorName(stage, run.floor)}` : ''}</small>Floor {run.floor}</p>
+      {senior ? <p className="v7-senior">{auditSeniorTitle(run.floor)} floor: +{floorMastery(run.floor)} mastery and {item ? abbreviate(seniorBones(item.rarity, run.floor)) : 0} bones</p>
         : <p className="v7-note">Clear it for +{floorMastery(run.floor)} mastery. Senior Auditor on floor {Math.ceil(run.floor / AUDIT.seniorEvery) * AUDIT.seniorEvery}.</p>}
       {item && <ItemLine item={item} />}
     </Sheet>
@@ -115,7 +121,7 @@ function AuditBattle({ company, act, run, speed }: { company: CompanyState; act:
   const item = company.inventory.find(i => i.uid === run.item);
   const done = useCallback(() => act(resolveAuditFloor), [act]);
   return <section className="v7-audit" aria-label="Item Audit battle">
-    <p className="v7-floor"><small>{item ? itemName(item) : 'Audit'}{isSeniorFloor(run.floor) ? ' · Senior Auditor' : ''}</small>Floor {run.floor}</p>
+    <p className="v7-floor"><small>{item ? `${itemName(item)}${auditStageName(auditStageOf(item)) ? ` · ${auditStageName(auditStageOf(item))}` : ''}` : 'Audit'}{isSeniorFloor(run.floor) ? ` · ${auditSeniorTitle(run.floor)}` : ''}</small>Floor {run.floor}</p>
     <BattleView battle={run.battle!} speed={speed} onDone={done} theme="tower" stage={item ? auditStageUrl(auditStageOf(item)) : undefined} />
     <button type="button" className="v7-btn" onClick={done}>Skip to the result</button>
   </section>;
@@ -135,6 +141,7 @@ function AuditReport({ company, act, run, onClose }: { company: CompanyState; ac
       ]} />
       {item && <ItemLine item={item} />}
       <p className="v7-note">Mastery is already on the item{fallen ? ', whatever happened on the last floor' : ''}.</p>
+      {(() => { const line = fallen ? auditLine('fallen', `${run.item}:${run.floor}`, { floor: run.floor }) : auditLine('cashOut', `${run.item}:${run.gained.mastery}`, { mastery: run.gained.mastery }); return line ? <blockquote>“{line}”</blockquote> : null; })()}
     </Sheet>
     <button type="button" className="v7-btn primary" onClick={() => { act(closeAudit, 'tap'); onClose?.(); }}>File the report</button>
   </section>;
