@@ -1,12 +1,12 @@
 {
-  "version": "0.10.2",
-  "milestone": "v0.10.2: flavour lines no longer repeat within a session (15 pools, 12–30 lines each) and the raid narration shows the joke first and the number second",
+  "version": "0.10.3",
+  "milestone": "v0.10.3: accessibility — no text under 12 px, Readable text and Large settings, colour-blind tile patterns, focus handled in every dialog, screen-reader announcements, 200% text and landscape; faster Collect, Crew and Defend taps on big saves",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "def74ac37e29dc9e21af3e23f4cce3bcf4a790c8",
-  "sourceTree": "fe6eb8646d08cccbcd929f1dd8c7ffa37913a846",
-  "automatedTests": { "passed": 1548, "total": 1548, "skipped": 53, "phoneSmoke": "42/42" },
+  "sourceCommit": "95ab56eee4cfd70e0d70e3ecbe849f620b1c0756",
+  "sourceTree": "5e5a41d7637c7f74f85128d15b23103d43aad455",
+  "automatedTests": { "passed": 1577, "total": 1577, "skipped": 53, "phoneSmoke": "48/48" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "7ba350e"
+  "previousDeployment": "95f30c4"
 }

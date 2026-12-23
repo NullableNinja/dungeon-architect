@@ -2614,6 +2614,36 @@ Each commit must include at least one new change marker. Include date/time with 
 - v0.10.2 = v0.10.1 + W7 content (84f676f): 15 no-repeat line pools, the joke-first narration strip, docs/48 art request (queue item 10 now GO, lead call under delegation) and docs/49 store copy (draft for Tommy and the narrative owner).
 - Evidence: [work log](worklogs/claude/20261224-claude-v0102-001.md); the clean-copy release checks follow.
 
+<!-- change: 20261224-claude-v0102-live-001 -->
+### 20261224-claude-v0102-live-001 — v0.10.2 verified live
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.2 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 95f30c4 (bundle index-DOg8v9Il.js) after 70 s. Live phone smoke 41/42 on the first run: the phone-profile offline test timed out (2.1 min) right after the deploy while the small profile passed in 41 s; the offline test alone then passed 4/4 (both profiles, twice, ~40 s each). Read as a cold CDN right after deploy; the release script now waits 60 s after going live and retries failures once.
+
+<!-- change: 20261224-claude-v1-a11y-001 -->
+### 20261224-claude-v1-a11y-001 — v1.0 W5 accessibility and readability (C9) and the slow taps (C10)
+- Date: 2026-12-23 (America/Chicago); actor: Claude (accessibility and front-end performance); task: docs/43 W5 and the open W8 performance item; own worktree off local `v1-int` at e7ebf27. Not pushed; no version bump.
+- Built (presentation only; no rule, engine or save change; settings gain `font` and `textSize`):
+  - R-031 no text under 12 px; R-042 Settings › Text (Readable text, Normal/Large); R-048 contrast through theme tokens; R-056 a ring pattern per tile side, CVD-checked.
+  - R-033 focus taken, trapped and returned in every dialog (ceremonies, reveals, champion card, Spotlight, card shrine, memo, tab lock, Remodel via a wrapper); R-034 names match visible labels, no button with `role="listitem"`; R-087 one polite live region, rate-limited and silent at Auto-continue 4×.
+  - R-088 200% text and R-077 landscape layouts.
+  - C10: the three slow taps on the 20 h save at 4× (forced layouts removed, deferred offscreen work, content-visibility).
+  - Details and numbers: [docs/47_ACCESSIBILITY.md](docs/47_ACCESSIBILITY.md).
+- Evidence: tsc clean; vitest 1,517 passed / 52 skipped (new `tests/v1-a11y.test.tsx`, 29); build OK; 11 art validators PASS; phone smoke 48/48 (42 + new `a11y.e2e.mjs` on phone and small); axe serious/critical 0 on every room, raid stage and main drawer at 390×844 (was label-content-name-mismatch on every screen); text under 12 px 0 (was 11–175 per room); longest task after Crew first open 215 → 130 ms, Defend 213 → 110 ms, Collect all 137 → 111 ms. [Work log](worklogs/claude/20261224-claude-v1-a11y-001.md).
+- Next: lead review and merge into v1-int; real-phone VoiceOver/TalkBack pass (docs/47 §11); moderate heading-order and the gear rarity letter; Remodel footer layout to its owners.
+
+<!-- change: 20261224-claude-v1-int-005 -->
+### 20261224-claude-v1-int-005 — v1.0 integration: accessibility meets balance and content
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v1.0 push W5, branch v1-int.
+- Merged W5 accessibility (154007c). Conflicts: CrewScreen imports (both); RaidView imports (both), the narration strip kept from W7 but read only by W5's shared live region (its own role=status/aria-live removed so screen readers hear each event once); the memo dialog takes W5's focus handling with W7's per-raid courier key.
+- The W5 12 px floor test caught the balance pass's "Recommended" stance tag at .6rem; raised to .75rem.
+- Evidence: [work log](worklogs/claude/20261224-claude-v1-int-005.md).
+
+<!-- change: 20261224-claude-v0103-001 -->
+### 20261224-claude-v0103-001 — version 0.10.3 (accessibility)
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.10.3 release, branch v1-int.
+- v0.10.3 = v0.10.2 + W5 accessibility and faster taps (docs/47): 0 text under 12 px, 0 serious/critical axe findings, Readable text and Large settings, tile ring patterns, focus in every dialog, one live region, 200% text and landscape; Collect, Crew and Defend taps faster on a 20 h save.
+- Evidence: 1,577 tests passed (53 skipped) on v1-int; the clean-copy release checks follow. [Work log](worklogs/claude/20261224-claude-v0103-001.md).
+
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
@@ -2691,3 +2721,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source def74ac37e29dc9e21af3e23f4cce3bcf4a790c8 (tree fe6eb8646d08cccbcd929f1dd8c7ffa37913a846) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1548 tests (53 skipped), phone smoke 42/42. Previous deployment 7ba350e.
 - Milestone: v0.10.2: flavour lines no longer repeat within a session (15 pools, 12–30 lines each) and the raid narration shows the joke first and the number second
 - Evidence: [work log](worklogs/claude/20261223-claude-v0102-publish-001.md); live verification follows.
+
+<!-- change: 20261223-claude-v0103-publish-001 -->
+### 20261223-claude-v0103-publish-001 — Publish v0.10.3 to GitHub Pages
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.3 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source 95ab56eee4cfd70e0d70e3ecbe849f620b1c0756 (tree 5e5a41d7637c7f74f85128d15b23103d43aad455) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1577 tests (53 skipped), phone smoke 48/48. Previous deployment 95f30c4.
+- Milestone: v0.10.3: accessibility — no text under 12 px, Readable text and Large settings, colour-blind tile patterns, focus handled in every dialog, screen-reader announcements, 200% text and landscape; faster Collect, Crew and Defend taps on big saves
+- Evidence: [work log](worklogs/claude/20261223-claude-v0103-publish-001.md); live verification follows.
