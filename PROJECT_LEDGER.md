@@ -2482,3 +2482,30 @@ Each commit must include at least one new change marker. Include date/time with 
 - Status sync after the W4 merge.
 - Evidence: Docs only. [Work log](worklogs/claude/20261224-claude-v1-int-003.md).
 - Next: Next wave: W6 screens, W8 platform.
+
+<!-- change: 20261224-claude-v1-screens-001 -->
+### 20261224-claude-v1-screens-001 — v1.0 W6 "One coherent look" (C8): screen audit and scrapbook redesigns
+- Date: 2026-12-23 (America/Chicago); actor: Claude (W6 screens team); task: docs/43 W6; own worktree branch off local `v1-int` at b66b610. Not pushed; no version bump.
+- Audit: [docs/45_SCREEN_AUDIT.md](docs/45_SCREEN_AUDIT.md) lists the offenders, worst first, with before and after pairs in `docs/screen-audit/`.
+- Redesigned in the scrapbook language: hand-lettered titles on paper, ledger lines, the theme's buttons, and seals and stamps for state.
+  - **Promotion ceremony:** a Board letter with the rank pin in a wax seal, the PROMOTED stamp, unlocks as sticky notes and `confetti_burst`.
+  - **Reward and chest reveals:** a lined paper card, and fixes for the white-on-cream item name and the full-width single card.
+  - **Board of Directors:** a wax-seal seating chart, polaroids, a seat stamp and a stats ledger line.
+  - **Item Audit**, the **Divisions** tabs (fixes dark red on tomato), the **Buyout** term sheet, the **Director's Chair** (fixes a picker that opened off-screen), **Case Files** mugshot windows and the **Strategy Board** (locked nodes now pass AA).
+  - Every sheet's meta lines wrap. This fixes a CSS load-order clip such as "Deepest dungeon cleared: 1..".
+- Presentation only:
+  - New `src/v04/ui/v1-screens.css`, loaded last.
+  - Small markup changes in V04App `Ceremony`, Directors and AuditView; `v7d-btn` → `g6-btn v1-act`. Labels and accessible names are unchanged.
+  - No engine, save, navigation, ManageDrawer or Remodel changes.
+- Evidence:
+  - tsc is clean.
+  - Vitest: 1,466 passed, 52 skipped; no test changed.
+  - `npm run build` is OK.
+  - All 11 art validators PASS.
+  - Phone smoke: 40/40.
+  - Before and after captures at 390×844, 360×640 and 1280×800 were reviewed.
+  - [Work log](worklogs/claude/20261224-claude-v1-screens-001.md).
+- Next:
+  - Lead merge into v1-int.
+  - The art list in docs/45 goes to the ChatGPT queue: binder page, story and champion frames, promotion letterhead, stamps, seating chart, division tabs and mugshot wall.
+  - The Settings sheet as a folder is left to the shell owner.

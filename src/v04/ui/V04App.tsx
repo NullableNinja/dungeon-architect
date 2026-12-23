@@ -13,7 +13,7 @@ import { BackupRestore, SaveFailedBanner, TabLockSheet } from './SaveAlerts';
 import { actErrorText } from './act'; // v0.9.2 R-098
 import { createSaveScheduler, type SaveScheduler } from './saveScheduler';
 import { RankBadge, UiIcon } from './art';
-import { MonsterSprite, ThemeArtVars } from './art05';
+import { FxSprite, MonsterSprite, ThemeArtVars } from './art05';
 import { StaffCameo } from './StaffCameo';
 
 import { monsterText } from '../engine/content';
@@ -27,7 +27,8 @@ import { DefendButton, EverythingIndex, HqScreen, MainBar, QuickRow, RoomBack, R
 import { hqGroups, quickActions, ROOM, targetOfTab, targetOfWhere, type BarItem, type CompanySection, type GearSection, type NavTarget, type QuickId, type Room } from './rooms';
 import { defendState, frontierOf, previewRaid, runDefend, runFix } from './defend';
 import { useDialogFocus } from './focus';
-import { Drawer } from './paper';
+import { Drawer, Stamp } from './paper';
+import { prefersReducedMotion } from './juice/motion'; // v1.0 W6: the ceremony's confetti_burst
 import { DailyBriefingPanel } from './DailyBriefing';
 import { requestOrientation } from './help/seen';
 import { collectAll } from '../engine/away';
@@ -464,23 +465,34 @@ function SettingsSheet({ onClose, children }: { onClose: () => void; children: R
   </div>;
 }
 
-/** The promotion ceremony (v0.10, JUN-21: focus moves to "Back to work" and returns on close). */
+/**
+ * The promotion ceremony (v0.10, JUN-21: focus moves to "Back to work" and returns on close). v1.0 W6 (C8): a letter from
+ * the Board on lined paper over the desk: the rank pin pressed like a seal, the PROMOTED stamp, the new title hand-lettered,
+ * the speech in the hand font, each unlock a sticky note, and the two staff cameos signing as cc.
+ */
 function Ceremony({ rank, onClose }: { rank: number; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const done = useRef<HTMLButtonElement>(null);
   useDialogFocus(true, box, done);
-  return <div className="v4-ceremony" role="dialog" aria-modal="true" aria-label="Promotion" ref={box}>
+  const unlocks = [
+    rank === UNLOCKS.soulTuning && 'Unlocked: Fine-Tuning on the Strategy Board!',
+    rank === UNLOCKS.blacksmith && 'Unlocked: the full Blacksmith — merge, reforge and salvage your gear!',
+    (rank === 3 || rank === 6) && 'Unlocked: +1 desk in every boss room!',
+    rank === 5 && 'Unlocked: rarer tavern hires!',
+    rank === 4 && 'Unlocked: managers bank up to 12 hours of passive income!',
+  ].filter((u): u is string => !!u);
+  return <div className="v4-ceremony v1-ceremony" role="dialog" aria-modal="true" aria-label="Promotion" ref={box}>
     <div className="v4-confetti" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <i key={i} style={{ ['--i' as string]: i }} />)}</div>
-    <RankBadge rank={rank} />
-    <div className="v5-applause"><StaffCameo roles={['executive assistant']} staffKey="promo-a" className="compact" /><StaffCameo roles={['pr executive']} staffKey="promo-b" className="compact" /></div>
-    <small>Promotion</small>
-    <h2>{rankTitle(rank)}</h2>
-    <p>{CONTENT.company.ranks.find(r => r.rank === rank)?.promotionSpeech}</p>
-    {rank === UNLOCKS.soulTuning && <p className="v4-unlock">Unlocked: Fine-Tuning on the Strategy Board!</p>}
-    {rank === UNLOCKS.blacksmith && <p className="v4-unlock">Unlocked: the full Blacksmith — merge, reforge and salvage your gear!</p>}
-    {(rank === 3 || rank === 6) && <p className="v4-unlock">Unlocked: +1 desk in every boss room!</p>}
-    {rank === 5 && <p className="v4-unlock">Unlocked: rarer tavern hires!</p>}
-    {rank === 4 && <p className="v4-unlock">Unlocked: managers bank up to 12 hours of passive income!</p>}
-    <button type="button" className="v4-primary v4-big" ref={done} onClick={onClose}>Back to work</button>
+    <article className="v1-letter">
+      <small className="v1-kicker">Promotion</small>
+      <div className="v1-ceremony-seal">
+        {!prefersReducedMotion() && <span className="v1-ceremony-fx" aria-hidden="true"><FxSprite id="confetti_burst" play="once" /></span>}
+        <RankBadge rank={rank} /><Stamp text="Promoted" tone="approved" /></div>
+      <h2>{rankTitle(rank)}</h2>
+      <p className="v1-ceremony-speech">{CONTENT.company.ranks.find(r => r.rank === rank)?.promotionSpeech}</p>
+      {unlocks.map(u => <p key={u} className="v4-unlock">{u}</p>)}
+      <div className="v5-applause"><StaffCameo roles={['executive assistant']} staffKey="promo-a" className="compact" /><StaffCameo roles={['pr executive']} staffKey="promo-b" className="compact" /></div>
+      <button type="button" className="v4-primary v4-big" ref={done} onClick={onClose}>Back to work</button>
+    </article>
   </div>;
 }
