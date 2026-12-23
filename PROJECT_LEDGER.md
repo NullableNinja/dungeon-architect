@@ -1462,6 +1462,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: Live Playwright smoke at 390×844: Home (floor plan 58% of the screen), Company, Strategy Board, Case Files and Directors drawers opened with zero page errors. [Work log](worklogs/claude/20261223-claude-v070-live-001.md).
 - Next: v0.8 integration on a local branch; ChatGPT batch 2.
 
+<!-- change: 20261223-claude-build-stamp-001 -->
+### 20261223-claude-build-stamp-001 — feat: version and build stamp in Settings; version 0.7.1
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy's request: Settings shows 'Dungeon Architect v0.7.1 · build <commit> · <date>' (vite define __BUILD_SHA__/__BUILD_DATE__ via buildInfo.ts) so he can tell whether he is on the latest build. Version bumped to 0.7.1 for the art drop.
+- Evidence: Full suite green; build embeds the commit; tsc clean. [Work log](worklogs/claude/20261223-claude-build-stamp-001.md).
+- Next: Merge the art wiring; publish v0.7.1.
+
 <!-- change: 20261223-codex-attrition-probe-001 -->
 ### 20261223-codex-attrition-probe-001 — QA: repeatable board attrition probe
 - Date: 2026-12-23 UTC. Actor: Codex QA. Doc 33 C3 on `codex/v08-attrition-probe`. Engine baseline `e36457f`.
@@ -1477,3 +1484,10 @@ Each commit must include at least one new change marker. Include date/time with 
 
 - WP-01 targets: final-gate HP 35–50%, board healing ≤50% of board damage, landing ≥12 percentage points above random. WP-15 median dungeon 1 champion attempts: 3.
 - Next: Claude reruns before/after the WP-01 retune. The current engine changes the raid RNG with the trial counter while retaining each uncleared Headquarters party roster. Retune acceptance and physical play remain open.
+
+<!-- change: 20261223-codex-attrition-probe-sync-001 -->
+### 20261223-codex-attrition-probe-sync-001 — coord: synchronize the attrition probe with the v0.7.1 build stamp
+- Date: 2026-12-23 UTC. Actor: Codex QA. Doc 33 C3, `codex/v08-attrition-probe`.
+- Merged Claude `708c221` into topic `b9fd10f`. Preserved both ledger histories and verified the package files are unchanged relative to the topic's first parent.
+- Evidence: `npx vitest run --config tools/sim/vitest.config.ts` — 1 passed (1). `npx tsc --noEmit -p tools/sim/tsconfig.json` exited 0. `cmp` confirmed the 144-trial output still matches `tools/sim/baselines/e36457f.json` byte for byte. [Work log](worklogs/codex/20261223-codex-attrition-probe-sync-001.md).
+- Next: Claude reviews this package independently of the other Doc 33 PRs.
