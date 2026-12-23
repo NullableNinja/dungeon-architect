@@ -696,3 +696,20 @@ h4 { text-shadow: none; }
   .v4-app::after { animation: none; }
   .v4-tabs button { transition: none; }
 }
+
+/* ---------- v0.9 integration (Claude): parts built in parallel with the re-skin ---------- */
+/* Boss alarm: the final gate sits at 100% of the track; keep half a gate of room so it never covers the turn count. */
+.v5-alarm-track { margin-right: 15px; }
+/* Red Tape (WP-02) speaks the theme palette. */
+:root {
+  --rt-ribbon: var(--v9-tomato); --rt-ribbon-edge: var(--v9-tomato-dk); --rt-wax: var(--v9-mustard);
+  --rt-count-bg: var(--v9-ink); --rt-count-ink: var(--v9-on-dark); --rt-count-edge: var(--v9-tomato);
+  --rt-bar-bg: var(--v9-page-hi); --rt-bar-ink: var(--v9-ink); --rt-bar-dim: var(--v9-ink-2); --rt-bar-edge: var(--v9-tomato);
+  --rt-die-bg: var(--v9-ink); --rt-die-ink: var(--v9-on-dark); --rt-chip-bg: var(--v9-card); --rt-chip-ink: var(--v9-ink);
+}
+/* Incident Report: hero quotes in readable ink (they were pale beige on the white form). */
+.v5-intro-heroes figcaption q { color: var(--v9-ink-2); }
+/* Level-up toasts sit just below the wallet instead of covering the currency stubs. */
+.v5-levelups { top: 92px; }
+/* Raid: the board frame grows to hold the board, so the board never covers the party's quote below it. */
+.v6-raid-mode .v5-board-wrap { min-height: min-content; }
