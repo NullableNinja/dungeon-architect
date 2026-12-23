@@ -1703,3 +1703,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy noted the game is about a company of demons. The first blind check could not separate the framings (same copy) and no reviewer said 'demons'. Added an infernal layer (singed paper, ember accents, horned wax seal, archdemon VP, demon staff) and a basalt-and-lava desk variant; second blind check with sharper questions now reads 'imps and horned demons... a fantasy underworld run as a corporation... you're a demon VP'.
 - Evidence: Mockups render with zero load errors; second blind check recorded in doc 37. [Work log](worklogs/claude/20261223-claude-theme-case-study-002.md).
 - Next: Tommy picks; v0.9 token sheet; art requests for singed paper, wax seals, infernal stationery.
+
+<!-- change: 20261223-claude-v072-live-001 -->
+### 20261223-claude-v072-live-001 — v0.7.2 verified live; phone smoke tests work under a sub-path
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V07.2 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages deployed gh-pages 3ffa1d0 (queued ~14 min); live bundle index-BxneyT0o.js confirmed.
+- Live phone smoke (tests/e2e against https://nullableninja.github.io/dungeon-architect/, pre-installed Chromium): first session and fresh-company tab tour at 390×844 and 360×640 passed, zero browser errors; the golden-save tours ran on the release build before publishing (40/40).
+- Fix: the smoke tests navigated to '/', which is the domain root under a GitHub Pages sub-path (404); they now use './'.
+- Evidence: [work log](worklogs/claude/20261223-claude-v072-live-001.md).
