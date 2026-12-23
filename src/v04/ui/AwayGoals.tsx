@@ -11,6 +11,7 @@ import { UiIcon } from './art';
 import type { Act } from './act';
 import { DailyBriefingPanel, objectiveText } from './DailyBriefing';
 import { useBack } from './nav';
+import { useDialogFocus } from './focus'; // v0.10 navigation (JUN-21)
 import { Drawer, Ledger, Sheet, Stamp, useDrawerHold } from './paper';
 import { Preview } from './Unlocks'; // v0.9.2 R-051
 import { buzz, play } from './sound';
@@ -122,7 +123,7 @@ function TallyRow({ to, delay }: { to: number; delay: number }) {
 }
 
 /** The "While you were away" sheet: totals across every supervised dungeon and one Collect all. */
-export function AwaySheet({ company, act, open, onClose, now: fixedNow }: { company: CompanyState; act: Act; open: boolean; onClose: () => void; now?: number }) {
+export function AwaySheet({ company, act, open, onClose, now: fixedNow, onDefend }: { company: CompanyState; act: Act; open: boolean; onClose: () => void; now?: number; /** v0.10 navigation: "Collect & defend" (collect, close, open the next raid). */ onDefend?: () => void }) {
   const [snapshot, setSnapshot] = useState<AwaySummary | null>(null);
   const [filed, setFiled] = useState(false);
   const tally = useRef<HTMLDivElement>(null);
@@ -130,12 +131,9 @@ export function AwaySheet({ company, act, open, onClose, now: fixedNow }: { comp
   useDrawerHold(open); // v0.9.1: battles and the Auto-continue countdown pause under the sheet, as under any drawer
   // Freeze the totals when the sheet opens, so the tally counts up once rather than ticking with the clock.
   useEffect(() => { if (open) { setSnapshot(awaySummary(company, fixedNow ?? Date.now())); setFiled(false); } else setSnapshot(null); }, [open]);
-  useEffect(() => {
-    if (!open) return;
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
-  }, [open, onClose]);
+  // v0.10 navigation: Escape runs the back stack (nav.ts), like the phone's Back; JUN-21: the sheet takes and returns focus.
+  const dialog = useRef<HTMLDivElement>(null);
+  useDialogFocus(open, dialog);
   const s = snapshot ?? (open ? awaySummary(company, fixedNow ?? Date.now()) : null);
   if (!open || !s) return null;
   const collect = () => {
@@ -156,7 +154,7 @@ export function AwaySheet({ company, act, open, onClose, now: fixedNow }: { comp
   const name = (n: number) => { const d = company.dungeons.find(x => x.n === n); return d ? dungeonName(d.n, themeText(d.theme).name) : `Dungeon ${n}`; };
   return <div className="v8-away-scrim" role="presentation" onClick={onClose}>
     <div className="v8-away-lift" onClick={e => e.stopPropagation()}>
-      <div className="v8-away" role="dialog" aria-modal="true" aria-label="While you were away">
+      <div className="v8-away" role="dialog" aria-modal="true" aria-label="While you were away" ref={dialog} tabIndex={-1}>
         <Sheet kind="statement" title="While you were away"
           meta={[['Away', awayText(s.awayHours, s.capped, s.capHours)], ['Supervisors', `${s.dungeons.length} ${s.dungeons.length === 1 ? 'dungeon' : 'dungeons'}`]]}
           stamp={filed ? <span className="v8-stamp-slam" key="filed"><Stamp text="Filed" tone="approved" /></span> : <Stamp text="Pending" tone="pending" />}>
@@ -169,6 +167,7 @@ export function AwaySheet({ company, act, open, onClose, now: fixedNow }: { comp
           {/* Reserved for a future "×2 haul" (ads/pass, v0.9): hidden, keeps its place in the layout contract. */}
           <div className="v8-away-slot" data-slot="double-haul" hidden aria-hidden="true" />
           <button type="button" className="v4-primary v4-big v8-away-collect" disabled={filed} onClick={collect}>{filed ? 'Collected' : 'Collect all'}</button>
+          {onDefend && !filed && <button type="button" className="v4-secondary v10-away-defend" onClick={() => { if (filed) return; setFiled(true); onDefend(); }}>Collect &amp; defend</button>}
         </Sheet>
         <button type="button" className="v8-away-x" aria-label="Close" onClick={onClose}>✕</button>
       </div>

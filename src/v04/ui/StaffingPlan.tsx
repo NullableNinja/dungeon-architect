@@ -86,7 +86,7 @@ export function StaffingPlan({ company, act, variant = 'chip', initialOpen = fal
             const m = byUid.get(mv.uid)!;
             return <li key={mv.uid}><Portrait m={m} /><span><b>{nameOf(m)}</b> <small>PWR {abbreviate(mv.power)}</small><br /><small>{mv.from ? `${postLabel(company, mv.from.n, mv.from.post)} → ` : 'Break room → '}<b>{postLabel(company, mv.n, mv.post)}</b></small></span></li>;
           })}{plan.moves.length > 30 && <li className="v4-muted">and {plan.moves.length - 30} more</li>}</ol>
-        : <p className="v4-muted">{idle.length ? 'Every desk is taken. Upgrade minion rooms (a 2nd desk at Lv 15) or merge duplicates on the Crew tab.' : rebalance ? 'Nothing to move: no cleared, supervised dungeon has more staff than its boss-room desks.' : 'Nobody to post. Hire at the Tavern, or turn on Rebalance.'}</p>}
+        : <p className="v4-muted">{idle.length ? 'Every desk is taken. Upgrade minion rooms (a 2nd desk at Lv 15) or merge duplicates in Crew.' : rebalance ? 'Nothing to move: no cleared, supervised dungeon has more staff than its boss-room desks.' : 'Nobody to post. Hire at the Tavern, or turn on Rebalance.'}</p>}
       {note && <p className="v61-note" role="status" data-plan-note>{note}</p>}
       <button type="button" className="v4-primary v72-fill" data-fill-all disabled={!plan.moves.length} onClick={() => fill()}>Fill every empty desk{plan.moves.length ? ` (${plan.moves.length})` : ''}</button>
       {/* v0.9.2 R-036 (JUN-14): no Temp Agency offer before the Dungeon 3 clear opens it */}{idle.length === 0 && tempable.length > 0 && isEarned(company, 'temp_agency') && <div className="v72-temps">

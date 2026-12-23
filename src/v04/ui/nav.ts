@@ -16,8 +16,22 @@ export const backStack = {
   remove(id: number) { const i = stack.findIndex(h => h.id === id); if (i >= 0) stack.splice(i, 1); },
   /** Run the most recent handler; false when nothing is registered. */
   pop(): boolean { const top = stack.pop(); if (!top) return false; top.run(); return true; },
+  /** How many handlers are registered (tests). */
+  get size() { return stack.length; },
 };
 if (hasWindow()) window.addEventListener('popstate', () => { armed = false; backStack.pop(); arm(); });
+/**
+ * v0.10 navigation (docs/42): Escape is the keyboard's Back. It runs the same stack as the phone's Back, so the top
+ * sheet closes first, then the room goes up one level. A handler that already used the key (a tooltip calling
+ * preventDefault) keeps it.
+ */
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || e.defaultPrevented || !stack.length) return;
+    e.preventDefault();
+    backStack.pop();
+  });
+}
 
 /** While `active`, Back calls `onBack` (latest-registered wins). */
 export function useBack(active: boolean, onBack: () => void) {

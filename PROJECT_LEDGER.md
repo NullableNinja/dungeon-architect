@@ -2448,3 +2448,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - Lead review and integration alongside the nav (W1) and battle-controls teams; expect small RaidView overlaps.
   - Tommy's call: should the champion card pause Auto-continue rather than file itself?
   - Test the sounds on a physical phone.
+<!-- change: 20261224-claude-v10-nav-001 -->
+### 20261224-claude-v10-nav-001 — navigation overhaul: Defend on every screen, Company HQ, rooms
+- Date: 2026-12-24 (America/Chicago); actor: Claude; task: v0.10 navigation (Tommy: defending front and center; "you don't know where anything is"); worktree branch off claude/focused-ptolemy-0g8hln at cb1890d. Not pushed; no version bump.
+- The bar is Dungeons · Crew · **DEFEND** · Hire · HQ. Defend (always visible outside raid mode) opens the frontier's next raid via the Incident Report, resumes a raid in progress ("turn N"), says "Collect first" under the away sheet (which gains Collect & defend), and when disabled says why with a one-tap fix (relocate the previous team, post idle monsters, or Hire). Gear and Company are rooms of **Company HQ**, a directory of every department with a line, to-do badges and the rollout's "Opens after" notes; Everything A to Z lists every screen and panel. Room header (h1 + back) on every room; Back and Escape close the top sheet, then go up one level; drawers never stack two deep and take, trap and return focus (JUN-21/R-033). Home's OPEN FOR RAIDS removed (JUN-12). Presentation only: no rule, unlock or save change. Design and old → new map: docs/42_NAVIGATION.md.
+- Evidence: tsc clean; vitest 1,358 passed / 52 skipped; build OK; ui-kit validator PASS; phone smoke 40/40. [Work log](worklogs/claude/20261224-claude-v10-nav-001.md).
+- Next: Tommy playtest; decisions in docs/42 §7 (Gear in the bar or HQ, quick-action dock placement, auto-collect, small-phone Home density).

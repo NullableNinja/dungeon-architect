@@ -7,6 +7,7 @@ import { choosePath, rollDie, startRaid, type RaidState } from '../src/v04/engin
 import { station } from '../src/v04/engine/dungeon';
 import { groupBeats, beatDelay, EFFECT_MS } from '../src/v04/ui/beats';
 import { DungeonsScreen } from '../src/v04/ui/DungeonsScreen';
+import { defendState } from '../src/v04/ui/defend';
 import { CompanyScreen } from '../src/v04/ui/CompanyScreen';
 import { BlacksmithScreen } from '../src/v04/ui/BlacksmithScreen';
 import { TavernScreen } from '../src/v04/ui/TavernScreen';
@@ -43,7 +44,9 @@ describe('screens', () => {
   it('dungeons screen shows the first dungeon with its raid progress and a way in', () => {
     const html = renderToStaticMarkup(<DungeonsScreen company={company} act={act} speed={1} onSpeed={act} />);
     expect(html).toMatch(/Raid 1 of 5/);
-    expect(html).toMatch(/Open for raids/);
+    // v0.10 navigation (docs/42): the way in is the app's Defend button, on every screen; Home keeps no second one.
+    expect(html).not.toMatch(/Open for raids/);
+    expect(defendState(company).target).toBe(1);
     expect(html).toMatch(/Tap a room/);
   });
   it('raid screen draws the board, the party and the roll button', () => {

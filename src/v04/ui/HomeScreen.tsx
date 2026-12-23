@@ -63,6 +63,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const income = pendingIncome(company, d, now);
   const index = company.dungeons.findIndex(x => x.n === d.n);
   const hasDirectors = (company.directors ?? []).length > 0 && isUnlocked(company, 'directors'); // v0.8 WP-11; rollout: the chair shows once the Board opens
+  const isFrontier = d.n === frontier.n; // v0.10: Defend's target
   const go = (delta: number) => { const t = company.dungeons[index + delta]; if (t) { play('tap'); setN(t.n); onFocus?.(t.n); } };
   return <div className="v6-home">
     <OrientationOffer company={company} act={act} />
@@ -70,7 +71,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
     <Explainer id="managers" company={company} act={act} when={explainerDue(company, 'managers')} />
     <ScreenExplainer screen="home" company={company} act={act} />
     <header className="v6-home-head">
-      <div><span className="v6-label">Dungeon {d.n} · {d.cleared ? `Cleared · ${d.raidsWon} raids repelled` : `Raid ${raidNo} of ${total}`}</span><h1>{dname(company, d.n)}</h1><small className="v9-sub">a subsidiary of the Infernal Board</small></div>
+      <div><span className="v6-label">Dungeon {d.n} · {d.cleared ? `Cleared · ${d.raidsWon} raids repelled` : `Raid ${raidNo} of ${total}`}</span><h2 className="v10-home-name">{dname(company, d.n)}</h2>{/* v0.10: the room header holds the page's h1 */}<small className="v9-sub">a subsidiary of the Infernal Board</small></div>
       {/* v0.9 theme: the horned wax seal (theme-library art); decoration only */}<span className="v9-seal" aria-hidden="true" />
       <div className="v6-home-nav">
         <button type="button" className="v4-secondary" aria-label="Previous dungeon" disabled={index <= 0} onClick={() => go(-1)}>‹</button>
@@ -97,14 +98,15 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
     </div>{/* v0.7.2 Staffing plan: always open (staffing is core) */}
     <LockedChip company={company} ids={TIERED} className="v8u-home" />{/* v0.8 rollout: one quiet "coming up" line */}
     <div className="v6-home-plan">
-      <FloorPlan company={company} d={d} follow={false} scrollTail={110} onTile={company.raid?.dungeon === d.n ? undefined : setManage} onBossRoom={company.raid?.dungeon === d.n ? undefined : g => setManage({ gate: g })} />
+      <FloorPlan company={company} d={d} follow={false} scrollTail={isFrontier || !staff || !!company.raid ? 24 : 96} onTile={company.raid?.dungeon === d.n ? undefined : setManage} onBossRoom={company.raid?.dungeon === d.n ? undefined : g => setManage({ gate: g })} />
       {(() => { const from = relocateSource(company, d.n); return from !== null && <button type="button" className="v4-primary v8-relocate" data-relocate={from} onClick={() => act(c => relocateTeam(c, from, d.n, Date.now()), 'level')}>
         Relocate team from {dname(company, from)}<small>Strongest to the Heart first{isEarned(company, 'temp_agency') ? ' · temps cover the old desks' : ''}</small>{/* v0.8 review I-1 */}</button>; })()}
       <p className="v6-plan-hint">{company.raid?.dungeon === d.n ? 'Raid on: manage rooms between rolls' : 'Tap a room, trap or boss room to staff or upgrade it'}</p>
-      <button type="button" className="v6-play" disabled={!staff || !!company.raid} onClick={() => act(c => startRaid(c, d.n), 'card')}>
-        <b>{company.raid ? 'Raid in progress' : d.cleared ? 'Replay raid' : 'Open for raids'}</b>
-        <small>{!staff ? 'Station monsters first — tap a boss room' : company.raid ? 'Use Return above' : next ? next.name : 'Random party at top difficulty'}</small>
-      </button>
+      {/* v0.10 navigation (docs/42): the red Defend button in the bar opens raids at the frontier from every screen, so
+          the board keeps its whole height here. A cleared dungeon you are looking at keeps its own Replay button. */}
+      {!isFrontier && staff > 0 && !company.raid && <button type="button" className="v6-play v10-replay" onClick={() => act(c => startRaid(c, d.n), 'card')}>
+        <b>Replay raid</b><small>{dname(company, d.n)} · {next ? next.name : 'random party at top difficulty'}</small>
+      </button>}
     </div>
     <ManageDrawer company={company} act={act} n={d.n} target={manage} onClose={() => setManage(null)} />
     {remodel && <FranchiseEditor company={company} act={act} n={d.n} onClose={() => setRemodel(false)} />}{/* v0.9 WP-12 */}

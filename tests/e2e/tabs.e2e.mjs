@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { advanceRaid, firstOffer } from './raid-actions.mjs';
-import { button, checkScreen, expect, mainNav, readCompany, recordSkip, SAVE_KEY, selectTab, test, dismissAway } from './session.mjs';
+import { barItem, button, checkScreen, defendButton, expect, mainNav, readCompany, recordSkip, roomTitle, SAVE_KEY, selectRoom, test, dismissAway } from './session.mjs';
 
 const fixtureDirectory = process.env.C4_SAVE_DIR ?? fileURLToPath(new URL('../fixtures/saves/', import.meta.url));
 const fixtures = existsSync(fixtureDirectory)
@@ -37,7 +37,8 @@ async function dismissExplainers(app, info, prefix) {
 async function walkTabs(app, info, prefix) {
   const { page } = app;
   const nav = mainNav(page);
-  const hq = button(page, /^(?:‹\s*)?HQ$/i);
+  // v0.10: raid mode's way out is "‹ Dungeons" (the bar's Dungeons item has no ‹, and raid mode hides the bar).
+  const hq = button(page, /^‹\s*Dungeons$/i);
   await expect(nav.or(hq).first()).toBeVisible();
   await dismissAway(page);
   if (await hq.isVisible()) {
@@ -64,26 +65,37 @@ async function walkTabs(app, info, prefix) {
   if (await outcome.isVisible()) await outcome.tap();
   await dismissExplainers(app, info, `${prefix}-home`);
   await checkScreen(app, info, `${prefix}-home`);
-  // v0.9 (docs/38): the Help and Settings header buttons are 44 px tap targets (the drawn button can stay smaller).
-  const headerButtons = page.locator('.v4-header > .v4-icon-button');
-  await expect(headerButtons).toHaveCount(2);
+  // v0.10 navigation (docs/42): Dungeons is the root room; Defend sits in the bar on every screen.
+  await expect(roomTitle(page)).toHaveText('Dungeons');
+  await expect(barItem(page, 'Dungeons')).toHaveAttribute('aria-current', 'page');
+  await expect(defendButton(page)).toBeVisible();
+  // v0.9 (docs/38): Settings in the header and Help in the room header are 44 px tap targets; so are Defend and the bar.
+  const headerButtons = page.locator('.v4-header > .v4-icon-button, .v10-room .v10-room-help, .v10-bar > button, .v10-bar .v10-defend');
+  await expect(headerButtons).toHaveCount(7);
   for (const box of await Promise.all((await headerButtons.all()).map(b => b.boundingBox()))) {
-    expect(box?.width ?? 0, 'header button tap width').toBeGreaterThanOrEqual(44);
-    expect(box?.height ?? 0, 'header button tap height').toBeGreaterThanOrEqual(44);
+    expect(box?.width ?? 0, 'nav tap width').toBeGreaterThanOrEqual(44);
+    expect(box?.height ?? 0, 'nav tap height').toBeGreaterThanOrEqual(44);
   }
   await openDrawer(app, info, prefix, 'Settings', button(page, 'Settings'), { close: 'Done' });
   await openDrawer(app, info, prefix, 'Daily Shift Briefing', button(page, /^today[’']s briefing/i), {
     optional: 'Home did not offer the Daily Shift Briefing button for this save.',
   });
 
-  await selectTab(page, 'Crew');
+  await selectRoom(page, 'Crew');
+  await expect(defendButton(page)).toBeVisible();
   await dismissExplainers(app, info, `${prefix}-crew`);
   await checkScreen(app, info, `${prefix}-crew`);
   await openDrawer(app, info, prefix, 'Personnel file', page.locator('.v4-monster-list').getByRole('button').first(), {
     optional: 'Crew did not list an employee button for this save.',
   });
 
-  await selectTab(page, 'Gear');
+  // v0.10: Company HQ is the directory; Gear and Company are its rooms.
+  await selectRoom(page, 'HQ');
+  await dismissExplainers(app, info, `${prefix}-hq`);
+  await checkScreen(app, info, `${prefix}-hq`);
+  await openDrawer(app, info, prefix, 'Everything index', page.locator('.v10-hq [data-hq="everything"]'), { dialogName: 'Everything, A to Z' });
+  await selectRoom(page, 'Gear');
+  await expect(button(page, /^back to company hq$/i)).toBeVisible();
   await dismissExplainers(app, info, `${prefix}-gear`);
   await checkScreen(app, info, `${prefix}-gear`);
   const treasury = page.getByRole('tab', { name: 'Treasury' });
@@ -96,7 +108,7 @@ async function walkTabs(app, info, prefix) {
     await checkScreen(app, info, `${prefix}-treasury`);
   }
 
-  await selectTab(page, 'Hire');
+  await selectRoom(page, 'Hire');
   await dismissExplainers(app, info, `${prefix}-hire`);
   await checkScreen(app, info, `${prefix}-hire`);
   await openDrawer(app, info, prefix, 'Hire handbook', button(page, /^help: tavern/i), {
@@ -104,7 +116,7 @@ async function walkTabs(app, info, prefix) {
     optional: 'Hire did not expose its header Handbook button for this save.',
   });
 
-  await selectTab(page, 'Company');
+  await selectRoom(page, 'Company');
   await dismissExplainers(app, info, `${prefix}-company`);
   await checkScreen(app, info, `${prefix}-company`);
   for (const [name, title] of [
@@ -120,7 +132,28 @@ async function walkTabs(app, info, prefix) {
 test('each Main tab and drawer opens for a fresh company', async ({ app }, info) => {
   await app.page.goto('./');
   await walkTabs(app, info, 'tabs-fresh');
+  await backAndEscape(app, info);
 });
+
+/** v0.10 navigation (docs/42): Back and Escape close the top sheet first, then go up one level. */
+async function backAndEscape(app, info) {
+  const { page } = app;
+  await selectRoom(page, 'Gear');
+  await dismissExplainers(app, info, 'back-gear');
+  // A sheet over Gear: Back closes it, and the room stays.
+  await page.locator('.v10-room .v10-room-help').tap();
+  const help = page.getByRole('dialog', { name: 'Employee Handbook' });
+  await expect(help).toBeVisible();
+  await page.goBack();
+  await expect(help).toBeHidden();
+  await expect(roomTitle(page)).toHaveText('Gear');
+  // Then up one level at a time: Gear → Company HQ → Dungeons (the phone's Back, then Escape).
+  await page.goBack();
+  await expect(roomTitle(page)).toHaveText('Company HQ');
+  await page.keyboard.press('Escape');
+  await expect(roomTitle(page)).toHaveText('Dungeons');
+  await checkScreen(app, info, 'back-done');
+}
 
 if (fixtures.length === 0) {
   test('C2 save corpus', async ({}, info) => {

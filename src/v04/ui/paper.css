@@ -652,7 +652,7 @@ body { background: #070304; }
 /* =====================================================================================================================
    14. Home: chips are manila folder labels; the play button and chips sit at z2, under any drawer.
    ================================================================================================================== */
-.v6-home-head h1 { text-shadow: 2px 2px 0 var(--crimson); }
+.v6-home-head :is(h1, h2) { text-shadow: 2px 2px 0 var(--crimson); }
 .v6-home-nav .v4-secondary { min-height: 40px; }
 .v6-home-chips { gap: 8px; }
 .v6-chip { padding: 7px 10px 6px; }
@@ -678,7 +678,7 @@ body { background: #070304; }
 .v4-content { overflow-x: hidden; }
 .v6-drawer-body { overflow-x: hidden; }
 @media (max-width: 380px) {
-  .v6-home-head h1 { font-size: 1.6rem; }
+  .v6-home-head :is(h1, h2) { font-size: 1.6rem; }
   .v6-chip { font-size: .72rem; padding: 6px 8px; }
   .v4-attr { grid-template-columns: 26px minmax(0, 1fr) auto; gap: 6px; padding: 8px; }
   .v4-attr-buy .v4-buy { min-width: 74px; }
