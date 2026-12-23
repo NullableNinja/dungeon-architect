@@ -1498,3 +1498,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - CRIT DMG and the Merge button fixed.
 - Evidence: tsc clean; vitest 60 files / 729 tests passed (2 skipped) with --maxWorkers=2; new tests/v08-qol.test.tsx (17 tests). [Work log](worklogs/claude/20261223-claude-v08-qol-001.md).
 - Next: WP-08 Get Stronger on the auto pause and WP-04 explainer muting (other teams). The simulator's rank-1 gear upgrades wait for the WP-01/15 retune; with them `v05-economy` reads 5.7 h against its 3.5 h gate.
+
+<!-- change: 20261223-claude-v070-live-001 -->
+### 20261223-claude-v070-live-001 — docs: record v0.7.0 live verification
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- v0.7.0 (source c259332) published as gh-pages 277c943; GitHub's Pages deploy queued for several minutes, then served index-CiFDem13.js about 6 minutes after the push.
+- Evidence: Live Playwright smoke at 390×844: Home (floor plan 58% of the screen), Company, Strategy Board, Case Files and Directors drawers opened with zero page errors. [Work log](worklogs/claude/20261223-claude-v070-live-001.md).
+- Next: v0.8 integration on a local branch; ChatGPT batch 2.
