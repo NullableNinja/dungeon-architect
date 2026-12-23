@@ -4,6 +4,7 @@ import { CONTENT05 } from './content05';
 import { autoStation, capacity, newDungeon, type DungeonState, type Post } from './dungeon';
 import { drawOffer, isSkillOffer, offerSkill } from './raid';
 import { RED_TAPE } from './redTape'; // v0.9 WP-02
+import { repairStances } from './stances'; // v0.10 battle controls
 import { BOSS_GATES, SKILL_IDS, SUBS, type MonsterInstance } from './types';
 import { rollIdentity } from './names';
 import { tavernOffers, tavernRarities } from './actions';
@@ -120,6 +121,8 @@ export function repair(loaded: CompanyState): CompanyState {
       const temps = Object.fromEntries(Object.entries(typeof fixed.temps === 'object' && fixed.temps ? fixed.temps : {}).filter(([, k]) => finite(k) && (k as number) >= 1).map(([key, k]) => [key, Math.floor(k as number)]));
       if (Object.keys(temps).length) fixed.temps = temps; else delete fixed.temps;
     }
+    // v0.10 battle controls: known stances on real post keys only (absent = every post Balanced).
+    if (fixed.stances !== undefined) { const stances = repairStances(fixed.stances); if (stances) fixed.stances = stances; else delete fixed.stances; }
     return fixed;
   });
   // Older saves: every employee gets a persistent identity once, keyed by company seed and uid (stable across reloads).
@@ -141,6 +144,10 @@ export function repair(loaded: CompanyState): CompanyState {
       const { redTape, ...rest } = raid;
       raid = typeof redTape === 'number' && Number.isFinite(redTape) ? { ...rest, redTape: Math.max(0, Math.min(RED_TAPE.max, Math.floor(redTape))) } : rest;
     }
+    // v0.10 battle controls: flags are `true` or absent; a complaint names a hero of this party, during a battle only.
+    { const { incidents, stanceLocked, tapeStun, ...rest } = raid;
+      raid = { ...rest, ...(incidents === true ? { incidents } : {}), ...(stanceLocked === true && rest.stage === 'battle' ? { stanceLocked } : {}),
+        ...(typeof tapeStun === 'string' && rest.stage === 'battle' && rest.heroes.some(h => h.id === tapeStun) ? { tapeStun } : {}) }; }
   }
   const tavern = { ...c.tavern, offers: tavernOffers(c), rarities: tavernRarities(c) };
   const count = (n: unknown) => (finite(n) ? (n as number) : 0);

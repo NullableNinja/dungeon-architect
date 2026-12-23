@@ -1,0 +1,58 @@
+/* v0.10 battle controls (docs/40). Every colour and size is a custom property in the ONE root block below, defaulting
+   to the existing palette, so the v0.9 scrapbook re-skin edits only this block (no colour literals below it). */
+:root {
+  --v10-chip-size: 44px;                         /* minimum tap target */
+  --v10-chip-radius: 10px;
+  --v10-chip-bg: var(--parchment, #f5e5c8);
+  --v10-chip-ink: var(--ink, #2c242b);
+  --v10-chip-edge: var(--line, #c9a979);
+  --v10-chip-on-bg: var(--plum, #362833);
+  --v10-chip-on-ink: var(--paper, #fff3dc);
+  --v10-chip-on-edge: var(--gold, #e3ae50);
+  --v10-focus: var(--gold, #e3ae50);
+  --v10-dim: var(--muted, #7a6a62);
+  --v10-intro-bg: rgb(26 18 24 / .86);
+  --v10-intro-ink: #fff3dc;                      /* light ink on the dark intro strip (the theme's --paper is a surface, not an ink) */
+  --v10-intro-edge: var(--gold, #e3ae50);
+  --v10-tape-bg: var(--paper, #fff3dc);
+  --v10-tape-ink: var(--ink, #2c242b);
+  --v10-tape-edge: var(--r-mythic, #d6455d);
+  --v10-timer: var(--gold, #e3ae50);
+  --v10-incident-top: 26px;                      /* the incident card inside the arena (room for its stamp) */
+  --v10-incident-width: min(300px, 86%);
+}
+
+.v10-stance-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.v10-stance-chip {
+  min-height: var(--v10-chip-size); min-width: var(--v10-chip-size); padding: 0 4px; flex: 1 1 0; white-space: nowrap;
+  border: 2px solid var(--v10-chip-edge); border-radius: var(--v10-chip-radius);
+  background: var(--v10-chip-bg); color: var(--v10-chip-ink); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer;
+}
+.v10-stance-chip[aria-checked='true'] { background: var(--v10-chip-on-bg); color: var(--v10-chip-on-ink); border-color: var(--v10-chip-on-edge); }
+.v10-stance-chip:focus-visible { outline: 3px solid var(--v10-focus); outline-offset: 2px; }
+.v10-stance-chip:disabled { opacity: .55; cursor: default; }
+
+.v10-stance-row { display: grid; gap: 6px; margin: 8px 0 10px; }
+.v10-stance-line { color: var(--v10-dim); line-height: 1.3; }
+
+.v10-battle-intro {
+  display: grid; gap: 6px; margin: 0 0 6px; padding: 8px; border-radius: var(--v10-chip-radius);
+  background: var(--v10-intro-bg); color: var(--v10-intro-ink); box-shadow: inset 0 0 0 1px var(--v10-intro-edge);
+}
+.v10-battle-intro .v10-stance-chip { font-size: .74rem; }
+.v10-intro-actions { display: flex; gap: 6px; align-items: stretch; }
+.v10-fight-btn { position: relative; min-height: var(--v10-chip-size); margin-left: auto; padding: 0 18px; overflow: hidden; }
+.v10-intro-timer { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--v10-timer); transform-origin: left; animation: v10-timer linear both; }
+@keyframes v10-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.v10-tape-btn {
+  display: flex; flex: 1; align-items: center; gap: 6px; min-height: var(--v10-chip-size); padding: 4px 10px; text-align: left;
+  border: 2px solid var(--v10-tape-edge); border-radius: var(--v10-chip-radius); background: var(--v10-tape-bg); color: var(--v10-tape-ink);
+  font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer;
+}
+.v10-tape-btn small { display: block; font-weight: 400; font-size: .7rem; }
+.v10-tape-served { display: flex; flex: 1; align-items: center; gap: 6px; font-size: .74rem; line-height: 1.25; color: var(--v10-intro-ink); }
+
+/* the incident card: the v0.8 board event card, pinned to the top of the arena */
+.v4-arena .event-card.v10-incident { top: var(--v10-incident-top); left: 50%; width: var(--v10-incident-width); z-index: 60; pointer-events: none; }
+.v4-arena .event-card.v10-incident--warn { transform: translateX(-50%) scale(.92); }
+@media (prefers-reduced-motion: reduce) { .v10-intro-timer { animation: none; } }

@@ -17,7 +17,7 @@ export const FEATURE_IDS = [
   // The core loop: open from the first minute.
   'hire', 'stations', 'raids', 'auto_equip', 'supervisor',
   // Tiered.
-  'traps', 'treasury', 'forge', 'red_tape', 'daily_briefing', 'temp_agency', 'strategy_board', 'contracts', 'room_levels', 'remodel', 'directors',
+  'traps', 'treasury', 'forge', 'incidents', 'red_tape', 'daily_briefing', 'temp_agency', 'strategy_board', 'contracts', 'stances', 'room_levels', 'remodel', 'directors',
   'merging', 'buyout', 'divisions', 'careers', 'item_audits', 'case_files',
 ] as const;
 export type FeatureId = typeof FEATURE_IDS[number];
@@ -63,6 +63,9 @@ export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
   // v0.9 (docs/38): the Forge opens with the Treasury at the Dungeon 1 clear (was Dungeon 2), for the WP-14 bones sink.
   { id: 'forge', name: 'The Forge', rule: { kind: 'cleared', dungeon: 1, orRank: UNLOCKS.blacksmith }, where: 'gear:forge',
     line: 'Bones from every raid now upgrade the gear your crew is wearing.' },
+  // v0.10 battle controls (docs/40): a Workplace Incident every 5 battle turns, from Dungeon 2.
+  { id: 'incidents', name: 'Workplace Incidents', rule: { kind: 'cleared', dungeon: 1 }, where: 'home',
+    line: 'Fights get eventful: every 5 turns a Workplace Incident helps one side or the other, with a turn of warning.' },
   // v0.9 WP-02: Red Tape tokens bend a die roll by one (docs/38_V09_DECISIONS.md).
   { id: 'red_tape', name: 'Red Tape', rule: { kind: 'cleared', dungeon: 2 }, where: 'home',
     line: 'Paperwork bends the dice: spend a Red Tape token to move a roll one tile less or more.' },
@@ -74,6 +77,9 @@ export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
     line: 'Souls buy permanent upgrades for traps, hiring, gold and skills.' },
   { id: 'contracts', name: 'Hiring Contracts', rule: { kind: 'cleared', dungeon: 3 }, where: 'hire',
     line: 'Gems sign a Legendary monster, with a new type guaranteed before long.' },
+  // v0.10 battle controls (docs/40): a stance per post, set in Manage or at the start of a fight.
+  { id: 'stances', name: 'Battle stances', rule: { kind: 'cleared', dungeon: 3 }, where: 'home',
+    line: 'Every post gets a stance: hold the line, go all-out, protect the boss or focus the healer. Set it in Manage.' },
   { id: 'room_levels', name: 'Room levels', rule: { kind: 'cleared', dungeon: 4 }, where: 'home',
     line: 'Remodelling rooms pays off now: every room level makes the monsters posted there stronger.' },
   // v0.9 WP-12 (docs/38): the Franchise Builder opens with the room-levelling memo.
@@ -172,6 +178,9 @@ export function usedBefore(c: CompanyState, id: FeatureId): boolean {
     case 'case_files': return (c.albumClaimed ?? []).length > 0 || has(c, 'case_files');
     // v0.9 WP-02: a raid already running with Red Tape, or a nudge ever spent (`seen` mark written by the engine).
     case 'red_tape': return c.raid?.redTape !== undefined || has(c, RED_TAPE_USED);
+    // v0.10 battle controls: a raid already running with incidents; any post already given a stance.
+    case 'incidents': return c.raid?.incidents !== undefined;
+    case 'stances': return c.dungeons.some(d => Object.values(d.stances ?? {}).some(st => st !== 'balanced'));
     default: return false;
   }
 }
