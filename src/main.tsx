@@ -4,6 +4,7 @@ import { V04App } from './v04/ui/V04App';
 import { ErrorBoundary } from './v04/ui/ErrorBoundary';
 import { RewardHost } from './v04/ui/reward/RewardReveal'; // v0.8 WP-06
 import { JuiceRoot } from './v04/ui/juice/YourStats'; // v1 juice R-067: the local session counter
+import { listenForInstall, registerServiceWorker } from './v04/ui/platform/pwa'; // v1.0 W8: offline and install
 import './v04/ui/v04.css';
 import './v04/ui/v05.css';
 import './v04/ui/v06.css';
@@ -27,3 +28,5 @@ import './v04/ui/v10-nav.css';
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing application root');
 createRoot(root).render(<StrictMode><ErrorBoundary><V04App /><RewardHost /><JuiceRoot /></ErrorBoundary></StrictMode>);
+// v1.0 W8 (docs/46_PLATFORM.md): the service worker exists only in built output (dist/sw.js), so dev never registers it.
+if (import.meta.env.PROD) { listenForInstall(); void registerServiceWorker(); }

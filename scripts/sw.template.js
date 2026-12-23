@@ -1,0 +1,99 @@
+/*
+ * Dungeon Architect service worker (v1.0 W8, docs/46_PLATFORM.md). Generated at build time by scripts/sw-precache.mjs,
+ * which replaces the manifest placeholder below with this build's file list. Dependency-free on purpose.
+ *
+ * - The app shell (index.html, every JS and CSS chunk, the woff2 fonts, the favicon) is precached on install, into a
+ *   cache named for this build. Navigations are answered with the cached index.html, so the game opens offline and
+ *   always runs one consistent build (its lazy chunks come from the same cache).
+ * - Art (webp and the rest of assets/) is cache-first in one long-lived cache: file names carry content hashes, so a
+ *   cached file is never stale. Art is cached as it is first shown, and the page asks for the rest in the background
+ *   ("warm") once it is idle, unless the browser asks to save data.
+ * - A new build installs alongside and WAITS. The page shows "A new version is ready · Reload"; only that tap sends
+ *   SKIP_WAITING. Nothing here reloads a page by itself.
+ */
+/* global self, caches, fetch, URL, Request, Response */
+const MANIFEST = self.__DA_PRECACHE__ /* replaced at build time */;
+const SHELL = `da-shell-${MANIFEST.version}`;
+const ART = 'da-art-v1';
+const scope = new URL(self.registration.scope);
+const abs = path => new URL(path, scope).href;
+const SHELL_URLS = new Set(MANIFEST.shell.map(abs));
+const ART_URLS = new Set(MANIFEST.art.map(abs));
+const INDEX = abs('index.html');
+
+self.addEventListener('install', event => {
+  // `cache: 'reload'` skips the HTTP cache, so a precache never stores a file the CDN still had from the last build.
+  event.waitUntil(caches.open(SHELL).then(cache => cache.addAll([...SHELL_URLS].map(url => new Request(url, { cache: 'reload' })))));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const name of await caches.keys()) if (name.startsWith('da-shell-') && name !== SHELL) await caches.delete(name);
+    // Drop art that is no longer in the build (renamed or removed files).
+    const art = await caches.open(ART);
+    for (const req of await art.keys()) if (!ART_URLS.has(req.url)) await art.delete(req);
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('message', event => {
+  const type = event.data && event.data.type;
+  if (type === 'SKIP_WAITING') self.skipWaiting();
+  else if (type === 'WARM_ART') event.waitUntil(warmArt());
+  else if (type === 'STATUS' && event.ports && event.ports[0]) event.waitUntil(status().then(s => event.ports[0].postMessage(s)));
+});
+
+async function status() {
+  const art = await caches.open(ART);
+  return { version: MANIFEST.version, artCached: (await art.keys()).length, artTotal: ART_URLS.size };
+}
+
+let warming = null;
+/** Fetch the art not cached yet, a few files at a time, so the whole game plays offline. */
+function warmArt() {
+  const conn = self.navigator && self.navigator.connection;
+  if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return Promise.resolve();
+  if (!warming) warming = (async () => {
+    const art = await caches.open(ART);
+    const have = new Set((await art.keys()).map(r => r.url));
+    const todo = [...ART_URLS].filter(url => !have.has(url));
+    const next = async () => {
+      for (let url = todo.shift(); url; url = todo.shift()) {
+        try { const res = await fetch(url); if (res.ok) await art.put(url, res); } catch { return; } // offline again: stop
+      }
+    };
+    await Promise.all([next(), next(), next(), next()]);
+  })().finally(() => { warming = null; });
+  return warming;
+}
+
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== scope.origin || !url.href.startsWith(scope.href)) return;
+  const key = url.origin + url.pathname; // precache keys carry no query string
+  // The game is one page: opening the scope (or its index.html) gets the cached shell; any other page goes to the network.
+  if (req.mode === 'navigate') { if (url.pathname === scope.pathname || key === INDEX) event.respondWith(fromShell(INDEX, req)); return; }
+  if (SHELL_URLS.has(key)) { event.respondWith(fromShell(key, req)); return; }
+  if (ART_URLS.has(key)) { event.respondWith(artFirst(key, req)); return; }
+  // Anything else on this origin: the network, with whatever cache holds it as the offline fallback.
+  event.respondWith(fetch(req).catch(async () => (await caches.match(key)) || Response.error()));
+});
+
+async function fromShell(key, req) {
+  const cache = await caches.open(SHELL);
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  // Not precached (the install is still running, or the cache was cleared): the network, then any older copy.
+  try { return await fetch(req); } catch { return (await caches.match(key)) || Response.error(); }
+}
+
+async function artFirst(key, req) {
+  const art = await caches.open(ART);
+  const hit = await art.match(key);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res.ok && res.type === 'basic') art.put(key, res.clone()).catch(() => { /* storage full: still shown */ });
+  return res;
+}

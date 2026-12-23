@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { themeText } from '../engine/content05';
 import { dungeonName, managerCost, managerLevelCost, managerMult, partiesToClear } from '../engine/data05';
@@ -29,7 +29,7 @@ import { isInterim } from '../engine/firstSession'; // v0.8 WP-03
 import { InterimOffice } from './InterimSupervisor'; // v0.8 WP-03
 import { FEATURE_UNLOCKS, isEarned, isUnlocked } from '../engine/unlocks'; // v0.8 rollout; v0.9.2 R-051 isEarned
 import { LockedChip } from './Unlocks';
-import { FranchiseEditor } from './FranchiseEditor'; // v0.9 WP-12 Remodel
+import { FranchiseEditor } from './lazyScreens'; // v0.9 WP-12 Remodel (v1.0 W8: its own chunk, loaded when opened)
 import { permitsLeft, synergiesOf } from '../engine/franchise'; // v0.9 WP-12
 import { needMore, nextDungeonReason } from '../engine/whyNot'; // v1.0 W4 R-018
 import { WhyNot } from './guide/Cues';
@@ -111,7 +111,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
       </button>}
     </div>
     <ManageDrawer company={company} act={act} n={d.n} target={manage} onClose={() => setManage(null)} />
-    {remodel && <FranchiseEditor company={company} act={act} n={d.n} onClose={() => setRemodel(false)} />}{/* v0.9 WP-12 */}
+    {remodel && <Suspense fallback={null}><FranchiseEditor company={company} act={act} n={d.n} onClose={() => setRemodel(false)} /></Suspense>}{/* v0.9 WP-12 */}
     <Drawer open={office} onClose={() => setOffice(false)} title={`${dname(company, d.n)} · Supervisor`}>
       {isInterim(d) && <InterimOffice company={company} act={act} d={d} income={income} now={now} />}{/* v0.8 WP-03 */}
       {!d.cleared && !isInterim(d) && <p className="v4-muted">Clear this dungeon ({d.raidsWon}/{total} raids) to hire a supervisor who runs it while you're away: gold, souls and a trickle of gems every hour.</p>}

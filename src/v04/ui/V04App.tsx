@@ -70,6 +70,7 @@ import './gear.css';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
 import { buildLabel } from './buildInfo';
 import { YourStats } from './juice/YourStats'; // v1 juice R-067
+import { DeviceStatus, SaveCode, UpdateToast } from './platform/Platform'; // v1.0 W8 (docs/46_PLATFORM.md)
 
 /** The v0.9 tab names: badges, explainers and the lazy chunks still key on them (rooms.ts maps them to rooms). */
 type Tab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
@@ -264,6 +265,15 @@ export function V04App() {
     setState({ company: restored, error: null });
     setSettingsOpen(false); setRoom('dungeons');
   }
+  /** v1.0 W8: Settings › Save code › Replace my company (confirmed in the panel; the current save is backed up first). */
+  function importCompany(imported: CompanyState) {
+    saver.current?.flush();
+    try { const raw = window.localStorage.getItem(V04_SAVE_KEY); if (raw) writeBackup(window.localStorage, raw); } catch { /* best effort */ }
+    saveBlocked.current = false;
+    setState({ company: imported, error: null });
+    setSettingsOpen(false); setRoom('dungeons');
+    setToast('Save code imported. Welcome back!');
+  }
   // v0.9.2 Team A: the other-tab sheet covers the whole app (fixed, at the root); the failed-save banner sits in the content.
   const tabLock = tabMode === 'elsewhere' && <TabLockSheet onUseHere={() => { play('tap'); if (lock.current) lock.current.steal(); else takeOver(); }} />;
   const saveFailed = saveError && !saveBlocked.current && tabMode === 'live' && <SaveFailedBanner error={saveError} onFreeSpace={freeSpace} />;
@@ -423,6 +433,7 @@ export function V04App() {
     <Drawer open={shellSheet === 'everything'} onClose={() => setShellSheet(null)} title="Everything, A to Z"><EverythingIndex company={company} onGo={t => { setShellSheet(null); go(t); }} /></Drawer>
     <HandbookDrawer open={shellSheet === 'handbook'} onClose={() => setShellSheet(null)} onReplayOrientation={() => { act(requestOrientation); setShellSheet(null); }} />
     {toast && <div className="v4-toast" role="status">{toast}</div>}
+    <UpdateToast onBeforeReload={() => saver.current?.flush()} />{/* v1.0 W8: never in raid mode; only the player's tap reloads */}
     {away /* v0.8 WP-05 */}
     {unlockMemo /* v0.8 rollout */}
     <SpotlightHost />{/* v1.0 W4 R-050: tap-here tours (memos' Show me, the next-step helper) */}
@@ -442,6 +453,8 @@ export function V04App() {
         <label className="v4-toggle"><input type="checkbox" checked={showAllFeatures(company)} onChange={e => { const on = e.target.checked; act(c => setShowAllFeatures(c, on)); }} /> Show all features</label>
         <p className="v4-muted small v8u-setting-note">Departments normally open as your company grows. This shows them all now.</p>
         <p className="v4-muted v6-build-stamp">Dungeon Architect {buildLabel()}<br /><small>Compare this with the latest release Claude announces to know you are up to date.</small></p>
+        <SaveCode company={company} canExport={!loadError} onImport={importCompany} />{/* v1.0 W8: export / import */}
+        <DeviceStatus />{/* v1.0 W8: saves protected, offline, install */}
         <BackupRestore storage={window.localStorage} onRestore={restoreBackup} />{/* v0.9.2 R-004 */}
         <YourStats />{/* v1 juice R-067: private local play counters */}
         <button type="button" className="v4-secondary danger" onClick={resetCompany}>Start a new company</button>
@@ -456,8 +469,8 @@ function SettingsSheet({ onClose, children }: { onClose: () => void; children: R
   const sheet = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   useDialogFocus(true, sheet, title);
-  return <div className="v4-sheet-backdrop" onClick={onClose}>
-    <div className="v4-sheet" role="dialog" aria-modal="true" aria-label="Settings" ref={sheet} onClick={e => e.stopPropagation()}>
+  return <div className="v4-sheet-backdrop v1p-settings-backdrop" onClick={onClose}>
+    <div className="v4-sheet v1p-settings" role="dialog" aria-modal="true" aria-label="Settings" ref={sheet} onClick={e => e.stopPropagation()}>
       <h2 ref={title} tabIndex={-1} className="v10-dialog-title">Settings</h2>
       {children}
     </div>

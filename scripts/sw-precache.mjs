@@ -1,0 +1,57 @@
+// v1.0 W8 (docs/46_PLATFORM.md): writes dist/sw.js after `vite build`, from scripts/sw.template.js and the built files.
+// No dependency: a ~60-line Vite plugin instead of Workbox. Pure helpers are exported for tests (tests/v1-platform.test.ts).
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+/** Files the shell never needs offline: source maps, the 512 px install icons (the OS fetches those itself) and woff (every browser that runs the game takes woff2). */
+const SKIP = [/\.map$/, /^icons\/(icon|maskable)-512\.png$/, /\.woff$/, /^sw\.js$/];
+/** The app shell, precached on install: the page, every chunk and stylesheet, fonts, the manifest and the small icons. */
+const SHELL = [/^index\.html$/, /\.(js|css|woff2)$/, /^manifest\.webmanifest$/, /^favicon\.png$/, /^apple-touch-icon\.png$/, /^icons\/icon-192\.png$/];
+
+/**
+ * Split the built files (paths relative to dist, forward slashes) into the precached shell and the art cached on use.
+ * `version` changes whenever any shell file's bytes change, so each deploy installs a new service worker.
+ */
+export function precacheManifest(files, readBytes) {
+  const list = files.filter(f => !SKIP.some(re => re.test(f))).sort();
+  const shell = list.filter(f => SHELL.some(re => re.test(f)));
+  const art = list.filter(f => !shell.includes(f));
+  const hash = createHash('sha256');
+  for (const f of shell) { hash.update(f); hash.update('\0'); hash.update(readBytes(f)); }
+  return { version: hash.digest('hex').slice(0, 12), shell, art };
+}
+
+const PLACEHOLDER = 'self.__DA_PRECACHE__ /* replaced at build time */';
+/** The service worker source for a manifest. */
+export function renderServiceWorker(template, manifest) {
+  if (!template.includes(PLACEHOLDER)) throw new Error('sw.template.js lost its manifest placeholder');
+  return template.replace(PLACEHOLDER, JSON.stringify(manifest));
+}
+
+function walk(dir, root = dir) {
+  return readdirSync(dir).flatMap(name => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? walk(path, root) : [relative(root, path).split(sep).join('/')];
+  });
+}
+
+/** Vite plugin: after the bundle and public/ are written, add sw.js to the output directory. */
+export function serviceWorkerPlugin() {
+  let outDir = 'dist';
+  let skip = false;
+  return {
+    name: 'da-service-worker',
+    apply: 'build',
+    configResolved(config) { outDir = config.build.outDir; skip = !!config.build.ssr || config.mode === 'test'; },
+    closeBundle() {
+      if (skip) return;
+      const files = walk(outDir);
+      const manifest = precacheManifest(files, f => readFileSync(join(outDir, f)));
+      const template = readFileSync(fileURLToPath(new URL('./sw.template.js', import.meta.url)), 'utf8');
+      writeFileSync(join(outDir, 'sw.js'), renderServiceWorker(template, manifest));
+      console.log(`[sw] ${manifest.shell.length} shell files precached, ${manifest.art.length} art files cached on use (version ${manifest.version})`);
+    },
+  };
+}
