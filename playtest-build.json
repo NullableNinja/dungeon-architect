@@ -1,12 +1,12 @@
 {
-  "version": "0.8.0",
-  "milestone": "v0.8: While-you-were-away sheet and goals, reward reveal, threat and Get Stronger advice, QoL (relocate team, auto-continue staffing), paper restyle, animated board events, first-session flow, tiered feature rollout, board legibility (rings, glyphs, long-press cards, legend), board bites (Burn-out campfires, Winded, ambush), performance pass, exploit fixes (doc 34), merger fee base 150 and Exit Interview vouchers (doc 36), plus the v0.7.2 features",
+  "version": "0.9.0",
+  "milestone": "v0.9: the infernal company scrapbook (cream singed pages on a basalt-and-lava desk, blueprint raid board, wax seals, Infernal Board stationery), Remodel / Franchise Builder, Red Tape dice nudges, Fine-Tuning on the Strategy Board, Leave loses carried loot, Hoard cap by progress, Case Files binder art, Auto-continue pauses after a manual Leave",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "b8c772d7bd0a6685f27a776309a46f36614fdc7d",
-  "sourceTree": "f4b3a8aa513a3483b647a085b909b8907e0bb86e",
-  "automatedTests": { "passed": 1122, "total": 1122, "skipped": 17, "phoneSmoke": "40/40" },
-  "contentSource": "ChatGPT/Codex PRs #7–#35",
+  "sourceCommit": "726f1d7811ed197eac76c848d9c9e3cf85d039e3",
+  "sourceTree": "e7666441def971f49196697b0055744a8317d15f",
+  "automatedTests": { "passed": 1261, "total": 1261, "skipped": 17, "phoneSmoke": "40/40" },
+  "contentSource": "ChatGPT/Codex PRs #7–#36",
   "productionRelease": false,
-  "previousDeployment": "3ffa1d0"
+  "previousDeployment": "73e5584"
 }
