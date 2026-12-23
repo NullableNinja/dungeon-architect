@@ -1,0 +1,38 @@
+import { button, expect, readCompany } from './session.mjs';
+
+export function firstOffer(page, stage) {
+  switch (stage) {
+    case 'fork': return page.getByRole('group', { name: 'Choose a corridor' }).getByRole('button').first();
+    case 'pick': return page.locator('.v5-sheet').filter({ has: page.getByRole('heading', { name: /^card shrine/i }) }).getByRole('button').first();
+    case 'memo': return page.locator('.v5-memo').getByRole('button').first();
+    case 'build': return page.getByRole('dialog', { name: /^build site/i }).getByRole('radio').first();
+    case 'battle': return button(page, /^skip\s*›?$/i);
+    case 'roll': return button(page, /^roll the die$/i);
+    default: throw new Error(`Unsupported raid stage: ${stage}`);
+  }
+}
+
+function raidProgress(company) {
+  const raid = company?.raid;
+  return raid ? [raid.stage, raid.turn, raid.pos, raid.log.length, raid.fork?.at].join('/') : 'outcome';
+}
+
+export async function advanceRaid(page, company, action) {
+  const stage = company.raid.stage;
+  const before = raidProgress(company);
+  const progressed = async () => raidProgress(await readCompany(page)) !== before;
+  if (stage === 'battle') {
+    // The battle can finish during a screenshot or between locating Skip and the tap.
+    await expect.poll(async () => await action.isVisible() || await progressed()).toBe(true);
+    if (await progressed()) return;
+    try {
+      await action.tap({ timeout: 2_500 });
+    } catch (error) {
+      if (!await progressed()) throw error;
+    }
+  } else {
+    await action.tap();
+  }
+  if (stage === 'build') await button(page, /^sign off on this job$/i).tap();
+  await expect.poll(progressed, { message: `after ${stage} action` }).toBe(true);
+}
