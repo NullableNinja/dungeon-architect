@@ -176,6 +176,42 @@
       "columns": 1,
       "rows": 1,
       "transparent": false
+    },
+    {
+      "id": "stamp_favoured",
+      "file": "stamps/favoured.webp",
+      "width": 1024,
+      "height": 512,
+      "cellWidth": 1024,
+      "cellHeight": 512,
+      "columns": 1,
+      "rows": 1,
+      "transparent": true,
+      "batch": 2
+    },
+    {
+      "id": "stamp_even",
+      "file": "stamps/even.webp",
+      "width": 1024,
+      "height": 512,
+      "cellWidth": 1024,
+      "cellHeight": 512,
+      "columns": 1,
+      "rows": 1,
+      "transparent": true,
+      "batch": 2
+    },
+    {
+      "id": "stamp_risky",
+      "file": "stamps/risky.webp",
+      "width": 1024,
+      "height": 512,
+      "cellWidth": 1024,
+      "cellHeight": 512,
+      "columns": 1,
+      "rows": 1,
+      "transparent": true,
+      "batch": 2
     }
   ],
   "entries": [
@@ -778,6 +814,36 @@
       "width": 256,
       "height": 256,
       "kind": "texture"
+    },
+    {
+      "id": "favoured",
+      "sheetId": "stamp_favoured",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 512,
+      "kind": "stamp"
+    },
+    {
+      "id": "even",
+      "sheetId": "stamp_even",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 512,
+      "kind": "stamp"
+    },
+    {
+      "id": "risky",
+      "sheetId": "stamp_risky",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 512,
+      "kind": "stamp"
     }
   ],
   "extras": [

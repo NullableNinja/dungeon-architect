@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the v0.6 UI source asset contract and handbook text; requires Pillow."""
+"""Validate the cumulative UI source asset contract and handbook text; requires Pillow."""
 from pathlib import Path
 import json
 from collections import Counter
@@ -15,13 +15,50 @@ atlas_ids={
     'icons_resources': ('stat','bones gems bone_pile gem_cluster'.split()),
 }
 stamps='approved written_off certified filed confidential past_due promoted void'.split()
+threat_inks = {
+    'favoured': (31, 143, 102),
+    'even': (168, 116, 26),
+    'risky': (179, 18, 46),
+}
 textures='paper_aged paper_ledger panel_ink brass_foil'.split()
 expected={**{k:(kind,ids,k+'.webp',(1024,1024),(256,256),True) for k,(kind,ids) in atlas_ids.items()},
-          **{'stamp_'+x:('stamp',[x],f'stamps/{x}.webp',(1024,512),(1024,512),True) for x in stamps},
+          **{'stamp_'+x:('stamp',[x],f'stamps/{x}.webp',(1024,512),(1024,512),True) for x in [*stamps, *threat_inks]},
           **{'texture_'+x:('texture',[x],f'textures/{x}.webp',((256,256) if x=='brass_foil' else (512,512)),((256,256) if x=='brass_foil' else (512,512)),False) for x in textures}}
 sheets={s['id']:s for s in manifest['sheets']}
 assert len(sheets)==len(manifest['sheets']) and set(sheets)==set(expected)
 assert len({(e['kind'],e['id']) for e in manifest['entries']})==len(manifest['entries']), 'IDs must be unique within kind'
+
+
+def alpha_ramp_width(samples):
+    start = next((i for i, alpha in enumerate(samples) if alpha > 40), None)
+    solid = next((i for i, alpha in enumerate(samples) if alpha > 200), None)
+    if start is not None and solid is not None:
+        return solid - start
+    return None
+
+
+def validate_threat_stamp(stamp_id, sheet, image):
+    file = sheet['file']
+    assert sheet['batch'] == 2, (file, 'threat stamps are UI kit batch 2')
+    assert (root / file).stat().st_size <= 350_000, (file, 'stamp exceeds 350 KB')
+    width, height = image.size
+    alpha = image.getchannel('A')
+    box = alpha.getbbox()
+    assert box and min(box[0], box[1], width-box[2], height-box[3]) >= width * .04, (file, 'need 4% clear margin')
+    pixels = image.tobytes()
+    visible = {(r, g, b) for r, g, b, a in zip(pixels[::4], pixels[1::4], pixels[2::4], pixels[3::4]) if a > 40}
+    assert visible == {threat_inks[stamp_id]}, (file, 'one ink only, including the silhouette edge')
+    samples = [alpha.crop((0, y, width, y+1)).tobytes() for y in range(box[1], box[3], 8)]
+    samples.extend(alpha.crop((x, 0, x+1, height)).tobytes() for x in range(box[0], box[2], 8))
+    ramps = [ramp for line in samples for sample in (line, line[::-1])
+             if (ramp := alpha_ramp_width(sample)) is not None]
+    assert ramps, (file, 'empty stamp edge')
+    if sum(ramp <= 4 for ramp in ramps) / len(ramps) < .9:
+        print(f'WARN: {file} has soft ink on more than 10% of sampled silhouette edges')
+    return alpha.tobytes()
+
+
+threat_silhouettes = set()
 for sid,(kind,ids,file,size,cell,transparent) in expected.items():
     s=sheets[sid]
     assert s['file']==file and (s['width'],s['height'])==size and (s['cellWidth'],s['cellHeight'])==cell and s['transparent']==transparent
@@ -50,6 +87,10 @@ for sid,(kind,ids,file,size,cell,transparent) in expected.items():
         lr=ImageStat.Stat(ImageChops.difference(im.crop((0,0,1,im.height)),im.crop((im.width-1,0,im.width,im.height)))).mean
         tb=ImageStat.Stat(ImageChops.difference(im.crop((0,0,im.width,1)),im.crop((0,im.height-1,im.width,im.height)))).mean
         assert max(lr+tb)<8,(file,lr,tb)
+    if kind == 'stamp' and ids[0] in threat_inks:
+        silhouette = validate_threat_stamp(ids[0], s, im)
+        assert silhouette not in threat_silhouettes, (file, 'duplicate threat stamp')
+        threat_silhouettes.add(silhouette)
 assert set(e['sheetId'] for e in manifest['entries'])==set(expected)
 extras={e['id']:e for e in manifest['extras']}
 ids={f'{x}_{y}' for x in ['supply','rare','legendary'] for y in ['closed','open']}|{'forge'}

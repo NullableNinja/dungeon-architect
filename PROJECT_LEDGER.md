@@ -1418,3 +1418,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Version 0.7.0: Directors, Item Audits, Case Files, Daily Briefing, Strategy Board, 32 monster types with ranks and promotion, careers, contracts, Investor Buyout, Expansion Divisions, the economy package and Temp Agency, Codex art stack sources, exploit fixes.
 - Evidence: Ledger guard. [Work log](worklogs/claude/20261223-claude-v070-version-001.md).
 - Next: Clean build and test; publish on Tommy's approval.
+
+<!-- change: 20261223-codex-paper-material-batch1-001 -->
+### 20261223-codex-paper-material-batch1-001 — Paper Material Batch 1 source delivery
+- Date: 2026-12-23 UTC. Codex and three production agents. Queue item 1, `codex/paper-material-batch-1`, from Claude’s `c259332`.
+- Reference sheet, 16 emblems, 16 ornaments, 3 threat stamps, 24 monster looks across twelve types, 24 appended monster profiles and 64 room names. Eight source WebPs total 1,759,846 bytes. [Paper kit](art-source/paper-kit/README.md) · [Stamps](art-source/ui-kit/README.md) · [Roster](art-source/roster-library/README.md).
+- Evidence: Paper kit PASS (1 reference, 16 emblems, 16 ornaments). Roster PASS (2 atlases, 24 looks, 48 unique frames, all batch text). UI kit PASS (19 sheets, 63 entries, 7 extras, 11 stamps). Targeted Vitest PASS 62, full suite PASS 716 with 2 skipped, typecheck PASS, processor tests PASS 2. Real roster produced 24 strips with zero anomalies in scratch. [Work log](worklogs/codex/20261223-codex-paper-material-batch1-001.md).
+- Claude owns runtime placement and room-name loading. Batch 2 opens after this batch merges.
