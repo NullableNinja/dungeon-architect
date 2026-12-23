@@ -88,6 +88,50 @@ it with two or three friends using the PNGs.
 One sentence for the art direction: *the monster company's scrapbook, where the boss keeps the blueprints, the memos and the
 polaroids of employees of the month.*
 
+## Follow-up: the game is about *demons* (Tommy's challenge)
+
+Tommy asked why every framing read the same when the game is about a company of demons. Two answers:
+
+1. **The first test could not separate the framings.** Every mockup used the same words and art (company name, rank,
+   stamps, "Incident report"), and reviewers read the words, not the paper. It showed that the paper style does not change
+   comprehension; it could not show which style fits.
+2. **No reviewer said "demons".** All said "monsters". The mockups showed goblins, slimes, a skeleton and a spider, and the
+   boss polaroid was a goblin shaman. Dropping the dark skin had also dropped everything infernal. This is a gap in every
+   framing, so the fix is a layer on top of whichever theme wins, not a different theme.
+
+**Infernal pass** (on the recommended blend; [row-infernal.png](theme-case-study/row-infernal.png)):
+- singed page corners and scorched edges;
+- ember-orange accents and flame-flecked tape;
+- a horned red wax seal (the rank pin's horns) pressed on the boss photo;
+- an archdemon VP as "the VP (you)";
+- imps, a succubus and a hellhound on staff;
+- "a subsidiary of the Infernal Board", "fiscal day 66";
+- boss gates glow on the blueprint.
+
+**Infernal desk** ([row-infernal-desk.png](theme-case-study/row-infernal-desk.png)): the same, with the scrapbook resting on
+basalt with lava light underneath. The pages stay cream, so the mood stays warm rather than the rejected crimson-on-black.
+
+**Second blind check** (sharper questions: what creatures, what setting, whose side):
+
+| | Creatures | Setting | Side |
+|---|---|---|---|
+| Blend, no infernal layer | "monsters or demons... a couple of small humanoids I can't identify" | "a fantasy dungeon world run like an office" | villains |
+| Blend + infernal pass | "imps and small horned demons in office clothes", "you're a demon VP" | "a fantasy underworld run as a corporation... under the Infernal Board" | villains |
+
+Both reviewers still said the paper and blueprint read "office first, underworld second" and asked for an infernal backdrop
+and larger demons, which is what the infernal desk adds.
+
+**Updated recommendation:**
+- **Theme:** the blend (company scrapbook, blueprint raid board, office props as content) plus the infernal layer.
+- **Desk:** the basalt-and-lava desk as the default backdrop.
+- **Roster:** demons (imps, succubi, archdemons, hellhounds) get the most visible slots: the boss photo, the frontier crew
+  and the MVP. Goblins and slimes stay as staff.
+- **Art for the ChatGPT queue after Tommy's pick:**
+  - singed-edge paper surfaces;
+  - a wax-seal set with horned emblems;
+  - infernal stationery (letterhead, Infernal Board crest);
+  - a basalt desk texture.
+
 ## What happens next (v0.9)
 
 1. Tommy picks A, B, C or the recommended blend.

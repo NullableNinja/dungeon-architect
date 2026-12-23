@@ -1696,3 +1696,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Same three screens (Home, Raid board, Incident Report) with the real game art, re-dressed in three paper framings plus the recommended blend; blind first-impression proxy (three fresh reviewers, one framing each); scorecard; recommendation: Scrapbook frame, blueprint raid board, office props as content. Target v0.9.
 - Evidence: Mockups rendered at 390×844 with zero load errors; blind check: all three framings read 'monster company, you are the boss', 4/5 each. [Work log](worklogs/claude/20261223-claude-theme-case-study-001.md).
 - Next: Tommy picks a framing; v0.9 token sheet and re-skin.
+
+<!-- change: 20261223-claude-theme-case-study-002 -->
+### 20261223-claude-theme-case-study-002 — docs: theme case study — infernal pass and infernal desk (the company is demons)
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy noted the game is about a company of demons. The first blind check could not separate the framings (same copy) and no reviewer said 'demons'. Added an infernal layer (singed paper, ember accents, horned wax seal, archdemon VP, demon staff) and a basalt-and-lava desk variant; second blind check with sharper questions now reads 'imps and horned demons... a fantasy underworld run as a corporation... you're a demon VP'.
+- Evidence: Mockups render with zero load errors; second blind check recorded in doc 37. [Work log](worklogs/claude/20261223-claude-theme-case-study-002.md).
+- Next: Tommy picks; v0.9 token sheet; art requests for singed paper, wax seals, infernal stationery.
