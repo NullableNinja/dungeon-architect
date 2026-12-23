@@ -1635,3 +1635,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Added a self-contained Chromium smoke package for 390×844 and 360×640 touch viewports. It completes a fresh raid, visits each Main tab and the available named drawers, and runs the same navigation against every present C2 save. It captures PNGs and reports small touch targets.
 - Evidence: `npm test` on `e36457f` passed 797 and skipped two. Typecheck and Vite Preview build passed. The `708c221` Playwright run covered both fresh sessions and all 18 C2 saves at both sizes, with 38 initial passes and two saved-fork overlay failures. After correcting the test’s explainer sequence, the six affected reruns passed. The art-wired `ec5033b` browser run passed six focused checks across fresh tabs, saved forks and the Postal raid. [Work log](worklogs/codex/20261223-codex-e2e-smoke-001.md).
 - Claude owns startup vibration sequencing and the named-room UI. The smoke models a device without vibration support, records the current numbered Crew posting addresses, and checks the rest of the visible text.
+
+<!-- change: 20261223-claude-favicon-001 -->
+### 20261223-claude-favicon-001 — fix: add a favicon so real browsers stop logging a 404 (phone smoke tests green)
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- PR #34's phone smoke tests failed only because full Chromium requests /favicon.ico and the game had none (the headless shell used earlier never asks). Added public/favicon.png and apple-touch-icon.png cut from the ui-kit gate icon, linked from index.html. Doc 33 PRs #27, #29, #28, #31, #30, #32, #34 merged in order (golden saves before the smoke tests), each with ledger reconciliation by change ID.
+- Evidence: Phone smoke tests (tests/e2e, @playwright/test 1.66.1 run against the pre-installed Chromium): 40/40 at 390×844 and 360×640 including all 18 golden saves; full vitest suite 884 passed; attrition probe runs (targeted seed); tools/sim tsc clean; content gate green. [Work log](worklogs/claude/20261223-claude-favicon-001.md).
+- Next: Mark doc 33 items merged in the queue.
