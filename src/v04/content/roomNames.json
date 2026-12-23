@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "themes": {
+    "basement": [
+      "The Copy Room", "Lost & Found", "Boiler Annex", "Spare Chair Store",
+      "The Coat Cupboard", "Cellar Reception", "The Sample Rack", "Unclaimed Desks"
+    ],
+    "crypt": [
+      "Cold Case Storage", "Obituary Desk", "The Wakes Office", "Last Rites Archive",
+      "Urn Registry", "Headstone Records", "The Night Chapel", "Next of Kin Desk"
+    ],
+    "vault": [
+      "Petty Cash Annex", "Coin Counting Room", "The Safe Deposit", "Bond Registry",
+      "Collateral Cage", "Unclaimed Interest", "The Receipt Vault", "Treasury Audit Bay"
+    ],
+    "sewer": [
+      "The Sump Office", "Backflow Control", "The Lost Glove Rack", "Runoff Records",
+      "Valve Inspection", "Sludge Intake", "Condensation Desk", "Spare Gasket Store"
+    ],
+    "foundry": [
+      "The Punch Clock", "Mold Dispatch", "Refractory Stores", "Quality Casting",
+      "The Scrap Counter", "Cooling Bay", "Furnace Inspection", "Shift Tools Office"
+    ],
+    "tower": [
+      "Spell Licensing", "The Quill Cage", "Rune Proofing", "Summons Dispatch",
+      "Vellum Testing", "Correspondence Loft", "The Quiet Observatory", "Chalk Procurement"
+    ],
+    "postal": [
+      "The Postage Desk", "Parcel Inspection", "Returned Freight", "Stamp Stockroom",
+      "The Forwarding Room", "Undelivered Pouches", "Registered Dispatch", "The Sack Repair Shop"
+    ],
+    "kitchen": [
+      "The Staff Canteen", "Docket Rail", "Pantry Audit", "Dish Return",
+      "The Spice Cage", "Prep Counter", "Copper Pan Store", "The Tasting Hatch"
+    ]
+  }
+}
