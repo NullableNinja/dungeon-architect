@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { newCompany, type CompanyState } from '../engine/company';
+import { newPlayerCompany } from '../engine/newPlayer'; // v0.8 WP-03
+import { stampInterim } from '../engine/firstSession'; // v0.8 WP-03
 import { CONTENT, rankTitle } from '../engine/content';
 import { UNLOCKS } from '../engine/data';
 import { abbreviate } from '../engine/format';
@@ -72,8 +74,8 @@ function initial(): { company: CompanyState; error: string | null } {
   if (typeof window === 'undefined') return { company: newCompany('ssr'), error: null };
   const loaded = loadSave(window.localStorage);
   if (loaded.status === 'ok') return { company: loaded.company, error: null };
-  if (loaded.status === 'error') return { company: newCompany(freshSeed()), error: loaded.message };
-  return { company: newCompany(freshSeed()), error: null };
+  if (loaded.status === 'error') return { company: newPlayerCompany(freshSeed()), error: loaded.message }; // v0.8 WP-03
+  return { company: newPlayerCompany(freshSeed()), error: null }; // v0.8 WP-03
 }
 
 export function V04App() {
@@ -102,7 +104,7 @@ export function V04App() {
   const act: Act = useCallback((fn, sfx) => {
     setState(current => {
       try {
-        const next = fn(current.company);
+        const next = stampInterim(fn(current.company), Date.now()); // v0.8 WP-03: the Interim Supervisor clocks in
         if (next.rank > current.company.rank) window.setTimeout(() => setCeremony(next.rank), 0);
         const grown = next.monsters.filter(m => (current.company.monsters.find(x => x.uid === m.uid)?.level ?? m.level) < m.level);
         const levelled = grown.length > 0;
@@ -122,7 +124,7 @@ export function V04App() {
     if (!window.confirm('Start a brand-new company? Your current progress on this device will be replaced.')) return;
     try { const raw = window.localStorage.getItem(V04_SAVE_KEY); if (raw) window.localStorage.setItem(`${V04_SAVE_KEY}:backup`, raw); } catch { /* best effort */ }
     saveBlocked.current = false;
-    setState({ company: newCompany(freshSeed()), error: null });
+    setState({ company: newPlayerCompany(freshSeed()), error: null }); // v0.8 WP-03
     setSettingsOpen(false); setTab('home');
   }
 

@@ -17,6 +17,7 @@ import { RaidView, type Autopilot } from './RaidView';
 import { Ledger, Sheet, Stamp } from './paper';
 import { directorName } from '../engine/directors';
 import { Coach } from './help/Coach';
+import { CalmContext } from './help/calm'; // v0.8 WP-04
 import { HomeScreen } from './HomeScreen';
 import { StaffCameo } from './StaffCameo';
 
@@ -26,9 +27,14 @@ const name = (d: DungeonState) => dungeonName(d.n, themeText(d.theme).name);
 
 export function DungeonsScreen({ company, act, speed, onSpeed, autopilot = 'off', onAutopilot = () => {}, showRaid = true, onRaidOpen = () => {} }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void; autopilot?: Autopilot; onAutopilot?: (a: Autopilot) => void; showRaid?: boolean; onRaidOpen?: (open: boolean) => void }) {
   const [focus, setFocus] = useState<number | undefined>(undefined);
+  // v0.8 WP-04: explainers know the autopilot and whether a raid is on screen (calm moments only).
+  const calm = { autopilot, raidOnScreen: !!(company.raid && showRaid) || !!company.lastOutcome };
+  return <CalmContext.Provider value={calm}>{dungeonsBody()}</CalmContext.Provider>;
+  function dungeonsBody() {
   if (company.raid && showRaid) return <RaidView company={company} act={act} speed={speed} onSpeed={onSpeed} autopilot={autopilot} onAutopilot={onAutopilot} onHQ={() => onRaidOpen(false)} />;
   if (company.lastOutcome) return <Outcome company={company} act={act} autopilot={autopilot} onAutopilot={onAutopilot} openStations={n => { act(dismissOutcome); setFocus(n); }} />;
   return <HomeScreen company={company} act={act} focus={focus} onFocus={setFocus} />;
+  } // end v0.8 WP-04
 }
 
 function useNow(ms = 5000) {

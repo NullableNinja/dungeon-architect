@@ -21,6 +21,7 @@ import { fileCard, fileDowned, specialCaseFor } from './album';
 import { bump } from './lifetime';
 import { careerEffects, dungeonCareerSum, effectSum, trapBonusPct } from './careers';
 import { RARITY_IDS } from './types';
+import { afterFirstSessionRaid } from './firstSession'; // v0.8 WP-03
 // v0.7b divisions
 import { SKIP_TEXT, activeDivision, divisionBattleMods, divisionLanding, divisionParty, divisionRaidFields, heatTick, isDivisionTile, newDivisionDungeon, parcelGems, type BranchId, type SkipTile } from './divisions';
 
@@ -507,6 +508,7 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   const raidsWon = d.raidsWon + (won ? 1 : 0);
   const clearsNow = won && !d.cleared && raidsWon >= total;
   next = replaceDungeon(next, { ...d, raidsWon, raidsLost: d.raidsLost + (won ? 0 : 1), cleared: d.cleared || clearsNow });
+  if (d.firstSession) next = afterFirstSessionRaid(next, n, won); // v0.8 WP-03: the first win hires the Interim Supervisor
   // v0.6 gems (design §17.1): the first clear of dungeon n and every champion raid won.
   const parcels = parcelGems(r); // v0.7b divisions: stolen parcels pay whatever the outcome
   const gems = (clearsNow ? firstClearGems(n) : 0) + (won && r.info.champion ? GEMS.champion : 0) + parcels;

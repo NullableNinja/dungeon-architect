@@ -28,7 +28,8 @@ export const V07_EXPLAINER_IDS = ['strategy_board', 'case_files', 'daily_briefin
 export const V07_GLOSSARY_TERMS = ['Shares', 'Mastery', 'Tenure', 'Director', 'Career grade', 'Renewal star', 'Promotion (monster)', 'Contract', 'Pity', 'Briefing streak', 'Talent'] as const;
 
 export const PAGE_IDS = ['raids', 'forks', 'alarm', 'stations', 'traps', 'cards', 'loot', 'managers', 'promotion', 'blacksmith', 'autopilot', 'tavern', 'crew', 'forge', 'treasury', ...V07_PAGE_IDS] as const;
-export const COACH_IDS = ['intro', 'stations', 'roll', 'tiles', 'alarm', 'fork', 'outcome'] as const;
+// v0.8 WP-04: the 7 coach marks became 4 one-line chips that advance on the action (was intro, stations, roll, tiles, alarm, fork, outcome).
+export const COACH_IDS = ['roll', 'fork', 'battle', 'report'] as const;
 export const EXPLAINER_IDS = ['forks', 'cards', 'blacksmith', 'managers', 'soul_tuning', 'treasury', ...V07_EXPLAINER_IDS] as const;
 export const GLOSSARY_TERMS = ['Overtime', 'Shatter', 'Ticket Booth', 'Loot sack', 'Fortify', 'Replay', 'Boss alarm', 'Station', 'Evolve', 'Theft', 'Bones', 'Gems', 'Supervisor', ...V07_GLOSSARY_TERMS] as const;
 export type PageId = typeof PAGE_IDS[number];
@@ -137,21 +138,19 @@ const PH_PAGES_V07: HandbookPage[] = [
 ];
 PH_PAGES.push(...PH_PAGES_V07);
 
+// v0.8 WP-04: one line each (the chip sits above the control it names).
 const PH_COACH: Record<CoachId, string> = {
-  intro: 'This Incident Report is today’s raiding party. Your job: they leave poorer, or not at all.',
-  stations: 'Your monsters guard the rooms on this floor plan. Tap a room to see who is on shift.',
-  roll: 'Tap Roll. The party walks that many tiles, and whatever they land on happens to them.',
-  tiles: 'Traps hurt them, campfires heal them, staffed rooms start fights. The board does the paperwork.',
-  alarm: 'The boss alarm counts turns. When it rings, the party is dragged to your next boss.',
-  fork: 'A fork. Tap a corridor to herd them toward traps and staffed rooms, away from the campfire.',
-  outcome: 'Raid filed. Downed heroes paid in gear and souls; winners take a cut. Same time next raid.',
+  roll: 'Tap Roll. Whatever tile they land on happens to them.',
+  fork: 'A fork! Herd them onto your trap or staffed room.',
+  battle: 'Your crew fights on its own. Downed heroes pay out.',
+  report: 'Raid filed. Win raids to clear the dungeon.',
 };
 
 const PH_EXPLAINERS: Record<ExplainerId, ExplainerText> = {
   forks: { title: 'Forks: You Choose',
-    body: 'The party stopped at a fork. Tap a corridor and they walk the rest of their roll that way. Steer them into traps and staffed rooms. Auto-path can do this for you, minus the satisfaction.' },
+    body: 'When the party stops at a fork, tap a corridor and they walk the rest of their roll that way. Steer them into traps and staffed rooms. Auto-path can do this for you, minus the satisfaction.' },
   cards: { title: 'Card Shrine',
-    body: 'Pick one of three: a perk for your whole crew or a skill your monsters cast in fights. Picking a skill again levels it; level 5 evolves it. All of it resets when the raid ends.' },
+    body: 'Card shrines and boss wins offer three picks: a perk for your whole crew or a skill your monsters cast in fights. Picking a skill again levels it; level 5 evolves it. All of it resets when the raid ends.' },
   blacksmith: { title: 'The Blacksmith Is Open',
     body: 'Rank 3 opens the Blacksmith on the Gear tab: upgrade gear with bones and gold, merge three copies into a rarer one, reforge bonus stats, salvage spares. Auto-merge does the tedious part.' },
   managers: { title: 'Dungeon Cleared',
@@ -277,6 +276,9 @@ export const EXPLAINERS: Record<ExplainerId, ExplainerText> = loaded.explainers;
 export const GLOSSARY: Record<GlossaryTerm, string> = loaded.glossary;
 /** Problems found in handbook.json (rejected entries fall back to the placeholders); empty when it is absent or clean. */
 export const HANDBOOK_SOURCE = { rejected: loaded.problems };
+/** v0.8 WP-04: the forks explainer while an autopilot is on ("you choose" was wrong under Auto-path). */
+export const FORKS_AUTO: ExplainerText = { title: 'Forks: Auto-path Chooses',
+  body: 'Some corridors split. Auto-path chooses for you, herding the party toward traps and staffed rooms. Turn autopilot off and you choose: tap a corridor and they walk the rest of their roll that way.' };
 
 export const handbookPage = (id: PageId): HandbookPage => HANDBOOK.find(p => p.id === id) ?? PH_PAGES.find(p => p.id === id)!;
 /** Glossary line for a term, case-insensitive; undefined for unknown terms. */
