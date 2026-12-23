@@ -93,9 +93,10 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 ### W8 — Platform (C10, C11, C2)
 | Item | Source | Status |
 |---|---|---|
-| PWA: manifest, icons, service worker, offline play, install prompt; validate persistence | CLAUDE.md native gate | todo |
-| Performance budget: Lighthouse mobile, bundle split, main-thread tasks under 200 ms | Rex, perf audit | todo |
-| Save export/import (a backup the player controls) | Rex/Vera | todo |
+| PWA: manifest, icons, service worker, offline play, install prompt; validate persistence | CLAUDE.md native gate | merged on v1-int (doc 46); real-phone check on Android and iPhone still todo |
+| Performance budget: Lighthouse mobile, bundle split, main-thread tasks under 200 ms | Rex, perf audit | partly: first paint 1.99 → 1.06 s, Defend ready 3.63 → 3.16 s; still over 200 ms on the 20 h save at 4× CPU: first Crew open ~450 ms, Defend ~240 ms, Collect all ~250 ms (render/layout) — todo |
+| Split the Handbook, art tables and reward ceremony out of the first screen (needs a module restructure) | W8 report | todo |
+| Save export/import (a backup the player controls) | Rex/Vera | merged on v1-int (Settings › Save code) |
 
 ## Decisions log for v1.0
 
@@ -104,6 +105,7 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Doc 41 decisions 1–2 (Remodel caps, D60 clamp) | yes; shipped in v0.9.2 | lead (delegated) |
 | Doc 41 decisions 3–15 | take the roadmap's recommendation unless Tommy says otherwise; recorded here as each lands | lead (delegated) |
 | Navigation: Defend on every screen, rooms as menus | yes | Tommy |
+| Home-screen name "Architect" (fits iOS's ~12 characters; "Dungeons" was generic) | yes | lead |
 | Bar = Dungeons · Crew · DEFEND · Hire · HQ (Hire, not Gear: Gear is mostly automatic and its Forge/Treasury open later) | keep | lead |
 | Quick-action row hidden on Dungeons and HQ (each already shows those actions) | keep | lead |
 | Away sheet: "Collect & defend" in one tap rather than Defend collecting silently (the collect is a payoff moment) | keep | lead |
