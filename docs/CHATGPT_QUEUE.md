@@ -6,12 +6,12 @@
 - Each item points to its binding spec; follow AGENTS.md for every delivery: a `codex/<topic>` branch, an appended PROJECT_LEDGER.md entry with a work log, and the validators passing. Stay inside the files each item names.
 - Claude updates this file as items open. Always re-read it from the latest `claude/focused-ptolemy-0g8hln` before starting the next item.
 
-**Last updated:** 2026-12-23 by Claude (doc 33 opened).
+**Last updated:** 2026-12-23 by Claude (batch 1 merged; batch 2 open).
 
 | # | Status | What | Spec | Branch |
 |---|---|---|---|---|
-| 1 | **GO** | Paper Material art, batch 1: the reference sheet, v0.8 emblems, ornaments, odds stamps, the epic and legendary new-monster looks, the 24 new monster text entries and the room names | `docs/30_PAPER_MATERIAL_ART_REQUEST.md`. Paste the box in §0 with `BATCH = 1`; attach the three references it names | `codex/paper-material-batch-1` |
-| 2 | **GO after #1 is merged** | Paper Material art, batch 2: remaining looks 01–02, the reward-moment kit, stamps, textures | doc 30 with `BATCH = 2`; attach the batch 1 reference sheet | `codex/paper-material-batch-2` |
+| 1 | **MERGED** (PR #26, merge 342cca241) | Paper Material art, batch 1: the reference sheet, v0.8 emblems, ornaments, odds stamps, the epic and legendary new-monster looks, the 24 new monster text entries and the room names | `docs/30_PAPER_MATERIAL_ART_REQUEST.md`. Paste the box in §0 with `BATCH = 1`; attach the three references it names | `codex/paper-material-batch-1` |
+| 2 | **GO** | Paper Material art, batch 2: remaining looks 01–02, the reward-moment kit, stamps, textures | doc 30 with `BATCH = 2`; attach the batch 1 reference sheet | `codex/paper-material-batch-2` |
 | 3 | **GO after #2 is merged** | Paper Material art, batch 3: career Title badges, Case Files art | doc 30 with `BATCH = 3` | `codex/paper-material-batch-3` |
 | 4 | **GO after #3 is merged** | Paper Material art, batch 4: looks 03–06 for all 24 new types, the Briefing header | doc 30 with `BATCH = 4` | `codex/paper-material-batch-4` |
 | 5 | **GO after #4 is merged** | Paper Material art, batch 5: redo the Postal and Kitchen boards and tiles (flat walkway ring, like the six approved boards) | doc 30 with `BATCH = 5` | `codex/paper-material-batch-5` |

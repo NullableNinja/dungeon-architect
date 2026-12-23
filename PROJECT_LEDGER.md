@@ -1463,3 +1463,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Queue items 6 (careers, daily, caseFiles text) and 7 (sound pack, golden saves, attrition probe, e2e smoke) are GO; the share card is HOLD for v0.9. tests/content-gate.test.ts (doc 33 Appendix A) is on the branch, so every text package fails loudly if an entry would be rejected. Doc 33 text takes precedence over the text items in doc 30 batches 3-4.
 - Evidence: tests/content-gate.test.ts 78/78; tsc clean. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-002.md).
 - Next: ChatGPT works the queue; v0.8 integration.
+<!-- change: 20261223-codex-paper-material-batch1-001 -->
+### 20261223-codex-paper-material-batch1-001 — Paper Material Batch 1 source delivery
+- Date: 2026-12-23 UTC. Codex and three production agents. Queue item 1, `codex/paper-material-batch-1`, from Claude’s `c259332`.
+- Reference sheet, 16 emblems, 16 ornaments, 3 threat stamps, 24 monster looks across twelve types, 24 appended monster profiles and 64 room names. Eight source WebPs total 1,759,846 bytes. [Paper kit](art-source/paper-kit/README.md) · [Stamps](art-source/ui-kit/README.md) · [Roster](art-source/roster-library/README.md).
+- Evidence: Paper kit PASS (1 reference, 16 emblems, 16 ornaments). Roster PASS (2 atlases, 24 looks, 48 unique frames, all batch text). UI kit PASS (19 sheets, 63 entries, 7 extras, 11 stamps). Targeted Vitest PASS 62, full suite PASS 716 with 2 skipped, typecheck PASS, processor tests PASS 2. Real roster produced 24 strips with zero anomalies in scratch. [Work log](worklogs/codex/20261223-codex-paper-material-batch1-001.md).
+- Claude owns runtime placement and room-name loading. Batch 2 opens after this batch merges.
+
+<!-- change: 20261223-claude-chatgpt-queue-003 -->
+### 20261223-claude-chatgpt-queue-003 — docs: queue — Paper Material batch 1 MERGED, batch 2 GO
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- PR #26 (batch 1) merged as 342cca241 after review; queue item 1 marked MERGED and item 2 (batch 2) opened. Later batches and HOLD items keep their gates.
+- Evidence: Docs only; ledger guard. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-003.md).
+- Next: ChatGPT starts batch 2.

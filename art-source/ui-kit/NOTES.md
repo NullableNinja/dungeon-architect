@@ -29,3 +29,7 @@ Use `manifest.json`: IDs match prompt order exactly; the word `speed` occurs in 
 - This batch deliberately excludes biome stages, tile skins, v0.7 assets and runtime changes. The art source is not proof of runtime integration.
 
 Run `python art-source/ui-kit/validate.py` from the repository root (requires Pillow). It validates the source kit and the handbook text shape. Claude should process the files, check the loader accepts all entries, verify overlays and navigation at phone widths, and publish only after review.
+
+## Paper Material threat stamps
+
+UI kit batch 2 adds FAVOURED, EVEN ODDS and RISKY. Their 1024×512 frames use the original APPROVED proportions, condensed capitals and a rounded double rule. Grain is applied to the opacity of the mint, gold and crimson inks. The three impressions were checked on near-black and cream.

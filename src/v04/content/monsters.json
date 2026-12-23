@@ -206,5 +206,629 @@
         "Escalate to somebody else."
       ]
     }
+  },
+  {
+    "id": "hellhound_courier",
+    "name": "Hellhound Courier",
+    "description": "Knows every loading dock by smell. Signature-required parcels go in the satchel with the reinforced lining.",
+    "specialName": "Bite on Delivery",
+    "specialFlavor": "Heals for half the damage it deals. Please sign for the balance.",
+    "hireLines": [
+      "I know the route. Does the route know me?",
+      "My satchel has a separate pocket for complaints.",
+      "I can sort parcels by smell before breakfast."
+    ],
+    "barks": {
+      "enter": [
+        "Special delivery. Keep your hand flat.",
+        "Tracking shows you are right here."
+      ],
+      "crit": [
+        "Signed with teeth!",
+        "You can decline the survey."
+      ],
+      "ko": [
+        "Address temporarily closed.",
+        "Parcel on the step. Do not bend."
+      ]
+    }
+  },
+  {
+    "id": "gargoyle_night_guard",
+    "name": "Gargoyle Night Guard",
+    "description": "Runs the night desk from a stone plinth with a spare key under it. Nobody has ever found the spare key.",
+    "specialName": "Stone Rebuttal",
+    "specialFlavor": "Draws attacks and hits back when struck. Complaints are returned in stone.",
+    "hireLines": [
+      "The plinth is in lieu of a chair.",
+      "I will need a roster and a load-bearing shelf.",
+      "My references unanimously say I was there."
+    ],
+    "barks": {
+      "enter": [
+        "Badge up. Hands down.",
+        "The night desk is open."
+      ],
+      "crit": [
+        "Entry denied in triplicate.",
+        "That was your second warning."
+      ],
+      "ko": [
+        "Leave the keys with reception.",
+        "Put a cloth over the flashlight."
+      ]
+    }
+  },
+  {
+    "id": "kobold_trap_technician",
+    "name": "Kobold Trap Technician",
+    "description": "Keeps the dungeon's tripwires labelled by tension and the hazard waivers labelled by how much trouble they prevent.",
+    "specialName": "Fine Tension",
+    "specialFlavor": "Dungeon traps deal 15% more damage. Recalibration slip enclosed.",
+    "hireLines": [
+      "My measuring tape is mostly accurate at rest.",
+      "I brought the short ladder and the little wrench.",
+      "Does the workshop have a drawer for spare springs?"
+    ],
+    "barks": {
+      "enter": [
+        "Please keep clear of the spool.",
+        "First the checklist. Then the click."
+      ],
+      "crit": [
+        "That spring was rated for it!",
+        "Put that on the calibration chart."
+      ],
+      "ko": [
+        "Put a tag on that lever.",
+        "Please save my good wrench."
+      ]
+    }
+  },
+  {
+    "id": "orc_union_rep",
+    "name": "Orc Union Rep",
+    "description": "Brings a folding sign to every grievance meeting. The chair has learned to leave a wide aisle by the door.",
+    "specialName": "Shop Stewards' Call",
+    "specialFlavor": "Every third action, the crew hits 20% harder for two actions. In solidarity.",
+    "hireLines": [
+      "I read the contract all the way to the staples.",
+      "My sign has two sides, and both are legible.",
+      "I can represent this shift if they elect me."
+    ],
+    "barks": {
+      "enter": [
+        "Crew together. Signs up.",
+        "We are here to discuss the terms."
+      ],
+      "crit": [
+        "The floor recognizes my motion!",
+        "That goes in the grievance log."
+      ],
+      "ko": [
+        "Someone take the minutes.",
+        "Resume after the scheduled break."
+      ]
+    }
+  },
+  {
+    "id": "mummy_records_clerk",
+    "name": "Mummy Records Clerk",
+    "description": "Keeps old receipts rolled in the same red tape as the uniform. The filing cabinet is younger by a millennium.",
+    "specialName": "Rewrap and Refile",
+    "specialFlavor": "Heals 6% max HP each action, doubled below half. Save the offcuts.",
+    "hireLines": [
+      "Can I bring my labels over from the annex?",
+      "I remember where we filed the first invoice.",
+      "Does your dress code allow historic bandaging?"
+    ],
+    "barks": {
+      "enter": [
+        "I'm opening the original file.",
+        "Please stand clear of the red tape."
+      ],
+      "crit": [
+        "The revised copy has arrived.",
+        "Filed under urgent!"
+      ],
+      "ko": [
+        "Mark this folder fragile.",
+        "Could someone rewind the tape?"
+      ]
+    }
+  },
+  {
+    "id": "gremlin_it",
+    "name": "Gremlin IT",
+    "description": "Carries a nest of patch cables and one laptop with a sticker covering the part that always gets hot.",
+    "specialName": "Batch Restart",
+    "specialFlavor": "Every third action, makes three random half-power hits. Ticket closed.",
+    "hireLines": [
+      "The spare router is in my lunchbox.",
+      "My desk needs a socket and some airflow.",
+      "I can work evenings if you stop calling them updates."
+    ],
+    "barks": {
+      "enter": [
+        "Tickets in the order received.",
+        "I found the loose connection."
+      ],
+      "crit": [
+        "Reproduced on the first try!",
+        "That passed my smoke test."
+      ],
+      "ko": [
+        "Put the ticket back in the queue.",
+        "Try the other cable."
+      ]
+    }
+  },
+  {
+    "id": "cultist_compliance_officer",
+    "name": "Cultist Compliance Officer",
+    "description": "Carries a hooded candle and a checklist for rites with open flames. Every box can be ticked in red pencil.",
+    "specialName": "Corrective Ritual",
+    "specialFlavor": "Every third action, removes an ally's statuses and heals them. Initial box C.",
+    "hireLines": [
+      "I brought the current edition of the forms.",
+      "Could I have a candle with a wider drip tray?",
+      "I'll need a witness who can print clearly."
+    ],
+    "barks": {
+      "enter": [
+        "Begin with the declaration.",
+        "I have the checklist open."
+      ],
+      "crit": [
+        "Exception request denied.",
+        "That's going in the findings."
+      ],
+      "ko": [
+        "My witness can finish this.",
+        "Please file the corrected copy."
+      ]
+    }
+  },
+  {
+    "id": "wisp_consultant",
+    "name": "Will-o'-Wisp Consultant",
+    "description": "Floats over the route map pointing at the long way round. Charges for the detour and the slide deck.",
+    "specialName": "Scope Diversion",
+    "specialFlavor": "Every third action, charms a hero into hitting an ally. Billable detour.",
+    "hireLines": [
+      "I'll need a pointer my size.",
+      "I can review that route by hovering over it.",
+      "You can put the retainer under travel expenses."
+    ],
+    "barks": {
+      "enter": [
+        "Let's revisit your route.",
+        "I found an alternate path."
+      ],
+      "crit": [
+        "Excellent buy-in!",
+        "Follow the brighter option."
+      ],
+      "ko": [
+        "Please retain my notes.",
+        "The engagement has ended."
+      ]
+    }
+  },
+  {
+    "id": "succubus_sales_rep",
+    "name": "Succubus Sales Rep",
+    "description": "Keeps a tailored jacket over small folded wings, with a clean contract for people who say they're only looking.",
+    "specialName": "Referral Incentive",
+    "specialFlavor": "Every third action, charms a hero into hitting an ally. Warm lead.",
+    "hireLines": [
+      "Could I get a pen that looks expensive?",
+      "I keep the unsigned copies separate.",
+      "Ask me about my cancellation policy."
+    ],
+    "barks": {
+      "enter": [
+        "I have a contract for you.",
+        "Would your colleague sign first?"
+      ],
+      "crit": [
+        "An excellent conversion.",
+        "I'll take that as acceptance."
+      ],
+      "ko": [
+        "The offer lapses at close.",
+        "Keep your copy of the terms."
+      ]
+    }
+  },
+  {
+    "id": "lich_accountant",
+    "name": "Lich Accountant",
+    "description": "Keeps the calculator in an engraved phylactery. Staff can come off payroll eventually, with the correct approval.",
+    "specialName": "Payroll Reinstatement",
+    "specialFlavor": "Once per fight, raises a fallen coworker at 30% HP. No new tax form.",
+    "hireLines": [
+      "I prefer receipts to references.",
+      "May I keep my calculator on the desk overnight?",
+      "I'll need access to the old ledgers and new chalk."
+    ],
+    "barks": {
+      "enter": [
+        "Time to balance this account.",
+        "Where is the original ledger?"
+      ],
+      "crit": [
+        "Posted before close.",
+        "That reconciles exactly."
+      ],
+      "ko": [
+        "Move me to deferred expenses.",
+        "The rest can wait until quarter-end."
+      ]
+    }
+  },
+  {
+    "id": "minotaur_middle_manager",
+    "name": "Minotaur Middle Manager",
+    "description": "Drinks coffee from a chipped maze-print mug. The office map has a very short route labelled escalation.",
+    "specialName": "Direct Escalation",
+    "specialFlavor": "Every third action, charges for 1.8× damage. Meeting room reserved.",
+    "hireLines": [
+      "My floor plan fits on a napkin.",
+      "I would like a mug with a bigger handle.",
+      "Give me the minutes. I'll find the action items."
+    ],
+    "barks": {
+      "enter": [
+        "Let's take the direct route.",
+        "Stand by for a management decision."
+      ],
+      "crit": [
+        "That went straight to the top.",
+        "Action item completed."
+      ],
+      "ko": [
+        "I took the wrong corridor.",
+        "Put this on next week's agenda."
+      ]
+    }
+  },
+  {
+    "id": "werewolf_night_lead",
+    "name": "Werewolf Night-Shift Lead",
+    "description": "Clips the moon badge to a high-vis vest. The night roll is loud enough to count as its own check-in.",
+    "specialName": "Moonrise Roll Call",
+    "specialFlavor": "Every third action, crew damage rises 20% for two actions. Mark the roster.",
+    "hireLines": [
+      "I keep the spare vest under the time clock.",
+      "I know everyone's footsteps after midnight.",
+      "I work nights because the schedule works."
+    ],
+    "barks": {
+      "enter": [
+        "Night crew, sound off.",
+        "I'll do the roll call from here."
+      ],
+      "crit": [
+        "Full attendance!",
+        "That carried down the corridor."
+      ],
+      "ko": [
+        "Cover the late desk for me.",
+        "Hand over to the early shift."
+      ]
+    }
+  },
+  {
+    "id": "banshee_receptionist",
+    "name": "Banshee Receptionist",
+    "description": "Answers the front line with a paper headset and a desk bell. Visitors seldom ask her to repeat the announcement.",
+    "specialName": "Hold the Line",
+    "specialFlavor": "Every third action, each hero has a 40% stun chance. Calls may be recorded.",
+    "hireLines": [
+      "I brought my own headset cushion.",
+      "Is there a bell with a quieter second ring?",
+      "I can cover both lines when the whisper desk closes."
+    ],
+    "barks": {
+      "enter": [
+        "Dungeon reception. You're through.",
+        "One moment while I put you on hold."
+      ],
+      "crit": [
+        "That was on the internal line!",
+        "You are still in the queue!"
+      ],
+      "ko": [
+        "Could somebody cover the desk?",
+        "This call has ended."
+      ]
+    }
+  },
+  {
+    "id": "plague_doctor",
+    "name": "Plague Doctor",
+    "description": "Packs herbal tonic, neat bandages and a clipboard in a satchel large enough to counterbalance the beaked mask.",
+    "specialName": "Staff Clinic",
+    "specialFlavor": "Every third action, removes an ally's statuses and heals them. Take a seat.",
+    "hireLines": [
+      "I have a fresh stack of appointment slips.",
+      "My satchel contents are for staff use only.",
+      "Does the little clinic have a clean washbasin?"
+    ],
+    "barks": {
+      "enter": [
+        "The clinic has an opening.",
+        "Please form a single line."
+      ],
+      "crit": [
+        "Treatment complete.",
+        "That cleared the symptoms."
+      ],
+      "ko": [
+        "I'll need the spare cot.",
+        "Reschedule the last appointment."
+      ]
+    }
+  },
+  {
+    "id": "brimstone_golem_doorman",
+    "name": "Brimstone Golem Doorman",
+    "description": "Checks the guest list from behind a velvet rope. His stone doorman's cap has a fireproof paper liner.",
+    "specialName": "Return to the Queue",
+    "specialFlavor": "Draws attacks and hits back when struck. Please stay behind the rope.",
+    "hireLines": [
+      "I can cover both doors if they are adjacent.",
+      "The rope comes with me. It is my own.",
+      "I take my breaks somewhere well ventilated."
+    ],
+    "barks": {
+      "enter": [
+        "The guest list is closed.",
+        "Please wait at the rope."
+      ],
+      "crit": [
+        "Back to the end of the line.",
+        "That is how the door works."
+      ],
+      "ko": [
+        "Close the side entrance.",
+        "Leave the cap on the peg."
+      ]
+    }
+  },
+  {
+    "id": "wraith_auditor",
+    "name": "Wraith Auditor",
+    "description": "Floats through cabinets to find the other half of every receipt. Keeps a magnifying glass for stubborn particulars.",
+    "specialName": "Recoverable Loss",
+    "specialFlavor": "Heals for half the damage it deals. The difference goes to Receivables.",
+    "hireLines": [
+      "Do I need a badge for the locked filing room?",
+      "Do not worry about a chair. I won't use it.",
+      "My previous manager described me as thorough."
+    ],
+    "barks": {
+      "enter": [
+        "I have a question about this entry.",
+        "Please keep the ledger open."
+      ],
+      "crit": [
+        "Difference recovered.",
+        "That clears the shortfall."
+      ],
+      "ko": [
+        "Send the papers to my desk.",
+        "Hand this case to the next examiner."
+      ]
+    }
+  },
+  {
+    "id": "fallen_angel_chaplain",
+    "name": "Fallen-Angel Chaplain",
+    "description": "Sews singed wing edges between staff visits. The office cardigan has a reinforced hole for the crooked halo.",
+    "specialName": "Return to Duty",
+    "specialFlavor": "Once per fight, raises a fallen coworker at 30% HP. Sick slip withdrawn.",
+    "hireLines": [
+      "I'd like a quiet corner for staff who need one.",
+      "May I tack up the visiting hours myself?",
+      "I kept the cardigan when I changed departments."
+    ],
+    "barks": {
+      "enter": [
+        "There's room for everyone on the bench.",
+        "Take a breath. The shift can wait."
+      ],
+      "crit": [
+        "Back on your feet, colleague.",
+        "I'll sign the return slip."
+      ],
+      "ko": [
+        "Leave the door unlocked for the next visit.",
+        "Put the halo on its hook."
+      ]
+    }
+  },
+  {
+    "id": "beholder_auditor",
+    "name": "Beholder Auditor",
+    "description": "Wears a pair of reading glasses for each kind of expense. Keeps the largest lens for costs nobody can explain.",
+    "specialName": "Freeze the Spend",
+    "specialFlavor": "Every third action, freezes the hardest-hitting hero. Further review pending.",
+    "hireLines": [
+      "I can read receipts while looking at the ceiling.",
+      "All my glasses are numbered on the case.",
+      "Please issue the clipboard with the broad grip."
+    ],
+    "barks": {
+      "enter": [
+        "Eyes on the largest expense.",
+        "I have an item to flag."
+      ],
+      "crit": [
+        "Line item frozen.",
+        "I saw the duplicate!"
+      ],
+      "ko": [
+        "Give the lenses a wipe.",
+        "Save page two for me."
+      ]
+    }
+  },
+  {
+    "id": "djinn_concierge",
+    "name": "Djinn Concierge",
+    "description": "Keeps a service bell on the rim of a brass lamp. Handles guest wishes in the order they can afford them.",
+    "specialName": "Banked Gratuity",
+    "specialFlavor": "+1% damage per 1,000 banked gold, up to +50%. Tip tray included.",
+    "hireLines": [
+      "Do you validate parking for lamps?",
+      "I can keep the lobby tidy between wishes.",
+      "I bring my own bell and spare tassel."
+    ],
+    "barks": {
+      "enter": [
+        "May I take your request?",
+        "Your room is just this way."
+      ],
+      "crit": [
+        "I've added that to your bill.",
+        "Thank you for the generous tip."
+      ],
+      "ko": [
+        "Lamp service will resume shortly.",
+        "I've left the room list at the desk."
+      ]
+    }
+  },
+  {
+    "id": "chimera_liaison",
+    "name": "Chimera Liaison",
+    "description": "The lion takes minutes, the goat questions every line, and the snake wears all three access lanyards at once.",
+    "specialName": "Joint Objection",
+    "specialFlavor": "Every third action, each hero has a 40% stun chance. Three signatures.",
+    "hireLines": [
+      "Our three departments can share one chair.",
+      "I would like three lanyards on a single clip.",
+      "Please put all three of us on the invite."
+    ],
+    "barks": {
+      "enter": [
+        "We would like a word. Possibly three.",
+        "Has everyone reviewed the agenda?"
+      ],
+      "crit": [
+        "That's unanimous!",
+        "Objection sustained!"
+      ],
+      "ko": [
+        "Send a copy to each of us.",
+        "We are taking this to committee."
+      ]
+    }
+  },
+  {
+    "id": "hydra_board_member",
+    "name": "Hydra Board Member",
+    "description": "Keeps a tie and a voting card for every head. Motions go faster when the second head reads the first one's notes.",
+    "specialName": "Co-Opt a Head",
+    "specialFlavor": "Heals 6% max HP each action, doubled below half. Quorum restored.",
+    "hireLines": [
+      "Our place setting takes the whole end of the table.",
+      "Each of us has brought a separate tie.",
+      "We prefer a gavel we can all reach."
+    ],
+    "barks": {
+      "enter": [
+        "The chair calls this meeting to order.",
+        "Show hands. Heads will also do."
+      ],
+      "crit": [
+        "Motion passed!",
+        "We have our quorum back."
+      ],
+      "ko": [
+        "Please record the recess.",
+        "Leave the voting cards on the table."
+      ]
+    }
+  },
+  {
+    "id": "dragon_cfo",
+    "name": "Dragon CFO",
+    "description": "Counts the reserves from a cushion of coin sacks. The pocket watch comes out whenever anyone says petty cash.",
+    "specialName": "Reserve Leverage",
+    "specialFlavor": "+1% damage per 1,000 banked gold, up to +50%. Keep the receipt.",
+    "hireLines": [
+      "Does the vault have room for my own cushion?",
+      "I'll want the balance sheet in thick paper.",
+      "I have a pocket watch for very long budget meetings."
+    ],
+    "barks": {
+      "enter": [
+        "Open the books to cash reserves.",
+        "Please present your spending authority."
+      ],
+      "crit": [
+        "The forecast just improved.",
+        "Account settled in full."
+      ],
+      "ko": [
+        "Lock the vault on your way out.",
+        "Carry the balance into tomorrow."
+      ]
+    }
+  },
+  {
+    "id": "kraken_logistics_chief",
+    "name": "Kraken Logistics Chief",
+    "description": "Holds parcels, manifests and a spare clipboard in separate arms. The cap says nothing, even during an all-hands call.",
+    "specialName": "Split Shipment",
+    "specialFlavor": "Every third action, makes three random half-power hits. Three parcels.",
+    "hireLines": [
+      "I packed a waterproof bin for the manifests.",
+      "The loading dock needs a little more elbow room.",
+      "I can sort express from standard in the dark."
+    ],
+    "barks": {
+      "enter": [
+        "Ready to load from all sides.",
+        "Check the labels before loading."
+      ],
+      "crit": [
+        "All parcels delivered!",
+        "Three dispatch slips, please."
+      ],
+      "ko": [
+        "Mark the remainder for pickup.",
+        "My cap is on the lower shelf."
+      ]
+    }
+  },
+  {
+    "id": "archdemon_vp",
+    "name": "Archdemon Vice President",
+    "description": "Wears a tailored suit with thick gold cufflinks. Its all-hands gesture gets better attendance than the calendar invite.",
+    "specialName": "Executive Directive",
+    "specialFlavor": "Every third action, crew damage rises 20% for two actions. Brief the team.",
+    "hireLines": [
+      "I schedule office hours on the reverse of the agenda.",
+      "I'll need a cufflink drawer and a spare seat.",
+      "Please have someone show me the service stairs."
+    ],
+    "barks": {
+      "enter": [
+        "I'd like the whole room's attention.",
+        "Please take your seats. This will be brief."
+      ],
+      "crit": [
+        "That is the standard now.",
+        "A strong quarter so far."
+      ],
+      "ko": [
+        "Send the follow-up to my office.",
+        "The deputy can close the meeting."
+      ]
+    }
   }
 ]
