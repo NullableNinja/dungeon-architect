@@ -1461,3 +1461,19 @@ Each commit must include at least one new change marker. Include date/time with 
 - v0.7.0 (source c259332) published as gh-pages 277c943; GitHub's Pages deploy queued for several minutes, then served index-CiFDem13.js about 6 minutes after the push.
 - Evidence: Live Playwright smoke at 390×844: Home (floor plan 58% of the screen), Company, Strategy Board, Case Files and Directors drawers opened with zero page errors. [Work log](worklogs/claude/20261223-claude-v070-live-001.md).
 - Next: v0.8 integration on a local branch; ChatGPT batch 2.
+
+<!-- change: 20261223-codex-attrition-probe-001 -->
+### 20261223-codex-attrition-probe-001 — QA: repeatable board attrition probe
+- Date: 2026-12-23 UTC. Actor: Codex QA. Doc 33 C3 on `codex/v08-attrition-probe`. Engine baseline `e36457f`.
+- Logged 144 paired-policy trials over six seeds, two ages and six raids per policy/save. Each policy uses the same staffed company at each paired trial. Committed [baseline JSON](tools/sim/baselines/e36457f.json) and [instructions](tools/sim/README.md).
+- Evidence: `npx vitest run --config tools/sim/vitest.config.ts` ran twice, 1/1 both times (10.12 and 8.98 seconds). `cmp` confirmed identical JSON, SHA-256 `cab924fde5d7e9f2870e9b298cca51395ea505909319dc9fd34c4453e9b3dc8c`. `npx tsc --noEmit -p tools/sim/tsconfig.json` exited 0. `npm test -- --maxWorkers=2` 797 passed and two skipped. [Work log](worklogs/codex/20261223-codex-attrition-probe-001.md).
+
+| Age | Policy | Wins | Mini HP (n) | Mid HP (n) | Final HP (n) | Board dmg | Board heal | Heal / dmg | Room fights | Room dmg | Turns | End board/mini/mid/final | Landing Δ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1h | random | 26/36 (72.22%) | 93.86% (36) | 90.11% (36) | 80.97% (32) | 18.87% | 16.98% | 89.98% | 2.75 | 6.89% | 23.11 | 0/0/4/32 | — |
+| 1h | landing | 22/36 (61.11%) | 94.41% (36) | 87.02% (36) | 80.35% (30) | 19.61% | 12.92% | 65.85% | 3.19 | 6.87% | 22.67 | 0/0/6/30 | −11.11 pp |
+| 3h | random | 13/36 (36.11%) | 90.26% (36) | 83.78% (36) | 72.04% (30) | 39.26% | 19.99% | 50.93% | 3.53 | 5.72% | 25.5 | 0/0/6/30 | — |
+| 3h | landing | 13/36 (36.11%) | 83.51% (35) | 73.38% (35) | 64.81% (30) | 51.1% | 14.82% | 29% | 4.17 | 9.06% | 25.22 | 1/0/5/30 | 0 pp |
+
+- WP-01 targets: final-gate HP 35–50%, board healing ≤50% of board damage, landing ≥12 percentage points above random. WP-15 median dungeon 1 champion attempts: 3.
+- Next: Claude reruns before/after the WP-01 retune. The current engine changes the raid RNG with the trial counter while retaining each uncleared Headquarters party roster. Retune acceptance and physical play remain open.

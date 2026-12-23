@@ -1,0 +1,23 @@
+# Board attrition probe
+
+This standalone simulation measures adventurer health and outcomes for two routing policies on the same saved company. Run it from the repository root:
+
+```sh
+npx vitest run --config tools/sim/vitest.config.ts
+npx tsc --noEmit -p tools/sim/tsconfig.json
+```
+
+The runner prints a Markdown table and writes `tools/sim/out/attrition-YYYY-MM-DD.json`. The date is attached to the filename only. A repeat with the same engine and options produces identical JSON bytes. `tools/sim/baselines/e36457f.json` is the frozen default run against `e36457fab3e9d6209e5185d833e4152f7ef10530`.
+
+The defaults simulate `probe-a` through `probe-f` at 1h and 3h. Each age/seed has six paired raids after the frontier is staffed by `arrange`. For a faster targeted run, use comma-separated seed and age lists and a positive integer trial count:
+
+```sh
+PROBE_SEEDS=probe-a,probe-b PROBE_HOURS=1 PROBE_RAIDS=2 npx vitest run --config tools/sim/vitest.config.ts
+```
+
+- **Random** uses `turn % options.length` at forks. **Landing** tests each route on a copy, preferring traps, staffed rooms, other tiles, then campfires and vaults. If a roll reaches another fork, the policy looks through it to the landing tile. Tied options keep their offered order. Both policies choose the first memo/build option, the first skill at card shrines where available, and the first offer on other picks.
+- Each pair starts from the same arranged company and raid counter. Increasing the counter changes raid RNG. On this base, the game keys an uncleared Headquarters party to company seed, dungeon and raid number, so the party roster itself stays the same across the counter offsets.
+- Gate HP uses total original party max HP as the denominator, including downed heroes. Each gate average includes only raids that reached it, with that sample count in parentheses.
+- Board damage and healing sum each hero's HP decreases and increases during non-battle transitions. Room damage sums net HP lost by individual heroes in minion-room fights. Both percentages use original party max HP. The aggregate healing ratio divides summed normalized healing by summed normalized damage, with a dash whenever the denominator is zero.
+- The WP-15 result uses the median champion-raid attempts from independent dungeon-1 pacing runs stopped on the first clear. A seed that has not won within the 20-hour simulation window is marked incomplete and the median is omitted.
+- The WP-01 target line gives comparison thresholds. The measured baseline values are observations. Runs fail if a raid reaches an unhandled stage or exceeds 600 transitions.
