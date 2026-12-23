@@ -74,8 +74,12 @@ def ts_ids(name: str) -> list[str]:
     return ids
 
 
-def encode(im: Image.Image, path: Path, quality: int) -> Path:
-    im.save(path, 'WEBP', quality=quality, method=6)
+def encode(im: Image.Image, path: Path, quality) -> Path:
+    # quality None = lossless (v0.9 theme-library alpha art: singe fades, seals, tapes and embers keep exact alpha)
+    if quality is None:
+        im.save(path, 'WEBP', lossless=True, method=6)
+    else:
+        im.save(path, 'WEBP', quality=quality, method=6)
     return path
 
 
@@ -554,6 +558,42 @@ def fx(w: Writer, anomalies: list[str]) -> dict:
     return meta
 
 
+def theme(w: Writer, anomalies: list[str]) -> dict:
+    """v0.9 theme-library (docs/39): the infernal company scrapbook's paper world -> v05/theme/<id>.webp.
+
+    Nothing is resized, so tile repeats stay exact. Opaque surfaces are re-encoded at q82; anything with alpha is lossless.
+    Atlas entries (seals, tape rows) are cropped to their manifest rectangle; the ember loop stays one 4-frame strip.
+    """
+    lib = root / 'art-source' / 'theme-library'
+    if not (lib / 'manifest.json').exists():
+        return {}
+    manifest = json.loads((lib / 'manifest.json').read_text())
+    sheets: dict[str, Image.Image] = {}
+    meta: dict = {}
+    for e in manifest['entries']:
+        f = e['file']
+        if f not in sheets:
+            sheets[f] = Image.open(lib / f)
+        im = sheets[f]
+        if 'x' in e and 'y' in e:
+            im = im.crop((e['x'], e['y'], e['x'] + e['width'], e['y'] + e['height']))
+        elif im.size != (e['width'], e['height']):
+            anomalies.append(f"theme {e['id']}: {im.size} is not {e['width']}x{e['height']}")
+        alpha = bool(e.get('alpha'))
+        im = im.convert('RGBA' if alpha else 'RGB')
+        if alpha and im.getchannel('A').getbbox() is None:
+            anomalies.append(f"theme {e['id']}: empty")
+        w.save(im, out / 'theme' / f"{e['id']}.webp", quality=None if alpha else 82)
+        item = {k: e[k] for k in ('kind', 'tile', 'alpha') if k in e}
+        item['width'], item['height'] = im.size
+        if e['kind'] == 'fx':
+            item.update(frames=e.get('frames', 1), fps=e.get('fps', 8), loop=e.get('loop', True))
+            if im.width % item['frames']:
+                anomalies.append(f"theme {e['id']}: width {im.width} not divisible into {item['frames']} frames")
+        meta[e['id']] = item
+    return meta
+
+
 def scenery(w: Writer, anomalies: list[str]) -> None:
     for f in sorted((src / 'effects').glob('*.webp')):
         w.save(Image.open(f).convert('RGBA'), out / 'effects' / f.name, (256, 256))
@@ -597,7 +637,7 @@ def main(argv: list[str] | None = None) -> None:
         comp = company(w, anomalies)
         fx_meta = fx(w, anomalies)
         library = {'ui': ui_kit(w, anomalies), 'biome': biome(w, anomalies), 'gear': gear(w, anomalies),
-                   'traps': traps(w, anomalies), 'portraits': portraits(w, anomalies)}
+                   'traps': traps(w, anomalies), 'portraits': portraits(w, anomalies), 'theme': theme(w, anomalies)}
         scenery(w, anomalies)
         written = w.results()
     # Remove outputs that no longer correspond to any source (renamed/removed art).

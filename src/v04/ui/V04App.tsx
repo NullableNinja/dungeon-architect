@@ -9,7 +9,7 @@ import { abbreviate } from '../engine/format';
 import { loadSave, V04_SAVE_KEY, writeSave } from '../engine/save';
 import { createSaveScheduler, type SaveScheduler } from './saveScheduler';
 import { RankBadge, UiIcon } from './art';
-import { MonsterSprite } from './art05';
+import { MonsterSprite, ThemeArtVars } from './art05';
 import { StaffCameo } from './StaffCameo';
 
 import { monsterText } from '../engine/content';
@@ -198,12 +198,14 @@ export function V04App() {
     autopilot={settings.autopilot} onAutopilot={autopilot => setSettings((s: typeof settings) => ({ ...s, autopilot }))}
     showRaid={raidOpen} onRaidOpen={setRaidOpen} />;
   if (raidMode) return <main className="v4-app v6-raid-mode">
+    <ThemeArtVars />{/* v0.9 theme-library art as CSS variables */}
     <div className="v4-content v6-raid-content">{dungeons}</div>
     {toast && <div className="v4-toast" role="status">{toast}</div>}
     {away /* v0.8 WP-05 */}
     <RaidBack onBack={() => setRaidOpen(false)} />
   </main>;
   return <main className="v4-app">
+    <ThemeArtVars />{/* v0.9 theme-library art as CSS variables */}
     <header className="v4-header">
       <button type="button" className="v4-header-rank v6-rank-button" onClick={() => { play('tap'); setTab('company'); }} aria-label="Company and rank"><RankBadge rank={company.rank} /><span><small>Rank {company.rank}</small><b>{rankTitle(company.rank)}</b></span></button>
       <div className="v4-wallet">
