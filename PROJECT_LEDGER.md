@@ -1893,3 +1893,26 @@ Each commit must include at least one new change marker. Include date/time with 
 - UI hooks: "Winded ×N" chip on the party bar (`WindedIcon` through the art05 icon pipeline, CSS paper-chit fallback until the P1 atlas cell lands); burnt campfires draw as ashes (`v8-ash`); auto-path ignores ashes. Simulator: `forks: 'smart'` option and `smartFork` (landing-aware, team B scores).
 - Evidence (12 seeds pace-a..l, 20 h, random forks, medians, before → after): first win 0.06 → 0.06 h; dungeon 1 0.91 → 0.66 h; rank 3 3.15 → 3.10 h; dungeon 2 1.81 → 1.85 h; dungeon 5 7.92 → 7.77 h; dungeon 8 13.73 → 13.62 h; D1 champion attempts 5 → 2. Smart forks: dungeon 5 7.35 h, dungeon 8 12.56 h. Probe (in-suite, 12 seeds × 6 raids at 1 h/3 h): heal ÷ board damage 0.71 → 0.37; tile share 27% → 39%; HP at final boss 69% → 62%; smart-fork gap +9.7 → +10.4 points (unchanged within noise; 48-seed runs agree, and Winded 12–16% did not widen it). v05-economy bands unchanged and green. tests/v08-board-bites.test.ts 9/9; v05-raid and v07-talents theft tests moved to dungeon 3 (WP-15). tsc clean; full suite 60 files / 721 tests (--maxWorkers=2). [Work log](worklogs/claude/20261223-claude-v08-wp01-001.md).
 - Next: brief targets not met: HP at the final boss 35–50% and a ≥12-point fork gap (both need WP-03/WP-12 board content, not heal rules); art for the Winded emblem and the ash chit; threat read (WP-08) should include Winded.
+
+<!-- change: 20261222-claude-perf-audit-001 -->
+### 20261222-claude-perf-audit-001 — perf: mobile performance audit — baked papercraft outline, compositor-only Play glow, per-tab chunks, coalesced saves, fast autoEquip/postOf
+- Date: 2026-12-22/23 (America/Chicago); actor: Claude (performance sub-agent); task: V05-RAID-BOARD (DEC-038) v0.7 quality; worktree branch off claude/focused-ptolemy-0g8hln (base b41e869).
+- Measured the production build on a 390×844 DPR 3 phone profile with 4× CPU throttling (Fast 3G for loads), using a 40 h late-game save (120 monsters, 268 items, 51 dungeons). Findings, method and options are in docs/32_PERFORMANCE_AUDIT.md.
+- Fixes:
+  - `tools/bake-paper-outline.py`: a new post-process that bakes the white die-cut edge into 435 sprites (9 px per 256 px cell). It is idempotent via `tools/paper-baked.lock.json`; the runtime list `src/v04/art/paper-baked.json` drives `data-baked`. Baked sprites draw one down-right cast shadow, and the CSS stack stays as the fallback (`v06.css`).
+  - The Play-button glow animates brightness only; the clipped, invisible drop-shadow had kept Home repainting at 60 fps.
+  - Lazy Crew/Gear/Company/Hire chunks are prefetched after paint (`lazyScreens.ts`). The `art.tsx` glob no longer duplicates the v05 map, and there is no base64 asset inlining.
+  - `saveScheduler.ts` coalesces saves (flushed on hide, pagehide and unload).
+  - `postOf` uses an index; `autoEquip` precomputes its inputs, with byte-identical output.
+- Tried and reverted: `content-visibility` on the lists (Gear scroll 58→9 fps). Rejected: an SVG feMorphology outline (no raster gain, main thread +8%).
+- Evidence (paired before → after):
+  - Entry JS 285.2 → 209.6 KB gzip; FCP 3.29–3.37 → 2.78–2.89 s; LCP fresh 5.68–6.09 → 5.50–5.61 s.
+  - Home idle main thread 183–544 → 11–35 ms/s; raid raster per 30 s (all art baked) 2.9–3.5 → 1.6–1.7 s.
+  - Save writes 19–20 → 8–10 per minute; autoEquip 147–187 → 7–16 ms; Crew tab render 944 → 321 ms (switch long tasks 1.0–1.16 → 0.42 s).
+  - Heap is flat over a 10-minute auto session.
+  - tsc clean; vitest 55 files / 631 tests green (baseline 53 / 624; new tests/perf-save-scheduler.test.ts, tests/perf-lazy-screens.test.tsx); bake `--check` 435/435.
+  - [Work log](worklogs/claude/20261222-claude-perf-audit-001.md).
+- Next:
+  - Art director: confirm the edge width (the brief's ~2 px/256 would be sub-pixel on screen).
+  - Run the bake after processing D9 art.
+  - When BattleView/RaidView/CrewScreen are free: React.memo board tiles and rows; move projectiles and fx stepping to transforms; windowed Gear grid; `fetchpriority` on the board background.

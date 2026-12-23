@@ -5,12 +5,14 @@ import { gearDef } from '../engine/content';
 import { gearArtId } from '../engine/artLibrary'; // art wire: gear-library icons by legacy id
 import { v05File } from './artFiles';
 import type { Rarity } from '../engine/types';
+import { bakedAttr } from './paperBaked';
 
 /**
  * Art resolver. ChatGPT's processed art lives in src/v04/art/<group>/<id>.webp (see the work-split doc);
  * until a file exists, the matching v0.3 atlas cell is used as a placeholder.
  */
-// Art wire: v0.5+ files (src/v04/art/v05/**) come from the shared table in artFiles.ts, so each URL is bundled once.
+// Art wire: v0.5+ files (src/v04/art/v05/**) come from the shared table in artFiles.ts, so each URL is bundled once
+// (perf audit, docs/32: globbing v05 here too had doubled its URL map in the bundle).
 const files = import.meta.glob(['../art/**/*.webp', '!../art/v05/**'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const fileUrl = (group: string, id: string) => (group.startsWith('v05/') ? v05File(group.slice(4), id) : files[`../art/${group}/${id}.webp`]);
 
@@ -38,7 +40,7 @@ const ADVENTURER_PLACEHOLDER: Record<string, ArtRef | undefined> = {
 
 export function Sprite({ kind, id, className = '', style }: { kind: 'monster' | 'adventurer'; id: string; className?: string; style?: CSSProperties }) {
   const url = fileUrl(kind === 'monster' ? 'monsters' : 'adventurers', id);
-  if (url) return <img src={url} alt="" aria-hidden="true" className={`v4-sprite ${className}`} style={style} draggable={false} />;
+  if (url) return <img src={url} alt="" aria-hidden="true" className={`v4-sprite ${className}`} style={style} draggable={false} {...bakedAttr(kind === 'monster' ? 'monsters' : 'adventurers', id)} />;
   const ref = (kind === 'monster' ? MONSTER_PLACEHOLDER : ADVENTURER_PLACEHOLDER)[id] ?? { sheet: 'employees', index: 0 };
   return <AtlasArt {...ref} className={`v4-sprite v4-sprite-atlas ${className}`} style={style} />;
 }

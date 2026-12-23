@@ -42,8 +42,12 @@ export async function dismissAway(page) {
 export const mainNav = page => page.getByRole('navigation', { name: 'Main' });
 export const button = (page, name) => page.getByRole('button', { name });
 
+/**
+ * The company as saved. Saves are coalesced (perf audit, src/v04/ui/saveScheduler.ts: one write after 1.5 s of quiet),
+ * so a synthetic `pagehide` first flushes the pending state, exactly as a phone app switch would.
+ */
 export async function readCompany(page) {
-  return page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? 'null')?.company ?? null, SAVE_KEY);
+  return page.evaluate(key => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(localStorage.getItem(key) ?? 'null')?.company ?? null; }, SAVE_KEY);
 }
 
 export async function selectTab(page, name) {

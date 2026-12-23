@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { newCompany, type CompanyState } from '../engine/company';
 import { newPlayerCompany } from '../engine/newPlayer'; // v0.8 WP-03
 import { stampInterim } from '../engine/firstSession'; // v0.8 WP-03
@@ -7,6 +7,7 @@ import { CONTENT, rankTitle } from '../engine/content';
 import { UNLOCKS } from '../engine/data';
 import { abbreviate } from '../engine/format';
 import { loadSave, V04_SAVE_KEY, writeSave } from '../engine/save';
+import { createSaveScheduler, type SaveScheduler } from './saveScheduler';
 import { RankBadge, UiIcon } from './art';
 import { MonsterSprite } from './art05';
 import { StaffCameo } from './StaffCameo';
@@ -54,11 +55,8 @@ function OverlayBack({ active, onBack }: { active: boolean; onBack: () => void }
   return null;
 }
 import type { Act } from './act';
-import { CrewScreen } from './CrewScreen';
-import { CompanyScreen } from './CompanyScreen';
-import { GearScreen } from './GearScreen';
+import { CompanyScreen, CrewScreen, GearScreen, prefetchScreens, TavernScreen } from './lazyScreens'; // perf audit: per-tab chunks
 import './gear.css';
-import { TavernScreen } from './TavernScreen';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
 import { buildLabel } from './buildInfo';
 
@@ -115,10 +113,18 @@ export function V04App() {
   const saveBlocked = useRef(!!loadError);
 
   useEffect(() => { setSoundEnabled(settings.sound); setHapticsEnabled(settings.haptics); try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* storage full: settings stay in memory */ } }, [settings]);
+  // perf audit: coalesced saves (one write after a quiet moment; flushed when the page is hidden or closed).
+  const saver = useRef<SaveScheduler<CompanyState> | null>(null);
+  useEffect(() => {
+    const s = createSaveScheduler<CompanyState>(c => { try { writeSave(window.localStorage, c); } catch { setToast('Progress could not be saved on this device.'); } });
+    saver.current = s;
+    return () => { s.dispose(); saver.current = null; };
+  }, []);
   useEffect(() => {
     if (saveBlocked.current) return;
-    try { writeSave(window.localStorage, company); } catch { setToast('Progress could not be saved on this device.'); }
+    saver.current?.schedule(company);
   }, [company]);
+  useEffect(() => { prefetchScreens(); }, []); // perf audit: fetch the tab chunks once Home has painted
   useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(null), 2600); return () => window.clearTimeout(t); }, [toast]);
 
   const act: Act = useCallback((fn, sfx) => {
@@ -143,6 +149,7 @@ export function V04App() {
 
   function resetCompany() {
     if (!window.confirm('Start a brand-new company? Your current progress on this device will be replaced.')) return;
+    saver.current?.flush();
     try { const raw = window.localStorage.getItem(V04_SAVE_KEY); if (raw) window.localStorage.setItem(`${V04_SAVE_KEY}:backup`, raw); } catch { /* best effort */ }
     saveBlocked.current = false;
     setState({ company: newPlayerCompany(freshSeed()), error: null }); // v0.8 WP-03
@@ -213,10 +220,12 @@ export function V04App() {
       {loadError && <div className="v4-banner" role="alert">Your saved company couldn’t be read ({loadError}). It has not been changed. Playing here won’t save until you start a new company in Settings.</div>}
       {company.raid && !raidOpen && <button type="button" className="v6-raid-pill" onClick={() => { play('tap'); setTab('home'); setRaidOpen(true); }}>Raid in progress · <b>Return</b></button>}
       {tab === 'home' && dungeons}
+      <Suspense fallback={null}>
       {tab === 'crew' && <CrewScreen company={company} act={act} onNotice={setToast} />}
       {tab === 'company' && <CompanyScreen company={company} act={act} onNotice={setToast} />}
       {tab === 'gear' && <GearScreen key={gearSection.key} initialTab={gearSection.tab} company={company} act={act} onNotice={setToast} />}
       {tab === 'hire' && <TavernScreen company={company} act={act} />}
+      </Suspense>
     </div>
     <nav className="v4-tabs" aria-label="Main">
       {TABS.map(t => <button key={t.id} type="button" aria-current={tab === t.id ? 'page' : undefined} onClick={() => { play('tap'); setTab(t.id); }}>

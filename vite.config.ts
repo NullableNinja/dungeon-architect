@@ -10,5 +10,8 @@ const date = new Date().toISOString().slice(0, 10);
 export default defineConfig({
   base: './',
   define: { __BUILD_SHA__: JSON.stringify(sha), __BUILD_DATE__: JSON.stringify(date) },
+  // Perf audit (docs/32): never inline images into the JS entry as base64 (17 icons were ~60 KB of the critical chunk,
+  // which compresses poorly and blocks first paint); they load as ordinary cached files instead.
+  build: { assetsInlineLimit: 0 },
   test: { exclude: [...configDefaults.exclude, '.claude/**'] },
 });
