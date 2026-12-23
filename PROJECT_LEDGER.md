@@ -2111,3 +2111,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: v0.9 release (Tommy: "Ship v0.9 now"), branch v09-int.
 - v0.9: infernal company scrapbook re-skin with the theme-library art (PR #36); Remodel / Franchise Builder (WP-12); Red Tape dice nudges (WP-02); the docs/38 decisions bundle; Auto-continue pauses after a manual Leave.
 - Evidence: v09-int 1,261 tests passed, phone smoke 40/40; pre-publish review found no Critical or Important issues (5 minor, queued for v0.9.1). [Work log](worklogs/claude/20261223-claude-v090-001.md).
+
+<!-- change: 20261223-claude-v090-live-001 -->
+### 20261223-claude-v090-live-001 — v0.9.0 verified live
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V09 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages d8d38ec (bundle index-Bb6P5StK.js) about 40 s after the push.
+- Live phone smoke (tests/e2e against https://nullableninja.github.io/dungeon-architect/): 40/40 at 390×844 and 360×640, zero browser errors.
+- Next: v0.9.1 polish from the review minors; v0.10 battle controls in progress.
