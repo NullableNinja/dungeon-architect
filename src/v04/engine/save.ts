@@ -135,6 +135,8 @@ export function repair(loaded: CompanyState): CompanyState {
     if (fitted !== fixed) { if (fitted.temps) fixed.temps = fitted.temps; else delete fixed.temps; }
     // v0.10 battle controls: known stances on real post keys only (absent = every post Balanced).
     if (fixed.stances !== undefined) { const stances = repairStances(fixed.stances); if (stances) fixed.stances = stances; else delete fixed.stances; }
+    // v0.10.3 milestone crate: a whole, positive count (absent = 0).
+    if (fixed.crateRaids !== undefined) { if (finite(fixed.crateRaids) && fixed.crateRaids >= 1) fixed.crateRaids = Math.floor(fixed.crateRaids); else delete fixed.crateRaids; }
     return fixed;
   });
   // Older saves: every employee gets a persistent identity once, keyed by company seed and uid (stable across reloads).

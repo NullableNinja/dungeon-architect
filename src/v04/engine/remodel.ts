@@ -188,9 +188,12 @@ export function designSwaps(d: DungeonState, design: Exclude<DesignId, 'standard
   let tiles = [...d.tiles];
   const ops: RemodelOp[] = [];
   const score = (t: BoardTile[]) => designScore({ tiles: t, chords: d.chords }, design);
-  const rowsAt = trapRows(d).length; // v0.10 R-025: never more rows than the plan already has
   for (let round = 0; round < rounds; round++) {
     const base = score(tiles);
+    // v0.10 R-025: never more rows than the plan already has. v0.10.3: counted against this round's plan, not the
+    // starting one, because the confirm checks every swap on its own (a swap that undid an old row let the next one
+    // add a row back, and the whole plan was refused: "Fire code: at most 2 traps in a row").
+    const rowsAt = trapRows({ tiles, chords: d.chords }).length;
     let best: { a: number; b: number; s: number } | null = null;
     for (let a = 1; a < tiles.length; a++) for (let b = a + 1; b < tiles.length; b++) {
       const x = tiles[a]!, y = tiles[b]!;

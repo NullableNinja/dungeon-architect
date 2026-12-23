@@ -55,6 +55,8 @@ export interface DungeonState {
   franchise?: FranchiseRecord;
   /** v0.10 battle stances (docs/40), keyed by `postKey`. Absent (or a post not listed) = Balanced. */
   stances?: Record<string, StanceId>;
+  /** v0.10.3 milestone crate (docs/44 §5): raids played here before the clear that count toward it. Absent = 0. */
+  crateRaids?: number;
 }
 export type Post = { kind: 'room'; tile: number } | { kind: 'boss'; gate: BossGate };
 import type { StanceId } from './battleControls'; // v0.10

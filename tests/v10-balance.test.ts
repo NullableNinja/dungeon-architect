@@ -3,7 +3,7 @@ import { env } from 'node:process';
 import { describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { addTrap, claimIncome, dungeonOf, hireManager, incomeTiles, newDungeon, pendingIncome, upgradeTile, type DungeonState } from '../src/v04/engine/dungeon';
-import { MANAGER_COST, RAID, boardHit, fatigueFloorHp, fatigueFloorPctAt, fatigueText, managerCost } from '../src/v04/engine/data05';
+import { MANAGER_COST, MILESTONE_CRATE, RAID, boardHit, fatigueFloorHp, fatigueFloorPctAt, fatigueText, managerCost } from '../src/v04/engine/data05';
 import {
   CARD_SHRINE, GOLD_FIND, SHRINE_DEALT, applyRecommendedStance, battleStance, buildOptions, chooseBattleStance, chooseBuild, chooseMemo, choosePath, finishRaid,
   goldFindParts, isSkillOffer, lockBattleStance, nextDie, pickOffer, recommendedStance, resolveRaidBattle, rollDie, softCapGoldFind, startRaid, type RaidState,
@@ -138,13 +138,14 @@ describe('R-025 fire code and Chain Reaction', () => {
       for (const o of buildOptions(d, c.raid!, 4)) if (o.kind === 'add_trap') expect(trapRows({ ...d, tiles: d.tiles.map((x, i) => (i === o.tile ? { kind: 'trap' as const, trap: o.trap, level: 1 } : x)) }).length).toBe(trapRows(d).length);
     }
   });
-  it('Chain Reaction fires one neighbour at 25%, never a whole row', () => {
-    expect(SYNERGY_TUNING.chainPct).toBe(25);
+  // v0.10.3 (docs/44 §5) re-ruled with evidence: 25% → 50%, still one neighbour (the D5 free-rearrangement gain was 0 at 25%).
+  it('Chain Reaction fires one neighbour at 50%, never a whole row', () => {
+    expect(SYNERGY_TUNING.chainPct).toBe(50);
     const { c, i } = rowBoard('v10b-chain');
     const d = dungeonOf(c, 6);
-    // The middle trap of the row has two trap neighbours; it still gets only one neighbour's 25%.
-    expect(trapMultAt(d, i + 1)).toBeCloseTo(1.25, 5);
-    expect(trapMultAt(d, i)).toBeCloseTo(1.25, 5);
+    // The middle trap of the row has two trap neighbours; it still gets only one neighbour's 50%.
+    expect(trapMultAt(d, i + 1)).toBeCloseTo(1.5, 5);
+    expect(trapMultAt(d, i)).toBeCloseTo(1.5, 5);
   });
   it('the designing player\'s autoRemodel respects the fire code', () => {
     const c = { ...opened('v10b-auto', 6), gold: 1e9 };
@@ -378,4 +379,118 @@ describe.skipIf(!env.LONG_GUARDS)('v0.10 long-horizon guards (40 h, realistic pl
     expect(r.frontierWin3040).toBeLessThanOrEqual(80);
     expect(r.ratio).toBeLessThanOrEqual(1.2);
   }, 3_600_000);
+});
+
+// ---------- v0.10.3 follow-up (docs/44 §5, change 20261224-claude-v10-balance-002) ----------
+describe('v0.10.3 the hero step splits by stat past the escalation cap', () => {
+  it('D1–D4 parties are exactly as before: the split knobs do nothing up to the cap', async () => {
+    const { generateRaidParty, lateStatMult } = await import('../src/v04/engine/heroes');
+    for (let n = 1; n <= RAID.escalationCap; n++) for (const key of ['hp', 'atk', 'def', 'mag', 'res'] as const) expect(lateStatMult(n, key, 1)).toBe(1);
+    const saved = { hp: RAID.lateHpPower, def: RAID.lateDefPower, root: RAID.lateDefSizeRoot };
+    const before = [1, 2, 3, 4].map(n => generateRaidParty('v103-split', n, 3, 8).heroes);
+    Object.assign(RAID, { lateHpPower: 2, lateDefPower: 0.5, lateDefSizeRoot: !saved.root });
+    try { expect([1, 2, 3, 4].map(n => generateRaidParty('v103-split', n, 3, 8).heroes)).toEqual(before); }
+    finally { Object.assign(RAID, { lateHpPower: saved.hp, lateDefPower: saved.def, lateDefSizeRoot: saved.root }); }
+  });
+  it('past the cap attack keeps the full step, toughness grows slower, and a small party\'s armour takes the root size bonus', async () => {
+    const { lateStatMult } = await import('../src/v04/engine/heroes');
+    // Toughness (HP × armour) grows slower than on the old step (×1.3 each), attack exactly as before.
+    expect(RAID.lateHpPower * RAID.lateDefPower).toBeLessThan(RAID.lateDungeonPower ** 2);
+    expect(RAID.lateDefPower).toBeLessThan(RAID.lateDungeonPower);
+    expect(RAID.lateDefSizeRoot).toBe(true);
+    for (const k of [1, 4, 15]) {
+      const n = RAID.escalationCap + k;
+      expect(lateStatMult(n, 'atk', 4)).toBe(1);
+      expect(lateStatMult(n, 'mag', 1)).toBe(1);
+      expect(lateStatMult(n, 'hp', 4)).toBeCloseTo((RAID.lateHpPower / RAID.lateDungeonPower) ** k, 10);
+      expect(lateStatMult(n, 'def', 4)).toBeCloseTo((RAID.lateDefPower / RAID.lateDungeonPower) ** k, 10);
+      expect(lateStatMult(n, 'res', 1) / lateStatMult(n, 'res', 4)).toBeCloseTo(RAID.lateDefSizeRoot ? 1 / Math.sqrt(RAID.sizeMult[1]) : 1, 10);
+    }
+  });
+  it('a D8 solo tank can be worn down by crew hits again (on the old step it took over 1,000)', async () => {
+    const { generateRaidParty } = await import('../src/v04/engine/heroes');
+    // The toughest D8 hero shape: a solo party (raid 4 of 10). Hits a D8 company's median attack (900) needs to down it.
+    const hits = () => { const h = generateRaidParty('v103-solo-0', 8, 4, 10).heroes; return Math.max(...h.map(x => x.maxHp / (900 * 100 / (100 + x.stats.def)))); };
+    const now = hits();
+    const saved = { hp: RAID.lateHpPower, def: RAID.lateDefPower, root: RAID.lateDefSizeRoot };
+    Object.assign(RAID, { lateHpPower: RAID.lateDungeonPower, lateDefPower: RAID.lateDungeonPower, lateDefSizeRoot: false });
+    let old: number;
+    try { old = hits(); } finally { Object.assign(RAID, { lateHpPower: saved.hp, lateDefPower: saved.def, lateDefSizeRoot: saved.root }); }
+    expect(generateRaidParty('v103-solo-0', 8, 4, 10).heroes.length).toBe(1);
+    expect(old).toBeGreaterThan(1000);
+    expect(now).toBeLessThan(old / 3);
+  });
+});
+
+describe('v0.10.3 the milestone crate (no dead zone over 75 min)', () => {
+  /** A company playing Dungeon `n` (1 … n − 1 cleared), with `patch` on dungeon n. */
+  const playing = (seed: string, n: number, patch: Partial<DungeonState> = {}): CompanyState => {
+    const c = opened(seed, n);
+    return arrange({ ...c, dungeons: c.dungeons.map(d => (d.n === n ? { ...d, cleared: false, raidsWon: 0, raidsLost: 0, ...patch } : d)) }, n);
+  };
+  it(`the ${MILESTONE_CRATE.every}th raid played in a dungeon not yet cleared sends a free Supply Crate`, () => {
+    const c = playing('v103-crate', 4, { crateRaids: MILESTONE_CRATE.every - 1, raidsLost: MILESTONE_CRATE.every - 1 });
+    const raid = startRaid(c, 4);
+    const done = finishRaid(raid, false);
+    expect(dungeonOf(done, 4).crateRaids).toBe(MILESTONE_CRATE.every);
+    expect(done.lastOutcome!.milestoneCrate).toEqual({ raids: MILESTONE_CRATE.every, items: 2 });
+    expect(done.chestsOpened).toBe((raid.chestsOpened ?? 0) + 1);
+    // Free: the same raid without the crate leaves the same gold.
+    const plain = finishRaid({ ...raid, dungeons: raid.dungeons.map(d => (d.n === 4 ? { ...d, crateRaids: 0 } : d)) }, false);
+    expect(plain.lastOutcome!.milestoneCrate).toBeUndefined();
+    expect(done.gold).toBe(plain.gold);
+    expect(done.inventory.length).toBe(plain.inventory.length + 2);
+    // Deterministic: the same raid gives the same crate.
+    expect(finishRaid(raid, false).inventory).toEqual(done.inventory);
+  });
+  it('counts wins and losses; not a Leave before any fight, a replay, a division, Dungeon 1 or the clearing raid', () => {
+    const one = (c: CompanyState, n: number, won: boolean, abandoned = false) => finishRaid(startRaid(c, n), won, abandoned);
+    const c = playing('v103-crate2', 3, { crateRaids: 2 });
+    expect(dungeonOf(one(c, 3, true), 3).crateRaids).toBe(3);
+    expect(dungeonOf(one(c, 3, false), 3).crateRaids).toBe(3);
+    expect(dungeonOf(one(c, 3, false, true), 3).crateRaids).toBe(2); // a turn-0 Leave: no exit toll, no count (no Leave farm)
+    const replay = { ...c, dungeons: c.dungeons.map(d => (d.n === 2 ? { ...d, crateRaids: MILESTONE_CRATE.every - 1 } : d)) };
+    expect(one(arrange(replay, 2), 2, false).lastOutcome!.milestoneCrate).toBeUndefined(); // D2 is cleared here: a replay
+    const d1 = playing('v103-crate3', 1, { crateRaids: MILESTONE_CRATE.every - 1 });
+    expect(MILESTONE_CRATE.fromDungeon).toBe(2);
+    expect(one(d1, 1, false).lastOutcome!.milestoneCrate).toBeUndefined();
+    const clearing = playing('v103-crate4', 3, { crateRaids: MILESTONE_CRATE.every - 1, raidsWon: 7, raidsLost: 0 });
+    const cleared = one(clearing, 3, true);
+    expect(cleared.lastOutcome!.cleared).toBe(true);
+    expect(cleared.lastOutcome!.milestoneCrate).toBeUndefined();
+  });
+  it('save repair keeps a whole positive count and drops anything else; old saves start at 0', () => {
+    const c = playing('v103-crate5', 3, { crateRaids: 5 });
+    const round = (x: CompanyState) => decodeSave(encodeSave(x))!;
+    expect(dungeonOf(round(c), 3).crateRaids).toBe(5);
+    for (const bad of [-1, 0, Number.NaN, 'x']) expect(dungeonOf(round({ ...c, dungeons: c.dungeons.map(d => (d.n === 3 ? { ...d, crateRaids: bad as number } : d)) }), 3).crateRaids).toBeUndefined();
+    expect(dungeonOf(round({ ...c, dungeons: c.dungeons.map(d => (d.n === 3 ? { ...d, crateRaids: 6.7 } : d)) }), 3).crateRaids).toBe(6);
+  });
+  it('the realistic player meets a beat at least every 75 min in its first 10 h (4 seeds)', async () => {
+    const { drive, POLICIES } = await import('../tools/sim/marcus');
+    const { gapsOver } = await import('../tools/sim/balance');
+    for (const seed of ['pace-a', 'pace-b', 'pace-c', 'pace-d']) expect(gapsOver(drive(seed, { ...POLICIES.real!.o, activeHours: 10 }), 75, 10)).toEqual([]);
+  }, 300_000);
+});
+
+describe('v0.10.3 designed plans on a plan saved before the fire code', () => {
+  // A played Dungeon 5 board (pace-d, v0.10.2 simulator) with a row of five traps from before the fire code. The
+  // Synergy Suite's swaps were checked against the starting row count: one swap broke a row up, a later one made a new
+  // row, and the confirm (which checks every swap on its own) refused the whole plan: "Fire code: at most 2 traps in a row".
+  const PLAN = 'S1 M1 R2 R1 C1 H1 B1 K1 C1 p3 K1 B1 s2 R2 M1 B1 V1 s3 s2 H1 R1 l3 R1 V1 f3 l3 s3 s3 f3 R1 R1 K1';
+  const KIND: Record<string, BoardTile['kind']> = { S: 'start', M: 'memo', R: 'minion_room', C: 'campfire', H: 'shrine', B: 'build', K: 'card_shrine', V: 'vault' };
+  const TRAP: Record<string, string> = { p: 'poison_gas', s: 'spikes', l: 'lightning_rod', f: 'fire_jet' };
+  const tiles = PLAN.split(' ').map((x): BoardTile => (TRAP[x[0]!] ? { kind: 'trap', trap: TRAP[x[0]!] as BoardTile['trap'], level: Number(x.slice(1)) } : { kind: KIND[x[0]!]!, level: Number(x.slice(1)) }));
+  it('every Synergy Suite and Trap Gauntlet plan confirms, and never adds a row', async () => {
+    const { commitRemodel, designedPlans } = await import('../src/v04/engine/remodel');
+    const base = { ...opened('v103-fc', 5), gold: 1e12 };
+    const c: CompanyState = { ...base, dungeons: base.dungeons.map(d => (d.n === 5 ? { ...d, tiles, chords: 3, rooms: {} } : d)) };
+    expect(trapRows(dungeonOf(c, 5)).length).toBeGreaterThan(0);
+    const plans = designedPlans(c, 5).filter(p => p.id !== 'standard' && p.ops.length);
+    expect(plans.length).toBeGreaterThan(0);
+    for (const plan of plans) {
+      expect(() => commitRemodel(c, 5, plan.ops, 0), plan.id).not.toThrow();
+      expect(trapRows(dungeonOf(commitRemodel(c, 5, plan.ops, 0), 5)).length).toBeLessThanOrEqual(trapRows(dungeonOf(c, 5)).length);
+    }
+  });
 });

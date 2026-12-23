@@ -74,6 +74,21 @@ function rollRarity(rng: { nextFloat(): number }, n: number, champion: boolean):
 }
 
 /**
+ * v0.10.3 (docs/44 §5): past the escalation cap the hero step splits by stat. Attack and magic keep `lateDungeonPower` a
+ * dungeon (the step inside `heroScale`); HP grows by `lateHpPower` and armour (def, res) by `lateDefPower`, and a small
+ * party's armour takes the square-rooted size bonus, as its damage does (full size bonus on HP and armour squared a solo
+ * hero's toughness). On the old step a D8 hero took 1,000+ crew hits to down, so only percent damage decided fights and
+ * doubling the crew moved nothing. 1 for every stat up to the cap.
+ */
+export function lateStatMult(n: number, key: keyof Stats, size: number): number {
+  const late = Math.max(0, Math.floor(n) - RAID.escalationCap);
+  if (!late || key === 'atk' || key === 'mag') return 1;
+  if (key === 'hp') return (RAID.lateHpPower / RAID.lateDungeonPower) ** late;
+  if (key === 'def' || key === 'res') return (RAID.lateDefPower / RAID.lateDungeonPower) ** late / (RAID.lateDefSizeRoot ? Math.sqrt(RAID.sizeMult[Math.max(1, Math.min(4, size))]!) : 1);
+  return 1;
+}
+
+/**
  * The raiding party for raid `raid` (1-based) of dungeon n. Authored stories where they exist, otherwise a generated
  * who + why. Deterministic per seed. `replay` raids in a cleared dungeon are always generated.
  * v0.8 exploit fix X-02: `gearSeed` (the attempt's own raid seed) rolls the gear and affixes the heroes carry and
@@ -118,13 +133,14 @@ export function generateRaidParty(seed: string, n: number, raid: number, total: 
   const base = heroScale(n, raid) * (champion ? championMultFor(n) : 1) * tutorial; // v0.8 WP-15: 1.0 on dungeons 1–2
   // Small parties: full toughness bonus on HP, square-rooted on damage (two bonuses multiplied would square the threat).
   const hpScale = base * RAID.heroHpMult * RAID.sizeMult[size]!, hitScale = base * Math.sqrt(RAID.sizeMult[size]!);
+  const scaleOf = (key: keyof Stats) => (key === 'atk' || key === 'mag' ? hitScale : hpScale) * lateStatMult(n, key, size); // v0.10.3
   const pot = raidPot(n, raid, champion);
   const heroes = members.slice(0, 4).map((m, i): Hero => {
     const classId = (CLASS_IDS as readonly string[]).includes(m.classId) ? m.classId : 'knight';
     const spec = CLASSES[classId];
     const personality = personalities.find(p => p.id === m.personalityId) ?? personalities[0]!;
     const stats = { ...spec.base };
-    for (const key of SCALED) stats[key] *= key === 'atk' || key === 'mag' ? hitScale : hpScale;
+    for (const key of SCALED) stats[key] *= scaleOf(key);
     stats.spd *= Math.min(2, 1 + 0.04 * (n - 1));
     applyPersonality(stats, personality?.statEffect);
     // Every adventurer carries gear (Soda Dungeon rule): one piece, champions two. It drops the moment they go down.

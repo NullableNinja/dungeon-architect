@@ -37,7 +37,7 @@
 | `RAID.escalationCap` | 60 | **4** | §3.2 (D1–D4 are unchanged) |
 | `RAID.lateDungeonPower` (new) | ×2 past D60 | **×1.3** per dungeon past D4 | §3.2 |
 | `FRANCHISE.trapsInRowMax` (new) | — | 2 | Decision 3 |
-| `SYNERGY_TUNING.chainPct` | 50, every neighbour | 25, the strongest neighbour | Decision 3 |
+| `SYNERGY_TUNING.chainPct` | 50, every neighbour | 25, the strongest neighbour (v0.10.3: 50, still one neighbour, §5) | Decision 3 |
 | Synergy income | +2% per synergy | +2% per kind | R-025 |
 | `GOLD_FIND` (new) | sum of every posted monster | company + best 2, knee 150, cap 300 | Decision 3 |
 | `CARD_SHRINE` (new), `STAT_CARD_MULT` | every landing, ×2 | once per raid each, a skill guaranteed, ×3 | R-064 |
@@ -106,7 +106,112 @@ Board fatigue removes the percent-of-max-HP damage that answered the escalating 
 - **Determinism:** the recommendation runs on scratch seeds and never touches the real fight; the guaranteed shrine skill draws from its own stream (`v10-shrine-skill`), so every other draw is unchanged.
 - **Copy (theme09 tokens, no emoji):** the trap and corridor drawers explain the fatigue floor for that dungeon; the corridor drawer and the Remodel editor say "Fire code: at most 2 traps in a row." (and the editor gives Chain Reaction's 25%); the battle intro tags the "Recommended" stance (`--v10-rec-*`, mapped to the v0.9 mustard in theme09.css); the Crew personnel file states the gold-find cap; the Handbook theft lines say locked items can be taken; the raid log says when board fatigue holds a hero.
 
-## 5. Tests and guards
+## 5. v0.10.3 follow-up: the four missed metrics
+
+**Change:** `20261224-claude-v10-balance-002` · **Base:** local `v1-int` at `ff637d2` (v0.10.2 live) · **Author:** Claude (systems designer-engineer sub-agent) · **Status:** built and measured; awaiting the lead's review (the hero-stat split in §5.2 is this pass's own call, like §3.2) and Tommy's playtest.
+
+### 5.1 What was wrong
+
+- **Crew ×2 and stances.** Past Dungeon 4 every hero stat grew ×1.3 a dungeon. HP and armour both grew, so toughness grew ×1.69 a dungeon while the crew's damage grew about ×1.28. Crew hits needed to down a hero (median hero HP ÷ a median crew hit after armour; 3 seeds, the company 3 wins into the dungeon):
+
+  | Dungeon | 2 | 3 | 4 | 5 | 8 | 12 | 24–28 (40 h company) |
+  |---|---|---|---|---|---|---|---|
+  | Hits, v0.10.2 | 20–25 | 40–66 | 91–675 | 211–340 | 1,078–4,597 | 2,061–7,240 | 137,000–174,000 |
+
+  A fight ends at 120 actions, so from D5 on no crew could down a hero with hits. Fights were decided by percent effects only: board statuses, bleed that doubles on every crit (358 → 45,824 in one fight), Paladin self-heal (20% of max HP). Doubling crew stats changed nothing, and stance ATK/DEF ±20% hardly mattered.
+  - A small party's armour also took the full size bonus. A solo D8 Paladin had DEF 6,650 against a crew hit of about 900 (4 damage a hit).
+- **D5 trap swap.** The free rearrangement makes Chain Reactions, Warm Shifts, Rigged Shrines and Security Details. Of those, only Chain Reaction (25% of one neighbour) and Rigged Shrine (no 10% blessing) touch a raid. Security Detail only cuts theft. Warm Shift heals staff who survive a fight in their room, which only happens at the 120-action stalemate.
+  - One more cause, a bug: on boards saved before the fire code, the Synergy Suite plan was often refused ("Fire code: at most 2 traps in a row"). Its swaps were checked against the starting row count, but the confirm checks every swap on its own. So the designing player's swap did nothing.
+- **Dead zones.** Gaps over 75 minutes sat in Dungeon 3 (Contracts wait for the 4th win after a 9-loss streak), in Dungeon 4 (2–3.8 h, up to 33 raids) and in Dungeons 5–7 (8 seeds, 3 policies). One unlock beat inside Dungeon 4 could not close them: a win-based beat waits out the loss streak, and a raid-count beat fires once.
+
+### 5.2 Rules as built
+
+| Rule | As built | Where |
+|---|---|---|
+| **Hero stats split past the cap** | Attack and magic keep ×1.3 a dungeon past Dungeon 4. HP grows ×1.33. Armour (def, res) grows ×1.05, and a party of one to three takes the square-rooted size bonus on armour, as it already did on damage. D1–D4 parties are byte-identical. | `data05.ts` (`RAID.lateHpPower`, `lateDefPower`, `lateDefSizeRoot`), `heroes.ts` (`lateStatMult`) |
+| **Milestone crate** | Every 8th raid played in a Headquarters dungeon not yet cleared, from Dungeon 2, Head Office sends a free Supply Crate (2 items).<br>- Wins and losses both count.<br>- A Leave before any fight or gate doesn't count (the exit-toll rule, so turn-0 Leaves can't farm it). Replays and divisions don't count either.<br>- The clearing raid never pays one: the clear is its own beat.<br>- The statement shows "Milestone crate (raid N here): Supply Crate: 2 items". | `data05.ts` (`MILESTONE_CRATE`), `raid.ts` (`finishRaid`, `RaidOutcome.milestoneCrate`), `dungeon.ts` (`crateRaids`), `save.ts`, `DungeonsScreen.tsx` (one statement row) |
+| **Chain Reaction** | 25% → 50% of the strongest neighbour. Still one neighbour, still the fire code. | `franchise.ts` (`SYNERGY_TUNING.chainPct`) |
+| **Hold the line** | ATK −15% / DEF +20% → ATK −10% / DEF +25% (copy updated). | `battleControls.ts` |
+| **Designed plans on pre-fire-code boards** (bug) | The fire-code check counts rows against each round's plan, so every Synergy Suite and Trap Gauntlet plan confirms. | `remodel.ts` (`designSwaps`) |
+| **Simulator** | The Marcus driver logs a milestone crate as a `reward` event. It also has an `onRaid` hook for the dead-zone study. | `tools/sim/marcus.ts` |
+
+### 5.3 Every tuned number
+
+| Knob | Before | After | Evidence (realistic player, `pace-a`–`d` unless noted) |
+|---|---|---|---|
+| `RAID.lateHpPower` (new) | 1.3 (= the step) | **1.33** | HP growth sets the depth at 40 h. Before the crate: HP 1.35 with armour 1.0 → D35 and ratio 1.47; HP 1.4 with armour 1.0 → D31–32 and ratio 1.2. **HP 1.33 with armour 1.05 → D32 and ratio 1.2.** HP 1.36 with armour 1.05 → ratio 1.36, because 8–12 h slows. |
+| `RAID.lateDefPower` (new) | 1.3 | **1.05** | Armour 1.3 makes fights stalemates (the table in §5.1). Armour 1.0 with HP 1.33 gives ratio 1.53 and 85% at 40 h. Armour 1.08 with HP 1.3 gives ratio 1.13. |
+| `RAID.lateDefSizeRoot` (new) | false | **true** | On the full size bonus, a solo Paladin's armour squared its toughness. A solo D8 Paladin now needs a third of the hits (test). |
+| `RAID.lateDungeonPower` | 1.3 | 1.3 (unchanged) | Raising hero attack to 1.45–1.6 (with HP 1.2–1.3 and armour 1.0) did not hold the crew back: D39–D61 at 40 h. |
+| `MILESTONE_CRATE` (new) | — | every 8 raids, from D2, Supply Crate | Offline sweep on the dumped timelines: every 6–9 raids closes all gaps (8 seeds × 3 policies); every 10, worst gap 79–84 min; every 12, 87–90. 8 keeps a margin. |
+| `SYNERGY_TUNING.chainPct` | 25 | **50** | Free D5 rearrangement gain, 8 seeds × 24 raids: 25 → +1.5, 35 → +2.6, 40 → +0.5, 45 → +5.7, **50 → +7.8** (official 4 seeds +10.4). Warm Shift 25 → 50 changed nothing (§5.1). Fatigue from D6 changed nothing (+1.5). |
+| `STANCES.hold` | −15 / +20 | **−10 / +25** | In the per-party study (§5.5) Hold was never the best answer to any party on the new curve. Hold −5/+30 took Protect's parties; −10/+25 shares them. Protect at 65% guard did worse. |
+| Raid step inside a dungeon (tried, not shipped) | 8% a raid | 8% | 16% and 24% from D5 lowered the D8 base but cut the crew ×2 move (8 seeds: +9.9 and +8.3). |
+
+### 5.4 The success metrics, before → after
+
+Official: 4 seeds (`pace-a`–`d`), 24 paired raids a probe, 48 for stances, 40 h drivers. "16 seeds" adds `pace-e`–`p` for the probes; each probe is one party slot per seed, so read a 4-seed probe as ±10 points.
+
+| Metric (doc 41 §4) | Target | v0.10.2 (§3.3) | v0.10.3 | Met? |
+|---|---|---|---|---|
+| Crew ×2 at D8 | ≥ 15 | +2.1 (base 88%) | **+12.5** (base 76%); 16 seeds +10.4 | no: 7 of 16 D8 slots stay at 92–100% with any crew |
+| Crew ×2 at D19 | ≥ 15 | +10.4 | **+12.5**; 16 seeds **+16.1** | on 16 seeds; 4-seed probe +12.5 |
+| Crew ×2, 12 h / 20 h company | (M-03 by age) | +12.5 / +13.6 | **+30.2** / +11.5; 16 seeds **+20.3 / +17.2** | crew matters by age |
+| Crew levels halved, D8 / D19 | — | −1.0 / −1.0 | −3.2 / −4.1 | — |
+| Frontier win, 12 h company | 55–70% | 60.4% probe; 57.3% driver (10–12 h) | **60.2% driver**; probe 53.1% (16 seeds 69.3%) | driver yes; the 4-seed probe is 2 points under |
+| Frontier win at 30–40 h | ≤ 80% | 67.1% | **77.8%** | yes (40 h guard green) |
+| Clears per hour, 30–40 h ÷ 8–12 h | ≤ 1.2× | 0.75 ÷ 0.63 = 1.2× | 0.9 ÷ 0.75 = **1.2×** (attentive 1.2×, designing 1.14×) | yes (at the limit, as before) |
+| Designing ÷ attentive depth at 40 h | ≈ 1.2× | D27 ÷ D26 = 1.04× | D34 ÷ D31.5 = **1.08×** | yes |
+| D5 trap-swap gain (free autoRemodel) | +10–15 | +0.0 (base 94%) | **+10.4** (base 71%); 8 seeds +7.8; 16 seeds +4.4 | yes on the 4 seeds; smaller on more seeds |
+| Gold find at 20 h | ≤ +300% | +297.5% | **+299%** | yes |
+| Non-finite value to D200 | none | 0 | **0** | yes |
+| Stance spread (doc 40 study) | ±5 at D8 | −3.1 to +1.6 (D8); −1.6 to +2.1 (12 h) | D8 **−4.2 to +3.1** (base 77%); 12 h **−2.6 to +6.8** (base 52%) | 12 h yes; D8 ±4 |
+| Dungeon 1 median (10 seeds) | 30–45 min | 39.4 | **39.4** | yes (D1–D4 heroes unchanged) |
+| Gaps over 75 min in the first 10 h | none | 1–3 a seed, longest 141 | **none**: 3 policies × 4 seeds; realistic player on 8 seeds | yes |
+
+**Other numbers that moved** (realistic player, 40 h, medians of 4 seeds):
+- Clears: D3 3.6 h; D4 5.7 h; D5 7.84 → 6.85 h; D10 14.6 → 13.5 h; D20 30.1 → 26.1 h.
+- Depth at 40 h: D26.5 → D32 (attentive D31.5, designing D34).
+- Every pacing guard is green with no threshold moved: D1 median, rank 3, D2/D3 clears, monster #20, starved desks, WP-01.
+
+### 5.5 Stances by party (where "each should win in some matchup" is checked)
+
+- **Method:** 48 paired raids per party slot, incidents on, every post on one stance. 8 seeds at the 3 h, 6 h, D8 and 12 h companies (32 slots).
+- **Best stance per slot:**
+  - All-out: 17.
+  - Focus the healer: 5 (healer parties at D8 and 12 h, +10 to +27).
+  - Hold the line: 2 (tank parties at D3–D4, +17 and +27).
+  - Protect the boss: 1, tied with Hold (a D4 tank party, +17).
+  - Balanced: 7 (slots every stance wins or every stance loses).
+- **Spread:** inside one slot, stances spread from −31 to +29 points.
+- **No stance is best everywhere.** All-out leads where fights run to the action cap (the crew needs damage before turn 120). It is −10 against the tank parties that Hold and Protect answer.
+
+### 5.6 Saves, determinism and copy
+
+- **Saves:** `DungeonState.crateRaids` and `RaidOutcome.milestoneCrate` are optional.
+  - Repair keeps a whole count ≥ 1, floors a fraction and drops anything else. An old save starts at 0.
+  - The count sits before `incomeDust` and `chords`, where a reload's repair puts it, so a reload at every raid stage still gives the same save.
+  - Golden saves round-trip unchanged.
+- **Determinism:** the crate opens through `openChest` on the company seed and `chestsOpened`, like every reward chest. No rng stream moved. D1–D4 hero parties are identical.
+- **Copy:**
+  - the statement row for the crate;
+  - Hold's stance line ("DEF +25%, ATK −10%");
+  - Chain Reaction's 50%, read from the table by the synergy text and the Remodel editor.
+
+  No other UI changed.
+
+### 5.7 What is still short, and the next knob
+
+- **Crew ×2 at D8.** 7 of 16 D8 slots are 92–100% for any crew, and a few are threshold fights, where Paladin self-heal (20% of max HP) outheals any crew.
+  - Next knob: stat-based Paladin self-heal, or capped bleed doubling. Both are combat rules, for the lead.
+  - Doc 41 also lists a 4th gate (R-079).
+- **Stances at D8.** ±4 at the D8 slot company, ±7 at 12 h.
+  - Larger magnitudes (Hold −20/+30, All-out +30/−20) moved D8 by under 1 point and made All-out stronger.
+  - The next lever is the same: fights that end before the action cap.
+- **12 h probe.** 53.1% on 4 seeds, against 60.2% on the driver and 69.3% on 16 seeds. Read it as slot noise, not a shift. The driver is the steadier measure.
+- **D5 swap on more seeds:** +4.4 on 16. Warm Shift could become a real rule (for example, staff come back once a raid). It now pays only at stalemates.
+
+## 6. Tests and guards
 
 - **tests/v10-balance.test.ts:** one block per rule above, plus no non-finite value to D200 and the `LONG_GUARDS=1` 40 h guards.
 - **Re-ruled with evidence** (the old rule changed by decision, never loosened silently):

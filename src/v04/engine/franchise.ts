@@ -58,8 +58,12 @@ export const FRANCHISE = {
   trapsInRowMax: 2,
 } as const;
 export const SYNERGY_TUNING = {
-  /** Chain reaction: the strongest neighbouring trap also fires at this percent of its own damage. v0.10 R-025: 50 → 25, one neighbour. */
-  chainPct: 25,
+  /**
+   * Chain reaction: the strongest neighbouring trap also fires at this percent of its own damage. v0.10 R-025: 50 → 25,
+   * one neighbour. v0.10.3 (docs/44 §5): back to 50, still one neighbour and the fire code: at 25 a free rearrangement
+   * at Dungeon 5 gained nothing (0 points; 35 and 40 also under +3), at 50 it gains about +8 to +10.
+   */
+  chainPct: 50,
   /** Security detail: a lost raid's gold theft is multiplied by this. */
   theftMult: 0.5,
   /** Warm shift: standing staff heal this percent of max HP after a fight in the room. */

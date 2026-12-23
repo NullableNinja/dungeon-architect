@@ -27,7 +27,7 @@ export interface StanceSpec {
 /** Tuned with tools/sim/battleControls.sim.ts so no stance wins at every dungeon tier (docs/40 §3). */
 export const STANCES: Readonly<Record<StanceId, StanceSpec>> = {
   balanced: { atkPct: 0, defPct: 0 },
-  hold: { atkPct: -15, defPct: 20 },
+  hold: { atkPct: -10, defPct: 25 }, // v0.10.3 (docs/44 §5): −15/+20 → −10/+25, so Hold is the best answer to some parties again
   allout: { atkPct: 20, defPct: -15 },
   protect: { atkPct: -10, defPct: 0, guardPct: 50, bossOnly: true },
   focus_healer: { atkPct: -20, defPct: 0, focusHealer: true },
@@ -36,7 +36,7 @@ export const STANCES: Readonly<Record<StanceId, StanceSpec>> = {
 export const HEALER_SPECIALS: readonly string[] = ['heal_ally', 'cleanse', 'raise'];
 export const STANCE_TEXT: Readonly<Record<StanceId, { name: string; line: string }>> = {
   balanced: { name: 'Balanced', line: 'Standard operating procedure.' },
-  hold: { name: 'Hold the line', line: 'DEF +20%, ATK −15%. Dig in and outlast them.' },
+  hold: { name: 'Hold the line', line: 'DEF +25%, ATK −10%. Dig in and outlast them.' },
   allout: { name: 'All-out', line: 'ATK +20%, DEF −15%. Hit first, file the injury forms later.' },
   protect: { name: 'Protect the boss', line: 'The crew takes half of every hit aimed at the boss. ATK −10%.' },
   focus_healer: { name: 'Focus the healer', line: 'Cleric first, then the most wounded hero, past any shield wall. ATK −20%.' },

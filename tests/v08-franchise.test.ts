@@ -247,8 +247,8 @@ describe('synergies', () => {
 describe('synergy effects in a raid', () => {
   const hpLoss = (before: CompanyState, after: CompanyState) => before.raid!.heroes.map((h, i) => h.hp - after.raid!.heroes[i]!.hp);
   const pctLoss = (c: CompanyState, pct: number) => c.raid!.heroes.map(h => (h.hp > 0 ? Math.min(h.hp, Math.max(1, Math.round(h.maxHp * pct / 100))) : 0));
-  // v0.10 R-025: one neighbour (the strongest) fires, at 25% (was every neighbour at 50%).
-  it('chain reaction: the strongest neighbouring trap fires too at 25%, and the log says so', () => {
+  // v0.10 R-025: one neighbour (the strongest) fires (was every neighbour at 50%); v0.10.3 (docs/44 §5): at 50% (was 25%).
+  it('chain reaction: the strongest neighbouring trap fires too at the chain percent, and the log says so', () => {
     const solo = aimAt(board(rich(), { 15: T('trap') }), 15);
     expect(hpLoss(solo, rollDie(solo))).toEqual(pctLoss(solo, trapDamagePct('spikes', 1)));
     const chain = aimAt(board(rich(), { 14: T('trap'), 15: T('trap'), 16: T('trap', { trap: 'fire_jet' }) }), 15);

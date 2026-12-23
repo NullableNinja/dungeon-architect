@@ -42,6 +42,8 @@ export interface DriverOptions {
    * careers before the Dungeon 5 clear. The stock simulator uses both from minute one (the engine never gates them).
    */
   rollout?: boolean;
+  /** v0.10.3 (docs/44 §5): called after every raid (the dead-zone study reads attempts per dungeon). */
+  onRaid?: (c: CompanyState, n: number, won: boolean, activeHours: number) => void;
 }
 export interface TimelineEvent { h: number; day: number; kind: string; detail: string }
 export interface HourBook {
@@ -165,6 +167,8 @@ export function drive(seed: string, o: DriverOptions): DriverResult {
     if (n === frontier.n && !dungeonOf(c, n).cleared) { h.frontierRaids += 1; h.frontierWins += result.won ? 1 : 0; }
     c = result.company; active += took; real += took * 1000; raids += 1;
     if (result.won) wins += 1;
+    o.onRaid?.(c, n, result.won, active / 3600);
+    if (c.lastOutcome?.milestoneCrate) ev('reward', `milestone crate D${n} (${c.lastOutcome.milestoneCrate.raids} raids)`); // v0.10.3
     losses = n === frontier.n ? (result.won ? 0 : losses + 1) : Math.max(0, losses - 2);
     if (c.rank > rank0) ev('rank', `rank ${c.rank}`);
     const deep = deepestCleared(c);
