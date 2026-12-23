@@ -79,7 +79,7 @@ describe('isUnlocked', () => {
     expect(open(newCompany('raw'))).toEqual(CORE);
   });
   it('opens departments as dungeons are cleared, in tiers', () => {
-    expect(open(cleared(fresh(), 1))).toEqual([...CORE, 'traps', 'treasury', 'forge']);
+    expect(open(cleared(fresh(), 1))).toEqual([...CORE, 'traps', 'treasury', 'forge', 'incidents' /* v0.10 (docs/40) */]);
     expect(open(cleared(fresh(), 3))).toEqual(expect.arrayContaining(['temp_agency', 'strategy_board', 'contracts']));
     expect(open(cleared(fresh(), 3))).not.toContain('room_levels');
     expect(open(cleared(fresh(), 4))).toEqual(expect.arrayContaining(['room_levels', 'directors']));
@@ -149,7 +149,7 @@ describe('the merge nudge', () => {
 
 describe('announcements', () => {
   it('newlyUnlocked lists what a step opened, in schedule order', () => {
-    expect(newlyUnlocked(fresh(), cleared(fresh(), 1))).toEqual(['traps', 'treasury', 'forge']);
+    expect(newlyUnlocked(fresh(), cleared(fresh(), 1))).toEqual(['traps', 'treasury', 'forge', 'incidents' /* v0.10 */]);
     expect(newlyUnlocked(cleared(fresh(), 3), cleared(fresh(), 4))).toEqual(['room_levels', 'directors']);
     expect(newlyUnlocked(fresh(), fresh())).toEqual([]);
   });
@@ -162,12 +162,12 @@ describe('announcements', () => {
     expect(c.seen.filter(s => s.startsWith('unlock:'))).toEqual([]);
     expect(pendingAnnouncements(c)).toEqual([]);
     c = cleared(c, 1);
-    expect(pendingAnnouncements(c)).toEqual(['traps', 'treasury', 'forge']);
-    c = announceUnlocks(c, ['traps', 'treasury', 'forge']);
+    expect(pendingAnnouncements(c)).toEqual(['traps', 'treasury', 'forge', 'incidents' /* v0.10 */]);
+    c = announceUnlocks(c, ['traps', 'treasury', 'forge', 'incidents']);
     expect(pendingAnnouncements(c)).toEqual([]);
     expect(announceUnlocks(c, ['traps'])).toBe(c); // idempotent
     c = cleared(c, 4);
-    expect(pendingAnnouncements(c)).toEqual(['red_tape' /* v0.9 WP-02; the Forge now opens at D1 (doc 38) */, 'temp_agency', 'strategy_board', 'contracts', 'room_levels', 'directors']);
+    expect(pendingAnnouncements(c)).toEqual(['red_tape' /* v0.9 WP-02; the Forge now opens at D1 (doc 38) */, 'temp_agency', 'strategy_board', 'contracts', 'stances' /* v0.10 */, 'room_levels', 'directors']);
   });
   it('an existing save at dungeon 4 is not buried: what it has opens silently on first look', () => {
     const veteran = baselineUnlocks(cleared(fresh(), 4));

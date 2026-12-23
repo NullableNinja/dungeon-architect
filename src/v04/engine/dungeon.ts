@@ -47,8 +47,11 @@ export interface DungeonState {
   temps?: Record<string, number>;
   /** v0.8 WP-03: dungeon 1 of a new company until its first raid is won (shorter first raid, Interim Supervisor). */
   firstSession?: true;
+  /** v0.10 battle stances (docs/40), keyed by `postKey`. Absent (or a post not listed) = Balanced. */
+  stances?: Record<string, StanceId>;
 }
 export type Post = { kind: 'room'; tile: number } | { kind: 'boss'; gate: BossGate };
+import type { StanceId } from './battleControls'; // v0.10
 
 const fail = (message: string): never => { throw new Error(message); };
 

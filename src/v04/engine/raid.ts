@@ -29,6 +29,8 @@ import { bestCleared, recordMilestone } from './milestones'; // v0.8 X-07
 import { RED_TAPE, gainRedTape, nudgesFor, redTapeOpen, redTapeRaid, redTapeTokens, type Nudge } from './redTape'; // v0.9 WP-02
 import { RED_TAPE_USED } from './unlocks'; // v0.9 WP-02
 import type { MemoText } from './content05'; // v0.9 WP-02
+import { RED_TAPE_STUN, type StanceId } from './battleControls'; // v0.10 battle controls
+import { incidentsOpen, setStance, stanceAt, stanceOptions, stancesOpen } from './stances'; // v0.10 battle controls
 import { SKIP_TEXT, activeDivision, divisionBattleMods, divisionLanding, divisionParty, divisionRaidFields, heatTick, isDivisionTile, newDivisionDungeon, parcelGems, type BranchId, type SkipTile } from './divisions';
 
 export type RaidStage = 'roll' | 'battle' | 'pick' | 'build' | 'memo' | 'fork';
@@ -111,6 +113,13 @@ export interface RaidState {
   winded?: number; burnt?: number[];
   /** v0.9 WP-02: Red Tape tokens held (0–3). Missing = this raid has no Red Tape (it opened after the Dungeon 2 clear). */
   redTape?: number;
+  // v0.10 battle controls (docs/40). All optional; an older save has none of them.
+  /** This raid's battles have Workplace Incidents (decided at the start, like Red Tape). */
+  incidents?: true;
+  /** The current battle has started playing: its stance and Red Tape complaint can no longer change (no replay-peek). */
+  stanceLocked?: true;
+  /** The hero served a Red Tape complaint in the current battle (stunned 1 turn); cleared when the battle resolves. */
+  tapeStun?: string;
 }
 export interface RaidOutcome {
   dungeon: number; raidNo: number; won: boolean; abandoned: boolean; partyName: string; line: string;
@@ -168,6 +177,7 @@ export function startRaid(c: CompanyState, n: number): CompanyState {
     log: [{ turn: 0, roll: null, tile: 0, kind: 'start', text: info.intro }], paid: 0,
     ...divisionRaidFields(division, n, replay), // v0.7b divisions
     ...(redTapeOpen(c) ? { redTape: RED_TAPE.start } : {}), // v0.9 WP-02
+    ...(incidentsOpen(c) ? { incidents: true as const } : {}), // v0.10 battle controls
   };
   return { ...c, raid, lastOutcome: null, counters: { ...c.counters, raids: c.counters.raids + 1 } };
 }
@@ -242,7 +252,10 @@ function fight(c: CompanyState, r: RaidState, context: BattleContext): RaidState
   const enemies = t.trapStatusPower > 1 ? heroCombatants(r).map(u => ({ ...u, statusPower: t.trapStatusPower })) : heroCombatants(r);
   const talentMods = { ...(t.skillDamageMult !== 1 ? { skillPower: t.skillDamageMult } : {}), ...(t.evolveAt !== SKILL_MAX_LEVEL ? { evolveAt: t.evolveAt } : {}) };
   const ambush = context.kind === 'room' ? { ambush: true } : {}; // v0.8 WP-01: the crew acts first in round 1 of a room fight
-  const battle = simulateBattle({ crew, enemies, seed: `${r.seed}:b:${r.turn}:${r.gatesDone}`, mods: { ...mods(r), ...talentMods, ...divisionBattleMods(r), ...ambush }, director: directorConfig(c, d, !!lord) }); // v0.7b divisions: heat
+  // v0.10 battle controls: the post's stance, this raid's incidents, and a Red Tape complaint served at the intro.
+  const stance = stanceAt(d, post);
+  const controls = { ...(stance !== 'balanced' ? { stance } : {}), ...(r.incidents ? { incidents: true } : {}), ...(r.tapeStun ? { stunAtStart: [r.tapeStun] } : {}) };
+  const battle = simulateBattle({ crew, enemies, seed: `${r.seed}:b:${r.turn}:${r.gatesDone}`, mods: { ...mods(r), ...talentMods, ...divisionBattleMods(r), ...ambush, ...controls }, director: directorConfig(c, d, !!lord) }); // v0.7b divisions: heat
   return { ...r, stage: 'battle', battle, context };
 }
 
@@ -264,7 +277,8 @@ export function resolveRaidBattle(c: CompanyState): CompanyState {
   if (postHeal > 0) for (const unit of result!.units.filter(u => u.side === 'crew')) if ((monsterHp[unit.id] ?? 0) > 0) monsterHp[unit.id] = Math.min(unit.maxHp, Math.round(monsterHp[unit.id]! + unit.maxHp * postHeal / 100));
   const careerBones = capCareer('bones_per_fight', effectSum(postEffects, 'bones_per_fight')); // v0.8 X-06: capped
   const fought = [...new Set([...r.fought, ...crewIds])];
-  let next: RaidState = { ...r, heroes, monsterHp, fought, winded: windedAfter(r), dropped: [...(r.dropped ?? []), ...fallen.flatMap(h => h.gear)], battle: null, revivesLeft: Math.max(0, r.revivesLeft - result!.revivesUsed), stage: 'roll' };
+  const { stanceLocked: _locked, tapeStun: _stun, ...settled } = r; // v0.10: the next battle starts unlocked
+  let next: RaidState = { ...settled, heroes, monsterHp, fought, winded: windedAfter(r), dropped: [...(r.dropped ?? []), ...fallen.flatMap(h => h.gear)], battle: null, revivesLeft: Math.max(0, r.revivesLeft - result!.revivesUsed), stage: 'roll' };
   const kills = result!.kills;
   let company: CompanyState = fileDowned({ ...c, counters: { ...c.counters, kills: c.counters.kills + kills } }, fallen, r.replay); // v0.8 X-11
   [company, next] = bank(company, next, BONES.battle + BONES.heroDowned * fallen.length + careerBones);
@@ -700,3 +714,52 @@ export function previewGateBattle(c: CompanyState, gate: BossGate, seed: string)
   return fight(c, { ...r, seed }, { kind: 'boss', gate })?.battle ?? null;
 }
 // end v0.8 WP-08
+
+// ---------- v0.10 battle controls: the battle intro (docs/40) ----------
+/** The post the current battle is fought at. */
+const battlePost = (r: RaidState): Post | null => (r.context ? (r.context.kind === 'boss' ? { kind: 'boss', gate: r.context.gate } : { kind: 'room', tile: r.context.tile }) : null);
+/** The battle intro can still change this fight: a battle waiting to play, not yet started (locked on first playback). */
+const introOpen = (c: CompanyState): boolean => { const r = c.raid; return !!r && r.stage === 'battle' && !!r.battle && !!r.context && !r.stanceLocked; };
+/** The stances the battle intro offers now ([] = no picker: stances closed, or the fight has started playing). */
+export function battleStanceOptions(c: CompanyState): StanceId[] {
+  const post = c.raid ? battlePost(c.raid) : null;
+  return post && introOpen(c) && stancesOpen(c) ? stanceOptions(post) : [];
+}
+/** The current battle's stance, as the fight was simulated (Balanced when none). */
+export const battleStance = (c: CompanyState): StanceId => c.raid?.battle?.stance ?? 'balanced';
+/** Re-simulate the waiting battle exactly as it was set up (same seed, turn and gate), with the current post settings. */
+function refight(c: CompanyState): CompanyState {
+  const r = c.raid!;
+  const fought = fight(c, { ...r, stage: 'roll', battle: null }, r.context!) ?? fail('Nobody is left to fight.');
+  return { ...c, raid: { ...fought!, log: r.log } };
+}
+/** Battle intro: set this post's stance (saved on the dungeon, so later fights here use it too) and re-run the fight. */
+export function chooseBattleStance(c: CompanyState, stance: StanceId): CompanyState {
+  if (!battleStanceOptions(c).includes(stance)) fail('The stance can only change before the fight starts.');
+  if (stance === battleStance(c)) return c;
+  return refight(setStance(c, c.raid!.dungeon, battlePost(c.raid!)!, stance));
+}
+/** The fight has started playing: stance and complaint are final (a reload shows the same fight, without the picker). */
+export function lockBattleStance(c: CompanyState): CompanyState {
+  const r = c.raid;
+  if (!r || r.stage !== 'battle' || r.stanceLocked) return c;
+  return { ...c, raid: { ...r, stanceLocked: true } };
+}
+/** The hero a Red Tape complaint would stun now (the strongest standing hero), or null when it is not on offer. */
+export function redTapeStunTarget(c: CompanyState): string | null {
+  const r = c.raid;
+  if (!r || !introOpen(c) || r.tapeStun || redTapeTokens(r) < RED_TAPE_STUN.cost) return null;
+  const fighting = new Set(r.battle!.units.filter(u => u.side === 'enemy').map(u => u.id));
+  const best = r.heroes.filter(h => h.hp > 0 && fighting.has(h.id))
+    .reduce<Hero | null>((a, h) => (!a || Math.max(h.stats.atk, h.stats.mag) > Math.max(a.stats.atk, a.stats.mag) ? h : a), null);
+  return best?.id ?? null;
+}
+/** Battle intro, manual only: spend one Red Tape token to stun the strongest hero for the first turn (once per battle). */
+export function serveRedTapeComplaint(c: CompanyState): CompanyState {
+  const target = redTapeStunTarget(c) ?? fail('No Red Tape complaint can be served now.');
+  const r = c.raid!;
+  const seen = Array.isArray(c.seen) ? c.seen : [];
+  const marked: CompanyState = seen.includes(RED_TAPE_USED) ? c : { ...c, seen: [...seen, RED_TAPE_USED] };
+  return refight({ ...marked, raid: { ...r, redTape: redTapeTokens(r) - RED_TAPE_STUN.cost, tapeStun: target! } });
+}
+// end v0.10 battle controls

@@ -245,7 +245,7 @@ describe('v0.9 WP-02: the tiered rollout', () => {
     const f = featureUnlock('red_tape');
     expect(f.rule).toEqual({ kind: 'cleared', dungeon: 2 });
     expect(f.line).toMatch(/Red Tape/);
-    expect(FEATURE_UNLOCKS.findIndex(x => x.id === 'red_tape')).toBe(FEATURE_UNLOCKS.findIndex(x => x.id === 'forge') + 1);
+    expect(FEATURE_UNLOCKS.findIndex(x => x.id === 'red_tape')).toBe(FEATURE_UNLOCKS.findIndex(x => x.id === 'forge') + 2); // v0.10: Workplace Incidents (D1 clear) sit between
     const d1 = newCompany('rt-d1');
     const oneCleared = { ...d1, dungeons: [{ ...d1.dungeons[0]!, cleared: true }] };
     expect(isUnlocked(oneCleared, 'red_tape')).toBe(false);

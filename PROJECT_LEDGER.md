@@ -2040,3 +2040,36 @@ Each commit must include at least one new change marker. Include date/time with 
 - Art: `paper_kit` step in tools/process-v05-art.py (13 emblems to ui/emblem-<id>.webp, `artLibrary.json` `paperKit`). `RedTapeIcon` draws the `red_tape` emblem, with the SVG ribbon as fallback. `RedTapeSnip` plays `red_tape_snip` once when a nudge is spent. Fix: the nudge pause now holds until the hop starts, so the landing's event card no longer shows before the token moves.
 - Evidence: tsc clean; vitest 81 files / 1,133 tests (17 skipped); art processor tests 4/4, and the processor re-run is idempotent; build OK; phone smoke 40/40. Screenshots are in the scratchpad (v09-redtape 03, 09). [Work log](worklogs/claude/20261223-claude-v09-redtape-002.md).
 - Next: wire the other paper-kit emblems (Winded and the goals) when their screens are touched.
+
+<!-- change: 20261223-claude-v10-battle-controls-001 -->
+### 20261223-claude-v10-battle-controls-001 — feat(v0.10): battle stances, Workplace Incidents, Red Tape complaint
+- Date: 2026-12-23 (America/Chicago); actor: Claude (v0.10 subagent); task: Tommy's "more controls over auto battle / an event every 5 turns", lead-approved for v0.10; worktree branch off v09-int c01fe32. Not pushed.
+- Stances, one per post (`DungeonState.stances`, optional and repaired; Balanced stored as absent):
+  - Hold: ATK −15%, DEF +20%.
+  - All-out: ATK +20%, DEF −15%.
+  - Protect (boss posts): crew take 50% of hits aimed at the boss, ATK −10%.
+  - Focus healer: a healer first, else the most wounded hero, through a taunt, ATK −20%.
+  - DEF acts on damage taken. As a stat, All-out was strictly dominant.
+  - Where they are set: a 44 px chip row in StaffPicker, and a compact picker on the battle intro. The intro re-runs the waiting fight on the same seed and locks at first playback (`raid.stanceLocked`), so watch, reload and switch is closed. Autopilot never changes a stance.
+- Workplace Incidents, from Dungeon 2:
+  - Ten incidents, weighted, on their own rng stream on the battle seed.
+  - Telegraphed after turn 4, fired after turn 5, every 5 turns, at most 3 a battle.
+  - The event card is the v0.8 board card, speed-scaled, and Skip still works.
+- Red Tape complaint: once per battle, by hand only, 1 token stuns the strongest hero on turn 1.
+- Rollout: `incidents` after D1 and `stances` after D3, with memo lines and grandfathering; docs/35 updated. Design, tables and simulator results are in [docs/40](docs/40_BATTLE_CONTROLS.md).
+- Evidence:
+  - tsc clean.
+  - vitest 86 files / 1,218 tests (17 skipped); tests/v10-battle-controls.test.tsx has 32 tests.
+  - Exploit probes 15/15; build OK; phone smoke 40/40.
+  - Simulator, 192 paired raids a tier, Δ raid win vs Balanced at D2/D3/D5/D8:
+    - Hold +1.6/−4.2/+5.7/0
+    - All-out +2.1/+6.2/−3.1/−0.5
+    - Protect +1.1/−2.1/+3.7/−1.5
+    - Focus +1.1/−6.3/−5.7/0
+    - Incidents +0.6/−1.1/−3.1/+0.5
+  - Pacing guards are green and none was loosened, but two numbers moved:
+    - WP-01 HP-at-final-boss: 54.6 → 61.9% (≤ 66%).
+    - D5 clear median: 7.22 → 7.51 h.
+  - 390×844 screenshots are in the scratchpad (v10-battle).
+  - [Work log](worklogs/claude/20261223-claude-v10-battle-controls-001.md).
+- Next: Tommy decides whether autopilot should ignore post stances, the intro countdown length, the 3-incident cap, and incident art.

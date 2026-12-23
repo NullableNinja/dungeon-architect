@@ -21,11 +21,13 @@ Code: `src/v04/engine/unlocks.ts` holds the one ordered schedule (`FEATURE_UNLOC
 | 1 | Trap building | After Dungeon 1 | Home | Empty corridors can hold traps now. Every hit softens a party before it reaches your bosses. |
 | 2 | Treasury | After Dungeon 1 | Gear › Treasury | Spare gold buys chests of gear. Handy when a dungeon starts hitting harder. |
 | 3 | The Forge | After Dungeon 1 (with the Treasury), or at rank 3 | Gear › Forge | Bones from every raid now upgrade the gear your crew is wearing. |
+| 3a | Workplace Incidents (v0.10, docs/40) | After Dungeon 1 | Home | Fights get eventful: every 5 turns a Workplace Incident helps one side or the other, with a turn of warning. |
 | 3b | Red Tape (v0.9 WP-02) | After Dungeon 2 | Home | Paperwork bends the dice: spend a Red Tape token to move a roll one tile less or more. |
 | 4 | Daily Briefing | After 10 raids | Home | Three small jobs a day, each with a reward. A nice reason to drop in. |
 | 5 | Temp Agency | After Dungeon 3 | Home | More desks than monsters? Temps keep a dungeon running while you hire. |
 | 6 | Strategy Board | After Dungeon 3 | Company | Souls buy permanent upgrades for traps, hiring, gold and skills. |
 | 7 | Hiring Contracts | After Dungeon 3 | Hire | Gems sign a Legendary monster, with a new type guaranteed before long. |
+| 7b | Battle stances (v0.10, docs/40) | After Dungeon 3 | Home | Every post gets a stance: hold the line, go all-out, protect the boss or focus the healer. Set it in Manage. |
 | 8 | Remodelling (room levels) | After Dungeon 4 | Home | Remodelling rooms pays off now: every room level makes the monsters posted there stronger. |
 | 9 | Board of Directors | After Dungeon 4 | Company | The Lords you beat have joined your board. Seat one in a dungeon and it fights the final battle. |
 | 10 | Mergers | The first time 3 monsters of one type share a rank (below Epic) | Crew | Three of a kind at the same rank merge into one stronger, rarer employee. *Plus the nudge: "You have three Common Goblin Grunts. Open one in Crew and merge the other two into it."* |
@@ -72,6 +74,8 @@ A buyout resets the dungeon track to dungeon 1. A buyout also requires a Dungeon
 | Treasury | a chest opened, or its explainer read |
 | Forge | an item above Lv 1 or reforged, or the Blacksmith explainer read |
 | Red Tape (v0.9) | a raid running with Red Tape, or a nudge ever spent (`seen` mark `red_tape:used`) |
+| Workplace Incidents (v0.10) | a raid running with incidents (`raid.incidents`) |
+| Battle stances (v0.10) | any post with a stance other than Balanced (`dungeon.stances`) |
 | Daily Briefing | an objective claimed, a streak, or its explainer read |
 | Temp Agency | temps on any desk |
 | Strategy Board | any node owned, or its explainer read |
