@@ -19,6 +19,7 @@ import { directorName } from '../engine/directors';
 import { Coach } from './help/Coach';
 import { HomeScreen } from './HomeScreen';
 import { StaffCameo } from './StaffCameo';
+import { GetStronger } from './Threat08'; // v0.8 WP-08
 
 
 const GATE_NAME: Record<BossGate, string> = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart (final boss)' };
@@ -95,6 +96,7 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
     </Sheet>
     {o.won && o.items.length > 0 && <StaffCameo roles={['appraiser']} staffKey="appraiser" line={`${o.items.length} piece${o.items.length === 1 ? '' : 's'} of gear logged into the vault.`} className="compact" />}
     {!o.won && !o.abandoned && <StaffCameo roles={['security']} staffKey="stations" fallbackLine="In my defence, they had a very convincing clipboard." className="compact" />}
+    {/* v0.8 WP-08 */}{!o.won && <GetStronger company={company} act={act} n={o.dungeon} />}
     <Coach company={company} act={act} />
     {autopilot === 'continue' && tooManyLosses && <p className="v61-note">Auto-continue paused: {streak} raids lost in a row. Thieves take gold and gear on every loss, so strengthen the crew (staff, gear, room upgrades) or replay an easier dungeon before starting the next raid.</p>}
     {countdown > 0 && <p className="v5-autonext">Auto-continue: next raid in {countdown}… <button type="button" className="v4-secondary" onClick={() => onAutopilot('path')}>Stop</button></p>}
