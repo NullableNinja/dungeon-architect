@@ -2666,3 +2666,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - Small fixes: Remodel footer layout at 390 px; rarity letters on gear cells; axe heading-order on Crew and the raid overlays; the coach's Skip 44 px; incident cards use stand-in ui-kit art.
 - Evidence: tsc clean; vitest 1,604 passed / 53 skipped (new `tests/v1-polish.test.tsx`, 27); build OK; 11 art validators PASS; phone smoke 48/48; axe heading-order 0 on every room and raid stage. [Work log](worklogs/claude/20261224-claude-v1-polish-001.md).
 - Open: "Staff it" on threat rows (W4); the narrative owner's pass over the new copy; whether 390×844 should fold too and whether Auto-continue should pause for the shift report (Tommy).
+
+<!-- change: 20261224-claude-v0104-001 -->
+### 20261224-claude-v0104-001 — version 0.10.4 (polish: shift report, Since you left, Tips & memos, folded header)
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.10.4 release, branch v1-int.
+- v0.10.4 = v0.10.3 + the polish pack (17c1b5a). Lead calls on its two questions (docs/43 decisions): the Dungeons header folds up to 900 px tall (DESK_FOLD_QUERY 760 → 900; on the 20 h save at 390×844 the board top sat 37 px above the bar), and the shift report waits instead of pausing Auto-continue.
+- Evidence: the polish, a11y, navigation and guidance suites pass (97) after the fold change; the clean-copy release checks follow. [Work log](worklogs/claude/20261224-claude-v0104-001.md).

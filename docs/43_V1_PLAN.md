@@ -116,6 +116,8 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Doc 41 decisions 3–15 | take the roadmap's recommendation unless Tommy says otherwise; recorded here as each lands | lead (delegated) |
 | Publishing: publish every build as soon as its checks pass, without asking (standing approval, 2026-12-24) | yes | Tommy |
 | Navigation: Defend on every screen, rooms as menus | yes | Tommy |
+| Dungeons header folds on screens up to 900 px tall (not only ≤ 760): the board stays in view on regular phones | yes | lead |
+| The shift report waits for a calm moment rather than pausing Auto-continue (no Overtime button) | yes | lead |
 | Hero curve past D4: escalation cap 60 → 4, then ×1.3 a dungeon (board fatigue removed the trap damage that kept pace; without it runs stall at D7–9). 40 h depth D54 → D26–28; frontier win rate 60% at 12 h, 67% at 40 h | yes; ships in v0.10.1 | lead (delegated) |
 | Home-screen name "Architect" (fits iOS's ~12 characters; "Dungeons" was generic) | yes | lead |
 | Bar = Dungeons · Crew · DEFEND · Hire · HQ (Hire, not Gear: Gear is mostly automatic and its Forge/Treasury open later) | keep | lead |

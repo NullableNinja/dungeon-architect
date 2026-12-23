@@ -5,7 +5,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useTour } from '../guide/Spotlight';
 
 /** Screens this short or shorter fold the cards (360×640, 375×667, a phone held sideways). 390×844 keeps them open. */
-export const DESK_FOLD_QUERY = '(max-height: 760px)';
+export const DESK_FOLD_QUERY = '(max-height: 900px)'; // lead: fold on regular phones too (a 20 h save at 390×844 put the board top 37 px above the bar)
 
 const media = () => (typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(DESK_FOLD_QUERY) : null);
 /** True while the viewport is short enough to fold Home's cards (false where matchMedia is missing, e.g. jsdom). */
