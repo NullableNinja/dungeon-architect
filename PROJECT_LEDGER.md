@@ -1461,3 +1461,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - v0.7.0 (source c259332) published as gh-pages 277c943; GitHub's Pages deploy queued for several minutes, then served index-CiFDem13.js about 6 minutes after the push.
 - Evidence: Live Playwright smoke at 390×844: Home (floor plan 58% of the screen), Company, Strategy Board, Case Files and Directors drawers opened with zero page errors. [Work log](worklogs/claude/20261223-claude-v070-live-001.md).
 - Next: v0.8 integration on a local branch; ChatGPT batch 2.
+
+<!-- change: 20261223-claude-build-stamp-001 -->
+### 20261223-claude-build-stamp-001 — feat: version and build stamp in Settings; version 0.7.1
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy's request: Settings shows 'Dungeon Architect v0.7.1 · build <commit> · <date>' (vite define __BUILD_SHA__/__BUILD_DATE__ via buildInfo.ts) so he can tell whether he is on the latest build. Version bumped to 0.7.1 for the art drop.
+- Evidence: Full suite green; build embeds the commit; tsc clean. [Work log](worklogs/claude/20261223-claude-build-stamp-001.md).
+- Next: Merge the art wiring; publish v0.7.1.
