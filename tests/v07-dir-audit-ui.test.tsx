@@ -40,7 +40,7 @@ describe('Directors roster', () => {
     expect(html).toContain(`${directorLevelCost(4)} souls`);
     expect(html).toContain('Reassign');
     expect(html.match(/Vacant seat/g)).toHaveLength(4);
-    expect(html).toContain('class="v7-crown"');
+    expect(html).toContain('data-art="true"'); // art wire: director-library portraits
     expect(html).not.toMatch(EMOJI);
   });
   it('explains why Level up is disabled', () => {
@@ -68,14 +68,15 @@ describe('Director’s Chair', () => {
 });
 
 describe('BattleView renders the Director', () => {
-  it('crowns the Director unit in the final-boss battle', () => {
+  it('draws the Director unit (its own crowned art) in the final-boss battle', () => {
     let c = assignDirector({ ...newCompany('bv'), directors: [{ id: 'tower', level: 1, tenure: 0 }] }, 1, 'tower');
     c = startRaid(c, 1);
     c = rollDie({ ...c, raid: { ...c.raid!, gatesDone: 2, turn: 200 } });
     const html = renderToStaticMarkup(<BattleView battle={c.raid!.battle!} speed={2} onDone={() => {}} />);
     expect(html).toContain('data-fighter="dir:tower"');
     expect(html).toContain('v7-director');
-    expect(html).toContain('class="v7-crown"');
+    expect(html).toContain('data-look="director_tower"'); // art wire: the strip carries the crown, no CSS crown
+    expect(html).not.toContain('class="v7-crown"');
     expect(html).toContain(directorName('tower'));
   });
   it('leaves ordinary battles alone', () => {

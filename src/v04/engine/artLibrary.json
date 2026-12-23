@@ -1,0 +1,1316 @@
+{
+ "ui": {
+  "ui": [
+   "dungeons",
+   "crew",
+   "company",
+   "blacksmith",
+   "tavern",
+   "gold",
+   "souls",
+   "settings",
+   "help",
+   "roll",
+   "autopilot",
+   "speed",
+   "leave",
+   "lock",
+   "alert",
+   "handbook"
+  ],
+  "stat": [
+   "might",
+   "grit",
+   "hustle",
+   "luck",
+   "sorcery",
+   "hp",
+   "attack",
+   "defence",
+   "magic",
+   "resistance",
+   "speed",
+   "crit",
+   "dodge",
+   "card",
+   "chest",
+   "promotion",
+   "bones",
+   "gems",
+   "bone_pile",
+   "gem_cluster"
+  ],
+  "rank": [
+   "rank_1",
+   "rank_2",
+   "rank_3",
+   "rank_4",
+   "rank_5",
+   "rank_6",
+   "rank_7",
+   "rank_8",
+   "rank_9",
+   "rank_10",
+   "rank_11",
+   "rank_12"
+  ],
+  "stamp": [
+   "approved",
+   "written_off",
+   "certified",
+   "filed",
+   "confidential",
+   "past_due",
+   "promoted",
+   "void",
+   "favoured",
+   "even",
+   "risky"
+  ],
+  "texture": [
+   "paper_aged",
+   "paper_ledger",
+   "panel_ink",
+   "brass_foil"
+  ],
+  "chest": [
+   {
+    "id": "supply_closed",
+    "baseline": 0.8037
+   },
+   {
+    "id": "supply_open",
+    "baseline": 0.8965
+   },
+   {
+    "id": "rare_closed",
+    "baseline": 0.8223
+   },
+   {
+    "id": "rare_open",
+    "baseline": 0.8975
+   },
+   {
+    "id": "legendary_closed",
+    "baseline": 0.8926
+   },
+   {
+    "id": "legendary_open",
+    "baseline": 0.8965
+   }
+  ],
+  "background": [
+   "forge"
+  ]
+ },
+ "biome": {
+  "stages": {
+   "basement": {
+    "boss_mini": {
+     "floorTop": 0.625,
+     "floorHeight": 0.375,
+     "estimated": true
+    },
+    "boss_mid": {
+     "floorTop": 0.582,
+     "floorHeight": 0.418,
+     "estimated": true
+    },
+    "boss_final": {
+     "floorTop": 0.6445,
+     "floorHeight": 0.3555,
+     "estimated": true
+    }
+   },
+   "crypt": {
+    "boss_mini": {
+     "floorTop": 0.625,
+     "floorHeight": 0.375,
+     "estimated": true
+    },
+    "boss_mid": {
+     "floorTop": 0.6172,
+     "floorHeight": 0.3828,
+     "estimated": true
+    },
+    "boss_final": {
+     "floorTop": 0.6016,
+     "floorHeight": 0.3984,
+     "estimated": true
+    }
+   },
+   "foundry": {
+    "battle": {
+     "floorTop": 0.582,
+     "floorHeight": 0.418,
+     "estimated": true
+    },
+    "boss_mini": {
+     "floorTop": 0.6152,
+     "floorHeight": 0.3848,
+     "estimated": true
+    },
+    "boss_mid": {
+     "floorTop": 0.6133,
+     "floorHeight": 0.3867,
+     "estimated": true
+    },
+    "boss_final": {
+     "floorTop": 0.6641,
+     "floorHeight": 0.3359,
+     "estimated": true
+    }
+   },
+   "kitchen": {
+    "battle": {
+     "floorTop": 0.6094,
+     "floorHeight": 0.3906,
+     "estimated": true
+    },
+    "boss_mini": {
+     "floorTop": 0.623,
+     "floorHeight": 0.377,
+     "estimated": true
+    },
+    "boss_mid": {
+     "floorTop": 0.6348,
+     "floorHeight": 0.3652,
+     "estimated": true
+    },
+    "boss_final": {
+     "floorTop": 0.5859,
+     "floorHeight": 0.4141,
+     "estimated": true
+    }
+   },
+   "postal": {
+    "battle": {
+     "floorTop": 0.6094,
+     "floorHeight": 0.3906,
+     "estimated": true
+    },
+    "boss_mini": {
+     "floorTop": 0.6172,
+     "floorHeight": 0.3828,
+     "estimated": true
+    },
+    "boss_mid": {
+     "floorTop": 0.5977,
+     "floorHeight": 0.4023,
+     "estimated": true
+    },
+    "boss_final": {
+     "floorTop": 0.6348,
+     "floorHeight": 0.3652,
+     "estimated": true
+    }
+   },
+   "sewer": {
+    "battle": {
+     "floorTop": 0.6094,
+     "floorHeight": 0.3906,
+     "estimated": true
+    },
+    "boss_mini": {
+     "floorTop": 0.6094,
+     "floorHeight": 0.3906,
+     "estimated": true
+    },
+    "boss_mid": {
+     "floorTop": 0.5928,
+     "floorHeight": 0.4072,
+     "estimated": true
+    },
+    "boss_final": {
+     "floorTop": 0.6191,
+     "floorHeight": 0.3809,
+     "estimated": true
+    }
+   },
+   "tower": {
+    "battle": {
+     "floorTop": 0.6133,
+     "floorHeight": 0.3867,
+     "estimated": true
+    },
+    "boss_mini": {
+     "floorTop": 0.6455,
+     "floorHeight": 0.3545,
+     "estimated": true
+    },
+    "boss_mid": {
+     "floorTop": 0.6133,
+     "floorHeight": 0.3867,
+     "estimated": true
+    },
+    "boss_final": {
+     "floorTop": 0.623,
+     "floorHeight": 0.377,
+     "estimated": true
+    }
+   },
+   "vault": {
+    "boss_mini": {
+     "floorTop": 0.6172,
+     "floorHeight": 0.3828,
+     "estimated": true
+    },
+    "boss_mid": {
+     "floorTop": 0.5977,
+     "floorHeight": 0.4023,
+     "estimated": true
+    },
+    "boss_final": {
+     "floorTop": 0.6289,
+     "floorHeight": 0.3711,
+     "estimated": true
+    }
+   }
+  },
+  "tiles": {
+   "basement": [
+    "start",
+    "minion_room",
+    "trap",
+    "vault",
+    "campfire",
+    "shrine",
+    "build",
+    "card_shrine",
+    "memo",
+    "corridor",
+    "mini",
+    "mid",
+    "final",
+    "path",
+    "corner",
+    "prop"
+   ],
+   "crypt": [
+    "start",
+    "minion_room",
+    "trap",
+    "vault",
+    "campfire",
+    "shrine",
+    "build",
+    "card_shrine",
+    "memo",
+    "corridor",
+    "mini",
+    "mid",
+    "final",
+    "path",
+    "corner",
+    "prop"
+   ],
+   "foundry": [
+    "start",
+    "minion_room",
+    "trap",
+    "vault",
+    "campfire",
+    "shrine",
+    "build",
+    "card_shrine",
+    "memo",
+    "corridor",
+    "mini",
+    "mid",
+    "final",
+    "path",
+    "corner",
+    "prop"
+   ],
+   "kitchen": [
+    "start",
+    "minion_room",
+    "trap",
+    "vault",
+    "campfire",
+    "shrine",
+    "build",
+    "card_shrine",
+    "memo",
+    "corridor",
+    "mini",
+    "mid",
+    "final",
+    "walk_in",
+    "grill",
+    "path"
+   ],
+   "postal": [
+    "start",
+    "minion_room",
+    "trap",
+    "vault",
+    "campfire",
+    "shrine",
+    "build",
+    "card_shrine",
+    "memo",
+    "corridor",
+    "mini",
+    "mid",
+    "final",
+    "sorting",
+    "dead_letter",
+    "path"
+   ],
+   "sewer": [
+    "start",
+    "minion_room",
+    "trap",
+    "vault",
+    "campfire",
+    "shrine",
+    "build",
+    "card_shrine",
+    "memo",
+    "corridor",
+    "mini",
+    "mid",
+    "final",
+    "path",
+    "corner",
+    "prop"
+   ],
+   "tower": [
+    "start",
+    "minion_room",
+    "trap",
+    "vault",
+    "campfire",
+    "shrine",
+    "build",
+    "card_shrine",
+    "memo",
+    "corridor",
+    "mini",
+    "mid",
+    "final",
+    "path",
+    "corner",
+    "prop"
+   ],
+   "vault": [
+    "start",
+    "minion_room",
+    "trap",
+    "vault",
+    "campfire",
+    "shrine",
+    "build",
+    "card_shrine",
+    "memo",
+    "corridor",
+    "mini",
+    "mid",
+    "final",
+    "path",
+    "corner",
+    "prop"
+   ]
+  },
+  "boards": [
+   "postal",
+   "kitchen"
+  ],
+  "divisions": [
+   "postal",
+   "kitchen"
+  ]
+ },
+ "gear": {
+  "legacy": {
+   "discount_wooden_sword": "weapon_sword_wood_01",
+   "club_of_consensus": "weapon_mace_01",
+   "reply_all_wand": "weapon_wand_01",
+   "queue_cutter": "weapon_dagger_01",
+   "spork_of_destiny": "weapon_kitchen_01",
+   "fiscal_axe": "weapon_axe_01",
+   "performance_bow": "weapon_bow_01",
+   "desk_lamp_scepter": "weapon_scepter_02",
+   "mace_of_minutes": "weapon_mace_02",
+   "letter_opener": "weapon_stationery_02",
+   "fountain_pen_staff": "weapon_staff_02",
+   "hammer_of_approval": "weapon_hammer_02",
+   "paperclip_whip": "weapon_whip_02",
+   "bonus_blade": "weapon_sword_steel_02",
+   "staple_gun_crossbow": "weapon_crossbow_03",
+   "mop_of_malice": "weapon_staff_03",
+   "boxing_gloves_hr": "weapon_fist_03",
+   "wand_of_oh_no": "weapon_wand_03",
+   "sabre_of_the_board": "weapon_sword_steel_03",
+   "ultimate_pie_server": "weapon_kitchen_03",
+   "helm_of_mild_concern": "armor_helm_01",
+   "probationary_vest": "armor_vest_01",
+   "cardigan_of_compliance": "armor_cardigan_01",
+   "quartermaster_coat": "armor_coat_01",
+   "steel_toed_slippers": "armor_boots_01",
+   "apron_of_liability": "armor_apron_01",
+   "cape_of_side_quests": "armor_cloak_01",
+   "shield_of_denial": "armor_shield_02",
+   "suit_of_armor": "armor_suit_02",
+   "goggles_of_oversight": "armor_goggles_02",
+   "hard_hat_of_prophecy": "armor_hat_02",
+   "robe_of_technicalities": "armor_robe_02",
+   "comfy_combat_boots": "armor_boots_02",
+   "paper_plate_armor": "armor_plate_02",
+   "vest_of_reserves": "armor_vest_03",
+   "gauntlets_of_grit": "armor_gauntlets_03",
+   "raincoat_of_omen": "armor_coat_03",
+   "crown_of_middle_management": "armor_crown_03",
+   "cloak_of_executive_escape": "armor_cloak_03",
+   "armor_of_unlimited_pto": "armor_plate_03",
+   "lucky_copper": "trinket_coin_01",
+   "mug_of_morale": "trinket_mug_01",
+   "cracked_hourglass": "trinket_hourglass_01",
+   "lanyard_of_authority": "trinket_lanyard_01",
+   "rubber_stamp": "trinket_stamp_01",
+   "abacus_of_fate": "trinket_abacus_02",
+   "ring_of_plausibility": "trinket_ring_02",
+   "tiny_desk_fan": "trinket_fan_02",
+   "inkwell_of_ancients": "trinket_inkwell_02",
+   "executive_cufflinks": "trinket_cufflinks_02",
+   "pocket_mushroom": "trinket_plant_02",
+   "unbreakable_clipboard": "trinket_clipboard_02",
+   "souvenir_soul_wisp": "trinket_jar_03",
+   "emergency_whistle": "trinket_whistle_03",
+   "charm_of_side_eye": "trinket_amulet_03",
+   "pension_piggy": "trinket_piggy_bank_03"
+  },
+  "entries": {
+   "weapon_sword_wood_01": {
+    "slot": "weapon",
+    "family": "sword_wood",
+    "variant": 1
+   },
+   "weapon_sword_steel_01": {
+    "slot": "weapon",
+    "family": "sword_steel",
+    "variant": 1
+   },
+   "weapon_axe_01": {
+    "slot": "weapon",
+    "family": "axe",
+    "variant": 1
+   },
+   "weapon_mace_01": {
+    "slot": "weapon",
+    "family": "mace",
+    "variant": 1
+   },
+   "weapon_hammer_01": {
+    "slot": "weapon",
+    "family": "hammer",
+    "variant": 1
+   },
+   "weapon_dagger_01": {
+    "slot": "weapon",
+    "family": "dagger",
+    "variant": 1
+   },
+   "weapon_spear_01": {
+    "slot": "weapon",
+    "family": "spear",
+    "variant": 1
+   },
+   "weapon_stationery_01": {
+    "slot": "weapon",
+    "family": "stationery",
+    "variant": 1
+   },
+   "weapon_bow_01": {
+    "slot": "weapon",
+    "family": "bow",
+    "variant": 1
+   },
+   "weapon_crossbow_01": {
+    "slot": "weapon",
+    "family": "crossbow",
+    "variant": 1
+   },
+   "weapon_staff_01": {
+    "slot": "weapon",
+    "family": "staff",
+    "variant": 1
+   },
+   "weapon_wand_01": {
+    "slot": "weapon",
+    "family": "wand",
+    "variant": 1
+   },
+   "weapon_scepter_01": {
+    "slot": "weapon",
+    "family": "scepter",
+    "variant": 1
+   },
+   "weapon_whip_01": {
+    "slot": "weapon",
+    "family": "whip",
+    "variant": 1
+   },
+   "weapon_fist_01": {
+    "slot": "weapon",
+    "family": "fist",
+    "variant": 1
+   },
+   "weapon_kitchen_01": {
+    "slot": "weapon",
+    "family": "kitchen",
+    "variant": 1
+   },
+   "weapon_sword_wood_02": {
+    "slot": "weapon",
+    "family": "sword_wood",
+    "variant": 2
+   },
+   "weapon_sword_steel_02": {
+    "slot": "weapon",
+    "family": "sword_steel",
+    "variant": 2
+   },
+   "weapon_axe_02": {
+    "slot": "weapon",
+    "family": "axe",
+    "variant": 2
+   },
+   "weapon_mace_02": {
+    "slot": "weapon",
+    "family": "mace",
+    "variant": 2
+   },
+   "weapon_hammer_02": {
+    "slot": "weapon",
+    "family": "hammer",
+    "variant": 2
+   },
+   "weapon_dagger_02": {
+    "slot": "weapon",
+    "family": "dagger",
+    "variant": 2
+   },
+   "weapon_spear_02": {
+    "slot": "weapon",
+    "family": "spear",
+    "variant": 2
+   },
+   "weapon_stationery_02": {
+    "slot": "weapon",
+    "family": "stationery",
+    "variant": 2
+   },
+   "weapon_bow_02": {
+    "slot": "weapon",
+    "family": "bow",
+    "variant": 2
+   },
+   "weapon_crossbow_02": {
+    "slot": "weapon",
+    "family": "crossbow",
+    "variant": 2
+   },
+   "weapon_staff_02": {
+    "slot": "weapon",
+    "family": "staff",
+    "variant": 2
+   },
+   "weapon_wand_02": {
+    "slot": "weapon",
+    "family": "wand",
+    "variant": 2
+   },
+   "weapon_scepter_02": {
+    "slot": "weapon",
+    "family": "scepter",
+    "variant": 2
+   },
+   "weapon_whip_02": {
+    "slot": "weapon",
+    "family": "whip",
+    "variant": 2
+   },
+   "weapon_fist_02": {
+    "slot": "weapon",
+    "family": "fist",
+    "variant": 2
+   },
+   "weapon_kitchen_02": {
+    "slot": "weapon",
+    "family": "kitchen",
+    "variant": 2
+   },
+   "weapon_sword_wood_03": {
+    "slot": "weapon",
+    "family": "sword_wood",
+    "variant": 3
+   },
+   "weapon_sword_steel_03": {
+    "slot": "weapon",
+    "family": "sword_steel",
+    "variant": 3
+   },
+   "weapon_axe_03": {
+    "slot": "weapon",
+    "family": "axe",
+    "variant": 3
+   },
+   "weapon_mace_03": {
+    "slot": "weapon",
+    "family": "mace",
+    "variant": 3
+   },
+   "weapon_hammer_03": {
+    "slot": "weapon",
+    "family": "hammer",
+    "variant": 3
+   },
+   "weapon_dagger_03": {
+    "slot": "weapon",
+    "family": "dagger",
+    "variant": 3
+   },
+   "weapon_spear_03": {
+    "slot": "weapon",
+    "family": "spear",
+    "variant": 3
+   },
+   "weapon_stationery_03": {
+    "slot": "weapon",
+    "family": "stationery",
+    "variant": 3
+   },
+   "weapon_bow_03": {
+    "slot": "weapon",
+    "family": "bow",
+    "variant": 3
+   },
+   "weapon_crossbow_03": {
+    "slot": "weapon",
+    "family": "crossbow",
+    "variant": 3
+   },
+   "weapon_staff_03": {
+    "slot": "weapon",
+    "family": "staff",
+    "variant": 3
+   },
+   "weapon_wand_03": {
+    "slot": "weapon",
+    "family": "wand",
+    "variant": 3
+   },
+   "weapon_scepter_03": {
+    "slot": "weapon",
+    "family": "scepter",
+    "variant": 3
+   },
+   "weapon_whip_03": {
+    "slot": "weapon",
+    "family": "whip",
+    "variant": 3
+   },
+   "weapon_fist_03": {
+    "slot": "weapon",
+    "family": "fist",
+    "variant": 3
+   },
+   "weapon_kitchen_03": {
+    "slot": "weapon",
+    "family": "kitchen",
+    "variant": 3
+   },
+   "armor_helm_01": {
+    "slot": "armor",
+    "family": "helm",
+    "variant": 1
+   },
+   "armor_hat_01": {
+    "slot": "armor",
+    "family": "hat",
+    "variant": 1
+   },
+   "armor_hood_01": {
+    "slot": "armor",
+    "family": "hood",
+    "variant": 1
+   },
+   "armor_vest_01": {
+    "slot": "armor",
+    "family": "vest",
+    "variant": 1
+   },
+   "armor_coat_01": {
+    "slot": "armor",
+    "family": "coat",
+    "variant": 1
+   },
+   "armor_robe_01": {
+    "slot": "armor",
+    "family": "robe",
+    "variant": 1
+   },
+   "armor_cardigan_01": {
+    "slot": "armor",
+    "family": "cardigan",
+    "variant": 1
+   },
+   "armor_plate_01": {
+    "slot": "armor",
+    "family": "plate",
+    "variant": 1
+   },
+   "armor_cloak_01": {
+    "slot": "armor",
+    "family": "cloak",
+    "variant": 1
+   },
+   "armor_boots_01": {
+    "slot": "armor",
+    "family": "boots",
+    "variant": 1
+   },
+   "armor_gauntlets_01": {
+    "slot": "armor",
+    "family": "gauntlets",
+    "variant": 1
+   },
+   "armor_shield_01": {
+    "slot": "armor",
+    "family": "shield",
+    "variant": 1
+   },
+   "armor_apron_01": {
+    "slot": "armor",
+    "family": "apron",
+    "variant": 1
+   },
+   "armor_crown_01": {
+    "slot": "armor",
+    "family": "crown",
+    "variant": 1
+   },
+   "armor_goggles_01": {
+    "slot": "armor",
+    "family": "goggles",
+    "variant": 1
+   },
+   "armor_suit_01": {
+    "slot": "armor",
+    "family": "suit",
+    "variant": 1
+   },
+   "armor_helm_02": {
+    "slot": "armor",
+    "family": "helm",
+    "variant": 2
+   },
+   "armor_hat_02": {
+    "slot": "armor",
+    "family": "hat",
+    "variant": 2
+   },
+   "armor_hood_02": {
+    "slot": "armor",
+    "family": "hood",
+    "variant": 2
+   },
+   "armor_vest_02": {
+    "slot": "armor",
+    "family": "vest",
+    "variant": 2
+   },
+   "armor_coat_02": {
+    "slot": "armor",
+    "family": "coat",
+    "variant": 2
+   },
+   "armor_robe_02": {
+    "slot": "armor",
+    "family": "robe",
+    "variant": 2
+   },
+   "armor_cardigan_02": {
+    "slot": "armor",
+    "family": "cardigan",
+    "variant": 2
+   },
+   "armor_plate_02": {
+    "slot": "armor",
+    "family": "plate",
+    "variant": 2
+   },
+   "armor_cloak_02": {
+    "slot": "armor",
+    "family": "cloak",
+    "variant": 2
+   },
+   "armor_boots_02": {
+    "slot": "armor",
+    "family": "boots",
+    "variant": 2
+   },
+   "armor_gauntlets_02": {
+    "slot": "armor",
+    "family": "gauntlets",
+    "variant": 2
+   },
+   "armor_shield_02": {
+    "slot": "armor",
+    "family": "shield",
+    "variant": 2
+   },
+   "armor_apron_02": {
+    "slot": "armor",
+    "family": "apron",
+    "variant": 2
+   },
+   "armor_crown_02": {
+    "slot": "armor",
+    "family": "crown",
+    "variant": 2
+   },
+   "armor_goggles_02": {
+    "slot": "armor",
+    "family": "goggles",
+    "variant": 2
+   },
+   "armor_suit_02": {
+    "slot": "armor",
+    "family": "suit",
+    "variant": 2
+   },
+   "armor_helm_03": {
+    "slot": "armor",
+    "family": "helm",
+    "variant": 3
+   },
+   "armor_hat_03": {
+    "slot": "armor",
+    "family": "hat",
+    "variant": 3
+   },
+   "armor_hood_03": {
+    "slot": "armor",
+    "family": "hood",
+    "variant": 3
+   },
+   "armor_vest_03": {
+    "slot": "armor",
+    "family": "vest",
+    "variant": 3
+   },
+   "armor_coat_03": {
+    "slot": "armor",
+    "family": "coat",
+    "variant": 3
+   },
+   "armor_robe_03": {
+    "slot": "armor",
+    "family": "robe",
+    "variant": 3
+   },
+   "armor_cardigan_03": {
+    "slot": "armor",
+    "family": "cardigan",
+    "variant": 3
+   },
+   "armor_plate_03": {
+    "slot": "armor",
+    "family": "plate",
+    "variant": 3
+   },
+   "armor_cloak_03": {
+    "slot": "armor",
+    "family": "cloak",
+    "variant": 3
+   },
+   "armor_boots_03": {
+    "slot": "armor",
+    "family": "boots",
+    "variant": 3
+   },
+   "armor_gauntlets_03": {
+    "slot": "armor",
+    "family": "gauntlets",
+    "variant": 3
+   },
+   "armor_shield_03": {
+    "slot": "armor",
+    "family": "shield",
+    "variant": 3
+   },
+   "armor_apron_03": {
+    "slot": "armor",
+    "family": "apron",
+    "variant": 3
+   },
+   "armor_crown_03": {
+    "slot": "armor",
+    "family": "crown",
+    "variant": 3
+   },
+   "armor_goggles_03": {
+    "slot": "armor",
+    "family": "goggles",
+    "variant": 3
+   },
+   "armor_suit_03": {
+    "slot": "armor",
+    "family": "suit",
+    "variant": 3
+   },
+   "trinket_coin_01": {
+    "slot": "trinket",
+    "family": "coin",
+    "variant": 1
+   },
+   "trinket_mug_01": {
+    "slot": "trinket",
+    "family": "mug",
+    "variant": 1
+   },
+   "trinket_hourglass_01": {
+    "slot": "trinket",
+    "family": "hourglass",
+    "variant": 1
+   },
+   "trinket_lanyard_01": {
+    "slot": "trinket",
+    "family": "lanyard",
+    "variant": 1
+   },
+   "trinket_ring_01": {
+    "slot": "trinket",
+    "family": "ring",
+    "variant": 1
+   },
+   "trinket_amulet_01": {
+    "slot": "trinket",
+    "family": "amulet",
+    "variant": 1
+   },
+   "trinket_stamp_01": {
+    "slot": "trinket",
+    "family": "stamp",
+    "variant": 1
+   },
+   "trinket_abacus_01": {
+    "slot": "trinket",
+    "family": "abacus",
+    "variant": 1
+   },
+   "trinket_clipboard_01": {
+    "slot": "trinket",
+    "family": "clipboard",
+    "variant": 1
+   },
+   "trinket_fan_01": {
+    "slot": "trinket",
+    "family": "fan",
+    "variant": 1
+   },
+   "trinket_inkwell_01": {
+    "slot": "trinket",
+    "family": "inkwell",
+    "variant": 1
+   },
+   "trinket_cufflinks_01": {
+    "slot": "trinket",
+    "family": "cufflinks",
+    "variant": 1
+   },
+   "trinket_plant_01": {
+    "slot": "trinket",
+    "family": "plant",
+    "variant": 1
+   },
+   "trinket_jar_01": {
+    "slot": "trinket",
+    "family": "jar",
+    "variant": 1
+   },
+   "trinket_whistle_01": {
+    "slot": "trinket",
+    "family": "whistle",
+    "variant": 1
+   },
+   "trinket_piggy_bank_01": {
+    "slot": "trinket",
+    "family": "piggy_bank",
+    "variant": 1
+   },
+   "trinket_coin_02": {
+    "slot": "trinket",
+    "family": "coin",
+    "variant": 2
+   },
+   "trinket_mug_02": {
+    "slot": "trinket",
+    "family": "mug",
+    "variant": 2
+   },
+   "trinket_hourglass_02": {
+    "slot": "trinket",
+    "family": "hourglass",
+    "variant": 2
+   },
+   "trinket_lanyard_02": {
+    "slot": "trinket",
+    "family": "lanyard",
+    "variant": 2
+   },
+   "trinket_ring_02": {
+    "slot": "trinket",
+    "family": "ring",
+    "variant": 2
+   },
+   "trinket_amulet_02": {
+    "slot": "trinket",
+    "family": "amulet",
+    "variant": 2
+   },
+   "trinket_stamp_02": {
+    "slot": "trinket",
+    "family": "stamp",
+    "variant": 2
+   },
+   "trinket_abacus_02": {
+    "slot": "trinket",
+    "family": "abacus",
+    "variant": 2
+   },
+   "trinket_clipboard_02": {
+    "slot": "trinket",
+    "family": "clipboard",
+    "variant": 2
+   },
+   "trinket_fan_02": {
+    "slot": "trinket",
+    "family": "fan",
+    "variant": 2
+   },
+   "trinket_inkwell_02": {
+    "slot": "trinket",
+    "family": "inkwell",
+    "variant": 2
+   },
+   "trinket_cufflinks_02": {
+    "slot": "trinket",
+    "family": "cufflinks",
+    "variant": 2
+   },
+   "trinket_plant_02": {
+    "slot": "trinket",
+    "family": "plant",
+    "variant": 2
+   },
+   "trinket_jar_02": {
+    "slot": "trinket",
+    "family": "jar",
+    "variant": 2
+   },
+   "trinket_whistle_02": {
+    "slot": "trinket",
+    "family": "whistle",
+    "variant": 2
+   },
+   "trinket_piggy_bank_02": {
+    "slot": "trinket",
+    "family": "piggy_bank",
+    "variant": 2
+   },
+   "trinket_coin_03": {
+    "slot": "trinket",
+    "family": "coin",
+    "variant": 3
+   },
+   "trinket_mug_03": {
+    "slot": "trinket",
+    "family": "mug",
+    "variant": 3
+   },
+   "trinket_hourglass_03": {
+    "slot": "trinket",
+    "family": "hourglass",
+    "variant": 3
+   },
+   "trinket_lanyard_03": {
+    "slot": "trinket",
+    "family": "lanyard",
+    "variant": 3
+   },
+   "trinket_ring_03": {
+    "slot": "trinket",
+    "family": "ring",
+    "variant": 3
+   },
+   "trinket_amulet_03": {
+    "slot": "trinket",
+    "family": "amulet",
+    "variant": 3
+   },
+   "trinket_stamp_03": {
+    "slot": "trinket",
+    "family": "stamp",
+    "variant": 3
+   },
+   "trinket_abacus_03": {
+    "slot": "trinket",
+    "family": "abacus",
+    "variant": 3
+   },
+   "trinket_clipboard_03": {
+    "slot": "trinket",
+    "family": "clipboard",
+    "variant": 3
+   },
+   "trinket_fan_03": {
+    "slot": "trinket",
+    "family": "fan",
+    "variant": 3
+   },
+   "trinket_inkwell_03": {
+    "slot": "trinket",
+    "family": "inkwell",
+    "variant": 3
+   },
+   "trinket_cufflinks_03": {
+    "slot": "trinket",
+    "family": "cufflinks",
+    "variant": 3
+   },
+   "trinket_plant_03": {
+    "slot": "trinket",
+    "family": "plant",
+    "variant": 3
+   },
+   "trinket_jar_03": {
+    "slot": "trinket",
+    "family": "jar",
+    "variant": 3
+   },
+   "trinket_whistle_03": {
+    "slot": "trinket",
+    "family": "whistle",
+    "variant": 3
+   },
+   "trinket_piggy_bank_03": {
+    "slot": "trinket",
+    "family": "piggy_bank",
+    "variant": 3
+   }
+  }
+ },
+ "traps": {
+  "fire_jet": {
+   "levels": [
+    {
+     "look": "lv1",
+     "minLevel": 1
+    },
+    {
+     "look": "lv10",
+     "minLevel": 10
+    },
+    {
+     "look": "lv25",
+     "minLevel": 25
+    }
+   ],
+   "triggered": true
+  },
+  "ice_floor": {
+   "levels": [
+    {
+     "look": "lv1",
+     "minLevel": 1
+    },
+    {
+     "look": "lv10",
+     "minLevel": 10
+    },
+    {
+     "look": "lv25",
+     "minLevel": 25
+    }
+   ],
+   "triggered": true
+  },
+  "lightning_rod": {
+   "levels": [
+    {
+     "look": "lv1",
+     "minLevel": 1
+    },
+    {
+     "look": "lv10",
+     "minLevel": 10
+    },
+    {
+     "look": "lv25",
+     "minLevel": 25
+    }
+   ],
+   "triggered": true
+  },
+  "net": {
+   "levels": [
+    {
+     "look": "lv1",
+     "minLevel": 1
+    },
+    {
+     "look": "lv10",
+     "minLevel": 10
+    },
+    {
+     "look": "lv25",
+     "minLevel": 25
+    }
+   ],
+   "triggered": true
+  },
+  "poison_gas": {
+   "levels": [
+    {
+     "look": "lv1",
+     "minLevel": 1
+    },
+    {
+     "look": "lv10",
+     "minLevel": 10
+    },
+    {
+     "look": "lv25",
+     "minLevel": 25
+    }
+   ],
+   "triggered": true
+  },
+  "spikes": {
+   "levels": [
+    {
+     "look": "lv1",
+     "minLevel": 1
+    },
+    {
+     "look": "lv10",
+     "minLevel": 10
+    },
+    {
+     "look": "lv25",
+     "minLevel": 25
+    }
+   ],
+   "triggered": true
+  }
+ },
+ "portraits": [
+  "champion_archmage",
+  "champion_bard",
+  "champion_paladin"
+ ]
+}

@@ -140,9 +140,11 @@ describe('v0.5 monster & office-staff library', () => {
   it('MONSTER_LOOKS matches the manifest monsterCounts and types', () => {
     expect(Object.keys(MONSTER_LOOKS).sort()).toEqual([...MONSTER_IDS].sort());
     expect([...ART_TYPES].sort()).toEqual([...COMMON_MONSTER_IDS].sort());
+    // v0.7 roster types: looks arrive in Paper Material batches (roster-library). Each delivered look belongs to its type
+    // and is named <type>_NN; a type with none yet falls back to its bare id.
     for (const type of MONSTER_IDS.filter(t => !ART_TYPES.includes(t))) {
-      expect(MONSTER_LOOKS[type]).toEqual([]);
-      expect(pickMonsterLook(type, 'any')).toBe(type);
+      for (const id of MONSTER_LOOKS[type]) { expect(id).toMatch(new RegExp(`^${type}_\\d{2}$`)); expect(monsterLookType(id)).toBe(type); }
+      if (!MONSTER_LOOKS[type].length) expect(pickMonsterLook(type, 'any')).toBe(type);
       expect(monsterLookType(type)).toBe(type);
     }
     for (const type of ART_TYPES) {
