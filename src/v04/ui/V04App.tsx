@@ -6,7 +6,11 @@ import { withStaffBanking } from '../engine/staffing'; // v0.8 X-04
 import { CONTENT, rankTitle } from '../engine/content';
 import { MAX_RANK, UNLOCKS } from '../engine/data';
 import { abbreviate } from '../engine/format';
-import { loadSave, V04_SAVE_KEY, writeSave } from '../engine/save';
+import { decodeSave, loadSave, V04_SAVE_KEY } from '../engine/save';
+// v0.9.2 Team A: one writer per tab (R-001), backups and failed writes (R-004)
+import { createCompanyWriter, freeSaveSpace, holdCompanyLock, pruneBackups, requestPersistence, writeBackup, type BackupEntry, type CompanyWriter, type LockLike } from './saveSlot';
+import { BackupRestore, SaveFailedBanner, TabLockSheet } from './SaveAlerts';
+import { actErrorText } from './act'; // v0.9.2 R-098
 import { createSaveScheduler, type SaveScheduler } from './saveScheduler';
 import { RankBadge, UiIcon } from './art';
 import { MonsterSprite, ThemeArtVars } from './art05';
@@ -57,7 +61,7 @@ function OverlayBack({ active, onBack }: { active: boolean; onBack: () => void }
   return null;
 }
 import type { Act } from './act';
-import { CompanyScreen, CrewScreen, GearScreen, prefetchScreens, TavernScreen } from './lazyScreens'; // perf audit: per-tab chunks
+import { CompanyScreen, CrewScreen, GearScreen, prefetchScreens, screenReady, TavernScreen, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
 import './gear.css';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
 import { buildLabel } from './buildInfo';
@@ -117,6 +121,8 @@ function initial(): { company: CompanyState; error: string | null } {
 }
 
 export function V04App() {
+  // v0.9.2 R-001: this tab's save writer, made before the company loads so both see the same stored revision.
+  const [writer] = useState<CompanyWriter | null>(() => (typeof window === 'undefined' ? null : createCompanyWriter(window.localStorage)));
   const [{ company, error: loadError }, setState] = useState(initial);
   const [tab, setTab] = useState<Tab>('home');
   const [raidOpen, setRaidOpen] = useState(true);
@@ -131,17 +137,30 @@ export function V04App() {
   const [gearSection, setGearSection] = useState<{ tab: 'inventory' | 'forge' | 'treasury'; key: number }>({ tab: 'inventory', key: 0 }); // v0.8 rollout: "Show me"
   const [settings, setSettings] = useState(() => readSettings(typeof window === 'undefined' ? undefined : window.localStorage));
   const saveBlocked = useRef(!!loadError);
+  // v0.9.2 R-001: 'elsewhere' while another tab owns the company (this one is read-only); R-004: the last failed write.
+  const [tabMode, setTabMode] = useState<'live' | 'elsewhere'>('live');
+  const live = useRef(true);
+  const goElsewhere = useCallback(() => { live.current = false; writer?.markStale(); setTabMode('elsewhere'); }, [writer]);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => { setSoundEnabled(settings.sound); setHapticsEnabled(settings.haptics); try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* storage full: settings stay in memory */ } }, [settings]);
   // perf audit: coalesced saves (one write after a quiet moment; flushed when the page is hidden or closed).
   const saver = useRef<SaveScheduler<CompanyState> | null>(null);
   useEffect(() => {
-    const s = createSaveScheduler<CompanyState>(c => { try { writeSave(window.localStorage, c); } catch { setToast('Progress could not be saved on this device.'); } });
+    const s = createSaveScheduler<CompanyState>(c => {
+      const r = writer?.write(c);
+      if (!r || r.ok) { setSaveError(null); return; }
+      if (r.reason === 'stale') goElsewhere(); else setSaveError(r.error);
+    });
     saver.current = s;
     return () => { s.dispose(); saver.current = null; };
   }, []);
+  // v0.9.2 R-001: nothing is written until this tab holds the company (the lock, or at once without Web Locks).
+  const granted = useRef(false);
+  const latest = useRef(company);
+  latest.current = company;
   useEffect(() => {
-    if (saveBlocked.current) return;
+    if (saveBlocked.current || !granted.current) return;
     saver.current?.schedule(company);
   }, [company]);
   useEffect(() => { prefetchScreens(); }, []); // perf audit: fetch the tab chunks once Home has painted
@@ -157,10 +176,49 @@ export function V04App() {
     document.addEventListener('visibilitychange', resume);
     return () => document.removeEventListener('visibilitychange', resume);
   }, []);
+  // v0.9.2 R-001: one tab runs the company. Web Locks pick it where supported; another tab's save (the storage event)
+  // or a newer stored revision (writer.write) makes this tab read-only too.
+  const lock = useRef<{ steal(): void; release(): void } | null>(null);
+  /** Move the company into this tab: drop this tab's pending (stale) write, load the newest save and claim it at once. */
+  const takeOver = useCallback(() => {
+    if (!writer) return;
+    saver.current?.cancel();
+    const adopted = writer.adopt();
+    live.current = true; granted.current = true; setTabMode('live');
+    if ('error' in adopted) { saveBlocked.current = true; setState(cur => ({ ...cur, error: adopted.error })); return; }
+    const company = adopted.company ?? latest.current;
+    saveBlocked.current = false;
+    if (adopted.company) setState({ company, error: null });
+    // Writing now bumps the revision, so a late write from the tab that just lost the company is refused.
+    const r = writer.write(company);
+    if (!r.ok && r.reason === 'failed') setSaveError(r.error);
+  }, [writer]);
+  useEffect(() => {
+    const locks = (navigator as Navigator & { locks?: LockLike }).locks;
+    let pendingTakeOver = 0;
+    const held = holdCompanyLock(locks, {
+      onGranted: afterWait => {
+        // After a wait or a steal, give the tab that let go a moment to flush its last change first.
+        if (afterWait) { pendingTakeOver = window.setTimeout(takeOver, 250); return; }
+        granted.current = true;
+        if (!saveBlocked.current) saver.current?.schedule(latest.current);
+      },
+      onBlocked: goElsewhere,
+      onLost: () => { saver.current?.flush(); goElsewhere(); }, // "Use it here" in another tab: save what this tab has, then step aside
+    });
+    lock.current = held;
+    const onStorage = (e: StorageEvent) => { if (e.storageArea === window.localStorage && writer?.noteStorage(e.key, e.newValue)) goElsewhere(); };
+    window.addEventListener('storage', onStorage);
+    return () => { window.clearTimeout(pendingTakeOver); window.removeEventListener('storage', onStorage); held.release(); lock.current = null; };
+  }, [writer, takeOver, goElsewhere]);
+  // v0.9.2 R-004: drop the crash backups older builds piled up, and ask the browser to keep the save.
+  useEffect(() => { try { pruneBackups(window.localStorage); } catch { /* storage unavailable */ } void requestPersistence(navigator.storage); }, []);
+  const freeSpace = () => { try { freeSaveSpace(window.localStorage); } catch { /* best effort */ } saver.current?.schedule(company, true); };
   useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(null), 2600); return () => window.clearTimeout(t); }, [toast]);
 
   const act: Act = useCallback((fn, sfx) => {
     setState(current => {
+      if (!live.current) return current; // v0.9.2 R-001: read-only while another tab owns the company
       try {
         const now = Date.now();
         const next = stampInterim(withStaffBanking(current.company, fn, now), now); // v0.8 WP-03: the Interim Supervisor clocks in; v0.8 X-04: station changes bank first
@@ -172,8 +230,8 @@ export function V04App() {
         buzz(8);
         return { ...current, company: next };
       } catch (cause) {
-        window.setTimeout(() => setToast((cause as Error).message), 0);
-        play('miss');
+        const text = actErrorText(cause); // v0.9.2 R-098: a double activation is silent; internal errors get friendly copy
+        if (text !== null) { window.setTimeout(() => setToast(text), 0); play('miss'); }
         return current;
       }
     });
@@ -182,11 +240,27 @@ export function V04App() {
   function resetCompany() {
     if (!window.confirm('Start a brand-new company? Your current progress on this device will be replaced.')) return;
     saver.current?.flush();
-    try { const raw = window.localStorage.getItem(V04_SAVE_KEY); if (raw) window.localStorage.setItem(`${V04_SAVE_KEY}:backup`, raw); } catch { /* best effort */ }
+    try { const raw = window.localStorage.getItem(V04_SAVE_KEY); if (raw) writeBackup(window.localStorage, raw); } catch { /* best effort */ } // v0.9.2 R-004: kept with the newest 3
     saveBlocked.current = false;
     setState({ company: newPlayerCompany(freshSeed()), error: null }); // v0.8 WP-03
     setSettingsOpen(false); setTab('home');
   }
+
+  /** v0.9.2 R-004: restore a backup from Settings (the current save is backed up first, so this can be undone). */
+  function restoreBackup(b: BackupEntry) {
+    let restored: CompanyState;
+    try { restored = decodeSave(window.localStorage.getItem(b.key) ?? ''); } catch (e) { setToast(`That backup can’t be read (${(e as Error).message}).`); return; }
+    if (!window.confirm(`Restore this backup (${b.summary ?? 'company'})? Your current company is backed up first.`)) return;
+    saver.current?.flush();
+    try { const raw = window.localStorage.getItem(V04_SAVE_KEY); if (raw) writeBackup(window.localStorage, raw); } catch { /* best effort */ }
+    saveBlocked.current = false;
+    setState({ company: restored, error: null });
+    setSettingsOpen(false); setTab('home');
+  }
+  // v0.9.2 Team A: the other-tab sheet covers the whole app (fixed, at the root); the failed-save banner sits in the content.
+  const tabLock = tabMode === 'elsewhere' && <TabLockSheet onUseHere={() => { play('tap'); if (lock.current) lock.current.steal(); else takeOver(); }} />;
+  const saveFailed = saveError && !saveBlocked.current && tabMode === 'live' && <SaveFailedBanner error={saveError} onFreeSpace={freeSpace} />;
+  useScreenLoads(); // v0.9.2 R-099: re-render when a tab chunk arrives (its explainer waits for it)
 
   const raidMode = !!company.raid && raidOpen;
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
@@ -234,9 +308,10 @@ export function V04App() {
   const calmValue = { autopilot: settings.autopilot, raidOnScreen: false, overlay: awayOpen || settingsOpen || ceremony !== null || wallet !== null || memo.length > 0 };
   if (raidMode) return <CalmContext.Provider value={calmValue}><main className="v4-app v6-raid-mode">
     <ThemeArtVars />{/* v0.9 theme-library art as CSS variables */}
-    <div className="v4-content v6-raid-content">{dungeons}</div>
+    <div className="v4-content v6-raid-content">{saveFailed}{dungeons}</div>
     {toast && <div className="v4-toast" role="status">{toast}</div>}
     {away /* v0.8 WP-05 */}
+    {tabLock /* v0.9.2 R-001 */}
     <RaidBack onBack={() => setRaidOpen(false)} />
   </main></CalmContext.Provider>;
   return <CalmContext.Provider value={calmValue}><main className="v4-app">
@@ -254,7 +329,8 @@ export function V04App() {
       <button type="button" className="v4-icon-button" aria-label="Settings" onClick={() => setSettingsOpen(true)}>⚙</button>
     </header>
     <div className="v4-content" ref={content}>
-      {loadError && <div className="v4-banner" role="alert">Your saved company couldn’t be read ({loadError}). It has not been changed. Playing here won’t save until you start a new company in Settings.</div>}
+      {loadError && <div className="v4-banner" role="alert">Your saved company couldn’t be read ({loadError}). It has not been changed. Playing here won’t save until you restore a backup or start a new company in Settings.</div>}
+      {saveFailed /* v0.9.2 R-004 */}
       {company.raid && !raidOpen && <button type="button" className="v6-raid-pill" onClick={() => { play('tap'); setTab('home'); setRaidOpen(true); }}>Raid in progress · <b>Return</b></button>}
       {tab === 'home' && dungeons}
       <Suspense fallback={null}>
@@ -270,7 +346,7 @@ export function V04App() {
       </button>)}
     </nav>
     <TabBack active={tab !== 'home'} onBack={() => setTab('home')} />
-    {(tab === 'crew' || tab === 'gear' || tab === 'hire' || tab === 'company') && <ScreenExplainer screen={tab} company={company} act={act} />}
+    {(tab === 'crew' || tab === 'gear' || tab === 'hire' || tab === 'company') && screenReady(tab) && <ScreenExplainer screen={tab} company={company} act={act} /> /* v0.9.2 R-099: never over a Retry button */}
     <CurrencySheet company={company} kind={wallet} onClose={() => setWallet(null)} onGo={t => { play('tap'); setTab(t); }} />
     <OverlayBack active={settingsOpen} onBack={closeSettings} />
     <OverlayBack active={ceremony !== null} onBack={closeCeremony} />
@@ -310,9 +386,11 @@ export function V04App() {
         <label className="v4-toggle"><input type="checkbox" checked={showAllFeatures(company)} onChange={e => { const on = e.target.checked; act(c => setShowAllFeatures(c, on)); }} /> Show all features</label>
         <p className="v4-muted small v8u-setting-note">Departments normally open as your company grows. This shows them all now.</p>
         <p className="v4-muted v6-build-stamp">Dungeon Architect {buildLabel()}<br /><small>Compare this with the latest release Claude announces to know you are up to date.</small></p>
+        <BackupRestore storage={window.localStorage} onRestore={restoreBackup} />{/* v0.9.2 R-004 */}
         <button type="button" className="v4-secondary danger" onClick={resetCompany}>Start a new company</button>
         <button type="button" className="v4-primary" onClick={() => setSettingsOpen(false)}>Done</button>
       </div>
     </div>}
+    {tabLock /* v0.9.2 R-001: last, over every sheet */}
   </main></CalmContext.Provider>;
 }

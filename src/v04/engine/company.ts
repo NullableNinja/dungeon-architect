@@ -78,6 +78,8 @@ export interface CompanyState {
   // end v0.7b divisions
   /** v0.8 recruiting D2 (docs/36): Exit Interview vouchers held, each one free tavern hire (0–3; absent = 0). */
   exitVouchers?: number;
+  /** v0.9.2 R-071 (REX-08): raids lost in a row, for Auto-continue's three-loss pause (absent = 0; a win clears it). */
+  lossStreak?: number;
 }
 
 /**

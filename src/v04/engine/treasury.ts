@@ -94,7 +94,10 @@ export function openChest(c: CompanyState, id: ChestId, opts: { free?: boolean }
 /** Gear a supervisor gathers per hour: one every two hours at level 1, +10% per level. */
 export const gearPerManagerHour = (level: number) => 0.5 * (1 + 0.1 * (Math.max(1, Math.floor(level)) - 1));
 /** Roll `count` items from dungeon n's theme pool at its raid gear level; seeded by the claim so a reload gives the same items. */
+/** v0.9.2 R-003 (REX-10): the most items one claim can grant (the inventory cap; grantItem sells junk past it). */
+export const MANAGER_GEAR_CLAIM_CAP = 200;
 export function grantManagerGear(c: CompanyState, n: number, count: number, salt: string): CompanyState {
+  count = Number.isFinite(count) ? Math.min(MANAGER_GEAR_CLAIM_CAP, Math.floor(count)) : 0;
   if (count <= 0) return c;
   const rng = createRng(c.seed, `v061-mgr:${n}:${salt}`);
   const pool = dropPool(n);

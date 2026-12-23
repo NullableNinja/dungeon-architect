@@ -1,5 +1,6 @@
 import type { BossGate, ThemeId, TrapId } from './types';
 import { THEME_IDS } from './types';
+import { finiteCap } from './finite'; // v0.9.2 R-002
 
 /** v0.5 Raid Board tuning (DEC-038). Every number lives here; the economy simulator checks the pacing targets. */
 export const RAID = {
@@ -13,6 +14,8 @@ export const RAID = {
   // v0.8 WP-01 retune: heroBase 1.6 → 1.9 (×1.19) so a random-fork player keeps today's pacing on the harsher board;
   // v0.8 WP-15: the dungeon 1 champion step of the on-ramp 100% → 85% (with championMult 1.0 there it is 0.88× today's).
   heroBase: 1.9, heroHpMult: 2.2, tutorialMult: 0.45, onRamp: [0.7, 0.8, 0.9, 0.85] as number[], dungeonPower: 2.0, dungeonEscalation: 1.15, raidPower: 0.08, championMult: 1.15, lapPower: 0.05,
+  // v0.9.2 R-002: the dungeon from which the hero step stops escalating (a flat dungeonPower step after it).
+  escalationCap: 60,
   // Solo heroes and small parties are individually tougher.
   sizeMult: [0, 2.3, 1.45, 1.15, 1] as const,
   // Gold: raid prize pot, ticket booth per lap, hero pocket money.
@@ -50,13 +53,18 @@ export const dungeonName = (n: number, themeName: string) => (n > THEME_IDS.leng
  * Party scale for raid `raid` (1-based) of dungeon n. Each dungeon is `dungeonPower`× harder, and that step itself grows by
  * `dungeonEscalation` per dungeon, so the curve eventually outruns player compounding: the soft wall prestige resets.
  */
-export const heroScale = (n: number, raid: number) => RAID.heroBase * RAID.dungeonPower ** (n - 1) * RAID.dungeonEscalation ** ((n - 1) * (n - 2) / 2) * (1 + RAID.raidPower * (raid - 1));
+export const heroScale = (n: number, raid: number) => {
+  // v0.9.2 R-002 (MARCUS-04, Tommy's Decision 2): the escalation stops at dungeon 60, so past it each dungeon is a flat
+  // `dungeonPower` (x2) step. Uncapped, hero HP passed 1.8e308 (Infinity) at D97. Identical to the old curve up to D60.
+  const m = Math.min(n, RAID.escalationCap);
+  return finiteCap(RAID.heroBase * RAID.dungeonPower ** (n - 1) * RAID.dungeonEscalation ** ((m - 1) * (m - 2) / 2) * (1 + RAID.raidPower * (raid - 1)));
+};
 // v0.8 WP-15: the champion multiplier is 1.0 on dungeons 1–2 (championMult from dungeon 3).
 export const championMultFor = (n: number) => (n <= RAID.championEarlyDungeons ? 1 : RAID.championMult);
 /** v0.8 WP-01: attack/defence multiplier for `stacks` party Winded stacks (capped at windedMax). */
 export const windedMult = (stacks = 0) => 1 - RAID.windedPct / 100 * Math.max(0, Math.min(RAID.windedMax, Math.floor(stacks)));
 // end v0.8 WP-15 / WP-01
-export const raidPot = (n: number, raid: number, champion: boolean) => Math.round(RAID.potBase * RAID.potDungeonGrowth ** (n - 1) * (1 + RAID.potRaidGrowth * (raid - 1)) * (champion ? RAID.championPot : 1));
+export const raidPot = (n: number, raid: number, champion: boolean) => finiteCap(Math.round(RAID.potBase * RAID.potDungeonGrowth ** (n - 1) * (1 + RAID.potRaidGrowth * (raid - 1)) * (champion ? RAID.championPot : 1)));
 /** v0.9: dungeon n's raid income per hour: its first-raid pot at the design raid length (deterministic, no state). */
 export const raidIncomePerHour = (n: number) => raidPot(n, 1, false) * 60 / RAID.raidMinutesTarget;
 export const ticketGold = (n: number) => Math.round(RAID.ticketBase * RAID.potDungeonGrowth ** (n - 1));

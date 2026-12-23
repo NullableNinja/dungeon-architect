@@ -25,8 +25,12 @@ import { repairFranchise } from './franchise'; // v0.8 franchise
 export const V04_SAVE_KEY = 'dungeon-architect:v04:company';
 const FORMAT = 'dungeon-architect-v04';
 
-export function encodeSave(company: CompanyState): string {
-  return JSON.stringify({ format: FORMAT, version: 2, company });
+/**
+ * v0.9.2 R-001: `rev` is the save's write counter, kept in the envelope (outside CompanyState) so a tab can tell that
+ * another tab wrote since it last read. Optional: saves without it read as revision 0.
+ */
+export function encodeSave(company: CompanyState, rev?: number): string {
+  return JSON.stringify(rev === undefined ? { format: FORMAT, version: 2, company } : { format: FORMAT, version: 2, rev, company });
 }
 
 const finite = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0;
@@ -38,7 +42,9 @@ export function decodeSave(text: string): CompanyState {
   const envelope = parsed as { format?: string; version?: number; company?: Record<string, unknown> };
   if (envelope?.format !== FORMAT || !envelope.company || (envelope.version !== 1 && envelope.version !== 2)) throw new Error('Not a Dungeon Architect save.');
   const c = envelope.company as unknown as CompanyState & { lineup?: string[] };
-  if (typeof c.seed !== 'string' || !finite(c.gold) || !finite(c.souls) || !Number.isInteger(c.rank) || c.rank < 1
+  // v0.9.2 R-004 (REX-09): a null, negative or non-finite gold, souls or rank is repaired by sanitizeCompany (to 0, 0
+  // and rank 1 at worst) instead of refusing the whole save; only a missing company or crew is refused.
+  if (typeof c !== 'object' || typeof c.seed !== 'string'
       || !Array.isArray(c.monsters) || !Array.isArray(c.inventory) || !c.attributes || !c.soulLevels) {
     throw new Error('Save is missing company data.');
   }
@@ -110,7 +116,9 @@ export function repair(loaded: CompanyState): CompanyState {
       if (room) fixed.rooms[room] = [...fixed.rooms[room]!, uid];
     }
     if (!finite(fixed.lastClaim)) fixed.lastClaim = 0;
-    if (fixed.itemDust !== undefined && !(finite(fixed.itemDust) && fixed.itemDust >= 0)) fixed.itemDust = 0;
+    // v0.9.2 R-003 (REX-10): a fraction of one item, like gemDust. A huge value used to make the next Collect grant
+    // (and loop over) that many items, hanging the tab.
+    if (fixed.itemDust !== undefined) fixed.itemDust = finite(fixed.itemDust) ? Math.min(0.999999, fixed.itemDust) : 0;
     if (fixed.staffAtClaim !== undefined && !(finite(fixed.staffAtClaim) && fixed.staffAtClaim >= 0)) delete fixed.staffAtClaim;
     if (fixed.claims !== undefined && !(finite(fixed.claims) && fixed.claims >= 0)) fixed.claims = 0;
     if (fixed.clockDebtMs !== undefined && !(finite(fixed.clockDebtMs) && fixed.clockDebtMs > 0)) delete fixed.clockDebtMs; // v0.8 X-08
@@ -156,7 +164,9 @@ export function repair(loaded: CompanyState): CompanyState {
   const directors = repairDirectors(c.directors);
   const chaired = repairChairs(dungeons, directors);
   const fixed = { ...c, monsters, inventory };
-  const { milestones: rawMilestones, exitVouchers: rawVouchers, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
+  const { milestones: rawMilestones, exitVouchers: rawVouchers, lossStreak: rawStreak, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
+  // v0.9.2 R-071: losses in a row (Auto-continue's three-loss pause), a whole number; absent or 0 means none.
+  const lossStreak = finite(rawStreak) ? Math.min(1000, Math.floor(rawStreak as number)) : 0;
   const milestones = repairMilestones(rawMilestones);
   // v0.8 recruiting D2: Exit Interview vouchers, a whole number 0–3 (absent on older saves stays absent).
   const exitVouchers = rawVouchers === undefined ? undefined : Math.min(EXIT_INTERVIEW.cap, Math.max(0, Math.floor(count(rawVouchers))));
@@ -172,6 +182,7 @@ export function repair(loaded: CompanyState): CompanyState {
     shares: Math.floor(count(c.shares)), buyouts: Math.floor(count(c.buyouts)),
     ...(milestones ? { milestones } : {}),
     ...(exitVouchers !== undefined ? { exitVouchers } : {}), // v0.8 recruiting D2
+    ...(lossStreak > 0 ? { lossStreak } : {}), // v0.9.2 R-071
   });
   // v0.8 franchise: parked division tracks get the same floor-plan repair.
   return out.divisions ? { ...out, divisions: Object.fromEntries(Object.entries(out.divisions).map(([id, list]) => [id, list?.map(repairFranchise)])) } : out;

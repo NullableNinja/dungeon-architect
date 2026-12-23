@@ -1,6 +1,7 @@
 import { createRng } from '../../engine/rng';
 import { CLASSES, DROP_RARITY_WEIGHTS } from './data';
 import { RAID, championMultFor, heroLevel, heroScale, raidPot } from './data05';
+import { finiteCap } from './finite'; // v0.9.2 R-002
 import { CONTENT } from './content';
 import { CONTENT05, type StoryParty } from './content05';
 import { applyPersonality } from './party';
@@ -140,8 +141,8 @@ export function generateRaidParty(seed: string, n: number, raid: number, total: 
     for (const item of slotGear) for (const [stat, value] of Object.entries(gearStats(gearDef(item.defId).statProfile, item.rarity, item.level))) {
       if (stat in stats) stats[stat as keyof Stats] += value ?? 0;
     }
-    for (const key of Object.keys(stats) as (keyof Stats)[]) stats[key] = Math.round(stats[key] * 10) / 10;
-    const maxHp = Math.max(1, Math.round(stats.hp));
+    for (const key of Object.keys(stats) as (keyof Stats)[]) stats[key] = finiteCap(Math.round(stats[key] * 10) / 10); // v0.9.2 R-002
+    const maxHp = Math.max(1, finiteCap(Math.round(stats.hp)));
     return {
       id: `h:${i}`, name: m.name, classId, personality: personality?.id ?? '', look: pickAppearance(classId, m.key ?? `${seed}:${n}:${raid}:${replay ? 'r' : 's'}:${i}:${m.name}`),
       level: heroLevel(n, raid), stats, maxHp, hp: maxHp, gear, gold: Math.round(pot * RAID.heroGoldPct / 100 / size), pending: [], line: m.line,

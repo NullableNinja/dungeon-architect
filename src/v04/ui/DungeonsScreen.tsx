@@ -77,7 +77,8 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
   // v0.8 WP-09: under Auto-continue the next raid starts after the free-hire and fill-the-desks step, so judge "staffed" after it.
   const nextStaffed = stationedIn(dungeonOf(autopilot === 'continue' ? autoContinuePrep(company, nextN) : company, nextN)).length > 0;
   const relocateFrom = relocateSource(company, nextN); // v0.8 WP-10
-  const streak = noteOutcome(o.won, `${o.dungeon}:${o.raidNo ?? ''}:${company.counters.raids}`);
+  const counted = noteOutcome(o.won, `${o.dungeon}:${o.raidNo ?? ''}:${company.counters.raids}`);
+  const streak = o.won ? 0 : company.lossStreak ?? counted; // v0.9.2 R-071: the saved streak (survives a reload); older saves count on screen
   const tooManyLosses = streak >= AUTO_LOSS_LIMIT;
   // Tommy's bug (v0.9): a raid the player left by hand is a stop signal; Auto-continue must not start the next one.
   const leftByHand = !!o.abandoned;

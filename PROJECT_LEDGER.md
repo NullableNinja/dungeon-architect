@@ -2304,3 +2304,44 @@ Each commit must include at least one new change marker. Include date/time with 
 - Rule notes: an old floor plan already over a cap (saved before v0.9.2) keeps its tiles and keeps working; edits that add more of a capped kind are refused, edits that remove or rearrange still work. "Show all features" no longer opens Red Tape, temps, Remodel edits or other actions early; the toggle shows those screens locked with their "Opens after …" note.
 - Evidence: tests/v092-gameplay-ui.test.tsx (37, test-first); tsc clean; vitest 1,308 passed / 52 skipped; build OK; phone smoke 40/40. Gear long task 278 ms at 4× on a 1,839-item save (was 18,660 ms); reduced-motion toasts gone after 1.5 s; 0 vibrations in 60 s untouched; VERA walls buy 0 extra tiles, D8 next trap 17,650 both ways, Show-all clear hours equal the normal schedule on five seeds, Hoard cap 69,840 everywhere. [Work log](worklogs/claude/20261224-claude-v092-b-001.md).
 - Next: merge with Team A's v0.9.2 commit; Team A's index.html change can carry the static title.
+<!-- change: 20261224-claude-v092-a-001 -->
+### 20261224-claude-v092-a-001 — v0.9.2 Team A "saves and safety": two tabs, overflow, save repair and storage (R-001, R-002, R-003, R-004, R-071, R-097, R-065, R-098, R-099)
+- Date: 2026-12-23 UTC (v0.9.2 batch). Actor: Claude sub-agent (Team A). Task: the docs/41 v0.9.2 save-and-safety items. Worktree branch from claude/focused-ptolemy-0g8hln at 0005c62. One commit; not pushed; no version bump.
+- **R-001 two tabs (REX-01, VERA-04).** One tab runs the company.
+  - A Web Lock (`dungeon-architect:company`) makes any other tab read-only behind a "This company is open in another tab · Use it here" sheet. That tab takes over by itself when the holder closes.
+  - A save revision `rev` in the envelope (optional; absent = 0) means a stale tab refuses to write. A `storage` event from another tab makes it stale too; this is the fallback without Web Locks.
+  - "Use it here": the losing tab flushes its last change, and the new tab adopts the newest save and claims it at once.
+  - Code: src/v04/ui/saveSlot.ts, SaveAlerts.tsx, V04App.tsx, saveScheduler.ts (`cancel`).
+- **R-002 overflow (MARCUS-04), Decision 2 approved (a).** Hero curve: `heroScale(n, r) = 1.9 × 2^(n−1) × 1.15^((m−1)(m−2)/2) × (1 + 0.08 (r−1))`, `m = min(n, 60)` (`RAID.escalationCap` = 60).
+  - The value is unchanged through D60. Past it, each dungeon is a flat ×2 (`dungeonPower`) step: heroScale(n) = heroScale(60) × 2^(n−60).
+  - heroScale(·, 1): D60 7.83e121; D97 9.12e305 → 1.08e133; D100 Infinity → 8.60e133; D200 Infinity → 1.09e164.
+  - Guards: `engine/finite.ts` `finiteCap` (±1e300, NaN → 0) on heroScale, raidPot and every generated hero stat and max HP.
+- **R-003 (REX-10).** Repair clamps `itemDust` to [0, 1) (save.ts and parked division tracks). `grantManagerGear` grants at most 200 per claim (`MANAGER_GEAR_CLAIM_CAP`).
+- **R-004 (REX-09, VERA-09).**
+  - A null, negative, non-finite or missing gold, souls or rank is repaired instead of refusing the save.
+  - Backups keep the newest 3: ErrorBoundary and "Start a new company" use `writeBackup`, and startup prunes old piles.
+  - Settings lists backups with Restore, which backs up the current save first.
+  - A failed write shows a persistent banner with "Free up space and save".
+  - `navigator.storage.persist()` is called once.
+- **R-071 (REX-08).** Optional `CompanyState.lossStreak`, written by `finishRaid` (a win clears it), so the three-loss Auto-continue pause survives a reload.
+- **R-097 (REX-16).** The simulator's `soulPick` skips capped soul stats.
+- **R-065 (VERA-10).** CSP `<meta>` (Vera's verified policy) and `referrer: no-referrer` in index.html.
+- **R-098 (REX-13).** `actErrorText`: double-activation engine errors are silent (the state is already right), and internal errors read "That didn’t work. Nothing was changed."
+- **R-099 (REX-14).** The real cause was the Crew explainer drawer opening over the Retry button and eating the first tap. Tab explainers now wait for their chunk, and failed chunks retry on the `online` event.
+- Evidence:
+  - `tests/v092-saves-safety.test.tsx` (29 tests). On 0005c62, with stubs for the new exports: 25 failed, 2 hung (the R-003 bug itself), 2 passed (a guard and a test added after the fact). After the fixes: 29/29.
+  - `npx tsc --noEmit` clean. `npx vitest run --maxWorkers=2` green (see work log). No pacing guard moved with the D60 clamp. `npm run build` OK. Phone smoke 40/40.
+  - Before → after:
+    - Rex multitab2: A's six turns were lost → kept.
+    - Vera two-tab: B's Collect, 4,909,928 gold, was reverted to 702,748 → survives, with and without Web Locks.
+    - Marcus M-09: D97–D99 hero HP was Infinity and D97 was won in 1 roll → 4.1e135–2.2e136 HP and normal fights.
+    - Rex fuzz F1 (2,700 cases): 1 hang → 0. F2 (3,798 cases): 3 hangs → 0, with 0 crashes and 0 bad numbers.
+    - REX-16 40 h smart run: threw → completes (1,708 raids, rank 12, D168).
+    - CSP: 0 violations across the five tabs and a raid; 309/309 images.
+    - Chunk retry: 2 taps → 1, or none with the online event.
+  - [Work log](worklogs/claude/20261224-claude-v092-a-001.md).
+- Next:
+  - Lead: integrate with Team B and bump the version.
+  - Follow-ups:
+    - big-number currencies (gold still passes 2^53 late; finite);
+    - after a reload, the waiting background tab gets the lock (no data loss).

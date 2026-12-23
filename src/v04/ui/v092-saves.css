@@ -1,0 +1,16 @@
+/* v0.9.2 Team A, "saves and safety": the other-tab notice, the failed-save banner and the backup list (Settings). */
+.v92-tab-lock { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; }
+.v92-tab-lock.shown { background: rgb(20 12 24 / .72); }
+.v92-tab-lock-card { display: grid; gap: 10px; max-width: 360px; padding: 18px 16px; border-radius: 14px; background: var(--parchment, #f6ead2); color: var(--ink, #2a1f31); text-align: center; box-shadow: 0 10px 30px rgb(0 0 0 / .45); }
+.v92-tab-lock-card h2 { margin: 0; font-size: 1.15rem; }
+.v92-tab-lock-card p { margin: 0; }
+.v92-tab-lock-card .v4-primary { min-height: 48px; }
+.v92-save-failed { display: grid; gap: 8px; }
+.v92-save-failed > button { min-height: 44px; justify-self: start; }
+.v92-backups { display: grid; gap: 6px; margin: 6px 0 10px; }
+.v92-backups h3 { margin: 4px 0 0; font-size: .9rem; }
+.v92-backups p { margin: 0; }
+.v92-backup { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.v92-backup > span { display: grid; min-width: 0; }
+.v92-backup small { opacity: .75; }
+.v92-backup > button { min-height: 44px; min-width: 88px; flex: none; }

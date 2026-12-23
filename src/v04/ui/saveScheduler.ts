@@ -11,6 +11,8 @@ export interface SaveScheduler<T> {
   schedule(value: T, immediate?: boolean): void;
   /** Write the pending value now, if any. */
   flush(): void;
+  /** v0.9.2 R-001: drop the pending value without writing it (another tab's save is taking over). */
+  cancel(): void;
   /** Stop timers and listeners, writing any pending value first. */
   dispose(): void;
   /** True while a value is waiting to be written. */
@@ -77,6 +79,11 @@ export function createSaveScheduler<T>(write: (value: T) => void, opts: SaveSche
       timer = setTimer(fire, wait);
     },
     flush,
+    cancel() {
+      if (timer !== null) { clearTimer(timer); timer = null; }
+      generation += 1;
+      latest = null;
+    },
     dispose() {
       flush();
       target?.removeEventListener('visibilitychange', onHide);
