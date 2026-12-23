@@ -1,0 +1,200 @@
+/**
+ * Systems review (docs/audits/2026-12-24-marcus-systems.md, "Marcus"). A session-aware, buyout-aware policy driver
+ * around the engine's own simulator pieces (`spend`, `playRaid`, `canRaid` in src/v04/engine/simulate.ts). Nothing here
+ * changes an engine rule; every player is a policy. Runner: tools/sim/marcus.sim.ts (skipped unless MARCUS_STUDY=1).
+ *
+ * What the stock `simulatePacing` cannot do and this driver adds:
+ * - a real clock separate from active play, so an idle player (a few short sessions a day) collects supervisor income
+ *   offline, capped by `offlineCapHours`, exactly as `claimIncome` pays it;
+ * - Investor Buyouts at a chosen depth, repeated, with the run carried on in the same company;
+ * - an event timeline (clears, promotions, rollout unlocks, firsts) for dead-zone analysis;
+ * - per-hour currency books for gold, souls, gems and bones.
+ */
+import { addXp } from '../../src/v04/engine/actions';
+import { newCompany, type CompanyState } from '../../src/v04/engine/company';
+import { claimIncome, dungeonOf } from '../../src/v04/engine/dungeon';
+import { claimObjective, ensureDaily, objectiveDone } from '../../src/v04/engine/daily';
+import { buyoutShares, deepestCleared, investorBuyout } from '../../src/v04/engine/buyout';
+import { autoRemodel } from '../../src/v04/engine/remodel';
+import { FEATURE_UNLOCKS, isEarned } from '../../src/v04/engine/unlocks';
+import { canRaid, playRaid, spend, simOptions, type Book, type GoldIn, type GoldOut, type SimOptions } from '../../src/v04/engine/simulate';
+import { monsterRarity } from '../../src/v04/engine/recruit';
+import { talentsOwned } from '../../src/v04/engine/talents';
+
+export interface Schedule {
+  /** Minutes of active play per session (Infinity = continuous, like `simulatePacing`). */
+  sessionMin: number;
+  /** Sessions per real day, evenly spaced. */
+  perDay: number;
+}
+export const CONTINUOUS: Schedule = { sessionMin: Infinity, perDay: 1 };
+export interface DriverOptions {
+  sim?: SimOptions;
+  schedule?: Schedule;
+  /** Sell the company each time the HQ track's deepest clear reaches this dungeon (null = never). */
+  buyoutAt?: number | null;
+  /** Stop after this many hours of active play. */
+  activeHours: number;
+  /** Optional per-buyout depth list (first buyout at [0], second at [1], ...; the last repeats). */
+  buyoutPlan?: number[];
+  /**
+   * Respect the rollout (docs/35) where the engine does not: no Strategy Board nodes before the Dungeon 3 clear and no
+   * careers before the Dungeon 5 clear. The stock simulator uses both from minute one (the engine never gates them).
+   */
+  rollout?: boolean;
+}
+export interface TimelineEvent { h: number; day: number; kind: string; detail: string }
+export interface HourBook {
+  hour: number; gold: Partial<Record<GoldIn | GoldOut, number>>;
+  frontier: number; deepest: number; rank: number; monsters: number; gems: number; souls: number; bones: number; goldBanked: number;
+  raids: number; wins: number; shares: number;
+}
+export interface DriverResult {
+  activeHours: number; realDays: number; raids: number; wins: number;
+  /** Active hour at which the HQ track first cleared dungeon n (current run only would hide prestige; this is "first ever"). */
+  firstClear: Record<number, number>;
+  /** Deepest dungeon cleared at each whole active hour (current run). */
+  deepestByHour: number[];
+  /** Best-ever deepest at each whole active hour. */
+  bestByHour: number[];
+  timeline: TimelineEvent[];
+  hours: HourBook[];
+  buyouts: { h: number; at: number; shares: number; totalShares: number }[];
+  final: Summary;
+}
+export interface Summary {
+  rank: number; monsters: number; rarities: Record<string, number>; careers: number; renewals: number;
+  gold: number; souls: number; gems: number; bones: number; talents: number; directors: number; directorLevels: number[];
+  seatedDirectors: number; shares: number; buyouts: number; itemLevels: { worn: number[]; max: number }; inventory: number;
+  supervisors: number; frontier: number; deepest: number; monsterLevel: { median: number; max: number };
+}
+
+const HOUR_MS = 3_600_000, DAY_MS = 24 * HOUR_MS;
+const median = (xs: number[]) => { const v = [...xs].sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)]! : 0; };
+
+export function summarize(c: CompanyState): Summary {
+  const rarities: Record<string, number> = {};
+  for (const m of c.monsters) rarities[monsterRarity(m)] = (rarities[monsterRarity(m)] ?? 0) + 1;
+  const worn = new Set(c.monsters.flatMap(m => Object.values(m.gear)));
+  const wornLevels = c.inventory.filter(i => worn.has(i.uid)).map(i => i.level).sort((a, b) => a - b);
+  return {
+    rank: c.rank, monsters: c.monsters.length, rarities, careers: c.monsters.filter(m => m.career).length, renewals: c.monsters.reduce((t, m) => t + (m.renewals ?? 0), 0),
+    gold: c.gold, souls: c.souls, gems: c.gems ?? 0, bones: c.bones, talents: talentsOwned(c), directors: (c.directors ?? []).length,
+    directorLevels: (c.directors ?? []).map(d => d.level), seatedDirectors: c.dungeons.filter(d => d.director).length,
+    shares: c.shares ?? 0, buyouts: c.buyouts ?? 0, itemLevels: { worn: [wornLevels[0] ?? 0, median(wornLevels), wornLevels.at(-1) ?? 0], max: Math.max(0, ...c.inventory.map(i => i.level)) },
+    inventory: c.inventory.length, supervisors: c.dungeons.filter(d => d.manager).length,
+    frontier: c.dungeons.filter(d => !d.cleared).at(-1)?.n ?? c.dungeons.length, deepest: deepestCleared(c),
+    monsterLevel: { median: median(c.monsters.map(m => m.level)), max: Math.max(0, ...c.monsters.map(m => m.level)) },
+  };
+}
+
+/**
+ * The stock `spend` throws once every soul-tuning stat it would pick is capped (crit/dodge reach their caps late in a
+ * long run, around 40-50 h). Retry with the souls set aside, then hand them back: souls are overflowing by then anyway.
+ */
+function safeSpend(c: CompanyState, n: number, now: number, opts: SimOptions, book: Book): CompanyState {
+  try { return spend(c, n, now, opts, book); } catch (e) {
+    if (!String(e).includes('at its cap')) throw e;
+    const souls = c.souls;
+    const out = spend({ ...c, souls: 0 }, n, now, opts, book);
+    return { ...out, souls: out.souls + souls };
+  }
+}
+/** Play a company under a schedule and buyout plan. Deterministic for a seed. */
+export function drive(seed: string, o: DriverOptions): DriverResult {
+  const opts = simOptions(o.sim ?? {});
+  const schedule = o.schedule ?? CONTINUOUS;
+  let c = newCompany(seed, 0);
+  let active = 0; // seconds of active play
+  let real = 0; // ms of real time
+  let losses = 0, raids = 0, wins = 0;
+  const firstClear: Record<number, number> = {};
+  const timeline: TimelineEvent[] = [];
+  const hours: HourBook[] = [];
+  const buyouts: DriverResult['buyouts'] = [];
+  const deepestByHour: number[] = [], bestByHour: number[] = [];
+  let best = 0;
+  const earned = new Set<string>();
+  const firsts = new Set<string>();
+  const ev = (kind: string, detail: string) => timeline.push({ h: active / 3600, day: real / DAY_MS, kind, detail });
+  const hourAt = () => { const h = Math.floor(active / 3600); while (hours.length <= h) hours.push({ hour: hours.length + 1, gold: {}, frontier: 0, deepest: 0, rank: 0, monsters: 0, gems: 0, souls: 0, bones: 0, goldBanked: 0, raids: 0, wins: 0, shares: 0 }); return hours[h]!; };
+  const book: Book = (kind, amount) => { if (!amount) return; const h = hourAt(); h.gold[kind] = (h.gold[kind] ?? 0) + amount; };
+  const plan = o.buyoutPlan ?? (o.buyoutAt ? [o.buyoutAt] : []);
+  const sessionMs = Number.isFinite(schedule.sessionMin) ? schedule.sessionMin * 60_000 : Infinity;
+  const gap = DAY_MS / schedule.perDay;
+  let sessionStart = 0;
+  const checkEarned = () => {
+    for (const f of FEATURE_UNLOCKS) if (!earned.has(f.id) && isEarned(c, f.id)) { earned.add(f.id); if (f.rule.kind !== 'always') ev('unlock', f.id); }
+    const tiers = new Set(c.monsters.map(m => monsterRarity(m)));
+    for (const t of tiers) if (!firsts.has(`rarity:${t}`)) { firsts.add(`rarity:${t}`); if (t !== 'common') ev('first', `monster ${t}`); }
+    if (!firsts.has('career') && c.monsters.some(m => m.career)) { firsts.add('career'); ev('first', 'career chosen'); }
+    if (!firsts.has('contract') && c.monsters.some(m => monsterRarity(m) === 'legendary')) { firsts.add('contract'); ev('first', 'legendary on staff'); }
+  };
+  checkEarned();
+  while (active < o.activeHours * 3600) {
+    // Session boundaries: when a session's play time is used up, jump the real clock to the next session.
+    if (real - sessionStart >= sessionMs) { sessionStart = Math.ceil((real + 1) / gap) * gap; real = sessionStart; }
+    const now = real;
+    for (const d of c.dungeons) if (d.manager) { const g = c.gold; c = claimIncome(c, d.n, now, addXp); book('supervisor', c.gold - g); }
+    if (opts.dailies) {
+      c = ensureDaily(c, new Date(Date.UTC(2027, 0, 1) + Math.floor(real / DAY_MS) * DAY_MS).toISOString().slice(0, 10));
+      c.daily!.objectives.forEach((ob, i) => { if (!c.daily!.claimed[i] && objectiveDone(c, ob)) { const g = c.gold; c = claimObjective(c, i); book('daily', c.gold - g); } });
+    }
+    const frontier = c.dungeons.filter(d => !d.cleared).at(-1) ?? c.dungeons.at(-1)!;
+    const farm = losses >= 3 ? c.dungeons.filter(d => d.cleared).at(-1) : undefined;
+    let n = farm?.n ?? frontier.n;
+    const rank0 = c.rank;
+    const gated = o.rollout ? { ...opts, talents: opts.talents && firstClear[3] !== undefined } : opts;
+    const stripCareers = (x: CompanyState) => (o.rollout && firstClear[5] === undefined ? { ...x, monsters: x.monsters.map(m => (m.career ? { ...m, career: undefined } : m)) } : x);
+    c = stripCareers(safeSpend(c, n, now, gated, book));
+    if (!canRaid(c, n)) {
+      const fallback = [...c.dungeons].reverse().find(x => x.cleared && canRaid(c, x.n));
+      if (!fallback) { active += 60; real += 60_000; continue; }
+      n = fallback.n; c = stripCareers(safeSpend(c, n, now, gated, book));
+    }
+    if (opts.remodel && (opts.remodel === 'always' || isEarned(c, 'remodel'))) c = autoRemodel(c, n, now);
+    const result = playRaid(c, n, book, opts.forks, opts.nudges);
+    const took = Math.max(30, result.seconds);
+    const h = hourAt(); h.raids += 1; h.wins += result.won ? 1 : 0;
+    c = result.company; active += took; real += took * 1000; raids += 1;
+    if (result.won) wins += 1;
+    losses = n === frontier.n ? (result.won ? 0 : losses + 1) : Math.max(0, losses - 2);
+    if (c.rank > rank0) ev('rank', `rank ${c.rank}`);
+    const deep = deepestCleared(c);
+    for (let k = 1; k <= deep; k++) if (firstClear[k] === undefined) { firstClear[k] = active / 3600; ev('clear', `D${k}`); }
+    if (deep > best) best = deep;
+    checkEarned();
+    const end = hourAt();
+    Object.assign(end, { frontier: frontier.n, deepest: deep, rank: c.rank, monsters: c.monsters.length, gems: c.gems ?? 0, souls: c.souls, bones: c.bones, goldBanked: c.gold, shares: c.shares ?? 0 });
+    const hIdx = Math.floor(active / 3600);
+    while (deepestByHour.length < hIdx) { deepestByHour.push(deep); bestByHour.push(best); }
+    // Buyout policy.
+    const target = plan.length ? plan[Math.min(buyouts.length, plan.length - 1)]! : null;
+    if (target !== null && deep >= target && !c.raid) {
+      const shares = buyoutShares(c);
+      for (const d of c.dungeons) if (d.manager) { const g = c.gold; c = claimIncome(c, d.n, real, addXp); book('supervisor', c.gold - g); }
+      c = investorBuyout(c, real);
+      buyouts.push({ h: active / 3600, at: deep, shares, totalShares: c.shares ?? 0 });
+      ev('buyout', `at D${deep}: +${shares} shares (total ${c.shares})`);
+      losses = 0;
+      checkEarned();
+    }
+  }
+  return { activeHours: active / 3600, realDays: real / DAY_MS, raids, wins, firstClear, deepestByHour, bestByHour, timeline, hours, buyouts, final: summarize(c) };
+}
+
+/** The players compared in the review. `sim` options are the stock simulator's; schedules model session habits. */
+export const POLICIES: Record<string, { note: string; o: Omit<DriverOptions, 'activeHours'> }> = {
+  active: { note: 'stock policy player (roaming crews, random forks, no nudges), continuous play', o: {} },
+  attentive: { note: 'active + landing-aware forks + smart Red Tape nudges', o: { sim: { forks: 'smart', nudges: 'smart' } } },
+  remodel: { note: 'attentive + autoRemodel before every raid once Remodel is earned', o: { sim: { forks: 'smart', nudges: 'smart', remodel: true } } },
+  idle: { note: 'stock policy, 3 sessions a day of 20 min (1 h of play per real day); supervisors pay offline up to the cap', o: { schedule: { sessionMin: 20, perDay: 3 } } },
+  commuter: { note: 'stock policy, 2 sessions a day of 45 min (1.5 h per day)', o: { schedule: { sessionMin: 45, perDay: 2 } } },
+  rollout: { note: 'stock policy that respects the rollout: Strategy Board from the Dungeon 3 clear, careers from the Dungeon 5 clear', o: { rollout: true } },
+  'buyout@5': { note: 'active, Investor Buyout every time Dungeon 5 is cleared (the unlock)', o: { buyoutAt: 5 } },
+  'buyout@8': { note: 'active, buyout at Dungeon 8 each run', o: { buyoutAt: 8 } },
+  'buyout@12': { note: 'active, buyout at Dungeon 12 each run', o: { buyoutAt: 12 } },
+  'buyout@20': { note: 'active, buyout at Dungeon 20 each run', o: { buyoutAt: 20 } },
+  'buyout@30': { note: 'active, one buyout at Dungeon 30', o: { buyoutAt: 30 } },
+  'buyout-ladder': { note: 'active, buyouts at D8, then D15, then D25, then D40', o: { buyoutPlan: [8, 15, 25, 40, 60] } },
+};
