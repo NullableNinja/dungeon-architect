@@ -2521,3 +2521,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: v1.0 push (docs/43), branch v1-int.
 - Merged W6 screens (1cd2738, no conflicts) and W8 platform (dc433ab, ledger only). Home-screen name set to "Architect" in the manifest and the iOS title (lead call). Doc 43 W6/W8 statuses and the open performance items recorded.
 - Evidence: 1,488 tests passed (52 skipped); phone smoke 42/42 including the new offline test; the build precaches 20 shell files and caches 1,360 art files on use. [Work log](worklogs/claude/20261224-claude-v1-int-004.md).
+
+<!-- change: 20261224-claude-v010-001 -->
+### 20261224-claude-v010-001 — version 0.10.0
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.10 release, branch v1-int.
+- v0.10 = v0.9.2 + battle controls and fixes, W1 navigation and the Defend button, W3 juice, W4 guidance, W6 themed screens, W8 platform (PWA, offline, save code). The balance pass ships separately as v0.10.1.
+- Tommy, 2026-12-24: "STOP ASKING ME ABOUT PUBLISHING, JUST PUBLISH" — standing approval to publish each build once its checks pass; recorded in docs/43's decisions log.
+- Evidence: 1,488 tests passed (52 skipped); phone smoke 42/42 including offline. [Work log](worklogs/claude/20261224-claude-v010-001.md).
