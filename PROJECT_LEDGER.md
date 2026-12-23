@@ -1454,3 +1454,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - PR #26 (batch 1) merged as 342cca241 after review; queue item 1 marked MERGED and item 2 (batch 2) opened. Later batches and HOLD items keep their gates.
 - Evidence: Docs only; ledger guard. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-003.md).
 - Next: ChatGPT starts batch 2.
+
+<!-- change: 20261223-claude-v070-live-001 -->
+### 20261223-claude-v070-live-001 — docs: record v0.7.0 live verification
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- v0.7.0 (source c259332) published as gh-pages 277c943; GitHub's Pages deploy queued for several minutes, then served index-CiFDem13.js about 6 minutes after the push.
+- Evidence: Live Playwright smoke at 390×844: Home (floor plan 58% of the screen), Company, Strategy Board, Case Files and Directors drawers opened with zero page errors. [Work log](worklogs/claude/20261223-claude-v070-live-001.md).
+- Next: v0.8 integration on a local branch; ChatGPT batch 2.
