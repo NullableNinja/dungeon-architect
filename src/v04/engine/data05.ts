@@ -10,7 +10,7 @@ export const RAID = {
   // Boss alarm turns for dungeon 1; +1 per gate every two dungeons, capped.
   alarmBase: [8, 16, 24] as const, alarmMax: [12, 24, 36] as const,
   // Hero power: per dungeon (compounding) and per raid inside a dungeon (linear).
-  heroBase: 1.6, heroHpMult: 2.2, tutorialMult: 0.45, dungeonPower: 2.0, dungeonEscalation: 1.15, raidPower: 0.08, championMult: 1.15, lapPower: 0.05,
+  heroBase: 1.6, heroHpMult: 2.2, tutorialMult: 0.45, onRamp: [0.7, 0.8, 0.9, 1] as number[], dungeonPower: 2.0, dungeonEscalation: 1.15, raidPower: 0.08, championMult: 1.15, lapPower: 0.05,
   // Solo heroes and small parties are individually tougher.
   sizeMult: [0, 2.3, 1.45, 1.15, 1] as const,
   // Gold: raid prize pot, ticket booth per lap, hero pocket money.
@@ -44,9 +44,33 @@ export const ticketGold = (n: number) => Math.round(RAID.ticketBase * RAID.potDu
 export const heroLevel = (n: number, raid: number) => 1 + 4 * (n - 1) + (raid - 1);
 
 // ---------- stations ----------
-export const BOSS_SLOTS_BASE: Record<BossGate, number> = { mini: 2, mid: 3, final: 3 };
-export const bossSlots = (gate: BossGate, rank: number) => Math.min(5, BOSS_SLOTS_BASE[gate] + [2, 5, 8].filter(r => rank >= r).length);
-export const roomSlots = (level: number) => (level >= 15 ? 3 : level >= 5 ? 2 : 1);
+/**
+ * Desks (guard slots) per post. Boss rooms start at `boss[gate]` and gain one at each rank in `bossRanks`, up to
+ * `bossMax`; a minion room has `room[i]` desks once its level reaches `roomLevels[i]`.
+ */
+export const DESKS = {
+  // Economy audit: boss rooms 1/2/3 (+1 each at ranks 3 and 6), minion rooms 1 desk (2 at Lv 15).
+  // Was 2/3/3 (+1 at ranks 2, 5, 8) and 1/2/3 desks at Lv 1/5/15: ~13 desks at the start, ~30 fully built.
+  boss: { mini: 1, mid: 2, final: 3 } as Record<BossGate, number>,
+  bossRanks: [3, 6], bossMax: 5,
+  roomLevels: [1, 15], room: [1, 2],
+};
+export const BOSS_SLOTS_BASE: Record<BossGate, number> = DESKS.boss;
+export const bossSlots = (gate: BossGate, rank: number) => Math.min(DESKS.bossMax, DESKS.boss[gate] + DESKS.bossRanks.filter(r => rank >= r).length);
+export function roomSlots(level: number): number {
+  let slots = DESKS.room[0]!;
+  DESKS.roomLevels.forEach((at, i) => { if (level >= at) slots = DESKS.room[i]!; });
+  return slots;
+}
+
+// ---------- Temp Agency (economy audit, docs/26_ECONOMY_AUDIT.md) ----------
+/**
+ * Temps fill empty desks in one tap. Each is a gearless monster at the crew's median level with scaling stats ×
+ * `strength`; they earn no XP, add no supervisor income, and each one costs `salaryPct`% of the dungeon's first-raid
+ * pot per raid, taken from that raid's takings (never more than the raid paid). A real hire takes a temp's desk.
+ */
+export const TEMPS = { strength: 0.7, salaryPct: 3, types: ['slime_intern', 'goblin_grunt', 'goblin_shaman', 'skeleton_clerk'] as const };
+export const tempSalary = (n: number) => Math.max(1, Math.round(raidPot(n, 1, false) * TEMPS.salaryPct / 100));
 
 // ---------- building (gold, between raids) ----------
 export const upgradeCost = (kind: 'minion_room' | 'trap', level: number, n: number) =>

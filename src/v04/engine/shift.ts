@@ -1,4 +1,5 @@
 import { MONSTERS } from './data';
+import { TEMPS } from './data05';
 import { monsterText } from './content';
 import { monsterStats } from './stats';
 import type { CompanyState } from './company';
@@ -31,4 +32,29 @@ export function buildCrew(company: CompanyState, uids: string[], cards: CardEffe
     if (hp <= 0) return [];
     return [{ id: uid, side: 'crew' as const, name: monster.name ?? monsterText(monster.type).name, kind: monster.type, slot, role: spec.role, attack: spec.attack, special: spec.special, taunt: spec.taunt, stats, hp, ...(monster.look ? { look: monster.look } : {}) }];
   }).map((u, slot) => ({ ...u, slot }));
+}
+
+/** Temp Agency: a temp fights at the crew's median level, with no gear and `TEMPS.strength` of a hire's scaling stats. */
+export function tempLevel(company: CompanyState): number {
+  const levels = company.monsters.map(m => m.level).sort((a, b) => a - b);
+  return levels.length ? Math.max(1, levels[Math.floor((levels.length - 1) / 2)]!) : 1;
+}
+export const tempId = (n: number, key: string, i: number) => `temp:${n}:${key}:${i}`;
+export const isTempId = (id: string) => id.startsWith('temp:');
+/** Combatants for `count` temps at one post (`key`, post index `at` picks their types), after the post's monsters. */
+export function buildTemps(company: CompanyState, n: number, key: string, at: number, count: number, cards: CardEffect[], carriedHp: Record<string, number>, postMult = 1): Combatant[] {
+  const level = tempLevel(company);
+  const out: Combatant[] = [];
+  for (let i = 0; i < count; i++) {
+    const type = TEMPS.types[(at + i) % TEMPS.types.length]!;
+    const id = tempId(n, key, i);
+    const [unit] = buildCrew({ ...company, monsters: [{ uid: id, type, level, xp: 0, gear: {} }] }, [id], cards, {}, postMult * TEMPS.strength);
+    if (!unit) continue;
+    // Strength scales attack and toughness, not speed or crit: temps act as often, they just hit softer.
+    const maxHp = Math.round(unit.stats.hp);
+    const hp = carriedHp[id] === undefined ? maxHp : Math.min(maxHp, carriedHp[id]!);
+    if (hp <= 0) continue;
+    out.push({ ...unit, name: `Temp ${monsterText(type).name}`, hp });
+  }
+  return out;
 }

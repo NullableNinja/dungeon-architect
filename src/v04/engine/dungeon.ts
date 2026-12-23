@@ -19,6 +19,8 @@ export interface DungeonState {
   lastClaim: number;
   /** Shortcut-corridor length of the floor plan (v0.5 branching boards); absent on older ring-only boards. */
   chords?: number;
+  /** Temp Agency: temps on each post's empty desks, keyed by `postKey` (absent = none). */
+  temps?: Record<string, number>;
 }
 export type Post = { kind: 'room'; tile: number } | { kind: 'boss'; gate: BossGate };
 
@@ -93,8 +95,11 @@ export function station(c: CompanyState, n: number, post: Post, uids: string[]):
   if (fightHere(c, n)) fail(FIGHT_LOCK);
   let next: CompanyState = { ...c, dungeons: c.dungeons.map(d => withoutMonsters(d, uids)) };
   const d = dungeonOf(next, n);
-  const placed = post.kind === 'boss' ? { ...d, bosses: { ...d.bosses, [post.gate]: [...uids] } } : { ...d, rooms: { ...d.rooms, [String(post.tile)]: [...uids] } };
-  next = replaceDungeon(next, placed);
+  const placed: DungeonState = post.kind === 'boss' ? { ...d, bosses: { ...d.bosses, [post.gate]: [...uids] } } : { ...d, rooms: { ...d.rooms, [String(post.tile)]: [...uids] } };
+  // A real hire takes a temp's desk: the post keeps only as many temps as still fit beside its monsters.
+  const key = postKey(post), temps = placed.temps?.[key] ?? 0;
+  const keep = Math.max(0, Math.min(temps, capacity(placed, post, c.rank) - uids.length));
+  next = replaceDungeon(next, keep === temps ? placed : { ...placed, temps: { ...placed.temps, [key]: keep } });
   return next;
 }
 export function unstation(c: CompanyState, uid: string): CompanyState {
@@ -102,6 +107,41 @@ export function unstation(c: CompanyState, uid: string): CompanyState {
   if (!at) return c;
   if (fightHere(c, at.n)) fail(FIGHT_LOCK);
   return { ...c, dungeons: c.dungeons.map(d => withoutMonsters(d, [uid])) };
+}
+
+// ---------- Temp Agency (docs/26_ECONOMY_AUDIT.md) ----------
+export const postKey = (post: Post) => (post.kind === 'boss' ? `boss:${post.gate}` : `room:${post.tile}`);
+/** Every post of a dungeon: boss rooms (Dungeon Heart first), then minion rooms in board order. */
+export const postsOf = (d: DungeonState): Post[] => [
+  { kind: 'boss', gate: 'final' }, { kind: 'boss', gate: 'mid' }, { kind: 'boss', gate: 'mini' },
+  ...Object.keys(d.rooms).map(Number).sort((a, b) => a - b).map(tile => ({ kind: 'room' as const, tile })),
+];
+const realAt = (d: DungeonState, post: Post) => (post.kind === 'boss' ? d.bosses[post.gate] : d.rooms[String(post.tile)] ?? []);
+/** Temps working at one post (never more than the desks its monsters leave free). */
+export const tempsAt = (d: DungeonState, post: Post, rank: number) => Math.max(0, Math.min(Math.floor(d.temps?.[postKey(post)] ?? 0), capacity(d, post, rank) - realAt(d, post).length));
+export const tempCount = (d: DungeonState, rank: number) => postsOf(d).reduce((t, post) => t + tempsAt(d, post, rank), 0);
+/** Desks with neither a monster nor a temp. */
+export const emptyDesks = (d: DungeonState, rank: number) => postsOf(d).reduce((t, post) => t + capacity(d, post, rank) - realAt(d, post).length - tempsAt(d, post, rank), 0);
+/**
+ * One tap: a temp at every empty desk of dungeon n (or, with `bossesOnly`, at the boss rooms' empty desks). No fee now;
+ * each temp draws a salary per raid (`tempSalary`).
+ */
+export function hireTemps(c: CompanyState, n: number, bossesOnly = false): CompanyState {
+  const d = dungeonOf(c, n);
+  if (fightHere(c, n)) fail(FIGHT_LOCK);
+  const posts = postsOf(d).filter(post => !bossesOnly || post.kind === 'boss');
+  const free = (post: Post) => capacity(d, post, c.rank) - realAt(d, post).length - tempsAt(d, post, c.rank);
+  if (!posts.some(post => free(post) > 0)) fail('Every desk is already filled.');
+  const temps = { ...d.temps };
+  for (const post of posts) { const k = capacity(d, post, c.rank) - realAt(d, post).length; if (k > 0) temps[postKey(post)] = k; }
+  return replaceDungeon(c, { ...d, temps });
+}
+/** Send every temp in dungeon n home. */
+export function dismissTemps(c: CompanyState, n: number): CompanyState {
+  const d = dungeonOf(c, n);
+  if (fightHere(c, n)) fail(FIGHT_LOCK);
+  const { temps: _gone, ...rest } = d;
+  return replaceDungeon(c, rest);
 }
 
 /** Raise a room or trap one level (gold). Persists for every later raid in this dungeon. */

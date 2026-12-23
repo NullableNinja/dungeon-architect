@@ -971,3 +971,20 @@ Each commit must include at least one new change marker. Include date/time with 
 - Version 0.6.1: Tommy's playtest fixes (clear-out sale, Crew filters/personnel file/rename/full stats, build-site spotlight and promotion, supervisor gear).
 - Evidence: Ledger guard on staged changes. [Work log](worklogs/claude/20261222-claude-v061-version-001.md).
 - Next: Clean build/test and publish.
+
+<!-- change: 20261222-claude-economy-audit-001 -->
+### 20261222-claude-economy-audit-001 — feat: economy audit, Temp Agency, flatter hiring and fewer desks (pending Tommy)
+- Date: 2026-12-22/23 (America/Chicago); actor: Claude (economy-audit agent); task: V05-RAID-BOARD (DEC-038) economy audit; branch worktree-agent-a66435c60cc64f343 (base 1ed798b). Not pushed.
+- Tommy's notes (gold is rough, monsters expensive, ridiculous desk counts, temps/interns, raid length, prestige) audited in [docs/26_ECONOMY_AUDIT.md](docs/26_ECONOMY_AUDIT.md). The simulator now records starvation, desks, gold sources/sinks, stalls and raid shape per hour, for three staffing habits (roam, sticky = Tommy, dedicated); its desk count is fixed.
+- **Package, implemented as engine defaults (material change, needs Tommy's approval before merge):**
+  - hiring 50 × 1.07^(owned−5) (was 30 × 1.45^(owned−5));
+  - boss rooms 1/2/3 (+1 at ranks 3 and 6), minion rooms 1 desk (2 at Lv 15), monster stats ×1.3;
+  - Temp Agency: one tap fills empty desks (or only the boss rooms); temps are 70% strength, median crew level, no gear or XP; salary is 3% of the first-raid pot per temp per raid, taken from that raid's takings; a real hire takes a temp's desk;
+  - dungeon 1 on-ramp 70/80/90/100%.
+  Auto-equip computes bare stats once per monster (identical results). No UI files changed.
+- Evidence (seeds pace-a/b/c, 60 h runs; medians):
+  - roaming player: monster #20 at 7.4 → 1.9 h; starved share of the first 3 h 100% → 5%; desk fill 75% → 98%; dungeon 1 49 → 52 min (six-seed median); dungeon 8 15.6 → 16.4 h;
+  - keep-crews player: 10 h desk fill 8% → 75%; dungeon 12 31.7 → 23.8 h; zero undefended desks with temps, but always-on temps cost time (dungeon 8 at 17.2 h vs 14.3 h without), so they are recommended as an opt-in, boss-first button;
+  - buyout model: unlock at dungeon 8 ≈ 16 h; 11 shares halve the second run to dungeon 8 (≈ 8 h).
+  - tsc clean; vitest 40 files / 428 tests passed (audit harness skipped); check_ledger --staged passes. [Work log](worklogs/claude/20261222-claude-economy-audit-001.md).
+- Next: Tommy decides D1–D6 (report §9). Lead integrates and adds the Temp Agency UI (button, temp tokens, payroll line) and fixes the "more slots at Lv 5 and 15" copy. Unmet target: ~23 stalls over 10 min per 30 h at new-dungeon walls (D4).

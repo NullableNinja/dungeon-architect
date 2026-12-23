@@ -105,8 +105,8 @@ export function generateRaidParty(seed: string, n: number, raid: number, total: 
   }
   const size = Math.max(1, Math.min(4, members.length));
   // The very first raid of the game is a gentle tutorial: a new player should win their first fight.
-  // Dungeon 1 is an on-ramp: 45% → 60% → 70% → 80% → an 85% champion.
-  const tutorial = n === 1 && !replay ? ([RAID.tutorialMult, 0.6, 0.7, 0.8, 0.85][raid - 1] ?? 1) : 1;
+  // Dungeon 1 is an on-ramp: 45% → 70% → 80% → 90% → a 100% champion (economy audit: was 60/70/80/85 before stronger desks).
+  const tutorial = n === 1 && !replay ? ([RAID.tutorialMult, ...RAID.onRamp][raid - 1] ?? 1) : 1;
   const base = heroScale(n, raid) * (champion ? RAID.championMult : 1) * tutorial;
   // Small parties: full toughness bonus on HP, square-rooted on damage (two bonuses multiplied would square the threat).
   const hpScale = base * RAID.heroHpMult * RAID.sizeMult[size]!, hitScale = base * Math.sqrt(RAID.sizeMult[size]!);

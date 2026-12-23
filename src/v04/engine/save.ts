@@ -69,6 +69,11 @@ export function repair(c: CompanyState): CompanyState {
     });
     if (!finite(fixed.lastClaim)) fixed.lastClaim = 0;
     if (fixed.itemDust !== undefined && !(finite(fixed.itemDust) && fixed.itemDust >= 0)) fixed.itemDust = 0;
+    // Temp Agency: whole, non-negative temp counts only (tempsAt also caps them at the free desks).
+    if (fixed.temps !== undefined) {
+      const temps = Object.fromEntries(Object.entries(typeof fixed.temps === 'object' && fixed.temps ? fixed.temps : {}).filter(([, k]) => finite(k) && (k as number) >= 1).map(([key, k]) => [key, Math.floor(k as number)]));
+      if (Object.keys(temps).length) fixed.temps = temps; else delete fixed.temps;
+    }
     return fixed;
   });
   // Older saves: every employee gets a persistent identity once, keyed by company seed and uid (stable across reloads).

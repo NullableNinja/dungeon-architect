@@ -48,7 +48,7 @@ export function monsterStats(company: CompanyState, monster: MonsterInstance): F
       continue;
     }
     const raw = (key === 'spd' ? base[key] : base[key] * levelMult) + (gear[key] ?? 0);
-    out[key] = raw * core[key] * (1 + bonus[key] / 100) * (SCALES_WITH_RANK.has(key) ? rankMult : 1);
+    out[key] = raw * core[key] * (1 + bonus[key] / 100) * (SCALES_WITH_RANK.has(key) ? rankMult * TUNING.crewStatMult : 1);
   }
   // Personality quirk (the same small effects heroes have), e.g. Hearty +15% HP or Reckless glass cannon.
   if (monster.personality) applyPersonality(out, CONTENT.adventurers.personalities.find(p => p.id === monster.personality)?.statEffect);
