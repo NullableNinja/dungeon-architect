@@ -1468,3 +1468,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy's request: Settings shows 'Dungeon Architect v0.7.1 · build <commit> · <date>' (vite define __BUILD_SHA__/__BUILD_DATE__ via buildInfo.ts) so he can tell whether he is on the latest build. Version bumped to 0.7.1 for the art drop.
 - Evidence: Full suite green; build embeds the commit; tsc clean. [Work log](worklogs/claude/20261223-claude-build-stamp-001.md).
 - Next: Merge the art wiring; publish v0.7.1.
+<!-- change: 20261223-claude-art-wire-001 -->
+### 20261223-claude-art-wire-001 — Wire the Codex art stack and authored copy into the runtime
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: art wire (Tommy's request), base 369c756.
+- Processor: ui-kit, biome-library (stages with floor bands, division boards, 8×16 tile atlases), gear-library (+ legacy-id map, 56 of 60 ids; 4 families have no art), trap-library (lv1/lv10/lv25 + trigger), portrait-library; fx `states` entries addressable by name (`fxStateUrl`, `lootSackState`, `vaultDoorState`) with ground baselines; idempotent, `anomalies: none`. Loaders and screens wired through art.tsx/art05.tsx (fallbacks kept): UiIcon, rank pins, stamps, chests, kit tiles/traps/stages/boards, champion busts, loot ceremony, Directors, Buyout, Strategy Board, Item Audit; delivered directors/talents/audit/buyout/divisions text shown. No id, save or gameplay change.
+- Evidence: 8 source validators PASS; tests/test_art_processor.py OK; vitest 728 passed; build clean (JS 921.5 → 957.9 kB, gzip 311.5 → 312.5 kB); 390×844 smoke: 0 broken images, 0 errors. [Work log](worklogs/claude/20261223-claude-art-wire-001.md).
+- Not integrated: textures, forge vignette, tile fillers, 88 new catalogue items (gameplay), extra Director lines and division memos; see work log.

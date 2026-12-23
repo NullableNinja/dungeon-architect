@@ -9,6 +9,7 @@ export function useAnyDrawerOpen(): boolean {
   return useSyncExternalStore(l => { listeners.add(l); return () => listeners.delete(l); }, () => openDrawers > 0, () => false);
 }
 import { useBack } from './nav';
+import { stampArtUrl, stampKey } from './art'; // art wire: ui-kit stamps
 
 /** Company paperwork (design §4.4): report, statement, memo, work order, letter, CV. */
 export function Sheet({ kind, title, meta = [], stamp, children, className = '' }: { kind: 'report' | 'statement' | 'memo' | 'order' | 'letter' | 'cv'; title: string; meta?: [string, string][]; stamp?: ReactNode; children?: ReactNode; className?: string }) {
@@ -18,7 +19,13 @@ export function Sheet({ kind, title, meta = [], stamp, children, className = '' 
     <div className="v6-sheet-body">{children}</div>
   </section>;
 }
-export function Stamp({ text, tone }: { text: string; tone: 'approved' | 'void' | 'pending' | 'certified' }) {
+/**
+ * Rubber stamp. Art wire: when the label is one of the ui-kit stamps (Approved, Void, Written off, Certified, Filed,
+ * Promoted, Confidential, Past due) or `art` names a stamp image (`audited`), the inked image replaces the CSS text.
+ */
+export function Stamp({ text, tone, art }: { text: string; tone: 'approved' | 'void' | 'pending' | 'certified'; art?: string }) {
+  const url = stampArtUrl(art ?? text);
+  if (url) return <span className="v6-stamp v8-stamp-art" data-tone={tone} data-stamp={art ?? stampKey(text)} role="img" aria-label={text}><img src={url} alt="" draggable={false} /></span>;
   return <span className="v6-stamp" data-tone={tone} aria-label={text}>{text}</span>;
 }
 export function Ledger({ rows }: { rows: { label: ReactNode; value: ReactNode; tone?: 'gain' | 'loss' | 'total' }[] }) {

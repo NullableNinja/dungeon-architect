@@ -65,13 +65,14 @@ describe('ParcelCounter and HeatMeter', () => {
 });
 
 describe('Division tile icons', () => {
-  it('draw as CSS icons with a label, never emoji, through BoardTileIcon too', () => {
+  it('BoardTileIcon draws the division atlas cell; the CSS icon (label, no emoji) stays the fallback', () => {
     for (const id of DIVISION_TILE_IDS) {
-      const html = clean(renderToStaticMarkup(<BoardTileIcon id={id} />));
+      const kit = id === 'sorting' || id === 'dead_letter' ? 'postal' : 'kitchen';
+      expect(renderToStaticMarkup(<BoardTileIcon id={id} />)).toContain(`tiles/${kit}-${id}`); // art wire: biome-library tiles
+      const html = clean(renderToStaticMarkup(<DivisionTileIcon id={id} />));
       expect(html).toContain(`data-tile="${id}"`);
       expect(html).toContain('v7b-tile-icon');
       expect(html).toContain(`aria-label="${id.replace(/_/g, ' ')}"`);
-      expect(renderToStaticMarkup(<DivisionTileIcon id={id} />)).toBe(html);
     }
   });
   it('the floor plan renders a division board with its tiles', () => {
