@@ -1461,3 +1461,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - v0.7.0 (source c259332) published as gh-pages 277c943; GitHub's Pages deploy queued for several minutes, then served index-CiFDem13.js about 6 minutes after the push.
 - Evidence: Live Playwright smoke at 390×844: Home (floor plan 58% of the screen), Company, Strategy Board, Case Files and Directors drawers opened with zero page errors. [Work log](worklogs/claude/20261223-claude-v070-live-001.md).
 - Next: v0.8 integration on a local branch; ChatGPT batch 2.
+
+<!-- change: 20261223-codex-text-careers-001 -->
+### 20261223-codex-text-careers-001 — content: v0.8 careers copy
+- Date: 2026-12-23 (UTC). Actor: Codex. Task: doc 33 T1, branch codex/v08-text-careers, base 1913026.
+- Authored copy for all 96 career paths, nine career titles, and four four-line event pools. Preserved engine IDs and titles, used Merger wording under the existing schema key, and added no numerical claims to flavour lines.
+- Evidence: `npx vitest run tests/v07-careers.test.ts tests/content-gate.test.ts` returned `Test Files  2 passed (2)` and `Tests  98 passed (98)`. Shape check printed `PASS: 32 types x 3 paths, 9 grades`. [Work log](worklogs/codex/20261223-codex-text-careers-001.md).
+- Next: Review a personnel file and the Associate path chooser at 390×844. Doc 30 batch 3 uses this JSON after it lands.
