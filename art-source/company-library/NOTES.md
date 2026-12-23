@@ -25,3 +25,9 @@ See [Item Audit production notes](audit/NOTES.md) for stage selection and positi
 - The validator checks each atlas cell, clear margins, transparency, distinct sprites and file sizes. It checks that every portrait aperture is exactly transparent and that the name and note bands stay opaque.
 - Reviewed the badges and tabs at 24 px on ink (`#170a0d`) and cream (`#f1e3d3`). The Title badges progress from a simple mark to layered foil and leave the highest badge clear for the runtime numeral. OCR read the stamp as `CASE CLOSED`.
 - Keep the stable `grade_0`–`grade_8`, `renewal_star`, and `page_<pageId>` IDs when wiring the art. Use the supplied window coordinates to place the existing hero portraits in the cards.
+
+## Daily Briefing
+
+- The 1024×256 lossless clipboard WebP is 154,914 bytes. The 1024×1024 objective atlas is 168,026 bytes at quality 90 with lossless transparency. Five unused cells are fully transparent. The icons follow the engine objective order, followed by the streak and claimed seals.
+- The clipboard leaves its paper clear for live text and has at least 43 px of visible margin. The header and icons were checked at phone sizes on cream `#F8F1E3` and basalt `#3A2F2C`.
+- Preserve the clipboard’s 4:1 aspect ratio in the runtime export. The current generic `vignette` export is 512×384. Use a size such as 512×128 for `clipboard_header` when wiring the Briefing.

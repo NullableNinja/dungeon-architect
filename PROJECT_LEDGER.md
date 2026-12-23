@@ -2111,3 +2111,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: v0.9 release (Tommy: "Ship v0.9 now"), branch v09-int.
 - v0.9: infernal company scrapbook re-skin with the theme-library art (PR #36); Remodel / Franchise Builder (WP-12); Red Tape dice nudges (WP-02); the docs/38 decisions bundle; Auto-continue pauses after a manual Leave.
 - Evidence: v09-int 1,261 tests passed, phone smoke 40/40; pre-publish review found no Critical or Important issues (5 minor, queued for v0.9.1). [Work log](worklogs/claude/20261223-claude-v090-001.md).
+
+<!-- change: 20261223-codex-paper-material-batch4-001 -->
+### 20261223-codex-paper-material-batch4-001 — Paper Material batch 4 roster and Briefing source art
+- Date: 2026-12-23 UTC. Codex and three production agents, queue item 4, `codex/paper-material-batch-4`.
+- Added 96 monster looks across eight atlases, the Daily Briefing clipboard header, and an atlas of 11 objective and status icons. Extended the two source manifests, validators, galleries and production notes.
+- Evidence: Both library validators passed. The v0.9 suite had 1,261 passing tests and 17 skips. The isolated art processor emitted 108 assets with zero anomalies. [Work log](worklogs/codex/20261223-codex-paper-material-batch4-001.md).
+- Next: Claude reviews and generates the runtime art, preserving the Briefing header’s 4:1 aspect ratio.
