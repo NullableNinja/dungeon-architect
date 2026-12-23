@@ -73,3 +73,6 @@ export function tavernTierOdds(rank: number): Record<(typeof TAVERN_TIERS)[numbe
 export const CONTRACT = { gems: 150, pity: 3 };
 /** Mythic Contract (Tommy): the gem "purchase" route to a mythic recruit (legendary types at mythic rarity), same pity rule. */
 export const MYTHIC_CONTRACT = { gems: 600, pity: 3 };
+
+/** v0.7 Investor Buyout (re-exported by buyout.ts): opens after dungeon `unlockDungeon`; each share adds `sharePct`%. */
+export const BUYOUT = { unlockDungeon: 5, sharePct: 2, base: 3, power: 1.8 } as const;

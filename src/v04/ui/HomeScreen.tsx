@@ -92,7 +92,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
     <div className="v6-home-plan">
       <FloorPlan company={company} d={d} follow={false} scrollTail={110} onTile={company.raid?.dungeon === d.n ? undefined : setManage} onBossRoom={company.raid?.dungeon === d.n ? undefined : g => setManage({ gate: g })} />
       {(() => { const from = relocateSource(company, d.n); return from !== null && <button type="button" className="v4-primary v8-relocate" data-relocate={from} onClick={() => act(c => relocateTeam(c, from, d.n, Date.now()), 'level')}>
-        Relocate team from {dname(company, from)}<small>Strongest to the Heart first · temps cover the old desks</small></button>; })()}
+        Relocate team from {dname(company, from)}<small>Strongest to the Heart first{isUnlocked(company, 'temp_agency') ? ' · temps cover the old desks' : ''}</small>{/* v0.8 review I-1 */}</button>; })()}
       <p className="v6-plan-hint">{company.raid?.dungeon === d.n ? 'Raid on: manage rooms between rolls' : 'Tap a room, trap or boss room to staff or upgrade it'}</p>
       <button type="button" className="v6-play" disabled={!staff || !!company.raid} onClick={() => act(c => startRaid(c, d.n), 'card')}>
         <b>{company.raid ? 'Raid in progress' : d.cleared ? 'Replay raid' : 'Open for raids'}</b>

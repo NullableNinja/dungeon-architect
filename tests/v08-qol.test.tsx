@@ -8,6 +8,9 @@ import { BOSS_GATES, COMMON_MONSTER_IDS, type MonsterInstance } from '../src/v04
 import { capacity, dungeonOf, newDungeon, postsOf, stationedIn, tempsAt } from '../src/v04/engine/dungeon';
 import { autoContinuePrep, autoStaff, breakRoom, monsterPowerOf, relocateSource, relocateTeam } from '../src/v04/engine/staffing';
 import { investorBuyout } from '../src/v04/engine/buyout';
+import { setShowAllFeatures } from '../src/v04/engine/unlocks';
+/** v0.8 review I-1: temps need the Temp Agency open (after Dungeon 3); these tests open it with "Show all features". */
+const agencyOpen = (c: CompanyState) => setShowAllFeatures(c, true);
 import { ROOM_NAMES, roomName } from '../src/v04/engine/content07';
 import { THEME_IDS } from '../src/v04/engine/types';
 import { HiringContractCard } from '../src/v04/ui/RosterUi';
@@ -78,7 +81,7 @@ describe('v0.8 WP-07: recruits worth having', () => {
 
 describe('v0.8 WP-09: Auto-continue finishes the job', () => {
   it('takes the free hires, fills the empty desks and never spends gold', () => {
-    const c = { ...newCompany('auto'), gold: 123 };
+    const c = agencyOpen({ ...newCompany('auto'), gold: 123 });
     expect(c.monsters).toHaveLength(3);
     const next = autoContinuePrep(c, 1);
     expect(next.monsters.length).toBeGreaterThanOrEqual(5);
@@ -115,7 +118,7 @@ describe('v0.8 WP-10: staffing, names and bug sweep', () => {
     return next;
   };
   it('clearing D1 then one tap "Relocate team" staffs D2, Heart first and strongest first; temps backfill D1', () => {
-    const c = clearedD1();
+    const c = agencyOpen(clearedD1());
     expect(staffAt(c, 2)).toHaveLength(0);
     expect(relocateSource(c, 2)).toBe(1);
     const moved = relocateTeam(c, 1, 2, 0);
@@ -164,7 +167,7 @@ describe('v0.8 WP-10: staffing, names and bug sweep', () => {
     const c = newCompany('badge');
     const html = renderToStaticMarkup(<FloorPlan company={c} d={dungeonOf(c, 1)} follow={false} />);
     expect(html).toMatch(/class="v5-tile-staff empty"[^>]*>0\/1</);
-    const full = autoContinuePrep(c, 1);
+    const full = autoContinuePrep(agencyOpen(c), 1);
     expect(renderToStaticMarkup(<FloorPlan company={full} d={dungeonOf(full, 1)} follow={false} />)).toMatch(/v5-tile-staff full[^>]*>1\/1</);
   });
   it('bug sweep: long hero names are shortened in battle; the training counter says what it counts', () => {

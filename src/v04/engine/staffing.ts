@@ -5,6 +5,7 @@ import { divisionPostOf } from './divisions';
 import { monsterRarity, rarityIndex } from './recruit';
 import { hireCostFor, lockedByRaid, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
 import { monsterStats } from './stats';
+import { isUnlocked } from './unlocks';
 import { BOSS_GATES, MONSTER_IDS, type MonsterId, type MonsterInstance, type MonsterRarity } from './types';
 
 /**
@@ -60,7 +61,8 @@ export function relocateSource(c: CompanyState, to: number): number | null {
 /**
  * One tap "Relocate team": the boss and room staff of dungeon `from` move to dungeon `to`, strongest first, filling
  * the Heart first. A supervised `from` banks its income first (A-07: the claim is counted at the old headcount), then
- * the Temp Agency backfills its emptied desks. Anyone who doesn't fit stays where they were.
+ * the Temp Agency backfills its emptied desks once that department is open (v0.8 review I-1: before that the old
+ * desks stay empty). Anyone who doesn't fit stays where they were.
  */
 export function relocateTeam(c: CompanyState, from: number, to: number, now: number): CompanyState {
   if (from === to) fail('Pick a different dungeon to move from.');
@@ -72,14 +74,14 @@ export function relocateTeam(c: CompanyState, from: number, to: number, now: num
   let next = source.manager ? claimIncome(c, from, now, addXp) : c;
   next = seat(next, to, team);
   const old = dungeonOf(next, from);
-  if (emptyDesks(old, next) > 0) next = hireTemps(next, from);
+  if (isUnlocked(next, 'temp_agency') && emptyDesks(old, next) > 0) next = hireTemps(next, from); // v0.8 review I-1
   return next;
 }
 
 /**
  * Auto-continue's staffing step before the next raid: take every free tavern hire, then fill dungeon n's empty desks
- * from the break room, then put temps at whatever is still empty. It never spends gold (free hires cost 0; temps have
- * no fee up front).
+ * from the break room, then put temps at whatever is still empty (once the Temp Agency is open). It never spends gold
+ * (free hires cost 0; temps have no fee up front).
  */
 export function autoContinuePrep(c: CompanyState, n: number): CompanyState {
   if (c.raid) return c;
@@ -93,7 +95,8 @@ export function autoContinuePrep(c: CompanyState, n: number): CompanyState {
   next = autoStaff(next, n);
   const d = dungeonOf(next, n);
   // A brand-new dungeon with nobody posted stays empty: temps alone would lose; the player relocates a team instead.
-  if (stationedIn(d).length > 0 && emptyDesks(d, next) > 0) next = hireTemps(next, n);
+  // v0.8 review I-1: no temps before the Temp Agency opens (calling them would also grandfather the department open).
+  if (isUnlocked(next, 'temp_agency') && stationedIn(d).length > 0 && emptyDesks(d, next) > 0) next = hireTemps(next, n);
   return next;
 }
 

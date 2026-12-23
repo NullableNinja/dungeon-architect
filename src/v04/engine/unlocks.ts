@@ -3,7 +3,8 @@
 // allows. No price, rate or rule changes here, and nothing new is required in a save. Announcements and the "Show all
 // features" switch ride on fields that already exist (`seen`, `prefs`), and an older save keeps everything it used.
 import type { CompanyState } from './company';
-import { BUYOUT, deepestCleared } from './buyout';
+import { deepestCleared } from './buyout';
+import { BUYOUT } from './data07'; // a leaf module: staffing and advice import this file inside an import cycle
 import { UNLOCKS } from './data';
 import { monsterText } from './content';
 import { monsterRarity } from './recruit';
@@ -100,7 +101,9 @@ export const BASELINE_MARK = 'unlocks:baseline';
 export const showAllFeatures = (c: CompanyState): boolean => c.prefs?.showAllFeatures === true;
 export function setShowAllFeatures(c: CompanyState, on: boolean): CompanyState {
   const { showAllFeatures: _old, ...rest } = c.prefs ?? { autoEquip: true };
-  return { ...c, prefs: on ? { ...rest, showAllFeatures: true } : rest };
+  const next = { ...c, prefs: on ? { ...rest, showAllFeatures: true } : rest };
+  // v0.8 review M-6: switching it off queues no flood of memos: whatever progress has opened by then counts as told.
+  return on || !showAllFeatures(c) ? next : announceUnlocks(next, FEATURE_UNLOCKS.filter(f => f.rule.kind !== 'always' && isEarned(next, f.id)).map(f => f.id));
 }
 
 /** The deepest dungeon this company has ever cleared: a buyout resets the track, and only follows a D5 clear. */

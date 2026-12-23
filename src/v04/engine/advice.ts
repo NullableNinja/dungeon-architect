@@ -18,6 +18,8 @@ import { monsterRarity } from './recruit';
 import { buildCrew, buildTemps } from './shift';
 import { BRANCHES, BRANCH_IDS, NODES_PER_BRANCH, buyTalent, nextTalentCost, talentBonus } from './talents';
 import { CORES, type CoreId, type Stats } from './types';
+import { roomName } from './content07';
+import { isUnlocked } from './unlocks';
 
 export type AdviceKind = 'staff' | 'temps' | 'equip' | 'merger' | 'train' | 'talent' | 'upgrade' | 'hire' | 'replay';
 export interface Advice {
@@ -88,7 +90,7 @@ function candidates(c: CompanyState, n: number): Candidate[] {
   // Scored on top of the staffing fix, so it never outranks posting the monsters you already pay nothing for.
   const staffed = idleNow.length && free > 0 ? postIdle(c, n) : c;
   const empty = emptyDesks(dungeonOf(staffed, n), staffed);
-  if (empty > 0) {
+  if (empty > 0 && isUnlocked(c, 'temp_agency')) { // v0.8 review I-1: no temps before the Temp Agency opens
     try {
       const after = hireTemps(staffed, n), base = crewPower(c, n);
       const extra = base > 0 ? crewPower(after, n) - crewPower(staffed, n) : 0;
@@ -103,9 +105,9 @@ function candidates(c: CompanyState, n: number): Candidate[] {
     if (eq.changes.length) push({ kind: 'equip', title: `Equip ${eq.changes.length} upgrade${eq.changes.length === 1 ? '' : 's'}`, detail: 'Better gear is sitting unworn in the stockroom.', cost: null, apply: x => autoEquip(x).company });
   }
 
-  // Merger: three of a kind become one of the next rarity (best posted monster at n with donors).
+  // Merger: three of a kind become one of the next rarity (best posted monster at n with donors), once Mergers are open.
   const posted = postsOf(d).flatMap(p => atPost(d, p));
-  for (const uid of posted.slice(0, 8)) {
+  for (const uid of isUnlocked(c, 'merging') ? posted.slice(0, 8) : []) { // v0.8 review I-1
     const m = c.monsters.find(x => x.uid === uid);
     if (!m || !promotionTarget(monsterRarity(m))) continue;
     const donors = promoteDonors(c, uid).filter(x => !posted.includes(x.uid)).slice(0, 2);
@@ -120,7 +122,8 @@ function candidates(c: CompanyState, n: number): Candidate[] {
   for (const core of cores) push({ kind: 'train', title: `Train ${core[0]!.toUpperCase()}${core.slice(1)} Lv ${c.attributes[core]} → ${c.attributes[core] + 1}`, detail: 'Company-wide: every monster gets the bonus.', cost: { gold: attributeCost(c.attributes[core] + 1, c.rank) }, apply: x => buyAttribute(x, core as CoreId) });
 
   // Strategy Board: unspent souls.
-  if (c.souls >= nextTalentCost(c)) for (const branch of BRANCH_IDS) {
+  // v0.8 review I-1: only once the Strategy Board is open (buying a node would grandfather it open).
+  if (isUnlocked(c, 'strategy_board') && c.souls >= nextTalentCost(c)) for (const branch of BRANCH_IDS) {
     if ((c.talents[branch] ?? 0) >= NODES_PER_BRANCH) continue;
     const node = BRANCHES.find(b => b.id === branch)!.nodes[c.talents[branch] ?? 0];
     push({ kind: 'talent', title: `Strategy Board: ${node?.title ?? branch}`, detail: node?.text ?? '', cost: { souls: nextTalentCost(c) }, apply: x => buyTalent(x, branch) });
@@ -132,7 +135,7 @@ function candidates(c: CompanyState, n: number): Candidate[] {
     const cost = tileUpgradeCost(c, n, p.tile);
     if (cost > c.gold) continue;
     const lv = d.tiles[p.tile]?.level ?? 1;
-    push({ kind: 'upgrade', title: `Upgrade room ${p.tile}: Lv ${lv} → ${lv + 1}`, detail: `Everyone posted there fights ${RAID.roomLevelBonusPct}% harder.`, cost: { gold: cost }, apply: x => upgradeTile(x, n, p.tile) });
+    push({ kind: 'upgrade', title: `Upgrade ${roomName(d, p.tile)}: Lv ${lv} → ${lv + 1}`, detail: `Everyone posted there fights ${RAID.roomLevelBonusPct}% harder.`, cost: { gold: cost }, apply: x => upgradeTile(x, n, p.tile) });
   }
 
   // Hire: the cheapest affordable candidate (a hire goes to an open desk).

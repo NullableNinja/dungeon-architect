@@ -111,6 +111,7 @@ export function repair(loaded: CompanyState): CompanyState {
     if (fixed.staffAtClaim !== undefined && !(finite(fixed.staffAtClaim) && fixed.staffAtClaim >= 0)) delete fixed.staffAtClaim;
     if (fixed.claims !== undefined && !(finite(fixed.claims) && fixed.claims >= 0)) fixed.claims = 0;
     if (fixed.clockDebtMs !== undefined && !(finite(fixed.clockDebtMs) && fixed.clockDebtMs > 0)) delete fixed.clockDebtMs; // v0.8 X-08
+    if (fixed.clockForfeitMs !== undefined && !(finite(fixed.clockForfeitMs) && fixed.clockForfeitMs > 0)) delete fixed.clockForfeitMs; // v0.8 review M-1
     // Temp Agency: whole, non-negative temp counts only (tempsAt also caps them at the free desks).
     if (fixed.temps !== undefined) {
       const temps = Object.fromEntries(Object.entries(typeof fixed.temps === 'object' && fixed.temps ? fixed.temps : {}).filter(([, k]) => finite(k) && (k as number) >= 1).map(([key, k]) => [key, Math.floor(k as number)]));

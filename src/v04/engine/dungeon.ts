@@ -34,6 +34,11 @@ export interface DungeonState {
    * Hours already paid for once; future accrual pays this off first. Absent = none.
    */
   clockDebtMs?: number;
+  /**
+   * v0.8 review M-1: the stretch just before `lastClaim` (ms) that the last claim did NOT pay because of the offline
+   * cap. A later rewind across it adds no debt: only hours actually paid are owed back. Absent = none.
+   */
+  clockForfeitMs?: number;
   /** Shortcut-corridor length of the floor plan (v0.5 branching boards); absent on older ring-only boards. */
   chords?: number;
   /** v0.7 Director's Chair: the id (theme) of the Director seated here. */
@@ -271,11 +276,29 @@ export function levelUpManager(c: CompanyState, n: number): CompanyState {
 export function unpaidMs(d: Pick<DungeonState, 'lastClaim' | 'clockDebtMs'>, now: number): number {
   return Math.max(0, now - d.lastClaim - Math.max(0, d.clockDebtMs ?? 0));
 }
-/** The clock debt a claim at `now` leaves on the dungeon: what elapsed time didn't pay off, plus any new rewind. */
-export function debtAfterClaim(d: Pick<DungeonState, 'lastClaim' | 'clockDebtMs'>, now: number): number {
+/**
+ * The clock debt a claim at `now` leaves on the dungeon: what elapsed time didn't pay off, plus any new rewind.
+ * v0.8 review M-1: a rewind owes back only the hours that were paid. The part of the rewound span that the offline cap
+ * forfeited (`clockForfeitMs`, the stretch just before `lastClaim`) adds nothing, so 120 h fast on an 8 h cap, once
+ * corrected, owes 8 h rather than 120 h. Flipping forward again then only borrows hours an honest collector would earn
+ * over the same span, and every borrowed hour is owed back.
+ */
+export function debtAfterClaim(d: Pick<DungeonState, 'lastClaim' | 'clockDebtMs' | 'clockForfeitMs'>, now: number): number {
   const debt = Math.max(0, d.clockDebtMs ?? 0);
   const stamp = Math.max(now, 0);
-  return stamp < d.lastClaim ? debt + (d.lastClaim - stamp) : Math.max(0, debt - (stamp - d.lastClaim));
+  if (stamp >= d.lastClaim) return Math.max(0, debt - (stamp - d.lastClaim));
+  const back = d.lastClaim - stamp;
+  return debt + back - Math.min(back, Math.max(0, d.clockForfeitMs ?? 0));
+}
+/**
+ * v0.8 review M-1: the forfeited stretch a claim at `now` leaves just before its new stamp. Forward, it is the unpaid
+ * time the claim did not pay (`paidHours` is what it paid, at most the cap); a rewind keeps whatever part of the old
+ * stretch still lies before the new stamp.
+ */
+export function forfeitAfterClaim(d: Pick<DungeonState, 'lastClaim' | 'clockDebtMs' | 'clockForfeitMs'>, now: number, paidHours: number): number {
+  const stamp = Math.max(now, 0);
+  if (stamp < d.lastClaim) return Math.max(0, Math.max(0, d.clockForfeitMs ?? 0) - (d.lastClaim - stamp));
+  return Math.max(0, unpaidMs(d, stamp) - paidHours * 3_600_000);
 }
 /** v0.8 exploit fix X-04: the staff who worked the period being paid, when a station change banks it after the fact. */
 export interface WorkedStaff { count: number; uids: string[] }
@@ -324,9 +347,10 @@ export function claimIncome(c: CompanyState, n: number, now: number, addXp: (c: 
   const claims = (d.claims ?? 0) + 1;
   // v0.8 exploit fix X-08: the backward re-stamp stays (a corrected fast clock keeps working), but the rewound time is
   // recorded as a debt that later accrual pays off first.
-  const { clockDebtMs: _debt, ...rest } = d;
+  const { clockDebtMs: _debt, clockForfeitMs: _forfeit, ...rest } = d;
   const debt = Number.isFinite(now) ? debtAfterClaim(d, now) : (d.clockDebtMs ?? 0);
-  const base: DungeonState = { ...rest, ...(debt > 0 ? { clockDebtMs: debt } : {}) };
+  const forfeit = Number.isFinite(now) ? forfeitAfterClaim(d, now, income.hours) : (d.clockForfeitMs ?? 0); // v0.8 review M-1
+  const base: DungeonState = { ...rest, ...(debt > 0 ? { clockDebtMs: debt } : {}), ...(forfeit > 0 ? { clockForfeitMs: forfeit } : {}) };
   const stamped0 = replaceDungeon(c, { ...base, lastClaim: Number.isFinite(now) ? Math.max(now, 0) : d.lastClaim, staffAtClaim: staffNow, claims, itemDust: Math.max(0, itemTotal - income.items), ...(income.dust ? { incomeDust: income.dust } : {}) });
   if (!income.hours) return replaceDungeon(c, { ...base, lastClaim: Number.isFinite(now) ? Math.max(now, 0) : d.lastClaim, staffAtClaim: staffNow });
   const stamped = grantManagerGear(stamped0, n, income.items, `c${claims}`);

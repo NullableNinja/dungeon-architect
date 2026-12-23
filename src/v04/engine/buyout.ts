@@ -3,7 +3,7 @@ import { newCompany } from './company';
 import { claimIncome } from './dungeon';
 import { addXp } from './actions';
 import { monsterRarity } from './recruit';
-import { RARITY_STAT_MULT } from './data07';
+import { BUYOUT, RARITY_STAT_MULT } from './data07';
 import { divisionsAfterBuyout } from './divisions'; // v0.7b divisions
 import { autoStaff } from './staffing'; // v0.8 WP-10
 import { bestCleared, bestRank } from './milestones'; // v0.8 X-07
@@ -13,7 +13,8 @@ import { bestCleared, bestRank } from './milestones'; // v0.8 X-07
  * Sell the company to investors: gold, rank, training, dungeons and monster levels reset; everything you collected
  * stays; every share adds +2% gold, XP, bones and monster stats for good.
  */
-export const BUYOUT = { unlockDungeon: 5, sharePct: 2, base: 3, power: 1.8 } as const;
+// The constants live in data07 (a leaf module), so the rollout schedule can read them during a module import cycle.
+export { BUYOUT };
 
 const fail = (message: string): never => { throw new Error(message); };
 // v0.7b divisions: shares count Headquarters' track, whichever division the company is looking at.

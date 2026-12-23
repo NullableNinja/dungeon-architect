@@ -1923,3 +1923,18 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merges c88831b (a143cba) and 3f40bed (626b3eb). Both sides kept: v0.8 events, legibility chits and tooltip, bestFork Auto-path (burnt-out campfires now harmless), exploit fixes, sim policy hooks, build stamp, the v0.7.2 flash fix and the art wiring. The perf post index was renamed `postIndexOf`. The 48 new v0.7 monster sprites were baked (483/483). The e2e `readCompany` flushes coalesced saves. Board-bites probe guards were rebaselined to this base (tile share 0.33, smart-fork gap 6); no tuning changed.
 - Evidence: tsc clean; vitest 79 files / 1,095 tests; build OK; phone smoke 40/40 after each merge. D1 champion median attempts 4 → 1. 8 h medians (10 seeds): D1 0.78 → 0.59 h, D3 2.98 → 3.29 h, rank 3 3.14 → 3.13 h. [Work log](worklogs/claude/20261223-claude-v08-int-bites-perf-001.md).
 - Next: Tommy reviews the D1 champion at 1 attempt and the smart-fork gap (+15 → +7 points on this base); v0.8 review and publish.
+
+<!-- change: 20261223-claude-v08-review-fixes-001 -->
+### 20261223-claude-v08-review-fixes-001 — fix: v0.8 pre-publish review findings I-1, I-2 and M-1 to M-6
+- Date: 2026-12-22 (America/Chicago); actor: Claude (fix-pass subagent); task: V05-RAID-BOARD (DEC-038) v0.8, worktree-agent-aaf6e9149ba3e2dd5 on v08-int cbc1e8a. Not pushed.
+- Fixes, each with a regression test written to fail first (`tests/v08-review-fixes.test.tsx`):
+  - I-1: Auto-continue, Relocate team and Get Stronger no longer call temps, buy Strategy Board nodes or offer mergers before those departments open, so using them can't grandfather a department open. The Relocate copy mentions temps only once the agency is open. `BUYOUT` moved to `data07` to break an import cycle (re-exported, so imports are unchanged).
+  - I-2: wallet chips have a 44 px hit area, and the pill and the 90 px header are unchanged.
+  - M-1: a rewind owes back only the hours that were paid. The optional `clockForfeitMs` records the stretch the cap cut off (120 h fast, 12 h cap: debt 120 → 12 h).
+  - M-2: no reliable past-rank signal exists, so the one-time over-payment is accepted in doc 34.
+  - M-3: Now goal "Make your supervisor permanent (free)".
+  - M-4: room names in Get Stronger.
+  - M-5: a failed tab chunk is retried once, then shows "Tap to retry" instead of crashing.
+  - M-6: switching "Show all features" off queues no memos.
+- Evidence: tsc clean; vitest 80 files / 1,108 tests (17 skipped); exploit probes 15/15; build OK; phone smoke 40/40. [Work log](worklogs/claude/20261223-claude-v08-review-fixes-001.md).
+- Next: Tommy may want `milestones.rank` seeded from loose lower bounds (M-2); the 36 px Help and Settings header buttons; v0.8 publish.

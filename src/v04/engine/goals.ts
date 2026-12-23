@@ -9,6 +9,7 @@ import { MAX_RANK } from './data';
 import { dungeonName, managerCost, partiesToClear, reviewRaids } from './data05';
 import { ensureDaily, claimableCount, type DailyObjective } from './daily';
 import { capacity, postOf, tileUpgradeCost, type DungeonState } from './dungeon';
+import { FIRST_SESSION, isInterim } from './firstSession';
 import { attributeCost, canPromote, rankCap } from './economy';
 import { abbreviate } from './format';
 import { monsterRarity } from './recruit';
@@ -89,6 +90,9 @@ export function nowGoal(c: CompanyState, now: number): Goal {
   if (away.meaningful) {
     return { id: 'collect', text: 'Collect all', detail: `${g(away.gold)}${away.dungeons.length > 1 ? ` · ${away.dungeons.length} dungeons` : ''}`, free: true, go: { collect: true } };
   }
+  // v0.8 review M-3: a cleared dungeon still on its Interim Supervisor (25%): making it permanent is free.
+  const interim = c.dungeons.find(x => x.cleared && isInterim(x));
+  if (interim) return { id: `supervisor-permanent:${interim.n}`, text: 'Make your supervisor permanent (free)', detail: `D${interim.n} earns ${FIRST_SESSION.interimPct}% until you do`, free: false, cost: 0, go: { office: interim.n } };
   if (c.tavern.candidates.length > 0 && hirePrice(c) === 0) return { id: 'free-hire', text: 'Hire a monster', detail: 'Free', free: true, go: { tab: 'hire' } };
   const d = frontierOf(c);
   // Idle monsters and an open boss-room desk: posting them costs nothing.

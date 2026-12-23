@@ -226,6 +226,7 @@ export function repairDivisions(c: CompanyState): CompanyState {
         d.tiles.forEach((t, i) => { if (t.kind === 'minion_room') fixed.rooms[String(i)] = keep(d.rooms?.[String(i)]).slice(0, capacity(fixed, { kind: 'room', tile: i }, slotsFor)); });
         if (fixed.itemDust !== undefined && !(Number.isFinite(fixed.itemDust) && fixed.itemDust >= 0)) fixed.itemDust = 0;
         if (fixed.clockDebtMs !== undefined && !(Number.isFinite(fixed.clockDebtMs) && fixed.clockDebtMs > 0)) delete fixed.clockDebtMs; // v0.8 X-08
+        if (fixed.clockForfeitMs !== undefined && !(Number.isFinite(fixed.clockForfeitMs) && fixed.clockForfeitMs > 0)) delete fixed.clockForfeitMs; // v0.8 review M-1
         if (typeof director === 'string' && joined.has(director) && !chairs.has(director)) { chairs.add(director); fixed.director = director; }
         return fixed;
       });
