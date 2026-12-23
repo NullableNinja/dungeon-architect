@@ -1938,3 +1938,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - M-6: switching "Show all features" off queues no memos.
 - Evidence: tsc clean; vitest 80 files / 1,108 tests (17 skipped); exploit probes 15/15; build OK; phone smoke 40/40. [Work log](worklogs/claude/20261223-claude-v08-review-fixes-001.md).
 - Next: Tommy may want `milestones.rank` seeded from loose lower bounds (M-2); the 36 px Help and Settings header buttons; v0.8 publish.
+
+<!-- change: 20261223-claude-v09-decisions-001 -->
+### 20261223-claude-v09-decisions-001 — docs: v0.9 decisions (doc 38) — Remodel, Red Tape, cuts, unlock timings, theft and Hoard rules
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy delegated the open calls. Decided: ship WP-12 Remodel (D4 unlock) and WP-02 Red Tape (±1 nudges); cuts C-1, C-3, C-4; C-2 deferred (save migration risk); careers at D5; Forge after D1; keep the ~35 min Dungeon 1 (target 30–45); Leave loses carried loot; Hoard cap 2 h of frontier raid income; no temp-to-perm; ~4 h Epic accepted.
+- Evidence: Docs only. [Work log](worklogs/claude/20261223-claude-v09-decisions-001.md).
+- Next: v0.9 teams build these on v08-int.
