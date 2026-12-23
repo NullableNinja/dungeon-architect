@@ -12,6 +12,8 @@ import { monsterStats } from '../engine/stats';
 import type { MonsterInstance, MonsterRarity } from '../engine/types';
 import { MonsterSprite } from './art05';
 import type { Act } from './act';
+import { withReward } from './reward/store'; // v0.8 WP-06
+import { contractMoment, mergerMoment } from './reward/moments'; // v0.8 WP-06
 import './v07.css';
 
 export const RARITY_NAMES: Record<MonsterRarity, string> = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' };
@@ -37,7 +39,7 @@ export function HiringContractCard({ company, act }: { company: CompanyState; ac
         <small>{kind === 'mythic' ? 'A mythic recruit of a legendary type.' : 'A guaranteed legendary recruit.'}{' '}
           {sure ? 'This one guarantees a type you do not have yet.' : `A new type is guaranteed within ${terms.pity - pity} contract${terms.pity - pity === 1 ? '' : 's'}.`}</small>
       </span>
-      <button type="button" className="v4-buy" disabled={gems < terms.gems} onClick={() => { if (Date.now() - lastSign.current < 900) return; lastSign.current = Date.now(); act(c => (kind === 'mythic' ? mythicContract(c) : hireContract(c)), 'rankup'); }}>Sign · {terms.gems} gems</button>
+      <button type="button" className="v4-buy" disabled={gems < terms.gems} onClick={() => { if (Date.now() - lastSign.current < 900) return; lastSign.current = Date.now(); act(withReward(c => (kind === 'mythic' ? mythicContract(c) : hireContract(c)), contractMoment), 'rankup'); }}>{/* v0.8 WP-06 */}Sign · {terms.gems} gems</button>
     </div>;
   };
   return <section className="v7-contracts" data-hiring-contracts>
@@ -82,7 +84,7 @@ export function PromotePanel({ company, monster, act, initialPick }: { company: 
       <small>HP {abbreviate(before.hp)} → {abbreviate(after.hp)} · ATK {abbreviate(before.atk)} → {abbreviate(after.atk)} · MAG {abbreviate(before.mag)} → {abbreviate(after.mag)} · DEF {abbreviate(before.def)} → {abbreviate(after.def)}</small>
     </div>}
     {problem && live.length === 2 && <p className="v4-muted">{problem}</p>}
-    <button type="button" className="v4-primary" disabled={!preview || company.gold < preview.fee} onClick={() => { act(c => promoteMonster(c, monster.uid, live, { includePinned }), 'rankup'); setPick([]); }}>
+    <button type="button" className="v4-primary" disabled={!preview || company.gold < preview.fee} onClick={() => { act(withReward(c => promoteMonster(c, monster.uid, live, { includePinned }), (b, a) => mergerMoment(b, a, monster.uid)), 'rankup'); setPick([]); }}>{/* v0.8 WP-06 */}
       Promote · {preview ? abbreviate(preview.fee) : '—'} gold
     </button>
   </section>;
