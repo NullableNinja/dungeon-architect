@@ -2726,3 +2726,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.10.6 release, branch v1-int.
 - v0.10.6 = v0.10.5 + the balance follow-up (doc 44 §5): hero stats split past D4 (lead-confirmed, docs/43), a milestone Supply Crate every 8th raid in an uncleared HQ dungeon from D2, Chain Reaction 50% (one neighbour, fire code kept), Hold the line −10/+25, Synergy Suite plans on pre-fire-code boards confirm. Closed: gaps over 75 min, D5 swap. Short: crew ×2 at D8 (+12.5), stance spread ±4 — next knobs in doc 44 §5.7.
 - Evidence: 1,614 tests passed (53 skipped) on v1-int; clean-copy release checks follow. [Work log](worklogs/claude/20261224-claude-v0106-001.md).
+
+<!-- change: 20261223-claude-v0106-live-001 -->
+### 20261223-claude-v0106-live-001 — v0.10.6 verified live
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.6 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages e28f1c0 (bundle index-DOoSV2Ce.js) after 50 s. Live phone smoke: 48 passed .
