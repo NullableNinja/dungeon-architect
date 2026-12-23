@@ -2002,3 +2002,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - tools/process-v05-art.py gains a theme step: no resizing (tile repeats exact), opaque surfaces q82, alpha assets lossless; seal cells and tape rows cropped to their manifest rectangles; the ember loop kept as one 4-frame strip with frames/fps/loop metadata in artLibrary.json `theme`. Verified: alpha assets pixel-exact against the source, repeating surfaces' opposite-edge difference ≤ 2.4/255, tapes transparent at both ends (composited edge difference 0), 4 non-empty ember frames.
 - Runtime: `themeArtUrl`, `themeArtVar` and `<ThemeArtVars />` in art05.tsx publish every asset as a CSS variable (`--art-paper-lined`, `--art-embers-frames`, …) for the v0.9 theme stylesheet; tests/v09-theme-art.test.tsx.
 - Evidence: [work log](worklogs/claude/20261223-claude-pr36-theme-art-001.md).
+
+<!-- change: 20261223-claude-chatgpt-queue-009 -->
+### 20261223-claude-chatgpt-queue-009 — docs: queue — item 9 (v0.9 theme art) MERGED; batch 4 remains GO
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- PR #36 merged as e9f6b09 after the theme-library validator, npm test, build, ledger guard and the 390×844 Home/Raid/Incident Report checks on the v0.9 re-skin (fixes recorded in 20261223-claude-v09-theme-int-001 on v09-int). Item 4 (batch 4) and item 8 (share card) stay GO; batch 5 waits for batch 4.
+- Evidence: Docs only. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-009.md).
+- Next: ChatGPT continues with batch 4.
