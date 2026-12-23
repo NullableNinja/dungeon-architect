@@ -2685,3 +2685,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Fix: a failed file waits for the next pass; up to 4 retry passes (2 s, 8 s, 20 s, 60 s) that skip the HTTP cache; only a device reporting offline stops the warm (the next WARM_ART resumes).
 - Test: tests/v1-platform.test.tsx runs the generated worker in a vm sandbox with a scripted cold CDN: 12/40 cached before the fix (RED), 40/40 after (GREEN); plus offline-stop-and-resume.
 - Evidence: [work log](worklogs/claude/20261224-claude-v0105-001.md); clean-copy release checks follow.
+
+<!-- change: 20261224-claude-v0105-002 -->
+### 20261224-claude-v0105-002 — v0.10.5 test typechecks (no node:vm)
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.10.5, branch v1-int.
+- The first v0.10.5 release run stopped at the build's tsc step (nothing published): the new worker test imported node:vm, which this project's types do not declare, and called a possibly-undefined listener. The sandbox is now a Function wrapper whose parameters are the worker's globals; tsc clean. Re-verified against the v0.10.4 template: 12/40 cached (fails); fixed template: 40/40 (passes).

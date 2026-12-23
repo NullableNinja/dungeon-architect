@@ -5,7 +5,6 @@
  */
 // @ts-ignore -- Node built-in test fixture; the browser app deliberately has no Node type dependency.
 import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
 import { act as actDom } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -133,8 +132,9 @@ describe('the worker warms all the art even when the CDN is still cold (release 
         if (r === 'throw') throw new TypeError('network'); return { ok: r === 'ok', status: r === 'ok' ? 200 : 404 }; },
       setTimeout: (f: () => void) => { queueMicrotask(f); return 0; }, // retry delays elapse at once in the test
     };
-    runInNewContext(sw, ctx);
-    const warm = () => new Promise<void>(resolve => { let p: Promise<unknown> | undefined; listeners.message({ data: { type: 'WARM_ART' }, waitUntil: (x: Promise<unknown>) => { p = x; } }); void p!.then(() => resolve()); });
+    // The worker's globals (self, caches, fetch, …) are the wrapper's parameters, so it sees only this sandbox.
+    new Function(...Object.keys(ctx), sw)(...Object.values(ctx));
+    const warm = () => new Promise<void>(resolve => { let p: Promise<unknown> | undefined; listeners.message!({ data: { type: 'WARM_ART' }, waitUntil: (x: Promise<unknown>) => { p = x; } }); void p!.then(() => resolve()); });
     return { warm, cached: () => stores.get('da-art-v1')?.size ?? 0, self, tries };
   }
   const art = Array.from({ length: 40 }, (_, i) => `assets/art-${i}.webp`);
