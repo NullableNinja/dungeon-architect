@@ -603,5 +603,44 @@
   "element": "physical",
   "anchor": "center",
   "frames": 4
+ },
+ "grade_up": {
+  "name": "New Career Title",
+  "kind": "impact",
+  "fps": 12,
+  "loop": false,
+  "skillId": null,
+  "evolved": false,
+  "statusId": null,
+  "combo": null,
+  "element": "magic",
+  "anchor": "center",
+  "frames": 4
+ },
+ "rarity_promotion": {
+  "name": "Merger",
+  "kind": "impact",
+  "fps": 12,
+  "loop": false,
+  "skillId": null,
+  "evolved": false,
+  "statusId": null,
+  "combo": null,
+  "element": "magic",
+  "anchor": "center",
+  "frames": 4
+ },
+ "career_renewal": {
+  "name": "Career Renewal",
+  "kind": "impact",
+  "fps": 12,
+  "loop": false,
+  "skillId": null,
+  "evolved": false,
+  "statusId": null,
+  "combo": null,
+  "element": "magic",
+  "anchor": "center",
+  "frames": 4
  }
 }

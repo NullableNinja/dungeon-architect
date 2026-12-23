@@ -1759,3 +1759,32 @@ Each commit must include at least one new change marker. Include date/time with 
 - After syncing v08-int with the v0.7.1 release line (art drop, batch 2, doc 33 merges), vault_door_states now has processed art, so the fallback test points at an fx id with no strip.
 - Evidence: v08-int full suite: 976 passed + this file 15/15. [Work log](worklogs/claude/20261223-claude-v08-sync-001.md).
 - Next: Tiered rollout, board legibility, recruiting economy teams.
+<!-- change: 20261223-codex-paper-material-batch3-001 -->
+### 20261223-codex-paper-material-batch3-001 — Paper Material Batch 3 career and Case Files source art
+- Date: 2026-12-23 UTC. Codex and three production agents. Queue item 3 and Doc 30 §6, `codex/paper-material-batch-3` from Claude’s `1925e60`.
+- Eight WebPs total 630,736 bytes. Delivered nine Title badges and the Renewal star, three career impacts, three Case Files frames, the binder, nine page tabs, and the CASE CLOSED stamp. Both manifests append to prior batches.
+- Evidence: Company and FX validators passed. Four processor tests passed. Generated 24 company assets and three FX strips with zero anomalies in QA. Build passed. After adapting three placeholder assertions in the isolated QA tree, 813 tests passed with two skipped. [Work log](worklogs/codex/20261223-codex-paper-material-batch3-001.md).
+- Claude owns generating the runtime files, updating the career assertions, and reviewing the Case Files layout. Doc 33 PRs #27 and #28 provide the companion copy.
+
+<!-- change: 20261223-claude-pr35-merge-001 -->
+### 20261223-claude-pr35-merge-001 — Merge PR #35 (Paper Material batch 3: career badges and Case Files) with runtime art and playback
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: art integration (Tommy's request), branch claude/focused-ptolemy-0g8hln.
+- Reviewed #35 (05f2f55) against 1925e60f9: company-library career badge atlas, Case Files tabs, frames, binder and stamp; fx-library fx_career_01. Validators PASS at the head; ledger guard PASS. Only PROJECT_LEDGER.md conflicted (branch predates the doc 33 merges): both sides kept, 216 entries, no duplicate IDs.
+- tools/process-v05-art.py generated the 24 company assets (grade_0–8, renewal_star, page_<9 ids>, frame_card/champion/story, binder_page, stamp_case_closed) and the three career FX strips (grade_up, career_renewal, rarity_promotion) with their fx.json entries; anomalies: none.
+- Runtime: the Legendary Distinction badge draws its runtime numeral over the art (index − 7); Renewal stars use the renewal_star art with the CSS star as fallback. The three v0.7 art-plumbing placeholder tests now verify badge and Renewal star URLs, the rendered Legendary Distinction badge and numeral, and once-playback of all three career effects (every frame, data-play once).
+- Evidence: npm test 884 passed / 2 skipped; npm run build OK; all art-source validators PASS; tests/test_art_processor.py OK; Case Files at 390×844 (fresh, 20h and state-buyout golden saves): no page errors, no horizontal overflow, tabs 44 px, cards 86 px (class pages) / 178 px (Special Cases). [Work log](worklogs/claude/20261223-claude-pr35-merge-001.md).
+- Next: queue batch 3 MERGED, batch 4 GO. Follow-ups: draw the binder/frame/tab/stamp art in the Case Files binder (processed and addressable, not yet drawn); one long Special Case name truncates.
+
+<!-- change: 20261223-claude-chatgpt-queue-006 -->
+### 20261223-claude-chatgpt-queue-006 — docs: queue — Paper Material batch 3 MERGED, batch 4 GO
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- PR #35 (batch 3) merged as e404952b7 after review, art processing (24 company assets, 3 career fx strips) and the career playback tests; queue item 3 marked MERGED and item 4 (batch 4) opened. Batch 5 and HOLD items keep their gates.
+- Evidence: Docs only; ledger guard. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-006.md).
+- Next: Codex and agents start batch 4.
+
+<!-- change: 20261223-claude-exploit-audit-001 -->
+### 20261223-claude-exploit-audit-001 — docs: exploit audit (dominant strategies and degenerate loops), probes only
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: exploit hunt after Tommy's supervisor-XP find, branch claude/focused-ptolemy-0g8hln (base 1925e60).
+- New docs/34_EXPLOIT_AUDIT.md: 13 findings ranked by discoverability × impact, each with a repro, numbers and a minimal fix. Critical: Leave after one fight farms identical gear (A-05 residual); clock forward/back repeats the offline cap (A-08 residual, 17 M gold and 90 gems in 10 flips); Postal ghost walk pays 116 gems/h at no risk. Important: Auto-continue D1 shred farm (~50 gems/h AFK), uncapped gold/XP/memo careers (+360% gold), free turn-0 tavern re-rolls, buyout milestone gems (86–124 gems/h), crew rotation at Collect (×1.86), supervisor XP. No gameplay code changed.
+- Evidence: `EXPLOIT_PROBES=1 npx vitest run tests/exploit-probes --reporter=verbose` 15 passed (skipped by default); full suite 813 passed, 17 skipped (2 existing + 15 probes); tsc clean. [Work log](worklogs/claude/20261223-claude-exploit-audit-001.md).
+- Next: Tommy to approve fixes (doc 34 "Proposed fix order"); the supervisor-XP band fix is in progress elsewhere.

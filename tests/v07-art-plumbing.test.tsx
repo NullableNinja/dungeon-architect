@@ -26,7 +26,8 @@ import {
 } from '../src/v04/ui/art05';
 import { BattleView } from '../src/v04/ui/BattleView';
 import { DirectorPortrait } from '../src/v04/ui/Directors';
-import { GradeBadge } from '../src/v04/ui/CareerPanel';
+import { GradeBadge, RenewalStars } from '../src/v04/ui/CareerPanel';
+import { FX } from '../src/v04/engine/fx';
 import { CareerBurst, careerMomentBetween, careerSnapshot, hasCareerFx } from '../src/v04/ui/CareerFx';
 
 const RAW = import.meta.glob('./fixtures/v07-content/*.json', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
@@ -201,15 +202,19 @@ describe('v0.7 look repair (save load)', () => {
   });
 });
 
-describe('v0.7 art: Director and company art delivered, career art still on fallbacks', () => {
-  it('URL resolvers: Director and company art now resolve; career art (not delivered yet) stays undefined', () => {
-    // Art wire (2026-12-23): the director-library and company-library are processed; careers art is still absent.
+describe('v0.7 art: Director, company and career art delivered', () => {
+  it('URL resolvers: Director, company, Title badge and Renewal star art resolve', () => {
+    // Art wire (2026-12-23): director-library and company-library processed; Paper Material batch 3 adds the career art.
     for (const id of THEME_IDS) { expect(directorStripUrl(id)).toBeTruthy(); expect(directorPortraitUrl(id)).toBeTruthy(); expect(hasDirectorArt(id)).toBe(true); }
     expect(auditStageUrl('weapon')).toBeTruthy();
     expect(companyArtUrl('talent_hr_01')).toBeTruthy();
-    expect(gradeBadgeUrl(3)).toBeUndefined();
-    expect(renewalStarUrl()).toBeUndefined();
-    expect(hasCareerFx('grade_up')).toBe(false);
+    for (let g = 0; g <= 8; g++) expect(gradeBadgeUrl(g)).toMatch(new RegExp(`company/grade_${g}\\.webp`));
+    expect(gradeBadgeUrl(9)).toBe(gradeBadgeUrl(8)); // every Legendary Distinction shares the top badge
+    expect(gradeBadgeUrl(40)).toBe(gradeBadgeUrl(8));
+    expect(renewalStarUrl()).toMatch(/company\/renewal_star\.webp/);
+    const stars = renderToStaticMarkup(<RenewalStars stars={2} />);
+    expect(stars.match(/<img[^>]*renewal_star/g)).toHaveLength(2); // React may also emit one preload link
+    expect(stars).toContain('aria-label="2 Career Renewal stars"');
   });
   it('DirectorSprite draws the strip once it exists; the crowned stand-in stays the fallback', () => {
     const sprite = renderToStaticMarkup(<DirectorSprite theme="vault" pose="action" />);
@@ -251,15 +256,21 @@ describe('v0.7 art: Director and company art delivered, career art still on fall
     expect(auditStageOf({ defId: armor, rarity: 'common' })).toBe('armor');
     expect(auditStageOf({ defId: armor, rarity: 'absurd' })).toBe('absurd');
   });
-  it('grade badges cap the cell at 8 and keep the code-drawn plaque', () => {
+  it('grade badges cap the cell at 8; the Legendary Distinction badge renders with its runtime numeral', () => {
     expect([0, 3, 7, 8, 9, 40, -2].map(gradeBadgeCell)).toEqual([0, 3, 7, 8, 8, 8, 0]);
     const html = renderToStaticMarkup(<GradeBadge level={2500} />);
     expect(html).toContain('grade-8');
     expect(html).toContain('data-grade="9"');
+    expect(html).toContain('data-art="true"');
+    expect(html).toMatch(/<img[^>]*company\/grade_8\.webp/);
+    expect(html).toContain('<b class="v7-grade-num" aria-hidden="true">2</b>');
     expect(html).toContain('Legendary Distinction 2');
-    expect(html).not.toContain('<img');
+    // Below Legendary Distinction the badge art carries the grade itself: no numeral.
+    const low = renderToStaticMarkup(<GradeBadge level={1} />);
+    expect(low).toMatch(/<img[^>]*company\/grade_0\.webp/);
+    expect(low).not.toContain('v7-grade-num');
   });
-  it('career moments: detection, and the confetti fallback until the fx art exists', () => {
+  it('career moments: detection, and playback of all three career effects', () => {
     const m = { uid: 'm1', type: 'goblin_grunt' as const, level: 9 };
     const a = careerSnapshot(m);
     expect(careerMomentBetween(a, careerSnapshot({ ...m, level: 10 }))).toBe('grade_up');
@@ -268,10 +279,18 @@ describe('v0.7 art: Director and company art delivered, career art still on fall
     expect(careerMomentBetween(a, careerSnapshot({ ...m, level: 9 }))).toBeNull();
     expect(careerMomentBetween(a, careerSnapshot({ ...m, uid: 'other', level: 50 }))).toBeNull();
     for (const kind of ['grade_up', 'rarity_promotion', 'career_renewal'] as const) {
+      expect(hasCareerFx(kind)).toBe(true);
       const html = renderToStaticMarkup(<CareerBurst kind={kind} />);
-      expect(html).toContain('v61-promo');
       expect(html).toContain(`data-career-fx="${kind}"`);
-      expect(html).not.toContain('data-art');
+      expect(html).toContain('data-art="true"');
+      expect(html).not.toContain('v61-promo'); // the confetti fallback is retired once the effect exists
+      expect(html).toContain(`data-fx="${kind}"`);
+      expect(html).toContain('data-play="once"');
+      expect(html).toMatch(new RegExp(`fx/${kind}\\.webp`));
+      const frames = FX[kind]!.frames;
+      expect(frames).toBeGreaterThan(1);
+      expect(html).toContain(`steps(${frames}, jump-none)`); // every frame of the strip plays, once
+      expect(html).toContain(`background-size:${frames * 100}% 100%`);
     }
   });
 });

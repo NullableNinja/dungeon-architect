@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import {
-  CAREER_UNLOCK_LEVEL, GRADE_BONUS_PCT, RENEWAL_STAR_PCT, RESPEC_GEMS, careerGrade, careerOf, careerPathText, careerPaths, chooseCareer,
+  CAREER_GRADES, CAREER_UNLOCK_LEVEL, GRADE_BONUS_PCT, RENEWAL_STAR_PCT, RESPEC_GEMS, careerGrade, careerOf, careerPathText, careerPaths, chooseCareer,
   gradeBonusPct, monsterLevelCap, renewCareer, renewalCost, renewalStars, respecCareer,
 } from '../engine/careers';
 import { abbreviate } from '../engine/format';
 import type { MonsterInstance } from '../engine/types';
 import type { Act } from './act';
-import { gradeBadgeUrl } from './art05'; // v0.7 art plumbing: badges, names and career moments
+import { gradeBadgeUrl, renewalStarUrl } from './art05'; // v0.7 art plumbing: badges, names and career moments
 import { CareerMoments } from './CareerFx';
 import { careerPathName, gradeTitle } from '../engine/text07';
 import './v07.css';
@@ -16,16 +16,26 @@ import './v07.css';
 export function GradeBadge({ level, compact = false }: { level: number; compact?: boolean }) {
   const grade = careerGrade(level);
   const name = gradeTitle(grade.index), art = gradeBadgeUrl(grade.index);
+  const distinction = Math.max(0, grade.index - CAREER_GRADES.length + 1); // Legendary Distinction N (0 below it)
   return <span className={`v7-grade grade-${Math.min(grade.index, 8)} ${compact ? 'compact' : ''}`} data-grade={grade.index} data-art={art ? 'true' : undefined} title={name}>
-    {art ? <img src={art} alt="" aria-hidden="true" draggable={false} style={{ width: '1.8em', height: '1.8em' }} /> : <b aria-hidden="true">{grade.index + 1}</b>}{!compact && <span>{name}</span>}
+    {art
+      ? <span className="v7-grade-art" style={{ position: 'relative', display: 'inline-block', width: '1.8em', height: '1.8em' }}>
+          <img src={art} alt="" aria-hidden="true" draggable={false} style={{ width: '100%', height: '100%' }} />
+          {/* Paper Material batch 3: the Legendary Distinction badge leaves its centre clear for the runtime numeral. */}
+          {distinction > 0 && <b className="v7-grade-num" aria-hidden="true">{distinction}</b>}
+        </span>
+      : <b aria-hidden="true">{grade.index + 1}</b>}{!compact && <span>{name}</span>}
   </span>;
 }
 
 /** Renewal stars as text glyph-free pips (no emoji). */
 export function RenewalStars({ stars }: { stars: number }) {
   if (stars <= 0) return null;
+  const star = renewalStarUrl(); // Paper Material batch 3 art; the CSS star stays the fallback
   return <span className="v7-stars" data-stars={stars} aria-label={`${stars} Career Renewal star${stars === 1 ? '' : 's'}`}>
-    {Array.from({ length: Math.min(stars, 5) }, (_, i) => <i key={i} />)}{stars > 5 && <small>×{stars}</small>}
+    {Array.from({ length: Math.min(stars, 5) }, (_, i) => star
+      ? <img key={i} src={star} alt="" aria-hidden="true" draggable={false} data-art="true" style={{ width: 14, height: 14 }} />
+      : <i key={i} />)}{stars > 5 && <small>×{stars}</small>}
   </span>;
 }
 

@@ -61,6 +61,21 @@ STRATEGY_ENTRY_IDS = {
     *(f"branch_{branch}" for branch in STRATEGY_BRANCHES),
     *(f"talent_{branch}_{node:02d}" for branch in STRATEGY_BRANCHES for node in range(1, 11)),
 }
+BADGE_IDS = tuple(f"grade_{index}" for index in range(9)) + ("renewal_star",)
+CASE_PAGE_IDS = ("knight", "mage", "cleric", "rogue", "ranger", "barbarian", "bard", "paladin", "special")
+CASE_CARD_KINDS = ("card", "story", "champion")
+CASE_WINDOW = (48, 64, 416, 416)
+BATCH_FIVE_SHEETS = {
+    "badges": ("careers", (1024, 1024), "RGBA", (4, 4), 10, 300_000),
+    "page_tabs": ("casefiles", (1024, 1024), "RGBA", (4, 4), 9, 300_000),
+    "binder_page": ("casefiles", (1024, 1536), "RGB", (1, 1), 1, 350_000),
+    "stamp_case_closed": ("casefiles", (1024, 512), "RGBA", (1, 1), 1, 350_000),
+    **{f"frame_{kind}": ("casefiles", (512, 768), "RGBA", (1, 1), 1, 350_000) for kind in CASE_CARD_KINDS},
+}
+BATCH_FIVE_ENTRY_IDS = {
+    *BADGE_IDS, *(f"page_{page_id}" for page_id in CASE_PAGE_IDS),
+    *(f"frame_{kind}" for kind in CASE_CARD_KINDS), "binder_page", "stamp_case_closed",
+}
 
 
 def check_transparent_border(alpha):
@@ -283,13 +298,95 @@ def validate_strategy_text():
             assert all(not character.isdigit() and character not in "%{}" for character in flavor), entry["title"]
 
 
+def check_paper_alpha(image, label, margin):
+    alpha = image.getchannel("A")
+    bounds = alpha.point(VISIBLE_ALPHA).getbbox()
+    width, height = image.size
+    assert bounds and min(bounds[0], bounds[1], width - bounds[2], height - bounds[3]) >= margin, (label, bounds)
+    check_transparent_border(alpha)
+    red, green, blue, coverage = (band.tobytes() for band in image.split())
+    edge = [index for index, opacity in enumerate(coverage) if 40 <= opacity <= 200]
+    assert not edge or sum(min(red[i], green[i], blue[i]) > 235 for i in edge) / len(edge) < .2, (
+        label, "near-white edge",
+    )
+
+
+def validate_batch_five_atlas(atlas, sheet_id, entry_ids, entries, hashes):
+    for cell, entry_id in enumerate(entry_ids):
+        x, y = (cell % 4) * 256, (cell // 4) * 256
+        entry = entries[entry_id]
+        assert entry["sheetId"] == sheet_id, entry_id
+        assert entry["frames"] == [{"frame": 0, "cell": cell, "x": x, "y": y, "width": 256, "height": 256}], entry_id
+        if sheet_id == "badges":
+            assert entry["kind"] == "badge", entry_id
+            if cell < len(BADGE_IDS) - 1:
+                assert entry["gradeIndex"] == cell, entry_id
+            else:
+                assert "gradeIndex" not in entry, entry_id
+        else:
+            assert entry["kind"] == "page_tab", entry_id
+
+        sprite = atlas.crop((x, y, x + 256, y + 256))
+        check_paper_alpha(sprite, entry_id, margin=12)
+        digest = hashlib.sha256(sprite.tobytes()).digest()
+        assert digest not in hashes, (entry_id, "duplicate cell")
+        hashes.add(digest)
+    alpha = atlas.getchannel("A")
+    for cell in range(len(entry_ids), 16):
+        x, y = (cell % 4) * 256, (cell // 4) * 256
+        assert alpha.crop((x, y, x + 256, y + 256)).getextrema() == (0, 0), (sheet_id, cell)
+
+
+def validate_case_single(image, sheet_id, entry):
+    width, height = image.size
+    assert entry["sheetId"] == sheet_id
+    assert entry["frames"] == [{"frame": 0, "cell": 0, "x": 0, "y": 0, "width": width, "height": height}], sheet_id
+    if sheet_id == "binder_page":
+        assert entry["kind"] == "background"
+        return
+    if sheet_id == "stamp_case_closed":
+        assert entry["kind"] == "stamp"
+        check_paper_alpha(image, sheet_id, margin=41)
+        return
+
+    assert entry["kind"] == "frame" and entry["cardKind"] == sheet_id.removeprefix("frame_"), sheet_id
+    assert tuple(entry["window"]) == CASE_WINDOW, sheet_id
+    x, y, window_width, window_height = CASE_WINDOW
+    alpha = image.getchannel("A")
+    assert alpha.crop((x, y, x + window_width, y + window_height)).getextrema() == (0, 0), sheet_id
+    for top, bottom in ((512, 592), (616, 704)):
+        assert alpha.crop((x, top, x + window_width, bottom)).getextrema() == (255, 255), (sheet_id, top)
+    check_paper_alpha(image, sheet_id, margin=21)
+
+
+def validate_batch_five(sheets, entries):
+    hashes = set()
+    for sheet_id, (folder, size, mode, grid, entry_count, budget) in BATCH_FIVE_SHEETS.items():
+        sheet = sheets[sheet_id]
+        assert sheet["file"] == f"{folder}/{sheet_id}.webp" and sheet["batch"] == 5, sheet_id
+        assert (sheet["width"], sheet["height"]) == size and sheet["mode"] == mode, sheet_id
+        assert (sheet["columns"], sheet["rows"]) == grid and sheet["entryCount"] == entry_count, sheet_id
+        assert (sheet["frameWidth"], sheet["frameHeight"]) == (size[0] // grid[0], size[1] // grid[1]), sheet_id
+        path = ROOT / sheet["file"]
+        assert path.stat().st_size <= budget, (sheet_id, path.stat().st_size)
+        with Image.open(path) as image:
+            assert (image.format, image.size, image.mode) == ("WEBP", size, mode), sheet_id
+            if sheet_id == "badges":
+                validate_batch_five_atlas(image, sheet_id, BADGE_IDS, entries, hashes)
+            elif sheet_id == "page_tabs":
+                validate_batch_five_atlas(image, sheet_id, [f"page_{page_id}" for page_id in CASE_PAGE_IDS], entries, hashes)
+            else:
+                validate_case_single(image, sheet_id, entries[sheet_id])
+
+
 def main():
     manifest = json.loads((ROOT / "manifest.json").read_text())
     assert manifest["schemaVersion"] == 1 and manifest["library"] == "company-library"
     sheets = {sheet["id"]: sheet for sheet in manifest["sheets"]}
     entries = {entry["id"]: entry for entry in manifest["entries"]}
-    assert set(sheets) == set(BOARDROOM_SHEETS) | AUDIT_SHEETS | STRATEGY_SHEET_IDS and len(sheets) == len(manifest["sheets"])
-    assert set(entries) == {"boardroom", "certificate", *INVESTOR_IDS} | AUDIT_ENTRIES | STRATEGY_ENTRY_IDS
+    assert set(sheets) == set(BOARDROOM_SHEETS) | AUDIT_SHEETS | STRATEGY_SHEET_IDS | set(BATCH_FIVE_SHEETS)
+    assert len(sheets) == len(manifest["sheets"])
+    assert set(entries) == {"boardroom", "certificate", *INVESTOR_IDS} | AUDIT_ENTRIES | STRATEGY_ENTRY_IDS | BATCH_FIVE_ENTRY_IDS
     assert len(entries) == len(manifest["entries"])
     declared = {sheet["file"] for sheet in sheets.values()}
     assert declared == {path.relative_to(ROOT).as_posix() for path in ROOT.rglob("*.webp")}
@@ -299,8 +396,10 @@ def main():
     validate_audit_text()
     validate_strategy_art(sheets, entries)
     validate_strategy_text()
-    print("PASS: 13 company WebPs, 12 Investor poses, 4 Audit stages and stamp, "
-          "40 Strategy Board nodes, 8 milestones, 4 emblems, 20 spare cells, 3 text catalogues.")
+    validate_batch_five(sheets, entries)
+    print("PASS: 20 company WebPs, 12 Investor poses, 4 Audit stages and stamp, 40 Strategy Board nodes, "
+          "8 milestones, 4 emblems, 10 career badges, 9 Case Files tabs, 3 exact card windows, binder and stamp, "
+          "33 spare atlas cells across Strategy Board and Batch 5, 3 text catalogues.")
 
 
 if __name__ == "__main__":

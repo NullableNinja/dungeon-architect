@@ -55,3 +55,19 @@ Each branch atlas has ten node emblems in cells 0–9, a branch emblem in cell 1
 ![Dark Strategy Board backdrop with four vertical lanes](strategy/strategy_bg.webp)
 
 Use `python3 art-source/company-library/validate.py` with Pillow to verify the source package.
+
+## Career Titles and Case Files
+
+The Title atlas follows `careerGrade().index` from Intern through Legendary Distinction. The Renewal star occupies cell 9. The card frames use the same 416×416 portrait window, with separate blank bands for the name and case note.
+
+![Nine rounded Title badges and the Renewal star in the source atlas](careers/badges.webp)
+
+| Class card | Story card | Champion card |
+| --- | --- | --- |
+| ![Manila case-file frame with a folder tab and paper clip](casefiles/frame_card.webp) | ![Crimson case-file frame bound with blank red tape](casefiles/frame_story.webp) | ![Black cardstock champion frame with a double gold foil border](casefiles/frame_champion.webp) |
+
+The tabs follow the album order from Knight through Paladin and Special Cases. The page completion stamp uses a single crimson ink.
+
+| Binder page | Page tabs | Completion stamp |
+| --- | --- | --- |
+| ![Black cardstock binder and cream page with three ring holes](casefiles/binder_page.webp) | ![Nine manila page tabs with printed class emblems](casefiles/page_tabs.webp) | ![Crimson CASE CLOSED stamp](casefiles/stamp_case_closed.webp) |
