@@ -5,6 +5,7 @@ import { rollIdentity, type MonsterIdentity } from './names';
 import { recruitRarity } from './recruit';
 import type { RaidOutcome, RaidState } from './raid';
 import type { DirectorState } from './directors';
+import type { Milestones } from './milestones';
 import type { AuditRun } from './audit';
 import type { AlbumPageId } from './album';
 import type { DailyState } from './daily';
@@ -67,6 +68,8 @@ export interface CompanyState {
   /** v0.7 Investor Buyout: shares held (+2% gold, XP, bones, monster stats each) and buyouts completed. */
   shares?: number;
   buyouts?: number;
+  /** v0.8 exploit fix X-07: lifetime high-water marks for milestone gems (kept across buyouts). */
+  milestones?: Milestones;
   // v0.7b divisions (design v0.7 §9): `dungeons` is the active division's track; the others are parked here.
   /** The active division (absent = 'hq'). */
   division?: DivisionId;

@@ -30,11 +30,11 @@ export function DivisionSwitcher({ company, act, now }: { company: CompanyState;
 export function ParcelCounter({ raid }: { raid: RaidState | null | undefined }) {
   if (!raid || raid.division !== 'postal') return null;
   const carried = raid.parcels ?? 0, stolen = raid.parcelsStolen ?? 0, gems = stolen * PARCELS.gemsEach;
-  return <span className="v7b-parcels" title="Parcels: land the party on a Dead Letter Office to steal one" aria-label={`Parcels: ${carried} carried, ${stolen} stolen`}>
+  return <span className="v7b-parcels" title="Parcels: land the party on a Dead Letter Office to steal one. Parcels pay when your crew fights." aria-label={`Parcels: ${carried} carried, ${stolen} stolen`}>
     {Array.from({ length: carried }, (_, i) => <i key={`c${i}`} className="v7b-parcel" aria-hidden="true" />)}
     {Array.from({ length: stolen }, (_, i) => <i key={`s${i}`} className="v7b-parcel" data-stolen="true" aria-hidden="true" />)}
     <span>{carried} carried · {stolen} stolen</span>
-    {gems > 0 && <small>+{gems} gem{gems === 1 ? '' : 's'}</small>}
+    {gems > 0 && <small>+{gems} gem{gems === 1 ? '' : 's'}{raid.fought?.length ? '' : ' once your crew fights'}</small>}{/* v0.8 X-01 */}
   </span>;
 }
 

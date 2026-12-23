@@ -15,6 +15,7 @@ import { repairDaily } from './daily';
 import { repairStats } from './lifetime';
 import { repairTalents } from './talents';
 import { repairDivisions } from './divisions'; // v0.7b divisions
+import { repairMilestones } from './milestones'; // v0.8 X-07
 import { MONSTER_LOOKS, pickMonsterLook } from './monsterLooks';
 import { sanitizeCompany, sanitizeWorld } from './saveGuard';
 
@@ -109,6 +110,7 @@ export function repair(loaded: CompanyState): CompanyState {
     if (fixed.itemDust !== undefined && !(finite(fixed.itemDust) && fixed.itemDust >= 0)) fixed.itemDust = 0;
     if (fixed.staffAtClaim !== undefined && !(finite(fixed.staffAtClaim) && fixed.staffAtClaim >= 0)) delete fixed.staffAtClaim;
     if (fixed.claims !== undefined && !(finite(fixed.claims) && fixed.claims >= 0)) fixed.claims = 0;
+    if (fixed.clockDebtMs !== undefined && !(finite(fixed.clockDebtMs) && fixed.clockDebtMs > 0)) delete fixed.clockDebtMs; // v0.8 X-08
     // Temp Agency: whole, non-negative temp counts only (tempsAt also caps them at the free desks).
     if (fixed.temps !== undefined) {
       const temps = Object.fromEntries(Object.entries(typeof fixed.temps === 'object' && fixed.temps ? fixed.temps : {}).filter(([, k]) => finite(k) && (k as number) >= 1).map(([key, k]) => [key, Math.floor(k as number)]));
@@ -145,8 +147,10 @@ export function repair(loaded: CompanyState): CompanyState {
   const directors = repairDirectors(c.directors);
   const chaired = repairChairs(dungeons, directors);
   const fixed = { ...c, monsters, inventory };
+  const { milestones: rawMilestones, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
+  const milestones = repairMilestones(rawMilestones);
   return repairDivisions({ // v0.7b divisions: parked division tracks and division raid fields
-    ...c, dungeons: chaired, monsters, inventory, raid, tavern, directors, audit: repairAudit(fixed, c.audit), auditsRun: Math.floor(count(c.auditsRun)), lastOutcome: c.lastOutcome ?? null, prefs: { autoEquip: c.prefs?.autoEquip ?? true, ...((c.prefs as { showAllFeatures?: unknown } | undefined)?.showAllFeatures === true ? { showAllFeatures: true } : {}) }, // v0.8 rollout: optional
+    ...rest, dungeons: chaired, monsters, inventory, raid, tavern, directors, audit: repairAudit(fixed, c.audit), auditsRun: Math.floor(count(c.auditsRun)), lastOutcome: c.lastOutcome ?? null, prefs: { autoEquip: c.prefs?.autoEquip ?? true, ...((c.prefs as { showAllFeatures?: unknown } | undefined)?.showAllFeatures === true ? { showAllFeatures: true } : {}) }, // v0.8 rollout: optional
     bones: count(c.bones), gems: Math.floor(count(c.gems)), gemDust: Math.min(0.999999, count(c.gemDust)),
     chestPity: Math.floor(count(c.chestPity)), chestsOpened: Math.floor(count(c.chestsOpened)),
     seen: Array.isArray(c.seen) ? [...new Set(c.seen.filter((x): x is string => typeof x === 'string'))] : [],
@@ -155,6 +159,7 @@ export function repair(loaded: CompanyState): CompanyState {
     stats: repairStats(c.stats, c.counters?.raidsWon),
     contractPity: Math.floor(count(c.contractPity)), mythicPity: Math.floor(count(c.mythicPity)),
     shares: Math.floor(count(c.shares)), buyouts: Math.floor(count(c.buyouts)),
+    ...(milestones ? { milestones } : {}),
   });
 }
 

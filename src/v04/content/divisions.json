@@ -5,7 +5,7 @@
       "id": "postal",
       "name": "Purgatory Postal Service",
       "description": "An infernal sorting office where every parcel gets a stamp and the stamp gets a performance review.",
-      "rule": "Raiding parties carry parcels. The Dead Letter Office pockets one for gems at raid end. The Sorting Office delays the party one turn.",
+      "rule": "Parties carry parcels. The Dead Letter Office pockets one; parcels pay gems when your crew fights. The Sorting Office costs a turn.",
       "tiles": {
         "sorting": {
           "name": "Sorting Office",
@@ -13,7 +13,7 @@
         },
         "dead_letter": {
           "name": "Dead Letter Office",
-          "description": "The crew keeps one parcel if the party has any left. Each stolen parcel pays gems at raid end."
+          "description": "The crew keeps one parcel if the party has any left. Parcels pay gems when your crew fights (not on Leave)."
         }
       },
       "who": [

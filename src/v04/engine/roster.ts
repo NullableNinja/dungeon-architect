@@ -13,6 +13,7 @@ import { MONSTER_LEVEL_CAP } from './data'; // v0.8 WP-07
 import { monsterRarity, nextRarity, rarityIndex } from './recruit';
 import type { CompanyState } from './company';
 import { MONSTER_IDS, type MonsterId, type MonsterInstance, type MonsterRarity, type MonsterTier } from './types';
+import { bestRank } from './milestones'; // v0.8
 
 /**
  * v0.7 Expanded Roster (design §13) and ranked monsters (Tommy): tier-rolled tavern candidates, rarity-priced hires,
@@ -122,8 +123,9 @@ export function grantMythic(c: CompanyState, uid: string): CompanyState {
 
 // ---------- promotion by merge ----------
 /** Gold fee to promote from `rarity` to the next one. */
-export const promoteFee = (c: Pick<CompanyState, 'rank'>, rarity: MonsterRarity) =>
-  Math.round(PROMOTE.feeBase * PROMOTE.feeTierGrowth ** rarityIndex(rarity) * PROMOTE.feeRankGrowth ** (c.rank - 1));
+/** v0.8 (doc 34 minor): the fee follows the best rank the company ever reached, so it doesn't drop right after a buyout. */
+export const promoteFee = (c: Pick<CompanyState, 'rank' | 'milestones'>, rarity: MonsterRarity) =>
+  Math.round(PROMOTE.feeBase * PROMOTE.feeTierGrowth ** rarityIndex(rarity) * PROMOTE.feeRankGrowth ** (bestRank(c) - 1));
 /** Rarity a merge would reach, or null when this rarity can't be promoted by merging (epic and above). */
 export function promotionTarget(rarity: MonsterRarity): MonsterRarity | null {
   const up = nextRarity(rarity);

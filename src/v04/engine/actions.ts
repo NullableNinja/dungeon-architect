@@ -9,6 +9,7 @@ import { autoStation } from './dungeon';
 import { bonesLevelCost, rescaleAffix, rollAffix } from './forge';
 import type { CompanyState } from './company';
 import { bump } from './lifetime';
+import { recordMilestone } from './milestones'; // v0.8 X-07
 import { talentBonus } from './talents';
 import { rollIdentity, type MonsterIdentity } from './names';
 import { monsterRarity, recruitRarity } from './recruit';
@@ -28,8 +29,9 @@ export function promote(c: CompanyState): CompanyState {
   if (c.rank >= MAX_RANK) fail('Already at the top of the ladder.');
   if (!canPromote(c.attributes, c.rank)) fail('Every core attribute must reach the rank cap first.');
   if (c.counters.raidsWon < reviewRaids(c.rank)) fail(`Performance review: win ${reviewRaids(c.rank)} raids first (${c.counters.raidsWon} so far).`);
-  // v0.6: every promotion pays a gem bonus (design §17.1).
-  return { ...c, rank: c.rank + 1, gems: (c.gems ?? 0) + GEMS.promotion, counters: { ...c.counters, promotions: c.counters.promotions + 1 } };
+  // v0.6: every promotion pays a gem bonus (design §17.1). v0.8 X-07: once per rank for the company's lifetime.
+  const rank = c.rank + 1, paid = rank > (c.milestones?.rank ?? 0);
+  return recordMilestone({ ...c, rank, gems: (c.gems ?? 0) + (paid ? GEMS.promotion : 0), counters: { ...c.counters, promotions: c.counters.promotions + 1 } }, 'rank', rank);
 }
 /** Highest useful soul level: crit and dodge are capped (100 / 60), so levels past that would waste souls. */
 export function soulCap(sub: SubId): number | null {
@@ -156,6 +158,20 @@ export function mergeCandidates(c: CompanyState, itemUid: string): ItemInstance[
     .sort((a, b) => a.level - b.level)
     .slice(0, 2);
 }
+/**
+ * v0.8 exploit fix X-09 (doc 34): the level a merged item keeps at its new rarity. Upgrades cost more at higher
+ * rarities, so carrying a cheap copy's level up the ladder was a discount (a common levelled to 100 merged into a
+ * legendary L100 for 34% of the price). The merged item keeps the highest level whose upgrade gold at the new rarity
+ * is no more than the kept copy's upgrade gold at the old one (never above the old level).
+ */
+export function carriedLevel(level: number, from: Rarity, to: Rarity): number {
+  const top = Math.max(1, Math.floor(level));
+  let spent = 0;
+  for (let l = 1; l < top; l++) spent += levelItemCost({ level: l, rarity: from }).gold;
+  let at = 1, paid = 0;
+  while (at < top) { const step = levelItemCost({ level: at, rarity: to }).gold; if (paid + step > spent) break; paid += step; at++; }
+  return at;
+}
 export function mergeItems(c: CompanyState, itemUid: string): CompanyState {
   requireSmith(c);
   const item = c.inventory.find(i => i.uid === itemUid) ?? fail('No such item.');
@@ -165,7 +181,7 @@ export function mergeItems(c: CompanyState, itemUid: string): CompanyState {
   if (next === 'absurd' && c.rank < UNLOCKS.absurdMerge) fail(`Absurd merges unlock at rank ${UNLOCKS.absurdMerge}.`);
   const others = mergeCandidates(c, itemUid);
   if (others.length < 2) fail('Merging needs three copies of the same item and rarity that are unlocked and not worn by another monster.');
-  const level = Math.max(item!.level, ...others.map(o => o.level));
+  const level = carriedLevel(Math.max(item!.level, ...others.map(o => o.level)), item!.rarity, next); // v0.8 X-09
   // v0.6: the kept copy keeps its affix (or inherits one from a consumed copy); reaching rare+ guarantees one.
   const affix = item!.affix ?? others.find(o => o.affix)?.affix ?? rollAffix(`${c.seed}:merge:${itemUid}:${next}`, next, level);
   const merged = bump(withoutItems(c, others.map(o => o.uid)), 'merges');

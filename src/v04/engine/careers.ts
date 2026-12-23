@@ -123,6 +123,28 @@ export const CAREER_PATHS: Record<MonsterId, [CareerPath, CareerPath, CareerPath
   archdemon_vp: [p('executive_presence', 'Executive Presence', post('all', 8)), p('restructuring', 'Hostile Restructuring', { kind: 'enemy_stat_pct', stats: ['def', 'res'], value: -15 }), p('stock_options', 'Stock Options', v('gold_pct', 15))],
 };
 
+/**
+ * v0.8 exploit fix X-06: every stacking career effect has a ceiling, shown in its career text. Dungeon scope sums every
+ * monster stationed in the dungeon; post scope sums one fight's crew; company scope sums the whole staff. The gold, XP,
+ * memo, bones and heal ceilings are new (36 Revenue Collectors were +360% raid gold); the others are the v0.7 caps.
+ */
+export const CAREER_CAPS = {
+  gold_pct: { max: 50, scope: 'dungeon' }, xp_pct: { max: 50, scope: 'dungeon' }, memo_pct: { max: 100, scope: 'dungeon' },
+  vault_guard: { max: 90, scope: 'dungeon' }, loot_upgrade: { max: 60, scope: 'dungeon' }, trap_pct: { max: 60, scope: 'dungeon' },
+  room_cost_pct: { max: 50, scope: 'dungeon' }, hire_pct: { max: 30, scope: 'company' },
+  bones_per_fight: { max: 12, scope: 'post' }, heal_post: { max: 30, scope: 'post' },
+} as const satisfies Partial<Record<CareerEffectKind, { max: number; scope: 'dungeon' | 'post' | 'company' }>>;
+export type CappedCareerKind = keyof typeof CAREER_CAPS;
+/** `total` held to the career cap of `kind`. */
+export const capCareer = (kind: CappedCareerKind, total: number) => Math.min(CAREER_CAPS[kind].max, total);
+const capNote = (kind: CareerEffectKind) => {
+  const cap = (CAREER_CAPS as Partial<Record<CareerEffectKind, { max: number; scope: string }>>)[kind];
+  if (!cap) return '';
+  const sign = kind === 'room_cost_pct' || kind === 'hire_pct' || kind === 'vault_guard' ? '−' : kind === 'loot_upgrade' ? '' : '+';
+  const unit = kind === 'bones_per_fight' ? '' : '%';
+  return ` (${cap.scope} max ${sign}${cap.max}${unit})`;
+};
+
 const STAT_WORDS: Record<CareerStat, string> = { all: 'all stats', hp: 'HP', atk: 'attack', def: 'defence', mag: 'magic', res: 'resistance', spd: 'speed', crit: 'crit chance', critdmg: 'crit damage', dodge: 'dodge' };
 const POINTS = new Set<CareerStat>(['crit', 'critdmg', 'dodge']);
 const amount = (s: CareerStat, value: number) => `${value > 0 ? '+' : ''}${value}${POINTS.has(s) ? ' points' : '%'}`;
@@ -154,7 +176,9 @@ export function careerEffectText(e: CareerEffect): string {
     case 'hire_pct': return `hiring −${e.value}%`;
   }
 }
-export const careerPathText = (path: CareerPath) => path.effects.map(careerEffectText).join(', ');
+/** v0.8 X-06: the effect's text with its stacking cap, as the career panel shows it. */
+export const careerEffectWithCap = (e: CareerEffect) => careerEffectText(e) + capNote(e.kind);
+export const careerPathText = (path: CareerPath) => path.effects.map(careerEffectWithCap).join(', ');
 
 export const careerPaths = (type: MonsterId): CareerPath[] => CAREER_PATHS[type] ?? [];
 export const careerPath = (type: MonsterId, id: string | undefined): CareerPath | undefined => (id ? careerPaths(type).find(x => x.id === id) : undefined);
@@ -209,11 +233,13 @@ export function dungeonCareerEffects(c: CompanyState, d: DungeonState): CareerEf
   return c.monsters.filter(m => staff.has(m.uid)).flatMap(m => careerEffects(m));
 }
 export const dungeonCareerSum = (c: CompanyState, d: DungeonState, kind: CareerEffectKind) => effectSum(dungeonCareerEffects(c, d), kind);
+/** v0.8 X-06: a dungeon-scope career total after its cap (what raids actually apply). */
+export const dungeonCareerPct = (c: CompanyState, d: DungeonState, kind: CappedCareerKind) => capCareer(kind, dungeonCareerSum(c, d, kind));
 /** Trap damage bonus in a dungeon: +15% per Trapcraft monster stationed there plus trap careers, capped at +60%. */
 export function trapBonusPct(c: CompanyState, d: DungeonState): number {
   const staff = staffOf(d);
   const crafters = c.monsters.filter(m => staff.has(m.uid) && MONSTERS[m.type]?.special === 'trapcraft').length;
-  return Math.min(60, 15 * crafters + dungeonCareerSum(c, d, 'trap_pct'));
+  return capCareer('trap_pct', 15 * crafters + dungeonCareerSum(c, d, 'trap_pct'));
 }
 /** Hire discount from Recruitment careers anywhere in the company (capped at 30%). */
-export const hireDiscountPct = (c: CompanyState) => Math.min(30, effectSum(c.monsters.flatMap(m => careerEffects(m)), 'hire_pct'));
+export const hireDiscountPct = (c: CompanyState) => capCareer('hire_pct', effectSum(c.monsters.flatMap(m => careerEffects(m)), 'hire_pct'));

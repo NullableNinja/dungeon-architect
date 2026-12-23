@@ -1815,3 +1815,26 @@ Each commit must include at least one new change marker. Include date/time with 
 - Code: default-off `SimPolicy` hooks plus a `merge` gold sink in `simulate.ts`; `tools/sim/recruiting*.ts`, skipped unless `RECRUIT_STUDY=1`; `tests/sim-policy-hooks.test.ts`.
 - Evidence: `npx tsc --noEmit` exit 0; `npx vitest run --maxWorkers=2` 980 passed, 2 skipped; study runs 37 variants × 12 seeds × 20 h. [Doc 36](docs/36_RECRUITING_ECONOMY.md), [work log](worklogs/claude/20261223-claude-recruiting-econ-001.md).
 - Next: Tommy decides D1–D4. The lead looks at the Daily "merge" objective, which counts Forge item merges rather than monster Mergers.
+<!-- change: 20261223-claude-v08-exploit-fixes-001 -->
+### 20261223-claude-v08-exploit-fixes-001 — fix(v0.8): close the doc 34 exploits Tommy approved
+- Date: 2026-12-23 (America/Chicago). Actor: Claude, game-systems engineer for the lead developer. Task: doc 34 exploit fixes ("I approve all of those fixes that you can reasonably do. Please implement for v0.8"). Branch `worktree-agent-abbf6ec6b8ac4b88d` from v08-int `1371a39`.
+- **X-02:** hero gear is rolled per attempt (the raid seed). The party and its stats stay slot-seeded.
+- **X-08:** a clock rewind becomes `clockDebtMs`, which future accrual pays off first, so N flips pay one cap.
+- **X-01:** parcels pay only after a fight and never on a Leave.
+- **X-11:** replays file new cards only, so they add nothing to shredding. Replay pots are unchanged.
+- **X-06:** `CAREER_CAPS` adds gold +50%, XP +50%, memo +100%, bones 12 and heal 30, and each cap shows in the career text.
+- **X-03:** the tavern refreshes only after a real raid.
+- **X-07:** optional `milestones` high-water marks stop first-clear, champion and promotion gems re-paying after buyouts. The promotion fee now follows the best rank.
+- **X-04:** `withStaffBanking` banks supervised dungeons at their pre-change staffing whenever an action moves staff. It composes with the v0.7.2 supervisor-XP cap in `claimIncome`.
+- **X-09:** merged gear keeps a cost-matched level.
+- Deferred: X-12 (left as is), the A-06 residual (its trigger can't occur) and Hoard (no formula). The reasons are in doc 34 "Fixed in v0.8". Player copy was updated for parcels, the tavern, Case Files, career caps, Collect and merge.
+- Evidence:
+  - `npx tsc --noEmit` clean. `npx vitest run --maxWorkers=2`: 993 passed, 17 skipped (new tests/v08-exploit-fixes.test.ts 16/16, golden save corpus green).
+  - `EXPLOIT_PROBES=1` probes: 15/15, now asserting the fixes. `npm run build` OK. tools/sim tsc clean.
+  - Curve (mostly X-02), 10-seed medians at 8 h: D1 0.74→0.82 h, rank 3 3.19→3.39 h, 20th monster 2.16→2.19 h. Attrition probe D1 champion attempts 2.5→4.
+  - Phone smoke (local config with `executablePath` /opt/pw-browsers/chromium and reduced motion): 12/40, the same 12 that pass on v08-int `1371a39`. The other 28 fail identically on the base, because the v0.8 away sheet's scrim blocks the old tab tour, and without reduced motion the breathing Play button never settles.
+  - [Work log](worklogs/claude/20261223-claude-v08-exploit-fixes-001.md).
+- Next:
+  - Tommy: D1 champion attempts (on-ramp) and the deferred A-06/Hoard calls.
+  - Codex: update the e2e smoke for the v0.8 away sheet.
+  - Integration: when merging the v0.7.2 supervisor-XP cap, keep `claimIncome`'s `worked` parameter.
