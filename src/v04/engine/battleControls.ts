@@ -60,7 +60,7 @@ export const INCIDENTS: Readonly<Record<IncidentId, IncidentSpec>> = {
   coffee_break: { weight: 2, side: 'crew' },
   team_building: { weight: 1, side: 'heroes' },
   hr_complaint: { weight: 2, side: 'crew' },
-  double_shift: { weight: 1, side: 'crew' },
+  double_shift: { weight: 2, side: 'crew' }, // v0.10 on v0.9.2: 1 → 2 keeps the D2/D3 pace on the v0.9.2 curve (docs/40 §3)
   walkout: { weight: 1, side: 'heroes' },
   audit: { weight: 2, side: 'crew' },
   performance_review: { weight: 2, side: 'heroes' },

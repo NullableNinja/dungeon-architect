@@ -104,8 +104,10 @@ describe('Temp Agency', () => {
     expect(tempCount(dungeonOf(back, 1), back)).toBe(tempCount(dungeonOf(c, 1), c));
     const broken = { ...c, dungeons: c.dungeons.map(d => ({ ...d, temps: { 'boss:mini': -3, 'boss:mid': Number.NaN, 'boss:final': 99 } })) };
     const fixed = decodeSave(encodeSave(broken))!;
-    expect(dungeonOf(fixed, 1).temps).toEqual({ 'boss:final': 99 });
-    // Stored counts are capped at the desks the monsters leave free.
-    expect(tempsAt(dungeonOf(fixed, 1), { kind: 'boss', gate: 'final' }, fixed)).toBe(capacity(dungeonOf(fixed, 1), { kind: 'boss', gate: 'final' }, fixed) - 3);
+    // Stored counts are capped at the desks the monsters leave free (v0.10-int, Rex fuzz F1: repair now stores the
+    // capped count too, so the extra temps go home instead of lingering in the save).
+    const free = capacity(dungeonOf(fixed, 1), { kind: 'boss', gate: 'final' }, fixed) - 3;
+    expect(dungeonOf(fixed, 1).temps).toEqual(free > 0 ? { 'boss:final': free } : undefined);
+    expect(tempsAt(dungeonOf(fixed, 1), { kind: 'boss', gate: 'final' }, fixed)).toBe(free);
   });
 });

@@ -220,10 +220,14 @@ describe('R-016: the Forge and Fine-Tuning explainers match the rollout', () => 
     const c = earn(cleared({ ...base('r016b'), rank: 3, seen: ['orientation', 'unlocks:baseline', 'blacksmith'] }, 1), ['forge']);
     expect(explainerDue(c, 'forge')).toBe(false);
   });
-  it('the Fine-Tuning card waits for the Strategy Board', () => {
-    const rank2 = { ...cleared(base('r016c'), 1), rank: 2 };
-    expect(explainerDue(rank2, 'soul_tuning')).toBe(false);
+  // v0.10-int (20261224-claude-v10-int-001): superseded. The card now comes with the Fine-Tuning row at rank 2 and says
+  // the rest of the board opens after Dungeon 3 (tests/v10-int.test.tsx), instead of waiting for the Strategy Board.
+  it('the Fine-Tuning card comes with its row at rank 2, before the Strategy Board', () => {
+    const rank1 = cleared(base('r016c'), 1);
+    expect(explainerDue(rank1, 'soul_tuning')).toBe(false);
+    expect(explainerDue({ ...rank1, rank: 2 }, 'soul_tuning')).toBe(true);
     expect(explainerDue(earn(cleared({ ...base('r016c'), rank: 2 }, 3), ['strategy_board']), 'soul_tuning')).toBe(true);
+    expect(EXPLAINERS.soul_tuning.body).toMatch(/after Dungeon 3/);
     expect(EXPLAINERS.soul_tuning.body).not.toMatch(/^Rank 2 opens/);
   });
 });

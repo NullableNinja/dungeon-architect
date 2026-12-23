@@ -14,6 +14,7 @@ import { capacity, dungeonOf, emptyDesks, hireTemps, postKey, postOf, postsOf, s
 import { autoEquip } from './equip';
 import { dismissOutcome, startRaid } from './raid';
 import { hireCostFor, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
+import { fullAmount } from './format'; // v0.10-int
 import { monsterRarity } from './recruit';
 import { buildCrew, buildTemps } from './shift';
 import { BRANCHES, BRANCH_IDS, NODES_PER_BRANCH, buyTalent, nextTalentCost, talentBonus } from './talents';
@@ -51,7 +52,7 @@ export function crewPower(c: CompanyState, n: number): number {
 }
 
 const safe = (fn: (c: CompanyState) => CompanyState) => (c: CompanyState): CompanyState => { try { return fn(c); } catch { return c; } };
-const gold = (g: number) => `${Math.round(g).toLocaleString('en-US')} gold`;
+const gold = (g: number) => `${fullAmount(g)} gold`; // v0.10-int: abbreviated past 2^53
 const name = (c: CompanyState, uid: string) => c.monsters.find(m => m.uid === uid)?.name ?? 'A monster';
 
 /** Idle monsters (no post anywhere), strongest first. */

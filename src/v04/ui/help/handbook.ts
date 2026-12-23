@@ -164,7 +164,7 @@ const PH_EXPLAINERS: Record<ExplainerId, ExplainerText> = {
   managers: { title: 'Dungeon Cleared',
     body: 'This dungeon is cleared and the next one is open. Hire its manager to earn gold, souls and gems every hour, even offline, then tap Collect. Level the supervisor to multiply it.' },
   soul_tuning: { title: 'Fine-Tuning',
-    body: 'Fine-Tuning is the bottom row of the Strategy Board on the Company tab: souls buy permanent boosts to one stat at a time, such as attack, HP or crit, for your whole crew.' },
+    body: 'Fine-Tuning is open: the bottom row of the Strategy Board on the Company tab. Souls buy permanent boosts to one stat at a time, like attack, HP or crit, for your whole crew. The rest of the board opens after Dungeon 3.' }, // v0.10-int: shows at rank 2, with the row
   treasury: { title: 'A Chest Is Affordable',
     body: 'You can afford a chest in the Treasury. Supply Crates cost gold; Rare and Legendary Chests cost gems and guarantee better rarities. Items suit your newest dungeon. Spending is encouraged.' },
   strategy_board: { title: 'Souls to Spend',

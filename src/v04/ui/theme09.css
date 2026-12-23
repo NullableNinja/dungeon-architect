@@ -471,6 +471,21 @@ h4 { text-shadow: none; }
 .v4-battle-caption { color: var(--v9-ink); background: var(--v9-page-hi); box-shadow: var(--v9-desk-lift); border-radius: 3px; }
 .v4-float { font-family: var(--v9-brush); text-shadow: -1px -1px 0 var(--v9-ink), 1px -1px 0 var(--v9-ink), -1px 1px 0 var(--v9-ink), 1px 1px 0 var(--v9-ink), 0 3px 0 var(--v9-ink); }
 .v4-float-crit { color: var(--v9-mustard); }
+/* v0.10 battle controls (v10-battle.css keeps every colour in its --v10-* tokens; here they take the v0.9 palette).
+   Stances belong to the crew, so the chosen chip is teal; the chips themselves are the segmented-control tab stock.
+   The intro strip sits on the basalt desk above the arena; the Red Tape complaint is sealed in red wax. The battle sheet
+   can load after this one (lazy screens), so the mapping outranks its plain :root block. */
+html:root {
+  --v10-chip-bg: var(--v9-tab); --v10-chip-ink: var(--v9-ink); --v10-chip-edge: var(--v9-tab-dk);
+  --v10-chip-on-bg: var(--v9-teal-dk); --v10-chip-on-ink: var(--v9-on-dark); --v10-chip-on-edge: var(--v9-teal);
+  --v10-focus: var(--v9-sky-dk); --v10-dim: var(--v9-ink-2);
+  --v10-intro-bg: color-mix(in srgb, var(--v9-basalt-dk) 88%, transparent); --v10-intro-ink: var(--v9-on-dark); --v10-intro-edge: var(--v9-ember);
+  --v10-tape-bg: var(--v9-card); --v10-tape-ink: var(--v9-ink); --v10-tape-edge: var(--v9-wax);
+  --v10-timer: var(--v9-mustard); --v10-chip-radius: var(--v9-r);
+}
+.v4-app .v10-stance-chip { font-family: var(--v9-body); font-weight: 800; box-shadow: 0 2px 0 var(--v10-chip-edge); }
+.v4-app .v10-stance-chip[aria-checked='true'] { box-shadow: 0 2px 0 var(--v9-teal-dk), inset 0 0 0 1px var(--v10-chip-on-edge); }
+.v4-app .v10-tape-btn { font-family: var(--v9-body); box-shadow: var(--v9-lift-1); }
 
 /* portraits: cream wells; polaroid feel where they are personnel files */
 .v5-portrait, .v5-hero-portrait, .v5-slot { border-radius: 4px; background: radial-gradient(circle at 50% 85%, #ffe0b0, #f6c18a 55%, #e19a62); box-shadow: 0 0 0 3px #fff, var(--v9-lift-1); }

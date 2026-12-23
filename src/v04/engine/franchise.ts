@@ -3,7 +3,7 @@ import { addTrapCost, raidPot, trapDamagePct } from './data05';
 import { talentBonus } from './talents';
 import { DIVISION_TILE_IDS, FRANCHISE_TILE_IDS, TILE_IDS, TRAP_IDS, type FranchiseTileId, type TileId, type TrapId } from './types';
 import { FRANCHISE_TILE_TEXT } from './franchiseText';
-import type { BoardTile, DungeonState } from './dungeon';
+import { fitTemps, type BoardTile, type DungeonState } from './dungeon'; // fitTemps: Rex fuzz F1 (call-time only; no init cycle)
 import type { CompanyState } from './company';
 import type { RaidState } from './raid';
 import type { Hero } from './heroes';
@@ -413,7 +413,7 @@ function edit(c: CompanyState, n: number, change: (d: DungeonState) => { d: Dung
   const grown = growsPastMaximum(before, d);
   if (grown) fail(grown.message);
   if (c.gold + gold < 0) fail(`Not enough gold (${-gold} needed).`);
-  return { ...c, gold: c.gold + gold, dungeons: c.dungeons.map(x => (x.n === n ? d : x)) };
+  return { ...c, gold: c.gold + gold, dungeons: c.dungeons.map(x => (x.n === n ? fitTemps(d, c) : x)) }; // Rex fuzz F1
 }
 const slotOf = (d: DungeonState, i: number, what = 'slot') => {
   if (!Number.isInteger(i) || i < 0 || i >= d.tiles.length) fail(`There is no ${what} ${i} on this floor plan.`);
@@ -523,7 +523,7 @@ export function resetLayout(c: CompanyState, n: number): CompanyState {
   const tiles = laid.tiles.map((t, j) => (j === 0 ? d.tiles[0]! : t ?? { kind: 'corridor' as const, level: 1 }));
   laid.src[0] = 0;
   for (const p of d.tiles.map((tile, from) => ({ tile, from })).filter(p => p.from > 0 && !p.tile.paid && p.tile.kind !== 'corridor' && !laid.src.includes(p.from))) rec = stockIn(rec, p.tile);
-  return { ...c, gold: c.gold + refund, dungeons: c.dungeons.map(x => (x.n === n ? { ...relocate(d, tiles, laid.src), franchise: rec } : x)) };
+  return { ...c, gold: c.gold + refund, dungeons: c.dungeons.map(x => (x.n === n ? fitTemps({ ...relocate(d, tiles, laid.src), franchise: rec }, c) : x)) }; // Rex fuzz F1
 }
 
 // ---------- sharing: layout codes ----------

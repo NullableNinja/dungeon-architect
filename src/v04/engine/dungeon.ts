@@ -190,6 +190,21 @@ const realAt = (d: DungeonState, post: Post) => (post.kind === 'boss' ? d.bosses
  * Strategy Board HR slots are desks a temp can fill too.
  */
 export const tempsAt = (d: DungeonState, post: Post, who: SlotsFor) => Math.max(0, Math.min(Math.floor(d.temps?.[postKey(post)] ?? 0), capacity(d, post, who) - realAt(d, post).length));
+/**
+ * Rex fuzz F1 (20261224-claude-v10-int-001): the stored temps of every post trimmed to the desks its monsters leave
+ * free, and dropped on keys that are not posts of this dungeon. The extras go home (no salary was paid for a temp that
+ * never fought). Called by save repair and wherever desks can shrink or monsters arrive (Remodel, division switch).
+ * Returns `d` itself when nothing changes, so an untouched save never changes shape.
+ */
+export function fitTemps(d: DungeonState, who: SlotsFor): DungeonState {
+  if (d.temps === undefined) return d;
+  const temps: Record<string, number> = {};
+  for (const post of postsOf(d)) { const k = tempsAt(d, post, who); if (k > 0) temps[postKey(post)] = k; }
+  const before = Object.entries(d.temps);
+  if (before.length === Object.keys(temps).length && before.every(([key, k]) => temps[key] === k)) return d;
+  const { temps: _old, ...rest } = d;
+  return Object.keys(temps).length ? { ...rest, temps } : rest;
+}
 export const tempCount = (d: DungeonState, who: SlotsFor) => postsOf(d).reduce((t, post) => t + tempsAt(d, post, who), 0);
 /** Desks with neither a monster nor a temp. */
 export const emptyDesks = (d: DungeonState, who: SlotsFor) => postsOf(d).reduce((t, post) => t + capacity(d, post, who) - realAt(d, post).length - tempsAt(d, post, who), 0);

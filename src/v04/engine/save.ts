@@ -1,7 +1,7 @@
 import type { CompanyState } from './company';
 import { CONTENT } from './content';
 import { CONTENT05 } from './content05';
-import { autoStation, capacity, newDungeon, type DungeonState, type Post } from './dungeon';
+import { autoStation, capacity, fitTemps, newDungeon, type DungeonState, type Post } from './dungeon';
 import { drawOffer, isSkillOffer, offerSkill } from './raid';
 import { RED_TAPE } from './redTape'; // v0.9 WP-02
 import { repairStances } from './stances'; // v0.10 battle controls
@@ -129,6 +129,9 @@ export function repair(loaded: CompanyState): CompanyState {
       const temps = Object.fromEntries(Object.entries(typeof fixed.temps === 'object' && fixed.temps ? fixed.temps : {}).filter(([, k]) => finite(k) && (k as number) >= 1).map(([key, k]) => [key, Math.floor(k as number)]));
       if (Object.keys(temps).length) fixed.temps = temps; else delete fixed.temps;
     }
+    // Rex fuzz F1: no post keeps more temps than the desks its monsters leave free (overflow above included).
+    const fitted = fitTemps(fixed, slotsFor);
+    if (fitted !== fixed) { if (fitted.temps) fixed.temps = fitted.temps; else delete fixed.temps; }
     // v0.10 battle controls: known stances on real post keys only (absent = every post Balanced).
     if (fixed.stances !== undefined) { const stances = repairStances(fixed.stances); if (stances) fixed.stances = stances; else delete fixed.stances; }
     return fixed;

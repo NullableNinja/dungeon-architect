@@ -57,7 +57,7 @@ Battles are still simulated in full by `simulateBattle` (src/v04/engine/battle.t
 | Coffee break | crew | 2 | monsters heal 10% max HP |
 | Team-building | heroes | 1 | heroes heal 5% max HP |
 | HR complaint | crew | 2 | hero shields end, hero turn meters reset |
-| Double shift | crew | 1 | every monster acts again right away |
+| Double shift | crew | 2 (was 1; v0.10 on v0.9.2, see §3) | every monster acts again right away |
 | Walkout | heroes | 1 | your monsters' turn meters reset |
 | Audit | crew | 2 | the strongest hero (higher of attack and magic) is stunned 1 turn |
 | Performance review | heroes | 2 | your strongest monster is stunned 1 turn |
@@ -150,6 +150,12 @@ The deltas swing by several points between company snapshots, so read them as si
 
 The hero-side incidents hit harder than the crew-side ones, so the weights favour the crew side: 7 crew, 4 heroes, 6 neutral. About 41% of incidents help your crew, 24% help the heroes and 35% help nobody.
 
+**v0.10 on v0.9.2 (20261224-claude-v10-int-001): Double shift weight 1 → 2.** On the v0.9.2 base, the `pace-a` guard ("monster #20 within 3.05 h") failed at 3.41 h (3.01 h with incidents off).
+- Cause: monster hires cluster at dungeon clears (each clear's pot buys the next three or four), so #20 rides on the Dungeon 3 clear. On `pace-a`, incidents flipped two Dungeon 2 raids, so D2 cleared at 1.88 h instead of 1.53 h, D3 at 3.33 h instead of 2.90 h, and #20 followed. Across 18 seeds the D3 clear median moved 3.05 → 3.23 h: a small, real drag in the D2–D3 tier, where the hero-side incidents (Performance review −10.9, Team-building −6.2 points at D2) outweigh the crew side.
+- Candidates, same harness (pace-a #20 / 18-seed D3 median / study Δ win at D2, D3, D5, D8): Performance review weight 1: 1.22 h / 3.14 h / +0.5, −2.6, −1.5, −0.5. Team-building heals 3%: 3.37 h / 3.23 h. Both: 3.11 h / 2.99 h / +0.5, −3.1, +0.5, 0.0. Double shift weight 2: 1.64 h / 2.99 h / −0.5, 0.0, −1.0, 0.0 (shipped: one number, D2 clear back on the no-incident 1.53 h, and the closest to neutral).
+- Now 8 crew, 4 heroes, 6 neutral: 44% help your crew, 22% the heroes, 33% nobody. Paired study (192 raids a tier, incidents on vs off): −0.5 (D2), 0.0 (D3), −1.0 (D5), 0.0 (D8) points of raid win rate, a mean of −0.4.
+- `pace-a` before → after (8 h, v0.9.2 base; incidents off in brackets): monster #20 3.41 → 1.64 h (3.01); rank 3 3.18 → 3.15 h (2.90). 18-seed clear medians: D1 0.64 → 0.64 h (0.64), D2 1.53 → 1.53 (1.50), D3 3.23 → 2.99 (3.05), D4 4.96 → 4.93 (5.24), D5 7.10 → 7.13 (7.22). No guard was loosened.
+
 **Pacing guards (full suite).** Incidents change every battle after Dungeon 1, so every simulator save after that point drifts. All guards pass, with none loosened. Two numbers moved:
 - **v0.8 WP-01 probe guard** (HP at the final boss ≤ 66%): 54.6% on v09-int → 61.9% now. With the first incident table (no cap; Team-building weight 2, 10%) it was 66.1% and failed. In that save, with incidents switched off in the probe raids, it was 66.3%. So the move is the 1 h / 3 h saves drifting, not incidents inside the probe raids.
 - **Clear-hour medians,** 18 seeds (`exp-a` to `exp-l`, `pace-a` to `pace-f`), 8 h: D2 1.50 → 1.54 h, D3 3.05 → 3.32 h, D4 5.24 → 5.24 h, D5 7.22 → 7.51 h (+4%).
@@ -174,12 +180,15 @@ The hero-side incidents hit harder than the crew-side ones, so the weights favou
 - **UI:** src/v04/ui/BattleControls.tsx, src/v04/ui/v10-battle.css, and changes to BattleView.tsx (the `paused` prop and the incident card), RaidView.tsx (the battle intro and lock) and ManageDrawer.tsx (the stance row).
   - The CSS keeps every colour and size in one `:root` block for the scrapbook re-skin.
   - The intro ink is a literal, because the theme's `--paper` is a surface colour.
+  - On v0.9.2, src/v04/ui/theme09.css maps every `--v10-*` token to the v0.9 palette (`html:root`, so it wins over the lazily loaded battle sheet): tab-stock chips, the chosen stance in crew teal, the intro strip on basalt with ember edge, the Red Tape complaint in red wax.
 - **Simulator:** tools/sim/battleControls.ts and battleControls.sim.ts. They are skipped unless `BATTLE_STUDY=1`.
-- **Tests:** tests/v10-battle-controls.test.tsx, 32 tests.
+- **Tests:** tests/v10-battle-controls.test.tsx (32) and, for the v0.9.2 integration, tests/v10-int.test.tsx.
+- **v0.9.2 integration:** stances and incidents follow the real schedule (`isEarned`); "Show all features" shows the Manage stance row as a locked preview (v0.9.2 R-051).
 
-## 6. Open for Tommy
+## 6. Lead decisions (from the battle-controls review)
 
-- Whether autopilot should ignore post stances (see §2).
-- Whether the intro countdown (2.6 s at 1×) is the right pause for players who play by hand.
-- Whether to cap incidents at 3 per fight, or let long fights keep rolling them.
-- Incident art: the cards use the memo tile icon and existing fx for now.
+- Autopilot keeps each post's chosen stance (it fights in it, and never changes it).
+- The 2.6 s intro pause at 1× stays.
+- The 3-incidents-per-battle cap stays.
+- Battles pause under the away sheet and any drawer (v0.9.1 `useDrawerHold`; the intro countdown holds too).
+- Still open: incident art (the cards use the memo tile icon and existing fx for now).

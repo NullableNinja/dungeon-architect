@@ -2392,3 +2392,20 @@ Each commit must include at least one new change marker. Include date/time with 
   - 390×844 screenshots are in the scratchpad (v10-battle).
   - [Work log](worklogs/claude/20261223-claude-v10-battle-controls-001.md).
 - Next: Tommy decides whether autopilot should ignore post stances, the intro countdown length, the 3-incident cap, and incident art.
+
+<!-- change: 20261224-claude-v10-int-001 -->
+### 20261224-claude-v10-int-001 — v0.10 battle controls on v0.9.2: pacing tune, temps fit their desks, Fine-Tuning card at rank 2, gold past 2^53
+- Date: 2026-12-23 (America/Chicago); actor: Claude (engineer sub-agent); task: bring v10-int onto v0.9.2 and fix known issues, under the owner's standing approval; worktree branch off claude/focused-ptolemy-0g8hln cb1890d. Not pushed; version unchanged.
+- Merge 4c87d6c: v10-int (c476446) onto v0.9.2. Stance and incident rules read `isEarned`, so "Show all features" previews the stance row locked (R-051). Everything v0.9.1/v0.9.2 added is kept. Lead decisions are in docs/40 §6: autopilot keeps post stances, the 2.6 s intro pause and the 3-incident cap stay.
+- Pacing: monster #20 on `pace-a` was 3.41 h against the 3.05 h guard. Incidents cost two Dungeon 2 raids there, and hires follow the clears. Fix: Double shift weight 1 → 2; no guard loosened.
+  - Monster #20: 3.41 → 1.64 h. Rank 3: 3.18 → 3.15 h.
+  - 18-seed clear medians: D1 0.64 → 0.64 h, D3 3.23 → 2.99 h, D5 7.10 → 7.13 h.
+  - Incidents vs none: −0.5 / 0.0 / −1.0 / 0.0 points at D2 / D3 / D5 / D8.
+- Fixes:
+  - Rex F1: `fitTemps` sends extra temps home in save repair, Remodel and division switch (fuzz: 3 cases → 0).
+  - The Fine-Tuning card shows with its row at rank 2 and says the rest of the board opens after Dungeon 3.
+  - Gold past 2^53: a NaN price is refused (it used to charge NaN); MAX and the Remodel review show real prices; new `fullAmount`.
+  - The v0.10 battle tokens use the v0.9 palette.
+  - The e2e battle Skip locator no longer collides with the coach's Skip.
+- Evidence: tsc clean; vitest 1,391 passed / 52 skipped (new tests/v10-int.test.tsx, 22); build OK; phone smoke 40/40; 390×844 intro, chip and incident screenshots with zero page errors. [Work log](worklogs/claude/20261224-claude-v10-int-001.md).
+- Next: the lead reviews and merges; the coach "Skip" tap target (32 px) is still open.
