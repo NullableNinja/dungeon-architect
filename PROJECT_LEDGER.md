@@ -2720,3 +2720,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Met:** no dead zone, D5 swap gain, and the seven held (the 12 h probe dipped to 53.1% on 4 seeds; the driver and 16 seeds are in band).
 - **Short:** crew ×2 ≥ 15 (D8 +12.5, D19 +12.5 on 4 seeds; D19 met on 16) and stance ±5 at D8 (±4). Next knobs: Paladin self-heal by stats or capped bleed doubling (doc 44 §5.7).
 - Next: lead review of doc 44 §5; merge onto v1-int; Tommy's playtest of D5–D10 (the new fights) and the crate.
+
+<!-- change: 20261224-claude-v0106-001 -->
+### 20261224-claude-v0106-001 — version 0.10.6 (balance follow-up)
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.10.6 release, branch v1-int.
+- v0.10.6 = v0.10.5 + the balance follow-up (doc 44 §5): hero stats split past D4 (lead-confirmed, docs/43), a milestone Supply Crate every 8th raid in an uncleared HQ dungeon from D2, Chain Reaction 50% (one neighbour, fire code kept), Hold the line −10/+25, Synergy Suite plans on pre-fire-code boards confirm. Closed: gaps over 75 min, D5 swap. Short: crew ×2 at D8 (+12.5), stance spread ±4 — next knobs in doc 44 §5.7.
+- Evidence: 1,614 tests passed (53 skipped) on v1-int; clean-copy release checks follow. [Work log](worklogs/claude/20261224-claude-v0106-001.md).
