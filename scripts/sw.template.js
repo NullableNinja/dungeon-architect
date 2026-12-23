@@ -11,7 +11,7 @@
  * - A new build installs alongside and WAITS. The page shows "A new version is ready · Reload"; only that tap sends
  *   SKIP_WAITING. Nothing here reloads a page by itself.
  */
-/* global self, caches, fetch, URL, Request, Response */
+/* global self, caches, fetch, URL, Request, Response, setTimeout */
 const MANIFEST = self.__DA_PRECACHE__ /* replaced at build time */;
 const SHELL = `da-shell-${MANIFEST.version}`;
 const ART = 'da-art-v1';
@@ -49,20 +49,38 @@ async function status() {
 }
 
 let warming = null;
-/** Fetch the art not cached yet, a few files at a time, so the whole game plays offline. */
+/** Seconds between passes over files that failed: right after a deploy the CDN 404s or drops new files for minutes. */
+const RETRY_DELAYS = [2000, 8000, 20000, 60000];
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+/**
+ * Fetch the art not cached yet, a few files at a time, so the whole game plays offline. A file that fails waits for
+ * the next pass (retries skip the HTTP cache, so a cached 404 is not served again); only a device that is offline
+ * stops the warm, and the next WARM_ART finishes it.
+ */
 function warmArt() {
   const conn = self.navigator && self.navigator.connection;
   if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return Promise.resolve();
   if (!warming) warming = (async () => {
     const art = await caches.open(ART);
-    const have = new Set((await art.keys()).map(r => r.url));
-    const todo = [...ART_URLS].filter(url => !have.has(url));
-    const next = async () => {
-      for (let url = todo.shift(); url; url = todo.shift()) {
-        try { const res = await fetch(url); if (res.ok) await art.put(url, res); } catch { return; } // offline again: stop
-      }
-    };
-    await Promise.all([next(), next(), next(), next()]);
+    for (let pass = 0; ; pass++) {
+      const have = new Set((await art.keys()).map(r => r.url));
+      const todo = [...ART_URLS].filter(url => !have.has(url));
+      if (!todo.length) return;
+      let offline = false;
+      const next = async () => {
+        for (let url = todo.shift(); url && !offline; url = todo.shift()) {
+          try {
+            const res = await fetch(pass ? new Request(url, { cache: 'reload' }) : url);
+            if (res.ok) await art.put(url, res);
+          } catch {
+            if (self.navigator && self.navigator.onLine === false) offline = true; // offline: stop, the next warm resumes
+          }
+        }
+      };
+      await Promise.all([next(), next(), next(), next()]);
+      if (offline || pass >= RETRY_DELAYS.length) return;
+      await sleep(RETRY_DELAYS[pass]);
+    }
   })().finally(() => { warming = null; });
   return warming;
 }

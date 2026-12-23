@@ -5,6 +5,7 @@
  */
 // @ts-ignore -- Node built-in test fixture; the browser app deliberately has no Node type dependency.
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { act as actDom } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -111,6 +112,46 @@ describe('service worker manifest (scripts/sw-precache.mjs)', () => {
     expect(sw.match(/skipWaiting\(\)/g)).toHaveLength(1);
     expect(sw).toMatch(/type === 'SKIP_WAITING'\) self\.skipWaiting\(\)/);
     expect(() => renderServiceWorker('no placeholder', m)).toThrow();
+  });
+});
+
+describe('the worker warms all the art even when the CDN is still cold (release smoke, v0.10.2–v0.10.4)', () => {
+  /** Runs the real generated worker in a sandbox with in-memory caches and a scripted network. */
+  function sandbox(art: string[], network: (url: string, attempt: number) => 'ok' | '404' | 'throw') {
+    const m = { version: 'abcdef012345', shell: ['index.html'], art };
+    const sw = renderServiceWorker(readFileSync('scripts/sw.template.js', 'utf8'), m);
+    const stores = new Map<string, Map<string, unknown>>();
+    const store = (name: string) => { if (!stores.has(name)) stores.set(name, new Map()); const c = stores.get(name)!;
+      return { keys: async () => [...c.keys()].map(url => ({ url })), put: async (url: string, res: unknown) => { c.set(typeof url === 'string' ? url : (url as { url: string }).url, res); }, addAll: async () => {}, delete: async () => true }; };
+    const tries = new Map<string, number>();
+    const listeners: Record<string, (e: unknown) => void> = {};
+    const self = { registration: { scope: 'https://x.test/da/' }, navigator: { onLine: true }, addEventListener: (t: string, f: (e: unknown) => void) => { listeners[t] = f; }, clients: { claim: async () => {} } };
+    const ctx = {
+      self, URL, Request: class { url: string; constructor(u: string) { this.url = u; } }, Response: { error: () => ({ ok: false }) },
+      caches: { open: async (n: string) => store(n), keys: async () => [...stores.keys()], match: async () => undefined, delete: async () => true },
+      fetch: async (req: string | { url: string }) => { const url = typeof req === 'string' ? req : req.url; const n = (tries.get(url) ?? 0) + 1; tries.set(url, n); const r = network(url, n);
+        if (r === 'throw') throw new TypeError('network'); return { ok: r === 'ok', status: r === 'ok' ? 200 : 404 }; },
+      setTimeout: (f: () => void) => { queueMicrotask(f); return 0; }, // retry delays elapse at once in the test
+    };
+    runInNewContext(sw, ctx);
+    const warm = () => new Promise<void>(resolve => { let p: Promise<unknown> | undefined; listeners.message({ data: { type: 'WARM_ART' }, waitUntil: (x: Promise<unknown>) => { p = x; } }); void p!.then(() => resolve()); });
+    return { warm, cached: () => stores.get('da-art-v1')?.size ?? 0, self, tries };
+  }
+  const art = Array.from({ length: 40 }, (_, i) => `assets/art-${i}.webp`);
+  it('retries files the CDN failed or 404ed on the first passes, and every lane keeps going after an error', async () => {
+    const box = sandbox(art, (url, n) => (n <= 2 && /art-(\d*[05])\.webp$/.test(url) ? (n === 1 ? 'throw' : '404') : 'ok'));
+    await box.warm();
+    expect(box.cached()).toBe(art.length);
+  });
+  it('stops cleanly when the device goes offline, and the next warm finishes the rest', async () => {
+    let offline = true;
+    const box = sandbox(art, url => (offline && /art-3\d\.webp$/.test(url) ? 'throw' : 'ok'));
+    box.self.navigator.onLine = false;
+    await box.warm();
+    expect(box.cached()).toBeLessThan(art.length);
+    offline = false; box.self.navigator.onLine = true;
+    await box.warm();
+    expect(box.cached()).toBe(art.length);
   });
 });
 

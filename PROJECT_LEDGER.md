@@ -2677,3 +2677,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261223-claude-v0104-live-001 — v0.10.4 verified live
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.4 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 17feb67 (bundle index-DkEQYBm-.js) after 430 s. Live phone smoke: 1 failed 47 passed 1 passed .
+
+<!-- change: 20261224-claude-v0105-001 -->
+### 20261224-claude-v0105-001 — version 0.10.5: the offline art warm survives a cold CDN
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v1.0 W8 fix, branch v1-int.
+- Root cause of the offline live-smoke failures after v0.10.2, v0.10.3 and v0.10.4 (first run fails, retry passes): scripts/sw.template.js warmArt() ended a download lane on the first network error and skipped non-OK responses without retrying, so right after a deploy (CDN drops and 404s new files for minutes) the warm stopped part-way and nothing restarted it. Real players opening the game just after a release could be left without some offline art.
+- Fix: a failed file waits for the next pass; up to 4 retry passes (2 s, 8 s, 20 s, 60 s) that skip the HTTP cache; only a device reporting offline stops the warm (the next WARM_ART resumes).
+- Test: tests/v1-platform.test.tsx runs the generated worker in a vm sandbox with a scripted cold CDN: 12/40 cached before the fix (RED), 40/40 after (GREEN); plus offline-stop-and-resume.
+- Evidence: [work log](worklogs/claude/20261224-claude-v0105-001.md); clean-copy release checks follow.
