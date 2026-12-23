@@ -23,7 +23,7 @@ export const SPECIAL_PAGE = 'special' as const;
 export const PAGE_IDS: readonly AlbumPageId[] = [...CLASS_IDS, SPECIAL_PAGE];
 export const PAGE_REWARD = { gems: 30, chest: 'rare' as const };
 export const SPECIAL_REWARD = { gems: 0, chest: 'legendary' as const };
-/** Duplicate copies per gem when shredding. */
+/** Duplicate copies per gem when shredding. v0.8 X-11: replays of cleared dungeons file new cards only. */
 export const SHRED_COPIES = 5;
 
 const slug = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -80,15 +80,19 @@ export function fileCard(c: CompanyState, cardId: string, n = 1): CompanyState {
   return { ...c, album: { ...c.album, [cardId]: copies(c, cardId) + n } };
 }
 
-/** Heroes that just went down: one card each, plus the lifetime "heroes downed" counters. */
-export function fileDowned(c: CompanyState, heroes: Pick<Hero, 'look' | 'classId'>[]): CompanyState {
+/**
+ * Heroes that just went down: one card each, plus the lifetime "heroes downed" counters. v0.8 exploit fix X-11: on a
+ * replay of an already-cleared dungeon (`replay`), a card is filed only if it is new; its duplicates don't pile up for
+ * shredding (the "heroes downed" counters and dailies still count every hero).
+ */
+export function fileDowned(c: CompanyState, heroes: Pick<Hero, 'look' | 'classId'>[], replay = false): CompanyState {
   if (!heroes.length) return c;
   const album = { ...c.album };
   const stats = { ...(c.stats ?? newStats()) };
   const byClass = { ...stats.heroesDownedByClass };
   for (const h of heroes) {
     const card = h.look || h.classId;
-    album[card] = (album[card] ?? 0) + 1;
+    if (!replay || !album[card]) album[card] = (album[card] ?? 0) + 1;
     byClass[h.classId] = (byClass[h.classId] ?? 0) + 1;
   }
   return { ...c, album, stats: { ...stats, heroesDowned: stats.heroesDowned + heroes.length, heroesDownedByClass: byClass } };

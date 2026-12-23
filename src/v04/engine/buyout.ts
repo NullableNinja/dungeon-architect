@@ -6,6 +6,7 @@ import { monsterRarity } from './recruit';
 import { RARITY_STAT_MULT } from './data07';
 import { divisionsAfterBuyout } from './divisions'; // v0.7b divisions
 import { autoStaff } from './staffing'; // v0.8 WP-10
+import { bestCleared, bestRank } from './milestones'; // v0.8 X-07
 
 /**
  * v0.7 Investor Buyout (design 2026-12-23 §5; Tommy approved the earlier unlock with the economy package, 2026-12-22).
@@ -52,6 +53,8 @@ export function investorBuyout(c: CompanyState, now = 0): CompanyState {
     tavern: fresh.tavern,
     counters: fresh.counters,
     shares: (c.shares ?? 0) + buyoutShares(c), buyouts,
+    // v0.8 X-07: the run's marks carry into the next one, so its milestone gems pay only for beating them.
+    milestones: { ...c.milestones, cleared: Math.max(bestCleared(c), c.milestones?.cleared ?? 0), rank: bestRank(c) },
     ...divisionsAfterBuyout(c), // v0.7b divisions: every division restarts; back to Headquarters
   };
   // v0.8 WP-10: the rest of the team takes the other posts too (strongest first), so no boss room opens empty.

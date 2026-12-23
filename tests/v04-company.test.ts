@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import {
-  buyAttribute, promote, buySoulLevel, hire, equip, unequip, levelItem, mergeItems, toggleLock, sellItem,
+  buyAttribute, promote, buySoulLevel, hire, equip, unequip, levelItem, mergeItems, toggleLock, sellItem, carriedLevel,
   xpToNext, grantItem, soulCap,
 } from '../src/v04/engine/actions';
 import { attributeCost } from '../src/v04/engine/economy';
@@ -104,14 +104,16 @@ describe('gear', () => {
     expect(r3.inventory[0]!.level).toBe(2);
   });
 
-  it('merges three of the same item and rarity into the next rarity, keeping the highest level', () => {
+  it('merges three of the same item and rarity into the next rarity, keeping the highest level re-priced at the new rarity', () => {
     let c: CompanyState = { ...rich(newCompany('merge')), rank: 3 };
     for (let i = 0; i < 3; i++) c = grantItem(c, 'placeholder_wooden_sword', 'rare');
     c = { ...c, inventory: c.inventory.map((it, i) => (i === 1 ? { ...it, level: 40 } : it)) };
     const [first] = c.inventory;
     c = mergeItems(c, first!.uid);
     expect(c.inventory).toHaveLength(1);
-    expect(c.inventory[0]).toMatchObject({ uid: first!.uid, rarity: 'epic', level: 40 });
+    // v0.8 X-09: rare L40's upgrade gold buys epic L36 (upgrades cost ×2.2/1.7 more at epic).
+    expect(c.inventory[0]).toMatchObject({ uid: first!.uid, rarity: 'epic', level: carriedLevel(40, 'rare', 'epic') });
+    expect(carriedLevel(40, 'rare', 'epic')).toBe(36);
   });
 
   it('never consumes copies another monster is wearing', () => {

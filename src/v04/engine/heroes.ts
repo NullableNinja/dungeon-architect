@@ -74,9 +74,13 @@ function rollRarity(rng: { nextFloat(): number }, n: number, champion: boolean):
 /**
  * The raiding party for raid `raid` (1-based) of dungeon n. Authored stories where they exist, otherwise a generated
  * who + why. Deterministic per seed. `replay` raids in a cleared dungeon are always generated.
+ * v0.8 exploit fix X-02: `gearSeed` (the attempt's own raid seed) rolls the gear and affixes the heroes carry and
+ * drop, so a raid slot keeps its party (composition, names, looks and stats) on every retry but never carries the
+ * same loot twice. It defaults to `seed`, which leaves every other caller exactly as before.
  */
-export function generateRaidParty(seed: string, n: number, raid: number, total: number, replay = false): { info: PartyInfo; heroes: Hero[]; pot: number } {
+export function generateRaidParty(seed: string, n: number, raid: number, total: number, replay = false, gearSeed = seed): { info: PartyInfo; heroes: Hero[]; pot: number } {
   const rng = createRng(seed, `v05-party:${n}:${raid}:${replay ? 'r' : 's'}`);
+  const gearRng = createRng(gearSeed, `v08-party-gear:${n}:${raid}:${replay ? 'r' : 's'}`);
   const pick = <T,>(list: readonly T[]): T => list[Math.floor(rng.nextFloat() * list.length)]!;
   const story = replay ? null : storyFor(n, raid, total);
   const champion = !replay && raid === total;
@@ -119,18 +123,21 @@ export function generateRaidParty(seed: string, n: number, raid: number, total: 
     for (const key of SCALED) stats[key] *= key === 'atk' || key === 'mag' ? hitScale : hpScale;
     stats.spd *= Math.min(2, 1 + 0.04 * (n - 1));
     applyPersonality(stats, personality?.statEffect);
-    const gear: HeroItem[] = [];
     // Every adventurer carries gear (Soda Dungeon rule): one piece, champions two. It drops the moment they go down.
     const items = champion ? 2 : 1;
     const pool = dropPool(n);
-    for (let k = 0; k < items; k++) {
-      const def = gearDef(pickWeighted(rng, pool));
-      const rarity = rollRarity(rng, n, champion), level = Math.max(1, Math.round(heroLevel(n, raid) / 2));
+    const rollGear = (from: { nextFloat(): number }, affixSeed: string): HeroItem[] => Array.from({ length: items }, (_, k) => {
+      const def = gearDef(pickWeighted(from, pool));
+      const rarity = rollRarity(from, n, champion), level = Math.max(1, Math.round(heroLevel(n, raid) / 2));
       // Affixes use their own stream so the v0.5 party rolls (and the tuned difficulty) are unchanged.
-      const affix = rollAffix(`${seed}:${n}:${raid}:${replay ? 'r' : 's'}:${i}:${k}`, rarity, level);
-      gear.push({ defId: def.id, rarity, level, ...(affix ? { affix } : {}) });
-    }
-    for (const item of gear) for (const [stat, value] of Object.entries(gearStats(gearDef(item.defId).statProfile, item.rarity, item.level))) {
+      const affix = rollAffix(`${affixSeed}:${n}:${raid}:${replay ? 'r' : 's'}:${i}:${k}`, rarity, level);
+      return { defId: def.id, rarity, level, ...(affix ? { affix } : {}) };
+    });
+    // v0.8 X-02: the slot's own roll sets the hero's stats (so a retry faces the same party, at the tuned difficulty);
+    // what the hero actually carries, and drops, is rolled for this attempt.
+    const slotGear = rollGear(rng, seed);
+    const gear = gearSeed === seed ? slotGear : rollGear(gearRng, gearSeed);
+    for (const item of slotGear) for (const [stat, value] of Object.entries(gearStats(gearDef(item.defId).statProfile, item.rarity, item.level))) {
       if (stat in stats) stats[stat as keyof Stats] += value ?? 0;
     }
     for (const key of Object.keys(stats) as (keyof Stats)[]) stats[key] = Math.round(stats[key] * 10) / 10;

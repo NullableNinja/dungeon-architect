@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { newCompany, type CompanyState } from '../engine/company';
 import { newPlayerCompany } from '../engine/newPlayer'; // v0.8 WP-03
 import { stampInterim } from '../engine/firstSession'; // v0.8 WP-03
+import { withStaffBanking } from '../engine/staffing'; // v0.8 X-04
 import { CONTENT, rankTitle } from '../engine/content';
 import { UNLOCKS } from '../engine/data';
 import { abbreviate } from '../engine/format';
@@ -115,7 +116,8 @@ export function V04App() {
   const act: Act = useCallback((fn, sfx) => {
     setState(current => {
       try {
-        const next = stampInterim(fn(current.company), Date.now()); // v0.8 WP-03: the Interim Supervisor clocks in
+        const now = Date.now();
+        const next = stampInterim(withStaffBanking(current.company, fn, now), now); // v0.8 WP-03: the Interim Supervisor clocks in; v0.8 X-04: station changes bank first
         if (next.rank > current.company.rank) window.setTimeout(() => setCeremony(next.rank), 0);
         const grown = next.monsters.filter(m => (current.company.monsters.find(x => x.uid === m.uid)?.level ?? m.level) < m.level);
         const levelled = grown.length > 0;

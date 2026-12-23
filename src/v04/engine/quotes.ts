@@ -8,7 +8,7 @@ import { RAID, TRAP_BASE, ticketGold, trapDamagePct } from './data05';
 import { dungeonOf, tempsAt } from './dungeon';
 import { DIRECTOR_AURA, hasAura } from './directors';
 import { talentBonus } from './talents';
-import { dungeonCareerSum, trapBonusPct } from './careers';
+import { dungeonCareerPct, trapBonusPct } from './careers';
 import { goldFind, type RaidState } from './raid';
 import { monsterStats } from './stats';
 import { CLASS_RESIST, SKILLS, STATUS, SKILL_MAX_LEVEL, skillLevelMult, type Element } from './skills';
@@ -77,7 +77,7 @@ export function landingQuote(c: CompanyState, r: RaidState, tile: number): strin
       return `heroes +${RAID.campfireHealPct}% HP${down && RAID.campfireRevivePct > 0 ? `, revives 1 at ${RAID.campfireRevivePct}%` : ''}`;
     }
     case 'vault': {
-      const grab = Math.round(r.pot * RAID.vaultGrabPct / 100 * (1 - Math.min(90, dungeonCareerSum(c, d, 'vault_guard')) / 100));
+      const grab = Math.round(r.pot * RAID.vaultGrabPct / 100 * (1 - dungeonCareerPct(c, d, 'vault_guard') / 100));
       return `−${grab} gold into their sack${RAID.vaultHealPct > 0 ? `, +${RAID.vaultHealPct}% HP` : ''}`;
     }
     case 'shrine': return `heroes +${RAID.shrineBuffPct}% to a stat`;
@@ -96,7 +96,7 @@ export function memoQuote(c: CompanyState, r: RaidState, effect: MemoEffect, val
   const d = dungeonOf(c, r.dungeon);
   switch (effect) {
     case 'gold_gain': {
-      const g = Math.round(r.pot * value / 100 * (1 + dungeonCareerSum(c, d, 'memo_pct') / 100));
+      const g = Math.round(r.pot * value / 100 * (1 + dungeonCareerPct(c, d, 'memo_pct') / 100));
       return { text: `+${g} gold (${value}% of the ${r.pot} gold pot)`, tone: 'good' };
     }
     case 'gold_loss': {

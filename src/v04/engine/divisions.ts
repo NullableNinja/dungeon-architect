@@ -140,7 +140,7 @@ export const parcelsFor = (n: number, replay: boolean) => (replay ? PARCELS.repl
  * the division's difficulty. A raid slot that has not been won yet always brings the same party, as in HQ.
  */
 export function divisionParty(c: CompanyState, division: BranchId, n: number, raidNo: number, total: number, replay: boolean, raidSeed: string) {
-  return generateRaidParty(replay ? raidSeed : `${c.seed}:${division}:d${n}`, difficultyOf(division, n), raidNo, total, true);
+  return generateRaidParty(replay ? raidSeed : `${c.seed}:${division}:d${n}`, difficultyOf(division, n), raidNo, total, true, raidSeed); // v0.8 X-02: gear by attempt
 }
 /** Per-raid division state for a new raid in the active division (nothing for Headquarters). */
 export function divisionRaidFields(division: DivisionId, n: number, replay: boolean): Partial<RaidState> {
@@ -168,7 +168,7 @@ export function divisionLanding(r: RaidState, kind: DivisionTileId): { raid: Rai
       if (parcels <= 0) return { raid: r, text: 'Dead Letter Office. The party has no parcels left to lose.' };
       const stolen = (r.parcelsStolen ?? 0) + 1;
       return { raid: { ...r, parcels: parcels - 1, parcelsStolen: stolen },
-        text: `Dead Letter Office! Your crew marks a parcel undeliverable and keeps it (${stolen} stolen, ${stolen * PARCELS.gemsEach} gem${stolen * PARCELS.gemsEach === 1 ? '' : 's'} at the end of the raid).` };
+        text: `Dead Letter Office! Your crew marks a parcel undeliverable and keeps it (${stolen} stolen, ${stolen * PARCELS.gemsEach} gem${stolen * PARCELS.gemsEach === 1 ? '' : 's'} at raid end once your crew fights them).` };
     }
     case 'grill': {
       const heroes = r.heroes.map((h): Hero => {
@@ -180,8 +180,12 @@ export function divisionLanding(r: RaidState, kind: DivisionTileId): { raid: Rai
     }
   }
 }
-/** Gems the stolen parcels pay when the raid ends, whatever its outcome. */
-export const parcelGems = (r: Pick<RaidState, 'parcelsStolen'>) => Math.max(0, Math.floor(r.parcelsStolen ?? 0)) * PARCELS.gemsEach;
+/**
+ * Gems the stolen parcels pay when the raid ends. v0.8 exploit fix X-01: only once your crew has fought the party, and
+ * never on a Leave (a lone Heart guard herding parties past Dead Letter Offices and leaving pays nothing).
+ */
+export const parcelGems = (r: Pick<RaidState, 'parcelsStolen'> & Partial<Pick<RaidState, 'fought'>>, abandoned = false) =>
+  abandoned || !(r.fought?.length) ? 0 : Math.max(0, Math.floor(r.parcelsStolen ?? 0)) * PARCELS.gemsEach;
 
 // ---------- buyout ----------
 /** Investor Buyout: every division track restarts (opened again from dungeon 1 on the next visit) and the company returns to HQ. */
@@ -221,6 +225,7 @@ export function repairDivisions(c: CompanyState): CompanyState {
         for (const gate of BOSS_GATES) fixed.bosses[gate] = keep(d.bosses?.[gate]).slice(0, capacity(fixed, { kind: 'boss', gate }, slotsFor));
         d.tiles.forEach((t, i) => { if (t.kind === 'minion_room') fixed.rooms[String(i)] = keep(d.rooms?.[String(i)]).slice(0, capacity(fixed, { kind: 'room', tile: i }, slotsFor)); });
         if (fixed.itemDust !== undefined && !(Number.isFinite(fixed.itemDust) && fixed.itemDust >= 0)) fixed.itemDust = 0;
+        if (fixed.clockDebtMs !== undefined && !(Number.isFinite(fixed.clockDebtMs) && fixed.clockDebtMs > 0)) delete fixed.clockDebtMs; // v0.8 X-08
         if (typeof director === 'string' && joined.has(director) && !chairs.has(director)) { chairs.add(director); fixed.director = director; }
         return fixed;
       });

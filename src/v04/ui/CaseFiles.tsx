@@ -48,7 +48,7 @@ export function CaseFilesBinder({ company, act, initialPage }: { company: Compan
     </section>
     {special ? <SpecialGrid company={company} /> : <ClassGrid company={company} page={page as ClassId} />}
     <div className="v7-shred">
-      <span className="v7-dim">{dupes} duplicate cop{dupes === 1 ? 'y' : 'ies'} · every {SHRED_COPIES} shred into 1 <Gem /></span>
+      <span className="v7-dim">{dupes} duplicate cop{dupes === 1 ? 'y' : 'ies'} · every {SHRED_COPIES} shred into 1 <Gem /> · replays file new cards only</span>
       <button type="button" className="v7-btn ghost" disabled={gems < 1} onClick={() => act(shredDuplicates, 'coin')}>Shred duplicates{gems > 0 ? <> +{gems} <Gem /></> : null}</button>
     </div>
   </div>;

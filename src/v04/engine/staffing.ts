@@ -94,3 +94,32 @@ export function autoContinuePrep(c: CompanyState, n: number): CompanyState {
   if (stationedIn(d).length > 0 && emptyDesks(d, next) > 0) next = hireTemps(next, n);
   return next;
 }
+
+// v0.8 exploit fix X-04 (ruling A-07, first option): a supervised dungeon's pending income is banked automatically
+// whenever a station change touches it, so each period is paid at the staffing it really had. Rotating one crew
+// through every supervised dungeon at Collect time then pays what honest staffing pays. The period is paid at the
+// staff before the change, and its supervisor XP goes to them, so a per-dungeon XP cap in claimIncome applies as usual.
+const staffOf = (c: CompanyState, d: DungeonState) => stationedIn(d).filter(uid => c.monsters.some(m => m.uid === uid));
+const sameStaff = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
+/** Supervised dungeons whose stationed staff differs between `before` and `after` (same division only). */
+export function staffTouched(before: CompanyState, after: CompanyState): number[] {
+  if ((before.division ?? 'hq') !== (after.division ?? 'hq')) return [];
+  return before.dungeons.filter(d => {
+    if (!d.manager) return false;
+    const a = after.dungeons.find(x => x.n === d.n);
+    return !!a?.manager && !sameStaff(staffOf(before, d), staffOf(after, a));
+  }).map(d => d.n);
+}
+/**
+ * Apply `fn` to `c` (once); for every supervised dungeon whose staff it changed, bank the period up to `now` at the
+ * staffing before the change. The UI runs every action through this.
+ */
+export function withStaffBanking(c: CompanyState, fn: (c: CompanyState) => CompanyState, now: number): CompanyState {
+  let after = fn(c);
+  if (!Number.isFinite(now)) return after;
+  for (const n of staffTouched(c, after)) {
+    const worked = staffOf(c, dungeonOf(c, n));
+    after = claimIncome(after, n, now, addXp, { count: worked.length, uids: worked.filter(uid => after.monsters.some(m => m.uid === uid)) });
+  }
+  return after;
+}

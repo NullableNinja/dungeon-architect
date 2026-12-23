@@ -163,7 +163,7 @@ describe('v0.7b Expansion Divisions: tiles', () => {
     expect(skipped.log.at(-1)).toMatchObject({ kind: 'sorting', roll: null });
     expect(rollDie({ ...c, raid: skipped }).raid!.log.at(-1)!.roll).not.toBeNull();
   });
-  it('dead letter: the crew steals a parcel; each stolen parcel pays gems when the raid ends, win or lose', () => {
+  it('dead letter: the crew steals a parcel; stolen parcels pay gems at raid end once the crew has fought (v0.8 X-01: not on a Leave)', () => {
     let c = startRaid(openDivision('postal'), 1);
     const before = c.raid!.parcels!;
     c = rollDie(aimAt(c, corridorish(c.dungeons[0]!), 'dead_letter'));
@@ -172,12 +172,18 @@ describe('v0.7b Expansion Divisions: tiles', () => {
     const empty = divisionLanding({ ...c.raid!, parcels: 0 }, 'dead_letter').raid;
     expect(empty.parcelsStolen).toBe(1);
     const gems = c.gems;
-    const lost = abandonRaid(c);
+    const left = abandonRaid(c);
+    expect(left.gems - gems).toBe(0);
+    expect(left.lastOutcome!.parcelGems).toBeUndefined();
+    const fought = { ...c, raid: { ...c.raid!, fought: [c.monsters[0]!.uid] } };
+    expect(abandonRaid(fought).gems - gems, 'a Leave pays no parcels even after a fight').toBe(0);
+    const lost = finishRaid(fought, false);
     expect(lost.gems - gems).toBe(PARCELS.gemsEach);
     expect(lost.lastOutcome!.parcelGems).toBe(PARCELS.gemsEach);
     expect(lost.lastOutcome!.gems).toBe(PARCELS.gemsEach);
-    const twice = finishRaid({ ...c, raid: { ...c.raid!, parcelsStolen: 3 } }, true);
+    const twice = finishRaid({ ...fought, raid: { ...fought.raid!, parcelsStolen: 3 } }, true);
     expect(twice.lastOutcome!.parcelGems).toBe(3 * PARCELS.gemsEach);
+    expect(finishRaid({ ...c, raid: { ...c.raid!, parcelsStolen: 3 } }, true).lastOutcome!.parcelGems, 'no fight, no parcels').toBeUndefined();
   });
   it('walk-in: the party is frozen and skips its next turn', () => {
     let c = startRaid(openDivision('kitchen'), 1);

@@ -7,7 +7,7 @@ import { CHORD_LENGTH, boardLayout, type BoardLayout } from './board';
 import type { CompanyState } from './company';
 import { talentBonus } from './talents';
 import { bump } from './lifetime';
-import { dungeonCareerSum } from './careers';
+import { dungeonCareerPct } from './careers';
 import { FIRST_SESSION, firstRaidPending, interimMult, interimWaiting, isInterim } from './firstSession'; // v0.8 WP-03
 
 /** One tile of a dungeon board. Rooms and traps have levels that persist between raids. */
@@ -28,6 +28,11 @@ export interface DungeonState {
   incomeDust?: IncomeDust;
   /** When passive income was last claimed (ms since epoch). */
   lastClaim: number;
+  /**
+   * v0.8 exploit fix X-08: time the device clock was wound back past `lastClaim` (ms) and not yet lived through again.
+   * Hours already paid for once; future accrual pays this off first. Absent = none.
+   */
+  clockDebtMs?: number;
   /** Shortcut-corridor length of the floor plan (v0.5 branching boards); absent on older ring-only boards. */
   chords?: number;
   /** v0.7 Director's Chair: the id (theme) of the Director seated here. */
@@ -193,7 +198,7 @@ export function tileUpgradeCost(c: CompanyState, n: number, index: number): numb
   const d = dungeonOf(c, n), tile = d.tiles[index];
   if (!tile || (tile.kind !== 'minion_room' && tile.kind !== 'trap')) return Infinity;
   const base = upgradeCost(tile.kind, tile.level, n);
-  const off = Math.min(50, dungeonCareerSum(c, d, 'room_cost_pct'));
+  const off = dungeonCareerPct(c, d, 'room_cost_pct');
   return Math.round(base * (1 - off / 100) * talentBonus(c).buildCostMult); // careers + Strategy Board
 }
 export const trapCount = (d: DungeonState) => d.tiles.filter(t => t.kind === 'trap').length;
@@ -242,11 +247,27 @@ export function levelUpManager(c: CompanyState, n: number): CompanyState {
   if (!Number.isFinite(cost) || c.gold < cost) fail(`Not enough gold (${cost} needed).`);
   return replaceDungeon({ ...c, gold: c.gold - cost }, { ...d, manager: { ...d.manager!, level: d.manager!.level + 1 } });
 }
+/**
+ * v0.8 exploit fix X-08: real time since the last claim that has not been paid before. A clock wound back past
+ * `lastClaim` leaves a debt (`clockDebtMs`); time lived after that pays the debt off before it counts as new income,
+ * so flipping the clock forward and back pays one offline cap, not one per flip.
+ */
+export function unpaidMs(d: Pick<DungeonState, 'lastClaim' | 'clockDebtMs'>, now: number): number {
+  return Math.max(0, now - d.lastClaim - Math.max(0, d.clockDebtMs ?? 0));
+}
+/** The clock debt a claim at `now` leaves on the dungeon: what elapsed time didn't pay off, plus any new rewind. */
+export function debtAfterClaim(d: Pick<DungeonState, 'lastClaim' | 'clockDebtMs'>, now: number): number {
+  const debt = Math.max(0, d.clockDebtMs ?? 0);
+  const stamp = Math.max(now, 0);
+  return stamp < d.lastClaim ? debt + (d.lastClaim - stamp) : Math.max(0, debt - (stamp - d.lastClaim));
+}
+/** v0.8 exploit fix X-04: the staff who worked the period being paid, when a station change banks it after the fact. */
+export interface WorkedStaff { count: number; uids: string[] }
 /** What a managed dungeon has earned since the last claim, capped; clock skew (now before lastClaim) earns nothing. */
-export function pendingIncome(c: CompanyState, d: DungeonState, now: number): Income {
+export function pendingIncome(c: CompanyState, d: DungeonState, now: number, worked?: WorkedStaff): Income {
   if (!d.manager || !Number.isFinite(now) || interimWaiting(d)) return { hours: 0, gold: 0, souls: 0, xp: 0, gems: 0, gemDust: 0, items: 0, itemDust: 0 }; // v0.8 WP-03: an unstamped interim earns nothing yet
-  const hours = Math.min(offlineCapHours(c.rank), Math.max(0, (now - d.lastClaim) / 3_600_000));
-  const staffNow = stationedIn(d).filter(uid => c.monsters.some(m => m.uid === uid)).length;
+  const hours = Math.min(offlineCapHours(c.rank), unpaidMs(d, now) / 3_600_000); // v0.8 X-08: clock debt first
+  const staffNow = worked?.count ?? stationedIn(d).filter(uid => c.monsters.some(m => m.uid === uid)).length;
   const staff = Math.min(staffNow, d.staffAtClaim ?? staffNow); // A-07
   const level = d.manager.level ?? 1;
   // v0.8 WP-03: the Interim Supervisor earns 25% of the gold and souls, and no gems, gear or XP.
@@ -266,19 +287,27 @@ export function pendingIncome(c: CompanyState, d: DungeonState, now: number): In
     itemDust: interim ? 0 : gearPerManagerHour(level) * hours,
   };
 }
-/** Bank a managed dungeon's earnings; XP goes to the monsters stationed there. */
-export function claimIncome(c: CompanyState, n: number, now: number, addXp: (c: CompanyState, uids: string[], xp: number) => CompanyState): CompanyState {
+/**
+ * Bank a managed dungeon's earnings; XP goes to the monsters stationed there. v0.8 X-04: `worked` pays the period at
+ * the staffing it had before a station change that has already been applied (XP to those monsters).
+ */
+export function claimIncome(c: CompanyState, n: number, now: number, addXp: (c: CompanyState, uids: string[], xp: number) => CompanyState, worked?: WorkedStaff): CompanyState {
   const d = dungeonOf(c, n);
-  const income = pendingIncome(c, d, now);
+  const income = pendingIncome(c, d, now, worked);
   const itemTotal = (d.itemDust ?? 0) + income.itemDust;
   const staffNow = stationedIn(d).filter(uid => c.monsters.some(m => m.uid === uid)).length;
   const claims = (d.claims ?? 0) + 1;
-  const stamped0 = replaceDungeon(c, { ...d, lastClaim: Number.isFinite(now) ? Math.max(now, 0) : d.lastClaim, staffAtClaim: staffNow, claims, itemDust: Math.max(0, itemTotal - income.items), ...(income.dust ? { incomeDust: income.dust } : {}) });
-  if (!income.hours) return replaceDungeon(c, { ...d, lastClaim: Number.isFinite(now) ? Math.max(now, 0) : d.lastClaim, staffAtClaim: staffNow });
+  // v0.8 exploit fix X-08: the backward re-stamp stays (a corrected fast clock keeps working), but the rewound time is
+  // recorded as a debt that later accrual pays off first.
+  const { clockDebtMs: _debt, ...rest } = d;
+  const debt = Number.isFinite(now) ? debtAfterClaim(d, now) : (d.clockDebtMs ?? 0);
+  const base: DungeonState = { ...rest, ...(debt > 0 ? { clockDebtMs: debt } : {}) };
+  const stamped0 = replaceDungeon(c, { ...base, lastClaim: Number.isFinite(now) ? Math.max(now, 0) : d.lastClaim, staffAtClaim: staffNow, claims, itemDust: Math.max(0, itemTotal - income.items), ...(income.dust ? { incomeDust: income.dust } : {}) });
+  if (!income.hours) return replaceDungeon(c, { ...base, lastClaim: Number.isFinite(now) ? Math.max(now, 0) : d.lastClaim, staffAtClaim: staffNow });
   const stamped = grantManagerGear(stamped0, n, income.items, `c${claims}`);
   const dust = (c.gemDust ?? 0) + income.gemDust;
   const gems = Math.floor(dust + 1e-9);
-  return addXp({ ...bump(stamped, 'collects'), gold: stamped.gold + Math.round(income.gold * shareMult(c)), souls: stamped.souls + income.souls, gems: (c.gems ?? 0) + gems, gemDust: Math.max(0, dust - gems) }, stationedIn(d), income.xp);
+  return addXp({ ...bump(stamped, 'collects'), gold: stamped.gold + Math.round(income.gold * shareMult(c)), souls: stamped.souls + income.souls, gems: (c.gems ?? 0) + gems, gemDust: Math.max(0, dust - gems) }, worked?.uids ?? stationedIn(d), income.xp);
 }
 
 /** Put a new hire at the first open post of the newest dungeon (boss rooms first, then minion rooms). */
