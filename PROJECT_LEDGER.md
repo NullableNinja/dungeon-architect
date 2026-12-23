@@ -1973,3 +1973,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Wrote doc 39, the exact deliverable spec for queue item 9 (art-source/theme-library: paper surfaces, basalt desk, singed edges, horned wax seals, Infernal Board stationery, themed tapes, embers; manifest schema and validator rules). Opened item 8 (C5 share card for layout codes), since Remodel ships in v0.9. v0.8.0 published.
 - Evidence: Docs only; ledger guard. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-008.md).
 - Next: Tommy pastes the ChatGPT kickoff prompt.
+
+<!-- change: 20261223-claude-chatgpt-kickoff-001 -->
+### 20261223-claude-chatgpt-kickoff-001 — docs: ChatGPT kickoff prompt
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- A paste-ready prompt that brings ChatGPT up to speed: the repo and base branch, the game in a paragraph, what to read, the current work order (item 9 theme art, item 4 batch 4, item 8 share card, then item 5), and the delivery rules (codex/<topic> branches, file ownership, ledger and work log, validators, no text in art, PR handoff).
+- Evidence: Docs only. [Work log](worklogs/claude/20261223-claude-chatgpt-kickoff-001.md).
+- Next: Tommy pastes it into ChatGPT.
