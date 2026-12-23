@@ -2673,6 +2673,24 @@ Each commit must include at least one new change marker. Include date/time with 
 - v0.10.4 = v0.10.3 + the polish pack (17c1b5a). Lead calls on its two questions (docs/43 decisions): the Dungeons header folds up to 900 px tall (DESK_FOLD_QUERY 760 → 900; on the 20 h save at 390×844 the board top sat 37 px above the bar), and the shift report waits instead of pausing Auto-continue.
 - Evidence: the polish, a11y, navigation and guidance suites pass (97) after the fold change; the clean-copy release checks follow. [Work log](worklogs/claude/20261224-claude-v0104-001.md).
 
+<!-- change: 20261223-claude-v0104-live-001 -->
+### 20261223-claude-v0104-live-001 — v0.10.4 verified live
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.4 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 17feb67 (bundle index-DkEQYBm-.js) after 430 s. Live phone smoke: 1 failed 47 passed 1 passed .
+
+<!-- change: 20261224-claude-v0105-001 -->
+### 20261224-claude-v0105-001 — version 0.10.5: the offline art warm survives a cold CDN
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v1.0 W8 fix, branch v1-int.
+- Root cause of the offline live-smoke failures after v0.10.2, v0.10.3 and v0.10.4 (first run fails, retry passes): scripts/sw.template.js warmArt() ended a download lane on the first network error and skipped non-OK responses without retrying, so right after a deploy (CDN drops and 404s new files for minutes) the warm stopped part-way and nothing restarted it. Real players opening the game just after a release could be left without some offline art.
+- Fix: a failed file waits for the next pass; up to 4 retry passes (2 s, 8 s, 20 s, 60 s) that skip the HTTP cache; only a device reporting offline stops the warm (the next WARM_ART resumes).
+- Test: tests/v1-platform.test.tsx runs the generated worker in a vm sandbox with a scripted cold CDN: 12/40 cached before the fix (RED), 40/40 after (GREEN); plus offline-stop-and-resume.
+- Evidence: [work log](worklogs/claude/20261224-claude-v0105-001.md); clean-copy release checks follow.
+
+<!-- change: 20261224-claude-v0105-002 -->
+### 20261224-claude-v0105-002 — v0.10.5 test typechecks (no node:vm)
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.10.5, branch v1-int.
+- The first v0.10.5 release run stopped at the build's tsc step (nothing published): the new worker test imported node:vm, which this project's types do not declare, and called a possibly-undefined listener. The sandbox is now a Function wrapper whose parameters are the worker's globals; tsc clean. Re-verified against the v0.10.4 template: 12/40 cached (fails); fixed template: 40/40 (passes).
+
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
@@ -2764,3 +2782,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source e26ad971a639eed459af56a86d1195a7c1e2a5e2 (tree a1206d9168785fc3d610c74a9c82c3a72ecf406b) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1604 tests (53 skipped), phone smoke 48/48. Previous deployment a2b4ded.
 - Milestone: v0.10.4: polish — a shift report of your last session, Since you left headlines, a Tips & memos archive with Show me again, a New departments tray, a folded Dungeons header so the board stays in view, rarity letters on gear, Remodel footer fixed
 - Evidence: [work log](worklogs/claude/20261223-claude-v0104-publish-001.md); live verification follows.
+
+<!-- change: 20261223-claude-v0105-publish-001 -->
+### 20261223-claude-v0105-publish-001 — Publish v0.10.5 to GitHub Pages
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.5 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source c6660cb819d0a94b9f86a7fab146358f91deb507 (tree e92260bf391193a421e8d196605916d62dc1a33a) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1606 tests (53 skipped), phone smoke 48/48. Previous deployment 17feb67.
+- Milestone: v0.10.5: the offline worker finishes downloading the game's art even when GitHub's servers are still warming up after a release (it used to stop part-way)
+- Evidence: [work log](worklogs/claude/20261223-claude-v0105-publish-001.md); live verification follows.

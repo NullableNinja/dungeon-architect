@@ -1,12 +1,12 @@
 {
-  "version": "0.10.4",
-  "milestone": "v0.10.4: polish — a shift report of your last session, Since you left headlines, a Tips & memos archive with Show me again, a New departments tray, a folded Dungeons header so the board stays in view, rarity letters on gear, Remodel footer fixed",
+  "version": "0.10.5",
+  "milestone": "v0.10.5: the offline worker finishes downloading the game's art even when GitHub's servers are still warming up after a release (it used to stop part-way)",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "e26ad971a639eed459af56a86d1195a7c1e2a5e2",
-  "sourceTree": "a1206d9168785fc3d610c74a9c82c3a72ecf406b",
-  "automatedTests": { "passed": 1604, "total": 1604, "skipped": 53, "phoneSmoke": "48/48" },
+  "sourceCommit": "c6660cb819d0a94b9f86a7fab146358f91deb507",
+  "sourceTree": "e92260bf391193a421e8d196605916d62dc1a33a",
+  "automatedTests": { "passed": 1606, "total": 1606, "skipped": 53, "phoneSmoke": "48/48" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "a2b4ded"
+  "previousDeployment": "17feb67"
 }
