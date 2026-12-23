@@ -3,7 +3,7 @@ import type { CompanyState } from '../engine/company';
 import { CONTENT } from '../engine/content';
 import { CONTENT05, skillText, themeText, tileText, trapText } from '../engine/content05';
 import { dungeonOf, gatesFor, layoutOf } from '../engine/dungeon';
-import { BOARD_ASPECT, reachableTiles } from '../engine/board';
+import { BOARD_ASPECT, reachableTiles, walk } from '../engine/board';
 import { partiesToClear, roomSlots } from '../engine/data05';
 import { abbreviate } from '../engine/format';
 import { abandonRaid, chooseBuild, chooseMemo, choosePath, heroesAlive, isSkillOffer, offerSkill, pickOffer, resolveRaidBattle, rollDie, type BuildOption, type RaidState } from '../engine/raid';
@@ -188,9 +188,13 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
       {forkOptions.length > 0 && <div className="v5-fork-bar" role="group" aria-label="Choose a corridor">
         <small>The corridor forks — herd them:</small>
         {forkOptions.map(o => {
-          const tile = d.tiles[o]!;
           const shortcut = layout.chords.some(ch => ch.nodes[0] === o);
-          return <button key={o} type="button" className="v4-secondary" onClick={() => goTo(o)}>{shortcut ? 'Shortcut' : 'Outer corridor'} <small>→ {tile.kind === 'trap' ? trapText(tile.trap ?? 'spikes').name : tileText(tile.kind).name}</small></button>;
+          // Show where the party actually LANDS with the rest of this roll (critic review: the first tile misled).
+          const route = r.fork ? walk(layout, r.fork.at, r.fork.steps, o) : null;
+          const end = route?.path[route.path.length - 1] ?? o;
+          const tile = d.tiles[end]!;
+          const name = tile.kind === 'trap' ? trapText(tile.trap ?? 'spikes').name : tileText(tile.kind).name;
+          return <button key={o} type="button" className="v4-secondary" onClick={() => goTo(o)}>{shortcut ? 'Shortcut' : 'Outer corridor'} <small>{route?.stop ? `→ ${name}, then another fork` : `lands on ${name}`}</small></button>;
         })}
       </div>}
     </div>

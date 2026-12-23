@@ -1,3 +1,4 @@
+import type { DungeonState } from './dungeon';
 import { talentBonus } from './talents';
 import { createRng } from '../../engine/rng';
 import { MONSTERS, monsterTier } from './data';
@@ -132,9 +133,18 @@ export function promoteMonster(c: CompanyState, keepUid: string, donorUids: read
   const preview = promotePreview(c, keepUid, donorUids, opts);
   if (c.gold < preview.fee) fail(`The promotion paperwork costs ${preview.fee} gold.`);
   const gone = preview.donors.map(d => d.uid);
+  // Critic review: a promotion must not silently empty a post. If the kept employee has no post of its own, it steps
+  // into the post of the first donor that had one (same type, now stronger).
+  const posted = (uid: string) => c.dungeons.some(d => Object.values(d.rooms).some(r => r.includes(uid)) || Object.values(d.bosses).some(b => b.includes(uid)));
+  const heir = posted(keepUid) ? null : gone.find(posted) ?? null;
+  const inherit = (d: DungeonState): DungeonState => heir === null ? d : {
+    ...d,
+    rooms: Object.fromEntries(Object.entries(d.rooms).map(([k, v]) => [k, v.map(u => (u === heir ? keepUid : u))])),
+    bosses: { mini: d.bosses.mini.map(u => (u === heir ? keepUid : u)), mid: d.bosses.mid.map(u => (u === heir ? keepUid : u)), final: d.bosses.final.map(u => (u === heir ? keepUid : u)) },
+  };
   return {
     ...c, gold: c.gold - preview.fee,
-    dungeons: c.dungeons.map(d => withoutMonsters(d, gone)),
+    dungeons: c.dungeons.map(d => withoutMonsters(inherit(d), gone)),
     // Mechanics audit A-19: donors also leave any post in a parked division's track (as station() does).
     ...(c.divisions ? { divisions: Object.fromEntries(Object.entries(c.divisions).map(([id, list]) => [id, list?.map(d => withoutMonsters(d, gone))])) } : {}),
     monsters: c.monsters.filter(m => !gone.includes(m.uid)).map(m => (m.uid === keepUid ? preview.result : m)),

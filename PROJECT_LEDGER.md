@@ -1124,3 +1124,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Lead-dev rulings on the mechanics audit (Tommy delegated product calls while away): A-05 the exit toll is owed only once the crew has fought the party (no turn-0 Leave farm); A-06 Leave forfeits consolation gold; A-07 supervisor income counts the lower of staff at the last Collect and now; A-08 supervisor gear is seeded by a per-dungeon claim counter; A-18 an item out for audit cannot be sold, salvaged, merged, bulk-cleared or stolen. A-20 (buyout re-earns first-clear and promotion gems; Case Files stay) kept as intended prestige reward. Save repairs the new fields.
 - Evidence: tests/v07-exploit-rulings.test.ts 4/4 RED→GREEN; full suite 58 files / 703 tests (--maxWorkers=2); tsc clean. [Work log](worklogs/claude/20261222-claude-exploit-rulings-001.md).
 - Next: Economy package; v0.7 review and publish.
+
+<!-- change: 20261223-claude-critic-fixes-001 -->
+### 20261223-claude-critic-fixes-001 — fix: fork buttons show where the party lands; promotion keeps the post filled; Director picker floats on Home
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- From the strategy critic's review: fork buttons named the first tile of each branch, so 'Outer → Campfire' could land on the player's own trap; they now show the landing tile for the rest of the roll (or 'then another fork'). Promoting by merge no longer silently empties a boss room: when the kept employee has no post, it takes over the first donor's post. The Director picker on Home floats as a dropdown instead of breaking the layout.
+- Evidence: Full suite green (--maxWorkers=2); new roster test; tsc clean. [Work log](worklogs/claude/20261223-claude-critic-fixes-001.md).
+- Next: Designer brief once both critics report.

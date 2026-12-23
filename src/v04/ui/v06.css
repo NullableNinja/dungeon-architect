@@ -382,3 +382,7 @@ h3, h4, .v4-section-title { text-shadow: 1px 1px 0 #000; }
 .v5-levelups > :nth-child(n + 3) { display: none; }
 /* Art audit 4.6.4: the Daily Briefing list uses the full drawer width. */
 .v6-drawer .v7-objectives { display: grid; grid-template-columns: 1fr; width: 100%; padding: 0; }
+/* Critic review: the Director picker on Home floats instead of pushing the floor plan around. */
+.v7-home-row { position: relative; }
+.v7-home-row .v7-directors { position: relative; }
+.v7-home-row .v7-picker { position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; width: min(320px, 92vw); max-height: 50dvh; overflow-y: auto; padding: 6px; background: var(--ink-1); box-shadow: 0 10px 24px #000c, inset 0 0 0 1px var(--gold6); }

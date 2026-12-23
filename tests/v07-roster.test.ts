@@ -351,3 +351,17 @@ describe('v0.7 promotion by merge', () => {
     expect(after).toBeGreaterThan(before);
   });
 });
+
+import { promoteMonster as promoteForPost } from '../src/v04/engine/roster';
+it('promotion: the kept employee takes over a donor post instead of leaving a hole', () => {
+  const base = newCompany('heir');
+  const t = base.monsters[0]!.type;
+  const mk = (uid: string) => ({ ...base.monsters[0]!, uid, type: t, rarity: 'common' as const, level: 5, gear: {} });
+  let c = { ...base, gold: 1e9, monsters: [...base.monsters, mk('m:x'), mk('m:y'), mk('m:z')] };
+  const d = c.dungeons[0]!;
+  c = { ...c, dungeons: [{ ...d, bosses: { ...d.bosses, final: ['m:y', ...d.bosses.final.filter(u => u !== 'm:y')].slice(0, 3) } }] };
+  const before = c.dungeons[0]!.bosses.final.length;
+  const after = promoteForPost(c, 'm:x', ['m:y', 'm:z']);
+  expect(after.dungeons[0]!.bosses.final).toContain('m:x');
+  expect(after.dungeons[0]!.bosses.final.length).toBe(before);
+});
