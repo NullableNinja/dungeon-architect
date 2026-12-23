@@ -60,7 +60,8 @@ export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
     line: 'Empty corridors can hold traps now. Every hit softens a party before it reaches your bosses.' },
   { id: 'treasury', name: 'Treasury', rule: { kind: 'cleared', dungeon: 1 }, where: 'gear:treasury',
     line: 'Spare gold buys chests of gear. Handy when a dungeon starts hitting harder.' },
-  { id: 'forge', name: 'The Forge', rule: { kind: 'cleared', dungeon: 2, orRank: UNLOCKS.blacksmith }, where: 'gear:forge',
+  // v0.9 (docs/38): the Forge opens with the Treasury at the Dungeon 1 clear (was Dungeon 2), for the WP-14 bones sink.
+  { id: 'forge', name: 'The Forge', rule: { kind: 'cleared', dungeon: 1, orRank: UNLOCKS.blacksmith }, where: 'gear:forge',
     line: 'Bones from every raid now upgrade the gear your crew is wearing.' },
   { id: 'daily_briefing', name: 'Daily Briefing', rule: { kind: 'raids', raids: 10 }, where: 'home',
     line: 'Three small jobs a day, each with a reward. A nice reason to drop in.' },
@@ -78,10 +79,11 @@ export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
     line: 'Three of a kind at the same rank merge into one stronger, rarer employee.' },
   { id: 'buyout', name: 'Investor Buyout', rule: { kind: 'cleared', dungeon: BUYOUT.unlockDungeon }, where: 'company',
     line: 'Sell the company for shares: start over faster, for good. No rush.' },
+  // v0.9 (docs/38): careers open at the Dungeon 5 clear (was the first buyout): monsters reach Lv 10 long before it.
+  { id: 'careers', name: 'Careers', rule: { kind: 'cleared', dungeon: 5 }, where: 'crew',
+    line: 'Monsters from level 10 pick a career path. Your veterans have been waiting: open one in Crew.' },
   { id: 'divisions', name: 'Divisions', rule: { kind: 'buyouts', buyouts: 1 }, where: 'home',
     line: 'New divisions with their own boards open beside Headquarters.' },
-  { id: 'careers', name: 'Careers', rule: { kind: 'buyouts', buyouts: 1 }, where: 'crew',
-    line: 'Monsters from level 10 pick a career path, and careers survive every buyout.' },
   { id: 'item_audits', name: 'Item Audits', rule: { kind: 'buyouts', buyouts: 1 }, where: 'gear',
     line: 'Fight floors inside a favourite item for mastery that never resets.' },
   { id: 'case_files', name: 'Case Files', rule: { kind: 'buyouts', buyouts: 1 }, where: 'company',

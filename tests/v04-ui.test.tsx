@@ -1,3 +1,4 @@
+import { FineTuningRow } from '../src/v04/ui/StrategyBoard';
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
@@ -92,6 +93,7 @@ describe('screens', () => {
   });
   it('marks capped soul stats instead of selling useless levels', () => {
     const c: CompanyState = { ...company, rank: 2, souls: 1e9, soulLevels: { ...company.soulLevels, crit: soulCap('crit')! } };
-    expect(renderToStaticMarkup(<CompanyScreen company={c} act={act} />)).toContain('Capped');
+    // v0.9 C-1: fine-tuning lives on the Strategy Board's Fine-Tuning row.
+    expect(renderToStaticMarkup(<FineTuningRow company={c} act={act} />)).toContain('Capped');
   });
 });

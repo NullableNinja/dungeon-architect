@@ -1,0 +1,78 @@
+/* v0.9 lead-developer decisions (docs/38): Fine-Tuning row, header tap targets, Leave memo, Case Files binder art.
+   Every colour and size reads from the tokens below, so the parallel theme re-skin restyles this file by editing them. */
+:root {
+  --header-button-visual: 36px;  /* the drawn Help / Settings button */
+  --header-button-hit: 44px;     /* its tap target (v0.8 review: 36 px was too small) */
+  --v9-binder-ink: #3b2419;
+  --v9-binder-ink-dim: #6e5141;
+  --v9-binder-pad: 12px;
+  --v9-binder-hole-gutter: 30px; /* left margin that keeps cards clear of the punched holes */
+  --v9-window-bg: #2a1520;
+  --v9-cap-ink-card: #3b2419;
+  --v9-cap-ink-story: #fbe9d3;
+  --v9-note-ink-story: #3b2419;
+  --v9-cap-ink-champion: #f1c86a;
+  --v9-note-ink-champion: #e9d6c4;
+  --v9-stamp-size: 104px;
+  --v9-stamp-ink: #b3122e;
+  --v9-tuning-face: var(--ink-1, #1d0d13);
+  --v9-tuning-rule: var(--gold6, #e7b84c);
+  --v9-loss-ink: #a3122b;        /* on the paper memo */
+}
+
+/* ---------- Help and Settings header buttons: 44 px to the touch, 36 px drawn ---------- */
+.v4-header > .v4-icon-button { width: 44px; height: 44px; margin: calc((var(--header-button-visual) - var(--header-button-hit)) / 2); clip-path: none; background: transparent; box-shadow: none; }
+.v4-header > .v4-icon-button::before, .v4-header > .v4-icon-button::after { inset: calc((var(--header-button-hit) - var(--header-button-visual)) / 2); }
+
+/* ---------- C-1: the Strategy Board's Fine-Tuning row ---------- */
+.v9-tuning { display: grid; gap: 8px; padding: 10px; background: var(--v9-tuning-face); box-shadow: inset 0 0 0 1px var(--v9-tuning-rule); }
+.v9-tuning h3 { margin: 0; font-size: 1.05rem; }
+.v9-tuning h3 small { display: block; font-size: .72rem; font-weight: 600; color: var(--text-dim); }
+.v9-tuning .v4-soul-list { gap: 6px; }
+
+/* ---------- Leave confirmation ---------- */
+.v9-leave [data-leave-carry] b { color: var(--v9-loss-ink); }
+.v9-leave .v4-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.v9-leave .v4-detail-actions button { flex: 1 1 140px; min-height: 44px; }
+
+/* ---------- Case Files binder art ---------- */
+/* binder_page as a 9-slice: the top-left corner keeps the lamp glow, the punched left edge repeats down the page and
+   the paper stretches behind the cards. Only the binder's own copy turns to ink; the dark cards on it keep theirs. */
+.v7-binder.v9-binder-art {
+  border: solid transparent; border-width: 10px 10px 10px var(--v9-binder-hole-gutter);
+  border-image: var(--binder-art) 240 24 24 84 fill / 86px 10px 10px var(--v9-binder-hole-gutter) / 0 stretch;
+  border-image-repeat: stretch round;
+  padding: var(--v9-binder-pad) var(--v9-binder-pad) var(--v9-binder-pad) 4px;
+}
+.v9-binder-art > .v7-dim { color: var(--v9-binder-ink-dim); }
+.v9-tab-art { display: inline-flex; align-items: center; gap: 4px; }
+.v9-tab-icon { width: 28px; height: 28px; flex: none; }
+
+.v9-case-closed { position: absolute; top: -10px; right: 4px; width: var(--v9-stamp-size); rotate: -7deg; pointer-events: none; opacity: .92; }
+.v9-case-closed-text { width: auto; padding: 2px 8px; border: 3px double var(--v9-stamp-ink); color: var(--v9-stamp-ink); font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+
+/* Framed cards: the portrait sits in the manifest window (--win-*), the caption in the two lower bands. */
+.v9-grid-framed { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.v7-special.v9-grid-framed { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.v7-card.v9-framed[data-owned] {
+  display: block; aspect-ratio: 512 / 768; padding: 0; background: none; box-shadow: none; clip-path: none; outline: none;
+  --pm-face: transparent; --pm-e: transparent; --pm-shadow: none; --v9-cap-ink: var(--v9-cap-ink-card); --v9-note-ink: var(--v9-cap-ink-card);
+}
+.v7-special .v7-card.v9-framed[data-owned] { display: block; padding: 0; text-align: center; }
+.v7-card.v9-framed::before, .v7-card.v9-framed::after { content: none; }
+.v9-framed .v9-window { position: absolute; left: var(--win-x); top: var(--win-y); width: var(--win-w); height: var(--win-h); overflow: hidden; background: var(--v9-window-bg); }
+.v9-framed .v9-window .v7-card-art { width: 100%; height: 100%; }
+.v9-framed .v9-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.v9-framed .v7-copies { position: absolute; z-index: 2; top: 3%; right: 6%; }
+.v7-card.v9-framed figcaption {
+  position: absolute; left: 9%; right: 9%; top: 65%; bottom: 8%; display: grid; grid-template-rows: 1fr 1fr; row-gap: 3%; align-items: center;
+  color: var(--v9-cap-ink); font-size: .58rem; line-height: 1.1; text-align: center;
+}
+.v7-special .v7-card.v9-framed figcaption { font-size: .7rem; letter-spacing: 0; text-transform: none; }
+.v7-card.v9-framed figcaption small { display: block; color: var(--v9-note-ink); font-size: .6rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.v7-card.v9-framed[data-frame='story'] { --v9-cap-ink: var(--v9-cap-ink-story); --v9-note-ink: var(--v9-note-ink-story); }
+.v7-card.v9-framed[data-frame='champion'] { --v9-cap-ink: var(--v9-cap-ink-champion); --v9-note-ink: var(--v9-note-ink-champion); }
+.v7-card.v9-framed[data-owned='false'] .v9-window .v7-card-art { filter: brightness(0) invert(.2); }
+
+/* Long Special Case names ("The Office Archaeologists") wrap; they never truncate. */
+.v7-card figcaption.v9-casefile-name { white-space: normal; overflow: visible; overflow-wrap: anywhere; hyphens: auto; text-overflow: clip; }

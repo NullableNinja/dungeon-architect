@@ -680,7 +680,7 @@
     "name": "Djinn Concierge",
     "description": "Keeps a service bell on the rim of a brass lamp. Handles guest wishes in the order they can afford them.",
     "specialName": "Banked Gratuity",
-    "specialFlavor": "+1% damage per 1,000 banked gold, up to +50%. Tip tray included.",
+    "specialFlavor": "Hits harder the more gold is banked, up to +50%. Tip tray included.",
     "hireLines": [
       "Do you validate parking for lamps?",
       "I can keep the lobby tidy between wishes.",
@@ -758,7 +758,7 @@
     "name": "Dragon CFO",
     "description": "Counts the reserves from a cushion of coin sacks. The pocket watch comes out whenever anyone says petty cash.",
     "specialName": "Reserve Leverage",
-    "specialFlavor": "+1% damage per 1,000 banked gold, up to +50%. Keep the receipt.",
+    "specialFlavor": "Hits harder the more gold is banked, up to +50%. Keep the receipt.",
     "hireLines": [
       "Does the vault have room for my own cushion?",
       "I'll want the balance sheet in thick paper.",

@@ -31,7 +31,7 @@ import { hirePrice } from '../engine/actions';
 import { reviewRaids } from '../engine/data05';
 import { CORES } from '../engine/types';
 import type { Autopilot } from './RaidView';
-import { CurrencySheet, gemRing, type Currency } from './CurrencySheet'; // v0.8 WP-14
+import { CurrencySheet, type Currency } from './CurrencySheet'; // v0.8 WP-14
 import './v08.css'; // v0.8 QoL
 // v0.8 tiered rollout (docs/35_FEATURE_ROLLOUT.md)
 import { announceUnlocks, baselineUnlocks, isUnlocked, needsBaseline, pendingAnnouncements, setShowAllFeatures, showAllFeatures, type FeatureId, type FeatureWhere } from '../engine/unlocks';
@@ -207,11 +207,11 @@ export function V04App() {
     <header className="v4-header">
       <button type="button" className="v4-header-rank v6-rank-button" onClick={() => { play('tap'); setTab('company'); }} aria-label="Company and rank"><RankBadge rank={company.rank} /><span><small>Rank {company.rank}</small><b>{rankTitle(company.rank)}</b></span></button>
       <div className="v4-wallet">
-        {/* v0.8 WP-14: each chip opens Earn here / Spend here; gem dust is the ring around the gem, not a currency. */}
+        {/* v0.8 WP-14: each chip opens Earn here / Spend here. v0.9 C-4: gem dust has no display (the engine keeps it). */}
         <button type="button" className="v8-wallet-chip" data-currency="gold" onClick={() => setWallet('gold')}><span aria-label={`Gold ${company.gold}`}><UiIcon name="gold" /><Odometer value={company.gold} /></span></button>
         <button type="button" className="v8-wallet-chip" data-currency="souls" onClick={() => setWallet('souls')}><span aria-label={`Souls ${company.souls}`}><UiIcon name="soul" /><Odometer value={company.souls} /></span></button>
         <button type="button" className="v8-wallet-chip v6-wallet-extra" data-currency="bones" onClick={() => setWallet('bones')}><span aria-label={`Bones ${company.bones}`}><i className="g6-glyph g6-bone" aria-hidden="true" />{abbreviate(company.bones)}</span></button>
-        <button type="button" className="v8-wallet-chip v6-wallet-extra" data-currency="gems" onClick={() => setWallet('gems')}><span aria-label={`Gems ${company.gems}`}><i className="v8-gem-ring" aria-hidden="true" style={{ ['--p' as string]: `${Math.round(gemRing(company) * 100)}%` }}><i className="g6-glyph g6-gem" /></i>{abbreviate(company.gems)}</span></button>
+        <button type="button" className="v8-wallet-chip v6-wallet-extra" data-currency="gems" onClick={() => setWallet('gems')}><span aria-label={`Gems ${company.gems}`}><i className="g6-glyph g6-gem" aria-hidden="true" />{abbreviate(company.gems)}</span></button>
       </div>
       <HelpButton topic={HELP_TOPIC[tab]} className="v4-icon-button" />
       <button type="button" className="v4-icon-button" aria-label="Settings" onClick={() => setSettingsOpen(true)}>⚙</button>
@@ -257,7 +257,7 @@ export function V04App() {
       <small>Promotion</small>
       <h2>{rankTitle(ceremony)}</h2>
       <p>{CONTENT.company.ranks.find(r => r.rank === ceremony)?.promotionSpeech}</p>
-      {ceremony === UNLOCKS.soulTuning && <p className="v4-unlock">Unlocked: soul fine-tuning!</p>}
+      {ceremony === UNLOCKS.soulTuning && <p className="v4-unlock">Unlocked: Fine-Tuning on the Strategy Board!</p>}
       {ceremony === UNLOCKS.blacksmith && <p className="v4-unlock">Unlocked: the full Blacksmith — merge, reforge and salvage your gear!</p>}
       {(ceremony === 3 || ceremony === 6) && <p className="v4-unlock">Unlocked: +1 desk in every boss room!</p>}
       {ceremony === 5 && <p className="v4-unlock">Unlocked: rarer tavern hires!</p>}

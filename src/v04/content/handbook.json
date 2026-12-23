@@ -39,7 +39,7 @@
     {
       "id": "loot",
       "title": "Loot, Souls & Theft",
-      "body": "Downed heroes drop all carried gear and pay souls. Every surviving visitor surrenders one item on departure. Win for the prize pot, loot sack with interest, and hero purses. If they beat your final boss, they steal 15% of banked gold (capped) and one unlocked, unworn item, if available. Leaving early avoids theft but counts as a loss.",
+      "body": "Downed heroes drop all carried gear and pay souls. Every surviving visitor surrenders one item on departure. Win for the prize pot, loot sack with interest, and hero purses. If they beat your final boss, they steal 15% of banked gold (capped) and one unlocked, unworn item, if available. Leaving mid-raid counts as a loss, and the party walks out with the same theft.",
       "example": "Even a lost raid can leave you with equipment and souls. Lock prized gear before opening."
     },
     {
@@ -51,7 +51,7 @@
     {
       "id": "promotion",
       "title": "Promotion & Performance Review",
-      "body": "Open Company to see the review. Spend gold on all five core attributes until each reaches 10 times your rank; win the required lifetime raid count, then claim the promotion. Promotions raise growth caps and give 20 gems. Rank 2 unlocks soul tuning; Rank 3 unlocks the Forge. Your new title does not come with a parking space.",
+      "body": "Open Company to see the review. Spend gold on all five core attributes until each reaches 10 times your rank; win the required lifetime raid count, then claim the promotion. Promotions raise growth caps and give 20 gems. Rank 2 unlocks Fine-Tuning on the Strategy Board; Rank 3 unlocks the Forge. Your new title does not come with a parking space.",
       "example": "As an Intern, reach level 10 in all five core attributes and win one raid to promote to Shift Supervisor."
     },
     {
@@ -145,7 +145,7 @@
     {
       "id": "soul_tuning",
       "title": "Metaphysical Budget",
-      "body": "Rank 2 opens soul-based stat fine-tuning in Company. Spend souls on targeted improvements to support your crew. Accounting has accepted the currency reluctantly."
+      "body": "Rank 2 opens Fine-Tuning, the bottom row of the Strategy Board in Company. Spend souls on targeted stat boosts for your crew. Accounting has accepted the currency reluctantly."
     },
     {
       "id": "treasury",

@@ -11,7 +11,7 @@ import './help.css';
 
 /** Which Handbook page explains each first-time explainer in more depth. */
 export const EXPLAINER_PAGE: Record<ExplainerId, PageId> = {
-  forks: 'forks', cards: 'cards', blacksmith: 'blacksmith', managers: 'managers', soul_tuning: 'promotion', treasury: 'treasury',
+  forks: 'forks', cards: 'cards', blacksmith: 'blacksmith', managers: 'managers', soul_tuning: 'strategy_board', treasury: 'treasury',
   strategy_board: 'strategy_board', case_files: 'case_files', daily_briefing: 'daily_briefing', directors: 'directors', item_audits: 'item_audits',
   ranked_monsters: 'ranked_monsters', careers: 'careers', buyout: 'buyout',
 };

@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import type { CompanyState } from '../engine/company';
-import { buyAttribute, buySoulLevel, promote, soulCap } from '../engine/actions';
+import { buyAttribute, promote } from '../engine/actions';
 import { CONTENT, rankTitle } from '../engine/content';
-import { attributeCost, canPromote, rankCap, soulCost } from '../engine/economy';
+import { attributeCost, canPromote, rankCap } from '../engine/economy';
 import { reviewRaids } from '../engine/data05';
-import { SOUL_EFFECT, UNLOCKS, MAX_RANK } from '../engine/data';
+import { MAX_RANK } from '../engine/data';
 import { abbreviate } from '../engine/format';
-import { CORES, SUBS, type CoreId } from '../engine/types';
+import { CORES, type CoreId } from '../engine/types';
 import { RankBadge, SceneBanner, UiIcon } from './art';
 import { StaffCameo } from './StaffCameo';
 import { HandbookDrawer } from './help/Help';
 import { Drawer } from './paper';
-import { StrategyBoardButton } from './StrategyBoard';
+import { StrategyBoardButton, strategyBoardVisible } from './StrategyBoard';
 import { CaseFilesButton } from './CaseFiles';
 import { DirectorsScreen } from './Directors';
 import { BuyoutButton } from './Buyout';
@@ -21,7 +21,7 @@ import type { FeatureId } from '../engine/unlocks';
 
 const COMPANY_FEATURES: readonly FeatureId[] = ['strategy_board', 'directors', 'buyout', 'case_files'];
 
-import { coreText, STAT_NAMES } from './describe';
+import { coreText } from './describe';
 import type { Act } from './act';
 
 /** Buy as many levels of one core as gold allows (stops at the cap). */
@@ -50,12 +50,12 @@ export function CompanyScreen({ company, act, onNotice = () => {} }: { company: 
     <button type="button" className="v6-handbook-row" onClick={() => setHandbook(true)}><span className="v6-label">Employee Handbook</span><b>How everything works · replay the orientation</b></button>
     {/* v0.8 rollout (docs/35): each department appears when it opens; one quiet chip names the next. */}
     <div className="v7-company-row">
-      <Gate company={company} id="strategy_board"><StrategyBoardButton company={company} act={act} /></Gate>
+      {strategyBoardVisible(company) && <StrategyBoardButton company={company} act={act} />}
       <Gate company={company} id="case_files"><CaseFilesButton company={company} act={act} /></Gate>
       <Gate company={company} id="buyout"><BuyoutButton company={company} act={act} onNotice={onNotice} /></Gate>
       <Gate company={company} id="directors"><button type="button" className="v6-handbook-row" onClick={() => setBoard(true)}><span className="v6-label">The Board of Directors</span><b>{(company.directors ?? []).length} of 6 Lords on the board</b></button></Gate>
     </div>
-    <LockedChip company={company} ids={COMPANY_FEATURES} />
+    <LockedChip company={company} ids={strategyBoardVisible(company) ? COMPANY_FEATURES.filter(id => id !== 'strategy_board') : COMPANY_FEATURES} />
     <Drawer open={board} onClose={() => setBoard(false)} title="Board of Directors" wide><DirectorsScreen company={company} act={act} /></Drawer>
     <HandbookDrawer open={handbook} onClose={() => setHandbook(false)} onReplayOrientation={() => { act(requestOrientation); setHandbook(false); }} />
     <SceneBanner id="bg_company" />
@@ -98,20 +98,6 @@ export function CompanyScreen({ company, act, onNotice = () => {} }: { company: 
       })}
     </ul>
 
-    <h3 className="v4-section-title">Soul fine-tuning <small>permanent, one stat at a time</small></h3>
-    {company.rank < UNLOCKS.soulTuning ? <p className="v4-locked"><UiIcon name="lock" /> Unlocks at {rankTitle(UNLOCKS.soulTuning)} (rank {UNLOCKS.soulTuning}). Souls you collect now are saved.</p> :
-      <ul className="v4-soul-list">
-        {SUBS.map(sub => {
-          const level = company.soulLevels[sub];
-          const cost = soulCost(level + 1);
-          const per = SOUL_EFFECT[sub];
-          const cap = soulCap(sub);
-          const capped = cap !== null && level >= cap;
-          return <li key={sub}>
-            <span>{STAT_NAMES[sub]} <small>Lv {level}{cap !== null ? `/${cap}` : ''} · +{per}{sub === 'crit' || sub === 'critdmg' || sub === 'dodge' ? '' : '%'} each</small></span>
-            <button type="button" className="v4-buy small" disabled={capped || company.souls < cost} onClick={() => act(c => buySoulLevel(c, sub), 'heal')}>{capped ? 'Capped' : <><UiIcon name="soul" /> {abbreviate(cost)}</>}</button>
-          </li>;
-        })}
-      </ul>}
+    {/* v0.9 C-1 (docs/38): Soul fine-tuning moved to the Strategy Board's Fine-Tuning row. */}
   </div>;
 }

@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import type { CompanyState } from '../engine/company';
 import {
   PAGE_IDS, PAGE_REWARD, SHRED_COPIES, SPECIAL_PAGE, albumPage, claimPageReward, claimablePages, copies, duplicates, pageProgress, shredDuplicates,
   shredValue, specialCards, type AlbumPageId,
 } from '../engine/album';
 import type { ClassId } from '../engine/types';
-import { CharacterSprite } from './art05';
+import { CharacterSprite, companyArtUrl } from './art05';
 import { albumPageTitle } from '../engine/text07';
 import { Drawer } from './paper';
 import type { Act } from './act';
@@ -24,19 +24,40 @@ const cardTotal = () => PAGE_IDS.reduce((t, id) => t + albumPage(id).cards.lengt
  * v0.7 Case Files (design §6): the Rogues' Gallery binder. One page per hero class plus Special Cases; missing cards
  * show as silhouettes. Mount inside a Drawer (see CaseFilesButton) or a Company-tab section.
  */
-export function CaseFilesBinder({ company, act, initialPage }: { company: CompanyState; act: Act; initialPage?: AlbumPageId }) {
+/** Resolves a company-library art id to a URL, or undefined while the art is missing (the code-drawn look stays). */
+export type ArtUrl = (id: string) => string | undefined;
+/**
+ * v0.9 binder art: the portrait window of frame_card / frame_story / frame_champion, from
+ * art-source/company-library/manifest.json (`window`: x, y, w, h on the 512 x 768 card). tests/v09-decisions checks it.
+ */
+export const FRAME_WINDOW = { x: 48, y: 64, w: 416, h: 416, cardW: 512, cardH: 768 } as const;
+const pct = (v: number, of: number) => `${Number((100 * v / of).toFixed(3))}%`;
+const WINDOW_VARS = {
+  ['--win-x' as string]: pct(FRAME_WINDOW.x, FRAME_WINDOW.cardW), ['--win-y' as string]: pct(FRAME_WINDOW.y, FRAME_WINDOW.cardH),
+  ['--win-w' as string]: pct(FRAME_WINDOW.w, FRAME_WINDOW.cardW), ['--win-h' as string]: pct(FRAME_WINDOW.h, FRAME_WINDOW.cardH),
+} as CSSProperties;
+const url = (u: string) => `url("${u}")`;
+
+/**
+ * v0.7 Case Files (design §6): the Rogues' Gallery binder. One page per hero class plus Special Cases; missing cards
+ * show as silhouettes. Mount inside a Drawer (see CaseFilesButton) or a Company-tab section.
+ * v0.9: drawn on the company-library binder art (binder_page, card frames, page tabs, Case Closed stamp) when it is
+ * delivered; each piece falls back to the code-drawn look on its own.
+ */
+export function CaseFilesBinder({ company, act, initialPage, artUrl = companyArtUrl }: { company: CompanyState; act: Act; initialPage?: AlbumPageId; artUrl?: ArtUrl }) {
   const [page, setPage] = useState<AlbumPageId>(initialPage ?? claimablePages(company)[0] ?? PAGE_IDS[0]!);
   const progress = pageProgress(company, page);
   const special = page === SPECIAL_PAGE;
   const reward = special ? 'a free Legendary Chest' : `${PAGE_REWARD.gems} gems and a free Rare Chest`;
   const dupes = duplicates(company), gems = shredValue(company);
-  return <div className="v7-binder" data-page={page}>
+  const binder = artUrl('binder_page'), stamp = artUrl('stamp_case_closed');
+  return <div className={`v7-binder ${binder ? 'v9-binder-art' : ''}`} data-page={page} style={binder ? { ['--binder-art' as string]: url(binder) } : undefined}>
     <p className="v7-dim">Every adventurer your dungeon downs files a card. Defeat story parties and champions for Special Cases. {filedTotal(company)}/{cardTotal()} on file.</p>
     <div className="v7-tabs" role="tablist" aria-label="Case Files pages">
-      {PAGE_IDS.map(id => { const p = pageProgress(company, id); return <button key={id} type="button" role="tab" aria-selected={id === page} data-complete={p.complete}
-        onClick={() => setPage(id)}>{pageName(id)} {p.owned}/{p.total}</button>; })}
+      {PAGE_IDS.map(id => { const p = pageProgress(company, id); const tab = artUrl(`page_${id}`); return <button key={id} type="button" role="tab" aria-selected={id === page} data-complete={p.complete}
+        className={tab ? 'v9-tab-art' : undefined} onClick={() => setPage(id)}>{tab && <img className="v9-tab-icon" src={tab} alt="" aria-hidden="true" draggable={false} />}{pageName(id)} {p.owned}/{p.total}</button>; })}
     </div>
-    <section className="v7-page-head" aria-label={`${pageName(page)} page`}>
+    <section className="v7-page-head" aria-label={`${pageName(page)} page`} style={{ position: 'relative' }}>
       <h3>{pageName(page)}</h3>
       <div className={`v7-bar ${progress.complete ? 'done' : ''}`} role="progressbar" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.owned}>
         <i style={{ width: `${progress.total ? (100 * progress.owned) / progress.total : 0}%` }} /></div>
@@ -45,8 +66,11 @@ export function CaseFilesBinder({ company, act, initialPage }: { company: Compan
         {progress.claimed ? <span className="v7-badge quiet">Claimed</span>
           : <button type="button" className="v7-btn" disabled={!progress.complete} onClick={() => act(withReward(c => claimPageReward(c, page), (b, a) => claimMoment(b, a, { key: `page:${b.seed}:${page}`, title: `${pageName(page)} page complete`, stamp: 'CASE CLOSED' })), 'coin')}>Claim</button>}{/* v0.8 WP-06 */}
       </div>
+      {progress.complete && (stamp
+        ? <img className="v9-case-closed" data-case-closed src={stamp} alt="Case closed" draggable={false} />
+        : <span className="v9-case-closed v9-case-closed-text" data-case-closed role="img" aria-label="Case closed">Case closed</span>)}
     </section>
-    {special ? <SpecialGrid company={company} /> : <ClassGrid company={company} page={page as ClassId} />}
+    {special ? <SpecialGrid company={company} artUrl={artUrl} /> : <ClassGrid company={company} page={page as ClassId} artUrl={artUrl} />}
     <div className="v7-shred">
       <span className="v7-dim">{dupes} duplicate cop{dupes === 1 ? 'y' : 'ies'} · every {SHRED_COPIES} shred into 1 <Gem /> · replays file new cards only</span>
       <button type="button" className="v7-btn ghost" disabled={gems < 1} onClick={() => act(shredDuplicates, 'coin')}>Shred duplicates{gems > 0 ? <> +{gems} <Gem /></> : null}</button>
@@ -54,27 +78,41 @@ export function CaseFilesBinder({ company, act, initialPage }: { company: Compan
   </div>;
 }
 
-function ClassGrid({ company, page }: { company: CompanyState; page: ClassId }) {
-  return <div className="v7-grid">
+/** One card: framed art when delivered (portrait in the manifest window, caption in the lower bands), else the v0.7 card. */
+function CaseCard({ id, owned, copiesHeld, frame, frameKind, look, classId, caption, note }: {
+  id: string; owned: boolean; copiesHeld: number; frame: string | undefined; frameKind: 'card' | 'story' | 'champion'; look: string; classId: ClassId; caption: string; note?: string;
+}) {
+  const copiesTag = copiesHeld > 1 && <span className="v7-copies" aria-label={`${copiesHeld} copies`}>×{copiesHeld}</span>;
+  if (!frame) return <figure className="v7-card" data-owned={owned} data-card={id}>
+    {copiesTag}
+    <CharacterSprite look={look} classId={classId} className="v7-card-art" />
+    <figcaption className={note !== undefined ? 'v9-casefile-name' : undefined}>{caption}{note !== undefined && <small>{note}</small>}</figcaption>
+  </figure>;
+  return <figure className="v7-card v9-framed" data-owned={owned} data-card={id} data-framed data-frame={frameKind} style={WINDOW_VARS}>
+    <span className="v9-window"><CharacterSprite look={look} classId={classId} className="v7-card-art" /></span>
+    <img className="v9-frame" src={frame} alt="" aria-hidden="true" draggable={false} loading="lazy" />
+    {copiesTag}
+    <figcaption className="v9-casefile-name">{caption}{note !== undefined && <small>{note}</small>}</figcaption>
+  </figure>;
+}
+
+function ClassGrid({ company, page, artUrl }: { company: CompanyState; page: ClassId; artUrl: ArtUrl }) {
+  const frame = artUrl('frame_card');
+  return <div className={`v7-grid ${frame ? 'v9-grid-framed' : ''}`}>
     {albumPage(page).cards.map((card, i) => {
       const n = copies(company, card);
-      return <figure key={card} className="v7-card" data-owned={n > 0} data-card={card}>
-        {n > 1 && <span className="v7-copies" aria-label={`${n} copies`}>×{n}</span>}
-        <CharacterSprite look={card} classId={page} className="v7-card-art" />
-        <figcaption>{n > 0 ? `No. ${String(i + 1).padStart(2, '0')}` : '???'}</figcaption>
-      </figure>;
+      return <CaseCard key={card} id={card} owned={n > 0} copiesHeld={n} frame={frame} frameKind="card" look={card} classId={page} caption={n > 0 ? `No. ${String(i + 1).padStart(2, '0')}` : '???'} />;
     })}
   </div>;
 }
 
-function SpecialGrid({ company }: { company: CompanyState }) {
-  return <div className="v7-grid v7-special">
+function SpecialGrid({ company, artUrl }: { company: CompanyState; artUrl: ArtUrl }) {
+  const frames = { story: artUrl('frame_story'), champion: artUrl('frame_champion') };
+  const framed = !!(frames.story && frames.champion);
+  return <div className={`v7-grid v7-special ${framed ? 'v9-grid-framed' : ''}`}>
     {specialCards().map(s => {
       const n = copies(company, s.id);
-      return <figure key={s.id} className="v7-card" data-owned={n > 0} data-card={s.id}>
-        <CharacterSprite look={s.look} classId={s.classId} className="v7-card-art" />
-        <figcaption>{n > 0 ? s.name : 'Unsolved case'}<small>{s.note}</small></figcaption>
-      </figure>;
+      return <CaseCard key={s.id} id={s.id} owned={n > 0} copiesHeld={n} frame={framed ? frames[s.kind] : undefined} frameKind={s.kind} look={s.look} classId={s.classId} caption={n > 0 ? s.name : 'Unsolved case'} note={s.note} />;
     })}
   </div>;
 }

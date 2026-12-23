@@ -62,7 +62,7 @@ export function BuyoutButton({ company, act, onNotice = () => {} }: { company: C
         <h4 className="v6-label">Resets</h4>
         <p className="v4-muted">Gold, rank and company training; all dungeons (back to dungeon 1) and their supervisors; monster levels (back to 1).</p>
         <h4 className="v6-label">You keep</h4>
-        <p className="v4-muted">Every monster (name, look, rank, career, stars, gear), all gear, souls and soul tuning, the Strategy Board, bones, gems, chest pity, Directors, Case Files and the daily briefing.</p>
+        <p className="v4-muted">Every monster (name, look, rank, career, stars, gear), all gear, souls, the Strategy Board and its Fine-Tuning, bones, gems, chest pity, Directors, Case Files and the daily briefing.</p>
         {block && <p className="v61-note">{block}</p>}
         {!block && !confirm && <button type="button" className="v4-primary" onClick={() => setConfirm(true)}>Sign the term sheet</button>}
         {!block && confirm && <div className="g6-clear-confirm">

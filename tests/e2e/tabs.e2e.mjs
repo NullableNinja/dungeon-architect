@@ -64,6 +64,13 @@ async function walkTabs(app, info, prefix) {
   if (await outcome.isVisible()) await outcome.tap();
   await dismissExplainers(app, info, `${prefix}-home`);
   await checkScreen(app, info, `${prefix}-home`);
+  // v0.9 (docs/38): the Help and Settings header buttons are 44 px tap targets (the drawn button can stay smaller).
+  const headerButtons = page.locator('.v4-header > .v4-icon-button');
+  await expect(headerButtons).toHaveCount(2);
+  for (const box of await Promise.all((await headerButtons.all()).map(b => b.boundingBox()))) {
+    expect(box?.width ?? 0, 'header button tap width').toBeGreaterThanOrEqual(44);
+    expect(box?.height ?? 0, 'header button tap height').toBeGreaterThanOrEqual(44);
+  }
   await openDrawer(app, info, prefix, 'Settings', button(page, 'Settings'), { close: 'Done' });
   await openDrawer(app, info, prefix, 'Daily Shift Briefing', button(page, /^today[’']s briefing/i), {
     optional: 'Home did not offer the Daily Shift Briefing button for this save.',

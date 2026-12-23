@@ -6,6 +6,14 @@ import { branchBlurb, branchName, talentFlavor, talentTitle } from '../engine/te
 import { branchIconUrl, companyArtUrl, talentIconUrl } from './art05'; // art wire: Strategy Board node icons
 import { Drawer } from './paper';
 import type { Act } from './act';
+import { buySoulLevel, soulCap } from '../engine/actions';
+import { rankTitle } from '../engine/content';
+import { soulCost } from '../engine/economy';
+import { SOUL_EFFECT, UNLOCKS } from '../engine/data';
+import { SUBS } from '../engine/types';
+import { isUnlocked, opensAtLabel } from '../engine/unlocks';
+import { STAT_NAMES } from './describe';
+import { UiIcon } from './art';
 import './v07.css';
 
 const Soul = () => <i className="v7-glyph v7-soul" aria-hidden="true" />;
@@ -17,13 +25,44 @@ const Soul = () => <i className="v7-glyph v7-soul" aria-hidden="true" />;
 export function StrategyBoard({ company, act }: { company: CompanyState; act: Act }) {
   const cost = nextTalentCost(company);
   const art = companyArtUrl('strategy_bg');
+  // v0.9 C-1 (docs/38): Soul Fine-Tuning is the board's bottom row. It opens at rank 2, which can come before the
+  // Dungeon 3 clear that opens the four lanes, so the board can open with only that row.
+  const lanes = isUnlocked(company, 'strategy_board');
   return <div className={`v7-board ${art ? 'v8-board-art' : ''}`} style={art ? { ['--board-art' as string]: `url("${art}")` } : undefined}>
-    <div className="v7-board-head">
-      <span><Soul /> <b className="v6-num">{abbreviate(company.souls)}</b> souls · {talentsOwned(company)}/{BRANCHES.length * NODES_PER_BRANCH} nodes</span>
-      <span className="v7-dim">Next node: {abbreviate(cost)} souls. Every node bought raises the price of all the others.</span>
-    </div>
-    <div className="v7-lanes">{BRANCHES.map(b => <Lane key={b.id} branch={b} company={company} act={act} cost={cost} />)}</div>
+    {lanes ? <>
+      <div className="v7-board-head">
+        <span><Soul /> <b className="v6-num">{abbreviate(company.souls)}</b> souls · {talentsOwned(company)}/{BRANCHES.length * NODES_PER_BRANCH} nodes</span>
+        <span className="v7-dim">Next node: {abbreviate(cost)} souls. Every node bought raises the price of all the others. Fine-Tuning is the bottom row.</span>
+      </div>
+      <div className="v7-lanes">{BRANCHES.map(b => <Lane key={b.id} branch={b} company={company} act={act} cost={cost} />)}</div>
+    </> : <p className="v8u-chip" data-locked="strategy_board"><span className="v8u-chip-name">The four lanes</span><span className="v8u-chip-when">{opensAtLabel('strategy_board')}</span></p>}
+    <FineTuningRow company={company} act={act} />
   </div>;
+}
+
+const pctStat = (sub: string) => !(sub === 'crit' || sub === 'critdmg' || sub === 'dodge');
+/**
+ * v0.9 C-1: the Fine-Tuning row (was the Company tab's "Soul fine-tuning" list). Same engine action, prices, bonuses
+ * and caps; unlimited levels except the capped crit and dodge. Saves need nothing: `soulLevels` is read as before.
+ */
+export function FineTuningRow({ company, act }: { company: CompanyState; act: Act }) {
+  const open = company.rank >= UNLOCKS.soulTuning;
+  return <section className="v9-tuning" data-fine-tuning aria-label="Fine-Tuning">
+    <h3>Fine-Tuning <small>permanent, one stat at a time, for the whole crew</small></h3>
+    {!open ? <p className="v4-locked"><UiIcon name="lock" /> Opens at {rankTitle(UNLOCKS.soulTuning)} (rank {UNLOCKS.soulTuning}). Souls you collect now are saved.</p> :
+      <ul className="v4-soul-list">
+        {SUBS.map(sub => {
+          const level = company.soulLevels[sub];
+          const price = soulCost(level + 1);
+          const cap = soulCap(sub);
+          const capped = cap !== null && level >= cap;
+          return <li key={sub} data-sub={sub}>
+            <span>{STAT_NAMES[sub]} <small>Lv {level}{cap !== null ? `/${cap}` : ''} · +{SOUL_EFFECT[sub]}{pctStat(sub) ? '%' : ''} each</small></span>
+            <button type="button" className="v4-buy small" disabled={capped || company.souls < price} onClick={() => act(c => buySoulLevel(c, sub), 'heal')}>{capped ? 'Capped' : <><UiIcon name="soul" /> {abbreviate(price)}</>}</button>
+          </li>;
+        })}
+      </ul>}
+  </section>;
 }
 
 function Lane({ branch, company, act, cost }: { branch: Branch; company: CompanyState; act: Act; cost: number }) {
@@ -51,11 +90,12 @@ function Lane({ branch, company, act, cost }: { branch: Branch; company: Company
 export function StrategyBoardButton({ company, act }: { company: CompanyState; act: Act }) {
   const [open, setOpen] = useState(false);
   const cost = nextTalentCost(company);
-  const affordable = company.souls >= cost && talentsOwned(company) < BRANCHES.length * NODES_PER_BRANCH;
+  const lanes = isUnlocked(company, 'strategy_board');
+  const affordable = lanes && company.souls >= cost && talentsOwned(company) < BRANCHES.length * NODES_PER_BRANCH;
   return <>
     <button type="button" className="v7-entry" aria-haspopup="dialog" onClick={() => setOpen(true)}>
       <b>Strategy Board</b>
-      <small>{talentsOwned(company)}/{BRANCHES.length * NODES_PER_BRANCH} nodes approved · next {abbreviate(cost)} souls</small>
+      <small>{lanes ? `${talentsOwned(company)}/${BRANCHES.length * NODES_PER_BRANCH} nodes approved · next ${abbreviate(cost)} souls · Fine-Tuning` : `Fine-Tuning open · the lanes open after Dungeon 3`}</small>
       {affordable ? <span className="v7-badge">Ready</span> : <span className="v7-badge quiet">Board</span>}
     </button>
     <Drawer open={open} onClose={() => setOpen(false)} title="Strategy Board" wide>
@@ -63,3 +103,6 @@ export function StrategyBoardButton({ company, act }: { company: CompanyState; a
     </Drawer>
   </>;
 }
+
+/** v0.9 C-1: the Company tab shows the board once its lanes open, or once Fine-Tuning opens (rank 2), whichever is first. */
+export const strategyBoardVisible = (c: CompanyState) => isUnlocked(c, 'strategy_board') || c.rank >= UNLOCKS.soulTuning;

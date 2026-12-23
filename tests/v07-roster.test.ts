@@ -143,8 +143,8 @@ describe('v0.7 new specials in a controlled battle', () => {
     expect(r.events[i + 1]).toMatchObject({ kind: 'heal', target: 'crew:0', special: 'cleanse' });
     expect(r.events.slice(i + 1).some(e => e.kind === 'damage' && e.target === 'crew:0' && (e.special === 'poison' || e.special === 'burn'))).toBe(false);
   });
-  it('hoard: +1% damage per 1,000 gold banked, capped at +50%', () => {
-    expect(hoardPct(0)).toBe(0); expect(hoardPct(12_345)).toBe(12); expect(hoardPct(9e9)).toBe(50);
+  it('hoard: linear to +50% at its cap (v0.9: 2 h of frontier raid income, was 50,000 gold)', () => {
+    expect(hoardPct(0, 50_000)).toBe(0); expect(hoardPct(12_345, 50_000)).toBe(12); expect(hoardPct(9e9, 50_000)).toBe(50);
     const hit = (pct: number) => fight([unit('crew', 'dragon_cfo', 0, { hp: 99999, mag: 100 }, { special: 'hoard', hoardPct: pct })], [target({ res: 0 })], 'g').events.find(e => e.kind === 'damage')!.amount!;
     expect(hit(50)).toBe(Math.round(hit(0) * 1.5));
     expect(hit(80)).toBe(hit(50));

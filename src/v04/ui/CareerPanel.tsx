@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import {
   CAREER_GRADES, CAREER_UNLOCK_LEVEL, GRADE_BONUS_PCT, RENEWAL_STAR_PCT, RESPEC_GEMS, careerGrade, careerOf, careerPathText, careerPaths, chooseCareer,
-  gradeBonusPct, monsterLevelCap, renewCareer, renewalCost, renewalStars, respecCareer,
+  gradeBonusPct, monsterLevelCap, renewCareer, renewalCost, renewalStars, renewalVisible, respecCareer,
 } from '../engine/careers';
 import { abbreviate } from '../engine/format';
 import type { MonsterInstance } from '../engine/types';
@@ -87,7 +87,8 @@ export function CareerPanel({ company, monster, act, initialMode = 'idle' }: { c
       </button>)}
     </div>}
 
-    {monster.level >= cap
+    {/* v0.9 C-3: Career Renewal stays hidden until the first Investor Buyout (or a monster that already renewed). */}
+    {!renewalVisible(company) ? null : monster.level >= cap
       ? mode === 'renew'
         ? <div className="v7-renewal-confirm" role="alertdialog" aria-label="Career Renewal" data-renew-confirm>
           <h4>Career Renewal (optional)</h4>

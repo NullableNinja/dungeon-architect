@@ -31,17 +31,18 @@ export const storyCardId = (s: Pick<StoryParty, 'dungeon' | 'name'>) => `story:$
 export const championCardId = (id: ChampionId | string) => `champion:${id}`;
 
 /** One Special Cases card: who it is and the look to draw it with (the party leader's stable appearance). */
-export interface SpecialCard { id: string; name: string; note: string; classId: ClassId; look: string }
+/** `kind` (v0.9): which Case Files frame the card wears (story party, or a champion party or named champion). */
+export interface SpecialCard { id: string; name: string; note: string; classId: ClassId; look: string; kind: 'story' | 'champion' }
 let specialCache: { stories: unknown; champions: unknown; cards: SpecialCard[] } | null = null;
 export function specialCards(): SpecialCard[] {
   if (specialCache && specialCache.stories === CONTENT05.parties.story && specialCache.champions === CONTENT.adventurers.champions) return specialCache.cards;
   const stories = CONTENT05.parties.story.map((s): SpecialCard => {
     const lead = s.members[0]!;
-    return { id: storyCardId(s), name: s.name, note: `Dungeon ${s.dungeon} · ${s.slot === 'champion' ? 'champion' : 'story'} party`, classId: lead.classId,
+    return { id: storyCardId(s), name: s.name, note: `Dungeon ${s.dungeon} · ${s.slot === 'champion' ? 'champion' : 'story'} party`, classId: lead.classId, kind: s.slot === 'champion' ? 'champion' : 'story',
       look: pickAppearance(lead.classId, `story:${s.dungeon}:${s.name}:${lead.name}`) };
   });
   const champions = CONTENT.adventurers.champions.map((ch): SpecialCard => ({
-    id: championCardId(ch.id), name: ch.name, note: 'Champion', classId: ch.classId, look: pickAppearance(ch.classId, `champion:${ch.name}`),
+    id: championCardId(ch.id), name: ch.name, note: 'Champion', classId: ch.classId, look: pickAppearance(ch.classId, `champion:${ch.name}`), kind: 'champion',
   }));
   specialCache = { stories: CONTENT05.parties.story, champions: CONTENT.adventurers.champions, cards: [...stories, ...champions] };
   return specialCache.cards;

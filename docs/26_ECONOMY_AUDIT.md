@@ -1,5 +1,7 @@
 # 26 — Economy audit: hiring, desks, the Temp Agency, buyout timing and raid length
 
+> **v0.9 pacing target (docs/38):** after WP-01 "the board bites" Dungeon 1 clears in ~35 min (10-seed median 0.59 h). That is kept: the Dungeon 1 target is now **30–45 min**, guarded by `tests/v09-decisions.test.tsx` (10-seed median in 0.5–0.75 h). No tuning changed.
+
 Status: **audit + recommended package**, implemented on branch `worktree-agent-a66435c60cc64f343` (change `20261222-claude-economy-audit-001`) as engine tuning and a minimal Temp Agency. No UI changes. The package is a material gameplay change that needs **Tommy's approval** before merge (§9).
 
 Sources: Tommy's v0.6.1 playtest notes ("gold is ROUGH", "monsters get expensive very quickly", "the number of monsters I have assigned to a single dungeon is RIDICULOUS", the temps/interns idea, raid length vs. more raids, prestige). Read with design v0.5 §14–15, v0.6 §16–17 and v0.7 §5.
@@ -217,7 +219,7 @@ The cost is a slightly slower roaming player late on (frontier at 60 h 38 instea
 | Target | Before | Package |
 |---|---|---|
 | Hire #20 within ~3 h | 7.4 h | 1.9 h (sticky 1.1 h) ✓ |
-| Dungeon 1 in 45–60 min | 47–49 min | 52 min (58 with temps) ✓ |
+| Dungeon 1 in 45–60 min (v0.9: 30–45 min, docs/38) | 47–49 min | 52 min (58 with temps) ✓ |
 | First buyout 15–30 h (unlock dungeon 8) | 15.6 h (sticky 19.2 h) | 16.4 h (sticky 17.2 h) ✓ |
 | Always something to do with gold | hires blocked; gold idle | hires, temps, building, training, supervisors, forge all reachable ✓ |
 | No stretch over ~10 min without progress | 27 stalls in 30 h, longest 43 min (sticky 36 / 54) | 23, longest 51 min (sticky 18 / 40) ✗ (D4) |
