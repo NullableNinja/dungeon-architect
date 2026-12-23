@@ -1462,9 +1462,23 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: Live Playwright smoke at 390×844: Home (floor plan 58% of the screen), Company, Strategy Board, Case Files and Directors drawers opened with zero page errors. [Work log](worklogs/claude/20261223-claude-v070-live-001.md).
 - Next: v0.8 integration on a local branch; ChatGPT batch 2.
 
+<!-- change: 20261223-claude-build-stamp-001 -->
+### 20261223-claude-build-stamp-001 — feat: version and build stamp in Settings; version 0.7.1
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy's request: Settings shows 'Dungeon Architect v0.7.1 · build <commit> · <date>' (vite define __BUILD_SHA__/__BUILD_DATE__ via buildInfo.ts) so he can tell whether he is on the latest build. Version bumped to 0.7.1 for the art drop.
+- Evidence: Full suite green; build embeds the commit; tsc clean. [Work log](worklogs/claude/20261223-claude-build-stamp-001.md).
+- Next: Merge the art wiring; publish v0.7.1.
+
 <!-- change: 20261223-codex-paper-sfx-001 -->
 ### 20261223-codex-paper-sfx-001 — audio: procedural Paper Material cues
 - Date: 2026-12-23 (UTC). Actor: Codex. Task: doc 33 C1, branch codex/v08-paper-sfx, base 1913026.
 - Added 18 seeded Web Audio cues and a local audition page. Caller-controlled muting, bounded gains and source lengths, same-cue throttling guidance, and rarity treatments for chest, seal and foil cues. The existing sound code owns the current runtime setting and playback integration.
 - Evidence: `npx vitest run tests/paper-sfx.test.ts`: `Test Files  1 passed (1)`, `Tests  40 passed (40)`. `npm run build` exited 0. `npm test`: `Test Files  62 passed | 1 skipped (63)`, `Tests  837 passed | 2 skipped (839)`. Chromium at 390×844 played all 18 audition buttons with no page errors. The 72 offline renders at 44.1/48 kHz peaked at 0.023–0.180 with no measured audio outside scheduled cues. [Work log](worklogs/codex/20261223-codex-paper-sfx-001.md).
 - Next: Wire the scheduler into Sound and same-cue throttling, then verify first-tap activation and tune the dice, fire and longer tails on a phone speaker.
+
+<!-- change: 20261223-codex-paper-sfx-sync-001 -->
+### 20261223-codex-paper-sfx-sync-001 — coordination: reconcile Paper Sound Pack with Claude v0.7.1
+- Date: 2026-12-23 (UTC). Actor: Codex. Task: Doc 33 C1 branch sync, codex/v08-paper-sfx, incorporating target 708c221.
+- Preserved Claude's build-stamp revision and the original procedural sound deliverables. Resolved the ledger-only conflict by keeping the complete target history followed by C1.
+- Evidence: `npx vitest run tests/paper-sfx.test.ts` — `Test Files  1 passed (1)`, `Tests  40 passed (40)`. `npm run build` exited 0 including typecheck and Vite's `769 modules transformed`. [Work log](worklogs/codex/20261223-codex-paper-sfx-sync-001.md).
+- Next: Review PR #31 and proceed with Sound integration and physical-phone listening.
