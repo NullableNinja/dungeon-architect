@@ -2613,3 +2613,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.10.2 release, branch v1-int.
 - v0.10.2 = v0.10.1 + W7 content (84f676f): 15 no-repeat line pools, the joke-first narration strip, docs/48 art request (queue item 10 now GO, lead call under delegation) and docs/49 store copy (draft for Tommy and the narrative owner).
 - Evidence: [work log](worklogs/claude/20261224-claude-v0102-001.md); the clean-copy release checks follow.
+
+<!-- change: 20261224-claude-v0102-live-001 -->
+### 20261224-claude-v0102-live-001 — v0.10.2 verified live
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.2 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 95f30c4 (bundle index-DOg8v9Il.js) after 70 s. Live phone smoke 41/42 on the first run: the phone-profile offline test timed out (2.1 min) right after the deploy while the small profile passed in 41 s; the offline test alone then passed 4/4 (both profiles, twice, ~40 s each). Read as a cold CDN right after deploy; the release script now waits 60 s after going live and retries failures once.
