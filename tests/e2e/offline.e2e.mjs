@@ -14,14 +14,14 @@ const swStatus = page => page.evaluate(() => new Promise(resolve => {
 }));
 
 test('the game opens and plays offline after one online visit, and the save persists', async ({ app, context }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(420_000); // a cold CDN right after a deploy can take minutes to serve all 29 MB of art
   const { page } = app;
   await page.goto('./');
   await expect(mainNav(page)).toBeVisible();
   // The worker registers a few seconds after load, precaches the shell and takes control of the page.
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 30_000 });
   await page.evaluate(() => navigator.serviceWorker.controller.postMessage({ type: 'WARM_ART' }));
-  await expect.poll(async () => { const s = await swStatus(page); return s && s.artTotal > 0 && s.artCached === s.artTotal; }, { timeout: 120_000, intervals: [1000] }).toBe(true);
+  await expect.poll(async () => { const s = await swStatus(page); return s && s.artTotal > 0 && s.artCached === s.artTotal; }, { timeout: 300_000, intervals: [1000] }).toBe(true);
   const before = await swStatus(page);
   expect(before.version).toMatch(/^[0-9a-f]{12}$/);
 

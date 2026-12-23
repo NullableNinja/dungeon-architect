@@ -2648,3 +2648,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261223-claude-v0103-live-001 — v0.10.3 verified live
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.3 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages a2b4ded (bundle index-Bhd6IBVy.js) after 160 s. Live phone smoke: 1 passed.
+
+<!-- change: 20261224-claude-v1-int-006 -->
+### 20261224-claude-v1-int-006 — offline e2e: allow a cold CDN; v0.10.3 live record corrected
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v1.0 push W8, branch v1-int.
+- The offline e2e failed on the first live run after both v0.10.2 and v0.10.3 (2.1 min timeout, small/phone profile) and passed on rerun. Cause: it waits for every one of 1,360 art files (~29 MB) to be warmed before going offline, within 120 s; right after a deploy the CDN is cold. Players do not need all art warmed to play offline (art is cached on use). The poll now allows 300 s (test 420 s); the assertion is unchanged.
+- Correction to 20261223-claude-v0103-live-001: the live smoke was 47 passed and 1 failed (offline, cold CDN), then that test passed on the retry — not "1 passed". The release script now records both counts.
