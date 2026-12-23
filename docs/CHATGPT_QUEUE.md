@@ -6,7 +6,7 @@
 - Each item points to its binding spec; follow AGENTS.md for every delivery: a `codex/<topic>` branch, an appended PROJECT_LEDGER.md entry with a work log, and the validators passing. Stay inside the files each item names.
 - Claude updates this file as items open. Always re-read it from the latest `claude/focused-ptolemy-0g8hln` before starting the next item.
 
-**Last updated:** 2026-12-23 by Claude (batch 3 merged; batch 4 open).
+**Last updated:** 2026-12-23 by Claude (v0.8 shipped; open: batch 4, item 8 share card, item 9 theme art).
 
 | # | Status | What | Spec | Branch |
 |---|---|---|---|---|
@@ -17,8 +17,8 @@
 | 5 | **GO after #4 is merged** | Paper Material art, batch 5: redo the Postal and Kitchen boards and tiles (flat walkway ring, like the six approved boards) | doc 30 with `BATCH = 5` | `codex/paper-material-batch-5` |
 | 6 | **MERGED** (T1 PR #27, T2 PR #29, T3 PR #28) | Authored text T1 careers.json, T2 daily.json, T3 caseFiles.json | `docs/33_CHATGPT_WORK_PACKAGES.md` §T1–T3; every text package must pass `tests/content-gate.test.ts` (already on the branch) | `codex/v08-text-careers`, `codex/v08-text-daily`, `codex/v08-text-casefiles` |
 | 7 | **MERGED** (C1 PR #31, C2 PR #30, C3 PR #32, C4 PR #34; Claude wires C1 into sound) | Code modules C1 paper sound pack, C2 golden save corpus, C3 board attrition probe, C4 Playwright smoke tests (new files only; Claude wires them) | doc 33 §C1–C4 | per package |
-| 8 | HOLD (v0.9) | C5 share card for Franchise layout codes | doc 33 §C5 | `codex/v09-share-card` |
-| 9 | **GO** (v0.9 theme; Claude opened it under Tommy's delegation, doc 38) | Paper Material art for the v0.9 theme (doc 37): singed-edge paper surfaces, a horned wax-seal set, Infernal Board stationery (letterhead, crest), a basalt-and-lava desk texture | docs/37_THEME_CASE_STUDY.md |
+| 8 | **GO** (v0.9; Remodel and its layout codes ship in v0.9, doc 38) | C5 share card for Franchise layout codes | doc 33 §C5 | `codex/v09-share-card` |
+| 9 | **GO** (v0.9 theme; Claude opened it under Tommy's delegation, doc 38) | Paper Material art for the v0.9 theme (doc 37): singed-edge paper surfaces, a horned wax-seal set, Infernal Board stationery (letterhead, crest), a basalt-and-lava desk texture | `docs/39_V09_THEME_ART_REQUEST.md` (exact files, sizes, manifest, validator); look and intent in doc 37 | `codex/v09-theme-art` |
 
 **Notes:**
 - Text overlap: doc 30 batches 3 and 4 also list careers, daily and caseFiles TEXT. Doc 33's text packages (#6) take precedence. When a batch reaches those items and the JSON is already merged, deliver the ART only.

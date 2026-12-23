@@ -1966,3 +1966,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - v0.8 release candidate: away goals and the While-you-were-away sheet, reward reveal, threat, QoL, paper restyle, board events, first session, exploit fixes (doc 34), tiered rollout (doc 35), board legibility, board bites WP-01/15, performance pass, review fixes, recruiting D1/D2 (fee base 150, Exit Interview), and the v0.7.2 features. Lead decisions accepted on the recruiting follow-ups: vouchers from the first raid, re-earnable after a buyout, the 6.9 h fastest D5 seed (median 7.9 h).
 - Evidence: Full suite green on the merged tree. [Work log](worklogs/claude/20261223-claude-v080-001.md).
 - Next: Merge into the release branch; clean build; publish.
+
+<!-- change: 20261223-claude-chatgpt-queue-008 -->
+### 20261223-claude-chatgpt-queue-008 — docs: v0.9 theme art request (doc 39); queue items 8 and 9 GO with exact specs
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Wrote doc 39, the exact deliverable spec for queue item 9 (art-source/theme-library: paper surfaces, basalt desk, singed edges, horned wax seals, Infernal Board stationery, themed tapes, embers; manifest schema and validator rules). Opened item 8 (C5 share card for layout codes), since Remodel ships in v0.9. v0.8.0 published.
+- Evidence: Docs only; ledger guard. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-008.md).
+- Next: Tommy pastes the ChatGPT kickoff prompt.
