@@ -39,7 +39,7 @@ describe('v0.7 CareerPanel', () => {
     expect(html.match(/data-path=/g)).toHaveLength(2);
   });
   it('offers Career Renewal at the cap with a confirmation of what is kept', () => {
-    const c = withMonster({ ...newCompany('ui'), souls: 10 }, { level: 25, career: 'enforcer' });
+    const c = withMonster({ ...newCompany('ui'), souls: 10, buyouts: 1 }, { level: 25, career: 'enforcer' }); // v0.9 C-3: after the first buyout
     expect(renderToStaticMarkup(<CareerPanel company={c} monster={first(c)} act={act} />)).toMatch(/Career Renewal · 50 souls/);
     const html = renderToStaticMarkup(<CareerPanel company={c} monster={first(c)} act={act} initialMode="renew" />);
     expect(html).toContain('data-renew-confirm');

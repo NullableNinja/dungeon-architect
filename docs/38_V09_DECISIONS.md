@@ -3,6 +3,11 @@
 **Date:** 2026-12-23. Tommy: "As I have expressed previously, I would like for you to make those decisions." Claude decided
 the open items below; each is reversible in a later point release.
 
+**Implementation (change `20261223-claude-v09-decisions-impl-001`):** C-1, C-3, C-4, the Careers and Forge timings, Leave theft, the Hoard cap, the Dungeon 1 target, the header tap targets and the Case Files binder art are built on `v08-int`, tests in `tests/v09-decisions.test.tsx`. Notes:
+- C-1: the row is called **Fine-Tuning**, not "Overtime" as the brief proposed, because Overtime is already the battle rule in the glossary (from the 60th action). At rank 2 before the Dungeon 3 clear, the board opens with only that row; the four lanes say "Opens after Dungeon 3".
+- Leave: the theft applies once the party has moved (one roll). Before the first roll they carry nothing, so a turn-0 Leave still costs and pays nothing.
+- Hoard: 2 x `raidIncomePerHour(frontier)`, the first-raid pot at the 5-minute design raid (docs/26). Dungeon 1: 6,000 gold; dungeon 5: 24,384; dungeon 10: 140,856 (was 50,000 everywhere).
+
 | Item | Decision | Reason |
 |---|---|---|
 | WP-12 Remodel (Franchise Builder) | **Ship in v0.9**, unlocked at the Dungeon 4 clear with the room-levelling memo | "Dungeon Architect" is the name; the board bites since WP-01, so building matters |

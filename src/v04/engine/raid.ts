@@ -12,7 +12,7 @@ import { dungeonOf, gatesFor, layoutOf, newDungeon, postKey, postsOf, stationedI
 import { walk } from './board';
 import { companyBonus, monsterStats } from './stats';
 import { SKILL_MAX_LEVEL } from './skills';
-import { SKILL_IDS, TRAP_IDS, type BossGate, type CardEffect, type SkillId, type TileId, type TrapId } from './types';
+import { SKILL_IDS, TRAP_IDS, type BossGate, type CardEffect, type ItemInstance, type SkillId, type TileId, type TrapId } from './types';
 import type { MemoEffect, StatusId } from './types'; // v0.8 events
 import type { CompanyState } from './company';
 import { addXp, grantItem, refreshTavern } from './actions';
@@ -516,6 +516,27 @@ export function goldFind(c: CompanyState, d: DungeonState): number {
 }
 const itemWorth = (rarity: string, level: number) => ({ common: 1, uncommon: 1.5, rare: 2.2, epic: 3.2, legendary: 4.6, mythic: 6.6, absurd: 9.5 } as Record<string, number>)[rarity]! * (1 + 0.05 * (level - 1));
 
+/**
+ * What a party that gets out takes with it: 15% of banked gold (capped at the pot, Finance talents apply) and the best
+ * unlocked, unworn item (none on dungeons 1–2 or with the no-theft talent; items looted this raid are never taken).
+ */
+function escapeTheft(c: CompanyState, r: RaidState, fresh: ReadonlySet<string> = new Set()): { gold: number; item: ItemInstance | null } {
+  const t = talentBonus(c);
+  const gold = Math.floor(Math.min(Math.floor(c.gold * RAID.theftPct / 100), r.pot * RAID.theftCapPots) * t.theftMult);
+  const worn = new Set(c.monsters.flatMap(m => Object.values(m.gear)));
+  const probation = !r.division && r.dungeon <= RAID.probationDungeons; // v0.8 WP-15: no item theft on dungeons 1–2 (gold theft stays)
+  const item = t.noItemTheft || probation ? undefined : c.inventory.filter(i => !i.locked && !worn.has(i.uid) && !fresh.has(i.uid) && c.audit?.item !== i.uid).sort((a, b) => itemWorth(b.rarity, b.level) - itemWorth(a.rarity, a.level))[0];
+  return { gold, item: item ?? null };
+}
+/** v0.9: a Leave steals once the party has set foot in the dungeon (one roll); before that they carry nothing. */
+const leaveSteals = (r: RaidState) => r.turn > 0;
+/** What Leave would lose right now (the confirmation's "the party leaves with what they carry"). */
+export function leavePreview(c: CompanyState): { gold: number; item: ItemInstance | null } {
+  const r = c.raid;
+  if (!r || !leaveSteals(r)) return { gold: 0, item: null };
+  return escapeTheft(c, r);
+}
+
 /** End the raid. Monsters win: loot everything. Heroes win: they take 15% of banked gold (capped) and one treasure. */
 export function finishRaid(c: CompanyState, won: boolean, abandoned = false): CompanyState {
   const r = requireRaid(c);
@@ -565,13 +586,12 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   const temps = new Set([...r.fought.filter(isTempId), ...onDesk]).size;
   const salary = Math.min(gold, temps * tempSalary(n));
   if (salary > 0) { gold -= salary; next = { ...next, gold: next.gold - salary }; }
-  if (!won && !abandoned) {
-    stolenGold = Math.floor(Math.min(Math.floor(next.gold * RAID.theftPct / 100), r.pot * RAID.theftCapPots) * t.theftMult);
-    const worn = new Set(next.monsters.flatMap(m => Object.values(m.gear)));
-    const probation = !r.division && n <= RAID.probationDungeons; // v0.8 WP-15: no item theft on dungeons 1–2 (gold theft stays)
-    const loot = t.noItemTheft || probation ? undefined : next.inventory.filter(i => !i.locked && !worn.has(i.uid) && !fresh.has(i.uid) && next.audit?.item !== i.uid).sort((a, b) => itemWorth(b.rarity, b.level) - itemWorth(a.rarity, a.level))[0];
-    if (loot) stolenItem = { defId: loot.defId, rarity: loot.rarity, level: loot.level, ...(loot.affix ? { affix: loot.affix } : {}) };
-    next = { ...next, gold: next.gold - stolenGold, inventory: loot ? next.inventory.filter(i => i.uid !== loot.uid) : next.inventory };
+  // v0.9 (docs/38, doc 34 A-06 residual): a Leave once the party has moved loses what they carry, exactly as an escape.
+  if (!won && (!abandoned || leaveSteals(r))) {
+    const theft = escapeTheft(next, r, fresh);
+    stolenGold = theft.gold;
+    if (theft.item) stolenItem = { defId: theft.item.defId, rarity: theft.item.rarity, level: theft.item.level, ...(theft.item.affix ? { affix: theft.item.affix } : {}) };
+    next = { ...next, gold: next.gold - stolenGold, inventory: theft.item ? next.inventory.filter(i => i.uid !== theft.item!.uid) : next.inventory };
   }
   const total = partiesToClear(n);
   const raidsWon = d.raidsWon + (won ? 1 : 0);
@@ -619,7 +639,7 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   const equipped = autoEquip(done);
   return { ...equipped.company, lastOutcome: { ...outcome, issued: equipped.changes.length } };
 }
-/** Leave mid-raid: counts as a loss, but nothing is stolen. */
+/** Leave mid-raid: counts as a loss; once the party has moved they walk out with the escape theft (v0.9, docs/38). */
 export const abandonRaid = (c: CompanyState): CompanyState => { if (c.raid?.stage === 'battle') fail('You cannot leave in the middle of a fight.'); return finishRaid(c, false, true); }; // review M-5
 export const dismissOutcome = (c: CompanyState): CompanyState => ({ ...c, lastOutcome: null });
 

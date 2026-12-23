@@ -32,6 +32,8 @@ export const RAID = {
   soulsPerHero: 1, soulsDungeonGrowth: 1.25,
   xpPerRaid: 30, xpDungeonGrowth: 1.25, xpLossMult: 0.5,
   heroGearChance: 0.8, roomLevelBonusPct: 4, fortifyPct: 25,
+  // v0.9 Hoard cap (docs/38): the design raid length (docs/26: ~5 min at 1x), for a deterministic raid income per hour.
+  raidMinutesTarget: 5,
 };
 
 export const partiesToClear = (n: number) => Math.min(RAID.partiesCap, Math.round(RAID.partiesBase * RAID.partiesGrowth ** (Math.min(n, 60) - 1)));
@@ -55,6 +57,8 @@ export const championMultFor = (n: number) => (n <= RAID.championEarlyDungeons ?
 export const windedMult = (stacks = 0) => 1 - RAID.windedPct / 100 * Math.max(0, Math.min(RAID.windedMax, Math.floor(stacks)));
 // end v0.8 WP-15 / WP-01
 export const raidPot = (n: number, raid: number, champion: boolean) => Math.round(RAID.potBase * RAID.potDungeonGrowth ** (n - 1) * (1 + RAID.potRaidGrowth * (raid - 1)) * (champion ? RAID.championPot : 1));
+/** v0.9: dungeon n's raid income per hour: its first-raid pot at the design raid length (deterministic, no state). */
+export const raidIncomePerHour = (n: number) => raidPot(n, 1, false) * 60 / RAID.raidMinutesTarget;
 export const ticketGold = (n: number) => Math.round(RAID.ticketBase * RAID.potDungeonGrowth ** (n - 1));
 export const heroLevel = (n: number, raid: number) => 1 + 4 * (n - 1) + (raid - 1);
 

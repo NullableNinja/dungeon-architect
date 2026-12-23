@@ -21,7 +21,7 @@ describe('Case Files binder', () => {
     const html = clean(renderToStaticMarkup(<CaseFilesBinder company={c} act={act} initialPage="knight" />));
     expect(html).toContain('data-page="knight"');
     expect(html).toContain('role="tablist"');
-    expect((html.match(/class="v7-card"/g) ?? []).length).toBe(knights.length);
+    expect((html.match(/class="v7-card[" ]/g) ?? []).length).toBe(knights.length); // v0.9: framed cards add v9-framed
     expect((html.match(/data-owned="false"/g) ?? []).length).toBe(knights.length - 2);
     expect(html).toContain('×7');
     expect(html).toContain(`2/${knights.length} filed`);

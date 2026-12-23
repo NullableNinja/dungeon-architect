@@ -1987,3 +1987,19 @@ Each commit must include at least one new change marker. Include date/time with 
 - GitHub Pages served gh-pages 73e5584 (bundle index-X2m2dQLT.js) about 4 minutes after the deploy left the queue; playtest-build.json reports 0.8.0.
 - Live phone smoke (tests/e2e against https://nullableninja.github.io/dungeon-architect/, pre-installed Chromium): 40/40 at 390×844 and 360×640 (fresh, first session, 18 golden saves), zero browser errors.
 - Evidence: [work log](worklogs/claude/20261223-claude-v080-live-001.md).
+
+<!-- change: 20261223-claude-v09-decisions-impl-001 -->
+### 20261223-claude-v09-decisions-impl-001 — feat(v0.9): docs/38 decisions C-1, C-3, C-4, unlock timings, Leave theft, Hoard cap, D1 target, tap targets, Case Files art
+- Date: 2026-12-23 (America/Chicago); actor: Claude (implementation subagent); task: V05-RAID-BOARD (DEC-038) v0.9, worktree-agent-acb833028dd862c41 on v08-int 05df42e. Not pushed.
+- Built test-first (`tests/v09-decisions.test.tsx`, 33 tests, red before the code):
+  - C-1: Fine-Tuning is the Strategy Board's bottom row, with the same action, prices and caps. The board opens at rank 2 or Dungeon 3, whichever comes first. The Company section is gone. Copy and handbook are updated; no save change.
+  - C-3: Career Renewal is hidden until the first buyout, or while any monster already has a renewal.
+  - C-4: no gem-dust display anywhere; the engine keeps it.
+  - The Forge opens after Dungeon 1 and Careers after Dungeon 5. Grandfathering is kept; docs/35 is updated.
+  - Leave after the first roll applies the escape theft. A paper Leave memo names what they carry.
+  - Hoard is full at 2 h of frontier raid income (D1 6,000 / D5 24,384 / D10 140,856 gold, was 50,000), shown in the Tavern and the personnel file.
+  - D1 target 30–45 min, guarded by the 10-seed median (measured 0.595 h); no tuning.
+  - The Help and Settings buttons have 44 px tap targets (drawn 36 px).
+  - The Case Files binder draws binder_page, the three frames in the manifest window, page tabs and the Case Closed stamp, with a code-drawn fallback. Long Special Case names wrap.
+- Evidence: tsc clean; vitest 81 files / 1,141 tests (17 skipped); exploit probes 15/15; build OK; phone smoke 40/40 (header buttons 44×44 asserted); 390×844 screenshots checked. [Work log](worklogs/claude/20261223-claude-v09-decisions-impl-001.md).
+- Next: the integrator merges with the theme re-skin (tokens at the top of `src/v04/ui/v09.css`); Tommy reviews the "Fine-Tuning" name (the brief said "Overtime", which collides with the battle rule) and the early Hoard buff.

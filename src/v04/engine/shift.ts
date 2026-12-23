@@ -1,5 +1,5 @@
 import { MONSTERS } from './data';
-import { TEMPS } from './data05';
+import { TEMPS, raidIncomePerHour } from './data05';
 import { monsterText } from './content';
 import { monsterStats } from './stats';
 import type { CompanyState } from './company';
@@ -44,7 +44,7 @@ export function buildCrew(company: CompanyState, uids: string[], cards: CardEffe
     const career = careerBattle(effects);
     const v07: Partial<Combatant> = {
       ...(spec.targetsBack ? { targetsBack: true } : {}),
-      ...(spec.special === 'hoard' ? { hoardPct: hoardPct(company.gold) } : {}),
+      ...(spec.special === 'hoard' ? { hoardPct: hoardPct(company.gold, hoardCapGold(company)) } : {}),
       ...(career ? { career } : {}),
     };
     return [{ id: uid, side: 'crew' as const, name: monster.name ?? monsterText(monster.type).name, kind: monster.type, slot, role: spec.role, attack: spec.attack, special: spec.special, taunt: spec.taunt || effects.some(e => e.kind === 'taunt') || undefined, stats, hp, ...(monster.look ? { look: monster.look } : {}), ...v07 }];
@@ -52,8 +52,15 @@ export function buildCrew(company: CompanyState, uids: string[], cards: CardEffe
 }
 
 // ---------- v0.7 roster & careers ----------
-/** Hoard: +1% damage per 1,000 gold banked, capped at +50%. */
-export const hoardPct = (gold: number) => Math.min(50, Math.max(0, Math.floor(gold / 1000)));
+/**
+ * Hoard: up to +50% damage from banked gold. v0.9 (docs/38, doc 34): full strength at 2 hours of the frontier dungeon's
+ * raid income instead of a fixed 50,000 gold, so it scales with progress. Linear below that; whole percents.
+ */
+export const HOARD = { maxPct: 50, capHours: 2 } as const;
+const frontierOf = (c: Pick<CompanyState, 'dungeons'>) => c.dungeons.reduce((n, d) => Math.max(n, d.n), 1);
+/** Gold banked at which Hoard reaches +50%. */
+export const hoardCapGold = (c: Pick<CompanyState, 'dungeons'>) => Math.max(1, Math.round(HOARD.capHours * raidIncomePerHour(frontierOf(c))));
+export const hoardPct = (gold: number, cap: number) => Math.min(HOARD.maxPct, Math.max(0, Math.floor(HOARD.maxPct * gold / Math.max(1, cap))));
 /** The in-battle part of a career path, or undefined when it has none. */
 export function careerBattle(effects: CareerEffect[]): CareerBattle | undefined {
   if (!effects.length) return undefined;

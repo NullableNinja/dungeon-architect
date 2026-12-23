@@ -7,7 +7,7 @@ import { BOARD_ASPECT, reachableTiles, walk } from '../engine/board';
 import { bestFork } from '../engine/forkChoice';
 import { RAID, partiesToClear, roomSlots } from '../engine/data05'; // v0.8 WP-01: RAID
 import { abbreviate } from '../engine/format';
-import { abandonRaid, chooseBuild, chooseMemo, choosePath, heroesAlive, isSkillOffer, offerSkill, partyWinded, pickOffer, resolveRaidBattle, rollDie, type BuildOption, type RaidState } from '../engine/raid';
+import { abandonRaid, leavePreview, chooseBuild, chooseMemo, choosePath, heroesAlive, isSkillOffer, offerSkill, partyWinded, pickOffer, resolveRaidBattle, rollDie, type BuildOption, type RaidState } from '../engine/raid';
 import { SKILL_MAX_LEVEL } from '../engine/skills';
 import type { BossGate, SkillId } from '../engine/types';
 import { BattleView } from './BattleView';
@@ -26,6 +26,7 @@ import { activeDivision } from '../engine/divisions'; // art wire: division stag
 
 import { cardText } from './describe';
 import { roomName } from '../engine/content07'; // v0.8 WP-10
+import { gearDef } from '../engine/content';
 import type { Act } from './act';
 import { buzz, play } from './sound';
 // v0.8 WP-08: threat read, numbers on choices
@@ -70,6 +71,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   // v0.6.1 build pick: the option being looked at (spotlit on the board) and the tile just promoted (celebration).
   const [buildPick, setBuildPick] = useState(0);
   const [promo, setPromo] = useState<{ tile: number; label: string; key: number } | null>(null);
+  const [leaving, setLeaving] = useState(false); // v0.9: the Leave confirmation names what the party carries out
   useEffect(() => { if (!promo) return; const t = window.setTimeout(() => setPromo(null), Math.max(1600, 2600 / speed)); return () => window.clearTimeout(t); }, [promo, speed]);
   useEffect(() => { setBuildPick(0); }, [r.turn]);
   const takeBuild = useCallback((i: number) => {
@@ -206,13 +208,14 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
       <p>{AUTOPILOT.find(a => a.id === autopilot)!.hint}</p>
     </div>
     <div className="v5-raid-controls">
-      <button type="button" className="v4-secondary" onClick={() => { if (window.confirm('Leave this raid? It counts as a loss; the party leaves with its loot (minus one item each), but nothing is stolen.')) act(abandonRaid); }}>Leave</button>
+      <button type="button" className="v4-secondary" onClick={() => setLeaving(true)}>Leave</button>
       <button type="button" className={`v5-roll ${phase.kind === 'dice' ? 'rolling' : ''}`} disabled={!settled || r.stage !== 'roll'} onClick={roll} aria-label="Roll the die">
         <Die value={phase.kind === 'dice' ? phase.value : r.log.at(-1)?.roll ?? 1} rolling={false} />
         <span>{bossNext ? 'Boss!' : 'Roll dice'}</span>
       </button>
       <div className="v4-speed" role="group" aria-label="Speed">{[1, 2, 4].map(v => <button key={v} type="button" aria-pressed={speed === v} onClick={() => onSpeed(v)}>{v}×</button>)}</div>
     </div>
+    <LeaveConfirm company={company} open={leaving} onStay={() => setLeaving(false)} onLeave={() => { setLeaving(false); act(abandonRaid); }} />
     {showIntro && r.turn === 0 && <PartyIntro r={r} auto={introMs !== null} onGo={() => { setShowIntro(false); play('card'); }} odds={<ThreatList company={company} />} /* v0.8 WP-08 */ />}
     {settled && r.stage === 'battle' && r.battle && <div className="v5-overlay v5-battle-overlay">
       <header className="v5-battle-head"><b>{r.context?.kind === 'boss' ? CONTENT05.board.bosses[r.context.gate] : r.context?.kind === 'room' ? roomName(d, r.context.tile) : tileText('minion_room').name}</b><span>{r.info.name}</span></header>
@@ -390,4 +393,29 @@ function MemoOverlay({ company, r, act }: { company: CompanyState; r: RaidState;
       </button>; })}
     </div>
   </div></div>;
+}
+
+/**
+ * v0.9 (docs/38): Leave confirmation. Leaving once the party has moved loses what they are carrying out, exactly as if
+ * they escaped: 15% of banked gold (capped) and the best unlocked, unworn item. A paper memo, so it can be read and
+ * screenshotted (it was a browser confirm).
+ */
+export function LeaveConfirm({ company, open, onLeave, onStay }: { company: CompanyState; open: boolean; onLeave: () => void; onStay: () => void }) {
+  if (!open || !company.raid) return null;
+  const { gold, item } = leavePreview(company);
+  const carried = [
+    ...(gold > 0 ? [`${abbreviate(gold)} gold`] : []),
+    ...(item ? [`your ${gearDef(item.defId).name} (${item.rarity}, Lv ${item.level})`] : []),
+  ];
+  const what = carried.length ? carried.join(' and ') : company.raid.turn > 0 ? 'nothing of yours' : 'nothing yet, they have not moved';
+  return <Drawer open onClose={onStay} title="Leave this raid?">
+    <Sheet kind="memo" title="Raid abandonment form" meta={[['Re', company.raid.info.name], ['Counts as', 'A loss']]} className="v9-leave" stamp={<Stamp text="Void" tone="void" />}>
+      <p data-leave-carry>The party leaves with what they carry: <b>{what}</b>.</p>
+      <p className="v4-muted">Gear from every hero your crew already downed stays yours. No consolation pay on a Leave.{item ? ' Lock an item to keep it out of their hands.' : ''}</p>
+      <div className="v4-detail-actions">
+        <button type="button" className="v4-secondary danger" onClick={onLeave}>Leave the raid</button>
+        <button type="button" className="v4-primary" onClick={onStay}>Keep defending</button>
+      </div>
+    </Sheet>
+  </Drawer>;
 }

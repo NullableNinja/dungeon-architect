@@ -8,10 +8,6 @@
 .v4-header .v4-wallet .v8-wallet-chip { flex: 1; }
 .v4-header .v4-wallet .v8-wallet-chip > span { width: 100%; }
 .v8-wallet-chip:focus-visible > span { outline: 2px solid var(--gold6, #e8b64c); outline-offset: 2px; }
-/* Gem dust: a progress ring around the gem glyph (conic fill = fraction toward the next gem). */
-.v8-gem-ring { display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; border-radius: 50%;
-  background: conic-gradient(var(--gold6, #e8b64c) var(--p, 0%), #ffffff22 0); }
-.v8-gem-ring > .g6-glyph { transform: scale(.78); }
 .v8-wallet-list { list-style: none; margin: 4px 0 12px; padding: 0; display: grid; gap: 6px; }
 .v8-wallet-link { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid #7d5f6c66; border-radius: 10px; background: #ffffff0d; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .v8-wallet-link:disabled { opacity: .55; cursor: default; }
