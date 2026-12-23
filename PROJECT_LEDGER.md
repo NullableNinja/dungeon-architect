@@ -1509,3 +1509,23 @@ Each commit must include at least one new change marker. Include date/time with 
 - PR #33 (batch 2) merged as 20939c8f5 after review, runtime effect generation and the ink-speckle alpha fix; queue item 2 marked MERGED and item 3 (batch 3) opened. Later batches and HOLD items keep their gates.
 - Evidence: Docs only; ledger guard. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-004.md).
 - Next: ChatGPT starts batch 3; doc 33 PR merges.
+<!-- change: 20261223-codex-text-careers-001 -->
+### 20261223-codex-text-careers-001 — content: v0.8 careers copy
+- Date: 2026-12-23 (UTC). Actor: Codex. Task: doc 33 T1, branch codex/v08-text-careers, base 1913026.
+- Authored copy for all 96 career paths, nine career titles, and four four-line event pools. Preserved engine IDs and titles, used Merger wording under the existing schema key, and added no numerical claims to flavour lines.
+- Evidence: `npx vitest run tests/v07-careers.test.ts tests/content-gate.test.ts` returned `Test Files  2 passed (2)` and `Tests  98 passed (98)`. Shape check printed `PASS: 32 types x 3 paths, 9 grades`. [Work log](worklogs/codex/20261223-codex-text-careers-001.md).
+- Next: Review a personnel file and the Associate path chooser at 390×844. Doc 30 batch 3 uses this JSON after it lands.
+
+<!-- change: 20261223-codex-text-careers-sync-001 -->
+### 20261223-codex-text-careers-sync-001 — coordination: reconcile Careers with Claude v0.7.1
+- Date: 2026-12-23 (UTC). Actor: Codex. Task: Doc 33 T1 branch sync, codex/v08-text-careers, incorporating target 708c221.
+- Preserved Claude's build-stamp revision and the original Careers delivery. Resolved the ledger-only conflict with the full target history followed by the Careers entry.
+- Evidence: `npx vitest run tests/v07-careers.test.ts tests/content-gate.test.ts` — `Test Files  2 passed (2)`, `Tests  98 passed (98)`. JSON structure — `PASS: 32 types x 3 paths, 9 grades`. [Work log](worklogs/codex/20261223-codex-text-careers-sync-001.md).
+- Next: Review Careers PR #27 against Claude's integration branch.
+
+<!-- change: 20261223-codex-text-careers-sync-002 -->
+### 20261223-codex-text-careers-sync-002 — coordination: sync Careers after the v0.7.1 art drop
+- Date: 2026-12-23 (UTC). Actor: Codex. Task: Doc 33 T1 branch sync, codex/v08-text-careers, incorporating target ec5033b.
+- Preserved Claude's art wiring and art-drop revisions, the Careers delivery and its prior sync record. Resolved the sole ledger conflict without changing the Careers JSON.
+- Evidence: `npx vitest run tests/v07-careers.test.ts tests/content-gate.test.ts --maxWorkers=2` — `Test Files  2 passed (2)`, `Tests  98 passed (98)`. JSON structure — `PASS: 32 types x 3 paths, 9 grades`. [Work log](worklogs/codex/20261223-codex-text-careers-sync-002.md).
+- Next: Review Careers PR #27 against Claude's updated integration branch.
