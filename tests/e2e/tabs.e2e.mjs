@@ -79,10 +79,14 @@ async function walkTabs(app, info, prefix) {
   await dismissExplainers(app, info, `${prefix}-gear`);
   await checkScreen(app, info, `${prefix}-gear`);
   const treasury = page.getByRole('tab', { name: 'Treasury' });
-  await treasury.tap();
-  await expect(treasury).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('region', { name: 'Treasury' })).toBeVisible();
-  await checkScreen(app, info, `${prefix}-treasury`);
+  // v0.8 rollout (docs/35_FEATURE_ROLLOUT.md): the Treasury opens after Dungeon 1, so a fresh company has no tab yet.
+  if (await treasury.count() === 0) recordSkip(info, `${prefix} Treasury`, 'Gear does not offer the Treasury yet for this save (opens after Dungeon 1).');
+  else {
+    await treasury.tap();
+    await expect(treasury).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('region', { name: 'Treasury' })).toBeVisible();
+    await checkScreen(app, info, `${prefix}-treasury`);
+  }
 
   await selectTab(page, 'Hire');
   await dismissExplainers(app, info, `${prefix}-hire`);

@@ -5,6 +5,8 @@ import { CONTENT, monsterText } from '../engine/content';
 import { MONSTERS } from '../engine/data';
 import { hireCostFor } from '../engine/roster';
 import { HiringContractCard, RarityBadge, rarityFrameClass } from './RosterUi';
+import { isUnlocked } from '../engine/unlocks'; // v0.8 rollout
+import { LockedChip } from './Unlocks';
 import { abbreviate } from '../engine/format';
 import { SceneBanner, UiIcon } from './art';
 import { MonsterSprite } from './art05';
@@ -44,6 +46,6 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
         </article>;
       })}
     </div>
-    <HiringContractCard company={company} act={act} />
+    {isUnlocked(company, 'contracts') ? <HiringContractCard company={company} act={act} /> : <LockedChip company={company} ids={['contracts']} />}{/* v0.8 rollout */}
   </div>;
 }

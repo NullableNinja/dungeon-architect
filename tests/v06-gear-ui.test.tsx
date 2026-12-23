@@ -64,7 +64,7 @@ describe('Gear tab — forge', () => {
 
 describe('Gear tab — treasury', () => {
   it('shows the three chests with prices, guarantees and the legendary pity counter', () => {
-    const c = { ...company(), chestPity: 3 };
+    const c = { ...company(), chestPity: 3, prefs: { autoEquip: true, showAllFeatures: true } }; // v0.8 rollout: Treasury opens after D1
     const html = renderToStaticMarkup(<GearScreen company={c} act={act} initialTab="treasury" />);
     expect(html.match(/class="g6-chest-card"/g)).toHaveLength(3);
     for (const chest of CHESTS) {

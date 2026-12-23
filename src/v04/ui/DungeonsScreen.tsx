@@ -15,6 +15,7 @@ import { BoardTileIcon, MonsterSprite, TrapIcon, companyMapUrl } from './art05';
 import type { Act } from './act';
 import { RaidView, type Autopilot } from './RaidView';
 import { Ledger, Sheet, Stamp, useAnyDrawerOpen } from './paper';
+import { isUnlocked } from '../engine/unlocks'; // v0.8 rollout
 import { directorName } from '../engine/directors';
 import { Coach } from './help/Coach';
 import { CalmContext } from './help/calm'; // v0.8 WP-04
@@ -95,7 +96,7 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
     ...(gems ? [{ label: 'Gems', value: `+${gems}`, tone: 'gain' as const }] : []),
     { label: 'Staff training (XP)', value: `+${abbreviate(o.xp)}` },
     ...(o.items.length ? [{ label: 'Assets acquired', value: `${o.items.length} item${o.items.length === 1 ? '' : 's'}` }] : []),
-    ...(o.director ? [{ label: o.director.joined ? 'Joined the Board of Directors' : 'Director tenure', value: o.director.joined ? directorName(o.director.id) : `${directorName(o.director.id)} · tenure ${o.director.tenure}`, tone: 'gain' as const }] : []),
+    ...(o.director && isUnlocked(company, 'directors') /* v0.8 rollout: Lords join quietly until the Board opens */ ? [{ label: o.director.joined ? 'Joined the Board of Directors' : 'Director tenure', value: o.director.joined ? directorName(o.director.id) : `${directorName(o.director.id)} · tenure ${o.director.tenure}`, tone: 'gain' as const }] : []),
     ...(o.temps ? [{ label: `Temp payroll (${o.temps} temp${o.temps === 1 ? '' : 's'})`, value: `−${abbreviate(o.salary ?? 0)}`, tone: 'loss' as const }] : []),
     ...(o.issued ? [{ label: 'Issued to crew (auto-equip)', value: `${o.issued} change${o.issued === 1 ? '' : 's'}` }] : []),
   ];
@@ -106,7 +107,7 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
       <blockquote>“{o.line}”</blockquote>
       <LootCeremony won={o.won} abandoned={!!o.abandoned} gold={o.gold} souls={o.souls ?? 0} items={o.items.length} stolen={!!o.stolenGold || !!o.stolenItem} />
       <Ledger rows={rows} />
-      {o.director && (() => { const line = directorLine(o.director.id, o.director.joined ? 'join' : 'tenure', `${o.dungeon}:${o.raidNo ?? ''}`); return line ? <blockquote className="v8-director-line">{directorName(o.director.id)}: “{line}”</blockquote> : null; })()}
+      {o.director && isUnlocked(company, 'directors') && (() => { const line = directorLine(o.director.id, o.director.joined ? 'join' : 'tenure', `${o.dungeon}:${o.raidNo ?? ''}`); return line ? <blockquote className="v8-director-line">{directorName(o.director.id)}: “{line}”</blockquote> : null; })()}
       {o.items.length > 0 && <div className="v5-loot-pour" aria-label="Gear acquired">{o.items.map((it, i) => <span key={i} style={{ animationDelay: `${i * 110}ms` }}><GearIcon defId={it.defId} rarity={it.rarity} /></span>)}</div>}
       {o.cleared && <p className="v4-unlock">Dungeon cleared. {o.newDungeon ? `${name(dungeonOf(company, o.newDungeon))} is now open, and ` : ''}you can hire a supervisor to run {name(d)} for passive income.</p>}
     </Sheet>

@@ -9,7 +9,8 @@ import { Coach } from '../src/v04/ui/help/Coach';
 
 const noop = () => {};
 const withSeen = (c: CompanyState, seen: string[]) => ({ ...c, seen }) as CompanyState;
-const fresh = () => withSeen(newCompany('help-seed'), []);
+// v0.8 rollout: every department open, so the triggers are tested on their own (tests/v08-unlocks covers the gating).
+const fresh = () => withSeen({ ...newCompany('help-seed'), prefs: { autoEquip: true, showAllFeatures: true } }, []);
 const inRaid = () => startRaid(fresh(), 1);
 
 describe('handbook copy', () => {

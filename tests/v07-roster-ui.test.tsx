@@ -55,7 +55,7 @@ describe('v0.7 CareerPanel', () => {
 
 describe('v0.7 tavern, contracts and promotion UI', () => {
   it('tavern shows a rarity badge and a tiered price on each candidate, and the contracts', () => {
-    let c: CompanyState = { ...newCompany('tav'), rank: 6, gold: 1e6, gems: 200 };
+    let c: CompanyState = { ...newCompany('tav'), rank: 6, gold: 1e6, gems: 200, prefs: { autoEquip: true, showAllFeatures: true } }; // v0.8 rollout: contracts open after D3
     c = { ...c, tavern: refreshTavern(c) };
     const html = renderToStaticMarkup(<TavernScreen company={c} act={act} />);
     expect(html.match(/data-candidate=/g)).toHaveLength(3);

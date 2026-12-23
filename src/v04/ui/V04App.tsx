@@ -31,6 +31,11 @@ import { CORES } from '../engine/types';
 import type { Autopilot } from './RaidView';
 import { CurrencySheet, gemRing, type Currency } from './CurrencySheet'; // v0.8 WP-14
 import './v08.css'; // v0.8 QoL
+// v0.8 tiered rollout (docs/35_FEATURE_ROLLOUT.md)
+import { announceUnlocks, baselineUnlocks, isUnlocked, needsBaseline, pendingAnnouncements, setShowAllFeatures, showAllFeatures, type FeatureId, type FeatureWhere } from '../engine/unlocks';
+import { UnlockCard } from './Unlocks';
+import { anyDrawerOpenNow, useAnyDrawerOpen } from './paper';
+import { coachActive } from './help/seen';
 
 /** Phone Back: leave raid mode for HQ (the raid keeps its place). */
 function RaidBack({ onBack }: { onBack: () => void }) { useBack(true, onBack); return null; }
@@ -64,7 +69,9 @@ const TABS: { id: Tab; label: string; icon: 'floor' | 'crew' | 'promotion' | 'bl
 /* v0.8 WP-11: red dots mean only "something free to claim" (designer brief): supervisor income worth collecting or a
    finished Briefing objective (both on Home), a free hire, a Case Files page reward (Company). Nothing else gets a dot. */
 function badges(c: CompanyState, now: number): Partial<Record<Tab, boolean>> {
-  return freeClaims(c, now, localDateKey(new Date(now)));
+  // v0.8 rollout: no dot for a department the player cannot see yet (the Briefing, Case Files).
+  const b = freeClaims(isUnlocked(c, 'daily_briefing') ? c : { ...c, daily: null }, now, localDateKey(new Date(now)));
+  return { ...b, company: b.company && isUnlocked(c, 'case_files') };
 }
 /* end v0.8 WP-11 */
 export const SETTINGS_KEY = 'dungeon-architect:v04:settings';
@@ -102,6 +109,7 @@ export function V04App() {
   const [levelUps, setLevelUps] = useState<{ key: string; uid: string; level: number }[]>([]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [wallet, setWallet] = useState<Currency | null>(null); // v0.8 WP-14
+  const [gearSection, setGearSection] = useState<{ tab: 'inventory' | 'forge' | 'treasury'; key: number }>({ tab: 'inventory', key: 0 }); // v0.8 rollout: "Show me"
   const [settings, setSettings] = useState(() => readSettings(typeof window === 'undefined' ? undefined : window.localStorage));
   const saveBlocked = useRef(!!loadError);
 
@@ -154,6 +162,29 @@ export function V04App() {
   useTabRequests(t => { play('tap'); setTab(t); });
   const away = <AwaySheet company={company} act={act} open={awayOpen} onClose={closeAway} />;
   /* end v0.8 WP-05 */
+  // v0.8 rollout: a save the rollout has not looked at yet opens what it already has silently (no flood of cards).
+  // Silent bookkeeping, not a player action: no sound, no vibration.
+  useEffect(() => { if (needsBaseline(company)) setState(cur => ({ ...cur, company: baselineUnlocks(cur.company) })); }, [company]);
+  // The "New department opened" memo waits for a calm moment: no raid on screen, no statement, no tour, no other
+  // drawer or overlay. It shows every department that opened since the last memo, then files them as read.
+  const pending = pendingAnnouncements(company);
+  const pendingKey = pending.join(',');
+  const drawerOpen = useAnyDrawerOpen();
+  const [memo, setMemo] = useState<FeatureId[]>([]);
+  const calm = !raidMode && !(tab === 'home' && company.lastOutcome) && !coachActive(company) && ceremony === null && !settingsOpen && !awayOpen && wallet === null;
+  useEffect(() => {
+    if (memo.length || !pendingKey || !calm || drawerOpen) return;
+    const t = window.setTimeout(() => { if (!anyDrawerOpenNow()) setMemo(pendingKey.split(',') as FeatureId[]); }, 700);
+    return () => window.clearTimeout(t);
+  }, [memo.length, pendingKey, calm, drawerOpen]);
+  const closeMemo = () => { const ids = memo; setMemo([]); act(c => announceUnlocks(c, ids)); };
+  const showMe = (where: FeatureWhere) => {
+    closeMemo(); play('tap'); setRaidOpen(false);
+    if (where.startsWith('gear')) setGearSection(g => ({ tab: where === 'gear:forge' ? 'forge' : where === 'gear:treasury' ? 'treasury' : 'inventory', key: g.key + 1 }));
+    setTab(where.startsWith('gear') ? 'gear' : where as Tab);
+  };
+  const unlockMemo = memo.length > 0 && <UnlockCard company={company} ids={memo} onDone={closeMemo} onShow={showMe} />;
+  /* end v0.8 rollout */
   const dungeons = <DungeonsScreen company={company} act={act} speed={settings.speed} onSpeed={speed => setSettings((s: typeof settings) => ({ ...s, speed }))}
     autopilot={settings.autopilot} onAutopilot={autopilot => setSettings((s: typeof settings) => ({ ...s, autopilot }))}
     showRaid={raidOpen} onRaidOpen={setRaidOpen} />;
@@ -182,7 +213,7 @@ export function V04App() {
       {tab === 'home' && dungeons}
       {tab === 'crew' && <CrewScreen company={company} act={act} onNotice={setToast} />}
       {tab === 'company' && <CompanyScreen company={company} act={act} onNotice={setToast} />}
-      {tab === 'gear' && <GearScreen company={company} act={act} onNotice={setToast} />}
+      {tab === 'gear' && <GearScreen key={gearSection.key} initialTab={gearSection.tab} company={company} act={act} onNotice={setToast} />}
       {tab === 'hire' && <TavernScreen company={company} act={act} />}
     </div>
     <nav className="v4-tabs" aria-label="Main">
@@ -199,6 +230,7 @@ export function V04App() {
     {tab === 'gear' && (() => { const id = nextExplainer(company, ['blacksmith', 'treasury'], { chestAffordable: CHESTS.some(ch => (ch.currency === 'gold' ? company.gold : company.gems) >= chestPrice(company, ch.id)) }); return id ? <Explainer id={id} company={company} act={act} /> : null; })()}
     {toast && <div className="v4-toast" role="status">{toast}</div>}
     {away /* v0.8 WP-05 */}
+    {unlockMemo /* v0.8 rollout */}
     {levelUps.length > 0 && <div className="v5-levelups" aria-live="polite">{levelUps.map(l => {
       const m = company.monsters.find(x => x.uid === l.uid);
       if (!m) return null;
@@ -226,6 +258,9 @@ export function V04App() {
         <h2>Settings</h2>
         <label className="v4-toggle"><input type="checkbox" checked={settings.sound} onChange={e => setSettings((s: typeof settings) => ({ ...s, sound: e.target.checked }))} /> Sound effects</label>
         <label className="v4-toggle"><input type="checkbox" checked={settings.haptics} onChange={e => setSettings((s: typeof settings) => ({ ...s, haptics: e.target.checked }))} /> Vibration</label>
+        {/* v0.8 rollout: veterans and testers can open every department at once (saved with the company). */}
+        <label className="v4-toggle"><input type="checkbox" checked={showAllFeatures(company)} onChange={e => { const on = e.target.checked; act(c => setShowAllFeatures(c, on)); }} /> Show all features</label>
+        <p className="v4-muted small v8u-setting-note">Departments normally open as your company grows. This shows them all now.</p>
         <p className="v4-muted v6-build-stamp">Dungeon Architect {buildLabel()}<br /><small>Compare this with the latest release Claude announces to know you are up to date.</small></p>
         <button type="button" className="v4-secondary danger" onClick={resetCompany}>Start a new company</button>
         <button type="button" className="v4-primary" onClick={() => setSettingsOpen(false)}>Done</button>

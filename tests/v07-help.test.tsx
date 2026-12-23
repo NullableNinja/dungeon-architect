@@ -26,10 +26,11 @@ const SCREENS: HelpScreen[] = ['home', 'crew', 'gear', 'hire', 'company'];
 const veteran = (patch: Partial<CompanyState> = {}): CompanyState => {
   const c = newCompany('v07-help');
   // v0.8 WP-04: forks and cards now queue on Home too; this fixture has read them.
-  return { ...c, counters: { ...c.counters, raids: 5 }, seen: ['orientation', 'forks', 'cards'], ...patch };
+  // v0.8 rollout: these tests check each trigger with every department open (tests/v08-unlocks covers the gating).
+  return { ...c, counters: { ...c.counters, raids: 5 }, seen: ['orientation', 'forks', 'cards'], prefs: { autoEquip: true, showAllFeatures: true }, ...patch };
 };
 /** A brand-new company: the coach tour is running. */
-const rookie = (patch: Partial<CompanyState> = {}): CompanyState => ({ ...newCompany('v07-help'), seen: [], ...patch });
+const rookie = (patch: Partial<CompanyState> = {}): CompanyState => ({ ...newCompany('v07-help'), seen: [], prefs: { autoEquip: true, showAllFeatures: true }, ...patch });
 const clone = (m: MonsterInstance, uid: string, patch: Partial<MonsterInstance> = {}): MonsterInstance => ({ ...m, uid, ...patch });
 const withCleared = (c: CompanyState, deepest: number): CompanyState =>
   ({ ...c, dungeons: Array.from({ length: deepest }, (_, i) => ({ ...c.dungeons[0]!, n: i + 1, cleared: true })) });

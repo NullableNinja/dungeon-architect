@@ -33,7 +33,7 @@ export interface CompanyState {
   /** The last finished raid, for the outcome ceremony. */
   lastOutcome: RaidOutcome | null;
   /** v0.6 player preferences that belong to the company save. */
-  prefs: { autoEquip: boolean };
+  prefs: { autoEquip: boolean; /** v0.8 rollout (docs/35): Settings "Show all features"; absent = off. */ showAllFeatures?: boolean };
   /** v0.6 Forge & Treasury (design §17.1): bones from every board action, rare gems, fractional manager gems. */
   bones: number;
   gems: number;
