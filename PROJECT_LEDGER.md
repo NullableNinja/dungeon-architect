@@ -1440,3 +1440,26 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Get Stronger** (`engine/advice.ts`, `ui/Threat08.tsx`): on every loss (and so on the Auto-continue pause), up to 4 affordable one-tap fixes ranked by measured crew-power gain at the lost dungeon: post idle monsters, temps, equip, merger, training, Strategy Board, room upgrade, hire; then an easier dungeon to replay, or "raid again" so a loss always shows one fix.
 - Evidence: tests/v08-threat-advice.test.tsx 17/17 (determinism, cache and no state change, D1 champion vs weak posts = Risky at the final gate, typical read < 30 ms (measured 7–18 ms on 1–6 h saves), advice picks the right fix for constructed states); tsc clean; full suite 60 files / 729 tests (--maxWorkers=2). [Work log](worklogs/claude/20261223-claude-v08-threat-001.md).
 - Next: not verified: the brief's "stat-first player clears D3 in 8 of 12 seeds" (re-measure after WP-01's heroScale retune); threat stamps art (P1); Auto-continue still picks memo option 0.
+
+<!-- change: 20261223-claude-chatgpt-workpackages-001 -->
+### 20261223-claude-chatgpt-workpackages-001 — docs: ChatGPT work packages (doc 33): authored text and isolated code modules for v0.8
+- Date: 2026-12-23 (America/Chicago); actor: Claude (production coordinator); task: V05-RAID-BOARD (DEC-038), ChatGPT queue item 6; branch worktree-agent-a69aca4ca4a5b58ed on claude/focused-ptolemy-0g8hln at c259332 (v0.7.0). Docs only; not pushed.
+- [docs/33_CHATGPT_WORK_PACKAGES.md](docs/33_CHATGPT_WORK_PACKAGES.md) holds paste-ready prompts, by value. Each has a `codex/<topic>` branch, strict file ownership (new files only; nothing under src/v04/engine, src/v04/ui, CSS or configs), an exact schema or API, and its checks:
+  - T1 careers.json, T2 daily.json, T3 caseFiles.json, ahead of their doc 30 art batches; whichever lands first wins, and doc 30 then delivers art only;
+  - C1 Paper sound pack (`scheduleSfx` behind the Sound setting);
+  - C2 golden save corpus;
+  - C3 board attrition probe for the WP-01 targets;
+  - C4 Playwright phone smoke tests (isolated, *.e2e.mjs);
+  - C5 share card (v0.9, optional);
+  - Appendix A `tests/content-gate.test.ts` fails on any rejected content entry.
+- Not duplicated: the 24 monsters.json entries, roomNames.json and the roster looks are already in doc 30 batch 1. Director lines, talents, audit, buyout, divisions and handbook are delivered.
+- Deferred, each with a trigger: Handbook v0.7/v0.8, memos and hero events, pop-up captions, more art, Remodel.
+- Evidence: Appendix A green on c259332 and 3e25167 (78 tests) and 7b567e5 (54). It fails on the careers/daily rejected-entry fixtures, and tsc exits 0 with it. The career, daily and album tests pass (32). [Work log](worklogs/claude/20261223-claude-chatgpt-workpackages-001.md).
+- Next: lead sets CHATGPT_QUEUE item 6 to GO and may commit Appendix A. Tommy approves sending.
+
+<!-- change: 20261223-claude-chatgpt-queue-002 -->
+### 20261223-claude-chatgpt-queue-002 — docs: open doc 33 in the ChatGPT queue; add the content gate test
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Queue items 6 (careers, daily, caseFiles text) and 7 (sound pack, golden saves, attrition probe, e2e smoke) are GO; the share card is HOLD for v0.9. tests/content-gate.test.ts (doc 33 Appendix A) is on the branch, so every text package fails loudly if an entry would be rejected. Doc 33 text takes precedence over the text items in doc 30 batches 3-4.
+- Evidence: tests/content-gate.test.ts 78/78; tsc clean. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-002.md).
+- Next: ChatGPT works the queue; v0.8 integration.
