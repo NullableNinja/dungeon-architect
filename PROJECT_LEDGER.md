@@ -1481,3 +1481,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged the art wiring (58771dc) onto the release branch and re-ran the processor so Paper Material batch 1's roster-library looks (24 new types x 2) are included; anomalies: none. The v0.5 art test now accepts delivered roster looks per type. Every component keeps its fallback.
 - Evidence: Suite green; tests/test_art_processor.py OK; all source validators PASS; build OK; 390×844 smoke (Home, incident report, raid, Treasury, Company, Buyout boardroom, Strategy Board, Hire): zero page errors, zero HTTP errors, zero broken images. [Work log](worklogs/claude/20261223-claude-v071-art-drop-001.md).
 - Next: Publish v0.7.1 (approved by Tommy).
+
+<!-- change: 20261223-codex-e2e-smoke-001 -->
+### 20261223-codex-e2e-smoke-001 — test: add isolated Playwright phone smoke
+- Date: 2026-12-23 UTC. Codex QA, Doc 33 C4, `codex/v08-e2e-smoke`, based on Claude’s `ec5033b`.
+- Added a self-contained Chromium smoke package for 390×844 and 360×640 touch viewports. It completes a fresh raid, visits each Main tab and the available named drawers, and runs the same navigation against every present C2 save. It captures PNGs and reports small touch targets.
+- Evidence: `npm test` on `e36457f` passed 797 and skipped two. Typecheck and Vite Preview build passed. The `708c221` Playwright run covered both fresh sessions and all 18 C2 saves at both sizes, with 38 initial passes and two saved-fork overlay failures. After correcting the test’s explainer sequence, the six affected reruns passed. The art-wired `ec5033b` browser run passed six focused checks across fresh tabs, saved forks and the Postal raid. [Work log](worklogs/codex/20261223-codex-e2e-smoke-001.md).
+- Claude owns startup vibration sequencing and the named-room UI. The smoke models a device without vibration support, records the current numbered Crew posting addresses, and checks the rest of the visible text.
