@@ -1481,3 +1481,24 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged the art wiring (58771dc) onto the release branch and re-ran the processor so Paper Material batch 1's roster-library looks (24 new types x 2) are included; anomalies: none. The v0.5 art test now accepts delivered roster looks per type. Every component keeps its fallback.
 - Evidence: Suite green; tests/test_art_processor.py OK; all source validators PASS; build OK; 390×844 smoke (Home, incident report, raid, Treasury, Company, Buyout boardroom, Strategy Board, Hire): zero page errors, zero HTTP errors, zero broken images. [Work log](worklogs/claude/20261223-claude-v071-art-drop-001.md).
 - Next: Publish v0.7.1 (approved by Tommy).
+
+<!-- change: 20261223-codex-paper-material-batch2-001 -->
+### 20261223-codex-paper-material-batch2-001 — Paper Material Batch 2 source delivery
+- Date: 2026-12-23 UTC. Codex, queue item 2 and Doc 30 §5, `codex/paper-material-batch-2` from Claude’s `708c221`.
+- Delivered 14 new WebPs totalling 2,232,590 bytes. Completed looks 01–02 for all 24 new monsters, six paper reward effects, the reward card back, the away header, five reward stamps and four repeating textures.
+- Evidence: All four cumulative validators and both Python processor tests passed. Full Vitest suite passed 798 tests with two skipped. Typecheck passed. [Work log](worklogs/codex/20261223-codex-paper-material-batch2-001.md).
+- Claude owns runtime integration. Batch 3 opens after Batch 2 merges.
+
+<!-- change: 20261223-codex-pr33-ledger-sync-001 -->
+### 20261223-codex-pr33-ledger-sync-001 — Reconcile Paper Material Batch 2 with Claude's runtime art drop
+- Date: 2026-12-23 UTC. Codex, PR #33. Retained both ledger histories and the original art-source delivery on the ec5033b base.
+- Evidence: All four source validators and three processor tests passed. In isolated QA, generating the six new FX entries resolved the art-wire test and all 76 focused tests passed. [Work log](worklogs/codex/20261223-codex-pr33-ledger-sync-001.md).
+- Runtime integration needs the new FX metadata, and the ink mask needs its source alpha preserved by the processor.
+
+<!-- change: 20261223-claude-pr33-merge-001 -->
+### 20261223-claude-pr33-merge-001 — Merge PR #33 (Paper Material batch 2) with runtime effects and ink-speckle alpha
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: art integration (Tommy's request), branch claude/focused-ptolemy-0g8hln.
+- Reviewed #33 (548d623, a44da00) against ec5033b: fx-library fx_paper_01, paper-kit card back and haul header, roster-library roster_01/02 (looks 01–02 for all 24 types), ui-kit reward stamps and textures, and validator extensions. fx-library, paper-kit, roster-library and ui-kit validators PASS; ledger guard PASS on both commits.
+- Generated the six batch-2 runtime effects (confetti_burst, seal_break, red_tape_snip, merger_slam, coin_chips, synergy_thread) and their fx.json index entries with the processor (anomalies: none). Processor fix: textures that use transparency keep their alpha (ink_speckle is RGBA 0–255); opaque textures stay RGB. Regression test added to tests/test_art_processor.py. Two art tests made batch-agnostic (roster looks now exist for some types).
+- Evidence: Tests  813 passed; tests/test_art_processor.py OK; tsc clean. [Work log](worklogs/claude/20261223-claude-pr33-merge-001.md).
+- Next: mark Batch 3 GO; doc 33 PRs.

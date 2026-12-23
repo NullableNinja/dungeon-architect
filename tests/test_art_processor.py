@@ -243,5 +243,16 @@ class ArtWireStepsTest(unittest.TestCase):
             self.assertIn('encoded 0,', again.stdout)
 
 
+class RuntimeTextureTest(unittest.TestCase):
+    """Paper Material batch 2: the ink-speckle texture is an alpha mask and must keep its alpha after processing."""
+    def test_ink_speckle_keeps_alpha(self):
+        f = REPO / 'src' / 'v04' / 'art' / 'v05' / 'ui' / 'texture-ink_speckle.webp'
+        if not f.exists():
+            self.skipTest('ink speckle not processed')
+        im = Image.open(f)
+        self.assertEqual(im.mode, 'RGBA')
+        self.assertLess(im.getchannel('A').getextrema()[0], 255)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

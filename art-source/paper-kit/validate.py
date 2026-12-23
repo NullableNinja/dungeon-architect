@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the Batch 1 Paper Material source assets with Pillow."""
+"""Validate the cumulative Paper Material source assets with Pillow."""
 
 import hashlib
 from itertools import dropwhile, takewhile
@@ -27,12 +27,16 @@ GROUPS = {
         'photo_corner', 'pointer_finger', 'envelope_closed', 'envelope_open',
         'sign_plate', 'deco_corner', 'pennant', 'foil_star',
     ),
+    'card_back': ('card_back',),
+    'haul_header': ('haul_header',),
 }
+SINGLE_IMAGES = {'card_back': ((512, 768), 'card_back'), 'haul_header': ((1024, 512), 'vignette')}
 
 
 def edge_ramps(alpha):
-    scans = [alpha.crop((0, row, CELL, row + 1)).tobytes() for row in range(0, CELL, 8)]
-    scans.extend(alpha.crop((col, 0, col + 1, CELL)).tobytes() for col in range(0, CELL, 8))
+    width, height = alpha.size
+    scans = [alpha.crop((0, row, width, row + 1)).tobytes() for row in range(0, height, 8)]
+    scans.extend(alpha.crop((col, 0, col + 1, height)).tobytes() for col in range(0, width, 8))
     for scan in scans:
         for direction in (scan, scan[::-1]):
             first = dropwhile(lambda value: value <= 40, direction)
@@ -53,6 +57,11 @@ def validate_cutout(crop, identifier):
             if value > 40:
                 x, y = index % CELL, index // CELL
                 assert (x - 128) ** 2 + (y - 128) ** 2 <= 100 ** 2, (identifier, x, y)
+    validate_edges(crop, identifier)
+
+
+def validate_edges(crop, identifier):
+    alpha = crop.getchannel('A')
     pixels = crop.tobytes()
     edges = 0
     white = 0
@@ -64,6 +73,19 @@ def validate_cutout(crop, identifier):
     ramps = list(edge_ramps(alpha))
     if ramps and sum(ramp <= 4 for ramp in ramps) / len(ramps) < 0.9:
         print(f'WARNING: {identifier} has soft opacity on more than 10% of sampled edges.', file=sys.stderr)
+
+
+def validate_single(crop, identifier):
+    width, height = crop.size
+    alpha = crop.getchannel('A')
+    box = alpha.getbbox()
+    assert box and min(box[0], box[1], width - box[2], height - box[3]) >= width * .04, (identifier, box)
+    if identifier == 'card_back':
+        for x in (0, width - 5):
+            for y in (0, height - 5):
+                assert alpha.crop((x, y, x + 5, y + 5)).getextrema() == (0, 0), identifier
+        assert alpha.getpixel((width // 2, height // 2)) > 200, identifier
+    validate_edges(crop, identifier)
 
 
 def main():
@@ -78,18 +100,23 @@ def main():
     for sheet in manifest['sheets']:
         sheet_id = sheet['id']
         reference = sheet_id == 'reference_sheet'
-        size = (1536, 1024) if reference else (1024, 1024)
-        columns = 1 if reference else 4
+        single = sheet_id in SINGLE_IMAGES
+        if reference:
+            size, kind = (1536, 1024), 'reference'
+        elif single:
+            size, kind = SINGLE_IMAGES[sheet_id]
+        else:
+            size, kind = (1024, 1024), 'emblem' if sheet_id == 'emblems_01' else 'ornament'
+        columns = 1 if reference or single else 4
         width, height = (dimension // columns for dimension in size)
-        kind = 'reference' if reference else 'emblem' if sheet_id == 'emblems_01' else 'ornament'
         path = ROOT / f'{sheet_id}.webp'
         assert (sheet['width'], sheet['height']) == size and sheet['file'] == path.name
         assert (sheet['columns'], sheet['rows'], sheet['frameWidth'], sheet['frameHeight']) == (columns, columns, width, height)
-        assert (sheet['batch'], sheet.get('opaque', False)) == (1, reference)
+        assert (sheet['batch'], sheet.get('opaque', False)) == (2 if single else 1, reference)
         owners = [entry for entry in entries if entry['sheetId'] == sheet_id]
         assert tuple(entry['id'] for entry in owners) == GROUPS[sheet_id]
         assert len(owners) == sheet['entryCount'] == columns ** 2
-        assert path.stat().st_size <= (350_000 if reference else 300_000), sheet_id
+        assert path.stat().st_size <= (350_000 if reference or single else 300_000), sheet_id
         with Image.open(path) as atlas:
             assert (atlas.mode, atlas.size, atlas.format) == ('RGB' if reference else 'RGBA', size, 'WEBP')
             for cell, entry in enumerate(owners):
@@ -100,12 +127,14 @@ def main():
                 x, y = cell % columns * width, cell // columns * height
                 assert entry['frames'] == [dict(frame=0, cell=cell, x=x, y=y, width=width, height=height)]
                 crop = atlas.crop((x, y, x + width, y + height))
-                if not reference:
+                if single:
+                    validate_single(crop, identifier)
+                elif not reference:
                     validate_cutout(crop, identifier)
                 digest = hashlib.sha256(crop.tobytes()).digest()
                 assert digest not in hashes, (identifier, 'duplicate image')
                 hashes.add(digest)
-    print('PASS: 1 Paper Material reference, 16 emblems with 3 circular chit faces, and 16 ornaments.')
+    print('PASS: 1 Paper Material reference, 16 emblems with 3 circular chit faces, 16 ornaments, card back, and haul header.')
 
 
 if __name__ == '__main__':

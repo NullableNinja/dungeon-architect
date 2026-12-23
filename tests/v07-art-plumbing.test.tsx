@@ -181,8 +181,12 @@ describe('v0.7 look repair (save load)', () => {
     expect(fixed).toBe(pickMonsterLook('goblin_grunt', 'seed:m7'));
     expect(repairLook('seed', { type: 'goblin_grunt', uid: 'm7', look: 'goblin_grunt' })).toBe(fixed);
     expect(repairLook('seed', { type: 'goblin_grunt', uid: 'm7', look: MONSTER_LOOKS.goblin_grunt[3] })).toBe(MONSTER_LOOKS.goblin_grunt[3]);
-    expect(MONSTER_LOOKS.hellhound_courier).toEqual([]); // no roster art yet: the placeholder look stays
-    expect(repairLook('seed', { type: 'hellhound_courier', uid: 'm8', look: 'hellhound_courier' })).toBe('hellhound_courier');
+    // Roster art arrives in batches: a type that has looks repairs to one; a type still without art keeps its placeholder.
+    for (const type of Object.keys(MONSTER_LOOKS) as (keyof typeof MONSTER_LOOKS)[]) {
+      const got = repairLook('seed', { type, uid: 'm8', look: type });
+      if (MONSTER_LOOKS[type].length) expect(MONSTER_LOOKS[type]).toContain(got);
+      else expect(got).toBe(type);
+    }
   });
   it('decodeSave repairs it, and a second load changes nothing', () => {
     const c = newCompany('looks');

@@ -77,6 +77,18 @@
       "frameWidth": 256,
       "frameHeight": 256,
       "entryCount": 6
+    },
+    {
+      "id": "fx_paper_01",
+      "file": "fx_paper_01.webp",
+      "batch": 3,
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 6
     }
   ],
   "entries": [
@@ -1773,6 +1785,306 @@
           "width": 256,
           "height": 256,
           "state": "open_glowing"
+        }
+      ]
+    },
+    {
+      "id": "confetti_burst",
+      "name": "Confetti Burst",
+      "sheetId": "fx_paper_01",
+      "row": 0,
+      "kind": "impact",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": null,
+      "combo": null,
+      "element": "physical",
+      "fps": 12,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "seal_break",
+      "name": "Seal Break",
+      "sheetId": "fx_paper_01",
+      "row": 1,
+      "kind": "impact",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": null,
+      "combo": null,
+      "element": "magic",
+      "fps": 12,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "red_tape_snip",
+      "name": "Red Tape Snip",
+      "sheetId": "fx_paper_01",
+      "row": 2,
+      "kind": "impact",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": null,
+      "combo": null,
+      "element": "physical",
+      "fps": 12,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "merger_slam",
+      "name": "Merger Slam",
+      "sheetId": "fx_paper_01",
+      "row": 3,
+      "kind": "impact",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": null,
+      "combo": null,
+      "element": "magic",
+      "fps": 12,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "coin_chips",
+      "name": "Coin Chips",
+      "sheetId": "fx_paper_01",
+      "row": 4,
+      "kind": "impact",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": null,
+      "combo": null,
+      "element": "physical",
+      "fps": 12,
+      "loop": false,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "synergy_thread",
+      "name": "Synergy Thread",
+      "sheetId": "fx_paper_01",
+      "row": 5,
+      "kind": "loop",
+      "tier": "approved-upcoming",
+      "skillId": null,
+      "evolved": false,
+      "statusId": null,
+      "combo": null,
+      "element": "physical",
+      "fps": 8,
+      "loop": true,
+      "anchor": "center",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 1,
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 2,
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "frame": 3,
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
         }
       ]
     }

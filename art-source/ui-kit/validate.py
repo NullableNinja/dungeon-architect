@@ -20,10 +20,23 @@ threat_inks = {
     'even': (168, 116, 26),
     'risky': (179, 18, 46),
 }
+reward_inks = {
+    'hired': (31, 143, 102),
+    'merged': (168, 116, 26),
+    'claimed': (31, 143, 102),
+    'collected': (168, 116, 26),
+    'cleared': (179, 18, 46),
+}
+paper_inks = {**threat_inks, **reward_inks}
 textures='paper_aged paper_ledger panel_ink brass_foil'.split()
+paper_textures = {'card_crimson', 'paper_manila', 'vellum', 'ink_speckle'}
 expected={**{k:(kind,ids,k+'.webp',(1024,1024),(256,256),True) for k,(kind,ids) in atlas_ids.items()},
-          **{'stamp_'+x:('stamp',[x],f'stamps/{x}.webp',(1024,512),(1024,512),True) for x in [*stamps, *threat_inks]},
+          **{'stamp_'+x:('stamp',[x],f'stamps/{x}.webp',(1024,512),(1024,512),True) for x in [*stamps, *paper_inks]},
           **{'texture_'+x:('texture',[x],f'textures/{x}.webp',((256,256) if x=='brass_foil' else (512,512)),((256,256) if x=='brass_foil' else (512,512)),False) for x in textures}}
+for texture in paper_textures:
+    mask = texture == 'ink_speckle'
+    size = (256, 256) if mask else (512, 512)
+    expected[f'texture_{texture}'] = ('texture', [texture], f'textures/{texture}.webp', size, size, mask)
 sheets={s['id']:s for s in manifest['sheets']}
 assert len(sheets)==len(manifest['sheets']) and set(sheets)==set(expected)
 assert len({(e['kind'],e['id']) for e in manifest['entries']})==len(manifest['entries']), 'IDs must be unique within kind'
@@ -37,9 +50,9 @@ def alpha_ramp_width(samples):
     return None
 
 
-def validate_threat_stamp(stamp_id, sheet, image):
+def validate_paper_stamp(stamp_id, sheet, image):
     file = sheet['file']
-    assert sheet['batch'] == 2, (file, 'threat stamps are UI kit batch 2')
+    assert sheet['batch'] == (2 if stamp_id in threat_inks else 3), file
     assert (root / file).stat().st_size <= 350_000, (file, 'stamp exceeds 350 KB')
     width, height = image.size
     alpha = image.getchannel('A')
@@ -47,7 +60,7 @@ def validate_threat_stamp(stamp_id, sheet, image):
     assert box and min(box[0], box[1], width-box[2], height-box[3]) >= width * .04, (file, 'need 4% clear margin')
     pixels = image.tobytes()
     visible = {(r, g, b) for r, g, b, a in zip(pixels[::4], pixels[1::4], pixels[2::4], pixels[3::4]) if a > 40}
-    assert visible == {threat_inks[stamp_id]}, (file, 'one ink only, including the silhouette edge')
+    assert visible == {paper_inks[stamp_id]}, (file, 'one ink only, including the silhouette edge')
     samples = [alpha.crop((0, y, width, y+1)).tobytes() for y in range(box[1], box[3], 8)]
     samples.extend(alpha.crop((x, 0, x+1, height)).tobytes() for x in range(box[0], box[2], 8))
     ramps = [ramp for line in samples for sample in (line, line[::-1])
@@ -58,12 +71,20 @@ def validate_threat_stamp(stamp_id, sheet, image):
     return alpha.tobytes()
 
 
-threat_silhouettes = set()
+stamp_silhouettes = set()
 for sid,(kind,ids,file,size,cell,transparent) in expected.items():
     s=sheets[sid]
     assert s['file']==file and (s['width'],s['height'])==size and (s['cellWidth'],s['cellHeight'])==cell and s['transparent']==transparent
     im=Image.open(root/file)
     assert im.size==size and im.format=='WEBP'
+    alpha_tile = ids[0] == 'ink_speckle'
+    if ids[0] in paper_textures:
+        assert s['batch'] == 3 and (root / file).stat().st_size <= 350_000, file
+    if alpha_tile:
+        # This texture repeats edge-to-edge. Its transparent pixels are the pores in the ink.
+        solid = sum(im.getchannel('A').histogram()[128:]) / (im.width * im.height)
+        assert .82 <= solid <= .88, (file, solid)
+        assert all(band.getextrema() == (0, 0) for band in im.split()[:3]), (file, 'black ink')
     es=sorted((e for e in manifest['entries'] if e['sheetId']==sid),key=lambda e:e['cell'])
     assert [e['id'] for e in es]==ids
     cw,ch=cell; cols=size[0]//cw; rows=size[1]//ch
@@ -76,21 +97,26 @@ for sid,(kind,ids,file,size,cell,transparent) in expected.items():
         x,y=i%cols*cw,i//cols*ch
         if i<len(ids):
             e=es[i]; assert (e['cell'],e['x'],e['y'],e['width'],e['height'],e['kind'])==(i,x,y,cw,ch,kind),e
-        if transparent:
+        if transparent and not alpha_tile:
             a=im.crop((x,y,x+cw,y+ch)).getchannel('A')
             if i>=len(ids): assert a.getbbox() is None, (file,i,'unused cell not empty')
             else:
                 assert a.getextrema()==(0,255) and sum(a.histogram()[128:])>100,(file,i,'empty/non-opaque')
                 box=a.getbbox(); assert box and min(box[0],box[1],cw-box[2],ch-box[3])>=10,(file,i,'padding',box)
-    if not transparent:
+    if not transparent or alpha_tile:
         # WebP compression may introduce a small edge difference; test repeated material edges.
         lr=ImageStat.Stat(ImageChops.difference(im.crop((0,0,1,im.height)),im.crop((im.width-1,0,im.width,im.height)))).mean
         tb=ImageStat.Stat(ImageChops.difference(im.crop((0,0,im.width,1)),im.crop((0,im.height-1,im.width,im.height)))).mean
         assert max(lr+tb)<8,(file,lr,tb)
-    if kind == 'stamp' and ids[0] in threat_inks:
-        silhouette = validate_threat_stamp(ids[0], s, im)
-        assert silhouette not in threat_silhouettes, (file, 'duplicate threat stamp')
-        threat_silhouettes.add(silhouette)
+        if alpha_tile:
+            # The ink mask needs an exact alpha seam.
+            alpha = im.getchannel('A')
+            assert alpha.crop((0, 0, 1, im.height)).tobytes() == alpha.crop((im.width-1, 0, im.width, im.height)).tobytes()
+            assert alpha.crop((0, 0, im.width, 1)).tobytes() == alpha.crop((0, im.height-1, im.width, im.height)).tobytes()
+    if kind == 'stamp' and ids[0] in paper_inks:
+        silhouette = validate_paper_stamp(ids[0], s, im)
+        assert silhouette not in stamp_silhouettes, (file, 'duplicate Paper Material stamp')
+        stamp_silhouettes.add(silhouette)
 assert set(e['sheetId'] for e in manifest['entries'])==set(expected)
 extras={e['id']:e for e in manifest['extras']}
 ids={f'{x}_{y}' for x in ['supply','rare','legendary'] for y in ['closed','open']}|{'forge'}

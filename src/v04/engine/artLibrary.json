@@ -65,13 +65,22 @@
    "void",
    "favoured",
    "even",
-   "risky"
+   "risky",
+   "hired",
+   "merged",
+   "claimed",
+   "collected",
+   "cleared"
   ],
   "texture": [
    "paper_aged",
    "paper_ledger",
    "panel_ink",
-   "brass_foil"
+   "brass_foil",
+   "card_crimson",
+   "paper_manila",
+   "vellum",
+   "ink_speckle"
   ],
   "chest": [
    {

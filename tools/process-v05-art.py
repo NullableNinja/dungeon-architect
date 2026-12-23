@@ -338,7 +338,11 @@ def ui_kit(w: Writer, anomalies: list[str]) -> dict:
             anomalies.append(f'ui-kit/{kind}/{eid}: empty cell')
         size = UI_KIT_SIZES[kind]
         if kind == 'texture':
-            w.save(im.convert('RGB'), out / 'ui' / f'texture-{eid}.webp', quality=80)
+            # Paper Material batch 2: a texture that uses transparency (the ink-speckle alpha mask) keeps its alpha;
+            # opaque surfaces (card, manila, vellum) are flattened to RGB.
+            rgba = im.convert('RGBA')
+            has_alpha = rgba.getchannel('A').getextrema()[0] < 255
+            w.save(rgba if has_alpha else rgba.convert('RGB'), out / 'ui' / f'texture-{eid}.webp', quality=80)
         else:
             w.save(im, out / 'ui' / f'{kind}-{eid}.webp', size, quality=86)
         meta[kind].append(eid)

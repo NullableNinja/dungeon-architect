@@ -11,3 +11,8 @@
 - Inspected all six rows against a dark background, including 128 px previews. The coin shower keeps coins distributed vertically in every frame. The gear and soul effects break apart and fade. The thief-dash row keeps a dropped coin visible as the dust dissipates.
 - The sack and door are four selectable states. The full and bursting sacks share a fixed base with the earlier sack states. The vault door uses a consistent stone opening and base across all four poses. The swinging panel is illustrated individually in the ajar and open states, so use these as discrete changes.
 - The validator checks exact row order, bounds and transparency, distinct frames, timings, anchors and named states. Runtime slicing, ceremony hookup and playback tuning await Claude.
+
+## Batch 3 QA notes
+
+- `fx_paper_01.webp` adds 24 transparent-background cells. Reviewed all rows on ink and cream. The five impacts fade across their last poses, and the gold thread keeps the same endpoints through its stitch cycle.
+- The validator checks effect IDs, element, centre anchor, timings and cell padding. It also covers the previous combat and loot sheets, including the named loot states.
