@@ -35,15 +35,16 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 ### W1 — Navigation and the Defend button (C3)
 | Item | Source | Status |
 |---|---|---|
-| Always-visible red Defend button; Company HQ rooms; where-am-I headers; predictable back; shortcuts | Tommy; doc 41 IA rows | building (nav team) |
-| Map every old screen to its new home; an "everything" index | Jun | building |
+| Always-visible red Defend button; Company HQ rooms; where-am-I headers; predictable back; shortcuts | Tommy; doc 41 IA rows | merged on v1-int (doc 42) |
+| Map every old screen to its new home; an "everything" index | Jun | merged on v1-int |
+| Collapse the Dungeons header cards at 360×640 (crowded above the board) | JUN-12, nav report | todo |
 
 ### W2 — Systems integration and balance (C5)
 | Item | Source | Status |
 |---|---|---|
-| v0.10 battle controls onto v0.9.2; pacing guard fixed by tuning incidents | doc 40 | building (integration team) |
-| Temps over capacity; Fine-Tuning explainer timing; gold precision past 2^53 | Rex, Jun | building (integration team) |
-| Board fatigue (keystone), trap-row limit, gold-find cap | R-006, R-010, MARCUS-15 | todo, after W2 integration |
+| v0.10 battle controls onto v0.9.2; pacing guard fixed by tuning incidents (Double shift weight 1 → 2) | doc 40 | merged on v1-int |
+| Temps over capacity; Fine-Tuning explainer timing; gold precision past 2^53 | Rex, Jun | merged on v1-int |
+| Board fatigue (keystone), trap-row limit, gold-find cap | R-006, R-010, MARCUS-15 | building (balance team, doc 44) |
 | Buyout re-clears worth it; rollout re-table (Case Files at the D2 clear, Item Audits at the first L100 item, Divisions at D10, split the D4 bundle) | R-011, MARCUS-05/06/10 | todo |
 | Directors that scale and counter; supervisor cost curve; active-play bonus | MARCUS-07/08 | todo |
 | A simulator player that plays the real game (Directors, rollout) | MARCUS-03/17 | todo |
@@ -101,3 +102,8 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Doc 41 decisions 1–2 (Remodel caps, D60 clamp) | yes; shipped in v0.9.2 | lead (delegated) |
 | Doc 41 decisions 3–15 | take the roadmap's recommendation unless Tommy says otherwise; recorded here as each lands | lead (delegated) |
 | Navigation: Defend on every screen, rooms as menus | yes | Tommy |
+| Bar = Dungeons · Crew · DEFEND · Hire · HQ (Hire, not Gear: Gear is mostly automatic and its Forge/Treasury open later) | keep | lead |
+| Quick-action row hidden on Dungeons and HQ (each already shows those actions) | keep | lead |
+| Away sheet: "Collect & defend" in one tap rather than Defend collecting silently (the collect is a payoff moment) | keep | lead |
+| Under Auto-continue the champion card auto-dismisses with "Herd this one by hand" rather than pausing | keep (autopilot never stalls unexpectedly) | lead |
+| Balance: D3, D5, D7, D12, D13, D14 of doc 41 as recommended (see doc 44) | yes | lead (delegated) |

@@ -2454,3 +2454,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - The bar is Dungeons · Crew · **DEFEND** · Hire · HQ. Defend (always visible outside raid mode) opens the frontier's next raid via the Incident Report, resumes a raid in progress ("turn N"), says "Collect first" under the away sheet (which gains Collect & defend), and when disabled says why with a one-tap fix (relocate the previous team, post idle monsters, or Hire). Gear and Company are rooms of **Company HQ**, a directory of every department with a line, to-do badges and the rollout's "Opens after" notes; Everything A to Z lists every screen and panel. Room header (h1 + back) on every room; Back and Escape close the top sheet, then go up one level; drawers never stack two deep and take, trap and return focus (JUN-21/R-033). Home's OPEN FOR RAIDS removed (JUN-12). Presentation only: no rule, unlock or save change. Design and old → new map: docs/42_NAVIGATION.md.
 - Evidence: tsc clean; vitest 1,358 passed / 52 skipped; build OK; ui-kit validator PASS; phone smoke 40/40. [Work log](worklogs/claude/20261224-claude-v10-nav-001.md).
 - Next: Tommy playtest; decisions in docs/42 §7 (Gear in the bar or HQ, quick-action dock placement, auto-collect, small-phone Home density).
+
+<!-- change: 20261224-claude-v1-int-001 -->
+### 20261224-claude-v1-int-001 — v1.0 integration: battle controls, juice and navigation together
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v1.0 push (docs/43), branch v1-int → claude/focused-ptolemy-0g8hln.
+- Merged v0.10 integration (391c17d), W3 juice (ef09e86) and W1 navigation (28385bf). Conflicts: V04App wallet chips (nav's button-level names kept with the integration team's big-gold abbreviation), the Fine-Tuning explainer copy (rooms named + "rest opens after Dungeon 3"), an e2e comment.
+- Doc 43 statuses and lead decisions (nav open questions, champion card under Auto-continue, balance decisions) recorded.
+- Evidence: 1,446 tests passed (52 skipped); all art validators PASS; phone smoke 40/40 on the combined build. [Work log](worklogs/claude/20261224-claude-v1-int-001.md).
