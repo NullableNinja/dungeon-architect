@@ -1,0 +1,698 @@
+/*
+ * Dungeon Architect v0.9 — "The Infernal Desk" (docs/37_THEME_CASE_STUDY.md, mockup docs/theme-case-study/mock-infernal2.html).
+ * The monster company's scrapbook, resting on basalt with lava light underneath: cream lined and graph pages, kraft and
+ * sticker language, a blueprint raid board, office props as content, and an infernal layer (singed page edges, ember
+ * accents, horned red wax seals). Replaces the dark crimson "Corporate Hell" skin. Loaded LAST (src/main.tsx).
+ *
+ * Rules (doc 37): stickers are things; paper is information; stitched cardstock is an action. Colour meaning is fixed:
+ * tomato/ember = raids, danger and the main action; teal = crew and help; mustard = gold and loot; plum = bosses and
+ * gems. Hand lettering only for titles and big numbers; the body face is Nunito. Nothing interactive is tilted.
+ *
+ * Performance (docs/32): no filters on lists (sticker drop-shadows only on single large art), compositor-only motion,
+ * one shared texture. Battle rule (v0.7.2): no filter on fighter wrappers.
+ *
+ * Section 1 is the token sheet; section 2 maps every older sheet's custom properties onto it, so most screens re-skin
+ * through tokens; sections 3+ restyle the frame and the screens in order of play time.
+ */
+
+/* =====================================================================================================================
+   1. Tokens
+   ================================================================================================================== */
+:root {
+  /* desk */
+  --v9-basalt: #3a2f2c; --v9-basalt-dk: #241c1a; --v9-basalt-hi: #4a3d39;
+  --v9-lava: #ff7a1e; --v9-ember: #ff8a2a; --v9-ember-lt: #ffb347;
+  --v9-kraft: #b8895a; --v9-kraft-dk: #8c5f34; --v9-kraft-lt: #d2ab7c;
+  /* paper */
+  --v9-page: #f8f1e3; --v9-page-hi: #fffaf0; --v9-card: #fffdf7; --v9-card-edge: #ddd0b6; --v9-card-edge-dk: #c7b796;
+  --v9-tab: #e7d8bd; --v9-tab-dk: #d6c4a3;
+  --v9-manila: #ecd29c; --v9-manila-dk: #c9a463; --v9-manila-edge: #a98446;
+  --v9-note: #fbe68a; --v9-note-dk: #e7c94a; --v9-note-edge: #c9a92a;
+  --v9-grid: rgb(62 104 158 / .12); --v9-rule: rgb(62 104 158 / .22); --v9-margin: rgb(214 74 58 / .45);
+  --v9-blueprint: #22548e; --v9-blueprint-dk: #173d6b; --v9-blueprint-line: rgb(255 255 255 / .11);
+  /* ink (on paper: ink 12:1, ink-2 6.6:1 on the page and 4.9:1 on a tab — both pass 4.5:1 for body text on --v9-page) */
+  --v9-ink: #23304b; --v9-ink-2: #4e586f; --v9-ink-3: #8a90a3; --v9-on-dark: #fff7ea;
+  /* meaning */
+  --v9-tomato: #cc3a17; --v9-tomato-dk: #92250b; --v9-tomato-ink: #a8300f;
+  --v9-teal: #23968b; --v9-teal-dk: #16695f;
+  --v9-mustard: #eaaa25; --v9-mustard-dk: #b07a0d; --v9-mustard-ink: #855a00;
+  --v9-plum: #7b4799; --v9-plum-dk: #55296f;
+  --v9-sky: #5fb8e8; --v9-sky-dk: #2c7fb0;
+  --v9-wax: #b3200d; --v9-wax-dk: #7d1305; --v9-wax-hi: #ef5a3a;
+  /* type */
+  --v9-brush: 'Caveat Brush', 'Patrick Hand', 'Comic Sans MS', cursive;
+  --v9-hand: 'Patrick Hand', 'Comic Sans MS', cursive;
+  --v9-body: 'Nunito', ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --v9-plan: 'Architects Daughter', 'Patrick Hand', cursive;
+  /* radii */
+  --v9-r-xs: 3px; --v9-r-sm: 4px; --v9-r: 10px; --v9-r-lg: 14px; --v9-r-tab: 12px 12px 4px 4px; --v9-r-pill: 999px;
+  /* shadows (one lamp above; warm brown, never black on paper) */
+  --v9-lift-1: 0 1px 0 rgb(60 40 20 / .14), 0 2px 4px rgb(60 40 20 / .16);
+  --v9-lift: 0 1px 0 rgb(60 40 20 / .10), 0 3px 6px rgb(60 40 20 / .16), 0 10px 18px -8px rgb(60 40 20 / .28);
+  --v9-lift-3: 0 2px 0 rgb(60 40 20 / .12), 0 6px 12px rgb(60 40 20 / .22), 0 18px 30px -10px rgb(60 40 20 / .4);
+  --v9-desk-lift: 0 2px 6px rgb(0 0 0 / .5), 0 0 10px rgb(255 120 40 / .15);
+  --v9-sticker: drop-shadow(0 1.5px 0 rgb(60 40 20 / .25)) drop-shadow(0 4px 5px rgb(60 40 20 / .18));
+  /* singed corners: four radial burns, painted on one ::after per page */
+  --v9-singe:
+    radial-gradient(circle at 0 0, rgb(55 18 4 / .7), rgb(170 70 12 / .32) 16px, transparent 36px),
+    radial-gradient(circle at 100% 0, rgb(55 18 4 / .55), rgb(170 70 12 / .28) 12px, transparent 28px),
+    radial-gradient(circle at 100% 100%, rgb(55 18 4 / .7), rgb(170 70 12 / .32) 18px, transparent 40px),
+    radial-gradient(circle at 0 100%, rgb(55 18 4 / .5), rgb(170 70 12 / .28) 10px, transparent 28px);
+  --v9-singe-edge: inset 0 0 0 1.5px rgb(110 40 8 / .38), inset 0 0 20px rgb(150 60 10 / .4);
+  /* surfaces */
+  --v9-lined: linear-gradient(var(--v9-rule) 1px, transparent 1px) 0 6px / 100% 26px, var(--v9-page);
+  --v9-graph: linear-gradient(var(--v9-grid) 1px, transparent 1px) 0 0 / 100% 18px, linear-gradient(90deg, var(--v9-grid) 1px, transparent 1px) 0 0 / 18px 100%, var(--v9-page);
+  --v9-blueprint-sheet: linear-gradient(var(--v9-blueprint-line) 1px, transparent 1px) 0 0 / 100% 18px, linear-gradient(90deg, var(--v9-blueprint-line) 1px, transparent 1px) 0 0 / 18px 100%,
+    radial-gradient(120% 80% at 50% 0%, #2a63a3, var(--v9-blueprint) 55%, var(--v9-blueprint-dk));
+  --v9-desk:
+    radial-gradient(ellipse 80% 22% at 50% 104%, rgb(255 120 30 / .62), rgb(255 80 20 / .2) 55%, transparent 75%),
+    radial-gradient(ellipse 45% 12% at 12% 0%, rgb(255 110 30 / .26), transparent 70%),
+    linear-gradient(115deg, transparent 47.2%, rgb(255 120 40 / .42) 48%, rgb(255 170 80 / .5) 48.5%, transparent 49.3%),
+    linear-gradient(62deg, transparent 70%, rgb(255 120 40 / .34) 70.6%, transparent 71.3%),
+    radial-gradient(circle at 30% 40%, rgb(255 255 255 / .05) 0 1px, transparent 2px) 0 0 / 7px 7px,
+    var(--v9-basalt);
+  /* motion (re-uses the Paper Material curves) */
+  --v9-t-fast: 120ms; --v9-t: 200ms; --v9-t-slow: 320ms;
+  --v9-ease: cubic-bezier(.2, .8, .2, 1); --v9-spring: cubic-bezier(.34, 1.56, .64, 1);
+  /* tap height (v0.8 review: wallet chips are 44 px) */
+  --v9-tap: 44px;
+}
+
+/* =====================================================================================================================
+   2. Map the older sheets' custom properties onto the palette (v04/v05/v06 base, Paper Material, board, unlocks...)
+   ================================================================================================================== */
+:root {
+  color-scheme: light;
+  /* v0.6 Corporate Hell: dark surfaces become paper, light text becomes ink */
+  --ink-0: var(--v9-page); --ink-1: var(--v9-card); --ink-2: #f3ead8; --rule: var(--v9-card-edge);
+  --text: var(--v9-ink); --text-dim: var(--v9-ink-2);
+  --gold6: #8f6206; --crimson: var(--v9-tomato); --hot: var(--v9-tomato-ink); --mint: var(--v9-teal-dk); --arcane: var(--v9-plum); --paper6: var(--v9-page);
+  --display: var(--v9-brush); --sans: var(--v9-body);
+  --cut: inset(0 round var(--v9-r-sm)); --cut-sm: inset(0 round var(--v9-r-xs));
+  /* v0.4 base (re-pointed again so inherited rules pick the new palette) */
+  --parchment: var(--ink-2); --paper: var(--v9-card); --plum: var(--v9-ink); --plum-2: var(--ink-2); --burgundy: var(--v9-tomato);
+  --terracotta: var(--v9-tomato); --goblin: var(--v9-teal); --gold: var(--v9-mustard-dk); --ink: var(--v9-ink); --muted: var(--v9-ink-2); --line: var(--v9-card-edge);
+  --r-common: #7a7263; --r-uncommon: #3f9a52; --r-rare: #2f74c8; --r-epic: #8a4fc9; --r-legendary: #d99412; --r-mythic: #d6455d; --r-absurd: #1fb3ad;
+  /* Paper Material: core edges become the beige card edge; ink on paper becomes navy ink */
+  --pm-edge-black: var(--v9-card-edge); --pm-edge-black-base: var(--v9-card-edge-dk); --pm-edge-crimson: var(--v9-tomato-dk); --pm-edge-hot: var(--v9-tomato-dk);
+  --pm-edge-gold: var(--v9-mustard-dk); --pm-edge-cream: var(--v9-card-edge); --pm-edge-manila: var(--v9-manila-edge); --pm-edge-mint: var(--v9-teal-dk); --pm-edge-arcane: var(--v9-plum-dk);
+  --pm-manila: var(--v9-manila); --pm-cream: var(--v9-page); --pm-ink-on-paper: var(--v9-ink); --pm-ink-dim-on-paper: var(--v9-ink-2); --paper-edge: #fffaf0;
+  --pm-z1: var(--v9-lift-1); --pm-z2: var(--v9-lift); --pm-z3: var(--v9-lift-3); --pm-z4: var(--v9-lift-3); --pm-z5: var(--v9-lift-3);
+  --pm-soft1: 0 1px 3px rgb(60 40 20 / .18); --pm-soft2: 0 2px 5px rgb(60 40 20 / .18), 0 8px 14px -6px rgb(60 40 20 / .24); --pm-soft3: 0 4px 8px rgb(60 40 20 / .22), 0 14px 22px -8px rgb(60 40 20 / .32);
+  --pm-bevel: inset 0 0 0 0 transparent; --pm-drawer: 0 -10px 28px rgb(0 0 0 / .45);
+  --pm-para: inset(0 round var(--v9-r-xs)); --pm-tab: inset(0 round 10px 10px 3px 3px);
+  /* v0.8 board legibility: categories follow the fixed colour meaning; chits are cream stickers with an ink keyline */
+  --tile-danger: var(--v9-tomato); --tile-help: var(--v9-teal); --tile-loot: var(--v9-mustard); --tile-perk: var(--v9-sky); --tile-boss: var(--v9-plum); --tile-neutral: #cbbfa6;
+  --tile-keyline: var(--v9-ink); --tile-edge: #ffffff; --tile-face: var(--v9-card); --tile-face-hi: #ffffff; --tile-glyph-ink: #ffffff;
+  --tile-choose: #ffd166; --tile-spot: #ffd166;
+  --tile-badge-ink: #ffffff; --tile-badge-staffed: var(--v9-teal-dk); --tile-badge-empty: var(--v9-tomato); --tile-badge-level: var(--v9-mustard-ink); --tile-badge-step: var(--v9-ink);
+  --tooltip-bg: var(--v9-card); --tooltip-ink: var(--v9-ink); --tooltip-dim: var(--v9-ink-2); --tooltip-edge: var(--v9-card-edge); --tooltip-shadow: rgb(60 40 20 / .35);
+  /* v0.8 tiered rollout memo and chips */
+  --unlock-ink: var(--v9-ink); --unlock-muted: var(--v9-ink-2); --unlock-rule: rgb(35 48 75 / .22);
+  --unlock-drawer-ink: var(--v9-ink); --unlock-drawer-rule: rgb(35 48 75 / .3);
+  --unlock-accent: var(--v9-tomato); --unlock-accent-ink: #fff;
+  --unlock-chip-bg: rgb(255 255 255 / .45); --unlock-chip-ink: var(--v9-ink-2); --unlock-chip-rule: rgb(35 48 75 / .28); --unlock-radius: var(--v9-r-sm);
+  /* events */
+  --event-edge: var(--v9-tomato);
+}
+body { background: var(--v9-basalt-dk); font-family: var(--v9-body); color: var(--v9-ink); }
+::selection { background: var(--v9-note); color: var(--v9-ink); }
+button:focus-visible { outline: 3px solid var(--v9-sky-dk); outline-offset: 2px; }
+
+/* type: hand lettering only for titles and big numbers; labels are small Nunito capitals */
+h1, h2, h3, .v6-title { font-family: var(--v9-brush); font-weight: 400; text-transform: none; letter-spacing: .3px; line-height: 1; color: var(--v9-ink); text-shadow: none; }
+h4 { text-shadow: none; }
+.v5-sheet h3, .v5-dungeon-card h3, .g6-chest-copy h4, .v7-floor, .g6-item-name, .v61-name, .v6-drawer-head h2, .v4-tavern-board h2 { text-shadow: none; }
+.v6-label { color: var(--v9-ink-2); text-shadow: none; font-family: var(--v9-body); font-weight: 900; letter-spacing: .14em; }
+.v4-section-title { font-family: var(--v9-brush); text-transform: none; letter-spacing: .3px; font-size: 1.45rem; color: var(--v9-ink);
+  background: linear-gradient(var(--v9-tomato), var(--v9-tomato)) 2px 100% / 34px 2px no-repeat; }
+.g6-h { font-family: var(--v9-brush); text-transform: none; letter-spacing: .3px; background: linear-gradient(var(--v9-tomato), var(--v9-tomato)) 0 100% / 30px 2px no-repeat; }
+.v4-section-title small { font-family: var(--v9-body); }
+.v4-wallet span, .v6-raid-wallet, .g6-cost, .v6-portfolio-income { text-shadow: none; }
+
+/* =====================================================================================================================
+   3. Frame: the basalt-and-lava desk, ticket-stub currency, the cream page, notebook index tabs
+   ================================================================================================================== */
+.v4-app { background: var(--v9-desk); box-shadow: none; }
+.v4-app::before { background: none; }
+/* embers drifting off the lava seam: the four-frame ember loop (art) tiled along the bottom of the desk, behind the
+   page and the tabs. A 96 px band repaints 8 times a second; nothing else animates on the desk. Fallback: CSS specks. */
+.v4-app::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 120px; pointer-events: none; z-index: -1;
+  background: var(--art-embers, radial-gradient(circle, var(--v9-ember-lt) 0 1.5px, transparent 2.5px)) 0 0 / 480px 120px repeat-x;
+  opacity: .9; animation: v9-ember var(--art-embers-ms, 500ms) steps(4) infinite; }
+@keyframes v9-ember { to { background-position-x: -480px; } }
+
+/* header: the desk strip above the page */
+.v4-header { background: transparent; border-bottom: 0; box-shadow: none; color: var(--v9-on-dark); padding: 8px 10px 6px; }
+.v4-header-rank small { color: var(--v9-ember-lt); font-family: var(--v9-body); font-weight: 900; letter-spacing: .14em; }
+.v4-header-rank b { font-family: var(--v9-brush); font-weight: 400; text-transform: none; letter-spacing: .3px; font-size: 1.25rem; color: var(--v9-on-dark); }
+/* ticket-stub chips: cream stubs with punched half-moons; 44 px tap height kept on the button around them */
+.v4-wallet span { position: relative; clip-path: none; border-radius: 0; padding: 0 9px 0 6px; min-height: 34px; color: var(--v9-ink);
+  font: 400 1.12rem/1 var(--v9-hand); background: var(--v9-page-hi); box-shadow: var(--v9-desk-lift) !important;
+  -webkit-mask: radial-gradient(circle 5px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 5px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat; }
+.v4-wallet span::before, .v4-wallet span::after { content: none; }
+.v4-wallet .v4-ui-icon { width: 24px; height: 24px; }
+.v8-wallet-chip { min-height: var(--v9-tap); }
+.v8-wallet-chip:focus-visible > span { outline-color: var(--v9-ember-lt); }
+.v4-icon-button { color: var(--v9-ink); }
+.v4-header .v4-icon-button { --pm-btn: var(--v9-page-hi); --pm-e: var(--v9-card-edge-dk); --pm-btn-line: inset 0 0 0 0 transparent; --pm-clip: inset(0 round 50%); color: var(--v9-ink); font-weight: 900; }
+
+/* the page: a cream lined sheet laid on the desk, singed at the corners. Every layer uses the default
+   background-attachment (the box, not the scrolled content), so the burns stay at the page corners, and the page paints
+   once while the content scrolls over it. */
+.v4-content { position: relative; margin: 2px 8px 0; border-radius: 6px 6px 4px 4px; color: var(--v9-ink);
+  background: var(--v9-singe), linear-gradient(90deg, transparent 22px, var(--v9-margin) 22px, var(--v9-margin) 23.5px, transparent 23.5px), var(--v9-lined);
+  box-shadow: var(--v9-singe-edge), 0 3px 10px rgb(0 0 0 / .45); }
+
+/* notebook index tabs */
+.v4-tabs { background: transparent; border-top: 0; box-shadow: none; gap: 4px; padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); align-items: end; overflow: visible; }
+.v4-tabs button { position: relative; min-height: 54px; border-radius: var(--v9-r-tab); background: var(--v9-tab); color: var(--v9-ink-2); clip-path: none;
+  font: 800 .66rem/1 var(--v9-body); letter-spacing: .04em; text-transform: none; text-shadow: none;
+  box-shadow: inset 0 -1px 0 rgb(60 40 20 / .12), 0 2px 4px rgb(0 0 0 / .35); transition: translate var(--v9-t-fast) var(--v9-ease); }
+.v4-tabs button[aria-current='page'] { translate: 0 -8px; min-height: 62px; background: var(--v9-page); color: var(--v9-ink); clip-path: none; text-shadow: none;
+  box-shadow: 0 2px 0 var(--v9-card-edge), 0 6px 12px rgb(0 0 0 / .4); }
+.v4-tabs button[aria-current='page']::before, .v4-tabs button[aria-current='page']::after { content: none; }
+.v4-tabs button:not([aria-current='page']) .v4-ui-icon { opacity: 1; }
+.v4-tabs .v4-ui-icon { width: 28px; height: 28px; }
+.v4-tab-dot { background: var(--v9-tomato); box-shadow: 0 0 0 2px var(--v9-page), 0 0 6px rgb(255 120 40 / .6); }
+
+/* =====================================================================================================================
+   4. Surfaces: every Paper Material card becomes a cream index card on the page; manila for folders
+   ================================================================================================================== */
+.v4-floor-card, .v4-rank-card, .v4-attr, .v4-soul-list li, .v4-candidate, .v4-monster-card, .v4-monster-detail, .v4-item-detail, .v4-tavern-board,
+.v4-locked-card, .v4-card-pick, .v4-shift-result, .v4-sheet, .v5-sheet, .v5-party, .v5-dungeon-card, .v5-post, .v5-build-row,
+.v5-option, .v5-welcome, .v5-outcome-card, .v5-fork-bar, .v4-locked, .v4-gear-slot, .v4-pick-item, .v4-inv-cell, .v5-manager,
+.v4-card, .v5-roster-row, .v6-portfolio-row, .v6-handbook-row, .v6-chip, .v61-build-option, .v61-note,
+.v7-dir-card, .v7-entry, .v7-objective, .v7-briefing-foot, .v7-page-head, .v7-lane, .v7-career, .v7-promote, .v7-contracts, .v7-path, .v7-donor,
+.v7-contract, .v7-pick, .v7-chair, .v7-shred, .v7-renewal-confirm, .v7-card,
+.g6-head, .g6-chest-card, .g6-clear, .g6-forge-row, .g6-empty, .g6-locked, .g6-cell,
+.v6h-offer, .v6h-index button {
+  --pm-face: var(--v9-card); --pm-e: var(--v9-card-edge); --pm-line: rgb(35 48 75 / .06); --pm-lip: inset 0 0 0 0 transparent;
+  --pm-ex: 0px; --pm-ey: 2px; --pm-shadow: var(--pm-soft2); color: var(--v9-ink);
+  --text: var(--v9-ink); --text-dim: var(--v9-ink-2); --muted: var(--v9-ink-2); --ink: var(--v9-ink);
+}
+.v5-dungeon-card.frontier, .v5-welcome, .v5-fork-bar, .v7-dir-card:not([data-locked='true']), .g6-head, .g6-locked, .v7-page-head, .v6h-offer, .v4-rank-card {
+  --pm-lip: inset 0 4px 0 var(--v9-tomato); --pm-line: rgb(35 48 75 / .08); }
+.v4-monster-card.selected, .v5-roster-row.on, .v6-portfolio-row.on, .v7-pick[aria-pressed='true'], .v7-donor.on, .v61-build-option.on, .v7-objective[data-state='ready'] {
+  --pm-ring: var(--v9-teal); --pm-ring-w: 3px; --pm-e: var(--v9-teal-dk); }
+.v4-gear-slot.selected, .v4-inv-cell.selected { --pm-ring: var(--v9-mustard); --pm-ring-w: 3px; --pm-e: var(--v9-mustard-dk); }
+.v6-handbook-row { --pm-face: var(--v9-card); --pm-e: var(--v9-card-edge); --pm-lip: inset 4px 0 0 var(--v9-teal); }
+.v61-note, .v7-renewal-confirm { --pm-face: var(--v9-note); --pm-e: var(--v9-note-edge); --pm-line: transparent; color: var(--v9-ink); }
+.v4-rank-card { --pm-face: var(--v9-card); }
+.v7-rarity-frame:not(.rarity-common) { --pm-e: color-mix(in srgb, var(--pm-rr) 55%, #5a4630); }
+.v7-rarity-frame.rarity-legendary, .v7-rarity-frame.rarity-mythic { --pm-lip: inset 0 0 0 0 transparent; }
+.v4-monster-card.selected.v7-rarity-frame, .v7-donor.on.v7-rarity-frame { --pm-ring: var(--v9-teal); }
+/* manila folders (party file, chips, tavern board) and cream CVs */
+.v6-chip, .v5-party, .v4-candidate, .v4-item-detail, .v7-objective, .v4-tavern-board { --hot: var(--v9-tomato-ink); }
+.v6-chip, .v5-party, .v4-tavern-board { --pm-face: var(--v9-manila); --pm-e: var(--v9-manila-edge); --pm-line: rgb(255 255 255 / .2); }
+.v4-candidate, .v4-item-detail, .v7-objective { --pm-face: var(--v9-card); --pm-e: var(--v9-card-edge); }
+.v6-chip .v6-label, .v5-party .v6-label { color: var(--v9-tomato-ink); }
+.v6-chip .v4-ui-icon { filter: none; }
+.v5-party .v5-party-name small, .v6-party-open small { color: var(--v9-tomato-ink) !important; }
+.v5-party .v5-skill-chip { background: var(--v9-ink); color: #fff; box-shadow: none; }
+.v5-party .v5-party-meta { color: var(--v9-ink); }
+.v4-candidate .v5-portrait { background: radial-gradient(circle at 50% 85%, #ffcf8a, #f29a52 45%, #b4532a); box-shadow: 0 0 0 4px #fff, var(--v9-lift-1); }
+.v4-candidate-copy strong { font-family: var(--v9-hand); font-weight: 400; font-size: 1.35rem; color: var(--v9-ink); }
+.v4-candidate-copy p, .v4-tavern-board p, .v4-tavern-board small { color: var(--v9-ink); }
+.v4-candidate-copy q { color: var(--v9-ink-2); }
+.v4-candidate .v5-type-tag, .v4-item-detail .v4-rarity-label { color: var(--v9-ink-2); }
+.v4-tavern-board h2 { color: var(--v9-ink); text-shadow: none; }
+.v7-objective[data-state='claimed'] { --pm-face: #efe7d6; }
+.v7-objective[data-state='claimed'] b { text-decoration-color: rgb(22 105 95 / .7); }
+.v7-objective .v7-bar, .v5-party .v4-hpbar { background: #e6dcc6; box-shadow: inset 0 0 0 1px rgb(35 48 75 / .15); }
+.v7-objective .v7-badge.quiet { color: var(--v9-teal-dk); font-family: var(--v9-brush); }
+
+/* =====================================================================================================================
+   5. Buttons: stitched cardstock with a pressed lip (primary tomato, teal for crew, mustard for buying, cream ghost)
+   ================================================================================================================== */
+.v4-primary, .v4-secondary, .v4-buy, .v4-buy-max, .g6-btn, .v6h-btn, .v7-btn, .v5-roll, .v6-play, .v6-raid-pill, .v4-icon-button, .v6h-help,
+.v4-speed button, .v5-autopilot button, .g6-chip:not(.sort), .g6-tab, .v7-tabs button, .v7b-tab, .v4-floor-picker button {
+  --pm-clip: inset(0 round var(--v9-r)); --pm-ex: 0px; --pm-ey: 4px; --pm-e: var(--v9-card-edge-dk);
+  --pm-btn: var(--v9-page-hi); --pm-btn-line: inset 0 0 0 0 transparent;
+  font-family: var(--v9-body); text-transform: none; letter-spacing: .02em; text-shadow: none; color: var(--v9-ink);
+}
+/* pressed segments: no older crimson fill or print shadow behind the rounded face */
+.v4-speed button[aria-pressed='true'], .v5-autopilot button[aria-pressed='true'], .g6-chip[aria-pressed='true'], .g6-chip.on, .v7-tabs button[aria-selected='true'], .v7b-tab[aria-selected='true'] {
+  background: transparent; text-shadow: none; }
+/* the stitch: a dashed line inset 4px, printed on the face */
+.v4-primary, .g6-btn.primary, .v6h-btn.primary, .v7-btn:not(.ghost), .v5-roll, .v6-play, .v6-raid-pill, .v4-buy, .v4-buy-max {
+  --pm-btn-line: inset 0 0 0 4px var(--v9-stitch-gap, transparent); }
+:is(.v4-primary, .g6-btn.primary, .v6h-btn.primary, .v7-btn:not(.ghost), .v5-roll, .v6-play, .v6-raid-pill, .v4-buy, .v4-buy-max)::before {
+  outline: 2px dashed var(--v9-stitch, rgb(255 255 255 / .55)); outline-offset: -6px; }
+.v4-primary, .g6-btn.primary, .v6h-btn.primary, .v7-btn:not(.ghost), .v5-roll, .v6-play, .v6-raid-pill {
+  color: #fff; --pm-btn: var(--v9-tomato); --pm-e: var(--v9-tomato-dk); font-family: var(--v9-brush); font-weight: 400; font-size: 1.2rem; letter-spacing: .4px; }
+.v4-primary small, .v6-play small { font-family: var(--v9-body); }
+.v4-buy, .v4-buy-max { color: var(--v9-ink); --pm-btn: var(--v9-mustard); --pm-e: var(--v9-mustard-dk); --v9-stitch: rgb(35 48 75 / .3); font-weight: 900; }
+.v4-buy-max { --pm-btn: #f3c862; --pm-ey: 3px; }
+.v4-secondary, .g6-btn:not(.primary), .v6h-btn:not(.primary), .v7-btn.ghost, .v4-icon-button, .v6h-help, .v4-floor-picker button { color: var(--v9-ink); font-weight: 800; }
+.v4-secondary.danger, .g6-btn.danger { color: var(--v9-tomato-ink); --pm-btn-line: inset 0 0 0 2px rgb(216 64 28 / .45); }
+.v6h-btn.ghost { color: var(--v9-ink-2); --pm-btn-line: inset 0 0 0 0 transparent; }
+/* segmented controls: a recessed tray with the active option raised out of it */
+.v4-speed button, .v5-autopilot button, .g6-chip:not(.sort), .v7-tabs button, .v7b-tab {
+  --pm-btn: var(--v9-tab); --pm-e: var(--v9-tab-dk); --pm-ey: 0px; --pm-clip: inset(0 round 8px); color: var(--v9-ink-2); font-weight: 800; }
+.v4-speed button[aria-pressed='true'], .v5-autopilot button[aria-pressed='true'], .g6-chip:not(.sort)[aria-pressed='true'], .g6-chip.on {
+  translate: 0 -1px; --pm-btn: var(--v9-page-hi); --pm-e: var(--v9-card-edge-dk); --pm-ey: 2px; color: var(--v9-ink); --pm-btn-line: inset 0 -3px 0 var(--v9-tomato); }
+.v4-speed button[aria-pressed='true']::before, .v5-autopilot button[aria-pressed='true']::before { outline: 0; }
+.g6-chip:not(.sort) { --pm-clip: inset(0 round 8px); }
+.g6-chip.sort { background: var(--v9-tab); color: var(--v9-ink-2); box-shadow: none; border-radius: 8px; }
+.v7-tabs button { --pm-clip: inset(0 round 8px); }
+.v7-tabs button[aria-selected='true'], .v7b-tab[aria-selected='true'] { color: #fff; --pm-btn: var(--v9-tomato); --pm-e: var(--v9-tomato-dk); --pm-ey: 3px; --pm-btn-line: inset 0 0 0 0 transparent; translate: 0 -2px; }
+.v7b-tab[aria-selected='true'] b { color: #fff; }
+/* Gear sub-tabs: folder tabs standing on a rule */
+.g6-tabs { border-bottom: 3px solid var(--v9-card-edge-dk); box-shadow: none; }
+.g6-tab { --pm-clip: inset(0 round 10px 10px 0 0); --pm-ey: 0px; --pm-ex: 0px; --pm-btn: var(--v9-tab); color: var(--v9-ink-2); font-family: var(--v9-brush); font-size: 1.15rem; font-weight: 400; }
+.g6-tab[aria-selected='true'] { color: var(--v9-ink); --pm-btn: var(--v9-card); --pm-btn-line: inset 0 4px 0 var(--v9-tomato); --pm-e: transparent; text-shadow: none; }
+/* press: the face drops onto its lip */
+:is(.v4-primary, .v4-secondary, .v4-buy, .v4-buy-max, .g6-btn, .v6h-btn, .v7-btn, .v5-roll, .v6-raid-pill, .v4-icon-button, .v6h-help,
+.v4-floor-picker button):not(:disabled):active { translate: 0 3px; --pm-ex: 0px; --pm-ey: 1px; }
+/* disabled: unprinted card */
+:is(.v4-primary, .v4-secondary, .v4-buy, .v4-buy-max, .g6-btn, .v6h-btn, .v7-btn, .v5-roll, .v4-icon-button, .v4-floor-picker button):disabled {
+  color: #635d52; --pm-btn: #e9e1d0; --pm-e: #d3c8b2; --pm-btn-line: inset 0 0 0 0 transparent; --v9-stitch: rgb(35 48 75 / .14); }
+.v4-primary:disabled small, .g6-btn:disabled small, .g6-btn:disabled .g6-cost { color: #635d52; }
+/* PLAY / ROLL: the big stitched tomato card (no horns: nothing interactive is tilted or die-cut into a shape) */
+.v5-roll { --pm-clip: inset(0 round 12px); --pm-ey: 5px; --pm-btn: var(--v9-tomato); }
+.v6-play { --pm-clip: inset(0 round 12px); --pm-ey: 5px; --pm-btn: var(--v9-tomato); font-size: 1.6rem; }
+.v6-play:disabled { color: #635d52; --pm-btn: #e9e1d0; --pm-e: #d3c8b2; }
+.v6-play:disabled small { color: #635d52; }
+.v6-raid-pill { --pm-clip: inset(0 round var(--v9-r-pill)); }
+
+/* =====================================================================================================================
+   6. Paperwork: sheets, statements (the Incident Report receipt), stamps, toasts, the coach (sticky notes)
+   ================================================================================================================== */
+.v6-sheet { color: var(--v9-ink); background: #fffef9; box-shadow: var(--v9-lift-3); border-radius: 2px; }
+.v6-sheet::before { border-color: rgb(35 48 75 / .14); }
+.v6-sheet-head { border-bottom-color: var(--v9-ink); }
+.v6-sheet-title { font-family: var(--v9-brush); }
+.v6-ledger th, .v6-ledger td { border-bottom: 2px dotted rgb(35 48 75 / .28); }
+.v6-ledger td { font-family: var(--v9-hand); font-size: 1.12rem; }
+.v6-ledger tr[data-tone='gain'] td { color: var(--v9-teal-dk); }
+.v6-ledger tr[data-tone='loss'] td { color: var(--v9-tomato-ink); }
+/* the stapled receipt: zigzag bottom, a staple at the top */
+.v6-sheet[data-kind='statement'] { padding-bottom: 22px; background: #fffef9; box-shadow: none; filter: drop-shadow(0 3px 5px rgb(60 40 20 / .22));
+  -webkit-mask: linear-gradient(#000, #000) top / 100% calc(100% - 10px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 10px repeat-x;
+  mask: linear-gradient(#000, #000) top / 100% calc(100% - 10px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 10px repeat-x; }
+.v6-sheet[data-kind='statement']::after { content: ''; position: absolute; top: 7px; left: 50%; width: 46px; height: 7px; margin-left: -23px; border-radius: 2px;
+  background: linear-gradient(#cfd3da, #8f96a3); box-shadow: 0 1px 1px rgb(0 0 0 / .3); pointer-events: none; }
+.v6-stamp { mix-blend-mode: multiply; }
+.v6h-explainer .v6-stamp { color: var(--v9-tomato-ink); }
+.v5-intro blockquote { background: var(--v9-note); color: var(--v9-ink); box-shadow: 0 1px 0 rgb(0 0 0 / .08), 0 6px 10px -4px rgb(120 90 10 / .35); font-family: var(--v9-hand); font-size: 1.1rem; }
+/* pinned notes: toasts and level-ups are sticky notes with a strip of ember washi tape */
+.v4-toast, .v5-levelup { color: var(--v9-ink); background: var(--v9-note); box-shadow: 0 1px 0 rgb(0 0 0 / .08), 0 6px 10px -4px rgb(120 90 10 / .45); }
+.v4-toast::before, .v5-levelup::before { background: repeating-linear-gradient(45deg, #e2552b 0 6px, #cf4320 6px 12px); opacity: .8; }
+.v5-levelup small { color: var(--v9-tomato-ink); }
+.v5-levelup:nth-child(2n) { rotate: 1deg; }
+.v5-landing { color: var(--v9-ink); background: var(--v9-card); box-shadow: var(--v9-lift-3); border-radius: var(--v9-r-sm); }
+.v5-landing-boss { box-shadow: inset 0 0 0 3px var(--v9-plum), var(--v9-lift-3); }
+/* the coach and explainers are sticky notes */
+.v6h-coach { --text: var(--v9-ink); --text-dim: var(--v9-ink-2); --hot: var(--v9-tomato-ink); color: var(--v9-ink); rotate: 0deg; border-radius: 0;
+  background: var(--v9-note); box-shadow: 0 1px 0 rgb(0 0 0 / .08), 0 6px 10px -4px rgb(120 90 10 / .35); }
+.v6h-coach::before { background: repeating-linear-gradient(90deg, #5fbcb2 0 5px, #4aaea3 5px 10px); opacity: .85; transform: rotate(-3deg); }
+.v6h-coach .v5-staff-copy small { color: var(--v9-tomato-ink); }
+.v6h-coach .v5-staff-copy q { color: var(--v9-ink); font-family: var(--v9-hand); font-size: 1.08rem; font-style: normal; }
+.v6h-term-pop { color: var(--v9-ink); background: var(--v9-card); box-shadow: var(--v9-lift-3); border-radius: var(--v9-r-sm); }
+.v6h-term-pop b { color: var(--v9-tomato-ink); }
+.v6h-example { background: rgb(216 64 28 / .08); }
+
+/* nudges are sticky notes: the orientation offer, the staffing-plan chip, first-time explainers (never tilted:
+   they hold buttons) */
+.v6h-offer { --pm-face: var(--v9-note); --pm-e: var(--v9-note-edge); --pm-lip: inset 0 0 0 0 transparent; --pm-clip: inset(0); }
+.v6h-offer .v6-label { color: var(--v9-ink-2); }
+.v6h-offer .v5-staff-copy q, .v6h-offer q { font-family: var(--v9-hand); font-size: 1.1rem; font-style: normal; color: var(--v9-ink); }
+.v72-staff-chip { clip-path: none; border-radius: 0; color: var(--v9-ink); background: var(--v9-note); font-family: var(--v9-body);
+  box-shadow: 0 1px 0 rgb(0 0 0 / .08), 0 6px 10px -4px rgb(120 90 10 / .35); }
+.v72-staff-chip b { color: var(--v9-tomato-ink); font: 400 1.08rem/1.1 var(--v9-hand); }
+.v72-staff-chip .v6-label::after { content: ' →'; }
+.v6h-explainer { position: relative; width: 100%; padding: 16px 14px 14px; background: var(--v9-note); color: var(--v9-ink);
+  box-shadow: 0 1px 0 rgb(0 0 0 / .08), 0 6px 10px -4px rgb(120 90 10 / .35); }
+.v6h-explainer::before { content: ''; position: absolute; top: -8px; left: 50%; width: 64px; height: 18px; margin-left: -32px; transform: rotate(-2deg); opacity: .85;
+  background: radial-gradient(circle at 50% 80%, #ffb347 0 2px, transparent 2.5px) 0 0 / 10px 11px, repeating-linear-gradient(45deg, #e2552b 0 6px, #cf4320 6px 12px); }
+.v6h-explainer p { color: var(--v9-ink); font-family: var(--v9-hand); font-size: 1.12rem; line-height: 1.3; }
+.v6h-explainer .v6-stamp { color: var(--v9-tomato-ink); }
+.v6h-fineprint { color: var(--v9-ink-2); }
+
+/* =====================================================================================================================
+   7. Meters: pencil-shaded bars in a cream groove
+   ================================================================================================================== */
+.v4-hpbar, .v4-meter, .v7-bar, .v7-hp i, .v7b-heat-bar, .v4-battle-progress { border-radius: 5px; overflow: hidden; background: #eee5d3; box-shadow: inset 0 0 0 1px rgb(35 48 75 / .15); }
+.v4-hpbar i, .v7-hp i b, .v7-bar > i { border-radius: 5px; background: repeating-linear-gradient(-55deg, var(--v9-tomato) 0 3px, #ec7b63 3px 6px); box-shadow: none; }
+.v4-enemy .v4-hpbar i, .v4-fighter.v4-enemy .v4-hpbar i { background: repeating-linear-gradient(-55deg, var(--v9-tomato) 0 3px, #ec7b63 3px 6px); box-shadow: none; }
+.v4-crew .v4-hpbar i, .v4-fighter.v4-crew .v4-hpbar i { background: repeating-linear-gradient(-55deg, var(--v9-teal) 0 3px, #4fb3a8 3px 6px); box-shadow: none; }
+.v4-meter i, .v7-bar.done > i, .v4-battle-progress i { border-radius: 5px; background: repeating-linear-gradient(-55deg, var(--v9-mustard) 0 3px, #f6c95a 3px 6px); box-shadow: none; }
+.v7b-heat-bar > i { background: repeating-linear-gradient(-55deg, var(--v9-ember) 0 3px, var(--v9-ember-lt) 3px 6px); }
+.v7b-heat[data-overtime='true'] .v7b-heat-bar { box-shadow: inset 0 0 0 2px var(--v9-tomato); }
+
+/* =====================================================================================================================
+   8. Drawers and sheets: manila folders sliding up from the desk
+   ================================================================================================================== */
+.v6-drawer-scrim, .v4-sheet-backdrop { background: rgb(26 18 16 / .62); }
+.v6-drawer { --text: var(--v9-ink); --text-dim: var(--v9-ink-2); color: var(--v9-ink); box-shadow: 0 -8px 24px rgb(0 0 0 / .45); }
+.v6-drawer::before {
+  clip-path: polygon(0 12px, 6px 4px, 14px 0, 34% 0, calc(34% + 10px) -12px, calc(66% - 10px) -12px, 66% 0, calc(100% - 14px) 0, calc(100% - 6px) 4px, 100% 12px, 100% 100%, 0 100%);
+  background: linear-gradient(var(--v9-page), var(--v9-page)) 10px 26px / calc(100% - 20px) 100% no-repeat, var(--v9-manila); box-shadow: inset 0 2px 0 rgb(255 255 255 / .4); }
+.v6-drawer::after { background: var(--v9-manila-dk); clip-path: polygon(0 15px, 6px 7px, 14px 3px, 34% 3px, calc(34% + 10px) -9px, calc(66% - 10px) -9px, 66% 3px, calc(100% - 14px) 3px, calc(100% - 6px) 7px, 100% 15px, 100% 100%, 0 100%); }
+.v6-drawer-grip { background: var(--v9-manila-edge); box-shadow: none; }
+.v6-drawer-head { background: none; padding-left: 20px; padding-right: 16px; }
+.v6-drawer-head h2 { font-family: var(--v9-brush); font-size: 1.7rem; color: var(--v9-ink); }
+.v6-drawer-body { padding-left: 18px; padding-right: 18px; }
+.v6-drawer-x { color: var(--v9-ink); box-shadow: none; width: 44px; height: 44px; }
+.v6-drawer-x::before { clip-path: inset(0 round 50%); background: var(--v9-page-hi); box-shadow: inset 0 0 0 2px var(--v9-card-edge); }
+.v6-drawer-x::after { clip-path: inset(0 round 50%); background: var(--v9-card-edge-dk); }
+.v4-sheet { color: var(--v9-ink); }
+.v61-build { background: linear-gradient(var(--v9-page), var(--v9-page)) 10px 10px / calc(100% - 20px) 100% no-repeat, var(--v9-manila); color: var(--v9-ink);
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / .4), 0 -10px 28px rgb(0 0 0 / .45); --text: var(--v9-ink); --text-dim: var(--v9-ink-2); }
+.v61-build-option.on { --pm-ring: var(--v9-mustard); --pm-ring-w: 3px; --pm-e: var(--v9-mustard-dk); }
+
+/* =====================================================================================================================
+   9. Raid board: the blueprint site plan
+   ================================================================================================================== */
+.v6-raid-mode { --v9-page-top: 0px; }
+.v6-raid-mode .v4-content { margin: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.v6-raid-top { color: var(--v9-on-dark); }
+.v6-raid-top .v6-label { color: var(--v9-ember-lt); }
+.v6-raid-wallet { color: var(--v9-ink); background: var(--v9-page-hi); padding: 4px 10px; font: 400 1.05rem/1 var(--v9-hand); box-shadow: var(--v9-desk-lift); border-radius: 3px; }
+.v6-hq { --pm-clip: inset(0 round 3px 14px 14px 3px); --pm-ey: 2px; }
+.v5-board-viewport { border: 0; clip-path: none; outline: 0; border-radius: 6px; background: var(--v9-blueprint-sheet);
+  box-shadow: inset 0 0 0 6px var(--v9-blueprint), inset 0 0 0 7.5px rgb(255 255 255 / .38), inset 0 0 26px rgb(0 20 50 / .45), var(--v9-desk-lift); }
+/* the painted floor becomes a faint print under the blueprint grid (one image, one static filter) */
+.v5-plan-bg { filter: grayscale(1) contrast(1.15) brightness(1.25); opacity: .17; mix-blend-mode: screen; }
+.v5-plan::before { background: linear-gradient(var(--v9-blueprint-line) 1px, transparent 1px) 0 0 / 100% 18px, linear-gradient(90deg, var(--v9-blueprint-line) 1px, transparent 1px) 0 0 / 18px 100%; }
+.v5-plan-paths { filter: none; }
+.v5-plan-paths line { stroke: #fff; stroke-opacity: .78; stroke-width: 2.4; stroke-dasharray: 9 6; }
+.v5-plan-paths line.shortcut { stroke: #ffd166; stroke-opacity: .9; stroke-dasharray: 3 5; }
+/* chits are cream stickers: white die-cut edge, the category ring, a soft drop (one box-shadow, no filter) */
+.v5-plan .v5-node { background: var(--v9-card); }
+.v5-plan .v5-node.v8b-chit[data-cat] { filter: none; box-shadow: var(--chit-ring), 0 0 0 3px #fff, 0 3px 5px 2px rgb(0 10 30 / .35);
+  background: radial-gradient(circle at 38% 32%, #ffffff, var(--v9-card) 70%) padding-box; }
+.v5-plan .v5-node.v8b-chit[data-cat] {
+  --chit-ring: inset 0 0 0 calc(var(--ring) + 1px) var(--v8b-cat), inset 0 0 0 calc(var(--ring) + 2px) rgb(35 48 75 / .25); }
+.v5-plan .v5-node.v8b-chit[data-cat].reach, .v5-plan .v5-node.v8b-chit[data-cat].manageable:hover, .v5-plan .v5-node.v8b-chit[data-cat].manageable:focus-visible {
+  filter: none; box-shadow: var(--chit-ring), 0 0 0 3px #fff, 0 6px 10px 2px rgb(0 10 30 / .45); }
+.v5-plan .v5-node.v8b-chit[data-cat].fork-option { filter: none; box-shadow: var(--chit-ring), 0 0 0 3px #fff, 0 6px 10px 2px rgb(0 10 30 / .45); outline: 3px dashed var(--tile-choose); outline-offset: 4px; }
+.v5-plan .v5-node.v8b-chit[data-cat='boss'] { box-shadow: var(--chit-ring), 0 0 0 3px #fff, 0 0 16px 5px rgb(255 120 40 / .75), 0 3px 5px 2px rgb(0 10 30 / .35); }
+.v5-plan .v5-node > img, .v5-plan .v5-node > span:first-child { filter: none; }
+.v5-plan .v5-node.reach::after, .v5-plan .v5-node.fork-option::after {
+  background: linear-gradient(var(--v9-ink), var(--v9-ink)) 0 4px / 2px 18px no-repeat, radial-gradient(circle at 1px 3px, #ffb3a0 0 2px, var(--v9-tomato) 2.5px 3px, transparent 3.5px) 0 0 / 6px 6px no-repeat, linear-gradient(var(--v9-tomato), var(--v9-tomato)) 2px 5px / 13px 9px no-repeat; }
+.v8b-tag { box-shadow: 0 0 0 2px #fff, 0 1px 2px 2px rgb(0 10 30 / .3); }
+.v5-plan .v5-node.v8b-chit .v5-tile-staff, .v5-plan .v5-node.v8b-chit .v5-tile-level, .v5-plan .v5-node.v8b-chit .v5-tile-step {
+  border-radius: 9px; box-shadow: 0 0 0 2px #fff, 0 1px 2px 2px rgb(0 10 30 / .3); }
+/* boss rooms: diorama photos taped to the plan, plum ring and an ember glow under the gate */
+.v5-plan.v8b-legible .v5-plan-room img { border-radius: 4px; box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--v9-plum), 0 0 18px 8px rgb(255 120 40 / .55), 0 6px 10px rgb(0 10 30 / .4); }
+.v5-plan .v5-plan-room::after { background: none; }
+.v5-plan .v5-plan-room span { background: var(--v9-note); color: var(--v9-ink); border-radius: 0; box-shadow: 0 1px 0 rgb(0 0 0 / .08), 0 6px 10px -4px rgb(0 10 30 / .45); }
+.v5-plan .v5-plan-room span::before, .v5-plan .v5-plan-room span::after { background: rgb(255 255 255 / .6); height: 10px; top: -8px; }
+.v5-plan .v5-plan-room b { color: var(--v9-ink); text-shadow: none; font-family: var(--v9-plan); font-weight: 400; font-size: 1.02em; text-transform: none; }
+.v5-plan .v5-plan-room small { color: var(--v9-ink-2); }
+.v5-plan .v5-plan-room.next span { background: var(--v9-note); box-shadow: inset 0 3px 0 var(--v9-tomato), 0 6px 10px -4px rgb(0 10 30 / .5); }
+.v5-plan .v5-plan-room.done { filter: none; opacity: .55; }
+.v6-plan-hint { color: var(--v9-ink); background: var(--v9-note); box-shadow: 0 1px 0 rgb(0 0 0 / .08), 0 6px 10px -4px rgb(0 10 30 / .45); rotate: 0deg; font-family: var(--v9-hand); font-size: .95rem; }
+.v61-promo b { color: var(--v9-tomato-ink); background: var(--v9-card); border: 3px double var(--v9-tomato); box-shadow: var(--v9-lift); }
+/* the party standee and the die */
+.v5-token, .v5-plan .v5-token { filter: drop-shadow(0 4px 3px rgb(0 10 30 / .5)); }
+.v5-token-count { background: var(--v9-tomato); color: #fff; box-shadow: 0 0 0 2px #fff; }
+.v5-die { background: var(--v9-page-hi); box-shadow: inset -2px -2px 0 #e2d6bf, 0 3px 0 var(--v9-card-edge-dk), 0 5px 8px rgb(0 0 0 / .35); }
+.v5-die.big { box-shadow: inset -4px -4px 0 #e2d6bf, 0 5px 0 var(--v9-card-edge-dk), 0 10px 18px rgb(0 0 0 / .45); }
+.v5-die i.on { background: var(--v9-tomato); }
+.v5-dice-result { color: #fff; text-shadow: 0 3px 0 var(--v9-tomato-dk); font-family: var(--v9-brush); }
+.v5-dice-stage { background: radial-gradient(circle, rgb(10 25 50 / .45), transparent 70%); }
+/* raid HUD strips on the desk: cream paper slips */
+.v5-here { --pm-face: var(--v9-page-hi); --pm-e: var(--v9-card-edge-dk); color: var(--v9-ink); }
+.v5-here::before, .v5-here::after { clip-path: inset(0 round 3px); }
+.v5-here b { color: var(--v9-tomato-ink); }
+.v6-ticker { clip-path: none; border-radius: 0; color: var(--v9-ink); background: var(--v9-note); box-shadow: 0 1px 0 rgb(0 0 0 / .08), 0 6px 10px -4px rgb(0 0 0 / .45); padding-bottom: 9px;
+  font-family: var(--v9-hand); font-size: 1.05rem; }
+.v6-ticker-boss, .v6-ticker-trap { box-shadow: inset 4px 0 0 var(--v9-tomato), 0 6px 10px -4px rgb(0 0 0 / .45); }
+.v6-ticker-campfire, .v6-ticker-shrine, .v6-ticker-vault { box-shadow: inset 4px 0 0 var(--v9-teal), 0 6px 10px -4px rgb(0 0 0 / .45); }
+@keyframes v6-ticker { from { background-color: #fff4b8; } }
+.v6-raid-mode .v5-raid-controls { background: linear-gradient(rgb(46 37 34 / 0), #2e2522 16px); }
+.v5-autopilot { color: var(--v9-on-dark); }
+.v5-autopilot > .v6-label, .v5-autopilot .v6-label { color: var(--v9-ember-lt); }
+.v5-alarm { color: var(--v9-on-dark); }
+.v5-alarm-track { background: repeating-linear-gradient(90deg, rgb(35 48 75 / .35) 0 1px, transparent 1px 10px) 0 100% / 100% 5px no-repeat, var(--v9-page-hi); box-shadow: var(--v9-desk-lift); border-radius: 3px; }
+.v5-alarm-track > i { background: repeating-linear-gradient(-55deg, var(--v9-tomato) 0 3px, #ec7b63 3px 6px); box-shadow: none; }
+.v5-alarm-gate { background: radial-gradient(circle at 38% 32%, var(--v9-wax-hi), var(--v9-wax) 55%, var(--v9-wax-dk)); box-shadow: 0 2px 0 rgb(80 10 0 / .5), 0 3px 6px rgb(80 10 0 / .35); border-radius: 47% 53% 50% 50% / 52% 46% 54% 48%; }
+.v5-alarm-gate.done { box-shadow: 0 1px 0 rgb(80 10 0 / .4); filter: none; opacity: .5; }
+
+/* the raid sits straight on the desk: text there is light; every paper surface re-inks itself */
+.v6-raid-mode { --text: var(--v9-on-dark); --text-dim: #e6d6c2; --muted: #e6d6c2; color: var(--v9-on-dark); }
+.v6-raid-mode :is(.v6-sheet, .v5-here, .v6-ticker, .v6-drawer, .v61-build, .v5-landing, .v6h-coach, .v4-toast, .v5-intro blockquote) { --text: var(--v9-ink); --text-dim: var(--v9-ink-2); --muted: var(--v9-ink-2); }
+.v5-autopilot > small { color: var(--v9-ember-lt); }
+.v5-autopilot p { color: #e6d6c2; }
+.v8-threat-chip { color: #e6d6c2; }
+.v8-threat-chip small { color: var(--v9-on-dark); }
+.v8-threat-seal { background: var(--v9-page-hi); transform: none; border-width: 2px; }
+.v8-threat-seal.favoured { color: var(--v9-teal-dk); }
+.v8-threat-seal.even { color: var(--v9-mustard-ink); }
+.v8-threat-seal.risky, .v8-threat-seal.empty { color: var(--v9-tomato-ink); }
+.v8-card-resist { color: var(--v9-tomato-ink); }
+.v5-option .v8-memo-quote.good { color: var(--v9-teal-dk); }
+.v5-option .v8-memo-quote.bad { color: var(--v9-tomato-ink); }
+.v5-fork-bar .v8-landing { color: var(--v9-mustard-ink); }
+.v8-threat-list h4 { color: var(--v9-tomato-ink); }
+.v8-threat-tip { border-left-color: var(--v9-tomato); background: rgb(216 64 28 / .08); }
+.v8-stronger { background: var(--v9-card); box-shadow: inset 0 4px 0 var(--v9-tomato), var(--v9-lift); border-radius: var(--v9-r-sm); color: var(--v9-ink); }
+.v8-stronger > p, .v8-stronger-row small { color: var(--v9-ink-2); }
+.v8-stronger-row { border-top: 2px dotted rgb(35 48 75 / .2); }
+.v8-stronger-row em { color: var(--v9-teal-dk); }
+
+/* =====================================================================================================================
+   10. Battle frame: a toy theatre on the desk (fighter wrappers are never filtered: v0.7.2)
+   ================================================================================================================== */
+.v5-overlay { background: rgb(36 28 26 / .9); color: var(--v9-on-dark); --text: var(--v9-on-dark); --text-dim: #e6d6c2; }
+/* the battle covers the raid completely, so it sits on the opaque desk and skips the backdrop blur */
+.v5-battle-overlay { background: var(--v9-desk); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.v4-arena { background-color: var(--v9-basalt-dk); }
+.v4-arena { border: 6px solid var(--v9-page-hi); outline: 0; border-radius: 4px; box-shadow: 0 0 0 1px rgb(110 40 8 / .35), var(--v9-desk-lift), 0 10px 22px rgb(0 0 0 / .5); }
+.v5-battle-head b { font-family: var(--v9-brush); font-weight: 400; text-transform: none; color: var(--v9-on-dark); }
+.v5-battle-head span { color: var(--v9-ember-lt); }
+.v4-crew .v4-fighter-name, .v5-arena .v4-crew .v4-fighter-name { background: var(--v9-page-hi); color: var(--v9-ink); box-shadow: 0 0 0 1.5px var(--v9-teal); border-radius: 3px; }
+.v4-enemy .v4-fighter-name, .v5-arena .v4-enemy .v4-fighter-name { background: var(--v9-tomato); color: #fff; box-shadow: none; border-radius: 3px; }
+.v4-fighter.v7-director .v4-fighter-name { background: var(--v9-mustard); color: var(--v9-ink); box-shadow: none; }
+.v4-battle-caption { color: var(--v9-ink); background: var(--v9-page-hi); box-shadow: var(--v9-desk-lift); border-radius: 3px; }
+.v4-float { font-family: var(--v9-brush); text-shadow: -1px -1px 0 var(--v9-ink), 1px -1px 0 var(--v9-ink), -1px 1px 0 var(--v9-ink), 1px 1px 0 var(--v9-ink), 0 3px 0 var(--v9-ink); }
+.v4-float-crit { color: var(--v9-mustard); }
+
+/* portraits: cream wells; polaroid feel where they are personnel files */
+.v5-portrait, .v5-hero-portrait, .v5-slot { border-radius: 4px; background: radial-gradient(circle at 50% 85%, #ffe0b0, #f6c18a 55%, #e19a62); box-shadow: 0 0 0 3px #fff, var(--v9-lift-1); }
+.v5-party .v5-hero-portrait { background: var(--v9-page-hi); box-shadow: 0 0 0 2px #fff, var(--v9-lift-1); }
+
+/* =====================================================================================================================
+   11. Gear: rarity wells are cream stickers with a coloured ring
+   ================================================================================================================== */
+.v4-gear-icon.v4-gear-icon { border-radius: 10px; background: var(--v9-page);
+  box-shadow: inset 0 0 0 3px var(--pm-rc), 0 1px 0 rgb(60 40 20 / .14), 0 2px 4px rgb(60 40 20 / .16); }
+.v4-gear-icon.rarity-legendary { box-shadow: inset 0 0 0 3px var(--pm-rc), inset 0 0 0 5px #fff1c2, 0 1px 0 rgb(60 40 20 / .14), 0 2px 4px rgb(60 40 20 / .16); }
+.v4-gear-icon.rarity-mythic { box-shadow: inset 0 0 0 3px var(--pm-rc), inset 0 0 0 5px #ffd3dc, 0 1px 0 rgb(60 40 20 / .14), 0 2px 4px rgb(60 40 20 / .16); }
+.v4-gear-icon.rarity-absurd { background: var(--v9-page) padding-box, linear-gradient(120deg, #2fd6cf, #e7b84c 35%, #ff3d8b 65%, #2fd6cf) border-box; box-shadow: var(--v9-lift-1); }
+.v4-gear-icon img, .v4-gear-icon .atlas-art { filter: none; }
+.g6-cell { --pm-face: var(--v9-page); --pm-ring: var(--rc, var(--r-common)); --pm-ring-w: 3px; --pm-e: color-mix(in srgb, var(--rc, #8f8676) 55%, #5a4630); --pm-clip: inset(0 round 10px); }
+.g6-cell[data-rarity='legendary'] { --pm-lip: inset 0 0 0 5px #fff1c2; }
+.g6-cell[data-rarity='mythic'] { --pm-lip: inset 0 0 0 5px #ffd3dc; }
+.g6-cell[data-rarity='absurd'] { --pm-face: var(--v9-page) padding-box, linear-gradient(120deg, #2fd6cf, #e7b84c 35%, #ff3d8b 65%, #2fd6cf) border-box; }
+.g6-cell-lv { box-shadow: none; }
+.g6-forge-row { --pm-face: linear-gradient(90deg, color-mix(in srgb, var(--rc) 14%, var(--v9-card)), var(--v9-card) 55%); --pm-lip: inset 4px 0 0 var(--rc); }
+.g6-item-head .v4-gear-icon.big, .g6-reveal-item .v4-gear-icon.big { border-radius: 12px; background: var(--v9-page); box-shadow: inset 0 0 0 4px var(--rc), var(--v9-lift); }
+.g6-item-head { background: linear-gradient(var(--v9-tomato), var(--v9-tomato)) 0 100% / 40px 2px no-repeat; }
+.g6-affix { background: rgb(123 71 153 / .08); box-shadow: inset 4px 0 0 var(--v9-plum); }
+.g6-res { background: var(--v9-page); box-shadow: inset 0 0 0 1px rgb(35 48 75 / .15); border-radius: 6px; }
+.g6-res b { text-shadow: none; font-family: var(--v9-hand); font-weight: 400; font-size: 1.3rem; }
+.g6-locked { --pm-face: repeating-linear-gradient(-45deg, var(--v9-card) 0 12px, #f3ead8 12px 24px); }
+.g6-mini { box-shadow: inset 0 0 0 1px var(--v9-card-edge); }
+.g6-chest-card[data-chest='rare'] { --pm-face: linear-gradient(170deg, #f3e6f7, var(--v9-card) 55%); --pm-e: var(--v9-plum-dk); }
+.g6-chest-card[data-chest='legendary'] { --pm-face: radial-gradient(120% 90% at 15% 30%, #fff1c2, var(--v9-card) 70%); --pm-e: var(--v9-mustard-dk); --pm-line: rgb(176 122 13 / .45); }
+.g6-chest, .g6-chest[data-chest='legendary'] { filter: drop-shadow(0 4px 3px rgb(60 40 20 / .35)); }
+.g6-reveal { background: radial-gradient(70% 50% at 50% 40%, rgb(255 120 40 / .25), rgb(26 18 16 / .94) 70%); }
+.g6-reveal-item, .g6-reveal-item.burst { background: var(--v9-card); color: var(--v9-ink); box-shadow: inset 0 0 0 4px var(--rc), var(--v9-lift-3); border-radius: 10px; }
+.g6-reveal-item.burst { box-shadow: inset 0 0 0 4px var(--v9-mustard), inset 0 0 0 6px #fff1c2, var(--v9-lift-3); }
+
+/* =====================================================================================================================
+   12. Hire, Company and the meta screens
+   ================================================================================================================== */
+.v4-scene-banner { border-radius: 6px 6px 0 0; margin: -10px -10px 0; box-shadow: 0 3px 0 var(--v9-tomato); }
+.v4-scene-banner::after { background: linear-gradient(90deg, rgb(26 18 16 / .2), transparent 40%, rgb(26 18 16 / .25)); }
+.v5-staffcam { background: var(--v9-card); color: var(--v9-ink); box-shadow: var(--v9-lift-1); border-radius: var(--v9-r-sm); }
+.v5-staffcam .v6-label, .v5-staff-copy small { color: var(--v9-tomato-ink); }
+.v5-staff-copy q { color: var(--v9-ink); font-family: var(--v9-hand); font-size: 1.05rem; font-style: normal; }
+.v4-attr .v4-ui-icon, .v4-floor-goal .v4-ui-icon { filter: none; }
+.v7-entry { --pm-line: rgb(35 48 75 / .08); }
+.v7-badge { box-shadow: none; }
+.v7-badge.quiet { box-shadow: inset 0 0 0 1.5px var(--v9-ink-2); }
+.v7-tag { box-shadow: inset 0 0 0 1.5px currentColor; }
+.v7-rarity-badge { box-shadow: none; }
+.v7-stats div, .v61-stats div { background: var(--v9-page); box-shadow: inset 0 0 0 1px rgb(35 48 75 / .14); border-radius: 6px; }
+.v61-stats dd, .v7-stats dd { font-family: var(--v9-hand); font-weight: 400; font-size: 1.25rem; }
+.v7-grade b { box-shadow: none; background: var(--v9-mustard); color: var(--v9-ink); }
+.v7-grade.grade-5 b, .v7-grade.grade-6 b, .v7-grade.grade-7 b, .v7-grade.grade-8 b { background: var(--v9-tomato); color: #fff; box-shadow: none; }
+.v7-dir-card[data-locked='true'] { --pm-face: #f3ead8; }
+.v7-chair { --pm-face: linear-gradient(90deg, #fbe9df, var(--v9-card)); --pm-line: rgb(216 64 28 / .3); }
+.v7-home-row .v7-picker { box-shadow: var(--v9-lift-3); background: var(--v9-card); }
+.v7-card[data-owned='false'] { --pm-face: transparent; outline: 2px dashed rgb(35 48 75 / .25); }
+.v7-card[data-owned='true'] { --pm-face: var(--v9-card); --pm-e: var(--v9-card-edge); }
+.v7-copies { box-shadow: none; }
+.v6-drawer .v7-clipboard:not(.v7-entry) { background: var(--v9-kraft); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .15), 0 3px 0 var(--v9-kraft-dk), var(--v9-lift); border-radius: 6px; }
+.v6-drawer .v7-clipboard:not(.v7-entry)::before { background: linear-gradient(#cfd3da, #8f96a3); filter: none; }
+.v7-briefing-foot { --pm-face: var(--v9-card); }
+.v7-streak i { background: var(--v9-page); box-shadow: inset 0 1px 2px rgb(60 40 20 / .45); }
+.v7-streak i[data-on='true'] { background: radial-gradient(circle, var(--v9-page) 0 3px, var(--v9-mustard) 3.5px 6px, var(--v9-mustard-dk) 6.5px); box-shadow: none; }
+.v7-home-row .v7-clipboard { --pm-face: var(--v9-card); }
+.v7-lane { --pm-face: var(--v9-card); }
+.v7-lane h3 { text-shadow: none; background: linear-gradient(180deg, var(--v9-card) 70%, rgb(255 253 247 / 0)); }
+.v7-nodes::before { border-left: 2px dashed rgb(35 48 75 / .3); }
+.v7-node { background: var(--v9-page-hi); box-shadow: var(--v9-lift-1); border-radius: var(--v9-r-sm); color: var(--v9-ink); }
+.v7-node > span { background: var(--v9-page); box-shadow: inset 0 0 0 2px var(--v9-card-edge); }
+.v7-node[data-state='owned'] { background: var(--v9-card); color: var(--v9-ink); box-shadow: inset 4px 0 0 var(--v9-teal), var(--v9-lift-1); }
+.v7-node[data-state='owned'] small { color: var(--v9-ink-2); }
+.v7-node[data-state='owned'] > span { background: var(--v9-teal); color: #fff; box-shadow: none; }
+.v7-node[data-state='owned']::after { color: var(--v9-teal-dk); font-family: var(--v9-brush); }
+.v7-node[data-state='next'] { background: var(--v9-card); box-shadow: inset 0 0 0 3px var(--v9-tomato), var(--v9-lift); }
+.v7-node[data-state='next'] > span { background: var(--v9-tomato); color: #fff; box-shadow: none; }
+.v7-node[data-milestone='true'] > span { box-shadow: inset 0 0 0 2px var(--v9-mustard-dk); }
+.v7-node[data-milestone='true'][data-state='owned'] b { color: var(--v9-mustard-ink); }
+.v7-board-head { background: var(--v9-page); box-shadow: inset 0 0 0 1px rgb(35 48 75 / .12); border-radius: 6px; }
+.v61-rename input { box-shadow: inset 0 0 0 2px var(--v9-card-edge-dk); background: var(--v9-page-hi); color: var(--v9-ink); }
+
+/* =====================================================================================================================
+   13. Home: the company scrapbook header, the wax seal, dungeon cards, sticky notes for nudges
+   ================================================================================================================== */
+.v6-home-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: end; }
+.v6-home-head > div:first-child { display: contents; }
+.v6-home-head .v6-label { grid-column: 1; grid-row: 1; }
+.v6-home-head h1 { grid-column: 1; grid-row: 2; text-shadow: none; font-size: 2.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 2px; }
+.v6-home-head .v9-sub { grid-column: 1; grid-row: 3; align-self: center; }
+.v6-home-head .v9-seal { grid-column: 2; grid-row: 1 / span 2; justify-self: end; align-self: center; margin-right: 6px; }
+.v6-home-head .v6-home-nav { grid-column: 2; grid-row: 3; margin-top: 4px; }
+.v9-sub { display: block; margin-top: 2px; font: 400 .98rem/1.1 var(--v9-hand); color: var(--v9-tomato-ink); }
+.v9-seal { position: relative; flex: none; width: 46px; height: 46px; display: grid; place-items: center; rotate: -10deg; pointer-events: none;
+  border-radius: 47% 53% 50% 50% / 52% 46% 54% 48%; background: radial-gradient(circle at 38% 32%, var(--v9-wax-hi), var(--v9-wax) 55%, var(--v9-wax-dk));
+  box-shadow: 0 2px 0 rgb(80 10 0 / .5), 0 4px 8px rgb(80 10 0 / .35), inset 0 0 0 4px rgb(255 255 255 / .08); }
+.v9-seal img { width: 28px; height: 28px; filter: brightness(0) invert(.92) sepia(.4); opacity: .9; }
+.v6-home-plan::before { content: none; }
+.v6-dungeon-card, .v5-dungeon-card h3 { color: var(--v9-ink); }
+.v5-dungeon-num { box-shadow: none; background: var(--v9-tomato); color: #fff; border-radius: 50%; }
+.v5-cleared-badge { box-shadow: none; }
+.v5-skill-chip { box-shadow: none; }
+.v5-warning, .v4-banner { color: var(--v9-ink); background: var(--v9-note); border-radius: 0; box-shadow: inset 4px 0 0 var(--v9-tomato), 0 6px 10px -4px rgb(120 90 10 / .35); }
+.v4-ceremony { background: var(--v9-desk); color: var(--v9-on-dark); }
+.v4-ceremony h2 { color: var(--v9-on-dark); }
+.v4-confetti i { border-bottom: 0; }
+
+/* goals strip: luggage tags with a punched hole and a coloured top band (gold, crew, bosses) */
+.v8-goal { --c: var(--v9-mustard); color: var(--v9-ink); background: var(--v9-card); border-radius: 4px 4px 10px 10px; padding-top: 9px;
+  box-shadow: inset 0 4px 0 var(--c), var(--v9-lift-1); }
+.v8-goal:first-child { background: var(--v9-card); --c: var(--v9-mustard); }
+.v8-goal:nth-child(2) { --c: var(--v9-teal); }
+.v8-goal:nth-child(3) { --c: var(--v9-plum); }
+.v8-goal::before { content: ''; position: absolute; top: 6px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--v9-page); box-shadow: inset 0 1px 2px rgb(0 0 0 / .35); }
+.v8-goal:active { box-shadow: inset 0 4px 0 var(--c); }
+.v8-goal-label { color: var(--v9-ink-2); text-shadow: none; }
+.v8-goal-text { color: var(--v9-ink); }
+.v8-goal-sub { color: var(--v9-ink-2); }
+.v8-goal-dot { background: var(--v9-tomato); box-shadow: none; }
+/* badges printed on colour: white type on the darker shade; rarity words in ink-dark rarity colours */
+.v7-rarity-badge { color: #fff; }
+.g6-rarity { color: color-mix(in srgb, var(--rc, var(--v9-tomato)) 70%, #1a1a1a); }
+.g6-chip.sort::before { color: var(--v9-ink-2); font-weight: 700; }
+.g6-chip.sort[aria-pressed='true'] { background: var(--v9-page-hi); color: var(--v9-ink); box-shadow: inset 0 -3px 0 var(--v9-tomato), var(--v9-lift-1); }
+/* the Strategy Board is a blueprint (the old dark-card texture is replaced; no character art involved) */
+.v8-board-art { background: var(--v9-blueprint-sheet); border-radius: 6px; box-shadow: inset 0 0 0 5px var(--v9-blueprint), inset 0 0 0 6.5px rgb(255 255 255 / .35); padding: 12px; }
+/* currency glyphs printed for light paper */
+.g6-bone { background: #b9a17a; box-shadow: none; }
+.v4-wallet .g6-bone, .v6-raid-wallet .g6-bone { background: #b9a17a; }
+
+/* the Incident Report: hand-lettered verdict, loot as die-cut stickers (not buttons, so they may tilt) */
+.v6-outcome-headline { font-family: var(--v9-brush); text-transform: none; font-size: 1.75rem; color: var(--v9-ink); }
+.v5-outcome.lost .v6-outcome-headline { color: var(--v9-tomato-ink); }
+.v5-outcome blockquote { font-family: var(--v9-hand); font-size: 1.1rem; color: var(--v9-ink-2); }
+.v5-loot-pour .v4-gear-icon.v4-gear-icon { box-shadow: inset 0 0 0 3px var(--pm-rc), 0 0 0 3px #fff, 0 3px 6px 2px rgb(60 40 20 / .3); }
+.v5-loot-pour span:nth-child(3n + 1) { rotate: -4deg; } .v5-loot-pour span:nth-child(3n + 2) { rotate: 3deg; } .v5-loot-pour span:nth-child(3n) { rotate: -1.5deg; }
+/* personnel files: portraits are polaroids (white border, deeper bottom) */
+.v4-monster-card .v5-portrait, .v5-roster-row .v5-portrait, .v4-monster-detail .v5-portrait, .v7-portrait {
+  box-shadow: 0 0 0 3px #fff, 0 6px 0 3px #fff, 0 7px 6px 3px rgb(60 40 20 / .25); }
+/* full-screen moments (reward reveal, the away tally) sit on the dark desk, lit from the lava below */
+.rw-reveal { background: radial-gradient(ellipse 80% 30% at 50% 100%, rgb(255 120 30 / .35), transparent 70%), rgb(36 28 26 / .95); color: var(--v9-on-dark); }
+.v8-away-scrim { background: rgb(26 18 16 / .72); }
+/* filter chips reach the 44 px tap height */
+.g6-chip, .g6-chip.sort { min-height: 44px; }
+
+/* =====================================================================================================================
+   15. Theme-library art (PR #36, docs/39), published by <ThemeArtVars /> as --art-* url() variables. Every use keeps a
+       CSS fallback. Surfaces tile at native size (512 px; the 1024 px desk at half size for 2x screens), never stretch.
+   ================================================================================================================== */
+/* the desk: basalt cardstock with lava veins, lava light pooling below */
+.v4-app { background:
+  radial-gradient(ellipse 80% 22% at 50% 104%, rgb(255 120 30 / .55), rgb(255 80 20 / .18) 55%, transparent 75%),
+  radial-gradient(ellipse 45% 12% at 12% 0%, rgb(255 110 30 / .22), transparent 70%),
+  var(--art-basalt-desk, linear-gradient(115deg, transparent 47.2%, rgb(255 120 40 / .42) 48%, rgb(255 170 80 / .5) 48.5%, transparent 49.3%)) 0 0 / 512px 512px repeat,
+  var(--v9-basalt); }
+/* the page: lined notebook paper at its native 25.6 px rule pitch, the red margin rule, the charred top edge, and
+   the corner burns (drawn by the header and tab bar, below) */
+.v4-content { background:
+  var(--art-singe-edge, none) 0 0 / 512px 64px repeat-x,
+  linear-gradient(90deg, transparent 22px, var(--v9-margin) 22px, var(--v9-margin) 23.5px, transparent 23.5px),
+  var(--art-paper-lined, repeating-linear-gradient(transparent 0 25px, var(--v9-rule) 25px 26px)) 0 0 / 512px 512px repeat,
+  var(--v9-page); }
+/* the Incident Report sits on graph paper */
+.v4-content:has(> .v5-outcome) { background:
+  var(--art-singe-edge, none) 0 0 / 512px 64px repeat-x,
+  var(--art-paper-graph, linear-gradient(var(--v9-grid) 1px, transparent 1px)) 0 0 / 512px 512px repeat,
+  var(--v9-page); }
+/* singed corners: one top-left burn, mirrored by transform, ~110 px. The header and the tab bar sit on the desk just
+   above and below the page, so their pseudo-elements land on its corners without measuring anything. */
+.v4-app:not(.v6-raid-mode) > .v4-header::before, .v4-app:not(.v6-raid-mode) > .v4-header::after,
+.v4-app:not(.v6-raid-mode) > .v4-tabs::before, .v4-app:not(.v6-raid-mode) > .v4-tabs::after {
+  content: ''; position: absolute; width: 110px; height: 110px; pointer-events: none; z-index: 1; opacity: .92;
+  background: var(--art-singe-corner, radial-gradient(circle at 0 0, rgb(55 18 4 / .7), rgb(170 70 12 / .32) 16px, transparent 36px)) 0 0 / 100% 100% no-repeat; }
+.v4-app:not(.v6-raid-mode) > .v4-header::before { left: 8px; top: calc(100% + 2px); }
+.v4-app:not(.v6-raid-mode) > .v4-header::after { right: 8px; top: calc(100% + 2px); transform: scaleX(-1); }
+.v4-app:not(.v6-raid-mode) > .v4-tabs::before { left: 8px; bottom: 100%; transform: scaleY(-1); }
+.v4-app:not(.v6-raid-mode) > .v4-tabs::after { right: 8px; bottom: 100%; transform: scale(-1, -1); }
+/* the raid board and the Strategy Board: blueprint drafting paper */
+.v5-board-viewport, .v8-board-art { background:
+  var(--art-blueprint, linear-gradient(var(--v9-blueprint-line) 1px, transparent 1px)) 0 0 / 512px 512px repeat,
+  var(--v9-blueprint); }
+.v5-plan::before { background: radial-gradient(120% 80% at 50% 0%, rgb(255 255 255 / .06), transparent 60%, rgb(0 20 50 / .25)); }
+/* wax seals: the horned ember impression on the company header and the gates of the boss alarm */
+.v9-seal { width: 56px; height: 56px; border-radius: 0; box-shadow: none;
+  background: var(--art-seal-horn-ember, radial-gradient(circle at 38% 32%, var(--v9-wax-hi), var(--v9-wax) 55%, var(--v9-wax-dk))) center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px rgb(80 10 0 / .4)); }
+.v5-alarm-gate { background: var(--art-seal-blank-ember, radial-gradient(circle at 38% 32%, var(--v9-wax-hi), var(--v9-wax) 55%, var(--v9-wax-dk))) center / contain no-repeat; box-shadow: none; }
+/* the Home header is company letterhead: the dungeon and pager on the page above it; the Infernal Board crest at the
+   left of the band, the name and "a subsidiary of the Infernal Board" to its right above the rule, the wax seal at its
+   right end. --lh is the band width (the page's inner width); the band is a quarter as tall. */
+.v6-home-head { --lh: 354px; grid-template-rows: auto calc(var(--lh) / 4); row-gap: 2px; align-items: center; margin-top: 2px;
+  background: var(--art-letterhead, linear-gradient(var(--v9-card), var(--v9-card))) 0 100% / var(--lh) calc(var(--lh) / 4) no-repeat; }
+.v6-home-head .v6-label { grid-column: 1; grid-row: 1; align-self: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v6-home-head .v6-home-nav { grid-column: 2; grid-row: 1; margin: 0; }
+.v6-home-head h1 { grid-column: 1 / -1; grid-row: 2; align-self: start; margin: calc(var(--lh) * .028) calc(var(--lh) * .2) 0 calc(var(--lh) * .215); font-size: 1.9rem; padding: 0; }
+.v6-home-head .v9-sub { grid-column: 1 / -1; grid-row: 2; align-self: end; margin: 0 calc(var(--lh) * .2) calc(var(--lh) * .085) calc(var(--lh) * .215); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v6-home-head .v9-seal { grid-column: 1 / -1; grid-row: 2; align-self: center; justify-self: end; margin: 0 calc(var(--lh) * .03) 0 0; }
+@media (max-width: 380px) { .v6-home-head { --lh: 324px; } .v6-home-head h1 { font-size: 1.65rem; } }
+/* the Incident Report header is a carbon form (Form 27-B): the title in the top field, the account lines below */
+.v6-sheet[data-kind='statement'] .v6-sheet-head { border-bottom: 0; padding: 8px 10px 0 18px; min-height: 40px;
+  background: var(--art-form-header, none) 0 0 / 100% auto no-repeat; }
+.v6-sheet[data-kind='statement'] .v6-sheet-meta { margin-top: 10px; }
+.v6-sheet[data-kind='statement'] { padding-top: 22px; }
+/* the CLEARED / APPROVED stamp gets the horned seal pressed beside the verdict */
+.v5-outcome.won .v6-outcome-headline::after { content: ''; display: inline-block; width: 44px; height: 44px; margin: -10px 0 -10px 10px; vertical-align: middle; rotate: -8deg;
+  background: var(--art-seal-horn-ember, none) center / contain no-repeat; }
+/* tapes: torn strips at their own aspect (contain, never stretched) */
+.v6h-coach::before, .v6h-explainer::before, .v4-toast::before, .v5-levelup::before {
+  background-position: center; background-size: contain; background-repeat: no-repeat; mix-blend-mode: normal; opacity: 1; }
+.v6h-coach::before { background-image: var(--art-tape-teal, repeating-linear-gradient(90deg, #5fbcb2 0 5px, #4aaea3 5px 10px)); width: 120px; height: 16px; }
+.v6h-explainer::before { background-image: var(--art-tape-ember, repeating-linear-gradient(45deg, #e2552b 0 6px, #cf4320 6px 12px)); width: 130px; height: 16px; margin-left: -65px; top: -8px; }
+.v4-toast::before, .v5-levelup::before { background-image: var(--art-tape-ember, repeating-linear-gradient(45deg, #e2552b 0 6px, #cf4320 6px 12px)); width: 96px; height: 12px; margin-left: -48px; }
+/* the orientation sticky note is held by a strip of teal tape */
+.v6h-offer::after { content: ''; position: absolute; top: -7px; left: calc(50% - 60px); width: 120px; height: 15px; z-index: 2; transform: none; pointer-events: none; clip-path: none;
+  background: var(--art-tape-teal, none) center / contain no-repeat; }
+
+/* =====================================================================================================================
+   14. Phone fit and reduced motion
+   ================================================================================================================== */
+@media (max-width: 380px) {
+  .v9-sub { font-size: .86rem; white-space: nowrap; }
+  .v4-tabs button { font-size: .6rem; letter-spacing: .02em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v4-app::after { animation: none; }
+  .v4-tabs button { transition: none; }
+}

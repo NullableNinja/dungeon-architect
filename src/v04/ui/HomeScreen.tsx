@@ -67,7 +67,8 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
     <Explainer id="managers" company={company} act={act} when={explainerDue(company, 'managers')} />
     <ScreenExplainer screen="home" company={company} act={act} />
     <header className="v6-home-head">
-      <div><span className="v6-label">Dungeon {d.n} · {d.cleared ? `Cleared · ${d.raidsWon} raids repelled` : `Raid ${raidNo} of ${total}`}</span><h1>{dname(company, d.n)}</h1></div>
+      <div><span className="v6-label">Dungeon {d.n} · {d.cleared ? `Cleared · ${d.raidsWon} raids repelled` : `Raid ${raidNo} of ${total}`}</span><h1>{dname(company, d.n)}</h1><small className="v9-sub">a subsidiary of the Infernal Board</small></div>
+      {/* v0.9 theme: the horned wax seal (theme-library art); decoration only */}<span className="v9-seal" aria-hidden="true" />
       <div className="v6-home-nav">
         <button type="button" className="v4-secondary" aria-label="Previous dungeon" disabled={index <= 0} onClick={() => go(-1)}>‹</button>
         <button type="button" className="v4-secondary" aria-label="Next dungeon" disabled={index >= company.dungeons.length - 1} onClick={() => go(1)}>›</button>
