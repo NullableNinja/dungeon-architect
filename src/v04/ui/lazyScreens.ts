@@ -67,6 +67,9 @@ const crew = screen(() => import('./CrewScreen'), m => m.CrewScreen);
 const gear = screen(() => import('./GearScreen'), m => m.GearScreen);
 const company = screen(() => import('./CompanyScreen'), m => m.CompanyScreen);
 const hire = screen(() => import('./TavernScreen'), m => m.TavernScreen);
+// v1.0 W8 (docs/46_PLATFORM.md): the Remodel editor opens rarely (from D4, between raids), so it is a chunk of its own.
+const remodel = screen(() => import('./FranchiseEditor'), m => m.FranchiseEditor);
+export const FranchiseEditor = remodel.Component;
 
 export const CrewScreen = crew.Component;
 const BY_TAB = { crew, gear, company, hire } as const;
@@ -85,7 +88,7 @@ let prefetched = false;
 export function prefetchScreens(schedule: (run: () => void) => void = defaultSchedule): void {
   if (prefetched) return;
   prefetched = true;
-  schedule(() => { for (const s of [crew, gear, company, hire]) s.fetch().catch(() => { /* retried on first use */ }); });
+  schedule(() => { for (const s of [crew, gear, company, hire, remodel]) s.fetch().catch(() => { /* retried on first use */ }); });
 }
 function defaultSchedule(run: () => void): void {
   if (typeof window === 'undefined') return;

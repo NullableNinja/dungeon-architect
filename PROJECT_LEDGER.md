@@ -2509,3 +2509,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - Lead merge into v1-int.
   - The art list in docs/45 goes to the ChatGPT queue: binder page, story and champion frames, promotion letterhead, stamps, seating chart, division tabs and mugshot wall.
   - The Settings sheet as a folder is left to the shell owner.
+<!-- change: 20261224-claude-v1-platform-001 -->
+### 20261224-claude-v1-platform-001 — v1.0 W8 platform: installable, offline, update toast, save codes, perf budget
+- Date: 2026-12-23 (America/Chicago); actor: Claude (platform team); task: docs/43 W8 (C10, C11, C2); worktree branch off v1-int at b66b610. Not pushed; no version bump.
+- Web app manifest and icons (sub-path safe, theme09 colours); a dependency-free service worker generated at build (`scripts/sw-precache.mjs`): shell precached per build, art cache-first and warmed in the background, navigations served from the cached page so the game opens offline. A new build waits for the player's "A new version is ready · Reload" (never in raid mode, never by itself). CSP allows only this origin's worker and manifest. Settings: Save code export/import (the encodeSave envelope plus an optional note; import through the repair path, summary, confirm, current save backed up; newer-version guard) and This device (saves protected from cleanup yes/no, offline, installed, install). Boot card for first paint; Remodel editor split into a lazy chunk. No gameplay or save-format change. Design and numbers: docs/46_PLATFORM.md.
+- Evidence: tsc clean; vitest 1,488 passed / 52 skipped; build OK; phone smoke 42/42 (40 + new offline test). 4× CPU + Slow 4G: Defend ready cold 3.63 → 3.16 s, warm 0.70 → 0.56 s, plays offline. [Work log](worklogs/claude/20261224-claude-v1-platform-001.md).
+- Next: real-phone checks (docs/46 §7); Tommy names the home-screen label; screen teams take the three >200 ms taps on the 20 h save (Crew first open, Defend, Collect all).
