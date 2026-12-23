@@ -1,0 +1,258 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "paper_lined",
+      "file": "surfaces/paper_lined.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 512,
+      "alpha": false,
+      "tile": "xy"
+    },
+    {
+      "id": "paper_graph",
+      "file": "surfaces/paper_graph.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 512,
+      "alpha": false,
+      "tile": "xy"
+    },
+    {
+      "id": "paper_kraft",
+      "file": "surfaces/paper_kraft.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 512,
+      "alpha": false,
+      "tile": "xy"
+    },
+    {
+      "id": "blueprint",
+      "file": "surfaces/blueprint.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 512,
+      "alpha": false,
+      "tile": "xy"
+    },
+    {
+      "id": "basalt_desk",
+      "file": "surfaces/basalt_desk.webp",
+      "kind": "surface",
+      "width": 1024,
+      "height": 1024,
+      "alpha": false,
+      "tile": "xy"
+    },
+    {
+      "id": "singe_corner",
+      "file": "edges/singe_corner.webp",
+      "kind": "edge",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "singe_edge",
+      "file": "edges/singe_edge.webp",
+      "kind": "edge",
+      "width": 1024,
+      "height": 128,
+      "alpha": true,
+      "tile": "x"
+    },
+    {
+      "id": "letterhead",
+      "file": "stationery/letterhead.webp",
+      "kind": "stationery",
+      "width": 1024,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "crest",
+      "file": "stationery/crest.webp",
+      "kind": "stationery",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "form_header",
+      "file": "stationery/form_header.webp",
+      "kind": "stationery",
+      "width": 1024,
+      "height": 192,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "seal_horn_ember",
+      "file": "seals/seals.webp",
+      "kind": "seal",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "seal_horn_plum",
+      "file": "seals/seals.webp",
+      "kind": "seal",
+      "cell": 1,
+      "x": 256,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "seal_horn_teal",
+      "file": "seals/seals.webp",
+      "kind": "seal",
+      "cell": 2,
+      "x": 512,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "seal_horn_mustard",
+      "file": "seals/seals.webp",
+      "kind": "seal",
+      "cell": 3,
+      "x": 768,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "seal_broken_ember",
+      "file": "seals/seals.webp",
+      "kind": "seal",
+      "cell": 4,
+      "x": 0,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "seal_crest_ember",
+      "file": "seals/seals.webp",
+      "kind": "seal",
+      "cell": 5,
+      "x": 256,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "seal_blank_ember",
+      "file": "seals/seals.webp",
+      "kind": "seal",
+      "cell": 6,
+      "x": 512,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "seal_blank_plum",
+      "file": "seals/seals.webp",
+      "kind": "seal",
+      "cell": 7,
+      "x": 768,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "tape_ember",
+      "file": "tape/tapes.webp",
+      "kind": "tape",
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 96,
+      "alpha": true,
+      "tile": "x"
+    },
+    {
+      "id": "tape_teal",
+      "file": "tape/tapes.webp",
+      "kind": "tape",
+      "x": 0,
+      "y": 96,
+      "width": 1024,
+      "height": 96,
+      "alpha": true,
+      "tile": "x"
+    },
+    {
+      "id": "tape_mustard",
+      "file": "tape/tapes.webp",
+      "kind": "tape",
+      "x": 0,
+      "y": 192,
+      "width": 1024,
+      "height": 96,
+      "alpha": true,
+      "tile": "x"
+    },
+    {
+      "id": "tape_plum",
+      "file": "tape/tapes.webp",
+      "kind": "tape",
+      "x": 0,
+      "y": 288,
+      "width": 1024,
+      "height": 96,
+      "alpha": true,
+      "tile": "x"
+    },
+    {
+      "id": "tape_masking",
+      "file": "tape/tapes.webp",
+      "kind": "tape",
+      "x": 0,
+      "y": 384,
+      "width": 1024,
+      "height": 96,
+      "alpha": true,
+      "tile": "x"
+    },
+    {
+      "id": "embers",
+      "file": "fx/embers.webp",
+      "kind": "fx",
+      "frames": 4,
+      "fps": 8,
+      "loop": true,
+      "width": 1024,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    }
+  ]
+}

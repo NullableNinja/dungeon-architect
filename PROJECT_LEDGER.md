@@ -1987,3 +1987,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - GitHub Pages served gh-pages 73e5584 (bundle index-X2m2dQLT.js) about 4 minutes after the deploy left the queue; playtest-build.json reports 0.8.0.
 - Live phone smoke (tests/e2e against https://nullableninja.github.io/dungeon-architect/, pre-installed Chromium): 40/40 at 390×844 and 360×640 (fresh, first session, 18 golden saves), zero browser errors.
 - Evidence: [work log](worklogs/claude/20261223-claude-v080-live-001.md).
+
+<!-- change: 20261223-codex-v09-theme-art-001 -->
+### 20261223-codex-v09-theme-art-001 — v0.9 infernal scrapbook theme source art
+- Date: 2026-12-23 UTC. Codex and three production agents, queue item 9, `codex/v09-theme-art` from Claude’s `86c16ca`.
+- Delivered 13 WebPs (971,580 bytes) and 24 manifest IDs for five repeating surfaces, singed edges, eight seals, three stationery pieces, five tape strips and a four-frame ember loop. The gallery and production notes follow Docs 37 and 39.
+- Evidence: Theme validator passed, three invalid-copy probes were rejected, and the staged ledger guard passed. Reviewed the sheets at representative phone sizes on cream and basalt and inspected the tile repeats. Maximum opposing-edge difference was 2.045/255. [Work log](worklogs/codex/20261223-codex-v09-theme-art-001.md).
+- Claude owns runtime generation and theme integration.
