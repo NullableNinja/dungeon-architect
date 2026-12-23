@@ -2345,3 +2345,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - Follow-ups:
     - big-number currencies (gold still passes 2^53 late; finite);
     - after a reload, the waiting background tab gets the lock (no data loss).
+
+<!-- change: 20261224-claude-v092-001 -->
+### 20261224-claude-v092-001 — version 0.9.2
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.9.2 (roadmap doc 41 §4), branch v092-int.
+- Team A (saves and safety: two-tab lock, overflow guards and the D60 curve clamp, itemDust clamp, save repair/backups/quota banner, loss streak, CSP, double activation, chunk retry, simulator) and Team B (gameplay and UI: Gear/Crew paging, Auto-continue re-arm and pause banner, calm-moment holds, reduced-motion toasts, gesture-only haptics, explainer fixes, view-only Show all features, Remodel caps and trap price, Hoard cap, Free labels and training badge, Briefing merges, copy, chits, away time, clock re-stamp, temp/voucher gating) merged; one V04App.tsx conflict (title/re-stamp effects beside the tab lock) kept both.
+- Decisions 1 and 2 (doc 41) taken yes under Tommy's delegation.
+- Evidence: 1,337 tests passed (52 skipped). [Work log](worklogs/claude/20261224-claude-v092-001.md).
