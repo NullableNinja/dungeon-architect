@@ -1,12 +1,12 @@
 {
-  "version": "0.10.0",
-  "milestone": "v0.10: the red Defend button on every screen and Company HQ navigation; juice (Grand Opening, sound pass, roll anticipation, hires, merges, champions); guidance (next-step helper, tap-here tours, Handbook pages, why-not reasons); battle stances and Workplace Incidents; themed screen redesigns; installable and offline play with save codes",
+  "version": "0.10.1",
+  "milestone": "v0.10.1: the balance pass (doc 44) on top of v0.10: traps can't finish heroes alone past D5 (fatigue floor), at most 2 traps in a row, gold find capped near +300%, a flatter hero curve past D4, recommended stances under Auto-continue, a spread-out rollout (Case Files at D2, Divisions at D10), stronger card shrines and Directors, cheaper supervisors",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "ce91867cc37f250ebf12217e377dbb6ef9154d28",
-  "sourceTree": "5d44ce5a56f5ea9ce844f22048c583623f5d3386",
-  "automatedTests": { "passed": 1488, "total": 1488, "skipped": 52, "phoneSmoke": "42/42" },
+  "sourceCommit": "28fbd0d3b598c06b7543a499a1070a1ef2e6b203",
+  "sourceTree": "6fb316d634b7f05ddaead92f9201c9e2b0d8ce41",
+  "automatedTests": { "passed": 1516, "total": 1516, "skipped": 53, "phoneSmoke": "42/42" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "61dd624"
+  "previousDeployment": "87aab22"
 }
