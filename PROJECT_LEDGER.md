@@ -2359,3 +2359,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - The clean-copy release check found art-source/ui-kit/validate.py hard-codes the handbook explainer ids; v0.9.2's R-016 added a 'forge' explainer (the Forge now opens at the D1 clear). The expected list now includes it; every other handbook rule is unchanged.
 - Evidence: All art-source validators PASS. [Work log](worklogs/claude/20261224-claude-v092-validator-001.md).
 - Next: Publish v0.9.2 from this commit.
+
+<!-- change: 20261224-claude-v092-live-001 -->
+### 20261224-claude-v092-live-001 — v0.9.2 verified live
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V09.2 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 61dd624 (bundle index-WQAcm-dd.js) within 10 s. Live phone smoke 40/40, zero browser errors (the Content-Security-Policy meta included).
