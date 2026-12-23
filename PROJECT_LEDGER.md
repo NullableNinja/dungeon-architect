@@ -1461,3 +1461,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - v0.7.0 (source c259332) published as gh-pages 277c943; GitHub's Pages deploy queued for several minutes, then served index-CiFDem13.js about 6 minutes after the push.
 - Evidence: Live Playwright smoke at 390×844: Home (floor plan 58% of the screen), Company, Strategy Board, Case Files and Directors drawers opened with zero page errors. [Work log](worklogs/claude/20261223-claude-v070-live-001.md).
 - Next: v0.8 integration on a local branch; ChatGPT batch 2.
+
+<!-- change: 20261223-codex-text-daily-001 -->
+### 20261223-codex-text-daily-001 — content: Daily Shift Briefing
+- Date: 2026-12-23 UTC. Codex, Doc 33 T2, `codex/v08-text-daily`.
+- Added 72 subtitles across all nine objective kinds and 11 briefing lines in `src/v04/content/daily.json`.
+- Evidence: `npx --no-install vitest run tests/v07-daily.test.ts tests/content-gate.test.ts` passed 95 tests in two files. Python catalogue check passed with 72 objective lines. [Work log](worklogs/codex/20261223-codex-text-daily-001.md).
+- The existing loader accepts the text. Claude can verify display in the briefing layout.
