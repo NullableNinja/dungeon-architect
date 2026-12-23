@@ -2132,3 +2132,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Processor: looks 03–06 for all 24 types (96 strips; every type now has 6 looks), the 11 Briefing icons (128×128) and `clipboard_header` exported at 512×128 via a per-id size (`COMPANY_SIZE_BY_ID`) so its 4:1 aspect is kept; a new anomaly check flags any company export that would distort its aspect. Anomalies: none. Baked the papercraft outline into the 96 new strips (tools/bake-paper-outline.py; manifest 579/579).
 - Runtime: the Daily Briefing draws the clipboard header with live title and date on its clear paper, an icon per objective, the Claimed seal on Filed and the streak icon; every piece falls back to the code-drawn look.
 - Evidence: npm test 1,264 passed (17 skipped) incl. tests/batch4-art.test.tsx; npm run build OK; 390×844 Crew (new-type looks 03–06 render, none missing) and Briefing (header 334×84 on screen from 512×128, icons loaded) with zero page errors. [Work log](worklogs/claude/20261224-claude-pr37-batch4-001.md).
+
+<!-- change: 20261224-claude-chatgpt-queue-010 -->
+### 20261224-claude-chatgpt-queue-010 — docs: queue — Paper Material batch 4 MERGED, batch 5 GO
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- PR #37 (batch 4) merged as 00c400bae after both validators, the ledger guard, npm test, build and the 390×844 roster-look and Briefing checks; queue item 4 marked MERGED and item 5 (batch 5: redo the Postal and Kitchen boards and tiles) opened. Item 8 (share card) stays GO.
+- Evidence: Docs only. [Work log](worklogs/claude/20261224-claude-chatgpt-queue-010.md).
+- Next: ChatGPT delivers batch 5.
