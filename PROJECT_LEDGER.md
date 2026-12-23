@@ -1462,9 +1462,23 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: Live Playwright smoke at 390×844: Home (floor plan 58% of the screen), Company, Strategy Board, Case Files and Directors drawers opened with zero page errors. [Work log](worklogs/claude/20261223-claude-v070-live-001.md).
 - Next: v0.8 integration on a local branch; ChatGPT batch 2.
 
+<!-- change: 20261223-claude-build-stamp-001 -->
+### 20261223-claude-build-stamp-001 — feat: version and build stamp in Settings; version 0.7.1
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy's request: Settings shows 'Dungeon Architect v0.7.1 · build <commit> · <date>' (vite define __BUILD_SHA__/__BUILD_DATE__ via buildInfo.ts) so he can tell whether he is on the latest build. Version bumped to 0.7.1 for the art drop.
+- Evidence: Full suite green; build embeds the commit; tsc clean. [Work log](worklogs/claude/20261223-claude-build-stamp-001.md).
+- Next: Merge the art wiring; publish v0.7.1.
+
 <!-- change: 20261223-codex-golden-saves-001 -->
 ### 20261223-codex-golden-saves-001 — QA: frozen golden company save corpus
 - Date: 2026-12-23 (America/Chicago). Actor: Codex QA. Doc 33 C2 on `codex/v08-golden-saves`, with synthetic fixtures captured at `e36457f`.
 - Captured 18 saves (316,375 bytes): `fresh.json` 2,661; `0.5h.json` 9,018; `1h.json` 10,702; `3h.json` 22,883; `8h.json` 33,934; `20h.json` 54,312; `raid-roll.json` 10,217; `raid-fork.json` 10,422; `raid-battle.json` 12,373; `raid-pick.json` 11,054; `raid-build.json` 11,594; `raid-memo.json` 25,638; `state-outcome.json` 9,199; `state-item-audit.json` 9,192; `state-temps.json` 2,757; `state-director.json` 9,040; `state-buyout.json` 34,222; `state-division.json` 37,157. [Fixture provenance](tests/fixtures/saves/README.md).
 - Evidence: `npx vitest run --config tools/saves/vitest.config.ts` 1/1, repeat preserved every file. `npx vitest run tests/save-corpus.test.ts` 19/19 in 969 ms. `npm test -- --maxWorkers=2` 816 passed, 2 skipped. `npm run build` exited 0 with a Vite chunk-size warning. [Work log](worklogs/codex/20261223-codex-golden-saves-001.md).
 - Next: Keep the corpus fixed during WP-01, WP-02 and C-2. Add new fixtures for new saved states and migrate any legacy regressions in the engine. C4 can use the same corpus.
+
+<!-- change: 20261223-codex-golden-saves-sync-001 -->
+### 20261223-codex-golden-saves-sync-001 — coord: synchronize golden saves with the v0.7.1 build stamp
+- Date: 2026-12-23 UTC. Actor: Codex QA. Doc 33 C2, `codex/v08-golden-saves`.
+- Merged Claude `708c221` into topic `30178e6`. Preserved both ledger histories and verified the package files are unchanged relative to the topic's first parent.
+- Evidence: `npx vitest run tests/save-corpus.test.ts` — 19 passed (19). The captured fixture bytes were unchanged. The broad run flagged an existing quarter test under concurrent QA. `npx vitest run tests/quarter.test.ts --maxWorkers=1 --testTimeout=30000` passed all 14 tests. [Work log](worklogs/codex/20261223-codex-golden-saves-sync-001.md).
+- Next: Claude reviews this package independently of the other Doc 33 PRs.
