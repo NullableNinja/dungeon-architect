@@ -1649,3 +1649,19 @@ Each commit must include at least one new change marker. Include date/time with 
 - Queue items 6 (text) and 7 (code modules) marked MERGED with their PR numbers; batch 3 stays GO; batches 4-5 and the v0.9 share card keep their gates.
 - Evidence: Docs only. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-005.md).
 - Next: Wire the sound pack; batch 3.
+
+<!-- change: 20261223-codex-paper-material-batch3-001 -->
+### 20261223-codex-paper-material-batch3-001 — Paper Material Batch 3 career and Case Files source art
+- Date: 2026-12-23 UTC. Codex and three production agents. Queue item 3 and Doc 30 §6, `codex/paper-material-batch-3` from Claude’s `1925e60`.
+- Eight WebPs total 630,736 bytes. Delivered nine Title badges and the Renewal star, three career impacts, three Case Files frames, the binder, nine page tabs, and the CASE CLOSED stamp. Both manifests append to prior batches.
+- Evidence: Company and FX validators passed. Four processor tests passed. Generated 24 company assets and three FX strips with zero anomalies in QA. Build passed. After adapting three placeholder assertions in the isolated QA tree, 813 tests passed with two skipped. [Work log](worklogs/codex/20261223-codex-paper-material-batch3-001.md).
+- Claude owns generating the runtime files, updating the career assertions, and reviewing the Case Files layout. Doc 33 PRs #27 and #28 provide the companion copy.
+
+<!-- change: 20261223-claude-pr35-merge-001 -->
+### 20261223-claude-pr35-merge-001 — Merge PR #35 (Paper Material batch 3: career badges and Case Files) with runtime art and playback
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: art integration (Tommy's request), branch claude/focused-ptolemy-0g8hln.
+- Reviewed #35 (05f2f55) against 1925e60f9: company-library career badge atlas, Case Files tabs, frames, binder and stamp; fx-library fx_career_01. Validators PASS at the head; ledger guard PASS. Only PROJECT_LEDGER.md conflicted (branch predates the doc 33 merges): both sides kept, 216 entries, no duplicate IDs.
+- tools/process-v05-art.py generated the 24 company assets (grade_0–8, renewal_star, page_<9 ids>, frame_card/champion/story, binder_page, stamp_case_closed) and the three career FX strips (grade_up, career_renewal, rarity_promotion) with their fx.json entries; anomalies: none.
+- Runtime: the Legendary Distinction badge draws its runtime numeral over the art (index − 7); Renewal stars use the renewal_star art with the CSS star as fallback. The three v0.7 art-plumbing placeholder tests now verify badge and Renewal star URLs, the rendered Legendary Distinction badge and numeral, and once-playback of all three career effects (every frame, data-play once).
+- Evidence: npm test 884 passed / 2 skipped; npm run build OK; all art-source validators PASS; tests/test_art_processor.py OK; Case Files at 390×844 (fresh, 20h and state-buyout golden saves): no page errors, no horizontal overflow, tabs 44 px, cards 86 px (class pages) / 178 px (Special Cases). [Work log](worklogs/claude/20261223-claude-pr35-merge-001.md).
+- Next: queue batch 3 MERGED, batch 4 GO. Follow-ups: draw the binder/frame/tab/stamp art in the Case Files binder (processed and addressable, not yet drawn); one long Special Case name truncates.

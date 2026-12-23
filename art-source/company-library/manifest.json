@@ -171,6 +171,97 @@
       "frameWidth": 1024,
       "frameHeight": 1536,
       "entryCount": 1
+    },
+    {
+      "id": "badges",
+      "file": "careers/badges.webp",
+      "batch": 5,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGBA",
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 10
+    },
+    {
+      "id": "frame_card",
+      "file": "casefiles/frame_card.webp",
+      "batch": 5,
+      "width": 512,
+      "height": 768,
+      "mode": "RGBA",
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 512,
+      "frameHeight": 768,
+      "entryCount": 1
+    },
+    {
+      "id": "frame_story",
+      "file": "casefiles/frame_story.webp",
+      "batch": 5,
+      "width": 512,
+      "height": 768,
+      "mode": "RGBA",
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 512,
+      "frameHeight": 768,
+      "entryCount": 1
+    },
+    {
+      "id": "frame_champion",
+      "file": "casefiles/frame_champion.webp",
+      "batch": 5,
+      "width": 512,
+      "height": 768,
+      "mode": "RGBA",
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 512,
+      "frameHeight": 768,
+      "entryCount": 1
+    },
+    {
+      "id": "binder_page",
+      "file": "casefiles/binder_page.webp",
+      "batch": 5,
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGB",
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1024,
+      "frameHeight": 1536,
+      "entryCount": 1
+    },
+    {
+      "id": "page_tabs",
+      "file": "casefiles/page_tabs.webp",
+      "batch": 5,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGBA",
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 9
+    },
+    {
+      "id": "stamp_case_closed",
+      "file": "casefiles/stamp_case_closed.webp",
+      "batch": 5,
+      "width": 1024,
+      "height": 512,
+      "mode": "RGBA",
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1024,
+      "frameHeight": 512,
+      "entryCount": 1
     }
   ],
   "entries": [
@@ -1356,6 +1447,444 @@
           "y": 0,
           "width": 1024,
           "height": 1536
+        }
+      ]
+    },
+    {
+      "id": "grade_0",
+      "name": "Intern",
+      "kind": "badge",
+      "sheetId": "badges",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "gradeIndex": 0
+    },
+    {
+      "id": "grade_1",
+      "name": "Associate",
+      "kind": "badge",
+      "sheetId": "badges",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "gradeIndex": 1
+    },
+    {
+      "id": "grade_2",
+      "name": "Specialist",
+      "kind": "badge",
+      "sheetId": "badges",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "gradeIndex": 2
+    },
+    {
+      "id": "grade_3",
+      "name": "Senior Specialist",
+      "kind": "badge",
+      "sheetId": "badges",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "gradeIndex": 3
+    },
+    {
+      "id": "grade_4",
+      "name": "Lead",
+      "kind": "badge",
+      "sheetId": "badges",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "gradeIndex": 4
+    },
+    {
+      "id": "grade_5",
+      "name": "Principal",
+      "kind": "badge",
+      "sheetId": "badges",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "gradeIndex": 5
+    },
+    {
+      "id": "grade_6",
+      "name": "Distinguished",
+      "kind": "badge",
+      "sheetId": "badges",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "gradeIndex": 6
+    },
+    {
+      "id": "grade_7",
+      "name": "Legend",
+      "kind": "badge",
+      "sheetId": "badges",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "gradeIndex": 7
+    },
+    {
+      "id": "grade_8",
+      "name": "Legendary Distinction",
+      "kind": "badge",
+      "sheetId": "badges",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "gradeIndex": 8
+    },
+    {
+      "id": "renewal_star",
+      "name": "Renewal Star",
+      "kind": "badge",
+      "sheetId": "badges",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "frame_card",
+      "name": "Class Case File",
+      "kind": "frame",
+      "sheetId": "frame_card",
+      "tier": "approved-upcoming",
+      "cardKind": "card",
+      "window": [
+        48,
+        64,
+        416,
+        416
+      ],
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 512,
+          "height": 768
+        }
+      ]
+    },
+    {
+      "id": "frame_story",
+      "name": "Story Case File",
+      "kind": "frame",
+      "sheetId": "frame_story",
+      "tier": "approved-upcoming",
+      "cardKind": "story",
+      "window": [
+        48,
+        64,
+        416,
+        416
+      ],
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 512,
+          "height": 768
+        }
+      ]
+    },
+    {
+      "id": "frame_champion",
+      "name": "Champion Case File",
+      "kind": "frame",
+      "sheetId": "frame_champion",
+      "tier": "approved-upcoming",
+      "cardKind": "champion",
+      "window": [
+        48,
+        64,
+        416,
+        416
+      ],
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 512,
+          "height": 768
+        }
+      ]
+    },
+    {
+      "id": "binder_page",
+      "name": "Case Files Binder",
+      "kind": "background",
+      "sheetId": "binder_page",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 1536
+        }
+      ]
+    },
+    {
+      "id": "page_knight",
+      "name": "Knight",
+      "kind": "page_tab",
+      "sheetId": "page_tabs",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "page_mage",
+      "name": "Mage",
+      "kind": "page_tab",
+      "sheetId": "page_tabs",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "page_cleric",
+      "name": "Cleric",
+      "kind": "page_tab",
+      "sheetId": "page_tabs",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "page_rogue",
+      "name": "Rogue",
+      "kind": "page_tab",
+      "sheetId": "page_tabs",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "page_ranger",
+      "name": "Ranger",
+      "kind": "page_tab",
+      "sheetId": "page_tabs",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "page_barbarian",
+      "name": "Barbarian",
+      "kind": "page_tab",
+      "sheetId": "page_tabs",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "page_bard",
+      "name": "Bard",
+      "kind": "page_tab",
+      "sheetId": "page_tabs",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "page_paladin",
+      "name": "Paladin",
+      "kind": "page_tab",
+      "sheetId": "page_tabs",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "page_special",
+      "name": "Special Cases",
+      "kind": "page_tab",
+      "sheetId": "page_tabs",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "stamp_case_closed",
+      "name": "Case Closed",
+      "kind": "stamp",
+      "sheetId": "stamp_case_closed",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 512
         }
       ]
     }

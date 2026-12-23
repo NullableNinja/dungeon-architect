@@ -41,7 +41,10 @@ EXPECTED_ROWS = {
     "fx_paper_01": (
         "confetti_burst", "seal_break", "red_tape_snip", "merger_slam", "coin_chips", "synergy_thread",
     ),
+    "fx_career_01": ("grade_up", "rarity_promotion", "career_renewal"),
 }
+LATER_BATCHES = {"fx_loot_01": 2, "fx_paper_01": 3, "fx_career_01": 4}
+PAPER_SHEETS = {"fx_paper_01", "fx_career_01"}
 STATIC_STATES = {
     "loot_sack_states": ("empty", "half", "full", "bursting"),
     "vault_door_states": ("closed", "ajar", "open", "open_glowing"),
@@ -96,6 +99,9 @@ def validate_effect(entry, expected_id):
     if entry["sheetId"] == "fx_paper_01":
         assert entry["skillId"] is entry["statusId"] is entry["combo"] is None, entry_id
         assert entry["element"] == ("magic" if entry_id in {"seal_break", "merger_slam"} else "physical"), entry_id
+    if entry["sheetId"] == "fx_career_01":
+        assert entry["skillId"] is entry["statusId"] is entry["combo"] is None, entry_id
+        assert entry["element"] == "magic", entry_id
 
 
 def validate_frame(image, entry, column, frame, used_cells, frame_hashes):
@@ -124,7 +130,7 @@ def validate_frame(image, entry, column, frame, used_cells, frame_hashes):
         entry_id, column, bounds
     )
     assert all(alpha.crop(border).getextrema()[1] == 0 for border in BORDERS), (entry_id, column)
-    if entry["sheetId"] == "fx_paper_01":
+    if entry["sheetId"] in PAPER_SHEETS:
         assert min(bounds[:2]) > 12 and max(bounds[2:]) < 244, (entry_id, column, bounds)
         red, green, blue, coverage = (band.tobytes() for band in cropped.split())
         edge = [index for index, value in enumerate(coverage) if 40 <= value <= 200]
@@ -143,9 +149,9 @@ def main():
 
     sheets = {sheet["id"]: sheet for sheet in manifest["sheets"]}
     entries = {entry["id"]: entry for entry in manifest["entries"]}
-    assert len(manifest["sheets"]) == len(sheets) == 7
+    assert len(manifest["sheets"]) == len(sheets) == 8
     assert set(sheets) == set(EXPECTED_ROWS)
-    assert len(manifest["entries"]) == len(entries) == 42
+    assert len(manifest["entries"]) == len(entries) == 45
     assert set(entries) == {entry_id for row_ids in EXPECTED_ROWS.values() for entry_id in row_ids}
     assert {sheet["file"] for sheet in sheets.values()} == {path.name for path in ROOT.glob("*.webp")}
 
@@ -154,13 +160,13 @@ def main():
     for sheet_id, expected_entries in EXPECTED_ROWS.items():
         sheet = sheets[sheet_id]
         assert sheet["file"] == f"{sheet_id}.webp", sheet_id
-        assert sheet["batch"] == {"fx_loot_01": 2, "fx_paper_01": 3}.get(sheet_id, 1), sheet_id
-        if sheet_id == "fx_paper_01":
+        assert sheet["batch"] == LATER_BATCHES.get(sheet_id, 1), sheet_id
+        if sheet_id in PAPER_SHEETS:
             assert (ROOT / sheet["file"]).stat().st_size <= 300_000, sheet_id
         assert (sheet["width"], sheet["height"]) == SHEET_SIZE, sheet_id
         assert (sheet["columns"], sheet["rows"]) == (COLUMNS, ROWS), sheet_id
         assert sheet["frameWidth"] == sheet["frameHeight"] == FRAME_SIZE, sheet_id
-        assert sheet["entryCount"] == len(expected_entries) == ROWS, sheet_id
+        assert sheet["entryCount"] == len(expected_entries), sheet_id
 
         used_cells = set()
         with Image.open(ROOT / sheet["file"]) as image:
@@ -178,9 +184,9 @@ def main():
                 assert alpha.crop(frame_rect(cell)).getextrema()[1] == 0, (sheet_id, cell)
             unused_count += len(unused_cells)
 
-    assert len(frame_hashes) == 152 and unused_count == 16
-    print("PASS: 7 RGBA 1024×1536 sheets, 42 exact effect IDs, 152 distinct padded cells, "
-          "16 fully transparent unused cells.")
+    assert len(frame_hashes) == 164 and unused_count == 28
+    print("PASS: 8 RGBA 1024×1536 sheets, 45 exact effect IDs, 164 distinct padded cells, "
+          "28 fully transparent unused cells.")
 
 
 if __name__ == "__main__":

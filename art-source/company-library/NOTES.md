@@ -17,3 +17,11 @@ See [Item Audit production notes](audit/NOTES.md) for stage selection and positi
 - Reviewed each atlas at 96 px per cell. Branch colors distinguish the four lanes, milestone designs use additional gold paper and a larger silhouette, and the unused bottom cells are transparent. The dark backdrop has four subdued gold lanes.
 - Compared all titles and milestone positions directly to the current `talents.ts`. The 40 flavor lines stay with the node themes and leave mechanics to the runtime effect text.
 - Claude owns loading, runtime sizing, lane alignment and mobile review.
+
+## Career Titles and Case Files
+
+- Batch 5 adds the Title badge atlas, the page-tab atlas, three Case Files frames, the binder page, and the completion stamp.
+- The seven new WebPs total 383,686 bytes. The Title badge atlas uses 93,272 bytes. The Case Files assets use 290,414 bytes.
+- The validator checks each atlas cell, clear margins, transparency, distinct sprites and file sizes. It checks that every portrait aperture is exactly transparent and that the name and note bands stay opaque.
+- Reviewed the badges and tabs at 24 px on ink (`#170a0d`) and cream (`#f1e3d3`). The Title badges progress from a simple mark to layered foil and leave the highest badge clear for the runtime numeral. OCR read the stamp as `CASE CLOSED`.
+- Keep the stable `grade_0`–`grade_8`, `renewal_star`, and `page_<pageId>` IDs when wiring the art. Use the supplied window coordinates to place the existing hero portraits in the cards.

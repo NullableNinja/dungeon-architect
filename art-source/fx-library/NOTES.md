@@ -16,3 +16,9 @@
 
 - `fx_paper_01.webp` adds 24 transparent-background cells. Reviewed all rows on ink and cream. The five impacts fade across their last poses, and the gold thread keeps the same endpoints through its stitch cycle.
 - The validator checks effect IDs, element, centre anchor, timings and cell padding. It also covers the previous combat and loot sheets, including the named loot states.
+
+## Batch 4 QA notes
+
+- `fx_career_01.webp` contains 12 occupied source cells. The 12 spare cells are fully transparent. The three effects use magic metadata and have no skill, combo, or status attachment.
+- The lossless atlas uses 247,050 bytes. The poses were reviewed at 64 px per frame on ink (`#170a0d`) and cream (`#f1e3d3`).
+- The existing `rarity_promotion` ID identifies the Merger visual. Claude owns the Title, Merger, and Renewal playback hooks.
