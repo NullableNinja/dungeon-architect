@@ -2288,3 +2288,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Next:
   - Tommy: decisions 1–3 first (the exploit pack, the overflow clamp, the balance keystone).
   - Lead developer: the v0.9.2 "must" list. v0.10 then starts with T-1, resolving the monster #20 guard with evidence.
+
+<!-- change: 20261224-claude-theme-hd-001 -->
+### 20261224-claude-theme-hd-001 — docs: keep the high-resolution theme case-study images with doc 37
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Moved the five DSF 2 comparison images sent to Tommy during the theme case study (scrapbook direction, the A/B/C comparison, the recommended blend, the infernal pass and the infernal desk) from the repo root into docs/theme-case-study/hd/.
+- Evidence: Docs only. [Work log](worklogs/claude/20261224-claude-theme-hd-001.md).
+- Next: None.
