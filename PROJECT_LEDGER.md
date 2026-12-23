@@ -2017,3 +2017,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - tools/process-v05-art.py gains a theme step: no resizing (tile repeats exact), opaque surfaces q82, alpha assets lossless; seal cells and tape rows cropped to their manifest rectangles; the ember loop kept as one 4-frame strip with frames/fps/loop metadata in artLibrary.json `theme`. Verified: alpha assets pixel-exact against the source, repeating surfaces' opposite-edge difference ≤ 2.4/255, tapes transparent at both ends (composited edge difference 0), 4 non-empty ember frames.
 - Runtime: `themeArtUrl`, `themeArtVar` and `<ThemeArtVars />` in art05.tsx publish every asset as a CSS variable (`--art-paper-lined`, `--art-embers-frames`, …) for the v0.9 theme stylesheet; tests/v09-theme-art.test.tsx.
 - Evidence: [work log](worklogs/claude/20261223-claude-pr36-theme-art-001.md).
+
+<!-- change: 20261223-claude-v09-autocontinue-leave-001 -->
+### 20261223-claude-v09-autocontinue-leave-001 — Auto-continue no longer starts the next raid after a manual Leave
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: bug from Tommy's playtest ("auto continue auto continues even if I manually leave the dungeon"), branch v09-int.
+- Cause: the Outcome countdown (src/v04/ui/DungeonsScreen.tsx) checked autopilot, staffing and the loss streak but not `lastOutcome.abandoned`.
+- Fix: a left raid sets the countdown to 0 and shows "Auto-continue paused: you left the raid…"; Auto-continue stays selected and resumes after the next raid the player starts.
+- Evidence: tests/v09-autocontinue-leave.test.tsx (fails without the fix, passes with it). [Work log](worklogs/claude/20261223-claude-v09-autocontinue-leave-001.md).

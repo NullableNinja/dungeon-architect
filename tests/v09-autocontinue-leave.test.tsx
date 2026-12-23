@@ -1,0 +1,25 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { newCompany } from '../src/v04/engine/company';
+import { finishRaid, startRaid } from '../src/v04/engine/raid';
+import { DungeonsScreen } from '../src/v04/ui/DungeonsScreen';
+
+// Tommy (v0.9): "auto continue auto continues even if I manually leave the dungeon". Leaving by hand pauses it.
+const render = (abandoned: boolean, seed: string) => {
+  const c = finishRaid(startRaid(newCompany(seed), 1), false, abandoned);
+  expect(c.lastOutcome?.abandoned).toBe(abandoned);
+  return renderToStaticMarkup(<DungeonsScreen company={c} act={() => {}} speed={1} onSpeed={() => {}} autopilot="continue" />);
+};
+
+describe('v0.9 Auto-continue after Leave', () => {
+  it('a raid the player left does not count down to the next raid, and says why', () => {
+    const html = render(true, 'leave-a');
+    expect(html).not.toContain('next raid in');
+    expect(html).toContain('data-auto-paused="left"');
+  });
+  it('a raid that ended on its own still counts down under Auto-continue', () => {
+    const html = render(false, 'leave-b');
+    expect(html).toContain('next raid in 4');
+    expect(html).not.toContain('data-auto-paused="left"');
+  });
+});

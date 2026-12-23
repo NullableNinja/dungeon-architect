@@ -78,15 +78,17 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
   const relocateFrom = relocateSource(company, nextN); // v0.8 WP-10
   const streak = noteOutcome(o.won, `${o.dungeon}:${o.raidNo ?? ''}:${company.counters.raids}`);
   const tooManyLosses = streak >= AUTO_LOSS_LIMIT;
+  // Tommy's bug (v0.9): a raid the player left by hand is a stop signal; Auto-continue must not start the next one.
+  const leftByHand = !!o.abandoned;
   const drawerOpen = useAnyDrawerOpen();
   // Auto-continue keeps the company working: the next raid opens by itself (a new, unstaffed dungeon stops it).
-  const [countdown, setCountdown] = useState(autopilot === 'continue' && nextStaffed && !tooManyLosses ? 4 : 0);
+  const [countdown, setCountdown] = useState(autopilot === 'continue' && nextStaffed && !tooManyLosses && !leftByHand ? 4 : 0);
   useEffect(() => {
-    if (autopilot !== 'continue' || !nextStaffed || tooManyLosses) { setCountdown(0); return; }
+    if (autopilot !== 'continue' || !nextStaffed || tooManyLosses || leftByHand) { setCountdown(0); return; }
     if (countdown <= 0 || drawerOpen) return; // UI review: never launch a raid over an open drawer
     const t = window.setTimeout(() => { if (countdown === 1) act(c => (c.lastOutcome ? startRaid(autoContinuePrep(dismissOutcome(c), nextN), nextN) : c), 'card'); /* v0.8 WP-09: free hires and empty desks first */ setCountdown(countdown - 1); }, 1000);
     return () => window.clearTimeout(t);
-  }, [autopilot, countdown, nextStaffed, nextN, act, tooManyLosses, drawerOpen]);
+  }, [autopilot, countdown, nextStaffed, nextN, act, tooManyLosses, drawerOpen, leftByHand]);
   const bones = (o as { bones?: number }).bones ?? 0, gems = (o as { gems?: number }).gems ?? 0;
   const rows = [
     ...(o.won ? [{ label: 'Raid pot, loot sack & hero purses', value: `+${abbreviate(o.gold)} gold`, tone: 'gain' as const }] : o.gold > 0 ? [{ label: 'Consolation (heroes downed)', value: `+${abbreviate(o.gold)} gold`, tone: 'gain' as const }] : []),
@@ -118,6 +120,7 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
     {!o.won && !o.abandoned && <StaffCameo roles={['security']} staffKey="stations" fallbackLine="In my defence, they had a very convincing clipboard." className="compact" />}
     {/* v0.8 WP-08 */}{!o.won && <GetStronger company={company} act={act} n={o.dungeon} />}
     <Coach company={company} act={act} />
+    {autopilot === 'continue' && leftByHand && <p className="v61-note" data-auto-paused="left">Auto-continue paused: you left the raid. Start the next one when you're ready and Auto-continue picks up from there.</p>}
     {autopilot === 'continue' && tooManyLosses && <p className="v61-note">Auto-continue paused: {streak} raids lost in a row. Thieves take gold and gear on every loss, so strengthen the crew (staff, gear, room upgrades) or replay an easier dungeon before starting the next raid.</p>}
     {countdown > 0 && <p className="v5-autonext">Auto-continue: next raid in {countdown}… <button type="button" className="v4-secondary" onClick={() => onAutopilot('path')}>Stop</button></p>}
     {autopilot === 'continue' && !nextStaffed && <p className="v5-warning">Auto-continue paused: staff the new dungeon first{relocateFrom !== null ? ' (one tap: Relocate team)' : ''}.</p>}
