@@ -22,7 +22,7 @@ import { newCompany } from '../src/v04/engine/company';
 import { startRaid, rollDie } from '../src/v04/engine/raid';
 import { COMMON_MONSTER_IDS, THEME_IDS, V07_MONSTER_IDS } from '../src/v04/engine/types';
 import {
-  DirectorSprite, auditStageUrl, companyArtUrl, directorPortraitUrl, directorStripUrl, gradeBadgeUrl, hasDirectorArt, renewalStarUrl,
+  DirectorSprite, DirectorStandIn, auditStageUrl, companyArtUrl, directorPortraitUrl, directorStripUrl, gradeBadgeUrl, hasDirectorArt, renewalStarUrl,
 } from '../src/v04/ui/art05';
 import { BattleView } from '../src/v04/ui/BattleView';
 import { DirectorPortrait } from '../src/v04/ui/Directors';
@@ -197,40 +197,49 @@ describe('v0.7 look repair (save load)', () => {
   });
 });
 
-describe('v0.7 art fallbacks (no director, company or career art yet)', () => {
-  it('URL resolvers return undefined while the libraries are absent', () => {
-    for (const id of THEME_IDS) { expect(directorStripUrl(id)).toBeUndefined(); expect(directorPortraitUrl(id)).toBeUndefined(); expect(hasDirectorArt(id)).toBe(false); }
-    expect(auditStageUrl('weapon')).toBeUndefined();
+describe('v0.7 art: Director and company art delivered, career art still on fallbacks', () => {
+  it('URL resolvers: Director and company art now resolve; career art (not delivered yet) stays undefined', () => {
+    // Art wire (2026-12-23): the director-library and company-library are processed; careers art is still absent.
+    for (const id of THEME_IDS) { expect(directorStripUrl(id)).toBeTruthy(); expect(directorPortraitUrl(id)).toBeTruthy(); expect(hasDirectorArt(id)).toBe(true); }
+    expect(auditStageUrl('weapon')).toBeTruthy();
+    expect(companyArtUrl('talent_hr_01')).toBeTruthy();
     expect(gradeBadgeUrl(3)).toBeUndefined();
     expect(renewalStarUrl()).toBeUndefined();
-    expect(companyArtUrl('talent_hr_01')).toBeUndefined();
     expect(hasCareerFx('grade_up')).toBe(false);
   });
-  it('DirectorSprite and DirectorPortrait draw the crowned stand-in', () => {
+  it('DirectorSprite draws the strip once it exists; the crowned stand-in stays the fallback', () => {
     const sprite = renderToStaticMarkup(<DirectorSprite theme="vault" pose="action" />);
-    expect(sprite).toContain('class="v7-crown"');
-    expect(sprite).toContain('v5-mon-fallback');
-    expect(sprite).toContain(`data-look="${DIRECTORS.vault.placeholder}"`);
-    expect(renderToStaticMarkup(<DirectorSprite theme="vault" crown={false} />)).not.toContain('v7-crown');
+    expect(sprite).toContain('data-look="director_vault"');
+    expect(sprite).toContain('background-position:100% 0%');
+    expect(sprite).not.toContain('v7-crown'); // the art has its own crown
+    const standIn = renderToStaticMarkup(<DirectorStandIn theme="vault" pose="action" />);
+    expect(standIn).toContain('class="v7-crown"');
+    expect(standIn).toContain('v5-mon-fallback');
+    expect(standIn).toContain(`data-look="${DIRECTORS.vault.placeholder}"`);
+    expect(renderToStaticMarkup(<DirectorStandIn theme="vault" crown={false} />)).not.toContain('v7-crown');
     const portrait = renderToStaticMarkup(<DirectorPortrait id="crypt" />);
-    expect(portrait).toContain('v7-crown');
-    expect(portrait).not.toContain('data-art');
-    expect(portrait).not.toContain('portrait_crypt');
+    expect(portrait).toContain('data-art="true"');
+    expect(portrait).toContain('portrait_crypt');
+    expect(portrait).not.toContain('v7-crown');
   });
-  it('BattleView draws the Director stand-in with one crown, and takes a stage override', () => {
+  it('BattleView draws the Director art with no CSS crown, and takes a stage override', () => {
     let c = assignDirector({ ...newCompany('bv7'), directors: [{ id: 'sewer', level: 1, tenure: 0 }] }, 1, 'sewer');
     c = startRaid(c, 1);
     c = rollDie({ ...c, raid: { ...c.raid!, gatesDone: 2, turn: 200 } });
     const battle = c.raid!.battle!;
     const html = renderToStaticMarkup(<BattleView battle={battle} speed={2} onDone={() => {}} />);
     const fighter = html.slice(html.indexOf('data-fighter="dir:sewer"'));
-    expect(fighter.split('v4-hpbar')[0]!.match(/v7-crown/g)).toHaveLength(1);
-    expect(fighter).toContain(`data-look="${DIRECTORS.sewer.placeholder}"`);
+    expect(fighter.split('v4-hpbar')[0]!.match(/v7-crown/g)).toBeNull();
+    expect(fighter).toContain('data-look="director_sewer"');
     expect(html).toContain('battle_basement');
     const staged = renderToStaticMarkup(<BattleView battle={battle} speed={2} onDone={() => {}} bossGate="final" stage="/stage/audit.webp" />);
     expect(staged).toContain('src="/stage/audit.webp"');
     expect(staged).not.toContain('battle_basement');
     expect(staged).not.toContain('boss_final');
+    // Art wire: the kit's own boss stage, with the manifest floor band.
+    const themed = renderToStaticMarkup(<BattleView battle={battle} speed={2} onDone={() => {}} theme="sewer" bossGate="final" />);
+    expect(themed).toContain('stages/sewer-boss_final');
+    expect(themed).toMatch(/data-floor-top="0\.\d+"/);
   });
   it('audit stages: slot, or absurd for Absurd items', () => {
     const weapon = CONTENT.gear.find(g => g.slot === 'weapon')!.id, armor = CONTENT.gear.find(g => g.slot === 'armor')!.id;

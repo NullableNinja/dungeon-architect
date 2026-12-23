@@ -8,7 +8,7 @@ import { autoMerge, bulkCandidates, bulkSalvage, bulkSell, itemStats, reforgeCos
 import { CHESTS, chestPrice, openChest, type ChestDef, type ChestId } from '../engine/treasury';
 import { abbreviate } from '../engine/format';
 import type { ItemInstance, MonsterInstance, Rarity, Slot, SubId } from '../engine/types';
-import { GearIcon, UiIcon } from './art';
+import { GearIcon, UiIcon, chestArtUrl } from './art';
 import { MonsterSprite } from './art05';
 import { Drawer } from './paper';
 import { AuditView } from './AuditView';
@@ -75,8 +75,12 @@ function mergeSummary(merges: MergeRecord[]): string {
 function BoneGlyph() { return <i className="g6-glyph g6-bone" aria-hidden="true" />; }
 function GemGlyph() { return <i className="g6-glyph g6-gem" aria-hidden="true" />; }
 function LockGlyph() { return <i className="g6-glyph g6-lock" aria-hidden="true" />; }
-/** Papercraft chest built from CSS shapes (no image asset): angular lid, body, bands and a lock plate. */
+/** Papercraft chest: the ui-kit closed/open pair (art wire; swaps to open as the lid would pop), else CSS shapes. */
 export function ChestArt({ id, opening = false }: { id: ChestId; opening?: boolean }) {
+  const closed = chestArtUrl(id, false), open = chestArtUrl(id, true);
+  if (closed && open) return <span className={`g6-chest v8-chest-art ${opening ? 'opening' : ''}`} data-chest={id} aria-hidden="true">
+    <img className="v8-chest-closed" src={closed} alt="" draggable={false} /><img className="v8-chest-open" src={open} alt="" draggable={false} />
+  </span>;
   return <span className={`g6-chest ${opening ? 'opening' : ''}`} data-chest={id} aria-hidden="true">
     <span className="g6-chest-lid"><i /></span>
     <span className="g6-chest-body"><i className="g6-chest-band l" /><i className="g6-chest-band r" /><i className="g6-chest-plate" /></span>

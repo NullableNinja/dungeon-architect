@@ -1,10 +1,14 @@
 import type { CSSProperties } from 'react';
 import { Sprite } from './art';
+import { v05File } from './artFiles';
 import type { BossGate, ClassId, DivisionTileId, MonsterId, SkillId, StatusId, ThemeId, TileId, TrapId } from '../engine/types';
 import { DIVISION_TILE_IDS } from '../engine/types'; // v0.7b divisions
 import './v07b.css'; // v0.7b divisions: CSS tile icons
 import { STAFF } from '../engine/monsterLooks';
-import { FX } from '../engine/fx';
+import { CONTENT } from '../engine/content'; // art wire: champion names -> portrait ids
+import { FX, fxBaseline, type LootSackState, type VaultDoorState } from '../engine/fx';
+import { ART_LIBRARY, artKit, trapLook, type StageKind } from '../engine/artLibrary'; // art wire
+import './artWire.css'; // art wire: asset hooks only (image boxes, anchors); no restyle
 import { DIRECTORS } from '../engine/directors'; // v0.7 art plumbing
 import { gradeBadgeCell } from '../engine/careers'; // v0.7 art plumbing
 import type { AuditStageId } from '../engine/content07'; // v0.7 art plumbing
@@ -15,8 +19,7 @@ import type { AuditStageId } from '../engine/content07'; // v0.7 art plumbing
  * so a battle fetches only the handful of 512x256 character strips on screen, never the whole library.
  * Every component renders a small labelled fallback when its file is missing.
  */
-const files = import.meta.glob('../art/v05/**/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-const fileUrl = (group: string, id: string): string | undefined => files[`../art/v05/${group}/${id}.webp`];
+const fileUrl = v05File; // art wire: one shared URL table (artFiles.ts)
 
 export type Pose = 'idle' | 'action';
 export type BoardIconId = TileId | 'mini' | 'mid' | 'final' | 'die' | 'alarm' | 'sack';
@@ -59,7 +62,9 @@ export const trapIconUrl = (trap: TrapId): string | undefined =>
   TRAP_CELL[trap] === undefined ? undefined : fileUrl('icons', `traps-${TRAP_CELL[trap]}`);
 export const statusIconUrl = (status: StatusId): string | undefined =>
   STATUS_CELL[status] === undefined ? undefined : fileUrl('icons', `traps-${STATUS_CELL[status]}`);
-export const boardBackgroundUrl = (theme: ThemeId): string | undefined => fileUrl('boards', theme);
+/** Board backdrop: an Expansion Division's own board (biome-library) when `division` is a division kit, else the theme's. */
+export const boardBackgroundUrl = (theme: ThemeId, division?: string | null): string | undefined =>
+  fileUrl('boards', artKit(theme, division)) ?? fileUrl('boards', theme);
 export const bossBackgroundUrl = (gate: BossGate): string | undefined => fileUrl('backgrounds', `boss_${gate}`);
 export const companyMapUrl = (): string | undefined => fileUrl('backgrounds', 'company_map');
 // v0.7 art plumbing (doc 29 §14): files from art-source/director-library and art-source/company-library.
@@ -145,6 +150,12 @@ export function DirectorSprite({ theme, pose = 'idle', crown = true, className =
 }) {
   const strip = directorStripUrl(theme);
   if (strip) return <StripBox url={strip} look={`director_${theme}`} pose={pose} kind="v7-dir-art" className={className} style={style} />;
+  return <DirectorStandIn theme={theme} pose={pose} crown={crown} className={className} style={style} />;
+}
+/** The pre-art Director: the theme's placeholder monster with a CSS crown (the fallback whenever a strip is missing). */
+export function DirectorStandIn({ theme, pose = 'idle', crown = true, className = '', style }: {
+  theme: ThemeId; pose?: Pose; crown?: boolean; className?: string; style?: CSSProperties;
+}) {
   return <>
     {crown && <span className="v7-crown" aria-hidden="true" />}
     <MonsterSprite type={DIRECTORS[theme].placeholder} pose={pose} className={className} style={style} />
@@ -196,7 +207,14 @@ function Icon({ url, fallback, name, kind, className = '', style }: {
 export function EffectSprite({ skill, className = '', style }: { skill: SkillId; className?: string; style?: CSSProperties }) {
   return <Icon url={effectUrl(skill)} fallback={SKILL_EMOJI[skill] ?? '✨'} name={skill} kind="effect" className={className} style={style} />;
 }
-export function BoardTileIcon({ id, className = '', style }: { id: BoardIconId; className?: string; style?: CSSProperties }) {
+/**
+ * A board tile (or gate / board glyph). Art wire: with `kit` (a theme or a division) it draws that kit's biome-library
+ * tile atlas cell; division tiles find their division's atlas by themselves. Fallbacks: the generic HQ sheet, then the
+ * v0.7b CSS division icon, then the emoji.
+ */
+export function BoardTileIcon({ id, kit, className = '', style }: { id: BoardIconId; kit?: string | null; className?: string; style?: CSSProperties }) {
+  const themed = kitTileUrl(kit ?? '', id) ?? kitTileUrl(DIVISION_KIT_OF[id as DivisionTileId] ?? '', id);
+  if (themed) return <Icon url={themed} fallback="▫️" name={id} kind="tile" className={className} style={style} />;
   if ((DIVISION_TILE_IDS as readonly string[]).includes(id)) return <DivisionTileIcon id={id as DivisionTileId} className={className} style={style} />; // v0.7b divisions
   return <Icon url={boardIconUrl(id)} fallback={BOARD_EMOJI[id as SheetIconId] ?? '▫️'} name={id} kind="tile" className={className} style={style} />;
 }
@@ -207,7 +225,20 @@ export function BoardTileIcon({ id, className = '', style }: { id: BoardIconId; 
 export function DivisionTileIcon({ id, className = '', style }: { id: DivisionTileId; className?: string; style?: CSSProperties }) {
   return <span className={`v5-icon v5-icon-fallback v5-icon-tile v7b-tile-icon ${className}`} data-tile={id} role="img" aria-label={label(id)} title={label(id)} style={style}><i aria-hidden="true" /></span>;
 }
-export function TrapIcon({ trap, className = '', style }: { trap: TrapId; className?: string; style?: CSSProperties }) {
+/**
+ * A trap. Art wire: the trap-library look for its level (lv1 / lv10 / lv25, highest eligible) and, when `triggered`,
+ * the discharge overlay composited over it; else the v0.5 sheet cell, then the emoji.
+ */
+export function TrapIcon({ trap, level, triggered = false, className = '', style }: { trap: TrapId; level?: number; triggered?: boolean; className?: string; style?: CSSProperties }) {
+  const look = trapLevelUrl(trap, level ?? 1);
+  if (look) {
+    const fire = triggered ? trapTriggeredUrl(trap) : undefined;
+    return <span className={`v5-icon v5-icon-trap v8-trap ${className}`} data-trap={trap} data-look={trapLook(trap, level ?? 1) ?? undefined} data-triggered={fire ? 'true' : undefined}
+      role="img" aria-label={label(trap)} style={style}>
+      <img src={look} alt="" aria-hidden="true" draggable={false} loading="lazy" />
+      {fire && <img className="v8-trap-fire" src={fire} alt="" aria-hidden="true" draggable={false} />}
+    </span>;
+  }
   return <Icon url={trapIconUrl(trap)} fallback={TRAP_EMOJI[trap] ?? '⚠️'} name={trap} kind="trap" className={className} style={style} />;
 }
 export function StatusIcon({ status, className = '', style }: { status: StatusId; className?: string; style?: CSSProperties }) {
@@ -241,7 +272,10 @@ export function FxSprite({ id, className = '', style, play, durationMs, flip = f
   const meta = FX[id];
   const url = fxUrl(id);
   if (!meta || !url) return null;
-  const box: CSSProperties = { width: '100%', aspectRatio: '1', ...(flip ? { transform: 'scaleX(-1)' } : {}), ...style };
+  // Art wire: a ground-anchored effect (thief_dash) is lowered so its visible base sits on the bottom edge of the box.
+  const ground = meta.anchor === 'ground' ? groundShift(fxBaseline(id)) : '';
+  const transform = [ground, flip ? 'scaleX(-1)' : ''].filter(Boolean).join(' ');
+  const box: CSSProperties = { width: '100%', aspectRatio: '1', ...(transform ? { transform } : {}), ...style };
   const sheet = <style href={FX_STYLE_HREF} precedence="default">{FX_CSS}</style>;
   if (meta.kind === 'projectile') {
     const bg = { backgroundImage: `url("${url}")` };
@@ -251,6 +285,7 @@ export function FxSprite({ id, className = '', style, play, durationMs, flip = f
       <div className="v5-fx-layer v5-fx-body" style={bg} />
     </div>;
   }
+  if (meta.kind === 'states') return <FxState id={id} state={meta.states?.[0] ?? ''} className={className} style={style} />;
   const n = Math.max(1, meta.frames);
   const mode: FxPlay = play ?? (meta.loop ? 'loop' : 'once');
   const ms = Math.max(16, Math.round(durationMs ?? (n * 1000) / (meta.fps || 12)));
@@ -264,3 +299,103 @@ export function FxSprite({ id, className = '', style, play, durationMs, flip = f
     {sheet}
   </div>;
 }
+
+// ======================================================================================================================
+// Art wire (2026-12-23): the Codex art stack (ui-kit, biome-library, gear-library, trap-library, fx-library batch 2,
+// portrait-library, director-library, company-library). URLs only; every component keeps a fallback.
+// ======================================================================================================================
+/** `translateY` that lowers art whose base sits at `baseline` (fraction of its box) onto the box's bottom edge. */
+export const groundShift = (baseline: number): string => (baseline >= 0.999 ? '' : `translateY(${Math.round((1 - baseline) * 1000) / 10}%)`);
+
+// ---------- biome-library: stages, boards and tile atlases ----------
+/** 960x640 stage of a kit (theme or division): `battle`, `boss_mini`, `boss_mid` or `boss_final`. */
+export const stageUrl = (kit: string, kind: StageKind): string | undefined => fileUrl('stages', `${kit}-${kind}`);
+/** The three original battle backdrops (src/v04/art/backgrounds/battle_<theme>) stand in for kits without a battle stage. */
+export const legacyBattleTheme = (kit: string): 'basement' | 'crypt' | 'vault' =>
+  kit === 'crypt' || kit === 'foundry' ? 'crypt' : kit === 'vault' || kit === 'tower' || kit === 'kitchen' ? 'vault' : 'basement';
+/**
+ * Battle backdrop for a kit: its biome-library stage (the boss stage at a gate), else the neutral v0.5 boss stage at a
+ * gate; undefined for a room battle with no stage (BattleView then draws the legacy `battle_<theme>` background).
+ */
+export const battleStageUrl = (kit: string, gate?: BossGate): string | undefined =>
+  gate ? stageUrl(kit, `boss_${gate}`) ?? bossBackgroundUrl(gate) : stageUrl(kit, 'battle');
+/** Boss-room art on the floor plan: the kit's own boss stage, else the neutral one. */
+export const bossRoomUrl = (kit: string, gate: BossGate): string | undefined => stageUrl(kit, `boss_${gate}`) ?? bossBackgroundUrl(gate);
+/** Floor band (fractions of height) of the stage `battleStageUrl` resolves to, when the manifest has one. */
+export const battleStageFloor = (kit: string, gate?: BossGate) => ART_LIBRARY.biome.stages[kit]?.[gate ? (`boss_${gate}` as const) : 'battle'] ?? null;
+/** The kit a dungeon's board and battles draw with: the active Expansion Division's kit, else the theme. */
+export const dungeonKit = (theme: string, division?: string | null): string => artKit(theme, division);
+const DIVISION_KIT_OF: Partial<Record<DivisionTileId, string>> = { sorting: 'postal', dead_letter: 'postal', walk_in: 'kitchen', grill: 'kitchen' };
+/** 128x128 tile of a kit's atlas (start … corridor, mini/mid/final, division tiles, path/corner/prop fillers). */
+export const kitTileUrl = (kit: string, tile: string): string | undefined => (kit ? fileUrl('tiles', `${kit}-${tile}`) : undefined);
+
+// ---------- trap-library ----------
+/** Resting look of a trap at a level (lv1, lv10 or lv25 — the highest whose minLevel the level reaches). */
+export const trapLevelUrl = (trap: TrapId, level = 1): string | undefined => { const look = trapLook(trap, level); return look ? fileUrl('traps', `${trap}-${look}`) : undefined; };
+/** Discharge overlay drawn over the resting look when the trap fires. */
+export const trapTriggeredUrl = (trap: TrapId): string | undefined => fileUrl('traps', `${trap}-triggered`);
+
+// ---------- portrait-library ----------
+/** 256x256 left-facing bust of a champion (`champion_paladin`, `champion_archmage`, `champion_bard`). */
+export const championPortraitUrl = (id: string): string | undefined => fileUrl('portraits', id);
+/** A champion's bust; falls back to the champion's class sprite in the usual square box. */
+export function ChampionPortrait({ id, look, classId, pose = 'idle', className = '' }: { id: string; look?: string | null; classId: ClassId; pose?: Pose; className?: string }) {
+  const url = championPortraitUrl(id);
+  if (!url) return <CharacterSprite look={look} classId={classId} pose={pose} className={className} />;
+  return <div className={`v8-champion ${className}`} data-champion={id} aria-hidden="true"><img src={url} alt="" draggable={false} /></div>;
+}
+
+/**
+ * The champion id of a raid hero, or null: in a champion raid the leader (slot 0) carries the champion's name
+ * (heroes.ts generateRaidParty). Matched by name so story parties and ordinary heroes never get a bust.
+ */
+export function championIdOf(raid: { info: { champion: boolean } }, hero: { id: string; name: string }): string | null {
+  if (!raid.info.champion || hero.id !== 'h:0') return null;
+  return CONTENT.adventurers.champions.find(c => c.name === hero.name)?.id ?? null;
+}
+/** A raid hero's face: the champion bust for a champion, else the hero's own look. */
+export function HeroFace({ raid, hero, pose = 'idle' }: { raid: { info: { champion: boolean } }; hero: { id: string; name: string; look: string; classId: ClassId }; pose?: Pose }) {
+  const champ = championIdOf(raid, hero);
+  return champ ? <ChampionPortrait id={champ} look={hero.look} classId={hero.classId} pose={pose} /> : <CharacterSprite look={hero.look} classId={hero.classId} pose={pose} />;
+}
+
+// ---------- fx-library batch 2: named static states, ground anchored ----------
+/** One named state of a `states` effect: fx/<id>-<state>.webp (160x160). */
+export const fxStateUrl = (id: string, state: string): string | undefined => fileUrl('fx', `${id}-${state}`);
+export const lootSackState = (state: LootSackState): string | undefined => fxStateUrl('loot_sack_states', state);
+export const vaultDoorState = (state: VaultDoorState): string | undefined => fxStateUrl('vault_door_states', state);
+const STATE_EMOJI: Record<string, string> = { loot_sack_states: '💰', vault_door_states: '🚪' };
+/**
+ * A named static state in a square box. Ground anchored (manifest `anchor: ground`): the art is lowered by its own
+ * baseline so its base sits exactly on the box's bottom edge — put the box's bottom on the floor or board line.
+ * Missing art: a labelled emoji standing on the same line.
+ */
+export function FxState({ id, state, className = '', style }: { id: string; state: string; className?: string; style?: CSSProperties }) {
+  const url = fxStateUrl(id, state);
+  const name = `${(FX[id]?.name ?? label(id))}: ${label(state)}`;
+  const shift = groundShift(fxBaseline(id, state));
+  if (!url) return <span className={`v8-state v8-state-fallback ${className}`} data-fx={id} data-state={state} role="img" aria-label={name} title={name} style={style}>{STATE_EMOJI[id] ?? '▫️'}</span>;
+  return <span className={`v8-state ${className}`} data-fx={id} data-state={state} data-anchor={FX[id]?.anchor} role="img" aria-label={name} style={style}>
+    <img src={url} alt="" aria-hidden="true" draggable={false} style={shift ? { transform: shift } : undefined} />
+  </span>;
+}
+export const LootSack = ({ state, className, style }: { state: LootSackState; className?: string; style?: CSSProperties }) =>
+  <FxState id="loot_sack_states" state={state} className={className} style={style} />;
+export const VaultDoor = ({ state, className, style }: { state: VaultDoorState; className?: string; style?: CSSProperties }) =>
+  <FxState id="vault_door_states" state={state} className={className} style={style} />;
+
+// ---------- company-library ----------
+export const investorStripUrl = (id: string): string | undefined => companyArtUrl(id);
+/** An investor (two poses, facing left, feet at the manifest baselineY 225/256) standing on the bottom edge of its box. */
+export function InvestorSprite({ id, pose = 'idle', className = '', style }: { id: string; pose?: Pose; className?: string; style?: CSSProperties }) {
+  const url = investorStripUrl(id);
+  if (!url) return <span className={`v8-investor v8-investor-fallback ${className}`} data-investor={id} role="img" aria-label="Investor" style={style}>🎩</span>;
+  return <div className={`v8-investor ${className}`} data-investor={id} style={style} aria-hidden="true">
+    <StripBox url={url} look={id} pose={pose} kind="v8-investor-art" className="" style={{ transform: groundShift(INVESTOR_BASELINE) }} />
+  </div>;
+}
+const INVESTOR_BASELINE = 225 / 256;
+/** Strategy Board node icon (`talent_<branch>_<NN>`) and lane emblem (`branch_<branch>`). */
+export const talentIconUrl = (branch: string, node: number): string | undefined => companyArtUrl(`talent_${branch}_${String(node).padStart(2, '0')}`);
+export const branchIconUrl = (branch: string): string | undefined => companyArtUrl(`branch_${branch}`);
+export const auditStampUrl = (): string | undefined => companyArtUrl('stamp_audited');
