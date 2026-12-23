@@ -15,10 +15,13 @@ export interface ArtLibrary {
   gear: { legacy: Record<string, string>; entries: Record<string, { slot: string; family: string; variant: number }> };
   traps: Record<string, { levels: { look: string; minLevel: number }[]; triggered: boolean }>;
   portraits: string[];
+  /** v0.9 theme-library (docs/39): paper surfaces, singed edges, seals, stationery, tapes and the ember loop. */
+  theme: Record<string, ThemeArt>;
 }
+export interface ThemeArt { kind: 'surface' | 'edge' | 'seal' | 'stationery' | 'tape' | 'fx'; tile: 'xy' | 'x' | 'none'; alpha: boolean; width: number; height: number; frames?: number; fps?: number; loop?: boolean }
 const EMPTY: ArtLibrary = {
   ui: { ui: [], stat: [], rank: [], stamp: [], texture: [], chest: [], background: [] },
-  biome: { stages: {}, tiles: {}, boards: [], divisions: [] }, gear: { legacy: {}, entries: {} }, traps: {}, portraits: [],
+  biome: { stages: {}, tiles: {}, boards: [], divisions: [] }, gear: { legacy: {}, entries: {} }, traps: {}, portraits: [], theme: {},
 };
 export const ART_LIBRARY: ArtLibrary = { ...EMPTY, ...(data as Partial<ArtLibrary>) };
 

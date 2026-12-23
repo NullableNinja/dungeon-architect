@@ -1321,5 +1321,178 @@
   "champion_archmage",
   "champion_bard",
   "champion_paladin"
- ]
+ ],
+ "theme": {
+  "paper_lined": {
+   "kind": "surface",
+   "tile": "xy",
+   "alpha": false,
+   "width": 512,
+   "height": 512
+  },
+  "paper_graph": {
+   "kind": "surface",
+   "tile": "xy",
+   "alpha": false,
+   "width": 512,
+   "height": 512
+  },
+  "paper_kraft": {
+   "kind": "surface",
+   "tile": "xy",
+   "alpha": false,
+   "width": 512,
+   "height": 512
+  },
+  "blueprint": {
+   "kind": "surface",
+   "tile": "xy",
+   "alpha": false,
+   "width": 512,
+   "height": 512
+  },
+  "basalt_desk": {
+   "kind": "surface",
+   "tile": "xy",
+   "alpha": false,
+   "width": 1024,
+   "height": 1024
+  },
+  "singe_corner": {
+   "kind": "edge",
+   "tile": "none",
+   "alpha": true,
+   "width": 512,
+   "height": 512
+  },
+  "singe_edge": {
+   "kind": "edge",
+   "tile": "x",
+   "alpha": true,
+   "width": 1024,
+   "height": 128
+  },
+  "letterhead": {
+   "kind": "stationery",
+   "tile": "none",
+   "alpha": true,
+   "width": 1024,
+   "height": 256
+  },
+  "crest": {
+   "kind": "stationery",
+   "tile": "none",
+   "alpha": true,
+   "width": 512,
+   "height": 512
+  },
+  "form_header": {
+   "kind": "stationery",
+   "tile": "none",
+   "alpha": true,
+   "width": 1024,
+   "height": 192
+  },
+  "seal_horn_ember": {
+   "kind": "seal",
+   "tile": "none",
+   "alpha": true,
+   "width": 256,
+   "height": 256
+  },
+  "seal_horn_plum": {
+   "kind": "seal",
+   "tile": "none",
+   "alpha": true,
+   "width": 256,
+   "height": 256
+  },
+  "seal_horn_teal": {
+   "kind": "seal",
+   "tile": "none",
+   "alpha": true,
+   "width": 256,
+   "height": 256
+  },
+  "seal_horn_mustard": {
+   "kind": "seal",
+   "tile": "none",
+   "alpha": true,
+   "width": 256,
+   "height": 256
+  },
+  "seal_broken_ember": {
+   "kind": "seal",
+   "tile": "none",
+   "alpha": true,
+   "width": 256,
+   "height": 256
+  },
+  "seal_crest_ember": {
+   "kind": "seal",
+   "tile": "none",
+   "alpha": true,
+   "width": 256,
+   "height": 256
+  },
+  "seal_blank_ember": {
+   "kind": "seal",
+   "tile": "none",
+   "alpha": true,
+   "width": 256,
+   "height": 256
+  },
+  "seal_blank_plum": {
+   "kind": "seal",
+   "tile": "none",
+   "alpha": true,
+   "width": 256,
+   "height": 256
+  },
+  "tape_ember": {
+   "kind": "tape",
+   "tile": "x",
+   "alpha": true,
+   "width": 1024,
+   "height": 96
+  },
+  "tape_teal": {
+   "kind": "tape",
+   "tile": "x",
+   "alpha": true,
+   "width": 1024,
+   "height": 96
+  },
+  "tape_mustard": {
+   "kind": "tape",
+   "tile": "x",
+   "alpha": true,
+   "width": 1024,
+   "height": 96
+  },
+  "tape_plum": {
+   "kind": "tape",
+   "tile": "x",
+   "alpha": true,
+   "width": 1024,
+   "height": 96
+  },
+  "tape_masking": {
+   "kind": "tape",
+   "tile": "x",
+   "alpha": true,
+   "width": 1024,
+   "height": 96
+  },
+  "embers": {
+   "kind": "fx",
+   "tile": "none",
+   "alpha": true,
+   "width": 1024,
+   "height": 256,
+   "frames": 4,
+   "fps": 8,
+   "loop": true
+  }
+ }
 }

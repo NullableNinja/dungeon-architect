@@ -75,6 +75,32 @@ export const directorStripUrl = (theme: ThemeId): string | undefined => fileUrl(
 export const directorPortraitUrl = (theme: ThemeId): string | undefined => fileUrl('directors', `portrait_${theme}`);
 /** Any company-library entry by its manifest id (talent_hr_01, grade_3, frame_card, binder_page, objective_win…). */
 export const companyArtUrl = (id: string): string | undefined => fileUrl('company', id);
+
+// ---------- v0.9 theme-library (docs/39): the infernal scrapbook's paper world ----------
+/** URL of a processed theme-library asset (surfaces, edges, seals, stationery, tapes, embers), or undefined if absent. */
+export const themeArtUrl = (id: string): string | undefined => fileUrl('theme', id);
+/** The CSS custom property a theme asset is published as: paper_lined -> --art-paper-lined. */
+export const themeArtVar = (id: string) => `--art-${id.replace(/_/g, '-')}`;
+/**
+ * One :root rule publishing every processed theme asset as `url(...)` custom properties (plus the ember loop's frame
+ * count and duration), so the theme stylesheet can write `background: var(--art-paper-lined, <fallback>)`. Assets that
+ * are not processed are simply absent, and the CSS fallbacks apply.
+ */
+export function themeArtCss(): string {
+  const decl: string[] = [];
+  for (const [id, meta] of Object.entries(ART_LIBRARY.theme)) {
+    const url = themeArtUrl(id);
+    if (!url) continue;
+    decl.push(`${themeArtVar(id)}: url("${url}")`);
+    if (meta.kind === 'fx' && meta.frames) decl.push(`${themeArtVar(id)}-frames: ${meta.frames}`, `${themeArtVar(id)}-ms: ${Math.round((meta.frames * 1000) / (meta.fps || 8))}ms`);
+  }
+  return decl.length ? `:root { ${decl.join('; ')}; }` : '';
+}
+/** Mount once near the app root: publishes the theme art variables. */
+export function ThemeArtVars() {
+  const css = themeArtCss();
+  return css ? <style data-theme-art="">{css}</style> : null;
+}
 /** 960x640 Item Audit stage (`audit_<slot>` or `audit_absurd`). */
 export const auditStageUrl = (stage: AuditStageId): string | undefined => companyArtUrl(`audit_${stage}`);
 /** 128x128 career-grade badge; every Legendary Distinction uses cell 8. */

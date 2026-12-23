@@ -1987,3 +1987,18 @@ Each commit must include at least one new change marker. Include date/time with 
 - GitHub Pages served gh-pages 73e5584 (bundle index-X2m2dQLT.js) about 4 minutes after the deploy left the queue; playtest-build.json reports 0.8.0.
 - Live phone smoke (tests/e2e against https://nullableninja.github.io/dungeon-architect/, pre-installed Chromium): 40/40 at 390×844 and 360×640 (fresh, first session, 18 golden saves), zero browser errors.
 - Evidence: [work log](worklogs/claude/20261223-claude-v080-live-001.md).
+
+<!-- change: 20261223-codex-v09-theme-art-001 -->
+### 20261223-codex-v09-theme-art-001 — v0.9 infernal scrapbook theme source art
+- Date: 2026-12-23 UTC. Codex and three production agents, queue item 9, `codex/v09-theme-art` from Claude’s `86c16ca`.
+- Delivered 13 WebPs (971,580 bytes) and 24 manifest IDs for five repeating surfaces, singed edges, eight seals, three stationery pieces, five tape strips and a four-frame ember loop. The gallery and production notes follow Docs 37 and 39.
+- Evidence: Theme validator passed, three invalid-copy probes were rejected, and the staged ledger guard passed. Reviewed the sheets at representative phone sizes on cream and basalt and inspected the tile repeats. Maximum opposing-edge difference was 2.045/255. [Work log](worklogs/codex/20261223-codex-v09-theme-art-001.md).
+- Claude owns runtime generation and theme integration.
+
+<!-- change: 20261223-claude-pr36-theme-art-001 -->
+### 20261223-claude-pr36-theme-art-001 — PR #36 theme-library processed into the runtime (v0.9 theme art)
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: v0.9 theme art integration, local branch pr36-int (merges into claude/focused-ptolemy-0g8hln after the screen checks).
+- Reviewed #36 (d9ddb8b): theme-library validator PASS (13 WebPs, 24 ids, 11 tileable, 8 seals, 5 tape rows, 4 ember frames); ledger guard PASS on the PR commit.
+- tools/process-v05-art.py gains a theme step: no resizing (tile repeats exact), opaque surfaces q82, alpha assets lossless; seal cells and tape rows cropped to their manifest rectangles; the ember loop kept as one 4-frame strip with frames/fps/loop metadata in artLibrary.json `theme`. Verified: alpha assets pixel-exact against the source, repeating surfaces' opposite-edge difference ≤ 2.4/255, tapes transparent at both ends (composited edge difference 0), 4 non-empty ember frames.
+- Runtime: `themeArtUrl`, `themeArtVar` and `<ThemeArtVars />` in art05.tsx publish every asset as a CSS variable (`--art-paper-lined`, `--art-embers-frames`, …) for the v0.9 theme stylesheet; tests/v09-theme-art.test.tsx.
+- Evidence: [work log](worklogs/claude/20261223-claude-pr36-theme-art-001.md).
