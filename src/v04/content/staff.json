@@ -20,7 +20,20 @@
     "lines": [
       "Special delivery! It is surprisingly warm.",
       "I deliver everything except bad news.",
-      "One envelope has requested a transfer."
+      "One envelope has requested a transfer.",
+      "Memo for management. Sign here, please.",
+      "This one is marked urgent. They all are.",
+      "Hand-delivered, mid-raid, as requested by nobody.",
+      "Careful, this envelope bites.",
+      "Your mail, plus a small amount of hero.",
+      "I took the shortcut through the trap room. Mostly fine.",
+      "Signature on line one. Blood is optional.",
+      "It came by pneumatic tube. Then by me. Then by accident.",
+      "Routing slip says “you”. Good luck.",
+      "The stamp cost more than the decision.",
+      "I was told to wait for an answer. I brought a chair.",
+      "Fresh from head office, still smelling of brimstone.",
+      "Please don’t shoot the messenger. Again."
     ]
   },
   "office_staff_a_04": {
@@ -36,7 +49,19 @@
     "lines": [
       "The door has been thoroughly defended.",
       "Your badge appears to be a cracker.",
-      "No unauthorized heroism beyond this point."
+      "No unauthorized heroism beyond this point.",
+      "In my defence, they had a very convincing clipboard.",
+      "I asked for ID. They showed me a sword. Close enough.",
+      "I was on my break. My break was on its break.",
+      "They said they were from Facilities. They were from outside.",
+      "The incident has been logged. The heroes have been logged out.",
+      "I followed procedure. The procedure was wrong.",
+      "The camera saw everything. The camera is a painting.",
+      "I have filed a report. It is mostly apologies.",
+      "My lanyard says Security. My results say otherwise.",
+      "They tailgated through the gate. Very rude. Very effective.",
+      "I challenged them. They accepted the challenge.",
+      "Next time I lock the door before they arrive."
     ]
   },
   "office_staff_a_06": {
@@ -92,7 +117,20 @@
     "lines": [
       "The package is arguing with its label.",
       "Please sign here, not on the package.",
-      "Delivering to the other basement again."
+      "Delivering to the other basement again.",
+      "Parcel for the dungeon. It is ticking politely.",
+      "Delivery window was “during the raid”. Here I am.",
+      "I left a card. Then I came back with the parcel.",
+      "This side up. That side screaming.",
+      "Tracking says “lost”. Tracking is often wrong.",
+      "Fragile. Like the heroes.",
+      "Same-day delivery. Same day, different century.",
+      "I need a signature and a head start.",
+      "Do not open near adventurers.",
+      "One memo, slightly dented by a mid-boss.",
+      "No, I won’t carry it back down. Union rules.",
+      "Return to sender is not an option down here.",
+      "Express post, which here means “mostly on fire”."
     ]
   },
   "office_staff_b_01": {

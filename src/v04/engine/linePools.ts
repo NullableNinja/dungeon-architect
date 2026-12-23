@@ -1,0 +1,111 @@
+import { parseContentFile } from './content';
+import { rotationPick } from './lineBag';
+import type { CompanyState } from './company';
+import type { PartyInfo } from './heroes';
+
+/**
+ * v1.0 W7 (R-020, R-089, DANA-05): the flavour line pools of `src/v04/content/lines.json`.
+ *
+ * Engine pools (`winQuote`, `lossQuote`, `midTaunt`) replace the one generic line every generated party used to share;
+ * they are picked at raid start by `partyQuotes`, in a rotation counted by the company's own lifetime counters, so the
+ * pick is deterministic and touches no engine rng stream. Every other pool is presentation only (the raid's narration
+ * strip, `src/v04/ui/narration.ts`) and is read through the session bag.
+ *
+ * Each pool falls back on its own to the single line the code shipped with when the file is absent or that pool fails
+ * validation, so a bad delivery can only make the game quieter, never break it.
+ */
+export const LINE_POOL_IDS = ['trapHit', 'winQuote', 'lossQuote', 'midTaunt', 'cardShrine', 'memoArrival', 'ambush', 'emptyRoom',
+  'corridor', 'ticketBooth', 'bossAlarm', 'buildSite', 'heroShrine', 'ashes', 'netted'] as const;
+export type LinePoolId = typeof LINE_POOL_IDS[number];
+/** The lines that shipped before the pools (also the fallback for a pool that is missing or rejected). */
+export const GENERIC_LINES = {
+  midTaunt: 'Is it just me, or are these rooms getting meaner?',
+  lossQuote: 'Thanks for the loot! Five stars, would raid again.',
+  winQuote: 'We demand a refund…',
+} as const;
+const PLACEHOLDER: Record<LinePoolId, string[]> = {
+  trapHit: ['Facilities confirms: {trap}, working as designed.'],
+  winQuote: [GENERIC_LINES.winQuote], lossQuote: [GENERIC_LINES.lossQuote], midTaunt: [GENERIC_LINES.midTaunt],
+  cardShrine: ['Card shrine! Your monsters learn a new trick.'], memoArrival: ['A memo arrives for management.'],
+  ambush: ['Your minions spring out of the room!'], emptyRoom: ['An empty minion room. Nobody was on shift.'],
+  corridor: ['An empty corridor. The party walks on, nervously.'], ticketBooth: ['The party lands on the ticket booth and pays full price.'],
+  bossAlarm: ['The boss alarm rings!'], buildSite: ['Build site! Pick an upgrade for your dungeon.'],
+  heroShrine: ['The heroes receive a blessing.'], ashes: ['Cold ashes. Nothing happens.'], netted: ['The party is still untangling itself from the net.'],
+};
+/** Longest line (characters, after filling `{trap}` with the longest trap name for trapHit). Quotes match the story party limit. */
+export const LINE_LIMITS: Record<LinePoolId, number> = {
+  trapHit: 90, winQuote: 120, lossQuote: 120, midTaunt: 120, cardShrine: 90, memoArrival: 90, ambush: 90, emptyRoom: 90,
+  corridor: 90, ticketBooth: 90, bossAlarm: 90, buildSite: 90, heroShrine: 90, ashes: 90, netted: 90,
+};
+/** The smallest pool a delivery may bring (docs/43 W7: 12, and 24 for the pools drawn most often). */
+export const LINE_MIN: Record<LinePoolId, number> = {
+  trapHit: 24, winQuote: 24, lossQuote: 12, midTaunt: 24, cardShrine: 12, memoArrival: 12, ambush: 12, emptyRoom: 12,
+  corridor: 12, ticketBooth: 12, bossAlarm: 12, buildSite: 12, heroShrine: 12, ashes: 12, netted: 12,
+};
+const VARS: Partial<Record<LinePoolId, readonly string[]>> = { trapHit: ['trap'] };
+/** The longest trap name the strip fills in (Questionable Air Vent and Surprise Floor Spikes are 21). */
+const TRAP_NAME_ROOM = 24;
+// Emoji and pictographs are off-voice (docs/43 W7: no emoji); ordinary typography (’ “ ” … −) is fine.
+const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/u;
+
+/** Problems with one pool's lines; empty means the pool is safe to use. */
+export function validatePool(id: LinePoolId, list: unknown): string[] {
+  const out: string[] = [];
+  if (!Array.isArray(list)) return [`${id}: must be a list of lines`];
+  if (list.length < LINE_MIN[id]) out.push(`${id}: needs at least ${LINE_MIN[id]} lines (has ${list.length})`);
+  const seen = new Set<string>();
+  for (const line of list) {
+    if (typeof line !== 'string' || !line.trim()) { out.push(`${id}: every line must be non-empty text`); continue; }
+    if (seen.has(line)) out.push(`${id}: "${line}" appears twice`);
+    seen.add(line);
+    const filled = line.replace(/\{trap\}/g, 'x'.repeat(TRAP_NAME_ROOM));
+    if (filled.length > LINE_LIMITS[id]) out.push(`${id}: "${line}" is over ${LINE_LIMITS[id]} characters`);
+    const vars = [...line.matchAll(/\{([a-z]+)\}/g)].map(m => m[1]!);
+    for (const v of vars) if (!(VARS[id] ?? []).includes(v)) out.push(`${id}: "${line}" uses an unknown placeholder {${v}}`);
+    if (/[{}]/.test(line.replace(/\{[a-z]+\}/g, ''))) out.push(`${id}: "${line}" has a stray brace`);
+    if (EMOJI.test(line)) out.push(`${id}: "${line}" contains an emoji`);
+  }
+  return out;
+}
+/** Validate a whole lines.json: one problem list per pool (missing pools are a problem too). */
+export function validateLines(data: unknown): string[] {
+  const pools = (data as { pools?: unknown } | undefined)?.pools;
+  if (!pools || typeof pools !== 'object') return ['lines: needs a "pools" object'];
+  return LINE_POOL_IDS.flatMap(id => validatePool(id, (pools as Record<string, unknown>)[id]));
+}
+
+const file = import.meta.glob('../content/lines.json', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
+function load(): { pools: Record<LinePoolId, string[]>; source: Record<LinePoolId, 'delivered' | 'placeholder'>; problems: string[] } {
+  const data = parseContentFile(file['../content/lines.json']) as { pools?: Record<string, unknown> } | undefined;
+  const pools = {} as Record<LinePoolId, string[]>, source = {} as Record<LinePoolId, 'delivered' | 'placeholder'>, problems: string[] = [];
+  for (const id of LINE_POOL_IDS) {
+    const list = data?.pools?.[id];
+    const bad = list === undefined ? [`${id}: missing`] : validatePool(id, list);
+    if (bad.length) { problems.push(...bad); pools[id] = PLACEHOLDER[id]; source[id] = 'placeholder'; } else { pools[id] = [...(list as string[])]; source[id] = 'delivered'; }
+  }
+  if (problems.length && import.meta.env?.DEV) console.warn('[v1 lines] some pools fell back to placeholders:', problems);
+  return { pools, source, problems };
+}
+const LOADED = load();
+export const LINES: Readonly<Record<LinePoolId, readonly string[]>> = LOADED.pools;
+export const LINES_SOURCE = { source: LOADED.source, problems: LOADED.problems };
+
+/**
+ * The generated party's three generic lines, from the pools (R-020: "We demand a refund…" was every win's quote).
+ * Authored lines stay: story parties keep all three, and a champion keeps their own defeat line. The index is a
+ * lifetime counter read at raid start (`raidsWon` for the win quote, `raidsLost` for the loss quote, `raids` for the
+ * mid-boss taunt), so consecutive wins never share a quote until the whole pool has been used, a retry of the same
+ * raid slot still gets a fresh line, and no engine rng stream is drawn from.
+ */
+export function partyQuotes(c: Pick<CompanyState, 'seed' | 'counters'>, info: PartyInfo): PartyInfo {
+  if (info.story !== null) return info;
+  const seed = c.seed, k = c.counters;
+  return {
+    ...info,
+    midLine: info.midLine === GENERIC_LINES.midTaunt ? rotationPick(LINES.midTaunt, `${seed}:mid-taunt`, k.raids) ?? info.midLine : info.midLine,
+    heroesWin: info.heroesWin === GENERIC_LINES.lossQuote ? rotationPick(LINES.lossQuote, `${seed}:loss-quote`, k.raidsLost) ?? info.heroesWin : info.heroesWin,
+    heroesLose: info.heroesLose === GENERIC_LINES.winQuote ? rotationPick(LINES.winQuote, `${seed}:win-quote`, k.raidsWon) ?? info.heroesLose : info.heroesLose,
+  };
+}
+/** Fill a trap-hit line's `{trap}`; other placeholders are left alone (the validator refuses them). */
+export const fillTrap = (line: string, trap: string) => line.replace(/\{trap\}/g, trap);

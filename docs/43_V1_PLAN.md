@@ -87,16 +87,17 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Item | Source | Status |
 |---|---|---|
 | Redesign the screens that only took the theme through tokens: promotion ceremony, reward and chest reveals, Item Audit, Directors, Divisions, Buyout | v0.9 theme report | merged on v1-int (doc 45) |
-| Art for CSS stand-ins: Remodel special rooms, permit emblem, synergy thread, Remodel emblem, incident icons, Red Tape complaint; plus the doc 45 list (binder page, story/champion frames, promotion letterhead, stamps, seating chart, division tabs, mugshot wall) | Remodel / v0.10 reports, doc 45 | todo (ChatGPT queue) |
+| Art for CSS stand-ins: Remodel special rooms, permit emblem, synergy thread, Remodel emblem, incident icons, Red Tape complaint; plus the doc 45 list (binder page, story/champion frames, promotion letterhead, stamps, seating chart, division tabs, mugshot wall) | Remodel / v0.10 reports, doc 45 | requested: [doc 48](48_V1_ART_REQUEST.md), ChatGPT queue item 10 READY |
 
 ### W7 — Content and tone (C12)
 | Item | Source | Status |
 |---|---|---|
-| Line pools so flavour never repeats within a session (traps, Security, courier, win quotes, hero lines) | R-020, R-089, DANA-05 | todo (ChatGPT queue) |
-| Narration strip shows the punchline (3 lines, flavour first) | R-013, DANA-04 | todo |
-| Store blurb and screenshot storyboard for v1.0 | DANA pitch | todo |
+| Line pools so flavour never repeats within a session (traps, Security, courier, win quotes, hero lines) | R-020, R-089, DANA-05 | built, in review (`20261224-claude-v1-content-001`: 15 pools in `content/lines.json`, no-repeat rotation picker, 20-minute session test; Claude drafts for the narrative owner) |
+| Narration strip shows the punchline (3 lines, flavour first) | R-013, DANA-04 | built, in review (`20261224-claude-v1-content-001`) |
+| Store blurb and screenshot storyboard for v1.0 | DANA pitch | draft for Tommy ([doc 49](49_STORE_COPY.md)) |
 | Narrative pass over W4 placeholder copy (Handbook pages, glossary, tour lines, premise, invites) | W4 report | todo (narrative owner) |
 | Tips & memos archive; New departments tray; "Staff it" on threat rows | R-057, W4 report | todo |
+| Line pools, second pass: Workplace Incident line variants, story-party lines on a retried slot, the two promotion cameos and other fixed-key staff cameos | W7 report (`20261224-claude-v1-content-001`) | todo (needs shared-component keys; narrative owner) |
 
 ### W8 — Platform (C10, C11, C2)
 | Item | Source | Status |

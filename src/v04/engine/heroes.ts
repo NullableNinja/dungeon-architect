@@ -11,6 +11,7 @@ import { gearDef } from './content';
 import { CLASS_RESIST } from './skills';
 import { pickAppearance } from './appearances';
 import { themeFor } from './data05';
+import { GENERIC_LINES } from './linePools'; // v1.0 W7
 import { CLASS_IDS, RARITY_IDS, SLOTS, type ClassId, type Affix, type Rarity, type Stats, type StatusId } from './types';
 
 /** Gear a hero carries (and drops). v0.6: may carry an affix, which stays on the item when you loot it. */
@@ -102,10 +103,12 @@ export function generateRaidParty(seed: string, n: number, raid: number, total: 
       const name = i === 0 && leader ? leader.name : `${title} ${pick(firstNames)}`.trim();
       return { name, classId, personalityId: personality.id, line: pick(personality.barks.enter), key: i === 0 && leader ? `champion:${leader.name}` : undefined };
     });
+    members = dedupeLines(members, personalities); // v1.0 W7 (DANA-05): no two heroes in one party say the same line
     const name = leader ? `${leader.name}’s Elite` : who.text;
     info = {
-      name, goal: `${who.text} ${why}`, intro: leader?.intro ?? `${who.text} ${why}`, midLine: 'Is it just me, or are these rooms getting meaner?',
-      heroesWin: 'Thanks for the loot! Five stars, would raid again.', heroesLose: leader?.defeat ?? 'We demand a refund…', story: null, champion,
+      // v1.0 W7: these generic lines are the pools' fallbacks; startRaid swaps them for pool lines (linePools.partyQuotes).
+      name, goal: `${who.text} ${why}`, intro: leader?.intro ?? `${who.text} ${why}`, midLine: GENERIC_LINES.midTaunt,
+      heroesWin: GENERIC_LINES.lossQuote, heroesLose: leader?.defeat ?? GENERIC_LINES.winQuote, story: null, champion,
     };
   }
   const size = Math.max(1, Math.min(4, members.length));
@@ -153,3 +156,21 @@ export function generateRaidParty(seed: string, n: number, raid: number, total: 
 }
 
 export const heroResist = (classId: ClassId) => CLASS_RESIST[classId];
+
+/**
+ * v1.0 W7 (DANA-05: two heroes in one party both said "We can skip the briefing."): a member whose line an earlier
+ * member already said takes the first unused entrance line of their own personality, starting from their seat, else
+ * keeps it. No rng: the party's own stream (and so every stat, look and item) is exactly as before; only the words move.
+ */
+export function dedupeLines<M extends { personalityId: string; line: string }>(members: M[], personalities: readonly { id: string; barks: { enter: readonly string[] } }[]): M[] {
+  const said = new Set<string>();
+  return members.map((m, i) => {
+    let line = m.line;
+    if (said.has(line)) {
+      const lines = personalities.find(p => p.id === m.personalityId)?.barks.enter ?? [];
+      for (let k = 0; k < lines.length; k++) { const alt = lines[(i + k) % lines.length]!; if (!said.has(alt)) { line = alt; break; } }
+    }
+    said.add(line);
+    return line === m.line ? m : { ...m, line };
+  });
+}

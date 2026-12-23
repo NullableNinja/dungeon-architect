@@ -51,6 +51,10 @@ import { playLanding } from './juice/sfx';
 import { rollReason } from '../engine/whyNot';
 import { forkCues, memoCues } from '../engine/choiceCues';
 import { ChoiceCueRow, HandPlayInvite, Premise, newDungeonFirstRaid } from './guide/Cues';
+// v1.0 W7 (R-013, R-020): the narration strip
+import { narrate } from './narration';
+import type { Landing } from '../engine/raid';
+import './narration.css';
 
 const NODE = 46;
 const className = (id: string) => CONTENT.adventurers.classes.find(c => c.id === id)?.name ?? id; // v0.8 WP-08
@@ -80,6 +84,18 @@ export function introAutoCloseMs(autopilot: Autopilot, speed: number): number | 
 type Phase = { kind: 'settled' } | { kind: 'dice'; value: number } | { kind: 'hop'; path: number[]; step: number } | { kind: 'pause' }
   | { kind: 'nudge'; die: number; turn: number }; // v0.9 WP-02: the die landed and Red Tape can bend it
 const entryKey = (e: { turn: number; move?: number; kind: string } | undefined) => (e ? `${e.turn}:${e.move ?? '-'}:${e.kind}` : '');
+
+/**
+ * v1.0 W7 (R-013, DANA-04): the narration strip under the board. Up to three lines: the flavour line (a joke or the
+ * party's own line) first, then the mechanic ("Spike Pit lv 2 · −38 HP each") in smaller type. One event per strip.
+ */
+function NarrationStrip({ r, entry, fresh, kind }: { r: RaidState; entry: Landing | undefined; fresh: string | null; kind: string }) {
+  const n = entry ? narrate(r, entry) : { flavour: r.info.intro };
+  return <p key={fresh ?? 'idle'} className={`v6-ticker w7-strip ${fresh ? 'fresh' : ''} v6-ticker-${kind}`} role="status" aria-live="polite">
+    {n.flavour && <span className="w7-flavour">{n.flavour}</span>}
+    {n.mechanic && <span className={`w7-mechanic ${n.flavour ? '' : 'w7-solo'}`}>{n.mechanic}</span>}
+  </p>;
+}
 
 /** Which way to herd the party at a fork (v0.7.2: landing-aware, scored in the engine by `bestFork`; v0.8 WP-01: burnt-out campfires are harmless). */
 export const bestBranch = (company: CompanyState, r: RaidState): number => bestFork(company, r);
@@ -273,7 +289,8 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
         })}
       </div>}
     </div>
-    <p key={popup?.key ?? 'idle'} className={`v6-ticker ${popup ? 'fresh' : ''} v6-ticker-${popup?.kind ?? r.log.at(-1)?.kind ?? 'start'}`} role="status" aria-live="polite">{((phase.kind === 'dice' && diceTurn.current === r.log.at(-1)?.turn) || phase.kind === 'hop' ? r.log.at(-2)?.text : r.log.at(-1)?.text) ?? r.info.intro /* v1 juice R-009: the landing's line waits for the landing */}</p>
+    {/* v1.0 W7 (R-013, DANA-04): the strip says the joke first and the number second; v1 juice R-009: the landing's line waits for the landing */}
+    <NarrationStrip r={r} entry={(phase.kind === 'dice' && diceTurn.current === r.log.at(-1)?.turn) || phase.kind === 'hop' ? r.log.at(-2) : r.log.at(-1)} fresh={popup?.key ?? null} kind={popup?.kind ?? r.log.at(-1)?.kind ?? 'start'} />
     <Coach company={company} act={act} />
     {/* v0.8 WP-04: the forks and cards explainers moved to Home's calm queue (help/seen.ts). */}
     <div className="v5-autopilot" role="group" aria-label="Autopilot">
@@ -476,7 +493,7 @@ function MemoOverlay({ company, r, act }: { company: CompanyState; r: RaidState;
   useEffect(() => { play('paper_rustle'); }, [r.turn]); // v1 juice: the memo slides in
   const cues = memoCues(choices, quotes); // v1.0 W4 R-019
   return <div className="v5-overlay v5-sheet-overlay"><div className="v5-sheet v5-memo">
-    <StaffCameo roles={['mailroom', 'courier']} staffKey={`memo:${r.turn}`} fallbackLine="Memo for management. Sign here, please." className="compact" />
+    <StaffCameo roles={['mailroom', 'courier']} staffKey={`memo#${r.seed}:${r.turn}`} fallbackLine="Memo for management. Sign here, please." className="compact" />{/* v1.0 W7: a fresh courier line per memo */}
     <h3>{memo.title}</h3>
     <p>{memo.text}</p>
     <div className="v5-options">

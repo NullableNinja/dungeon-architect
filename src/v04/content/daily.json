@@ -9,7 +9,11 @@
       "File {n} completed interceptions before somebody orders more blank forms.",
       "Security wants {n} verified knockouts. A fierce look goes in a different column.",
       "Leave a note for the recovery crew after the first {n} defeats.",
-      "The afternoon runner can carry {n} reports before the clipboard clip gives out."
+      "The afternoon runner can carry {n} reports before the clipboard clip gives out.",
+      "Recovery has {n} stretchers ready and a strong opinion about overtime.",
+      "Close {n} visitor accounts. Permanently, but politely.",
+      "The infirmary is expecting {n} guests. Please do not disappoint it.",
+      "Bring the defeated column to {n} before the afternoon tea trolley."
     ],
     "down_class": [
       "Case Files has space for {n} defeats tagged {class}.",
@@ -19,7 +23,11 @@
       "We've reserved {n} reporting sleeves for defeated visitors tagged {class}.",
       "Dispatch requests {n} verified defeats in the {class} category.",
       "Records has opened a {class} folder. Drop in {n} knockouts and sign the cover.",
-      "The binder crew left {n} blank slips under the tab marked {class}."
+      "The binder crew left {n} blank slips under the tab marked {class}.",
+      "Records would like {n} {class} files closed before close of business.",
+      "A {class} survey is due. Please collect {n} completed responses.",
+      "The {class} drawer is empty. Fill it with {n} incident reports.",
+      "Management has a quota of {n} {class} knockouts and no sense of humour."
     ],
     "win": [
       "Management has pre-inked the good stamp for {n} closeout reports.",
@@ -29,7 +37,11 @@
       "We need {n} winning reports to justify the extra red ink.",
       "Close {n} raids in our favor. The signed forms go straight to upstairs.",
       "The supervisor will accept {n} wins in place of the morale survey.",
-      "Treasury set aside {n} folders with the less embarrassed cover sheet."
+      "Treasury set aside {n} folders with the less embarrassed cover sheet.",
+      "Repel {n} raids so the quarterly graph can go up and to the right.",
+      "The good stamp needs {n} uses before it dries out.",
+      "Upstairs wants {n} wins. Downstairs would like to keep its jobs.",
+      "File {n} approved statements. The rejected tray is full enough."
     ],
     "upgrade": [
       "Facilities has approved {n} improvements and one moderately sharp pencil.",
@@ -39,7 +51,11 @@
       "The workbench log has {n} tabs and an envelope marked Spare Bolts.",
       "Close out {n} upgrade orders before Procurement counts the spare parts.",
       "{n} upgrades would make the next inspection much less conversational.",
-      "Procurement saved {n} trays for parts removed under warranty."
+      "Procurement saved {n} trays for parts removed under warranty.",
+      "Procurement has {n} purchase orders and a pen that works.",
+      "Facilities will take {n} upgrade tickets before the paint dries.",
+      "The renovation board has {n} empty slots and a box of pins.",
+      "Make {n} improvements. The inspector is bored of the old ones."
     ],
     "hire": [
       "Personnel has cut {n} visitor lanyards into proper employee badges.",
@@ -49,7 +65,11 @@
       "Payroll left {n} slots before the stapled section of the packet.",
       "The break room has set aside {n} welcome mugs. Give them an owner.",
       "There's space for {n} new names on the duty board, above the fire drill.",
-      "The tray labelled New Staff has {n} pristine name cards and a blunt pencil."
+      "The tray labelled New Staff has {n} pristine name cards and a blunt pencil.",
+      "Personnel has {n} starter packs and a very small orientation video.",
+      "Fill {n} desks before the fire marshal counts heads again.",
+      "The onboarding team has prepared {n} lanyards and one speech.",
+      "Recruit {n} new staff. The break room is worryingly quiet."
     ],
     "merge": [
       "Forge has reserved the anvil for {n} Merger jobs.",
@@ -59,7 +79,11 @@
       "Inventory would like {n} fewer stacks arguing about which one arrived first.",
       "The forge apron has {n} Merger receipts in its front pocket.",
       "Accounts requests {n} legible Merger receipts. The last one got forged twice.",
-      "A courier will pick up {n} sets of Merger paperwork before close."
+      "A courier will pick up {n} sets of Merger paperwork before close.",
+      "Consolidate {n} times. Inventory would like its shelf back.",
+      "The forge has quoted for {n} Mergers. The quote is reasonable, for once.",
+      "Merge {n} stacks before Procurement orders more storage.",
+      "Facilities asks for {n} Mergers. The gear cupboard door no longer shuts."
     ],
     "chest": [
       "Open a chest before the Treasury clerk closes the window.",
@@ -69,7 +93,11 @@
       "The appraisal desk has an opening. Bring whatever comes out of the chest.",
       "The chest goes on the counter. The contents go into Stockroom.",
       "Please open a chest while the appraiser can still see over the counter.",
-      "The appraiser set out a clean tray and the good magnifying glass."
+      "The appraiser set out a clean tray and the good magnifying glass.",
+      "The chest has been rattling all morning. Please open it.",
+      "Treasury would like the chest opened before it opens itself.",
+      "One chest, one key, one form. Please complete all three.",
+      "The appraiser has cleared a whole afternoon for one chest."
     ],
     "collect": [
       "Collect from a supervisor while the receipt book is still open.",
@@ -79,7 +107,11 @@
       "A supervisor has balanced the till and requested a pickup.",
       "The courier cart is free if the supervisor has been especially productive.",
       "Return with the supervisor's collection and the signature at the bottom.",
-      "A clean cash bag is hanging by the supervisor’s time clock."
+      "A clean cash bag is hanging by the supervisor’s time clock.",
+      "A supervisor has earned something. Please go and collect it.",
+      "The supervisor’s envelope is fat and slightly smug. Pick it up.",
+      "Collect a supervisor’s takings before they reinvest them in snacks.",
+      "A takings tray is full. Treasury would like it empty."
     ],
     "traps": [
       "Facilities budgeted for springs after {n} successful activations.",
@@ -89,7 +121,11 @@
       "Audit sample requested. We need {n} verified hazard triggers.",
       "Keep the maintenance cart nearby. It takes {n} activations to fill a report.",
       "File {n} trigger reports. Leave descriptions of the noise in the side notes.",
-      "The maintenance ledger has {n} spaces for the sound of work being done."
+      "The maintenance ledger has {n} spaces for the sound of work being done.",
+      "Facilities wants {n} trap activations logged before the weekly test.",
+      "The hazard counter is stuck at zero. Please give it {n} reasons.",
+      "Fire {n} traps. The springs are getting restless.",
+      "Maintenance needs {n} activations to justify the new oil can."
     ]
   },
   "briefing": {
@@ -98,17 +134,42 @@
       "Today's Shift Briefing",
       "Dispatch Copy for the Dungeon Floor",
       "Three Items for the Shift Report",
-      "Notes Before the First Raid"
+      "Notes Before the First Raid",
+      "Shift Notes from the Fourth Floor",
+      "Operational Priorities, Today Only",
+      "Items Requiring Your Attention",
+      "The Morning Clipboard",
+      "Standing Orders for the Dungeon Floor",
+      "Today, According to Management",
+      "Before You Open the Doors"
     ],
     "allDone": [
       "The briefing is filed. Treasury has released today’s Supply Crate.",
       "The briefing is complete. Pick up the free Supply Crate at Treasury.",
-      "Briefing complete. Supply Crate approved. Return the clipboard on your way out."
+      "Briefing complete. Supply Crate approved. Return the clipboard on your way out.",
+      "Every box is ticked. Treasury has signed for one Supply Crate.",
+      "All three items filed. The Supply Crate is waiting at Treasury.",
+      "The clipboard is full. Collect today’s Supply Crate at Treasury.",
+      "Briefing closed. Treasury has released the crate and the paperwork.",
+      "Management is satisfied, briefly. The Supply Crate is at Treasury.",
+      "Filed in full. Treasury asks that you collect the crate in person.",
+      "Done for the day. The crate is ready, and so is the next memo.",
+      "Three for three. Treasury has unlocked today’s Supply Crate.",
+      "The briefing is stamped FILED. The Supply Crate is at Treasury."
     ],
     "streak": [
       "{days} complete days on record. Even the sign-off stamp is impressed.",
       "Management has logged {days} consecutive complete briefings.",
-      "{days} days in a row. Reception is putting a tab on this file."
+      "{days} days in a row. Reception is putting a tab on this file.",
+      "{days} days of complete briefings. Personnel has noticed, in a good way.",
+      "A {days}-day streak. The clipboard has requested a frame.",
+      "{days} complete days. Management is drafting a strongly worded compliment.",
+      "Day {days} of a perfect record. The filing cabinet is running out of gold stars.",
+      "{days} days straight. Accounts suspects you are enjoying this.",
+      "Streak: {days} days. Reception now knows your name and your coffee.",
+      "{days} days without a missed briefing. Facilities has updated the sign.",
+      "The board notes {days} consecutive complete days. Minutes to follow.",
+      "{days} days filed in a row. Somebody upstairs is keeping score."
     ]
   }
 }
