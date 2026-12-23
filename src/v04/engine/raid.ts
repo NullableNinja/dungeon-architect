@@ -12,6 +12,7 @@ import { walk } from './board';
 import { companyBonus, monsterStats } from './stats';
 import { SKILL_MAX_LEVEL } from './skills';
 import { SKILL_IDS, TRAP_IDS, type BossGate, type CardEffect, type SkillId, type TileId, type TrapId } from './types';
+import type { MemoEffect, StatusId } from './types'; // v0.8 events
 import type { CompanyState } from './company';
 import { addXp, grantItem, refreshTavern } from './actions';
 import { autoEquip } from './equip';
@@ -29,7 +30,39 @@ export type BattleContext = { kind: 'room'; tile: number } | { kind: 'boss'; gat
 export type BuildOption = { kind: 'add_trap'; tile: number; trap: TrapId } | { kind: 'upgrade'; tile: number } | { kind: 'fortify'; gate: BossGate };
 export interface Landing { turn: number; roll: number | null; tile: number; kind: TileId | 'boss' | 'net' | 'fork'; text: string; lap?: boolean; gate?: BossGate; gold?: number;
   /** Tiles walked in this movement segment (for the token animation) and its sequence number. */
-  path?: number[]; move?: number }
+  path?: number[]; move?: number;
+  // v0.8 events: what this landing actually did, measured from the applied deltas (optional; old saves have none).
+  ev?: LandingEvent;
+  // end v0.8 events
+}
+// v0.8 events
+/** Measured outcome of a landing or memo for the board's event cards. Every number comes from the state before/after. */
+export interface LandingEvent {
+  /** Heroes whose HP changed; their total HP change (negative = damage); the average change as % of max HP. */
+  heroes?: number; hp?: number; pct?: number;
+  /** Heroes knocked out / brought back by this event. */
+  downed?: number; revived?: number;
+  trap?: TrapId; level?: number; status?: StatusId; statused?: number;
+  /** Gold moved into the loot sack (vault), bones banked by the crew, a shrine's stat and buff gained. */
+  grab?: number; sack?: number; bones?: number; stat?: 'attack' | 'defence' | 'speed' | 'luck'; buff?: number;
+  /** Memo outcome: the effect chosen and its measured result. */
+  memo?: MemoEffect; gold?: number; souls?: number; monsters?: number; monsterHp?: number; traps?: number;
+  /** Boss gate step: the alarm pulled them in, the room was empty/unstaffed, or the party fought past it. Room: an ambush. */
+  step?: 'alarm' | 'unstaffed' | 'past' | 'ambush' | 'empty';
+}
+/** HP change across the party between two snapshots (same hero order). */
+export function heroDelta(before: Hero[], after: Hero[]): Pick<LandingEvent, 'heroes' | 'hp' | 'pct' | 'downed' | 'revived'> {
+  let heroes = 0, hp = 0, pctSum = 0, downed = 0, revived = 0;
+  after.forEach((h, i) => {
+    const b = before[i]; if (!b || b.id !== h.id) return;
+    const d = h.hp - b.hp; if (!d) return;
+    heroes++; hp += d; pctSum += (d / Math.max(1, h.maxHp)) * 100;
+    if (b.hp > 0 && h.hp <= 0) downed++;
+    if (b.hp <= 0 && h.hp > 0) revived++;
+  });
+  return { heroes, hp: Math.round(hp), pct: heroes ? Math.round(pctSum / heroes) : 0, downed, revived };
+}
+// end v0.8 events
 export interface RaidState {
   seed: string; dungeon: number; raidNo: number; replay: boolean;
   info: PartyInfo; heroes: Hero[];
@@ -207,7 +240,7 @@ export function resolveRaidBattle(c: CompanyState): CompanyState {
   next = { ...next, context: null };
   if (context.kind === 'boss') {
     if (context.gate === 'final') return finishRaid({ ...company, raid: next }, false);
-    next = pushLog({ ...next, gatesDone: next.gatesDone + 1 }, { turn: r.turn, roll: null, tile: r.pos, kind: 'boss', gate: context.gate, text: context.gate === 'mid' ? r.info.midLine : 'The party fights its way past the boss.' });
+    next = pushLog({ ...next, gatesDone: next.gatesDone + 1 }, { turn: r.turn, roll: null, tile: r.pos, kind: 'boss', gate: context.gate, text: context.gate === 'mid' ? r.info.midLine : 'The party fights its way past the boss.', ev: { step: 'past' } }); // v0.8 events: ev
     return { ...company, raid: { ...next, stage: 'pick', offer: drawOffer(next) } };
   }
   return { ...company, raid: next };
@@ -223,9 +256,9 @@ export function rollDie(c: CompanyState): CompanyState {
   if (gate) {
     const fought = fight(c, r, { kind: 'boss', gate });
     const bossName = CONTENT05.board.bosses[gate];
-    if (fought) return { ...c, raid: pushLog(fought, { turn, roll: null, tile: r.pos, kind: 'boss', gate, text: `The boss alarm rings! The party is pulled into ${bossName}.` }) };
-    if (gate === 'final') return finishRaid({ ...c, raid: pushLog(r, { turn, roll: null, tile: r.pos, kind: 'boss', gate, text: `${bossName} is empty. The heroes walk right in.` }) }, false);
-    return { ...c, raid: pushLog({ ...r, gatesDone: r.gatesDone + 1 }, { turn, roll: null, tile: r.pos, kind: 'boss', gate, text: `${bossName} is unstaffed. The party strolls past.` }) };
+    if (fought) return { ...c, raid: pushLog(fought, { turn, roll: null, tile: r.pos, kind: 'boss', gate, text: `The boss alarm rings! The party is pulled into ${bossName}.`, ev: { step: 'alarm', monsters: fought.battle?.units.filter(u => u.side === 'crew').length } }) }; // v0.8 events: ev
+    if (gate === 'final') return finishRaid({ ...c, raid: pushLog(r, { turn, roll: null, tile: r.pos, kind: 'boss', gate, text: `${bossName} is empty. The heroes walk right in.`, ev: { step: 'unstaffed' } }) }, false); // v0.8 events: ev
+    return { ...c, raid: pushLog({ ...r, gatesDone: r.gatesDone + 1 }, { turn, roll: null, tile: r.pos, kind: 'boss', gate, text: `${bossName} is unstaffed. The party strolls past.`, ev: { step: 'unstaffed' } }) }; // v0.8 events: ev
   }
   if (r.netted) return { ...c, raid: pushLog({ ...r, netted: false }, { turn, roll: null, tile: r.pos, kind: 'net', text: 'The party is still untangling itself from the net.' }) };
   if (r.skipTurn) return { ...c, raid: pushLog({ ...r, skipTurn: null }, { turn, roll: null, tile: r.pos, kind: r.skipTurn, text: SKIP_TEXT[r.skipTurn] }) }; // v0.7b divisions
@@ -274,8 +307,8 @@ function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapG
   switch (tile.kind) {
     case 'minion_room': {
       const fought = fight(c, r, { kind: 'room', tile: r.pos });
-      if (fought) return { ...c, raid: pushLog(fought, entry('Your minions spring out of the room!')) };
-      return { ...c, raid: pushLog(r, entry('An empty minion room. Nobody was on shift.')) };
+      if (fought) return { ...c, raid: pushLog(fought, entry('Your minions spring out of the room!', { ev: { step: 'ambush', monsters: fought.battle?.units.filter(u => u.side === 'crew').length } })) }; // v0.8 events: ev
+      return { ...c, raid: pushLog(r, entry('An empty minion room. Nobody was on shift.', { ev: { step: 'empty' } })) }; // v0.8 events: ev
     }
     case 'trap': {
       const trap = tile.trap ?? 'spikes';
@@ -294,21 +327,27 @@ function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapG
       const text = `${trapText(trap).name} (lv ${tile.level})! ${trapText(trap).description}`;
       let company = fileDowned(heroesAlive(r0).length ? bump(c, 'trapHits') : c, fallen);
       if (heroesAlive(r0).length) [company, r] = bank(company, r, BONES.trapHit + BONES.heroDowned * fallen.length);
-      if (!heroesAlive(r).length) return finishRaid({ ...company, raid: pushLog(r, entry(text)) }, true);
-      return { ...company, raid: pushLog(r, entry(text)) };
+      // v0.8 events: measured trap result for the event card.
+      const statused = status ? r.heroes.filter((h, i) => h.pending.includes(status) && !r0.heroes[i]!.pending.includes(status)).length : 0;
+      const ev: LandingEvent = { ...heroDelta(r0.heroes, r.heroes), trap, level: tile.level, bones: (r.bones ?? 0) - (r0.bones ?? 0), ...(status ? { status, statused } : {}) };
+      // end v0.8 events
+      if (!heroesAlive(r).length) return finishRaid({ ...company, raid: pushLog(r, entry(text, { ev })) }, true);
+      return { ...company, raid: pushLog(r, entry(text, { ev })) };
     }
     case 'vault': {
       const grab = Math.round(r.pot * RAID.vaultGrabPct / 100 * (1 - Math.min(90, dungeonCareerSum(c, d, 'vault_guard')) / 100)); // v0.7 careers
       r = { ...r, pot: r.pot - grab, sack: r.sack + grab, heroes: healHeroes(r.heroes, RAID.vaultHealPct, false) };
-      return { ...c, raid: pushLog(r, entry(`${pickFrom(rng, CONTENT05.heroEvents.vault)} They stuff ${grab} gold into their loot sack.`)) };
+      const ev: LandingEvent = { ...heroDelta(r0.heroes, r.heroes), grab: r.sack - r0.sack, sack: r.sack }; // v0.8 events
+      return { ...c, raid: pushLog(r, entry(`${pickFrom(rng, CONTENT05.heroEvents.vault)} They stuff ${grab} gold into their loot sack.`, { ev })) };
     }
     case 'campfire':
       r = { ...r, heroes: healHeroes(r.heroes, RAID.campfireHealPct, true) };
-      return { ...c, raid: pushLog(r, entry(pickFrom(rng, CONTENT05.heroEvents.campfire))) };
+      return { ...c, raid: pushLog(r, entry(pickFrom(rng, CONTENT05.heroEvents.campfire), { ev: heroDelta(r0.heroes, r.heroes) })) }; // v0.8 events: ev
     case 'shrine': {
       const shrine = pickFrom(rng, CONTENT05.heroEvents.shrines);
       r = { ...r, buffs: { ...r.buffs, [shrine.id]: r.buffs[shrine.id] + RAID.shrineBuffPct } };
-      return { ...c, raid: pushLog(r, entry(`${shrine.name}: ${shrine.line}`)) };
+      const ev: LandingEvent = { stat: shrine.id, buff: r.buffs[shrine.id] - r0.buffs[shrine.id] }; // v0.8 events
+      return { ...c, raid: pushLog(r, entry(`${shrine.name}: ${shrine.line}`, { ev })) };
     }
     case 'build': {
       const options = buildOptions(d, r, talentBonus(c).buildOptions);
@@ -434,7 +473,14 @@ export function chooseMemo(c: CompanyState, choice: number): CompanyState {
     case 'soul_gain': company = { ...company, souls: company.souls + value }; break;
     default: break;
   }
-  return { ...company, raid: pushLog(next, { turn: r.turn, roll: null, tile: r.pos, kind: 'memo', text: `${memo.title}: ${pick!.label}.` }) };
+  // v0.8 events: the memo's measured outcome (gold, souls, hero HP, monster HP, trap levels) for the event card.
+  const healed = Object.entries(next.monsterHp).filter(([uid, hp]) => hp > (r.monsterHp[uid] ?? hp));
+  const trapLevels = (x: CompanyState) => dungeonOf(x, r.dungeon).tiles.reduce((t, tile) => t + (tile.kind === 'trap' ? tile.level : 0), 0);
+  const ev: LandingEvent = { memo: pick!.effect, ...heroDelta(r.heroes, next.heroes), gold: company.gold - c.gold, souls: company.souls - c.souls,
+    monsters: healed.length, monsterHp: healed.reduce((t, [uid, hp]) => t + hp - (r.monsterHp[uid] ?? hp), 0), traps: trapLevels(company) - trapLevels(c),
+    ...(pick!.effect === 'party_buff' ? { stat: 'attack' as const, buff: next.buffs.attack - r.buffs.attack } : {}) };
+  // end v0.8 events
+  return { ...company, raid: pushLog(next, { turn: r.turn, roll: null, tile: r.pos, kind: 'memo', text: `${memo.title}: ${pick!.label}.`, ev }) };
 }
 
 // ---------- the end ----------
