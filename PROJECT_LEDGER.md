@@ -2170,3 +2170,19 @@ Each commit must include at least one new change marker. Include date/time with 
   - `npm audit` (prod and full): 0 vulnerabilities; secrets scan of tracked files and history: none.
   - Playwright 390×844: two-tab rollback, quota loss and a `<meta>` CSP with 0 violations. [Work log](worklogs/claude/20261224-claude-audit-vera-001.md).
 - Next: Tommy approves fixes by ID (each changes gameplay or rules); suggested order VERA-01, 02, 03, 04, 05.
+
+<!-- change: 20261224-claude-audit-marcus-001 -->
+### 20261224-claude-audit-marcus-001 — audit: systems design review (Marcus persona), v0.9.1, with v0.10 notes
+- Date: 2026-12-23 (America/Chicago); actor: Claude sub-agent ("Marcus", principal systems designer); task: overnight game audit (Tommy); worktree branch on claude/focused-ptolemy-0g8hln at b60d5a2. Docs, a skipped simulator study and skipped probes only; no gameplay code changed. Not pushed.
+- Report: [docs/audits/2026-12-24-marcus-systems.md](docs/audits/2026-12-24-marcus-systems.md). It covers the system map, the compatibility matrix, policy pacing over 40 h, the progression timeline, decision quality and a ranked top 10. 18 findings: High 6, Medium 8, Low 4.
+  - MARCUS-01: traps deal % of max HP, so from ~D8 the crew doesn't matter. At D8, crew stats ×2: 95.8% → 95.8%; a level-1 crew with no gear: 95.8%; traps at Lv 1: 0%.
+  - MARCUS-02: gold find sums every posted monster's gear with no cap (+2,120% at 20 h). Gold per hour 11k → 3.1 × 10¹³.
+  - MARCUS-03: no late wall; clears per hour 0.8 → 2.0, D57 at 40 h, win rate 54% → 93%.
+  - MARCUS-15: Remodel's Chain Reaction dominates. Free swaps take D5 from 50% to 95.8%; a designing player is at D196 at 40 h and wins 100% from 8 h.
+  - MARCUS-04: hero HP is Infinity at D97 and the raid is won in one roll. The designing player gets there at ~27 h, an idle player at ~47–50 h.
+  - MARCUS-05: every buyout plan ends shallower at 40 h than never selling; re-clears have no raid discount.
+- Evidence:
+  - `MARCUS_STUDY=1 npx vitest run --config tools/sim/vitest.config.ts tools/sim/marcus.sim.ts`: 13 policies × 4 seeds × 40 h (rollout: 6 seeds × 20 h), skipped by default.
+  - `MARCUS_PROBES=1 npx vitest run tests/audit-probes/marcus-probes.test.ts`: 10 probes, skipped by default.
+  - `npx tsc --noEmit` (root and tools/sim) clean. [Work log](worklogs/claude/20261224-claude-audit-marcus-001.md).
+- Next: Tommy approves fixes by ID (each changes gameplay or rules); suggested order MARCUS-04 (safety, can ship alone), then MARCUS-01, -15 and -02 simulated together, then -05, -06/-10.
