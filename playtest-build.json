@@ -1,12 +1,12 @@
 {
-  "version": "0.9.0",
-  "milestone": "v0.9: the infernal company scrapbook (cream singed pages on a basalt-and-lava desk, blueprint raid board, wax seals, Infernal Board stationery), Remodel / Franchise Builder, Red Tape dice nudges, Fine-Tuning on the Strategy Board, Leave loses carried loot, Hoard cap by progress, Case Files binder art, Auto-continue pauses after a manual Leave",
+  "version": "0.9.1",
+  "milestone": "v0.9.1 polish: Remodel confirm checks the result, compact raid header, 44 px tap targets, one-line Clear-out Sale, battles and countdowns wait under the away sheet, supervisor-cap note in Remodel review; Paper Material batch 4 (looks 03–06 for all 24 new types, Daily Briefing clipboard and icons)",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "726f1d7811ed197eac76c848d9c9e3cf85d039e3",
-  "sourceTree": "e7666441def971f49196697b0055744a8317d15f",
-  "automatedTests": { "passed": 1261, "total": 1261, "skipped": 17, "phoneSmoke": "40/40" },
-  "contentSource": "ChatGPT/Codex PRs #7–#36",
+  "sourceCommit": "387c01e4c49d3e745cc1ae81d0bb356924f9e2c8",
+  "sourceTree": "36e8f32064229365cce6ed769221e8e82b0a1b6e",
+  "automatedTests": { "passed": 1271, "total": 1271, "skipped": 17, "phoneSmoke": "40/40" },
+  "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "73e5584"
+  "previousDeployment": "d8d38ec"
 }

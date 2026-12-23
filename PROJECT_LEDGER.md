@@ -2112,6 +2112,48 @@ Each commit must include at least one new change marker. Include date/time with 
 - v0.9: infernal company scrapbook re-skin with the theme-library art (PR #36); Remodel / Franchise Builder (WP-12); Red Tape dice nudges (WP-02); the docs/38 decisions bundle; Auto-continue pauses after a manual Leave.
 - Evidence: v09-int 1,261 tests passed, phone smoke 40/40; pre-publish review found no Critical or Important issues (5 minor, queued for v0.9.1). [Work log](worklogs/claude/20261223-claude-v090-001.md).
 
+<!-- change: 20261223-claude-v090-live-001 -->
+### 20261223-claude-v090-live-001 — v0.9.0 verified live
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V09 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages d8d38ec (bundle index-Bb6P5StK.js) about 40 s after the push.
+- Live phone smoke (tests/e2e against https://nullableninja.github.io/dungeon-architect/): 40/40 at 390×844 and 360×640, zero browser errors.
+- Next: v0.9.1 polish from the review minors; v0.10 battle controls in progress.
+<!-- change: 20261223-codex-paper-material-batch4-001 -->
+### 20261223-codex-paper-material-batch4-001 — Paper Material batch 4 roster and Briefing source art
+- Date: 2026-12-23 UTC. Codex and three production agents, queue item 4, `codex/paper-material-batch-4`.
+- Added 96 monster looks across eight atlases, the Daily Briefing clipboard header, and an atlas of 11 objective and status icons. Extended the two source manifests, validators, galleries and production notes.
+- Evidence: Both library validators passed. The v0.9 suite had 1,261 passing tests and 17 skips. The isolated art processor emitted 108 assets with zero anomalies. [Work log](worklogs/codex/20261223-codex-paper-material-batch4-001.md).
+- Next: Claude reviews and generates the runtime art, preserving the Briefing header’s 4:1 aspect ratio.
+
+<!-- change: 20261224-claude-pr37-batch4-001 -->
+### 20261224-claude-pr37-batch4-001 — Merge PR #37 (Paper Material batch 4): looks 03–06 for the 24 new types, Briefing clipboard and icons
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: art integration (Tommy's request), branch claude/focused-ptolemy-0g8hln.
+- Reviewed #37 (087b342): roster-library validator PASS (12 atlases, 144 looks, 288 frames, 24 profiles); company-library validator PASS (incl. 11 Briefing icons and the clipboard header); ledger guard PASS on the PR commit. Only PROJECT_LEDGER.md conflicted; both sides kept.
+- Processor: looks 03–06 for all 24 types (96 strips; every type now has 6 looks), the 11 Briefing icons (128×128) and `clipboard_header` exported at 512×128 via a per-id size (`COMPANY_SIZE_BY_ID`) so its 4:1 aspect is kept; a new anomaly check flags any company export that would distort its aspect. Anomalies: none. Baked the papercraft outline into the 96 new strips (tools/bake-paper-outline.py; manifest 579/579).
+- Runtime: the Daily Briefing draws the clipboard header with live title and date on its clear paper, an icon per objective, the Claimed seal on Filed and the streak icon; every piece falls back to the code-drawn look.
+- Evidence: npm test 1,264 passed (17 skipped) incl. tests/batch4-art.test.tsx; npm run build OK; 390×844 Crew (new-type looks 03–06 render, none missing) and Briefing (header 334×84 on screen from 512×128, icons loaded) with zero page errors. [Work log](worklogs/claude/20261224-claude-pr37-batch4-001.md).
+
+<!-- change: 20261224-claude-chatgpt-queue-010 -->
+### 20261224-claude-chatgpt-queue-010 — docs: queue — Paper Material batch 4 MERGED, batch 5 GO
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- PR #37 (batch 4) merged as 00c400bae after both validators, the ledger guard, npm test, build and the 390×844 roster-look and Briefing checks; queue item 4 marked MERGED and item 5 (batch 5: redo the Postal and Kitchen boards and tiles) opened. Item 8 (share card) stays GO.
+- Evidence: Docs only. [Work log](worklogs/claude/20261224-claude-chatgpt-queue-010.md).
+- Next: ChatGPT delivers batch 5.
+
+<!-- change: 20261224-claude-v091-001 -->
+### 20261224-claude-v091-001 — v0.9.1 polish: Remodel confirm, raid header, tap targets, Clear-out button, away sheet pauses play
+- Date: 2026-12-23 (America/Chicago); actor: Claude (engineer sub-agent); task: v0.9.1 from the v0.9.0 review minors; base claude/focused-ptolemy-0g8hln cd49e44.
+- Fixes:
+  - Remodel: "Remodel approved" only when the live floor plan changed; a failed commit keeps the draft and says nothing was applied.
+  - Raid header reads "Raid 2 · D3" (full text in aria-label/title), unclipped at 390 and 360 beside the Red Tape count.
+  - 44 px tap targets: Home floor picker, header rank button, Strategy Board Approve.
+  - Clear-out sale "Sell N · gold" on one line.
+  - The "While you were away" sheet counts as a drawer (`useDrawerHold`): battles, Auto-continue and memos wait under it.
+  - Remodel review notes when the supervisor bonus is already at the +16% cap.
+- Version 0.9.1; dev dependency jsdom 31.3.0 for interactive UI tests.
+- Evidence: tsc clean; vitest 1268 passed / 17 skipped (new tests/v091-polish.test.tsx 7); build OK; phone smoke 40/40. [Work log](worklogs/claude/20261224-claude-v091-001.md).
+- Next: push and publish v0.9.1 when Tommy's release call says so.
+
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
@@ -2158,3 +2200,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V09 release, branch gh-pages (Tommy: "Ship v0.9 now").
 - Static build of source 726f1d7811ed197eac76c848d9c9e3cf85d039e3 (tree e7666441def971f49196697b0055744a8317d15f) from a clean detached worktree: npm ci, build, all art-source validators PASS, tests/test_art_processor.py OK, 1,261 tests passed (17 skipped), phone smoke 40/40. Pre-publish review: no Critical or Important findings. Previous deployment 73e5584.
 - Evidence: [work log](worklogs/claude/20261223-claude-v090-publish-001.md); live verification follows.
+
+<!-- change: 20261224-claude-v091-publish-001 -->
+### 20261224-claude-v091-publish-001 — Publish v0.9.1 to GitHub Pages
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V09.1 release, branch gh-pages (Tommy: "ship v0.9.1 as soon as it's ready").
+- Static build of source 387c01e4c49d3e745cc1ae81d0bb356924f9e2c8 (tree 36e8f32064229365cce6ed769221e8e82b0a1b6e) from a clean detached worktree: npm ci, build, all art-source validators PASS, processor test OK, 579/579 sprites baked, 1,271 tests passed (17 skipped), phone smoke 40/40. Previous deployment d8d38ec.
+- Evidence: [work log](worklogs/claude/20261224-claude-v091-publish-001.md); live verification follows.
