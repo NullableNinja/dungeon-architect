@@ -191,14 +191,16 @@ describe('audit guards: seams that hold', () => {
     expect(c.gems).toBe(gems);
     expect(c.dungeons).toHaveLength(dungeons);
   });
-  it('theft on a loss from an empty vault only takes its share of what the raid itself paid, never below zero', () => {
+  it('theft on a loss from an empty vault only takes its share of what the raid itself paid, never below zero', async () => {
     let c = startRaid(newCompany('broke'), 1);
     c = { ...c, gold: 0, dungeons: c.dungeons.map(d => ({ ...d, bosses: { mini: [], mid: [], final: [] } })) };
     c = playOut(c);
     expect(c.lastOutcome?.won).toBe(false);
     const stolen = c.lastOutcome!.stolenGold;
-    // The vault held only this raid's ticket booth and consolation gold; the thieves take 15% of it.
-    expect(stolen).toBe(Math.floor((c.gold + stolen) * 0.15));
+    // The vault held only this raid's ticket booth and consolation gold; the thieves take 15% of it (halved when a
+    // minion room guards the vault: v0.9 Remodel's Security Detail synergy works on every board).
+    const { theftMultOf } = await import('../src/v04/engine/franchise');
+    expect(stolen).toBe(Math.floor(Math.floor((c.gold + stolen) * 0.15) * theftMultOf(dungeonOf(c, 1))));
     expect(c.gold).toBeGreaterThanOrEqual(0);
   });
   it('reloading at every raid stage pays out exactly once (same company as playing straight through)', () => {

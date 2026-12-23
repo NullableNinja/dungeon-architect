@@ -1,4 +1,5 @@
 // v0.8 WP-03 (the first session hooks) and WP-04 (the coach and explainers get out of the way).
+import { synergyIncomeMult } from '../src/v04/engine/franchise';
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
@@ -92,7 +93,7 @@ describe('WP-03: the Interim Supervisor', () => {
     const hour = pendingIncome(c, d, t0 + 60 * MIN);
     const staff = stationedIn(d).length;
     const full = incomePerHour(1, totalLevels(d), staff, d.tiles.filter(t => t.kind === 'minion_room' || t.kind === 'trap').length, 1);
-    expect(hour.gold).toBe(Math.floor(full * FIRST_SESSION.interimPct / 100));
+    expect(hour.gold).toBe(Math.floor(full * synergyIncomeMult(d) * FIRST_SESSION.interimPct / 100)); // v0.9: synergies pay on every board
     expect(hour.souls).toBe(Math.floor(soulsPerHour(1, 1) * 0.25));
     expect(hour.gemDust).toBe(0);
     expect(hour.items).toBe(0);

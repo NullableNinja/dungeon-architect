@@ -74,7 +74,11 @@ export const TILE_IDS = ['start', 'minion_room', 'trap', 'vault', 'campfire', 's
 export const DIVISION_TILE_IDS = ['sorting', 'dead_letter', 'walk_in', 'grill'] as const;
 export type DivisionTileId = typeof DIVISION_TILE_IDS[number];
 // end v0.7b divisions
-export type TileId = typeof TILE_IDS[number] | DivisionTileId;
+// v0.8 franchise: special rooms the player buys in the Franchise Builder (never generated). Kept out of TILE_IDS too.
+export const FRANCHISE_TILE_IDS = ['break_room', 'records', 'furnace'] as const;
+export type FranchiseTileId = typeof FRANCHISE_TILE_IDS[number];
+// end v0.8 franchise
+export type TileId = typeof TILE_IDS[number] | DivisionTileId | FranchiseTileId;
 export const TRAP_IDS = ['spikes', 'fire_jet', 'ice_floor', 'lightning_rod', 'poison_gas', 'net'] as const;
 export type TrapId = typeof TRAP_IDS[number];
 export const SKILL_IDS = ['throwing_stars', 'fireball', 'chain_lightning', 'ice_shard', 'poison_cloud', 'meteor', 'paper_cut', 'arcane_memo'] as const;

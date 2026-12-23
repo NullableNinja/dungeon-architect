@@ -1945,3 +1945,31 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy delegated the open calls. Decided: ship WP-12 Remodel (D4 unlock) and WP-02 Red Tape (±1 nudges); cuts C-1, C-3, C-4; C-2 deferred (save migration risk); careers at D5; Forge after D1; keep the ~35 min Dungeon 1 (target 30–45); Leave loses carried loot; Hoard cap 2 h of frontier raid income; no temp-to-perm; ~4 h Epic accepted.
 - Evidence: Docs only. [Work log](worklogs/claude/20261223-claude-v09-decisions-001.md).
 - Next: v0.9 teams build these on v08-int.
+
+
+<!-- change: 20261222-claude-v08-franchise-001 -->
+### 20261222-claude-v08-franchise-001 — feat(v0.8): Franchise Builder foundation — player-designed floor plans, permits, synergies, layout codes
+- Date: 2026-12-22 (America/Chicago); actor: Claude (engineer sub-agent); task: v0.8 Franchise Builder (Tommy's proposal 2026-12-23; lead dev makes the calls while he is away); branch: worktree of claude/focused-ptolemy-0g8hln (base b41e869).
+- What it does:
+  - Players arrange tiles on the fixed ring-plus-chords slots; START is fixed and boss rooms are alarm-driven.
+  - Swapping and moving tiles is free between raids and locked while that dungeon is raided.
+  - Components cost permits first, then gold. The allowance is 5 permits at dungeon 1, +1 per dungeon, capped at 16, and stays with its dungeon. Removing a bought component refunds all its permits and 50% of its gold; standard tiles are removed for nothing.
+  - Fit-out costs 1 permit per level, up to +3 per tile. There are three new special rooms (Break Room, Records Room, Furnace).
+  - Validation covers the route, the minimums and the fire code, maximums, the lobby rule and division tiles. An edit is refused only if it adds a problem.
+  - Eight adjacency synergies take effect in raids, and supervisor income rises 2% per synergy (cap 16%).
+  - Reset to standard is available.
+  - `DA8-` layout codes are versioned and checksummed, and can be exported, imported, previewed and applied.
+  - Save repair is included; the save version stays 2.
+  - Franchise fee: the clear stays the fee; a gold fee is wired at 0 (`FRANCHISE.feePotPct`).
+  - All calls are numbered F1–F18 in docs/superpowers/specs/2026-12-23-v08-franchise-builder-design.md.
+  - UI: src/v04/ui/FranchiseEditor.tsx (full screen, not mounted) and an optional FloorPlan `edit` prop.
+- Evidence:
+  - tsc clean.
+  - vitest (--maxWorkers=2 on a loaded host): 55 files / 669 tests green; new tests/v08-franchise.test.ts 35 and tests/v08-franchise-ui.test.tsx 10.
+  - Pacing: the first hour is unchanged; D3–D5 clears come 3–10% sooner, because synergies already occur on generated boards. v05-economy passes.
+  - [Work log](worklogs/claude/20261222-claude-v08-franchise-001.md).
+- Next:
+  - The integrator mounts a Remodel button on Home.
+  - Tommy reviews F1–F18 (fee, permits, synergies on standard boards).
+  - Special-room art.
+  - The simulator models a designing player.

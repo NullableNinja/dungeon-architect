@@ -10,9 +10,13 @@ import { bump } from './lifetime';
 import { dungeonCareerPct } from './careers';
 import { FIRST_SESSION, firstRaidPending, interimMult, interimWaiting, isInterim } from './firstSession'; // v0.8 WP-03
 import { activeDivision, difficultyOf } from './divisions';
+import { synergyIncomeMult, type FranchiseRecord } from './franchise'; // v0.8 franchise
 
 /** One tile of a dungeon board. Rooms and traps have levels that persist between raids. */
-export interface BoardTile { kind: TileId; trap?: TrapId; level: number }
+export interface BoardTile { kind: TileId; trap?: TrapId; level: number;
+  // v0.8 franchise: what a bought component cost (refunds use it) and levels fitted out with permits.
+  paid?: { permits: number; gold: number }; fit?: number;
+}
 export interface DungeonState {
   n: number; theme: ThemeId; tiles: BoardTile[];
   /** Minion-room stations keyed by tile index, and boss-room stations. Monster uids in fighting order. */
@@ -47,6 +51,8 @@ export interface DungeonState {
   temps?: Record<string, number>;
   /** v0.8 WP-03: dungeon 1 of a new company until its first raid is won (shorter first raid, Interim Supervisor). */
   firstSession?: true;
+  /** v0.8 franchise: the starting floor plan, recorded the first time the player edits this dungeon's layout. */
+  franchise?: FranchiseRecord;
 }
 export type Post = { kind: 'room'; tile: number } | { kind: 'boss'; gate: BossGate };
 
@@ -315,7 +321,7 @@ export function pendingIncome(c: CompanyState, d: DungeonState, now: number, wor
   const t = talentBonus(c);
   // A-04: fractions carry over, so collecting often pays the same as collecting rarely.
   const carried = d.incomeDust ?? { gold: 0, souls: 0, xp: 0 };
-  const [gold, goldDust] = split(carried.gold, incomePerHour(d.n, totalLevels(d), staff, d.tiles.filter(t => t.kind === 'minion_room' || t.kind === 'trap').length, level) * t.supervisorMult * hours * share);
+  const [gold, goldDust] = split(carried.gold, incomePerHour(d.n, totalLevels(d), staff, d.tiles.filter(t => t.kind === 'minion_room' || t.kind === 'trap').length, level) * t.supervisorMult * synergyIncomeMult(d) * hours * share); // v0.8 franchise: +2% per synergy
   const [souls, soulDust] = split(carried.souls, soulsPerHour(d.n, level) * hours * share);
   const [xp, xpDust] = split(carried.xp, interim ? 0 : managerXpPerHour(d.n) * t.xpMult * hours);
   return {

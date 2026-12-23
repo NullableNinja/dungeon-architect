@@ -18,6 +18,7 @@ import { repairDivisions } from './divisions'; // v0.7b divisions
 import { repairMilestones } from './milestones'; // v0.8 X-07
 import { MONSTER_LOOKS, pickMonsterLook } from './monsterLooks';
 import { sanitizeCompany, sanitizeWorld } from './saveGuard';
+import { repairFranchise } from './franchise'; // v0.8 franchise
 
 export const V04_SAVE_KEY = 'dungeon-architect:v04:company';
 const FORMAT = 'dungeon-architect-v04';
@@ -88,7 +89,7 @@ export function repair(loaded: CompanyState): CompanyState {
   const talents = repairTalents(c.talents);
   const slotsFor = { rank: c.rank, talents };
   const keep = (uids: unknown) => (Array.isArray(uids) ? uids : []).filter((uid): uid is string => typeof uid === 'string' && owned.has(uid) && !seen.has(uid) && (seen.add(uid), true));
-  const dungeons: DungeonState[] = c.dungeons.map(d => {
+  const dungeons: DungeonState[] = c.dungeons.map(repairFranchise).map(d => { // v0.8 franchise: tiles and layout record first
     const fixed: DungeonState = { ...d, bosses: { mini: [], mid: [], final: [] }, rooms: {} };
     // v0.7 review I-1: desks shrank with the economy package. Monsters that no longer fit their post move to a free desk
     // in the same dungeon (Heart first, then mid, mini, minion rooms) instead of silently dropping to the break room.
@@ -150,7 +151,7 @@ export function repair(loaded: CompanyState): CompanyState {
   const fixed = { ...c, monsters, inventory };
   const { milestones: rawMilestones, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
   const milestones = repairMilestones(rawMilestones);
-  return repairDivisions({ // v0.7b divisions: parked division tracks and division raid fields
+  const out = repairDivisions({ // v0.7b divisions: parked division tracks and division raid fields
     ...rest, dungeons: chaired, monsters, inventory, raid, tavern, directors, audit: repairAudit(fixed, c.audit), auditsRun: Math.floor(count(c.auditsRun)), lastOutcome: c.lastOutcome ?? null, prefs: { autoEquip: c.prefs?.autoEquip ?? true, ...((c.prefs as { showAllFeatures?: unknown } | undefined)?.showAllFeatures === true ? { showAllFeatures: true } : {}) }, // v0.8 rollout: optional
     bones: count(c.bones), gems: Math.floor(count(c.gems)), gemDust: Math.min(0.999999, count(c.gemDust)),
     chestPity: Math.floor(count(c.chestPity)), chestsOpened: Math.floor(count(c.chestsOpened)),
@@ -162,6 +163,8 @@ export function repair(loaded: CompanyState): CompanyState {
     shares: Math.floor(count(c.shares)), buyouts: Math.floor(count(c.buyouts)),
     ...(milestones ? { milestones } : {}),
   });
+  // v0.8 franchise: parked division tracks get the same floor-plan repair.
+  return out.divisions ? { ...out, divisions: Object.fromEntries(Object.entries(out.divisions).map(([id, list]) => [id, list?.map(repairFranchise)])) } : out;
 }
 
 export function loadSave(storage: Pick<Storage, 'getItem'>): { status: 'empty' } | { status: 'ok'; company: CompanyState } | { status: 'error'; message: string } {
