@@ -166,7 +166,7 @@ describe('announcements', () => {
     expect(pendingAnnouncements(c)).toEqual([]);
     expect(announceUnlocks(c, ['traps'])).toBe(c); // idempotent
     c = cleared(c, 4);
-    expect(pendingAnnouncements(c)).toEqual(['forge', 'temp_agency', 'strategy_board', 'contracts', 'room_levels', 'directors']);
+    expect(pendingAnnouncements(c)).toEqual(['forge', 'red_tape' /* v0.9 WP-02 */, 'temp_agency', 'strategy_board', 'contracts', 'room_levels', 'directors']);
   });
   it('an existing save at dungeon 4 is not buried: what it has opens silently on first look', () => {
     const veteran = baselineUnlocks(cleared(fresh(), 4));

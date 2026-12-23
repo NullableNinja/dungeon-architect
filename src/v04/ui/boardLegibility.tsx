@@ -275,7 +275,7 @@ function LegendChit({ kind, kit }: { kind: LegendKind; kit?: string | null }) {
     <GlyphTag kind={kind} />
   </span>;
 }
-export function BoardLegend({ open, onClose, withDivision = false, kit }: { open: boolean; onClose: () => void; withDivision?: boolean; kit?: string | null }) {
+export function BoardLegend({ open, onClose, withDivision = false, kit, redTape = false }: { open: boolean; onClose: () => void; withDivision?: boolean; kit?: string | null; redTape?: boolean /* v0.9 WP-02 */ }) {
   const entries = legendEntries(withDivision);
   return <Drawer open={open} onClose={onClose} title="Board legend">
     <div className="v8b-legend">
@@ -287,16 +287,17 @@ export function BoardLegend({ open, onClose, withDivision = false, kit }: { open
           <ul>{rows.map(e => <li key={e.kind} data-kind={e.kind}><LegendChit kind={e.kind} kit={kit} /><span><b>{e.name}</b><small>{e.does}</small></span></li>)}</ul>
         </section>;
       })}
+      {/* v0.9 WP-02 */}{redTape && <p className="v8b-legend-how" data-legend="red_tape"><b>Red Tape.</b> Each raid starts with 1 token (hold up to 3; memos and build sites file more). After a roll, spend one to move one tile less or more: the chips show where the party would land. Boss alarms still ring on their turn.</p>}
     </div>
   </Drawer>;
 }
 /** The board header's Legend button and its sheet. */
-export function LegendButton({ withDivision = false, kit, className = '' }: { withDivision?: boolean; kit?: string | null; className?: string }) {
+export function LegendButton({ withDivision = false, kit, className = '', redTape = false }: { withDivision?: boolean; kit?: string | null; className?: string; redTape?: boolean }) {
   const [open, setOpen] = useState(false);
   return <>
     <button type="button" className={`v8b-legend-btn ${className}`} onClick={() => setOpen(true)} aria-haspopup="dialog">
       <span><i data-cat="danger" aria-hidden="true" /><i data-cat="help" aria-hidden="true" /><i data-cat="loot" aria-hidden="true" />Legend</span>
     </button>
-    <BoardLegend open={open} onClose={() => setOpen(false)} withDivision={withDivision} kit={kit} />
+    <BoardLegend open={open} onClose={() => setOpen(false)} withDivision={withDivision} kit={kit} redTape={redTape} />
   </>;
 }

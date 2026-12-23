@@ -4,7 +4,10 @@ import { CONTENT } from '../engine/content';
 import { CONTENT05, skillText, themeText, tileText, trapText } from '../engine/content05';
 import { dungeonOf, gatesFor, layoutOf } from '../engine/dungeon';
 import { BOARD_ASPECT, reachableTiles, walk } from '../engine/board';
-import { bestFork } from '../engine/forkChoice';
+import { bestFork, bestNudge, nudgeLandings } from '../engine/forkChoice';
+import { memoChoices, nudgeChoices, pendingDie } from '../engine/raid'; // v0.9 WP-02
+import { redTapeRaid, type Nudge } from '../engine/redTape'; // v0.9 WP-02
+import { NudgeBar, RedTapeCount, RedTapeIcon } from './RedTape'; // v0.9 WP-02
 import { RAID, partiesToClear, roomSlots } from '../engine/data05'; // v0.8 WP-01: RAID
 import { abbreviate } from '../engine/format';
 import { abandonRaid, chooseBuild, chooseMemo, choosePath, heroesAlive, isSkillOffer, offerSkill, partyWinded, pickOffer, resolveRaidBattle, rollDie, type BuildOption, type RaidState } from '../engine/raid';
@@ -47,12 +50,22 @@ export const AUTOPILOT: { id: Autopilot; label: string; hint: string }[] = [
   { id: 'continue', label: 'Auto-continue', hint: 'Plays on by itself: rolls, forks, picks and the next raid.' },
 ];
 const autoLevel = (a: Autopilot) => ({ off: 0, roll: 1, path: 2, continue: 3 })[a];
+/**
+ * v0.9 WP-02: what a roll does with Red Tape under `autopilot`. null = pause on the nudge bar (playing by hand, with a
+ * token and a die to bend); Auto-roll always keeps the roll (0, never spends); Auto-path and Auto-continue use `bestNudge`.
+ */
+export function autoNudge(autopilot: Autopilot, c: CompanyState): Nudge | null {
+  const level = autoLevel(autopilot);
+  if (level === 0) return nudgeChoices(c).length ? null : 0;
+  return level >= 2 ? bestNudge(c) : 0;
+}
 /** Playtest audit: under Auto-continue the Incident Report closes by itself after a short read (ms), else null. */
 export function introAutoCloseMs(autopilot: Autopilot, speed: number): number | null {
   return autoLevel(autopilot) >= 3 ? Math.max(1500, Math.round(4000 / Math.max(1, speed))) : null;
 }
 
-type Phase = { kind: 'settled' } | { kind: 'dice'; value: number } | { kind: 'hop'; path: number[]; step: number } | { kind: 'pause' };
+type Phase = { kind: 'settled' } | { kind: 'dice'; value: number } | { kind: 'hop'; path: number[]; step: number } | { kind: 'pause' }
+  | { kind: 'nudge'; die: number; turn: number }; // v0.9 WP-02: the die landed and Red Tape can bend it
 const entryKey = (e: { turn: number; move?: number; kind: string } | undefined) => (e ? `${e.turn}:${e.move ?? '-'}:${e.kind}` : '');
 
 /** Which way to herd the party at a fork (v0.7.2: landing-aware, scored in the engine by `bestFork`; v0.8 WP-01: burnt-out campfires are harmless). */
@@ -74,7 +87,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   useEffect(() => { setBuildPick(0); }, [r.turn]);
   const takeBuild = useCallback((i: number) => {
     const o = r.build?.[i]; if (!o) return;
-    if (o.kind !== 'fortify') {
+    if (o.kind !== 'fortify' && o.kind !== 'paperwork') {
       const t = d.tiles[o.tile];
       setPromo({ tile: o.tile, label: o.kind === 'add_trap' ? 'New trap' : `Level ${(t && 'level' in t ? t.level : 1) + 1}`, key: Date.now() });
     }
@@ -132,7 +145,32 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   }, [phase, speed]);
   useEffect(() => { if (!popup) return; const t = window.setTimeout(() => setPopup(null), Math.max(1400, 2600 / speed)); return () => window.clearTimeout(t); }, [popup, speed]);
 
-  const roll = useCallback(() => { setShowIntro(false); act(c => (c.raid?.stage === 'roll' ? rollDie(c) : c)); }, [act]);
+  // v0.9 WP-02 Red Tape: playing by hand, a roll that a token can bend tumbles the die and pauses on the nudge bar.
+  // Auto-roll keeps every roll (never spends); Auto-path and Auto-continue spend by `bestNudge`. The die is seeded, so a
+  // reload mid-nudge shows the same die and the same chips on the next tap.
+  const roll = useCallback(() => {
+    setShowIntro(false);
+    const die = pendingDie(company), choice = autoNudge(autopilot, company);
+    if (choice === null && die !== null) {
+      diceTurn.current = company.raid!.turn + 1;
+      setPhase({ kind: 'dice', value: die });
+      play('card');
+      const turn = company.raid!.turn + 1;
+      window.setTimeout(() => setPhase(p => (p.kind === 'dice' ? { kind: 'nudge', die, turn } : p)), Math.max(650, Math.round(1150 / speedRef.current)));
+      return;
+    }
+    act(c => (c.raid?.stage === 'roll' ? rollDie(c, autoNudge(autopilot, c) ?? 0) : c));
+  }, [act, company, autopilot]);
+  const bend = useCallback((n: Nudge) => {
+    setPhase({ kind: 'settled' });
+    act(c => (c.raid?.stage === 'roll' ? rollDie(c, nudgeChoices(c).includes(n) ? n : 0) : c), n ? 'card' : 'tap');
+  }, [act]);
+  // Switching autopilot on mid-pause resolves it the way that autopilot would; a raid that moved on drops the pause.
+  useEffect(() => {
+    if (phase.kind !== 'nudge') return;
+    if (r.stage !== 'roll' || r.turn + 1 !== phase.turn) { setPhase({ kind: 'settled' }); return; }
+    if (level >= 1) bend(autoNudge(autopilot, company) ?? 0);
+  }, [phase, level, autopilot, r.stage, r.turn, bend, company]);
   const goTo = useCallback((option: number) => act(c => (c.raid?.stage === 'fork' ? choosePath(c, option) : c), 'tap'), [act]);
 
   // Autopilot: roll, herd at forks, and (Auto-continue) take the picks too — the raid plays on by itself.
@@ -162,12 +200,12 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   const gates = gatesFor(d);
   const nextGate = r.gatesDone < 3 ? gates[r.gatesDone]! : null;
   const bossNext = nextGate !== null && r.turn + 1 >= nextGate;
-  const reach = settled && r.stage === 'roll' && !r.netted && !bossNext ? reachableTiles(layout, r.pos) : new Map<number, number>();
+  const reach = phase.kind === 'nudge' ? nudgeReach(company) : settled && r.stage === 'roll' && !r.netted && !bossNext ? reachableTiles(layout, r.pos) : new Map<number, number>(); // v0.9 WP-02
   const forkOptions = settled && r.stage === 'fork' ? r.fork?.options ?? [] : [];
   const here = d.tiles[shown];
 
   return <div className="v5-raid">
-    <div className="v6-raid-top"><button type="button" className="v4-secondary v6-hq" onClick={onHQ}>‹ HQ</button><span className="v6-label">{r.info.champion ? 'Champion raid' : r.replay ? 'Replay raid' : `Raid ${r.raidNo}`} · Dungeon {r.dungeon}</span><span className="v6-raid-wallet"><UiIcon name="gold" />{abbreviate(company.gold)} <UiIcon name="soul" />{abbreviate(company.souls)}</span></div>
+    <div className="v6-raid-top"><button type="button" className="v4-secondary v6-hq" onClick={onHQ}>‹ HQ</button><span className="v6-label">{r.info.champion ? 'Champion raid' : r.replay ? 'Replay raid' : `Raid ${r.raidNo}`} · Dungeon {r.dungeon}</span><span className="v6-raid-wallet">{/* v0.9 WP-02 */}<RedTapeCount r={r} /><UiIcon name="gold" />{abbreviate(company.gold)} <UiIcon name="soul" />{abbreviate(company.souls)}</span></div>
     <PartyPanel r={r} />
     <ParcelCounter raid={r} />
     <HeatMeter raid={r} />
@@ -176,13 +214,14 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     <div className="v5-board-wrap">
       <p className="v5-here v8b-has-legend"><b>Here</b> {here ? (here.kind === 'trap' ? trapText(here.trap ?? 'spikes').name : tileText(here.kind).name) : '—'}
         <span><b>Ahead</b> {nextGate !== null ? `${CONTENT05.board.bosses[(['mini', 'mid', 'final'] as const)[r.gatesDone]!]} in ${Math.max(0, nextGate - r.turn)} turn${nextGate - r.turn === 1 ? '' : 's'}` : 'The Dungeon Heart'}</span>
-        {/* v0.8 board legibility */}<LegendButton withDivision={d.tiles.some(t => isDivisionTile(t.kind))} kit={dungeonKit(d.theme, activeDivision(company))} /></p>
+        {/* v0.8 board legibility */}<LegendButton withDivision={d.tiles.some(t => isDivisionTile(t.kind))} kit={dungeonKit(d.theme, activeDivision(company))} redTape={redTapeRaid(r)} /></p>
       <FloorPlan company={company} d={d} token={{ at: shown, look: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).look, classId: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).classId, count: heroesAlive(r).length, hopping: phase.kind === 'hop' }}
         reach={reach} forkOptions={forkOptions} onChoose={goTo} monsterHp={r.monsterHp} gatesDone={r.gatesDone} burnt={r.burnt}
         spotlight={settled && r.stage === 'build' && level < 3 ? buildTile(r.build?.[buildPick]) : null} promoted={promo}
         onTile={settled && (r.stage === 'roll' || r.stage === 'fork') ? setManage : undefined} onBossRoom={settled && (r.stage === 'roll' || r.stage === 'fork') ? g => setManage({ gate: g }) : undefined} />
       {/* v0.8 events */}<EventLayer company={company} raid={r} speed={speed} autopilot={level >= 1} ready={phase.kind === 'pause' || settled} blocked={settled && (r.stage === 'battle' || (level < 3 && (r.stage === 'pick' || r.stage === 'memo')))} />{/* end v0.8 events */}
       {phase.kind === 'dice' && <div className="v5-dice-stage" aria-live="polite"><Die value={phase.value} rolling big /><b key={phase.value} className="v5-dice-result">{phase.value}</b></div>}
+      {/* v0.9 WP-02 */}{phase.kind === 'nudge' && r.stage === 'roll' && <NudgeBar company={company} die={phase.die} onChoose={bend} />}
       {forkOptions.length > 0 && <div className="v5-fork-bar" role="group" aria-label="Choose a corridor">
         <small>The corridor forks — herd them:</small>
         {forkOptions.map(o => {
@@ -203,7 +242,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     <div className="v5-autopilot" role="group" aria-label="Autopilot">
       <small>Autopilot <HelpButton topic="autopilot" /></small>
       {AUTOPILOT.map(a => <button key={a.id} type="button" aria-pressed={autopilot === a.id} onClick={() => onAutopilot(a.id)}>{a.label}</button>)}
-      <p>{AUTOPILOT.find(a => a.id === autopilot)!.hint}</p>
+      <p>{AUTOPILOT.find(a => a.id === autopilot)!.hint}{redTapeRaid(r) && autopilot !== 'off' ? (level === 1 ? ' Keeps every roll as it comes.' : ' Spends Red Tape when a nudge lands better.') : ''}</p>
     </div>
     <div className="v5-raid-controls">
       <button type="button" className="v4-secondary" onClick={() => { if (window.confirm('Leave this raid? It counts as a loss; the party leaves with its loot (minus one item each), but nothing is stolen.')) act(abandonRaid); }}>Leave</button>
@@ -329,7 +368,13 @@ function PickOverlay({ r, act }: { r: RaidState; act: Act }) {
   </div></div>;
 }
 
-const buildTile = (o?: BuildOption) => (o && o.kind !== 'fortify' ? o.tile : null);
+const buildTile = (o?: BuildOption) => (o && (o.kind === 'add_trap' || o.kind === 'upgrade') ? o.tile : null);
+/** v0.9 WP-02: the paused roll's candidate landings on the board (tile → steps), corridors at a fork included. */
+function nudgeReach(c: CompanyState): Map<number, number> {
+  const out = new Map<number, number>();
+  for (const o of nudgeLandings(c)) { if (o.landing !== null) out.set(o.landing, o.steps); for (const f of o.forks) if (f.landing !== null) out.set(f.landing, o.steps); }
+  return out;
+}
 /** Steps along the board's paths from `from` to `to` (forward only), or null. */
 function stepsTo(links: number[][], from: number, to: number): number | null {
   const seen = new Map<number, number>([[from, 0]]), queue = [from];
@@ -347,6 +392,7 @@ function whereFrom(links: number[][], from: number, tile: number): string {
 /** v0.6.1: plain-language build offer: what it is, where it is, and what it does. */
 export function buildCopy(company: CompanyState, n: number, o: BuildOption, partyAt: number): { title: string; where: string; detail: string } {
   const d = dungeonOf(company, n);
+  if (o.kind === 'paperwork') return { title: 'File paperwork: +2 Red Tape (this raid)', where: 'Front desk', detail: 'Red Tape bends a roll: after the die lands, spend one to move one tile less or more. You can hold 3.' }; // v0.9 WP-02
   if (o.kind === 'fortify') return { title: `Fortify the ${GATE_LABEL[o.gate]} room`, where: 'Boss room', detail: 'Everyone stationed there fights with +25% stats for the rest of this raid.' };
   const where = whereFrom(layoutOf(d).links, partyAt, o.tile);
   if (o.kind === 'add_trap') { const t = trapText(o.trap); return { title: `New trap: ${t.name}`, where: `Empty corridor, ${where}`, detail: `${t.description} Heroes who land on it get hurt, and it earns bones every time it fires.` }; }
@@ -366,7 +412,7 @@ function BuildSheet({ company, r, pick, onPick, onTake }: { company: CompanyStat
     <header><BoardTileIcon id="build" /><div><span className="v6-label">Build site</span><b>The contractors offer one free job</b><small>Tap an option to see it on the floor plan, then sign off.</small></div></header>
     <div className="v61-build-options" role="radiogroup">{options.map((o, i) => { const copy = buildCopy(company, r.dungeon, o, r.pos);
       return <button key={i} type="button" role="radio" aria-checked={pick === i} className={`v61-build-option ${pick === i ? 'on' : ''}`} onClick={() => onPick(i)}>
-        {o.kind === 'add_trap' ? <TrapIcon trap={o.trap} /> : o.kind === 'fortify' ? <BoardTileIcon id={o.gate} /> : <BoardTileIcon id={tiles[o.tile]?.kind ?? 'build'} />}
+        {o.kind === 'paperwork' ? <RedTapeIcon /> : o.kind === 'add_trap' ? <TrapIcon trap={o.trap} /> : o.kind === 'fortify' ? <BoardTileIcon id={o.gate} /> : <BoardTileIcon id={tiles[o.tile]?.kind ?? 'build'} />}
         <span><b>{copy.title}</b><small className="v61-where">{copy.where}</small><small>{copy.detail}</small></span>
       </button>; })}</div>
     <button type="button" className="v4-primary v61-signoff" disabled={!options[pick]} onClick={() => onTake(pick)}>Sign off on this job</button>
@@ -374,18 +420,19 @@ function BuildSheet({ company, r, pick, onPick, onTake }: { company: CompanyStat
 }
 const EFFECT_HINT: Record<string, string> = {
   gold_gain: 'Gain gold', gold_loss: 'Lose gold', party_heal: 'Heroes heal', party_damage: 'Heroes take damage', party_buff: 'Heroes get stronger',
-  monster_heal: 'Monsters heal', trap_upgrade: 'Traps level up', card_draw: 'Draw a card', soul_gain: 'Gain souls', nothing: 'Nothing happens',
+  monster_heal: 'Monsters heal', trap_upgrade: 'Traps level up', card_draw: 'Draw a card', soul_gain: 'Gain souls', nothing: 'Nothing happens', red_tape: 'Gain Red Tape',
 };
 function MemoOverlay({ company, r, act }: { company: CompanyState; r: RaidState; act: Act }) {
   const memo = CONTENT05.memos.find(m => m.id === r.memo) ?? CONTENT05.memos[0]!;
-  const quotes = memoQuotes(company, r, memo.choices); // v0.8 WP-08
+  const choices = memoChoices(r, memo); // v0.9 WP-02: Pizza Party offers Red Tape instead of a hero heal
+  const quotes = memoQuotes(company, r, choices); // v0.8 WP-08
   return <div className="v5-overlay v5-sheet-overlay"><div className="v5-sheet v5-memo">
     <StaffCameo roles={['mailroom', 'courier']} staffKey={`memo:${r.turn}`} fallbackLine="Memo for management. Sign here, please." className="compact" />
     <h3>{memo.title}</h3>
     <p>{memo.text}</p>
     <div className="v5-options">
       {/* v0.8 WP-08: every option in gold or HP; a heal with no target is greyed out */}
-      {memo.choices.map((ch, i) => { const q = quotes[i]!; return <button key={i} type="button" className="v5-option" disabled={!!q.disabled} title={q.disabled} onClick={() => act(c => chooseMemo(c, i), 'card')}>
+      {choices.map((ch, i) => { const q = quotes[i]!; return <button key={i} type="button" className="v5-option" disabled={!!q.disabled} title={q.disabled} onClick={() => act(c => chooseMemo(c, i), 'card')}>
         <b>{ch.label}</b><small className={`v8-memo-quote ${q.tone}`}>{q.disabled ? `${EFFECT_HINT[ch.effect]}: ${q.disabled}` : q.text}</small>
       </button>; })}
     </div>

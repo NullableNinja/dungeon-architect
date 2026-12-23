@@ -220,7 +220,7 @@ function cleanRaid(r: Obj): Obj {
   if (r.stage === 'memo' && !CONTENT05.memos.some(m => m.id === r.memo)) out.memo = CONTENT05.memos[0]!.id;
   if (r.stage === 'fork' && !(isObj(r.fork) && Array.isArray(r.fork.options) && r.fork.options.length && r.fork.options.every(num) && num(r.fork.steps) && num(r.fork.die))) Object.assign(out, { stage: 'roll', fork: null });
   if (r.stage === 'pick' && !(Array.isArray(r.offer) && r.offer.every(str))) out.offer = null;
-  const buildOk = (o: unknown) => isObj(o) && ((o.kind === 'add_trap' && num(o.tile) && oneOf(TRAP_IDS, o.trap)) || (o.kind === 'upgrade' && num(o.tile)) || (o.kind === 'fortify' && oneOf(BOSS_GATES, o.gate)));
+  const buildOk = (o: unknown) => isObj(o) && ((o.kind === 'add_trap' && num(o.tile) && oneOf(TRAP_IDS, o.trap)) || (o.kind === 'upgrade' && num(o.tile)) || (o.kind === 'fortify' && oneOf(BOSS_GATES, o.gate)) || o.kind === 'paperwork' /* v0.9 WP-02 */);
   if (r.stage === 'build' && !(Array.isArray(r.build) && r.build.every(buildOk))) out.build = null;
   return out;
 }

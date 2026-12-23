@@ -25,17 +25,23 @@ import { RARITY_IDS } from './types';
 import { afterFirstSessionRaid } from './firstSession'; // v0.8 WP-03
 import { bestCleared, recordMilestone } from './milestones'; // v0.8 X-07
 // v0.7b divisions
+import { RED_TAPE, gainRedTape, nudgesFor, redTapeOpen, redTapeRaid, redTapeTokens, type Nudge } from './redTape'; // v0.9 WP-02
+import { RED_TAPE_USED } from './unlocks'; // v0.9 WP-02
+import type { MemoText } from './content05'; // v0.9 WP-02
 import { SKIP_TEXT, activeDivision, divisionBattleMods, divisionLanding, divisionParty, divisionRaidFields, heatTick, isDivisionTile, newDivisionDungeon, parcelGems, type BranchId, type SkipTile } from './divisions';
 
 export type RaidStage = 'roll' | 'battle' | 'pick' | 'build' | 'memo' | 'fork';
 export type BattleContext = { kind: 'room'; tile: number } | { kind: 'boss'; gate: BossGate };
-export type BuildOption = { kind: 'add_trap'; tile: number; trap: TrapId } | { kind: 'upgrade'; tile: number } | { kind: 'fortify'; gate: BossGate };
+export type BuildOption = { kind: 'add_trap'; tile: number; trap: TrapId } | { kind: 'upgrade'; tile: number } | { kind: 'fortify'; gate: BossGate }
+  | { kind: 'paperwork' }; // v0.9 WP-02: "File paperwork: +2 Red Tape (this raid)"
 export interface Landing { turn: number; roll: number | null; tile: number; kind: TileId | 'boss' | 'net' | 'fork'; text: string; lap?: boolean; gate?: BossGate; gold?: number;
   /** Tiles walked in this movement segment (for the token animation) and its sequence number. */
   path?: number[]; move?: number;
   // v0.8 events: what this landing actually did, measured from the applied deltas (optional; old saves have none).
   ev?: LandingEvent;
   // end v0.8 events
+  /** v0.9 WP-02: the die as rolled when Red Tape bent it (`roll` is then the steps actually walked). */
+  bent?: number;
 }
 // v0.8 events
 /** Measured outcome of a landing or memo for the board's event cards. Every number comes from the state before/after. */
@@ -51,6 +57,8 @@ export interface LandingEvent {
   memo?: MemoEffect; gold?: number; souls?: number; monsters?: number; monsterHp?: number; traps?: number;
   /** Boss gate step: the alarm pulled them in, the room was empty/unstaffed, or the party fought past it. Room: an ambush. */
   step?: 'alarm' | 'unstaffed' | 'past' | 'ambush' | 'empty';
+  /** v0.9 WP-02: Red Tape tokens gained (memo, build site). */
+  redTape?: number;
 }
 /** HP change across the party between two snapshots (same hero order). */
 export function heroDelta(before: Hero[], after: Hero[]): Pick<LandingEvent, 'heroes' | 'hp' | 'pct' | 'downed' | 'revived'> {
@@ -100,6 +108,8 @@ export interface RaidState {
   // end v0.7b divisions
   // v0.8 WP-01: party-wide Winded stacks (0–3) and the campfire tiles already burnt out this raid. Missing = 0 / none.
   winded?: number; burnt?: number[];
+  /** v0.9 WP-02: Red Tape tokens held (0–3). Missing = this raid has no Red Tape (it opened after the Dungeon 2 clear). */
+  redTape?: number;
 }
 export interface RaidOutcome {
   dungeon: number; raidNo: number; won: boolean; abandoned: boolean; partyName: string; line: string;
@@ -154,6 +164,7 @@ export function startRaid(c: CompanyState, n: number): CompanyState {
     monsterHp: {}, fought: [], revivesLeft: 0, pot, sack: 0, buffs: { attack: 0, defence: 0, speed: 0, luck: 0 }, fortify: {},
     log: [{ turn: 0, roll: null, tile: 0, kind: 'start', text: info.intro }], paid: 0,
     ...divisionRaidFields(division, n, replay), // v0.7b divisions
+    ...(redTapeOpen(c) ? { redTape: RED_TAPE.start } : {}), // v0.9 WP-02
   };
   return { ...c, raid, lastOutcome: null, counters: { ...c.counters, raids: c.counters.raids + 1 } };
 }
@@ -169,6 +180,18 @@ export function reachable(r: RaidState, size: number): number[] {
 }
 /** The die result for the next roll (deterministic: reloading never re-rolls). */
 export const nextDie = (r: RaidState) => 1 + Math.floor(createRng(r.seed, `v05-roll:${r.turn + 1}`).nextFloat() * 6);
+/** v0.9 WP-02: the die the next roll moves by, or null when it moves nobody (a boss alarm, a net, a skipped turn). */
+export function pendingDie(c: CompanyState): number | null {
+  const r = c.raid;
+  if (!r || r.stage !== 'roll' || r.netted || r.skipTurn) return null;
+  if (gateAt(dungeonOf(c, r.dungeon), r.gatesDone, r.turn + 1)) return null;
+  return nextDie(r);
+}
+/** v0.9 WP-02: the nudges Red Tape offers on the next roll ([] = the roll never pauses: no token, or no die). */
+export function nudgeChoices(c: CompanyState): Nudge[] {
+  const die = pendingDie(c);
+  return die !== null && c.raid && redTapeTokens(c.raid) > 0 ? nudgesFor(die) : [];
+}
 
 // ---------- battles ----------
 export function heroCombatants(r: RaidState): Combatant[] { // v0.8 WP-01: exported for the Winded tests
@@ -261,8 +284,10 @@ export const windedText = (stacks: number) => (stacks > 0 ? ` Winded ×${stacks}
 // end v0.8 WP-01
 
 // ---------- rolling and landing ----------
-export function rollDie(c: CompanyState): CompanyState {
+/** Roll the die. v0.9 WP-02: `nudge` −1/+1 spends one Red Tape token to walk one tile less/more than rolled. */
+export function rollDie(c: CompanyState, nudge: Nudge = 0): CompanyState {
   const r0 = requireRaid(c, 'roll');
+  if (nudge !== 0 && !nudgeChoices(c).includes(nudge)) fail('Red Tape cannot bend this roll.');
   const d = dungeonOf(c, r0.dungeon);
   const turn = r0.turn + 1;
   let r: RaidState = heatTick({ ...r0, turn }); // v0.7b divisions: the kitchen heats up every turn
@@ -277,11 +302,16 @@ export function rollDie(c: CompanyState): CompanyState {
   if (r.netted) return { ...c, raid: pushLog({ ...r, netted: false }, { turn, roll: null, tile: r.pos, kind: 'net', text: 'The party is still untangling itself from the net.' }) };
   if (r.skipTurn) return { ...c, raid: pushLog({ ...r, skipTurn: null }, { turn, roll: null, tile: r.pos, kind: r.skipTurn, text: SKIP_TEXT[r.skipTurn] }) }; // v0.7b divisions
   const die = nextDie(r0);
-  return move(c, r, die, die);
+  if (nudge === 0) return move(c, r, die, die);
+  // v0.9 WP-02: one token, one tile either way; the die (and every later rng draw) is unchanged.
+  const steps = die + nudge;
+  const seen = Array.isArray(c.seen) ? c.seen : [];
+  const spent: CompanyState = seen.includes(RED_TAPE_USED) ? c : { ...c, seen: [...seen, RED_TAPE_USED] };
+  return move(spent, { ...r, redTape: redTapeTokens(r) - 1 }, steps, steps, undefined, { die, note: `Red Tape: the ${die} becomes a ${steps}. ` });
 }
 
 /** Walk the party along the floor plan; at a fork the move pauses for the dungeon to choose (stage 'fork'). */
-function move(c: CompanyState, r0: RaidState, die: number, steps: number, choice?: number): CompanyState {
+function move(c: CompanyState, r0: RaidState, die: number, steps: number, choice?: number, bent?: { die: number; note: string }): CompanyState {
   const d = dungeonOf(c, r0.dungeon);
   const result = walk(layoutOf(d), r0.pos, steps, choice);
   let r: RaidState = { ...r0, moves: (r0.moves ?? 0) + 1 };
@@ -298,9 +328,9 @@ function move(c: CompanyState, r0: RaidState, die: number, steps: number, choice
   r = { ...r, pos: result.path.at(-1) ?? r.pos };
   if (result.stop) {
     return { ...company, raid: pushLog({ ...r, stage: 'fork', fork: { ...result.stop, die } },
-      { turn: r.turn, roll: die, tile: r.pos, kind: 'fork', text: `${lapText}The corridor forks. Which way do you herd them?`, path: result.path, move: r.moves, lap: !!lapText, gold: lapGold || undefined }) };
+      { turn: r.turn, roll: die, tile: r.pos, kind: 'fork', text: `${bent?.note ?? ''}${lapText}The corridor forks. Which way do you herd them?`, path: result.path, move: r.moves, lap: !!lapText, gold: lapGold || undefined, ...(bent ? { bent: bent.die } : {}) }) };
   }
-  return land(company, { ...r, fork: null }, die, lapText, lapGold, result.path);
+  return land(company, { ...r, fork: null }, die, lapText, lapGold, result.path, bent);
 }
 
 /** At a fork, send the party down `option` (one of raid.fork.options) and finish the move. */
@@ -311,11 +341,11 @@ export function choosePath(c: CompanyState, option: number): CompanyState {
   return move(c, { ...r, stage: 'roll', fork: null }, fork!.die, fork!.steps, option);
 }
 
-function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapGold: number, path: number[] = []): CompanyState {
+function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapGold: number, path: number[] = [], bent?: { die: number; note: string }): CompanyState {
   const d = dungeonOf(c, r0.dungeon);
   const tile = d.tiles[r0.pos]!;
   const rng = createRng(r0.seed, `v05-land:${r0.turn}`);
-  const entry = (text: string, extra: Partial<Landing> = {}): Landing => ({ turn: r0.turn, roll: die, tile: r0.pos, kind: tile.kind, text: lapText + text, lap: !!lapText, gold: lapGold || undefined, path, move: r0.moves, ...extra });
+  const entry = (text: string, extra: Partial<Landing> = {}): Landing => ({ turn: r0.turn, roll: die, tile: r0.pos, kind: tile.kind, text: (bent?.note ?? '') + lapText + text, lap: !!lapText, gold: lapGold || undefined, path, move: r0.moves, ...(bent ? { bent: bent.die } : {}), ...extra }); // v0.9 WP-02: bent
   let r = r0;
   if (isDivisionTile(tile.kind)) { const landed = divisionLanding(r, tile.kind); return { ...c, raid: pushLog(landed.raid, entry(landed.text)) }; } // v0.7b divisions
   switch (tile.kind) {
@@ -445,13 +475,15 @@ export function buildOptions(d: DungeonState, r: RaidState, max = 3): BuildOptio
     const spare = corridors.filter(t => !options.some(o => o.kind === 'add_trap' && o.tile === t));
     if (spare.length) options.push({ kind: 'add_trap', tile: pickFrom(rng, spare), trap: pickFrom(rng, TRAP_IDS) });
   }
-  return options.slice(0, max);
+  // v0.9 WP-02: paperwork is an extra option (no rng draw), offered only while it would add a token under the cap.
+  return [...options.slice(0, max), ...(redTapeRaid(r) && redTapeTokens(r) < RED_TAPE.max ? [{ kind: 'paperwork' } as const] : [])];
 }
 export function chooseBuild(c: CompanyState, index: number): CompanyState {
   const r = requireRaid(c, 'build');
   const option = r.build?.[index] ?? fail('No such build option.');
   const d = dungeonOf(c, r.dungeon);
   const done: RaidState = { ...r, stage: 'roll', build: null };
+  if (option!.kind === 'paperwork') { const filed = gainRedTape(done, RED_TAPE.paperwork); return { ...c, raid: pushLog(filed, { turn: r.turn, roll: null, tile: r.pos, kind: 'build', text: `Paperwork filed: +${redTapeTokens(filed) - redTapeTokens(r)} Red Tape.`, ev: { redTape: redTapeTokens(filed) - redTapeTokens(r) } }) }; } // v0.9 WP-02
   if (option!.kind === 'fortify') return { ...c, raid: { ...done, fortify: { ...r.fortify, [option!.gate]: (r.fortify[option!.gate] ?? 0) + RAID.fortifyPct } } };
   const tiles = d.tiles.map((t, i) => {
     if (i !== option!.tile) return t;
@@ -465,7 +497,7 @@ export function chooseBuild(c: CompanyState, index: number): CompanyState {
 export function chooseMemo(c: CompanyState, choice: number): CompanyState {
   const r = requireRaid(c, 'memo');
   const memo = CONTENT05.memos.find(m => m.id === r.memo) ?? CONTENT05.memos[0]!;
-  const pick = memo.choices[choice] ?? fail('No such choice.');
+  const pick = memoChoices(r, memo)[choice] ?? fail('No such choice.'); // v0.9 WP-02
   const value = pick!.value;
   let next: RaidState = { ...r, stage: 'roll', memo: null };
   let company = c;
@@ -491,6 +523,7 @@ export function chooseMemo(c: CompanyState, choice: number): CompanyState {
     }
     case 'card_draw': next = { ...next, stage: 'pick', offer: drawOffer({ ...next, turn: next.turn + 1000 }) }; break;
     case 'soul_gain': company = { ...company, souls: company.souls + value }; break;
+    case 'red_tape': next = gainRedTape(next, value); break; // v0.9 WP-02
     default: break;
   }
   // v0.8 events: the memo's measured outcome (gold, souls, hero HP, monster HP, trap levels) for the event card.
@@ -498,9 +531,22 @@ export function chooseMemo(c: CompanyState, choice: number): CompanyState {
   const trapLevels = (x: CompanyState) => dungeonOf(x, r.dungeon).tiles.reduce((t, tile) => t + (tile.kind === 'trap' ? tile.level : 0), 0);
   const ev: LandingEvent = { memo: pick!.effect, ...heroDelta(r.heroes, next.heroes), gold: company.gold - c.gold, souls: company.souls - c.souls,
     monsters: healed.length, monsterHp: healed.reduce((t, [uid, hp]) => t + hp - (r.monsterHp[uid] ?? hp), 0), traps: trapLevels(company) - trapLevels(c),
-    ...(pick!.effect === 'party_buff' ? { stat: 'attack' as const, buff: next.buffs.attack - r.buffs.attack } : {}) };
+    ...(pick!.effect === 'party_buff' ? { stat: 'attack' as const, buff: next.buffs.attack - r.buffs.attack } : {}),
+    ...(pick!.effect === 'red_tape' ? { redTape: redTapeTokens(next) - redTapeTokens(r) } : {}) }; // v0.9 WP-02
   // end v0.8 events
   return { ...company, raid: pushLog(next, { turn: r.turn, roll: null, tile: r.pos, kind: 'memo', text: `${memo.title}: ${pick!.label}.`, ev }) };
+}
+
+/**
+ * v0.9 WP-02: the choices a memo offers in this raid. With Red Tape, the pizza memo's "Share with heroes" (a hero heal)
+ * becomes "+1 Red Tape". The shipped memo set renamed the pizza memo to Hero Concession Stand ("Authorize snacks"), so
+ * both ids carry it. Raids without Red Tape keep every memo as written.
+ */
+export const PIZZA_RED_TAPE = { label: 'Expense it in triplicate', effect: 'red_tape', value: RED_TAPE.memo } as const;
+export const RED_TAPE_MEMOS: readonly string[] = ['pizza_party', 'hero_concession'];
+export function memoChoices(r: RaidState, memo: MemoText): MemoText['choices'] {
+  if (!redTapeRaid(r) || !RED_TAPE_MEMOS.includes(memo.id)) return memo.choices;
+  return memo.choices.map(ch => (ch.effect === 'party_heal' ? { ...PIZZA_RED_TAPE } : ch));
 }
 
 // ---------- the end ----------
