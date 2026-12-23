@@ -11,7 +11,7 @@
  * - A new build installs alongside and WAITS. The page shows "A new version is ready · Reload"; only that tap sends
  *   SKIP_WAITING. Nothing here reloads a page by itself.
  */
-/* global self, caches, fetch, URL, Request, Response, setTimeout */
+/* global self, caches, fetch, URL, Request, Response, setTimeout, crypto */
 const MANIFEST = self.__DA_PRECACHE__ /* replaced at build time */;
 const SHELL = `da-shell-${MANIFEST.version}`;
 const ART = 'da-art-v1';
@@ -21,10 +21,41 @@ const SHELL_URLS = new Set(MANIFEST.shell.map(abs));
 const ART_URLS = new Set(MANIFEST.art.map(abs));
 const INDEX = abs('index.html');
 
+/** v1.0 QA V1-01: the page's SHA-256 for this build (its name carries no hash; every chunk name is hashed already). */
+const PAGES = new Map(Object.entries(MANIFEST.pages || {}).map(([path, digest]) => [abs(path), digest]));
+
 self.addEventListener('install', event => {
-  // `cache: 'reload'` skips the HTTP cache, so a precache never stores a file the CDN still had from the last build.
-  event.waitUntil(caches.open(SHELL).then(cache => cache.addAll([...SHELL_URLS].map(url => new Request(url, { cache: 'reload' })))));
+  // `cache: 'reload'` skips the browser's HTTP cache. The page is fetched and checked on its own (freshPage).
+  event.waitUntil((async () => {
+    const cache = await caches.open(SHELL);
+    try {
+      await cache.addAll([...SHELL_URLS].filter(url => !PAGES.has(url)).map(url => new Request(url, { cache: 'reload' })));
+      for (const [url, digest] of PAGES) await cache.put(url, await freshPage(url, digest));
+    } catch (e) {
+      await caches.delete(SHELL); // a failed install leaves no half-filled cache behind
+      throw e;
+    }
+  })());
 });
+
+async function sha256(res) {
+  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', await res.arrayBuffer()));
+  return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+}
+/**
+ * This build's page, never the last one's. Right after a deploy a CDN can still serve the old index.html for minutes
+ * (GitHub Pages: max-age=600) while sw.js is already new. Precaching that page with the new chunks would boot a page
+ * whose main chunk no longer exists, on every open, until the next deploy. The URL with this build's version in the
+ * query string misses the CDN's copy; if even that is not this build's page, the install fails, the old worker keeps
+ * serving its own consistent build, and the browser tries the update again later.
+ */
+async function freshPage(url, digest) {
+  for (const candidate of [url, `${url}?v=${MANIFEST.version}`]) {
+    const res = await fetch(new Request(candidate, { cache: 'reload' }));
+    if (res.ok && (await sha256(res.clone())) === digest) return res;
+  }
+  throw new Error(`${url}: the server still sends another build's page; the update will be retried`);
+}
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
