@@ -205,7 +205,7 @@ describe('R-075 / R-046 Handbook pages and the glossary', () => {
     const fresh = newCompany('v10-hb', 0);
     expect(pageLock(fresh, 'raids')).toBeNull();
     expect(pageLock(fresh, 'red_tape')).toBe('Opens after Dungeon 2');
-    expect(pageLock(fresh, 'divisions')).toBe('Opens after your first buyout');
+    expect(pageLock(fresh, 'divisions')).toBe('Opens after Dungeon 10') // v0.10 balance R-011: Divisions at the D10 clear;
     expect(pageLock(fixture('8h'), 'remodel')).toBeNull();
     for (const id of Object.keys(PAGE_FEATURE)) expect(PAGE_IDS as readonly string[]).toContain(id);
     const host = document.createElement('div'); document.body.appendChild(host);
@@ -214,7 +214,7 @@ describe('R-075 / R-046 Handbook pages and the glossary', () => {
     const row = (id: string) => document.querySelector(`[data-page="${id}"]`);
     expect(row('remodel')?.getAttribute('data-locked')).toBe('true');
     expect(row('remodel')?.querySelector('button')?.getAttribute('aria-disabled')).toBe('true');
-    expect(row('remodel')?.textContent).toContain('Opens after Dungeon 4');
+    expect(row('remodel')?.textContent).toContain('Opens after 4 wins in Dungeon 5'); // v0.10 balance R-011: Remodel at 4 wins in D5
     expect(row('raids')?.hasAttribute('data-locked')).toBe(false);
     reactAct(() => { (row('remodel')!.querySelector('button') as HTMLButtonElement).click(); });
     expect(document.querySelector('.v6h-page')).toBeNull(); // a locked page does not open

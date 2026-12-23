@@ -151,7 +151,7 @@ describe('the information architecture', () => {
     for (const id of ['dungeons', 'crew', 'hire', 'gear', 'forge', 'treasury', 'company', 'briefing', 'strategy_board', 'directors', 'case_files', 'buyout', 'handbook', 'everything', 'settings'])
       expect(rows.some(r => r.id === id), id).toBe(true);
     expect(rows.find(r => r.id === 'forge')!.locked).toBe('Opens after Dungeon 1');
-    expect(rows.find(r => r.id === 'case_files')!.locked).toBe('Opens after your first buyout');
+    expect(rows.find(r => r.id === 'case_files')!.locked).toBe('Opens after Dungeon 2') // v0.10 balance R-011: Case Files at the D2 clear;
     expect(rows.find(r => r.id === 'briefing')!.locked).toBe('Opens after 10 raids');
     expect(rows.find(r => r.id === 'hire')!.free).toBe('Free hire'); // the first hire is free
     const all = hqGroups(setShowAllFeatures(c, true), 0, TODAY).flatMap(g => g.rows);

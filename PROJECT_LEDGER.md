@@ -2556,3 +2556,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - Not met: crew ×2 ≥ 15 at D8 (ceiling), stance spread ±5 (now about ±3), D5 swap gain +10–15 (now 0), no gap over 75 min (longest 176 → 141 min). Next knobs are in doc 44 §3.4.
   - [Work log](worklogs/claude/20261224-claude-v10-balance-001.md).
 - Next: lead review (doc 44 §3.2 curve call, §3.4 shortfalls); merge with W1/W3/W4; Tommy's playtest of the new curve.
+
+<!-- change: 20261224-claude-v1-bal-int-001 -->
+### 20261224-claude-v1-bal-int-001 — balance pass on top of the v1.0 integration (branch v1-bal)
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v1.0 push W2, branch v1-bal (v1-int + balance, kept apart so v0.10 can ship without it).
+- Merged the balance pass (a0c7bd2). Conflicts kept both sides: guidance's glossary Term and why-not reasons with balance's synergy %, fatigue line and fire-code checks; doc 43 W2 rows from both.
+- Three guidance/navigation expectations were written against the old rollout; the new rollout (doc 44, R-011) says Divisions open after Dungeon 10, Case Files after Dungeon 2 and Remodel after 4 wins in Dungeon 5. The labels come from unlocks.ts, so only the expectations changed.
+- Evidence: [work log](worklogs/claude/20261224-claude-v1-bal-int-001.md).
