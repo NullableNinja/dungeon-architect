@@ -2154,6 +2154,212 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: tsc clean; vitest 1268 passed / 17 skipped (new tests/v091-polish.test.tsx 7); build OK; phone smoke 40/40. [Work log](worklogs/claude/20261224-claude-v091-001.md).
 - Next: push and publish v0.9.1 when Tommy's release call says so.
 
+<!-- change: 20261224-claude-v091-live-001 -->
+### 20261224-claude-v091-live-001 — v0.9.1 verified live
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V09.1 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 6c9d3d9 (bundle index-CNfNhTqN.js) about 50 s after the push. Live phone smoke 40/40, zero browser errors.
+
+<!-- change: 20261224-claude-audit-vera-001 -->
+### 20261224-claude-audit-vera-001 — audit: exploits, economy and security (Vera persona), v0.9.1 + batch 4 art, with v0.10 notes
+- Date: 2026-12-23 (America/Chicago); actor: Claude sub-agent ("Vera", security and economy-exploit auditor); task: overnight game audit (Tommy); worktree branch on claude/focused-ptolemy-0g8hln. Audited at c3e712e, rebased onto 66c66ea and re-verified. Docs and skipped probes only; no gameplay code changed. Not pushed.
+- Report: [docs/audits/2026-12-24-vera-exploits-security.md](docs/audits/2026-12-24-vera-exploits-security.md). 11 findings: Critical 0, High 1, Medium 4, Low 6.
+  - The doc 34 / v0.8 fixes still hold (31/31).
+  - Top findings: VERA-01 build-site wall (Dungeon 6 supervisor gold ×3.24, rooms Lv 17 → 32–48 for 1,536 net gold); VERA-02 the Remodel tray undercuts the escalating trap price 13–19×; VERA-03 "Show all features" changes engine rules (Red Tape and Remodel from raid 1; Dungeon 5 in 5.91 h against 6.40 h); VERA-04 two tabs, the last writer wins (rollback and save-scum; v0.10 stance peek 2/20 → 6/20); VERA-05 supervisor income paid at the Collect's board.
+- Evidence:
+  - `VERA_PROBES=1 npx vitest run tests/audit-probes`: 15/15 (skipped by default); `EXPLOIT_PROBES=1` doc 34 probes and v0.8 regressions: 31/31; tsc clean; build OK.
+  - `npm audit` (prod and full): 0 vulnerabilities; secrets scan of tracked files and history: none.
+  - Playwright 390×844: two-tab rollback, quota loss and a `<meta>` CSP with 0 violations. [Work log](worklogs/claude/20261224-claude-audit-vera-001.md).
+- Next: Tommy approves fixes by ID (each changes gameplay or rules); suggested order VERA-01, 02, 03, 04, 05.
+
+<!-- change: 20261224-claude-audit-marcus-001 -->
+### 20261224-claude-audit-marcus-001 — audit: systems design review (Marcus persona), v0.9.1, with v0.10 notes
+- Date: 2026-12-23 (America/Chicago); actor: Claude sub-agent ("Marcus", principal systems designer); task: overnight game audit (Tommy); worktree branch on claude/focused-ptolemy-0g8hln at b60d5a2. Docs, a skipped simulator study and skipped probes only; no gameplay code changed. Not pushed.
+- Report: [docs/audits/2026-12-24-marcus-systems.md](docs/audits/2026-12-24-marcus-systems.md). It covers the system map, the compatibility matrix, policy pacing over 40 h, the progression timeline, decision quality and a ranked top 10. 18 findings: High 6, Medium 8, Low 4.
+  - MARCUS-01: traps deal % of max HP, so from ~D8 the crew doesn't matter. At D8, crew stats ×2: 95.8% → 95.8%; a level-1 crew with no gear: 95.8%; traps at Lv 1: 0%.
+  - MARCUS-02: gold find sums every posted monster's gear with no cap (+2,120% at 20 h). Gold per hour 11k → 3.1 × 10¹³.
+  - MARCUS-03: no late wall; clears per hour 0.8 → 2.0, D57 at 40 h, win rate 54% → 93%.
+  - MARCUS-15: Remodel's Chain Reaction dominates. Free swaps take D5 from 50% to 95.8%; a designing player is at D196 at 40 h and wins 100% from 8 h.
+  - MARCUS-04: hero HP is Infinity at D97 and the raid is won in one roll. The designing player gets there at ~27 h, an idle player at ~47–50 h.
+  - MARCUS-05: every buyout plan ends shallower at 40 h than never selling; re-clears have no raid discount.
+- Evidence:
+  - `MARCUS_STUDY=1 npx vitest run --config tools/sim/vitest.config.ts tools/sim/marcus.sim.ts`: 13 policies × 4 seeds × 40 h (rollout: 6 seeds × 20 h), skipped by default.
+  - `MARCUS_PROBES=1 npx vitest run tests/audit-probes/marcus-probes.test.ts`: 10 probes, skipped by default.
+  - `npx tsc --noEmit` (root and tools/sim) clean. [Work log](worklogs/claude/20261224-claude-audit-marcus-001.md).
+- Next: Tommy approves fixes by ID (each changes gameplay or rules); suggested order MARCUS-04 (safety, can ship alone), then MARCUS-01, -15 and -02 simulated together, then -05, -06/-10.
+
+<!-- change: 20261224-claude-audit-priya-001 -->
+### 20261224-claude-audit-priya-001 — audit: retention, juice and the "X factor" (Priya persona), v0.9.1, with v0.10 notes
+- Date: 2026-12-23 (America/Chicago); actor: Claude sub-agent ("Priya", live-ops and retention designer); task: overnight game audit (Tommy); worktree branch on claude/focused-ptolemy-0g8hln at 00f1bfb. Design only: no gameplay code changed. Not pushed.
+- Report: [docs/audits/2026-12-24-priya-retention.md](docs/audits/2026-12-24-priya-retention.md). It covers a reference-game gap table (Monopoly GO, Capybara Go, Royal Match, Coin Master, Archero/Survivor.io, AFK Arena, Cookie Clicker), a juice audit, the session-loop map, collection, social, ethics and a ranked X factor plan. 26 findings: High 8, Medium 13, Low 5; 14 are presentation only.
+  - PRIYA-01: the dungeon clear is one paragraph on the statement; proposes a Grand Opening ceremony.
+  - PRIYA-02/-03: the roll has no anticipation or dice sound. The `win` and `lose` stingers are never played, and the reward reveal, memo and landings are silent.
+  - PRIYA-04/-05: Case Files (231 cards) is hidden behind the buyout and filing is silent. 336 monster looks have no collection screen.
+  - PRIYA-06/-07: no natural stopping point; the 8 h cap copy and the breakable 7-day streak are loss-aversion pulls. Proposes a Clock-out shift report, a 12 h cap with a taper and a punch card.
+  - PRIYA-08: Board Meeting envelopes, an appointment with a choice twice a day.
+- Evidence: Playwright 390×844 (isMobile, hasTouch) on `vite preview`. Sessions: a fresh company by hand, about 10 min of Auto-continue at 4× with a save-state watcher (a 24-tile raid takes ~75 s), golden saves 8h/20h/state-buyout, and v0.10 (`v10-int` a0487f7) at 3h/8h. 148 screenshots in the session scratchpad. [Work log](worklogs/claude/20261224-claude-audit-priya-001.md).
+- Next: Tommy approves by ID. Suggested order: presentation-only pass (PRIYA-03, -02, -23, -12, -13, -19, -26, -16), then -01/-04/-05/-14/-06/-22, then the rule changes (-07, -10, -08, -24, -20) after the MARCUS-01/-02/-15 balance pass.
+
+<!-- change: 20261224-claude-audit-rex-001 -->
+### 20261224-claude-audit-rex-001 — Rex QA stress test of v0.9.0 (docs/audits/2026-12-24-rex-qa.md)
+- Date: 2026-12-23 UTC (overnight audit batch, dated 2026-12-24). Actor: Claude as "Rex", the QA lead persona. Base `cd49e44` (v0.9.0 live). Probes and docs only; no gameplay code changed. Not pushed.
+- Findings: 16 (Blocker 0, Critical 2, Major 5, Minor 9), ranked by severity × likelihood. Top items:
+  - REX-01: a second tab silently overwrites the save (also a save-scum checkpoint).
+  - REX-02: Auto-continue stalls after Relocate team.
+  - REX-03: after a clock correction, supervisors and the briefing stay frozen until real time catches up.
+  - REX-04: the late-game Gear tab freezes 4.4 s (18.7 s at 4× CPU) with 1,681 items.
+  - REX-05: under reduced motion, level-up toasts never leave.
+  - REX-10: a huge `itemDust` in a save hangs every Collect.
+- Solid:
+  - 1,926 randomly interleaved raids (66 k steps) with 0 internal errors, 0 invariant breaks and 0 stuck raids.
+  - 6,498 mutated saves with 0 crashes (the only hang is REX-10).
+  - 10 buyout loops stay finite and round-trip.
+  - All 19 golden saves reload cleanly at random moments at both viewports.
+  - A 207-raid browser farm and 45-minute sessions showed no timer or DOM growth and 0 page errors.
+- Evidence:
+  - `npm test`: 89 files / 1,261 passed (27 skipped, of which 10 are the new probes).
+  - `tsc` clean; build OK.
+  - Probes in `tests/audit-probes/` (run with `REX_PROBES=1`; Playwright scripts in `rex-pw/`). [Work log](worklogs/claude/20261224-claude-audit-rex-001.md).
+- Next:
+  - Lead developer: REX-01, 02, 05 and 10 for v0.9.x.
+  - Tommy: the REX-03 briefing re-roll (X-12 follow-up) and REX-04's hard inventory cap.
+  - Codex: repeat `rex-pw/auto.cjs` and `heavy2.cjs` on a physical low-end Android phone.
+
+<!-- change: 20261224-claude-audit-jun-001 -->
+### 20261224-claude-audit-jun-001 — audit: guidance, IA, clarity and accessibility (Jun persona), v0.9.1
+- **Date:** 2026-12-23 (America/Chicago).
+- **Actor and task:** Claude sub-agent ("Jun", senior UX designer and accessibility specialist); overnight game audit (Tommy: tips and guidance, "click here" prompts, several perspectives).
+- **Base:** worktree branch on claude/focused-ptolemy-0g8hln at b050baa, fast-forwarded to 5a0151d (the Rex audit) before committing.
+- **Scope:** docs only; no app code changed. Not pushed.
+- **Report:** [docs/audits/2026-12-24-jun-ux-a11y.md](docs/audits/2026-12-24-jun-ux-a11y.md). It contains:
+  - a 28-row confusion map;
+  - a critique of the coach, explainers, memos, Handbook and goals;
+  - a guidance-system design: a Spotlight tap-here pointer with micro-tours for 25 moments and departments, a "What should I do next?" helper, 24 mock tips and "why can't I?" copy;
+  - IA, clarity, accessibility and responsive findings with measurements, and a ranked top 10.
+- **Findings:** 30. High 6, Medium 17, Low 7; 28 presentation only. The High ones:
+  - **JUN-01:** "Show me" on a department memo switches tabs with no pointer, and one tap files every department on the memo.
+  - **JUN-02:** Red Tape, Remodel, Temp Agency, room levels, build sites, memos, Exit Interview vouchers and Divisions have no Handbook page, explainer or glossary entry.
+  - **JUN-03:** two explainers contradict the rollout: "Rank 3 opens the Forge" (open since D1), and Fine-Tuning "on the Strategy Board" at rank 2 (the Board opens at D3).
+  - **JUN-10:** the Now goal points at a 268 g trap upgrade while 9 monsters are idle and 69 desks are empty; proposes a next-step helper.
+  - **JUN-21:** `aria-modal` drawers don't take, trap or return focus; the Incident Report leaves focus on BODY.
+  - **JUN-22:** wallet buttons are named "410"; to-do dots are silent; 8 name/label mismatches on Home; 200 Gear buttons have `role="listitem"`.
+- **Evidence:**
+  - Playwright Chromium at 390×844, 360×640, 768×1024, 1280×800, 844×390 and 200% text;
+  - a fresh company, the raid fixtures and golden saves 0.5h–20h, state-buyout and state-item-audit;
+  - axe-core from /tmp only (30+ runs), plus in-page text-size, target and name metrics;
+  - pixel and token contrast, a CVD simulation of the legend, and keyboard focus probes;
+  - about 190 screenshots in the session scratchpad.
+  - [Work log](worklogs/claude/20261224-claude-audit-jun-001.md).
+- **Next:** the lead takes presentation fixes by ID, in the suggested order: the S pass, then the Spotlight and helper, then the accessibility pass, then layout. Tommy decides JUN-14 (Temp Agency visibility) and JUN-03's explainer remap. Handbook copy (JUN-02, JUN-07) goes to the narrative owner.
+<!-- change: 20261224-claude-audit-dana-001 -->
+### 20261224-claude-audit-dana-001 — audit: fresh-player first impressions (Dana persona), v0.9.1
+- Date: 2026-12-23 UTC (overnight audit batch, dated 2026-12-24). Actor: Claude sub-agent ("Dana", mobile gamer and first-impression critic). Task: overnight game audit (Tommy). Worktree branch on claude/focused-ptolemy-0g8hln at 5a0151d. Docs only; no app code changed. Not pushed.
+- Report: [docs/audits/2026-12-24-dana-fresh-player.md](docs/audits/2026-12-24-dana-fresh-player.md). It covers a timestamped diary of about 63 min of fresh play plus the 3h/8h/20h/buyout samples, a fun-curve table, tone notes with quotes, delight and missed-delight lists, friction, the verdict (★★★½), and the pitch (store blurb and 3-shot storyboard). 20 findings: High 6, Medium 10, Low 4; Top 10 ranked.
+  - DANA-01: a fresh company opens on the HQ dashboard with no premise. The orientation is offered to old saves but not to new players.
+  - DANA-02/-03: autopilot trains passivity, then the D2 wall (three losses at about 40 min) only breaks by hand-herding, and the statement never credits the player's calls.
+  - DANA-04/-05: the narration strip clips the punchline, and flavour lines repeat verbatim (trap hits, Facilities Security, the courier, win quotes).
+  - DANA-06: champions get no intro. At 20h the threat read says RISKY and the champion dies on turn 3.
+- Evidence: Playwright 390×844 (isMobile, hasTouch) on `vite preview --port 4224`, one tap per decision, 104 screenshots in the session scratchpad. Fun scores are a persona read through automation, not a declaration of fun. [Work log](worklogs/claude/20261224-claude-audit-dana-001.md).
+- Next: Tommy approves by ID. Copy and presentation first (DANA-04, -05, -08, -09, -14, -19, -01), then -03, -13, -07, -15, then the rule and pacing calls (-02, -06, -11, -16) alongside the PRIYA and MARCUS passes.
+
+<!-- change: 20261224-claude-audit-roadmap-001 -->
+### 20261224-claude-audit-roadmap-001 — docs: audit roadmap, six reviews merged into one ranked plan (docs/41)
+- Date: 2026-12-23 UTC (overnight audit batch, dated 2026-12-24). Actor: Claude sub-agent (senior producer). Task: compile the overnight audit panel and rank it (Tommy). Worktree branch on claude/focused-ptolemy-0g8hln at 5110bae. Docs only; no app code changed. Not pushed.
+- Report: [docs/41_AUDIT_ROADMAP.md](docs/41_AUDIT_ROADMAP.md). It merges the 121 numbered findings and 6 unnumbered notes from Rex, Vera, Marcus, Priya, Jun and Dana into 102 master items (R-001 to R-102), each scored (impact × reach) ÷ effort. It contains:
+  - overrides for data loss, overflow, hangs, the balance keystone, the first-session peak and the accessibility blockers;
+  - a table of where the auditors disagree, with recommendations;
+  - the items grouped by category;
+  - a release plan: v0.9.2 fixes, v0.10 battle controls with one balance pass, v0.10.1 juice, v0.10.2 clarity and accessibility, v0.11 guidance and albums, v0.12+ features;
+  - 15 decisions for Tommy, a five-point "X factor" synthesis, and a full traceability appendix.
+- Top items:
+  - R-001: the two-tab overwrite and save-scum;
+  - R-002: the D97 overflow;
+  - R-003: the `itemDust` hang;
+  - R-004: save repair and quota;
+  - R-005: the Gear-tab freeze;
+  - R-006: board fatigue;
+  - R-007: the first-session peak;
+  - R-008: the Grand Opening and sound pass;
+  - R-009: roll anticipation;
+  - R-010: the gold-find cap.
+- Evidence:
+  - The traceability and score arithmetic were checked by script: 0 missing IDs, 0 score mismatches.
+  - New measurement: a scratch merge of `v10-int` (a0487f7) onto 5110bae fails 1 test. `tests/v05-economy.test.ts` "monster #20" came in at 3.41 h against a guard of ≤ 3.05 h. The same test passes on 5110bae alone. 1,295 other tests passed; the jsdom-dependent file was excluded for an environment gap.
+  - [Work log](worklogs/claude/20261224-claude-audit-roadmap-001.md).
+- Next:
+  - Tommy: decisions 1–3 first (the exploit pack, the overflow clamp, the balance keystone).
+  - Lead developer: the v0.9.2 "must" list. v0.10 then starts with T-1, resolving the monster #20 guard with evidence.
+
+<!-- change: 20261224-claude-theme-hd-001 -->
+### 20261224-claude-theme-hd-001 — docs: keep the high-resolution theme case-study images with doc 37
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Moved the five DSF 2 comparison images sent to Tommy during the theme case study (scrapbook direction, the A/B/C comparison, the recommended blend, the infernal pass and the infernal desk) from the repo root into docs/theme-case-study/hd/.
+- Evidence: Docs only. [Work log](worklogs/claude/20261224-claude-theme-hd-001.md).
+- Next: None.
+
+<!-- change: 20261224-claude-v092-b-001 -->
+### 20261224-claude-v092-b-001 — v0.9.2 Team B: gameplay and UI fixes from the audit roadmap (docs/41 §4)
+- Date: 2026-12-23 UTC (v0.9.2 batch, dated 2026-12-24). Actor: Claude sub-agent (Team B). Worktree branch on claude/focused-ptolemy-0g8hln at 0005c62. One commit, not pushed, version not bumped. Team A owns saves, persistence and index.html; none touched here.
+- Must: R-005 Gear/Crew first 60 + Show more (and three hot paths behind them); R-021 Auto-continue re-arms after Relocate team; R-022 sticky pause banner; R-023 explainers wait for the away sheet, app sheets and open drawers; R-052 level-up toast timer under reduced motion; R-053 haptics on user gestures only; R-016 Forge and Fine-Tuning explainers match the rollout; R-051 "Show all features" is view-only (engine reads `isEarned`; early departments render as locked previews); R-024/R-040 (Decision 1) Remodel caps build 3 / memo 2 and the tray's trap price follows the drawer.
+- Should: R-086 Hoard cap on the best-ever frontier; R-012 honest "Free" labels and a Company badge; R-055 Mergers count for the merge objective; R-066 copy and the runtime title; R-069 chits fly to the wallet; R-070 readable away time; R-080 silent re-stamp after a clock correction (Briefing rule untouched, Decision 14); R-036 no temps or voucher box before they open.
+- Rule notes: an old floor plan already over a cap (saved before v0.9.2) keeps its tiles and keeps working; edits that add more of a capped kind are refused, edits that remove or rearrange still work. "Show all features" no longer opens Red Tape, temps, Remodel edits or other actions early; the toggle shows those screens locked with their "Opens after …" note.
+- Evidence: tests/v092-gameplay-ui.test.tsx (37, test-first); tsc clean; vitest 1,308 passed / 52 skipped; build OK; phone smoke 40/40. Gear long task 278 ms at 4× on a 1,839-item save (was 18,660 ms); reduced-motion toasts gone after 1.5 s; 0 vibrations in 60 s untouched; VERA walls buy 0 extra tiles, D8 next trap 17,650 both ways, Show-all clear hours equal the normal schedule on five seeds, Hoard cap 69,840 everywhere. [Work log](worklogs/claude/20261224-claude-v092-b-001.md).
+- Next: merge with Team A's v0.9.2 commit; Team A's index.html change can carry the static title.
+<!-- change: 20261224-claude-v092-a-001 -->
+### 20261224-claude-v092-a-001 — v0.9.2 Team A "saves and safety": two tabs, overflow, save repair and storage (R-001, R-002, R-003, R-004, R-071, R-097, R-065, R-098, R-099)
+- Date: 2026-12-23 UTC (v0.9.2 batch). Actor: Claude sub-agent (Team A). Task: the docs/41 v0.9.2 save-and-safety items. Worktree branch from claude/focused-ptolemy-0g8hln at 0005c62. One commit; not pushed; no version bump.
+- **R-001 two tabs (REX-01, VERA-04).** One tab runs the company.
+  - A Web Lock (`dungeon-architect:company`) makes any other tab read-only behind a "This company is open in another tab · Use it here" sheet. That tab takes over by itself when the holder closes.
+  - A save revision `rev` in the envelope (optional; absent = 0) means a stale tab refuses to write. A `storage` event from another tab makes it stale too; this is the fallback without Web Locks.
+  - "Use it here": the losing tab flushes its last change, and the new tab adopts the newest save and claims it at once.
+  - Code: src/v04/ui/saveSlot.ts, SaveAlerts.tsx, V04App.tsx, saveScheduler.ts (`cancel`).
+- **R-002 overflow (MARCUS-04), Decision 2 approved (a).** Hero curve: `heroScale(n, r) = 1.9 × 2^(n−1) × 1.15^((m−1)(m−2)/2) × (1 + 0.08 (r−1))`, `m = min(n, 60)` (`RAID.escalationCap` = 60).
+  - The value is unchanged through D60. Past it, each dungeon is a flat ×2 (`dungeonPower`) step: heroScale(n) = heroScale(60) × 2^(n−60).
+  - heroScale(·, 1): D60 7.83e121; D97 9.12e305 → 1.08e133; D100 Infinity → 8.60e133; D200 Infinity → 1.09e164.
+  - Guards: `engine/finite.ts` `finiteCap` (±1e300, NaN → 0) on heroScale, raidPot and every generated hero stat and max HP.
+- **R-003 (REX-10).** Repair clamps `itemDust` to [0, 1) (save.ts and parked division tracks). `grantManagerGear` grants at most 200 per claim (`MANAGER_GEAR_CLAIM_CAP`).
+- **R-004 (REX-09, VERA-09).**
+  - A null, negative, non-finite or missing gold, souls or rank is repaired instead of refusing the save.
+  - Backups keep the newest 3: ErrorBoundary and "Start a new company" use `writeBackup`, and startup prunes old piles.
+  - Settings lists backups with Restore, which backs up the current save first.
+  - A failed write shows a persistent banner with "Free up space and save".
+  - `navigator.storage.persist()` is called once.
+- **R-071 (REX-08).** Optional `CompanyState.lossStreak`, written by `finishRaid` (a win clears it), so the three-loss Auto-continue pause survives a reload.
+- **R-097 (REX-16).** The simulator's `soulPick` skips capped soul stats.
+- **R-065 (VERA-10).** CSP `<meta>` (Vera's verified policy) and `referrer: no-referrer` in index.html.
+- **R-098 (REX-13).** `actErrorText`: double-activation engine errors are silent (the state is already right), and internal errors read "That didn’t work. Nothing was changed."
+- **R-099 (REX-14).** The real cause was the Crew explainer drawer opening over the Retry button and eating the first tap. Tab explainers now wait for their chunk, and failed chunks retry on the `online` event.
+- Evidence:
+  - `tests/v092-saves-safety.test.tsx` (29 tests). On 0005c62, with stubs for the new exports: 25 failed, 2 hung (the R-003 bug itself), 2 passed (a guard and a test added after the fact). After the fixes: 29/29.
+  - `npx tsc --noEmit` clean. `npx vitest run --maxWorkers=2` green (see work log). No pacing guard moved with the D60 clamp. `npm run build` OK. Phone smoke 40/40.
+  - Before → after:
+    - Rex multitab2: A's six turns were lost → kept.
+    - Vera two-tab: B's Collect, 4,909,928 gold, was reverted to 702,748 → survives, with and without Web Locks.
+    - Marcus M-09: D97–D99 hero HP was Infinity and D97 was won in 1 roll → 4.1e135–2.2e136 HP and normal fights.
+    - Rex fuzz F1 (2,700 cases): 1 hang → 0. F2 (3,798 cases): 3 hangs → 0, with 0 crashes and 0 bad numbers.
+    - REX-16 40 h smart run: threw → completes (1,708 raids, rank 12, D168).
+    - CSP: 0 violations across the five tabs and a raid; 309/309 images.
+    - Chunk retry: 2 taps → 1, or none with the online event.
+  - [Work log](worklogs/claude/20261224-claude-v092-a-001.md).
+- Next:
+  - Lead: integrate with Team B and bump the version.
+  - Follow-ups:
+    - big-number currencies (gold still passes 2^53 late; finite);
+    - after a reload, the waiting background tab gets the lock (no data loss).
+
+<!-- change: 20261224-claude-v092-001 -->
+### 20261224-claude-v092-001 — version 0.9.2
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.9.2 (roadmap doc 41 §4), branch v092-int.
+- Team A (saves and safety: two-tab lock, overflow guards and the D60 curve clamp, itemDust clamp, save repair/backups/quota banner, loss streak, CSP, double activation, chunk retry, simulator) and Team B (gameplay and UI: Gear/Crew paging, Auto-continue re-arm and pause banner, calm-moment holds, reduced-motion toasts, gesture-only haptics, explainer fixes, view-only Show all features, Remodel caps and trap price, Hoard cap, Free labels and training badge, Briefing merges, copy, chits, away time, clock re-stamp, temp/voucher gating) merged; one V04App.tsx conflict (title/re-stamp effects beside the tab lock) kept both.
+- Decisions 1 and 2 (doc 41) taken yes under Tommy's delegation.
+- Evidence: 1,337 tests passed (52 skipped). [Work log](worklogs/claude/20261224-claude-v092-001.md).
+
+<!-- change: 20261224-claude-v092-validator-001 -->
+### 20261224-claude-v092-validator-001 — fix: ui-kit validator accepts the v0.9.2 Forge explainer
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- The clean-copy release check found art-source/ui-kit/validate.py hard-codes the handbook explainer ids; v0.9.2's R-016 added a 'forge' explainer (the Forge now opens at the D1 clear). The expected list now includes it; every other handbook rule is unchanged.
+- Evidence: All art-source validators PASS. [Work log](worklogs/claude/20261224-claude-v092-validator-001.md).
+- Next: Publish v0.9.2 from this commit.
+
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
@@ -2206,3 +2412,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: V09.1 release, branch gh-pages (Tommy: "ship v0.9.1 as soon as it's ready").
 - Static build of source 387c01e4c49d3e745cc1ae81d0bb356924f9e2c8 (tree 36e8f32064229365cce6ed769221e8e82b0a1b6e) from a clean detached worktree: npm ci, build, all art-source validators PASS, processor test OK, 579/579 sprites baked, 1,271 tests passed (17 skipped), phone smoke 40/40. Previous deployment d8d38ec.
 - Evidence: [work log](worklogs/claude/20261224-claude-v091-publish-001.md); live verification follows.
+
+<!-- change: 20261224-claude-v092-publish-001 -->
+### 20261224-claude-v092-publish-001 — Publish v0.9.2 to GitHub Pages
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V09.2 release, branch gh-pages (Tommy: "Yes, please proceed").
+- Static build of source cb1890d570fcbca6cb339f3b70bbf152648591b8 (tree b853814a373fd56ce8fc991dc47872252c3da901) from a clean detached worktree. App code identical to cff2224, which passed 1,337 tests and phone smoke 40/40 in the clean copy; cb1890d changes only the ui-kit validator, and all art-source validators PASS. Previous deployment 6c9d3d9.
+- Evidence: [work log](worklogs/claude/20261224-claude-v092-publish-001.md); live verification follows.
