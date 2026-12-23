@@ -144,7 +144,7 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
       {o.cleared && <p className="v4-unlock">Dungeon cleared. {o.newDungeon ? `${name(dungeonOf(company, o.newDungeon))} is now open, and ` : ''}you can hire a supervisor to run {name(d)} for passive income.</p>}
     </Sheet>
     {o.won && o.items.length > 0 && <StaffCameo roles={['appraiser']} staffKey="appraiser" line={`${o.items.length} piece${o.items.length === 1 ? '' : 's'} of gear logged into the vault.`} className="compact" />}
-    {!o.won && !o.abandoned && <StaffCameo roles={['security']} staffKey="stations" fallbackLine="In my defence, they had a very convincing clipboard." className="compact" />}
+    {!o.won && !o.abandoned && <StaffCameo roles={['security']} staffKey={`stations#${company.seed}:${o.dungeon}:${o.raidNo}:${company.counters.raids}` /* v1.0 W7 (DANA-05): a new line per loss */} fallbackLine="In my defence, they had a very convincing clipboard." className="compact" />}
     {/* v0.8 WP-08 */}{!o.won && <GetStronger company={company} act={act} n={o.dungeon} />}
     <Coach company={company} act={act} />
     {/* v1 juice R-008: the stingers, and the Grand Opening on a clear */}<StatementStinger company={company} o={o} /><GrandOpening company={company} o={o} autopilot={autopilot} />

@@ -1,6 +1,7 @@
 import { createRng } from '../../engine/rng';
 import { CONTENT, parseContentFile } from './content';
 import { pickMonsterLook } from './monsterLooks';
+import { SESSION_LINES } from './lineBag'; // v1.0 W7
 import type { MonsterId } from './types';
 
 /**
@@ -33,10 +34,17 @@ export const STAFF_LINES: Record<string, string[]> = (() => {
   }
   return out;
 })();
-/** A stable quip for a staff member in a given spot (same spot, same line). */
+/**
+ * A stable quip for a staff member in a given spot (same spot, same line).
+ * v1.0 W7 (R-020, DANA-05): a key with an occasion after `#` ("stations#<company>:<dungeon>:<raid>:<raids>", "memo#<raid seed>:<turn>") is one
+ * occasion of a spot that recurs: each new occasion takes the next line of that staff member's own no-repeat rotation
+ * for this session (lineBag's SESSION_LINES), and the same occasion keeps its line on every render.
+ */
 export function staffQuip(id: string, key: string): string | undefined {
   const lines = STAFF_LINES[id];
   if (!lines?.length) return undefined;
+  const hash = key.indexOf('#');
+  if (hash >= 0) return SESSION_LINES.pick(`staff:${id}:${key.slice(0, hash)}`, lines, key);
   return lines[Math.floor(createRng(key, 'staff-quip').nextFloat() * lines.length)];
 }
 

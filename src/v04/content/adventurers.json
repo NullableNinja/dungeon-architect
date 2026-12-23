@@ -106,7 +106,9 @@
       "barks": {
         "enter": [
           "I have a plan! It is me!",
-          "We can skip the briefing."
+          "We can skip the briefing.",
+          "Doors are just walls that gave up.",
+          "Warning signs are a suggestion."
         ],
         "hit": [
           "That felt like progress!",
@@ -134,7 +136,9 @@
       "barks": {
         "enter": [
           "I checked the exits.",
-          "Wait, is this insured?"
+          "Wait, is this insured?",
+          "Has anyone read the terms and conditions?",
+          "I brought a spare helmet. For the spare helmet."
         ],
         "hit": [
           "As anticipated.",
@@ -162,7 +166,9 @@
       "barks": {
         "enter": [
           "Had a good breakfast!",
-          "Plenty of room for trouble."
+          "Plenty of room for trouble.",
+          "I could do this all day. Possibly twice.",
+          "Hit me. No, really, I can take it."
         ],
         "hit": [
           "Still feeling hearty!",
@@ -190,7 +196,9 @@
       "barks": {
         "enter": [
           "Go go go!",
-          "Are we done yet?"
+          "Are we done yet?",
+          "Already done! What did we do?",
+          "Faster! Before the dungeon notices!"
         ],
         "hit": [
           "Next! Next!",
@@ -218,7 +226,9 @@
       "barks": {
         "enter": [
           "Autographs after the fight.",
-          "You are welcome in advance."
+          "You are welcome in advance.",
+          "I have read the reviews. This place is average.",
+          "Try to keep up, monsters."
         ],
         "hit": [
           "Nailed it, obviously.",
@@ -246,7 +256,9 @@
       "barks": {
         "enter": [
           "Where do I stand?",
-          "I cannot feel my elbows."
+          "I cannot feel my elbows.",
+          "Is that floor tile looking at me?",
+          "I will stand here. No, here. No, here."
         ],
         "hit": [
           "Oh! Sorry!",
@@ -274,7 +286,9 @@
       "barks": {
         "enter": [
           "According to chapter seven...",
-          "Please do not crease the tome."
+          "Please do not crease the tome.",
+          "I have annotated this dungeon in advance.",
+          "The footnotes warned us about this."
         ],
         "hit": [
           "Peer reviewed!",
@@ -302,7 +316,9 @@
       "barks": {
         "enter": [
           "No, I will not reconsider.",
-          "I have done this for years."
+          "I have done this for years.",
+          "I was here first. Before the dungeon.",
+          "Nobody tells me where to walk."
         ],
         "hit": [
           "Absolutely not.",
@@ -330,7 +346,9 @@
       "barks": {
         "enter": [
           "Can we fight sitting down?",
-          "Let me finish my break."
+          "Let me finish my break.",
+          "Wake me when there is treasure.",
+          "Is there a lift?"
         ],
         "hit": [
           "Ugh. Fine.",
@@ -358,7 +376,9 @@
       "barks": {
         "enter": [
           "First, we inventory the threats.",
-          "Please form an orderly queue."
+          "Please form an orderly queue.",
+          "Step one: enter. Step two: see step one.",
+          "I have a checklist for this."
         ],
         "hit": [
           "Item complete.",
@@ -386,7 +406,9 @@
       "barks": {
         "enter": [
           "Behold my entrance!",
-          "Cue the ominous music!"
+          "Cue the ominous music!",
+          "This is my moment. Please hold your applause.",
+          "Tremble, for I have arrived! Eventually!"
         ],
         "hit": [
           "A masterful delivery!",
@@ -414,7 +436,9 @@
       "barks": {
         "enter": [
           "Is that coin real?",
-          "I call dibs on the furniture."
+          "I call dibs on the furniture.",
+          "I smell gold. And possibly danger. Mainly gold.",
+          "Everything not nailed down is a souvenir."
         ],
         "hit": [
           "That should pay nicely.",

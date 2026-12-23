@@ -2581,3 +2581,35 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261224-claude-v0101-live-001 — v0.10.1 verified live
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.1 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 7ba350e (bundle index-BnAWvrny.js) after 220 s (v0.10.0's deploy had sat queued; v0.10.1 superseded it). sw.js and manifest.webmanifest return 200. Live phone smoke 42/42, including offline.
+<!-- change: 20261224-claude-v1-content-001 -->
+### 20261224-claude-v1-content-001 — v1.0 W7 content and tone: line pools, the narration strip, art request, store copy
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: docs/43 W7 (C12), R-020, R-089, DANA-05, R-013, DANA-04; worktree branch off v1-int at 28fbd0d (v0.10.1).
+- **Line pools:**
+  - `src/v04/content/lines.json`: 15 pools (trap hits 30, win quotes 26, mid-boss taunts 25, loss quotes 18, nine more at 12–14), validated by `engine/linePools.ts`.
+  - Grown in place: Security 15 lines and both couriers 16; vault, campfire and lap lines 16 each; personality entrance lines 4 each; Briefing headers, sign-offs, streaks and objectives 12 each.
+  - Shared no-repeat picker `engine/lineBag.ts`: a fixed rotation per seed, plus a session bag for presentation.
+  - Generated parties' win and loss quotes and their mid-boss taunt rotate on the company's lifetime counters. Text only: no rng stream is touched.
+  - Party lines are deduped within a party.
+  - Copy is Claude's draft for the narrative owner; Tommy approves canon.
+- **Narration strip:**
+  - The raid ticker shows the flavour line first and the mechanic second (`ui/narration.ts`, `ui/narration.css`), in up to three lines at 390 px.
+  - A trap's joke appears only on the first hit by its type in a raid.
+  - Presentation only; the engine log is unchanged.
+- **Docs:**
+  - [doc 48](docs/48_V1_ART_REQUEST.md): the v1.0 art request (doc 45's 8 wishes and W6's 6 stand-ins); CHATGPT_QUEUE item 10 is READY.
+  - [doc 49](docs/49_STORE_COPY.md): store copy and an 8-shot storyboard, a draft for Tommy.
+  - Doc 43 W6 and W7 statuses are updated.
+- **UI edits outside the ticker** (the accessibility team owns shared components): two one-line staff-cameo key changes, for Security in DungeonsScreen and the courier in RaidView, so that each loss and each memo gets a fresh line.
+- **Evidence:**
+  - tsc clean; vitest 1,548 passed / 53 skipped, including the new `tests/v1-line-pools.test.ts` (29). Its headline check: no pool repeats in a simulated 20-minute session, 3 seeds × 3 company ages.
+  - Simulator outcomes are byte-identical to v1-int with flavour text stripped (`DET 59589 1390614586`).
+  - Build OK; all art validators PASS; phone smoke 42/42.
+  - A 390×844 strip screenshot was reviewed.
+  - [Work log](worklogs/claude/20261224-claude-v1-content-001.md).
+- **Open (doc 43 W7 row):** Workplace Incident line variants (shared battle components), story-party lines on a retried slot, the promotion cameos, and R-089 class-specific pools (narrative owner). At 4× Auto-continue the trap and boss-alarm pools can start a second pass within 20 minutes.
+
+<!-- change: 20261224-claude-v0102-001 -->
+### 20261224-claude-v0102-001 — version 0.10.2 (content: line pools and the narration strip)
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.10.2 release, branch v1-int.
+- v0.10.2 = v0.10.1 + W7 content (84f676f): 15 no-repeat line pools, the joke-first narration strip, docs/48 art request (queue item 10 now GO, lead call under delegation) and docs/49 store copy (draft for Tommy and the narrative owner).
+- Evidence: [work log](worklogs/claude/20261224-claude-v0102-001.md); the clean-copy release checks follow.

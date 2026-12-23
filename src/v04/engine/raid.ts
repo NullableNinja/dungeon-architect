@@ -5,6 +5,7 @@ import { EXIT_INTERVIEW } from './data07'; // v0.8 recruiting D2
 import { BONES, GEMS, RAID, boardHit, bonesPerAction, fatigueFloorHp, fatigueFloorPctAt, firstClearGems, partiesToClear, tempSalary, ticketGold, trapDamagePct, TRAP_BASE, windedMult } from './data05';
 import { CONTENT } from './content';
 import { CONTENT05, trapText } from './content05';
+import { partyQuotes } from './linePools'; // v1.0 W7
 import { simulateBattle, type BattleMods, type BattleResult, type Combatant } from './battle';
 import { buildCrew, buildTemps, isTempId, tempId } from './shift';
 import { generateRaidParty, heroResist, type Hero, type HeroItem, type PartyInfo } from './heroes';
@@ -174,7 +175,8 @@ export function startRaid(c: CompanyState, n: number): CompanyState {
   const raidNo = replay ? Math.max(1, Math.ceil(total * RAID.replayDifficulty)) : Math.min(total, d.raidsWon + 1);
   const seed = `${c.seed}:raid:${c.counters.raids}`;
   const division = activeDivision(c); // v0.7b divisions: division raids have their own parties and difficulty
-  const { info, heroes, pot: basePot } = division !== 'hq' ? divisionParty(c, division, n, raidNo, total, replay, seed) : generateRaidParty(replay ? seed : `${c.seed}:d${n}`, n, raidNo, total, replay, seed); // v0.8 X-02: gear by attempt
+  const { info: party, heroes, pot: basePot } = division !== 'hq' ? divisionParty(c, division, n, raidNo, total, replay, seed) : generateRaidParty(replay ? seed : `${c.seed}:d${n}`, n, raidNo, total, replay, seed); // v0.8 X-02: gear by attempt
+  const info = partyQuotes(c, party); // v1.0 W7 (R-020): pool lines for generated parties; text only, no rng drawn
   const pot = hasAura(c, d, 'pot_bonus') ? Math.round(basePot * (1 + DIRECTOR_AURA.potPct * seatedAuraPower(c, d, heroes.map(h => h.classId)) / 100)) : basePot; // v0.7 directors; v0.10 R-081
   // v0.7 Strategy Board (R&D node 6): the raid opens with one random skill at level 1.
   const opening: Partial<Record<SkillId, number>> = talentBonus(c).startSkill ? { [pickFrom(createRng(seed, 'v07-start-skill'), SKILL_IDS)]: 1 } : {};

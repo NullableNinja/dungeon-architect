@@ -11,7 +11,11 @@
     "The cook says the stew is mostly legal.",
     "This is the first meeting today that could not be an email.",
     "A little rest and we are almost as irresponsible as before.",
-    "I vote we keep the campfire and return the dungeon."
+    "I vote we keep the campfire and return the dungeon.",
+    "Let us discuss the quarterly roadmap. No, wait, let us sleep.",
+    "If anyone asks, this fire is a team-building exercise.",
+    "We have earned a break. We have not earned this much break.",
+    "Five more minutes. Then we resume being heroic."
   ],
   "shrines": [
     {
@@ -45,7 +49,13 @@
     "The coins appear to be in excellent working condition.",
     "The sack is heavier. My conscience remains conveniently light.",
     "I call this a favorable audit result.",
-    "That vault door has an unexpectedly generous return policy."
+    "That vault door has an unexpectedly generous return policy.",
+    "Look, a vault! Nobody tell the auditor.",
+    "We are simply relocating these assets to a safer pocket.",
+    "Finders keepers is legally binding in most taverns.",
+    "This chest was clearly in need of new management.",
+    "Gold! The quest is going extremely well, financially.",
+    "Count it later. Carry it now."
   ],
   "lap": [
     "We have passed this ticket booth before. Have we not?",
@@ -55,6 +65,14 @@
     "We have completed a circuit without completing the objective.",
     "The ticket booth has better customer service than our guild.",
     "Could we collect loyalty points for this?",
-    "I am starting to suspect this route is circular."
+    "I am starting to suspect this route is circular.",
+    "Same booth, same clerk, same terrible coffee.",
+    "I think the map is a circle. I think we are the joke.",
+    "The clerk has started calling us regulars.",
+    "Second ticket. I am keeping these for my expenses.",
+    "If we pass again, I am asking for a season pass.",
+    "Hold on. I recognise that skeleton. He waved.",
+    "We are making excellent progress around the building.",
+    "At this rate, we will qualify for the frequent visitor scheme."
   ]
 }
