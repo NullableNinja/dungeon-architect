@@ -1411,3 +1411,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Engine: cap auto-sale skips the audited and mastered items; Director tenure only from deeper HQ clears (tenureN, repaired in saves); divisions don't re-pay first-clear gems; clock-back never re-rolls an earlier briefing; careers locked mid-raid; contract recruits count as hires; old saves re-place monsters that no longer fit shrunken desks into free desks; buyout collects every supervisor first; Leave refused mid-battle. UI: the audit drawer closes; Skip→Cash out and contract double-taps guarded; Auto-continue countdown pauses under drawers; Home plan keeps 300 px and scrolls at 360; desk and rank-unlock copy corrected; one v0.7 explainer per screen per session; 'No thanks' also skips the guided raid; Directors/Audit buttons get their own class (CSS collision).
 - Evidence: Full suite 60 files / 716 tests (--maxWorkers=2); new tests/v07-review-fixes.test.ts; tsc clean. [Work log](worklogs/claude/20261223-claude-v07-review-fixes-001.md).
 - Next: Tommy's approval to publish v0.7.
+
+<!-- change: 20261223-claude-v070-version-001 -->
+### 20261223-claude-v070-version-001 — chore: version 0.7.0
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Version 0.7.0: Directors, Item Audits, Case Files, Daily Briefing, Strategy Board, 32 monster types with ranks and promotion, careers, contracts, Investor Buyout, Expansion Divisions, the economy package and Temp Agency, Codex art stack sources, exploit fixes.
+- Evidence: Ledger guard. [Work log](worklogs/claude/20261223-claude-v070-version-001.md).
+- Next: Clean build and test; publish on Tommy's approval.
