@@ -7,8 +7,8 @@ import { BOARD_ASPECT } from '../engine/board';
 import type { BossGate, ClassId } from '../engine/types';
 import { BoardTileIcon, CharacterSprite, MonsterSprite, TrapIcon, boardBackgroundUrl, bossRoomUrl, dungeonKit } from './art05';
 import { activeDivision } from '../engine/divisions'; // art wire: division boards and tile atlases
+import { GlyphTag, TileTip, categoryOf, plotTiles, tileInfo, useTileTips } from './boardLegibility'; // v0.8 board legibility
 
-const NODE = 46;
 const GATE_LABEL: Record<BossGate, string> = { mini: 'Mini-boss', mid: 'Mid-boss', final: 'Final boss' };
 const GATE_INDEX: Record<BossGate, number> = { mini: 0, mid: 1, final: 2 };
 
@@ -45,7 +45,12 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
     return () => ro?.disconnect();
   }, []);
   const W = Math.max(280, view.w), H = W * BOARD_ASPECT;
-  const at = (i: number) => { const p = layout.pos[i] ?? layout.pos[0]!; return { x: p.x * W, y: p.y * W }; };
+  // v0.8 board legibility: tiles sized from the space the layout leaves (44 px tap target minimum, 64 px cap).
+  const plot = plotTiles(layout, W);
+  const at = (i: number) => plot.pos[i] ?? plot.pos[0]!;
+  const { tip, props: tipProps } = useTileTips(token?.at);
+  const tipInfo = tip ? tileInfo(company, d, tip.tile, monsterHp) : null;
+  const tipId = `v8b-tip-${d.n}`;
   const focus = token ? at(token.at) : { x: W / 2, y: H / 2 };
   const lookAt = spotlight != null ? at(spotlight) : promoted ? at(promoted.tile) : focus;
   // Camera: follow the party (or centre the room), clamped to the plan.
@@ -57,7 +62,7 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
   const rooms: { gate: BossGate; band: number[] }[] = [{ gate: 'final', band: bands[0]! }, { gate: 'mid', band: bands[1]! }, { gate: 'mini', band: bands[2]! }];
   return <div className={`v5-board-viewport ${scrollTail !== undefined ? 'v61-scroll' : ''}`} ref={viewport}>
     {scrollTail !== undefined && <div className="v61-scroll-spacer" aria-hidden="true" style={{ height: H + scrollTail }} />}
-    <div className="v5-board v5-plan" style={{ width: W, height: H, transform: `translateY(${camY}px)` } as CSSProperties}>
+    <div className="v5-board v5-plan v8b-legible" style={{ width: W, height: H, transform: `translateY(${camY}px)` } as CSSProperties}>
       {bg ? <img className="v5-plan-bg" src={bg} alt="" aria-hidden="true" draggable={false} /> : <div className="v5-plan-bg v5-plan-fallback" />}
       {rooms.map(({ gate, band }) => {
         const staff = d.bosses[gate];
@@ -67,7 +72,7 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
         return <Tag key={gate} {...(onBossRoom ? { type: 'button' as const, onClick: () => onBossRoom(gate), 'aria-label': `Staff the ${GATE_LABEL[gate]} room` } : {})}
           className={`v5-plan-room ${done ? 'done' : ''} ${next ? 'next' : ''} ${onBossRoom ? 'tappable' : ''}`} style={{ left: W * 0.24, width: W * 0.52, top: (band[0]! + band[1]!) / 2 - W * 0.14, height: W * 0.28 }}>
           {url && <img src={url} alt="" aria-hidden="true" draggable={false} />}
-          <span><b>{CONTENT05.board.bosses[gate]}</b>
+          <span><b><GlyphTag kind={gate} />{CONTENT05.board.bosses[gate]}</b>
             <small>{GATE_LABEL[gate]} · {staff.length ? `${staff.length} on duty` : 'unstaffed'}{done ? ' · cleared' : next ? ' · next' : ''}</small>
             <i className="v6-room-crew">{staff.map(uid => { const m = company.monsters.find(x => x.uid === uid); return m ? <MonsterSprite key={uid} look={m.look} type={m.type} className={(monsterHp[uid] ?? 1) <= 0 ? 'down' : ''} /> : null; })}</i>
           </span>
@@ -86,11 +91,13 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
         const label = tile.kind === 'trap' ? trapText(tile.trap ?? 'spikes').name : tile.kind === 'minion_room' ? roomName(d, i) : tileText(tile.kind).name;
         const click = fork ? () => onChoose?.(i) : manageable ? () => onTile!({ tile: i }) : undefined;
         const Tag = click ? 'button' : 'div';
-        return <Tag {...(click ? { type: 'button' as const, onClick: click, 'aria-label': fork ? `Send them this way: ${label}` : `Manage ${label}` } : { title: label })}
-          className={`v5-node v5-tile-${tile.kind} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''}`}
+        return <Tag {...(click ? { type: 'button' as const, onClick: click, 'aria-label': fork ? `Send them this way: ${label}` : `Manage ${label}` } : { role: 'group', 'aria-label': label })}
+          {...tipProps(i)} aria-describedby={tip?.tile === i ? tipId : undefined} data-cat={categoryOf(tile.kind)}
+          className={`v5-node v5-tile-${tile.kind} v8b-chit ${plot.circle >= 52 ? 'v8b-roomy' : ''} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''}`}
           key={promoted?.tile === i ? `p${promoted.key}` : i}
-          style={{ left: p.x - NODE / 2, top: p.y - NODE / 2, width: NODE, height: NODE }}>
+          style={{ left: p.x - plot.box / 2, top: p.y - plot.box / 2, width: plot.box, height: plot.box, '--chit': `${plot.circle}px`, '--chit-inset': `${(plot.box - plot.circle) / 2}px` } as CSSProperties}>
           {tile.kind === 'trap' ? <TrapIcon trap={tile.trap ?? 'spikes'} level={tile.level} triggered={token?.at === i} /> : <BoardTileIcon id={tile.kind} kit={kit} />}
+          <GlyphTag kind={tile.kind} />
           {(tile.kind === 'trap' || tile.kind === 'minion_room') && tile.level > 1 && <span className="v5-tile-level">{tile.level}</span>}
           {tile.kind === 'minion_room' && (() => {
             // v0.8 WP-10: the badge reads filled/capacity (monsters still standing plus temps, out of the room's desks).
@@ -104,6 +111,7 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
         {Array.from({ length: 18 }, (_, k) => <i key={k} style={{ '--a': `${k * 20}deg`, '--d': `${40 + (k % 3) * 18}px`, '--c': ['var(--gold6)', 'var(--hot)', 'var(--crimson)', '#fff3c4'][k % 4] } as CSSProperties} />)}
         <b>{promoted.label}</b>
       </div>; })()}
+      {tip && tipInfo && <TileTip info={tipInfo} anchor={tip.el} id={tipId} />}
       {token && <div className={`v5-token ${token.hopping ? 'hop' : ''}`} style={{ transform: `translate(${focus.x - 29}px, ${focus.y - 46}px)` }}>
         <CharacterSprite look={token.look} classId={token.classId} pose="idle" />
         <span className="v5-token-count">{token.count}</span>
