@@ -1,0 +1,67 @@
+import { addXp } from './actions';
+import { shareMult } from './buyout';
+import type { CompanyState } from './company';
+import { offlineCapHours } from './data05';
+import { claimIncome, pendingIncome } from './dungeon';
+
+/**
+ * v0.8 WP-05 "While you were away" (designer brief §5): one preview of everything the supervisors have banked, and
+ * one Collect all that pays it out through `claimIncome`, dungeon by dungeon, so the A-04 / A-07 / A-08 banking rules
+ * apply exactly as they do for a single Collect.
+ */
+
+/** The haul sheet (and the Home "Collect all" goal and red dot) wait for at least this much time away. */
+export const AWAY_MIN_HOURS = 0.25;
+
+export interface AwayLine { n: number; hours: number; gold: number; souls: number; xp: number; items: number }
+export interface AwaySummary {
+  /** Longest time any supervisor has been working since its last Collect (uncapped), in hours. */
+  awayHours: number;
+  /** Longest banked period (capped at the offline cap), in hours. */
+  hours: number;
+  capHours: number;
+  /** True when some supervisor has hit the offline cap and stopped earning. */
+  capped: boolean;
+  /** One line per supervised dungeon with something banked, in company order. */
+  dungeons: AwayLine[];
+  /** What Collect all banks: gold after share bonus, souls, whole gems (with the carried gem dust) and gear. */
+  gold: number; souls: number; gems: number; items: number;
+  /** Worth a sheet: at least `AWAY_MIN_HOURS` away and something to bank. */
+  meaningful: boolean;
+}
+
+/** Preview of Collect all at `now`. Pure and deterministic. */
+export function awaySummary(c: CompanyState, now: number): AwaySummary {
+  const capHours = offlineCapHours(c.rank);
+  const dungeons: AwayLine[] = [];
+  let awayHours = 0, hours = 0, gold = 0, souls = 0, items = 0, gems = 0;
+  let dust = c.gemDust ?? 0;
+  for (const d of c.dungeons) {
+    const inc = pendingIncome(c, d, now);
+    if (!inc.hours) continue;
+    awayHours = Math.max(awayHours, Math.max(0, (now - d.lastClaim) / 3_600_000));
+    hours = Math.max(hours, inc.hours);
+    const line = { n: d.n, hours: inc.hours, gold: Math.round(inc.gold * shareMult(c)), souls: inc.souls, xp: inc.xp, items: inc.items };
+    dungeons.push(line);
+    gold += line.gold; souls += line.souls; items += line.items;
+    // Gem dust carries from one claim to the next exactly as claimIncome banks it.
+    dust += inc.gemDust;
+    const whole = Math.floor(dust + 1e-9);
+    gems += whole; dust = Math.max(0, dust - whole);
+  }
+  return {
+    awayHours, hours, capHours, capped: awayHours >= capHours && dungeons.length > 0, dungeons, gold, souls, gems, items,
+    meaningful: hours >= AWAY_MIN_HOURS && gold + souls + gems + items > 0,
+  };
+}
+
+/** Bank every supervised dungeon at once (company order). Returns `c` itself when nothing has accrued. */
+export function collectAll(c: CompanyState, now: number): CompanyState {
+  let next = c;
+  for (const d of c.dungeons) {
+    if (!pendingIncome(next, next.dungeons.find(x => x.n === d.n)!, now).hours) continue;
+    next = claimIncome(next, d.n, now, addXp);
+  }
+  return next;
+}
+

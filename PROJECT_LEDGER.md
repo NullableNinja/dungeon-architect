@@ -1418,3 +1418,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Version 0.7.0: Directors, Item Audits, Case Files, Daily Briefing, Strategy Board, 32 monster types with ranks and promotion, careers, contracts, Investor Buyout, Expansion Divisions, the economy package and Temp Agency, Codex art stack sources, exploit fixes.
 - Evidence: Ledger guard. [Work log](worklogs/claude/20261223-claude-v070-version-001.md).
 - Next: Clean build and test; publish on Tommy's approval.
+<!-- change: 20261223-claude-v08-away-001 -->
+### 20261223-claude-v08-away-001 — feat: While you were away sheet with Collect all (WP-05); Now / Today / Long goals strip and one red-dot rule (WP-11)
+- Date: 2026-12-23 (America/Chicago); actor: Claude (v0.8 agent); task: v0.8a WP-05 and WP-11 (designer brief 2026-12-23); worktree branch based on claude/focused-ptolemy-0g8hln @ 4b522fb. Not pushed.
+- WP-05: `awaySummary` / `collectAll` (new `engine/away.ts`) bank every supervised dungeon through `claimIncome`, so A-04/A-07/A-08 still apply. A Paper Material statement sheet opens on app open or on resume after 15+ minutes away: count-up tally, one Collect all, a FILED stamp slam, paper chits flying to an odometer wallet, a hidden reserved ×2 slot. Collect all also sits in the Now goal and the portfolio drawer.
+- WP-11: `nextGoals` / `freeClaims` (new `engine/goals.ts`) and a three-cell strip on Home (Now, Today, Long), each one tap. It replaces the Briefing card; with Directors, the chair takes the Next party chip's place. Red dots now mean only a free claim: income worth collecting, a finished objective, a free hire, a Case Files reward.
+- Evidence: tsc clean; full suite 60 files / 725 tests green (--maxWorkers=2), including the new tests/v08-away-goals.test.tsx (13). Playwright at 390×844 with supervisors' lastClaim moved back 8 h: the sheet opens and Collect all banks all three dungeons. The floor plan keeps 470 of 844 px. [Work log](worklogs/claude/20261223-claude-v08-away-001.md).
+- Next: integrate with WP-03 (Interim Supervisor via `pendingIncome`) and WP-10 (room names in Now goals); consider pausing Auto-continue while the sheet is open.
