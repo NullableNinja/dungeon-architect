@@ -55,7 +55,7 @@ describe('forge: upgrades cost bones and half the gold', () => {
     expect(up.inventory[0]!.affix!.value).toBe(affixValue('atk', 'rare', 2));
     expect(() => levelItem({ ...c, bones: bones - 1 }, uid)).toThrow(/bones/);
     expect(() => levelItem({ ...c, gold: gold - 1 }, uid)).toThrow(/gold/);
-    expect(() => levelItem({ ...c, rank: 2 }, uid)).toThrow(/rank 3/);
+    expect(levelItem({ ...c, rank: 1 }, uid).inventory[0]!.level).toBe(2); // v0.8 WP-14: upgrades open at rank 1
   });
 });
 

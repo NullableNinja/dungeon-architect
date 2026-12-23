@@ -43,6 +43,9 @@ const SORTS: { id: SortKey; label: string }[] = [{ id: 'rarity', label: 'Rarity'
 const monsterName = (m: MonsterInstance) => m.name ?? monsterText(m.type).name;
 const smithOpen = (c: CompanyState) => c.rank >= UNLOCKS.blacksmith;
 const smithReason = () => `Opens at ${rankTitle(UNLOCKS.blacksmith)} (rank ${UNLOCKS.blacksmith})`;
+// v0.8 WP-14: bones get a rank-1 sink. Forge Upgrade opens at UNLOCKS.forgeUpgrade; the rest of the Forge at rank 3.
+const upgradeOpen = (c: CompanyState) => c.rank >= UNLOCKS.forgeUpgrade;
+const upgradeReason = () => `Opens at ${rankTitle(UNLOCKS.forgeUpgrade)} (rank ${UNLOCKS.forgeUpgrade})`;
 const rarityStyle = (r: Rarity) => ({ '--rc': `var(--r-${r})` }) as CSSProperties;
 
 /** Upgrade price (design §17.3): bones plus half the v0.5 gold price. */
@@ -98,7 +101,7 @@ function ItemDrawer({ company, item, owner, act, onClose, onAudit }: { company: 
   const open = smithOpen(company);
   const cost = upgradeCost(item);
   const maxed = item.level >= GEAR_MAX_LEVEL;
-  const upgradeBlock = !open ? smithReason() : maxed ? 'Already at max level' : company.bones < cost.bones ? `Need ${abbreviate(cost.bones - company.bones)} more bones` : company.gold < cost.gold ? `Need ${abbreviate(cost.gold - company.gold)} more gold` : null;
+  const upgradeBlock = !upgradeOpen(company) ? upgradeReason() : maxed ? 'Already at max level' : company.bones < cost.bones ? `Need ${abbreviate(cost.bones - company.bones)} more bones` : company.gold < cost.gold ? `Need ${abbreviate(cost.gold - company.gold)} more gold` : null;
   const now = statRows(item);
   const next = maxed ? [] : statRows(rescaleAffix({ ...item, level: item.level + 1 }));
   const nextOf = new Map(next);
@@ -219,7 +222,7 @@ function Inventory({ company, worn, onPick }: { company: CompanyState; worn: Map
 
 // ---------- forge ----------
 function Forge({ company, worn, act, onPick }: { company: CompanyState; worn: Map<string, MonsterInstance>; act: Act; onPick: (uid: string) => void }) {
-  if (!smithOpen(company)) return <section className="g6-locked" aria-label="Forge locked">
+  if (!upgradeOpen(company)) return <section className="g6-locked" aria-label="Forge locked">
     <LockGlyph />
     <h3>The Forge is closed</h3>
     <p>{smithReason()}. Unlocks upgrading with bones, reforging affixes, salvaging gear for bones, merging three of a kind and Auto-merge.</p>
@@ -230,6 +233,7 @@ function Forge({ company, worn, act, onPick }: { company: CompanyState; worn: Ma
     .sort((a, b) => priority.indexOf(worn.get(a.uid)!.uid) - priority.indexOf(worn.get(b.uid)!.uid) || gearDef(a.defId).slot.localeCompare(gearDef(b.defId).slot));
   return <section className="g6-forge" aria-label="Forge">
     <h3 className="g6-h">Upgrade worn gear <small>front-line staff first</small></h3>
+    {!smithOpen(company) && <p className="g6-dim" data-forge-partial>Upgrades are open: spend your bones here. Reforging, salvaging and merging open at {rankTitle(UNLOCKS.blacksmith)} (rank {UNLOCKS.blacksmith}).</p>}
     {!rows.length && <p className="g6-empty">Nobody is wearing anything. Try Auto-equip best gear.</p>}
     <ul className="g6-forge-list">{rows.map(i => {
       const m = worn.get(i.uid)!, cost = upgradeCost(i), maxed = i.level >= GEAR_MAX_LEVEL;

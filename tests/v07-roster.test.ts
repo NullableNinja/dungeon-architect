@@ -252,11 +252,13 @@ describe('v0.7 tavern tiers and rarity', () => {
 });
 
 describe('v0.7 Hiring and Mythic Contracts', () => {
+  // v0.8 WP-07: no legendary has finished art yet, so these engine tests pretend every type does.
+  const ART = { artReady: () => true };
   const rich = (seed = 'contract'): CompanyState => ({ ...newCompany(seed), gems: 10_000 });
   it('costs 150 gems and always brings a legendary recruit, the same one after a reload', () => {
-    expect(() => hireContract(newCompany('poor'))).toThrow(/150 gems/);
+    expect(() => hireContract(newCompany('poor'), ART)).toThrow(/150 gems/);
     const c = rich();
-    const a = hireContract(c), b = hireContract(decodeSave(encodeSave(c)));
+    const a = hireContract(c, ART), b = hireContract(decodeSave(encodeSave(c)), ART);
     const recruit = a.monsters.at(-1)!;
     expect(LEGENDARY_IDS).toContain(recruit.type);
     expect(recruit.rarity).toBe('legendary');
@@ -270,18 +272,18 @@ describe('v0.7 Hiring and Mythic Contracts', () => {
     expect(contractGuaranteesNew({ ...base, contractPity: 1 })).toBe(false);
     expect(contractGuaranteesNew({ ...base, contractPity: 2 })).toBe(true);
     for (let i = 0; i < 20; i++) {
-      const c = hireContract({ ...base, contractPity: 2, nextUid: 100 + i });
+      const c = hireContract({ ...base, contractPity: 2, nextUid: 100 + i }, ART);
       expect(c.monsters.at(-1)!.type).toBe(LEGENDARY_IDS[3]);
       expect(c.contractPity).toBe(0);
     }
     // A duplicate raises the counter.
     let dup = 0;
-    for (let i = 0; i < 30; i++) { const c = hireContract({ ...base, contractPity: 0, nextUid: 200 + i }); if (c.monsters.at(-1)!.type !== LEGENDARY_IDS[3]) { dup++; expect(c.contractPity).toBe(1); } }
+    for (let i = 0; i < 30; i++) { const c = hireContract({ ...base, contractPity: 0, nextUid: 200 + i }, ART); if (c.monsters.at(-1)!.type !== LEGENDARY_IDS[3]) { dup++; expect(c.contractPity).toBe(1); } }
     expect(dup).toBeGreaterThan(0);
   });
   it('Mythic Contract: 600 gems for a mythic recruit; grantMythic raises anyone to mythic', () => {
-    expect(() => mythicContract({ ...newCompany('m'), gems: 599 })).toThrow(/600 gems/);
-    const c = mythicContract(rich('myth'));
+    expect(() => mythicContract({ ...newCompany('m'), gems: 599 }, ART)).toThrow(/600 gems/);
+    const c = mythicContract(rich('myth'), ART);
     expect(c.monsters.at(-1)!.rarity).toBe('mythic');
     expect(c.gems).toBe(10_000 - 600);
     const g = grantMythic(c, 'm:1');

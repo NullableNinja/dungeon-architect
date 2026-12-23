@@ -95,9 +95,10 @@ describe('gear', () => {
     expect(c.monsters[1]!.gear.weapon).toBeUndefined();
   });
 
-  it('needs the blacksmith (rank 3) to level and merge', () => {
+  it('levels gear from rank 1 (v0.8 WP-14 bones sink); the blacksmith (rank 3) still gates merging', () => {
     const c = rich(grantItem(newCompany('smith'), 'placeholder_wooden_sword', 'common'));
-    expect(() => levelItem(c, c.inventory[0]!.uid)).toThrow(/Manager|rank/i);
+    expect(levelItem({ ...c, bones: 100 }, c.inventory[0]!.uid).inventory[0]!.level).toBe(2);
+    expect(() => levelItem({ ...c, rank: 0 }, c.inventory[0]!.uid)).toThrow(/rank/i);
     expect(() => levelItem({ ...c, rank: 3, bones: 0 }, c.inventory[0]!.uid)).toThrow(/bones/i);
     const r3 = levelItem({ ...c, rank: 3, bones: 100 }, c.inventory[0]!.uid);
     expect(r3.inventory[0]!.level).toBe(2);

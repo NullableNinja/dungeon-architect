@@ -20,6 +20,8 @@ import { Coach } from './help/Coach';
 import { HomeScreen } from './HomeScreen';
 import { StaffCameo } from './StaffCameo';
 import { GetStronger } from './Threat08'; // v0.8 WP-08
+import { roomName } from '../engine/content07'; // v0.8 WP-10
+import { autoContinuePrep, relocateSource, relocateTeam } from '../engine/staffing'; // v0.8 WP-09/WP-10
 
 
 const GATE_NAME: Record<BossGate, string> = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart (final boss)' };
@@ -42,7 +44,7 @@ function postLabel(company: CompanyState, uid: string): string {
   const at = postOf(company, uid);
   if (!at) return 'Break room';
   const d = dungeonOf(company, at.n);
-  return `${name(d)} · ${at.post.kind === 'boss' ? GATE_NAME[at.post.gate].split(' (')[0] : `room ${at.post.tile}`}`;
+  return `${name(d)} · ${at.post.kind === 'boss' ? GATE_NAME[at.post.gate].split(' (')[0] : roomName(d, at.post.tile)}`; // v0.8 WP-10
 }
 
 /** Auto-continue pauses after this many losses in a row, so an unattended company doesn't bleed gold and items to thieves. */
@@ -61,7 +63,9 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
   const o = company.lastOutcome!;
   const d = dungeonOf(company, o.dungeon);
   const nextN = o.newDungeon ?? o.dungeon;
-  const nextStaffed = stationedIn(dungeonOf(company, nextN)).length > 0;
+  // v0.8 WP-09: under Auto-continue the next raid starts after the free-hire and fill-the-desks step, so judge "staffed" after it.
+  const nextStaffed = stationedIn(dungeonOf(autopilot === 'continue' ? autoContinuePrep(company, nextN) : company, nextN)).length > 0;
+  const relocateFrom = relocateSource(company, nextN); // v0.8 WP-10
   const streak = noteOutcome(o.won, `${o.dungeon}:${o.raidNo ?? ''}:${company.counters.raids}`);
   const tooManyLosses = streak >= AUTO_LOSS_LIMIT;
   const drawerOpen = useAnyDrawerOpen();
@@ -70,7 +74,7 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
   useEffect(() => {
     if (autopilot !== 'continue' || !nextStaffed || tooManyLosses) { setCountdown(0); return; }
     if (countdown <= 0 || drawerOpen) return; // UI review: never launch a raid over an open drawer
-    const t = window.setTimeout(() => { if (countdown === 1) act(c => (c.lastOutcome ? startRaid(dismissOutcome(c), nextN) : c), 'card'); setCountdown(countdown - 1); }, 1000);
+    const t = window.setTimeout(() => { if (countdown === 1) act(c => (c.lastOutcome ? startRaid(autoContinuePrep(dismissOutcome(c), nextN), nextN) : c), 'card'); /* v0.8 WP-09: free hires and empty desks first */ setCountdown(countdown - 1); }, 1000);
     return () => window.clearTimeout(t);
   }, [autopilot, countdown, nextStaffed, nextN, act, tooManyLosses, drawerOpen]);
   const bones = (o as { bones?: number }).bones ?? 0, gems = (o as { gems?: number }).gems ?? 0;
@@ -102,12 +106,14 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
     <Coach company={company} act={act} />
     {autopilot === 'continue' && tooManyLosses && <p className="v61-note">Auto-continue paused: {streak} raids lost in a row. Thieves take gold and gear on every loss, so strengthen the crew (staff, gear, room upgrades) or replay an easier dungeon before starting the next raid.</p>}
     {countdown > 0 && <p className="v5-autonext">Auto-continue: next raid in {countdown}… <button type="button" className="v4-secondary" onClick={() => onAutopilot('path')}>Stop</button></p>}
-    {autopilot === 'continue' && !nextStaffed && <p className="v5-warning">Auto-continue paused: staff the new dungeon first.</p>}
+    {autopilot === 'continue' && !nextStaffed && <p className="v5-warning">Auto-continue paused: staff the new dungeon first{relocateFrom !== null ? ' (one tap: Relocate team)' : ''}.</p>}
     <div className="v5-outcome-actions">
       <button type="button" className="v4-secondary" onClick={() => act(dismissOutcome, 'tap')}>Back to the dungeon</button>
       {nextStaffed
         ? <button type="button" className="v4-primary" onClick={() => act(c => startRaid(dismissOutcome(c), nextN), 'card')}>{o.newDungeon ? 'Next dungeon' : 'Next raid'}</button>
-        : <button type="button" className="v4-primary" onClick={() => openStations(nextN)}>Staff the new dungeon</button>}
+        : relocateFrom !== null
+          ? <button type="button" className="v4-primary" data-relocate={relocateFrom} onClick={() => act(c => relocateTeam(c, relocateFrom, nextN, Date.now()), 'level')}>Relocate team from {name(dungeonOf(company, relocateFrom))}</button>
+          : <button type="button" className="v4-primary" onClick={() => openStations(nextN)}>Staff the new dungeon</button>}
     </div>
   </div>;
 }

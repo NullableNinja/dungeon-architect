@@ -5,6 +5,7 @@ import { addXp } from './actions';
 import { monsterRarity } from './recruit';
 import { RARITY_STAT_MULT } from './data07';
 import { divisionsAfterBuyout } from './divisions'; // v0.7b divisions
+import { autoStaff } from './staffing'; // v0.8 WP-10
 
 /**
  * v0.7 Investor Buyout (design 2026-12-23 §5; Tommy approved the earlier unlock with the economy package, 2026-12-22).
@@ -43,7 +44,7 @@ export function investorBuyout(c: CompanyState, now = 0): CompanyState {
   // The three highest-ranked employees open the new Dungeon Heart, so the first raid is one tap away.
   const heart = [...monsters].sort((a, b) => RARITY_STAT_MULT[monsterRarity(b)] - RARITY_STAT_MULT[monsterRarity(a)] || a.uid.localeCompare(b.uid)).slice(0, 3).map(m => m.uid);
   const first = { ...fresh.dungeons[0]!, bosses: { mini: [], mid: [], final: heart } };
-  return {
+  const sold: CompanyState = {
     ...c,
     seed, gold: 0, rank: 1,
     attributes: fresh.attributes,
@@ -53,4 +54,6 @@ export function investorBuyout(c: CompanyState, now = 0): CompanyState {
     shares: (c.shares ?? 0) + buyoutShares(c), buyouts,
     ...divisionsAfterBuyout(c), // v0.7b divisions: every division restarts; back to Headquarters
   };
+  // v0.8 WP-10: the rest of the team takes the other posts too (strongest first), so no boss room opens empty.
+  return autoStaff(sold, first.n);
 }

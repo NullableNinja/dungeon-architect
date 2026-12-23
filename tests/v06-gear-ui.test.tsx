@@ -47,12 +47,12 @@ describe('Gear tab — inventory', () => {
 });
 
 describe('Gear tab — forge', () => {
-  it('is locked below rank 3 and names the rank and what it unlocks', () => {
+  it('below rank 3 offers upgrades only (v0.8 WP-14 rank-1 bones sink) and names the rank for the rest', () => {
     const html = renderToStaticMarkup(<GearScreen company={company(2)} act={act} initialTab="forge" />);
-    expect(html).toContain('The Forge is closed');
+    expect(html).not.toContain('The Forge is closed');
     expect(html).toContain('(rank 3)');
-    expect(html).toContain('reforging');
-    expect(html).not.toContain('g6-forge-row');
+    expect(html).toContain('Reforging');
+    expect(html.match(/g6-forge-row/g)).toHaveLength(1);
   });
   it('lists worn gear with quick upgrade buttons from rank 3', () => {
     const c = company(3);
@@ -94,9 +94,10 @@ describe('Gear tab — item drawer', () => {
     expect(html).toContain('Salvage');
     expect(html).toContain('Reforge ATK');
   });
-  it('disables the upgrade with the reason below rank 3', () => {
+  it('allows the upgrade at rank 1 (v0.8 WP-14) but keeps reforge behind rank 3', () => {
     const c = company(1);
     const html = renderToStaticMarkup(<GearScreen company={c} act={act} initialItem={c.inventory[2]!.uid} />);
-    expect(html).toMatch(/<button type="button" class="g6-btn primary" disabled="">.*?Upgrade.*?Opens at .*?\(rank 3\)/);
+    expect(html).not.toMatch(/<button type="button" class="g6-btn primary" disabled="">.*?Upgrade.*?Opens at /);
+    expect(html).toContain('(rank 3)');
   });
 });

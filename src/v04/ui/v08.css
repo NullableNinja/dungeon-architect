@@ -1,0 +1,28 @@
+/* v0.8 QoL (WP-09 / WP-10 / WP-14, designer brief 2026-12-23). Small fixes only; the Paper Material reskin owns the look. */
+
+/* WP-14: wallet chips are buttons that open Earn here / Spend here. They keep the v0.6 chip look. */
+.v8-wallet-chip { display: inline-flex; flex: 0 1 auto; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.v4-header .v4-wallet .v8-wallet-chip { flex: 1; }
+.v4-header .v4-wallet .v8-wallet-chip > span { width: 100%; }
+.v8-wallet-chip:focus-visible > span { outline: 2px solid var(--gold6, #e8b64c); outline-offset: 2px; }
+/* Gem dust: a progress ring around the gem glyph (conic fill = fraction toward the next gem). */
+.v8-gem-ring { display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; border-radius: 50%;
+  background: conic-gradient(var(--gold6, #e8b64c) var(--p, 0%), #ffffff22 0); }
+.v8-gem-ring > .g6-glyph { transform: scale(.78); }
+.v8-wallet-list { list-style: none; margin: 4px 0 12px; padding: 0; display: grid; gap: 6px; }
+.v8-wallet-link { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid #7d5f6c66; border-radius: 10px; background: #ffffff0d; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.v8-wallet-link:disabled { opacity: .55; cursor: default; }
+.v8-wallet-link small { opacity: .8; white-space: nowrap; }
+
+/* WP-10: Relocate team, a one-tap staffing button on Home. */
+.v8-relocate { display: grid; gap: 2px; width: 100%; margin: 6px 0; text-align: center; }
+.v8-relocate small { font-weight: 600; opacity: .85; font-size: .72rem; }
+/* WP-10: a full minion room reads differently from a half-staffed one. */
+.v5-tile-staff.full { background: #2f6b3a; }
+
+/* WP-10 bug sweep: hero name labels overlapped their neighbours in battle (labels were 110% of the fighter). */
+.v5-arena .v4-fighter-name, .v4-fighter-name { max-width: 92%; font-size: .54rem; }
+.v4-fighter.v5-back .v4-fighter-name { transform: translateY(-3px); }
+/* WP-10 bug sweep: the party name was clipped on the Incident Report at 360 px. Sheet values wrap instead of cutting off. */
+.v6-sheet-meta dd { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.v5-intro .v6-sheet-meta { grid-template-columns: minmax(0, 1fr); }

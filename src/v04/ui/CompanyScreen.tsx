@@ -29,6 +29,11 @@ function buyMax(c: CompanyState, core: CoreId): CompanyState {
   }
   return c;
 }
+/** v0.8 WP-14: what MAX would really spend (no "FREE" on a button that costs gold), and how many levels it buys. */
+export function maxCost(c: CompanyState, core: CoreId): { gold: number; levels: number } {
+  const after = buyMax(c, core);
+  return { gold: c.gold - after.gold, levels: after.attributes[core] - c.attributes[core] };
+}
 
 export function CompanyScreen({ company, act, onNotice = () => {} }: { company: CompanyState; act: Act; onNotice?: (m: string) => void }) {
   const cap = rankCap(company.rank);
@@ -49,8 +54,9 @@ export function CompanyScreen({ company, act, onNotice = () => {} }: { company: 
       <div className="v4-rank-copy">
         <small>Rank {company.rank}</small>
         <h2>{rankTitle(company.rank)}</h2>
-        <div className="v4-meter" aria-label={`${done} of 50 levels this rank`}><i style={{ width: `${(done / 50) * 100}%` }} /></div>
-        <p>{done}/50 training levels · Review: {review} raids won {company.counters.raidsWon >= review ? '✓' : `(${company.counters.raidsWon} so far)`}</p>
+        <div className="v4-meter" aria-label={`${done} of ${CORES.length * 10} training levels this rank`}><i style={{ width: `${(done / (CORES.length * 10)) * 100}%` }} /></div>
+        {/* v0.8 WP-14: say which count this is (this rank's 10 levels per attribute), so it can't be read as an attribute level. */}
+        <p>This rank: {done} of {CORES.length * 10} training levels (10 per attribute) · Review: {review} raids won {company.counters.raidsWon >= review ? '✓' : `(${company.counters.raidsWon} so far)`}</p>
       </div>
       <button type="button" className={`v4-primary ${ready ? 'v4-glow' : ''}`} disabled={!ready} onClick={() => act(promote, 'rankup')}>
         {company.rank >= MAX_RANK ? 'Top of the ladder' : ready ? `Promote to ${rankTitle(company.rank + 1)}` : 'Promotion'}
@@ -75,7 +81,7 @@ export function CompanyScreen({ company, act, onNotice = () => {} }: { company: 
             <button type="button" className="v4-buy" disabled={atCap || company.gold < cost} onClick={() => act(c => buyAttribute(c, core), 'coin')}>
               {atCap ? 'Capped' : cost === 0 ? 'Free' : <><UiIcon name="gold" /> {abbreviate(cost)}</>}
             </button>
-            {!atCap && <button type="button" className="v4-buy-max" disabled={company.gold < cost} onClick={() => act(c => buyMax(c, core), 'coin')}>Max</button>}
+            {!atCap && (() => { const max = maxCost(company, core); return <button type="button" className="v4-buy-max" disabled={max.levels === 0} aria-label={`Buy ${max.levels} levels for ${max.gold} gold`} onClick={() => act(c => buyMax(c, core), 'coin')}>Max{max.levels > 0 && <> +{max.levels} · <UiIcon name="gold" />{abbreviate(max.gold)}</>}</button>; })()}
           </div>
         </li>;
       })}
