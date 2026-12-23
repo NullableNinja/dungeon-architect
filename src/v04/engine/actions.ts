@@ -110,7 +110,7 @@ export function grantItem(c: CompanyState, defId: string, rarity: Rarity, level 
   let next: CompanyState = { ...c, inventory: [...c.inventory, item], nextUid: c.nextUid + 1 };
   if (next.inventory.length > 200) {
     // Mechanics audit A-03: sell the least valuable junk (oldest on a tie), never a levelled uncommon ahead of a fresh common.
-    const junk = next.inventory.filter(i => (i.rarity === 'common' || i.rarity === 'uncommon') && !i.locked && !equippedBy(next, i.uid) && i.uid !== item.uid)
+    const junk = next.inventory.filter(i => (i.rarity === 'common' || i.rarity === 'uncommon') && !i.locked && !equippedBy(next, i.uid) && i.uid !== item.uid && next.audit?.item !== i.uid && !(i.mastery ?? 0)) // review I1: never the audited or a mastered item
       .reduce<ItemInstance | undefined>((best, i) => (!best || itemValue(i) < itemValue(best) ? i : best), undefined);
     if (junk) next = { ...withoutItems(next, [junk.uid]), gold: next.gold + itemValue(junk) };
   }

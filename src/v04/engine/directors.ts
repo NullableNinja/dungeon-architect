@@ -10,7 +10,7 @@ import type { CompanyState } from './company';
  * theme; later first clears of the same theme add tenure. A Director sits in one dungeon's Director's Chair, fights
  * in that dungeon's final-boss battle and lends its aura to every battle there. Pure functions; errors are readable.
  */
-export interface DirectorState { id: ThemeId; level: number; tenure: number }
+export interface DirectorState { id: ThemeId; level: number; tenure: number; /** Review I2: the deepest HQ dungeon already counted for tenure. */ tenureN?: number }
 export interface DirectorSpec {
   aura: DirectorAura; ability: DirectorAbility; auraText: string; abilityName: string; abilityText: string;
   /** Placeholder art until the Director portraits land: this monster type with a crown treatment. */
@@ -83,11 +83,14 @@ export const hasAura = (c: Pick<CompanyState, 'directors'>, d: DungeonState, aur
 // ---------- joining and tenure ----------
 export interface DirectorEvent { id: ThemeId; joined: boolean; tenure: number }
 /** Call on the FIRST clear of a dungeon of `theme`: the Lord joins (level 1), or a later clear adds +1 tenure. */
-export function onThemeCleared(c: CompanyState, theme: ThemeId): { company: CompanyState; event: DirectorEvent } {
+export function onThemeCleared(c: CompanyState, theme: ThemeId, n?: number, hq = true): { company: CompanyState; event: DirectorEvent | undefined } {
   const have = findDirector(c, theme);
-  if (!have) return { company: { ...c, directors: [...directorsOf(c), { id: theme, level: 1, tenure: 0 }] }, event: { id: theme, joined: true, tenure: 0 } };
+  const counted = hq && n !== undefined ? n : 0;
+  if (!have) return { company: { ...c, directors: [...directorsOf(c), { id: theme, level: 1, tenure: 0, ...(counted > 0 ? { tenureN: counted } : {}) }] }, event: { id: theme, joined: true, tenure: 0 } };
+  // Review I2: tenure only for an HQ dungeon deeper than any already counted, so buyouts and divisions can't farm it.
+  if (n !== undefined && (!hq || !(n > (have.tenureN ?? 0)))) return { company: c, event: undefined };
   const tenure = have.tenure + 1;
-  return { company: { ...c, directors: directorsOf(c).map(d => (d.id === theme ? { ...d, tenure } : d)) }, event: { id: theme, joined: false, tenure } };
+  return { company: { ...c, directors: directorsOf(c).map(d => (d.id === theme ? { ...d, tenure, ...(n !== undefined ? { tenureN: n } : {}) } : d)) }, event: { id: theme, joined: false, tenure } };
 }
 
 // ---------- levelling ----------
@@ -125,7 +128,8 @@ export function repairDirectors(list: unknown): DirectorState[] {
     if (!isTheme(d?.id) || out.some(x => x.id === d.id)) continue;
     const level = Number.isFinite(d.level) ? Math.max(1, Math.floor(d.level!)) : 1;
     const tenure = Number.isFinite(d.tenure) ? Math.max(0, Math.floor(d.tenure!)) : 0;
-    out.push({ id: d.id, level, tenure });
+    const tenureN = Number.isFinite(d.tenureN) && d.tenureN! > 0 ? Math.floor(d.tenureN!) : undefined;
+    out.push({ id: d.id, level, tenure, ...(tenureN ? { tenureN } : {}) });
   }
   return out;
 }

@@ -509,11 +509,11 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   next = replaceDungeon(next, { ...d, raidsWon, raidsLost: d.raidsLost + (won ? 0 : 1), cleared: d.cleared || clearsNow });
   // v0.6 gems (design §17.1): the first clear of dungeon n and every champion raid won.
   const parcels = parcelGems(r); // v0.7b divisions: stolen parcels pay whatever the outcome
-  const gems = (clearsNow ? firstClearGems(n) : 0) + (won && r.info.champion ? GEMS.champion : 0) + parcels;
+  const gems = (clearsNow && !r.division ? firstClearGems(n) : 0) /* seam review: divisions don't re-pay first-clear gems */ + (won && r.info.champion ? GEMS.champion : 0) + parcels;
   if (gems) next = { ...next, gems: (next.gems ?? 0) + gems };
   // v0.7 directors: a first clear recruits this theme's Lord, or adds tenure if they already sit on the board.
   let director: DirectorEvent | undefined;
-  if (clearsNow) ({ company: next, event: director } = onThemeCleared(next, d.theme));
+  if (clearsNow) ({ company: next, event: director } = onThemeCleared(next, d.theme, d.n, activeDivision(c) === 'hq'));
   // v0.7 Case Files: defeating a story party or a champion files its Special Cases card.
   const special = won && !r.division ? specialCaseFor(r) : null; // v0.7b divisions: Case Files come from HQ parties only
   if (special) next = fileCard(next, special);
@@ -538,5 +538,5 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   return { ...equipped.company, lastOutcome: { ...outcome, issued: equipped.changes.length } };
 }
 /** Leave mid-raid: counts as a loss, but nothing is stolen. */
-export const abandonRaid = (c: CompanyState): CompanyState => finishRaid(c, false, true);
+export const abandonRaid = (c: CompanyState): CompanyState => { if (c.raid?.stage === 'battle') fail('You cannot leave in the middle of a fight.'); return finishRaid(c, false, true); }; // review M-5
 export const dismissOutcome = (c: CompanyState): CompanyState => ({ ...c, lastOutcome: null });

@@ -40,7 +40,7 @@ const heroes = (hp = 5000) => [0, 1, 2].map(i => unit(`h:${i}`, 'enemy', stat(hp
 describe('Directors — joining and tenure', () => {
   it('the theme Lord joins on the first clear of a dungeon of its theme, with a raid-outcome notice', () => {
     const c = clear(strong(newCompany('join')), 1);
-    expect(c.directors).toEqual([{ id: 'basement', level: 1, tenure: 0 }]);
+    expect(c.directors).toMatchObject([{ id: 'basement', level: 1, tenure: 0 }]);
     expect(c.lastOutcome?.director).toEqual({ id: 'basement', joined: true, tenure: 0 });
   });
   it('a replay win adds nothing; the first clear of a later dungeon of the same theme adds +1 tenure', () => {

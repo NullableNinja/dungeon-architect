@@ -1,3 +1,4 @@
+import { bump } from './lifetime';
 import type { DungeonState } from './dungeon';
 import { talentBonus } from './talents';
 import { createRng } from '../../engine/rng';
@@ -68,7 +69,7 @@ function signContract(c: CompanyState, kind: 'legendary' | 'mythic'): CompanySta
   const recruit: MonsterInstance = { uid, type, level: 1, xp: 0, gear: {}, ...rollIdentity(type, `${c.seed}:${kind}-contract:${c.nextUid}`), rarity: kind };
   const pity = owned.has(type) ? (kind === 'mythic' ? mythicPity(c) : contractPity(c)) + 1 : 0;
   const next: CompanyState = { ...c, gems: (c.gems ?? 0) - terms.gems, monsters: [...c.monsters, recruit], nextUid: c.nextUid + 1, ...(kind === 'mythic' ? { mythicPity: pity } : { contractPity: pity }) };
-  return autoStation(next, uid);
+  return autoStation(bump(next, 'hires'), uid); // review M5: contract recruits count as hires
 }
 /**
  * Hiring Contract: 150 gems for a guaranteed legendary recruit (a legendary type), seeded by the company seed and

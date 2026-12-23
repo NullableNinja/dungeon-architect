@@ -14,7 +14,7 @@ import { GearIcon, UiIcon } from './art';
 import { BoardTileIcon, MonsterSprite, TrapIcon, companyMapUrl } from './art05';
 import type { Act } from './act';
 import { RaidView, type Autopilot } from './RaidView';
-import { Ledger, Sheet, Stamp } from './paper';
+import { Ledger, Sheet, Stamp, useAnyDrawerOpen } from './paper';
 import { directorName } from '../engine/directors';
 import { Coach } from './help/Coach';
 import { HomeScreen } from './HomeScreen';
@@ -63,14 +63,15 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
   const nextStaffed = stationedIn(dungeonOf(company, nextN)).length > 0;
   const streak = noteOutcome(o.won, `${o.dungeon}:${o.raidNo ?? ''}:${company.counters.raids}`);
   const tooManyLosses = streak >= AUTO_LOSS_LIMIT;
+  const drawerOpen = useAnyDrawerOpen();
   // Auto-continue keeps the company working: the next raid opens by itself (a new, unstaffed dungeon stops it).
   const [countdown, setCountdown] = useState(autopilot === 'continue' && nextStaffed && !tooManyLosses ? 4 : 0);
   useEffect(() => {
     if (autopilot !== 'continue' || !nextStaffed || tooManyLosses) { setCountdown(0); return; }
-    if (countdown <= 0) return;
+    if (countdown <= 0 || drawerOpen) return; // UI review: never launch a raid over an open drawer
     const t = window.setTimeout(() => { if (countdown === 1) act(c => (c.lastOutcome ? startRaid(dismissOutcome(c), nextN) : c), 'card'); setCountdown(countdown - 1); }, 1000);
     return () => window.clearTimeout(t);
-  }, [autopilot, countdown, nextStaffed, nextN, act, tooManyLosses]);
+  }, [autopilot, countdown, nextStaffed, nextN, act, tooManyLosses, drawerOpen]);
   const bones = (o as { bones?: number }).bones ?? 0, gems = (o as { gems?: number }).gems ?? 0;
   const rows = [
     ...(o.won ? [{ label: 'Raid pot, loot sack & hero purses', value: `+${abbreviate(o.gold)} gold`, tone: 'gain' as const }] : o.gold > 0 ? [{ label: 'Consolation (heroes downed)', value: `+${abbreviate(o.gold)} gold`, tone: 'gain' as const }] : []),

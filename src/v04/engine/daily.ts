@@ -78,6 +78,7 @@ export function rollObjectives(c: CompanyState, date: string): DailyObjective[] 
 export function ensureDaily(c: CompanyState, date: string): CompanyState {
   if (!isDateKey(date)) fail('Invalid date.');
   if (c.daily?.date === date) return c;
+  if (c.daily && date < c.daily.date) return c; // review M2: the clock went back; never re-roll an earlier day
   const prev = c.daily;
   const alive = prev?.lastComplete && (prev.lastComplete === previousDay(date) || prev.lastComplete === date);
   const objectives = rollObjectives(c, date);

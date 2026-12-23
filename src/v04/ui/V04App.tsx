@@ -189,9 +189,10 @@ export function V04App() {
       <small>Promotion</small>
       <h2>{rankTitle(ceremony)}</h2>
       <p>{CONTENT.company.ranks.find(r => r.rank === ceremony)?.promotionSpeech}</p>
-      {ceremony === UNLOCKS.soulTuning && <p className="v4-unlock">Unlocked: soul fine-tuning and +1 slot in every boss room!</p>}
+      {ceremony === UNLOCKS.soulTuning && <p className="v4-unlock">Unlocked: soul fine-tuning!</p>}
       {ceremony === UNLOCKS.blacksmith && <p className="v4-unlock">Unlocked: the Blacksmith — level up and merge your gear!</p>}
-      {ceremony === 5 && <p className="v4-unlock">Unlocked: +1 boss-room slot and rarer tavern hires!</p>}
+      {(ceremony === 3 || ceremony === 6) && <p className="v4-unlock">Unlocked: +1 desk in every boss room!</p>}
+      {ceremony === 5 && <p className="v4-unlock">Unlocked: rarer tavern hires!</p>}
       {ceremony === 4 && <p className="v4-unlock">Unlocked: managers bank up to 12 hours of passive income!</p>}
       <button type="button" className="v4-primary v4-big" onClick={() => setCeremony(null)}>Back to work</button>
     </div>}

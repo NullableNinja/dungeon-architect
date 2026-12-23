@@ -89,12 +89,22 @@ export function repair(loaded: CompanyState): CompanyState {
   const keep = (uids: unknown) => (Array.isArray(uids) ? uids : []).filter((uid): uid is string => typeof uid === 'string' && owned.has(uid) && !seen.has(uid) && (seen.add(uid), true));
   const dungeons: DungeonState[] = c.dungeons.map(d => {
     const fixed: DungeonState = { ...d, bosses: { mini: [], mid: [], final: [] }, rooms: {} };
-    for (const gate of BOSS_GATES) fixed.bosses[gate] = keep(d.bosses?.[gate]).slice(0, capacity(fixed, { kind: 'boss', gate }, slotsFor));
+    // v0.7 review I-1: desks shrank with the economy package. Monsters that no longer fit their post move to a free desk
+    // in the same dungeon (Heart first, then mid, mini, minion rooms) instead of silently dropping to the break room.
+    const overflow: string[] = [];
+    for (const gate of BOSS_GATES) { const all = keep(d.bosses?.[gate]); const cap = capacity(fixed, { kind: 'boss', gate }, slotsFor); fixed.bosses[gate] = all.slice(0, cap); overflow.push(...all.slice(cap)); }
     d.tiles.forEach((t, i) => {
       if (t.kind !== 'minion_room') return;
       const post: Post = { kind: 'room', tile: i };
-      fixed.rooms[String(i)] = keep(d.rooms?.[String(i)]).slice(0, capacity(fixed, post, slotsFor));
+      const all = keep(d.rooms?.[String(i)]); const cap = capacity(fixed, post, slotsFor);
+      fixed.rooms[String(i)] = all.slice(0, cap); overflow.push(...all.slice(cap));
     });
+    for (const uid of overflow) {
+      const gate = (['final', 'mid', 'mini'] as const).find(g => fixed.bosses[g].length < capacity(fixed, { kind: 'boss', gate: g }, slotsFor));
+      if (gate) { fixed.bosses[gate] = [...fixed.bosses[gate], uid]; continue; }
+      const room = Object.keys(fixed.rooms).find(k => fixed.rooms[k]!.length < capacity(fixed, { kind: 'room', tile: Number(k) }, slotsFor));
+      if (room) fixed.rooms[room] = [...fixed.rooms[room]!, uid];
+    }
     if (!finite(fixed.lastClaim)) fixed.lastClaim = 0;
     if (fixed.itemDust !== undefined && !(finite(fixed.itemDust) && fixed.itemDust >= 0)) fixed.itemDust = 0;
     if (fixed.staffAtClaim !== undefined && !(finite(fixed.staffAtClaim) && fixed.staffAtClaim >= 0)) delete fixed.staffAtClaim;

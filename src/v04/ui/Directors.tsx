@@ -72,9 +72,9 @@ function DirectorCard({ company, act, dir }: { company: CompanyState; act: Act; 
     <p className="v7-perk"><b>Aura</b> {spec.auraText} (every battle in their dungeon)</p>
     <p className="v7-perk"><b>{directorAbilityName(dir.id)}</b> {spec.abilityText} (every 3rd action, in the Dungeon Heart)</p>
     <div className="v7-row">
-      <button type="button" className="v7-btn primary" disabled={!!block} onClick={() => act(c => levelUpDirector(c, dir.id), 'level')}>
+      <button type="button" className="v7d-btn primary" disabled={!!block} onClick={() => act(c => levelUpDirector(c, dir.id), 'level')}>
         Level up<small>{block ?? `${abbreviate(cost)} souls`}</small></button>
-      <button type="button" className="v7-btn" aria-expanded={picking} onClick={() => setPicking(p => !p)}>{seat ? 'Reassign' : 'Assign'}<small>Director’s Chair</small></button>
+      <button type="button" className="v7d-btn" aria-expanded={picking} onClick={() => setPicking(p => !p)}>{seat ? 'Reassign' : 'Assign'}<small>Director’s Chair</small></button>
     </div>
     {picking && <DungeonPicker company={company} act={act} id={dir.id} onDone={() => setPicking(false)} />}
   </article>;
@@ -111,7 +111,7 @@ export function DirectorChair({ company, act, n }: { company: CompanyState; act:
       <span className="v7-chair-copy"><small>Director’s Chair</small>
         <b>{seated ? directorName(seated.id) : 'Empty'}</b>
         <small>{seated ? `Lv ${seated.level} · ${directorBlurb(seated.id)}` : 'Seat a Director: aura on every battle here, and a boss at the Heart.'}</small></span>
-      <button type="button" className="v7-btn" aria-expanded={picking} onClick={() => setPicking(p => !p)}>{seated ? 'Change' : 'Seat'}</button>
+      <button type="button" className="v7d-btn" aria-expanded={picking} onClick={() => setPicking(p => !p)}>{seated ? 'Change' : 'Seat'}</button>
     </div>
     {picking && <div className="v7-picker" role="list" aria-label="Choose a Director">
       {all.map(dir => {

@@ -31,7 +31,7 @@ export function ManageDrawer({ company, act, n, target, onClose }: { company: Co
     const cost = upgradePrice(company, n, target.tile);
     const slots = capacity(d, { kind: 'room', tile: target.tile }, company);
     return <Drawer open onClose={onClose} title={`Minion room · Lv ${tile.level}`}>
-      <div className="v6-manage-row"><BoardTileIcon id="minion_room" /><span><b>{slots} guard slot{slots > 1 ? 's' : ''}</b><small>+{(RAID.roomLevelBonusPct + talentBonus(company).roomLevelBonusPct) * (tile.level - 1)}% monster stats here · more slots at Lv 5 and 15</small></span>
+      <div className="v6-manage-row"><BoardTileIcon id="minion_room" /><span><b>{slots} guard slot{slots > 1 ? 's' : ''}</b><small>+{(RAID.roomLevelBonusPct + talentBonus(company).roomLevelBonusPct) * (tile.level - 1)}% monster stats here · a 2nd desk at Lv 15</small></span>
         <button type="button" className="v4-buy" disabled={company.gold < cost} onClick={() => act(c => upgradeTile(c, n, target.tile), 'level')}>Lv {tile.level + 1} <UiIcon name="gold" />{abbreviate(cost)}</button></div>
       <StaffPicker company={company} act={act} n={n} post={{ kind: 'room', tile: target.tile }} onDone={onClose} />
     </Drawer>;

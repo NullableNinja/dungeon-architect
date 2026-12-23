@@ -174,6 +174,7 @@ const isRaiding = (c: CompanyState) => !!c.raid;
 /** Pick a career path for the first time (free, at Associate). */
 export function chooseCareer(c: CompanyState, uid: string, pathId: string): CompanyState {
   const m = findMonster(c, uid);
+  if (isRaiding(c)) fail('Career changes wait until the raid is over.'); // review M3
   if (m.career) fail('This employee already has a career path. Use a respec to change it.');
   if (m.level < CAREER_UNLOCK_LEVEL) fail(`Career paths open at level ${CAREER_UNLOCK_LEVEL} (Associate).`);
   const path = careerPath(m.type, pathId) ?? fail('That is not one of this employee’s career paths.');

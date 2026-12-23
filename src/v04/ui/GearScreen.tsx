@@ -370,8 +370,8 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
     <Drawer open={!!item} onClose={() => setSelected(null)} title={item ? 'Item file' : ''}>
       {item && <ItemDrawer company={company} item={item} owner={worn.get(item.uid)} act={act} onClose={() => setSelected(null)} onAudit={uid => { setSelected(null); setAuditing(uid); }} />}
     </Drawer>
-    <Drawer open={!!auditing || !!company.audit} onClose={() => setAuditing(null)} title="Internal audit" wide>
-      {(auditing || company.audit) && <AuditView company={company} act={act} itemUid={company.audit?.item ?? auditing ?? undefined} onClose={() => setAuditing(null)} />}
+    <Drawer open={!!auditing} onClose={() => setAuditing(null)} title="Internal audit" wide>
+      {auditing && <AuditView company={company} act={act} itemUid={company.audit?.item ?? auditing ?? undefined} onClose={() => setAuditing(null)} />}
     </Drawer>
     {reveal && <ChestReveal chest={reveal.chest} items={reveal.items} onEquip={() => { equipBest(); closeReveal(); }} onClose={closeReveal} />}
   </div>;

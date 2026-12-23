@@ -61,7 +61,7 @@ function AuditSetup({ company, act, itemUid }: { company: CompanyState; act: Act
         Mastery raises the item’s stats past level 100. The crew keeps its wounds between floors and heals {AUDIT.healPct}% after each one. Cash out whenever you like: what you earned stays.</p>
       {item ? <ItemLine item={item} /> : <p className="v7-warn">No items in the stockroom yet.</p>}
     </Sheet>
-    {!itemUid && items.length > 1 && <details className="v7-picker"><summary className="v7-btn">Choose another item</summary>
+    {!itemUid && items.length > 1 && <details className="v7-picker"><summary className="v7d-btn">Choose another item</summary>
       {items.map(i => <button key={i.uid} type="button" className="v7-pick" aria-pressed={i.uid === chosen} onClick={() => { setChosen(i.uid); setCrew(null); }}>
         <GearIcon defId={i.defId} rarity={i.rarity} /><span><b>{itemName(i)}</b><small>{cap(i.rarity)} · Lv {effectiveLevel(i)}{auditLabel(i) ? ` · ${auditLabel(i)}` : ''}</small></span></button>)}
     </details>}
@@ -72,7 +72,7 @@ function AuditSetup({ company, act, itemUid }: { company: CompanyState; act: Act
         <span><b>{monsterName(m)}</b><small>Lv {m.level} · power {abbreviate(power(company, m))} · {postLabel(company, m.uid)}{chosen && Object.values(m.gear).includes(chosen) ? ' · wears this item' : ''}</small></span>
       </button>)}
     </div>
-    <button type="button" className="v7-btn primary" disabled={!!block} onClick={() => item && act(c => startAudit(c, item.uid, picked), 'tap')}>
+    <button type="button" className="v7d-btn primary" disabled={!!block} onClick={() => item && act(c => startAudit(c, item.uid, picked), 'tap')}>
       Open the audit<small>{block ?? `${abbreviate(fee)} bones`}</small></button>
   </section>;
 }
@@ -89,6 +89,7 @@ function CrewHp({ company, run }: { company: CompanyState; run: AuditRun }) {
 }
 
 function AuditFloor({ company, act, run }: { company: CompanyState; act: Act; run: AuditRun }) {
+  const [shownAt] = useState(() => Date.now()); // UI review: a double-tap on Skip must not cash out
   const item = company.inventory.find(i => i.uid === run.item);
   const senior = isSeniorFloor(run.floor);
   const standing = auditCrewStanding(run).length;
@@ -105,8 +106,8 @@ function AuditFloor({ company, act, run }: { company: CompanyState; act: Act; ru
     <CrewHp company={company} run={run} />
     {block && <p className="v7-warn">{block}</p>}
     <div className="v7-row">
-      <button type="button" className="v7-btn primary" disabled={!!block} onClick={() => act(fightAuditFloor, 'tap')}>{run.gained.floors ? 'Continue' : 'Begin'}<small>Floor {run.floor}</small></button>
-      <button type="button" className="v7-btn" onClick={() => act(cashOutAudit, 'tap')}>Cash out<small>Keep +{run.gained.mastery} mastery</small></button>
+      <button type="button" className="v7d-btn primary" disabled={!!block} onClick={() => act(fightAuditFloor, 'tap')}>{run.gained.floors ? 'Continue' : 'Begin'}<small>Floor {run.floor}</small></button>
+      <button type="button" className="v7d-btn" onClick={() => { if (Date.now() - shownAt < 450) return; act(cashOutAudit, 'tap'); }}>Cash out<small>Keep +{run.gained.mastery} mastery</small></button>
     </div>
   </section>;
 }
@@ -117,7 +118,7 @@ function AuditBattle({ company, act, run, speed }: { company: CompanyState; act:
   return <section className="v7-audit" aria-label="Item Audit battle">
     <p className="v7-floor"><small>{item ? itemName(item) : 'Audit'}{isSeniorFloor(run.floor) ? ' · Senior Auditor' : ''}</small>Floor {run.floor}</p>
     <BattleView battle={run.battle!} speed={speed} onDone={done} theme="tower" stage={item ? auditStageUrl(auditStageOf(item)) : undefined} />
-    <button type="button" className="v7-btn" onClick={done}>Skip to the result</button>
+    <button type="button" className="v7d-btn" onClick={done}>Skip to the result</button>
   </section>;
 }
 
@@ -136,6 +137,6 @@ function AuditReport({ company, act, run, onClose }: { company: CompanyState; ac
       {item && <ItemLine item={item} />}
       <p className="v7-note">Mastery is already on the item{fallen ? ', whatever happened on the last floor' : ''}.</p>
     </Sheet>
-    <button type="button" className="v7-btn primary" onClick={() => { act(closeAudit, 'tap'); onClose?.(); }}>File the report</button>
+    <button type="button" className="v7d-btn primary" onClick={() => { act(closeAudit, 'tap'); onClose?.(); }}>File the report</button>
   </section>;
 }

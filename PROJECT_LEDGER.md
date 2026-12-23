@@ -1404,3 +1404,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - One entry point for ChatGPT/Codex: an ordered queue with GO/HOLD status. Item 1 (doc 30 Paper Material batch 1) is GO now; batches 2-5 open as each merges; authored text and isolated code modules (doc 33) on HOLD until written. Doc 30/31 (art director phase 2) merged as 68eac2d.
 - Evidence: Docs only. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-001.md).
 - Next: Tommy points ChatGPT at docs/CHATGPT_QUEUE.md.
+
+<!-- change: 20261223-claude-v07-review-fixes-001 -->
+### 20261223-claude-v07-review-fixes-001 — fix(v0.7): four-reviewer findings — audit item safe from the cap, tenure/gem farming closed, old saves keep their crews, buyout banks pending income, UI escapes and double-taps
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Engine: cap auto-sale skips the audited and mastered items; Director tenure only from deeper HQ clears (tenureN, repaired in saves); divisions don't re-pay first-clear gems; clock-back never re-rolls an earlier briefing; careers locked mid-raid; contract recruits count as hires; old saves re-place monsters that no longer fit shrunken desks into free desks; buyout collects every supervisor first; Leave refused mid-battle. UI: the audit drawer closes; Skip→Cash out and contract double-taps guarded; Auto-continue countdown pauses under drawers; Home plan keeps 300 px and scrolls at 360; desk and rank-unlock copy corrected; one v0.7 explainer per screen per session; 'No thanks' also skips the guided raid; Directors/Audit buttons get their own class (CSS collision).
+- Evidence: Full suite 60 files / 716 tests (--maxWorkers=2); new tests/v07-review-fixes.test.ts; tsc clean. [Work log](worklogs/claude/20261223-claude-v07-review-fixes-001.md).
+- Next: Tommy's approval to publish v0.7.

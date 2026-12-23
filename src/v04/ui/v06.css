@@ -392,3 +392,6 @@ h3, h4, .v4-section-title { text-shadow: 1px 1px 0 #000; }
 .v61-temps small { color: var(--text-dim); font-size: .74rem; }
 .v61-temps-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .v61-temps-actions button { min-height: 36px; padding: 0 10px; font-size: .78rem; }
+/* UI review 5: the floor plan never collapses at 360 px; Home scrolls instead */
+.v6-home { overflow-y: auto; }
+.v6-home > .v6-home-plan { min-height: 300px; }

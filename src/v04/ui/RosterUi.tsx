@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import type { CompanyState } from '../engine/company';
 import { monsterText } from '../engine/content';
 import { CONTRACT, MYTHIC_CONTRACT } from '../engine/data07';
@@ -24,6 +24,7 @@ export function RarityBadge({ rarity }: { rarity: MonsterRarity }) {
 
 /** Treasury / tavern card: gem Hiring Contract (legendary) and Mythic Contract, with their pity counters. */
 export function HiringContractCard({ company, act }: { company: CompanyState; act: Act }) {
+  const lastSign = useRef(0); // UI review: a double-tap must not sign twice
   const gems = company.gems ?? 0;
   const owned = new Set(company.monsters.map(m => m.type));
   const row = (kind: 'legendary' | 'mythic') => {
@@ -36,7 +37,7 @@ export function HiringContractCard({ company, act }: { company: CompanyState; ac
         <small>{kind === 'mythic' ? 'A mythic recruit of a legendary type.' : 'A guaranteed legendary recruit.'}{' '}
           {sure ? 'This one guarantees a type you do not have yet.' : `A new type is guaranteed within ${terms.pity - pity} contract${terms.pity - pity === 1 ? '' : 's'}.`}</small>
       </span>
-      <button type="button" className="v4-buy" disabled={gems < terms.gems} onClick={() => act(c => (kind === 'mythic' ? mythicContract(c) : hireContract(c)), 'rankup')}>Sign · {terms.gems} gems</button>
+      <button type="button" className="v4-buy" disabled={gems < terms.gems} onClick={() => { if (Date.now() - lastSign.current < 900) return; lastSign.current = Date.now(); act(c => (kind === 'mythic' ? mythicContract(c) : hireContract(c)), 'rankup'); }}>Sign · {terms.gems} gems</button>
     </div>;
   };
   return <section className="v7-contracts" data-hiring-contracts>

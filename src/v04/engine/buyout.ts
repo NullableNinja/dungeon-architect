@@ -1,5 +1,7 @@
 import type { CompanyState } from './company';
 import { newCompany } from './company';
+import { claimIncome } from './dungeon';
+import { addXp } from './actions';
 import { monsterRarity } from './recruit';
 import { RARITY_STAT_MULT } from './data07';
 import { divisionsAfterBuyout } from './divisions'; // v0.7b divisions
@@ -31,6 +33,8 @@ export function buyoutBlock(c: CompanyState): string | null {
 
 export function investorBuyout(c: CompanyState, now = 0): CompanyState {
   const block = buyoutBlock(c); if (block) fail(block);
+  // v0.7 review I-2: bank every supervisor's pending souls, gems and gear first (gold resets anyway).
+  for (const d of c.dungeons) if (d.manager) c = claimIncome(c, d.n, now, addXp);
   const buyouts = (c.buyouts ?? 0) + 1;
   const seed = `${c.seed.split('~')[0]}~b${buyouts}`;
   const fresh = newCompany(seed, now);

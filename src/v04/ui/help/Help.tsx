@@ -86,8 +86,13 @@ export function Explainer({ id, company, act, when = true }: { id: ExplainerId; 
  * v0.7: the one first-time explainer this screen is due to show (see `v07ExplainerFor`), or nothing. Mount one per
  * screen, beside that screen's v0.6 explainers; it stays quiet while they or the guided raid are up.
  */
+/** UI review: one v0.7 explainer per screen per session, so an upgraded save isn't buried under a chain of cards. */
+const shownThisSession = new Map<HelpScreen, string>();
 export function ScreenExplainer({ screen, company, act }: { screen: HelpScreen; company: CompanyState; act: Act }) {
-  const id = v07ExplainerFor(company, screen);
+  const due = v07ExplainerFor(company, screen);
+  const first = shownThisSession.get(screen);
+  if (due && !first) shownThisSession.set(screen, due);
+  const id = due && (!first || first === due) ? due : null;
   return id ? <Explainer key={id} id={id} company={company} act={act} /> : null;
 }
 
@@ -114,7 +119,7 @@ export function OrientationOffer({ company, act, onStart }: { company: CompanySt
     <StaffCameo roles={['executive assistant']} staffKey="coach" line="We have a new two-minute guided raid. Attendance optional, for once." />
     <div className="v6h-row">
       <button type="button" className="v6h-btn primary" onClick={() => { act(c => requestOrientation(markSeen(c, 'orientation-offer'))); onStart?.(); }}>Take the 2-minute orientation</button>
-      <button type="button" className="v6h-btn" onClick={() => act(c => markSeen(c, 'orientation-offer'))}>No thanks</button>
+      <button type="button" className="v6h-btn" onClick={() => act(c => markSeen(markSeen(c, 'orientation-offer'), 'orientation'))}>No thanks</button>
     </div>
   </section>;
 }
