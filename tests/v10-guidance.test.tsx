@@ -162,7 +162,7 @@ describe('R-050 / R-023 the Spotlight and one guidance queue', () => {
     const d1 = { ...base.dungeons[0]!, cleared: true, raidsWon: 5 };
     const c: CompanyState = { ...base, dungeons: [d1, newDungeon(base.seed, 2, 0)], counters: { ...base.counters, raids: 6, raidsWon: 5 },
       seen: ['orientation', 'orientation-offer', 'forks', 'cards', 'managers', 'unlocks:baseline'] };
-    expect(pendingAnnouncements(c)).toEqual(['traps', 'treasury', 'forge']);
+    expect(pendingAnnouncements(c)).toEqual(['traps', 'treasury', 'forge', 'incidents']);
     localStorage.setItem(V04_SAVE_KEY, encodeSave(c, 0));
     const settle = async (ms: number) => { await reactAct(async () => { await new Promise(r => setTimeout(r, ms)); }); };
     reactAct(() => root.render(<V04App />));
@@ -174,7 +174,7 @@ describe('R-050 / R-023 the Spotlight and one guidance queue', () => {
     expect(currentTour()?.tour.id).toBe('dept:traps');
     window.dispatchEvent(new Event('pagehide'));
     const saved = decodeSave(localStorage.getItem(V04_SAVE_KEY)!);
-    expect(pendingAnnouncements(saved)).toEqual(['treasury', 'forge']);
+    expect(pendingAnnouncements(saved)).toEqual(['treasury', 'forge', 'incidents']);
     // The memo waits for the tour; once it ends the other departments come back.
     expect(document.querySelector('button[aria-label="Show me Treasury"]')).toBeNull();
     reactAct(() => endTour());

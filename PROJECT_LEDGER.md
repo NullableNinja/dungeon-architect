@@ -2468,3 +2468,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Presentation only: no rule, price or rate changes; saves compatible (one optional `seen` mark). New: engine `nextStep.ts`, `whyNot.ts`, `choiceCues.ts`; UI `guide/` (Spotlight, queue, tours, NextStep, Cues). "Show me" files only its row and lands on a Spotlight; memos, explainers and tours never stack. Eight Handbook pages and nine glossary terms (placeholder copy for the narrative owner), pages locked until their department opens. Nav-team files got small mount points only.
 - Evidence: tsc clean; 1,357 tests passed (52 skipped), incl. the 8 h golden save's first row "Post 9 idle monsters"; build OK; 11/11 art validators PASS; phone smoke 40/40. [Work log](worklogs/claude/20261224-claude-v1-guidance-001.md).
 - Next: lead integrates with the nav overhaul (move `NextStepButton`/`SpotlightHost` as needed); narrative owner replaces the copy; R-057 Tips archive and the tips registry remain.
+
+<!-- change: 20261224-claude-v1-int-002 -->
+### 20261224-claude-v1-int-002 — v1.0 integration: guidance meets navigation and battle controls
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v1.0 push (docs/43), branch v1-int.
+- Merged W4 guidance (7d6d7a4). Resolved 10 files: "Show me" now goes through navigation's go() then starts the department Spotlight; the memo's calm check uses rooms; the room header keeps Help (the top-bar Help from W4 dropped, the Directors spotlight hook and Handbook locking kept); the roll button keeps juice's no-spoiler die with W4's why-not label; the champion intro precedes the Incident Report, which carries W4's premise; e2e helpers keep selectRoom with W4's dismissTip.
+- Added Spotlight tours for Workplace Incidents and Battle stances (W4 predates them). One W4 test expected three D1 departments; Workplace Incidents is a fourth since v0.10, so the expectation now includes it.
+- Evidence: [work log](worklogs/claude/20261224-claude-v1-int-002.md).
