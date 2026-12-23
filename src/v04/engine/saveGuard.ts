@@ -144,6 +144,9 @@ export function sanitizeWorld<T>(raw: T): T {
       ? (d.tiles as Obj[]).map(t => ({ ...t, level: clampInt(t.level, 1, MAX_TILE_LEVEL, 1), ...(t.kind === 'trap' ? { trap: oneOf(TRAP_IDS, t.trap) ? t.trap : 'spikes' } : {}) }))
       : newDungeon(seed, n).tiles;
     const manager = isObj(d.manager) ? { ...d.manager, level: clampInt(d.manager.level, 1, MAX_MANAGER_LEVEL, 1) } : null;
+    // v0.8 WP-03: the Interim Supervisor's marks are kept only when well-formed (absent = an ordinary supervisor).
+    if (manager) { const m = manager as Obj; if (m.interim !== true) delete m.interim; if (!num(m.since) || (m.since as number) < 0) delete m.since; if (!m.interim) delete m.since; }
+    if (d.firstSession !== true) delete (d as Obj).firstSession;
     const { chords, incomeDust, ...rest } = d;
     const fraction = (x: unknown) => num(x) && x >= 0 && x < 1;
     const dustOk = isObj(incomeDust) && fraction(incomeDust.gold) && fraction(incomeDust.souls) && fraction(incomeDust.xp);

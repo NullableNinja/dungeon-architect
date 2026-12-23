@@ -1,0 +1,105 @@
+// v0.8 WP-03: the first session hooks (designer brief 2026-12-23, WP-03).
+// Only a NEW company gets this: `newCompany(seed, now, { firstSession: true })` marks its first dungeon. Existing saves
+// carry no marks, so none of it applies to them.
+import type { CompanyState } from './company';
+import type { DungeonState } from './dungeon';
+import type { MonsterInstance } from './types';
+import { boardLayout } from './board';
+import { managerCost } from './data05';
+
+export const FIRST_SESSION = {
+  /** Boss alarm turns of a new company's first raid (12 turns, about 12 taps). */
+  gates: [4, 8, 12] as [number, number, number],
+  /** Tiles (inclusive) that must hold a Spikes trap. */
+  trapTiles: [2, 5] as [number, number],
+  /** The Interim Supervisor earns this share of a level-1 supervisor's gold and souls (no gems, no gear, no XP). */
+  interimPct: 25,
+} as const;
+
+/** The Interim Supervisor is a `manager` flagged `interim`; `since` is when it clocked in (absent until the app stamps it). */
+export type ManagerState = { level: number; interim?: true; since?: number };
+const managerOf = (d: DungeonState) => d.manager as ManagerState | null;
+export const isInterim = (d: DungeonState): boolean => managerOf(d)?.interim === true;
+/** True during a new company's very first raid of dungeon 1 (no raid won or lost there yet). */
+export const firstRaidPending = (d: DungeonState): boolean => d.firstSession === true && d.raidsWon + d.raidsLost === 0;
+/** Income multiplier for this dungeon's supervisor: 0.25 for the Interim Supervisor, else 1. */
+export const interimMult = (d: DungeonState): number => (isInterim(d) ? FIRST_SESSION.interimPct / 100 : 1);
+/** An interim supervisor that has not clocked in yet earns nothing (the app stamps the time on the next action). */
+export const interimWaiting = (d: DungeonState): boolean => isInterim(d) && !Number.isFinite(managerOf(d)!.since);
+
+/** Breadth-first route distance from START over the floor plan. */
+function routeDistance(d: DungeonState): number[] {
+  const layout = boardLayout(d.tiles.length, d.chords ?? 0);
+  const dist = Array<number>(d.tiles.length).fill(Infinity);
+  dist[0] = 0;
+  const queue = [0];
+  while (queue.length) {
+    const at = queue.shift()!;
+    for (const to of layout.links[at] ?? []) if (dist[to] === Infinity) { dist[to] = dist[at]! + 1; queue.push(to); }
+  }
+  return dist;
+}
+
+/**
+ * Stage a new company's first dungeon: a Spikes trap on tiles 2–5 (moved there from elsewhere on the board, so the
+ * tile counts stay the same), the starter Goblin Grunt in the minion room closest to START along the route, and the
+ * other starters at the Dungeon Heart.
+ */
+export function stageFirstDungeon(d0: DungeonState, monsters: MonsterInstance[]): DungeonState {
+  const tiles = d0.tiles.map(t => ({ ...t }));
+  const [lo, hi] = FIRST_SESSION.trapTiles;
+  let at = tiles.findIndex((t, i) => i >= lo && i <= hi && t.kind === 'trap');
+  if (at < 0) {
+    // Swap a trap from outside 2–5 with the first plain tile inside it (corridor first, never a minion room).
+    const from = tiles.findIndex((t, i) => (i < lo || i > hi) && t.kind === 'trap');
+    const inside = [...Array(hi - lo + 1).keys()].map(k => k + lo);
+    const to = inside.find(i => tiles[i]!.kind === 'corridor') ?? inside.find(i => tiles[i]!.kind !== 'minion_room') ?? lo;
+    if (from >= 0) [tiles[from], tiles[to]] = [tiles[to]!, tiles[from]!];
+    else tiles[to] = { kind: 'trap', level: 1 };
+    at = to;
+  }
+  tiles[at] = { ...tiles[at]!, kind: 'trap', trap: 'spikes', level: 1 };
+  // Rooms follow their tiles.
+  const rooms: Record<string, string[]> = {};
+  tiles.forEach((t, i) => { if (t.kind === 'minion_room') rooms[String(i)] = []; });
+  const dist = routeDistance({ ...d0, tiles });
+  const nearest = Object.keys(rooms).map(Number).sort((a, b) => dist[a]! - dist[b]! || a - b)[0];
+  const grunt = monsters.find(m => m.type === 'goblin_grunt');
+  if (grunt && nearest !== undefined) rooms[String(nearest)] = [grunt.uid];
+  const posted = grunt && nearest !== undefined ? grunt.uid : null;
+  return { ...d0, tiles, rooms, bosses: { ...d0.bosses, final: monsters.map(m => m.uid).filter(uid => uid !== posted) }, firstSession: true };
+}
+/** The minion room closest to START along the route (the Grunt's post in a first session). */
+export const firstRoomTile = (d: DungeonState): number | null => {
+  const dist = routeDistance(d);
+  const rooms = Object.keys(d.rooms).map(Number).sort((a, b) => dist[a]! - dist[b]! || a - b);
+  return rooms[0] ?? null;
+};
+
+/**
+ * Called by finishRaid for a dungeon staged by `stageFirstDungeon`. The first raid WON there hires the Interim
+ * Supervisor (unless a supervisor is already on duty) and ends the first session; a loss changes nothing (later
+ * raids use the normal alarm turns because `firstRaidPending` is over).
+ */
+export function afterFirstSessionRaid(c: CompanyState, n: number, won: boolean): CompanyState {
+  const d = c.dungeons.find(x => x.n === n);
+  if (!d || !d.firstSession || !won) return c;
+  const { firstSession: _done, ...rest } = d;
+  const next: DungeonState = rest.manager ? rest : { ...rest, manager: { level: 1, interim: true } as ManagerState };
+  return { ...c, dungeons: c.dungeons.map(x => (x.n === n ? next : x)) };
+}
+
+/** Clock the Interim Supervisor in: from now on it accrues. Idempotent; the app calls it after every action. */
+export function stampInterim(c: CompanyState, now: number): CompanyState {
+  if (!Number.isFinite(now) || !c.dungeons.some(interimWaiting)) return c;
+  return {
+    ...c,
+    dungeons: c.dungeons.map(d => (interimWaiting(d)
+      ? { ...d, manager: { ...(d.manager as ManagerState), since: now }, lastClaim: now, staffAtClaim: Object.values(d.rooms).flat().concat(d.bosses.mini, d.bosses.mid, d.bosses.final).filter(uid => c.monsters.some(m => m.uid === uid)).length }
+      : d)),
+  };
+}
+
+/** "Make it permanent": what hiring this dungeon's supervisor costs (free while the Interim Supervisor holds the post). */
+export const hireCost = (d: DungeonState): number => (isInterim(d) ? 0 : managerCost(d.n));
+// end v0.8 WP-03

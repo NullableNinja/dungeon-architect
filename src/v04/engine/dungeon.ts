@@ -8,6 +8,7 @@ import type { CompanyState } from './company';
 import { talentBonus } from './talents';
 import { bump } from './lifetime';
 import { dungeonCareerSum } from './careers';
+import { FIRST_SESSION, firstRaidPending, interimMult, interimWaiting, isInterim } from './firstSession'; // v0.8 WP-03
 
 /** One tile of a dungeon board. Rooms and traps have levels that persist between raids. */
 export interface BoardTile { kind: TileId; trap?: TrapId; level: number }
@@ -33,6 +34,8 @@ export interface DungeonState {
   director?: string;
   /** Temp Agency: temps on each post's empty desks, keyed by `postKey` (absent = none). */
   temps?: Record<string, number>;
+  /** v0.8 WP-03: dungeon 1 of a new company until its first raid is won (shorter first raid, Interim Supervisor). */
+  firstSession?: true;
 }
 export type Post = { kind: 'room'; tile: number } | { kind: 'boss'; gate: BossGate };
 
@@ -66,7 +69,7 @@ export function layoutOf(d: DungeonState): BoardLayout {
   return layout;
 }
 export const dungeonOf = (c: CompanyState, n: number): DungeonState => c.dungeons.find(d => d.n === n) ?? fail(`Dungeon ${n} is not open yet.`);
-export const gatesFor = (d: DungeonState) => alarmGates(d.n);
+export const gatesFor = (d: DungeonState): [number, number, number] => (firstRaidPending(d) ? [...FIRST_SESSION.gates] : alarmGates(d.n)); // v0.8 WP-03: 4/8/12 in a new company's first raid
 export const raidsNeeded = (d: DungeonState) => partiesToClear(d.n);
 export const totalLevels = (d: DungeonState) => d.tiles.reduce((t, tile) => t + (tile.kind === 'minion_room' || tile.kind === 'trap' ? tile.level : 0), 0);
 export function stationedIn(d: DungeonState): string[] {
@@ -208,6 +211,12 @@ export function addTrap(c: CompanyState, n: number, index: number, trap: TrapId)
 export function hireManager(c: CompanyState, n: number, now: number): CompanyState {
   const d = dungeonOf(c, n);
   if (!d.cleared) fail('Clear this dungeon before hiring its manager.');
+  // v0.8 WP-03: "Make it permanent" is free; the Interim Supervisor's pending pay is banked first, at its rate.
+  if (isInterim(d)) {
+    const paid = claimIncome(c, n, now, x => x);
+    return replaceDungeon(paid, { ...dungeonOf(paid, n), manager: { level: 1 }, lastClaim: now, staffAtClaim: stationedIn(d).filter(uid => c.monsters.some(m => m.uid === uid)).length });
+  }
+  // end v0.8 WP-03
   if (d.manager) fail('This dungeon already has a manager.');
   const cost = managerCost(n);
   if (c.gold < cost) fail(`Not enough gold (${cost} needed).`);
@@ -228,30 +237,33 @@ const split = (carried: number, earned: number): [number, number] => { const tot
 export function levelUpManager(c: CompanyState, n: number): CompanyState {
   const d = dungeonOf(c, n);
   if (!d.manager) fail('Hire a manager for this dungeon first.');
+  if (isInterim(d)) fail('Make the Interim Supervisor permanent first (free once the dungeon is cleared).'); // v0.8 WP-03
   const cost = managerLevelCost(n, d.manager!.level);
   if (!Number.isFinite(cost) || c.gold < cost) fail(`Not enough gold (${cost} needed).`);
   return replaceDungeon({ ...c, gold: c.gold - cost }, { ...d, manager: { ...d.manager!, level: d.manager!.level + 1 } });
 }
 /** What a managed dungeon has earned since the last claim, capped; clock skew (now before lastClaim) earns nothing. */
 export function pendingIncome(c: CompanyState, d: DungeonState, now: number): Income {
-  if (!d.manager || !Number.isFinite(now)) return { hours: 0, gold: 0, souls: 0, xp: 0, gems: 0, gemDust: 0, items: 0, itemDust: 0 };
+  if (!d.manager || !Number.isFinite(now) || interimWaiting(d)) return { hours: 0, gold: 0, souls: 0, xp: 0, gems: 0, gemDust: 0, items: 0, itemDust: 0 }; // v0.8 WP-03: an unstamped interim earns nothing yet
   const hours = Math.min(offlineCapHours(c.rank), Math.max(0, (now - d.lastClaim) / 3_600_000));
   const staffNow = stationedIn(d).filter(uid => c.monsters.some(m => m.uid === uid)).length;
   const staff = Math.min(staffNow, d.staffAtClaim ?? staffNow); // A-07
   const level = d.manager.level ?? 1;
-  const gemDust = GEMS_PER_MANAGER_HOUR * hours;
+  // v0.8 WP-03: the Interim Supervisor earns 25% of the gold and souls, and no gems, gear or XP.
+  const interim = isInterim(d), share = interimMult(d);
+  const gemDust = interim ? 0 : GEMS_PER_MANAGER_HOUR * hours;
   const t = talentBonus(c);
   // A-04: fractions carry over, so collecting often pays the same as collecting rarely.
   const carried = d.incomeDust ?? { gold: 0, souls: 0, xp: 0 };
-  const [gold, goldDust] = split(carried.gold, incomePerHour(d.n, totalLevels(d), staff, d.tiles.filter(t => t.kind === 'minion_room' || t.kind === 'trap').length, level) * t.supervisorMult * hours);
-  const [souls, soulDust] = split(carried.souls, soulsPerHour(d.n, level) * hours);
-  const [xp, xpDust] = split(carried.xp, managerXpPerHour(d.n) * t.xpMult * hours);
+  const [gold, goldDust] = split(carried.gold, incomePerHour(d.n, totalLevels(d), staff, d.tiles.filter(t => t.kind === 'minion_room' || t.kind === 'trap').length, level) * t.supervisorMult * hours * share);
+  const [souls, soulDust] = split(carried.souls, soulsPerHour(d.n, level) * hours * share);
+  const [xp, xpDust] = split(carried.xp, interim ? 0 : managerXpPerHour(d.n) * t.xpMult * hours);
   return {
     hours, gold, souls, xp, dust: { gold: goldDust, souls: soulDust, xp: xpDust },
     gems: Math.floor((c.gemDust ?? 0) + gemDust + 1e-9),
     gemDust,
-    items: Math.floor((d.itemDust ?? 0) + gearPerManagerHour(level) * hours + 1e-9),
-    itemDust: gearPerManagerHour(level) * hours,
+    items: interim ? 0 : Math.floor((d.itemDust ?? 0) + gearPerManagerHour(level) * hours + 1e-9),
+    itemDust: interim ? 0 : gearPerManagerHour(level) * hours,
   };
 }
 /** Bank a managed dungeon's earnings; XP goes to the monsters stationed there. */

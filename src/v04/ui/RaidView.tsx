@@ -13,8 +13,7 @@ import { BattleView } from './BattleView';
 import { Drawer, Sheet, Stamp, useAnyDrawerOpen } from './paper';
 import { Coach } from './help/Coach';
 import { HeatMeter, ParcelCounter } from './Divisions';
-import { Explainer, HelpButton } from './help/Help';
-import { explainerDue } from './help/seen';
+import { HelpButton } from './help/Help';
 import { FloorPlan } from './FloorPlan';
 import { ManageDrawer, type ManageTarget } from './ManageDrawer';
 import { UiIcon } from './art';
@@ -210,8 +209,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     </div>
     <p key={popup?.key ?? 'idle'} className={`v6-ticker ${popup ? 'fresh' : ''} v6-ticker-${popup?.kind ?? r.log.at(-1)?.kind ?? 'start'}`} role="status" aria-live="polite">{r.log.at(-1)?.text ?? r.info.intro}</p>
     <Coach company={company} act={act} />
-    <Explainer id="forks" company={company} act={act} when={explainerDue(company, 'forks')} />
-    <Explainer id="cards" company={company} act={act} when={explainerDue(company, 'cards')} />
+    {/* v0.8 WP-04: the forks and cards explainers moved to Home's calm queue (help/seen.ts). */}
     <div className="v5-autopilot" role="group" aria-label="Autopilot">
       <small>Autopilot <HelpButton topic="autopilot" /></small>
       {AUTOPILOT.map(a => <button key={a.id} type="button" aria-pressed={autopilot === a.id} onClick={() => onAutopilot(a.id)}>{a.label}</button>)}

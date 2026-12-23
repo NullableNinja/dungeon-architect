@@ -1534,3 +1534,27 @@ Each commit must include at least one new change marker. Include date/time with 
   - Engine: additive optional `Landing.ev` (fenced `// v0.8 events`) measured from applied deltas (hero HP before/after, sack, bones, buffs, memo gold/souls/monster HP/trap levels), so WP-01 healing changes flow through. RaidView: one fenced mount line. Code in src/v04/ui/events/.
 - Evidence: tests/v08-events.test.tsx 15/15 (engine numbers equal the applied deltas over 6 seeded raids; mapping; queue; timing); full suite 60 files / 728 passed, 2 skipped (--maxWorkers=2); tsc clean; vite build OK. Playwright 390×844 Auto-roll: 13 distinct cards captured and inspected, zero page errors, also under reduced motion. [Work log](worklogs/claude/20261223-claude-v08-events-001.md).
 - Next: process fx-library batch 2 (coin_shower, soul_gain, loot_sack_states, vault_door_states) so those cards play their art (fallbacks render now; states are addressed by name). XP is still only granted at raid end (outcome screen), so no in-raid XP card. paper.css can theme `.event-card*` / `.event-feed*`.
+<!-- change: 20261223-claude-v08-firstsession-001 -->
+### 20261223-claude-v08-firstsession-001 — feat: v0.8 WP-03 first session (12-turn first raid, Interim Supervisor) and WP-04 coach chips, calm explainers
+- Date: 2026-12-23 (America/Chicago); actor: Claude (v0.8 WP-03/04 agent); task: v0.8 designer brief WP-03 and WP-04; worktree branch based on claude/focused-ptolemy-0g8hln @ 4b522fb. Not pushed.
+- **WP-03, for new companies only** (`newCompany(…, { firstSession: true })`, used by the app through `newPlayerCompany`):
+  - the first raid's alarms ring at 4 / 8 / 12;
+  - a Spikes trap sits on tiles 2–5;
+  - the Goblin Grunt is posted in the room nearest START; Slime and Shaman are at the Heart;
+  - the seed variant is chosen so the first raid is won with a room fight and a trap hit whichever way the player herds.
+- **Interim Supervisor:**
+  - joins after the first raid won and earns 25% of the gold and souls (no gems, gear or XP) under the normal cap, clocked in by the app;
+  - cannot be promoted; "Make it permanent" is free on clear;
+  - Home reads "Interim Supervisor · 25%".
+  - Existing saves are untouched; save repair validates the new marks.
+- **WP-04:**
+  - the coach is now 4 one-line chips (roll, fork, battle, report) with a paper finger on the real control; each advances on the action;
+  - `forks` and `cards` explainers queue for Home (raids 2 and 3) and never open in a raid, and no explainer shows while Auto-path or Auto-continue runs one;
+  - the forks copy says Auto-path chooses when an autopilot is on;
+  - there is no "affordable" card after buying a chest or node.
+- Evidence:
+  - tsc clean; vitest 60 files / 730 tests green (--maxWorkers=2), including the new tests/v08-first-session.test.tsx (18).
+  - Probe: with the staging rules alone, a room fight on only about 40% of seeds; after curation, 0/100 failures and about 4 variants (30 ms) on average.
+  - Playwright on a fresh game at 390×844 and 360×640: a 12-roll first raid showing all 4 chips with Roll visible; Home shows the Interim Supervisor afterwards.
+  - [Work log](worklogs/claude/20261223-claude-v08-firstsession-001.md).
+- Next: fold the first session into the simulator with the WP-01 retune; add the paper-finger atlas cell; WP-05 Collect all should include the interim.

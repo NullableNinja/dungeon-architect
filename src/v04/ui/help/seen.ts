@@ -6,7 +6,7 @@ import { UNLOCKS } from '../../engine/data';
 import { directorsOf } from '../../engine/directors';
 import { monsterRarity } from '../../engine/recruit';
 import { promotionTarget } from '../../engine/roster';
-import { BRANCHES, NODES_PER_BRANCH, nextTalentCost, talentsOwned } from '../../engine/talents';
+import { nextTalentCost, talentsOwned } from '../../engine/talents';
 import { CHESTS, chestPrice } from '../../engine/treasury';
 import type { CoachId, ExplainerId } from './handbook';
 
@@ -50,30 +50,35 @@ export function coachActive(c: CompanyState, forced = false): boolean {
 }
 const coachTouched = (c: CompanyState) => ((c as WithSeen).seen ?? []).some(id => id.startsWith('coach:'));
 
+// v0.8 WP-04: four one-line chips, each advancing on the action (designer brief WP-04).
 /**
- * The coach mark to show now, from the raid state, or null. Marks only appear while the board is waiting for the
- * player (stage roll or fork), never over a battle or a pick, and each one shows until it is dismissed or its moment
- * passes. Order: intro → stations → roll → tiles → alarm, with fork whenever the party stops at one.
+ * The coach chip due now, or null: `roll` while the board waits for a roll, `fork` at a fork, `battle` during a fight,
+ * `report` on the raid's Quarterly Statement. Each shows once: the Coach marks `coach:<step>` as it appears and keeps
+ * the chip up until that moment passes (see `coachMoment`), so the chip goes away when the player acts.
  */
 export function coachStep(c: CompanyState, forced = false): CoachId | null {
   if (!coachActive(c, forced)) return null;
   const open = (id: CoachId) => !hasSeen(c, `coach:${id}`);
   const r = c.raid;
   if (!r) {
-    // The outcome mark closes a tour that actually ran: a brand-new company's first raid, or a requested replay
-    // that got at least one mark in (requestOrientation clears older marks).
+    // The report chip closes a tour that actually ran: a brand-new company's first raid, or a requested replay
+    // that got at least one chip in (requestOrientation clears older marks).
     const ran = c.counters.raids <= 1 ? c.counters.raids === 1 : coachTouched(c);
-    return c.lastOutcome && ran && open('outcome') ? 'outcome' : null;
+    return c.lastOutcome && ran && open('report') ? 'report' : null;
   }
-  if (r.stage === 'fork') return open('fork') ? 'fork' : null;
-  if (r.stage !== 'roll') return null;
-  if (r.turn === 0 && open('intro')) return 'intro';
-  if (r.turn === 0 && open('stations')) return 'stations';
-  if (r.turn <= 1 && open('roll')) return 'roll';
-  if (r.log.some(l => l.roll !== null) && open('tiles')) return 'tiles';
-  if (r.turn >= 2 && open('alarm')) return 'alarm';
+  if (r.stage === 'roll' || r.stage === 'fork' || r.stage === 'battle') { const id: CoachId = r.stage; return open(id) ? id : null; }
   return null;
 }
+/** The moment a chip belongs to: it stays up while this is unchanged, and goes when the player acts. */
+export function coachMoment(c: CompanyState, step: CoachId): string | null {
+  const r = c.raid, raids = c.counters.raids;
+  if (step === 'report') return !r && c.lastOutcome ? `report:${raids}` : null;
+  if (!r || r.stage !== step) return null;
+  return step === 'roll' ? `roll:${raids}:${r.turn}` : step === 'fork' ? `fork:${raids}:${r.turn}:${r.moves ?? 0}` : `battle:${raids}:${r.turn}:${r.gatesDone}`;
+}
+/** Marks to save when `step` appears: its own, plus the end of the orientation with the last one. */
+export const coachMarks = (step: CoachId): string[] => (step === 'report' ? ['coach:report', 'orientation'] : [`coach:${step}`]);
+// end v0.8 WP-04
 
 /**
  * The one-time "Orientation available" card for saves that started before the guided raid existed (§11.4). Players
@@ -111,14 +116,16 @@ export const chestAffordable = (c: CompanyState) => CHESTS.some(ch => (ch.curren
 export function explainerDue(c: CompanyState, id: ExplainerId, ctx: { chestAffordable?: boolean } = {}): boolean {
   if (hasSeen(c, id) || coachActive(c)) return false;
   switch (id) {
-    case 'forks': return c.raid?.stage === 'fork';
-    case 'cards': return c.raid?.stage === 'pick';
+    // v0.8 WP-04: forks and cards wait for a calm moment on Home (no raid running) instead of interrupting one. Not
+    // after the first raid: the coach just showed forks, and that first Home visit belongs to the Interim Supervisor.
+    case 'forks': return !c.raid && !c.lastOutcome && c.counters.raids >= 2;
+    case 'cards': return !c.raid && !c.lastOutcome && c.counters.raids >= 3;
     case 'blacksmith': return c.rank >= UNLOCKS.blacksmith;
     case 'soul_tuning': return c.rank >= UNLOCKS.soulTuning;
     case 'managers': return c.dungeons.some(d => d.cleared);
-    case 'treasury': return !!ctx.chestAffordable;
+    case 'treasury': return !!ctx.chestAffordable && !(c.chestsOpened > 0); // v0.8 WP-04: never right after buying one
     // v0.7
-    case 'strategy_board': return talentsOwned(c) < BRANCHES.length * NODES_PER_BRANCH && c.souls >= nextTalentCost(c);
+    case 'strategy_board': return talentsOwned(c) === 0 && c.souls >= nextTalentCost(c); // v0.8 WP-04: not after buying a node
     case 'case_files': return claimablePages(c).length > 0 || cardsFiled(c) >= V07_EXPLAINER_THRESHOLDS.caseFilesCards;
     case 'daily_briefing': return c.rank > 1;
     case 'directors': return directorsOf(c).length > 0;
@@ -137,16 +144,17 @@ export function nextExplainer(c: CompanyState, ids: readonly ExplainerId[], ctx:
 // ---------- v0.7: which explainer a screen shows ----------
 export type HelpScreen = 'home' | 'crew' | 'gear' | 'hire' | 'company';
 /**
- * Explainers each screen already mounts itself (v0.6): HomeScreen has `managers`, the raid view (inside Home) has
- * `forks` and `cards`, V04App has `blacksmith`/`treasury` on Gear and `soul_tuning` on Company. While one of those is
+ * Explainers each screen already mounts itself (v0.6): HomeScreen has `managers` (v0.8 WP-04: the raid view no longer
+ * mounts `forks` and `cards`; they queue on Home), V04App has `blacksmith`/`treasury` on Gear and `soul_tuning` on Company. While one of those is
  * due, the screen's v0.7 explainer waits, so only one card is ever up.
  */
 export const LEGACY_SCREEN_EXPLAINERS: Record<HelpScreen, readonly ExplainerId[]> = {
-  home: ['managers', 'forks', 'cards'], crew: [], gear: ['blacksmith', 'treasury'], hire: [], company: ['soul_tuning'],
+  // v0.8 WP-04: forks and cards moved to Home's calm queue (V07_SCREEN_EXPLAINERS.home).
+  home: ['managers'], crew: [], gear: ['blacksmith', 'treasury'], hire: [], company: ['soul_tuning'],
 };
 /** The v0.7 explainers each screen shows, in priority order. An id may sit on two screens; it still shows once. */
 export const V07_SCREEN_EXPLAINERS: Record<HelpScreen, readonly ExplainerId[]> = {
-  home: ['daily_briefing', 'directors'],
+  home: ['forks', 'cards', 'daily_briefing', 'directors'], // v0.8 WP-04
   crew: ['ranked_monsters', 'careers'],
   gear: ['item_audits'],
   hire: ['ranked_monsters'],
