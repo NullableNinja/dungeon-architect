@@ -47,6 +47,10 @@ import { ChampionIntro, DiceTumble, TrapCombo, championIntroDue, useLandedKey, u
 import { feedJournal, useJournal } from './juice/journal';
 import { hopeRead } from './juice/hope';
 import { playLanding } from './juice/sfx';
+// v1.0 W4 guidance: why-can't-I (R-018), choice cues (R-019), the first-session premise and hand-play invite (R-007)
+import { rollReason } from '../engine/whyNot';
+import { forkCues, memoCues } from '../engine/choiceCues';
+import { ChoiceCueRow, HandPlayInvite, Premise, newDungeonFirstRaid } from './guide/Cues';
 
 const NODE = 46;
 const className = (id: string) => CONTENT.adventurers.classes.find(c => c.id === id)?.name ?? id; // v0.8 WP-08
@@ -228,6 +232,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   const hope = reach.size ? hopeRead(company, d, reach, r.monsterHp, r.burnt ?? []) : null;
   const landed = useLandedKey(entryKey(r.log.at(-1)), phase.kind === 'pause' || settled);
   const callout = useRollCallout(journal, landed, speed);
+  const cues = forkOptions.length ? forkCues(company, r) : []; // v1.0 W4 R-019: same order as r.fork.options
   const here = d.tiles[shown];
   // v0.9.1: "RAID 2 · DUNGEON 3" truncated beside the Red Tape count on a phone; the label is compact, the full text is its name.
   const raidKind = r.info.champion ? 'Champion raid' : r.replay ? 'Replay raid' : `Raid ${r.raidNo}`;
@@ -255,7 +260,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
       {snip && <RedTapeSnip key={snip} />}
       {forkOptions.length > 0 && <div className="v5-fork-bar" role="group" aria-label="Choose a corridor">
         <small>The corridor forks — herd them:</small>
-        {forkOptions.map(o => {
+        {forkOptions.map((o, oi) => {
           const shortcut = layout.chords.some(ch => ch.nodes[0] === o);
           // Show where the party actually LANDS with the rest of this roll (critic review: the first tile misled).
           const route = r.fork ? walk(layout, r.fork.at, r.fork.steps, o) : null;
@@ -263,7 +268,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
           const tile = d.tiles[end]!;
           const name = tile.kind === 'trap' ? trapText(tile.trap ?? 'spikes').name : tileText(tile.kind).name;
           const effect = route?.stop ? '' : landingQuote(company, r, end); // v0.8 WP-08
-          return <button key={o} type="button" className="v4-secondary" onClick={() => goTo(o)}>{shortcut ? 'Shortcut' : 'Outer corridor'} <small>{route?.stop ? `→ ${name}, then another fork` : `lands on ${name}`}</small>{/* v0.8 WP-08 */}{effect && <small className="v8-landing">{effect}</small>}</button>;
+          return <button key={o} type="button" className="v4-secondary" onClick={() => goTo(o)}>{shortcut ? 'Shortcut' : 'Outer corridor'} <small>{route?.stop ? `→ ${name}, then another fork` : `lands on ${name}`}</small>{/* v0.8 WP-08 */}{effect && <small className="v8-landing">{effect}</small>}<ChoiceCueRow cue={cues[oi]} />{/* v1.0 W4 R-019 */}</button>;
         })}
       </div>}
     </div>
@@ -279,14 +284,16 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
       <button type="button" className="v4-secondary" onClick={() => setLeaving(true)}>Leave</button>
       <button type="button" className={`v5-roll ${phase.kind === 'dice' ? 'rolling' : ''}`} disabled={!settled || r.stage !== 'roll'} onClick={roll} aria-label="Roll the die">
         <Die value={phase.kind === 'dice' ? 0 : r.log.at(-1)?.roll ?? 1} rolling={false} />{/* v1 juice: no spoiler while the big die tumbles */}
-        <span>{bossNext ? 'Boss!' : 'Roll dice'}</span>
+        {/* v1.0 W4 R-018: while the raid waits on another choice, the greyed button says which (same size as "Roll dice") */}
+        <span data-why={settled && rollReason(r.stage) ? 'true' : undefined}>{(settled && rollReason(r.stage)) || (bossNext ? 'Boss!' : 'Roll dice')}</span>
       </button>
       <div className="v4-speed" role="group" aria-label="Speed">{[1, 2, 4].map(v => <button key={v} type="button" aria-pressed={speed === v} onClick={() => onSpeed(v)}>{v}×</button>)}</div>
     </div>
     <LeaveConfirm company={company} open={leaving} onStay={() => setLeaving(false)} onLeave={() => { setLeaving(false); act(abandonRaid); }} />
     {/* v1 juice R-027: a champion's intro card comes first; the Incident Report follows */}
     {champion && showIntro && <ChampionIntro company={company} r={r} auto={level >= 3} speed={speed} onDone={() => setChampion(false)} onHand={() => onAutopilot('roll')} />}
-    {showIntro && r.turn === 0 && !(champion && showIntro) && <PartyIntro r={r} auto={introMs !== null} onGo={() => { setShowIntro(false); play('card'); }} odds={<ThreatList company={company} />} /* v0.8 WP-08 */ />}
+    {showIntro && r.turn === 0 && !(champion && showIntro) && <PartyIntro r={r} auto={introMs !== null} onGo={() => { setShowIntro(false); play('card'); }} odds={<ThreatList company={company} />} /* v0.8 WP-08 */
+      premise={<><Premise company={company} raid={r} />{autopilot !== 'off' && newDungeonFirstRaid(r) && !d.cleared && <HandPlayInvite line="A new floor plan to learn. Play this first raid by hand: herd them over traps, away from campfires." action="Play this one by hand" onHand={() => onAutopilot('off')} />}</> /* v1.0 W4 R-007 */} />}
     {settled && r.stage === 'battle' && r.battle && <div className="v5-overlay v5-battle-overlay">
       <header className="v5-battle-head"><b>{r.context?.kind === 'boss' ? CONTENT05.board.bosses[r.context.gate] : r.context?.kind === 'room' ? roomName(d, r.context.tile) : tileText('minion_room').name}</b><span>{r.info.name}</span></header>
       {/* v0.10 */}{intro && <BattleIntro company={company} act={act} manual={level === 0} onFight={startFight} speed={speed} hold={drawerOpen} />}
@@ -355,7 +362,7 @@ function AlarmMeter({ r, gates }: { r: RaidState; gates: [number, number, number
   </div>;
 }
 
-function PartyIntro({ r, onGo, auto = false, odds = null }: { r: RaidState; onGo: () => void; auto?: boolean; odds?: ReactNode /* v0.8 WP-08 */ }) {
+function PartyIntro({ r, onGo, auto = false, odds = null, premise = null }: { r: RaidState; onGo: () => void; auto?: boolean; odds?: ReactNode /* v0.8 WP-08 */; premise?: ReactNode /* v1.0 W4 R-007 */ }) {
   const threat = r.info.champion ? 'Extreme' : r.heroes.length >= 4 ? 'High' : r.heroes.length >= 2 ? 'Moderate' : 'Unusual';
   // v0.10 navigation (JUN-21): Defend lands here, so the report takes focus (not the page body) and keeps Tab inside.
   const box = useRef<HTMLDivElement>(null);
@@ -363,6 +370,7 @@ function PartyIntro({ r, onGo, auto = false, odds = null }: { r: RaidState; onGo
   return <div className="v5-overlay v5-intro" role="dialog" aria-modal="true" aria-label="Incident report: a raiding party arrives" ref={box} tabIndex={-1}>
     <Sheet kind="report" title="Incident Report" stamp={<Stamp text={r.info.champion ? 'Priority' : 'Filed'} tone={r.info.champion ? 'void' : 'pending'} />}
       meta={[['Case', `DA-${r.dungeon}-${r.raidNo}`], ['Filed by', 'Front Desk'], ['Party', r.info.name], ['Threat', threat]]}>
+      {premise}
       <p><b>Purpose of visit:</b> {r.info.goal}</p>
       <div className="v5-intro-heroes">
         {r.heroes.map((h, i) => <figure key={h.id} style={{ animationDelay: `${i * 120}ms` }}>
@@ -465,6 +473,7 @@ function MemoOverlay({ company, r, act }: { company: CompanyState; r: RaidState;
   const choices = memoChoices(r, memo); // v0.9 WP-02: Pizza Party offers Red Tape instead of a hero heal
   const quotes = memoQuotes(company, r, choices); // v0.8 WP-08
   useEffect(() => { play('paper_rustle'); }, [r.turn]); // v1 juice: the memo slides in
+  const cues = memoCues(choices, quotes); // v1.0 W4 R-019
   return <div className="v5-overlay v5-sheet-overlay"><div className="v5-sheet v5-memo">
     <StaffCameo roles={['mailroom', 'courier']} staffKey={`memo:${r.turn}`} fallbackLine="Memo for management. Sign here, please." className="compact" />
     <h3>{memo.title}</h3>
@@ -473,6 +482,7 @@ function MemoOverlay({ company, r, act }: { company: CompanyState; r: RaidState;
       {/* v0.8 WP-08: every option in gold or HP; a heal with no target is greyed out */}
       {choices.map((ch, i) => { const q = quotes[i]!; return <button key={i} type="button" className="v5-option" disabled={!!q.disabled} title={q.disabled} onClick={() => act(c => chooseMemo(c, i), 'card')}>
         <b>{ch.label}</b><small className={`v8-memo-quote ${q.tone}`}>{q.disabled ? `${EFFECT_HINT[ch.effect]}: ${q.disabled}` : q.text}</small>
+        <ChoiceCueRow cue={cues[i]} autoLabel="Auto-continue pick" />
       </button>; })}
     </div>
   </div></div>;

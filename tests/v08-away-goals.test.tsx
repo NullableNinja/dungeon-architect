@@ -150,9 +150,12 @@ describe('v0.8 WP-11: goals ladder and one red-dot rule', () => {
     // v0.8 rollout: all departments open (a fresh company shows no Today cell until the Briefing opens; see v08-unlocks).
     const html = renderToStaticMarkup(<GoalsStrip company={{ ...newCompany('v08-strip', 0), prefs: { autoEquip: true, showAllFeatures: true } }} act={act} onHome={() => {}} today={TODAY} now={0} />);
     expect(html.match(/class="v8-goal"/g)?.length).toBe(3);
-    expect(html).toContain('Hire a monster');
+    // v1.0 W4 R-049 / R-007: Now is the next-step helper's first row: the empty boss room before the free hire.
+    expect(html).toContain('Post someone in the Mini-boss room');
+    expect(html).toContain('What should I do next?');
     expect(html).toContain('Briefing 0/3');
     expect(html).toContain('Clear Basement');
-    expect(html).toContain('data-free="true"');
+    // Posting staff is free, but it is not "something free to claim", so it earns no red dot (the WP-11 rule).
+    expect(html).not.toContain('data-free="true"');
   });
 });

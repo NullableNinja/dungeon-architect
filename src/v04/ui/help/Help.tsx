@@ -6,7 +6,8 @@ import { StaffCameo } from '../StaffCameo';
 import { useBack } from '../nav';
 import { CalmContext, explainersBlocked } from './calm'; // v0.8 WP-04
 import { EXPLAINERS, FORKS_AUTO, GLOSSARY_ALIASES, GLOSSARY_TERMS, HANDBOOK, glossaryLine, handbookPage, type ExplainerId, type HandbookPage, type PageId } from './handbook';
-import { hasSeen, markSeen, orientationOfferDue, requestOrientation, v07ExplainerFor, type HelpScreen } from './seen';
+import { hasSeen, markSeen, orientationOfferDue, pageLock, requestOrientation, v07ExplainerFor, type HelpScreen } from './seen';
+import { useGuideHolder, useGuideTurn } from '../guide/queue'; // v1.0 W4 R-023: one guidance queue
 import './help.css';
 
 /** Which Handbook page explains each first-time explainer in more depth. */
@@ -26,7 +27,7 @@ export function HandbookPageView({ page }: { page: HandbookPage }) {
 }
 
 /** The "?" on a screen header: opens that screen's Handbook page, with a way into the full Handbook. */
-export function HelpButton({ topic, className = '' }: { topic: PageId; className?: string }) {
+export function HelpButton({ topic, className = '', company }: { topic: PageId; className?: string; company?: CompanyState }) {
   const [open, setOpen] = useState<'page' | 'book' | null>(null);
   const page = handbookPage(topic);
   return <>
@@ -35,12 +36,12 @@ export function HelpButton({ topic, className = '' }: { topic: PageId; className
       <HandbookPageView page={page} />
       <button type="button" className="v6h-link" onClick={() => setOpen('book')}>Open the full Handbook ›</button>
     </Drawer>
-    <HandbookDrawer open={open === 'book'} onClose={() => setOpen(null)} initial={topic} />
+    <HandbookDrawer open={open === 'book'} onClose={() => setOpen(null)} initial={topic} company={company} />
   </>;
 }
 
 /** The Employee Handbook: a contents list, one page at a time. `onReplayOrientation` adds "Replay orientation". */
-export function HandbookDrawer({ open, onClose, initial, onReplayOrientation }: { open: boolean; onClose: () => void; initial?: PageId; onReplayOrientation?: () => void }) {
+export function HandbookDrawer({ open, onClose, initial, onReplayOrientation, company }: { open: boolean; onClose: () => void; initial?: PageId; onReplayOrientation?: () => void; company?: CompanyState }) {
   const [current, setCurrent] = useState<PageId | null>(initial ?? null);
   useEffect(() => { if (open) setCurrent(initial ?? null); }, [open, initial]);
   const page = current ? handbookPage(current) : null;
@@ -52,9 +53,14 @@ export function HandbookDrawer({ open, onClose, initial, onReplayOrientation }: 
     </> : <>
       <p className="v6h-fineprint">Required reading. Nobody reads it. Be the exception.</p>
       <ol className="v6h-index">
-        {HANDBOOK.map((p, i) => <li key={p.id}>
-          <button type="button" onClick={() => setCurrent(p.id)}><span className="v6h-index-no">§{i + 1}</span><span className="v6h-index-title">{p.title}</span><span aria-hidden="true">›</span></button>
-        </li>)}
+        {HANDBOOK.map((p, i) => {
+          // v1.0 W4 (R-075, JUN-07): a page waits for its department, so the Contents never spoil the rollout.
+          const lock = company ? pageLock(company, p.id) : null;
+          return <li key={p.id} data-page={p.id} data-locked={lock ? 'true' : undefined}>
+            <button type="button" aria-disabled={lock ? 'true' : undefined} onClick={() => { if (!lock) setCurrent(p.id); }}>
+              <span className="v6h-index-no">§{i + 1}</span><span className="v6h-index-title">{p.title}{lock && <small className="vg-page-lock">{lock}</small>}</span><span aria-hidden="true">{lock ? '' : '›'}</span></button>
+          </li>;
+        })}
       </ol>
       {onReplayOrientation && <button type="button" className="v6h-btn" onClick={() => { onReplayOrientation(); onClose(); }}>Replay orientation</button>}
     </>}
@@ -72,7 +78,9 @@ export function Explainer({ id, company, act, when = true }: { id: ExplainerId; 
   // drawer is in the count, so the check only applies while it is not showing yet.
   const drawerOpen = useAnyDrawerOpen();
   const showing = useRef(false);
-  const shown = when && !hasSeen(company, id) && !explainersBlocked(calm) && (showing.current || !drawerOpen);
+  const want = when && !hasSeen(company, id) && !explainersBlocked(calm) && (showing.current || !drawerOpen);
+  const turn = useGuideTurn('explainer', id, want); // v1.0 W4 R-023: never over a tour or a memo
+  const shown = want && turn;
   useLayoutEffect(() => { showing.current = shown; });
   const text = id === 'forks' && calm.autopilot !== 'off' ? FORKS_AUTO : EXPLAINERS[id];
   const done = () => act(c => markSeen(c, id));
@@ -114,7 +122,7 @@ export function Term({ word, children }: { word: string; children?: ReactNode })
   const w = word.trim().toLowerCase(), alias = (GLOSSARY_ALIASES[w] ?? w).toLowerCase(); // v0.8 WP-14 renamed terms
   const term = GLOSSARY_TERMS.find(t => t.toLowerCase() === alias) ?? word;
   return <span className="v6h-term">
-    <button type="button" className="v6h-term-word" aria-expanded={open} aria-describedby={open ? tipId : undefined}
+    <button type="button" className="v6h-term-word" aria-expanded={open} aria-describedby={open ? tipId : undefined} aria-label={`${typeof children === 'string' ? children : word} (glossary)`}
       onClick={() => setOpen(o => !o)} onContextMenu={e => { e.preventDefault(); setOpen(true); }} onBlur={() => setOpen(false)}
       onKeyDown={e => { if (e.key === 'Escape' && open) { e.preventDefault(); setOpen(false); } }}>{children ?? word}</button>{/* v0.10: an open tip keeps its Escape (the drawer stays) */}
     {open && <span role="tooltip" id={tipId} className="v6h-term-pop"><b>{term}</b> {line}</span>}
@@ -123,7 +131,9 @@ export function Term({ word, children }: { word: string; children?: ReactNode })
 
 /** The one-time "Orientation available" card for existing saves (§11.4). Both answers mark it seen. */
 export function OrientationOffer({ company, act, onStart }: { company: CompanyState; act: Act; onStart?: () => void }) {
-  if (!orientationOfferDue(company)) return null;
+  // v1.0 W4 (R-023, JUN-05): the offer waits while a memo, an explainer, a tour or any drawer has the floor.
+  const busy = useGuideHolder() !== null, drawer = useAnyDrawerOpen();
+  if (!orientationOfferDue(company) || busy || drawer) return null;
   return <section className="v6h-offer" aria-label="Orientation available">
     <span className="v6-label">Orientation available</span>
     <StaffCameo roles={['executive assistant']} staffKey="coach" line="We have a new two-minute guided raid. Attendance optional, for once." />

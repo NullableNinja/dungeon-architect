@@ -16,6 +16,9 @@ import { BoardTileIcon, TrapIcon } from './art05';
 import type { Act } from './act';
 import { FloorPlan } from './FloorPlan';
 import { useBack } from './nav';
+import { REMODEL_REVIEW_REASON } from '../engine/whyNot'; // v1.0 W4 R-018
+import { WhyNot } from './guide/Cues';
+import { Term } from './help/Help'; // v1.0 W4 R-046
 import './v09-remodel.css';
 
 /**
@@ -140,7 +143,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
       </div>
     </section>
     <section className="v8-synergies" aria-label="Synergies">
-      <h2 className="v8-h">Synergies <small>{synergies.length} active · supervisor income +{Math.min(FRANCHISE.incomeMaxPct, FRANCHISE.incomePctPerSynergy * synergies.length)}%</small></h2>
+      <h2 className="v8-h"><Term word="Synergy">Synergies</Term> <small>{synergies.length} active · supervisor income +{Math.min(FRANCHISE.incomeMaxPct, FRANCHISE.incomePctPerSynergy * synergies.length)}%</small></h2>
       {synergies.length ? <ul>{synergies.map((s, i) => <li key={`${s.id}-${i}`} data-synergy={s.id}><b>{s.name}</b><span>{s.effect}</span><small>{s.tiles.map(t => tileLabel(d, t)).join(' + ')}</small></li>)}</ul>
         : <p className="v4-muted">No synergies yet. Put traps side by side, a minion room right before a vault, or a campfire beside a minion room.</p>}
     </section>
@@ -153,7 +156,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
     <div className="v9-footer" data-remodel-footer>
       <span><b>{ops.length ? `${ops.length} change${ops.length === 1 ? '' : 's'}` : 'No changes yet'}</b><small>{ops.length ? costLine(preview) : 'Nothing is spent until you confirm.'}</small></span>
       <button type="button" className="v4-secondary" disabled={!ops.length} onClick={() => { setOps(ops.slice(0, -1)); setSelected(null); setError(null); }}>Undo</button>
-      <button type="button" className="v4-primary" disabled={locked || !ops.length} onClick={() => { setSelected(null); setReview(true); }} data-remodel-review-btn>Review</button>
+      <button type="button" className="v4-primary" disabled={locked || !ops.length} onClick={() => { setSelected(null); setReview(true); }} data-remodel-review-btn>Review<WhyNot reason={!locked && !ops.length ? REMODEL_REVIEW_REASON : null} /></button>
     </div>
   </div>;
 }
@@ -165,7 +168,7 @@ function Allowance({ d }: { d: DungeonState }) {
     <div className="v8-meter" role="meter" aria-valuemin={0} aria-valuemax={allowance} aria-valuenow={Math.min(spent, allowance)} aria-label="Permits used">
       <i style={{ width: `${Math.min(100, (spent / Math.max(1, allowance)) * 100)}%` }} />
     </div>
-    <p><b>{left} of {allowance} permits left</b><small>Permits are this dungeon’s design budget and come back in full when you remove what they bought. Past the allowance, components cost gold.</small></p>
+    <p><b>{left} of {allowance} permits left</b><small><Term word="Permit">Permits</Term> are this dungeon’s design budget and come back in full when you remove what they bought. Past the allowance, components cost gold.</small></p>
   </section>;
 }
 

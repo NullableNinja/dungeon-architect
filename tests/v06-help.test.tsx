@@ -43,7 +43,7 @@ describe('handbook copy', () => {
       expect(PLACEHOLDER.glossary[term].length, term).toBeLessThanOrEqual(LIMITS.glossary);
     }
     expect(glossaryLine('ticket booth')).toBe(GLOSSARY['Ticket Booth']);
-    expect(glossaryLine('Synergy')).toBeUndefined();
+    expect(glossaryLine('Paperclip')).toBeUndefined(); // v1.0 W4: Synergy is a term now
   });
   it('no emoji in the copy', () => {
     const all = JSON.stringify(PLACEHOLDER);
@@ -72,7 +72,7 @@ describe('handbook.json merge', () => {
     const merged = mergeHandbook({
       pages: [{ id: 'synergy', title: 'x', body: 'y', example: 'z' }, { id: 'raids', title: 'x'.repeat(40), body: 'y', example: 'z' }],
       coach: [{ id: 'roll', line: 'One.' }, { id: 'roll', line: 'Two.' }],
-      glossary: { Synergy: 'No.' },
+      glossary: { Paperclip: 'No.' }, // v1.0 W4: Synergy is a term now
     });
     expect(merged.problems.length).toBe(4);
     expect(merged.pages.find(p => p.id === 'raids')).toEqual(PLACEHOLDER.pages.find(p => p.id === 'raids'));
@@ -174,6 +174,6 @@ describe('OrientationOffer and help drawers', () => {
     const page = renderToStaticMarkup(<HandbookDrawer open onClose={noop} initial="treasury" />);
     expect(page).toContain(markupText(handbookPage('treasury').example));
     expect(renderToStaticMarkup(<Term word="Overtime" />)).toContain('v6h-term-word');
-    expect(renderToStaticMarkup(<Term word="Synergy" />)).toBe('Synergy');
+    expect(renderToStaticMarkup(<Term word="Paperclip" />)).toBe('Paperclip'); // v1.0 W4: Synergy is a term now
   });
 });

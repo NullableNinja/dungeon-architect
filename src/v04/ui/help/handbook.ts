@@ -21,23 +21,34 @@ import { AUDIT, auditEntryFee } from '../../engine/audit';
 import { LEGENDARY_IDS, promoteFee } from '../../engine/roster';
 import { MILESTONES, NODES_PER_BRANCH, TALENT_STEP, talentCost } from '../../engine/talents';
 import { CLASS_IDS } from '../../engine/types';
+import { EXIT_INTERVIEW } from '../../engine/data07';
+import { RAID, TEMPS, tempSalary } from '../../engine/data05';
+import { RED_TAPE } from '../../engine/redTape';
+import { FRANCHISE } from '../../engine/franchise';
 
 /** The v0.7 additions (Strategy Board, Case Files, Daily Briefing, Directors, Item Audits, roster, careers, buyout). */
 export const V07_PAGE_IDS = ['strategy_board', 'case_files', 'daily_briefing', 'directors', 'item_audits', 'ranked_monsters', 'contracts', 'careers', 'buyout'] as const;
 export const V07_EXPLAINER_IDS = ['strategy_board', 'case_files', 'daily_briefing', 'directors', 'item_audits', 'ranked_monsters', 'careers', 'buyout'] as const;
 export const V07_GLOSSARY_TERMS = ['Shares', 'Mastery', 'Tenure', 'Director', 'Title', 'Renewal star', 'Merger', 'Contract', 'Pity', 'Briefing streak', 'Talent'] as const;
 
+/**
+ * v1.0 W4 (R-075, JUN-02): the v0.8–v0.9 systems that had no page (Red Tape, Remodel, temps, room levels, build sites,
+ * memos, vouchers, Divisions), and the jargon the glossary was missing (R-046).
+ */
+export const V011_PAGE_IDS = ['red_tape', 'remodel', 'temp_agency', 'room_levels', 'build_sites', 'memos', 'vouchers', 'divisions'] as const;
+export const V011_GLOSSARY_TERMS = ['Red Tape', 'Permit', 'Synergy', 'Temp', 'Voucher', 'Division', 'Room level', 'PWR', 'Resisted'] as const;
+
 /** v0.8 WP-14: the terms renamed for players; deliveries and old links that use the old words still find them. */
 export const GLOSSARY_ALIASES: Record<string, string> = { 'career grade': 'Title', 'promotion (monster)': 'Merger' };
 
-export const PAGE_IDS = ['raids', 'forks', 'alarm', 'stations', 'traps', 'cards', 'loot', 'managers', 'promotion', 'blacksmith', 'autopilot', 'tavern', 'crew', 'forge', 'treasury', ...V07_PAGE_IDS] as const;
+export const PAGE_IDS = ['raids', 'forks', 'alarm', 'stations', 'traps', 'cards', 'loot', 'managers', 'promotion', 'blacksmith', 'autopilot', 'tavern', 'crew', 'forge', 'treasury', ...V07_PAGE_IDS, ...V011_PAGE_IDS] as const;
 // v0.8 WP-04: the 7 coach marks became 4 one-line chips that advance on the action (was intro, stations, roll, tiles, alarm, fork, outcome).
 export const COACH_IDS = ['roll', 'fork', 'battle', 'report'] as const;
 /** Coach ids of the v0.6 seven-step tour (replaced in v0.8); delivered lines for them are ignored. */
 export const RETIRED_COACH_IDS: readonly string[] = ['intro', 'stations', 'tiles', 'alarm', 'outcome', 'forks', 'cards'];
 // v0.9.2 R-016 (JUN-03): `forge` is the card for the Forge opening at the Dungeon 1 clear; `blacksmith` is the rank 3 extras.
 export const EXPLAINER_IDS = ['forks', 'cards', 'blacksmith', 'managers', 'soul_tuning', 'treasury', ...V07_EXPLAINER_IDS, 'forge'] as const;
-export const GLOSSARY_TERMS = ['Overtime', 'Shatter', 'Ticket Booth', 'Loot sack', 'Fortify', 'Replay', 'Boss alarm', 'Station', 'Evolve', 'Theft', 'Bones', 'Gems', 'Supervisor', ...V07_GLOSSARY_TERMS] as const;
+export const GLOSSARY_TERMS = ['Overtime', 'Shatter', 'Ticket Booth', 'Loot sack', 'Fortify', 'Replay', 'Boss alarm', 'Station', 'Evolve', 'Theft', 'Bones', 'Gems', 'Supervisor', ...V07_GLOSSARY_TERMS, ...V011_GLOSSARY_TERMS] as const;
 export type PageId = typeof PAGE_IDS[number];
 export type CoachId = typeof COACH_IDS[number];
 export type ExplainerId = typeof EXPLAINER_IDS[number];
@@ -144,6 +155,35 @@ const PH_PAGES_V07: HandbookPage[] = [
 ];
 PH_PAGES.push(...PH_PAGES_V07);
 
+// v1.0 W4 (R-075): numbers read from the engine, like the v0.7 pages. Copy for the narrative owner to replace.
+const PH_PAGES_V011: HandbookPage[] = [
+  { id: 'red_tape', title: 'Red Tape',
+    body: `Opens after Dungeon 2. Every raid starts with ${RED_TAPE.start} Red Tape token and holds ${RED_TAPE.max} at most; the ribbon in the raid header counts them. When the die lands, spend one to move the party one tile less or one tile more, onto a trap or into a staffed room. Memos and the build site's "File paperwork" add more. Unspent tokens are shredded when the raid ends.`,
+    example: 'You roll a 4 and the Spikes are 5 tiles away. Spend one token: the 4 becomes a 5. Bureaucracy, weaponised.' },
+  { id: 'remodel', title: 'Remodel',
+    body: `Opens after Dungeon 4. The Remodel chip on Home redraws a dungeon between raids: swap two tiles, add rooms and traps, or try a designed floor plan that rearranges your own tiles for free. New parts cost permits (${FRANCHISE.permitsBase} in Dungeon 1, more in deeper dungeons), then gold. Some tiles side by side form synergies. Nothing is spent until you confirm the review.`,
+    example: 'Move a campfire away from your Mini-boss room and put two traps side by side. Review, confirm, invoice.' },
+  { id: 'temp_agency', title: 'The Temp Agency',
+    body: `Opens after Dungeon 3. Temps fill empty desks so a dungeon never runs short-staffed. They fight at ${Math.round(TEMPS.strength * 100)}% of a real hire, never level up, wear no gear and each draws a salary from every raid's winnings. A real monster always takes a temp's desk. Post your idle monsters first: they cost nothing.`,
+    example: `Two temps in Dungeon 1's Mini-boss room cost ${2 * tempSalary(1)} gold a raid. Nobody walks straight past it any more.` },
+  { id: 'room_levels', title: 'Room Levels',
+    body: `Tap a minion room or a trap on the floor plan to level it up with gold. Each room level above 1 makes the monsters posted there fight ${RAID.roomLevelBonusPct}% harder, and a room gets a second desk at level 15. Trap levels add damage. Level staffed rooms first: an empty room's level fights nobody. Not to be confused with Remodel, which moves the rooms.`,
+    example: `A level 6 minion room: everyone posted there fights ${5 * RAID.roomLevelBonusPct}% harder than at level 1.` },
+  { id: 'build_sites', title: 'Build Sites',
+    body: `When the party lands on a build site, you sign off on one free job: a new trap on an empty corridor, a level on a room or trap, or Fortify (your next boss room fights ${RAID.fortifyPct}% stronger this raid). With Red Tape open, "File paperwork" adds ${RED_TAPE.paperwork} tokens instead. Traps and levels stay after the raid. A job ahead of the party pays off this raid; one behind pays from the next lap.`,
+    example: 'The site offers Spikes on a corridor 3 tiles ahead. Sign off and the party walks straight into your new trap.' },
+  { id: 'memos', title: 'Corporate Memos',
+    body: 'Memo tiles hand you a choice from management: gold from the raid pot, a heal for your crew, a trap upgrade, souls, Red Tape, or damage to the heroes. Some options help the heroes instead, so every option shows its effect in gold or HP, a tick when it helps you and a cross when it helps them. Auto-continue signs the first option without reading it.',
+    example: '"Heroes −141 HP each (~12% of their HP)" or "+54 gold". Hurting them now makes every boss fight easier.' },
+  { id: 'vouchers', title: 'Exit Interview Vouchers',
+    body: `Sometimes a beaten party leaves a job application behind: a won raid on a dungeon you have not cleared yet can pay an Exit Interview voucher. Each voucher makes one Tavern hire free. You can hold ${EXIT_INTERVIEW.cap}; a new one is lost while the tray is full. Your first 5 hires are free anyway, so keep vouchers for the expensive ones.`,
+    example: `Hold ${EXIT_INTERVIEW.cap} vouchers and the next voucher is shredded. Spend one on your priciest Tavern candidate first.` },
+  { id: 'divisions', title: 'Divisions',
+    body: 'Divisions open after your first Investor Buyout. Beside Headquarters sit the Purgatory Postal Service and Hell\u2019s Kitchen, each with its own track of dungeons and its own house rule: parcels that pay gems, or heat that rises every turn. Switch with the tabs at the top of Home between raids. Your monsters hold one post across every division.',
+    example: 'In Hell\u2019s Kitchen the heat climbs each turn; at full heat every fight starts in Overtime. Pack your strongest crew.' },
+];
+PH_PAGES.push(...PH_PAGES_V011);
+
 // v0.8 WP-04: one line each (the chip sits above the control it names).
 const PH_COACH: Record<CoachId, string> = {
   roll: 'Tap Roll. Whatever tile they land on happens to them.',
@@ -210,6 +250,16 @@ const PH_GLOSSARY: Record<GlossaryTerm, string> = {
   Pity: `Contract insurance: after ${CONTRACT.pity - 1} in a row bring types you employ, the next brings a new one.`,
   'Briefing streak': `Days in a row with all three briefing objectives claimed. Every ${DAILY_REWARD.streakDays}th day pays +${DAILY_REWARD.streakGems} gems.`,
   Talent: 'A Strategy Board node: a permanent upgrade bought with souls. Each one bought makes every other dearer.',
+  // v1.0 W4 (R-046, JUN-02)
+  'Red Tape': `A token that moves a roll one tile less or more. ${RED_TAPE.start} per raid, ${RED_TAPE.max} at most; spent ones are gone.`,
+  Permit: 'Remodel allowance: each dungeon has a few for new rooms and traps. After that, parts cost gold.',
+  Synergy: 'Tiles side by side on the route that boost each other. Remodel shows which pairs count.',
+  Temp: `A stand-in from the Temp Agency: fights at ${Math.round(TEMPS.strength * 100)}% strength, never levels, draws a salary each raid.`,
+  Voucher: `An Exit Interview voucher: one free Tavern hire. Hold ${EXIT_INTERVIEW.cap} at most.`,
+  Division: 'A second company branch with its own dungeons and house rule. Opens after your first buyout.',
+  'Room level': `A minion room's level, bought with gold. Each level above 1: monsters posted there fight ${RAID.roomLevelBonusPct}% harder.`,
+  PWR: 'Power: one number for a monster\u2019s HP, attack, defence and resistance together. Higher fights better.',
+  Resisted: 'This party shrugs off part of that element. The skill still works, just less. Pick another if you can.',
 };
 
 export const PLACEHOLDER: Handbook = { pages: PH_PAGES, coach: PH_COACH, explainers: PH_EXPLAINERS, glossary: PH_GLOSSARY };

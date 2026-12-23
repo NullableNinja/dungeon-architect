@@ -13,6 +13,9 @@ import { RarityBadge, rarityFrameClass } from './RosterUi';
 import { Drawer } from './paper';
 import type { Act } from './act';
 import { isEarned } from '../engine/unlocks'; // v0.9.2 R-036
+import { fillAllReason, fillDungeonReason } from '../engine/whyNot'; // v1.0 W4 R-018
+import { WhyNot } from './guide/Cues';
+import { Term } from './help/Help'; // v1.0 W4 R-046
 import './v072.css';
 import { withReward } from './reward/store'; // v1 juice R-028
 import { autoMergerMoment } from './reward/moments'; // v1 juice R-028
@@ -70,13 +73,13 @@ export function StaffingPlan({ company, act, variant = 'chip', initialOpen = fal
             <span className="v5-dungeon-num">#{d.n}</span>
             <span><b>{dname(company, d.n)}</b><small>{filled}/{total} desks{temps ? ` · ${temps} temp${temps === 1 ? '' : 's'}` : ''}{d.n === frontier.n ? ' · frontier' : d.cleared ? (d.manager ? ' · cleared, supervised' : ' · cleared') : ''}{fighting(d.n) ? ' · fight on' : ''}</small>
               <i className="v72-meter" aria-hidden="true"><i style={{ width: `${total ? (filled / total) * 100 : 0}%` }} /></i></span>
-            <button type="button" className="v4-secondary" disabled={!canFill} onClick={() => fill(d.n)}>{filled >= total ? 'Full' : 'Fill this dungeon'}</button>
+            <button type="button" className="v4-secondary" disabled={!canFill} onClick={() => fill(d.n)}>{filled >= total ? 'Full' : 'Fill this dungeon'}<WhyNot reason={fillDungeonReason(idle.length, filled, total, fighting(d.n))} /></button>
           </div>;
         })}
       </section>
       <h4 className="v6-label">Break room · {idle.length} idle</h4>
       {idle.length
-        ? <div className="v72-idle">{idle.slice(0, 12).map(m => <span key={m.uid} className={`v72-idle-card ${rarityFrameClass(m)}`}><Portrait m={m} /><small>{nameOf(m)}<br />PWR {abbreviate(power.get(m.uid) ?? 0)}</small></span>)}{idle.length > 12 && <small className="v4-muted">and {idle.length - 12} more</small>}</div>
+        ? <div className="v72-idle">{idle.slice(0, 12).map(m => <span key={m.uid} className={`v72-idle-card ${rarityFrameClass(m)}`}><Portrait m={m} /><small>{nameOf(m)}<br /><Term word="PWR" /> {abbreviate(power.get(m.uid) ?? 0)}</small></span>)}{idle.length > 12 && <small className="v4-muted">and {idle.length - 12} more</small>}</div>
         : <p className="v4-muted">Nobody idle. Everyone hired is posted somewhere.</p>}
       <label className="v4-toggle v72-rebalance"><input type="checkbox" checked={rebalance} onChange={e => setRebalance(e.target.checked)} disabled={company.raid?.stage === 'battle'} />
         <span>Rebalance to the frontier<small>Also moves minion-room monsters from cleared, supervised dungeons to Dungeon {frontier.n}. Each keeps at least as many monsters as its boss rooms have desks; nobody leaves a dungeon under raid.</small></span></label>
@@ -88,9 +91,9 @@ export function StaffingPlan({ company, act, variant = 'chip', initialOpen = fal
           })}{plan.moves.length > 30 && <li className="v4-muted">and {plan.moves.length - 30} more</li>}</ol>
         : <p className="v4-muted">{idle.length ? 'Every desk is taken. Upgrade minion rooms (a 2nd desk at Lv 15) or merge duplicates in Crew.' : rebalance ? 'Nothing to move: no cleared, supervised dungeon has more staff than its boss-room desks.' : 'Nobody to post. Hire at the Tavern, or turn on Rebalance.'}</p>}
       {note && <p className="v61-note" role="status" data-plan-note>{note}</p>}
-      <button type="button" className="v4-primary v72-fill" data-fill-all disabled={!plan.moves.length} onClick={() => fill()}>Fill every empty desk{plan.moves.length ? ` (${plan.moves.length})` : ''}</button>
+      <button type="button" className="v4-primary v72-fill" data-fill-all disabled={!plan.moves.length} onClick={() => fill()}>Fill every empty desk{plan.moves.length ? ` (${plan.moves.length})` : ''}<WhyNot reason={fillAllReason(idle.length, plan.moves.length)} /></button>
       {/* v0.9.2 R-036 (JUN-14): no Temp Agency offer before the Dungeon 3 clear opens it */}{idle.length === 0 && tempable.length > 0 && isEarned(company, 'temp_agency') && <div className="v72-temps">
-        <p className="v4-muted">Desks still empty and nobody left to post. The Temp Agency can cover them (temps fight at 70% and draw a salary each raid).</p>
+        <p className="v4-muted">Desks still empty and nobody left to post. The Temp Agency can cover them (<Term word="Temp">temps</Term> fight at 70% and draw a salary each raid).</p>
         {tempable.slice(0, 3).map(d => <button key={d.n} type="button" className="v4-secondary" onClick={() => act(c => hireTemps(c, d.n), 'tap')}>Temps for D{d.n} · {emptyDesks(d, company)} desk{emptyDesks(d, company) === 1 ? '' : 's'}</button>)}
       </div>}
     </Drawer>

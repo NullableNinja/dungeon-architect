@@ -122,7 +122,7 @@ export function CaseFilesButton({ company, act, defaultOpen = false, onClosed }:
   const [open, setOpen] = useState(defaultOpen);
   const ready = claimablePages(company).length;
   return <>
-    <button type="button" className="v7-entry" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+    <button type="button" className="v7-entry" data-spot="case-files" aria-haspopup="dialog" onClick={() => setOpen(true)}>
       <b>Case Files</b>
       <small>{filedTotal(company)}/{cardTotal()} adventurers on file · {duplicates(company)} duplicates</small>
       {ready > 0 ? <span className="v7-badge">{ready} reward{ready > 1 ? 's' : ''}</span> : <span className="v7-badge quiet">Binder</span>}

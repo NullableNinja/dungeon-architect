@@ -19,6 +19,8 @@ import { requestOrientation } from './help/seen';
 import { Gate, LockedChip } from './Unlocks'; // v0.8 rollout
 import type { FeatureId } from '../engine/unlocks';
 import type { CompanySection } from './rooms'; // v0.10 navigation
+import { promotionReason } from '../engine/whyNot'; // v1.0 W4 R-018
+import { WhyNot } from './guide/Cues';
 
 const COMPANY_FEATURES: readonly FeatureId[] = ['strategy_board', 'directors', 'buyout', 'case_files'];
 
@@ -64,11 +66,11 @@ export function CompanyScreen({ company, act, onNotice = () => {}, section, onSe
       {strategyBoardVisible(company) && <StrategyBoardButton company={company} act={act} defaultOpen={section === 'strategy_board'} onClosed={linked('strategy_board')} />}
       <Gate company={company} id="case_files"><CaseFilesButton company={company} act={act} defaultOpen={section === 'case_files'} onClosed={linked('case_files')} /></Gate>
       <Gate company={company} id="buyout"><BuyoutButton company={company} act={act} onNotice={onNotice} defaultOpen={section === 'buyout'} onClosed={linked('buyout')} /></Gate>
-      <Gate company={company} id="directors"><button type="button" className="v6-handbook-row" onClick={() => setBoard(true)}><span className="v6-label">The Board of Directors</span><b>{(company.directors ?? []).length} of 6 Lords on the board</b></button></Gate>
+      <Gate company={company} id="directors"><button type="button" className="v6-handbook-row" data-spot="directors" onClick={() => setBoard(true)}><span className="v6-label">The Board of Directors</span><b>{(company.directors ?? []).length} of 6 Lords on the board</b></button></Gate>
     </div>
     <LockedChip company={company} ids={strategyBoardVisible(company) ? COMPANY_FEATURES.filter(id => id !== 'strategy_board') : COMPANY_FEATURES} />
     <Drawer open={board} onClose={() => { setBoard(false); linked('directors')?.(); }} title="Board of Directors" wide><DirectorsScreen company={company} act={act} /></Drawer>
-    <HandbookDrawer open={handbook} onClose={() => { setHandbook(false); linked('handbook')?.(); }} onReplayOrientation={() => { act(requestOrientation); setHandbook(false); }} />
+    <HandbookDrawer open={handbook} onClose={() => { setHandbook(false); linked('handbook')?.(); }} company={company} onReplayOrientation={() => { act(requestOrientation); setHandbook(false); }} />
     <SceneBanner id="bg_company" />
     <StaffCameo roles={['payroll']} staffKey="payroll" fallbackLine="Training invoices go through me. The first one’s on the house." className="compact" />
     <section className="v4-rank-card">
@@ -82,6 +84,7 @@ export function CompanyScreen({ company, act, onNotice = () => {}, section, onSe
       </div>
       <button type="button" className={`v4-primary ${ready ? 'v4-glow' : ''}`} disabled={!ready} onClick={() => act(promote, 'rankup')}>
         {company.rank >= MAX_RANK ? 'Top of the ladder' : ready ? `Promote to ${rankTitle(company.rank + 1)}` : 'Promotion'}
+        {!ready && <WhyNot reason={promotionReason(company)} />}
       </button>
     </section>
 

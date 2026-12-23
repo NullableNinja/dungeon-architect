@@ -2461,3 +2461,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged v0.10 integration (391c17d), W3 juice (ef09e86) and W1 navigation (28385bf). Conflicts: V04App wallet chips (nav's button-level names kept with the integration team's big-gold abbreviation), the Fine-Tuning explainer copy (rooms named + "rest opens after Dungeon 3"), an e2e comment.
 - Doc 43 statuses and lead decisions (nav open questions, champion card under Auto-continue, balance decisions) recorded.
 - Evidence: 1,446 tests passed (52 skipped); all art validators PASS; phone smoke 40/40 on the combined build. [Work log](worklogs/claude/20261224-claude-v1-int-001.md).
+
+<!-- change: 20261224-claude-v1-guidance-001 -->
+### 20261224-claude-v1-guidance-001 — v1.0 W4 guidance: next-step helper, Spotlight tours and one queue, Handbook pages, why-can't-I, choice cues, first session
+- Date: 2026-12-23 (America/Chicago); actor: Claude (guidance team); task: docs/43 W4 (C6), roadmap R-049, R-050, R-023, R-075, R-046, R-018, R-019, R-007; base 134bfc1.
+- Presentation only: no rule, price or rate changes; saves compatible (one optional `seen` mark). New: engine `nextStep.ts`, `whyNot.ts`, `choiceCues.ts`; UI `guide/` (Spotlight, queue, tours, NextStep, Cues). "Show me" files only its row and lands on a Spotlight; memos, explainers and tours never stack. Eight Handbook pages and nine glossary terms (placeholder copy for the narrative owner), pages locked until their department opens. Nav-team files got small mount points only.
+- Evidence: tsc clean; 1,357 tests passed (52 skipped), incl. the 8 h golden save's first row "Post 9 idle monsters"; build OK; 11/11 art validators PASS; phone smoke 40/40. [Work log](worklogs/claude/20261224-claude-v1-guidance-001.md).
+- Next: lead integrates with the nav overhaul (move `NextStepButton`/`SpotlightHost` as needed); narrative owner replaces the copy; R-057 Tips archive and the tips registry remain.

@@ -50,6 +50,9 @@ import { announceUnlocks, baselineUnlocks, isUnlocked, needsBaseline, pendingAnn
 import { UnlockCard } from './Unlocks';
 import { anyDrawerOpenNow, useAnyDrawerOpen } from './paper';
 import { coachActive } from './help/seen';
+import { SpotlightHost, startTour, useTour } from './guide/Spotlight'; // v1.0 W4 R-050
+import { departmentTour } from './guide/tours';
+import { guideFree, useGuideHolder, useGuideTurn } from './guide/queue'; // v1.0 W4 R-023
 
 /** Phone Back: leave raid mode for HQ (the raid keeps its place). */
 function RaidBack({ onBack }: { onBack: () => void }) { useBack(true, onBack); return null; }
@@ -304,15 +307,22 @@ export function V04App() {
   const pendingKey = pending.join(',');
   const drawerOpen = useAnyDrawerOpen();
   const [memo, setMemo] = useState<FeatureId[]>([]);
-  const calm = !raidMode && !(room === 'dungeons' && company.lastOutcome) && !coachActive(company) && ceremony === null && !settingsOpen && !awayOpen && wallet === null;
+  // v1.0 W4 (R-023): the memo also waits its turn in the guidance queue (no tour or explainer up), and holds it while open.
+  const guide = useGuideHolder(), touring = useTour() !== null;
+  const calm = !raidMode && !(room === 'dungeons' && company.lastOutcome) && !coachActive(company) && ceremony === null && !settingsOpen && !awayOpen && wallet === null && !touring && (guide === null || guide.kind === 'memo');
+  useGuideTurn('memo', 'unlocks', memo.length > 0);
   useEffect(() => {
     if (memo.length || !pendingKey || !calm || drawerOpen) return;
-    const t = window.setTimeout(() => { if (!anyDrawerOpenNow()) setMemo(pendingKey.split(',') as FeatureId[]); }, 700);
+    const t = window.setTimeout(() => { if (!anyDrawerOpenNow() && guideFree('memo', 'unlocks')) setMemo(pendingKey.split(',') as FeatureId[]); }, 700);
     return () => window.clearTimeout(t);
   }, [memo.length, pendingKey, calm, drawerOpen]);
   const closeMemo = () => { const ids = memo; setMemo([]); act(c => announceUnlocks(c, ids)); };
-  const showMe = (where: FeatureWhere) => {
-    closeMemo(); go(targetOfWhere(where));
+  // v1.0 W4 (R-050, JUN-01): "Show me" files only its own row (the rest come back after the tour) and lands on a
+  // Spotlight over that department's control (v0.10 navigation: through go(), so rooms and sections line up).
+  const showMe = (where: FeatureWhere, id: FeatureId) => {
+    setMemo([]); act(c => announceUnlocks(c, [id])); go(targetOfWhere(where));
+    const steps = departmentTour(id);
+    if (steps.length) startTour({ id: `dept:${id}`, steps });
   };
   const unlockMemo = memo.length > 0 && <UnlockCard company={company} ids={memo} onDone={closeMemo} onShow={showMe} />;
   /* end v0.8 rollout */
@@ -415,6 +425,7 @@ export function V04App() {
     {toast && <div className="v4-toast" role="status">{toast}</div>}
     {away /* v0.8 WP-05 */}
     {unlockMemo /* v0.8 rollout */}
+    <SpotlightHost />{/* v1.0 W4 R-050: tap-here tours (memos' Show me, the next-step helper) */}
     {levelUps.length > 0 && <div className="v5-levelups" aria-live="polite">{levelUps.map(l => {
       const m = company.monsters.find(x => x.uid === l.uid);
       if (!m) return null;

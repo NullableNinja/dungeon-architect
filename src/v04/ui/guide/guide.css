@@ -1,0 +1,80 @@
+/* v1.0 W4 guidance (R-049 helper, R-050 Spotlight, R-018 why-can't-I, R-019 choice cues, R-007 first session).
+   Styled through the v0.9 theme tokens (theme09.css): teal = help, tomato = the main action, mustard = gold. */
+
+/* ---------- Spotlight ---------- */
+.vg-spot { position: fixed; inset: 0; z-index: 900; pointer-events: none; }
+.vg-spot-ring { position: fixed; border-radius: var(--v9-r, 10px); outline: 4px dashed var(--v9-tomato, #cc3a17); outline-offset: 2px;
+  box-shadow: 0 0 0 200vmax rgb(24 14 10 / .55); animation: vg-ring 1.4s ease-in-out infinite; }
+.vg-spot .v8-finger { z-index: 2; }
+.vg-spot-chip { position: fixed; left: 50%; transform: translateX(-50%); width: min(340px, calc(100vw - 24px)); z-index: 3;
+  display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; padding: 10px 12px; pointer-events: auto;
+  background: var(--v9-note, #fbe68a); color: var(--v9-ink, #23304b); border: 1px solid var(--v9-note-edge, #c9a92a);
+  border-radius: var(--v9-r-sm, 4px); box-shadow: var(--v9-lift-3); font: 700 .95rem/1.3 var(--v9-body, sans-serif);
+  animation: vg-chip-in .2s cubic-bezier(.2, .8, .3, 1); }
+.vg-spot-count { grid-row: 1; color: var(--v9-tomato-ink, #a8300f); font: 800 .75rem/1 var(--v9-body); letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+.vg-spot-line { grid-column: 1 / -1; margin: 0; }
+.vg-spot-count + .vg-spot-line { grid-column: 2; }
+.vg-spot-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px; }
+.vg-spot-actions button { min-height: 44px; min-width: 64px; padding: 0 14px; border-radius: var(--v9-r-sm, 4px); font: 800 .85rem/1 var(--v9-body); cursor: pointer; }
+.vg-spot-skip { border: 0; background: none; color: var(--v9-ink-2, #4e586f); text-decoration: underline; }
+.vg-spot-next { border: 0; background: var(--v9-teal-dk, #16695f); color: var(--v9-on-dark, #fff7ea); box-shadow: var(--v9-lift-1); }
+.vg-spot-next:focus-visible, .vg-spot-skip:focus-visible { outline: 3px solid var(--v9-ink, #23304b); outline-offset: 2px; }
+@keyframes vg-ring { 50% { outline-color: var(--v9-ember-lt, #ffb347); } }
+@keyframes vg-chip-in { from { opacity: 0; translate: 0 6px; } }
+@media (prefers-reduced-motion: reduce) { .vg-spot-ring, .vg-spot-chip, .vg-spot .v8-finger { animation: none; } }
+
+/* ---------- Next-step helper ---------- */
+.vg-next-open { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; margin: 4px 0 0;
+  padding: 6px 12px; border: 1px dashed var(--v9-teal-dk, #16695f); border-radius: var(--v9-r-sm, 4px); background: var(--v9-card, #fffdf7);
+  color: var(--v9-teal-dk, #16695f); font: 800 .85rem/1.2 var(--v9-body); cursor: pointer; text-align: left; }
+.vg-next-open small { color: var(--v9-ink-2, #4e586f); font-weight: 700; }
+.vg-next-badge { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-right: 8px; padding: 0 8px; font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; border-radius: var(--v9-r-pill, 999px);
+  background: var(--v9-teal-dk, #16695f); color: var(--v9-on-dark, #fff7ea); font: 800 .75rem/1 var(--v9-body); }
+.vg-next-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: vg-next; }
+.vg-next-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 10px;
+  background: var(--v9-card, #fffdf7); border: 1px solid var(--v9-card-edge, #ddd0b6); border-radius: var(--v9-r-sm, 4px); box-shadow: var(--v9-lift-1); }
+.vg-next-row::before { counter-increment: vg-next; content: counter(vg-next); display: grid; place-items: center; width: 28px; height: 28px;
+  border-radius: 50%; background: var(--v9-tab, #e7d8bd); color: var(--v9-ink, #23304b); font: 800 .85rem/1 var(--v9-body); }
+.vg-next-row[data-free='true']::before { background: var(--v9-teal, #23968b); color: var(--v9-on-dark, #fff7ea); }
+.vg-next-copy { min-width: 0; display: grid; gap: 2px; }
+.vg-next-copy b { font: 800 .95rem/1.25 var(--v9-body); color: var(--v9-ink, #23304b); }
+.vg-next-cost { color: var(--v9-teal-dk, #16695f); font: 800 .75rem/1 var(--v9-body); letter-spacing: .04em; text-transform: uppercase; }
+.vg-next-row:not([data-free='true']) .vg-next-cost { color: var(--v9-mustard-ink, #855a00); }
+.vg-next-copy small { color: var(--v9-ink-2, #4e586f); font: 600 .8rem/1.3 var(--v9-body); }
+.vg-next-go { min-height: 44px; min-width: 56px; padding: 0 12px; border: 0; border-radius: var(--v9-r-sm, 4px); background: var(--v9-tomato, #cc3a17);
+  color: var(--v9-on-dark, #fff7ea); font: 800 .85rem/1 var(--v9-body); box-shadow: var(--v9-lift-1); cursor: pointer; }
+.vg-next-foot { margin: 10px 0 0; color: var(--v9-ink-2, #4e586f); font: 600 .8rem/1.3 var(--v9-body); font-style: italic; }
+
+/* ---------- why can't I? (the Treasury's "Need 11 more gems" pattern) ---------- */
+.vg-why { display: block; margin-top: 2px; font: 700 .75rem/1.2 var(--v9-body); color: inherit; opacity: .9; text-transform: none; letter-spacing: 0; }
+
+/* ---------- choice cues: tick / cross, share of HP, the autopilot's pick ---------- */
+.vg-cue { display: inline-flex; align-items: center; gap: 4px; font: 800 .75rem/1.1 var(--v9-body); }
+.vg-cue svg { width: 14px; height: 14px; flex: none; }
+.vg-cue[data-tone='good'] { color: var(--v9-teal-dk, #16695f); }
+.vg-cue[data-tone='bad'] { color: var(--v9-tomato-ink, #a8300f); }
+.vg-cue[data-tone='none'] { color: var(--v9-ink-2, #4e586f); }
+.vg-share { font: 700 .75rem/1.1 var(--v9-body); color: var(--v9-ink-2, #4e586f); }
+.vg-auto-pick { display: inline-block; margin-left: 4px; padding: 2px 6px; border-radius: var(--v9-r-pill, 999px); background: var(--v9-sky-dk, #2c7fb0);
+  color: var(--v9-on-dark, #fff7ea); font: 800 .66rem/1.2 var(--v9-body); letter-spacing: .06em; text-transform: uppercase; transform: rotate(-2deg); }
+.vg-cues { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 3px; }
+
+/* ---------- first session (R-007) ---------- */
+.vg-premise { margin: 0 0 8px; padding: 8px 10px; border-left: 4px solid var(--v9-tomato, #cc3a17); background: var(--v9-page-hi, #fffaf0);
+  color: var(--v9-ink, #23304b); font: 700 .9rem/1.35 var(--v9-body); }
+.vg-premise b { color: var(--v9-tomato-ink, #a8300f); }
+.vg-callout { display: grid; gap: 8px; margin: 8px 0; padding: 10px 12px; border: 1px solid var(--v9-note-edge, #c9a92a); border-radius: var(--v9-r-sm, 4px);
+  background: var(--v9-note, #fbe68a); color: var(--v9-ink, #23304b); font: 700 .9rem/1.35 var(--v9-body); box-shadow: var(--v9-lift-1); }
+.vg-callout p { margin: 0; }
+.vg-callout button { justify-self: start; min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--v9-r-sm, 4px); background: var(--v9-tomato, #cc3a17);
+  color: var(--v9-on-dark, #fff7ea); font: 800 .85rem/1 var(--v9-body); cursor: pointer; }
+.vg-callout button.secondary { background: var(--v9-teal-dk, #16695f); }
+.v92-auto-banner .vg-callout { margin: 6px 0 0; }
+
+/* ---------- Handbook: pages that wait for their department ---------- */
+.v6h-index button[aria-disabled='true'] { opacity: .62; cursor: not-allowed; }
+.vg-page-lock { display: block; color: var(--v9-ink-2, #4e586f); font: 700 .75rem/1.2 var(--v9-body); }
+.vg-spot-hint { align-self: center; color: var(--v9-ink-2, #4e586f); font: 700 .75rem/1.2 var(--v9-body); }
+/* The premise makes the first Incident Report taller than a phone: centre it only while it fits, so its top (the
+   premise) can never be clipped above the scroll area. */
+.v5-overlay.v5-intro { align-content: start; align-content: safe center; }

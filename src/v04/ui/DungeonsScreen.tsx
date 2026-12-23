@@ -28,6 +28,8 @@ import { autoContinuePrep, relocateSource, relocateTeam } from '../engine/staffi
 import { LootCeremony } from './LootCeremony'; // art wire: loot ceremony fx
 import { directorLine } from '../engine/text07'; // art wire: directors.json lines
 import { GrandOpening, SoClose, StatementStinger, YourCalls } from './juice/StatementJuice'; // v1 juice (docs/43 W3)
+import { FirstLossPointer, HandPlayInvite } from './guide/Cues'; // v1.0 W4 R-007
+import { Term } from './help/Help'; // v1.0 W4 R-046
 
 
 const GATE_NAME: Record<BossGate, string> = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart (final boss)' };
@@ -100,10 +102,10 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
   const bones = (o as { bones?: number }).bones ?? 0, gems = (o as { gems?: number }).gems ?? 0;
   const rows = [
     ...(o.won ? [{ label: 'Raid pot, loot sack & hero purses', value: `+${abbreviate(o.gold)} gold`, tone: 'gain' as const }] : o.gold > 0 ? [{ label: 'Consolation (heroes downed)', value: `+${abbreviate(o.gold)} gold`, tone: 'gain' as const }] : []),
-    ...(o.stolenGold ? [{ label: 'Theft', value: `−${abbreviate(o.stolenGold)} gold`, tone: 'loss' as const }] : []),
+    ...(o.stolenGold ? [{ label: <Term word="Theft" />, value: `−${abbreviate(o.stolenGold)} gold`, tone: 'loss' as const }] : []),
     ...(o.stolenItem ? [{ label: 'Treasure stolen', value: `${o.stolenItem.rarity} item`, tone: 'loss' as const }] : []),
     ...(o.souls ? [{ label: 'Souls collected', value: `+${abbreviate(o.souls)}`, tone: 'gain' as const }] : []),
-    ...(bones ? [{ label: 'Bones (board actions)', value: `+${abbreviate(bones)}`, tone: 'gain' as const }] : []),
+    ...(bones ? [{ label: <><Term word="Bones" /> (board actions)</>, value: `+${abbreviate(bones)}`, tone: 'gain' as const }] : []),
     ...(gems ? [{ label: 'Gems', value: `+${gems}`, tone: 'gain' as const }] : []),
     { label: 'Staff training (XP)', value: `+${abbreviate(o.xp)}` },
     ...(o.items.length ? [{ label: 'Assets acquired', value: `${o.items.length} item${o.items.length === 1 ? '' : 's'}` }] : []),
@@ -122,6 +124,12 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
   return <div className={`v4-screen v5-outcome ${o.won ? 'won' : 'lost'}`}>
     {paused && <p className="v92-auto-banner" role="status" data-auto-paused={paused.key}><b>Auto-continue paused:</b> {paused.text}</p>}
     {countdown > 0 && <p className="v5-autonext v92-auto-banner" role="status">Auto-continue: next raid in {countdown}… <button type="button" className="v4-secondary" onClick={() => onAutopilot('path')}>Stop</button></p>}
+    {/* v1.0 W4 R-007 (DANA-02): autopilot teaches passivity; at the loss wall and before a new dungeon, invite hand play */}
+    {autopilot !== 'off' && !o.won && tooManyLosses && nextStaffed && <HandPlayInvite line={`${streak} losses in a row. Autopilot plays it safe, and you can herd better: send them over traps, away from campfires.`}
+      action="Try this one by hand" onHand={() => { onAutopilot('off'); act(c => (c.lastOutcome ? startRaid(dismissOutcome(c), nextN) : c), 'card'); }} />}
+    {autopilot !== 'off' && o.newDungeon && nextStaffed && <HandPlayInvite line="Next up: a brand-new floor plan. Play its first raid by hand to learn where the traps and forks are."
+      action="Play the next raid by hand" onHand={() => onAutopilot('off')} />}
+    <FirstLossPointer company={company} onBack={() => openStations(o.dungeon)} />
     <Sheet kind="statement" title="Quarterly Statement" meta={[['Account', name(d)], ['Re', o.partyName]]}
       stamp={<Stamp text={o.won ? 'Approved' : o.abandoned ? 'Void' : 'Written off'} tone={o.won ? 'approved' : 'void'} />}>
       <p className="v6-outcome-headline">{o.won ? 'Raid repelled.' : o.abandoned ? 'Raid abandoned.' : 'The heroes got away with it.'}</p>
@@ -131,7 +139,7 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
       <Ledger rows={rows} />
       {/* v1 juice R-041, R-035 */}<YourCalls company={company} o={o} />
       {o.director && isUnlocked(company, 'directors') && (() => { const line = directorLine(o.director.id, o.director.joined ? 'join' : 'tenure', `${o.dungeon}:${o.raidNo ?? ''}`); return line ? <blockquote className="v8-director-line">{directorName(o.director.id)}: “{line}”</blockquote> : null; })()}
-      {/* v0.8 recruiting D2 */}{o.exitVoucher ? <p className="v8-exit-interview" data-exit-voucher={o.exitVoucher}><b>Exit Interview:</b> one of the heroes wants a job. Voucher for a free hire ({o.exitVoucher}/{EXIT_INTERVIEW.cap}). <small>Use it in Hire.</small></p> : null}
+      {/* v0.8 recruiting D2 */}{o.exitVoucher ? <p className="v8-exit-interview" data-exit-voucher={o.exitVoucher}><b>Exit Interview:</b> one of the heroes wants a job. Voucher for a free hire ({o.exitVoucher}/{EXIT_INTERVIEW.cap}). <small>Use the <Term word="Voucher">voucher</Term> in Hire.</small></p> : null}
       {o.items.length > 0 && <div className="v5-loot-pour" aria-label="Gear acquired">{o.items.map((it, i) => <span key={i} style={{ animationDelay: `${i * 110}ms` }}><GearIcon defId={it.defId} rarity={it.rarity} /></span>)}</div>}
       {o.cleared && <p className="v4-unlock">Dungeon cleared. {o.newDungeon ? `${name(dungeonOf(company, o.newDungeon))} is now open, and ` : ''}you can hire a supervisor to run {name(d)} for passive income.</p>}
     </Sheet>

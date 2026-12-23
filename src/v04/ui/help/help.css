@@ -43,6 +43,9 @@
 .v6h-term-word { display: inline; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline dotted var(--gold6); text-decoration-thickness: 2px;
   text-underline-offset: 3px; cursor: help; }
 .v6h-term-word[aria-expanded='true'] { color: var(--hot); }
+/* v1.0 W4 (R-046): the term stays inline in the sentence, but its tap area reaches 44 px. */
+.v6h-term-word { position: relative; }
+.v6h-term-word::after { content: ''; position: absolute; inset: -13px -8px; }
 .v6h-term-pop { position: absolute; z-index: 60; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: max-content; max-width: min(260px, 80vw);
   padding: 8px 10px; background: var(--ink-0); color: var(--text); box-shadow: inset 0 0 0 1px var(--gold6), 0 8px 20px #000c; clip-path: var(--cut-sm);
   font: 500 .82rem/1.35 var(--sans); text-align: left; text-transform: none; letter-spacing: 0; white-space: normal; }

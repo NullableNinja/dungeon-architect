@@ -94,7 +94,7 @@ export function StrategyBoardButton({ company, act, defaultOpen = false, onClose
   const lanes = isUnlocked(company, 'strategy_board');
   const affordable = lanes && company.souls >= cost && talentsOwned(company) < BRANCHES.length * NODES_PER_BRANCH;
   return <>
-    <button type="button" className="v7-entry" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+    <button type="button" className="v7-entry" data-spot="strategy-board" aria-haspopup="dialog" onClick={() => setOpen(true)}>
       <b>Strategy Board</b>
       <small>{lanes ? `${talentsOwned(company)}/${BRANCHES.length * NODES_PER_BRANCH} nodes approved · next ${abbreviate(cost)} souls · Fine-Tuning` : `Fine-Tuning open · the lanes open after Dungeon 3`}</small>
       {affordable ? <span className="v7-badge">Ready</span> : <span className="v7-badge quiet">Board</span>}

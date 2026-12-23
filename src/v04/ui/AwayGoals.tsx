@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { AWAY_MIN_HOURS, awaySummary, collectAll, type AwaySummary } from '../engine/away';
 import { themeText } from '../engine/content05';
@@ -12,9 +12,16 @@ import type { Act } from './act';
 import { DailyBriefingPanel, objectiveText } from './DailyBriefing';
 import { useBack } from './nav';
 import { useDialogFocus } from './focus'; // v0.10 navigation (JUN-21)
-import { Drawer, Ledger, Sheet, Stamp, useDrawerHold } from './paper';
+import { Drawer, Ledger, Sheet, Stamp, anyDrawerOpenNow, useDrawerHold } from './paper';
 import { Preview } from './Unlocks'; // v0.9.2 R-051
 import { buzz, play } from './sound';
+import { nextSteps, type NextStep } from '../engine/nextStep'; // v1.0 W4 R-049
+import { NextStepButton } from './guide/NextStep';
+import { startTour } from './guide/Spotlight';
+import { FIRST_HOME_TOUR, stepTour } from './guide/tours';
+import { FIRST_HOME_MARK, emptyBossDesk, firstHomeDue } from './guide/Cues';
+import { guideHolder } from './guide/queue';
+import { markSeen } from './help/seen';
 import './away.css';
 
 /**
@@ -209,6 +216,32 @@ export function GoalsStrip({ company, act, onHome, today: fixedToday, now: fixed
   const [briefing, setBriefing] = useState(false);
   const strip = useRef<HTMLDivElement>(null);
   const goals = nextGoals(company, fixedNow ?? tick, today);
+  // v1.0 W4 (R-049): Now is the next-step helper's first row (free blockers before paid upgrades); the list opens below.
+  const minute = Math.floor((fixedNow ?? tick) / 60_000);
+  const first = useMemo(() => nextSteps(company, fixedNow ?? tick, today, 1)[0], [company, minute, today]); // eslint-disable-line react-hooks/exhaustive-deps
+  const loadSteps = useCallback(() => nextSteps(company, Date.now(), today), [company, today]);
+  const nowCell: Goal = first ? { id: first.id, text: first.text, detail: first.detail ?? first.cost, free: CLAIMS.has(first.id), go: { tab: 'company' } } : goals.now;
+  // v1.0 W4 (R-007 a, JUN-04): a new company's first Home points at the empty boss room, once.
+  const firstHome = firstHomeDue(company);
+  useEffect(() => {
+    if (!firstHome) return;
+    const t = window.setTimeout(() => {
+      const gate = emptyBossDesk(company, company.dungeons[0]!.n);
+      if (!gate || anyDrawerOpenNow() || guideHolder()) return;
+      act(c => markSeen(c, FIRST_HOME_MARK));
+      startTour({ id: 'first-home', steps: FIRST_HOME_TOUR(gate) });
+    }, 1200);
+    return () => window.clearTimeout(t);
+  }, [firstHome]); // eslint-disable-line react-hooks/exhaustive-deps
+  const run = (s: NextStep) => {
+    const g = s.go, tour = stepTour(s);
+    if ('apply' in g) { play('tap'); if (s.apply) act(s.apply, 'coin'); }
+    else if ('staffing' in g) play('tap');
+    else if ('boss' in g) { play('tap'); onHome({ dungeon: g.n }); }
+    else if ('chair' in g) { play('tap'); onHome({ dungeon: g.chair }); }
+    else go(g);
+    if (tour.length) startTour({ id: `step:${s.id}`, steps: tour });
+  };
   const go = (link: GoalLink) => {
     play('tap');
     if ('collect' in link) {
@@ -222,12 +255,16 @@ export function GoalsStrip({ company, act, onHome, today: fixedToday, now: fixed
   // v0.8 rollout: Case Files goals wait for the Case Files department (an empty binder leaves the dungeon clear or buyout).
   const long = goals.long?.id.startsWith('casefile:') && !isUnlocked(company, 'case_files') ? longGoal({ ...company, album: {}, albumClaimed: [] }) : goals.long;
   const todaySub = goals.today.detail ?? (goals.today.open ? objectiveText(goals.today.open) : undefined);
-  return <div className="v8-goals" ref={strip} role="group" aria-label="Goals">
-    <Cell label="Now" goal={goals.now} sub={goals.now.detail} onClick={() => go(goals.now.go)} />
+  return <><div className="v8-goals" ref={strip} role="group" aria-label="Goals">
+    <Cell label="Now" goal={nowCell} sub={nowCell.detail} onClick={() => (first ? run(first) : go(goals.now.go))} />
     {isUnlocked(company, 'daily_briefing') && <Preview company={company} id="daily_briefing"><Cell label="Today" goal={goals.today} sub={todaySub} onClick={() => go(goals.today.go)} /></Preview>}{/* v0.8 rollout; v0.9.2 R-051 */}
     {long && <Cell label="Long" goal={long} sub={long.detail} onClick={() => go(long.go)} />}
     <Drawer open={briefing} onClose={() => setBriefing(false)} title="Daily Shift Briefing">
       <DailyBriefingPanel company={company} act={act} today={today} />
     </Drawer>
-  </div>;
+  </div>
+  <NextStepButton first={first} load={loadSteps} onRun={run} />{/* v1.0 W4 R-049: a self-contained mount (the nav overhaul can move it) */}
+  </>;
 }
+/** The rows that are "something free to claim" (WP-11: the only ones that earn the red dot). */
+const CLAIMS = new Set(['collect', 'briefing', 'free-hire', 'case-files']);

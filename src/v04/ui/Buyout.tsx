@@ -41,7 +41,7 @@ export function BuyoutButton({ company, act, onNotice = () => {}, defaultOpen = 
   const lead = (company.buyouts ?? 0) % INVESTOR_IDS.length, investor = investorText(INVESTOR_IDS[lead]!);
   const key = `${company.buyouts ?? 0}:${offer}`;
   return <>
-    <button type="button" className="v6-handbook-row" onClick={() => setOpen(true)}>
+    <button type="button" className="v6-handbook-row" data-spot="buyout" onClick={() => setOpen(true)}>
       <span className="v6-label">Sell to investors</span>
       <b>{offer > 0 ? `Offer on the table: ${offer} shares (${pct(after)} on everything)` : `Opens after dungeon ${BUYOUT.unlockDungeon} is cleared`}{shares ? ` · holding ${shares}` : ''}</b>
     </button>

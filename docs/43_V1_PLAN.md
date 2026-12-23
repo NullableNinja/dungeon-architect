@@ -62,11 +62,11 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 ### W4 — Guidance and clarity (C6)
 | Item | Source | Status |
 |---|---|---|
-| Next-step helper ("What should I do next?") replacing the Now goal's small wins | R-049, JUN-10 | building (guidance team) |
-| Spotlight / tap-here micro-tours for every unlock memo's Show me | R-050, JUN-01 | building (guidance team) |
-| Handbook pages for Red Tape, Remodel, Temp Agency, room levels, build sites, memos, vouchers, Divisions; glossary mounted | R-075, R-046 | building (guidance team) |
-| Why-can't-I reasons on disabled buttons; choice cues on forks and memos | R-018, R-019 | building (guidance team) |
-| First-session package: premise on the first Incident Report, the empty boss desk, invite hand play at the D2 wall | R-007 | building (guidance team) |
+| Next-step helper ("What should I do next?") replacing the Now goal's small wins | R-049, JUN-10 | done, in review (`20261224-claude-v1-guidance-001`) |
+| Spotlight / tap-here micro-tours for every unlock memo's Show me | R-050, JUN-01 | done, in review (plus R-023 one guidance queue) |
+| Handbook pages for Red Tape, Remodel, Temp Agency, room levels, build sites, memos, vouchers, Divisions; glossary mounted | R-075, R-046 | done, in review (placeholder copy for the narrative owner) |
+| Why-can't-I reasons on disabled buttons; choice cues on forks and memos | R-018, R-019 | done, in review |
+| First-session package: premise on the first Incident Report, the empty boss desk, invite hand play at the D2 wall | R-007 | done, in review (presentation only; Dungeon 1 length, Decision 7, still open) |
 
 ### W5 — Accessibility and readability (C9)
 | Item | Source | Status |

@@ -31,6 +31,8 @@ import { FEATURE_UNLOCKS, isEarned, isUnlocked } from '../engine/unlocks'; // v0
 import { LockedChip } from './Unlocks';
 import { FranchiseEditor } from './FranchiseEditor'; // v0.9 WP-12 Remodel
 import { permitsLeft, synergiesOf } from '../engine/franchise'; // v0.9 WP-12
+import { needMore, nextDungeonReason } from '../engine/whyNot'; // v1.0 W4 R-018
+import { WhyNot } from './guide/Cues';
 
 /** Every department the rollout opens over time, for Home's one "coming up" chip. */
 const TIERED = FEATURE_UNLOCKS.filter(f => f.rule.kind !== 'always').map(f => f.id);
@@ -75,7 +77,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
       {/* v0.9 theme: the horned wax seal (theme-library art); decoration only */}<span className="v9-seal" aria-hidden="true" />
       <div className="v6-home-nav">
         <button type="button" className="v4-secondary" aria-label="Previous dungeon" disabled={index <= 0} onClick={() => go(-1)}>‹</button>
-        <button type="button" className="v4-secondary" aria-label="Next dungeon" disabled={index >= company.dungeons.length - 1} onClick={() => go(1)}>›</button>
+        <button type="button" className="v4-secondary" aria-label={index >= company.dungeons.length - 1 ? `Next dungeon. ${nextDungeonReason(d)}` : 'Next dungeon'} title={index >= company.dungeons.length - 1 ? nextDungeonReason(d) : undefined} disabled={index >= company.dungeons.length - 1} onClick={() => go(1)}>›</button>
         <button type="button" className="v4-secondary" onClick={() => setPortfolio(true)}>All</button>
       </div>
     </header>
@@ -115,14 +117,14 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
       {!d.cleared && !isInterim(d) && <p className="v4-muted">Clear this dungeon ({d.raidsWon}/{total} raids) to hire a supervisor who runs it while you're away: gold, souls and a trickle of gems every hour.</p>}
       {d.cleared && !d.manager && <>
         <p>Hire <b>{themeText(d.theme).managerName}</b>, {themeText(d.theme).managerTitle}. “{themeText(d.theme).managerLine}”</p>
-        <button type="button" className="v4-primary" disabled={company.gold < managerCost(d.n)} onClick={() => act(c => hireManager(c, d.n, Date.now()), 'coin')}>Hire · <UiIcon name="gold" />{abbreviate(managerCost(d.n))}</button>
+        <button type="button" className="v4-primary" disabled={company.gold < managerCost(d.n)} onClick={() => act(c => hireManager(c, d.n, Date.now()), 'coin')}>Hire · <UiIcon name="gold" />{abbreviate(managerCost(d.n))}<WhyNot reason={needMore(company.gold, managerCost(d.n), 'gold')} /></button>
       </>}
       {d.manager && !isInterim(d) && <>
         <p><b>{themeText(d.theme).managerName}</b> · Lv {d.manager.level} supervisor · income ×{managerMult(d.manager.level).toFixed(2)}</p>
         <button type="button" className="v4-primary" disabled={income.gold <= 0 && income.souls <= 0 && d.lastClaim <= now} onClick={() => act(withReward(c => claimIncome(c, d.n, Date.now(), addXp), (b, a) => claimMoment(b, a, { kind: 'collect', key: `collect:${b.seed}:${d.n}:${dungeonOf(a, d.n).claims ?? 0}`, title: `${themeText(d.theme).managerName} collected`, subtitle: dname(a, d.n) })), 'coin')}>{/* v0.8 WP-06 */}
           Collect <UiIcon name="gold" />{abbreviate(income.gold)} <UiIcon name="soul" />{abbreviate(income.souls)}{income.items > 0 ? ` · ${income.items} gear` : ''}</button>
         <button type="button" className="v4-buy" disabled={company.gold < managerLevelCost(d.n, d.manager.level)} onClick={() => act(c => levelUpManager(claimIncome(c, d.n, Date.now(), addXp), d.n), 'level')}>
-          Level up to Lv {d.manager.level + 1} (×{managerMult(d.manager.level + 1).toFixed(2)}) · <UiIcon name="gold" />{abbreviate(managerLevelCost(d.n, d.manager.level))}</button>
+          Level up to Lv {d.manager.level + 1} (×{managerMult(d.manager.level + 1).toFixed(2)}) · <UiIcon name="gold" />{abbreviate(managerLevelCost(d.n, d.manager.level))}<WhyNot reason={needMore(company.gold, managerLevelCost(d.n, d.manager.level), 'gold')} /></button>
         <p className="v4-muted" data-training-cap>Trains crew up to Lv {trainingCapOf(company, d.n)}. Monsters at that level learn nothing more here: post them deeper to keep growing.</p>
         <p className="v4-muted">Every level adds 25% income; every 10th level doubles it. Earnings bank for up to {company.rank >= 4 ? 12 : 8} hours.</p>
       </>}

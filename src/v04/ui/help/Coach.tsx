@@ -58,8 +58,8 @@ export function Coach({ company, act, forced = false }: { company: CompanyState;
   </>;
 }
 
-/** The pulsing paper finger, pressing on the middle of the target control. Code-drawn until the ornament atlas cell lands. */
-function PaperFinger({ spot }: { spot: NonNullable<Spot> }) {
+/** The pulsing paper finger, pressing on the middle of the target control. Code-drawn until the ornament atlas cell lands (v1.0 W4: shared with the Spotlight). */
+export function PaperFinger({ spot }: { spot: NonNullable<Spot> }) {
   return <span className="v8-finger" aria-hidden="true" style={{ left: spot.left + spot.width / 2 - 14, top: spot.top + spot.height / 2 - 6 }}>
     <svg viewBox="0 0 32 40" width="32" height="40">
       <path d="M12 3c2.2 0 3.5 1.6 3.5 3.8v10.4l1-.4c1.8-.7 3.6.2 4 2l.3-.1c1.9-.6 3.7.4 4 2.3 1.9-.4 3.6.8 3.6 2.8v6.5c0 5.4-4 9.2-9.5 9.2h-2.6c-3.6 0-5.8-1.5-7.6-4.3L3.4 26c-1.1-1.7-.6-3.6 1-4.3 1.5-.6 2.9 0 3.9 1.3l.2.3V6.8C8.5 4.6 9.8 3 12 3z"

@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { advanceRaid, firstOffer } from './raid-actions.mjs';
-import { barItem, button, checkScreen, defendButton, expect, mainNav, readCompany, recordSkip, roomTitle, SAVE_KEY, selectRoom, test, dismissAway } from './session.mjs';
+import { barItem, button, checkScreen, defendButton, dismissTip, expect, mainNav, readCompany, recordSkip, roomTitle, SAVE_KEY, selectRoom, test, dismissAway } from './session.mjs';
 
 const fixtureDirectory = process.env.C4_SAVE_DIR ?? fileURLToPath(new URL('../fixtures/saves/', import.meta.url));
 const fixtures = existsSync(fixtureDirectory)
@@ -27,9 +27,11 @@ async function openDrawer(app, info, prefix, name, trigger, { dialogName = name,
 async function dismissExplainers(app, info, prefix) {
   const { page } = app;
   const okay = button(page, /^got it$/i);
+  await dismissTip(page);
   for (let i = 0; i < 6 && await okay.first().isVisible(); i++) {
     await checkScreen(app, info, `${prefix}-explainer-${i + 1}`);
     await okay.first().tap();
+    await dismissTip(page);
   }
   await expect(okay.first(), 'required explainers have closed').toBeHidden();
 }

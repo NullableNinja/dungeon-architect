@@ -39,6 +39,15 @@ export async function dismissAway(page) {
   await expect(sheet).toBeHidden();
 }
 
+/**
+ * v1.0 W4 (R-050): a Spotlight tip (the first Home's empty boss room, a "Show me" tour) can sit over the control a test
+ * taps next. A player would read it and tap Skip; so does the smoke.
+ */
+export async function dismissTip(page) {
+  const skip = page.getByRole('button', { name: 'Skip tip' });
+  for (let i = 0; i < 3 && await skip.first().isVisible().catch(() => false); i++) await skip.first().tap().catch(() => {});
+}
+
 export const mainNav = page => page.getByRole('navigation', { name: 'Main' });
 export const button = (page, name) => page.getByRole('button', { name });
 
@@ -64,6 +73,7 @@ export const roomTitle = page => page.locator('.v10-room h1');
  * Checks the room header names the room and the bar marks the right item.
  */
 export async function selectRoom(page, name) {
+  await dismissTip(page); // v1.0 W4: a tip may sit over the bar
   if (BAR_ROOMS.includes(name)) {
     const item = barItem(page, name);
     await item.tap();

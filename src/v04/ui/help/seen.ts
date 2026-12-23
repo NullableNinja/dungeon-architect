@@ -8,8 +8,8 @@ import { monsterRarity } from '../../engine/recruit';
 import { promotionTarget } from '../../engine/roster';
 import { nextTalentCost, talentsOwned } from '../../engine/talents';
 import { CHESTS, chestPrice } from '../../engine/treasury';
-import type { CoachId, ExplainerId } from './handbook';
-import { announcementPending, isUnlocked, type FeatureId } from '../../engine/unlocks'; // v0.8 rollout
+import type { CoachId, ExplainerId, PageId } from './handbook';
+import { announcementPending, isUnlocked, opensAtLabel, type FeatureId } from '../../engine/unlocks'; // v0.8 rollout
 
 /**
  * v0.8 rollout (docs/35_FEATURE_ROLLOUT.md): the department each explainer belongs to. An explainer waits until its
@@ -185,4 +185,18 @@ export function v07ExplainerFor(c: CompanyState, screen: HelpScreen): ExplainerI
   const legacy = LEGACY_SCREEN_EXPLAINERS[screen];
   if (legacy.length && nextExplainer(c, legacy, { chestAffordable: legacy.includes('treasury') && chestAffordable(c) })) return null;
   return nextExplainer(c, V07_SCREEN_EXPLAINERS[screen]);
+}
+
+// ---------- v1.0 W4 (R-075, JUN-07): Handbook pages wait for their department ----------
+/** The department each Handbook page explains; pages not listed are core and always open. */
+export const PAGE_FEATURE: Partial<Record<PageId, FeatureId>> = {
+  traps: 'traps', treasury: 'treasury', forge: 'forge', blacksmith: 'forge', strategy_board: 'strategy_board', case_files: 'case_files',
+  daily_briefing: 'daily_briefing', directors: 'directors', item_audits: 'item_audits', ranked_monsters: 'merging', contracts: 'contracts',
+  careers: 'careers', buyout: 'buyout', red_tape: 'red_tape', remodel: 'remodel', temp_agency: 'temp_agency', room_levels: 'room_levels',
+  divisions: 'divisions',
+};
+/** "Opens after Dungeon 3" while a page's department is still closed (it would spoil the rollout), else null. */
+export function pageLock(c: CompanyState, id: PageId): string | null {
+  const f = PAGE_FEATURE[id];
+  return f && !isUnlocked(c, f) ? opensAtLabel(f) : null;
 }
