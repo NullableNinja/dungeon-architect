@@ -1461,3 +1461,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - v0.7.0 (source c259332) published as gh-pages 277c943; GitHub's Pages deploy queued for several minutes, then served index-CiFDem13.js about 6 minutes after the push.
 - Evidence: Live Playwright smoke at 390×844: Home (floor plan 58% of the screen), Company, Strategy Board, Case Files and Directors drawers opened with zero page errors. [Work log](worklogs/claude/20261223-claude-v070-live-001.md).
 - Next: v0.8 integration on a local branch; ChatGPT batch 2.
+
+<!-- change: 20261223-codex-text-casefiles-001 -->
+### 20261223-codex-text-casefiles-001 — content: Case Files album
+- Date: 2026-12-23 UTC. Codex, Doc 33 T3, `codex/v08-text-casefiles`.
+- Added nine page titles and subtitles, 15 Special Cases blurbs and nine event lines in `src/v04/content/caseFiles.json`.
+- Evidence: `npx --no-install vitest run tests/v07-album.test.ts tests/content-gate.test.ts` passed 94 tests in two files. Python catalogue check passed with nine pages and 15 cards. [Work log](worklogs/codex/20261223-codex-text-casefiles-001.md).
+- The existing loader accepts the text. Claude can verify a regular page and a Special Cases card in the binder.
