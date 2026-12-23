@@ -1558,3 +1558,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - Playwright on a fresh game at 390×844 and 360×640: a 12-roll first raid showing all 4 chips with Roll visible; Home shows the Interim Supervisor afterwards.
   - [Work log](worklogs/claude/20261223-claude-v08-firstsession-001.md).
 - Next: fold the first session into the simulator with the WP-01 retune; add the paper-finger atlas cell; WP-05 Collect all should include the interim.
+
+<!-- change: 20261223-claude-v08-int-fix-002 -->
+### 20261223-claude-v08-int-fix-002 — fix(v0.8): retired seven-step tour coach lines in handbook.json are ignored, not rejected
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- WP-04 replaced the seven-step coach with four chips (roll, fork, battle, report); the delivered handbook.json still carries the old coach ids, which the content gate reported as rejections. Retired ids are now skipped quietly.
+- Evidence: content gate + help + first-session tests 136/136; v08-int suite otherwise 889 passed. [Work log](worklogs/claude/20261223-claude-v08-int-fix-002.md).
+- Next: Version stamp; v0.7.1 art drop.

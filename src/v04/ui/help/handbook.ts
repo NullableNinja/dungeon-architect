@@ -33,6 +33,8 @@ export const GLOSSARY_ALIASES: Record<string, string> = { 'career grade': 'Title
 export const PAGE_IDS = ['raids', 'forks', 'alarm', 'stations', 'traps', 'cards', 'loot', 'managers', 'promotion', 'blacksmith', 'autopilot', 'tavern', 'crew', 'forge', 'treasury', ...V07_PAGE_IDS] as const;
 // v0.8 WP-04: the 7 coach marks became 4 one-line chips that advance on the action (was intro, stations, roll, tiles, alarm, fork, outcome).
 export const COACH_IDS = ['roll', 'fork', 'battle', 'report'] as const;
+/** Coach ids of the v0.6 seven-step tour (replaced in v0.8); delivered lines for them are ignored. */
+export const RETIRED_COACH_IDS: readonly string[] = ['intro', 'stations', 'tiles', 'alarm', 'outcome', 'forks', 'cards'];
 export const EXPLAINER_IDS = ['forks', 'cards', 'blacksmith', 'managers', 'soul_tuning', 'treasury', ...V07_EXPLAINER_IDS] as const;
 export const GLOSSARY_TERMS = ['Overtime', 'Shatter', 'Ticket Booth', 'Loot sack', 'Fortify', 'Replay', 'Boss alarm', 'Station', 'Evolve', 'Theft', 'Bones', 'Gems', 'Supervisor', ...V07_GLOSSARY_TERMS] as const;
 export type PageId = typeof PAGE_IDS[number];
@@ -230,6 +232,8 @@ export function mergeHandbook(data: unknown): Handbook & { problems: string[] } 
     const seen = new Set<string>();
     return list.filter((e): e is Obj => {
       const id = isObj(e) ? e.id : undefined;
+      // v0.8 WP-04 retired the seven-step tour; its delivered coach lines are skipped quietly, not rejected.
+      if (key === 'coach' && typeof id === 'string' && RETIRED_COACH_IDS.includes(id)) return false;
       if (typeof id !== 'string' || !known.includes(id)) { problems.push(`${key}: unknown id ${JSON.stringify(id)}`); return false; }
       if (seen.has(id)) { problems.push(`${key}: duplicate id "${id}"`); return false; }
       seen.add(id);
