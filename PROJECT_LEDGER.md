@@ -1447,3 +1447,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Reference sheet, 16 emblems, 16 ornaments, 3 threat stamps, 24 monster looks across twelve types, 24 appended monster profiles and 64 room names. Eight source WebPs total 1,759,846 bytes. [Paper kit](art-source/paper-kit/README.md) · [Stamps](art-source/ui-kit/README.md) · [Roster](art-source/roster-library/README.md).
 - Evidence: Paper kit PASS (1 reference, 16 emblems, 16 ornaments). Roster PASS (2 atlases, 24 looks, 48 unique frames, all batch text). UI kit PASS (19 sheets, 63 entries, 7 extras, 11 stamps). Targeted Vitest PASS 62, full suite PASS 716 with 2 skipped, typecheck PASS, processor tests PASS 2. Real roster produced 24 strips with zero anomalies in scratch. [Work log](worklogs/codex/20261223-codex-paper-material-batch1-001.md).
 - Claude owns runtime placement and room-name loading. Batch 2 opens after this batch merges.
+
+<!-- change: 20261223-claude-chatgpt-queue-003 -->
+### 20261223-claude-chatgpt-queue-003 — docs: queue — Paper Material batch 1 MERGED, batch 2 GO
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- PR #26 (batch 1) merged as 342cca241 after review; queue item 1 marked MERGED and item 2 (batch 2) opened. Later batches and HOLD items keep their gates.
+- Evidence: Docs only; ledger guard. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-003.md).
+- Next: ChatGPT starts batch 2.
