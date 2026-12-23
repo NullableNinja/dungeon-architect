@@ -2186,3 +2186,15 @@ Each commit must include at least one new change marker. Include date/time with 
   - `MARCUS_PROBES=1 npx vitest run tests/audit-probes/marcus-probes.test.ts`: 10 probes, skipped by default.
   - `npx tsc --noEmit` (root and tools/sim) clean. [Work log](worklogs/claude/20261224-claude-audit-marcus-001.md).
 - Next: Tommy approves fixes by ID (each changes gameplay or rules); suggested order MARCUS-04 (safety, can ship alone), then MARCUS-01, -15 and -02 simulated together, then -05, -06/-10.
+
+<!-- change: 20261224-claude-audit-priya-001 -->
+### 20261224-claude-audit-priya-001 — audit: retention, juice and the "X factor" (Priya persona), v0.9.1, with v0.10 notes
+- Date: 2026-12-23 (America/Chicago); actor: Claude sub-agent ("Priya", live-ops and retention designer); task: overnight game audit (Tommy); worktree branch on claude/focused-ptolemy-0g8hln at 00f1bfb. Design only: no gameplay code changed. Not pushed.
+- Report: [docs/audits/2026-12-24-priya-retention.md](docs/audits/2026-12-24-priya-retention.md). It covers a reference-game gap table (Monopoly GO, Capybara Go, Royal Match, Coin Master, Archero/Survivor.io, AFK Arena, Cookie Clicker), a juice audit, the session-loop map, collection, social, ethics and a ranked X factor plan. 26 findings: High 8, Medium 13, Low 5; 14 are presentation only.
+  - PRIYA-01: the dungeon clear is one paragraph on the statement; proposes a Grand Opening ceremony.
+  - PRIYA-02/-03: the roll has no anticipation or dice sound. The `win` and `lose` stingers are never played, and the reward reveal, memo and landings are silent.
+  - PRIYA-04/-05: Case Files (231 cards) is hidden behind the buyout and filing is silent. 336 monster looks have no collection screen.
+  - PRIYA-06/-07: no natural stopping point; the 8 h cap copy and the breakable 7-day streak are loss-aversion pulls. Proposes a Clock-out shift report, a 12 h cap with a taper and a punch card.
+  - PRIYA-08: Board Meeting envelopes, an appointment with a choice twice a day.
+- Evidence: Playwright 390×844 (isMobile, hasTouch) on `vite preview`. Sessions: a fresh company by hand, about 10 min of Auto-continue at 4× with a save-state watcher (a 24-tile raid takes ~75 s), golden saves 8h/20h/state-buyout, and v0.10 (`v10-int` a0487f7) at 3h/8h. 148 screenshots in the session scratchpad. [Work log](worklogs/claude/20261224-claude-audit-priya-001.md).
+- Next: Tommy approves by ID. Suggested order: presentation-only pass (PRIYA-03, -02, -23, -12, -13, -19, -26, -16), then -01/-04/-05/-14/-06/-22, then the rule changes (-07, -10, -08, -24, -20) after the MARCUS-01/-02/-15 balance pass.
