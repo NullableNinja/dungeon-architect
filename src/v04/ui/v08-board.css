@@ -1,0 +1,136 @@
+/* v0.8 board legibility (Tommy 2026-12-23). Presentation only.
+   Every board colour is a custom property in the ONE :root block below: a palette swap edits only this block.
+   Ring contrast: the chit's outer boundary is a dark keyline (>= 4:1 on the light and mid painted boards) wrapped in a
+   die-cut paper edge (>= 7:1 on the dark Kitchen/Postal boards), and each category band is >= 3:1 against both
+   (tests/v08-board-legibility.test.tsx checks the numbers from this file). */
+:root {
+  /* categories */
+  --tile-danger: #ff5a5f;   /* your rooms and traps: hurt or stall the heroes */
+  --tile-help: #3fd97f;     /* heals or blesses the heroes */
+  --tile-loot: #ffc83d;     /* gold, gems, treasure */
+  --tile-perk: #4db2ff;     /* build site, card shrine, memo */
+  --tile-boss: #b689ff;     /* boss rooms */
+  --tile-neutral: #b8a99c;  /* empty corridor */
+  /* chit construction */
+  --tile-keyline: #120709;
+  --tile-edge: #fff6e6;
+  --tile-face: #24121a;
+  --tile-face-hi: #3a2029;
+  --tile-glyph-ink: #1a0a0e;
+  --tile-choose: #fff6e6;
+  --tile-spot: #ffc83d;
+  /* chit tags */
+  --tile-badge-ink: #1a0a0e;
+  --tile-badge-staffed: #3fd97f;
+  --tile-badge-empty: #ff5a5f;
+  --tile-badge-level: #ffc83d;
+  --tile-badge-step: #ff8fc8;
+  /* tooltip card and legend */
+  --tooltip-bg: #f7eddc;
+  --tooltip-ink: #2a0d14;
+  --tooltip-dim: #6b4a52;
+  --tooltip-edge: #cdb79c;
+  --tooltip-shadow: rgb(0 0 0 / .45);
+  --legend-ink: inherit;
+}
+
+[data-cat="danger"] { --v8b-cat: var(--tile-danger); }
+[data-cat="help"] { --v8b-cat: var(--tile-help); }
+[data-cat="loot"] { --v8b-cat: var(--tile-loot); }
+[data-cat="perk"] { --v8b-cat: var(--tile-perk); }
+[data-cat="boss"] { --v8b-cat: var(--tile-boss); }
+[data-cat="neutral"] { --v8b-cat: var(--tile-neutral); }
+
+/* ---------- the chit: keyline, paper edge, category band, dark face, art, glyph tag ---------- */
+.v5-plan .v5-node.v8b-chit[data-cat] {
+  --ring: clamp(4px, calc(var(--chit, 46px) * .085), 6px);
+  --chit-ring: inset 0 0 0 1.5px var(--tile-keyline), inset 0 0 0 3px var(--tile-edge), inset 0 0 0 calc(3px + var(--ring)) var(--v8b-cat), inset 0 0 0 calc(4.5px + var(--ring)) rgb(0 0 0 / .45);
+  border: var(--chit-inset, 0px) solid transparent; background: radial-gradient(circle at 38% 32%, var(--tile-face-hi), var(--tile-face) 70%) padding-box;
+  padding: calc(var(--ring) + 2px); box-shadow: var(--chit-ring); filter: drop-shadow(1px 3px 0 rgb(0 0 0 / .5));
+  transform: none; opacity: 1; overflow: visible;
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.v5-plan .v5-node.v8b-chit[data-cat].reach, .v5-plan .v5-node.v8b-chit[data-cat].manageable:hover, .v5-plan .v5-node.v8b-chit[data-cat].manageable:focus-visible {
+  box-shadow: var(--chit-ring); filter: drop-shadow(2px 6px 0 rgb(0 0 0 / .5)); }
+.v5-plan .v5-node.v8b-chit[data-cat].fork-option { box-shadow: var(--chit-ring); outline: 3px solid var(--tile-choose); outline-offset: 1px; filter: drop-shadow(2px 6px 0 rgb(0 0 0 / .55)); }
+.v5-plan .v5-node.v8b-chit[data-cat].v61-spotlight, .v5-plan .v5-node.v8b-chit[data-cat].v61-promoted { box-shadow: var(--chit-ring); outline: 3px solid var(--tile-spot); outline-offset: 1px; }
+.v5-plan .v5-node.v8b-chit[data-cat].manageable:focus-visible { outline: 3px solid var(--tile-choose); outline-offset: 2px; }
+/* the pennant on reachable / fork tiles moves left of centre so it clears the glyph tag */
+.v5-plan .v5-node.v8b-chit[data-cat].reach::after, .v5-plan .v5-node.v8b-chit[data-cat].fork-option::after { left: calc(50% - 14px); }
+.v5-plan .v5-node.v8b-chit[data-cat] > img, .v5-plan .v5-node.v8b-chit[data-cat] > span:first-child { width: 100%; height: 100%; }
+.v5-plan .v5-node.v8b-chit.v8b-roomy[data-cat] { padding: calc(var(--ring) + 4px); }
+
+/* glyph tag: die-cut circle in the category colour with the glyph in ink; 22 px on tight boards, 24 px otherwise */
+.v8b-tag { --tag: 22px; display: inline-grid; place-items: center; width: var(--tag); height: var(--tag); flex: none; border-radius: 50%;
+  background: var(--v8b-cat); color: var(--tile-glyph-ink); box-shadow: 0 0 0 1.5px var(--tile-keyline), 1px 2px 0 1.5px rgb(0 0 0 / .45); }
+.v8b-tag > .v8b-glyph { width: 72%; height: 72%; display: block; }
+.v5-plan .v5-node.v8b-chit .v8b-tag { position: absolute; z-index: 2; top: calc(var(--chit-inset, 0px) - 6px); right: calc(var(--chit-inset, 0px) - 6px); }
+.v5-plan .v5-node.v8b-chit.v8b-roomy .v8b-tag { --tag: 24px; top: calc(var(--chit-inset, 0px) - 5px); right: calc(var(--chit-inset, 0px) - 5px); }
+
+/* number tags on chits: bigger type, ink on colour, all tokens */
+.v5-plan .v5-node.v8b-chit .v5-tile-staff, .v5-plan .v5-node.v8b-chit .v5-tile-level, .v5-plan .v5-node.v8b-chit .v5-tile-step {
+  z-index: 3; min-width: 20px; height: 17px; padding: 0 4px; display: grid; place-items: center; font-size: 11.5px; line-height: 1; font-weight: 900;
+  letter-spacing: .01em; color: var(--tile-badge-ink); clip-path: none; border-radius: 2px; box-shadow: 0 0 0 1.5px var(--tile-keyline), 1px 2px 0 1.5px rgb(0 0 0 / .45); }
+.v5-plan .v5-node.v8b-chit .v5-tile-staff { background: var(--tile-badge-staffed); left: calc(var(--chit-inset, 0px) - 6px); bottom: calc(var(--chit-inset, 0px) - 5px); }
+.v5-plan .v5-node.v8b-chit .v5-tile-staff.empty { background: var(--tile-badge-empty); }
+.v5-plan .v5-node.v8b-chit .v5-tile-level { background: var(--tile-badge-level); right: calc(var(--chit-inset, 0px) - 6px); bottom: calc(var(--chit-inset, 0px) - 5px); }
+.v5-plan .v5-node.v8b-chit .v5-tile-step { background: var(--tile-badge-step); left: calc(var(--chit-inset, 0px) - 6px); top: calc(var(--chit-inset, 0px) - 6px); }
+
+/* boss rooms: the diorama gets the boss ring and the crown tag on its hanging label */
+.v5-plan.v8b-legible .v5-plan-room img { box-shadow: 0 0 0 2px var(--tile-keyline), 0 0 0 5px var(--tile-boss), 0 0 0 6.5px var(--tile-keyline), 3px 8px 8px rgb(0 0 0 / .45); }
+.v5-plan.v8b-legible .v5-plan-room b { display: inline-flex; align-items: center; gap: 6px; }
+.v5-plan.v8b-legible .v5-plan-room b .v8b-tag { --tag: 20px; }
+
+/* ---------- tooltip card (long-press / hover / focus) ---------- */
+.v8b-tip-layer { position: fixed; z-index: 1000; width: min(280px, calc(100vw - 16px)); pointer-events: none; }
+.v8b-tip { position: relative; padding: 10px 12px 11px; border-radius: 3px; border-top: 5px solid var(--v8b-cat); background: var(--tooltip-bg); color: var(--tooltip-ink);
+  box-shadow: 0 0 0 1.5px var(--tile-keyline), 2px 4px 0 1.5px var(--tooltip-edge), 4px 12px 18px var(--tooltip-shadow); font-size: .8rem; line-height: 1.35; text-align: left;
+  animation: v8b-tip-in 140ms var(--pm-ease-out, ease-out) both; }
+.v8b-tip header { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.v8b-tip header b { font-size: .95rem; line-height: 1.15; color: var(--tooltip-ink); }
+.v8b-tip-cat { margin-left: auto; flex: none; padding: 2px 6px; border-radius: 2px; background: var(--v8b-cat); color: var(--tile-glyph-ink); font-size: .62rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 0 0 1px var(--tile-keyline); }
+.v8b-tip p { margin: 0; color: var(--tooltip-ink); }
+.v8b-tip dl { margin: 7px 0 0; display: grid; gap: 3px; }
+.v8b-tip dl > div { display: grid; grid-template-columns: 64px 1fr; gap: 6px; }
+.v8b-tip dt { font-size: .62rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--tooltip-dim); padding-top: 2px; }
+.v8b-tip dd { margin: 0; font-weight: 700; color: var(--tooltip-ink); }
+@keyframes v8b-tip-in { from { opacity: 0; transform: translateY(4px) scale(.97); } to { opacity: 1; transform: none; } }
+
+/* ---------- Legend button and sheet ---------- */
+/* raid header: the button sits at the right of the Here/Ahead strip; the strip's text wraps before it */
+.v5-here.v8b-has-legend { position: relative; padding-right: 92px; justify-content: flex-start; column-gap: 0; }
+.v5-here.v8b-has-legend > span { flex-basis: 100%; }
+.v5-here.v8b-has-legend > .v8b-legend-btn { position: absolute; right: 4px; top: 50%; margin: 0; translate: 0 -50%; }
+.v8b-legend-btn { min-height: 44px; min-width: 44px; margin: -11px -6px -11px 0; padding: 0 6px; display: inline-flex; align-items: center; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.v8b-legend-btn > span { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px 3px 6px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px currentColor;
+  font-size: .64rem; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; line-height: 1; }
+.v8b-legend-btn i { width: 8px; height: 8px; border-radius: 50%; background: var(--v8b-cat); box-shadow: 0 0 0 1px var(--tile-keyline); margin-right: -2px; }
+.v8b-legend-btn:focus-visible > span { outline: 2px solid currentColor; outline-offset: 2px; }
+.v8b-legend { color: var(--legend-ink); }
+.v8b-legend-how { margin: 0 0 10px; font-size: .78rem; opacity: .9; }
+.v8b-legend section { margin-bottom: 12px; }
+.v8b-legend h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 6px; font-size: .82rem; letter-spacing: .05em; text-transform: uppercase; }
+.v8b-legend h3 small { font-family: var(--sans, system-ui); text-shadow: none; flex-basis: 100%; font-size: .72rem; letter-spacing: 0; text-transform: none; font-weight: 600; opacity: .85; }
+.v8b-swatch { width: 18px; height: 18px; border-radius: 50%; background: var(--tile-face); box-shadow: inset 0 0 0 1.5px var(--tile-keyline), inset 0 0 0 3px var(--tile-edge), inset 0 0 0 7px var(--v8b-cat); }
+.v8b-legend ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.v8b-legend li { display: grid; grid-template-columns: 56px 1fr; gap: 10px; align-items: center; }
+.v8b-legend li b { display: block; font-size: .86rem; }
+.v8b-legend li small { display: block; font-size: .74rem; opacity: .85; }
+.v8b-legend-chit { --ring: 5px; position: relative; width: 50px; height: 50px; padding: 9px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 38% 32%, var(--tile-face-hi), var(--tile-face) 70%);
+  box-shadow: inset 0 0 0 1.5px var(--tile-keyline), inset 0 0 0 3px var(--tile-edge), inset 0 0 0 calc(3px + var(--ring)) var(--v8b-cat), inset 0 0 0 calc(4.5px + var(--ring)) rgb(0 0 0 / .45); }
+.v8b-legend-chit > :first-child { width: 100%; height: 100%; }
+.v8b-legend-chit > :first-child img { width: 100%; height: 100%; object-fit: contain; }
+.v8b-legend-chit .v8b-tag { position: absolute; top: -5px; right: -5px; }
+
+/* tight boards (dungeons 6+ on a phone): the number tags tuck inside the chit's box so they stop covering neighbours */
+.v5-plan .v5-node.v8b-chit:not(.v8b-roomy) :is(.v5-tile-staff, .v5-tile-level, .v5-tile-step) { min-width: 16px; height: 15px; padding: 0 3px; font-size: 10.5px; }
+.v5-plan .v5-node.v8b-chit:not(.v8b-roomy) .v5-tile-staff { left: calc(var(--chit-inset, 0px) - 3px); bottom: calc(var(--chit-inset, 0px) - 2px); }
+.v5-plan .v5-node.v8b-chit:not(.v8b-roomy) .v5-tile-level { right: calc(var(--chit-inset, 0px) - 3px); bottom: calc(var(--chit-inset, 0px) - 2px); }
+.v5-plan .v5-node.v8b-chit:not(.v8b-roomy) .v5-tile-step { left: calc(var(--chit-inset, 0px) - 3px); top: calc(var(--chit-inset, 0px) - 3px); }
+.v5-plan .v5-node.v8b-chit:not(.v8b-roomy) .v8b-tag { top: calc(var(--chit-inset, 0px) - 4px); right: calc(var(--chit-inset, 0px) - 4px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .v8b-tip { animation: none; }
+  .v5-plan .v5-node.v8b-chit[data-cat] { transition: none; }
+}
