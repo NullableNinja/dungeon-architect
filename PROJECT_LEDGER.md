@@ -1953,3 +1953,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Simulator: the default player spends vouchers (desk wanted or 3 held). The study harness reads the engine's vouchers; doc 36 variants run on pre-v0.8 rules and match the base seed for seed; `v08/*` variants run the shipped rules.
 - Evidence: tsc clean; vitest 80 files / 1,109 tests (tests/v08-recruiting.test.ts 14 new; no guard changed); build OK; phone smoke 40/40. Study, 12 seeds × 20 h, default player before → after: first Rare 17.07 → 15.85 h (12/12 sooner), first Epic in 1 → 6 of 12 seeds, dungeon 5 7.81 → 7.89 h (−0.22 h paired), 33 free recruits. Balanced merger first Epic 11.39 → 8.19 h; merge-focused 6.53 → 4.26 h. [Doc 36 note](docs/36_RECRUITING_ECONOMY.md), [work log](worklogs/claude/20261223-claude-v08-recruiting-001.md).
 - Next: Tommy: earnable from the first raid (brief) instead of doc 36's "from dungeon 2", and vouchers re-earnable after a buyout. Copy pass and handbook page (ChatGPT). Default player's fastest dungeon 5 is 6.94 h (median 7.89 h).
+
+<!-- change: 20261223-claude-v080-001 -->
+### 20261223-claude-v080-001 — chore: version 0.8.0
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- v0.8 release candidate: away goals and the While-you-were-away sheet, reward reveal, threat, QoL, paper restyle, board events, first session, exploit fixes (doc 34), tiered rollout (doc 35), board legibility, board bites WP-01/15, performance pass, review fixes, recruiting D1/D2 (fee base 150, Exit Interview), and the v0.7.2 features. Lead decisions accepted on the recruiting follow-ups: vouchers from the first raid, re-earnable after a buyout, the 6.9 h fastest D5 seed (median 7.9 h).
+- Evidence: Full suite green on the merged tree. [Work log](worklogs/claude/20261223-claude-v080-001.md).
+- Next: Merge into the release branch; clean build; publish.
