@@ -1545,3 +1545,19 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261223-codex-pr29-ledger-sync-002 — Reconcile PR #29 with Claude's runtime art drop
 - Date: 2026-12-23 UTC. Codex, Doc 33 T2. Synchronized with ec5033b and retained both ledger histories.
 - Evidence: 95 focused tests passed. The package files match the original delivery. [Work log](worklogs/codex/20261223-codex-pr29-ledger-sync-002.md).
+<!-- change: 20261223-codex-text-casefiles-001 -->
+### 20261223-codex-text-casefiles-001 — content: Case Files album
+- Date: 2026-12-23 UTC. Codex, Doc 33 T3, `codex/v08-text-casefiles`.
+- Added nine page titles and subtitles, 15 Special Cases blurbs and nine event lines in `src/v04/content/caseFiles.json`.
+- Evidence: `npx --no-install vitest run tests/v07-album.test.ts tests/content-gate.test.ts` passed 94 tests in two files. Python catalogue check passed with nine pages and 15 cards. [Work log](worklogs/codex/20261223-codex-text-casefiles-001.md).
+- The existing loader accepts the text. Claude can verify a regular page and a Special Cases card in the binder.
+
+<!-- change: 20261223-codex-pr28-ledger-sync-001 -->
+### 20261223-codex-pr28-ledger-sync-001 — Reconcile PR #28 with Claude's current target
+- Date: 2026-12-23 UTC. Codex, Doc 33 T3. Synchronized with 708c221 and retained both ledger histories.
+- Evidence: 94 focused tests passed. Authored content matches the original package. [Work log](worklogs/codex/20261223-codex-pr28-ledger-sync-001.md).
+
+<!-- change: 20261223-codex-pr28-ledger-sync-002 -->
+### 20261223-codex-pr28-ledger-sync-002 — Reconcile PR #28 with Claude's runtime art drop
+- Date: 2026-12-23 UTC. Codex, Doc 33 T3. Synchronized with ec5033b and retained both ledger histories.
+- Evidence: 94 focused tests passed. The package files match the original delivery. [Work log](worklogs/codex/20261223-codex-pr28-ledger-sync-002.md).
