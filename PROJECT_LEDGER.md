@@ -1600,4 +1600,32 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-23 UTC. Actor: Codex QA. Doc 33 C2, `codex/v08-golden-saves`.
 - Merged Claude `ec5033b` into topic `56632c9`. Retained both topic ledger entries and the upstream art-release history. No package source or receipt was overwritten.
 - Evidence: `npx vitest run tests/save-corpus.test.ts` passed 19/19 in 2.04 s, including round trips on the updated roster-art registry. All fixture and test files match the pre-sync topic. [Work log](worklogs/codex/20261223-codex-golden-saves-sync-002.md).
+<!-- change: 20261223-codex-attrition-probe-001 -->
+### 20261223-codex-attrition-probe-001 — QA: repeatable board attrition probe
+- Date: 2026-12-23 UTC. Actor: Codex QA. Doc 33 C3 on `codex/v08-attrition-probe`. Engine baseline `e36457f`.
+- Logged 144 paired-policy trials over six seeds, two ages and six raids per policy/save. Each policy uses the same staffed company at each paired trial. Committed [baseline JSON](tools/sim/baselines/e36457f.json) and [instructions](tools/sim/README.md).
+- Evidence: `npx vitest run --config tools/sim/vitest.config.ts` ran twice, 1/1 both times (10.12 and 8.98 seconds). `cmp` confirmed identical JSON, SHA-256 `cab924fde5d7e9f2870e9b298cca51395ea505909319dc9fd34c4453e9b3dc8c`. `npx tsc --noEmit -p tools/sim/tsconfig.json` exited 0. `npm test -- --maxWorkers=2` 797 passed and two skipped. [Work log](worklogs/codex/20261223-codex-attrition-probe-001.md).
+
+| Age | Policy | Wins | Mini HP (n) | Mid HP (n) | Final HP (n) | Board dmg | Board heal | Heal / dmg | Room fights | Room dmg | Turns | End board/mini/mid/final | Landing Δ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1h | random | 26/36 (72.22%) | 93.86% (36) | 90.11% (36) | 80.97% (32) | 18.87% | 16.98% | 89.98% | 2.75 | 6.89% | 23.11 | 0/0/4/32 | — |
+| 1h | landing | 22/36 (61.11%) | 94.41% (36) | 87.02% (36) | 80.35% (30) | 19.61% | 12.92% | 65.85% | 3.19 | 6.87% | 22.67 | 0/0/6/30 | −11.11 pp |
+| 3h | random | 13/36 (36.11%) | 90.26% (36) | 83.78% (36) | 72.04% (30) | 39.26% | 19.99% | 50.93% | 3.53 | 5.72% | 25.5 | 0/0/6/30 | — |
+| 3h | landing | 13/36 (36.11%) | 83.51% (35) | 73.38% (35) | 64.81% (30) | 51.1% | 14.82% | 29% | 4.17 | 9.06% | 25.22 | 1/0/5/30 | 0 pp |
+
+- WP-01 targets: final-gate HP 35–50%, board healing ≤50% of board damage, landing ≥12 percentage points above random. WP-15 median dungeon 1 champion attempts: 3.
+- Next: Claude reruns before/after the WP-01 retune. The current engine changes the raid RNG with the trial counter while retaining each uncleared Headquarters party roster. Retune acceptance and physical play remain open.
+
+<!-- change: 20261223-codex-attrition-probe-sync-001 -->
+### 20261223-codex-attrition-probe-sync-001 — coord: synchronize the attrition probe with the v0.7.1 build stamp
+- Date: 2026-12-23 UTC. Actor: Codex QA. Doc 33 C3, `codex/v08-attrition-probe`.
+- Merged Claude `708c221` into topic `b9fd10f`. Preserved both ledger histories and verified the package files are unchanged relative to the topic's first parent.
+- Evidence: `npx vitest run --config tools/sim/vitest.config.ts` — 1 passed (1). `npx tsc --noEmit -p tools/sim/tsconfig.json` exited 0. `cmp` confirmed the 144-trial output still matches `tools/sim/baselines/e36457f.json` byte for byte. [Work log](worklogs/codex/20261223-codex-attrition-probe-sync-001.md).
+- Next: Claude reviews this package independently of the other Doc 33 PRs.
+
+<!-- change: 20261223-codex-attrition-probe-sync-002 -->
+### 20261223-codex-attrition-probe-sync-002 — coord: synchronize the attrition probe with the runtime art release
+- Date: 2026-12-23 UTC. Actor: Codex QA. Doc 33 C3, `codex/v08-attrition-probe`.
+- Merged Claude `ec5033b` into topic `308392d`. Retained both topic ledger entries and the upstream art-release history. No package source or receipt was overwritten.
+- Evidence: `npx vitest run --config tools/sim/vitest.config.ts` passed 1/1 in 10.81 s. `cmp` verified all 144 trial results remained byte-identical to `tools/sim/baselines/e36457f.json`. [Work log](worklogs/codex/20261223-codex-attrition-probe-sync-002.md).
 - Next: Claude reviews this package independently of the other Doc 33 PRs.
