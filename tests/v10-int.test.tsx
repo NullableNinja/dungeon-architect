@@ -61,8 +61,10 @@ describe('v0.10 on v0.9.2: the rollout order', () => {
     expect(featureUnlock('incidents').rule).toEqual({ kind: 'cleared', dungeon: 1 });
     expect(featureUnlock('stances').rule).toEqual({ kind: 'cleared', dungeon: 3 });
     expect(featureUnlock('red_tape').rule).toMatchObject({ kind: 'cleared', dungeon: 2 });
+    // v0.10 R-011 (20261224-claude-v10-balance-001): the Dungeon 4 bundle split; the Board mid-D4, room levels at the
+    // D4 clear, Remodel mid-D5.
     expect(featureUnlock('room_levels').rule).toMatchObject({ kind: 'cleared', dungeon: 4 });
-    expect(featureUnlock('remodel').rule).toMatchObject({ kind: 'cleared', dungeon: 4 });
+    expect(featureUnlock('remodel').rule).toMatchObject({ kind: 'wins', dungeon: 5 });
     // Listed in the order they open.
     expect(ids.indexOf('incidents')).toBeLessThan(ids.indexOf('red_tape'));
     expect(ids.indexOf('stances')).toBeLessThan(ids.indexOf('room_levels'));

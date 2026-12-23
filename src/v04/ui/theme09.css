@@ -482,6 +482,7 @@ html:root {
   --v10-intro-bg: color-mix(in srgb, var(--v9-basalt-dk) 88%, transparent); --v10-intro-ink: var(--v9-on-dark); --v10-intro-edge: var(--v9-ember);
   --v10-tape-bg: var(--v9-card); --v10-tape-ink: var(--v9-ink); --v10-tape-edge: var(--v9-wax);
   --v10-timer: var(--v9-mustard); --v10-chip-radius: var(--v9-r);
+  --v10-rec-bg: var(--v9-mustard); --v10-rec-ink: var(--v9-mustard-ink); /* v0.10 R-039 */
 }
 .v4-app .v10-stance-chip { font-family: var(--v9-body); font-weight: 800; box-shadow: 0 2px 0 var(--v10-chip-edge); }
 .v4-app .v10-stance-chip[aria-checked='true'] { box-shadow: 0 2px 0 var(--v9-teal-dk), inset 0 0 0 1px var(--v10-chip-on-edge); }

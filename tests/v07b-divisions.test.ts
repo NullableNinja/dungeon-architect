@@ -50,13 +50,14 @@ function autoplay(c0: CompanyState): CompanyState {
 }
 
 describe('v0.7b Expansion Divisions: unlock and switching', () => {
-  it('stay locked until the first Investor Buyout; Headquarters is always open', () => {
+  // v0.10 R-011 (20261224-claude-v10-balance-001, Decision 12): Divisions open at the Dungeon 10 clear (was the first buyout).
+  it('stay locked until the Dungeon 10 clear (or a buyout); Headquarters is always open', () => {
     const c = newCompany('div');
     expect(activeDivision(c)).toBe('hq');
-    expect(divisionBlock(c, 'postal')).toMatch(/Investor Buyout/);
-    expect(divisionBlock(c, 'kitchen')).toMatch(/Investor Buyout/);
+    expect(divisionBlock(c, 'postal')).toMatch(/Opens after Dungeon 10/);
+    expect(divisionBlock(c, 'kitchen')).toMatch(/Opens after Dungeon 10/);
     expect(divisionBlock(c, 'hq')).toBeNull();
-    expect(() => switchDivision(c, 'postal')).toThrow(/Investor Buyout/);
+    expect(() => switchDivision(c, 'postal')).toThrow(/Opens after Dungeon 10/);
     expect(() => switchDivision(unlocked(), 'nowhere' as DivisionId)).toThrow(/Unknown division/);
     expect(divisionBlock(unlocked(), 'postal')).toBeNull();
     expect(divisionTabs(c).map(t => [t.id, t.active, t.block !== null])).toEqual([['hq', true, false], ['postal', false, true], ['kitchen', false, true]]);

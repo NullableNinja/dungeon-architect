@@ -1,10 +1,10 @@
 // v0.10 battle controls (docs/40_BATTLE_CONTROLS.md): stance chips (Manage and the battle intro), the battle intro
 // strip with the Red Tape complaint, and Workplace Incident cards (the v0.8 board event card, reused).
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import type { BattleEvent } from '../engine/battle';
 import { INCIDENTS, INCIDENT_TEXT, RED_TAPE_STUN, STANCE_CHIP, STANCE_TEXT, isIncidentId, type StanceId } from '../engine/battleControls';
-import { battleStance, battleStanceOptions, chooseBattleStance, redTapeStunTarget, serveRedTapeComplaint } from '../engine/raid';
+import { battleStance, battleStanceOptions, chooseBattleStance, recommendedStance, redTapeStunTarget, serveRedTapeComplaint } from '../engine/raid';
 import { setStance, stanceAt, stanceOptions, stancesOpen } from '../engine/stances';
 import { dungeonOf, type Post } from '../engine/dungeon';
 import type { Act } from './act';
@@ -17,10 +17,11 @@ import './events/events.css';
 import './v10-battle.css';
 
 /** A radio group of 44 px stance chips. */
-export function StanceChips({ options, value, onChoose, label = 'Battle stance', disabled = false }: { options: readonly StanceId[]; value: StanceId; onChoose: (s: StanceId) => void; label?: string; disabled?: boolean }) {
+export function StanceChips({ options, value, onChoose, label = 'Battle stance', disabled = false, recommended = null }: { options: readonly StanceId[]; value: StanceId; onChoose: (s: StanceId) => void; label?: string; disabled?: boolean; /** v0.10 R-039: tag this chip "Recommended" */ recommended?: StanceId | null }) {
   return <div className="v10-stance-chips" role="radiogroup" aria-label={label}>
     {options.map(id => <button key={id} type="button" role="radio" aria-checked={id === value} className="v10-stance-chip" data-stance={id} disabled={disabled}
-      title={`${STANCE_TEXT[id].name}: ${STANCE_TEXT[id].line}`} onClick={() => id !== value && onChoose(id)}>{STANCE_CHIP[id]}</button>)}
+      data-recommended={id === recommended ? '' : undefined} aria-description={id === recommended ? 'Recommended for this fight' : undefined}
+      title={`${STANCE_TEXT[id].name}: ${STANCE_TEXT[id].line}${id === recommended ? ' (recommended for this fight)' : ''}`} onClick={() => id !== value && onChoose(id)}>{STANCE_CHIP[id]}{id === recommended && <small className="v10-stance-rec">Recommended</small>}</button>)}
   </div>;
 }
 
@@ -48,6 +49,9 @@ export const introWaitMs = (speed: number) => Math.max(1200, Math.round(2600 / M
  */
 export function BattleIntro({ company, act, manual, onFight, speed = 1, hold = false }: { company: CompanyState; act: Act; manual: boolean; onFight: () => void; speed?: number; /** a drawer or sheet is open: the countdown waits */ hold?: boolean }) {
   const options = battleStanceOptions(company);
+  // v0.10 R-039: the matchup's recommended stance, re-simulated on scratch seeds once per waiting fight.
+  const battle = company.raid?.battle;
+  const recommended = useMemo(() => (options.length ? recommendedStance(company) : null), [battle?.events.length, company.raid?.seed, company.raid?.turn, company.raid?.gatesDone, options.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const target = manual ? redTapeStunTarget(company) : null;
   const served = company.raid?.tapeStun ? company.raid.heroes.find(h => h.id === company.raid!.tapeStun)?.name : null;
   const [touched, setTouched] = useState(false);
@@ -59,7 +63,7 @@ export function BattleIntro({ company, act, manual, onFight, speed = 1, hold = f
   }, [touched, hold, wait, onFight]);
   const name = (id: string) => company.raid?.heroes.find(h => h.id === id)?.name ?? 'the strongest hero';
   return <div className="v10-battle-intro" role="group" aria-label="Before the fight">
-    {options.length > 0 && <StanceChips label="Stance for this fight" options={options} value={battleStance(company)} onChoose={s => { setTouched(true); act(c => chooseBattleStance(c, s), 'tap'); }} />}
+    {options.length > 0 && <StanceChips label="Stance for this fight" options={options} value={battleStance(company)} recommended={recommended} onChoose={s => { setTouched(true); act(c => chooseBattleStance(c, s), 'tap'); }} />}
     <div className="v10-intro-actions">
       {target && <button type="button" className="v10-tape-btn" onClick={() => { setTouched(true); act(serveRedTapeComplaint, 'card'); }}>
         <RedTapeIcon /><span>Red Tape complaint <small>Stun {name(target)} for {RED_TAPE_STUN.turns} turn ({RED_TAPE_STUN.cost} token)</small></span></button>}

@@ -115,13 +115,31 @@ export function staffTouched(before: CompanyState, after: CompanyState): number[
     return !!a?.manager && !sameStaff(staffOf(before, d), staffOf(after, a));
   }).map(d => d.n);
 }
+/** v0.10 R-082: what supervised income reads off a board (tiles, levels, corridors, the supervisor's level). */
+const boardKey = (d: DungeonState) => `${d.chords ?? 0}|${d.manager?.level ?? 0}|${d.tiles.map(t => `${t.kind}:${t.trap ?? ''}:${t.level}:${t.fit ?? 0}`).join(',')}`;
+/** v0.10 R-082 (VERA-05): supervised dungeons whose board or supervisor level differs between `before` and `after`. */
+export function boardTouched(before: CompanyState, after: CompanyState): number[] {
+  if ((before.division ?? 'hq') !== (after.division ?? 'hq')) return [];
+  return before.dungeons.filter(d => {
+    if (!d.manager) return false;
+    const a = after.dungeons.find(x => x.n === d.n);
+    return !!a?.manager && boardKey(d) !== boardKey(a);
+  }).map(d => d.n);
+}
 /**
- * Apply `fn` to `c` (once); for every supervised dungeon whose staff it changed, bank the period up to `now` at the
- * staffing before the change. The UI runs every action through this.
+ * Apply `fn` to `c`; for every supervised dungeon whose staff it changed, bank the period up to `now` at the staffing
+ * before the change. v0.10 R-082 "board banking": if `fn` changes a supervised board (an upgrade, a trap added, a build
+ * site, a Remodel, a supervisor level), the period so far is banked on the old board first and `fn` runs again on the
+ * banked company, so a Collect always pays each hour at the board it had. The UI runs every action through this.
  */
 export function withStaffBanking(c: CompanyState, fn: (c: CompanyState) => CompanyState, now: number): CompanyState {
   let after = fn(c);
   if (!Number.isFinite(now)) return after;
+  const boards = boardTouched(c, after);
+  if (boards.length) {
+    c = boards.reduce((x, n) => claimIncome(x, n, now, addXp), c);
+    after = fn(c);
+  }
   for (const n of staffTouched(c, after)) {
     const worked = staffOf(c, dungeonOf(c, n));
     after = claimIncome(after, n, now, addXp, { count: worked.length, uids: worked.filter(uid => after.monsters.some(m => m.uid === uid)) });

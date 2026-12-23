@@ -164,9 +164,12 @@ describe('R-001 two tabs on one save (REX-01, VERA-04)', () => {
 // ---------- R-002: overflow ----------
 describe('R-002 the hero curve and currencies stay finite to Dungeon 200 (MARCUS-04, Decision 2)', () => {
   const oldScale = (n: number, raid: number) => RAID.heroBase * RAID.dungeonPower ** (n - 1) * RAID.dungeonEscalation ** ((n - 1) * (n - 2) / 2) * (1 + RAID.raidPower * (raid - 1));
-  it('is unchanged through Dungeon 60, then steps by exactly x2 per dungeon', () => {
-    for (let n = 1; n <= 60; n++) for (const raid of [1, 5, 10]) expect(heroScale(n, raid)).toBe(oldScale(n, raid));
-    for (let n = 61; n <= 200; n++) expect(heroScale(n, 1) / heroScale(n - 1, 1)).toBeCloseTo(2, 10);
+  // v0.10 balance pass (20261224-claude-v10-balance-001, docs/44 §3.2): with board fatigue the escalation stops at
+  // Dungeon 4 and each later dungeon is a flat x1.3 step (was: unchanged through D60, then x2). Still finite to D200.
+  it('is unchanged through the escalation cap (Dungeon 4), then steps by exactly lateDungeonPower per dungeon', () => {
+    expect(RAID.escalationCap).toBe(4);
+    for (let n = 1; n <= RAID.escalationCap; n++) for (const raid of [1, 5, 10]) expect(heroScale(n, raid)).toBe(oldScale(n, raid));
+    for (let n = RAID.escalationCap + 1; n <= 200; n++) expect(heroScale(n, 1) / heroScale(n - 1, 1)).toBeCloseTo(RAID.lateDungeonPower, 10);
     expect(Number.isFinite(heroScale(200, 10))).toBe(true);
     expect(oldScale(97, 1)).toBeGreaterThan(1e300); // what MARCUS-04 hit: x hpMult x size x class HP is past 1.8e308
   });

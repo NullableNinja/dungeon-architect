@@ -1,3 +1,4 @@
+import { GOLD_FIND } from '../engine/raid'; // v0.10 R-010
 import { useMemo, useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { equip, renameFee, renameMonster, NAME_MAX, unequip, xpToNext } from '../engine/actions';
@@ -93,6 +94,7 @@ function PersonnelFile({ company, act, monster, onNotice }: { company: CompanySt
     <h4 className="v6-label">Performance review</h4>
     <dl className="v61-stats">{statKeys.map(k => <div key={k}><dt title={STAT_NAMES[k]}>{STAT_SHORT[k]}</dt><dd>{fmtTotal(k, stats[k])}</dd></div>)}</dl>
     <p className="v4-muted small">Attacks with {spec.attack === 'magic' ? 'magic (MAG vs RES)' : 'weapons (ATK vs DEF)'}{spec.taunt ? ' · draws enemy attacks' : ''}. Includes gear, training and rank bonuses.</p>
+    {stats.goldfind > 0 && <p className="v4-muted small" data-goldfind-cap>Gold find: a raid counts your company bonus plus the two best gold-finders posted in that dungeon, capped at about +{GOLD_FIND.cap}%.</p>}{/* v0.10 R-010 */}
 
     {/* v0.8 rollout (docs/35): Careers and Mergers appear when they open; one quiet chip names the next. */}
     {(isUnlocked(company, 'careers') || isUnlocked(company, 'merging')) && <p className="v4-muted small">{isUnlocked(company, 'careers') && isUnlocked(company, 'merging') ? 'Careers, titles and Mergers' : isUnlocked(company, 'careers') ? 'Careers and titles' : 'Mergers'}{isUnlocked(company, 'careers') && <> <HelpButton topic="careers" /></>}{isUnlocked(company, 'merging') && <> <HelpButton topic="ranked_monsters" /></>}</p>}

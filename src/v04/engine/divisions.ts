@@ -1,4 +1,6 @@
 import { createRng } from '../../engine/rng';
+import { boardHit } from './data05'; // v0.10 R-006
+import { isEarned, opensAtLabel } from './unlocks'; // v0.10 R-011
 import { capacity, fitTemps, newDungeon, postOf, type BoardTile, type DungeonState, type Post } from './dungeon';
 import { generateRaidParty, type Hero } from './heroes';
 import { BOSS_GATES, DIVISION_TILE_IDS, type DivisionTileId, type TileId } from './types';
@@ -45,14 +47,15 @@ export const isDivisionTile = (kind: TileId): kind is DivisionTileId => (DIVISIO
 
 // ---------- reading ----------
 export const activeDivision = (c: Pick<CompanyState, 'division'>): DivisionId => (isDivision(c.division) ? c.division : 'hq');
-export const divisionsUnlocked = (c: Pick<CompanyState, 'buyouts'>) => (c.buyouts ?? 0) >= 1;
+/** v0.10 R-011 (Decision 12): Divisions open at the Dungeon 10 clear (was the first buyout), by the rollout's own rule. */
+export const divisionsUnlocked = (c: CompanyState) => isEarned(c, 'divisions');
 /** A division's dungeon track (the active one is `company.dungeons`); empty if it was never opened. */
 export const divisionDungeons = (c: CompanyState, id: DivisionId): DungeonState[] => (id === activeDivision(c) ? c.dungeons : c.divisions?.[id] ?? []);
 export const hqDungeons = (c: CompanyState) => divisionDungeons(c, 'hq');
 /** Why switching to `id` is refused right now, or null. */
 export function divisionBlock(c: CompanyState, id: DivisionId): string | null {
   if (!isDivision(id)) return 'Unknown division.';
-  if (id !== 'hq' && !divisionsUnlocked(c)) return 'Opens after your first Investor Buyout.';
+  if (id !== 'hq' && !divisionsUnlocked(c)) return `${opensAtLabel('divisions')}.`;
   if (id === activeDivision(c)) return null;
   if (c.raid) return 'Finish the raid in progress first.';
   return null;
@@ -174,7 +177,7 @@ export function divisionLanding(r: RaidState, kind: DivisionTileId): { raid: Rai
     case 'grill': {
       const heroes = r.heroes.map((h): Hero => {
         if (h.hp <= 0) return h;
-        const hp = Math.max(1, h.hp - Math.max(1, Math.round(h.maxHp * GRILL.scorchPct / 100)));
+        const hp = Math.max(1, boardHit(h.hp, h.maxHp, Math.max(1, Math.round(h.maxHp * GRILL.scorchPct / 100)), r.dungeon)); // v0.10 R-006 (never below 1 HP, as before)
         return { ...h, hp, pending: h.pending.includes('burn') ? h.pending : [...h.pending, 'burn'] };
       });
       return { raid: { ...r, heroes }, text: 'Grill Station! The party gets seared and keeps smouldering into the next fight.' };

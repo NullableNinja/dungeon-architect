@@ -23,7 +23,9 @@ export interface BattleMods { lifesteal: number; thorns: number; doubleStrike: n
   /** v0.8 WP-01: a minion-room ambush, so every crew member acts once before the party in round 1. */
   ambush?: boolean;
   // v0.10 battle controls (docs/40): the post's stance, Workplace Incidents, and heroes served a Red Tape complaint.
-  stance?: StanceId; incidents?: boolean; stunAtStart?: string[] }
+  stance?: StanceId; incidents?: boolean; stunAtStart?: string[];
+  /** v0.10 R-006 board fatigue: statuses the heroes carried in from the board (and the Sewer Lord's opening poison) can't take them below this % of max HP. */
+  fatigueFloorPct?: number }
 export type BattleEventKind = 'start' | 'action' | 'damage' | 'heal' | 'miss' | 'shield' | 'status' | 'ko' | 'end'
   | 'incident'; // v0.10: a Workplace Incident (phase 'warn' one turn ahead, then 'fire')
 export interface BattleEvent {
@@ -47,7 +49,9 @@ export interface BattleResult {
 export type DirectorAura = 'goblin_attack' | 'dot_boost' | 'pot_bonus' | 'start_poison' | 'trap_damage' | 'freeze_chance';
 export type DirectorAbility = 'mob_rule' | 'late_fees' | 'compound_interest' | 'backflow' | 'overtime' | 'bureaucracy';
 /** `unit` is the crew Combatant id of the Director when it fights in this battle (the final boss); the aura applies regardless. */
-export interface DirectorConfig { aura: DirectorAura; ability: DirectorAbility; unit?: string }
+export interface DirectorConfig { aura: DirectorAura; ability: DirectorAbility; unit?: string;
+  /** v0.10 R-081: aura multiplier (level, and ×2 against a party it counters); absent = 1. */
+  power?: number }
 // end v0.7 directors
 // v0.7 roster: extra combatant fields (declaration merging keeps the v0.5 interface untouched).
 /** In-battle part of a monster's career path (v0.7, built by shift.ts careerBattle). */
@@ -118,10 +122,12 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   // v0.7 directors — aura setup, ability state and hooks. Every hook is a no-op when `director` is undefined.
   let crewOvertime = false, bureaucracyDone = false, compoundUses = 0;
   const hasted = new Map<Live, number>();
-  const freezeBonus = director?.aura === 'freeze_chance' ? 15 : 0;
-  const dotMult = (u: Live) => (director?.aura === 'dot_boost' && u.side === 'enemy' ? 1.5 : 1);
-  if (director?.aura === 'goblin_attack') for (const u of units) if (u.side === 'crew' && String(u.kind).includes('goblin')) { u.stats.atk *= 1.2; u.stats.mag *= 1.2; }
-  if (director?.aura === 'start_poison') for (const u of units) if (u.side === 'enemy' && u.hp > 0) applyStatus(u, u, 'poison', Math.round(u.maxHp * STATUS.poison.pctMaxHp / 100), true);
+  const auraPow = director?.power ?? 1; // v0.10 R-081: Directors scale with level and counter parties
+  const freezeBonus = director?.aura === 'freeze_chance' ? 15 * auraPow : 0;
+  const dotMult = (u: Live) => (director?.aura === 'dot_boost' && u.side === 'enemy' ? 1 + 0.5 * auraPow : 1);
+  if (director?.aura === 'goblin_attack') for (const u of units) if (u.side === 'crew' && String(u.kind).includes('goblin')) { u.stats.atk *= 1 + 0.2 * auraPow; u.stats.mag *= 1 + 0.2 * auraPow; }
+  // v0.10 R-081: the Sewer Lord's opening poison scales too, and (self-applied) it stops at the fatigue floor like a trap.
+  if (director?.aura === 'start_poison') for (const u of units) if (u.side === 'enemy' && u.hp > 0) applyStatus(u, u, 'poison', Math.round(u.maxHp * STATUS.poison.pctMaxHp / 100 * auraPow), true);
   /** Mob Rule wears off after the hasted unit's next two actions. */
   function directorTick(u: Live) {
     const left = hasted.get(u);
@@ -345,7 +351,9 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   function tick(u: Live, key: 'poison' | 'burn' | 'bleed', label: string): boolean {
     const p = u[key];
     if (!p) return false;
-    const damage = Math.round(p.damage * dotMult(u)); // v0.7 directors: dotMult
+    let damage = Math.round(p.damage * dotMult(u)); // v0.7 directors: dotMult
+    // v0.10 R-006: a board status (self-applied at the start of the fight) only softens, like the trap that caused it.
+    if (mods.fatigueFloorPct && u.side === 'enemy' && p.from === u.id) { const floor = Math.max(1, Math.ceil(u.maxHp * mods.fatigueFloorPct / 100)); damage = u.hp <= floor ? 0 : Math.min(damage, u.hp - floor); }
     u.hp = Math.max(0, u.hp - damage); p.ticks -= 1;
     emit('damage', `${u.name} suffers ${damage} ${label} damage.`, { actor: p.from, target: u.id, amount: damage, special: key });
     if (p.ticks <= 0) u[key] = null;

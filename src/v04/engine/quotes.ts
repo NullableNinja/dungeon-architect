@@ -15,7 +15,7 @@ import { CLASS_RESIST, SKILLS, STATUS, SKILL_MAX_LEVEL, skillLevelMult, type Ele
 import type { ClassId, MemoEffect, SkillId, TrapId } from './types';
 import { RED_TAPE, redTapeTokens } from './redTape'; // v0.9 WP-02
 
-// ---------- card shrine (stat cards count double: raid.ts shrineEffect) ----------
+// ---------- card shrine (stat cards count triple since v0.10 R-064: raid.ts shrineEffect) ----------
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 /** What a skill does at `level` (the level it would reach), in numbers: "Every 3rd action · 1 hit × 88% ATK/MAG · freeze 33%". */
 export function skillNumbers(id: SkillId, level: number): string {

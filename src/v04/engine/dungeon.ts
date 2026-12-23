@@ -10,7 +10,7 @@ import { bump } from './lifetime';
 import { dungeonCareerPct } from './careers';
 import { FIRST_SESSION, firstRaidPending, interimMult, interimWaiting, isInterim } from './firstSession'; // v0.8 WP-03
 import { activeDivision, difficultyOf } from './divisions';
-import { synergyIncomeMult, type FranchiseRecord } from './franchise'; // v0.8 franchise
+import { FIRE_CODE_TEXT, synergyIncomeMult, trapBreaksFireCode, type FranchiseRecord } from './franchise'; // v0.8 franchise
 
 /** One tile of a dungeon board. Rooms and traps have levels that persist between raids. */
 export interface BoardTile { kind: TileId; trap?: TrapId; level: number;
@@ -252,6 +252,7 @@ export function addTrap(c: CompanyState, n: number, index: number, trap: TrapId)
   const d = dungeonOf(c, n), tile = d.tiles[index];
   if (!tile || tile.kind !== 'corridor') fail('Traps can only be built on empty corridors.');
   if (!TRAP_IDS.includes(trap)) fail('Unknown trap.');
+  if (trapBreaksFireCode(d, index)) fail(`${FIRE_CODE_TEXT} Build it on a corridor that isn’t between two traps.`); // v0.10 R-025
   const cost = addTrapPrice(c, n);
   if (c.gold < cost) fail(`Not enough gold (${cost} needed).`);
   return bump(replaceDungeon({ ...c, gold: c.gold - cost }, { ...d, tiles: d.tiles.map((t, i) => (i === index ? { kind: 'trap', trap, level: 1 } : t)) }), 'upgrades');
@@ -324,6 +325,17 @@ export function forfeitAfterClaim(d: Pick<DungeonState, 'lastClaim' | 'clockDebt
   if (stamp < d.lastClaim) return Math.max(0, Math.max(0, d.clockForfeitMs ?? 0) - (d.lastClaim - stamp));
   return Math.max(0, unpaidMs(d, stamp) - paidHours * 3_600_000);
 }
+/**
+ * v0.10 R-082 (VERA-05): the room and trap count the income milestone divides by: never fewer than the standard floor
+ * plan had, so removing low tiles in Remodel can't lift the average level past a ×2 milestone.
+ */
+export function incomeTiles(d: DungeonState): number {
+  const now = d.tiles.filter(t => t.kind === 'minion_room' || t.kind === 'trap').length;
+  const standard = d.franchise?.standard;
+  if (!standard) return now;
+  const codes = [...standard].filter(ch => ch === 'M' || /[1-6]/.test(ch)).length; // minion rooms and the six trap codes (franchise.ts tileCode)
+  return Math.max(now, codes);
+}
 /** v0.8 exploit fix X-04: the staff who worked the period being paid, when a station change banks it after the fact. */
 export interface WorkedStaff { count: number; uids: string[] }
 /** What a managed dungeon has earned since the last claim, capped; clock skew (now before lastClaim) earns nothing. */
@@ -339,7 +351,7 @@ export function pendingIncome(c: CompanyState, d: DungeonState, now: number, wor
   const t = talentBonus(c);
   // A-04: fractions carry over, so collecting often pays the same as collecting rarely.
   const carried = d.incomeDust ?? { gold: 0, souls: 0, xp: 0 };
-  const [gold, goldDust] = split(carried.gold, incomePerHour(d.n, totalLevels(d), staff, d.tiles.filter(t => t.kind === 'minion_room' || t.kind === 'trap').length, level) * t.supervisorMult * synergyIncomeMult(d) * hours * share); // v0.8 franchise: +2% per synergy
+  const [gold, goldDust] = split(carried.gold, incomePerHour(d.n, totalLevels(d), staff, incomeTiles(d), level) * t.supervisorMult * synergyIncomeMult(d) * hours * share); // v0.8 franchise: +2% per synergy; v0.10 R-082
   const [souls, soulDust] = split(carried.souls, soulsPerHour(d.n, level) * hours * share);
   const [xp, xpDust] = split(carried.xp, interim ? 0 : managerXpPerHour(d.n) * t.xpMult * hours);
   return {

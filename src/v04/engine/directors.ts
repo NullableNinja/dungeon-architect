@@ -1,7 +1,8 @@
 import { MONSTERS, TUNING } from './data';
 import { themeText } from './content05';
 import { dungeonOf, type DungeonState } from './dungeon';
-import { THEME_IDS, type MonsterId, type Stats, type ThemeId } from './types';
+import { THEME_IDS, type ClassId, type MonsterId, type Stats, type ThemeId } from './types';
+import { monsterStats } from './stats'; // v0.10 R-081
 import type { Combatant, DirectorAbility, DirectorAura, DirectorConfig } from './battle';
 import type { CompanyState } from './company';
 
@@ -27,6 +28,23 @@ export const DIRECTORS: Record<ThemeId, DirectorSpec> = {
 /** Raid-level aura numbers (the battle-level ones live in battle.ts's v0.7 directors block). */
 export const DIRECTOR_AURA = { potPct: 25, trapPct: 40, freezePct: 15 };
 export const DIRECTOR_TUNING = { baseMult: 3, levelGrowth: 1.12, tenurePct: 10, costBase: 20, costGrowth: 1.18, levelsPerRank: 25 };
+/**
+ * v0.10 R-081 (MARCUS-08): Directors scale and counter. The aura grows +`auraPerLevelPct`% a level; against a party
+ * with `counterHeroes` or more heroes of the Director's counter classes it is ×`counterMult`. The body fights at least
+ * `bodyBasePct` + `bodyPerLevelPct`×level percent (capped at `bodyMaxPct`) of the strongest monster posted at the final
+ * gate, so a level is never dead against a deep crew.
+ */
+export const DIRECTOR_SCALE = { auraPerLevelPct: 2, counterHeroes: 2, counterMult: 2, bodyBasePct: 50, bodyPerLevelPct: 2, bodyMaxPct: 150 };
+/** v0.10 R-081: the hero classes each Director's aura is strongest against. */
+export const DIRECTOR_COUNTERS: Record<ThemeId, readonly ClassId[]> = {
+  basement: ['knight', 'paladin'], crypt: ['cleric', 'bard'], vault: ['rogue', 'ranger'],
+  sewer: ['barbarian', 'paladin'], foundry: ['mage', 'rogue'], tower: ['ranger', 'mage'],
+};
+/** v0.10 R-081: this Director counters a party with these classes. */
+export const countersParty = (id: ThemeId, party: readonly ClassId[]) => party.filter(cls => DIRECTOR_COUNTERS[id].includes(cls)).length >= DIRECTOR_SCALE.counterHeroes;
+/** v0.10 R-081: the aura multiplier for a Director of `level` against `party` (1 at level 1 with no counter). */
+export const auraPower = (dir: Pick<DirectorState, 'id' | 'level'>, party: readonly ClassId[] = []) =>
+  (1 + DIRECTOR_SCALE.auraPerLevelPct / 100 * (Math.max(1, dir.level) - 1)) * (countersParty(dir.id, party) ? DIRECTOR_SCALE.counterMult : 1);
 export const DIRECTOR_UNIT_PREFIX = 'dir:';
 
 const fail = (message: string): never => { throw new Error(message); };
@@ -54,23 +72,40 @@ export function directorStats(c: Pick<CompanyState, 'rank'>, dir: Pick<DirectorS
   return out;
 }
 
+/**
+ * v0.10 R-081: the body a Director fights with in dungeon d: its own stats, or a share of the strongest monster posted
+ * at the final gate (`DIRECTOR_SCALE`), whichever is higher per stat. Tenure adds its +10% a year on top of that share.
+ */
+export function directorBody(c: CompanyState, d: DungeonState, dir: Pick<DirectorState, 'level' | 'tenure'>): Stats {
+  const own = directorStats(c, dir);
+  const posted = d.bosses.final.map(uid => c.monsters.find(m => m.uid === uid)).filter((m): m is NonNullable<typeof m> => !!m).map(m => monsterStats(c, m));
+  if (!posted.length) return own;
+  const best = posted.reduce((a, b) => (b.hp + b.atk + b.mag > a.hp + a.atk + a.mag ? b : a));
+  const share = Math.min(DIRECTOR_SCALE.bodyMaxPct, DIRECTOR_SCALE.bodyBasePct + DIRECTOR_SCALE.bodyPerLevelPct * dir.level) / 100 * (1 + DIRECTOR_TUNING.tenurePct / 100 * dir.tenure);
+  const out = { ...own };
+  for (const key of Object.keys(out) as (keyof Stats)[]) if (SCALED.has(key)) out[key] = Math.max(own[key], Math.round(best[key] * share * 10) / 10);
+  return out;
+}
 /** The Director seated in dungeon d, if it is a valid, joined Director. */
 export function seatedDirector(c: Pick<CompanyState, 'directors'>, d: DungeonState): DirectorState | null {
   return d.director ? findDirector(c, d.director) ?? null : null;
 }
 /** Battle hook for dungeon d: the seated Director's aura and ability. `fighting` = the Director is a unit in this battle. */
-export function directorConfig(c: Pick<CompanyState, 'directors'>, d: DungeonState, fighting = false): DirectorConfig | undefined {
+export function directorConfig(c: Pick<CompanyState, 'directors'>, d: DungeonState, fighting = false, party: readonly ClassId[] = []): DirectorConfig | undefined {
   const dir = seatedDirector(c, d);
   if (!dir) return undefined;
   const spec = DIRECTORS[dir.id];
-  return { aura: spec.aura, ability: spec.ability, ...(fighting ? { unit: DIRECTOR_UNIT_PREFIX + dir.id } : {}) };
+  const power = auraPower(dir, party); // v0.10 R-081
+  return { aura: spec.aura, ability: spec.ability, ...(fighting ? { unit: DIRECTOR_UNIT_PREFIX + dir.id } : {}), ...(power !== 1 ? { power } : {}) };
 }
+/** v0.10 R-081: the seated Director's aura multiplier in dungeon d against `party` (0 = nobody seated). */
+export const seatedAuraPower = (c: Pick<CompanyState, 'directors'>, d: DungeonState, party: readonly ClassId[] = []) => { const dir = seatedDirector(c, d); return dir ? auraPower(dir, party) : 0; };
 /** The seated Director as a crew boss unit for dungeon d's final-boss battle; `hp` carries within a raid (0 = down). */
-export function directorCombatant(c: Pick<CompanyState, 'directors' | 'rank'>, d: DungeonState, carriedHp?: number): Combatant | null {
+export function directorCombatant(c: CompanyState, d: DungeonState, carriedHp?: number): Combatant | null {
   const dir = seatedDirector(c, d);
   if (!dir) return null;
   const spec = DIRECTORS[dir.id], monster = MONSTERS[spec.placeholder];
-  const stats = directorStats(c, dir);
+  const stats = directorBody(c, d, dir); // v0.10 R-081
   const maxHp = Math.max(1, Math.round(stats.hp));
   const hp = carriedHp === undefined ? maxHp : Math.min(maxHp, carriedHp);
   if (hp <= 0) return null;
@@ -117,6 +152,16 @@ export function assignDirector(c: CompanyState, n: number, id: string | null): C
     if (id !== null && x.director === id) { const { director: _gone, ...rest } = x; return rest; }
     return x;
   }) };
+}
+
+/**
+ * v0.10 R-078/R-081: the Director to seat in dungeon n against `party` (the simulator's choice and the threat read's
+ * "Best Director for this party"). `null` when nobody has joined.
+ */
+export function recommendDirector(c: Pick<CompanyState, 'directors' | 'dungeons'>, _n: number, party: readonly ClassId[] = []): ThemeId | null {
+  // v0.10 R-081: a Director that counters this party first (its aura doubles), then the strongest aura (level), then tenure.
+  const list = [...directorsOf(c)].sort((a, b) => auraPower(b, party) - auraPower(a, party) || b.tenure - a.tenure || THEME_IDS.indexOf(a.id) - THEME_IDS.indexOf(b.id));
+  return list[0]?.id ?? null;
 }
 
 // ---------- save repair ----------

@@ -17,7 +17,7 @@ import { claimObjective, ensureDaily, objectiveDone } from '../../src/v04/engine
 import { buyoutShares, deepestCleared, investorBuyout } from '../../src/v04/engine/buyout';
 import { autoRemodel } from '../../src/v04/engine/remodel';
 import { FEATURE_UNLOCKS, isEarned } from '../../src/v04/engine/unlocks';
-import { canRaid, playRaid, spend, simOptions, type Book, type GoldIn, type GoldOut, type SimOptions } from '../../src/v04/engine/simulate';
+import { REAL_PLAYER, canRaid, playRaid, spend, simOptions, type Book, type GoldIn, type GoldOut, type SimOptions } from '../../src/v04/engine/simulate';
 import { monsterRarity } from '../../src/v04/engine/recruit';
 import { talentsOwned } from '../../src/v04/engine/talents';
 
@@ -48,6 +48,8 @@ export interface HourBook {
   hour: number; gold: Partial<Record<GoldIn | GoldOut, number>>;
   frontier: number; deepest: number; rank: number; monsters: number; gems: number; souls: number; bones: number; goldBanked: number;
   raids: number; wins: number; shares: number;
+  /** v0.10: raids and wins at the frontier only (farm replays excluded). */
+  frontierRaids: number; frontierWins: number;
 }
 export interface DriverResult {
   activeHours: number; realDays: number; raids: number; wins: number;
@@ -117,7 +119,7 @@ export function drive(seed: string, o: DriverOptions): DriverResult {
   const earned = new Set<string>();
   const firsts = new Set<string>();
   const ev = (kind: string, detail: string) => timeline.push({ h: active / 3600, day: real / DAY_MS, kind, detail });
-  const hourAt = () => { const h = Math.floor(active / 3600); while (hours.length <= h) hours.push({ hour: hours.length + 1, gold: {}, frontier: 0, deepest: 0, rank: 0, monsters: 0, gems: 0, souls: 0, bones: 0, goldBanked: 0, raids: 0, wins: 0, shares: 0 }); return hours[h]!; };
+  const hourAt = () => { const h = Math.floor(active / 3600); while (hours.length <= h) hours.push({ hour: hours.length + 1, gold: {}, frontier: 0, deepest: 0, rank: 0, monsters: 0, gems: 0, souls: 0, bones: 0, goldBanked: 0, raids: 0, wins: 0, shares: 0, frontierRaids: 0, frontierWins: 0 }); return hours[h]!; };
   const book: Book = (kind, amount) => { if (!amount) return; const h = hourAt(); h.gold[kind] = (h.gold[kind] ?? 0) + amount; };
   const plan = o.buyoutPlan ?? (o.buyoutAt ? [o.buyoutAt] : []);
   const sessionMs = Number.isFinite(schedule.sessionMin) ? schedule.sessionMin * 60_000 : Infinity;
@@ -129,7 +131,11 @@ export function drive(seed: string, o: DriverOptions): DriverResult {
     for (const t of tiers) if (!firsts.has(`rarity:${t}`)) { firsts.add(`rarity:${t}`); if (t !== 'common') ev('first', `monster ${t}`); }
     if (!firsts.has('career') && c.monsters.some(m => m.career)) { firsts.add('career'); ev('first', 'career chosen'); }
     if (!firsts.has('contract') && c.monsters.some(m => monsterRarity(m) === 'legendary')) { firsts.add('contract'); ev('first', 'legendary on staff'); }
+    // v0.10: a Case Files page claimed (the simulator claims them once Case Files opens: REAL_PLAYER).
+    const pages = (c.albumClaimed ?? []).length;
+    if (pages > claimed) { claimed = pages; ev('reward', `case file page ${pages}`); }
   };
+  let claimed = 0;
   checkEarned();
   while (active < o.activeHours * 3600) {
     // Session boundaries: when a session's play time is used up, jump the real clock to the next session.
@@ -156,6 +162,7 @@ export function drive(seed: string, o: DriverOptions): DriverResult {
     const result = playRaid(c, n, book, opts.forks, opts.nudges);
     const took = Math.max(30, result.seconds);
     const h = hourAt(); h.raids += 1; h.wins += result.won ? 1 : 0;
+    if (n === frontier.n && !dungeonOf(c, n).cleared) { h.frontierRaids += 1; h.frontierWins += result.won ? 1 : 0; }
     c = result.company; active += took; real += took * 1000; raids += 1;
     if (result.won) wins += 1;
     losses = n === frontier.n ? (result.won ? 0 : losses + 1) : Math.max(0, losses - 2);
@@ -196,5 +203,10 @@ export const POLICIES: Record<string, { note: string; o: Omit<DriverOptions, 'ac
   'buyout@12': { note: 'active, buyout at Dungeon 12 each run', o: { buyoutAt: 12 } },
   'buyout@20': { note: 'active, buyout at Dungeon 20 each run', o: { buyoutAt: 20 } },
   'buyout@30': { note: 'active, one buyout at Dungeon 30', o: { buyoutAt: 30 } },
+  // v0.10 R-078 (docs/44): the same players on the realistic simulator (rollout respected, Directors seated).
+  real: { note: 'REAL_PLAYER: stock policy with the rollout respected and the recommended Director seated', o: { sim: { ...REAL_PLAYER } } },
+  'real-attentive': { note: 'REAL_PLAYER + landing-aware forks + smart Red Tape nudges', o: { sim: { ...REAL_PLAYER, forks: 'smart', nudges: 'smart' } } },
+  'real-remodel': { note: 'REAL_PLAYER attentive + autoRemodel before every raid once Remodel is earned', o: { sim: { ...REAL_PLAYER, forks: 'smart', nudges: 'smart', remodel: true } } },
+  'real-idle': { note: 'REAL_PLAYER, 3 sessions a day of 20 min', o: { sim: { ...REAL_PLAYER }, schedule: { sessionMin: 20, perDay: 3 } } },
   'buyout-ladder': { note: 'active, buyouts at D8, then D15, then D25, then D40', o: { buyoutPlan: [8, 15, 25, 40, 60] } },
 };

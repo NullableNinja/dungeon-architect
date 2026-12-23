@@ -44,10 +44,18 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 |---|---|---|
 | v0.10 battle controls onto v0.9.2; pacing guard fixed by tuning incidents (Double shift weight 1 → 2) | doc 40 | merged on v1-int |
 | Temps over capacity; Fine-Tuning explainer timing; gold precision past 2^53 | Rex, Jun | merged on v1-int |
-| Board fatigue (keystone), trap-row limit, gold-find cap | R-006, R-010, MARCUS-15 | building (balance team, doc 44) |
-| Buyout re-clears worth it; rollout re-table (Case Files at the D2 clear, Item Audits at the first L100 item, Divisions at D10, split the D4 bundle) | R-011, MARCUS-05/06/10 | todo |
-| Directors that scale and counter; supervisor cost curve; active-play bonus | MARCUS-07/08 | todo |
-| A simulator player that plays the real game (Directors, rollout) | MARCUS-03/17 | todo |
+| Board fatigue (keystone), trap-row limit (fire code) and Chain Reaction 25%, gold-find cap | R-006, R-025, R-010, MARCUS-01/02/15 | review (v0.10 balance pass, [doc 44](44_BALANCE_PASS.md)) |
+| Rollout re-table: Case Files at the D2 clear, Item Audits at the first L100 item, Divisions at D10, the D4 bundle split | R-011, MARCUS-06/10, Decision 12 | review (doc 44; docs/35 updated) |
+| Recommended stance (Auto-continue fights in it; manual keeps yours); 3-incident cap and 2.6 s intro kept | R-039, MARCUS-12, Decision 14 | review (doc 44) |
+| Theft: locks don't stop thieves; never a worn item or this raid's loot | R-054, VERA-06, Decision 13a | review (doc 44) |
+| Board banking and the standard-plan milestone denominator | R-082, VERA-05 | review (doc 44) |
+| Fewer, stronger card shrines (once per raid each, a skill on offer, stat cards ×3) | R-064, DANA-11 | review (doc 44) |
+| Directors that scale with level and counter parties; "Best Director" on the threat read | R-081, MARCUS-08 | review (doc 44) |
+| Supervisor hire cost growth 2.4 → 1.5 per dungeon | MARCUS-07 | review (doc 44) |
+| A simulator player that plays the real game (rollout, Directors, a Remodel player, 40 h guards) | R-078, MARCUS-03/17 | review (doc 44: `REAL_PLAYER`, tools/sim/balance.ts) |
+| Buyout re-clears worth it (one-raid re-clears to the best depth, "next run reaches D[best]" line) | R-073, MARCUS-05, Decision 6 | todo (later; needs the new wall, doc 44) |
+| Late targets and rank rules (a 4th gate, a 2nd Director seat) | R-079, MARCUS-03 | todo (later) |
+| Offline cap and the active-play streak bonus | R-032, R-074, Decision 9 | todo (later; decide together with the idle and commuter re-simulation) |
 
 ### W3 — Juice and feel (C4, C7)
 | Item | Source | Status |

@@ -249,10 +249,11 @@ describe('R-051: Show all features reveals screens without changing rules', () =
     const open = autoContinuePrep(earn({ ...won, lastOutcome: null }, ['temp_agency']), 1);
     expect(tempCount(dungeonOf(open, 1), open)).toBeGreaterThan(0);
   });
-  it('Remodel edits wait for the Dungeon 4 clear, whatever the toggle says', () => {
+  // v0.10 R-011 (20261224-claude-v10-balance-001): Remodel now opens at the 4th win in Dungeon 5 (was the Dungeon 4 clear).
+  it('Remodel edits wait for their opening (4 wins in Dungeon 5), whatever the toggle says', () => {
     const c = { ...showAll(base('r051-r')), gold: 1e6 };
     const corridor = dungeonOf(c, 1).tiles.findIndex((t, i) => i > 0 && t.kind === 'corridor');
-    expect(() => applyOps(c, 1, [{ op: 'buy', id: 'trap:spikes', slot: corridor }])).toThrow(/Remodel opens after Dungeon 4/);
+    expect(() => applyOps(c, 1, [{ op: 'buy', id: 'trap:spikes', slot: corridor }])).toThrow(/Remodel opens after 4 wins in Dungeon 5/);
     expect(remodelPreview(c, 1, [{ op: 'buy', id: 'trap:spikes', slot: corridor }]).ok).toBe(false);
     const open = earn(c, ['remodel']);
     expect(dungeonOf(applyOps(open, 1, [{ op: 'buy', id: 'trap:spikes', slot: corridor }]), 1).tiles[corridor]!.kind).toBe('trap');

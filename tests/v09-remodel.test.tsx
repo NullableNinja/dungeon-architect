@@ -30,6 +30,8 @@ function company(deepest = 0, seed = 'v09-remodel'): CompanyState {
   return { ...c, gold: 50_000, counters: { ...c.counters, raids: 2 }, seen: ['orientation', 'forks', 'cards'],
     dungeons: deepest ? Array.from({ length: deepest + 1 }, (_, i) => ({ ...d, n: i + 1, cleared: i < deepest })) : c.dungeons };
 }
+/** v0.10 R-011 (20261224-claude-v10-balance-001): Remodel opens at the 4th win in Dungeon 5 (was the Dungeon 4 clear). */
+const midD5 = (c: CompanyState): CompanyState => ({ ...c, dungeons: c.dungeons.map(d => (d.n === 5 ? { ...d, raidsWon: 4 } : d)) });
 /** Dungeon 1 laid out for tests (24 slots): START, the standard minimums, corridors, then `spec`. Bypasses validation. */
 function board(c: CompanyState, spec: Record<number, BoardTile>): CompanyState {
   const d = c.dungeons[0]!;
@@ -45,20 +47,22 @@ const d1 = (c: CompanyState) => dungeonOf(c, 1);
 const open = (c: CompanyState) => announceUnlocks(c, ['remodel']);
 const uids = (c: CompanyState, k: number) => c.monsters.slice(0, k).map(m => m.uid);
 
-describe('unlock at the Dungeon 4 clear', () => {
-  it('opens with the room-levelling memo after Dungeon 4, with its own memo line', () => {
-    expect(featureUnlock('remodel').rule).toEqual({ kind: 'cleared', dungeon: 4 });
+describe('unlock mid-Dungeon 5 (v0.10 R-011; was the Dungeon 4 clear)', () => {
+  it('opens at the 4th win in Dungeon 5, after the Board and before the buyout, with its own memo line', () => {
+    expect(featureUnlock('remodel').rule).toEqual({ kind: 'wins', dungeon: 5, wins: 4 });
     expect(featureUnlock('remodel').line.length).toBeGreaterThan(20);
     const order = FEATURE_UNLOCKS.map(f => f.id);
-    expect(order.indexOf('remodel')).toBe(order.indexOf('room_levels') + 1);
-    expect(isUnlocked(company(3), 'remodel')).toBe(false);
-    expect(isUnlocked(company(4), 'remodel')).toBe(true);
-    expect(newlyUnlocked(company(3), company(4))).toEqual(expect.arrayContaining(['room_levels', 'remodel']));
+    expect(order.indexOf('remodel')).toBeGreaterThan(order.indexOf('directors'));
+    expect(order.indexOf('remodel')).toBeLessThan(order.indexOf('buyout'));
+    expect(isUnlocked(company(4), 'remodel')).toBe(false);
+    expect(isUnlocked(midD5(company(4)), 'remodel')).toBe(true);
+    expect(isUnlocked(company(5), 'remodel')).toBe(true);
+    expect(newlyUnlocked(company(4), midD5(company(4)))).toEqual(['remodel']);
   });
   it('Home shows the Remodel chip only once it is open', () => {
     const home = (c: CompanyState) => renderToStaticMarkup(<HomeScreen company={c} act={act} />);
-    expect(home(company(3))).not.toContain('data-remodel-open');
-    const html = home(company(4));
+    expect(home(company(4))).not.toContain('data-remodel-open');
+    const html = home(midD5(company(4)));
     expect(html).toContain('data-remodel-open');
     expect(html).toContain(`${permitAllowance(5)} permits`);
     expect(EMOJI.test(html.replace(/<img[^>]*>/g, ''))).toBe(false);
@@ -202,7 +206,7 @@ describe('the raid lock', () => {
     expect(() => confirmRemodel(c, 2, [{ op: 'swap', a: 3, b: 4 }])).not.toThrow();
   });
   it('the Home chip and the editor show the lock', () => {
-    const c = startRaid(company(4), 5);
+    const c = startRaid(midD5(company(4)), 5);
     const home = renderToStaticMarkup(<HomeScreen company={c} act={act} focus={5} />);
     expect(home).toMatch(/<button[^>]*data-remodel-open[^>]*disabled=""/);
     expect(home).toContain('Locked during the raid');

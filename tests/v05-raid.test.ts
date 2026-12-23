@@ -127,7 +127,9 @@ describe('raids', () => {
     expect(dungeonOf(c, 1).raidsWon).toBe(1);
     expect(c.counters.raidsWon).toBe(1);
   });
-  it('an empty dungeon lets the heroes win; they steal 15% gold and the best unequipped, unlocked item only', () => {
+  // v0.10 R-054 (20261224-claude-v10-balance-001, Decision 13a): a lock no longer stops a thief (it still stops sale,
+  // salvage and merge); worn gear and this raid's loot stay safe. The locked mythic is now the item taken.
+  it('an empty dungeon lets the heroes win; they steal 15% gold and the best unequipped item, locked or not', () => {
     // v0.8 WP-15: dungeons 1–2 are on probation (no item theft), so this raids dungeon 3.
     let c: CompanyState = { ...newCompany('s'), gold: 1000 };
     c = station({ ...c, dungeons: [...c.dungeons, newDungeon('s', 2), newDungeon('s', 3)] }, 3, { kind: 'boss', gate: 'final' }, ['m:2']);
@@ -140,8 +142,8 @@ describe('raids', () => {
     const started = startRaid(c, 3);
     const out = playOut({ ...started, dungeons: started.dungeons.map(d => ({ ...d, rooms: Object.fromEntries(Object.keys(d.rooms).map(k => [k, []])), bosses: { mini: [], mid: [], final: [] } })) });
     expect(out.lastOutcome?.won).toBe(false);
-    expect(out.lastOutcome!.stolenItem?.rarity).toBe('epic');
-    expect(out.inventory.map(i => i.uid).filter(uid => ['i:a', 'i:b', 'i:c', 'i:d'].includes(uid)).sort()).toEqual(['i:a', 'i:b', 'i:d']);
+    expect(out.lastOutcome!.stolenItem?.rarity).toBe('mythic');
+    expect(out.inventory.map(i => i.uid).filter(uid => ['i:a', 'i:b', 'i:c', 'i:d'].includes(uid)).sort()).toEqual(['i:b', 'i:c', 'i:d']);
     expect(out.lastOutcome!.stolenGold).toBeLessThanOrEqual(Math.floor(out.gold / 0.85 * 0.15) + 1);
     expect(out.lastOutcome!.stolenGold).toBeGreaterThan(0);
     expect(dungeonOf(out, 3).raidsWon).toBe(0);

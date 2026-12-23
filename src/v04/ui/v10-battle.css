@@ -20,6 +20,8 @@
   --v10-timer: var(--gold, #e3ae50);
   --v10-incident-top: 26px;                      /* the incident card inside the arena (room for its stamp) */
   --v10-incident-width: min(300px, 86%);
+  --v10-rec-bg: var(--gold, #e3ae50);            /* v0.10 R-039: the "Recommended" tag on a stance chip */
+  --v10-rec-ink: var(--ink, #2c242b);
 }
 
 .v10-stance-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -31,6 +33,11 @@
 .v10-stance-chip[aria-checked='true'] { background: var(--v10-chip-on-bg); color: var(--v10-chip-on-ink); border-color: var(--v10-chip-on-edge); }
 .v10-stance-chip:focus-visible { outline: 3px solid var(--v10-focus); outline-offset: 2px; }
 .v10-stance-chip:disabled { opacity: .55; cursor: default; }
+.v10-stance-chip[data-recommended] { position: relative; }
+.v10-stance-rec {
+  display: block; margin: 1px auto 0; padding: 0 4px; width: max-content; border-radius: 999px;
+  background: var(--v10-rec-bg); color: var(--v10-rec-ink); font-size: .6rem; font-weight: 800; line-height: 1.4; letter-spacing: .02em;
+}
 
 .v10-stance-row { display: grid; gap: 6px; margin: 8px 0 10px; }
 .v10-stance-line { color: var(--v10-dim); line-height: 1.3; }
