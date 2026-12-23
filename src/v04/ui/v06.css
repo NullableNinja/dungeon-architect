@@ -386,3 +386,9 @@ h3, h4, .v4-section-title { text-shadow: 1px 1px 0 #000; }
 .v7-home-row { position: relative; }
 .v7-home-row .v7-directors { position: relative; }
 .v7-home-row .v7-picker { position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; width: min(320px, 92vw); max-height: 50dvh; overflow-y: auto; padding: 6px; background: var(--ink-1); box-shadow: 0 10px 24px #000c, inset 0 0 0 1px var(--gold6); }
+/* Temp Agency strip on Home */
+.v61-temps-chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border: 0; color: var(--text); background: var(--ink-1); box-shadow: inset 0 0 0 1px var(--rule); clip-path: var(--cut-sm); cursor: pointer; font: 600 .8rem var(--sans); min-height: 36px; }
+.v61-temps { display: grid; gap: 4px; padding: 6px 10px; background: var(--ink-1); box-shadow: inset 0 0 0 1px var(--rule); clip-path: var(--cut-sm); }
+.v61-temps small { color: var(--text-dim); font-size: .74rem; }
+.v61-temps-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.v61-temps-actions button { min-height: 36px; padding: 0 10px; font-size: .78rem; }

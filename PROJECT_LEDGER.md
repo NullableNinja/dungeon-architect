@@ -1157,3 +1157,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - Tests changed: economy-temps passes the company; v07-buyout HP check within `monsterStats` 0.1 rounding.
   - Evidence: tsc clean; full suite green (--maxWorkers=2).
   - Still open: RaidView/handbook desk copy; Temp Agency UI.
+
+<!-- change: 20261223-claude-temp-agency-ui-001 -->
+### 20261223-claude-temp-agency-ui-001 — feat(v0.7): Temp Agency chip and drawer on Home; payroll line on the outcome; desk text updated
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Temp Agency UI for the merged economy package: a one-line Home chip (empty desks / temps on duty) opening a drawer that explains temps (70% strength, salary per raid, auto-replaced by real hires) with Temps for boss rooms (recommended), Fill every desk and Send temps home; locked while that dungeon is raided. The Quarterly Statement shows the temp payroll. Build-site and Handbook copy now describe the new desk counts.
+- Evidence: Suite 712 pass + help/ui tests 42/42 after the copy fix; tsc clean. [Work log](worklogs/claude/20261223-claude-temp-agency-ui-001.md).
+- Next: Merge reviewers' findings; publish v0.7.

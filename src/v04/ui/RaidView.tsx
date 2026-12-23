@@ -350,7 +350,7 @@ export function buildCopy(company: CompanyState, n: number, o: BuildOption, part
   if (tile?.kind === 'trap') { const t = trapText(tile.trap ?? 'spikes'); return { title: `Upgrade ${t.name}: Lv ${tile.level} → ${tile.level + 1}`, where: `Your trap, ${where}`, detail: 'Hits harder every time a hero lands on it, and raises supervisor income.' }; }
   const lv = tile && 'level' in tile ? tile.level : 1;
   const slot = roomSlots(lv + 1) > roomSlots(lv);
-  return { title: `Expand minion room: Lv ${lv} → ${lv + 1}`, where: `Minion room, ${where}`, detail: slot ? 'Unlocks another staff desk in this room: post one more monster here.' : `Raises supervisor income. Lv 5 and Lv 15 each add a staff desk.` };
+  return { title: `Expand minion room: Lv ${lv} → ${lv + 1}`, where: `Minion room, ${where}`, detail: slot ? 'Unlocks another staff desk in this room: post one more monster here.' : `Raises supervisor income. At Lv 15 the room gets a second staff desk.` };
 }
 export const buildLabel = (company: CompanyState, n: number, o: BuildOption) => buildCopy(company, n, o, 0).title;
 

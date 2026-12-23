@@ -47,3 +47,10 @@ it('auto-continue counts losses in a row once per outcome and resets on a win', 
   expect(noteOutcome(false, 'c', seen)).toBe(AUTO_LOSS_LIMIT);
   expect(noteOutcome(true, 'd', seen)).toBe(0);
 });
+
+import { TempAgency } from '../src/v04/ui/TempAgency';
+it('Temp Agency chip shows empty desks on a fresh company', () => {
+  const html = renderToStaticMarkup(<TempAgency company={newCompany('temps')} act={() => {}} n={1} />);
+  expect(html).toMatch(/Temp Agency/);
+  expect(html).toMatch(/empty desk/);
+});
