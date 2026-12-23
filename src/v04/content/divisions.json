@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "divisions": [
+    {
+      "id": "postal",
+      "name": "Purgatory Postal Service",
+      "description": "An infernal sorting office where every parcel gets a stamp and the stamp gets a performance review.",
+      "rule": "Raiding parties carry parcels. The Dead Letter Office pockets one for gems at raid end. The Sorting Office delays the party one turn.",
+      "tiles": {
+        "sorting": {
+          "name": "Sorting Office",
+          "description": "Every parcel needs a stamp. The party spends its next turn at the counter."
+        },
+        "dead_letter": {
+          "name": "Dead Letter Office",
+          "description": "The crew keeps one parcel if the party has any left. Each stolen parcel pays gems at raid end."
+        }
+      },
+      "who": [
+        { "text": "A ranger carrying an unreasonably long address", "classes": ["ranger"] },
+        { "text": "A rogue and a knight on registered delivery", "classes": ["rogue", "knight"] },
+        { "text": "Two clerics from the Lost Property Desk", "classes": ["cleric", "cleric"] },
+        { "text": "A paladin escorting a mage with a padded envelope", "classes": ["paladin", "mage"] },
+        { "text": "A bard and a barbarian on the last collection", "classes": ["bard", "barbarian"] },
+        { "text": "Three knights from the Claims Department", "classes": ["knight", "knight", "knight"] }
+      ],
+      "why": [
+        "…trying to hand-deliver a sealed letter to themselves.",
+        "…looking for a parcel marked 'do not shake' that keeps shaking.",
+        "…pursuing a stamp recalled for depicting the wrong king.",
+        "…seeking a refund on postage paid entirely in buttons.",
+        "…following a change-of-address card signed by a building.",
+        "…retrieving a resignation letter before it reaches the board."
+      ],
+      "memos": [
+        {
+          "id": "postal_insufficient_postage",
+          "title": "Insufficient Postage",
+          "text": "A mail sack arrived with buttons instead of stamps. Claim the surcharge or fit the sack's steel clips to a trap.",
+          "choices": [
+            { "label": "Claim the surcharge", "effect": "gold_gain", "value": 12 },
+            { "label": "Reinforce a trap", "effect": "trap_upgrade", "value": 1 }
+          ]
+        },
+        {
+          "id": "postal_breakage_allowance",
+          "title": "Breakage Allowance",
+          "text": "The padded mailbag warranty covers bruised sorters. The supplier can reimburse us or top up the crew's first-aid kit.",
+          "choices": [
+            { "label": "Accept reimbursement", "effect": "gold_gain", "value": 12 },
+            { "label": "Patch up the crew", "effect": "monster_heal", "value": 15 }
+          ]
+        },
+        {
+          "id": "postal_live_freight",
+          "title": "Live Freight",
+          "text": "Something in a crate is demanding a signature and biting the counter. Charge the sender or roll it into the party's path.",
+          "choices": [
+            { "label": "Bill the sender", "effect": "gold_gain", "value": 12 },
+            { "label": "Roll out the crate", "effect": "party_damage", "value": 10 }
+          ]
+        },
+        {
+          "id": "postal_misfiled_manual",
+          "title": "Misfiled Manual",
+          "text": "A training manual fell behind the stamps. It includes a tactical drill and a voucher redeemable for a soul credit.",
+          "choices": [
+            { "label": "Study the drill", "effect": "card_draw", "value": 1 },
+            { "label": "Redeem soul credit", "effect": "soul_gain", "value": 1 }
+          ]
+        },
+        {
+          "id": "postal_express_exemption",
+          "title": "Express Exemption",
+          "text": "The party's emergency postage includes an energizing draught. Cover the fee yourself to keep it behind the counter.",
+          "choices": [
+            { "label": "Hand over the draught", "effect": "party_buff", "value": 10 },
+            { "label": "Cover the fee", "effect": "gold_loss", "value": 10 }
+          ]
+        },
+        {
+          "id": "postal_carrier_handover",
+          "title": "Carrier Handover",
+          "text": "A retired carrier left a map of tactical shortcuts and a tin of crew remedies. There is only room for one in the bag.",
+          "choices": [
+            { "label": "Study the route map", "effect": "card_draw", "value": 1 },
+            { "label": "Share the remedies", "effect": "monster_heal", "value": 15 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kitchen",
+      "name": "Hell’s Kitchen",
+      "description": "A hellfire restaurant kitchen with a brass hood, a stubborn freezer and a ticket rail that never clears.",
+      "rule": "Heat rises every raid turn, including skipped turns. At full heat, every fight begins in Overtime. The grill keeps the party smouldering.",
+      "tiles": {
+        "walk_in": {
+          "name": "Walk-in Freezer",
+          "description": "The walk-in door slams shut. The party freezes and skips its next turn."
+        },
+        "grill": {
+          "name": "Grill Station",
+          "description": "The grill scorches each standing hero. They carry Burn into the next fight."
+        }
+      },
+      "who": [
+        { "text": "A paladin and a cleric from the Tasting Panel", "classes": ["paladin", "cleric"] },
+        { "text": "A bard with a reservation for one", "classes": ["bard"] },
+        { "text": "Two barbarians from the Stockpot Committee", "classes": ["barbarian", "barbarian"] },
+        { "text": "A mage and a rogue with a rolling pin", "classes": ["mage", "rogue"] },
+        { "text": "A knight and two rangers carrying insulated bags", "classes": ["knight", "ranger", "ranger"] },
+        { "text": "A cleric and a mage from the Lunch Inspection", "classes": ["cleric", "mage"] }
+      ],
+      "why": [
+        "…trying to collect a takeout order placed during the siege.",
+        "…seeking the soup spoon in a disputed inheritance.",
+        "…auditing a freezer that charges rent by the minute.",
+        "…looking for the chef who taught a gravy boat to sail.",
+        "…returning a soufflé that keeps rising through the ceiling.",
+        "…hoping to recover their lunch before it gets a promotion."
+      ],
+      "memos": [
+        {
+          "id": "kitchen_family_meal",
+          "title": "Family Meal",
+          "text": "The crew stew is ready. Dish it out or sell it to the catering office before the pot starts giving instructions.",
+          "choices": [
+            { "label": "Feed the crew", "effect": "monster_heal", "value": 15 },
+            { "label": "Sell it to catering", "effect": "gold_gain", "value": 12 }
+          ]
+        },
+        {
+          "id": "kitchen_pans_on_credit",
+          "title": "Pans on Credit",
+          "text": "A cookware supplier delivered a pan that sticks to everything except a stove. Take the refund or bolt it to a trap.",
+          "choices": [
+            { "label": "Take the refund", "effect": "gold_gain", "value": 14 },
+            { "label": "Upgrade a trap", "effect": "trap_upgrade", "value": 1 }
+          ]
+        },
+        {
+          "id": "kitchen_staff_tasting",
+          "title": "Staff Tasting",
+          "text": "Chef's restorative has gone to the raiding party by mistake. Let them drink it or pay the server to retrieve the tray.",
+          "choices": [
+            { "label": "Let them drink", "effect": "party_heal", "value": 12 },
+            { "label": "Pay to recall the tray", "effect": "gold_loss", "value": 10 }
+          ]
+        },
+        {
+          "id": "kitchen_service_drill",
+          "title": "Service Drill",
+          "text": "The kitchen school offered a tactical drill and a referral credit in souls. The chef will sign for one.",
+          "choices": [
+            { "label": "Book the drill", "effect": "card_draw", "value": 1 },
+            { "label": "Claim the soul credit", "effect": "soul_gain", "value": 1 }
+          ]
+        },
+        {
+          "id": "kitchen_rolling_cart",
+          "title": "Runaway Hot Cart",
+          "text": "A scalding dessert cart has lost a caster. Recover the service bond or tip the cart straight into the raiders.",
+          "choices": [
+            { "label": "Claim the service bond", "effect": "gold_gain", "value": 14 },
+            { "label": "Send the cart rolling", "effect": "party_damage", "value": 10 }
+          ]
+        },
+        {
+          "id": "kitchen_standalone_recipe",
+          "title": "A Recipe with Opinions",
+          "text": "An enchanted recipe gives tactical advice. It can also warm the crew's bones if you ask it very nicely.",
+          "choices": [
+            { "label": "Read the recipe", "effect": "card_draw", "value": 1 },
+            { "label": "Warm the crew", "effect": "monster_heal", "value": 15 }
+          ]
+        }
+      ]
+    }
+  ]
+}

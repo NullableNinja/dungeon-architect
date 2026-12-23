@@ -1,4 +1,6 @@
-# FX library — batch 1
+# FX library
+
+## Batch 1 — combat
 
 Five 1024×1536 transparent 4×6 WebP atlases. 30 rows: eight evolved skill bodies/trails and impacts, two combos, six general combat effects, and six status/weakening overlays. 104 occupied cells; 16 blank projectile slots. See [manifest.json](manifest.json) for exact IDs, source rectangles, timing hints, elements, and anchors.
 
@@ -70,3 +72,18 @@ Run the source-asset validation: python3 art-source/fx-library/validate.py (Pill
 | 3 | status_poison | loop |
 | 4 | status_bleed | loop |
 | 5 | status_weaken | loop |
+
+## Batch 2 — loot ceremony
+
+![fx_loot_01](fx_loot_01.webp)
+
+| Row | Effect ID | Kind | Playback or state order |
+|---:|---|---|---|
+| 0 | coin_shower | loop | Four falling-coin poses, 8 fps |
+| 1 | gear_pour | impact | Contact, peak, breakup, fade at 12 fps |
+| 2 | soul_gain | impact | Contact, peak, breakup, fade at 12 fps |
+| 3 | thief_dash | impact | Dust and a dropped coin, 12 fps, ground anchor |
+| 4 | loot_sack_states | states | Empty, half, full, bursting |
+| 5 | vault_door_states | states | Closed, ajar, open, open and glowing |
+
+The atlas adds 24 occupied, transparent-background 256×256 source cells. Use the first four rows for screen effects. The last two rows are individually addressable UI or board states. Select these by the manifest's frame `state` field. Claude owns ceremony placement, timing and processor integration.

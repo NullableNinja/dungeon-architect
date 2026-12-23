@@ -212,14 +212,16 @@ describe('v0.5 monster & office-staff library', () => {
 });
 
 describe('v0.5 combat effects library', () => {
-  const entries = fxManifest.entries;
+  const combatSheets = new Set(fxManifest.sheets.filter(sheet => sheet.batch === 1).map(sheet => sheet.id));
+  const entries = fxManifest.entries.filter(entry => combatSheets.has(entry.sheetId));
+  const combatIds = new Set(entries.map(entry => entry.id));
 
-  it('has a strip and metadata for every manifest effect', () => {
+  it('has a strip and metadata for every v0.5 combat effect', () => {
     expect(entries).toHaveLength(30);
-    expect(FX_IDS.sort()).toEqual(entries.map(e => e.id).sort());
+    expect(FX_IDS.filter(id => combatIds.has(id)).sort()).toEqual([...combatIds].sort());
     expect(entries.filter(e => !fxUrl(e.id)).map(e => e.id)).toEqual([]);
     const kinds = (list: { kind: string }[]) => list.reduce<Record<string, number>>((m, e) => ({ ...m, [e.kind]: (m[e.kind] ?? 0) + 1 }), {});
-    expect(kinds(Object.values(FX))).toEqual(kinds(entries));
+    expect(kinds(Object.entries(FX).filter(([id]) => combatIds.has(id)).map(([, fx]) => fx))).toEqual(kinds(entries));
     expect(kinds(entries)).toEqual({ projectile: 8, impact: 15, loop: 7 });
     for (const e of entries) {
       const m = FX[e.id]!;

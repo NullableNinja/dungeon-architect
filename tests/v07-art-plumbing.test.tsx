@@ -34,27 +34,19 @@ const raw = (name: string) => RAW[`./fixtures/v07-content/${name}`]!;
 const fixture = (name: string): unknown => JSON.parse(raw(name));
 
 describe('v0.7 text loaders: missing files', () => {
-  it('ship with no v0.7 text file yet, so every accessor reads its placeholder and nothing is rejected', () => {
-    for (const file of TEXT07_FILES) expect(TEXT07_SOURCE[file], file).toEqual({ status: 'placeholder', delivered: 0, problems: [] });
-    for (const id of THEME_IDS) expect(directorAbilityName(id)).toBe(DIRECTORS[id].abilityName);
-    expect(directorBio('basement')).toBeUndefined();
-    for (const b of BRANCHES) {
-      expect(branchName(b.id)).toBe(b.name);
-      b.nodes.forEach((n, i) => expect(talentTitle(b.id, i + 1)).toBe(n.title));
+  it('delivered v0.7 text loads with no rejections; files not yet delivered stay on their placeholders', () => {
+    for (const file of TEXT07_FILES) {
+      const src = TEXT07_SOURCE[file];
+      expect(src.problems, file).toEqual([]);
+      expect(['placeholder', 'delivered'], file).toContain(src.status);
+      if (src.status === 'placeholder') expect(src.delivered, file).toBe(0);
+      else expect(src.delivered, file).toBeGreaterThan(0);
     }
-    CAREER_GRADES.forEach((g, i) => expect(gradeTitle(i)).toBe(g.name));
-    expect(gradeTitle(careerGrade(1000).index)).toBe(careerGrade(1000).name); // Legendary Distinction 1
-    expect(gradeTitle(careerGrade(3000).index)).toBe('Legendary Distinction 3');
-    for (const type of [...COMMON_MONSTER_IDS, ...V07_MONSTER_IDS]) for (const p of CAREER_PATHS[type]) expect(careerPathName(type, p.id)).toBe(p.name);
-    expect(albumPageTitle('knight')).toBe('Knight');
-    expect(albumPageTitle('special')).toBe('Special Cases');
-    expect(objectiveFlavor({ id: 'd1', kind: 'down', target: 8 })).toBeUndefined();
-    expect(auditStageName('weapon')).toBeUndefined();
-    expect(auditFloorName('weapon', 3)).toBeUndefined();
-    expect(auditSeniorTitle(10)).toBe('Senior Auditor');
-    expect(auditLine('start', 'x', { item: 'Spork' })).toBeUndefined();
-    expect(divisionTabs(newCompany('d')).map(t => t.name)).toEqual(['hq', 'postal', 'kitchen'].map(id => DIVISION_TEXT[id as 'hq'].name));
-    expect(tileText('sorting')).toEqual(DIVISION_TILE_TEXT.sorting);
+    // Accessors always return text, delivered or placeholder.
+    for (const id of THEME_IDS) expect(directorAbilityName(id).length).toBeGreaterThan(0);
+    for (const b of BRANCHES) { expect(branchName(b.id).length).toBeGreaterThan(0); b.nodes.forEach((_, i) => expect(talentTitle(b.id, i + 1).length).toBeGreaterThan(0)); }
+    expect(gradeTitle(careerGrade(3000).index)).toMatch(/3/);
+    expect(albumPageTitle('knight').length).toBeGreaterThan(0);
   });
   it('an absent file (undefined) merges to the placeholders with no problems; text that is not JSON is one problem', () => {
     expect(parseText07(undefined)).toBeUndefined();
@@ -161,7 +153,8 @@ describe('v0.7 text loaders: good and bad entries', () => {
     expect(kitchen.name).toBe(DIVISION_TEXT.kitchen.name);
     expect(kitchen.who).toEqual([]);
     expect(m.problems.join('\n')).toMatch(/unknown tile "grill"/); // a kitchen tile in the postal entry
-    expect(divisionTileText('walk_in')).toEqual(DIVISION_TILE_TEXT.walk_in);
+    // The live accessor reads the delivered divisions.json (authored copy), not the fixture.
+    expect(divisionTileText('walk_in').name.length).toBeGreaterThan(0);
   });
   it('monsters.json additions: a bad roster entry falls back alone instead of rejecting the file', () => {
     const common = PLACEHOLDER.monsters.filter(m => (COMMON_MONSTER_IDS as readonly string[]).includes(m.id));

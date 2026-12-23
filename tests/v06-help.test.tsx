@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { startRaid } from '../src/v04/engine/raid';
-import { COACH, COACH_IDS, EXPLAINERS, EXPLAINER_IDS, GLOSSARY, GLOSSARY_TERMS, HANDBOOK, LIMITS, PAGE_IDS, PLACEHOLDER, glossaryLine, mergeHandbook } from '../src/v04/ui/help/handbook';
+import { COACH, COACH_IDS, EXPLAINERS, EXPLAINER_IDS, GLOSSARY, GLOSSARY_TERMS, HANDBOOK, LIMITS, PAGE_IDS, PLACEHOLDER, glossaryLine, handbookPage, mergeHandbook } from '../src/v04/ui/help/handbook';
 import { coachStep, explainerDue, hasSeen, markSeen, orientationOfferDue, requestOrientation } from '../src/v04/ui/help/seen';
 import { Explainer, HandbookDrawer, HelpButton, OrientationOffer, Term } from '../src/v04/ui/help/Help';
 import { Coach } from '../src/v04/ui/help/Coach';
@@ -164,12 +164,14 @@ describe('OrientationOffer and help drawers', () => {
     expect(renderToStaticMarkup(<OrientationOffer company={fresh()} act={noop} onStart={noop} />)).toBe('');
   });
   it('HelpButton, HandbookDrawer and Term render', () => {
-    expect(renderToStaticMarkup(<HelpButton topic="forks" />)).toContain('aria-label="Help: Forks"');
+    const markupText = (text: string) => renderToStaticMarkup(<>{text}</>);
+    const helpLabel = markupText(`Help: ${handbookPage('forks').title}`);
+    expect(renderToStaticMarkup(<HelpButton topic="forks" />)).toContain(`aria-label="${helpLabel}"`);
     const book = renderToStaticMarkup(<HandbookDrawer open onClose={noop} onReplayOrientation={noop} />);
-    for (const p of HANDBOOK) expect(book).toContain(p.title);
+    for (const p of HANDBOOK) expect(book).toContain(markupText(p.title));
     expect(book).toContain('Replay orientation');
     const page = renderToStaticMarkup(<HandbookDrawer open onClose={noop} initial="treasury" />);
-    expect(page).toContain(HANDBOOK.find(p => p.id === 'treasury')!.example);
+    expect(page).toContain(markupText(handbookPage('treasury').example));
     expect(renderToStaticMarkup(<Term word="Overtime" />)).toContain('v6h-term-word');
     expect(renderToStaticMarkup(<Term word="Synergy" />)).toBe('Synergy');
   });

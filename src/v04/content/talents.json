@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "branches": [
+    {
+      "id": "operations",
+      "name": "Operations",
+      "blurb": "Permits, projects and the reinforced floor beneath them.",
+      "nodes": [
+        {
+          "node": 1,
+          "title": "Safety Waiver",
+          "flavor": "Legal brought clipboards to the safety demonstration."
+        },
+        {
+          "node": 2,
+          "title": "Sharper Spikes",
+          "flavor": "Maintenance has stopped lending out the good file."
+        },
+        {
+          "node": 3,
+          "title": "Load-Bearing Walls",
+          "flavor": "The difference between a dungeon and a deep pile of bricks."
+        },
+        {
+          "node": 4,
+          "title": "Bulk Concrete",
+          "flavor": "The supplier offers a loyalty card and very few questions."
+        },
+        {
+          "node": 5,
+          "title": "Fourth Quote",
+          "flavor": "Procurement would like to reopen the sealed envelopes."
+        },
+        {
+          "node": 6,
+          "title": "Hazard Pay",
+          "flavor": "Payroll keeps the hazard envelopes in a separate drawer."
+        },
+        {
+          "node": 7,
+          "title": "Spec Sheet",
+          "flavor": "The blueprint says to leave space under the suspicious tile."
+        },
+        {
+          "node": 8,
+          "title": "Value Engineering",
+          "flavor": "Reuse the perfectly good trap hatch from the last incident."
+        },
+        {
+          "node": 9,
+          "title": "Site Survey",
+          "flavor": "Surveyors report a slope, a spring and a strongly worded echo."
+        },
+        {
+          "node": 10,
+          "title": "Double Dose",
+          "flavor": "The new warning sticker goes on both vials."
+        }
+      ]
+    },
+    {
+      "id": "hr",
+      "name": "Human Resources",
+      "blurb": "The people team. Payroll defines people broadly.",
+      "nodes": [
+        {
+          "node": 1,
+          "title": "Referral Bonus",
+          "flavor": "Experienced cave dwellers have surprisingly good contacts."
+        },
+        {
+          "node": 2,
+          "title": "Onboarding Deck",
+          "flavor": "The orientation cards are shelved by surviving instructor."
+        },
+        {
+          "node": 3,
+          "title": "Mentorship",
+          "flavor": "New hires shadow someone who knows which doors to leave shut."
+        },
+        {
+          "node": 4,
+          "title": "Team Building",
+          "flavor": "The trust exercise has moved away from the spike pit."
+        },
+        {
+          "node": 5,
+          "title": "Open Plan",
+          "flavor": "Someone finally measured how much room the ogre chair takes."
+        },
+        {
+          "node": 6,
+          "title": "Career Ladder",
+          "flavor": "Career services has replaced the rung marked Maybe Later."
+        },
+        {
+          "node": 7,
+          "title": "Lunch and Learn",
+          "flavor": "Attendance improves whenever the speaker brings a stew."
+        },
+        {
+          "node": 8,
+          "title": "Talent Pipeline",
+          "flavor": "Candidates come through the side door with references."
+        },
+        {
+          "node": 9,
+          "title": "Succession Plan",
+          "flavor": "The successor gets the keys and a very large binder."
+        },
+        {
+          "node": 10,
+          "title": "Executive Suite",
+          "flavor": "Facilities requisitioned a matching chair for the boss room."
+        }
+      ]
+    },
+    {
+      "id": "finance",
+      "name": "Finance",
+      "blurb": "Count the coin, count it again, and lock the door.",
+      "nodes": [
+        {
+          "node": 1,
+          "title": "Petty Cash",
+          "flavor": "Keep a receipt when you tip the keeper of the gate."
+        },
+        {
+          "node": 2,
+          "title": "Cost Centre",
+          "flavor": "Finance has located a drawer for each kind of expense."
+        },
+        {
+          "node": 3,
+          "title": "Accruals",
+          "flavor": "The coins go in the account on the day they are earned."
+        },
+        {
+          "node": 4,
+          "title": "Overhead Audit",
+          "flavor": "They sent someone tall to see what was above the ceiling."
+        },
+        {
+          "node": 5,
+          "title": "Quarterly Close",
+          "flavor": "Accounting asks that everyone hold their questions until morning."
+        },
+        {
+          "node": 6,
+          "title": "Compound Ledger",
+          "flavor": "The ledger has been expanded with several sturdy hinges."
+        },
+        {
+          "node": 7,
+          "title": "Shrinkage Report",
+          "flavor": "Reports of missing gold now include a sketch of the doorway."
+        },
+        {
+          "node": 8,
+          "title": "Hedge Fund",
+          "flavor": "The hedge is growing nicely around a modest reserve."
+        },
+        {
+          "node": 9,
+          "title": "Offshore Account",
+          "flavor": "Deliver statements at low tide for a dry walk back."
+        },
+        {
+          "node": 10,
+          "title": "Iron Vault",
+          "flavor": "The locksmith would like a copy of the thief's complaint."
+        }
+      ]
+    },
+    {
+      "id": "rnd",
+      "name": "R&D",
+      "blurb": "Carefully supervised experiments in magical paperwork.",
+      "nodes": [
+        {
+          "node": 1,
+          "title": "Whiteboard",
+          "flavor": "The board is erasable provided the sigils are dry."
+        },
+        {
+          "node": 2,
+          "title": "Prototype",
+          "flavor": "The latest version fits through the lab door without help."
+        },
+        {
+          "node": 3,
+          "title": "Card Index",
+          "flavor": "The card catalog has finally bought a wider drawer."
+        },
+        {
+          "node": 4,
+          "title": "Lab Budget",
+          "flavor": "Submit a receipt with every exploded beaker."
+        },
+        {
+          "node": 5,
+          "title": "Peer Review",
+          "flavor": "Reserve editorial comments until the smoke has settled."
+        },
+        {
+          "node": 6,
+          "title": "Field Kit",
+          "flavor": "The padded case has a place for your favorite spell."
+        },
+        {
+          "node": 7,
+          "title": "Patent Office",
+          "flavor": "The clerk files spells by invention date and scorch depth."
+        },
+        {
+          "node": 8,
+          "title": "Skunkworks",
+          "flavor": "The lab downstairs asked for a quieter extraction fan."
+        },
+        {
+          "node": 9,
+          "title": "Moonshot",
+          "flavor": "Prepare a contingency for an unexpectedly low moon."
+        },
+        {
+          "node": 10,
+          "title": "Early Adopter",
+          "flavor": "This prototype has cleared the paperwork a little ahead of plan."
+        }
+      ]
+    }
+  ]
+}
