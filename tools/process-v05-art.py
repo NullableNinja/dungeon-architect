@@ -20,6 +20,16 @@ v0.7 libraries (docs/29_V07_CHATGPT_REQUEST.md; each step is skipped while its m
 - company/<entryId>.webp             art-source/company-library entries: stages and scenes 960x640, backgrounds
                                      640x960 (or 960x640 landscape), icons/badges/tabs 128x128, card frames 384x576,
                                      stamps 384x192, vignettes 512x384, two-pose investors 512x256 strips
+Codex art stack (art wire 2026-12-23; also skipped while a manifest is absent) -> src/v04/engine/artLibrary.json:
+- ui/<kind>-<id>.webp     art-source/ui-kit: ui/stat/rank icons 128x128 (keyed by kind AND id), stamps 384x192,
+                          textures at tile size, chests 384x384 (with their ground baseline); backgrounds/forge.webp 960x400
+- stages/<theme>-<kind>.webp  art-source/biome-library battle and boss stages 960x640 (floor band kept as fractions),
+                          boards/<division>.webp 640x960, tiles/<theme>-<tileId>.webp 128x128 (8 kits x 16 cells)
+- gear/<entryId>.webp     art-source/gear-library icons 128x128 + the legacy gear id -> icon map (families.json)
+- traps/<trapId>-<look>.webp  art-source/trap-library lv1/lv10/lv25 looks + triggered overlay, 128x128
+- portraits/<championId>.webp art-source/portrait-library champion busts 256x256
+- fx `states` entries (loot sack, vault door) also get fx/<id>-<state>.webp per named state; ground-anchored
+  fx carry `baseline` (bottom of the visible art, fraction of the cell) in fx.json
 
 Idempotent and incremental: each output is keyed by a hash of its source pixels and encode settings
 (src/v04/art/v05/.process-cache.json); unchanged files are not re-encoded, stale files are removed.
@@ -291,6 +301,205 @@ def company(w: Writer, anomalies: list[str]) -> list[str]:
     return done
 
 
+# ---------- 2026-12-23 art wire: the Codex art stack libraries (each step skipped while its manifest.json is absent) ----------
+def crop(sheet: Image.Image, f: dict) -> Image.Image:
+    return sheet.crop((f['x'], f['y'], f['x'] + f['width'], f['y'] + f['height']))
+
+
+def baseline(im: Image.Image) -> float:
+    """Ground line of a transparent cell: the bottom of its visible pixels (alpha > 40) as a fraction of the height."""
+    box = im.getchannel('A').point(lambda a: 255 if a > 40 else 0).getbbox()
+    return round((box[3] if box else im.height) / im.height, 4)
+
+
+UI_KIT_SIZES = {'ui': (128, 128), 'stat': (128, 128), 'rank': (128, 128), 'stamp': (384, 192), 'texture': None}
+
+
+def ui_kit(w: Writer, anomalies: list[str]) -> dict:
+    """art-source/ui-kit: icons/ranks/resources (256 px cells) -> ui/<kind>-<id>.webp 128x128 (key by kind AND id: `speed`
+    is both a ui and a stat icon); stamps -> ui/stamp-<id>.webp 384x192; textures keep their tile size; chests (extras) ->
+    ui/chest-<id>.webp 384x384; the forge vignette -> backgrounds/forge.webp 960x400."""
+    meta: dict = {'ui': [], 'stat': [], 'rank': [], 'stamp': [], 'texture': [], 'chest': [], 'background': []}
+    lib_dir = root / 'art-source' / 'ui-kit'
+    lib = load_library(lib_dir)
+    if lib is None:
+        return meta
+    manifest, sheets = lib
+    seen: set[tuple[str, str]] = set()
+    for e in manifest['entries']:
+        kind, eid = e.get('kind'), e['id']
+        if kind not in UI_KIT_SIZES:
+            anomalies.append(f'ui-kit/{eid}: unknown kind {kind}'); continue
+        if (kind, eid) in seen:
+            anomalies.append(f'ui-kit/{kind}/{eid}: duplicate'); continue
+        seen.add((kind, eid))
+        im = crop(sheets[e['sheetId']], e)
+        if kind != 'texture' and im.getchannel('A').getbbox() is None:
+            anomalies.append(f'ui-kit/{kind}/{eid}: empty cell')
+        size = UI_KIT_SIZES[kind]
+        if kind == 'texture':
+            w.save(im.convert('RGB'), out / 'ui' / f'texture-{eid}.webp', quality=80)
+        else:
+            w.save(im, out / 'ui' / f'{kind}-{eid}.webp', size, quality=86)
+        meta[kind].append(eid)
+    for x in manifest.get('extras', []):
+        im = Image.open(lib_dir / x['file'])
+        if x.get('kind') == 'chest':
+            im = im.convert('RGBA')
+            meta['chest'].append({'id': x['id'], 'baseline': baseline(im)})
+            w.save(im, out / 'ui' / f"chest-{x['id']}.webp", (384, 384), quality=86)
+        elif x.get('kind') == 'background':
+            w.save(im.convert('RGB'), out / 'backgrounds' / f"{x['id']}.webp", (960, 400), quality=80)
+            meta['background'].append(x['id'])
+        else:
+            anomalies.append(f"ui-kit/extras/{x['id']}: unknown kind {x.get('kind')}")
+    return meta
+
+
+STAGE_KINDS = ('battle', 'boss_mini', 'boss_mid', 'boss_final')
+
+
+def biome(w: Writer, anomalies: list[str]) -> dict:
+    """art-source/biome-library: stages -> stages/<theme>-<kind>.webp 960x640 with the manifest floor band kept as
+    fractions; division boards -> boards/<division>.webp 640x960; tile atlases -> tiles/<theme>-<tileId>.webp 128x128."""
+    meta: dict = {'stages': {}, 'tiles': {}, 'boards': [], 'divisions': []}
+    lib = load_library(root / 'art-source' / 'biome-library')
+    if lib is None:
+        return meta
+    manifest, sheets = lib
+    themes = set(ts_ids('THEME_IDS'))
+    for t in manifest.get('themes', []):
+        if t.get('division'):
+            meta['divisions'].append(t['themeId'])
+        elif t['themeId'] not in themes:
+            anomalies.append(f"biome-library: unknown theme {t['themeId']}")
+    kits = themes | set(meta['divisions'])
+    for e in manifest['entries']:
+        theme, kind = e.get('themeId'), e.get('kind')
+        if theme not in kits:
+            anomalies.append(f"biome-library/{e['id']}: unknown theme {theme}"); continue
+        im = crop(sheets[e['sheetId']], e['frames'][0])
+        if kind in STAGE_KINDS:
+            w.save(im.convert('RGB'), out / 'stages' / f'{theme}-{kind}.webp', (960, 640), quality=80)
+            band = e.get('floorBand') or {}
+            h = im.height
+            meta['stages'].setdefault(theme, {})[kind] = {
+                'floorTop': round(band.get('y', h * 0.6) / h, 4), 'floorHeight': round(band.get('height', h * 0.4) / h, 4),
+                'estimated': bool(band.get('estimated', not band))}
+        elif kind == 'board':
+            w.save(im.convert('RGB'), out / 'boards' / f'{theme}.webp', (640, 960), quality=80)
+            meta['boards'].append(theme)
+        elif kind == 'tile':
+            if im.getchannel('A').getbbox() is None:
+                anomalies.append(f"biome-library/{e['id']}: empty tile")
+            tile = e.get('tileId') or e.get('gate') or e.get('filler')  # tiles, boss gates (mini/mid/final), fillers
+            if not tile:
+                anomalies.append(f"biome-library/{e['id']}: tile without tileId, gate or filler"); continue
+            w.save(im, out / 'tiles' / f'{theme}-{tile}.webp', (128, 128), quality=86)
+            meta['tiles'].setdefault(theme, []).append(tile)
+        else:
+            anomalies.append(f"biome-library/{e['id']}: unknown kind {kind}")
+    for theme in sorted({t['themeId'] for t in manifest.get('themes', [])} & kits):  # every declared kit has a 16-cell atlas
+        if len(meta['tiles'].get(theme, [])) != 16:
+            anomalies.append(f"biome-library/{theme}: {len(meta['tiles'].get(theme, []))} tiles, want 16")
+    meta['tiles'] = dict(sorted(meta['tiles'].items()))
+    meta['stages'] = dict(sorted(meta['stages'].items()))
+    return meta
+
+
+def gear(w: Writer, anomalies: list[str]) -> dict:
+    """art-source/gear-library: every icon -> gear/<entryId>.webp 128x128, plus the legacy-id map. families.json gives
+    each of the 60 legacy ids a family; the variant (01 humble, 02 refined, 03 grand) follows the item's position in
+    src/v04/content/gear.json within its slot (early = humble), moving to the next free variant when a family already
+    used it, so two legacy items never share an icon. Families with no art (paperweight, purse, mirror, orb) stay unmapped."""
+    meta: dict = {'legacy': {}, 'entries': {}}
+    lib_dir = root / 'art-source' / 'gear-library'
+    lib = load_library(lib_dir)
+    if lib is None:
+        return meta
+    manifest, sheets = lib
+    for e in manifest['entries']:
+        im = crop(sheets[e['sheetId']], e['frames'][0])
+        if im.getchannel('A').getbbox() is None:
+            anomalies.append(f"gear-library/{e['id']}: empty cell")
+        w.save(im, out / 'gear' / f"{e['id']}.webp", (128, 128), quality=86)
+        meta['entries'][e['id']] = {'slot': e['slot'], 'family': e['family'], 'variant': e['variant']}
+    fam_file = lib_dir / 'families.json'
+    gear_json = root / 'src' / 'v04' / 'content' / 'gear.json'
+    if not fam_file.exists() or not gear_json.exists():
+        return meta
+    legacy = json.loads(fam_file.read_text()).get('legacyItems', {})
+    rows = json.loads(gear_json.read_text())
+    by_slot: dict[str, list[str]] = {}
+    for r in rows:
+        by_slot.setdefault(r['slot'], []).append(r['id'])
+    used: dict[str, set[int]] = {}
+    for r in rows:
+        family = legacy.get(r['id'])
+        if family is None:
+            continue
+        variants = sorted(v['variant'] for v in meta['entries'].values() if v['slot'] == r['slot'] and v['family'] == family)
+        if not variants:
+            continue  # a family reserved for later art
+        slot_ids = by_slot[r['slot']]
+        want = 1 + slot_ids.index(r['id']) * len(variants) // max(1, len(slot_ids))
+        free = [v for v in variants if v not in used.setdefault(f"{r['slot']}/{family}", set())] or variants
+        pick = min(free, key=lambda v: (abs(v - want), v))
+        used[f"{r['slot']}/{family}"].add(pick)
+        meta['legacy'][r['id']] = f"{r['slot']}_{family}_{pick:02}"
+    for item in legacy:
+        if item not in {r['id'] for r in rows}:
+            anomalies.append(f'gear-library: legacy id {item} is not in gear.json')
+    return meta
+
+
+def traps(w: Writer, anomalies: list[str]) -> dict:
+    """art-source/trap-library: traps/<trapId>-<look>.webp 128x128 (lv1, lv10, lv25 resting looks and the `triggered`
+    overlay); meta lists each trap's looks with minLevel so the runtime picks the highest eligible look."""
+    meta: dict = {}
+    lib = load_library(root / 'art-source' / 'trap-library')
+    if lib is None:
+        return meta
+    manifest, sheets = lib
+    known = set(ts_ids('TRAP_IDS'))
+    for e in manifest['entries']:
+        trap, look = e.get('trapId'), e.get('look')
+        if trap not in known:
+            anomalies.append(f"trap-library/{e['id']}: unknown trapId {trap}"); continue
+        im = crop(sheets[e['sheetId']], e['frames'][0])
+        if im.getchannel('A').getbbox() is None:
+            anomalies.append(f"trap-library/{e['id']}: empty cell")
+        w.save(im, out / 'traps' / f'{trap}-{look}.webp', (128, 128), quality=86)
+        t = meta.setdefault(trap, {'levels': [], 'triggered': False})
+        if look == 'triggered':
+            t['triggered'] = True
+        else:
+            t['levels'].append({'look': look, 'minLevel': e.get('minLevel', 1)})
+    for trap, t in meta.items():
+        t['levels'].sort(key=lambda x: x['minLevel'])
+    return dict(sorted(meta.items()))
+
+
+def portraits(w: Writer, anomalies: list[str]) -> list[str]:
+    """art-source/portrait-library: champion busts -> portraits/<refId>.webp 256x256 (left-facing, alpha kept)."""
+    lib = load_library(root / 'art-source' / 'portrait-library')
+    if lib is None:
+        return []
+    manifest, sheets = lib
+    champions = set(ts_ids('CHAMPION_IDS'))
+    done = []
+    for e in manifest['entries']:
+        ref = e.get('refId')
+        if ref not in champions:
+            anomalies.append(f"portrait-library/{e['id']}: unknown refId {ref}"); continue
+        im = crop(sheets[e['sheetId']], e['frames'][0])
+        if im.getchannel('A').getbbox() is None:
+            anomalies.append(f"portrait-library/{e['id']}: empty cell")
+        w.save(im, out / 'portraits' / f'{ref}.webp', (256, 256), quality=86)
+        done.append(ref)
+    return sorted(done)
+
+
 FX_CELL = 160
 
 
@@ -306,14 +515,31 @@ def fx(w: Writer, anomalies: list[str]) -> dict:
             anomalies.append(f"fx {e['id']}: no frames")
             continue
         strip = Image.new('RGBA', (FX_CELL * len(frames), FX_CELL), (0, 0, 0, 0))
+        cells = []
         for i, f in enumerate(frames):
             cell = sheets[e['sheetId']].crop((f['x'], f['y'], f['x'] + f['width'], f['y'] + f['height']))
             if cell.getchannel('A').getbbox() is None:
                 anomalies.append(f"fx {e['id']} frame {i}: empty cell")
-            strip.paste(cell.resize((FX_CELL, FX_CELL), Image.LANCZOS), (i * FX_CELL, 0))
+            cell = cell.resize((FX_CELL, FX_CELL), Image.LANCZOS)
+            cells.append(cell)
+            strip.paste(cell, (i * FX_CELL, 0))
         w.save(strip, out / 'fx' / f"{e['id']}.webp")
         item = {k: e.get(k) for k in ('name', 'kind', 'fps', 'loop', 'skillId', 'evolved', 'statusId', 'combo', 'element', 'anchor')}
         item['frames'] = len(frames)
+        if e.get('anchor') == 'ground':
+            # Ground anchor (art wire): where the art's base sits in its cell, so the runtime can stand it on a floor line.
+            item['baseline'] = max(baseline(c) for c in cells)
+        if e['kind'] == 'states':
+            # Static states (loot sack, vault door): one file per named state, fx/<id>-<state>.webp, addressable by name.
+            names = [f.get('state') for f in frames]
+            if not all(names) or len(set(names)) != len(names):
+                anomalies.append(f"fx {e['id']}: states need unique names, got {names}")
+            item['states'] = names
+            item['baselines'] = {n: baseline(c) for n, c in zip(names, cells)}
+            for n, c in zip(names, cells):
+                w.save(c, out / 'fx' / f"{e['id']}-{n}.webp")
+            meta[e['id']] = item
+            continue
         if e['kind'] == 'projectile':
             item['parts'] = [f.get('part') for f in frames]
             if item['parts'] != ['body', 'trail']:
@@ -366,6 +592,8 @@ def main(argv: list[str] | None = None) -> None:
         dirs = directors(w, anomalies)
         comp = company(w, anomalies)
         fx_meta = fx(w, anomalies)
+        library = {'ui': ui_kit(w, anomalies), 'biome': biome(w, anomalies), 'gear': gear(w, anomalies),
+                   'traps': traps(w, anomalies), 'portraits': portraits(w, anomalies)}
         scenery(w, anomalies)
         written = w.results()
     # Remove outputs that no longer correspond to any source (renamed/removed art).
@@ -380,6 +608,7 @@ def main(argv: list[str] | None = None) -> None:
     (engine / 'appearances.json').write_text(json.dumps(by_class, indent=1) + '\n')
     (engine / 'fx.json').write_text(json.dumps(fx_meta, indent=1) + '\n')
     (engine / 'monsterLooks.json').write_text(json.dumps(looks, indent=1) + '\n')
+    (engine / 'artLibrary.json').write_text(json.dumps(library, indent=1) + '\n')
     print(f'encoded {len(w.pending)}, unchanged {w.skipped}, removed {len(stale)} stale')
 
     total = sum(p.stat().st_size for p in written)
@@ -403,6 +632,12 @@ def main(argv: list[str] | None = None) -> None:
     print(f"  looks per monster ({len(with_looks)}/{len(looks['monsters'])} types have art): "
           + ', '.join(f'{m} {n}' for m, n in with_looks.items()) + f"; staff {len(looks['staff'])}")
     print(f'  directors: {len(dirs)} files; company library: {len(comp)} files')
+    print(f"  ui-kit: {', '.join(f'{k} {len(v)}' for k, v in library['ui'].items())}; biome: {len(library['biome']['stages'])} stage kits, "
+          f"{sum(len(v) for v in library['biome']['tiles'].values())} tiles over {len(library['biome']['tiles'])} kits, boards {library['biome']['boards']}; "
+          f"gear: {len(library['gear']['entries'])} icons, {len(library['gear']['legacy'])} legacy ids mapped; "
+          f"traps: {sum(len(t['levels']) + t['triggered'] for t in library['traps'].values())} looks; portraits: {library['portraits']}")
+    for g in ('ui', 'stages', 'tiles', 'gear', 'traps', 'portraits'):
+        biggest(g, g)
     biggest('directors', 'director file')
     biggest('company', 'company file')
     biggest('characters', 'character strip')

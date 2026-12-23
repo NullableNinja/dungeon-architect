@@ -8,8 +8,9 @@ import type { SkillId, StatusId } from './types';
  * - loop: four poses cycled while a status/shield lasts
  * - projectile: frames are simultaneous layers (`parts`: body, trail), not a sequence
  */
-export type FxKind = 'impact' | 'projectile' | 'loop';
-export type FxAnchor = 'center' | 'torso';
+export type FxKind = 'impact' | 'projectile' | 'loop' | 'states';
+/** `ground`: the art stands on a floor line; `baseline` says where its base sits in the cell (art wire). */
+export type FxAnchor = 'center' | 'torso' | 'ground';
 export interface FxMeta {
   name: string;
   kind: FxKind;
@@ -23,6 +24,11 @@ export interface FxMeta {
   element: string;
   anchor: FxAnchor;
   parts?: ('body' | 'trail')[];
+  /** Ground-anchored effects: bottom of the visible art as a fraction of the cell height (fx-library batch 2). */
+  baseline?: number;
+  /** `states` entries: the named static states in manifest order, and each state's own baseline. */
+  states?: string[];
+  baselines?: Record<string, number>;
 }
 
 export const FX: Record<string, FxMeta> = fxData as Record<string, FxMeta>;
@@ -31,6 +37,27 @@ export const FX_IDS: string[] = Object.keys(FX);
 /** Generic combat effects (not tied to a skill, status or combo). */
 export const GENERIC_FX = ['hit_spark', 'crit_burst', 'heal_sparkle', 'shield_bubble', 'ko_puff', 'dodge_whoosh'] as const;
 export type GenericFx = typeof GENERIC_FX[number];
+
+/** Static named states (fx-library batch 2): loot sack and vault door, selected by the manifest's frame `state`. */
+export const LOOT_SACK_STATES = ['empty', 'half', 'full', 'bursting'] as const;
+export type LootSackState = typeof LOOT_SACK_STATES[number];
+export const VAULT_DOOR_STATES = ['closed', 'ajar', 'open', 'open_glowing'] as const;
+export type VaultDoorState = typeof VAULT_DOOR_STATES[number];
+/** The named states of a `states` effect ([] for other effects or an unknown id). */
+export const fxStates = (id: string): readonly string[] => FX[id]?.states ?? [];
+/** Ground line of an effect (or one of its states) as a fraction of its box height; 1 when it has no ground anchor. */
+export function fxBaseline(id: string, state?: string): number {
+  const m = FX[id];
+  if (!m || m.anchor !== 'ground') return 1;
+  return (state !== undefined ? m.baselines?.[state] : undefined) ?? m.baseline ?? 1;
+}
+/** Loot-sack state for how much of the raid pot the heroes have bagged (sack / (pot + sack)). */
+export function lootSackStateFor(sack: number, pot: number): LootSackState {
+  const total = Math.max(0, sack) + Math.max(0, pot);
+  if (sack <= 0 || total <= 0) return 'empty';
+  const share = sack / total;
+  return share < 0.34 ? 'half' : share < 0.67 ? 'full' : 'bursting';
+}
 
 const find = (pred: (m: FxMeta, id: string) => boolean): string | undefined => FX_IDS.find(id => pred(FX[id]!, id));
 
