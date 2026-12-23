@@ -1,0 +1,29 @@
+/* v0.8 WP-08: threat read and Get Stronger. Stamps: Favoured = good for the dungeon (mint), Even (gold), Risky (crimson). */
+.v8-threat-seal { display: inline-block; padding: 1px 8px; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; transform: rotate(-3deg);
+  border: 2px solid currentColor; border-radius: 3px; font-weight: 800; background: rgba(0, 0, 0, .15); white-space: nowrap; }
+.v8-threat-seal.favoured { color: var(--mint, #3ecf9a); }
+.v8-threat-seal.even { color: var(--gold6, #e7b84c); }
+.v8-threat-seal.risky, .v8-threat-seal.empty { color: #ff6a7d; }
+.v8-threat-chip { display: flex; align-items: center; gap: 8px; margin: 2px 0 0; font-size: .78rem; color: var(--text-dim, #d9c3b0); flex-wrap: wrap; }
+.v8-threat-chip small { font-weight: 800; color: var(--text, #f1e3d3); }
+.v8-threat-list { margin: 10px 0 4px; text-align: left; }
+.v8-threat-list h4 { margin: 0 0 4px; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: #b3122e; }
+.v8-threat-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px dashed rgba(120, 80, 60, .4); }
+.v8-threat-row > span { display: grid; }
+.v8-threat-row small { font-size: .72rem; opacity: .85; }
+.v8-threat-tip { margin: 6px 0 0; font-size: .75rem; padding: 6px 8px; border-left: 3px solid #b3122e; background: rgba(179, 18, 46, .08); }
+.v5-fork-bar .v8-landing { display: block; font-size: .7rem; font-weight: 800; color: var(--gold6, #e7b84c); }
+.v8-card-numbers { display: block; font-size: .72rem; font-weight: 700; margin-top: 4px; }
+.v8-card-resist { display: block; font-size: .68rem; color: #ff6a7d; margin-top: 2px; }
+.v8-party-resists { margin: 0 0 8px; font-size: .72rem; opacity: .9; }
+.v5-option .v8-memo-quote.good { color: #1f8a5c; }
+.v5-option .v8-memo-quote.bad { color: #b3122e; }
+.v5-option:disabled { opacity: .5; filter: grayscale(.8); }
+.v8-stronger { margin: 12px 0; padding: 12px; background: var(--ink-1, #170a0d); box-shadow: inset 0 0 0 1px var(--gold6, #e7b84c); text-align: left; }
+.v8-stronger h3 { margin: 0 0 4px; font-size: 1.2rem; }
+.v8-stronger > p { margin: 0 0 8px; font-size: .8rem; color: var(--text-dim, #d9c3b0); }
+.v8-stronger-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--rule, #4a2a30); }
+.v8-stronger-row > span { display: grid; gap: 2px; }
+.v8-stronger-row small { font-size: .72rem; color: var(--text-dim, #d9c3b0); }
+.v8-stronger-row em { font-style: normal; font-weight: 800; color: var(--mint, #3ecf9a); font-size: .8rem; }
+.v8-stronger-row button { min-width: 76px; min-height: 40px; }

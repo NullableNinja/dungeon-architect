@@ -365,7 +365,7 @@ export function pickOffer(c: CompanyState, id: string): CompanyState {
     return { ...c, raid: { ...r, stage: 'roll', offer: null, skills: { ...r.skills, [skill]: Math.min(SKILL_MAX_LEVEL, (r.skills[skill] ?? 0) + 1) } } };
   }
   const card = CONTENT.cards.find(x => x.id === id) ?? fail('Unknown card.');
-  return { ...c, raid: { ...r, stage: 'roll', offer: null, cardIds: [...r.cardIds, id], cards: [...r.cards, card!.effect], revivesLeft: r.revivesLeft + (card!.effect.type === 'revive_once' ? 1 : 0) } };
+  return { ...c, raid: { ...r, stage: 'roll', offer: null, cardIds: [...r.cardIds, id], cards: [...r.cards, shrineEffect(card!.effect) /* v0.8 WP-08: stat cards x2 */], revivesLeft: r.revivesLeft + (card!.effect.type === 'revive_once' ? 1 : 0) } };
 }
 
 // ---------- build tiles ----------
@@ -540,3 +540,15 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
 /** Leave mid-raid: counts as a loss, but nothing is stolen. */
 export const abandonRaid = (c: CompanyState): CompanyState => { if (c.raid?.stage === 'battle') fail('You cannot leave in the middle of a fight.'); return finishRaid(c, false, true); }; // review M-5
 export const dismissOutcome = (c: CompanyState): CompanyState => ({ ...c, lastOutcome: null });
+
+// v0.8 WP-08: stat cards count double at the card shrine (+10% becomes +20%), so they are a real pick next to skills.
+export const STAT_CARD_MULT = 2;
+/** The effect a shrine card really has in a raid. */
+export const shrineEffect = (effect: CardEffect): CardEffect => (effect.type === 'stat_pct' ? { ...effect, value: effect.value * STAT_CARD_MULT } : effect);
+// v0.8 WP-08: the threat read (threat.ts) replays a gate's fight through the real battle path, on a scratch seed.
+/** The boss battle at `gate` if the party arrived now, simulated on `seed` instead of the raid's own (null: unstaffed). */
+export function previewGateBattle(c: CompanyState, gate: BossGate, seed: string): BattleResult | null {
+  const r = requireRaid(c);
+  return fight(c, { ...r, seed }, { kind: 'boss', gate })?.battle ?? null;
+}
+// end v0.8 WP-08
