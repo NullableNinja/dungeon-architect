@@ -53,8 +53,11 @@ export interface DungeonState {
   firstSession?: true;
   /** v0.8 franchise: the starting floor plan, recorded the first time the player edits this dungeon's layout. */
   franchise?: FranchiseRecord;
+  /** v0.10 battle stances (docs/40), keyed by `postKey`. Absent (or a post not listed) = Balanced. */
+  stances?: Record<string, StanceId>;
 }
 export type Post = { kind: 'room'; tile: number } | { kind: 'boss'; gate: BossGate };
+import type { StanceId } from './battleControls'; // v0.10
 
 const fail = (message: string): never => { throw new Error(message); };
 
