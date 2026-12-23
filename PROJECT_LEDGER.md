@@ -2223,3 +2223,30 @@ Each commit must include at least one new change marker. Include date/time with 
   - Lead developer: REX-01, 02, 05 and 10 for v0.9.x.
   - Tommy: the REX-03 briefing re-roll (X-12 follow-up) and REX-04's hard inventory cap.
   - Codex: repeat `rex-pw/auto.cjs` and `heavy2.cjs` on a physical low-end Android phone.
+
+<!-- change: 20261224-claude-audit-jun-001 -->
+### 20261224-claude-audit-jun-001 — audit: guidance, IA, clarity and accessibility (Jun persona), v0.9.1
+- **Date:** 2026-12-23 (America/Chicago).
+- **Actor and task:** Claude sub-agent ("Jun", senior UX designer and accessibility specialist); overnight game audit (Tommy: tips and guidance, "click here" prompts, several perspectives).
+- **Base:** worktree branch on claude/focused-ptolemy-0g8hln at b050baa, fast-forwarded to 5a0151d (the Rex audit) before committing.
+- **Scope:** docs only; no app code changed. Not pushed.
+- **Report:** [docs/audits/2026-12-24-jun-ux-a11y.md](docs/audits/2026-12-24-jun-ux-a11y.md). It contains:
+  - a 28-row confusion map;
+  - a critique of the coach, explainers, memos, Handbook and goals;
+  - a guidance-system design: a Spotlight tap-here pointer with micro-tours for 25 moments and departments, a "What should I do next?" helper, 24 mock tips and "why can't I?" copy;
+  - IA, clarity, accessibility and responsive findings with measurements, and a ranked top 10.
+- **Findings:** 30. High 6, Medium 17, Low 7; 28 presentation only. The High ones:
+  - **JUN-01:** "Show me" on a department memo switches tabs with no pointer, and one tap files every department on the memo.
+  - **JUN-02:** Red Tape, Remodel, Temp Agency, room levels, build sites, memos, Exit Interview vouchers and Divisions have no Handbook page, explainer or glossary entry.
+  - **JUN-03:** two explainers contradict the rollout: "Rank 3 opens the Forge" (open since D1), and Fine-Tuning "on the Strategy Board" at rank 2 (the Board opens at D3).
+  - **JUN-10:** the Now goal points at a 268 g trap upgrade while 9 monsters are idle and 69 desks are empty; proposes a next-step helper.
+  - **JUN-21:** `aria-modal` drawers don't take, trap or return focus; the Incident Report leaves focus on BODY.
+  - **JUN-22:** wallet buttons are named "410"; to-do dots are silent; 8 name/label mismatches on Home; 200 Gear buttons have `role="listitem"`.
+- **Evidence:**
+  - Playwright Chromium at 390×844, 360×640, 768×1024, 1280×800, 844×390 and 200% text;
+  - a fresh company, the raid fixtures and golden saves 0.5h–20h, state-buyout and state-item-audit;
+  - axe-core from /tmp only (30+ runs), plus in-page text-size, target and name metrics;
+  - pixel and token contrast, a CVD simulation of the legend, and keyboard focus probes;
+  - about 190 screenshots in the session scratchpad.
+  - [Work log](worklogs/claude/20261224-claude-audit-jun-001.md).
+- **Next:** the lead takes presentation fixes by ID, in the suggested order: the S pass, then the Spotlight and helper, then the accessibility pass, then layout. Tommy decides JUN-14 (Temp Agency visibility) and JUN-03's explainer remap. Handbook copy (JUN-02, JUN-07) goes to the narrative owner.
