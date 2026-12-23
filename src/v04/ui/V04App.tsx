@@ -74,6 +74,13 @@ import { YourStats } from './juice/YourStats'; // v1 juice R-067
 import { DeviceStatus, SaveCode, UpdateToast } from './platform/Platform'; // v1.0 W8 (docs/46_PLATFORM.md)
 import { cleanFont, cleanSize, TextSettings, useTextPrefs, type FontChoice, type TextSize } from './a11y/textPrefs'; // v1.0 W5 R-042
 import { announce, ensureLiveRegion } from './a11y/announce'; // v1.0 W5 R-087
+// v1.0 polish (docs/43 W3/W4): the shift report (R-026), Tips & memos replays and the New departments tray (R-057)
+import { ShiftReportCard, useShift } from './polish/ShiftReport';
+import { NewDepartmentsTray } from './polish/TipsArchive';
+import { markVisited, onReplay } from './polish/memoLog';
+import { FIRST_HOME_TOUR } from './guide/tours';
+import { emptyBossDesk } from './guide/Cues';
+import { featureUnlock } from '../engine/unlocks';
 
 /** The v0.9 tab names: badges, explainers and the lazy chunks still key on them (rooms.ts maps them to rooms). */
 type Tab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
@@ -341,12 +348,42 @@ export function V04App() {
   // v1.0 W4 (R-050, JUN-01): "Show me" files only its own row (the rest come back after the tour) and lands on a
   // Spotlight over that department's control (v0.10 navigation: through go(), so rooms and sections line up).
   const showMe = (where: FeatureWhere, id: FeatureId) => {
-    setMemo([]); act(c => announceUnlocks(c, [id])); go(targetOfWhere(where));
+    setMemo([]); act(c => markVisited(announceUnlocks(c, [id]), [id])); go(targetOfWhere(where)); // v1.0 polish R-057: visited
     const steps = departmentTour(id);
     if (steps.length) startTour({ id: `dept:${id}`, steps });
   };
   const unlockMemo = memo.length > 0 && <UnlockCard company={company} ids={memo} onDone={closeMemo} onShow={showMe} />;
   /* end v0.8 rollout */
+  // ---------- v1.0 polish (R-026): the shift report, on the next open after a shift ends ----------
+  const shift = useShift(company, tabMode === 'live');
+  const [shiftOpen, setShiftOpen] = useState(false);
+  const shiftCalm = !!shift.report && !raidMode && !company.raid && !company.lastOutcome && !coachActive(company) && ceremony === null && !settingsOpen && !awayOpen && wallet === null && !touring && memo.length === 0 && (guide === null || guide.kind === 'report');
+  useGuideTurn('report', 'shift', shiftOpen);
+  useEffect(() => {
+    if (shiftOpen || !shiftCalm || drawerOpen) return;
+    const t = window.setTimeout(() => { if (!anyDrawerOpenNow() && guideFree('report', 'shift')) setShiftOpen(true); }, 900);
+    return () => window.clearTimeout(t);
+  }, [shiftOpen, shiftCalm, drawerOpen]);
+  const closeShift = useCallback(() => { setShiftOpen(false); shift.file(); }, [shift]);
+  const clockOut = () => {
+    const reported = shift.clockOut();
+    play('stamp'); setSettingsOpen(false);
+    setToast(reported ? 'Clocked out. Your shift report will be on your desk next time.' : 'Clocked out. See you next shift.');
+  };
+  // ---------- v1.0 polish (R-057): Tips & memos replays, and departments visited ----------
+  const replayDept = (id: FeatureId) => {
+    act(c => markVisited(c, [id]));
+    go(targetOfWhere(featureUnlock(id).where));
+    const steps = departmentTour(id);
+    if (steps.length) startTour({ id: `dept:${id}`, steps });
+  };
+  const replayRef = useRef(replayDept); replayRef.current = replayDept;
+  useEffect(() => onReplay(r => {
+    setShellSheet(null);
+    if (r.kind === 'memo') replayRef.current(r.id);
+    else if (r.kind === 'orientation') act(requestOrientation);
+    else { go({ room: 'dungeons' }); const gate = emptyBossDesk(latest.current, frontierOf(latest.current).n) ?? 'final'; startTour({ id: 'first-home-again', steps: FIRST_HOME_TOUR(gate, true) }); }
+  }), [act, go]);
   const dungeons = <DungeonsScreen company={company} act={act} speed={settings.speed} onSpeed={speed => setSettings((s: typeof settings) => ({ ...s, speed }))}
     autopilot={settings.autopilot} onAutopilot={autopilot => setSettings((s: typeof settings) => ({ ...s, autopilot }))}
     showRaid={raidOpen} onRaidOpen={setRaidOpen} />;
@@ -422,7 +459,11 @@ export function V04App() {
       {loadError && <div className="v4-banner" role="alert">Your saved company couldn’t be read ({loadError}). It has not been changed. Playing here won’t save until you restore a backup or start a new company in Settings.</div>}
       {saveFailed /* v0.9.2 R-004 */}
       {room === 'dungeons' && dungeons}
-      {room === 'hq' && <HqScreen groups={hqGroups(company, clock, today, companyBadge(company))} quick={quick} onAction={quickAction} onGo={go} />}
+      {room === 'hq' && <HqScreen groups={hqGroups(company, clock, today, companyBadge(company))} quick={quick} onAction={quickAction}
+        onGo={(t, feature) => { if (feature) act(c => markVisited(c, [feature])); go(t); }}
+        tray={<NewDepartmentsTray company={company} onOpen={replayDept} onClear={ids => act(c => markVisited(c, ids))} />}
+        footer={<section className="v1p-clock" aria-label="Clock out"><button type="button" className="v4-secondary v1p-clock-btn" data-clock-out onClick={clockOut}>Clock out</button>
+          <small>Ends this shift. A one-page shift report waits for you next time you open the company.</small></section>} />}
       <Suspense fallback={null}>
       {room === 'crew' && <CrewScreen company={company} act={act} onNotice={setToast} />}
       {room === 'company' && <CompanyScreen key={companySection?.key ?? 0} company={company} act={act} onNotice={setToast} section={companySection?.id}
@@ -445,11 +486,12 @@ export function V04App() {
     {/* v0.10: Company HQ's own sheets */}
     <Drawer open={shellSheet === 'briefing'} onClose={() => setShellSheet(null)} title="Daily Shift Briefing"><DailyBriefingPanel company={company} act={act} today={today} /></Drawer>
     <Drawer open={shellSheet === 'everything'} onClose={() => setShellSheet(null)} title="Everything, A to Z"><EverythingIndex company={company} onGo={t => { setShellSheet(null); go(t); }} /></Drawer>
-    <HandbookDrawer open={shellSheet === 'handbook'} onClose={() => setShellSheet(null)} onReplayOrientation={() => { act(requestOrientation); setShellSheet(null); }} />
+    <HandbookDrawer open={shellSheet === 'handbook'} onClose={() => setShellSheet(null)} company={company} onReplayOrientation={() => { act(requestOrientation); setShellSheet(null); }} />
     {toast && <div className="v4-toast">{toast}</div>}
     <UpdateToast onBeforeReload={() => saver.current?.flush()} />{/* v1.0 W8: never in raid mode; only the player's tap reloads */}
     {away /* v0.8 WP-05 */}
     {unlockMemo /* v0.8 rollout */}
+    {shift.report && <ShiftReportCard report={shift.report} company={company} open={shiftOpen} onClose={closeShift} />}{/* v1.0 polish R-026 */}
     <SpotlightHost />{/* v1.0 W4 R-050: tap-here tours (memos' Show me, the next-step helper) */}
     {levelUps.length > 0 && <div className="v5-levelups" aria-live="polite">{levelUps.map(l => {
       const m = company.monsters.find(x => x.uid === l.uid);
@@ -472,6 +514,8 @@ export function V04App() {
         <DeviceStatus />{/* v1.0 W8: saves protected, offline, install */}
         <BackupRestore storage={window.localStorage} onRestore={restoreBackup} />{/* v0.9.2 R-004 */}
         <YourStats />{/* v1 juice R-067: private local play counters */}
+        <button type="button" className="v4-secondary v1p-clock-btn" data-clock-out onClick={clockOut}>Clock out</button>{/* v1.0 polish R-026 */}
+        <p className="v4-muted small v8u-setting-note">Ends this shift. A one-page shift report waits for you next time you open the company.</p>
         <button type="button" className="v4-secondary danger" onClick={resetCompany}>Start a new company</button>
         <button type="button" className="v4-primary" onClick={() => setSettingsOpen(false)}>Done</button>
     </SettingsSheet>}

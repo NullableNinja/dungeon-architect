@@ -4,6 +4,7 @@ import { dungeonOf, layoutOf } from '../../engine/dungeon';
 import { FX } from '../../engine/fx';
 import type { Landing, RaidState } from '../../engine/raid';
 import { UiIcon } from '../art';
+import { RedTapeIcon } from '../RedTape'; // v1.0 polish: the HR complaint incident's stand-in art
 import { BoardTileIcon, EffectSprite, FxSprite, TrapIcon, fxUrl } from '../art05';
 import { EMPTY_QUEUE, cardDurationMs, cardsForChange, cardsForEntry, queueReducer, type EventCard } from './eventCards';
 import './events.css';
@@ -42,6 +43,7 @@ function EventIconArt({ card }: { card: EventCard }) {
   if (i.type === 'trap') return <TrapIcon trap={i.id} />;
   if (i.type === 'skill') return <EffectSprite skill={i.id} />;
   if (i.type === 'ui') return <UiIcon name={i.id} />;
+  if (i.type === 'emblem') return <RedTapeIcon />;
   return <BoardTileIcon id={i.id} />;
 }
 export function EventArt({ card, ms }: { card: EventCard; ms: number }) {

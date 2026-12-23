@@ -174,7 +174,7 @@ export function CrewScreen({ company, act, onNotice = () => {} }: { company: Com
       <div className="v72-crew-row"><AutoMergeButton company={company} act={act} onNotice={onNotice} /><StaffingPlan company={company} act={act} variant="button" /></div>
       <label className="v4-toggle"><input type="checkbox" checked={company.prefs.autoEquip} onChange={e => { const on = e.target.checked; act(c => ({ ...c, prefs: { ...c.prefs, autoEquip: on } })); }} /> Auto-equip after each raid</label>
     </div>
-    <h3 className="v4-section-title">Personnel <HelpButton topic="crew" /></h3>
+    <h2 className="v4-section-title">Personnel <HelpButton topic="crew" /></h2>
     <div className="v61-filters" role="radiogroup" aria-label="Show">{chips.map(ch =>
       <button type="button" key={ch.id} role="radio" aria-checked={filter === ch.id} className={`g6-chip ${filter === ch.id ? 'on' : ''}`} onClick={() => setFilter(ch.id)}>{ch.label}</button>)}</div>
     <div className="v61-sort"><span className="v6-label">Sort</span>{(['power', 'level', 'name'] as Sort[]).map(s =>

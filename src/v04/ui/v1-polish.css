@@ -1,0 +1,101 @@
+/* v1.0 polish (docs/43 W1, W3, W4, W5; change 20261224-claude-v1-polish-001). Presentation only, on the theme's tokens
+   (theme09.css) and the v1 screens sheet. Loaded after v1-screens.css and before the accessibility sheet (a11y.css), so
+   the readable-font and big-text rules still apply on top. */
+
+/* ---------- Small fixes ---------- */
+
+/* The orientation coach's Skip was a 32 px target (the Spotlight's Skip is already 44 px). */
+.v8-coach-skip { min-height: 44px; min-width: 44px; padding: 0 12px; }
+
+/* heading-order: the Incident Report's threat read is now an h3 under the report's h2 (it was an h4 under an h3). */
+.v8-threat-list > h3 { margin: 0 0 4px; font-family: var(--v9-body); font-size: .75rem; font-weight: 800; line-height: 1.2; text-transform: uppercase; letter-spacing: .08em; color: var(--v9-tomato-ink); text-shadow: none; }
+
+/* JUN-25 (R-056): a rarity letter on every gear cell, beside the ring colour. Bottom right; the affix diamond moves left of it. */
+.g6-rarity-tag { position: absolute; right: 0; bottom: 0; min-width: 18px; padding: 1px 4px; box-sizing: border-box; text-align: center;
+  background: var(--v9-ink, #23304b); color: var(--v9-on-dark, #fff7ea); box-shadow: inset 0 0 0 1px var(--rc, transparent);
+  font: 800 .75rem/1.15 var(--v9-body); letter-spacing: 0; clip-path: polygon(5px 0, 100% 0, 100% 100%, 0 100%); pointer-events: none; }
+.g6-cell .g6-badge.affix { right: 22px; bottom: 5px; }
+
+/* The Remodel editor's footer at 390 px and below: the summary on its own line, Undo and Review side by side under it. The
+   Review button's "why not" reason wraps inside the button instead of pushing the footer wider than the screen. */
+.v9-footer { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'sum sum' 'back go'; align-items: stretch; gap: 6px 8px; }
+.v9-footer > span { grid-area: sum; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-width: 0; }
+.v9-footer > span b { white-space: nowrap; }
+.v9-footer > span small { min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; }
+.v9-footer > .v4-secondary { grid-area: back; min-width: 76px; }
+.v9-footer > .v4-primary { grid-area: go; min-width: 0; white-space: normal; flex: none; }
+.v9-footer > .v4-primary .vg-why { display: block; white-space: normal; overflow-wrap: anywhere; font-size: .75rem; line-height: 1.2; }
+[data-remodel-review] .v9-footer { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'back go'; }
+.v8-editor.v9-remodel { padding-bottom: calc(132px + env(safe-area-inset-bottom)); }
+
+/* ---------- JUN-12 / R-063: the Dungeons header folds into one desk row on a short screen (polish/desk.ts) ---------- */
+.v1p-desk { display: grid; gap: 8px; }
+.v1p-desk-row.v8-goals { grid-template-columns: minmax(0, 1fr) auto; }
+.v1p-desk-toggle { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 76px; min-height: 48px; padding: 0 12px;
+  border: 0; border-radius: 4px 4px 10px 10px; background: var(--v9-card); color: var(--v9-ink); box-shadow: inset 0 4px 0 var(--v9-teal), var(--v9-lift-1);
+  font: 800 .85rem/1 var(--v9-body); cursor: pointer; }
+.v1p-desk-toggle:active { translate: 1px 2px; box-shadow: inset 0 4px 0 var(--v9-teal); }
+.v1p-desk-toggle:focus-visible { outline: 3px solid var(--v9-ink); outline-offset: 2px; }
+.v1p-chevron { width: 8px; height: 8px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; rotate: 45deg; translate: 0 -2px; transition: rotate 160ms ease; }
+.v1p-desk-toggle[aria-expanded='true'] .v1p-chevron { rotate: 225deg; translate: 0 2px; }
+.v1p-desk-toggle .v8-goal-dot { position: absolute; top: 8px; right: 8px; }
+/* the second goals row inside the panel keeps the luggage-tag colours of Today (teal) and Long (plum) */
+.v1p-desk-goals .v8-goal:nth-child(1) { --c: var(--v9-teal); }
+.v1p-desk-goals .v8-goal:nth-child(2) { --c: var(--v9-plum); }
+.v1p-desk-panel { display: grid; gap: 8px; padding: 8px; border-radius: 6px; background: color-mix(in srgb, var(--v9-card) 55%, transparent); box-shadow: inset 0 0 0 1px var(--v9-rule, rgb(0 0 0 / .12)); }
+.v1p-desk-panel > .vg-next-open { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .v1p-chevron { transition: none; } .v1p-desk-toggle:active { translate: none; } }
+
+/* ---------- R-047: "Since you left" headlines on the away sheet (paper clippings above the tally) ---------- */
+.v1p-news { display: grid; gap: 4px; margin: 2px 0 6px; padding: 8px 10px 8px 12px; background: var(--v9-page-hi, #fffaf0);
+  box-shadow: inset 3px 0 0 var(--v9-teal), 0 1px 0 rgb(0 0 0 / .08); rotate: -.4deg; }
+.v1p-news-h { margin: 0; font: 800 .75rem/1.2 var(--v9-body); text-transform: uppercase; letter-spacing: .1em; color: var(--v9-teal-dk, #16695f); text-shadow: none; }
+.v1p-news ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+.v1p-news li { position: relative; padding-left: 14px; font: 400 1rem/1.2 var(--v9-hand); color: var(--v9-ink); }
+.v1p-news li::before { content: ''; position: absolute; left: 2px; top: .5em; width: 6px; height: 6px; border-radius: 1px; background: var(--v9-tomato); rotate: 45deg; }
+/* the sheet can now be taller than a 640 px screen: the scrim scrolls and the sheet never loses its top */
+.v8-away-scrim { overflow-y: auto; place-items: safe center; }
+@media (prefers-reduced-motion: reduce) { .v1p-news { rotate: none; } }
+/* a short screen keeps the haul sheet to one screen: the headlines name the best haul, so the per-dungeon list steps aside */
+@media (max-height: 760px) { .v8-away:has(.v1p-news) .v8-away-list { display: none; } }
+
+/* ---------- R-026: the shift report and Clock out ---------- */
+.v1p-shift .v6-ledger { font-size: .95rem; }
+.v1p-shift-best { margin: 0 0 8px; padding: 8px 10px; background: var(--v9-page-hi, #fffaf0); box-shadow: inset 3px 0 0 var(--v9-mustard); font: 400 1.1rem/1.2 var(--v9-hand); color: var(--v9-ink); }
+.v1p-shift-best b, .v1p-shift-next b { display: block; font: 800 .75rem/1.2 var(--v9-body); text-transform: uppercase; letter-spacing: .1em; color: var(--v9-ink-2); }
+.v1p-shift-next { display: grid; gap: 2px; margin: 10px 0 0; padding: 8px 10px; background: var(--v9-page-hi, #fffaf0); box-shadow: inset 3px 0 0 var(--v9-teal); font: 800 1rem/1.25 var(--v9-body); color: var(--v9-ink); }
+.v1p-shift-next small { font: 400 .8rem/1.25 var(--v9-body); color: var(--v9-ink-2); }
+.v1p-shift-go { width: 100%; margin-top: 12px; }
+.v1p-clock { display: grid; gap: 4px; justify-items: start; margin-top: 4px; padding: 10px 2px 4px; border-top: 1px dashed var(--v9-card-edge-dk, rgb(0 0 0 / .2)); }
+.v1p-clock small { font: 400 .8rem/1.3 var(--v9-body); color: var(--v9-ink-2); }
+.v1p-clock-btn { min-height: 44px; }
+
+/* ---------- R-057: Tips & memos (Handbook) and the New departments tray (HQ) ---------- */
+.v1p-tips-open { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; margin: 0 0 8px; }
+.v1p-tips-open small { font-size: .8rem; opacity: .85; }
+.v1p-tips { display: grid; gap: 8px; }
+.v1p-tips-h { margin: 0; font-size: 1.5rem; }
+.v1p-tip-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.v1p-tip { display: grid; gap: 4px; padding: 10px 12px; background: var(--v9-card); border-radius: 4px; box-shadow: var(--v9-lift-1); }
+.v1p-tip[data-tip-kind='memo'] { box-shadow: inset 3px 0 0 var(--v9-tomato), var(--v9-lift-1); }
+.v1p-tip[data-tip-kind='explainer'] { box-shadow: inset 3px 0 0 var(--v9-teal), var(--v9-lift-1); }
+.v1p-tip[data-tip-kind='tour'] { box-shadow: inset 3px 0 0 var(--v9-mustard), var(--v9-lift-1); }
+.v1p-tip-kind { font: 800 .75rem/1.2 var(--v9-body); text-transform: uppercase; letter-spacing: .1em; color: var(--v9-ink-2); }
+.v1p-tip-title { font: 800 1rem/1.2 var(--v9-body); color: var(--v9-ink); }
+.v1p-tip-line { margin: 0; font: 400 .9rem/1.3 var(--v9-body); color: var(--v9-ink); }
+.v1p-tip-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.v1p-tip-btn { min-height: 44px; min-width: 44px; padding: 0 14px; border: 0; border-radius: var(--v9-r-sm, 4px); background: var(--v9-page); color: var(--v9-ink);
+  box-shadow: inset 0 0 0 1px var(--v9-card-edge-dk, rgb(0 0 0 / .2)); font: 800 .85rem/1 var(--v9-body); cursor: pointer; }
+.v1p-tip-btn.primary { background: var(--v9-teal-dk, #16695f); color: var(--v9-on-dark, #fff7ea); box-shadow: var(--v9-lift-1); }
+.v1p-tip-btn:focus-visible { outline: 3px solid var(--v9-ink); outline-offset: 2px; }
+.v1p-tray-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.v1p-tray-head .v10-hq-h { margin: 0; }
+.v1p-tray-row { grid-template-columns: 44px minmax(0, 1fr) auto auto; }
+.v1p-tray-tag { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--v9-tomato); color: var(--v9-on-dark, #fff7ea); font: 900 .75rem/1 var(--v9-body); text-transform: uppercase; rotate: -8deg; }
+@media (prefers-reduced-motion: reduce) { .v1p-tray-tag { rotate: none; } }
+.v1p-tray-row .v10-hq-copy small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* a folded Home keeps the division tabs to one line each (name, then its note), so the board stays in view after D10 */
+.v6-home[data-fold] .v7b-tab { min-height: 48px; padding: 4px 8px; align-content: center; }
+.v6-home[data-fold] .v7b-tab :is(b, small) { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v6-home[data-fold] .v7b-tab b { font-size: 1.05rem; line-height: 1.1; }
+.v6-home[data-fold] .v7b-tab[aria-selected='true'] { translate: none; }

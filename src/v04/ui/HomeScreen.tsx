@@ -16,7 +16,8 @@ import { FloorPlan } from './FloorPlan';
 import { ManageDrawer, type ManageTarget } from './ManageDrawer';
 import { Drawer } from './paper';
 import { TempAgency } from './TempAgency';
-import { GoalsStrip } from './AwayGoals'; // v0.8 WP-05 / WP-11
+import { GoalsStrip, type HomeLink } from './AwayGoals'; // v0.8 WP-05 / WP-11
+import { useDeskFold } from './polish/desk'; // v1.0 polish (R-063)
 import { collectAll, awaySummary } from '../engine/away'; // v0.8 WP-05
 import { DivisionSwitcher } from './Divisions';
 import { divisionsUnlocked } from '../engine/divisions';
@@ -67,8 +68,9 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const index = company.dungeons.findIndex(x => x.n === d.n);
   const hasDirectors = (company.directors ?? []).length > 0 && isUnlocked(company, 'directors'); // v0.8 WP-11; rollout: the chair shows once the Board opens
   const isFrontier = d.n === frontier.n; // v0.10: Defend's target
+  const desk = useDeskFold(); // v1.0 polish (R-063)
   const go = (delta: number) => { const t = company.dungeons[index + delta]; if (t) { play('tap'); setN(t.n); onFocus?.(t.n); } };
-  return <div className="v6-home">
+  return <div className="v6-home" data-fold={desk.fold || undefined}>
     <OrientationOffer company={company} act={act} />
     {divisionsUnlocked(company) && <DivisionSwitcher company={company} act={act} />}
     <Explainer id="managers" company={company} act={act} when={explainerDue(company, 'managers')} />
@@ -82,24 +84,29 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
         <button type="button" className="v4-secondary" onClick={() => setPortfolio(true)}>All</button>
       </div>
     </header>
-    {/* v0.8 WP-11: with Directors on the board, the chair takes the "Next party" chip's place (the PLAY button names the party). */}
-    <div className={`v6-home-chips${hasDirectors ? ' v7-home-row' : ''}`}>
+    {(() => {
+    /* v0.8 WP-11: with Directors on the board, the chair takes the "Next party" chip's place (the PLAY button names the party). */
+    const chips = <div className={`v6-home-chips${hasDirectors ? ' v7-home-row' : ''}`}>
         {hasDirectors ? <DirectorChair company={company} act={act} n={d.n} /> : next && <div className="v6-chip"><span className="v6-label">Next party</span>{next.name}</div>}
         <button type="button" className="v6-chip" onClick={() => setOffice(true)}><span className="v6-label">{isInterim(d) ? 'Interim Supervisor · 25%' /* v0.8 WP-03 */ : d.manager ? `Supervisor Lv ${d.manager.level}` : d.cleared ? 'Hire a supervisor' : 'Supervisor'}</span>
           {d.manager ? <>Collect <UiIcon name="gold" />{abbreviate(income.gold)} <UiIcon name="soul" />{abbreviate(income.souls)}{income.items > 0 ? ` · ${income.items} gear` : ''}</> : d.cleared ? <>From <UiIcon name="gold" />{abbreviate(managerCost(d.n))}</> : 'Clear the dungeon to hire'}</button>
-      </div>
-    {/* v0.8 WP-11: the Now / Today / Long goals strip replaces the Briefing card (Today opens the Briefing). */}
-    <GoalsStrip company={company} act={act} onHome={link => {
+      </div>;
+    const departments = <div className="v7-home-row">{isUnlocked(company, 'temp_agency') && <TempAgency company={company} act={act} n={d.n} />}<StaffingPlan company={company} act={act} />
+      {isUnlocked(company, 'remodel') && <button type="button" className="v72-staff-chip v9-remodel-chip" data-remodel-open disabled={company.raid?.dungeon === d.n} onClick={() => { play('tap'); setRemodel(true); }}>
+        <span className="v6-label">Remodel</span><b>{company.raid?.dungeon === d.n ? 'Locked during the raid' : `${permitsLeft(d)} permits · ${synergiesOf(d).length} synerg${synergiesOf(d).length === 1 ? 'y' : 'ies'}`}</b></button>}{/* v0.9 WP-12 */}
+    </div>; /* v0.7.2 Staffing plan: always open (staffing is core) */
+    const comingUp = <LockedChip company={company} ids={TIERED} className="v8u-home" />; /* v0.8 rollout: one quiet "coming up" line */
+    /* v0.8 WP-11: the Now / Today / Long goals strip replaces the Briefing card (Today opens the Briefing). */
+    const onHome = (link: HomeLink) => {
       const at = 'n' in link ? link.n : 'office' in link ? link.office : link.dungeon;
       setN(at); onFocus?.(at);
       if ('tile' in link) setManage({ tile: link.tile }); else if ('gate' in link) setManage({ gate: link.gate }); else if ('office' in link) setOffice(true);
-    }} />
-    {/* end v0.8 WP-11 */}
-    <div className="v7-home-row">{isUnlocked(company, 'temp_agency') && <TempAgency company={company} act={act} n={d.n} />}<StaffingPlan company={company} act={act} />
-      {isUnlocked(company, 'remodel') && <button type="button" className="v72-staff-chip v9-remodel-chip" data-remodel-open disabled={company.raid?.dungeon === d.n} onClick={() => { play('tap'); setRemodel(true); }}>
-        <span className="v6-label">Remodel</span><b>{company.raid?.dungeon === d.n ? 'Locked during the raid' : `${permitsLeft(d)} permits · ${synergiesOf(d).length} synerg${synergiesOf(d).length === 1 ? 'y' : 'ies'}`}</b></button>}{/* v0.9 WP-12 */}
-    </div>{/* v0.7.2 Staffing plan: always open (staffing is core) */}
-    <LockedChip company={company} ids={TIERED} className="v8u-home" />{/* v0.8 rollout: one quiet "coming up" line */}
+    };
+    /* v1.0 polish (JUN-12, R-063): a short screen folds the cards into one desk row (Now + More), so the board is in view. */
+    if (desk.fold) return <GoalsStrip company={company} act={act} onHome={onHome}
+      desk={{ open: desk.open, onToggle: desk.toggle, before: chips, after: <>{departments}{comingUp}</>, dot: !!d.manager && (income.gold > 0 || income.souls > 0) && awaySummary(company, now).meaningful }} />;
+    return <>{chips}<GoalsStrip company={company} act={act} onHome={onHome} />{departments}{comingUp}</>;
+    })()}
     <div className="v6-home-plan">
       <FloorPlan company={company} d={d} follow={false} scrollTail={isFrontier || !staff || !!company.raid ? 24 : 96} onTile={company.raid?.dungeon === d.n ? undefined : setManage} onBossRoom={company.raid?.dungeon === d.n ? undefined : g => setManage({ gate: g })} />
       {(() => { const from = relocateSource(company, d.n); return from !== null && <button type="button" className="v4-primary v8-relocate" data-relocate={from} onClick={() => act(c => relocateTeam(c, from, d.n, Date.now()), 'level')}>

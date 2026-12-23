@@ -404,7 +404,7 @@ function PartyIntro({ r, onGo, auto = false, odds = null, premise = null }: { r:
   const box = useRef<HTMLDivElement>(null);
   useDialogFocus(true, box);
   return <div className="v5-overlay v5-intro" role="dialog" aria-modal="true" aria-label="Incident report: a raiding party arrives" ref={box} tabIndex={-1}>
-    <Sheet kind="report" title="Incident Report" stamp={<Stamp text={r.info.champion ? 'Priority' : 'Filed'} tone={r.info.champion ? 'void' : 'pending'} />}
+    <Sheet kind="report" title="Incident Report" level={2} stamp={<Stamp text={r.info.champion ? 'Priority' : 'Filed'} tone={r.info.champion ? 'void' : 'pending'} />}
       meta={[['Case', `DA-${r.dungeon}-${r.raidNo}`], ['Filed by', 'Front Desk'], ['Party', r.info.name], ['Threat', threat]]}>
       {premise}
       <p><b>Purpose of visit:</b> {r.info.goal}</p>
@@ -426,7 +426,7 @@ function PickOverlay({ r, act }: { r: RaidState; act: Act }) {
   const box = useRef<HTMLDivElement>(null), title = useRef<HTMLHeadingElement>(null); // v1.0 W5 R-033: take, trap, return focus
   useDialogFocus(true, box, title);
   return <div className="v5-overlay v5-sheet-overlay" role="dialog" aria-modal="true" aria-labelledby={`pick-${r.turn}`} ref={box}><div className="v5-sheet">
-    <h3 id={`pick-${r.turn}`} ref={title} tabIndex={-1}>Card shrine — teach your monsters a trick</h3>
+    <h2 className="v1p-overlay-title" id={`pick-${r.turn}`} ref={title} tabIndex={-1}>Card shrine — teach your monsters a trick</h2>
     {/* v0.8 WP-08 */}<p className="v8-party-resists"><b>Party resists:</b> {partyResists(r, className).join(' · ')}</p>
     <div className="v4-cards">
       {(r.offer ?? []).flatMap((id, i) => {
@@ -518,7 +518,7 @@ function MemoOverlay({ company, r, act }: { company: CompanyState; r: RaidState;
   useDialogFocus(true, box, title);
   return <div className="v5-overlay v5-sheet-overlay" role="dialog" aria-modal="true" aria-labelledby={`memo-${r.turn}`} ref={box}><div className="v5-sheet v5-memo">
     <StaffCameo roles={['mailroom', 'courier']} staffKey={`memo#${r.seed}:${r.turn}`} fallbackLine="Memo for management. Sign here, please." className="compact" />{/* v1.0 W7: a fresh courier line per memo */}
-    <h3 id={`memo-${r.turn}`} ref={title} tabIndex={-1}>{memo.title}</h3>
+    <h2 className="v1p-overlay-title" id={`memo-${r.turn}`} ref={title} tabIndex={-1}>{memo.title}</h2>
     <p>{memo.text}</p>
     <div className="v5-options">
       {/* v0.8 WP-08: every option in gold or HP; a heal with no target is greyed out */}

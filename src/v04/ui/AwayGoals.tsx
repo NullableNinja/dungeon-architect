@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../engine/company';
 import { AWAY_MIN_HOURS, awaySummary, collectAll, type AwaySummary } from '../engine/away';
 import { themeText } from '../engine/content05';
@@ -17,6 +17,7 @@ import { Preview } from './Unlocks'; // v0.9.2 R-051
 import { buzz, play } from './sound';
 import { nextSteps, type NextStep } from '../engine/nextStep'; // v1.0 W4 R-049
 import { NextStepButton } from './guide/NextStep';
+import { sinceYouLeft } from './polish/headlines'; // v1.0 polish R-047
 import { startTour } from './guide/Spotlight';
 import { FIRST_HOME_TOUR, stepTour } from './guide/tours';
 import { FIRST_HOME_MARK, emptyBossDesk, firstHomeDue } from './guide/Cues';
@@ -142,6 +143,8 @@ export function AwaySheet({ company, act, open, onClose, now: fixedNow, onDefend
   const dialog = useRef<HTMLDivElement>(null);
   useDialogFocus(open, dialog);
   const s = snapshot ?? (open ? awaySummary(company, fixedNow ?? Date.now()) : null);
+  // v1.0 polish (R-047): "Since you left" headlines, read once when the sheet opens (with the totals)
+  const news = useMemo(() => (s ? sinceYouLeft(company, s, localDateKey(new Date(fixedNow ?? Date.now()))) : []), [s]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!open || !s) return null;
   const collect = () => {
     if (filed) return;
@@ -162,11 +165,16 @@ export function AwaySheet({ company, act, open, onClose, now: fixedNow, onDefend
   return <div className="v8-away-scrim" role="presentation" onClick={onClose}>
     <div className="v8-away-lift" onClick={e => e.stopPropagation()}>
       <div className="v8-away" role="dialog" aria-modal="true" aria-label="While you were away" ref={dialog} tabIndex={-1}>
-        <Sheet kind="statement" title="While you were away"
+        <Sheet kind="statement" title="While you were away" level={2}
           meta={[['Away', awayText(s.awayHours, s.capped, s.capHours)], ['Supervisors', `${s.dungeons.length} ${s.dungeons.length === 1 ? 'dungeon' : 'dungeons'}`]]}
           stamp={filed ? <span className="v8-stamp-slam" key="filed"><Stamp text="Filed" tone="approved" /></span> : <Stamp text="Pending" tone="pending" />}>
+          {news.length > 0 && <section className="v1p-news" aria-labelledby="v1p-news-h">
+            <h3 className="v1p-news-h" id="v1p-news-h">Since you left</h3>
+            <ul>{news.map(h => <li key={h.id} data-headline={h.id}>{h.text}</li>)}</ul>
+          </section>}
           <div ref={tally} className="v8-away-tally"><Ledger rows={rows} /></div>
-          {s.capped && <p className="v4-muted v8-away-note">Supervisors bank up to {s.capHours} hours. Collect before then to keep them earning.</p>}
+          {/* v1.0 polish (R-032 copy, PRIYA-07): the cap as a fact, not a nudge */}
+          {s.capped && <p className="v4-muted v8-away-note">Supervisors hold up to {s.capHours} hours of earnings at a time.</p>}
           <ul className="v8-away-list" aria-label="By dungeon">
             {s.dungeons.slice(0, 4).map(l => <li key={l.n}><span>{name(l.n)}</span><b><UiIcon name="gold" />{abbreviate(l.gold)}</b></li>)}
             {s.dungeons.length > 4 && <li><span>and {s.dungeons.length - 4} more</span></li>}
@@ -206,8 +214,15 @@ function Cell({ label, goal, sub, onClick }: { label: string; goal: Goal; sub?: 
   </button>;
 }
 
+/**
+ * v1.0 polish (JUN-12, R-063): on a short screen Home folds its cards into one desk row: the Now cell and a "More" toggle.
+ * `before` and `after` are the cards that open with it (next party, supervisor; staffing plan, departments).
+ */
+export interface DeskFold { open: boolean; onToggle: () => void; before: ReactNode; after: ReactNode; /** a free claim is folded away */ dot?: boolean }
+export const DESK_PANEL_ID = 'v1p-desk-panel';
+
 /** Now / Today / Long: three compact cells under the dungeon header. Each is one tap to its screen. */
-export function GoalsStrip({ company, act, onHome, today: fixedToday, now: fixedNow }: { company: CompanyState; act: Act; onHome: (link: HomeLink) => void; today?: string; now?: number }) {
+export function GoalsStrip({ company, act, onHome, today: fixedToday, now: fixedNow, desk }: { company: CompanyState; act: Act; onHome: (link: HomeLink) => void; today?: string; now?: number; desk?: DeskFold }) {
   const today = fixedToday ?? localDateKey(new Date());
   const [tick, setTick] = useState(() => fixedNow ?? Date.now());
   useEffect(() => { if (fixedNow !== undefined) return; const t = window.setInterval(() => setTick(Date.now()), 15000); return () => window.clearInterval(t); }, [fixedNow]);
@@ -255,15 +270,38 @@ export function GoalsStrip({ company, act, onHome, today: fixedToday, now: fixed
   // v0.8 rollout: Case Files goals wait for the Case Files department (an empty binder leaves the dungeon clear or buyout).
   const long = goals.long?.id.startsWith('casefile:') && !isUnlocked(company, 'case_files') ? longGoal({ ...company, album: {}, albumClaimed: [] }) : goals.long;
   const todaySub = goals.today.detail ?? (goals.today.open ? objectiveText(goals.today.open) : undefined);
+  const nowEl = <Cell label="Now" goal={nowCell} sub={nowCell.detail} onClick={() => (first ? run(first) : go(goals.now.go))} />;
+  const todayEl = isUnlocked(company, 'daily_briefing') && <Preview company={company} id="daily_briefing"><Cell label="Today" goal={goals.today} sub={todaySub} onClick={() => go(goals.today.go)} /></Preview>; /* v0.8 rollout; v0.9.2 R-051 */
+  const longEl = long && <Cell label="Long" goal={long} sub={long.detail} onClick={() => go(long.go)} />;
+  const briefingDrawer = <Drawer open={briefing} onClose={() => setBriefing(false)} title="Daily Shift Briefing">
+    <DailyBriefingPanel company={company} act={act} today={today} />
+  </Drawer>;
+  const nextList = <NextStepButton first={first} load={loadSteps} onRun={run} />; /* v1.0 W4 R-049: a self-contained mount (the nav overhaul can move it) */
+  if (desk) {
+    // v1.0 polish (R-063): the desk row. Now stays one tap away; everything else opens under "More".
+    const dot = desk.dot || (!!todayEl && !!goals.today.free) || !!long?.free;
+    return <div className="v1p-desk" ref={strip} data-desk={desk.open ? 'open' : 'closed'}>
+      <div className="v1p-desk-row v8-goals" role="group" aria-label="Goals">
+        {nowEl}
+        <button type="button" className="v1p-desk-toggle" aria-expanded={desk.open} aria-controls={DESK_PANEL_ID} onClick={() => { play('tap'); desk.onToggle(); }}
+          aria-label={`More: next party, supervisor, goals and staffing${dot && !desk.open ? ' (something free to claim)' : ''}`}>
+          <span>{desk.open ? 'Less' : 'More'}</span><i className="v1p-chevron" aria-hidden="true" />{dot && !desk.open && <i className="v8-goal-dot" aria-hidden="true" />}
+        </button>
+      </div>
+      {desk.open && <div className="v1p-desk-panel" id={DESK_PANEL_ID}>
+        {desk.before}
+        {(todayEl || longEl) && <div className="v8-goals v1p-desk-goals" role="group" aria-label="More goals">{todayEl}{longEl}</div>}
+        {nextList}
+        {desk.after}
+      </div>}
+      {briefingDrawer}
+    </div>;
+  }
   return <><div className="v8-goals" ref={strip} role="group" aria-label="Goals">
-    <Cell label="Now" goal={nowCell} sub={nowCell.detail} onClick={() => (first ? run(first) : go(goals.now.go))} />
-    {isUnlocked(company, 'daily_briefing') && <Preview company={company} id="daily_briefing"><Cell label="Today" goal={goals.today} sub={todaySub} onClick={() => go(goals.today.go)} /></Preview>}{/* v0.8 rollout; v0.9.2 R-051 */}
-    {long && <Cell label="Long" goal={long} sub={long.detail} onClick={() => go(long.go)} />}
-    <Drawer open={briefing} onClose={() => setBriefing(false)} title="Daily Shift Briefing">
-      <DailyBriefingPanel company={company} act={act} today={today} />
-    </Drawer>
+    {nowEl}{todayEl}{longEl}
+    {briefingDrawer}
   </div>
-  <NextStepButton first={first} load={loadSteps} onRun={run} />{/* v1.0 W4 R-049: a self-contained mount (the nav overhaul can move it) */}
+  {nextList}
   </>;
 }
 /** The rows that are "something free to claim" (WP-11: the only ones that earn the red dot). */

@@ -324,7 +324,7 @@ describe('R-033 every dialog takes focus, keeps Tab inside and gives focus back'
       expect(open, name).toBeTruthy();
       // the Incident Report may be up first on turn 0; these fixtures are mid-raid
       expect(open.contains(document.activeElement), `${name}: focus taken`).toBe(true);
-      expect(document.activeElement?.tagName).toBe('H3');
+      expect(document.activeElement?.tagName).toBe('H2'); // v1.0 polish: the overlay's own heading is an h2 under the raid's h1 (axe heading-order)
       reactAct(() => root.render(<i />));
     }
   });

@@ -125,7 +125,7 @@ small { font-size: max(.75rem, .83em); }
 /* type: hand lettering only for titles and big numbers; labels are small Nunito capitals */
 h1, h2, h3, .v6-title { font-family: var(--v9-brush); font-weight: 400; text-transform: none; letter-spacing: .3px; line-height: 1; color: var(--v9-ink); text-shadow: none; }
 h4 { text-shadow: none; }
-.v5-sheet h3, .v5-dungeon-card h3, .g6-chest-copy h4, .v7-floor, .g6-item-name, .v61-name, .v6-drawer-head h2, .v4-tavern-board h2 { text-shadow: none; }
+.v5-sheet h3, .v5-sheet > h2, .v5-dungeon-card h3, .g6-chest-copy h4, .v7-floor, .g6-item-name, .v61-name, .v6-drawer-head h2, .v4-tavern-board h2 { text-shadow: none; }
 .v6-label { color: var(--v9-ink-2); text-shadow: none; font-family: var(--v9-body); font-weight: 900; letter-spacing: .14em; }
 .v4-section-title { font-family: var(--v9-brush); text-transform: none; letter-spacing: .3px; font-size: 1.45rem; color: var(--v9-ink);
   background: linear-gradient(var(--v9-tomato), var(--v9-tomato)) 2px 100% / 34px 2px no-repeat; }

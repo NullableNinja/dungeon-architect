@@ -19,9 +19,11 @@ import { useDialogFocus } from './focus'; // v0.10 navigation: JUN-21 / R-033
 import { stampArtUrl, stampKey } from './art'; // art wire: ui-kit stamps
 
 /** Company paperwork (design §4.4): report, statement, memo, work order, letter, CV. */
-export function Sheet({ kind, title, meta = [], stamp, children, className = '' }: { kind: 'report' | 'statement' | 'memo' | 'order' | 'letter' | 'cv'; title: string; meta?: [string, string][]; stamp?: ReactNode; children?: ReactNode; className?: string }) {
+export function Sheet({ kind, title, meta = [], stamp, children, className = '', level = 3 }: { kind: 'report' | 'statement' | 'memo' | 'order' | 'letter' | 'cv'; title: string; meta?: [string, string][]; stamp?: ReactNode; children?: ReactNode; className?: string;
+  /** v1.0 polish (axe heading-order): 2 when the sheet is a dialog's or a room's first heading (no drawer title above it). */ level?: 2 | 3 }) {
+  const H = level === 2 ? 'h2' : 'h3';
   return <section className={`v6-sheet ${className}`} data-kind={kind}>
-    <header className="v6-sheet-head"><h3 className="v6-sheet-title">{title}</h3>{stamp}</header>
+    <header className="v6-sheet-head"><H className="v6-sheet-title">{title}</H>{stamp}</header>
     {meta.length > 0 && <dl className="v6-sheet-meta">{meta.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
     <div className="v6-sheet-body">{children}</div>
   </section>;

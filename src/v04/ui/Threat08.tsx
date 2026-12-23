@@ -49,7 +49,7 @@ export function ThreatList({ company }: { company: CompanyState }) {
   if (!reads.length) return null;
   const risky = reads.find(t => !t.staffed || t.level === 'risky');
   return <section className="v8-threat-list" aria-label="Threat read">
-    <h4>Threat read · your posts vs this party</h4>
+    <h3>Threat read · your posts vs this party</h3>
     {reads.map(t => <div key={t.gate} className="v8-threat-row">
       <span><b>{CONTENT05.board.bosses[t.gate]}</b><small>{GATE_SHORT[t.gate]} · turn {t.turn}</small></span>
       <small>{after(t)}</small>

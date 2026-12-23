@@ -74,8 +74,9 @@ export const DEPARTMENT_TOURS: Record<Exclude<FeatureId, 'hire' | 'stations' | '
 export const departmentTour = (id: FeatureId): SpotStep[] => (DEPARTMENT_TOURS as Partial<Record<FeatureId, SpotStep[]>>)[id] ?? [];
 
 /** The first Home of a new company: the empty boss room (R-007 a, JUN-04). */
-export const FIRST_HOME_TOUR = (gate: BossGate): SpotStep[] => [
-  { target: bossRoomTarget(gate), line: 'Empty boss room: parties walk straight past it. Tap it to post someone.' },
+export const FIRST_HOME_TOUR = (gate: BossGate, again = false): SpotStep[] => [
+  // v1.0 polish (R-057): replayed from Tips & memos, the room may be staffed by now, so the line says what it is for.
+  { target: bossRoomTarget(gate), line: again ? 'Boss rooms: tap one to post staff. An empty one lets parties walk straight past it.' : 'Empty boss room: parties walk straight past it. Tap it to post someone.' },
 ];
 
 /** The Spotlight a next-step row runs once its Go has opened the right screen (empty: the Go itself is the landing). */

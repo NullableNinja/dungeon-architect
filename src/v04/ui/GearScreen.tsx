@@ -52,6 +52,8 @@ const smithReason = () => `Opens at ${rankTitle(UNLOCKS.blacksmith)} (rank ${UNL
 const upgradeOpen = (c: CompanyState) => c.rank >= UNLOCKS.forgeUpgrade;
 const upgradeReason = () => `Opens at ${rankTitle(UNLOCKS.forgeUpgrade)} (rank ${UNLOCKS.forgeUpgrade})`;
 const rarityStyle = (r: Rarity) => ({ '--rc': `var(--r-${r})` }) as CSSProperties;
+/** v1.0 polish (JUN-25, R-056): one letter per rarity beside the ring colour (the cell's name already says it in words). */
+export const RARITY_LETTER: Record<Rarity, string> = { common: 'C', uncommon: 'U', rare: 'R', epic: 'E', legendary: 'L', mythic: 'M', absurd: 'A' };
 
 /** Upgrade price (design §17.3): bones plus half the v0.5 gold price. */
 export const upgradeCost = (item: ItemInstance): { bones: number; gold: number } => levelItemCost(item);
@@ -223,6 +225,7 @@ function Inventory({ company, worn, onPick }: { company: CompanyState; worn: Map
         aria-label={`${gearDef(i.defId).name}, ${i.rarity}, level ${i.level}${m ? `, worn by ${monsterName(m)}` : ''}${i.locked ? ', locked' : ''}`}>
         <GearIcon defId={i.defId} rarity={i.rarity} />
         <small className="g6-cell-lv v6-num">{i.level}</small>
+        <small className="g6-rarity-tag" data-rarity-tag={RARITY_LETTER[i.rarity]} aria-hidden="true">{RARITY_LETTER[i.rarity]}</small>{/* v1.0 polish (JUN-25): rarity is not colour-only */}
         {m && <span className="g6-badge worn" title={`Worn by ${monsterName(m)}`}><MonsterSprite look={m.look} type={m.type} /></span>}
         {i.locked && <span className="g6-badge locked" title="Locked"><LockGlyph /></span>}
         {i.affix && <span className="g6-badge affix" aria-hidden="true" />}

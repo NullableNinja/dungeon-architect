@@ -137,7 +137,7 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
     {autopilot !== 'off' && o.newDungeon && nextStaffed && <HandPlayInvite line="Next up: a brand-new floor plan. Play its first raid by hand to learn where the traps and forks are."
       action="Play the next raid by hand" onHand={() => onAutopilot('off')} />}
     <FirstLossPointer company={company} onBack={() => openStations(o.dungeon)} />
-    <Sheet kind="statement" title="Quarterly Statement" meta={[['Account', name(d)], ['Re', o.partyName]]}
+    <Sheet kind="statement" title="Quarterly Statement" level={2} meta={[['Account', name(d)], ['Re', o.partyName]]}
       stamp={<Stamp text={o.won ? 'Approved' : o.abandoned ? 'Void' : 'Written off'} tone={o.won ? 'approved' : 'void'} />}>
       <p className="v6-outcome-headline">{o.won ? 'Raid repelled.' : o.abandoned ? 'Raid abandoned.' : 'The heroes got away with it.'}</p>
       {/* v1 juice R-015 */}<SoClose company={company} o={o} />

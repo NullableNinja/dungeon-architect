@@ -8,6 +8,8 @@ import { CalmContext, explainersBlocked } from './calm'; // v0.8 WP-04
 import { EXPLAINERS, FORKS_AUTO, GLOSSARY_ALIASES, GLOSSARY_TERMS, HANDBOOK, glossaryLine, handbookPage, type ExplainerId, type HandbookPage, type PageId } from './handbook';
 import { hasSeen, markSeen, orientationOfferDue, pageLock, requestOrientation, v07ExplainerFor, type HelpScreen } from './seen';
 import { useGuideHolder, useGuideTurn } from '../guide/queue'; // v1.0 W4 R-023: one guidance queue
+import { TipsArchive } from '../polish/TipsArchive'; // v1.0 polish R-057
+import { archiveOf } from '../polish/memoLog';
 import './help.css';
 
 /** Which Handbook page explains each first-time explainer in more depth. */
@@ -42,16 +44,22 @@ export function HelpButton({ topic, className = '', company }: { topic: PageId; 
 
 /** The Employee Handbook: a contents list, one page at a time. `onReplayOrientation` adds "Replay orientation". */
 export function HandbookDrawer({ open, onClose, initial, onReplayOrientation, company }: { open: boolean; onClose: () => void; initial?: PageId; onReplayOrientation?: () => void; company?: CompanyState }) {
-  const [current, setCurrent] = useState<PageId | null>(initial ?? null);
+  const [current, setCurrent] = useState<PageId | 'tips' | null>(initial ?? null);
   useEffect(() => { if (open) setCurrent(initial ?? null); }, [open, initial]);
-  const page = current ? handbookPage(current) : null;
-  useBack(open && !!page, () => setCurrent(null)); // v0.8 WP-10: phone Back from a page returns to Contents
+  const page = current && current !== 'tips' ? handbookPage(current) : null;
+  useBack(open && !!current, () => setCurrent(null)); // v0.8 WP-10: phone Back from a page returns to Contents
+  const tips = company ? archiveOf(company).length : 0;
   return <Drawer open={open} onClose={onClose} title="Employee Handbook" wide>
     {page ? <>
       <button type="button" className="v6h-link back" onClick={() => setCurrent(null)}>‹ Contents</button>
       <HandbookPageView page={page} />
+    </> : current === 'tips' && company ? <>
+      <button type="button" className="v6h-link back" onClick={() => setCurrent(null)}>‹ Contents</button>
+      <TipsArchive company={company} onClose={onClose} onPage={id => setCurrent(EXPLAINER_PAGE[id])} />{/* v1.0 polish R-057 */}
     </> : <>
       <p className="v6h-fineprint">Required reading. Nobody reads it. Be the exception.</p>
+      {/* v1.0 polish (R-057, JUN-15): memos, explainers and tours already shown, each one re-openable */}
+      {company && <button type="button" className="v6h-btn v1p-tips-open" data-tips-open onClick={() => setCurrent('tips')}>Tips &amp; memos<small>{tips ? `${tips} filed` : 'Nothing yet'}</small></button>}
       <ol className="v6h-index">
         {HANDBOOK.map((p, i) => {
           // v1.0 W4 (R-075, JUN-07): a page waits for its department, so the Contents never spoil the rollout.

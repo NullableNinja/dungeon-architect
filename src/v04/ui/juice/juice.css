@@ -111,7 +111,7 @@
 .jc-close-line { margin: 0; font-family: var(--v9-hand); font-size: 1.15rem; color: var(--v9-tomato-ink); }
 .jc-why { margin: 0; padding: 6px 8px; background: var(--v9-note); color: var(--v9-ink); border-left: 4px solid var(--v9-note-edge); font-size: .86rem; }
 .jc-calls { margin: 8px 0 4px; padding: 8px 10px; background: rgb(35 150 139 / .1); border: 1.5px dashed var(--v9-teal); border-radius: var(--v9-r-sm); color: var(--v9-ink); }
-.jc-calls h4 { margin: 0 0 4px; font-family: var(--v9-hand); font-weight: 400; font-size: 1.1rem; color: var(--v9-teal-dk); }
+.jc-calls h4, .jc-calls h3 { margin: 0 0 4px; font-family: var(--v9-hand); font-weight: 400; font-size: 1.1rem; color: var(--v9-teal-dk); }
 .jc-calls ul { margin: 0; padding-left: 18px; display: grid; gap: 2px; font-size: .86rem; }
 .jc-best-combo { margin: 4px 0 0; font-weight: 800; font-size: .86rem; color: var(--v9-plum-dk); }
 

@@ -2,7 +2,7 @@
 // button, the quick-action chips, the Company HQ directory and the "Everything, A to Z" index. Presentation only.
 import { useId, type ReactNode } from 'react';
 import type { CompanyState } from '../engine/company';
-import { featureUnlock, isUnlocked, opensAtLabel } from '../engine/unlocks';
+import { featureUnlock, isUnlocked, opensAtLabel, type FeatureId } from '../engine/unlocks';
 import { UiIcon } from './art';
 import { HelpButton } from './help/Help';
 import { useBack } from './nav';
@@ -78,10 +78,12 @@ export function QuickRow({ actions, onAction, max = actions.length, className = 
 }
 
 /** Company HQ: the directory of every room and department, with to-do badges and the rollout's "Opens after" notes. */
-export function HqScreen({ groups, quick, onAction, onGo }: { groups: HqGroup[]; quick: QuickAction[]; onAction: (id: QuickId) => void; onGo: (t: NavTarget) => void }) {
+export function HqScreen({ groups, quick, onAction, onGo, tray, footer }: { groups: HqGroup[]; quick: QuickAction[]; onAction: (id: QuickId) => void; onGo: (t: NavTarget, feature?: FeatureId) => void;
+  /** v1.0 polish (R-057): the New departments tray, under To do now */ tray?: ReactNode; /** v1.0 polish (R-026): Clock out, at the end */ footer?: ReactNode }) {
   return <div className="v4-screen v10-hq">
     <p className="v10-hq-lede">Defend is the red button. Everything else lives here.</p>
     {quick.length > 0 && <section className="v10-hq-quick" aria-label="To do now"><h2 className="v10-hq-h">To do now</h2><QuickRow actions={quick} onAction={onAction} /></section>}
+    {tray}
     {groups.map(g => <section key={g.id} className="v10-hq-group" aria-labelledby={`hq-${g.id}`}>
       <h2 className="v10-hq-h" id={`hq-${g.id}`}>{g.title}</h2>
       <ul className="v10-hq-list">{g.rows.map(r => <li key={r.id}>
@@ -91,7 +93,7 @@ export function HqScreen({ groups, quick, onAction, onGo }: { groups: HqGroup[];
               <span className="v10-hq-copy"><b>{r.name}</b><small>{r.line}</small></span>
               <span className="v10-hq-when">{r.locked}</span>
             </div>
-          : <button type="button" className="v10-hq-row" data-hq={r.id} onClick={() => onGo(r.target)}>{/* v1.0 W5 R-034: named by its visible text */}
+          : <button type="button" className="v10-hq-row" data-hq={r.id} onClick={() => onGo(r.target, r.feature)}>{/* v1.0 W5 R-034: named by its visible text */}
               <span className="v10-hq-icon"><UiIcon name={r.icon} /></span>
               <span className="v10-hq-copy"><b>{r.name}</b><small>{r.line}</small></span>
               {r.free ? <span className="v10-badge free">{r.free}</span> : r.note ? <span className="v10-badge">{r.note}</span> : null}
@@ -99,6 +101,7 @@ export function HqScreen({ groups, quick, onAction, onGo }: { groups: HqGroup[];
             </button>}
       </li>)}</ul>
     </section>)}
+    {footer}
   </div>;
 }
 

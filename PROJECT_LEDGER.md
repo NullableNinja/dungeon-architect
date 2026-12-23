@@ -2654,3 +2654,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: v1.0 push W8, branch v1-int.
 - The offline e2e failed on the first live run after both v0.10.2 and v0.10.3 (2.1 min timeout, small/phone profile) and passed on rerun. Cause: it waits for every one of 1,360 art files (~29 MB) to be warmed before going offline, within 120 s; right after a deploy the CDN is cold. Players do not need all art warmed to play offline (art is cached on use). The poll now allows 300 s (test 420 s); the assertion is unchanged.
 - Correction to 20261223-claude-v0103-live-001: the live smoke was 47 passed and 1 failed (offline, cold CDN), then that test passed on the retry — not "1 passed". The release script now records both counts.
+
+<!-- change: 20261224-claude-v1-polish-001 -->
+### 20261224-claude-v1-polish-001 — v1.0 polish: shift report, "Since you left", Tips & memos, the folded Dungeons header
+- Date: 2026-12-23 (America/Chicago); actor: Claude (game UI); task: docs/43 W1 (JUN-12 / R-063), W3 (R-026, R-047), W4 (R-057) and W5 small fixes; own worktree off local `v1-int`, rebased onto 9323a16. Not pushed; no version bump.
+- Built (presentation only; no rule, engine or save-format change; the shift lives in its own local key, visits are optional `visit:<id>` marks in `seen`):
+  - R-026 shift report: a shift ends after 2 min hidden or on Clock out (Settings, HQ); the next open shows one card (raids won/lost, best moment, gold earned, the next step) when calm, through the guidance queue; never pauses Auto-continue.
+  - R-047: up to 3 "Since you left" headlines on the away sheet (supervisors, best haul, one thing ready); no sales or guilt copy; the cap line is now a fact.
+  - R-057: Handbook › Tips & memos (every memo, explainer and tour shown, re-openable; Show me again replays the tour); HQ › New departments tray.
+  - JUN-12 / R-063: screens ≤ 760 px tall fold Dungeons' cards into one desk row (Now + More); the board's top is in view at 360×640.
+  - Small fixes: Remodel footer layout at 390 px; rarity letters on gear cells; axe heading-order on Crew and the raid overlays; the coach's Skip 44 px; incident cards use stand-in ui-kit art.
+- Evidence: tsc clean; vitest 1,604 passed / 53 skipped (new `tests/v1-polish.test.tsx`, 27); build OK; 11 art validators PASS; phone smoke 48/48; axe heading-order 0 on every room and raid stage. [Work log](worklogs/claude/20261224-claude-v1-polish-001.md).
+- Open: "Staff it" on threat rows (W4); the narrative owner's pass over the new copy; whether 390×844 should fold too and whether Auto-continue should pause for the shift report (Tommy).

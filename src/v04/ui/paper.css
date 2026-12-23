@@ -85,7 +85,7 @@ h3, h4 { text-shadow: none; }
   background: linear-gradient(var(--hot), var(--hot)) 2px 100% / 34px 2px no-repeat; }
 .v4-section-title small { line-height: 1.2; }
 .g6-h { text-shadow: none; padding-bottom: 5px; background: linear-gradient(var(--hot), var(--hot)) 0 100% / 30px 2px no-repeat; }
-.v5-sheet h3, .v5-dungeon-card h3, .g6-chest-copy h4, .v7-floor { text-shadow: 2px 2px 0 var(--crimson); }
+.v5-sheet h3, .v5-sheet > h2, .v5-dungeon-card h3, .g6-chest-copy h4, .v7-floor { text-shadow: 2px 2px 0 var(--crimson); }
 .v4-card strong, .v7-lane h3, .v7-dir-head h3, .v7-page-head h3, .g6-locked h3, .g6-item-name, .v61-name, .v6h-index-title { text-shadow: none; }
 .g6-item-name, .v61-name, .v6-drawer-head h2 { text-shadow: 2px 2px 0 var(--crimson); }
 /* foil-stamped numbers */

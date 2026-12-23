@@ -3,13 +3,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import type { BattleEvent } from '../engine/battle';
-import { INCIDENTS, INCIDENT_TEXT, RED_TAPE_STUN, STANCE_CHIP, STANCE_TEXT, isIncidentId, type StanceId } from '../engine/battleControls';
+import { INCIDENTS, INCIDENT_TEXT, RED_TAPE_STUN, STANCE_CHIP, STANCE_TEXT, isIncidentId, type IncidentId, type StanceId } from '../engine/battleControls';
 import { battleStance, battleStanceOptions, chooseBattleStance, recommendedStance, redTapeStunTarget, serveRedTapeComplaint } from '../engine/raid';
 import { setStance, stanceAt, stanceOptions, stancesOpen } from '../engine/stances';
 import { dungeonOf, type Post } from '../engine/dungeon';
 import type { Act } from './act';
 import { EventArt } from './events/EventLayer';
-import type { EventCard, EventTone } from './events/eventCards';
+import type { EventCard, EventIcon, EventTone } from './events/eventCards';
 import { RedTapeIcon } from './RedTape';
 import { Preview } from './Unlocks';
 import { isUnlocked } from '../engine/unlocks';
@@ -77,12 +77,23 @@ export function BattleIntro({ company, act, manual, onFight, speed = 1, hold = f
 // ---------- Workplace Incident cards ----------
 const TONE: Record<string, EventTone> = { crew: 'good', heroes: 'bad', none: 'info' };
 const FX_FOR: Partial<Record<string, string>> = { coffee_break: 'heal_sparkle', team_building: 'heal_sparkle', audit: 'crit_burst', performance_review: 'crit_burst', double_shift: 'hit_spark' };
+/**
+ * v1.0 polish (docs/48 B5 pending): each incident shows the closest existing paper-kit art instead of the memo tile, until
+ * ChatGPT's incident emblems arrive: the fire bell, a mug, the crew, the Red Tape bow (a complaint), the winged clock, the
+ * exit door, the ledger, the laurel, a spark (the lights), the die (party games).
+ */
+export const INCIDENT_ICON: Record<IncidentId, EventIcon> = {
+  fire_drill: { type: 'ui', id: 'alert' }, coffee_break: { type: 'ui', id: 'tavern' }, team_building: { type: 'ui', id: 'crew' },
+  hr_complaint: { type: 'emblem', id: 'red_tape' }, double_shift: { type: 'ui', id: 'hustle' }, walkout: { type: 'ui', id: 'leave' },
+  audit: { type: 'ui', id: 'handbook' }, performance_review: { type: 'ui', id: 'promotion' }, power_cut: { type: 'ui', id: 'crit' },
+  mandatory_fun: { type: 'ui', id: 'roll' },
+};
 /** The event card for an incident event: a warning a turn ahead (neutral, "Next turn"), then the incident itself. */
 export function incidentCard(e: BattleEvent): EventCard | null {
   const id = e.incident;
   if (!isIncidentId(id)) return null;
   const text = INCIDENT_TEXT[id];
-  const icon = { type: 'tile', id: 'memo' } as const;
+  const icon = INCIDENT_ICON[id];
   if (e.phase === 'warn') return { key: `inc:${e.i}`, tone: 'info', icon, headline: text.name, why: text.warn, stamp: 'Next turn', tile: null };
   return { key: `inc:${e.i}`, tone: TONE[INCIDENTS[id].side]!, icon, ...(FX_FOR[id] ? { fx: { id: FX_FOR[id]! } } : {}), headline: `${text.name}!`, why: text.why, tile: null };
 }

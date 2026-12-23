@@ -61,7 +61,7 @@ export function YourCalls({ company, o }: { company: CompanyState; o: RaidOutcom
   const calls = yourCalls(j), combo = comboLine(j);
   if (!calls.length && !combo) return null;
   return <section className="jc-calls" aria-label="Your calls" data-your-calls={calls.length}>
-    {calls.length > 0 && <><h4>Your calls</h4><ul>{calls.map(line => <li key={line}>{line}</li>)}</ul></>}
+    {calls.length > 0 && <><h3>Your calls</h3><ul>{calls.map(line => <li key={line}>{line}</li>)}</ul></>}
     {combo && <p className="jc-best-combo" data-best-combo>{combo}</p>}
   </section>;
 }
