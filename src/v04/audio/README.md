@@ -11,3 +11,7 @@ Run `npm run dev` and open [the audition page](http://localhost:5173/tools/sfx-a
 ## Listening checks
 
 Tune the foil and alarm tails against speech or music if those play together. Check the wooden dice ticks and quiet campfire crackle on a small phone speaker. Verify the first tap starts playback on a physical iOS device and that the Settings toggle and caller throttling work after integration.
+
+## In the game
+
+Since the v1 juice pass (change 20261224-claude-v1-juice-001) every cue plays through `play()` in `src/v04/ui/sound.ts`, which applies the Sound setting and the `SFX_MIN_GAP_MS` gap. The dice tumble, board landings, the shared reward reveal, the unlock memo, Collect, the statement stingers, the Grand Opening, the hire polaroid and the champion intro use them.

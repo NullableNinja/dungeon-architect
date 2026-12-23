@@ -16,6 +16,7 @@ import { StaffCameo } from './StaffCameo';
 
 import { ROLE_NAMES, specialFlavorFor } from './describe';
 import type { Act } from './act';
+import { WelcomeAboard, welcomeFor, type Welcome } from './juice/WelcomeAboard'; // v1 juice R-014
 
 /** Playtest audit: how long a hired candidate's button rests, so a double-tap can't also hire their unseen replacement. */
 export const HIRE_COOLDOWN_MS = 900;
@@ -27,7 +28,11 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
   const tavern = CONTENT.floors.tavern;
   const line = tavern.barkeepLines[company.tavern.refresh % tavern.barkeepLines.length];
   const vouchers = exitVouchers(company); // v0.8 recruiting D2
-  const take = (i: number, voucher: boolean) => { if (hired === i) return; setHired(i); act(c => hire(c, i, { voucher }), 'coin'); };
+  const [welcome, setWelcome] = useState<Welcome | null>(null); // v1 juice R-014: the "Welcome aboard" polaroid
+  const take = (i: number, voucher: boolean) => {
+    if (hired === i) return; setHired(i);
+    act(c => { const next = hire(c, i, { voucher }); const w = welcomeFor(c, next, voucher); if (w) window.setTimeout(() => setWelcome(w), 0); return next; }, 'coin');
+  };
   // v0.9.2 R-012 (DANA-08): "Free" only on as many cards as there are free hires left (the price follows head count);
   // the others show what they cost once those are used.
   const freeLeft = Math.max(0, TUNING.freeHires - company.monsters.length);
@@ -59,6 +64,7 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
         </article>;
       })}
     </div>
+    {welcome && <WelcomeAboard company={company} welcome={welcome} onDone={() => setWelcome(null)} />}
     {isUnlocked(company, 'contracts') ? <Preview company={company} id="contracts"><HiringContractCard company={company} act={act} /></Preview> : <LockedChip company={company} ids={['contracts']} />}{/* v0.8 rollout; v0.9.2 R-051 */}
   </div>;
 }

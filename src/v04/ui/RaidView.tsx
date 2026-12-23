@@ -39,6 +39,11 @@ import { shrineEffect } from '../engine/raid';
 import { EventLayer } from './events/EventLayer'; // v0.8 events
 import { LegendButton } from './boardLegibility'; // v0.8 board legibility
 import { isDivisionTile } from '../engine/divisions';
+// v1 juice (docs/43 W3): roll anticipation, hope pips, Bullseye / So close, the trap combo, the champion intro, landing sounds
+import { ChampionIntro, DiceTumble, TrapCombo, championIntroDue, useLandedKey, useRollCallout } from './juice/RaidJuice';
+import { feedJournal, useJournal } from './juice/journal';
+import { hopeRead } from './juice/hope';
+import { playLanding } from './juice/sfx';
 
 const NODE = 46;
 const className = (id: string) => CONTENT.adventurers.classes.find(c => c.id === id)?.name ?? id; // v0.8 WP-08
@@ -105,6 +110,9 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   const level = autoLevel(autopilot);
 
   useEffect(() => { preloadLooks(r.heroes.map(h => h.look)); }, [r.heroes]);
+  useEffect(() => { feedJournal(company, level); }, [company, level]); // v1 juice: the raid journal (memory only)
+  const journal = useJournal(r.seed);
+  const [champion, setChampion] = useState(() => championIntroDue(r)); // v1 juice R-027
 
   // A new log entry from the engine: tumble the die (first segment of a turn), then walk the token along its path.
   useEffect(() => {
@@ -117,8 +125,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
       const path = entry.path;
       if (entry.roll && diceTurn.current !== entry.turn) {
         diceTurn.current = entry.turn;
-        setPhase({ kind: 'dice', value: entry.roll });
-        play('card');
+        setPhase({ kind: 'dice', value: entry.roll }); // v1 juice: DiceTumble rattles and thunks
         // No cleanup on purpose: a speed change mid-tumble must never strand the die.
         window.setTimeout(() => setPhase(p => (p.kind === 'dice' ? { kind: 'hop', path, step: 0 } : p)), Math.max(650, Math.round(1150 / speedRef.current)));
       } else setPhase({ kind: 'hop', path, step: 0 });
@@ -136,7 +143,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     if (phase.step >= phase.path.length) {
       const entry = r.log.at(-1);
       setPhase(r.stage === 'roll' || r.stage === 'fork' ? { kind: 'settled' } : { kind: 'pause' });
-      if (entry) { setPopup({ key: entryKey(entry), text: entry.text, kind: entry.kind }); if (entry.lap) play('coin'); if (r.stage === 'battle') play('crit'); }
+      if (entry) { setPopup({ key: entryKey(entry), text: entry.text, kind: entry.kind }); if (entry.lap) play('coin'); if (r.stage === 'battle') play('crit'); else playLanding(entry); /* v1 juice: one landing sound per tile family */ }
       return;
     }
     const t = window.setTimeout(() => { setShown(phase.path[phase.step]!); play('tap'); setPhase({ ...phase, step: phase.step + 1 }); }, hopMs);
@@ -158,8 +165,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     const die = pendingDie(company), choice = autoNudge(autopilot, company);
     if (choice === null && die !== null) {
       diceTurn.current = company.raid!.turn + 1;
-      setPhase({ kind: 'dice', value: die });
-      play('card');
+      setPhase({ kind: 'dice', value: die }); // v1 juice: DiceTumble rattles and thunks
       const turn = company.raid!.turn + 1;
       window.setTimeout(() => setPhase(p => (p.kind === 'dice' ? { kind: 'nudge', die, turn } : p)), Math.max(650, Math.round(1150 / speedRef.current)));
       return;
@@ -206,8 +212,13 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   const gates = gatesFor(d);
   const nextGate = r.gatesDone < 3 ? gates[r.gatesDone]! : null;
   const bossNext = nextGate !== null && r.turn + 1 >= nextGate;
-  const reach = phase.kind === 'nudge' ? nudgeReach(company) : settled && r.stage === 'roll' && !r.netted && !bossNext ? reachableTiles(layout, r.pos) : new Map<number, number>(); // v0.9 WP-02
+  const reach = phase.kind === 'nudge' ? nudgeReach(company) : settled && r.stage === 'roll' && !r.netted && !bossNext ? reachableTiles(layout, r.pos)
+    : phase.kind === 'dice' ? reachableTiles(layout, shown) /* v1 juice R-009: the hope pips stay up while the die tumbles */ : new Map<number, number>(); // v0.9 WP-02
   const forkOptions = settled && r.stage === 'fork' ? r.fork?.options ?? [] : [];
+  // v1 juice R-009: hope pips on the reachable tiles, and the Bullseye / So close chip once the token has landed.
+  const hope = reach.size ? hopeRead(company, d, reach, r.monsterHp, r.burnt ?? []) : null;
+  const landed = useLandedKey(entryKey(r.log.at(-1)), phase.kind === 'pause' || settled);
+  const callout = useRollCallout(journal, landed, speed);
   const here = d.tiles[shown];
   // v0.9.1: "RAID 2 · DUNGEON 3" truncated beside the Red Tape count on a phone; the label is compact, the full text is its name.
   const raidKind = r.info.champion ? 'Champion raid' : r.replay ? 'Replay raid' : `Raid ${r.raidNo}`;
@@ -226,10 +237,11 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
         {/* v0.8 board legibility */}<LegendButton withDivision={d.tiles.some(t => isDivisionTile(t.kind))} kit={dungeonKit(d.theme, activeDivision(company))} redTape={redTapeRaid(r)} /></p>
       <FloorPlan company={company} d={d} token={{ at: shown, look: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).look, classId: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).classId, count: heroesAlive(r).length, hopping: phase.kind === 'hop' }}
         reach={reach} forkOptions={forkOptions} onChoose={goTo} monsterHp={r.monsterHp} gatesDone={r.gatesDone} burnt={r.burnt}
-        spotlight={settled && r.stage === 'build' && level < 3 ? buildTile(r.build?.[buildPick]) : null} promoted={promo}
+        spotlight={settled && r.stage === 'build' && level < 3 ? buildTile(r.build?.[buildPick]) : null} promoted={promo} hope={hope} callout={callout}
         onTile={settled && (r.stage === 'roll' || r.stage === 'fork') ? setManage : undefined} onBossRoom={settled && (r.stage === 'roll' || r.stage === 'fork') ? g => setManage({ gate: g }) : undefined} />
       {/* v0.8 events */}<EventLayer company={company} raid={r} speed={speed} autopilot={level >= 1} ready={phase.kind === 'pause' || settled} blocked={settled && (r.stage === 'battle' || (level < 3 && (r.stage === 'pick' || r.stage === 'memo')))} />{/* end v0.8 events */}
-      {phase.kind === 'dice' && <div className="v5-dice-stage" aria-live="polite"><Die value={phase.value} rolling big /><b key={phase.value} className="v5-dice-result">{phase.value}</b></div>}
+      {phase.kind === 'dice' && <DiceTumble key={`${r.turn}:${phase.value}`} value={phase.value} speed={speed} />}{/* v1 juice R-009 */}
+      <TrapCombo j={journal} landed={landed} />{/* v1 juice R-035 */}
       {/* v0.9 WP-02 */}{phase.kind === 'nudge' && r.stage === 'roll' && r.turn + 1 === phase.turn && <NudgeBar company={company} die={phase.die} onChoose={bend} />}
       {snip && <RedTapeSnip key={snip} />}
       {forkOptions.length > 0 && <div className="v5-fork-bar" role="group" aria-label="Choose a corridor">
@@ -246,7 +258,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
         })}
       </div>}
     </div>
-    <p key={popup?.key ?? 'idle'} className={`v6-ticker ${popup ? 'fresh' : ''} v6-ticker-${popup?.kind ?? r.log.at(-1)?.kind ?? 'start'}`} role="status" aria-live="polite">{r.log.at(-1)?.text ?? r.info.intro}</p>
+    <p key={popup?.key ?? 'idle'} className={`v6-ticker ${popup ? 'fresh' : ''} v6-ticker-${popup?.kind ?? r.log.at(-1)?.kind ?? 'start'}`} role="status" aria-live="polite">{((phase.kind === 'dice' && diceTurn.current === r.log.at(-1)?.turn) || phase.kind === 'hop' ? r.log.at(-2)?.text : r.log.at(-1)?.text) ?? r.info.intro /* v1 juice R-009: the landing's line waits for the landing */}</p>
     <Coach company={company} act={act} />
     {/* v0.8 WP-04: the forks and cards explainers moved to Home's calm queue (help/seen.ts). */}
     <div className="v5-autopilot" role="group" aria-label="Autopilot">
@@ -257,13 +269,15 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     <div className="v5-raid-controls">
       <button type="button" className="v4-secondary" onClick={() => setLeaving(true)}>Leave</button>
       <button type="button" className={`v5-roll ${phase.kind === 'dice' ? 'rolling' : ''}`} disabled={!settled || r.stage !== 'roll'} onClick={roll} aria-label="Roll the die">
-        <Die value={phase.kind === 'dice' ? phase.value : r.log.at(-1)?.roll ?? 1} rolling={false} />
+        <Die value={phase.kind === 'dice' ? 0 : r.log.at(-1)?.roll ?? 1} rolling={false} />{/* v1 juice: no spoiler while the big die tumbles */}
         <span>{bossNext ? 'Boss!' : 'Roll dice'}</span>
       </button>
       <div className="v4-speed" role="group" aria-label="Speed">{[1, 2, 4].map(v => <button key={v} type="button" aria-pressed={speed === v} onClick={() => onSpeed(v)}>{v}×</button>)}</div>
     </div>
     <LeaveConfirm company={company} open={leaving} onStay={() => setLeaving(false)} onLeave={() => { setLeaving(false); act(abandonRaid); }} />
-    {showIntro && r.turn === 0 && <PartyIntro r={r} auto={introMs !== null} onGo={() => { setShowIntro(false); play('card'); }} odds={<ThreatList company={company} />} /* v0.8 WP-08 */ />}
+    {/* v1 juice R-027: a champion's intro card comes first; the Incident Report follows */}
+    {champion && showIntro && <ChampionIntro company={company} r={r} auto={level >= 3} speed={speed} onDone={() => setChampion(false)} onHand={() => onAutopilot('roll')} />}
+    {showIntro && r.turn === 0 && !(champion && showIntro) && <PartyIntro r={r} auto={introMs !== null} onGo={() => { setShowIntro(false); play('card'); }} odds={<ThreatList company={company} />} /* v0.8 WP-08 */ />}
     {settled && r.stage === 'battle' && r.battle && <div className="v5-overlay v5-battle-overlay">
       <header className="v5-battle-head"><b>{r.context?.kind === 'boss' ? CONTENT05.board.bosses[r.context.gate] : r.context?.kind === 'room' ? roomName(d, r.context.tile) : tileText('minion_room').name}</b><span>{r.info.name}</span></header>
       <BattleView battle={r.battle} speed={speed} onDone={resolve} theme={dungeonKit(d.theme, activeDivision(company))} bossGate={r.context?.kind === 'boss' ? r.context.gate : undefined} evolved={new Set((Object.entries(r.skills) as [SkillId, number][]).filter(([, l]) => l >= SKILL_MAX_LEVEL).map(([id]) => id))} />
@@ -437,6 +451,7 @@ function MemoOverlay({ company, r, act }: { company: CompanyState; r: RaidState;
   const memo = CONTENT05.memos.find(m => m.id === r.memo) ?? CONTENT05.memos[0]!;
   const choices = memoChoices(r, memo); // v0.9 WP-02: Pizza Party offers Red Tape instead of a hero heal
   const quotes = memoQuotes(company, r, choices); // v0.8 WP-08
+  useEffect(() => { play('paper_rustle'); }, [r.turn]); // v1 juice: the memo slides in
   return <div className="v5-overlay v5-sheet-overlay"><div className="v5-sheet v5-memo">
     <StaffCameo roles={['mailroom', 'courier']} staffKey={`memo:${r.turn}`} fallbackLine="Memo for management. Sign here, please." className="compact" />
     <h3>{memo.title}</h3>

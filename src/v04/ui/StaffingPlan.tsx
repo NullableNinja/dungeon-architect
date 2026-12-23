@@ -14,6 +14,8 @@ import { Drawer } from './paper';
 import type { Act } from './act';
 import { isEarned } from '../engine/unlocks'; // v0.9.2 R-036
 import './v072.css';
+import { withReward } from './reward/store'; // v1 juice R-028
+import { autoMergerMoment } from './reward/moments'; // v1 juice R-028
 
 const GATE: Record<string, string> = { final: 'Dungeon Heart', mid: 'Mid-boss room', mini: 'Mini-boss room' };
 const nameOf = (m: MonsterInstance) => m.name ?? monsterText(m.type).name;
@@ -120,7 +122,7 @@ export function AutoMergeButton({ company, act, onNotice, initialOpen = false }:
       <p className="v72-total"><span>Total fee</span><b><UiIcon name="gold" />{abbreviate(fee)}</b></p>
       <button type="button" className="v4-primary v72-fill" data-merge-confirm onClick={() => {
         const n = preview.merges.length;
-        act(c => autoMergeMonsters(c).company, 'rankup');
+        act(withReward(c => autoMergeMonsters(c).company, autoMergerMoment), 'rankup'); // v1 juice R-028: the merge moment
         onNotice(`Auto-merge: ${n} promotion${n === 1 ? '' : 's'} filed for ${abbreviate(fee)} gold.`);
         setOpen(false);
       }}>Confirm · {preview.merges.length} merger{preview.merges.length === 1 ? '' : 's'}</button>

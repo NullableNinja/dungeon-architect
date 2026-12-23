@@ -8,6 +8,8 @@ import type { BossGate, ClassId } from '../engine/types';
 import { BoardTileIcon, CharacterSprite, MonsterSprite, TrapIcon, boardBackgroundUrl, bossRoomUrl, dungeonKit } from './art05';
 import { activeDivision } from '../engine/divisions'; // art wire: division boards and tile atlases
 import { GlyphTag, TileTip, categoryOf, plotTiles, tileInfo, useTileTips } from './boardLegibility'; // v0.8 board legibility
+import type { HopeRead } from './juice/hope'; // v1 juice R-009
+import type { ShownCallout } from './juice/RaidJuice'; // v1 juice R-009
 
 const GATE_LABEL: Record<BossGate, string> = { mini: 'Mini-boss', mid: 'Mid-boss', final: 'Final boss' };
 const GATE_INDEX: Record<BossGate, number> = { mini: 0, mid: 1, final: 2 };
@@ -20,7 +22,7 @@ const GATE_INDEX: Record<BossGate, number> = { mini: 0, mid: 1, final: 2 };
 /** v0.8 franchise: the Franchise Builder's edit mode — every slot after START is tappable, with selection and synergy highlights (v0.9: `changed` marks the draft's edited slots). */
 export interface FloorPlanEdit { selected: number | null; onSlot: (slot: number) => void; glow?: number[]; links?: [number, number][]; problems?: number[]; changed?: number[] }
 
-export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail, burnt = [], edit }: {
+export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail, burnt = [], edit, hope, callout }: {
   company: CompanyState; d: DungeonState;
   /** v0.8 WP-01: campfires this raid has burnt out (drawn as cold ashes). */
   burnt?: number[];
@@ -39,6 +41,10 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
   scrollTail?: number;
   /** v0.8 franchise: edit mode (optional; without it the plan behaves exactly as before). */
   edit?: FloorPlanEdit;
+  /** v1 juice R-009: hope pips on the reachable tiles (what each means for you; the best one pulses). */
+  hope?: HopeRead | null;
+  /** v1 juice R-009: the Bullseye! / So close chip over the tile just landed on. */
+  callout?: ShownCallout | null;
 }) {
   const layout = layoutOf(d);
   const viewport = useRef<HTMLDivElement>(null);
@@ -102,7 +108,7 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
         const Tag = click ? 'button' : 'div';
         return <Tag {...(click ? { type: 'button' as const, onClick: click, 'aria-label': editable ? `Edit ${label}${tile.level > 1 ? `, level ${tile.level}` : ''}${edit!.selected === i ? ' (selected)' : ''}` : fork ? `Send them this way: ${label}` : `Manage ${label}`, ...(editable ? { 'aria-pressed': edit!.selected === i } : {}) } : { role: 'group', 'aria-label': label })}
           {...tipProps(i)} aria-describedby={tip?.tile === i ? tipId : undefined} data-cat={categoryOf(tile.kind)}
-          className={`v5-node v5-tile-${tile.kind} v8b-chit ${plot.circle >= 52 ? 'v8b-roomy' : ''} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''} ${tile.kind === 'campfire' && burnt.includes(i) ? 'v8-ash' : ''}${edit ? ` v8-slot${edit.selected === i ? ' v8-selected' : ''}${edit.glow?.includes(i) ? ' v8-glow' : ''}${edit.problems?.includes(i) ? ' v8-problem' : ''}${edit.changed?.includes(i) ? ' v9-changed' : ''}` : ''}`}
+          className={`v5-node v5-tile-${tile.kind} v8b-chit ${plot.circle >= 52 ? 'v8b-roomy' : ''} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''} ${tile.kind === 'campfire' && burnt.includes(i) ? 'v8-ash' : ''}${step && hope?.best === i ? ' jc-best' : ''}${edit ? ` v8-slot${edit.selected === i ? ' v8-selected' : ''}${edit.glow?.includes(i) ? ' v8-glow' : ''}${edit.problems?.includes(i) ? ' v8-problem' : ''}${edit.changed?.includes(i) ? ' v9-changed' : ''}` : ''}`}
           key={promoted?.tile === i ? `p${promoted.key}` : i}
           style={{ left: p.x - plot.box / 2, top: p.y - plot.box / 2, width: plot.box, height: plot.box, '--chit': `${plot.circle}px`, '--chit-inset': `${(plot.box - plot.circle) / 2}px` } as CSSProperties}>
           {tile.kind === 'trap' ? <TrapIcon trap={tile.trap ?? 'spikes'} level={tile.level} triggered={token?.at === i} /> : <BoardTileIcon id={tile.kind} kit={kit} />}
@@ -113,13 +119,14 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
             const desks = capacity(d, { kind: 'room', tile: i }, company), filled = alive + tempsAt(d, { kind: 'room', tile: i }, company);
             return <span className={`v5-tile-staff ${!filled ? 'empty' : filled >= desks ? 'full' : ''}`} aria-label={`${label}: ${filled} of ${desks} desks filled`}>{filled}/{desks}</span>;
           })()}
-          {step && <span className="v5-tile-step">{step}</span>}
+          {step && <span className="v5-tile-step" data-hope={hope?.tiles.get(i)?.hope}>{step}</span>}
         </Tag>;
       })}
       {promoted && (() => { const p = at(promoted.tile); const shift = Math.max(72 - p.x, Math.min(0, W - 72 - p.x)); return <div key={promoted.key} className="v61-promo" style={{ left: p.x, top: p.y, '--shift': `${shift}px` } as CSSProperties} aria-live="polite">
         {Array.from({ length: 18 }, (_, k) => <i key={k} style={{ '--a': `${k * 20}deg`, '--d': `${40 + (k % 3) * 18}px`, '--c': ['var(--gold6)', 'var(--hot)', 'var(--crimson)', '#fff3c4'][k % 4] } as CSSProperties} />)}
         <b>{promoted.label}</b>
       </div>; })()}
+      {callout && (() => { const p = at(callout.tile); return <div key={callout.key} className="jc-callout" data-kind={callout.kind} role="status" style={{ left: Math.max(106, Math.min(W - 106, p.x)), top: p.y }}>{callout.text}</div>; })()}{/* v1 juice R-009 */}
       {tip && tipInfo && <TileTip info={tipInfo} anchor={tip.el} id={tipId} />}
       {token && <div className={`v5-token ${token.hopping ? 'hop' : ''}`} style={{ transform: `translate(${focus.x - 29}px, ${focus.y - 46}px)` }}>
         <CharacterSprite look={token.look} classId={token.classId} pose="idle" />

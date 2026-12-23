@@ -5,6 +5,7 @@ import type { CompanyState } from '../engine/company';
 import { featureUnlock, isUnlocked, mergeNudge, nextLocked, opensAtLabel, previewOnly, type FeatureId, type FeatureWhere } from '../engine/unlocks';
 import { Drawer, Sheet, Stamp } from './paper';
 import './unlocks.css';
+import { useCues } from './juice/sfx'; // v1 juice R-008
 
 /** One quiet line for the next department still closed among `ids`, or nothing when they are all open. */
 export function LockedChip({ company, ids, className = '' }: { company: CompanyState; ids: readonly FeatureId[]; className?: string }) {
@@ -39,12 +40,18 @@ export function Preview({ company, id, children }: { company: CompanyState; id: 
  * The "New department opened" memo: every department that opened since the last one, each with its one line on why it
  * matters now and a "Show me" that takes the player there. Closing it (or any "Show me") files them all as read.
  */
+/** v1 juice R-008 (PRIYA-13): the unlock memo's Approved stamp lands with a stamp sound. */
+function UnlockStampCue({ ids }: { ids: readonly FeatureId[] }) {
+  useCues(ids.length ? ids.join(',') : null, [[0, 'paper_rustle'], [180, 'stamp']]);
+  return null;
+}
 export function UnlockCard({ company, ids, onDone, onShow }: { company: CompanyState; ids: readonly FeatureId[]; onDone: () => void; onShow: (where: FeatureWhere, id: FeatureId) => void }) {
   const one = ids.length === 1;
   const title = one ? 'New department opened' : `${ids.length} new departments opened`;
   return <Drawer open={ids.length > 0} onClose={onDone} title={title}>
     <Sheet kind="memo" title={one ? featureUnlock(ids[0]!).name : 'Now open'} meta={[['From', 'Facilities'], ['Re', one ? 'Your new department' : 'Your new departments']]}
-      stamp={<Stamp text="Approved" tone="approved" />} className="v8u-memo">
+      stamp={<span className="v8-stamp-slam"><Stamp text="Approved" tone="approved" /></span> /* v1 juice R-008 (PRIYA-13): the stamp slams */} className="v8u-memo">
+      <UnlockStampCue ids={ids} />
       <ul className="v8u-list">{ids.map(id => {
         const f = featureUnlock(id);
         const nudge = id === 'merging' ? mergeNudge(company) : null;

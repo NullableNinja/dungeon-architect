@@ -1,8 +1,17 @@
 /** Tiny original procedural sound effects (Web Audio); no asset files. Muted by the settings toggle. */
-type Sfx = 'tap' | 'hit' | 'crit' | 'ko' | 'heal' | 'miss' | 'coin' | 'level' | 'rankup' | 'win' | 'lose' | 'card';
+import { isPaperSfx, scheduleSfx, SFX_MIN_GAP_MS, type PaperSfxId, type SfxOptions } from '../audio/paperSfx'; // v1 juice: the paper cue pack
+type LegacySfx = 'tap' | 'hit' | 'crit' | 'ko' | 'heal' | 'miss' | 'coin' | 'level' | 'rankup' | 'win' | 'lose' | 'card';
+/** v1 juice (R-008 sound pass): the twelve original blips plus the eighteen paper cues (src/v04/audio/paperSfx.ts). */
+export type Sfx = LegacySfx | PaperSfxId;
 let ctx: AudioContext | null = null;
 let enabled = true;
 export const setSoundEnabled = (on: boolean) => { enabled = on; };
+/** v1 juice: whether the Sound setting is on (moments that only exist to make a sound skip their work when it is off). */
+export const soundEnabled = () => enabled;
+/** v1 juice: test hook. Every cue that passes the Sound setting and the repeat gap is reported here (no audio needed). */
+const heard = new Set<(sfx: Sfx, opts?: SfxOptions) => void>();
+export function onSfx(listener: (sfx: Sfx, opts?: SfxOptions) => void): () => void { heard.add(listener); return () => { heard.delete(listener); }; }
+const lastAt = new Map<string, number>();
 
 function audio(): AudioContext | null {
   if (!enabled || typeof window === 'undefined') return null;
@@ -30,9 +39,18 @@ function noise(a: AudioContext, length: number, volume: number, at = 0) {
   src.buffer = buffer; src.connect(filter).connect(gain).connect(a.destination); src.start(a.currentTime + at);
 }
 
-export function play(sfx: Sfx) {
+export function play(sfx: Sfx, opts?: SfxOptions) {
+  if (!enabled) return;
+  // v1 juice: paper cues keep the pack's recommended same-cue gap, so a 4x autopilot can't machine-gun them.
+  if (isPaperSfx(sfx)) {
+    const now = Date.now(), last = lastAt.get(sfx);
+    if (last !== undefined && now - last >= 0 && now - last < SFX_MIN_GAP_MS[sfx]) return;
+    lastAt.set(sfx, now);
+  }
+  heard.forEach(l => l(sfx, opts));
   const a = audio();
   if (!a) return;
+  if (isPaperSfx(sfx)) { try { scheduleSfx(a, a.destination, sfx, 0, opts); } catch { /* audio graph refused: stay silent */ } return; }
   switch (sfx) {
     case 'tap': tone(a, 660, 0, 0.05, 'triangle', 0.08); break;
     case 'card': tone(a, 520, 0, 0.08, 'triangle', 0.1); tone(a, 780, 0.06, 0.1, 'triangle', 0.1); break;

@@ -51,12 +51,12 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 ### W3 — Juice and feel (C4, C7)
 | Item | Source | Status |
 |---|---|---|
-| Grand Opening ceremony on every dungeon clear; sound pass (win/lose stingers, dice, landings, memos) | R-008 | building (juice team) |
-| Roll anticipation: hope pips, delayed reveal, Bullseye / So close | R-009 | building (juice team) |
-| Welcome aboard hire polaroid; merge moment; champion intro | R-014, R-028, R-027 | building (juice team) |
-| So close + one-line loss reason; "Your calls" credit on the statement; trap combo counter | R-015, R-041, R-035 | building (juice team) |
+| Grand Opening ceremony on every dungeon clear; sound pass (win/lose stingers, dice, landings, memos) | R-008 | built, in review (20261224-claude-v1-juice-001) |
+| Roll anticipation: hope pips, delayed reveal, Bullseye / So close | R-009 | built, in review (20261224-claude-v1-juice-001) |
+| Welcome aboard hire polaroid; merge moment; champion intro | R-014, R-028, R-027 | built, in review (20261224-claude-v1-juice-001) |
+| So close + one-line loss reason; "Your calls" credit on the statement; trap combo counter | R-015, R-041, R-035 | built, in review (20261224-claude-v1-juice-001) |
 | Shift report and "Since you left" headlines | R-026, R-047 | todo |
-| Local, private play counters (to measure the rest) | R-067 | building (juice team) |
+| Local, private play counters (to measure the rest) | R-067 | built, in review (20261224-claude-v1-juice-001) |
 
 ### W4 — Guidance and clarity (C6)
 | Item | Source | Status |

@@ -1,0 +1,148 @@
+/**
+ * v1 juice on the raid board: the die's tumble-then-settle (R-009), the Bullseye / So close chip (R-009), the trap
+ * combo counter (R-035) and the champion intro card (R-027). Presentation only: the seeded die, the rules and the
+ * autopilot are untouched. Each piece has a reduced-motion fallback and goes quiet with the Sound setting.
+ */
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import type { CompanyState } from '../../engine/company';
+import { CONTENT } from '../../engine/content';
+import { CONTENT05 } from '../../engine/content05';
+import { dungeonOf } from '../../engine/dungeon';
+import type { RaidState } from '../../engine/raid';
+import { HeroFace, MonsterSprite } from '../art05';
+import { useDrawerHold } from '../paper';
+import { play } from '../sound';
+import type { RaidJournal } from './journal';
+import { autoBeatMs, prefersReducedMotion, tumbleMs } from './motion';
+import './juice.css';
+
+const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+function DieFace({ value, tumbling }: { value: number; tumbling: boolean }) {
+  return <span className={`v5-die big ${tumbling ? 'tumble jc-tumbling' : 'jc-settle'}`} aria-hidden="true" data-face={value}>
+    {Array.from({ length: 9 }, (_, i) => <i key={i} className={PIPS[value]?.includes(i) ? 'on' : ''} />)}
+  </span>;
+}
+/** Another face than `face` (cosmetic flicker; the result is the seeded `value`). */
+const otherFace = (face: number) => 1 + ((face + Math.floor(Math.random() * 5)) % 6);
+
+/**
+ * R-009: the die flicks through faces for ~450 ms at 1× (scaled with speed), then lands on the seeded value with a
+ * thunk and settles; the number shows only once it has landed. Instant at 4× and under reduced motion.
+ */
+export function DiceTumble({ value, speed, instant }: { value: number; speed: number; instant?: boolean }) {
+  const ms = useRef(tumbleMs(speed, instant ?? prefersReducedMotion())).current;
+  const [face, setFace] = useState(() => (ms ? otherFace(value) : value));
+  const [settled, setSettled] = useState(ms === 0);
+  useEffect(() => {
+    if (!ms) { play('dice_land'); return; }
+    play('dice_shake');
+    const flick = window.setInterval(() => setFace(otherFace), 70);
+    const land = window.setTimeout(() => { window.clearInterval(flick); setFace(value); setSettled(true); play('dice_land'); }, ms);
+    return () => { window.clearInterval(flick); window.clearTimeout(land); };
+  }, [ms, value]);
+  return <div className="v5-dice-stage jc-dice" data-settled={settled} data-tumble-ms={ms}>
+    <DieFace value={settled ? value : face} tumbling={!settled} />
+    {settled ? <b className="v5-dice-result" aria-live="polite">{value}</b> : <span className="jc-sr">Rolling</span>}
+  </div>;
+}
+
+/**
+ * The log entry the token has finished walking to: a key counts as landed once the board was busy with it (die or
+ * hop) and is calm again. A brand-new entry seen on a still-calm frame does not count yet, so nothing pops early.
+ */
+export function useLandedKey(lastKey: string, ready: boolean): string {
+  const busy = useRef('');
+  const [landed, setLanded] = useState('');
+  useEffect(() => {
+    if (!ready) { busy.current = lastKey; return; }
+    if (busy.current === lastKey && landed !== lastKey) setLanded(lastKey);
+  }, [ready, lastKey, landed]);
+  return landed;
+}
+
+export type ShownCallout = { kind: 'bullseye' | 'close'; tile: number; text: string; key: string };
+/** R-009: the Bullseye! or So close chip for the landing just made, shown for about a second (scaled with speed). */
+export function useRollCallout(j: RaidJournal | null, landed: string, speed: number): ShownCallout | null {
+  const [shown, setShown] = useState<ShownCallout | null>(null);
+  const done = useRef('');
+  useEffect(() => {
+    const call = j?.callout;
+    if (!call || call.key !== landed || done.current === landed) return;
+    done.current = landed;
+    setShown({ ...call });
+    play(call.kind === 'bullseye' ? 'foil_flash' : 'paper_rustle', call.kind === 'bullseye' ? { rarity: 'rare', volume: 0.8 } : { volume: 0.5 });
+  }, [j, landed]);
+  useEffect(() => {
+    if (!shown) return;
+    const t = window.setTimeout(() => setShown(null), Math.max(900, Math.round(1400 / Math.max(1, speed))));
+    return () => window.clearTimeout(t);
+  }, [shown, speed]);
+  return shown;
+}
+
+/** R-035: "Combo ×3" on consecutive trap landings, a rising tick per step, a soft fizzle when it breaks. Display only. */
+export function TrapCombo({ j, landed }: { j: RaidJournal | null; landed: string }) {
+  const [shown, setShown] = useState<{ combo: number; broke: boolean; key: string }>({ combo: 0, broke: false, key: '' });
+  useEffect(() => {
+    if (!j || j.comboKey !== landed || shown.key === landed) return;
+    setShown({ combo: j.combo, broke: j.comboBroke, key: landed });
+    if (j.combo >= 2) play('xp_tick', { pitch: Math.min(12, (j.combo - 2) * 2) });
+    else if (j.comboBroke) play('paper_rustle', { volume: 0.4, pitch: -6 });
+  }, [j, landed, shown.key]);
+  useEffect(() => {
+    if (!shown.broke) return;
+    const t = window.setTimeout(() => setShown(s => ({ ...s, broke: false })), 900);
+    return () => window.clearTimeout(t);
+  }, [shown.broke, shown.key]);
+  if (shown.combo < 2 && !shown.broke) return null;
+  const n = shown.combo;
+  return <div className={`jc-combo ${shown.broke ? 'broke' : ''}`} key={shown.key} data-combo={n} role="status"
+    aria-label={shown.broke ? 'Trap combo over' : `Trap combo times ${n}`} style={{ '--combo': Math.min(n, 6) } as CSSProperties}>
+    {shown.broke ? <span>Combo over</span> : <><small>Combo</small><b>×{n}</b></>}
+  </div>;
+}
+
+const seenChampions = new Set<string>();
+/** Whether raid `seed` still owes its champion intro (once per raid in this tab). */
+export const championIntroDue = (r: RaidState) => !!r.info.champion && r.turn === 0 && !seenChampions.has(r.seed);
+/**
+ * R-027 (DANA-06, PRIYA-11): a champion arrives with build-up. Your Heart's boss on the left, the champion on the right,
+ * a VS stamp and the party's opening line. It holds the raid like a drawer, so autopilot waits; under Auto-continue it
+ * files itself after a short beat, and it offers to herd this one by hand (never forced).
+ */
+export function ChampionIntro({ company, r, auto, speed, onDone, onHand }: { company: CompanyState; r: RaidState; auto: boolean; speed: number; onDone: () => void; onHand?: () => void }) {
+  useDrawerHold(true);
+  const reduced = useRef(prefersReducedMotion()).current;
+  const close = useRef(onDone); close.current = onDone;
+  const finish = () => { seenChampions.add(r.seed); close.current(); };
+  useEffect(() => { play('alarm_bell', { volume: 0.7 }); const t = window.setTimeout(() => play('stamp'), reduced ? 0 : 520); return () => window.clearTimeout(t); }, [reduced]);
+  useEffect(() => {
+    if (!auto) return;
+    const t = window.setTimeout(finish, autoBeatMs(speed));
+    return () => window.clearTimeout(t);
+  }, [auto, speed]); // eslint-disable-line react-hooks/exhaustive-deps
+  const d = dungeonOf(company, r.dungeon);
+  const bossUid = d.bosses.final[0], boss = bossUid ? company.monsters.find(m => m.uid === bossUid) : undefined;
+  const lead = [...r.heroes].sort((a, b) => b.level - a.level)[0]!;
+  const cls = CONTENT.adventurers.classes.find(c => c.id === lead.classId)?.name ?? lead.classId;
+  return <div className={`v5-overlay jc-champ ${reduced ? 'jc-still' : ''}`} role="dialog" aria-modal="true" aria-label={`Champion raid: ${r.info.name}`} data-champion-intro>
+    <div className="jc-champ-card">
+      <small className="jc-kicker">Management escalation</small>
+      <h2 className="jc-champ-title">Champion incoming</h2>
+      <div className="jc-vs-row">
+        <figure className="jc-polaroid jc-from-left">{boss ? <MonsterSprite look={boss.look} type={boss.type} pose="action" /> : <span className="jc-empty-desk">Empty desk</span>}
+          <figcaption>{boss ? (boss.name ?? 'Your boss') : 'Nobody at the Heart'}<small>{CONTENT05.board.bosses.final}</small></figcaption></figure>
+        <span className="jc-vs" aria-hidden="true">VS</span>
+        <figure className="jc-polaroid jc-from-right"><HeroFace raid={r} hero={lead} pose="action" />
+          <figcaption>{lead.name}<small>Lv {lead.level} {cls}</small></figcaption></figure>
+      </div>
+      <p className="jc-champ-party"><b>{r.info.name}</b> · {r.heroes.length} hero{r.heroes.length === 1 ? '' : 'es'}</p>
+      <blockquote className="jc-champ-quote">“{lead.line || r.info.intro}”</blockquote>
+      {auto && <p className="v5-autonext">Auto-continue opens the doors in a moment.</p>}
+      <div className="jc-actions">
+        {auto && onHand && <button type="button" className="v4-secondary" onClick={() => { onHand(); finish(); }}>Herd this one by hand</button>}
+        <button type="button" className="v4-primary" onClick={finish} data-champion-go>{auto ? 'Keep autopilot' : 'Bring it on'}</button>
+      </div>
+    </div>
+  </div>;
+}

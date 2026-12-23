@@ -27,6 +27,7 @@ import { roomName } from '../engine/content07'; // v0.8 WP-10
 import { autoContinuePrep, relocateSource, relocateTeam } from '../engine/staffing'; // v0.8 WP-09/WP-10
 import { LootCeremony } from './LootCeremony'; // art wire: loot ceremony fx
 import { directorLine } from '../engine/text07'; // art wire: directors.json lines
+import { GrandOpening, SoClose, StatementStinger, YourCalls } from './juice/StatementJuice'; // v1 juice (docs/43 W3)
 
 
 const GATE_NAME: Record<BossGate, string> = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart (final boss)' };
@@ -124,9 +125,11 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
     <Sheet kind="statement" title="Quarterly Statement" meta={[['Account', name(d)], ['Re', o.partyName]]}
       stamp={<Stamp text={o.won ? 'Approved' : o.abandoned ? 'Void' : 'Written off'} tone={o.won ? 'approved' : 'void'} />}>
       <p className="v6-outcome-headline">{o.won ? 'Raid repelled.' : o.abandoned ? 'Raid abandoned.' : 'The heroes got away with it.'}</p>
+      {/* v1 juice R-015 */}<SoClose company={company} o={o} />
       <blockquote>“{o.line}”</blockquote>
       <LootCeremony won={o.won} abandoned={!!o.abandoned} gold={o.gold} souls={o.souls ?? 0} items={o.items.length} stolen={!!o.stolenGold || !!o.stolenItem} />
       <Ledger rows={rows} />
+      {/* v1 juice R-041, R-035 */}<YourCalls company={company} o={o} />
       {o.director && isUnlocked(company, 'directors') && (() => { const line = directorLine(o.director.id, o.director.joined ? 'join' : 'tenure', `${o.dungeon}:${o.raidNo ?? ''}`); return line ? <blockquote className="v8-director-line">{directorName(o.director.id)}: “{line}”</blockquote> : null; })()}
       {/* v0.8 recruiting D2 */}{o.exitVoucher ? <p className="v8-exit-interview" data-exit-voucher={o.exitVoucher}><b>Exit Interview:</b> one of the heroes wants a job. Voucher for a free hire ({o.exitVoucher}/{EXIT_INTERVIEW.cap}). <small>Use it on the Hire tab.</small></p> : null}
       {o.items.length > 0 && <div className="v5-loot-pour" aria-label="Gear acquired">{o.items.map((it, i) => <span key={i} style={{ animationDelay: `${i * 110}ms` }}><GearIcon defId={it.defId} rarity={it.rarity} /></span>)}</div>}
@@ -136,6 +139,7 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
     {!o.won && !o.abandoned && <StaffCameo roles={['security']} staffKey="stations" fallbackLine="In my defence, they had a very convincing clipboard." className="compact" />}
     {/* v0.8 WP-08 */}{!o.won && <GetStronger company={company} act={act} n={o.dungeon} />}
     <Coach company={company} act={act} />
+    {/* v1 juice R-008: the stingers, and the Grand Opening on a clear */}<StatementStinger company={company} o={o} /><GrandOpening company={company} o={o} autopilot={autopilot} />
     <div className="v5-outcome-actions">
       <button type="button" className="v4-secondary" onClick={() => act(dismissOutcome, 'tap')}>Back to the dungeon</button>
       {nextStaffed
