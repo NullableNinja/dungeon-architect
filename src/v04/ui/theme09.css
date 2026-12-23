@@ -713,3 +713,14 @@ h4 { text-shadow: none; }
 .v5-levelups { top: 92px; }
 /* Raid: the board frame grows to hold the board, so the board never covers the party's quote below it. */
 .v6-raid-mode .v5-board-wrap { min-height: min-content; }
+
+/* ---------- v0.9.1 polish ---------- */
+/* Tap targets of at least 44 px; negative margins keep the visual rhythm where the old box was smaller. */
+.v6-home-nav .v4-secondary { min-height: 44px; margin-block: -2px; }
+.v4-header .v6-rank-button { min-height: 44px; margin-block: -5px; }
+.v7-node .v7-btn { min-height: 44px; margin-top: 2px; margin-bottom: -2px; }
+/* Clear-out sale: "Sell 2 · [gold] 29" on one line (the grid button stacked the label, icon and amount in the brush font). */
+.g6-clear-actions .g6-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.g6-clear-actions .g6-btn.primary { white-space: nowrap; font-size: 1.05rem; }
+.g6-clear-actions .g6-btn .v4-ui-icon { flex: none; }
+@media (max-width: 380px) { .g6-clear-actions .g6-btn.primary { font-size: .98rem; padding-inline: 8px; } }

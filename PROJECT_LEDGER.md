@@ -2139,3 +2139,17 @@ Each commit must include at least one new change marker. Include date/time with 
 - PR #37 (batch 4) merged as 00c400bae after both validators, the ledger guard, npm test, build and the 390×844 roster-look and Briefing checks; queue item 4 marked MERGED and item 5 (batch 5: redo the Postal and Kitchen boards and tiles) opened. Item 8 (share card) stays GO.
 - Evidence: Docs only. [Work log](worklogs/claude/20261224-claude-chatgpt-queue-010.md).
 - Next: ChatGPT delivers batch 5.
+
+<!-- change: 20261224-claude-v091-001 -->
+### 20261224-claude-v091-001 — v0.9.1 polish: Remodel confirm, raid header, tap targets, Clear-out button, away sheet pauses play
+- Date: 2026-12-23 (America/Chicago); actor: Claude (engineer sub-agent); task: v0.9.1 from the v0.9.0 review minors; base claude/focused-ptolemy-0g8hln cd49e44.
+- Fixes:
+  - Remodel: "Remodel approved" only when the live floor plan changed; a failed commit keeps the draft and says nothing was applied.
+  - Raid header reads "Raid 2 · D3" (full text in aria-label/title), unclipped at 390 and 360 beside the Red Tape count.
+  - 44 px tap targets: Home floor picker, header rank button, Strategy Board Approve.
+  - Clear-out sale "Sell N · gold" on one line.
+  - The "While you were away" sheet counts as a drawer (`useDrawerHold`): battles, Auto-continue and memos wait under it.
+  - Remodel review notes when the supervisor bonus is already at the +16% cap.
+- Version 0.9.1; dev dependency jsdom 31.3.0 for interactive UI tests.
+- Evidence: tsc clean; vitest 1268 passed / 17 skipped (new tests/v091-polish.test.tsx 7); build OK; phone smoke 40/40. [Work log](worklogs/claude/20261224-claude-v091-001.md).
+- Next: push and publish v0.9.1 when Tommy's release call says so.
