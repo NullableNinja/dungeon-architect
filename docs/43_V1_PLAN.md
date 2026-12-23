@@ -87,6 +87,8 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Line pools so flavour never repeats within a session (traps, Security, courier, win quotes, hero lines) | R-020, R-089, DANA-05 | todo (ChatGPT queue) |
 | Narration strip shows the punchline (3 lines, flavour first) | R-013, DANA-04 | todo |
 | Store blurb and screenshot storyboard for v1.0 | DANA pitch | todo |
+| Narrative pass over W4 placeholder copy (Handbook pages, glossary, tour lines, premise, invites) | W4 report | todo (narrative owner) |
+| Tips & memos archive; New departments tray; "Staff it" on threat rows | R-057, W4 report | todo |
 
 ### W8 — Platform (C10, C11, C2)
 | Item | Source | Status |
