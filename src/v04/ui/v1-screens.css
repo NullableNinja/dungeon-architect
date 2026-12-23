@@ -1,0 +1,257 @@
+/*
+ * v1.0 W6 "One coherent look" (docs/43, C8; audit in docs/45_SCREEN_AUDIT.md). The screens that took the scrapbook theme
+ * only through its tokens, redesigned in its own language: hand-lettered titles on paper, stats as ledger lines, the
+ * theme's buttons, seals and stamps for state, and no dark slabs. Layout and treatment only: every control, label and
+ * behaviour is unchanged. Loaded last (src/main.tsx), on the v0.9 tokens (theme09.css) and the --art-* variables that
+ * <ThemeArtVars/> publishes; every art use keeps a CSS fallback. Text on paper uses ink, ink-2, tomato-ink, teal-dk,
+ * mustard-ink or plum-dk (all at least 4.5:1 on the page and card colours).
+ */
+:root {
+  --v1-tape: var(--art-tape-masking, linear-gradient(rgb(233 221 190 / .9), rgb(222 206 168 / .9)));
+  --v1-lined: var(--art-paper-lined, repeating-linear-gradient(transparent 0 25px, var(--v9-rule) 25px 26px)) 0 0 / 512px 512px repeat, var(--v9-page);
+  --v1-kraft: var(--art-paper-kraft, none) 0 0 / 512px 512px repeat, var(--v9-kraft);
+  --v1-seal-on: var(--art-seal-horn-ember, radial-gradient(circle at 38% 32%, var(--v9-wax-hi), var(--v9-wax) 55%, var(--v9-wax-dk)));
+  --v1-seal-off: var(--art-seal-blank-plum, radial-gradient(circle at 38% 32%, #b48bc8, var(--v9-plum) 55%, var(--v9-plum-dk)));
+}
+.v1-kicker { display: block; font: 900 .8rem/1.1 var(--v9-body); letter-spacing: .16em; text-transform: uppercase; color: var(--v9-tomato-ink); }
+
+/* Sheet meta lines wrap (v08.css meant it; v06.css loads later and clipped "Deepest dungeon cleared: 1.." to an ellipsis). */
+.v6-sheet-meta dd { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.v6-sheet-meta dt { font-size: .72rem; color: var(--v9-tomato-ink); }
+/* letters and work orders read as typed ledger lines: one per row, a dotted rule under each */
+.v6-sheet:is([data-kind='letter'], [data-kind='order'], [data-kind='report']) .v6-sheet-meta { grid-template-columns: minmax(0, 1fr); gap: 0; font-size: .9rem; }
+.v6-sheet:is([data-kind='letter'], [data-kind='order'], [data-kind='report']) .v6-sheet-meta div { align-items: baseline; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 2px dotted rgb(35 48 75 / .22); }
+.v6-sheet:is([data-kind='letter'], [data-kind='order'], [data-kind='report']) .v6-sheet-meta dd { text-align: right; font-family: var(--v9-hand); font-size: 1.1rem; line-height: 1.15; color: var(--v9-ink); }
+:is(.v7-audit, .v6-sheet[data-kind='letter']) .v6-sheet-body > blockquote { margin: 0; padding: 10px 12px; font-family: var(--v9-hand); font-size: 1.12rem; line-height: 1.3; color: var(--v9-ink); background: var(--v9-note);
+  box-shadow: 0 1px 0 rgb(0 0 0 / .06), 0 6px 10px -5px rgb(120 90 10 / .4); rotate: -.6deg; }
+:is(.v7-audit, .v6-sheet[data-kind='letter']) .v6-sheet-body > blockquote small { display: block; margin-top: 4px; font-family: var(--v9-body); font-size: .8rem; color: var(--v9-ink-2); }
+
+/* The theme's buttons with a second line (Directors, Item Audit): body-font label, small line under it. */
+.g6-btn.v1-act { min-width: 132px; min-height: 52px; padding: 8px 14px; font-family: var(--v9-body); font-size: .98rem; font-weight: 900; letter-spacing: .02em; text-transform: none; }
+.g6-btn.primary.v1-act { font-family: var(--v9-brush); font-weight: 400; font-size: 1.25rem; color: #fff; }
+.g6-btn.v1-act small { display: block; font-family: var(--v9-body); font-size: .76rem; font-weight: 700; letter-spacing: 0; color: var(--v9-ink-2); }
+.g6-btn.primary.v1-act small { color: #fff4e6; }
+.g6-btn.v1-act:disabled small { color: #5d574c; }
+.v7-chair .g6-btn.v1-act { min-width: 72px; min-height: 44px; padding: 6px 12px; font-size: .92rem; }
+summary.g6-btn.v1-act { list-style: none; display: grid; width: max-content; }
+summary.g6-btn.v1-act::-webkit-details-marker { display: none; }
+
+/* =====================================================================================================================
+   1. The promotion ceremony: a letter from the Board, pinned to the desk
+   ================================================================================================================== */
+.v4-ceremony.v1-ceremony { place-content: safe center; place-items: center; overflow-y: auto; padding: 22px 14px calc(22px + env(safe-area-inset-bottom));
+  background: radial-gradient(ellipse 80% 35% at 50% 100%, rgb(255 120 30 / .42), transparent 70%), var(--art-basalt-desk, none) center / 512px 512px repeat, var(--v9-basalt-dk); color: var(--v9-ink); }
+.v1-letter { position: relative; display: grid; justify-items: center; gap: 10px; width: min(100%, 380px); padding: 28px 18px 18px; text-align: center; color: var(--v9-ink);
+  background: var(--v1-lined); border-radius: var(--v9-r-sm); box-shadow: var(--v9-lift-3), var(--v9-desk-lift); animation: v1-rise 520ms cubic-bezier(.2, .9, .3, 1.1) 80ms both; }
+.v1-letter::before { content: ''; position: absolute; top: -9px; left: 50%; width: 132px; height: 20px; margin-left: -66px; rotate: -2deg;
+  background: var(--art-tape-ember, repeating-linear-gradient(45deg, #e2552b 0 6px, #cf4320 6px 12px)) center / contain no-repeat; }
+.v1-ceremony .v1-kicker { font-size: .84rem; letter-spacing: .2em; color: var(--v9-tomato-ink); }
+.v1-ceremony-seal { position: relative; display: grid; place-items: center; width: 200px; height: 138px; }
+.v1-ceremony-seal::before { content: ''; grid-area: 1 / 1; width: 136px; height: 136px; background: var(--art-seal-blank-ember, radial-gradient(circle at 38% 32%, var(--v9-wax-hi), var(--v9-wax) 55%, var(--v9-wax-dk))) center / contain no-repeat;
+  filter: drop-shadow(0 3px 3px rgb(60 20 0 / .35)); animation: v1-seal 420ms cubic-bezier(.3, 1.5, .5, 1) 360ms both; }
+.v1-ceremony-seal .v4-rank-badge { grid-area: 1 / 1; z-index: 1; width: 92px; height: 92px; font-size: 2.4rem; animation: v4-badge .9s cubic-bezier(.2, 1.5, .4, 1) 420ms both; }
+.v1-ceremony-seal .v6-stamp { position: absolute; z-index: 2; right: -14px; bottom: -2px; rotate: -12deg; animation: v1-stamp 300ms cubic-bezier(.3, 1.6, .5, 1) 900ms both; }
+.v1-ceremony-seal .v6-stamp.v8-stamp-art { width: 112px; height: 56px; }
+.v1-ceremony-fx { position: absolute; z-index: 0; left: 50%; top: 50%; width: 260px; margin: -130px 0 0 -130px; pointer-events: none; }
+.v1-ceremony h2 { margin: 2px 0 0; font-family: var(--v9-brush); font-weight: 400; font-size: 2.5rem; line-height: 1; color: var(--v9-ink); text-shadow: none;
+  animation: v1-letter-in 700ms ease-out 700ms both; }
+.v1-ceremony .v1-ceremony-speech { max-width: 30ch; margin: 0; font-family: var(--v9-hand); font-size: 1.22rem; line-height: 1.3; color: var(--v9-ink); }
+.v1-ceremony .v4-unlock { width: 100%; margin: 2px 0; padding: 10px 12px; border-radius: 0; text-align: left; font: 400 1.14rem/1.25 var(--v9-hand); color: var(--v9-ink); background: var(--v9-note);
+  box-shadow: 0 1px 0 rgb(0 0 0 / .08), 0 6px 10px -4px rgb(120 90 10 / .4); rotate: -.8deg; }
+.v1-ceremony .v4-unlock:nth-of-type(2n) { rotate: .7deg; }
+.v1-ceremony .v5-applause { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; padding-top: 10px; border-top: 2px dotted rgb(35 48 75 / .25); }
+.v1-ceremony .v5-applause .v5-staffcam { min-width: 0; padding: 6px 8px; background: var(--v9-card); border-radius: var(--v9-r-xs); box-shadow: var(--v9-lift-1); text-align: left; }
+.v1-ceremony .v5-staff-copy small { font-family: var(--v9-body); font-size: .72rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--v9-tomato-ink); }
+.v1-ceremony .v5-staff-copy q { font-family: var(--v9-hand); font-size: 1rem; line-height: 1.2; color: var(--v9-ink); }
+.v1-ceremony .v4-primary { width: 100%; margin-top: 4px; }
+@keyframes v1-rise { 0% { opacity: 0; transform: translateY(60px) scale(.94) rotate(-2deg); } 100% { opacity: 1; transform: none; } }
+@keyframes v1-seal { 0% { opacity: 0; transform: scale(2.2) rotate(-20deg); } 100% { opacity: 1; transform: none; } }
+@keyframes v1-stamp { 0% { opacity: 0; transform: scale(1.8) rotate(-8deg); } 70% { opacity: 1; transform: scale(.94); } 100% { opacity: 1; transform: none; } }
+@keyframes v1-letter-in { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0); } }
+
+/* =====================================================================================================================
+   2. Reward moments (contracts, mergers, chests, claims, collections): the paper card on the desk
+   ================================================================================================================== */
+.rw-reveal { background: radial-gradient(ellipse 80% 35% at 50% 100%, rgb(255 120 30 / .4), transparent 70%), rgb(36 28 26 / .94); color: var(--v9-ink); }
+.rw-sheet { padding: 26px 16px 16px; color: var(--v9-ink); background: var(--v1-lined); border-radius: var(--v9-r-sm); box-shadow: var(--v9-lift-3), var(--v9-desk-lift); }
+.rw-sheet::before { content: ''; position: absolute; top: -9px; left: 50%; width: 128px; height: 20px; margin-left: -64px; rotate: 2deg; z-index: 6;
+  background: var(--art-tape-mustard, repeating-linear-gradient(45deg, #f0c24c 0 6px, #e1ad2c 6px 12px)) center / contain no-repeat; }
+.rw-reveal[data-kind='contract'] .rw-sheet::before { background-image: var(--art-tape-ember, repeating-linear-gradient(45deg, #e2552b 0 6px, #cf4320 6px 12px)); }
+.rw-reveal[data-kind='merger'] .rw-sheet::before { background-image: var(--art-tape-plum, repeating-linear-gradient(45deg, #9a62b7 0 6px, #7b4799 6px 12px)); }
+.rw-kicker { font-size: .8rem; font-weight: 900; letter-spacing: .16em; color: var(--v9-tomato-ink); text-shadow: none; }
+.rw-title { font-family: var(--v9-brush); font-size: 2.1rem; line-height: 1.02; letter-spacing: .3px; text-transform: none; color: var(--v9-ink); text-shadow: none; }
+.rw-sub { font-size: .94rem; color: var(--v9-ink-2); }
+.rw-hint { font-size: .76rem; font-weight: 800; color: var(--v9-ink-2); }
+.rw-actions { width: 100%; }
+/* the rarity ribbon is a printed paper banner; the name is a rubber stamp in the rarity's ink */
+.rw-rarity-ribbon { color: var(--v9-ink); font-size: .8rem; box-shadow: none; }
+.rw-reveal:is([data-rarity='mythic'], [data-rarity='epic'], [data-rarity='rare']) .rw-rarity-ribbon { color: #fff; }
+.rw-name { font-family: var(--v9-brush); font-size: 2.2rem; text-transform: none; }
+.rw-stamp-ink { color: var(--v9-ink); text-shadow: none; padding: 2px 14px; border: 3px double var(--rc); border-radius: 4px; background: rgb(255 250 240 / .7); mix-blend-mode: multiply; }
+.rw-post { margin-top: 2px; padding: 6px 4px; color: var(--v9-ink); background: none; box-shadow: none; border-bottom: 2px dotted rgb(35 48 75 / .3); font-size: .94rem; font-weight: 800; }
+.rw-statline { color: var(--v9-ink); }
+.rw-standee::after { background: radial-gradient(closest-side, rgb(60 40 20 / .45), transparent); }
+.rw-standee-base { box-shadow: 0 2px 0 rgb(60 40 20 / .35); }
+.rw-stars i { color: var(--v9-mustard); text-shadow: 0 2px 0 var(--v9-mustard-dk); }
+.rw-reveal[data-kind='contract'] .rw-envelope { background: var(--v9-manila); box-shadow: 0 4px 0 var(--v9-manila-edge), var(--v9-lift-3); }
+.rw-seal i { background: var(--v1-seal-on) center / contain no-repeat; box-shadow: none; }
+.rw-reveal[data-rarity='mythic'] .rw-seal i { box-shadow: none; }
+/* the collected amounts: lines of the company ledger, not a dark receipt */
+.rw-tally { padding: 6px 4px 4px; background: none; box-shadow: none; clip-path: none; color: var(--v9-ink); }
+.rw-tally li { padding: 6px 2px; border-bottom: 2px dotted rgb(35 48 75 / .28); font-size: .95rem; }
+.rw-tally li span { color: var(--v9-ink-2); font-size: .8rem; }
+.rw-tally-num { font-family: var(--v9-hand); font-weight: 400; font-size: 1.45rem; color: var(--v9-teal-dk); }
+/* a claim's or a collection's verdict is a rubber stamp (CASE CLOSED, FILED, COLLECTED...) */
+.rw-stamp { color: var(--v9-teal-dk); border: 3px double currentColor; border-radius: 4px; font-family: var(--v9-body); font-weight: 900; font-size: 1.3rem; letter-spacing: .12em;
+  background: rgb(255 250 240 / .6); mix-blend-mode: multiply; opacity: 1; }
+/* chest items: die-cut cream stickers in a rarity ring, dealt face down as manila cards; one item stays card-sized */
+.rw-cards { grid-template-columns: repeat(auto-fit, minmax(96px, 118px)); justify-content: center; }
+.rw-card { height: 140px; }
+.rw-card-face { border: 3px solid var(--rc); border-radius: var(--v9-r); background: var(--v9-card); color: var(--v9-ink); box-shadow: var(--v9-lift); }
+.rw-card-back { border-color: var(--v9-manila-edge); border-radius: var(--v9-r); background: repeating-linear-gradient(45deg, var(--v9-manila) 0 6px, #e5c88d 6px 12px); box-shadow: var(--v9-lift); }
+.rw-card-back span { background: var(--v1-seal-on) center / contain no-repeat; color: transparent; box-shadow: none; width: 48px; height: 48px; }
+.rw-card-face b { font-family: var(--v9-hand); font-weight: 400; font-size: 1.02rem; line-height: 1.05; text-transform: none; color: var(--v9-ink); }
+.rw-card-rarity { font-size: .72rem; color: var(--v9-ink-2); }
+.rw-card:is([data-rarity='legendary'], [data-rarity='mythic'], [data-rarity='absurd']) .rw-card-face {
+  background: linear-gradient(120deg, transparent 35%, rgb(255 244 200 / .8) 48%, transparent 60%), var(--v9-card); }
+.rw-art { padding-top: 6px; }
+
+/* =====================================================================================================================
+   3. Board of Directors: the boardroom seating chart and each Lord's personnel card
+   ================================================================================================================== */
+.v7-directors > .v4-section-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin: 0; font-size: 1.15rem; color: var(--v9-ink-2); background: none; }
+.v7-directors > .v4-section-title small { font-family: var(--v9-hand); font-size: 1.15rem; color: var(--v9-ink); }
+.v1-seats { display: flex; justify-content: center; gap: 6px; padding: 10px 8px 12px; background: var(--v1-kraft); border-radius: var(--v9-r-sm); box-shadow: inset 0 0 0 2px rgb(255 255 255 / .18), var(--v9-lift-1); }
+.v1-seats i { width: 40px; height: 40px; background: var(--v1-seal-on) center / contain no-repeat; filter: drop-shadow(0 2px 1px rgb(60 20 0 / .35)); }
+.v1-seats i:not([data-on]) { background: none; border: 2px dashed rgb(255 250 240 / .75); border-radius: 50%; filter: none; }
+.v7-directors .v7-intro { font-size: .9rem; line-height: 1.4; color: var(--v9-ink-2); }
+.v7-dir-card { gap: 10px; padding: 14px 14px 12px; }
+.v7-dir-head { align-items: flex-start; gap: 12px; }
+/* the portrait is a polaroid taped to the card */
+.v7-dir-card .v7-portrait { position: relative; width: 76px; padding: 5px 5px 14px; background: #fff; box-shadow: var(--v9-lift); rotate: -2.5deg; }
+.v7-dir-card .v7-portrait::after { content: ''; position: absolute; top: -8px; left: 50%; width: 52px; height: 14px; margin-left: -26px; rotate: 4deg; background: var(--v1-tape) center / contain no-repeat; }
+.v7-dir-card[data-locked='true'] .v7-portrait { rotate: 2deg; }
+.v7-dir-head h3 { font-family: var(--v9-brush); font-weight: 400; font-size: 1.45rem; line-height: 1.05; color: var(--v9-ink); }
+.v7-dir-head small { font-size: .86rem; color: var(--v9-ink-2); }
+.v7-dir-tags { gap: 6px 8px; margin-top: 6px; }
+.v7-dir-card .v7-tag { padding: 3px 8px; font-size: .74rem; font-weight: 900; letter-spacing: .06em; color: var(--v9-ink-2); background: var(--v9-tab); box-shadow: none; border-radius: var(--v9-r-xs); clip-path: none; }
+/* where a Lord sits is a rubber stamp: teal when seated, ember when not */
+.v7-dir-card .v7-tag:last-child { color: var(--v9-tomato-ink); background: rgb(255 250 240 / .6); box-shadow: inset 0 0 0 2px currentColor; rotate: -3deg; mix-blend-mode: multiply; }
+.v7-dir-card .v7-tag.hot { color: var(--v9-teal-dk); }
+/* stats as a ledger line: four columns, dotted rule under, hand-written figures */
+.v7-dir-card .v7-stats { gap: 0; padding: 2px 0 4px; border-block: 2px dotted rgb(35 48 75 / .28); }
+.v7-dir-card .v7-stats div { padding: 4px 2px; background: none; box-shadow: none; border-radius: 0; }
+.v7-dir-card .v7-stats div + div { border-left: 1px solid rgb(35 48 75 / .12); }
+.v7-dir-card .v7-stats dt { font-size: .72rem; font-weight: 900; letter-spacing: .1em; color: var(--v9-ink-2); }
+.v7-dir-card .v7-stats dd { font-family: var(--v9-hand); font-size: 1.35rem; color: var(--v9-ink); }
+.v7-dir-card > .v7-intro { font-family: var(--v9-hand); font-size: 1.08rem; line-height: 1.3; color: var(--v9-ink); }
+.v7-dir-card .v7-perk { position: relative; padding-left: 12px; font-size: .9rem; line-height: 1.4; color: var(--v9-ink); }
+.v7-dir-card .v7-perk::before { content: ''; position: absolute; left: 0; top: .2em; bottom: .2em; width: 4px; border-radius: 2px; background: var(--v9-tomato); }
+.v7-dir-card .v7-perk + .v7-perk::before { background: var(--v9-plum); }
+.v7-dir-card .v7-perk b { color: var(--v9-tomato-ink); }
+.v7-dir-card .v7-perk + .v7-perk b { color: var(--v9-plum-dk); }
+.v7-dir-card .v7-perk em { color: var(--v9-ink-2); }
+.v7-dir-card .v7-row { gap: 10px; padding-top: 2px; }
+/* a vacant seat: a manila folder with the Lord's silhouette and an empty-chair note */
+.v7-dir-card[data-locked='true'] { --pm-face: var(--v9-manila); --pm-e: var(--v9-manila-edge); --pm-lip: inset 0 0 0 0 transparent; }
+.v7-dir-card[data-locked='true'] .v7-dir-head h3 { color: var(--v9-ink-2); }
+.v7-dir-card[data-locked='true'] .v7-dir-head small, .v7-dir-card[data-locked='true'] .v7-perk { color: var(--v9-ink); }
+.v7-dir-card[data-locked='true'] .v7-portrait { background: #f6ecd6; }
+.v7-picker .v7-pick b { color: var(--v9-ink); }
+.v7-picker .v7-pick small { font-size: .8rem; color: var(--v9-ink-2); }
+
+/* the Director's Chair on a dungeon's page: the name hand-lettered (it wrapped to four capital lines), the button on its
+   own line under it, and the picker opening to the right of the chair instead of off the left edge of the phone */
+.v7-home-row .v7-chair { flex-wrap: wrap; gap: 4px 8px; padding: 6px 8px 8px; }
+.v7-home-row .v7-chair-copy { flex: 1 1 0; }
+.v7-home-row .v7-chair-copy small { font-size: .76rem; color: var(--v9-ink-2); }
+.v7-home-row .v7-chair-copy b { font-family: var(--v9-brush); font-size: 1.12rem; line-height: 1.05; text-transform: none; letter-spacing: .2px; color: var(--v9-ink); overflow-wrap: anywhere; }
+.v7-home-row .v7-chair .g6-btn.v1-act { flex: 1 0 100%; min-height: 44px; }
+.v7-home-row .v7-picker { left: 0; right: auto; width: min(320px, calc(100vw - 36px)); }
+
+/* =====================================================================================================================
+   4. Item Audit: the work order, the crew's clipboard and the floor in hand lettering
+   ================================================================================================================== */
+.v7-audit { gap: 12px; }
+.v7-audit .v7-note { font-size: .9rem; line-height: 1.4; color: var(--v9-ink-2); }
+.v7-audit .v7-warn { font-size: .9rem; color: var(--v9-tomato-ink); }
+.v7-audit .v7-floor { margin: 4px 0 0; font-family: var(--v9-brush); font-size: 2.6rem; color: var(--v9-ink); text-shadow: none; }
+.v7-audit .v7-floor small { margin-bottom: 4px; font-family: var(--v9-body); font-size: .76rem; font-weight: 900; color: var(--v9-tomato-ink); }
+.v7-audit .v7-senior { font-size: .86rem; color: var(--v9-mustard-ink); }
+.v7-audit-item { padding: 8px 10px; background: var(--v9-card); border-radius: var(--v9-r-sm); box-shadow: inset 0 0 0 1px var(--v9-card-edge); }
+.v7-audit-item b { color: var(--v9-ink); }
+.v7-audit-item .v7-note { font-size: .84rem; }
+/* the crew's HP is a clipboard of ledger lines */
+.v7-audit:has(> .v7-hp) { gap: 0; padding: 8px 12px; background: var(--v9-card); border-radius: var(--v9-r-sm); box-shadow: var(--v9-lift-1); }
+.v7-audit > .v7-hp { min-height: 34px; padding: 4px 0; font-size: .9rem; font-weight: 800; color: var(--v9-ink); border-bottom: 2px dotted rgb(35 48 75 / .22); }
+.v7-audit > .v7-hp:last-child { border-bottom: 0; }
+.v7-audit > .v7-hp i { height: 10px; }
+.v7-audit > .v7-hp[data-down='true'] { color: var(--v9-ink-2); }
+.v7-audit .v6-sheet .v6-stamp { rotate: -8deg; }
+.v7-audit > .v7-row { gap: 10px; }
+.v7-audit > .g6-btn.v1-act { justify-self: start; }
+
+/* =====================================================================================================================
+   5. Divisions: index tabs on the company file (one per branch), the active one pulled up and stamped with a ribbon
+   ================================================================================================================== */
+.v7b-switcher { gap: 4px; padding: 0 2px; background: none; box-shadow: none; align-items: end; border-bottom: 3px solid var(--v9-card-edge-dk); }
+.v7b-switcher .v7b-tab { --pm-clip: inset(0 round 10px 10px 0 0); --pm-btn: var(--v9-tab); --pm-e: transparent; --pm-ey: 0px; --pm-btn-line: inset 0 0 0 0 transparent;
+  min-height: 56px; padding: 8px 10px 6px; color: var(--v9-ink-2); translate: none; }
+.v7b-switcher .v7b-tab b { font-family: var(--v9-brush); font-weight: 400; font-size: 1.12rem; letter-spacing: .2px; line-height: 1.05; color: var(--v9-ink); }
+.v7b-switcher .v7b-tab small { font-size: .76rem; font-weight: 800; color: var(--v9-ink-2); }
+.v7b-switcher .v7b-tab[aria-selected='true'] { --pm-btn: var(--v9-card); --pm-btn-line: inset 0 4px 0 var(--v9-tomato); min-height: 64px; color: var(--v9-ink); }
+.v7b-switcher .v7b-tab[aria-selected='true'] b { color: var(--v9-ink); }
+.v7b-switcher .v7b-tab[aria-selected='true'] small { color: var(--v9-tomato-ink); }
+.v7b-switcher .v7b-tab:disabled { opacity: 1; }
+.v7b-switcher .v7b-tab:disabled b, .v7b-switcher .v7b-tab:disabled small { color: var(--v9-ink-2); }
+.v7b-switcher .v7b-tab[data-locked='true'] b::before { background: var(--v9-ink-2); }
+.v7b-switcher > .v8-division-rule { padding: 6px 10px; margin-top: 6px; font-family: var(--v9-hand); font-size: .98rem; line-height: 1.25; opacity: 1; color: var(--v9-ink); background: var(--v9-note);
+  box-shadow: 0 1px 0 rgb(0 0 0 / .06), 0 6px 10px -5px rgb(120 90 10 / .4); }
+
+/* =====================================================================================================================
+   6. The Buyout: the term sheet on the Board's letterhead, the boardroom photo taped in, the certificate signed
+   ================================================================================================================== */
+.v6-sheet[data-kind='letter'] .v6-sheet-title { display: flex; align-items: center; gap: 8px; font-size: 1.7rem; }
+.v6-sheet[data-kind='letter'] .v6-sheet-title::before { content: ''; flex: none; width: 38px; height: 38px; background: var(--art-crest, none) center / contain no-repeat; }
+.v8-boardroom { border-radius: 2px; padding: 6px 6px 22px; background: #fff; box-shadow: var(--v9-lift); rotate: -1deg; overflow: visible; }
+.v8-boardroom > img { inset: 6px 6px 22px; width: calc(100% - 12px); height: calc(100% - 28px); border-radius: 0; }
+.v8-boardroom::after { content: ''; position: absolute; z-index: 3; top: -9px; left: 50%; width: 110px; height: 18px; margin-left: -55px; rotate: -3deg; background: var(--v1-tape) center / contain no-repeat; }
+.v6-sheet[data-kind='letter'] .v6-label { margin: 6px 0 -2px; font-size: .76rem; color: var(--v9-ink-2); }
+.v6-sheet[data-kind='letter'] h4.v6-label + .v4-muted { position: relative; padding-left: 12px; font-size: .9rem; color: var(--v9-ink); }
+.v6-sheet[data-kind='letter'] h4.v6-label + .v4-muted::before { content: ''; position: absolute; left: 0; top: .2em; bottom: .2em; width: 4px; border-radius: 2px; background: var(--v9-tomato); }
+.v6-sheet[data-kind='letter'] h4.v6-label + .v4-muted + h4.v6-label + .v4-muted::before { background: var(--v9-teal); }
+.v6-sheet[data-kind='letter'] .g6-clear-confirm { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.v6-sheet[data-kind='letter'] .g6-clear-confirm > :not(button) { grid-column: 1 / -1; }
+
+/* =====================================================================================================================
+   7. Case Files: index tabs in a strip that fades at its edge (more pages to the side), mugshot backdrops for the windows
+   ================================================================================================================== */
+.v7-binder { --v9-window-bg: linear-gradient(var(--v1-mug-line, rgb(35 48 75 / .14)) 1px, transparent 1px) 0 0 / 100% 12%, linear-gradient(#eef1f2, #dfe4e6); }
+.v7-binder .v7-tabs { gap: 6px; padding: 4px 24px 4px 0; scroll-snap-type: x proximity; mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+.v7-binder .v7-tabs button { scroll-snap-align: start; }
+.v7-binder .v7-tabs button { min-height: 44px; padding: 0 10px; font-size: .86rem; }
+.v7-binder .v7-tabs button[data-complete='true']:not([aria-selected='true']) { color: var(--v9-teal-dk); box-shadow: inset 0 0 0 2px rgb(22 105 95 / .35); }
+.v7-binder > .v7-dim { font-size: .9rem; color: var(--v9-binder-ink-dim, var(--v9-ink-2)); }
+.v7-binder .v7-page-head h3 { font-family: var(--v9-brush); font-weight: 400; font-size: 1.6rem; }
+.v7-binder .v7-page-row span { font-size: .9rem; }
+.v7-binder .v7-shred .v7-dim { font-size: .86rem; color: var(--v9-ink-2); }
+
+/* =====================================================================================================================
+   8. Strategy Board: the summary slip is a sticky note pinned to the blueprint
+   ================================================================================================================== */
+.v7-node b { font-family: var(--v9-hand); font-weight: 400; font-size: 1.15rem; line-height: 1.1; }
+.v7-node small { font-size: .84rem; }
+.v7-node > .v8-node-flavor { font-size: .8rem; opacity: 1; color: var(--v9-ink-2); }
+.v7-node[data-state='owned']::after { font-size: .8rem; }
+/* locked nodes were faded to 55% (grey text under AA); now full ink on a dashed, unfilled slip */
+.v7-node[data-state='locked'] { opacity: 1; background: rgb(255 253 247 / .82); box-shadow: inset 0 0 0 2px rgb(35 48 75 / .18); }
+.v7-node[data-state='locked'] :is(b, small, .v8-node-flavor) { color: var(--v9-ink-2); }
+.v7-board > .v7-board-head { background: var(--v9-note); border-radius: 0; box-shadow: 0 1px 0 rgb(0 0 0 / .06), 0 6px 10px -5px rgb(120 90 10 / .45); rotate: -.5deg; }
+
+/* =====================================================================================================================
+   Reduced motion: the finished state at once (no rise, seal press, stamp slam or confetti)
+   ================================================================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .v1-ceremony .v4-confetti, .v1-ceremony-fx { display: none; }
+  .v1-letter, .v1-ceremony-seal::before, .v1-ceremony-seal .v4-rank-badge, .v1-ceremony-seal .v6-stamp, .v1-ceremony h2 { animation: none !important; }
+}

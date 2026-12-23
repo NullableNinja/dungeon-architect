@@ -36,6 +36,8 @@ export function DirectorsScreen({ company, act }: { company: CompanyState; act: 
   const joined = directorsOf(company).length;
   return <section className="v7-directors" aria-label="Directors">
     <h2 className="v4-section-title">Board of Directors <small>{joined} / {THEME_IDS.length} seated on the board</small></h2>
+    {/* v1.0 W6 (C8): the board's six seats as wax seals, pressed for each Lord who has joined */}
+    <div className="v1-seats" aria-hidden="true">{THEME_IDS.map(id => <i key={id} data-on={findDirector(company, id) ? 'true' : undefined} />)}</div>
     <p className="v7-intro">Each dungeon theme’s Lord joins the board the first time you clear a dungeon of that theme. Seat a Director in a dungeon’s
       Director’s Chair: their aura covers every battle there, and they fight in person at the Dungeon Heart, using their ability every 3rd action.
       Clearing a later dungeon of the same theme adds tenure (+10% stats).</p>
@@ -73,9 +75,9 @@ function DirectorCard({ company, act, dir }: { company: CompanyState; act: Act; 
     <p className="v7-perk"><b>{directorAuraName(dir.id) || 'Aura'}</b> {spec.auraText} (every battle in their dungeon)</p>
     <p className="v7-perk"><b>{directorAbilityName(dir.id)}</b> {spec.abilityText} (every 3rd action, in the Dungeon Heart){directorText(dir.id).abilityFlavor ? <><br /><em>{directorText(dir.id).abilityFlavor}</em></> : null}</p>
     <div className="v7-row">
-      <button type="button" className="v7d-btn primary" disabled={!!block} onClick={() => act(c => levelUpDirector(c, dir.id), 'level')}>
+      <button type="button" className="g6-btn primary v1-act" disabled={!!block} onClick={() => act(c => levelUpDirector(c, dir.id), 'level')}>
         Level up<small>{block ?? `${abbreviate(cost)} souls`}</small></button>
-      <button type="button" className="v7d-btn" aria-expanded={picking} onClick={() => setPicking(p => !p)}>{seat ? 'Reassign' : 'Assign'}<small>Director’s Chair</small></button>
+      <button type="button" className="g6-btn v1-act" aria-expanded={picking} onClick={() => setPicking(p => !p)}>{seat ? 'Reassign' : 'Assign'}<small>Director’s Chair</small></button>
     </div>
     {picking && <DungeonPicker company={company} act={act} id={dir.id} onDone={() => setPicking(false)} />}
   </article>;
@@ -112,7 +114,7 @@ export function DirectorChair({ company, act, n }: { company: CompanyState; act:
       <span className="v7-chair-copy"><small>Director’s Chair</small>
         <b>{seated ? directorName(seated.id) : 'Empty'}</b>
         <small>{seated ? `Lv ${seated.level} · ${directorBlurb(seated.id)}` : 'Seat a Director: aura on every battle here, and a boss at the Heart.'}</small></span>
-      <button type="button" className="v7d-btn" aria-expanded={picking} onClick={() => setPicking(p => !p)}>{seated ? 'Change' : 'Seat'}</button>
+      <button type="button" className="g6-btn v1-act" aria-expanded={picking} onClick={() => setPicking(p => !p)}>{seated ? 'Change' : 'Seat'}</button>
     </div>
     {picking && <div className="v7-picker" role="list" aria-label="Choose a Director">
       {all.map(dir => {
