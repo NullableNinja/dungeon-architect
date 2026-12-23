@@ -1462,9 +1462,23 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: Live Playwright smoke at 390×844: Home (floor plan 58% of the screen), Company, Strategy Board, Case Files and Directors drawers opened with zero page errors. [Work log](worklogs/claude/20261223-claude-v070-live-001.md).
 - Next: v0.8 integration on a local branch; ChatGPT batch 2.
 
+<!-- change: 20261223-claude-build-stamp-001 -->
+### 20261223-claude-build-stamp-001 — feat: version and build stamp in Settings; version 0.7.1
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy's request: Settings shows 'Dungeon Architect v0.7.1 · build <commit> · <date>' (vite define __BUILD_SHA__/__BUILD_DATE__ via buildInfo.ts) so he can tell whether he is on the latest build. Version bumped to 0.7.1 for the art drop.
+- Evidence: Full suite green; build embeds the commit; tsc clean. [Work log](worklogs/claude/20261223-claude-build-stamp-001.md).
+- Next: Merge the art wiring; publish v0.7.1.
+
 <!-- change: 20261223-codex-text-careers-001 -->
 ### 20261223-codex-text-careers-001 — content: v0.8 careers copy
 - Date: 2026-12-23 (UTC). Actor: Codex. Task: doc 33 T1, branch codex/v08-text-careers, base 1913026.
 - Authored copy for all 96 career paths, nine career titles, and four four-line event pools. Preserved engine IDs and titles, used Merger wording under the existing schema key, and added no numerical claims to flavour lines.
 - Evidence: `npx vitest run tests/v07-careers.test.ts tests/content-gate.test.ts` returned `Test Files  2 passed (2)` and `Tests  98 passed (98)`. Shape check printed `PASS: 32 types x 3 paths, 9 grades`. [Work log](worklogs/codex/20261223-codex-text-careers-001.md).
 - Next: Review a personnel file and the Associate path chooser at 390×844. Doc 30 batch 3 uses this JSON after it lands.
+
+<!-- change: 20261223-codex-text-careers-sync-001 -->
+### 20261223-codex-text-careers-sync-001 — coordination: reconcile Careers with Claude v0.7.1
+- Date: 2026-12-23 (UTC). Actor: Codex. Task: Doc 33 T1 branch sync, codex/v08-text-careers, incorporating target 708c221.
+- Preserved Claude's build-stamp revision and the original Careers delivery. Resolved the ledger-only conflict with the full target history followed by the Careers entry.
+- Evidence: `npx vitest run tests/v07-careers.test.ts tests/content-gate.test.ts` — `Test Files  2 passed (2)`, `Tests  98 passed (98)`. JSON structure — `PASS: 32 types x 3 paths, 9 grades`. [Work log](worklogs/codex/20261223-codex-text-careers-sync-001.md).
+- Next: Review Careers PR #27 against Claude's integration branch.
