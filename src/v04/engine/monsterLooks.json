@@ -220,18 +220,54 @@
   "lich_accountant": [],
   "minotaur_middle_manager": [],
   "werewolf_night_lead": [],
-  "banshee_receptionist": [],
-  "plague_doctor": [],
-  "brimstone_golem_doorman": [],
-  "wraith_auditor": [],
-  "fallen_angel_chaplain": [],
-  "beholder_auditor": [],
-  "djinn_concierge": [],
-  "chimera_liaison": [],
-  "hydra_board_member": [],
-  "dragon_cfo": [],
-  "kraken_logistics_chief": [],
-  "archdemon_vp": []
+  "banshee_receptionist": [
+   "banshee_receptionist_01",
+   "banshee_receptionist_02"
+  ],
+  "plague_doctor": [
+   "plague_doctor_01",
+   "plague_doctor_02"
+  ],
+  "brimstone_golem_doorman": [
+   "brimstone_golem_doorman_01",
+   "brimstone_golem_doorman_02"
+  ],
+  "wraith_auditor": [
+   "wraith_auditor_01",
+   "wraith_auditor_02"
+  ],
+  "fallen_angel_chaplain": [
+   "fallen_angel_chaplain_01",
+   "fallen_angel_chaplain_02"
+  ],
+  "beholder_auditor": [
+   "beholder_auditor_01",
+   "beholder_auditor_02"
+  ],
+  "djinn_concierge": [
+   "djinn_concierge_01",
+   "djinn_concierge_02"
+  ],
+  "chimera_liaison": [
+   "chimera_liaison_01",
+   "chimera_liaison_02"
+  ],
+  "hydra_board_member": [
+   "hydra_board_member_01",
+   "hydra_board_member_02"
+  ],
+  "dragon_cfo": [
+   "dragon_cfo_01",
+   "dragon_cfo_02"
+  ],
+  "kraken_logistics_chief": [
+   "kraken_logistics_chief_01",
+   "kraken_logistics_chief_02"
+  ],
+  "archdemon_vp": [
+   "archdemon_vp_01",
+   "archdemon_vp_02"
+  ]
  },
  "staff": [
   {
@@ -523,6 +559,30 @@
   "spider_hr_b_09": "Clipboard gesture",
   "spider_hr_b_10": "Clipboard gesture",
   "spider_hr_b_11": "Clipboard gesture",
-  "spider_hr_b_12": "Clipboard gesture"
+  "spider_hr_b_12": "Clipboard gesture",
+  "banshee_receptionist_01": "Projects cut-paper sound rings",
+  "banshee_receptionist_02": "Projects cut-paper sound rings",
+  "plague_doctor_01": "Fans out a herbal tonic spray",
+  "plague_doctor_02": "Fans out a herbal tonic spray",
+  "brimstone_golem_doorman_01": "Counters with a layered ember fist",
+  "brimstone_golem_doorman_02": "Counters with a layered ember fist",
+  "wraith_auditor_01": "Reaches out with a spectral hand",
+  "wraith_auditor_02": "Reaches out with a spectral hand",
+  "fallen_angel_chaplain_01": "Lifts a cracked-halo blessing",
+  "fallen_angel_chaplain_02": "Lifts a cracked-halo blessing",
+  "beholder_auditor_01": "Projects a freezing vellum gaze",
+  "beholder_auditor_02": "Projects a freezing vellum gaze",
+  "djinn_concierge_01": "Conjures a shower of foil coins",
+  "djinn_concierge_02": "Conjures a shower of foil coins",
+  "chimera_liaison_01": "Roars with three heads in unison",
+  "chimera_liaison_02": "Roars with three heads in unison",
+  "hydra_board_member_01": "Cranes multiple heads forward together",
+  "hydra_board_member_02": "Cranes multiple heads forward together",
+  "dragon_cfo_01": "Breathes a stream of coins and paper fire",
+  "dragon_cfo_02": "Breathes a stream of coins and paper fire",
+  "kraken_logistics_chief_01": "Sweeps its shipping tentacles",
+  "kraken_logistics_chief_02": "Sweeps its shipping tentacles",
+  "archdemon_vp_01": "Makes a commanding hellfire gesture",
+  "archdemon_vp_02": "Makes a commanding hellfire gesture"
  }
 }
