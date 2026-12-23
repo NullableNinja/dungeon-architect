@@ -90,7 +90,7 @@ The legend's chits, its section swatches and the Legend pill's dots carry the sa
 "Ring colour and pattern say whose side a tile is on (solid: danger; split: hero aid; dashed: loot; dotted: your perk)".
 Checked with the CVD filter at 390×844 (`cvd-board-{normal,protan,deutan,tritan}.png`, `cvd-legend-*.png`): under
 tritanopia Hero aid and Your perk (ΔE 17 in JUN-25) are a split ring and a dotted ring; under deuteranopia Danger and
-Loot (ΔE 28) are a solid and a dashed ring. Not done: a rarity letter on gear cells (JUN-25's second half; noted in §10).
+Loot (ΔE 28) are a solid and a dashed ring. A rarity letter on gear cells followed in `20261224-claude-v1-polish-001` (§10).
 
 ## 6. 200% text (R-088) and landscape (R-077)
 
@@ -207,12 +207,17 @@ What changed:
 
 ## 10. Not done / follow-ups
 
-- `heading-order` (moderate) on Crew and the raid overlays.
-- A rarity letter on gear cells and an empty-chair glyph on 0/1 desk badges (JUN-25's other half).
+- ~~`heading-order` (moderate) on Crew and the raid overlays.~~ Fixed in `20261224-claude-v1-polish-001`: Crew's
+  Personnel, the card shrine, the memo, the Incident Report, the Quarterly Statement and the away sheet now open with an
+  `h2` under the page's `h1` (the shared `Sheet` takes `level={2}`); the threat read and "Your calls" are `h3`. axe
+  `heading-order` 0 on every room of the 3 h, 20 h and outcome saves and on every raid stage.
+- ~~A rarity letter on gear cells~~ (fixed in `20261224-claude-v1-polish-001`: C U R E L M, and A for absurd, bottom right
+  of each cell, 12 px). Still open: an empty-chair glyph on 0/1 desk badges (JUN-25's other half).
 - Hero names on the raid card still end in an ellipsis at 390 px (the full names are in the Party file).
 - Real-device checks (§11) and a desktop two-pane layout (JUN-30).
-- The Remodel editor's footer ("No changes yet" squeezed beside Undo, Review running off the right edge at 390 px) is
-  broken on the base too; it is the balance team's screen, so it is reported, not changed.
+- ~~The Remodel editor's footer~~ fixed in `20261224-claude-v1-polish-001` (layout only, `v1-polish.css`): the summary on
+  its own line, Undo and Review side by side under it, the Review reason wrapping inside the button. The coach's Skip
+  is now 44 px tall (it was 32 px).
 
 ## 11. Manual check on a real phone (VoiceOver and TalkBack)
 

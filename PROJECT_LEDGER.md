@@ -2644,6 +2644,35 @@ Each commit must include at least one new change marker. Include date/time with 
 - v0.10.3 = v0.10.2 + W5 accessibility and faster taps (docs/47): 0 text under 12 px, 0 serious/critical axe findings, Readable text and Large settings, tile ring patterns, focus in every dialog, one live region, 200% text and landscape; Collect, Crew and Defend taps faster on a 20 h save.
 - Evidence: 1,577 tests passed (53 skipped) on v1-int; the clean-copy release checks follow. [Work log](worklogs/claude/20261224-claude-v0103-001.md).
 
+<!-- change: 20261223-claude-v0103-live-001 -->
+### 20261223-claude-v0103-live-001 — v0.10.3 verified live
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.3 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages a2b4ded (bundle index-Bhd6IBVy.js) after 160 s. Live phone smoke: 1 passed.
+
+<!-- change: 20261224-claude-v1-int-006 -->
+### 20261224-claude-v1-int-006 — offline e2e: allow a cold CDN; v0.10.3 live record corrected
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v1.0 push W8, branch v1-int.
+- The offline e2e failed on the first live run after both v0.10.2 and v0.10.3 (2.1 min timeout, small/phone profile) and passed on rerun. Cause: it waits for every one of 1,360 art files (~29 MB) to be warmed before going offline, within 120 s; right after a deploy the CDN is cold. Players do not need all art warmed to play offline (art is cached on use). The poll now allows 300 s (test 420 s); the assertion is unchanged.
+- Correction to 20261223-claude-v0103-live-001: the live smoke was 47 passed and 1 failed (offline, cold CDN), then that test passed on the retry — not "1 passed". The release script now records both counts.
+
+<!-- change: 20261224-claude-v1-polish-001 -->
+### 20261224-claude-v1-polish-001 — v1.0 polish: shift report, "Since you left", Tips & memos, the folded Dungeons header
+- Date: 2026-12-23 (America/Chicago); actor: Claude (game UI); task: docs/43 W1 (JUN-12 / R-063), W3 (R-026, R-047), W4 (R-057) and W5 small fixes; own worktree off local `v1-int`, rebased onto 9323a16. Not pushed; no version bump.
+- Built (presentation only; no rule, engine or save-format change; the shift lives in its own local key, visits are optional `visit:<id>` marks in `seen`):
+  - R-026 shift report: a shift ends after 2 min hidden or on Clock out (Settings, HQ); the next open shows one card (raids won/lost, best moment, gold earned, the next step) when calm, through the guidance queue; never pauses Auto-continue.
+  - R-047: up to 3 "Since you left" headlines on the away sheet (supervisors, best haul, one thing ready); no sales or guilt copy; the cap line is now a fact.
+  - R-057: Handbook › Tips & memos (every memo, explainer and tour shown, re-openable; Show me again replays the tour); HQ › New departments tray.
+  - JUN-12 / R-063: screens ≤ 760 px tall fold Dungeons' cards into one desk row (Now + More); the board's top is in view at 360×640.
+  - Small fixes: Remodel footer layout at 390 px; rarity letters on gear cells; axe heading-order on Crew and the raid overlays; the coach's Skip 44 px; incident cards use stand-in ui-kit art.
+- Evidence: tsc clean; vitest 1,604 passed / 53 skipped (new `tests/v1-polish.test.tsx`, 27); build OK; 11 art validators PASS; phone smoke 48/48; axe heading-order 0 on every room and raid stage. [Work log](worklogs/claude/20261224-claude-v1-polish-001.md).
+- Open: "Staff it" on threat rows (W4); the narrative owner's pass over the new copy; whether 390×844 should fold too and whether Auto-continue should pause for the shift report (Tommy).
+
+<!-- change: 20261224-claude-v0104-001 -->
+### 20261224-claude-v0104-001 — version 0.10.4 (polish: shift report, Since you left, Tips & memos, folded header)
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.10.4 release, branch v1-int.
+- v0.10.4 = v0.10.3 + the polish pack (17c1b5a). Lead calls on its two questions (docs/43 decisions): the Dungeons header folds up to 900 px tall (DESK_FOLD_QUERY 760 → 900; on the 20 h save at 390×844 the board top sat 37 px above the bar), and the shift report waits instead of pausing Auto-continue.
+- Evidence: the polish, a11y, navigation and guidance suites pass (97) after the fold change; the clean-copy release checks follow. [Work log](worklogs/claude/20261224-claude-v0104-001.md).
+
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
@@ -2728,3 +2757,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source 95ab56eee4cfd70e0d70e3ecbe849f620b1c0756 (tree 5e5a41d7637c7f74f85128d15b23103d43aad455) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1577 tests (53 skipped), phone smoke 48/48. Previous deployment 95f30c4.
 - Milestone: v0.10.3: accessibility — no text under 12 px, Readable text and Large settings, colour-blind tile patterns, focus handled in every dialog, screen-reader announcements, 200% text and landscape; faster Collect, Crew and Defend taps on big saves
 - Evidence: [work log](worklogs/claude/20261223-claude-v0103-publish-001.md); live verification follows.
+
+<!-- change: 20261223-claude-v0104-publish-001 -->
+### 20261223-claude-v0104-publish-001 — Publish v0.10.4 to GitHub Pages
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.4 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source e26ad971a639eed459af56a86d1195a7c1e2a5e2 (tree a1206d9168785fc3d610c74a9c82c3a72ecf406b) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1604 tests (53 skipped), phone smoke 48/48. Previous deployment a2b4ded.
+- Milestone: v0.10.4: polish — a shift report of your last session, Since you left headlines, a Tips & memos archive with Show me again, a New departments tray, a folded Dungeons header so the board stays in view, rarity letters on gear, Remodel footer fixed
+- Evidence: [work log](worklogs/claude/20261223-claude-v0104-publish-001.md); live verification follows.

@@ -1,12 +1,12 @@
 {
-  "version": "0.10.3",
-  "milestone": "v0.10.3: accessibility — no text under 12 px, Readable text and Large settings, colour-blind tile patterns, focus handled in every dialog, screen-reader announcements, 200% text and landscape; faster Collect, Crew and Defend taps on big saves",
+  "version": "0.10.4",
+  "milestone": "v0.10.4: polish — a shift report of your last session, Since you left headlines, a Tips & memos archive with Show me again, a New departments tray, a folded Dungeons header so the board stays in view, rarity letters on gear, Remodel footer fixed",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "95ab56eee4cfd70e0d70e3ecbe849f620b1c0756",
-  "sourceTree": "5e5a41d7637c7f74f85128d15b23103d43aad455",
-  "automatedTests": { "passed": 1577, "total": 1577, "skipped": 53, "phoneSmoke": "48/48" },
+  "sourceCommit": "e26ad971a639eed459af56a86d1195a7c1e2a5e2",
+  "sourceTree": "a1206d9168785fc3d610c74a9c82c3a72ecf406b",
+  "automatedTests": { "passed": 1604, "total": 1604, "skipped": 53, "phoneSmoke": "48/48" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "95f30c4"
+  "previousDeployment": "a2b4ded"
 }

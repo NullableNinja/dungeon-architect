@@ -37,7 +37,7 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 |---|---|---|
 | Always-visible red Defend button; Company HQ rooms; where-am-I headers; predictable back; shortcuts | Tommy; doc 41 IA rows | merged on v1-int (doc 42) |
 | Map every old screen to its new home; an "everything" index | Jun | merged on v1-int |
-| Collapse the Dungeons header cards at 360×640 (crowded above the board) | JUN-12, nav report | todo |
+| Collapse the Dungeons header cards at 360×640 (crowded above the board) | JUN-12, R-063, nav report | built, in review (`20261224-claude-v1-polish-001`): screens ≤ 760 px tall fold the chips, goals, to-do list and department chips into one desk row (Now + More); board top in view at 360×640 on the fresh, 3 h and 20 h saves; tours into the row open it; 390×844 unchanged |
 
 ### W2 — Systems integration and balance (C5)
 | Item | Source | Status |
@@ -64,7 +64,7 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Roll anticipation: hope pips, delayed reveal, Bullseye / So close | R-009 | built, in review (20261224-claude-v1-juice-001) |
 | Welcome aboard hire polaroid; merge moment; champion intro | R-014, R-028, R-027 | built, in review (20261224-claude-v1-juice-001) |
 | So close + one-line loss reason; "Your calls" credit on the statement; trap combo counter | R-015, R-041, R-035 | built, in review (20261224-claude-v1-juice-001) |
-| Shift report and "Since you left" headlines | R-026, R-047 | todo |
+| Shift report and "Since you left" headlines | R-026, R-047 | built, in review (`20261224-claude-v1-polish-001`): a shift ends after 2 min hidden or on Clock out (Settings, HQ); the next open shows one card (raids won/lost, best moment, gold earned, the next step) through the guidance queue; the away sheet gains up to 3 headlines (supervisors, best haul, one thing ready), no sales or guilt copy; local-only, never in the save |
 | Local, private play counters (to measure the rest) | R-067 | built, in review (20261224-claude-v1-juice-001) |
 
 ### W4 — Guidance and clarity (C6)
@@ -82,12 +82,13 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Dialog focus (take, trap, return) everywhere; accessible names and roles; live region | R-033, R-034, R-087 | built, in review (`20261224-claude-v1-a11y-001`, doc 47): every dialog incl. ceremonies, reveals, champion card, Spotlight; axe 0 serious/critical on every room, raid stage and main drawer; one polite live region, silent at Auto-continue 4× |
 | Text ≥ 12 px; readable-font setting; contrast; tile ring patterns | R-031, R-042, R-048, R-056 | built, in review (doc 47): 0 strings under 12 px in every room and the raid; Settings › Text (Readable text, Normal/Large); contrast fixed in tokens; ring patterns per side (CVD-checked) |
 | 200% text and landscape | R-088, R-077 | built, in review (doc 47 §6): big-text layouts (no sideways scroll, nothing cut off); landscape raid splits board / controls |
+| Moderate `heading-order` (Crew, raid overlays); rarity letter on gear cells; the coach's Skip at 44 px; the Remodel footer at 390 px (layout only) | doc 47 §10, JUN-25 | built, in review (`20261224-claude-v1-polish-001`) |
 
 ### W6 — One coherent look (C8)
 | Item | Source | Status |
 |---|---|---|
 | Redesign the screens that only took the theme through tokens: promotion ceremony, reward and chest reveals, Item Audit, Directors, Divisions, Buyout | v0.9 theme report | merged on v1-int (doc 45) |
-| Art for CSS stand-ins: Remodel special rooms, permit emblem, synergy thread, Remodel emblem, incident icons, Red Tape complaint; plus the doc 45 list (binder page, story/champion frames, promotion letterhead, stamps, seating chart, division tabs, mugshot wall) | Remodel / v0.10 reports, doc 45 | requested: [doc 48](48_V1_ART_REQUEST.md), ChatGPT queue item 10 READY |
+| Art for CSS stand-ins: Remodel special rooms, permit emblem, synergy thread, Remodel emblem, incident icons, Red Tape complaint; plus the doc 45 list (binder page, story/champion frames, promotion letterhead, stamps, seating chart, division tabs, mugshot wall) | Remodel / v0.10 reports, doc 45 | requested: [doc 48](48_V1_ART_REQUEST.md), ChatGPT queue item 10 READY. Meanwhile each incident card shows the closest existing ui-kit art instead of the memo tile (`INCIDENT_ICON`, `20261224-claude-v1-polish-001`) |
 
 ### W7 — Content and tone (C12)
 | Item | Source | Status |
@@ -96,7 +97,7 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Narration strip shows the punchline (3 lines, flavour first) | R-013, DANA-04 | built, in review (`20261224-claude-v1-content-001`) |
 | Store blurb and screenshot storyboard for v1.0 | DANA pitch | draft for Tommy ([doc 49](49_STORE_COPY.md)) |
 | Narrative pass over W4 placeholder copy (Handbook pages, glossary, tour lines, premise, invites) | W4 report | todo (narrative owner) |
-| Tips & memos archive; New departments tray; "Staff it" on threat rows | R-057, W4 report | todo |
+| Tips & memos archive; New departments tray; "Staff it" on threat rows | R-057, W4 report | Tips & memos (Handbook) and the New departments tray (HQ) built, in review (`20261224-claude-v1-polish-001`); "Staff it" on threat rows still todo |
 | Line pools, second pass: Workplace Incident line variants, story-party lines on a retried slot, the two promotion cameos and other fixed-key staff cameos | W7 report (`20261224-claude-v1-content-001`) | todo (needs shared-component keys; narrative owner) |
 
 ### W8 — Platform (C10, C11, C2)
@@ -115,6 +116,8 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Doc 41 decisions 3–15 | take the roadmap's recommendation unless Tommy says otherwise; recorded here as each lands | lead (delegated) |
 | Publishing: publish every build as soon as its checks pass, without asking (standing approval, 2026-12-24) | yes | Tommy |
 | Navigation: Defend on every screen, rooms as menus | yes | Tommy |
+| Dungeons header folds on screens up to 900 px tall (not only ≤ 760): the board stays in view on regular phones | yes | lead |
+| The shift report waits for a calm moment rather than pausing Auto-continue (no Overtime button) | yes | lead |
 | Hero curve past D4: escalation cap 60 → 4, then ×1.3 a dungeon (board fatigue removed the trap damage that kept pace; without it runs stall at D7–9). 40 h depth D54 → D26–28; frontier win rate 60% at 12 h, 67% at 40 h | yes; ships in v0.10.1 | lead (delegated) |
 | Home-screen name "Architect" (fits iOS's ~12 characters; "Dungeons" was generic) | yes | lead |
 | Bar = Dungeons · Crew · DEFEND · Hire · HQ (Hire, not Gear: Gear is mostly automatic and its Forge/Treasury open later) | keep | lead |
@@ -122,3 +125,6 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Away sheet: "Collect & defend" in one tap rather than Defend collecting silently (the collect is a payoff moment) | keep | lead |
 | Under Auto-continue the champion card auto-dismisses with "Herd this one by hand" rather than pausing | keep (autopilot never stalls unexpectedly) | lead |
 | Balance: D3, D5, D7, D12, D13, D14 of doc 41 as recommended (see doc 44) | yes | lead (delegated) |
+| Shift report (R-026): the card shows on the next open, waits for a calm moment and never pauses Auto-continue (PRIYA-06's statement pause and "Overtime" button not built); a shift ends after 2 minutes hidden or on Clock out | keep (Tommy may ask for the statement pause later) | lead |
+| Dungeons desk fold (R-063): only screens 760 px tall or less fold the cards; 390×844 keeps them open (its 20 h board top sits near the bar: fold there too if Tommy wants the board bigger) | keep | lead |
+| Away sheet cap line reworded to a fact ("Supervisors hold up to 8 hours of earnings at a time"; was "Collect before then to keep them earning"): the copy half of Decision 9 / PRIYA-07 | yes | lead |
