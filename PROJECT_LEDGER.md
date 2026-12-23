@@ -1418,3 +1418,19 @@ Each commit must include at least one new change marker. Include date/time with 
 - Version 0.7.0: Directors, Item Audits, Case Files, Daily Briefing, Strategy Board, 32 monster types with ranks and promotion, careers, contracts, Investor Buyout, Expansion Divisions, the economy package and Temp Agency, Codex art stack sources, exploit fixes.
 - Evidence: Ledger guard. [Work log](worklogs/claude/20261223-claude-v070-version-001.md).
 - Next: Clean build and test; publish on Tommy's approval.
+
+<!-- change: 20261223-claude-chatgpt-workpackages-001 -->
+### 20261223-claude-chatgpt-workpackages-001 — docs: ChatGPT work packages (doc 33): authored text and isolated code modules for v0.8
+- Date: 2026-12-23 (America/Chicago); actor: Claude (production coordinator); task: V05-RAID-BOARD (DEC-038), ChatGPT queue item 6; branch worktree-agent-a69aca4ca4a5b58ed on claude/focused-ptolemy-0g8hln at c259332 (v0.7.0). Docs only; not pushed.
+- [docs/33_CHATGPT_WORK_PACKAGES.md](docs/33_CHATGPT_WORK_PACKAGES.md) holds paste-ready prompts, by value. Each has a `codex/<topic>` branch, strict file ownership (new files only; nothing under src/v04/engine, src/v04/ui, CSS or configs), an exact schema or API, and its checks:
+  - T1 careers.json, T2 daily.json, T3 caseFiles.json, ahead of their doc 30 art batches; whichever lands first wins, and doc 30 then delivers art only;
+  - C1 Paper sound pack (`scheduleSfx` behind the Sound setting);
+  - C2 golden save corpus;
+  - C3 board attrition probe for the WP-01 targets;
+  - C4 Playwright phone smoke tests (isolated, *.e2e.mjs);
+  - C5 share card (v0.9, optional);
+  - Appendix A `tests/content-gate.test.ts` fails on any rejected content entry.
+- Not duplicated: the 24 monsters.json entries, roomNames.json and the roster looks are already in doc 30 batch 1. Director lines, talents, audit, buyout, divisions and handbook are delivered.
+- Deferred, each with a trigger: Handbook v0.7/v0.8, memos and hero events, pop-up captions, more art, Remodel.
+- Evidence: Appendix A green on c259332 and 3e25167 (78 tests) and 7b567e5 (54). It fails on the careers/daily rejected-entry fixtures, and tsc exits 0 with it. The career, daily and album tests pass (32). [Work log](worklogs/claude/20261223-claude-chatgpt-workpackages-001.md).
+- Next: lead sets CHATGPT_QUEUE item 6 to GO and may commit Appendix A. Tommy approves sending.
