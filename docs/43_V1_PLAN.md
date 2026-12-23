@@ -78,7 +78,7 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 ### W6 — One coherent look (C8)
 | Item | Source | Status |
 |---|---|---|
-| Redesign the screens that only took the theme through tokens: promotion ceremony, reward and chest reveals, Item Audit, Directors, Divisions, Buyout | v0.9 theme report | done on the W6 branch, awaiting lead merge: those six plus the Director's Chair, Case Files and Strategy Board ([doc 45](45_SCREEN_AUDIT.md)) |
+| Redesign the screens that only took the theme through tokens: promotion ceremony, reward and chest reveals, Item Audit, Directors, Divisions, Buyout | v0.9 theme report | merged on v1-int (doc 45) |
 | Art for CSS stand-ins: Remodel special rooms, permit emblem, synergy thread, Remodel emblem, incident icons, Red Tape complaint; plus the doc 45 list (binder page, story/champion frames, promotion letterhead, stamps, seating chart, division tabs, mugshot wall) | Remodel / v0.10 reports, doc 45 | todo (ChatGPT queue) |
 
 ### W7 — Content and tone (C12)
