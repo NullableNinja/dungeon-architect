@@ -109,6 +109,7 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
     ...(gems ? [{ label: 'Gems', value: `+${gems}`, tone: 'gain' as const }] : []),
     { label: 'Staff training (XP)', value: `+${abbreviate(o.xp)}` },
     ...(o.items.length ? [{ label: 'Assets acquired', value: `${o.items.length} item${o.items.length === 1 ? '' : 's'}` }] : []),
+    ...(o.milestoneCrate ? [{ label: `Milestone crate (raid ${o.milestoneCrate.raids} here)`, value: `Supply Crate: ${o.milestoneCrate.items} item${o.milestoneCrate.items === 1 ? '' : 's'}`, tone: 'gain' as const }] : []), // v0.10.3 (docs/44 §5)
     ...(o.director && isUnlocked(company, 'directors') /* v0.8 rollout: Lords join quietly until the Board opens */ ? [{ label: o.director.joined ? 'Joined the Board of Directors' : 'Director tenure', value: o.director.joined ? directorName(o.director.id) : `${directorName(o.director.id)} · tenure ${o.director.tenure}`, tone: 'gain' as const }] : []),
     ...(o.temps ? [{ label: `Temp payroll (${o.temps} temp${o.temps === 1 ? '' : 's'})`, value: `−${abbreviate(o.salary ?? 0)}`, tone: 'loss' as const }] : []),
     ...(o.issued ? [{ label: 'Issued to crew (auto-equip)', value: `${o.issued} change${o.issued === 1 ? '' : 's'}` }] : []),

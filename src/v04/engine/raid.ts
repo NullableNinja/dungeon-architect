@@ -2,7 +2,8 @@ import { shareMult } from './buyout';
 import { createRng } from '../../engine/rng';
 import { CLASSES, TUNING } from './data';
 import { EXIT_INTERVIEW } from './data07'; // v0.8 recruiting D2
-import { BONES, GEMS, RAID, boardHit, bonesPerAction, fatigueFloorHp, fatigueFloorPctAt, firstClearGems, partiesToClear, tempSalary, ticketGold, trapDamagePct, TRAP_BASE, windedMult } from './data05';
+import { openChest } from './treasury'; // v0.10.3 milestone crate
+import { BONES, GEMS, MILESTONE_CRATE, RAID, boardHit, bonesPerAction, fatigueFloorHp, fatigueFloorPctAt, firstClearGems, partiesToClear, tempSalary, ticketGold, trapDamagePct, TRAP_BASE, windedMult } from './data05';
 import { CONTENT } from './content';
 import { CONTENT05, trapText } from './content05';
 import { partyQuotes } from './linePools'; // v1.0 W7
@@ -145,6 +146,8 @@ export interface RaidOutcome {
   exitVoucher?: number;
   /** v0.8 franchise: gold paid as the franchise fee for the dungeon this clear opened. */
   franchiseFee?: number;
+  /** v0.10.3: this raid was the Nth played here (`raids`), so Head Office sent a free Supply Crate of `items` items. */
+  milestoneCrate?: { raids: number; items: number };
 }
 
 const fail = (message: string): never => { throw new Error(message); };
@@ -709,7 +712,17 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   const total = partiesToClear(n);
   const raidsWon = d.raidsWon + (won ? 1 : 0);
   const clearsNow = won && !d.cleared && raidsWon >= total;
-  next = replaceDungeon(next, { ...d, raidsWon, raidsLost: d.raidsLost + (won ? 0 : 1), cleared: d.cleared || clearsNow });
+  // v0.10.3 milestone crate (docs/44 §5): HQ raids before the clear that got somewhere (the exit-toll rule, so no turn-0 Leave farm).
+  const crateRaids = !r.division && !r.replay && !d.cleared && exitToll ? (d.crateRaids ?? 0) + 1 : d.crateRaids;
+  const settled = { ...d, raidsWon, raidsLost: d.raidsLost + (won ? 0 : 1), cleared: d.cleared || clearsNow };
+  // The count sits before `incomeDust` and `chords`, where a reload's repair puts it (a reload must give the same save).
+  const { incomeDust: dust, chords, ...early } = settled;
+  next = replaceDungeon(next, crateRaids ? { ...early, crateRaids, ...(dust ? { incomeDust: dust } : {}), ...(chords !== undefined ? { chords } : {}) } : settled);
+  let milestoneCrate: RaidOutcome['milestoneCrate'];
+  if (crateRaids !== d.crateRaids && crateRaids && !clearsNow && n >= MILESTONE_CRATE.fromDungeon && crateRaids % MILESTONE_CRATE.every === 0) {
+    const crate = openChest(next, MILESTONE_CRATE.chest, { free: true });
+    next = crate.company; milestoneCrate = { raids: crateRaids, items: crate.items.length };
+  }
   if (d.firstSession) next = afterFirstSessionRaid(next, n, won); // v0.8 WP-03: the first win hires the Interim Supervisor
   // v0.6 gems (design §17.1): the first clear of dungeon n and every champion raid won.
   const parcels = parcelGems(r, abandoned); // v0.7b divisions; v0.8 X-01: only after a fight, never on a Leave
@@ -743,6 +756,7 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
     ...(temps ? { temps, salary } : {}),
     ...(exitVoucher ? { exitVoucher: held + 1 } : {}), // v0.8 recruiting D2
     ...(fee > 0 ? { franchiseFee: fee } : {}), // v0.8 franchise
+    ...(milestoneCrate ? { milestoneCrate } : {}), // v0.10.3
   };
   const { lossStreak: streak, ...kept } = next; // v0.9.2 R-071: losses in a row live on the company, so a reload keeps them
   const done: CompanyState = {

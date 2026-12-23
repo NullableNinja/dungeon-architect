@@ -19,6 +19,10 @@ export const RAID = {
   // curve, so the crew must keep up with it: on the old curve the first run walled at D7–D9 by 20 h (21–25% wins).
   escalationCap: 4,
   lateDungeonPower: 1.3,
+  // v0.10.3 (docs/44 §5): past the cap the step splits by stat (heroes.ts `lateStatMult`): attack keeps ×1.3 a dungeon,
+  // HP ×1.33 and armour (def, res) ×1.05, and a small party's armour takes the square-rooted size bonus. On the full
+  // ×1.3 for every stat a D8 hero took 1,000–4,600 crew hits to down (D2: 20), so only percent damage decided fights.
+  lateHpPower: 1.33, lateDefPower: 1.05, lateDefSizeRoot: true,
   // Solo heroes and small parties are individually tougher.
   sizeMult: [0, 2.3, 1.45, 1.15, 1] as const,
   // Gold: raid prize pot, ticket booth per lap, hero pocket money.
@@ -46,6 +50,13 @@ export const RAID = {
   fatigueFloorPct: 30, fatigueFromDungeon: 5, fatigueRampPct: 10,
 };
 
+/**
+ * v0.10.3 milestone crate (docs/44 §5, the "no dead zone over 75 min" metric): every `every`th raid played in a
+ * Headquarters dungeon not yet cleared (won or lost; a Leave before any fight or gate doesn't count), from Dungeon
+ * `fromDungeon`, Head Office sends a free Supply Crate. The clearing raid never pays one: the clear is its own beat.
+ * A long wall (Dungeon 4's 2–3 h) used to have nothing in it but losses.
+ */
+export const MILESTONE_CRATE = { every: 8, fromDungeon: 2, chest: 'supply' } as const;
 /** v0.10 R-006: dungeon n's board-fatigue floor, percent of max HP (0 = the board can still down heroes there). */
 export const fatigueFloorPctAt = (n: number) => (n < RAID.fatigueFromDungeon ? 0 : Math.min(RAID.fatigueFloorPct, RAID.fatigueRampPct * (Math.floor(n) - RAID.fatigueFromDungeon + 1)));
 /** v0.10 R-006: the board-fatigue rule for dungeon n as the trap drawers show it. */

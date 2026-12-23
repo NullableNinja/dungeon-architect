@@ -2618,3 +2618,29 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261224-claude-v0102-live-001 — v0.10.2 verified live
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.2 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 95f30c4 (bundle index-DOg8v9Il.js) after 70 s. Live phone smoke 41/42 on the first run: the phone-profile offline test timed out (2.1 min) right after the deploy while the small profile passed in 41 s; the offline test alone then passed 4/4 (both profiles, twice, ~40 s each). Read as a cold CDN right after deploy; the release script now waits 60 s after going live and retries failures once.
+
+<!-- change: 20261224-claude-v10-balance-002 -->
+### 20261224-claude-v10-balance-002 — v0.10.3 balance follow-up: crew stats decide fights past D4, the milestone crate, Chain Reaction 50%, Hold −10/+25 (doc 44 §5)
+- Date: 2026-12-23 UTC (v1.0 batch, dated 2026-12-24). Actor: Claude (systems designer-engineer sub-agent), doc 43 W2. Worktree branch reset to local `v1-int` at ff637d2 (v0.10.2 live). One commit; not pushed; version unchanged.
+- **Why:** past D4 every hero stat grew ×1.3 a dungeon. A D8 hero took 1,000–4,600 crew hits to down, so fights ran to the 120-action cap and only percent effects decided them. That is why doubling the crew did nothing and stances hardly mattered. The dead zones sat in D3, D4 and D5–D7, not in D4 alone.
+- **Rules (doc 44 §5.2):**
+  - Past the cap, hero HP grows ×1.33 and armour ×1.05; attack keeps ×1.3. A small party's armour takes the square-rooted size bonus. D1–D4 parties are identical. This is the pass's own call, for the lead to confirm.
+  - Milestone crate: every 8th raid played in a Headquarters dungeon not yet cleared, from D2, sends a free Supply Crate. It shows as one statement row. A turn-0 Leave, a replay, a division or the clearing raid never counts.
+  - Chain Reaction 25% → 50%, still one neighbour and the fire code.
+  - Hold the line −15/+20 → −10/+25.
+  - Bug fix: Synergy Suite and Trap Gauntlet plans now confirm on boards saved before the fire code.
+- Evidence:
+  - `npx tsc --noEmit` clean; vitest 1,556 passed / 53 skipped; `LONG_GUARDS=1` v10-balance 37/37 (40 h guards green); `npm run build` OK; phone smoke 42/42 (port 4391; the local config was not committed).
+  - Re-ruled with evidence: the chain-percent tests (v10-balance, v08-franchise) and the Hold row (v10-battle-controls). Every pacing guard stayed green unmoved.
+  - Metrics, 4 seeds, v0.10.2 → v0.10.3 (16 seeds in brackets):
+    - crew ×2 at D8 +2.1 → +12.5 (+10.4); at D19 +10.4 → +12.5 (+16.1); 12 h / 20 h companies +30.2 / +11.5 (+20.3 / +17.2);
+    - D5 swap 0 → +10.4 (+4.4);
+    - stance spread: D8 −4.2/+3.1, 12 h −2.6/+6.8;
+    - gaps over 75 min in the first 10 h: longest 141 min → none (3 policies);
+    - 12 h frontier win: driver 57.3 → 60.2%, probe 60.4 → 53.1% (69.3%);
+    - 40 h 67.1 → 77.8%; clears/h ratio 1.2 → 1.2×; designing ÷ attentive depth 1.04 → 1.08×;
+    - gold find +299%; non-finite 0; D1 median 39.4 min.
+  - [Work log](worklogs/claude/20261224-claude-v10-balance-002.md).
+- **Met:** no dead zone, D5 swap gain, and the seven held (the 12 h probe dipped to 53.1% on 4 seeds; the driver and 16 seeds are in band).
+- **Short:** crew ×2 ≥ 15 (D8 +12.5, D19 +12.5 on 4 seeds; D19 met on 16) and stance ±5 at D8 (±4). Next knobs: Paladin self-heal by stats or capped bleed doubling (doc 44 §5.7).
+- Next: lead review of doc 44 §5; merge onto v1-int; Tommy's playtest of D5–D10 (the new fights) and the crate.
