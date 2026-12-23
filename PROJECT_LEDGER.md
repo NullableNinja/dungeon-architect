@@ -1561,3 +1561,23 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261223-codex-pr28-ledger-sync-002 — Reconcile PR #28 with Claude's runtime art drop
 - Date: 2026-12-23 UTC. Codex, Doc 33 T3. Synchronized with ec5033b and retained both ledger histories.
 - Evidence: 94 focused tests passed. The package files match the original delivery. [Work log](worklogs/codex/20261223-codex-pr28-ledger-sync-002.md).
+<!-- change: 20261223-codex-paper-sfx-001 -->
+### 20261223-codex-paper-sfx-001 — audio: procedural Paper Material cues
+- Date: 2026-12-23 (UTC). Actor: Codex. Task: doc 33 C1, branch codex/v08-paper-sfx, base 1913026.
+- Added 18 seeded Web Audio cues and a local audition page. Caller-controlled muting, bounded gains and source lengths, same-cue throttling guidance, and rarity treatments for chest, seal and foil cues. The existing sound code owns the current runtime setting and playback integration.
+- Evidence: `npx vitest run tests/paper-sfx.test.ts`: `Test Files  1 passed (1)`, `Tests  40 passed (40)`. `npm run build` exited 0. `npm test`: `Test Files  62 passed | 1 skipped (63)`, `Tests  837 passed | 2 skipped (839)`. Chromium at 390×844 played all 18 audition buttons with no page errors. The 72 offline renders at 44.1/48 kHz peaked at 0.023–0.180 with no measured audio outside scheduled cues. [Work log](worklogs/codex/20261223-codex-paper-sfx-001.md).
+- Next: Wire the scheduler into Sound and same-cue throttling, then verify first-tap activation and tune the dice, fire and longer tails on a phone speaker.
+
+<!-- change: 20261223-codex-paper-sfx-sync-001 -->
+### 20261223-codex-paper-sfx-sync-001 — coordination: reconcile Paper Sound Pack with Claude v0.7.1
+- Date: 2026-12-23 (UTC). Actor: Codex. Task: Doc 33 C1 branch sync, codex/v08-paper-sfx, incorporating target 708c221.
+- Preserved Claude's build-stamp revision and the original procedural sound deliverables. Resolved the ledger-only conflict by keeping the complete target history followed by C1.
+- Evidence: `npx vitest run tests/paper-sfx.test.ts` — `Test Files  1 passed (1)`, `Tests  40 passed (40)`. `npm run build` exited 0 including typecheck and Vite's `769 modules transformed`. [Work log](worklogs/codex/20261223-codex-paper-sfx-sync-001.md).
+- Next: Review PR #31 and proceed with Sound integration and physical-phone listening.
+
+<!-- change: 20261223-codex-paper-sfx-sync-002 -->
+### 20261223-codex-paper-sfx-sync-002 — coordination: sync Paper Sound Pack after the v0.7.1 art drop
+- Date: 2026-12-23 (UTC). Actor: Codex. Task: Doc 33 C1 branch sync, codex/v08-paper-sfx, incorporating target ec5033b.
+- Preserved Claude's art wiring and art-drop revisions, the original sound delivery and its prior sync record. Resolved the sole ledger conflict while preserving all package files.
+- Evidence: `npx vitest run tests/paper-sfx.test.ts --maxWorkers=2` — `Test Files  1 passed (1)`, `Tests  40 passed (40)`. `npm run build` passed typecheck and Vite production build. [Work log](worklogs/codex/20261223-codex-paper-sfx-sync-002.md).
+- Next: Review PR #31 against Claude's updated integration branch, then wire gameplay and check phone playback.
