@@ -2360,6 +2360,175 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: All art-source validators PASS. [Work log](worklogs/claude/20261224-claude-v092-validator-001.md).
 - Next: Publish v0.9.2 from this commit.
 
+<!-- change: 20261224-claude-v092-live-001 -->
+### 20261224-claude-v092-live-001 — v0.9.2 verified live
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V09.2 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 61dd624 (bundle index-WQAcm-dd.js) within 10 s. Live phone smoke 40/40, zero browser errors (the Content-Security-Policy meta included).
+
+<!-- change: 20261224-claude-v1-plan-001 -->
+### 20261224-claude-v1-plan-001 — docs: the road to v1.0 (doc 43) — release criteria, workstreams and the accumulating backlog
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy asked for a substantial push toward v1.0 (content close, polish to grow). Doc 43 sets 12 v1.0 criteria (no Critical/High open, saves never lost, Defend front and centre, first-hour peaks, late game stays a game, every system explained, juice, one coherent look, accessible, fast, installable/offline, content complete) and 8 workstreams with every backlog item, its doc 41 source and status.
+- Evidence: Docs only. [Work log](worklogs/claude/20261224-claude-v1-plan-001.md).
+- Next: W3 juice and W4 guidance teams start; W1 nav and W2 integration already building.
+<!-- change: 20261223-claude-v10-battle-controls-001 -->
+### 20261223-claude-v10-battle-controls-001 — feat(v0.10): battle stances, Workplace Incidents, Red Tape complaint
+- Date: 2026-12-23 (America/Chicago); actor: Claude (v0.10 subagent); task: Tommy's "more controls over auto battle / an event every 5 turns", lead-approved for v0.10; worktree branch off v09-int c01fe32. Not pushed.
+- Stances, one per post (`DungeonState.stances`, optional and repaired; Balanced stored as absent):
+  - Hold: ATK −15%, DEF +20%.
+  - All-out: ATK +20%, DEF −15%.
+  - Protect (boss posts): crew take 50% of hits aimed at the boss, ATK −10%.
+  - Focus healer: a healer first, else the most wounded hero, through a taunt, ATK −20%.
+  - DEF acts on damage taken. As a stat, All-out was strictly dominant.
+  - Where they are set: a 44 px chip row in StaffPicker, and a compact picker on the battle intro. The intro re-runs the waiting fight on the same seed and locks at first playback (`raid.stanceLocked`), so watch, reload and switch is closed. Autopilot never changes a stance.
+- Workplace Incidents, from Dungeon 2:
+  - Ten incidents, weighted, on their own rng stream on the battle seed.
+  - Telegraphed after turn 4, fired after turn 5, every 5 turns, at most 3 a battle.
+  - The event card is the v0.8 board card, speed-scaled, and Skip still works.
+- Red Tape complaint: once per battle, by hand only, 1 token stuns the strongest hero on turn 1.
+- Rollout: `incidents` after D1 and `stances` after D3, with memo lines and grandfathering; docs/35 updated. Design, tables and simulator results are in [docs/40](docs/40_BATTLE_CONTROLS.md).
+- Evidence:
+  - tsc clean.
+  - vitest 86 files / 1,218 tests (17 skipped); tests/v10-battle-controls.test.tsx has 32 tests.
+  - Exploit probes 15/15; build OK; phone smoke 40/40.
+  - Simulator, 192 paired raids a tier, Δ raid win vs Balanced at D2/D3/D5/D8:
+    - Hold +1.6/−4.2/+5.7/0
+    - All-out +2.1/+6.2/−3.1/−0.5
+    - Protect +1.1/−2.1/+3.7/−1.5
+    - Focus +1.1/−6.3/−5.7/0
+    - Incidents +0.6/−1.1/−3.1/+0.5
+  - Pacing guards are green and none was loosened, but two numbers moved:
+    - WP-01 HP-at-final-boss: 54.6 → 61.9% (≤ 66%).
+    - D5 clear median: 7.22 → 7.51 h.
+  - 390×844 screenshots are in the scratchpad (v10-battle).
+  - [Work log](worklogs/claude/20261223-claude-v10-battle-controls-001.md).
+- Next: Tommy decides whether autopilot should ignore post stances, the intro countdown length, the 3-incident cap, and incident art.
+
+<!-- change: 20261224-claude-v10-int-001 -->
+### 20261224-claude-v10-int-001 — v0.10 battle controls on v0.9.2: pacing tune, temps fit their desks, Fine-Tuning card at rank 2, gold past 2^53
+- Date: 2026-12-23 (America/Chicago); actor: Claude (engineer sub-agent); task: bring v10-int onto v0.9.2 and fix known issues, under the owner's standing approval; worktree branch off claude/focused-ptolemy-0g8hln cb1890d. Not pushed; version unchanged.
+- Merge 4c87d6c: v10-int (c476446) onto v0.9.2. Stance and incident rules read `isEarned`, so "Show all features" previews the stance row locked (R-051). Everything v0.9.1/v0.9.2 added is kept. Lead decisions are in docs/40 §6: autopilot keeps post stances, the 2.6 s intro pause and the 3-incident cap stay.
+- Pacing: monster #20 on `pace-a` was 3.41 h against the 3.05 h guard. Incidents cost two Dungeon 2 raids there, and hires follow the clears. Fix: Double shift weight 1 → 2; no guard loosened.
+  - Monster #20: 3.41 → 1.64 h. Rank 3: 3.18 → 3.15 h.
+  - 18-seed clear medians: D1 0.64 → 0.64 h, D3 3.23 → 2.99 h, D5 7.10 → 7.13 h.
+  - Incidents vs none: −0.5 / 0.0 / −1.0 / 0.0 points at D2 / D3 / D5 / D8.
+- Fixes:
+  - Rex F1: `fitTemps` sends extra temps home in save repair, Remodel and division switch (fuzz: 3 cases → 0).
+  - The Fine-Tuning card shows with its row at rank 2 and says the rest of the board opens after Dungeon 3.
+  - Gold past 2^53: a NaN price is refused (it used to charge NaN); MAX and the Remodel review show real prices; new `fullAmount`.
+  - The v0.10 battle tokens use the v0.9 palette.
+  - The e2e battle Skip locator no longer collides with the coach's Skip.
+- Evidence: tsc clean; vitest 1,391 passed / 52 skipped (new tests/v10-int.test.tsx, 22); build OK; phone smoke 40/40; 390×844 intro, chip and incident screenshots with zero page errors. [Work log](worklogs/claude/20261224-claude-v10-int-001.md).
+- Next: the lead reviews and merges; the coach "Skip" tap target (32 px) is still open.
+
+<!-- change: 20261224-claude-v1-juice-001 -->
+### 20261224-claude-v1-juice-001 — v1 juice (W3): Grand Opening, sound pass, roll anticipation, the moments, So close, Your calls, combo, local stats
+- Date: 2026-12-23 (America/Chicago); actor: Claude (juice team); task: docs/43 W3 (R-008, R-009, R-014, R-015, R-027, R-028, R-035, R-041, R-067); own worktree branch off claude/focused-ptolemy-0g8hln at 134bfc1.
+- Presentation only. There are no rule, balance, engine or save-field changes. New code is in `src/v04/ui/juice/`, with small marked mount points in RaidView, FloorPlan, DungeonsScreen, TavernScreen, StaffingPlan, Unlocks, AwayGoals, RewardReveal and moments.ts, V04App Settings (one line) and main.tsx.
+- R-008:
+  - Every dungeon clear gets a Grand Opening ceremony: a seal and a CLEARED stamp, the name hand-lettered, the next dungeon's blueprint, confetti, a fanfare and Continue.
+  - The paper cues are wired through `play()`: win/lose stingers, dice, landings per tile family, memo and unlock stamps, Collect, and the reward reveal.
+- R-009: the die tumbles for ~450 ms (scaled; instant at 4× and under reduced motion). Hope pips and Bullseye / So close chips are added, and the seeded roll is unchanged.
+- R-014: a Welcome aboard polaroid on hire, Exit Interview included.
+- R-028: the merger reveal gets the merger_slam fx, a rarity glow and a before → after stat line. Auto-merge now gets the same reveal.
+- R-027: a champion VS intro card.
+- R-015: "So close" plus a one-line Why on a loss. Nothing is offered for sale and the countdown is unchanged.
+- R-041: "Your calls" on the statement.
+- R-035: a display-only trap combo.
+- R-067: private local counters under "Your stats" in Settings, with Reset. They are never sent anywhere.
+- Every moment has a reduced-motion fallback. Each one honours the Sound and Vibration settings, holds like a drawer so it never stacks over other overlays, and files itself under Auto-continue.
+- Evidence:
+  - tsc is clean.
+  - Vitest: 1,371 passed, 52 skipped. The new `tests/v1-juice.test.tsx` has 34 tests. One v0.9.2 test files the Grand Opening first, by design.
+  - The build is OK.
+  - Phone smoke: 40/40.
+  - The 390×844 captures were reviewed.
+  - [Work log](worklogs/claude/20261224-claude-v1-juice-001.md).
+- Next:
+  - Lead review and integration alongside the nav (W1) and battle-controls teams; expect small RaidView overlaps.
+  - Tommy's call: should the champion card pause Auto-continue rather than file itself?
+  - Test the sounds on a physical phone.
+<!-- change: 20261224-claude-v10-nav-001 -->
+### 20261224-claude-v10-nav-001 — navigation overhaul: Defend on every screen, Company HQ, rooms
+- Date: 2026-12-24 (America/Chicago); actor: Claude; task: v0.10 navigation (Tommy: defending front and center; "you don't know where anything is"); worktree branch off claude/focused-ptolemy-0g8hln at cb1890d. Not pushed; no version bump.
+- The bar is Dungeons · Crew · **DEFEND** · Hire · HQ. Defend (always visible outside raid mode) opens the frontier's next raid via the Incident Report, resumes a raid in progress ("turn N"), says "Collect first" under the away sheet (which gains Collect & defend), and when disabled says why with a one-tap fix (relocate the previous team, post idle monsters, or Hire). Gear and Company are rooms of **Company HQ**, a directory of every department with a line, to-do badges and the rollout's "Opens after" notes; Everything A to Z lists every screen and panel. Room header (h1 + back) on every room; Back and Escape close the top sheet, then go up one level; drawers never stack two deep and take, trap and return focus (JUN-21/R-033). Home's OPEN FOR RAIDS removed (JUN-12). Presentation only: no rule, unlock or save change. Design and old → new map: docs/42_NAVIGATION.md.
+- Evidence: tsc clean; vitest 1,358 passed / 52 skipped; build OK; ui-kit validator PASS; phone smoke 40/40. [Work log](worklogs/claude/20261224-claude-v10-nav-001.md).
+- Next: Tommy playtest; decisions in docs/42 §7 (Gear in the bar or HQ, quick-action dock placement, auto-collect, small-phone Home density).
+
+<!-- change: 20261224-claude-v1-int-001 -->
+### 20261224-claude-v1-int-001 — v1.0 integration: battle controls, juice and navigation together
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v1.0 push (docs/43), branch v1-int → claude/focused-ptolemy-0g8hln.
+- Merged v0.10 integration (391c17d), W3 juice (ef09e86) and W1 navigation (28385bf). Conflicts: V04App wallet chips (nav's button-level names kept with the integration team's big-gold abbreviation), the Fine-Tuning explainer copy (rooms named + "rest opens after Dungeon 3"), an e2e comment.
+- Doc 43 statuses and lead decisions (nav open questions, champion card under Auto-continue, balance decisions) recorded.
+- Evidence: 1,446 tests passed (52 skipped); all art validators PASS; phone smoke 40/40 on the combined build. [Work log](worklogs/claude/20261224-claude-v1-int-001.md).
+
+<!-- change: 20261224-claude-v1-guidance-001 -->
+### 20261224-claude-v1-guidance-001 — v1.0 W4 guidance: next-step helper, Spotlight tours and one queue, Handbook pages, why-can't-I, choice cues, first session
+- Date: 2026-12-23 (America/Chicago); actor: Claude (guidance team); task: docs/43 W4 (C6), roadmap R-049, R-050, R-023, R-075, R-046, R-018, R-019, R-007; base 134bfc1.
+- Presentation only: no rule, price or rate changes; saves compatible (one optional `seen` mark). New: engine `nextStep.ts`, `whyNot.ts`, `choiceCues.ts`; UI `guide/` (Spotlight, queue, tours, NextStep, Cues). "Show me" files only its row and lands on a Spotlight; memos, explainers and tours never stack. Eight Handbook pages and nine glossary terms (placeholder copy for the narrative owner), pages locked until their department opens. Nav-team files got small mount points only.
+- Evidence: tsc clean; 1,357 tests passed (52 skipped), incl. the 8 h golden save's first row "Post 9 idle monsters"; build OK; 11/11 art validators PASS; phone smoke 40/40. [Work log](worklogs/claude/20261224-claude-v1-guidance-001.md).
+- Next: lead integrates with the nav overhaul (move `NextStepButton`/`SpotlightHost` as needed); narrative owner replaces the copy; R-057 Tips archive and the tips registry remain.
+
+<!-- change: 20261224-claude-v1-int-002 -->
+### 20261224-claude-v1-int-002 — v1.0 integration: guidance meets navigation and battle controls
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v1.0 push (docs/43), branch v1-int.
+- Merged W4 guidance (7d6d7a4). Resolved 10 files: "Show me" now goes through navigation's go() then starts the department Spotlight; the memo's calm check uses rooms; the room header keeps Help (the top-bar Help from W4 dropped, the Directors spotlight hook and Handbook locking kept); the roll button keeps juice's no-spoiler die with W4's why-not label; the champion intro precedes the Incident Report, which carries W4's premise; e2e helpers keep selectRoom with W4's dismissTip.
+- Added Spotlight tours for Workplace Incidents and Battle stances (W4 predates them). One W4 test expected three D1 departments; Workplace Incidents is a fourth since v0.10, so the expectation now includes it.
+- Evidence: [work log](worklogs/claude/20261224-claude-v1-int-002.md).
+
+<!-- change: 20261224-claude-v1-int-003 -->
+### 20261224-claude-v1-int-003 — docs: doc 43 W4 rows merged on v1-int
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Status sync after the W4 merge.
+- Evidence: Docs only. [Work log](worklogs/claude/20261224-claude-v1-int-003.md).
+- Next: Next wave: W6 screens, W8 platform.
+
+<!-- change: 20261224-claude-v1-screens-001 -->
+### 20261224-claude-v1-screens-001 — v1.0 W6 "One coherent look" (C8): screen audit and scrapbook redesigns
+- Date: 2026-12-23 (America/Chicago); actor: Claude (W6 screens team); task: docs/43 W6; own worktree branch off local `v1-int` at b66b610. Not pushed; no version bump.
+- Audit: [docs/45_SCREEN_AUDIT.md](docs/45_SCREEN_AUDIT.md) lists the offenders, worst first, with before and after pairs in `docs/screen-audit/`.
+- Redesigned in the scrapbook language: hand-lettered titles on paper, ledger lines, the theme's buttons, and seals and stamps for state.
+  - **Promotion ceremony:** a Board letter with the rank pin in a wax seal, the PROMOTED stamp, unlocks as sticky notes and `confetti_burst`.
+  - **Reward and chest reveals:** a lined paper card, and fixes for the white-on-cream item name and the full-width single card.
+  - **Board of Directors:** a wax-seal seating chart, polaroids, a seat stamp and a stats ledger line.
+  - **Item Audit**, the **Divisions** tabs (fixes dark red on tomato), the **Buyout** term sheet, the **Director's Chair** (fixes a picker that opened off-screen), **Case Files** mugshot windows and the **Strategy Board** (locked nodes now pass AA).
+  - Every sheet's meta lines wrap. This fixes a CSS load-order clip such as "Deepest dungeon cleared: 1..".
+- Presentation only:
+  - New `src/v04/ui/v1-screens.css`, loaded last.
+  - Small markup changes in V04App `Ceremony`, Directors and AuditView; `v7d-btn` → `g6-btn v1-act`. Labels and accessible names are unchanged.
+  - No engine, save, navigation, ManageDrawer or Remodel changes.
+- Evidence:
+  - tsc is clean.
+  - Vitest: 1,466 passed, 52 skipped; no test changed.
+  - `npm run build` is OK.
+  - All 11 art validators PASS.
+  - Phone smoke: 40/40.
+  - Before and after captures at 390×844, 360×640 and 1280×800 were reviewed.
+  - [Work log](worklogs/claude/20261224-claude-v1-screens-001.md).
+- Next:
+  - Lead merge into v1-int.
+  - The art list in docs/45 goes to the ChatGPT queue: binder page, story and champion frames, promotion letterhead, stamps, seating chart, division tabs and mugshot wall.
+  - The Settings sheet as a folder is left to the shell owner.
+<!-- change: 20261224-claude-v1-platform-001 -->
+### 20261224-claude-v1-platform-001 — v1.0 W8 platform: installable, offline, update toast, save codes, perf budget
+- Date: 2026-12-23 (America/Chicago); actor: Claude (platform team); task: docs/43 W8 (C10, C11, C2); worktree branch off v1-int at b66b610. Not pushed; no version bump.
+- Web app manifest and icons (sub-path safe, theme09 colours); a dependency-free service worker generated at build (`scripts/sw-precache.mjs`): shell precached per build, art cache-first and warmed in the background, navigations served from the cached page so the game opens offline. A new build waits for the player's "A new version is ready · Reload" (never in raid mode, never by itself). CSP allows only this origin's worker and manifest. Settings: Save code export/import (the encodeSave envelope plus an optional note; import through the repair path, summary, confirm, current save backed up; newer-version guard) and This device (saves protected from cleanup yes/no, offline, installed, install). Boot card for first paint; Remodel editor split into a lazy chunk. No gameplay or save-format change. Design and numbers: docs/46_PLATFORM.md.
+- Evidence: tsc clean; vitest 1,488 passed / 52 skipped; build OK; phone smoke 42/42 (40 + new offline test). 4× CPU + Slow 4G: Defend ready cold 3.63 → 3.16 s, warm 0.70 → 0.56 s, plays offline. [Work log](worklogs/claude/20261224-claude-v1-platform-001.md).
+- Next: real-phone checks (docs/46 §7); Tommy names the home-screen label; screen teams take the three >200 ms taps on the 20 h save (Crew first open, Defend, Collect all).
+
+<!-- change: 20261224-claude-v1-int-004 -->
+### 20261224-claude-v1-int-004 — v1.0 integration: themed screens and platform
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v1.0 push (docs/43), branch v1-int.
+- Merged W6 screens (1cd2738, no conflicts) and W8 platform (dc433ab, ledger only). Home-screen name set to "Architect" in the manifest and the iOS title (lead call). Doc 43 W6/W8 statuses and the open performance items recorded.
+- Evidence: 1,488 tests passed (52 skipped); phone smoke 42/42 including the new offline test; the build precaches 20 shell files and caches 1,360 art files on use. [Work log](worklogs/claude/20261224-claude-v1-int-004.md).
+
+<!-- change: 20261224-claude-v010-001 -->
+### 20261224-claude-v010-001 — version 0.10.0
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.10 release, branch v1-int.
+- v0.10 = v0.9.2 + battle controls and fixes, W1 navigation and the Defend button, W3 juice, W4 guidance, W6 themed screens, W8 platform (PWA, offline, save code). The balance pass ships separately as v0.10.1.
+- Tommy, 2026-12-24: "STOP ASKING ME ABOUT PUBLISHING, JUST PUBLISH" — standing approval to publish each build once its checks pass; recorded in docs/43's decisions log.
+- Evidence: 1,488 tests passed (52 skipped); phone smoke 42/42 including offline. [Work log](worklogs/claude/20261224-claude-v010-001.md).
+
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
@@ -2418,3 +2587,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: V09.2 release, branch gh-pages (Tommy: "Yes, please proceed").
 - Static build of source cb1890d570fcbca6cb339f3b70bbf152648591b8 (tree b853814a373fd56ce8fc991dc47872252c3da901) from a clean detached worktree. App code identical to cff2224, which passed 1,337 tests and phone smoke 40/40 in the clean copy; cb1890d changes only the ui-kit validator, and all art-source validators PASS. Previous deployment 6c9d3d9.
 - Evidence: [work log](worklogs/claude/20261224-claude-v092-publish-001.md); live verification follows.
+
+<!-- change: 20261224-claude-v010-publish-001 -->
+### 20261224-claude-v010-publish-001 — Publish v0.10.0 to GitHub Pages
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10 release, branch gh-pages (Tommy's standing approval: "JUST PUBLISH").
+- Static build of source ce91867cc37f250ebf12217e377dbb6ef9154d28 (tree 5d44ce5a56f5ea9ce844f22048c583623f5d3386) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1,488 tests, phone smoke 42/42 (incl. offline). The whole dist is copied now (sw.js, manifest, PWA icons). Previous deployment 61dd624.
+- Evidence: [work log](worklogs/claude/20261224-claude-v010-publish-001.md); live verification follows.
