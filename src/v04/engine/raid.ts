@@ -1,13 +1,13 @@
 import { shareMult } from './buyout';
 import { createRng } from '../../engine/rng';
 import { CLASSES, TUNING } from './data';
-import { BONES, GEMS, RAID, bonesPerAction, firstClearGems, partiesToClear, ticketGold, trapDamagePct, TRAP_BASE } from './data05';
+import { BONES, GEMS, RAID, bonesPerAction, firstClearGems, partiesToClear, tempSalary, ticketGold, trapDamagePct, TRAP_BASE } from './data05';
 import { CONTENT } from './content';
 import { CONTENT05, trapText } from './content05';
 import { simulateBattle, type BattleMods, type BattleResult, type Combatant } from './battle';
-import { buildCrew } from './shift';
+import { buildCrew, buildTemps, isTempId, tempId } from './shift';
 import { generateRaidParty, heroResist, type Hero, type HeroItem, type PartyInfo } from './heroes';
-import { dungeonOf, gatesFor, layoutOf, newDungeon, stationedIn, type DungeonState } from './dungeon';
+import { dungeonOf, gatesFor, layoutOf, newDungeon, postKey, postsOf, stationedIn, tempCount, tempsAt, type DungeonState, type Post } from './dungeon';
 import { walk } from './board';
 import { companyBonus, monsterStats } from './stats';
 import { SKILL_MAX_LEVEL } from './skills';
@@ -75,6 +75,8 @@ export interface RaidOutcome {
   director?: DirectorEvent;
   /** v0.7b divisions: gems paid for stolen parcels (already included in `gems`). */
   parcelGems?: number;
+  /** Temp Agency: temps on the payroll this raid and the salary already taken out of `gold` (which is net). */
+  temps?: number; salary?: number;
 }
 
 const fail = (message: string): never => { throw new Error(message); };
@@ -99,7 +101,7 @@ const pickFrom = <T,>(rng: { nextFloat(): number }, list: readonly T[]): T => li
 export function startRaid(c: CompanyState, n: number): CompanyState {
   if (c.raid) fail('A raid is already in progress.');
   const d = dungeonOf(c, n);
-  if (!stationedIn(d).some(uid => c.monsters.some(m => m.uid === uid))) fail('Nobody is stationed in this dungeon yet. Assign monsters on its Stations screen first.');
+  if (!stationedIn(d).some(uid => c.monsters.some(m => m.uid === uid)) && !tempCount(d, c)) fail('Nobody is stationed in this dungeon yet. Assign monsters on its Stations screen first.');
   const total = partiesToClear(n);
   const replay = d.cleared;
   const raidNo = replay ? Math.max(1, Math.ceil(total * RAID.replayDifficulty)) : Math.min(total, d.raidsWon + 1);
@@ -163,9 +165,13 @@ function fight(c: CompanyState, r: RaidState, context: BattleContext): RaidState
   const t = talentBonus(c);
   const mult = context.kind === 'boss' ? 1 + (r.fortify[context.gate] ?? 0) / 100 : 1 + (RAID.roomLevelBonusPct + t.roomLevelBonusPct) * ((tile?.level ?? 1) - 1) / 100;
   const staff = buildCrew(c, postMonsters(d, context), r.cards, r.monsterHp, mult);
+  // Temp Agency: temps fill the post's empty desks after its monsters.
+  const post: Post = context.kind === 'boss' ? { kind: 'boss', gate: context.gate } : { kind: 'room', tile: context.tile };
+  const at = postsOf(d).findIndex(p => postKey(p) === postKey(post));
+  const temps = buildTemps(c, d.n, postKey(post), Math.max(0, at), tempsAt(d, post, c), r.cards, r.monsterHp, mult);
   // v0.7 directors: the seated Director fronts the final-boss battle; its aura covers every battle in this dungeon.
   const lord = context.kind === 'boss' && context.gate === 'final' && d.director ? directorCombatant(c, d, r.monsterHp[DIRECTOR_UNIT_PREFIX + d.director]) : null;
-  const crew = lord ? [lord, ...staff].map((u, slot) => ({ ...u, slot })) : staff;
+  const crew = [...(lord ? [lord] : []), ...staff, ...temps].map((u, slot) => ({ ...u, slot }));
   if (!crew.length) return null;
   // v0.7 Strategy Board: trap statuses at double strength (Operations 10), skill damage and early evolutions (R&D).
   const enemies = t.trapStatusPower > 1 ? heroCombatants(r).map(u => ({ ...u, statusPower: t.trapStatusPower })) : heroCombatants(r);
@@ -485,6 +491,11 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
     gold = abandoned ? 0 : Math.round(r.pot * RAID.consolationPct / 100 * downed * shareMult(c)); // ruling A-06: Leave forfeits consolation
     next = { ...next, gold: next.gold + gold };
   }
+  // Temp Agency payroll: every temp who fought or is still at a desk, taken from this raid's takings only.
+  const onDesk = postsOf(d).flatMap(post => Array.from({ length: tempsAt(d, post, c) }, (_, i) => tempId(n, postKey(post), i)));
+  const temps = new Set([...r.fought.filter(isTempId), ...onDesk]).size;
+  const salary = Math.min(gold, temps * tempSalary(n));
+  if (salary > 0) { gold -= salary; next = { ...next, gold: next.gold - salary }; }
   if (!won && !abandoned) {
     stolenGold = Math.floor(Math.min(Math.floor(next.gold * RAID.theftPct / 100), r.pot * RAID.theftCapPots) * t.theftMult);
     const worn = new Set(next.monsters.flatMap(m => Object.values(m.gear)));
@@ -515,6 +526,7 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
     gold, souls, xp: trained.length ? xp : 0, items, stolenGold, stolenItem, cleared: clearsNow, newDungeon: opened, bones: r.bones ?? 0, gems,
     ...(director ? { director } : {}),
     ...(parcels ? { parcelGems: parcels } : {}), // v0.7b divisions
+    ...(temps ? { temps, salary } : {}),
   };
   const done: CompanyState = {
     ...next, raid: null, lastOutcome: outcome,

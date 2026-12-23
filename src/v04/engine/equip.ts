@@ -16,10 +16,13 @@ export interface EquipChange { uid: string; slot: Slot; from?: string; to: strin
 export function itemScore(c: CompanyState, monster: MonsterInstance, itemUid: string, goldMatters: boolean): number {
   const item = c.inventory.find(i => i.uid === itemUid);
   if (!item) return 0;
+  // Scale by the monster's BARE stats (no gear), so the score never depends on what it already wears (review C1).
+  return scoreWith(monster, monsterStats(c, { ...monster, gear: {} }), item, goldMatters);
+}
+/** itemScore with the monster's bare stats already worked out (auto-equip scores every item for every monster). */
+function scoreWith(monster: MonsterInstance, base: ReturnType<typeof monsterStats>, item: CompanyState['inventory'][number], goldMatters: boolean): number {
   const s = itemStats(item);
   const magic = MONSTERS[monster.type].attack === 'magic';
-  // Scale by the monster's BARE stats (no gear), so the score never depends on what it already wears (review C1).
-  const base = monsterStats(c, { ...monster, gear: {} });
   const main = Math.max(1, magic ? base.mag : base.atk);
   const points = (s.crit ?? 0) + (s.critdmg ?? 0) + (s.dodge ?? 0);
   return (s.hp ?? 0) / 4 + (magic ? s.mag ?? 0 : s.atk ?? 0) + (s.def ?? 0) / 2 + (s.res ?? 0) / 2 + (s.spd ?? 0) / 2
@@ -38,8 +41,8 @@ function priority(c: CompanyState): { uid: string; frontier: boolean }[] {
       if (!seen.has(uid)) { seen.add(uid); out.push({ uid, frontier: d === frontier }); }
     }
   }
-  const power = (m: MonsterInstance) => { const s = monsterStats(c, m); return s.hp / 4 + s.atk + s.mag + s.def + s.res; };
-  for (const m of [...c.monsters].sort((a, b) => power(b) - power(a))) if (!seen.has(m.uid)) out.push({ uid: m.uid, frontier: false });
+  const power = new Map(c.monsters.map(m => { const s = monsterStats(c, m); return [m.uid, s.hp / 4 + s.atk + s.mag + s.def + s.res]; }));
+  for (const m of [...c.monsters].sort((a, b) => power.get(b.uid)! - power.get(a.uid)!)) if (!seen.has(m.uid)) out.push({ uid: m.uid, frontier: false });
   return out;
 }
 
@@ -49,21 +52,26 @@ export function autoEquip(c: CompanyState): { company: CompanyState; changes: Eq
   const reserved = new Set(c.monsters.filter(m => pinned.has(m.uid)).flatMap(m => Object.values(m.gear)).filter((x): x is string => !!x));
   const taken = new Set<string>();
   const gear = new Map<string, Partial<Record<Slot, string>>>();
+  // Same scores as itemScore, computed once per monster (bare stats) and per item (lookup) instead of per pair.
+  const items = new Map(c.inventory.map(i => [i.uid, i]));
+  const slotOf = new Map(c.inventory.map(i => [i.uid, gearDef(i.defId).slot]));
   for (const { uid, frontier } of priority(c)) {
     const monster = c.monsters.find(m => m.uid === uid);
     if (!monster || pinned.has(uid)) continue;
+    const bare = monsterStats(c, { ...monster, gear: {} });
     const loadout: Partial<Record<Slot, string>> = {};
     for (const slot of SLOTS) {
       let best: string | undefined, bestScore = 0;
       for (const item of c.inventory) {
-        if (taken.has(item.uid) || reserved.has(item.uid) || gearDef(item.defId).slot !== slot) continue;
-        const score = itemScore(c, monster, item.uid, frontier);
+        if (taken.has(item.uid) || reserved.has(item.uid) || slotOf.get(item.uid) !== slot) continue;
+        const score = scoreWith(monster, bare, item, frontier);
         if (score > bestScore) { best = item.uid; bestScore = score; }
       }
       // Keep the current item unless the best is clearly better (stops near-ties swapping back and forth).
       const current = monster.gear[slot];
-      if (current && best !== current && !taken.has(current) && !reserved.has(current) && c.inventory.some(i => i.uid === current)
-          && bestScore <= itemScore(c, monster, current, frontier) * 1.02) best = current;
+      const held = current ? items.get(current) : undefined;
+      if (current && held && best !== current && !taken.has(current) && !reserved.has(current)
+          && bestScore <= scoreWith(monster, bare, held, frontier) * 1.02) best = current;
       if (best) { loadout[slot] = best; taken.add(best); }
     }
     gear.set(uid, loadout);

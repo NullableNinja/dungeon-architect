@@ -17,8 +17,11 @@ export const TUNING = {
   attributeBase: 36, attributeGrowth: 1.1, rankCostStep: 1.6,
   soulBase: 3, soulGrowth: 1.15,
   gearBase: 6, gearGrowth: 1.07,
-  hireBase: 30, hireGrowth: 1.45, freeHires: 5,
+  // Economy audit (docs/26_ECONOMY_AUDIT.md): hires cost 50 × 1.07^(owned − 5), was 30 × 1.45^(owned − 5).
+  hireBase: 50, hireGrowth: 1.07, freeHires: 5,
   monsterLevelGrowth: 0.03, rankStatMult: 1.15,
+  /** Flat multiplier on every monster's hp/atk/def/mag/res: fewer desks, stronger monsters (economy audit). */
+  crewStatMult: 1.3,
   gearLevelGrowth: 0.1, gearPointGrowth: 0.02,
   enemyFloorGrowth: 1.07, enemyWaveGrowth: 0.03, eliteMult: 1.5, championMult: 2.4,
   goldPerWave: 10, goldFloorGrowth: 1.065, soulsPerKill: 1,

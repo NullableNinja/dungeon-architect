@@ -43,7 +43,10 @@ describe('Investor Buyout', () => {
   it('shares stack across buyouts and raise monster stats', () => {
     const once = investorBuyout(cleared(8), 0);
     const plain = { ...once, shares: 0 };
-    expect(monsterStats(once, once.monsters[0]!).hp).toBeCloseTo(monsterStats(plain, plain.monsters[0]!).hp * shareMult(once), 5);
+    // monsterStats rounds to 0.1, so each side carries up to 0.05 of rounding (the plain side scaled by the share bonus).
+    // Economy package: crew stats ×1.3 made those rounding errors visible at 5 decimals.
+    expect(Math.abs(monsterStats(once, once.monsters[0]!).hp - monsterStats(plain, plain.monsters[0]!).hp * shareMult(once))).toBeLessThanOrEqual(0.05 * (1 + shareMult(once)) + 1e-9);
+    expect(shareMult(once)).toBeGreaterThan(1);
     const again = investorBuyout({ ...once, dungeons: cleared(8).dungeons }, 0);
     expect(again.shares).toBeGreaterThan(once.shares!);
     expect(again.buyouts).toBe(2);

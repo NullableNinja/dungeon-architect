@@ -31,6 +31,8 @@ export interface DungeonState {
   chords?: number;
   /** v0.7 Director's Chair: the id (theme) of the Director seated here. */
   director?: string;
+  /** Temp Agency: temps on each post's empty desks, keyed by `postKey` (absent = none). */
+  temps?: Record<string, number>;
 }
 export type Post = { kind: 'room'; tile: number } | { kind: 'boss'; gate: BossGate };
 
@@ -82,7 +84,8 @@ export const postOf = (c: CompanyState, uid: string): { n: number; post: Post } 
  * Slots at a post. Pass the company (v0.7: Strategy Board HR nodes add a slot to every minion room at node 5 and to
  * every boss room at node 10); a bare rank still works and gives the base count without talents.
  */
-export function capacity(d: DungeonState, post: Post, who: number | Pick<CompanyState, 'rank' | 'talents'>): number {
+export type SlotsFor = number | Pick<CompanyState, 'rank' | 'talents'>;
+export function capacity(d: DungeonState, post: Post, who: SlotsFor): number {
   const rank = typeof who === 'number' ? who : who.rank;
   const extra = typeof who === 'number' ? { roomSlots: 0, bossSlots: 0 } : talentBonus(who);
   if (post.kind === 'boss') return bossSlots(post.gate, rank) + extra.bossSlots;
@@ -113,8 +116,11 @@ export function station(c: CompanyState, n: number, post: Post, uids: string[]):
   // v0.7b divisions: one post across ALL divisions, so the monster also leaves any parked division's track.
   if (c.divisions) next = { ...next, divisions: Object.fromEntries(Object.entries(c.divisions).map(([id, list]) => [id, list?.map(d => withoutMonsters(d, uids))])) };
   const d = dungeonOf(next, n);
-  const placed = post.kind === 'boss' ? { ...d, bosses: { ...d.bosses, [post.gate]: [...uids] } } : { ...d, rooms: { ...d.rooms, [String(post.tile)]: [...uids] } };
-  next = replaceDungeon(next, placed);
+  const placed: DungeonState = post.kind === 'boss' ? { ...d, bosses: { ...d.bosses, [post.gate]: [...uids] } } : { ...d, rooms: { ...d.rooms, [String(post.tile)]: [...uids] } };
+  // A real hire takes a temp's desk: the post keeps only as many temps as still fit beside its monsters.
+  const key = postKey(post), temps = placed.temps?.[key] ?? 0;
+  const keep = Math.max(0, Math.min(temps, capacity(placed, post, c) - uids.length));
+  next = replaceDungeon(next, keep === temps ? placed : { ...placed, temps: { ...placed.temps, [key]: keep } });
   return next;
 }
 export function unstation(c: CompanyState, uid: string): CompanyState {
@@ -132,6 +138,44 @@ export function upgradePrice(c: CompanyState, n: number, index: number): number 
 }
 /** v0.7: gold to build the next trap in dungeon n, after the Strategy Board build discount. */
 export const addTrapPrice = (c: CompanyState, n: number) => Math.round(addTrapCost(n, trapCount(dungeonOf(c, n))) * talentBonus(c).buildCostMult);
+
+// ---------- Temp Agency (docs/26_ECONOMY_AUDIT.md) ----------
+export const postKey = (post: Post) => (post.kind === 'boss' ? `boss:${post.gate}` : `room:${post.tile}`);
+/** Every post of a dungeon: boss rooms (Dungeon Heart first), then minion rooms in board order. */
+export const postsOf = (d: DungeonState): Post[] => [
+  { kind: 'boss', gate: 'final' }, { kind: 'boss', gate: 'mid' }, { kind: 'boss', gate: 'mini' },
+  ...Object.keys(d.rooms).map(Number).sort((a, b) => a - b).map(tile => ({ kind: 'room' as const, tile })),
+];
+const realAt = (d: DungeonState, post: Post) => (post.kind === 'boss' ? d.bosses[post.gate] : d.rooms[String(post.tile)] ?? []);
+/**
+ * Temps working at one post (never more than the desks its monsters leave free). Pass the company, as for `capacity`:
+ * Strategy Board HR slots are desks a temp can fill too.
+ */
+export const tempsAt = (d: DungeonState, post: Post, who: SlotsFor) => Math.max(0, Math.min(Math.floor(d.temps?.[postKey(post)] ?? 0), capacity(d, post, who) - realAt(d, post).length));
+export const tempCount = (d: DungeonState, who: SlotsFor) => postsOf(d).reduce((t, post) => t + tempsAt(d, post, who), 0);
+/** Desks with neither a monster nor a temp. */
+export const emptyDesks = (d: DungeonState, who: SlotsFor) => postsOf(d).reduce((t, post) => t + capacity(d, post, who) - realAt(d, post).length - tempsAt(d, post, who), 0);
+/**
+ * One tap: a temp at every empty desk of dungeon n (or, with `bossesOnly`, at the boss rooms' empty desks). No fee now;
+ * each temp draws a salary per raid (`tempSalary`).
+ */
+export function hireTemps(c: CompanyState, n: number, bossesOnly = false): CompanyState {
+  const d = dungeonOf(c, n);
+  if (fightHere(c, n)) fail(FIGHT_LOCK);
+  const posts = postsOf(d).filter(post => !bossesOnly || post.kind === 'boss');
+  const free = (post: Post) => capacity(d, post, c) - realAt(d, post).length - tempsAt(d, post, c);
+  if (!posts.some(post => free(post) > 0)) fail('Every desk is already filled.');
+  const temps = { ...d.temps };
+  for (const post of posts) { const k = capacity(d, post, c) - realAt(d, post).length; if (k > 0) temps[postKey(post)] = k; }
+  return replaceDungeon(c, { ...d, temps });
+}
+/** Send every temp in dungeon n home. */
+export function dismissTemps(c: CompanyState, n: number): CompanyState {
+  const d = dungeonOf(c, n);
+  if (fightHere(c, n)) fail(FIGHT_LOCK);
+  const { temps: _gone, ...rest } = d;
+  return replaceDungeon(c, rest);
+}
 
 /** Raise a room or trap one level (gold). Persists for every later raid in this dungeon. */
 export function upgradeTile(c: CompanyState, n: number, index: number): CompanyState {

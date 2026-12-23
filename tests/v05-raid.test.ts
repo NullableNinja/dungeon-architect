@@ -35,8 +35,11 @@ describe('curves', () => {
     expect(Array.from({ length: 100 }, (_, i) => partiesToClear(i + 1)).reduce((a, b) => a + b, 0)).toBeLessThan(1000);
     expect(boardSize(1)).toBe(24); expect(boardSize(200)).toBe(40);
     expect(alarmGates(1)).toEqual([8, 16, 24]); expect(alarmGates(200)).toEqual([12, 24, 36]);
-    expect(bossSlots('final', 1)).toBe(3); expect(bossSlots('final', 12)).toBe(5);
-    expect([1, 5, 15].map(roomSlots)).toEqual([1, 2, 3]);
+    // Economy audit desks: boss rooms 1/2/3, +1 each at ranks 3 and 6; minion rooms 1 desk, 2 from Lv 15.
+    expect((['mini', 'mid', 'final'] as const).map(g => bossSlots(g, 1))).toEqual([1, 2, 3]);
+    expect((['mini', 'mid', 'final'] as const).map(g => bossSlots(g, 6))).toEqual([3, 4, 5]);
+    expect(bossSlots('final', 3)).toBe(4); expect(bossSlots('final', 12)).toBe(5);
+    expect([1, 5, 14, 15, 100].map(roomSlots)).toEqual([1, 1, 1, 2, 2]);
     for (const v of [partiesToClear(200), addTrapCost(200, 30), upgradeCost('trap', 500, 200), managerCost(200)]) expect(Number.isFinite(v)).toBe(true);
   });
 });
@@ -65,8 +68,8 @@ describe('dungeon boards and stations', () => {
     let c = { ...newCompany('s'), gold: 1e9 };
     const d = dungeonOf(c, 1);
     const room = d.tiles.findIndex(t => t.kind === 'minion_room');
-    for (let i = 0; i < 4; i++) c = upgradeTile(c, 1, room);
-    expect(dungeonOf(c, 1).tiles[room]!.level).toBe(5);
+    for (let i = 0; i < 14; i++) c = upgradeTile(c, 1, room);
+    expect(dungeonOf(c, 1).tiles[room]!.level).toBe(15);
     c = station(c, 1, { kind: 'room', tile: room }, ['m:1', 'm:2']);
     const corridor = dungeonOf(c, 1).tiles.findIndex(t => t.kind === 'corridor');
     if (corridor >= 0) { c = addTrap(c, 1, corridor, 'fire_jet'); expect(dungeonOf(c, 1).tiles[corridor]).toEqual({ kind: 'trap', trap: 'fire_jet', level: 1 }); }

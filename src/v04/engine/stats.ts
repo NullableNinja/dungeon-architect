@@ -52,7 +52,7 @@ export function monsterStats(company: CompanyState, monster: MonsterInstance): F
       continue;
     }
     const raw = (key === 'spd' ? base[key] : base[key] * levelMult) + (gear[key] ?? 0);
-    out[key] = raw * core[key] * (1 + bonus[key] / 100) * (SCALES_WITH_RANK.has(key) ? rankMult : 1);
+    out[key] = raw * core[key] * (1 + bonus[key] / 100) * (SCALES_WITH_RANK.has(key) ? rankMult * TUNING.crewStatMult : 1);
   }
   // v0.7 roster and careers: the monster's rarity, career grade and renewal stars multiply the scaling stats; a career path adds its own.
   const v07 = RARITY_STAT_MULT[monsterRarity(monster)] * careerMultiplier(monster) * shareMult(company);

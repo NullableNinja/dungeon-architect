@@ -3,7 +3,7 @@ import { CONTENT, gearDef } from './content';
 import { attributeCost, canPromote, rankCap, soulCost } from './economy';
 import { addXp, buySoulLevel, buyAttribute, equip, hire, hirePrice, levelItem, levelItemCost, promote, tavernRarities } from './actions';
 import { newCompany, type CompanyState } from './company';
-import { capacity, claimIncome, dungeonOf, hireManager, levelUpManager, station, stationedIn, totalLevels, upgradePrice, upgradeTile, type Post } from './dungeon';
+import { capacity, claimIncome, dungeonOf, emptyDesks, hireManager, hireTemps, levelUpManager, postOf, postsOf, station, stationedIn, tempCount, totalLevels, upgradePrice, upgradeTile, type DungeonState, type Post } from './dungeon';
 import { incomePerHour, managerCost, managerLevelCost } from './data05';
 import { NODES_PER_BRANCH, buyTalent, nextTalentCost, type BranchId } from './talents';
 import { claimObjective, ensureDaily, objectiveDone } from './daily';
@@ -24,16 +24,56 @@ const SOUL_PRIORITY: SubId[] = ['hp', 'atk', 'mag', 'def', 'res', 'spd', 'crit',
 const attempt = <T,>(fn: () => T): T | null => { try { return fn(); } catch { return null; } };
 /** v0.7 Strategy Board climb order for the policy player: the branch with the fewest nodes, ties in this order. */
 const TALENT_ORDER: BranchId[] = ['finance', 'hr', 'operations', 'rnd'];
-/** v0.7 simulator switches (design §10): buy Strategy Board nodes, claim the Daily Briefing (4 h of play = 1 day). */
-export interface SimOptions { talents: boolean; dailies: boolean }
-export const SIM_DEFAULTS: SimOptions = { talents: true, dailies: true };
 const power = (c: CompanyState, uid: string) => { const m = c.monsters.find(x => x.uid === uid); if (!m) return 0; const s = monsterStats(c, m); return s.hp * 0.25 + s.atk + s.mag + s.def + s.res; };
+/** Strongest first (power computed once per monster; same order as sorting on power directly). */
+const byPower = (c: CompanyState, uids: string[]) => { const p = new Map(uids.map(u => [u, power(c, u)])); return uids.sort((a, b) => p.get(b)! - p.get(a)!); };
+
+/**
+ * How the policy player staffs dungeons. 'roaming' (v0.5 default): the best monsters follow the dungeon being raided
+ * and old dungeons keep whoever is left. 'sticky' (how Tommy plays): a monster stays in the dungeon it was first
+ * posted to, so each new dungeon is staffed only by new hires (and temps). 'dedicated': every open dungeon keeps a
+ * full crew, so hires must fill every dungeon's desks, but the best monsters still defend the dungeon being raided.
+ */
+export type CrewPolicy = 'roaming' | 'sticky' | 'dedicated';
+/**
+ * Simulator switches. v0.7 (design §10): buy Strategy Board nodes, claim the Daily Briefing (4 h of play = 1 day).
+ * Economy audit (docs/26_ECONOMY_AUDIT.md): crew policy, Temp Agency use, a starting company and an early stop.
+ * Every field is optional; whatever is left out comes from `SIM_DEFAULTS`.
+ */
+export interface SimOptions {
+  talents?: boolean; dailies?: boolean;
+  crew?: CrewPolicy;
+  /** Temp Agency: before each raid, fill the raided dungeon's empty desks with temps (or only its boss desks). */
+  temps?: boolean | 'bosses';
+  /** Start from this company instead of a new one (buyout modelling), and stop once this dungeon is cleared. */
+  start?: CompanyState; stopAtClear?: number;
+}
+type ResolvedOptions = Required<Pick<SimOptions, 'talents' | 'dailies' | 'crew' | 'temps'>> & SimOptions;
+export const SIM_DEFAULTS: Readonly<ResolvedOptions> = { talents: true, dailies: true, crew: 'roaming', temps: false };
+/** SIM_DEFAULTS merged with the caller's options (HEAD-style `{ talents, dailies }` or audit-style `{ crew, temps, start }`). */
+export const simOptions = (options: SimOptions = {}): ResolvedOptions =>
+  ({ ...SIM_DEFAULTS, ...Object.fromEntries(Object.entries(options).filter(([, v]) => v !== undefined)) } as ResolvedOptions);
+/** Where gold came from and went, per hour of play (economy audit, docs/26_ECONOMY_AUDIT.md). */
+export const GOLD_IN = ['pot', 'consolation', 'tickets', 'memos', 'supervisor', 'sales', 'daily'] as const;
+export const GOLD_OUT = ['theft', 'salary', 'hire', 'build', 'forge', 'training', 'supervisors'] as const;
+export type GoldIn = typeof GOLD_IN[number];
+export type GoldOut = typeof GOLD_OUT[number];
+export type Book = (kind: GoldIn | GoldOut, amount: number) => void;
+/** Every desk of a dungeon, Strategy Board HR slots included. */
+const deskTotal = (c: CompanyState, d: DungeonState) => postsOf(d).reduce((t, post) => t + capacity(d, post, c), 0);
+/** Desks without a real monster in the dungeons this policy staffs (temps don't count). */
+export function unstaffedDesks(c: CompanyState, n: number, crew: CrewPolicy): number {
+  const ds = crew === 'dedicated' ? c.dungeons : crew === 'sticky' ? [c.dungeons.at(-1)!] : [dungeonOf(c, n)];
+  return ds.reduce((t, d) => t + deskTotal(c, d) - stationedIn(d).length, 0);
+}
 
 /** Strongest monsters guard the Dungeon Heart, then the mid- and mini-boss, then rooms. */
-export function arrange(c: CompanyState, n: number): CompanyState {
+export function arrange(c: CompanyState, n: number, crew: CrewPolicy = 'roaming'): CompanyState {
+  if (crew === 'dedicated') return arrangeDedicated(c, n);
+  if (crew === 'sticky') return arrangeSticky(c, n);
   const d = dungeonOf(c, n);
   // The best monsters defend the dungeon being raided; managed dungeons keep earning with whoever is left.
-  const free = c.monsters.map(m => m.uid).sort((a, b) => power(c, b) - power(c, a));
+  const free = byPower(c, c.monsters.map(m => m.uid));
   const posts: Post[] = [{ kind: 'boss', gate: 'final' }, { kind: 'boss', gate: 'mid' }, { kind: 'boss', gate: 'mini' },
     ...Object.keys(d.rooms).map(k => ({ kind: 'room' as const, tile: Number(k) }))];
   let i = 0;
@@ -45,9 +85,39 @@ export function arrange(c: CompanyState, n: number): CompanyState {
   return c;
 }
 
+/** Dedicated crews: the raided dungeon gets the strongest monsters, then every other dungeon (newest first) is filled. */
+function arrangeDedicated(c: CompanyState, n: number): CompanyState {
+  const order = [n, ...c.dungeons.map(d => d.n).filter(x => x !== n).reverse()];
+  const free = byPower(c, c.monsters.map(m => m.uid));
+  let i = 0;
+  for (const x of order) for (const post of postsOf(dungeonOf(c, x))) {
+    const take = free.slice(i, i + capacity(dungeonOf(c, x), post, c));
+    i += take.length;
+    c = station(c, x, post, take);
+  }
+  return c;
+}
+
+/** Sticky crews: only dungeon n's own monsters and the break room are reshuffled (strongest to the boss rooms). */
+function arrangeSticky(c: CompanyState, n: number): CompanyState {
+  const free = byPower(c, c.monsters.map(m => m.uid).filter(uid => { const at = postOf(c, uid); return !at || at.n === n; }));
+  let i = 0;
+  for (const post of postsOf(dungeonOf(c, n))) {
+    const take = free.slice(i, i + capacity(dungeonOf(c, n), post, c));
+    i += take.length;
+    c = station(c, n, post, take);
+  }
+  return c;
+}
+/** True when dungeon n has someone (a monster or a temp) to defend it. */
+export const canRaid = (c: CompanyState, n: number) => stationedIn(dungeonOf(c, n)).length > 0 || tempCount(dungeonOf(c, n), c) > 0;
+
 /** A sensible-but-simple player's spending between raids. */
-export function spend(c: CompanyState, n: number, now: number, opts: SimOptions = SIM_DEFAULTS): CompanyState {
-  for (const d of c.dungeons) if (d.cleared && !d.manager && c.gold >= managerCost(d.n) * 1.5) c = hireManager(c, d.n, now);
+export function spend(c: CompanyState, n: number, now: number, options: SimOptions = SIM_DEFAULTS, book: Book = () => {}): CompanyState {
+  const opts = simOptions(options);
+  const crew = opts.crew;
+  const track = (kind: GoldOut, next: CompanyState): CompanyState => { book(kind, c.gold - next.gold); return next; };
+  for (const d of c.dungeons) if (d.cleared && !d.manager && c.gold >= managerCost(d.n) * 1.5) c = track('supervisors', hireManager(c, d.n, now));
   // Supervisor levels that pay for themselves within ~2 hours of that dungeon's income.
   for (const x of c.dungeons) for (let guard = 0; guard < 100; guard++) {
     const m = dungeonOf(c, x.n);
@@ -55,23 +125,28 @@ export function spend(c: CompanyState, n: number, now: number, opts: SimOptions 
     const staff = stationedIn(m).length, tiles = m.tiles.filter(t => t.kind === 'minion_room' || t.kind === 'trap').length;
     const cost = managerLevelCost(m.n, m.manager.level);
     if (cost > 2 * incomePerHour(m.n, totalLevels(m), staff, tiles, m.manager.level) || c.gold < cost) break;
-    c = levelUpManager(c, m.n);
+    c = track('supervisors', levelUpManager(c, m.n));
   }
   const d = () => dungeonOf(c, n);
-  const posts = () => capacity(d(), { kind: 'boss', gate: 'final' }, c) + capacity(d(), { kind: 'boss', gate: 'mid' }, c) + capacity(d(), { kind: 'boss', gate: 'mini' }, c) + Object.keys(d().rooms).length;
   for (let guard = 0; guard < 5000; guard++) {
     if (canPromote(c.attributes, c.rank)) { const up = attempt(() => promote(c)); if (up) { c = up; continue; } }
     const managed = c.dungeons.filter(x => x.manager).reduce((t, x) => t + stationedIn(x).length, 0);
-    // v0.7 roster: hire the highest-tier candidate whose tiered price fits the budget.
-    if (c.monsters.length < posts() + managed) {
+    const newest = c.dungeons.at(-1)!;
+    // Audit fix: count every desk (a built-up room has two; HR talents add more); v0.5 counted one per minion room and under-hired.
+    const wanted = crew === 'dedicated' ? c.monsters.length < c.dungeons.reduce((t, x) => t + deskTotal(c, x), 0)
+      : crew === 'sticky' ? deskTotal(c, newest) > stationedIn(newest).length + c.monsters.filter(m => !postOf(c, m.uid)).length
+      : c.monsters.length < deskTotal(c, d()) + managed;
+    // v0.7 roster: hire the highest-tier candidate whose tiered price (hireCostFor) fits the budget.
+    if (wanted) {
       const pick = bestCandidate(c);
-      if (pick !== null) { const hired = attempt(() => hire(c, pick)); if (hired) { c = hired; continue; } }
+      if (pick !== null) { const hired = attempt(() => hire(c, pick)); if (hired) { c = track('hire', hired); continue; } }
     }
     const core = [...CORES].filter(k => c.attributes[k] < rankCap(c.rank)).sort((a, b) => c.attributes[a] - c.attributes[b])[0];
     const coreCost = core ? attributeCost(c.attributes[core] + 1, c.rank) : Infinity;
     let gearPick: { uid: string; cost: number } | null = null;
-    if (c.rank >= UNLOCKS.blacksmith) for (const m of c.monsters) for (const slot of SLOTS) {
-      const item = m.gear[slot] && c.inventory.find(i => i.uid === m.gear[slot]);
+    const inv = c.rank >= UNLOCKS.blacksmith ? new Map(c.inventory.map(i => [i.uid, i])) : null;
+    if (inv) for (const m of c.monsters) for (const slot of SLOTS) {
+      const item = m.gear[slot] && inv.get(m.gear[slot]!);
       if (item && item.level < 100) {
         const price = levelItemCost(item);
         if (price.bones <= c.bones && (!gearPick || price.gold < gearPick.cost)) gearPick = { uid: item.uid, cost: price.gold };
@@ -80,15 +155,15 @@ export function spend(c: CompanyState, n: number, now: number, opts: SimOptions 
     const tiles = d().tiles.map((t, i) => ({ t, i })).filter(({ t }) => t.kind === 'minion_room' || t.kind === 'trap');
     const tilePick = tiles.map(({ i }) => ({ i, cost: upgradePrice(c, n, i) })).sort((a, b) => a.cost - b.cost)[0];
     // Training toward the next promotion comes first; rooms, traps and gear get cheap leftovers.
-    const options = [
+    const choices = [
       core ? { kind: 'core', cost: coreCost } : null,
       gearPick ? { kind: 'gear', cost: gearPick.cost * (core ? 4 : 1.5) } : null,
       tilePick ? { kind: 'tile', cost: tilePick.cost * (core ? 5 : 2) } : null,
     ].filter((o): o is { kind: string; cost: number } => !!o).sort((a, b) => a.cost - b.cost);
-    const best = options.find(o => c.gold >= (o.kind === 'gear' ? gearPick!.cost : o.kind === 'tile' ? tilePick!.cost : o.cost));
-    if (best?.kind === 'core') { c = buyAttribute(c, core!); continue; }
-    if (best?.kind === 'gear') { c = levelItem(c, gearPick!.uid); continue; }
-    if (best?.kind === 'tile') { c = upgradeTile(c, n, tilePick!.i); continue; }
+    const best = choices.find(o => c.gold >= (o.kind === 'gear' ? gearPick!.cost : o.kind === 'tile' ? tilePick!.cost : o.cost));
+    if (best?.kind === 'core') { c = track('training', buyAttribute(c, core!)); continue; }
+    if (best?.kind === 'gear') { c = track('forge', levelItem(c, gearPick!.uid)); continue; }
+    if (best?.kind === 'tile') { c = track('build', upgradeTile(c, n, tilePick!.i)); continue; }
     const sub = [...SOUL_PRIORITY].sort((a, b) => c.soulLevels[a] - c.soulLevels[b])[0]!;
     const soulPrice = c.rank >= UNLOCKS.soulTuning ? soulCost(c.soulLevels[sub] + 1) : Infinity;
     // v0.7: a Strategy Board node when it costs no more than three soul-tuning levels would.
@@ -101,9 +176,9 @@ export function spend(c: CompanyState, n: number, now: number, opts: SimOptions 
   if (c.rank >= TIER_UNLOCK_RANK.epic) for (let guard = 0; guard < 4 && c.gems >= CONTRACT.gems && LEGENDARY_IDS.some(id => !c.monsters.some(m => m.type === id)); guard++) c = hireContract(c);
   // v0.7 careers: everyone at Associate without a path picks the one that helps fights most; then merge duplicates.
   c = pickCareers(c);
-  c = mergeDuplicates(c);
+  c = track('hire', mergeDuplicates(c));
   // Treasury: a Rare Chest whenever 40+ gems are banked.
-  for (let guard = 0; guard < 50 && c.gems >= chestPrice(c, 'rare'); guard++) c = openChest(c, 'rare').company;
+  for (let guard = 0; guard < 50 && c.gems >= chestPrice(c, 'rare'); guard++) { const g = c.gold; c = openChest(c, 'rare').company; book('sales', c.gold - g); }
   if (c.rank >= UNLOCKS.blacksmith) {
     c = autoMerge(c).company;
     // Salvage spare commons for bones once the stockroom passes 60 items.
@@ -111,13 +186,18 @@ export function spend(c: CompanyState, n: number, now: number, opts: SimOptions 
     const spare = c.inventory.filter(i => i.rarity === 'common' && !i.locked && !worn.has(i.uid)).sort((a, b) => a.level - b.level);
     for (const item of spare) { if (c.inventory.length <= 60) break; c = salvageItem(c, item.uid); }
   }
-  const score = (uid: string) => { const i = c.inventory.find(x => x.uid === uid)!; return RARITY_MULT[i.rarity] * (1 + 0.1 * (i.level - 1)); };
+  const score = (i: { rarity: keyof typeof RARITY_MULT; level: number }) => RARITY_MULT[i.rarity] * (1 + 0.1 * (i.level - 1));
   const used = new Set<string>();
-  for (const m of [...c.monsters].sort((a, b) => power(c, b.uid) - power(c, a.uid))) for (const slot of SLOTS) {
-    const bestItem = c.inventory.filter(i => gearDef(i.defId).slot === slot && !used.has(i.uid)).sort((a, b) => score(b.uid) - score(a.uid))[0];
-    if (bestItem) { used.add(bestItem.uid); if (c.monsters.find(x => x.uid === m.uid)!.gear[slot] !== bestItem.uid) c = equip(c, m.uid, bestItem.uid); }
+  // Each slot's items best-first, computed once (the inventory doesn't change while gear is handed out).
+  const bySlot = Object.fromEntries(SLOTS.map(slot => [slot, c.inventory.filter(i => gearDef(i.defId).slot === slot).sort((a, b) => score(b) - score(a))]));
+  const crewOrder = byPower(c, c.monsters.map(m => m.uid));
+  for (const uid of crewOrder) for (const slot of SLOTS) {
+    const bestItem = bySlot[slot]!.find(i => !used.has(i.uid));
+    if (bestItem) { used.add(bestItem.uid); if (c.monsters.find(x => x.uid === uid)!.gear[slot] !== bestItem.uid) c = equip(c, uid, bestItem.uid); }
   }
-  return arrange(c, n);
+  c = arrange(c, n, crew);
+  if (opts.temps) { const bosses = opts.temps === 'bosses'; const tapped = attempt(() => hireTemps(c, n, bosses)); if (tapped) c = tapped; }
+  return c;
 }
 
 // ---------- v0.7 roster & careers policy ----------
@@ -158,65 +238,164 @@ export function pickCareers(c: CompanyState): CompanyState {
   return c;
 }
 
+/** What one raid looked like, for the raid-length model: rolls, battles, battle actions and picks. */
+export interface RaidShape { rolls: number; battles: number; actions: number; choices: number }
+/**
+ * Play time at a UI speed, from the raid screen's own timers: a roll is the die (1.15 s), ~4 hops (0.26 s each), the
+ * landing (1.1 s) and the autopilot pause (1 s), all divided by speed with floors; a battle is ~3 s of intro and
+ * outro plus one beat (0.95 s / speed, floor 0.32 s) per action; a pick is ~6 s of reading.
+ */
+const rollSeconds = (speed: number) => Math.max(0.65, 1.15 / speed) + 4 * Math.max(0.11, 0.26 / speed) + Math.max(0.55, 1.1 / speed) + Math.max(0.45, 1 / speed);
+export const raidMinutes = (s: RaidShape, speed = 1) => (s.rolls * rollSeconds(speed) + s.battles * 3 + s.actions * Math.max(0.32, 0.95 / speed) + s.choices * 6) / 60;
+
 /** Play one raid to the end. Returns the company and the seconds it took. */
-export function playRaid(c: CompanyState, n: number): { company: CompanyState; seconds: number; won: boolean } {
+export function playRaid(c: CompanyState, n: number, book: Book = () => {}): { company: CompanyState; seconds: number; won: boolean; shape: RaidShape } {
+  const start = c.gold;
   c = startRaid(c, n);
-  let seconds = 0;
+  let seconds = 0, memos = 0;
+  const shape: RaidShape = { rolls: 0, battles: 0, actions: 0, choices: 0 };
   for (let guard = 0; guard < 600 && c.raid; guard++) {
     const r = c.raid;
-    if (r.stage === 'roll') { c = rollDie(c); seconds += SECONDS.roll; }
-    else if (r.stage === 'battle') { c = resolveRaidBattle(c); seconds += SECONDS.battle; }
+    if (r.stage === 'roll') { c = rollDie(c); seconds += SECONDS.roll; shape.rolls += 1; }
+    else if (r.stage === 'battle') { shape.battles += 1; shape.actions += r.battle?.actions ?? 0; c = resolveRaidBattle(c); seconds += SECONDS.battle; }
     else if (r.stage === 'pick') {
       const offer = r.offer!;
       const skill = offer.find(isSkillOffer);
       const best = skill ?? [...offer].sort((a, b) => CARD_PREFERENCE.indexOf(CONTENT.cards.find(x => x.id === a)?.effect.type ?? '') - CARD_PREFERENCE.indexOf(CONTENT.cards.find(x => x.id === b)?.effect.type ?? ''))[0]!;
-      c = pickOffer(c, best); seconds += SECONDS.choice;
-    } else if (r.stage === 'build') { c = chooseBuild(c, 0); seconds += SECONDS.choice; }
-    else if (r.stage === 'memo') { c = chooseMemo(c, 0); seconds += SECONDS.choice; }
-    else if (r.stage === 'fork') { c = choosePath(c, r.fork!.options[r.turn % r.fork!.options.length]!); seconds += SECONDS.choice / 2; }
+      c = pickOffer(c, best); seconds += SECONDS.choice; shape.choices += 1;
+    } else if (r.stage === 'build') { c = chooseBuild(c, 0); seconds += SECONDS.choice; shape.choices += 1; }
+    else if (r.stage === 'memo') { const g = c.gold; c = chooseMemo(c, 0); seconds += SECONDS.choice; shape.choices += 1; if (c.raid) memos += c.gold - g; }
+    else if (r.stage === 'fork') { c = choosePath(c, r.fork!.options[r.turn % r.fork!.options.length]!); seconds += SECONDS.choice / 2; shape.choices += 0.5; }
   }
-  return { company: c, seconds, won: !!c.lastOutcome?.won };
+  const o = c.lastOutcome;
+  if (o) {
+    const salary = o.salary ?? 0;
+    book(o.won ? 'pot' : 'consolation', o.gold + salary);
+    book('salary', salary); book('theft', o.stolenGold); book('memos', memos);
+    book('tickets', c.gold - start - (o.gold - o.stolenGold) - memos);
+  }
+  return { company: c, seconds, won: !!o?.won, shape };
 }
 
+export interface HourStats {
+  hour: number; seconds: number;
+  /** Seconds spent with desks the player wanted to staff but could not afford to hire for. */
+  starvedSeconds: number;
+  /** Time-weighted desks without a real monster (policy dungeons), and desks left empty even after temps. */
+  unstaffed: number; empty: number; temps: number; desks: number;
+  income: Record<GoldIn, number>; spend: Record<GoldOut, number>;
+  raids: number; wins: number; frontier: number; rank: number; monsters: number; nextHire: number; gold: number;
+}
 export interface PacingReport {
   rankHours: Record<number, number>; clearHours: Record<number, number>; firstWinHours: number | null;
   raids: number; wins: number; hours: number; company: CompanyState; passiveShare: number;
   /** Attempts and wins per `dungeon:raid` (replays as `dungeon:R`). */
   trace: Record<string, [number, number]>;
+  /** Economy audit instrumentation. */
+  perHour: HourStats[];
+  /** Hours at which the crew reached N monsters. */
+  monsterHours: Record<number, number>;
+  /** Longest stretch (minutes) with no frontier win, hire, promotion or clear; and the longest unbroken gold-starved stretch. */
+  longestStallMin: number; longestStarvedMin: number;
+  /** Every stall over 10 minutes: when it started (hours), how long (minutes) and the frontier dungeon. */
+  stalls: { at: number; min: number; n: number }[];
+  /** Softer stalls: as above, but a 3% gain in the raided crew's power (training, gear, levels) also counts as progress. */
+  softStalls: { at: number; min: number; n: number }[]; longestSoftStallMin: number;
+  /** Raid shapes at the frontier (not replays), for the raid-length model. */
+  shapes: { n: number; shape: RaidShape; won: boolean }[];
 }
+const emptyHour = (hour: number): HourStats => ({
+  hour, seconds: 0, starvedSeconds: 0, unstaffed: 0, empty: 0, temps: 0, desks: 0,
+  income: Object.fromEntries(GOLD_IN.map(k => [k, 0])) as Record<GoldIn, number>,
+  spend: Object.fromEntries(GOLD_OUT.map(k => [k, 0])) as Record<GoldOut, number>,
+  raids: 0, wins: 0, frontier: 1, rank: 1, monsters: 0, nextHire: 0, gold: 0,
+});
 /** Play until `maxHours` of active play; offline time is not simulated (managers are claimed in active time only). */
-export function simulatePacing(seed: string, maxHours: number, opts: SimOptions = SIM_DEFAULTS): PacingReport {
-  let c = newCompany(seed, 0);
+export function simulatePacing(seed: string, maxHours: number, options: SimOptions = SIM_DEFAULTS): PacingReport {
+  const opts = simOptions(options);
+  const crew = opts.crew;
+  let c = opts.start ?? newCompany(seed, 0);
   let seconds = 0, losses = 0, raids = 0, wins = 0, passive = 0, active = 0;
   let firstWin: number | null = null;
   const rankHours: Record<number, number> = { 1: 0 };
   const clearHours: Record<number, number> = {};
   const trace: Record<string, [number, number]> = {};
+  const perHour: HourStats[] = [];
+  const monsterHours: Record<number, number> = {};
+  const shapes: PacingReport['shapes'] = [];
+  const stalls: PacingReport['stalls'] = [], softStalls: PacingReport['stalls'] = [];
+  let lastSoft = 0, softPower = 0, longestSoft = 0;
+  let lastProgress = 0, longestStall = 0, starvedSince: number | null = null, longestStarved = 0;
+  const hourAt = (t: number) => { const h = Math.floor(t / 3600); while (perHour.length <= h) perHour.push(emptyHour(perHour.length + 1)); return perHour[h]!; };
+  const book: Book = (kind, amount) => {
+    if (!amount) return;
+    const h = hourAt(seconds);
+    if ((GOLD_IN as readonly string[]).includes(kind)) h.income[kind as GoldIn] += amount; else h.spend[kind as GoldOut] += amount;
+  };
   while (seconds < maxHours * 3600) {
     const now = seconds * 1000;
-    for (const d of c.dungeons) if (d.manager) { const before = c.gold; c = claimIncome(c, d.n, now, addXp); passive += c.gold - before; }
+    for (const d of c.dungeons) if (d.manager) { const before = c.gold; c = claimIncome(c, d.n, now, addXp); passive += c.gold - before; book('supervisor', c.gold - before); }
     const frontier = c.dungeons.filter(d => !d.cleared).at(-1) ?? c.dungeons.at(-1)!;
     // After repeated losses at the frontier, farm the last cleared dungeon for loot and XP.
     const farm = losses >= 3 ? c.dungeons.filter(d => d.cleared).at(-1) : undefined;
-    const n = farm?.n ?? frontier.n;
+    let n = farm?.n ?? frontier.n;
     if (opts.dailies) {
       // A simulated day is 4 hours of play; claim whatever the briefing has finished.
       c = ensureDaily(c, simDate(seconds));
-      c.daily!.objectives.forEach((o, i) => { if (!c.daily!.claimed[i] && objectiveDone(c, o)) c = claimObjective(c, i); });
+      c.daily!.objectives.forEach((o, i) => { if (!c.daily!.claimed[i] && objectiveDone(c, o)) { const g = c.gold; c = claimObjective(c, i); book('daily', c.gold - g); } });
     }
-    c = spend(c, n, now, opts);
+    const owned0 = c.monsters.length, rank0 = c.rank, won0 = frontier.raidsWon;
+    c = spend(c, n, now, opts, book);
+    if (!canRaid(c, n)) {
+      // Nobody to defend it (sticky crews, no temps): replay the newest staffed dungeon, or wait a minute for supervisors.
+      const fallback = [...c.dungeons].reverse().find(x => x.cleared && canRaid(c, x.n));
+      if (!fallback) { seconds += 60; continue; }
+      n = fallback.n;
+      c = spend(c, n, now, opts, book);
+    }
+    const unstaffed = unstaffedDesks(c, n, crew), empty = emptyDesks(dungeonOf(c, n), c), temps = tempCount(dungeonOf(c, n), c);
+    const starved = unstaffed > 0;
     const before = c.gold;
     const raidKey = `${n}:${dungeonOf(c, n).cleared ? 'R' : dungeonOf(c, n).raidsWon + 1}`;
-    const result = playRaid(c, n);
+    const result = playRaid(c, n, book);
     const t = trace[raidKey] ?? [0, 0]; trace[raidKey] = [t[0] + 1, t[1] + (result.won ? 1 : 0)];
-    c = result.company; seconds += Math.max(30, result.seconds); raids += 1;
+    if (!dungeonOf(c, n).cleared) shapes.push({ n, shape: result.shape, won: result.won });
+    const took = Math.max(30, result.seconds);
+    const h = hourAt(seconds);
+    h.seconds += took; h.raids += 1; h.wins += result.won ? 1 : 0;
+    h.unstaffed += unstaffed * took; h.empty += empty * took; h.temps += temps * took;
+    h.desks += (crew === 'dedicated' ? c.dungeons : crew === 'sticky' ? [c.dungeons.at(-1)!] : [dungeonOf(c, n)]).reduce((t, x) => t + deskTotal(c, x), 0) * took;
+    if (starved) h.starvedSeconds += took;
+    c = result.company; seconds += took; raids += 1;
     active += Math.max(0, c.gold - before);
     if (result.won) { wins += 1; if (firstWin === null) firstWin = seconds / 3600; }
     losses = n === frontier.n ? (result.won ? 0 : losses + 1) : Math.max(0, losses - 2);
     if (rankHours[c.rank] === undefined) rankHours[c.rank] = seconds / 3600;
     for (const d of c.dungeons) if (d.cleared && clearHours[d.n] === undefined) clearHours[d.n] = seconds / 3600;
+    for (let k = owned0 + 1; k <= c.monsters.length; k++) monsterHours[k] ??= seconds / 3600;
+    const progressed = c.monsters.length > owned0 || c.rank > rank0 || dungeonOf(c, frontier.n).raidsWon > won0;
+    const crewPower = stationedIn(dungeonOf(c, n)).reduce((t, uid) => t + power(c, uid), 0);
+    if (progressed || crewPower >= softPower * 1.03) {
+      const gap = seconds - took - lastSoft;
+      if (gap > 600) softStalls.push({ at: lastSoft / 3600, min: gap / 60, n: frontier.n });
+      longestSoft = Math.max(longestSoft, gap); lastSoft = seconds; softPower = crewPower;
+    }
+    if (progressed) {
+      const gap = seconds - took - lastProgress;
+      if (gap > 600) stalls.push({ at: lastProgress / 3600, min: gap / 60, n: frontier.n });
+      longestStall = Math.max(longestStall, gap); lastProgress = seconds;
+    }
+    if (starved) { starvedSince ??= seconds - took; longestStarved = Math.max(longestStarved, seconds - starvedSince); } else starvedSince = null;
+    if (opts.stopAtClear !== undefined && clearHours[opts.stopAtClear] !== undefined) break;
+    const end = hourAt(seconds - 1);
+    Object.assign(end, { frontier: c.dungeons.filter(d => !d.cleared).at(-1)?.n ?? c.dungeons.length, rank: c.rank, monsters: c.monsters.length, nextHire: hirePrice(c), gold: c.gold });
   }
-  return { rankHours, clearHours, firstWinHours: firstWin, raids, wins, hours: seconds / 3600, company: c, passiveShare: passive / Math.max(1, passive + active), trace };
+  longestStall = Math.max(longestStall, seconds - lastProgress);
+  for (const h of perHour) if (h.seconds) { h.unstaffed /= h.seconds; h.empty /= h.seconds; h.temps /= h.seconds; h.desks /= h.seconds; }
+  return {
+    rankHours, clearHours, firstWinHours: firstWin, raids, wins, hours: seconds / 3600, company: c, passiveShare: passive / Math.max(1, passive + active), trace,
+    perHour, monsterHours, longestStallMin: longestStall / 60, longestStarvedMin: longestStarved / 60, shapes, stalls, softStalls, longestSoftStallMin: Math.max(longestSoft, seconds - lastSoft) / 60,
+  };
 }
 /** Simulated calendar day for `seconds` of play (4 h a day), as a yyyy-mm-dd key from 2027-01-01. */
 export const simDate = (seconds: number) => new Date(Date.UTC(2027, 0, 1) + Math.floor(seconds / 14_400) * 86_400_000).toISOString().slice(0, 10);
