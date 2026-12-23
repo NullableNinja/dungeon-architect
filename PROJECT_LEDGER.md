@@ -1916,3 +1916,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - Art director: confirm the edge width (the brief's ~2 px/256 would be sub-pixel on screen).
   - Run the bake after processing D9 art.
   - When BattleView/RaidView/CrewScreen are free: React.memo board tiles and rows; move projectiles and fx stepping to transforms; windowed Gear grid; `fetchpriority` on the board background.
+
+<!-- change: 20261223-claude-v08-int-bites-perf-001 -->
+### 20261223-claude-v08-int-bites-perf-001 — merge board bites WP-01/15 and the mobile performance audit into v0.8
+- Date: 2026-12-22 (America/Chicago); actor: Claude (integration subagent); task: V05-RAID-BOARD (DEC-038) v0.8, worktree-agent-a74ea801bef3afaa1 on v08-int 99a8bc2. Not pushed.
+- Merges c88831b (a143cba) and 3f40bed (626b3eb). Both sides kept: v0.8 events, legibility chits and tooltip, bestFork Auto-path (burnt-out campfires now harmless), exploit fixes, sim policy hooks, build stamp, the v0.7.2 flash fix and the art wiring. The perf post index was renamed `postIndexOf`. The 48 new v0.7 monster sprites were baked (483/483). The e2e `readCompany` flushes coalesced saves. Board-bites probe guards were rebaselined to this base (tile share 0.33, smart-fork gap 6); no tuning changed.
+- Evidence: tsc clean; vitest 79 files / 1,095 tests; build OK; phone smoke 40/40 after each merge. D1 champion median attempts 4 → 1. 8 h medians (10 seeds): D1 0.78 → 0.59 h, D3 2.98 → 3.29 h, rank 3 3.14 → 3.13 h. [Work log](worklogs/claude/20261223-claude-v08-int-bites-perf-001.md).
+- Next: Tommy reviews the D1 champion at 1 attempt and the smart-fork gap (+15 → +7 points on this base); v0.8 review and publish.
