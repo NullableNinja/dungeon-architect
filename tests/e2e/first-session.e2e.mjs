@@ -1,4 +1,4 @@
-import { button, checkScreen, expect, mainNav, readCompany, test } from './session.mjs';
+import { button, checkScreen, expect, mainNav, readCompany, test, dismissAway } from './session.mjs';
 import { advanceRaid, firstOffer } from './raid-actions.mjs';
 
 const MAX_ROLLS = 80;
@@ -15,6 +15,7 @@ test('a fresh phone session finishes a raid and returns Home', async ({ app }, i
   const { page } = app;
   await page.goto('./');
   await expect(mainNav(page)).toBeVisible();
+  await dismissAway(page);
   const start = button(page, /^open for raids/i);
   await expect(start).toBeEnabled();
   await checkScreen(app, info, 'first-home');

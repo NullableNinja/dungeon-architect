@@ -1877,3 +1877,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy chose the top-scoring option from doc 37: the Scrapbook frame (28/35) as the company's own scrapbook, blueprint raid board, office props as content, plus the infernal layer (singed paper, ember accents, horned wax seals, demons in the visible slots) on the basalt-and-lava desk. Queue gains a HOLD item for the v0.9 theme art.
 - Evidence: Docs only; ledger guard. [Work log](worklogs/claude/20261223-claude-theme-decision-001.md).
 - Next: v0.9: token sheet and re-skin after v0.8 ships.
+
+<!-- change: 20261223-claude-v08-smoke-001 -->
+### 20261223-claude-v08-smoke-001 — test(v0.8): phone smoke tests handle the away sheet, reduced motion and greyed memo options
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- v0.8 smoke failed 30/40 for harness reasons, not game bugs: the 'While you were away' sheet opens over saves with supervisors (now collected and closed by a shared dismissAway step, tolerating sheets that close themselves), the breathing Play button never settled for Playwright (the suite now runs with reducedMotion 'reduce', which the game honours with 1 ms animations), and the first-session script picked a memo's first option even when it is correctly disabled (now the first enabled one).
+- Evidence: tests/e2e on v08-int e1223cd + this change: 40/40 at 390×844 and 360×640 (fresh, first session, 18 golden saves). [Work log](worklogs/claude/20261223-claude-v08-smoke-001.md).
+- Next: v0.8 review and publish once Tommy approves.

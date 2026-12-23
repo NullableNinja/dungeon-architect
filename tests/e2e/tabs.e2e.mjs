@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { advanceRaid, firstOffer } from './raid-actions.mjs';
-import { button, checkScreen, expect, mainNav, readCompany, recordSkip, SAVE_KEY, selectTab, test } from './session.mjs';
+import { button, checkScreen, expect, mainNav, readCompany, recordSkip, SAVE_KEY, selectTab, test, dismissAway } from './session.mjs';
 
 const fixtureDirectory = process.env.C4_SAVE_DIR ?? fileURLToPath(new URL('../fixtures/saves/', import.meta.url));
 const fixtures = existsSync(fixtureDirectory)
@@ -39,6 +39,7 @@ async function walkTabs(app, info, prefix) {
   const nav = mainNav(page);
   const hq = button(page, /^(?:‹\s*)?HQ$/i);
   await expect(nav.or(hq).first()).toBeVisible();
+  await dismissAway(page);
   if (await hq.isVisible()) {
     const incident = button(page, /^open the doors$/i);
     if (await incident.isVisible()) await incident.tap();

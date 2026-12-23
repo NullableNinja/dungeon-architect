@@ -22,6 +22,23 @@ export const test = playwrightTest.extend({
 });
 export { expect };
 
+/**
+ * v0.8 "While you were away" sheet: saves with supervisors open it on load. Collect, then close it, as a player would.
+ * A save with nothing waiting never shows it, so a short wait is all this costs.
+ */
+export async function dismissAway(page) {
+  const sheet = page.getByRole('dialog', { name: 'While you were away' });
+  if (!await sheet.waitFor({ timeout: 2_000 }).then(() => true, () => false)) return;
+  const collect = sheet.getByRole('button', { name: /^collect all$/i });
+  if (await collect.isEnabled().catch(() => false)) {
+    await collect.tap();
+    // Some collects close the sheet themselves once the tally finishes.
+    await sheet.waitFor({ state: 'hidden', timeout: 3_000 }).catch(() => {});
+  }
+  if (await sheet.isVisible()) await sheet.getByRole('button', { name: 'Close' }).tap({ timeout: 4_000 }).catch(async () => { if (await sheet.isVisible()) throw new Error('away sheet did not close'); });
+  await expect(sheet).toBeHidden();
+}
+
 export const mainNav = page => page.getByRole('navigation', { name: 'Main' });
 export const button = (page, name) => page.getByRole('button', { name });
 
