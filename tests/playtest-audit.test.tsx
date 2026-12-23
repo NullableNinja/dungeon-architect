@@ -39,7 +39,8 @@ describe('playtest audit fixes', () => {
   it('"Fill with best available" is disabled when nobody is free to fill the post', () => {
     const c = newCompany('pa-fill'); // the starting crew all guard the Dungeon Heart
     const html = renderToStaticMarkup(<ManageDrawer company={c} act={act} n={1} target={{ gate: 'mini' }} onClose={() => {}} />);
-    expect(html).toMatch(/<button type="button" class="v4-secondary" disabled="">Fill with best available<\/button>/);
+    // v1.0 W4 R-018: the disabled button says why (the Treasury's "Need 11 more gems" pattern).
+    expect(html).toMatch(/<button type="button" class="v4-secondary" disabled="">Fill with best available<small class="vg-why" data-why="true">Nobody idle\. [^<]+<\/small><\/button>/);
   });
   it('the Tavern hire buttons start enabled (the double-tap guard only rests the button just pressed)', () => {
     const html = renderToStaticMarkup(<TavernScreen company={newCompany('pa-hire')} act={act} />);

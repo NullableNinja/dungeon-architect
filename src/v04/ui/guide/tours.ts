@@ -1,0 +1,89 @@
+// v1.0 W4 (R-050, JUN-01 §3.2 table): the micro-tour behind each department memo's "Show me", and the Spotlight behind
+// each next-step row. Every step names a real control on the screen "Show me" lands on. Copy is the lead developer's
+// placeholder in the company voice (≤ 110 characters a line) for the narrative owner to replace.
+import type { FeatureId } from '../../engine/unlocks';
+import type { BossGate } from '../../engine/types';
+import type { NextStep } from '../../engine/nextStep';
+import type { SpotStep } from './Spotlight';
+
+const GATE_LABEL: Record<BossGate, string> = { mini: 'Mini-boss', mid: 'Mid-boss', final: 'Final boss' };
+/** The floor plan's button for a boss room (FloorPlan.tsx labels it "Staff the Mini-boss room"). */
+export const bossRoomTarget = (gate: BossGate) => `[aria-label="Staff the ${GATE_LABEL[gate]} room"]`;
+
+/** One tour per tiered department: what "Show me" points at, in order. */
+export const DEPARTMENT_TOURS: Record<Exclude<FeatureId, 'hire' | 'stations' | 'raids' | 'auto_equip' | 'supervisor'>, SpotStep[]> = {
+  traps: [
+    { target: '.v5-tile-corridor.manageable', line: 'Empty corridor: tap it to build a trap here. Every hit softens a party before your bosses.' },
+  ],
+  treasury: [
+    { target: '[aria-label^="Open Supply Crate"]', line: 'Gold buys chests of gear here. Rare chests need gems.' },
+  ],
+  forge: [
+    { target: '.g6-btn.primary.compact', line: 'Bones upgrade the gear your crew wears. Front line first: they take the hits.' },
+  ],
+  red_tape: [
+    { target: '.v6-play', line: 'Next raid, watch the ribbon in the raid header: each Red Tape token bends one roll by a tile.' },
+  ],
+  daily_briefing: [
+    { target: '[data-goal="briefing"]', line: 'Three small jobs a day, each with gems. Tap to see today’s.' },
+  ],
+  temp_agency: [
+    { target: '.v61-temps-chip', line: 'Temps fill empty desks at 70% strength for a salary each raid. Post idle monsters first.' },
+  ],
+  strategy_board: [
+    { target: '[data-spot="strategy-board"]', line: 'Souls buy permanent upgrades here. Each one raises the price of the rest, so pick an order.' },
+  ],
+  contracts: [
+    { target: '[data-contract] .v4-buy', line: 'Gems sign a Legendary monster. A type you don’t have is guaranteed within 3.' },
+  ],
+  room_levels: [
+    { target: '.v5-tile-minion_room.manageable', line: 'Tap a staffed room to level it: monsters posted there fight harder every level.' },
+  ],
+  remodel: [
+    { target: '[data-remodel-open]', line: 'Redesign this dungeon between raids. Nothing is spent until you confirm.' },
+    { target: '[data-design]', line: 'A designed plan rearranges your own tiles for free. Try one, then Review.' },
+  ],
+  directors: [
+    { target: '[data-spot="directors"]', line: 'A Lord joined your board. Seat one in a dungeon’s Chair: it fights your final boss.' },
+  ],
+  merging: [
+    { target: '[data-auto-merge]', line: 'Three of a kind merge into one stronger, rarer employee. This does every trio at once.' },
+  ],
+  buyout: [
+    { target: '[data-spot="buyout"]', line: 'Sell for shares: a bonus to everything, for good. No rush: deeper clears pay more.' },
+  ],
+  careers: [
+    { target: '.v4-monster-card', line: 'Open a veteran’s file (level 10 or more) to pick a free career path.' },
+  ],
+  divisions: [
+    { target: '.v7b-switcher', line: 'New divisions with their own boards. Switch between them here between raids.' },
+  ],
+  item_audits: [
+    { target: '.g6-cell', line: 'Open an item and choose Internal audit: fight floors inside it for mastery that never resets.' },
+  ],
+  case_files: [
+    { target: '[data-spot="case-files"]', line: 'Every hero you down is on file. Finish a page for gems and a Rare Chest.' },
+  ],
+};
+/** The tour for a department ("Show me" on its memo row); empty for core departments. */
+export const departmentTour = (id: FeatureId): SpotStep[] => (DEPARTMENT_TOURS as Partial<Record<FeatureId, SpotStep[]>>)[id] ?? [];
+
+/** The first Home of a new company: the empty boss room (R-007 a, JUN-04). */
+export const FIRST_HOME_TOUR = (gate: BossGate): SpotStep[] => [
+  { target: bossRoomTarget(gate), line: 'Empty boss room: parties walk straight past it. Tap it to post someone.' },
+];
+
+/** The Spotlight a next-step row runs once its Go has opened the right screen (empty: the Go itself is the landing). */
+export function stepTour(step: NextStep): SpotStep[] {
+  const go = step.go;
+  if ('staffing' in go) return [
+    { target: '[data-staffing-chip]', line: 'Your Staffing plan: every idle monster and every empty desk.' },
+    { target: '[data-fill-all]', line: 'Posts your strongest idle monsters at the most important desks, in one tap.' },
+  ];
+  if ('boss' in go) return [{ target: bossRoomTarget(go.boss), line: 'Empty boss room: tap it, then post a monster (move one from a room if nobody is idle).' }];
+  if ('chair' in go) return [{ target: '.v7-chair[data-empty="true"] .v7d-btn', line: 'Seat a Lord here: their aura covers every battle in this dungeon.' }];
+  if ('tab' in go && go.tab === 'company' && step.id === 'promote') return [{ target: '.v4-rank-card .v4-primary', line: 'Every attribute is trained and your review is passed. File it.' }];
+  if ('tab' in go && go.tab === 'company' && step.id.startsWith('train-free')) return [{ target: '.v4-attr-list .v4-buy', line: 'The first level of every attribute is free each rank. Tap to train.' }];
+  if ('tab' in go && go.tab === 'hire') return [{ target: '.v4-candidate .v4-buy', line: 'Your first 5 hires are free. Pick anyone who looks employable.' }];
+  return [];
+}

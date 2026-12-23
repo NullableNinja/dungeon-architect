@@ -37,7 +37,8 @@ export function Preview({ company, id, children }: { company: CompanyState; id: 
 
 /**
  * The "New department opened" memo: every department that opened since the last one, each with its one line on why it
- * matters now and a "Show me" that takes the player there. Closing it (or any "Show me") files them all as read.
+ * matters now and a "Show me" that takes the player there. Closing it files them all as read; v1.0 W4 (R-050): "Show me"
+ * files only its own row and runs that department's Spotlight (V04App), and the other rows come back after the tour.
  */
 export function UnlockCard({ company, ids, onDone, onShow }: { company: CompanyState; ids: readonly FeatureId[]; onDone: () => void; onShow: (where: FeatureWhere, id: FeatureId) => void }) {
   const one = ids.length === 1;

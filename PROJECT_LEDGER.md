@@ -2371,3 +2371,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy asked for a substantial push toward v1.0 (content close, polish to grow). Doc 43 sets 12 v1.0 criteria (no Critical/High open, saves never lost, Defend front and centre, first-hour peaks, late game stays a game, every system explained, juice, one coherent look, accessible, fast, installable/offline, content complete) and 8 workstreams with every backlog item, its doc 41 source and status.
 - Evidence: Docs only. [Work log](worklogs/claude/20261224-claude-v1-plan-001.md).
 - Next: W3 juice and W4 guidance teams start; W1 nav and W2 integration already building.
+
+<!-- change: 20261224-claude-v1-guidance-001 -->
+### 20261224-claude-v1-guidance-001 — v1.0 W4 guidance: next-step helper, Spotlight tours and one queue, Handbook pages, why-can't-I, choice cues, first session
+- Date: 2026-12-23 (America/Chicago); actor: Claude (guidance team); task: docs/43 W4 (C6), roadmap R-049, R-050, R-023, R-075, R-046, R-018, R-019, R-007; base 134bfc1.
+- Presentation only: no rule, price or rate changes; saves compatible (one optional `seen` mark). New: engine `nextStep.ts`, `whyNot.ts`, `choiceCues.ts`; UI `guide/` (Spotlight, queue, tours, NextStep, Cues). "Show me" files only its row and lands on a Spotlight; memos, explainers and tours never stack. Eight Handbook pages and nine glossary terms (placeholder copy for the narrative owner), pages locked until their department opens. Nav-team files got small mount points only.
+- Evidence: tsc clean; 1,357 tests passed (52 skipped), incl. the 8 h golden save's first row "Post 9 idle monsters"; build OK; 11/11 art validators PASS; phone smoke 40/40. [Work log](worklogs/claude/20261224-claude-v1-guidance-001.md).
+- Next: lead integrates with the nav overhaul (move `NextStepButton`/`SpotlightHost` as needed); narrative owner replaces the copy; R-057 Tips archive and the tips registry remain.

@@ -1,4 +1,4 @@
-import { button, checkScreen, expect, mainNav, readCompany, test, dismissAway } from './session.mjs';
+import { button, checkScreen, dismissTip, expect, mainNav, readCompany, test, dismissAway } from './session.mjs';
 import { advanceRaid, firstOffer } from './raid-actions.mjs';
 
 const MAX_ROLLS = 80;
@@ -23,6 +23,7 @@ test('a fresh phone session finishes a raid and returns Home', async ({ app }, i
   expect(fresh?.counters.raids).toBe(0);
   info.annotations.push({ type: 'seed', description: fresh.seed });
 
+  await dismissTip(page);
   await start.tap();
   const report = page.getByRole('dialog', { name: /^incident report/i });
   await expect(report).toBeVisible();
