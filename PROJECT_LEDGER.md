@@ -2727,6 +2727,45 @@ Each commit must include at least one new change marker. Include date/time with 
 - v0.10.6 = v0.10.5 + the balance follow-up (doc 44 §5): hero stats split past D4 (lead-confirmed, docs/43), a milestone Supply Crate every 8th raid in an uncleared HQ dungeon from D2, Chain Reaction 50% (one neighbour, fire code kept), Hold the line −10/+25, Synergy Suite plans on pre-fire-code boards confirm. Closed: gaps over 75 min, D5 swap. Short: crew ×2 at D8 (+12.5), stance spread ±4 — next knobs in doc 44 §5.7.
 - Evidence: 1,614 tests passed (53 skipped) on v1-int; clean-copy release checks follow. [Work log](worklogs/claude/20261224-claude-v0106-001.md).
 
+<!-- change: 20261223-claude-v0106-live-001 -->
+### 20261223-claude-v0106-live-001 — v0.10.6 verified live
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.6 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages e28f1c0 (bundle index-DOoSV2Ce.js) after 50 s. Live phone smoke: 48 passed .
+<!-- change: 20261225-claude-v1-experience-001 -->
+### 20261225-claude-v1-experience-001 — v1.0 readiness audit: experience (Dana, Marcus, Priya) on v0.10.6
+- Date: 2026-12-23 UTC (v1.0 readiness batch, dated 2026-12-25). Actor: Claude sub-agent (Dana, Marcus and Priya as one review team). Worktree branch reset to local `v1-int` at fea0449 (0.10.6). One commit; not pushed; no product code changed.
+- **Report:** [docs/audits/2026-12-25-v1-readiness-experience.md](docs/audits/2026-12-25-v1-readiness-experience.md). Criterion status table added to [doc 43](docs/43_V1_PLAN.md); the R-032 row points at the idle re-simulation.
+- **Scores:** C3 met (pending Tommy's playtest); C4 not met (three fun-curve segments at 4; first clear 6 on Auto-continue, ~8 by hand); C5 partly met; C6 partly met; C7 partly met; C12 not met.
+- **Key findings:**
+  - The idle player runs away: 3 × 20 min a day reaches D37 after 10 h of play at 99.6% frontier wins, gold 10¹³–10¹⁶ by day 35; supervisor income in hours 8–12 is 3.9 × 10¹⁴ against 1.5 × 10⁶ for continuous play. Every 40 h guard measures continuous play only.
+  - Continuous player holds doc 44: crew ×2 median +16.7 at 20 h and 40 h, +20.8 at D20, +12.5 at D8; 77.8% at 30–40 h; a D8 → D15 → D25 → D40 buyout ladder reaches D40 against D33 never selling, but nothing in the game finds the ladder and re-clears win 100%.
+  - First hour: two quit points (D1 raid 3 ~min 14 on autopilot, D2 raid 3 ~min 48–55); the first clear's Grand Opening files itself after ~4.4 s under Auto-continue; explainers arrive after first use and stack; Get Stronger offers only "raid again" at the D2 wall.
+  - Late game in the UI: 20 h fights last 30–43 s each at 4×; a champion raid ~8 min real at 4×.
+  - Ethics: Briefing rewards expire at midnight, the streak resets, vouchers are lost at the cap of 3, no proactive stop cue.
+- **Probes:** `tests/audit-probes/v1-readiness-probes.test.ts` (`V1R_PROBES=1`; buyout, late, idle, idlebook) and the UI driver `tests/audit-probes/v1r-pw/driver.cjs` (`V1R_DRIVER=1`). Balance runner and Marcus probes re-run on v0.10.6. 75 screenshots in the session scratchpad.
+- Evidence: `npx tsc --noEmit` clean; the new probe file is skipped in the normal suite. [Work log](worklogs/claude/20261225-claude-v1-experience-001.md).
+- Next: Tommy decides R-032 with §3.4's data and the first-company softening (top 15 #1–#2); the lead takes #3–#8 (presentation, S each) into the next point release.
+
+<!-- change: 20261225-claude-v1-decisions-001 -->
+### 20261225-claude-v1-decisions-001 — readiness decisions (doc 43)
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v1.0 readiness follow-up, branch v1-int.
+- The experience audit (docs/audits/2026-12-25-v1-readiness-experience.md) scored C4 and C12 not met and C5–C7 partly. Lead calls under Tommy's delegation recorded in docs/43: fix the idle runaway with an idle-schedule guard; soften the D1/D2 raid-3 walls and pause autopilot after a 2nd loss; remove Briefing expiry, streak penalty and voucher loss.
+
+<!-- change: 20261225-claude-v1-ux-001 -->
+### 20261225-claude-v1-ux-001 — v1.0 UX pass 2 (readiness #2, #3, #5–#8, #13–#15, C3, the Big Call)
+- Date: 2026-12-23 UTC (v1.0 readiness batch, dated 2026-12-25). Actor: Claude sub-agent (game UX engineer). Worktree branch reset to local `v1-int` at 7e1c27b. One commit; not pushed; version not bumped. Presentation only: no rule, price, rate or balance change; the engine was read, not edited (the 2-loss pause reads the saved `lossStreak`, R-071).
+- **Built (src/v04/ui, mostly `ux2/`):** the first clear's Grand Opening waits for a tap under Auto-continue (#3); Auto-continue pauses after the 2nd loss in a row with why we lost, the one fix and "Try this one by hand" (#2, decision "Readiness #2"); explainers at first use (forks = the coach's fork chip, cards inside the first shrine, Forge and Three of a Kind filed by their memos, the Grand Opening files "Dungeon Cleared", one explainer per room visit) (#5); Get Stronger names vouchers (and the cap), empty desks, a training round and the cheapest trap or room level before raid again (#6); the first tip says "move a guard in" and the empty boss room's drawer has a one-tap Move (#7); Now batches (Post all N, Train N free levels, Train N levels with the promotion path, upgrades in place) (#8); copy bugs (#13); the fight panel in the battle's lower third (#14); a good place to stop after a clear or 20 min (#15); C3 (Defend status fits, 4× visible at forks, Clock out at the top of HQ and Settings); the Big Call (once per raid, 8 s countdown under autopilot, credited in Your calls).
+- **Docs:** [doc 43](docs/43_V1_PLAN.md) rows in W1, W3, W4, W7 and three decisions (loss pause 3 → 2 as built, Big Call rules, stop cue never pauses). [Work log](worklogs/claude/20261225-claude-v1-ux-001.md).
+- **Evidence:** `npx tsc --noEmit` clean; `npx vitest run --maxWorkers=2` 104 files passed (10 skipped), 1631 tests passed (57 skipped), incl. new `tests/v1-ux2.test.tsx` (16) and `tests/v1-a11y.test.tsx` green; `npm run build` OK; `art-source/*/validate.py` 11 PASS; phone smoke 54 passed (phone + small, local config with `/opt/pw-browsers/chromium` on port 4613, not committed), incl. three new a11y tests (Big Call, fight panel, loss pause: axe 0 serious/critical, no text < 12 px, 44 px) and the e2e helpers taught the Big Call (`bigCallCard`). 390×844 screenshots of every item in the session scratchpad `ux2/` (not committed), each looked at.
+- **Open:** Big Call record is memory-only (a reload can make a later fork the Big Call); the training batch can spend most gold in one tap (cost shown first); placeholder copy for the narrative owner; Tommy's playtest decides whether C4/C6/C7 move.
+
+<!-- change: 20261225-claude-v0107-001 -->
+### 20261225-claude-v0107-001 — version 0.10.7 (first-hour UX pass and the Big Call)
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.10.7 release, branch v1-int.
+- v0.10.7 = v0.10.6 + the readiness UX pass (023e720): the first clear's ceremony waits for a tap; autopilot pauses after a 2nd loss with why and one fix; explainers at first use; Get Stronger names real fixes; Now batches the tap farm; the battle's fight panel; a good-place-to-stop cue; C3 fixes; the Big Call.
+- Lead calls (docs/43): the training batch spends at most half the gold per tap (test-first: 2,450 of 3,000 before, ≤ 1,500 after); the Big Call stays memory-only for now.
+- Evidence: [work log](worklogs/claude/20261225-claude-v0107-001.md); the clean-copy release checks follow.
+
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
@@ -2832,3 +2871,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source fea044935815df0d56d446582dd07ef76ecadac1 (tree 4233b3a3ce51eb86700929007b436a3cfb4c5bd2) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1614 tests (53 skipped), phone smoke 48/48. Previous deployment 24c9088.
 - Milestone: v0.10.6: balance follow-up — your crew matters more past Dungeon 4 (hero health and armour now grow separately from attack), a free Supply Crate every 8th raid in a dungeon you haven't cleared, stronger Chain Reaction, a better Hold the line stance, no long stretches without something new in the first 10 hours
 - Evidence: [work log](worklogs/claude/20261223-claude-v0106-publish-001.md); live verification follows.
+
+<!-- change: 20261223-claude-v0107-publish-001 -->
+### 20261223-claude-v0107-publish-001 — Publish v0.10.7 to GitHub Pages
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.7 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source de75bd62a7e9a94537208ac216d7f5060cea1d6b (tree f3b1e6669f86448e98c7c87863523d61dd810e1d) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1632 tests (57 skipped), phone smoke 54/54. Previous deployment e28f1c0.
+- Milestone: v0.10.7: first-hour pass — the first clear's ceremony waits for you, autopilot pauses after two losses with the reason and one fix, explainers at first use, Get Stronger names real fixes, one-tap batches for the Now suggestions, a fight panel in battle, a good-place-to-stop cue, and the Big Call (one corridor choice per raid that matters)
+- Evidence: [work log](worklogs/claude/20261223-claude-v0107-publish-001.md); live verification follows.

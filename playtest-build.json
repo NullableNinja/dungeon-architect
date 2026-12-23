@@ -1,12 +1,12 @@
 {
-  "version": "0.10.6",
-  "milestone": "v0.10.6: balance follow-up — your crew matters more past Dungeon 4 (hero health and armour now grow separately from attack), a free Supply Crate every 8th raid in a dungeon you haven't cleared, stronger Chain Reaction, a better Hold the line stance, no long stretches without something new in the first 10 hours",
+  "version": "0.10.7",
+  "milestone": "v0.10.7: first-hour pass — the first clear's ceremony waits for you, autopilot pauses after two losses with the reason and one fix, explainers at first use, Get Stronger names real fixes, one-tap batches for the Now suggestions, a fight panel in battle, a good-place-to-stop cue, and the Big Call (one corridor choice per raid that matters)",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "fea044935815df0d56d446582dd07ef76ecadac1",
-  "sourceTree": "4233b3a3ce51eb86700929007b436a3cfb4c5bd2",
-  "automatedTests": { "passed": 1614, "total": 1614, "skipped": 53, "phoneSmoke": "48/48" },
+  "sourceCommit": "de75bd62a7e9a94537208ac216d7f5060cea1d6b",
+  "sourceTree": "f3b1e6669f86448e98c7c87863523d61dd810e1d",
+  "automatedTests": { "passed": 1632, "total": 1632, "skipped": 57, "phoneSmoke": "54/54" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "24c9088"
+  "previousDeployment": "e28f1c0"
 }
