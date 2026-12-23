@@ -1468,3 +1468,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy's request: Settings shows 'Dungeon Architect v0.7.1 · build <commit> · <date>' (vite define __BUILD_SHA__/__BUILD_DATE__ via buildInfo.ts) so he can tell whether he is on the latest build. Version bumped to 0.7.1 for the art drop.
 - Evidence: Full suite green; build embeds the commit; tsc clean. [Work log](worklogs/claude/20261223-claude-build-stamp-001.md).
 - Next: Merge the art wiring; publish v0.7.1.
+
+<!-- change: 20261223-codex-paper-material-batch2-001 -->
+### 20261223-codex-paper-material-batch2-001 — Paper Material Batch 2 source delivery
+- Date: 2026-12-23 UTC. Codex, queue item 2 and Doc 30 §5, `codex/paper-material-batch-2` from Claude’s `708c221`.
+- Delivered 14 new WebPs totalling 2,232,590 bytes. Completed looks 01–02 for all 24 new monsters, six paper reward effects, the reward card back, the away header, five reward stamps and four repeating textures.
+- Evidence: All four cumulative validators and both Python processor tests passed. Full Vitest suite passed 798 tests with two skipped. Typecheck passed. [Work log](worklogs/codex/20261223-codex-paper-material-batch2-001.md).
+- Claude owns runtime integration. Batch 3 opens after Batch 2 merges.
