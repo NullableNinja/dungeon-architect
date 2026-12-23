@@ -5,7 +5,11 @@ import { grantItem } from '../src/v04/engine/actions';
 import { CONTENT } from '../src/v04/engine/content';
 import { CONTRACT, MYTHIC_CONTRACT } from '../src/v04/engine/data07';
 import { claimIncome } from '../src/v04/engine/dungeon';
-import { hireContract, mythicContract, promoteMonster } from '../src/v04/engine/roster';
+import { hireContract as signHire, mythicContract as signMythic, promoteMonster } from '../src/v04/engine/roster';
+// v0.8 WP-07 gates contracts on finished art; these reveal tests are about the reveal, so every type counts as art-ready.
+const artReady = { artReady: () => true };
+const hireContract = (c: CompanyState) => signHire(c, artReady);
+const mythicContract = (c: CompanyState) => signMythic(c, artReady);
 import { openChest } from '../src/v04/engine/treasury';
 import type { MonsterInstance } from '../src/v04/engine/types';
 import { chestMoment, claimMoment, contractMoment, diffReward, isRareBeat, mergerMoment, postText, rewardItems } from '../src/v04/ui/reward/moments';

@@ -1505,3 +1505,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - v0.7.0 (source c259332) published as gh-pages 277c943; GitHub's Pages deploy queued for several minutes, then served index-CiFDem13.js about 6 minutes after the push.
 - Evidence: Live Playwright smoke at 390×844: Home (floor plan 58% of the screen), Company, Strategy Board, Case Files and Directors drawers opened with zero page errors. [Work log](worklogs/claude/20261223-claude-v070-live-001.md).
 - Next: v0.8 integration on a local branch; ChatGPT batch 2.
+
+<!-- change: 20261223-claude-v08-int-fix-001 -->
+### 20261223-claude-v08-int-fix-001 — test(v0.8): reward-reveal tests supply art-ready contract types
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- WP-07 gates contracts on finished legendary art; the WP-06 reveal tests now pass artReady so they test the reveal, not the art gate.
+- Evidence: tests/v08-reward.test.tsx 13/13; v08-int suite otherwise green (851 passed before the fix). [Work log](worklogs/claude/20261223-claude-v08-int-fix-001.md).
+- Next: Merge paper and events branches.
