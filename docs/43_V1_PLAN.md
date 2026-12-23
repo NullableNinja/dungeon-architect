@@ -28,6 +28,19 @@ A build is v1.0 when all of these hold. Each is checked by a test, a script, or 
 | C11 | **Installable and offline**: add to home screen, plays offline, save persists (the native/persistence gate in CLAUDE.md) | a PWA manifest + service worker validated; offline reload test; `storage.persist()` granted |
 | C12 | **Content complete**: no placeholder art or copy on shipped screens; flavour lines don't repeat within a session | placeholder scan; line-pool test |
 
+### Criterion status (v1.0 readiness audit, 2026-12-25, on v0.10.6)
+
+From [the readiness audit](audits/2026-12-25-v1-readiness-experience.md) (Dana, Marcus, Priya; `20261225-claude-v1-experience-001`). The other criteria are judged elsewhere.
+
+| # | Status | Evidence and what is left |
+|---|---|---|
+| C3 | **met** (pending Tommy's playtest) | Defend on every screen with a status line and a one-tap fix; a fresh player found Crew, Gear, Hire and the Handbook unaided through the bar and Company HQ. Left: Defend status truncates, the 4× button clips during forks, Clock out sits at the bottom of HQ |
+| C4 | **not met** | Fresh-company rerun: three segments at 4 (D1 raid 3 autopilot loss streak ~min 14; the NOW chip tap-fest; the D2 raid 3 wall ~min 48–55). First clear 6 on Auto-continue (the Grand Opening files itself after ~4.4 s), ~8 by hand. Up from v0.9.1: no segment at 3; the hook, first APPROVED and hand-herded win are 8s |
+| C5 | **partly met** | Continuous realistic player: crew ×2 +16.7 (median) at 20 h and 40 h, +20.8 at D20, +12.5 at D8; 77.8% at 30–40 h; no non-finite value to D200; a D8 → D15 → D25 → D40 buyout ladder reaches D40 at 40 h against D33 never selling. Not met: the idle player (3 × 20 min a day) reaches D37 by 10 h of play at 99.6% wins with gold to 10¹³–10¹⁶; re-clears after a sale win 100%; gold has no late decision; 20 h fights last 30–43 s at 4×; designing player 82.9% at 30–40 h |
+| C6 | **partly met** | Show me spotlights, Handbook pages, loss reasons, the hand-play invite and the Defend fix chip work. Left: the first Spotlight asks to post someone when nobody is idle; explainers fire after first use and stack 3–4 deep; Get Stronger offers only "raid again" at the D2 wall with gold, open desks and capped vouchers |
+| C7 | **partly met** | Hire polaroid, Merger approved, chest flip, Champion incoming, Grand Opening, So close, Your calls and stamps all present. Left: the first clear auto-files on Auto-continue; no moment for a permanent supervisor; empty lower third in battles; promotion, Case Files pop and sound not verified in this run |
+| C12 | **not met** | Narrative placeholder copy (W7) and art stand-ins (doc 48) remain; three same-type candidates share one quote on the Hire screen; copy bugs ("into the The Copy Room", a duplicated card in Your calls, "Repelled A quartet", purpose-of-visit not matching the lead class). The line pools work (four losses, four Security lines) |
+
 ## Workstreams and backlog
 
 Status: **todo / building / review / shipped (version)**. Owner: the team or agent working it.
@@ -56,7 +69,7 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | v0.10.3 follow-up: the four metrics v0.10.1 missed. Hero HP and armour grow slower past D4 (×1.33, ×1.05; attack keeps ×1.3), so crew stats decide fights again. A milestone crate every 8th raid in a dungeon (no dead zone over 75 min). Chain Reaction 25% → 50%. Hold −10/+25. Synergy Suite plans now confirm on pre-fire-code boards | doc 41 §4 metrics, doc 44 §3.4 | review ([doc 44 §5](44_BALANCE_PASS.md); met: gaps, D5 swap +10.4, the seven held; short: crew ×2 at D8 +12.5 (16 seeds +10.4), D19 +12.5 (16 seeds +16.1), stance spread at D8 ±4) |
 | Buyout re-clears worth it (one-raid re-clears to the best depth, "next run reaches D[best]" line) | R-073, MARCUS-05, Decision 6 | todo (later; needs the new wall, doc 44) |
 | Late targets and rank rules (a 4th gate, a 2nd Director seat) | R-079, MARCUS-03 | todo (later) |
-| Offline cap and the active-play streak bonus | R-032, R-074, Decision 9 | todo (later; decide together with the idle and commuter re-simulation) |
+| Offline cap and the active-play streak bonus | R-032, R-074, Decision 9 | todo (later; decide together with the idle and commuter re-simulation). The re-simulation is in [the readiness audit §3.4](audits/2026-12-25-v1-readiness-experience.md): 3 × 20 min a day reaches D37 by 10 h of play at 99.6% wins, so this is now a C5 blocker |
 
 ### W3 — Juice and feel (C4, C7)
 | Item | Source | Status |
