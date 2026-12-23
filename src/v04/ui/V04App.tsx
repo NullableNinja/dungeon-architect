@@ -22,6 +22,9 @@ import { attributeCost, canPromote, rankCap } from '../engine/economy';
 import { hirePrice } from '../engine/actions';
 import { reviewRaids } from '../engine/data05';
 import { CORES } from '../engine/types';
+import type { Autopilot } from './RaidView';
+import { CurrencySheet, gemRing, type Currency } from './CurrencySheet'; // v0.8 WP-14
+import './v08.css'; // v0.8 QoL
 
 /** Phone Back: leave raid mode for HQ (the raid keeps its place). */
 function RaidBack({ onBack }: { onBack: () => void }) { useBack(true, onBack); return null; }
@@ -65,7 +68,19 @@ function badges(c: CompanyState): Partial<Record<Tab, boolean>> {
     company: (canPromote(c.attributes, c.rank) && c.counters.raidsWon >= reviewRaids(c.rank)) || (!!core && c.gold >= attributeCost(c.attributes[core] + 1, c.rank)),
   };
 }
-const SETTINGS_KEY = 'dungeon-architect:v04:settings';
+export const SETTINGS_KEY = 'dungeon-architect:v04:settings';
+const AUTOPILOTS: readonly string[] = ['off', 'roll', 'path', 'continue'] satisfies Autopilot[];
+/**
+ * Saved settings (sound, vibration, speed and the autopilot mode). v0.8 WP-09: the autopilot mode survives a reload,
+ * so a reload mid-Auto-continue resumes Auto-continue; an unknown stored mode falls back to Off.
+ */
+export function readSettings(storage?: Pick<Storage, 'getItem'>): { sound: boolean; haptics: boolean; speed: number; autopilot: Autopilot } {
+  const base = { sound: true, haptics: true, speed: 1, autopilot: 'off' as Autopilot };
+  try {
+    const saved = { ...base, ...JSON.parse(storage?.getItem(SETTINGS_KEY) ?? '{}') };
+    return AUTOPILOTS.includes(saved.autopilot) ? saved : { ...saved, autopilot: 'off' };
+  } catch { return base; }
+}
 const freshSeed = () => `company-${Array.from(crypto.getRandomValues(new Uint32Array(2)), w => w.toString(16)).join('')}`;
 
 function initial(): { company: CompanyState; error: string | null } {
@@ -87,9 +102,8 @@ export function V04App() {
   const [ceremony, setCeremony] = useState<number | null>(null);
   const [levelUps, setLevelUps] = useState<{ key: string; uid: string; level: number }[]>([]);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [settings, setSettings] = useState(() => {
-    try { return { sound: true, haptics: true, speed: 1, autopilot: 'off', ...JSON.parse(window.localStorage.getItem(SETTINGS_KEY) ?? '{}') }; } catch { return { sound: true, haptics: true, speed: 1, autopilot: 'off' }; }
-  });
+  const [wallet, setWallet] = useState<Currency | null>(null); // v0.8 WP-14
+  const [settings, setSettings] = useState(() => readSettings(typeof window === 'undefined' ? undefined : window.localStorage));
   const saveBlocked = useRef(!!loadError);
 
   useEffect(() => { setSoundEnabled(settings.sound); setHapticsEnabled(settings.haptics); try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* storage full: settings stay in memory */ } }, [settings]);
@@ -145,10 +159,11 @@ export function V04App() {
     <header className="v4-header">
       <button type="button" className="v4-header-rank v6-rank-button" onClick={() => { play('tap'); setTab('company'); }} aria-label="Company and rank"><RankBadge rank={company.rank} /><span><small>Rank {company.rank}</small><b>{rankTitle(company.rank)}</b></span></button>
       <div className="v4-wallet">
-        <span aria-label={`Gold ${company.gold}`}><UiIcon name="gold" />{abbreviate(company.gold)}</span>
-        <span aria-label={`Souls ${company.souls}`}><UiIcon name="soul" />{abbreviate(company.souls)}</span>
-        <span aria-label={`Bones ${company.bones}`} className="v6-wallet-extra"><i className="g6-glyph g6-bone" aria-hidden="true" />{abbreviate(company.bones)}</span>
-        <span aria-label={`Gems ${company.gems}`} className="v6-wallet-extra"><i className="g6-glyph g6-gem" aria-hidden="true" />{abbreviate(company.gems)}</span>
+        {/* v0.8 WP-14: each chip opens Earn here / Spend here; gem dust is the ring around the gem, not a currency. */}
+        <button type="button" className="v8-wallet-chip" data-currency="gold" onClick={() => setWallet('gold')}><span aria-label={`Gold ${company.gold}`}><UiIcon name="gold" />{abbreviate(company.gold)}</span></button>
+        <button type="button" className="v8-wallet-chip" data-currency="souls" onClick={() => setWallet('souls')}><span aria-label={`Souls ${company.souls}`}><UiIcon name="soul" />{abbreviate(company.souls)}</span></button>
+        <button type="button" className="v8-wallet-chip v6-wallet-extra" data-currency="bones" onClick={() => setWallet('bones')}><span aria-label={`Bones ${company.bones}`}><i className="g6-glyph g6-bone" aria-hidden="true" />{abbreviate(company.bones)}</span></button>
+        <button type="button" className="v8-wallet-chip v6-wallet-extra" data-currency="gems" onClick={() => setWallet('gems')}><span aria-label={`Gems ${company.gems}`}><i className="v8-gem-ring" aria-hidden="true" style={{ ['--p' as string]: `${Math.round(gemRing(company) * 100)}%` }}><i className="g6-glyph g6-gem" /></i>{abbreviate(company.gems)}</span></button>
       </div>
       <HelpButton topic={HELP_TOPIC[tab]} className="v4-icon-button" />
       <button type="button" className="v4-icon-button" aria-label="Settings" onClick={() => setSettingsOpen(true)}>⚙</button>
@@ -169,6 +184,7 @@ export function V04App() {
     </nav>
     <TabBack active={tab !== 'home'} onBack={() => setTab('home')} />
     {(tab === 'crew' || tab === 'gear' || tab === 'hire' || tab === 'company') && <ScreenExplainer screen={tab} company={company} act={act} />}
+    <CurrencySheet company={company} kind={wallet} onClose={() => setWallet(null)} onGo={t => { play('tap'); setTab(t); }} />
     <OverlayBack active={settingsOpen} onBack={closeSettings} />
     <OverlayBack active={ceremony !== null} onBack={closeCeremony} />
     {tab === 'company' && <Explainer id="soul_tuning" company={company} act={act} when={explainerDue(company, 'soul_tuning')} />}
@@ -190,7 +206,7 @@ export function V04App() {
       <h2>{rankTitle(ceremony)}</h2>
       <p>{CONTENT.company.ranks.find(r => r.rank === ceremony)?.promotionSpeech}</p>
       {ceremony === UNLOCKS.soulTuning && <p className="v4-unlock">Unlocked: soul fine-tuning and +1 slot in every boss room!</p>}
-      {ceremony === UNLOCKS.blacksmith && <p className="v4-unlock">Unlocked: the Blacksmith — level up and merge your gear!</p>}
+      {ceremony === UNLOCKS.blacksmith && <p className="v4-unlock">Unlocked: the full Blacksmith — merge, reforge and salvage your gear!</p>}
       {ceremony === 5 && <p className="v4-unlock">Unlocked: +1 boss-room slot and rarer tavern hires!</p>}
       {ceremony === 4 && <p className="v4-unlock">Unlocked: managers bank up to 12 hours of passive income!</p>}
       <button type="button" className="v4-primary v4-big" onClick={() => setCeremony(null)}>Back to work</button>

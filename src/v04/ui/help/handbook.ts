@@ -25,7 +25,10 @@ import { CLASS_IDS } from '../../engine/types';
 /** The v0.7 additions (Strategy Board, Case Files, Daily Briefing, Directors, Item Audits, roster, careers, buyout). */
 export const V07_PAGE_IDS = ['strategy_board', 'case_files', 'daily_briefing', 'directors', 'item_audits', 'ranked_monsters', 'contracts', 'careers', 'buyout'] as const;
 export const V07_EXPLAINER_IDS = ['strategy_board', 'case_files', 'daily_briefing', 'directors', 'item_audits', 'ranked_monsters', 'careers', 'buyout'] as const;
-export const V07_GLOSSARY_TERMS = ['Shares', 'Mastery', 'Tenure', 'Director', 'Career grade', 'Renewal star', 'Promotion (monster)', 'Contract', 'Pity', 'Briefing streak', 'Talent'] as const;
+export const V07_GLOSSARY_TERMS = ['Shares', 'Mastery', 'Tenure', 'Director', 'Title', 'Renewal star', 'Merger', 'Contract', 'Pity', 'Briefing streak', 'Talent'] as const;
+
+/** v0.8 WP-14: the terms renamed for players; deliveries and old links that use the old words still find them. */
+export const GLOSSARY_ALIASES: Record<string, string> = { 'career grade': 'Title', 'promotion (monster)': 'Merger' };
 
 export const PAGE_IDS = ['raids', 'forks', 'alarm', 'stations', 'traps', 'cards', 'loot', 'managers', 'promotion', 'blacksmith', 'autopilot', 'tavern', 'crew', 'forge', 'treasury', ...V07_PAGE_IDS] as const;
 export const COACH_IDS = ['intro', 'stations', 'roll', 'tiles', 'alarm', 'fork', 'outcome'] as const;
@@ -75,22 +78,22 @@ const PH_PAGES: HandbookPage[] = [
     body: 'Clear a dungeon and you can hire its manager. A managed dungeon earns gold, souls and a trickle of gems every hour, and its stationed monsters earn XP, even while you are away (up to 8 hours, 12 from rank 4). Tap Collect to bank it. Room and trap levels and staff raise the income; supervisor levels multiply it. Middle management, finally useful.',
     example: 'Hire dungeon 1’s manager, come back after lunch and tap Collect: three hours of gold and souls, filed and banked.' },
   { id: 'promotion', title: 'Promotion and Reviews',
-    body: 'Your rank is your job title. Spend gold on the five core attributes; each is capped at 10 × your rank. To promote, raise every core attribute to the cap and pass your performance review by winning enough raids in total (1, then 3, 6, 10…). Each promotion raises the caps, pays 20 gems and unlocks things: soul tuning at rank 2, the Blacksmith at rank 3. The ladder has no top you will enjoy.',
+    body: 'Your rank is your job title. Spend gold on the five core attributes; each is capped at 10 × your rank. To promote, raise every core attribute to the cap and pass your performance review by winning enough raids in total (1, then 3, 6, 10…). Each promotion raises the caps, pays 20 gems and unlocks things: soul tuning at rank 2, the full Blacksmith at rank 3. The ladder has no top you will enjoy.',
     example: 'As a Dungeon Intern, raise all five attributes to 10 and win 1 raid. File the paperwork. Congratulations, Shift Supervisor.' },
   { id: 'blacksmith', title: 'The Blacksmith',
-    body: 'Opens at rank 3 on the Gear tab. Upgrade gear with bones and gold, up to level 100. Merge three copies of the same item and rarity into one of the next rarity; Auto-merge does every eligible stack at once, highest rarity first. Reforge rerolls an item’s bonus stat for bones. Salvage scraps a spare item for bones. Locked and worn items are never merged or salvaged. Absurd merges wait for rank 9.',
+    body: 'On the Gear tab. Upgrade gear with bones and gold, up to level 100, from rank 1. The rest opens at rank 3. Merge three copies of the same item and rarity into one of the next rarity; Auto-merge does every eligible stack at once, highest rarity first. Reforge rerolls an item’s bonus stat for bones. Salvage scraps a spare item for bones. Locked and worn items are never merged or salvaged. Absurd merges wait for rank 9.',
     example: 'Three common Discount Wooden Swords merge into one uncommon one, at the highest level of the three.' },
   { id: 'autopilot', title: 'Autopilot',
     body: 'Autopilot plays the dull parts. Off: you roll and choose everything. Auto-roll: it rolls; you choose forks, cards, builds and memos. Auto-path: it also herds the party at forks. Auto-continue: it does all of that, takes the picks and starts the next raid by itself. Change it any time on the raid screen. Delegation is a leadership skill.',
     example: 'Set Auto-continue, put the phone down, and the dungeon keeps taking meetings without you.' },
   { id: 'tavern', title: 'The Tavern',
-    body: 'The Tavern lists monsters looking for work. Hiring is free until you employ 5 monsters; each hire after that costs more. A new hire reports to the first open post in your newest dungeon, or the break room if there is none. The candidates change after every raid, and better monster types join the pool as your rank rises. Every position is entry level. Forever.',
+    body: 'The Tavern lists monsters looking for work. Hiring is free until you employ 5 monsters; each hire after that costs more. A new hire joins at half your top five’s average level and reports to the first open post in your newest dungeon, or the break room if there is none. The candidates change after every raid, and better monster types join the pool as your rank rises. Every position is entry level. Forever.',
     example: 'Your sixth monster costs 30 gold. The seventh costs more. That is how hiring works everywhere, apparently.' },
   { id: 'crew', title: 'Crew and Gear',
     body: 'The Crew tab holds every personnel file. Each monster has a type, a level and three gear slots: weapon, armor and trinket. Monsters earn XP from raids they fight in and from managed dungeons. Open a file to change gear or move the monster to another post. Auto-equip hands out the best gear, frontier dungeon first; pin Keep my loadout to protect a hand-built set.',
     example: 'Tap Auto-equip best gear: your Dungeon Heart crew gets the sharpest swords before the break room gets anything.' },
   { id: 'forge', title: 'Bones and the Forge',
-    body: 'Bones are the everyday forge currency. You earn them automatically on the board: every step the party takes, plus more when a trap hits them, a battle is fought or a hero goes down. They are banked the moment you earn them, so you keep them win or lose. Spend bones at the Blacksmith to upgrade, reforge and salvage gear. Rare and better items carry one bonus stat, called an affix.',
+    body: 'Bones are the everyday forge currency. You earn them automatically on the board: every step the party takes, plus more when a trap hits them, a battle is fought or a hero goes down. They are banked the moment you earn them, so you keep them win or lose. Spend bones on the Gear tab: upgrades from rank 1, reforge and salvage from rank 3. Rare and better items carry one bonus stat, called an affix.',
     example: 'In dungeon 1, a party walking 6 tiles earns you 12 bones before anyone is even hurt.' },
   { id: 'treasury', title: 'Gems and the Treasury',
     body: 'Gems are the rare currency. You earn them from first clears, champion raids, promotions and, slowly, managers. The Treasury sells chests of gear: a Supply Crate for gold, a Rare Chest for 40 gems (at least one rare item) and a Legendary Chest for 120 gems (at least one epic, and a legendary by the 10th chest at the latest). Chest items suit your newest dungeon.',
@@ -123,13 +126,13 @@ const PH_PAGES_V07: HandbookPage[] = [
     body: `Open an item on the Gear tab and choose Internal audit. Up to ${AUDIT.crewMax} monsters fight Internal Auditors floor by floor, for a bones fee. Each floor cleared adds +${AUDIT.floorMastery} mastery at once; every ${AUDIT.seniorEvery}th floor is a Senior Auditor worth +${AUDIT.seniorMastery} and bones. Mastery adds to the item’s level for its stats, even past ${GEAR_MAX_LEVEL}. Wounds carry over, healed ${AUDIT.healPct}% a floor. Cash out any time: gains stay.`,
     example: `Auditing a common item costs ${auditEntryFee({ rarity: 'common', mastery: 0 })} bones, a rare one ${auditEntryFee({ rarity: 'rare', mastery: 0 })}. Clear ${AUDIT.seniorEvery} floors: +${(AUDIT.seniorEvery - 1) * AUDIT.floorMastery + AUDIT.seniorMastery} mastery, Senior Auditor included.` },
   { id: 'ranked_monsters', title: 'Monster Ranks and Merging',
-    body: `Every monster has a rank: common, uncommon, rare, epic, legendary or mythic. Higher ranks have more HP, attack, defence, magic and resistance. The Tavern offers uncommon types from company rank ${TIER_UNLOCK_RANK.uncommon}, rare from ${TIER_UNLOCK_RANK.rare}, epic from ${TIER_UNLOCK_RANK.epic}. Promote by merging three of one type and rank into one of the next rank, up to ${PROMOTE.maxRarity}, for gold. The keeper takes the highest level; the other two leave.`,
+    body: `Every monster has a rank: common, uncommon, rare, epic, legendary or mythic. Higher ranks have more HP, attack, defence, magic and resistance. The Tavern offers uncommon types from company rank ${TIER_UNLOCK_RANK.uncommon}, rare from ${TIER_UNLOCK_RANK.rare}, epic from ${TIER_UNLOCK_RANK.epic}. A Merger turns three of one type and rank into one of the next rank, up to ${PROMOTE.maxRarity}, for gold. The keeper takes the highest level; the other two leave.`,
     example: `Three common goblins merge into one uncommon goblin with ${pct(RARITY_STAT_MULT.uncommon)}% higher main stats. At company rank 1 the paperwork costs ${promoteFee({ rank: 1 }, 'common')} gold.` },
   { id: 'contracts', title: 'Hiring and Mythic Contracts',
-    body: `Contracts, on the Hire tab and in the Treasury, trade gems for a guaranteed recruit. A Hiring Contract costs ${CONTRACT.gems} gems for a legendary monster; a Mythic Contract costs ${MYTHIC_CONTRACT.gems} gems for a mythic one. Mythic never comes from the Tavern or from merging. Pity: after ${CONTRACT.pity - 1} contracts in a row bring a type you already employ, the next brings one you don’t, while any remain. Reloading changes nothing. Nice try.`,
+    body: `Contracts, on the Hire tab and in the Treasury, trade gems for a guaranteed recruit at your top five’s average level. A Hiring Contract costs ${CONTRACT.gems} gems for a legendary monster; a Mythic Contract costs ${MYTHIC_CONTRACT.gems} gems for a mythic one. Mythic never comes from the Tavern or from merging. Pity: after ${CONTRACT.pity - 1} contracts in a row bring a type you already employ, the next brings one you don’t, while any remain. Reloading changes nothing.`,
     example: `There are ${LEGENDARY_IDS.length} legendary types. If two Hiring Contracts in a row bring types you have, the third (${CONTRACT.gems} gems) brings a new one.` },
-  { id: 'careers', title: 'Careers, Grades and Renewal',
-    body: `Monsters earn career grades by level: ${grades} and beyond. Each grade above Intern adds +${GRADE_BONUS_PCT}% to their main stats. At ${CAREER_GRADES[1].name} (level ${CAREER_UNLOCK_LEVEL}) choose one of three career paths on the Crew tab, free; switching later costs ${RESPEC_GEMS} gems. A monster’s level cap is ${MONSTER_LEVEL_CAP(1)} × company rank. At the cap, Career Renewal sends it back to level 1 for souls and a star: +${RENEWAL_STAR_PCT}% stats, +${MONSTER_LEVEL_CAP(0, 1)} cap.`,
+  { id: 'careers', title: 'Careers, Titles and Renewal',
+    body: `Monsters earn titles by level: ${grades} and beyond. Each title above Intern adds +${GRADE_BONUS_PCT}% to their main stats. At ${CAREER_GRADES[1].name} (level ${CAREER_UNLOCK_LEVEL}) choose one of three career paths on the Crew tab, free; switching later costs ${RESPEC_GEMS} gems. A monster’s level cap is ${MONSTER_LEVEL_CAP(1)} × company rank. At the cap, Career Renewal sends it back to level 1 for souls and a star: +${RENEWAL_STAR_PCT}% stats, +${MONSTER_LEVEL_CAP(0, 1)} cap.`,
     example: `At rank 2 a monster caps at ${MONSTER_LEVEL_CAP(2)}. Renew for ${renewalCost(0)} souls: level 1, one star, +${RENEWAL_STAR_PCT}% stats, cap ${MONSTER_LEVEL_CAP(2, 1)}. The next renewal costs ${renewalCost(1)}.` },
   { id: 'buyout', title: 'The Investor Buyout',
     body: `Once dungeon ${BUYOUT.unlockDungeon} is cleared, you can sell the company to investors. Gold, rank, training, dungeons and monster levels reset. What you collected stays: monsters with their rank, career, stars and gear, items, gems, souls, Case Files, the Strategy Board and Directors. You get shares; each adds +${BUYOUT.sharePct}% gold, XP, bones and monster stats for good. Clear deeper first for more shares.`,
@@ -171,9 +174,9 @@ const PH_EXPLAINERS: Record<ExplainerId, ExplainerText> = {
   item_audits: { title: 'Item Audits',
     body: `Open an item on the Gear tab and choose Internal audit. Your crew fights auditors floor by floor; each floor adds +${AUDIT.floorMastery} mastery, raising the item’s stats past level ${GEAR_MAX_LEVEL}. Cash out any time: gains stay.` },
   ranked_monsters: { title: 'Three of a Kind',
-    body: `You have three monsters of one type and rank. Open one on the Crew tab and Promote: the other two merge into it, one rank up (to ${PROMOTE.maxRarity} at most), for gold. It keeps the highest level.` },
-  careers: { title: 'Promoted to Associate',
-    body: `A monster reached ${CAREER_GRADES[1].name} (level ${CAREER_UNLOCK_LEVEL}). Open its file on the Crew tab and choose a career path, free. Each grade adds +${GRADE_BONUS_PCT}% stats; at the level cap, Career Renewal adds a star.` },
+    body: `You have three monsters of one type and rank. Open one on the Crew tab and start a Merger: the other two merge into it, one rank up (to ${PROMOTE.maxRarity} at most), for gold. It keeps the highest level.` },
+  careers: { title: 'New Title: Associate',
+    body: `A monster reached ${CAREER_GRADES[1].name} (level ${CAREER_UNLOCK_LEVEL}). Open its file on the Crew tab and choose a career path, free. Each title adds +${GRADE_BONUS_PCT}% stats; at the level cap, Career Renewal adds a star.` },
   buyout: { title: 'Investors Are Interested',
     body: `Dungeon ${BUYOUT.unlockDungeon} is cleared, so you can sell the company. Gold, rank, training, dungeons and levels reset; monsters, gear, gems and souls stay. Each share: +${BUYOUT.sharePct}% gold, XP, bones and stats, for good.` },
 };
@@ -196,9 +199,9 @@ const PH_GLOSSARY: Record<GlossaryTerm, string> = {
   Mastery: 'Bonus levels from Item Audits. Added to an item’s level for its stats, with no cap.',
   Tenure: `A Director’s seniority: +${DIRECTOR_TUNING.tenurePct}% stats for each later first clear of a dungeon of its theme.`,
   Director: 'A theme’s Lord on your board. Seated in a dungeon’s chair, it fights the final-boss battle there.',
-  'Career grade': `A monster’s title by level, ${CAREER_GRADES[0].name} to ${CAREER_GRADES.at(-1)!.name}. Each grade above ${CAREER_GRADES[0].name} adds +${GRADE_BONUS_PCT}% stats.`,
+  Title: `A monster’s career title by level, ${CAREER_GRADES[0].name} to ${CAREER_GRADES.at(-1)!.name}. Each title above ${CAREER_GRADES[0].name} adds +${GRADE_BONUS_PCT}% stats.`,
   'Renewal star': `From Career Renewal at the level cap: back to level 1, +${RENEWAL_STAR_PCT}% stats and +${MONSTER_LEVEL_CAP(0, 1)} level cap, for good.`,
-  'Promotion (monster)': `Merging three monsters of one type and rank into one of the next rank, up to ${PROMOTE.maxRarity}, for gold.`,
+  Merger: `Merging three monsters of one type and rank into one of the next rank, up to ${PROMOTE.maxRarity}, for gold.`,
   Contract: `Gems for a guaranteed recruit: ${CONTRACT.gems} for a legendary, ${MYTHIC_CONTRACT.gems} for a mythic. Pity applies.`,
   Pity: `Contract insurance: after ${CONTRACT.pity - 1} in a row bring types you employ, the next brings a new one.`,
   'Briefing streak': `Days in a row with all three briefing objectives claimed. Every ${DAILY_REWARD.streakDays}th day pays +${DAILY_REWARD.streakGems} gems.`,
@@ -250,7 +253,7 @@ export function mergeHandbook(data: unknown): Handbook & { problems: string[] } 
   if (data.glossary !== undefined) {
     if (!isObj(data.glossary)) problems.push('glossary must be an object');
     else for (const [term, line] of Object.entries(data.glossary)) {
-      const known = GLOSSARY_TERMS.find(t => t.toLowerCase() === term.toLowerCase());
+      const known = GLOSSARY_TERMS.find(t => t.toLowerCase() === (GLOSSARY_ALIASES[term.toLowerCase()] ?? term).toLowerCase());
       if (!known) problems.push(`glossary: unknown term "${term}"`);
       else if (!okStr(line, LIMITS.glossary)) problems.push(`glossary.${term}: must be 1–${LIMITS.glossary} chars`);
       else out.glossary[known] = line;
@@ -281,6 +284,7 @@ export const HANDBOOK_SOURCE = { rejected: loaded.problems };
 export const handbookPage = (id: PageId): HandbookPage => HANDBOOK.find(p => p.id === id) ?? PH_PAGES.find(p => p.id === id)!;
 /** Glossary line for a term, case-insensitive; undefined for unknown terms. */
 export function glossaryLine(word: string): string | undefined {
-  const term = GLOSSARY_TERMS.find(t => t.toLowerCase() === word.trim().toLowerCase());
+  const w = word.trim().toLowerCase();
+  const term = GLOSSARY_TERMS.find(t => t.toLowerCase() === (GLOSSARY_ALIASES[w] ?? w).toLowerCase());
   return term ? GLOSSARY[term] : undefined;
 }

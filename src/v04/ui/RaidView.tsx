@@ -23,6 +23,7 @@ import { StaffCameo } from './StaffCameo';
 import { BoardTileIcon, CharacterSprite, EffectSprite, StatusIcon, TrapIcon, boardBackgroundUrl, bossBackgroundUrl, preloadLooks } from './art05';
 
 import { cardText } from './describe';
+import { roomName } from '../engine/content07'; // v0.8 WP-10
 import type { Act } from './act';
 import { buzz, play } from './sound';
 
@@ -217,7 +218,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     </div>
     {showIntro && r.turn === 0 && <PartyIntro r={r} auto={introMs !== null} onGo={() => { setShowIntro(false); play('card'); }} />}
     {settled && r.stage === 'battle' && r.battle && <div className="v5-overlay v5-battle-overlay">
-      <header className="v5-battle-head"><b>{r.context?.kind === 'boss' ? CONTENT05.board.bosses[r.context.gate] : tileText('minion_room').name}</b><span>{r.info.name}</span></header>
+      <header className="v5-battle-head"><b>{r.context?.kind === 'boss' ? CONTENT05.board.bosses[r.context.gate] : r.context?.kind === 'room' ? roomName(d, r.context.tile) : tileText('minion_room').name}</b><span>{r.info.name}</span></header>
       <BattleView battle={r.battle} speed={speed} onDone={resolve} theme={battleTheme(d.theme)} bossGate={r.context?.kind === 'boss' ? r.context.gate : undefined} evolved={new Set((Object.entries(r.skills) as [SkillId, number][]).filter(([, l]) => l >= SKILL_MAX_LEVEL).map(([id]) => id))} />
       <div className="v4-battle-controls">
         <div className="v4-speed" role="group" aria-label="Battle speed">{[1, 2, 4].map(v => <button key={v} type="button" aria-pressed={speed === v} onClick={() => onSpeed(v)}>{v}×</button>)}</div>
@@ -350,7 +351,8 @@ export function buildCopy(company: CompanyState, n: number, o: BuildOption, part
   if (tile?.kind === 'trap') { const t = trapText(tile.trap ?? 'spikes'); return { title: `Upgrade ${t.name}: Lv ${tile.level} → ${tile.level + 1}`, where: `Your trap, ${where}`, detail: 'Hits harder every time a hero lands on it, and raises supervisor income.' }; }
   const lv = tile && 'level' in tile ? tile.level : 1;
   const slot = roomSlots(lv + 1) > roomSlots(lv);
-  return { title: `Expand minion room: Lv ${lv} → ${lv + 1}`, where: `Minion room, ${where}`, detail: slot ? 'Unlocks another staff desk in this room: post one more monster here.' : `Raises supervisor income. Lv 5 and Lv 15 each add a staff desk.` };
+  // v0.8 WP-10: rooms have names
+  return { title: `Expand ${roomName(d, o.tile)}: Lv ${lv} → ${lv + 1}`, where: `Minion room, ${where}`, detail: slot ? 'Unlocks another staff desk in this room: post one more monster here.' : `Raises supervisor income. Lv 5 and Lv 15 each add a staff desk.` };
 }
 export const buildLabel = (company: CompanyState, n: number, o: BuildOption) => buildCopy(company, n, o, 0).title;
 

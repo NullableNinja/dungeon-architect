@@ -92,7 +92,9 @@ export const PROFILE_BASE: Record<StatProfile, Partial<Record<SubId, number>>> =
 };
 
 /** Rank unlocks (design 8.3). */
-export const UNLOCKS = { soulTuning: 2, blacksmith: 3, overtime: 4, businesses: 6, board: 7, prestige: 8, absurdMerge: 9 };
+export const UNLOCKS = { soulTuning: 2, blacksmith: 3, overtime: 4, businesses: 6, board: 7, prestige: 8, absurdMerge: 9,
+  /** v0.8 WP-14: bones get a rank-1 sink: Forge Upgrade opens at rank 1 (merge, reforge and salvage stay at `blacksmith`). */
+  forgeUpgrade: 1 };
 export const CREW_SLOTS = (rank: number) => (rank >= 5 ? 5 : rank >= 2 ? 4 : 3);
 /** v0.7 careers (design §12): 25 levels per company rank plus 25 per Career Renewal star. */
 export const MONSTER_LEVEL_CAP = (rank: number, renewals = 0) => 25 * rank + 25 * Math.max(0, Math.floor(renewals));

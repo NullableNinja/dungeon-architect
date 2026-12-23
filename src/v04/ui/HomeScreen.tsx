@@ -19,6 +19,7 @@ import { DirectorChair } from './Directors';
 import { Explainer, OrientationOffer, ScreenExplainer } from './help/Help';
 import { explainerDue } from './help/seen';
 import { play } from './sound';
+import { relocateSource, relocateTeam } from '../engine/staffing'; // v0.8 WP-10
 
 function useNow(ms = 5000) {
   const [now, setNow] = useState(() => Date.now());
@@ -68,6 +69,8 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
     <div className="v7-home-row"><DailyBriefingCard company={company} act={act} />{(company.directors ?? []).length > 0 && <DirectorChair company={company} act={act} n={d.n} />}</div>
     <div className="v6-home-plan">
       <FloorPlan company={company} d={d} follow={false} scrollTail={110} onTile={company.raid?.dungeon === d.n ? undefined : setManage} onBossRoom={company.raid?.dungeon === d.n ? undefined : g => setManage({ gate: g })} />
+      {(() => { const from = relocateSource(company, d.n); return from !== null && <button type="button" className="v4-primary v8-relocate" data-relocate={from} onClick={() => act(c => relocateTeam(c, from, d.n, Date.now()), 'level')}>
+        Relocate team from {dname(company, from)}<small>Strongest to the Heart first · temps cover the old desks</small></button>; })()}
       <p className="v6-plan-hint">{company.raid?.dungeon === d.n ? 'Raid on: manage rooms between rolls' : 'Tap a room, trap or boss room to staff or upgrade it'}</p>
       <button type="button" className="v6-play" disabled={!staff || !!company.raid} onClick={() => act(c => startRaid(c, d.n), 'card')}>
         <b>{company.raid ? 'Raid in progress' : d.cleared ? 'Replay raid' : 'Open for raids'}</b>
@@ -86,7 +89,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
         <button type="button" className="v4-primary" disabled={income.gold <= 0 && income.souls <= 0 && d.lastClaim <= now} onClick={() => act(c => claimIncome(c, d.n, Date.now(), addXp), 'coin')}>
           Collect <UiIcon name="gold" />{abbreviate(income.gold)} <UiIcon name="soul" />{abbreviate(income.souls)}{income.items > 0 ? ` · ${income.items} gear` : ''}</button>
         <button type="button" className="v4-buy" disabled={company.gold < managerLevelCost(d.n, d.manager.level)} onClick={() => act(c => levelUpManager(claimIncome(c, d.n, Date.now(), addXp), d.n), 'level')}>
-          Promote to Lv {d.manager.level + 1} (×{managerMult(d.manager.level + 1).toFixed(2)}) · <UiIcon name="gold" />{abbreviate(managerLevelCost(d.n, d.manager.level))}</button>
+          Level up to Lv {d.manager.level + 1} (×{managerMult(d.manager.level + 1).toFixed(2)}) · <UiIcon name="gold" />{abbreviate(managerLevelCost(d.n, d.manager.level))}</button>
         <p className="v4-muted">Every level adds 25% income; every 10th level doubles it. Earnings bank for up to {company.rank >= 4 ? 12 : 8} hours.</p>
       </>}
     </Drawer>

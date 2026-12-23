@@ -12,6 +12,7 @@ import { UiIcon } from './art';
 import { BoardTileIcon, MonsterSprite, TrapIcon } from './art05';
 import type { Act } from './act';
 import { Drawer } from './paper';
+import { roomName } from '../engine/content07'; // v0.8 WP-10
 
 export type ManageTarget = { tile: number } | { gate: BossGate };
 const GATE_NAME: Record<BossGate, string> = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart' };
@@ -30,7 +31,7 @@ export function ManageDrawer({ company, act, n, target, onClose }: { company: Co
   if (tile.kind === 'minion_room') {
     const cost = upgradePrice(company, n, target.tile);
     const slots = capacity(d, { kind: 'room', tile: target.tile }, company);
-    return <Drawer open onClose={onClose} title={`Minion room · Lv ${tile.level}`}>
+    return <Drawer open onClose={onClose} title={`${roomName(d, target.tile)} · Minion room Lv ${tile.level}`}>{/* v0.8 WP-10 */}
       <div className="v6-manage-row"><BoardTileIcon id="minion_room" /><span><b>{slots} guard slot{slots > 1 ? 's' : ''}</b><small>+{(RAID.roomLevelBonusPct + talentBonus(company).roomLevelBonusPct) * (tile.level - 1)}% monster stats here · more slots at Lv 5 and 15</small></span>
         <button type="button" className="v4-buy" disabled={company.gold < cost} onClick={() => act(c => upgradeTile(c, n, target.tile), 'level')}>Lv {tile.level + 1} <UiIcon name="gold" />{abbreviate(cost)}</button></div>
       <StaffPicker company={company} act={act} n={n} post={{ kind: 'room', tile: target.tile }} onDone={onClose} />
@@ -58,7 +59,7 @@ export function ManageDrawer({ company, act, n, target, onClose }: { company: Co
 function postName(c: CompanyState, uid: string): string {
   const at = postOf(c, uid);
   if (!at) return 'Break room';
-  return at.post.kind === 'boss' ? `D${at.n} ${GATE_NAME[at.post.gate]}` : `D${at.n} room ${at.post.tile}`;
+  return at.post.kind === 'boss' ? `D${at.n} ${GATE_NAME[at.post.gate]}` : `D${at.n} ${roomName(dungeonOf(c, at.n), at.post.tile)}`; // v0.8 WP-10
 }
 
 /** Pick who guards a post. Available monsters first; others only on request; knocked-out monsters can't be picked. */

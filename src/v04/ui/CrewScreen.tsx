@@ -22,9 +22,12 @@ import { autoEquip } from '../engine/equip';
 import { CareerPanel, GradeBadge } from './CareerPanel';
 import { PromotePanel, RarityBadge, rarityFrameClass } from './RosterUi';
 import { monsterRarity } from '../engine/recruit';
+import { roomName } from '../engine/content07'; // v0.8 WP-10
 
 const PERCENT = new Set(['crit', 'critdmg', 'dodge', 'goldfind']);
 const fmtStat = (key: string, v: number) => (PERCENT.has(key) ? `${Math.round(v * 10) / 10}%` : abbreviate(Math.round(v)));
+// v0.8 WP-14: a monster's crit damage is a bonus on top of the base 150%, so its file shows the real total ("CRIT DMG 151%", not "C.DMG 1%").
+const fmtTotal = (key: string, v: number) => (key === 'critdmg' ? `${Math.round((150 + v) * 10) / 10}%` : fmtStat(key, v));
 /** Gear stat line including the affix (review M8). */
 export const itemLine = (item: ItemInstance) => (Object.entries(itemStats(item)) as [SubId, number][]).map(([k, v]) => `${STAT_SHORT[k]} +${fmtStat(k, v)}`).join(' · ');
 
@@ -33,7 +36,7 @@ function where(company: CompanyState, uid: string): string {
   const at = postOf(company, uid);
   if (!at) return 'Break room';
   const d = dungeonOf(company, at.n);
-  const place = at.post.kind === 'boss' ? { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart' }[at.post.gate] : `Minion room ${at.post.tile}`;
+  const place = at.post.kind === 'boss' ? { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart' }[at.post.gate] : roomName(d, at.post.tile); // v0.8 WP-10
   return `${dungeonName(d.n, themeText(d.theme).name)} · ${place}`;
 }
 const personalityName = (id?: string) => CONTENT.adventurers.personalities.find(p => p.id === id)?.name ?? '';
@@ -83,10 +86,10 @@ function PersonnelFile({ company, act, monster, onNotice }: { company: CompanySt
     <p className="v4-muted">{monsterText(monster.type).description}</p>
 
     <h4 className="v6-label">Performance review</h4>
-    <dl className="v61-stats">{statKeys.map(k => <div key={k}><dt title={STAT_NAMES[k]}>{STAT_SHORT[k]}</dt><dd>{fmtStat(k, stats[k])}</dd></div>)}</dl>
+    <dl className="v61-stats">{statKeys.map(k => <div key={k}><dt title={STAT_NAMES[k]}>{STAT_SHORT[k]}</dt><dd>{fmtTotal(k, stats[k])}</dd></div>)}</dl>
     <p className="v4-muted small">Attacks with {spec.attack === 'magic' ? 'magic (MAG vs RES)' : 'weapons (ATK vs DEF)'}{spec.taunt ? ' · draws enemy attacks' : ''}. Includes gear, training and rank bonuses.</p>
 
-    <p className="v4-muted small">Careers and promotions <HelpButton topic="careers" /> <HelpButton topic="ranked_monsters" /></p>
+    <p className="v4-muted small">Careers, titles and Mergers <HelpButton topic="careers" /> <HelpButton topic="ranked_monsters" /></p>
     <CareerPanel company={company} monster={monster} act={act} />
     <PromotePanel company={company} monster={monster} act={act} />
     <h4 className="v6-label">Posting</h4>

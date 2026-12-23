@@ -12,7 +12,7 @@ import { FxSprite, fxUrl } from './art05';
  */
 export const CAREER_MOMENTS = ['grade_up', 'rarity_promotion', 'career_renewal'] as const;
 export type CareerMoment = typeof CAREER_MOMENTS[number];
-export const CAREER_MOMENT_LABEL: Record<CareerMoment, string> = { grade_up: 'Grade up', rarity_promotion: 'Promoted', career_renewal: 'Renewed' };
+export const CAREER_MOMENT_LABEL: Record<CareerMoment, string> = { grade_up: 'New title', rarity_promotion: 'Merged', career_renewal: 'Renewed' }; // v0.8 WP-14
 
 export interface CareerSnapshot { uid: string; grade: number; rarity: number; renewals: number }
 export const careerSnapshot = (m: Pick<MonsterInstance, 'uid' | 'type' | 'rarity' | 'level' | 'renewals'>): CareerSnapshot =>

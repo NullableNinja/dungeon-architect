@@ -1157,3 +1157,26 @@ Each commit must include at least one new change marker. Include date/time with 
   - Tests changed: economy-temps passes the company; v07-buyout HP check within `monsterStats` 0.1 rounding.
   - Evidence: tsc clean; full suite green (--maxWorkers=2).
   - Still open: RaidView/handbook desk copy; Temp Agency UI.
+
+<!-- change: 20261223-claude-v08-qol-001 -->
+### 20261223-claude-v08-qol-001 — feat(v0.8): recruits worth having, Auto-continue staffing, Relocate team, room names, currency and naming clarity (WP-07/09/10/14)
+- Date: 2026-12-23 (America/Chicago); actor: Claude (v0.8 QoL agent); task: V05-RAID-BOARD (DEC-038) v0.8a; base 4b522fb. Not pushed.
+- WP-07:
+  - contract recruits join at the top-5 average level (rank-capped); tavern hires join at half of it;
+  - only types with finished art (`monsterLooks.json`) can be pulled. No legendary has art yet, so contracts are disabled with a reason;
+  - legendaries get unique names.
+- WP-09: before each Auto-continue raid the company takes free hires, fills desks from the break room, then temps. It never spends gold. The mode survives a reload.
+- WP-10:
+  - one-tap Relocate team (Home and outcome screen): banks the old dungeon's income, then the Temp Agency backfills;
+  - the buyout auto-staffs every boss post;
+  - human room names per theme (`ROOM_NAMES`), with no tile numbers in the UI;
+  - filled/capacity room badges;
+  - battle-label, Handbook Back, 360 px party-name and training-counter fixes.
+- WP-14:
+  - Earn here / Spend here currency sheets, with gem dust as a ring;
+  - Forge Upgrade opens at rank 1 (bones sink);
+  - MAX shows its real cost;
+  - Merger and Title renames, with old glossary keys aliased;
+  - CRIT DMG and the Merge button fixed.
+- Evidence: tsc clean; vitest 60 files / 729 tests passed (2 skipped) with --maxWorkers=2; new tests/v08-qol.test.tsx (17 tests). [Work log](worklogs/claude/20261223-claude-v08-qol-001.md).
+- Next: WP-08 Get Stronger on the auto pause and WP-04 explainer muting (other teams). The simulator's rank-1 gear upgrades wait for the WP-01/15 retune; with them `v05-economy` reads 5.7 h against its 3.5 h gate.

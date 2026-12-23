@@ -4,7 +4,7 @@ import { monsterText } from '../engine/content';
 import { CONTRACT, MYTHIC_CONTRACT } from '../engine/data07';
 import { abbreviate } from '../engine/format';
 import {
-  LEGENDARY_IDS, contractGuaranteesNew, contractPity, hireContract, mythicContract, mythicGuaranteesNew, mythicPity, promoteDonors,
+  LEGENDARY_IDS, contractArtBlock, contractGuaranteesNew, contractPity, hireContract, mythicContract, mythicGuaranteesNew, mythicPity, promoteDonors,
   promoteMonster, promotePreview, promotionTarget,
 } from '../engine/roster';
 import { monsterRarity } from '../engine/recruit';
@@ -26,6 +26,7 @@ export function RarityBadge({ rarity }: { rarity: MonsterRarity }) {
 export function HiringContractCard({ company, act }: { company: CompanyState; act: Act }) {
   const gems = company.gems ?? 0;
   const owned = new Set(company.monsters.map(m => m.type));
+  const artBlock = contractArtBlock(); // v0.8 WP-07: only types with finished art can be pulled
   const row = (kind: 'legendary' | 'mythic') => {
     const terms = kind === 'mythic' ? MYTHIC_CONTRACT : CONTRACT;
     const pity = kind === 'mythic' ? mythicPity(company) : contractPity(company);
@@ -33,14 +34,15 @@ export function HiringContractCard({ company, act }: { company: CompanyState; ac
     return <div className={`v7-contract rarity-${kind}`} data-contract={kind}>
       <span className="v7-contract-copy">
         <b>{kind === 'mythic' ? 'Mythic Contract' : 'Hiring Contract'}</b>
-        <small>{kind === 'mythic' ? 'A mythic recruit of a legendary type.' : 'A guaranteed legendary recruit.'}{' '}
+        <small>{kind === 'mythic' ? 'A mythic recruit of a legendary type.' : 'A guaranteed legendary recruit.'} Joins at your top five’s average level.{' '}
           {sure ? 'This one guarantees a type you do not have yet.' : `A new type is guaranteed within ${terms.pity - pity} contract${terms.pity - pity === 1 ? '' : 's'}.`}</small>
       </span>
-      <button type="button" className="v4-buy" disabled={gems < terms.gems} onClick={() => act(c => (kind === 'mythic' ? mythicContract(c) : hireContract(c)), 'rankup')}>Sign · {terms.gems} gems</button>
+      <button type="button" className="v4-buy" disabled={!!artBlock || gems < terms.gems} onClick={() => act(c => (kind === 'mythic' ? mythicContract(c) : hireContract(c)), 'rankup')}>Sign · {terms.gems} gems</button>
     </div>;
   };
   return <section className="v7-contracts" data-hiring-contracts>
     <h3 className="v4-section-title">Executive search <small>{LEGENDARY_IDS.filter(id => owned.has(id)).length} of {LEGENDARY_IDS.length} legendary types on staff · {gems} gems</small></h3>
+    {artBlock && <p className="v4-muted" data-contract-block>{artBlock}</p>}
     {row('legendary')}
     {row('mythic')}
   </section>;
@@ -58,7 +60,7 @@ export function PromotePanel({ company, monster, act, initialPick }: { company: 
   const pinned = promoteDonors(company, monster.uid, { includePinned: true }).filter(m => m.keepLoadout);
   const [pick, setPick] = useState<string[]>(initialPick ?? donors.slice(0, 2).map(m => m.uid));
   const live = pick.filter(uid => company.monsters.some(m => m.uid === uid));
-  if (!target) return <section className="v7-promote" data-promote="none"><small className="v4-muted">{RARITY_NAMES[rarity]}: merging reaches Epic at most. Legendary and Mythic come from contracts.</small></section>;
+  if (!target) return <section className="v7-promote" data-promote="none"><small className="v4-muted">{RARITY_NAMES[rarity]}: a Merger reaches Epic at most. Legendary and Mythic come from contracts.</small></section>;
   const includePinned = live.some(uid => pinned.some(m => m.uid === uid));
   let preview: ReturnType<typeof promotePreview> | null = null;
   let problem = '';
@@ -71,7 +73,7 @@ export function PromotePanel({ company, monster, act, initialPick }: { company: 
   const before = monsterStats(company, monster);
   const after = preview ? monsterStats(company, preview.result) : null;
   return <section className="v7-promote" data-promote={target}>
-    <h4>Promote to <RarityBadge rarity={target} /></h4>
+    <h4>Merger to <RarityBadge rarity={target} /></h4>{/* v0.8 WP-14: rarity merge is a Merger */}
     <p className="v4-muted">Merge two other {RARITY_NAMES[rarity]} {monsterText(monster.type).name}s into {nameOf(monster)}. {nameOf(monster)} keeps name, look, personality, career, renewals and gear; the two others leave the company.</p>
     {donors.length + pinned.length < 2 && <p className="v4-muted" data-promote-short>Needs two more {RARITY_NAMES[rarity]} {monsterText(monster.type).name}s ({donors.length + pinned.length} available).</p>}
     <div className="v7-donors">{donors.map(row)}</div>
@@ -82,7 +84,7 @@ export function PromotePanel({ company, monster, act, initialPick }: { company: 
     </div>}
     {problem && live.length === 2 && <p className="v4-muted">{problem}</p>}
     <button type="button" className="v4-primary" disabled={!preview || company.gold < preview.fee} onClick={() => { act(c => promoteMonster(c, monster.uid, live, { includePinned }), 'rankup'); setPick([]); }}>
-      Promote · {preview ? abbreviate(preview.fee) : '—'} gold
+      {preview ? `Merge · ${abbreviate(preview.fee)} gold` : donors.length + pinned.length < 2 ? 'Merger needs 2 more' : 'Pick 2 to merge'}
     </button>
   </section>;
 }

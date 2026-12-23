@@ -269,7 +269,7 @@ const ACTIONS: Action[] = [
   ['career', 2, ({ c }, rng) => { const m = pick(rng, c.monsters); return chooseCareer(c, m?.uid ?? 'm:none', pick(rng, m ? careerPaths(m.type) : [])?.id ?? 'none'); }],
   ['renew', 1, ({ c }, rng) => renewCareer(c, anyMonster(c, rng))],
   ['promote monster', 2, ({ c }, rng) => { const uid = anyMonster(c, rng); return promoteMonster(c, uid, promoteDonors(c, uid).slice(0, 1 + int(rng, 3)).map(m => m.uid)); }],
-  ['contract', 1, ({ c }) => hireContract(c)],
+  ['contract', 1, ({ c }) => hireContract(c, { artReady: () => true })], // v0.8 WP-07: pretend art is ready
   ['assign director', 1, ({ c }, rng) => assignDirector(c, anyDungeon(c, rng).n, pick(rng, [...(c.directors ?? []).map(d => d.id), null]) ?? null)],
   ['level director', 1, ({ c }, rng) => levelUpDirector(c, pick(rng, c.directors ?? [])?.id ?? 'none')],
   ['audit step', 4, ({ c }, rng) => {

@@ -3,7 +3,8 @@ import type { CompanyState } from '../../engine/company';
 import type { Act } from '../act';
 import { Drawer, Sheet, Stamp } from '../paper';
 import { StaffCameo } from '../StaffCameo';
-import { EXPLAINERS, GLOSSARY_TERMS, HANDBOOK, glossaryLine, handbookPage, type ExplainerId, type HandbookPage, type PageId } from './handbook';
+import { useBack } from '../nav';
+import { EXPLAINERS, GLOSSARY_ALIASES, GLOSSARY_TERMS, HANDBOOK, glossaryLine, handbookPage, type ExplainerId, type HandbookPage, type PageId } from './handbook';
 import { hasSeen, markSeen, orientationOfferDue, requestOrientation, v07ExplainerFor, type HelpScreen } from './seen';
 import './help.css';
 
@@ -42,6 +43,7 @@ export function HandbookDrawer({ open, onClose, initial, onReplayOrientation }: 
   const [current, setCurrent] = useState<PageId | null>(initial ?? null);
   useEffect(() => { if (open) setCurrent(initial ?? null); }, [open, initial]);
   const page = current ? handbookPage(current) : null;
+  useBack(open && !!page, () => setCurrent(null)); // v0.8 WP-10: phone Back from a page returns to Contents
   return <Drawer open={open} onClose={onClose} title="Employee Handbook" wide>
     {page ? <>
       <button type="button" className="v6h-link back" onClick={() => setCurrent(null)}>‹ Contents</button>
@@ -97,7 +99,8 @@ export function Term({ word, children }: { word: string; children?: ReactNode })
   const tipId = useId();
   const line = glossaryLine(word);
   if (!line) return <>{children ?? word}</>;
-  const term = GLOSSARY_TERMS.find(t => t.toLowerCase() === word.trim().toLowerCase()) ?? word;
+  const w = word.trim().toLowerCase(), alias = (GLOSSARY_ALIASES[w] ?? w).toLowerCase(); // v0.8 WP-14 renamed terms
+  const term = GLOSSARY_TERMS.find(t => t.toLowerCase() === alias) ?? word;
   return <span className="v6h-term">
     <button type="button" className="v6h-term-word" aria-expanded={open} aria-describedby={open ? tipId : undefined}
       onClick={() => setOpen(o => !o)} onContextMenu={e => { e.preventDefault(); setOpen(true); }} onBlur={() => setOpen(false)}

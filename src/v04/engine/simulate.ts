@@ -14,7 +14,7 @@ import { monsterStats } from './stats';
 import { CORES, SLOTS, type SubId } from './types';
 import { monsterRarity, rarityIndex } from './recruit';
 import { CONTRACT, TIER_UNLOCK_RANK } from './data07';
-import { LEGENDARY_IDS, hireContract, hireCostFor, lockedByRaid, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
+import { LEGENDARY_IDS, contractPool, hireContract, hireCostFor, lockedByRaid, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
 import { CAREER_UNLOCK_LEVEL, careerPaths, chooseCareer, type CareerEffectKind, type CareerPath } from './careers';
 
 /** Seconds of real play: a roll with its landing, a battle at 2×, and a pick or choice. */
@@ -173,7 +173,7 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
     break;
   }
   // v0.7 roster: from rank 6, a Hiring Contract whenever 150 gems are banked, until every legendary type is on staff.
-  if (c.rank >= TIER_UNLOCK_RANK.epic) for (let guard = 0; guard < 4 && c.gems >= CONTRACT.gems && LEGENDARY_IDS.some(id => !c.monsters.some(m => m.type === id)); guard++) c = hireContract(c);
+  if (c.rank >= TIER_UNLOCK_RANK.epic) for (let guard = 0; guard < 4 && contractPool().length > 0 && c.gems >= CONTRACT.gems && LEGENDARY_IDS.some(id => !c.monsters.some(m => m.type === id)); guard++) c = hireContract(c); // v0.8 WP-07: art-ready types only
   // v0.7 careers: everyone at Associate without a path picks the one that helps fights most; then merge duplicates.
   c = pickCareers(c);
   c = track('hire', mergeDuplicates(c));

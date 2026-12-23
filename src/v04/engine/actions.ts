@@ -4,7 +4,7 @@ import { GEAR_MAX_LEVEL, MAX_RANK, MONSTER_LEVEL_CAP, RARITY_MULT, SOUL_EFFECT, 
 import { GEMS, reviewRaids } from './data05';
 import { gearDef } from './content';
 import { attributeCost, canPromote, gearLevelCost, hireCost, rankCap, soulCost } from './economy';
-import { hireCostFor, rollTavernType } from './roster';
+import { hireCostFor, recruitLevel, rollTavernType } from './roster';
 import { autoStation } from './dungeon';
 import { bonesLevelCost, rescaleAffix, rollAffix } from './forge';
 import type { CompanyState } from './company';
@@ -78,7 +78,7 @@ export function hire(c: CompanyState, index: number): CompanyState {
   const identity = tavernOffers(c)[index]!, rarity = tavernRarities(c)[index]!;
   const paid = bump(spend(c, hireCostFor(c, type!, rarity)), 'hires');
   const uid = `m:${c.nextUid}`;
-  const monsters = [...c.monsters, { uid, type: type!, level: 1, xp: 0, gear: {}, ...identity, rarity }];
+  const monsters = [...c.monsters, { uid, type: type!, level: recruitLevel(c, 'tavern'), xp: 0, gear: {}, ...identity, rarity }]; // v0.8 WP-07: half the top-5 average
   const replacement = createRng(c.seed, `v04-hire:${c.nextUid}`);
   const candidates = c.tavern.candidates.map((id, i) => (i === index ? rollTavernType(c.rank, replacement) : id));
   const offers = tavernOffers(c).map((o, i) => (i === index ? rollIdentity(candidates[i]!, `${c.seed}:hire:${c.nextUid}`) : o));
@@ -133,7 +133,7 @@ export function unequip(c: CompanyState, monsterUid: string, slot: Slot): Compan
 }
 const requireSmith = (c: CompanyState) => { if (c.rank < UNLOCKS.blacksmith) fail(`The Blacksmith opens at rank ${UNLOCKS.blacksmith} (Manager).`); };
 export function levelItem(c: CompanyState, itemUid: string): CompanyState {
-  requireSmith(c);
+  if (c.rank < UNLOCKS.forgeUpgrade) fail(`Forge upgrades open at rank ${UNLOCKS.forgeUpgrade}.`); // v0.8 WP-14: rank-1 bones sink
   const item = c.inventory.find(i => i.uid === itemUid) ?? fail('No such item.');
   if (item!.level >= GEAR_MAX_LEVEL) fail('Already at level 100.');
   const { gold, bones } = levelItemCost(item!);

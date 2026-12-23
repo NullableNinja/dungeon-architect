@@ -50,7 +50,7 @@ export function CareerPanel({ company, monster, act, initialMode = 'idle' }: { c
       <GradeBadge level={monster.level} />
       <span className="v7-career-meta">
         <small>Lv {monster.level} of {cap}{grade.next <= cap ? ` · ${gradeTitle(nextGrade.index)} at Lv ${grade.next}` : ''}</small>
-        <small>Grade bonus +{gradeBonusPct(monster.level)}% stats{stars ? ` · Renewal +${RENEWAL_STAR_PCT * stars}%` : ''}</small>
+        <small>Title bonus +{gradeBonusPct(monster.level)}% stats{stars ? ` · Renewal +${RENEWAL_STAR_PCT * stars}%` : ''}</small>
       </span>
       <RenewalStars stars={stars} />
     </header>
@@ -61,14 +61,14 @@ export function CareerPanel({ company, monster, act, initialMode = 'idle' }: { c
       <button type="button" className="v4-secondary" onClick={() => setMode(mode === 'respec' ? 'idle' : 'respec')}>{mode === 'respec' ? 'Keep this path' : `Change path · ${RESPEC_GEMS} gems`}</button>
     </div>
       : monster.level >= CAREER_UNLOCK_LEVEL ? <div className="v7-career-choose" data-choose-career>
-        <span className="v6-label">Promotion to Associate</span>
+        <span className="v6-label">New title: Associate</span>{/* v0.8 WP-14: career grade is a Title */}
         <h4>Choose your career path</h4>
         <p className="v4-muted">Pick once; it is free now. Changing later costs {RESPEC_GEMS} gems.</p>
         {paths.map(p => <button type="button" key={p.id} className="v7-path" data-path={p.id} onClick={() => act(c => chooseCareer(c, monster.uid, p.id), 'level')}>
           <b>{careerPathName(monster.type, p.id)}</b><small>{careerPathText(p)}</small>
         </button>)}
       </div>
-      : <p className="v4-muted v7-career-locked">Career paths open at Lv {CAREER_UNLOCK_LEVEL} (Associate): {CAREER_UNLOCK_LEVEL - monster.level} to go. {GRADE_BONUS_PCT}% stats for every grade.</p>}
+      : <p className="v4-muted v7-career-locked">Career paths open at Lv {CAREER_UNLOCK_LEVEL} (Associate): {CAREER_UNLOCK_LEVEL - monster.level} to go. {GRADE_BONUS_PCT}% stats for every title.</p>}
 
     {path && mode === 'respec' && <div className="v7-career-choose" data-respec>
       {paths.filter(p => p.id !== path.id).map(p => <button type="button" key={p.id} className="v7-path" data-path={p.id} disabled={raid || company.gems < RESPEC_GEMS}

@@ -6,7 +6,9 @@ import { CONTRACT, MYTHIC_CONTRACT, PROMOTE, RARITY_HIRE_MULT, TAVERN_TIERS, tav
 import { hireCost } from './economy';
 import { hireDiscountPct } from './careers';
 import { autoStation, dungeonOf, stationedIn, withoutMonsters } from './dungeon';
-import { rollIdentity } from './names';
+import { EMPLOYEE_NAMES, rollIdentity } from './names';
+import { MONSTER_LOOKS } from './monsterLooks'; // v0.8 WP-07
+import { MONSTER_LEVEL_CAP } from './data'; // v0.8 WP-07
 import { monsterRarity, nextRarity, rarityIndex } from './recruit';
 import type { CompanyState } from './company';
 import { MONSTER_IDS, type MonsterId, type MonsterInstance, type MonsterRarity, type MonsterTier } from './types';
@@ -56,16 +58,49 @@ export function mythicGuaranteesNew(c: CompanyState): boolean {
   const owned = ownedTypes(c, 'mythic');
   return mythicPity(c) >= MYTHIC_CONTRACT.pity - 1 && LEGENDARY_IDS.some(id => !owned.has(id));
 }
-function signContract(c: CompanyState, kind: 'legendary' | 'mythic'): CompanyState {
+// v0.8 WP-07: recruits worth having. A type is pullable only once its art manifest has finished looks.
+/** True when a monster type has finished art (at least one look in monsterLooks.json). */
+export const hasFinishedArt = (type: MonsterId): boolean => (MONSTER_LOOKS[type]?.length ?? 0) > 0;
+/** Legendary types a contract can roll: only those with finished art (none until doc 29 batch 1 lands). */
+export const contractPool = (artReady: (type: MonsterId) => boolean = hasFinishedArt): MonsterId[] => LEGENDARY_IDS.filter(artReady);
+/** Why contracts can't be signed right now regardless of gems (no legendary has art yet), or null. */
+export const contractArtBlock = (artReady: (type: MonsterId) => boolean = hasFinishedArt): string | null =>
+  contractPool(artReady).length ? null : 'New legendary recruits are still in the art department. Contracts open when their portraits arrive.';
+/** Average level of the company's five highest-level monsters (1 with nobody on staff). */
+export function topFiveAverage(c: Pick<CompanyState, 'monsters'>): number {
+  const top = c.monsters.map(m => m.level).sort((a, b) => b - a).slice(0, 5);
+  return top.length ? top.reduce((t, l) => t + l, 0) / top.length : 1;
+}
+/** Starting level of a recruit: contracts join at the top-5 average, tavern hires at half of it; both at least 1, capped at the rank cap. */
+export function recruitLevel(c: Pick<CompanyState, 'monsters' | 'rank'>, kind: 'contract' | 'tavern'): number {
+  const avg = topFiveAverage(c);
+  const level = kind === 'contract' ? Math.round(avg) : Math.floor(0.5 * avg);
+  return Math.max(1, Math.min(MONSTER_LEVEL_CAP(c.rank, 0), level));
+}
+/** A name no current employee has (the rolled one if it's free, else the next free one in the catalogue). */
+export function uniqueName(c: Pick<CompanyState, 'monsters'>, name: string): string {
+  const taken = new Set(c.monsters.map(m => m.name).filter(Boolean));
+  if (!taken.has(name)) return name;
+  const start = Math.max(0, EMPLOYEE_NAMES.indexOf(name));
+  for (let k = 1; k <= EMPLOYEE_NAMES.length; k++) { const next = EMPLOYEE_NAMES[(start + k) % EMPLOYEE_NAMES.length]!; if (!taken.has(next)) return next; }
+  for (let k = 2; ; k++) if (!taken.has(`${name} ${k}`)) return `${name} ${k}`;
+}
+export interface ContractOptions { artReady?: (type: MonsterId) => boolean }
+function signContract(c: CompanyState, kind: 'legendary' | 'mythic', opts: ContractOptions = {}): CompanyState {
   const terms = kind === 'mythic' ? MYTHIC_CONTRACT : CONTRACT;
+  const artPool = contractPool(opts.artReady); // v0.8 WP-07
+  if (!artPool.length) fail(contractArtBlock(opts.artReady)!);
   if ((c.gems ?? 0) < terms.gems) fail(`A ${kind === 'mythic' ? 'Mythic' : 'Hiring'} Contract costs ${terms.gems} gems.`);
   const rng = createRng(c.seed, `v07-${kind}-contract:${c.nextUid}`);
   const owned = ownedTypes(c, kind === 'mythic' ? 'mythic' : undefined);
   const guarantee = kind === 'mythic' ? mythicGuaranteesNew(c) : contractGuaranteesNew(c);
-  const pool = guarantee ? LEGENDARY_IDS.filter(id => !owned.has(id)) : LEGENDARY_IDS;
+  const fresh = artPool.filter(id => !owned.has(id));
+  const pool = guarantee && fresh.length ? fresh : artPool;
   const type = pool[Math.floor(rng.nextFloat() * pool.length)]!;
   const uid = `m:${c.nextUid}`;
-  const recruit: MonsterInstance = { uid, type, level: 1, xp: 0, gear: {}, ...rollIdentity(type, `${c.seed}:${kind}-contract:${c.nextUid}`), rarity: kind };
+  const identity = rollIdentity(type, `${c.seed}:${kind}-contract:${c.nextUid}`);
+  // v0.8 WP-07: joins at the top-five average level with a name nobody on staff has.
+  const recruit: MonsterInstance = { uid, type, level: recruitLevel(c, 'contract'), xp: 0, gear: {}, ...identity, name: uniqueName(c, identity.name), rarity: kind };
   const pity = owned.has(type) ? (kind === 'mythic' ? mythicPity(c) : contractPity(c)) + 1 : 0;
   const next: CompanyState = { ...c, gems: (c.gems ?? 0) - terms.gems, monsters: [...c.monsters, recruit], nextUid: c.nextUid + 1, ...(kind === 'mythic' ? { mythicPity: pity } : { contractPity: pity }) };
   return autoStation(next, uid);
@@ -74,9 +109,9 @@ function signContract(c: CompanyState, kind: 'legendary' | 'mythic'): CompanySta
  * Hiring Contract: 150 gems for a guaranteed legendary recruit (a legendary type), seeded by the company seed and
  * nextUid so a reload gives the same recruit. Pity: the third contract in a row without a new type guarantees one.
  */
-export const hireContract = (c: CompanyState): CompanyState => signContract(c, 'legendary');
+export const hireContract = (c: CompanyState, opts?: ContractOptions): CompanyState => signContract(c, 'legendary', opts);
 /** Mythic Contract: 600 gems for a mythic recruit of a legendary type; same pity rule, counted on mythic types owned. */
-export const mythicContract = (c: CompanyState): CompanyState => signContract(c, 'mythic');
+export const mythicContract = (c: CompanyState, opts?: ContractOptions): CompanyState => signContract(c, 'mythic', opts);
 /** Engine hook for later rewards (buyouts, events, the album): raise one employee to mythic. */
 export function grantMythic(c: CompanyState, uid: string): CompanyState {
   const m = c.monsters.find(x => x.uid === uid) ?? fail('No such monster.');
@@ -111,9 +146,9 @@ export interface PromotePreview { keep: MonsterInstance; donors: MonsterInstance
 export function promotePreview(c: CompanyState, keepUid: string, donorUids: readonly string[], opts: { includePinned?: boolean } = {}): PromotePreview {
   const keep = c.monsters.find(m => m.uid === keepUid) ?? fail('No such monster.');
   const from = monsterRarity(keep!);
-  const to = promotionTarget(from) ?? fail('Merging reaches epic at most. Legendary and mythic come from contracts.');
+  const to = promotionTarget(from) ?? fail('A Merger reaches epic at most. Legendary and mythic come from contracts.');
   const ids = [...new Set(donorUids)];
-  if (ids.length !== 2 || ids.includes(keepUid)) fail('Promotion takes the kept employee plus two others.');
+  if (ids.length !== 2 || ids.includes(keepUid)) fail('A Merger takes the kept employee plus two others.') /* v0.8 WP-14 */;
   const donors = ids.map(uid => c.monsters.find(m => m.uid === uid) ?? fail('No such monster.'));
   for (const d of donors) {
     if (d.type !== keep!.type || monsterRarity(d) !== from) fail('All three must be the same type and rarity.');
@@ -131,7 +166,7 @@ export function promotePreview(c: CompanyState, keepUid: string, donorUids: read
  */
 export function promoteMonster(c: CompanyState, keepUid: string, donorUids: readonly string[], opts: { includePinned?: boolean } = {}): CompanyState {
   const preview = promotePreview(c, keepUid, donorUids, opts);
-  if (c.gold < preview.fee) fail(`The promotion paperwork costs ${preview.fee} gold.`);
+  if (c.gold < preview.fee) fail(`The Merger paperwork costs ${preview.fee} gold.`) /* v0.8 WP-14 */;
   const gone = preview.donors.map(d => d.uid);
   // Critic review: a promotion must not silently empty a post. If the kept employee has no post of its own, it steps
   // into the post of the first donor that had one (same type, now stronger).

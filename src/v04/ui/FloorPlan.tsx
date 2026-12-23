@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { CompanyState } from '../engine/company';
 import { CONTENT05, tileText, trapText } from '../engine/content05';
-import { layoutOf, type DungeonState } from '../engine/dungeon';
+import { capacity, layoutOf, tempsAt, type DungeonState } from '../engine/dungeon';
+import { roomName } from '../engine/content07'; // v0.8 WP-10
 import { BOARD_ASPECT } from '../engine/board';
 import type { BossGate, ClassId } from '../engine/types';
 import { BoardTileIcon, CharacterSprite, MonsterSprite, TrapIcon, boardBackgroundUrl, bossBackgroundUrl } from './art05';
@@ -80,7 +81,7 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
         const step = reach?.get(i);
         const fork = forkOptions.includes(i);
         const manageable = !!onTile && (tile.kind === 'minion_room' || tile.kind === 'trap' || tile.kind === 'corridor');
-        const label = tile.kind === 'trap' ? trapText(tile.trap ?? 'spikes').name : tileText(tile.kind).name;
+        const label = tile.kind === 'trap' ? trapText(tile.trap ?? 'spikes').name : tile.kind === 'minion_room' ? roomName(d, i) : tileText(tile.kind).name;
         const click = fork ? () => onChoose?.(i) : manageable ? () => onTile!({ tile: i }) : undefined;
         const Tag = click ? 'button' : 'div';
         return <Tag {...(click ? { type: 'button' as const, onClick: click, 'aria-label': fork ? `Send them this way: ${label}` : `Manage ${label}` } : { title: label })}
@@ -89,7 +90,11 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
           style={{ left: p.x - NODE / 2, top: p.y - NODE / 2, width: NODE, height: NODE }}>
           {tile.kind === 'trap' ? <TrapIcon trap={tile.trap ?? 'spikes'} /> : <BoardTileIcon id={tile.kind} />}
           {(tile.kind === 'trap' || tile.kind === 'minion_room') && tile.level > 1 && <span className="v5-tile-level">{tile.level}</span>}
-          {tile.kind === 'minion_room' && <span className={`v5-tile-staff ${!staff.length || !alive ? 'empty' : ''}`}>{alive}/{staff.length}</span>}
+          {tile.kind === 'minion_room' && (() => {
+            // v0.8 WP-10: the badge reads filled/capacity (monsters still standing plus temps, out of the room's desks).
+            const desks = capacity(d, { kind: 'room', tile: i }, company), filled = alive + tempsAt(d, { kind: 'room', tile: i }, company);
+            return <span className={`v5-tile-staff ${!filled ? 'empty' : filled >= desks ? 'full' : ''}`} aria-label={`${label}: ${filled} of ${desks} desks filled`}>{filled}/{desks}</span>;
+          })()}
           {step && <span className="v5-tile-step">{step}</span>}
         </Tag>;
       })}

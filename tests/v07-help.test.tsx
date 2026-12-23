@@ -63,13 +63,13 @@ describe('v0.7 handbook copy', () => {
       expect(PLACEHOLDER.explainers[id].body.length, id).toBeLessThanOrEqual(LIMITS.explainerBody);
     }
     for (const id of EXPLAINER_IDS) expect(PAGE_IDS, id).toContain(EXPLAINER_PAGE[id]);
-    expect([...V07_GLOSSARY_TERMS].sort()).toEqual(['Briefing streak', 'Career grade', 'Contract', 'Director', 'Mastery', 'Pity', 'Promotion (monster)', 'Renewal star', 'Shares', 'Talent', 'Tenure']);
+    expect([...V07_GLOSSARY_TERMS].sort()).toEqual(['Briefing streak', 'Contract', 'Director', 'Mastery', 'Merger', 'Pity', 'Renewal star', 'Shares', 'Talent', 'Tenure', 'Title']); // v0.8 WP-14 renames
     for (const term of V07_GLOSSARY_TERMS) {
       expect(GLOSSARY_TERMS).toContain(term);
       expect(GLOSSARY[term]?.trim(), term).toBeTruthy();
       expect(PLACEHOLDER.glossary[term].length, term).toBeLessThanOrEqual(LIMITS.glossary);
     }
-    expect(glossaryLine('promotion (monster)')).toBe(GLOSSARY['Promotion (monster)']);
+    expect(glossaryLine('promotion (monster)')).toBe(GLOSSARY.Merger); // v0.8 WP-14: the old word still finds the renamed term
     expect(glossaryLine('briefing streak')).toBe(GLOSSARY['Briefing streak']);
   });
   it('the numbers in the copy are the engine’s', () => {

@@ -327,3 +327,22 @@ export function divisionTileText(id: DivisionTileId): { id: DivisionTileId; name
   return DIVISION_TILE_TEXT[id];
 }
 export const isDivisionTileId = (id: string): id is DivisionTileId => (DIVISION_TILE_IDS as readonly string[]).includes(id);
+
+// v0.8 WP-10: human room names. Eight per theme, assigned to a dungeon's minion rooms in route order; no tile numbers.
+export const ROOM_NAMES: Record<ThemeId, readonly string[]> = {
+  basement: ['The Copy Room', 'Lost & Found', 'The Boiler Room', 'Archive B', 'The Supply Closet', 'The Mail Room', 'Old Server Room', 'The Laundry'],
+  crypt: ['The Quiet Wing', 'Ossuary Admin', 'The Urn Store', 'Records of the Dead', 'The Vestry', 'The Long Hall', 'Candle Stores', 'The Bone Annex'],
+  vault: ['The Counting House', 'Safe Deposit', 'The Ledger Room', 'Petty Cash', 'The Strongroom', 'Audit Prep', 'The Coin Sorter', 'Bullion Bay'],
+  sewer: ['The Overflow', 'Pump Station', 'The Grease Trap', 'Outfall Office', 'The Sluice', 'Rat Relations', 'Junction 9', 'The Drain Desk'],
+  foundry: ['The Smelter', 'Quality Control', 'The Anvil Line', 'Slag Office', 'The Kiln', 'Rivet Stores', 'Night Shift Bay', 'The Bellows'],
+  tower: ['The Observatory', 'Spellcheck Office', 'The Library', 'Scroll Stores', 'The Spiral Stair', 'Familiar Kennels', 'The Lab', 'Top Floor Lounge'],
+};
+/** Name of the minion room on `tile`: its place in route order among the dungeon's rooms picks a themed name. */
+export function roomName(d: { theme: ThemeId; rooms: Record<string, unknown> }, tile: number): string {
+  const order = Object.keys(d.rooms).map(Number).sort((a, b) => a - b);
+  const at = order.indexOf(tile);
+  const i = at >= 0 ? at : order.filter(t => t < tile).length;
+  const names = ROOM_NAMES[d.theme] ?? ROOM_NAMES.basement;
+  const base = names[i % names.length]!;
+  return i < names.length ? base : `${base} Annex${i >= names.length * 2 ? ` ${Math.floor(i / names.length)}` : ''}`;
+}
