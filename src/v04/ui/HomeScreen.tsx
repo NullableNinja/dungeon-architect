@@ -26,6 +26,11 @@ import { play } from './sound';
 import { relocateSource, relocateTeam } from '../engine/staffing'; // v0.8 WP-10
 import { isInterim } from '../engine/firstSession'; // v0.8 WP-03
 import { InterimOffice } from './InterimSupervisor'; // v0.8 WP-03
+import { FEATURE_UNLOCKS, isUnlocked } from '../engine/unlocks'; // v0.8 rollout
+import { LockedChip } from './Unlocks';
+
+/** Every department the rollout opens over time, for Home's one "coming up" chip. */
+const TIERED = FEATURE_UNLOCKS.filter(f => f.rule.kind !== 'always').map(f => f.id);
 
 function useNow(ms = 5000) {
   const [now, setNow] = useState(() => Date.now());
@@ -53,7 +58,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const staff = stationedIn(d).length;
   const income = pendingIncome(company, d, now);
   const index = company.dungeons.findIndex(x => x.n === d.n);
-  const hasDirectors = (company.directors ?? []).length > 0; // v0.8 WP-11
+  const hasDirectors = (company.directors ?? []).length > 0 && isUnlocked(company, 'directors'); // v0.8 WP-11; rollout: the chair shows once the Board opens
   const go = (delta: number) => { const t = company.dungeons[index + delta]; if (t) { play('tap'); setN(t.n); onFocus?.(t.n); } };
   return <div className="v6-home">
     <OrientationOffer company={company} act={act} />
@@ -81,7 +86,8 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
       if ('tile' in link) setManage({ tile: link.tile }); else if ('gate' in link) setManage({ gate: link.gate }); else if ('office' in link) setOffice(true);
     }} />
     {/* end v0.8 WP-11 */}
-    <div className="v7-home-row"><TempAgency company={company} act={act} n={d.n} /></div>
+    {isUnlocked(company, 'temp_agency') && <div className="v7-home-row"><TempAgency company={company} act={act} n={d.n} /></div>}
+    <LockedChip company={company} ids={TIERED} className="v8u-home" />{/* v0.8 rollout: one quiet "coming up" line */}
     <div className="v6-home-plan">
       <FloorPlan company={company} d={d} follow={false} scrollTail={110} onTile={company.raid?.dungeon === d.n ? undefined : setManage} onBossRoom={company.raid?.dungeon === d.n ? undefined : g => setManage({ gate: g })} />
       {(() => { const from = relocateSource(company, d.n); return from !== null && <button type="button" className="v4-primary v8-relocate" data-relocate={from} onClick={() => act(c => relocateTeam(c, from, d.n, Date.now()), 'level')}>

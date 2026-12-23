@@ -20,6 +20,8 @@ import { HelpButton } from './help/Help';
 import type { Act } from './act';
 import { autoEquip } from '../engine/equip';
 import { CareerPanel, GradeBadge } from './CareerPanel';
+import { isUnlocked } from '../engine/unlocks'; // v0.8 rollout
+import { LockedChip } from './Unlocks';
 import { PromotePanel, RarityBadge, rarityFrameClass } from './RosterUi';
 import { monsterRarity } from '../engine/recruit';
 import { roomName } from '../engine/content07'; // v0.8 WP-10
@@ -89,9 +91,11 @@ function PersonnelFile({ company, act, monster, onNotice }: { company: CompanySt
     <dl className="v61-stats">{statKeys.map(k => <div key={k}><dt title={STAT_NAMES[k]}>{STAT_SHORT[k]}</dt><dd>{fmtTotal(k, stats[k])}</dd></div>)}</dl>
     <p className="v4-muted small">Attacks with {spec.attack === 'magic' ? 'magic (MAG vs RES)' : 'weapons (ATK vs DEF)'}{spec.taunt ? ' · draws enemy attacks' : ''}. Includes gear, training and rank bonuses.</p>
 
-    <p className="v4-muted small">Careers, titles and Mergers <HelpButton topic="careers" /> <HelpButton topic="ranked_monsters" /></p>
-    <CareerPanel company={company} monster={monster} act={act} />
-    <PromotePanel company={company} monster={monster} act={act} />
+    {/* v0.8 rollout (docs/35): Careers and Mergers appear when they open; one quiet chip names the next. */}
+    {(isUnlocked(company, 'careers') || isUnlocked(company, 'merging')) && <p className="v4-muted small">{isUnlocked(company, 'careers') && isUnlocked(company, 'merging') ? 'Careers, titles and Mergers' : isUnlocked(company, 'careers') ? 'Careers and titles' : 'Mergers'}{isUnlocked(company, 'careers') && <> <HelpButton topic="careers" /></>}{isUnlocked(company, 'merging') && <> <HelpButton topic="ranked_monsters" /></>}</p>}
+    {isUnlocked(company, 'careers') && <CareerPanel company={company} monster={monster} act={act} />}
+    {isUnlocked(company, 'merging') && <PromotePanel company={company} monster={monster} act={act} />}
+    <LockedChip company={company} ids={['merging', 'careers']} />
     <h4 className="v6-label">Posting</h4>
     <p className={posted ? 'v61-duty' : 'v61-break'}>{where(company, monster.uid)}</p>
     {!posted && <p className="v4-muted small">In the break room: hired but not posted anywhere, so not fighting and not earning. Tap a room on Home to post them.</p>}

@@ -174,7 +174,7 @@ describe('WP-04: the coach is four one-line chips', () => {
 describe('WP-04: explainers wait for calm moments', () => {
   const veteran = (patch: Partial<CompanyState> = {}): CompanyState => {
     const c = newCompany('calm');
-    return { ...c, counters: { ...c.counters, raids: 3 }, seen: ['orientation'], ...patch };
+    return { ...c, counters: { ...c.counters, raids: 3 }, seen: ['orientation'], prefs: { autoEquip: true, showAllFeatures: true }, ...patch }; // v0.8 rollout: all departments open
   };
   it('forks and cards never interrupt a raid or its statement; they queue for Home', () => {
     const v = veteran();

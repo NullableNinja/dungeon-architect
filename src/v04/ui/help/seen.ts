@@ -9,6 +9,17 @@ import { promotionTarget } from '../../engine/roster';
 import { nextTalentCost, talentsOwned } from '../../engine/talents';
 import { CHESTS, chestPrice } from '../../engine/treasury';
 import type { CoachId, ExplainerId } from './handbook';
+import { announcementPending, isUnlocked, type FeatureId } from '../../engine/unlocks'; // v0.8 rollout
+
+/**
+ * v0.8 rollout (docs/35_FEATURE_ROLLOUT.md): the department each explainer belongs to. An explainer waits until its
+ * department opens, so nobody is told about a screen they cannot see yet; core-loop ones are always open.
+ */
+export const EXPLAINER_FEATURE: Record<ExplainerId, FeatureId> = {
+  forks: 'raids', cards: 'raids', managers: 'supervisor', soul_tuning: 'raids', blacksmith: 'forge', treasury: 'treasury',
+  strategy_board: 'strategy_board', case_files: 'case_files', daily_briefing: 'daily_briefing', directors: 'directors',
+  item_audits: 'item_audits', ranked_monsters: 'merging', careers: 'careers', buyout: 'buyout',
+};
 
 /**
  * Seen flags for the onboarding layer (design §6.4, §11.4). They live in the save as `CompanyState.seen`; a missing
@@ -115,6 +126,7 @@ export const chestAffordable = (c: CompanyState) => CHESTS.some(ch => (ch.curren
  */
 export function explainerDue(c: CompanyState, id: ExplainerId, ctx: { chestAffordable?: boolean } = {}): boolean {
   if (hasSeen(c, id) || coachActive(c)) return false;
+  if (!isUnlocked(c, EXPLAINER_FEATURE[id]) || announcementPending(c, EXPLAINER_FEATURE[id])) return false; // v0.8 rollout: memo first
   switch (id) {
     // v0.8 WP-04: forks and cards wait for a calm moment on Home (no raid running) instead of interrupting one. Not
     // after the first raid: the coach just showed forks, and that first Home visit belongs to the Interim Supervisor.

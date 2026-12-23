@@ -5,7 +5,8 @@ import { themeText } from '../engine/content05';
 import { dungeonName } from '../engine/data05';
 import { ensureDaily, localDateKey } from '../engine/daily';
 import { abbreviate } from '../engine/format';
-import { nextGoals, type Goal, type GoalLink, type GoalTab } from '../engine/goals';
+import { longGoal, nextGoals, type Goal, type GoalLink, type GoalTab } from '../engine/goals';
+import { isUnlocked } from '../engine/unlocks'; // v0.8 rollout
 import { UiIcon } from './art';
 import type { Act } from './act';
 import { DailyBriefingPanel, objectiveText } from './DailyBriefing';
@@ -205,11 +206,13 @@ export function GoalsStrip({ company, act, onHome, today: fixedToday, now: fixed
     else if ('tab' in link) requestTab(link.tab);
     else onHome(link);
   };
+  // v0.8 rollout: Case Files goals wait for the Case Files department (an empty binder leaves the dungeon clear or buyout).
+  const long = goals.long?.id.startsWith('casefile:') && !isUnlocked(company, 'case_files') ? longGoal({ ...company, album: {}, albumClaimed: [] }) : goals.long;
   const todaySub = goals.today.detail ?? (goals.today.open ? objectiveText(goals.today.open) : undefined);
   return <div className="v8-goals" ref={strip} role="group" aria-label="Goals">
     <Cell label="Now" goal={goals.now} sub={goals.now.detail} onClick={() => go(goals.now.go)} />
-    <Cell label="Today" goal={goals.today} sub={todaySub} onClick={() => go(goals.today.go)} />
-    {goals.long && <Cell label="Long" goal={goals.long} sub={goals.long.detail} onClick={() => go(goals.long!.go)} />}
+    {isUnlocked(company, 'daily_briefing') && <Cell label="Today" goal={goals.today} sub={todaySub} onClick={() => go(goals.today.go)} />}{/* v0.8 rollout */}
+    {long && <Cell label="Long" goal={long} sub={long.detail} onClick={() => go(long.go)} />}
     <Drawer open={briefing} onClose={() => setBriefing(false)} title="Daily Shift Briefing">
       <DailyBriefingPanel company={company} act={act} today={today} />
     </Drawer>

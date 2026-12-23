@@ -13,6 +13,8 @@ import { BoardTileIcon, MonsterSprite, TrapIcon } from './art05';
 import type { Act } from './act';
 import { Drawer } from './paper';
 import { roomName } from '../engine/content07'; // v0.8 WP-10
+import { isUnlocked } from '../engine/unlocks'; // v0.8 rollout
+import { LockedChip } from './Unlocks';
 
 export type ManageTarget = { tile: number } | { gate: BossGate };
 const GATE_NAME: Record<BossGate, string> = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart' };
@@ -32,7 +34,7 @@ export function ManageDrawer({ company, act, n, target, onClose }: { company: Co
     const cost = upgradePrice(company, n, target.tile);
     const slots = capacity(d, { kind: 'room', tile: target.tile }, company);
     return <Drawer open onClose={onClose} title={`${roomName(d, target.tile)} · Minion room Lv ${tile.level}`}>{/* v0.8 WP-10 */}
-      <div className="v6-manage-row"><BoardTileIcon id="minion_room" /><span><b>{slots} guard slot{slots > 1 ? 's' : ''}</b><small>+{(RAID.roomLevelBonusPct + talentBonus(company).roomLevelBonusPct) * (tile.level - 1)}% monster stats here · a 2nd desk at Lv 15</small></span>
+      <div className="v6-manage-row"><BoardTileIcon id="minion_room" /><span><b>{slots} guard slot{slots > 1 ? 's' : ''}</b>{/* v0.8 rollout: the room-level pitch waits for Remodelling (after Dungeon 4) */}{isUnlocked(company, 'room_levels') ? <small>+{(RAID.roomLevelBonusPct + talentBonus(company).roomLevelBonusPct) * (tile.level - 1)}% monster stats here · a 2nd desk at Lv 15</small> : <small>Upgrades make this room a little tougher</small>}</span>
         <button type="button" className="v4-buy" disabled={company.gold < cost} onClick={() => act(c => upgradeTile(c, n, target.tile), 'level')}>Lv {tile.level + 1} <UiIcon name="gold" />{abbreviate(cost)}</button></div>
       <StaffPicker company={company} act={act} n={n} post={{ kind: 'room', tile: target.tile }} onDone={onClose} />
     </Drawer>;
@@ -47,6 +49,10 @@ export function ManageDrawer({ company, act, n, target, onClose }: { company: Co
   }
   if (tile.kind === 'corridor') {
     const cost = addTrapPrice(company, n);
+    if (!isUnlocked(company, 'traps')) return <Drawer open onClose={onClose} title="Empty corridor">
+      <p className="v4-muted">A quiet stretch of hallway. Parties walk straight through.</p>
+      <LockedChip company={company} ids={['traps']} />
+    </Drawer>; // v0.8 rollout
     return <Drawer open onClose={onClose} title="Empty corridor">
       <p className="v4-muted">Build a trap here. Every trap built raises the price of the next. Cost: <UiIcon name="gold" />{abbreviate(cost)}</p>
       <div className="v5-options">{TRAP_IDS.map(trap => <button key={trap} type="button" className="v5-option" disabled={company.gold < cost} onClick={() => { act(c => addTrap(c, n, target.tile, trap), 'level'); onClose(); }}>

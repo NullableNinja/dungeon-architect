@@ -147,7 +147,8 @@ describe('v0.8 WP-11: goals ladder and one red-dot rule', () => {
   });
 
   it('renders three compact cells, each one tap', () => {
-    const html = renderToStaticMarkup(<GoalsStrip company={newCompany('v08-strip', 0)} act={act} onHome={() => {}} today={TODAY} now={0} />);
+    // v0.8 rollout: all departments open (a fresh company shows no Today cell until the Briefing opens; see v08-unlocks).
+    const html = renderToStaticMarkup(<GoalsStrip company={{ ...newCompany('v08-strip', 0), prefs: { autoEquip: true, showAllFeatures: true } }} act={act} onHome={() => {}} today={TODAY} now={0} />);
     expect(html.match(/class="v8-goal"/g)?.length).toBe(3);
     expect(html).toContain('Hire a monster');
     expect(html).toContain('Briefing 0/3');

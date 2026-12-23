@@ -5,6 +5,8 @@ import { createPortal } from 'react-dom';
 let openDrawers = 0;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach(l => l());
+/** v0.8 rollout: the same, read right now (for a timer that must not open over a drawer that just appeared). */
+export const anyDrawerOpenNow = () => openDrawers > 0;
 export function useAnyDrawerOpen(): boolean {
   return useSyncExternalStore(l => { listeners.add(l); return () => listeners.delete(l); }, () => openDrawers > 0, () => false);
 }

@@ -146,7 +146,7 @@ export function repair(loaded: CompanyState): CompanyState {
   const chaired = repairChairs(dungeons, directors);
   const fixed = { ...c, monsters, inventory };
   return repairDivisions({ // v0.7b divisions: parked division tracks and division raid fields
-    ...c, dungeons: chaired, monsters, inventory, raid, tavern, directors, audit: repairAudit(fixed, c.audit), auditsRun: Math.floor(count(c.auditsRun)), lastOutcome: c.lastOutcome ?? null, prefs: { autoEquip: c.prefs?.autoEquip ?? true },
+    ...c, dungeons: chaired, monsters, inventory, raid, tavern, directors, audit: repairAudit(fixed, c.audit), auditsRun: Math.floor(count(c.auditsRun)), lastOutcome: c.lastOutcome ?? null, prefs: { autoEquip: c.prefs?.autoEquip ?? true, ...((c.prefs as { showAllFeatures?: unknown } | undefined)?.showAllFeatures === true ? { showAllFeatures: true } : {}) }, // v0.8 rollout: optional
     bones: count(c.bones), gems: Math.floor(count(c.gems)), gemDust: Math.min(0.999999, count(c.gemDust)),
     chestPity: Math.floor(count(c.chestPity)), chestsOpened: Math.floor(count(c.chestsOpened)),
     seen: Array.isArray(c.seen) ? [...new Set(c.seen.filter((x): x is string => typeof x === 'string'))] : [],

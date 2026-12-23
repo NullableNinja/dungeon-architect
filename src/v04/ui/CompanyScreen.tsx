@@ -16,6 +16,10 @@ import { CaseFilesButton } from './CaseFiles';
 import { DirectorsScreen } from './Directors';
 import { BuyoutButton } from './Buyout';
 import { requestOrientation } from './help/seen';
+import { Gate, LockedChip } from './Unlocks'; // v0.8 rollout
+import type { FeatureId } from '../engine/unlocks';
+
+const COMPANY_FEATURES: readonly FeatureId[] = ['strategy_board', 'directors', 'buyout', 'case_files'];
 
 import { coreText, STAT_NAMES } from './describe';
 import type { Act } from './act';
@@ -44,7 +48,14 @@ export function CompanyScreen({ company, act, onNotice = () => {} }: { company: 
   const [board, setBoard] = useState(false);
   return <div className="v4-screen v4-company">
     <button type="button" className="v6-handbook-row" onClick={() => setHandbook(true)}><span className="v6-label">Employee Handbook</span><b>How everything works · replay the orientation</b></button>
-    <div className="v7-company-row"><StrategyBoardButton company={company} act={act} /><CaseFilesButton company={company} act={act} /><BuyoutButton company={company} act={act} onNotice={onNotice} /><button type="button" className="v6-handbook-row" onClick={() => setBoard(true)}><span className="v6-label">The Board of Directors</span><b>{(company.directors ?? []).length} of 6 Lords on the board</b></button></div>
+    {/* v0.8 rollout (docs/35): each department appears when it opens; one quiet chip names the next. */}
+    <div className="v7-company-row">
+      <Gate company={company} id="strategy_board"><StrategyBoardButton company={company} act={act} /></Gate>
+      <Gate company={company} id="case_files"><CaseFilesButton company={company} act={act} /></Gate>
+      <Gate company={company} id="buyout"><BuyoutButton company={company} act={act} onNotice={onNotice} /></Gate>
+      <Gate company={company} id="directors"><button type="button" className="v6-handbook-row" onClick={() => setBoard(true)}><span className="v6-label">The Board of Directors</span><b>{(company.directors ?? []).length} of 6 Lords on the board</b></button></Gate>
+    </div>
+    <LockedChip company={company} ids={COMPANY_FEATURES} />
     <Drawer open={board} onClose={() => setBoard(false)} title="Board of Directors" wide><DirectorsScreen company={company} act={act} /></Drawer>
     <HandbookDrawer open={handbook} onClose={() => setHandbook(false)} onReplayOrientation={() => { act(requestOrientation); setHandbook(false); }} />
     <SceneBanner id="bg_company" />

@@ -2,6 +2,18 @@ import type { CompanyState } from '../engine/company';
 import { UNLOCKS } from '../engine/data';
 import { abbreviate } from '../engine/format';
 import { Drawer } from './paper';
+import { isUnlocked, opensAtLabel, type FeatureId } from '../engine/unlocks'; // v0.8 rollout
+
+/** v0.8 rollout (docs/35): wallet rows that lead to a department still closed say when it opens instead of linking. */
+const ROW_FEATURE: Record<string, FeatureId> = {
+  'Merger paperwork': 'merging', 'Strategy Board nodes': 'strategy_board', 'Career Renewal': 'careers', 'Salvage spare gear': 'forge',
+  'Upgrade gear at the Forge': 'forge', 'Reforge affixes': 'forge', 'Item Audits': 'item_audits', 'The Daily Briefing': 'daily_briefing',
+  'Treasury chests': 'treasury', 'Hiring and Mythic Contracts': 'contracts', 'Change a career path': 'careers',
+};
+const gated = (c: CompanyState, r: WalletRow): WalletRow => {
+  const f = ROW_FEATURE[r.label];
+  return !r.note && f && !isUnlocked(c, f) ? { ...r, note: opensAtLabel(f) } : r;
+};
 
 /**
  * v0.8 WP-14 (designer brief): every currency chip opens an "Earn here / Spend here" sheet with deep-links, so a new
@@ -46,8 +58,8 @@ export function CurrencySheet({ company, kind, onClose, onGo }: { company: Compa
   if (!kind) return null;
   const guide = walletGuide(company, kind);
   const held = { gold: company.gold, souls: company.souls, bones: company.bones ?? 0, gems: company.gems ?? 0 }[kind];
-  const row = (r: WalletRow) => <li key={r.label}><button type="button" className="v8-wallet-link" disabled={!!r.note} onClick={() => { onGo(r.tab); onClose(); }}>
-    <span>{r.label}</span>{r.note ? <small>{r.note}</small> : <span aria-hidden="true">›</span>}</button></li>;
+  const row = (r0: WalletRow) => { const r = gated(company, r0); return <li key={r.label}><button type="button" className="v8-wallet-link" disabled={!!r.note} onClick={() => { onGo(r.tab); onClose(); }}>
+    <span>{r.label}</span>{r.note ? <small>{r.note}</small> : <span aria-hidden="true">›</span>}</button></li>; };
   return <Drawer open onClose={onClose} title={`${CURRENCY_NAMES[kind]} · ${abbreviate(held)}`}>
     <p className="v4-muted" data-wallet={kind}>{guide.blurb}{kind === 'gems' ? ` Next gem: ${Math.round(gemRing(company) * 100)}%.` : ''}</p>
     <h4 className="v6-label">Earn here</h4>
