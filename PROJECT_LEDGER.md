@@ -1980,3 +1980,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - A paste-ready prompt that brings ChatGPT up to speed: the repo and base branch, the game in a paragraph, what to read, the current work order (item 9 theme art, item 4 batch 4, item 8 share card, then item 5), and the delivery rules (codex/<topic> branches, file ownership, ledger and work log, validators, no text in art, PR handoff).
 - Evidence: Docs only. [Work log](worklogs/claude/20261223-claude-chatgpt-kickoff-001.md).
 - Next: Tommy pastes it into ChatGPT.
+
+<!-- change: 20261223-claude-v080-live-001 -->
+### 20261223-claude-v080-live-001 — v0.8.0 verified live
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V08 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 73e5584 (bundle index-X2m2dQLT.js) about 4 minutes after the deploy left the queue; playtest-build.json reports 0.8.0.
+- Live phone smoke (tests/e2e against https://nullableninja.github.io/dungeon-architect/, pre-installed Chromium): 40/40 at 390×844 and 360×640 (fresh, first session, 18 golden saves), zero browser errors.
+- Evidence: [work log](worklogs/claude/20261223-claude-v080-live-001.md).
