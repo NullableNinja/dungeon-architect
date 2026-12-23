@@ -2643,3 +2643,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.10.3 release, branch v1-int.
 - v0.10.3 = v0.10.2 + W5 accessibility and faster taps (docs/47): 0 text under 12 px, 0 serious/critical axe findings, Readable text and Large settings, tile ring patterns, focus in every dialog, one live region, 200% text and landscape; Collect, Crew and Defend taps faster on a 20 h save.
 - Evidence: 1,577 tests passed (53 skipped) on v1-int; the clean-copy release checks follow. [Work log](worklogs/claude/20261224-claude-v0103-001.md).
+
+<!-- change: 20261223-claude-v0103-live-001 -->
+### 20261223-claude-v0103-live-001 — v0.10.3 verified live
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.3 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages a2b4ded (bundle index-Bhd6IBVy.js) after 160 s. Live phone smoke: 1 passed.
