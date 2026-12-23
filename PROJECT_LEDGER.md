@@ -2521,3 +2521,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: v1.0 push (docs/43), branch v1-int.
 - Merged W6 screens (1cd2738, no conflicts) and W8 platform (dc433ab, ledger only). Home-screen name set to "Architect" in the manifest and the iOS title (lead call). Doc 43 W6/W8 statuses and the open performance items recorded.
 - Evidence: 1,488 tests passed (52 skipped); phone smoke 42/42 including the new offline test; the build precaches 20 shell files and caches 1,360 art files on use. [Work log](worklogs/claude/20261224-claude-v1-int-004.md).
+
+<!-- change: 20261224-claude-v1-a11y-001 -->
+### 20261224-claude-v1-a11y-001 — v1.0 W5 accessibility and readability (C9) and the slow taps (C10)
+- Date: 2026-12-23 (America/Chicago); actor: Claude (accessibility and front-end performance); task: docs/43 W5 and the open W8 performance item; own worktree off local `v1-int` at e7ebf27. Not pushed; no version bump.
+- Built (presentation only; no rule, engine or save change; settings gain `font` and `textSize`):
+  - R-031 no text under 12 px; R-042 Settings › Text (Readable text, Normal/Large); R-048 contrast through theme tokens; R-056 a ring pattern per tile side, CVD-checked.
+  - R-033 focus taken, trapped and returned in every dialog (ceremonies, reveals, champion card, Spotlight, card shrine, memo, tab lock, Remodel via a wrapper); R-034 names match visible labels, no button with `role="listitem"`; R-087 one polite live region, rate-limited and silent at Auto-continue 4×.
+  - R-088 200% text and R-077 landscape layouts.
+  - C10: the three slow taps on the 20 h save at 4× (forced layouts removed, deferred offscreen work, content-visibility).
+  - Details and numbers: [docs/47_ACCESSIBILITY.md](docs/47_ACCESSIBILITY.md).
+- Evidence: tsc clean; vitest 1,517 passed / 52 skipped (new `tests/v1-a11y.test.tsx`, 29); build OK; 11 art validators PASS; phone smoke 48/48 (42 + new `a11y.e2e.mjs` on phone and small); axe serious/critical 0 on every room, raid stage and main drawer at 390×844 (was label-content-name-mismatch on every screen); text under 12 px 0 (was 11–175 per room); longest task after Crew first open 215 → 130 ms, Defend 213 → 110 ms, Collect all 137 → 111 ms. [Work log](worklogs/claude/20261224-claude-v1-a11y-001.md).
+- Next: lead review and merge into v1-int; real-phone VoiceOver/TalkBack pass (docs/47 §11); moderate heading-order and the gear rarity letter; Remodel footer layout to its owners.

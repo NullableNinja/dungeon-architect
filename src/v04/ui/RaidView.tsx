@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { CompanyState } from '../engine/company';
 import { CONTENT } from '../engine/content';
 import { CONTENT05, skillText, themeText, tileText, trapText } from '../engine/content05';
@@ -51,6 +51,7 @@ import { playLanding } from './juice/sfx';
 import { rollReason } from '../engine/whyNot';
 import { forkCues, memoCues } from '../engine/choiceCues';
 import { ChoiceCueRow, HandPlayInvite, Premise, newDungeonFirstRaid } from './guide/Cues';
+import { announce } from './a11y/announce'; // v1.0 W5 R-087
 
 const NODE = 46;
 const className = (id: string) => CONTENT.adventurers.classes.find(c => c.id === id)?.name ?? id; // v0.8 WP-08
@@ -92,6 +93,15 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   const [phase, setPhase] = useState<Phase>({ kind: 'settled' });
   const [popup, setPopup] = useState<{ key: string; text: string; kind: string } | null>(null);
   const [showIntro, setShowIntro] = useState(r.turn === 0);
+  // v1.0 W8 (docs/47 §7): a new raid opens behind its Incident Report, so in a browser the board under the report is
+  // drawn one frame later, in a transition: the Defend tap paints the report first and no single task carries both.
+  // (Without a ResizeObserver, as in jsdom and server rendering, the board renders at once, as before.)
+  const [boardReady, setBoardReady] = useState(() => !(r.turn === 0 && typeof ResizeObserver === 'function' && typeof requestAnimationFrame === 'function'));
+  useEffect(() => {
+    if (boardReady) return;
+    const id = requestAnimationFrame(() => startTransition(() => setBoardReady(true)));
+    return () => cancelAnimationFrame(id);
+  }, [boardReady]);
   const [manage, setManage] = useState<ManageTarget | null>(null);
   const [snip, setSnip] = useState<string | null>(null); // v0.9 WP-02: the red_tape_snip fx for the move a token bent
   useEffect(() => { if (!snip) return; const t = window.setTimeout(() => setSnip(null), 900); return () => window.clearTimeout(t); }, [snip]);
@@ -163,6 +173,12 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     return () => window.clearTimeout(t);
   }, [phase, speed]);
   useEffect(() => { if (!popup) return; const t = window.setTimeout(() => setPopup(null), Math.max(1400, 2600 / speed)); return () => window.clearTimeout(t); }, [popup, speed]);
+  // v1.0 W5 R-087: each landing (and what it did) is read once, when the token lands; the ticker itself is not a live region
+  useEffect(() => {
+    if (!popup) return;
+    const entry = r.log.at(-1), roll = entry && entryKey(entry) === popup.key ? entry.roll : undefined;
+    announce(`${roll ? `Rolled ${roll}. ` : ''}${popup.text}`, { priority: popup.kind === 'boss' ? 2 : 1 });
+  }, [popup?.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // v0.9 WP-02 Red Tape: playing by hand, a roll that a token can bend tumbles the die and pauses on the nudge bar.
   // Auto-roll keeps every roll (never spends); Auto-path and Auto-continue spend by `bestNudge`. The die is seeded, so a
@@ -232,6 +248,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   const hope = reach.size ? hopeRead(company, d, reach, r.monsterHp, r.burnt ?? []) : null;
   const landed = useLandedKey(entryKey(r.log.at(-1)), phase.kind === 'pause' || settled);
   const callout = useRollCallout(journal, landed, speed);
+  useEffect(() => { if (callout) announce(callout.text, { priority: 0 }); }, [callout?.key]); // eslint-disable-line react-hooks/exhaustive-deps
   const cues = forkOptions.length ? forkCues(company, r) : []; // v1.0 W4 R-019: same order as r.fork.options
   const here = d.tiles[shown];
   // v0.9.1: "RAID 2 · DUNGEON 3" truncated beside the Red Tape count on a phone; the label is compact, the full text is its name.
@@ -239,7 +256,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   const raidTitle = `${raidKind} · Dungeon ${r.dungeon}`;
 
   return <div className="v5-raid">
-    <div className="v6-raid-top"><button type="button" className="v4-secondary v6-hq" onClick={onHQ} title="The raid waits: the red button says Resume">‹ Dungeons</button>{/* v0.10 navigation */}<span className="v6-label v91-raid-title" aria-label={raidTitle} title={raidTitle}>{raidKind} · D{r.dungeon}</span><span className="v6-raid-wallet">{/* v0.9 WP-02 */}<RedTapeCount r={r} /><UiIcon name="gold" />{abbreviate(company.gold)} <UiIcon name="soul" />{abbreviate(company.souls)}</span></div>
+    <div className="v6-raid-top"><button type="button" className="v4-secondary v6-hq" onClick={onHQ} title="The raid waits: the red button says Resume">‹ Dungeons</button>{/* v0.10 navigation */}<h1 className="v6-label v91-raid-title" title={raidTitle}><span aria-hidden="true">{raidKind} · D{r.dungeon}</span><span className="a11y-sr">{raidTitle}</span></h1>{/* v1.0 W5: the raid's one h1 */}<span className="v6-raid-wallet">{/* v0.9 WP-02 */}<RedTapeCount r={r} /><UiIcon name="gold" />{abbreviate(company.gold)} <UiIcon name="soul" />{abbreviate(company.souls)}</span></div>
     <PartyPanel r={r} />
     <ParcelCounter raid={r} />
     <HeatMeter raid={r} />
@@ -249,10 +266,10 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
       <p className="v5-here v8b-has-legend"><b>Here</b> {here ? (here.kind === 'trap' ? trapText(here.trap ?? 'spikes').name : tileText(here.kind).name) : '—'}
         <span><b>Ahead</b> {nextGate !== null ? `${CONTENT05.board.bosses[(['mini', 'mid', 'final'] as const)[r.gatesDone]!]} in ${Math.max(0, nextGate - r.turn)} turn${nextGate - r.turn === 1 ? '' : 's'}` : 'The Dungeon Heart'}</span>
         {/* v0.8 board legibility */}<LegendButton withDivision={d.tiles.some(t => isDivisionTile(t.kind))} kit={dungeonKit(d.theme, activeDivision(company))} redTape={redTapeRaid(r)} /></p>
-      <FloorPlan company={company} d={d} token={{ at: shown, look: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).look, classId: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).classId, count: heroesAlive(r).length, hopping: phase.kind === 'hop' }}
+      {!boardReady ? <div className="v5-board-viewport" aria-hidden="true" /> : <FloorPlan company={company} d={d} token={{ at: shown, look: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).look, classId: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).classId, count: heroesAlive(r).length, hopping: phase.kind === 'hop' }}
         reach={reach} forkOptions={forkOptions} onChoose={goTo} monsterHp={r.monsterHp} gatesDone={r.gatesDone} burnt={r.burnt}
         spotlight={settled && r.stage === 'build' && level < 3 ? buildTile(r.build?.[buildPick]) : null} promoted={promo} hope={hope} callout={callout}
-        onTile={settled && (r.stage === 'roll' || r.stage === 'fork') ? setManage : undefined} onBossRoom={settled && (r.stage === 'roll' || r.stage === 'fork') ? g => setManage({ gate: g }) : undefined} />
+        onTile={settled && (r.stage === 'roll' || r.stage === 'fork') ? setManage : undefined} onBossRoom={settled && (r.stage === 'roll' || r.stage === 'fork') ? g => setManage({ gate: g }) : undefined} />}
       {/* v0.8 events */}<EventLayer company={company} raid={r} speed={speed} autopilot={level >= 1} ready={phase.kind === 'pause' || settled} blocked={settled && (r.stage === 'battle' || (level < 3 && (r.stage === 'pick' || r.stage === 'memo')))} />{/* end v0.8 events */}
       {phase.kind === 'dice' && <DiceTumble key={`${r.turn}:${phase.value}`} value={phase.value} speed={speed} />}{/* v1 juice R-009 */}
       <TrapCombo j={journal} landed={landed} />{/* v1 juice R-035 */}
@@ -272,7 +289,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
         })}
       </div>}
     </div>
-    <p key={popup?.key ?? 'idle'} className={`v6-ticker ${popup ? 'fresh' : ''} v6-ticker-${popup?.kind ?? r.log.at(-1)?.kind ?? 'start'}`} role="status" aria-live="polite">{((phase.kind === 'dice' && diceTurn.current === r.log.at(-1)?.turn) || phase.kind === 'hop' ? r.log.at(-2)?.text : r.log.at(-1)?.text) ?? r.info.intro /* v1 juice R-009: the landing's line waits for the landing */}</p>
+    <p key={popup?.key ?? 'idle'} className={`v6-ticker ${popup ? 'fresh' : ''} v6-ticker-${popup?.kind ?? r.log.at(-1)?.kind ?? 'start'}`} data-a11y="announced">{((phase.kind === 'dice' && diceTurn.current === r.log.at(-1)?.turn) || phase.kind === 'hop' ? r.log.at(-2)?.text : r.log.at(-1)?.text) ?? r.info.intro /* v1 juice R-009: the landing's line waits for the landing */}</p>
     <Coach company={company} act={act} />
     {/* v0.8 WP-04: the forks and cards explainers moved to Home's calm queue (help/seen.ts). */}
     <div className="v5-autopilot" role="group" aria-label="Autopilot">
@@ -282,10 +299,11 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     </div>
     <div className="v5-raid-controls">
       <button type="button" className="v4-secondary" onClick={() => setLeaving(true)}>Leave</button>
-      <button type="button" className={`v5-roll ${phase.kind === 'dice' ? 'rolling' : ''}`} disabled={!settled || r.stage !== 'roll'} onClick={roll} aria-label="Roll the die">
+      <button type="button" className={`v5-roll ${phase.kind === 'dice' ? 'rolling' : ''}`} disabled={!settled || r.stage !== 'roll'} onClick={roll}>{/* v1.0 W5 R-034: named by its visible text */}
         <Die value={phase.kind === 'dice' ? 0 : r.log.at(-1)?.roll ?? 1} rolling={false} />{/* v1 juice: no spoiler while the big die tumbles */}
         {/* v1.0 W4 R-018: while the raid waits on another choice, the greyed button says which (same size as "Roll dice") */}
         <span data-why={settled && rollReason(r.stage) ? 'true' : undefined}>{(settled && rollReason(r.stage)) || (bossNext ? 'Boss!' : 'Roll dice')}</span>
+        {!(settled && rollReason(r.stage)) && bossNext && <span className="a11y-sr"> Roll dice</span>}
       </button>
       <div className="v4-speed" role="group" aria-label="Speed">{[1, 2, 4].map(v => <button key={v} type="button" aria-pressed={speed === v} onClick={() => onSpeed(v)}>{v}×</button>)}</div>
     </div>
@@ -387,8 +405,10 @@ function PartyIntro({ r, onGo, auto = false, odds = null, premise = null }: { r:
 }
 
 function PickOverlay({ r, act }: { r: RaidState; act: Act }) {
-  return <div className="v5-overlay v5-sheet-overlay"><div className="v5-sheet">
-    <h3>Card shrine — teach your monsters a trick</h3>
+  const box = useRef<HTMLDivElement>(null), title = useRef<HTMLHeadingElement>(null); // v1.0 W5 R-033: take, trap, return focus
+  useDialogFocus(true, box, title);
+  return <div className="v5-overlay v5-sheet-overlay" role="dialog" aria-modal="true" aria-labelledby={`pick-${r.turn}`} ref={box}><div className="v5-sheet">
+    <h3 id={`pick-${r.turn}`} ref={title} tabIndex={-1}>Card shrine — teach your monsters a trick</h3>
     {/* v0.8 WP-08 */}<p className="v8-party-resists"><b>Party resists:</b> {partyResists(r, className).join(' · ')}</p>
     <div className="v4-cards">
       {(r.offer ?? []).flatMap((id, i) => {
@@ -454,7 +474,9 @@ export const buildLabel = (company: CompanyState, n: number, o: BuildOption) => 
 function BuildSheet({ company, r, pick, onPick, onTake }: { company: CompanyState; r: RaidState; pick: number; onPick: (i: number) => void; onTake: (i: number) => void }) {
   const options = r.build ?? [];
   const tiles = dungeonOf(company, r.dungeon).tiles;
-  return <div className="v61-build" role="dialog" aria-label="Build site: one free job">
+  const box = useRef<HTMLDivElement>(null); // v1.0 W5 R-033: a non-modal sheet (the board stays live): takes focus, returns it
+  useDialogFocus(true, box, undefined, { trap: false });
+  return <div className="v61-build" role="dialog" aria-label="Build site: one free job" ref={box} tabIndex={-1}>
     <header><BoardTileIcon id="build" /><div><span className="v6-label">Build site</span><b>The contractors offer one free job</b><small>Tap an option to see it on the floor plan, then sign off.</small></div></header>
     <div className="v61-build-options" role="radiogroup">{options.map((o, i) => { const copy = buildCopy(company, r.dungeon, o, r.pos);
       return <button key={i} type="button" role="radio" aria-checked={pick === i} className={`v61-build-option ${pick === i ? 'on' : ''}`} onClick={() => onPick(i)}>
@@ -474,9 +496,11 @@ function MemoOverlay({ company, r, act }: { company: CompanyState; r: RaidState;
   const quotes = memoQuotes(company, r, choices); // v0.8 WP-08
   useEffect(() => { play('paper_rustle'); }, [r.turn]); // v1 juice: the memo slides in
   const cues = memoCues(choices, quotes); // v1.0 W4 R-019
-  return <div className="v5-overlay v5-sheet-overlay"><div className="v5-sheet v5-memo">
+  const box = useRef<HTMLDivElement>(null), title = useRef<HTMLHeadingElement>(null); // v1.0 W5 R-033: take, trap, return focus
+  useDialogFocus(true, box, title);
+  return <div className="v5-overlay v5-sheet-overlay" role="dialog" aria-modal="true" aria-labelledby={`memo-${r.turn}`} ref={box}><div className="v5-sheet v5-memo">
     <StaffCameo roles={['mailroom', 'courier']} staffKey={`memo:${r.turn}`} fallbackLine="Memo for management. Sign here, please." className="compact" />
-    <h3>{memo.title}</h3>
+    <h3 id={`memo-${r.turn}`} ref={title} tabIndex={-1}>{memo.title}</h3>
     <p>{memo.text}</p>
     <div className="v5-options">
       {/* v0.8 WP-08: every option in gold or HP; a heal with no target is greyed out */}

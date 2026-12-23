@@ -25,6 +25,8 @@ import './v04/ui/theme09.css';
 import './v04/ui/v10-nav.css';
 // v1.0 W6 (docs/43 C8, docs/45): the screens that only took the theme through tokens, redesigned in its own language.
 import './v04/ui/v1-screens.css';
+// v1.0 W5 (docs/47): accessibility and readability on the theme's tokens (readable font, contrast, ring patterns, zoom).
+import './v04/ui/a11y/a11y.css';
 
 /** v0.4 Monster Crew (DEC-037). The v0.3 app in ./App stays in the repo for its tests but no longer ships. */
 const root = document.getElementById('root');

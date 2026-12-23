@@ -28,7 +28,7 @@
 .v7b-tab { display: grid; gap: 2px; align-content: center; min-height: 52px; padding: 6px 8px; border: 0; border-radius: 0; cursor: pointer; text-align: left;
   background: var(--ink-1); color: var(--text); clip-path: var(--cut-sm); font: inherit; }
 .v7b-tab b { font-size: .76rem; letter-spacing: .04em; line-height: 1.15; }
-.v7b-tab small { font-size: .62rem; color: var(--text-dim); line-height: 1.2; }
+.v7b-tab small { font-size: .75rem; color: var(--text-dim); line-height: 1.2; }
 .v7b-tab[aria-selected='true'] { background: linear-gradient(180deg, var(--crimson), var(--ink-2)); box-shadow: inset 0 0 0 1px var(--gold6); }
 .v7b-tab[aria-selected='true'] b { color: var(--gold6); }
 .v7b-tab:disabled { cursor: not-allowed; opacity: .6; }
@@ -36,7 +36,7 @@
   background: var(--text-dim); clip-path: polygon(15% 40%, 15% 20%, 30% 0, 70% 0, 85% 20%, 85% 40%, 100% 40%, 100% 100%, 0 100%, 0 40%, 30% 40%, 30% 25%, 38% 14%, 62% 14%, 70% 25%, 70% 40%, 15% 40%); }
 
 /* ---------- raid strip: parcels and heat ---------- */
-.v7b-parcels, .v7b-heat { display: inline-flex; align-items: center; gap: 6px; font-size: .74rem; font-weight: 800; letter-spacing: .04em; color: var(--text); }
+.v7b-parcels, .v7b-heat { display: inline-flex; align-items: center; gap: 6px; font-size: .75rem; font-weight: 800; letter-spacing: .04em; color: var(--text); }
 .v7b-parcels .v7b-parcel { display: inline-block; width: 12px; height: 9px; background: linear-gradient(to bottom right, transparent 46%, #6b4a3a 47% 53%, transparent 54%), linear-gradient(to bottom left, transparent 46%, #6b4a3a 47% 53%, transparent 54%), #f4e3c1; box-shadow: 0 0 0 1px #6b4a3a; }
 .v7b-parcels .v7b-parcel[data-stolen='true'] { background-color: var(--gold6); }
 .v7b-parcels small, .v7b-heat small { color: var(--text-dim); font-weight: 600; }

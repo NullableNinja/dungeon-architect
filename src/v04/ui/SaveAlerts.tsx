@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDialogFocus } from './focus'; // v1.0 W5 R-033
 import { BACKUP_KEEP, backupList, type BackupEntry } from './saveSlot';
 import './v092-saves.css';
 
@@ -10,11 +11,13 @@ import './v092-saves.css';
 export function TabLockSheet({ onUseHere, delayMs = 400 }: { onUseHere: () => void; delayMs?: number }) {
   const [shown, setShown] = useState(delayMs <= 0);
   useEffect(() => { if (shown) return; const t = window.setTimeout(() => setShown(true), delayMs); return () => window.clearTimeout(t); }, [shown, delayMs]);
+  const card = useRef<HTMLDivElement>(null), use = useRef<HTMLButtonElement>(null); // v1.0 W5 R-033: take and trap focus
+  useDialogFocus(shown, card, use);
   return <div className={`v92-tab-lock${shown ? ' shown' : ''}`} data-tab-lock>
-    {shown && <div className="v92-tab-lock-card" role="alertdialog" aria-modal="true" aria-labelledby="v92-tab-lock-title">
+    {shown && <div className="v92-tab-lock-card" role="alertdialog" aria-modal="true" aria-labelledby="v92-tab-lock-title" ref={card}>
       <h2 id="v92-tab-lock-title">This company is open in another tab</h2>
       <p>Only one tab can run the company at a time, so nothing you do here is saved. Play on in the other tab, or move the company here.</p>
-      <button type="button" className="v4-primary v4-big" onClick={onUseHere}>Use it here</button>
+      <button type="button" className="v4-primary v4-big" ref={use} onClick={onUseHere}>Use it here</button>
       <p className="v4-muted small">The other tab stops saving and shows this notice instead.</p>
     </div>}
   </div>;

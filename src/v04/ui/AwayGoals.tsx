@@ -198,9 +198,9 @@ export function useTabRequests(onTab: (tab: GoalTab) => void) {
 export type HomeLink = Exclude<GoalLink, { tab: GoalTab } | { collect: true } | { briefing: true }>;
 
 function Cell({ label, goal, sub, onClick }: { label: string; goal: Goal; sub?: string; onClick: () => void }) {
-  return <button type="button" className="v8-goal" data-free={goal.free ? 'true' : undefined} data-goal={goal.id} onClick={onClick}
-    aria-label={`${label}: ${goal.text}${sub ? `, ${sub}` : ''}${goal.free ? ' (free to claim)' : ''}`}>
-    <span className="v8-goal-label">{label}{goal.free && <i className="v8-goal-dot" aria-label="Free to claim" />}</span>
+  // v1.0 W5 R-034: named by its visible text (WCAG 2.5.3), with the dot's meaning in screen-reader text
+  return <button type="button" className="v8-goal" data-free={goal.free ? 'true' : undefined} data-goal={goal.id} onClick={onClick}>
+    <span className="v8-goal-label">{label}<span className="a11y-sr">:</span>{goal.free && <><i className="v8-goal-dot" aria-hidden="true" /><span className="a11y-sr"> (free to claim)</span></>}</span>
     <span className="v8-goal-text">{goal.text}</span>
     {sub && <small className="v8-goal-sub">{sub}</small>}
   </button>;

@@ -8,7 +8,7 @@ export function firstOffer(page, stage) {
     case 'build': return page.getByRole('dialog', { name: /^build site/i }).getByRole('radio').first();
     // The battle's own "Skip ›" (the orientation coach chip has a plain "Skip" that can be up at the same time).
     case 'battle': return page.locator('.v4-battle-controls').getByRole('button', { name: /^skip\s*›?$/i });
-    case 'roll': return button(page, /^roll the die$/i);
+    case 'roll': return button(page, /^(?:boss! )?roll dice$/i); // v1.0 W5: named by its visible text
     default: throw new Error(`Unsupported raid stage: ${stage}`);
   }
 }

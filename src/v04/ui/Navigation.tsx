@@ -40,10 +40,10 @@ export function DefendButton({ state, onDefend }: { state: DefendState; onDefend
   const statusId = useId();
   const blocked = state.mode === 'blocked';
   return <div className="v10-defend-slot" data-defend={state.mode}>
-    <button type="button" className="v10-defend" aria-label={state.label} aria-disabled={blocked || undefined} aria-describedby={statusId}
+    <button type="button" className="v10-defend" aria-disabled={blocked || undefined} aria-describedby={statusId}
       data-threat={state.threat} onClick={() => { if (!blocked) onDefend(); }}>
       <b>{state.label}</b>
-      <small id={statusId}>{state.status}</small>
+      <small id={statusId} aria-hidden="true">{state.status}</small>{/* v1.0 W5 R-034: the description, not part of the name */}
     </button>
   </div>;
 }
@@ -91,8 +91,7 @@ export function HqScreen({ groups, quick, onAction, onGo }: { groups: HqGroup[];
               <span className="v10-hq-copy"><b>{r.name}</b><small>{r.line}</small></span>
               <span className="v10-hq-when">{r.locked}</span>
             </div>
-          : <button type="button" className="v10-hq-row" data-hq={r.id} onClick={() => onGo(r.target)}
-              aria-label={`${r.name}. ${r.line}.${r.free ? ` ${r.free}.` : r.note ? ` ${r.note}.` : ''}`}>
+          : <button type="button" className="v10-hq-row" data-hq={r.id} onClick={() => onGo(r.target)}>{/* v1.0 W5 R-034: named by its visible text */}
               <span className="v10-hq-icon"><UiIcon name={r.icon} /></span>
               <span className="v10-hq-copy"><b>{r.name}</b><small>{r.line}</small></span>
               {r.free ? <span className="v10-badge free">{r.free}</span> : r.note ? <span className="v10-badge">{r.note}</span> : null}

@@ -7,6 +7,7 @@ import { UiIcon } from '../art';
 import { BoardTileIcon, EffectSprite, FxSprite, TrapIcon, fxUrl } from '../art05';
 import { EMPTY_QUEUE, cardDurationMs, cardsForChange, cardsForEntry, queueReducer, type EventCard } from './eventCards';
 import './events.css';
+import { announce } from '../a11y/announce'; // v1.0 W5 R-087
 
 /**
  * v0.8 board events: every meaningful landing pops a short paper card near its tile (icon or fx, bold headline, one
@@ -86,6 +87,7 @@ export function EventLayer({ company, raid: r, speed, autopilot, ready, blocked 
 
   const current = q.current;
   const ms = current ? cardDurationMs(current, speed, autopilot, q.queue.length) : 0;
+  useEffect(() => { if (current && !blocked) announce(`${current.headline}. ${current.why}`); }, [current?.key, blocked]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!current || blocked) return;
     const t = window.setTimeout(() => setLeaving(true), ms);
@@ -101,7 +103,7 @@ export function EventLayer({ company, raid: r, speed, autopilot, ready, blocked 
   const x = current && current.tile !== null ? Math.round((layout.pos[current.tile]?.x ?? 0.5) * 100) : 50;
   return <div className="event-layer" data-testid="event-layer">
     {current && !blocked && <button type="button" key={current.key} className={`event-card event-card--${current.tone} ${current.stamp ? 'event-card--big' : ''} ${leaving ? 'is-leaving' : ''}`}
-      style={{ '--event-x': `${x}%`, '--event-ms': `${ms}ms` } as CSSProperties} onClick={() => setLeaving(true)} aria-live="polite" aria-label={`${current.headline}. ${current.why} Tap to dismiss.`}
+      style={{ '--event-x': `${x}%`, '--event-ms': `${ms}ms` } as CSSProperties} onClick={() => setLeaving(true)} aria-label={`${current.headline}. ${current.why} Tap to dismiss.`}
       data-event-key={current.key}>
       <EventArt card={current} ms={ms} />
       <span className="event-text"><b className="event-headline">{current.headline}</b><small className="event-why">{current.why}</small></span>

@@ -11,6 +11,8 @@ import { dungeonOf } from '../../engine/dungeon';
 import type { RaidState } from '../../engine/raid';
 import { HeroFace, MonsterSprite } from '../art05';
 import { useDrawerHold } from '../paper';
+import { useDialogFocus } from '../focus'; // v1.0 W5 R-033
+import { announce } from '../a11y/announce'; // v1.0 W5 R-087
 import { play } from '../sound';
 import type { RaidJournal } from './journal';
 import { autoBeatMs, prefersReducedMotion, tumbleMs } from './motion';
@@ -42,7 +44,7 @@ export function DiceTumble({ value, speed, instant }: { value: number; speed: nu
   }, [ms, value]);
   return <div className="v5-dice-stage jc-dice" data-settled={settled} data-tumble-ms={ms}>
     <DieFace value={settled ? value : face} tumbling={!settled} />
-    {settled ? <b className="v5-dice-result" aria-live="polite">{value}</b> : <span className="jc-sr">Rolling</span>}
+    {settled ? <b className="v5-dice-result">{value}</b> : <span className="jc-sr">Rolling</span>}
   </div>;
 }
 
@@ -86,7 +88,7 @@ export function TrapCombo({ j, landed }: { j: RaidJournal | null; landed: string
   useEffect(() => {
     if (!j || j.comboKey !== landed || shown.key === landed) return;
     setShown({ combo: j.combo, broke: j.comboBroke, key: landed });
-    if (j.combo >= 2) play('xp_tick', { pitch: Math.min(12, (j.combo - 2) * 2) });
+    if (j.combo >= 2) { play('xp_tick', { pitch: Math.min(12, (j.combo - 2) * 2) }); announce(`Trap combo times ${j.combo}`, { priority: 0 }); }
     else if (j.comboBroke) play('paper_rustle', { volume: 0.4, pitch: -6 });
   }, [j, landed, shown.key]);
   useEffect(() => {
@@ -96,7 +98,7 @@ export function TrapCombo({ j, landed }: { j: RaidJournal | null; landed: string
   }, [shown.broke, shown.key]);
   if (shown.combo < 2 && !shown.broke) return null;
   const n = shown.combo;
-  return <div className={`jc-combo ${shown.broke ? 'broke' : ''}`} key={shown.key} data-combo={n} role="status"
+  return <div className={`jc-combo ${shown.broke ? 'broke' : ''}`} key={shown.key} data-combo={n} role="img"
     aria-label={shown.broke ? 'Trap combo over' : `Trap combo times ${n}`} style={{ '--combo': Math.min(n, 6) } as CSSProperties}>
     {shown.broke ? <span>Combo over</span> : <><small>Combo</small><b>×{n}</b></>}
   </div>;
@@ -112,6 +114,8 @@ export const championIntroDue = (r: RaidState) => !!r.info.champion && r.turn ==
  */
 export function ChampionIntro({ company, r, auto, speed, onDone, onHand }: { company: CompanyState; r: RaidState; auto: boolean; speed: number; onDone: () => void; onHand?: () => void }) {
   useDrawerHold(true);
+  const box = useRef<HTMLDivElement>(null), go = useRef<HTMLButtonElement>(null); // v1.0 W5 R-033: take, trap, return focus
+  useDialogFocus(true, box, go);
   const reduced = useRef(prefersReducedMotion()).current;
   const close = useRef(onDone); close.current = onDone;
   const finish = () => { seenChampions.add(r.seed); close.current(); };
@@ -125,7 +129,7 @@ export function ChampionIntro({ company, r, auto, speed, onDone, onHand }: { com
   const bossUid = d.bosses.final[0], boss = bossUid ? company.monsters.find(m => m.uid === bossUid) : undefined;
   const lead = [...r.heroes].sort((a, b) => b.level - a.level)[0]!;
   const cls = CONTENT.adventurers.classes.find(c => c.id === lead.classId)?.name ?? lead.classId;
-  return <div className={`v5-overlay jc-champ ${reduced ? 'jc-still' : ''}`} role="dialog" aria-modal="true" aria-label={`Champion raid: ${r.info.name}`} data-champion-intro>
+  return <div className={`v5-overlay jc-champ ${reduced ? 'jc-still' : ''}`} role="dialog" aria-modal="true" aria-label={`Champion raid: ${r.info.name}`} data-champion-intro ref={box}>
     <div className="jc-champ-card">
       <small className="jc-kicker">Management escalation</small>
       <h2 className="jc-champ-title">Champion incoming</h2>
@@ -141,7 +145,7 @@ export function ChampionIntro({ company, r, auto, speed, onDone, onHand }: { com
       {auto && <p className="v5-autonext">Auto-continue opens the doors in a moment.</p>}
       <div className="jc-actions">
         {auto && onHand && <button type="button" className="v4-secondary" onClick={() => { onHand(); finish(); }}>Herd this one by hand</button>}
-        <button type="button" className="v4-primary" onClick={finish} data-champion-go>{auto ? 'Keep autopilot' : 'Bring it on'}</button>
+        <button type="button" ref={go} className="v4-primary" onClick={finish} data-champion-go>{auto ? 'Keep autopilot' : 'Bring it on'}</button>
       </div>
     </div>
   </div>;

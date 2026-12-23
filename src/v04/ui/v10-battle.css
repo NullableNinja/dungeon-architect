@@ -39,7 +39,7 @@
   display: grid; gap: 6px; margin: 0 0 6px; padding: 8px; border-radius: var(--v10-chip-radius);
   background: var(--v10-intro-bg); color: var(--v10-intro-ink); box-shadow: inset 0 0 0 1px var(--v10-intro-edge);
 }
-.v10-battle-intro .v10-stance-chip { font-size: .74rem; }
+.v10-battle-intro .v10-stance-chip { font-size: .75rem; }
 .v10-intro-actions { display: flex; gap: 6px; align-items: stretch; }
 .v10-fight-btn { position: relative; min-height: var(--v10-chip-size); margin-left: auto; padding: 0 18px; overflow: hidden; }
 .v10-intro-timer { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--v10-timer); transform-origin: left; animation: v10-timer linear both; }
@@ -49,8 +49,8 @@
   border: 2px solid var(--v10-tape-edge); border-radius: var(--v10-chip-radius); background: var(--v10-tape-bg); color: var(--v10-tape-ink);
   font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer;
 }
-.v10-tape-btn small { display: block; font-weight: 400; font-size: .7rem; }
-.v10-tape-served { display: flex; flex: 1; align-items: center; gap: 6px; font-size: .74rem; line-height: 1.25; color: var(--v10-intro-ink); }
+.v10-tape-btn small { display: block; font-weight: 400; font-size: .75rem; }
+.v10-tape-served { display: flex; flex: 1; align-items: center; gap: 6px; font-size: .75rem; line-height: 1.25; color: var(--v10-intro-ink); }
 
 /* the incident card: the v0.8 board event card, pinned to the top of the arena */
 .v4-arena .event-card.v10-incident { top: var(--v10-incident-top); left: 50%; width: var(--v10-incident-width); z-index: 60; pointer-events: none; }

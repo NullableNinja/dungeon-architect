@@ -49,18 +49,18 @@
 .v6h-term-pop { position: absolute; z-index: 60; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: max-content; max-width: min(260px, 80vw);
   padding: 8px 10px; background: var(--ink-0); color: var(--text); box-shadow: inset 0 0 0 1px var(--gold6), 0 8px 20px #000c; clip-path: var(--cut-sm);
   font: 500 .82rem/1.35 var(--sans); text-align: left; text-transform: none; letter-spacing: 0; white-space: normal; }
-.v6h-term-pop b { display: block; margin-bottom: 2px; color: var(--hot); font-size: .64rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.v6h-term-pop b { display: block; margin-bottom: 2px; color: var(--hot); font-size: .75rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
 
 /* ---------- guided first raid: slim non-modal bar above the action bar ---------- */
 .v6h-coach { position: relative; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; margin: 6px 0; padding: 6px 8px 6px 6px;
   background: linear-gradient(90deg, #2c0a13, var(--ink-1)); box-shadow: inset 0 0 0 1px var(--gold6), inset 3px 0 0 var(--crimson); clip-path: var(--cut-sm);
   animation: v6h-in .22s cubic-bezier(.2, .8, .3, 1); }
 .v6h-coach .v5-staffcam { background: none; box-shadow: none; clip-path: none; padding: 0; margin: 0; min-width: 0; }
-.v6h-coach .v5-staff-copy small { color: var(--hot); letter-spacing: .14em; text-transform: uppercase; font-size: .6rem; font-weight: 800; }
+.v6h-coach .v5-staff-copy small { color: var(--hot); letter-spacing: .14em; text-transform: uppercase; font-size: .75rem; font-weight: 800; }
 .v6h-coach .v5-staff-copy q { color: var(--text); font-size: .88rem; line-height: 1.3; quotes: none; }
 .v6h-coach-actions { display: grid; grid-auto-flow: column; align-items: center; gap: 6px; }
-.v6h-coach-count { color: var(--text-dim); font-size: .7rem; font-variant-numeric: tabular-nums; }
-.v6h-coach .v6h-btn { min-height: 44px; padding: 6px 10px; font-size: .7rem; }
+.v6h-coach-count { color: var(--text-dim); font-size: .75rem; font-variant-numeric: tabular-nums; }
+.v6h-coach .v6h-btn { min-height: 44px; padding: 6px 10px; font-size: .75rem; }
 @media (max-width: 380px) {
   .v6h-coach { grid-template-columns: 1fr; }
   .v6h-coach-actions { justify-content: end; }
@@ -85,10 +85,10 @@
 .v8-coach.floating::after { display: none; }
 .v8-coach-who { width: 30px; height: 30px; overflow: hidden; display: grid; place-items: end center; }
 .v8-coach-who > * { max-width: 30px; max-height: 34px; }
-.v8-coach-count { color: #b3122e; font: 800 .66rem/1 var(--sans); letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+.v8-coach-count { color: #b3122e; font: 800 .75rem/1 var(--sans); letter-spacing: .08em; font-variant-numeric: tabular-nums; }
 .v8-coach-line { min-width: 0; }
 .v8-coach-skip { pointer-events: auto; min-height: 32px; padding: 0 8px; border: 0; background: none; color: #7a5a44;
-  font: 800 .66rem/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+  font: 800 .75rem/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
 .v8-finger { position: fixed; z-index: 71; width: 32px; height: 40px; pointer-events: none; filter: drop-shadow(0 2px 0 #0005);
   animation: v8-finger 1.1s ease-in-out infinite; transform-origin: 50% 0; }
 @keyframes v8-finger { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(5px) scale(.94); } }

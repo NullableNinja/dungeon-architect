@@ -13,6 +13,7 @@ import type { EventCard, EventTone } from './events/eventCards';
 import { RedTapeIcon } from './RedTape';
 import { Preview } from './Unlocks';
 import { isUnlocked } from '../engine/unlocks';
+import { announce } from './a11y/announce'; // v1.0 W5 R-087
 import './events/events.css';
 import './v10-battle.css';
 
@@ -83,8 +84,9 @@ export function incidentCard(e: BattleEvent): EventCard | null {
 }
 export function IncidentCard({ event, ms }: { event: BattleEvent; ms: number }) {
   const card = incidentCard(event);
+  useEffect(() => { if (card) announce(`${card.headline} ${card.why}`); }, [card?.key]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!card) return null;
-  return <div key={card.key} className={`event-card event-card--${card.tone} v10-incident ${event.phase === 'warn' ? 'v10-incident--warn' : ''}`} role="status" aria-live="polite"
+  return <div key={card.key} className={`event-card event-card--${card.tone} v10-incident ${event.phase === 'warn' ? 'v10-incident--warn' : ''}`}
     data-incident={event.incident} style={{ ['--event-ms' as string]: `${ms}ms` }}>
     <EventArt card={card} ms={ms} />
     <span className="event-text"><b className="event-headline">{card.headline}</b><small className="event-why">{card.why}</small></span>

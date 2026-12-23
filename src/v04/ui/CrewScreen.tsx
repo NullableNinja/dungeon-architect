@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { startTransition, useEffect, useMemo, useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { equip, renameFee, renameMonster, NAME_MAX, unequip, xpToNext } from '../engine/actions';
 import { dungeonOf, postOf, unstation } from '../engine/dungeon';
@@ -115,7 +115,7 @@ function PersonnelFile({ company, act, monster, onNotice }: { company: CompanySt
         <span><small>{slot}</small><b>{item ? gearDef(item.defId).name : 'Empty'}</b>{item && <small>Lv {item.level} · {itemLine(item)}</small>}</span>
       </button>;
     })}</div>
-    {picking && <div className="v4-gear-picker" role="list">
+    {picking && <div className="v4-gear-picker" role="group" aria-label="Choose an item">
       {monster.gear[picking] && <button type="button" className="v4-secondary" onClick={() => { act(c => unequip(c, monster.uid, picking), 'tap'); setPicking(null); }}>Unequip</button>}
       {(() => {
         const holderOf = (uid: string) => company.monsters.find(m => Object.values(m.gear).includes(uid));
@@ -124,7 +124,7 @@ function PersonnelFile({ company, act, monster, onNotice }: { company: CompanySt
         const worn = options.filter(i => holderOf(i.uid)).slice(0, 30);
         const row = (i: ItemInstance) => {
           const holder = holderOf(i.uid);
-          return <button type="button" role="listitem" key={i.uid} className={`v4-pick-item rarity-${i.rarity} ${holder ? 'v5-worn' : ''}`}
+          return <button type="button" key={i.uid} className={`v4-pick-item rarity-${i.rarity} ${holder ? 'v5-worn' : ''}`}
             onClick={() => { act(c => equip(c, monster.uid, i.uid), 'tap'); if (holder) onNotice(`${gearDef(i.defId).name} moved from ${monsterName(holder)} to ${monsterName(monster)}.`); setPicking(null); }}>
             <GearIcon defId={i.defId} rarity={i.rarity} />
             <span><b>{gearDef(i.defId).name}</b><small>{i.rarity} · Lv {i.level} · {itemLine(i)}</small></span>
@@ -154,6 +154,14 @@ export function CrewScreen({ company, act, onNotice = () => {} }: { company: Com
   const power = useMemo(() => new Map(company.monsters.map(m => [m.uid, monsterPower(company, m)])), [company]); // v0.9.2 R-005: once per company
   shown.sort((a, b) => (sort === 'power' ? power.get(b.uid)! - power.get(a.uid)! : sort === 'level' ? b.level - a.level : monsterName(a).localeCompare(monsterName(b))));
   const [limit, more] = usePaged(`${filter}:${sort}`); // v0.9.2 R-005: first 60 rows, then Show more
+  // v1.0 W8 (docs/47 §7): the first open draws the rows a phone shows (8), then the rest one frame later in a
+  // transition, so the tap that opens Crew paints sooner. In jsdom and server rendering (no ResizeObserver) all at once.
+  const [warm, setWarm] = useState(() => !(typeof ResizeObserver === 'function' && typeof requestAnimationFrame === 'function'));
+  useEffect(() => {
+    if (warm) return;
+    const id = requestAnimationFrame(() => startTransition(() => setWarm(true)));
+    return () => cancelAnimationFrame(id);
+  }, [warm]);
   const chips: { id: Filter; label: string }[] = [
     { id: 'all', label: `All ${company.monsters.length}` }, { id: 'duty', label: `On duty ${onDuty}` }, { id: 'break', label: `Break room ${company.monsters.length - onDuty}` },
     ...[...counts.keys()].sort((a, b) => a - b).map(n => ({ id: `d${n}` as Filter, label: `D${n} · ${counts.get(n)}` })),
@@ -170,7 +178,7 @@ export function CrewScreen({ company, act, onNotice = () => {} }: { company: Com
     <div className="v61-sort"><span className="v6-label">Sort</span>{(['power', 'level', 'name'] as Sort[]).map(s =>
       <button type="button" key={s} aria-pressed={sort === s} className={`g6-chip ${sort === s ? 'on' : ''}`} onClick={() => setSort(s)}>{s === 'power' ? 'Power' : s === 'level' ? 'Level' : 'Name'}</button>)}</div>
     {filter === 'break' && <p className="v61-note">The <b>break room</b> is where hired monsters wait when they aren't posted to a dungeon. They don't fight, earn or gain supervisor XP there. Tap a room on Home to post them.</p>}
-    <div className="v4-monster-list">{shown.slice(0, limit).map(m => <MonsterRow key={m.uid} company={company} monster={m} power={power.get(m.uid) ?? 0} onOpen={() => setOpen(m.uid)} />)}</div>
+    <div className="v4-monster-list">{shown.slice(0, warm ? limit : Math.min(limit, 8)).map(m => <MonsterRow key={m.uid} company={company} monster={m} power={power.get(m.uid) ?? 0} onOpen={() => setOpen(m.uid)} />)}</div>
     <ShowMore shown={Math.min(limit, shown.length)} total={shown.length} onMore={more} noun="monsters" />
     {!shown.length && <p className="v4-muted">Nobody here.</p>}
     <Drawer open={!!monster} onClose={() => setOpen(null)} title="Personnel file" wide>

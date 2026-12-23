@@ -63,8 +63,8 @@ export function BlacksmithScreen({ company, act }: { company: CompanyState; act:
         <button type="button" className="v4-secondary" disabled={!!item.locked || !!owner} onClick={() => { setSelected(null); act(c => sellItem(c, item.uid), 'coin'); }}>Sell · {abbreviate(itemValue(item))}</button>
       </div>
     </section>}
-    <div className="v4-inventory" role="list" aria-label="Storage">
-      {sortItems(company.inventory).map(i => <button type="button" role="listitem" key={i.uid} className={`v4-inv-cell ${selected === i.uid ? 'selected' : ''}`} onClick={() => setSelected(i.uid)} aria-label={`${gearDef(i.defId).name}, ${i.rarity}, level ${i.level}`}>
+    <div className="v4-inventory" role="group" aria-label="Storage">
+      {sortItems(company.inventory).map(i => <button type="button" key={i.uid} className={`v4-inv-cell ${selected === i.uid ? 'selected' : ''}`} onClick={() => setSelected(i.uid)} aria-label={`${gearDef(i.defId).name}, ${i.rarity}, level ${i.level}`}>
         <GearIcon defId={i.defId} rarity={i.rarity} /><small>Lv {i.level}</small>{i.locked && <span className="v4-inv-lock">🔒</span>}
       </button>)}
       {!company.inventory.length && <p className="v4-muted">No loot yet. Adventurers drop gear when your crew defeats them.</p>}

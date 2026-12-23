@@ -32,7 +32,7 @@
 .event-headline { font: 400 1.02rem/1.05 var(--display, Impact, sans-serif); letter-spacing: .02em; text-transform: uppercase; color: #2a1418; }
 .event-card--good .event-headline { color: #145a3e; }
 .event-card--bad .event-headline { color: #8a0f25; }
-.event-why { font-size: .72rem; line-height: 1.25; color: #5b3f45; }
+.event-why { font-size: .75rem; line-height: 1.25; color: #5b3f45; }
 
 .event-timer { position: absolute; left: 8px; right: 8px; bottom: 4px; height: 2px; background: var(--event-edge); opacity: .55; transform-origin: left; animation: event-timer var(--event-ms, 1200ms) linear both; }
 
@@ -55,7 +55,7 @@
 .event-feed { position: absolute; right: 6px; top: 6px; width: min(190px, 52%); margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; }
 .event-feed-item {
   display: grid; grid-template-columns: 20px 1fr; align-items: center; gap: 5px; padding: 3px 6px 3px 4px; border-radius: 2px;
-  font-size: .64rem; line-height: 1.1; color: #2a1418; background: #f1e3d3e6; opacity: calc(1 - var(--i) * .22);
+  font-size: .75rem; line-height: 1.1; color: #2a1418; background: #f1e3d3e6; opacity: calc(1 - var(--i) * .22);
   box-shadow: inset 2px 0 0 var(--event-edge, var(--gold6)), 1px 2px 0 #0005; animation: event-feed-in 260ms ease-out both;
 }
 .event-feed-item .v5-icon, .event-feed-item img { width: 20px; height: 20px; font-size: .8rem; }

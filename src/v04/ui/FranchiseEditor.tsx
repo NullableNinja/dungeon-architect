@@ -87,7 +87,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
     else setFailed(true);
   }, [pending, company, n]);
 
-  if (review) return <div className="v8-editor v9-remodel" role="dialog" aria-modal="true" aria-label={`Review remodel of ${name}`} data-franchise-editor data-remodel-review>
+  if (review) return <div className="v8-editor v9-remodel" role="dialog" aria-modal="true" aria-label={`Review remodel of ${name}`} data-franchise-editor data-remodel-review tabIndex={-1}>
     <header className="v8-head">
       <div><span className="v6-label">Remodel · Dungeon {d.n}</span><h1>Review changes</h1></div>
       <button type="button" className="v4-secondary v8-done" onClick={() => setReview(false)}>Back</button>
@@ -99,7 +99,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
     </div>
   </div>;
 
-  return <div className="v8-editor v9-remodel" role="dialog" aria-modal="true" aria-label={`Remodel ${name}`} data-franchise-editor>
+  return <div className="v8-editor v9-remodel" role="dialog" aria-modal="true" aria-label={`Remodel ${name}`} data-franchise-editor tabIndex={-1}>
     <header className="v8-head">
       <div><span className="v6-label">Remodel · Dungeon {d.n}</span><h1>{name}</h1></div>
       <button type="button" className="v4-secondary v8-done" onClick={onClose}>{ops.length ? 'Discard' : 'Close'}</button>
@@ -137,7 +137,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
     <section className="v8-tray" aria-label="Component tray">
       <h2 className="v8-h">Components</h2>
       <p className="v4-muted">{tile?.kind === 'corridor' ? 'Buy for the selected corridor:' : 'Select an empty corridor on the plan to place a component.'}</p>
-      <div className="v8-tray-row">
+      <div className="v8-tray-row" tabIndex={0}>
         {COMPONENTS.map(component => <TrayItem key={component.id} company={draft} d={d} component={component} slot={tile?.kind === 'corridor' ? selected : null} locked={locked}
           onBuy={slot => { setSelected(null); push({ op: 'buy', id: component.id, slot }); }} />)}
       </div>

@@ -499,7 +499,7 @@ body { background: #070304; }
 .v4-boss .v4-fighter-body, .v4-fighter.v7-director .v5-breathe { filter: none; }
 .v5-arena .v4-fighter-body::after { left: 26%; right: 14%; background: radial-gradient(closest-side, rgb(0 0 0 / .55), transparent); }
 /* name tags: cream lanyard badge for crew, crimson tag for heroes; tighter so neighbours stop overlapping */
-.v4-fighter-name, .v5-arena .v4-fighter-name { max-width: 96%; padding: 1px 5px; border-radius: 1px; text-shadow: none; font-size: .56rem; }
+.v4-fighter-name, .v5-arena .v4-fighter-name { max-width: 96%; padding: 1px 5px; border-radius: 1px; text-shadow: none; font-size: .75rem; }
 .v4-crew .v4-fighter-name, .v5-arena .v4-crew .v4-fighter-name { background: var(--pm-cream); color: var(--pm-ink-on-paper); box-shadow: 1px 2px 0 var(--pm-edge-cream); }
 .v4-enemy .v4-fighter-name, .v5-arena .v4-enemy .v4-fighter-name { background: var(--crimson); color: #fff; box-shadow: 1px 2px 0 var(--pm-edge-crimson); }
 .v4-fighter.v7-director .v4-fighter-name { background: var(--gold6); color: #3a2208; box-shadow: 1px 2px 0 var(--pm-edge-gold); }
@@ -641,7 +641,7 @@ body { background: #070304; }
 .v7-node[data-state='owned'] { background: var(--pm-grain), linear-gradient(170deg, #fbf1e3, var(--pm-cream)); color: var(--pm-ink-on-paper); box-shadow: 1px 2px 0 var(--pm-edge-cream), 2px 3px 2px rgb(0 0 0 / .3); }
 .v7-node[data-state='owned'] small { color: var(--pm-ink-dim-on-paper); }
 .v7-node[data-state='owned'] > span { background: radial-gradient(circle at 40% 35%, #fff1c2, var(--gold6) 60%); color: #3a2208; box-shadow: 1px 2px 0 var(--pm-edge-gold); }
-.v7-node[data-state='owned']::after { content: 'APPROVED'; position: absolute; right: 8px; top: 6px; padding: 0 4px; font: 400 .62rem/1.3 var(--display); letter-spacing: .08em; color: #1f8f66; border: 2px double currentColor; transform: rotate(-8deg); opacity: .8; }
+.v7-node[data-state='owned']::after { content: 'APPROVED'; position: absolute; right: 8px; top: 6px; padding: 0 4px; font: 400 .75rem/1.3 var(--display); letter-spacing: .08em; color: #1f8f66; border: 2px double currentColor; transform: rotate(-8deg); opacity: .8; }
 .v7-node[data-state='next'] { translate: 0 -2px; background: var(--pm-grain), linear-gradient(170deg, #3a0b18, var(--ink-2)); box-shadow: inset 0 0 0 2px var(--hot), 2px 4px 0 var(--pm-edge-hot), 4px 8px 8px rgb(0 0 0 / .45); }
 .v7-node[data-state='next'] > span { background: var(--hot); color: #fff; box-shadow: 1px 2px 0 var(--pm-edge-hot); }
 .v7-node[data-state='locked'] { opacity: .6; }
@@ -679,11 +679,11 @@ body { background: #070304; }
 .v6-drawer-body { overflow-x: hidden; }
 @media (max-width: 380px) {
   .v6-home-head :is(h1, h2) { font-size: 1.6rem; }
-  .v6-chip { font-size: .72rem; padding: 6px 8px; }
+  .v6-chip { font-size: .75rem; padding: 6px 8px; }
   .v4-attr { grid-template-columns: 26px minmax(0, 1fr) auto; gap: 6px; padding: 8px; }
   .v4-attr-buy .v4-buy { min-width: 74px; }
   .v7-objective { padding: 9px 10px; }
-  .v4-tabs button { font-size: .56rem; letter-spacing: .06em; }
+  .v4-tabs button { font-size: .75rem; letter-spacing: .06em; }
 }
 @media (max-height: 700px) {
   .v4-scene-banner { height: 52px; }

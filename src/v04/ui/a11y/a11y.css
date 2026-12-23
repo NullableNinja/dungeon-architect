@@ -1,0 +1,166 @@
+/*
+ * v1.0 W5 — accessibility and readability (docs/43 C9, docs/47_ACCESSIBILITY.md). Loaded last (src/main.tsx), on the
+ * theme's tokens (theme09.css section 1): it changes token values and adds rules, it does not repaint screens one by one.
+ *   1. R-042 readable text and the text-size step (Settings › Text)
+ *   2. R-048 contrast: token fixes and the two-tone focus ring
+ *   3. R-031 the 12 px floor's knock-on fits (labels that wrapped or truncated at the larger size)
+ *   4. R-056 non-colour cues: a ring pattern per tile side, on the board, in the legend and its pill
+ *   5. R-088 200% text and R-077 landscape phones
+ */
+
+/* =====================================================================================================================
+   1. R-042: readable text. The hand-lettered faces are tokens (--v9-brush, --v9-hand, --v9-plan); the switch points them at
+   the body face (Nunito). Brush titles were set at weight 400 (the brush face has one weight), so the plain face gets 800.
+   ================================================================================================================== */
+:root[data-font='readable'] {
+  --v9-brush: var(--v9-body); --v9-hand: var(--v9-body); --v9-plan: var(--v9-body); --display: var(--v9-body);
+}
+:root[data-font='readable'] :is(h1, h2, h3, .v10-defend b, .v4-primary, .v6-play b, .v5-roll span) { font-weight: 800; letter-spacing: 0; }
+/* one step up: everything in the theme is sized in rem, so the root size scales the whole interface (and the 12 px floor) */
+:root[data-text-size='large'] { font-size: 112.5%; }
+
+/* =====================================================================================================================
+   2. R-048 contrast (WCAG 1.4.3 text 4.5:1, 1.4.11 non-text 3:1). Values from the token matrix in docs/47.
+   ================================================================================================================== */
+:root {
+  /* rarity badges carry white text: uncommon was 3.5:1, legendary and absurd 2.6:1 (they take ink text instead) */
+  --a11y-r-uncommon: #2e7d3e;
+  /* the focus ring: blue on paper (3.9:1), a light ring on the basalt frame (blue there was 2.94:1) */
+  --v9-focus: var(--v9-sky-dk); --v9-focus-dark: var(--v9-ember-lt);
+}
+.v7-rarity-badge.rarity-uncommon { background: var(--a11y-r-uncommon); }
+.v7-rarity-badge.rarity-legendary, .v7-rarity-badge.rarity-absurd { color: var(--v9-ink); }
+/* hope pips: white on teal was 3.6:1 */
+.v5-plan .v5-node .v5-tile-step[data-hope='good'] { background: var(--v9-teal-dk); }
+/* focus: one token pair. Light ring wherever the frame is basalt (header, bar, raid top and controls, the desk) */
+:focus-visible { outline: 3px solid var(--v9-focus); outline-offset: 2px; }
+button:focus-visible, a:focus-visible, [role='button']:focus-visible, summary:focus-visible, input:focus-visible { outline-color: var(--v9-focus); }
+:is(.v4-header, .v10-bar, .v6-raid-top, .v5-raid-controls, .v5-autopilot, .v4-battle-controls, .v10-dock-quick) :focus-visible { outline-color: var(--v9-focus-dark); }
+/* a heading that takes focus when its dialog opens shows where you are without a heavy ring */
+.v10-dialog-title:focus-visible, [tabindex='-1']:focus-visible { outline: 2px dashed var(--v9-focus); outline-offset: 3px; }
+
+/* =====================================================================================================================
+   3. R-031: the 12 px floor. Small-caps labels were tracked at .14–.16em, which read smaller still and pushed the larger
+   labels into a wrap or an ellipsis; .08em keeps the stamp look.
+   ================================================================================================================== */
+.v6-label { letter-spacing: .08em; }
+.v4-tabs.v10-bar .v10-bar-item span { letter-spacing: -.02em; font-weight: 700; }
+.v4-app > .v4-tabs.v10-bar { grid-template-columns: 1fr 1fr minmax(112px, 1.35fr) 1fr 1fr; }
+.v6-home-head .v6-label { white-space: normal; }
+
+/* =====================================================================================================================
+   4. R-056: tile sides are told apart by the ring's pattern as well as its colour (JUN-25: under tritanopia Hero aid and
+   Your perk were ΔE 17). Danger: a solid band; Hero aid: a band split by a keyline (double); Loot: dashed; Perk: dotted;
+   bosses keep their own room shape. The pattern is drawn in the keyline ink over the coloured band, so it survives any colour vision.
+   ================================================================================================================== */
+.a11y-ring { --band: calc(var(--ring, 5px) + 1px); position: absolute; z-index: 1; pointer-events: none; border-radius: 50%; inset: var(--chit-inset, 0px); border: var(--band) solid transparent; }
+[data-cat='help'] > .a11y-ring { inset: calc(var(--chit-inset, 0px) + var(--band) / 2 - 1.25px); border: 2.5px solid var(--tile-keyline); }
+[data-cat='loot'] > .a11y-ring { border: var(--band) dashed rgb(18 7 9 / .82); }
+[data-cat='perk'] > .a11y-ring { inset: calc(var(--chit-inset, 0px) + var(--band) / 4); border: calc(var(--band) / 2) dotted var(--tile-keyline); }
+/* the legend's chits keep the v0.8 construction (keyline and paper edge inside, then the band) */
+.v8b-legend-chit > .a11y-ring { --band: var(--ring); inset: 3px; }
+.v8b-legend-chit[data-cat='help'] > .a11y-ring { inset: calc(3px + var(--band) / 2 - 1.25px); }
+.v8b-legend-chit[data-cat='perk'] > .a11y-ring { inset: calc(3px + var(--band) / 4); }
+/* the legend's section swatch and the Legend pill's dots: the same patterns */
+.v8b-swatch, .v8b-legend-btn i { position: relative; }
+.v8b-swatch[data-cat='help'], .v8b-legend-btn i[data-cat='help'] { background-image: radial-gradient(circle, transparent 38%, var(--tile-keyline) 39% 52%, transparent 53%); }
+.v8b-swatch[data-cat='loot'], .v8b-legend-btn i[data-cat='loot'] { outline: 2px dashed var(--tile-keyline); outline-offset: -3px; }
+.v8b-swatch[data-cat='perk'], .v8b-legend-btn i[data-cat='perk'] { outline: 2px dotted var(--tile-keyline); outline-offset: -3px; }
+.v8b-legend-btn i { width: 12px; height: 12px; }
+
+/* =====================================================================================================================
+   6. R-033 / R-034 helpers: screen-reader-only text, and controls that became real buttons
+   ================================================================================================================== */
+.a11y-sr { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+/* Welcome aboard: "Tap to file" is a button now (the card still files on any tap) */
+button.jc-tap-hint { min-height: var(--v9-tap); padding: 0 18px; border: 0; background: transparent; font-family: var(--v9-body); cursor: pointer; }
+/* the raid's title is its page heading now (same look as the label it was) */
+h1.v91-raid-title { margin: 0; font-size: .75rem; line-height: 1.2; }
+
+/* =====================================================================================================================
+   5a. R-088: 200% text. Rows that wrap anyway (any size), then the big-text layouts (`data-big-text`, set while the root
+   text is 150% or more; a11y/textPrefs.tsx measures it).
+   ================================================================================================================== */
+.v10-room-title small { white-space: normal; text-overflow: clip; }
+/* in the raid's column only the board gives up height: the ticker's second line was cut under the Autopilot row */
+.v6-raid-mode .v5-raid > :not(.v5-board-wrap) { flex-shrink: 0; }
+.v6-raid-top { grid-template-columns: auto minmax(0, 1fr) auto; }
+.v5-here.v8b-has-legend { padding-right: 112px; }
+:root[data-big-text] .v5-here.v8b-has-legend { padding-right: 8px; }
+:root[data-big-text] .v5-here.v8b-has-legend > .v8b-legend-btn { position: static; translate: none; margin: 4px 0 0; }
+/* the bar: Defend gets its own row, the four rooms share the row below (labels up to 150%: a 200% "Dungeons" is wider
+   than a quarter of a phone) */
+:root:is([data-big-text], [data-text-size='large']) .v4-app > .v4-tabs.v10-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 6px; padding-top: 8px; }
+:root:is([data-big-text], [data-text-size='large']) .v10-bar .v10-defend-slot { grid-column: 1 / -1; grid-row: 1; }
+:root:is([data-big-text], [data-text-size='large']) .v10-bar .v10-defend { margin-top: 0; min-height: 56px; grid-auto-flow: column; justify-content: center; gap: 12px; }
+:root:is([data-big-text], [data-text-size='large']) .v10-bar .v10-defend small { font-size: min(.75rem, 18px); }
+:root:is([data-big-text], [data-text-size='large']) .v4-tabs.v10-bar .v10-bar-item { grid-row: 2; min-height: 52px; }
+:root:is([data-big-text], [data-text-size='large']) .v4-tabs.v10-bar .v10-bar-item[aria-current='page'] { translate: none; min-height: 52px; }
+:root:is([data-big-text], [data-text-size='large']) .v4-tabs.v10-bar .v10-bar-item span { font-size: min(.75rem, 18px); }
+/* the header: rank title and wallet wrap instead of cutting off */
+:root[data-big-text] .v4-header-rank b { white-space: normal; }
+:root[data-big-text] .v4-wallet { flex-wrap: wrap; justify-content: flex-start; }
+/* two-up rows become one column (these rows are grids already) */
+:root[data-big-text] :is(.v72-crew-row, .g6-head-actions, .g6-balance, .g6-actions, .v8-goals) { grid-template-columns: minmax(0, 1fr); }
+:root[data-big-text] .g6-tabs { grid-template-columns: repeat(auto-fit, minmax(7em, 1fr)); }
+:root[data-big-text] :is(.v61-filters, .v61-sort, .g6-chips, .v4-speed, .v5-party-meta, .v6-home-chips, .v7-home-row) { flex-wrap: wrap; }
+:root[data-big-text] .v10-hq-row { grid-template-columns: 44px minmax(0, 1fr) auto; }
+:root[data-big-text] .v10-hq-row > .v10-badge { grid-column: 2; grid-row: 2; justify-self: start; }
+:root[data-big-text] .v6-party { grid-template-columns: minmax(0, 1fr); }
+:root[data-big-text] .v5-party-heroes { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(6.5em, 1fr)); }
+:root[data-big-text] .v6-home-head { flex-wrap: wrap; }
+:root[data-big-text] .v6-home-head .v6-label { white-space: normal; }
+/* the raid: the title and wallet wrap, the controls take two rows, the party wraps */
+:root[data-big-text] .v6-raid-top { grid-template-columns: auto minmax(0, 1fr); }
+:root[data-big-text] .v6-raid-top .v6-raid-wallet { grid-column: 1 / -1; justify-self: start; }
+:root[data-big-text] .v6-raid-top .v91-raid-title { white-space: normal; overflow: visible; }
+:root[data-big-text] .v5-raid-controls { grid-template-columns: auto minmax(0, 1fr); }
+:root[data-big-text] .v5-raid-controls .v4-speed { grid-column: 1 / -1; justify-content: flex-end; }
+:root[data-big-text] .v5-autopilot { flex-wrap: wrap; }
+:root[data-big-text] .v5-hero-name { white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* =====================================================================================================================
+   5b. R-077: landscape phones (short and wide). The frame gets compact (one header line, a flat bar) and the raid splits
+   in two: the board on the left at full height, the party, ticker and controls on the right.
+   ================================================================================================================== */
+@media (orientation: landscape) and (max-height: 540px) {
+  .v4-app { max-width: min(100vw, 1000px); }
+  .v4-app > .v4-header { flex-wrap: nowrap; padding-block: 4px; }
+  .v4-app > .v4-header .v4-wallet { order: 1; flex: 1 1 auto; justify-content: flex-end; }
+  .v4-app > .v4-header > .v4-icon-button { order: 2; }
+  .v4-app > .v4-header::before, .v4-app > .v4-header::after { display: none; }
+  .v4-app > .v4-tabs.v10-bar { padding-top: 2px; align-items: stretch; }
+  .v4-tabs.v10-bar .v10-bar-item { min-height: 44px; flex-direction: row; gap: 6px; padding-block: 2px; }
+  .v4-tabs.v10-bar .v10-bar-item[aria-current='page'] { translate: none; min-height: 44px; }
+  .v10-bar .v10-defend { margin-top: 0; min-height: 48px; grid-auto-flow: column; gap: 10px; padding-block: 4px; }
+  .v10-bar .v10-defend b { font-size: 1.3rem; }
+  .v10-bar .v10-defend small { -webkit-line-clamp: 1; }
+  .v10-room { padding-block: 2px; }
+  /* raid: board left (sticky, full height), everything else right */
+  .v4-app.v6-raid-mode { max-width: 100vw; }
+  .v6-raid-mode .v5-raid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 1fr); grid-template-rows: repeat(12, auto) 1fr; align-content: start; column-gap: 12px; row-gap: 6px; min-height: 0; }
+  .v6-raid-mode .v5-raid > * { grid-column: 2; }
+  .v6-raid-mode .v5-raid > .v5-board-wrap { grid-column: 1; grid-row: 1 / -1; position: sticky; top: 0; height: calc(100dvh - 20px); min-height: 0; }
+  .v6-raid-mode .v5-raid-controls { position: static; margin: 0; padding: 4px 0 8px; }
+  .v6-raid-mode .v5-raid > .v5-alarm { min-height: 30px; }
+}
+
+/* =====================================================================================================================
+   7. C10 (docs/47 §7, docs/46 §6): long lists skip the layout and paint of rows that are off screen. The rows stay in the
+   accessibility tree and in find-in-page; the intrinsic size is a typical row, remembered once it has been seen.
+   ================================================================================================================== */
+.v4-monster-list > .v4-monster-card { content-visibility: auto; contain-intrinsic-size: auto 108px; }
+.v10-hq-list > li, .v10-index li { content-visibility: auto; contain-intrinsic-size: auto 64px; }
+.g6-grid > .g6-cell { content-visibility: auto; contain-intrinsic-size: auto 72px; }
+/* The board's number badges draw their number from data-badge: the tile's name already says "level 2, 1 of 1 desks
+   filled, 3 steps away", and badge text inside the button made its name disagree with its visible text (WCAG 2.5.3). */
+:is(.v5-tile-level, .v5-tile-staff, .v5-tile-step)[data-badge]::before { content: attr(data-badge); }
+/* "Auto-continue pick" chips: white on sky-dk was 4.1:1 */
+.vg-auto-pick { background: var(--v9-blueprint); }
+/* a drawer's scrolling body is a tab stop (so a keyboard can scroll it); its focus ring sits inside the sheet */
+.v6-drawer-body:focus-visible { outline-offset: -3px; }
+/* tap targets the smoke listed under 44 px: Rename in a Personnel file, the Fine-Tuning buy buttons */
+.v61-name .v61-link { display: inline-flex; align-items: center; min-height: var(--v9-tap); }
+.v4-buy.small { min-height: var(--v9-tap); }
+/* the raid's party name ("Party file ›") was 30 px tall */
+.v6-party-open { min-height: var(--v9-tap); align-content: center; }

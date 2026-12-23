@@ -118,6 +118,9 @@
 body { background: var(--v9-basalt-dk); font-family: var(--v9-body); color: var(--v9-ink); }
 ::selection { background: var(--v9-note); color: var(--v9-ink); }
 button:focus-visible { outline: 3px solid var(--v9-sky-dk); outline-offset: 2px; }
+/* v1.0 W5 R-031 (docs/47): no text under 12 px. The browser's <small> is "smaller" (0.83em), which took 13 px captions to
+   10–11 px; every explicit size in the shipped sheets is at least .75rem (tests/v1-a11y.test.tsx scans them). */
+small { font-size: max(.75rem, .83em); }
 
 /* type: hand lettering only for titles and big numbers; labels are small Nunito capitals */
 h1, h2, h3, .v6-title { font-family: var(--v9-brush); font-weight: 400; text-transform: none; letter-spacing: .3px; line-height: 1; color: var(--v9-ink); text-shadow: none; }
@@ -168,7 +171,7 @@ h4 { text-shadow: none; }
 /* notebook index tabs */
 .v4-tabs { background: transparent; border-top: 0; box-shadow: none; gap: 4px; padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); align-items: end; overflow: visible; }
 .v4-tabs button { position: relative; min-height: 54px; border-radius: var(--v9-r-tab); background: var(--v9-tab); color: var(--v9-ink-2); clip-path: none;
-  font: 800 .66rem/1 var(--v9-body); letter-spacing: .04em; text-transform: none; text-shadow: none;
+  font: 800 .75rem/1 var(--v9-body); letter-spacing: .04em; text-transform: none; text-shadow: none;
   box-shadow: inset 0 -1px 0 rgb(60 40 20 / .12), 0 2px 4px rgb(0 0 0 / .35); transition: translate var(--v9-t-fast) var(--v9-ease); }
 .v4-tabs button[aria-current='page'] { translate: 0 -8px; min-height: 62px; background: var(--v9-page); color: var(--v9-ink); clip-path: none; text-shadow: none;
   box-shadow: 0 2px 0 var(--v9-card-edge), 0 6px 12px rgb(0 0 0 / .4); }
@@ -705,7 +708,7 @@ html:root {
    ================================================================================================================== */
 @media (max-width: 380px) {
   .v9-sub { font-size: .86rem; white-space: nowrap; }
-  .v4-tabs button { font-size: .6rem; letter-spacing: .02em; }
+  .v4-tabs button { font-size: .75rem; letter-spacing: .02em; }
 }
 @media (prefers-reduced-motion: reduce) {
   .v4-app::after { animation: none; }
@@ -763,7 +766,7 @@ html:root {
 .v8-tray-item small { color: var(--v9-ink-2); }
 .v8-tray-item[data-capped] small { color: var(--v9-tomato-ink); }
 .v8-tray-item[data-capped]:disabled { opacity: .78; }
-.v92-cap-note { display: block; font-size: .66rem; line-height: 1.2; }
+.v92-cap-note { display: block; font-size: .75rem; line-height: 1.2; }
 /* R-012: the price a "free now" card has once the free hires are used. */
-.v92-after-free { display: block; font-size: .7rem; font-weight: 600; color: var(--v9-ink-2); }
+.v92-after-free { display: block; font-size: .75rem; font-weight: 600; color: var(--v9-ink-2); }
 .v92-tab-lock { display: inline-flex; }

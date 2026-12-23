@@ -89,9 +89,10 @@ describe('v0.9.1 item 2: Raid header', () => {
   it('uses a compact "Raid N · DN" label with the full text for assistive tech', () => {
     const c = startRaid(newCompany('v091-raid'), 1);
     const html = renderToStaticMarkup(<RaidView company={c} act={() => {}} speed={1} onSpeed={() => {}} autopilot="off" onAutopilot={() => {}} />);
-    const label = html.match(/<span class="v6-label v91-raid-title"[^>]*>([^<]*)<\/span>/);
+    // v1.0 W5: the label is the raid's h1; the compact text is shown, the full text is screen-reader text (WCAG 2.5.3)
+    const label = html.match(/<h1 class="v6-label v91-raid-title"[^>]*><span aria-hidden="true">([^<]*)<\/span><span class="a11y-sr">([^<]*)<\/span><\/h1>/);
     expect(label?.[1]).toBe(`Raid ${c.raid!.raidNo} · D1`);
-    expect(label?.[0]).toContain(`aria-label="Raid ${c.raid!.raidNo} · Dungeon 1"`);
+    expect(label?.[2]).toBe(`Raid ${c.raid!.raidNo} · Dungeon 1`);
     expect(label?.[0]).toContain(`title="Raid ${c.raid!.raidNo} · Dungeon 1"`);
   });
 });

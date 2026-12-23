@@ -16,6 +16,7 @@ import { isUnlocked } from '../../engine/unlocks';
 import { boardBackgroundUrl } from '../art05';
 import { useBack } from '../nav';
 import { useDrawerHold } from '../paper';
+import { useDialogFocus } from '../focus'; // v1.0 W5 R-033
 import { Confetti } from '../reward/RewardReveal';
 import { buzz } from '../sound';
 import { journalForOutcome } from './journal';
@@ -80,6 +81,8 @@ export function GrandOpening({ company, o, autopilot, speed = 1 }: { company: Co
   useEffect(() => { if (open) opened.add(key); }, [open, key]);
   useDrawerHold(open);
   useBack(open, close);
+  const box = useRef<HTMLDivElement>(null), go = useRef<HTMLButtonElement>(null); // v1.0 W5 R-033: take, trap, return focus
+  useDialogFocus(open, box, go);
   useEffect(() => {
     if (!open) return;
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
@@ -101,7 +104,7 @@ export function GrandOpening({ company, o, autopilot, speed = 1 }: { company: Co
   const art = next ? boardBackgroundUrl(next.theme, activeDivision(company)) : undefined;
   const count = company.dungeons.length;
   const lord = o.director?.joined && isUnlocked(company, 'directors') ? directorName(o.director.id) : null;
-  const sheet = <div className={`jc-grand ${reduced ? 'jc-still' : ''}`} role="dialog" aria-modal="true" aria-label={`Grand Opening: ${name} cleared`} data-grand-opening={o.dungeon}>
+  const sheet = <div className={`jc-grand ${reduced ? 'jc-still' : ''}`} role="dialog" aria-modal="true" aria-label={`Grand Opening: ${name} cleared`} data-grand-opening={o.dungeon} ref={box}>
     {!reduced && <Confetti delay={1000} />}
     <div className="jc-grand-card">
       <small className="jc-kicker">Grand Opening</small>
@@ -119,7 +122,7 @@ export function GrandOpening({ company, o, autopilot, speed = 1 }: { company: Co
       </div>}
       <p className="jc-tally">Your company now runs {count} dungeon{count === 1 ? '' : 's'}{o.gems ? ` · +${o.gems} gems` : ''}.</p>
       {auto && <p className="v5-autonext">Auto-continue files this in a moment.</p>}
-      <button type="button" className="v4-primary v4-big jc-continue" onClick={() => { buzz(14); close(); }} data-grand-continue>Continue</button>
+      <button type="button" ref={go} className="v4-primary v4-big jc-continue" onClick={() => { buzz(14); close(); }} data-grand-continue>Continue</button>
     </div>
   </div>;
   return createPortal(sheet, document.body);
