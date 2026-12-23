@@ -2153,3 +2153,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Version 0.9.1; dev dependency jsdom 31.3.0 for interactive UI tests.
 - Evidence: tsc clean; vitest 1268 passed / 17 skipped (new tests/v091-polish.test.tsx 7); build OK; phone smoke 40/40. [Work log](worklogs/claude/20261224-claude-v091-001.md).
 - Next: push and publish v0.9.1 when Tommy's release call says so.
+
+<!-- change: 20261224-claude-v091-live-001 -->
+### 20261224-claude-v091-live-001 — v0.9.1 verified live
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V09.1 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 6c9d3d9 (bundle index-CNfNhTqN.js) about 50 s after the push. Live phone smoke 40/40, zero browser errors.
