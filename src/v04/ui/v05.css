@@ -356,3 +356,11 @@
 .v5-raid-controls { grid-template-columns: auto 1fr auto; }
 .v5-autonext { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--plum); font-weight: 800; }
 .v5-raid { grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
+
+/* v0.8 WP-01: Winded chip on the party bar (paper chit fallback until the P1 stat-atlas emblem lands) and burnt-out campfires. */
+.v8-winded-chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 9px; background: #e6f1fb; color: #1f4d7a; border: 1px solid #9cc0e4; box-shadow: 0 1px 0 rgba(0,0,0,.18); font-weight: 700; }
+.v8-winded-icon { width: 14px; height: 14px; font-size: 11px; line-height: 14px; }
+.v8-winded-icon.v5-icon-fallback { display: inline-grid; place-items: center; border-radius: 50%; background: #fff; border: 1px solid #9cc0e4; }
+.v5-node.v8-ash { filter: grayscale(1) brightness(.85); opacity: .7; }
+.v5-node.v8-ash::after { content: ''; position: absolute; inset: 22%; border-radius: 50%; background: radial-gradient(circle, rgba(60,60,60,.45), transparent 70%); pointer-events: none; }
+/* end v0.8 WP-01 */

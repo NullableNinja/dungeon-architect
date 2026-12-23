@@ -6,7 +6,8 @@ import { dungeonOf, gatesFor, layoutOf } from '../engine/dungeon';
 import { BOARD_ASPECT, reachableTiles, walk } from '../engine/board';
 import { partiesToClear, roomSlots } from '../engine/data05';
 import { abbreviate } from '../engine/format';
-import { abandonRaid, chooseBuild, chooseMemo, choosePath, heroesAlive, isSkillOffer, offerSkill, pickOffer, resolveRaidBattle, rollDie, type BuildOption, type RaidState } from '../engine/raid';
+import { abandonRaid, chooseBuild, chooseMemo, choosePath, heroesAlive, isSkillOffer, offerSkill, partyWinded, pickOffer, resolveRaidBattle, rollDie, type BuildOption, type RaidState } from '../engine/raid';
+import { RAID } from '../engine/data05'; // v0.8 WP-01
 import { SKILL_MAX_LEVEL } from '../engine/skills';
 import type { BossGate, SkillId } from '../engine/types';
 import { BattleView } from './BattleView';
@@ -20,7 +21,7 @@ import { ManageDrawer, type ManageTarget } from './ManageDrawer';
 import { UiIcon } from './art';
 import { StaffCameo } from './StaffCameo';
 
-import { BoardTileIcon, CharacterSprite, EffectSprite, StatusIcon, TrapIcon, boardBackgroundUrl, bossBackgroundUrl, preloadLooks } from './art05';
+import { BoardTileIcon, CharacterSprite, EffectSprite, StatusIcon, TrapIcon, WindedIcon, boardBackgroundUrl, bossBackgroundUrl, preloadLooks } from './art05';
 
 import { cardText } from './describe';
 import type { Act } from './act';
@@ -54,7 +55,7 @@ export function bestBranch(company: CompanyState, r: RaidState): number {
       const tile = d.tiles[at]!;
       if (tile.kind === 'trap') total += 2;
       if (tile.kind === 'minion_room') total += (d.rooms[String(at)] ?? []).filter(uid => (r.monsterHp[uid] ?? 1) > 0).length * 2;
-      if (tile.kind === 'campfire' || tile.kind === 'shrine' || tile.kind === 'vault') total -= 2;
+      if ((tile.kind === 'campfire' && !r.burnt?.includes(at)) || tile.kind === 'shrine' || tile.kind === 'vault') total -= 2; // v0.8 WP-01: ashes are harmless
       at = layout.links[at]?.[0] ?? at;
     }
     return total;
@@ -181,7 +182,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
       <p className="v5-here"><b>Here</b> {here ? (here.kind === 'trap' ? trapText(here.trap ?? 'spikes').name : tileText(here.kind).name) : '—'}
         <span><b>Ahead</b> {nextGate !== null ? `${CONTENT05.board.bosses[(['mini', 'mid', 'final'] as const)[r.gatesDone]!]} in ${Math.max(0, nextGate - r.turn)} turn${nextGate - r.turn === 1 ? '' : 's'}` : 'The Dungeon Heart'}</span></p>
       <FloorPlan company={company} d={d} token={{ at: shown, look: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).look, classId: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).classId, count: heroesAlive(r).length, hopping: phase.kind === 'hop' }}
-        reach={reach} forkOptions={forkOptions} onChoose={goTo} monsterHp={r.monsterHp} gatesDone={r.gatesDone}
+        reach={reach} forkOptions={forkOptions} onChoose={goTo} monsterHp={r.monsterHp} gatesDone={r.gatesDone} burnt={r.burnt}
         spotlight={settled && r.stage === 'build' && level < 3 ? buildTile(r.build?.[buildPick]) : null} promoted={promo}
         onTile={settled && (r.stage === 'roll' || r.stage === 'fork') ? setManage : undefined} onBossRoom={settled && (r.stage === 'roll' || r.stage === 'fork') ? g => setManage({ gate: g }) : undefined} />
       {phase.kind === 'dice' && <div className="v5-dice-stage" aria-live="polite"><Die value={phase.value} rolling big /><b key={phase.value} className="v5-dice-result">{phase.value}</b></div>}
@@ -262,6 +263,8 @@ function PartyPanel({ r }: { r: RaidState }) {
     <div className="v5-party-meta">
       <span title="Loot sack"><BoardTileIcon id="sack" /> {abbreviate(r.sack)}</span>
       <span title="Laps">Lap {r.laps + 1}</span>
+      {/* v0.8 WP-01: the party's Winded stacks, until the next boss fight */}
+      {partyWinded(r) > 0 && <span className="v8-winded-chip" title={`Winded: −${RAID.windedPct * partyWinded(r)}% attack and defence until the next boss fight`}><WindedIcon /> Winded ×{partyWinded(r)}</span>}
       {Object.entries(r.skills).map(([id, level]) => <span key={id} className="v5-skill-chip" title={skillText(id as never).name}><EffectSprite skill={id as never} /> {level}</span>)}
     </div>
   </section>;

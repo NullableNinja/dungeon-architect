@@ -203,6 +203,9 @@ function cleanRaid(r: Obj): Obj {
     cardIds: (r.cardIds as unknown[]).filter(str),
     ...(r.dropped !== undefined ? { dropped: Array.isArray(r.dropped) ? r.dropped.filter(heroItem).map(i => cleanHeroItem(i as Obj)) : [] } : {}),
     ...(r.bones !== undefined ? { bones: amount(r.bones) } : {}), ...(r.moves !== undefined ? { moves: whole(r.moves) } : {}),
+    // v0.8 WP-01: Winded is a whole number 0–3; burnt campfires are tile indices.
+    ...(r.winded !== undefined ? { winded: Math.max(0, Math.min(3, Math.floor(Number(r.winded)) || 0)) } : {}),
+    ...(r.burnt !== undefined ? { burnt: Array.isArray(r.burnt) ? [...new Set(r.burnt.filter(t => Number.isInteger(t) && (t as number) >= 0))] : [] } : {}),
   };
   // A fight is only resumable with its pre-simulated result and the post it happened at.
   const b = r.battle, ctx = r.context;

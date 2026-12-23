@@ -15,8 +15,10 @@ const GATE_INDEX: Record<BossGate, number> = { mini: 0, mid: 1, final: 2 };
  * screen (manage the dungeon) and the raid (party token, reachable tiles, forks). Any tile or boss room can be made
  * tappable for management.
  */
-export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail }: {
+export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail, burnt = [] }: {
   company: CompanyState; d: DungeonState;
+  /** v0.8 WP-01: campfires this raid has burnt out (drawn as cold ashes). */
+  burnt?: number[];
   token?: { at: number; look: string; classId: ClassId; count: number; hopping?: boolean };
   reach?: Map<number, number>; forkOptions?: number[]; onChoose?: (n: number) => void;
   onTile?: (target: { tile: number }) => void; onBossRoom?: (gate: BossGate) => void;
@@ -84,7 +86,7 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
         const click = fork ? () => onChoose?.(i) : manageable ? () => onTile!({ tile: i }) : undefined;
         const Tag = click ? 'button' : 'div';
         return <Tag {...(click ? { type: 'button' as const, onClick: click, 'aria-label': fork ? `Send them this way: ${label}` : `Manage ${label}` } : { title: label })}
-          className={`v5-node v5-tile-${tile.kind} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''}`}
+          className={`v5-node v5-tile-${tile.kind} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''} ${tile.kind === 'campfire' && burnt.includes(i) ? 'v8-ash' : ''}`}
           key={promoted?.tile === i ? `p${promoted.key}` : i}
           style={{ left: p.x - NODE / 2, top: p.y - NODE / 2, width: NODE, height: NODE }}>
           {tile.kind === 'trap' ? <TrapIcon trap={tile.trap ?? 'spikes'} /> : <BoardTileIcon id={tile.kind} />}

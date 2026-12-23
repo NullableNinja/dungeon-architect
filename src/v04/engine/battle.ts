@@ -18,7 +18,9 @@ export interface BattleMods { lifesteal: number; thorns: number; doubleStrike: n
   /** v0.7 Strategy Board (R&D): skill damage multiplier (default 1) and the skill level that counts as evolved (default 5). */
   skillPower?: number; evolveAt?: number;
   /** v0.7b divisions (Hell's Kitchen heat): the action count at which Overtime begins (default TUNING.overtimeAt; 0 = from the first action). */
-  overtimeFrom?: number }
+  overtimeFrom?: number;
+  /** v0.8 WP-01: a minion-room ambush, so every crew member acts once before the party in round 1. */
+  ambush?: boolean }
 export type BattleEventKind = 'start' | 'action' | 'damage' | 'heal' | 'miss' | 'shield' | 'status' | 'ko' | 'end';
 export interface BattleEvent {
   i: number; kind: BattleEventKind; actor?: string; target?: string; amount?: number; crit?: boolean; special?: string; text: string;
@@ -77,6 +79,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   const foes = (u: Live) => alive(u.side === 'crew' ? 'enemy' : 'crew');
   const overtimeAt = Math.max(0, mods.overtimeFrom ?? TUNING.overtimeAt); // v0.7b divisions
 
+  if (mods.ambush) for (const u of units) if (u.side === 'crew') u.gauge = 1000; // v0.8 WP-01: ambush
   if (mods.shieldStart > 0) for (const u of units) if (u.side === 'crew' && u.hp > 0) u.shield = Math.round(u.maxHp * mods.shieldStart / 100);
   // v0.7 roster: career shields and career auras that lower the other side's stats (each stat capped at −30%).
   for (const u of units) if (u.hp > 0 && u.career?.shieldStartPct) u.shield += Math.round(u.maxHp * u.career.shieldStartPct / 100);

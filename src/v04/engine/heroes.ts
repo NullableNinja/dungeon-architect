@@ -1,6 +1,6 @@
 import { createRng } from '../../engine/rng';
 import { CLASSES, DROP_RARITY_WEIGHTS } from './data';
-import { RAID, heroLevel, heroScale, raidPot } from './data05';
+import { RAID, championMultFor, heroLevel, heroScale, raidPot } from './data05';
 import { CONTENT } from './content';
 import { CONTENT05, type StoryParty } from './content05';
 import { applyPersonality } from './party';
@@ -107,7 +107,7 @@ export function generateRaidParty(seed: string, n: number, raid: number, total: 
   // The very first raid of the game is a gentle tutorial: a new player should win their first fight.
   // Dungeon 1 is an on-ramp: 45% → 70% → 80% → 90% → a 100% champion (economy audit: was 60/70/80/85 before stronger desks).
   const tutorial = n === 1 && !replay ? ([RAID.tutorialMult, ...RAID.onRamp][raid - 1] ?? 1) : 1;
-  const base = heroScale(n, raid) * (champion ? RAID.championMult : 1) * tutorial;
+  const base = heroScale(n, raid) * (champion ? championMultFor(n) : 1) * tutorial; // v0.8 WP-15: 1.0 on dungeons 1–2
   // Small parties: full toughness bonus on HP, square-rooted on damage (two bonuses multiplied would square the threat).
   const hpScale = base * RAID.heroHpMult * RAID.sizeMult[size]!, hitScale = base * Math.sqrt(RAID.sizeMult[size]!);
   const pot = raidPot(n, raid, champion);
