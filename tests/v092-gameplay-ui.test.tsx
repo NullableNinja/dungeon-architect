@@ -123,6 +123,8 @@ describe('R-021 / R-022: Auto-continue statement', () => {
     mount(<Live start={c}>{(company, act) => <DungeonsScreen company={company} act={act} speed={1} onSpeed={() => {}} autopilot="continue" />}</Live>);
     expect(document.body.textContent).toContain('Auto-continue paused');
     expect(document.body.textContent).not.toContain('next raid in');
+    // v1 juice R-008: the clear's Grand Opening holds the statement (like a drawer) until it is filed.
+    click(document.querySelector('[data-grand-continue]'));
     click(document.querySelector('[data-relocate]'));
     expect(document.body.textContent).toContain('next raid in 4');
     reactAct(() => { vi.advanceTimersByTime(1000); });

@@ -2420,3 +2420,31 @@ Each commit must include at least one new change marker. Include date/time with 
   - The e2e battle Skip locator no longer collides with the coach's Skip.
 - Evidence: tsc clean; vitest 1,391 passed / 52 skipped (new tests/v10-int.test.tsx, 22); build OK; phone smoke 40/40; 390×844 intro, chip and incident screenshots with zero page errors. [Work log](worklogs/claude/20261224-claude-v10-int-001.md).
 - Next: the lead reviews and merges; the coach "Skip" tap target (32 px) is still open.
+
+<!-- change: 20261224-claude-v1-juice-001 -->
+### 20261224-claude-v1-juice-001 — v1 juice (W3): Grand Opening, sound pass, roll anticipation, the moments, So close, Your calls, combo, local stats
+- Date: 2026-12-23 (America/Chicago); actor: Claude (juice team); task: docs/43 W3 (R-008, R-009, R-014, R-015, R-027, R-028, R-035, R-041, R-067); own worktree branch off claude/focused-ptolemy-0g8hln at 134bfc1.
+- Presentation only. There are no rule, balance, engine or save-field changes. New code is in `src/v04/ui/juice/`, with small marked mount points in RaidView, FloorPlan, DungeonsScreen, TavernScreen, StaffingPlan, Unlocks, AwayGoals, RewardReveal and moments.ts, V04App Settings (one line) and main.tsx.
+- R-008:
+  - Every dungeon clear gets a Grand Opening ceremony: a seal and a CLEARED stamp, the name hand-lettered, the next dungeon's blueprint, confetti, a fanfare and Continue.
+  - The paper cues are wired through `play()`: win/lose stingers, dice, landings per tile family, memo and unlock stamps, Collect, and the reward reveal.
+- R-009: the die tumbles for ~450 ms (scaled; instant at 4× and under reduced motion). Hope pips and Bullseye / So close chips are added, and the seeded roll is unchanged.
+- R-014: a Welcome aboard polaroid on hire, Exit Interview included.
+- R-028: the merger reveal gets the merger_slam fx, a rarity glow and a before → after stat line. Auto-merge now gets the same reveal.
+- R-027: a champion VS intro card.
+- R-015: "So close" plus a one-line Why on a loss. Nothing is offered for sale and the countdown is unchanged.
+- R-041: "Your calls" on the statement.
+- R-035: a display-only trap combo.
+- R-067: private local counters under "Your stats" in Settings, with Reset. They are never sent anywhere.
+- Every moment has a reduced-motion fallback. Each one honours the Sound and Vibration settings, holds like a drawer so it never stacks over other overlays, and files itself under Auto-continue.
+- Evidence:
+  - tsc is clean.
+  - Vitest: 1,371 passed, 52 skipped. The new `tests/v1-juice.test.tsx` has 34 tests. One v0.9.2 test files the Grand Opening first, by design.
+  - The build is OK.
+  - Phone smoke: 40/40.
+  - The 390×844 captures were reviewed.
+  - [Work log](worklogs/claude/20261224-claude-v1-juice-001.md).
+- Next:
+  - Lead review and integration alongside the nav (W1) and battle-controls teams; expect small RaidView overlaps.
+  - Tommy's call: should the champion card pause Auto-continue rather than file itself?
+  - Test the sounds on a physical phone.

@@ -9,6 +9,8 @@ import { themeText } from '../../engine/content05';
 import { dungeonName } from '../../engine/data05';
 import { dungeonOf, postOf } from '../../engine/dungeon';
 import { monsterRarity, rarityIndex } from '../../engine/recruit';
+import { autoMergeMonsters, monsterPower } from '../../engine/staffing'; // v1 juice R-028
+import { monsterStats } from '../../engine/stats'; // v1 juice R-028
 import type { BossGate, ItemInstance, MonsterId, MonsterInstance, MonsterRarity, Rarity } from '../../engine/types';
 import { RARITY_IDS } from '../../engine/types';
 
@@ -32,6 +34,8 @@ export interface RewardMoment {
   /** Merger: the two coworkers merged into `monster`, and the rarity stars before → after. */
   donors?: RewardMonster[];
   stars?: { from: number; to: number };
+  /** v1 juice R-028: the merged monster's stats before → after ("Power 93 → 108 · HP 120 → 160 · ATK 20 → 26"). */
+  statLine?: string;
   /** Cards flip one at a time, rarest last (already ordered by the builders). */
   items?: RewardItem[];
   amounts?: RewardAmount[];
@@ -94,6 +98,13 @@ export function contractMoment(before: CompanyState, after: CompanyState): Rewar
   };
 }
 
+/** v1 juice R-028: an honest before → after line for a merged monster (power, HP and its main attack stat). */
+export function mergeStatLine(before: CompanyState, was: MonsterInstance, after: CompanyState, now: MonsterInstance): string {
+  const a = monsterStats(before, was), b = monsterStats(after, now);
+  const atk = b.mag > b.atk ? (['MAG', a.mag, b.mag] as const) : (['ATK', a.atk, b.atk] as const);
+  const n = (x: number) => Math.round(x).toLocaleString('en-US');
+  return `Power ${n(monsterPower(before, was))} → ${n(monsterPower(after, now))} · HP ${n(a.hp)} → ${n(b.hp)} · ${atk[0]} ${n(atk[1])} → ${n(atk[2])}`;
+}
 /** Merger (rarity merge): two coworkers fold into the kept one; the stars fill to the new rarity. */
 export function mergerMoment(before: CompanyState, after: CompanyState, keepUid: string): RewardMoment | null {
   const was = before.monsters.find(m => m.uid === keepUid), now = after.monsters.find(m => m.uid === keepUid);
@@ -105,6 +116,27 @@ export function mergerMoment(before: CompanyState, after: CompanyState, keepUid:
     donors: gone.slice(0, 2).map(m => rewardMonster(before, m)),
     stars: { from: rarityIndex(monsterRarity(was)) + 1, to: rarityIndex(merged.rarity) + 1 },
     stamp: 'MERGED', title: 'Merger approved', subtitle: `${merged.name} is now ${merged.rarity} · Lv ${merged.level}`,
+    statLine: mergeStatLine(before, was, after, now), // v1 juice R-028
+  };
+}
+/**
+ * v1 juice R-028 (DANA-07): Auto-merge gets the same merge moment. The reveal shows the biggest merger of the batch
+ * (highest new rarity, then the last one); the subtitle counts the rest.
+ */
+export function autoMergerMoment(before: CompanyState, after: CompanyState): RewardMoment | null {
+  const merges = autoMergeMonsters(before).merges;
+  if (!merges.length) return null;
+  const top = merges.reduce((best, m) => (rarityIndex(m.to) >= rarityIndex(best.to) ? m : best), merges[0]!);
+  const was = before.monsters.find(m => m.uid === top.keep.uid), now = after.monsters.find(m => m.uid === top.keep.uid);
+  if (!was || !now) return null;
+  const merged = rewardMonster(after, now), more = merges.length - 1;
+  return {
+    key: `automerge:${after.seed}:${top.keep.uid}:${merged.rarity}:${merges.length}`, kind: 'merger', rarity: merged.rarity, monster: merged,
+    donors: top.donors.slice(0, 2).map(m => rewardMonster(before, m)),
+    stars: { from: rarityIndex(monsterRarity(was)) + 1, to: rarityIndex(merged.rarity) + 1 },
+    stamp: 'MERGED', title: more ? `${merges.length} mergers approved` : 'Merger approved',
+    subtitle: `${merged.name} is now ${merged.rarity} · Lv ${merged.level}${more ? ` · and ${more} more merger${more === 1 ? '' : 's'}` : ''}`,
+    statLine: mergeStatLine(before, was, after, now),
   };
 }
 

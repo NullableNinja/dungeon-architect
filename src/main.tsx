@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { V04App } from './v04/ui/V04App';
 import { ErrorBoundary } from './v04/ui/ErrorBoundary';
 import { RewardHost } from './v04/ui/reward/RewardReveal'; // v0.8 WP-06
+import { JuiceRoot } from './v04/ui/juice/YourStats'; // v1 juice R-067: the local session counter
 import './v04/ui/v04.css';
 import './v04/ui/v05.css';
 import './v04/ui/v06.css';
@@ -23,4 +24,4 @@ import './v04/ui/theme09.css';
 /** v0.4 Monster Crew (DEC-037). The v0.3 app in ./App stays in the repo for its tests but no longer ships. */
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing application root');
-createRoot(root).render(<StrictMode><ErrorBoundary><V04App /><RewardHost /></ErrorBoundary></StrictMode>);
+createRoot(root).render(<StrictMode><ErrorBoundary><V04App /><RewardHost /><JuiceRoot /></ErrorBoundary></StrictMode>);

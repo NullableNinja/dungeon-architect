@@ -7,7 +7,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { RARITY_NAMES } from '../RosterUi';
 import { GearIcon, UiIcon } from '../art';
-import { MonsterSprite } from '../art05';
+import { FxSprite, MonsterSprite } from '../art05';
+import { revealCues } from '../juice/revealCues'; // v1 juice R-008 sound pass + R-028 merge moment
+import { useCues } from '../juice/sfx';
 import { abbreviate } from '../../engine/format';
 import { useBack } from '../nav';
 import { isRareBeat, type RewardAmount, type RewardItem, type RewardMoment, type RewardMonster } from './moments';
@@ -105,14 +107,16 @@ function ContractStage({ m }: { m: RewardMoment }) {
   </div>;
 }
 
-function MergerStage({ m }: { m: RewardMoment }) {
+function MergerStage({ m, still }: { m: RewardMoment; still: boolean }) {
   const r = m.monster!, donors = m.donors ?? [], stars = m.stars ?? { from: 0, to: 0 };
   return <div className="rw-merger" style={{ '--rc': `var(--r-${r.rarity})` } as CSSProperties}>
     <div className="rw-merge-row">
       {donors[0] && <Standee m={donors[0]} className="rw-donor l" />}
-      <Standee m={r} className="rw-keep" />
+      <Standee m={r} className={`rw-keep ${isRareBeat(r.rarity) ? 'rw-foil' : ''}`} />
       {donors[1] && <Standee m={donors[1]} className="rw-donor r" />}
       <i className="rw-shock" aria-hidden="true" />
+      {/* v1 juice R-028: the slam lands with the merger_slam fx (skipped under reduced motion) */}
+      {!still && <span className="rw-slam-fx" aria-hidden="true"><FxSprite id="merger_slam" play="once" style={{ animationDelay: '400ms' }} /></span>}
     </div>
     <div className="rw-stars" aria-label={`${stars.to} stars`}>{Array.from({ length: Math.max(stars.to, 1) }, (_, k) => {
       const fresh = k >= stars.from;
@@ -120,6 +124,7 @@ function MergerStage({ m }: { m: RewardMoment }) {
     })}</div>
     <span className="rw-rarity-ribbon">{RARITY_NAMES[r.rarity]}</span>
     <h2 className="rw-name"><span className="rw-stamp-ink">{r.name}</span></h2>
+    {m.statLine && <p className="rw-statline" data-merge-stats>{m.statLine}</p>}{/* v1 juice R-028 */}
   </div>;
 }
 
@@ -133,6 +138,7 @@ export function RewardReveal({ moment: m, onClose, instant = false }: { moment: 
   useBack(true, onClose);
   const tap = () => { if (!done) { setSkipped(true); setDone(true); } else onClose(); };
   const beat = isRareBeat(m.rarity) && !reduced;
+  useCues(m.key, revealCues(m, t, reduced), skipped && !reduced); // v1 juice: flips, stamps, tallies and slams make a sound
   const items = m.items ?? [], amounts = m.amounts ?? [];
   return <div className="rw-reveal" role="dialog" aria-modal="true" aria-label={m.title} data-kind={m.kind} data-rarity={m.rarity ?? 'none'}
     data-skip={skipped} data-done={done} data-reward={m.key} onClick={tap} style={{ '--rc': `var(--r-${m.rarity ?? 'common'})` } as CSSProperties}>
@@ -145,7 +151,7 @@ export function RewardReveal({ moment: m, onClose, instant = false }: { moment: 
         {m.subtitle && m.kind !== 'contract' && <p className="rw-sub">{m.subtitle}</p>}
       </header>
       {m.kind === 'contract' && m.monster && <ContractStage m={m} />}
-      {m.kind === 'merger' && m.monster && <MergerStage m={m} />}
+      {m.kind === 'merger' && m.monster && <MergerStage m={m} still={reduced} />}
       {m.art && <div className="rw-art">{m.art}</div>}
       {m.stamp && m.kind !== 'contract' && m.kind !== 'merger' && <span className="rw-stamp" aria-hidden="true">{m.stamp}</span>}
       {amounts.length > 0 && <ul className="rw-tally">{amounts.map((a, i) => <li key={a.id} style={{ animationDelay: ms(t.tallyAt + i * t.tallyStep) }}>

@@ -142,6 +142,7 @@ export function AwaySheet({ company, act, open, onClose, now: fixedNow }: { comp
     if (filed) return;
     act(c => collectAll(c, Date.now()), 'coin');
     buzz(20);
+    play('coin_shower'); window.setTimeout(() => play('stamp'), 160); // v1 juice R-008: coins, then the FILED stamp
     setFiled(true);
     flyChits(tally.current);
     window.setTimeout(onClose, reduceMotion() ? 200 : 900);
@@ -212,7 +213,7 @@ export function GoalsStrip({ company, act, onHome, today: fixedToday, now: fixed
   const go = (link: GoalLink) => {
     play('tap');
     if ('collect' in link) {
-      act(c => collectAll(c, Date.now()), 'coin'); buzz(20);
+      act(c => collectAll(c, Date.now()), 'coin'); buzz(20); play('coin_shower'); // v1 juice R-008: Collect all rains coins
       flyChits(strip.current?.querySelector('[data-goal="collect"]') ?? null);
       setTick(Date.now());
     } else if ('briefing' in link) setBriefing(true);

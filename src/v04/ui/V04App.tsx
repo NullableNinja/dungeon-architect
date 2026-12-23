@@ -65,6 +65,7 @@ import { CompanyScreen, CrewScreen, GearScreen, prefetchScreens, screenReady, Ta
 import './gear.css';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
 import { buildLabel } from './buildInfo';
+import { YourStats } from './juice/YourStats'; // v1 juice R-067
 
 type Tab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
 const TABS: { id: Tab; label: string; icon: 'floor' | 'crew' | 'promotion' | 'blacksmith' | 'tavern' }[] = [
@@ -387,6 +388,7 @@ export function V04App() {
         <p className="v4-muted small v8u-setting-note">Departments normally open as your company grows. This shows them all now.</p>
         <p className="v4-muted v6-build-stamp">Dungeon Architect {buildLabel()}<br /><small>Compare this with the latest release Claude announces to know you are up to date.</small></p>
         <BackupRestore storage={window.localStorage} onRestore={restoreBackup} />{/* v0.9.2 R-004 */}
+        <YourStats />{/* v1 juice R-067: private local play counters */}
         <button type="button" className="v4-secondary danger" onClick={resetCompany}>Start a new company</button>
         <button type="button" className="v4-primary" onClick={() => setSettingsOpen(false)}>Done</button>
       </div>
