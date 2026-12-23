@@ -10,6 +10,9 @@ const SKIP = [/\.map$/, /^icons\/(icon|maskable)-512\.png$/, /\.woff$/, /^sw\.js
 /** The app shell, precached on install: the page, every chunk and stylesheet, fonts, the manifest and the small icons. */
 const SHELL = [/^index\.html$/, /\.(js|css|woff2)$/, /^manifest\.webmanifest$/, /^favicon\.png$/, /^apple-touch-icon\.png$/, /^icons\/icon-192\.png$/];
 
+/** Shell files whose bytes the worker verifies on install (V1-01): the page, which is not content-hashed by name. */
+const PINNED = /^index\.html$/;
+
 /**
  * Split the built files (paths relative to dist, forward slashes) into the precached shell and the art cached on use.
  * `version` changes whenever any shell file's bytes change, so each deploy installs a new service worker.
@@ -20,7 +23,10 @@ export function precacheManifest(files, readBytes) {
   const art = list.filter(f => !shell.includes(f));
   const hash = createHash('sha256');
   for (const f of shell) { hash.update(f); hash.update('\0'); hash.update(readBytes(f)); }
-  return { version: hash.digest('hex').slice(0, 12), shell, art };
+  // v1.0 QA V1-01: the page is the one shell file without a content hash in its name, and it names every chunk. The
+  // worker checks it against this digest on install, so a CDN copy of the last build's page is never precached.
+  const pages = Object.fromEntries(shell.filter(f => PINNED.test(f)).map(f => [f, createHash('sha256').update(readBytes(f)).digest('hex')]));
+  return { version: hash.digest('hex').slice(0, 12), shell, art, pages };
 }
 
 const PLACEHOLDER = 'self.__DA_PRECACHE__ /* replaced at build time */';

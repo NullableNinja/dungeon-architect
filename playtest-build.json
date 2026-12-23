@@ -1,12 +1,12 @@
 {
-  "version": "0.10.7",
-  "milestone": "v0.10.7: first-hour pass — the first clear's ceremony waits for you, autopilot pauses after two losses with the reason and one fix, explainers at first use, Get Stronger names real fixes, one-tap batches for the Now suggestions, a fight panel in battle, a good-place-to-stop cue, and the Big Call (one corridor choice per raid that matters)",
+  "version": "0.10.8",
+  "milestone": "v0.10.8: readiness QA fixes — an installed game can no longer get stuck on a mismatched build right after a release, deep-dungeon gear keeps its level on reload, and save codes survive email line-wrapping",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "de75bd62a7e9a94537208ac216d7f5060cea1d6b",
-  "sourceTree": "f3b1e6669f86448e98c7c87863523d61dd810e1d",
-  "automatedTests": { "passed": 1632, "total": 1632, "skipped": 57, "phoneSmoke": "54/54" },
+  "sourceCommit": "621fd0a16b3df8bfe7b32aae427660241bc00dc9",
+  "sourceTree": "305372d8d8f10448859008bd2efa4513b84be5c1",
+  "automatedTests": { "passed": 1642, "total": 1642, "skipped": 72, "phoneSmoke": "54/54" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "e28f1c0"
+  "previousDeployment": "8ad5e9d"
 }

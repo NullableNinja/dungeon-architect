@@ -2765,6 +2765,37 @@ Each commit must include at least one new change marker. Include date/time with 
 - v0.10.7 = v0.10.6 + the readiness UX pass (023e720): the first clear's ceremony waits for a tap; autopilot pauses after a 2nd loss with why and one fix; explainers at first use; Get Stronger names real fixes; Now batches the tap farm; the battle's fight panel; a good-place-to-stop cue; C3 fixes; the Big Call.
 - Lead calls (docs/43): the training batch spends at most half the gold per tap (test-first: 2,450 of 3,000 before, ≤ 1,500 after); the Big Call stays memory-only for now.
 - Evidence: [work log](worklogs/claude/20261225-claude-v0107-001.md); the clean-copy release checks follow.
+<!-- change: 20261225-claude-v1-qa-001 -->
+### 20261225-claude-v1-qa-001 — v1.0 readiness QA (Rex and Vera): C1 and C2 re-checked, two Highs fixed
+- Date: 2026-12-23 UTC (v1.0 batch, dated 2026-12-25). Actor: Claude sub-agent (Rex, QA and stress, with Vera, exploits and security), doc 43 C1, C2 (and C10/C11 robustness). Worktree branch reset to local `v1-int` at fea0449 (v0.10.6). One commit; not pushed; version unchanged.
+- **Old findings:** every Critical and High of the 2026-12-24 audits is fixed and re-verified: REX-01 (two tabs, with and without Web Locks), REX-10 (F1 and F2 fuzz: 0 hangs), VERA-01 (build-site wall). VERA-06's probe now asserts the R-054 fix.
+- **V1-01 (High, fixed): a stale page in the service worker's precache.** After a deploy, a CDN still serving the old `index.html` could be precached with the new chunks; the installed game then never booted (online or offline) until the next deploy. The worker now checks the page's SHA-256 (manifest `pages`), retries once past the CDN copy with `?v=<version>`, otherwise fails the install (the old build keeps running), and removes a failed install's cache. Code: scripts/sw-precache.mjs, scripts/sw.template.js.
+- **V1-12 (High, fixed): deep gear across a reload.** Gear rolled from about Dungeon 50 is above Lv 100; the save guard clamped it to 100 on every reload, dropped a raid's hero gear (its loot) and voided its statement. Repair now keeps whole levels up to `GEAR_LEVEL_CEILING` (10,000) and bounds affixes at the item's own level. Code: src/v04/engine/saveGuard.ts. No rule change; capping rolled gear at 100 is a balance call for Tommy.
+- **Open (reported, not fixed):** Medium: V1-02 save codes are checkpoints (rule), V1-03 hard-wrapped codes are refused, V1-04 long frames in late fights at 4× CPU and the recommended stance simulated twice (C10), V1-05 a Leave-after-the-first-fight gear loop (rule). Low: V1-06 parked gear escapes theft, V1-07 a holder's reload hands the company to a queued tab, V1-08 shift report under clock skew, V1-09 away sheet over the Incident Report, V1-10 string versions read as damaged.
+- Evidence:
+  - Test-first `tests/v1-qa-fixes.test.ts` (8): 6 failed before the fixes, all pass.
+  - `npx tsc --noEmit` clean; `npx vitest run --maxWorkers=2` 104 files passed / 10 skipped, 1,622 tests passed / 68 skipped; `npm run build` OK; phone smoke 48/48 (port 4395, local config not committed).
+  - Probes: `V1_PROBES=1` tests/audit-probes/v1-readiness.test.ts (15); browser scripts in tests/audit-probes/v1-pw. Numbers in [the audit](docs/audits/2026-12-25-v1-readiness-qa.md) and the [work log](worklogs/claude/20261225-claude-v1-qa-001.md).
+  - Doc 43 C1 and C2 status lines added (C1 met; C2 met on the device, V1-03 open on the transfer path).
+- Next: lead review and merge onto v1-int; Tommy's calls on V1-02, V1-05, V1-06 and the V1-12 cap; the Medium fixes (V1-03 one line, V1-04 memoise and profile paint).
+
+<!-- change: 20261225-claude-v1-int-007 -->
+### 20261225-claude-v1-int-007 — readiness QA merged; save codes survive mail wrapping
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v1.0 readiness, branch v1-int.
+- Merged the readiness QA (eda0d4a): V1-01 (a stale index.html cached with new chunks bricked the installed game until the next deploy; the worker now verifies the page hash, retries once past the CDN, else keeps the old build) and V1-12 (gear above L100 clamped on every reload, wiping a raid's loot) fixed with tests.
+- Lead calls (docs/43): V1-12 gear keeps its rolled level; V1-02 save-code save-scum accepted; V1-05 the milestone crate will count only raids played to the end (next balance round).
+- Also fixed test-first: V1-03 codes with hard line breaks import (readCode strips CR/LF); V1-10 a version written as text reads as "newer", not "damaged".
+- Evidence: [work log](worklogs/claude/20261225-claude-v1-int-007.md).
+
+<!-- change: 20261225-claude-v0108-001 -->
+### 20261225-claude-v0108-001 — version 0.10.8 (readiness QA fixes)
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.10.8 release, branch v1-int.
+- v0.10.8 = v0.10.7 + V1-01 (service worker refuses a stale page after a deploy), V1-12 (deep gear keeps its level on reload), V1-03 and V1-10 (save codes). 1,642 tests passed (72 skipped) on v1-int.
+
+<!-- change: 20261223-claude-v0107-live-001 -->
+### 20261223-claude-v0107-live-001 — v0.10.7 verified live
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.7 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 8ad5e9d (bundle index-B7aa1Uci.js) after 120 s. Live phone smoke: 54 passed .
 
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
@@ -2878,3 +2909,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source de75bd62a7e9a94537208ac216d7f5060cea1d6b (tree f3b1e6669f86448e98c7c87863523d61dd810e1d) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1632 tests (57 skipped), phone smoke 54/54. Previous deployment e28f1c0.
 - Milestone: v0.10.7: first-hour pass — the first clear's ceremony waits for you, autopilot pauses after two losses with the reason and one fix, explainers at first use, Get Stronger names real fixes, one-tap batches for the Now suggestions, a fight panel in battle, a good-place-to-stop cue, and the Big Call (one corridor choice per raid that matters)
 - Evidence: [work log](worklogs/claude/20261223-claude-v0107-publish-001.md); live verification follows.
+
+<!-- change: 20261223-claude-v0108-publish-001 -->
+### 20261223-claude-v0108-publish-001 — Publish v0.10.8 to GitHub Pages
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.8 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source 621fd0a16b3df8bfe7b32aae427660241bc00dc9 (tree 305372d8d8f10448859008bd2efa4513b84be5c1) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1642 tests (72 skipped), phone smoke 54/54. Previous deployment 8ad5e9d.
+- Milestone: v0.10.8: readiness QA fixes — an installed game can no longer get stuck on a mismatched build right after a release, deep-dungeon gear keeps its level on reload, and save codes survive email line-wrapping
+- Evidence: [work log](worklogs/claude/20261223-claude-v0108-publish-001.md); live verification follows.
