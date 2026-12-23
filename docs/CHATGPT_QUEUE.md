@@ -15,8 +15,8 @@
 | 3 | **GO** | Paper Material art, batch 3: career Title badges, Case Files art | doc 30 with `BATCH = 3` | `codex/paper-material-batch-3` |
 | 4 | **GO after #3 is merged** | Paper Material art, batch 4: looks 03–06 for all 24 new types, the Briefing header | doc 30 with `BATCH = 4` | `codex/paper-material-batch-4` |
 | 5 | **GO after #4 is merged** | Paper Material art, batch 5: redo the Postal and Kitchen boards and tiles (flat walkway ring, like the six approved boards) | doc 30 with `BATCH = 5` | `codex/paper-material-batch-5` |
-| 6 | **GO** (in parallel with the art batches) | Authored text T1 careers.json, T2 daily.json, T3 caseFiles.json | `docs/33_CHATGPT_WORK_PACKAGES.md` §T1–T3; every text package must pass `tests/content-gate.test.ts` (already on the branch) | `codex/v08-text-careers`, `codex/v08-text-daily`, `codex/v08-text-casefiles` |
-| 7 | **GO** | Code modules C1 paper sound pack, C2 golden save corpus, C3 board attrition probe, C4 Playwright smoke tests (new files only; Claude wires them) | doc 33 §C1–C4 | per package |
+| 6 | **MERGED** (T1 PR #27, T2 PR #29, T3 PR #28) | Authored text T1 careers.json, T2 daily.json, T3 caseFiles.json | `docs/33_CHATGPT_WORK_PACKAGES.md` §T1–T3; every text package must pass `tests/content-gate.test.ts` (already on the branch) | `codex/v08-text-careers`, `codex/v08-text-daily`, `codex/v08-text-casefiles` |
+| 7 | **MERGED** (C1 PR #31, C2 PR #30, C3 PR #32, C4 PR #34; Claude wires C1 into sound) | Code modules C1 paper sound pack, C2 golden save corpus, C3 board attrition probe, C4 Playwright smoke tests (new files only; Claude wires them) | doc 33 §C1–C4 | per package |
 | 8 | HOLD (v0.9) | C5 share card for Franchise layout codes | doc 33 §C5 | `codex/v09-share-card` |
 
 **Notes:**

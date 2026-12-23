@@ -1642,3 +1642,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - PR #34's phone smoke tests failed only because full Chromium requests /favicon.ico and the game had none (the headless shell used earlier never asks). Added public/favicon.png and apple-touch-icon.png cut from the ui-kit gate icon, linked from index.html. Doc 33 PRs #27, #29, #28, #31, #30, #32, #34 merged in order (golden saves before the smoke tests), each with ledger reconciliation by change ID.
 - Evidence: Phone smoke tests (tests/e2e, @playwright/test 1.66.1 run against the pre-installed Chromium): 40/40 at 390×844 and 360×640 including all 18 golden saves; full vitest suite 884 passed; attrition probe runs (targeted seed); tools/sim tsc clean; content gate green. [Work log](worklogs/claude/20261223-claude-favicon-001.md).
 - Next: Mark doc 33 items merged in the queue.
+
+<!-- change: 20261223-claude-chatgpt-queue-005 -->
+### 20261223-claude-chatgpt-queue-005 — docs: queue — doc 33 packages merged
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Queue items 6 (text) and 7 (code modules) marked MERGED with their PR numbers; batch 3 stays GO; batches 4-5 and the v0.9 share card keep their gates.
+- Evidence: Docs only. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-005.md).
+- Next: Wire the sound pack; batch 3.
