@@ -1418,6 +1418,28 @@ Each commit must include at least one new change marker. Include date/time with 
 - Version 0.7.0: Directors, Item Audits, Case Files, Daily Briefing, Strategy Board, 32 monster types with ranks and promotion, careers, contracts, Investor Buyout, Expansion Divisions, the economy package and Temp Agency, Codex art stack sources, exploit fixes.
 - Evidence: Ledger guard. [Work log](worklogs/claude/20261223-claude-v070-version-001.md).
 - Next: Clean build and test; publish on Tommy's approval.
+<!-- change: 20261223-claude-v08-away-001 -->
+### 20261223-claude-v08-away-001 — feat: While you were away sheet with Collect all (WP-05); Now / Today / Long goals strip and one red-dot rule (WP-11)
+- Date: 2026-12-23 (America/Chicago); actor: Claude (v0.8 agent); task: v0.8a WP-05 and WP-11 (designer brief 2026-12-23); worktree branch based on claude/focused-ptolemy-0g8hln @ 4b522fb. Not pushed.
+- WP-05: `awaySummary` / `collectAll` (new `engine/away.ts`) bank every supervised dungeon through `claimIncome`, so A-04/A-07/A-08 still apply. A Paper Material statement sheet opens on app open or on resume after 15+ minutes away: count-up tally, one Collect all, a FILED stamp slam, paper chits flying to an odometer wallet, a hidden reserved ×2 slot. Collect all also sits in the Now goal and the portfolio drawer.
+- WP-11: `nextGoals` / `freeClaims` (new `engine/goals.ts`) and a three-cell strip on Home (Now, Today, Long), each one tap. It replaces the Briefing card; with Directors, the chair takes the Next party chip's place. Red dots now mean only a free claim: income worth collecting, a finished objective, a free hire, a Case Files reward.
+- Evidence: tsc clean; full suite 60 files / 725 tests green (--maxWorkers=2), including the new tests/v08-away-goals.test.tsx (13). Playwright at 390×844 with supervisors' lastClaim moved back 8 h: the sheet opens and Collect all banks all three dungeons. The floor plan keeps 470 of 844 px. [Work log](worklogs/claude/20261223-claude-v08-away-001.md).
+- Next: integrate with WP-03 (Interim Supervisor via `pendingIncome`) and WP-10 (room names in Now goals); consider pausing Auto-continue while the sheet is open.
+<!-- change: 20261223-claude-v08-reward-001 -->
+### 20261223-claude-v08-reward-001 — feat: v0.8 WP-06 reward moments kit (contract reveal, merger, chests, claims, Collect)
+- Date: 2026-12-23 (America/Chicago); actor: Claude (WP-06 agent); task: v0.8 reskin WP-06 "reward moments"; branch worktree (base 4b522fb, claude/focused-ptolemy-0g8hln). Not pushed.
+- New `src/v04/ui/reward/`: pure moment builders (`moments.ts`: contract, merger, chest, claim/collect from a before/after diff, items rarest last), a tiny imperative queue (`store.ts`: `showReward`, `withReward(fn, build)` for `act`, `useReward`; de-duplicated by key so StrictMode's double updater plays once), and `RewardReveal`/`RewardHost` (mounted once in `src/main.tsx`) with Paper Material motion: envelope → wax seal cracks → foil flash → standee drops → name stamp for contracts (portrait, rarity, name, "Posted to … / in the break room"); three standees slam + shockwave + stars for mergers; face-down cards flipped one at a time rarest last for chests; stamp + count-up tally for claims; paper confetti for rare and above; tap skips, second tap closes; reduced motion shows the end state with no confetti.
+- Wired (fenced `v0.8 WP-06`): HiringContractCard and PromotePanel (RosterUi), Treasury chests (GearScreen; ChestReveal no longer rendered, Equip best kept as an action), Daily Briefing claim, Case Files page claim, supervisor Collect (HomeScreen). No engine changes; contract recruits are still auto-posted (the brief's "Post her to the Heart?" choice needs roster.ts and is left for WP-07/WP-10).
+- Evidence: tests/v08-reward.test.tsx 13/13; full suite 725 passed / 2 skipped (--maxWorkers=2); tsc clean; Playwright 390×844 DPR 2 on an edited save (gems 5000): Rare Chest and Hiring/Mythic Contract reveals screenshotted mid-animation and at rest. [Work log](worklogs/claude/20261223-claude-v08-reward-001.md).
+- Next: integrator merges with WP-05/10/11 HomeScreen edits; the paper.css restyle may adopt the `--pm-*` motion tokens defined in reward.css; contract envelope and seal art (2 new cells) can replace the CSS stand-ins.
+<!-- change: 20261223-claude-v08-threat-001 -->
+### 20261223-claude-v08-threat-001 — feat: v0.8 WP-08 threat read, numbers on raid choices, Get Stronger after losses
+- Date: 2026-12-23 (America/Chicago); actor: Claude (WP-08 agent); task: v0.8 WP-08 (designer brief); branch worktree-agent-a32fde92b53471b1c (base 4b522fb). Not pushed.
+- **Threat read** (`engine/threat.ts`): each boss gate still ahead reads Favoured / Even / Risky plus projected party HP, from 4 battles on scratch seeds through the real `fight` → `simulateBattle` path (new `previewGateBattle` in raid.ts), so WP-01's Winded and heal changes flow in untouched; the raid's own seed is never used (no spoiled rolls). Final gate: crew win share (≥75% Favoured, ≥50% Even); earlier gates: share of party HP taken (≥50% / ≥25%). Cached per raid state. Shown as a chip under the alarm and a gate list on the Incident Report.
+- **Numbers on choices** (`engine/quotes.ts`): fork chips show the landing effect ("−62 HP each, burn", "heroes +25% HP"); shrine skills show hits × scaling, status and which heroes resist; the party's resistances head the pick sheet; stat cards count double (`shrineEffect`, +10% → +20%); memo options print gold/HP, an empty till costs nothing, a crew heal with nobody hurt is greyed (never both options). The campfire "fallen hero" line no longer plays when nobody fell (heroEvents.json).
+- **Get Stronger** (`engine/advice.ts`, `ui/Threat08.tsx`): on every loss (and so on the Auto-continue pause), up to 4 affordable one-tap fixes ranked by measured crew-power gain at the lost dungeon: post idle monsters, temps, equip, merger, training, Strategy Board, room upgrade, hire; then an easier dungeon to replay, or "raid again" so a loss always shows one fix.
+- Evidence: tests/v08-threat-advice.test.tsx 17/17 (determinism, cache and no state change, D1 champion vs weak posts = Risky at the final gate, typical read < 30 ms (measured 7–18 ms on 1–6 h saves), advice picks the right fix for constructed states); tsc clean; full suite 60 files / 729 tests (--maxWorkers=2). [Work log](worklogs/claude/20261223-claude-v08-threat-001.md).
+- Next: not verified: the brief's "stat-first player clears D3 in 8 of 12 seeds" (re-measure after WP-01's heroScale retune); threat stamps art (P1); Auto-continue still picks memo option 0.
 
 <!-- change: 20261223-claude-chatgpt-workpackages-001 -->
 ### 20261223-claude-chatgpt-workpackages-001 — docs: ChatGPT work packages (doc 33): authored text and isolated code modules for v0.8
@@ -1454,6 +1476,28 @@ Each commit must include at least one new change marker. Include date/time with 
 - PR #26 (batch 1) merged as 342cca241 after review; queue item 1 marked MERGED and item 2 (batch 2) opened. Later batches and HOLD items keep their gates.
 - Evidence: Docs only; ledger guard. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-003.md).
 - Next: ChatGPT starts batch 2.
+<!-- change: 20261223-claude-v08-qol-001 -->
+### 20261223-claude-v08-qol-001 — feat(v0.8): recruits worth having, Auto-continue staffing, Relocate team, room names, currency and naming clarity (WP-07/09/10/14)
+- Date: 2026-12-23 (America/Chicago); actor: Claude (v0.8 QoL agent); task: V05-RAID-BOARD (DEC-038) v0.8a; base 4b522fb. Not pushed.
+- WP-07:
+  - contract recruits join at the top-5 average level (rank-capped); tavern hires join at half of it;
+  - only types with finished art (`monsterLooks.json`) can be pulled. No legendary has art yet, so contracts are disabled with a reason;
+  - legendaries get unique names.
+- WP-09: before each Auto-continue raid the company takes free hires, fills desks from the break room, then temps. It never spends gold. The mode survives a reload.
+- WP-10:
+  - one-tap Relocate team (Home and outcome screen): banks the old dungeon's income, then the Temp Agency backfills;
+  - the buyout auto-staffs every boss post;
+  - human room names per theme (`ROOM_NAMES`), with no tile numbers in the UI;
+  - filled/capacity room badges;
+  - battle-label, Handbook Back, 360 px party-name and training-counter fixes.
+- WP-14:
+  - Earn here / Spend here currency sheets, with gem dust as a ring;
+  - Forge Upgrade opens at rank 1 (bones sink);
+  - MAX shows its real cost;
+  - Merger and Title renames, with old glossary keys aliased;
+  - CRIT DMG and the Merge button fixed.
+- Evidence: tsc clean; vitest 60 files / 729 tests passed (2 skipped) with --maxWorkers=2; new tests/v08-qol.test.tsx (17 tests). [Work log](worklogs/claude/20261223-claude-v08-qol-001.md).
+- Next: WP-08 Get Stronger on the auto pause and WP-04 explainer muting (other teams). The simulator's rank-1 gear upgrades wait for the WP-01/15 retune; with them `v05-economy` reads 5.7 h against its 3.5 h gate.
 
 <!-- change: 20261223-claude-v070-live-001 -->
 ### 20261223-claude-v070-live-001 — docs: record v0.7.0 live verification
@@ -1462,6 +1506,65 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: Live Playwright smoke at 390×844: Home (floor plan 58% of the screen), Company, Strategy Board, Case Files and Directors drawers opened with zero page errors. [Work log](worklogs/claude/20261223-claude-v070-live-001.md).
 - Next: v0.8 integration on a local branch; ChatGPT batch 2.
 
+<!-- change: 20261223-claude-v08-int-fix-001 -->
+### 20261223-claude-v08-int-fix-001 — test(v0.8): reward-reveal tests supply art-ready contract types
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- WP-07 gates contracts on finished legendary art; the WP-06 reveal tests now pass artReady so they test the reveal, not the art gate.
+- Evidence: tests/v08-reward.test.tsx 13/13; v08-int suite otherwise green (851 passed before the fix). [Work log](worklogs/claude/20261223-claude-v08-int-fix-001.md).
+- Next: Merge paper and events branches.
+<!-- change: 20261223-claude-v08-paper-001 -->
+### 20261223-claude-v08-paper-001 — feat: Paper Material reskin in CSS (v0.8) and WP-13 phone layouts
+- Date: 2026-12-23 (America/Chicago); actor: Claude (paper reskin agent); task: v0.8 Paper Material (art direction 2026-12-22 §2/§4) + WP-13; branch worktree off claude/focused-ptolemy-0g8hln at 4b522fb. Not pushed.
+- New `src/v04/ui/paper.css`, imported last in `src/main.tsx` (the only TSX touch): tokens (`--pm-*` edges, z1–z5 elevation, motion curves, one rasterised SVG grain), `.pm-*` utilities, and in-place restyles of the existing classes. No behaviour or markup change.
+  - Cut surfaces draw the face on ::before and a hard core edge on ::after (offset down-right, no blur); the element is unclipped with one soft shadow (fixes the clip-path trap; no filters on lists). Light is upper left everywhere.
+  - Buttons are die-cut card (crimson, gold foil board, black card with a lit gold edge); press moves the face onto its edge; glossy gradients, glows and brightness pulses removed (breathing lift instead).
+  - Header strip and folder-tab bar; drawers fold in with a lit top lip; documents are cream bond with grain, the statement has a receipt tear; toasts, level-ups and the coach are pinned notes.
+  - Board: tray rim with gold lip, art at brightness .9 (was .66) with a lamp vignette, punched chits with category rims, pink pennants for reach/fork, stitched-thread paths, pop-up boss rooms with hanging crimson signs, standee token, folded cream dice.
+  - Battle: proscenium frame, name tags, flat HP strips, paper-bend hits (no fill tint), die-cut damage numerals.
+  - Rarity is a card rim layer (gear wells, inventory cells, crew rows, CVs) instead of pastel fills and glows. Manila/cream stock for chips, party file, CVs, item card and briefing objectives (text re-inked via the palette variables).
+  - WP-13: one-column Daily Briefing on a clipboard; Strategy Board lanes stacked as one vertical path with sticky lane titles (no sideways cut-off); Hire/Company banners 64 px; small titles print without the doubled offset; no horizontal scroll at 360 px.
+- Evidence: `npx tsc --noEmit` exit 0; `npx vitest run --maxWorkers=2` 59 files / 712 tests passed (2 skipped); `npm run build` ok. Before/after screenshots at 390×844 and 360×640 (Home fresh and rich, raid, battle, outcome, Crew, file, Gear, item, Forge, Treasury, Hire, Company, Briefing/Strategy/Case Files/Manage drawers) in the session scratchpad `reskin/paper-shots/`; `document.scrollWidth − innerWidth` = 0 at both sizes. [Work log](worklogs/claude/20261223-claude-v08-paper-001.md).
+- Next: integrator merges; Strategy Board lane TABS need a small TSX state (left as CSS stacked lanes); bake the white die-cut edge in the processor (§4.4) to retire the per-sprite drop-shadows; P0 art (textures, emblems, chests) replaces the CSS stand-ins.
+
+<!-- change: 20261223-claude-v08-events-001 -->
+### 20261223-claude-v08-events-001 — feat(v0.8): board event cards (pop-up, why line, stacked feed)
+- Date: 2026-12-23 (America/Chicago); actor: Claude (events agent); task: V05-RAID-BOARD (DEC-038) v0.8 QOL; branch worktree off claude/focused-ptolemy-0g8hln (base 7b567e5). Not pushed.
+- Tommy's request: board events must be EVENTS, not one ticker line, even under autopilot. Every meaningful landing now pops a cardstock card near its tile (tile/trap/skill icon plus an fx-library effect where it fits: hit spark, crit burst, heal sparkle, KO puff; coins, souls and the vault/sack states once fx batch 2 is processed), a bold headline ("Surprise Floor Spikes! −9% HP to 1 hero", "Campfire: heroes heal +25%", "Vault: the party grabbed 120 gold", "Lap bonus +12 gold", "Boss alarm!") and one line of why; then it files into a 3-item feed. Also: memo outcomes, ambushes, empty rooms and boss rooms, shrines, card/skill picks, battle aftermath (heroes down, crew patched up by Overtime or career perks).
+  - Timing: 1.2 s at 1×, ÷ speed, floor 700 ms (600 ms and ×0.7 under autopilot), +30% for stamped cards; one card at a time, a backlog past 4 skips plain cards into the feed; tap to dismiss; cards wait for the token to land and are filed when a battle, pick or memo sheet opens. prefers-reduced-motion: fade only.
+  - Engine: additive optional `Landing.ev` (fenced `// v0.8 events`) measured from applied deltas (hero HP before/after, sack, bones, buffs, memo gold/souls/monster HP/trap levels), so WP-01 healing changes flow through. RaidView: one fenced mount line. Code in src/v04/ui/events/.
+- Evidence: tests/v08-events.test.tsx 15/15 (engine numbers equal the applied deltas over 6 seeded raids; mapping; queue; timing); full suite 60 files / 728 passed, 2 skipped (--maxWorkers=2); tsc clean; vite build OK. Playwright 390×844 Auto-roll: 13 distinct cards captured and inspected, zero page errors, also under reduced motion. [Work log](worklogs/claude/20261223-claude-v08-events-001.md).
+- Next: process fx-library batch 2 (coin_shower, soul_gain, loot_sack_states, vault_door_states) so those cards play their art (fallbacks render now; states are addressed by name). XP is still only granted at raid end (outcome screen), so no in-raid XP card. paper.css can theme `.event-card*` / `.event-feed*`.
+<!-- change: 20261223-claude-v08-firstsession-001 -->
+### 20261223-claude-v08-firstsession-001 — feat: v0.8 WP-03 first session (12-turn first raid, Interim Supervisor) and WP-04 coach chips, calm explainers
+- Date: 2026-12-23 (America/Chicago); actor: Claude (v0.8 WP-03/04 agent); task: v0.8 designer brief WP-03 and WP-04; worktree branch based on claude/focused-ptolemy-0g8hln @ 4b522fb. Not pushed.
+- **WP-03, for new companies only** (`newCompany(…, { firstSession: true })`, used by the app through `newPlayerCompany`):
+  - the first raid's alarms ring at 4 / 8 / 12;
+  - a Spikes trap sits on tiles 2–5;
+  - the Goblin Grunt is posted in the room nearest START; Slime and Shaman are at the Heart;
+  - the seed variant is chosen so the first raid is won with a room fight and a trap hit whichever way the player herds.
+- **Interim Supervisor:**
+  - joins after the first raid won and earns 25% of the gold and souls (no gems, gear or XP) under the normal cap, clocked in by the app;
+  - cannot be promoted; "Make it permanent" is free on clear;
+  - Home reads "Interim Supervisor · 25%".
+  - Existing saves are untouched; save repair validates the new marks.
+- **WP-04:**
+  - the coach is now 4 one-line chips (roll, fork, battle, report) with a paper finger on the real control; each advances on the action;
+  - `forks` and `cards` explainers queue for Home (raids 2 and 3) and never open in a raid, and no explainer shows while Auto-path or Auto-continue runs one;
+  - the forks copy says Auto-path chooses when an autopilot is on;
+  - there is no "affordable" card after buying a chest or node.
+- Evidence:
+  - tsc clean; vitest 60 files / 730 tests green (--maxWorkers=2), including the new tests/v08-first-session.test.tsx (18).
+  - Probe: with the staging rules alone, a room fight on only about 40% of seeds; after curation, 0/100 failures and about 4 variants (30 ms) on average.
+  - Playwright on a fresh game at 390×844 and 360×640: a 12-roll first raid showing all 4 chips with Roll visible; Home shows the Interim Supervisor afterwards.
+  - [Work log](worklogs/claude/20261223-claude-v08-firstsession-001.md).
+- Next: fold the first session into the simulator with the WP-01 retune; add the paper-finger atlas cell; WP-05 Collect all should include the interim.
+
+<!-- change: 20261223-claude-v08-int-fix-002 -->
+### 20261223-claude-v08-int-fix-002 — fix(v0.8): retired seven-step tour coach lines in handbook.json are ignored, not rejected
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- WP-04 replaced the seven-step coach with four chips (roll, fork, battle, report); the delivered handbook.json still carries the old coach ids, which the content gate reported as rejections. Retired ids are now skipped quietly.
+- Evidence: content gate + help + first-session tests 136/136; v08-int suite otherwise 889 passed. [Work log](worklogs/claude/20261223-claude-v08-int-fix-002.md).
+- Next: Version stamp; v0.7.1 art drop.
 <!-- change: 20261223-claude-build-stamp-001 -->
 ### 20261223-claude-build-stamp-001 — feat: version and build stamp in Settings; version 0.7.1
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
@@ -1650,6 +1753,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: Docs only. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-005.md).
 - Next: Wire the sound pack; batch 3.
 
+<!-- change: 20261223-claude-v08-sync-001 -->
+### 20261223-claude-v08-sync-001 — test(v0.8): event-art fallback uses an undelivered fx id
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- After syncing v08-int with the v0.7.1 release line (art drop, batch 2, doc 33 merges), vault_door_states now has processed art, so the fallback test points at an fx id with no strip.
+- Evidence: v08-int full suite: 976 passed + this file 15/15. [Work log](worklogs/claude/20261223-claude-v08-sync-001.md).
+- Next: Tiered rollout, board legibility, recruiting economy teams.
 <!-- change: 20261223-codex-paper-material-batch3-001 -->
 ### 20261223-codex-paper-material-batch3-001 — Paper Material Batch 3 career and Case Files source art
 - Date: 2026-12-23 UTC. Codex and three production agents. Queue item 3 and Doc 30 §6, `codex/paper-material-batch-3` from Claude’s `1925e60`.
@@ -1679,6 +1788,56 @@ Each commit must include at least one new change marker. Include date/time with 
 - New docs/34_EXPLOIT_AUDIT.md: 13 findings ranked by discoverability × impact, each with a repro, numbers and a minimal fix. Critical: Leave after one fight farms identical gear (A-05 residual); clock forward/back repeats the offline cap (A-08 residual, 17 M gold and 90 gems in 10 flips); Postal ghost walk pays 116 gems/h at no risk. Important: Auto-continue D1 shred farm (~50 gems/h AFK), uncapped gold/XP/memo careers (+360% gold), free turn-0 tavern re-rolls, buyout milestone gems (86–124 gems/h), crew rotation at Collect (×1.86), supervisor XP. No gameplay code changed.
 - Evidence: `EXPLOIT_PROBES=1 npx vitest run tests/exploit-probes --reporter=verbose` 15 passed (skipped by default); full suite 813 passed, 17 skipped (2 existing + 15 probes); tsc clean. [Work log](worklogs/claude/20261223-claude-exploit-audit-001.md).
 - Next: Tommy to approve fixes (doc 34 "Proposed fix order"); the supervisor-XP band fix is in progress elsewhere.
+
+<!-- change: 20261223-claude-v08-board-legibility-001 -->
+### 20261223-claude-v08-board-legibility-001 — feat(v0.8): legible raid board on phones (bigger chits, category rings and glyphs, long-press tooltip, Legend)
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch worktree-agent-a131f6d694fc77ec3 off v08-int `362e9b1`.
+- Tommy: board icons unreadable on a phone. Presentation only, no gameplay. Measured first at 390×844 / 360×640: every chit 46 px with a 30 px icon and 9.3 px badges; on 36–40-tile boards corner tiles sat 34–40 px apart, so chits overlapped. Now chits size from the layout (display-only spreading of ring tiles along their walls, engine positions and forks untouched): 64/60 px (icon 45/42) on dungeons 1–3, at least a 44 px tap box everywhere, no overlap on any engine layout. Each kind gets a category ring (danger red, hero-aid green, loot gold, perk blue, boss purple, corridor neutral) with a dark keyline and paper edge for ≥ 4.8:1 against every painted board, plus a bold 24-grid glyph tag. Badges 11.5 px. Long-press (450 ms), hover or keyboard focus opens a tooltip card (name, what it does, level, who is staffed); the lift's click is swallowed. A Legend button on the raid header opens a sheet of every kind. All colours are custom properties in one :root block of `src/v04/ui/v08-board.css` for the coming UI direction change.
+- Evidence: `npx tsc --noEmit` clean; `npx vitest run --maxWorkers=2` 994 passed, 2 skipped (new `tests/v08-board-legibility.test.tsx` 17/17); `npm run build` OK. Browser (Playwright, preview build): long-press shows the card and the lift opens no drawer, a short tap still opens Manage; desktop hover shows and hides; Legend lists 13 kinds; no console errors. Phone smoke (`tests/e2e`): the same pre-existing failures as baseline v08-int (Away scrim over HQ and an animated Open-for-raids button), confirmed on the baseline. [Work log](worklogs/claude/20261223-claude-v08-board-legibility-001.md).
+- Next: Legend on the Home plan if wanted; fix the v0.8 phone smoke blockers (Away scrim, unstable play button).
+
+<!-- change: 20261223-claude-v08-unlocks-001 -->
+### 20261223-claude-v08-unlocks-001 — feat(v0.8): tiered feature rollout (departments open as the company grows)
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch worktree-agent-a5b6a3c2025957aa1 off v08-int `362e9b1`.
+- Tommy asked to tier the rollout. Dungeon 1 now shows the core loop only: hire, staff, raid, auto-equip, supervisors. The rest opens in order. After D1: traps and Treasury. After D2 or at rank 3: Forge. After 10 raids: Daily Briefing. After D3: Temp Agency, Strategy Board and Contracts. After D4: room-level remodelling advice and Directors. Mergers open on the first trio of one type and rank. After D5: Buyout. After the first buyout: Divisions, Careers, Item Audits and Case Files. One ordered schedule lives in `engine/unlocks.ts`, which is pure and needs no new save field. Saves that already used a department keep it, and old saves open their current departments silently on first look. Locked departments are hidden behind one quiet "Opens after Dungeon N" chip per screen. A paper "New department opened" memo with "Show me" shows once per milestone. A department's explainer waits until its memo has been read. Settings has a "Show all features" switch. Presentation only: no gameplay numbers changed. Schedule, rationale and copy are in [docs/35](docs/35_FEATURE_ROLLOUT.md).
+- Evidence: `npx tsc --noEmit` clean. `npx vitest run --maxWorkers=2` passed 1013 and skipped 2 (72 files), including the new tests/v08-unlocks.test.tsx (36). Seven existing trigger or UI fixtures now opt into "Show all features". `npm run build` OK. Playwright at 390×844 showed a lean fresh Home, the D1 and D4 memos, "Show me" routing and no repeat after reload. The tests/e2e phone smoke has the same 10 passed and 30 failed as baseline v08-int; the failures are pre-existing (PLAY button not stable, Away sheet scrim). [Work log](worklogs/claude/20261223-claude-v08-unlocks-001.md).
+- Next: Tommy playtest; the open questions are in docs/35 (careers at D5?, the rank 1 Forge Upgrade sink).
+
+<!-- change: 20261223-claude-recruiting-econ-001 -->
+### 20261223-claude-recruiting-econ-001 — docs/sim: recruiting economy study (Mergers vs hire prices), doc 36
+- Date: 2026-12-23 UTC. Actor: Claude, economy study. Base `v08-int` 362e9b1. No gameplay or tuning change.
+- Measured:
+  - The hire price follows head count, and only Mergers lower it (−12.7% per Merger). A keep-crews player's next common hire is 4,348 gold at 8 h (71 on staff), or 311 with merging (32 on staff).
+  - A merge-focused player puts 24–42% of its first-3-h income into Merger fees; the fee, not recruit supply, gates rarity.
+- Proposed (needs Tommy, doc 36 §8): Merger fee base 250 → 150, plus Exit Interview: 25% per frontier win, one free tavern hire, hold 3.
+  - Paired over 12 seeds: first Epic −2.5 to −2.7 h for merging players; neutral for non-mergers; doc 26 targets hold.
+  - Rejected: rarity-only pricing, duplicate discounts, a referral per Merger, Job Fair, a head-count cap, bones-paid fees at 1:1.
+- Code: default-off `SimPolicy` hooks plus a `merge` gold sink in `simulate.ts`; `tools/sim/recruiting*.ts`, skipped unless `RECRUIT_STUDY=1`; `tests/sim-policy-hooks.test.ts`.
+- Evidence: `npx tsc --noEmit` exit 0; `npx vitest run --maxWorkers=2` 980 passed, 2 skipped; study runs 37 variants × 12 seeds × 20 h. [Doc 36](docs/36_RECRUITING_ECONOMY.md), [work log](worklogs/claude/20261223-claude-recruiting-econ-001.md).
+- Next: Tommy decides D1–D4. The lead looks at the Daily "merge" objective, which counts Forge item merges rather than monster Mergers.
+<!-- change: 20261223-claude-v08-exploit-fixes-001 -->
+### 20261223-claude-v08-exploit-fixes-001 — fix(v0.8): close the doc 34 exploits Tommy approved
+- Date: 2026-12-23 (America/Chicago). Actor: Claude, game-systems engineer for the lead developer. Task: doc 34 exploit fixes ("I approve all of those fixes that you can reasonably do. Please implement for v0.8"). Branch `worktree-agent-abbf6ec6b8ac4b88d` from v08-int `1371a39`.
+- **X-02:** hero gear is rolled per attempt (the raid seed). The party and its stats stay slot-seeded.
+- **X-08:** a clock rewind becomes `clockDebtMs`, which future accrual pays off first, so N flips pay one cap.
+- **X-01:** parcels pay only after a fight and never on a Leave.
+- **X-11:** replays file new cards only, so they add nothing to shredding. Replay pots are unchanged.
+- **X-06:** `CAREER_CAPS` adds gold +50%, XP +50%, memo +100%, bones 12 and heal 30, and each cap shows in the career text.
+- **X-03:** the tavern refreshes only after a real raid.
+- **X-07:** optional `milestones` high-water marks stop first-clear, champion and promotion gems re-paying after buyouts. The promotion fee now follows the best rank.
+- **X-04:** `withStaffBanking` banks supervised dungeons at their pre-change staffing whenever an action moves staff. It composes with the v0.7.2 supervisor-XP cap in `claimIncome`.
+- **X-09:** merged gear keeps a cost-matched level.
+- Deferred: X-12 (left as is), the A-06 residual (its trigger can't occur) and Hoard (no formula). The reasons are in doc 34 "Fixed in v0.8". Player copy was updated for parcels, the tavern, Case Files, career caps, Collect and merge.
+- Evidence:
+  - `npx tsc --noEmit` clean. `npx vitest run --maxWorkers=2`: 993 passed, 17 skipped (new tests/v08-exploit-fixes.test.ts 16/16, golden save corpus green).
+  - `EXPLOIT_PROBES=1` probes: 15/15, now asserting the fixes. `npm run build` OK. tools/sim tsc clean.
+  - Curve (mostly X-02), 10-seed medians at 8 h: D1 0.74→0.82 h, rank 3 3.19→3.39 h, 20th monster 2.16→2.19 h. Attrition probe D1 champion attempts 2.5→4.
+  - Phone smoke (local config with `executablePath` /opt/pw-browsers/chromium and reduced motion): 12/40, the same 12 that pass on v08-int `1371a39`. The other 28 fail identically on the base, because the v0.8 away sheet's scrim blocks the old tab tour, and without reduced motion the breathing Play button never settles.
+  - [Work log](worklogs/claude/20261223-claude-v08-exploit-fixes-001.md).
+- Next:
+  - Tommy: D1 champion attempts (on-ramp) and the deferred A-06/Hoard calls.
+  - Codex: update the e2e smoke for the v0.8 away sheet.
+  - Integration: when merging the v0.7.2 supervisor-XP cap, keep `claimIncome`'s `worked` parameter.
 <!-- change: 20261223-claude-v072-001 -->
 ### 20261223-claude-v072-001 — feat(v0.7.2): monster auto-merge, Staffing plan, landing-aware Auto-path, supervisor training cap, battle sprite box fix
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: v0.7.2 point release (Tommy's requests and playtest), branch claude/focused-ptolemy-0g8hln, base e646ba6. Version 0.7.2.
@@ -1689,6 +1848,124 @@ Each commit must include at least one new change marker. Include date/time with 
 - Battle sprite box (Tommy's 4× screenshot, Grumble): animated `filter` on the fighter wrapper caused it. The cast/crit `drop-shadow` and the hit/crit `brightness(3–4) saturate(0)` keyframes ran on `.v4-fighter-body`, which `will-change: transform` forced onto its own layer. Headless Chromium drew the cast glow as a soft lavender haze around the whole sprite box. On a GPU or WebKit path the brightness filter can light the layer's transparent rectangle. Headless Chromium and WebKit 26.6 never drew a hard cream box, so the exact phone frame is not reproduced. Fix: no filter is set or animated on any fighter wrapper, and `will-change` is gone. Glows and the knock-out tone ride as `--glow`/`--tone` in the sprite's own paper-outline chain. The hit flash is a white silhouette (the strip as a CSS mask) that fades by opacity, on strip art only. A CSS guard test keeps it that way.
 - Evidence: tsc clean; vitest 914 passed / 2 skipped (67 files; new tests/v072-staffing.test.ts 20, tests/v072-staffing-ui.test.tsx 10); npm run build OK; phone smoke (tests/e2e, alternate port) 40 passed; Playwright 390×844 Staffing plan, rebalance, fill, Auto-merge preview and confirm: zero page errors, new controls ≥ 44 px. Battle frames at 4× were checked before and after in Chromium, with forced flash and glow frames in Chromium and WebKit. [Work log](worklogs/claude/20261223-claude-v072-001.md).
 - Next: Tommy playtests on the phone and confirms the box is gone. Approve or adjust the training-cap margin (+2). Possible follow-up: let the balance simulator use `bestFork`/`staffAll` once baselines are re-cut.
+
+<!-- change: 20261223-claude-theme-case-study-001 -->
+### 20261223-claude-theme-case-study-001 — docs: theme case study (doc 37) — Scrapbook vs Paper Office vs Drafting Table, with mockups
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Same three screens (Home, Raid board, Incident Report) with the real game art, re-dressed in three paper framings plus the recommended blend; blind first-impression proxy (three fresh reviewers, one framing each); scorecard; recommendation: Scrapbook frame, blueprint raid board, office props as content. Target v0.9.
+- Evidence: Mockups rendered at 390×844 with zero load errors; blind check: all three framings read 'monster company, you are the boss', 4/5 each. [Work log](worklogs/claude/20261223-claude-theme-case-study-001.md).
+- Next: Tommy picks a framing; v0.9 token sheet and re-skin.
+
+<!-- change: 20261223-claude-theme-case-study-002 -->
+### 20261223-claude-theme-case-study-002 — docs: theme case study — infernal pass and infernal desk (the company is demons)
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy noted the game is about a company of demons. The first blind check could not separate the framings (same copy) and no reviewer said 'demons'. Added an infernal layer (singed paper, ember accents, horned wax seal, archdemon VP, demon staff) and a basalt-and-lava desk variant; second blind check with sharper questions now reads 'imps and horned demons... a fantasy underworld run as a corporation... you're a demon VP'.
+- Evidence: Mockups render with zero load errors; second blind check recorded in doc 37. [Work log](worklogs/claude/20261223-claude-theme-case-study-002.md).
+- Next: Tommy picks; v0.9 token sheet; art requests for singed paper, wax seals, infernal stationery.
+
+<!-- change: 20261223-claude-v072-live-001 -->
+### 20261223-claude-v072-live-001 — v0.7.2 verified live; phone smoke tests work under a sub-path
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V07.2 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages deployed gh-pages 3ffa1d0 (queued ~14 min); live bundle index-BxneyT0o.js confirmed.
+- Live phone smoke (tests/e2e against https://nullableninja.github.io/dungeon-architect/, pre-installed Chromium): first session and fresh-company tab tour at 390×844 and 360×640 passed, zero browser errors; the golden-save tours ran on the release build before publishing (40/40).
+- Fix: the smoke tests navigated to '/', which is the domain root under a GitHub Pages sub-path (404); they now use './'.
+- Evidence: [work log](worklogs/claude/20261223-claude-v072-live-001.md).
+
+<!-- change: 20261223-claude-theme-decision-001 -->
+### 20261223-claude-theme-decision-001 — docs: v0.9 theme decided — company scrapbook blend with the infernal layer and desk
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy chose the top-scoring option from doc 37: the Scrapbook frame (28/35) as the company's own scrapbook, blueprint raid board, office props as content, plus the infernal layer (singed paper, ember accents, horned wax seals, demons in the visible slots) on the basalt-and-lava desk. Queue gains a HOLD item for the v0.9 theme art.
+- Evidence: Docs only; ledger guard. [Work log](worklogs/claude/20261223-claude-theme-decision-001.md).
+- Next: v0.9: token sheet and re-skin after v0.8 ships.
+
+<!-- change: 20261223-claude-chatgpt-queue-007 -->
+### 20261223-claude-chatgpt-queue-007 — docs: queue — v0.9 theme art (item 9) GO
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy delegated v0.9 decisions; the theme art request (singed paper, horned wax seals, Infernal Board stationery, basalt desk texture; doc 37) is open so ChatGPT can deliver in parallel with the v0.9 re-skin.
+- Evidence: Docs only. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-007.md).
+- Next: ChatGPT delivers item 9; Claude processes and wires it.
+<!-- change: 20261223-claude-v08-smoke-001 -->
+### 20261223-claude-v08-smoke-001 — test(v0.8): phone smoke tests handle the away sheet, reduced motion and greyed memo options
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- v0.8 smoke failed 30/40 for harness reasons, not game bugs: the 'While you were away' sheet opens over saves with supervisors (now collected and closed by a shared dismissAway step, tolerating sheets that close themselves), the breathing Play button never settled for Playwright (the suite now runs with reducedMotion 'reduce', which the game honours with 1 ms animations), and the first-session script picked a memo's first option even when it is correctly disabled (now the first enabled one).
+- Evidence: tests/e2e on v08-int e1223cd + this change: 40/40 at 390×844 and 360×640 (fresh, first session, 18 golden saves). [Work log](worklogs/claude/20261223-claude-v08-smoke-001.md).
+- Next: v0.8 review and publish once Tommy approves.
+
+<!-- change: 20261223-claude-v08-wp01-001 -->
+### 20261223-claude-v08-wp01-001 — feat(v0.8): the board bites (Burn-out campfires, Winded, ambush, hero retune) and the early wall (WP-01, WP-15)
+- Date: 2026-12-23 (America/Chicago); actor: Claude (v0.8 WP-01 agent); task: v0.8 designer brief WP-01 and WP-15; branch claude/focused-ptolemy-0g8hln (base 4b522fb). Not pushed.
+- Rules (lead-dev ruling: design team B's Burn-out version of WP-01): vaults no longer heal (was 10%); a campfire heals 20% and revives one fallen hero at 25%, once per raid, then reads "Cold ashes. Nothing happens."; the party is Winded +1 after each minion-room fight it survives (one party-wide counter, max 3, −8% attack/magic/defence/resistance per stack), cleared after the next boss fight, named in the boss alarm line ("Winded ×2: −16% for the boss."); the crew acts first in round 1 of room fights (ambush). WP-15: the champion multiplier is 1.0 on dungeons 1–2 and losses there never steal an item (gold theft stays; HQ only).
+- Retune: `heroBase` 1.6 → 1.9 (×1.19, not the ×1.08 team B suggested: ×1.08 made random play 5–20% faster to every milestone); the dungeon 1 champion's on-ramp step 100% → 85% so the WP-15 2-attempt target holds after the retune.
+- UI hooks: "Winded ×N" chip on the party bar (`WindedIcon` through the art05 icon pipeline, CSS paper-chit fallback until the P1 atlas cell lands); burnt campfires draw as ashes (`v8-ash`); auto-path ignores ashes. Simulator: `forks: 'smart'` option and `smartFork` (landing-aware, team B scores).
+- Evidence (12 seeds pace-a..l, 20 h, random forks, medians, before → after): first win 0.06 → 0.06 h; dungeon 1 0.91 → 0.66 h; rank 3 3.15 → 3.10 h; dungeon 2 1.81 → 1.85 h; dungeon 5 7.92 → 7.77 h; dungeon 8 13.73 → 13.62 h; D1 champion attempts 5 → 2. Smart forks: dungeon 5 7.35 h, dungeon 8 12.56 h. Probe (in-suite, 12 seeds × 6 raids at 1 h/3 h): heal ÷ board damage 0.71 → 0.37; tile share 27% → 39%; HP at final boss 69% → 62%; smart-fork gap +9.7 → +10.4 points (unchanged within noise; 48-seed runs agree, and Winded 12–16% did not widen it). v05-economy bands unchanged and green. tests/v08-board-bites.test.ts 9/9; v05-raid and v07-talents theft tests moved to dungeon 3 (WP-15). tsc clean; full suite 60 files / 721 tests (--maxWorkers=2). [Work log](worklogs/claude/20261223-claude-v08-wp01-001.md).
+- Next: brief targets not met: HP at the final boss 35–50% and a ≥12-point fork gap (both need WP-03/WP-12 board content, not heal rules); art for the Winded emblem and the ash chit; threat read (WP-08) should include Winded.
+
+<!-- change: 20261222-claude-perf-audit-001 -->
+### 20261222-claude-perf-audit-001 — perf: mobile performance audit — baked papercraft outline, compositor-only Play glow, per-tab chunks, coalesced saves, fast autoEquip/postOf
+- Date: 2026-12-22/23 (America/Chicago); actor: Claude (performance sub-agent); task: V05-RAID-BOARD (DEC-038) v0.7 quality; worktree branch off claude/focused-ptolemy-0g8hln (base b41e869).
+- Measured the production build on a 390×844 DPR 3 phone profile with 4× CPU throttling (Fast 3G for loads), using a 40 h late-game save (120 monsters, 268 items, 51 dungeons). Findings, method and options are in docs/32_PERFORMANCE_AUDIT.md.
+- Fixes:
+  - `tools/bake-paper-outline.py`: a new post-process that bakes the white die-cut edge into 435 sprites (9 px per 256 px cell). It is idempotent via `tools/paper-baked.lock.json`; the runtime list `src/v04/art/paper-baked.json` drives `data-baked`. Baked sprites draw one down-right cast shadow, and the CSS stack stays as the fallback (`v06.css`).
+  - The Play-button glow animates brightness only; the clipped, invisible drop-shadow had kept Home repainting at 60 fps.
+  - Lazy Crew/Gear/Company/Hire chunks are prefetched after paint (`lazyScreens.ts`). The `art.tsx` glob no longer duplicates the v05 map, and there is no base64 asset inlining.
+  - `saveScheduler.ts` coalesces saves (flushed on hide, pagehide and unload).
+  - `postOf` uses an index; `autoEquip` precomputes its inputs, with byte-identical output.
+- Tried and reverted: `content-visibility` on the lists (Gear scroll 58→9 fps). Rejected: an SVG feMorphology outline (no raster gain, main thread +8%).
+- Evidence (paired before → after):
+  - Entry JS 285.2 → 209.6 KB gzip; FCP 3.29–3.37 → 2.78–2.89 s; LCP fresh 5.68–6.09 → 5.50–5.61 s.
+  - Home idle main thread 183–544 → 11–35 ms/s; raid raster per 30 s (all art baked) 2.9–3.5 → 1.6–1.7 s.
+  - Save writes 19–20 → 8–10 per minute; autoEquip 147–187 → 7–16 ms; Crew tab render 944 → 321 ms (switch long tasks 1.0–1.16 → 0.42 s).
+  - Heap is flat over a 10-minute auto session.
+  - tsc clean; vitest 55 files / 631 tests green (baseline 53 / 624; new tests/perf-save-scheduler.test.ts, tests/perf-lazy-screens.test.tsx); bake `--check` 435/435.
+  - [Work log](worklogs/claude/20261222-claude-perf-audit-001.md).
+- Next:
+  - Art director: confirm the edge width (the brief's ~2 px/256 would be sub-pixel on screen).
+  - Run the bake after processing D9 art.
+  - When BattleView/RaidView/CrewScreen are free: React.memo board tiles and rows; move projectiles and fx stepping to transforms; windowed Gear grid; `fetchpriority` on the board background.
+
+<!-- change: 20261223-claude-v08-int-bites-perf-001 -->
+### 20261223-claude-v08-int-bites-perf-001 — merge board bites WP-01/15 and the mobile performance audit into v0.8
+- Date: 2026-12-22 (America/Chicago); actor: Claude (integration subagent); task: V05-RAID-BOARD (DEC-038) v0.8, worktree-agent-a74ea801bef3afaa1 on v08-int 99a8bc2. Not pushed.
+- Merges c88831b (a143cba) and 3f40bed (626b3eb). Both sides kept: v0.8 events, legibility chits and tooltip, bestFork Auto-path (burnt-out campfires now harmless), exploit fixes, sim policy hooks, build stamp, the v0.7.2 flash fix and the art wiring. The perf post index was renamed `postIndexOf`. The 48 new v0.7 monster sprites were baked (483/483). The e2e `readCompany` flushes coalesced saves. Board-bites probe guards were rebaselined to this base (tile share 0.33, smart-fork gap 6); no tuning changed.
+- Evidence: tsc clean; vitest 79 files / 1,095 tests; build OK; phone smoke 40/40 after each merge. D1 champion median attempts 4 → 1. 8 h medians (10 seeds): D1 0.78 → 0.59 h, D3 2.98 → 3.29 h, rank 3 3.14 → 3.13 h. [Work log](worklogs/claude/20261223-claude-v08-int-bites-perf-001.md).
+- Next: Tommy reviews the D1 champion at 1 attempt and the smart-fork gap (+15 → +7 points on this base); v0.8 review and publish.
+
+<!-- change: 20261223-claude-v08-review-fixes-001 -->
+### 20261223-claude-v08-review-fixes-001 — fix: v0.8 pre-publish review findings I-1, I-2 and M-1 to M-6
+- Date: 2026-12-22 (America/Chicago); actor: Claude (fix-pass subagent); task: V05-RAID-BOARD (DEC-038) v0.8, worktree-agent-aaf6e9149ba3e2dd5 on v08-int cbc1e8a. Not pushed.
+- Fixes, each with a regression test written to fail first (`tests/v08-review-fixes.test.tsx`):
+  - I-1: Auto-continue, Relocate team and Get Stronger no longer call temps, buy Strategy Board nodes or offer mergers before those departments open, so using them can't grandfather a department open. The Relocate copy mentions temps only once the agency is open. `BUYOUT` moved to `data07` to break an import cycle (re-exported, so imports are unchanged).
+  - I-2: wallet chips have a 44 px hit area, and the pill and the 90 px header are unchanged.
+  - M-1: a rewind owes back only the hours that were paid. The optional `clockForfeitMs` records the stretch the cap cut off (120 h fast, 12 h cap: debt 120 → 12 h).
+  - M-2: no reliable past-rank signal exists, so the one-time over-payment is accepted in doc 34.
+  - M-3: Now goal "Make your supervisor permanent (free)".
+  - M-4: room names in Get Stronger.
+  - M-5: a failed tab chunk is retried once, then shows "Tap to retry" instead of crashing.
+  - M-6: switching "Show all features" off queues no memos.
+- Evidence: tsc clean; vitest 80 files / 1,108 tests (17 skipped); exploit probes 15/15; build OK; phone smoke 40/40. [Work log](worklogs/claude/20261223-claude-v08-review-fixes-001.md).
+- Next: Tommy may want `milestones.rank` seeded from loose lower bounds (M-2); the 36 px Help and Settings header buttons; v0.8 publish.
+
+<!-- change: 20261223-claude-v09-decisions-001 -->
+### 20261223-claude-v09-decisions-001 — docs: v0.9 decisions (doc 38) — Remodel, Red Tape, cuts, unlock timings, theft and Hoard rules
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy delegated the open calls. Decided: ship WP-12 Remodel (D4 unlock) and WP-02 Red Tape (±1 nudges); cuts C-1, C-3, C-4; C-2 deferred (save migration risk); careers at D5; Forge after D1; keep the ~35 min Dungeon 1 (target 30–45); Leave loses carried loot; Hoard cap 2 h of frontier raid income; no temp-to-perm; ~4 h Epic accepted.
+- Evidence: Docs only. [Work log](worklogs/claude/20261223-claude-v09-decisions-001.md).
+- Next: v0.9 teams build these on v08-int.
+<!-- change: 20261223-claude-v08-recruiting-001 -->
+### 20261223-claude-v08-recruiting-001 — feat(v0.8): Merger fee base 150 and Exit Interview vouchers (doc 36 D1, D2)
+- Date: 2026-12-23 (America/Chicago); actor: Claude (v0.8 recruiting agent); task: docs/36 D1 + D2, approved by Tommy 2026-12-23 ("Approve the fee cut and Exit Interview"); worktree-agent-ad9b848bc47820a0a on v08-int cbc1e8a. Not pushed. D3 and D4 not approved, not built.
+- D1: `PROMOTE.feeBase` 250 → 150 (150 / 450 / 1,350 × 1.42^(rank − 1)); every shown fee reads `promoteFee`.
+- D2: a raid won at a dungeon not cleared before it (the clearing win counts; active-division frontier too) rolls 25% on the raid's own seed for an Exit Interview voucher, held up to 3 (`exitVouchers?`, repaired 0–3). Replays, losses and Leaves never roll. `hire(c, i, { voucher: true })` makes one tavern hire free; the recruit counts toward head count and goes to the best open desk. Raid statement: "Exit Interview: one of the heroes wants a job. Voucher for a free hire (n/3)"; Hire tab: voucher count and "Hire free (voucher)" under each paid button (44 px). Earnable from the first raid.
+- Simulator: the default player spends vouchers (desk wanted or 3 held). The study harness reads the engine's vouchers; doc 36 variants run on pre-v0.8 rules and match the base seed for seed; `v08/*` variants run the shipped rules.
+- Evidence: tsc clean; vitest 80 files / 1,109 tests (tests/v08-recruiting.test.ts 14 new; no guard changed); build OK; phone smoke 40/40. Study, 12 seeds × 20 h, default player before → after: first Rare 17.07 → 15.85 h (12/12 sooner), first Epic in 1 → 6 of 12 seeds, dungeon 5 7.81 → 7.89 h (−0.22 h paired), 33 free recruits. Balanced merger first Epic 11.39 → 8.19 h; merge-focused 6.53 → 4.26 h. [Doc 36 note](docs/36_RECRUITING_ECONOMY.md), [work log](worklogs/claude/20261223-claude-v08-recruiting-001.md).
+- Next: Tommy: earnable from the first raid (brief) instead of doc 36's "from dungeon 2", and vouchers re-earnable after a buyout. Copy pass and handbook page (ChatGPT). Default player's fastest dungeon 5 is 6.94 h (median 7.89 h).
+
+<!-- change: 20261223-claude-v080-001 -->
+### 20261223-claude-v080-001 — chore: version 0.8.0
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- v0.8 release candidate: away goals and the While-you-were-away sheet, reward reveal, threat, QoL, paper restyle, board events, first session, exploit fixes (doc 34), tiered rollout (doc 35), board legibility, board bites WP-01/15, performance pass, review fixes, recruiting D1/D2 (fee base 150, Exit Interview), and the v0.7.2 features. Lead decisions accepted on the recruiting follow-ups: vouchers from the first raid, re-earnable after a buyout, the 6.9 h fastest D5 seed (median 7.9 h).
+- Evidence: Full suite green on the merged tree. [Work log](worklogs/claude/20261223-claude-v080-001.md).
+- Next: Merge into the release branch; clean build; publish.
 
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
@@ -1724,3 +2001,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source 69f6a7b91b218f3d8604999788ac263f55814112 (tree 81829df3fd603df6f9d76eb6a919bd98fa0d3582) from a clean detached worktree: npm ci, build, all art-source validators PASS, 914 tests passed (17 skipped), phone smoke tests 40/40 (390×844 and 360×640, fresh + 18 golden saves). Previous deployment 9bcaf4d.
 - Evidence: [work log](worklogs/claude/20261223-claude-v072-publish-001.md); live verification follows.
 - Next: verify live; Tommy to confirm the battle box is gone on his phone.
+
+<!-- change: 20261223-claude-v080-publish-001 -->
+### 20261223-claude-v080-publish-001 — Publish v0.8.0 to GitHub Pages
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V08 release, branch gh-pages (Tommy: "Approve the fee cut and Exit Interview, then ship v0.8").
+- Static build of source b8c772d7bd0a6685f27a776309a46f36614fdc7d (tree f4b3a8aa513a3483b647a085b909b8907e0bb86e) from a clean detached worktree: npm ci, build, all art-source validators PASS, tests/test_art_processor.py OK, 1,122 tests passed (17 skipped), phone smoke 40/40 (390×844 and 360×640, fresh, first session, 18 golden saves). Previous deployment 3ffa1d0.
+- Evidence: [work log](worklogs/claude/20261223-claude-v080-publish-001.md); live verification follows.

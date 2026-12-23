@@ -1,12 +1,12 @@
 {
-  "version": "0.7.2",
-  "milestone": "v0.7.2: monster Auto-merge, Staffing plan (fill every empty desk, rebalance to the frontier), landing-aware Auto-path, supervisor training capped to each dungeon's level band, battle flash box fix; Paper Material batches 2-3 art (career badges, Renewal stars, career effects)",
+  "version": "0.8.0",
+  "milestone": "v0.8: While-you-were-away sheet and goals, reward reveal, threat and Get Stronger advice, QoL (relocate team, auto-continue staffing), paper restyle, animated board events, first-session flow, tiered feature rollout, board legibility (rings, glyphs, long-press cards, legend), board bites (Burn-out campfires, Winded, ambush), performance pass, exploit fixes (doc 34), merger fee base 150 and Exit Interview vouchers (doc 36), plus the v0.7.2 features",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "69f6a7b91b218f3d8604999788ac263f55814112",
-  "sourceTree": "81829df3fd603df6f9d76eb6a919bd98fa0d3582",
-  "automatedTests": { "passed": 914, "total": 914, "skipped": 17, "phoneSmoke": "40/40" },
+  "sourceCommit": "b8c772d7bd0a6685f27a776309a46f36614fdc7d",
+  "sourceTree": "f4b3a8aa513a3483b647a085b909b8907e0bb86e",
+  "automatedTests": { "passed": 1122, "total": 1122, "skipped": 17, "phoneSmoke": "40/40" },
   "contentSource": "ChatGPT/Codex PRs #7–#35",
   "productionRelease": false,
-  "previousDeployment": "9bcaf4d"
+  "previousDeployment": "3ffa1d0"
 }
