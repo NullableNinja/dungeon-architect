@@ -5,9 +5,10 @@ import { CONTRACT, MYTHIC_CONTRACT } from '../engine/data07';
 import { abbreviate } from '../engine/format';
 import {
   LEGENDARY_IDS, contractGuaranteesNew, contractPity, hireContract, mythicContract, mythicGuaranteesNew, mythicPity, promoteDonors,
-  promoteMonster, promotePreview, promotionTarget,
+  promotePreview, promotionTarget,
 } from '../engine/roster';
 import { monsterRarity } from '../engine/recruit';
+import { promoteAndPlace } from '../engine/staffing';
 import { monsterStats } from '../engine/stats';
 import type { MonsterInstance, MonsterRarity } from '../engine/types';
 import { MonsterSprite } from './art05';
@@ -82,7 +83,7 @@ export function PromotePanel({ company, monster, act, initialPick }: { company: 
       <small>HP {abbreviate(before.hp)} → {abbreviate(after.hp)} · ATK {abbreviate(before.atk)} → {abbreviate(after.atk)} · MAG {abbreviate(before.mag)} → {abbreviate(after.mag)} · DEF {abbreviate(before.def)} → {abbreviate(after.def)}</small>
     </div>}
     {problem && live.length === 2 && <p className="v4-muted">{problem}</p>}
-    <button type="button" className="v4-primary" disabled={!preview || company.gold < preview.fee} onClick={() => { act(c => promoteMonster(c, monster.uid, live, { includePinned }), 'rankup'); setPick([]); }}>
+    <button type="button" className="v4-primary" disabled={!preview || company.gold < preview.fee} onClick={() => { act(c => promoteAndPlace(c, monster.uid, live, { includePinned }), 'rankup'); setPick([]); }}>
       Promote · {preview ? abbreviate(preview.fee) : '—'} gold
     </button>
   </section>;

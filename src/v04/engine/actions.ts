@@ -5,7 +5,7 @@ import { GEMS, reviewRaids } from './data05';
 import { gearDef } from './content';
 import { attributeCost, canPromote, gearLevelCost, hireCost, rankCap, soulCost } from './economy';
 import { hireCostFor, rollTavernType } from './roster';
-import { autoStation } from './dungeon';
+import { stationBest } from './staffing';
 import { bonesLevelCost, rescaleAffix, rollAffix } from './forge';
 import type { CompanyState } from './company';
 import { bump } from './lifetime';
@@ -83,7 +83,7 @@ export function hire(c: CompanyState, index: number): CompanyState {
   const candidates = c.tavern.candidates.map((id, i) => (i === index ? rollTavernType(c.rank, replacement) : id));
   const offers = tavernOffers(c).map((o, i) => (i === index ? rollIdentity(candidates[i]!, `${c.seed}:hire:${c.nextUid}`) : o));
   const rarities = tavernRarities(c).map((r, i) => (i === index ? recruitRarity(candidates[i]!, c.rank, `${c.seed}:hire:${c.nextUid}`) : r));
-  return autoStation({ ...paid, monsters, nextUid: c.nextUid + 1, tavern: { ...c.tavern, candidates, offers, rarities } }, uid);
+  return stationBest({ ...paid, monsters, nextUid: c.nextUid + 1, tavern: { ...c.tavern, candidates, offers, rarities } }, uid);
 }
 export const xpToNext = (level: number) => Math.round(20 * 1.15 ** (level - 1));
 export function addXp(c: CompanyState, uids: string[], xp: number): CompanyState {
