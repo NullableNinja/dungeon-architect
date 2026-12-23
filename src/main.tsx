@@ -2,12 +2,15 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { V04App } from './v04/ui/V04App';
 import { ErrorBoundary } from './v04/ui/ErrorBoundary';
+import { RewardHost } from './v04/ui/reward/RewardReveal'; // v0.8 WP-06
 import './v04/ui/v04.css';
 import './v04/ui/v05.css';
 import '@fontsource/anton/latin-400.css';
 import './v04/ui/v06.css';
+// v0.8 Paper Material (art direction §2, §4): loaded last so it restyles every earlier sheet in place.
+import './v04/ui/paper.css';
 
 /** v0.4 Monster Crew (DEC-037). The v0.3 app in ./App stays in the repo for its tests but no longer ships. */
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing application root');
-createRoot(root).render(<StrictMode><ErrorBoundary><V04App /></ErrorBoundary></StrictMode>);
+createRoot(root).render(<StrictMode><ErrorBoundary><V04App /><RewardHost /></ErrorBoundary></StrictMode>);

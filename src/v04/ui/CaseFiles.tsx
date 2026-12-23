@@ -9,6 +9,8 @@ import { CharacterSprite } from './art05';
 import { albumPageTitle } from '../engine/text07';
 import { Drawer } from './paper';
 import type { Act } from './act';
+import { withReward } from './reward/store'; // v0.8 WP-06
+import { claimMoment } from './reward/moments'; // v0.8 WP-06
 import './v07.css';
 
 // v0.7 art plumbing: page names come from caseFiles.json, else the class names and 'Special Cases'.
@@ -41,12 +43,12 @@ export function CaseFilesBinder({ company, act, initialPage }: { company: Compan
       <div className="v7-page-row">
         <span>{progress.owned}/{progress.total} filed · complete the page for {reward}</span>
         {progress.claimed ? <span className="v7-badge quiet">Claimed</span>
-          : <button type="button" className="v7-btn" disabled={!progress.complete} onClick={() => act(c => claimPageReward(c, page), 'coin')}>Claim</button>}
+          : <button type="button" className="v7-btn" disabled={!progress.complete} onClick={() => act(withReward(c => claimPageReward(c, page), (b, a) => claimMoment(b, a, { key: `page:${b.seed}:${page}`, title: `${pageName(page)} page complete`, stamp: 'CASE CLOSED' })), 'coin')}>Claim</button>}{/* v0.8 WP-06 */}
       </div>
     </section>
     {special ? <SpecialGrid company={company} /> : <ClassGrid company={company} page={page as ClassId} />}
     <div className="v7-shred">
-      <span className="v7-dim">{dupes} duplicate cop{dupes === 1 ? 'y' : 'ies'} · every {SHRED_COPIES} shred into 1 <Gem /></span>
+      <span className="v7-dim">{dupes} duplicate cop{dupes === 1 ? 'y' : 'ies'} · every {SHRED_COPIES} shred into 1 <Gem /> · replays file new cards only</span>
       <button type="button" className="v7-btn ghost" disabled={gems < 1} onClick={() => act(shredDuplicates, 'coin')}>Shred duplicates{gems > 0 ? <> +{gems} <Gem /></> : null}</button>
     </div>
   </div>;

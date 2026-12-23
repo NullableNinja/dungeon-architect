@@ -16,12 +16,12 @@ export interface EquipChange { uid: string; slot: Slot; from?: string; to: strin
 export function itemScore(c: CompanyState, monster: MonsterInstance, itemUid: string, goldMatters: boolean): number {
   const item = c.inventory.find(i => i.uid === itemUid);
   if (!item) return 0;
-  // Scale by the monster's BARE stats (no gear), so the score never depends on what it already wears (review C1).
-  return scoreWith(monster, monsterStats(c, { ...monster, gear: {} }), item, goldMatters);
+  return scoreFor(itemStats(item), monster, bareStats(c, monster), goldMatters);
 }
-/** itemScore with the monster's bare stats already worked out (auto-equip scores every item for every monster). */
-function scoreWith(monster: MonsterInstance, base: ReturnType<typeof monsterStats>, item: CompanyState['inventory'][number], goldMatters: boolean): number {
-  const s = itemStats(item);
+// Scale by the monster's BARE stats (no gear), so the score never depends on what it already wears (review C1).
+const bareStats = (c: CompanyState, monster: MonsterInstance) => monsterStats(c, { ...monster, gear: {} });
+/** The itemScore formula on precomputed item and bare-monster stats (shared, so both paths give identical numbers). */
+function scoreFor(s: ReturnType<typeof itemStats>, monster: MonsterInstance, base: ReturnType<typeof monsterStats>, goldMatters: boolean): number {
   const magic = MONSTERS[monster.type].attack === 'magic';
   const main = Math.max(1, magic ? base.mag : base.atk);
   const points = (s.crit ?? 0) + (s.critdmg ?? 0) + (s.dodge ?? 0);
@@ -41,8 +41,10 @@ function priority(c: CompanyState): { uid: string; frontier: boolean }[] {
       if (!seen.has(uid)) { seen.add(uid); out.push({ uid, frontier: d === frontier }); }
     }
   }
-  const power = new Map(c.monsters.map(m => { const s = monsterStats(c, m); return [m.uid, s.hp / 4 + s.atk + s.mag + s.def + s.res]; }));
-  for (const m of [...c.monsters].sort((a, b) => power.get(b.uid)! - power.get(a.uid)!)) if (!seen.has(m.uid)) out.push({ uid: m.uid, frontier: false });
+  // Perf audit: each monster's power once (it is pure), not twice per comparison.
+  const powers = new Map<MonsterInstance, number>();
+  const power = (m: MonsterInstance) => { let p = powers.get(m); if (p === undefined) { const s = monsterStats(c, m); p = s.hp / 4 + s.atk + s.mag + s.def + s.res; powers.set(m, p); } return p; };
+  for (const m of [...c.monsters].sort((a, b) => power(b) - power(a))) if (!seen.has(m.uid)) out.push({ uid: m.uid, frontier: false });
   return out;
 }
 
@@ -52,26 +54,33 @@ export function autoEquip(c: CompanyState): { company: CompanyState; changes: Eq
   const reserved = new Set(c.monsters.filter(m => pinned.has(m.uid)).flatMap(m => Object.values(m.gear)).filter((x): x is string => !!x));
   const taken = new Set<string>();
   const gear = new Map<string, Partial<Record<Slot, string>>>();
-  // Same scores as itemScore, computed once per monster (bare stats) and per item (lookup) instead of per pair.
-  const items = new Map(c.inventory.map(i => [i.uid, i]));
-  const slotOf = new Map(c.inventory.map(i => [i.uid, gearDef(i.defId).slot]));
+  // Performance audit (docs/32): item stats, slots and each monster's bare stats are computed once per call, not once
+  // per (monster, slot, item) pair. Same formula (scoreFor), same scan order, so the result is identical; late game
+  // (120 monsters, 268 items) went from ~100 ms to a few ms.
+  const byUid = new Map(c.inventory.map(i => [i.uid, i]));
+  const itemInfo = c.inventory.map(i => ({ uid: i.uid, slot: gearDef(i.defId).slot, stats: itemStats(i) }));
+  const statsOf = new Map<string, ReturnType<typeof itemStats>>();
+  for (const i of itemInfo) if (!statsOf.has(i.uid)) statsOf.set(i.uid, i.stats);
+  const bySlot = new Map<Slot, typeof itemInfo>();
+  for (const i of itemInfo) { const list = bySlot.get(i.slot); if (list) list.push(i); else bySlot.set(i.slot, [i]); }
+  const monsterByUid = new Map<string, MonsterInstance>();
+  for (const m of c.monsters) if (!monsterByUid.has(m.uid)) monsterByUid.set(m.uid, m);
   for (const { uid, frontier } of priority(c)) {
-    const monster = c.monsters.find(m => m.uid === uid);
+    const monster = monsterByUid.get(uid);
     if (!monster || pinned.has(uid)) continue;
-    const bare = monsterStats(c, { ...monster, gear: {} });
+    const base = bareStats(c, monster);
     const loadout: Partial<Record<Slot, string>> = {};
     for (const slot of SLOTS) {
       let best: string | undefined, bestScore = 0;
-      for (const item of c.inventory) {
-        if (taken.has(item.uid) || reserved.has(item.uid) || slotOf.get(item.uid) !== slot) continue;
-        const score = scoreWith(monster, bare, item, frontier);
+      for (const item of bySlot.get(slot) ?? []) {
+        if (taken.has(item.uid) || reserved.has(item.uid)) continue;
+        const score = scoreFor(item.stats, monster, base, frontier);
         if (score > bestScore) { best = item.uid; bestScore = score; }
       }
       // Keep the current item unless the best is clearly better (stops near-ties swapping back and forth).
       const current = monster.gear[slot];
-      const held = current ? items.get(current) : undefined;
-      if (current && held && best !== current && !taken.has(current) && !reserved.has(current)
-          && bestScore <= scoreWith(monster, bare, held, frontier) * 1.02) best = current;
+      if (current && best !== current && !taken.has(current) && !reserved.has(current) && byUid.has(current)
+          && bestScore <= scoreFor(statsOf.get(current)!, monster, base, frontier) * 1.02) best = current;
       if (best) { loadout[slot] = best; taken.add(best); }
     }
     gear.set(uid, loadout);

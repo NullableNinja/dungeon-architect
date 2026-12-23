@@ -25,10 +25,12 @@ const SCREENS: HelpScreen[] = ['home', 'crew', 'gear', 'hire', 'company'];
 /** A company past the guided raid with nothing seen but the orientation. */
 const veteran = (patch: Partial<CompanyState> = {}): CompanyState => {
   const c = newCompany('v07-help');
-  return { ...c, counters: { ...c.counters, raids: 5 }, seen: ['orientation'], ...patch };
+  // v0.8 WP-04: forks and cards now queue on Home too; this fixture has read them.
+  // v0.8 rollout: these tests check each trigger with every department open (tests/v08-unlocks covers the gating).
+  return { ...c, counters: { ...c.counters, raids: 5 }, seen: ['orientation', 'forks', 'cards'], prefs: { autoEquip: true, showAllFeatures: true }, ...patch };
 };
 /** A brand-new company: the coach tour is running. */
-const rookie = (patch: Partial<CompanyState> = {}): CompanyState => ({ ...newCompany('v07-help'), seen: [], ...patch });
+const rookie = (patch: Partial<CompanyState> = {}): CompanyState => ({ ...newCompany('v07-help'), seen: [], prefs: { autoEquip: true, showAllFeatures: true }, ...patch });
 const clone = (m: MonsterInstance, uid: string, patch: Partial<MonsterInstance> = {}): MonsterInstance => ({ ...m, uid, ...patch });
 const withCleared = (c: CompanyState, deepest: number): CompanyState =>
   ({ ...c, dungeons: Array.from({ length: deepest }, (_, i) => ({ ...c.dungeons[0]!, n: i + 1, cleared: true })) });
@@ -63,13 +65,13 @@ describe('v0.7 handbook copy', () => {
       expect(PLACEHOLDER.explainers[id].body.length, id).toBeLessThanOrEqual(LIMITS.explainerBody);
     }
     for (const id of EXPLAINER_IDS) expect(PAGE_IDS, id).toContain(EXPLAINER_PAGE[id]);
-    expect([...V07_GLOSSARY_TERMS].sort()).toEqual(['Briefing streak', 'Career grade', 'Contract', 'Director', 'Mastery', 'Pity', 'Promotion (monster)', 'Renewal star', 'Shares', 'Talent', 'Tenure']);
+    expect([...V07_GLOSSARY_TERMS].sort()).toEqual(['Briefing streak', 'Contract', 'Director', 'Mastery', 'Merger', 'Pity', 'Renewal star', 'Shares', 'Talent', 'Tenure', 'Title']); // v0.8 WP-14 renames
     for (const term of V07_GLOSSARY_TERMS) {
       expect(GLOSSARY_TERMS).toContain(term);
       expect(GLOSSARY[term]?.trim(), term).toBeTruthy();
       expect(PLACEHOLDER.glossary[term].length, term).toBeLessThanOrEqual(LIMITS.glossary);
     }
-    expect(glossaryLine('promotion (monster)')).toBe(GLOSSARY['Promotion (monster)']);
+    expect(glossaryLine('promotion (monster)')).toBe(GLOSSARY.Merger); // v0.8 WP-14: the old word still finds the renamed term
     expect(glossaryLine('briefing streak')).toBe(GLOSSARY['Briefing streak']);
   });
   it('the numbers in the copy are the engine’s', () => {

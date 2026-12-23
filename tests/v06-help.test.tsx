@@ -9,7 +9,8 @@ import { Coach } from '../src/v04/ui/help/Coach';
 
 const noop = () => {};
 const withSeen = (c: CompanyState, seen: string[]) => ({ ...c, seen }) as CompanyState;
-const fresh = () => withSeen(newCompany('help-seed'), []);
+// v0.8 rollout: every department open, so the triggers are tested on their own (tests/v08-unlocks covers the gating).
+const fresh = () => withSeen({ ...newCompany('help-seed'), prefs: { autoEquip: true, showAllFeatures: true } }, []);
 const inRaid = () => startRaid(fresh(), 1);
 
 describe('handbook copy', () => {
@@ -62,7 +63,7 @@ describe('handbook.json merge', () => {
     expect(merged.pages.find(p => p.id === 'forks')).toEqual({ id: 'forks', title: 'Corridor Policy', body: 'Choose the corridor.', example: 'Left, into the spikes.' });
     expect(merged.pages.find(p => p.id === 'raids')).toEqual(PLACEHOLDER.pages.find(p => p.id === 'raids'));
     expect(merged.coach.roll).toBe('Roll the die, please.');
-    expect(merged.coach.intro).toBe(PLACEHOLDER.coach.intro);
+    expect(merged.coach.fork).toBe(PLACEHOLDER.coach.fork); // v0.8 WP-04: 4 chips
     expect(merged.explainers.cards.title).toBe('Training Day');
     expect(merged.glossary.Overtime).toBe('Hits harder after action 60.');
     expect(merged.glossary.Shatter).toBe(PLACEHOLDER.glossary.Shatter);
@@ -70,12 +71,12 @@ describe('handbook.json merge', () => {
   it('rejects unknown ids, duplicates and over-long text per entry, keeping placeholders', () => {
     const merged = mergeHandbook({
       pages: [{ id: 'synergy', title: 'x', body: 'y', example: 'z' }, { id: 'raids', title: 'x'.repeat(40), body: 'y', example: 'z' }],
-      coach: [{ id: 'intro', line: 'One.' }, { id: 'intro', line: 'Two.' }],
+      coach: [{ id: 'roll', line: 'One.' }, { id: 'roll', line: 'Two.' }],
       glossary: { Synergy: 'No.' },
     });
     expect(merged.problems.length).toBe(4);
     expect(merged.pages.find(p => p.id === 'raids')).toEqual(PLACEHOLDER.pages.find(p => p.id === 'raids'));
-    expect(merged.coach.intro).toBe('One.');
+    expect(merged.coach.roll).toBe('One.');
     expect(mergeHandbook(null).problems).toEqual(['handbook.json must be an object']);
     expect(mergeHandbook(undefined).problems).toEqual([]);
   });
@@ -122,34 +123,34 @@ describe('Explainer', () => {
 });
 
 describe('Coach', () => {
-  it('renders the intro line for a new company in a raid at turn 0', () => {
+  // v0.8 WP-04: four one-line chips (roll, fork, battle, report) that advance on the action.
+  it('renders the roll chip for a new company in a raid at turn 0', () => {
     const c = inRaid();
     expect(c.raid?.turn).toBe(0);
     const html = renderToStaticMarkup(<Coach company={c} act={noop} />);
     expect(html).toContain('role="status"');
-    expect(html).toContain('data-step="intro"');
-    expect(html).toContain('Executive assistant');
-    expect(html).toContain('Skip tour');
+    expect(html).toContain('data-step="roll"');
+    expect(html).toContain('1/4');
+    expect(html).toContain('Skip');
     expect(html).not.toContain('v6-drawer-scrim');
   });
   it('renders nothing when orientation is seen', () => {
     expect(renderToStaticMarkup(<Coach company={markSeen(inRaid(), 'orientation')} act={noop} />)).toBe('');
   });
-  it('steps through intro, stations and roll at turn 0, then the fork, and nothing for veterans unless forced', () => {
-    let c = inRaid();
-    expect(coachStep(c)).toBe('intro');
-    c = markSeen(c, 'coach:intro');
-    expect(coachStep(c)).toBe('stations');
-    c = markSeen(c, 'coach:stations');
+  it('shows roll, fork and battle at their moments, and nothing for veterans unless forced', () => {
+    const c = inRaid();
     expect(coachStep(c)).toBe('roll');
+    expect(coachStep(markSeen(c, 'coach:roll'))).toBeNull();
     const fork = { ...c, raid: { ...c.raid!, stage: 'fork' as const } };
     expect(coachStep(fork)).toBe('fork');
     const battle = { ...c, raid: { ...c.raid!, stage: 'battle' as const } };
-    expect(coachStep(battle)).toBeNull();
+    expect(coachStep(battle)).toBe('battle');
+    const pick = { ...c, raid: { ...c.raid!, stage: 'pick' as const } };
+    expect(coachStep(pick)).toBeNull();
     const veteran = { ...c, counters: { ...c.counters, raids: 4 } };
     expect(coachStep(veteran)).toBeNull();
     expect(coachStep(veteran, true)).toBe('roll');
-    expect(coachStep(requestOrientation(veteran))).toBe('intro');
+    expect(coachStep(requestOrientation(veteran))).toBe('roll');
   });
 });
 

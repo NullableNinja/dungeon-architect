@@ -20,12 +20,17 @@ import { HelpButton } from './help/Help';
 import type { Act } from './act';
 import { autoEquip } from '../engine/equip';
 import { CareerPanel, GradeBadge } from './CareerPanel';
+import { isUnlocked } from '../engine/unlocks'; // v0.8 rollout
+import { LockedChip } from './Unlocks';
 import { PromotePanel, RarityBadge, rarityFrameClass } from './RosterUi';
 import { monsterRarity } from '../engine/recruit';
+import { roomName } from '../engine/content07'; // v0.8 WP-10
 import { AutoMergeButton, StaffingPlan } from './StaffingPlan';
 
 const PERCENT = new Set(['crit', 'critdmg', 'dodge', 'goldfind']);
 const fmtStat = (key: string, v: number) => (PERCENT.has(key) ? `${Math.round(v * 10) / 10}%` : abbreviate(Math.round(v)));
+// v0.8 WP-14: a monster's crit damage is a bonus on top of the base 150%, so its file shows the real total ("CRIT DMG 151%", not "C.DMG 1%").
+const fmtTotal = (key: string, v: number) => (key === 'critdmg' ? `${Math.round((150 + v) * 10) / 10}%` : fmtStat(key, v));
 /** Gear stat line including the affix (review M8). */
 export const itemLine = (item: ItemInstance) => (Object.entries(itemStats(item)) as [SubId, number][]).map(([k, v]) => `${STAT_SHORT[k]} +${fmtStat(k, v)}`).join(' · ');
 
@@ -34,7 +39,7 @@ function where(company: CompanyState, uid: string): string {
   const at = postOf(company, uid);
   if (!at) return 'Break room';
   const d = dungeonOf(company, at.n);
-  const place = at.post.kind === 'boss' ? { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart' }[at.post.gate] : `Minion room ${at.post.tile}`;
+  const place = at.post.kind === 'boss' ? { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart' }[at.post.gate] : roomName(d, at.post.tile); // v0.8 WP-10
   return `${dungeonName(d.n, themeText(d.theme).name)} · ${place}`;
 }
 const personalityName = (id?: string) => CONTENT.adventurers.personalities.find(p => p.id === id)?.name ?? '';
@@ -84,12 +89,14 @@ function PersonnelFile({ company, act, monster, onNotice }: { company: CompanySt
     <p className="v4-muted">{monsterText(monster.type).description}</p>
 
     <h4 className="v6-label">Performance review</h4>
-    <dl className="v61-stats">{statKeys.map(k => <div key={k}><dt title={STAT_NAMES[k]}>{STAT_SHORT[k]}</dt><dd>{fmtStat(k, stats[k])}</dd></div>)}</dl>
+    <dl className="v61-stats">{statKeys.map(k => <div key={k}><dt title={STAT_NAMES[k]}>{STAT_SHORT[k]}</dt><dd>{fmtTotal(k, stats[k])}</dd></div>)}</dl>
     <p className="v4-muted small">Attacks with {spec.attack === 'magic' ? 'magic (MAG vs RES)' : 'weapons (ATK vs DEF)'}{spec.taunt ? ' · draws enemy attacks' : ''}. Includes gear, training and rank bonuses.</p>
 
-    <p className="v4-muted small">Careers and promotions <HelpButton topic="careers" /> <HelpButton topic="ranked_monsters" /></p>
-    <CareerPanel company={company} monster={monster} act={act} />
-    <PromotePanel company={company} monster={monster} act={act} />
+    {/* v0.8 rollout (docs/35): Careers and Mergers appear when they open; one quiet chip names the next. */}
+    {(isUnlocked(company, 'careers') || isUnlocked(company, 'merging')) && <p className="v4-muted small">{isUnlocked(company, 'careers') && isUnlocked(company, 'merging') ? 'Careers, titles and Mergers' : isUnlocked(company, 'careers') ? 'Careers and titles' : 'Mergers'}{isUnlocked(company, 'careers') && <> <HelpButton topic="careers" /></>}{isUnlocked(company, 'merging') && <> <HelpButton topic="ranked_monsters" /></>}</p>}
+    {isUnlocked(company, 'careers') && <CareerPanel company={company} monster={monster} act={act} />}
+    {isUnlocked(company, 'merging') && <PromotePanel company={company} monster={monster} act={act} />}
+    <LockedChip company={company} ids={['merging', 'careers']} />
     <h4 className="v6-label">Posting</h4>
     <p className={posted ? 'v61-duty' : 'v61-break'}>{where(company, monster.uid)}</p>
     {!posted && <p className="v4-muted small">In the break room: hired but not posted anywhere, so not fighting and not earning. Tap a room on Home to post them.</p>}

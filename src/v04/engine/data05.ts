@@ -10,14 +10,24 @@ export const RAID = {
   // Boss alarm turns for dungeon 1; +1 per gate every two dungeons, capped.
   alarmBase: [8, 16, 24] as const, alarmMax: [12, 24, 36] as const,
   // Hero power: per dungeon (compounding) and per raid inside a dungeon (linear).
-  heroBase: 1.6, heroHpMult: 2.2, tutorialMult: 0.45, onRamp: [0.7, 0.8, 0.9, 1] as number[], dungeonPower: 2.0, dungeonEscalation: 1.15, raidPower: 0.08, championMult: 1.15, lapPower: 0.05,
+  // v0.8 WP-01 retune: heroBase 1.6 → 1.9 (×1.19) so a random-fork player keeps today's pacing on the harsher board;
+  // v0.8 WP-15: the dungeon 1 champion step of the on-ramp 100% → 85% (with championMult 1.0 there it is 0.88× today's).
+  heroBase: 1.9, heroHpMult: 2.2, tutorialMult: 0.45, onRamp: [0.7, 0.8, 0.9, 0.85] as number[], dungeonPower: 2.0, dungeonEscalation: 1.15, raidPower: 0.08, championMult: 1.15, lapPower: 0.05,
   // Solo heroes and small parties are individually tougher.
   sizeMult: [0, 2.3, 1.45, 1.15, 1] as const,
   // Gold: raid prize pot, ticket booth per lap, hero pocket money.
   potBase: 250, potDungeonGrowth: 1.42, potRaidGrowth: 0.08, championPot: 2.5,
   ticketBase: 12, heroGoldPct: 8,
-  vaultGrabPct: 15, vaultInterestPct: 50, vaultHealPct: 10,
-  campfireHealPct: 25, campfireRevivePct: 30, shrineBuffPct: 10,
+  // v0.8 WP-01 "the board bites" (lead-dev ruling: design team B's Burn-out campfires): vaults no longer heal (was 10%);
+  // a campfire heals 20% and revives one fallen hero at 25% (was 25/30), then burns out for the rest of the raid.
+  vaultGrabPct: 15, vaultInterestPct: 50, vaultHealPct: 0,
+  campfireHealPct: 20, campfireRevivePct: 25, shrineBuffPct: 10,
+  // v0.8 WP-01: the party is Winded +1 after every minion-room fight it survives (one party-wide counter, max 3): −8%
+  // attack, magic, defence and resistance per stack, cleared after the next boss fight. Room fights are ambushes.
+  windedPct: 8, windedMax: 3,
+  // v0.8 WP-15 "the early wall": champions on dungeons 1–2 have no extra multiplier, and those losses never steal an item.
+  championEarlyDungeons: 2, probationDungeons: 2,
+  // end v0.8 WP-01 / WP-15
   theftPct: 15, theftCapPots: 1, consolationPct: 12, replayDifficulty: 0.7,
   soulsPerHero: 1, soulsDungeonGrowth: 1.25,
   xpPerRaid: 30, xpDungeonGrowth: 1.25, xpLossMult: 0.5,
@@ -39,6 +49,11 @@ export const dungeonName = (n: number, themeName: string) => (n > THEME_IDS.leng
  * `dungeonEscalation` per dungeon, so the curve eventually outruns player compounding: the soft wall prestige resets.
  */
 export const heroScale = (n: number, raid: number) => RAID.heroBase * RAID.dungeonPower ** (n - 1) * RAID.dungeonEscalation ** ((n - 1) * (n - 2) / 2) * (1 + RAID.raidPower * (raid - 1));
+// v0.8 WP-15: the champion multiplier is 1.0 on dungeons 1–2 (championMult from dungeon 3).
+export const championMultFor = (n: number) => (n <= RAID.championEarlyDungeons ? 1 : RAID.championMult);
+/** v0.8 WP-01: attack/defence multiplier for `stacks` party Winded stacks (capped at windedMax). */
+export const windedMult = (stacks = 0) => 1 - RAID.windedPct / 100 * Math.max(0, Math.min(RAID.windedMax, Math.floor(stacks)));
+// end v0.8 WP-15 / WP-01
 export const raidPot = (n: number, raid: number, champion: boolean) => Math.round(RAID.potBase * RAID.potDungeonGrowth ** (n - 1) * (1 + RAID.potRaidGrowth * (raid - 1)) * (champion ? RAID.championPot : 1));
 export const ticketGold = (n: number) => Math.round(RAID.ticketBase * RAID.potDungeonGrowth ** (n - 1));
 export const heroLevel = (n: number, raid: number) => 1 + 4 * (n - 1) + (raid - 1);

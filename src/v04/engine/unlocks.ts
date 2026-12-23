@@ -1,0 +1,225 @@
+// v0.8 tiered feature rollout (docs/35_FEATURE_ROLLOUT.md; Tommy, 2026-12-23: "tier the rollout of features").
+// A presentation layer only: it decides which departments the player SEES and is told about, never what the engine
+// allows. No price, rate or rule changes here, and nothing new is required in a save. Announcements and the "Show all
+// features" switch ride on fields that already exist (`seen`, `prefs`), and an older save keeps everything it used.
+import type { CompanyState } from './company';
+import { deepestCleared } from './buyout';
+import { BUYOUT } from './data07'; // a leaf module: staffing and advice import this file inside an import cycle
+import { UNLOCKS } from './data';
+import { monsterText } from './content';
+import { monsterRarity } from './recruit';
+import { promotionTarget } from './roster';
+import { talentsOwned } from './talents';
+import { tempCount } from './dungeon';
+import type { MonsterId, MonsterRarity } from './types';
+
+export const FEATURE_IDS = [
+  // The core loop: open from the first minute.
+  'hire', 'stations', 'raids', 'auto_equip', 'supervisor',
+  // Tiered.
+  'traps', 'treasury', 'forge', 'daily_briefing', 'temp_agency', 'strategy_board', 'contracts', 'room_levels', 'directors',
+  'merging', 'buyout', 'divisions', 'careers', 'item_audits', 'case_files',
+] as const;
+export type FeatureId = typeof FEATURE_IDS[number];
+
+export type UnlockRule =
+  | { kind: 'always' }
+  /** The deepest Headquarters dungeon cleared is at least `dungeon` (or the company reached `orRank`). */
+  | { kind: 'cleared'; dungeon: number; orRank?: number }
+  /** Raids run, won or lost. */
+  | { kind: 'raids'; raids: number }
+  /** The company owns `count` monsters of one type at one rank that a Merger could still promote. */
+  | { kind: 'duplicates'; count: number }
+  /** Investor Buyouts completed. */
+  | { kind: 'buyouts'; buyouts: number };
+
+/** Where a department lives, for "Show me" (the app maps it to a tab and, on Gear, a section). */
+export type FeatureWhere = 'home' | 'crew' | 'gear' | 'gear:forge' | 'gear:treasury' | 'hire' | 'company';
+
+export interface FeatureUnlock {
+  id: FeatureId;
+  /** The department's name on the card and the chip. */
+  name: string;
+  rule: UnlockRule;
+  where: FeatureWhere;
+  /** One line on why it matters now, for the "New department opened" card. */
+  line: string;
+}
+
+/**
+ * The one ordered schedule. Order is the order a typical company meets them (and the order cards queue in); the merge
+ * nudge has no fixed dungeon, so it sits where it usually lands (three of a kind around dungeons 4 and 5).
+ */
+export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
+  { id: 'hire', name: 'Hiring', rule: { kind: 'always' }, where: 'hire', line: 'Recruit monsters at the Tavern.' },
+  { id: 'stations', name: 'Staffing', rule: { kind: 'always' }, where: 'home', line: 'Post monsters in rooms and boss rooms.' },
+  { id: 'raids', name: 'Raids', rule: { kind: 'always' }, where: 'home', line: 'Open for raids and herd the party.' },
+  { id: 'auto_equip', name: 'Gear', rule: { kind: 'always' }, where: 'gear', line: 'Loot goes straight onto your crew.' },
+  { id: 'supervisor', name: 'Supervisors', rule: { kind: 'always' }, where: 'home', line: 'A cleared dungeon keeps earning.' },
+  { id: 'traps', name: 'Trap building', rule: { kind: 'cleared', dungeon: 1 }, where: 'home',
+    line: 'Empty corridors can hold traps now. Every hit softens a party before it reaches your bosses.' },
+  { id: 'treasury', name: 'Treasury', rule: { kind: 'cleared', dungeon: 1 }, where: 'gear:treasury',
+    line: 'Spare gold buys chests of gear. Handy when a dungeon starts hitting harder.' },
+  { id: 'forge', name: 'The Forge', rule: { kind: 'cleared', dungeon: 2, orRank: UNLOCKS.blacksmith }, where: 'gear:forge',
+    line: 'Bones from every raid now upgrade the gear your crew is wearing.' },
+  { id: 'daily_briefing', name: 'Daily Briefing', rule: { kind: 'raids', raids: 10 }, where: 'home',
+    line: 'Three small jobs a day, each with a reward. A nice reason to drop in.' },
+  { id: 'temp_agency', name: 'Temp Agency', rule: { kind: 'cleared', dungeon: 3 }, where: 'home',
+    line: 'More desks than monsters? Temps keep a dungeon running while you hire.' },
+  { id: 'strategy_board', name: 'Strategy Board', rule: { kind: 'cleared', dungeon: 3 }, where: 'company',
+    line: 'Souls buy permanent upgrades for traps, hiring, gold and skills.' },
+  { id: 'contracts', name: 'Hiring Contracts', rule: { kind: 'cleared', dungeon: 3 }, where: 'hire',
+    line: 'Gems sign a Legendary monster, with a new type guaranteed before long.' },
+  { id: 'room_levels', name: 'Remodelling', rule: { kind: 'cleared', dungeon: 4 }, where: 'home',
+    line: 'Remodelling rooms pays off now: every room level makes the monsters posted there stronger.' },
+  { id: 'directors', name: 'Board of Directors', rule: { kind: 'cleared', dungeon: 4 }, where: 'company',
+    line: 'The Lords you beat have joined your board. Seat one in a dungeon and it fights the final battle.' },
+  { id: 'merging', name: 'Mergers', rule: { kind: 'duplicates', count: 3 }, where: 'crew',
+    line: 'Three of a kind at the same rank merge into one stronger, rarer employee.' },
+  { id: 'buyout', name: 'Investor Buyout', rule: { kind: 'cleared', dungeon: BUYOUT.unlockDungeon }, where: 'company',
+    line: 'Sell the company for shares: start over faster, for good. No rush.' },
+  { id: 'divisions', name: 'Divisions', rule: { kind: 'buyouts', buyouts: 1 }, where: 'home',
+    line: 'New divisions with their own boards open beside Headquarters.' },
+  { id: 'careers', name: 'Careers', rule: { kind: 'buyouts', buyouts: 1 }, where: 'crew',
+    line: 'Monsters from level 10 pick a career path, and careers survive every buyout.' },
+  { id: 'item_audits', name: 'Item Audits', rule: { kind: 'buyouts', buyouts: 1 }, where: 'gear',
+    line: 'Fight floors inside a favourite item for mastery that never resets.' },
+  { id: 'case_files', name: 'Case Files', rule: { kind: 'buyouts', buyouts: 1 }, where: 'company',
+    line: 'Every hero you down is on file. Finish a page for a reward.' },
+];
+
+export const featureUnlock = (id: FeatureId): FeatureUnlock => FEATURE_UNLOCKS.find(f => f.id === id)!;
+
+const seenList = (c: CompanyState): readonly string[] => (Array.isArray(c.seen) ? c.seen : []);
+const has = (c: CompanyState, id: string) => seenList(c).includes(id);
+/** Seen id of a department's "New department opened" card. */
+export const announceMark = (id: FeatureId) => `unlock:${id}`;
+/** Seen id written once the rollout has looked at a save (anything open by then opened silently). */
+export const BASELINE_MARK = 'unlocks:baseline';
+
+/** "Show all features" (Settings): every department visible, no cards. An optional pref; absent means off. */
+export const showAllFeatures = (c: CompanyState): boolean => c.prefs?.showAllFeatures === true;
+export function setShowAllFeatures(c: CompanyState, on: boolean): CompanyState {
+  const { showAllFeatures: _old, ...rest } = c.prefs ?? { autoEquip: true };
+  const next = { ...c, prefs: on ? { ...rest, showAllFeatures: true } : rest };
+  // v0.8 review M-6: switching it off queues no flood of memos: whatever progress has opened by then counts as told.
+  return on || !showAllFeatures(c) ? next : announceUnlocks(next, FEATURE_UNLOCKS.filter(f => f.rule.kind !== 'always' && isEarned(next, f.id)).map(f => f.id));
+}
+
+/** The deepest dungeon this company has ever cleared: a buyout resets the track, and only follows a D5 clear. */
+export const everDeepest = (c: CompanyState) => Math.max(deepestCleared(c), (c.buyouts ?? 0) > 0 ? BUYOUT.unlockDungeon : 0);
+
+/** The first type and rank with `count` monsters a Merger could still promote, or null. */
+export function duplicateTrio(c: CompanyState, count = 3): { type: MonsterId; rarity: MonsterRarity } | null {
+  const groups = new Map<string, number>();
+  for (const m of c.monsters) {
+    const rarity = monsterRarity(m);
+    if (!promotionTarget(rarity)) continue;
+    const key = `${m.type}|${rarity}`;
+    const n = (groups.get(key) ?? 0) + 1;
+    groups.set(key, n);
+    if (n >= count) return { type: m.type, rarity };
+  }
+  return null;
+}
+
+/** Whether a rule is met. After a first buyout every pre-buyout rule counts as met (that company has seen D5). */
+export function ruleMet(c: CompanyState, rule: UnlockRule): boolean {
+  const postBuyout = (c.buyouts ?? 0) > 0;
+  switch (rule.kind) {
+    case 'always': return true;
+    case 'cleared': return everDeepest(c) >= rule.dungeon || (rule.orRank !== undefined && c.rank >= rule.orRank);
+    case 'raids': return postBuyout || (c.counters?.raids ?? 0) >= rule.raids;
+    case 'duplicates': return postBuyout || duplicateTrio(c, rule.count) !== null;
+    case 'buyouts': return (c.buyouts ?? 0) >= rule.buyouts;
+  }
+}
+
+/**
+ * Grandfathering: a save that already USED a department keeps it open, whatever the schedule says. Every signal is a
+ * field older saves already carry; the department's first-time explainer having been read also counts.
+ */
+export function usedBefore(c: CompanyState, id: FeatureId): boolean {
+  const tiles = c.dungeons.flatMap(d => d.tiles);
+  const stats = c.stats;
+  switch (id) {
+    case 'traps': return (stats?.upgrades ?? 0) > 0 || tiles.some(t => t.kind === 'trap' && t.level > 1);
+    case 'treasury': return (c.chestsOpened ?? 0) > 0 || (stats?.chestsOpened ?? 0) > 0 || has(c, 'treasury');
+    case 'forge': return c.inventory.some(i => i.level > 1 || (i.reforges ?? 0) > 0) || has(c, 'blacksmith');
+    case 'daily_briefing': return !!c.daily && (c.daily.streak > 0 || !!c.daily.lastComplete || c.daily.claimed.some(Boolean)) || has(c, 'daily_briefing');
+    case 'temp_agency': return c.dungeons.some(d => tempCount(d, c) > 0);
+    case 'strategy_board': return talentsOwned(c) > 0 || has(c, 'strategy_board');
+    case 'contracts': return (c.contractPity ?? 0) > 0 || (c.mythicPity ?? 0) > 0 || c.monsters.some(m => ['legendary', 'mythic'].includes(monsterRarity(m)));
+    case 'room_levels': return tiles.some(t => t.kind === 'minion_room' && t.level > 1);
+    case 'directors': return c.dungeons.some(d => typeof d.director === 'string') || (c.directors ?? []).some(d => d.level > 1) || has(c, 'directors');
+    case 'merging': return (stats?.merges ?? 0) > 0 || has(c, 'ranked_monsters');
+    case 'buyout': return (c.buyouts ?? 0) > 0 || (c.shares ?? 0) > 0 || has(c, 'buyout');
+    case 'divisions': return (c.buyouts ?? 0) > 0 || (!!c.division && c.division !== 'hq');
+    case 'careers': return c.monsters.some(m => !!m.career || (m.renewals ?? 0) > 0) || has(c, 'careers');
+    case 'item_audits': return (c.auditsRun ?? 0) > 0 || !!c.audit || c.inventory.some(i => (i.mastery ?? 0) > 0) || has(c, 'item_audits');
+    case 'case_files': return (c.albumClaimed ?? []).length > 0 || has(c, 'case_files');
+    default: return false;
+  }
+}
+
+/** Opened by play: the schedule, grandfathering, or an announcement already made (so nothing ever closes again). */
+export function isEarned(c: CompanyState, id: FeatureId): boolean {
+  const f = featureUnlock(id);
+  return ruleMet(c, f.rule) || usedBefore(c, id) || has(c, announceMark(id));
+}
+/** Whether the player sees this department now (`showAllFeatures` opens everything). */
+export function isUnlocked(c: CompanyState, id: FeatureId): boolean {
+  return showAllFeatures(c) || isEarned(c, id);
+}
+
+/** Departments open in `next` that were not in `prev`, in schedule order (always-open ones never count). */
+export function newlyUnlocked(prev: CompanyState, next: CompanyState): FeatureId[] {
+  return FEATURE_UNLOCKS.filter(f => f.rule.kind !== 'always' && isEarned(next, f.id) && !isEarned(prev, f.id)).map(f => f.id);
+}
+
+/** Whether the rollout still has to look at this save (see `baselineUnlocks`). */
+export const needsBaseline = (c: CompanyState) => !has(c, BASELINE_MARK);
+/**
+ * The first time the rollout sees a save, whatever is already open opened silently: an existing company is not
+ * buried under a stack of cards for departments it has used for weeks. A brand-new company has nothing open yet.
+ */
+export function baselineUnlocks(c: CompanyState): CompanyState {
+  if (!needsBaseline(c)) return c;
+  const marks = FEATURE_UNLOCKS.filter(f => f.rule.kind !== 'always' && isEarned(c, f.id)).map(f => announceMark(f.id));
+  return { ...c, seen: [...new Set([...seenList(c), ...marks, BASELINE_MARK])] };
+}
+/** Departments due a "New department opened" card, in schedule order. None while "Show all features" is on. */
+export function pendingAnnouncements(c: CompanyState): FeatureId[] {
+  if (showAllFeatures(c) || needsBaseline(c)) return [];
+  return FEATURE_UNLOCKS.filter(f => f.rule.kind !== 'always' && isEarned(c, f.id) && !has(c, announceMark(f.id))).map(f => f.id);
+}
+/** True while `id`'s memo is still due: its first-time explainer waits, so the memo always comes first. */
+export const announcementPending = (c: CompanyState, id: FeatureId) => pendingAnnouncements(c).includes(id);
+/** Mark the cards for `ids` read (idempotent). */
+export function announceUnlocks(c: CompanyState, ids: readonly FeatureId[]): CompanyState {
+  const add = ids.map(announceMark).filter(m => !has(c, m));
+  return add.length ? { ...c, seen: [...seenList(c), ...add] } : c;
+}
+
+/** The quiet chip text for a locked department ("Opens after Dungeon 3"). */
+export function opensAtLabel(id: FeatureId): string {
+  const rule = featureUnlock(id).rule;
+  switch (rule.kind) {
+    case 'always': return 'Open';
+    case 'cleared': return `Opens after Dungeon ${rule.dungeon}`;
+    case 'raids': return `Opens after ${rule.raids} raids`;
+    case 'duplicates': return `Opens with ${rule.count} of a kind`;
+    case 'buyouts': return rule.buyouts === 1 ? 'Opens after your first buyout' : `Opens after ${rule.buyouts} buyouts`;
+  }
+}
+/** The next department still closed among `ids` (schedule order), for one quiet "coming up" chip per screen. */
+export function nextLocked(c: CompanyState, ids: readonly FeatureId[]): FeatureId | null {
+  return FEATURE_UNLOCKS.find(f => ids.includes(f.id) && !isUnlocked(c, f.id))?.id ?? null;
+}
+/** The merge nudge: which three monsters could merge now ("You have three Goblin Grunts at Common"). */
+export function mergeNudge(c: CompanyState): string | null {
+  const trio = duplicateTrio(c);
+  if (!trio) return null;
+  const rarity = trio.rarity.charAt(0).toUpperCase() + trio.rarity.slice(1);
+  return `You have three ${rarity} ${monsterText(trio.type).name}s. Open one in Crew and merge the other two into it.`;
+}

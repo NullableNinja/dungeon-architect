@@ -159,7 +159,7 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
             {!alive && u.side === 'enemy' && <span className="v5-soul" aria-label={`${u.name}'s soul, collected`}><UiIcon name="soul" /></span>}
           </div>
           <div className="v4-hpbar" aria-label={`${u.name} HP`}><i style={{ width: `${Math.max(0, Math.min(100, ((hp[i] ?? 0) / u.maxHp) * 100))}%` }} /></div>
-          <span className="v4-fighter-name">{u.name}</span>
+          <span className="v4-fighter-name" title={u.name}>{fighterLabel(u.name)}</span>
           {floats.filter(f => f.unit === i).map(f => <span key={f.key} className={`v4-float v4-float-${f.kind}`} style={{ animationDuration: `${EFFECT_MS}ms` }}
             onAnimationEnd={() => setFloats(list => list.filter(x => x.key !== f.key))}>{f.status ? <StatusIcon status={f.status} /> : f.text}</span>)}
         </div>;
@@ -198,3 +198,6 @@ function specialName(battle: BattleResult, actorIdx: number, special: string): s
   return 'Special!';
 }
 export type { BattleEvent };
+
+/** v0.8 WP-10 bug sweep: long hero names overlapped in battle; the label shows the first name (full name on hover). */
+export const fighterLabel = (name: string) => (name.length > 11 ? name.split(/\s+/)[0]!.slice(0, 11) : name);

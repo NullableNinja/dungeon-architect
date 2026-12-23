@@ -29,7 +29,7 @@ describe('v0.6.1 screens', () => {
     const d = c.dungeons[0]!;
     const room = d.tiles.findIndex(t => t.kind === 'minion_room');
     const copy = buildCopy(c, 1, { kind: 'upgrade', tile: room }, 0);
-    expect(copy.title).toMatch(/Expand minion room: Lv 1 → 2/);
+    expect(copy.title).toMatch(/Expand The Copy Room: Lv 1 → 2/); // v0.8 WP-10: rooms have human names
     expect(copy.where).toMatch(/ahead of the party|behind the party|where the party stands/);
     expect(copy.title + copy.where + copy.detail).not.toMatch(/tile \d+\)/);
     const corridor = d.tiles.findIndex(t => t.kind === 'corridor');

@@ -4,11 +4,12 @@ import { GEAR_MAX_LEVEL, MAX_RANK, MONSTER_LEVEL_CAP, RARITY_MULT, SOUL_EFFECT, 
 import { GEMS, reviewRaids } from './data05';
 import { gearDef } from './content';
 import { attributeCost, canPromote, gearLevelCost, hireCost, rankCap, soulCost } from './economy';
-import { hireCostFor, rollTavernType } from './roster';
+import { hireCostFor, recruitLevel, rollTavernType } from './roster';
 import { stationBest } from './staffing';
 import { bonesLevelCost, rescaleAffix, rollAffix } from './forge';
 import type { CompanyState } from './company';
 import { bump } from './lifetime';
+import { recordMilestone } from './milestones'; // v0.8 X-07
 import { talentBonus } from './talents';
 import { rollIdentity, type MonsterIdentity } from './names';
 import { monsterRarity, recruitRarity } from './recruit';
@@ -28,8 +29,9 @@ export function promote(c: CompanyState): CompanyState {
   if (c.rank >= MAX_RANK) fail('Already at the top of the ladder.');
   if (!canPromote(c.attributes, c.rank)) fail('Every core attribute must reach the rank cap first.');
   if (c.counters.raidsWon < reviewRaids(c.rank)) fail(`Performance review: win ${reviewRaids(c.rank)} raids first (${c.counters.raidsWon} so far).`);
-  // v0.6: every promotion pays a gem bonus (design §17.1).
-  return { ...c, rank: c.rank + 1, gems: (c.gems ?? 0) + GEMS.promotion, counters: { ...c.counters, promotions: c.counters.promotions + 1 } };
+  // v0.6: every promotion pays a gem bonus (design §17.1). v0.8 X-07: once per rank for the company's lifetime.
+  const rank = c.rank + 1, paid = rank > (c.milestones?.rank ?? 0);
+  return recordMilestone({ ...c, rank, gems: (c.gems ?? 0) + (paid ? GEMS.promotion : 0), counters: { ...c.counters, promotions: c.counters.promotions + 1 } }, 'rank', rank);
 }
 /** Highest useful soul level: crit and dodge are capped (100 / 60), so levels past that would waste souls. */
 export function soulCap(sub: SubId): number | null {
@@ -71,14 +73,23 @@ export function refreshTavern(c: CompanyState, refresh = c.tavern.refresh + 1): 
 /** v0.7: gold for the next hire, after the Strategy Board HR discount. */
 /** Cheapest hire on offer right now (for badges); each candidate's own price is hireCostFor. */
 export const hirePrice = (c: CompanyState) => { const offers = c.tavern.candidates.map((t, i) => hireCostFor(c, t, tavernRarities(c)[i])); return offers.length ? Math.min(...offers) : Math.round(hireCost(c.monsters.length) * talentBonus(c).hireCostMult); };
-export function hire(c: CompanyState, index: number): CompanyState {
+/** v0.8 recruiting D2: Exit Interview vouchers held (a free tavern hire each). */
+export const exitVouchers = (c: Pick<CompanyState, 'exitVouchers'>) => c.exitVouchers ?? 0;
+/**
+ * Hire tavern candidate `index`. With `{ voucher: true }` (v0.8 recruiting D2) one Exit Interview voucher pays instead of
+ * gold; the recruit is otherwise a normal hire (same level, counts toward head count, stationed at the best open desk).
+ */
+export function hire(c: CompanyState, index: number, opts: { voucher?: boolean } = {}): CompanyState {
   const type = c.tavern.candidates[index];
   if (!type) fail('No candidate in that spot.');
   // v0.7 roster: the price follows the recruit's rarity (×1 / ×2 / ×4 / ×8), and the recruit keeps that rarity.
   const identity = tavernOffers(c)[index]!, rarity = tavernRarities(c)[index]!;
-  const paid = bump(spend(c, hireCostFor(c, type!, rarity)), 'hires');
+  const cost = hireCostFor(c, type!, rarity);
+  if (opts.voucher && exitVouchers(c) <= 0) fail('No Exit Interview voucher to use.');
+  if (opts.voucher && cost === 0) fail('This hire is already free. Keep the voucher.');
+  const paid = bump(opts.voucher ? { ...c, exitVouchers: exitVouchers(c) - 1 } : spend(c, cost), 'hires');
   const uid = `m:${c.nextUid}`;
-  const monsters = [...c.monsters, { uid, type: type!, level: 1, xp: 0, gear: {}, ...identity, rarity }];
+  const monsters = [...c.monsters, { uid, type: type!, level: recruitLevel(c, 'tavern'), xp: 0, gear: {}, ...identity, rarity }]; // v0.8 WP-07: half the top-5 average
   const replacement = createRng(c.seed, `v04-hire:${c.nextUid}`);
   const candidates = c.tavern.candidates.map((id, i) => (i === index ? rollTavernType(c.rank, replacement) : id));
   const offers = tavernOffers(c).map((o, i) => (i === index ? rollIdentity(candidates[i]!, `${c.seed}:hire:${c.nextUid}`) : o));
@@ -133,7 +144,7 @@ export function unequip(c: CompanyState, monsterUid: string, slot: Slot): Compan
 }
 const requireSmith = (c: CompanyState) => { if (c.rank < UNLOCKS.blacksmith) fail(`The Blacksmith opens at rank ${UNLOCKS.blacksmith} (Manager).`); };
 export function levelItem(c: CompanyState, itemUid: string): CompanyState {
-  requireSmith(c);
+  if (c.rank < UNLOCKS.forgeUpgrade) fail(`Forge upgrades open at rank ${UNLOCKS.forgeUpgrade}.`); // v0.8 WP-14: rank-1 bones sink
   const item = c.inventory.find(i => i.uid === itemUid) ?? fail('No such item.');
   if (item!.level >= GEAR_MAX_LEVEL) fail('Already at level 100.');
   const { gold, bones } = levelItemCost(item!);
@@ -156,6 +167,20 @@ export function mergeCandidates(c: CompanyState, itemUid: string): ItemInstance[
     .sort((a, b) => a.level - b.level)
     .slice(0, 2);
 }
+/**
+ * v0.8 exploit fix X-09 (doc 34): the level a merged item keeps at its new rarity. Upgrades cost more at higher
+ * rarities, so carrying a cheap copy's level up the ladder was a discount (a common levelled to 100 merged into a
+ * legendary L100 for 34% of the price). The merged item keeps the highest level whose upgrade gold at the new rarity
+ * is no more than the kept copy's upgrade gold at the old one (never above the old level).
+ */
+export function carriedLevel(level: number, from: Rarity, to: Rarity): number {
+  const top = Math.max(1, Math.floor(level));
+  let spent = 0;
+  for (let l = 1; l < top; l++) spent += levelItemCost({ level: l, rarity: from }).gold;
+  let at = 1, paid = 0;
+  while (at < top) { const step = levelItemCost({ level: at, rarity: to }).gold; if (paid + step > spent) break; paid += step; at++; }
+  return at;
+}
 export function mergeItems(c: CompanyState, itemUid: string): CompanyState {
   requireSmith(c);
   const item = c.inventory.find(i => i.uid === itemUid) ?? fail('No such item.');
@@ -165,7 +190,7 @@ export function mergeItems(c: CompanyState, itemUid: string): CompanyState {
   if (next === 'absurd' && c.rank < UNLOCKS.absurdMerge) fail(`Absurd merges unlock at rank ${UNLOCKS.absurdMerge}.`);
   const others = mergeCandidates(c, itemUid);
   if (others.length < 2) fail('Merging needs three copies of the same item and rarity that are unlocked and not worn by another monster.');
-  const level = Math.max(item!.level, ...others.map(o => o.level));
+  const level = carriedLevel(Math.max(item!.level, ...others.map(o => o.level)), item!.rarity, next); // v0.8 X-09
   // v0.6: the kept copy keeps its affix (or inherits one from a consumed copy); reaching rare+ guarantees one.
   const affix = item!.affix ?? others.find(o => o.affix)?.affix ?? rollAffix(`${c.seed}:merge:${itemUid}:${next}`, next, level);
   const merged = bump(withoutItems(c, others.map(o => o.uid)), 'merges');

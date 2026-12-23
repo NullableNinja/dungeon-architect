@@ -54,7 +54,13 @@ export const RARITY_HIRE_MULT: Record<MonsterRarity, number> = { common: 1, unco
 export const rarityBumpPct = (rank: number) => (rank >= 6 ? 8 : rank >= 4 ? 5 : rank >= 2 ? 3 : 0);
 export const LEGENDARY_BUMP = { rank: 8, share: 0.25 };
 /** Promotion by merge: three of a type and rarity become one of the next rarity, up to epic. Gold fee (Claude call). */
-export const PROMOTE = { maxRarity: 'epic' as MonsterRarity, feeBase: 250, feeTierGrowth: 3, feeRankGrowth: 1.42 };
+// v0.8 recruiting D1 (docs/36 §6, approved by Tommy 2026-12-23): fee base 250 → 150; tier ×3 and rank ×1.42 unchanged.
+export const PROMOTE = { maxRarity: 'epic' as MonsterRarity, feeBase: 150, feeTierGrowth: 3, feeRankGrowth: 1.42 };
+/**
+ * v0.8 recruiting D2 (docs/36 §6, approved by Tommy 2026-12-23): Exit Interview. A raid won at a dungeon that was not
+ * cleared before it has `chance` to leave a voucher for one free tavern hire; at most `cap` are held.
+ */
+export const EXIT_INTERVIEW = { chance: 0.25, cap: 3 };
 /** Company rank at which the tavern starts offering each tier. */
 export const TIER_UNLOCK_RANK: Record<MonsterTier, number> = { common: 1, uncommon: 2, rare: 4, epic: 6, legendary: Infinity };
 export const TAVERN_TIERS = ['common', 'uncommon', 'rare', 'epic'] as const satisfies readonly MonsterTier[];
@@ -73,3 +79,6 @@ export function tavernTierOdds(rank: number): Record<(typeof TAVERN_TIERS)[numbe
 export const CONTRACT = { gems: 150, pity: 3 };
 /** Mythic Contract (Tommy): the gem "purchase" route to a mythic recruit (legendary types at mythic rarity), same pity rule. */
 export const MYTHIC_CONTRACT = { gems: 600, pity: 3 };
+
+/** v0.7 Investor Buyout (re-exported by buyout.ts): opens after dungeon `unlockDungeon`; each share adds `sharePct`%. */
+export const BUYOUT = { unlockDungeon: 5, sharePct: 2, base: 3, power: 1.8 } as const;

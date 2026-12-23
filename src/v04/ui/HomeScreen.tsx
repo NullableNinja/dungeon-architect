@@ -10,17 +10,28 @@ import { generateRaidParty } from '../engine/heroes';
 import { startRaid } from '../engine/raid';
 import { UiIcon } from './art';
 import type { Act } from './act';
+import { withReward } from './reward/store'; // v0.8 WP-06
+import { claimMoment } from './reward/moments'; // v0.8 WP-06
 import { FloorPlan } from './FloorPlan';
 import { ManageDrawer, type ManageTarget } from './ManageDrawer';
 import { Drawer } from './paper';
-import { DailyBriefingCard } from './DailyBriefing';
 import { TempAgency } from './TempAgency';
+import { GoalsStrip } from './AwayGoals'; // v0.8 WP-05 / WP-11
+import { collectAll, awaySummary } from '../engine/away'; // v0.8 WP-05
 import { DivisionSwitcher } from './Divisions';
 import { divisionsUnlocked } from '../engine/divisions';
 import { DirectorChair } from './Directors';
 import { Explainer, OrientationOffer, ScreenExplainer } from './help/Help';
 import { explainerDue } from './help/seen';
 import { play } from './sound';
+import { relocateSource, relocateTeam } from '../engine/staffing'; // v0.8 WP-10
+import { isInterim } from '../engine/firstSession'; // v0.8 WP-03
+import { InterimOffice } from './InterimSupervisor'; // v0.8 WP-03
+import { FEATURE_UNLOCKS, isUnlocked } from '../engine/unlocks'; // v0.8 rollout
+import { LockedChip } from './Unlocks';
+
+/** Every department the rollout opens over time, for Home's one "coming up" chip. */
+const TIERED = FEATURE_UNLOCKS.filter(f => f.rule.kind !== 'always').map(f => f.id);
 
 function useNow(ms = 5000) {
   const [now, setNow] = useState(() => Date.now());
@@ -48,6 +59,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const staff = stationedIn(d).length;
   const income = pendingIncome(company, d, now);
   const index = company.dungeons.findIndex(x => x.n === d.n);
+  const hasDirectors = (company.directors ?? []).length > 0 && isUnlocked(company, 'directors'); // v0.8 WP-11; rollout: the chair shows once the Board opens
   const go = (delta: number) => { const t = company.dungeons[index + delta]; if (t) { play('tap'); setN(t.n); onFocus?.(t.n); } };
   return <div className="v6-home">
     <OrientationOffer company={company} act={act} />
@@ -62,14 +74,25 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
         <button type="button" className="v4-secondary" onClick={() => setPortfolio(true)}>All</button>
       </div>
     </header>
-    <div className="v6-home-chips">
-        {next && <div className="v6-chip"><span className="v6-label">Next party</span>{next.name}</div>}
-        <button type="button" className="v6-chip" onClick={() => setOffice(true)}><span className="v6-label">{d.manager ? `Supervisor Lv ${d.manager.level}` : d.cleared ? 'Hire a supervisor' : 'Supervisor'}</span>
+    {/* v0.8 WP-11: with Directors on the board, the chair takes the "Next party" chip's place (the PLAY button names the party). */}
+    <div className={`v6-home-chips${hasDirectors ? ' v7-home-row' : ''}`}>
+        {hasDirectors ? <DirectorChair company={company} act={act} n={d.n} /> : next && <div className="v6-chip"><span className="v6-label">Next party</span>{next.name}</div>}
+        <button type="button" className="v6-chip" onClick={() => setOffice(true)}><span className="v6-label">{isInterim(d) ? 'Interim Supervisor · 25%' /* v0.8 WP-03 */ : d.manager ? `Supervisor Lv ${d.manager.level}` : d.cleared ? 'Hire a supervisor' : 'Supervisor'}</span>
           {d.manager ? <>Collect <UiIcon name="gold" />{abbreviate(income.gold)} <UiIcon name="soul" />{abbreviate(income.souls)}{income.items > 0 ? ` · ${income.items} gear` : ''}</> : d.cleared ? <>From <UiIcon name="gold" />{abbreviate(managerCost(d.n))}</> : 'Clear the dungeon to hire'}</button>
       </div>
-    <div className="v7-home-row"><DailyBriefingCard company={company} act={act} /><TempAgency company={company} act={act} n={d.n} /><StaffingPlan company={company} act={act} />{(company.directors ?? []).length > 0 && <DirectorChair company={company} act={act} n={d.n} />}</div>
+    {/* v0.8 WP-11: the Now / Today / Long goals strip replaces the Briefing card (Today opens the Briefing). */}
+    <GoalsStrip company={company} act={act} onHome={link => {
+      const at = 'n' in link ? link.n : 'office' in link ? link.office : link.dungeon;
+      setN(at); onFocus?.(at);
+      if ('tile' in link) setManage({ tile: link.tile }); else if ('gate' in link) setManage({ gate: link.gate }); else if ('office' in link) setOffice(true);
+    }} />
+    {/* end v0.8 WP-11 */}
+    <div className="v7-home-row">{isUnlocked(company, 'temp_agency') && <TempAgency company={company} act={act} n={d.n} />}<StaffingPlan company={company} act={act} /></div>{/* v0.7.2 Staffing plan: always open (staffing is core) */}
+    <LockedChip company={company} ids={TIERED} className="v8u-home" />{/* v0.8 rollout: one quiet "coming up" line */}
     <div className="v6-home-plan">
       <FloorPlan company={company} d={d} follow={false} scrollTail={110} onTile={company.raid?.dungeon === d.n ? undefined : setManage} onBossRoom={company.raid?.dungeon === d.n ? undefined : g => setManage({ gate: g })} />
+      {(() => { const from = relocateSource(company, d.n); return from !== null && <button type="button" className="v4-primary v8-relocate" data-relocate={from} onClick={() => act(c => relocateTeam(c, from, d.n, Date.now()), 'level')}>
+        Relocate team from {dname(company, from)}<small>Strongest to the Heart first{isUnlocked(company, 'temp_agency') ? ' · temps cover the old desks' : ''}</small>{/* v0.8 review I-1 */}</button>; })()}
       <p className="v6-plan-hint">{company.raid?.dungeon === d.n ? 'Raid on: manage rooms between rolls' : 'Tap a room, trap or boss room to staff or upgrade it'}</p>
       <button type="button" className="v6-play" disabled={!staff || !!company.raid} onClick={() => act(c => startRaid(c, d.n), 'card')}>
         <b>{company.raid ? 'Raid in progress' : d.cleared ? 'Replay raid' : 'Open for raids'}</b>
@@ -78,22 +101,25 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
     </div>
     <ManageDrawer company={company} act={act} n={d.n} target={manage} onClose={() => setManage(null)} />
     <Drawer open={office} onClose={() => setOffice(false)} title={`${dname(company, d.n)} · Supervisor`}>
-      {!d.cleared && <p className="v4-muted">Clear this dungeon ({d.raidsWon}/{total} raids) to hire a supervisor who runs it while you're away: gold, souls and a trickle of gems every hour.</p>}
+      {isInterim(d) && <InterimOffice company={company} act={act} d={d} income={income} now={now} />}{/* v0.8 WP-03 */}
+      {!d.cleared && !isInterim(d) && <p className="v4-muted">Clear this dungeon ({d.raidsWon}/{total} raids) to hire a supervisor who runs it while you're away: gold, souls and a trickle of gems every hour.</p>}
       {d.cleared && !d.manager && <>
         <p>Hire <b>{themeText(d.theme).managerName}</b>, {themeText(d.theme).managerTitle}. “{themeText(d.theme).managerLine}”</p>
         <button type="button" className="v4-primary" disabled={company.gold < managerCost(d.n)} onClick={() => act(c => hireManager(c, d.n, Date.now()), 'coin')}>Hire · <UiIcon name="gold" />{abbreviate(managerCost(d.n))}</button>
       </>}
-      {d.manager && <>
+      {d.manager && !isInterim(d) && <>
         <p><b>{themeText(d.theme).managerName}</b> · Lv {d.manager.level} supervisor · income ×{managerMult(d.manager.level).toFixed(2)}</p>
-        <button type="button" className="v4-primary" disabled={income.gold <= 0 && income.souls <= 0 && d.lastClaim <= now} onClick={() => act(c => claimIncome(c, d.n, Date.now(), addXp), 'coin')}>
+        <button type="button" className="v4-primary" disabled={income.gold <= 0 && income.souls <= 0 && d.lastClaim <= now} onClick={() => act(withReward(c => claimIncome(c, d.n, Date.now(), addXp), (b, a) => claimMoment(b, a, { kind: 'collect', key: `collect:${b.seed}:${d.n}:${dungeonOf(a, d.n).claims ?? 0}`, title: `${themeText(d.theme).managerName} collected`, subtitle: dname(a, d.n) })), 'coin')}>{/* v0.8 WP-06 */}
           Collect <UiIcon name="gold" />{abbreviate(income.gold)} <UiIcon name="soul" />{abbreviate(income.souls)}{income.items > 0 ? ` · ${income.items} gear` : ''}</button>
         <button type="button" className="v4-buy" disabled={company.gold < managerLevelCost(d.n, d.manager.level)} onClick={() => act(c => levelUpManager(claimIncome(c, d.n, Date.now(), addXp), d.n), 'level')}>
-          Promote to Lv {d.manager.level + 1} (×{managerMult(d.manager.level + 1).toFixed(2)}) · <UiIcon name="gold" />{abbreviate(managerLevelCost(d.n, d.manager.level))}</button>
+          Level up to Lv {d.manager.level + 1} (×{managerMult(d.manager.level + 1).toFixed(2)}) · <UiIcon name="gold" />{abbreviate(managerLevelCost(d.n, d.manager.level))}</button>
         <p className="v4-muted" data-training-cap>Trains crew up to Lv {trainingCapOf(company, d.n)}. Monsters at that level learn nothing more here: post them deeper to keep growing.</p>
         <p className="v4-muted">Every level adds 25% income; every 10th level doubles it. Earnings bank for up to {company.rank >= 4 ? 12 : 8} hours.</p>
       </>}
     </Drawer>
     <Drawer open={portfolio} onClose={() => setPortfolio(false)} title="Dungeon portfolio">
+      {/* v0.8 WP-05: Collect all from the portfolio */}
+      {(() => { const all = awaySummary(company, now); return all.dungeons.length > 0 && <button type="button" className="v4-primary" disabled={all.gold + all.souls + all.items + all.gems <= 0} onClick={() => act(c => collectAll(c, Date.now()), 'coin')}>Collect all · <UiIcon name="gold" />{abbreviate(all.gold)} <UiIcon name="soul" />{abbreviate(all.souls)}{all.items > 0 ? ` · ${all.items} gear` : ''}</button>; })()}
       {[...company.dungeons].reverse().map(x => {
         const inc = pendingIncome(company, x, now);
         return <button key={x.n} type="button" className={`v6-portfolio-row ${x.n === d.n ? 'on' : ''}`} onClick={() => { setN(x.n); onFocus?.(x.n); setPortfolio(false); }}>

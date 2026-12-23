@@ -12,7 +12,8 @@ export default defineConfig({
   timeout: 120_000,
   expect: { timeout: 8_000 },
   reporter: 'list',
-  use: { baseURL, actionTimeout: 12_000, trace: 'retain-on-failure' },
+  // Reduced motion: the game shortens its animations to 1 ms, so idle loops (the breathing Play button) hold still for taps.
+  use: { baseURL, actionTimeout: 12_000, trace: 'retain-on-failure', reducedMotion: 'reduce' },
   projects: [
     { name: 'phone', use: { ...chromiumPhone, viewport: { width: 390, height: 844 } } },
     { name: 'small', use: { ...chromiumPhone, viewport: { width: 360, height: 640 } } },

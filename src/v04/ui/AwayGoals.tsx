@@ -1,0 +1,220 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { CompanyState } from '../engine/company';
+import { AWAY_MIN_HOURS, awaySummary, collectAll, type AwaySummary } from '../engine/away';
+import { themeText } from '../engine/content05';
+import { dungeonName } from '../engine/data05';
+import { ensureDaily, localDateKey } from '../engine/daily';
+import { abbreviate } from '../engine/format';
+import { longGoal, nextGoals, type Goal, type GoalLink, type GoalTab } from '../engine/goals';
+import { isUnlocked } from '../engine/unlocks'; // v0.8 rollout
+import { UiIcon } from './art';
+import type { Act } from './act';
+import { DailyBriefingPanel, objectiveText } from './DailyBriefing';
+import { useBack } from './nav';
+import { Drawer, Ledger, Sheet, Stamp } from './paper';
+import { buzz, play } from './sound';
+import './away.css';
+
+/**
+ * v0.8 WP-05 (the "While you were away" haul sheet and Collect all) and WP-11 (the Now / Today / Long goals strip).
+ * Paper Material (art direction §2.2, §2.6): the sheet is a cream statement at z4 that pops up on a spring; the tally
+ * counts up line by line; the stamp slams with a small paper spring; lists never bounce.
+ */
+
+const reduceMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const hoursText = (h: number) => (h >= 1 ? `${Math.floor(h)} h${h % 1 >= 1 / 60 ? ` ${Math.round((h % 1) * 60)} min` : ''}` : `${Math.max(1, Math.round(h * 60))} min`);
+
+/** Count from `from` to `to` over `ms` after `delay` (one frame under reduced motion). */
+export function useCountUp(to: number, { from = 0, ms = 520, delay = 0 }: { from?: number; ms?: number; delay?: number } = {}): number {
+  const [value, setValue] = useState(() => (reduceMotion() || typeof window === 'undefined' ? to : from));
+  useEffect(() => {
+    if (reduceMotion() || from === to) { setValue(to); return; }
+    let raf = 0; const start = performance.now() + delay;
+    const tick = (t: number) => {
+      const k = Math.min(1, Math.max(0, (t - start) / ms));
+      setValue(Math.round(from + (to - from) * (1 - (1 - k) ** 3)));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [to, from, ms, delay]);
+  return value;
+}
+
+/** Wallet number that rolls up from where it was when it grows (an odometer); drops snap. */
+export function Odometer({ value }: { value: number }) {
+  const [shown, setShown] = useState(value);
+  const current = useRef(value);
+  useEffect(() => {
+    const start = current.current;
+    if (value <= start || reduceMotion()) { current.current = value; setShown(value); return; }
+    let raf = 0; const t0 = performance.now();
+    const tick = (t: number) => {
+      const k = Math.min(1, Math.max(0, (t - t0) / 640));
+      const v = Math.round(start + (value - start) * (1 - (1 - k) ** 3));
+      current.current = v; setShown(v);
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return <b className="v8-odo" data-rolling={shown !== value ? 'true' : undefined}>{abbreviate(shown)}</b>;
+}
+
+/** Paper coin and soul chits fly from `from` to the wallet in the top bar (skipped under reduced motion). */
+function flyChits(from: Element | null) {
+  if (!from || typeof document === 'undefined' || reduceMotion()) return;
+  const a = from.getBoundingClientRect();
+  const targets = [document.querySelector('.v4-wallet > span:nth-child(1)'), document.querySelector('.v4-wallet > span:nth-child(2)')];
+  for (let i = 0; i < 10; i++) {
+    const soul = i % 3 === 2, target = targets[soul ? 1 : 0];
+    const b = target?.getBoundingClientRect() ?? { left: a.left, top: -40, width: 0, height: 0 };
+    const chit = document.createElement('i');
+    chit.className = `v8-chit ${soul ? 'soul' : 'gold'}`;
+    const x0 = a.left + a.width * (0.25 + 0.5 * ((i * 37) % 10) / 10), y0 = a.top + a.height / 2;
+    chit.style.left = `${x0}px`; chit.style.top = `${y0}px`;
+    document.body.appendChild(chit);
+    const dx = b.left + b.width / 2 - x0, dy = b.top + b.height / 2 - y0;
+    const anim = chit.animate?.([
+      { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1 },
+      { transform: `translate(${dx * 0.35}px, ${dy * 0.35 - 40}px) rotate(${180 + i * 30}deg) scale(1.1)`, opacity: 1, offset: 0.4 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(${360 + i * 40}deg) scale(.6)`, opacity: 0.2 },
+    ], { duration: 620 + i * 30, delay: i * 35, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+    if (anim) anim.onfinish = () => chit.remove(); else chit.remove();
+  }
+}
+
+/** Should the haul sheet open? On app open, and on resume after at least 15 minutes hidden. */
+export function useAwaySheet(company: CompanyState): [boolean, () => void] {
+  const latest = useRef(company); latest.current = company;
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (awaySummary(latest.current, Date.now()).meaningful) setOpen(true);
+    let hiddenAt = document.visibilityState === 'hidden' ? Date.now() : 0;
+    const change = () => {
+      if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+      const gone = hiddenAt ? (Date.now() - hiddenAt) / 3_600_000 : 0;
+      hiddenAt = 0;
+      if (gone >= AWAY_MIN_HOURS && awaySummary(latest.current, Date.now()).meaningful) setOpen(true);
+    };
+    document.addEventListener('visibilitychange', change);
+    return () => document.removeEventListener('visibilitychange', change);
+  }, []);
+  return [open, useCallback(() => setOpen(false), [])];
+}
+
+function TallyRow({ to, delay }: { to: number; delay: number }) {
+  const v = useCountUp(to, { delay });
+  return <>+{abbreviate(v)}</>;
+}
+
+/** The "While you were away" sheet: totals across every supervised dungeon and one Collect all. */
+export function AwaySheet({ company, act, open, onClose, now: fixedNow }: { company: CompanyState; act: Act; open: boolean; onClose: () => void; now?: number }) {
+  const [snapshot, setSnapshot] = useState<AwaySummary | null>(null);
+  const [filed, setFiled] = useState(false);
+  const tally = useRef<HTMLDivElement>(null);
+  useBack(open, onClose);
+  // Freeze the totals when the sheet opens, so the tally counts up once rather than ticking with the clock.
+  useEffect(() => { if (open) { setSnapshot(awaySummary(company, fixedNow ?? Date.now())); setFiled(false); } else setSnapshot(null); }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [open, onClose]);
+  const s = snapshot ?? (open ? awaySummary(company, fixedNow ?? Date.now()) : null);
+  if (!open || !s) return null;
+  const collect = () => {
+    if (filed) return;
+    act(c => collectAll(c, Date.now()), 'coin');
+    buzz(20);
+    setFiled(true);
+    flyChits(tally.current);
+    window.setTimeout(onClose, reduceMotion() ? 200 : 900);
+  };
+  const rows = [
+    { label: <><UiIcon name="gold" /> Gold</>, value: <TallyRow to={s.gold} delay={120} />, tone: 'gain' as const },
+    { label: <><UiIcon name="soul" /> Souls</>, value: <TallyRow to={s.souls} delay={240} />, tone: 'gain' as const },
+    ...(s.gems > 0 ? [{ label: <><i className="g6-glyph g6-gem" aria-hidden="true" /> Gems</>, value: <TallyRow to={s.gems} delay={360} />, tone: 'gain' as const }] : []),
+    ...(s.items > 0 ? [{ label: 'Gear found', value: <TallyRow to={s.items} delay={480} />, tone: 'gain' as const }] : []),
+  ];
+  const name = (n: number) => { const d = company.dungeons.find(x => x.n === n); return d ? dungeonName(d.n, themeText(d.theme).name) : `Dungeon ${n}`; };
+  return <div className="v8-away-scrim" role="presentation" onClick={onClose}>
+    <div className="v8-away-lift" onClick={e => e.stopPropagation()}>
+      <div className="v8-away" role="dialog" aria-modal="true" aria-label="While you were away">
+        <Sheet kind="statement" title="While you were away"
+          meta={[['Away', hoursText(s.awayHours)], ['Supervisors', `${s.dungeons.length} ${s.dungeons.length === 1 ? 'dungeon' : 'dungeons'}`]]}
+          stamp={filed ? <span className="v8-stamp-slam" key="filed"><Stamp text="Filed" tone="approved" /></span> : <Stamp text="Pending" tone="pending" />}>
+          <div ref={tally} className="v8-away-tally"><Ledger rows={rows} /></div>
+          {s.capped && <p className="v4-muted v8-away-note">Supervisors bank up to {s.capHours} hours. Collect before then to keep them earning.</p>}
+          <ul className="v8-away-list" aria-label="By dungeon">
+            {s.dungeons.slice(0, 4).map(l => <li key={l.n}><span>{name(l.n)}</span><b><UiIcon name="gold" />{abbreviate(l.gold)}</b></li>)}
+            {s.dungeons.length > 4 && <li><span>and {s.dungeons.length - 4} more</span></li>}
+          </ul>
+          {/* Reserved for a future "×2 haul" (ads/pass, v0.9): hidden, keeps its place in the layout contract. */}
+          <div className="v8-away-slot" data-slot="double-haul" hidden aria-hidden="true" />
+          <button type="button" className="v4-primary v4-big v8-away-collect" disabled={filed} onClick={collect}>{filed ? 'Collected' : 'Collect all'}</button>
+        </Sheet>
+        <button type="button" className="v8-away-x" aria-label="Close" onClick={onClose}>✕</button>
+      </div>
+    </div>
+  </div>;
+}
+
+// ---------- WP-11 goals strip ----------
+const TAB_EVENT = 'da:v08-tab';
+/** Ask the app shell to switch tabs (the strip lives deep inside Home). */
+export function requestTab(tab: GoalTab) { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(TAB_EVENT, { detail: tab })); }
+export function useTabRequests(onTab: (tab: GoalTab) => void) {
+  const ref = useRef(onTab); ref.current = onTab;
+  useEffect(() => {
+    const on = (e: Event) => ref.current((e as CustomEvent<GoalTab>).detail);
+    window.addEventListener(TAB_EVENT, on);
+    return () => window.removeEventListener(TAB_EVENT, on);
+  }, []);
+}
+
+export type HomeLink = Exclude<GoalLink, { tab: GoalTab } | { collect: true } | { briefing: true }>;
+
+function Cell({ label, goal, sub, onClick }: { label: string; goal: Goal; sub?: string; onClick: () => void }) {
+  return <button type="button" className="v8-goal" data-free={goal.free ? 'true' : undefined} data-goal={goal.id} onClick={onClick}
+    aria-label={`${label}: ${goal.text}${sub ? `, ${sub}` : ''}${goal.free ? ' (free to claim)' : ''}`}>
+    <span className="v8-goal-label">{label}{goal.free && <i className="v8-goal-dot" aria-label="Free to claim" />}</span>
+    <span className="v8-goal-text">{goal.text}</span>
+    {sub && <small className="v8-goal-sub">{sub}</small>}
+  </button>;
+}
+
+/** Now / Today / Long: three compact cells under the dungeon header. Each is one tap to its screen. */
+export function GoalsStrip({ company, act, onHome, today: fixedToday, now: fixedNow }: { company: CompanyState; act: Act; onHome: (link: HomeLink) => void; today?: string; now?: number }) {
+  const today = fixedToday ?? localDateKey(new Date());
+  const [tick, setTick] = useState(() => fixedNow ?? Date.now());
+  useEffect(() => { if (fixedNow !== undefined) return; const t = window.setInterval(() => setTick(Date.now()), 15000); return () => window.clearInterval(t); }, [fixedNow]);
+  const stored = company.daily?.date;
+  useEffect(() => { if (stored !== today) act(c => ensureDaily(c, today)); }, [stored, today, act]);
+  const [briefing, setBriefing] = useState(false);
+  const strip = useRef<HTMLDivElement>(null);
+  const goals = nextGoals(company, fixedNow ?? tick, today);
+  const go = (link: GoalLink) => {
+    play('tap');
+    if ('collect' in link) {
+      act(c => collectAll(c, Date.now()), 'coin'); buzz(20);
+      flyChits(strip.current?.querySelector('[data-goal="collect"]') ?? null);
+      setTick(Date.now());
+    } else if ('briefing' in link) setBriefing(true);
+    else if ('tab' in link) requestTab(link.tab);
+    else onHome(link);
+  };
+  // v0.8 rollout: Case Files goals wait for the Case Files department (an empty binder leaves the dungeon clear or buyout).
+  const long = goals.long?.id.startsWith('casefile:') && !isUnlocked(company, 'case_files') ? longGoal({ ...company, album: {}, albumClaimed: [] }) : goals.long;
+  const todaySub = goals.today.detail ?? (goals.today.open ? objectiveText(goals.today.open) : undefined);
+  return <div className="v8-goals" ref={strip} role="group" aria-label="Goals">
+    <Cell label="Now" goal={goals.now} sub={goals.now.detail} onClick={() => go(goals.now.go)} />
+    {isUnlocked(company, 'daily_briefing') && <Cell label="Today" goal={goals.today} sub={todaySub} onClick={() => go(goals.today.go)} />}{/* v0.8 rollout */}
+    {long && <Cell label="Long" goal={long} sub={long.detail} onClick={() => go(long.go)} />}
+    <Drawer open={briefing} onClose={() => setBriefing(false)} title="Daily Shift Briefing">
+      <DailyBriefingPanel company={company} act={act} today={today} />
+    </Drawer>
+  </div>;
+}

@@ -1,7 +1,7 @@
 import { RARITY_MULT, UNLOCKS } from './data';
 import { CONTENT, gearDef } from './content';
 import { attributeCost, canPromote, rankCap, soulCost } from './economy';
-import { addXp, buySoulLevel, buyAttribute, equip, hire, hirePrice, levelItem, levelItemCost, promote, tavernRarities } from './actions';
+import { addXp, buySoulLevel, buyAttribute, equip, exitVouchers, hire, hirePrice, levelItem, levelItemCost, promote, tavernRarities } from './actions';
 import { newCompany, type CompanyState } from './company';
 import { capacity, claimIncome, dungeonOf, emptyDesks, hireManager, hireTemps, levelUpManager, postOf, postsOf, station, stationedIn, tempCount, totalLevels, upgradePrice, upgradeTile, type DungeonState, type Post } from './dungeon';
 import { incomePerHour, managerCost, managerLevelCost } from './data05';
@@ -13,8 +13,8 @@ import { chooseBuild, chooseMemo, choosePath, isSkillOffer, pickOffer, resolveRa
 import { monsterStats } from './stats';
 import { CORES, SLOTS, type SubId } from './types';
 import { monsterRarity, rarityIndex } from './recruit';
-import { CONTRACT, TIER_UNLOCK_RANK } from './data07';
-import { LEGENDARY_IDS, hireContract, hireCostFor, lockedByRaid, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
+import { CONTRACT, EXIT_INTERVIEW, TIER_UNLOCK_RANK } from './data07';
+import { LEGENDARY_IDS, contractPool, hireContract, hireCostFor, lockedByRaid, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
 import { CAREER_UNLOCK_LEVEL, careerPaths, chooseCareer, type CareerEffectKind, type CareerPath } from './careers';
 
 /** Seconds of real play: a roll with its landing, a battle at 2×, and a pick or choice. */
@@ -47,7 +47,47 @@ export interface SimOptions {
   temps?: boolean | 'bosses';
   /** Start from this company instead of a new one (buyout modelling), and stop once this dungeon is cleared. */
   start?: CompanyState; stopAtClear?: number;
+  /** v0.8 WP-01: how forks are played. 'random' (default) is `turn % options`; 'smart' previews where each corridor lands. */
+  forks?: ForkPolicy;
+  /** Recruiting-economy study (docs/36_RECRUITING_ECONOMY.md): optional policy hooks; absent = the shipped policy player. */
+  policy?: SimPolicy;
 }
+/** Context handed to `SimPolicy` hooks: the dungeon about to be raided, seconds of play so far and the gold book. */
+export interface PolicyContext { n: number; seconds: number; book: Book }
+/**
+ * Prototype hooks for recruiting options (docs/36). Each is optional and none changes engine rules: prices are settled
+ * around the engine's own `hire`, and anything else is a CompanyState → CompanyState step the study harness supplies.
+ */
+export interface SimPolicy {
+  /** Runs at the start of `spend`, after supervisors (free recruits, merge-focused buying, bulk recruits). */
+  beforeSpend?: (c: CompanyState, ctx: PolicyContext) => CompanyState;
+  /** Gold the policy player pays for tavern candidate `index` instead of `hireCostFor` (discount prototypes). */
+  hirePrice?: (c: CompanyState, index: number) => number;
+  /** Replaces `mergeDuplicates` at the end of `spend` (its gold is booked as 'merge'). */
+  merge?: (c: CompanyState, ctx: PolicyContext) => CompanyState;
+  /** Runs after every raid (defections, vouchers). */
+  afterRaid?: (c: CompanyState, ctx: PolicyContext & { won: boolean }) => CompanyState;
+  /** Sees every booked amount with its time (finer windows than `perHour`). */
+  onBook?: (kind: GoldIn | GoldOut, amount: number, seconds: number) => void;
+}
+/** v0.8 WP-01 fork policies (the designer's probe: a landing-aware player against the v0.5 `turn % length` player). */
+export type ForkPolicy = 'random' | 'smart';
+/** v0.8 WP-01: what a landing is worth to the dungeon (design team B's probe scores; burnt fires and empty rooms are 0). */
+const LANDING_SCORE: Partial<Record<string, number>> = { trap: 3, minion_room: 2, build: 1, card_shrine: 1, vault: -1, shrine: -2, campfire: -3 };
+/** v0.8 WP-01: the landing-aware fork choice: preview each corridor's landing and take the best-scoring one. */
+export function smartFork(c: CompanyState): number {
+  const r = c.raid!, d = dungeonOf(c, r.dungeon);
+  let best = r.fork!.options[0]!, bestScore = -Infinity;
+  for (const option of r.fork!.options) {
+    const pos = attempt(() => choosePath(c, option))?.raid?.pos ?? r.pos;
+    const tile = d.tiles[pos];
+    const spent = (tile?.kind === 'campfire' && r.burnt?.includes(pos)) || (tile?.kind === 'minion_room' && !(d.rooms[String(pos)] ?? []).some(uid => (r.monsterHp[uid] ?? 1) > 0));
+    const score = spent ? 0 : LANDING_SCORE[tile?.kind ?? ''] ?? 0;
+    if (score > bestScore) { bestScore = score; best = option; }
+  }
+  return best;
+}
+// end v0.8 WP-01
 type ResolvedOptions = Required<Pick<SimOptions, 'talents' | 'dailies' | 'crew' | 'temps'>> & SimOptions;
 export const SIM_DEFAULTS: Readonly<ResolvedOptions> = { talents: true, dailies: true, crew: 'roaming', temps: false };
 /** SIM_DEFAULTS merged with the caller's options (HEAD-style `{ talents, dailies }` or audit-style `{ crew, temps, start }`). */
@@ -55,7 +95,7 @@ export const simOptions = (options: SimOptions = {}): ResolvedOptions =>
   ({ ...SIM_DEFAULTS, ...Object.fromEntries(Object.entries(options).filter(([, v]) => v !== undefined)) } as ResolvedOptions);
 /** Where gold came from and went, per hour of play (economy audit, docs/26_ECONOMY_AUDIT.md). */
 export const GOLD_IN = ['pot', 'consolation', 'tickets', 'memos', 'supervisor', 'sales', 'daily'] as const;
-export const GOLD_OUT = ['theft', 'salary', 'hire', 'build', 'forge', 'training', 'supervisors'] as const;
+export const GOLD_OUT = ['theft', 'salary', 'hire', 'merge', 'build', 'forge', 'training', 'supervisors'] as const;
 export type GoldIn = typeof GOLD_IN[number];
 export type GoldOut = typeof GOLD_OUT[number];
 export type Book = (kind: GoldIn | GoldOut, amount: number) => void;
@@ -117,6 +157,8 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
   const opts = simOptions(options);
   const crew = opts.crew;
   const track = (kind: GoldOut, next: CompanyState): CompanyState => { book(kind, c.gold - next.gold); return next; };
+  const policy = opts.policy;
+  const ctx: PolicyContext = { n, seconds: now / 1000, book };
   for (const d of c.dungeons) if (d.cleared && !d.manager && c.gold >= managerCost(d.n) * 1.5) c = track('supervisors', hireManager(c, d.n, now));
   // Supervisor levels that pay for themselves within ~2 hours of that dungeon's income.
   for (const x of c.dungeons) for (let guard = 0; guard < 100; guard++) {
@@ -127,6 +169,7 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
     if (cost > 2 * incomePerHour(m.n, totalLevels(m), staff, tiles, m.manager.level) || c.gold < cost) break;
     c = track('supervisors', levelUpManager(c, m.n));
   }
+  if (policy?.beforeSpend) c = policy.beforeSpend(c, ctx);
   const d = () => dungeonOf(c, n);
   for (let guard = 0; guard < 5000; guard++) {
     if (canPromote(c.attributes, c.rank)) { const up = attempt(() => promote(c)); if (up) { c = up; continue; } }
@@ -136,10 +179,16 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
     const wanted = crew === 'dedicated' ? c.monsters.length < c.dungeons.reduce((t, x) => t + deskTotal(c, x), 0)
       : crew === 'sticky' ? deskTotal(c, newest) > stationedIn(newest).length + c.monsters.filter(m => !postOf(c, m.uid)).length
       : c.monsters.length < deskTotal(c, d()) + managed;
+    // v0.8 recruiting D2: an Exit Interview voucher pays for the hire when a desk wants filling, or when the voucher
+    // stack is full (a fourth would be lost). The voucher goes on the highest-tier, then dearest, candidate.
+    if ((wanted || exitVouchers(c) >= EXIT_INTERVIEW.cap) && exitVouchers(c) > 0) {
+      const pick = voucherCandidate(c);
+      if (pick !== null) { const hired = attempt(() => hire(c, pick, { voucher: true })); if (hired) { c = hired; continue; } }
+    }
     // v0.7 roster: hire the highest-tier candidate whose tiered price (hireCostFor) fits the budget.
     if (wanted) {
-      const pick = bestCandidate(c);
-      if (pick !== null) { const hired = attempt(() => hire(c, pick)); if (hired) { c = track('hire', hired); continue; } }
+      const pick = bestCandidate(c, policy?.hirePrice);
+      if (pick !== null) { const hired = attempt(() => hireAt(c, pick, policy?.hirePrice?.(c, pick))); if (hired) { c = track('hire', hired); continue; } }
     }
     const core = [...CORES].filter(k => c.attributes[k] < rankCap(c.rank)).sort((a, b) => c.attributes[a] - c.attributes[b])[0];
     const coreCost = core ? attributeCost(c.attributes[core] + 1, c.rank) : Infinity;
@@ -173,10 +222,11 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
     break;
   }
   // v0.7 roster: from rank 6, a Hiring Contract whenever 150 gems are banked, until every legendary type is on staff.
-  if (c.rank >= TIER_UNLOCK_RANK.epic) for (let guard = 0; guard < 4 && c.gems >= CONTRACT.gems && LEGENDARY_IDS.some(id => !c.monsters.some(m => m.type === id)); guard++) c = hireContract(c);
+  if (c.rank >= TIER_UNLOCK_RANK.epic) for (let guard = 0; guard < 4 && contractPool().length > 0 && c.gems >= CONTRACT.gems && LEGENDARY_IDS.some(id => !c.monsters.some(m => m.type === id)); guard++) c = hireContract(c); // v0.8 WP-07: art-ready types only
   // v0.7 careers: everyone at Associate without a path picks the one that helps fights most; then merge duplicates.
   c = pickCareers(c);
-  c = track('hire', mergeDuplicates(c));
+  // Merger fees are their own sink (they were booked as 'hire' before the recruiting study).
+  c = track('merge', policy?.merge ? policy.merge(c, ctx) : mergeDuplicates(c));
   // Treasury: a Rare Chest whenever 40+ gems are banked.
   for (let guard = 0; guard < 50 && c.gems >= chestPrice(c, 'rare'); guard++) { const g = c.gold; c = openChest(c, 'rare').company; book('sales', c.gold - g); }
   if (c.rank >= UNLOCKS.blacksmith) {
@@ -201,17 +251,37 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
 }
 
 // ---------- v0.7 roster & careers policy ----------
-/** Index of the best affordable tavern candidate (highest tier, then cheapest), or null. */
-export function bestCandidate(c: CompanyState): number | null {
+/** Index of the best affordable tavern candidate (highest tier, then cheapest), or null. `price` overrides `hireCostFor`. */
+export function bestCandidate(c: CompanyState, price?: (c: CompanyState, index: number) => number): number | null {
   let best: { i: number; tier: number; cost: number } | null = null;
   const rarities = tavernRarities(c);
   c.tavern.candidates.forEach((type, i) => {
     const rarity = rarities[i]!;
-    const cost = hireCostFor(c, type, rarity), tier = rarityIndex(rarity);
+    const cost = price ? price(c, i) : hireCostFor(c, type, rarity), tier = rarityIndex(rarity);
     if (c.gold < cost || cost >= c.gold * 0.6) return;
     if (!best || tier > best.tier || (tier === best.tier && cost < best.cost)) best = { i, tier, cost };
   });
   return (best as { i: number } | null)?.i ?? null;
+}
+/** v0.8 recruiting D2: the candidate the policy player spends a voucher on (highest tier, then dearest; never a free hire). */
+export function voucherCandidate(c: CompanyState): number | null {
+  let best: { i: number; tier: number; cost: number } | null = null;
+  const rarities = tavernRarities(c);
+  c.tavern.candidates.forEach((type, i) => {
+    const rarity = rarities[i]!, cost = hireCostFor(c, type, rarity), tier = rarityIndex(rarity);
+    if (cost === 0) return;
+    if (!best || tier > best.tier || (tier === best.tier && cost > best.cost)) best = { i, tier, cost };
+  });
+  return (best as { i: number } | null)?.i ?? null;
+}
+/** Hire tavern candidate `index` for `price` gold (default: the engine's own price). The engine's `hire` does the rest. */
+export function hireAt(c: CompanyState, index: number, price?: number): CompanyState {
+  if (price === undefined) return hire(c, index);
+  if (c.gold < price) throw new Error(`Not enough gold (${price} needed).`);
+  const type = c.tavern.candidates[index];
+  if (!type) throw new Error('No candidate in that spot.');
+  const engine = hireCostFor(c, type, tavernRarities(c)[index]);
+  return { ...hire({ ...c, gold: c.gold + engine }, index), gold: c.gold - price };
 }
 const CAREER_PRIORITY: CareerEffectKind[] = ['post_stat_pct', 'stat_pct', 'shield_start', 'enemy_stat_pct', 'lifesteal', 'heal_pct', 'heal_post', 'ignore_def', 'splash',
   'taunt', 'weaken_on_hit', 'skill_level', 'poison_stack', 'cleanse_once', 'xp_pct', 'trap_pct', 'gold_pct', 'loot_upgrade', 'bones_per_fight', 'vault_guard', 'room_cost_pct', 'memo_pct', 'hire_pct'];
@@ -249,7 +319,7 @@ const rollSeconds = (speed: number) => Math.max(0.65, 1.15 / speed) + 4 * Math.m
 export const raidMinutes = (s: RaidShape, speed = 1) => (s.rolls * rollSeconds(speed) + s.battles * 3 + s.actions * Math.max(0.32, 0.95 / speed) + s.choices * 6) / 60;
 
 /** Play one raid to the end. Returns the company and the seconds it took. */
-export function playRaid(c: CompanyState, n: number, book: Book = () => {}): { company: CompanyState; seconds: number; won: boolean; shape: RaidShape } {
+export function playRaid(c: CompanyState, n: number, book: Book = () => {}, forks: ForkPolicy = 'random'): { company: CompanyState; seconds: number; won: boolean; shape: RaidShape } {
   const start = c.gold;
   c = startRaid(c, n);
   let seconds = 0, memos = 0;
@@ -265,7 +335,7 @@ export function playRaid(c: CompanyState, n: number, book: Book = () => {}): { c
       c = pickOffer(c, best); seconds += SECONDS.choice; shape.choices += 1;
     } else if (r.stage === 'build') { c = chooseBuild(c, 0); seconds += SECONDS.choice; shape.choices += 1; }
     else if (r.stage === 'memo') { const g = c.gold; c = chooseMemo(c, 0); seconds += SECONDS.choice; shape.choices += 1; if (c.raid) memos += c.gold - g; }
-    else if (r.stage === 'fork') { c = choosePath(c, r.fork!.options[r.turn % r.fork!.options.length]!); seconds += SECONDS.choice / 2; shape.choices += 0.5; }
+    else if (r.stage === 'fork') { c = choosePath(c, forks === 'smart' ? smartFork(c) : r.fork!.options[r.turn % r.fork!.options.length]!); seconds += SECONDS.choice / 2; shape.choices += 0.5; }
   }
   const o = c.lastOutcome;
   if (o) {
@@ -329,6 +399,7 @@ export function simulatePacing(seed: string, maxHours: number, options: SimOptio
   const hourAt = (t: number) => { const h = Math.floor(t / 3600); while (perHour.length <= h) perHour.push(emptyHour(perHour.length + 1)); return perHour[h]!; };
   const book: Book = (kind, amount) => {
     if (!amount) return;
+    opts.policy?.onBook?.(kind, amount, seconds);
     const h = hourAt(seconds);
     if ((GOLD_IN as readonly string[]).includes(kind)) h.income[kind as GoldIn] += amount; else h.spend[kind as GoldOut] += amount;
   };
@@ -357,7 +428,7 @@ export function simulatePacing(seed: string, maxHours: number, options: SimOptio
     const starved = unstaffed > 0;
     const before = c.gold;
     const raidKey = `${n}:${dungeonOf(c, n).cleared ? 'R' : dungeonOf(c, n).raidsWon + 1}`;
-    const result = playRaid(c, n, book);
+    const result = playRaid(c, n, book, opts.forks); // v0.8 WP-01: fork policy
     const t = trace[raidKey] ?? [0, 0]; trace[raidKey] = [t[0] + 1, t[1] + (result.won ? 1 : 0)];
     if (!dungeonOf(c, n).cleared) shapes.push({ n, shape: result.shape, won: result.won });
     const took = Math.max(30, result.seconds);
@@ -367,6 +438,7 @@ export function simulatePacing(seed: string, maxHours: number, options: SimOptio
     h.desks += (crew === 'dedicated' ? c.dungeons : crew === 'sticky' ? [c.dungeons.at(-1)!] : [dungeonOf(c, n)]).reduce((t, x) => t + deskTotal(c, x), 0) * took;
     if (starved) h.starvedSeconds += took;
     c = result.company; seconds += took; raids += 1;
+    if (opts.policy?.afterRaid) c = opts.policy.afterRaid(c, { n, seconds, book, won: result.won });
     active += Math.max(0, c.gold - before);
     if (result.won) { wins += 1; if (firstWin === null) firstWin = seconds / 3600; }
     losses = n === frontier.n ? (result.won ? 0 : losses + 1) : Math.max(0, losses - 2);

@@ -5,6 +5,8 @@ import { DAILY_REWARD, claimObjective, claimableCount, ensureDaily, localDateKey
 import { Drawer } from './paper';
 import { objectiveFlavor } from '../engine/text07'; // v0.7 art plumbing: daily.json flavour subtitles
 import type { Act } from './act';
+import { withReward } from './reward/store'; // v0.8 WP-06
+import { claimMoment } from './reward/moments'; // v0.8 WP-06
 import './v07.css';
 
 const plural = (n: number, one: string, many = `${one}s`) => (n === 1 ? one : many);
@@ -55,7 +57,7 @@ export function DailyBriefingPanel({ company, act, today }: { company: CompanySt
             <i style={{ width: `${(100 * progress) / o.target}%` }} /></div>
           <small>{progress}/{o.target} · reward {DAILY_REWARD.perObjective} gems</small>
           {daily.claimed[i] ? <span className="v7-badge quiet">Filed</span>
-            : <button type="button" className="v7-btn" disabled={!ready} onClick={() => act(c => claimObjective(ensureDaily(c, date), i), 'coin')}>Claim</button>}
+            : <button type="button" className="v7-btn" disabled={!ready} onClick={() => act(withReward(c => claimObjective(ensureDaily(c, date), i), (b, a) => claimMoment(b, a, { key: `daily:${b.seed}:${date}:${i}`, title: 'Objective filed', subtitle: objectiveText(o) })), 'coin')}>Claim</button>}{/* v0.8 WP-06 */}
         </li>;
       })}
     </ul>

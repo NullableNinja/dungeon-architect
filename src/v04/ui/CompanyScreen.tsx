@@ -16,6 +16,10 @@ import { CaseFilesButton } from './CaseFiles';
 import { DirectorsScreen } from './Directors';
 import { BuyoutButton } from './Buyout';
 import { requestOrientation } from './help/seen';
+import { Gate, LockedChip } from './Unlocks'; // v0.8 rollout
+import type { FeatureId } from '../engine/unlocks';
+
+const COMPANY_FEATURES: readonly FeatureId[] = ['strategy_board', 'directors', 'buyout', 'case_files'];
 
 import { coreText, STAT_NAMES } from './describe';
 import type { Act } from './act';
@@ -29,6 +33,11 @@ function buyMax(c: CompanyState, core: CoreId): CompanyState {
   }
   return c;
 }
+/** v0.8 WP-14: what MAX would really spend (no "FREE" on a button that costs gold), and how many levels it buys. */
+export function maxCost(c: CompanyState, core: CoreId): { gold: number; levels: number } {
+  const after = buyMax(c, core);
+  return { gold: c.gold - after.gold, levels: after.attributes[core] - c.attributes[core] };
+}
 
 export function CompanyScreen({ company, act, onNotice = () => {} }: { company: CompanyState; act: Act; onNotice?: (m: string) => void }) {
   const cap = rankCap(company.rank);
@@ -39,7 +48,14 @@ export function CompanyScreen({ company, act, onNotice = () => {} }: { company: 
   const [board, setBoard] = useState(false);
   return <div className="v4-screen v4-company">
     <button type="button" className="v6-handbook-row" onClick={() => setHandbook(true)}><span className="v6-label">Employee Handbook</span><b>How everything works · replay the orientation</b></button>
-    <div className="v7-company-row"><StrategyBoardButton company={company} act={act} /><CaseFilesButton company={company} act={act} /><BuyoutButton company={company} act={act} onNotice={onNotice} /><button type="button" className="v6-handbook-row" onClick={() => setBoard(true)}><span className="v6-label">The Board of Directors</span><b>{(company.directors ?? []).length} of 6 Lords on the board</b></button></div>
+    {/* v0.8 rollout (docs/35): each department appears when it opens; one quiet chip names the next. */}
+    <div className="v7-company-row">
+      <Gate company={company} id="strategy_board"><StrategyBoardButton company={company} act={act} /></Gate>
+      <Gate company={company} id="case_files"><CaseFilesButton company={company} act={act} /></Gate>
+      <Gate company={company} id="buyout"><BuyoutButton company={company} act={act} onNotice={onNotice} /></Gate>
+      <Gate company={company} id="directors"><button type="button" className="v6-handbook-row" onClick={() => setBoard(true)}><span className="v6-label">The Board of Directors</span><b>{(company.directors ?? []).length} of 6 Lords on the board</b></button></Gate>
+    </div>
+    <LockedChip company={company} ids={COMPANY_FEATURES} />
     <Drawer open={board} onClose={() => setBoard(false)} title="Board of Directors" wide><DirectorsScreen company={company} act={act} /></Drawer>
     <HandbookDrawer open={handbook} onClose={() => setHandbook(false)} onReplayOrientation={() => { act(requestOrientation); setHandbook(false); }} />
     <SceneBanner id="bg_company" />
@@ -49,8 +65,9 @@ export function CompanyScreen({ company, act, onNotice = () => {} }: { company: 
       <div className="v4-rank-copy">
         <small>Rank {company.rank}</small>
         <h2>{rankTitle(company.rank)}</h2>
-        <div className="v4-meter" aria-label={`${done} of 50 levels this rank`}><i style={{ width: `${(done / 50) * 100}%` }} /></div>
-        <p>{done}/50 training levels · Review: {review} raids won {company.counters.raidsWon >= review ? '✓' : `(${company.counters.raidsWon} so far)`}</p>
+        <div className="v4-meter" aria-label={`${done} of ${CORES.length * 10} training levels this rank`}><i style={{ width: `${(done / (CORES.length * 10)) * 100}%` }} /></div>
+        {/* v0.8 WP-14: say which count this is (this rank's 10 levels per attribute), so it can't be read as an attribute level. */}
+        <p>This rank: {done} of {CORES.length * 10} training levels (10 per attribute) · Review: {review} raids won {company.counters.raidsWon >= review ? '✓' : `(${company.counters.raidsWon} so far)`}</p>
       </div>
       <button type="button" className={`v4-primary ${ready ? 'v4-glow' : ''}`} disabled={!ready} onClick={() => act(promote, 'rankup')}>
         {company.rank >= MAX_RANK ? 'Top of the ladder' : ready ? `Promote to ${rankTitle(company.rank + 1)}` : 'Promotion'}
@@ -75,7 +92,7 @@ export function CompanyScreen({ company, act, onNotice = () => {} }: { company: 
             <button type="button" className="v4-buy" disabled={atCap || company.gold < cost} onClick={() => act(c => buyAttribute(c, core), 'coin')}>
               {atCap ? 'Capped' : cost === 0 ? 'Free' : <><UiIcon name="gold" /> {abbreviate(cost)}</>}
             </button>
-            {!atCap && <button type="button" className="v4-buy-max" disabled={company.gold < cost} onClick={() => act(c => buyMax(c, core), 'coin')}>Max</button>}
+            {!atCap && (() => { const max = maxCost(company, core); return <button type="button" className="v4-buy-max" disabled={max.levels === 0} aria-label={`Buy ${max.levels} levels for ${max.gold} gold`} onClick={() => act(c => buyMax(c, core), 'coin')}>Max{max.levels > 0 && <> +{max.levels} · <UiIcon name="gold" />{abbreviate(max.gold)}</>}</button>; })()}
           </div>
         </li>;
       })}

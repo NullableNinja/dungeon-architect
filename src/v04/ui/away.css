@@ -1,0 +1,85 @@
+/* v0.8 WP-05 (haul sheet) and WP-11 (goals strip). Paper Material: art direction §2.2 elevation, §2.6 motion.
+   Tokens fall back to literal values until the reskin's paper.css lands. One lamp, upper left: every shadow x >= 0. */
+:root {
+  --v8-spring: var(--pm-spring, cubic-bezier(.34, 1.56, .64, 1));
+  --v8-ease-out: var(--pm-ease-out, cubic-bezier(.2, .8, .2, 1));
+  --v8-ease-in: var(--pm-ease-in, cubic-bezier(.4, 0, 1, 1));
+}
+
+/* ---------- WP-11 goals strip: three z1 chits under the dungeon header ---------- */
+.v8-goals { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; }
+.v8-goal {
+  position: relative; min-width: 0; min-height: 48px; display: grid; align-content: start; gap: 1px; padding: 5px 8px 6px;
+  border: 0; border-radius: 2px; text-align: left; cursor: pointer; color: var(--text, #f1e3d3);
+  background: var(--ink-2, #22111a);
+  /* z1 chit: hard core edge, contact shadow, lit bevel */
+  box-shadow: 1px 2px 0 var(--pm-edge-black, #4a2a30), 2px 3px 2px rgb(0 0 0 / .35), inset 1px 1px 0 rgb(255 255 255 / .07);
+  transition: transform 80ms var(--v8-ease-out), box-shadow 80ms var(--v8-ease-out);
+}
+.v8-goal:first-child { background: linear-gradient(90deg, #3a0b16, var(--ink-2, #22111a) 70%); }
+.v8-goal:active { transform: translate(1px, 2px); box-shadow: inset 1px 1px 0 rgb(255 255 255 / .05); }
+.v8-goal:focus-visible { outline: 2px solid var(--hot, #ff3d8b); outline-offset: 1px; }
+.v8-goal-label { display: flex; align-items: center; gap: 4px; font-size: .58rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--gold6, #e7b84c); text-shadow: 0 1px 0 rgb(0 0 0 / .5); }
+.v8-goal-text { font-size: .72rem; font-weight: 700; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.v8-goal-sub { font-size: .62rem; font-weight: 700; line-height: 1.2; color: var(--pm-manila, #d9b77e); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The one red dot (free to claim) */
+.v8-goal-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--hot, #ff3d8b); box-shadow: 1px 1px 0 #a0124f; }
+
+/* ---------- WP-05 haul sheet: a cream statement popped up at z4 over a dimmed desk ---------- */
+.v8-away-scrim {
+  position: fixed; inset: 0; z-index: 64; display: grid; place-items: center; padding: 16px;
+  background: radial-gradient(120% 90% at 50% 40%, rgb(11 6 7 / .6), rgb(11 6 7 / .86)); animation: v8-fade 160ms var(--v8-ease-out) both;
+}
+/* clip-path trap (art direction §4.2): the clipped sheet takes its elevation from a drop-shadow on this wrapper */
+.v8-away-lift {
+  width: min(360px, 100%); perspective: 700px;
+  filter: drop-shadow(2px 5px 0 var(--pm-edge-cream, #cdb79c)) drop-shadow(4px 8px 6px rgb(0 0 0 / .45)) drop-shadow(12px 24px 40px rgb(0 0 0 / .5));
+}
+.v8-away { position: relative; transform-origin: 50% 100%; animation: v8-rise 320ms var(--v8-spring) both; }
+.v8-away .v6-sheet { padding: 16px 16px 14px; }
+.v8-away .v6-sheet-title { font-size: 1.45rem; }
+.v8-away .v6-sheet-head { min-height: 44px; padding-right: 30px; }
+.v8-away-tally .v6-ledger { font-size: .95rem; }
+.v8-away-tally .v6-ledger th { display: flex; align-items: center; gap: 6px; }
+.v8-away-tally .v6-ledger th .v4-ui-icon, .v8-away-tally .v6-ledger th img, .v8-away-tally .v6-ledger th .g6-glyph { width: 20px; height: 20px; }
+.v8-away-tally .v6-ledger td { font-size: 1.05rem; }
+.v8-away-note { margin: 0; font-size: .74rem; }
+.v8-away-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: .74rem; color: #6b4a52; }
+.v8-away-list li { display: flex; justify-content: space-between; gap: 8px; }
+.v8-away-list li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v8-away-list li b { display: inline-flex; align-items: center; gap: 3px; color: #3a1a22; font-variant-numeric: tabular-nums; }
+.v8-away-list li b > * { width: 14px; height: 14px; }
+.v8-away-collect { width: 100%; min-height: 52px; margin-top: 4px; font-size: 1rem; }
+.v8-away-slot[hidden] { display: none; }
+.v8-away-x {
+  position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 2px; background: transparent; color: #6b4a52; font-size: 1.1rem; cursor: pointer;
+}
+.v8-away-x:focus-visible { outline: 2px solid var(--crimson, #b3122e); }
+/* Stamp slam with a small paper spring (art direction §2.6), and a 2 px nudge of the sheet at contact */
+.v8-stamp-slam { display: inline-block; }
+.v8-stamp-slam .v6-stamp { animation: v8-slam 260ms var(--v8-spring) both; }
+.v8-away:has(.v8-stamp-slam) .v6-sheet { animation: v8-nudge 120ms 180ms var(--v8-ease-out) both; }
+
+/* Paper chits flying to the wallet (z5: in hand) */
+.v8-chit {
+  position: fixed; z-index: 80; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; pointer-events: none;
+  background: var(--gold6, #e7b84c); box-shadow: 1px 2px 0 var(--pm-edge-gold, #8a5a1c), inset 1px 1px 0 #fff1c2;
+}
+.v8-chit.soul { background: #9b7bffcc; box-shadow: 1px 2px 0 var(--pm-edge-arcane, #5b3fc0), inset 1px 1px 0 rgb(255 255 255 / .4); }
+.v8-odo { font: inherit; font-variant-numeric: tabular-nums; }
+.v8-odo[data-rolling] { color: var(--gold6, #e7b84c); }
+
+@keyframes v8-fade { from { opacity: 0; } }
+@keyframes v8-rise { from { transform: rotateX(-90deg); opacity: 0; } 30% { opacity: 1; } to { transform: rotateX(0); } }
+@keyframes v8-slam { 0% { transform: scale(1.6) rotate(-8deg); opacity: 0; } 70% { transform: scale(.94) rotate(-8deg); opacity: .9; } 100% { transform: scale(1) rotate(-8deg); opacity: .9; } }
+@keyframes v8-nudge { 50% { transform: translate(1px, 2px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .v8-away-scrim, .v8-away, .v8-stamp-slam .v6-stamp, .v8-away:has(.v8-stamp-slam) .v6-sheet { animation: none; }
+  .v8-goal { transition: none; }
+}
+
+/* WP-11: when the Director's Chair shares the chips row, keep the row in flow (.v7-home-row sets position: relative,
+   which would otherwise re-apply the legacy floating-chips offset). */
+.v6-home-chips.v7-home-row { position: static; }

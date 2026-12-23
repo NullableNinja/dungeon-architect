@@ -1,9 +1,13 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { newCompany, type CompanyState } from '../engine/company';
+import { newPlayerCompany } from '../engine/newPlayer'; // v0.8 WP-03
+import { stampInterim } from '../engine/firstSession'; // v0.8 WP-03
+import { withStaffBanking } from '../engine/staffing'; // v0.8 X-04
 import { CONTENT, rankTitle } from '../engine/content';
 import { UNLOCKS } from '../engine/data';
 import { abbreviate } from '../engine/format';
 import { loadSave, V04_SAVE_KEY, writeSave } from '../engine/save';
+import { createSaveScheduler, type SaveScheduler } from './saveScheduler';
 import { RankBadge, UiIcon } from './art';
 import { MonsterSprite } from './art05';
 import { StaffCameo } from './StaffCameo';
@@ -16,12 +20,24 @@ import { CHESTS, chestPrice } from '../engine/treasury';
 import type { PageId } from './help/handbook';
 const HELP_TOPIC: Record<'home' | 'crew' | 'gear' | 'hire' | 'company', PageId> = { home: 'raids', crew: 'crew', gear: 'blacksmith', hire: 'tavern', company: 'promotion' };
 import { useBack } from './nav';
+// v0.8 WP-05 / WP-11
+import { freeClaims } from '../engine/goals';
+import { localDateKey } from '../engine/daily';
+import { AwaySheet, Odometer, useAwaySheet, useTabRequests } from './AwayGoals';
 import { gearBadge } from '../engine/equip';
 import { pendingIncome, stationedIn } from '../engine/dungeon';
 import { attributeCost, canPromote, rankCap } from '../engine/economy';
 import { hirePrice } from '../engine/actions';
 import { reviewRaids } from '../engine/data05';
 import { CORES } from '../engine/types';
+import type { Autopilot } from './RaidView';
+import { CurrencySheet, gemRing, type Currency } from './CurrencySheet'; // v0.8 WP-14
+import './v08.css'; // v0.8 QoL
+// v0.8 tiered rollout (docs/35_FEATURE_ROLLOUT.md)
+import { announceUnlocks, baselineUnlocks, isUnlocked, needsBaseline, pendingAnnouncements, setShowAllFeatures, showAllFeatures, type FeatureId, type FeatureWhere } from '../engine/unlocks';
+import { UnlockCard } from './Unlocks';
+import { anyDrawerOpenNow, useAnyDrawerOpen } from './paper';
+import { coachActive } from './help/seen';
 
 /** Phone Back: leave raid mode for HQ (the raid keeps its place). */
 function RaidBack({ onBack }: { onBack: () => void }) { useBack(true, onBack); return null; }
@@ -39,11 +55,8 @@ function OverlayBack({ active, onBack }: { active: boolean; onBack: () => void }
   return null;
 }
 import type { Act } from './act';
-import { CrewScreen } from './CrewScreen';
-import { CompanyScreen } from './CompanyScreen';
-import { GearScreen } from './GearScreen';
+import { CompanyScreen, CrewScreen, GearScreen, prefetchScreens, TavernScreen } from './lazyScreens'; // perf audit: per-tab chunks
 import './gear.css';
-import { TavernScreen } from './TavernScreen';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
 import { buildLabel } from './buildInfo';
 
@@ -52,28 +65,35 @@ const TABS: { id: Tab; label: string; icon: 'floor' | 'crew' | 'promotion' | 'bl
   { id: 'home', label: 'Home', icon: 'floor' }, { id: 'crew', label: 'Crew', icon: 'crew' }, { id: 'gear', label: 'Gear', icon: 'blacksmith' },
   { id: 'hire', label: 'Hire', icon: 'tavern' }, { id: 'company', label: 'Company', icon: 'promotion' },
 ];
-/** Tabs with something to do (design §13). */
-function badges(c: CompanyState): Partial<Record<Tab, boolean>> {
-  const frontier = c.dungeons.filter(d => !d.cleared).at(-1);
-  const now = Date.now();
-  const betterGear = gearBadge(c);
-  const core = CORES.find(k => c.attributes[k] < rankCap(c.rank));
-  return {
-    home: c.dungeons.some(d => pendingIncome(c, d, now).gold > 0) || (!!frontier && stationedIn(frontier).length < 3),
-    hire: c.gold >= hirePrice(c),
-    gear: betterGear,
-    company: (canPromote(c.attributes, c.rank) && c.counters.raidsWon >= reviewRaids(c.rank)) || (!!core && c.gold >= attributeCost(c.attributes[core] + 1, c.rank)),
-  };
+/* v0.8 WP-11: red dots mean only "something free to claim" (designer brief): supervisor income worth collecting or a
+   finished Briefing objective (both on Home), a free hire, a Case Files page reward (Company). Nothing else gets a dot. */
+function badges(c: CompanyState, now: number): Partial<Record<Tab, boolean>> {
+  // v0.8 rollout: no dot for a department the player cannot see yet (the Briefing, Case Files).
+  const b = freeClaims(isUnlocked(c, 'daily_briefing') ? c : { ...c, daily: null }, now, localDateKey(new Date(now)));
+  return { ...b, company: b.company && isUnlocked(c, 'case_files') };
 }
-const SETTINGS_KEY = 'dungeon-architect:v04:settings';
+/* end v0.8 WP-11 */
+export const SETTINGS_KEY = 'dungeon-architect:v04:settings';
+const AUTOPILOTS: readonly string[] = ['off', 'roll', 'path', 'continue'] satisfies Autopilot[];
+/**
+ * Saved settings (sound, vibration, speed and the autopilot mode). v0.8 WP-09: the autopilot mode survives a reload,
+ * so a reload mid-Auto-continue resumes Auto-continue; an unknown stored mode falls back to Off.
+ */
+export function readSettings(storage?: Pick<Storage, 'getItem'>): { sound: boolean; haptics: boolean; speed: number; autopilot: Autopilot } {
+  const base = { sound: true, haptics: true, speed: 1, autopilot: 'off' as Autopilot };
+  try {
+    const saved = { ...base, ...JSON.parse(storage?.getItem(SETTINGS_KEY) ?? '{}') };
+    return AUTOPILOTS.includes(saved.autopilot) ? saved : { ...saved, autopilot: 'off' };
+  } catch { return base; }
+}
 const freshSeed = () => `company-${Array.from(crypto.getRandomValues(new Uint32Array(2)), w => w.toString(16)).join('')}`;
 
 function initial(): { company: CompanyState; error: string | null } {
   if (typeof window === 'undefined') return { company: newCompany('ssr'), error: null };
   const loaded = loadSave(window.localStorage);
   if (loaded.status === 'ok') return { company: loaded.company, error: null };
-  if (loaded.status === 'error') return { company: newCompany(freshSeed()), error: loaded.message };
-  return { company: newCompany(freshSeed()), error: null };
+  if (loaded.status === 'error') return { company: newPlayerCompany(freshSeed()), error: loaded.message }; // v0.8 WP-03
+  return { company: newPlayerCompany(freshSeed()), error: null }; // v0.8 WP-03
 }
 
 export function V04App() {
@@ -87,22 +107,31 @@ export function V04App() {
   const [ceremony, setCeremony] = useState<number | null>(null);
   const [levelUps, setLevelUps] = useState<{ key: string; uid: string; level: number }[]>([]);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [settings, setSettings] = useState(() => {
-    try { return { sound: true, haptics: true, speed: 1, autopilot: 'off', ...JSON.parse(window.localStorage.getItem(SETTINGS_KEY) ?? '{}') }; } catch { return { sound: true, haptics: true, speed: 1, autopilot: 'off' }; }
-  });
+  const [wallet, setWallet] = useState<Currency | null>(null); // v0.8 WP-14
+  const [gearSection, setGearSection] = useState<{ tab: 'inventory' | 'forge' | 'treasury'; key: number }>({ tab: 'inventory', key: 0 }); // v0.8 rollout: "Show me"
+  const [settings, setSettings] = useState(() => readSettings(typeof window === 'undefined' ? undefined : window.localStorage));
   const saveBlocked = useRef(!!loadError);
 
   useEffect(() => { setSoundEnabled(settings.sound); setHapticsEnabled(settings.haptics); try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* storage full: settings stay in memory */ } }, [settings]);
+  // perf audit: coalesced saves (one write after a quiet moment; flushed when the page is hidden or closed).
+  const saver = useRef<SaveScheduler<CompanyState> | null>(null);
+  useEffect(() => {
+    const s = createSaveScheduler<CompanyState>(c => { try { writeSave(window.localStorage, c); } catch { setToast('Progress could not be saved on this device.'); } });
+    saver.current = s;
+    return () => { s.dispose(); saver.current = null; };
+  }, []);
   useEffect(() => {
     if (saveBlocked.current) return;
-    try { writeSave(window.localStorage, company); } catch { setToast('Progress could not be saved on this device.'); }
+    saver.current?.schedule(company);
   }, [company]);
+  useEffect(() => { prefetchScreens(); }, []); // perf audit: fetch the tab chunks once Home has painted
   useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(null), 2600); return () => window.clearTimeout(t); }, [toast]);
 
   const act: Act = useCallback((fn, sfx) => {
     setState(current => {
       try {
-        const next = fn(current.company);
+        const now = Date.now();
+        const next = stampInterim(withStaffBanking(current.company, fn, now), now); // v0.8 WP-03: the Interim Supervisor clocks in; v0.8 X-04: station changes bank first
         if (next.rank > current.company.rank) window.setTimeout(() => setCeremony(next.rank), 0);
         const grown = next.monsters.filter(m => (current.company.monsters.find(x => x.uid === m.uid)?.level ?? m.level) < m.level);
         const levelled = grown.length > 0;
@@ -120,9 +149,10 @@ export function V04App() {
 
   function resetCompany() {
     if (!window.confirm('Start a brand-new company? Your current progress on this device will be replaced.')) return;
+    saver.current?.flush();
     try { const raw = window.localStorage.getItem(V04_SAVE_KEY); if (raw) window.localStorage.setItem(`${V04_SAVE_KEY}:backup`, raw); } catch { /* best effort */ }
     saveBlocked.current = false;
-    setState({ company: newCompany(freshSeed()), error: null });
+    setState({ company: newPlayerCompany(freshSeed()), error: null }); // v0.8 WP-03
     setSettingsOpen(false); setTab('home');
   }
 
@@ -132,23 +162,56 @@ export function V04App() {
   const content = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => { content.current?.scrollTo?.(0, 0); }, [tab]);
   const closeCeremony = useCallback(() => setCeremony(null), []);
-  const marks = useMemo(() => badges(company), [company]);
+  // v0.8 WP-11: the dots follow the clock too (income becomes "worth collecting" while you look at the screen).
+  const [clock, setClock] = useState(() => Date.now());
+  useEffect(() => { const t = window.setInterval(() => setClock(Date.now()), 60_000); return () => window.clearInterval(t); }, []);
+  const marks = useMemo(() => badges(company, clock), [company, clock]);
+  // v0.8 WP-05: the "While you were away" sheet on open and on resume; WP-11: the goals strip can switch tabs.
+  const [awayOpen, closeAway] = useAwaySheet(company);
+  useTabRequests(t => { play('tap'); setTab(t); });
+  const away = <AwaySheet company={company} act={act} open={awayOpen} onClose={closeAway} />;
+  /* end v0.8 WP-05 */
+  // v0.8 rollout: a save the rollout has not looked at yet opens what it already has silently (no flood of cards).
+  // Silent bookkeeping, not a player action: no sound, no vibration.
+  useEffect(() => { if (needsBaseline(company)) setState(cur => ({ ...cur, company: baselineUnlocks(cur.company) })); }, [company]);
+  // The "New department opened" memo waits for a calm moment: no raid on screen, no statement, no tour, no other
+  // drawer or overlay. It shows every department that opened since the last memo, then files them as read.
+  const pending = pendingAnnouncements(company);
+  const pendingKey = pending.join(',');
+  const drawerOpen = useAnyDrawerOpen();
+  const [memo, setMemo] = useState<FeatureId[]>([]);
+  const calm = !raidMode && !(tab === 'home' && company.lastOutcome) && !coachActive(company) && ceremony === null && !settingsOpen && !awayOpen && wallet === null;
+  useEffect(() => {
+    if (memo.length || !pendingKey || !calm || drawerOpen) return;
+    const t = window.setTimeout(() => { if (!anyDrawerOpenNow()) setMemo(pendingKey.split(',') as FeatureId[]); }, 700);
+    return () => window.clearTimeout(t);
+  }, [memo.length, pendingKey, calm, drawerOpen]);
+  const closeMemo = () => { const ids = memo; setMemo([]); act(c => announceUnlocks(c, ids)); };
+  const showMe = (where: FeatureWhere) => {
+    closeMemo(); play('tap'); setRaidOpen(false);
+    if (where.startsWith('gear')) setGearSection(g => ({ tab: where === 'gear:forge' ? 'forge' : where === 'gear:treasury' ? 'treasury' : 'inventory', key: g.key + 1 }));
+    setTab(where.startsWith('gear') ? 'gear' : where as Tab);
+  };
+  const unlockMemo = memo.length > 0 && <UnlockCard company={company} ids={memo} onDone={closeMemo} onShow={showMe} />;
+  /* end v0.8 rollout */
   const dungeons = <DungeonsScreen company={company} act={act} speed={settings.speed} onSpeed={speed => setSettings((s: typeof settings) => ({ ...s, speed }))}
     autopilot={settings.autopilot} onAutopilot={autopilot => setSettings((s: typeof settings) => ({ ...s, autopilot }))}
     showRaid={raidOpen} onRaidOpen={setRaidOpen} />;
   if (raidMode) return <main className="v4-app v6-raid-mode">
     <div className="v4-content v6-raid-content">{dungeons}</div>
     {toast && <div className="v4-toast" role="status">{toast}</div>}
+    {away /* v0.8 WP-05 */}
     <RaidBack onBack={() => setRaidOpen(false)} />
   </main>;
   return <main className="v4-app">
     <header className="v4-header">
       <button type="button" className="v4-header-rank v6-rank-button" onClick={() => { play('tap'); setTab('company'); }} aria-label="Company and rank"><RankBadge rank={company.rank} /><span><small>Rank {company.rank}</small><b>{rankTitle(company.rank)}</b></span></button>
       <div className="v4-wallet">
-        <span aria-label={`Gold ${company.gold}`}><UiIcon name="gold" />{abbreviate(company.gold)}</span>
-        <span aria-label={`Souls ${company.souls}`}><UiIcon name="soul" />{abbreviate(company.souls)}</span>
-        <span aria-label={`Bones ${company.bones}`} className="v6-wallet-extra"><i className="g6-glyph g6-bone" aria-hidden="true" />{abbreviate(company.bones)}</span>
-        <span aria-label={`Gems ${company.gems}`} className="v6-wallet-extra"><i className="g6-glyph g6-gem" aria-hidden="true" />{abbreviate(company.gems)}</span>
+        {/* v0.8 WP-14: each chip opens Earn here / Spend here; gem dust is the ring around the gem, not a currency. */}
+        <button type="button" className="v8-wallet-chip" data-currency="gold" onClick={() => setWallet('gold')}><span aria-label={`Gold ${company.gold}`}><UiIcon name="gold" /><Odometer value={company.gold} /></span></button>
+        <button type="button" className="v8-wallet-chip" data-currency="souls" onClick={() => setWallet('souls')}><span aria-label={`Souls ${company.souls}`}><UiIcon name="soul" /><Odometer value={company.souls} /></span></button>
+        <button type="button" className="v8-wallet-chip v6-wallet-extra" data-currency="bones" onClick={() => setWallet('bones')}><span aria-label={`Bones ${company.bones}`}><i className="g6-glyph g6-bone" aria-hidden="true" />{abbreviate(company.bones)}</span></button>
+        <button type="button" className="v8-wallet-chip v6-wallet-extra" data-currency="gems" onClick={() => setWallet('gems')}><span aria-label={`Gems ${company.gems}`}><i className="v8-gem-ring" aria-hidden="true" style={{ ['--p' as string]: `${Math.round(gemRing(company) * 100)}%` }}><i className="g6-glyph g6-gem" /></i>{abbreviate(company.gems)}</span></button>
       </div>
       <HelpButton topic={HELP_TOPIC[tab]} className="v4-icon-button" />
       <button type="button" className="v4-icon-button" aria-label="Settings" onClick={() => setSettingsOpen(true)}>⚙</button>
@@ -157,10 +220,12 @@ export function V04App() {
       {loadError && <div className="v4-banner" role="alert">Your saved company couldn’t be read ({loadError}). It has not been changed. Playing here won’t save until you start a new company in Settings.</div>}
       {company.raid && !raidOpen && <button type="button" className="v6-raid-pill" onClick={() => { play('tap'); setTab('home'); setRaidOpen(true); }}>Raid in progress · <b>Return</b></button>}
       {tab === 'home' && dungeons}
+      <Suspense fallback={null}>
       {tab === 'crew' && <CrewScreen company={company} act={act} onNotice={setToast} />}
       {tab === 'company' && <CompanyScreen company={company} act={act} onNotice={setToast} />}
-      {tab === 'gear' && <GearScreen company={company} act={act} onNotice={setToast} />}
+      {tab === 'gear' && <GearScreen key={gearSection.key} initialTab={gearSection.tab} company={company} act={act} onNotice={setToast} />}
       {tab === 'hire' && <TavernScreen company={company} act={act} />}
+      </Suspense>
     </div>
     <nav className="v4-tabs" aria-label="Main">
       {TABS.map(t => <button key={t.id} type="button" aria-current={tab === t.id ? 'page' : undefined} onClick={() => { play('tap'); setTab(t.id); }}>
@@ -169,11 +234,14 @@ export function V04App() {
     </nav>
     <TabBack active={tab !== 'home'} onBack={() => setTab('home')} />
     {(tab === 'crew' || tab === 'gear' || tab === 'hire' || tab === 'company') && <ScreenExplainer screen={tab} company={company} act={act} />}
+    <CurrencySheet company={company} kind={wallet} onClose={() => setWallet(null)} onGo={t => { play('tap'); setTab(t); }} />
     <OverlayBack active={settingsOpen} onBack={closeSettings} />
     <OverlayBack active={ceremony !== null} onBack={closeCeremony} />
     {tab === 'company' && <Explainer id="soul_tuning" company={company} act={act} when={explainerDue(company, 'soul_tuning')} />}
     {tab === 'gear' && (() => { const id = nextExplainer(company, ['blacksmith', 'treasury'], { chestAffordable: CHESTS.some(ch => (ch.currency === 'gold' ? company.gold : company.gems) >= chestPrice(company, ch.id)) }); return id ? <Explainer id={id} company={company} act={act} /> : null; })()}
     {toast && <div className="v4-toast" role="status">{toast}</div>}
+    {away /* v0.8 WP-05 */}
+    {unlockMemo /* v0.8 rollout */}
     {levelUps.length > 0 && <div className="v5-levelups" aria-live="polite">{levelUps.map(l => {
       const m = company.monsters.find(x => x.uid === l.uid);
       if (!m) return null;
@@ -190,7 +258,7 @@ export function V04App() {
       <h2>{rankTitle(ceremony)}</h2>
       <p>{CONTENT.company.ranks.find(r => r.rank === ceremony)?.promotionSpeech}</p>
       {ceremony === UNLOCKS.soulTuning && <p className="v4-unlock">Unlocked: soul fine-tuning!</p>}
-      {ceremony === UNLOCKS.blacksmith && <p className="v4-unlock">Unlocked: the Blacksmith — level up and merge your gear!</p>}
+      {ceremony === UNLOCKS.blacksmith && <p className="v4-unlock">Unlocked: the full Blacksmith — merge, reforge and salvage your gear!</p>}
       {(ceremony === 3 || ceremony === 6) && <p className="v4-unlock">Unlocked: +1 desk in every boss room!</p>}
       {ceremony === 5 && <p className="v4-unlock">Unlocked: rarer tavern hires!</p>}
       {ceremony === 4 && <p className="v4-unlock">Unlocked: managers bank up to 12 hours of passive income!</p>}
@@ -201,6 +269,9 @@ export function V04App() {
         <h2>Settings</h2>
         <label className="v4-toggle"><input type="checkbox" checked={settings.sound} onChange={e => setSettings((s: typeof settings) => ({ ...s, sound: e.target.checked }))} /> Sound effects</label>
         <label className="v4-toggle"><input type="checkbox" checked={settings.haptics} onChange={e => setSettings((s: typeof settings) => ({ ...s, haptics: e.target.checked }))} /> Vibration</label>
+        {/* v0.8 rollout: veterans and testers can open every department at once (saved with the company). */}
+        <label className="v4-toggle"><input type="checkbox" checked={showAllFeatures(company)} onChange={e => { const on = e.target.checked; act(c => setShowAllFeatures(c, on)); }} /> Show all features</label>
+        <p className="v4-muted small v8u-setting-note">Departments normally open as your company grows. This shows them all now.</p>
         <p className="v4-muted v6-build-stamp">Dungeon Architect {buildLabel()}<br /><small>Compare this with the latest release Claude announces to know you are up to date.</small></p>
         <button type="button" className="v4-secondary danger" onClick={resetCompany}>Start a new company</button>
         <button type="button" className="v4-primary" onClick={() => setSettingsOpen(false)}>Done</button>

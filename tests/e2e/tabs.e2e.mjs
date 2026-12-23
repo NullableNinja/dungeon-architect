@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { advanceRaid, firstOffer } from './raid-actions.mjs';
-import { button, checkScreen, expect, mainNav, readCompany, recordSkip, SAVE_KEY, selectTab, test } from './session.mjs';
+import { button, checkScreen, expect, mainNav, readCompany, recordSkip, SAVE_KEY, selectTab, test, dismissAway } from './session.mjs';
 
 const fixtureDirectory = process.env.C4_SAVE_DIR ?? fileURLToPath(new URL('../fixtures/saves/', import.meta.url));
 const fixtures = existsSync(fixtureDirectory)
@@ -39,6 +39,7 @@ async function walkTabs(app, info, prefix) {
   const nav = mainNav(page);
   const hq = button(page, /^(?:‹\s*)?HQ$/i);
   await expect(nav.or(hq).first()).toBeVisible();
+  await dismissAway(page);
   if (await hq.isVisible()) {
     const incident = button(page, /^open the doors$/i);
     if (await incident.isVisible()) await incident.tap();
@@ -79,10 +80,14 @@ async function walkTabs(app, info, prefix) {
   await dismissExplainers(app, info, `${prefix}-gear`);
   await checkScreen(app, info, `${prefix}-gear`);
   const treasury = page.getByRole('tab', { name: 'Treasury' });
-  await treasury.tap();
-  await expect(treasury).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('region', { name: 'Treasury' })).toBeVisible();
-  await checkScreen(app, info, `${prefix}-treasury`);
+  // v0.8 rollout (docs/35_FEATURE_ROLLOUT.md): the Treasury opens after Dungeon 1, so a fresh company has no tab yet.
+  if (await treasury.count() === 0) recordSkip(info, `${prefix} Treasury`, 'Gear does not offer the Treasury yet for this save (opens after Dungeon 1).');
+  else {
+    await treasury.tap();
+    await expect(treasury).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('region', { name: 'Treasury' })).toBeVisible();
+    await checkScreen(app, info, `${prefix}-treasury`);
+  }
 
   await selectTab(page, 'Hire');
   await dismissExplainers(app, info, `${prefix}-hire`);

@@ -12,12 +12,14 @@ import type { RaidState } from './raid';
 export type ForkLanding = { option: number; path: number[]; landing: number | null; score: number };
 
 const HELPS = new Set(['campfire', 'vault', 'shrine']);
+/** v0.8 WP-01 Burn-out: a campfire this raid already burnt out is cold ashes, so it neither helps nor hurts. */
+const helps = (r: RaidState, tile: number, kind: string | undefined) => !!kind && HELPS.has(kind) && !(kind === 'campfire' && r.burnt?.includes(tile));
 function landingScore(d: DungeonState, r: RaidState, tile: number): number {
   const t = d.tiles[tile];
   if (!t) return 0;
   if (t.kind === 'trap') return 4;
   if (t.kind === 'minion_room') { const alive = (d.rooms[String(tile)] ?? []).filter(uid => (r.monsterHp[uid] ?? 1) > 0).length; return alive ? 4 + alive : 0; }
-  if (HELPS.has(t.kind)) return -4;
+  if (helps(r, tile, t.kind)) return -4;
   return 0;
 }
 /** Every option of the fork the raid is paused at, scored (higher is better for the dungeon). */
@@ -30,7 +32,7 @@ export function forkLandings(c: CompanyState, r: RaidState): ForkLanding[] {
     const landing = w.stop ? null : w.path.at(-1) ?? null;
     const passed = (landing === null ? w.path : w.path.slice(0, -1)).reduce((t, i) => {
       const kind = d.tiles[i]?.kind;
-      return t + (kind === 'trap' ? 1 : kind && HELPS.has(kind) ? -1 : 0);
+      return t + (kind === 'trap' ? 1 : helps(r, i, kind) ? -1 : 0);
     }, 0);
     return { option, path: w.path, landing, score: (landing === null ? 0 : landingScore(d, r, landing)) * 10 + passed };
   });

@@ -1,35 +1,43 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { CompanyState } from '../engine/company';
 import { CONTENT } from '../engine/content';
 import { CONTENT05, skillText, themeText, tileText, trapText } from '../engine/content05';
 import { dungeonOf, gatesFor, layoutOf } from '../engine/dungeon';
 import { BOARD_ASPECT, reachableTiles, walk } from '../engine/board';
 import { bestFork } from '../engine/forkChoice';
-import { partiesToClear, roomSlots } from '../engine/data05';
+import { RAID, partiesToClear, roomSlots } from '../engine/data05'; // v0.8 WP-01: RAID
 import { abbreviate } from '../engine/format';
-import { abandonRaid, chooseBuild, chooseMemo, choosePath, heroesAlive, isSkillOffer, offerSkill, pickOffer, resolveRaidBattle, rollDie, type BuildOption, type RaidState } from '../engine/raid';
+import { abandonRaid, chooseBuild, chooseMemo, choosePath, heroesAlive, isSkillOffer, offerSkill, partyWinded, pickOffer, resolveRaidBattle, rollDie, type BuildOption, type RaidState } from '../engine/raid';
 import { SKILL_MAX_LEVEL } from '../engine/skills';
 import type { BossGate, SkillId } from '../engine/types';
 import { BattleView } from './BattleView';
 import { Drawer, Sheet, Stamp, useAnyDrawerOpen } from './paper';
 import { Coach } from './help/Coach';
 import { HeatMeter, ParcelCounter } from './Divisions';
-import { Explainer, HelpButton } from './help/Help';
-import { explainerDue } from './help/seen';
+import { HelpButton } from './help/Help';
 import { FloorPlan } from './FloorPlan';
 import { ManageDrawer, type ManageTarget } from './ManageDrawer';
 import { UiIcon } from './art';
 import { StaffCameo } from './StaffCameo';
 
-import { BoardTileIcon, CharacterSprite, EffectSprite, HeroFace, LootSack, StatusIcon, TrapIcon, boardBackgroundUrl, bossBackgroundUrl, dungeonKit, preloadLooks } from './art05';
+import { BoardTileIcon, CharacterSprite, EffectSprite, HeroFace, LootSack, StatusIcon, TrapIcon, WindedIcon, boardBackgroundUrl, bossBackgroundUrl, dungeonKit, preloadLooks } from './art05';
 import { lootSackStateFor } from '../engine/fx'; // art wire: loot sack states
 import { activeDivision } from '../engine/divisions'; // art wire: division stages
 
 import { cardText } from './describe';
+import { roomName } from '../engine/content07'; // v0.8 WP-10
 import type { Act } from './act';
 import { buzz, play } from './sound';
+// v0.8 WP-08: threat read, numbers on choices
+import { ThreatChip, ThreatList } from './Threat08';
+import { landingQuote, memoQuotes, partyResists, skillNumbers, skillResisted } from '../engine/quotes';
+import { shrineEffect } from '../engine/raid';
+import { EventLayer } from './events/EventLayer'; // v0.8 events
+import { LegendButton } from './boardLegibility'; // v0.8 board legibility
+import { isDivisionTile } from '../engine/divisions';
 
 const NODE = 46;
+const className = (id: string) => CONTENT.adventurers.classes.find(c => c.id === id)?.name ?? id; // v0.8 WP-08
 const GATE_LABEL: Record<BossGate, string> = { mini: 'Mini-boss', mid: 'Mid-boss', final: 'Final boss' };
 export type Autopilot = 'off' | 'roll' | 'path' | 'continue';
 export const AUTOPILOT: { id: Autopilot; label: string; hint: string }[] = [
@@ -47,7 +55,7 @@ export function introAutoCloseMs(autopilot: Autopilot, speed: number): number | 
 type Phase = { kind: 'settled' } | { kind: 'dice'; value: number } | { kind: 'hop'; path: number[]; step: number } | { kind: 'pause' };
 const entryKey = (e: { turn: number; move?: number; kind: string } | undefined) => (e ? `${e.turn}:${e.move ?? '-'}:${e.kind}` : '');
 
-/** Which way to herd the party at a fork (v0.7.2: landing-aware, scored in the engine by `bestFork`). */
+/** Which way to herd the party at a fork (v0.7.2: landing-aware, scored in the engine by `bestFork`; v0.8 WP-01: burnt-out campfires are harmless). */
 export const bestBranch = (company: CompanyState, r: RaidState): number => bestFork(company, r);
 
 export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot, onHQ = () => {} }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void; autopilot: Autopilot; onAutopilot: (a: Autopilot) => void; onHQ?: () => void }) {
@@ -164,13 +172,16 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     <ParcelCounter raid={r} />
     <HeatMeter raid={r} />
     <AlarmMeter r={r} gates={gates} />
+    {/* v0.8 WP-08 */}<ThreatChip company={company} />
     <div className="v5-board-wrap">
-      <p className="v5-here"><b>Here</b> {here ? (here.kind === 'trap' ? trapText(here.trap ?? 'spikes').name : tileText(here.kind).name) : '—'}
-        <span><b>Ahead</b> {nextGate !== null ? `${CONTENT05.board.bosses[(['mini', 'mid', 'final'] as const)[r.gatesDone]!]} in ${Math.max(0, nextGate - r.turn)} turn${nextGate - r.turn === 1 ? '' : 's'}` : 'The Dungeon Heart'}</span></p>
+      <p className="v5-here v8b-has-legend"><b>Here</b> {here ? (here.kind === 'trap' ? trapText(here.trap ?? 'spikes').name : tileText(here.kind).name) : '—'}
+        <span><b>Ahead</b> {nextGate !== null ? `${CONTENT05.board.bosses[(['mini', 'mid', 'final'] as const)[r.gatesDone]!]} in ${Math.max(0, nextGate - r.turn)} turn${nextGate - r.turn === 1 ? '' : 's'}` : 'The Dungeon Heart'}</span>
+        {/* v0.8 board legibility */}<LegendButton withDivision={d.tiles.some(t => isDivisionTile(t.kind))} kit={dungeonKit(d.theme, activeDivision(company))} /></p>
       <FloorPlan company={company} d={d} token={{ at: shown, look: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).look, classId: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).classId, count: heroesAlive(r).length, hopping: phase.kind === 'hop' }}
-        reach={reach} forkOptions={forkOptions} onChoose={goTo} monsterHp={r.monsterHp} gatesDone={r.gatesDone}
+        reach={reach} forkOptions={forkOptions} onChoose={goTo} monsterHp={r.monsterHp} gatesDone={r.gatesDone} burnt={r.burnt}
         spotlight={settled && r.stage === 'build' && level < 3 ? buildTile(r.build?.[buildPick]) : null} promoted={promo}
         onTile={settled && (r.stage === 'roll' || r.stage === 'fork') ? setManage : undefined} onBossRoom={settled && (r.stage === 'roll' || r.stage === 'fork') ? g => setManage({ gate: g }) : undefined} />
+      {/* v0.8 events */}<EventLayer company={company} raid={r} speed={speed} autopilot={level >= 1} ready={phase.kind === 'pause' || settled} blocked={settled && (r.stage === 'battle' || (level < 3 && (r.stage === 'pick' || r.stage === 'memo')))} />{/* end v0.8 events */}
       {phase.kind === 'dice' && <div className="v5-dice-stage" aria-live="polite"><Die value={phase.value} rolling big /><b key={phase.value} className="v5-dice-result">{phase.value}</b></div>}
       {forkOptions.length > 0 && <div className="v5-fork-bar" role="group" aria-label="Choose a corridor">
         <small>The corridor forks — herd them:</small>
@@ -181,14 +192,14 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
           const end = route?.path[route.path.length - 1] ?? o;
           const tile = d.tiles[end]!;
           const name = tile.kind === 'trap' ? trapText(tile.trap ?? 'spikes').name : tileText(tile.kind).name;
-          return <button key={o} type="button" className="v4-secondary" onClick={() => goTo(o)}>{shortcut ? 'Shortcut' : 'Outer corridor'} <small>{route?.stop ? `→ ${name}, then another fork` : `lands on ${name}`}</small></button>;
+          const effect = route?.stop ? '' : landingQuote(company, r, end); // v0.8 WP-08
+          return <button key={o} type="button" className="v4-secondary" onClick={() => goTo(o)}>{shortcut ? 'Shortcut' : 'Outer corridor'} <small>{route?.stop ? `→ ${name}, then another fork` : `lands on ${name}`}</small>{/* v0.8 WP-08 */}{effect && <small className="v8-landing">{effect}</small>}</button>;
         })}
       </div>}
     </div>
     <p key={popup?.key ?? 'idle'} className={`v6-ticker ${popup ? 'fresh' : ''} v6-ticker-${popup?.kind ?? r.log.at(-1)?.kind ?? 'start'}`} role="status" aria-live="polite">{r.log.at(-1)?.text ?? r.info.intro}</p>
     <Coach company={company} act={act} />
-    <Explainer id="forks" company={company} act={act} when={explainerDue(company, 'forks')} />
-    <Explainer id="cards" company={company} act={act} when={explainerDue(company, 'cards')} />
+    {/* v0.8 WP-04: the forks and cards explainers moved to Home's calm queue (help/seen.ts). */}
     <div className="v5-autopilot" role="group" aria-label="Autopilot">
       <small>Autopilot <HelpButton topic="autopilot" /></small>
       {AUTOPILOT.map(a => <button key={a.id} type="button" aria-pressed={autopilot === a.id} onClick={() => onAutopilot(a.id)}>{a.label}</button>)}
@@ -202,9 +213,9 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
       </button>
       <div className="v4-speed" role="group" aria-label="Speed">{[1, 2, 4].map(v => <button key={v} type="button" aria-pressed={speed === v} onClick={() => onSpeed(v)}>{v}×</button>)}</div>
     </div>
-    {showIntro && r.turn === 0 && <PartyIntro r={r} auto={introMs !== null} onGo={() => { setShowIntro(false); play('card'); }} />}
+    {showIntro && r.turn === 0 && <PartyIntro r={r} auto={introMs !== null} onGo={() => { setShowIntro(false); play('card'); }} odds={<ThreatList company={company} />} /* v0.8 WP-08 */ />}
     {settled && r.stage === 'battle' && r.battle && <div className="v5-overlay v5-battle-overlay">
-      <header className="v5-battle-head"><b>{r.context?.kind === 'boss' ? CONTENT05.board.bosses[r.context.gate] : tileText('minion_room').name}</b><span>{r.info.name}</span></header>
+      <header className="v5-battle-head"><b>{r.context?.kind === 'boss' ? CONTENT05.board.bosses[r.context.gate] : r.context?.kind === 'room' ? roomName(d, r.context.tile) : tileText('minion_room').name}</b><span>{r.info.name}</span></header>
       <BattleView battle={r.battle} speed={speed} onDone={resolve} theme={dungeonKit(d.theme, activeDivision(company))} bossGate={r.context?.kind === 'boss' ? r.context.gate : undefined} evolved={new Set((Object.entries(r.skills) as [SkillId, number][]).filter(([, l]) => l >= SKILL_MAX_LEVEL).map(([id]) => id))} />
       <div className="v4-battle-controls">
         <div className="v4-speed" role="group" aria-label="Battle speed">{[1, 2, 4].map(v => <button key={v} type="button" aria-pressed={speed === v} onClick={() => onSpeed(v)}>{v}×</button>)}</div>
@@ -214,7 +225,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     <ManageDrawer company={company} act={act} n={r.dungeon} target={manage} onClose={() => setManage(null)} />
     {settled && r.stage === 'pick' && level < 3 && <PickOverlay r={r} act={act} />}
     {settled && r.stage === 'build' && level < 3 && <BuildSheet company={company} r={r} pick={buildPick} onPick={setBuildPick} onTake={takeBuild} />}
-    {settled && r.stage === 'memo' && level < 3 && <MemoOverlay r={r} act={act} />}
+    {settled && r.stage === 'memo' && level < 3 && <MemoOverlay company={company} r={r} act={act} /* v0.8 WP-08 */ />}
   </div>;
 }
 
@@ -249,6 +260,8 @@ function PartyPanel({ r }: { r: RaidState }) {
     <div className="v5-party-meta">
       <span title="Loot sack"><LootSack state={lootSackStateFor(r.sack, r.pot)} /> {abbreviate(r.sack)}</span>
       <span title="Laps">Lap {r.laps + 1}</span>
+      {/* v0.8 WP-01: the party's Winded stacks, until the next boss fight */}
+      {partyWinded(r) > 0 && <span className="v8-winded-chip" title={`Winded: −${RAID.windedPct * partyWinded(r)}% attack and defence until the next boss fight`}><WindedIcon /> Winded ×{partyWinded(r)}</span>}
       {Object.entries(r.skills).map(([id, level]) => <span key={id} className="v5-skill-chip" title={skillText(id as never).name}><EffectSprite skill={id as never} /> {level}</span>)}
     </div>
   </section>;
@@ -268,7 +281,7 @@ function AlarmMeter({ r, gates }: { r: RaidState; gates: [number, number, number
   </div>;
 }
 
-function PartyIntro({ r, onGo, auto = false }: { r: RaidState; onGo: () => void; auto?: boolean }) {
+function PartyIntro({ r, onGo, auto = false, odds = null }: { r: RaidState; onGo: () => void; auto?: boolean; odds?: ReactNode /* v0.8 WP-08 */ }) {
   const threat = r.info.champion ? 'Extreme' : r.heroes.length >= 4 ? 'High' : r.heroes.length >= 2 ? 'Moderate' : 'Unusual';
   return <div className="v5-overlay v5-intro" role="dialog" aria-label="Incident report: a raiding party arrives">
     <Sheet kind="report" title="Incident Report" stamp={<Stamp text={r.info.champion ? 'Priority' : 'Filed'} tone={r.info.champion ? 'void' : 'pending'} />}
@@ -281,6 +294,7 @@ function PartyIntro({ r, onGo, auto = false }: { r: RaidState; onGo: () => void;
         </figure>)}
       </div>
       <blockquote>“{r.info.intro}”</blockquote>
+      {/* v0.8 WP-08 */}{odds}
     </Sheet>
     {auto && <p className="v5-autonext">Auto-continue opens the doors in a moment.</p>}
     <button type="button" className="v4-primary v4-big" onClick={onGo}>Open the doors</button>
@@ -290,6 +304,7 @@ function PartyIntro({ r, onGo, auto = false }: { r: RaidState; onGo: () => void;
 function PickOverlay({ r, act }: { r: RaidState; act: Act }) {
   return <div className="v5-overlay v5-sheet-overlay"><div className="v5-sheet">
     <h3>Card shrine — teach your monsters a trick</h3>
+    {/* v0.8 WP-08 */}<p className="v8-party-resists"><b>Party resists:</b> {partyResists(r, className).join(' · ')}</p>
     <div className="v4-cards">
       {(r.offer ?? []).flatMap((id, i) => {
         if (isSkillOffer(id)) {
@@ -300,12 +315,14 @@ function PickOverlay({ r, act }: { r: RaidState; act: Act }) {
             <span className="v4-card-rarity">{have ? (evolve ? 'Evolve!' : `Lv ${have} → ${have + 1}`) : 'New skill'}</span>
             <strong>{evolve ? text.evolvedName : text.name}</strong>
             <small>{evolve ? text.evolvedFlavor : text.flavor}</small>
+            {/* v0.8 WP-08 */}<small className="v8-card-numbers">{skillNumbers(skill, have + 1)}</small>
+            {skillResisted(r, skill, className).length > 0 && <small className="v8-card-resist">Resisted: {skillResisted(r, skill, className).join(', ')}</small>}
           </button>];
         }
         const card = CONTENT.cards.find(c => c.id === id);
         if (!card) return [];
         return [<button type="button" key={id} className={`v4-card rarity-card-${card.rarity}`} style={{ animationDelay: `${i * 90}ms` }} onClick={() => act(c => pickOffer(c, id), 'card')}>
-          <span className="v4-card-rarity">{card.rarity}</span><strong>{card.name}</strong><span className="v4-card-effect">{cardText(card.effect)}</span><small>{card.flavor}</small>
+          <span className="v4-card-rarity">{card.rarity}</span><strong>{card.name}</strong><span className="v4-card-effect">{cardText(shrineEffect(card.effect)) /* v0.8 WP-08 */}</span><small>{card.flavor}</small>
         </button>];
       })}
     </div>
@@ -337,7 +354,8 @@ export function buildCopy(company: CompanyState, n: number, o: BuildOption, part
   if (tile?.kind === 'trap') { const t = trapText(tile.trap ?? 'spikes'); return { title: `Upgrade ${t.name}: Lv ${tile.level} → ${tile.level + 1}`, where: `Your trap, ${where}`, detail: 'Hits harder every time a hero lands on it, and raises supervisor income.' }; }
   const lv = tile && 'level' in tile ? tile.level : 1;
   const slot = roomSlots(lv + 1) > roomSlots(lv);
-  return { title: `Expand minion room: Lv ${lv} → ${lv + 1}`, where: `Minion room, ${where}`, detail: slot ? 'Unlocks another staff desk in this room: post one more monster here.' : `Raises supervisor income. At Lv 15 the room gets a second staff desk.` };
+  // v0.8 WP-10: rooms have names
+  return { title: `Expand ${roomName(d, o.tile)}: Lv ${lv} → ${lv + 1}`, where: `Minion room, ${where}`, detail: slot ? 'Unlocks another staff desk in this room: post one more monster here.' : `Raises supervisor income. At Lv 15 the room gets a second staff desk.` };
 }
 export const buildLabel = (company: CompanyState, n: number, o: BuildOption) => buildCopy(company, n, o, 0).title;
 
@@ -358,16 +376,18 @@ const EFFECT_HINT: Record<string, string> = {
   gold_gain: 'Gain gold', gold_loss: 'Lose gold', party_heal: 'Heroes heal', party_damage: 'Heroes take damage', party_buff: 'Heroes get stronger',
   monster_heal: 'Monsters heal', trap_upgrade: 'Traps level up', card_draw: 'Draw a card', soul_gain: 'Gain souls', nothing: 'Nothing happens',
 };
-function MemoOverlay({ r, act }: { r: RaidState; act: Act }) {
+function MemoOverlay({ company, r, act }: { company: CompanyState; r: RaidState; act: Act }) {
   const memo = CONTENT05.memos.find(m => m.id === r.memo) ?? CONTENT05.memos[0]!;
+  const quotes = memoQuotes(company, r, memo.choices); // v0.8 WP-08
   return <div className="v5-overlay v5-sheet-overlay"><div className="v5-sheet v5-memo">
     <StaffCameo roles={['mailroom', 'courier']} staffKey={`memo:${r.turn}`} fallbackLine="Memo for management. Sign here, please." className="compact" />
     <h3>{memo.title}</h3>
     <p>{memo.text}</p>
     <div className="v5-options">
-      {memo.choices.map((ch, i) => <button key={i} type="button" className="v5-option" onClick={() => act(c => chooseMemo(c, i), 'card')}>
-        <b>{ch.label}</b><small>{EFFECT_HINT[ch.effect]}{ch.effect !== 'nothing' && ch.effect !== 'card_draw' ? ` (${ch.value})` : ''}</small>
-      </button>)}
+      {/* v0.8 WP-08: every option in gold or HP; a heal with no target is greyed out */}
+      {memo.choices.map((ch, i) => { const q = quotes[i]!; return <button key={i} type="button" className="v5-option" disabled={!!q.disabled} title={q.disabled} onClick={() => act(c => chooseMemo(c, i), 'card')}>
+        <b>{ch.label}</b><small className={`v8-memo-quote ${q.tone}`}>{q.disabled ? `${EFFECT_HINT[ch.effect]}: ${q.disabled}` : q.text}</small>
+      </button>; })}
     </div>
   </div></div>;
 }

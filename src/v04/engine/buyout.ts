@@ -3,15 +3,18 @@ import { newCompany } from './company';
 import { claimIncome } from './dungeon';
 import { addXp } from './actions';
 import { monsterRarity } from './recruit';
-import { RARITY_STAT_MULT } from './data07';
+import { BUYOUT, RARITY_STAT_MULT } from './data07';
 import { divisionsAfterBuyout } from './divisions'; // v0.7b divisions
+import { autoStaff } from './staffing'; // v0.8 WP-10
+import { bestCleared, bestRank } from './milestones'; // v0.8 X-07
 
 /**
  * v0.7 Investor Buyout (design 2026-12-23 §5; Tommy approved the earlier unlock with the economy package, 2026-12-22).
  * Sell the company to investors: gold, rank, training, dungeons and monster levels reset; everything you collected
  * stays; every share adds +2% gold, XP, bones and monster stats for good.
  */
-export const BUYOUT = { unlockDungeon: 5, sharePct: 2, base: 3, power: 1.8 } as const;
+// The constants live in data07 (a leaf module), so the rollout schedule can read them during a module import cycle.
+export { BUYOUT };
 
 const fail = (message: string): never => { throw new Error(message); };
 // v0.7b divisions: shares count Headquarters' track, whichever division the company is looking at.
@@ -43,7 +46,7 @@ export function investorBuyout(c: CompanyState, now = 0): CompanyState {
   // The three highest-ranked employees open the new Dungeon Heart, so the first raid is one tap away.
   const heart = [...monsters].sort((a, b) => RARITY_STAT_MULT[monsterRarity(b)] - RARITY_STAT_MULT[monsterRarity(a)] || a.uid.localeCompare(b.uid)).slice(0, 3).map(m => m.uid);
   const first = { ...fresh.dungeons[0]!, bosses: { mini: [], mid: [], final: heart } };
-  return {
+  const sold: CompanyState = {
     ...c,
     seed, gold: 0, rank: 1,
     attributes: fresh.attributes,
@@ -51,6 +54,10 @@ export function investorBuyout(c: CompanyState, now = 0): CompanyState {
     tavern: fresh.tavern,
     counters: fresh.counters,
     shares: (c.shares ?? 0) + buyoutShares(c), buyouts,
+    // v0.8 X-07: the run's marks carry into the next one, so its milestone gems pay only for beating them.
+    milestones: { ...c.milestones, cleared: Math.max(bestCleared(c), c.milestones?.cleared ?? 0), rank: bestRank(c) },
     ...divisionsAfterBuyout(c), // v0.7b divisions: every division restarts; back to Headquarters
   };
+  // v0.8 WP-10: the rest of the team takes the other posts too (strongest first), so no boss room opens empty.
+  return autoStaff(sold, first.n);
 }

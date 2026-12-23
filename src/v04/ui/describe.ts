@@ -5,7 +5,7 @@ export const STAT_NAMES: Record<StatKey | SubId, string> = {
   hp: 'HP', atk: 'attack', def: 'defence', mag: 'magic', res: 'resistance', spd: 'speed', crit: 'crit chance', critdmg: 'crit damage', dodge: 'dodge', goldfind: 'gold find',
 };
 export const STAT_SHORT: Record<StatKey | SubId, string> = {
-  hp: 'HP', atk: 'ATK', def: 'DEF', mag: 'MAG', res: 'RES', spd: 'SPD', crit: 'CRIT', critdmg: 'C.DMG', dodge: 'DODGE', goldfind: 'GOLD',
+  hp: 'HP', atk: 'ATK', def: 'DEF', mag: 'MAG', res: 'RES', spd: 'SPD', crit: 'CRIT', critdmg: 'CRIT DMG', dodge: 'DODGE', goldfind: 'GOLD',
 };
 export const ROLE_NAMES: Record<Role, string> = { tank: 'Tank', bruiser: 'Bruiser', caster: 'Caster', support: 'Support' };
 
