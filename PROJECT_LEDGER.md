@@ -2691,6 +2691,42 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.10.5, branch v1-int.
 - The first v0.10.5 release run stopped at the build's tsc step (nothing published): the new worker test imported node:vm, which this project's types do not declare, and called a possibly-undefined listener. The sandbox is now a Function wrapper whose parameters are the worker's globals; tsc clean. Re-verified against the v0.10.4 template: 12/40 cached (fails); fixed template: 40/40 (passes).
 
+<!-- change: 20261223-claude-v0105-live-001 -->
+### 20261223-claude-v0105-live-001 — v0.10.5 verified live
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.5 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 24c9088 (bundle index-BsKxju8s.js) after 290 s. Live phone smoke: 48 passed .
+<!-- change: 20261224-claude-v10-balance-002 -->
+### 20261224-claude-v10-balance-002 — v0.10.3 balance follow-up: crew stats decide fights past D4, the milestone crate, Chain Reaction 50%, Hold −10/+25 (doc 44 §5)
+- Date: 2026-12-23 UTC (v1.0 batch, dated 2026-12-24). Actor: Claude (systems designer-engineer sub-agent), doc 43 W2. Worktree branch reset to local `v1-int` at ff637d2 (v0.10.2 live). One commit; not pushed; version unchanged.
+- **Why:** past D4 every hero stat grew ×1.3 a dungeon. A D8 hero took 1,000–4,600 crew hits to down, so fights ran to the 120-action cap and only percent effects decided them. That is why doubling the crew did nothing and stances hardly mattered. The dead zones sat in D3, D4 and D5–D7, not in D4 alone.
+- **Rules (doc 44 §5.2):**
+  - Past the cap, hero HP grows ×1.33 and armour ×1.05; attack keeps ×1.3. A small party's armour takes the square-rooted size bonus. D1–D4 parties are identical. This is the pass's own call, for the lead to confirm.
+  - Milestone crate: every 8th raid played in a Headquarters dungeon not yet cleared, from D2, sends a free Supply Crate. It shows as one statement row. A turn-0 Leave, a replay, a division or the clearing raid never counts.
+  - Chain Reaction 25% → 50%, still one neighbour and the fire code.
+  - Hold the line −15/+20 → −10/+25.
+  - Bug fix: Synergy Suite and Trap Gauntlet plans now confirm on boards saved before the fire code.
+- Evidence:
+  - `npx tsc --noEmit` clean; vitest 1,556 passed / 53 skipped; `LONG_GUARDS=1` v10-balance 37/37 (40 h guards green); `npm run build` OK; phone smoke 42/42 (port 4391; the local config was not committed).
+  - Re-ruled with evidence: the chain-percent tests (v10-balance, v08-franchise) and the Hold row (v10-battle-controls). Every pacing guard stayed green unmoved.
+  - Metrics, 4 seeds, v0.10.2 → v0.10.3 (16 seeds in brackets):
+    - crew ×2 at D8 +2.1 → +12.5 (+10.4); at D19 +10.4 → +12.5 (+16.1); 12 h / 20 h companies +30.2 / +11.5 (+20.3 / +17.2);
+    - D5 swap 0 → +10.4 (+4.4);
+    - stance spread: D8 −4.2/+3.1, 12 h −2.6/+6.8;
+    - gaps over 75 min in the first 10 h: longest 141 min → none (3 policies);
+    - 12 h frontier win: driver 57.3 → 60.2%, probe 60.4 → 53.1% (69.3%);
+    - 40 h 67.1 → 77.8%; clears/h ratio 1.2 → 1.2×; designing ÷ attentive depth 1.04 → 1.08×;
+    - gold find +299%; non-finite 0; D1 median 39.4 min.
+  - [Work log](worklogs/claude/20261224-claude-v10-balance-002.md).
+- **Met:** no dead zone, D5 swap gain, and the seven held (the 12 h probe dipped to 53.1% on 4 seeds; the driver and 16 seeds are in band).
+- **Short:** crew ×2 ≥ 15 (D8 +12.5, D19 +12.5 on 4 seeds; D19 met on 16) and stance ±5 at D8 (±4). Next knobs: Paladin self-heal by stats or capped bleed doubling (doc 44 §5.7).
+- Next: lead review of doc 44 §5; merge onto v1-int; Tommy's playtest of D5–D10 (the new fights) and the crate.
+
+<!-- change: 20261224-claude-v0106-001 -->
+### 20261224-claude-v0106-001 — version 0.10.6 (balance follow-up)
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.10.6 release, branch v1-int.
+- v0.10.6 = v0.10.5 + the balance follow-up (doc 44 §5): hero stats split past D4 (lead-confirmed, docs/43), a milestone Supply Crate every 8th raid in an uncleared HQ dungeon from D2, Chain Reaction 50% (one neighbour, fire code kept), Hold the line −10/+25, Synergy Suite plans on pre-fire-code boards confirm. Closed: gaps over 75 min, D5 swap. Short: crew ×2 at D8 (+12.5), stance spread ±4 — next knobs in doc 44 §5.7.
+- Evidence: 1,614 tests passed (53 skipped) on v1-int; clean-copy release checks follow. [Work log](worklogs/claude/20261224-claude-v0106-001.md).
+
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
@@ -2789,3 +2825,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source c6660cb819d0a94b9f86a7fab146358f91deb507 (tree e92260bf391193a421e8d196605916d62dc1a33a) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1606 tests (53 skipped), phone smoke 48/48. Previous deployment 17feb67.
 - Milestone: v0.10.5: the offline worker finishes downloading the game's art even when GitHub's servers are still warming up after a release (it used to stop part-way)
 - Evidence: [work log](worklogs/claude/20261223-claude-v0105-publish-001.md); live verification follows.
+
+<!-- change: 20261223-claude-v0106-publish-001 -->
+### 20261223-claude-v0106-publish-001 — Publish v0.10.6 to GitHub Pages
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.6 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source fea044935815df0d56d446582dd07ef76ecadac1 (tree 4233b3a3ce51eb86700929007b436a3cfb4c5bd2) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1614 tests (53 skipped), phone smoke 48/48. Previous deployment 24c9088.
+- Milestone: v0.10.6: balance follow-up — your crew matters more past Dungeon 4 (hero health and armour now grow separately from attack), a free Supply Crate every 8th raid in a dungeon you haven't cleared, stronger Chain Reaction, a better Hold the line stance, no long stretches without something new in the first 10 hours
+- Evidence: [work log](worklogs/claude/20261223-claude-v0106-publish-001.md); live verification follows.

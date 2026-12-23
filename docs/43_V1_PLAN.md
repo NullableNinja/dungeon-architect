@@ -53,6 +53,7 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Directors that scale with level and counter parties; "Best Director" on the threat read | R-081, MARCUS-08 | review (doc 44) |
 | Supervisor hire cost growth 2.4 → 1.5 per dungeon | MARCUS-07 | review (doc 44) |
 | A simulator player that plays the real game (rollout, Directors, a Remodel player, 40 h guards) | R-078, MARCUS-03/17 | review (doc 44: `REAL_PLAYER`, tools/sim/balance.ts) |
+| v0.10.3 follow-up: the four metrics v0.10.1 missed. Hero HP and armour grow slower past D4 (×1.33, ×1.05; attack keeps ×1.3), so crew stats decide fights again. A milestone crate every 8th raid in a dungeon (no dead zone over 75 min). Chain Reaction 25% → 50%. Hold −10/+25. Synergy Suite plans now confirm on pre-fire-code boards | doc 41 §4 metrics, doc 44 §3.4 | review ([doc 44 §5](44_BALANCE_PASS.md); met: gaps, D5 swap +10.4, the seven held; short: crew ×2 at D8 +12.5 (16 seeds +10.4), D19 +12.5 (16 seeds +16.1), stance spread at D8 ±4) |
 | Buyout re-clears worth it (one-raid re-clears to the best depth, "next run reaches D[best]" line) | R-073, MARCUS-05, Decision 6 | todo (later; needs the new wall, doc 44) |
 | Late targets and rank rules (a 4th gate, a 2nd Director seat) | R-079, MARCUS-03 | todo (later) |
 | Offline cap and the active-play streak bonus | R-032, R-074, Decision 9 | todo (later; decide together with the idle and commuter re-simulation) |
@@ -116,6 +117,7 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Doc 41 decisions 3–15 | take the roadmap's recommendation unless Tommy says otherwise; recorded here as each lands | lead (delegated) |
 | Publishing: publish every build as soon as its checks pass, without asking (standing approval, 2026-12-24) | yes | Tommy |
 | Navigation: Defend on every screen, rooms as menus | yes | Tommy |
+| Hero stats split past D4 (HP ×1.33, armour ×1.05, attack ×1.3 a dungeon; square-root size bonus on armour for small parties): D8 fights were hitting the 120-action cap so crew strength barely mattered | yes; ships in v0.10.6 | lead (delegated) |
 | Dungeons header folds on screens up to 900 px tall (not only ≤ 760): the board stays in view on regular phones | yes | lead |
 | The shift report waits for a calm moment rather than pausing Auto-continue (no Overtime button) | yes | lead |
 | Hero curve past D4: escalation cap 60 → 4, then ×1.3 a dungeon (board fatigue removed the trap damage that kept pace; without it runs stall at D7–9). 40 h depth D54 → D26–28; frontier win rate 60% at 12 h, 67% at 40 h | yes; ships in v0.10.1 | lead (delegated) |

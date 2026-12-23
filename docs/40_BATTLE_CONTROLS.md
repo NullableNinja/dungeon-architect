@@ -30,7 +30,7 @@ Battles are still simulated in full by `simulateBattle` (src/v04/engine/battle.t
 | Stance | ATK (attack and magic) | DEF | Other | Offered at |
 |---|---|---|---|---|
 | Balanced | — | — | — | every post |
-| Hold the line | −15% | +20% | — | every post |
+| Hold the line | −10% (was −15%) | +25% (was +20%) | — | every post. v0.10.3 ([doc 44 §5](44_BALANCE_PASS.md)): with fights deciding raids past D4, Hold was never the best answer to any party; it now is against tank parties |
 | All-out | +20% | −15% | — | every post |
 | Protect the boss | −10% | — | the healthiest other crew member takes 50% of every hero hit aimed at the boss | boss posts |
 | Focus the healer | −20% | — | crew attacks go to a hero healer (`heal_ally`, `cleanse`, `raise`) first, else the most wounded hero, through a taunt | every post |

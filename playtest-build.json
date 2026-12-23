@@ -1,12 +1,12 @@
 {
-  "version": "0.10.5",
-  "milestone": "v0.10.5: the offline worker finishes downloading the game's art even when GitHub's servers are still warming up after a release (it used to stop part-way)",
+  "version": "0.10.6",
+  "milestone": "v0.10.6: balance follow-up — your crew matters more past Dungeon 4 (hero health and armour now grow separately from attack), a free Supply Crate every 8th raid in a dungeon you haven't cleared, stronger Chain Reaction, a better Hold the line stance, no long stretches without something new in the first 10 hours",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "c6660cb819d0a94b9f86a7fab146358f91deb507",
-  "sourceTree": "e92260bf391193a421e8d196605916d62dc1a33a",
-  "automatedTests": { "passed": 1606, "total": 1606, "skipped": 53, "phoneSmoke": "48/48" },
+  "sourceCommit": "fea044935815df0d56d446582dd07ef76ecadac1",
+  "sourceTree": "4233b3a3ce51eb86700929007b436a3cfb4c5bd2",
+  "automatedTests": { "passed": 1614, "total": 1614, "skipped": 53, "phoneSmoke": "48/48" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "17feb67"
+  "previousDeployment": "24c9088"
 }
