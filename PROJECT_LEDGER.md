@@ -1509,3 +1509,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - PR #33 (batch 2) merged as 20939c8f5 after review, runtime effect generation and the ink-speckle alpha fix; queue item 2 marked MERGED and item 3 (batch 3) opened. Later batches and HOLD items keep their gates.
 - Evidence: Docs only; ledger guard. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-004.md).
 - Next: ChatGPT starts batch 3; doc 33 PR merges.
+
+<!-- change: 20261223-claude-exploit-audit-001 -->
+### 20261223-claude-exploit-audit-001 — docs: exploit audit (dominant strategies and degenerate loops), probes only
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: exploit hunt after Tommy's supervisor-XP find, branch claude/focused-ptolemy-0g8hln (base 1925e60).
+- New docs/34_EXPLOIT_AUDIT.md: 13 findings ranked by discoverability × impact, each with a repro, numbers and a minimal fix. Critical: Leave after one fight farms identical gear (A-05 residual); clock forward/back repeats the offline cap (A-08 residual, 17 M gold and 90 gems in 10 flips); Postal ghost walk pays 116 gems/h at no risk. Important: Auto-continue D1 shred farm (~50 gems/h AFK), uncapped gold/XP/memo careers (+360% gold), free turn-0 tavern re-rolls, buyout milestone gems (86–124 gems/h), crew rotation at Collect (×1.86), supervisor XP. No gameplay code changed.
+- Evidence: `EXPLOIT_PROBES=1 npx vitest run tests/exploit-probes --reporter=verbose` 15 passed (skipped by default); full suite 813 passed, 17 skipped (2 existing + 15 probes); tsc clean. [Work log](worklogs/claude/20261223-claude-exploit-audit-001.md).
+- Next: Tommy to approve fixes (doc 34 "Proposed fix order"); the supervisor-XP band fix is in progress elsewhere.
