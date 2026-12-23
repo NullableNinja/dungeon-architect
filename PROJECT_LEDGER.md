@@ -2475,3 +2475,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged W4 guidance (7d6d7a4). Resolved 10 files: "Show me" now goes through navigation's go() then starts the department Spotlight; the memo's calm check uses rooms; the room header keeps Help (the top-bar Help from W4 dropped, the Directors spotlight hook and Handbook locking kept); the roll button keeps juice's no-spoiler die with W4's why-not label; the champion intro precedes the Incident Report, which carries W4's premise; e2e helpers keep selectRoom with W4's dismissTip.
 - Added Spotlight tours for Workplace Incidents and Battle stances (W4 predates them). One W4 test expected three D1 departments; Workplace Incidents is a fourth since v0.10, so the expectation now includes it.
 - Evidence: [work log](worklogs/claude/20261224-claude-v1-int-002.md).
+
+<!-- change: 20261224-claude-v1-int-003 -->
+### 20261224-claude-v1-int-003 — docs: doc 43 W4 rows merged on v1-int
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Status sync after the W4 merge.
+- Evidence: Docs only. [Work log](worklogs/claude/20261224-claude-v1-int-003.md).
+- Next: Next wave: W6 screens, W8 platform.
