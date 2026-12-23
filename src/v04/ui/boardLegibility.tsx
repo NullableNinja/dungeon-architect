@@ -28,6 +28,8 @@ export const TILE_CATEGORY: Record<LegendKind, TileCategory> = {
   vault: 'loot', start: 'loot', dead_letter: 'loot',
   build: 'perk', card_shrine: 'perk', memo: 'perk',
   corridor: 'neutral',
+  // v0.9 Remodel: the Franchise Builder's special rooms. Records and Furnace hurt or strip the heroes; the Break Room is a perk for your staff.
+  records: 'danger', furnace: 'danger', break_room: 'perk',
   mini: 'boss', mid: 'boss', final: 'boss',
 };
 export const CATEGORY_ORDER: TileCategory[] = ['danger', 'help', 'loot', 'perk', 'boss', 'neutral'];
@@ -58,6 +60,10 @@ const GLYPHS: Record<LegendKind, ReactNode> = {
   dead_letter: <><rect fill="none" stroke="currentColor" strokeWidth={2.8} x="2.5" y="5" width="19" height="14" rx="2" /><path {...S} strokeWidth={2.6} d="M8 8.5l8 7M16 8.5l-8 7" /></>,
   walk_in: <><path {...S} strokeWidth={2.8} d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17" /><path {...S} strokeWidth={2.2} d="M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5" /></>,
   grill: <><path {...S} d="M3.5 9.5h17M3.5 14h17" /><path {...S} strokeWidth={2.6} d="M6 9.5v4.5M12 9.5v4.5M18 9.5v4.5M7 18.5l-2 3M17 18.5l2 3" /><path fill="currentColor" d="M9 7.5c0-2 1.5-2.5 1.5-4.5 1.5 1 2 2.2 1.6 4.5zM13.5 7.5c0-1.6 1.2-2 1.2-3.6 1.2.8 1.6 1.8 1.3 3.6z" /></>,
+  // v0.9 Remodel: a mug with steam, a three-drawer cabinet, a furnace door with a grate.
+  break_room: <><path fill="currentColor" d="M4 10h12v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" /><path {...S} strokeWidth={2.6} d="M16 12h2a2.5 2.5 0 0 1 0 5h-2M8 7.5c0-1.5 1.5-2 1.5-3.5M12 7.5c0-1.5 1.5-2 1.5-3.5" /></>,
+  records: <><rect fill="none" stroke="currentColor" strokeWidth={2.6} x="4" y="2.5" width="16" height="19" rx="1.5" /><path {...S} strokeWidth={2.6} d="M4.5 9h15M4.5 15h15M10 6h4M10 12h4M10 18h4" /></>,
+  furnace: <><path fill="currentColor" d="M3.5 21.5V11a8.5 8.5 0 0 1 17 0v10.5z" /><path fill="none" stroke="var(--v8b-cat, #fff)" strokeWidth={2} strokeLinecap="round" d="M8 13v6M12 13v6M16 13v6" /></>,
   mini: <><path fill="currentColor" d="M2.5 18 3.5 6.5l5 5L12 4l3.5 7.5 5-5 1 11.5z" /><rect fill="currentColor" x="3" y="19" width="18" height="2.6" rx="1" /></>,
   mid: <><path fill="currentColor" d="M2.5 18 3.5 6.5l5 5L12 4l3.5 7.5 5-5 1 11.5z" /><rect fill="currentColor" x="3" y="19" width="18" height="2.6" rx="1" /></>,
   final: <><path fill="currentColor" d="M2.5 18 3.5 6.5l5 5L12 4l3.5 7.5 5-5 1 11.5z" /><rect fill="currentColor" x="3" y="19" width="18" height="2.6" rx="1" /></>,
@@ -275,7 +281,7 @@ function LegendChit({ kind, kit }: { kind: LegendKind; kit?: string | null }) {
     <GlyphTag kind={kind} />
   </span>;
 }
-export function BoardLegend({ open, onClose, withDivision = false, kit }: { open: boolean; onClose: () => void; withDivision?: boolean; kit?: string | null }) {
+export function BoardLegend({ open, onClose, withDivision = false, kit, redTape = false }: { open: boolean; onClose: () => void; withDivision?: boolean; kit?: string | null; redTape?: boolean /* v0.9 WP-02 */ }) {
   const entries = legendEntries(withDivision);
   return <Drawer open={open} onClose={onClose} title="Board legend">
     <div className="v8b-legend">
@@ -287,16 +293,17 @@ export function BoardLegend({ open, onClose, withDivision = false, kit }: { open
           <ul>{rows.map(e => <li key={e.kind} data-kind={e.kind}><LegendChit kind={e.kind} kit={kit} /><span><b>{e.name}</b><small>{e.does}</small></span></li>)}</ul>
         </section>;
       })}
+      {/* v0.9 WP-02 */}{redTape && <p className="v8b-legend-how" data-legend="red_tape"><b>Red Tape.</b> Each raid starts with 1 token (hold up to 3; memos and build sites file more). After a roll, spend one to move one tile less or more: the chips show where the party would land. Boss alarms still ring on their turn.</p>}
     </div>
   </Drawer>;
 }
 /** The board header's Legend button and its sheet. */
-export function LegendButton({ withDivision = false, kit, className = '' }: { withDivision?: boolean; kit?: string | null; className?: string }) {
+export function LegendButton({ withDivision = false, kit, className = '', redTape = false }: { withDivision?: boolean; kit?: string | null; className?: string; redTape?: boolean }) {
   const [open, setOpen] = useState(false);
   return <>
     <button type="button" className={`v8b-legend-btn ${className}`} onClick={() => setOpen(true)} aria-haspopup="dialog">
       <span><i data-cat="danger" aria-hidden="true" /><i data-cat="help" aria-hidden="true" /><i data-cat="loot" aria-hidden="true" />Legend</span>
     </button>
-    <BoardLegend open={open} onClose={() => setOpen(false)} withDivision={withDivision} kit={kit} />
+    <BoardLegend open={open} onClose={() => setOpen(false)} withDivision={withDivision} kit={kit} redTape={redTape} />
   </>;
 }

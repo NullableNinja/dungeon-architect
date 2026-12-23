@@ -29,6 +29,8 @@ import { isInterim } from '../engine/firstSession'; // v0.8 WP-03
 import { InterimOffice } from './InterimSupervisor'; // v0.8 WP-03
 import { FEATURE_UNLOCKS, isUnlocked } from '../engine/unlocks'; // v0.8 rollout
 import { LockedChip } from './Unlocks';
+import { FranchiseEditor } from './FranchiseEditor'; // v0.9 WP-12 Remodel
+import { permitsLeft, synergiesOf } from '../engine/franchise'; // v0.9 WP-12
 
 /** Every department the rollout opens over time, for Home's one "coming up" chip. */
 const TIERED = FEATURE_UNLOCKS.filter(f => f.rule.kind !== 'always').map(f => f.id);
@@ -52,6 +54,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const [manage, setManage] = useState<ManageTarget | null>(null);
   const [portfolio, setPortfolio] = useState(false);
   const [office, setOffice] = useState(false);
+  const [remodel, setRemodel] = useState(false); // v0.9 WP-12
   const now = useNow();
   const total = partiesToClear(d.n);
   const raidNo = d.cleared ? total : Math.min(total, d.raidsWon + 1);
@@ -67,7 +70,8 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
     <Explainer id="managers" company={company} act={act} when={explainerDue(company, 'managers')} />
     <ScreenExplainer screen="home" company={company} act={act} />
     <header className="v6-home-head">
-      <div><span className="v6-label">Dungeon {d.n} · {d.cleared ? `Cleared · ${d.raidsWon} raids repelled` : `Raid ${raidNo} of ${total}`}</span><h1>{dname(company, d.n)}</h1></div>
+      <div><span className="v6-label">Dungeon {d.n} · {d.cleared ? `Cleared · ${d.raidsWon} raids repelled` : `Raid ${raidNo} of ${total}`}</span><h1>{dname(company, d.n)}</h1><small className="v9-sub">a subsidiary of the Infernal Board</small></div>
+      {/* v0.9 theme: the horned wax seal (theme-library art); decoration only */}<span className="v9-seal" aria-hidden="true" />
       <div className="v6-home-nav">
         <button type="button" className="v4-secondary" aria-label="Previous dungeon" disabled={index <= 0} onClick={() => go(-1)}>‹</button>
         <button type="button" className="v4-secondary" aria-label="Next dungeon" disabled={index >= company.dungeons.length - 1} onClick={() => go(1)}>›</button>
@@ -87,7 +91,10 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
       if ('tile' in link) setManage({ tile: link.tile }); else if ('gate' in link) setManage({ gate: link.gate }); else if ('office' in link) setOffice(true);
     }} />
     {/* end v0.8 WP-11 */}
-    <div className="v7-home-row">{isUnlocked(company, 'temp_agency') && <TempAgency company={company} act={act} n={d.n} />}<StaffingPlan company={company} act={act} /></div>{/* v0.7.2 Staffing plan: always open (staffing is core) */}
+    <div className="v7-home-row">{isUnlocked(company, 'temp_agency') && <TempAgency company={company} act={act} n={d.n} />}<StaffingPlan company={company} act={act} />
+      {isUnlocked(company, 'remodel') && <button type="button" className="v72-staff-chip v9-remodel-chip" data-remodel-open disabled={company.raid?.dungeon === d.n} onClick={() => { play('tap'); setRemodel(true); }}>
+        <span className="v6-label">Remodel</span><b>{company.raid?.dungeon === d.n ? 'Locked during the raid' : `${permitsLeft(d)} permits · ${synergiesOf(d).length} synerg${synergiesOf(d).length === 1 ? 'y' : 'ies'}`}</b></button>}{/* v0.9 WP-12 */}
+    </div>{/* v0.7.2 Staffing plan: always open (staffing is core) */}
     <LockedChip company={company} ids={TIERED} className="v8u-home" />{/* v0.8 rollout: one quiet "coming up" line */}
     <div className="v6-home-plan">
       <FloorPlan company={company} d={d} follow={false} scrollTail={110} onTile={company.raid?.dungeon === d.n ? undefined : setManage} onBossRoom={company.raid?.dungeon === d.n ? undefined : g => setManage({ gate: g })} />
@@ -100,6 +107,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
       </button>
     </div>
     <ManageDrawer company={company} act={act} n={d.n} target={manage} onClose={() => setManage(null)} />
+    {remodel && <FranchiseEditor company={company} act={act} n={d.n} onClose={() => setRemodel(false)} />}{/* v0.9 WP-12 */}
     <Drawer open={office} onClose={() => setOffice(false)} title={`${dname(company, d.n)} · Supervisor`}>
       {isInterim(d) && <InterimOffice company={company} act={act} d={d} income={income} now={now} />}{/* v0.8 WP-03 */}
       {!d.cleared && !isInterim(d) && <p className="v4-muted">Clear this dungeon ({d.raidsWon}/{total} raids) to hire a supervisor who runs it while you're away: gold, souls and a trickle of gems every hour.</p>}

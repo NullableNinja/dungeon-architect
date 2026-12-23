@@ -13,6 +13,7 @@ import { goldFind, type RaidState } from './raid';
 import { monsterStats } from './stats';
 import { CLASS_RESIST, SKILLS, STATUS, SKILL_MAX_LEVEL, skillLevelMult, type Element } from './skills';
 import type { ClassId, MemoEffect, SkillId, TrapId } from './types';
+import { RED_TAPE, redTapeTokens } from './redTape'; // v0.9 WP-02
 
 // ---------- card shrine (stat cards count double: raid.ts shrineEffect) ----------
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -126,6 +127,8 @@ export function memoQuote(c: CompanyState, r: RaidState, effect: MemoEffect, val
     }
     case 'card_draw': return { text: 'Pick 1 of 3 shrine cards now', tone: 'good' };
     case 'soul_gain': return { text: `+${value} souls`, tone: 'good' };
+    // v0.9 WP-02: a token is wasted at the cap of 3 (never disabled: the memo must stay answerable).
+    case 'red_tape': return redTapeTokens(r) >= RED_TAPE.max ? { text: `+${value} Red Tape (you already hold ${RED_TAPE.max}, the most)`, tone: 'none' } : { text: `+${value} Red Tape: bend a roll by one tile (this raid)`, tone: 'good' };
     default: return { text: 'Nothing happens', tone: 'none' };
   }
 }

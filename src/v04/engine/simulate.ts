@@ -9,6 +9,7 @@ import { NODES_PER_BRANCH, buyTalent, nextTalentCost, type BranchId } from './ta
 import { claimObjective, ensureDaily, objectiveDone } from './daily';
 import { autoMerge, salvageItem } from './forge';
 import { chestPrice, openChest } from './treasury';
+import { bestNudge } from './forkChoice'; // v0.9 WP-02
 import { chooseBuild, chooseMemo, choosePath, isSkillOffer, pickOffer, resolveRaidBattle, rollDie, startRaid } from './raid';
 import { monsterStats } from './stats';
 import { CORES, SLOTS, type SubId } from './types';
@@ -16,6 +17,8 @@ import { monsterRarity, rarityIndex } from './recruit';
 import { CONTRACT, EXIT_INTERVIEW, TIER_UNLOCK_RANK } from './data07';
 import { LEGENDARY_IDS, contractPool, hireContract, hireCostFor, lockedByRaid, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
 import { CAREER_UNLOCK_LEVEL, careerPaths, chooseCareer, type CareerEffectKind, type CareerPath } from './careers';
+import { autoRemodel } from './remodel'; // v0.9 WP-12
+import { isUnlocked } from './unlocks'; // v0.9 WP-12
 
 /** Seconds of real play: a roll with its landing, a battle at 2×, and a pick or choice. */
 export const SECONDS = { roll: 5, battle: 22, choice: 6 };
@@ -49,8 +52,15 @@ export interface SimOptions {
   start?: CompanyState; stopAtClear?: number;
   /** v0.8 WP-01: how forks are played. 'random' (default) is `turn % options`; 'smart' previews where each corridor lands. */
   forks?: ForkPolicy;
+  /** v0.9 WP-02: how Red Tape is spent. 'off' (default) never nudges; 'smart' nudges by `bestNudge` (Auto-path's rule). */
+  nudges?: NudgePolicy;
   /** Recruiting-economy study (docs/36_RECRUITING_ECONOMY.md): optional policy hooks; absent = the shipped policy player. */
   policy?: SimPolicy;
+  /**
+   * v0.9 WP-12 designing player: before each raid, remodel the dungeon (`autoRemodel`: permits into traps, then the
+   * Synergy Suite swaps). true = once Remodel is unlocked (after Dungeon 4); 'always' = from the first raid (probe).
+   */
+  remodel?: boolean | 'always';
 }
 /** Context handed to `SimPolicy` hooks: the dungeon about to be raided, seconds of play so far and the gold book. */
 export interface PolicyContext { n: number; seconds: number; book: Book }
@@ -72,8 +82,10 @@ export interface SimPolicy {
 }
 /** v0.8 WP-01 fork policies (the designer's probe: a landing-aware player against the v0.5 `turn % length` player). */
 export type ForkPolicy = 'random' | 'smart';
+/** v0.9 WP-02 Red Tape policies: 'off' keeps every roll (the shipped policy player), 'smart' bends rolls toward your tiles. */
+export type NudgePolicy = 'off' | 'smart';
 /** v0.8 WP-01: what a landing is worth to the dungeon (design team B's probe scores; burnt fires and empty rooms are 0). */
-const LANDING_SCORE: Partial<Record<string, number>> = { trap: 3, minion_room: 2, build: 1, card_shrine: 1, vault: -1, shrine: -2, campfire: -3 };
+const LANDING_SCORE: Partial<Record<string, number>> = { trap: 3, minion_room: 2, build: 1, card_shrine: 1, vault: -1, shrine: -2, campfire: -3, furnace: 2, records: 1 }; // v0.9 Remodel: special rooms
 /** v0.8 WP-01: the landing-aware fork choice: preview each corridor's landing and take the best-scoring one. */
 export function smartFork(c: CompanyState): number {
   const r = c.raid!, d = dungeonOf(c, r.dungeon);
@@ -319,14 +331,14 @@ const rollSeconds = (speed: number) => Math.max(0.65, 1.15 / speed) + 4 * Math.m
 export const raidMinutes = (s: RaidShape, speed = 1) => (s.rolls * rollSeconds(speed) + s.battles * 3 + s.actions * Math.max(0.32, 0.95 / speed) + s.choices * 6) / 60;
 
 /** Play one raid to the end. Returns the company and the seconds it took. */
-export function playRaid(c: CompanyState, n: number, book: Book = () => {}, forks: ForkPolicy = 'random'): { company: CompanyState; seconds: number; won: boolean; shape: RaidShape } {
+export function playRaid(c: CompanyState, n: number, book: Book = () => {}, forks: ForkPolicy = 'random', nudges: NudgePolicy = 'off'): { company: CompanyState; seconds: number; won: boolean; shape: RaidShape } {
   const start = c.gold;
   c = startRaid(c, n);
   let seconds = 0, memos = 0;
   const shape: RaidShape = { rolls: 0, battles: 0, actions: 0, choices: 0 };
   for (let guard = 0; guard < 600 && c.raid; guard++) {
     const r = c.raid;
-    if (r.stage === 'roll') { c = rollDie(c); seconds += SECONDS.roll; shape.rolls += 1; }
+    if (r.stage === 'roll') { c = rollDie(c, nudges === 'smart' ? bestNudge(c) : 0); /* v0.9 WP-02 */ seconds += SECONDS.roll; shape.rolls += 1; }
     else if (r.stage === 'battle') { shape.battles += 1; shape.actions += r.battle?.actions ?? 0; c = resolveRaidBattle(c); seconds += SECONDS.battle; }
     else if (r.stage === 'pick') {
       const offer = r.offer!;
@@ -428,7 +440,8 @@ export function simulatePacing(seed: string, maxHours: number, options: SimOptio
     const starved = unstaffed > 0;
     const before = c.gold;
     const raidKey = `${n}:${dungeonOf(c, n).cleared ? 'R' : dungeonOf(c, n).raidsWon + 1}`;
-    const result = playRaid(c, n, book, opts.forks); // v0.8 WP-01: fork policy
+    if (opts.remodel && (opts.remodel === 'always' || isUnlocked(c, 'remodel'))) c = autoRemodel(c, n, now); // v0.9 WP-12
+    const result = playRaid(c, n, book, opts.forks, opts.nudges); // v0.8 WP-01: fork policy; v0.9 WP-02: nudge policy
     const t = trace[raidKey] ?? [0, 0]; trace[raidKey] = [t[0] + 1, t[1] + (result.won ? 1 : 0)];
     if (!dungeonOf(c, n).cleared) shapes.push({ n, shape: result.shape, won: result.won });
     const took = Math.max(30, result.seconds);

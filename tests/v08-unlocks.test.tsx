@@ -56,12 +56,13 @@ describe('the schedule', () => {
     const at = (id: FeatureId) => featureUnlock(id).rule;
     expect(at('traps')).toEqual({ kind: 'cleared', dungeon: 1 });
     expect(at('treasury')).toEqual({ kind: 'cleared', dungeon: 1 });
-    expect(at('forge')).toMatchObject({ kind: 'cleared', dungeon: 2 });
+    expect(at('forge')).toMatchObject({ kind: 'cleared', dungeon: 1 }); // v0.9 (docs/38): with the Treasury
+    expect(at('careers')).toEqual({ kind: 'cleared', dungeon: 5 }); // v0.9 (docs/38): was the first buyout
     for (const id of ['temp_agency', 'strategy_board'] as const) expect(at(id)).toEqual({ kind: 'cleared', dungeon: 3 });
-    for (const id of ['room_levels', 'directors'] as const) expect(at(id)).toEqual({ kind: 'cleared', dungeon: 4 });
+    for (const id of ['room_levels', 'remodel', 'directors'] as const) expect(at(id)).toEqual({ kind: 'cleared', dungeon: 4 });
     expect(at('merging')).toEqual({ kind: 'duplicates', count: 3 });
     expect(at('buyout')).toEqual({ kind: 'cleared', dungeon: 5 });
-    for (const id of ['divisions', 'careers', 'item_audits', 'case_files'] as const) expect(at(id)).toEqual({ kind: 'buyouts', buyouts: 1 });
+    for (const id of ['divisions', 'item_audits', 'case_files'] as const) expect(at(id)).toEqual({ kind: 'buyouts', buyouts: 1 });
   });
   it('every tiered department has a one-line why-it-matters, without emoji', () => {
     for (const f of FEATURE_UNLOCKS) {
@@ -78,14 +79,14 @@ describe('isUnlocked', () => {
     expect(open(newCompany('raw'))).toEqual(CORE);
   });
   it('opens departments as dungeons are cleared, in tiers', () => {
-    expect(open(cleared(fresh(), 1))).toEqual([...CORE, 'traps', 'treasury']);
-    expect(open(cleared(fresh(), 2))).toContain('forge');
+    expect(open(cleared(fresh(), 1))).toEqual([...CORE, 'traps', 'treasury', 'forge']);
     expect(open(cleared(fresh(), 3))).toEqual(expect.arrayContaining(['temp_agency', 'strategy_board', 'contracts']));
     expect(open(cleared(fresh(), 3))).not.toContain('room_levels');
     expect(open(cleared(fresh(), 4))).toEqual(expect.arrayContaining(['room_levels', 'directors']));
     expect(open(cleared(fresh(), 4))).not.toContain('buyout');
     expect(open(cleared(fresh(), 5))).toContain('buyout');
-    expect(open(cleared(fresh(), 5))).not.toContain('careers');
+    expect(open(cleared(fresh(), 4))).not.toContain('careers');
+    expect(open(cleared(fresh(), 5))).toContain('careers');
   });
   it('the Forge also opens with the rank that opens the full Blacksmith, and the Briefing after 10 raids', () => {
     expect(isUnlocked(fresh({ rank: 3 }), 'forge')).toBe(true);
@@ -148,8 +149,8 @@ describe('the merge nudge', () => {
 
 describe('announcements', () => {
   it('newlyUnlocked lists what a step opened, in schedule order', () => {
-    expect(newlyUnlocked(fresh(), cleared(fresh(), 1))).toEqual(['traps', 'treasury']);
-    expect(newlyUnlocked(cleared(fresh(), 3), cleared(fresh(), 4))).toEqual(['room_levels', 'directors']);
+    expect(newlyUnlocked(fresh(), cleared(fresh(), 1))).toEqual(['traps', 'treasury', 'forge']);
+    expect(newlyUnlocked(cleared(fresh(), 3), cleared(fresh(), 4))).toEqual(['room_levels', 'remodel', 'directors'] /* v0.9 WP-12 */);
     expect(newlyUnlocked(fresh(), fresh())).toEqual([]);
   });
   it('a fresh company is baselined with nothing to announce; a D1 clear queues one memo; each shows once', () => {
@@ -161,18 +162,18 @@ describe('announcements', () => {
     expect(c.seen.filter(s => s.startsWith('unlock:'))).toEqual([]);
     expect(pendingAnnouncements(c)).toEqual([]);
     c = cleared(c, 1);
-    expect(pendingAnnouncements(c)).toEqual(['traps', 'treasury']);
-    c = announceUnlocks(c, ['traps', 'treasury']);
+    expect(pendingAnnouncements(c)).toEqual(['traps', 'treasury', 'forge']);
+    c = announceUnlocks(c, ['traps', 'treasury', 'forge']);
     expect(pendingAnnouncements(c)).toEqual([]);
     expect(announceUnlocks(c, ['traps'])).toBe(c); // idempotent
     c = cleared(c, 4);
-    expect(pendingAnnouncements(c)).toEqual(['forge', 'temp_agency', 'strategy_board', 'contracts', 'room_levels', 'directors']);
+    expect(pendingAnnouncements(c)).toEqual(['red_tape' /* v0.9 WP-02; the Forge now opens at D1 (doc 38) */, 'temp_agency', 'strategy_board', 'contracts', 'room_levels', 'remodel', 'directors']);
   });
   it('an existing save at dungeon 4 is not buried: what it has opens silently on first look', () => {
     const veteran = baselineUnlocks(cleared(fresh(), 4));
     expect(pendingAnnouncements(veteran)).toEqual([]);
     expect(isUnlocked(veteran, 'directors')).toBe(true);
-    expect(pendingAnnouncements(cleared(veteran, 5))).toEqual(['buyout']);
+    expect(pendingAnnouncements(cleared(veteran, 5))).toEqual(['buyout', 'careers']);
     expect(baselineUnlocks(veteran)).toBe(veteran);
   });
   it('explainers wait for their department, then fire once', () => {
@@ -249,7 +250,7 @@ describe('what the player sees', () => {
     expect(gear).toContain('data-locked="treasury"');
     const later = renderToStaticMarkup(<GearScreen company={cleared(c, 1)} act={act} initialTab="treasury" />);
     expect(later).toContain('aria-label="Treasury"');
-    expect(later).toContain('data-locked="forge"');
+    expect(later).not.toContain('data-locked="forge"'); // v0.9: the Forge opens with the Treasury
   });
   it('empty corridors offer traps only after Dungeon 1; the room-level pitch waits for Dungeon 4', () => {
     const c = baselineUnlocks(fresh());

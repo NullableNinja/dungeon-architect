@@ -38,6 +38,11 @@ export const gradeBadgeCell = (index: number) => Math.max(0, Math.min(CAREER_GRA
 export const RENEWAL_STAR_PCT = 10;
 export const renewalStars = (m: Pick<MonsterInstance, 'renewals'>) => Math.max(0, Math.floor(m.renewals ?? 0));
 export const renewalCost = (stars: number) => Math.round(50 * 2 ** Math.max(0, stars));
+/**
+ * v0.9 C-3 (docs/38): Career Renewal is hidden until the first Investor Buyout, so a new player meets one prestige
+ * system at a time. Hidden, not cut: the engine still allows it, and a save where any monster already renewed keeps it.
+ */
+export const renewalVisible = (c: Pick<CompanyState, 'buyouts' | 'monsters'>) => (c.buyouts ?? 0) > 0 || c.monsters.some(m => (m.renewals ?? 0) > 0);
 export const monsterLevelCap = (c: Pick<CompanyState, 'rank'>, m: Pick<MonsterInstance, 'renewals'>) => MONSTER_LEVEL_CAP(c.rank, renewalStars(m));
 /** Gems to switch an already chosen career path. */
 export const RESPEC_GEMS = 30;

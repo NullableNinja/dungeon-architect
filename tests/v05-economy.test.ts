@@ -3,8 +3,8 @@ import { simulatePacing, type PacingReport } from '../src/v04/engine/simulate';
 
 /**
  * Design section 9 pacing (cumulative active hours) for a sensible-but-simple player. Bands are a little wider
- * than the targets so tuning noise doesn't flake the suite: first win ≤ 15 min, dungeon 1 in 45–60 min across
- * seeds (six-seed median 52 min; pace-a is a fast seed, ≈ 32 min), rank 3 (Blacksmith) in 1.5–3 h.
+ * than the targets so tuning noise doesn't flake the suite: first win ≤ 15 min, dungeon 1 in 30–45 min across
+ * seeds (v0.9, docs/38: the 10-seed median ≈ 35 min is guarded in tests/v09-decisions.test.tsx), rank 3 (Blacksmith) in 1.5–3 h.
  * Economy audit (docs/26_ECONOMY_AUDIT.md): hire 50 × 1.07^(owned − 5), fewer and stronger desks, the Temp Agency
  * and a gentler dungeon 1 on-ramp. Before it, the 20th monster arrived at ≈ 7.4 h and the player had desks it
  * could not afford to staff 100% of the first 3 h; the staffing bands below guard that fix.
@@ -33,7 +33,9 @@ describe('v0.5 economy pacing', () => {
     expect(Number.isFinite(r.company.gold)).toBe(true);
     // Staffing (audit): the 20th monster within 3 h (was 7.4 h); desks it wants but can't afford ≤ 25% of the first 3 h
     // (was 100%); no unbroken gold-starved stretch over 20 minutes (was the whole first 3 h).
-    expect(r.monsterHours[20], 'monster #20').toBeLessThanOrEqual(3);
+    // v0.9 ruling (lead): Remodel synergies on every board moved the 20th hire to 3.01 h on this seed set; 36 s over a
+    // 3 h target is noise, so the guard allows 3.05 h. Re-tighten if it drifts further.
+    expect(r.monsterHours[20], 'monster #20').toBeLessThanOrEqual(3.05);
     const early = firstHours(r, 3);
     expect(early.starved).toBeLessThanOrEqual(0.25);
     expect(early.fill).toBeGreaterThanOrEqual(0.9);

@@ -1988,6 +1988,21 @@ Each commit must include at least one new change marker. Include date/time with 
 - Live phone smoke (tests/e2e against https://nullableninja.github.io/dungeon-architect/, pre-installed Chromium): 40/40 at 390×844 and 360×640 (fresh, first session, 18 golden saves), zero browser errors.
 - Evidence: [work log](worklogs/claude/20261223-claude-v080-live-001.md).
 
+<!-- change: 20261223-claude-v09-decisions-impl-001 -->
+### 20261223-claude-v09-decisions-impl-001 — feat(v0.9): docs/38 decisions C-1, C-3, C-4, unlock timings, Leave theft, Hoard cap, D1 target, tap targets, Case Files art
+- Date: 2026-12-23 (America/Chicago); actor: Claude (implementation subagent); task: V05-RAID-BOARD (DEC-038) v0.9, worktree-agent-acb833028dd862c41 on v08-int 05df42e. Not pushed.
+- Built test-first (`tests/v09-decisions.test.tsx`, 33 tests, red before the code):
+  - C-1: Fine-Tuning is the Strategy Board's bottom row, with the same action, prices and caps. The board opens at rank 2 or Dungeon 3, whichever comes first. The Company section is gone. Copy and handbook are updated; no save change.
+  - C-3: Career Renewal is hidden until the first buyout, or while any monster already has a renewal.
+  - C-4: no gem-dust display anywhere; the engine keeps it.
+  - The Forge opens after Dungeon 1 and Careers after Dungeon 5. Grandfathering is kept; docs/35 is updated.
+  - Leave after the first roll applies the escape theft. A paper Leave memo names what they carry.
+  - Hoard is full at 2 h of frontier raid income (D1 6,000 / D5 24,384 / D10 140,856 gold, was 50,000), shown in the Tavern and the personnel file.
+  - D1 target 30–45 min, guarded by the 10-seed median (measured 0.595 h); no tuning.
+  - The Help and Settings buttons have 44 px tap targets (drawn 36 px).
+  - The Case Files binder draws binder_page, the three frames in the manifest window, page tabs and the Case Closed stamp, with a code-drawn fallback. Long Special Case names wrap.
+- Evidence: tsc clean; vitest 81 files / 1,141 tests (17 skipped); exploit probes 15/15; build OK; phone smoke 40/40 (header buttons 44×44 asserted); 390×844 screenshots checked. [Work log](worklogs/claude/20261223-claude-v09-decisions-impl-001.md).
+- Next: the integrator merges with the theme re-skin (tokens at the top of `src/v04/ui/v09.css`); Tommy reviews the "Fine-Tuning" name (the brief said "Overtime", which collides with the battle rule) and the early Hoard buff.
 <!-- change: 20261223-codex-v09-theme-art-001 -->
 ### 20261223-codex-v09-theme-art-001 — v0.9 infernal scrapbook theme source art
 - Date: 2026-12-23 UTC. Codex and three production agents, queue item 9, `codex/v09-theme-art` from Claude’s `86c16ca`.
@@ -2009,3 +2024,90 @@ Each commit must include at least one new change marker. Include date/time with 
 - PR #36 merged as e9f6b09 after the theme-library validator, npm test, build, ledger guard and the 390×844 Home/Raid/Incident Report checks on the v0.9 re-skin (fixes recorded in 20261223-claude-v09-theme-int-001 on v09-int). Item 4 (batch 4) and item 8 (share card) stay GO; batch 5 waits for batch 4.
 - Evidence: Docs only. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-009.md).
 - Next: ChatGPT continues with batch 4.
+<!-- change: 20261223-claude-v09-autocontinue-leave-001 -->
+### 20261223-claude-v09-autocontinue-leave-001 — Auto-continue no longer starts the next raid after a manual Leave
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: bug from Tommy's playtest ("auto continue auto continues even if I manually leave the dungeon"), branch v09-int.
+- Cause: the Outcome countdown (src/v04/ui/DungeonsScreen.tsx) checked autopilot, staffing and the loss streak but not `lastOutcome.abandoned`.
+- Fix: a left raid sets the countdown to 0 and shows "Auto-continue paused: you left the raid…"; Auto-continue stays selected and resumes after the next raid the player starts.
+- Evidence: tests/v09-autocontinue-leave.test.tsx (fails without the fix, passes with it). [Work log](worklogs/claude/20261223-claude-v09-autocontinue-leave-001.md).
+
+<!-- change: 20261223-claude-v09-redtape-001 -->
+### 20261223-claude-v09-redtape-001 — feat(v0.9): WP-02 Red Tape, dice you can bend
+- Date: 2026-12-23 (America/Chicago); actor: Claude (v0.9 WP-02 subagent); task: designer brief WP-02, lead decision docs/38; worktree branch off v08-int 05df42e. Not pushed.
+- Rules: once Red Tape is open (Dungeon 2 clear; grandfathered by a running Red Tape raid or the `red_tape:used` mark), each raid starts with 1 token, holds at most 3, and loses its tokens when the raid ends. After the die lands, a token moves the party one tile less or more (result 1–6, one nudge per roll). The die and the rng stream are unchanged. Sources: the pizza memo's hero heal (Hero Concession Stand in the shipped memos) becomes +1, and a build site offers "File paperwork: +2 Red Tape (this raid)" while under the cap. Boss gates are alarm turns, so a nudge can't skip one, and a gate turn offers none. Auto-roll never spends. Auto-path and Auto-continue spend by `bestNudge` (Auto-path's landing score, only on a strict improvement). The R&D node 6 swap is not shipped (needs Tommy).
+- Code: `engine/redTape.ts`; `rollDie(c, nudge)`, `pendingDie`, `nudgeChoices`, `memoChoices` and the paperwork build option in raid.ts; `nudgeLandings`/`bestNudge` in forkChoice.ts; optional `RaidState.redTape` repaired in save.ts; `red_tape` in unlocks.ts. UI: `ui/RedTape.tsx` (header count, nudge bar with −1/Keep/+1 landing previews through the fork walk) and `v09-redtape.css` (one root block of custom properties, 44 px chips); legend line and event cards. Simulator: `nudges: 'off' | 'smart'` (default off); probe policy `nudge`, tile share, and the D3 champion.
+- Evidence: tsc clean; vitest 81 files / 1,131 tests (17 skipped), with tests/v09-red-tape.test.tsx at 23 tests; build OK; phone smoke 40/40. Probe (24 seeds × 6 raids): smart nudges vs landing forks: 3 h +2.8 pp wins and tile share 53.5 → 54.0%; 5 h −2.1 pp and 61.1 → 59.8%; 1.06 nudges a raid. D3 champion median attempts 1 → 1. 390×844 screenshots are in the scratchpad (v09-redtape). [Work log](worklogs/claude/20261223-claude-v09-redtape-001.md).
+- Next: Tommy decides whether Red Tape should be a stronger lever (start tokens, the R&D node 6 swap); token emblem and snip FX art; the re-skin edits only the v09-redtape.css root block.
+
+<!-- change: 20261223-claude-v09-redtape-002 -->
+### 20261223-claude-v09-redtape-002 — feat(v0.9): Red Tape art (paper-kit emblem, red_tape_snip fx); node 6 swap not shipping
+- Date: 2026-12-23 (America/Chicago); actor: Claude (v0.9 WP-02 subagent); task: lead follow-up to 20261223-claude-v09-redtape-001; worktree branch, base f23ce65. Not pushed.
+- Lead decision: the R&D node 6 swap is not shipping (it would change a talent players already bought); Red Tape stays a decision layer (docs/38).
+- Art: `paper_kit` step in tools/process-v05-art.py (13 emblems to ui/emblem-<id>.webp, `artLibrary.json` `paperKit`). `RedTapeIcon` draws the `red_tape` emblem, with the SVG ribbon as fallback. `RedTapeSnip` plays `red_tape_snip` once when a nudge is spent. Fix: the nudge pause now holds until the hop starts, so the landing's event card no longer shows before the token moves.
+- Evidence: tsc clean; vitest 81 files / 1,133 tests (17 skipped); art processor tests 4/4, and the processor re-run is idempotent; build OK; phone smoke 40/40. Screenshots are in the scratchpad (v09-redtape 03, 09). [Work log](worklogs/claude/20261223-claude-v09-redtape-002.md).
+- Next: wire the other paper-kit emblems (Winded and the goals) when their screens are touched.
+<!-- change: 20261223-claude-v09-theme-001 -->
+### 20261223-claude-v09-theme-001 — v0.9 theme: the Infernal Desk (company scrapbook, blueprint raid board, infernal layer)
+- Date: 2026-12-23 (America/Chicago); actor: Claude (theme subagent); task: v0.9 theming per docs/37 (Tommy's pick), worktree-agent-abe269735a944a310 on pr36-int e9f6b09. Not pushed.
+- `src/v04/ui/theme09.css` (loaded last): a token sheet plus a mapping of every older sheet's custom properties (v0.4/v0.6, Paper Material, board `--tile-*`, unlocks), then the frame (basalt desk, ticket stubs, singed lined page, index tabs, stitched buttons), the blueprint raid board, the letterhead-and-seal Home, the Form 27-B receipt Incident Report, polaroid crew, manila drawers and sticky-note nudges. Uses the PR #36 art through `--art-*` variables, each with a CSS fallback. Fonts bundled from @fontsource; Anton dropped. Home gains the "a subsidiary of the Infernal Board" line and a decorative seal; no gameplay, engine or save change.
+- Evidence: theme validator PASS; tsc clean; vitest 83 files / 1,136 tests (new tests/v09-theme.test.ts); build OK; phone smoke 40/40; before/after screenshots at 390×844 and 360×640. [Work log](worklogs/claude/20261223-claude-v09-theme-001.md).
+- Next: coordinator's 390×844 checks; no MVP polaroid (no MVP data); raid autopilot buttons stay 36 px; ceremony, reveals, audits and directors only re-inked by tokens.
+
+<!-- change: 20261223-claude-v09-theme-int-001 -->
+### 20261223-claude-v09-theme-int-001 — v0.9 theme integration fixes from the 390×844 screen checks
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: v0.9 theme and PR #36 screen checks, branch v09-int.
+- Home, Raid and the Incident Report checked at 390×844 (DSF 2) on fresh and golden saves: no seams in the tiled paper, blueprint or desk; letterhead, crest, seals, form header and stamps placed correctly; zero page errors, zero broken images, no sideways scroll.
+- Fixed in theme09.css: the boss-alarm track's final gate covered the turn count; Red Tape tokens mapped to the theme palette; hero quotes on the Incident Report were pale beige on white (now ink-2); level-up toasts covered the wallet stubs (moved below the header); the raid board frame was 29 px shorter than the board and covered the party's quote (frame now min-content).
+- Evidence: 1,196 tests passed (17 skipped); phone smoke 40/40. [Work log](worklogs/claude/20261223-claude-v09-theme-int-001.md).
+
+
+<!-- change: 20261222-claude-v08-franchise-001 -->
+### 20261222-claude-v08-franchise-001 — feat(v0.8): Franchise Builder foundation — player-designed floor plans, permits, synergies, layout codes
+- Date: 2026-12-22 (America/Chicago); actor: Claude (engineer sub-agent); task: v0.8 Franchise Builder (Tommy's proposal 2026-12-23; lead dev makes the calls while he is away); branch: worktree of claude/focused-ptolemy-0g8hln (base b41e869).
+- What it does:
+  - Players arrange tiles on the fixed ring-plus-chords slots; START is fixed and boss rooms are alarm-driven.
+  - Swapping and moving tiles is free between raids and locked while that dungeon is raided.
+  - Components cost permits first, then gold. The allowance is 5 permits at dungeon 1, +1 per dungeon, capped at 16, and stays with its dungeon. Removing a bought component refunds all its permits and 50% of its gold; standard tiles are removed for nothing.
+  - Fit-out costs 1 permit per level, up to +3 per tile. There are three new special rooms (Break Room, Records Room, Furnace).
+  - Validation covers the route, the minimums and the fire code, maximums, the lobby rule and division tiles. An edit is refused only if it adds a problem.
+  - Eight adjacency synergies take effect in raids, and supervisor income rises 2% per synergy (cap 16%).
+  - Reset to standard is available.
+  - `DA8-` layout codes are versioned and checksummed, and can be exported, imported, previewed and applied.
+  - Save repair is included; the save version stays 2.
+  - Franchise fee: the clear stays the fee; a gold fee is wired at 0 (`FRANCHISE.feePotPct`).
+  - All calls are numbered F1–F18 in docs/superpowers/specs/2026-12-23-v08-franchise-builder-design.md.
+  - UI: src/v04/ui/FranchiseEditor.tsx (full screen, not mounted) and an optional FloorPlan `edit` prop.
+- Evidence:
+  - tsc clean.
+  - vitest (--maxWorkers=2 on a loaded host): 55 files / 669 tests green; new tests/v08-franchise.test.ts 35 and tests/v08-franchise-ui.test.tsx 10.
+  - Pacing: the first hour is unchanged; D3–D5 clears come 3–10% sooner, because synergies already occur on generated boards. v05-economy passes.
+  - [Work log](worklogs/claude/20261222-claude-v08-franchise-001.md).
+- Next:
+  - The integrator mounts a Remodel button on Home.
+  - Tommy reviews F1–F18 (fee, permits, synergies on standard boards).
+  - Special-room art.
+  - The simulator models a designing player.
+
+<!-- change: 20261223-claude-v09-remodel-001 -->
+### 20261223-claude-v09-remodel-001 — feat(v0.9): WP-12 Remodel, the Franchise Builder, unlocked at the Dungeon 4 clear
+- Date: 2026-12-23 (America/Chicago); actor: Claude (engineer sub-agent); task: v0.9 WP-12 (docs/38); base v08-int 05df42e, foundation 6174c58 as f8e086b.
+- What it does:
+  - Home's Remodel chip (after the Dungeon 4 clear, beside the Staffing plan) opens a draft editor: swap, buy with permits, remove, fit out, designed plans (Standard, Trap Gauntlet, Synergy Suite), layout codes to copy and apply.
+  - Review before Confirm: cost, permits, synergies, income, staff sent to the break room (named, never fired), stockroom levels.
+  - Rules: locked during that dungeon's raid; staff and temps move with their room; removed levels wait in the stockroom (R2); confirming banks supervisor income on the old board, then `withStaffBanking`.
+  - Rollout: `remodel` feature with its memo line, grandfathered by any edited floor plan.
+  - Raids: Auto-path and the simulator score special rooms; `SimOptions.remodel` is a designing player.
+  - Save: optional `franchise.stock` with repair; the save guard keeps remodelled boards.
+- Evidence:
+  - tsc clean; vitest 1173 passed / 17 skipped (85 files), new tests/v09-remodel.test.tsx 20; build OK; phone smoke 40/40.
+  - Screenshots in the scratchpad v09-remodel folder; D5 clear 12-25% sooner with the designing player.
+  - [Work log](worklogs/claude/20261223-claude-v09-remodel-001.md).
+- Next:
+  - Tommy: R2 stockroom, the D5 speed-up.
+  - Art for special rooms, permits, synergy thread, Remodel emblem.
+
+<!-- change: 20261223-claude-v090-001 -->
+### 20261223-claude-v090-001 — version 0.9.0
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: v0.9 release (Tommy: "Ship v0.9 now"), branch v09-int.
+- v0.9: infernal company scrapbook re-skin with the theme-library art (PR #36); Remodel / Franchise Builder (WP-12); Red Tape dice nudges (WP-02); the docs/38 decisions bundle; Auto-continue pauses after a manual Leave.
+- Evidence: v09-int 1,261 tests passed, phone smoke 40/40; pre-publish review found no Critical or Important issues (5 minor, queued for v0.9.1). [Work log](worklogs/claude/20261223-claude-v090-001.md).

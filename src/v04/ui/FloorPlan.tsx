@@ -17,7 +17,10 @@ const GATE_INDEX: Record<BossGate, number> = { mini: 0, mid: 1, final: 2 };
  * screen (manage the dungeon) and the raid (party token, reachable tiles, forks). Any tile or boss room can be made
  * tappable for management.
  */
-export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail, burnt = [] }: {
+/** v0.8 franchise: the Franchise Builder's edit mode — every slot after START is tappable, with selection and synergy highlights (v0.9: `changed` marks the draft's edited slots). */
+export interface FloorPlanEdit { selected: number | null; onSlot: (slot: number) => void; glow?: number[]; links?: [number, number][]; problems?: number[]; changed?: number[] }
+
+export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail, burnt = [], edit }: {
   company: CompanyState; d: DungeonState;
   /** v0.8 WP-01: campfires this raid has burnt out (drawn as cold ashes). */
   burnt?: number[];
@@ -34,6 +37,8 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
    * last row clears the OPEN FOR RAIDS button. Without it the lower rooms were unreachable on phones.
    */
   scrollTail?: number;
+  /** v0.8 franchise: edit mode (optional; without it the plan behaves exactly as before). */
+  edit?: FloorPlanEdit;
 }) {
   const layout = layoutOf(d);
   const viewport = useRef<HTMLDivElement>(null);
@@ -82,6 +87,7 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
       })}
       <svg className="v5-plan-paths" width={W} height={H} aria-hidden="true">
         {layout.links.flatMap((next, i) => next.map(j => { const a = at(i), b = at(j); return <line key={`${i}-${j}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={layout.chords.some(c => c.nodes.includes(j) || c.nodes.includes(i)) ? 'shortcut' : ''} />; }))}
+        {edit?.links?.map(([a0, b0], k) => { const a = at(a0), b = at(b0); return <line key={`syn-${k}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className="v8-link" />; })}
       </svg>
       {d.tiles.map((tile, i) => {
         const p = at(i);
@@ -91,11 +97,12 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
         const fork = forkOptions.includes(i);
         const manageable = !!onTile && (tile.kind === 'minion_room' || tile.kind === 'trap' || tile.kind === 'corridor');
         const label = tile.kind === 'trap' ? trapText(tile.trap ?? 'spikes').name : tile.kind === 'minion_room' ? roomName(d, i) : tileText(tile.kind).name;
-        const click = fork ? () => onChoose?.(i) : manageable ? () => onTile!({ tile: i }) : undefined;
+        const editable = !!edit && i > 0; // v0.8 franchise
+        const click = editable ? () => edit!.onSlot(i) : fork ? () => onChoose?.(i) : manageable ? () => onTile!({ tile: i }) : undefined;
         const Tag = click ? 'button' : 'div';
-        return <Tag {...(click ? { type: 'button' as const, onClick: click, 'aria-label': fork ? `Send them this way: ${label}` : `Manage ${label}` } : { role: 'group', 'aria-label': label })}
+        return <Tag {...(click ? { type: 'button' as const, onClick: click, 'aria-label': editable ? `Edit ${label}${tile.level > 1 ? `, level ${tile.level}` : ''}${edit!.selected === i ? ' (selected)' : ''}` : fork ? `Send them this way: ${label}` : `Manage ${label}`, ...(editable ? { 'aria-pressed': edit!.selected === i } : {}) } : { role: 'group', 'aria-label': label })}
           {...tipProps(i)} aria-describedby={tip?.tile === i ? tipId : undefined} data-cat={categoryOf(tile.kind)}
-          className={`v5-node v5-tile-${tile.kind} v8b-chit ${plot.circle >= 52 ? 'v8b-roomy' : ''} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''} ${tile.kind === 'campfire' && burnt.includes(i) ? 'v8-ash' : ''}`}
+          className={`v5-node v5-tile-${tile.kind} v8b-chit ${plot.circle >= 52 ? 'v8b-roomy' : ''} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''} ${tile.kind === 'campfire' && burnt.includes(i) ? 'v8-ash' : ''}${edit ? ` v8-slot${edit.selected === i ? ' v8-selected' : ''}${edit.glow?.includes(i) ? ' v8-glow' : ''}${edit.problems?.includes(i) ? ' v8-problem' : ''}${edit.changed?.includes(i) ? ' v9-changed' : ''}` : ''}`}
           key={promoted?.tile === i ? `p${promoted.key}` : i}
           style={{ left: p.x - plot.box / 2, top: p.y - plot.box / 2, width: plot.box, height: plot.box, '--chit': `${plot.circle}px`, '--chit-inset': `${(plot.box - plot.circle) / 2}px` } as CSSProperties}>
           {tile.kind === 'trap' ? <TrapIcon trap={tile.trap ?? 'spikes'} level={tile.level} triggered={token?.at === i} /> : <BoardTileIcon id={tile.kind} kit={kit} />}

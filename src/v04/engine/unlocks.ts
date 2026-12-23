@@ -17,7 +17,7 @@ export const FEATURE_IDS = [
   // The core loop: open from the first minute.
   'hire', 'stations', 'raids', 'auto_equip', 'supervisor',
   // Tiered.
-  'traps', 'treasury', 'forge', 'daily_briefing', 'temp_agency', 'strategy_board', 'contracts', 'room_levels', 'directors',
+  'traps', 'treasury', 'forge', 'red_tape', 'daily_briefing', 'temp_agency', 'strategy_board', 'contracts', 'room_levels', 'remodel', 'directors',
   'merging', 'buyout', 'divisions', 'careers', 'item_audits', 'case_files',
 ] as const;
 export type FeatureId = typeof FEATURE_IDS[number];
@@ -60,8 +60,12 @@ export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
     line: 'Empty corridors can hold traps now. Every hit softens a party before it reaches your bosses.' },
   { id: 'treasury', name: 'Treasury', rule: { kind: 'cleared', dungeon: 1 }, where: 'gear:treasury',
     line: 'Spare gold buys chests of gear. Handy when a dungeon starts hitting harder.' },
-  { id: 'forge', name: 'The Forge', rule: { kind: 'cleared', dungeon: 2, orRank: UNLOCKS.blacksmith }, where: 'gear:forge',
+  // v0.9 (docs/38): the Forge opens with the Treasury at the Dungeon 1 clear (was Dungeon 2), for the WP-14 bones sink.
+  { id: 'forge', name: 'The Forge', rule: { kind: 'cleared', dungeon: 1, orRank: UNLOCKS.blacksmith }, where: 'gear:forge',
     line: 'Bones from every raid now upgrade the gear your crew is wearing.' },
+  // v0.9 WP-02: Red Tape tokens bend a die roll by one (docs/38_V09_DECISIONS.md).
+  { id: 'red_tape', name: 'Red Tape', rule: { kind: 'cleared', dungeon: 2 }, where: 'home',
+    line: 'Paperwork bends the dice: spend a Red Tape token to move a roll one tile less or more.' },
   { id: 'daily_briefing', name: 'Daily Briefing', rule: { kind: 'raids', raids: 10 }, where: 'home',
     line: 'Three small jobs a day, each with a reward. A nice reason to drop in.' },
   { id: 'temp_agency', name: 'Temp Agency', rule: { kind: 'cleared', dungeon: 3 }, where: 'home',
@@ -70,18 +74,22 @@ export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
     line: 'Souls buy permanent upgrades for traps, hiring, gold and skills.' },
   { id: 'contracts', name: 'Hiring Contracts', rule: { kind: 'cleared', dungeon: 3 }, where: 'hire',
     line: 'Gems sign a Legendary monster, with a new type guaranteed before long.' },
-  { id: 'room_levels', name: 'Remodelling', rule: { kind: 'cleared', dungeon: 4 }, where: 'home',
+  { id: 'room_levels', name: 'Room levels', rule: { kind: 'cleared', dungeon: 4 }, where: 'home',
     line: 'Remodelling rooms pays off now: every room level makes the monsters posted there stronger.' },
+  // v0.9 WP-12 (docs/38): the Franchise Builder opens with the room-levelling memo.
+  { id: 'remodel', name: 'Remodel', rule: { kind: 'cleared', dungeon: 4 }, where: 'home',
+    line: 'Redraw any dungeon between raids: move rooms and traps, spend permits, line tiles up for synergies.' },
   { id: 'directors', name: 'Board of Directors', rule: { kind: 'cleared', dungeon: 4 }, where: 'company',
     line: 'The Lords you beat have joined your board. Seat one in a dungeon and it fights the final battle.' },
   { id: 'merging', name: 'Mergers', rule: { kind: 'duplicates', count: 3 }, where: 'crew',
     line: 'Three of a kind at the same rank merge into one stronger, rarer employee.' },
   { id: 'buyout', name: 'Investor Buyout', rule: { kind: 'cleared', dungeon: BUYOUT.unlockDungeon }, where: 'company',
     line: 'Sell the company for shares: start over faster, for good. No rush.' },
+  // v0.9 (docs/38): careers open at the Dungeon 5 clear (was the first buyout): monsters reach Lv 10 long before it.
+  { id: 'careers', name: 'Careers', rule: { kind: 'cleared', dungeon: 5 }, where: 'crew',
+    line: 'Monsters from level 10 pick a career path. Your veterans have been waiting: open one in Crew.' },
   { id: 'divisions', name: 'Divisions', rule: { kind: 'buyouts', buyouts: 1 }, where: 'home',
     line: 'New divisions with their own boards open beside Headquarters.' },
-  { id: 'careers', name: 'Careers', rule: { kind: 'buyouts', buyouts: 1 }, where: 'crew',
-    line: 'Monsters from level 10 pick a career path, and careers survive every buyout.' },
   { id: 'item_audits', name: 'Item Audits', rule: { kind: 'buyouts', buyouts: 1 }, where: 'gear',
     line: 'Fight floors inside a favourite item for mastery that never resets.' },
   { id: 'case_files', name: 'Case Files', rule: { kind: 'buyouts', buyouts: 1 }, where: 'company',
@@ -92,6 +100,8 @@ export const featureUnlock = (id: FeatureId): FeatureUnlock => FEATURE_UNLOCKS.f
 
 const seenList = (c: CompanyState): readonly string[] => (Array.isArray(c.seen) ? c.seen : []);
 const has = (c: CompanyState, id: string) => seenList(c).includes(id);
+/** v0.9 WP-02: written to `seen` the first time a Red Tape nudge is spent (grandfathers the feature open). */
+export const RED_TAPE_USED = 'red_tape:used';
 /** Seen id of a department's "New department opened" card. */
 export const announceMark = (id: FeatureId) => `unlock:${id}`;
 /** Seen id written once the rollout has looked at a save (anything open by then opened silently). */
@@ -151,6 +161,8 @@ export function usedBefore(c: CompanyState, id: FeatureId): boolean {
     case 'strategy_board': return talentsOwned(c) > 0 || has(c, 'strategy_board');
     case 'contracts': return (c.contractPity ?? 0) > 0 || (c.mythicPity ?? 0) > 0 || c.monsters.some(m => ['legendary', 'mythic'].includes(monsterRarity(m)));
     case 'room_levels': return tiles.some(t => t.kind === 'minion_room' && t.level > 1);
+    // v0.9 WP-12: a floor plan was ever edited (the franchise record is written on the first edit), parked divisions included.
+    case 'remodel': return [...c.dungeons, ...Object.values(c.divisions ?? {}).flatMap(list => list ?? [])].some(d => !!d.franchise);
     case 'directors': return c.dungeons.some(d => typeof d.director === 'string') || (c.directors ?? []).some(d => d.level > 1) || has(c, 'directors');
     case 'merging': return (stats?.merges ?? 0) > 0 || has(c, 'ranked_monsters');
     case 'buyout': return (c.buyouts ?? 0) > 0 || (c.shares ?? 0) > 0 || has(c, 'buyout');
@@ -158,6 +170,8 @@ export function usedBefore(c: CompanyState, id: FeatureId): boolean {
     case 'careers': return c.monsters.some(m => !!m.career || (m.renewals ?? 0) > 0) || has(c, 'careers');
     case 'item_audits': return (c.auditsRun ?? 0) > 0 || !!c.audit || c.inventory.some(i => (i.mastery ?? 0) > 0) || has(c, 'item_audits');
     case 'case_files': return (c.albumClaimed ?? []).length > 0 || has(c, 'case_files');
+    // v0.9 WP-02: a raid already running with Red Tape, or a nudge ever spent (`seen` mark written by the engine).
+    case 'red_tape': return c.raid?.redTape !== undefined || has(c, RED_TAPE_USED);
     default: return false;
   }
 }

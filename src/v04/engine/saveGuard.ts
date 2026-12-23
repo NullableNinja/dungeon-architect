@@ -6,7 +6,7 @@ import { CONTENT05 } from './content05';
 import { CONTENT, gearDef } from './content';
 import { affixValue } from './forge';
 import {
-  BOSS_GATES, CLASS_IDS, CORES, DIVISION_TILE_IDS, MONSTER_IDS, RARITY_IDS, SLOTS, STAT_KEYS, STATUS_IDS, SUBS, THEME_IDS, TILE_IDS, TRAP_IDS, type MonsterId,
+  BOSS_GATES, CLASS_IDS, CORES, DIVISION_TILE_IDS, FRANCHISE_TILE_IDS, MONSTER_IDS, RARITY_IDS, SLOTS, STAT_KEYS, STATUS_IDS, SUBS, THEME_IDS, TILE_IDS, TRAP_IDS, type MonsterId,
 } from './types';
 
 /**
@@ -54,8 +54,8 @@ const MAX_ATTRIBUTE = 10 * MAX_RANK, MAX_SOUL_LEVEL = 10_000, MAX_TILE_LEVEL = 1
 const MAX_RENEWALS = 100;
 /** Far above any buyout count or share total a real company reaches (shares grow with the deepest dungeon cleared). */
 const MAX_SHARES = 1_000_000;
-/** HQ tiles plus the v0.7b Expansion Division tiles (division boards live in the same dungeon list). */
-const BOARD_TILES = [...TILE_IDS, ...DIVISION_TILE_IDS] as const;
+/** HQ tiles plus the v0.7b Expansion Division tiles (division boards live in the same dungeon list) and the v0.9 Remodel special rooms. */
+const BOARD_TILES = [...TILE_IDS, ...DIVISION_TILE_IDS, ...FRANCHISE_TILE_IDS] as const;
 const KNOWN_GEAR = new Set(CONTENT.gear.map(g => g.id));
 
 /** Shape-check the company fields shared by every save version (company scalars, crew, inventory, tavern). */
@@ -139,9 +139,11 @@ export function sanitizeWorld<T>(raw: T): T {
     if (!isObj(d) || !num(d.n) || !Number.isInteger(d.n) || d.n < 1 || d.n > MAX_DUNGEON || seen.has(d.n)) return [];
     const n = d.n;
     seen.add(n);
-    const tilesOk = Array.isArray(d.tiles) && d.tiles.length >= 8 && d.tiles.every(t => isObj(t) && oneOf(BOARD_TILES, t.kind));
+    // v0.9 Remodel: a well-formed board keeps its shape (a remodelled plan and its levels); one unknown tile becomes an
+    // empty corridor (franchise.ts repairFranchise) instead of regenerating the whole board. START must still lead it.
+    const tilesOk = Array.isArray(d.tiles) && d.tiles.length >= 8 && d.tiles.every(t => isObj(t)) && (d.tiles[0] as Obj).kind === 'start';
     const tiles = tilesOk
-      ? (d.tiles as Obj[]).map(t => ({ ...t, level: clampInt(t.level, 1, MAX_TILE_LEVEL, 1), ...(t.kind === 'trap' ? { trap: oneOf(TRAP_IDS, t.trap) ? t.trap : 'spikes' } : {}) }))
+      ? (d.tiles as Obj[]).map(t => (oneOf(BOARD_TILES, t.kind) ? t : { kind: 'corridor' })).map(t => ({ ...t, level: clampInt(t.level, 1, MAX_TILE_LEVEL, 1), ...(t.kind === 'trap' ? { trap: oneOf(TRAP_IDS, t.trap) ? t.trap : 'spikes' } : {}) }))
       : newDungeon(seed, n).tiles;
     const manager = isObj(d.manager) ? { ...d.manager, level: clampInt(d.manager.level, 1, MAX_MANAGER_LEVEL, 1) } : null;
     // v0.8 WP-03: the Interim Supervisor's marks are kept only when well-formed (absent = an ordinary supervisor).
@@ -220,7 +222,7 @@ function cleanRaid(r: Obj): Obj {
   if (r.stage === 'memo' && !CONTENT05.memos.some(m => m.id === r.memo)) out.memo = CONTENT05.memos[0]!.id;
   if (r.stage === 'fork' && !(isObj(r.fork) && Array.isArray(r.fork.options) && r.fork.options.length && r.fork.options.every(num) && num(r.fork.steps) && num(r.fork.die))) Object.assign(out, { stage: 'roll', fork: null });
   if (r.stage === 'pick' && !(Array.isArray(r.offer) && r.offer.every(str))) out.offer = null;
-  const buildOk = (o: unknown) => isObj(o) && ((o.kind === 'add_trap' && num(o.tile) && oneOf(TRAP_IDS, o.trap)) || (o.kind === 'upgrade' && num(o.tile)) || (o.kind === 'fortify' && oneOf(BOSS_GATES, o.gate)));
+  const buildOk = (o: unknown) => isObj(o) && ((o.kind === 'add_trap' && num(o.tile) && oneOf(TRAP_IDS, o.trap)) || (o.kind === 'upgrade' && num(o.tile)) || (o.kind === 'fortify' && oneOf(BOSS_GATES, o.gate)) || o.kind === 'paperwork' /* v0.9 WP-02 */);
   if (r.stage === 'build' && !(Array.isArray(r.build) && r.build.every(buildOk))) out.build = null;
   return out;
 }

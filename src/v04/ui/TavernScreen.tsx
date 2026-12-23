@@ -13,7 +13,7 @@ import { SceneBanner, UiIcon } from './art';
 import { MonsterSprite } from './art05';
 import { StaffCameo } from './StaffCameo';
 
-import { ROLE_NAMES } from './describe';
+import { ROLE_NAMES, specialFlavorFor } from './describe';
 import type { Act } from './act';
 
 /** Playtest audit: how long a hired candidate's button rests, so a double-tap can't also hire their unseen replacement. */
@@ -44,7 +44,7 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
           <span className="v5-portrait big"><MonsterSprite look={who.look} type={type} pose="action" /></span>
           <div className="v4-candidate-copy">
             <strong>{who.name} <small className="v5-type-tag">the {text.name}</small> <RarityBadge rarity={rarity} /></strong><small>{ROLE_NAMES[spec.role]} · {spec.attack === 'magic' ? 'magic' : 'physical'}{quirk ? ` · ${quirk.name}: ${quirk.description}` : ''}</small>
-            <p><b>{text.specialName}:</b> {text.specialFlavor}</p>
+            <p><b>{text.specialName}:</b> {specialFlavorFor(company, type)}</p>
             <q>{text.hireLines[0]}</q>
           </div>
           <button type="button" className="v4-buy" disabled={company.gold < cost || hired === i} onClick={() => take(i, false)}>{hired === i ? 'Hired ✓' : <>Hire · {cost === 0 ? 'Free' : <><UiIcon name="gold" /> {abbreviate(cost)}</>}</>}</button>

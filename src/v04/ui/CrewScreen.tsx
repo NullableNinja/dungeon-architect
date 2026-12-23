@@ -13,7 +13,7 @@ import { SLOTS, type ItemInstance, type MonsterInstance, type SubId } from '../e
 import { GearIcon, UiIcon } from './art';
 import { MonsterSprite } from './art05';
 import { CONTENT } from '../engine/content';
-import { ROLE_NAMES, STAT_NAMES, STAT_SHORT } from './describe';
+import { ROLE_NAMES, STAT_NAMES, STAT_SHORT, specialFlavorFor } from './describe';
 import { monsterPower } from './ManageDrawer';
 import { Drawer } from './paper';
 import { HelpButton } from './help/Help';
@@ -87,6 +87,7 @@ function PersonnelFile({ company, act, monster, onNotice }: { company: CompanySt
       </div>
     </div>
     <p className="v4-muted">{monsterText(monster.type).description}</p>
+    {spec.special === 'hoard' && <p className="v4-muted small" data-hoard><b>{monsterText(monster.type).specialName}:</b> {specialFlavorFor(company, monster.type)}</p>}{/* v0.9: Hoard's cap scales */}
 
     <h4 className="v6-label">Performance review</h4>
     <dl className="v61-stats">{statKeys.map(k => <div key={k}><dt title={STAT_NAMES[k]}>{STAT_SHORT[k]}</dt><dd>{fmtTotal(k, stats[k])}</dd></div>)}</dl>

@@ -2,10 +2,12 @@ import { walk } from '../../src/v04/engine/board';
 import type { CompanyState } from '../../src/v04/engine/company';
 import { dungeonOf, layoutOf, raidsNeeded, tempsAt, type DungeonState } from '../../src/v04/engine/dungeon';
 import { chooseBuild, chooseMemo, choosePath, gateAt, isSkillOffer, pickOffer, resolveRaidBattle, rollDie, startRaid } from '../../src/v04/engine/raid';
-import { arrange, simulatePacing } from '../../src/v04/engine/simulate';
+import { arrange, simulatePacing, type NudgePolicy } from '../../src/v04/engine/simulate';
+import { bestNudge } from '../../src/v04/engine/forkChoice'; // v0.9 WP-02
 import { BOSS_GATES, type BossGate } from '../../src/v04/engine/types';
 
-export const POLICIES = ['random', 'landing'] as const;
+/** v0.9 WP-02: 'nudge' plays forks like 'landing' and also spends Red Tape by `bestNudge` (the smart nudge player). */
+export const POLICIES = ['random', 'landing', 'nudge'] as const;
 export type Policy = (typeof POLICIES)[number];
 const MAX_STEPS = 600;
 const CHAMPION_HOUR_CAP = 20;
@@ -83,6 +85,9 @@ export interface ProbeRaid {
   boardHealingToDamagePct: number | null;
   roomFights: number;
   roomDamagePct: number;
+  /** v0.9 WP-02: boss-fight damage (share of party max HP) and Red Tape nudges spent. */
+  bossDamagePct: number;
+  nudges: number;
   turns: number;
   end: BossGate | 'board';
 }
@@ -104,6 +109,8 @@ function playProbeRaid(
   let boardHealing = 0;
   let roomDamage = 0;
   let roomFights = 0;
+  let bossDamage = 0;
+  let nudges = 0;
   let turns = 0;
   let end: ProbeRaid['end'] = 'board';
   for (let iteration = 0; current.raid && iteration < MAX_STEPS; iteration++) {
@@ -115,13 +122,15 @@ function playProbeRaid(
         turns = raid.turn + 1;
         gate = gateAt(dungeonOf(current, raid.dungeon), raid.gatesDone, turns);
         if (gate) gateHpPct[gate] = percent(raid.heroes.reduce((total, hero) => total + hero.hp, 0), maxHp);
-        next = rollDie(current);
+        const nudge = policy === 'nudge' ? bestNudge(current) : 0; // v0.9 WP-02
+        if (nudge) nudges++;
+        next = rollDie(current, nudge);
         break;
       }
       case 'fork': {
         const choices = raid.fork?.options;
         if (!choices?.length) throw new Error('Fork has no route options.');
-        const option = policy === 'landing' ? bestLanding(current).option : choices[raid.turn % choices.length]!;
+        const option = policy !== 'random' ? bestLanding(current).option : choices[raid.turn % choices.length]!;
         next = choosePath(current, option);
         break;
       }
@@ -131,7 +140,10 @@ function playProbeRaid(
         if (raid.context.kind === 'room') {
           roomFights++;
           roomDamage += raid.heroes.reduce((total, hero) => total + Math.max(0, hero.hp - (battle.finalHp[hero.id] ?? hero.hp)), 0);
-        } else gate = raid.context.gate;
+        } else {
+          gate = raid.context.gate;
+          bossDamage += raid.heroes.reduce((total, hero) => total + Math.max(0, hero.hp - (battle.finalHp[hero.id] ?? hero.hp)), 0);
+        }
         next = resolveRaidBattle(current);
         break;
       }
@@ -169,7 +181,7 @@ function playProbeRaid(
     boardDamagePct: percent(boardDamage, maxHp),
     boardHealingPct: percent(boardHealing, maxHp),
     boardHealingToDamagePct: boardDamage ? percent(boardHealing, boardDamage) : null,
-    roomFights, roomDamagePct: percent(roomDamage, maxHp), turns, end,
+    roomFights, roomDamagePct: percent(roomDamage, maxHp), bossDamagePct: percent(bossDamage, maxHp), nudges, turns, end,
   };
 }
 
@@ -185,6 +197,9 @@ interface PolicySummary {
   boardHealingToDamagePct: number | null;
   meanRoomFights: number | null;
   meanRoomDamagePct: number | null;
+  /** v0.9 WP-02: board damage net of healing plus room damage, over that plus boss damage (the board-bites tile share). */
+  tileSharePct: number | null;
+  meanNudges: number | null;
   meanTurns: number | null;
   ends: Record<ProbeRaid['end'], number>;
 }
@@ -207,17 +222,25 @@ function summarize(raids: ProbeRaid[], policy: Policy, hours: number): PolicySum
     boardHealingToDamagePct: totalBoardDamage ? percent(totalBoardHealing, totalBoardDamage) : null,
     meanRoomFights: mean(group.map(raid => raid.roomFights)),
     meanRoomDamagePct: mean(group.map(raid => raid.roomDamagePct)),
+    tileSharePct: (() => {
+      const net = group.reduce((total, raid) => total + raid.boardDamagePct - raid.boardHealingPct + raid.roomDamagePct, 0);
+      const boss = group.reduce((total, raid) => total + raid.bossDamagePct, 0);
+      return net + boss ? percent(net, net + boss) : null;
+    })(),
+    meanNudges: mean(group.map(raid => raid.nudges)),
     meanTurns: mean(group.map(raid => raid.turns)),
     ends,
   };
 }
 
-function championAttempts(seed: string) {
-  const pacing = simulatePacing(seed, CHAMPION_HOUR_CAP, { stopAtClear: 1 });
-  const dungeonOne = dungeonOf(pacing.company, 1);
-  const record = pacing.trace[`1:${raidsNeeded(dungeonOne)}`];
-  return { seed, attempts: record?.[0] ?? 0, won: Boolean(record?.[1]) };
+function championAttempts(seed: string, dungeon = 1, nudges: NudgePolicy = 'off') {
+  const pacing = simulatePacing(seed, CHAMPION_HOUR_CAP, { stopAtClear: dungeon, nudges });
+  const target = pacing.company.dungeons.find(d => d.n === dungeon);
+  const record = target ? pacing.trace[`${dungeon}:${raidsNeeded(target)}`] : undefined;
+  return { seed, attempts: record?.[0] ?? 0, won: Boolean(record?.[1]), hours: round(pacing.hours) };
 }
+/** v0.9 WP-02: Red Tape opens after the Dungeon 2 clear, so the first champion it can touch is Dungeon 3's. */
+export const RED_TAPE_CHAMPION = 3;
 
 function median(values: number[]): number | null {
   if (!values.length) return null;
@@ -247,10 +270,19 @@ export function probeAttrition(options: ProbeOptions = DEFAULT_PROBE) {
   const ages = options.hours.map(hours => {
     const random = summarize(trials, 'random', hours);
     const landing = summarize(trials, 'landing', hours);
-    return { hours, random, landing, landingWinRatePoints: round((landing.won - random.won) * 100 / random.raids) };
+    const nudge = summarize(trials, 'nudge', hours);
+    return { hours, random, landing, nudge, landingWinRatePoints: round((landing.won - random.won) * 100 / random.raids),
+      nudgeWinRatePoints: round((nudge.won - landing.won) * 100 / landing.raids),
+      nudgeTileSharePoints: nudge.tileSharePct !== null && landing.tileSharePct !== null ? round(nudge.tileSharePct - landing.tileSharePct) : null };
   });
-  const attempts = options.seeds.map(championAttempts);
+  const attempts = options.seeds.map(seed => championAttempts(seed));
   const allChampionsBeaten = attempts.every(result => result.won);
+  // v0.9 WP-02: the Dungeon 3 champion with and without smart nudges (pacing runs stopped at the Dungeon 3 clear).
+  const redTape = (['off', 'smart'] as const).map(nudges => {
+    const bySeed = options.seeds.map(seed => championAttempts(seed, RED_TAPE_CHAMPION, nudges));
+    return { nudges, medianAttempts: bySeed.every(result => result.won) ? median(bySeed.map(result => result.attempts)) : null,
+      medianClearHours: median(bySeed.map(result => result.hours)), bySeed };
+  });
   return {
     config: options,
     targets: WP01_TARGETS,
@@ -260,6 +292,7 @@ export function probeAttrition(options: ProbeOptions = DEFAULT_PROBE) {
       medianAttempts: allChampionsBeaten ? median(attempts.map(result => result.attempts)) : null,
       bySeed: attempts,
     },
+    redTapeChampion: { dungeon: RED_TAPE_CHAMPION, hourCap: CHAMPION_HOUR_CAP, runs: redTape },
     trials,
   };
 }
@@ -268,21 +301,23 @@ export type ProbeReport = ReturnType<typeof probeAttrition>;
 
 export function formatReport(report: ProbeReport): string {
   const value = (number: number | null, suffix = '') => number === null ? '—' : `${number}${suffix}`;
-  const rows = report.ages.flatMap(age => [age.random, age.landing].map(summary => [
+  const rows = report.ages.flatMap(age => [age.random, age.landing, age.nudge].map(summary => [
     `${age.hours}h`, summary.policy, `${summary.won}/${summary.raids} (${summary.winRatePct}%)`,
     ...BOSS_GATES.map(gate => `${value(summary.gateHpPct[gate].mean, '%')} (${summary.gateHpPct[gate].reached})`),
     value(summary.meanBoardDamagePct, '%'), value(summary.meanBoardHealingPct, '%'), value(summary.boardHealingToDamagePct, '%'),
-    value(summary.meanRoomFights), value(summary.meanRoomDamagePct, '%'), value(summary.meanTurns),
+    value(summary.meanRoomFights), value(summary.meanRoomDamagePct, '%'), value(summary.tileSharePct, '%'), value(summary.meanNudges), value(summary.meanTurns),
     `${summary.ends.board}/${summary.ends.mini}/${summary.ends.mid}/${summary.ends.final}`,
-    summary.policy === 'landing' ? `${age.landingWinRatePoints} pp` : '—',
+    summary.policy === 'landing' ? `${age.landingWinRatePoints} pp` : summary.policy === 'nudge' ? `${age.nudgeWinRatePoints} pp vs landing` : '—',
   ]));
-  const header = '| Age | Policy | Wins | Mini HP (n) | Mid HP (n) | Final HP (n) | Board dmg | Board heal | Heal / dmg | Room fights | Room dmg | Turns | End board/mini/mid/final | Landing Δ |';
+  const header = '| Age | Policy | Wins | Mini HP (n) | Mid HP (n) | Final HP (n) | Board dmg | Board heal | Heal / dmg | Room fights | Room dmg | Tile share | Nudges | Turns | End board/mini/mid/final | Policy Δ |';
+  const rt = report.redTapeChampion;
   return [
     header,
-    `|${'---|'.repeat(14)}`,
+    `|${'---|'.repeat(16)}`,
     ...rows.map(row => `| ${row.join(' | ')} |`),
     '',
     'WP-01 targets — Final gate HP 35–50%, board healing ≤50% of board damage, landing win rate ≥12 percentage points above random.',
     `WP-15 — Median dungeon 1 champion attempts: ${report.champion.medianAttempts ?? `unknown (${report.champion.hourCap}h window)`}.`,
+    `WP-02 — Median dungeon ${rt.dungeon} champion attempts, nudges off / smart: ${rt.runs.map(run => run.medianAttempts ?? 'unknown').join(' / ')} (median clear ${rt.runs.map(run => `${run.medianClearHours} h`).join(' / ')}).`,
   ].join('\n');
 }

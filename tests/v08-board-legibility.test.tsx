@@ -8,7 +8,7 @@ import { dungeonOf, layoutOf, station } from '../src/v04/engine/dungeon';
 import { roomName } from '../src/v04/engine/content07';
 import { tileText, trapText } from '../src/v04/engine/content05';
 import { boardSize } from '../src/v04/engine/data05';
-import { BOSS_GATES, DIVISION_TILE_IDS, TILE_IDS } from '../src/v04/engine/types';
+import { BOSS_GATES, DIVISION_TILE_IDS, FRANCHISE_TILE_IDS, TILE_IDS } from '../src/v04/engine/types';
 import { startRaid } from '../src/v04/engine/raid';
 import {
   BoardLegend, CATEGORY_ORDER, CATEGORY_TEXT, LONG_PRESS_MS, PRESS_SLOP_PX, TILE_CATEGORY, TILE_MAX, TILE_MIN_TAP, TileGlyph, TileTipCard,
@@ -18,7 +18,7 @@ import { FloorPlan } from '../src/v04/ui/FloorPlan';
 import { DungeonsScreen } from '../src/v04/ui/DungeonsScreen';
 import type { Act } from '../src/v04/ui/act';
 
-const ALL_KINDS: LegendKind[] = [...TILE_IDS, ...DIVISION_TILE_IDS, ...BOSS_GATES];
+const ALL_KINDS: LegendKind[] = [...TILE_IDS, ...DIVISION_TILE_IDS, ...FRANCHISE_TILE_IDS, ...BOSS_GATES];
 const css: string = readFileSync(new URL('../src/v04/ui/v08-board.css', import.meta.url), 'utf8');
 const act: Act = () => {};
 
@@ -188,7 +188,7 @@ describe('v0.8 board legibility: legend', () => {
     const plain = legendEntries(false).map(e => e.kind);
     expect([...plain].sort()).toEqual([...TILE_IDS, ...BOSS_GATES].sort());
     const withDivision = legendEntries(true).map(e => e.kind);
-    expect([...withDivision].sort()).toEqual([...ALL_KINDS].sort());
+    expect([...withDivision].sort()).toEqual([...TILE_IDS, ...DIVISION_TILE_IDS, ...BOSS_GATES].sort());
     const order = legendEntries(true).map(e => CATEGORY_ORDER.indexOf(e.category));
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });

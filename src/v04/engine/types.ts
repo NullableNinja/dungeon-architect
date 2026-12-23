@@ -74,7 +74,11 @@ export const TILE_IDS = ['start', 'minion_room', 'trap', 'vault', 'campfire', 's
 export const DIVISION_TILE_IDS = ['sorting', 'dead_letter', 'walk_in', 'grill'] as const;
 export type DivisionTileId = typeof DIVISION_TILE_IDS[number];
 // end v0.7b divisions
-export type TileId = typeof TILE_IDS[number] | DivisionTileId;
+// v0.8 franchise: special rooms the player buys in the Franchise Builder (never generated). Kept out of TILE_IDS too.
+export const FRANCHISE_TILE_IDS = ['break_room', 'records', 'furnace'] as const;
+export type FranchiseTileId = typeof FRANCHISE_TILE_IDS[number];
+// end v0.8 franchise
+export type TileId = typeof TILE_IDS[number] | DivisionTileId | FranchiseTileId;
 export const TRAP_IDS = ['spikes', 'fire_jet', 'ice_floor', 'lightning_rod', 'poison_gas', 'net'] as const;
 export type TrapId = typeof TRAP_IDS[number];
 export const SKILL_IDS = ['throwing_stars', 'fireball', 'chain_lightning', 'ice_shard', 'poison_cloud', 'meteor', 'paper_cut', 'arcane_memo'] as const;
@@ -83,7 +87,7 @@ export const STATUS_IDS = ['burn', 'freeze', 'shock', 'poison', 'bleed'] as cons
 export type StatusId = typeof STATUS_IDS[number];
 export const THEME_IDS = ['basement', 'crypt', 'vault', 'sewer', 'foundry', 'tower'] as const;
 export type ThemeId = typeof THEME_IDS[number];
-export const MEMO_EFFECTS = ['gold_gain', 'gold_loss', 'party_heal', 'party_damage', 'party_buff', 'monster_heal', 'trap_upgrade', 'card_draw', 'soul_gain', 'nothing'] as const;
+export const MEMO_EFFECTS = ['gold_gain', 'gold_loss', 'party_heal', 'party_damage', 'party_buff', 'monster_heal', 'trap_upgrade', 'card_draw', 'soul_gain', 'nothing', 'red_tape' /* v0.9 WP-02 */] as const;
 export type MemoEffect = typeof MEMO_EFFECTS[number];
 export const BOSS_GATES = ['mini', 'mid', 'final'] as const;
 export type BossGate = typeof BOSS_GATES[number];

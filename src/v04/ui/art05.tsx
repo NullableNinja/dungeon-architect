@@ -4,6 +4,9 @@ import { v05File } from './artFiles';
 import type { BossGate, ClassId, DivisionTileId, MonsterId, SkillId, StatusId, ThemeId, TileId, TrapId } from '../engine/types';
 import { DIVISION_TILE_IDS } from '../engine/types'; // v0.7b divisions
 import './v07b.css'; // v0.7b divisions: CSS tile icons
+import { FRANCHISE_TILE_IDS, type FranchiseTileId } from '../engine/types'; // v0.8 franchise
+import { FRANCHISE_TILE_TEXT } from '../engine/franchiseText'; // v0.8 franchise
+import './v09-remodel.css'; // v0.9 Remodel: CSS special-room icons and the Remodel editor (tokens in one :root block)
 import { STAFF } from '../engine/monsterLooks';
 import { CONTENT } from '../engine/content'; // art wire: champion names -> portrait ids
 import { FX, fxBaseline, type LootSackState, type VaultDoorState } from '../engine/fx';
@@ -27,7 +30,7 @@ export type BoardIconId = TileId | 'mini' | 'mid' | 'final' | 'die' | 'alarm' | 
 
 /** Row-major cell order of art-source/v05/icons/board.webp. */
 /** v0.7b divisions: the division tiles have no cell on the HQ sheet; they draw as CSS icons (DivisionTileIcon). */
-type SheetIconId = Exclude<BoardIconId, DivisionTileId>;
+type SheetIconId = Exclude<BoardIconId, DivisionTileId | FranchiseTileId>; // v0.8 franchise: special rooms are CSS icons too
 const BOARD_CELL: Record<SheetIconId, number> = {
   start: 0, minion_room: 1, trap: 2, vault: 3, campfire: 4, shrine: 5, build: 6, card_shrine: 7, memo: 8, corridor: 9,
   mini: 10, mid: 11, final: 12, die: 13, alarm: 14, sack: 15,
@@ -106,6 +109,13 @@ export const auditStageUrl = (stage: AuditStageId): string | undefined => compan
 /** 128x128 career-grade badge; every Legendary Distinction uses cell 8. */
 export const gradeBadgeUrl = (gradeIndex: number): string | undefined => companyArtUrl(`grade_${gradeBadgeCell(gradeIndex)}`);
 export const renewalStarUrl = (): string | undefined => companyArtUrl('renewal_star');
+// v0.9 WP-02: art-source/paper-kit emblems (tools/process-v05-art.py `paper_kit`), 128x128.
+/** A paper-kit emblem by its manifest id (`red_tape`, `winded`, `goal_now` ...), or undefined before it is processed. */
+export const paperEmblemUrl = (id: string): string | undefined => fileUrl('ui', `emblem-${id}`);
+/** The Red Tape token (a crimson ribbon with a gold wax dot). */
+export const redTapeIconUrl = (): string | undefined => paperEmblemUrl('red_tape');
+/** The one-shot fx played when a Red Tape token is spent. */
+export const RED_TAPE_SNIP_FX = 'red_tape_snip';
 
 // ---------- characters ----------
 /**
@@ -253,6 +263,7 @@ export function BoardTileIcon({ id, kit, className = '', style }: { id: BoardIco
   const themed = kitTileUrl(kit ?? '', id) ?? kitTileUrl(DIVISION_KIT_OF[id as DivisionTileId] ?? '', id);
   if (themed) return <Icon url={themed} fallback="▫️" name={id} kind="tile" className={className} style={style} />;
   if ((DIVISION_TILE_IDS as readonly string[]).includes(id)) return <DivisionTileIcon id={id as DivisionTileId} className={className} style={style} />; // v0.7b divisions
+  if ((FRANCHISE_TILE_IDS as readonly string[]).includes(id)) return <FranchiseTileIcon id={id as FranchiseTileId} className={className} style={style} />; // v0.8 franchise
   return <Icon url={boardIconUrl(id)} fallback={BOARD_EMOJI[id as SheetIconId] ?? '▫️'} name={id} kind="tile" className={className} style={style} />;
 }
 /**
@@ -261,6 +272,10 @@ export function BoardTileIcon({ id, kit, className = '', style }: { id: BoardIco
  */
 export function DivisionTileIcon({ id, className = '', style }: { id: DivisionTileId; className?: string; style?: CSSProperties }) {
   return <span className={`v5-icon v5-icon-fallback v5-icon-tile v7b-tile-icon ${className}`} data-tile={id} role="img" aria-label={label(id)} title={label(id)} style={style}><i aria-hidden="true" /></span>;
+}
+/** v0.8 franchise: CSS-drawn icon for a special room (no art yet, no emoji); the drawing comes from v09-remodel.css by `data-tile`. */
+export function FranchiseTileIcon({ id, className = '', style }: { id: FranchiseTileId; className?: string; style?: CSSProperties }) {
+  return <span className={`v5-icon v5-icon-fallback v5-icon-tile v8-tile-icon ${className}`} data-tile={id} role="img" aria-label={FRANCHISE_TILE_TEXT[id].name} title={FRANCHISE_TILE_TEXT[id].name} style={style}><i aria-hidden="true" /></span>;
 }
 /**
  * A trap. Art wire: the trap-library look for its level (lv1 / lv10 / lv25, highest eligible) and, when `triggered`,
