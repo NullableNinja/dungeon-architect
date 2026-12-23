@@ -62,7 +62,10 @@
    "confidential",
    "past_due",
    "promoted",
-   "void"
+   "void",
+   "favoured",
+   "even",
+   "risky"
   ],
   "texture": [
    "paper_aged",
