@@ -45,12 +45,13 @@ describe('the schedule', () => {
     expect(FEATURE_UNLOCKS.slice(0, firstTiered).every(f => f.rule.kind === 'always')).toBe(true);
     expect(FEATURE_UNLOCKS.slice(firstTiered).every(f => f.rule.kind !== 'always')).toBe(true);
   });
-  it('dungeon milestones never go backwards, and buyout-tier departments come last', () => {
-    const dungeons = FEATURE_UNLOCKS.flatMap(f => (f.rule.kind === 'cleared' ? [f.rule.dungeon] : []));
+  // v0.10 R-011 (20261224-claude-v10-balance-001, Decision 12): no department waits for a buyout any more; mid-dungeon
+  // `wins` rules sit between the clears around them.
+  it('dungeon milestones never go backwards, and nothing waits for a buyout', () => {
+    const at = (f: (typeof FEATURE_UNLOCKS)[number]) => (f.rule.kind === 'cleared' ? f.rule.dungeon : f.rule.kind === 'wins' ? f.rule.dungeon - 0.5 : null);
+    const dungeons = FEATURE_UNLOCKS.flatMap(f => { const n = at(f); return n === null ? [] : [n]; });
     expect(dungeons).toEqual([...dungeons].sort((a, b) => a - b));
-    const lastPre = Math.max(...FEATURE_UNLOCKS.map((f, i) => (f.rule.kind === 'buyouts' ? -1 : i)));
-    const firstPost = FEATURE_UNLOCKS.findIndex(f => f.rule.kind === 'buyouts');
-    expect(firstPost).toBeGreaterThan(lastPre);
+    expect(FEATURE_UNLOCKS.some(f => f.rule.kind === 'buyouts')).toBe(false);
   });
   it('follows the approved tiers', () => {
     const at = (id: FeatureId) => featureUnlock(id).rule;
@@ -59,10 +60,17 @@ describe('the schedule', () => {
     expect(at('forge')).toMatchObject({ kind: 'cleared', dungeon: 1 }); // v0.9 (docs/38): with the Treasury
     expect(at('careers')).toEqual({ kind: 'cleared', dungeon: 5 }); // v0.9 (docs/38): was the first buyout
     for (const id of ['temp_agency', 'strategy_board'] as const) expect(at(id)).toEqual({ kind: 'cleared', dungeon: 3 });
-    for (const id of ['room_levels', 'remodel', 'directors'] as const) expect(at(id)).toEqual({ kind: 'cleared', dungeon: 4 });
+    // v0.10 R-011: the bundles are split (Contracts mid-D3, the Board mid-D4, room levels at the D4 clear, Remodel mid-D5).
+    expect(at('contracts')).toEqual({ kind: 'wins', dungeon: 3, wins: 4 });
+    expect(at('directors')).toEqual({ kind: 'wins', dungeon: 4, wins: 5 });
+    expect(at('room_levels')).toEqual({ kind: 'cleared', dungeon: 4 });
+    expect(at('remodel')).toEqual({ kind: 'wins', dungeon: 5, wins: 4 });
     expect(at('merging')).toEqual({ kind: 'duplicates', count: 3 });
     expect(at('buyout')).toEqual({ kind: 'cleared', dungeon: 5 });
-    for (const id of ['divisions', 'item_audits', 'case_files'] as const) expect(at(id)).toEqual({ kind: 'buyouts', buyouts: 1 });
+    // v0.10 R-011 (Decision 12): the post-buyout departments open on the main track.
+    expect(at('case_files')).toEqual({ kind: 'cleared', dungeon: 2 });
+    expect(at('item_audits')).toEqual({ kind: 'item_level', level: 100 });
+    expect(at('divisions')).toEqual({ kind: 'cleared', dungeon: 10 });
   });
   it('every tiered department has a one-line why-it-matters, without emoji', () => {
     for (const f of FEATURE_UNLOCKS) {
@@ -150,7 +158,7 @@ describe('the merge nudge', () => {
 describe('announcements', () => {
   it('newlyUnlocked lists what a step opened, in schedule order', () => {
     expect(newlyUnlocked(fresh(), cleared(fresh(), 1))).toEqual(['traps', 'treasury', 'forge', 'incidents' /* v0.10 */]);
-    expect(newlyUnlocked(cleared(fresh(), 3), cleared(fresh(), 4))).toEqual(['room_levels', 'remodel', 'directors'] /* v0.9 WP-12 */);
+    expect(newlyUnlocked(cleared(fresh(), 3), cleared(fresh(), 4))).toEqual(['directors', 'room_levels'] /* v0.10 R-011: Remodel waits for mid-Dungeon 5 */);
     expect(newlyUnlocked(fresh(), fresh())).toEqual([]);
   });
   it('a fresh company is baselined with nothing to announce; a D1 clear queues one memo; each shows once', () => {
@@ -167,13 +175,13 @@ describe('announcements', () => {
     expect(pendingAnnouncements(c)).toEqual([]);
     expect(announceUnlocks(c, ['traps'])).toBe(c); // idempotent
     c = cleared(c, 4);
-    expect(pendingAnnouncements(c)).toEqual(['red_tape' /* v0.9 WP-02; the Forge now opens at D1 (doc 38) */, 'temp_agency', 'strategy_board', 'contracts', 'stances' /* v0.10 */, 'room_levels', 'remodel', 'directors']);
+    expect(pendingAnnouncements(c)).toEqual(['red_tape' /* v0.9 WP-02; the Forge now opens at D1 (doc 38) */, 'case_files' /* v0.10 R-011 */, 'contracts' /* v0.10 R-011: mid-D3 */, 'temp_agency', 'strategy_board', 'stances' /* v0.10 */, 'directors', 'room_levels']);
   });
   it('an existing save at dungeon 4 is not buried: what it has opens silently on first look', () => {
     const veteran = baselineUnlocks(cleared(fresh(), 4));
     expect(pendingAnnouncements(veteran)).toEqual([]);
     expect(isUnlocked(veteran, 'directors')).toBe(true);
-    expect(pendingAnnouncements(cleared(veteran, 5))).toEqual(['buyout', 'careers']);
+    expect(pendingAnnouncements(cleared(veteran, 5))).toEqual(['remodel' /* v0.10 R-011: mid-D5 under the new table */, 'buyout', 'careers']);
     expect(baselineUnlocks(veteran)).toBe(veteran);
   });
   it('explainers wait for their department, then fire once', () => {
@@ -242,8 +250,8 @@ describe('what the player sees', () => {
     const c = baselineUnlocks(fresh());
     const company = renderToStaticMarkup(<CompanyScreen company={c} act={act} />);
     expect(company).not.toContain('Board of Directors');
-    expect(company).toContain('data-locked="strategy_board"');
-    expect(company).toContain(opensAtLabel('strategy_board'));
+    expect(company).toContain('data-locked="case_files"'); // v0.10 R-011: Case Files (Dungeon 2) is now the next Company department
+    expect(company).toContain(opensAtLabel('case_files'));
     const gear = renderToStaticMarkup(<GearScreen company={c} act={act} initialTab="treasury" />);
     expect(gear).not.toContain('aria-label="Treasury"');
     expect(gear).not.toContain('>Forge<');
@@ -277,7 +285,7 @@ describe('what the player sees', () => {
     expect(nextLocked(fresh(), TIERED)).toBe('traps');
     expect(nextLocked(cleared(fresh(), 3), TIERED)).toBe('daily_briefing'); // 2 raids run: the Briefing opens at 10
     const busy = cleared(fresh(), 3);
-    expect(nextLocked({ ...busy, counters: { ...busy.counters, raids: 25 } }, TIERED)).toBe('room_levels');
+    expect(nextLocked({ ...busy, counters: { ...busy.counters, raids: 25 } }, TIERED)).toBe('directors'); // v0.10 R-011: the Board (mid-D4) comes before room levels (D4 clear)
     expect(nextLocked(setShowAllFeatures(fresh(), true), TIERED)).toBeNull();
   });
 });

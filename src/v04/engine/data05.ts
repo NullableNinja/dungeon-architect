@@ -14,8 +14,11 @@ export const RAID = {
   // v0.8 WP-01 retune: heroBase 1.6 → 1.9 (×1.19) so a random-fork player keeps today's pacing on the harsher board;
   // v0.8 WP-15: the dungeon 1 champion step of the on-ramp 100% → 85% (with championMult 1.0 there it is 0.88× today's).
   heroBase: 1.9, heroHpMult: 2.2, tutorialMult: 0.45, onRamp: [0.7, 0.8, 0.9, 0.85] as number[], dungeonPower: 2.0, dungeonEscalation: 1.15, raidPower: 0.08, championMult: 1.15, lapPower: 0.05,
-  // v0.9.2 R-002: the dungeon from which the hero step stops escalating (a flat dungeonPower step after it).
-  escalationCap: 60,
+  // v0.9.2 R-002: the dungeon from which the hero step stops escalating (a flat step after it). v0.10 balance pass
+  // (docs/44 §3.2): 60 → 4 and the flat step ×2 → ×1.3. Board fatigue took away the % max-HP answer to the escalating
+  // curve, so the crew must keep up with it: on the old curve the first run walled at D7–D9 by 20 h (21–25% wins).
+  escalationCap: 4,
+  lateDungeonPower: 1.3,
   // Solo heroes and small parties are individually tougher.
   sizeMult: [0, 2.3, 1.45, 1.15, 1] as const,
   // Gold: raid prize pot, ticket booth per lap, hero pocket money.
@@ -37,8 +40,24 @@ export const RAID = {
   heroGearChance: 0.8, roomLevelBonusPct: 4, fortifyPct: 25,
   // v0.9 Hoard cap (docs/38): the design raid length (docs/26: ~5 min at 1x), for a deterministic raid income per hour.
   raidMinutesTarget: 5,
+  // v0.10 R-006 board fatigue (MARCUS-01, Decision 3, docs/44): the board softens a party but can't finish it. Traps,
+  // the Furnace, the Grill and memos can't take a hero below this percent of max HP; only fights down heroes. The floor
+  // ramps in: none before `fatigueFromDungeon` (the crew already decides there), +`fatigueRampPct` a dungeon, up to the full floor.
+  fatigueFloorPct: 30, fatigueFromDungeon: 5, fatigueRampPct: 10,
 };
 
+/** v0.10 R-006: dungeon n's board-fatigue floor, percent of max HP (0 = the board can still down heroes there). */
+export const fatigueFloorPctAt = (n: number) => (n < RAID.fatigueFromDungeon ? 0 : Math.min(RAID.fatigueFloorPct, RAID.fatigueRampPct * (Math.floor(n) - RAID.fatigueFromDungeon + 1)));
+/** v0.10 R-006: the board-fatigue rule for dungeon n as the trap drawers show it. */
+export function fatigueText(n: number): string {
+  const pct = fatigueFloorPctAt(n);
+  if (!pct) return `Board fatigue starts at Dungeon ${RAID.fatigueFromDungeon}: from there traps soften a party but can't take a hero below a share of max HP, and your crew has to finish them.`;
+  return `Board fatigue: here traps soften a party but can't take a hero below ${pct}% of max HP${pct < RAID.fatigueFloorPct ? ` (${RAID.fatigueFloorPct}% from Dungeon ${RAID.fatigueFromDungeon + Math.ceil(RAID.fatigueFloorPct / RAID.fatigueRampPct) - 1})` : ''}. Your crew has to finish them.`;
+}
+/** v0.10 R-006: the lowest HP the board can leave a hero on in dungeon n (0 = no floor there). */
+export const fatigueFloorHp = (maxHp: number, n: number) => { const pct = fatigueFloorPctAt(n); return pct ? Math.max(1, Math.ceil(maxHp * pct / 100)) : 0; };
+/** v0.10 R-006: a hero's HP after `damage` from dungeon n's board: never below its floor (a hero already under it takes none). */
+export const boardHit = (hp: number, maxHp: number, damage: number, n: number) => { const floor = fatigueFloorHp(maxHp, n); return hp <= floor ? hp : Math.max(floor, hp - damage); };
 export const partiesToClear = (n: number) => Math.min(RAID.partiesCap, Math.round(RAID.partiesBase * RAID.partiesGrowth ** (Math.min(n, 60) - 1)));
 export const boardSize = (n: number) => Math.min(RAID.boardMax, RAID.boardBase + RAID.boardStep * (n - 1));
 export function alarmGates(n: number): [number, number, number] {
@@ -54,10 +73,11 @@ export const dungeonName = (n: number, themeName: string) => (n > THEME_IDS.leng
  * `dungeonEscalation` per dungeon, so the curve eventually outruns player compounding: the soft wall prestige resets.
  */
 export const heroScale = (n: number, raid: number) => {
-  // v0.9.2 R-002 (MARCUS-04, Tommy's Decision 2): the escalation stops at dungeon 60, so past it each dungeon is a flat
-  // `dungeonPower` (x2) step. Uncapped, hero HP passed 1.8e308 (Infinity) at D97. Identical to the old curve up to D60.
+  // v0.9.2 R-002 (MARCUS-04, Tommy's Decision 2): the escalation stops at `escalationCap`, so past it each dungeon is a
+  // flat step. Uncapped, hero HP passed 1.8e308 (Infinity) at D97. v0.10 balance pass (docs/44 §3.2): the cap is
+  // Dungeon 4 and the flat step `lateDungeonPower` (x1.3), so the crew that now has to finish every party keeps pace.
   const m = Math.min(n, RAID.escalationCap);
-  return finiteCap(RAID.heroBase * RAID.dungeonPower ** (n - 1) * RAID.dungeonEscalation ** ((m - 1) * (m - 2) / 2) * (1 + RAID.raidPower * (raid - 1)));
+  return finiteCap(RAID.heroBase * RAID.dungeonPower ** (m - 1) * RAID.lateDungeonPower ** (n - m) * RAID.dungeonEscalation ** ((m - 1) * (m - 2) / 2) * (1 + RAID.raidPower * (raid - 1)));
 };
 // v0.8 WP-15: the champion multiplier is 1.0 on dungeons 1–2 (championMult from dungeon 3).
 export const championMultFor = (n: number) => (n <= RAID.championEarlyDungeons ? 1 : RAID.championMult);
@@ -111,7 +131,10 @@ export const TRAP_BASE: Record<TrapId, { damagePct: number; status?: 'burn' | 'f
 export const trapDamagePct = (trap: TrapId, level: number) => Math.min(30, TRAP_BASE[trap].damagePct + 0.8 * (level - 1));
 
 // ---------- managers & passive income ----------
-export const managerCost = (n: number) => Math.round(400 * 2.4 ** (n - 1));
+// v0.10 (MARCUS-07, docs/44): hire growth 2.4 → 1.5 per dungeon, so a late supervisor still pays back in hours, not
+// thousands of hours (its income grows 1.42 per dungeon). Level costs keep their ×1.32 per level on this base.
+export const MANAGER_COST = { base: 400, growth: 1.5 };
+export const managerCost = (n: number) => finiteCap(Math.round(MANAGER_COST.base * MANAGER_COST.growth ** (n - 1)));
 export const offlineCapHours = (rank: number) => (rank >= 4 ? 12 : 8);
 /**
  * Gold per hour for a managed dungeon: grows with the dungeon number, its room/trap levels, ×2 each time the

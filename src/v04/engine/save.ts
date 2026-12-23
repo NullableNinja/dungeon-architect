@@ -5,6 +5,7 @@ import { autoStation, capacity, fitTemps, newDungeon, type DungeonState, type Po
 import { drawOffer, isSkillOffer, offerSkill } from './raid';
 import { RED_TAPE } from './redTape'; // v0.9 WP-02
 import { repairStances } from './stances'; // v0.10 battle controls
+import { isStanceId } from './battleControls'; // v0.10 R-039
 import { BOSS_GATES, SKILL_IDS, SUBS, type MonsterInstance } from './types';
 import { rollIdentity } from './names';
 import { tavernOffers, tavernRarities } from './actions';
@@ -156,9 +157,10 @@ export function repair(loaded: CompanyState): CompanyState {
       raid = typeof redTape === 'number' && Number.isFinite(redTape) ? { ...rest, redTape: Math.max(0, Math.min(RED_TAPE.max, Math.floor(redTape))) } : rest;
     }
     // v0.10 battle controls: flags are `true` or absent; a complaint names a hero of this party, during a battle only.
-    { const { incidents, stanceLocked, tapeStun, ...rest } = raid;
+    { const { incidents, stanceLocked, tapeStun, autoStance, ...rest } = raid;
       raid = { ...rest, ...(incidents === true ? { incidents } : {}), ...(stanceLocked === true && rest.stage === 'battle' ? { stanceLocked } : {}),
-        ...(typeof tapeStun === 'string' && rest.stage === 'battle' && rest.heroes.some(h => h.id === tapeStun) ? { tapeStun } : {}) }; }
+        ...(typeof tapeStun === 'string' && rest.stage === 'battle' && rest.heroes.some(h => h.id === tapeStun) ? { tapeStun } : {}),
+        ...(isStanceId(autoStance) && rest.stage === 'battle' ? { autoStance } : {}) }; } // v0.10 R-039
   }
   const tavern = { ...c.tavern, offers: tavernOffers(c), rarities: tavernRarities(c) };
   const count = (n: unknown) => (finite(n) ? (n as number) : 0);

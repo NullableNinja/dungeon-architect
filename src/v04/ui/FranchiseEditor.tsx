@@ -7,7 +7,7 @@ import { dungeonOf, type BoardTile, type DungeonState } from '../engine/dungeon'
 import { abbreviate } from '../engine/format';
 import {
   COMPONENTS, FRANCHISE, capReached, componentPrice, fitOutAllowed, isStandard, neighbours, permitAllowance, permitsLeft, permitsSpent, refundOf, synergiesOf,
-  validateLayout, SYNERGIES, type Component, type Synergy,
+  validateLayout, SYNERGIES, FIRE_CODE_TEXT, SYNERGY_TUNING, synergyIncomePct, type Component, type Synergy, // v0.10 R-025
 } from '../engine/franchise';
 import {
   applyOp, applyOps, breakRoomNotice, commitRemodel, designedPlans, layoutOp, remodelClosedText, remodelLocked, remodelOpen, remodelPreview, type RemodelOp, type RemodelPreview,
@@ -140,10 +140,11 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
       </div>
     </section>
     <section className="v8-synergies" aria-label="Synergies">
-      <h2 className="v8-h">Synergies <small>{synergies.length} active · supervisor income +{Math.min(FRANCHISE.incomeMaxPct, FRANCHISE.incomePctPerSynergy * synergies.length)}%</small></h2>
+      <h2 className="v8-h">Synergies <small>{synergies.length} active · supervisor income +{synergyIncomePct(d)}% <i>(per kind of synergy)</i></small></h2>
       {synergies.length ? <ul>{synergies.map((s, i) => <li key={`${s.id}-${i}`} data-synergy={s.id}><b>{s.name}</b><span>{s.effect}</span><small>{s.tiles.map(t => tileLabel(d, t)).join(' + ')}</small></li>)}</ul>
         : <p className="v4-muted">No synergies yet. Put traps side by side, a minion room right before a vault, or a campfire beside a minion room.</p>}
     </section>
+    <p className="v4-muted small" data-fire-code-rule>{FIRE_CODE_TEXT} Chain Reaction fires one neighbour at {SYNERGY_TUNING.chainPct}%.</p>{/* v0.10 R-025 */}
     <section className="v8-check" aria-label="Floor plan check">
       {problems.length ? <ul role="alert">{problems.map(p => <li key={`${p.code}-${p.message}`}>{p.message}{legacy.has(p.message) ? ' This plan was drawn before the cap: it keeps its tiles but cannot add more.' : ''}</li>)}</ul>
         : <p className="v8-ok">Floor plan approved: every tile is on the route and the fire code is met.</p>}

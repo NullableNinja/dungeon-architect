@@ -4,7 +4,7 @@ import { claimIncome, dungeonOf, stationedIn, type BoardTile, type DungeonState 
 import { addXp } from './actions';
 import {
   FRANCHISE, applyLayout, buyComponent, exportLayout, fitOut, importLayout, layoutString, permitAllowance, permitsSpent, removeTile, resetLayout,
-  growsPastMaximum, stockOf, swapTiles, synergiesOf, validateLayout, type ComponentId, type LayoutProblem, type Synergy, type SynergyId,
+  fireCodeGrows, growsPastMaximum, stockOf, swapTiles, synergiesOf, synergyIncomePct, trapBreaksFireCode, trapRows, validateLayout, type ComponentId, type LayoutProblem, type Synergy, type SynergyId,
 } from './franchise';
 import { withStaffBanking } from './staffing';
 import { isEarned, opensAtLabel } from './unlocks';
@@ -85,7 +85,7 @@ export interface RemodelPreview {
   /** Can be confirmed: something changed, no new problems, enough gold, not locked. */
   ok: boolean; reason: string | null;
 }
-const incomePct = (d: DungeonState) => Math.min(FRANCHISE.incomeMaxPct, FRANCHISE.incomePctPerSynergy * synergiesOf(d).length);
+const incomePct = (d: DungeonState) => synergyIncomePct(d); // v0.10 R-025: per distinct synergy
 const nameOf = (c: CompanyState, uid: string) => { const m = c.monsters.find(x => x.uid === uid); return m ? m.name ?? monsterText(m.type).name : uid; };
 const roomOf = (d: DungeonState, uid: string) => Object.entries(d.rooms).find(([, uids]) => uids.includes(uid))?.[0];
 const countIds = (list: Synergy[]) => list.reduce((m, s) => m.set(s.id, (m.get(s.id) ?? 0) + 1), new Map<SynergyId, number>());
@@ -119,7 +119,7 @@ export function remodelPreview(c: CompanyState, n: number, ops: readonly Remodel
   const slots = after.tiles.map((t, i) => (sameTile(t, before.tiles[i]) ? -1 : i)).filter(i => i >= 0);
   const changed = slots.length > 0 || layoutString(after.tiles) !== layoutString(before.tiles);
   const known = new Set(validateLayout(before).map(p => `${p.code}:${p.message}`));
-  const grown = growsPastMaximum(before, after); // v0.9.2 R-024: an older over-cap plan cannot add more
+  const grown = growsPastMaximum(before, after) ?? fireCodeGrows(before, after); // v0.9.2 R-024: an older over-cap plan cannot add more; v0.10 R-025 fire code
   const problems = [...validateLayout(after).filter(p => !known.has(`${p.code}:${p.message}`)), ...(grown ? [grown] : [])];
   if (!reason && remodelLocked(c, n)) reason = REMODEL_LOCK;
   if (!reason && !changed) reason = 'No changes yet.';
@@ -188,6 +188,7 @@ export function designSwaps(d: DungeonState, design: Exclude<DesignId, 'standard
   let tiles = [...d.tiles];
   const ops: RemodelOp[] = [];
   const score = (t: BoardTile[]) => designScore({ tiles: t, chords: d.chords }, design);
+  const rowsAt = trapRows(d).length; // v0.10 R-025: never more rows than the plan already has
   for (let round = 0; round < rounds; round++) {
     const base = score(tiles);
     let best: { a: number; b: number; s: number } | null = null;
@@ -196,6 +197,7 @@ export function designSwaps(d: DungeonState, design: Exclude<DesignId, 'standard
       if (x.kind === y.kind && x.trap === y.trap) continue;
       const t = [...tiles]; t[a] = y; t[b] = x;
       if (!lobbyOk(t)) continue;
+      if (trapRows({ tiles: t, chords: d.chords }).length > rowsAt) continue; // v0.10 R-025 fire code
       const s = score(t);
       if (s > base && (!best || s > best.s)) best = { a, b, s };
     }
@@ -231,7 +233,7 @@ export function autoRemodelOps(c: CompanyState, n: number): RemodelOp[] {
     const d = dungeonOf(x, n);
     const left = permitAllowance(n) - permitsSpent(d);
     if (left < 2) break;
-    const corridors = d.tiles.map((t, i) => (i > 0 && t.kind === 'corridor' ? i : -1)).filter(i => i >= 0);
+    const corridors = d.tiles.map((t, i) => (i > 0 && t.kind === 'corridor' && !trapBreaksFireCode(d, i) ? i : -1)).filter(i => i >= 0); // v0.10 R-025
     if (!corridors.length) break;
     const nextToTrap = (i: number) => synergiesOf({ tiles: d.tiles.map((t, j) => (j === i ? { kind: 'trap', trap: 'spikes', level: 1 } : t)), chords: d.chords }).filter(s => s.id === 'chain_reaction').length;
     const slot = [...corridors].sort((a, b) => nextToTrap(b) - nextToTrap(a) || a - b)[0]!;

@@ -227,33 +227,35 @@ describe('synergies', () => {
     expect(ids(dungeon(board(rich(), { 13: T('furnace'), 14: T('build') })))).toEqual(['foundry_floor']);
     expect(ids(dungeon(board(rich(), { 14: T('trap'), 15: T('shrine'), 16: T('trap') })))).toEqual(['rigged_shrine']);
   });
-  it('supervisor income rises 2% per synergy, capped', () => {
+  // v0.10 R-025 (20261224-claude-v10-balance-001, MARCUS-15): +2% per DISTINCT kind of synergy (two chain pairs are one kind).
+  it('supervisor income rises 2% per kind of synergy, capped', () => {
     const plain = dungeon(board(rich(), {}));
     const syn = dungeon(board(rich(), { 12: T('trap'), 13: T('trap'), 14: T('trap') }));
     const spread = board(rich(), { 12: T('trap'), 14: T('trap'), 16: T('trap') });
     expect(synergyIncomeMult(plain)).toBe(1);
-    expect(synergyIncomeMult(syn)).toBeCloseTo(1 + 2 * FRANCHISE.incomePctPerSynergy / 100);
+    expect(synergyIncomeMult(syn)).toBeCloseTo(1 + FRANCHISE.incomePctPerSynergy / 100);
     const c = { ...board(rich(), { 12: T('trap'), 13: T('trap'), 14: T('trap') }), rank: 1 };
     const managed = (x: CompanyState) => ({ ...dungeon(x), manager: { level: 1 }, lastClaim: 0 });
     expect(synergiesOf(dungeon(spread))).toEqual([]);
     const base = pendingIncome(c, managed(spread), 3_600_000).gold;
     const boosted = pendingIncome(c, managed(c), 3_600_000).gold;
     expect(boosted).toBeGreaterThan(base);
-    expect(Math.abs(boosted - base * (1 + 2 * FRANCHISE.incomePctPerSynergy / 100))).toBeLessThanOrEqual(1);
+    expect(Math.abs(boosted - base * (1 + FRANCHISE.incomePctPerSynergy / 100))).toBeLessThanOrEqual(1);
   });
 });
 
 describe('synergy effects in a raid', () => {
   const hpLoss = (before: CompanyState, after: CompanyState) => before.raid!.heroes.map((h, i) => h.hp - after.raid!.heroes[i]!.hp);
   const pctLoss = (c: CompanyState, pct: number) => c.raid!.heroes.map(h => (h.hp > 0 ? Math.min(h.hp, Math.max(1, Math.round(h.maxHp * pct / 100))) : 0));
-  it('chain reaction: neighbouring traps fire too at 50%, and the log says so', () => {
+  // v0.10 R-025: one neighbour (the strongest) fires, at 25% (was every neighbour at 50%).
+  it('chain reaction: the strongest neighbouring trap fires too at 25%, and the log says so', () => {
     const solo = aimAt(board(rich(), { 15: T('trap') }), 15);
     expect(hpLoss(solo, rollDie(solo))).toEqual(pctLoss(solo, trapDamagePct('spikes', 1)));
     const chain = aimAt(board(rich(), { 14: T('trap'), 15: T('trap'), 16: T('trap', { trap: 'fire_jet' }) }), 15);
     const after = rollDie(chain);
-    const expected = trapDamagePct('spikes', 1) + SYNERGY_TUNING.chainPct / 100 * (trapDamagePct('spikes', 1) + trapDamagePct('fire_jet', 1));
+    const expected = trapDamagePct('spikes', 1) + SYNERGY_TUNING.chainPct / 100 * Math.max(trapDamagePct('spikes', 1), trapDamagePct('fire_jet', 1));
     expect(hpLoss(chain, after)).toEqual(pctLoss(chain, expected));
-    expect(after.raid!.log.at(-1)!.text).toMatch(/Chain reaction: 2 more traps fire/);
+    expect(after.raid!.log.at(-1)!.text).toMatch(/Chain reaction: the trap next door fires too/);
   });
   it('forge-heated: a Furnace beside a trap adds 30% damage', () => {
     const c = aimAt(board(rich(), { 15: T('trap'), 16: T('furnace') }), 15);

@@ -6,7 +6,7 @@ import { dungeonOf, gatesFor, layoutOf } from '../engine/dungeon';
 import { BOARD_ASPECT, reachableTiles, walk } from '../engine/board';
 import { bestFork, bestNudge, nudgeLandings } from '../engine/forkChoice';
 import { memoChoices, nudgeChoices, pendingDie } from '../engine/raid'; // v0.9 WP-02
-import { battleStanceOptions, lockBattleStance, redTapeStunTarget } from '../engine/raid'; // v0.10 battle controls
+import { applyRecommendedStance, battleStanceOptions, lockBattleStance, redTapeStunTarget } from '../engine/raid'; // v0.10 battle controls; R-039
 import { BattleIntro } from './BattleControls'; // v0.10 battle controls
 import { redTapeRaid, type Nudge } from '../engine/redTape'; // v0.9 WP-02
 import { NudgeBar, RedTapeCount, RedTapeIcon, RedTapeSnip, spentRedTape } from './RedTape'; // v0.9 WP-02
@@ -209,7 +209,8 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   // picker (and, Off only, the Red Tape complaint). Playback locks the fight, so a reload never reopens the picker.
   const fighting = settled && r.stage === 'battle' && !!r.battle;
   const intro = fighting && !r.stanceLocked && level <= 1 && (battleStanceOptions(company).length > 0 || (level === 0 && !!redTapeStunTarget(company)));
-  const startFight = useCallback(() => act(c => lockBattleStance(c)), [act]);
+  // v0.10 R-039 (Decision 14): Auto-continue fights each post in its recommended stance; playing by hand keeps yours.
+  const startFight = useCallback(() => act(c => lockBattleStance(level >= 3 ? applyRecommendedStance(c) : c)), [act, level]);
   useEffect(() => { if (fighting && !intro && !r.stanceLocked) startFight(); }, [fighting, intro, r.stanceLocked, startFight]);
   const gates = gatesFor(d);
   const nextGate = r.gatesDone < 3 ? gates[r.gatesDone]! : null;
@@ -461,7 +462,7 @@ function MemoOverlay({ company, r, act }: { company: CompanyState; r: RaidState;
 
 /**
  * v0.9 (docs/38): Leave confirmation. Leaving once the party has moved loses what they are carrying out, exactly as if
- * they escaped: 15% of banked gold (capped) and the best unlocked, unworn item. A paper memo, so it can be read and
+ * they escaped: 15% of banked gold (capped) and the best unworn item (v0.10 R-054: locks don't stop theft). A paper memo, so it can be read and
  * screenshotted (it was a browser confirm).
  */
 export function LeaveConfirm({ company, open, onLeave, onStay }: { company: CompanyState; open: boolean; onLeave: () => void; onStay: () => void }) {

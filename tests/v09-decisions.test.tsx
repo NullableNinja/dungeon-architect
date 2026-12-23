@@ -91,7 +91,10 @@ describe('C-1: Soul Fine-Tuning lives on the Strategy Board', () => {
   });
   it('rank 1 before Dungeon 3: no board entry, the locked chip stays', () => {
     const out = html(<CompanyScreen company={fresh()} act={act} />);
-    expect(out).toContain('data-locked="strategy_board"');
+    // v0.10 R-011 (20261224-claude-v10-balance-001): Case Files (Dungeon 2) is now the Company's next chip; the board waits behind it.
+    expect(out).toContain('data-locked="case_files"');
+    expect(out).not.toContain('v7-lanes');
+    expect(html(<CompanyScreen company={cleared(fresh(), 2)} act={act} />)).toContain('data-locked="strategy_board"');
     expect(html(<StrategyBoard company={cleared(fresh(), 3)} act={act} />)).toContain(`rank ${UNLOCKS.soulTuning}`);
   });
   it('old saves keep their levels (no migration): the 20 h golden save round-trips and shows them', () => {

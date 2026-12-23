@@ -5,6 +5,8 @@ import { CONTENT05 } from '../engine/content05';
 import { getStronger } from '../engine/advice';
 import { THREAT_HINT, THREAT_LABEL, threatRead, type GateThreat } from '../engine/threat';
 import { abbreviate } from '../engine/format';
+import { countersParty, directorName, recommendDirector } from '../engine/directors'; // v0.10 R-081
+import { isEarned } from '../engine/unlocks';
 import type { Act } from './act';
 import './v08-threat.css';
 
@@ -24,9 +26,21 @@ export function ThreatChip({ company }: { company: CompanyState }) {
   const reads = useMemo(() => threatRead(company), [company]);
   const t = reads[0];
   if (!t) return null;
+  const best = bestDirectorLine(company);
   return <p className="v8-threat-chip" aria-label={`Threat read: ${GATE_SHORT[t.gate]} ${t.staffed ? THREAT_LABEL[t.level] : 'unstaffed'}`}>
     <small>{GATE_SHORT[t.gate]} · turn {t.turn}</small><Seal t={t} /><span>{after(t)}</span>
+    {best && <small className="v8-threat-director" data-best-director>{best}</small>}{/* v0.10 R-081 */}
   </p>;
+}
+/** v0.10 R-081: "Best Director for this party: …" when another joined Director counters this party better than the chair. */
+export function bestDirectorLine(company: CompanyState): string | null {
+  const r = company.raid;
+  if (!r || !isEarned(company, 'directors') || !(company.directors ?? []).length) return null;
+  const party = r.heroes.map(h => h.classId);
+  const best = recommendDirector(company, r.dungeon, party);
+  const d = company.dungeons.find(x => x.n === r.dungeon);
+  if (!best || !d || d.director === best || !countersParty(best, party)) return null;
+  return `Best Director for this party: ${directorName(best)} (counters it). Seat them between raids.`;
 }
 
 /** Every gate still ahead (Incident Report): "your posts vs this party". */

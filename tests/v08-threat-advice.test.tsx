@@ -110,14 +110,15 @@ describe('v0.8 WP-08 threat read', () => {
 });
 
 describe('v0.8 WP-08 numbers on choices', () => {
-  it('stat cards count double at the card shrine', () => {
+  // v0.10 R-064 (20261224-claude-v10-balance-001, docs/44): re-ruled from ×2 to ×3, because each card shrine now deals once per raid.
+  it('stat cards count triple at the card shrine (v0.10 R-064; was double)', () => {
     const stat = CONTENT.cards.find(x => x.effect.type === 'stat_pct')!;
     expect(shrineEffect(stat.effect).value).toBe(stat.effect.value * STAT_CARD_MULT);
     const other = CONTENT.cards.find(x => x.effect.type !== 'stat_pct')!;
     expect(shrineEffect(other.effect)).toEqual(other.effect);
     const c = startRaid(newCompany('cards'), 1);
     const picked = pickOffer({ ...c, raid: { ...c.raid!, stage: 'pick', offer: [stat.id] } }, stat.id);
-    expect(picked.raid!.cards.at(-1)!.value).toBe(stat.effect.value * 2);
+    expect(picked.raid!.cards.at(-1)!.value).toBe(stat.effect.value * 3);
   });
   it('skills state hits, scaling and status in numbers, and the party resistances are listed', () => {
     expect(skillNumbers('ice_shard', 2)).toBe('Every 3rd action · 1 hit × 100% ATK/MAG · freeze 33% (skips a turn)');

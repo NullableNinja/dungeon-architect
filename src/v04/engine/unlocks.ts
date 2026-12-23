@@ -31,7 +31,11 @@ export type UnlockRule =
   /** The company owns `count` monsters of one type at one rank that a Merger could still promote. */
   | { kind: 'duplicates'; count: number }
   /** Investor Buyouts completed. */
-  | { kind: 'buyouts'; buyouts: number };
+  | { kind: 'buyouts'; buyouts: number }
+  /** v0.10 R-011 (Decision 12): any item in the stockroom has reached `level` (the Forge cap: Item Audits go past it). */
+  | { kind: 'item_level'; level: number }
+  /** v0.10 R-011: `wins` raids won in Headquarters dungeon `dungeon` (a mid-dungeon beat), or that dungeon cleared. */
+  | { kind: 'wins'; dungeon: number; wins: number };
 
 /** Where a department lives, for "Show me" (the app maps it to a tab and, on Gear, a section). */
 export type FeatureWhere = 'home' | 'crew' | 'gear' | 'gear:forge' | 'gear:treasury' | 'hire' | 'company';
@@ -69,37 +73,43 @@ export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
   // v0.9 WP-02: Red Tape tokens bend a die roll by one (docs/38_V09_DECISIONS.md).
   { id: 'red_tape', name: 'Red Tape', rule: { kind: 'cleared', dungeon: 2 }, where: 'home',
     line: 'Paperwork bends the dice: spend a Red Tape token to move a roll one tile less or more.' },
+  // v0.10 R-011 (Decision 12): Case Files open at the Dungeon 2 clear (was the first buyout), with NEW FILE arrivals.
+  { id: 'case_files', name: 'Case Files', rule: { kind: 'cleared', dungeon: 2 }, where: 'company',
+    line: 'Every hero you down is on file. Finish a page for a reward.' },
   { id: 'daily_briefing', name: 'Daily Briefing', rule: { kind: 'raids', raids: 10 }, where: 'home',
     line: 'Three small jobs a day, each with a reward. A nice reason to drop in.' },
+  // v0.10 R-011 (MARCUS-10): Hiring Contracts open mid-Dungeon 3 (its 4th win), a beat in the long D2–D3 stretch.
+  { id: 'contracts', name: 'Hiring Contracts', rule: { kind: 'wins', dungeon: 3, wins: 4 }, where: 'hire',
+    line: 'Gems sign a Legendary monster, with a new type guaranteed before long.' },
   { id: 'temp_agency', name: 'Temp Agency', rule: { kind: 'cleared', dungeon: 3 }, where: 'home',
     line: 'More desks than monsters? Temps keep a dungeon running while you hire.' },
   { id: 'strategy_board', name: 'Strategy Board', rule: { kind: 'cleared', dungeon: 3 }, where: 'company',
     line: 'Souls buy permanent upgrades for traps, hiring, gold and skills.' },
-  { id: 'contracts', name: 'Hiring Contracts', rule: { kind: 'cleared', dungeon: 3 }, where: 'hire',
-    line: 'Gems sign a Legendary monster, with a new type guaranteed before long.' },
   // v0.10 battle controls (docs/40): a stance per post, set in Manage or at the start of a fight.
   { id: 'stances', name: 'Battle stances', rule: { kind: 'cleared', dungeon: 3 }, where: 'home',
     line: 'Every post gets a stance: hold the line, go all-out, protect the boss or focus the healer. Set it in Manage.' },
+  // v0.10 R-011 (Decision 12, MARCUS-10): the Dungeon 4 bundle is split. The Board opens mid-Dungeon 4 (its 5th win,
+  // with the three Lords beaten so far), room levels at the D4 clear, Remodel mid-Dungeon 5 (its 4th win).
+  { id: 'directors', name: 'Board of Directors', rule: { kind: 'wins', dungeon: 4, wins: 5 }, where: 'company',
+    line: 'The Lords you beat have joined your board. Seat one in a dungeon and it fights the final battle.' },
   { id: 'room_levels', name: 'Room levels', rule: { kind: 'cleared', dungeon: 4 }, where: 'home',
     line: 'Remodelling rooms pays off now: every room level makes the monsters posted there stronger.' },
-  // v0.9 WP-12 (docs/38): the Franchise Builder opens with the room-levelling memo.
-  { id: 'remodel', name: 'Remodel', rule: { kind: 'cleared', dungeon: 4 }, where: 'home',
-    line: 'Redraw any dungeon between raids: move rooms and traps, spend permits, line tiles up for synergies.' },
-  { id: 'directors', name: 'Board of Directors', rule: { kind: 'cleared', dungeon: 4 }, where: 'company',
-    line: 'The Lords you beat have joined your board. Seat one in a dungeon and it fights the final battle.' },
   { id: 'merging', name: 'Mergers', rule: { kind: 'duplicates', count: 3 }, where: 'crew',
     line: 'Three of a kind at the same rank merge into one stronger, rarer employee.' },
+  // v0.9 WP-12 (docs/38): the Franchise Builder. v0.10 R-011: mid-Dungeon 5 (its 4th win), after the Board.
+  { id: 'remodel', name: 'Remodel', rule: { kind: 'wins', dungeon: 5, wins: 4 }, where: 'home',
+    line: 'Redraw any dungeon between raids: move rooms and traps, spend permits, line tiles up for synergies.' },
   { id: 'buyout', name: 'Investor Buyout', rule: { kind: 'cleared', dungeon: BUYOUT.unlockDungeon }, where: 'company',
     line: 'Sell the company for shares: start over faster, for good. No rush.' },
   // v0.9 (docs/38): careers open at the Dungeon 5 clear (was the first buyout): monsters reach Lv 10 long before it.
   { id: 'careers', name: 'Careers', rule: { kind: 'cleared', dungeon: 5 }, where: 'crew',
     line: 'Monsters from level 10 pick a career path. Your veterans have been waiting: open one in Crew.' },
-  { id: 'divisions', name: 'Divisions', rule: { kind: 'buyouts', buyouts: 1 }, where: 'home',
+  // v0.10 R-011 (Decision 12, MARCUS-06): the three post-buyout departments open on the main track. A save that opened
+  // them through a buyout keeps them (`item_level` and `wins` count as met after a buyout; announcements stay).
+  { id: 'divisions', name: 'Divisions', rule: { kind: 'cleared', dungeon: 10 }, where: 'home',
     line: 'New divisions with their own boards open beside Headquarters.' },
-  { id: 'item_audits', name: 'Item Audits', rule: { kind: 'buyouts', buyouts: 1 }, where: 'gear',
-    line: 'Fight floors inside a favourite item for mastery that never resets.' },
-  { id: 'case_files', name: 'Case Files', rule: { kind: 'buyouts', buyouts: 1 }, where: 'company',
-    line: 'Every hero you down is on file. Finish a page for a reward.' },
+  { id: 'item_audits', name: 'Item Audits', rule: { kind: 'item_level', level: 100 }, where: 'gear',
+    line: 'Your first item has hit the Forge cap. Fight floors inside it for mastery that goes past level 100.' },
 ];
 
 export const featureUnlock = (id: FeatureId): FeatureUnlock => FEATURE_UNLOCKS.find(f => f.id === id)!;
@@ -148,8 +158,12 @@ export function ruleMet(c: CompanyState, rule: UnlockRule): boolean {
     case 'raids': return postBuyout || (c.counters?.raids ?? 0) >= rule.raids;
     case 'duplicates': return postBuyout || duplicateTrio(c, rule.count) !== null;
     case 'buyouts': return (c.buyouts ?? 0) >= rule.buyouts;
+    case 'item_level': return postBuyout || (c.inventory ?? []).some(i => (i?.level ?? 0) >= rule.level);
+    case 'wins': return everDeepest(c) >= rule.dungeon || (hqTrack(c).find(d => d.n === rule.dungeon)?.raidsWon ?? 0) >= rule.wins;
   }
 }
+/** v0.10: the Headquarters track, wherever the company is (a division keeps HQ parked in `divisions.hq`). */
+const hqTrack = (c: CompanyState) => (!c.division || c.division === 'hq' ? c.dungeons : c.divisions?.hq ?? []);
 
 /**
  * Grandfathering: a save that already USED a department keeps it open, whatever the schedule says. Every signal is a
@@ -238,6 +252,8 @@ export function opensAtLabel(id: FeatureId): string {
     case 'raids': return `Opens after ${rule.raids} raids`;
     case 'duplicates': return `Opens with ${rule.count} of a kind`;
     case 'buyouts': return rule.buyouts === 1 ? 'Opens after your first buyout' : `Opens after ${rule.buyouts} buyouts`;
+    case 'item_level': return `Opens with your first level ${rule.level} item`;
+    case 'wins': return `Opens after ${rule.wins} wins in Dungeon ${rule.dungeon}`;
   }
 }
 /** The next department still closed among `ids` (schedule order), for one quiet "coming up" chip per screen. */

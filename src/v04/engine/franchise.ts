@@ -1,5 +1,5 @@
 import { boardLayout, type BoardLayout } from './board';
-import { addTrapCost, raidPot, trapDamagePct } from './data05';
+import { addTrapCost, boardHit, raidPot, trapDamagePct } from './data05';
 import { talentBonus } from './talents';
 import { DIVISION_TILE_IDS, FRANCHISE_TILE_IDS, TILE_IDS, TRAP_IDS, type FranchiseTileId, type TileId, type TrapId } from './types';
 import { FRANCHISE_TILE_TEXT } from './franchiseText';
@@ -52,12 +52,14 @@ export const FRANCHISE = {
   maximum: { vault: 4, break_room: 2, records: 2, furnace: 2, build: 3, memo: 2 } as Partial<Record<TileId, number>>,
   /** The slots right after START may not hold a campfire or a shrine (the generator's gentle-opening rule). */
   lobbySlots: 2,
-  /** Supervisor gold: +pct per active synergy, capped. */
+  /** Supervisor gold: +pct per active synergy, capped. v0.10 R-025: per distinct synergy type (8 types, so the cap is a mix). */
   incomePctPerSynergy: 2, incomeMaxPct: 16,
+  /** v0.10 R-025 fire code (MARCUS-15): at most this many traps in a row along any corridor. */
+  trapsInRowMax: 2,
 } as const;
 export const SYNERGY_TUNING = {
-  /** Chain reaction: each neighbouring trap also fires at this percent of its own damage. */
-  chainPct: 50,
+  /** Chain reaction: the strongest neighbouring trap also fires at this percent of its own damage. v0.10 R-025: 50 → 25, one neighbour. */
+  chainPct: 25,
   /** Security detail: a lost raid's gold theft is multiplied by this. */
   theftMult: 0.5,
   /** Warm shift: standing staff heal this percent of max HP after a fight in the room. */
@@ -168,7 +170,7 @@ export const after = (d: Pick<DungeonState, 'tiles' | 'chords'>, i: number): num
 export const SYNERGY_IDS = ['chain_reaction', 'security_detail', 'warm_shift', 'rigged_shrine', 'forge_heated', 'rested_staff', 'research_library', 'foundry_floor'] as const;
 export type SynergyId = typeof SYNERGY_IDS[number];
 export const SYNERGIES: Record<SynergyId, { name: string; rule: string; effect: string }> = {
-  chain_reaction: { name: 'Chain Reaction', rule: 'Two traps side by side.', effect: `Landing on either trap also fires the other at ${SYNERGY_TUNING.chainPct}% damage.` },
+  chain_reaction: { name: 'Chain Reaction', rule: 'Two traps side by side.', effect: `Landing on either trap also fires the other at ${SYNERGY_TUNING.chainPct}% damage (one neighbour fires, never a whole row).` },
   security_detail: { name: 'Security Detail', rule: 'A minion room right before a vault.', effect: `Heroes who win steal ${Math.round((1 - SYNERGY_TUNING.theftMult) * 100)}% less gold.` },
   warm_shift: { name: 'Warm Shift', rule: 'A campfire next to a minion room.', effect: `Staff in that room heal ${SYNERGY_TUNING.warmHealPct}% after each fight there.` },
   rigged_shrine: { name: 'Rigged Shrine', rule: 'A shrine with a trap right before and right after it.', effect: 'The shrine gives the party no blessing.' },
@@ -217,7 +219,8 @@ export function trapMultAt(d: DungeonState, slot: number): number {
   const forge = (i: number) => (touches(d, i, 'furnace') ? 1 + SYNERGY_TUNING.forgePct / 100 : 1);
   const base = (t: BoardTile) => trapDamagePct(t.trap ?? 'spikes', t.level);
   const own = base(tile);
-  const chained = chainedTraps(d, slot).reduce((sum, j) => sum + base(d.tiles[j]!) * forge(j), 0);
+  // v0.10 R-025 (MARCUS-15): one neighbour only (the strongest), so a row of traps is no longer a multiplier.
+  const chained = chainedTraps(d, slot).reduce((best, j) => Math.max(best, base(d.tiles[j]!) * forge(j)), 0);
   return forge(slot) + (own > 0 ? (SYNERGY_TUNING.chainPct / 100) * chained / own : 0);
 }
 /** The neighbouring traps that fire with the trap at `slot`. */
@@ -237,8 +240,10 @@ export const shrineRigged = (d: DungeonState, slot: number) => d.tiles[slot]?.ki
 export const shrineExtraCards = (d: DungeonState, slot: number) => (d.tiles[slot]?.kind === 'card_shrine' && touches(d, slot, 'records') ? SYNERGY_TUNING.libraryCards : 0);
 /** Extra options at the build site at `slot` (Foundry Floor). */
 export const buildExtraOptions = (d: DungeonState, slot: number) => (d.tiles[slot]?.kind === 'build' && touches(d, slot, 'furnace') ? SYNERGY_TUNING.foundryOptions : 0);
-/** Supervisor gold multiplier: +2% per active synergy, capped at +16%. */
-export const synergyIncomeMult = (d: DungeonState) => 1 + Math.min(FRANCHISE.incomeMaxPct, FRANCHISE.incomePctPerSynergy * synergiesOf(d).length) / 100;
+/** Supervisor gold multiplier: +2% per distinct active synergy (v0.10), capped at +16%. */
+export const synergyIncomeMult = (d: DungeonState) => 1 + synergyIncomePct(d) / 100;
+/** v0.10 R-025 (MARCUS-15): +2% per DISTINCT synergy type on the plan (max 8 types: +16%), so a mixed layout earns what a trap row does. */
+export const synergyIncomePct = (d: Pick<DungeonState, 'tiles' | 'chords'>) => Math.min(FRANCHISE.incomeMaxPct, FRANCHISE.incomePctPerSynergy * new Set(synergiesOf(d).map(s => s.id)).size);
 
 /** Land on a special room: the raid after its effect and the log line. */
 export function franchiseLanding(r: RaidState, kind: FranchiseTileId): { raid: RaidState; text: string } {
@@ -253,7 +258,7 @@ export function franchiseLanding(r: RaidState, kind: FranchiseTileId): { raid: R
     case 'furnace': {
       const heroes = r.heroes.map((h): Hero => {
         if (h.hp <= 0) return h;
-        const hp = Math.max(1, h.hp - Math.max(1, Math.round(h.maxHp * SYNERGY_TUNING.furnaceScorchPct / 100)));
+        const hp = Math.max(1, boardHit(h.hp, h.maxHp, Math.max(1, Math.round(h.maxHp * SYNERGY_TUNING.furnaceScorchPct / 100)), r.dungeon)); // v0.10 R-006 (never below 1 HP, as before)
         return { ...h, hp, pending: h.pending.includes('burn') ? h.pending : [...h.pending, 'burn'] };
       });
       return { raid: { ...r, heroes }, text: 'Furnace! The party is scorched and keeps burning into the next fight.' };
@@ -309,7 +314,7 @@ export function refundOf(tile: BoardTile | undefined): { permits: number; gold: 
 export const fitOutAllowed = (t: BoardTile | undefined) => !!t && (t.kind === 'minion_room' || t.kind === 'trap') && (t.fit ?? 0) < FRANCHISE.fitCap;
 
 // ---------- validation ----------
-export type ProblemCode = 'size' | 'start' | 'tile' | 'route' | 'minimum' | 'maximum' | 'lobby' | 'division';
+export type ProblemCode = 'size' | 'start' | 'tile' | 'route' | 'minimum' | 'maximum' | 'lobby' | 'division' | 'firecode';
 export interface LayoutProblem { code: ProblemCode; message: string; slots: number[] }
 const kindName = (kind: TileId) => (isFranchiseTile(kind) ? FRANCHISE_TILE_TEXT[kind].name
   : ({ start: 'START', minion_room: 'minion room', trap: 'trap', vault: 'vault', campfire: 'campfire', shrine: 'shrine', build: 'build site', card_shrine: 'card shrine', memo: 'memo',
@@ -355,12 +360,42 @@ export function validateLayout(d: Pick<DungeonState, 'tiles' | 'chords'> & { fra
   }
   const lobby = d.tiles.map((t, i) => (i >= 1 && i <= FRANCHISE.lobbySlots && (t.kind === 'campfire' || t.kind === 'shrine') ? i : -1)).filter(i => i >= 0);
   if (lobby.length) out.push({ code: 'lobby', message: `No campfire or shrine in the ${FRANCHISE.lobbySlots} slots after START: the party has not been hurt yet.`, slots: lobby });
+  const rows = trapRows(d, layout);
+  if (rows.length) out.push({ code: 'firecode', message: FIRE_CODE_TEXT, slots: [...new Set(rows.flat())].sort((a, b) => a - b) });
   for (const kind of DIVISION_TILE_IDS) {
     if ((have.get(kind) ?? 0) > (had.get(kind) ?? 0)) out.push({ code: 'division', message: `${kindName(kind)} tiles only come with their division's boards.`, slots: d.tiles.map((t, i) => (t.kind === kind ? i : -1)).filter(i => i >= 0) });
   }
   return out;
 }
 
+/** v0.10 R-025: the fire code as the editor and the corridor drawer show it. */
+export const FIRE_CODE_TEXT = `Fire code: at most ${FRANCHISE.trapsInRowMax} traps in a row.`;
+/**
+ * v0.10 R-025 fire code: every run of `trapsInRowMax + 1` traps one after another along the corridors (any route,
+ * forks included), as slot lists. Empty = the plan passes.
+ */
+export function trapRows(d: Pick<DungeonState, 'tiles' | 'chords'>, layout?: BoardLayout): number[][] {
+  const g = graphOf(d, layout);
+  const trap = (i: number) => d.tiles[i]?.kind === 'trap';
+  const out: number[][] = [];
+  const extend = (path: number[]) => {
+    if (path.length > FRANCHISE.trapsInRowMax) { out.push(path); return; }
+    for (const j of g.layout.links[path.at(-1)!] ?? []) if (trap(j) && !path.includes(j)) extend([...path, j]);
+  };
+  d.tiles.forEach((_, i) => { if (trap(i)) extend([i]); });
+  return out;
+}
+/**
+ * v0.10 R-025: an edit that adds trap rows over the fire code. A plan saved before v0.10 may already break it: it keeps
+ * its tiles and keeps working, but no edit may add another row (removing or rearranging toward the code is fine).
+ */
+export function fireCodeGrows(before: Pick<DungeonState, 'tiles' | 'chords'>, after: Pick<DungeonState, 'tiles' | 'chords'>): LayoutProblem | null {
+  const was = trapRows(before).length, now = trapRows(after);
+  return now.length > was ? { code: 'firecode', message: FIRE_CODE_TEXT, slots: [...new Set(now.flat())].sort((a, b) => a - b) } : null;
+}
+/** v0.10 R-025: would a trap on `slot` (an empty corridor) add a row over the fire code? */
+export const trapBreaksFireCode = (d: Pick<DungeonState, 'tiles' | 'chords'>, slot: number): boolean =>
+  !!fireCodeGrows(d, { tiles: d.tiles.map((t, i) => (i === slot ? { kind: 'trap', trap: 'spikes', level: 1 } : t)), chords: d.chords });
 /** v0.9.2 R-024: the cap message when one more `kind` would go past its maximum on this plan, else null (for the tray). */
 export function capReached(d: Pick<DungeonState, 'tiles'> & { franchise?: FranchiseRecord }, kind: TileId): string | null {
   const max = FRANCHISE.maximum[kind];
@@ -410,7 +445,7 @@ function edit(c: CompanyState, n: number, change: (d: DungeonState) => { d: Dung
   const { d, gold = 0 } = change(before);
   const fresh = validateLayout(d).filter(p => !known.has(problemKey(p)));
   if (fresh.length) fail(fresh[0]!.message);
-  const grown = growsPastMaximum(before, d);
+  const grown = growsPastMaximum(before, d) ?? fireCodeGrows(before, d); // v0.10 R-025
   if (grown) fail(grown.message);
   if (c.gold + gold < 0) fail(`Not enough gold (${-gold} needed).`);
   return { ...c, gold: c.gold + gold, dungeons: c.dungeons.map(x => (x.n === n ? fitTemps(d, c) : x)) }; // Rex fuzz F1

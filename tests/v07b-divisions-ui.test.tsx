@@ -25,7 +25,8 @@ describe('DivisionSwitcher', () => {
     expect((html.match(/role="tab"/g) ?? []).length).toBe(3);
     for (const name of ['Headquarters', 'Purgatory Postal Service', 'Hell’s Kitchen']) expect(html).toContain(name);
     expect((html.match(/data-locked="true"/g) ?? []).length).toBe(2);
-    expect(html).toContain('Opens after your first Investor Buyout.');
+    expect(html).toContain('Opens after Dungeon 10.'); // v0.10 R-011 (Decision 12): was "after your first Investor Buyout"
+
     expect(html).toMatch(/data-division="hq"[^>]*aria-selected="true"/);
   });
   it('after a buyout the branches open; the active tab follows the division; a raid locks switching', () => {

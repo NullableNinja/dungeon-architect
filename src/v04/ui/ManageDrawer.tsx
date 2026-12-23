@@ -1,3 +1,5 @@
+import { FIRE_CODE_TEXT, trapBreaksFireCode } from '../engine/franchise'; // v0.10 R-025
+import { fatigueText } from '../engine/data05'; // v0.10 R-006
 import { useMemo, useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { monsterText } from '../engine/content';
@@ -46,6 +48,7 @@ export function ManageDrawer({ company, act, n, target, onClose }: { company: Co
     const cost = upgradePrice(company, n, target.tile);
     return <Drawer open onClose={onClose} title={`${trapText(trap).name} · Lv ${tile.level}`}>
       <div className="v6-manage-row"><TrapIcon trap={trap} level={tile.level} /><span><b>{trapText(trap).description}</b><small>Hits each hero for {(trapDamagePct(trap, tile.level) * talentBonus(company).trapDamageMult).toFixed(1)}% of max HP → {(trapDamagePct(trap, tile.level + 1) * talentBonus(company).trapDamageMult).toFixed(1)}% at Lv {tile.level + 1}</small></span></div>
+      <p className="v4-muted small" data-fatigue>{fatigueText(n)}</p>{/* v0.10 R-006 */}
       <button type="button" className="v4-buy" disabled={company.gold < cost} onClick={() => act(c => upgradeTile(c, n, target.tile), 'level')}>Upgrade to Lv {tile.level + 1} · <UiIcon name="gold" />{abbreviate(cost)}</button>
     </Drawer>;
   }
@@ -57,7 +60,9 @@ export function ManageDrawer({ company, act, n, target, onClose }: { company: Co
     </Drawer>; // v0.8 rollout
     return <Drawer open onClose={onClose} title="Empty corridor">
       <p className="v4-muted">Build a trap here. Every trap built raises the price of the next. Cost: <UiIcon name="gold" />{abbreviate(cost)}</p>
-      <Preview company={company} id="traps"><div className="v5-options">{TRAP_IDS.map(trap => <button key={trap} type="button" className="v5-option" disabled={company.gold < cost} onClick={() => { act(c => addTrap(c, n, target.tile, trap), 'level'); onClose(); }}>
+      <p className="v4-muted small" data-fatigue>{fatigueText(n)}</p>{/* v0.10 R-006 */}
+      {trapBreaksFireCode(dungeonOf(company, n), target.tile) && <p className="v5-warning" data-fire-code>{FIRE_CODE_TEXT} This corridor sits between two traps.</p>}{/* v0.10 R-025 */}
+      <Preview company={company} id="traps"><div className="v5-options">{TRAP_IDS.map(trap => <button key={trap} type="button" className="v5-option" disabled={company.gold < cost || trapBreaksFireCode(dungeonOf(company, n), target.tile)} onClick={() => { act(c => addTrap(c, n, target.tile, trap), 'level'); onClose(); }}>
         <TrapIcon trap={trap} /><span><b>{trapText(trap).name}</b><small>{trapText(trap).description}</small></span></button>)}</div></Preview>{/* v0.9.2 R-051 */}
     </Drawer>;
   }

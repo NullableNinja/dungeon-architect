@@ -2,7 +2,7 @@ import { shareMult } from './buyout';
 import { createRng } from '../../engine/rng';
 import { CLASSES, TUNING } from './data';
 import { EXIT_INTERVIEW } from './data07'; // v0.8 recruiting D2
-import { BONES, GEMS, RAID, bonesPerAction, firstClearGems, partiesToClear, tempSalary, ticketGold, trapDamagePct, TRAP_BASE, windedMult } from './data05';
+import { BONES, GEMS, RAID, boardHit, bonesPerAction, fatigueFloorHp, fatigueFloorPctAt, firstClearGems, partiesToClear, tempSalary, ticketGold, trapDamagePct, TRAP_BASE, windedMult } from './data05';
 import { CONTENT } from './content';
 import { CONTENT05, trapText } from './content05';
 import { simulateBattle, type BattleMods, type BattleResult, type Combatant } from './battle';
@@ -17,7 +17,7 @@ import type { MemoEffect, StatusId } from './types'; // v0.8 events
 import type { CompanyState } from './company';
 import { addXp, grantItem, refreshTavern } from './actions';
 import { autoEquip } from './equip';
-import { DIRECTOR_AURA, DIRECTOR_UNIT_PREFIX, directorCombatant, directorConfig, hasAura, onThemeCleared, type DirectorEvent } from './directors';
+import { DIRECTOR_AURA, DIRECTOR_UNIT_PREFIX, directorCombatant, directorConfig, hasAura, onThemeCleared, seatedAuraPower, type DirectorEvent } from './directors';
 import { talentBonus } from './talents';
 import { fileCard, fileDowned, specialCaseFor } from './album';
 import { bump } from './lifetime';
@@ -30,7 +30,7 @@ import { RED_TAPE, gainRedTape, nudgesFor, redTapeOpen, redTapeRaid, redTapeToke
 import { RED_TAPE_USED } from './unlocks'; // v0.9 WP-02
 import type { MemoText } from './content05'; // v0.9 WP-02
 // v0.8 franchise
-import { buildExtraOptions, chainedTraps, franchiseFee, franchiseLanding, isFranchiseTile, roomPostHealPct, roomStatMult, shrineExtraCards, shrineRigged, theftMultOf, trapMultAt } from './franchise';
+import { buildExtraOptions, chainedTraps, franchiseFee, franchiseLanding, isFranchiseTile, roomPostHealPct, roomStatMult, shrineExtraCards, shrineRigged, theftMultOf, trapBreaksFireCode, trapMultAt } from './franchise';
 import { RED_TAPE_STUN, type StanceId } from './battleControls'; // v0.10 battle controls
 import { incidentsOpen, setStance, stanceAt, stanceOptions, stancesOpen } from './stances'; // v0.10 battle controls
 import { SKIP_TEXT, activeDivision, divisionBattleMods, divisionLanding, divisionParty, divisionRaidFields, heatTick, isDivisionTile, newDivisionDungeon, parcelGems, type BranchId, type SkipTile } from './divisions';
@@ -122,6 +122,10 @@ export interface RaidState {
   stanceLocked?: true;
   /** The hero served a Red Tape complaint in the current battle (stunned 1 turn); cleared when the battle resolves. */
   tapeStun?: string;
+  /** v0.10 R-039: Auto-continue fights the current battle in the recommended stance (the post's own stance is untouched). */
+  autoStance?: StanceId;
+  /** v0.10 R-064: card shrines already used this raid (each deals once per raid). Missing = none. */
+  dealt?: number[];
 }
 export interface RaidOutcome {
   dungeon: number; raidNo: number; won: boolean; abandoned: boolean; partyName: string; line: string;
@@ -171,7 +175,7 @@ export function startRaid(c: CompanyState, n: number): CompanyState {
   const seed = `${c.seed}:raid:${c.counters.raids}`;
   const division = activeDivision(c); // v0.7b divisions: division raids have their own parties and difficulty
   const { info, heroes, pot: basePot } = division !== 'hq' ? divisionParty(c, division, n, raidNo, total, replay, seed) : generateRaidParty(replay ? seed : `${c.seed}:d${n}`, n, raidNo, total, replay, seed); // v0.8 X-02: gear by attempt
-  const pot = hasAura(c, d, 'pot_bonus') ? Math.round(basePot * (1 + DIRECTOR_AURA.potPct / 100)) : basePot; // v0.7 directors
+  const pot = hasAura(c, d, 'pot_bonus') ? Math.round(basePot * (1 + DIRECTOR_AURA.potPct * seatedAuraPower(c, d, heroes.map(h => h.classId)) / 100)) : basePot; // v0.7 directors; v0.10 R-081
   // v0.7 Strategy Board (R&D node 6): the raid opens with one random skill at level 1.
   const opening: Partial<Record<SkillId, number>> = talentBonus(c).startSkill ? { [pickFrom(createRng(seed, 'v07-start-skill'), SKILL_IDS)]: 1 } : {};
   const raid: RaidState = {
@@ -258,9 +262,9 @@ function fight(c: CompanyState, r: RaidState, context: BattleContext): RaidState
   const talentMods = { ...(t.skillDamageMult !== 1 ? { skillPower: t.skillDamageMult } : {}), ...(t.evolveAt !== SKILL_MAX_LEVEL ? { evolveAt: t.evolveAt } : {}) };
   const ambush = context.kind === 'room' ? { ambush: true } : {}; // v0.8 WP-01: the crew acts first in round 1 of a room fight
   // v0.10 battle controls: the post's stance, this raid's incidents, and a Red Tape complaint served at the intro.
-  const stance = stanceAt(d, post);
-  const controls = { ...(stance !== 'balanced' ? { stance } : {}), ...(r.incidents ? { incidents: true } : {}), ...(r.tapeStun ? { stunAtStart: [r.tapeStun] } : {}) };
-  const battle = simulateBattle({ crew, enemies, seed: `${r.seed}:b:${r.turn}:${r.gatesDone}`, mods: { ...mods(r), ...talentMods, ...divisionBattleMods(r), ...ambush, ...controls }, director: directorConfig(c, d, !!lord) }); // v0.7b divisions: heat
+  const stance = r.autoStance ?? stanceAt(d, post); // v0.10 R-039: Auto-continue's recommended stance, this fight only
+  const controls = { ...(stance !== 'balanced' ? { stance } : {}), ...(r.incidents ? { incidents: true } : {}), ...(r.tapeStun ? { stunAtStart: [r.tapeStun] } : {}), fatigueFloorPct: fatigueFloorPctAt(r.dungeon) }; // v0.10 R-006
+  const battle = simulateBattle({ crew, enemies, seed: `${r.seed}:b:${r.turn}:${r.gatesDone}`, mods: { ...mods(r), ...talentMods, ...divisionBattleMods(r), ...ambush, ...controls }, director: directorConfig(c, d, !!lord, r.heroes.map(h => h.classId)) }); // v0.7b divisions: heat
   return { ...r, stage: 'battle', battle, context };
 }
 
@@ -285,7 +289,7 @@ export function resolveRaidBattle(c: CompanyState): CompanyState {
   const warm = r.context?.kind === 'room' ? roomPostHealPct(dungeonOf(c, r.dungeon), r.context.tile) : 0;
   if (warm > 0) for (const unit of result!.units.filter(u => u.side === 'crew')) if ((monsterHp[unit.id] ?? 0) > 0) monsterHp[unit.id] = Math.min(unit.maxHp, Math.round(monsterHp[unit.id]! + unit.maxHp * warm / 100));
   const fought = [...new Set([...r.fought, ...crewIds])];
-  const { stanceLocked: _locked, tapeStun: _stun, ...settled } = r; // v0.10: the next battle starts unlocked
+  const { stanceLocked: _locked, tapeStun: _stun, autoStance: _auto, ...settled } = r; // v0.10: the next battle starts unlocked
   let next: RaidState = { ...settled, heroes, monsterHp, fought, winded: windedAfter(r), dropped: [...(r.dropped ?? []), ...fallen.flatMap(h => h.gear)], battle: null, revivesLeft: Math.max(0, r.revivesLeft - result!.revivesUsed), stage: 'roll' };
   const kills = result!.kills;
   let company: CompanyState = fileDowned({ ...c, counters: { ...c.counters, kills: c.counters.kills + kills } }, fallen, r.replay); // v0.8 X-11
@@ -383,20 +387,22 @@ function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapG
     case 'trap': {
       const trap = tile.trap ?? 'spikes';
       // v0.7: Forgemaster's aura, Strategy Board trap talents, Trapcraft and trap careers.
-      const pct = trapDamagePct(trap, tile.level) * talentBonus(c).trapDamageMult * (hasAura(c, d, 'trap_damage') ? 1 + DIRECTOR_AURA.trapPct / 100 : 1) * (1 + trapBonusPct(c, d) / 100)
+      const aura = seatedAuraPower(c, d, r0.heroes.map(h => h.classId)); // v0.10 R-081
+      const pct = trapDamagePct(trap, tile.level) * talentBonus(c).trapDamageMult * (hasAura(c, d, 'trap_damage') ? 1 + DIRECTOR_AURA.trapPct * aura / 100 : 1) * (1 + trapBonusPct(c, d) / 100)
         * trapMultAt(d, r0.pos); // v0.8 franchise: Forge-heated and Chain Reaction
       const status = TRAP_BASE[trap].status;
-      const freezeChance = 50 + 3 * tile.level + (hasAura(c, d, 'freeze_chance') ? DIRECTOR_AURA.freezePct : 0);
+      const freezeChance = 50 + 3 * tile.level + (hasAura(c, d, 'freeze_chance') ? DIRECTOR_AURA.freezePct * aura : 0);
       r = { ...r, heroes: r.heroes.map(h => {
         if (h.hp <= 0) return h;
-        const hp = Math.max(0, h.hp - Math.max(1, Math.round(h.maxHp * pct / 100)));
+        const hp = boardHit(h.hp, h.maxHp, Math.max(1, Math.round(h.maxHp * pct / 100)), r0.dungeon); // v0.10 R-006: board fatigue
         const gets = status && (status !== 'freeze' || rng.nextFloat() * 100 < freezeChance);
         return { ...h, hp, pending: gets && !h.pending.includes(status!) ? [...h.pending, status!] : h.pending };
       }), netted: trap === 'net' ? true : r.netted };
       const fallen = r0.heroes.filter((h, i) => h.hp > 0 && r.heroes[i]!.hp <= 0);
       if (fallen.length) r = { ...r, heroes: r.heroes.map(h => (fallen.some(f => f.id === h.id) ? { ...h, gear: [] } : h)), dropped: [...(r.dropped ?? []), ...fallen.flatMap(h => h.gear)] };
-      const chain = chainedTraps(d, r0.pos).length; // v0.8 franchise
-      const text = `${trapText(trap).name} (lv ${tile.level})! ${trapText(trap).description}${chain ? ` Chain reaction: ${chain} more trap${chain > 1 ? 's' : ''} fire${chain > 1 ? '' : 's'}.` : ''}`;
+      const chain = Math.min(1, chainedTraps(d, r0.pos).length); // v0.8 franchise; v0.10 R-025: one neighbour fires
+      const floored = r.heroes.some((h, i) => h.hp > 0 && h.hp === fatigueFloorHp(h.maxHp, r0.dungeon) && r0.heroes[i]!.hp > h.hp); // v0.10 R-006
+      const text = `${trapText(trap).name} (lv ${tile.level})! ${trapText(trap).description}${chain ? ' Chain reaction: the trap next door fires too.' : ''}${floored ? fatigueLine(r0.dungeon) : ''}`;
       let company = fileDowned(heroesAlive(r0).length ? bump(c, 'trapHits') : c, fallen, r0.replay); // v0.8 X-11
       if (heroesAlive(r0).length) [company, r] = bank(company, r, BONES.trapHit + BONES.heroDowned * fallen.length);
       // v0.8 events: measured trap result for the event card.
@@ -430,7 +436,9 @@ function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapG
       return { ...c, raid: pushLog({ ...r, stage: 'build', build: options }, entry('Build site! Pick an upgrade for your dungeon.')) };
     }
     case 'card_shrine':
-      return { ...c, raid: pushLog({ ...r, stage: 'pick', offer: drawOffer(r, talentBonus(c).shrineCards + shrineExtraCards(d, r.pos)) }, entry('Card shrine! Your monsters learn a new trick.')) }; // v0.8 franchise: Research Library
+      // v0.10 R-064 (DANA-11): fewer, stronger picks. Each card shrine deals once per raid, always with a skill on offer.
+      if (CARD_SHRINE.oncePerRaid && r.dealt?.includes(r.pos)) return { ...c, raid: pushLog(r, entry(SHRINE_DEALT)) };
+      return { ...c, raid: pushLog({ ...r, stage: 'pick', dealt: [...(r.dealt ?? []), r.pos], offer: withSkill(r, drawOffer(r, talentBonus(c).shrineCards + shrineExtraCards(d, r.pos))) }, entry('Card shrine! Your monsters learn a new trick.')) }; // v0.8 franchise: Research Library
     case 'memo': {
       const memo = pickFrom(rng, CONTENT05.memos);
       return { ...c, raid: pushLog({ ...r, stage: 'memo', memo: memo.id }, entry(`Memo: ${memo.title}`)) };
@@ -441,6 +449,8 @@ function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapG
       return { ...c, raid: pushLog(r, entry('An empty corridor. The party walks on, nervously.')) };
   }
 }
+/** v0.10 R-006: the log line when the board can't hurt a hero any further (they "limp in"). */
+export const fatigueLine = (n: number) => ` Board fatigue: the board can’t take a hero below ${fatigueFloorPctAt(n)}% HP here. Your crew has to finish them.`;
 /** v0.8 WP-01: the log line for a burnt-out campfire. */
 export const CAMPFIRE_ASHES = 'Cold ashes. Nothing happens.';
 /** v0.8 WP-01: true when this raid has already burnt out the campfire on `tile`. */
@@ -472,6 +482,16 @@ export function drawOffer(r: RaidState, size = 3): string[] {
   }
   return picks;
 }
+/** v0.10 R-064 (DANA-11): card shrines deal once per raid each; stat cards count ×3 there (was ×2); a skill is always on offer. */
+export const CARD_SHRINE = { oncePerRaid: true, guaranteeSkill: true, statMult: 3 };
+export const SHRINE_DEALT = 'The card shrine has already dealt this raid. Nothing new to learn here.';
+/** v0.10 R-064: a card-shrine offer with no skill gets one in its last place (its own rng stream, so other draws stay). */
+function withSkill(r: RaidState, offer: string[]): string[] {
+  if (!CARD_SHRINE.guaranteeSkill || offer.some(isSkillOffer) || !offer.length) return offer;
+  const open = SKILL_IDS.filter(id => (r.skills[id] ?? 0) < SKILL_MAX_LEVEL);
+  if (!open.length) return offer;
+  return [...offer.slice(0, -1), SKILL_PREFIX + pickFrom(createRng(r.seed, `v10-shrine-skill:${r.turn}`), open)];
+}
 export const isSkillOffer = (id: string) => id.startsWith(SKILL_PREFIX);
 export const offerSkill = (id: string) => id.slice(SKILL_PREFIX.length) as SkillId;
 export function pickOffer(c: CompanyState, id: string): CompanyState {
@@ -490,7 +510,7 @@ export function pickOffer(c: CompanyState, id: string): CompanyState {
 /** Up to `max` build options (v0.7: 4 with Operations node 5). */
 export function buildOptions(d: DungeonState, r: RaidState, max = 3): BuildOption[] {
   const rng = createRng(r.seed, `v05-build:${r.turn}`);
-  const corridors = d.tiles.map((t, i) => (t.kind === 'corridor' ? i : -1)).filter(i => i >= 0);
+  const corridors = d.tiles.map((t, i) => (t.kind === 'corridor' && !trapBreaksFireCode(d, i) ? i : -1)).filter(i => i >= 0); // v0.10 R-025 fire code
   const rooms = d.tiles.map((t, i) => (t.kind === 'minion_room' ? i : -1)).filter(i => i >= 0);
   const traps = d.tiles.map((t, i) => (t.kind === 'trap' ? i : -1)).filter(i => i >= 0);
   const options: BuildOption[] = [];
@@ -534,7 +554,7 @@ export function chooseMemo(c: CompanyState, choice: number): CompanyState {
     case 'gold_gain': { const g = Math.round(r.pot * value / 100 * (1 + dungeonCareerPct(c, dungeonOf(c, r.dungeon), 'memo_pct') / 100)); /* v0.8 X-06: capped */ company = { ...company, gold: company.gold + g }; next = { ...next, paid: next.paid + g }; break; }
     case 'gold_loss': company = { ...company, gold: Math.max(0, company.gold - Math.round(r.pot * value / 100)) }; break;
     case 'party_heal': next = { ...next, heroes: healHeroes(next.heroes, value, false) }; break;
-    case 'party_damage': next = { ...next, heroes: next.heroes.map(h => (h.hp > 0 ? { ...h, hp: Math.max(1, h.hp - Math.round(h.maxHp * value / 100)) } : h)) }; break;
+    case 'party_damage': next = { ...next, heroes: next.heroes.map(h => (h.hp > 0 ? { ...h, hp: Math.max(1, boardHit(h.hp, h.maxHp, Math.round(h.maxHp * value / 100), r.dungeon)) } : h)) }; break; // v0.10 R-006 (memos never down a hero)
     case 'party_buff': next = { ...next, buffs: { ...next.buffs, attack: next.buffs.attack + value } }; break;
     case 'monster_heal': {
       const hp: Record<string, number> = {};
@@ -579,25 +599,44 @@ export function memoChoices(r: RaidState, memo: MemoText): MemoText['choices'] {
 }
 
 // ---------- the end ----------
-export function goldFind(c: CompanyState, d: DungeonState): number {
+/**
+ * v0.10 R-010 (MARCUS-02, Decision 3): gold find no longer sums every posted monster's gear. It counts the company bonus
+ * (luck and soul tuning) plus the best `GOLD_FIND.bestPosted` posted monsters, folds in Finance, then a soft cap: full
+ * value up to `knee`, and above it the rest approaches `cap` (+300%) without reaching it.
+ */
+export const GOLD_FIND = { bestPosted: 2, knee: 150, cap: 300 };
+/** The soft cap on a raw gold-find percent (identity up to the knee; never above `GOLD_FIND.cap`). */
+export const softCapGoldFind = (raw: number): number => {
+  const { knee, cap } = GOLD_FIND;
+  if (!Number.isFinite(raw) || raw <= knee) return Number.isFinite(raw) ? raw : cap;
+  return knee + (cap - knee) * (1 - Math.exp(-(raw - knee) / (cap - knee)));
+};
+/** v0.10 R-010: the parts of a dungeon's gold find, before and after the cap (the gold-find line in the UI reads this). */
+export function goldFindParts(c: CompanyState, d: DungeonState): { company: number; posted: number; raw: number; total: number; capped: boolean } {
   const staff = new Set([...Object.values(d.rooms).flat(), ...d.bosses.mini, ...d.bosses.mid, ...d.bosses.final]);
-  const base = companyBonus(c).goldfind + c.monsters.filter(m => staff.has(m.uid)).reduce((t, m) => t + monsterStats(c, m).goldfind, 0);
+  const company = companyBonus(c).goldfind;
+  const posted = c.monsters.filter(m => staff.has(m.uid)).map(m => monsterStats(c, m).goldfind).sort((a, b) => b - a).slice(0, GOLD_FIND.bestPosted).reduce((t, v) => t + Math.max(0, v), 0);
   // v0.7 Strategy Board (Finance): raid gold ×(1 + 5% per node), folded into the gold-find percent.
-  const mult = talentBonus(c).goldMult;
-  return mult === 1 ? base : ((1 + base / 100) * mult - 1) * 100;
+  const mult = talentBonus(c).goldMult, base = company + posted;
+  const raw = mult === 1 ? base : ((1 + base / 100) * mult - 1) * 100;
+  const total = softCapGoldFind(raw);
+  return { company, posted, raw, total, capped: total < raw - 0.5 };
 }
+export const goldFind = (c: CompanyState, d: DungeonState): number => goldFindParts(c, d).total;
 const itemWorth = (rarity: string, level: number) => ({ common: 1, uncommon: 1.5, rare: 2.2, epic: 3.2, legendary: 4.6, mythic: 6.6, absurd: 9.5 } as Record<string, number>)[rarity]! * (1 + 0.05 * (level - 1));
 
 /**
  * What a party that gets out takes with it: 15% of banked gold (capped at the pot, Finance talents apply) and the best
- * unlocked, unworn item (none on dungeons 1–2 or with the no-theft talent; items looted this raid are never taken).
+ * unworn item, locked or not (v0.10 R-054; none on dungeons 1–2 or with the no-theft talent; items looted this raid are never taken).
  */
 function escapeTheft(c: CompanyState, r: RaidState, fresh: ReadonlySet<string> = new Set()): { gold: number; item: ItemInstance | null } {
   const t = talentBonus(c);
   const gold = Math.floor(Math.min(Math.floor(c.gold * RAID.theftPct / 100), r.pot * RAID.theftCapPots) * t.theftMult * theftMultOf(dungeonOf(c, r.dungeon))); // v0.8 franchise: Security Detail
   const worn = new Set(c.monsters.flatMap(m => Object.values(m.gear)));
   const probation = !r.division && r.dungeon <= RAID.probationDungeons; // v0.8 WP-15: no item theft on dungeons 1–2 (gold theft stays)
-  const item = t.noItemTheft || probation ? undefined : c.inventory.filter(i => !i.locked && !worn.has(i.uid) && !fresh.has(i.uid) && c.audit?.item !== i.uid).sort((a, b) => itemWorth(b.rarity, b.level) - itemWorth(a.rarity, a.level))[0];
+  // v0.10 R-054 (Decision 13a, VERA-06): a lock protects from sale, salvage and merge, not from theft. Never a worn item,
+  // never loot from this raid, never the item under audit.
+  const item = t.noItemTheft || probation ? undefined : c.inventory.filter(i => !worn.has(i.uid) && !fresh.has(i.uid) && c.audit?.item !== i.uid).sort((a, b) => itemWorth(b.rarity, b.level) - itemWorth(a.rarity, a.level))[0];
   return { gold, item: item ?? null };
 }
 /** v0.9: a Leave steals once the party has set foot in the dungeon (one roll); before that they carry nothing. */
@@ -720,9 +759,10 @@ export const abandonRaid = (c: CompanyState): CompanyState => { if (c.raid?.stag
 export const dismissOutcome = (c: CompanyState): CompanyState => ({ ...c, lastOutcome: null });
 
 // v0.8 WP-08: stat cards count double at the card shrine (+10% becomes +20%), so they are a real pick next to skills.
-export const STAT_CARD_MULT = 2;
+// v0.10 R-064: triple (+10% becomes +30%), since each card shrine now deals once per raid.
+export const STAT_CARD_MULT = CARD_SHRINE.statMult; // v0.10 R-064: ×3 (was ×2), with fewer shrine deals a raid
 /** The effect a shrine card really has in a raid. */
-export const shrineEffect = (effect: CardEffect): CardEffect => (effect.type === 'stat_pct' ? { ...effect, value: effect.value * STAT_CARD_MULT } : effect);
+export const shrineEffect = (effect: CardEffect): CardEffect => (effect.type === 'stat_pct' ? { ...effect, value: effect.value * CARD_SHRINE.statMult } : effect);
 // v0.8 WP-08: the threat read (threat.ts) replays a gate's fight through the real battle path, on a scratch seed.
 /** The boss battle at `gate` if the party arrived now, simulated on `seed` instead of the raid's own (null: unstaffed). */
 export function previewGateBattle(c: CompanyState, gate: BossGate, seed: string): BattleResult | null {
@@ -745,7 +785,7 @@ export function battleStanceOptions(c: CompanyState): StanceId[] {
 export const battleStance = (c: CompanyState): StanceId => c.raid?.battle?.stance ?? 'balanced';
 /** Re-simulate the waiting battle exactly as it was set up (same seed, turn and gate), with the current post settings. */
 function refight(c: CompanyState): CompanyState {
-  const r = c.raid!;
+  const { autoStance: _auto, ...r } = c.raid!; // v0.10 R-039: a stance chosen by hand replaces Auto-continue's
   const fought = fight(c, { ...r, stage: 'roll', battle: null }, r.context!) ?? fail('Nobody is left to fight.');
   return { ...c, raid: { ...fought!, log: r.log } };
 }
@@ -760,6 +800,49 @@ export function lockBattleStance(c: CompanyState): CompanyState {
   const r = c.raid;
   if (!r || r.stage !== 'battle' || r.stanceLocked) return c;
   return { ...c, raid: { ...r, stanceLocked: true } };
+}
+// v0.10 R-039 (MARCUS-12, Decision 14): the recommended stance for this matchup.
+/** Scratch seeds the recommendation re-simulates on (never the battle's own seed, so it can't peek at this fight). */
+export const STANCE_ADVICE = { seeds: 3, marginPct: 2 } as const;
+/**
+ * The recommended stance for the battle waiting at the intro: every stance this post offers is re-simulated against
+ * the same party, crew and cards on `STANCE_ADVICE.seeds` scratch seeds, and scored by fights won plus the share of the
+ * party's HP the crew removes. Balanced unless another stance beats it by `marginPct` points. null = no picker (stances
+ * closed, the fight already playing).
+ */
+export function recommendedStance(c: CompanyState): StanceId | null {
+  const r = c.raid;
+  const post = r ? battlePost(r) : null;
+  if (!r || !post || r.stage !== 'battle' || !r.battle || !stancesOpen(c)) return null;
+  const options = stanceOptions(post);
+  const before = r.heroes.reduce((t, h) => t + Math.max(0, h.hp), 0);
+  const total = Math.max(1, r.heroes.reduce((t, h) => t + h.maxHp, 0));
+  const score = (stance: StanceId) => {
+    let sum = 0;
+    for (let k = 0; k < STANCE_ADVICE.seeds; k++) {
+      const b = fight(c, { ...r, autoStance: stance, seed: `${r.seed}:advice:${k}` }, r.context!)?.battle;
+      if (!b) continue;
+      const after = r.heroes.reduce((t, h) => t + Math.max(0, b.finalHp[h.id] ?? h.hp), 0);
+      sum += (b.winner === 'crew' ? 100 : 0) + (100 * (before - after)) / total;
+    }
+    return sum / STANCE_ADVICE.seeds;
+  };
+  const base = score('balanced');
+  let best: StanceId = 'balanced', bestScore = base;
+  for (const id of options) { if (id === 'balanced') continue; const v = score(id); if (v > bestScore) { best = id; bestScore = v; } }
+  return bestScore - base >= STANCE_ADVICE.marginPct ? best : 'balanced';
+}
+/**
+ * v0.10 R-039: Auto-continue fights in the recommended stance for each post (this battle only; the post keeps the
+ * player's own stance for manual play). A no-op when stances are closed, the fight is already playing, or it matches.
+ */
+export function applyRecommendedStance(c: CompanyState): CompanyState {
+  if (!introOpen(c)) return c;
+  const rec = recommendedStance(c);
+  if (!rec || rec === battleStance(c)) return c;
+  const r = c.raid!;
+  const fought = fight(c, { ...r, stage: 'roll', battle: null, autoStance: rec }, r.context!) ?? fail('Nobody is left to fight.');
+  return { ...c, raid: { ...fought!, log: r.log, autoStance: rec } };
 }
 /** The hero a Red Tape complaint would stun now (the strongest standing hero), or null when it is not on offer. */
 export function redTapeStunTarget(c: CompanyState): string | null {

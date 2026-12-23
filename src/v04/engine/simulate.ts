@@ -18,7 +18,9 @@ import { CONTRACT, EXIT_INTERVIEW, TIER_UNLOCK_RANK } from './data07';
 import { LEGENDARY_IDS, contractPool, hireContract, hireCostFor, lockedByRaid, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
 import { CAREER_UNLOCK_LEVEL, careerPaths, chooseCareer, type CareerEffectKind, type CareerPath } from './careers';
 import { autoRemodel } from './remodel'; // v0.9 WP-12
-import { isEarned } from './unlocks'; // v0.9 WP-12; v0.9.2 R-051 (the real schedule)
+import { isEarned, type FeatureId } from './unlocks'; // v0.9 WP-12; v0.9.2 R-051 (the real schedule)
+import { assignDirector, directorLevelCost, directorMaxLevel, findDirector, levelUpDirector, recommendDirector } from './directors'; // v0.10 R-078
+import { claimPageReward, claimablePages } from './album'; // v0.10 R-078
 
 /** Seconds of real play: a roll with its landing, a battle at 2×, and a pick or choice. */
 export const SECONDS = { roll: 5, battle: 22, choice: 6 };
@@ -70,7 +72,17 @@ export interface SimOptions {
    * Synergy Suite swaps). true = once Remodel is unlocked (after Dungeon 4); 'always' = from the first raid (probe).
    */
   remodel?: boolean | 'always';
+  /**
+   * v0.10 R-078 (MARCUS-17): play the rollout (docs/35) the way the UI does. A department is used only once `isEarned`
+   * opens it: the Strategy Board, careers, Hiring Contracts, the Forge, the Treasury; Case Files pages are claimed once
+   * Case Files opens. Off (the default) keeps the v0.5 policy player, which uses everything from minute one.
+   */
+  rollout?: boolean;
+  /** v0.10 R-078: seat the recommended Director in the dungeon being raided (once the Board opens) and level it with souls. */
+  directors?: boolean;
 }
+/** v0.10 R-078: the realistic player the balance pass is measured on (docs/44): the rollout respected, Directors seated. */
+export const REAL_PLAYER: Readonly<SimOptions> = { rollout: true, directors: true };
 /** Context handed to `SimPolicy` hooks: the dungeon about to be raided, seconds of play so far and the gold book. */
 export interface PolicyContext { n: number; seconds: number; book: Book }
 /**
@@ -102,7 +114,7 @@ export function smartFork(c: CompanyState): number {
   for (const option of r.fork!.options) {
     const pos = attempt(() => choosePath(c, option))?.raid?.pos ?? r.pos;
     const tile = d.tiles[pos];
-    const spent = (tile?.kind === 'campfire' && r.burnt?.includes(pos)) || (tile?.kind === 'minion_room' && !(d.rooms[String(pos)] ?? []).some(uid => (r.monsterHp[uid] ?? 1) > 0));
+    const spent = (tile?.kind === 'campfire' && r.burnt?.includes(pos)) || (tile?.kind === 'card_shrine' && r.dealt?.includes(pos)) /* v0.10 R-064 */ || (tile?.kind === 'minion_room' && !(d.rooms[String(pos)] ?? []).some(uid => (r.monsterHp[uid] ?? 1) > 0));
     const score = spent ? 0 : LANDING_SCORE[tile?.kind ?? ''] ?? 0;
     if (score > bestScore) { bestScore = score; best = option; }
   }
@@ -180,6 +192,7 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
   const track = (kind: GoldOut, next: CompanyState): CompanyState => { book(kind, c.gold - next.gold); return next; };
   const policy = opts.policy;
   const ctx: PolicyContext = { n, seconds: now / 1000, book };
+  const open = (id: FeatureId) => !opts.rollout || isEarned(c, id); // v0.10 R-078
   for (const d of c.dungeons) if (d.cleared && !d.manager && c.gold >= managerCost(d.n) * 1.5) c = track('supervisors', hireManager(c, d.n, now));
   // Supervisor levels that pay for themselves within ~2 hours of that dungeon's income.
   for (const x of c.dungeons) for (let guard = 0; guard < 100; guard++) {
@@ -214,7 +227,7 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
     const core = [...CORES].filter(k => c.attributes[k] < rankCap(c.rank)).sort((a, b) => c.attributes[a] - c.attributes[b])[0];
     const coreCost = core ? attributeCost(c.attributes[core] + 1, c.rank) : Infinity;
     let gearPick: { uid: string; cost: number } | null = null;
-    const inv = c.rank >= UNLOCKS.blacksmith ? new Map(c.inventory.map(i => [i.uid, i])) : null;
+    const inv = c.rank >= UNLOCKS.blacksmith && open('forge') ? new Map(c.inventory.map(i => [i.uid, i])) : null;
     if (inv) for (const m of c.monsters) for (const slot of SLOTS) {
       const item = m.gear[slot] && inv.get(m.gear[slot]!);
       if (item && item.level < 100) {
@@ -238,19 +251,24 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
     const soulPrice = sub && c.rank >= UNLOCKS.soulTuning ? soulCost(c.soulLevels[sub] + 1) : Infinity;
     // v0.7: a Strategy Board node when it costs no more than three soul-tuning levels would.
     const branch = TALENT_ORDER.filter(b => c.talents[b] < NODES_PER_BRANCH).sort((a, b) => c.talents[a] - c.talents[b])[0];
-    if (opts.talents && branch && c.souls >= nextTalentCost(c) && nextTalentCost(c) <= 3 * soulPrice) { c = buyTalent(c, branch); continue; }
+    // v0.10 R-078: the seated Director's next level, on the same "no dearer than three tuning levels" rule.
+    const seat = opts.directors ? findDirector(c, d().director ?? '') : undefined;
+    if (seat && seat.level < directorMaxLevel(c.rank) && c.souls >= directorLevelCost(seat.level) && directorLevelCost(seat.level) <= 3 * soulPrice && directorLevelCost(seat.level) <= (branch ? nextTalentCost(c) : Infinity)) { c = levelDirector(c, seat.id); continue; }
+    if (opts.talents && open('strategy_board') && branch && c.souls >= nextTalentCost(c) && nextTalentCost(c) <= 3 * soulPrice) { c = buyTalent(c, branch); continue; }
     if (sub && c.souls >= soulPrice) { c = buySoulLevel(c, sub); continue; }
     break;
   }
   // v0.7 roster: from rank 6, a Hiring Contract whenever 150 gems are banked, until every legendary type is on staff.
-  if (c.rank >= TIER_UNLOCK_RANK.epic) for (let guard = 0; guard < 4 && contractPool().length > 0 && c.gems >= CONTRACT.gems && LEGENDARY_IDS.some(id => !c.monsters.some(m => m.type === id)); guard++) c = hireContract(c); // v0.8 WP-07: art-ready types only
+  if (c.rank >= TIER_UNLOCK_RANK.epic && open('contracts')) for (let guard = 0; guard < 4 && contractPool().length > 0 && c.gems >= CONTRACT.gems && LEGENDARY_IDS.some(id => !c.monsters.some(m => m.type === id)); guard++) c = hireContract(c); // v0.8 WP-07: art-ready types only
   // v0.7 careers: everyone at Associate without a path picks the one that helps fights most; then merge duplicates.
-  c = pickCareers(c);
+  if (open('careers')) c = pickCareers(c);
   // Merger fees are their own sink (they were booked as 'hire' before the recruiting study).
   c = track('merge', policy?.merge ? policy.merge(c, ctx) : mergeDuplicates(c));
   // Treasury: a Rare Chest whenever 40+ gems are banked.
-  for (let guard = 0; guard < 50 && c.gems >= chestPrice(c, 'rare'); guard++) { const g = c.gold; c = openChest(c, 'rare').company; book('sales', c.gold - g); }
-  if (c.rank >= UNLOCKS.blacksmith) {
+  // v0.10 R-078: Case Files pages are claimed once Case Files opens (30 gems and a Rare Chest a page).
+  if (opts.rollout && isEarned(c, 'case_files')) for (const page of claimablePages(c)) { const g = c.gold; c = claimPageReward(c, page); book('sales', c.gold - g); }
+  for (let guard = 0; guard < 50 && open('treasury') && c.gems >= chestPrice(c, 'rare'); guard++) { const g = c.gold; c = openChest(c, 'rare').company; book('sales', c.gold - g); }
+  if (c.rank >= UNLOCKS.blacksmith && open('forge')) {
     c = autoMerge(c).company;
     // Salvage spare commons for bones once the stockroom passes 60 items.
     const worn = new Set(c.monsters.flatMap(m => Object.values(m.gear)));
@@ -267,10 +285,18 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
     if (bestItem) { used.add(bestItem.uid); if (c.monsters.find(x => x.uid === uid)!.gear[slot] !== bestItem.uid) c = equip(c, uid, bestItem.uid); }
   }
   c = arrange(c, n, crew);
-  if (opts.temps) { const bosses = opts.temps === 'bosses'; const tapped = attempt(() => hireTemps(c, n, bosses)); if (tapped) c = tapped; }
+  // v0.10 R-078: the recommended Director takes dungeon n's chair (it leaves any other chair).
+  if (opts.directors && isEarned(c, 'directors') && (c.directors ?? []).length) {
+    const party = attempt(() => startRaid(c, n).raid!.heroes.map(h => h.classId)) ?? []; // the next party, as the threat read sees it
+    const pick = recommendDirector(c, n, party);
+    if (pick && dungeonOf(c, n).director !== pick) c = assignDirector(c, n, pick);
+  }
+  if (opts.temps && open('temp_agency')) { const bosses = opts.temps === 'bosses'; const tapped = attempt(() => hireTemps(c, n, bosses)); if (tapped) c = tapped; }
   return c;
 }
 
+/** v0.10 R-078: one Director level for souls (the engine's own rule, via `levelUpDirector`). */
+const levelDirector = (c: CompanyState, id: string): CompanyState => attempt(() => levelUpDirector(c, id)) ?? c;
 // ---------- v0.7 roster & careers policy ----------
 /** Index of the best affordable tavern candidate (highest tier, then cheapest), or null. `price` overrides `hireCostFor`. */
 export function bestCandidate(c: CompanyState, price?: (c: CompanyState, index: number) => number): number | null {
