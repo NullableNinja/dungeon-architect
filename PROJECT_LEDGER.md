@@ -2576,3 +2576,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.10.1 release, branch v1-bal.
 - v0.10.1 = v0.10.0 + the balance pass (doc 44). The lead confirms doc 44 §3.2's hero-curve change past D4 under Tommy's delegation (recorded in docs/43's decisions log). Misses left for later per doc 44 §3.4: crew ×2 at D8, D5 trap-swap overshoot, stance spread, one 141-minute gap.
 - Evidence: 1,516 tests passed (53 skipped) and phone smoke 42/42 on v1-bal before this commit. [Work log](worklogs/claude/20261224-claude-v0101-001.md).
+
+<!-- change: 20261224-claude-v0101-live-001 -->
+### 20261224-claude-v0101-live-001 — v0.10.1 verified live
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.1 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 7ba350e (bundle index-BnAWvrny.js) after 220 s (v0.10.0's deploy had sat queued; v0.10.1 superseded it). sw.js and manifest.webmanifest return 200. Live phone smoke 42/42, including offline.
