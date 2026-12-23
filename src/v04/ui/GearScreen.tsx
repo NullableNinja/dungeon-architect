@@ -17,6 +17,8 @@ import { auditLabel } from '../engine/audit';
 import { useBack } from './nav';
 import { STAT_SHORT } from './describe';
 import type { Act } from './act';
+import { showReward } from './reward/store'; // v0.8 WP-06
+import { chestMoment } from './reward/moments'; // v0.8 WP-06
 import './gear.css';
 
 /**
@@ -318,6 +320,13 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
     const fresh = company.inventory.filter(i => !p.before.has(i.uid));
     setReveal({ chest: p.chest, items: fresh.length ? fresh : company.inventory.slice(-count) });
   }, [company]);
+  // v0.8 WP-06: the chest plays in the shared reward reveal (cards flip one at a time, rarest last).
+  useEffect(() => {
+    if (!reveal) return;
+    showReward(chestMoment(CHESTS.find(c => c.id === reveal.chest)?.name ?? 'Chest', reveal.items, {
+      art: <ChestArt id={reveal.chest} opening />, actions: [{ label: 'Equip best', primary: true, run: () => equipBest() }], onClose: closeReveal,
+    }));
+  }, [reveal]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const equipBest = () => {
     let changes = 0;
@@ -373,6 +382,6 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
     <Drawer open={!!auditing || !!company.audit} onClose={() => setAuditing(null)} title="Internal audit" wide>
       {(auditing || company.audit) && <AuditView company={company} act={act} itemUid={company.audit?.item ?? auditing ?? undefined} onClose={() => setAuditing(null)} />}
     </Drawer>
-    {reveal && <ChestReveal chest={reveal.chest} items={reveal.items} onEquip={() => { equipBest(); closeReveal(); }} onClose={closeReveal} />}
+    {/* v0.8 WP-06: ChestReveal replaced by the shared RewardReveal (see the effect above). */}
   </div>;
 }
