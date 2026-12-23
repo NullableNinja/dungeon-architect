@@ -2099,3 +2099,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Next:
   - Tommy: R2 stockroom, the D5 speed-up.
   - Art for special rooms, permits, synergy thread, Remodel emblem.
+
+<!-- change: 20261223-claude-v090-001 -->
+### 20261223-claude-v090-001 — version 0.9.0
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: v0.9 release (Tommy: "Ship v0.9 now"), branch v09-int.
+- v0.9: infernal company scrapbook re-skin with the theme-library art (PR #36); Remodel / Franchise Builder (WP-12); Red Tape dice nudges (WP-02); the docs/38 decisions bundle; Auto-continue pauses after a manual Leave.
+- Evidence: v09-int 1,261 tests passed, phone smoke 40/40; pre-publish review found no Critical or Important issues (5 minor, queued for v0.9.1). [Work log](worklogs/claude/20261223-claude-v090-001.md).
