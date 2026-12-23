@@ -1529,3 +1529,19 @@ Each commit must include at least one new change marker. Include date/time with 
 - Preserved Claude's art wiring and art-drop revisions, the Careers delivery and its prior sync record. Resolved the sole ledger conflict without changing the Careers JSON.
 - Evidence: `npx vitest run tests/v07-careers.test.ts tests/content-gate.test.ts --maxWorkers=2` — `Test Files  2 passed (2)`, `Tests  98 passed (98)`. JSON structure — `PASS: 32 types x 3 paths, 9 grades`. [Work log](worklogs/codex/20261223-codex-text-careers-sync-002.md).
 - Next: Review Careers PR #27 against Claude's updated integration branch.
+<!-- change: 20261223-codex-text-daily-001 -->
+### 20261223-codex-text-daily-001 — content: Daily Shift Briefing
+- Date: 2026-12-23 UTC. Codex, Doc 33 T2, `codex/v08-text-daily`.
+- Added 72 subtitles across all nine objective kinds and 11 briefing lines in `src/v04/content/daily.json`.
+- Evidence: `npx --no-install vitest run tests/v07-daily.test.ts tests/content-gate.test.ts` passed 95 tests in two files. Python catalogue check passed with 72 objective lines. [Work log](worklogs/codex/20261223-codex-text-daily-001.md).
+- The existing loader accepts the text. Claude can verify display in the briefing layout.
+
+<!-- change: 20261223-codex-pr29-ledger-sync-001 -->
+### 20261223-codex-pr29-ledger-sync-001 — Reconcile PR #29 with Claude's current target
+- Date: 2026-12-23 UTC. Codex, Doc 33 T2. Synchronized with 708c221 and retained both ledger histories.
+- Evidence: 95 focused tests passed. Authored content matches the original package. [Work log](worklogs/codex/20261223-codex-pr29-ledger-sync-001.md).
+
+<!-- change: 20261223-codex-pr29-ledger-sync-002 -->
+### 20261223-codex-pr29-ledger-sync-002 — Reconcile PR #29 with Claude's runtime art drop
+- Date: 2026-12-23 UTC. Codex, Doc 33 T2. Synchronized with ec5033b and retained both ledger histories.
+- Evidence: 95 focused tests passed. The package files match the original delivery. [Work log](worklogs/codex/20261223-codex-pr29-ledger-sync-002.md).
