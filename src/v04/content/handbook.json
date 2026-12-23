@@ -133,9 +133,14 @@
       "body": "Pick a card to strengthen the crew during this raid. Repeating a skill increases its level; level 5 evolves it. All temporary training expires when the raid ends."
     },
     {
-      "id": "blacksmith",
+      "id": "forge",
       "title": "Forge Unlocked",
-      "body": "Rank 3 opens the Forge. Upgrade gear with bones and gold, merge three matching unlocked and unworn copies, reforge an affix, or salvage unwanted equipment."
+      "body": "Bones upgrade the gear your crew wears. Front line first: they take the hits. Find it on the Gear tab under Forge. Merging, reforging and salvage join at rank 3."
+    },
+    {
+      "id": "blacksmith",
+      "title": "The Full Blacksmith",
+      "body": "Rank 3 adds merging, reforging and salvage to the Forge. Merge three matching unlocked, unworn copies into a rarer one, reforge an affix, or salvage unwanted equipment."
     },
     {
       "id": "managers",
@@ -145,7 +150,7 @@
     {
       "id": "soul_tuning",
       "title": "Metaphysical Budget",
-      "body": "Rank 2 opens Fine-Tuning, the bottom row of the Strategy Board in Company. Spend souls on targeted stat boosts for your crew. Accounting has accepted the currency reluctantly."
+      "body": "Fine-Tuning is the bottom row of the Strategy Board in Company. Spend souls on targeted stat boosts for your crew. Accounting has accepted the currency reluctantly."
     },
     {
       "id": "treasury",

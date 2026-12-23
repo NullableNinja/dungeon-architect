@@ -25,7 +25,7 @@ export function objectiveText(o: DailyObjective): string {
     case 'win': return `Win ${o.target} ${plural(o.target, 'raid')}`;
     case 'upgrade': return `Upgrade or build ${o.target} rooms or traps`;
     case 'hire': return `Hire ${o.target} ${plural(o.target, 'monster')}`;
-    case 'merge': return `Merge ${o.target} ${plural(o.target, 'item')} at the Forge`;
+    case 'merge': return `Merge ${o.target} ${plural(o.target, 'time')}: gear at the Forge or crew Mergers`; // v0.9.2 R-055
     case 'chest': return 'Buy and open a chest in the Treasury';
     case 'collect': return 'Collect supervisor income';
     case 'traps': return `Herd parties through ${o.target} of your traps`;

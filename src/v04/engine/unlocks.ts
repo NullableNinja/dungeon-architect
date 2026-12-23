@@ -181,10 +181,15 @@ export function isEarned(c: CompanyState, id: FeatureId): boolean {
   const f = featureUnlock(id);
   return ruleMet(c, f.rule) || usedBefore(c, id) || has(c, announceMark(id));
 }
-/** Whether the player sees this department now (`showAllFeatures` opens everything). */
+/**
+ * Whether the player sees this department now (`showAllFeatures` opens everything). Presentation only: v0.9.2 R-051
+ * (VERA-03) made "Show all features" view-only, so every engine rule reads `isEarned` instead (Red Tape, temps, Remodel).
+ */
 export function isUnlocked(c: CompanyState, id: FeatureId): boolean {
   return showAllFeatures(c) || isEarned(c, id);
 }
+/** v0.9.2 R-051: shown only because of "Show all features" (visible, but locked until the real schedule opens it). */
+export const previewOnly = (c: CompanyState, id: FeatureId): boolean => showAllFeatures(c) && !isEarned(c, id);
 
 /** Departments open in `next` that were not in `prev`, in schedule order (always-open ones never count). */
 export function newlyUnlocked(prev: CompanyState, next: CompanyState): FeatureId[] {

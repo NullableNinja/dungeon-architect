@@ -16,7 +16,8 @@ import { announcementPending, isUnlocked, type FeatureId } from '../../engine/un
  * department opens, so nobody is told about a screen they cannot see yet; core-loop ones are always open.
  */
 export const EXPLAINER_FEATURE: Record<ExplainerId, FeatureId> = {
-  forks: 'raids', cards: 'raids', managers: 'supervisor', soul_tuning: 'raids', blacksmith: 'forge', treasury: 'treasury',
+  // v0.9.2 R-016 (JUN-03): Fine-Tuning's card waits for the Strategy Board department; `forge` comes with the Forge.
+  forks: 'raids', cards: 'raids', managers: 'supervisor', soul_tuning: 'strategy_board', blacksmith: 'forge', treasury: 'treasury', forge: 'forge',
   strategy_board: 'strategy_board', case_files: 'case_files', daily_briefing: 'daily_briefing', directors: 'directors',
   item_audits: 'item_audits', ranked_monsters: 'merging', careers: 'careers', buyout: 'buyout',
 };
@@ -133,6 +134,8 @@ export function explainerDue(c: CompanyState, id: ExplainerId, ctx: { chestAffor
     case 'forks': return !c.raid && !c.lastOutcome && c.counters.raids >= 2;
     case 'cards': return !c.raid && !c.lastOutcome && c.counters.raids >= 3;
     case 'blacksmith': return c.rank >= UNLOCKS.blacksmith;
+    // v0.9.2 R-016: the Forge opens at the Dungeon 1 clear, at rank 1. A save that read the rank 3 card knows it already.
+    case 'forge': return !hasSeen(c, 'blacksmith');
     case 'soul_tuning': return c.rank >= UNLOCKS.soulTuning;
     case 'managers': return c.dungeons.some(d => d.cleared);
     case 'treasury': return !!ctx.chestAffordable && !(c.chestsOpened > 0); // v0.8 WP-04: never right after buying one
@@ -162,7 +165,7 @@ export type HelpScreen = 'home' | 'crew' | 'gear' | 'hire' | 'company';
  */
 export const LEGACY_SCREEN_EXPLAINERS: Record<HelpScreen, readonly ExplainerId[]> = {
   // v0.8 WP-04: forks and cards moved to Home's calm queue (V07_SCREEN_EXPLAINERS.home).
-  home: ['managers'], crew: [], gear: ['blacksmith', 'treasury'], hire: [], company: ['soul_tuning'],
+  home: ['managers'], crew: [], gear: ['forge', 'blacksmith', 'treasury'], hire: [], company: ['soul_tuning'],
 };
 /** The v0.7 explainers each screen shows, in priority order. An id may sit on two screens; it still shows once. */
 export const V07_SCREEN_EXPLAINERS: Record<HelpScreen, readonly ExplainerId[]> = {

@@ -117,7 +117,9 @@ export function salvageItem(c: CompanyState, uid: string): CompanyState {
 /** Unworn, unlocked items at or below `maxRarity`, lowest first. */
 export function bulkCandidates(c: CompanyState, maxRarity: Rarity): ItemInstance[] {
   const top = RARITY_IDS.indexOf(maxRarity);
-  return c.inventory.filter(i => !i.locked && !wornBy(c, i.uid) && c.audit?.item !== i.uid && RARITY_IDS.indexOf(i.rarity) <= top)
+  // v0.9.2 R-005: one pass over the crew's gear instead of a crew scan per item (1,800 items × 550 monsters froze Gear).
+  const worn = new Set(c.monsters.flatMap(m => Object.values(m.gear)));
+  return c.inventory.filter(i => !i.locked && !worn.has(i.uid) && c.audit?.item !== i.uid && RARITY_IDS.indexOf(i.rarity) <= top)
     .sort((a, b) => RARITY_IDS.indexOf(a.rarity) - RARITY_IDS.indexOf(b.rarity) || a.level - b.level);
 }
 export function bulkSell(c: CompanyState, maxRarity: Rarity): { company: CompanyState; count: number; gold: number } {

@@ -175,7 +175,7 @@ describe('v0.8 recruiting: simulator and UI', () => {
     expect(html.match(/Hire free \(voucher\)/g)?.length).toBe(c.tavern.candidates.length);
     expect(html.match(/>Hire · /g)?.length).toBe(c.tavern.candidates.length); // the paid button stays
     const none = renderToStaticMarkup(createElement(TavernScreen, { company: mid(), act: () => {} }));
-    expect(none).toContain('Exit Interview vouchers: 0/3');
+    expect(none).not.toContain('Exit Interview vouchers'); // v0.9.2 R-036 (JUN-14): no "0/3" box before the first voucher
     expect(none).not.toContain('data-voucher-hire');
   });
 

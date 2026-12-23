@@ -1,5 +1,6 @@
 import { boardLayout, type BoardLayout } from './board';
-import { raidPot, trapDamagePct } from './data05';
+import { addTrapCost, raidPot, trapDamagePct } from './data05';
+import { talentBonus } from './talents';
 import { DIVISION_TILE_IDS, FRANCHISE_TILE_IDS, TILE_IDS, TRAP_IDS, type FranchiseTileId, type TileId, type TrapId } from './types';
 import { FRANCHISE_TILE_TEXT } from './franchiseText';
 import type { BoardTile, DungeonState } from './dungeon';
@@ -43,8 +44,12 @@ export const FRANCHISE = {
   feePotPct: 0,
   /** Minimum tiles of a kind (never more than the standard floor plan had): rooms to fight in, a cash office, the fire code. */
   minimum: { minion_room: 3, vault: 1, campfire: 2, shrine: 2, card_shrine: 1 } as Partial<Record<TileId, number>>,
-  /** Maximum tiles of a kind. */
-  maximum: { vault: 4, break_room: 2, records: 2, furnace: 2 } as Partial<Record<TileId, number>>,
+  /**
+   * Maximum tiles of a kind (never fewer than the standard floor plan had). v0.9.2 R-024 (VERA-01/-07, Decision 1):
+   * build sites and memos are capped too, because each is a free permanent level roll per raid. A floor plan saved
+   * over a cap before v0.9.2 keeps working and keeps its tiles, but cannot add more (`growsPastMaximum`).
+   */
+  maximum: { vault: 4, break_room: 2, records: 2, furnace: 2, build: 3, memo: 2 } as Partial<Record<TileId, number>>,
   /** The slots right after START may not hold a campfire or a shrine (the generator's gentle-opening rule). */
   lobbySlots: 2,
   /** Supervisor gold: +pct per active synergy, capped. */
@@ -281,11 +286,20 @@ export const COMPONENTS: readonly Component[] = [
 ];
 export const componentOf = (id: string): Component => COMPONENTS.find(x => x.id === id) ?? fail('Unknown dungeon component.');
 const componentFor = (kind: TileId, trap?: TrapId) => COMPONENTS.find(x => x.kind === kind && (kind !== 'trap' || x.trap === trap));
-/** What a component would cost now: permits from the allowance first, the rest in gold. */
-export function componentPrice(d: DungeonState, id: ComponentId, permitsAvailable = permitsLeft(d)): { permits: number; gold: number } {
-  const need = componentOf(id).permits;
+/**
+ * What a component would cost now: permits from the allowance first, the rest in gold. v0.9.2 R-040 (VERA-02, Decision
+ * 1): the gold part of a trap follows the Manage drawer's escalating price (`addTrapCost` ×1.25 per trap on the board,
+ * after the Strategy Board discount), never less than the flat permit price, so the tray no longer undercuts the
+ * drawer 13–19×. Permits stay the free design budget. Pass the company for its build discount.
+ */
+export function componentPrice(d: DungeonState, id: ComponentId, permitsAvailable = permitsLeft(d), c?: Pick<CompanyState, 'talents'>): { permits: number; gold: number } {
+  const component = componentOf(id);
+  const need = component.permits;
   const permits = Math.min(need, Math.max(0, permitsAvailable));
-  return { permits, gold: (need - permits) * goldPerPermit(d.n) };
+  const flat = (need - permits) * goldPerPermit(d.n);
+  if (component.kind !== 'trap' || permits >= need) return { permits, gold: flat };
+  const drawer = Math.round(addTrapCost(d.n, d.tiles.filter(t => t.kind === 'trap').length) * (c ? talentBonus(c).buildCostMult : 1));
+  return { permits, gold: Math.max(flat, Math.round(drawer * (need - permits) / need)) };
 }
 /** What removing the tile at `slot` gives back: all its permits, half the gold paid. Standard tiles give nothing back. */
 export function refundOf(tile: BoardTile | undefined): { permits: number; gold: number } {
@@ -347,6 +361,15 @@ export function validateLayout(d: Pick<DungeonState, 'tiles' | 'chords'> & { fra
   return out;
 }
 
+/** v0.9.2 R-024: the cap message when one more `kind` would go past its maximum on this plan, else null (for the tray). */
+export function capReached(d: Pick<DungeonState, 'tiles'> & { franchise?: FranchiseRecord }, kind: TileId): string | null {
+  const max = FRANCHISE.maximum[kind];
+  if (max === undefined) return null;
+  const standard = [...(d.franchise?.standard ?? layoutString(d.tiles))].map(ch => codeTile(ch)?.kind ?? 'corridor').filter(k => k === kind).length;
+  const allowed = Math.max(max, standard);
+  return d.tiles.filter(t => t.kind === kind).length >= allowed ? `At most ${plural(allowed, kindName(kind))} per dungeon.` : null;
+}
+
 // ---------- editing ----------
 const activeDungeon = (c: CompanyState, n: number): DungeonState => c.dungeons.find(d => d.n === n) ?? fail(`Dungeon ${n} is not open yet.`);
 /** Record the starting layout the first time a dungeon is edited. */
@@ -371,6 +394,14 @@ function relocate(d: DungeonState, tiles: BoardTile[], src: number[]): DungeonSt
   return { ...d, tiles, rooms, temps };
 }
 const problemKey = (p: LayoutProblem) => `${p.code}:${p.message}`;
+/**
+ * v0.9.2 R-024: a capped kind whose count grows while it is over its maximum. An older plan already over a cap has that
+ * problem before and after an edit, so the "no new problems" rule alone would let it keep adding; this refuses that.
+ */
+export function growsPastMaximum(before: Pick<DungeonState, 'tiles' | 'chords'> & { franchise?: FranchiseRecord }, after: Pick<DungeonState, 'tiles' | 'chords'> & { franchise?: FranchiseRecord }): LayoutProblem | null {
+  const was = countKinds(before.tiles), now = countKinds(after.tiles);
+  return validateLayout(after).find(p => p.code === 'maximum' && p.slots.length > 0 && (now.get(after.tiles[p.slots[0]!]!.kind) ?? 0) > (was.get(after.tiles[p.slots[0]!]!.kind) ?? 0)) ?? null;
+}
 /** Apply an edit to dungeon n: raid lock, record the start plan, refuse new problems, adjust gold. */
 function edit(c: CompanyState, n: number, change: (d: DungeonState) => { d: DungeonState; gold?: number }): CompanyState {
   if (c.raid && c.raid.dungeon === n) fail(LOCK);
@@ -379,6 +410,8 @@ function edit(c: CompanyState, n: number, change: (d: DungeonState) => { d: Dung
   const { d, gold = 0 } = change(before);
   const fresh = validateLayout(d).filter(p => !known.has(problemKey(p)));
   if (fresh.length) fail(fresh[0]!.message);
+  const grown = growsPastMaximum(before, d);
+  if (grown) fail(grown.message);
   if (c.gold + gold < 0) fail(`Not enough gold (${-gold} needed).`);
   return { ...c, gold: c.gold + gold, dungeons: c.dungeons.map(x => (x.n === n ? d : x)) };
 }
@@ -410,7 +443,7 @@ export function buyComponent(c: CompanyState, n: number, id: ComponentId, slot: 
   const component = componentOf(id);
   return edit(c, n, d => {
     if (slotOf(d, slot).kind !== 'corridor') fail('Components go on an empty corridor. Remove or move the tile there first.');
-    const price = componentPrice(d, id);
+    const price = componentPrice(d, id, permitsLeft(d), c);
     if (price.gold > c.gold) fail(`Not enough gold (${price.gold} needed; your permits are spent).`);
     const out = stockOut(d.franchise!, component.kind); // v0.9 Remodel: a stocked level comes back first
     const tile: BoardTile = { kind: component.kind, level: out.level, ...(component.trap ? { trap: component.trap } : {}), paid: price };

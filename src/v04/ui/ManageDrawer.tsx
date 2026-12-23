@@ -14,7 +14,7 @@ import type { Act } from './act';
 import { Drawer } from './paper';
 import { roomName } from '../engine/content07'; // v0.8 WP-10
 import { isUnlocked } from '../engine/unlocks'; // v0.8 rollout
-import { LockedChip } from './Unlocks';
+import { LockedChip, Preview } from './Unlocks';
 
 export type ManageTarget = { tile: number } | { gate: BossGate };
 const GATE_NAME: Record<BossGate, string> = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart' };
@@ -56,8 +56,8 @@ export function ManageDrawer({ company, act, n, target, onClose }: { company: Co
     </Drawer>; // v0.8 rollout
     return <Drawer open onClose={onClose} title="Empty corridor">
       <p className="v4-muted">Build a trap here. Every trap built raises the price of the next. Cost: <UiIcon name="gold" />{abbreviate(cost)}</p>
-      <div className="v5-options">{TRAP_IDS.map(trap => <button key={trap} type="button" className="v5-option" disabled={company.gold < cost} onClick={() => { act(c => addTrap(c, n, target.tile, trap), 'level'); onClose(); }}>
-        <TrapIcon trap={trap} /><span><b>{trapText(trap).name}</b><small>{trapText(trap).description}</small></span></button>)}</div>
+      <Preview company={company} id="traps"><div className="v5-options">{TRAP_IDS.map(trap => <button key={trap} type="button" className="v5-option" disabled={company.gold < cost} onClick={() => { act(c => addTrap(c, n, target.tile, trap), 'level'); onClose(); }}>
+        <TrapIcon trap={trap} /><span><b>{trapText(trap).name}</b><small>{trapText(trap).description}</small></span></button>)}</div></Preview>{/* v0.9.2 R-051 */}
     </Drawer>;
   }
   return <Drawer open onClose={onClose} title={tileText(tile.kind).name}><p>{tileText(tile.kind).description}</p></Drawer>;

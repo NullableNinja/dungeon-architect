@@ -2,7 +2,7 @@
 // "Opens after Dungeon N" chip. The schedule and every rule live in engine/unlocks.ts; this file only draws them.
 import type { ReactNode } from 'react';
 import type { CompanyState } from '../engine/company';
-import { featureUnlock, isUnlocked, mergeNudge, nextLocked, opensAtLabel, type FeatureId, type FeatureWhere } from '../engine/unlocks';
+import { featureUnlock, isUnlocked, mergeNudge, nextLocked, opensAtLabel, previewOnly, type FeatureId, type FeatureWhere } from '../engine/unlocks';
 import { Drawer, Sheet, Stamp } from './paper';
 import './unlocks.css';
 
@@ -16,9 +16,23 @@ export function LockedChip({ company, ids, className = '' }: { company: CompanyS
   </p>;
 }
 
-/** Show `children` once `id` is open; otherwise nothing (pair with one LockedChip per screen, not one per feature). */
+/**
+ * Show `children` once `id` is open; otherwise nothing (pair with one LockedChip per screen, not one per feature).
+ * v0.9.2 R-051 (VERA-03): a department open only through "Show all features" is a locked preview (see `Preview`).
+ */
 export function Gate({ company, id, children }: { company: CompanyState; id: FeatureId; children: ReactNode }) {
-  return isUnlocked(company, id) ? <>{children}</> : null;
+  return isUnlocked(company, id) ? <Preview company={company} id={id}>{children}</Preview> : null;
+}
+/**
+ * v0.9.2 R-051: "Show all features" is view-only. While `id` is visible only because of the toggle, `children` render
+ * inert (no taps, no focus) under a note saying when the department really opens; once earned they render as they are.
+ */
+export function Preview({ company, id, children }: { company: CompanyState; id: FeatureId; children: ReactNode }) {
+  if (!previewOnly(company, id)) return <>{children}</>;
+  return <div className="v92-preview" data-preview={id} inert aria-disabled="true">
+    <p className="v92-preview-note"><b>Preview</b> {featureUnlock(id).name} · {opensAtLabel(id)}</p>
+    {children}
+  </div>;
 }
 
 /**

@@ -9,7 +9,7 @@ import { startRaid } from '../src/v04/engine/raid';
 import { bestFork, forkLandings } from '../src/v04/engine/forkChoice';
 import { playRaid, simulatePacing } from '../src/v04/engine/simulate';
 import { idleMonsters } from '../src/v04/engine/staffing';
-import { FEATURE_UNLOCKS, featureUnlock, isUnlocked, newlyUnlocked, usedBefore } from '../src/v04/engine/unlocks';
+import { FEATURE_UNLOCKS, announceUnlocks, featureUnlock, isUnlocked, newlyUnlocked, usedBefore } from '../src/v04/engine/unlocks';
 import {
   FRANCHISE, exportLayout, importLayout, layoutString, permitAllowance, permitsSpent, repairFranchise, stockOf, synergiesOf, validateLayout,
 } from '../src/v04/engine/franchise';
@@ -37,9 +37,12 @@ function board(c: CompanyState, spec: Record<number, BoardTile>): CompanyState {
   const tiles = d.tiles.map((t, i) => (i === 0 ? t : all[i] ?? T('corridor')));
   const rooms: Record<string, string[]> = {};
   tiles.forEach((t, i) => { if (t.kind === 'minion_room') rooms[String(i)] = []; });
-  return { ...c, dungeons: c.dungeons.map((x, k) => (k === 0 ? { ...d, tiles, rooms, bosses: { mini: [], mid: [], final: [] }, franchise: undefined } : x)) };
+  // v0.9.2 R-051: Remodel edits need the department earned (the Dungeon 4 clear); these mechanics tests file its memo.
+  return announceUnlocks({ ...c, dungeons: c.dungeons.map((x, k) => (k === 0 ? { ...d, tiles, rooms, bosses: { mini: [], mid: [], final: [] }, franchise: undefined } : x)) }, ['remodel']);
 }
 const d1 = (c: CompanyState) => dungeonOf(c, 1);
+/** v0.9.2 R-051: file the Remodel memo, so a company before the Dungeon 4 clear may edit (mechanics tests only). */
+const open = (c: CompanyState) => announceUnlocks(c, ['remodel']);
 const uids = (c: CompanyState, k: number) => c.monsters.slice(0, k).map(m => m.uid);
 
 describe('unlock at the Dungeon 4 clear', () => {
@@ -115,7 +118,7 @@ describe('keep or refund, as designed', () => {
     expect(remodelPreview(fit, 1, [{ op: 'remove', slot: 12 }]).stocked).toEqual([4]);
   });
   it('reset to standard is a designed plan: bought components are sold, standard tiles return with their levels', () => {
-    const c0 = company();
+    const c0 = open(company());
     const d = d1(c0);
     const room = d.tiles.findIndex(t => t.kind === 'minion_room');
     const c = { ...c0, dungeons: [{ ...d, tiles: d.tiles.map((t, i) => (i === room ? { ...t, level: 6 } : t)) }] };
@@ -130,7 +133,7 @@ describe('keep or refund, as designed', () => {
     expect(permitsSpent(d1(reset))).toBe(0);
   });
   it('designed plans are free swaps that never lower the synergy score and never break the plan', () => {
-    const c = company(0, 'design-probe');
+    const c = open(company(0, 'design-probe'));
     for (const plan of designedPlans(c, 1).slice(1)) {
       expect(plan.ops.every(op => op.op === 'swap')).toBe(true);
       const p = remodelPreview(c, 1, plan.ops);
@@ -189,7 +192,7 @@ describe('staff safety', () => {
 
 describe('the raid lock', () => {
   it('refuses every edit while that dungeon is raided; other dungeons stay editable', () => {
-    const c = startRaid(company(1), 1);
+    const c = startRaid(open(company(1)), 1);
     const ops: RemodelOp[] = [{ op: 'swap', a: 3, b: 4 }];
     expect(() => commitRemodel(c, 1, ops, Date.now())).toThrow(/locked during a raid/);
     for (const op of [{ op: 'reset' }, { op: 'fit', slot: 3 }, { op: 'remove', slot: 3 }, { op: 'apply', code: exportLayout(d1(c)) }] as RemodelOp[]) expect(() => applyOps(c, 1, [op])).toThrow(/locked/);
@@ -211,7 +214,7 @@ describe('the raid lock', () => {
 
 describe('layout codes', () => {
   it('round-trip: copy a remodelled plan, apply it to the same standard board elsewhere, get the same plan', () => {
-    const base = company(0, 'code-trip');
+    const base = open(company(0, 'code-trip'));
     const designed = confirmRemodel(base, 1, [...designSwaps(d1(base), 'suite'), ...autoRemodelOps(base, 1).filter(op => op.op === 'buy')]);
     const code = exportLayout(d1(designed));
     expect(code).toMatch(/^DA8-/);
@@ -219,7 +222,7 @@ describe('layout codes', () => {
     expect(bp).toMatchObject({ v: 1, size: d1(base).tiles.length, slots: layoutString(d1(designed).tiles) });
     const op = layoutOp(`  ${code}  `);
     expect(op).toEqual({ op: 'apply', code });
-    const friend = company(0, 'code-trip');
+    const friend = open(company(0, 'code-trip'));
     const p = remodelPreview(friend, 1, [op]);
     expect(p.ok).toBe(true);
     expect(p.code).toBe(code);
@@ -249,7 +252,7 @@ describe('layout codes', () => {
 
 describe('raids on remodelled boards', () => {
   it('the simulator plays a remodelled board to the end, deterministically, through forks and boss gates', () => {
-    const c0 = company(0, 'sim-remodel');
+    const c0 = open(company(0, 'sim-remodel'));
     const c = autoRemodel(c0, 1);
     expect(layoutString(d1(c).tiles)).not.toBe(layoutString(d1(c0).tiles));
     expect(synergiesOf(d1(c)).length).toBeGreaterThan(synergiesOf(d1(c0)).length);

@@ -1,7 +1,7 @@
-import { useContext, useEffect, useId, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import type { Act } from '../act';
-import { Drawer, Sheet, Stamp } from '../paper';
+import { Drawer, Sheet, Stamp, useAnyDrawerOpen } from '../paper';
 import { StaffCameo } from '../StaffCameo';
 import { useBack } from '../nav';
 import { CalmContext, explainersBlocked } from './calm'; // v0.8 WP-04
@@ -13,7 +13,7 @@ import './help.css';
 export const EXPLAINER_PAGE: Record<ExplainerId, PageId> = {
   forks: 'forks', cards: 'cards', blacksmith: 'blacksmith', managers: 'managers', soul_tuning: 'strategy_board', treasury: 'treasury',
   strategy_board: 'strategy_board', case_files: 'case_files', daily_briefing: 'daily_briefing', directors: 'directors', item_audits: 'item_audits',
-  ranked_monsters: 'ranked_monsters', careers: 'careers', buyout: 'buyout',
+  ranked_monsters: 'ranked_monsters', careers: 'careers', buyout: 'buyout', forge: 'forge',
 };
 const section = (id: PageId) => `§${HANDBOOK.findIndex(p => p.id === id) + 1}`;
 
@@ -68,7 +68,12 @@ export function HandbookDrawer({ open, onClose, initial, onReplayOrientation }: 
 export function Explainer({ id, company, act, when = true }: { id: ExplainerId; company: CompanyState; act: Act; when?: boolean }) {
   const [more, setMore] = useState(false);
   const calm = useContext(CalmContext); // v0.8 WP-04: never while an autopilot runs a raid; forks copy follows autopilot
-  const shown = when && !hasSeen(company, id) && !explainersBlocked(calm);
+  // v0.9.2 R-023 (REX-11): never open over another drawer (the away sheet counts as one). Once this card is up, its own
+  // drawer is in the count, so the check only applies while it is not showing yet.
+  const drawerOpen = useAnyDrawerOpen();
+  const showing = useRef(false);
+  const shown = when && !hasSeen(company, id) && !explainersBlocked(calm) && (showing.current || !drawerOpen);
+  useLayoutEffect(() => { showing.current = shown; });
   const text = id === 'forks' && calm.autopilot !== 'off' ? FORKS_AUTO : EXPLAINERS[id];
   const done = () => act(c => markSeen(c, id));
   return <>

@@ -41,8 +41,8 @@ export function rollTavernType(rank: number, rng: Rng): MonsterId {
 }
 
 /** Gold to hire a recruit: the v0.4 staff-count price × the rarity multiplier, less Recruitment careers. */
-export function hireCostFor(c: CompanyState, type: MonsterId, rarity?: MonsterRarity): number {
-  const base = hireCost(c.monsters.length) * RARITY_HIRE_MULT[monsterRarity({ type, rarity })];
+export function hireCostFor(c: CompanyState, type: MonsterId, rarity?: MonsterRarity, owned = c.monsters.length): number {
+  const base = hireCost(owned) * RARITY_HIRE_MULT[monsterRarity({ type, rarity })];
   return Math.round(base * (1 - hireDiscountPct(c) / 100) * talentBonus(c).hireCostMult); // careers + Strategy Board
 }
 
@@ -181,8 +181,10 @@ export function promoteMonster(c: CompanyState, keepUid: string, donorUids: read
     rooms: Object.fromEntries(Object.entries(d.rooms).map(([k, v]) => [k, v.map(u => (u === heir ? keepUid : u))])),
     bosses: { mini: d.bosses.mini.map(u => (u === heir ? keepUid : u)), mid: d.bosses.mid.map(u => (u === heir ? keepUid : u)), final: d.bosses.final.map(u => (u === heir ? keepUid : u)) },
   };
+  // v0.9.2 R-055 (MARCUS-16): a monster Merger counts toward the lifetime merge counter, so the Daily Briefing's merge
+  // objective (which the rollout's Merger nudge points at) counts it too.
   return {
-    ...c, gold: c.gold - preview.fee,
+    ...bump(c, 'merges'), gold: c.gold - preview.fee,
     dungeons: c.dungeons.map(d => withoutMonsters(inherit(d), gone)),
     // Mechanics audit A-19: donors also leave any post in a parked division's track (as station() does).
     ...(c.divisions ? { divisions: Object.fromEntries(Object.entries(c.divisions).map(([id, list]) => [id, list?.map(d => withoutMonsters(d, gone))])) } : {}),

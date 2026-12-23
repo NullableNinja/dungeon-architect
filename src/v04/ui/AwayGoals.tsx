@@ -12,6 +12,7 @@ import type { Act } from './act';
 import { DailyBriefingPanel, objectiveText } from './DailyBriefing';
 import { useBack } from './nav';
 import { Drawer, Ledger, Sheet, Stamp, useDrawerHold } from './paper';
+import { Preview } from './Unlocks'; // v0.9.2 R-051
 import { buzz, play } from './sound';
 import './away.css';
 
@@ -23,6 +24,16 @@ import './away.css';
 
 const reduceMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const hoursText = (h: number) => (h >= 1 ? `${Math.floor(h)} h${h % 1 >= 1 / 60 ? ` ${Math.round((h % 1) * 60)} min` : ''}` : `${Math.max(1, Math.round(h * 60))} min`);
+/**
+ * v0.9.2 R-070 (REX-15): the haul sheet's "Away" line. Hours under two days, whole days after that, "30+ days" past a
+ * month (a repaired save's `lastClaim` of 0 reads as half a million hours otherwise), and the cap when supervisors stopped.
+ */
+export function awayText(hours: number, capped: boolean, capHours: number): string {
+  const text = hours < 48 ? hoursText(hours) : hours < 30 * 24 ? `${Math.floor(hours / 24)} days` : '30+ days';
+  return capped ? `${text} (supervisors stopped at ${capHours} h)` : text;
+}
+/** v0.9.2 R-069 (REX-12): the wallet chip a chit flies to (the v0.8 WP-14 chips carry `data-currency`). */
+export const walletTarget = (currency: 'gold' | 'souls') => (typeof document === 'undefined' ? null : document.querySelector(`.v4-wallet [data-currency="${currency}"]`));
 
 /** Count from `from` to `to` over `ms` after `delay` (one frame under reduced motion). */
 export function useCountUp(to: number, { from = 0, ms = 520, delay = 0 }: { from?: number; ms?: number; delay?: number } = {}): number {
@@ -65,7 +76,7 @@ export function Odometer({ value }: { value: number }) {
 function flyChits(from: Element | null) {
   if (!from || typeof document === 'undefined' || reduceMotion()) return;
   const a = from.getBoundingClientRect();
-  const targets = [document.querySelector('.v4-wallet > span:nth-child(1)'), document.querySelector('.v4-wallet > span:nth-child(2)')];
+  const targets = [walletTarget('gold'), walletTarget('souls')];
   for (let i = 0; i < 10; i++) {
     const soul = i % 3 === 2, target = targets[soul ? 1 : 0];
     const b = target?.getBoundingClientRect() ?? { left: a.left, top: -40, width: 0, height: 0 };
@@ -87,7 +98,8 @@ function flyChits(from: Element | null) {
 /** Should the haul sheet open? On app open, and on resume after at least 15 minutes hidden. */
 export function useAwaySheet(company: CompanyState): [boolean, () => void] {
   const latest = useRef(company); latest.current = company;
-  const [open, setOpen] = useState(false);
+  // v0.9.2 R-023: decided on the first render, so nothing else (an explainer) opens first and ends up under it.
+  const [open, setOpen] = useState(() => typeof document !== 'undefined' && awaySummary(company, Date.now()).meaningful);
   useEffect(() => {
     if (typeof document === 'undefined') return;
     if (awaySummary(latest.current, Date.now()).meaningful) setOpen(true);
@@ -145,7 +157,7 @@ export function AwaySheet({ company, act, open, onClose, now: fixedNow }: { comp
     <div className="v8-away-lift" onClick={e => e.stopPropagation()}>
       <div className="v8-away" role="dialog" aria-modal="true" aria-label="While you were away">
         <Sheet kind="statement" title="While you were away"
-          meta={[['Away', hoursText(s.awayHours)], ['Supervisors', `${s.dungeons.length} ${s.dungeons.length === 1 ? 'dungeon' : 'dungeons'}`]]}
+          meta={[['Away', awayText(s.awayHours, s.capped, s.capHours)], ['Supervisors', `${s.dungeons.length} ${s.dungeons.length === 1 ? 'dungeon' : 'dungeons'}`]]}
           stamp={filed ? <span className="v8-stamp-slam" key="filed"><Stamp text="Filed" tone="approved" /></span> : <Stamp text="Pending" tone="pending" />}>
           <div ref={tally} className="v8-away-tally"><Ledger rows={rows} /></div>
           {s.capped && <p className="v4-muted v8-away-note">Supervisors bank up to {s.capHours} hours. Collect before then to keep them earning.</p>}
@@ -212,7 +224,7 @@ export function GoalsStrip({ company, act, onHome, today: fixedToday, now: fixed
   const todaySub = goals.today.detail ?? (goals.today.open ? objectiveText(goals.today.open) : undefined);
   return <div className="v8-goals" ref={strip} role="group" aria-label="Goals">
     <Cell label="Now" goal={goals.now} sub={goals.now.detail} onClick={() => go(goals.now.go)} />
-    {isUnlocked(company, 'daily_briefing') && <Cell label="Today" goal={goals.today} sub={todaySub} onClick={() => go(goals.today.go)} />}{/* v0.8 rollout */}
+    {isUnlocked(company, 'daily_briefing') && <Preview company={company} id="daily_briefing"><Cell label="Today" goal={goals.today} sub={todaySub} onClick={() => go(goals.today.go)} /></Preview>}{/* v0.8 rollout; v0.9.2 R-051 */}
     {long && <Cell label="Long" goal={long} sub={long.detail} onClick={() => go(long.go)} />}
     <Drawer open={briefing} onClose={() => setBriefing(false)} title="Daily Shift Briefing">
       <DailyBriefingPanel company={company} act={act} today={today} />

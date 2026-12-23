@@ -8,7 +8,7 @@ import { chooseBuild, chooseMemo, choosePath, finishRaid, pickOffer, resolveRaid
 import { simulatePacing, arrange } from '../src/v04/engine/simulate';
 import { THREAT_SIMS, gateThreat, threatLevel, threatRead } from '../src/v04/engine/threat';
 import { ADVICE_MAX, crewPower, getStronger } from '../src/v04/engine/advice';
-import { setShowAllFeatures } from '../src/v04/engine/unlocks';
+import { announceUnlocks } from '../src/v04/engine/unlocks';
 import { landingQuote, memoQuote, memoQuotes, partyResists, skillNumbers } from '../src/v04/engine/quotes';
 import { GetStronger, ThreatList } from '../src/v04/ui/Threat08';
 
@@ -175,7 +175,7 @@ describe('v0.8 WP-08 Get Stronger', () => {
     expect(crewPower(after, 1)).toBeGreaterThan(crewPower(c, 1));
   });
   it('offers temps when desks are empty and nobody is idle', () => {
-    const c = setShowAllFeatures(lostAt1('temps'), true); // v0.8 review I-1: temps need the Temp Agency open
+    const c = announceUnlocks(lostAt1('temps'), ['temp_agency']); // v0.8 review I-1: temps need the Temp Agency open (v0.9.2: earned, not Show all)
     expect(emptyDesks(dungeonOf(c, 1), c)).toBeGreaterThan(0);
     const rows = getStronger(c, 1);
     expect(rows.map(a => a.kind)).toContain('temps');

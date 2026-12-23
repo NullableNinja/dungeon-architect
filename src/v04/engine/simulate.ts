@@ -18,7 +18,7 @@ import { CONTRACT, EXIT_INTERVIEW, TIER_UNLOCK_RANK } from './data07';
 import { LEGENDARY_IDS, contractPool, hireContract, hireCostFor, lockedByRaid, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
 import { CAREER_UNLOCK_LEVEL, careerPaths, chooseCareer, type CareerEffectKind, type CareerPath } from './careers';
 import { autoRemodel } from './remodel'; // v0.9 WP-12
-import { isUnlocked } from './unlocks'; // v0.9 WP-12
+import { isEarned } from './unlocks'; // v0.9 WP-12; v0.9.2 R-051 (the real schedule)
 
 /** Seconds of real play: a roll with its landing, a battle at 2×, and a pick or choice. */
 export const SECONDS = { roll: 5, battle: 22, choice: 6 };
@@ -440,7 +440,7 @@ export function simulatePacing(seed: string, maxHours: number, options: SimOptio
     const starved = unstaffed > 0;
     const before = c.gold;
     const raidKey = `${n}:${dungeonOf(c, n).cleared ? 'R' : dungeonOf(c, n).raidsWon + 1}`;
-    if (opts.remodel && (opts.remodel === 'always' || isUnlocked(c, 'remodel'))) c = autoRemodel(c, n, now); // v0.9 WP-12
+    if (opts.remodel && (opts.remodel === 'always' || isEarned(c, 'remodel'))) c = autoRemodel(c, n, now); // v0.9 WP-12
     const result = playRaid(c, n, book, opts.forks, opts.nudges); // v0.8 WP-01: fork policy; v0.9 WP-02: nudge policy
     const t = trace[raidKey] ?? [0, 0]; trace[raidKey] = [t[0] + 1, t[1] + (result.won ? 1 : 0)];
     if (!dungeonOf(c, n).cleared) shapes.push({ n, shape: result.shape, won: result.won });
