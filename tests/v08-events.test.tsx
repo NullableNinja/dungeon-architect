@@ -158,7 +158,7 @@ describe('v0.8 events: rendering', () => {
     expect(fxStateFrame('vault_door_states', 'nope')).toBeNull();
   });
   it('event art falls back to the tile icon when an fx strip is not processed', () => {
-    const html = renderToStaticMarkup(<EventArt card={{ ...card('v'), icon: { type: 'tile', id: 'vault' }, fx: { id: 'vault_door_states', state: 'open' } }} ms={800} />);
+    const html = renderToStaticMarkup(<EventArt card={{ ...card('v'), icon: { type: 'tile', id: 'vault' }, fx: { id: 'not_yet_delivered_fx' as never } }} ms={800} />); // an fx with no processed strip
     expect(html).toContain('event-art');
     expect(html).toMatch(/v5-icon/);
     const hit = renderToStaticMarkup(<EventArt card={{ ...card('t'), icon: { type: 'trap', id: 'spikes' }, fx: { id: 'hit_spark' } }} ms={800} />);

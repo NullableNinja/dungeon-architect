@@ -1752,3 +1752,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Queue items 6 (text) and 7 (code modules) marked MERGED with their PR numbers; batch 3 stays GO; batches 4-5 and the v0.9 share card keep their gates.
 - Evidence: Docs only. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-005.md).
 - Next: Wire the sound pack; batch 3.
+
+<!-- change: 20261223-claude-v08-sync-001 -->
+### 20261223-claude-v08-sync-001 — test(v0.8): event-art fallback uses an undelivered fx id
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- After syncing v08-int with the v0.7.1 release line (art drop, batch 2, doc 33 merges), vault_door_states now has processed art, so the fallback test points at an fx id with no strip.
+- Evidence: v08-int full suite: 976 passed + this file 15/15. [Work log](worklogs/claude/20261223-claude-v08-sync-001.md).
+- Next: Tiered rollout, board legibility, recruiting economy teams.
