@@ -2250,3 +2250,13 @@ Each commit must include at least one new change marker. Include date/time with 
   - about 190 screenshots in the session scratchpad.
   - [Work log](worklogs/claude/20261224-claude-audit-jun-001.md).
 - **Next:** the lead takes presentation fixes by ID, in the suggested order: the S pass, then the Spotlight and helper, then the accessibility pass, then layout. Tommy decides JUN-14 (Temp Agency visibility) and JUN-03's explainer remap. Handbook copy (JUN-02, JUN-07) goes to the narrative owner.
+<!-- change: 20261224-claude-audit-dana-001 -->
+### 20261224-claude-audit-dana-001 — audit: fresh-player first impressions (Dana persona), v0.9.1
+- Date: 2026-12-23 UTC (overnight audit batch, dated 2026-12-24). Actor: Claude sub-agent ("Dana", mobile gamer and first-impression critic). Task: overnight game audit (Tommy). Worktree branch on claude/focused-ptolemy-0g8hln at 5a0151d. Docs only; no app code changed. Not pushed.
+- Report: [docs/audits/2026-12-24-dana-fresh-player.md](docs/audits/2026-12-24-dana-fresh-player.md). It covers a timestamped diary of about 63 min of fresh play plus the 3h/8h/20h/buyout samples, a fun-curve table, tone notes with quotes, delight and missed-delight lists, friction, the verdict (★★★½), and the pitch (store blurb and 3-shot storyboard). 20 findings: High 6, Medium 10, Low 4; Top 10 ranked.
+  - DANA-01: a fresh company opens on the HQ dashboard with no premise. The orientation is offered to old saves but not to new players.
+  - DANA-02/-03: autopilot trains passivity, then the D2 wall (three losses at about 40 min) only breaks by hand-herding, and the statement never credits the player's calls.
+  - DANA-04/-05: the narration strip clips the punchline, and flavour lines repeat verbatim (trap hits, Facilities Security, the courier, win quotes).
+  - DANA-06: champions get no intro. At 20h the threat read says RISKY and the champion dies on turn 3.
+- Evidence: Playwright 390×844 (isMobile, hasTouch) on `vite preview --port 4224`, one tap per decision, 104 screenshots in the session scratchpad. Fun scores are a persona read through automation, not a declaration of fun. [Work log](worklogs/claude/20261224-claude-audit-dana-001.md).
+- Next: Tommy approves by ID. Copy and presentation first (DANA-04, -05, -08, -09, -14, -19, -01), then -03, -13, -07, -15, then the rule and pacing calls (-02, -06, -11, -16) alongside the PRIYA and MARCUS passes.
