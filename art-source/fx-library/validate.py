@@ -38,6 +38,9 @@ EXPECTED_ROWS = {
     "fx_loot_01": (
         "coin_shower", "gear_pour", "soul_gain", "thief_dash", "loot_sack_states", "vault_door_states",
     ),
+    "fx_paper_01": (
+        "confetti_burst", "seal_break", "red_tape_snip", "merger_slam", "coin_chips", "synergy_thread",
+    ),
 }
 STATIC_STATES = {
     "loot_sack_states": ("empty", "half", "full", "bursting"),
@@ -77,7 +80,7 @@ def validate_effect(entry, expected_id):
         kind, fps, anchor = "states", None, "ground"
     elif entry_id.endswith("_evo_proj"):
         kind, fps, anchor = "projectile", None, "center"
-    elif entry_id == "coin_shower":
+    elif entry_id in {"coin_shower", "synergy_thread"}:
         kind, fps, anchor = "loop", 8, "center"
     elif entry_id.startswith("status_") or entry_id == "shield_bubble":
         kind, fps, anchor = "loop", 8, "torso"
@@ -90,6 +93,9 @@ def validate_effect(entry, expected_id):
     if entry["sheetId"] == "fx_loot_01":
         assert entry["skillId"] is entry["statusId"] is entry["combo"] is None, entry_id
         assert entry["element"] == ("magic" if entry_id == "soul_gain" else "physical"), entry_id
+    if entry["sheetId"] == "fx_paper_01":
+        assert entry["skillId"] is entry["statusId"] is entry["combo"] is None, entry_id
+        assert entry["element"] == ("magic" if entry_id in {"seal_break", "merger_slam"} else "physical"), entry_id
 
 
 def validate_frame(image, entry, column, frame, used_cells, frame_hashes):
@@ -118,6 +124,13 @@ def validate_frame(image, entry, column, frame, used_cells, frame_hashes):
         entry_id, column, bounds
     )
     assert all(alpha.crop(border).getextrema()[1] == 0 for border in BORDERS), (entry_id, column)
+    if entry["sheetId"] == "fx_paper_01":
+        assert min(bounds[:2]) > 12 and max(bounds[2:]) < 244, (entry_id, column, bounds)
+        red, green, blue, coverage = (band.tobytes() for band in cropped.split())
+        edge = [index for index, value in enumerate(coverage) if 40 <= value <= 200]
+        assert not edge or sum(min(red[i], green[i], blue[i]) > 235 for i in edge) / len(edge) < .2, (
+            entry_id, column, "near-white edge",
+        )
     frame_hash = hashlib.sha256(cropped.tobytes()).digest()
     assert frame_hash not in frame_hashes, (entry_id, column, "duplicate frame")
     frame_hashes.add(frame_hash)
@@ -130,9 +143,9 @@ def main():
 
     sheets = {sheet["id"]: sheet for sheet in manifest["sheets"]}
     entries = {entry["id"]: entry for entry in manifest["entries"]}
-    assert len(manifest["sheets"]) == len(sheets) == 6
+    assert len(manifest["sheets"]) == len(sheets) == 7
     assert set(sheets) == set(EXPECTED_ROWS)
-    assert len(manifest["entries"]) == len(entries) == 36
+    assert len(manifest["entries"]) == len(entries) == 42
     assert set(entries) == {entry_id for row_ids in EXPECTED_ROWS.values() for entry_id in row_ids}
     assert {sheet["file"] for sheet in sheets.values()} == {path.name for path in ROOT.glob("*.webp")}
 
@@ -141,7 +154,9 @@ def main():
     for sheet_id, expected_entries in EXPECTED_ROWS.items():
         sheet = sheets[sheet_id]
         assert sheet["file"] == f"{sheet_id}.webp", sheet_id
-        assert sheet["batch"] == (2 if sheet_id == "fx_loot_01" else 1), sheet_id
+        assert sheet["batch"] == {"fx_loot_01": 2, "fx_paper_01": 3}.get(sheet_id, 1), sheet_id
+        if sheet_id == "fx_paper_01":
+            assert (ROOT / sheet["file"]).stat().st_size <= 300_000, sheet_id
         assert (sheet["width"], sheet["height"]) == SHEET_SIZE, sheet_id
         assert (sheet["columns"], sheet["rows"]) == (COLUMNS, ROWS), sheet_id
         assert sheet["frameWidth"] == sheet["frameHeight"] == FRAME_SIZE, sheet_id
@@ -163,8 +178,8 @@ def main():
                 assert alpha.crop(frame_rect(cell)).getextrema()[1] == 0, (sheet_id, cell)
             unused_count += len(unused_cells)
 
-    assert len(frame_hashes) == 128 and unused_count == 16
-    print("PASS: 6 RGBA 1024×1536 sheets, 36 exact effect IDs, 128 distinct padded cells, "
+    assert len(frame_hashes) == 152 and unused_count == 16
+    print("PASS: 7 RGBA 1024×1536 sheets, 42 exact effect IDs, 152 distinct padded cells, "
           "16 fully transparent unused cells.")
 
 

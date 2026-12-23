@@ -4,6 +4,8 @@
 - tools/process-v05-art.py --root <fixture tree>: the v0.7 steps (roster-library looks for the 24 new types,
   director-library strips and portraits, company-library stages and icons) produce the runtime files and
   monsterLooks.json lists all 32 MONSTER_IDS; a second run re-encodes nothing; removing a library removes its files.
+- art wire steps: biome tiles keyed by tileId / gate / filler and stages with their floor band, trap looks by level,
+  fx `states` entries as one file per named state with a ground baseline, and the gear legacy-id map.
 - art-source/fx-library/validate.py accepts batch 1 alone, batch 1 + a complete batch 2 (fx_career_01), and
   rejects an incomplete batch 2.
 
@@ -160,6 +162,96 @@ class FxValidatorTest(unittest.TestCase):
         r = subprocess.run([sys.executable, '-I', 'art-source/fx-library/validate.py'], cwd=REPO, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn('PASS:', r.stdout)
+
+
+class ArtWireStepsTest(unittest.TestCase):
+    """Art wire (2026-12-23): biome tiles (tileId / gate / filler) and stages with floor bands, trap looks by level,
+    fx `states` entries addressable by name with ground baselines, and the gear legacy-id map."""
+    def test_art_wire_steps_on_a_fixture_tree(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree = Path(tmp)
+            (tree / 'src' / 'v04' / 'engine').mkdir(parents=True)
+            shutil.copy(REPO / 'src' / 'v04' / 'engine' / 'types.ts', tree / 'src' / 'v04' / 'engine' / 'types.ts')
+            art = tree / 'art-source'
+            # Biome: one crypt stage and three tile cells (a tile, a gate, a filler).
+            save(Image.new('RGB', (1536, 1024), (50, 40, 60)), art / 'biome-library' / 'crypt' / 'boss_mid.webp')
+            tiles = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
+            cells = [figure(tiles, i, 256, 4, i) for i in range(3)]
+            save(tiles, art / 'biome-library' / 'crypt' / 'tiles.webp')
+            (art / 'biome-library' / 'manifest.json').write_text(json.dumps({
+                'schemaVersion': 1, 'themes': [{'themeId': 'crypt'}],
+                'sheets': [{'id': 'crypt_boss_mid', 'file': 'crypt/boss_mid.webp'}, {'id': 'tiles_crypt', 'file': 'crypt/tiles.webp'}],
+                'entries': [
+                    {'id': 'crypt_boss_mid', 'themeId': 'crypt', 'kind': 'boss_mid', 'sheetId': 'crypt_boss_mid',
+                     'frames': [{'x': 0, 'y': 0, 'width': 1536, 'height': 1024}], 'floorBand': {'y': 614, 'height': 410, 'estimated': True}},
+                    {'id': 'tiles_crypt_vault', 'themeId': 'crypt', 'kind': 'tile', 'tileId': 'vault', 'sheetId': 'tiles_crypt', 'frames': [cells[0]]},
+                    {'id': 'tiles_crypt_mini', 'themeId': 'crypt', 'kind': 'tile', 'gate': 'mini', 'sheetId': 'tiles_crypt', 'frames': [cells[1]]},
+                    {'id': 'tiles_crypt_path', 'themeId': 'crypt', 'kind': 'tile', 'filler': 'path', 'sheetId': 'tiles_crypt', 'frames': [cells[2]]},
+                ]}))
+            # Traps: net lv1 and lv10 plus the trigger overlay.
+            sheet = Image.new('RGBA', (1024, 256), (0, 0, 0, 0))
+            rects = [figure(sheet, i, 256, 4, i) for i in range(3)]
+            save(sheet, art / 'trap-library' / 'traps.webp')
+            (art / 'trap-library' / 'manifest.json').write_text(json.dumps({'schemaVersion': 1, 'sheets': [{'id': 't', 'file': 'traps.webp'}], 'entries': [
+                {'id': f'trap_net_{look}', 'trapId': 'net', 'look': look, 'minLevel': lvl, 'sheetId': 't', 'frames': [r]}
+                for (look, lvl), r in zip([('lv10', 10), ('lv1', 1), ('triggered', 1)], rects)]}))
+            # fx: a two-state ground-anchored entry whose art stops at 3/4 of the cell.
+            fxs = Image.new('RGBA', (1024, 256), (0, 0, 0, 0))
+            draw = ImageDraw.Draw(fxs)
+            for i in range(2):
+                draw.rectangle((i * 256 + 60, 40, i * 256 + 190, 191), fill=(200, 150, 40, 255))
+            save(fxs, art / 'fx-library' / 'fx_loot.webp')
+            (art / 'fx-library' / 'manifest.json').write_text(json.dumps({'schemaVersion': 1, 'sheets': [{'id': 'l', 'file': 'fx_loot.webp'}], 'entries': [
+                {'id': 'loot_sack_states', 'name': 'Loot Sack States', 'sheetId': 'l', 'kind': 'states', 'fps': None, 'loop': False, 'anchor': 'ground',
+                 'frames': [{'frame': i, 'x': i * 256, 'y': 0, 'width': 256, 'height': 256, 'state': st} for i, st in enumerate(['empty', 'full'])]}]}))
+            # Gear: two weapon families, three legacy ids (two share a family), one family without art.
+            gear = Image.new('RGBA', (1024, 256), (0, 0, 0, 0))
+            grects = [figure(gear, i, 256, 4, i) for i in range(3)]
+            save(gear, art / 'gear-library' / 'gear.webp')
+            (art / 'gear-library' / 'manifest.json').write_text(json.dumps({'schemaVersion': 1, 'sheets': [{'id': 'g', 'file': 'gear.webp'}], 'entries': [
+                {'id': f'weapon_{fam}_{v:02}', 'slot': 'weapon', 'family': fam, 'variant': v, 'sheetId': 'g', 'frames': [r]}
+                for (fam, v), r in zip([('axe', 1), ('axe', 3), ('mace', 2)], grects)]}))
+            (art / 'gear-library' / 'families.json').write_text(json.dumps({'legacyItems': {'old_axe': 'axe', 'late_axe': 'axe', 'club': 'mace', 'orb': 'orb'}}))
+            (tree / 'src' / 'v04' / 'content').mkdir(parents=True)
+            (tree / 'src' / 'v04' / 'content' / 'gear.json').write_text(json.dumps([
+                {'id': i, 'slot': 'weapon'} for i in ('old_axe', 'club', 'orb', 'late_axe')]))
+
+            first = run(str(PROCESSOR), '--root', str(tree))
+            self.assertEqual(first.returncode, 0, first.stderr)
+            self.assertIn('anomalies: biome-library/crypt: 3 tiles, want 16\n', first.stdout)  # the only anomaly
+            out = tree / 'src' / 'v04' / 'art' / 'v05'
+            lib = json.loads((tree / 'src' / 'v04' / 'engine' / 'artLibrary.json').read_text())
+            self.assertEqual(lib['biome']['tiles']['crypt'], ['vault', 'mini', 'path'])
+            self.assertEqual(lib['biome']['stages']['crypt']['boss_mid'], {'floorTop': 0.5996, 'floorHeight': 0.4004, 'estimated': True})
+            for name in ('crypt-vault', 'crypt-mini', 'crypt-path'):
+                with Image.open(out / 'tiles' / f'{name}.webp') as im:
+                    self.assertEqual(im.size, (128, 128))
+            with Image.open(out / 'stages' / 'crypt-boss_mid.webp') as im:
+                self.assertEqual(im.size, (960, 640))
+            self.assertEqual(lib['traps']['net'], {'levels': [{'look': 'lv1', 'minLevel': 1}, {'look': 'lv10', 'minLevel': 10}], 'triggered': True})
+            self.assertTrue((out / 'traps' / 'net-triggered.webp').exists())
+            fx = json.loads((tree / 'src' / 'v04' / 'engine' / 'fx.json').read_text())['loot_sack_states']
+            self.assertEqual((fx['kind'], fx['anchor'], fx['states']), ('states', 'ground', ['empty', 'full']))
+            self.assertAlmostEqual(fx['baselines']['full'], 0.75, delta=0.02)
+            for st in ('empty', 'full'):
+                with Image.open(out / 'fx' / f'loot_sack_states-{st}.webp') as im:
+                    self.assertEqual(im.size, (160, 160))
+            # Legacy ids: their family's variant by position in the slot, never shared; art-less families unmapped.
+            self.assertEqual(lib['gear']['legacy'], {'old_axe': 'weapon_axe_01', 'club': 'weapon_mace_02', 'late_axe': 'weapon_axe_03'})
+
+            again = run(str(PROCESSOR), '--root', str(tree))
+            self.assertIn('encoded 0,', again.stdout)
+
+
+class RuntimeTextureTest(unittest.TestCase):
+    """Paper Material batch 2: the ink-speckle texture is an alpha mask and must keep its alpha after processing."""
+    def test_ink_speckle_keeps_alpha(self):
+        f = REPO / 'src' / 'v04' / 'art' / 'v05' / 'ui' / 'texture-ink_speckle.webp'
+        if not f.exists():
+            self.skipTest('ink speckle not processed')
+        im = Image.open(f)
+        self.assertEqual(im.mode, 'RGBA')
+        self.assertLess(im.getchannel('A').getextrema()[0], 255)
 
 
 if __name__ == '__main__':

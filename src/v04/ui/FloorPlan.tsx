@@ -5,7 +5,8 @@ import { capacity, layoutOf, tempsAt, type DungeonState } from '../engine/dungeo
 import { roomName } from '../engine/content07'; // v0.8 WP-10
 import { BOARD_ASPECT } from '../engine/board';
 import type { BossGate, ClassId } from '../engine/types';
-import { BoardTileIcon, CharacterSprite, MonsterSprite, TrapIcon, boardBackgroundUrl, bossBackgroundUrl } from './art05';
+import { BoardTileIcon, CharacterSprite, MonsterSprite, TrapIcon, boardBackgroundUrl, bossRoomUrl, dungeonKit } from './art05';
+import { activeDivision } from '../engine/divisions'; // art wire: division boards and tile atlases
 
 const NODE = 46;
 const GATE_LABEL: Record<BossGate, string> = { mini: 'Mini-boss', mid: 'Mid-boss', final: 'Final boss' };
@@ -49,7 +50,8 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
   const lookAt = spotlight != null ? at(spotlight) : promoted ? at(promoted.tile) : focus;
   // Camera: follow the party (or centre the room), clamped to the plan.
   const camY = follow ? Math.min(0, Math.max(view.h - H - (spotlight != null ? view.h * 0.6 : 0), (spotlight != null ? view.h * 0.28 : view.h / 2) - lookAt.y)) : 0;
-  const bg = boardBackgroundUrl(d.theme);
+  const kit = dungeonKit(d.theme, activeDivision(company)); // art wire: the theme's (or division's) board, tiles and boss rooms
+  const bg = boardBackgroundUrl(d.theme, activeDivision(company));
   const ys = layout.chords.map(c => c.y * W).sort((a, b) => a - b);
   const bands = ys.length === 2 ? [[0.11 * W, ys[0]!], [ys[0]!, ys[1]!], [ys[1]!, H - 0.11 * W]] : [[0, H / 3], [H / 3, (2 * H) / 3], [(2 * H) / 3, H]];
   const rooms: { gate: BossGate; band: number[] }[] = [{ gate: 'final', band: bands[0]! }, { gate: 'mid', band: bands[1]! }, { gate: 'mini', band: bands[2]! }];
@@ -60,7 +62,7 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
       {rooms.map(({ gate, band }) => {
         const staff = d.bosses[gate];
         const done = gatesDone !== undefined && gatesDone > GATE_INDEX[gate], next = gatesDone === GATE_INDEX[gate];
-        const url = bossBackgroundUrl(gate);
+        const url = bossRoomUrl(kit, gate);
         const Tag = onBossRoom ? 'button' : 'div';
         return <Tag key={gate} {...(onBossRoom ? { type: 'button' as const, onClick: () => onBossRoom(gate), 'aria-label': `Staff the ${GATE_LABEL[gate]} room` } : {})}
           className={`v5-plan-room ${done ? 'done' : ''} ${next ? 'next' : ''} ${onBossRoom ? 'tappable' : ''}`} style={{ left: W * 0.24, width: W * 0.52, top: (band[0]! + band[1]!) / 2 - W * 0.14, height: W * 0.28 }}>
@@ -88,7 +90,7 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
           className={`v5-node v5-tile-${tile.kind} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''}`}
           key={promoted?.tile === i ? `p${promoted.key}` : i}
           style={{ left: p.x - NODE / 2, top: p.y - NODE / 2, width: NODE, height: NODE }}>
-          {tile.kind === 'trap' ? <TrapIcon trap={tile.trap ?? 'spikes'} /> : <BoardTileIcon id={tile.kind} />}
+          {tile.kind === 'trap' ? <TrapIcon trap={tile.trap ?? 'spikes'} level={tile.level} triggered={token?.at === i} /> : <BoardTileIcon id={tile.kind} kit={kit} />}
           {(tile.kind === 'trap' || tile.kind === 'minion_room') && tile.level > 1 && <span className="v5-tile-level">{tile.level}</span>}
           {tile.kind === 'minion_room' && (() => {
             // v0.8 WP-10: the badge reads filled/capacity (monsters still standing plus temps, out of the room's desks).

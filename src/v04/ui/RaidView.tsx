@@ -19,7 +19,9 @@ import { ManageDrawer, type ManageTarget } from './ManageDrawer';
 import { UiIcon } from './art';
 import { StaffCameo } from './StaffCameo';
 
-import { BoardTileIcon, CharacterSprite, EffectSprite, StatusIcon, TrapIcon, boardBackgroundUrl, bossBackgroundUrl, preloadLooks } from './art05';
+import { BoardTileIcon, CharacterSprite, EffectSprite, HeroFace, LootSack, StatusIcon, TrapIcon, boardBackgroundUrl, bossBackgroundUrl, dungeonKit, preloadLooks } from './art05';
+import { lootSackStateFor } from '../engine/fx'; // art wire: loot sack states
+import { activeDivision } from '../engine/divisions'; // art wire: division stages
 
 import { cardText } from './describe';
 import { roomName } from '../engine/content07'; // v0.8 WP-10
@@ -34,7 +36,6 @@ import { EventLayer } from './events/EventLayer'; // v0.8 events
 const NODE = 46;
 const className = (id: string) => CONTENT.adventurers.classes.find(c => c.id === id)?.name ?? id; // v0.8 WP-08
 const GATE_LABEL: Record<BossGate, string> = { mini: 'Mini-boss', mid: 'Mid-boss', final: 'Final boss' };
-const battleTheme = (theme: string) => (['basement', 'crypt', 'vault'].includes(theme) ? theme : theme === 'sewer' ? 'basement' : theme === 'foundry' ? 'crypt' : 'vault');
 export type Autopilot = 'off' | 'roll' | 'path' | 'continue';
 export const AUTOPILOT: { id: Autopilot; label: string; hint: string }[] = [
   { id: 'off', label: 'Off', hint: 'You roll and choose every move.' },
@@ -226,7 +227,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     {showIntro && r.turn === 0 && <PartyIntro r={r} auto={introMs !== null} onGo={() => { setShowIntro(false); play('card'); }} odds={<ThreatList company={company} />} /* v0.8 WP-08 */ />}
     {settled && r.stage === 'battle' && r.battle && <div className="v5-overlay v5-battle-overlay">
       <header className="v5-battle-head"><b>{r.context?.kind === 'boss' ? CONTENT05.board.bosses[r.context.gate] : r.context?.kind === 'room' ? roomName(d, r.context.tile) : tileText('minion_room').name}</b><span>{r.info.name}</span></header>
-      <BattleView battle={r.battle} speed={speed} onDone={resolve} theme={battleTheme(d.theme)} bossGate={r.context?.kind === 'boss' ? r.context.gate : undefined} evolved={new Set((Object.entries(r.skills) as [SkillId, number][]).filter(([, l]) => l >= SKILL_MAX_LEVEL).map(([id]) => id))} />
+      <BattleView battle={r.battle} speed={speed} onDone={resolve} theme={dungeonKit(d.theme, activeDivision(company))} bossGate={r.context?.kind === 'boss' ? r.context.gate : undefined} evolved={new Set((Object.entries(r.skills) as [SkillId, number][]).filter(([, l]) => l >= SKILL_MAX_LEVEL).map(([id]) => id))} />
       <div className="v4-battle-controls">
         <div className="v4-speed" role="group" aria-label="Battle speed">{[1, 2, 4].map(v => <button key={v} type="button" aria-pressed={speed === v} onClick={() => onSpeed(v)}>{v}×</button>)}</div>
         <button type="button" className="v4-secondary" onClick={resolve}>Skip ›</button>
@@ -253,7 +254,7 @@ function PartyPanel({ r }: { r: RaidState }) {
     <Drawer open={open} onClose={() => setOpen(false)} title={r.info.name}>
       <p><b>Purpose of visit:</b> {r.info.goal}</p>
       {r.heroes.map(h => <div key={h.id} className={`v6-hero-row ${h.hp <= 0 ? 'down' : ''}`}>
-        <span className="v5-portrait"><CharacterSprite look={h.look} classId={h.classId} pose="idle" /></span>
+        <span className="v5-portrait"><HeroFace raid={r} hero={h} /></span>
         <span><b>{h.name}</b><small>Lv {h.level} {CONTENT.adventurers.classes.find(c => c.id === h.classId)?.name ?? h.classId} · {h.hp <= 0 ? 'down (soul collected)' : `${Math.round(h.hp)}/${h.maxHp} HP`}</small>
           <small>Carrying {h.gear.length} item{h.gear.length === 1 ? '' : 's'}{h.pending.length ? ` · arriving with ${h.pending.join(', ')}` : ''}</small></span>
       </div>)}
@@ -261,14 +262,14 @@ function PartyPanel({ r }: { r: RaidState }) {
     </Drawer>
     <div className="v5-party-heroes">
       {r.heroes.map(h => <div key={h.id} className={`v5-hero-chip ${h.hp <= 0 ? 'down' : ''}`}>
-        <div className="v5-hero-portrait"><CharacterSprite look={h.look} classId={h.classId} pose="idle" />{h.hp <= 0 && <span className="v5-soul small" aria-label="Soul collected"><UiIcon name="soul" /></span>}</div>
+        <div className="v5-hero-portrait"><HeroFace raid={r} hero={h} />{h.hp <= 0 && <span className="v5-soul small" aria-label="Soul collected"><UiIcon name="soul" /></span>}</div>
         <span className="v5-hero-name">{h.name}</span>
         <div className="v4-hpbar"><i style={{ width: `${Math.max(0, Math.min(100, (h.hp / h.maxHp) * 100))}%` }} /></div>
         <span className="v5-hero-status">{h.pending.map(s => <StatusIcon key={s} status={s} />)}</span>
       </div>)}
     </div>
     <div className="v5-party-meta">
-      <span title="Loot sack"><BoardTileIcon id="sack" /> {abbreviate(r.sack)}</span>
+      <span title="Loot sack"><LootSack state={lootSackStateFor(r.sack, r.pot)} /> {abbreviate(r.sack)}</span>
       <span title="Laps">Lap {r.laps + 1}</span>
       {Object.entries(r.skills).map(([id, level]) => <span key={id} className="v5-skill-chip" title={skillText(id as never).name}><EffectSprite skill={id as never} /> {level}</span>)}
     </div>
@@ -297,7 +298,7 @@ function PartyIntro({ r, onGo, auto = false, odds = null }: { r: RaidState; onGo
       <p><b>Purpose of visit:</b> {r.info.goal}</p>
       <div className="v5-intro-heroes">
         {r.heroes.map((h, i) => <figure key={h.id} style={{ animationDelay: `${i * 120}ms` }}>
-          <CharacterSprite look={h.look} classId={h.classId} pose="action" />
+          <HeroFace raid={r} hero={h} pose="action" />
           <figcaption><b>{h.name}</b><small>Lv {h.level} {CONTENT.adventurers.classes.find(c => c.id === h.classId)?.name ?? h.classId}</small><q>{h.line}</q></figcaption>
         </figure>)}
       </div>

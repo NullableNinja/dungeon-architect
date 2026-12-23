@@ -6,7 +6,7 @@ import { skillText } from '../engine/content05';
 import { CLASSES, MONSTERS } from '../engine/data';
 import { SKILL_IDS, type BossGate, type ClassId, type MonsterId, type SkillId, type StatusId } from '../engine/types';
 import { Background, Sprite, UiIcon } from './art';
-import { CharacterSprite, DirectorSprite, EffectSprite, FxSprite, MonsterSprite, StatusIcon, bossBackgroundUrl, hasDirectorArt } from './art05';
+import { CharacterSprite, DirectorSprite, EffectSprite, FxSprite, MonsterSprite, StatusIcon, battleStageFloor, battleStageUrl, hasDirectorArt, legacyBattleTheme } from './art05';
 import { fxFor } from '../engine/fx';
 import { beatDelay, EFFECT_MS, groupBeats } from './beats';
 import { buzz, play } from './sound';
@@ -128,12 +128,16 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
   const critTargets = new Set(current?.events.filter(e => e.kind === 'damage' && e.crit).map(e => e.target));
   const healTargets = new Set(current?.events.filter(e => e.kind === 'heal').map(e => e.target));
   const caption = current?.events.find(e => e.kind === 'damage' || e.kind === 'heal' || e.kind === 'ko' || e.kind === 'status')?.text ?? current?.events[0]?.text ?? '';
-  const bossBg = stage ?? (bossGate ? bossBackgroundUrl(bossGate) : undefined);
+  // Art wire: `theme` is the dungeon's art kit (a theme or a division): its biome-library battle / boss stage, else the
+  // neutral boss stage at a gate, else the legacy room backdrop. The floor band rides along as data for grounding checks.
+  const bossBg = stage ?? battleStageUrl(theme, bossGate);
+  const floor = stage ? null : battleStageFloor(theme, bossGate);
   const motion = { ['--beat' as string]: `${delay}ms`, ['--fx' as string]: `${EFFECT_MS}ms` } as CSSProperties;
 
   return <section className="v4-battle" aria-label="Auto battle">
     <div className={`v4-arena v5-arena ${shake ? 'v5-shake' : ''}`} data-speed={speed} style={motion}>
-      {bossBg ? <img className="v4-bg-img" src={bossBg} alt="" aria-hidden="true" draggable={false} /> : <Background id={`battle_${theme}`} />}
+      {bossBg ? <img className="v4-bg-img" src={bossBg} alt="" aria-hidden="true" draggable={false} data-floor-top={floor?.floorTop} style={floor ? { objectPosition: '50% 100%' } : undefined} />
+        : <Background id={`battle_${legacyBattleTheme(theme)}`} />}
       {battle.units.map((u, i) => {
         const alive = (hp[i] ?? 0) > 0;
         const lord = u.side === 'crew' ? directorOfUnit(u.id) : null; // v0.7 directors: their own art once it exists

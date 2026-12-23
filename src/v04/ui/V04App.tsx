@@ -54,7 +54,7 @@ import { GearScreen } from './GearScreen';
 import './gear.css';
 import { TavernScreen } from './TavernScreen';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
-import { version as APP_VERSION } from '../../../package.json';
+import { buildLabel } from './buildInfo';
 
 type Tab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
 const TABS: { id: Tab; label: string; icon: 'floor' | 'crew' | 'promotion' | 'blacksmith' | 'tavern' }[] = [
@@ -226,7 +226,7 @@ export function V04App() {
         <h2>Settings</h2>
         <label className="v4-toggle"><input type="checkbox" checked={settings.sound} onChange={e => setSettings((s: typeof settings) => ({ ...s, sound: e.target.checked }))} /> Sound effects</label>
         <label className="v4-toggle"><input type="checkbox" checked={settings.haptics} onChange={e => setSettings((s: typeof settings) => ({ ...s, haptics: e.target.checked }))} /> Vibration</label>
-        <p className="v4-muted">Dungeon Architect v{APP_VERSION} · playtest build.</p>
+        <p className="v4-muted v6-build-stamp">Dungeon Architect {buildLabel()}<br /><small>Compare this with the latest release Claude announces to know you are up to date.</small></p>
         <button type="button" className="v4-secondary danger" onClick={resetCompany}>Start a new company</button>
         <button type="button" className="v4-primary" onClick={() => setSettingsOpen(false)}>Done</button>
       </div>

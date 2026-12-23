@@ -212,6 +212,114 @@
       "rows": 1,
       "transparent": true,
       "batch": 2
+    },
+    {
+      "id": "stamp_hired",
+      "file": "stamps/hired.webp",
+      "width": 1024,
+      "height": 512,
+      "cellWidth": 1024,
+      "cellHeight": 512,
+      "columns": 1,
+      "rows": 1,
+      "transparent": true,
+      "batch": 3
+    },
+    {
+      "id": "stamp_merged",
+      "file": "stamps/merged.webp",
+      "width": 1024,
+      "height": 512,
+      "cellWidth": 1024,
+      "cellHeight": 512,
+      "columns": 1,
+      "rows": 1,
+      "transparent": true,
+      "batch": 3
+    },
+    {
+      "id": "stamp_claimed",
+      "file": "stamps/claimed.webp",
+      "width": 1024,
+      "height": 512,
+      "cellWidth": 1024,
+      "cellHeight": 512,
+      "columns": 1,
+      "rows": 1,
+      "transparent": true,
+      "batch": 3
+    },
+    {
+      "id": "stamp_collected",
+      "file": "stamps/collected.webp",
+      "width": 1024,
+      "height": 512,
+      "cellWidth": 1024,
+      "cellHeight": 512,
+      "columns": 1,
+      "rows": 1,
+      "transparent": true,
+      "batch": 3
+    },
+    {
+      "id": "stamp_cleared",
+      "file": "stamps/cleared.webp",
+      "width": 1024,
+      "height": 512,
+      "cellWidth": 1024,
+      "cellHeight": 512,
+      "columns": 1,
+      "rows": 1,
+      "transparent": true,
+      "batch": 3
+    },
+    {
+      "id": "texture_card_crimson",
+      "file": "textures/card_crimson.webp",
+      "width": 512,
+      "height": 512,
+      "cellWidth": 512,
+      "cellHeight": 512,
+      "columns": 1,
+      "rows": 1,
+      "transparent": false,
+      "batch": 3
+    },
+    {
+      "id": "texture_paper_manila",
+      "file": "textures/paper_manila.webp",
+      "width": 512,
+      "height": 512,
+      "cellWidth": 512,
+      "cellHeight": 512,
+      "columns": 1,
+      "rows": 1,
+      "transparent": false,
+      "batch": 3
+    },
+    {
+      "id": "texture_vellum",
+      "file": "textures/vellum.webp",
+      "width": 512,
+      "height": 512,
+      "cellWidth": 512,
+      "cellHeight": 512,
+      "columns": 1,
+      "rows": 1,
+      "transparent": false,
+      "batch": 3
+    },
+    {
+      "id": "texture_ink_speckle",
+      "file": "textures/ink_speckle.webp",
+      "width": 256,
+      "height": 256,
+      "cellWidth": 256,
+      "cellHeight": 256,
+      "columns": 1,
+      "rows": 1,
+      "transparent": true,
+      "batch": 3
     }
   ],
   "entries": [
@@ -844,6 +952,96 @@
       "width": 1024,
       "height": 512,
       "kind": "stamp"
+    },
+    {
+      "id": "hired",
+      "sheetId": "stamp_hired",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 512,
+      "kind": "stamp"
+    },
+    {
+      "id": "merged",
+      "sheetId": "stamp_merged",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 512,
+      "kind": "stamp"
+    },
+    {
+      "id": "claimed",
+      "sheetId": "stamp_claimed",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 512,
+      "kind": "stamp"
+    },
+    {
+      "id": "collected",
+      "sheetId": "stamp_collected",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 512,
+      "kind": "stamp"
+    },
+    {
+      "id": "cleared",
+      "sheetId": "stamp_cleared",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 512,
+      "kind": "stamp"
+    },
+    {
+      "id": "card_crimson",
+      "sheetId": "texture_card_crimson",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 512,
+      "height": 512,
+      "kind": "texture"
+    },
+    {
+      "id": "paper_manila",
+      "sheetId": "texture_paper_manila",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 512,
+      "height": 512,
+      "kind": "texture"
+    },
+    {
+      "id": "vellum",
+      "sheetId": "texture_vellum",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 512,
+      "height": 512,
+      "kind": "texture"
+    },
+    {
+      "id": "ink_speckle",
+      "sheetId": "texture_ink_speckle",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "kind": "texture"
     }
   ],
   "extras": [

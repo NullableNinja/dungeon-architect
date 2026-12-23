@@ -87,3 +87,18 @@ Run the source-asset validation: python3 art-source/fx-library/validate.py (Pill
 | 5 | vault_door_states | states | Closed, ajar, open, open and glowing |
 
 The atlas adds 24 occupied, transparent-background 256×256 source cells. Use the first four rows for screen effects. The last two rows are individually addressable UI or board states. Select these by the manifest's frame `state` field. Claude owns ceremony placement, timing and processor integration.
+
+## Batch 3 — Paper Material rewards
+
+![Paper Material reward effects in playback order](fx_paper_01.webp)
+
+| Row | Effect ID | Playback |
+|---:|---|---|
+| 0 | `confetti_burst` | Four-frame impact at 12 fps |
+| 1 | `seal_break` | Four-frame impact at 12 fps |
+| 2 | `red_tape_snip` | Four-frame impact at 12 fps |
+| 3 | `merger_slam` | Four-frame impact at 12 fps |
+| 4 | `coin_chips` | Four-frame impact at 12 fps |
+| 5 | `synergy_thread` | Four-frame loop at 8 fps |
+
+All six effects use the centre anchor. Play impacts in contact, peak, breakup, fade order.

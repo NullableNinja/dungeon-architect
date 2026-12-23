@@ -33,3 +33,7 @@ Run `python art-source/ui-kit/validate.py` from the repository root (requires Pi
 ## Paper Material threat stamps
 
 UI kit batch 2 adds FAVOURED, EVEN ODDS and RISKY. Their 1024×512 frames use the original APPROVED proportions, condensed capitals and a rounded double rule. Grain is applied to the opacity of the mint, gold and crimson inks. The three impressions were checked on near-black and cream.
+
+## Paper Material reward kit
+
+UI kit batch 3 adds HIRED, MERGED, CLAIMED, COLLECTED, and CLEARED using the same proportions and single-ink treatment. The crimson cardstock, manila kraft and pale lavender vellum use subtle repeating fibre. Crimson and manila have measured luminance variation of about 4.5% and 6.8% respectively. The black ink mask has about 85% alpha coverage.

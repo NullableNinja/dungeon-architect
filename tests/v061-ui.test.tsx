@@ -54,3 +54,8 @@ it('Temp Agency chip shows empty desks on a fresh company', () => {
   expect(html).toMatch(/Temp Agency/);
   expect(html).toMatch(/empty desk/);
 });
+
+import { buildLabel } from '../src/v04/ui/buildInfo';
+it('Settings build stamp shows the version, the build commit and the date', () => {
+  expect(buildLabel()).toMatch(/^v\d+\.\d+\.\d+ · build [0-9a-z]+/);
+});

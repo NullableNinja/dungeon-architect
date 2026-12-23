@@ -10,7 +10,7 @@ import {
 } from '../engine/directors';
 import { THEME_IDS, type ThemeId } from '../engine/types';
 import { DirectorSprite, directorPortraitUrl, type Pose } from './art05';
-import { directorAbilityName } from '../engine/text07'; // v0.7 art plumbing: directors.json names
+import { directorAbilityName, directorAuraName, directorBio, directorText, directorTitle } from '../engine/text07'; // v0.7 art plumbing: directors.json names; art wire: title, bio, aura
 import type { Act } from './act';
 import './v07.css';
 
@@ -64,13 +64,14 @@ function DirectorCard({ company, act, dir }: { company: CompanyState; act: Act; 
   const block = dir.level >= cap ? `At the level cap (${cap})` : company.souls < cost ? `Need ${abbreviate(cost - company.souls)} more souls` : null;
   return <article className="v7-dir-card" data-director={dir.id}>
     <div className="v7-dir-head"><DirectorPortrait id={dir.id} />
-      <div><h3>{directorName(dir.id)}</h3><small>Lord of {themeText(dir.id).name}</small>
+      <div><h3>{directorName(dir.id)}</h3><small>{directorTitle(dir.id) ?? `Lord of ${themeText(dir.id).name}`}</small>
         <div className="v7-dir-tags"><span className="v7-tag">Lv {dir.level} / {cap}</span>
           <span className="v7-tag">Tenure {dir.tenure}{dir.tenure ? ` (+${dir.tenure * 10}%)` : ''}</span>
           <span className={`v7-tag ${seat ? 'hot' : ''}`}>{seat ? `Sits in D${seat}` : 'Unseated'}</span></div></div></div>
     <dl className="v7-stats">{(['hp', 'atk', 'def', 'spd'] as const).map(k => <div key={k}><dt>{k.toUpperCase()}</dt><dd>{abbreviate(Math.round(stats[k]))}</dd></div>)}</dl>
-    <p className="v7-perk"><b>Aura</b> {spec.auraText} (every battle in their dungeon)</p>
-    <p className="v7-perk"><b>{directorAbilityName(dir.id)}</b> {spec.abilityText} (every 3rd action, in the Dungeon Heart)</p>
+    {directorBio(dir.id) && <p className="v7-intro">{directorBio(dir.id)}</p>}
+    <p className="v7-perk"><b>{directorAuraName(dir.id) || 'Aura'}</b> {spec.auraText} (every battle in their dungeon)</p>
+    <p className="v7-perk"><b>{directorAbilityName(dir.id)}</b> {spec.abilityText} (every 3rd action, in the Dungeon Heart){directorText(dir.id).abilityFlavor ? <><br /><em>{directorText(dir.id).abilityFlavor}</em></> : null}</p>
     <div className="v7-row">
       <button type="button" className="v7d-btn primary" disabled={!!block} onClick={() => act(c => levelUpDirector(c, dir.id), 'level')}>
         Level up<small>{block ?? `${abbreviate(cost)} souls`}</small></button>

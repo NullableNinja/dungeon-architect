@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
 CONTENT = REPO / 'src/v04/content'
 CELL = 256
-SHEETS = (('roster_03', 12), ('roster_04', 18))
+SHEETS = (('roster_03', 12, 1), ('roster_04', 18, 1), ('roster_01', 0, 2), ('roster_02', 6, 2))
 
 
 def engine_ids(path, constant):
@@ -98,20 +98,20 @@ def validate_alpha(frame, label):
 def validate_art(types):
     manifest = json.loads((ROOT / 'manifest.json').read_text(encoding='utf-8'))
     assert (manifest['schemaVersion'], manifest['facing'], manifest['baselineY']) == (1, 'right', 225)
-    assert (manifest['characterCount'], manifest['combatMonsterCount'], manifest['officeStaffCount']) == (24, 24, 0)
-    assert (manifest['frameCount'], manifest['frameWidth'], manifest['frameHeight']) == (48, CELL, CELL)
-    assert tuple(sheet['id'] for sheet in manifest['sheets']) == tuple(sheet for sheet, _ in SHEETS)
-    assert {path.name for path in ROOT.glob('*.webp')} == {f'{sheet}.webp' for sheet, _ in SHEETS}
+    assert (manifest['characterCount'], manifest['combatMonsterCount'], manifest['officeStaffCount']) == (48, 48, 0)
+    assert (manifest['frameCount'], manifest['frameWidth'], manifest['frameHeight']) == (96, CELL, CELL)
+    assert tuple(sheet['id'] for sheet in manifest['sheets']) == tuple(sheet for sheet, _, _ in SHEETS)
+    assert {path.name for path in ROOT.glob('*.webp')} == {f'{sheet}.webp' for sheet, _, _ in SHEETS}
     counts = Counter(character['monsterId'] for character in manifest['characters'])
-    assert manifest['monsterCounts'] == {monster: 2 if index >= 12 else 0 for index, monster in enumerate(types)}
+    assert manifest['monsterCounts'] == {monster: 2 for monster in types}
     assert counts == {monster: count for monster, count in manifest['monsterCounts'].items() if count}
     characters = {character['id']: character for character in manifest['characters']}
-    assert len(characters) == len(manifest['characters']) == 24
-    assert set(characters) == {f'{monster}_{look:02}' for monster in types[12:] for look in (1, 2)}
+    assert len(characters) == len(manifest['characters']) == 48
+    assert set(characters) == {f'{monster}_{look:02}' for monster in types for look in (1, 2)}
 
     hashes = set()
-    for sheet, (sheet_id, offset) in zip(manifest['sheets'], SHEETS):
-        assert sheet == dict(id=sheet_id, file=f'{sheet_id}.webp', batch=1, width=1024, height=1536,
+    for sheet, (sheet_id, offset, batch) in zip(manifest['sheets'], SHEETS):
+        assert sheet == dict(id=sheet_id, file=f'{sheet_id}.webp', batch=batch, width=1024, height=1536,
                              columns=4, rows=6, frameWidth=CELL, frameHeight=CELL, characterCount=12)
         path = ROOT / sheet['file']
         assert path.stat().st_size <= 450_000, (sheet_id, 'atlas budget')
@@ -134,7 +134,7 @@ def validate_art(types):
                         digest = hashlib.sha256(image.tobytes()).digest()
                         assert digest not in hashes, (label, pose, 'duplicate frame')
                         hashes.add(digest)
-    assert len(hashes) == 48
+    assert len(hashes) == 96
 
 
 def main():
@@ -142,7 +142,7 @@ def main():
     assert len(types) == len(set(types)) == 24
     validate_text(types)
     validate_art(types)
-    print('PASS: 2 Paper Material atlases, 24 looks, 48 unique frames, 24 new monster profiles, and 64 room names.')
+    print('PASS: 4 Paper Material atlases, 48 looks, 96 unique frames, 24 new monster profiles, and 64 room names.')
 
 
 if __name__ == '__main__':

@@ -16,4 +16,10 @@ The envelope and wax seal keep separate states for the contract reveal. All othe
 
 ![Decorative Paper Material atlas with clips, tape, wax seals, envelopes and markers](ornaments_01.webp)
 
+## Rewards and away screen
+
+| Reward and Case Files card back | While you were away header |
+| --- | --- |
+| ![Black cardstock with a gold double rule and a horned company seal](card_back.webp) | ![Desk out-tray with coins, a vial, a gem, gear, a timecard and a coffee mug](haul_header.webp) |
+
 Run `python3 art-source/paper-kit/validate.py` from the repository root.

@@ -1,0 +1,526 @@
+{
+  "schemaVersion": 1,
+  "grades": [
+    {
+      "index": 0,
+      "title": "Intern",
+      "line": "New title, new badge. The coffee pot is still facing disciplinary action."
+    },
+    {
+      "index": 1,
+      "title": "Associate",
+      "line": "New title issued. Please choose a career path before the ink dries."
+    },
+    {
+      "index": 2,
+      "title": "Specialist",
+      "line": "New title issued. Your desk drawer now counts as specialist equipment."
+    },
+    {
+      "index": 3,
+      "title": "Senior Specialist",
+      "line": "New title issued. Colleagues may now ask if you have a minute."
+    },
+    {
+      "index": 4,
+      "title": "Lead",
+      "line": "New title issued. Your name goes at the top of the late-shift sheet."
+    },
+    {
+      "index": 5,
+      "title": "Principal",
+      "line": "New title issued. You can finally sign the form that requests more forms."
+    },
+    {
+      "index": 6,
+      "title": "Distinguished",
+      "line": "New title issued. The clerk had to widen the nameplate."
+    },
+    {
+      "index": 7,
+      "title": "Legend",
+      "line": "New title issued. Your old nameplate is now in the archives."
+    },
+    {
+      "index": 8,
+      "title": "Legendary Distinction",
+      "line": "New title issued. The binder gets a fresh tab for this one."
+    }
+  ],
+  "paths": {
+    "goblin_grunt": {
+      "enforcer": {
+        "name": "Enforcer",
+        "flavor": "Looks for a weak spot. Calls it a performance review."
+      },
+      "safety_inspector": {
+        "name": "Safety Inspector",
+        "flavor": "Calibrates every trap before declaring the corridor open."
+      },
+      "foreman": {
+        "name": "Foreman",
+        "flavor": "Gets fresh hinges into the upgrade budget by reusing the old invoice."
+      }
+    },
+    "slime_intern": {
+      "absorption": {
+        "name": "Absorption Specialist",
+        "flavor": "Clocks in behind a cushion of overtime jelly."
+      },
+      "recycling": {
+        "name": "Recycling Specialist",
+        "flavor": "Filters spare bones from the cleanup slurry and sorts them by size."
+      },
+      "sanitation": {
+        "name": "Sanitation Lead",
+        "flavor": "Lifts a coworker's lingering curses and leaves the floor squeaky."
+      }
+    },
+    "goblin_shaman": {
+      "arcane_auditor": {
+        "name": "Arcane Auditor",
+        "flavor": "Finds the gap in every ward the way an auditor finds a missing receipt."
+      },
+      "elemental_tech": {
+        "name": "Elemental Technician",
+        "flavor": "Tunes the crew's raid spells to the setting marked Do Not Touch."
+      },
+      "ritual_coordinator": {
+        "name": "Ritual Coordinator",
+        "flavor": "Leaves a recovery circle on the floor for the crew after each fight."
+      }
+    },
+    "skeleton_clerk": {
+      "claims_medic": {
+        "name": "Claims Medic",
+        "flavor": "Patches coworkers with a roll of bandages and an approved expense code."
+      },
+      "records_archivist": {
+        "name": "Records Archivist",
+        "flavor": "Turns each raid into a training file the crew can learn from."
+      },
+      "compliance": {
+        "name": "Compliance Officer",
+        "flavor": "Serves an injunction that takes the force out of weapons and spells."
+      }
+    },
+    "mimic_accountant": {
+      "revenue_collector": {
+        "name": "Revenue Collector",
+        "flavor": "Counts the coins with its teeth. The till balances every time."
+      },
+      "vault_custodian": {
+        "name": "Vault Custodian",
+        "flavor": "Puts a lock on the vault and a less friendly lock inside it."
+      },
+      "procurement": {
+        "name": "Procurement Lead",
+        "flavor": "Inspects the haul and occasionally finds a better item in the packing."
+      }
+    },
+    "imp_marketing": {
+      "campaign_blaster": {
+        "name": "Campaign Blaster",
+        "flavor": "Targets a single hero and calls the splash campaign reach."
+      },
+      "brand_hexer": {
+        "name": "Brand Hexer",
+        "flavor": "A well-placed review takes the confidence out of a hero's swing."
+      },
+      "pr_director": {
+        "name": "PR Director",
+        "flavor": "Turns a routine memo into an invoice the dungeon can collect."
+      }
+    },
+    "ogre_bouncer": {
+      "enforcer": {
+        "name": "Enforcer",
+        "flavor": "Steps into the line of fire and asks the front of the line for ID."
+      },
+      "security": {
+        "name": "Security Specialist",
+        "flavor": "Pads the uniform against sharp objects and sharper spells."
+      },
+      "shift_marshal": {
+        "name": "Shift Marshal",
+        "flavor": "Keeps the crew moving with the urgency of a closing announcement."
+      }
+    },
+    "spider_hr": {
+      "toxic_relations": {
+        "name": "Toxic Relations",
+        "flavor": "Each complaint adds another dose to the case file."
+      },
+      "benefits": {
+        "name": "Benefits Specialist",
+        "flavor": "A better benefits package puts some spring in every leg on the shift."
+      },
+      "recruitment": {
+        "name": "Recruitment Lead",
+        "flavor": "Hires within budget by posting the same vacancy on every strand."
+      }
+    },
+    "hellhound_courier": {
+      "express": {
+        "name": "Express Delivery",
+        "flavor": "Takes the shortest route even when the floor plan says Laundry."
+      },
+      "pack_leader": {
+        "name": "Pack Leader",
+        "flavor": "The crew hits harder when the courier sets the pace."
+      },
+      "bloodhound": {
+        "name": "Bloodhound",
+        "flavor": "Claims a little health back with each signed bite receipt."
+      }
+    },
+    "gargoyle_night_guard": {
+      "stone_wall": {
+        "name": "Stone Wall",
+        "flavor": "Fortifies the stonework on its own time. The uniform still fits."
+      },
+      "watchman": {
+        "name": "Watchman",
+        "flavor": "Clocks in under a protective stone visor before the doors open."
+      },
+      "rooftop_patrol": {
+        "name": "Rooftop Patrol",
+        "flavor": "Watches the vault from the cornice nobody thought to check."
+      }
+    },
+    "kobold_trap_technician": {
+      "rigging": {
+        "name": "Rigging Engineer",
+        "flavor": "Tensions the springs to give every dungeon trap a firmer handshake."
+      },
+      "maintenance": {
+        "name": "Maintenance Lead",
+        "flavor": "Keeps upgrade costs down with a drawer of salvaged spare parts."
+      },
+      "demolitions": {
+        "name": "Demolitions Expert",
+        "flavor": "Finds the weak seam in plate or enchantment without lifting the hood."
+      }
+    },
+    "orc_union_rep": {
+      "shop_steward": {
+        "name": "Shop Steward",
+        "flavor": "Negotiates a sturdier shift for everyone on the crew."
+      },
+      "strike_organiser": {
+        "name": "Strike Organiser",
+        "flavor": "Puts extra force behind each strike after the vote is counted."
+      },
+      "bargaining": {
+        "name": "Collective Bargaining",
+        "flavor": "Brings home more raid gold under a narrowly worded contract."
+      }
+    },
+    "mummy_records_clerk": {
+      "archive_keeper": {
+        "name": "Archive Keeper",
+        "flavor": "Files each raid where the staff can learn from it."
+      },
+      "preservation": {
+        "name": "Preservation Expert",
+        "flavor": "Adds durable wrap and a note asking colleagues to keep dry."
+      },
+      "curse_dept": {
+        "name": "Curse Department",
+        "flavor": "Sometimes slips a weakening curse in with the returned forms."
+      }
+    },
+    "gremlin_it": {
+      "network_admin": {
+        "name": "Network Admin",
+        "flavor": "Gets more out of every raid spell after routing it through the good cable."
+      },
+      "patch_tuesday": {
+        "name": "Patch Tuesday",
+        "flavor": "Runs a recovery patch on the crew after every fight."
+      },
+      "hacker": {
+        "name": "Penetration Tester",
+        "flavor": "Finds the unpatched seam in armour and magical wards."
+      }
+    },
+    "cultist_compliance_officer": {
+      "ritual_auditor": {
+        "name": "Ritual Auditor",
+        "flavor": "Checks every healing rite against the current edition of the manual."
+      },
+      "policy_enforcer": {
+        "name": "Policy Enforcer",
+        "flavor": "An obscure clause makes armour and wards less effective on this shift."
+      },
+      "tithe_collector": {
+        "name": "Tithe Collector",
+        "flavor": "Adds a small ritual fee to the gold collected after a raid."
+      }
+    },
+    "wisp_consultant": {
+      "strategy": {
+        "name": "Strategy Consultant",
+        "flavor": "Points the crew toward the soft spots, then submits a travel claim."
+      },
+      "lead_generation": {
+        "name": "Lead Generation",
+        "flavor": "Occasionally talks a haul item into a more promising market segment."
+      },
+      "smoke_mirrors": {
+        "name": "Smoke and Mirrors",
+        "flavor": "Leaves attacks swinging through the slide the wisp was just on."
+      }
+    },
+    "succubus_sales_rep": {
+      "closer": {
+        "name": "Closer",
+        "flavor": "Knows the moment a hero's guard drops and the deal can be signed."
+      },
+      "upsell": {
+        "name": "Upsell Specialist",
+        "flavor": "Sells the raid a premium package and pockets the difference."
+      },
+      "retention": {
+        "name": "Retention Specialist",
+        "flavor": "Renews some of her health with every hit that lands."
+      }
+    },
+    "lich_accountant": {
+      "ledger_keeper": {
+        "name": "Ledger Keeper",
+        "flavor": "Closes each fight with extra bones sitting neatly in the asset column."
+      },
+      "undying_assets": {
+        "name": "Undying Assets",
+        "flavor": "Starts behind a shield backed by long-term skeletal reserves."
+      },
+      "deferred_comp": {
+        "name": "Deferred Compensation",
+        "flavor": "Issues a health payment to the crew after they clock out of a fight."
+      }
+    },
+    "minotaur_middle_manager": {
+      "performance": {
+        "name": "Performance Manager",
+        "flavor": "Gets the whole crew hitting harder with a brisk hallway check-in."
+      },
+      "escalation": {
+        "name": "Escalation Path",
+        "flavor": "Puts heavier blows through the fast lane in the org chart."
+      },
+      "maze_planner": {
+        "name": "Maze Planner",
+        "flavor": "Cuts the budget for room and trap upgrades by reusing sound walls."
+      }
+    },
+    "werewolf_night_lead": {
+      "pack_mentality": {
+        "name": "Pack Mentality",
+        "flavor": "The pack strikes harder when the shift lead keeps it together."
+      },
+      "full_moon": {
+        "name": "Full Moon Overtime",
+        "flavor": "Makes critical hits count when the late shift runs into overtime."
+      },
+      "night_watch": {
+        "name": "Night Watch",
+        "flavor": "Moves out of the way before the attack clocks in."
+      }
+    },
+    "banshee_receptionist": {
+      "front_desk": {
+        "name": "Front Desk",
+        "flavor": "Slows heroes down by asking them to check in again."
+      },
+      "hold_music": {
+        "name": "Hold Music",
+        "flavor": "Put through to a stronger raid spell by the power of the hold queue."
+      },
+      "call_screening": {
+        "name": "Call Screening",
+        "flavor": "Starts each fight protected behind a very firm Please Hold sign."
+      }
+    },
+    "plague_doctor": {
+      "occupational_health": {
+        "name": "Occupational Health",
+        "flavor": "Makes the healing go further with a properly measured dose."
+      },
+      "quarantine": {
+        "name": "Quarantine Officer",
+        "flavor": "Clears a coworker's symptoms before the first incident report reaches HR."
+      },
+      "field_medic": {
+        "name": "Field Medic",
+        "flavor": "Checks the crew after each fight and patches them up in the corridor."
+      }
+    },
+    "brimstone_golem_doorman": {
+      "bouncer_protocol": {
+        "name": "Bouncer Protocol",
+        "flavor": "Takes extra punishment in a coat rated for difficult guests."
+      },
+      "heat_shield": {
+        "name": "Heat Shield",
+        "flavor": "Keeps hostile magic out with insulation tucked under the collar."
+      },
+      "furnace_duty": {
+        "name": "Furnace Duty",
+        "flavor": "Runs the dungeon's traps hot enough to leave an impression."
+      }
+    },
+    "wraith_auditor": {
+      "forensic": {
+        "name": "Forensic Auditor",
+        "flavor": "Looks through defensive layers for the discrepancy that matters."
+      },
+      "hostile_review": {
+        "name": "Hostile Review",
+        "flavor": "Sometimes leaves a target too rattled to swing as hard."
+      },
+      "ghost_writer": {
+        "name": "Ghost Writer",
+        "flavor": "Drafts memos with better payouts and no finger marks on the envelopes."
+      }
+    },
+    "fallen_angel_chaplain": {
+      "last_rites": {
+        "name": "Last Rites",
+        "flavor": "A stronger recovery prayer is now part of the benefits package."
+      },
+      "guardian": {
+        "name": "Guardian Angel",
+        "flavor": "Watches the crew's backs with a very practical blessing."
+      },
+      "benediction": {
+        "name": "Benediction",
+        "flavor": "Leaves a blessing on the shift report to speed recovery after a fight."
+      }
+    },
+    "beholder_auditor": {
+      "eye_for_detail": {
+        "name": "Eye for Detail",
+        "flavor": "Finds exposed seams even while filing the previous finding."
+      },
+      "oversight": {
+        "name": "Oversight Committee",
+        "flavor": "Subjects heroes to an inquiry that saps both muscle and spellwork."
+      },
+      "many_eyed": {
+        "name": "Many-Eyed Review",
+        "flavor": "Copies every other hero in on the findings whenever the special lands."
+      }
+    },
+    "djinn_concierge": {
+      "wish_fulfilment": {
+        "name": "Wish Fulfilment",
+        "flavor": "A modest service fee adds to the raid's gold."
+      },
+      "room_service": {
+        "name": "Room Service",
+        "flavor": "Sends a restorative tray to the crew after a fight."
+      },
+      "lamp_upgrade": {
+        "name": "Lamp Upgrade",
+        "flavor": "Sometimes brings back a better grade of loot with the same claim ticket."
+      }
+    },
+    "chimera_liaison": {
+      "cross_functional": {
+        "name": "Cross-Functional Lead",
+        "flavor": "Brings the whole crew up to standard after the heads agree on one."
+      },
+      "three_heads": {
+        "name": "Three Heads Better",
+        "flavor": "The department heads put a little more weight behind every swing."
+      },
+      "synergy": {
+        "name": "Synergy Officer",
+        "flavor": "Turns a joint planning session into stronger raid spells."
+      }
+    },
+    "hydra_board_member": {
+      "hostile_takeover": {
+        "name": "Hostile Takeover",
+        "flavor": "The board can absorb more damage between emergency votes."
+      },
+      "portfolio": {
+        "name": "Diversified Portfolio",
+        "flavor": "Shares the board's reserves so the rest of the crew can stay standing."
+      },
+      "golden_parachute": {
+        "name": "Golden Parachute",
+        "flavor": "Starts every fight behind a protection clause with a gold seal."
+      }
+    },
+    "dragon_cfo": {
+      "treasure_hoarder": {
+        "name": "Treasure Hoarder",
+        "flavor": "Converts a good raid into an even better gold statement."
+      },
+      "fire_sale": {
+        "name": "Fire Sale",
+        "flavor": "A special starts the sale, and the heat reaches every aisle."
+      },
+      "audit_committee": {
+        "name": "Audit Committee",
+        "flavor": "Pierces armour and wards when the dragon finds a gap in the paperwork."
+      }
+    },
+    "kraken_logistics_chief": {
+      "supply_chain": {
+        "name": "Supply Chain",
+        "flavor": "Keeps spare bones moving from every fight to the stockroom."
+      },
+      "deep_logistics": {
+        "name": "Deep Logistics",
+        "flavor": "Sets a brisker pace for every coworker on the loading crew."
+      },
+      "freight": {
+        "name": "Freight Handler",
+        "flavor": "Reinforces the chief's harness with straps rated for heavy cargo."
+      }
+    },
+    "archdemon_vp": {
+      "executive_presence": {
+        "name": "Executive Presence",
+        "flavor": "The whole crew works better when the VP stops by the floor."
+      },
+      "restructuring": {
+        "name": "Hostile Restructuring",
+        "flavor": "Strips layers of armour and resistance from the visiting department."
+      },
+      "stock_options": {
+        "name": "Stock Options",
+        "flavor": "Pays out a better share of the dungeon's raid gold."
+      }
+    }
+  },
+  "choose": [
+    "Choose the work you want on your new badge. The desk assignment stays put.",
+    "Pick a career path for this Associate. The other forms go back in the drawer.",
+    "This Associate is eligible for a specialty. Select the duties to add to the file.",
+    "Choose a role to put on the record. A later change takes a respec."
+  ],
+  "promotion": [
+    "Merger filed. The resulting employee moves to the next rarity.",
+    "Merger complete. The combined employee can collect the upgraded badge.",
+    "Merger approved. There is a single personnel file stamped at the higher rarity.",
+    "Merger complete. Archive the old records under Combined Operations."
+  ],
+  "renewal": {
+    "offer": [
+      "This employee is at the cap. Optional Renewal spends souls to restart and earn a star.",
+      "The cap is full. Choose Renewal to restart with a star and keep the assigned career path.",
+      "Renewal is optional. This employee starts over with a star and keeps their gear.",
+      "The Renewal slip is open. The employee can start over with a star or keep the current level."
+    ],
+    "ceremony": [
+      "Renewal filed. The employee starts over with a star, the same name and the same gear.",
+      "The new star is on the badge. The face and gear on file still match.",
+      "The career level starts over. The employee keeps the chosen path and gains a star.",
+      "Renewal complete. The employee can keep the old uniform and add the star."
+    ]
+  }
+}

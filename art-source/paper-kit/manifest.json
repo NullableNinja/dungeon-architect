@@ -42,6 +42,30 @@
       "frameWidth": 256,
       "frameHeight": 256,
       "entryCount": 16
+    },
+    {
+      "id": "card_back",
+      "file": "card_back.webp",
+      "batch": 2,
+      "width": 512,
+      "height": 768,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 512,
+      "frameHeight": 768,
+      "entryCount": 1
+    },
+    {
+      "id": "haul_header",
+      "file": "haul_header.webp",
+      "batch": 2,
+      "width": 1024,
+      "height": 512,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1024,
+      "frameHeight": 512,
+      "entryCount": 1
     }
   ],
   "entries": [
@@ -606,6 +630,40 @@
           "y": 768,
           "width": 256,
           "height": 256
+        }
+      ]
+    },
+    {
+      "id": "card_back",
+      "kind": "card_back",
+      "sheetId": "card_back",
+      "tier": "approved-upcoming",
+      "use": "WP-06 reward and Case Files card flips",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 512,
+          "height": 768
+        }
+      ]
+    },
+    {
+      "id": "haul_header",
+      "kind": "vignette",
+      "sheetId": "haul_header",
+      "tier": "approved-upcoming",
+      "use": "WP-05 while-you-were-away header",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 512
         }
       ]
     }
