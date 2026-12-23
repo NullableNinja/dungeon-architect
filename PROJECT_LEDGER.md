@@ -2352,3 +2352,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Team A (saves and safety: two-tab lock, overflow guards and the D60 curve clamp, itemDust clamp, save repair/backups/quota banner, loss streak, CSP, double activation, chunk retry, simulator) and Team B (gameplay and UI: Gear/Crew paging, Auto-continue re-arm and pause banner, calm-moment holds, reduced-motion toasts, gesture-only haptics, explainer fixes, view-only Show all features, Remodel caps and trap price, Hoard cap, Free labels and training badge, Briefing merges, copy, chits, away time, clock re-stamp, temp/voucher gating) merged; one V04App.tsx conflict (title/re-stamp effects beside the tab lock) kept both.
 - Decisions 1 and 2 (doc 41) taken yes under Tommy's delegation.
 - Evidence: 1,337 tests passed (52 skipped). [Work log](worklogs/claude/20261224-claude-v092-001.md).
+
+<!-- change: 20261224-claude-v092-validator-001 -->
+### 20261224-claude-v092-validator-001 — fix: ui-kit validator accepts the v0.9.2 Forge explainer
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- The clean-copy release check found art-source/ui-kit/validate.py hard-codes the handbook explainer ids; v0.9.2's R-016 added a 'forge' explainer (the Forge now opens at the D1 clear). The expected list now includes it; every other handbook rule is unchanged.
+- Evidence: All art-source validators PASS. [Work log](worklogs/claude/20261224-claude-v092-validator-001.md).
+- Next: Publish v0.9.2 from this commit.

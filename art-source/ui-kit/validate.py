@@ -137,7 +137,7 @@ handbook=json.loads((root.parents[1]/'src/v04/content/handbook.json').read_text(
 text_ids={
  'pages':('raids forks alarm stations traps cards loot managers promotion blacksmith autopilot tavern crew forge treasury'.split(),{'title':32,'body':420,'example':160}),
  'coach':('intro stations roll tiles alarm fork outcome'.split(),{'line':110}),
- 'explainers':('forks cards blacksmith managers soul_tuning treasury'.split(),{'title':32,'body':220}),
+ 'explainers':('forks cards forge blacksmith managers soul_tuning treasury'.split(),{'title':32,'body':220}), # v0.9.2 R-016: Forge explainer at the D1 clear
 }
 for k,(ids,limits) in text_ids.items():
     assert [x['id'] for x in handbook[k]]==ids
