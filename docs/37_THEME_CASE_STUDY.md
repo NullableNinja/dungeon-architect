@@ -1,6 +1,6 @@
 # 37 — Theme case study: which paper world is Dungeon Architect?
 
-**Status:** recommendation for Tommy's decision. **Target:** v0.9 theming. **Author:** Claude (lead developer), 2026-12-23.
+**Status:** DECIDED 2026-12-23. Tommy: "that's the one I'll go with" — the top scorer (A, the Scrapbook, 28/35) in the recommended blend, with the infernal layer and the infernal desk. **Target:** v0.9 theming. **Author:** Claude (lead developer), 2026-12-23.
 **Mockups:** [theme-case-study/](theme-case-study/) (row-a/b/c PNGs at 390×844, plus the HTML sources and the generator).
 
 ## Why this study

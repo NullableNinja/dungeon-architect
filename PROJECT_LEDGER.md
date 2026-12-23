@@ -1711,3 +1711,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Live phone smoke (tests/e2e against https://nullableninja.github.io/dungeon-architect/, pre-installed Chromium): first session and fresh-company tab tour at 390×844 and 360×640 passed, zero browser errors; the golden-save tours ran on the release build before publishing (40/40).
 - Fix: the smoke tests navigated to '/', which is the domain root under a GitHub Pages sub-path (404); they now use './'.
 - Evidence: [work log](worklogs/claude/20261223-claude-v072-live-001.md).
+
+<!-- change: 20261223-claude-theme-decision-001 -->
+### 20261223-claude-theme-decision-001 — docs: v0.9 theme decided — company scrapbook blend with the infernal layer and desk
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy chose the top-scoring option from doc 37: the Scrapbook frame (28/35) as the company's own scrapbook, blueprint raid board, office props as content, plus the infernal layer (singed paper, ember accents, horned wax seals, demons in the visible slots) on the basalt-and-lava desk. Queue gains a HOLD item for the v0.9 theme art.
+- Evidence: Docs only; ledger guard. [Work log](worklogs/claude/20261223-claude-theme-decision-001.md).
+- Next: v0.9: token sheet and re-skin after v0.8 ships.
