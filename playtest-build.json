@@ -1,12 +1,12 @@
 {
-  "version": "0.7.1",
-  "milestone": "v0.7.1 art drop: the Codex art stack and Paper Material batch 1 wired into the game (themed boards, tiles, traps, stages, gear icons, chests, Directors, investors, audit stages, talent icons, loot ceremony, 24 new monster types' looks); version and build stamp in Settings",
+  "version": "0.7.2",
+  "milestone": "v0.7.2: monster Auto-merge, Staffing plan (fill every empty desk, rebalance to the frontier), landing-aware Auto-path, supervisor training capped to each dungeon's level band, battle flash box fix; Paper Material batches 2-3 art (career badges, Renewal stars, career effects)",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "ec5033b169ba590b7a7d6985577d6ad169f4829c",
-  "sourceTree": "4b10fe6097a43b2e3bf45ff146be69209d8a7d55",
-  "automatedTests": { "passed": 813, "total": 813, "skipped": 2 },
-  "contentSource": "ChatGPT/Codex PRs #7–#26",
+  "sourceCommit": "69f6a7b91b218f3d8604999788ac263f55814112",
+  "sourceTree": "81829df3fd603df6f9d76eb6a919bd98fa0d3582",
+  "automatedTests": { "passed": 914, "total": 914, "skipped": 17, "phoneSmoke": "40/40" },
+  "contentSource": "ChatGPT/Codex PRs #7–#35",
   "productionRelease": false,
-  "previousDeployment": "277c943"
+  "previousDeployment": "9bcaf4d"
 }

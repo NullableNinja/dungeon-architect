@@ -1482,6 +1482,214 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: Suite green; tests/test_art_processor.py OK; all source validators PASS; build OK; 390×844 smoke (Home, incident report, raid, Treasury, Company, Buyout boardroom, Strategy Board, Hire): zero page errors, zero HTTP errors, zero broken images. [Work log](worklogs/claude/20261223-claude-v071-art-drop-001.md).
 - Next: Publish v0.7.1 (approved by Tommy).
 
+<!-- change: 20261223-codex-paper-material-batch2-001 -->
+### 20261223-codex-paper-material-batch2-001 — Paper Material Batch 2 source delivery
+- Date: 2026-12-23 UTC. Codex, queue item 2 and Doc 30 §5, `codex/paper-material-batch-2` from Claude’s `708c221`.
+- Delivered 14 new WebPs totalling 2,232,590 bytes. Completed looks 01–02 for all 24 new monsters, six paper reward effects, the reward card back, the away header, five reward stamps and four repeating textures.
+- Evidence: All four cumulative validators and both Python processor tests passed. Full Vitest suite passed 798 tests with two skipped. Typecheck passed. [Work log](worklogs/codex/20261223-codex-paper-material-batch2-001.md).
+- Claude owns runtime integration. Batch 3 opens after Batch 2 merges.
+
+<!-- change: 20261223-codex-pr33-ledger-sync-001 -->
+### 20261223-codex-pr33-ledger-sync-001 — Reconcile Paper Material Batch 2 with Claude's runtime art drop
+- Date: 2026-12-23 UTC. Codex, PR #33. Retained both ledger histories and the original art-source delivery on the ec5033b base.
+- Evidence: All four source validators and three processor tests passed. In isolated QA, generating the six new FX entries resolved the art-wire test and all 76 focused tests passed. [Work log](worklogs/codex/20261223-codex-pr33-ledger-sync-001.md).
+- Runtime integration needs the new FX metadata, and the ink mask needs its source alpha preserved by the processor.
+
+<!-- change: 20261223-claude-pr33-merge-001 -->
+### 20261223-claude-pr33-merge-001 — Merge PR #33 (Paper Material batch 2) with runtime effects and ink-speckle alpha
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: art integration (Tommy's request), branch claude/focused-ptolemy-0g8hln.
+- Reviewed #33 (548d623, a44da00) against ec5033b: fx-library fx_paper_01, paper-kit card back and haul header, roster-library roster_01/02 (looks 01–02 for all 24 types), ui-kit reward stamps and textures, and validator extensions. fx-library, paper-kit, roster-library and ui-kit validators PASS; ledger guard PASS on both commits.
+- Generated the six batch-2 runtime effects (confetti_burst, seal_break, red_tape_snip, merger_slam, coin_chips, synergy_thread) and their fx.json index entries with the processor (anomalies: none). Processor fix: textures that use transparency keep their alpha (ink_speckle is RGBA 0–255); opaque textures stay RGB. Regression test added to tests/test_art_processor.py. Two art tests made batch-agnostic (roster looks now exist for some types).
+- Evidence: Tests  813 passed; tests/test_art_processor.py OK; tsc clean. [Work log](worklogs/claude/20261223-claude-pr33-merge-001.md).
+- Next: mark Batch 3 GO; doc 33 PRs.
+
+<!-- change: 20261223-claude-chatgpt-queue-004 -->
+### 20261223-claude-chatgpt-queue-004 — docs: queue — Paper Material batch 2 MERGED, batch 3 GO
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- PR #33 (batch 2) merged as 20939c8f5 after review, runtime effect generation and the ink-speckle alpha fix; queue item 2 marked MERGED and item 3 (batch 3) opened. Later batches and HOLD items keep their gates.
+- Evidence: Docs only; ledger guard. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-004.md).
+- Next: ChatGPT starts batch 3; doc 33 PR merges.
+<!-- change: 20261223-codex-text-careers-001 -->
+### 20261223-codex-text-careers-001 — content: v0.8 careers copy
+- Date: 2026-12-23 (UTC). Actor: Codex. Task: doc 33 T1, branch codex/v08-text-careers, base 1913026.
+- Authored copy for all 96 career paths, nine career titles, and four four-line event pools. Preserved engine IDs and titles, used Merger wording under the existing schema key, and added no numerical claims to flavour lines.
+- Evidence: `npx vitest run tests/v07-careers.test.ts tests/content-gate.test.ts` returned `Test Files  2 passed (2)` and `Tests  98 passed (98)`. Shape check printed `PASS: 32 types x 3 paths, 9 grades`. [Work log](worklogs/codex/20261223-codex-text-careers-001.md).
+- Next: Review a personnel file and the Associate path chooser at 390×844. Doc 30 batch 3 uses this JSON after it lands.
+
+<!-- change: 20261223-codex-text-careers-sync-001 -->
+### 20261223-codex-text-careers-sync-001 — coordination: reconcile Careers with Claude v0.7.1
+- Date: 2026-12-23 (UTC). Actor: Codex. Task: Doc 33 T1 branch sync, codex/v08-text-careers, incorporating target 708c221.
+- Preserved Claude's build-stamp revision and the original Careers delivery. Resolved the ledger-only conflict with the full target history followed by the Careers entry.
+- Evidence: `npx vitest run tests/v07-careers.test.ts tests/content-gate.test.ts` — `Test Files  2 passed (2)`, `Tests  98 passed (98)`. JSON structure — `PASS: 32 types x 3 paths, 9 grades`. [Work log](worklogs/codex/20261223-codex-text-careers-sync-001.md).
+- Next: Review Careers PR #27 against Claude's integration branch.
+
+<!-- change: 20261223-codex-text-careers-sync-002 -->
+### 20261223-codex-text-careers-sync-002 — coordination: sync Careers after the v0.7.1 art drop
+- Date: 2026-12-23 (UTC). Actor: Codex. Task: Doc 33 T1 branch sync, codex/v08-text-careers, incorporating target ec5033b.
+- Preserved Claude's art wiring and art-drop revisions, the Careers delivery and its prior sync record. Resolved the sole ledger conflict without changing the Careers JSON.
+- Evidence: `npx vitest run tests/v07-careers.test.ts tests/content-gate.test.ts --maxWorkers=2` — `Test Files  2 passed (2)`, `Tests  98 passed (98)`. JSON structure — `PASS: 32 types x 3 paths, 9 grades`. [Work log](worklogs/codex/20261223-codex-text-careers-sync-002.md).
+- Next: Review Careers PR #27 against Claude's updated integration branch.
+<!-- change: 20261223-codex-text-daily-001 -->
+### 20261223-codex-text-daily-001 — content: Daily Shift Briefing
+- Date: 2026-12-23 UTC. Codex, Doc 33 T2, `codex/v08-text-daily`.
+- Added 72 subtitles across all nine objective kinds and 11 briefing lines in `src/v04/content/daily.json`.
+- Evidence: `npx --no-install vitest run tests/v07-daily.test.ts tests/content-gate.test.ts` passed 95 tests in two files. Python catalogue check passed with 72 objective lines. [Work log](worklogs/codex/20261223-codex-text-daily-001.md).
+- The existing loader accepts the text. Claude can verify display in the briefing layout.
+
+<!-- change: 20261223-codex-pr29-ledger-sync-001 -->
+### 20261223-codex-pr29-ledger-sync-001 — Reconcile PR #29 with Claude's current target
+- Date: 2026-12-23 UTC. Codex, Doc 33 T2. Synchronized with 708c221 and retained both ledger histories.
+- Evidence: 95 focused tests passed. Authored content matches the original package. [Work log](worklogs/codex/20261223-codex-pr29-ledger-sync-001.md).
+
+<!-- change: 20261223-codex-pr29-ledger-sync-002 -->
+### 20261223-codex-pr29-ledger-sync-002 — Reconcile PR #29 with Claude's runtime art drop
+- Date: 2026-12-23 UTC. Codex, Doc 33 T2. Synchronized with ec5033b and retained both ledger histories.
+- Evidence: 95 focused tests passed. The package files match the original delivery. [Work log](worklogs/codex/20261223-codex-pr29-ledger-sync-002.md).
+<!-- change: 20261223-codex-text-casefiles-001 -->
+### 20261223-codex-text-casefiles-001 — content: Case Files album
+- Date: 2026-12-23 UTC. Codex, Doc 33 T3, `codex/v08-text-casefiles`.
+- Added nine page titles and subtitles, 15 Special Cases blurbs and nine event lines in `src/v04/content/caseFiles.json`.
+- Evidence: `npx --no-install vitest run tests/v07-album.test.ts tests/content-gate.test.ts` passed 94 tests in two files. Python catalogue check passed with nine pages and 15 cards. [Work log](worklogs/codex/20261223-codex-text-casefiles-001.md).
+- The existing loader accepts the text. Claude can verify a regular page and a Special Cases card in the binder.
+
+<!-- change: 20261223-codex-pr28-ledger-sync-001 -->
+### 20261223-codex-pr28-ledger-sync-001 — Reconcile PR #28 with Claude's current target
+- Date: 2026-12-23 UTC. Codex, Doc 33 T3. Synchronized with 708c221 and retained both ledger histories.
+- Evidence: 94 focused tests passed. Authored content matches the original package. [Work log](worklogs/codex/20261223-codex-pr28-ledger-sync-001.md).
+
+<!-- change: 20261223-codex-pr28-ledger-sync-002 -->
+### 20261223-codex-pr28-ledger-sync-002 — Reconcile PR #28 with Claude's runtime art drop
+- Date: 2026-12-23 UTC. Codex, Doc 33 T3. Synchronized with ec5033b and retained both ledger histories.
+- Evidence: 94 focused tests passed. The package files match the original delivery. [Work log](worklogs/codex/20261223-codex-pr28-ledger-sync-002.md).
+<!-- change: 20261223-codex-paper-sfx-001 -->
+### 20261223-codex-paper-sfx-001 — audio: procedural Paper Material cues
+- Date: 2026-12-23 (UTC). Actor: Codex. Task: doc 33 C1, branch codex/v08-paper-sfx, base 1913026.
+- Added 18 seeded Web Audio cues and a local audition page. Caller-controlled muting, bounded gains and source lengths, same-cue throttling guidance, and rarity treatments for chest, seal and foil cues. The existing sound code owns the current runtime setting and playback integration.
+- Evidence: `npx vitest run tests/paper-sfx.test.ts`: `Test Files  1 passed (1)`, `Tests  40 passed (40)`. `npm run build` exited 0. `npm test`: `Test Files  62 passed | 1 skipped (63)`, `Tests  837 passed | 2 skipped (839)`. Chromium at 390×844 played all 18 audition buttons with no page errors. The 72 offline renders at 44.1/48 kHz peaked at 0.023–0.180 with no measured audio outside scheduled cues. [Work log](worklogs/codex/20261223-codex-paper-sfx-001.md).
+- Next: Wire the scheduler into Sound and same-cue throttling, then verify first-tap activation and tune the dice, fire and longer tails on a phone speaker.
+
+<!-- change: 20261223-codex-paper-sfx-sync-001 -->
+### 20261223-codex-paper-sfx-sync-001 — coordination: reconcile Paper Sound Pack with Claude v0.7.1
+- Date: 2026-12-23 (UTC). Actor: Codex. Task: Doc 33 C1 branch sync, codex/v08-paper-sfx, incorporating target 708c221.
+- Preserved Claude's build-stamp revision and the original procedural sound deliverables. Resolved the ledger-only conflict by keeping the complete target history followed by C1.
+- Evidence: `npx vitest run tests/paper-sfx.test.ts` — `Test Files  1 passed (1)`, `Tests  40 passed (40)`. `npm run build` exited 0 including typecheck and Vite's `769 modules transformed`. [Work log](worklogs/codex/20261223-codex-paper-sfx-sync-001.md).
+- Next: Review PR #31 and proceed with Sound integration and physical-phone listening.
+
+<!-- change: 20261223-codex-paper-sfx-sync-002 -->
+### 20261223-codex-paper-sfx-sync-002 — coordination: sync Paper Sound Pack after the v0.7.1 art drop
+- Date: 2026-12-23 (UTC). Actor: Codex. Task: Doc 33 C1 branch sync, codex/v08-paper-sfx, incorporating target ec5033b.
+- Preserved Claude's art wiring and art-drop revisions, the original sound delivery and its prior sync record. Resolved the sole ledger conflict while preserving all package files.
+- Evidence: `npx vitest run tests/paper-sfx.test.ts --maxWorkers=2` — `Test Files  1 passed (1)`, `Tests  40 passed (40)`. `npm run build` passed typecheck and Vite production build. [Work log](worklogs/codex/20261223-codex-paper-sfx-sync-002.md).
+- Next: Review PR #31 against Claude's updated integration branch, then wire gameplay and check phone playback.
+<!-- change: 20261223-codex-golden-saves-001 -->
+### 20261223-codex-golden-saves-001 — QA: frozen golden company save corpus
+- Date: 2026-12-23 (America/Chicago). Actor: Codex QA. Doc 33 C2 on `codex/v08-golden-saves`, with synthetic fixtures captured at `e36457f`.
+- Captured 18 saves (316,375 bytes): `fresh.json` 2,661; `0.5h.json` 9,018; `1h.json` 10,702; `3h.json` 22,883; `8h.json` 33,934; `20h.json` 54,312; `raid-roll.json` 10,217; `raid-fork.json` 10,422; `raid-battle.json` 12,373; `raid-pick.json` 11,054; `raid-build.json` 11,594; `raid-memo.json` 25,638; `state-outcome.json` 9,199; `state-item-audit.json` 9,192; `state-temps.json` 2,757; `state-director.json` 9,040; `state-buyout.json` 34,222; `state-division.json` 37,157. [Fixture provenance](tests/fixtures/saves/README.md).
+- Evidence: `npx vitest run --config tools/saves/vitest.config.ts` 1/1, repeat preserved every file. `npx vitest run tests/save-corpus.test.ts` 19/19 in 969 ms. `npm test -- --maxWorkers=2` 816 passed, 2 skipped. `npm run build` exited 0 with a Vite chunk-size warning. [Work log](worklogs/codex/20261223-codex-golden-saves-001.md).
+- Next: Keep the corpus fixed during WP-01, WP-02 and C-2. Add new fixtures for new saved states and migrate any legacy regressions in the engine. C4 can use the same corpus.
+
+<!-- change: 20261223-codex-golden-saves-sync-001 -->
+### 20261223-codex-golden-saves-sync-001 — coord: synchronize golden saves with the v0.7.1 build stamp
+- Date: 2026-12-23 UTC. Actor: Codex QA. Doc 33 C2, `codex/v08-golden-saves`.
+- Merged Claude `708c221` into topic `30178e6`. Preserved both ledger histories and verified the package files are unchanged relative to the topic's first parent.
+- Evidence: `npx vitest run tests/save-corpus.test.ts` — 19 passed (19). The captured fixture bytes were unchanged. The broad run flagged an existing quarter test under concurrent QA. `npx vitest run tests/quarter.test.ts --maxWorkers=1 --testTimeout=30000` passed all 14 tests. [Work log](worklogs/codex/20261223-codex-golden-saves-sync-001.md).
+- Next: Claude reviews this package independently of the other Doc 33 PRs.
+
+<!-- change: 20261223-codex-golden-saves-sync-002 -->
+### 20261223-codex-golden-saves-sync-002 — coord: synchronize golden saves with the runtime art release
+- Date: 2026-12-23 UTC. Actor: Codex QA. Doc 33 C2, `codex/v08-golden-saves`.
+- Merged Claude `ec5033b` into topic `56632c9`. Retained both topic ledger entries and the upstream art-release history. No package source or receipt was overwritten.
+- Evidence: `npx vitest run tests/save-corpus.test.ts` passed 19/19 in 2.04 s, including round trips on the updated roster-art registry. All fixture and test files match the pre-sync topic. [Work log](worklogs/codex/20261223-codex-golden-saves-sync-002.md).
+<!-- change: 20261223-codex-attrition-probe-001 -->
+### 20261223-codex-attrition-probe-001 — QA: repeatable board attrition probe
+- Date: 2026-12-23 UTC. Actor: Codex QA. Doc 33 C3 on `codex/v08-attrition-probe`. Engine baseline `e36457f`.
+- Logged 144 paired-policy trials over six seeds, two ages and six raids per policy/save. Each policy uses the same staffed company at each paired trial. Committed [baseline JSON](tools/sim/baselines/e36457f.json) and [instructions](tools/sim/README.md).
+- Evidence: `npx vitest run --config tools/sim/vitest.config.ts` ran twice, 1/1 both times (10.12 and 8.98 seconds). `cmp` confirmed identical JSON, SHA-256 `cab924fde5d7e9f2870e9b298cca51395ea505909319dc9fd34c4453e9b3dc8c`. `npx tsc --noEmit -p tools/sim/tsconfig.json` exited 0. `npm test -- --maxWorkers=2` 797 passed and two skipped. [Work log](worklogs/codex/20261223-codex-attrition-probe-001.md).
+
+| Age | Policy | Wins | Mini HP (n) | Mid HP (n) | Final HP (n) | Board dmg | Board heal | Heal / dmg | Room fights | Room dmg | Turns | End board/mini/mid/final | Landing Δ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1h | random | 26/36 (72.22%) | 93.86% (36) | 90.11% (36) | 80.97% (32) | 18.87% | 16.98% | 89.98% | 2.75 | 6.89% | 23.11 | 0/0/4/32 | — |
+| 1h | landing | 22/36 (61.11%) | 94.41% (36) | 87.02% (36) | 80.35% (30) | 19.61% | 12.92% | 65.85% | 3.19 | 6.87% | 22.67 | 0/0/6/30 | −11.11 pp |
+| 3h | random | 13/36 (36.11%) | 90.26% (36) | 83.78% (36) | 72.04% (30) | 39.26% | 19.99% | 50.93% | 3.53 | 5.72% | 25.5 | 0/0/6/30 | — |
+| 3h | landing | 13/36 (36.11%) | 83.51% (35) | 73.38% (35) | 64.81% (30) | 51.1% | 14.82% | 29% | 4.17 | 9.06% | 25.22 | 1/0/5/30 | 0 pp |
+
+- WP-01 targets: final-gate HP 35–50%, board healing ≤50% of board damage, landing ≥12 percentage points above random. WP-15 median dungeon 1 champion attempts: 3.
+- Next: Claude reruns before/after the WP-01 retune. The current engine changes the raid RNG with the trial counter while retaining each uncleared Headquarters party roster. Retune acceptance and physical play remain open.
+
+<!-- change: 20261223-codex-attrition-probe-sync-001 -->
+### 20261223-codex-attrition-probe-sync-001 — coord: synchronize the attrition probe with the v0.7.1 build stamp
+- Date: 2026-12-23 UTC. Actor: Codex QA. Doc 33 C3, `codex/v08-attrition-probe`.
+- Merged Claude `708c221` into topic `b9fd10f`. Preserved both ledger histories and verified the package files are unchanged relative to the topic's first parent.
+- Evidence: `npx vitest run --config tools/sim/vitest.config.ts` — 1 passed (1). `npx tsc --noEmit -p tools/sim/tsconfig.json` exited 0. `cmp` confirmed the 144-trial output still matches `tools/sim/baselines/e36457f.json` byte for byte. [Work log](worklogs/codex/20261223-codex-attrition-probe-sync-001.md).
+- Next: Claude reviews this package independently of the other Doc 33 PRs.
+
+<!-- change: 20261223-codex-attrition-probe-sync-002 -->
+### 20261223-codex-attrition-probe-sync-002 — coord: synchronize the attrition probe with the runtime art release
+- Date: 2026-12-23 UTC. Actor: Codex QA. Doc 33 C3, `codex/v08-attrition-probe`.
+- Merged Claude `ec5033b` into topic `308392d`. Retained both topic ledger entries and the upstream art-release history. No package source or receipt was overwritten.
+- Evidence: `npx vitest run --config tools/sim/vitest.config.ts` passed 1/1 in 10.81 s. `cmp` verified all 144 trial results remained byte-identical to `tools/sim/baselines/e36457f.json`. [Work log](worklogs/codex/20261223-codex-attrition-probe-sync-002.md).
+- Next: Claude reviews this package independently of the other Doc 33 PRs.
+<!-- change: 20261223-codex-e2e-smoke-001 -->
+### 20261223-codex-e2e-smoke-001 — test: add isolated Playwright phone smoke
+- Date: 2026-12-23 UTC. Codex QA, Doc 33 C4, `codex/v08-e2e-smoke`, based on Claude’s `ec5033b`.
+- Added a self-contained Chromium smoke package for 390×844 and 360×640 touch viewports. It completes a fresh raid, visits each Main tab and the available named drawers, and runs the same navigation against every present C2 save. It captures PNGs and reports small touch targets.
+- Evidence: `npm test` on `e36457f` passed 797 and skipped two. Typecheck and Vite Preview build passed. The `708c221` Playwright run covered both fresh sessions and all 18 C2 saves at both sizes, with 38 initial passes and two saved-fork overlay failures. After correcting the test’s explainer sequence, the six affected reruns passed. The art-wired `ec5033b` browser run passed six focused checks across fresh tabs, saved forks and the Postal raid. [Work log](worklogs/codex/20261223-codex-e2e-smoke-001.md).
+- Claude owns startup vibration sequencing and the named-room UI. The smoke models a device without vibration support, records the current numbered Crew posting addresses, and checks the rest of the visible text.
+
+<!-- change: 20261223-claude-favicon-001 -->
+### 20261223-claude-favicon-001 — fix: add a favicon so real browsers stop logging a 404 (phone smoke tests green)
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- PR #34's phone smoke tests failed only because full Chromium requests /favicon.ico and the game had none (the headless shell used earlier never asks). Added public/favicon.png and apple-touch-icon.png cut from the ui-kit gate icon, linked from index.html. Doc 33 PRs #27, #29, #28, #31, #30, #32, #34 merged in order (golden saves before the smoke tests), each with ledger reconciliation by change ID.
+- Evidence: Phone smoke tests (tests/e2e, @playwright/test 1.66.1 run against the pre-installed Chromium): 40/40 at 390×844 and 360×640 including all 18 golden saves; full vitest suite 884 passed; attrition probe runs (targeted seed); tools/sim tsc clean; content gate green. [Work log](worklogs/claude/20261223-claude-favicon-001.md).
+- Next: Mark doc 33 items merged in the queue.
+
+<!-- change: 20261223-claude-chatgpt-queue-005 -->
+### 20261223-claude-chatgpt-queue-005 — docs: queue — doc 33 packages merged
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Queue items 6 (text) and 7 (code modules) marked MERGED with their PR numbers; batch 3 stays GO; batches 4-5 and the v0.9 share card keep their gates.
+- Evidence: Docs only. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-005.md).
+- Next: Wire the sound pack; batch 3.
+
+<!-- change: 20261223-codex-paper-material-batch3-001 -->
+### 20261223-codex-paper-material-batch3-001 — Paper Material Batch 3 career and Case Files source art
+- Date: 2026-12-23 UTC. Codex and three production agents. Queue item 3 and Doc 30 §6, `codex/paper-material-batch-3` from Claude’s `1925e60`.
+- Eight WebPs total 630,736 bytes. Delivered nine Title badges and the Renewal star, three career impacts, three Case Files frames, the binder, nine page tabs, and the CASE CLOSED stamp. Both manifests append to prior batches.
+- Evidence: Company and FX validators passed. Four processor tests passed. Generated 24 company assets and three FX strips with zero anomalies in QA. Build passed. After adapting three placeholder assertions in the isolated QA tree, 813 tests passed with two skipped. [Work log](worklogs/codex/20261223-codex-paper-material-batch3-001.md).
+- Claude owns generating the runtime files, updating the career assertions, and reviewing the Case Files layout. Doc 33 PRs #27 and #28 provide the companion copy.
+
+<!-- change: 20261223-claude-pr35-merge-001 -->
+### 20261223-claude-pr35-merge-001 — Merge PR #35 (Paper Material batch 3: career badges and Case Files) with runtime art and playback
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: art integration (Tommy's request), branch claude/focused-ptolemy-0g8hln.
+- Reviewed #35 (05f2f55) against 1925e60f9: company-library career badge atlas, Case Files tabs, frames, binder and stamp; fx-library fx_career_01. Validators PASS at the head; ledger guard PASS. Only PROJECT_LEDGER.md conflicted (branch predates the doc 33 merges): both sides kept, 216 entries, no duplicate IDs.
+- tools/process-v05-art.py generated the 24 company assets (grade_0–8, renewal_star, page_<9 ids>, frame_card/champion/story, binder_page, stamp_case_closed) and the three career FX strips (grade_up, career_renewal, rarity_promotion) with their fx.json entries; anomalies: none.
+- Runtime: the Legendary Distinction badge draws its runtime numeral over the art (index − 7); Renewal stars use the renewal_star art with the CSS star as fallback. The three v0.7 art-plumbing placeholder tests now verify badge and Renewal star URLs, the rendered Legendary Distinction badge and numeral, and once-playback of all three career effects (every frame, data-play once).
+- Evidence: npm test 884 passed / 2 skipped; npm run build OK; all art-source validators PASS; tests/test_art_processor.py OK; Case Files at 390×844 (fresh, 20h and state-buyout golden saves): no page errors, no horizontal overflow, tabs 44 px, cards 86 px (class pages) / 178 px (Special Cases). [Work log](worklogs/claude/20261223-claude-pr35-merge-001.md).
+- Next: queue batch 3 MERGED, batch 4 GO. Follow-ups: draw the binder/frame/tab/stamp art in the Case Files binder (processed and addressable, not yet drawn); one long Special Case name truncates.
+
+<!-- change: 20261223-claude-chatgpt-queue-006 -->
+### 20261223-claude-chatgpt-queue-006 — docs: queue — Paper Material batch 3 MERGED, batch 4 GO
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- PR #35 (batch 3) merged as e404952b7 after review, art processing (24 company assets, 3 career fx strips) and the career playback tests; queue item 3 marked MERGED and item 4 (batch 4) opened. Batch 5 and HOLD items keep their gates.
+- Evidence: Docs only; ledger guard. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-006.md).
+- Next: Codex and agents start batch 4.
+
+<!-- change: 20261223-claude-exploit-audit-001 -->
+### 20261223-claude-exploit-audit-001 — docs: exploit audit (dominant strategies and degenerate loops), probes only
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: exploit hunt after Tommy's supervisor-XP find, branch claude/focused-ptolemy-0g8hln (base 1925e60).
+- New docs/34_EXPLOIT_AUDIT.md: 13 findings ranked by discoverability × impact, each with a repro, numbers and a minimal fix. Critical: Leave after one fight farms identical gear (A-05 residual); clock forward/back repeats the offline cap (A-08 residual, 17 M gold and 90 gems in 10 flips); Postal ghost walk pays 116 gems/h at no risk. Important: Auto-continue D1 shred farm (~50 gems/h AFK), uncapped gold/XP/memo careers (+360% gold), free turn-0 tavern re-rolls, buyout milestone gems (86–124 gems/h), crew rotation at Collect (×1.86), supervisor XP. No gameplay code changed.
+- Evidence: `EXPLOIT_PROBES=1 npx vitest run tests/exploit-probes --reporter=verbose` 15 passed (skipped by default); full suite 813 passed, 17 skipped (2 existing + 15 probes); tsc clean. [Work log](worklogs/claude/20261223-claude-exploit-audit-001.md).
+- Next: Tommy to approve fixes (doc 34 "Proposed fix order"); the supervisor-XP band fix is in progress elsewhere.
+<!-- change: 20261223-claude-v072-001 -->
+### 20261223-claude-v072-001 — feat(v0.7.2): monster auto-merge, Staffing plan, landing-aware Auto-path, supervisor training cap, battle sprite box fix
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: v0.7.2 point release (Tommy's requests and playtest), branch claude/focused-ptolemy-0g8hln, base e646ba6. Version 0.7.2.
+- Auto-merge (Tommy: "an auto merge functionality for monsters"): engine `autoMergeMonsters(c, { includePinned })` in src/v04/engine/staffing.ts merges three same-type, same-rarity monsters up to epic. It goes cheapest rarity first, so merges chain. It keeps the highest level, then the posted one. Pinned monsters and raid defenders are left out, and it stops at the first fee that gold can't cover. The Crew tab's Auto-merge button opens a preview of every merger (portraits, from → to, fee) and the total; Confirm shows a toast summary. With nothing to merge, the button is disabled and says why.
+- Staffing plan (Tommy: "a better system for filling rooms"): engine `staffAll(c, { rebalance, only, uids })` puts the strongest break-room monster (engine `monsterPower`, the Crew PWR) at the highest-priority open desk. Priority runs from the frontier dungeon first: Dungeon Heart, mid, mini, then minion rooms in route order. Rebalance also moves minion-room monsters out of cleared, supervised dungeons. It never takes a dungeon below its boss-room desks, never moves anyone out of a raided dungeon, and does nothing during a fight. A dungeon in a fight is never touched. The drawer opens from the Home chip and from Crew. It shows filled/total desks per dungeon, the break room, the rebalance toggle, a who-goes-where preview, "Fill every empty desk", "Fill this dungeon", and Temp Agency temps for desks still empty. New hires, contract recruits and merge results go to the best open desk (`stationBest`). The Temp Agency chip says "N idle monsters: staff them first".
+- Auto-path (Tommy: "Does the AI ALWAYS take the shortcut?"): engine `bestFork` (src/v04/engine/forkChoice.ts) scores each option by where the party lands, using the fork buttons' own `walk`. Traps and staffed live rooms score up, campfire/vault/shrine score down, and tiles passed break ties. RaidView's Auto-path and Auto-continue call it. The simulator's alternating fork policy is unchanged, so economy baselines hold.
+- Idle training exploit (lead-dev ruling, Tommy's report): supervisor XP trains monsters only up to `trainingCap(difficulty) = heroLevel(difficulty, partiesToClear(difficulty)) + 2` (D1 = Lv 7, D2 = Lv 12; divisions add their offset). Monsters at or above the cap get none, and others stop at it. Raid XP is unchanged. The supervisor drawer says "Trains crew up to Lv N."
+- Battle sprite box (Tommy's 4× screenshot, Grumble): animated `filter` on the fighter wrapper caused it. The cast/crit `drop-shadow` and the hit/crit `brightness(3–4) saturate(0)` keyframes ran on `.v4-fighter-body`, which `will-change: transform` forced onto its own layer. Headless Chromium drew the cast glow as a soft lavender haze around the whole sprite box. On a GPU or WebKit path the brightness filter can light the layer's transparent rectangle. Headless Chromium and WebKit 26.6 never drew a hard cream box, so the exact phone frame is not reproduced. Fix: no filter is set or animated on any fighter wrapper, and `will-change` is gone. Glows and the knock-out tone ride as `--glow`/`--tone` in the sprite's own paper-outline chain. The hit flash is a white silhouette (the strip as a CSS mask) that fades by opacity, on strip art only. A CSS guard test keeps it that way.
+- Evidence: tsc clean; vitest 914 passed / 2 skipped (67 files; new tests/v072-staffing.test.ts 20, tests/v072-staffing-ui.test.tsx 10); npm run build OK; phone smoke (tests/e2e, alternate port) 40 passed; Playwright 390×844 Staffing plan, rebalance, fill, Auto-merge preview and confirm: zero page errors, new controls ≥ 44 px. Battle frames at 4× were checked before and after in Chromium, with forced flash and glow frames in Chromium and WebKit. [Work log](worklogs/claude/20261223-claude-v072-001.md).
+- Next: Tommy playtests on the phone and confirms the box is gone. Approve or adjust the training-cap margin (+2). Possible follow-up: let the balance simulator use `bestFork`/`staffAll` once baselines are re-cut.
+
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
@@ -1509,3 +1717,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source ec5033b169ba590b7a7d6985577d6ad169f4829c (tree 4b10fe6097a43b2e3bf45ff146be69209d8a7d55) from a clean detached worktree: npm ci, build, 813/813 tests (2 skipped). Previous deployment 277c943.
 - Evidence: [work log](worklogs/claude/20261223-claude-v071-publish-001.md); live verification follows.
 - Next: verify live; v0.7.2 (monster auto-merge, battle sprite box fix).
+
+<!-- change: 20261223-claude-v072-publish-001 -->
+### 20261223-claude-v072-publish-001 — Publish v0.7.2 to GitHub Pages
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V07.2 release, branch gh-pages (Tommy: "ship v0.7.2 as soon as it's ready").
+- Static build of source 69f6a7b91b218f3d8604999788ac263f55814112 (tree 81829df3fd603df6f9d76eb6a919bd98fa0d3582) from a clean detached worktree: npm ci, build, all art-source validators PASS, 914 tests passed (17 skipped), phone smoke tests 40/40 (390×844 and 360×640, fresh + 18 golden saves). Previous deployment 9bcaf4d.
+- Evidence: [work log](worklogs/claude/20261223-claude-v072-publish-001.md); live verification follows.
+- Next: verify live; Tommy to confirm the battle box is gone on his phone.
