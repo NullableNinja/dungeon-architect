@@ -1509,3 +1509,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - PR #33 (batch 2) merged as 20939c8f5 after review, runtime effect generation and the ink-speckle alpha fix; queue item 2 marked MERGED and item 3 (batch 3) opened. Later batches and HOLD items keep their gates.
 - Evidence: Docs only; ledger guard. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-004.md).
 - Next: ChatGPT starts batch 3; doc 33 PR merges.
+
+<!-- change: 20261223-codex-paper-material-batch3-001 -->
+### 20261223-codex-paper-material-batch3-001 — Paper Material Batch 3 career and Case Files source art
+- Date: 2026-12-23 UTC. Codex and three production agents. Queue item 3 and Doc 30 §6, `codex/paper-material-batch-3` from Claude’s `1925e60`.
+- Eight WebPs total 630,736 bytes. Delivered nine Title badges and the Renewal star, three career impacts, three Case Files frames, the binder, nine page tabs, and the CASE CLOSED stamp. Both manifests append to prior batches.
+- Evidence: Company and FX validators passed. Four processor tests passed. Generated 24 company assets and three FX strips with zero anomalies in QA. Build passed. After adapting three placeholder assertions in the isolated QA tree, 813 tests passed with two skipped. [Work log](worklogs/codex/20261223-codex-paper-material-batch3-001.md).
+- Claude owns generating the runtime files, updating the career assertions, and reviewing the Case Files layout. Doc 33 PRs #27 and #28 provide the companion copy.

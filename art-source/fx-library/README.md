@@ -102,3 +102,15 @@ The atlas adds 24 occupied, transparent-background 256×256 source cells. Use th
 | 5 | `synergy_thread` | Four-frame loop at 8 fps |
 
 All six effects use the centre anchor. Play impacts in contact, peak, breakup, fade order.
+
+## Batch 4 — Career Titles, Merger and Renewal
+
+![Three career effects with four source frames per row](fx_career_01.webp)
+
+| Row | Effect ID | Playback |
+| ---: | --- | --- |
+| 0 | `grade_up` | New Title with a rising badge and gold-foil confetti |
+| 1 | `rarity_promotion` | Merger with crimson and hot-pink paper shards |
+| 2 | `career_renewal` | An unfolding Renewal star and a ring of foil stars |
+
+Each row is a four-frame impact at 12 fps with a centre anchor. The lower three rows are fully transparent.
