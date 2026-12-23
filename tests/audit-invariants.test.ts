@@ -25,7 +25,8 @@ import { autoEquip, gearBadge } from '../src/v04/engine/equip';
 import { monsterStats } from '../src/v04/engine/stats';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import { CONTENT, gearDef } from '../src/v04/engine/content';
-import { MONSTER_LEVEL_CAP, GEAR_MAX_LEVEL } from '../src/v04/engine/data';
+import { MONSTER_LEVEL_CAP } from '../src/v04/engine/data';
+import { GEAR_LEVEL_CEILING } from '../src/v04/engine/saveGuard'; // v1.0 QA V1-12: deep gear rolls past Lv 100
 // v0.7 systems (merged while the audit ran): careers, roster promotion and contracts, directors, item audits,
 // talents, divisions, buyout, case files and the daily briefing.
 import { careerPaths, chooseCareer, renewCareer } from '../src/v04/engine/careers';
@@ -68,7 +69,7 @@ function check(c: CompanyState): string[] {
     if (itemIds.has(i.uid)) out.push(`duplicate item uid ${i.uid}`);
     itemIds.add(i.uid);
     if (!RARITY_IDS.includes(i.rarity)) out.push(`item ${i.uid} rarity ${i.rarity}`);
-    if (!Number.isInteger(i.level) || i.level < 1 || i.level > GEAR_MAX_LEVEL) out.push(`item ${i.uid} level ${i.level}`);
+    if (!Number.isInteger(i.level) || i.level < 1 || i.level > GEAR_LEVEL_CEILING) out.push(`item ${i.uid} level ${i.level}`);
   }
   for (const m of c.monsters) {
     if (typeof m.uid !== 'string') out.push(`monster uid ${m.uid}`);

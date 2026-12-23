@@ -35,7 +35,7 @@ const uidNo = (uid: string) => { const n = Number(uid.slice(uid.indexOf(':') + 1
  */
 function boundedAffix(affix: unknown, rarity: (typeof RARITY_IDS)[number], level: number): Obj {
   if (!isObj(affix) || !oneOf(SUBS, affix.stat)) return affix === undefined ? {} : { affix };
-  const ok = num(affix.value) && affix.value >= 0 && affix.value <= affixValue(affix.stat, 'absurd', GEAR_MAX_LEVEL);
+  const ok = num(affix.value) && affix.value >= 0 && affix.value <= affixValue(affix.stat, 'absurd', Math.max(GEAR_MAX_LEVEL, level)); // V1-12: deep gear
   return { affix: ok ? affix : { stat: affix.stat, value: affixValue(affix.stat, rarity, level) } };
 }
 const cleanHeroItem = (i: Obj) => {
@@ -50,6 +50,13 @@ const COUNTERS = ['raids', 'raidsWon', 'raidsLost', 'kills', 'promotions', 'laps
 const HUGE = 1e100;
 /** Level ceilings far above anything reachable, so a corrupt level can't overflow a compounding formula. */
 const MAX_ATTRIBUTE = 10 * MAX_RANK, MAX_SOUL_LEVEL = 10_000, MAX_TILE_LEVEL = 10_000, MAX_MANAGER_LEVEL = 1_000, MAX_DUNGEON = 1_000;
+/**
+ * v1.0 QA V1-12: gear the game rolls itself (hero gear, chests, supervisor gear: half the hero level) passes Lv 100 from
+ * about Dungeon 50, and the Blacksmith stops levelling at GEAR_MAX_LEVEL. Repair keeps those levels (stats, sale and
+ * salvage values are linear in level, so this ceiling can't overflow); clamping to 100 lowered that gear and wiped a
+ * raid's loot on every reload.
+ */
+export const GEAR_LEVEL_CEILING = 10_000;
 /** v0.7 Career Renewal stars raise the level cap by 25 each; past ~100 the compounding level multiplier overflows. */
 const MAX_RENEWALS = 100;
 /** Far above any buyout count or share total a real company reaches (shares grow with the deepest dungeon cleared). */
@@ -75,13 +82,13 @@ export function sanitizeCompany<T>(raw: T): T {
   const counters = isObj(c.counters) ? c.counters : {};
   c.counters = { ...counters, ...Object.fromEntries(COUNTERS.map(k => [k, Math.min(HUGE, whole(counters[k]))])) };
 
-  // Inventory: one entry per uid, a known rarity, a level in 1–100.
+  // Inventory: one entry per uid, a known rarity, a whole level from 1 (V1-12: above 100 for deep gear).
   const itemIds = new Set<string>();
   const inventory = (Array.isArray(c.inventory) ? c.inventory : []).flatMap(i => {
     if (!isObj(i) || !str(i.uid) || !str(i.defId) || itemIds.has(i.uid)) return [];
     itemIds.add(i.uid);
     const { locked, ...rest } = i;
-    const rarity = oneOf(RARITY_IDS, i.rarity) ? i.rarity : 'common', level = clampInt(i.level, 1, GEAR_MAX_LEVEL, 1);
+    const rarity = oneOf(RARITY_IDS, i.rarity) ? i.rarity : 'common', level = clampInt(i.level, 1, GEAR_LEVEL_CEILING, 1);
     return [{ ...rest, uid: i.uid, defId: i.defId, rarity, level, ...boundedAffix(i.affix, rarity, level), ...(typeof locked === 'boolean' ? { locked } : {}) }];
   });
   c.inventory = inventory;
@@ -173,7 +180,7 @@ export function sanitizeWorld<T>(raw: T): T {
 }
 
 const stats = (s: unknown) => isObj(s) && STAT_KEYS.every(k => num(s[k]) && Math.abs(s[k] as number) < HUGE);
-const heroItem = (i: unknown) => isObj(i) && str(i.defId) && oneOf(RARITY_IDS, i.rarity) && num(i.level) && Number.isInteger(i.level) && i.level >= 1 && i.level <= GEAR_MAX_LEVEL;
+const heroItem = (i: unknown) => isObj(i) && str(i.defId) && oneOf(RARITY_IDS, i.rarity) && num(i.level) && Number.isInteger(i.level) && i.level >= 1 && i.level <= GEAR_LEVEL_CEILING; // V1-12
 const OUTCOME_AMOUNTS = ['gold', 'souls', 'xp', 'stolenGold', 'bones', 'gems'] as const;
 const RAID_STAGES = ['roll', 'battle', 'pick', 'build', 'memo', 'fork'] as const;
 

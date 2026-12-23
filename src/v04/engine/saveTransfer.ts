@@ -42,11 +42,13 @@ export function readCode(text: string): ImportResult {
   if (!trimmed) return { ok: false, reason: 'empty', message: 'Paste a save code first.' };
   const start = trimmed.indexOf('{'), end = trimmed.lastIndexOf('}');
   if (start < 0 || end <= start) return { ok: false, reason: 'not-a-save', message: 'That isn’t a Dungeon Architect save code.' };
-  const body = trimmed.slice(start, end + 1).replace(/[\u200b-\u200d\ufeff]/g, '');
+  // V1-03: mail apps hard-wrap long codes; JSON never holds a raw line break, so every one can go.
+  const body = trimmed.slice(start, end + 1).replace(/[\u200b-\u200d\ufeff]/g, '').replace(/[\r\n]+/g, '');
   let envelope: { format?: unknown; version?: unknown; exported?: unknown };
   try { envelope = JSON.parse(body); } catch { return { ok: false, reason: 'damaged', message: 'That save code is incomplete or damaged. Copy the whole code and try again.' }; }
   if (!envelope || typeof envelope !== 'object' || envelope.format !== SAVE_FORMAT) return { ok: false, reason: 'not-a-save', message: 'That isn’t a Dungeon Architect save code.' };
-  if (typeof envelope.version === 'number' && envelope.version > SAVE_VERSION) {
+  const version = typeof envelope.version === 'string' && envelope.version.trim() !== '' ? Number(envelope.version) : envelope.version; // V1-10
+  if (typeof version === 'number' && version > SAVE_VERSION) {
     return { ok: false, reason: 'newer', message: 'That code comes from a newer version of the game. Update this one first (Settings shows when a new version is ready), then import it.' };
   }
   let company: CompanyState;

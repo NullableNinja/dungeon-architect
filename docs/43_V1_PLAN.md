@@ -41,6 +41,10 @@ From [the readiness audit](audits/2026-12-25-v1-readiness-experience.md) (Dana, 
 | C7 | **partly met** | Hire polaroid, Merger approved, chest flip, Champion incoming, Grand Opening, So close, Your calls and stamps all present. Left: the first clear auto-files on Auto-continue; no moment for a permanent supervisor; empty lower third in battles; promotion, Case Files pop and sound not verified in this run |
 | C12 | **not met** | Narrative placeholder copy (W7) and art stand-ins (doc 48) remain; three same-type candidates share one quote on the Hire screen; copy bugs ("into the The Copy Room", a duplicated card in Your calls, "Repelled A quartet", purpose-of-visit not matching the lead class). The line pools work (four losses, four Security lines) |
 
+**Status, 2026-12-25** ([v1.0 readiness QA](audits/2026-12-25-v1-readiness-qa.md), Rex and Vera, on v0.10.6 + `20261225-claude-v1-qa-001`):
+- **C1: met.** Every Critical and High from the 2026-12-24 audits is fixed and re-verified (REX-01, REX-10, VERA-01). The fresh pass found two new Highs, both fixed: V1-01, after a deploy the service worker could precache the CDN's stale `index.html` and the installed game would not boot until the next deploy (the worker now verifies the page's SHA-256); V1-12, from about Dungeon 50 every reload lowered gear rolled above Lv 100 to 100 and wiped a raid's loot (the save guard now keeps those levels). Open: 4 Medium and 5 Low. The Mediums are save codes as checkpoints, wrapped codes refused, long frames in late fights at 4× CPU (C10), and a Leave-loop gear farm. Two of them need a rule call from Tommy.
+- **C2: met for saves on the device, after the V1-12 fix.** Two tabs (with and without Web Locks), quota (the R-004 tests), 2,700 + 3,798 fuzzed saves and 2,160 fuzzed codes, golden saves from v0.5 on, a 2-hour Auto-continue session and numbers to D1000: no lost progress, no hang, no refusal of a repairable save. Deep gear (V1-12) lost levels and raid loot on reload until this change. Open on the transfer path: a save code that a mail app hard-wraps is refused as damaged (V1-03, Medium). Nothing is lost on the device; the player re-copies or uses Download file.
+
 ## Workstreams and backlog
 
 Status: **todo / building / review / shipped (version)**. Owner: the team or agent working it.
@@ -141,6 +145,9 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Doc 41 decisions 3–15 | take the roadmap's recommendation unless Tommy says otherwise; recorded here as each lands | lead (delegated) |
 | Publishing: publish every build as soon as its checks pass, without asking (standing approval, 2026-12-24) | yes | Tommy |
 | Navigation: Defend on every screen, rooms as menus | yes | Tommy |
+| V1-12: gear rolled past D49 keeps its level (no cap at 100 like the Blacksmith) | keep as rolled; no rule change | lead |
+| V1-02: a save code re-imported replays the same raid (save-scum) | accept: single-player, the player's own backup | lead |
+| V1-05: leaving right after the first fight farms gear 3–4× (door toll + milestone crate) | fix: the crate counts only raids played to the end; next balance round | lead |
 | "Train N levels" batch spends at most half the gold per tap (always at least one affordable level) | yes | lead |
 | The Big Call is memory-only for now (a mid-raid reload can make a later fork the Big Call); a save field later if it matters | accept for now | lead |
 | Readiness #1: rein in the idle runaway (taper offline income, slower supervisor income growth) with an idle-schedule 40 h guard (3 × 20 min a day) | yes | lead (delegated) |

@@ -180,6 +180,7 @@ describe.skipIf(!process.env.VERA_PROBES)('Vera audit probes (docs/audits/2026-1
     const example = (rooms: number[], traps: number[]) => incomePerHour(n, [...rooms, ...traps].reduce((a, b) => a + b, 0), 20, rooms.length + traps.length, 5);
     const rooms = Array(8).fill(26), traps = Array(11).fill(1);
     log('x2 milestone by removal (8 rooms Lv 26, 11 traps Lv 1, 20 staff, supervisor Lv 5)', { withTraps: Math.round(example(rooms, traps)), trapsRemoved: Math.round(example(rooms, [])) });
+    // Raw engine calls only: the UI runs every action through withStaffBanking, which banks first since v0.10 R-082 (V1_PROBES BB shows 0 there).
     expect(rows[2]!.freeGold).toBeGreaterThan(0);
   });
 
@@ -196,7 +197,8 @@ describe.skipIf(!process.env.VERA_PROBES)('Vera audit probes (docs/audits/2026-1
     // Gold theft is 15% of banked gold, capped at one pot: spend first and it is 0.
     const broke = leave({ ...locked, gold: 0 });
     log('Leave with 0 banked gold and everything locked', { gold: broke?.out.stolenGold, item: broke?.out.stolenItem ?? null });
-    expect(shut?.out.stolenItem ?? null).toBeNull();
+    // v0.10 R-054 (Decision 13a) closed VERA-06: a lock no longer protects from theft (re-run 2026-12-25, docs/audits/2026-12-25-v1-readiness-qa.md).
+    expect(shut?.out.stolenItem ?? null).not.toBeNull();
   });
 
   it('VERA-07 clock debt still holds with Remodel commits, division switches and staff banking in the loop', () => {
