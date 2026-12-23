@@ -2786,3 +2786,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Lead calls (docs/43): V1-12 gear keeps its rolled level; V1-02 save-code save-scum accepted; V1-05 the milestone crate will count only raids played to the end (next balance round).
 - Also fixed test-first: V1-03 codes with hard line breaks import (readCode strips CR/LF); V1-10 a version written as text reads as "newer", not "damaged".
 - Evidence: [work log](worklogs/claude/20261225-claude-v1-int-007.md).
+
+<!-- change: 20261225-claude-v0108-001 -->
+### 20261225-claude-v0108-001 — version 0.10.8 (readiness QA fixes)
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.10.8 release, branch v1-int.
+- v0.10.8 = v0.10.7 + V1-01 (service worker refuses a stale page after a deploy), V1-12 (deep gear keeps its level on reload), V1-03 and V1-10 (save codes). 1,642 tests passed (72 skipped) on v1-int.
