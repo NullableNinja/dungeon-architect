@@ -2364,3 +2364,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261224-claude-v092-live-001 — v0.9.2 verified live
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: V09.2 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 61dd624 (bundle index-WQAcm-dd.js) within 10 s. Live phone smoke 40/40, zero browser errors (the Content-Security-Policy meta included).
+
+<!-- change: 20261224-claude-v1-plan-001 -->
+### 20261224-claude-v1-plan-001 — docs: the road to v1.0 (doc 43) — release criteria, workstreams and the accumulating backlog
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy asked for a substantial push toward v1.0 (content close, polish to grow). Doc 43 sets 12 v1.0 criteria (no Critical/High open, saves never lost, Defend front and centre, first-hour peaks, late game stays a game, every system explained, juice, one coherent look, accessible, fast, installable/offline, content complete) and 8 workstreams with every backlog item, its doc 41 source and status.
+- Evidence: Docs only. [Work log](worklogs/claude/20261224-claude-v1-plan-001.md).
+- Next: W3 juice and W4 guidance teams start; W1 nav and W2 integration already building.
