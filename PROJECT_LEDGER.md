@@ -1512,3 +1512,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - WP-07 gates contracts on finished legendary art; the WP-06 reveal tests now pass artReady so they test the reveal, not the art gate.
 - Evidence: tests/v08-reward.test.tsx 13/13; v08-int suite otherwise green (851 passed before the fix). [Work log](worklogs/claude/20261223-claude-v08-int-fix-001.md).
 - Next: Merge paper and events branches.
+<!-- change: 20261223-claude-v08-paper-001 -->
+### 20261223-claude-v08-paper-001 — feat: Paper Material reskin in CSS (v0.8) and WP-13 phone layouts
+- Date: 2026-12-23 (America/Chicago); actor: Claude (paper reskin agent); task: v0.8 Paper Material (art direction 2026-12-22 §2/§4) + WP-13; branch worktree off claude/focused-ptolemy-0g8hln at 4b522fb. Not pushed.
+- New `src/v04/ui/paper.css`, imported last in `src/main.tsx` (the only TSX touch): tokens (`--pm-*` edges, z1–z5 elevation, motion curves, one rasterised SVG grain), `.pm-*` utilities, and in-place restyles of the existing classes. No behaviour or markup change.
+  - Cut surfaces draw the face on ::before and a hard core edge on ::after (offset down-right, no blur); the element is unclipped with one soft shadow (fixes the clip-path trap; no filters on lists). Light is upper left everywhere.
+  - Buttons are die-cut card (crimson, gold foil board, black card with a lit gold edge); press moves the face onto its edge; glossy gradients, glows and brightness pulses removed (breathing lift instead).
+  - Header strip and folder-tab bar; drawers fold in with a lit top lip; documents are cream bond with grain, the statement has a receipt tear; toasts, level-ups and the coach are pinned notes.
+  - Board: tray rim with gold lip, art at brightness .9 (was .66) with a lamp vignette, punched chits with category rims, pink pennants for reach/fork, stitched-thread paths, pop-up boss rooms with hanging crimson signs, standee token, folded cream dice.
+  - Battle: proscenium frame, name tags, flat HP strips, paper-bend hits (no fill tint), die-cut damage numerals.
+  - Rarity is a card rim layer (gear wells, inventory cells, crew rows, CVs) instead of pastel fills and glows. Manila/cream stock for chips, party file, CVs, item card and briefing objectives (text re-inked via the palette variables).
+  - WP-13: one-column Daily Briefing on a clipboard; Strategy Board lanes stacked as one vertical path with sticky lane titles (no sideways cut-off); Hire/Company banners 64 px; small titles print without the doubled offset; no horizontal scroll at 360 px.
+- Evidence: `npx tsc --noEmit` exit 0; `npx vitest run --maxWorkers=2` 59 files / 712 tests passed (2 skipped); `npm run build` ok. Before/after screenshots at 390×844 and 360×640 (Home fresh and rich, raid, battle, outcome, Crew, file, Gear, item, Forge, Treasury, Hire, Company, Briefing/Strategy/Case Files/Manage drawers) in the session scratchpad `reskin/paper-shots/`; `document.scrollWidth − innerWidth` = 0 at both sizes. [Work log](worklogs/claude/20261223-claude-v08-paper-001.md).
+- Next: integrator merges; Strategy Board lane TABS need a small TSX state (left as CSS stacked lanes); bake the white die-cut edge in the processor (§4.4) to retire the per-sprite drop-shadows; P0 art (textures, emblems, chests) replaces the CSS stand-ins.
