@@ -1,12 +1,12 @@
 {
-  "version": "0.10.1",
-  "milestone": "v0.10.1: the balance pass (doc 44) on top of v0.10: traps can't finish heroes alone past D5 (fatigue floor), at most 2 traps in a row, gold find capped near +300%, a flatter hero curve past D4, recommended stances under Auto-continue, a spread-out rollout (Case Files at D2, Divisions at D10), stronger card shrines and Directors, cheaper supervisors",
+  "version": "0.10.2",
+  "milestone": "v0.10.2: flavour lines no longer repeat within a session (15 pools, 12–30 lines each) and the raid narration shows the joke first and the number second",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "28fbd0d3b598c06b7543a499a1070a1ef2e6b203",
-  "sourceTree": "6fb316d634b7f05ddaead92f9201c9e2b0d8ce41",
-  "automatedTests": { "passed": 1516, "total": 1516, "skipped": 53, "phoneSmoke": "42/42" },
+  "sourceCommit": "def74ac37e29dc9e21af3e23f4cce3bcf4a790c8",
+  "sourceTree": "fe6eb8646d08cccbcd929f1dd8c7ffa37913a846",
+  "automatedTests": { "passed": 1548, "total": 1548, "skipped": 53, "phoneSmoke": "42/42" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "87aab22"
+  "previousDeployment": "7ba350e"
 }
