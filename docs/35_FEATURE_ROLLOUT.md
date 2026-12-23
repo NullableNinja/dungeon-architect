@@ -21,6 +21,7 @@ Code: `src/v04/engine/unlocks.ts` holds the one ordered schedule (`FEATURE_UNLOC
 | 1 | Trap building | After Dungeon 1 | Home | Empty corridors can hold traps now. Every hit softens a party before it reaches your bosses. |
 | 2 | Treasury | After Dungeon 1 | Gear › Treasury | Spare gold buys chests of gear. Handy when a dungeon starts hitting harder. |
 | 3 | The Forge | After Dungeon 1 (with the Treasury), or at rank 3 | Gear › Forge | Bones from every raid now upgrade the gear your crew is wearing. |
+| 3b | Red Tape (v0.9 WP-02) | After Dungeon 2 | Home | Paperwork bends the dice: spend a Red Tape token to move a roll one tile less or more. |
 | 4 | Daily Briefing | After 10 raids | Home | Three small jobs a day, each with a reward. A nice reason to drop in. |
 | 5 | Temp Agency | After Dungeon 3 | Home | More desks than monsters? Temps keep a dungeon running while you hire. |
 | 6 | Strategy Board | After Dungeon 3 | Company | Souls buy permanent upgrades for traps, hiring, gold and skills. |
@@ -70,6 +71,7 @@ A buyout resets the dungeon track to dungeon 1. A buyout also requires a Dungeon
 | Trap building | any upgrade or build counted (`stats.upgrades`), a trap above Lv 1 |
 | Treasury | a chest opened, or its explainer read |
 | Forge | an item above Lv 1 or reforged, or the Blacksmith explainer read |
+| Red Tape (v0.9) | a raid running with Red Tape, or a nudge ever spent (`seen` mark `red_tape:used`) |
 | Daily Briefing | an objective claimed, a streak, or its explainer read |
 | Temp Agency | temps on any desk |
 | Strategy Board | any node owned, or its explainer read |

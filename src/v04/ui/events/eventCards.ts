@@ -102,6 +102,7 @@ function landingCard(e: Landing, key: string): EventCard | null {
     case 'net':
       return { ...base, tone: 'good', icon: { type: 'trap', id: 'net' }, headline: 'Netted! They lose a turn', why: 'Your net trap is still holding them in place.' };
     case 'build':
+      if (ev.redTape !== undefined) return { ...base, tone: 'good', icon: { type: 'tile', id: 'build' }, headline: `Paperwork filed: +${ev.redTape} Red Tape`, why: 'Spend a token after a roll to move the party one tile less or more.' }; // v0.9 WP-02
       return { ...base, tone: 'good', icon: { type: 'tile', id: 'build' }, fx: { id: 'shield_bubble' },
         headline: e.text.includes('fully') ? 'Build site: nothing left to build' : 'Build site: one free job', why: e.text.includes('fully') ? e.text : 'The contractors offer a free upgrade to your dungeon.' };
     case 'card_shrine':
@@ -132,6 +133,7 @@ function memoCard(e: Landing, key: string): EventCard {
     case 'trap_upgrade': return { ...base, tone: 'good', icon: { type: 'tile', id: 'trap' }, headline: ev.traps ? `Memo: +${s(ev.traps, 'trap level')}` : 'Memo: no trap to upgrade' };
     case 'card_draw': return { ...base, tone: 'good', icon: { type: 'ui', id: 'card' }, headline: 'Memo: draw a card' };
     case 'soul_gain': return { ...base, tone: 'good', icon: { type: 'ui', id: 'soul' }, fx: { id: 'soul_gain' }, headline: `Memo: +${s(abs(ev.souls), 'soul')}` };
+    case 'red_tape': return { ...base, tone: 'good', icon: { type: 'tile', id: 'memo' }, headline: ev.redTape ? `Memo: +${ev.redTape} Red Tape` : 'Memo: Red Tape already full' }; // v0.9 WP-02
     default: return { ...base, tone: 'info', icon: { type: 'tile', id: 'memo' }, headline: 'Memo filed' };
   }
 }

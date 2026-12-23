@@ -17,11 +17,13 @@ export interface ArtLibrary {
   portraits: string[];
   /** v0.9 theme-library (docs/39): paper surfaces, singed edges, seals, stationery, tapes and the ember loop. */
   theme: Record<string, ThemeArt>;
+  /** v0.9 WP-02: art-source/paper-kit emblems processed to ui/emblem-<id>.webp (red_tape, winded, goals ...). */
+  paperKit: { emblems: string[] };
 }
 export interface ThemeArt { kind: 'surface' | 'edge' | 'seal' | 'stationery' | 'tape' | 'fx'; tile: 'xy' | 'x' | 'none'; alpha: boolean; width: number; height: number; frames?: number; fps?: number; loop?: boolean }
 const EMPTY: ArtLibrary = {
   ui: { ui: [], stat: [], rank: [], stamp: [], texture: [], chest: [], background: [] },
-  biome: { stages: {}, tiles: {}, boards: [], divisions: [] }, gear: { legacy: {}, entries: {} }, traps: {}, portraits: [], theme: {},
+  biome: { stages: {}, tiles: {}, boards: [], divisions: [] }, gear: { legacy: {}, entries: {} }, traps: {}, portraits: [], theme: {}, paperKit: { emblems: [] },
 };
 export const ART_LIBRARY: ArtLibrary = { ...EMPTY, ...(data as Partial<ArtLibrary>) };
 

@@ -17,7 +17,7 @@ export const FEATURE_IDS = [
   // The core loop: open from the first minute.
   'hire', 'stations', 'raids', 'auto_equip', 'supervisor',
   // Tiered.
-  'traps', 'treasury', 'forge', 'daily_briefing', 'temp_agency', 'strategy_board', 'contracts', 'room_levels', 'directors',
+  'traps', 'treasury', 'forge', 'red_tape', 'daily_briefing', 'temp_agency', 'strategy_board', 'contracts', 'room_levels', 'directors',
   'merging', 'buyout', 'divisions', 'careers', 'item_audits', 'case_files',
 ] as const;
 export type FeatureId = typeof FEATURE_IDS[number];
@@ -63,6 +63,9 @@ export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
   // v0.9 (docs/38): the Forge opens with the Treasury at the Dungeon 1 clear (was Dungeon 2), for the WP-14 bones sink.
   { id: 'forge', name: 'The Forge', rule: { kind: 'cleared', dungeon: 1, orRank: UNLOCKS.blacksmith }, where: 'gear:forge',
     line: 'Bones from every raid now upgrade the gear your crew is wearing.' },
+  // v0.9 WP-02: Red Tape tokens bend a die roll by one (docs/38_V09_DECISIONS.md).
+  { id: 'red_tape', name: 'Red Tape', rule: { kind: 'cleared', dungeon: 2 }, where: 'home',
+    line: 'Paperwork bends the dice: spend a Red Tape token to move a roll one tile less or more.' },
   { id: 'daily_briefing', name: 'Daily Briefing', rule: { kind: 'raids', raids: 10 }, where: 'home',
     line: 'Three small jobs a day, each with a reward. A nice reason to drop in.' },
   { id: 'temp_agency', name: 'Temp Agency', rule: { kind: 'cleared', dungeon: 3 }, where: 'home',
@@ -94,6 +97,8 @@ export const featureUnlock = (id: FeatureId): FeatureUnlock => FEATURE_UNLOCKS.f
 
 const seenList = (c: CompanyState): readonly string[] => (Array.isArray(c.seen) ? c.seen : []);
 const has = (c: CompanyState, id: string) => seenList(c).includes(id);
+/** v0.9 WP-02: written to `seen` the first time a Red Tape nudge is spent (grandfathers the feature open). */
+export const RED_TAPE_USED = 'red_tape:used';
 /** Seen id of a department's "New department opened" card. */
 export const announceMark = (id: FeatureId) => `unlock:${id}`;
 /** Seen id written once the rollout has looked at a save (anything open by then opened silently). */
@@ -160,6 +165,8 @@ export function usedBefore(c: CompanyState, id: FeatureId): boolean {
     case 'careers': return c.monsters.some(m => !!m.career || (m.renewals ?? 0) > 0) || has(c, 'careers');
     case 'item_audits': return (c.auditsRun ?? 0) > 0 || !!c.audit || c.inventory.some(i => (i.mastery ?? 0) > 0) || has(c, 'item_audits');
     case 'case_files': return (c.albumClaimed ?? []).length > 0 || has(c, 'case_files');
+    // v0.9 WP-02: a raid already running with Red Tape, or a nudge ever spent (`seen` mark written by the engine).
+    case 'red_tape': return c.raid?.redTape !== undefined || has(c, RED_TAPE_USED);
     default: return false;
   }
 }

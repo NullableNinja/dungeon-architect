@@ -3,6 +3,7 @@ import { CONTENT } from './content';
 import { CONTENT05 } from './content05';
 import { autoStation, capacity, newDungeon, type DungeonState, type Post } from './dungeon';
 import { drawOffer, isSkillOffer, offerSkill } from './raid';
+import { RED_TAPE } from './redTape'; // v0.9 WP-02
 import { BOSS_GATES, SKILL_IDS, SUBS, type MonsterInstance } from './types';
 import { rollIdentity } from './names';
 import { tavernOffers, tavernRarities } from './actions';
@@ -134,6 +135,11 @@ export function repair(loaded: CompanyState): CompanyState {
     if (raid.stage === 'memo' && !CONTENT05.memos.some(m => m.id === raid!.memo)) raid = { ...raid, memo: CONTENT05.memos[0]!.id };
     if (raid.stage === 'build' && !raid.build?.length) raid = { ...raid, stage: 'roll', build: null };
     if (raid.stage === 'fork' && !raid.fork?.options?.length) raid = { ...raid, stage: 'roll', fork: null };
+    // v0.9 WP-02: Red Tape tokens are a whole number 0–3; anything else means the raid has none (optional field).
+    if (raid.redTape !== undefined) {
+      const { redTape, ...rest } = raid;
+      raid = typeof redTape === 'number' && Number.isFinite(redTape) ? { ...rest, redTape: Math.max(0, Math.min(RED_TAPE.max, Math.floor(redTape))) } : rest;
+    }
   }
   const tavern = { ...c.tavern, offers: tavernOffers(c), rarities: tavernRarities(c) };
   const count = (n: unknown) => (finite(n) ? (n as number) : 0);

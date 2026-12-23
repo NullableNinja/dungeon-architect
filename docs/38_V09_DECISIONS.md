@@ -11,7 +11,7 @@ the open items below; each is reversible in a later point release.
 | Item | Decision | Reason |
 |---|---|---|
 | WP-12 Remodel (Franchise Builder) | **Ship in v0.9**, unlocked at the Dungeon 4 clear with the room-levelling memo | "Dungeon Architect" is the name; the board bites since WP-01, so building matters |
-| WP-02 Red Tape dice | **Ship in v0.9**: tokens nudge a roll ±1 | Blind testers asked whether rolling involves real decisions; dice stay dice but become bendable |
+| WP-02 Red Tape dice | **Ship in v0.9**: tokens nudge a roll ±1. The brief's R&D node 6 swap (random starting skill → +1 starting Red Tape) is **not shipping**: it would change a talent players already bought. Red Tape stays a decision layer (the probe shows no measurable power gain at about one nudge a raid) | Blind testers asked whether rolling involves real decisions; dice stay dice but become bendable |
 | C-1 Soul Fine-Tuning into the Strategy Board | **Ship** | One fewer screen |
 | C-2 Forge shrinks (Requisition) | **Deferred** past v0.9 | Needs a save migration (200 items → 120 + Archive); not worth the save risk for a fast v0.9 |
 | C-3 Career Renewal hidden until the first buyout | **Ship** | Second prestige should not crowd early play |

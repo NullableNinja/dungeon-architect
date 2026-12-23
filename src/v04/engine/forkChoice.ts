@@ -1,7 +1,8 @@
 import { walk } from './board';
 import type { CompanyState } from './company';
 import { dungeonOf, layoutOf, type DungeonState } from './dungeon';
-import type { RaidState } from './raid';
+import { pendingDie, type RaidState } from './raid';
+import { nudgesFor, redTapeTokens, type Nudge } from './redTape'; // v0.9 WP-02
 
 /**
  * v0.7.2 (Tommy: "Does the AI ALWAYS take the shortcut?"): Auto-path's fork choice looks at where the party actually
@@ -42,3 +43,32 @@ export function bestFork(c: CompanyState, r: RaidState): number {
   const scored = forkLandings(c, r);
   return scored.reduce((best, o) => (o.score > best.score ? o : best), scored[0] ?? { option: r.fork?.options[0] ?? 0, score: 0 } as ForkLanding).option;
 }
+
+// v0.9 WP-02 Red Tape: where each nudge of the next roll lands, through the same walk as the fork buttons.
+/** One Red Tape option: `nudge` −1/0/+1, the steps walked, and its landing (`forks`: each corridor's landing at a fork). */
+export type NudgeLanding = { nudge: Nudge; steps: number; path: number[]; landing: number | null; forks: { option: number; landing: number | null }[]; score: number };
+/** Every nudge the next roll allows (as rolled included), scored like Auto-path's corridors (higher is better for you). */
+export function nudgeLandings(c: CompanyState): NudgeLanding[] {
+  const r = c.raid, die = pendingDie(c);
+  if (!r || die === null) return [];
+  const d = dungeonOf(c, r.dungeon), layout = layoutOf(d);
+  return nudgesFor(die).map(nudge => {
+    const steps = die + nudge, w = walk(layout, r.pos, steps);
+    if (!w.stop) { const landing = w.path.at(-1) ?? r.pos; return { nudge, steps, path: w.path, landing, forks: [], score: landingScore(d, r, landing) }; }
+    // A fork on the way: Auto-path will herd the party down the best corridor, so the move is worth that corridor.
+    const forks = w.stop.options.map(option => { const rest = walk(layout, w.stop!.at, w.stop!.steps, option); return { option, landing: rest.stop ? null : rest.path.at(-1) ?? null }; });
+    const score = Math.max(...forks.map(f => (f.landing === null ? 0 : landingScore(d, r, f.landing))));
+    return { nudge, steps, path: w.path, landing: null, forks, score };
+  });
+}
+/**
+ * Auto-path's and Auto-continue's Red Tape use (brief WP-02: a trap or a staffed room beats an empty tile, which beats a
+ * campfire): spend a token only when a nudge lands strictly better than the roll as it came. 0 = keep the roll.
+ */
+export function bestNudge(c: CompanyState): Nudge {
+  const options = c.raid && redTapeTokens(c.raid) > 0 ? nudgeLandings(c) : [];
+  const kept = options.find(o => o.nudge === 0);
+  if (!kept) return 0;
+  return options.reduce((best, o) => (o.score > best.score ? o : best), kept).nudge;
+}
+// end v0.9 WP-02

@@ -15,6 +15,7 @@ The defaults simulate `probe-a` through `probe-f` at 1h and 3h. Each age/seed ha
 PROBE_SEEDS=probe-a,probe-b PROBE_HOURS=1 PROBE_RAIDS=2 npx vitest run --config tools/sim/vitest.config.ts
 ```
 
+- **Nudge** (v0.9 WP-02) plays forks like Landing and also spends Red Tape by `bestNudge` (Auto-path's rule: nudge only when a −1/+1 landing scores strictly better). The table adds the tile share (board damage net of healing plus room damage, over that plus boss damage) and nudges per raid; the last line compares the Dungeon 3 champion (the first Red Tape can touch) with simulator nudges off and smart.
 - **Random** uses `turn % options.length` at forks. **Landing** tests each route on a copy, preferring traps, staffed rooms, other tiles, then campfires and vaults. If a roll reaches another fork, the policy looks through it to the landing tile. Tied options keep their offered order. Both policies choose the first memo/build option, the first skill at card shrines where available, and the first offer on other picks.
 - Each pair starts from the same arranged company and raid counter. Increasing the counter changes raid RNG. On this base, the game keys an uncleared Headquarters party to company seed, dungeon and raid number, so the party roster itself stays the same across the counter offsets.
 - Gate HP uses total original party max HP as the denominator, including downed heroes. Each gate average includes only raids that reached it, with that sample count in parentheses.

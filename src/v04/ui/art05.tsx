@@ -106,6 +106,13 @@ export const auditStageUrl = (stage: AuditStageId): string | undefined => compan
 /** 128x128 career-grade badge; every Legendary Distinction uses cell 8. */
 export const gradeBadgeUrl = (gradeIndex: number): string | undefined => companyArtUrl(`grade_${gradeBadgeCell(gradeIndex)}`);
 export const renewalStarUrl = (): string | undefined => companyArtUrl('renewal_star');
+// v0.9 WP-02: art-source/paper-kit emblems (tools/process-v05-art.py `paper_kit`), 128x128.
+/** A paper-kit emblem by its manifest id (`red_tape`, `winded`, `goal_now` ...), or undefined before it is processed. */
+export const paperEmblemUrl = (id: string): string | undefined => fileUrl('ui', `emblem-${id}`);
+/** The Red Tape token (a crimson ribbon with a gold wax dot). */
+export const redTapeIconUrl = (): string | undefined => paperEmblemUrl('red_tape');
+/** The one-shot fx played when a Red Tape token is spent. */
+export const RED_TAPE_SNIP_FX = 'red_tape_snip';
 
 // ---------- characters ----------
 /**
