@@ -2630,3 +2630,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - Details and numbers: [docs/47_ACCESSIBILITY.md](docs/47_ACCESSIBILITY.md).
 - Evidence: tsc clean; vitest 1,517 passed / 52 skipped (new `tests/v1-a11y.test.tsx`, 29); build OK; 11 art validators PASS; phone smoke 48/48 (42 + new `a11y.e2e.mjs` on phone and small); axe serious/critical 0 on every room, raid stage and main drawer at 390×844 (was label-content-name-mismatch on every screen); text under 12 px 0 (was 11–175 per room); longest task after Crew first open 215 → 130 ms, Defend 213 → 110 ms, Collect all 137 → 111 ms. [Work log](worklogs/claude/20261224-claude-v1-a11y-001.md).
 - Next: lead review and merge into v1-int; real-phone VoiceOver/TalkBack pass (docs/47 §11); moderate heading-order and the gear rarity letter; Remodel footer layout to its owners.
+
+<!-- change: 20261224-claude-v1-int-005 -->
+### 20261224-claude-v1-int-005 — v1.0 integration: accessibility meets balance and content
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v1.0 push W5, branch v1-int.
+- Merged W5 accessibility (154007c). Conflicts: CrewScreen imports (both); RaidView imports (both), the narration strip kept from W7 but read only by W5's shared live region (its own role=status/aria-live removed so screen readers hear each event once); the memo dialog takes W5's focus handling with W7's per-raid courier key.
+- The W5 12 px floor test caught the balance pass's "Recommended" stance tag at .6rem; raised to .75rem.
+- Evidence: [work log](worklogs/claude/20261224-claude-v1-int-005.md).

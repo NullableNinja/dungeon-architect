@@ -36,7 +36,7 @@
 .v10-stance-chip[data-recommended] { position: relative; }
 .v10-stance-rec {
   display: block; margin: 1px auto 0; padding: 0 4px; width: max-content; border-radius: 999px;
-  background: var(--v10-rec-bg); color: var(--v10-rec-ink); font-size: .6rem; font-weight: 800; line-height: 1.4; letter-spacing: .02em;
+  background: var(--v10-rec-bg); color: var(--v10-rec-ink); font-size: .75rem; /* v1.0 W5 R-031: the 12 px floor */ font-weight: 800; line-height: 1.4; letter-spacing: .02em;
 }
 
 .v10-stance-row { display: grid; gap: 6px; margin: 8px 0 10px; }
