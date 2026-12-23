@@ -130,6 +130,9 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Doc 41 decisions 3–15 | take the roadmap's recommendation unless Tommy says otherwise; recorded here as each lands | lead (delegated) |
 | Publishing: publish every build as soon as its checks pass, without asking (standing approval, 2026-12-24) | yes | Tommy |
 | Navigation: Defend on every screen, rooms as menus | yes | Tommy |
+| Readiness #1: rein in the idle runaway (taper offline income, slower supervisor income growth) with an idle-schedule 40 h guard (3 × 20 min a day) | yes | lead (delegated) |
+| Readiness #2: soften D1 and D2 raid 3 for a new company; autopilot pauses after a 2nd loss in a row and invites hand play | yes | lead (delegated) |
+| Readiness #12: Briefing rewards never expire at midnight (they wait), no streak reset penalty, Exit Interview vouchers past the cap convert instead of vanishing | yes (Priya's ethics rules) | lead (delegated) |
 | Hero stats split past D4 (HP ×1.33, armour ×1.05, attack ×1.3 a dungeon; square-root size bonus on armour for small parties): D8 fights were hitting the 120-action cap so crew strength barely mattered | yes; ships in v0.10.6 | lead (delegated) |
 | Dungeons header folds on screens up to 900 px tall (not only ≤ 760): the board stays in view on regular phones | yes | lead |
 | The shift report waits for a calm moment rather than pausing Auto-continue (no Overtime button) | yes | lead |

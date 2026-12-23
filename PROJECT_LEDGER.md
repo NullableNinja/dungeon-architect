@@ -2745,3 +2745,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Probes:** `tests/audit-probes/v1-readiness-probes.test.ts` (`V1R_PROBES=1`; buyout, late, idle, idlebook) and the UI driver `tests/audit-probes/v1r-pw/driver.cjs` (`V1R_DRIVER=1`). Balance runner and Marcus probes re-run on v0.10.6. 75 screenshots in the session scratchpad.
 - Evidence: `npx tsc --noEmit` clean; the new probe file is skipped in the normal suite. [Work log](worklogs/claude/20261225-claude-v1-experience-001.md).
 - Next: Tommy decides R-032 with §3.4's data and the first-company softening (top 15 #1–#2); the lead takes #3–#8 (presentation, S each) into the next point release.
+
+<!-- change: 20261225-claude-v1-decisions-001 -->
+### 20261225-claude-v1-decisions-001 — readiness decisions (doc 43)
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v1.0 readiness follow-up, branch v1-int.
+- The experience audit (docs/audits/2026-12-25-v1-readiness-experience.md) scored C4 and C12 not met and C5–C7 partly. Lead calls under Tommy's delegation recorded in docs/43: fix the idle runaway with an idle-schedule guard; soften the D1/D2 raid-3 walls and pause autopilot after a 2nd loss; remove Briefing expiry, streak penalty and voucher loss.
