@@ -89,5 +89,5 @@ Use the deployed preview URL (`https://nullableninja.github.io/dungeon-architect
 ## 8. Open items
 
 - Tommy: the home-screen short name ("Dungeons").
-- Screen teams: the three >200 ms taps above (Crew first open, Defend's raid board, Collect all) at 4× on a 20 h save.
+- ~~Screen teams: the three >200 ms taps above~~ Done in v1.0 W5 ([doc 47 §8](47_ACCESSIBILITY.md)): every task after them is now under 200 ms on the 20 h save at 4×.
 - Real-phone checks in §7 (not possible in this container).

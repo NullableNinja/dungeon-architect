@@ -69,7 +69,7 @@
 
 /* number tags on chits: bigger type, ink on colour, all tokens */
 .v5-plan .v5-node.v8b-chit .v5-tile-staff, .v5-plan .v5-node.v8b-chit .v5-tile-level, .v5-plan .v5-node.v8b-chit .v5-tile-step {
-  z-index: 3; min-width: 20px; height: 17px; padding: 0 4px; display: grid; place-items: center; font-size: 11.5px; line-height: 1; font-weight: 900;
+  z-index: 3; min-width: 20px; height: 17px; padding: 0 4px; display: grid; place-items: center; font-size: 12px; line-height: 1; font-weight: 900;
   letter-spacing: .01em; color: var(--tile-badge-ink); clip-path: none; border-radius: 2px; box-shadow: 0 0 0 1.5px var(--tile-keyline), 1px 2px 0 1.5px rgb(0 0 0 / .45); }
 .v5-plan .v5-node.v8b-chit .v5-tile-staff { background: var(--tile-badge-staffed); left: calc(var(--chit-inset, 0px) - 6px); bottom: calc(var(--chit-inset, 0px) - 5px); }
 .v5-plan .v5-node.v8b-chit .v5-tile-staff.empty { background: var(--tile-badge-empty); }
@@ -88,11 +88,11 @@
   animation: v8b-tip-in 140ms var(--pm-ease-out, ease-out) both; }
 .v8b-tip header { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
 .v8b-tip header b { font-size: .95rem; line-height: 1.15; color: var(--tooltip-ink); }
-.v8b-tip-cat { margin-left: auto; flex: none; padding: 2px 6px; border-radius: 2px; background: var(--v8b-cat); color: var(--tile-glyph-ink); font-size: .62rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 0 0 1px var(--tile-keyline); }
+.v8b-tip-cat { margin-left: auto; flex: none; padding: 2px 6px; border-radius: 2px; background: var(--v8b-cat); color: var(--tile-glyph-ink); font-size: .75rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 0 0 1px var(--tile-keyline); }
 .v8b-tip p { margin: 0; color: var(--tooltip-ink); }
 .v8b-tip dl { margin: 7px 0 0; display: grid; gap: 3px; }
 .v8b-tip dl > div { display: grid; grid-template-columns: 64px 1fr; gap: 6px; }
-.v8b-tip dt { font-size: .62rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--tooltip-dim); padding-top: 2px; }
+.v8b-tip dt { font-size: .75rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--tooltip-dim); padding-top: 2px; }
 .v8b-tip dd { margin: 0; font-weight: 700; color: var(--tooltip-ink); }
 @keyframes v8b-tip-in { from { opacity: 0; transform: translateY(4px) scale(.97); } to { opacity: 1; transform: none; } }
 
@@ -103,19 +103,19 @@
 .v5-here.v8b-has-legend > .v8b-legend-btn { position: absolute; right: 4px; top: 50%; margin: 0; translate: 0 -50%; }
 .v8b-legend-btn { min-height: 44px; min-width: 44px; margin: -11px -6px -11px 0; padding: 0 6px; display: inline-flex; align-items: center; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .v8b-legend-btn > span { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px 3px 6px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px currentColor;
-  font-size: .64rem; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; line-height: 1; }
+  font-size: .75rem; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; line-height: 1; }
 .v8b-legend-btn i { width: 8px; height: 8px; border-radius: 50%; background: var(--v8b-cat); box-shadow: 0 0 0 1px var(--tile-keyline); margin-right: -2px; }
 .v8b-legend-btn:focus-visible > span { outline: 2px solid currentColor; outline-offset: 2px; }
 .v8b-legend { color: var(--legend-ink); }
 .v8b-legend-how { margin: 0 0 10px; font-size: .78rem; opacity: .9; }
 .v8b-legend section { margin-bottom: 12px; }
 .v8b-legend h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 6px; font-size: .82rem; letter-spacing: .05em; text-transform: uppercase; }
-.v8b-legend h3 small { font-family: var(--sans, system-ui); text-shadow: none; flex-basis: 100%; font-size: .72rem; letter-spacing: 0; text-transform: none; font-weight: 600; opacity: .85; }
+.v8b-legend h3 small { font-family: var(--sans, system-ui); text-shadow: none; flex-basis: 100%; font-size: .75rem; letter-spacing: 0; text-transform: none; font-weight: 600; opacity: .85; }
 .v8b-swatch { width: 18px; height: 18px; border-radius: 50%; background: var(--tile-face); box-shadow: inset 0 0 0 1.5px var(--tile-keyline), inset 0 0 0 3px var(--tile-edge), inset 0 0 0 7px var(--v8b-cat); }
 .v8b-legend ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .v8b-legend li { display: grid; grid-template-columns: 56px 1fr; gap: 10px; align-items: center; }
 .v8b-legend li b { display: block; font-size: .86rem; }
-.v8b-legend li small { display: block; font-size: .74rem; opacity: .85; }
+.v8b-legend li small { display: block; font-size: .75rem; opacity: .85; }
 .v8b-legend-chit { --ring: 5px; position: relative; width: 50px; height: 50px; padding: 9px; border-radius: 50%; display: grid; place-items: center;
   background: radial-gradient(circle at 38% 32%, var(--tile-face-hi), var(--tile-face) 70%);
   box-shadow: inset 0 0 0 1.5px var(--tile-keyline), inset 0 0 0 3px var(--tile-edge), inset 0 0 0 calc(3px + var(--ring)) var(--v8b-cat), inset 0 0 0 calc(4.5px + var(--ring)) rgb(0 0 0 / .45); }
@@ -124,7 +124,7 @@
 .v8b-legend-chit .v8b-tag { position: absolute; top: -5px; right: -5px; }
 
 /* tight boards (dungeons 6+ on a phone): the number tags tuck inside the chit's box so they stop covering neighbours */
-.v5-plan .v5-node.v8b-chit:not(.v8b-roomy) :is(.v5-tile-staff, .v5-tile-level, .v5-tile-step) { min-width: 16px; height: 15px; padding: 0 3px; font-size: 10.5px; }
+.v5-plan .v5-node.v8b-chit:not(.v8b-roomy) :is(.v5-tile-staff, .v5-tile-level, .v5-tile-step) { min-width: 16px; height: 15px; padding: 0 3px; font-size: 12px; }
 .v5-plan .v5-node.v8b-chit:not(.v8b-roomy) .v5-tile-staff { left: calc(var(--chit-inset, 0px) - 3px); bottom: calc(var(--chit-inset, 0px) - 2px); }
 .v5-plan .v5-node.v8b-chit:not(.v8b-roomy) .v5-tile-level { right: calc(var(--chit-inset, 0px) - 3px); bottom: calc(var(--chit-inset, 0px) - 2px); }
 .v5-plan .v5-node.v8b-chit:not(.v8b-roomy) .v5-tile-step { left: calc(var(--chit-inset, 0px) - 3px); top: calc(var(--chit-inset, 0px) - 3px); }

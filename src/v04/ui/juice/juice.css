@@ -5,7 +5,7 @@
  * motion and the finished state shows at once. Nothing interactive is tilted; tap targets are 44 px or more.
  */
 .jc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.jc-kicker { display: block; font-family: var(--v9-body); font-weight: 900; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--v9-tomato-ink); }
+.jc-kicker { display: block; font-family: var(--v9-body); font-weight: 900; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--v9-tomato-ink); }
 
 /* ---------- R-009 the die: tumble, then a thunk ---------- */
 .jc-dice .v5-die.big.jc-tumbling { animation: jc-rattle 120ms linear infinite; }
@@ -41,10 +41,10 @@
 .jc-combo { position: absolute; left: 8px; top: 36px; z-index: 24; display: grid; justify-items: center; min-width: 58px; min-height: 44px; padding: 4px 8px; pointer-events: none;
   background: var(--v9-plum); color: #fff; border: 2px solid #fff; border-radius: var(--v9-r); box-shadow: var(--v9-lift); transform-origin: 50% 60%;
   scale: calc(1 + var(--combo, 2) * .04); animation: jc-combo 380ms cubic-bezier(.3, 1.7, .5, 1) both; }
-.jc-combo small { font-weight: 900; font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; opacity: .9; }
+.jc-combo small { font-weight: 900; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; opacity: .9; }
 .jc-combo b { font-family: var(--v9-brush); font-size: 1.5rem; line-height: 1; font-weight: 400; }
 .jc-combo.broke { background: var(--v9-basalt-hi); animation: jc-fizzle 900ms ease-in both; }
-.jc-combo.broke span { font-weight: 800; font-size: .74rem; align-self: center; }
+.jc-combo.broke span { font-weight: 800; font-size: .75rem; align-self: center; }
 @keyframes jc-combo { 0% { transform: scale(.4) rotate(-8deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @keyframes jc-fizzle { 0%, 60% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
 
@@ -52,7 +52,7 @@
 .jc-polaroid { margin: 0; display: grid; justify-items: center; gap: 4px; width: 128px; padding: 8px 8px 10px; background: var(--v9-card); color: var(--v9-ink); border-radius: var(--v9-r-xs); box-shadow: var(--v9-lift-3); }
 .jc-polaroid > :first-child { width: 104px; aspect-ratio: 1; display: grid; place-items: center; background: var(--v9-page); }
 .jc-polaroid figcaption { display: grid; text-align: center; font-family: var(--v9-hand); font-size: 1rem; line-height: 1.1; }
-.jc-polaroid figcaption small { font-family: var(--v9-body); font-size: .72rem; color: var(--v9-ink-2); }
+.jc-polaroid figcaption small { font-family: var(--v9-body); font-size: .75rem; color: var(--v9-ink-2); }
 .jc-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .jc-actions button, .jc-continue { min-height: 48px; min-width: 44px; }
 .jc-empty-desk { font-family: var(--v9-hand); color: var(--v9-ink-3); }
@@ -93,7 +93,7 @@
 .jc-blueprint { position: relative; display: grid; gap: 2px; width: 100%; padding: 14px 12px; overflow: hidden; text-align: left; color: #fff; border-radius: var(--v9-r-sm);
   background: linear-gradient(90deg, rgb(23 61 107 / .9), rgb(34 84 142 / .66)), var(--jc-next-art, none) center / cover, var(--art-blueprint, none) 0 0 / 512px 512px repeat, var(--v9-blueprint);
   transform-origin: 0 50%; animation: jc-unroll 620ms cubic-bezier(.2, .8, .3, 1) 1300ms both; }
-.jc-blueprint small { font-weight: 900; font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
+.jc-blueprint small { font-weight: 900; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
 .jc-blueprint b { font-family: var(--v9-plan); font-weight: 400; font-size: 1.3rem; }
 .jc-blueprint span { font-size: .82rem; opacity: .9; }
 .jc-tally { margin: 0; font-weight: 800; color: var(--v9-ink); }
@@ -129,7 +129,7 @@
 .jc-welcome-post { font-weight: 800; }
 .jc-hired-stamp { position: absolute; right: 8px; top: 38%; padding: 2px 10px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--v9-tomato-ink);
   border: 3px double var(--v9-tomato); background: rgb(255 250 240 / .7); transform: rotate(-12deg); animation: jc-stamp 280ms cubic-bezier(.3, 1.6, .5, 1) 420ms both; }
-.jc-new-species { position: absolute; left: -6px; top: 52px; z-index: 1; padding: 3px 10px; font-weight: 900; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--v9-ink);
+.jc-new-species { position: absolute; left: -6px; top: 52px; z-index: 1; padding: 3px 10px; font-weight: 900; font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--v9-ink);
   background: linear-gradient(110deg, var(--v9-mustard) 20%, #fff6c8 45%, var(--v9-mustard) 70%); background-size: 220% 100%; box-shadow: var(--v9-lift-1); animation: jc-foil 1.6s linear infinite; }
 .jc-foil { box-shadow: 0 0 0 3px var(--rc, var(--v9-mustard)), var(--v9-lift-3); }
 .jc-tap-hint { margin: 0; color: var(--v9-on-dark); font-weight: 800; font-size: .8rem; opacity: .85; }

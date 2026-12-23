@@ -79,7 +79,8 @@ export function Drawer({ open, onClose, title, children, wide = false }: { open:
       <header className="v6-drawer-head"><span className="v6-drawer-grip" aria-hidden="true" />
         {below && <button type="button" className="v10-drawer-back" onClick={onClose} aria-label={`Back to ${below.title}`}>‹ <span>{below.title}</span></button>}
         <h2 ref={heading} tabIndex={-1} className="v10-dialog-title">{title}</h2><button type="button" className="v6-drawer-x" aria-label="Close" onClick={onClose}>✕</button></header>
-      <div className="v6-drawer-body">{children}</div>
+      {/* v1.0 W5: the body scrolls, so it is focusable (keyboard scrolling of a drawer with no controls, e.g. the board legend) */}
+      <div className="v6-drawer-body" tabIndex={0}>{children}</div>
     </div>
   </div>;
   // Portal to <body> so no screen's stacking context (e.g. Home's PLAY button) can sit above a drawer (art audit 4.6.1).

@@ -28,7 +28,7 @@
   padding: 6px 12px; border: 1px dashed var(--v9-teal-dk, #16695f); border-radius: var(--v9-r-sm, 4px); background: var(--v9-card, #fffdf7);
   color: var(--v9-teal-dk, #16695f); font: 800 .85rem/1.2 var(--v9-body); cursor: pointer; text-align: left; }
 .vg-next-open small { color: var(--v9-ink-2, #4e586f); font-weight: 700; }
-.vg-next-badge { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-right: 8px; padding: 0 8px; font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; border-radius: var(--v9-r-pill, 999px);
+.vg-next-badge { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-right: 8px; padding: 0 8px; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; border-radius: var(--v9-r-pill, 999px);
   background: var(--v9-teal-dk, #16695f); color: var(--v9-on-dark, #fff7ea); font: 800 .75rem/1 var(--v9-body); }
 .vg-next-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: vg-next; }
 .vg-next-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 10px;
@@ -56,7 +56,7 @@
 .vg-cue[data-tone='none'] { color: var(--v9-ink-2, #4e586f); }
 .vg-share { font: 700 .75rem/1.1 var(--v9-body); color: var(--v9-ink-2, #4e586f); }
 .vg-auto-pick { display: inline-block; margin-left: 4px; padding: 2px 6px; border-radius: var(--v9-r-pill, 999px); background: var(--v9-sky-dk, #2c7fb0);
-  color: var(--v9-on-dark, #fff7ea); font: 800 .66rem/1.2 var(--v9-body); letter-spacing: .06em; text-transform: uppercase; transform: rotate(-2deg); }
+  color: var(--v9-on-dark, #fff7ea); font: 800 .75rem/1.2 var(--v9-body); letter-spacing: .06em; text-transform: uppercase; transform: rotate(-2deg); }
 .vg-cues { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 3px; }
 
 /* ---------- first session (R-007) ---------- */

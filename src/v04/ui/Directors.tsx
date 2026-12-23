@@ -86,10 +86,10 @@ function DirectorCard({ company, act, dir }: { company: CompanyState; act: Act; 
 /** Pick the dungeon a Director sits in (or unseat them). */
 export function DungeonPicker({ company, act, id, onDone }: { company: CompanyState; act: Act; id: ThemeId; onDone?: () => void }) {
   const seat = seatOf(company, id);
-  return <div className="v7-picker" role="list" aria-label={`Seat ${directorName(id)}`}>
+  return <div className="v7-picker" role="group" aria-label={`Seat ${directorName(id)}`}>
     {company.dungeons.map(d => {
       const sitting = d.director && d.director !== id ? directorName(d.director as ThemeId) : null;
-      return <button key={d.n} type="button" role="listitem" className="v7-pick" aria-pressed={seat === d.n}
+      return <button key={d.n} type="button" className="v7-pick" aria-pressed={seat === d.n}
         onClick={() => { act(c => assignDirector(c, d.n, id), 'tap'); onDone?.(); }}>
         <span><b>{placeName(company, d.n)}</b><small>{seat === d.n ? 'Sits here now' : sitting ? `Replaces ${sitting}` : 'Empty chair'}</small></span>
       </button>;
@@ -116,10 +116,10 @@ export function DirectorChair({ company, act, n }: { company: CompanyState; act:
         <small>{seated ? `Lv ${seated.level} · ${directorBlurb(seated.id)}` : 'Seat a Director: aura on every battle here, and a boss at the Heart.'}</small></span>
       <button type="button" className="g6-btn v1-act" aria-expanded={picking} onClick={() => setPicking(p => !p)}>{seated ? 'Change' : 'Seat'}</button>
     </div>
-    {picking && <div className="v7-picker" role="list" aria-label="Choose a Director">
+    {picking && <div className="v7-picker" role="group" aria-label="Choose a Director">
       {all.map(dir => {
         const at = seatOf(company, dir.id);
-        return <button key={dir.id} type="button" role="listitem" className="v7-pick" aria-pressed={at === n}
+        return <button key={dir.id} type="button" className="v7-pick" aria-pressed={at === n}
           onClick={() => { act(c => assignDirector(c, n, dir.id), 'tap'); setPicking(false); }}>
           <DirectorPortrait id={dir.id} small />
           <span><b>{directorName(dir.id)}</b><small>Lv {dir.level} · {directorBlurb(dir.id)}{at && at !== n ? ` · leaves D${at}` : ''}</small></span>

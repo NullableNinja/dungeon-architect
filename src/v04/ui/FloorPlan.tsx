@@ -13,6 +13,8 @@ import type { ShownCallout } from './juice/RaidJuice'; // v1 juice R-009
 
 const GATE_LABEL: Record<BossGate, string> = { mini: 'Mini-boss', mid: 'Mid-boss', final: 'Final boss' };
 const GATE_INDEX: Record<BossGate, number> = { mini: 0, mid: 1, final: 2 };
+/** The last measured viewport of each kind of board (the raid's, Home's, the Remodel editor's): the next mount starts there. */
+const lastView: Partial<Record<'raid' | 'home' | 'plan', { w: number; h: number }>> = {};
 
 /**
  * The dungeon's top-down floor plan (design §12–14): corridors, tile nodes and the three boss rooms. Used by the home
@@ -48,15 +50,24 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
 }) {
   const layout = layoutOf(d);
   const viewport = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState({ w: 360, h: 420 });
+  // v1.0 W5/W8 (docs/47 §7): start from the last size this kind of board had, and let the ResizeObserver report the real
+  // one after the browser's own layout. Reading clientWidth in a layout effect forced a synchronous layout of the whole
+  // raid screen inside the Defend tap (~120 ms on the 20 h save at 4x CPU). Without a ResizeObserver (jsdom), measure once.
+  const kind = follow ? 'raid' : scrollTail !== undefined ? 'home' : 'plan';
+  const [view, setView] = useState(() => lastView[kind] ?? { w: 360, h: 420 });
   useLayoutEffect(() => {
     const el = viewport.current; if (!el) return;
-    const measure = () => setView({ w: el.clientWidth, h: el.clientHeight });
-    measure();
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
-    ro?.observe(el);
-    return () => ro?.disconnect();
-  }, []);
+    const measure = () => {
+      const next = { w: el.clientWidth, h: el.clientHeight };
+      if (!next.w) return;
+      lastView[kind] = next;
+      setView(v => (v.w === next.w && v.h === next.h ? v : next));
+    };
+    if (typeof ResizeObserver === 'undefined') { setView({ w: el.clientWidth, h: el.clientHeight }); return; }
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [kind]);
   const W = Math.max(280, view.w), H = W * BOARD_ASPECT;
   // v0.8 board legibility: tiles sized from the space the layout leaves (44 px tap target minimum, 64 px cap).
   const plot = plotTiles(layout, W);
@@ -82,12 +93,14 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
         const done = gatesDone !== undefined && gatesDone > GATE_INDEX[gate], next = gatesDone === GATE_INDEX[gate];
         const url = bossRoomUrl(kit, gate);
         const Tag = onBossRoom ? 'button' : 'div';
-        return <Tag key={gate} {...(onBossRoom ? { type: 'button' as const, onClick: () => onBossRoom(gate), 'aria-label': `Staff the ${GATE_LABEL[gate]} room` } : {})}
+        // v1.0 W5 R-034: the name starts with the visible text (WCAG 2.5.3); "Staff the … room" follows as screen-reader text
+        return <Tag key={gate} {...(onBossRoom ? { type: 'button' as const, onClick: () => onBossRoom(gate), 'data-boss-room': gate } : {})}
           className={`v5-plan-room ${done ? 'done' : ''} ${next ? 'next' : ''} ${onBossRoom ? 'tappable' : ''}`} style={{ left: W * 0.24, width: W * 0.52, top: (band[0]! + band[1]!) / 2 - W * 0.14, height: W * 0.28 }}>
           {url && <img src={url} alt="" aria-hidden="true" draggable={false} />}
           <span><b><GlyphTag kind={gate} />{CONTENT05.board.bosses[gate]}</b>
             <small>{GATE_LABEL[gate]} · {staff.length ? `${staff.length} on duty` : 'unstaffed'}{done ? ' · cleared' : next ? ' · next' : ''}</small>
             <i className="v6-room-crew">{staff.map(uid => { const m = company.monsters.find(x => x.uid === uid); return m ? <MonsterSprite key={uid} look={m.look} type={m.type} className={(monsterHp[uid] ?? 1) <= 0 ? 'down' : ''} /> : null; })}</i>
+            {onBossRoom && <span className="a11y-sr">. Staff the {GATE_LABEL[gate]} room</span>}
           </span>
         </Tag>;
       })}
@@ -106,27 +119,32 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
         const editable = !!edit && i > 0; // v0.8 franchise
         const click = editable ? () => edit!.onSlot(i) : fork ? () => onChoose?.(i) : manageable ? () => onTile!({ tile: i }) : undefined;
         const Tag = click ? 'button' : 'div';
-        return <Tag {...(click ? { type: 'button' as const, onClick: click, 'aria-label': editable ? `Edit ${label}${tile.level > 1 ? `, level ${tile.level}` : ''}${edit!.selected === i ? ' (selected)' : ''}` : fork ? `Send them this way: ${label}` : `Manage ${label}`, ...(editable ? { 'aria-pressed': edit!.selected === i } : {}) } : { role: 'group', 'aria-label': label })}
+        // v1.0 W5 R-034 / R-087: the number badges are hidden from the name (they are not words), so the name says what
+        // they show: level, desks filled, steps away, and where the party stands.
+        const desks = tile.kind === 'minion_room' ? capacity(d, { kind: 'room', tile: i }, company) : 0;
+        const filled = tile.kind === 'minion_room' ? alive + tempsAt(d, { kind: 'room', tile: i }, company) : 0;
+        const facts = [tile.level > 1 && (tile.kind === 'trap' || tile.kind === 'minion_room') ? `level ${tile.level}` : '', tile.kind === 'minion_room' ? `${filled} of ${desks} desks filled` : '',
+          step ? `${step} step${step === 1 ? '' : 's'} away` : '', token?.at === i ? 'the party is here' : ''].filter(Boolean).join(', ');
+        const named = facts ? `${label}, ${facts}` : label;
+        return <Tag {...(click ? { type: 'button' as const, onClick: click, 'aria-label': editable ? `Edit ${named}${edit!.selected === i ? ' (selected)' : ''}` : fork ? `Send them this way: ${named}` : `Manage ${named}`, ...(editable ? { 'aria-pressed': edit!.selected === i } : {}) } : { role: 'group', 'aria-label': named })}
           {...tipProps(i)} aria-describedby={tip?.tile === i ? tipId : undefined} data-cat={categoryOf(tile.kind)}
           className={`v5-node v5-tile-${tile.kind} v8b-chit ${plot.circle >= 52 ? 'v8b-roomy' : ''} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''} ${tile.kind === 'campfire' && burnt.includes(i) ? 'v8-ash' : ''}${step && hope?.best === i ? ' jc-best' : ''}${edit ? ` v8-slot${edit.selected === i ? ' v8-selected' : ''}${edit.glow?.includes(i) ? ' v8-glow' : ''}${edit.problems?.includes(i) ? ' v8-problem' : ''}${edit.changed?.includes(i) ? ' v9-changed' : ''}` : ''}`}
           key={promoted?.tile === i ? `p${promoted.key}` : i}
           style={{ left: p.x - plot.box / 2, top: p.y - plot.box / 2, width: plot.box, height: plot.box, '--chit': `${plot.circle}px`, '--chit-inset': `${(plot.box - plot.circle) / 2}px` } as CSSProperties}>
           {tile.kind === 'trap' ? <TrapIcon trap={tile.trap ?? 'spikes'} level={tile.level} triggered={token?.at === i} /> : <BoardTileIcon id={tile.kind} kit={kit} />}
           <GlyphTag kind={tile.kind} />
-          {(tile.kind === 'trap' || tile.kind === 'minion_room') && tile.level > 1 && <span className="v5-tile-level">{tile.level}</span>}
-          {tile.kind === 'minion_room' && (() => {
-            // v0.8 WP-10: the badge reads filled/capacity (monsters still standing plus temps, out of the room's desks).
-            const desks = capacity(d, { kind: 'room', tile: i }, company), filled = alive + tempsAt(d, { kind: 'room', tile: i }, company);
-            return <span className={`v5-tile-staff ${!filled ? 'empty' : filled >= desks ? 'full' : ''}`} aria-label={`${label}: ${filled} of ${desks} desks filled`}>{filled}/{desks}</span>;
-          })()}
-          {step && <span className="v5-tile-step" data-hope={hope?.tiles.get(i)?.hope}>{step}</span>}
+          <i className="a11y-ring" aria-hidden="true" />{/* v1.0 W5 R-056: the side's ring pattern */}
+          {(tile.kind === 'trap' || tile.kind === 'minion_room') && tile.level > 1 && <span className="v5-tile-level" aria-hidden="true" data-badge={tile.level} />}
+          {/* v0.8 WP-10: the badge reads filled/capacity (monsters still standing plus temps, out of the room's desks). */}
+          {tile.kind === 'minion_room' && <span className={`v5-tile-staff ${!filled ? 'empty' : filled >= desks ? 'full' : ''}`} aria-hidden="true" data-badge={`${filled}/${desks}`} />}
+          {step && <span className="v5-tile-step" data-hope={hope?.tiles.get(i)?.hope} aria-hidden="true" data-badge={step} />}
         </Tag>;
       })}
       {promoted && (() => { const p = at(promoted.tile); const shift = Math.max(72 - p.x, Math.min(0, W - 72 - p.x)); return <div key={promoted.key} className="v61-promo" style={{ left: p.x, top: p.y, '--shift': `${shift}px` } as CSSProperties} aria-live="polite">
         {Array.from({ length: 18 }, (_, k) => <i key={k} style={{ '--a': `${k * 20}deg`, '--d': `${40 + (k % 3) * 18}px`, '--c': ['var(--gold6)', 'var(--hot)', 'var(--crimson)', '#fff3c4'][k % 4] } as CSSProperties} />)}
         <b>{promoted.label}</b>
       </div>; })()}
-      {callout && (() => { const p = at(callout.tile); return <div key={callout.key} className="jc-callout" data-kind={callout.kind} role="status" style={{ left: Math.max(106, Math.min(W - 106, p.x)), top: p.y }}>{callout.text}</div>; })()}{/* v1 juice R-009 */}
+      {callout && (() => { const p = at(callout.tile); return <div key={callout.key} className="jc-callout" data-kind={callout.kind} style={{ left: Math.max(106, Math.min(W - 106, p.x)), top: p.y }}>{callout.text}</div>; })()}{/* v1 juice R-009 */}
       {tip && tipInfo && <TileTip info={tipInfo} anchor={tip.el} id={tipId} />}
       {token && <div className={`v5-token ${token.hopping ? 'hop' : ''}`} style={{ transform: `translate(${focus.x - 29}px, ${focus.y - 46}px)` }}>
         <CharacterSprite look={token.look} classId={token.classId} pose="idle" />

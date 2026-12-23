@@ -14,18 +14,18 @@
   animation: rw-fade var(--pm-t-base) var(--pm-ease-out) both; }
 .rw-sheet { position: relative; display: grid; justify-items: center; gap: 12px; width: min(420px, 100%); text-align: center; }
 .rw-head { display: grid; gap: 2px; animation: rw-rise var(--pm-t-slow) var(--pm-ease-out) both; }
-.rw-kicker { color: var(--gold6, #e7b84c); font-size: .66rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; text-shadow: 0 1px 0 rgb(0 0 0 / .5); }
+.rw-kicker { color: var(--gold6, #e7b84c); font-size: .75rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; text-shadow: 0 1px 0 rgb(0 0 0 / .5); }
 .rw-title { margin: 0; font-family: var(--display, Impact, sans-serif); font-weight: 400; font-size: 1.9rem; line-height: 1; letter-spacing: .02em; text-transform: uppercase;
   color: var(--paper6, #f1e3d3); text-shadow: 2px 2px 0 var(--crimson, #b3122e); }
 .rw-sub { margin: 2px 0 0; color: var(--text-dim, #b79aa2); font-size: .86rem; }
-.rw-hint { min-height: 1em; margin: 0; color: var(--text-dim, #b79aa2); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; }
+.rw-hint { min-height: 1em; margin: 0; color: var(--text-dim, #b79aa2); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; }
 .rw-actions { display: grid; gap: 8px; width: min(300px, 100%); cursor: default; animation: rw-rise var(--pm-t-base) var(--pm-ease-out) both; }
 .rw-reveal[data-done="false"] .rw-actions { visibility: hidden; opacity: 0; animation: none; }
 .rw-art { display: grid; place-items: center; padding-top: 26px; }
 .rw-art .g6-chest { width: 132px; height: 110px; }
 
 /* ---------- rarity ribbon, name stamp ---------- */
-.rw-rarity-ribbon { justify-self: center; padding: 3px 14px; color: #1a0a0e; background: var(--rc); font-size: .72rem; font-weight: 900; letter-spacing: .18em; text-transform: uppercase;
+.rw-rarity-ribbon { justify-self: center; padding: 3px 14px; color: #1a0a0e; background: var(--rc); font-size: .75rem; font-weight: 900; letter-spacing: .18em; text-transform: uppercase;
   clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%, 8px 50%); animation: rw-pop 260ms var(--pm-spring) 1450ms both; }
 .rw-reveal[data-rarity="mythic"] .rw-rarity-ribbon { color: #fff; }
 .rw-name { margin: 0; font-family: var(--display, Impact, sans-serif); font-weight: 400; font-size: 2.1rem; line-height: 1; text-transform: uppercase; }
@@ -82,7 +82,7 @@
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), 96% 100%, 92% calc(100% - 6px), 88% 100%, 84% calc(100% - 6px), 80% 100%, 76% calc(100% - 6px), 72% 100%, 68% calc(100% - 6px), 64% 100%, 60% calc(100% - 6px), 56% 100%, 52% calc(100% - 6px), 48% 100%, 44% calc(100% - 6px), 40% 100%, 36% calc(100% - 6px), 32% 100%, 28% calc(100% - 6px), 24% 100%, 20% calc(100% - 6px), 16% 100%, 12% calc(100% - 6px), 8% 100%, 4% calc(100% - 6px), 0 100%); }
 .rw-tally li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 4px; border-bottom: 1px dashed #cdb79c; font-size: .9rem; font-weight: 700;
   animation: rw-rise var(--pm-t-base) var(--pm-ease-out) both; }
-.rw-tally li span { display: inline-flex; align-items: center; gap: 6px; color: var(--crimson, #b3122e); text-transform: uppercase; letter-spacing: .08em; font-size: .74rem; }
+.rw-tally li span { display: inline-flex; align-items: center; gap: 6px; color: var(--crimson, #b3122e); text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; }
 .rw-tally li span .v4-ui-icon, .rw-tally li span img, .rw-tally li span .g6-glyph { width: 20px; height: 20px; }
 .rw-tally-num { color: #2a0d14; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
 
@@ -96,7 +96,7 @@
 .rw-card-back span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--crimson, #b3122e); color: var(--paper6, #f1e3d3); font-family: var(--display, Impact, sans-serif); font-size: 1.4rem; box-shadow: 0 0 0 2px var(--gold6, #e7b84c); }
 .rw-card-face .v4-gear-icon.big { width: 56px; height: 56px; }
 .rw-card-face b { font-family: var(--display, Impact, sans-serif); font-weight: 400; font-size: .84rem; line-height: 1.05; text-transform: uppercase; }
-.rw-card-rarity { color: var(--rc); font-size: .6rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+.rw-card-rarity { color: var(--rc); font-size: .75rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
 .rw-card[data-rarity="legendary"] .rw-card-face, .rw-card[data-rarity="mythic"] .rw-card-face, .rw-card[data-rarity="absurd"] .rw-card-face {
   background: linear-gradient(120deg, transparent 35%, #fff4c822 48%, transparent 60%), var(--ink-2, #22111a); border-width: 4px; }
 

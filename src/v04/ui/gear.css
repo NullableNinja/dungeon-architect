@@ -5,8 +5,8 @@
 .g6-screen { display: grid; gap: 12px; align-content: start; padding-bottom: 24px; }
 .g6-dim { color: var(--text-dim); font-size: .82rem; margin: 0; }
 .g6-h { margin: 4px 0 0; font-size: 1.15rem; }
-.g6-h small { font-family: var(--sans); font-size: .72rem; text-transform: none; letter-spacing: 0; color: var(--text-dim); text-shadow: none; margin-left: 6px; }
-.g6-rarity { display: block; font-size: .62rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--rc, var(--hot)); }
+.g6-h small { font-family: var(--sans); font-size: .75rem; text-transform: none; letter-spacing: 0; color: var(--text-dim); text-shadow: none; margin-left: 6px; }
+.g6-rarity { display: block; font-size: .75rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--rc, var(--hot)); }
 .g6-empty { margin: 0; padding: 18px 14px; text-align: center; color: var(--text-dim); background: var(--ink-1); box-shadow: inset 0 0 0 1px var(--rule); clip-path: var(--cut-sm); }
 
 /* ---------- currency glyphs (CSS shapes) ---------- */
@@ -25,7 +25,7 @@
 .g6-balance { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .g6-res { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 12px; background: var(--ink-0); box-shadow: inset 0 0 0 1px var(--rule); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
 .g6-res b { font-family: var(--display); font-weight: 400; font-size: 1.25rem; color: var(--text); letter-spacing: .02em; }
-.g6-res small { margin-left: auto; font-size: .6rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--gold6); }
+.g6-res small { margin-left: auto; font-size: .75rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--gold6); }
 .g6-res.gems small { color: var(--arcane); }
 .g6-head-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
@@ -34,7 +34,7 @@
   background: var(--ink-1); color: var(--gold6); box-shadow: inset 0 0 0 1px var(--gold6); clip-path: var(--cut-sm);
   font: inherit; font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; text-align: center; }
 .g6-btn > span:first-child { font-family: var(--display); font-weight: 400; font-size: .98rem; letter-spacing: .05em; }
-.g6-btn small { font-size: .64rem; font-weight: 600; letter-spacing: .02em; text-transform: none; color: var(--text-dim); }
+.g6-btn small { font-size: .75rem; font-weight: 600; letter-spacing: .02em; text-transform: none; color: var(--text-dim); }
 .g6-btn.primary { background: linear-gradient(var(--hot), var(--crimson) 55%, #5e0718); color: #fff; box-shadow: inset 0 -3px 0 #3a0010; text-shadow: 0 1px 0 #3a0010; }
 .g6-btn.primary .g6-cost { color: #fff3c9; }
 .g6-btn.primary small { color: #ffd3dc; }
@@ -55,18 +55,18 @@
 .g6-filters { display: grid; gap: 6px; }
 .g6-chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .g6-chip { min-height: 44px; min-width: 64px; padding: 0 12px; border: 0; border-radius: 0; cursor: pointer; background: var(--ink-1); color: var(--text-dim); box-shadow: inset 0 0 0 1px var(--rule);
-  font: inherit; font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+  font: inherit; font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
 .g6-chip.sort { min-height: 36px; padding: 0 10px; }
 .g6-chip.sort::before { content: 'Sort '; color: var(--rule); }
 .g6-chip[aria-pressed='true'] { background: var(--ink-2); color: var(--gold6); box-shadow: inset 0 0 0 1px var(--gold6), inset 0 -3px 0 var(--hot); }
-.g6-count { font-size: .7rem; }
+.g6-count { font-size: .75rem; }
 .g6-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 6px; }
 .g6-cell { position: relative; display: grid; place-items: center; aspect-ratio: 1; min-width: 52px; min-height: 52px; padding: 4px; border: 0; cursor: pointer;
   background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--rc) 26%, transparent), transparent 70%), var(--ink-1);
   box-shadow: inset 0 0 0 2px var(--rc), inset 0 0 0 3px var(--ink-0); clip-path: var(--cut-sm); }
 .g6-cell .v4-gear-icon { width: 78%; height: 78%; border-radius: 0; background: transparent; box-shadow: none; }
 .g6-cell[data-rarity='epic'], .g6-cell[data-rarity='legendary'], .g6-cell[data-rarity='mythic'], .g6-cell[data-rarity='absurd'] { box-shadow: inset 0 0 0 2px var(--rc), inset 0 0 12px color-mix(in srgb, var(--rc) 55%, transparent); }
-.g6-cell-lv { position: absolute; left: 0; bottom: 0; min-width: 20px; padding: 1px 4px; background: var(--ink-0); color: var(--text); font-size: .62rem; font-weight: 800; clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 100%, 0 100%); }
+.g6-cell-lv { position: absolute; left: 0; bottom: 0; min-width: 20px; padding: 1px 4px; background: var(--ink-0); color: var(--text); font-size: .75rem; font-weight: 800; clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 100%, 0 100%); }
 .g6-badge { position: absolute; display: grid; place-items: center; }
 .g6-badge.worn { top: 2px; right: 2px; width: 22px; height: 22px; overflow: hidden; background: var(--ink-0); box-shadow: inset 0 0 0 1px var(--mint); clip-path: polygon(0 0, 100% 0, 100% 100%, 30% 100%, 0 70%); }
 .g6-badge.worn .v5-mon { width: 140% !important; margin-top: 10%; }
@@ -82,11 +82,11 @@
 .g6-item-level { color: var(--text-dim); font-size: .78rem; font-weight: 700; }
 .g6-stats { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .86rem; }
 .g6-stats th, .g6-stats td { padding: 5px 6px; border-bottom: 1px solid var(--rule); text-align: right; }
-.g6-stats th:first-child { text-align: left; color: var(--text-dim); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; }
-.g6-stats thead th { color: var(--gold6); font-size: .6rem; letter-spacing: .16em; text-transform: uppercase; border-bottom: 1px solid var(--gold6); }
+.g6-stats th:first-child { text-align: left; color: var(--text-dim); font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; }
+.g6-stats thead th { color: var(--gold6); font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; border-bottom: 1px solid var(--gold6); }
 .g6-stats .g6-next { color: var(--mint); }
 .g6-stats tr.affix th, .g6-stats tr.affix td:nth-child(2) { color: var(--hot); }
-.g6-affix { margin: 0; padding: 8px 10px; background: color-mix(in srgb, var(--hot) 12%, var(--ink-0)); box-shadow: inset 3px 0 0 var(--hot); color: var(--text-dim); font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.g6-affix { margin: 0; padding: 8px 10px; background: color-mix(in srgb, var(--hot) 12%, var(--ink-0)); box-shadow: inset 3px 0 0 var(--hot); color: var(--text-dim); font-size: .75rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .g6-affix b { margin-left: 8px; color: var(--hot); font-size: .95rem; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
 .g6-wearer-line { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--text-dim); }
 .g6-wearer-line b { color: var(--text); }
@@ -102,7 +102,7 @@
 .g6-forge-item .v4-gear-icon { border-radius: 0; background: var(--ink-0); box-shadow: inset 0 0 0 2px var(--rc); }
 .g6-forge-copy { display: grid; min-width: 0; }
 .g6-forge-copy b { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.g6-forge-copy small { display: flex; align-items: center; color: var(--text-dim); font-size: .72rem; }
+.g6-forge-copy small { display: flex; align-items: center; color: var(--text-dim); font-size: .75rem; }
 .g6-forge-copy .g6-mini { width: 20px; height: 20px; }
 .g6-locked { display: grid; justify-items: center; gap: 8px; padding: 22px 16px; text-align: center; background: repeating-linear-gradient(-45deg, var(--ink-1) 0 12px, var(--ink-2) 12px 24px); box-shadow: inset 0 0 0 1px var(--gold6), inset 0 0 0 4px var(--ink-1), inset 0 0 0 5px var(--crimson); clip-path: var(--cut); }
 .g6-locked > .g6-lock { width: 28px; height: 30px; }
@@ -121,7 +121,7 @@
 .g6-chest-copy h4 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.25rem; text-transform: uppercase; letter-spacing: .03em; text-shadow: 2px 2px 0 var(--crimson); }
 .g6-chest-copy p { margin: 0; font-size: .8rem; color: var(--text-dim); }
 .g6-chest-copy .g6-rarity { color: var(--gold6); }
-.g6-pity { color: var(--hot) !important; font-weight: 800; font-size: .74rem !important; letter-spacing: .06em; text-transform: uppercase; }
+.g6-pity { color: var(--hot) !important; font-weight: 800; font-size: .75rem !important; letter-spacing: .06em; text-transform: uppercase; }
 .g6-chest-card > .g6-btn { grid-area: buy; }
 
 /* The chest: angular lid + body, gold bands and lock plate; tinted per tier. */
@@ -148,7 +148,7 @@
 .g6-reveal-item { position: relative; display: grid; justify-items: center; gap: 3px; padding: 10px 6px; text-align: center; background: var(--ink-1); box-shadow: inset 0 0 0 2px var(--rc), 0 0 18px color-mix(in srgb, var(--rc) 45%, transparent); clip-path: var(--cut-sm); animation: g6-fly .45s cubic-bezier(.2, 1.2, .4, 1) both; }
 .g6-reveal-item .v4-gear-icon.big { width: 60px; height: 60px; border-radius: 0; background: radial-gradient(circle, color-mix(in srgb, var(--rc) 45%, transparent), transparent 70%); box-shadow: none; }
 .g6-reveal-item b { font-family: var(--display); font-weight: 400; font-size: .9rem; text-transform: uppercase; letter-spacing: .03em; line-height: 1.05; }
-.g6-reveal-item small { color: var(--hot); font-size: .7rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.g6-reveal-item small { color: var(--hot); font-size: .75rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .g6-reveal-item.burst::before { content: ''; position: absolute; inset: -40%; z-index: -1; background: repeating-conic-gradient(from 0deg, #e7b84c3a 0 8deg, transparent 8deg 22deg); animation: g6-spin 6s linear infinite; }
 .g6-reveal-item.burst { box-shadow: inset 0 0 0 2px var(--gold6), 0 0 24px #e7b84caa; }
 .g6-reveal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; animation: g6-fade .3s ease-out both; }

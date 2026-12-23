@@ -167,9 +167,9 @@ describe('v0.8 WP-10: staffing, names and bug sweep', () => {
   it('room badges read filled/capacity', () => {
     const c = newCompany('badge');
     const html = renderToStaticMarkup(<FloorPlan company={c} d={dungeonOf(c, 1)} follow={false} />);
-    expect(html).toMatch(/class="v5-tile-staff empty"[^>]*>0\/1</);
+    expect(html).toMatch(/class="v5-tile-staff empty"[^>]*data-badge="0\/1"/); // v1.0 W5: drawn from data-badge (the tile's name says it)
     const full = autoContinuePrep(agencyOpen(c), 1);
-    expect(renderToStaticMarkup(<FloorPlan company={full} d={dungeonOf(full, 1)} follow={false} />)).toMatch(/v5-tile-staff full[^>]*>1\/1</);
+    expect(renderToStaticMarkup(<FloorPlan company={full} d={dungeonOf(full, 1)} follow={false} />)).toMatch(/v5-tile-staff full[^>]*data-badge="1\/1"/);
   });
   it('bug sweep: long hero names are shortened in battle; the training counter says what it counts', () => {
     expect(fighterLabel('Bartholomew the Unbearable')).toBe('Bartholomew');

@@ -30,6 +30,9 @@ const LONGTASKS = () => {
   window.__lt = [];
   try { new PerformanceObserver(list => { for (const e of list.getEntries()) window.__lt.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ type: 'longtask', buffered: true }); } catch { /* unsupported */ }
   // Long animation frames over 200 ms, with the scripts that ran in them (what to fix).
+  // v1.0 W5/W8: each tap's interaction time (Event Timing: input delay + handlers + the next paint), for the slow-tap list.
+  window.__ev = [];
+  try { new PerformanceObserver(list => { for (const e of list.getEntries()) if (e.interactionId) window.__ev.push([Math.round(e.startTime), Math.round(e.duration), e.name]); }).observe({ type: 'event', durationThreshold: 16, buffered: true }); } catch { /* unsupported */ }
   window.__loaf = [];
   try { new PerformanceObserver(list => { for (const e of list.getEntries()) if (e.duration > 200) window.__loaf.push({ at: Math.round(e.startTime), ms: Math.round(e.duration), block: Math.round(e.blockingDuration), render: Math.round(e.renderStart ? e.startTime + e.duration - e.renderStart : 0), style: Math.round(e.styleAndLayoutStart ? e.startTime + e.duration - e.styleAndLayoutStart : 0), scripts: e.scripts.map(x => `${x.invoker} ${x.sourceFunctionName || ''} ${Math.round(x.duration)}ms fwd${Math.round(x.forcedStyleAndLayoutDuration)}`).slice(0, 4) }); }).observe({ type: 'long-animation-frame', buffered: true }); } catch { /* unsupported */ }
 };
@@ -103,7 +106,15 @@ async function play20h() {
     await tap(page.getByRole('button', { name: /^(skip tour|got it)$/i }));
     await page.waitForTimeout(2000);
   }
-  const playTasks = await page.evaluate(() => window.__lt.splice(0));
+  const playTasks = await page.evaluate(() => window.__lt.slice(0));
+  await page.evaluate(() => window.__lt.splice(0));
+  // The slow taps (docs/46 §6): the longest interaction that starts within 400 ms of each labelled tap.
+  const events = await page.evaluate(() => window.__ev);
+  const tapTimes = taps.filter(([, label]) => label).map(([at, label]) => [label, Math.max(0, ...events.filter(([t]) => t >= at - 50 && t <= at + 400).map(([, d]) => d))]);
+  // and the longest main-thread task in the 1.5 s after it (a lazy room renders after the tap's own paint)
+  const tapTasks = taps.filter(([, label]) => label).map(([at, label]) => [label, Math.max(0, ...playTasks.filter(([t]) => t >= at - 50 && t <= at + 1500).map(([, d]) => d))]);
+  console.log(`taps (interaction ms): ${tapTimes.map(([l, d]) => `${l} ${d}`).join(' · ')}`);
+  console.log(`taps (longest task after, ms): ${tapTasks.map(([l, d]) => `${l} ${d}`).join(' · ')}`);
   if (process.env.LOAF) console.log(JSON.stringify(taps));
   if (process.env.LOAF) console.log(JSON.stringify(await page.evaluate(() => window.__loaf), null, 1));
   const raids = await page.evaluate(k => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(localStorage.getItem(k)).company.counters.raids; }, SAVE_KEY);

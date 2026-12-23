@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { newCompany, type CompanyState } from '../engine/company';
 import { newPlayerCompany } from '../engine/newPlayer'; // v0.8 WP-03
 import { stampInterim } from '../engine/firstSession'; // v0.8 WP-03
@@ -72,6 +72,8 @@ import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
 import { buildLabel } from './buildInfo';
 import { YourStats } from './juice/YourStats'; // v1 juice R-067
 import { DeviceStatus, SaveCode, UpdateToast } from './platform/Platform'; // v1.0 W8 (docs/46_PLATFORM.md)
+import { cleanFont, cleanSize, TextSettings, useTextPrefs, type FontChoice, type TextSize } from './a11y/textPrefs'; // v1.0 W5 R-042
+import { announce, ensureLiveRegion } from './a11y/announce'; // v1.0 W5 R-087
 
 /** The v0.9 tab names: badges, explainers and the lazy chunks still key on them (rooms.ts maps them to rooms). */
 type Tab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
@@ -108,10 +110,12 @@ const AUTOPILOTS: readonly string[] = ['off', 'roll', 'path', 'continue'] satisf
  * Saved settings (sound, vibration, speed and the autopilot mode). v0.8 WP-09: the autopilot mode survives a reload,
  * so a reload mid-Auto-continue resumes Auto-continue; an unknown stored mode falls back to Off.
  */
-export function readSettings(storage?: Pick<Storage, 'getItem'>): { sound: boolean; haptics: boolean; speed: number; autopilot: Autopilot } {
-  const base = { sound: true, haptics: true, speed: 1, autopilot: 'off' as Autopilot };
+export function readSettings(storage?: Pick<Storage, 'getItem'>): { sound: boolean; haptics: boolean; speed: number; autopilot: Autopilot; font: FontChoice; textSize: TextSize } {
+  const base = { sound: true, haptics: true, speed: 1, autopilot: 'off' as Autopilot, font: 'hand' as FontChoice, textSize: 'normal' as TextSize };
   try {
     const saved = { ...base, ...JSON.parse(storage?.getItem(SETTINGS_KEY) ?? '{}') };
+    // v1.0 W5 R-042: the text options (an unknown stored value falls back to the default, like the autopilot mode)
+    saved.font = cleanFont(saved.font); saved.textSize = cleanSize(saved.textSize);
     return AUTOPILOTS.includes(saved.autopilot) ? saved : { ...saved, autopilot: 'off' };
   } catch { return base; }
 }
@@ -130,7 +134,13 @@ export function V04App() {
   const [writer] = useState<CompanyWriter | null>(() => (typeof window === 'undefined' ? null : createCompanyWriter(window.localStorage)));
   const [{ company, error: loadError }, setState] = useState(initial);
   // v0.10 navigation (docs/42): the room on screen. Dungeons is the root; Gear and Company are rooms of Company HQ.
-  const [room, setRoom] = useState<Room>('dungeons');
+  const [room, setRoomNow] = useState<Room>('dungeons');
+  // Playtest audit: every room opens at its top (the shared scroller kept the last room's scroll, e.g. Gear opened at the
+  // bottom). v1.0 W8/W5 (docs/47 §7): the reset happens on the OLD room, before the new one renders. It used to run in a
+  // layout effect after the commit, which forced a synchronous layout of the whole new room (~140 ms of a first Crew open
+  // on the 20 h save at 4x CPU); now the browser lays the new room out once, in its own frame.
+  const content = useRef<HTMLDivElement>(null);
+  const setRoom = useCallback((to: Room) => { content.current?.scrollTo?.(0, 0); setRoomNow(to); }, []);
   const tab = TAB_OF[room]; // the v0.9 tab name of this room (null on Company HQ)
   const [companySection, setCompanySection] = useState<{ id: CompanySection; key: number; from: Room } | null>(null);
   const [shellSheet, setShellSheet] = useState<'briefing' | 'everything' | 'handbook' | null>(null);
@@ -152,6 +162,7 @@ export function V04App() {
   const goElsewhere = useCallback(() => { live.current = false; writer?.markStale(); setTabMode('elsewhere'); }, [writer]);
   const [saveError, setSaveError] = useState<string | null>(null);
 
+  useTextPrefs(settings.font, settings.textSize); // v1.0 W5 R-042: readable font and text size on <html>
   useEffect(() => { setSoundEnabled(settings.sound); setHapticsEnabled(settings.haptics); try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* storage full: settings stay in memory */ } }, [settings]);
   // perf audit: coalesced saves (one write after a quiet moment; flushed when the page is hidden or closed).
   const saver = useRef<SaveScheduler<CompanyState> | null>(null);
@@ -224,6 +235,8 @@ export function V04App() {
   useEffect(() => { try { pruneBackups(window.localStorage); } catch { /* storage unavailable */ } void requestPersistence(navigator.storage); }, []);
   const freeSpace = () => { try { freeSaveSpace(window.localStorage); } catch { /* best effort */ } saver.current?.schedule(company, true); };
   useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(null), 2600); return () => window.clearTimeout(t); }, [toast]);
+  useEffect(() => { ensureLiveRegion(); }, []); // v1.0 W5 R-087: the one live region exists before anything is said
+  useEffect(() => { if (toast) announce(toast, { kind: 'toast' }); }, [toast]); // the toast is read through it (not a live region of its own)
 
   const act: Act = useCallback((fn, sfx) => {
     setState(current => {
@@ -282,9 +295,6 @@ export function V04App() {
 
   const raidMode = !!company.raid && raidOpen;
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
-  // Playtest audit: every tab opens at its top (the shared scroller kept the last tab's scroll, e.g. Gear opened at the bottom).
-  const content = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => { content.current?.scrollTo?.(0, 0); }, [room]);
   const closeCeremony = useCallback(() => setCeremony(null), []);
   /**
    * v0.10 navigation: every link goes through here (bar, HQ, the Everything index, "Show me", goal cells, the wallet
@@ -344,10 +354,13 @@ export function V04App() {
   // ---------- v0.10 navigation: the Defend button (docs/42) ----------
   // The party and threat read for the next raid run battle previews, so they are memoised on what changes the crew's
   // strength and the party (not on gold or the clock).
-  const front = frontierOf(company.lastOutcome ? dismissOutcome(company) : company);
-  const preview = useMemo(() => (company.raid ? null : previewRaid(company, front.n)),
+  // v1.0 W8 (docs/47 §7): the read follows the company one render behind (useDeferredValue), so a tap that changes the
+  // crew's gear (Collect all hands out supervisor gear) paints first and the battle previews run after, off the tap.
+  const later = useDeferredValue(company);
+  const front = frontierOf(later.lastOutcome ? dismissOutcome(later) : later);
+  const preview = useMemo(() => (later.raid ? null : previewRaid(later, front.n)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [!!company.raid, front.n, front.raidsWon, front.cleared, company.seed, company.counters.raids, company.dungeons, company.monsters, company.inventory, company.attributes, company.soulLevels, company.talents, company.rank, company.directors, company.division]);
+    [!!later.raid, front.n, front.raidsWon, front.cleared, later.seed, later.counters.raids, later.dungeons, later.monsters, later.inventory, later.attributes, later.soulLevels, later.talents, later.rank, later.directors, later.division]);
   const defendNow = defendState(company, { awayPending: awayOpen, threat: preview?.threat, party: preview?.party });
   const defend = useCallback(() => {
     const s = defendState(latest.current, { awayPending: awayOpen });
@@ -382,7 +395,7 @@ export function V04App() {
   if (raidMode) return <CalmContext.Provider value={calmValue}><main className="v4-app v6-raid-mode">
     <ThemeArtVars />{/* v0.9 theme-library art as CSS variables */}
     <div className="v4-content v6-raid-content">{saveFailed}{dungeons}</div>
-    {toast && <div className="v4-toast" role="status">{toast}</div>}
+    {toast && <div className="v4-toast">{toast}</div>}
     {away /* v0.8 WP-05 */}
     {tabLock /* v0.9.2 R-001 */}
     <RaidBack onBack={() => setRaidOpen(false)} />
@@ -394,13 +407,13 @@ export function V04App() {
     <ThemeArtVars />{/* v0.9 theme-library art as CSS variables */}
     <RoomBack key={room} room={room} onUp={up} />{/* v0.10: Back and Escape go up one level once no sheet is open */}
     <header className="v4-header">
-      <button type="button" className="v4-header-rank v6-rank-button" onClick={() => go({ room: 'company' })} aria-label={`Company: rank ${company.rank}, ${rankTitle(company.rank)}`}><RankBadge rank={company.rank} /><span><small>Rank {company.rank}</small><b>{rankTitle(company.rank)}</b></span></button>
+      <button type="button" className="v4-header-rank v6-rank-button" onClick={() => go({ room: 'company' })}><RankBadge rank={company.rank} /><span><small>Rank {company.rank}</small><b>{rankTitle(company.rank)}</b><span className="a11y-sr">: open Company</span></span></button>{/* v1.0 W5 R-034: named by its visible text */}
       <div className="v4-wallet">
         {/* v0.8 WP-14: each chip opens Earn here / Spend here. v0.9 C-4: gem dust has no display (the engine keeps it). v0.10: the name is on the button (JUN-22). */}
-        <button type="button" className="v8-wallet-chip" data-currency="gold" aria-label={`Gold ${Math.abs(company.gold) <= Number.MAX_SAFE_INTEGER ? company.gold : abbreviate(company.gold)}`} onClick={() => setWallet('gold')}><span><UiIcon name="gold" /><Odometer value={company.gold} /></span></button>
-        <button type="button" className="v8-wallet-chip" data-currency="souls" aria-label={`Souls ${company.souls}`} onClick={() => setWallet('souls')}><span><UiIcon name="soul" /><Odometer value={company.souls} /></span></button>
-        <button type="button" className="v8-wallet-chip v6-wallet-extra" data-currency="bones" aria-label={`Bones ${company.bones}`} onClick={() => setWallet('bones')}><span><i className="g6-glyph g6-bone" aria-hidden="true" />{abbreviate(company.bones)}</span></button>
-        <button type="button" className="v8-wallet-chip v6-wallet-extra" data-currency="gems" aria-label={`Gems ${company.gems}`} onClick={() => setWallet('gems')}><span><i className="g6-glyph g6-gem" aria-hidden="true" />{abbreviate(company.gems)}</span></button>
+        <button type="button" className="v8-wallet-chip" data-currency="gold" aria-label={`Gold ${abbreviate(company.gold)}`} title={Math.abs(company.gold) <= Number.MAX_SAFE_INTEGER ? `${company.gold.toLocaleString('en-US')} gold` : undefined} onClick={() => setWallet('gold')}><span><UiIcon name="gold" /><Odometer value={company.gold} /></span></button>
+        <button type="button" className="v8-wallet-chip" data-currency="souls" aria-label={`Souls ${abbreviate(company.souls)}`} onClick={() => setWallet('souls')}><span><UiIcon name="soul" /><Odometer value={company.souls} /></span></button>
+        <button type="button" className="v8-wallet-chip v6-wallet-extra" data-currency="bones" aria-label={`Bones ${abbreviate(company.bones)}`} onClick={() => setWallet('bones')}><span><i className="g6-glyph g6-bone" aria-hidden="true" />{abbreviate(company.bones)}</span></button>
+        <button type="button" className="v8-wallet-chip v6-wallet-extra" data-currency="gems" aria-label={`Gems ${abbreviate(company.gems)}`} onClick={() => setWallet('gems')}><span><i className="g6-glyph g6-gem" aria-hidden="true" />{abbreviate(company.gems)}</span></button>
       </div>
       <button type="button" className="v4-icon-button" aria-label="Settings" aria-haspopup="dialog" onClick={() => setSettingsOpen(true)}>⚙</button>
     </header>
@@ -433,7 +446,7 @@ export function V04App() {
     <Drawer open={shellSheet === 'briefing'} onClose={() => setShellSheet(null)} title="Daily Shift Briefing"><DailyBriefingPanel company={company} act={act} today={today} /></Drawer>
     <Drawer open={shellSheet === 'everything'} onClose={() => setShellSheet(null)} title="Everything, A to Z"><EverythingIndex company={company} onGo={t => { setShellSheet(null); go(t); }} /></Drawer>
     <HandbookDrawer open={shellSheet === 'handbook'} onClose={() => setShellSheet(null)} onReplayOrientation={() => { act(requestOrientation); setShellSheet(null); }} />
-    {toast && <div className="v4-toast" role="status">{toast}</div>}
+    {toast && <div className="v4-toast">{toast}</div>}
     <UpdateToast onBeforeReload={() => saver.current?.flush()} />{/* v1.0 W8: never in raid mode; only the player's tap reloads */}
     {away /* v0.8 WP-05 */}
     {unlockMemo /* v0.8 rollout */}
@@ -450,6 +463,7 @@ export function V04App() {
     {settingsOpen && <SettingsSheet onClose={closeSettings}>
         <label className="v4-toggle"><input type="checkbox" checked={settings.sound} onChange={e => setSettings((s: typeof settings) => ({ ...s, sound: e.target.checked }))} /> Sound effects</label>
         <label className="v4-toggle"><input type="checkbox" checked={settings.haptics} onChange={e => setSettings((s: typeof settings) => ({ ...s, haptics: e.target.checked }))} /> Vibration</label>
+        <TextSettings font={settings.font} size={settings.textSize} onFont={font => setSettings((s: typeof settings) => ({ ...s, font }))} onSize={textSize => setSettings((s: typeof settings) => ({ ...s, textSize }))} />{/* v1.0 W5 R-042 */}
         {/* v0.8 rollout: veterans and testers can open every department at once (saved with the company). */}
         <label className="v4-toggle"><input type="checkbox" checked={showAllFeatures(company)} onChange={e => { const on = e.target.checked; act(c => setShowAllFeatures(c, on)); }} /> Show all features</label>
         <p className="v4-muted small v8u-setting-note">Departments normally open as your company grows. This shows them all now.</p>

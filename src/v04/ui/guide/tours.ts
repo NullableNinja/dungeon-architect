@@ -6,9 +6,8 @@ import type { BossGate } from '../../engine/types';
 import type { NextStep } from '../../engine/nextStep';
 import type { SpotStep } from './Spotlight';
 
-const GATE_LABEL: Record<BossGate, string> = { mini: 'Mini-boss', mid: 'Mid-boss', final: 'Final boss' };
-/** The floor plan's button for a boss room (FloorPlan.tsx labels it "Staff the Mini-boss room"). */
-export const bossRoomTarget = (gate: BossGate) => `[aria-label="Staff the ${GATE_LABEL[gate]} room"]`;
+/** The floor plan's button for a boss room (FloorPlan.tsx marks it data-boss-room; its name ends "Staff the Mini-boss room"). */
+export const bossRoomTarget = (gate: BossGate) => `[data-boss-room="${gate}"]`;
 
 /** One tour per tiered department: what "Show me" points at, in order. */
 export const DEPARTMENT_TOURS: Record<Exclude<FeatureId, 'hire' | 'stations' | 'raids' | 'auto_equip' | 'supervisor'>, SpotStep[]> = {

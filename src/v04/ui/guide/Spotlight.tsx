@@ -6,6 +6,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalSto
 import { createPortal } from 'react-dom';
 import { PaperFinger } from '../help/Coach';
 import { useGuideTurn } from './queue';
+import { useFocusTrap } from '../focus'; // v1.0 W5 R-033
 import './guide.css';
 
 /** One step: a CSS selector for the control (the first visible, tappable match wins) and its one line (≤ 110 chars). */
@@ -85,6 +86,7 @@ export function SpotlightHost() {
   const [nextReady, setNextReady] = useState(true);
   const lineId = useId();
   const primary = useRef<HTMLButtonElement>(null);
+  const chip = useRef<HTMLElement>(null);
   const returnTo = useRef<Element | null>(null);
   const key = run ? `${run.tour.id}:${run.index}` : '';
 
@@ -132,6 +134,8 @@ export function SpotlightHost() {
     if (primary.current) primary.current.focus({ preventScroll: true });
     else if (target instanceof HTMLElement) target.focus({ preventScroll: true });
   }, [visible, key, nextReady]); // eslint-disable-line react-hooks/exhaustive-deps
+  // v1.0 W5 R-033: while a step is up, Tab stays in the tip and the control it points at (tapping that control is the way on).
+  useFocusTrap(visible, () => [chip.current, target instanceof HTMLElement ? target : null], [target, key]);
   useEffect(() => {
     if (run) return;
     const back = returnTo.current;
@@ -155,9 +159,9 @@ export function SpotlightHost() {
   return createPortal(<div className="vg-spot" data-tour={run.tour.id} data-step={run.index + 1}>
     <span className="vg-spot-ring" aria-hidden="true" style={{ left: box.left - pad, top: box.top - pad, width: box.width + pad * 2, height: box.height + pad * 2 }} />
     <PaperFinger spot={box} />
-    <section className={`vg-spot-chip ${below ? 'below' : 'above'}`} role="dialog" aria-modal="false" aria-label="Tip" aria-describedby={lineId}
+    <section ref={chip} className={`vg-spot-chip ${below ? 'below' : 'above'}`} role="dialog" aria-modal="false" aria-label="Tip" aria-describedby={lineId}
       style={{ ...chipStyle, ['--arrow-x' as string]: `${arrow}px` }}>
-      {total > 1 && <small className="vg-spot-count" aria-label={`Step ${run.index + 1} of ${total}`}>{run.index + 1}/{total}</small>}
+      {total > 1 && <small className="vg-spot-count"><span aria-hidden="true">{run.index + 1}/{total}</span><span className="a11y-sr">Step {run.index + 1} of {total}</span></small>}
       <p className="vg-spot-line" id={lineId}>{step.line}</p>
       <div className="vg-spot-actions">
         <button type="button" className="vg-spot-skip" aria-label="Skip tip" onClick={() => endTour(false)}>Skip</button>

@@ -79,9 +79,9 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 ### W5 — Accessibility and readability (C9)
 | Item | Source | Status |
 |---|---|---|
-| Dialog focus (take, trap, return) everywhere; accessible names and roles; live region | R-033, R-034, R-087 | partly in W1; todo |
-| Text ≥ 12 px; readable-font setting; contrast; tile ring patterns | R-031, R-042, R-048, R-056 | todo |
-| 200% text and landscape | R-088, R-077 | todo |
+| Dialog focus (take, trap, return) everywhere; accessible names and roles; live region | R-033, R-034, R-087 | built, in review (`20261224-claude-v1-a11y-001`, doc 47): every dialog incl. ceremonies, reveals, champion card, Spotlight; axe 0 serious/critical on every room, raid stage and main drawer; one polite live region, silent at Auto-continue 4× |
+| Text ≥ 12 px; readable-font setting; contrast; tile ring patterns | R-031, R-042, R-048, R-056 | built, in review (doc 47): 0 strings under 12 px in every room and the raid; Settings › Text (Readable text, Normal/Large); contrast fixed in tokens; ring patterns per side (CVD-checked) |
+| 200% text and landscape | R-088, R-077 | built, in review (doc 47 §6): big-text layouts (no sideways scroll, nothing cut off); landscape raid splits board / controls |
 
 ### W6 — One coherent look (C8)
 | Item | Source | Status |
@@ -103,7 +103,7 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Item | Source | Status |
 |---|---|---|
 | PWA: manifest, icons, service worker, offline play, install prompt; validate persistence | CLAUDE.md native gate | merged on v1-int (doc 46); real-phone check on Android and iPhone still todo |
-| Performance budget: Lighthouse mobile, bundle split, main-thread tasks under 200 ms | Rex, perf audit | partly: first paint 1.99 → 1.06 s, Defend ready 3.63 → 3.16 s; still over 200 ms on the 20 h save at 4× CPU: first Crew open ~450 ms, Defend ~240 ms, Collect all ~250 ms (render/layout) — todo |
+| Performance budget: Lighthouse mobile, bundle split, main-thread tasks under 200 ms | Rex, perf audit | partly: first paint 1.99 → 1.06 s, Defend ready 3.63 → 3.16 s; the 20 h save's slow taps at 4× CPU fixed in W5 (doc 47 §8): longest task after Crew first open 215 → 130 ms, Defend 213 → 110 ms, Collect all 137 → 111 ms; tap→frame Crew ~210 ms, Defend 170 ms, Collect 129 ms — built, in review |
 | Split the Handbook, art tables and reward ceremony out of the first screen (needs a module restructure) | W8 report | todo |
 | Save export/import (a backup the player controls) | Rex/Vera | merged on v1-int (Settings › Save code) |
 

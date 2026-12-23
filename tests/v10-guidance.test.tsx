@@ -79,7 +79,7 @@ describe('R-049 the next-step helper', () => {
     const [idle] = nextSteps(fixture('8h'), NOW, TODAY);
     expect(stepTour(idle!).map(s => s.target)).toEqual(['[data-staffing-chip]', '[data-fill-all]']);
     const [boss] = nextSteps(fixture('fresh'), NOW, TODAY);
-    expect(stepTour(boss!)[0]!.target).toBe('[aria-label="Staff the Mini-boss room"]');
+    expect(stepTour(boss!)[0]!.target).toBe('[data-boss-room="mini"]');
   });
 });
 
@@ -126,7 +126,7 @@ describe('R-050 / R-023 the Spotlight and one guidance queue', () => {
     const chip = () => document.querySelector('.vg-spot-chip');
     expect(chip()?.textContent).toContain('First line.');
     expect(document.querySelector('.vg-spot-ring')).toBeTruthy();
-    expect(document.querySelector('.vg-spot-count')?.textContent).toBe('1/2');
+    expect(document.querySelector('.vg-spot-count [aria-hidden]')?.textContent).toBe('1/2'); // v1.0 W5: "Step 1 of 2" is screen-reader text
     expect(target.getAttribute('aria-describedby')).toBe(document.querySelector('.vg-spot-line')?.id);
     expect(document.activeElement?.className).toBe('vg-spot-next');
     reactAct(() => { (document.querySelector('.vg-spot-next') as HTMLButtonElement).click(); });

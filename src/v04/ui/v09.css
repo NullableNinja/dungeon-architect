@@ -27,7 +27,7 @@
 /* ---------- C-1: the Strategy Board's Fine-Tuning row ---------- */
 .v9-tuning { display: grid; gap: 8px; padding: 10px; background: var(--v9-tuning-face); box-shadow: inset 0 0 0 1px var(--v9-tuning-rule); }
 .v9-tuning h3 { margin: 0; font-size: 1.05rem; }
-.v9-tuning h3 small { display: block; font-size: .72rem; font-weight: 600; color: var(--text-dim); }
+.v9-tuning h3 small { display: block; font-size: .75rem; font-weight: 600; color: var(--text-dim); }
 .v9-tuning .v4-soul-list { gap: 6px; }
 
 /* ---------- Leave confirmation ---------- */
@@ -66,10 +66,10 @@
 .v9-framed .v7-copies { position: absolute; z-index: 2; top: 3%; right: 6%; }
 .v7-card.v9-framed figcaption {
   position: absolute; left: 9%; right: 9%; top: 65%; bottom: 8%; display: grid; grid-template-rows: 1fr 1fr; row-gap: 3%; align-items: center;
-  color: var(--v9-cap-ink); font-size: .58rem; line-height: 1.1; text-align: center;
+  color: var(--v9-cap-ink); font-size: .75rem; line-height: 1.1; text-align: center;
 }
-.v7-special .v7-card.v9-framed figcaption { font-size: .7rem; letter-spacing: 0; text-transform: none; }
-.v7-card.v9-framed figcaption small { display: block; color: var(--v9-note-ink); font-size: .6rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.v7-special .v7-card.v9-framed figcaption { font-size: .75rem; letter-spacing: 0; text-transform: none; }
+.v7-card.v9-framed figcaption small { display: block; color: var(--v9-note-ink); font-size: .75rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
 .v7-card.v9-framed[data-frame='story'] { --v9-cap-ink: var(--v9-cap-ink-story); --v9-note-ink: var(--v9-note-ink-story); }
 .v7-card.v9-framed[data-frame='champion'] { --v9-cap-ink: var(--v9-cap-ink-champion); --v9-note-ink: var(--v9-note-ink-champion); }
 .v7-card.v9-framed[data-owned='false'] .v9-window .v7-card-art { filter: brightness(0) invert(.2); }

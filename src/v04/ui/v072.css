@@ -3,26 +3,26 @@
   box-shadow: inset 0 0 0 1px var(--gold6); clip-path: var(--cut-sm); cursor: pointer; font: 600 .8rem var(--sans); text-align: left; }
 .v72-staff-chip b { font-weight: 700; color: var(--gold6); }
 .v72-tool { display: grid; gap: 2px; min-height: 48px; text-align: left; padding: 6px 12px; }
-.v72-tool small { text-transform: none; letter-spacing: 0; font-size: .72rem; color: var(--text-dim); font-weight: 500; }
+.v72-tool small { text-transform: none; letter-spacing: 0; font-size: .75rem; color: var(--text-dim); font-weight: 500; }
 .v72-crew-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .v72-dungeons { display: grid; gap: 6px; margin: 8px 0 12px; }
 .v72-dungeon { display: grid; grid-template-columns: 36px 1fr auto; gap: 8px; align-items: center; padding: 6px 8px; background: var(--ink-1); box-shadow: inset 0 0 0 1px var(--rule); clip-path: var(--cut-sm); }
 .v72-dungeon > span:nth-child(2) { display: grid; gap: 2px; min-width: 0; }
-.v72-dungeon small { color: var(--text-dim); font-size: .72rem; }
-.v72-dungeon button { min-height: 44px; padding: 0 10px; font-size: .72rem; }
+.v72-dungeon small { color: var(--text-dim); font-size: .75rem; }
+.v72-dungeon button { min-height: 44px; padding: 0 10px; font-size: .75rem; }
 .v72-dungeon.full .v72-meter i { background: var(--mint); }
 .v72-meter { display: block; height: 4px; background: #0006; }
 .v72-meter i { display: block; height: 100%; background: var(--gold6); }
 .v72-idle { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
 .v72-idle-card { display: grid; grid-template-columns: 34px auto; gap: 6px; align-items: center; padding: 4px 8px 4px 4px; background: var(--ink-1); clip-path: var(--cut-sm); }
-.v72-idle-card small { font-size: .68rem; line-height: 1.2; }
+.v72-idle-card small { font-size: .75rem; line-height: 1.2; }
 .v72-idle-card .v5-portrait.tiny, .v72-moves .v5-portrait.tiny, .v72-trio .v5-portrait.tiny { width: 34px; height: 34px; }
 .v72-rebalance { align-items: flex-start; min-height: 44px; margin: 8px 0; }
 .v72-rebalance span { display: grid; gap: 2px; }
-.v72-rebalance small { font-weight: 500; font-size: .72rem; color: var(--text-dim); }
+.v72-rebalance small { font-weight: 500; font-size: .75rem; color: var(--text-dim); }
 .v72-moves, .v72-merges { list-style: none; margin: 6px 0 10px; padding: 0; display: grid; gap: 4px; }
 .v72-moves li { display: grid; grid-template-columns: 34px 1fr; gap: 8px; align-items: center; padding: 4px 6px; background: var(--ink-1); }
-.v72-moves small, .v72-merges small { color: var(--text-dim); font-size: .72rem; }
+.v72-moves small, .v72-merges small { color: var(--text-dim); font-size: .75rem; }
 .v72-moves b { font-size: .8rem; }
 .v72-fill { width: 100%; min-height: 48px; }
 .v72-temps { display: grid; gap: 6px; margin-top: 10px; }

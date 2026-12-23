@@ -66,8 +66,8 @@ function AuditSetup({ company, act, itemUid }: { company: CompanyState; act: Act
         <GearIcon defId={i.defId} rarity={i.rarity} /><span><b>{itemName(i)}</b><small>{cap(i.rarity)} · Lv {effectiveLevel(i)}{auditLabel(i) ? ` · ${auditLabel(i)}` : ''}</small></span></button>)}
     </details>}
     <h3 className="v4-section-title">Audit crew <small>{picked.length} / {AUDIT.crewMax}</small></h3>
-    <div className="v7-picker" role="list" aria-label="Audit crew">
-      {roster.map(m => <button key={m.uid} type="button" role="listitem" className="v7-pick" aria-pressed={picked.includes(m.uid)}
+    <div className="v7-picker" role="group" aria-label="Audit crew">
+      {roster.map(m => <button key={m.uid} type="button" className="v7-pick" aria-pressed={picked.includes(m.uid)}
         disabled={!picked.includes(m.uid) && picked.length >= AUDIT.crewMax} onClick={() => toggle(m.uid)}>
         <span><b>{monsterName(m)}</b><small>Lv {m.level} · power {abbreviate(power(company, m))} · {postLabel(company, m.uid)}{chosen && Object.values(m.gear).includes(chosen) ? ' · wears this item' : ''}</small></span>
       </button>)}

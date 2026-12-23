@@ -56,7 +56,7 @@ describe('screens', () => {
     expect(html).toMatch(/Autopilot/);
     expect(html.match(/class="v5-hero-chip/g)!.length).toBe(c.raid!.heroes.length);
     expect(html).toContain(c.raid!.info.name);
-    expect(html).toMatch(/Roll the die/);
+    expect(html).toMatch(/Roll dice/);
   });
   it('company screen lists the five attributes with a free first level', () => {
     const html = renderToStaticMarkup(<CompanyScreen company={company} act={act} />);

@@ -279,13 +279,14 @@ function LegendChit({ kind, kit }: { kind: LegendKind; kit?: string | null }) {
   return <span className="v8b-legend-chit" data-cat={categoryOf(kind)}>
     {kind === 'trap' ? <TrapIcon trap="spikes" level={1} /> : <BoardTileIcon id={kind} kit={kit} />}
     <GlyphTag kind={kind} />
+    <i className="a11y-ring" aria-hidden="true" />{/* v1.0 W5 R-056 */}
   </span>;
 }
 export function BoardLegend({ open, onClose, withDivision = false, kit, redTape = false }: { open: boolean; onClose: () => void; withDivision?: boolean; kit?: string | null; redTape?: boolean /* v0.9 WP-02 */ }) {
   const entries = legendEntries(withDivision);
   return <Drawer open={open} onClose={onClose} title="Board legend">
     <div className="v8b-legend">
-      <p className="v8b-legend-how">Ring colour says whose side a tile is on; the glyph says what it is. Press and hold any tile (or hover it) for details.</p>
+      <p className="v8b-legend-how">Ring colour and pattern say whose side a tile is on (solid: danger; split: hero aid; dashed: loot; dotted: your perk); the glyph says what it is. Press and hold any tile (or hover it) for details.</p>
       {CATEGORY_ORDER.map(cat => {
         const rows = entries.filter(e => e.category === cat); if (!rows.length) return null;
         return <section key={cat} data-cat={cat}>

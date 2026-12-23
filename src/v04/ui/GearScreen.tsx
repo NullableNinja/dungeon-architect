@@ -15,6 +15,7 @@ import { AuditView } from './AuditView';
 import { HiringContractCard } from './RosterUi';
 import { auditLabel } from '../engine/audit';
 import { useBack } from './nav';
+import { useDialogFocus } from './focus'; // v1.0 W5 R-033
 import { STAT_SHORT } from './describe';
 import type { Act } from './act';
 import { ShowMore, usePaged } from './ShowMore'; // v0.9.2 R-005
@@ -216,9 +217,9 @@ function Inventory({ company, worn, onPick }: { company: CompanyState; worn: Map
       <div className="g6-chips" role="group" aria-label="Sort">{SORTS.map(s => <button key={s.id} type="button" className="g6-chip sort" aria-pressed={sort === s.id} onClick={() => setSort(s.id)}>{s.label}</button>)}</div>
     </div>
     <p className="g6-dim g6-count v6-num">{items.length} of {company.inventory.length} item{company.inventory.length === 1 ? '' : 's'}</p>
-    {items.length ? <><div className="g6-grid" role="list">{items.slice(0, limit).map(i => {
+    {items.length ? <><div className="g6-grid" role="group" aria-label="Items">{items.slice(0, limit).map(i => {
       const m = worn.get(i.uid);
-      return <button key={i.uid} type="button" role="listitem" className="g6-cell" data-rarity={i.rarity} style={rarityStyle(i.rarity)} onClick={() => onPick(i.uid)}
+      return <button key={i.uid} type="button" className="g6-cell" data-rarity={i.rarity} style={rarityStyle(i.rarity)} onClick={() => onPick(i.uid)}
         aria-label={`${gearDef(i.defId).name}, ${i.rarity}, level ${i.level}${m ? `, worn by ${monsterName(m)}` : ''}${i.locked ? ', locked' : ''}`}>
         <GearIcon defId={i.defId} rarity={i.rarity} />
         <small className="g6-cell-lv v6-num">{i.level}</small>
@@ -289,10 +290,12 @@ function Treasury({ company, onOpen }: { company: CompanyState; onOpen: (id: Che
 /** Full-screen chest opening: the chest shakes, the lid pops, then each item flies out ~180 ms apart. */
 export function ChestReveal({ chest, items, onEquip, onClose }: { chest: ChestId; items: ItemInstance[]; onEquip: () => void; onClose: () => void }) {
   useBack(true, onClose);
+  const box = useRef<HTMLDivElement>(null), title = useRef<HTMLHeadingElement>(null); // v1.0 W5 R-033: take, trap, return focus
+  useDialogFocus(true, box, title);
   const name = CHESTS.find(c => c.id === chest)?.name ?? 'Chest';
-  return <div className="g6-reveal" role="dialog" aria-modal="true" aria-label={`${name} opened`}>
+  return <div className="g6-reveal" role="dialog" aria-modal="true" aria-label={`${name} opened`} ref={box}>
     <div className="g6-reveal-stage">
-      <h2 className="g6-reveal-title">{name}</h2>
+      <h2 className="g6-reveal-title" ref={title} tabIndex={-1}>{name}</h2>
       <ChestArt id={chest} opening />
       <ul className="g6-reveal-items">{items.map((i, n) => <li key={i.uid} className={`g6-reveal-item ${TOP_TIER.has(i.rarity) ? 'burst' : ''}`} data-rarity={i.rarity}
         style={{ ...rarityStyle(i.rarity), animationDelay: `${900 + n * 180}ms` }}>

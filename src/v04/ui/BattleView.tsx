@@ -15,6 +15,7 @@ import { directorOfUnit, isDirectorUnit } from '../engine/directors';
 import { directorAbilityName } from '../engine/text07'; // v0.7 art plumbing: directors.json names
 import './v07.css';
 import { IncidentCard, incidentMs } from './BattleControls'; // v0.10 Workplace Incidents
+import { announce } from './a11y/announce'; // v1.0 W5 R-087
 
 interface Float { key: string; unit: number; text: string; kind: 'damage' | 'crit' | 'heal' | 'miss' | 'status'; status?: StatusId }
 interface Shot { key: string; from: number; to: number; skill?: SkillId; kind: 'orb' | 'arrow' | 'slash' | 'skill'; evolved?: boolean }
@@ -140,6 +141,7 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
   const critTargets = new Set(current?.events.filter(e => e.kind === 'damage' && e.crit).map(e => e.target));
   const healTargets = new Set(current?.events.filter(e => e.kind === 'heal').map(e => e.target));
   const caption = current?.events.find(e => e.kind === 'incident' && e.phase === 'fire')?.text ?? current?.events.find(e => e.kind === 'damage' || e.kind === 'heal' || e.kind === 'ko' || e.kind === 'status')?.text ?? current?.events[0]?.text ?? '';
+  useEffect(() => { announce(caption, { priority: 0 }); }, [caption]); // v1.0 W5 R-087: hits, rate-limited (the fight's result is read from the raid log)
   // Art wire: `theme` is the dungeon's art kit (a theme or a division): its biome-library battle / boss stage, else the
   // neutral boss stage at a gate, else the legacy room backdrop. The floor band rides along as data for grounding checks.
   const bossBg = stage ?? battleStageUrl(theme, bossGate);
@@ -170,7 +172,7 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
             {healTargets.has(u.id) && <span className="v5-heal-sparkles" aria-hidden="true"><i /><i /><i /></span>}
             {!alive && u.side === 'enemy' && <span className="v5-soul" aria-label={`${u.name}'s soul, collected`}><UiIcon name="soul" /></span>}
           </div>
-          <div className="v4-hpbar" aria-label={`${u.name} HP`}><i style={{ width: `${Math.max(0, Math.min(100, ((hp[i] ?? 0) / u.maxHp) * 100))}%` }} /></div>
+          <div className="v4-hpbar" role="img" aria-label={`${u.name} HP`}><i style={{ width: `${Math.max(0, Math.min(100, ((hp[i] ?? 0) / u.maxHp) * 100))}%` }} /></div>
           <span className="v4-fighter-name" title={u.name}>{fighterLabel(u.name)}</span>
           {floats.filter(f => f.unit === i).map(f => <span key={f.key} className={`v4-float v4-float-${f.kind}`} style={{ animationDuration: `${EFFECT_MS}ms` }}
             onAnimationEnd={() => setFloats(list => list.filter(x => x.key !== f.key))}>{f.status ? <StatusIcon status={f.status} /> : f.text}</span>)}
@@ -196,7 +198,7 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
       {incident && <IncidentCard key={incident.key} event={incident.event} ms={cardMs} />}{/* v0.10 */}
       {banner && <div key={banner.key} className="v4-special-banner" style={{ animationDuration: `${EFFECT_MS + 150}ms` }}>{banner.text}</div>}
     </div>
-    <p className="v4-battle-caption" aria-live="polite">{caption}</p>
+    <p className="v4-battle-caption">{caption}</p>
     <div className="v4-battle-progress"><i style={{ width: `${(beat / Math.max(1, beats.length - 1)) * 100}%` }} /></div>
   </section>;
 }

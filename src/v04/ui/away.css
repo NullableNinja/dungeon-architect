@@ -19,9 +19,9 @@
 .v8-goal:first-child { background: linear-gradient(90deg, #3a0b16, var(--ink-2, #22111a) 70%); }
 .v8-goal:active { transform: translate(1px, 2px); box-shadow: inset 1px 1px 0 rgb(255 255 255 / .05); }
 .v8-goal:focus-visible { outline: 2px solid var(--hot, #ff3d8b); outline-offset: 1px; }
-.v8-goal-label { display: flex; align-items: center; gap: 4px; font-size: .58rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--gold6, #e7b84c); text-shadow: 0 1px 0 rgb(0 0 0 / .5); }
-.v8-goal-text { font-size: .72rem; font-weight: 700; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
-.v8-goal-sub { font-size: .62rem; font-weight: 700; line-height: 1.2; color: var(--pm-manila, #d9b77e); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v8-goal-label { display: flex; align-items: center; gap: 4px; font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--gold6, #e7b84c); text-shadow: 0 1px 0 rgb(0 0 0 / .5); }
+.v8-goal-text { font-size: .75rem; font-weight: 700; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.v8-goal-sub { font-size: .75rem; font-weight: 700; line-height: 1.2; color: var(--pm-manila, #d9b77e); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* The one red dot (free to claim) */
 .v8-goal-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--hot, #ff3d8b); box-shadow: 1px 1px 0 #a0124f; }
 
@@ -43,8 +43,8 @@
 .v8-away-tally .v6-ledger th { display: flex; align-items: center; gap: 6px; }
 .v8-away-tally .v6-ledger th .v4-ui-icon, .v8-away-tally .v6-ledger th img, .v8-away-tally .v6-ledger th .g6-glyph { width: 20px; height: 20px; }
 .v8-away-tally .v6-ledger td { font-size: 1.05rem; }
-.v8-away-note { margin: 0; font-size: .74rem; }
-.v8-away-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: .74rem; color: #6b4a52; }
+.v8-away-note { margin: 0; font-size: .75rem; }
+.v8-away-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: .75rem; color: #6b4a52; }
 .v8-away-list li { display: flex; justify-content: space-between; gap: 8px; }
 .v8-away-list li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v8-away-list li b { display: inline-flex; align-items: center; gap: 3px; color: #3a1a22; font-variant-numeric: tabular-nums; }
