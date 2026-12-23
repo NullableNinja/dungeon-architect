@@ -2371,3 +2371,52 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy asked for a substantial push toward v1.0 (content close, polish to grow). Doc 43 sets 12 v1.0 criteria (no Critical/High open, saves never lost, Defend front and centre, first-hour peaks, late game stays a game, every system explained, juice, one coherent look, accessible, fast, installable/offline, content complete) and 8 workstreams with every backlog item, its doc 41 source and status.
 - Evidence: Docs only. [Work log](worklogs/claude/20261224-claude-v1-plan-001.md).
 - Next: W3 juice and W4 guidance teams start; W1 nav and W2 integration already building.
+<!-- change: 20261223-claude-v10-battle-controls-001 -->
+### 20261223-claude-v10-battle-controls-001 — feat(v0.10): battle stances, Workplace Incidents, Red Tape complaint
+- Date: 2026-12-23 (America/Chicago); actor: Claude (v0.10 subagent); task: Tommy's "more controls over auto battle / an event every 5 turns", lead-approved for v0.10; worktree branch off v09-int c01fe32. Not pushed.
+- Stances, one per post (`DungeonState.stances`, optional and repaired; Balanced stored as absent):
+  - Hold: ATK −15%, DEF +20%.
+  - All-out: ATK +20%, DEF −15%.
+  - Protect (boss posts): crew take 50% of hits aimed at the boss, ATK −10%.
+  - Focus healer: a healer first, else the most wounded hero, through a taunt, ATK −20%.
+  - DEF acts on damage taken. As a stat, All-out was strictly dominant.
+  - Where they are set: a 44 px chip row in StaffPicker, and a compact picker on the battle intro. The intro re-runs the waiting fight on the same seed and locks at first playback (`raid.stanceLocked`), so watch, reload and switch is closed. Autopilot never changes a stance.
+- Workplace Incidents, from Dungeon 2:
+  - Ten incidents, weighted, on their own rng stream on the battle seed.
+  - Telegraphed after turn 4, fired after turn 5, every 5 turns, at most 3 a battle.
+  - The event card is the v0.8 board card, speed-scaled, and Skip still works.
+- Red Tape complaint: once per battle, by hand only, 1 token stuns the strongest hero on turn 1.
+- Rollout: `incidents` after D1 and `stances` after D3, with memo lines and grandfathering; docs/35 updated. Design, tables and simulator results are in [docs/40](docs/40_BATTLE_CONTROLS.md).
+- Evidence:
+  - tsc clean.
+  - vitest 86 files / 1,218 tests (17 skipped); tests/v10-battle-controls.test.tsx has 32 tests.
+  - Exploit probes 15/15; build OK; phone smoke 40/40.
+  - Simulator, 192 paired raids a tier, Δ raid win vs Balanced at D2/D3/D5/D8:
+    - Hold +1.6/−4.2/+5.7/0
+    - All-out +2.1/+6.2/−3.1/−0.5
+    - Protect +1.1/−2.1/+3.7/−1.5
+    - Focus +1.1/−6.3/−5.7/0
+    - Incidents +0.6/−1.1/−3.1/+0.5
+  - Pacing guards are green and none was loosened, but two numbers moved:
+    - WP-01 HP-at-final-boss: 54.6 → 61.9% (≤ 66%).
+    - D5 clear median: 7.22 → 7.51 h.
+  - 390×844 screenshots are in the scratchpad (v10-battle).
+  - [Work log](worklogs/claude/20261223-claude-v10-battle-controls-001.md).
+- Next: Tommy decides whether autopilot should ignore post stances, the intro countdown length, the 3-incident cap, and incident art.
+
+<!-- change: 20261224-claude-v10-int-001 -->
+### 20261224-claude-v10-int-001 — v0.10 battle controls on v0.9.2: pacing tune, temps fit their desks, Fine-Tuning card at rank 2, gold past 2^53
+- Date: 2026-12-23 (America/Chicago); actor: Claude (engineer sub-agent); task: bring v10-int onto v0.9.2 and fix known issues, under the owner's standing approval; worktree branch off claude/focused-ptolemy-0g8hln cb1890d. Not pushed; version unchanged.
+- Merge 4c87d6c: v10-int (c476446) onto v0.9.2. Stance and incident rules read `isEarned`, so "Show all features" previews the stance row locked (R-051). Everything v0.9.1/v0.9.2 added is kept. Lead decisions are in docs/40 §6: autopilot keeps post stances, the 2.6 s intro pause and the 3-incident cap stay.
+- Pacing: monster #20 on `pace-a` was 3.41 h against the 3.05 h guard. Incidents cost two Dungeon 2 raids there, and hires follow the clears. Fix: Double shift weight 1 → 2; no guard loosened.
+  - Monster #20: 3.41 → 1.64 h. Rank 3: 3.18 → 3.15 h.
+  - 18-seed clear medians: D1 0.64 → 0.64 h, D3 3.23 → 2.99 h, D5 7.10 → 7.13 h.
+  - Incidents vs none: −0.5 / 0.0 / −1.0 / 0.0 points at D2 / D3 / D5 / D8.
+- Fixes:
+  - Rex F1: `fitTemps` sends extra temps home in save repair, Remodel and division switch (fuzz: 3 cases → 0).
+  - The Fine-Tuning card shows with its row at rank 2 and says the rest of the board opens after Dungeon 3.
+  - Gold past 2^53: a NaN price is refused (it used to charge NaN); MAX and the Remodel review show real prices; new `fullAmount`.
+  - The v0.10 battle tokens use the v0.9 palette.
+  - The e2e battle Skip locator no longer collides with the coach's Skip.
+- Evidence: tsc clean; vitest 1,391 passed / 52 skipped (new tests/v10-int.test.tsx, 22); build OK; phone smoke 40/40; 390×844 intro, chip and incident screenshots with zero page errors. [Work log](worklogs/claude/20261224-claude-v10-int-001.md).
+- Next: the lead reviews and merges; the coach "Skip" tap target (32 px) is still open.

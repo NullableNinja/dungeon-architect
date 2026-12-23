@@ -6,6 +6,8 @@ import { dungeonOf, gatesFor, layoutOf } from '../engine/dungeon';
 import { BOARD_ASPECT, reachableTiles, walk } from '../engine/board';
 import { bestFork, bestNudge, nudgeLandings } from '../engine/forkChoice';
 import { memoChoices, nudgeChoices, pendingDie } from '../engine/raid'; // v0.9 WP-02
+import { battleStanceOptions, lockBattleStance, redTapeStunTarget } from '../engine/raid'; // v0.10 battle controls
+import { BattleIntro } from './BattleControls'; // v0.10 battle controls
 import { redTapeRaid, type Nudge } from '../engine/redTape'; // v0.9 WP-02
 import { NudgeBar, RedTapeCount, RedTapeIcon, RedTapeSnip, spentRedTape } from './RedTape'; // v0.9 WP-02
 import { RAID, partiesToClear, roomSlots } from '../engine/data05'; // v0.8 WP-01: RAID
@@ -203,6 +205,12 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   }, [showIntro, introMs, drawerOpen]);
 
   const resolve = useCallback(() => act(c => (c.raid?.stage === 'battle' ? resolveRaidBattle(c) : c), 'tap'), [act]);
+  // v0.10 battle intro: playing by hand (Off or Auto-roll), a fight that has not started yet pauses on its stance
+  // picker (and, Off only, the Red Tape complaint). Playback locks the fight, so a reload never reopens the picker.
+  const fighting = settled && r.stage === 'battle' && !!r.battle;
+  const intro = fighting && !r.stanceLocked && level <= 1 && (battleStanceOptions(company).length > 0 || (level === 0 && !!redTapeStunTarget(company)));
+  const startFight = useCallback(() => act(c => lockBattleStance(c)), [act]);
+  useEffect(() => { if (fighting && !intro && !r.stanceLocked) startFight(); }, [fighting, intro, r.stanceLocked, startFight]);
   const gates = gatesFor(d);
   const nextGate = r.gatesDone < 3 ? gates[r.gatesDone]! : null;
   const bossNext = nextGate !== null && r.turn + 1 >= nextGate;
@@ -266,7 +274,8 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     {showIntro && r.turn === 0 && <PartyIntro r={r} auto={introMs !== null} onGo={() => { setShowIntro(false); play('card'); }} odds={<ThreatList company={company} />} /* v0.8 WP-08 */ />}
     {settled && r.stage === 'battle' && r.battle && <div className="v5-overlay v5-battle-overlay">
       <header className="v5-battle-head"><b>{r.context?.kind === 'boss' ? CONTENT05.board.bosses[r.context.gate] : r.context?.kind === 'room' ? roomName(d, r.context.tile) : tileText('minion_room').name}</b><span>{r.info.name}</span></header>
-      <BattleView battle={r.battle} speed={speed} onDone={resolve} theme={dungeonKit(d.theme, activeDivision(company))} bossGate={r.context?.kind === 'boss' ? r.context.gate : undefined} evolved={new Set((Object.entries(r.skills) as [SkillId, number][]).filter(([, l]) => l >= SKILL_MAX_LEVEL).map(([id]) => id))} />
+      {/* v0.10 */}{intro && <BattleIntro company={company} act={act} manual={level === 0} onFight={startFight} speed={speed} hold={drawerOpen} />}
+      <BattleView paused={intro} battle={r.battle} speed={speed} onDone={resolve} theme={dungeonKit(d.theme, activeDivision(company))} bossGate={r.context?.kind === 'boss' ? r.context.gate : undefined} evolved={new Set((Object.entries(r.skills) as [SkillId, number][]).filter(([, l]) => l >= SKILL_MAX_LEVEL).map(([id]) => id))} />
       <div className="v4-battle-controls">
         <div className="v4-speed" role="group" aria-label="Battle speed">{[1, 2, 4].map(v => <button key={v} type="button" aria-pressed={speed === v} onClick={() => onSpeed(v)}>{v}×</button>)}</div>
         <button type="button" className="v4-secondary" onClick={resolve}>Skip ›</button>

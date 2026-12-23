@@ -93,6 +93,15 @@ const stockedLevels = (d: DungeonState) => { const s = stockOf(d); return [...s.
 /** Multiset difference a − b (sorted, highest first). */
 const minus = (a: number[], b: number[]) => { const left = [...b]; return a.filter(v => { const k = left.indexOf(v); if (k >= 0) { left.splice(k, 1); return false; } return true; }).sort((x, y) => y - x); };
 
+/**
+ * v0.10-int: the gold a draft takes or gives back. Past 2^53 the live wallet's difference rounds a small price to 0, so
+ * the price is read from the same draft replayed on an exact wallet of 2^52 (prices and refunds below 2^52 stay exact).
+ */
+function goldDelta(c: CompanyState, n: number, ops: readonly RemodelOp[], next: CompanyState): number {
+  if (Math.abs(c.gold) <= Number.MAX_SAFE_INTEGER || next === c) return next.gold - c.gold;
+  const EXACT = 2 ** 52;
+  try { return applyOps({ ...c, gold: EXACT }, n, ops).gold - EXACT; } catch { return next.gold - c.gold; }
+}
 /** What confirming `ops` would do to dungeon n, from the live company `c`. Never throws (a refused draft reads as not ok). */
 export function remodelPreview(c: CompanyState, n: number, ops: readonly RemodelOp[]): RemodelPreview {
   const before = dungeonOf(c, n);
@@ -117,7 +126,7 @@ export function remodelPreview(c: CompanyState, n: number, ops: readonly Remodel
   if (!reason && problems.length) reason = problems[0]!.message;
   const sBefore = stockedLevels(before), sAfter = stockedLevels(after);
   return {
-    edits: ops.length, changed, gold: next.gold - c.gold,
+    edits: ops.length, changed, gold: goldDelta(c, n, ops, next),
     permitsBefore: permitsSpent(before), permitsAfter: permitsSpent(after), allowance: permitAllowance(n),
     slots, synergiesBefore: sb, synergiesAfter: sa, gained, lost, incomePctBefore: incomePct(before), incomePctAfter: incomePct(after),
     toBreakRoom, moved, stocked: minus(sAfter, sBefore), restocked: minus(sBefore, sAfter), problems, code: exportLayout(after),

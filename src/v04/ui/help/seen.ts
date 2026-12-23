@@ -16,8 +16,9 @@ import { announcementPending, isUnlocked, type FeatureId } from '../../engine/un
  * department opens, so nobody is told about a screen they cannot see yet; core-loop ones are always open.
  */
 export const EXPLAINER_FEATURE: Record<ExplainerId, FeatureId> = {
-  // v0.9.2 R-016 (JUN-03): Fine-Tuning's card waits for the Strategy Board department; `forge` comes with the Forge.
-  forks: 'raids', cards: 'raids', managers: 'supervisor', soul_tuning: 'strategy_board', blacksmith: 'forge', treasury: 'treasury', forge: 'forge',
+  // v0.9.2 R-016 (JUN-03): `forge` comes with the Forge. v0.10-int: Fine-Tuning is not a rollout department; its row
+  // opens at rank 2 (often before the Strategy Board's Dungeon 3 lanes), so its card follows the rank rule below.
+  forks: 'raids', cards: 'raids', managers: 'supervisor', soul_tuning: 'raids', blacksmith: 'forge', treasury: 'treasury', forge: 'forge',
   strategy_board: 'strategy_board', case_files: 'case_files', daily_briefing: 'daily_briefing', directors: 'directors',
   item_audits: 'item_audits', ranked_monsters: 'merging', careers: 'careers', buyout: 'buyout',
 };
@@ -136,7 +137,7 @@ export function explainerDue(c: CompanyState, id: ExplainerId, ctx: { chestAffor
     case 'blacksmith': return c.rank >= UNLOCKS.blacksmith;
     // v0.9.2 R-016: the Forge opens at the Dungeon 1 clear, at rank 1. A save that read the rank 3 card knows it already.
     case 'forge': return !hasSeen(c, 'blacksmith');
-    case 'soul_tuning': return c.rank >= UNLOCKS.soulTuning;
+    case 'soul_tuning': return c.rank >= UNLOCKS.soulTuning; // the row shows from rank 2 (strategyBoardVisible)
     case 'managers': return c.dungeons.some(d => d.cleared);
     case 'treasury': return !!ctx.chestAffordable && !(c.chestsOpened > 0); // v0.8 WP-04: never right after buying one
     // v0.7

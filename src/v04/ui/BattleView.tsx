@@ -14,6 +14,7 @@ import { buzz, play } from './sound';
 import { directorOfUnit, isDirectorUnit } from '../engine/directors';
 import { directorAbilityName } from '../engine/text07'; // v0.7 art plumbing: directors.json names
 import './v07.css';
+import { IncidentCard, incidentMs } from './BattleControls'; // v0.10 Workplace Incidents
 
 interface Float { key: string; unit: number; text: string; kind: 'damage' | 'crit' | 'heal' | 'miss' | 'status'; status?: StatusId }
 interface Shot { key: string; from: number; to: number; skill?: SkillId; kind: 'orb' | 'arrow' | 'slash' | 'skill'; evolved?: boolean }
@@ -46,7 +47,7 @@ const STATUS_IDS: StatusId[] = ['burn', 'freeze', 'shock', 'poison', 'bleed'];
 const STATUS_TEXT: Record<string, string> = { stun: 'Stunned!', stunned: 'Stunned!', frozen: 'Frozen!', weaken: 'ATK ↓', execute: 'Laid off!', shatter: 'SHATTER!', glacier: 'Glacier!', revive: 'Back up!' };
 
 /** `stage`: optional background URL that overrides the theme and boss stages (Item Audits use their own stages). */
-export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate, evolved, stage }: { battle: BattleResult; speed: number; onDone: () => void; theme?: string; bossGate?: BossGate; evolved?: ReadonlySet<SkillId>; stage?: string }) {
+export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate, evolved, stage, paused = false }: { battle: BattleResult; speed: number; onDone: () => void; theme?: string; bossGate?: BossGate; evolved?: ReadonlySet<SkillId>; stage?: string; /** v0.10: hold on the first beat (the battle intro) */ paused?: boolean }) {
   const beats = useMemo(() => groupBeats(battle.events), [battle]);
   const [beat, setBeat] = useState(0);
   const [floats, setFloats] = useState<Float[]>([]);
@@ -54,20 +55,31 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
   const [impacts, setImpacts] = useState<Impact[]>([]);
   const [banner, setBanner] = useState<{ key: string; text: string } | null>(null);
   const [shake, setShake] = useState<string | null>(null);
+  const [incident, setIncident] = useState<{ key: string; event: BattleEvent } | null>(null); // v0.10
   const done = useRef(false);
   const unitIndex = useMemo(() => new Map(battle.units.map((u, i) => [u.id, i])), [battle]);
   const counts = useMemo(() => ({ crew: battle.units.filter(u => u.side === 'crew').length, enemy: battle.units.filter(u => u.side === 'enemy').length }), [battle]);
   const delay = beatDelay(speed);
 
-  useEffect(() => { setBeat(0); setFloats([]); setShots([]); setImpacts([]); setBanner(null); done.current = false; }, [battle]);
+  useEffect(() => { setBeat(0); setFloats([]); setShots([]); setImpacts([]); setBanner(null); setIncident(null); done.current = false; }, [battle]);
   useEffect(() => {
+    if (paused) return; // v0.10 battle intro
     if (beat >= beats.length - 1) {
       const t = window.setTimeout(() => { if (!done.current) { done.current = true; onDone(); } }, EFFECT_MS + 250);
       return () => window.clearTimeout(t);
     }
-    const t = window.setTimeout(() => setBeat(b => b + 1), delay);
+    // v0.10: a beat where an incident fires holds a little longer, so its card can be read (scaled by speed).
+    const hold = beats[beat]?.events.some(e => e.kind === 'incident' && e.phase === 'fire') ? Math.round(delay * 0.8) : 0;
+    const t = window.setTimeout(() => setBeat(b => b + 1), delay + hold);
     return () => window.clearTimeout(t);
-  }, [beat, beats.length, delay, onDone]);
+  }, [beat, beats, beats.length, delay, onDone, paused]);
+  // v0.10 Workplace Incidents: the latest warning or incident of this beat shows as an event card.
+  const cardMs = incidentMs(speed);
+  useEffect(() => {
+    const e = beats[beat]?.events.filter(x => x.kind === 'incident').at(-1);
+    if (e) setIncident({ key: `inc${beat}:${e.i}`, event: e });
+  }, [beat, beats]);
+  useEffect(() => { if (!incident) return; const t = window.setTimeout(() => setIncident(null), cardMs); return () => window.clearTimeout(t); }, [incident, cardMs]);
 
   // Effects run on their own clocks (EFFECT_MS / animationend), so 4× never strobes or cuts them short.
   useEffect(() => {
@@ -127,7 +139,7 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
   const hitTargets = new Set(current?.events.filter(e => e.kind === 'damage' && (e.amount ?? 0) > 0).map(e => e.target));
   const critTargets = new Set(current?.events.filter(e => e.kind === 'damage' && e.crit).map(e => e.target));
   const healTargets = new Set(current?.events.filter(e => e.kind === 'heal').map(e => e.target));
-  const caption = current?.events.find(e => e.kind === 'damage' || e.kind === 'heal' || e.kind === 'ko' || e.kind === 'status')?.text ?? current?.events[0]?.text ?? '';
+  const caption = current?.events.find(e => e.kind === 'incident' && e.phase === 'fire')?.text ?? current?.events.find(e => e.kind === 'damage' || e.kind === 'heal' || e.kind === 'ko' || e.kind === 'status')?.text ?? current?.events[0]?.text ?? '';
   // Art wire: `theme` is the dungeon's art kit (a theme or a division): its biome-library battle / boss stage, else the
   // neutral boss stage at a gate, else the legacy room backdrop. The floor band rides along as data for grounding checks.
   const bossBg = stage ?? battleStageUrl(theme, bossGate);
@@ -181,6 +193,7 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
           <FxSprite id={f.fx} play="once" durationMs={Math.min(420, EFFECT_MS)} style={{ animationDelay: `${Math.round(f.delay)}ms` }} />
         </span>;
       })}
+      {incident && <IncidentCard key={incident.key} event={incident.event} ms={cardMs} />}{/* v0.10 */}
       {banner && <div key={banner.key} className="v4-special-banner" style={{ animationDuration: `${EFFECT_MS + 150}ms` }}>{banner.text}</div>}
     </div>
     <p className="v4-battle-caption" aria-live="polite">{caption}</p>

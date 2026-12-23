@@ -1,5 +1,5 @@
 import { createRng } from '../../engine/rng';
-import { capacity, newDungeon, postOf, type BoardTile, type DungeonState, type Post } from './dungeon';
+import { capacity, fitTemps, newDungeon, postOf, type BoardTile, type DungeonState, type Post } from './dungeon';
 import { generateRaidParty, type Hero } from './heroes';
 import { BOSS_GATES, DIVISION_TILE_IDS, type DivisionTileId, type TileId } from './types';
 import type { CompanyState } from './company';
@@ -129,7 +129,8 @@ export function switchDivision(c: CompanyState, id: DivisionId, now = 0): Compan
   const stored = c.divisions?.[id];
   const incoming = stored?.length ? stored : [newDivisionDungeon(c.seed, id, 1, now)];
   const others = Object.values(parked).flat();
-  return { ...c, division: id, dungeons: sanitize(c, incoming, others), divisions: parked };
+  // Rex fuzz F1: a track coming back keeps only the temps its desks still have room for.
+  return { ...c, division: id, dungeons: sanitize(c, incoming, others).map(d => fitTemps(d, c)), divisions: parked };
 }
 
 // ---------- raids ----------
@@ -228,7 +229,7 @@ export function repairDivisions(c: CompanyState): CompanyState {
         if (fixed.clockDebtMs !== undefined && !(Number.isFinite(fixed.clockDebtMs) && fixed.clockDebtMs > 0)) delete fixed.clockDebtMs; // v0.8 X-08
         if (fixed.clockForfeitMs !== undefined && !(Number.isFinite(fixed.clockForfeitMs) && fixed.clockForfeitMs > 0)) delete fixed.clockForfeitMs; // v0.8 review M-1
         if (typeof director === 'string' && joined.has(director) && !chairs.has(director)) { chairs.add(director); fixed.director = director; }
-        return fixed;
+        return fitTemps(fixed, slotsFor); // Rex fuzz F1: temps fit the desks left free
       });
     }
     next = { ...next, divisions: parked };

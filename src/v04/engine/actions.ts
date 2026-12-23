@@ -4,6 +4,7 @@ import { GEAR_MAX_LEVEL, MAX_RANK, MONSTER_LEVEL_CAP, RARITY_MULT, SOUL_EFFECT, 
 import { GEMS, reviewRaids } from './data05';
 import { gearDef } from './content';
 import { attributeCost, canPromote, gearLevelCost, hireCost, rankCap, soulCost } from './economy';
+import { fullAmount } from './format'; // v0.10-int
 import { hireCostFor, recruitLevel, rollTavernType } from './roster';
 import { stationBest } from './staffing';
 import { bonesLevelCost, rescaleAffix, rollAffix } from './forge';
@@ -16,7 +17,10 @@ import { monsterRarity, recruitRarity } from './recruit';
 import { RARITY_IDS, type MonsterRarity, type Affix, type CoreId, type ItemInstance, type MonsterId, type Rarity, type Slot, type SubId } from './types';
 
 const fail = (message: string): never => { throw new Error(message); };
-const spend = (c: CompanyState, gold: number): CompanyState => (c.gold < gold ? fail(`Not enough gold (${gold} needed).`) : { ...c, gold: c.gold - gold });
+// v0.10-int: a price that is not a finite, non-negative number is refused (it used to pass `gold < NaN` and charge NaN);
+// the message stays readable past 2^53 (fullAmount, not "1e+21").
+const spend = (c: CompanyState, gold: number): CompanyState => (!(Number.isFinite(gold) && gold >= 0) ? fail('That price is off the books. Nothing was charged.')
+  : c.gold < gold ? fail(`Not enough gold (${fullAmount(gold)} needed).`) : { ...c, gold: c.gold - gold });
 
 // ---------- company ----------
 export function buyAttribute(c: CompanyState, core: CoreId): CompanyState {

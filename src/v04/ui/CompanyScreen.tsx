@@ -5,7 +5,7 @@ import { CONTENT, rankTitle } from '../engine/content';
 import { attributeCost, canPromote, rankCap } from '../engine/economy';
 import { reviewRaids } from '../engine/data05';
 import { MAX_RANK } from '../engine/data';
-import { abbreviate } from '../engine/format';
+import { abbreviate, fullAmount } from '../engine/format';
 import { CORES, type CoreId } from '../engine/types';
 import { RankBadge, SceneBanner, UiIcon } from './art';
 import { StaffCameo } from './StaffCameo';
@@ -36,7 +36,12 @@ function buyMax(c: CompanyState, core: CoreId): CompanyState {
 /** v0.8 WP-14: what MAX would really spend (no "FREE" on a button that costs gold), and how many levels it buys. */
 export function maxCost(c: CompanyState, core: CoreId): { gold: number; levels: number } {
   const after = buyMax(c, core);
-  return { gold: c.gold - after.gold, levels: after.attributes[core] - c.attributes[core] };
+  const levels = after.attributes[core] - c.attributes[core];
+  // v0.10-int: the sum of the prices, not the wallet's difference: past 2^53 a small price is below the wallet's
+  // rounding step, so the difference read 0 ("free") while every level still had its price.
+  let gold = 0;
+  for (let l = c.attributes[core] + 1; l <= after.attributes[core]; l++) gold += attributeCost(l, c.rank);
+  return { gold, levels };
 }
 
 export function CompanyScreen({ company, act, onNotice = () => {} }: { company: CompanyState; act: Act; onNotice?: (m: string) => void }) {
@@ -92,7 +97,7 @@ export function CompanyScreen({ company, act, onNotice = () => {} }: { company: 
             <button type="button" className="v4-buy" disabled={atCap || company.gold < cost} onClick={() => act(c => buyAttribute(c, core), 'coin')}>
               {atCap ? 'Capped' : cost === 0 ? 'Free' : <><UiIcon name="gold" /> {abbreviate(cost)}</>}
             </button>
-            {!atCap && (() => { const max = maxCost(company, core); return <button type="button" className="v4-buy-max" disabled={max.levels === 0} aria-label={`Buy ${max.levels} levels for ${max.gold} gold`} onClick={() => act(c => buyMax(c, core), 'coin')}>Max{max.levels > 0 && <> +{max.levels} · <UiIcon name="gold" />{abbreviate(max.gold)}</>}</button>; })()}
+            {!atCap && (() => { const max = maxCost(company, core); return <button type="button" className="v4-buy-max" disabled={max.levels === 0} aria-label={`Buy ${max.levels} levels for ${fullAmount(max.gold)} gold`} onClick={() => act(c => buyMax(c, core), 'coin')}>Max{max.levels > 0 && <> +{max.levels} · <UiIcon name="gold" />{abbreviate(max.gold)}</>}</button>; })()}
           </div>
         </li>;
       })}

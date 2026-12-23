@@ -16,3 +16,11 @@ export function abbreviate(value: number): string {
   }
   return `${sign}${scaled.toFixed(1)}${suffix}`;
 }
+/**
+ * An amount in full ("1,234,567") while a double still holds it exactly, else abbreviated (20261224-claude-v10-int-001):
+ * past 2^53 the trailing digits are rounding noise, and toLocaleString would print 22 digits or "1e+21".
+ */
+export function fullAmount(value: number): string {
+  if (!Number.isFinite(value)) return abbreviate(value);
+  return Math.abs(value) <= Number.MAX_SAFE_INTEGER ? Math.round(value).toLocaleString('en-US') : abbreviate(value);
+}

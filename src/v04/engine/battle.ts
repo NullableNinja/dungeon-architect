@@ -2,6 +2,7 @@ import { createRng } from '../../engine/rng';
 import { TUNING } from './data';
 import type { ClassId, ChampionId, MonsterId, Role, SkillId, Stats, StatusId } from './types';
 import { SKILLS, STATUS, isEvolved, skillLevelMult, type Element } from './skills';
+import { HEALER_SPECIALS, INCIDENT_EVERY, INCIDENT_MAX, INCIDENT_STREAM, INCIDENT_TEXT, INCIDENT_TUNING, STANCES, drawIncident, type IncidentId, type StanceId } from './battleControls'; // v0.10 battle controls
 
 /** One fighter in a team battle. Crew stats are already effective (company, gear, cards applied). */
 export interface Combatant {
@@ -20,12 +21,17 @@ export interface BattleMods { lifesteal: number; thorns: number; doubleStrike: n
   /** v0.7b divisions (Hell's Kitchen heat): the action count at which Overtime begins (default TUNING.overtimeAt; 0 = from the first action). */
   overtimeFrom?: number;
   /** v0.8 WP-01: a minion-room ambush, so every crew member acts once before the party in round 1. */
-  ambush?: boolean }
-export type BattleEventKind = 'start' | 'action' | 'damage' | 'heal' | 'miss' | 'shield' | 'status' | 'ko' | 'end';
+  ambush?: boolean;
+  // v0.10 battle controls (docs/40): the post's stance, Workplace Incidents, and heroes served a Red Tape complaint.
+  stance?: StanceId; incidents?: boolean; stunAtStart?: string[] }
+export type BattleEventKind = 'start' | 'action' | 'damage' | 'heal' | 'miss' | 'shield' | 'status' | 'ko' | 'end'
+  | 'incident'; // v0.10: a Workplace Incident (phase 'warn' one turn ahead, then 'fire')
 export interface BattleEvent {
   i: number; kind: BattleEventKind; actor?: string; target?: string; amount?: number; crit?: boolean; special?: string; text: string;
   /** HP of every unit (order of BattleResult.units) after this event. */
   hp: number[];
+  /** v0.10: the Workplace Incident this event announces or fires. */
+  incident?: IncidentId; phase?: 'warn' | 'fire';
 }
 export interface BattleResult {
   units: { id: string; side: 'crew' | 'enemy'; name: string; kind: string; maxHp: number; boss?: boolean; slot: number; look?: string }[];
@@ -33,6 +39,8 @@ export interface BattleResult {
   crewHp: Record<string, number>; kills: number; revivesUsed: number; bonusGold: number;
   /** HP of every unit at the end (v0.5 carries both sides' HP across a raid). */
   finalHp: Record<string, number>;
+  /** v0.10: the crew's stance (absent = balanced) and the incidents that fired, with the action count they fired at. */
+  stance?: StanceId; incidents?: { at: number; id: IncidentId }[];
 }
 
 // v0.7 directors — the seated Director's aura and ability (design v0.7 §3). Optional: without it nothing changes.
@@ -61,6 +69,8 @@ interface Live extends Combatant { gauge: number; actions: number; shield: numbe
   burn: Dot | null; bleed: Dot | null; shock: number; frozen: number; glacier: boolean }
 // v0.7 roster: per-fight state for the new specials (optional, so the v0.5 initialiser stays as it is).
 interface Live { charmed?: number; howl?: number; raiseUsed?: boolean; cleanseUsed?: boolean }
+// v0.10 incidents: turns left without crits (Power cut) and at reduced damage (Mandatory fun), and a turn to sit out.
+interface Live { noCrit?: number; fun?: number; drill?: number }
 /** v0.7 roster tuning (design §13). */
 export const ROSTER_TUNING = { raiseHpPct: 30, regrowPct: 6, howlPct: 20, howlActions: 2, screamChance: 40, cleanseHealMag: 1.6, hoardCapPct: 50,
   counterPct: 50, drainPct: 50, multiHits: 3, multiScale: 0.5, enemyPctCap: 30 };
@@ -89,6 +99,16 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
     for (const [k, value] of Object.entries(pct)) for (const o of units) if (o.side !== side) o.stats[k as keyof Stats] *= 1 + Math.max(-ROSTER_TUNING.enemyPctCap, value) / 100;
   }
   // end v0.7 roster
+  // v0.10 stances: the crew's attack and defence, the boss Protect guards, and Focus healer's targeting.
+  const stance = STANCES[mods.stance ?? 'balanced'] ?? STANCES.balanced;
+  // ATK scales attack and magic. DEF scales the damage a hit does to the crew (÷ 1 + DEF%), as if it were the whole
+  // defence: the stat itself sits inside 100 / (100 + DEF), where ±20% was worth only 3–6% at the frontier (docs/40 §3).
+  if (stance.atkPct) for (const u of units) if (u.side === 'crew') { u.stats.atk *= 1 + stance.atkPct / 100; u.stats.mag *= 1 + stance.atkPct / 100; }
+  const guardMult = 1 / (1 + stance.defPct / 100);
+  const crewUnits = units.filter(u => u.side === 'crew');
+  const ward = stance.guardPct ? crewUnits.find(u => u.boss) ?? crewUnits[0] : undefined;
+  for (const id of mods.stunAtStart ?? []) { const u = units.find(x => x.id === id && x.side === 'enemy' && x.hp > 0); if (u) u.stunned = Math.max(u.stunned, 1); }
+  // end v0.10 stances
   for (const u of units) for (const status of u.statuses ?? []) if (u.hp > 0) {
     const power = u.statusPower ?? 1;
     applyStatus(u, u, status, Math.round(u.maxHp * ((STATUS as Record<string, { pctMaxHp?: number }>)[status]?.pctMaxHp ?? 0) / 100 * power), true);
@@ -147,11 +167,14 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   }
   // end v0.7 directors
   emit('start', `${enemies.length > 1 ? 'A party of adventurers' : 'An adventurer'} barges in!`);
+  for (const id of mods.stunAtStart ?? []) { const u = units.find(x => x.id === id && x.stunned > 0); if (u) emit('status', `Red Tape! ${u.name} is served a complaint and must respond in writing.`, { target: u.id, special: 'stun' }); } // v0.10
   if (overtimeAt === 0) emit('status', 'OVERTIME from the first swing! Everyone hits harder and heals less.', { special: 'overtime' }); // v0.7b divisions
 
   function pickTarget(attacker: Live): Live | undefined {
     const options = foes(attacker);
     if (!options.length) return undefined;
+    // v0.10 Focus healer: a hero healer first, else the most wounded hero, past any taunt.
+    if (stance.focusHealer && attacker.side === 'crew') return options.find(o => HEALER_SPECIALS.includes(o.special)) ?? options.reduce((low, o) => (o.hp < low.hp ? o : low));
     const taunt = options.find(o => o.taunt);
     if (taunt) return taunt;
     if (attacker.targetsBack) return options[options.length - 1];
@@ -174,12 +197,19 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   }
 
   function hurt(target: Live, raw: number, attacker: Live, extra: Partial<BattleEvent>) {
+    // v0.10 Protect: the healthiest other crew member takes a share of each hero hit aimed at the boss.
+    if (ward && target === ward && attacker.side === 'enemy' && extra.special !== 'protect') {
+      const guard = alive('crew').filter(u => u !== ward).reduce<Live | undefined>((best, u) => (!best || u.hp > best.hp ? u : best), undefined);
+      const part = guard ? Math.round(raw * stance.guardPct! / 100) : 0;
+      if (guard && part > 0) { raw -= part; hurt(guard, part, attacker, { special: 'protect' }); if (target.hp <= 0) return; }
+    }
+    if (guardMult !== 1 && target.side === 'crew') raw = Math.max(1, Math.round(raw * guardMult)); // v0.10 stance DEF
     const shocked = target.shock > 0 ? Math.round(raw * (1 + STATUS.shock.damageTakenPct / 100)) : raw;
     const amount = actions >= overtimeAt || (crewOvertime && attacker.side === 'crew') ? Math.round(shocked * TUNING.overtimeDamage) : shocked; // v0.7 directors: early Overtime
     let damage = amount;
     if (target.shield > 0) { const absorbed = Math.min(target.shield, damage); target.shield -= absorbed; damage -= absorbed; }
     target.hp = Math.max(0, target.hp - damage);
-    emit('damage', `${attacker.name} hits ${target.name} for ${amount}${extra.crit ? ' — CRITICAL!' : ''}`, { actor: attacker.id, target: target.id, amount, ...extra });
+    emit('damage', extra.special === 'protect' ? `${target.name} steps in and takes ${amount} for the boss.` : `${attacker.name} hits ${target.name} for ${amount}${extra.crit ? ' — CRITICAL!' : ''}`, { actor: attacker.id, target: target.id, amount, ...extra }); // v0.10 Protect
     if (target.hp === 0) { knockOut(target, attacker); return; }
     if (target.side === 'enemy' && attacker.side === 'crew' && mods.executeBelow > 0 && target.hp / target.maxHp * 100 < mods.executeBelow) {
       target.hp = 0;
@@ -194,10 +224,11 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
     const magic = attacker.attack === 'magic';
     let power = (magic ? attacker.stats.mag : attacker.stats.atk) * scale;
     if (attacker.weakened > 0) power *= 0.8;
+    if (attacker.fun) power *= 1 + INCIDENT_TUNING.funAtkPct / 100; // v0.10 Mandatory fun
     power *= rosterPower(attacker); // v0.7 roster: Howl, Hoard
     const defence = (magic ? target.stats.res : target.stats.def) * (1 - Math.min(100, ignoreDefPct + (attacker.career?.ignoreDefPct ?? 0)) / 100);
     let damage = resisted(target, magic ? 'magic' : 'physical', Math.max(1, Math.round(power * 100 / (100 + Math.max(0, defence)))));
-    const crit = forceCrit || chance(attacker.stats.crit);
+    const crit = forceCrit || (!attacker.noCrit && chance(attacker.stats.crit)); // v0.10 Power cut
     if (crit) damage = Math.round(damage * (1.5 + attacker.stats.critdmg / 100));
     hurt(target, damage, attacker, { crit, special });
     if (attacker.side === 'crew' && mods.lifesteal > 0 && attacker.hp > 0) heal(attacker, attacker, Math.round(damage * mods.lifesteal / 100), 'lifesteal', true);
@@ -238,11 +269,11 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   /** Skill damage: never dodged, may crit, uses the better of attack and magic. */
   function skillHit(u: Live, target: Live, scale: number, element: Element, skill: SkillId, opts: { ignoreDefPct?: number; ignoreResist?: boolean } = {}): number {
     if (target.hp <= 0 || u.hp <= 0) return 0;
-    const power = Math.max(u.stats.atk, u.stats.mag) * scale * (u.weakened > 0 ? 0.8 : 1) * (mods.skillPower ?? 1);
+    const power = Math.max(u.stats.atk, u.stats.mag) * scale * (u.weakened > 0 ? 0.8 : 1) * (mods.skillPower ?? 1) * (u.fun ? 1 + INCIDENT_TUNING.funAtkPct / 100 : 1); // v0.10 Mandatory fun
     const defence = (element === 'physical' ? target.stats.def : target.stats.res) * (1 - (opts.ignoreDefPct ?? 0) / 100);
     let damage = Math.max(1, Math.round(power * 100 / (100 + Math.max(0, defence))));
     if (!opts.ignoreResist) damage = resisted(target, element, damage);
-    const crit = chance(u.stats.crit);
+    const crit = !u.noCrit && chance(u.stats.crit); // v0.10 Power cut
     if (crit) { damage = Math.round(damage * (1.5 + u.stats.critdmg / 100)); if (target.bleed) target.bleed.damage *= 2; }
     hurt(target, damage, u, { crit, special: skill });
     return damage;
@@ -323,6 +354,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   }
 
   function act(u: Live) {
+    sitOut = false; // v0.10
     u.actions += 1;
     directorTick(u); // v0.7 directors
     if (tick(u, 'poison', 'poison') || tick(u, 'burn', 'burn') || tick(u, 'bleed', 'bleed')) return;
@@ -330,6 +362,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
     if (u.special === 'regrow' && u.hp > 0) heal(u, u, u.maxHp * ROSTER_TUNING.regrowPct / 100 * (u.hp < u.maxHp / 2 ? 2 : 1), 'regrow', true); // v0.7 roster
     if (u.frozen > 0) { u.frozen -= 1; emit('status', `${u.name} is frozen solid and loses a turn.`, { actor: u.id, target: u.id, special: 'frozen' }); return; }
     if (u.stunned > 0) { u.stunned -= 1; emit('status', `${u.name} is stunned and loses a turn.`, { actor: u.id, target: u.id, special: 'stunned' }); return; }
+    if (u.drill) { u.drill -= 1; emit('status', `${u.name} is standing in the car park.`, { actor: u.id, target: u.id, special: 'drill' }); sitOut = true; return; } // v0.10 incidents
     if (u.weakened > 0) u.weakened -= 1;
     if (rosterTurn(u)) return; // v0.7 roster: a charmed unit hits its own side; careers cleanse once
     const special = u.actions % TUNING.specialEvery === 0;
@@ -471,6 +504,42 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   }
   // end v0.7 roster
 
+  // ---------- v0.10 Workplace Incidents ----------
+  const incidentRng = mods.incidents ? createRng(seed, INCIDENT_STREAM) : null;
+  const fired: { at: number; id: IncidentId }[] = [];
+  let pending: IncidentId | null = null;
+  /** The last action was a turn sat out for an incident: it costs that fighter a turn, not the battle an action. */
+  let sitOut = false;
+  const strongest = (list: Live[]) => list.reduce<Live | undefined>((a, b) => (!a || Math.max(b.stats.atk, b.stats.mag) > Math.max(a.stats.atk, a.stats.mag) ? b : a), undefined);
+  function incidentHeal(list: Live[], id: IncidentId, pct: number) {
+    for (const u of list) {
+      const before = u.hp;
+      u.hp = Math.min(u.maxHp, u.hp + Math.round(u.maxHp * pct / 100 * (actions >= overtimeAt ? TUNING.overtimeHeal : 1)));
+      if (u.hp > before) emit('heal', `${u.name} recovers ${u.hp - before} HP.`, { target: u.id, amount: u.hp - before, special: id });
+    }
+  }
+  function fireIncident(id: IncidentId) {
+    emit('incident', INCIDENT_TEXT[id].fire, { special: id, incident: id, phase: 'fire' });
+    fired.push({ at: actions, id });
+    const crew = alive('crew'), heroes = alive('enemy'), everyone = [...crew, ...heroes];
+    switch (id) {
+      case 'fire_drill': for (const u of everyone) u.drill = 1; break;
+      case 'coffee_break': incidentHeal(crew, id, INCIDENT_TUNING.healPct); break;
+      case 'team_building': incidentHeal(heroes, id, INCIDENT_TUNING.heroHealPct); break;
+      case 'hr_complaint': for (const u of heroes) { u.shield = 0; u.gauge = Math.min(u.gauge, 0); } break;
+      case 'double_shift': for (const u of crew) u.gauge += 1000; break;
+      case 'walkout': for (const u of crew) u.gauge = Math.min(u.gauge, 0); break;
+      case 'audit': case 'performance_review': {
+        const who = strongest(id === 'audit' ? heroes : crew);
+        if (who) { who.stunned = Math.max(who.stunned, 1); emit('status', `${who.name} is stunned (${INCIDENT_TEXT[id].name}).`, { target: who.id, special: 'stun' }); }
+        break;
+      }
+      case 'power_cut': for (const u of everyone) u.noCrit = INCIDENT_TUNING.durationTurns; break;
+      case 'mandatory_fun': for (const u of everyone) u.fun = INCIDENT_TUNING.durationTurns; break;
+    }
+  }
+  // end v0.10 Workplace Incidents
+
   let actions = 0;
   while (alive('crew').length && alive('enemy').length && actions < TUNING.maxActions) {
     const living = units.filter(u => u.hp > 0);
@@ -481,8 +550,17 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
     }
     for (const u of living) u.gauge += best * Math.max(1, u.stats.spd);
     next.gauge -= 1000;
+    const timed = { noCrit: next.noCrit ?? 0, fun: next.fun ?? 0 }; // v0.10: turns left before this action
     act(next);
+    if (timed.noCrit && next.noCrit) next.noCrit -= 1;
+    if (timed.fun && next.fun) next.fun -= 1;
+    if (sitOut) { next.actions -= 1; continue; } // v0.10: no action, no Overtime step, no incident step
     actions += 1;
+    // v0.10 incidents: drawn and telegraphed one turn ahead, then fired (only while both sides still stand).
+    if (incidentRng && fired.length < INCIDENT_MAX && alive('crew').length && alive('enemy').length && actions < TUNING.maxActions) {
+      if (actions % INCIDENT_EVERY === INCIDENT_EVERY - 1) { pending = drawIncident(incidentRng); emit('incident', INCIDENT_TEXT[pending].warn, { special: pending, incident: pending, phase: 'warn' }); }
+      else if (actions % INCIDENT_EVERY === 0 && pending) { const id = pending; pending = null; fireIncident(id); }
+    }
     if (actions === overtimeAt && overtimeAt > 0 && alive('crew').length && alive('enemy').length) emit('status', 'OVERTIME! Everyone hits harder and heals less.', { special: 'overtime' });
   }
   const crewAlive = alive('crew').length > 0, enemiesAlive = alive('enemy').length > 0;
@@ -493,6 +571,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   return {
     units: units.map(u => ({ id: u.id, side: u.side, name: u.name, kind: u.kind, maxHp: u.maxHp, boss: u.boss, slot: u.slot, ...(u.look ? { look: u.look } : {}) })),
     events, winner, retreat, actions,
+    ...(mods.stance && mods.stance !== 'balanced' ? { stance: mods.stance } : {}), ...(incidentRng ? { incidents: fired } : {}), // v0.10
     crewHp: Object.fromEntries(units.filter(u => u.side === 'crew').map(u => [u.id, u.hp])),
     kills, revivesUsed, bonusGold,
     finalHp: Object.fromEntries(units.map(u => [u.id, u.hp])),

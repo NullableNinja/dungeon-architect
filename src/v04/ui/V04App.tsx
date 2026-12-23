@@ -320,7 +320,7 @@ export function V04App() {
       <button type="button" className="v4-header-rank v6-rank-button" onClick={() => { play('tap'); setTab('company'); }} aria-label="Company and rank"><RankBadge rank={company.rank} /><span><small>Rank {company.rank}</small><b>{rankTitle(company.rank)}</b></span></button>
       <div className="v4-wallet">
         {/* v0.8 WP-14: each chip opens Earn here / Spend here. v0.9 C-4: gem dust has no display (the engine keeps it). */}
-        <button type="button" className="v8-wallet-chip" data-currency="gold" onClick={() => setWallet('gold')}><span aria-label={`Gold ${company.gold}`}><UiIcon name="gold" /><Odometer value={company.gold} /></span></button>
+        <button type="button" className="v8-wallet-chip" data-currency="gold" onClick={() => setWallet('gold')}><span aria-label={`Gold ${Math.abs(company.gold) <= Number.MAX_SAFE_INTEGER ? company.gold : abbreviate(company.gold)}`}><UiIcon name="gold" /><Odometer value={company.gold} /></span></button>
         <button type="button" className="v8-wallet-chip" data-currency="souls" onClick={() => setWallet('souls')}><span aria-label={`Souls ${company.souls}`}><UiIcon name="soul" /><Odometer value={company.souls} /></span></button>
         <button type="button" className="v8-wallet-chip v6-wallet-extra" data-currency="bones" onClick={() => setWallet('bones')}><span aria-label={`Bones ${company.bones}`}><i className="g6-glyph g6-bone" aria-hidden="true" />{abbreviate(company.bones)}</span></button>
         <button type="button" className="v8-wallet-chip v6-wallet-extra" data-currency="gems" onClick={() => setWallet('gems')}><span aria-label={`Gems ${company.gems}`}><i className="g6-glyph g6-gem" aria-hidden="true" />{abbreviate(company.gems)}</span></button>
