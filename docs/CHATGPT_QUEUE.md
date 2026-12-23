@@ -6,7 +6,7 @@
 - Each item points to its binding spec; follow AGENTS.md for every delivery: a `codex/<topic>` branch, an appended PROJECT_LEDGER.md entry with a work log, and the validators passing. Stay inside the files each item names.
 - Claude updates this file as items open. Always re-read it from the latest `claude/focused-ptolemy-0g8hln` before starting the next item.
 
-**Last updated:** 2026-12-23 by Claude.
+**Last updated:** 2026-12-23 by Claude (doc 33 opened).
 
 | # | Status | What | Spec | Branch |
 |---|---|---|---|---|
@@ -15,8 +15,11 @@
 | 3 | **GO after #2 is merged** | Paper Material art, batch 3: career Title badges, Case Files art | doc 30 with `BATCH = 3` | `codex/paper-material-batch-3` |
 | 4 | **GO after #3 is merged** | Paper Material art, batch 4: looks 03–06 for all 24 new types, the Briefing header | doc 30 with `BATCH = 4` | `codex/paper-material-batch-4` |
 | 5 | **GO after #4 is merged** | Paper Material art, batch 5: redo the Postal and Kitchen boards and tiles (flat walkway ring, like the six approved boards) | doc 30 with `BATCH = 5` | `codex/paper-material-batch-5` |
-| 6 | HOLD | Authored text and isolated code modules that don't collide with Claude's active work | `docs/33_CHATGPT_WORK_PACKAGES.md` (being written) | per package |
+| 6 | **GO** (in parallel with the art batches) | Authored text T1 careers.json, T2 daily.json, T3 caseFiles.json | `docs/33_CHATGPT_WORK_PACKAGES.md` §T1–T3; every text package must pass `tests/content-gate.test.ts` (already on the branch) | `codex/v08-text-careers`, `codex/v08-text-daily`, `codex/v08-text-casefiles` |
+| 7 | **GO** | Code modules C1 paper sound pack, C2 golden save corpus, C3 board attrition probe, C4 Playwright smoke tests (new files only; Claude wires them) | doc 33 §C1–C4 | per package |
+| 8 | HOLD (v0.9) | C5 share card for Franchise layout codes | doc 33 §C5 | `codex/v09-share-card` |
 
 **Notes:**
+- Text overlap: doc 30 batches 3 and 4 also list careers, daily and caseFiles TEXT. Doc 33's text packages (#6) take precedence. When a batch reaches those items and the JSON is already merged, deliver the ART only.
 - Doc 30 supersedes the remaining doc 29 art items. Doc 29's Directors, Buyout, Audit, Strategy Board and Divisions art are already delivered and merged.
 - Do not edit `src/v04/ui/**` or `src/v04/engine/**` unless an item explicitly says so. Claude's teams are changing those files right now.

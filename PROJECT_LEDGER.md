@@ -1434,3 +1434,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Deferred, each with a trigger: Handbook v0.7/v0.8, memos and hero events, pop-up captions, more art, Remodel.
 - Evidence: Appendix A green on c259332 and 3e25167 (78 tests) and 7b567e5 (54). It fails on the careers/daily rejected-entry fixtures, and tsc exits 0 with it. The career, daily and album tests pass (32). [Work log](worklogs/claude/20261223-claude-chatgpt-workpackages-001.md).
 - Next: lead sets CHATGPT_QUEUE item 6 to GO and may commit Appendix A. Tommy approves sending.
+
+<!-- change: 20261223-claude-chatgpt-queue-002 -->
+### 20261223-claude-chatgpt-queue-002 — docs: open doc 33 in the ChatGPT queue; add the content gate test
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Queue items 6 (careers, daily, caseFiles text) and 7 (sound pack, golden saves, attrition probe, e2e smoke) are GO; the share card is HOLD for v0.9. tests/content-gate.test.ts (doc 33 Appendix A) is on the branch, so every text package fails loudly if an entry would be rejected. Doc 33 text takes precedence over the text items in doc 30 batches 3-4.
+- Evidence: tests/content-gate.test.ts 78/78; tsc clean. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-002.md).
+- Next: ChatGPT works the queue; v0.8 integration.
