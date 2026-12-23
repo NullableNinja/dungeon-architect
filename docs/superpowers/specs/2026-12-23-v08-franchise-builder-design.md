@@ -78,3 +78,16 @@ The icons are CSS-drawn with no emoji, matching the division tiles, until art ar
 - Strategy Board discount on component gold.
 - Simulator buys components and arranges synergies, to measure a designing player.
 - PvP: ghost raids against a code, rankings, normalised levels.
+
+## 6. v0.9 WP-12 Remodel: the player-facing flow (calls R1-R6)
+
+Shipped in v0.9 (docs/38), unlocked at the Dungeon 4 clear with the room-levelling memo. Engine: `src/v04/engine/remodel.ts`; UI: `src/v04/ui/FranchiseEditor.tsx` (mounted from Home's Remodel chip); styles: `src/v04/ui/v09-remodel.css` (colour tokens in one `:root` block).
+
+| # | Question | Call |
+|---|---|---|
+| R1 | Do edits apply as you tap? | **No: a draft.** Edits (swap, buy, remove, fit out, a designed plan, a layout code) replay on a copy of the company. Review shows cost, permits, synergies gained and lost, supervisor income, staff sent to the break room and stockroom levels; only Confirm changes the save. Undo pops the last edit. |
+| R2 | Levels on a removed tile (overrules F7's "levels are lost") | **Kept in the stockroom.** A removed room's or trap's gold and build-site levels (level minus fit-out) wait per kind, highest first; the next room or trap placed in that dungeon (bought, reset or from a code) comes out at that level. Fit-out levels refund their permits. No gold refund for levels, so nothing can be farmed. |
+| R3 | Staff | Staff and Temp Agency temps move with their room. A removed room's staff go to the break room (posted nowhere), named in the review and in the confirmation; nobody is fired. Boss posts never move. |
+| R4 | Income | Confirming banks the remodelled dungeon's supervisor income first (old board, old staff), then runs through `withStaffBanking`. |
+| R5 | Designed floor plans | Three: Standard (Reset, F18), Trap Gauntlet and Synergy Suite. The last two are free, deterministic greedy swaps of the tiles you own (no purchases), scored by weighted synergies. |
+| R6 | The simulator | `SimOptions.remodel` (true = after the unlock, 'always' = probe) runs `autoRemodel` before each raid: permits into spike traps beside traps, then the Synergy Suite. Measured (9 h, pace-a / pace-b): D5 clear 7.62 → 6.70 h and 7.83 → 5.91 h with the shipped unlock; D1-D4 unchanged. |

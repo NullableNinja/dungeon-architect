@@ -16,6 +16,8 @@ import { monsterRarity, rarityIndex } from './recruit';
 import { CONTRACT, TIER_UNLOCK_RANK } from './data07';
 import { LEGENDARY_IDS, contractPool, hireContract, hireCostFor, lockedByRaid, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
 import { CAREER_UNLOCK_LEVEL, careerPaths, chooseCareer, type CareerEffectKind, type CareerPath } from './careers';
+import { autoRemodel } from './remodel'; // v0.9 WP-12
+import { isUnlocked } from './unlocks'; // v0.9 WP-12
 
 /** Seconds of real play: a roll with its landing, a battle at 2×, and a pick or choice. */
 export const SECONDS = { roll: 5, battle: 22, choice: 6 };
@@ -51,6 +53,11 @@ export interface SimOptions {
   forks?: ForkPolicy;
   /** Recruiting-economy study (docs/36_RECRUITING_ECONOMY.md): optional policy hooks; absent = the shipped policy player. */
   policy?: SimPolicy;
+  /**
+   * v0.9 WP-12 designing player: before each raid, remodel the dungeon (`autoRemodel`: permits into traps, then the
+   * Synergy Suite swaps). true = once Remodel is unlocked (after Dungeon 4); 'always' = from the first raid (probe).
+   */
+  remodel?: boolean | 'always';
 }
 /** Context handed to `SimPolicy` hooks: the dungeon about to be raided, seconds of play so far and the gold book. */
 export interface PolicyContext { n: number; seconds: number; book: Book }
@@ -73,7 +80,7 @@ export interface SimPolicy {
 /** v0.8 WP-01 fork policies (the designer's probe: a landing-aware player against the v0.5 `turn % length` player). */
 export type ForkPolicy = 'random' | 'smart';
 /** v0.8 WP-01: what a landing is worth to the dungeon (design team B's probe scores; burnt fires and empty rooms are 0). */
-const LANDING_SCORE: Partial<Record<string, number>> = { trap: 3, minion_room: 2, build: 1, card_shrine: 1, vault: -1, shrine: -2, campfire: -3 };
+const LANDING_SCORE: Partial<Record<string, number>> = { trap: 3, minion_room: 2, build: 1, card_shrine: 1, vault: -1, shrine: -2, campfire: -3, furnace: 2, records: 1 }; // v0.9 Remodel: special rooms
 /** v0.8 WP-01: the landing-aware fork choice: preview each corridor's landing and take the best-scoring one. */
 export function smartFork(c: CompanyState): number {
   const r = c.raid!, d = dungeonOf(c, r.dungeon);
@@ -411,6 +418,7 @@ export function simulatePacing(seed: string, maxHours: number, options: SimOptio
     const starved = unstaffed > 0;
     const before = c.gold;
     const raidKey = `${n}:${dungeonOf(c, n).cleared ? 'R' : dungeonOf(c, n).raidsWon + 1}`;
+    if (opts.remodel && (opts.remodel === 'always' || isUnlocked(c, 'remodel'))) c = autoRemodel(c, n, now); // v0.9 WP-12
     const result = playRaid(c, n, book, opts.forks); // v0.8 WP-01: fork policy
     const t = trace[raidKey] ?? [0, 0]; trace[raidKey] = [t[0] + 1, t[1] + (result.won ? 1 : 0)];
     if (!dungeonOf(c, n).cleared) shapes.push({ n, shape: result.shape, won: result.won });

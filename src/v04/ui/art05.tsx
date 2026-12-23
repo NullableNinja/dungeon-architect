@@ -6,7 +6,7 @@ import { DIVISION_TILE_IDS } from '../engine/types'; // v0.7b divisions
 import './v07b.css'; // v0.7b divisions: CSS tile icons
 import { FRANCHISE_TILE_IDS, type FranchiseTileId } from '../engine/types'; // v0.8 franchise
 import { FRANCHISE_TILE_TEXT } from '../engine/franchiseText'; // v0.8 franchise
-import './v08.css'; // v0.8 franchise: CSS special-room icons
+import './v09-remodel.css'; // v0.9 Remodel: CSS special-room icons and the Remodel editor (tokens in one :root block)
 import { STAFF } from '../engine/monsterLooks';
 import { CONTENT } from '../engine/content'; // art wire: champion names -> portrait ids
 import { FX, fxBaseline, type LootSackState, type VaultDoorState } from '../engine/fx';
@@ -240,7 +240,7 @@ export function BoardTileIcon({ id, kit, className = '', style }: { id: BoardIco
 export function DivisionTileIcon({ id, className = '', style }: { id: DivisionTileId; className?: string; style?: CSSProperties }) {
   return <span className={`v5-icon v5-icon-fallback v5-icon-tile v7b-tile-icon ${className}`} data-tile={id} role="img" aria-label={label(id)} title={label(id)} style={style}><i aria-hidden="true" /></span>;
 }
-/** v0.8 franchise: CSS-drawn icon for a special room (no art yet, no emoji); the drawing comes from v08.css by `data-tile`. */
+/** v0.8 franchise: CSS-drawn icon for a special room (no art yet, no emoji); the drawing comes from v09-remodel.css by `data-tile`. */
 export function FranchiseTileIcon({ id, className = '', style }: { id: FranchiseTileId; className?: string; style?: CSSProperties }) {
   return <span className={`v5-icon v5-icon-fallback v5-icon-tile v8-tile-icon ${className}`} data-tile={id} role="img" aria-label={FRANCHISE_TILE_TEXT[id].name} title={FRANCHISE_TILE_TEXT[id].name} style={style}><i aria-hidden="true" /></span>;
 }

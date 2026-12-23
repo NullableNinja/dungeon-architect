@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { trapText } from '../src/v04/engine/content05';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { startRaid } from '../src/v04/engine/raid';
 import { COMPONENTS, buyComponent, exportLayout, synergiesOf, type Component } from '../src/v04/engine/franchise';
@@ -38,8 +39,9 @@ describe('FranchiseEditor', () => {
     expect((html.match(/data-component="/g) ?? []).length).toBe(COMPONENTS.length);
     expect(html).toContain('Select an empty corridor on the plan');
     expect(html).toContain('Floor plan approved');
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Reset to standard<\/button>/);
-    expect(html).toContain('You are using the standard floor plan.');
+    // v0.9 Remodel: Reset is the "Standard floor plan" designed plan; it is in use, so it cannot be chosen.
+    expect(html).toMatch(/<button[^>]*data-design="standard"[^>]*disabled=""/);
+    expect(html).toContain('In use');
     expect(html).toContain(`value="${exportLayout(c.dungeons[0]!)}"`);
     expect(html).toContain('Apply a layout code');
     expect(html).not.toContain('locked while this dungeon is being raided');
@@ -56,7 +58,7 @@ describe('FranchiseEditor', () => {
     expect(html).toContain('data-synergy="chain_reaction"');
     expect(html).toContain('data-synergy="security_detail"');
     expect(html).toContain('Chain Reaction');
-    expect(html).toContain('Slots 12 + 13');
+    expect(html).toContain(`${trapText('spikes').name} + ${trapText('spikes').name}`); // v0.9: tile names, never slot numbers
     expect((html.match(/class="v8-link"/g) ?? []).length).toBe(synergyLinks(c.dungeons[0]!, synergiesOf(c.dungeons[0]!)).length);
     expect((html.match(/v8-glow/g) ?? []).length).toBe(4);
     expect(html).toContain('supervisor income +4%');
@@ -66,7 +68,7 @@ describe('FranchiseEditor', () => {
     const html = editor(c);
     expect(html).toContain('2 of 5 permits left');
     expect(html).toMatch(/aria-valuenow="3"/);
-    expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*>Reset to standard<\/button>/);
+    expect(html).not.toMatch(/<button[^>]*data-design="standard"[^>]*disabled=""/);
   });
   it('locks editing while the dungeon is raided', () => {
     const html = editor(startRaid(newCompany('ui-fr'), 1));
@@ -101,14 +103,14 @@ describe('tray and selected tile', () => {
   it('the selected panel offers remove (with the refund) and fit-out for rooms and traps', () => {
     const c = buyComponent(board({}), 1, 'trap:spikes', 14);
     const t = c.dungeons[0]!.tiles[14]!;
-    const html = clean(renderToStaticMarkup(<SelectedPanel company={c} act={act} n={1} slot={14} tile={t} locked={false} onDone={() => {}} />));
+    const html = clean(renderToStaticMarkup(<SelectedPanel company={c} onOp={() => {}} n={1} slot={14} tile={t} locked={false} onDone={() => {}} />));
     expect(html).toContain('Remove · back 2 permits');
     expect(html).toContain('Fit out Lv 2');
     expect(html).toContain('bought for 2 permits');
-    const kit = clean(renderToStaticMarkup(<SelectedPanel company={c} act={act} n={1} slot={9} tile={c.dungeons[0]!.tiles[9]!} locked={false} onDone={() => {}} />));
+    const kit = clean(renderToStaticMarkup(<SelectedPanel company={c} onOp={() => {}} n={1} slot={9} tile={c.dungeons[0]!.tiles[9]!} locked={false} onDone={() => {}} />));
     expect(kit).toContain('standard equipment');
     expect(kit).not.toContain('Fit out');
-    const corridor = clean(renderToStaticMarkup(<SelectedPanel company={c} act={act} n={1} slot={16} tile={c.dungeons[0]!.tiles[16]!} locked={false} onDone={() => {}} />));
+    const corridor = clean(renderToStaticMarkup(<SelectedPanel company={c} onOp={() => {}} n={1} slot={16} tile={c.dungeons[0]!.tiles[16]!} locked={false} onDone={() => {}} />));
     expect(corridor).not.toContain('Remove');
     expect(corridor).toContain('buy a component below');
   });
@@ -126,7 +128,7 @@ describe('FloorPlan edit mode and special-room icons', () => {
     const html = clean(renderToStaticMarkup(<FloorPlan company={c} d={c.dungeons[0]!} follow={false} edit={{ selected: 14, onSlot: () => {} }} />));
     expect(html).toContain('v8-selected');
     expect(html).toContain('aria-pressed="true"');
-    expect(html).toContain('Slot 14: Furnace (selected)');
+    expect(html).toContain('Edit Furnace (selected)');
     for (const id of FRANCHISE_TILE_IDS) {
       expect(html).toContain(`data-tile="${id}"`);
       expect(clean(renderToStaticMarkup(<BoardTileIcon id={id} />))).toContain('v8-tile-icon');

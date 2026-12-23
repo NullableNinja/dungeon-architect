@@ -1973,3 +1973,21 @@ Each commit must include at least one new change marker. Include date/time with 
   - Tommy reviews F1–F18 (fee, permits, synergies on standard boards).
   - Special-room art.
   - The simulator models a designing player.
+
+<!-- change: 20261223-claude-v09-remodel-001 -->
+### 20261223-claude-v09-remodel-001 — feat(v0.9): WP-12 Remodel, the Franchise Builder, unlocked at the Dungeon 4 clear
+- Date: 2026-12-23 (America/Chicago); actor: Claude (engineer sub-agent); task: v0.9 WP-12 (docs/38); base v08-int 05df42e, foundation 6174c58 as f8e086b.
+- What it does:
+  - Home's Remodel chip (after the Dungeon 4 clear, beside the Staffing plan) opens a draft editor: swap, buy with permits, remove, fit out, designed plans (Standard, Trap Gauntlet, Synergy Suite), layout codes to copy and apply.
+  - Review before Confirm: cost, permits, synergies, income, staff sent to the break room (named, never fired), stockroom levels.
+  - Rules: locked during that dungeon's raid; staff and temps move with their room; removed levels wait in the stockroom (R2); confirming banks supervisor income on the old board, then `withStaffBanking`.
+  - Rollout: `remodel` feature with its memo line, grandfathered by any edited floor plan.
+  - Raids: Auto-path and the simulator score special rooms; `SimOptions.remodel` is a designing player.
+  - Save: optional `franchise.stock` with repair; the save guard keeps remodelled boards.
+- Evidence:
+  - tsc clean; vitest 1173 passed / 17 skipped (85 files), new tests/v09-remodel.test.tsx 20; build OK; phone smoke 40/40.
+  - Screenshots in the scratchpad v09-remodel folder; D5 clear 12-25% sooner with the designing player.
+  - [Work log](worklogs/claude/20261223-claude-v09-remodel-001.md).
+- Next:
+  - Tommy: R2 stockroom, the D5 speed-up.
+  - Art for special rooms, permits, synergy thread, Remodel emblem.

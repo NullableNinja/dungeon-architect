@@ -1,93 +1,200 @@
 import { useMemo, useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { themeText, tileText, trapText } from '../engine/content05';
+import { roomName } from '../engine/content07';
 import { dungeonName } from '../engine/data05';
 import { dungeonOf, type BoardTile, type DungeonState } from '../engine/dungeon';
 import { abbreviate } from '../engine/format';
 import {
-  COMPONENTS, FRANCHISE, applyLayout, buyComponent, componentPrice, exportLayout, fitOut, fitOutAllowed, importLayout, isStandard, neighbours, permitAllowance,
-  permitsLeft, permitsSpent, planLayout, refundOf, removeTile, resetLayout, swapTiles, synergiesOf, validateLayout, type Component, type LayoutPlan, type Synergy,
+  COMPONENTS, FRANCHISE, componentPrice, fitOutAllowed, isStandard, neighbours, permitAllowance, permitsLeft, permitsSpent, refundOf, synergiesOf,
+  validateLayout, SYNERGIES, type Component, type Synergy,
 } from '../engine/franchise';
+import {
+  applyOp, applyOps, breakRoomNotice, commitRemodel, designedPlans, layoutOp, remodelLocked, remodelPreview, type RemodelOp, type RemodelPreview,
+} from '../engine/remodel';
 import { BoardTileIcon, TrapIcon } from './art05';
 import type { Act } from './act';
 import { FloorPlan } from './FloorPlan';
 import { useBack } from './nav';
-import './v08.css';
+import './v09-remodel.css';
 
 /**
- * v0.8 Franchise Builder (design 2026-12-23): the full-screen Remodel editor for one dungeon's floor plan.
- * Tap a tile, then tap another slot to swap them; with an empty corridor selected, buy a component from the tray.
- * Live synergy highlights, the permit allowance, validation, Reset to standard and shareable layout codes.
- * Mount it from Home (e.g. a "Remodel" button) as `<FranchiseEditor company act n onClose />`.
+ * v0.9 WP-12 Remodel (the Franchise Builder, design docs/superpowers/specs/2026-12-23-v08-franchise-builder-design.md).
+ * Full screen over Home for one dungeon. Every edit goes into a DRAFT (a list of engine edits replayed on a copy of the
+ * company): swap tiles, buy components, remove, fit out, pick a designed floor plan or paste a layout code. Review shows
+ * the cost, refunds, synergies, staff sent to the break room and levels kept in the stockroom; only Confirm changes the
+ * live company: commitRemodel banks supervised income first (then withStaffBanking, as every `act` does). Locked while that dungeon is
+ * raided. Mounted from Home's Remodel button once the department is open (after Dungeon 4).
  */
 export function FranchiseEditor({ company, act, n, onClose }: { company: CompanyState; act: Act; n: number; onClose: () => void }) {
-  useBack(true, onClose);
-  const d = dungeonOf(company, n);
+  const [ops, setOps] = useState<RemodelOp[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
-  const [confirmReset, setConfirmReset] = useState(false);
+  const [review, setReview] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<{ lines: string[]; notice: string | null } | null>(null);
   const [importText, setImportText] = useState('');
   const [copied, setCopied] = useState(false);
-  const locked = !!company.raid && company.raid.dungeon === n;
+  useBack(true, review ? () => setReview(false) : onClose);
+  const locked = remodelLocked(company, n);
+  const draft = useMemo((): CompanyState => { try { return applyOps(company, n, ops); } catch { return company; } }, [company, n, ops]);
+  const preview = useMemo(() => remodelPreview(company, n, ops), [company, n, ops]);
+  const d = dungeonOf(draft, n);
   const synergies = useMemo(() => synergiesOf(d), [d]);
   const problems = useMemo(() => validateLayout(d), [d]);
-  const code = useMemo(() => exportLayout(d), [d]);
+  const designs = useMemo(() => designedPlans(draft, n), [draft, n]);
   const glow = [...new Set(synergies.flatMap(s => s.tiles))];
   const links = synergyLinks(d, synergies);
   const tile = selected !== null ? d.tiles[selected] : undefined;
-  const allowance = permitAllowance(d.n), spent = permitsSpent(d), left = permitsLeft(d);
   const name = dungeonName(d.n, themeText(d.theme).name);
+  /** Add an edit to the draft if the engine accepts it; otherwise say why. */
+  const push = (...next: RemodelOp[]) => {
+    if (locked) return;
+    try { next.reduce((x, op) => applyOp(x, n, op), draft); setOps([...ops, ...next]); setError(null); setDone(null); }
+    catch (e) { setError((e as Error).message); }
+  };
   const onSlot = (slot: number) => {
     if (locked) return;
-    setConfirmReset(false);
     if (selected === null) { setSelected(slot); return; }
     if (selected === slot) { setSelected(null); return; }
     const from = selected;
     setSelected(null);
-    act(c => swapTiles(c, n, from, slot), 'tap');
+    push({ op: 'swap', a: from, b: slot });
   };
-  return <div className="v8-editor" role="dialog" aria-modal="true" aria-label={`Remodel ${name}`} data-franchise-editor>
+  const confirm = () => {
+    if (!preview.ok) return;
+    const result = summaryLines(preview);
+    const notice = breakRoomNotice(preview.toBreakRoom);
+    // Bank at the click's clock; act's own withStaffBanking pass (a moment later) then only covers that moment.
+    const now = Date.now();
+    act(c => commitRemodel(c, n, ops, now), 'level');
+    setDone({ lines: result, notice }); setOps([]); setReview(false); setSelected(null);
+  };
+
+  if (review) return <div className="v8-editor v9-remodel" role="dialog" aria-modal="true" aria-label={`Review remodel of ${name}`} data-franchise-editor data-remodel-review>
     <header className="v8-head">
-      <div><span className="v6-label">Franchise Builder · Dungeon {d.n}</span><h1>Remodel {name}</h1></div>
-      <button type="button" className="v4-secondary v8-done" onClick={onClose}>Done</button>
+      <div><span className="v6-label">Remodel · Dungeon {d.n}</span><h1>Review changes</h1></div>
+      <button type="button" className="v4-secondary v8-done" onClick={() => setReview(false)}>Back</button>
     </header>
-    <section className="v8-allowance" aria-label="Customisation allowance">
-      <div className="v8-meter" role="meter" aria-valuemin={0} aria-valuemax={allowance} aria-valuenow={Math.min(spent, allowance)} aria-label="Permits used">
-        <i style={{ width: `${Math.min(100, (spent / Math.max(1, allowance)) * 100)}%` }} />
-      </div>
-      <p><b>{left} of {allowance} permits left</b><small>Permits are this dungeon’s design budget and come back in full when you remove what they bought. Past the allowance, components cost gold.</small></p>
-    </section>
-    {locked && <p className="v8-lock" role="status">The floor plan is locked while this dungeon is being raided. Finish the raid to remodel.</p>}
-    <p className="v8-hint">{locked ? 'Showing the current floor plan.' : selected === null ? 'Tap a tile, then tap another slot to swap them. Tap an empty corridor to buy a component for it.' : `Slot ${selected} selected: tap another slot to swap, or use the options below.`}</p>
-    <div className="v8-plan">
-      <FloorPlan company={company} d={d} follow={false} edit={{ selected, onSlot, glow, links, problems: problems.flatMap(p => p.slots) }} />
+    <ReviewPanel company={company} n={n} preview={preview} />
+    <div className="v9-footer">
+      <button type="button" className="v4-secondary" onClick={() => setReview(false)}>Keep editing</button>
+      <button type="button" className="v4-primary" disabled={!preview.ok} onClick={confirm} data-remodel-confirm>Confirm remodel{preview.gold < 0 ? ` · ${abbreviate(-preview.gold)} gold` : ''}</button>
     </div>
-    {tile && selected !== null && <SelectedPanel company={company} act={act} n={n} slot={selected} tile={tile} locked={locked} onDone={() => setSelected(null)} />}
+  </div>;
+
+  return <div className="v8-editor v9-remodel" role="dialog" aria-modal="true" aria-label={`Remodel ${name}`} data-franchise-editor>
+    <header className="v8-head">
+      <div><span className="v6-label">Remodel · Dungeon {d.n}</span><h1>{name}</h1></div>
+      <button type="button" className="v4-secondary v8-done" onClick={onClose}>{ops.length ? 'Discard' : 'Close'}</button>
+    </header>
+    {locked && <p className="v8-lock" role="status">The floor plan is locked while this dungeon is being raided. Finish the raid to remodel.</p>}
+    {done && <section className="v9-done" role="status" data-remodel-done>
+      <b>Remodel approved.</b>
+      {done.lines.map(line => <span key={line}>{line}</span>)}
+      {done.notice && <p className="v9-notice" data-break-room>{done.notice}</p>}
+      <button type="button" className="v4-secondary" onClick={() => setDone(null)}>OK</button>
+    </section>}
+    <section className="v9-designs" aria-label="Designed floor plans">
+      <h2 className="v8-h">Designed floor plans <small>free rearrangements of your own tiles</small></h2>
+      <div className="v9-design-row">
+        {designs.map(plan => {
+          const after = plan.ops.length ? planSynergies(draft, n, plan.ops) : null;
+          const none = plan.id === 'standard' ? isStandard(d) : !plan.ops.length;
+          return <button type="button" key={plan.id} className="v9-design" data-design={plan.id} disabled={locked || none} onClick={() => { setSelected(null); push(...plan.ops); }}>
+            <b>{plan.name}</b>
+            <small>{plan.line}</small>
+            <i>{none ? (plan.id === 'standard' ? 'In use' : 'Already in place') : plan.id === 'standard' ? 'Restore' : `${after ?? synergies.length} synergies (now ${synergies.length})`}</i>
+          </button>;
+        })}
+      </div>
+    </section>
+    <Allowance d={d} />
+    <p className="v8-hint">{locked ? 'Showing the current floor plan.' : selected === null ? 'Tap a tile, then another to swap them. Tap an empty corridor to buy a component for it.' : `${tileLabel(d, selected)} selected: tap another tile to swap, or use the options below.`}</p>
+    {error && <p className="v8-error" role="alert">{error}</p>}
+    <div className="v8-plan">
+      <FloorPlan company={draft} d={d} follow={false} edit={{ selected, onSlot, glow, links, problems: problems.flatMap(p => p.slots), changed: preview.slots }} />
+    </div>
+    {tile && selected !== null && <SelectedPanel company={draft} n={n} slot={selected} tile={tile} locked={locked} onOp={op => { setSelected(null); push(op); }} onDone={() => setSelected(null)} />}
     <section className="v8-tray" aria-label="Component tray">
       <h2 className="v8-h">Components</h2>
-      <p className="v4-muted">{tile?.kind === 'corridor' ? `Buy for slot ${selected}:` : 'Select an empty corridor on the plan to place a component.'}</p>
+      <p className="v4-muted">{tile?.kind === 'corridor' ? 'Buy for the selected corridor:' : 'Select an empty corridor on the plan to place a component.'}</p>
       <div className="v8-tray-row">
-        {COMPONENTS.map(component => <TrayItem key={component.id} company={company} d={d} component={component} slot={tile?.kind === 'corridor' ? selected : null} locked={locked}
-          onBuy={slot => { setSelected(null); act(c => buyComponent(c, n, component.id, slot), 'level'); }} />)}
+        {COMPONENTS.map(component => <TrayItem key={component.id} company={draft} d={d} component={component} slot={tile?.kind === 'corridor' ? selected : null} locked={locked}
+          onBuy={slot => { setSelected(null); push({ op: 'buy', id: component.id, slot }); }} />)}
       </div>
     </section>
     <section className="v8-synergies" aria-label="Synergies">
       <h2 className="v8-h">Synergies <small>{synergies.length} active · supervisor income +{Math.min(FRANCHISE.incomeMaxPct, FRANCHISE.incomePctPerSynergy * synergies.length)}%</small></h2>
-      {synergies.length ? <ul>{synergies.map((s, i) => <li key={`${s.id}-${i}`} data-synergy={s.id}><b>{s.name}</b><span>{s.effect}</span><small>Slots {s.tiles.join(' + ')}</small></li>)}</ul>
+      {synergies.length ? <ul>{synergies.map((s, i) => <li key={`${s.id}-${i}`} data-synergy={s.id}><b>{s.name}</b><span>{s.effect}</span><small>{s.tiles.map(t => tileLabel(d, t)).join(' + ')}</small></li>)}</ul>
         : <p className="v4-muted">No synergies yet. Put traps side by side, a minion room right before a vault, or a campfire beside a minion room.</p>}
     </section>
     <section className="v8-check" aria-label="Floor plan check">
       {problems.length ? <ul role="alert">{problems.map(p => <li key={`${p.code}-${p.message}`}>{p.message}</li>)}</ul>
-        : <p className="v8-ok">Floor plan approved: every slot is on the route and the fire code is met.</p>}
+        : <p className="v8-ok">Floor plan approved: every tile is on the route and the fire code is met.</p>}
     </section>
-    <section className="v8-reset">
-      <button type="button" className="v4-secondary danger" disabled={locked || isStandard(d)} onClick={() => {
-        if (!confirmReset) { setConfirmReset(true); return; }
-        setConfirmReset(false); setSelected(null); act(c => resetLayout(c, n), 'tap');
-      }}>{confirmReset ? 'Tap again to reset' : 'Reset to standard'}</button>
-      <small className="v4-muted">{isStandard(d) ? 'You are using the standard floor plan.' : 'Bought components are sold back; standard tiles go home with their levels.'}</small>
-    </section>
-    <ShareSection company={company} act={act} n={n} code={code} locked={locked} importText={importText} setImportText={setImportText} copied={copied} setCopied={setCopied} />
+    <ShareSection code={preview.code} locked={locked} importText={importText} setImportText={setImportText} copied={copied} setCopied={setCopied}
+      onApply={() => { try { const op = layoutOp(importText); push(op); setImportText(''); } catch (e) { setError((e as Error).message); } }} />
+    <div className="v9-footer" data-remodel-footer>
+      <span><b>{ops.length ? `${ops.length} change${ops.length === 1 ? '' : 's'}` : 'No changes yet'}</b><small>{ops.length ? costLine(preview) : 'Nothing is spent until you confirm.'}</small></span>
+      <button type="button" className="v4-secondary" disabled={!ops.length} onClick={() => { setOps(ops.slice(0, -1)); setSelected(null); setError(null); }}>Undo</button>
+      <button type="button" className="v4-primary" disabled={locked || !ops.length} onClick={() => { setSelected(null); setReview(true); }} data-remodel-review-btn>Review</button>
+    </div>
   </div>;
+}
+
+/** The permit meter for a (draft) dungeon. */
+function Allowance({ d }: { d: DungeonState }) {
+  const allowance = permitAllowance(d.n), spent = permitsSpent(d), left = permitsLeft(d);
+  return <section className="v8-allowance" aria-label="Customisation allowance">
+    <div className="v8-meter" role="meter" aria-valuemin={0} aria-valuemax={allowance} aria-valuenow={Math.min(spent, allowance)} aria-label="Permits used">
+      <i style={{ width: `${Math.min(100, (spent / Math.max(1, allowance)) * 100)}%` }} />
+    </div>
+    <p><b>{left} of {allowance} permits left</b><small>Permits are this dungeon’s design budget and come back in full when you remove what they bought. Past the allowance, components cost gold.</small></p>
+  </section>;
+}
+
+/** The review: what Confirm will do. */
+export function ReviewPanel({ company, n, preview }: { company: CompanyState; n: number; preview: RemodelPreview }) {
+  const before = dungeonOf(company, n);
+  const notice = breakRoomNotice(preview.toBreakRoom);
+  const names = (ids: readonly string[]) => ids.map(id => SYNERGIES[id as keyof typeof SYNERGIES]?.name ?? id).join(', ');
+  return <div className="v9-review">
+    <section className="v9-review-card" aria-label="Cost">
+      <h2 className="v8-h">Cost</h2>
+      <p data-remodel-cost><b>{preview.gold < 0 ? `${abbreviate(-preview.gold)} gold` : preview.gold > 0 ? `${abbreviate(preview.gold)} gold back` : 'No gold'}</b>
+        <small>Permits {preview.permitsBefore} → {preview.permitsAfter} of {preview.allowance} used</small></p>
+    </section>
+    <section className="v9-review-card" aria-label="Synergies">
+      <h2 className="v8-h">Synergies</h2>
+      <p><b>{preview.synergiesBefore.length} → {preview.synergiesAfter.length}</b><small>Supervisor income +{preview.incomePctBefore}% → +{preview.incomePctAfter}%</small></p>
+      {preview.gained.length > 0 && <p className="v9-gain">Gained: {names(preview.gained)}</p>}
+      {preview.lost.length > 0 && <p className="v9-loss">Lost: {names(preview.lost)}</p>}
+    </section>
+    <section className="v9-review-card" aria-label="Staff">
+      <h2 className="v8-h">Staff</h2>
+      <p>{preview.moved ? `${preview.moved} monster${preview.moved === 1 ? ' moves' : 's move'} with ${preview.moved === 1 ? 'its room and keeps its' : 'their rooms and keep their'} post.` : preview.toBreakRoom.length ? 'Everyone else keeps their post.' : 'Everyone keeps their post.'}{before.manager ? ' Supervised income is banked first.' : ''}</p>
+      {notice && <p className="v9-notice" role="alert" data-break-room>{notice}</p>}
+    </section>
+    <section className="v9-review-card" aria-label="Levels">
+      <h2 className="v8-h">Room and trap levels</h2>
+      <p>Levels move with their tile.{preview.stocked.length ? ` Into the stockroom: ${preview.stocked.map(l => `Lv ${l}`).join(', ')}. The next room or trap you place here comes out at that level.` : ''}{preview.restocked.length ? ` Out of the stockroom: ${preview.restocked.map(l => `Lv ${l}`).join(', ')}.` : ''} Fit-out permits come back in full.</p>
+    </section>
+    {!preview.ok && preview.reason && <p className="v8-error" role="alert" data-remodel-blocked>{preview.reason}</p>}
+  </div>;
+}
+
+/** The one-line cost of a draft, for the footer. */
+export function costLine(p: RemodelPreview): string {
+  const gold = p.gold < 0 ? `${abbreviate(-p.gold)} gold` : p.gold > 0 ? `${abbreviate(p.gold)} gold back` : 'no gold';
+  return `${gold} · permits ${p.permitsAfter} of ${p.allowance}${p.toBreakRoom.length ? ` · ${p.toBreakRoom.length} to the break room` : ''}`;
+}
+const summaryLines = (p: RemodelPreview): string[] => [
+  `${costLine(p).replace(/^./, ch => ch.toUpperCase())}.`,
+  `Synergies ${p.synergiesBefore.length} → ${p.synergiesAfter.length}; supervisor income +${p.incomePctAfter}%.`,
+];
+/** Synergy count after a designed plan's swaps on the draft (null if the engine refuses them). */
+function planSynergies(c: CompanyState, n: number, ops: readonly RemodelOp[]): number | null {
+  try { return synergiesOf(dungeonOf(ops.reduce((x, op) => applyOp(x, n, op), c), n)).length; } catch { return null; }
 }
 
 /** Synergy lines between adjacent tiles of each synergy (for the plan's SVG layer). */
@@ -97,6 +204,8 @@ export function synergyLinks(d: Parameters<typeof neighbours>[0], synergies: Syn
   return out;
 }
 const tileName = (t: Pick<BoardTile, 'kind' | 'trap'>) => (t.kind === 'trap' ? trapText(t.trap ?? 'spikes').name : tileText(t.kind).name);
+/** A tile's player-facing name: the room's human name, the trap type, or the tile kind (no slot numbers). */
+export const tileLabel = (d: DungeonState, slot: number) => { const t = d.tiles[slot]; return !t ? '' : t.kind === 'minion_room' ? roomName(d, slot) : tileName(t); };
 const componentName = (x: Component) => (x.kind === 'trap' ? trapText(x.trap!).name : tileText(x.kind).name);
 const priceText = (p: { permits: number; gold: number }) => [p.permits ? `${p.permits} permit${p.permits === 1 ? '' : 's'}` : '', p.gold ? `${abbreviate(p.gold)} gold` : ''].filter(Boolean).join(' + ') || 'free';
 
@@ -110,39 +219,37 @@ export function TrayItem({ company, d, component, slot, locked, onBuy }: { compa
   </button>;
 }
 
-export function SelectedPanel({ company, act, n, slot, tile, locked, onDone }: { company: CompanyState; act: Act; n: number; slot: number; tile: BoardTile; locked: boolean; onDone: () => void }) {
+export function SelectedPanel({ company, n, slot, tile, locked, onOp, onDone }: { company: CompanyState; n: number; slot: number; tile: BoardTile; locked: boolean; onOp: (op: RemodelOp) => void; onDone: () => void }) {
   const refund = refundOf(tile);
   const bought = !!tile.paid;
-  const left = permitsLeft(dungeonOf(company, n));
-  return <section className="v8-selected-panel" aria-label={`Slot ${slot}`}>
+  const d = dungeonOf(company, n);
+  const left = permitsLeft(d);
+  const staffed = tile.kind === 'minion_room' && (d.rooms[String(slot)] ?? []).length > 0;
+  return <section className="v8-selected-panel" aria-label={`Selected: ${tileLabel(d, slot)}`}>
     <div className="v8-selected-head">
       {tile.kind === 'trap' ? <TrapIcon trap={tile.trap ?? 'spikes'} /> : <BoardTileIcon id={tile.kind} />}
-      <span><b>{tileName(tile)}{tile.level > 1 ? ` · Lv ${tile.level}` : ''}</b><small>Slot {slot} · {tile.kind === 'corridor' ? 'empty: buy a component below' : bought ? `bought for ${priceText(tile.paid!)}` : 'standard equipment'}</small></span>
+      <span><b>{tileLabel(d, slot)}{tile.level > 1 ? ` · Lv ${tile.level}` : ''}</b><small>{tile.kind === 'corridor' ? 'empty: buy a component below' : bought ? `bought for ${priceText(tile.paid!)}` : 'standard equipment'}</small></span>
     </div>
     <p className="v4-muted">{tile.kind === 'trap' ? trapText(tile.trap ?? 'spikes').description : tileText(tile.kind).description}</p>
     <div className="v8-actions">
-      {tile.kind !== 'corridor' && <button type="button" className="v4-secondary danger" disabled={locked} onClick={() => { onDone(); act(c => removeTile(c, n, slot), 'tap'); }}>
+      {tile.kind !== 'corridor' && <button type="button" className="v4-secondary danger" disabled={locked} onClick={() => onOp({ op: 'remove', slot })}>
         Remove{refund.permits || refund.gold ? ` · back ${priceText(refund)}` : ''}</button>}
       {(tile.kind === 'minion_room' || tile.kind === 'trap') && <button type="button" className="v4-buy" disabled={locked || !fitOutAllowed(tile) || left < FRANCHISE.fitPermits}
-        onClick={() => act(c => fitOut(c, n, slot), 'level')}>Fit out Lv {tile.level + 1} · {FRANCHISE.fitPermits} permit</button>}
+        onClick={() => onOp({ op: 'fit', slot })}>Fit out Lv {tile.level + 1} · {FRANCHISE.fitPermits} permit</button>}
       <button type="button" className="v4-secondary" onClick={onDone}>Cancel</button>
     </div>
-    {tile.kind !== 'corridor' && <small className="v4-muted">{bought ? `Removing returns every permit and ${FRANCHISE.goldRefundPct}% of the gold paid.` : 'Standard equipment is returned to the supplier for nothing; Reset to standard brings it back.'}{tile.level > 1 ? ' Its levels are lost.' : ''}
-      {(tile.fit ?? 0) > 0 ? ` Fitted out ${tile.fit}/${FRANCHISE.fitCap} levels with permits.` : ''}</small>}
+    {tile.kind !== 'corridor' && <small className="v4-muted">{bought ? `Removing returns every permit and ${FRANCHISE.goldRefundPct}% of the gold paid.` : 'Standard equipment is returned to the supplier for nothing; Reset to standard brings it back.'}{tile.level > 1 ? ' Its levels wait in the stockroom for the next room or trap you place here.' : ''}
+      {(tile.fit ?? 0) > 0 ? ` Fitted out ${tile.fit}/${FRANCHISE.fitCap} levels with permits.` : ''}{staffed ? ' Its staff would go to the break room.' : ''}</small>}
   </section>;
 }
 
-function ShareSection({ company, act, n, code, locked, importText, setImportText, copied, setCopied }: {
-  company: CompanyState; act: Act; n: number; code: string; locked: boolean; importText: string; setImportText: (s: string) => void; copied: boolean; setCopied: (b: boolean) => void;
+function ShareSection({ code, locked, importText, setImportText, copied, setCopied, onApply }: {
+  code: string; locked: boolean; importText: string; setImportText: (s: string) => void; copied: boolean; setCopied: (b: boolean) => void; onApply: () => void;
 }) {
-  const preview = useMemo((): { plan: LayoutPlan } | { error: string } | null => {
-    if (!importText.trim()) return null;
-    try { return { plan: planLayout(company, n, importLayout(importText)) }; } catch (e) { return { error: (e as Error).message }; }
-  }, [company, n, importText]);
   return <section className="v8-share" aria-label="Share layout">
     <h2 className="v8-h">Layout code</h2>
-    <label className="v8-field"><span>Your floor plan</span>
-      <input type="text" readOnly value={code} onFocus={e => e.currentTarget.select()} aria-label="Your layout code" />
+    <label className="v8-field"><span>This floor plan</span>
+      <input type="text" readOnly value={code} onFocus={e => e.currentTarget.select()} aria-label="Your layout code" data-layout-code />
     </label>
     <button type="button" className="v4-secondary" onClick={() => {
       void navigator.clipboard?.writeText(code).then(() => setCopied(true), () => setCopied(false));
@@ -150,12 +257,7 @@ function ShareSection({ company, act, n, code, locked, importText, setImportText
     <label className="v8-field"><span>Apply a layout code</span>
       <input type="text" value={importText} placeholder="DA8-..." onChange={e => setImportText(e.currentTarget.value)} aria-label="Layout code to apply" spellCheck={false} autoCapitalize="off" autoCorrect="off" />
     </label>
-    {preview && 'error' in preview && <p className="v8-error" role="alert">{preview.error}</p>}
-    {preview && 'plan' in preview && <p className="v4-muted" data-layout-plan>
-      {preview.plan.buy.length ? `Buys ${preview.plan.buy.length} component${preview.plan.buy.length === 1 ? '' : 's'} (${priceText({ permits: preview.plan.permits, gold: preview.plan.gold })}).` : 'Uses only tiles you already have.'}
-      {preview.plan.remove.length ? ` Removes ${preview.plan.remove.length} tile${preview.plan.remove.length === 1 ? '' : 's'}${preview.plan.refundGold ? ` (back ${abbreviate(preview.plan.refundGold)} gold)` : ''}.` : ''}
-    </p>}
-    <button type="button" className="v4-primary" disabled={locked || !preview || 'error' in preview} onClick={() => { act(c => applyLayout(c, n, importText), 'level'); setImportText(''); }}>Apply layout</button>
-    <small className="v4-muted">Codes carry the floor plan only: tiles keep your levels and staff where they match.</small>
+    <button type="button" className="v4-secondary" disabled={locked || !importText.trim()} onClick={onApply}>Apply layout</button>
+    <small className="v4-muted">Codes carry the floor plan only: your tiles keep their levels and staff where they match. You review the cost before anything changes.</small>
   </section>;
 }

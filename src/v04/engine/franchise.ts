@@ -80,7 +80,38 @@ export interface FranchiseRecord {
   v: 1;
   /** The starting ("standard") floor plan as slot codes (see `tileCode`): what Reset restores. */
   standard: string;
+  /**
+   * v0.9 Remodel (R-2): the stockroom. Levels of rooms and traps taken off the plan (gold and build-site levels; fit-out
+   * levels refund their permits instead), highest first. The next room or trap placed here comes out at that level, so
+   * a remodel never destroys a level. Absent = empty.
+   */
+  stock?: Partial<Record<StockKind, number[]>>;
 }
+export type StockKind = 'minion_room' | 'trap';
+const STOCK_KINDS: readonly StockKind[] = ['minion_room', 'trap'];
+/** The stockroom keeps at most this many levels per kind (far above any plan's rooms or traps). */
+const STOCK_MAX = 64;
+/** The level a tile leaves in the stockroom when taken off the plan (1 = nothing worth keeping). */
+export const stockLevelOf = (t: BoardTile): number => (t.kind === 'minion_room' || t.kind === 'trap' ? Math.max(1, t.level - (t.fit ?? 0)) : 1);
+/** Put a removed tile's level in the stockroom. */
+function stockIn(rec: FranchiseRecord, tile: BoardTile): FranchiseRecord {
+  const level = stockLevelOf(tile);
+  if (level <= 1 || (tile.kind !== 'minion_room' && tile.kind !== 'trap')) return rec;
+  const list = [...(rec.stock?.[tile.kind] ?? []), level].sort((a, b) => b - a).slice(0, STOCK_MAX);
+  return { ...rec, stock: { ...rec.stock, [tile.kind]: list } };
+}
+/** Take the best stocked level for a new room or trap (1 if none). */
+function stockOut(rec: FranchiseRecord, kind: TileId): { rec: FranchiseRecord; level: number } {
+  if (kind !== 'minion_room' && kind !== 'trap') return { rec, level: 1 };
+  const list = rec.stock?.[kind] ?? [];
+  if (!list.length) return { rec, level: 1 };
+  const [level, ...rest] = list;
+  const stock = { ...rec.stock, [kind]: rest };
+  if (!rest.length) delete stock[kind];
+  return { rec: Object.keys(stock).length ? { ...rec, stock } : (({ stock: _s, ...r }) => r)(rec), level: level! };
+}
+/** Levels waiting in the stockroom, by kind. */
+export const stockOf = (d: DungeonState): Record<StockKind, number[]> => ({ minion_room: [...(d.franchise?.stock?.minion_room ?? [])], trap: [...(d.franchise?.stock?.trap ?? [])] });
 export const isFranchiseTile = (kind: TileId): kind is FranchiseTileId => (FRANCHISE_TILE_IDS as readonly string[]).includes(kind);
 const isDivisionKind = (kind: TileId) => (DIVISION_TILE_IDS as readonly string[]).includes(kind);
 const ALL_KINDS: readonly TileId[] = [...TILE_IDS, ...DIVISION_TILE_IDS, ...FRANCHISE_TILE_IDS];
@@ -323,8 +354,21 @@ export const ensureFranchise = (d: DungeonState): DungeonState => (d.franchise ?
 /** Rebuild the minion-room stations after tiles moved: `src[j]` is the old slot of the tile now at slot j (−1 = new). */
 function moveRooms(d: DungeonState, tiles: BoardTile[], src: number[]): Record<string, string[]> {
   const rooms: Record<string, string[]> = {};
-  tiles.forEach((t, j) => { if (t.kind === 'minion_room') rooms[String(j)] = src[j]! >= 0 ? [...(d.rooms[String(src[j])] ?? [])] : []; });
+  tiles.forEach((t, j) => { if (t.kind === 'minion_room') rooms[String(j)] = src[j]! >= 0 && d.tiles[src[j]!]?.kind === 'minion_room' ? [...(d.rooms[String(src[j])] ?? [])] : []; });
   return rooms;
+}
+/**
+ * v0.9 Remodel: the dungeon after its tiles moved. Staff and Temp Agency temps follow their room (temps are keyed by
+ * post, `room:<slot>`); a removed room's staff go to the break room (posted nowhere), its temps go home. Boss posts
+ * never move.
+ */
+function relocate(d: DungeonState, tiles: BoardTile[], src: number[]): DungeonState {
+  const rooms = moveRooms(d, tiles, src);
+  if (!d.temps) return { ...d, tiles, rooms };
+  const temps: Record<string, number> = {};
+  for (const [key, count] of Object.entries(d.temps)) if (!key.startsWith('room:')) temps[key] = count;
+  tiles.forEach((t, j) => { const from = src[j]!; const count = from >= 0 && t.kind === 'minion_room' ? d.temps![`room:${from}`] : undefined; if (count) temps[`room:${j}`] = count; });
+  return { ...d, tiles, rooms, temps };
 }
 const problemKey = (p: LayoutProblem) => `${p.code}:${p.message}`;
 /** Apply an edit to dungeon n: raid lock, record the start plan, refuse new problems, adjust gold. */
@@ -351,7 +395,7 @@ export function swapTiles(c: CompanyState, n: number, a: number, b: number): Com
     if (a === b) return { d };
     const src = d.tiles.map((_, i) => (i === a ? b : i === b ? a : i));
     const tiles = src.map(i => d.tiles[i]!);
-    return { d: { ...d, tiles, rooms: moveRooms(d, tiles, src) } };
+    return { d: relocate(d, tiles, src) };
   });
 }
 /** Move the tile at `from` onto the empty corridor `to` (the corridor takes its old slot). */
@@ -368,22 +412,24 @@ export function buyComponent(c: CompanyState, n: number, id: ComponentId, slot: 
     if (slotOf(d, slot).kind !== 'corridor') fail('Components go on an empty corridor. Remove or move the tile there first.');
     const price = componentPrice(d, id);
     if (price.gold > c.gold) fail(`Not enough gold (${price.gold} needed; your permits are spent).`);
-    const tile: BoardTile = { kind: component.kind, level: 1, ...(component.trap ? { trap: component.trap } : {}), paid: price };
+    const out = stockOut(d.franchise!, component.kind); // v0.9 Remodel: a stocked level comes back first
+    const tile: BoardTile = { kind: component.kind, level: out.level, ...(component.trap ? { trap: component.trap } : {}), paid: price };
     const tiles = d.tiles.map((t, i) => (i === slot ? tile : t));
-    return { d: { ...d, tiles, rooms: moveRooms(d, tiles, tiles.map((_, i) => (i === slot ? -1 : i))) }, gold: -price.gold };
+    return { d: { ...relocate(d, tiles, tiles.map((_, i) => (i === slot ? -1 : i))), franchise: out.rec }, gold: -price.gold };
   });
 }
 /**
  * Clear a slot to an empty corridor. A bought component returns all its permits (and fit-out permits) and half the gold
  * paid; a standard tile goes back to the supplier for nothing (Reset to standard brings it back). Staff in a removed
- * minion room are taken off shift. Levels on the tile are lost.
+ * minion room go to the break room (posted nowhere, never fired). v0.9 Remodel: its gold and build-site levels go to the
+ * stockroom (fit-out levels refund their permits), so the next room or trap placed here gets them back.
  */
 export function removeTile(c: CompanyState, n: number, slot: number): CompanyState {
   return edit(c, n, d => {
     const tile = slotOf(d, slot);
     if (tile.kind === 'corridor') fail('That slot is already an empty corridor.');
     const tiles = d.tiles.map((t, i) => (i === slot ? { kind: 'corridor' as const, level: 1 } : t));
-    return { d: { ...d, tiles, rooms: moveRooms(d, tiles, tiles.map((_, i) => i)) }, gold: refundOf(tile).gold };
+    return { d: { ...relocate(d, tiles, tiles.map((_, i) => (i === slot ? -1 : i))), franchise: stockIn(d.franchise!, tile) }, gold: refundOf(tile).gold };
   });
 }
 /** Raise a room or trap one level with permits (at most `fitCap` levels per tile this way; gold upgrades are separate). */
@@ -430,9 +476,11 @@ export function resetLayout(c: CompanyState, n: number): CompanyState {
   const template = decodeSlots(d.franchise!.standard);
   if (template.length !== d.tiles.length) fail('This dungeon’s starting floor plan no longer fits it.');
   const refund = d.tiles.reduce((g, t) => g + refundOf(t).gold, 0);
+  // v0.9 Remodel: sold components leave their levels in the stockroom; standard tiles coming back take them out.
+  let rec = d.tiles.filter(t => t.paid).reduce(stockIn, d.franchise!);
   const pool = d.tiles.map((tile, from) => ({ tile, from })).filter(p => p.from > 0 && !p.tile.paid && p.tile.kind !== 'corridor');
   const laid = arrange(pool, template);
-  for (const j of laid.missing) laid.tiles[j] = { kind: template[j]!.kind, level: 1, ...(template[j]!.trap ? { trap: template[j]!.trap } : {}) };
+  for (const j of laid.missing) { const out = stockOut(rec, template[j]!.kind); rec = out.rec; laid.tiles[j] = { kind: template[j]!.kind, level: out.level, ...(template[j]!.trap ? { trap: template[j]!.trap } : {}) }; }
   const free = template.map((t, j) => (j > 0 && !laid.tiles[j] ? j : -1)).filter(j => j >= 0);
   for (const extra of laid.leftover) {
     const at = free.includes(extra.from) ? extra.from : free[0];
@@ -441,7 +489,8 @@ export function resetLayout(c: CompanyState, n: number): CompanyState {
   }
   const tiles = laid.tiles.map((t, j) => (j === 0 ? d.tiles[0]! : t ?? { kind: 'corridor' as const, level: 1 }));
   laid.src[0] = 0;
-  return { ...c, gold: c.gold + refund, dungeons: c.dungeons.map(x => (x.n === n ? { ...d, tiles, rooms: moveRooms(d, tiles, laid.src) } : x)) };
+  for (const p of d.tiles.map((tile, from) => ({ tile, from })).filter(p => p.from > 0 && !p.tile.paid && p.tile.kind !== 'corridor' && !laid.src.includes(p.from))) rec = stockIn(rec, p.tile);
+  return { ...c, gold: c.gold + refund, dungeons: c.dungeons.map(x => (x.n === n ? { ...relocate(d, tiles, laid.src), franchise: rec } : x)) };
 }
 
 // ---------- sharing: layout codes ----------
@@ -477,7 +526,7 @@ export function importLayout(code: string): Blueprint {
   return { v: raw.v!, size: raw.size!, chords: raw.chords!, slots: raw.slots!, ...(Number.isInteger(raw.n) ? { n: raw.n } : {}) };
 }
 /** What applying a layout to dungeon n would do: components to buy, slots whose tiles leave, the price and refunds. */
-export interface LayoutPlan { buy: ComponentId[]; remove: number[]; permits: number; gold: number; refundGold: number; tiles: BoardTile[]; src: number[] }
+export interface LayoutPlan { buy: ComponentId[]; remove: number[]; permits: number; gold: number; refundGold: number; tiles: BoardTile[]; src: number[]; record: FranchiseRecord }
 export function planLayout(c: CompanyState, n: number, bp: Blueprint): LayoutPlan {
   const d = ensureFranchise(activeDungeon(c, n));
   if (bp.size !== d.tiles.length || bp.chords !== (d.chords ?? 0)) fail(`That layout is for a ${bp.size}-slot floor plan; this dungeon has ${d.tiles.length}.`);
@@ -489,25 +538,28 @@ export function planLayout(c: CompanyState, n: number, bp: Blueprint): LayoutPla
   let permits = Math.max(0, permitAllowance(d.n) - kept.reduce((s, t) => s + (t.paid?.permits ?? 0) + (t.fit ?? 0) * FRANCHISE.fitPermits, 0));
   let gold = 0, used = 0;
   const buy: ComponentId[] = [];
+  // v0.9 Remodel: tiles the code leaves out stock their levels; bought rooms and traps take stocked levels first.
+  let rec = laid.leftover.reduce((r, p) => stockIn(r, p.tile), d.franchise!);
   for (const j of laid.missing) {
     const want = template[j]!;
     const component = componentFor(want.kind, want.trap) ?? fail(`This layout needs a ${kindName(want.kind)}, which can’t be bought for this dungeon.`);
     const price = componentPrice(d, component!.id, permits);
     permits -= price.permits; used += price.permits; gold += price.gold;
     buy.push(component!.id);
-    laid.tiles[j] = { kind: component!.kind, level: 1, ...(component!.trap ? { trap: component!.trap } : {}), paid: price };
+    const out = stockOut(rec, component!.kind); rec = out.rec;
+    laid.tiles[j] = { kind: component!.kind, level: out.level, ...(component!.trap ? { trap: component!.trap } : {}), paid: price };
   }
   const refundGold = laid.leftover.reduce((g, p) => g + refundOf(p.tile).gold, 0);
   laid.src[0] = 0;
   const tiles = laid.tiles.map((t, j) => (j === 0 ? d.tiles[0]! : t ?? { kind: 'corridor' as const, level: 1 }));
-  return { buy, remove: laid.leftover.map(p => p.from).sort((a, b) => a - b), permits: used, gold, refundGold, tiles, src: laid.src };
+  return { buy, remove: laid.leftover.map(p => p.from).sort((a, b) => a - b), permits: used, gold, refundGold, tiles, src: laid.src, record: rec };
 }
 /** Rebuild dungeon n's floor plan from a layout code: keep your matching tiles (with levels), buy what is missing, sell the rest. */
 export function applyLayout(c: CompanyState, n: number, code: string | Blueprint): CompanyState {
   const bp = typeof code === 'string' ? importLayout(code) : code;
   const plan = planLayout(c, n, bp);
   if (plan.gold > c.gold + plan.refundGold) fail(`Not enough gold (${plan.gold} needed).`);
-  return edit(c, n, d => ({ d: { ...d, tiles: plan.tiles, rooms: moveRooms(d, plan.tiles, plan.src) }, gold: plan.refundGold - plan.gold }));
+  return edit(c, n, d => ({ d: { ...relocate(d, plan.tiles, plan.src), franchise: plan.record }, gold: plan.refundGold - plan.gold }));
 }
 
 // ---------- save repair ----------
@@ -532,5 +584,12 @@ export function repairFranchise(d: DungeonState): DungeonState {
   const { franchise, ...rest } = d;
   const okRecord = franchise && typeof franchise === 'object' && franchise.v === 1 && typeof franchise.standard === 'string'
     && franchise.standard.length === tiles.length && franchise.standard[0] === 'S' && [...franchise.standard].every(ch => codeTile(ch));
-  return { ...rest, tiles, ...(okRecord ? { franchise: { v: 1, standard: franchise!.standard } } : {}) };
+  // v0.9 Remodel: stockroom levels are whole numbers of at least 2, highest first; anything else is dropped.
+  const rawStock = okRecord && franchise!.stock && typeof franchise!.stock === 'object' ? franchise!.stock as Record<string, unknown> : {};
+  const stock: Partial<Record<StockKind, number[]>> = {};
+  for (const kind of STOCK_KINDS) {
+    const list = Array.isArray(rawStock[kind]) ? (rawStock[kind] as unknown[]).filter((v): v is number => wholeNumber(v) && (v as number) >= 2).sort((a, b) => b - a).slice(0, STOCK_MAX) : [];
+    if (list.length) stock[kind] = list;
+  }
+  return { ...rest, tiles, ...(okRecord ? { franchise: { v: 1, standard: franchise!.standard, ...(Object.keys(stock).length ? { stock } : {}) } } : {}) };
 }

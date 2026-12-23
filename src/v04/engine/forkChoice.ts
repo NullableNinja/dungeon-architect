@@ -20,6 +20,9 @@ function landingScore(d: DungeonState, r: RaidState, tile: number): number {
   if (t.kind === 'trap') return 4;
   if (t.kind === 'minion_room') { const alive = (d.rooms[String(tile)] ?? []).filter(uid => (r.monsterHp[uid] ?? 1) > 0).length; return alive ? 4 + alive : 0; }
   if (helps(r, tile, t.kind)) return -4;
+  // v0.9 Remodel: the Furnace scorches the party; the Records Room strips blessings (worth it only if they carry some).
+  if (t.kind === 'furnace') return 3;
+  if (t.kind === 'records') return Object.values(r.buffs).some(v => v > 0) ? 2 : 0;
   return 0;
 }
 /** Every option of the fork the raid is paused at, scored (higher is better for the dungeon). */

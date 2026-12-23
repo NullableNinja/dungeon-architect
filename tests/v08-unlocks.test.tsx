@@ -58,7 +58,7 @@ describe('the schedule', () => {
     expect(at('treasury')).toEqual({ kind: 'cleared', dungeon: 1 });
     expect(at('forge')).toMatchObject({ kind: 'cleared', dungeon: 2 });
     for (const id of ['temp_agency', 'strategy_board'] as const) expect(at(id)).toEqual({ kind: 'cleared', dungeon: 3 });
-    for (const id of ['room_levels', 'directors'] as const) expect(at(id)).toEqual({ kind: 'cleared', dungeon: 4 });
+    for (const id of ['room_levels', 'remodel', 'directors'] as const) expect(at(id)).toEqual({ kind: 'cleared', dungeon: 4 });
     expect(at('merging')).toEqual({ kind: 'duplicates', count: 3 });
     expect(at('buyout')).toEqual({ kind: 'cleared', dungeon: 5 });
     for (const id of ['divisions', 'careers', 'item_audits', 'case_files'] as const) expect(at(id)).toEqual({ kind: 'buyouts', buyouts: 1 });
@@ -149,7 +149,7 @@ describe('the merge nudge', () => {
 describe('announcements', () => {
   it('newlyUnlocked lists what a step opened, in schedule order', () => {
     expect(newlyUnlocked(fresh(), cleared(fresh(), 1))).toEqual(['traps', 'treasury']);
-    expect(newlyUnlocked(cleared(fresh(), 3), cleared(fresh(), 4))).toEqual(['room_levels', 'directors']);
+    expect(newlyUnlocked(cleared(fresh(), 3), cleared(fresh(), 4))).toEqual(['room_levels', 'remodel', 'directors']); // v0.9 WP-12
     expect(newlyUnlocked(fresh(), fresh())).toEqual([]);
   });
   it('a fresh company is baselined with nothing to announce; a D1 clear queues one memo; each shows once', () => {
@@ -166,7 +166,7 @@ describe('announcements', () => {
     expect(pendingAnnouncements(c)).toEqual([]);
     expect(announceUnlocks(c, ['traps'])).toBe(c); // idempotent
     c = cleared(c, 4);
-    expect(pendingAnnouncements(c)).toEqual(['forge', 'temp_agency', 'strategy_board', 'contracts', 'room_levels', 'directors']);
+    expect(pendingAnnouncements(c)).toEqual(['forge', 'temp_agency', 'strategy_board', 'contracts', 'room_levels', 'remodel', 'directors']); // v0.9 WP-12
   });
   it('an existing save at dungeon 4 is not buried: what it has opens silently on first look', () => {
     const veteran = baselineUnlocks(cleared(fresh(), 4));
