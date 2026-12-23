@@ -1718,3 +1718,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy chose the top-scoring option from doc 37: the Scrapbook frame (28/35) as the company's own scrapbook, blueprint raid board, office props as content, plus the infernal layer (singed paper, ember accents, horned wax seals, demons in the visible slots) on the basalt-and-lava desk. Queue gains a HOLD item for the v0.9 theme art.
 - Evidence: Docs only; ledger guard. [Work log](worklogs/claude/20261223-claude-theme-decision-001.md).
 - Next: v0.9: token sheet and re-skin after v0.8 ships.
+
+<!-- change: 20261223-claude-chatgpt-queue-007 -->
+### 20261223-claude-chatgpt-queue-007 — docs: queue — v0.9 theme art (item 9) GO
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- Tommy delegated v0.9 decisions; the theme art request (singed paper, horned wax seals, Infernal Board stationery, basalt desk texture; doc 37) is open so ChatGPT can deliver in parallel with the v0.9 re-skin.
+- Evidence: Docs only. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-007.md).
+- Next: ChatGPT delivers item 9; Claude processes and wires it.
