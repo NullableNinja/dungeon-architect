@@ -1,0 +1,699 @@
+/*
+ * Dungeon Architect v0.8 — "Paper Material" (art direction 2026-12-22 §2, §4; WP-13 phone layouts).
+ * Google Material's system (tokens, elevation, one light, physical motion) applied to Paper Mario's objects, in the
+ * locked Corporate Hell palette. Loaded LAST (src/main.tsx), so it restyles v04/v05/v06/v07/gear/help in place.
+ *
+ * Five laws: everything is card (face + visible core edge); one lamp at the upper left (every shadow falls down and to
+ * the RIGHT); nothing glows (lift, card colour, foil, stamps instead); print, don't paint (no glossy gradients on
+ * controls); characters are standees, the UI is paperwork, the board is a diorama.
+ *
+ * The clip-path trap (§4.2): a die-cut corner clips the element's own outer shadow. Cut surfaces therefore draw their
+ * FACE on ::before (clipped) and their CORE EDGE on ::after (clipped, offset 1-2px right and 2-5px down, no blur); the
+ * element itself is unclipped and carries at most one soft box-shadow. No filters on lists; one grain texture, used
+ * on large surfaces only.
+ */
+:root {
+  /* core edges (the cut side of each card material) */
+  --pm-edge-black: #4a2a30; --pm-edge-black-base: #3a1d25; --pm-edge-crimson: #5e0718; --pm-edge-hot: #a0124f;
+  --pm-edge-gold: #8a5a1c; --pm-edge-cream: #cdb79c; --pm-edge-manila: #9c7a45; --pm-edge-mint: #1f8f66; --pm-edge-arcane: #5b3fc0;
+  --pm-manila: #d9b77e; --pm-cream: #f1e3d3; --pm-ink-on-paper: #2a0d14; --pm-ink-dim-on-paper: #6b4a52; --paper-edge: #fffaf0;
+  /* elevation: hard core edge first, then contact and ambient (box-shadow on UNCLIPPED elements only) */
+  --pm-z1: 1px 2px 0 var(--pm-e, var(--pm-edge-black)), 2px 3px 2px rgb(0 0 0 / .35);
+  --pm-z2: 1px 3px 0 var(--pm-e, var(--pm-edge-black)), 2px 4px 3px rgb(0 0 0 / .40), 4px 10px 14px rgb(0 0 0 / .25);
+  --pm-z3: 2px 4px 0 var(--pm-e, var(--pm-edge-black)), 3px 6px 4px rgb(0 0 0 / .45), 8px 16px 24px rgb(0 0 0 / .35);
+  --pm-z4: 2px 5px 0 var(--pm-e, var(--pm-edge-black)), 4px 8px 6px rgb(0 0 0 / .45), 12px 24px 40px rgb(0 0 0 / .50);
+  --pm-z5: 3px 6px 0 var(--pm-e, var(--pm-edge-black)), 6px 12px 8px rgb(0 0 0 / .40), 16px 32px 52px rgb(0 0 0 / .50);
+  /* the soft half only, for elements whose hard edge is drawn by ::after */
+  --pm-soft1: 2px 3px 3px -1px rgb(0 0 0 / .35);
+  --pm-soft2: 2px 5px 5px -1px rgb(0 0 0 / .40), 5px 10px 14px -4px rgb(0 0 0 / .30);
+  --pm-soft3: 3px 7px 6px -1px rgb(0 0 0 / .45), 8px 16px 24px -6px rgb(0 0 0 / .40);
+  --pm-bevel: inset 1px 1px 0 rgb(255 255 255 / .09);
+  --pm-drawer: inset 0 1px 0 rgb(255 255 255 / .12), 0 -10px 28px rgb(0 0 0 / .55);
+  /* motion */
+  --pm-t-fast: 120ms; --pm-t-base: 200ms; --pm-t-slow: 320ms; --pm-t-ceremony: 600ms;
+  --pm-ease-out: cubic-bezier(.2, .8, .2, 1); --pm-ease-in: cubic-bezier(.4, 0, 1, 1);
+  --pm-spring: cubic-bezier(.34, 1.56, .64, 1); --pm-flutter: cubic-bezier(.15, .7, .3, 1);
+  /* shapes */
+  --pm-para: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  --pm-tab: polygon(12% 0, 88% 0, 100% 100%, 0 100%);
+  --pm-horn: polygon(8% 0, 14% 18%, 86% 18%, 92% 0, 100% 28%, 100% 100%, 0 100%, 0 28%);
+  --pm-horn-lg: polygon(10% 0, 18% 24%, 82% 24%, 90% 0, 100% 32%, 100% 100%, 0 100%, 0 32%);
+  /* ONE grain texture: a rasterised SVG noise tile (never a live filter). Neutral grey at low alpha, so it reads as
+     fibre on black card AND on cream bond. */
+  --pm-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.6 0 0 0 -.3 1.6 0 0 0 -.3 1.6 0 0 0 -.3 0 0 0 0 .085'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* =====================================================================================================================
+   0. Utilities (for new markup): surfaces, materials, edges, states, motion. Existing components adopt the same
+      recipes in place below; no markup rewrite is needed for them.
+   ================================================================================================================== */
+.pm-card, .pm-chit, .pm-doc, .pm-manila { position: relative; isolation: isolate; }
+.pm-card { --pm-face: var(--ink-2); box-shadow: var(--pm-soft2); }
+.pm-card::before, .pm-manila::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; clip-path: var(--pm-clip, var(--cut-sm)); background: var(--pm-face); box-shadow: var(--pm-bevel); }
+.pm-card::after, .pm-manila::after { content: ''; position: absolute; inset: 0; z-index: -2; pointer-events: none; clip-path: var(--pm-clip, var(--cut-sm)); background: var(--pm-e, var(--pm-edge-black)); transform: translate(1px, 3px); }
+.pm-manila { --pm-face: var(--pm-manila); --pm-e: var(--pm-edge-manila); color: #2a1608; box-shadow: var(--pm-soft2); }
+.pm-chit { border-radius: 50%; background: radial-gradient(circle at 38% 32%, #2d1720, var(--ink-1) 70%); box-shadow: var(--pm-z1); }
+.pm-doc { background: var(--pm-grain), var(--pm-cream); color: var(--pm-ink-on-paper); --pm-e: var(--pm-edge-cream); box-shadow: var(--pm-z4); }
+.pm-foil { background: linear-gradient(120deg, transparent 35%, #fff4c866 48%, transparent 60%), var(--gold6); color: #3a2208; text-shadow: 0 1px 0 #fff1c2; }
+.pm-holo { background: linear-gradient(120deg, #2fd6cf, #e7b84c 35%, #ff3d8b 65%, #2fd6cf) 0 0 / 300% 100%; animation: pm-holo 6s linear infinite; }
+.pm-stamp { display: inline-block; transform: rotate(-8deg); opacity: .9; animation: pm-stamp 260ms var(--pm-ease-out) both; }
+.pm-tab { clip-path: var(--pm-tab); }
+.pm-torn-bottom { clip-path: polygon(0 0, 100% 0, 100% 88%, 93% 93%, 86% 87%, 78% 95%, 70% 89%, 61% 96%, 53% 88%, 45% 94%, 37% 87%, 28% 95%, 20% 89%, 12% 96%, 5% 90%, 0 95%); }
+.pm-lift { translate: 0 -3px; box-shadow: var(--pm-z3); transition: translate 160ms var(--pm-ease-out), box-shadow 160ms var(--pm-ease-out); }
+.pm-press:active { translate: 1px 2px; }
+.pm-popup { transform-origin: 50% 100%; animation: pm-popup var(--pm-t-slow) var(--pm-spring) both; }
+.pm-flip { animation: pm-flip 360ms ease-in-out both; }
+[data-z='1'] { box-shadow: var(--pm-z1); z-index: 10; } [data-z='2'] { box-shadow: var(--pm-z2); z-index: 20; }
+[data-z='3'] { box-shadow: var(--pm-z3); z-index: 30; } [data-z='4'] { box-shadow: var(--pm-z4); z-index: 50; } [data-z='5'] { box-shadow: var(--pm-z5); z-index: 70; }
+
+@keyframes pm-holo { to { background-position: 300% 0; } }
+@keyframes pm-stamp { from { transform: rotate(-8deg) scale(1.6); opacity: 0; } 70% { transform: rotate(-8deg) scale(.94); opacity: .9; } to { transform: rotate(-8deg) scale(1); opacity: .9; } }
+@keyframes pm-popup { from { transform: perspective(700px) rotateX(-90deg); } to { transform: perspective(700px) rotateX(0); } }
+@keyframes pm-flip { 0% { transform: perspective(400px) rotateY(0); } 50% { transform: perspective(400px) rotateY(90deg) translateY(-4px); } 100% { transform: perspective(400px) rotateY(0); } }
+@keyframes pm-fold-in { from { transform: perspective(900px) translateY(24px) rotateX(10deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pm-breathe { 50% { translate: 0 -2px; } }
+@keyframes pm-note-in { from { transform: translateX(16px) rotate(2deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* =====================================================================================================================
+   1. Type: print, don't paint. Two-colour misregistration only on display sizes; small titles are printed cream with
+      a hot-pink foil rule (fixes the doubled, glitchy shadow on "COMPANY TRAINING", "EXECUTIVE SEARCH" — critic §WP-13).
+   ================================================================================================================== */
+h1, h2, .v6-title { text-shadow: 2px 2px 0 var(--crimson); }
+h3, h4 { text-shadow: none; }
+.v6-label { text-shadow: 0 1px 0 rgb(0 0 0 / .5); }
+.v4-section-title { flex-wrap: wrap; row-gap: 2px; line-height: 1.1; margin-top: 10px; padding-bottom: 6px; text-shadow: none; color: var(--text);
+  background: linear-gradient(var(--hot), var(--hot)) 2px 100% / 34px 2px no-repeat; }
+.v4-section-title small { line-height: 1.2; }
+.g6-h { text-shadow: none; padding-bottom: 5px; background: linear-gradient(var(--hot), var(--hot)) 0 100% / 30px 2px no-repeat; }
+.v5-sheet h3, .v5-dungeon-card h3, .g6-chest-copy h4, .v7-floor { text-shadow: 2px 2px 0 var(--crimson); }
+.v4-card strong, .v7-lane h3, .v7-dir-head h3, .v7-page-head h3, .g6-locked h3, .g6-item-name, .v61-name, .v6h-index-title { text-shadow: none; }
+.g6-item-name, .v61-name, .v6-drawer-head h2 { text-shadow: 2px 2px 0 var(--crimson); }
+/* foil-stamped numbers */
+.v4-wallet span, .v6-raid-wallet, .g6-cost, .v6-portfolio-income { text-shadow: 0 1px 0 rgb(0 0 0 / .5); }
+
+/* =====================================================================================================================
+   2. z0 — the desk. Black cardstock with fibre grain and one lamp pool from the upper left.
+   ================================================================================================================== */
+body { background: #070304; }
+.v4-app { background: radial-gradient(120% 70% at 18% 0%, #3a0d1a 0%, #1a080d 45%, var(--ink-0) 78%), var(--ink-0); isolation: isolate; }
+.v4-app::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--pm-grain); }
+
+/* =====================================================================================================================
+   3. Header strip (z2) and folder-tab bar.
+   ================================================================================================================== */
+.v4-header { position: relative; z-index: 25; background: var(--pm-grain), linear-gradient(#1c0a10, #140709); border-bottom: 2px solid var(--gold6);
+  box-shadow: 0 1px 0 var(--pm-edge-gold), 1px 4px 0 var(--pm-edge-black-base), 3px 8px 10px rgb(0 0 0 / .5); }
+.v6-raid-mode .v4-header { box-shadow: none; }
+/* wallet chips: black card tags with a gold foil lit edge (z1) */
+.v4-wallet span { position: relative; isolation: isolate; background: transparent; box-shadow: var(--pm-soft1); clip-path: none; --pm-clip: var(--pm-para); --pm-e: var(--pm-edge-gold); }
+.v4-wallet span::before { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: var(--pm-clip); background: var(--ink-1);
+  box-shadow: inset 1px 1px 0 rgb(231 184 76 / .85), inset -1px -1px 0 rgb(231 184 76 / .25); }
+.v4-wallet span::after { content: ''; position: absolute; inset: 0; z-index: -2; clip-path: var(--pm-clip); background: var(--pm-e); transform: translate(1px, 2px); }
+/* the CSS currency glyphs become flat printed card emblems (no gradient, no glow) until the emblem atlas lands */
+.g6-bone { background: var(--pm-cream); filter: none; }
+.g6-gem, .v7-gem { background: linear-gradient(135deg, #c9b6ff 0 30%, #9b7bff 30% 62%, #6a4fd0 62%); filter: none; }
+.v7-soul { background: radial-gradient(circle at 40% 35%, #eae0ff 0 18%, #b7a4ff 19% 55%, #7a5cd6 56%); }
+
+.v4-tabs { position: relative; z-index: 25; overflow: visible; border-top: 0; background: var(--pm-grain), #120609;
+  box-shadow: 0 -2px 0 var(--pm-edge-gold), 0 -3px 0 var(--gold6), 0 -8px 16px rgb(0 0 0 / .5); }
+.v4-tabs button { isolation: isolate; clip-path: none; background: transparent; transition: translate var(--pm-t-fast) var(--pm-ease-out); }
+.v4-tabs button[aria-current='page'] { background: transparent; clip-path: none; translate: 0 -5px; text-shadow: 0 1px 0 var(--pm-edge-crimson); }
+.v4-tabs button[aria-current='page']::before, .v4-tabs button[aria-current='page']::after { content: ''; position: absolute; inset: 0 1px -5px; clip-path: var(--pm-tab); pointer-events: none; }
+.v4-tabs button[aria-current='page']::before { z-index: -1; background: var(--pm-grain), var(--crimson); box-shadow: inset 0 2px 0 rgb(255 61 139 / .8), inset 1px 0 0 rgb(255 200 210 / .2); }
+.v4-tabs button[aria-current='page']::after { z-index: -2; background: var(--pm-edge-crimson); transform: translate(2px, 3px); }
+.v4-tabs button:not([aria-current='page']) .v4-ui-icon { opacity: .8; }
+.v4-tab-dot { box-shadow: 1px 2px 0 var(--pm-edge-hot), 0 0 0 2px var(--ink-0); }
+
+/* =====================================================================================================================
+   4. Raised card surfaces (z2). Face on ::before, core edge on ::after, the element unclipped with one soft shadow.
+      Variables: --pm-face, --pm-e (edge), --pm-line (hairline), --pm-ring/--pm-ring-w (state or rarity rim), --pm-clip.
+   ================================================================================================================== */
+.v4-floor-card, .v4-rank-card, .v4-attr, .v4-soul-list li, .v4-candidate, .v4-monster-card, .v4-monster-detail, .v4-item-detail, .v4-tavern-board,
+.v4-locked-card, .v4-card-pick, .v4-shift-result, .v4-sheet, .v5-sheet, .v5-party, .v5-dungeon-card, .v5-post, .v5-build-row,
+.v5-option, .v5-welcome, .v5-outcome-card, .v5-fork-bar, .v4-locked, .v4-gear-slot, .v4-pick-item, .v4-inv-cell, .v5-manager,
+.v4-card, .v5-roster-row, .v6-portfolio-row, .v6-handbook-row, .v6-chip, .v61-build-option, .v61-note,
+.v7-dir-card, .v7-entry, .v7-objective, .v7-briefing-foot, .v7-page-head, .v7-lane, .v7-career, .v7-promote, .v7-contracts, .v7-path, .v7-donor,
+.v7-contract, .v7-pick, .v7-chair, .v7-shred, .v7-renewal-confirm, .v7-card,
+.g6-head, .g6-chest-card, .g6-clear, .g6-forge-row, .g6-empty, .g6-locked, .g6-cell,
+.v6h-offer, .v6h-index button {
+  position: relative; isolation: isolate; clip-path: none; border-radius: 0;
+  --pm-face: var(--pm-grain), linear-gradient(170deg, #2a1520, var(--ink-2) 40%, #1c0d14);
+  --pm-e: var(--pm-edge-black); --pm-line: rgb(255 255 255 / .04); --pm-ring: transparent; --pm-ring-w: 0px;
+  /* !important: older state rules print inset rings on the element itself, which would show at the cut corners */
+  --pm-shadow: var(--pm-soft2); background: transparent; box-shadow: var(--pm-shadow) !important;
+}
+:is(.v4-floor-card, .v4-rank-card, .v4-attr, .v4-soul-list li, .v4-candidate, .v4-monster-card, .v4-monster-detail, .v4-item-detail, .v4-tavern-board,
+.v4-locked-card, .v4-card-pick, .v4-shift-result, .v4-sheet, .v5-sheet, .v5-party, .v5-dungeon-card, .v5-post, .v5-build-row,
+.v5-option, .v5-welcome, .v5-outcome-card, .v5-fork-bar, .v4-locked, .v4-gear-slot, .v4-pick-item, .v4-inv-cell, .v5-manager,
+.v4-card, .v5-roster-row, .v6-portfolio-row, .v6-handbook-row, .v6-chip, .v61-build-option, .v61-note,
+.v7-dir-card, .v7-entry, .v7-objective, .v7-briefing-foot, .v7-page-head, .v7-lane, .v7-career, .v7-promote, .v7-contracts, .v7-path, .v7-donor,
+.v7-contract, .v7-pick, .v7-chair, .v7-shred, .v7-renewal-confirm, .v7-card,
+.g6-head, .g6-chest-card, .g6-clear, .g6-forge-row, .g6-empty, .g6-locked, .g6-cell,
+.v6h-offer, .v6h-index button)::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; clip-path: var(--pm-clip, var(--cut-sm));
+  background: var(--pm-face);
+  box-shadow: inset 0 0 0 var(--pm-ring-w) var(--pm-ring), inset 0 0 0 1px var(--pm-line), inset 1px 1px 0 1px rgb(255 255 255 / .06), var(--pm-lip, inset 0 0 0 0 transparent);
+}
+:is(.v4-floor-card, .v4-rank-card, .v4-attr, .v4-soul-list li, .v4-candidate, .v4-monster-card, .v4-monster-detail, .v4-item-detail, .v4-tavern-board,
+.v4-locked-card, .v4-card-pick, .v4-shift-result, .v4-sheet, .v5-sheet, .v5-party, .v5-dungeon-card, .v5-post, .v5-build-row,
+.v5-option, .v5-welcome, .v5-outcome-card, .v5-fork-bar, .v4-locked, .v4-gear-slot, .v4-pick-item, .v4-inv-cell, .v5-manager,
+.v4-card, .v5-roster-row, .v6-portfolio-row, .v6-handbook-row, .v6-chip, .v61-build-option, .v61-note,
+.v7-dir-card, .v7-entry, .v7-objective, .v7-briefing-foot, .v7-page-head, .v7-lane, .v7-career, .v7-promote, .v7-contracts, .v7-path, .v7-donor,
+.v7-contract, .v7-pick, .v7-chair, .v7-shred, .v7-renewal-confirm, .v7-card,
+.g6-head, .g6-chest-card, .g6-clear, .g6-forge-row, .g6-empty, .g6-locked, .g6-cell,
+.v6h-offer, .v6h-index button)::after {
+  content: ''; position: absolute; inset: 0; z-index: -2; pointer-events: none; clip-path: var(--pm-clip, var(--cut-sm));
+  background: var(--pm-e); transform: translate(var(--pm-ex, 1px), var(--pm-ey, 3px)); box-shadow: none;
+}
+/* v0.6 forces these with !important; out-rank it so the face/edge layers show */
+.v5-roster-row, .v5-roster-row.on { background: transparent !important; }
+.v5-fork-bar { position: absolute; }
+/* the big cut on large panels; z1 for rows, chips and cells */
+.v4-rank-card, .v5-dungeon-card, .v5-outcome-card, .v4-card, .v7-dir-card, .g6-head, .g6-chest-card, .g6-locked, .v4-card-pick, .v4-shift-result { --pm-clip: var(--cut); }
+.v4-soul-list li, .v4-gear-slot, .v4-pick-item, .v4-inv-cell, .v5-roster-row, .v6-portfolio-row, .v61-build-option, .v7-objective, .v7-pick, .v7-path, .v7-donor,
+.v7-contract, .g6-forge-row, .g6-cell, .v7-card, .v4-attr, .v6h-index button, .v6-chip { --pm-ex: 1px; --pm-ey: 2px; --pm-shadow: var(--pm-soft1); }
+/* gold-foil inner lip: the important panels */
+.v5-dungeon-card.frontier, .v5-welcome, .v5-fork-bar, .v7-dir-card:not([data-locked='true']), .g6-head, .g6-locked, .v7-page-head, .v6h-offer, .v4-rank-card {
+  --pm-lip: inset 0 0 0 3px #22111a, inset 0 0 0 4px rgb(231 184 76 / .55); --pm-line: rgb(231 184 76 / .5); }
+/* selected / ready / on states lift the card and print a hot-pink rim */
+.v4-monster-card.selected, .v5-roster-row.on, .v6-portfolio-row.on, .v7-pick[aria-pressed='true'], .v7-donor.on, .v61-build-option.on, .v7-objective[data-state='ready'] {
+  --pm-ring: var(--hot); --pm-ring-w: 2px; --pm-e: var(--pm-edge-hot); translate: 0 -2px; --pm-shadow: var(--pm-soft3); }
+.v4-gear-slot.selected, .v4-inv-cell.selected { --pm-ring: var(--gold6); --pm-ring-w: 2px; --pm-e: var(--pm-edge-gold); }
+/* pressing a card-button lowers it onto its edge */
+:is(.v4-monster-card, .v5-roster-row, .v6-portfolio-row, .v6-handbook-row, .v7-entry, .v7-pick, .v7-path, .v7-donor, .v61-build-option, .v5-option, .v4-card, .v6h-index button, .g6-cell, .v4-gear-slot, .v4-pick-item, button.v6-chip):not(:disabled):active { translate: 1px 2px; --pm-ex: 0px; --pm-ey: 1px; }
+.v6h-index button:hover, .v6h-index button:active { --pm-shadow: var(--pm-soft1); --pm-ring: var(--gold6); --pm-ring-w: 1px; }
+/* the crimson-tinted rows become crimson card */
+.v6-handbook-row { --pm-face: var(--pm-grain), linear-gradient(100deg, #4a0c1c, #2a0a13 55%, var(--ink-1)); --pm-e: var(--pm-edge-crimson); --pm-line: rgb(231 184 76 / .45); }
+.v61-note, .v7-renewal-confirm { --pm-face: linear-gradient(#3a0b18, #2a0912); --pm-e: var(--pm-edge-crimson); --pm-line: rgb(255 61 139 / .5); }
+
+/* rarity as card stock: a coloured RIM LAYER with its own darker core, never a pastel fill or a glow */
+.v7-rarity-frame[class*='rarity-']::after { box-shadow: none; inset: 0; }
+.v7-rarity-frame { --pm-rr: var(--r-common); }
+.v7-rarity-frame.rarity-uncommon { --pm-rr: var(--r-uncommon); } .v7-rarity-frame.rarity-rare { --pm-rr: var(--r-rare); }
+.v7-rarity-frame.rarity-epic { --pm-rr: var(--r-epic); } .v7-rarity-frame.rarity-legendary { --pm-rr: var(--r-legendary); }
+.v7-rarity-frame.rarity-mythic { --pm-rr: var(--r-mythic); } .v7-rarity-frame.rarity-absurd { --pm-rr: var(--r-absurd); }
+.v7-rarity-frame:not(.rarity-common) { --pm-ring: var(--pm-rr); --pm-ring-w: 3px; --pm-e: color-mix(in srgb, var(--pm-rr) 50%, #000); }
+.v7-rarity-frame.rarity-legendary { --pm-lip: inset 0 0 0 4px #fff1c2aa; }
+.v7-rarity-frame.rarity-mythic { --pm-lip: inset 0 0 0 4px #ffd3dc99; }
+.v4-monster-card.selected.v7-rarity-frame, .v7-donor.on.v7-rarity-frame { --pm-ring: var(--hot); }
+
+/* =====================================================================================================================
+   5. Paper materials on light stock: manila folders, cream CVs and index cards. Text re-inks through the palette
+      variables, so every child that prints in var(--text) becomes dark ink on paper.
+   ================================================================================================================== */
+.v6-chip, .v5-party, .v4-candidate, .v4-item-detail, .v7-objective, .v4-tavern-board {
+  --text: var(--pm-ink-on-paper); --text-dim: var(--pm-ink-dim-on-paper); --muted: var(--pm-ink-dim-on-paper); --hot: #b3122e; --plum: var(--pm-ink-on-paper); color: var(--pm-ink-on-paper); }
+.v6-chip, .v5-party, .v4-tavern-board { --pm-face: var(--pm-grain), linear-gradient(170deg, #e5c58e, var(--pm-manila) 60%, #cfab70); --pm-e: var(--pm-edge-manila); --pm-line: rgb(255 255 255 / .12); }
+.v4-candidate, .v4-item-detail, .v7-objective { --pm-face: var(--pm-grain), linear-gradient(170deg, #fbf1e3, var(--pm-cream) 60%, #e8d6c0); --pm-e: var(--pm-edge-cream); --pm-line: rgb(42 13 20 / .06); }
+.v6-chip .v6-label, .v5-party .v6-label { color: #8a0e24; text-shadow: none; }
+.v6-chip { font-weight: 800; }
+.v6-chip .v4-ui-icon { filter: drop-shadow(1px 1px 0 rgb(42 13 20 / .35)); }
+/* manila folder tab on the party file */
+.v5-party { margin-top: 8px; }
+.v5-party .v5-party-name small, .v6-party-open small { color: #8a0e24 !important; }
+.v5-party .v5-hero-name { color: var(--pm-ink-on-paper); }
+.v5-party .v5-skill-chip { background: #2a1608; color: #ffe7a3; box-shadow: 1px 2px 0 var(--pm-edge-manila); }
+.v5-party .v5-party-meta { color: #4a2a1a; }
+/* CVs: cream résumé paper; the portrait is paper-clipped top-left */
+.v4-candidate .v5-portrait { box-shadow: 1px 2px 0 var(--pm-edge-cream), 2px 4px 4px rgb(42 13 20 / .3); background: radial-gradient(circle at 50% 40%, #fffaf0, #e8d6c0); }
+.v4-candidate-copy strong { color: var(--pm-ink-on-paper); }
+.v4-candidate-copy p { color: #3a1a22; }
+.v4-candidate-copy q { color: var(--pm-ink-dim-on-paper); }
+.v4-candidate .v5-type-tag { color: var(--pm-ink-dim-on-paper); }
+.v4-tavern-board h2 { color: var(--pm-ink-on-paper); text-shadow: 1.5px 1.5px 0 rgb(179 18 46 / .45); }
+.v4-tavern-board p, .v4-tavern-board small { color: #3a1a22; }
+.v4-item-detail .v4-rarity-label { color: #8a0e24; }
+/* objective index cards on the clipboard */
+.v7-objective b { color: var(--pm-ink-on-paper); }
+.v7-objective em { color: var(--pm-ink-dim-on-paper); }
+.v7-objective[data-state='claimed'] { opacity: 1; --pm-face: var(--pm-grain), linear-gradient(#efe4d4, #e2d3bf); }
+.v7-objective[data-state='claimed'] b { text-decoration: line-through 2px rgb(31 143 102 / .7); }
+.v7-objective .v7-bar, .v5-party .v4-hpbar { background: #c9b498; box-shadow: inset 1px 1px 0 rgb(42 13 20 / .35); }
+.v7-objective .v7-badge.quiet { background: transparent; color: #1f8f66; box-shadow: none; border: 3px double currentColor; font-family: var(--display); font-weight: 400; letter-spacing: .08em; transform: rotate(-8deg); clip-path: none; text-transform: uppercase; }
+
+/* =====================================================================================================================
+   6. Buttons: die-cut paper tabs. Crimson card, gold foil board, black card with a lit gold edge. Press = onto edge.
+   ================================================================================================================== */
+.v4-primary, .v4-secondary, .v4-buy, .v4-buy-max, .g6-btn, .v6h-btn, .v7-btn, .v5-roll, .v6-play, .v6-raid-pill, .v4-icon-button, .v6h-help,
+.v4-speed button, .v5-autopilot button, .g6-chip:not(.sort), .g6-tab, .v7-tabs button, .v7b-tab, .v4-floor-picker button {
+  isolation: isolate; clip-path: none; border-radius: 0; background: transparent; text-shadow: none;
+  --pm-e: var(--pm-edge-black); --pm-ex: 1px; --pm-ey: 3px;
+  --pm-btn: var(--ink-1); --pm-btn-line: inset 1px 1px 0 rgb(231 184 76 / .85), inset -1px -1px 0 rgb(231 184 76 / .22);
+  box-shadow: none !important; transition: translate 80ms var(--pm-ease-out);
+}
+:is(.v4-primary, .v4-secondary, .v4-buy, .v4-buy-max, .g6-btn, .v6h-btn, .v7-btn, .v5-roll, .v6-raid-pill, .v4-icon-button, .v6h-help,
+.v4-speed button, .v5-autopilot button, .g6-chip:not(.sort), .g6-tab, .v7-tabs button, .v7b-tab, .v4-floor-picker button) { position: relative; }
+:is(.v4-primary, .v4-secondary, .v4-buy, .v4-buy-max, .g6-btn, .v6h-btn, .v7-btn, .v5-roll, .v6-play, .v6-raid-pill, .v4-icon-button, .v6h-help,
+.v4-speed button, .v5-autopilot button, .g6-chip:not(.sort), .g6-tab, .v7-tabs button, .v7b-tab, .v4-floor-picker button)::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; clip-path: var(--pm-clip, var(--cut-sm));
+  background: var(--pm-btn); box-shadow: var(--pm-btn-line);
+}
+:is(.v4-primary, .v4-secondary, .v4-buy, .v4-buy-max, .g6-btn, .v6h-btn, .v7-btn, .v5-roll, .v6-play, .v6-raid-pill, .v4-icon-button, .v6h-help,
+.v4-speed button, .v5-autopilot button, .g6-chip:not(.sort), .g6-tab, .v7-tabs button, .v7b-tab, .v4-floor-picker button)::after {
+  content: ''; position: absolute; inset: 0; z-index: -2; pointer-events: none; clip-path: var(--pm-clip, var(--cut-sm));
+  background: var(--pm-e); transform: translate(var(--pm-ex), var(--pm-ey)); transition: transform 80ms var(--pm-ease-out);
+}
+/* crimson card: primary actions */
+.v4-primary, .g6-btn.primary, .v6h-btn.primary, .v7-btn:not(.ghost), .v5-roll, .v6-play, .v6-raid-pill,
+.v4-speed button[aria-pressed='true'], .v5-autopilot button[aria-pressed='true'] {
+  color: #fff; --pm-e: var(--pm-edge-crimson); --pm-btn: var(--pm-grain), var(--crimson);
+  --pm-btn-line: inset 0 2px 0 rgb(255 61 139 / .85), inset 1px 0 0 rgb(255 200 210 / .22), inset 0 -1px 0 rgb(0 0 0 / .25);
+  text-shadow: 1px 1px 0 var(--pm-edge-crimson);
+}
+.v7-btn.primary { color: #fff; }
+/* gold foil board: buy buttons */
+.v4-buy, .v4-buy-max {
+  color: #3a2208; --pm-e: var(--pm-edge-gold); --pm-btn: linear-gradient(118deg, transparent 30%, #fff4c870 46%, transparent 60%), var(--gold6);
+  --pm-btn-line: inset 1px 1px 0 #fff1c2, inset -1px -1px 0 #b98a32; text-shadow: 0 1px 0 #fff1c2;
+}
+.v4-buy-max { --pm-btn: var(--pm-grain), #d9b26a; --pm-ey: 2px; }
+/* black card with a lit gold edge: secondary */
+.v4-secondary, .g6-btn:not(.primary), .v6h-btn:not(.primary), .v7-btn.ghost, .v4-icon-button, .v6h-help, .v4-floor-picker button { color: var(--gold6); }
+.v4-secondary.danger, .g6-btn.danger { color: #ff9fb3; --pm-btn-line: inset 1px 1px 0 rgb(255 61 139 / .8), inset -1px -1px 0 rgb(255 61 139 / .25); }
+.v6h-btn.ghost { color: var(--text-dim); --pm-btn-line: inset 1px 1px 0 rgb(255 255 255 / .12), inset -1px -1px 0 rgb(0 0 0 / .3); }
+/* segmented controls at rest sit low (z1); the active one is pressed in and inked crimson */
+.v4-speed button, .v5-autopilot button, .g6-chip:not(.sort), .v7-tabs button, .v7b-tab { --pm-ey: 2px; color: var(--text-dim); --pm-btn-line: inset 1px 1px 0 rgb(255 255 255 / .08), inset -1px -1px 0 rgb(0 0 0 / .3); }
+.v4-speed button[aria-pressed='true'], .v5-autopilot button[aria-pressed='true'] { translate: 1px 1px; --pm-ey: 1px; --pm-ex: 0px; }
+.g6-chip:not(.sort)[aria-pressed='true'], .g6-chip.on { color: var(--gold6); --pm-btn: var(--ink-2); --pm-btn-line: inset 1px 1px 0 rgb(231 184 76 / .8), inset 0 -3px 0 var(--hot); }
+.g6-chip:not(.sort) { --pm-clip: var(--pm-para); }
+.g6-chip.sort { clip-path: none; background: var(--ink-1); box-shadow: 1px 2px 0 var(--pm-edge-black-base), inset 1px 1px 0 rgb(255 255 255 / .08); }
+.v7-tabs button { --pm-clip: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+.v7-tabs button[aria-selected='true'], .v7b-tab[aria-selected='true'] { color: #fff; --pm-e: var(--pm-edge-crimson); --pm-btn: var(--pm-grain), var(--crimson); --pm-btn-line: inset 0 2px 0 rgb(255 61 139 / .8); translate: 0 -2px; }
+.v7b-tab[aria-selected='true'] b { color: #fff1c2; }
+.v7b-switcher { background: transparent; box-shadow: none; padding: 0 0 4px; gap: 6px; }
+/* Gear sub-tabs are folder tabs */
+.g6-tabs { border-bottom: 3px solid var(--crimson); box-shadow: 0 1px 0 var(--pm-edge-crimson); align-items: end; }
+.g6-tab { --pm-clip: polygon(10% 0, 90% 0, 100% 100%, 0 100%); --pm-ey: 0px; --pm-ex: 2px; color: var(--text-dim); --pm-btn: var(--ink-1); --pm-btn-line: inset 0 1px 0 rgb(255 255 255 / .08); box-shadow: none; }
+.g6-tab[aria-selected='true'] { background: transparent; color: #fff; --pm-btn: var(--pm-grain), var(--crimson); --pm-btn-line: inset 0 2px 0 rgb(255 61 139 / .8); --pm-e: var(--pm-edge-crimson); min-height: 50px; text-shadow: 1px 1px 0 var(--pm-edge-crimson); }
+/* press: the face moves onto its edge */
+:is(.v4-primary, .v4-secondary, .v4-buy, .v4-buy-max, .g6-btn, .v6h-btn, .v7-btn, .v5-roll, .v6-raid-pill, .v4-icon-button, .v6h-help,
+.v4-speed button, .v5-autopilot button, .g6-chip, .v7-tabs button, .v7b-tab, .v4-floor-picker button):not(:disabled):active { transform: none; translate: 1px 2px; --pm-ex: 0px; --pm-ey: 1px; box-shadow: none; }
+/* disabled: unprinted card, no filters */
+:is(.v4-primary, .v4-secondary, .v4-buy, .v4-buy-max, .g6-btn, .v6h-btn, .v7-btn, .v5-roll, .v4-icon-button, .v4-floor-picker button):disabled {
+  filter: none; opacity: 1; color: #8a6f76; text-shadow: none; --pm-btn: var(--pm-grain), #2a1a20; --pm-e: #1a0d11; --pm-btn-line: inset 1px 1px 0 rgb(255 255 255 / .05); box-shadow: none; }
+.v4-primary:disabled small, .g6-btn:disabled small, .g6-btn:disabled .g6-cost { color: #8a6f76; }
+.v4-icon-button, .v6h-help { --pm-ey: 2px; }
+/* the promotion "glow" becomes a breathing lift */
+.v4-glow { animation: pm-breathe 2s ease-in-out infinite; }
+
+/* horned PLAY / ROLL: crimson card, gold foil horn trim, thick core edge */
+.v5-roll { --pm-clip: var(--pm-horn); --pm-ey: 5px; --pm-ex: 2px; border-radius: 0; box-shadow: none;
+  --pm-btn: linear-gradient(transparent 16%, var(--gold6) 16% 19%, transparent 19%), var(--pm-grain), var(--crimson); }
+.v6-play { --pm-clip: var(--pm-horn-lg); --pm-ey: 6px; --pm-ex: 2px; box-shadow: none; text-shadow: 2px 2px 0 var(--pm-edge-crimson); animation: none;
+  --pm-btn: linear-gradient(transparent 22%, var(--gold6) 22% 25.5%, rgb(255 61 139 / .9) 25.5% 27.5%, transparent 27.5%), var(--pm-grain), var(--crimson); }
+.v6-play:not(:disabled) { animation: pm-breathe 2.4s ease-in-out infinite; }
+.v6-play:disabled { filter: none; color: #b79aa2; text-shadow: none; --pm-btn: linear-gradient(transparent 22%, #6a5a3a 22% 25%, transparent 25%), var(--pm-grain), #3a1a22; --pm-e: #1a0d11; }
+.v6-play:disabled small { color: #b79aa2; }
+.v6-play:not(:disabled):active { transform: translateX(-50%); translate: 1px 3px; --pm-ey: 2px; --pm-ex: 1px; }
+.v6-raid-pill { animation: pm-breathe 2.2s ease-in-out infinite; --pm-clip: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+
+/* =====================================================================================================================
+   7. Drawers fold in (z3 folders rising toward the viewer); bottom sheets; the scrim is a dimmed desk.
+   ================================================================================================================== */
+.v6-drawer-scrim, .v4-sheet-backdrop { background: radial-gradient(120% 80% at 20% 0%, rgb(11 6 7 / .55), rgb(11 6 7 / .82)); }
+.v6-drawer { position: relative; isolation: isolate; clip-path: none; background: transparent; box-shadow: var(--pm-drawer);
+  transform-origin: 50% 100%; animation: pm-fold-in 240ms var(--pm-ease-out) both; }
+.v6-drawer::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  clip-path: polygon(0 10px, 10px 0, calc(50% - 40px) 0, calc(50% - 32px) -10px, calc(50% + 32px) -10px, calc(50% + 40px) 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  background: var(--pm-grain), linear-gradient(180deg, #2a1520, var(--ink-2) 120px, var(--ink-1));
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / .1), inset 0 3px 0 rgb(231 184 76 / .55); }
+.v6-drawer::after { content: ''; position: absolute; inset: -3px 0 auto; height: 14px; z-index: -2; pointer-events: none;
+  clip-path: polygon(0 13px, 10px 3px, calc(50% - 40px) 3px, calc(50% - 32px) -7px, calc(50% + 32px) -7px, calc(50% + 40px) 3px, calc(100% - 10px) 3px, 100% 13px, 100% 100%, 0 100%);
+  background: #5a3540; }
+/* the grip is the folder tab */
+.v6-drawer-grip { top: -6px; width: 52px; height: 3px; background: rgb(231 184 76 / .7); box-shadow: 0 3px 0 rgb(0 0 0 / .25); }
+.v6-drawer-head { border-bottom: 0; background: linear-gradient(var(--rule), var(--rule)) 14px 100% / calc(100% - 28px) 1px no-repeat; }
+.v6-drawer-x { position: relative; isolation: isolate; width: 40px; height: 40px; color: var(--gold6); font-weight: 900; box-shadow: var(--pm-soft1); }
+.v6-drawer-x::before { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: var(--cut-sm); background: var(--ink-1); box-shadow: inset 1px 1px 0 rgb(231 184 76 / .7), inset -1px -1px 0 rgb(231 184 76 / .2); }
+.v6-drawer-x::after { content: ''; position: absolute; inset: 0; z-index: -2; clip-path: var(--cut-sm); background: var(--pm-edge-black-base); transform: translate(1px, 2px); }
+.v6-drawer-x:active { translate: 1px 2px; }
+.v4-sheet { animation: pm-fold-in 240ms var(--pm-ease-out) both; transform-origin: 50% 100%; }
+.v61-build { background: var(--pm-grain), linear-gradient(180deg, #2a1520, var(--ink-1) 90px); border-top: 0;
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / .1), inset 0 3px 0 rgb(231 184 76 / .55), 0 -10px 28px rgb(0 0 0 / .55); transform-origin: 50% 100%; animation: pm-fold-in 240ms var(--pm-ease-out) both; }
+.v61-build .v61-signoff { box-shadow: none; }
+.v61-build-option.on { --pm-ring: var(--gold6); --pm-ring-w: 2px; --pm-e: var(--pm-edge-gold); }
+
+/* =====================================================================================================================
+   8. Paperwork (z4): cream bond with fibre, a cream core edge and a lower-right curl shadow; the statement gets a
+      receipt-tear bottom; rubber stamps print in ink.
+   ================================================================================================================== */
+.v6-sheet { clip-path: none; color: var(--pm-ink-on-paper);
+  background: radial-gradient(60% 40% at 100% 100%, rgb(120 80 60 / .16), transparent 70%), var(--pm-grain), linear-gradient(170deg, #fbf1e3, var(--pm-cream) 45%, #eadac6);
+  box-shadow: 2px 5px 0 var(--pm-edge-cream), 3px 6px 0 #a8916f, 4px 9px 7px rgb(42 13 20 / .45), 12px 24px 40px rgb(0 0 0 / .5); }
+.v6-sheet::before { border-color: rgb(179 18 46 / .3); }
+.v6-sheet[data-kind='statement'] { padding-bottom: 20px; box-shadow: 4px 9px 10px rgb(0 0 0 / .45), 12px 24px 40px rgb(0 0 0 / .5);
+  background:
+    linear-gradient(-45deg, transparent 6px, #eadac6 6px) 0 100% / 12px 10px repeat-x,
+    linear-gradient(45deg, transparent 6px, #eadac6 6px) 0 100% / 12px 10px repeat-x,
+    radial-gradient(60% 40% at 100% 100%, rgb(120 80 60 / .14), transparent 70%) 0 0 / 100% calc(100% - 9px) no-repeat,
+    var(--pm-grain) 0 0 / 180px 180px,
+    linear-gradient(170deg, #fbf1e3, var(--pm-cream) 45%, #eadac6) 0 0 / 100% calc(100% - 9px) no-repeat; }
+.v6-sheet[data-kind='statement']::before { bottom: 14px; }
+.v6-sheet-head { border-bottom-color: rgb(179 18 46 / .85); }
+.v6-stamp { mix-blend-mode: multiply; border-width: 3px; opacity: .88; animation: pm-stamp 260ms var(--pm-ease-out) both; }
+.v6-drawer .v6-stamp, .v6h-explainer .v6-stamp { mix-blend-mode: normal; }
+.v6h-explainer .v6-stamp { color: var(--gold6); }
+.v6-ledger th, .v6-ledger td { border-bottom-color: rgb(179 18 46 / .25); }
+.v5-intro blockquote { border-radius: 0; background: var(--pm-grain), var(--pm-cream); color: var(--pm-ink-on-paper); box-shadow: 1px 3px 0 var(--pm-edge-cream), 3px 6px 6px rgb(0 0 0 / .4); }
+
+/* pinned notes (z5): toasts and level-ups, cream memo with a crimson tape strip */
+.v4-toast, .v5-levelup { position: relative; clip-path: none; border-radius: 0; color: var(--pm-ink-on-paper);
+  background: var(--pm-grain), linear-gradient(170deg, #fbf3dc, #f1e3c4); box-shadow: 2px 4px 0 var(--pm-edge-cream), 6px 12px 10px rgb(0 0 0 / .45); animation: pm-note-in 200ms var(--pm-ease-out) both; }
+.v4-toast { position: absolute; }
+.v4-toast::before, .v5-levelup::before { content: ''; position: absolute; top: -6px; left: 50%; width: 46px; height: 13px; margin-left: -23px; background: rgb(179 18 46 / .45); transform: rotate(-4deg); pointer-events: none; }
+.v5-levelup span:last-child, .v5-levelup { color: var(--pm-ink-on-paper); }
+.v5-levelup small { color: #8a0e24; }
+.v5-levelup:nth-child(2n) { rotate: 1.5deg; }
+.v5-landing { clip-path: none; border-radius: 0; color: var(--pm-ink-on-paper); background: var(--pm-grain), var(--pm-cream); box-shadow: 2px 5px 0 var(--pm-edge-cream), 4px 8px 6px rgb(0 0 0 / .45), 12px 24px 30px rgb(0 0 0 / .45); }
+.v5-landing-boss { box-shadow: inset 0 0 0 2px var(--crimson), 2px 5px 0 var(--pm-edge-cream), 4px 8px 6px rgb(0 0 0 / .45); }
+
+/* the coach is a sticky memo taped over the board */
+.v6h-coach { clip-path: none; margin: 10px 2px 8px; color: var(--pm-ink-on-paper); --text: var(--pm-ink-on-paper); --text-dim: var(--pm-ink-dim-on-paper); --hot: #b3122e;
+  background: var(--pm-grain), linear-gradient(170deg, #f8eab4, #f1dc98); box-shadow: 2px 4px 0 #b39a4e, 5px 10px 10px rgb(0 0 0 / .45); rotate: -.6deg; }
+.v6h-coach::before { content: ''; position: absolute; top: -7px; left: 18px; width: 50px; height: 14px; background: rgb(179 18 46 / .42); transform: rotate(-5deg); pointer-events: none; }
+.v6h-coach .v5-staff-copy small { color: #8a0e24; text-shadow: none; }
+.v6h-coach .v5-staff-copy q { color: var(--pm-ink-on-paper); }
+.v6h-term-pop { clip-path: none; color: var(--pm-ink-on-paper); background: var(--pm-grain), var(--pm-cream); box-shadow: 2px 4px 0 var(--pm-edge-cream), 5px 10px 14px rgb(0 0 0 / .5); }
+.v6h-term-pop b { color: #8a0e24; }
+.v6h-example { background: rgb(179 18 46 / .1); }
+
+/* =====================================================================================================================
+   9. Meters: a card slot with a flat coloured card strip inside (no gradients).
+   ================================================================================================================== */
+.v4-hpbar, .v4-meter, .v7-bar, .v7-hp i, .v7b-heat-bar, .v4-battle-progress { border-radius: 0; background: #2a0d14; box-shadow: inset 1px 1px 0 rgb(0 0 0 / .6), 0 1px 0 rgb(255 255 255 / .06); }
+.v4-hpbar i, .v7-hp i b, .v7-bar > i { border-radius: 0; background: var(--crimson); box-shadow: inset 0 1px 0 rgb(255 200 210 / .35), inset 0 -1px 0 rgb(0 0 0 / .25); }
+.v4-enemy .v4-hpbar i, .v4-fighter.v4-enemy .v4-hpbar i { background: var(--crimson); box-shadow: inset 0 1px 0 rgb(255 200 210 / .35), inset 0 -1px 0 rgb(0 0 0 / .25); }
+.v4-crew .v4-hpbar i, .v4-fighter.v4-crew .v4-hpbar i { background: var(--mint); box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), inset 0 -1px 0 rgb(0 0 0 / .2); }
+.v4-meter i, .v7-bar.done > i, .v4-battle-progress i { border-radius: 0; background: var(--gold6); box-shadow: inset 0 1px 0 #fff1c2, inset 0 -1px 0 #8a5a1c; }
+.v7b-heat-bar > i { background: #e8641c; }
+.v7b-heat[data-overtime='true'] .v7b-heat-bar { box-shadow: inset 0 0 0 1px var(--hot); }
+
+/* alarm track: a printed ruler strip; the slip slides along; gates are wax seals */
+.v5-alarm-track { height: 12px; background: repeating-linear-gradient(90deg, rgb(42 13 20 / .35) 0 1px, transparent 1px 10px) 0 100% / 100% 5px no-repeat, var(--pm-cream);
+  box-shadow: 1px 2px 0 var(--pm-edge-cream), inset 0 0 0 1px rgb(42 13 20 / .15); }
+.v5-alarm-track > i { background: var(--crimson); box-shadow: inset 0 1px 0 rgb(255 200 210 / .35), 1px 0 0 var(--pm-edge-crimson); }
+.v5-alarm-gate { background: radial-gradient(circle at 40% 35%, #d01c3c, var(--crimson) 55%, #7a0b20); box-shadow: 0 0 0 2px var(--gold6), 1px 2px 0 2px var(--pm-edge-gold), 2px 4px 3px 2px rgb(0 0 0 / .4); }
+.v5-alarm-gate.done { box-shadow: 0 0 0 2px #8a6f3a, 1px 2px 0 2px #4a3a20; filter: saturate(.4); }
+
+/* ticker tape: a cream paper strip with a torn bottom edge */
+.v6-ticker { clip-path: polygon(0 0, 100% 0, 100% 86%, 94% 94%, 87% 86%, 79% 96%, 71% 88%, 62% 97%, 54% 87%, 46% 95%, 38% 86%, 29% 96%, 21% 88%, 12% 97%, 5% 89%, 0 95%);
+  padding-bottom: 11px; color: var(--pm-ink-on-paper); background: var(--pm-grain), var(--pm-cream); box-shadow: inset 4px 0 0 var(--gold6); }
+.v6-ticker-boss, .v6-ticker-trap { box-shadow: inset 4px 0 0 var(--crimson); }
+.v6-ticker-campfire, .v6-ticker-shrine, .v6-ticker-vault { box-shadow: inset 4px 0 0 var(--arcane); }
+@keyframes v6-ticker { from { background-color: #ffe7a3; } }
+.v5-here { --text: var(--pm-ink-on-paper); --hot: #b3122e; color: var(--pm-ink-on-paper);
+  --pm-face: var(--pm-grain), var(--pm-cream); --pm-e: var(--pm-edge-cream); }
+.v5-here { position: relative; isolation: isolate; clip-path: none; background: transparent; box-shadow: var(--pm-soft1); }
+.v5-here::before { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: var(--cut-sm); background: var(--pm-face); }
+.v5-here::after { content: ''; position: absolute; inset: 0; z-index: -2; clip-path: var(--cut-sm); background: var(--pm-e); transform: translate(1px, 2px); }
+.v5-here b { color: #8a0e24; }
+
+/* =====================================================================================================================
+   10. The board: a game-board tray on the desk; tiles are punched chits; paths are stitched thread; boss rooms are
+       pop-up dioramas; the party is a standee.
+   ================================================================================================================== */
+.v5-board-viewport { clip-path: var(--cut); border: 5px solid #1d0c12; background: #1d0c12;
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / .08); outline: 1.5px solid rgb(231 184 76 / .8); outline-offset: -6px; }
+.v6-home-plan { isolation: isolate; }
+.v6-home-plan::before { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: var(--cut); background: #3a1d25; transform: translate(2px, 5px); pointer-events: none; }
+.v6-home-plan > .v5-board-viewport { min-height: 0; }
+/* the painted diorama is the product: lit, not buried (was brightness .66) */
+.v5-plan-bg { filter: saturate(1.02) sepia(.08) brightness(.9) contrast(1.04); }
+.v5-plan::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(120% 70% at 15% 0%, rgb(255 236 200 / .08), transparent 45%, rgb(26 6 12 / .38) 100%); }
+/* stitched thread, not neon */
+.v5-plan-paths { z-index: 2; filter: drop-shadow(1px 1.5px 0 rgb(60 6 18 / .9)); }
+.v5-plan-paths line { stroke: #f1e3d3; stroke-width: 3; stroke-dasharray: 5 6; stroke-linecap: round; filter: none; }
+.v5-plan-paths line.shortcut { stroke: var(--gold6); stroke-dasharray: 3 4; }
+
+/* chits: category card rim, black face with the printed emblem, 3px core edge to the lower right */
+.v5-plan .v5-node {
+  --rim: #6a4a52; --rimE: #2e1a20; padding: 8px; background: radial-gradient(circle at 38% 32%, #2d1720, var(--ink-1) 70%);
+  box-shadow: inset 0 0 0 4px var(--rim), inset 1px 1px 0 5px rgb(255 255 255 / .12), inset 0 0 0 6px rgb(0 0 0 / .35), 1px 3px 0 1px var(--rimE), 3px 6px 4px rgb(0 0 0 / .45);
+  transition: translate 160ms var(--pm-ease-out), box-shadow 160ms var(--pm-ease-out); }
+.v5-plan .v5-node > img, .v5-plan .v5-node > span:first-child { filter: drop-shadow(1px 2px 0 rgb(0 0 0 / .35)); }
+.v5-plan .v5-node.v5-tile-minion_room, .v5-plan .v5-node.v5-tile-trap, .v5-plan .v5-node.v5-tile-walk_in, .v5-plan .v5-node.v5-tile-grill { --rim: var(--crimson); --rimE: var(--pm-edge-crimson); }
+.v5-plan .v5-node.v5-tile-campfire, .v5-plan .v5-node.v5-tile-shrine, .v5-plan .v5-node.v5-tile-vault { --rim: #8a6ee8; --rimE: #4b34a8; }
+.v5-plan .v5-node.v5-tile-build, .v5-plan .v5-node.v5-tile-card_shrine { --rim: #2fae80; --rimE: #17654a; }
+.v5-plan .v5-node.v5-tile-start { --rim: var(--gold6); --rimE: var(--pm-edge-gold); background: radial-gradient(circle at 38% 32%, #4a3010, #2a1808 70%); }
+.v5-plan .v5-node.v5-tile-sorting, .v5-plan .v5-node.v5-tile-dead_letter { --rim: #c9a05a; --rimE: #7a5a26; }
+.v5-plan .v5-node.v5-tile-corridor { --rim: #5a3a42; --rimE: #2e1a20; }
+/* reachable / fork: lift to z3 with a hot-pink paper pennant on a pin */
+.v5-plan .v5-node.reach, .v5-plan .v5-node.fork-option, .v5-plan .v5-node.manageable:hover, .v5-plan .v5-node.manageable:focus-visible {
+  translate: 0 -4px; box-shadow: inset 0 0 0 4px var(--rim), inset 1px 1px 0 5px rgb(255 255 255 / .16), inset 0 0 0 6px rgb(0 0 0 / .35), 2px 5px 0 1px var(--rimE), 5px 12px 8px rgb(0 0 0 / .5); }
+.v5-plan .v5-node.fork-option { --rim: var(--paper-edge); animation: none; }
+.v5-plan .v5-node.reach::after, .v5-plan .v5-node.fork-option::after { content: ''; position: absolute; left: 50%; bottom: calc(100% - 4px); width: 16px; height: 22px; pointer-events: none;
+  background: linear-gradient(#3a2208, #3a2208) 0 4px / 2px 18px no-repeat, radial-gradient(circle at 1px 3px, #ffe6a0 0 2px, var(--gold6) 2.5px 3px, transparent 3.5px) 0 0 / 6px 6px no-repeat, linear-gradient(var(--hot), var(--hot)) 2px 5px / 13px 9px no-repeat;
+  clip-path: polygon(0 0, 6px 0, 6px 5px, 100% 5px, 75% 50%, 100% 14px, 2px 14px, 2px 100%, 0 100%); }
+.v5-plan .v5-node.fork-option::after { background: linear-gradient(#3a2208, #3a2208) 0 4px / 2px 18px no-repeat, radial-gradient(circle at 1px 3px, #ffe6a0 0 2px, var(--gold6) 2.5px 3px, transparent 3.5px) 0 0 / 6px 6px no-repeat, linear-gradient(var(--paper-edge), var(--paper-edge)) 2px 5px / 13px 9px no-repeat; }
+.v5-plan .v5-node.here { z-index: 6; }
+/* build spotlight: lift to z4 with a rotating dashed cut-here line (no glow, no pulse) */
+.v5-plan .v5-node.v61-spotlight { animation: none; translate: 0 -5px; --rim: var(--gold6); --rimE: var(--pm-edge-gold);
+  box-shadow: inset 0 0 0 4px var(--rim), inset 1px 1px 0 5px rgb(255 255 255 / .16), inset 0 0 0 6px rgb(0 0 0 / .35), 2px 6px 0 1px var(--rimE), 6px 14px 10px rgb(0 0 0 / .55); }
+.v5-node.v61-spotlight::after { border: 2px dashed var(--paper-edge); inset: -12px; }
+/* promotion: a card flip and a rubber stamp; no bloom */
+.v5-plan .v5-node.v61-promoted { --rim: var(--gold6); --rimE: var(--pm-edge-gold); }
+@keyframes v61-flip { 0% { transform: perspective(300px) rotateY(0) scale(1); } 45% { transform: perspective(300px) rotateY(180deg) scale(1.3); } 100% { transform: perspective(300px) rotateY(360deg) scale(1.08); } }
+.v61-promo b { color: #8a0e24; background: var(--pm-grain), var(--pm-cream); border: 3px double #b3122e; box-shadow: 2px 4px 0 var(--pm-edge-cream), 4px 8px 8px rgb(0 0 0 / .45); }
+.v61-promo i { border-bottom: 2px solid rgb(0 0 0 / .3); }
+/* die-cut tags on chits */
+.v5-tile-step, .v5-tile-level, .v5-tile-staff { clip-path: none; border-radius: 1px; box-shadow: 1px 2px 0 rgb(0 0 0 / .55); }
+.v5-tile-step { background: var(--hot); box-shadow: 1px 2px 0 var(--pm-edge-hot); }
+.v5-tile-level { background: var(--gold6); box-shadow: 1px 2px 0 var(--pm-edge-gold); }
+.v5-tile-staff { background: var(--mint); box-shadow: 1px 2px 0 var(--pm-edge-mint); }
+.v5-tile-staff.empty { background: var(--crimson); box-shadow: 1px 2px 0 var(--pm-edge-crimson); }
+
+/* boss rooms: pop-up dioramas. The scene card stands on a V-fold; the label hangs in front on two gold chains. */
+.v5-plan .v5-plan-room { overflow: visible; background: transparent; box-shadow: none; opacity: 1; z-index: 3; grid-template-rows: minmax(0, 1fr) auto;
+  transform: perspective(700px) rotateX(7deg); transform-origin: 50% 100%; transition: transform var(--pm-t-slow) var(--pm-spring); }
+.v5-plan .v5-plan-room:nth-of-type(2n) { transform: perspective(700px) rotateX(7deg); }
+.v5-plan .v5-plan-room img { box-shadow: inset 0 0 0 1px rgb(231 184 76 / .8), 0 0 0 2px #1d0c12, 0 0 0 3px rgb(231 184 76 / .75), 2px 5px 0 3px #2a1016, 5px 10px 10px rgb(0 0 0 / .45); }
+.v5-plan .v5-plan-room::after { content: ''; position: absolute; left: 4%; right: 4%; bottom: -7px; height: 9px; z-index: -1; pointer-events: none;
+  background: linear-gradient(#3a1d25, #1d0c12); clip-path: polygon(0 0, 100% 0, 96% 100%, 4% 100%); }
+.v5-plan .v5-plan-room span { position: relative; margin: -15px 10% 0; padding: 3px 8px 4px; background: var(--pm-grain), var(--crimson); color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 61 139 / .6), 1px 3px 0 var(--pm-edge-crimson), 3px 6px 6px rgb(0 0 0 / .45); }
+.v5-plan .v5-plan-room span::before, .v5-plan .v5-plan-room span::after { content: ''; position: absolute; top: -7px; width: 2px; height: 8px; background: repeating-linear-gradient(var(--gold6) 0 2px, var(--pm-edge-gold) 2px 3px); }
+.v5-plan .v5-plan-room span::before { left: 12px; } .v5-plan .v5-plan-room span::after { right: 12px; }
+.v5-plan .v5-plan-room b { color: #fff; text-shadow: 1px 1px 0 var(--pm-edge-crimson); }
+.v5-plan .v5-plan-room small { color: #ffd3dc; }
+.v5-plan .v5-plan-room.next { z-index: 4; transform: perspective(700px) rotateX(0deg) translateY(-3px); animation: pm-popup var(--pm-t-slow) var(--pm-spring) both; }
+.v5-plan .v5-plan-room.next span { background: var(--pm-grain), var(--crimson); box-shadow: inset 0 2px 0 var(--hot), 1px 3px 0 var(--pm-edge-crimson), 4px 8px 8px rgb(0 0 0 / .5); }
+.v5-plan .v5-plan-room.done { filter: grayscale(.7) brightness(.8); opacity: .8; transform: perspective(700px) rotateX(48deg); }
+.v5-plan .v5-plan-room.tappable:active { transform: perspective(700px) rotateX(10deg) translate(1px, 2px); }
+.v6-room-crew .v5-mon { filter: drop-shadow(1px 0 0 var(--paper-edge)) drop-shadow(-1px 0 0 var(--paper-edge)) drop-shadow(0 -1px 0 var(--paper-edge)) drop-shadow(1px 2px 1px rgb(0 0 0 / .6)); }
+.v6-room-crew .down { filter: grayscale(1) brightness(.6); }
+.v6-plan-hint { color: #2a1608; background: var(--pm-manila); box-shadow: 1px 2px 0 var(--pm-edge-manila), 2px 4px 4px rgb(0 0 0 / .4); clip-path: none; rotate: -1deg; }
+
+/* the party token is a standee; dice are folded cream card */
+.v5-token, .v5-plan .v5-token { filter: drop-shadow(3px 5px 2px rgb(0 0 0 / .5)); }
+.v5-token-count { box-shadow: 0 0 0 2px var(--gold6), 1px 2px 0 2px var(--pm-edge-gold); }
+.v5-die { border-radius: 4px; background: var(--pm-cream); box-shadow: inset 1px 1px 0 #fffaf0, inset -2px -2px 0 #d8c3a6, 1px 3px 0 var(--pm-edge-cream), 2px 4px 0 #9c7a45, 3px 6px 5px rgb(0 0 0 / .45); }
+.v5-die.big { border-radius: 8px; box-shadow: inset 2px 2px 0 #fffaf0, inset -4px -4px 0 #d8c3a6, 2px 5px 0 var(--pm-edge-cream), 3px 7px 0 #9c7a45, 8px 16px 18px rgb(0 0 0 / .55); }
+.v5-dice-result { text-shadow: 2px 3px 0 var(--pm-edge-crimson); }
+.v5-dice-stage { background: radial-gradient(circle, rgb(11 6 7 / .45), transparent 70%); }
+
+/* =====================================================================================================================
+   11. Battle: a toy-theatre proscenium; fighters are standees; hits bend the paper instead of flashing colour.
+   ================================================================================================================== */
+.v4-arena { clip-path: none; border: 6px solid #1d0c12; outline: 1.5px solid rgb(231 184 76 / .85); outline-offset: -7px;
+  box-shadow: 2px 5px 0 #3a1d25, 3px 7px 0 #22111a, 6px 14px 20px rgb(0 0 0 / .55); }
+.v4-boss .v4-fighter-body, .v4-fighter.v7-director .v5-breathe { filter: none; }
+.v5-arena .v4-fighter-body::after { left: 26%; right: 14%; background: radial-gradient(closest-side, rgb(0 0 0 / .55), transparent); }
+/* name tags: cream lanyard badge for crew, crimson tag for heroes; tighter so neighbours stop overlapping */
+.v4-fighter-name, .v5-arena .v4-fighter-name { max-width: 96%; padding: 1px 5px; border-radius: 1px; text-shadow: none; font-size: .56rem; }
+.v4-crew .v4-fighter-name, .v5-arena .v4-crew .v4-fighter-name { background: var(--pm-cream); color: var(--pm-ink-on-paper); box-shadow: 1px 2px 0 var(--pm-edge-cream); }
+.v4-enemy .v4-fighter-name, .v5-arena .v4-enemy .v4-fighter-name { background: var(--crimson); color: #fff; box-shadow: 1px 2px 0 var(--pm-edge-crimson); }
+.v4-fighter.v7-director .v4-fighter-name { background: var(--gold6); color: #3a2208; box-shadow: 1px 2px 0 var(--pm-edge-gold); }
+.v4-battle-caption { position: relative; color: var(--pm-ink-on-paper); background: var(--pm-grain), var(--pm-cream); box-shadow: 1px 3px 0 var(--pm-edge-cream), 3px 6px 6px rgb(0 0 0 / .4); }
+.v4-special-banner { box-shadow: none; filter: drop-shadow(1px 2px 0 var(--pm-edge-crimson)); }
+/* die-cut numeral cards: cream face, dark core */
+.v4-float { text-shadow: -1px -1px 0 #2a0d14, 1px -1px 0 #2a0d14, -1px 1px 0 #2a0d14, 1px 1px 0 #2a0d14, 2px 3px 0 #2a0d14; font-family: var(--display); font-weight: 400; letter-spacing: .02em; }
+.v4-float-damage { color: var(--paper-edge); } .v4-float-crit { color: var(--gold6); }
+.v4-float-heal { color: #7ee0b4; } .v4-float-miss { color: #e6dcf2; } .v4-float-status { color: #d6c2ff; }
+/* paper bend on a hit (no fill tint), crumple on a KO */
+@keyframes v5-hit { 0% { transform: skewX(calc(var(--dir) * -6deg)) scaleY(.94); } 25% { transform: translateX(calc(var(--dir) * 10%)) skewX(calc(var(--dir) * -5deg)) scaleY(.95); } 60% { transform: translateX(calc(var(--dir) * 3%)); } 100% { transform: none; } }
+@keyframes v5-crit { 0% { transform: skewX(calc(var(--dir) * -10deg)) scale(.9, .88); } 25% { transform: translateX(calc(var(--dir) * 20%)) rotate(calc(var(--dir) * 8deg)) scale(.92); } 100% { transform: none; } }
+@keyframes v5-absorb { 30% { transform: scale(1.16, .82); } 60% { transform: scale(.92, 1.1); } 100% { transform: none; } }
+@keyframes v4-shake { 20% { transform: translateX(-6%) skewX(6deg) scaleY(.95); } 50% { transform: translateX(5%); } 80% { transform: translateX(-2%); } }
+@keyframes v5-cast { 30% { transform: translateY(-8%) scale(1.05); } 100% { transform: none; } }
+@keyframes v5-ko { 30% { transform: translateY(-6%) rotate(calc(var(--dir, 1) * -8deg)); } to { transform: translateY(14%) rotate(calc(var(--dir, 1) * -18deg)) scale(.6); opacity: .35; filter: grayscale(1); } }
+.v5-healed .v4-fighter-body, .v4-fighter.v4-crew[data-kind].v5-cast .v4-fighter-body, .v4-fighter.v4-crew[data-kind].v5-lunge .v4-fighter-body { filter: none; }
+.v5-heal-sparkles i { border-radius: 1px; background: var(--mint); box-shadow: 1px 2px 0 var(--pm-edge-mint); }
+/* the standee edge stays (until the processor bakes it, §4.4) but its shadow now falls down and to the right */
+.v4-sprite, .v5-char, .v5-mon {
+  filter: drop-shadow(var(--paper-cut) 0 0 var(--paper-edge)) drop-shadow(calc(-1 * var(--paper-cut)) 0 0 var(--paper-edge))
+    drop-shadow(0 var(--paper-cut) 0 var(--paper-edge)) drop-shadow(0 calc(-1 * var(--paper-cut)) 0 var(--paper-edge))
+    drop-shadow(3px 5px 3px rgb(0 0 0 / .55)); }
+.v5-arena .v4-crew .v5-mon, .v5-arena .v4-crew .v5-char, .v5-arena .v4-enemy .v5-char { filter: drop-shadow(3px 0 0 var(--paper-edge)) drop-shadow(-3px 0 0 var(--paper-edge)) drop-shadow(0 3px 0 var(--paper-edge)) drop-shadow(0 -3px 0 var(--paper-edge)) drop-shadow(4px 7px 4px rgb(0 0 0 / .5)); }
+.v7-portrait .v5-mon { filter: drop-shadow(1.5px 0 0 var(--paper-edge)) drop-shadow(-1.5px 0 0 var(--paper-edge)) drop-shadow(0 1.5px 0 var(--paper-edge)) drop-shadow(0 -1.5px 0 var(--paper-edge)) drop-shadow(2px 4px 2px rgb(0 0 0 / .55)); }
+.v7-portrait[data-locked='true'] .v5-mon { filter: brightness(0) drop-shadow(1px 2px 0 var(--rule)); }
+.v7-crown { background: linear-gradient(118deg, var(--gold6) 40%, #fff1c2 50%, var(--gold6) 60%); box-shadow: none; filter: drop-shadow(1px 2px 0 var(--pm-edge-gold)); }
+
+/* portraits: square card wells with a core edge (no overflow-clipped glow) */
+.v5-portrait, .v5-hero-portrait, .v5-slot { clip-path: none; border-radius: 0; background: radial-gradient(circle at 40% 35%, #3a1a24, var(--ink-1) 75%);
+  box-shadow: inset 0 0 0 1px rgb(231 184 76 / .55), inset 1px 1px 0 2px rgb(255 255 255 / .05), 1px 2px 0 var(--pm-edge-black-base), 2px 3px 2px rgb(0 0 0 / .35); }
+.v5-party .v5-hero-portrait { background: radial-gradient(circle at 50% 40%, #fffaf0, #e8d6c0); box-shadow: inset 0 0 0 1px rgb(42 13 20 / .2), 1px 2px 0 var(--pm-edge-manila), 2px 4px 3px rgb(42 13 20 / .3); }
+
+/* =====================================================================================================================
+   12. Gear: rarity wells become black card with a rarity RIM LAYER; pastel fills and glows are gone.
+   ================================================================================================================== */
+.v4-gear-icon.v4-gear-icon { --pm-rc: var(--r-common); border-radius: 0; animation: none; filter: none;
+  background: radial-gradient(circle at 40% 35%, #2d1720, var(--ink-1) 72%);
+  box-shadow: inset 0 0 0 2px var(--pm-rc), inset 0 0 0 3px rgb(0 0 0 / .5), inset 1px 1px 0 3px rgb(255 255 255 / .07), 1px 2px 0 color-mix(in srgb, var(--pm-rc) 45%, #000), 2px 3px 2px rgb(0 0 0 / .35); }
+.v4-gear-icon.rarity-uncommon { --pm-rc: var(--r-uncommon); } .v4-gear-icon.rarity-rare { --pm-rc: var(--r-rare); } .v4-gear-icon.rarity-epic { --pm-rc: var(--r-epic); }
+.v4-gear-icon.rarity-legendary { --pm-rc: var(--r-legendary); box-shadow: inset 0 0 0 2px var(--pm-rc), inset 0 0 0 3px #fff1c2aa, inset 0 0 0 4px rgb(0 0 0 / .45), 1px 2px 0 var(--pm-edge-gold), 2px 3px 2px rgb(0 0 0 / .35); }
+.v4-gear-icon.rarity-mythic { --pm-rc: var(--r-mythic); box-shadow: inset 0 0 0 2px var(--crimson), inset 0 0 0 3px var(--pm-rc), inset 0 0 0 4px rgb(0 0 0 / .45), 1px 2px 0 var(--pm-edge-crimson), 2px 3px 2px rgb(0 0 0 / .35); }
+.v4-gear-icon.rarity-absurd { --pm-rc: var(--r-absurd); border: 3px solid transparent;
+  background: radial-gradient(circle at 40% 35%, #2d1720, var(--ink-1) 72%) padding-box, linear-gradient(120deg, #2fd6cf, #e7b84c 35%, #ff3d8b 65%, #2fd6cf) border-box;
+  box-shadow: 1px 2px 0 #1a6f6b, 2px 3px 2px rgb(0 0 0 / .35); }
+.v4-gear-icon img, .v4-gear-icon .atlas-art { filter: drop-shadow(1px 2px 0 rgb(0 0 0 / .4)); }
+.g6-cell .v4-gear-icon.v4-gear-icon, .g6-forge-item .v4-gear-icon.v4-gear-icon.v4-gear-icon { background: transparent; box-shadow: none; border: 0; }
+/* inventory cells: z1 chits with the rarity as a coloured card rim */
+.g6-cell { --pm-face: radial-gradient(circle at 40% 30%, #2d1720, var(--ink-1) 75%); --pm-ring: var(--rc, var(--r-common)); --pm-ring-w: 2px; --pm-e: color-mix(in srgb, var(--rc, #8d8287) 45%, #000); }
+.g6-cell[data-rarity='legendary'] { --pm-lip: inset 0 0 0 3px #fff1c299; }
+.g6-cell[data-rarity='mythic'] { --pm-lip: inset 0 0 0 3px var(--crimson); }
+.g6-cell[data-rarity='absurd'] { --pm-face: radial-gradient(circle at 40% 30%, #2d1720, var(--ink-1) 75%) padding-box, linear-gradient(120deg, #2fd6cf, #e7b84c 35%, #ff3d8b 65%, #2fd6cf) border-box; --pm-ring-w: 0px; }
+.g6-cell[data-rarity='absurd']::before { border: 3px solid transparent; }
+.g6-cell-lv { clip-path: none; box-shadow: 1px 1px 0 rgb(0 0 0 / .5); }
+.g6-badge.affix { box-shadow: none; }
+.g6-forge-row { --pm-ring: transparent; --pm-face: var(--pm-grain), linear-gradient(90deg, color-mix(in srgb, var(--rc) 18%, var(--ink-2)), var(--ink-1) 55%); --pm-lip: inset 4px 0 0 var(--rc); }
+.g6-item-head .v4-gear-icon.big, .g6-reveal-item .v4-gear-icon.big { clip-path: none; border-radius: 0; background: radial-gradient(circle at 40% 35%, #2d1720, var(--ink-0) 75%);
+  box-shadow: inset 0 0 0 3px var(--rc), inset 0 0 0 4px rgb(0 0 0 / .45), 2px 4px 0 color-mix(in srgb, var(--rc) 45%, #000), 4px 8px 8px rgb(0 0 0 / .4); }
+.g6-item-head { border-bottom: 0; background: linear-gradient(var(--gold6), var(--gold6)) 0 100% / 40px 2px no-repeat; }
+.g6-affix { background: rgb(255 61 139 / .1); box-shadow: inset 4px 0 0 var(--hot), 1px 2px 0 rgb(0 0 0 / .3); }
+.g6-res { clip-path: none; background: var(--ink-0); box-shadow: inset 1px 1px 0 rgb(0 0 0 / .6), inset -1px -1px 0 rgb(255 255 255 / .06); }
+.g6-res b { text-shadow: 0 1px 0 rgb(0 0 0 / .5); }
+.g6-locked { --pm-face: var(--pm-grain), repeating-linear-gradient(-45deg, var(--ink-1) 0 12px, var(--ink-2) 12px 24px); }
+.g6-mini { clip-path: none; box-shadow: inset 0 0 0 1px var(--rule), 1px 2px 0 rgb(0 0 0 / .4); }
+/* Treasury: chests cast their shadow to the lower right; no glow on the legendary chest */
+.g6-chest-card[data-chest='rare'] { --pm-face: var(--pm-grain), linear-gradient(170deg, #3a0b18, var(--ink-2) 55%); --pm-e: var(--pm-edge-crimson); }
+.g6-chest-card[data-chest='legendary'] { --pm-face: var(--pm-grain), radial-gradient(120% 90% at 15% 30%, #3b1a0c, var(--ink-1) 70%); --pm-e: var(--pm-edge-gold); --pm-line: rgb(231 184 76 / .6); }
+.g6-chest, .g6-chest[data-chest='legendary'] { filter: drop-shadow(3px 5px 0 rgb(0 0 0 / .55)); }
+.g6-chest.opening::after { background: radial-gradient(closest-side, #fff4c8cc, transparent); }
+.g6-treasury .g6-h { margin-top: 10px; }
+/* chest reveal: dealt cards with rarity rims (z4), rays are cut paper */
+.g6-reveal { background: radial-gradient(70% 50% at 30% 30%, #3a0b16f0, #0b0607f5 70%); }
+.g6-reveal-item, .g6-reveal-item.burst { clip-path: none; background: var(--pm-grain), linear-gradient(170deg, #2a1520, var(--ink-1));
+  box-shadow: inset 0 0 0 3px var(--rc), inset 0 0 0 4px rgb(0 0 0 / .4), 2px 5px 0 color-mix(in srgb, var(--rc) 45%, #000), 6px 14px 16px rgb(0 0 0 / .55); }
+.g6-reveal-item.burst { box-shadow: inset 0 0 0 3px var(--gold6), inset 0 0 0 4px #fff1c2aa, 2px 5px 0 var(--pm-edge-gold), 6px 14px 16px rgb(0 0 0 / .55); }
+.g6-reveal-item.burst::before { background: repeating-conic-gradient(from 0deg, #e7b84c30 0 8deg, transparent 8deg 22deg); }
+
+/* =====================================================================================================================
+   13. Hire, Company and the v0.7 meta screens (WP-13: menus that fit a phone).
+   ================================================================================================================== */
+/* hero banners on utility tabs shrink to a 64 px printed header strip, so the first control is above the fold */
+.v4-scene-banner { height: 64px; margin: -10px -10px 0; border-bottom: 0; box-shadow: 0 2px 0 var(--gold6), 0 3px 0 var(--pm-edge-gold), 2px 7px 8px rgb(0 0 0 / .45); }
+.v4-scene-banner img { object-position: 50% 42%; filter: brightness(.92); }
+.v4-scene-banner::after { background: linear-gradient(90deg, rgb(11 6 7 / .25), transparent 40%, rgb(11 6 7 / .35)); }
+.v5-staffcam { clip-path: none; background: var(--pm-grain), linear-gradient(170deg, #24121b, var(--ink-1)); box-shadow: inset 1px 1px 0 rgb(255 255 255 / .06), 1px 2px 0 var(--pm-edge-black-base), 2px 4px 4px rgb(0 0 0 / .35); }
+.v4-company .v5-staffcam, .v4-tavern .v5-staffcam { padding: 2px 6px; }
+.v4-rank-card { --pm-face: var(--pm-grain), linear-gradient(160deg, #3a0b18, var(--ink-2) 50%, var(--ink-1)); }
+.v4-attr .v4-ui-icon, .v4-floor-goal .v4-ui-icon { filter: drop-shadow(1px 2px 0 rgb(0 0 0 / .45)); }
+.v4-attr-buy .v4-buy-max { min-height: 30px; }
+.v4-soul-list li { padding: 8px 10px; }
+.v6-handbook-row { min-height: 54px; }
+.v7-entry { --pm-line: rgb(231 184 76 / .5); }
+.v7-badge { clip-path: none; box-shadow: 1px 2px 0 var(--pm-edge-hot); }
+.v7-badge.quiet { box-shadow: inset 0 0 0 1px var(--gold6), 1px 2px 0 rgb(0 0 0 / .5); }
+.v7-tag { clip-path: none; box-shadow: inset 0 0 0 1px currentColor, 1px 2px 0 rgb(0 0 0 / .4); }
+.v7-rarity-badge { box-shadow: 1px 2px 0 rgb(0 0 0 / .45); }
+.v7-stats div, .v61-stats div { background: var(--ink-0); box-shadow: inset 1px 1px 0 rgb(0 0 0 / .6), inset -1px -1px 0 rgb(255 255 255 / .05); }
+.v7-grade b { clip-path: none; box-shadow: 1px 2px 0 var(--pm-edge-gold); background: linear-gradient(118deg, transparent 30%, #fff4c866 46%, transparent 60%), var(--gold6); }
+.v7-grade.grade-5 b, .v7-grade.grade-6 b, .v7-grade.grade-7 b, .v7-grade.grade-8 b { background: var(--crimson); box-shadow: 1px 2px 0 var(--pm-edge-crimson); }
+.v7-dir-card[data-locked='true'] { --pm-line: var(--rule); --pm-face: var(--pm-grain), var(--ink-1); }
+.v7-chair { --pm-face: var(--pm-grain), linear-gradient(90deg, #3a0b18, var(--ink-1)); --pm-line: rgb(231 184 76 / .55); }
+.v7-chair[data-empty='true'] { --pm-line: var(--rule); }
+.v7-home-row .v7-picker { box-shadow: 2px 5px 0 var(--pm-edge-black), 6px 14px 20px rgb(0 0 0 / .6); background: var(--pm-grain), var(--ink-1); }
+.v5-staffcam .v5-staff-art, .v6h-coach .v5-staff-art { filter: none; }
+
+/* Case Files binder: a binder page; unfiled slots are blank card with a dashed cut-here line */
+.v7-card[data-owned='false'] { --pm-face: var(--ink-0); --pm-e: transparent; --pm-shadow: none; outline: 1px dashed rgb(183 154 162 / .35); outline-offset: -4px; }
+.v7-card[data-owned='true'] { --pm-face: var(--pm-grain), linear-gradient(170deg, #fbf1e3, var(--pm-cream)); --pm-e: var(--pm-edge-cream); --text: var(--pm-ink-on-paper); --text-dim: var(--pm-ink-dim-on-paper); }
+.v7-card[data-owned='true'] figcaption { color: var(--pm-ink-on-paper); }
+.v7-copies { box-shadow: 1px 1px 0 var(--pm-edge-crimson); }
+
+/* Daily Briefing: a manila clipboard with a gold clip; objectives are cream index cards in ONE column */
+.v6-drawer .v7-clipboard:not(.v7-entry) { padding: 22px 10px 12px; background: var(--pm-grain), linear-gradient(170deg, #8a5a2c, #6e4420); box-shadow: inset 1px 1px 0 rgb(255 255 255 / .15), 2px 4px 0 #3a220c, 4px 10px 14px rgb(0 0 0 / .5); }
+.v6-drawer .v7-clipboard:not(.v7-entry)::before { top: -4px; width: 86px; height: 20px; background: linear-gradient(118deg, #b98a32 30%, #fff1c2 46%, var(--gold6) 60%); clip-path: polygon(14% 0, 86% 0, 100% 70%, 92% 100%, 8% 100%, 0 70%); filter: drop-shadow(1px 2px 0 var(--pm-edge-gold)); }
+.v7-objectives { gap: 10px; }
+.v7-objective { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 10px 12px; }
+.v7-objective > .v7-btn, .v7-objective > .v7-badge { align-self: center; }
+.v7-briefing-foot { --pm-face: var(--pm-grain), var(--ink-1); gap: 6px; }
+/* the streak: punched holes; filled days carry a gold foil eyelet */
+.v7-streak { gap: 6px; }
+.v7-streak i { width: 16px; height: 16px; clip-path: none; border-radius: 50%; background: var(--ink-0); box-shadow: inset 1px 2px 2px rgb(0 0 0 / .8), 0 1px 0 rgb(255 255 255 / .08); }
+.v7-streak i[data-on='true'] { background: radial-gradient(circle, var(--ink-0) 0 3px, var(--gold6) 3.5px 6px, var(--pm-edge-gold) 6.5px); box-shadow: 1px 2px 0 rgb(0 0 0 / .5); }
+/* Home briefing chip: a clipboard card (v0.7's clip ornament sized ::before; the face needs the whole box) */
+.v7-entry.v7-clipboard::before { width: auto; height: auto; transform: none; left: 0; top: 0; }
+.v7-home-row .v7-clipboard { --pm-face: var(--pm-grain), linear-gradient(170deg, #2a1520, var(--ink-2)); }
+
+/* Strategy Board: one vertical path, lanes stacked; no sideways cut-off at 360 px. Lane titles stay pinned while
+   their path scrolls under them (the lane "tab"). */
+.v7-lanes { grid-template-columns: minmax(0, 1fr); overflow: visible; gap: 16px; }
+.v7-lane { padding: 0 10px 12px; gap: 8px; --pm-face: var(--pm-grain), linear-gradient(180deg, #24121b, var(--ink-1)); }
+.v7-lane h3 { position: sticky; top: -12px; z-index: 2; margin: 0 -10px; padding: 12px 12px 8px; font-size: 1.15rem; text-shadow: 2px 2px 0 var(--crimson);
+  background: var(--pm-grain), linear-gradient(180deg, #2a1520 70%, rgb(34 17 26 / 0)); }
+.v7-nodes { position: relative; gap: 8px; padding-left: 4px; }
+.v7-nodes::before { content: ''; position: absolute; left: 16px; top: 14px; bottom: 14px; width: 0; border-left: 2px dashed rgb(241 227 211 / .45); }
+.v7-node { position: relative; grid-template-columns: 26px minmax(0, 1fr); gap: 2px 10px; padding: 8px 10px; clip-path: none; font-size: .78rem;
+  background: var(--ink-1); box-shadow: inset 1px 1px 0 rgb(255 255 255 / .05), 1px 2px 0 var(--pm-edge-black-base), 2px 3px 2px rgb(0 0 0 / .3); }
+.v7-node > span { width: 26px; height: 26px; clip-path: none; border-radius: 50%; background: var(--ink-2); box-shadow: inset 0 0 0 2px var(--rule), 1px 2px 0 rgb(0 0 0 / .5); }
+.v7-node b { font-size: .86rem; }
+.v7-node[data-state='owned'] { background: var(--pm-grain), linear-gradient(170deg, #fbf1e3, var(--pm-cream)); color: var(--pm-ink-on-paper); box-shadow: 1px 2px 0 var(--pm-edge-cream), 2px 3px 2px rgb(0 0 0 / .3); }
+.v7-node[data-state='owned'] small { color: var(--pm-ink-dim-on-paper); }
+.v7-node[data-state='owned'] > span { background: radial-gradient(circle at 40% 35%, #fff1c2, var(--gold6) 60%); color: #3a2208; box-shadow: 1px 2px 0 var(--pm-edge-gold); }
+.v7-node[data-state='owned']::after { content: 'APPROVED'; position: absolute; right: 8px; top: 6px; padding: 0 4px; font: 400 .62rem/1.3 var(--display); letter-spacing: .08em; color: #1f8f66; border: 2px double currentColor; transform: rotate(-8deg); opacity: .8; }
+.v7-node[data-state='next'] { translate: 0 -2px; background: var(--pm-grain), linear-gradient(170deg, #3a0b18, var(--ink-2)); box-shadow: inset 0 0 0 2px var(--hot), 2px 4px 0 var(--pm-edge-hot), 4px 8px 8px rgb(0 0 0 / .45); }
+.v7-node[data-state='next'] > span { background: var(--hot); color: #fff; box-shadow: 1px 2px 0 var(--pm-edge-hot); }
+.v7-node[data-state='locked'] { opacity: .6; }
+.v7-node[data-milestone='true'] > span { box-shadow: inset 0 0 0 2px var(--gold6), 1px 2px 0 rgb(0 0 0 / .5); }
+.v7-node[data-milestone='true'][data-state='owned'] b { color: #8a5a1c; }
+.v7-board-head { padding: 8px 10px; background: var(--ink-0); box-shadow: inset 1px 1px 0 rgb(0 0 0 / .6), inset -1px -1px 0 rgb(255 255 255 / .05); }
+
+/* =====================================================================================================================
+   14. Home: chips are manila folder labels; the play button and chips sit at z2, under any drawer.
+   ================================================================================================================== */
+.v6-home-head h1 { text-shadow: 2px 2px 0 var(--crimson); }
+.v6-home-nav .v4-secondary { min-height: 40px; }
+.v6-home-chips { gap: 8px; }
+.v6-chip { padding: 7px 10px 6px; }
+.v7-home-row { gap: 8px; }
+.v7-home-row .v7-clipboard { padding: 7px 10px; }
+.v6-home-plan > .v5-board-viewport { height: 100%; }
+
+/* raid frame */
+.v6-raid-mode .v5-raid-controls { background: linear-gradient(rgb(11 6 7 / 0), var(--ink-0) 16px); }
+.v5-raid-pips i { box-shadow: 1px 2px 0 rgb(0 0 0 / .5); }
+.v5-dungeon-num { clip-path: none; box-shadow: 1px 2px 0 var(--pm-edge-crimson); }
+.v5-cleared-badge { clip-path: none; box-shadow: 1px 2px 0 var(--pm-edge-mint); }
+.v5-skill-chip { box-shadow: 1px 2px 0 rgb(0 0 0 / .4); }
+.v5-warning, .v4-banner { box-shadow: inset 4px 0 0 var(--crimson), 1px 2px 0 rgb(0 0 0 / .4); }
+.v4-ceremony { background: radial-gradient(circle at 30% 25%, #4a0d1c, #0b0607 70%); }
+.v4-confetti i { background: hsl(calc(var(--i) * 37deg) 70% 58%); border-bottom: 3px solid rgb(0 0 0 / .3); }
+.v61-stats dd, .v7-stats dd { text-shadow: none; }
+.v61-rename input { border: 0; box-shadow: inset 1px 1px 0 rgb(0 0 0 / .6), 0 0 0 1px var(--gold6); }
+
+/* =====================================================================================================================
+   15. Phone fit (WP-13): nothing scrolls sideways at 360 px; tighter on short phones.
+   ================================================================================================================== */
+.v4-content { overflow-x: hidden; }
+.v6-drawer-body { overflow-x: hidden; }
+@media (max-width: 380px) {
+  .v6-home-head h1 { font-size: 1.6rem; }
+  .v6-chip { font-size: .72rem; padding: 6px 8px; }
+  .v4-attr { grid-template-columns: 26px minmax(0, 1fr) auto; gap: 6px; padding: 8px; }
+  .v4-attr-buy .v4-buy { min-width: 74px; }
+  .v7-objective { padding: 9px 10px; }
+  .v4-tabs button { font-size: .56rem; letter-spacing: .06em; }
+}
+@media (max-height: 700px) {
+  .v4-scene-banner { height: 52px; }
+}
+
+/* =====================================================================================================================
+   16. Reduced motion: every paper motion becomes a one-frame change.
+   ================================================================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .v6-drawer, .v4-sheet, .v61-build, .v4-toast, .v5-levelup, .v6-stamp, .pm-stamp, .pm-popup, .pm-flip, .pm-holo,
+  .v6-play, .v6-raid-pill, .v4-glow, .v5-plan .v5-plan-room.next { animation: none !important; }
+  .v4-tabs button, .v5-plan .v5-node, .v5-plan .v5-plan-room, :is(.v4-primary, .v4-secondary, .v4-buy, .g6-btn, .v7-btn)::after { transition: none !important; }
+}
