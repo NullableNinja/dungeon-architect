@@ -2118,3 +2118,28 @@ Each commit must include at least one new change marker. Include date/time with 
 - GitHub Pages served gh-pages d8d38ec (bundle index-Bb6P5StK.js) about 40 s after the push.
 - Live phone smoke (tests/e2e against https://nullableninja.github.io/dungeon-architect/): 40/40 at 390×844 and 360×640, zero browser errors.
 - Next: v0.9.1 polish from the review minors; v0.10 battle controls in progress.
+
+<!-- change: 20261224-claude-audit-rex-001 -->
+### 20261224-claude-audit-rex-001 — Rex QA stress test of v0.9.0 (docs/audits/2026-12-24-rex-qa.md)
+- Date: 2026-12-23 UTC (overnight audit batch, dated 2026-12-24). Actor: Claude as "Rex", the QA lead persona. Base `cd49e44` (v0.9.0 live). Probes and docs only; no gameplay code changed. Not pushed.
+- Findings: 16 (Blocker 0, Critical 2, Major 5, Minor 9), ranked by severity × likelihood. Top items:
+  - REX-01: a second tab silently overwrites the save (also a save-scum checkpoint).
+  - REX-02: Auto-continue stalls after Relocate team.
+  - REX-03: after a clock correction, supervisors and the briefing stay frozen until real time catches up.
+  - REX-04: the late-game Gear tab freezes 4.4 s (18.7 s at 4× CPU) with 1,681 items.
+  - REX-05: under reduced motion, level-up toasts never leave.
+  - REX-10: a huge `itemDust` in a save hangs every Collect.
+- Solid:
+  - 1,926 randomly interleaved raids (66 k steps) with 0 internal errors, 0 invariant breaks and 0 stuck raids.
+  - 6,498 mutated saves with 0 crashes (the only hang is REX-10).
+  - 10 buyout loops stay finite and round-trip.
+  - All 19 golden saves reload cleanly at random moments at both viewports.
+  - A 207-raid browser farm and 45-minute sessions showed no timer or DOM growth and 0 page errors.
+- Evidence:
+  - `npm test`: 89 files / 1,261 passed (27 skipped, of which 10 are the new probes).
+  - `tsc` clean; build OK.
+  - Probes in `tests/audit-probes/` (run with `REX_PROBES=1`; Playwright scripts in `rex-pw/`). [Work log](worklogs/claude/20261224-claude-audit-rex-001.md).
+- Next:
+  - Lead developer: REX-01, 02, 05 and 10 for v0.9.x.
+  - Tommy: the REX-03 briefing re-roll (X-12 follow-up) and REX-04's hard inventory cap.
+  - Codex: repeat `rex-pw/auto.cjs` and `heavy2.cjs` on a physical low-end Android phone.
