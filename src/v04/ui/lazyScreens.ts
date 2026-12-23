@@ -20,8 +20,9 @@ export const CHUNK_RETRY_TEXT = 'Couldn’t load this screen. Tap to retry';
 export function lazyScreen<M, C extends ComponentType<any>>(load: () => Promise<M>, pick: (m: M) => C) {
   let loaded: M | undefined;
   let pending: Promise<M> | undefined;
+  let failed = false;
   const fetch = () => {
-    if (!pending) pending = load().then(m => (loaded = m), e => { pending = undefined; throw e; });
+    if (!pending) pending = load().then(m => { loaded = m; failed = false; loadsChanged(); return m; }, e => { pending = undefined; throw e; });
     return pending;
   };
   type Mod = { default: ComponentType<Props<C>> };
@@ -29,13 +30,14 @@ export function lazyScreen<M, C extends ComponentType<any>>(load: () => Promise<
     createElement('button', { type: 'button', className: 'v4-secondary', onClick: () => retry() }, CHUNK_RETRY_TEXT))) as unknown as ComponentType<Props<C>>;
   const make = () => lazy<ComponentType<Props<C>>>(() => (loaded !== undefined
     ? { then: (resolve: (m: Mod) => void) => resolve({ default: pick(loaded as M) }) } as unknown as Promise<Mod>
-    : fetch().catch(() => fetch()).then((m): Mod => ({ default: pick(m) }), (): Mod => ({ default: Failed }))));
+    : fetch().catch(() => fetch()).then((m): Mod => ({ default: pick(m) }), (): Mod => { failed = true; return { default: Failed }; })));
   // One lazy per attempt, shared by every mount, so a failed attempt settles once instead of re-importing per render.
   let current = make(), version = 0;
   const listeners = new Set<() => void>();
   const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
   const snapshot = () => version;
   function retry() {
+    failed = false;
     current = make();
     version++;
     for (const fn of listeners) fn();
@@ -44,8 +46,21 @@ export function lazyScreen<M, C extends ComponentType<any>>(load: () => Promise<
     useSyncExternalStore(subscribe, snapshot, snapshot);
     return createElement(current, props);
   }
-  return { Component, fetch, retry };
+  const api = { Component, fetch, retry, ready: () => loaded !== undefined, retryIfFailed: () => { if (failed) retry(); } };
+  allScreens.add(api);
+  return api;
 }
+
+/**
+ * v0.9.2 R-099 (REX-14): every screen whose chunk failed retries by itself when the browser comes back online, so the
+ * player needn't tap at all. (Rex's "two taps" was an explainer drawer that opened over the Retry button, which ate
+ * the first tap; V04App now holds a tab's explainer until its screen has loaded, see `screenReady`.)
+ */
+const allScreens = new Set<{ retryIfFailed: () => void }>();
+const loadListeners = new Set<() => void>();
+let loadVersion = 0;
+function loadsChanged() { loadVersion++; for (const fn of loadListeners) fn(); }
+if (typeof window !== 'undefined') window.addEventListener('online', () => { for (const s of allScreens) s.retryIfFailed(); });
 const screen = lazyScreen;
 
 const crew = screen(() => import('./CrewScreen'), m => m.CrewScreen);
@@ -54,6 +69,13 @@ const company = screen(() => import('./CompanyScreen'), m => m.CompanyScreen);
 const hire = screen(() => import('./TavernScreen'), m => m.TavernScreen);
 
 export const CrewScreen = crew.Component;
+const BY_TAB = { crew, gear, company, hire } as const;
+/** v0.9.2 R-099: has this tab's chunk loaded (so its screen, not a Retry button, is on show)? */
+export const screenReady = (tab: string) => (tab in BY_TAB ? BY_TAB[tab as keyof typeof BY_TAB].ready() : true);
+/** Re-render the caller when a tab chunk finishes loading (pairs with `screenReady`). */
+export function useScreenLoads(): number {
+  return useSyncExternalStore(fn => { loadListeners.add(fn); return () => { loadListeners.delete(fn); }; }, () => loadVersion, () => loadVersion);
+}
 export const GearScreen = gear.Component;
 export const CompanyScreen = company.Component;
 export const TavernScreen = hire.Component;

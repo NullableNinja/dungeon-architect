@@ -15,7 +15,7 @@ import {
  * engine expects numbers. Repair used to trust these, so a damaged save could load and then show NaN stats or crash
  * the first raid. This pass makes every field the engine reads well-formed (falling back to safe defaults) and
  * voids an in-progress raid or outcome card it cannot vouch for. It never throws; decodeSave still refuses saves
- * missing the company itself. Values that are already well-formed pass through unchanged.
+ * missing the company itself (or its seed, crew or inventory). Values that are already well-formed pass through unchanged.
  */
 type Obj = Record<string, unknown>;
 const isObj = (x: unknown): x is Obj => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -67,7 +67,8 @@ export function sanitizeCompany<T>(raw: T): T {
   c.attributes = Object.fromEntries(CORES.map(k => [k, clampInt(attributes[k], 0, MAX_ATTRIBUTE, 0)]));
   const souls = isObj(c.soulLevels) ? c.soulLevels : {};
   c.soulLevels = Object.fromEntries(SUBS.map(k => [k, clampInt(souls[k], 0, MAX_SOUL_LEVEL, 0)]));
-  for (const k of ['gold', 'souls', 'bones', 'gems'] as const) if (k in c) c[k] = Math.min(HUGE, amount(c[k]));
+  // v0.9.2 R-004 (REX-09): gold and souls are always repaired (a missing or null one used to refuse the whole save).
+  for (const k of ['gold', 'souls', 'bones', 'gems'] as const) if (k in c || k === 'gold' || k === 'souls') c[k] = Math.min(HUGE, amount(c[k]));
   // v0.7 Investor Buyout shares multiply gold, XP, bones and stats; a corrupt count can't be allowed to overflow them.
   for (const k of ['shares', 'buyouts'] as const) if (k in c) c[k] = Math.min(MAX_SHARES, whole(c[k]));
   if ('lineup' in c && !Array.isArray(c.lineup)) c.lineup = [];

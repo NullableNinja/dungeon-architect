@@ -689,8 +689,9 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
     ...(exitVoucher ? { exitVoucher: held + 1 } : {}), // v0.8 recruiting D2
     ...(fee > 0 ? { franchiseFee: fee } : {}), // v0.8 franchise
   };
+  const { lossStreak: streak, ...kept } = next; // v0.9.2 R-071: losses in a row live on the company, so a reload keeps them
   const done: CompanyState = {
-    ...next, raid: null, lastOutcome: outcome,
+    ...kept, raid: null, lastOutcome: outcome, ...(won ? {} : { lossStreak: (streak ?? 0) + 1 }),
     counters: { ...next.counters, raidsWon: next.counters.raidsWon + (won ? 1 : 0), raidsLost: next.counters.raidsLost + (won ? 0 : 1) },
     // v0.8 exploit fix X-03: the tavern only refreshes after a raid that got somewhere (the A-05 exit-toll test: not a
     // Leave before any fight or boss gate), so a turn-0 Leave can't re-roll the recruits for free.

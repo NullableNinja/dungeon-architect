@@ -224,7 +224,7 @@ export function repairDivisions(c: CompanyState): CompanyState {
         const fixed: DungeonState = { ...rest, bosses: { mini: [], mid: [], final: [] }, rooms: {}, lastClaim: Number.isFinite(d.lastClaim) && d.lastClaim >= 0 ? d.lastClaim : 0 };
         for (const gate of BOSS_GATES) fixed.bosses[gate] = keep(d.bosses?.[gate]).slice(0, capacity(fixed, { kind: 'boss', gate }, slotsFor));
         d.tiles.forEach((t, i) => { if (t.kind === 'minion_room') fixed.rooms[String(i)] = keep(d.rooms?.[String(i)]).slice(0, capacity(fixed, { kind: 'room', tile: i }, slotsFor)); });
-        if (fixed.itemDust !== undefined && !(Number.isFinite(fixed.itemDust) && fixed.itemDust >= 0)) fixed.itemDust = 0;
+        if (fixed.itemDust !== undefined) fixed.itemDust = Number.isFinite(fixed.itemDust) && fixed.itemDust >= 0 ? Math.min(0.999999, fixed.itemDust) : 0; // v0.9.2 R-003
         if (fixed.clockDebtMs !== undefined && !(Number.isFinite(fixed.clockDebtMs) && fixed.clockDebtMs > 0)) delete fixed.clockDebtMs; // v0.8 X-08
         if (fixed.clockForfeitMs !== undefined && !(Number.isFinite(fixed.clockForfeitMs) && fixed.clockForfeitMs > 0)) delete fixed.clockForfeitMs; // v0.8 review M-1
         if (typeof director === 'string' && joined.has(director) && !chairs.has(director)) { chairs.add(director); fixed.director = director; }

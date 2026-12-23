@@ -1,7 +1,7 @@
 import { RARITY_MULT, UNLOCKS } from './data';
 import { CONTENT, gearDef } from './content';
 import { attributeCost, canPromote, rankCap, soulCost } from './economy';
-import { addXp, buySoulLevel, buyAttribute, equip, exitVouchers, hire, hirePrice, levelItem, levelItemCost, promote, tavernRarities } from './actions';
+import { addXp, buySoulLevel, buyAttribute, equip, exitVouchers, hire, hirePrice, levelItem, levelItemCost, promote, soulCap, tavernRarities } from './actions';
 import { newCompany, type CompanyState } from './company';
 import { capacity, claimIncome, dungeonOf, emptyDesks, hireManager, hireTemps, levelUpManager, postOf, postsOf, station, stationedIn, tempCount, totalLevels, upgradePrice, upgradeTile, type DungeonState, type Post } from './dungeon';
 import { incomePerHour, managerCost, managerLevelCost } from './data05';
@@ -24,6 +24,15 @@ import { isUnlocked } from './unlocks'; // v0.9 WP-12
 export const SECONDS = { roll: 5, battle: 22, choice: 6 };
 const CARD_PREFERENCE = ['revive_once', 'lifesteal', 'heal_after_wave', 'stat_pct', 'shield_start', 'double_strike_chance', 'execute_below', 'thorns', 'gold_pct', 'souls_pct'];
 const SOUL_PRIORITY: SubId[] = ['hp', 'atk', 'mag', 'def', 'res', 'spd', 'crit', 'critdmg', 'dodge', 'goldfind'];
+/**
+ * The soul stat the simulated player tunes next: the lowest level in SOUL_PRIORITY order. v0.9.2 R-097 (REX-16): capped
+ * stats (crit, dodge) are skipped, as the UI disables them; buying one threw "That stat is already at its cap." after
+ * about 40 h with the smart options.
+ */
+export function soulPick(c: CompanyState): SubId | undefined {
+  return SOUL_PRIORITY.filter(sub => { const cap = soulCap(sub); return cap === null || c.soulLevels[sub] < cap; })
+    .sort((a, b) => c.soulLevels[a] - c.soulLevels[b])[0];
+}
 const attempt = <T,>(fn: () => T): T | null => { try { return fn(); } catch { return null; } };
 /** v0.7 Strategy Board climb order for the policy player: the branch with the fewest nodes, ties in this order. */
 const TALENT_ORDER: BranchId[] = ['finance', 'hr', 'operations', 'rnd'];
@@ -225,12 +234,12 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
     if (best?.kind === 'core') { c = track('training', buyAttribute(c, core!)); continue; }
     if (best?.kind === 'gear') { c = track('forge', levelItem(c, gearPick!.uid)); continue; }
     if (best?.kind === 'tile') { c = track('build', upgradeTile(c, n, tilePick!.i)); continue; }
-    const sub = [...SOUL_PRIORITY].sort((a, b) => c.soulLevels[a] - c.soulLevels[b])[0]!;
-    const soulPrice = c.rank >= UNLOCKS.soulTuning ? soulCost(c.soulLevels[sub] + 1) : Infinity;
+    const sub = soulPick(c);
+    const soulPrice = sub && c.rank >= UNLOCKS.soulTuning ? soulCost(c.soulLevels[sub] + 1) : Infinity;
     // v0.7: a Strategy Board node when it costs no more than three soul-tuning levels would.
     const branch = TALENT_ORDER.filter(b => c.talents[b] < NODES_PER_BRANCH).sort((a, b) => c.talents[a] - c.talents[b])[0];
     if (opts.talents && branch && c.souls >= nextTalentCost(c) && nextTalentCost(c) <= 3 * soulPrice) { c = buyTalent(c, branch); continue; }
-    if (c.souls >= soulPrice) { c = buySoulLevel(c, sub); continue; }
+    if (sub && c.souls >= soulPrice) { c = buySoulLevel(c, sub); continue; }
     break;
   }
   // v0.7 roster: from rank 6, a Hiring Contract whenever 150 gems are banked, until every legendary type is on staff.

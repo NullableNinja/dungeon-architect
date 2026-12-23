@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from 'react';
 import { V04_SAVE_KEY } from '../engine/save';
+import { writeBackup } from './saveSlot';
 
 /** Last-resort safety net: an unexpected crash shows a recovery screen instead of a blank page (review C1). */
 export class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
@@ -8,7 +9,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
   private backupAndReset = () => {
     try {
       const raw = window.localStorage.getItem(V04_SAVE_KEY);
-      if (raw) window.localStorage.setItem(`${V04_SAVE_KEY}:backup-${Date.now()}`, raw);
+      if (raw) writeBackup(window.localStorage, raw); // v0.9.2 R-004: the newest 3 are kept (these used to pile up until the quota was full)
       window.localStorage.removeItem(V04_SAVE_KEY);
     } catch { /* storage unavailable: reload anyway */ }
     window.location.reload();
