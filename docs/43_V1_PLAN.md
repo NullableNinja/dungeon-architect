@@ -141,6 +141,8 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Doc 41 decisions 3–15 | take the roadmap's recommendation unless Tommy says otherwise; recorded here as each lands | lead (delegated) |
 | Publishing: publish every build as soon as its checks pass, without asking (standing approval, 2026-12-24) | yes | Tommy |
 | Navigation: Defend on every screen, rooms as menus | yes | Tommy |
+| "Train N levels" batch spends at most half the gold per tap (always at least one affordable level) | yes | lead |
+| The Big Call is memory-only for now (a mid-raid reload can make a later fork the Big Call); a save field later if it matters | accept for now | lead |
 | Readiness #1: rein in the idle runaway (taper offline income, slower supervisor income growth) with an idle-schedule 40 h guard (3 × 20 min a day) | yes | lead (delegated) |
 | Readiness #2: soften D1 and D2 raid 3 for a new company; autopilot pauses after a 2nd loss in a row and invites hand play | yes | lead (delegated) |
 | Readiness #12: Briefing rewards never expire at midnight (they wait), no streak reset penalty, Exit Interview vouchers past the cap convert instead of vanishing | yes (Priya's ethics rules) | lead (delegated) |

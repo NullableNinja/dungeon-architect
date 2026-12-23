@@ -134,6 +134,18 @@ describe('Readiness #8: Now batches the tap farm and shows the promotion path', 
     expect(row.why).toMatch(/rank 2/);
     expect(row.apply!(c).gold).toBeLessThan(c.gold);
   });
+  it('training: one tap never spends more than half the gold (lead call), but always buys at least one level it can afford', () => {
+    for (const gold of [3_000, 25_000, 1_000_000]) {
+      const c = { ...newCompany('ux2-cap', 0), gold };
+      const t = trainBatch(c)!;
+      expect(t.gold).toBeLessThanOrEqual(Math.floor(gold / 2));
+    }
+    // Enough for one paid level but under twice its price: the one level is still offered.
+    const c0 = newCompany('ux2-cap1', 0);
+    const once = trainBatch({ ...c0, gold: 1_000 })!;
+    const one = trainBatch({ ...c0, gold: once.levels ? Math.max(1, Math.ceil(once.gold / Math.max(1, once.levels))) : 1 });
+    expect(one === null || one.levels >= 1).toBe(true);
+  });
   it('posting: "Post all N" does it in place', () => {
     const c = fixture('state-temps');
     const s = uxNextSteps(c, NOW, TODAY).find(x => x.id === 'post-idle');

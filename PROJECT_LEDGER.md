@@ -2758,3 +2758,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Docs:** [doc 43](docs/43_V1_PLAN.md) rows in W1, W3, W4, W7 and three decisions (loss pause 3 → 2 as built, Big Call rules, stop cue never pauses). [Work log](worklogs/claude/20261225-claude-v1-ux-001.md).
 - **Evidence:** `npx tsc --noEmit` clean; `npx vitest run --maxWorkers=2` 104 files passed (10 skipped), 1631 tests passed (57 skipped), incl. new `tests/v1-ux2.test.tsx` (16) and `tests/v1-a11y.test.tsx` green; `npm run build` OK; `art-source/*/validate.py` 11 PASS; phone smoke 54 passed (phone + small, local config with `/opt/pw-browsers/chromium` on port 4613, not committed), incl. three new a11y tests (Big Call, fight panel, loss pause: axe 0 serious/critical, no text < 12 px, 44 px) and the e2e helpers taught the Big Call (`bigCallCard`). 390×844 screenshots of every item in the session scratchpad `ux2/` (not committed), each looked at.
 - **Open:** Big Call record is memory-only (a reload can make a later fork the Big Call); the training batch can spend most gold in one tap (cost shown first); placeholder copy for the narrative owner; Tommy's playtest decides whether C4/C6/C7 move.
+
+<!-- change: 20261225-claude-v0107-001 -->
+### 20261225-claude-v0107-001 — version 0.10.7 (first-hour UX pass and the Big Call)
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.10.7 release, branch v1-int.
+- v0.10.7 = v0.10.6 + the readiness UX pass (023e720): the first clear's ceremony waits for a tap; autopilot pauses after a 2nd loss with why and one fix; explainers at first use; Get Stronger names real fixes; Now batches the tap farm; the battle's fight panel; a good-place-to-stop cue; C3 fixes; the Big Call.
+- Lead calls (docs/43): the training batch spends at most half the gold per tap (test-first: 2,450 of 3,000 before, ≤ 1,500 after); the Big Call stays memory-only for now.
+- Evidence: [work log](worklogs/claude/20261225-claude-v0107-001.md); the clean-copy release checks follow.

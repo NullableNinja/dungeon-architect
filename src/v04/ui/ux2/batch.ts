@@ -42,13 +42,16 @@ export function trainBatch(c: CompanyState, opts: { freeOnly?: boolean } = {}): 
     const min0 = Math.min(...CORES.map(k => c.attributes[k]));
     if (min0 >= cap && CORES.every(k => c.attributes[k] >= cap)) return null;
     const costTo = (t: number) => CORES.reduce((sum, k) => { let s = 0; for (let l = c.attributes[k] + 1; l <= t; l++) s += attributeCost(l, c.rank); return sum + s; }, 0);
-    let target = min0; // no full round affordable: buy lowest first while gold lasts
-    for (let t = cap; t > min0; t--) if (costTo(t) <= c.gold) { target = t; break; }
+    // Lead call (docs/43): one tap spends at most half the gold, but always at least one level the player can afford.
+    const budget = Math.floor(c.gold / 2);
+    let target = min0; // no full round affordable: buy lowest first while the budget lasts
+    for (let t = cap; t > min0; t--) if (costTo(t) <= budget) { target = t; break; }
     for (let guard = 0; guard < 5 * cap; guard++) {
       const core = [...CORES].sort((a, b) => next.attributes[a] - next.attributes[b])[0]!;
       const lv = next.attributes[core] + 1;
       if (lv > cap || (target > min0 && lv > target)) break;
-      if (attributeCost(lv, c.rank) > next.gold) break;
+      const price = attributeCost(lv, c.rank);
+      if (price > next.gold || (levels > 0 && c.gold - next.gold + price > budget)) break;
       try { next = buyAttribute(next, core); levels++; } catch { break; }
     }
   }
