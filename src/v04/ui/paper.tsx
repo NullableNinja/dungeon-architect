@@ -10,6 +10,10 @@ export const anyDrawerOpenNow = () => openDrawers > 0;
 export function useAnyDrawerOpen(): boolean {
   return useSyncExternalStore(l => { listeners.add(l); return () => listeners.delete(l); }, () => openDrawers > 0, () => false);
 }
+/** Count an open sheet as a drawer, so battle playback, Auto-continue and memos wait for it (v0.9.1: the away sheet too). */
+export function useDrawerHold(open: boolean): void {
+  useEffect(() => { if (!open) return; openDrawers += 1; notify(); return () => { openDrawers -= 1; notify(); }; }, [open]);
+}
 import { useBack } from './nav';
 import { stampArtUrl, stampKey } from './art'; // art wire: ui-kit stamps
 
@@ -36,7 +40,7 @@ export function Ledger({ rows }: { rows: { label: ReactNode; value: ReactNode; t
 /** Bottom drawer over the current screen; closes on the scrim, the ✕, Escape or the phone's Back. */
 export function Drawer({ open, onClose, title, children, wide = false }: { open: boolean; onClose: () => void; title: ReactNode; children?: ReactNode; wide?: boolean }) {
   useBack(open, onClose);
-  useEffect(() => { if (!open) return; openDrawers += 1; notify(); return () => { openDrawers -= 1; notify(); }; }, [open]);
+  useDrawerHold(open);
   useEffect(() => {
     if (!open || typeof window === 'undefined') return;
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };

@@ -2118,3 +2118,17 @@ Each commit must include at least one new change marker. Include date/time with 
 - GitHub Pages served gh-pages d8d38ec (bundle index-Bb6P5StK.js) about 40 s after the push.
 - Live phone smoke (tests/e2e against https://nullableninja.github.io/dungeon-architect/): 40/40 at 390×844 and 360×640, zero browser errors.
 - Next: v0.9.1 polish from the review minors; v0.10 battle controls in progress.
+
+<!-- change: 20261224-claude-v091-001 -->
+### 20261224-claude-v091-001 — v0.9.1 polish: Remodel confirm, raid header, tap targets, Clear-out button, away sheet pauses play
+- Date: 2026-12-23 (America/Chicago); actor: Claude (engineer sub-agent); task: v0.9.1 from the v0.9.0 review minors; base claude/focused-ptolemy-0g8hln cd49e44.
+- Fixes:
+  - Remodel: "Remodel approved" only when the live floor plan changed; a failed commit keeps the draft and says nothing was applied.
+  - Raid header reads "Raid 2 · D3" (full text in aria-label/title), unclipped at 390 and 360 beside the Red Tape count.
+  - 44 px tap targets: Home floor picker, header rank button, Strategy Board Approve.
+  - Clear-out sale "Sell N · gold" on one line.
+  - The "While you were away" sheet counts as a drawer (`useDrawerHold`): battles, Auto-continue and memos wait under it.
+  - Remodel review notes when the supervisor bonus is already at the +16% cap.
+- Version 0.9.1; dev dependency jsdom 31.3.0 for interactive UI tests.
+- Evidence: tsc clean; vitest 1268 passed / 17 skipped (new tests/v091-polish.test.tsx 7); build OK; phone smoke 40/40. [Work log](worklogs/claude/20261224-claude-v091-001.md).
+- Next: push and publish v0.9.1 when Tommy's release call says so.

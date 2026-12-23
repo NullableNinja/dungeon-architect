@@ -209,9 +209,12 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   const reach = phase.kind === 'nudge' ? nudgeReach(company) : settled && r.stage === 'roll' && !r.netted && !bossNext ? reachableTiles(layout, r.pos) : new Map<number, number>(); // v0.9 WP-02
   const forkOptions = settled && r.stage === 'fork' ? r.fork?.options ?? [] : [];
   const here = d.tiles[shown];
+  // v0.9.1: "RAID 2 · DUNGEON 3" truncated beside the Red Tape count on a phone; the label is compact, the full text is its name.
+  const raidKind = r.info.champion ? 'Champion raid' : r.replay ? 'Replay raid' : `Raid ${r.raidNo}`;
+  const raidTitle = `${raidKind} · Dungeon ${r.dungeon}`;
 
   return <div className="v5-raid">
-    <div className="v6-raid-top"><button type="button" className="v4-secondary v6-hq" onClick={onHQ}>‹ HQ</button><span className="v6-label">{r.info.champion ? 'Champion raid' : r.replay ? 'Replay raid' : `Raid ${r.raidNo}`} · Dungeon {r.dungeon}</span><span className="v6-raid-wallet">{/* v0.9 WP-02 */}<RedTapeCount r={r} /><UiIcon name="gold" />{abbreviate(company.gold)} <UiIcon name="soul" />{abbreviate(company.souls)}</span></div>
+    <div className="v6-raid-top"><button type="button" className="v4-secondary v6-hq" onClick={onHQ}>‹ HQ</button><span className="v6-label v91-raid-title" aria-label={raidTitle} title={raidTitle}>{raidKind} · D{r.dungeon}</span><span className="v6-raid-wallet">{/* v0.9 WP-02 */}<RedTapeCount r={r} /><UiIcon name="gold" />{abbreviate(company.gold)} <UiIcon name="soul" />{abbreviate(company.souls)}</span></div>
     <PartyPanel r={r} />
     <ParcelCounter raid={r} />
     <HeatMeter raid={r} />

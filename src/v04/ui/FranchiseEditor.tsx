@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { themeText, tileText, trapText } from '../engine/content05';
 import { roomName } from '../engine/content07';
@@ -32,6 +32,9 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
   const [review, setReview] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ lines: string[]; notice: string | null } | null>(null);
+  // v0.9.1: a confirm waits for the live company; only a floor plan that actually changed is reported as approved.
+  const [pending, setPending] = useState<{ tiles: string; lines: string[]; notice: string | null } | null>(null);
+  const [failed, setFailed] = useState(false);
   const [importText, setImportText] = useState('');
   const [copied, setCopied] = useState(false);
   useBack(true, review ? () => setReview(false) : onClose);
@@ -49,7 +52,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
   /** Add an edit to the draft if the engine accepts it; otherwise say why. */
   const push = (...next: RemodelOp[]) => {
     if (locked) return;
-    try { next.reduce((x, op) => applyOp(x, n, op), draft); setOps([...ops, ...next]); setError(null); setDone(null); }
+    try { next.reduce((x, op) => applyOp(x, n, op), draft); setOps([...ops, ...next]); setError(null); setDone(null); setFailed(false); }
     catch (e) { setError((e as Error).message); }
   };
   const onSlot = (slot: number) => {
@@ -61,14 +64,21 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
     push({ op: 'swap', a: from, b: slot });
   };
   const confirm = () => {
-    if (!preview.ok) return;
-    const result = summaryLines(preview);
-    const notice = breakRoomNotice(preview.toBreakRoom);
+    if (!preview.ok || pending) return;
     // Bank at the click's clock; act's own withStaffBanking pass (a moment later) then only covers that moment.
     const now = Date.now();
+    setPending({ tiles: tilesKey(company, n), lines: summaryLines(preview), notice: breakRoomNotice(preview.toBreakRoom) });
+    setDone(null); setFailed(false);
     act(c => commitRemodel(c, n, ops, now), 'level');
-    setDone({ lines: result, notice }); setOps([]); setReview(false); setSelected(null);
+    setReview(false); setSelected(null);
   };
+  // `act` swallows engine errors (they become a toast), so judge the outcome by the live floor plan after the update.
+  useEffect(() => {
+    if (!pending) return;
+    setPending(null);
+    if (tilesKey(company, n) !== pending.tiles) { setDone({ lines: pending.lines, notice: pending.notice }); setOps([]); setError(null); }
+    else setFailed(true);
+  }, [pending, company, n]);
 
   if (review) return <div className="v8-editor v9-remodel" role="dialog" aria-modal="true" aria-label={`Review remodel of ${name}`} data-franchise-editor data-remodel-review>
     <header className="v8-head">
@@ -110,6 +120,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
     </section>
     <Allowance d={d} />
     <p className="v8-hint">{locked ? 'Showing the current floor plan.' : selected === null ? 'Tap a tile, then another to swap them. Tap an empty corridor to buy a component for it.' : `${tileLabel(d, selected)} selected: tap another tile to swap, or use the options below.`}</p>
+    {failed && <p className="v8-error" role="alert" data-remodel-failed>Remodel not applied: nothing was spent and the floor plan is unchanged. Your draft is kept, so you can review it and try again.</p>}
     {error && <p className="v8-error" role="alert">{error}</p>}
     <div className="v8-plan">
       <FloorPlan company={draft} d={d} follow={false} edit={{ selected, onSlot, glow, links, problems: problems.flatMap(p => p.slots), changed: preview.slots }} />
@@ -167,6 +178,8 @@ export function ReviewPanel({ company, n, preview }: { company: CompanyState; n:
     <section className="v9-review-card" aria-label="Synergies">
       <h2 className="v8-h">Synergies</h2>
       <p><b>{preview.synergiesBefore.length} → {preview.synergiesAfter.length}</b><small>Supervisor income +{preview.incomePctBefore}% → +{preview.incomePctAfter}%</small></p>
+      {/* v0.9.1: untouched late boards can already sit at the cap, so a remodel there gains no supervisor income */}
+      {preview.incomePctBefore >= FRANCHISE.incomeMaxPct && preview.incomePctAfter >= FRANCHISE.incomeMaxPct && <p className="v4-muted" data-remodel-capped>{`Supervisor bonus already at the cap (+${FRANCHISE.incomeMaxPct}%), so this remodel does not change supervisor income.`}</p>}
       {preview.gained.length > 0 && <p className="v9-gain">Gained: {names(preview.gained)}</p>}
       {preview.lost.length > 0 && <p className="v9-loss">Lost: {names(preview.lost)}</p>}
     </section>
@@ -188,6 +201,8 @@ export function costLine(p: RemodelPreview): string {
   const gold = p.gold < 0 ? `${abbreviate(-p.gold)} gold` : p.gold > 0 ? `${abbreviate(p.gold)} gold back` : 'no gold';
   return `${gold} · permits ${p.permitsAfter} of ${p.allowance}${p.toBreakRoom.length ? ` · ${p.toBreakRoom.length} to the break room` : ''}`;
 }
+/** The live floor plan of dungeon n (a successful remodel always changes it: an unchanged draft cannot be confirmed). */
+const tilesKey = (c: CompanyState, n: number) => JSON.stringify(dungeonOf(c, n).tiles);
 const summaryLines = (p: RemodelPreview): string[] => [
   `${costLine(p).replace(/^./, ch => ch.toUpperCase())}.`,
   `Synergies ${p.synergiesBefore.length} → ${p.synergiesAfter.length}; supervisor income +${p.incomePctAfter}%.`,

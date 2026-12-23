@@ -11,7 +11,7 @@ import { UiIcon } from './art';
 import type { Act } from './act';
 import { DailyBriefingPanel, objectiveText } from './DailyBriefing';
 import { useBack } from './nav';
-import { Drawer, Ledger, Sheet, Stamp } from './paper';
+import { Drawer, Ledger, Sheet, Stamp, useDrawerHold } from './paper';
 import { buzz, play } from './sound';
 import './away.css';
 
@@ -115,6 +115,7 @@ export function AwaySheet({ company, act, open, onClose, now: fixedNow }: { comp
   const [filed, setFiled] = useState(false);
   const tally = useRef<HTMLDivElement>(null);
   useBack(open, onClose);
+  useDrawerHold(open); // v0.9.1: battles and the Auto-continue countdown pause under the sheet, as under any drawer
   // Freeze the totals when the sheet opens, so the tally counts up once rather than ticking with the clock.
   useEffect(() => { if (open) { setSnapshot(awaySummary(company, fixedNow ?? Date.now())); setFiled(false); } else setSnapshot(null); }, [open]);
   useEffect(() => {
