@@ -2731,3 +2731,17 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261223-claude-v0106-live-001 — v0.10.6 verified live
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.6 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages e28f1c0 (bundle index-DOoSV2Ce.js) after 50 s. Live phone smoke: 48 passed .
+<!-- change: 20261225-claude-v1-experience-001 -->
+### 20261225-claude-v1-experience-001 — v1.0 readiness audit: experience (Dana, Marcus, Priya) on v0.10.6
+- Date: 2026-12-23 UTC (v1.0 readiness batch, dated 2026-12-25). Actor: Claude sub-agent (Dana, Marcus and Priya as one review team). Worktree branch reset to local `v1-int` at fea0449 (0.10.6). One commit; not pushed; no product code changed.
+- **Report:** [docs/audits/2026-12-25-v1-readiness-experience.md](docs/audits/2026-12-25-v1-readiness-experience.md). Criterion status table added to [doc 43](docs/43_V1_PLAN.md); the R-032 row points at the idle re-simulation.
+- **Scores:** C3 met (pending Tommy's playtest); C4 not met (three fun-curve segments at 4; first clear 6 on Auto-continue, ~8 by hand); C5 partly met; C6 partly met; C7 partly met; C12 not met.
+- **Key findings:**
+  - The idle player runs away: 3 × 20 min a day reaches D37 after 10 h of play at 99.6% frontier wins, gold 10¹³–10¹⁶ by day 35; supervisor income in hours 8–12 is 3.9 × 10¹⁴ against 1.5 × 10⁶ for continuous play. Every 40 h guard measures continuous play only.
+  - Continuous player holds doc 44: crew ×2 median +16.7 at 20 h and 40 h, +20.8 at D20, +12.5 at D8; 77.8% at 30–40 h; a D8 → D15 → D25 → D40 buyout ladder reaches D40 against D33 never selling, but nothing in the game finds the ladder and re-clears win 100%.
+  - First hour: two quit points (D1 raid 3 ~min 14 on autopilot, D2 raid 3 ~min 48–55); the first clear's Grand Opening files itself after ~4.4 s under Auto-continue; explainers arrive after first use and stack; Get Stronger offers only "raid again" at the D2 wall.
+  - Late game in the UI: 20 h fights last 30–43 s each at 4×; a champion raid ~8 min real at 4×.
+  - Ethics: Briefing rewards expire at midnight, the streak resets, vouchers are lost at the cap of 3, no proactive stop cue.
+- **Probes:** `tests/audit-probes/v1-readiness-probes.test.ts` (`V1R_PROBES=1`; buyout, late, idle, idlebook) and the UI driver `tests/audit-probes/v1r-pw/driver.cjs` (`V1R_DRIVER=1`). Balance runner and Marcus probes re-run on v0.10.6. 75 screenshots in the session scratchpad.
+- Evidence: `npx tsc --noEmit` clean; the new probe file is skipped in the normal suite. [Work log](worklogs/claude/20261225-claude-v1-experience-001.md).
+- Next: Tommy decides R-032 with §3.4's data and the first-company softening (top 15 #1–#2); the lead takes #3–#8 (presentation, S each) into the next point release.
