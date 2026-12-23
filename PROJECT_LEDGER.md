@@ -1502,3 +1502,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Generated the six batch-2 runtime effects (confetti_burst, seal_break, red_tape_snip, merger_slam, coin_chips, synergy_thread) and their fx.json index entries with the processor (anomalies: none). Processor fix: textures that use transparency keep their alpha (ink_speckle is RGBA 0–255); opaque textures stay RGB. Regression test added to tests/test_art_processor.py. Two art tests made batch-agnostic (roster looks now exist for some types).
 - Evidence: Tests  813 passed; tests/test_art_processor.py OK; tsc clean. [Work log](worklogs/claude/20261223-claude-pr33-merge-001.md).
 - Next: mark Batch 3 GO; doc 33 PRs.
+
+<!-- change: 20261223-claude-chatgpt-queue-004 -->
+### 20261223-claude-chatgpt-queue-004 — docs: queue — Paper Material batch 2 MERGED, batch 3 GO
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- PR #33 (batch 2) merged as 20939c8f5 after review, runtime effect generation and the ink-speckle alpha fix; queue item 2 marked MERGED and item 3 (batch 3) opened. Later batches and HOLD items keep their gates.
+- Evidence: Docs only; ledger guard. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-004.md).
+- Next: ChatGPT starts batch 3; doc 33 PR merges.
