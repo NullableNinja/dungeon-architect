@@ -2672,3 +2672,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.10.4 release, branch v1-int.
 - v0.10.4 = v0.10.3 + the polish pack (17c1b5a). Lead calls on its two questions (docs/43 decisions): the Dungeons header folds up to 900 px tall (DESK_FOLD_QUERY 760 → 900; on the 20 h save at 390×844 the board top sat 37 px above the bar), and the shift report waits instead of pausing Auto-continue.
 - Evidence: the polish, a11y, navigation and guidance suites pass (97) after the fold change; the clean-copy release checks follow. [Work log](worklogs/claude/20261224-claude-v0104-001.md).
+
+<!-- change: 20261223-claude-v0104-live-001 -->
+### 20261223-claude-v0104-live-001 — v0.10.4 verified live
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.4 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 17feb67 (bundle index-DkEQYBm-.js) after 430 s. Live phone smoke: 1 failed 47 passed 1 passed .
