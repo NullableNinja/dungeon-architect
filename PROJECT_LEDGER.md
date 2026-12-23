@@ -2690,3 +2690,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261224-claude-v0105-002 — v0.10.5 test typechecks (no node:vm)
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.10.5, branch v1-int.
 - The first v0.10.5 release run stopped at the build's tsc step (nothing published): the new worker test imported node:vm, which this project's types do not declare, and called a possibly-undefined listener. The sandbox is now a Function wrapper whose parameters are the worker's globals; tsc clean. Re-verified against the v0.10.4 template: 12/40 cached (fails); fixed template: 40/40 (passes).
+
+<!-- change: 20261223-claude-v0105-live-001 -->
+### 20261223-claude-v0105-live-001 — v0.10.5 verified live
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.5 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 24c9088 (bundle index-BsKxju8s.js) after 290 s. Live phone smoke: 48 passed .
