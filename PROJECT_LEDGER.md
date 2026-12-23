@@ -2118,3 +2118,17 @@ Each commit must include at least one new change marker. Include date/time with 
 - GitHub Pages served gh-pages d8d38ec (bundle index-Bb6P5StK.js) about 40 s after the push.
 - Live phone smoke (tests/e2e against https://nullableninja.github.io/dungeon-architect/): 40/40 at 390×844 and 360×640, zero browser errors.
 - Next: v0.9.1 polish from the review minors; v0.10 battle controls in progress.
+<!-- change: 20261223-codex-paper-material-batch4-001 -->
+### 20261223-codex-paper-material-batch4-001 — Paper Material batch 4 roster and Briefing source art
+- Date: 2026-12-23 UTC. Codex and three production agents, queue item 4, `codex/paper-material-batch-4`.
+- Added 96 monster looks across eight atlases, the Daily Briefing clipboard header, and an atlas of 11 objective and status icons. Extended the two source manifests, validators, galleries and production notes.
+- Evidence: Both library validators passed. The v0.9 suite had 1,261 passing tests and 17 skips. The isolated art processor emitted 108 assets with zero anomalies. [Work log](worklogs/codex/20261223-codex-paper-material-batch4-001.md).
+- Next: Claude reviews and generates the runtime art, preserving the Briefing header’s 4:1 aspect ratio.
+
+<!-- change: 20261224-claude-pr37-batch4-001 -->
+### 20261224-claude-pr37-batch4-001 — Merge PR #37 (Paper Material batch 4): looks 03–06 for the 24 new types, Briefing clipboard and icons
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: art integration (Tommy's request), branch claude/focused-ptolemy-0g8hln.
+- Reviewed #37 (087b342): roster-library validator PASS (12 atlases, 144 looks, 288 frames, 24 profiles); company-library validator PASS (incl. 11 Briefing icons and the clipboard header); ledger guard PASS on the PR commit. Only PROJECT_LEDGER.md conflicted; both sides kept.
+- Processor: looks 03–06 for all 24 types (96 strips; every type now has 6 looks), the 11 Briefing icons (128×128) and `clipboard_header` exported at 512×128 via a per-id size (`COMPANY_SIZE_BY_ID`) so its 4:1 aspect is kept; a new anomaly check flags any company export that would distort its aspect. Anomalies: none. Baked the papercraft outline into the 96 new strips (tools/bake-paper-outline.py; manifest 579/579).
+- Runtime: the Daily Briefing draws the clipboard header with live title and date on its clear paper, an icon per objective, the Claimed seal on Filed and the streak icon; every piece falls back to the code-drawn look.
+- Evidence: npm test 1,264 passed (17 skipped) incl. tests/batch4-art.test.tsx; npm run build OK; 390×844 Crew (new-type looks 03–06 render, none missing) and Briefing (header 334×84 on screen from 512×128, icons loaded) with zero page errors. [Work log](worklogs/claude/20261224-claude-pr37-batch4-001.md).

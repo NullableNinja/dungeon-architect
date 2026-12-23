@@ -265,6 +265,8 @@ COMPANY_KINDS: dict[str, tuple] = {
     'talent': ((128, 128), 'RGBA', 86), 'branch': ((128, 128), 'RGBA', 86), 'badge': ((128, 128), 'RGBA', 86),
     'page_tab': ((128, 128), 'RGBA', 86), 'objective': ((128, 128), 'RGBA', 86), 'icon': ((128, 128), 'RGBA', 86),
 }
+# Per-id export sizes where an entry's aspect differs from its kind's default (batch 4: the Briefing clipboard is 4:1).
+COMPANY_SIZE_BY_ID: dict[str, tuple[int, int]] = {'clipboard_header': (512, 128)}
 
 
 def company(w: Writer, anomalies: list[str]) -> list[str]:
@@ -297,8 +299,11 @@ def company(w: Writer, anomalies: list[str]) -> list[str]:
             anomalies.append(f'company-library/{eid}: unknown kind {kind} ({im.size[0]}x{im.size[1]})')
             continue
         size, mode, quality = spec
+        size = COMPANY_SIZE_BY_ID.get(eid, size)
         if size is None:
             size = (960, 640) if im.width > im.height else (640, 960)
+        elif abs(size[0] / size[1] - im.width / im.height) > 0.02 and kind not in ('stage', 'scene', 'background'):
+            anomalies.append(f'company-library/{eid}: {im.width}x{im.height} would be distorted to {size[0]}x{size[1]}')
         if mode == 'RGBA' and im.getchannel('A').getbbox() is None:
             anomalies.append(f'company-library/{eid}: empty image')
         w.save(im.convert(mode), out / 'company' / f'{eid}.webp', size, quality=quality)

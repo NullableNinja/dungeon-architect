@@ -210,99 +210,195 @@
   ],
   "hellhound_courier": [
    "hellhound_courier_01",
-   "hellhound_courier_02"
+   "hellhound_courier_02",
+   "hellhound_courier_03",
+   "hellhound_courier_04",
+   "hellhound_courier_05",
+   "hellhound_courier_06"
   ],
   "gargoyle_night_guard": [
    "gargoyle_night_guard_01",
-   "gargoyle_night_guard_02"
+   "gargoyle_night_guard_02",
+   "gargoyle_night_guard_03",
+   "gargoyle_night_guard_04",
+   "gargoyle_night_guard_05",
+   "gargoyle_night_guard_06"
   ],
   "kobold_trap_technician": [
    "kobold_trap_technician_01",
-   "kobold_trap_technician_02"
+   "kobold_trap_technician_02",
+   "kobold_trap_technician_03",
+   "kobold_trap_technician_04",
+   "kobold_trap_technician_05",
+   "kobold_trap_technician_06"
   ],
   "orc_union_rep": [
    "orc_union_rep_01",
-   "orc_union_rep_02"
+   "orc_union_rep_02",
+   "orc_union_rep_03",
+   "orc_union_rep_04",
+   "orc_union_rep_05",
+   "orc_union_rep_06"
   ],
   "mummy_records_clerk": [
    "mummy_records_clerk_01",
-   "mummy_records_clerk_02"
+   "mummy_records_clerk_02",
+   "mummy_records_clerk_03",
+   "mummy_records_clerk_04",
+   "mummy_records_clerk_05",
+   "mummy_records_clerk_06"
   ],
   "gremlin_it": [
    "gremlin_it_01",
-   "gremlin_it_02"
+   "gremlin_it_02",
+   "gremlin_it_03",
+   "gremlin_it_04",
+   "gremlin_it_05",
+   "gremlin_it_06"
   ],
   "cultist_compliance_officer": [
    "cultist_compliance_officer_01",
-   "cultist_compliance_officer_02"
+   "cultist_compliance_officer_02",
+   "cultist_compliance_officer_03",
+   "cultist_compliance_officer_04",
+   "cultist_compliance_officer_05",
+   "cultist_compliance_officer_06"
   ],
   "wisp_consultant": [
    "wisp_consultant_01",
-   "wisp_consultant_02"
+   "wisp_consultant_02",
+   "wisp_consultant_03",
+   "wisp_consultant_04",
+   "wisp_consultant_05",
+   "wisp_consultant_06"
   ],
   "succubus_sales_rep": [
    "succubus_sales_rep_01",
-   "succubus_sales_rep_02"
+   "succubus_sales_rep_02",
+   "succubus_sales_rep_03",
+   "succubus_sales_rep_04",
+   "succubus_sales_rep_05",
+   "succubus_sales_rep_06"
   ],
   "lich_accountant": [
    "lich_accountant_01",
-   "lich_accountant_02"
+   "lich_accountant_02",
+   "lich_accountant_03",
+   "lich_accountant_04",
+   "lich_accountant_05",
+   "lich_accountant_06"
   ],
   "minotaur_middle_manager": [
    "minotaur_middle_manager_01",
-   "minotaur_middle_manager_02"
+   "minotaur_middle_manager_02",
+   "minotaur_middle_manager_03",
+   "minotaur_middle_manager_04",
+   "minotaur_middle_manager_05",
+   "minotaur_middle_manager_06"
   ],
   "werewolf_night_lead": [
    "werewolf_night_lead_01",
-   "werewolf_night_lead_02"
+   "werewolf_night_lead_02",
+   "werewolf_night_lead_03",
+   "werewolf_night_lead_04",
+   "werewolf_night_lead_05",
+   "werewolf_night_lead_06"
   ],
   "banshee_receptionist": [
    "banshee_receptionist_01",
-   "banshee_receptionist_02"
+   "banshee_receptionist_02",
+   "banshee_receptionist_03",
+   "banshee_receptionist_04",
+   "banshee_receptionist_05",
+   "banshee_receptionist_06"
   ],
   "plague_doctor": [
    "plague_doctor_01",
-   "plague_doctor_02"
+   "plague_doctor_02",
+   "plague_doctor_03",
+   "plague_doctor_04",
+   "plague_doctor_05",
+   "plague_doctor_06"
   ],
   "brimstone_golem_doorman": [
    "brimstone_golem_doorman_01",
-   "brimstone_golem_doorman_02"
+   "brimstone_golem_doorman_02",
+   "brimstone_golem_doorman_03",
+   "brimstone_golem_doorman_04",
+   "brimstone_golem_doorman_05",
+   "brimstone_golem_doorman_06"
   ],
   "wraith_auditor": [
    "wraith_auditor_01",
-   "wraith_auditor_02"
+   "wraith_auditor_02",
+   "wraith_auditor_03",
+   "wraith_auditor_04",
+   "wraith_auditor_05",
+   "wraith_auditor_06"
   ],
   "fallen_angel_chaplain": [
    "fallen_angel_chaplain_01",
-   "fallen_angel_chaplain_02"
+   "fallen_angel_chaplain_02",
+   "fallen_angel_chaplain_03",
+   "fallen_angel_chaplain_04",
+   "fallen_angel_chaplain_05",
+   "fallen_angel_chaplain_06"
   ],
   "beholder_auditor": [
    "beholder_auditor_01",
-   "beholder_auditor_02"
+   "beholder_auditor_02",
+   "beholder_auditor_03",
+   "beholder_auditor_04",
+   "beholder_auditor_05",
+   "beholder_auditor_06"
   ],
   "djinn_concierge": [
    "djinn_concierge_01",
-   "djinn_concierge_02"
+   "djinn_concierge_02",
+   "djinn_concierge_03",
+   "djinn_concierge_04",
+   "djinn_concierge_05",
+   "djinn_concierge_06"
   ],
   "chimera_liaison": [
    "chimera_liaison_01",
-   "chimera_liaison_02"
+   "chimera_liaison_02",
+   "chimera_liaison_03",
+   "chimera_liaison_04",
+   "chimera_liaison_05",
+   "chimera_liaison_06"
   ],
   "hydra_board_member": [
    "hydra_board_member_01",
-   "hydra_board_member_02"
+   "hydra_board_member_02",
+   "hydra_board_member_03",
+   "hydra_board_member_04",
+   "hydra_board_member_05",
+   "hydra_board_member_06"
   ],
   "dragon_cfo": [
    "dragon_cfo_01",
-   "dragon_cfo_02"
+   "dragon_cfo_02",
+   "dragon_cfo_03",
+   "dragon_cfo_04",
+   "dragon_cfo_05",
+   "dragon_cfo_06"
   ],
   "kraken_logistics_chief": [
    "kraken_logistics_chief_01",
-   "kraken_logistics_chief_02"
+   "kraken_logistics_chief_02",
+   "kraken_logistics_chief_03",
+   "kraken_logistics_chief_04",
+   "kraken_logistics_chief_05",
+   "kraken_logistics_chief_06"
   ],
   "archdemon_vp": [
    "archdemon_vp_01",
-   "archdemon_vp_02"
+   "archdemon_vp_02",
+   "archdemon_vp_03",
+   "archdemon_vp_04",
+   "archdemon_vp_05",
+   "archdemon_vp_06"
   ]
  },
  "staff": [
@@ -643,6 +739,102 @@
   "minotaur_middle_manager_01": "Charges forward with its horns",
   "minotaur_middle_manager_02": "Charges forward with its horns",
   "werewolf_night_lead_01": "Lifts its head to howl",
-  "werewolf_night_lead_02": "Lifts its head to howl"
+  "werewolf_night_lead_02": "Lifts its head to howl",
+  "hellhound_courier_03": "Lunges forward to bite",
+  "hellhound_courier_04": "Lunges forward to bite",
+  "hellhound_courier_05": "Lunges forward to bite",
+  "hellhound_courier_06": "Lunges forward to bite",
+  "gargoyle_night_guard_03": "Counters with a carved stone fist",
+  "gargoyle_night_guard_04": "Counters with a carved stone fist",
+  "gargoyle_night_guard_05": "Counters with a carved stone fist",
+  "gargoyle_night_guard_06": "Counters with a carved stone fist",
+  "kobold_trap_technician_03": "Tosses a rigged gadget",
+  "kobold_trap_technician_04": "Tosses a rigged gadget",
+  "kobold_trap_technician_05": "Tosses a rigged gadget",
+  "kobold_trap_technician_06": "Tosses a rigged gadget",
+  "orc_union_rep_03": "Raises a sign in a rallying shout",
+  "orc_union_rep_04": "Raises a sign in a rallying shout",
+  "orc_union_rep_05": "Raises a sign in a rallying shout",
+  "orc_union_rep_06": "Raises a sign in a rallying shout",
+  "mummy_records_clerk_03": "Lashes out with a bandage strip",
+  "mummy_records_clerk_04": "Lashes out with a bandage strip",
+  "mummy_records_clerk_05": "Lashes out with a bandage strip",
+  "mummy_records_clerk_06": "Lashes out with a bandage strip",
+  "gremlin_it_03": "Zaps from a makeshift router",
+  "gremlin_it_04": "Zaps from a makeshift router",
+  "gremlin_it_05": "Zaps from a makeshift router",
+  "gremlin_it_06": "Zaps from a makeshift router",
+  "cultist_compliance_officer_03": "Raises a layered purification form",
+  "cultist_compliance_officer_04": "Raises a layered purification form",
+  "cultist_compliance_officer_05": "Raises a layered purification form",
+  "cultist_compliance_officer_06": "Raises a layered purification form",
+  "wisp_consultant_03": "Unfurls a hypnotic paper swirl",
+  "wisp_consultant_04": "Unfurls a hypnotic paper swirl",
+  "wisp_consultant_05": "Unfurls a hypnotic paper swirl",
+  "wisp_consultant_06": "Unfurls a hypnotic paper swirl",
+  "succubus_sales_rep_03": "Offers an enchanted contract",
+  "succubus_sales_rep_04": "Offers an enchanted contract",
+  "succubus_sales_rep_05": "Offers an enchanted contract",
+  "succubus_sales_rep_06": "Offers an enchanted contract",
+  "lich_accountant_03": "Raises a spectral ledger",
+  "lich_accountant_04": "Raises a spectral ledger",
+  "lich_accountant_05": "Raises a spectral ledger",
+  "lich_accountant_06": "Raises a spectral ledger",
+  "minotaur_middle_manager_03": "Charges forward with its horns",
+  "minotaur_middle_manager_04": "Charges forward with its horns",
+  "minotaur_middle_manager_05": "Charges forward with its horns",
+  "minotaur_middle_manager_06": "Charges forward with its horns",
+  "werewolf_night_lead_03": "Lifts its head to howl",
+  "werewolf_night_lead_04": "Lifts its head to howl",
+  "werewolf_night_lead_05": "Lifts its head to howl",
+  "werewolf_night_lead_06": "Lifts its head to howl",
+  "banshee_receptionist_03": "Projects cut-paper sound rings",
+  "banshee_receptionist_04": "Projects cut-paper sound rings",
+  "banshee_receptionist_05": "Projects cut-paper sound rings",
+  "banshee_receptionist_06": "Projects cut-paper sound rings",
+  "plague_doctor_03": "Fans out a herbal tonic spray",
+  "plague_doctor_04": "Fans out a herbal tonic spray",
+  "plague_doctor_05": "Fans out a herbal tonic spray",
+  "plague_doctor_06": "Fans out a herbal tonic spray",
+  "brimstone_golem_doorman_03": "Counters with a layered ember fist",
+  "brimstone_golem_doorman_04": "Counters with a layered ember fist",
+  "brimstone_golem_doorman_05": "Counters with a layered ember fist",
+  "brimstone_golem_doorman_06": "Counters with a layered ember fist",
+  "wraith_auditor_03": "Reaches out with a spectral hand",
+  "wraith_auditor_04": "Reaches out with a spectral hand",
+  "wraith_auditor_05": "Reaches out with a spectral hand",
+  "wraith_auditor_06": "Reaches out with a spectral hand",
+  "fallen_angel_chaplain_03": "Lifts a cracked-halo blessing",
+  "fallen_angel_chaplain_04": "Lifts a cracked-halo blessing",
+  "fallen_angel_chaplain_05": "Lifts a cracked-halo blessing",
+  "fallen_angel_chaplain_06": "Lifts a cracked-halo blessing",
+  "beholder_auditor_03": "Projects a freezing vellum gaze",
+  "beholder_auditor_04": "Projects a freezing vellum gaze",
+  "beholder_auditor_05": "Projects a freezing vellum gaze",
+  "beholder_auditor_06": "Projects a freezing vellum gaze",
+  "djinn_concierge_03": "Conjures a shower of foil coins",
+  "djinn_concierge_04": "Conjures a shower of foil coins",
+  "djinn_concierge_05": "Conjures a shower of foil coins",
+  "djinn_concierge_06": "Conjures a shower of foil coins",
+  "chimera_liaison_03": "Roars with three heads in unison",
+  "chimera_liaison_04": "Roars with three heads in unison",
+  "chimera_liaison_05": "Roars with three heads in unison",
+  "chimera_liaison_06": "Roars with three heads in unison",
+  "hydra_board_member_03": "Cranes multiple heads forward together",
+  "hydra_board_member_04": "Cranes multiple heads forward together",
+  "hydra_board_member_05": "Cranes multiple heads forward together",
+  "hydra_board_member_06": "Cranes multiple heads forward together",
+  "dragon_cfo_03": "Breathes a stream of coins and paper fire",
+  "dragon_cfo_04": "Breathes a stream of coins and paper fire",
+  "dragon_cfo_05": "Breathes a stream of coins and paper fire",
+  "dragon_cfo_06": "Breathes a stream of coins and paper fire",
+  "kraken_logistics_chief_03": "Sweeps its shipping tentacles",
+  "kraken_logistics_chief_04": "Sweeps its shipping tentacles",
+  "kraken_logistics_chief_05": "Sweeps its shipping tentacles",
+  "kraken_logistics_chief_06": "Sweeps its shipping tentacles",
+  "archdemon_vp_03": "Makes a commanding hellfire gesture",
+  "archdemon_vp_04": "Makes a commanding hellfire gesture",
+  "archdemon_vp_05": "Makes a commanding hellfire gesture",
+  "archdemon_vp_06": "Makes a commanding hellfire gesture"
  }
 }

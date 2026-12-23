@@ -71,3 +71,13 @@ The tabs follow the album order from Knight through Paladin and Special Cases. T
 | Binder page | Page tabs | Completion stamp |
 | --- | --- | --- |
 | ![Black cardstock binder and cream page with three ring holes](casefiles/binder_page.webp) | ![Nine manila page tabs with printed class emblems](casefiles/page_tabs.webp) | ![Crimson CASE CLOSED stamp](casefiles/stamp_case_closed.webp) |
+
+## Daily Shift Briefing
+
+The wide clipboard band sits above the objective cards. The horned clip holds a blank cream sheet, and a coffee ring sits to its right.
+
+![Paper Material clipboard header with a gold foil horned clip](briefing/clipboard_header.webp)
+
+The objective icons follow the game’s order from **Down** through **Traps**, then the streak flame and claimed seal.
+
+![Nine Briefing objective icons followed by the streak and claimed emblems](briefing/objectives.webp)

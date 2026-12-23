@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the Paper Material roster and Batch 1 text against their source contracts."""
+"""Validate the cumulative Paper Material roster and its source text."""
 
 from collections import Counter
 import hashlib
@@ -15,7 +15,10 @@ ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
 CONTENT = REPO / 'src/v04/content'
 CELL = 256
-SHEETS = (('roster_03', 12, 1), ('roster_04', 18, 1), ('roster_01', 0, 2), ('roster_02', 6, 2))
+SHEETS = (
+    ('roster_03', 12, 1), ('roster_04', 18, 1), ('roster_01', 0, 2), ('roster_02', 6, 2),
+    *((f'roster_{index:02d}', (index - 5) * 3, 3) for index in range(5, 13)),
+)
 
 
 def engine_ids(path, constant):
@@ -98,16 +101,16 @@ def validate_alpha(frame, label):
 def validate_art(types):
     manifest = json.loads((ROOT / 'manifest.json').read_text(encoding='utf-8'))
     assert (manifest['schemaVersion'], manifest['facing'], manifest['baselineY']) == (1, 'right', 225)
-    assert (manifest['characterCount'], manifest['combatMonsterCount'], manifest['officeStaffCount']) == (48, 48, 0)
-    assert (manifest['frameCount'], manifest['frameWidth'], manifest['frameHeight']) == (96, CELL, CELL)
+    assert (manifest['characterCount'], manifest['combatMonsterCount'], manifest['officeStaffCount']) == (144, 144, 0)
+    assert (manifest['frameCount'], manifest['frameWidth'], manifest['frameHeight']) == (288, CELL, CELL)
     assert tuple(sheet['id'] for sheet in manifest['sheets']) == tuple(sheet for sheet, _, _ in SHEETS)
     assert {path.name for path in ROOT.glob('*.webp')} == {f'{sheet}.webp' for sheet, _, _ in SHEETS}
     counts = Counter(character['monsterId'] for character in manifest['characters'])
-    assert manifest['monsterCounts'] == {monster: 2 for monster in types}
-    assert counts == {monster: count for monster, count in manifest['monsterCounts'].items() if count}
+    assert manifest['monsterCounts'] == {monster: 6 for monster in types}
+    assert counts == manifest['monsterCounts']
     characters = {character['id']: character for character in manifest['characters']}
-    assert len(characters) == len(manifest['characters']) == 48
-    assert set(characters) == {f'{monster}_{look:02}' for monster in types for look in (1, 2)}
+    assert len(characters) == len(manifest['characters']) == 144
+    assert set(characters) == {f'{monster}_{look:02}' for monster in types for look in range(1, 7)}
 
     hashes = set()
     for sheet, (sheet_id, offset, batch) in zip(manifest['sheets'], SHEETS):
@@ -115,26 +118,28 @@ def validate_art(types):
                              columns=4, rows=6, frameWidth=CELL, frameHeight=CELL, characterCount=12)
         path = ROOT / sheet['file']
         assert path.stat().st_size <= 450_000, (sheet_id, 'atlas budget')
+        types_on_sheet = 3 if batch == 3 else 6
+        looks = range(3, 7) if batch == 3 else range(1, 3)
         with Image.open(path) as atlas:
             assert (atlas.size, atlas.mode, atlas.format) == ((1024, 1536), 'RGBA', 'WEBP')
-            for row, monster in enumerate(types[offset:offset+6]):
-                for look in (1, 2):
+            for index, monster in enumerate(types[offset:offset + types_on_sheet]):
+                for look_index, look in enumerate(looks):
                     label = f'{monster}_{look:02}'
                     character = characters[label]
                     assert (character['kind'], character['monsterId'], character['sheetId'], character['facing']) == (
                         'combat_monster', monster, sheet_id, 'right',
                     )
                     assert len(character['frames']) == 2 and character['actionHint']
-                    for column, pose in enumerate(('idle', 'action'), 2 * (look - 1)):
-                        cell = 4 * row + column
-                        x, y = column * CELL, row * CELL
-                        assert character['frames'][column % 2] == dict(pose=pose, cell=cell, x=x, y=y, width=CELL, height=CELL)
+                    for pose_index, pose in enumerate(('idle', 'action')):
+                        cell = 2 * (index * len(looks) + look_index) + pose_index
+                        x, y = cell % 4 * CELL, cell // 4 * CELL
+                        assert character['frames'][pose_index] == dict(pose=pose, cell=cell, x=x, y=y, width=CELL, height=CELL)
                         image = atlas.crop((x, y, x + CELL, y + CELL))
                         validate_alpha(image, f'{label} {pose}')
                         digest = hashlib.sha256(image.tobytes()).digest()
                         assert digest not in hashes, (label, pose, 'duplicate frame')
                         hashes.add(digest)
-    assert len(hashes) == 96
+    assert len(hashes) == 288
 
 
 def main():
@@ -142,7 +147,7 @@ def main():
     assert len(types) == len(set(types)) == 24
     validate_text(types)
     validate_art(types)
-    print('PASS: 4 Paper Material atlases, 48 looks, 96 unique frames, 24 new monster profiles, and 64 room names.')
+    print('PASS: 12 Paper Material atlases, 144 looks, 288 unique frames, 24 monster profiles, and 64 room names.')
 
 
 if __name__ == '__main__':

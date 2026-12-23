@@ -7,9 +7,15 @@ import { objectiveFlavor } from '../engine/text07'; // v0.7 art plumbing: daily.
 import type { Act } from './act';
 import { withReward } from './reward/store'; // v0.8 WP-06
 import { claimMoment } from './reward/moments'; // v0.8 WP-06
+import { companyArtUrl } from './art05'; // Paper Material batch 4: Briefing clipboard and objective icons
 import './v07.css';
 
 const plural = (n: number, one: string, many = `${one}s`) => (n === 1 ? one : many);
+/** Batch 4 art: a 40 px icon for an objective kind, the streak or the claimed seal (nothing when the art is absent). */
+function BriefingIcon({ id, className = 'v7-objective-icon' }: { id: string; className?: string }) {
+  const url = companyArtUrl(id);
+  return url ? <img className={className} src={url} alt="" aria-hidden="true" draggable={false} width={40} height={40} /> : null;
+}
 const className = (id: string | undefined) => CONTENT.adventurers.classes.find(c => c.id === id)?.name ?? 'adventurer';
 /** Plain wording for one objective. */
 export function objectiveText(o: DailyObjective): string {
@@ -45,25 +51,31 @@ export function DailyBriefingPanel({ company, act, today }: { company: CompanySt
   const view = { ...company, daily };
   const done = daily.claimed.filter(Boolean).length;
   const streakDay = daily.streak % DAILY_REWARD.streakDays;
+  const header = companyArtUrl('clipboard_header');
   return <div className="v7-clipboard" data-date={date}>
+    {header && <div className="v7-clipboard-head" data-art="true">
+      <img src={header} alt="" aria-hidden="true" draggable={false} width={512} height={128} />
+      <span><b>Today's Briefing</b><small>{date}</small></span>
+    </div>}
     <ul className="v7-objectives">
       {daily.objectives.map((o, i) => {
         const progress = objectiveProgress(view, o), ready = !daily.claimed[i] && objectiveDone(view, o);
         const state = daily.claimed[i] ? 'claimed' : ready ? 'ready' : 'open';
         return <li key={o.id} className="v7-objective" data-state={state} data-kind={o.kind}>
+          <BriefingIcon id={`objective_${o.kind}`} />
           <b>{objectiveText(o)}</b>
           {objectiveFlavor(o) && <em className="v7-dim">{objectiveFlavor(o)}</em>}
           <div className={`v7-bar ${progress >= o.target ? 'done' : ''}`} role="progressbar" aria-valuemin={0} aria-valuemax={o.target} aria-valuenow={progress}>
             <i style={{ width: `${(100 * progress) / o.target}%` }} /></div>
           <small>{progress}/{o.target} · reward {DAILY_REWARD.perObjective} gems</small>
-          {daily.claimed[i] ? <span className="v7-badge quiet">Filed</span>
+          {daily.claimed[i] ? <span className="v7-badge quiet"><BriefingIcon id="briefing_claimed" className="v7-seal-icon" />Filed</span>
             : <button type="button" className="v7-btn" disabled={!ready} onClick={() => act(withReward(c => claimObjective(ensureDaily(c, date), i), (b, a) => claimMoment(b, a, { key: `daily:${b.seed}:${date}:${i}`, title: 'Objective filed', subtitle: objectiveText(o) })), 'coin')}>Claim</button>}{/* v0.8 WP-06 */}
         </li>;
       })}
     </ul>
     <div className="v7-briefing-foot">
       <span>{done}/{daily.objectives.length} filed today · all three: a free Supply Crate</span>
-      <span>Streak: {daily.streak} {plural(daily.streak, 'day')} · every {DAILY_REWARD.streakDays}th day in a row pays +{DAILY_REWARD.streakGems} gems</span>
+      <span><BriefingIcon id="briefing_streak" className="v7-seal-icon" />Streak: {daily.streak} {plural(daily.streak, 'day')} · every {DAILY_REWARD.streakDays}th day in a row pays +{DAILY_REWARD.streakGems} gems</span>
       <span className="v7-streak" aria-label={`${streakDay} of ${DAILY_REWARD.streakDays} days toward the streak bonus`}>
         {Array.from({ length: DAILY_REWARD.streakDays }, (_, k) => <i key={k} data-on={k < streakDay || (streakDay === 0 && daily.streak > 0)} />)}
       </span>

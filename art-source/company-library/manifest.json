@@ -262,6 +262,32 @@
       "frameWidth": 1024,
       "frameHeight": 512,
       "entryCount": 1
+    },
+    {
+      "id": "clipboard_header",
+      "file": "briefing/clipboard_header.webp",
+      "batch": 6,
+      "width": 1024,
+      "height": 256,
+      "mode": "RGBA",
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 1024,
+      "frameHeight": 256,
+      "entryCount": 1
+    },
+    {
+      "id": "objectives",
+      "file": "briefing/objectives.webp",
+      "batch": 6,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGBA",
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 11
     }
   ],
   "entries": [
@@ -1885,6 +1911,219 @@
           "y": 0,
           "width": 1024,
           "height": 512
+        }
+      ]
+    },
+    {
+      "id": "clipboard_header",
+      "name": "Briefing Clipboard",
+      "kind": "vignette",
+      "sheetId": "clipboard_header",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "objective_down",
+      "name": "Downed Hero",
+      "kind": "objective",
+      "sheetId": "objectives",
+      "tier": "approved-upcoming",
+      "objectiveKind": "down",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "objective_down_class",
+      "name": "Hero Class Crest",
+      "kind": "objective",
+      "sheetId": "objectives",
+      "tier": "approved-upcoming",
+      "objectiveKind": "down_class",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "objective_win",
+      "name": "Raid Trophy",
+      "kind": "objective",
+      "sheetId": "objectives",
+      "tier": "approved-upcoming",
+      "objectiveKind": "win",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "objective_upgrade",
+      "name": "Room Upgrade",
+      "kind": "objective",
+      "sheetId": "objectives",
+      "tier": "approved-upcoming",
+      "objectiveKind": "upgrade",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "objective_hire",
+      "name": "Hiring Contract",
+      "kind": "objective",
+      "sheetId": "objectives",
+      "tier": "approved-upcoming",
+      "objectiveKind": "hire",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "objective_merge",
+      "name": "Merger Anvil",
+      "kind": "objective",
+      "sheetId": "objectives",
+      "tier": "approved-upcoming",
+      "objectiveKind": "merge",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "objective_chest",
+      "name": "Treasury Chest",
+      "kind": "objective",
+      "sheetId": "objectives",
+      "tier": "approved-upcoming",
+      "objectiveKind": "chest",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "objective_collect",
+      "name": "Supervisor Coin Sack",
+      "kind": "objective",
+      "sheetId": "objectives",
+      "tier": "approved-upcoming",
+      "objectiveKind": "collect",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "objective_traps",
+      "name": "Spike Plate",
+      "kind": "objective",
+      "sheetId": "objectives",
+      "tier": "approved-upcoming",
+      "objectiveKind": "traps",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "briefing_streak",
+      "name": "Briefing Streak",
+      "kind": "icon",
+      "sheetId": "objectives",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "briefing_claimed",
+      "name": "Claimed Seal",
+      "kind": "icon",
+      "sheetId": "objectives",
+      "tier": "approved-upcoming",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
         }
       ]
     }

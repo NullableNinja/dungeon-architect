@@ -1,39 +1,39 @@
 {
   "schemaVersion": 1,
   "purpose": "Source Paper Material looks for v0.7 monster types (V07_MONSTER_IDS).",
-  "characterCount": 48,
-  "frameCount": 96,
-  "combatMonsterCount": 48,
+  "characterCount": 144,
+  "frameCount": 288,
+  "combatMonsterCount": 144,
   "officeStaffCount": 0,
   "frameWidth": 256,
   "frameHeight": 256,
   "facing": "right",
   "baselineY": 225,
   "monsterCounts": {
-    "hellhound_courier": 2,
-    "gargoyle_night_guard": 2,
-    "kobold_trap_technician": 2,
-    "orc_union_rep": 2,
-    "mummy_records_clerk": 2,
-    "gremlin_it": 2,
-    "cultist_compliance_officer": 2,
-    "wisp_consultant": 2,
-    "succubus_sales_rep": 2,
-    "lich_accountant": 2,
-    "minotaur_middle_manager": 2,
-    "werewolf_night_lead": 2,
-    "banshee_receptionist": 2,
-    "plague_doctor": 2,
-    "brimstone_golem_doorman": 2,
-    "wraith_auditor": 2,
-    "fallen_angel_chaplain": 2,
-    "beholder_auditor": 2,
-    "djinn_concierge": 2,
-    "chimera_liaison": 2,
-    "hydra_board_member": 2,
-    "dragon_cfo": 2,
-    "kraken_logistics_chief": 2,
-    "archdemon_vp": 2
+    "hellhound_courier": 6,
+    "gargoyle_night_guard": 6,
+    "kobold_trap_technician": 6,
+    "orc_union_rep": 6,
+    "mummy_records_clerk": 6,
+    "gremlin_it": 6,
+    "cultist_compliance_officer": 6,
+    "wisp_consultant": 6,
+    "succubus_sales_rep": 6,
+    "lich_accountant": 6,
+    "minotaur_middle_manager": 6,
+    "werewolf_night_lead": 6,
+    "banshee_receptionist": 6,
+    "plague_doctor": 6,
+    "brimstone_golem_doorman": 6,
+    "wraith_auditor": 6,
+    "fallen_angel_chaplain": 6,
+    "beholder_auditor": 6,
+    "djinn_concierge": 6,
+    "chimera_liaison": 6,
+    "hydra_board_member": 6,
+    "dragon_cfo": 6,
+    "kraken_logistics_chief": 6,
+    "archdemon_vp": 6
   },
   "sheets": [
     {
@@ -76,6 +76,102 @@
       "id": "roster_02",
       "file": "roster_02.webp",
       "batch": 2,
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "roster_05",
+      "file": "roster_05.webp",
+      "batch": 3,
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "roster_06",
+      "file": "roster_06.webp",
+      "batch": 3,
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "roster_07",
+      "file": "roster_07.webp",
+      "batch": 3,
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "roster_08",
+      "file": "roster_08.webp",
+      "batch": 3,
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "roster_09",
+      "file": "roster_09.webp",
+      "batch": 3,
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "roster_10",
+      "file": "roster_10.webp",
+      "batch": 3,
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "roster_11",
+      "file": "roster_11.webp",
+      "batch": 3,
+      "width": 1024,
+      "height": 1536,
+      "columns": 4,
+      "rows": 6,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "characterCount": 12
+    },
+    {
+      "id": "roster_12",
+      "file": "roster_12.webp",
+      "batch": 3,
       "width": 1024,
       "height": 1536,
       "columns": 4,
@@ -1333,6 +1429,2502 @@
         }
       ],
       "actionHint": "Lifts its head to howl"
+    },
+    {
+      "id": "hellhound_courier_03",
+      "kind": "combat_monster",
+      "monsterId": "hellhound_courier",
+      "sheetId": "roster_05",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lunges forward to bite"
+    },
+    {
+      "id": "hellhound_courier_04",
+      "kind": "combat_monster",
+      "monsterId": "hellhound_courier",
+      "sheetId": "roster_05",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lunges forward to bite"
+    },
+    {
+      "id": "hellhound_courier_05",
+      "kind": "combat_monster",
+      "monsterId": "hellhound_courier",
+      "sheetId": "roster_05",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lunges forward to bite"
+    },
+    {
+      "id": "hellhound_courier_06",
+      "kind": "combat_monster",
+      "monsterId": "hellhound_courier",
+      "sheetId": "roster_05",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lunges forward to bite"
+    },
+    {
+      "id": "gargoyle_night_guard_03",
+      "kind": "combat_monster",
+      "monsterId": "gargoyle_night_guard",
+      "sheetId": "roster_05",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Counters with a carved stone fist"
+    },
+    {
+      "id": "gargoyle_night_guard_04",
+      "kind": "combat_monster",
+      "monsterId": "gargoyle_night_guard",
+      "sheetId": "roster_05",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Counters with a carved stone fist"
+    },
+    {
+      "id": "gargoyle_night_guard_05",
+      "kind": "combat_monster",
+      "monsterId": "gargoyle_night_guard",
+      "sheetId": "roster_05",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Counters with a carved stone fist"
+    },
+    {
+      "id": "gargoyle_night_guard_06",
+      "kind": "combat_monster",
+      "monsterId": "gargoyle_night_guard",
+      "sheetId": "roster_05",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Counters with a carved stone fist"
+    },
+    {
+      "id": "kobold_trap_technician_03",
+      "kind": "combat_monster",
+      "monsterId": "kobold_trap_technician",
+      "sheetId": "roster_05",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Tosses a rigged gadget"
+    },
+    {
+      "id": "kobold_trap_technician_04",
+      "kind": "combat_monster",
+      "monsterId": "kobold_trap_technician",
+      "sheetId": "roster_05",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Tosses a rigged gadget"
+    },
+    {
+      "id": "kobold_trap_technician_05",
+      "kind": "combat_monster",
+      "monsterId": "kobold_trap_technician",
+      "sheetId": "roster_05",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Tosses a rigged gadget"
+    },
+    {
+      "id": "kobold_trap_technician_06",
+      "kind": "combat_monster",
+      "monsterId": "kobold_trap_technician",
+      "sheetId": "roster_05",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Tosses a rigged gadget"
+    },
+    {
+      "id": "orc_union_rep_03",
+      "kind": "combat_monster",
+      "monsterId": "orc_union_rep",
+      "sheetId": "roster_06",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Raises a sign in a rallying shout"
+    },
+    {
+      "id": "orc_union_rep_04",
+      "kind": "combat_monster",
+      "monsterId": "orc_union_rep",
+      "sheetId": "roster_06",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Raises a sign in a rallying shout"
+    },
+    {
+      "id": "orc_union_rep_05",
+      "kind": "combat_monster",
+      "monsterId": "orc_union_rep",
+      "sheetId": "roster_06",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Raises a sign in a rallying shout"
+    },
+    {
+      "id": "orc_union_rep_06",
+      "kind": "combat_monster",
+      "monsterId": "orc_union_rep",
+      "sheetId": "roster_06",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Raises a sign in a rallying shout"
+    },
+    {
+      "id": "mummy_records_clerk_03",
+      "kind": "combat_monster",
+      "monsterId": "mummy_records_clerk",
+      "sheetId": "roster_06",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lashes out with a bandage strip"
+    },
+    {
+      "id": "mummy_records_clerk_04",
+      "kind": "combat_monster",
+      "monsterId": "mummy_records_clerk",
+      "sheetId": "roster_06",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lashes out with a bandage strip"
+    },
+    {
+      "id": "mummy_records_clerk_05",
+      "kind": "combat_monster",
+      "monsterId": "mummy_records_clerk",
+      "sheetId": "roster_06",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lashes out with a bandage strip"
+    },
+    {
+      "id": "mummy_records_clerk_06",
+      "kind": "combat_monster",
+      "monsterId": "mummy_records_clerk",
+      "sheetId": "roster_06",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lashes out with a bandage strip"
+    },
+    {
+      "id": "gremlin_it_03",
+      "kind": "combat_monster",
+      "monsterId": "gremlin_it",
+      "sheetId": "roster_06",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Zaps from a makeshift router"
+    },
+    {
+      "id": "gremlin_it_04",
+      "kind": "combat_monster",
+      "monsterId": "gremlin_it",
+      "sheetId": "roster_06",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Zaps from a makeshift router"
+    },
+    {
+      "id": "gremlin_it_05",
+      "kind": "combat_monster",
+      "monsterId": "gremlin_it",
+      "sheetId": "roster_06",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Zaps from a makeshift router"
+    },
+    {
+      "id": "gremlin_it_06",
+      "kind": "combat_monster",
+      "monsterId": "gremlin_it",
+      "sheetId": "roster_06",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Zaps from a makeshift router"
+    },
+    {
+      "id": "cultist_compliance_officer_03",
+      "kind": "combat_monster",
+      "monsterId": "cultist_compliance_officer",
+      "sheetId": "roster_07",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Raises a layered purification form"
+    },
+    {
+      "id": "cultist_compliance_officer_04",
+      "kind": "combat_monster",
+      "monsterId": "cultist_compliance_officer",
+      "sheetId": "roster_07",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Raises a layered purification form"
+    },
+    {
+      "id": "cultist_compliance_officer_05",
+      "kind": "combat_monster",
+      "monsterId": "cultist_compliance_officer",
+      "sheetId": "roster_07",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Raises a layered purification form"
+    },
+    {
+      "id": "cultist_compliance_officer_06",
+      "kind": "combat_monster",
+      "monsterId": "cultist_compliance_officer",
+      "sheetId": "roster_07",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Raises a layered purification form"
+    },
+    {
+      "id": "wisp_consultant_03",
+      "kind": "combat_monster",
+      "monsterId": "wisp_consultant",
+      "sheetId": "roster_07",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Unfurls a hypnotic paper swirl"
+    },
+    {
+      "id": "wisp_consultant_04",
+      "kind": "combat_monster",
+      "monsterId": "wisp_consultant",
+      "sheetId": "roster_07",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Unfurls a hypnotic paper swirl"
+    },
+    {
+      "id": "wisp_consultant_05",
+      "kind": "combat_monster",
+      "monsterId": "wisp_consultant",
+      "sheetId": "roster_07",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Unfurls a hypnotic paper swirl"
+    },
+    {
+      "id": "wisp_consultant_06",
+      "kind": "combat_monster",
+      "monsterId": "wisp_consultant",
+      "sheetId": "roster_07",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Unfurls a hypnotic paper swirl"
+    },
+    {
+      "id": "succubus_sales_rep_03",
+      "kind": "combat_monster",
+      "monsterId": "succubus_sales_rep",
+      "sheetId": "roster_07",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Offers an enchanted contract"
+    },
+    {
+      "id": "succubus_sales_rep_04",
+      "kind": "combat_monster",
+      "monsterId": "succubus_sales_rep",
+      "sheetId": "roster_07",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Offers an enchanted contract"
+    },
+    {
+      "id": "succubus_sales_rep_05",
+      "kind": "combat_monster",
+      "monsterId": "succubus_sales_rep",
+      "sheetId": "roster_07",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Offers an enchanted contract"
+    },
+    {
+      "id": "succubus_sales_rep_06",
+      "kind": "combat_monster",
+      "monsterId": "succubus_sales_rep",
+      "sheetId": "roster_07",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Offers an enchanted contract"
+    },
+    {
+      "id": "lich_accountant_03",
+      "kind": "combat_monster",
+      "monsterId": "lich_accountant",
+      "sheetId": "roster_08",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Raises a spectral ledger"
+    },
+    {
+      "id": "lich_accountant_04",
+      "kind": "combat_monster",
+      "monsterId": "lich_accountant",
+      "sheetId": "roster_08",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Raises a spectral ledger"
+    },
+    {
+      "id": "lich_accountant_05",
+      "kind": "combat_monster",
+      "monsterId": "lich_accountant",
+      "sheetId": "roster_08",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Raises a spectral ledger"
+    },
+    {
+      "id": "lich_accountant_06",
+      "kind": "combat_monster",
+      "monsterId": "lich_accountant",
+      "sheetId": "roster_08",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Raises a spectral ledger"
+    },
+    {
+      "id": "minotaur_middle_manager_03",
+      "kind": "combat_monster",
+      "monsterId": "minotaur_middle_manager",
+      "sheetId": "roster_08",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Charges forward with its horns"
+    },
+    {
+      "id": "minotaur_middle_manager_04",
+      "kind": "combat_monster",
+      "monsterId": "minotaur_middle_manager",
+      "sheetId": "roster_08",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Charges forward with its horns"
+    },
+    {
+      "id": "minotaur_middle_manager_05",
+      "kind": "combat_monster",
+      "monsterId": "minotaur_middle_manager",
+      "sheetId": "roster_08",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Charges forward with its horns"
+    },
+    {
+      "id": "minotaur_middle_manager_06",
+      "kind": "combat_monster",
+      "monsterId": "minotaur_middle_manager",
+      "sheetId": "roster_08",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Charges forward with its horns"
+    },
+    {
+      "id": "werewolf_night_lead_03",
+      "kind": "combat_monster",
+      "monsterId": "werewolf_night_lead",
+      "sheetId": "roster_08",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lifts its head to howl"
+    },
+    {
+      "id": "werewolf_night_lead_04",
+      "kind": "combat_monster",
+      "monsterId": "werewolf_night_lead",
+      "sheetId": "roster_08",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lifts its head to howl"
+    },
+    {
+      "id": "werewolf_night_lead_05",
+      "kind": "combat_monster",
+      "monsterId": "werewolf_night_lead",
+      "sheetId": "roster_08",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lifts its head to howl"
+    },
+    {
+      "id": "werewolf_night_lead_06",
+      "kind": "combat_monster",
+      "monsterId": "werewolf_night_lead",
+      "sheetId": "roster_08",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lifts its head to howl"
+    },
+    {
+      "id": "banshee_receptionist_03",
+      "kind": "combat_monster",
+      "monsterId": "banshee_receptionist",
+      "sheetId": "roster_09",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Projects cut-paper sound rings"
+    },
+    {
+      "id": "banshee_receptionist_04",
+      "kind": "combat_monster",
+      "monsterId": "banshee_receptionist",
+      "sheetId": "roster_09",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Projects cut-paper sound rings"
+    },
+    {
+      "id": "banshee_receptionist_05",
+      "kind": "combat_monster",
+      "monsterId": "banshee_receptionist",
+      "sheetId": "roster_09",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Projects cut-paper sound rings"
+    },
+    {
+      "id": "banshee_receptionist_06",
+      "kind": "combat_monster",
+      "monsterId": "banshee_receptionist",
+      "sheetId": "roster_09",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Projects cut-paper sound rings"
+    },
+    {
+      "id": "plague_doctor_03",
+      "kind": "combat_monster",
+      "monsterId": "plague_doctor",
+      "sheetId": "roster_09",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Fans out a herbal tonic spray"
+    },
+    {
+      "id": "plague_doctor_04",
+      "kind": "combat_monster",
+      "monsterId": "plague_doctor",
+      "sheetId": "roster_09",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Fans out a herbal tonic spray"
+    },
+    {
+      "id": "plague_doctor_05",
+      "kind": "combat_monster",
+      "monsterId": "plague_doctor",
+      "sheetId": "roster_09",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Fans out a herbal tonic spray"
+    },
+    {
+      "id": "plague_doctor_06",
+      "kind": "combat_monster",
+      "monsterId": "plague_doctor",
+      "sheetId": "roster_09",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Fans out a herbal tonic spray"
+    },
+    {
+      "id": "brimstone_golem_doorman_03",
+      "kind": "combat_monster",
+      "monsterId": "brimstone_golem_doorman",
+      "sheetId": "roster_09",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Counters with a layered ember fist"
+    },
+    {
+      "id": "brimstone_golem_doorman_04",
+      "kind": "combat_monster",
+      "monsterId": "brimstone_golem_doorman",
+      "sheetId": "roster_09",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Counters with a layered ember fist"
+    },
+    {
+      "id": "brimstone_golem_doorman_05",
+      "kind": "combat_monster",
+      "monsterId": "brimstone_golem_doorman",
+      "sheetId": "roster_09",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Counters with a layered ember fist"
+    },
+    {
+      "id": "brimstone_golem_doorman_06",
+      "kind": "combat_monster",
+      "monsterId": "brimstone_golem_doorman",
+      "sheetId": "roster_09",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Counters with a layered ember fist"
+    },
+    {
+      "id": "wraith_auditor_03",
+      "kind": "combat_monster",
+      "monsterId": "wraith_auditor",
+      "sheetId": "roster_10",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Reaches out with a spectral hand"
+    },
+    {
+      "id": "wraith_auditor_04",
+      "kind": "combat_monster",
+      "monsterId": "wraith_auditor",
+      "sheetId": "roster_10",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Reaches out with a spectral hand"
+    },
+    {
+      "id": "wraith_auditor_05",
+      "kind": "combat_monster",
+      "monsterId": "wraith_auditor",
+      "sheetId": "roster_10",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Reaches out with a spectral hand"
+    },
+    {
+      "id": "wraith_auditor_06",
+      "kind": "combat_monster",
+      "monsterId": "wraith_auditor",
+      "sheetId": "roster_10",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Reaches out with a spectral hand"
+    },
+    {
+      "id": "fallen_angel_chaplain_03",
+      "kind": "combat_monster",
+      "monsterId": "fallen_angel_chaplain",
+      "sheetId": "roster_10",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lifts a cracked-halo blessing"
+    },
+    {
+      "id": "fallen_angel_chaplain_04",
+      "kind": "combat_monster",
+      "monsterId": "fallen_angel_chaplain",
+      "sheetId": "roster_10",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lifts a cracked-halo blessing"
+    },
+    {
+      "id": "fallen_angel_chaplain_05",
+      "kind": "combat_monster",
+      "monsterId": "fallen_angel_chaplain",
+      "sheetId": "roster_10",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lifts a cracked-halo blessing"
+    },
+    {
+      "id": "fallen_angel_chaplain_06",
+      "kind": "combat_monster",
+      "monsterId": "fallen_angel_chaplain",
+      "sheetId": "roster_10",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Lifts a cracked-halo blessing"
+    },
+    {
+      "id": "beholder_auditor_03",
+      "kind": "combat_monster",
+      "monsterId": "beholder_auditor",
+      "sheetId": "roster_10",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Projects a freezing vellum gaze"
+    },
+    {
+      "id": "beholder_auditor_04",
+      "kind": "combat_monster",
+      "monsterId": "beholder_auditor",
+      "sheetId": "roster_10",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Projects a freezing vellum gaze"
+    },
+    {
+      "id": "beholder_auditor_05",
+      "kind": "combat_monster",
+      "monsterId": "beholder_auditor",
+      "sheetId": "roster_10",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Projects a freezing vellum gaze"
+    },
+    {
+      "id": "beholder_auditor_06",
+      "kind": "combat_monster",
+      "monsterId": "beholder_auditor",
+      "sheetId": "roster_10",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Projects a freezing vellum gaze"
+    },
+    {
+      "id": "djinn_concierge_03",
+      "kind": "combat_monster",
+      "monsterId": "djinn_concierge",
+      "sheetId": "roster_11",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Conjures a shower of foil coins"
+    },
+    {
+      "id": "djinn_concierge_04",
+      "kind": "combat_monster",
+      "monsterId": "djinn_concierge",
+      "sheetId": "roster_11",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Conjures a shower of foil coins"
+    },
+    {
+      "id": "djinn_concierge_05",
+      "kind": "combat_monster",
+      "monsterId": "djinn_concierge",
+      "sheetId": "roster_11",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Conjures a shower of foil coins"
+    },
+    {
+      "id": "djinn_concierge_06",
+      "kind": "combat_monster",
+      "monsterId": "djinn_concierge",
+      "sheetId": "roster_11",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Conjures a shower of foil coins"
+    },
+    {
+      "id": "chimera_liaison_03",
+      "kind": "combat_monster",
+      "monsterId": "chimera_liaison",
+      "sheetId": "roster_11",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Roars with three heads in unison"
+    },
+    {
+      "id": "chimera_liaison_04",
+      "kind": "combat_monster",
+      "monsterId": "chimera_liaison",
+      "sheetId": "roster_11",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Roars with three heads in unison"
+    },
+    {
+      "id": "chimera_liaison_05",
+      "kind": "combat_monster",
+      "monsterId": "chimera_liaison",
+      "sheetId": "roster_11",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Roars with three heads in unison"
+    },
+    {
+      "id": "chimera_liaison_06",
+      "kind": "combat_monster",
+      "monsterId": "chimera_liaison",
+      "sheetId": "roster_11",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Roars with three heads in unison"
+    },
+    {
+      "id": "hydra_board_member_03",
+      "kind": "combat_monster",
+      "monsterId": "hydra_board_member",
+      "sheetId": "roster_11",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Cranes multiple heads forward together"
+    },
+    {
+      "id": "hydra_board_member_04",
+      "kind": "combat_monster",
+      "monsterId": "hydra_board_member",
+      "sheetId": "roster_11",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Cranes multiple heads forward together"
+    },
+    {
+      "id": "hydra_board_member_05",
+      "kind": "combat_monster",
+      "monsterId": "hydra_board_member",
+      "sheetId": "roster_11",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Cranes multiple heads forward together"
+    },
+    {
+      "id": "hydra_board_member_06",
+      "kind": "combat_monster",
+      "monsterId": "hydra_board_member",
+      "sheetId": "roster_11",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Cranes multiple heads forward together"
+    },
+    {
+      "id": "dragon_cfo_03",
+      "kind": "combat_monster",
+      "monsterId": "dragon_cfo",
+      "sheetId": "roster_12",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Breathes a stream of coins and paper fire"
+    },
+    {
+      "id": "dragon_cfo_04",
+      "kind": "combat_monster",
+      "monsterId": "dragon_cfo",
+      "sheetId": "roster_12",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Breathes a stream of coins and paper fire"
+    },
+    {
+      "id": "dragon_cfo_05",
+      "kind": "combat_monster",
+      "monsterId": "dragon_cfo",
+      "sheetId": "roster_12",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Breathes a stream of coins and paper fire"
+    },
+    {
+      "id": "dragon_cfo_06",
+      "kind": "combat_monster",
+      "monsterId": "dragon_cfo",
+      "sheetId": "roster_12",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Breathes a stream of coins and paper fire"
+    },
+    {
+      "id": "kraken_logistics_chief_03",
+      "kind": "combat_monster",
+      "monsterId": "kraken_logistics_chief",
+      "sheetId": "roster_12",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Sweeps its shipping tentacles"
+    },
+    {
+      "id": "kraken_logistics_chief_04",
+      "kind": "combat_monster",
+      "monsterId": "kraken_logistics_chief",
+      "sheetId": "roster_12",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Sweeps its shipping tentacles"
+    },
+    {
+      "id": "kraken_logistics_chief_05",
+      "kind": "combat_monster",
+      "monsterId": "kraken_logistics_chief",
+      "sheetId": "roster_12",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Sweeps its shipping tentacles"
+    },
+    {
+      "id": "kraken_logistics_chief_06",
+      "kind": "combat_monster",
+      "monsterId": "kraken_logistics_chief",
+      "sheetId": "roster_12",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Sweeps its shipping tentacles"
+    },
+    {
+      "id": "archdemon_vp_03",
+      "kind": "combat_monster",
+      "monsterId": "archdemon_vp",
+      "sheetId": "roster_12",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 16,
+          "x": 0,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 17,
+          "x": 256,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Makes a commanding hellfire gesture"
+    },
+    {
+      "id": "archdemon_vp_04",
+      "kind": "combat_monster",
+      "monsterId": "archdemon_vp",
+      "sheetId": "roster_12",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 18,
+          "x": 512,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 19,
+          "x": 768,
+          "y": 1024,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Makes a commanding hellfire gesture"
+    },
+    {
+      "id": "archdemon_vp_05",
+      "kind": "combat_monster",
+      "monsterId": "archdemon_vp",
+      "sheetId": "roster_12",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 20,
+          "x": 0,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 21,
+          "x": 256,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Makes a commanding hellfire gesture"
+    },
+    {
+      "id": "archdemon_vp_06",
+      "kind": "combat_monster",
+      "monsterId": "archdemon_vp",
+      "sheetId": "roster_12",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 22,
+          "x": 512,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        },
+        {
+          "pose": "action",
+          "cell": 23,
+          "x": 768,
+          "y": 1280,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "actionHint": "Makes a commanding hellfire gesture"
     }
   ]
 }
