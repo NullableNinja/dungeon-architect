@@ -32,4 +32,11 @@ RECRUIT_STUDY=1 RECRUIT_SEEDS=pace-a,pace-b RECRUIT_HOURS=8 RECRUIT_VARIANTS=cur
   npx vitest run --config tools/sim/vitest.config.ts tools/sim/recruiting.sim.ts
 ```
 
+Since v0.8 the engine ships the approved D1 (Merger fee base 150) and D2 (Exit Interview vouchers, 25% per frontier win, hold 3). The doc 36 variants therefore run on `PRE_V08` (fee base 250, `EXIT_INTERVIEW.chance` 0, both patched by `withPatch` and restored), and reproduce their pre-v0.8 results seed for seed; `v08/current`, `v08/balanced` and `v08/merge-focus` run the shipped rules. The before/after in doc 36's v0.8 note:
+
+```sh
+RECRUIT_STUDY=1 RECRUIT_SEEDS=pace-a,pace-b,pace-c RECRUIT_VARIANTS=current,v08/current RECRUIT_OUT=/tmp/r-abc.json \
+  npx vitest run --config tools/sim/vitest.config.ts tools/sim/recruiting.sim.ts
+```
+
 Defaults: seeds `pace-a` to `pace-f`, 20 h of active play, every variant in `STUDY_VARIANTS` (about 6 minutes per 14 variants on 4 cores; sticky-crew variants are the slow ones). Doc 36 used `pace-a` to `pace-l` in four parallel shards. The runner prints the doc's tables and writes `tools/sim/out/recruiting.json` (gitignored).

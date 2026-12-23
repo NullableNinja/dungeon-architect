@@ -76,6 +76,8 @@ export interface CompanyState {
   /** Parked tracks of the divisions that are not active (never the active one). */
   divisions?: Partial<Record<DivisionId, DungeonState[]>>;
   // end v0.7b divisions
+  /** v0.8 recruiting D2 (docs/36): Exit Interview vouchers held, each one free tavern hire (0–3; absent = 0). */
+  exitVouchers?: number;
 }
 
 /**

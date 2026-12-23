@@ -16,6 +16,7 @@ import { repairStats } from './lifetime';
 import { repairTalents } from './talents';
 import { repairDivisions } from './divisions'; // v0.7b divisions
 import { repairMilestones } from './milestones'; // v0.8 X-07
+import { EXIT_INTERVIEW } from './data07'; // v0.8 recruiting D2
 import { MONSTER_LOOKS, pickMonsterLook } from './monsterLooks';
 import { sanitizeCompany, sanitizeWorld } from './saveGuard';
 
@@ -147,8 +148,10 @@ export function repair(loaded: CompanyState): CompanyState {
   const directors = repairDirectors(c.directors);
   const chaired = repairChairs(dungeons, directors);
   const fixed = { ...c, monsters, inventory };
-  const { milestones: rawMilestones, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
+  const { milestones: rawMilestones, exitVouchers: rawVouchers, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
   const milestones = repairMilestones(rawMilestones);
+  // v0.8 recruiting D2: Exit Interview vouchers, a whole number 0–3 (absent on older saves stays absent).
+  const exitVouchers = rawVouchers === undefined ? undefined : Math.min(EXIT_INTERVIEW.cap, Math.max(0, Math.floor(count(rawVouchers))));
   return repairDivisions({ // v0.7b divisions: parked division tracks and division raid fields
     ...rest, dungeons: chaired, monsters, inventory, raid, tavern, directors, audit: repairAudit(fixed, c.audit), auditsRun: Math.floor(count(c.auditsRun)), lastOutcome: c.lastOutcome ?? null, prefs: { autoEquip: c.prefs?.autoEquip ?? true, ...((c.prefs as { showAllFeatures?: unknown } | undefined)?.showAllFeatures === true ? { showAllFeatures: true } : {}) }, // v0.8 rollout: optional
     bones: count(c.bones), gems: Math.floor(count(c.gems)), gemDust: Math.min(0.999999, count(c.gemDust)),
@@ -160,6 +163,7 @@ export function repair(loaded: CompanyState): CompanyState {
     contractPity: Math.floor(count(c.contractPity)), mythicPity: Math.floor(count(c.mythicPity)),
     shares: Math.floor(count(c.shares)), buyouts: Math.floor(count(c.buyouts)),
     ...(milestones ? { milestones } : {}),
+    ...(exitVouchers !== undefined ? { exitVouchers } : {}), // v0.8 recruiting D2
   });
 }
 

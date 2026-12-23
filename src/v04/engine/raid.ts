@@ -1,6 +1,7 @@
 import { shareMult } from './buyout';
 import { createRng } from '../../engine/rng';
 import { CLASSES, TUNING } from './data';
+import { EXIT_INTERVIEW } from './data07'; // v0.8 recruiting D2
 import { BONES, GEMS, RAID, bonesPerAction, firstClearGems, partiesToClear, tempSalary, ticketGold, trapDamagePct, TRAP_BASE, windedMult } from './data05';
 import { CONTENT } from './content';
 import { CONTENT05, trapText } from './content05';
@@ -114,6 +115,8 @@ export interface RaidOutcome {
   parcelGems?: number;
   /** Temp Agency: temps on the payroll this raid and the salary already taken out of `gold` (which is net). */
   temps?: number; salary?: number;
+  /** v0.8 recruiting D2: this win earned an Exit Interview voucher; the number now held (1–3). Absent = none earned. */
+  exitVoucher?: number;
 }
 
 const fail = (message: string): never => { throw new Error(message); };
@@ -589,6 +592,11 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   const special = won && !r.division ? specialCaseFor(r) : null; // v0.7b divisions: Case Files come from HQ parties only
   if (special) next = fileCard(next, special);
   if (won) next = bump(next, 'raidsWon');
+  // v0.8 recruiting D2 (docs/36 §6): Exit Interview. Only a win at a dungeon not cleared before this raid (the clearing
+  // win included) rolls, so replays and Leaves never pay; one roll on the raid's own seed (a reload gives the same).
+  const held = next.exitVouchers ?? 0;
+  const exitVoucher = won && !r.replay && !d.cleared && held < EXIT_INTERVIEW.cap && createRng(r.seed, 'v08-exit-interview').nextFloat() < EXIT_INTERVIEW.chance;
+  if (exitVoucher) next = { ...next, exitVouchers: held + 1 };
   let opened: number | null = null;
   if (clearsNow && !next.dungeons.some(x => x.n === n + 1)) { next = { ...next, dungeons: [...next.dungeons, r.division ? newDivisionDungeon(next.seed, r.division, n + 1, d.lastClaim) : newDungeon(next.seed, n + 1, d.lastClaim)] }; opened = n + 1; } // v0.7b divisions
   const outcome: RaidOutcome = {
@@ -598,6 +606,7 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
     ...(director ? { director } : {}),
     ...(parcels ? { parcelGems: parcels } : {}), // v0.7b divisions
     ...(temps ? { temps, salary } : {}),
+    ...(exitVoucher ? { exitVoucher: held + 1 } : {}), // v0.8 recruiting D2
   };
   const done: CompanyState = {
     ...next, raid: null, lastOutcome: outcome,

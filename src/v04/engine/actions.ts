@@ -73,12 +73,21 @@ export function refreshTavern(c: CompanyState, refresh = c.tavern.refresh + 1): 
 /** v0.7: gold for the next hire, after the Strategy Board HR discount. */
 /** Cheapest hire on offer right now (for badges); each candidate's own price is hireCostFor. */
 export const hirePrice = (c: CompanyState) => { const offers = c.tavern.candidates.map((t, i) => hireCostFor(c, t, tavernRarities(c)[i])); return offers.length ? Math.min(...offers) : Math.round(hireCost(c.monsters.length) * talentBonus(c).hireCostMult); };
-export function hire(c: CompanyState, index: number): CompanyState {
+/** v0.8 recruiting D2: Exit Interview vouchers held (a free tavern hire each). */
+export const exitVouchers = (c: Pick<CompanyState, 'exitVouchers'>) => c.exitVouchers ?? 0;
+/**
+ * Hire tavern candidate `index`. With `{ voucher: true }` (v0.8 recruiting D2) one Exit Interview voucher pays instead of
+ * gold; the recruit is otherwise a normal hire (same level, counts toward head count, stationed at the best open desk).
+ */
+export function hire(c: CompanyState, index: number, opts: { voucher?: boolean } = {}): CompanyState {
   const type = c.tavern.candidates[index];
   if (!type) fail('No candidate in that spot.');
   // v0.7 roster: the price follows the recruit's rarity (×1 / ×2 / ×4 / ×8), and the recruit keeps that rarity.
   const identity = tavernOffers(c)[index]!, rarity = tavernRarities(c)[index]!;
-  const paid = bump(spend(c, hireCostFor(c, type!, rarity)), 'hires');
+  const cost = hireCostFor(c, type!, rarity);
+  if (opts.voucher && exitVouchers(c) <= 0) fail('No Exit Interview voucher to use.');
+  if (opts.voucher && cost === 0) fail('This hire is already free. Keep the voucher.');
+  const paid = bump(opts.voucher ? { ...c, exitVouchers: exitVouchers(c) - 1 } : spend(c, cost), 'hires');
   const uid = `m:${c.nextUid}`;
   const monsters = [...c.monsters, { uid, type: type!, level: recruitLevel(c, 'tavern'), xp: 0, gear: {}, ...identity, rarity }]; // v0.8 WP-07: half the top-5 average
   const replacement = createRng(c.seed, `v04-hire:${c.nextUid}`);

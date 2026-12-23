@@ -26,3 +26,12 @@
 /* WP-10 bug sweep: the party name was clipped on the Incident Report at 360 px. Sheet values wrap instead of cutting off. */
 .v6-sheet-meta dd { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 .v5-intro .v6-sheet-meta { grid-template-columns: minmax(0, 1fr); }
+
+/* v0.8 recruiting D2 (docs/36): Exit Interview vouchers on the Hire tab and the raid statement. */
+.v4-tavern-board .v8-vouchers { display: grid; gap: 2px; margin: 8px 0 0; padding: 6px 10px; border: 1px dashed rgb(42 13 20 / .35); font-style: normal; text-align: center; }
+.v4-tavern-board .v8-vouchers b { font-size: .82rem; letter-spacing: .04em; text-transform: uppercase; }
+.v4-tavern-board .v8-vouchers span { font-size: .72rem; }
+.v4-tavern-board .v8-vouchers.has { border-style: solid; border-color: #8a5a1c; background: rgb(244 207 114 / .35); }
+.v4-candidate .v8-voucher-hire { grid-column: 1 / -1; min-height: 44px; }
+.v8-exit-interview { margin: 10px 0 0; padding: 8px 10px; border-left: 4px solid var(--gold6, #e8b64c); background: rgb(244 207 114 / .18); font-size: .86rem; line-height: 1.35; }
+.v8-exit-interview small { display: block; margin-top: 2px; font-size: .74rem; opacity: .8; }

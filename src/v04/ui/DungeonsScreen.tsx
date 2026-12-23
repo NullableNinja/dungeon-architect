@@ -10,6 +10,7 @@ import { dismissOutcome, startRaid } from '../engine/raid';
 import { monsterStats } from '../engine/stats';
 import { TRAP_IDS, type BossGate, type TrapId } from '../engine/types';
 import { reviewRaids } from '../engine/data05';
+import { EXIT_INTERVIEW } from '../engine/data07'; // v0.8 recruiting D2
 import { GearIcon, UiIcon } from './art';
 import { BoardTileIcon, MonsterSprite, TrapIcon, companyMapUrl } from './art05';
 import type { Act } from './act';
@@ -99,6 +100,7 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
     ...(o.director && isUnlocked(company, 'directors') /* v0.8 rollout: Lords join quietly until the Board opens */ ? [{ label: o.director.joined ? 'Joined the Board of Directors' : 'Director tenure', value: o.director.joined ? directorName(o.director.id) : `${directorName(o.director.id)} · tenure ${o.director.tenure}`, tone: 'gain' as const }] : []),
     ...(o.temps ? [{ label: `Temp payroll (${o.temps} temp${o.temps === 1 ? '' : 's'})`, value: `−${abbreviate(o.salary ?? 0)}`, tone: 'loss' as const }] : []),
     ...(o.issued ? [{ label: 'Issued to crew (auto-equip)', value: `${o.issued} change${o.issued === 1 ? '' : 's'}` }] : []),
+    ...(o.exitVoucher ? [{ label: 'Exit Interview voucher', value: `${o.exitVoucher}/${EXIT_INTERVIEW.cap}`, tone: 'gain' as const }] : []), // v0.8 recruiting D2
   ];
   return <div className={`v4-screen v5-outcome ${o.won ? 'won' : 'lost'}`}>
     <Sheet kind="statement" title="Quarterly Statement" meta={[['Account', name(d)], ['Re', o.partyName]]}
@@ -108,6 +110,7 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
       <LootCeremony won={o.won} abandoned={!!o.abandoned} gold={o.gold} souls={o.souls ?? 0} items={o.items.length} stolen={!!o.stolenGold || !!o.stolenItem} />
       <Ledger rows={rows} />
       {o.director && isUnlocked(company, 'directors') && (() => { const line = directorLine(o.director.id, o.director.joined ? 'join' : 'tenure', `${o.dungeon}:${o.raidNo ?? ''}`); return line ? <blockquote className="v8-director-line">{directorName(o.director.id)}: “{line}”</blockquote> : null; })()}
+      {/* v0.8 recruiting D2 */}{o.exitVoucher ? <p className="v8-exit-interview" data-exit-voucher={o.exitVoucher}><b>Exit Interview:</b> one of the heroes wants a job. Voucher for a free hire ({o.exitVoucher}/{EXIT_INTERVIEW.cap}). <small>Use it on the Hire tab.</small></p> : null}
       {o.items.length > 0 && <div className="v5-loot-pour" aria-label="Gear acquired">{o.items.map((it, i) => <span key={i} style={{ animationDelay: `${i * 110}ms` }}><GearIcon defId={it.defId} rarity={it.rarity} /></span>)}</div>}
       {o.cleared && <p className="v4-unlock">Dungeon cleared. {o.newDungeon ? `${name(dungeonOf(company, o.newDungeon))} is now open, and ` : ''}you can hire a supervisor to run {name(d)} for passive income.</p>}
     </Sheet>
