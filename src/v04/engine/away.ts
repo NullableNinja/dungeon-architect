@@ -65,3 +65,16 @@ export function collectAll(c: CompanyState, now: number): CompanyState {
   return next;
 }
 
+
+/**
+ * v0.9.2 R-080 (REX-03): after the device clock is corrected backwards, a supervisor stamped in the "future" earns
+ * nothing until real time catches up, and nothing in the UI re-stamps it (Collect all skips 0-hour dungeons). Re-stamp
+ * every such supervisor to `now` through `claimIncome`, which pays 0 and records the X-08 clock debt, so later accrual
+ * pays off only the hours already paid. Returns `c` itself when nothing is ahead of the clock.
+ */
+export function restampRewound(c: CompanyState, now: number): CompanyState {
+  if (!Number.isFinite(now)) return c;
+  let next = c;
+  for (const d of c.dungeons) if (d.manager && d.lastClaim > now) next = claimIncome(next, d.n, now, addXp);
+  return next;
+}

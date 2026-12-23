@@ -67,7 +67,7 @@ export function CompanyScreen({ company, act, onNotice = () => {} }: { company: 
         <h2>{rankTitle(company.rank)}</h2>
         <div className="v4-meter" aria-label={`${done} of ${CORES.length * 10} training levels this rank`}><i style={{ width: `${(done / (CORES.length * 10)) * 100}%` }} /></div>
         {/* v0.8 WP-14: say which count this is (this rank's 10 levels per attribute), so it can't be read as an attribute level. */}
-        <p>This rank: {done} of {CORES.length * 10} training levels (10 per attribute) · Review: {review} raids won {company.counters.raidsWon >= review ? '✓' : `(${company.counters.raidsWon} so far)`}</p>
+        <p>This rank: {done} of {CORES.length * 10} training levels (10 per attribute) · Review: win {review} raid{review === 1 ? '' : 's'} {company.counters.raidsWon >= review ? '✓' : `(${company.counters.raidsWon} so far)`}</p>{/* v0.9.2 R-066 */}
       </div>
       <button type="button" className={`v4-primary ${ready ? 'v4-glow' : ''}`} disabled={!ready} onClick={() => act(promote, 'rankup')}>
         {company.rank >= MAX_RANK ? 'Top of the ladder' : ready ? `Promote to ${rankTitle(company.rank + 1)}` : 'Promotion'}

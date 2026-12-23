@@ -1,10 +1,10 @@
-import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { newCompany, type CompanyState } from '../engine/company';
 import { newPlayerCompany } from '../engine/newPlayer'; // v0.8 WP-03
 import { stampInterim } from '../engine/firstSession'; // v0.8 WP-03
 import { withStaffBanking } from '../engine/staffing'; // v0.8 X-04
 import { CONTENT, rankTitle } from '../engine/content';
-import { UNLOCKS } from '../engine/data';
+import { MAX_RANK, UNLOCKS } from '../engine/data';
 import { abbreviate } from '../engine/format';
 import { loadSave, V04_SAVE_KEY, writeSave } from '../engine/save';
 import { createSaveScheduler, type SaveScheduler } from './saveScheduler';
@@ -26,6 +26,8 @@ import { localDateKey } from '../engine/daily';
 import { AwaySheet, Odometer, useAwaySheet, useTabRequests } from './AwayGoals';
 import { gearBadge } from '../engine/equip';
 import { pendingIncome, stationedIn } from '../engine/dungeon';
+import { restampRewound } from '../engine/away'; // v0.9.2 R-080
+import { CalmContext } from './help/calm'; // v0.9.2 R-023
 import { attributeCost, canPromote, rankCap } from '../engine/economy';
 import { hirePrice } from '../engine/actions';
 import { reviewRaids } from '../engine/data05';
@@ -70,7 +72,25 @@ const TABS: { id: Tab; label: string; icon: 'floor' | 'crew' | 'promotion' | 'bl
 function badges(c: CompanyState, now: number): Partial<Record<Tab, boolean>> {
   // v0.8 rollout: no dot for a department the player cannot see yet (the Briefing, Case Files).
   const b = freeClaims(isUnlocked(c, 'daily_briefing') ? c : { ...c, daily: null }, now, localDateKey(new Date(now)));
-  return { ...b, company: b.company && isUnlocked(c, 'case_files') };
+  return { ...b, company: (b.company && isUnlocked(c, 'case_files')) || companyBadge(c) };
+}
+/**
+ * v0.9.2 R-012 (DANA-09): the Company tab is badged while a training level costs nothing (the first level of each
+ * attribute at every rank) or a promotion is ready, so the free levels are found without a hint.
+ */
+export function companyBadge(c: CompanyState): boolean {
+  const cap = rankCap(c.rank);
+  const freeLevel = CORES.some(core => c.attributes[core] + 1 <= cap && attributeCost(c.attributes[core] + 1, c.rank) === 0);
+  const promotion = c.rank < MAX_RANK && canPromote(c.attributes, c.rank) && c.counters.raidsWon >= reviewRaids(c.rank);
+  return freeLevel || promotion;
+}
+/** v0.9.2 R-052 (REX-05): how long a level-up toast stays; a timer removes it when no animation ends (reduced motion). */
+export const LEVELUP_MS = 2600;
+/** One level-up toast: leaves on its animation's end, or on a timer when animations are off. */
+export function LevelUpToast({ onDone, children }: { onDone: () => void; children: ReactNode }) {
+  const done = useRef(onDone); done.current = onDone;
+  useEffect(() => { const t = window.setTimeout(() => done.current(), LEVELUP_MS + 200); return () => window.clearTimeout(t); }, []);
+  return <div className="v5-levelup" onAnimationEnd={() => done.current()}>{children}</div>;
 }
 /* end v0.8 WP-11 */
 export const SETTINGS_KEY = 'dungeon-architect:v04:settings';
@@ -125,6 +145,18 @@ export function V04App() {
     saver.current?.schedule(company);
   }, [company]);
   useEffect(() => { prefetchScreens(); }, []); // perf audit: fetch the tab chunks once Home has painted
+  // v0.9.2 R-066: the tab title names the game, not an old milestone.
+  useEffect(() => { document.title = 'Dungeon Architect'; }, []);
+  // v0.9.2 R-080 (REX-03): after a device clock correction, supervisors stamped in the "future" are re-stamped to now on
+  // open and on resume (claimIncome pays nothing and records the X-08 debt), so income, the haul sheet and Collect all
+  // come back instead of waiting for real time to catch up. Silent bookkeeping: no sound, no vibration.
+  useEffect(() => {
+    const fix = () => setState(cur => { const next = restampRewound(cur.company, Date.now()); return next === cur.company ? cur : { ...cur, company: next }; });
+    fix();
+    const resume = () => { if (document.visibilityState === 'visible') fix(); };
+    document.addEventListener('visibilitychange', resume);
+    return () => document.removeEventListener('visibilitychange', resume);
+  }, []);
   useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(null), 2600); return () => window.clearTimeout(t); }, [toast]);
 
   const act: Act = useCallback((fn, sfx) => {
@@ -197,14 +229,17 @@ export function V04App() {
   const dungeons = <DungeonsScreen company={company} act={act} speed={settings.speed} onSpeed={speed => setSettings((s: typeof settings) => ({ ...s, speed }))}
     autopilot={settings.autopilot} onAutopilot={autopilot => setSettings((s: typeof settings) => ({ ...s, autopilot }))}
     showRaid={raidOpen} onRaidOpen={setRaidOpen} />;
-  if (raidMode) return <main className="v4-app v6-raid-mode">
+  // v0.9.2 R-023 (REX-11): explainers wait while the away sheet, Settings, the promotion ceremony, a wallet sheet or the
+  // unlock memo is up (open drawers are counted by the explainer itself).
+  const calmValue = { autopilot: settings.autopilot, raidOnScreen: false, overlay: awayOpen || settingsOpen || ceremony !== null || wallet !== null || memo.length > 0 };
+  if (raidMode) return <CalmContext.Provider value={calmValue}><main className="v4-app v6-raid-mode">
     <ThemeArtVars />{/* v0.9 theme-library art as CSS variables */}
     <div className="v4-content v6-raid-content">{dungeons}</div>
     {toast && <div className="v4-toast" role="status">{toast}</div>}
     {away /* v0.8 WP-05 */}
     <RaidBack onBack={() => setRaidOpen(false)} />
-  </main>;
-  return <main className="v4-app">
+  </main></CalmContext.Provider>;
+  return <CalmContext.Provider value={calmValue}><main className="v4-app">
     <ThemeArtVars />{/* v0.9 theme-library art as CSS variables */}
     <header className="v4-header">
       <button type="button" className="v4-header-rank v6-rank-button" onClick={() => { play('tap'); setTab('company'); }} aria-label="Company and rank"><RankBadge rank={company.rank} /><span><small>Rank {company.rank}</small><b>{rankTitle(company.rank)}</b></span></button>
@@ -240,17 +275,17 @@ export function V04App() {
     <OverlayBack active={settingsOpen} onBack={closeSettings} />
     <OverlayBack active={ceremony !== null} onBack={closeCeremony} />
     {tab === 'company' && <Explainer id="soul_tuning" company={company} act={act} when={explainerDue(company, 'soul_tuning')} />}
-    {tab === 'gear' && (() => { const id = nextExplainer(company, ['blacksmith', 'treasury'], { chestAffordable: CHESTS.some(ch => (ch.currency === 'gold' ? company.gold : company.gems) >= chestPrice(company, ch.id)) }); return id ? <Explainer id={id} company={company} act={act} /> : null; })()}
+    {tab === 'gear' && (() => { const id = nextExplainer(company, ['forge', 'blacksmith', 'treasury'], { chestAffordable: CHESTS.some(ch => (ch.currency === 'gold' ? company.gold : company.gems) >= chestPrice(company, ch.id)) }); return id ? <Explainer id={id} company={company} act={act} /> : null; })()}
     {toast && <div className="v4-toast" role="status">{toast}</div>}
     {away /* v0.8 WP-05 */}
     {unlockMemo /* v0.8 rollout */}
     {levelUps.length > 0 && <div className="v5-levelups" aria-live="polite">{levelUps.map(l => {
       const m = company.monsters.find(x => x.uid === l.uid);
       if (!m) return null;
-      return <div key={l.key} className="v5-levelup" onAnimationEnd={() => setLevelUps(list => list.filter(x => x.key !== l.key))}>
+      return <LevelUpToast key={l.key} onDone={() => setLevelUps(list => list.filter(x => x.key !== l.key))}>
         <span className="v5-portrait"><MonsterSprite look={m.look} type={m.type} pose="action" /></span>
         <span><b>{m.name ?? monsterText(m.type).name}</b><small>reached level {l.level}!</small></span>
-      </div>;
+      </LevelUpToast>;
     })}</div>}
     {ceremony && <div className="v4-ceremony" role="dialog" aria-label="Promotion">
       <div className="v4-confetti" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <i key={i} style={{ ['--i' as string]: i }} />)}</div>
@@ -279,5 +314,5 @@ export function V04App() {
         <button type="button" className="v4-primary" onClick={() => setSettingsOpen(false)}>Done</button>
       </div>
     </div>}
-  </main>;
+  </main></CalmContext.Provider>;
 }

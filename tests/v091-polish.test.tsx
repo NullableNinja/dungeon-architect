@@ -15,6 +15,7 @@ import { DungeonsScreen } from '../src/v04/ui/DungeonsScreen';
 import { FranchiseEditor, ReviewPanel } from '../src/v04/ui/FranchiseEditor';
 import { useAnyDrawerOpen } from '../src/v04/ui/paper';
 import { RaidView } from '../src/v04/ui/RaidView';
+import { announceUnlocks } from '../src/v04/engine/unlocks';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const HOUR = 3_600_000;
@@ -35,7 +36,8 @@ function board(): CompanyState {
   const tiles = d.tiles.map((t, i) => (i === 0 ? t : all[i] ?? T('corridor')));
   const rooms: Record<string, string[]> = {};
   tiles.forEach((t, i) => { if (t.kind === 'minion_room') rooms[String(i)] = []; });
-  return { ...c, dungeons: [{ ...d, tiles, rooms }] };
+  // v0.9.2 R-051: Remodel edits need the department earned; this fixture files its memo.
+  return announceUnlocks({ ...c, dungeons: [{ ...d, tiles, rooms }] }, ['remodel']);
 }
 /** A swap the engine accepts on this board. */
 function validSwap(c: CompanyState): RemodelOp & { op: 'swap' } {

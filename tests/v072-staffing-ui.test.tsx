@@ -10,6 +10,7 @@ import { HomeScreen } from '../src/v04/ui/HomeScreen';
 import { MonsterSprite } from '../src/v04/ui/art05';
 import type { MonsterInstance, MonsterRarity } from '../src/v04/engine/types';
 import type { Act } from '../src/v04/ui/act';
+import { announceUnlocks } from '../src/v04/engine/unlocks';
 
 const act: Act = () => {};
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
@@ -37,9 +38,11 @@ describe('v0.7.2 Staffing plan UI', () => {
     expect(html.replace(/✕/g, '')).not.toMatch(EMOJI); // the drawer's close glyph is the shared paper Drawer's
   });
   it('says when nobody is idle and offers temps for desks left empty', () => {
-    const html = renderToStaticMarkup(<StaffingPlan company={office([])} act={act} initialOpen />);
+    // v0.9.2 R-036: the temp offer waits for the Temp Agency (the Dungeon 3 clear; here its unlock memo is filed).
+    const html = renderToStaticMarkup(<StaffingPlan company={announceUnlocks(office([]), ['temp_agency'])} act={act} initialOpen />);
     expect(html).toContain('Nobody idle');
     expect(html).toMatch(/Temps for D2/);
+    expect(renderToStaticMarkup(<StaffingPlan company={office([])} act={act} initialOpen />)).not.toMatch(/Temps for D2/);
     expect(html).toMatch(/data-fill-all="true" disabled/);
   });
   it('the Crew button variant and the Home chip both open it', () => {

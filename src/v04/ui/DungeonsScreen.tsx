@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { monsterText } from '../engine/content';
 import { themeText, trapText } from '../engine/content05';
@@ -35,7 +35,8 @@ const name = (d: DungeonState) => dungeonName(d.n, themeText(d.theme).name);
 export function DungeonsScreen({ company, act, speed, onSpeed, autopilot = 'off', onAutopilot = () => {}, showRaid = true, onRaidOpen = () => {} }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void; autopilot?: Autopilot; onAutopilot?: (a: Autopilot) => void; showRaid?: boolean; onRaidOpen?: (open: boolean) => void }) {
   const [focus, setFocus] = useState<number | undefined>(undefined);
   // v0.8 WP-04: explainers know the autopilot and whether a raid is on screen (calm moments only).
-  const calm = { autopilot, raidOnScreen: !!(company.raid && showRaid) || !!company.lastOutcome };
+  const shell = useContext(CalmContext); // v0.9.2 R-023: the app shell's sheets (away sheet, Settings) still count
+  const calm = { autopilot, raidOnScreen: !!(company.raid && showRaid) || !!company.lastOutcome, overlay: shell.overlay };
   return <CalmContext.Provider value={calm}>{dungeonsBody()}</CalmContext.Provider>;
   function dungeonsBody() {
   if (company.raid && showRaid) return <RaidView company={company} act={act} speed={speed} onSpeed={onSpeed} autopilot={autopilot} onAutopilot={onAutopilot} onHQ={() => onRaidOpen(false)} />;
@@ -82,7 +83,12 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
   const leftByHand = !!o.abandoned;
   const drawerOpen = useAnyDrawerOpen();
   // Auto-continue keeps the company working: the next raid opens by itself (a new, unstaffed dungeon stops it).
-  const [countdown, setCountdown] = useState(autopilot === 'continue' && nextStaffed && !tooManyLosses && !leftByHand ? 4 : 0);
+  const gateOpen = autopilot === 'continue' && nextStaffed && !tooManyLosses && !leftByHand;
+  const [countdown, setCountdown] = useState(gateOpen ? 4 : 0);
+  // v0.9.2 R-021 (REX-02): the countdown re-arms when the gate opens on this statement (Relocate team staffs the new
+  // dungeon), instead of waiting forever with no note.
+  const wasOpen = useRef(gateOpen);
+  useEffect(() => { if (gateOpen && !wasOpen.current) setCountdown(4); wasOpen.current = gateOpen; }, [gateOpen]);
   useEffect(() => {
     if (autopilot !== 'continue' || !nextStaffed || tooManyLosses || leftByHand) { setCountdown(0); return; }
     if (countdown <= 0 || drawerOpen) return; // UI review: never launch a raid over an open drawer
@@ -104,7 +110,16 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
     ...(o.issued ? [{ label: 'Issued to crew (auto-equip)', value: `${o.issued} change${o.issued === 1 ? '' : 's'}` }] : []),
     ...(o.exitVoucher ? [{ label: 'Exit Interview voucher', value: `${o.exitVoucher}/${EXIT_INTERVIEW.cap}`, tone: 'gain' as const }] : []), // v0.8 recruiting D2
   ];
+  // v0.9.2 R-022 (REX-07): why Auto-continue stopped, in one sticky banner at the top of the statement (it used to sit
+  // below the fold, under the ledger and the cameos, so the stop looked like a stall).
+  const paused: { key: string; text: string } | null = autopilot !== 'continue' ? null
+    : leftByHand ? { key: 'left', text: 'you left the raid. Start the next one when you\u2019re ready and Auto-continue picks up from there.' }
+    : tooManyLosses ? { key: 'losses', text: `${streak} raids lost in a row. Thieves take gold and gear on every loss, so strengthen the crew (staff, gear, room upgrades) or replay an easier dungeon before starting the next raid.` }
+    : !nextStaffed ? { key: 'staff', text: `staff the new dungeon first${relocateFrom !== null ? ' (one tap: Relocate team)' : ''}.` }
+    : null;
   return <div className={`v4-screen v5-outcome ${o.won ? 'won' : 'lost'}`}>
+    {paused && <p className="v92-auto-banner" role="status" data-auto-paused={paused.key}><b>Auto-continue paused:</b> {paused.text}</p>}
+    {countdown > 0 && <p className="v5-autonext v92-auto-banner" role="status">Auto-continue: next raid in {countdown}… <button type="button" className="v4-secondary" onClick={() => onAutopilot('path')}>Stop</button></p>}
     <Sheet kind="statement" title="Quarterly Statement" meta={[['Account', name(d)], ['Re', o.partyName]]}
       stamp={<Stamp text={o.won ? 'Approved' : o.abandoned ? 'Void' : 'Written off'} tone={o.won ? 'approved' : 'void'} />}>
       <p className="v6-outcome-headline">{o.won ? 'Raid repelled.' : o.abandoned ? 'Raid abandoned.' : 'The heroes got away with it.'}</p>
@@ -120,10 +135,6 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot }: { compa
     {!o.won && !o.abandoned && <StaffCameo roles={['security']} staffKey="stations" fallbackLine="In my defence, they had a very convincing clipboard." className="compact" />}
     {/* v0.8 WP-08 */}{!o.won && <GetStronger company={company} act={act} n={o.dungeon} />}
     <Coach company={company} act={act} />
-    {autopilot === 'continue' && leftByHand && <p className="v61-note" data-auto-paused="left">Auto-continue paused: you left the raid. Start the next one when you're ready and Auto-continue picks up from there.</p>}
-    {autopilot === 'continue' && tooManyLosses && <p className="v61-note">Auto-continue paused: {streak} raids lost in a row. Thieves take gold and gear on every loss, so strengthen the crew (staff, gear, room upgrades) or replay an easier dungeon before starting the next raid.</p>}
-    {countdown > 0 && <p className="v5-autonext">Auto-continue: next raid in {countdown}… <button type="button" className="v4-secondary" onClick={() => onAutopilot('path')}>Stop</button></p>}
-    {autopilot === 'continue' && !nextStaffed && <p className="v5-warning">Auto-continue paused: staff the new dungeon first{relocateFrom !== null ? ' (one tap: Relocate team)' : ''}.</p>}
     <div className="v5-outcome-actions">
       <button type="button" className="v4-secondary" onClick={() => act(dismissOutcome, 'tap')}>Back to the dungeon</button>
       {nextStaffed

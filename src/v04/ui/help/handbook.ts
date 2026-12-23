@@ -35,7 +35,8 @@ export const PAGE_IDS = ['raids', 'forks', 'alarm', 'stations', 'traps', 'cards'
 export const COACH_IDS = ['roll', 'fork', 'battle', 'report'] as const;
 /** Coach ids of the v0.6 seven-step tour (replaced in v0.8); delivered lines for them are ignored. */
 export const RETIRED_COACH_IDS: readonly string[] = ['intro', 'stations', 'tiles', 'alarm', 'outcome', 'forks', 'cards'];
-export const EXPLAINER_IDS = ['forks', 'cards', 'blacksmith', 'managers', 'soul_tuning', 'treasury', ...V07_EXPLAINER_IDS] as const;
+// v0.9.2 R-016 (JUN-03): `forge` is the card for the Forge opening at the Dungeon 1 clear; `blacksmith` is the rank 3 extras.
+export const EXPLAINER_IDS = ['forks', 'cards', 'blacksmith', 'managers', 'soul_tuning', 'treasury', ...V07_EXPLAINER_IDS, 'forge'] as const;
 export const GLOSSARY_TERMS = ['Overtime', 'Shatter', 'Ticket Booth', 'Loot sack', 'Fortify', 'Replay', 'Boss alarm', 'Station', 'Evolve', 'Theft', 'Bones', 'Gems', 'Supervisor', ...V07_GLOSSARY_TERMS] as const;
 export type PageId = typeof PAGE_IDS[number];
 export type CoachId = typeof COACH_IDS[number];
@@ -156,12 +157,14 @@ const PH_EXPLAINERS: Record<ExplainerId, ExplainerText> = {
     body: 'When the party stops at a fork, tap a corridor and they walk the rest of their roll that way. Steer them into traps and staffed rooms. Auto-path can do this for you, minus the satisfaction.' },
   cards: { title: 'Card Shrine',
     body: 'Card shrines and boss wins offer three picks: a perk for your whole crew or a skill your monsters cast in fights. Picking a skill again levels it; level 5 evolves it. All of it resets when the raid ends.' },
-  blacksmith: { title: 'The Blacksmith Is Open',
-    body: 'Rank 3 opens the Blacksmith on the Gear tab: upgrade gear with bones and gold, merge three copies into a rarer one, reforge bonus stats, salvage spares. Auto-merge does the tedious part.' },
+  blacksmith: { title: 'The Full Blacksmith',
+    body: 'Rank 3 adds merging, reforging and salvage to the Forge: merge three copies into a rarer one, reforge a bonus stat, salvage spares for bones. Auto-merge does the tedious part.' },
+  forge: { title: 'The Forge Is Open',
+    body: 'Bones from every raid upgrade the gear your crew wears, on the Gear tab under Forge. Front line first: they take the hits. Merging, reforging and salvage join at rank 3.' },
   managers: { title: 'Dungeon Cleared',
     body: 'This dungeon is cleared and the next one is open. Hire its manager to earn gold, souls and gems every hour, even offline, then tap Collect. Level the supervisor to multiply it.' },
   soul_tuning: { title: 'Fine-Tuning',
-    body: 'Rank 2 opens Fine-Tuning, the bottom row of the Strategy Board on the Company tab: souls buy permanent boosts to one stat at a time, such as attack, HP or crit, for your whole crew.' },
+    body: 'Fine-Tuning is the bottom row of the Strategy Board on the Company tab: souls buy permanent boosts to one stat at a time, such as attack, HP or crit, for your whole crew.' },
   treasury: { title: 'A Chest Is Affordable',
     body: 'You can afford a chest in the Treasury. Supply Crates cost gold; Rare and Legendary Chests cost gems and guarantee better rarities. Items suit your newest dungeon. Spending is encouraged.' },
   strategy_board: { title: 'Souls to Spend',

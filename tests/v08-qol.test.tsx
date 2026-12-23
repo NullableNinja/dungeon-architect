@@ -8,9 +8,10 @@ import { BOSS_GATES, COMMON_MONSTER_IDS, type MonsterInstance } from '../src/v04
 import { capacity, dungeonOf, newDungeon, postsOf, stationedIn, tempsAt } from '../src/v04/engine/dungeon';
 import { autoContinuePrep, autoStaff, breakRoom, monsterPowerOf, relocateSource, relocateTeam } from '../src/v04/engine/staffing';
 import { investorBuyout } from '../src/v04/engine/buyout';
-import { setShowAllFeatures } from '../src/v04/engine/unlocks';
+import { announceUnlocks } from '../src/v04/engine/unlocks';
 /** v0.8 review I-1: temps need the Temp Agency open (after Dungeon 3); these tests open it with "Show all features". */
-const agencyOpen = (c: CompanyState) => setShowAllFeatures(c, true);
+// v0.9.2 R-051: "Show all features" no longer opens engine rules, so the agency opens the real way (its unlock memo filed).
+const agencyOpen = (c: CompanyState) => announceUnlocks(c, ['temp_agency']);
 import { ROOM_NAMES, roomName } from '../src/v04/engine/content07';
 import { THEME_IDS } from '../src/v04/engine/types';
 import { HiringContractCard } from '../src/v04/ui/RosterUi';

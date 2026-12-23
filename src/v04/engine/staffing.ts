@@ -5,7 +5,7 @@ import { divisionPostOf } from './divisions';
 import { monsterRarity, rarityIndex } from './recruit';
 import { hireCostFor, lockedByRaid, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
 import { monsterStats } from './stats';
-import { isUnlocked } from './unlocks';
+import { isEarned } from './unlocks';
 import { BOSS_GATES, MONSTER_IDS, type MonsterId, type MonsterInstance, type MonsterRarity } from './types';
 
 /**
@@ -74,7 +74,7 @@ export function relocateTeam(c: CompanyState, from: number, to: number, now: num
   let next = source.manager ? claimIncome(c, from, now, addXp) : c;
   next = seat(next, to, team);
   const old = dungeonOf(next, from);
-  if (isUnlocked(next, 'temp_agency') && emptyDesks(old, next) > 0) next = hireTemps(next, from); // v0.8 review I-1
+  if (isEarned(next, 'temp_agency') && emptyDesks(old, next) > 0) next = hireTemps(next, from); // v0.8 review I-1
   return next;
 }
 
@@ -96,7 +96,7 @@ export function autoContinuePrep(c: CompanyState, n: number): CompanyState {
   const d = dungeonOf(next, n);
   // A brand-new dungeon with nobody posted stays empty: temps alone would lose; the player relocates a team instead.
   // v0.8 review I-1: no temps before the Temp Agency opens (calling them would also grandfather the department open).
-  if (isUnlocked(next, 'temp_agency') && stationedIn(d).length > 0 && emptyDesks(d, next) > 0) next = hireTemps(next, n);
+  if (isEarned(next, 'temp_agency') && stationedIn(d).length > 0 && emptyDesks(d, next) > 0) next = hireTemps(next, n);
   return next;
 }
 

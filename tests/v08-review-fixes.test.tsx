@@ -18,7 +18,7 @@ import { roomName } from '../src/v04/engine/content07';
 import { offlineCapHours } from '../src/v04/engine/data05';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import { CORES, type MonsterInstance } from '../src/v04/engine/types';
-import { baselineUnlocks, isEarned, isUnlocked, pendingAnnouncements, setShowAllFeatures } from '../src/v04/engine/unlocks';
+import { announceUnlocks, baselineUnlocks, isEarned, isUnlocked, pendingAnnouncements, setShowAllFeatures } from '../src/v04/engine/unlocks';
 import { HomeScreen } from '../src/v04/ui/HomeScreen';
 import { lazyScreen } from '../src/v04/ui/lazyScreens';
 import type { Act } from '../src/v04/ui/act';
@@ -27,6 +27,8 @@ const act: Act = () => {};
 const H = 3_600_000;
 const load = (name: string) => decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'));
 const showAll = (c: CompanyState) => setShowAllFeatures(c, true);
+/** v0.9.2 R-051: Show all is view-only, so "department open" means earned (its unlock memo filed). */
+const opened = (c: CompanyState) => announceUnlocks(c, ['temp_agency', 'strategy_board', 'merging']);
 /** The review's repro company: a new player's company with its first raid won and the outcome on screen. */
 const firstWin = (seed = 'review-x') => stampInterim(finishRaid(startRaid(newPlayerCompany(seed), 1), true), 1_000_000);
 
@@ -42,7 +44,7 @@ describe('I-1: no temps, talents or mergers before their department opens', () =
     const after = finishRaid(startRaid(next, 1), true);
     expect(after.lastOutcome?.temps ?? 0).toBe(0);
     // With the agency open, the same step still calls temps (the feature itself is unchanged).
-    const open = autoContinuePrep(dismissOutcome(showAll(won)), 1);
+    const open = autoContinuePrep(dismissOutcome(opened(won)), 1);
     expect(tempCount(dungeonOf(open, 1), open)).toBeGreaterThan(0);
   });
 
@@ -58,7 +60,7 @@ describe('I-1: no temps, talents or mergers before their department opens', () =
     expect(html).toContain('Relocate team from');
     expect(html).not.toMatch(/temps/i);
     // Open agency: temps backfill and the subtitle says so.
-    const openC = showAll(c);
+    const openC = opened(c);
     expect(tempCount(dungeonOf(relocateTeam(openC, 1, 2, 0), 1), openC)).toBeGreaterThan(0);
     expect(renderToStaticMarkup(<HomeScreen company={openC} act={act} focus={2} />)).toContain('temps cover the old desks');
   });
@@ -79,7 +81,7 @@ describe('I-1: no temps, talents or mergers before their department opens', () =
       expect(isEarned(after, 'temp_agency'), a.title).toBe(false);
       expect(isEarned(after, 'strategy_board'), a.title).toBe(false);
     }
-    const open = getStronger(showAll(c), 1, 99).map(a => a.kind); // both departments open: both rows are offered
+    const open = getStronger(opened(c), 1, 99).map(a => a.kind); // both departments open: both rows are offered
     expect(open).toContain('temps');
     expect(open).toContain('talent');
   });

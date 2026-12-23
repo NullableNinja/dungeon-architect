@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { equip, renameFee, renameMonster, NAME_MAX, unequip, xpToNext } from '../engine/actions';
 import { dungeonOf, postOf, unstation } from '../engine/dungeon';
@@ -18,10 +18,11 @@ import { monsterPower } from './ManageDrawer';
 import { Drawer } from './paper';
 import { HelpButton } from './help/Help';
 import type { Act } from './act';
+import { ShowMore, usePaged } from './ShowMore'; // v0.9.2 R-005
 import { autoEquip } from '../engine/equip';
 import { CareerPanel, GradeBadge } from './CareerPanel';
 import { isUnlocked } from '../engine/unlocks'; // v0.8 rollout
-import { LockedChip } from './Unlocks';
+import { LockedChip, Preview } from './Unlocks';
 import { PromotePanel, RarityBadge, rarityFrameClass } from './RosterUi';
 import { monsterRarity } from '../engine/recruit';
 import { roomName } from '../engine/content07'; // v0.8 WP-10
@@ -47,7 +48,7 @@ const personalityName = (id?: string) => CONTENT.adventurers.personalities.find(
 type Filter = 'all' | 'duty' | 'break' | `d${number}`;
 type Sort = 'power' | 'level' | 'name';
 
-function MonsterRow({ company, monster, onOpen }: { company: CompanyState; monster: MonsterInstance; onOpen: () => void }) {
+function MonsterRow({ company, monster, power, onOpen }: { company: CompanyState; monster: MonsterInstance; power: number; onOpen: () => void }) {
   const spec = MONSTERS[monster.type];
   const atCap = monster.level >= MONSTER_LEVEL_CAP(company.rank, monster.renewals);
   const posted = postOf(company, monster.uid);
@@ -58,7 +59,7 @@ function MonsterRow({ company, monster, onOpen }: { company: CompanyState; monst
       <small>{ROLE_NAMES[spec.role]} · Lv {monster.level}{atCap ? ' (max)' : ''} · <span className={posted ? 'v61-duty' : 'v61-break'}>{where(company, monster.uid)}</span></small>
       <span className="v4-meter thin"><i style={{ width: `${atCap ? 100 : (monster.xp / xpToNext(monster.level)) * 100}%` }} /></span>
     </span>
-    <span className="v61-pwr"><small>PWR</small><b>{abbreviate(monsterPower(company, monster))}</b></span>
+    <span className="v61-pwr"><small>PWR</small><b>{abbreviate(power)}</b></span>
   </button>;
 }
 
@@ -95,8 +96,8 @@ function PersonnelFile({ company, act, monster, onNotice }: { company: CompanySt
 
     {/* v0.8 rollout (docs/35): Careers and Mergers appear when they open; one quiet chip names the next. */}
     {(isUnlocked(company, 'careers') || isUnlocked(company, 'merging')) && <p className="v4-muted small">{isUnlocked(company, 'careers') && isUnlocked(company, 'merging') ? 'Careers, titles and Mergers' : isUnlocked(company, 'careers') ? 'Careers and titles' : 'Mergers'}{isUnlocked(company, 'careers') && <> <HelpButton topic="careers" /></>}{isUnlocked(company, 'merging') && <> <HelpButton topic="ranked_monsters" /></>}</p>}
-    {isUnlocked(company, 'careers') && <CareerPanel company={company} monster={monster} act={act} />}
-    {isUnlocked(company, 'merging') && <PromotePanel company={company} monster={monster} act={act} />}
+    {isUnlocked(company, 'careers') && <Preview company={company} id="careers"><CareerPanel company={company} monster={monster} act={act} /></Preview>}
+    {isUnlocked(company, 'merging') && <Preview company={company} id="merging"><PromotePanel company={company} monster={monster} act={act} /></Preview>}{/* v0.9.2 R-051 */}
     <LockedChip company={company} ids={['merging', 'careers']} />
     <h4 className="v6-label">Posting</h4>
     <p className={posted ? 'v61-duty' : 'v61-break'}>{where(company, monster.uid)}</p>
@@ -150,8 +151,9 @@ export function CrewScreen({ company, act, onNotice = () => {} }: { company: Com
   const counts = new Map<number, number>();
   for (const m of company.monsters) { const n = postN(m); if (n) counts.set(n, (counts.get(n) ?? 0) + 1); }
   const shown = company.monsters.filter(m => filter === 'all' || (filter === 'duty' ? postN(m) > 0 : filter === 'break' ? postN(m) === 0 : postN(m) === Number(filter.slice(1))));
-  const power = new Map(shown.map(m => [m.uid, monsterPower(company, m)]));
+  const power = useMemo(() => new Map(company.monsters.map(m => [m.uid, monsterPower(company, m)])), [company]); // v0.9.2 R-005: once per company
   shown.sort((a, b) => (sort === 'power' ? power.get(b.uid)! - power.get(a.uid)! : sort === 'level' ? b.level - a.level : monsterName(a).localeCompare(monsterName(b))));
+  const [limit, more] = usePaged(`${filter}:${sort}`); // v0.9.2 R-005: first 60 rows, then Show more
   const chips: { id: Filter; label: string }[] = [
     { id: 'all', label: `All ${company.monsters.length}` }, { id: 'duty', label: `On duty ${onDuty}` }, { id: 'break', label: `Break room ${company.monsters.length - onDuty}` },
     ...[...counts.keys()].sort((a, b) => a - b).map(n => ({ id: `d${n}` as Filter, label: `D${n} · ${counts.get(n)}` })),
@@ -168,7 +170,8 @@ export function CrewScreen({ company, act, onNotice = () => {} }: { company: Com
     <div className="v61-sort"><span className="v6-label">Sort</span>{(['power', 'level', 'name'] as Sort[]).map(s =>
       <button type="button" key={s} aria-pressed={sort === s} className={`g6-chip ${sort === s ? 'on' : ''}`} onClick={() => setSort(s)}>{s === 'power' ? 'Power' : s === 'level' ? 'Level' : 'Name'}</button>)}</div>
     {filter === 'break' && <p className="v61-note">The <b>break room</b> is where hired monsters wait when they aren't posted to a dungeon. They don't fight, earn or gain supervisor XP there. Tap a room on Home to post them.</p>}
-    <div className="v4-monster-list">{shown.map(m => <MonsterRow key={m.uid} company={company} monster={m} onOpen={() => setOpen(m.uid)} />)}</div>
+    <div className="v4-monster-list">{shown.slice(0, limit).map(m => <MonsterRow key={m.uid} company={company} monster={m} power={power.get(m.uid) ?? 0} onOpen={() => setOpen(m.uid)} />)}</div>
+    <ShowMore shown={Math.min(limit, shown.length)} total={shown.length} onMore={more} noun="monsters" />
     {!shown.length && <p className="v4-muted">Nobody here.</p>}
     <Drawer open={!!monster} onClose={() => setOpen(null)} title="Personnel file" wide>
       {monster && <PersonnelFile key={monster.uid} company={company} act={act} monster={monster} onNotice={onNotice} />}

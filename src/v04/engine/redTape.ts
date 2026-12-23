@@ -15,7 +15,7 @@
  * would change a talent players already bought. Red Tape stays a decision layer.
  */
 import type { CompanyState } from './company';
-import { isUnlocked } from './unlocks';
+import { isEarned } from './unlocks';
 import type { RaidState } from './raid';
 
 export const RED_TAPE = { start: 1, max: 3, memo: 1, paperwork: 2 } as const;
@@ -23,7 +23,7 @@ export type Nudge = -1 | 0 | 1;
 export const NUDGES: readonly Nudge[] = [-1, 0, 1];
 
 /** Whether raids started now carry Red Tape (the rollout's `red_tape` department: Dungeon 2 clear, or grandfathered). */
-export const redTapeOpen = (c: CompanyState) => isUnlocked(c, 'red_tape');
+export const redTapeOpen = (c: CompanyState) => isEarned(c, 'red_tape'); // v0.9.2 R-051: the real schedule, not Show all
 /** Whether this raid runs with Red Tape (decided once, at the start, so a raid never changes its rules midway). */
 export const redTapeRaid = (r: RaidState) => r.redTape !== undefined;
 /** Tokens the party's paperwork holds right now (0–3). */

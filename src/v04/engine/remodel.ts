@@ -4,9 +4,10 @@ import { claimIncome, dungeonOf, stationedIn, type BoardTile, type DungeonState 
 import { addXp } from './actions';
 import {
   FRANCHISE, applyLayout, buyComponent, exportLayout, fitOut, importLayout, layoutString, permitAllowance, permitsSpent, removeTile, resetLayout,
-  stockOf, swapTiles, synergiesOf, validateLayout, type ComponentId, type LayoutProblem, type Synergy, type SynergyId,
+  growsPastMaximum, stockOf, swapTiles, synergiesOf, validateLayout, type ComponentId, type LayoutProblem, type Synergy, type SynergyId,
 } from './franchise';
 import { withStaffBanking } from './staffing';
+import { isEarned, opensAtLabel } from './unlocks';
 
 /**
  * v0.9 WP-12 Remodel: the player-facing flow over the Franchise Builder engine (franchise.ts).
@@ -45,9 +46,17 @@ export function applyOp(c: CompanyState, n: number, op: RemodelOp): CompanyState
     case 'apply': return applyLayout(c, n, op.code);
   }
 }
+/**
+ * v0.9.2 R-051 (VERA-03): Remodel follows the real rollout (the Dungeon 4 clear, or a floor plan already edited), never
+ * "Show all features", which only lets the player look at the editor.
+ */
+export const remodelOpen = (c: CompanyState) => isEarned(c, 'remodel');
+/** Why a Remodel edit is refused before the department opens ("Remodel opens after Dungeon 4."). */
+export const remodelClosedText = () => `Remodel ${opensAtLabel('remodel').replace(/^O/, 'o')}.`;
 /** Replay a draft on the company. Throws on the first edit that is refused. */
 export function applyOps(c: CompanyState, n: number, ops: readonly RemodelOp[]): CompanyState {
   if (remodelLocked(c, n)) fail(REMODEL_LOCK);
+  if (ops.length && !remodelOpen(c)) fail(remodelClosedText());
   return ops.reduce((x, op) => applyOp(x, n, op), c);
 }
 
@@ -101,7 +110,8 @@ export function remodelPreview(c: CompanyState, n: number, ops: readonly Remodel
   const slots = after.tiles.map((t, i) => (sameTile(t, before.tiles[i]) ? -1 : i)).filter(i => i >= 0);
   const changed = slots.length > 0 || layoutString(after.tiles) !== layoutString(before.tiles);
   const known = new Set(validateLayout(before).map(p => `${p.code}:${p.message}`));
-  const problems = validateLayout(after).filter(p => !known.has(`${p.code}:${p.message}`));
+  const grown = growsPastMaximum(before, after); // v0.9.2 R-024: an older over-cap plan cannot add more
+  const problems = [...validateLayout(after).filter(p => !known.has(`${p.code}:${p.message}`)), ...(grown ? [grown] : [])];
   if (!reason && remodelLocked(c, n)) reason = REMODEL_LOCK;
   if (!reason && !changed) reason = 'No changes yet.';
   if (!reason && problems.length) reason = problems[0]!.message;

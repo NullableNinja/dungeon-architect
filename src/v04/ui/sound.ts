@@ -51,4 +51,19 @@ export function play(sfx: Sfx) {
 
 let haptics = true;
 export const setHapticsEnabled = (on: boolean) => { haptics = on; };
-export function buzz(ms = 12) { if (haptics && typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(ms); }
+/**
+ * v0.9.2 R-053 (REX-06): haptics answer the player's own taps, never automatic actions (autopilot steps, battle
+ * playback, the Briefing roll on mount). A buzz is allowed only within `GESTURE_MS` of a real pointer or key press;
+ * that also keeps Chromium from logging "Blocked call to navigator.vibrate" on every cold start.
+ */
+export const GESTURE_MS = 1000;
+let gestureAt = Number.NEGATIVE_INFINITY;
+/** Record a user gesture now (the window listeners below call this; tests may too). */
+export const noteGesture = () => { gestureAt = Date.now(); };
+if (typeof window !== 'undefined') for (const type of ['pointerdown', 'touchstart', 'keydown', 'click'] as const) window.addEventListener(type, e => { if (e.isTrusted) noteGesture(); }, { capture: true, passive: true });
+export function buzz(ms = 12) {
+  if (!haptics || typeof navigator === 'undefined' || !('vibrate' in navigator)) return;
+  const since = Date.now() - gestureAt;
+  if (!(since >= 0 && since <= GESTURE_MS)) return; // a clock set back counts as stale too
+  navigator.vibrate(ms);
+}

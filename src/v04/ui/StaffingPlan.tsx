@@ -5,13 +5,14 @@ import { themeText } from '../engine/content05';
 import { dungeonName } from '../engine/data05';
 import { dungeonOf, emptyDesks, hireTemps, stationedIn, tempCount, type Post } from '../engine/dungeon';
 import { abbreviate } from '../engine/format';
-import { autoMergeMonsters, deskCount, idleMonsters, mergeFees, monsterPower, staffAll } from '../engine/staffing';
+import { autoMergeMonsters, deskCount, idleMonsters, mergeFees, monsterPower, staffAll, type StaffResult } from '../engine/staffing';
 import type { MonsterInstance } from '../engine/types';
 import { UiIcon } from './art';
 import { MonsterSprite } from './art05';
 import { RarityBadge, rarityFrameClass } from './RosterUi';
 import { Drawer } from './paper';
 import type { Act } from './act';
+import { isEarned } from '../engine/unlocks'; // v0.9.2 R-036
 import './v072.css';
 
 const GATE: Record<string, string> = { final: 'Dungeon Heart', mid: 'Mid-boss room', mini: 'Mini-boss room' };
@@ -35,8 +36,10 @@ export function StaffingPlan({ company, act, variant = 'chip', initialOpen = fal
   const [rebalance, setRebalance] = useState(initialRebalance);
   const [note, setNote] = useState<string | null>(null);
   const idle = useMemo(() => idleMonsters(company), [company]);
-  const plan = useMemo(() => staffAll(company, { rebalance }), [company, rebalance]);
-  const power = useMemo(() => new Map(company.monsters.map(m => [m.uid, monsterPower(company, m)])), [company]);
+  // v0.9.2 R-005: the plan and every monster's power are only needed in the open drawer (on a late-game roster they
+  // cost ~100 ms at 4× throttle on every Home and Crew render).
+  const plan = useMemo((): StaffResult => (open ? staffAll(company, { rebalance }) : { company, moves: [], leftovers: [] }), [company, rebalance, open]);
+  const power = useMemo(() => (open ? new Map(company.monsters.map(m => [m.uid, monsterPower(company, m)])) : new Map<string, number>()), [company, open]);
   const byUid = new Map(company.monsters.map(m => [m.uid, m]));
   const dungeons = [...company.dungeons].reverse();
   const openDesks = dungeons.reduce((t, d) => t + deskCount(d, company) - stationedIn(d).length, 0);
@@ -84,7 +87,7 @@ export function StaffingPlan({ company, act, variant = 'chip', initialOpen = fal
         : <p className="v4-muted">{idle.length ? 'Every desk is taken. Upgrade minion rooms (a 2nd desk at Lv 15) or merge duplicates on the Crew tab.' : rebalance ? 'Nothing to move: no cleared, supervised dungeon has more staff than its boss-room desks.' : 'Nobody to post. Hire at the Tavern, or turn on Rebalance.'}</p>}
       {note && <p className="v61-note" role="status" data-plan-note>{note}</p>}
       <button type="button" className="v4-primary v72-fill" data-fill-all disabled={!plan.moves.length} onClick={() => fill()}>Fill every empty desk{plan.moves.length ? ` (${plan.moves.length})` : ''}</button>
-      {idle.length === 0 && tempable.length > 0 && <div className="v72-temps">
+      {/* v0.9.2 R-036 (JUN-14): no Temp Agency offer before the Dungeon 3 clear opens it */}{idle.length === 0 && tempable.length > 0 && isEarned(company, 'temp_agency') && <div className="v72-temps">
         <p className="v4-muted">Desks still empty and nobody left to post. The Temp Agency can cover them (temps fight at 70% and draw a salary each raid).</p>
         {tempable.slice(0, 3).map(d => <button key={d.n} type="button" className="v4-secondary" onClick={() => act(c => hireTemps(c, d.n), 'tap')}>Temps for D{d.n} · {emptyDesks(d, company)} desk{emptyDesks(d, company) === 1 ? '' : 's'}</button>)}
       </div>}

@@ -15,6 +15,7 @@ import { isUnlocked, opensAtLabel } from '../engine/unlocks';
 import { STAT_NAMES } from './describe';
 import { UiIcon } from './art';
 import './v07.css';
+import { Preview } from './Unlocks'; // v0.9.2 R-051
 
 const Soul = () => <i className="v7-glyph v7-soul" aria-hidden="true" />;
 
@@ -34,7 +35,7 @@ export function StrategyBoard({ company, act }: { company: CompanyState; act: Ac
         <span><Soul /> <b className="v6-num">{abbreviate(company.souls)}</b> souls · {talentsOwned(company)}/{BRANCHES.length * NODES_PER_BRANCH} nodes</span>
         <span className="v7-dim">Next node: {abbreviate(cost)} souls. Every node bought raises the price of all the others. Fine-Tuning is the bottom row.</span>
       </div>
-      <div className="v7-lanes">{BRANCHES.map(b => <Lane key={b.id} branch={b} company={company} act={act} cost={cost} />)}</div>
+      <Preview company={company} id="strategy_board"><div className="v7-lanes">{BRANCHES.map(b => <Lane key={b.id} branch={b} company={company} act={act} cost={cost} />)}</div></Preview>{/* v0.9.2 R-051 */}
     </> : <p className="v8u-chip" data-locked="strategy_board"><span className="v8u-chip-name">The four lanes</span><span className="v8u-chip-when">{opensAtLabel('strategy_board')}</span></p>}
     <FineTuningRow company={company} act={act} />
   </div>;

@@ -90,7 +90,7 @@ function landingCard(e: Landing, key: string): EventCard | null {
     case 'minion_room':
       if (ev.step === 'empty' || e.text.startsWith('An empty')) return { ...base, tone: 'info', icon: { type: 'tile', id: 'minion_room' }, headline: 'Empty minion room', why: 'Nobody was on shift. Post staff here from the floor plan.' };
       return { ...base, tone: 'good', icon: { type: 'tile', id: 'minion_room' }, fx: { id: 'crit_burst' }, stamp: 'Ambush!',
-        headline: ev.monsters ? `Ambush! ${s(ev.monsters, 'monster')} jump the party` : 'Ambush!', why: 'They landed on a staffed minion room, so your crew springs out to fight.' };
+        headline: ev.monsters ? `Ambush! ${s(ev.monsters, 'monster')} ${ev.monsters === 1 ? 'jumps' : 'jump'} the party` : 'Ambush!', /* v0.9.2 R-066 */ why: 'They landed on a staffed minion room, so your crew springs out to fight.' };
     case 'boss': {
       const gate = e.gate ?? 'mini', name = CONTENT05.board.bosses[gate];
       const step = ev.step ?? (e.text.startsWith('The boss alarm') ? 'alarm' : /unstaffed|empty/.test(e.text) ? 'unstaffed' : 'past');

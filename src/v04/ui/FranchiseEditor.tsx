@@ -6,11 +6,11 @@ import { dungeonName } from '../engine/data05';
 import { dungeonOf, type BoardTile, type DungeonState } from '../engine/dungeon';
 import { abbreviate } from '../engine/format';
 import {
-  COMPONENTS, FRANCHISE, componentPrice, fitOutAllowed, isStandard, neighbours, permitAllowance, permitsLeft, permitsSpent, refundOf, synergiesOf,
+  COMPONENTS, FRANCHISE, capReached, componentPrice, fitOutAllowed, isStandard, neighbours, permitAllowance, permitsLeft, permitsSpent, refundOf, synergiesOf,
   validateLayout, SYNERGIES, type Component, type Synergy,
 } from '../engine/franchise';
 import {
-  applyOp, applyOps, breakRoomNotice, commitRemodel, designedPlans, layoutOp, remodelLocked, remodelPreview, type RemodelOp, type RemodelPreview,
+  applyOp, applyOps, breakRoomNotice, commitRemodel, designedPlans, layoutOp, remodelClosedText, remodelLocked, remodelOpen, remodelPreview, type RemodelOp, type RemodelPreview,
 } from '../engine/remodel';
 import { BoardTileIcon, TrapIcon } from './art05';
 import type { Act } from './act';
@@ -38,7 +38,11 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
   const [importText, setImportText] = useState('');
   const [copied, setCopied] = useState(false);
   useBack(true, review ? () => setReview(false) : onClose);
-  const locked = remodelLocked(company, n);
+  const raidLocked = remodelLocked(company, n);
+  // v0.9.2 R-051: "Show all features" opens the editor to look at; editing waits for the real schedule (Dungeon 4).
+  const closed = !remodelOpen(company);
+  const locked = raidLocked || closed;
+  const legacy = useMemo(() => new Set(validateLayout(dungeonOf(company, n)).filter(p => p.code === 'maximum').map(p => p.message)), [company, n]);
   const draft = useMemo((): CompanyState => { try { return applyOps(company, n, ops); } catch { return company; } }, [company, n, ops]);
   const preview = useMemo(() => remodelPreview(company, n, ops), [company, n, ops]);
   const d = dungeonOf(draft, n);
@@ -97,7 +101,8 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
       <div><span className="v6-label">Remodel · Dungeon {d.n}</span><h1>{name}</h1></div>
       <button type="button" className="v4-secondary v8-done" onClick={onClose}>{ops.length ? 'Discard' : 'Close'}</button>
     </header>
-    {locked && <p className="v8-lock" role="status">The floor plan is locked while this dungeon is being raided. Finish the raid to remodel.</p>}
+    {closed && <p className="v8-lock v92-preview-note" role="status" data-remodel-closed>Preview only. {remodelClosedText()} Show all features lets you look around; edits wait for the real schedule.</p>}
+    {raidLocked && <p className="v8-lock" role="status">The floor plan is locked while this dungeon is being raided. Finish the raid to remodel.</p>}
     {done && <section className="v9-done" role="status" data-remodel-done>
       <b>Remodel approved.</b>
       {done.lines.map(line => <span key={line}>{line}</span>)}
@@ -140,7 +145,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
         : <p className="v4-muted">No synergies yet. Put traps side by side, a minion room right before a vault, or a campfire beside a minion room.</p>}
     </section>
     <section className="v8-check" aria-label="Floor plan check">
-      {problems.length ? <ul role="alert">{problems.map(p => <li key={`${p.code}-${p.message}`}>{p.message}</li>)}</ul>
+      {problems.length ? <ul role="alert">{problems.map(p => <li key={`${p.code}-${p.message}`}>{p.message}{legacy.has(p.message) ? ' This plan was drawn before the cap: it keeps its tiles but cannot add more.' : ''}</li>)}</ul>
         : <p className="v8-ok">Floor plan approved: every tile is on the route and the fire code is met.</p>}
     </section>
     <ShareSection code={preview.code} locked={locked} importText={importText} setImportText={setImportText} copied={copied} setCopied={setCopied}
@@ -225,12 +230,14 @@ const componentName = (x: Component) => (x.kind === 'trap' ? trapText(x.trap!).n
 const priceText = (p: { permits: number; gold: number }) => [p.permits ? `${p.permits} permit${p.permits === 1 ? '' : 's'}` : '', p.gold ? `${abbreviate(p.gold)} gold` : ''].filter(Boolean).join(' + ') || 'free';
 
 export function TrayItem({ company, d, component, slot, locked, onBuy }: { company: CompanyState; d: DungeonState; component: Component; slot: number | null; locked: boolean; onBuy: (slot: number) => void }) {
-  const price = componentPrice(d, component.id);
-  const block = locked ? 'Locked during a raid' : slot === null ? 'Select an empty corridor' : price.gold > company.gold ? 'Not enough gold' : null;
-  return <button type="button" className="v8-tray-item" data-component={component.id} disabled={!!block} title={block ?? undefined} onClick={() => { if (slot !== null) onBuy(slot); }}>
+  const price = componentPrice(d, component.id, permitsLeft(d), company); // v0.9.2 R-040: traps at the drawer's price
+  const cap = capReached(d, component.kind); // v0.9.2 R-024: build sites and memos are capped per plan
+  const block = locked ? 'Locked during a raid' : cap ?? (slot === null ? 'Select an empty corridor' : price.gold > company.gold ? 'Not enough gold' : null);
+  return <button type="button" className="v8-tray-item" data-component={component.id} data-capped={cap ? 'true' : undefined} disabled={!!block} title={block ?? undefined} onClick={() => { if (slot !== null) onBuy(slot); }}>
     {component.kind === 'trap' ? <TrapIcon trap={component.trap!} /> : <BoardTileIcon id={component.kind} />}
     <b>{componentName(component)}</b>
-    <small>{priceText(price)}</small>
+    <small>{cap ? 'Cap reached' : priceText(price)}</small>
+    {cap && <small className="v92-cap-note">{cap}</small>}
   </button>;
 }
 

@@ -7,7 +7,7 @@ import { abandonRaid, choosePath, chooseBuild, chooseMemo, dismissOutcome, isSki
 import { CONTENT05 } from '../../src/v04/engine/content05';
 import { investorBuyout } from '../../src/v04/engine/buyout';
 import { switchDivision } from '../../src/v04/engine/divisions';
-import { applyLayout, buyComponent, exportLayout, goldPerPermit, importLayout, permitAllowance, permitsLeft, removeTile, resetLayout } from '../../src/v04/engine/franchise';
+import { applyLayout, buyComponent, componentPrice, exportLayout, goldPerPermit, importLayout, permitAllowance, permitsLeft, removeTile, resetLayout } from '../../src/v04/engine/franchise';
 import { applyOp, commitRemodel, type RemodelOp } from '../../src/v04/engine/remodel';
 import { COMPONENTS, fitOut, permitsSpent, stockOf } from '../../src/v04/engine/franchise';
 import { createRng } from '../../src/engine/rng';
@@ -105,7 +105,10 @@ describe.skipIf(!process.env.VERA_PROBES)('Vera audit probes (docs/audits/2026-1
     const rate = (c: CompanyState) => { const d = dungeonOf(c, n); return Math.round(pendingIncome(c, d, d.lastClaim + H).gold); };
     const resetBuild = resetLayout(buildRun.company, n);
     log('D6 supervisor gold/h (same staff)', { before: rate(mid), afterStandard30: rate(base.company), afterBuildWallThenReset: rate(resetBuild), refund: resetBuild.gold - buildRun.company.gold });
-    expect(buildRun.levelsPerHour).toBeGreaterThan(base.levelsPerHour);
+    // v0.9.2 R-024 (Decision 1): build sites and memos are capped per plan, so the wall buys nothing extra and its
+    // free levels no longer beat the standard board (was 79.1 against 38.8 levels per hour).
+    expect(build.bought).toBe(0);
+    expect(buildRun.levelsPerHour).toBeLessThanOrEqual(base.levelsPerHour);
   });
 
   it('VERA-01b frontier and Dungeon 1: memo wall bought with permits only (no gold)', () => {
@@ -126,10 +129,11 @@ describe.skipIf(!process.env.VERA_PROBES)('Vera audit probes (docs/audits/2026-1
         drawer += Math.round(addTrapCost(d.n, k) * talentBonus(mid).buildCostMult);
         const p = Math.min(2, permits); permits -= p; tray += (2 - p) * goldPerPermit(d.n);
       }
-      return { n: d.n, built: now - std, drawerGold: drawer, trayGold: tray, nextDrawer: addTrapPrice(mid, d.n), nextTray: 2 * goldPerPermit(d.n) };
+      // v0.9.2 R-040 (Decision 1): the tray's gold price for a trap, once the permits are spent, is the drawer's.
+      return { n: d.n, built: now - std, drawerGold: drawer, trayGold: tray, nextDrawer: addTrapPrice(mid, d.n), nextTray: componentPrice(d, 'trap:spikes', 0, mid).gold };
     });
     log('trap price by dungeon', rows);
-    expect(rows.some(r => r.nextDrawer > 5 * r.nextTray)).toBe(true);
+    expect(rows.every(r => r.nextTray === r.nextDrawer)).toBe(true);
   });
 
   it('VERA-04 Show all features: engine features (Red Tape, Remodel permits) open from the first raid', () => {

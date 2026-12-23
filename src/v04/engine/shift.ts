@@ -7,6 +7,8 @@ import type { CareerBattle, Combatant } from './battle';
 import { careerEffects, effectSum, type CareerEffect } from './careers';
 import type { CardEffect, Stats } from './types';
 import { STAT_KEYS } from './types';
+import { activeDivision, difficultyOf } from './divisions'; // v0.9.2 R-086
+import { bestCleared } from './milestones'; // v0.9.2 R-086
 
 const SCALING = new Set(['hp', 'atk', 'def', 'mag', 'res']);
 
@@ -57,9 +59,21 @@ export function buildCrew(company: CompanyState, uids: string[], cards: CardEffe
  * raid income instead of a fixed 50,000 gold, so it scales with progress. Linear below that; whole percents.
  */
 export const HOARD = { maxPct: 50, capHours: 2 } as const;
-const frontierOf = (c: Pick<CompanyState, 'dungeons'>) => c.dungeons.reduce((n, d) => Math.max(n, d.n), 1);
+type HoardShape = Pick<CompanyState, 'dungeons'> & Partial<Pick<CompanyState, 'directors' | 'division' | 'divisions' | 'milestones'>>;
+/**
+ * v0.9.2 R-086 (VERA-08, Decision 1): the frontier Hoard measures against is the deepest the company has reached, not
+ * only the active board: the active track at its division's difficulty, the parked Headquarters track, and the deepest
+ * dungeon ever cleared (`bestCleared`, kept across buyouts) plus the one it opened. Before this it read 6,000 gold right
+ * after a buyout and in every division (docs/38's intent was "the frontier").
+ */
+const frontierOf = (c: HoardShape) => {
+  const active = c.dungeons.reduce((n, d) => Math.max(n, d.n), 1);
+  const hq = (c.division && c.division !== 'hq' ? c.divisions?.hq ?? [] : []).reduce((n, d) => Math.max(n, d.n), 1);
+  const best = bestCleared({ directors: [], ...c });
+  return Math.max(difficultyOf(activeDivision(c), active), hq, best > 0 ? best + 1 : 1);
+};
 /** Gold banked at which Hoard reaches +50%. */
-export const hoardCapGold = (c: Pick<CompanyState, 'dungeons'>) => Math.max(1, Math.round(HOARD.capHours * raidIncomePerHour(frontierOf(c))));
+export const hoardCapGold = (c: HoardShape) => Math.max(1, Math.round(HOARD.capHours * raidIncomePerHour(frontierOf(c))));
 export const hoardPct = (gold: number, cap: number) => Math.min(HOARD.maxPct, Math.max(0, Math.floor(HOARD.maxPct * gold / Math.max(1, cap))));
 /** The in-battle part of a career path, or undefined when it has none. */
 export function careerBattle(effects: CareerEffect[]): CareerBattle | undefined {

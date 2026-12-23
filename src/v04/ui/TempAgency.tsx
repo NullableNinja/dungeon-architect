@@ -8,6 +8,7 @@ import { Drawer } from './paper';
 import type { Act } from './act';
 import { idleMonsters } from '../engine/staffing';
 import { idleLine } from './StaffingPlan';
+import { Preview } from './Unlocks';
 
 /**
  * Temp Agency (docs/26_ECONOMY_AUDIT.md; opt-in, boss rooms first): fill empty desks with temps who fight at 70% and
@@ -22,7 +23,7 @@ export function TempAgency({ company, act, n }: { company: CompanyState; act: Ac
   const raiding = company.raid?.dungeon === n;
   const pay = tempSalary(n);
   const run = (f: (c: CompanyState) => CompanyState) => { act(f, 'tap'); setOpen(false); };
-  return <>
+  return <Preview company={company} id="temp_agency">{/* v0.9.2 R-051: a locked preview under Show all features */}
     <button type="button" className="v61-temps-chip" onClick={() => setOpen(true)}>
       <span className="v6-label">Temp Agency</span>
       <b>{idle && empty ? idleLine(idle) : temps ? `${temps} temp${temps === 1 ? '' : 's'} on duty` : `${empty} empty desk${empty === 1 ? '' : 's'}`}</b>
@@ -38,5 +39,5 @@ export function TempAgency({ company, act, n }: { company: CompanyState; act: Ac
         {temps > 0 && <button type="button" className="v4-secondary" disabled={raiding} onClick={() => run(c => dismissTemps(c, n))}>Send temps home</button>}
       </div>
     </Drawer>
-  </>;
+  </Preview>;
 }
