@@ -2158,3 +2158,15 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261224-claude-v091-live-001 — v0.9.1 verified live
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: V09.1 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 6c9d3d9 (bundle index-CNfNhTqN.js) about 50 s after the push. Live phone smoke 40/40, zero browser errors.
+
+<!-- change: 20261224-claude-audit-vera-001 -->
+### 20261224-claude-audit-vera-001 — audit: exploits, economy and security (Vera persona), v0.9.1 + batch 4 art, with v0.10 notes
+- Date: 2026-12-23 (America/Chicago); actor: Claude sub-agent ("Vera", security and economy-exploit auditor); task: overnight game audit (Tommy); worktree branch on claude/focused-ptolemy-0g8hln. Audited at c3e712e, rebased onto 66c66ea and re-verified. Docs and skipped probes only; no gameplay code changed. Not pushed.
+- Report: [docs/audits/2026-12-24-vera-exploits-security.md](docs/audits/2026-12-24-vera-exploits-security.md). 11 findings: Critical 0, High 1, Medium 4, Low 6.
+  - The doc 34 / v0.8 fixes still hold (31/31).
+  - Top findings: VERA-01 build-site wall (Dungeon 6 supervisor gold ×3.24, rooms Lv 17 → 32–48 for 1,536 net gold); VERA-02 the Remodel tray undercuts the escalating trap price 13–19×; VERA-03 "Show all features" changes engine rules (Red Tape and Remodel from raid 1; Dungeon 5 in 5.91 h against 6.40 h); VERA-04 two tabs, the last writer wins (rollback and save-scum; v0.10 stance peek 2/20 → 6/20); VERA-05 supervisor income paid at the Collect's board.
+- Evidence:
+  - `VERA_PROBES=1 npx vitest run tests/audit-probes`: 15/15 (skipped by default); `EXPLOIT_PROBES=1` doc 34 probes and v0.8 regressions: 31/31; tsc clean; build OK.
+  - `npm audit` (prod and full): 0 vulnerabilities; secrets scan of tracked files and history: none.
+  - Playwright 390×844: two-tab rollback, quota loss and a `<meta>` CSP with 0 violations. [Work log](worklogs/claude/20261224-claude-audit-vera-001.md).
+- Next: Tommy approves fixes by ID (each changes gameplay or rules); suggested order VERA-01, 02, 03, 04, 05.
