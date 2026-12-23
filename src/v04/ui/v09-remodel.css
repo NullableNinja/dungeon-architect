@@ -1,0 +1,161 @@
+/*
+ * Dungeon Architect v0.9 WP-12 Remodel (the Franchise Builder): special-room icons, the Remodel editor and its review.
+ * Every colour comes from the custom properties in the ONE :root block below, which map onto the theme's tokens
+ * (v06.css: --ink-*, --gold6, --crimson, --hot, --mint, --paper6, --text*). A re-skin swaps those tokens, or this block;
+ * nothing else in this file names a colour. Mobile first (360-390 px), 44 px tap targets.
+ */
+:root {
+  /* Surfaces and text */
+  --rm-bg: var(--ink-0);
+  --rm-bg-glow: color-mix(in srgb, var(--crimson) 22%, var(--ink-0));
+  --rm-panel: var(--ink-1);
+  --rm-panel-2: var(--ink-2);
+  --rm-text: var(--text);
+  --rm-text-dim: var(--text-dim);
+  --rm-rule: var(--rule);
+  /* Accents */
+  --rm-accent: var(--gold6);
+  --rm-select: var(--hot);
+  --rm-danger: var(--crimson);
+  --rm-danger-bg: color-mix(in srgb, var(--crimson) 28%, var(--ink-0));
+  --rm-danger-text: color-mix(in srgb, var(--hot) 25%, var(--text));
+  --rm-ok: var(--mint);
+  --rm-shadow: color-mix(in srgb, var(--ink-0) 55%, transparent);
+  --rm-glow-accent: color-mix(in srgb, var(--gold6) 60%, transparent);
+  --rm-glow-select: color-mix(in srgb, var(--hot) 60%, transparent);
+  --rm-changed: var(--arcane);
+  /* Paper strip (component tray) */
+  --rm-paper: var(--paper6);
+  --rm-paper-ink: color-mix(in srgb, var(--ink-0) 80%, var(--paper6));
+  --rm-paper-ink-dim: color-mix(in srgb, var(--ink-0) 50%, var(--paper6));
+  --rm-paper-edge: color-mix(in srgb, var(--gold6) 70%, var(--ink-0));
+  /* Special-room icon drawing */
+  --rm-icon-line: color-mix(in srgb, var(--ink-0) 60%, var(--paper6));
+  --rm-icon-paper: var(--paper6);
+  --rm-icon-wood: color-mix(in srgb, var(--gold6) 70%, var(--paper6));
+  --rm-icon-brass: color-mix(in srgb, var(--gold6) 70%, var(--ink-0));
+  --rm-icon-iron: var(--ink-2);
+  --rm-icon-steam: var(--text-dim);
+  --rm-fire-hot: color-mix(in srgb, var(--gold6) 60%, white);
+  --rm-fire-mid: color-mix(in srgb, var(--gold6) 50%, var(--crimson));
+  --rm-fire-low: var(--crimson);
+}
+
+/* ---------- special-room icons (CSS-drawn, no art yet; same box as the sheet icons) ---------- */
+.v8-tile-icon { position: relative; display: inline-block; width: 28px; height: 28px; aspect-ratio: 1; }
+.v8-tile-icon > i { position: absolute; inset: 14%; display: block; }
+/* Break Room: a paper coffee cup with a steam curl. */
+.v8-tile-icon[data-tile='break_room'] > i { inset: 30% 24% 10%; border-radius: 0 0 6px 6px; background: linear-gradient(transparent 38%, var(--rm-fire-low) 38% 56%, transparent 56%), var(--rm-icon-paper); box-shadow: 0 0 0 2px var(--rm-icon-line); }
+.v8-tile-icon[data-tile='break_room']::after { content: ''; position: absolute; left: 40%; top: 6%; width: 22%; height: 22%; border: 2px solid var(--rm-icon-steam); border-color: var(--rm-icon-steam) transparent transparent var(--rm-icon-steam); border-radius: 50%; }
+/* Records Room: a filing cabinet with three drawers. */
+.v8-tile-icon[data-tile='records'] > i { inset: 10% 20%; background:
+  linear-gradient(var(--rm-icon-line), var(--rm-icon-line)) 50% 18% / 30% 8% no-repeat, linear-gradient(var(--rm-icon-line), var(--rm-icon-line)) 50% 52% / 30% 8% no-repeat, linear-gradient(var(--rm-icon-line), var(--rm-icon-line)) 50% 86% / 30% 8% no-repeat,
+  linear-gradient(transparent 32%, var(--rm-icon-brass) 32% 36%, transparent 36% 66%, var(--rm-icon-brass) 66% 70%, transparent 70%), var(--rm-icon-wood); box-shadow: 0 0 0 2px var(--rm-icon-line); }
+/* Furnace: an iron door with a glowing grate. */
+.v8-tile-icon[data-tile='furnace'] > i { border-radius: 40% 40% 4px 4px; background: radial-gradient(ellipse at 50% 72%, var(--rm-fire-hot), var(--rm-fire-mid) 35%, var(--rm-fire-low) 62%, transparent 64%), var(--rm-icon-iron); box-shadow: 0 0 0 2px var(--rm-icon-iron), inset 0 0 0 2px var(--rm-rule); }
+
+/* ---------- the editor (full screen over the app) ---------- */
+.v8-editor { position: fixed; inset: 0; z-index: 60; overflow-y: auto; overscroll-behavior: contain; max-width: 480px; margin: 0 auto; padding: 12px 12px calc(96px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 12px; background: radial-gradient(130% 40% at 50% 0%, var(--rm-bg-glow), var(--rm-bg) 62%); color: var(--rm-text); }
+.v8-head { position: sticky; top: -12px; z-index: 6; display: flex; align-items: end; justify-content: space-between; gap: 8px; margin: -12px -12px 0; padding: 12px; background: linear-gradient(var(--rm-panel), var(--rm-bg)); border-bottom: 2px solid var(--rm-accent); }
+.v8-head h1 { margin: 2px 0 0; font-size: 1.4rem; line-height: 1.1; }
+.v8-editor button, .v8-editor input { min-height: 44px; }
+.v8-done { min-width: 76px; }
+.v8-h { margin: 0 0 6px; font-size: 1.05rem; }
+.v8-h small { font-family: var(--sans); font-size: .72rem; color: var(--rm-text-dim); text-transform: none; letter-spacing: 0; text-shadow: none; margin-left: 6px; }
+.v8-hint { margin: 0; font-size: .82rem; color: var(--rm-text-dim); }
+.v8-lock { margin: 0; padding: 10px 12px; background: var(--rm-danger-bg); color: var(--rm-danger-text); box-shadow: inset 0 0 0 1px var(--rm-danger); clip-path: var(--cut-sm); }
+
+/* Allowance meter */
+.v8-allowance { display: grid; gap: 6px; padding: 10px 12px; background: linear-gradient(180deg, var(--rm-panel-2), var(--rm-panel)); box-shadow: inset 0 0 0 1px var(--rm-accent); clip-path: var(--cut-sm); }
+.v8-allowance p { margin: 0; display: grid; gap: 2px; }
+.v8-allowance small { color: var(--rm-text-dim); font-size: .74rem; }
+.v8-meter { height: 12px; background: var(--rm-danger-bg); box-shadow: inset 0 0 0 1px var(--rm-bg); }
+.v8-meter > i { display: block; height: 100%; background: linear-gradient(90deg, var(--rm-accent), var(--rm-select)); transition: width .2s ease-out; }
+
+/* The plan: show the whole floor plan (no camera crop). */
+.v8-plan > .v5-board-viewport { box-sizing: content-box; aspect-ratio: 1 / 1.7; height: auto; min-height: 0; touch-action: pan-y; } /* BOARD_ASPECT */
+.v8-plan .v5-board { transition: none; }
+.v5-node.v8-slot { cursor: pointer; }
+.v5-node.v8-glow { box-shadow: 0 0 0 3px var(--rm-accent), 0 0 14px 4px var(--rm-glow-accent), 0 4px 0 var(--rm-shadow); }
+.v5-node.v8-selected { box-shadow: 0 0 0 4px var(--rm-select), 0 0 18px 6px var(--rm-glow-select), 0 4px 0 var(--rm-shadow); transform: translateY(-3px) scale(1.06); z-index: 7; }
+.v5-node.v5-tile-corridor.v8-selected { transform: translateY(-3px); opacity: 1; }
+.v5-node.v8-problem { box-shadow: 0 0 0 4px var(--rm-danger), 0 4px 0 var(--rm-shadow); }
+.v5-node.v9-changed::after { content: ''; position: absolute; top: 0; left: 0; z-index: 3; width: 10px; height: 10px; border-radius: 50%; background: var(--rm-changed); box-shadow: 0 0 0 2px var(--rm-bg); pointer-events: none; }
+.v5-plan-paths line.v8-link { stroke: var(--rm-accent); stroke-width: 7; stroke-linecap: round; opacity: .75; filter: drop-shadow(0 0 4px var(--rm-accent)); }
+/* v0.9: the legible chits (v08-board.css) draw their category ring with box-shadow at a higher specificity; keep the
+   ring and add the edit highlights on top of it. */
+.v5-plan .v5-node.v8b-chit[data-cat].v8-glow { box-shadow: var(--chit-ring), 0 0 0 3px var(--rm-accent), 0 0 14px 4px var(--rm-glow-accent); }
+.v5-plan .v5-node.v8b-chit[data-cat].v8-selected { box-shadow: var(--chit-ring), 0 0 18px 6px var(--rm-glow-select); outline: 4px solid var(--rm-select); outline-offset: 2px; transform: translateY(-3px) scale(1.06); z-index: 7; }
+.v5-plan .v5-node.v8b-chit[data-cat].v8-problem { outline: 4px solid var(--rm-danger); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .v5-node.v8-selected, .v5-plan .v5-node.v8b-chit[data-cat].v8-selected { transform: none; } .v8-meter > i { transition: none; } }
+
+/* Designed floor plans */
+.v9-design-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(148px, 1fr); gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scroll-snap-type: x proximity; }
+.v9-design { scroll-snap-align: start; display: grid; align-content: start; gap: 4px; min-height: 104px; padding: 10px; border: 0; text-align: left; color: var(--rm-text);
+  background: linear-gradient(180deg, var(--rm-panel-2), var(--rm-panel)); box-shadow: inset 3px 0 0 var(--rm-accent), inset 0 0 0 1px var(--rm-rule); clip-path: var(--cut-sm); font: inherit; cursor: pointer; }
+.v9-design b { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .03em; color: var(--rm-accent); }
+.v9-design small { font-size: .72rem; color: var(--rm-text-dim); line-height: 1.25; }
+.v9-design i { font-style: normal; font-size: .72rem; font-weight: 700; color: var(--rm-ok); }
+.v9-design:disabled { opacity: .55; cursor: default; }
+.v9-design:not(:disabled):active { transform: translateY(1px); }
+
+/* Selected tile */
+.v8-selected-panel { display: grid; gap: 8px; padding: 10px 12px; background: linear-gradient(180deg, var(--rm-panel-2), var(--rm-panel)); box-shadow: inset 0 0 0 2px var(--rm-select); clip-path: var(--cut-sm); }
+.v8-selected-panel p { margin: 0; font-size: .82rem; }
+.v8-selected-head { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; }
+.v8-selected-head .v5-icon { width: 44px; height: 44px; }
+.v8-selected-head span { display: grid; }
+.v8-selected-head small { color: var(--rm-text-dim); }
+.v8-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.v8-actions > button { flex: 1 1 120px; }
+
+/* Component tray: a horizontal paper strip */
+.v8-tray p { margin: 0 0 6px; font-size: .8rem; }
+.v8-tray-row { display: grid; grid-auto-flow: column; grid-auto-columns: 96px; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x proximity; }
+.v8-tray-item { scroll-snap-align: start; display: grid; justify-items: center; align-content: start; gap: 3px; min-height: 104px; padding: 8px 6px; border: 0; border-radius: 0;
+  background: var(--rm-paper); color: var(--rm-paper-ink); box-shadow: 0 3px 0 var(--rm-shadow), inset 0 0 0 2px var(--rm-paper-edge); clip-path: var(--cut-sm); text-align: center; }
+.v8-tray-item .v5-icon { width: 40px; height: 40px; }
+.v8-tray-item b { font-size: .74rem; line-height: 1.1; }
+.v8-tray-item small { font-size: .66rem; color: var(--rm-paper-ink-dim); }
+.v8-tray-item:disabled { opacity: .5; filter: grayscale(.6); }
+.v8-tray-item:not(:disabled):active { transform: translateY(2px); box-shadow: inset 0 0 0 2px var(--rm-paper-edge); }
+
+/* Synergies, check, share */
+.v8-synergies ul, .v8-check ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.v8-synergies li { display: grid; gap: 1px; padding: 8px 10px; background: linear-gradient(180deg, var(--rm-panel-2), var(--rm-panel)); box-shadow: inset 3px 0 0 var(--rm-accent), inset 0 0 0 1px var(--rm-rule); }
+.v8-synergies li b { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .03em; color: var(--rm-accent); }
+.v8-synergies li span { font-size: .82rem; }
+.v8-synergies li small { font-size: .7rem; color: var(--rm-text-dim); }
+.v8-check li, .v8-error { margin: 0; padding: 8px 10px; background: var(--rm-danger-bg); color: var(--rm-danger-text); box-shadow: inset 3px 0 0 var(--rm-danger); font-size: .82rem; }
+.v8-ok { margin: 0; padding: 8px 10px; color: var(--rm-ok); box-shadow: inset 3px 0 0 var(--rm-ok), inset 0 0 0 1px var(--rm-rule); font-size: .82rem; }
+.v8-share { display: grid; gap: 8px; }
+.v8-field { display: grid; gap: 4px; }
+.v8-field > span { font-size: .64rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--rm-select); }
+.v8-field input { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 0; border-radius: 0; background: var(--rm-panel); color: var(--rm-text); box-shadow: inset 0 0 0 1px var(--rm-accent); font: .78rem ui-monospace, SFMono-Regular, Menlo, monospace; }
+.v8-field input:focus-visible { outline: 2px solid var(--rm-select); outline-offset: 1px; }
+
+/* Sticky footer: the draft summary, Undo and Review (or Keep editing and Confirm) */
+.v9-footer { position: fixed; left: 50%; bottom: 0; z-index: 61; transform: translateX(-50%); width: min(480px, 100%); box-sizing: border-box; display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--rm-panel); border-top: 2px solid var(--rm-accent); box-shadow: 0 -6px 16px var(--rm-shadow); }
+.v9-footer > span { flex: 1 1 auto; min-width: 0; display: grid; }
+.v9-footer > span small { font-size: .7rem; color: var(--rm-text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v9-footer > button { min-height: 44px; min-width: 76px; flex: 0 0 auto; }
+.v9-footer > .v4-primary:only-of-type { flex: 1 1 auto; }
+[data-remodel-review] .v9-footer > button { flex: 1 1 0; }
+
+/* Review */
+.v9-review { display: grid; gap: 10px; }
+.v9-review-card { display: grid; gap: 4px; padding: 10px 12px; background: linear-gradient(180deg, var(--rm-panel-2), var(--rm-panel)); box-shadow: inset 3px 0 0 var(--rm-accent), inset 0 0 0 1px var(--rm-rule); clip-path: var(--cut-sm); }
+.v9-review-card p { margin: 0; font-size: .84rem; display: grid; gap: 2px; }
+.v9-review-card p small { color: var(--rm-text-dim); font-size: .74rem; }
+.v9-gain { color: var(--rm-ok); }
+.v9-loss { color: var(--rm-danger-text); }
+.v9-notice { margin: 0; padding: 8px 10px; background: var(--rm-panel); color: var(--rm-text); box-shadow: inset 3px 0 0 var(--rm-select), inset 0 0 0 1px var(--rm-rule); font-size: .82rem; }
+.v9-done { display: grid; gap: 4px; padding: 10px 12px; background: linear-gradient(180deg, var(--rm-panel-2), var(--rm-panel)); box-shadow: inset 0 0 0 2px var(--rm-ok); clip-path: var(--cut-sm); font-size: .84rem; }
+.v9-done > b { color: var(--rm-ok); }
+.v9-done > button { justify-self: start; margin-top: 4px; }
+
+/* Home: the Remodel chip shares the Staffing plan row. */
+.v9-remodel-chip { min-height: 44px; }
+.v9-remodel-chip:disabled { opacity: .6; cursor: default; }

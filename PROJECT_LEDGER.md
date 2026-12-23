@@ -2053,3 +2053,49 @@ Each commit must include at least one new change marker. Include date/time with 
 - Home, Raid and the Incident Report checked at 390×844 (DSF 2) on fresh and golden saves: no seams in the tiled paper, blueprint or desk; letterhead, crest, seals, form header and stamps placed correctly; zero page errors, zero broken images, no sideways scroll.
 - Fixed in theme09.css: the boss-alarm track's final gate covered the turn count; Red Tape tokens mapped to the theme palette; hero quotes on the Incident Report were pale beige on white (now ink-2); level-up toasts covered the wallet stubs (moved below the header); the raid board frame was 29 px shorter than the board and covered the party's quote (frame now min-content).
 - Evidence: 1,196 tests passed (17 skipped); phone smoke 40/40. [Work log](worklogs/claude/20261223-claude-v09-theme-int-001.md).
+
+
+<!-- change: 20261222-claude-v08-franchise-001 -->
+### 20261222-claude-v08-franchise-001 — feat(v0.8): Franchise Builder foundation — player-designed floor plans, permits, synergies, layout codes
+- Date: 2026-12-22 (America/Chicago); actor: Claude (engineer sub-agent); task: v0.8 Franchise Builder (Tommy's proposal 2026-12-23; lead dev makes the calls while he is away); branch: worktree of claude/focused-ptolemy-0g8hln (base b41e869).
+- What it does:
+  - Players arrange tiles on the fixed ring-plus-chords slots; START is fixed and boss rooms are alarm-driven.
+  - Swapping and moving tiles is free between raids and locked while that dungeon is raided.
+  - Components cost permits first, then gold. The allowance is 5 permits at dungeon 1, +1 per dungeon, capped at 16, and stays with its dungeon. Removing a bought component refunds all its permits and 50% of its gold; standard tiles are removed for nothing.
+  - Fit-out costs 1 permit per level, up to +3 per tile. There are three new special rooms (Break Room, Records Room, Furnace).
+  - Validation covers the route, the minimums and the fire code, maximums, the lobby rule and division tiles. An edit is refused only if it adds a problem.
+  - Eight adjacency synergies take effect in raids, and supervisor income rises 2% per synergy (cap 16%).
+  - Reset to standard is available.
+  - `DA8-` layout codes are versioned and checksummed, and can be exported, imported, previewed and applied.
+  - Save repair is included; the save version stays 2.
+  - Franchise fee: the clear stays the fee; a gold fee is wired at 0 (`FRANCHISE.feePotPct`).
+  - All calls are numbered F1–F18 in docs/superpowers/specs/2026-12-23-v08-franchise-builder-design.md.
+  - UI: src/v04/ui/FranchiseEditor.tsx (full screen, not mounted) and an optional FloorPlan `edit` prop.
+- Evidence:
+  - tsc clean.
+  - vitest (--maxWorkers=2 on a loaded host): 55 files / 669 tests green; new tests/v08-franchise.test.ts 35 and tests/v08-franchise-ui.test.tsx 10.
+  - Pacing: the first hour is unchanged; D3–D5 clears come 3–10% sooner, because synergies already occur on generated boards. v05-economy passes.
+  - [Work log](worklogs/claude/20261222-claude-v08-franchise-001.md).
+- Next:
+  - The integrator mounts a Remodel button on Home.
+  - Tommy reviews F1–F18 (fee, permits, synergies on standard boards).
+  - Special-room art.
+  - The simulator models a designing player.
+
+<!-- change: 20261223-claude-v09-remodel-001 -->
+### 20261223-claude-v09-remodel-001 — feat(v0.9): WP-12 Remodel, the Franchise Builder, unlocked at the Dungeon 4 clear
+- Date: 2026-12-23 (America/Chicago); actor: Claude (engineer sub-agent); task: v0.9 WP-12 (docs/38); base v08-int 05df42e, foundation 6174c58 as f8e086b.
+- What it does:
+  - Home's Remodel chip (after the Dungeon 4 clear, beside the Staffing plan) opens a draft editor: swap, buy with permits, remove, fit out, designed plans (Standard, Trap Gauntlet, Synergy Suite), layout codes to copy and apply.
+  - Review before Confirm: cost, permits, synergies, income, staff sent to the break room (named, never fired), stockroom levels.
+  - Rules: locked during that dungeon's raid; staff and temps move with their room; removed levels wait in the stockroom (R2); confirming banks supervisor income on the old board, then `withStaffBanking`.
+  - Rollout: `remodel` feature with its memo line, grandfathered by any edited floor plan.
+  - Raids: Auto-path and the simulator score special rooms; `SimOptions.remodel` is a designing player.
+  - Save: optional `franchise.stock` with repair; the save guard keeps remodelled boards.
+- Evidence:
+  - tsc clean; vitest 1173 passed / 17 skipped (85 files), new tests/v09-remodel.test.tsx 20; build OK; phone smoke 40/40.
+  - Screenshots in the scratchpad v09-remodel folder; D5 clear 12-25% sooner with the designing player.
+  - [Work log](worklogs/claude/20261223-claude-v09-remodel-001.md).
+- Next:
+  - Tommy: R2 stockroom, the D5 speed-up.
+  - Art for special rooms, permits, synergy thread, Remodel emblem.

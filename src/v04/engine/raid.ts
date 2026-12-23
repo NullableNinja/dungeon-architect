@@ -29,6 +29,8 @@ import { bestCleared, recordMilestone } from './milestones'; // v0.8 X-07
 import { RED_TAPE, gainRedTape, nudgesFor, redTapeOpen, redTapeRaid, redTapeTokens, type Nudge } from './redTape'; // v0.9 WP-02
 import { RED_TAPE_USED } from './unlocks'; // v0.9 WP-02
 import type { MemoText } from './content05'; // v0.9 WP-02
+// v0.8 franchise
+import { buildExtraOptions, chainedTraps, franchiseFee, franchiseLanding, isFranchiseTile, roomPostHealPct, roomStatMult, shrineExtraCards, shrineRigged, theftMultOf, trapMultAt } from './franchise';
 import { SKIP_TEXT, activeDivision, divisionBattleMods, divisionLanding, divisionParty, divisionRaidFields, heatTick, isDivisionTile, newDivisionDungeon, parcelGems, type BranchId, type SkipTile } from './divisions';
 
 export type RaidStage = 'roll' | 'battle' | 'pick' | 'build' | 'memo' | 'fork';
@@ -127,6 +129,8 @@ export interface RaidOutcome {
   temps?: number; salary?: number;
   /** v0.8 recruiting D2: this win earned an Exit Interview voucher; the number now held (1–3). Absent = none earned. */
   exitVoucher?: number;
+  /** v0.8 franchise: gold paid as the franchise fee for the dungeon this clear opened. */
+  franchiseFee?: number;
 }
 
 const fail = (message: string): never => { throw new Error(message); };
@@ -228,7 +232,8 @@ function fight(c: CompanyState, r: RaidState, context: BattleContext): RaidState
   const d = dungeonOf(c, r.dungeon);
   const tile = context.kind === 'room' ? d.tiles[context.tile] : undefined;
   const t = talentBonus(c);
-  const mult = context.kind === 'boss' ? 1 + (r.fortify[context.gate] ?? 0) / 100 : 1 + (RAID.roomLevelBonusPct + t.roomLevelBonusPct) * ((tile?.level ?? 1) - 1) / 100;
+  const mult = (context.kind === 'boss' ? 1 + (r.fortify[context.gate] ?? 0) / 100 : 1 + (RAID.roomLevelBonusPct + t.roomLevelBonusPct) * ((tile?.level ?? 1) - 1) / 100)
+    * (context.kind === 'room' ? roomStatMult(d, context.tile) : 1); // v0.8 franchise: Rested Staff
   const staff = buildCrew(c, postMonsters(d, context), r.cards, r.monsterHp, mult);
   // Temp Agency: temps fill the post's empty desks after its monsters.
   const post: Post = context.kind === 'boss' ? { kind: 'boss', gate: context.gate } : { kind: 'room', tile: context.tile };
@@ -263,6 +268,9 @@ export function resolveRaidBattle(c: CompanyState): CompanyState {
   const postHeal = capCareer('heal_post', effectSum(postEffects, 'heal_post')); // v0.8 X-06: capped
   if (postHeal > 0) for (const unit of result!.units.filter(u => u.side === 'crew')) if ((monsterHp[unit.id] ?? 0) > 0) monsterHp[unit.id] = Math.min(unit.maxHp, Math.round(monsterHp[unit.id]! + unit.maxHp * postHeal / 100));
   const careerBones = capCareer('bones_per_fight', effectSum(postEffects, 'bones_per_fight')); // v0.8 X-06: capped
+  // v0.8 franchise: Warm Shift (a campfire beside this minion room) patches up the survivors.
+  const warm = r.context?.kind === 'room' ? roomPostHealPct(dungeonOf(c, r.dungeon), r.context.tile) : 0;
+  if (warm > 0) for (const unit of result!.units.filter(u => u.side === 'crew')) if ((monsterHp[unit.id] ?? 0) > 0) monsterHp[unit.id] = Math.min(unit.maxHp, Math.round(monsterHp[unit.id]! + unit.maxHp * warm / 100));
   const fought = [...new Set([...r.fought, ...crewIds])];
   let next: RaidState = { ...r, heroes, monsterHp, fought, winded: windedAfter(r), dropped: [...(r.dropped ?? []), ...fallen.flatMap(h => h.gear)], battle: null, revivesLeft: Math.max(0, r.revivesLeft - result!.revivesUsed), stage: 'roll' };
   const kills = result!.kills;
@@ -351,6 +359,7 @@ function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapG
   const entry = (text: string, extra: Partial<Landing> = {}): Landing => ({ turn: r0.turn, roll: die, tile: r0.pos, kind: tile.kind, text: (bent?.note ?? '') + lapText + text, lap: !!lapText, gold: lapGold || undefined, path, move: r0.moves, ...(bent ? { bent: bent.die } : {}), ...extra }); // v0.9 WP-02: bent
   let r = r0;
   if (isDivisionTile(tile.kind)) { const landed = divisionLanding(r, tile.kind); return { ...c, raid: pushLog(landed.raid, entry(landed.text)) }; } // v0.7b divisions
+  if (isFranchiseTile(tile.kind)) { const landed = franchiseLanding(r, tile.kind); return { ...c, raid: pushLog(landed.raid, entry(landed.text)) }; } // v0.8 franchise
   switch (tile.kind) {
     case 'minion_room': {
       const fought = fight(c, r, { kind: 'room', tile: r.pos });
@@ -360,7 +369,8 @@ function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapG
     case 'trap': {
       const trap = tile.trap ?? 'spikes';
       // v0.7: Forgemaster's aura, Strategy Board trap talents, Trapcraft and trap careers.
-      const pct = trapDamagePct(trap, tile.level) * talentBonus(c).trapDamageMult * (hasAura(c, d, 'trap_damage') ? 1 + DIRECTOR_AURA.trapPct / 100 : 1) * (1 + trapBonusPct(c, d) / 100);
+      const pct = trapDamagePct(trap, tile.level) * talentBonus(c).trapDamageMult * (hasAura(c, d, 'trap_damage') ? 1 + DIRECTOR_AURA.trapPct / 100 : 1) * (1 + trapBonusPct(c, d) / 100)
+        * trapMultAt(d, r0.pos); // v0.8 franchise: Forge-heated and Chain Reaction
       const status = TRAP_BASE[trap].status;
       const freezeChance = 50 + 3 * tile.level + (hasAura(c, d, 'freeze_chance') ? DIRECTOR_AURA.freezePct : 0);
       r = { ...r, heroes: r.heroes.map(h => {
@@ -371,7 +381,8 @@ function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapG
       }), netted: trap === 'net' ? true : r.netted };
       const fallen = r0.heroes.filter((h, i) => h.hp > 0 && r.heroes[i]!.hp <= 0);
       if (fallen.length) r = { ...r, heroes: r.heroes.map(h => (fallen.some(f => f.id === h.id) ? { ...h, gear: [] } : h)), dropped: [...(r.dropped ?? []), ...fallen.flatMap(h => h.gear)] };
-      const text = `${trapText(trap).name} (lv ${tile.level})! ${trapText(trap).description}`;
+      const chain = chainedTraps(d, r0.pos).length; // v0.8 franchise
+      const text = `${trapText(trap).name} (lv ${tile.level})! ${trapText(trap).description}${chain ? ` Chain reaction: ${chain} more trap${chain > 1 ? 's' : ''} fire${chain > 1 ? '' : 's'}.` : ''}`;
       let company = fileDowned(heroesAlive(r0).length ? bump(c, 'trapHits') : c, fallen, r0.replay); // v0.8 X-11
       if (heroesAlive(r0).length) [company, r] = bank(company, r, BONES.trapHit + BONES.heroDowned * fallen.length);
       // v0.8 events: measured trap result for the event card.
@@ -393,18 +404,19 @@ function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapG
       r = { ...r, heroes: healHeroes(r.heroes, RAID.campfireHealPct, true), burnt: [...(r.burnt ?? []), r.pos] };
       return { ...c, raid: pushLog(r, entry(`${pickFrom(rng, CONTENT05.heroEvents.campfire)} The fire burns out.`, { ev: heroDelta(r0.heroes, r.heroes) })) }; // v0.8 events: ev
     case 'shrine': {
+      if (shrineRigged(d, r.pos)) return { ...c, raid: pushLog(r, entry('Rigged Shrine! Traps on both sides: the offering plate is booby-trapped and nobody is blessed.')) }; // v0.8 franchise
       const shrine = pickFrom(rng, CONTENT05.heroEvents.shrines);
       r = { ...r, buffs: { ...r.buffs, [shrine.id]: r.buffs[shrine.id] + RAID.shrineBuffPct } };
       const ev: LandingEvent = { stat: shrine.id, buff: r.buffs[shrine.id] - r0.buffs[shrine.id] }; // v0.8 events
       return { ...c, raid: pushLog(r, entry(`${shrine.name}: ${shrine.line}`, { ev })) };
     }
     case 'build': {
-      const options = buildOptions(d, r, talentBonus(c).buildOptions);
+      const options = buildOptions(d, r, talentBonus(c).buildOptions + buildExtraOptions(d, r.pos)); // v0.8 franchise: Foundry Floor
       if (!options.length) return { ...c, raid: pushLog(r, entry('The build site is already fully kitted out.')) };
       return { ...c, raid: pushLog({ ...r, stage: 'build', build: options }, entry('Build site! Pick an upgrade for your dungeon.')) };
     }
     case 'card_shrine':
-      return { ...c, raid: pushLog({ ...r, stage: 'pick', offer: drawOffer(r, talentBonus(c).shrineCards) }, entry('Card shrine! Your monsters learn a new trick.')) };
+      return { ...c, raid: pushLog({ ...r, stage: 'pick', offer: drawOffer(r, talentBonus(c).shrineCards + shrineExtraCards(d, r.pos)) }, entry('Card shrine! Your monsters learn a new trick.')) }; // v0.8 franchise: Research Library
     case 'memo': {
       const memo = pickFrom(rng, CONTENT05.memos);
       return { ...c, raid: pushLog({ ...r, stage: 'memo', memo: memo.id }, entry(`Memo: ${memo.title}`)) };
@@ -568,7 +580,7 @@ const itemWorth = (rarity: string, level: number) => ({ common: 1, uncommon: 1.5
  */
 function escapeTheft(c: CompanyState, r: RaidState, fresh: ReadonlySet<string> = new Set()): { gold: number; item: ItemInstance | null } {
   const t = talentBonus(c);
-  const gold = Math.floor(Math.min(Math.floor(c.gold * RAID.theftPct / 100), r.pot * RAID.theftCapPots) * t.theftMult);
+  const gold = Math.floor(Math.min(Math.floor(c.gold * RAID.theftPct / 100), r.pot * RAID.theftCapPots) * t.theftMult * theftMultOf(dungeonOf(c, r.dungeon))); // v0.8 franchise: Security Detail
   const worn = new Set(c.monsters.flatMap(m => Object.values(m.gear)));
   const probation = !r.division && r.dungeon <= RAID.probationDungeons; // v0.8 WP-15: no item theft on dungeons 1–2 (gold theft stays)
   const item = t.noItemTheft || probation ? undefined : c.inventory.filter(i => !i.locked && !worn.has(i.uid) && !fresh.has(i.uid) && c.audit?.item !== i.uid).sort((a, b) => itemWorth(b.rarity, b.level) - itemWorth(a.rarity, a.level))[0];
@@ -665,6 +677,8 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   if (exitVoucher) next = { ...next, exitVouchers: held + 1 };
   let opened: number | null = null;
   if (clearsNow && !next.dungeons.some(x => x.n === n + 1)) { next = { ...next, dungeons: [...next.dungeons, r.division ? newDivisionDungeon(next.seed, r.division, n + 1, d.lastClaim) : newDungeon(next.seed, n + 1, d.lastClaim)] }; opened = n + 1; } // v0.7b divisions
+  const fee = opened ? Math.min(next.gold, franchiseFee(opened)) : 0; // v0.8 franchise: the fee for the new franchise (0 by default)
+  if (fee > 0) next = { ...next, gold: next.gold - fee };
   const outcome: RaidOutcome = {
     dungeon: n, raidNo: r.raidNo, won, abandoned, partyName: r.info.name, line: won ? r.info.heroesLose : r.info.heroesWin,
     // Mechanics audit A-17: report training only when somebody fought (a Leave before any fight trains nobody).
@@ -673,6 +687,7 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
     ...(parcels ? { parcelGems: parcels } : {}), // v0.7b divisions
     ...(temps ? { temps, salary } : {}),
     ...(exitVoucher ? { exitVoucher: held + 1 } : {}), // v0.8 recruiting D2
+    ...(fee > 0 ? { franchiseFee: fee } : {}), // v0.8 franchise
   };
   const done: CompanyState = {
     ...next, raid: null, lastOutcome: outcome,

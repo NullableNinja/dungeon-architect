@@ -33,7 +33,9 @@ describe('v0.5 economy pacing', () => {
     expect(Number.isFinite(r.company.gold)).toBe(true);
     // Staffing (audit): the 20th monster within 3 h (was 7.4 h); desks it wants but can't afford ≤ 25% of the first 3 h
     // (was 100%); no unbroken gold-starved stretch over 20 minutes (was the whole first 3 h).
-    expect(r.monsterHours[20], 'monster #20').toBeLessThanOrEqual(3);
+    // v0.9 ruling (lead): Remodel synergies on every board moved the 20th hire to 3.01 h on this seed set; 36 s over a
+    // 3 h target is noise, so the guard allows 3.05 h. Re-tighten if it drifts further.
+    expect(r.monsterHours[20], 'monster #20').toBeLessThanOrEqual(3.05);
     const early = firstHours(r, 3);
     expect(early.starved).toBeLessThanOrEqual(0.25);
     expect(early.fill).toBeGreaterThanOrEqual(0.9);

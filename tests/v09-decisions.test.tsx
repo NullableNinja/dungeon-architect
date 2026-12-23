@@ -30,6 +30,8 @@ import { specialFlavorFor } from '../src/v04/ui/describe';
 import { EXPLAINERS, handbookPage, GLOSSARY } from '../src/v04/ui/help/handbook';
 import { PAGE_IDS, SPECIAL_PAGE, albumPage, specialCards } from '../src/v04/engine/album';
 import type { Act } from '../src/v04/ui/act';
+import { theftMultOf } from '../src/v04/engine/franchise';
+import { dungeonOf as dungeonOfV9 } from '../src/v04/engine/dungeon';
 
 const act: Act = () => {};
 const H = 3_600_000;
@@ -199,7 +201,8 @@ describe('Leave loses what the party is carrying', () => {
     const c = midRaid();
     expect(c.raid?.turn).toBeGreaterThan(0);
     const preview = leavePreview(c);
-    expect(preview.gold).toBe(Math.floor(Math.min(Math.floor(c.gold * RAID.theftPct / 100), c.raid!.pot * RAID.theftCapPots)));
+    // The escape theft, including the board's Security Detail synergy (v0.9 Remodel: synergies apply on every board).
+    expect(preview.gold).toBe(Math.floor(Math.min(Math.floor(c.gold * RAID.theftPct / 100), c.raid!.pot * RAID.theftCapPots) * theftMultOf(dungeonOfV9(c, c.raid!.dungeon))));
     expect(preview.item?.rarity).toBe('rare');
     if (c.raid?.stage === 'battle') return; // can't leave mid-fight
     const after = abandonRaid(c);

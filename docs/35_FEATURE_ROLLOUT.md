@@ -26,7 +26,8 @@ Code: `src/v04/engine/unlocks.ts` holds the one ordered schedule (`FEATURE_UNLOC
 | 5 | Temp Agency | After Dungeon 3 | Home | More desks than monsters? Temps keep a dungeon running while you hire. |
 | 6 | Strategy Board | After Dungeon 3 | Company | Souls buy permanent upgrades for traps, hiring, gold and skills. |
 | 7 | Hiring Contracts | After Dungeon 3 | Hire | Gems sign a Legendary monster, with a new type guaranteed before long. |
-| 8 | Remodelling (room levels) | After Dungeon 4 | Home | Remodelling rooms pays off now: every room level makes the monsters posted there stronger. |
+| 8 | Room levels | After Dungeon 4 | Home | Remodelling rooms pays off now: every room level makes the monsters posted there stronger. |
+| 8b | Remodel (Franchise Builder, v0.9 WP-12, docs/38) | After Dungeon 4 | Home (Remodel chip) | Redraw any dungeon between raids: move rooms and traps, spend permits, line tiles up for synergies. |
 | 9 | Board of Directors | After Dungeon 4 | Company | The Lords you beat have joined your board. Seat one in a dungeon and it fights the final battle. |
 | 10 | Mergers | The first time 3 monsters of one type share a rank (below Epic) | Crew | Three of a kind at the same rank merge into one stronger, rarer employee. *Plus the nudge: "You have three Common Goblin Grunts. Open one in Crew and merge the other two into it."* |
 | 11 | Investor Buyout | After Dungeon 5 | Company | Sell the company for shares: start over faster, for good. No rush. |
@@ -76,7 +77,8 @@ A buyout resets the dungeon track to dungeon 1. A buyout also requires a Dungeon
 | Temp Agency | temps on any desk |
 | Strategy Board | any node owned, or its explainer read |
 | Hiring Contracts | contract pity above 0, or a Legendary or Mythic on staff |
-| Remodelling | a minion room above Lv 1 |
+| Room levels | a minion room above Lv 1 |
+| Remodel | any dungeon's floor plan edited (a franchise record), parked division boards included |
 | Directors | a Director seated or levelled, or its explainer read |
 | Mergers | a merge made, or the ranked-monsters explainer read |
 | Investor Buyout | shares, a buyout, or its explainer read |
