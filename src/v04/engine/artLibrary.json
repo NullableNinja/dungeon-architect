@@ -1321,5 +1321,22 @@
   "champion_archmage",
   "champion_bard",
   "champion_paladin"
- ]
+ ],
+ "paperKit": {
+  "emblems": [
+   "winded",
+   "red_tape",
+   "permit",
+   "remodel",
+   "synergy",
+   "goal_now",
+   "goal_today",
+   "goal_long",
+   "haul",
+   "interim_supervisor",
+   "relocate",
+   "get_stronger",
+   "shred"
+  ]
+ }
 }

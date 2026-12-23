@@ -11,7 +11,8 @@
  * - one nudge per roll; with no token (or on a turn with no die: a boss alarm, a net, a skipped turn) nothing pauses;
  * - boss gates are alarm-timed (turns), not tiles, and a nudge never changes the turn count, so it cannot skip a gate;
  * - Auto-roll never spends; Auto-path and Auto-continue spend by `bestNudge` (forkChoice.ts).
- * Not shipped: the brief's Strategy Board R&D node 6 swap (random starting skill → +1 starting token) needs Tommy.
+ * Not shipped (lead decision, docs/38): the brief's R&D node 6 swap (random starting skill → +1 starting token), since it
+ * would change a talent players already bought. Red Tape stays a decision layer.
  */
 import type { CompanyState } from './company';
 import { isUnlocked } from './unlocks';

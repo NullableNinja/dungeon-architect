@@ -28,6 +28,7 @@ Codex art stack (art wire 2026-12-23; also skipped while a manifest is absent) -
 - gear/<entryId>.webp     art-source/gear-library icons 128x128 + the legacy gear id -> icon map (families.json)
 - traps/<trapId>-<look>.webp  art-source/trap-library lv1/lv10/lv25 looks + triggered overlay, 128x128
 - portraits/<championId>.webp art-source/portrait-library champion busts 256x256
+- ui/emblem-<id>.webp     art-source/paper-kit emblems (v0.9 WP-02: Red Tape token, Winded, goals ...) 128x128
 - fx `states` entries (loot sack, vault door) also get fx/<id>-<state>.webp per named state; ground-anchored
   fx carry `baseline` (bottom of the visible art, fraction of the cell) in fx.json
 
@@ -554,6 +555,30 @@ def fx(w: Writer, anomalies: list[str]) -> dict:
     return meta
 
 
+def paper_kit(w: Writer, anomalies: list[str]) -> dict:
+    """v0.9 WP-02: art-source/paper-kit emblems (256 px cells of emblems_01) -> ui/emblem-<id>.webp 128x128. Ornaments,
+    chit faces, the card back and the haul vignette are not wired yet."""
+    meta: dict = {'emblems': []}
+    lib = load_library(root / 'art-source' / 'paper-kit')
+    if lib is None:
+        return meta
+    manifest, sheets = lib
+    for e in manifest['entries']:
+        if e.get('kind') != 'emblem':
+            continue
+        if e['id'] in meta['emblems']:
+            anomalies.append(f"paper-kit/emblem/{e['id']}: duplicate"); continue
+        frames = e.get('frames') or []
+        if len(frames) != 1:
+            anomalies.append(f"paper-kit/emblem/{e['id']}: {len(frames)} frames"); continue
+        im = crop(sheets[e['sheetId']], frames[0])
+        if im.getchannel('A').getbbox() is None:
+            anomalies.append(f"paper-kit/emblem/{e['id']}: empty cell"); continue
+        w.save(im, out / 'ui' / f"emblem-{e['id']}.webp", (128, 128), quality=86)
+        meta['emblems'].append(e['id'])
+    return meta
+
+
 def scenery(w: Writer, anomalies: list[str]) -> None:
     for f in sorted((src / 'effects').glob('*.webp')):
         w.save(Image.open(f).convert('RGBA'), out / 'effects' / f.name, (256, 256))
@@ -597,7 +622,7 @@ def main(argv: list[str] | None = None) -> None:
         comp = company(w, anomalies)
         fx_meta = fx(w, anomalies)
         library = {'ui': ui_kit(w, anomalies), 'biome': biome(w, anomalies), 'gear': gear(w, anomalies),
-                   'traps': traps(w, anomalies), 'portraits': portraits(w, anomalies)}
+                   'traps': traps(w, anomalies), 'portraits': portraits(w, anomalies), 'paperKit': paper_kit(w, anomalies)}
         scenery(w, anomalies)
         written = w.results()
     # Remove outputs that no longer correspond to any source (renamed/removed art).
@@ -639,7 +664,8 @@ def main(argv: list[str] | None = None) -> None:
     print(f"  ui-kit: {', '.join(f'{k} {len(v)}' for k, v in library['ui'].items())}; biome: {len(library['biome']['stages'])} stage kits, "
           f"{sum(len(v) for v in library['biome']['tiles'].values())} tiles over {len(library['biome']['tiles'])} kits, boards {library['biome']['boards']}; "
           f"gear: {len(library['gear']['entries'])} icons, {len(library['gear']['legacy'])} legacy ids mapped; "
-          f"traps: {sum(len(t['levels']) + t['triggered'] for t in library['traps'].values())} looks; portraits: {library['portraits']}")
+          f"traps: {sum(len(t['levels']) + t['triggered'] for t in library['traps'].values())} looks; portraits: {library['portraits']}; "
+          f"paper-kit emblems: {len(library['paperKit']['emblems'])}")
     for g in ('ui', 'stages', 'tiles', 'gear', 'traps', 'portraits'):
         biggest(g, g)
     biggest('directors', 'director file')

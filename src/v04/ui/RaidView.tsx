@@ -7,7 +7,7 @@ import { BOARD_ASPECT, reachableTiles, walk } from '../engine/board';
 import { bestFork, bestNudge, nudgeLandings } from '../engine/forkChoice';
 import { memoChoices, nudgeChoices, pendingDie } from '../engine/raid'; // v0.9 WP-02
 import { redTapeRaid, type Nudge } from '../engine/redTape'; // v0.9 WP-02
-import { NudgeBar, RedTapeCount, RedTapeIcon } from './RedTape'; // v0.9 WP-02
+import { NudgeBar, RedTapeCount, RedTapeIcon, RedTapeSnip, spentRedTape } from './RedTape'; // v0.9 WP-02
 import { RAID, partiesToClear, roomSlots } from '../engine/data05'; // v0.8 WP-01: RAID
 import { abbreviate } from '../engine/format';
 import { abandonRaid, chooseBuild, chooseMemo, choosePath, heroesAlive, isSkillOffer, offerSkill, partyWinded, pickOffer, resolveRaidBattle, rollDie, type BuildOption, type RaidState } from '../engine/raid';
@@ -80,6 +80,8 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   const [popup, setPopup] = useState<{ key: string; text: string; kind: string } | null>(null);
   const [showIntro, setShowIntro] = useState(r.turn === 0);
   const [manage, setManage] = useState<ManageTarget | null>(null);
+  const [snip, setSnip] = useState<string | null>(null); // v0.9 WP-02: the red_tape_snip fx for the move a token bent
+  useEffect(() => { if (!snip) return; const t = window.setTimeout(() => setSnip(null), 900); return () => window.clearTimeout(t); }, [snip]);
   // v0.6.1 build pick: the option being looked at (spotlit on the board) and the tile just promoted (celebration).
   const [buildPick, setBuildPick] = useState(0);
   const [promo, setPromo] = useState<{ tile: number; label: string; key: number } | null>(null);
@@ -108,6 +110,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     const key = entryKey(entry);
     if (!entry || key === lastEntry.current) return;
     lastEntry.current = key;
+    if (spentRedTape(entry)) setSnip(key); // v0.9 WP-02
     if (entry.path?.length) {
       const path = entry.path;
       if (entry.roll && diceTurn.current !== entry.turn) {
@@ -161,14 +164,15 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     }
     act(c => (c.raid?.stage === 'roll' ? rollDie(c, autoNudge(autopilot, c) ?? 0) : c));
   }, [act, company, autopilot]);
+  // The pause holds until the bent move's log entry starts the hop, so the landing's event card never shows before the
+  // token moves (EventLayer is only `ready` once the phase settles).
   const bend = useCallback((n: Nudge) => {
-    setPhase({ kind: 'settled' });
     act(c => (c.raid?.stage === 'roll' ? rollDie(c, nudgeChoices(c).includes(n) ? n : 0) : c), n ? 'card' : 'tap');
   }, [act]);
   // Switching autopilot on mid-pause resolves it the way that autopilot would; a raid that moved on drops the pause.
   useEffect(() => {
     if (phase.kind !== 'nudge') return;
-    if (r.stage !== 'roll' || r.turn + 1 !== phase.turn) { setPhase({ kind: 'settled' }); return; }
+    if (r.stage !== 'roll' || r.turn + 1 !== phase.turn) { setPhase(p => (p.kind === 'nudge' ? { kind: 'settled' } : p)); return; }
     if (level >= 1) bend(autoNudge(autopilot, company) ?? 0);
   }, [phase, level, autopilot, r.stage, r.turn, bend, company]);
   const goTo = useCallback((option: number) => act(c => (c.raid?.stage === 'fork' ? choosePath(c, option) : c), 'tap'), [act]);
@@ -221,7 +225,8 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
         onTile={settled && (r.stage === 'roll' || r.stage === 'fork') ? setManage : undefined} onBossRoom={settled && (r.stage === 'roll' || r.stage === 'fork') ? g => setManage({ gate: g }) : undefined} />
       {/* v0.8 events */}<EventLayer company={company} raid={r} speed={speed} autopilot={level >= 1} ready={phase.kind === 'pause' || settled} blocked={settled && (r.stage === 'battle' || (level < 3 && (r.stage === 'pick' || r.stage === 'memo')))} />{/* end v0.8 events */}
       {phase.kind === 'dice' && <div className="v5-dice-stage" aria-live="polite"><Die value={phase.value} rolling big /><b key={phase.value} className="v5-dice-result">{phase.value}</b></div>}
-      {/* v0.9 WP-02 */}{phase.kind === 'nudge' && r.stage === 'roll' && <NudgeBar company={company} die={phase.die} onChoose={bend} />}
+      {/* v0.9 WP-02 */}{phase.kind === 'nudge' && r.stage === 'roll' && r.turn + 1 === phase.turn && <NudgeBar company={company} die={phase.die} onChoose={bend} />}
+      {snip && <RedTapeSnip key={snip} />}
       {forkOptions.length > 0 && <div className="v5-fork-bar" role="group" aria-label="Choose a corridor">
         <small>The corridor forks — herd them:</small>
         {forkOptions.map(o => {

@@ -9,11 +9,16 @@ import { dungeonOf, layoutOf } from '../engine/dungeon';
 import { nudgeLandings, type NudgeLanding } from '../engine/forkChoice';
 import { landingQuote } from '../engine/quotes';
 import { RED_TAPE, redTapeRaid, redTapeTokens, type Nudge } from '../engine/redTape';
-import type { RaidState } from '../engine/raid';
+import type { Landing, RaidState } from '../engine/raid';
+import { FxSprite, RED_TAPE_SNIP_FX, redTapeIconUrl } from './art05';
 import './v09-redtape.css';
 
-/** The Red Tape token: a looped ribbon with a wax dot (placeholder until the art cell lands; decorative). */
-export function RedTapeIcon({ className = '' }: { className?: string }) {
+/**
+ * The Red Tape token (decorative): the paper-kit emblem `red_tape`, or this SVG ribbon with a wax dot when the processed
+ * emblem is missing. `url` overrides the lookup (null forces the fallback).
+ */
+export function RedTapeIcon({ className = '', url = redTapeIconUrl() }: { className?: string; url?: string | null }) {
+  if (url) return <img className={`v9-rt-icon v9-rt-art ${className}`} src={url} alt="" aria-hidden="true" draggable={false} decoding="async" />;
   return <svg className={`v9-rt-icon ${className}`} viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
     <path className="v9-rt-ribbon" d="M12 12C8.5 5 3 5.5 3.5 9.5S9 13 12 12c3 1 8 1.5 8.5-2.5S15.5 5 12 12z" />
     <path className="v9-rt-ribbon" d="M11 12.5 7 21l2.6-1 1.4 2.2L12.5 13M13 12.5 17 21l-2.6-1-1.4 2.2L11.5 13" />
@@ -65,4 +70,11 @@ export function NudgeBar({ company, die, onChoose }: { company: CompanyState; di
       })}
     </div>
   </div>;
+}
+
+/** Whether a log entry spent a Red Tape token (its move was bent), so the snip fx plays for it. */
+export const spentRedTape = (entry: Landing | undefined): boolean => entry?.bent !== undefined;
+/** The snip: `red_tape_snip` once over the board when a nudge is spent (nothing if the fx is not processed). */
+export function RedTapeSnip() {
+  return <div className="v9-rt-snip" aria-hidden="true"><FxSprite id={RED_TAPE_SNIP_FX} play="once" durationMs={600} /></div>;
 }

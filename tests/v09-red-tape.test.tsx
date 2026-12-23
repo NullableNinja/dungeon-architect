@@ -16,7 +16,10 @@ import { FEATURE_UNLOCKS, RED_TAPE_USED, featureUnlock, isEarned, isUnlocked } f
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import { playRaid, simulatePacing } from '../src/v04/engine/simulate';
 import { autoNudge } from '../src/v04/ui/RaidView';
-import { NudgeBar, RedTapeCount } from '../src/v04/ui/RedTape';
+import { NudgeBar, RedTapeCount, RedTapeIcon, RedTapeSnip, spentRedTape } from '../src/v04/ui/RedTape';
+import { RED_TAPE_SNIP_FX, fxUrl, paperEmblemUrl, redTapeIconUrl } from '../src/v04/ui/art05';
+import { ART_LIBRARY } from '../src/v04/engine/artLibrary';
+import { FX } from '../src/v04/engine/fx';
 import type { DungeonState } from '../src/v04/engine/dungeon';
 type TileState = DungeonState['tiles'][number];
 
@@ -318,5 +321,38 @@ describe('v0.9 WP-02: UI', () => {
     expect(css.match(/:root/g)?.length).toBe(1);
     const tsx = readFileSync('src/v04/ui/RedTape.tsx', 'utf8') as string;
     expect(tsx).not.toMatch(/\p{Extended_Pictographic}/u);
+  });
+});
+
+describe('v0.9 WP-02: art hooks', () => {
+  it('the token draws the processed paper-kit emblem, with the SVG ribbon as the fallback', () => {
+    expect(ART_LIBRARY.paperKit.emblems).toContain('red_tape');
+    const url = redTapeIconUrl();
+    expect(url).toBeTruthy();
+    expect(url).toBe(paperEmblemUrl('red_tape'));
+    const art = renderToStaticMarkup(<RedTapeIcon />);
+    expect(art).toContain('<img');
+    expect(art).toContain(`src="${url}"`);
+    expect(art).not.toContain('<svg');
+    const fallback = renderToStaticMarkup(<RedTapeIcon url={null} />);
+    expect(fallback).toContain('<svg');
+    expect(fallback).toContain('v9-rt-wax');
+    expect(paperEmblemUrl('no_such_emblem')).toBeUndefined();
+    // The header count and the chips use it too.
+    const { c } = trapAhead();
+    expect(renderToStaticMarkup(<RedTapeCount r={c.raid!} />)).toContain(`src="${url}"`);
+  });
+  it('a spent nudge plays red_tape_snip once; a kept roll plays nothing', () => {
+    expect(RED_TAPE_SNIP_FX).toBe('red_tape_snip');
+    expect(FX.red_tape_snip).toMatchObject({ kind: 'impact', loop: false });
+    expect(fxUrl('red_tape_snip')).toBeTruthy();
+    const html = renderToStaticMarkup(<RedTapeSnip />);
+    expect(html).toContain('data-fx="red_tape_snip"');
+    expect(html).toContain('data-play="once"');
+    const { c } = trapAhead();
+    const bent = land(c, 1).raid!.log.find(e => e.bent !== undefined);
+    expect(spentRedTape(bent)).toBe(true);
+    expect(spentRedTape(land(c).raid!.log.at(-1))).toBe(false);
+    expect(spentRedTape(undefined)).toBe(false);
   });
 });

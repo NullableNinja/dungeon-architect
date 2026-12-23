@@ -22,6 +22,7 @@
   --rt-focus: var(--gold, #e3ae50);
   --rt-tap: 44px;                              /* minimum tap target */
   --rt-radius: 12px;
+  --rt-snip-size: 112px;                       /* the one-shot red_tape_snip fx */
 }
 
 .v9-rt-icon { width: 18px; height: 18px; flex: none; vertical-align: -3px; }
@@ -52,6 +53,11 @@
 .v9-rt-chip:focus-visible { outline: 3px solid var(--rt-focus); outline-offset: 2px; }
 .v9-rt-cost { position: absolute; top: 5px; right: 6px; display: inline-flex; align-items: center; gap: 1px; font-style: normal; font-weight: 800; font-size: .72rem; }
 .v9-rt-cost .v9-rt-icon { width: 14px; height: 14px; }
+
+/* Paper-kit emblem: the same box as the SVG fallback. */
+img.v9-rt-icon { object-fit: contain; }
+/* The snip fx, centred on the board, above the token, below the bars. */
+.v9-rt-snip { position: absolute; left: 50%; top: 42%; z-index: 22; width: var(--rt-snip-size); translate: -50% -50%; pointer-events: none; }
 
 /* Build site: the paperwork option's icon slot. */
 .v61-build-option .v9-rt-icon { width: 32px; height: 32px; }

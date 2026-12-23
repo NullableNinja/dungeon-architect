@@ -15,10 +15,13 @@ export interface ArtLibrary {
   gear: { legacy: Record<string, string>; entries: Record<string, { slot: string; family: string; variant: number }> };
   traps: Record<string, { levels: { look: string; minLevel: number }[]; triggered: boolean }>;
   portraits: string[];
+  /** v0.9 WP-02: art-source/paper-kit emblems processed to ui/emblem-<id>.webp (red_tape, winded, goals ...). */
+  paperKit: { emblems: string[] };
 }
 const EMPTY: ArtLibrary = {
   ui: { ui: [], stat: [], rank: [], stamp: [], texture: [], chest: [], background: [] },
   biome: { stages: {}, tiles: {}, boards: [], divisions: [] }, gear: { legacy: {}, entries: {} }, traps: {}, portraits: [],
+  paperKit: { emblems: [] },
 };
 export const ART_LIBRARY: ArtLibrary = { ...EMPTY, ...(data as Partial<ArtLibrary>) };
 
