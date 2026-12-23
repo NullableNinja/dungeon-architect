@@ -2260,3 +2260,31 @@ Each commit must include at least one new change marker. Include date/time with 
   - DANA-06: champions get no intro. At 20h the threat read says RISKY and the champion dies on turn 3.
 - Evidence: Playwright 390×844 (isMobile, hasTouch) on `vite preview --port 4224`, one tap per decision, 104 screenshots in the session scratchpad. Fun scores are a persona read through automation, not a declaration of fun. [Work log](worklogs/claude/20261224-claude-audit-dana-001.md).
 - Next: Tommy approves by ID. Copy and presentation first (DANA-04, -05, -08, -09, -14, -19, -01), then -03, -13, -07, -15, then the rule and pacing calls (-02, -06, -11, -16) alongside the PRIYA and MARCUS passes.
+
+<!-- change: 20261224-claude-audit-roadmap-001 -->
+### 20261224-claude-audit-roadmap-001 — docs: audit roadmap, six reviews merged into one ranked plan (docs/41)
+- Date: 2026-12-23 UTC (overnight audit batch, dated 2026-12-24). Actor: Claude sub-agent (senior producer). Task: compile the overnight audit panel and rank it (Tommy). Worktree branch on claude/focused-ptolemy-0g8hln at 5110bae. Docs only; no app code changed. Not pushed.
+- Report: [docs/41_AUDIT_ROADMAP.md](docs/41_AUDIT_ROADMAP.md). It merges the 121 numbered findings and 6 unnumbered notes from Rex, Vera, Marcus, Priya, Jun and Dana into 102 master items (R-001 to R-102), each scored (impact × reach) ÷ effort. It contains:
+  - overrides for data loss, overflow, hangs, the balance keystone, the first-session peak and the accessibility blockers;
+  - a table of where the auditors disagree, with recommendations;
+  - the items grouped by category;
+  - a release plan: v0.9.2 fixes, v0.10 battle controls with one balance pass, v0.10.1 juice, v0.10.2 clarity and accessibility, v0.11 guidance and albums, v0.12+ features;
+  - 15 decisions for Tommy, a five-point "X factor" synthesis, and a full traceability appendix.
+- Top items:
+  - R-001: the two-tab overwrite and save-scum;
+  - R-002: the D97 overflow;
+  - R-003: the `itemDust` hang;
+  - R-004: save repair and quota;
+  - R-005: the Gear-tab freeze;
+  - R-006: board fatigue;
+  - R-007: the first-session peak;
+  - R-008: the Grand Opening and sound pass;
+  - R-009: roll anticipation;
+  - R-010: the gold-find cap.
+- Evidence:
+  - The traceability and score arithmetic were checked by script: 0 missing IDs, 0 score mismatches.
+  - New measurement: a scratch merge of `v10-int` (a0487f7) onto 5110bae fails 1 test. `tests/v05-economy.test.ts` "monster #20" came in at 3.41 h against a guard of ≤ 3.05 h. The same test passes on 5110bae alone. 1,295 other tests passed; the jsdom-dependent file was excluded for an environment gap.
+  - [Work log](worklogs/claude/20261224-claude-audit-roadmap-001.md).
+- Next:
+  - Tommy: decisions 1–3 first (the exploit pack, the overflow clamp, the balance keystone).
+  - Lead developer: the v0.9.2 "must" list. v0.10 then starts with T-1, resolving the monster #20 guard with evidence.
