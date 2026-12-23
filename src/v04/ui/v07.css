@@ -14,7 +14,7 @@
 .v7-portrait[data-locked='true'] .v7-crown { background: var(--rule); }
 /* In battle: the Director stands a little larger, crowned and gold-lit. */
 .v4-fighter.v7-director .v4-fighter-body { position: relative; transform-origin: 50% 88%; }
-.v4-fighter.v7-director .v5-breathe { filter: drop-shadow(0 0 8px #e7b84caa); }
+.v5-arena .v4-fighter.v7-director { --glow: drop-shadow(0 0 8px #e7b84caa); }
 .v4-fighter.v7-director .v7-crown { top: 2%; width: 34%; }
 .v4-fighter.v7-director .v4-fighter-name { color: var(--gold6); }
 

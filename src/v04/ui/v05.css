@@ -116,20 +116,20 @@
 .v4-crew.v5-lunge .v4-fighter-body { --dir: 1; }
 @keyframes v5-lunge { 0% { transform: none; } 25% { transform: translateX(calc(var(--dir) * -8%)) scale(.96, 1.04); } 55% { transform: translateX(calc(var(--dir) * 30%)) scale(1.08, .94); } 100% { transform: none; } }
 .v5-cast .v4-fighter-body { animation: v5-cast calc(var(--beat) * .85) ease-out both; }
-@keyframes v5-cast { 30% { transform: translateY(-8%) scale(1.05); filter: drop-shadow(0 0 10px #b9a2ff); } 100% { transform: none; } }
+@keyframes v5-cast { 30% { transform: translateY(-8%) scale(1.05); } 100% { transform: none; } }
 .v5-hit .v4-fighter-body { animation: v5-hit 340ms ease-out both; }
 .v4-crew.v5-hit .v4-fighter-body { --dir: -1; }
 .v4-enemy.v5-hit .v4-fighter-body { --dir: 1; }
-@keyframes v5-hit { 0% { filter: brightness(3) saturate(0); } 20% { transform: translateX(calc(var(--dir) * 12%)) rotate(calc(var(--dir) * 5deg)); filter: brightness(1.6); } 60% { transform: translateX(calc(var(--dir) * 4%)); } 100% { transform: none; filter: none; } }
+@keyframes v5-hit { 20% { transform: translateX(calc(var(--dir) * 12%)) rotate(calc(var(--dir) * 5deg)); } 60% { transform: translateX(calc(var(--dir) * 4%)); } 100% { transform: none; } }
 .v5-crit-hit .v4-fighter-body { animation: v5-crit 420ms ease-out both; }
-@keyframes v5-crit { 0% { filter: brightness(4) saturate(0); } 20% { transform: translateX(calc(var(--dir) * 22%)) rotate(calc(var(--dir) * 10deg)) scale(.92); filter: brightness(1.8) drop-shadow(0 0 10px #ffd23f); } 100% { transform: none; filter: none; } }
-.v5-healed .v4-fighter-body { filter: drop-shadow(0 0 10px #8ef07a); }
+@keyframes v5-crit { 20% { transform: translateX(calc(var(--dir) * 22%)) rotate(calc(var(--dir) * 10deg)) scale(.92); } 100% { transform: none; } }
+/* v0.7.2: glows are set as --glow on the fighter and drawn in the sprite's own filter chain (see the v0.7.2 block in v06.css). */
 .v5-heal-sparkles { position: absolute; inset: 0; pointer-events: none; }
 .v5-heal-sparkles i { position: absolute; bottom: 20%; width: 8px; height: 8px; border-radius: 50%; background: #c8ffb4; box-shadow: 0 0 8px #8ef07a; animation: v5-sparkle var(--fx) ease-out both; }
 .v5-heal-sparkles i:nth-child(1) { left: 30%; } .v5-heal-sparkles i:nth-child(2) { left: 50%; animation-delay: 80ms; } .v5-heal-sparkles i:nth-child(3) { left: 68%; animation-delay: 160ms; }
 @keyframes v5-sparkle { from { transform: translateY(0) scale(.4); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-70px) scale(1.1); opacity: 0; } }
 .v5-ko .v4-fighter-body { animation: v5-ko .6s ease-in both; }
-@keyframes v5-ko { 30% { transform: translateY(-6%) rotate(calc(var(--dir, 1) * -8deg)); } to { transform: translateY(12%) rotate(calc(var(--dir, 1) * 70deg)) scale(.85); opacity: .35; filter: grayscale(1); } }
+@keyframes v5-ko { 30% { transform: translateY(-6%) rotate(calc(var(--dir, 1) * -8deg)); } to { transform: translateY(12%) rotate(calc(var(--dir, 1) * 70deg)) scale(.85); opacity: .35; } }
 .v4-enemy.v5-ko .v4-fighter-body { --dir: -1; }
 .v5-shake { animation: v5-shake 340ms ease-out; }
 @keyframes v5-shake { 20% { transform: translate(-6px, 3px); } 40% { transform: translate(5px, -3px); } 60% { transform: translate(-3px, 2px); } 80% { transform: translate(2px, -1px); } }
@@ -223,7 +223,7 @@
 .v4-crew[data-kind="slime_intern"].v5-lunge .v4-fighter-body { animation-name: v5-slime; transform-origin: 50% 90%; }
 @keyframes v5-slime { 0% { transform: none; } 25% { transform: scale(1.18, .78); } 55% { transform: translateX(26%) scale(.86, 1.2); } 75% { transform: translateX(10%) scale(1.1, .9); } 100% { transform: none; } }
 .v4-crew[data-kind="slime_intern"].v5-hit .v4-fighter-body { animation: v5-absorb 380ms ease-out both; transform-origin: 50% 90%; }
-@keyframes v5-absorb { 0% { filter: brightness(2.2) hue-rotate(40deg); } 30% { transform: scale(1.16, .82); } 60% { transform: scale(.92, 1.1); } 100% { transform: none; filter: none; } }
+@keyframes v5-absorb { 30% { transform: scale(1.16, .82); } 60% { transform: scale(.92, 1.1); } 100% { transform: none; } }
 /* Mimic accountant: a quick vertical chomp-snap. */
 .v4-crew[data-kind="mimic_accountant"].v5-lunge .v4-fighter-body { animation-name: v5-chomp; transform-origin: 50% 85%; }
 @keyframes v5-chomp { 0% { transform: none; } 30% { transform: translateX(18%) scale(1.05, 1.18); } 45% { transform: translateX(24%) scale(1.1, .8); } 60% { transform: translateX(24%) scale(1, 1.12); } 75% { transform: translateX(22%) scale(1.08, .86); } 100% { transform: none; } }
@@ -231,11 +231,13 @@
 .v4-crew[data-kind="ogre_bouncer"].v5-lunge .v4-fighter-body { animation-name: v5-punch; animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
 @keyframes v5-punch { 0% { transform: none; } 40% { transform: translateX(-12%) rotate(-6deg) scale(1.04); } 62% { transform: translateX(36%) rotate(4deg) scale(1.12); } 100% { transform: none; } }
 /* Casters: shaman (purple hex), imp (marketing sparkle), skeleton clerk (green paperwork), spider HR (toxic review). */
-.v4-crew[data-kind="goblin_shaman"].v5-cast .v4-fighter-body { filter: drop-shadow(0 0 10px #b9a2ff); }
-.v4-crew[data-kind="imp_marketing"].v5-cast .v4-fighter-body { animation-name: v5-pitch; filter: drop-shadow(0 0 10px #ff8ad8); }
+.v5-arena .v4-crew[data-kind="goblin_shaman"].v5-cast { --glow: drop-shadow(0 0 10px #b9a2ff); }
+.v4-crew[data-kind="imp_marketing"].v5-cast .v4-fighter-body { animation-name: v5-pitch; }
+.v5-arena .v4-crew[data-kind="imp_marketing"].v5-cast { --glow: drop-shadow(0 0 10px #ff8ad8); }
 @keyframes v5-pitch { 30% { transform: translateY(-10%) rotate(-6deg) scale(1.06); } 60% { transform: translateY(-4%) rotate(5deg); } 100% { transform: none; } }
-.v4-crew[data-kind="skeleton_clerk"].v5-cast .v4-fighter-body { filter: drop-shadow(0 0 12px #8ef07a); }
-.v4-crew[data-kind="spider_hr"].v5-lunge .v4-fighter-body, .v4-crew[data-kind="spider_hr"].v5-cast .v4-fighter-body { animation-name: v5-scuttle; filter: drop-shadow(0 0 8px #7dff6a); }
+.v5-arena .v4-crew[data-kind="skeleton_clerk"].v5-cast { --glow: drop-shadow(0 0 12px #8ef07a); }
+.v4-crew[data-kind="spider_hr"].v5-lunge .v4-fighter-body, .v4-crew[data-kind="spider_hr"].v5-cast .v4-fighter-body { animation-name: v5-scuttle; }
+.v5-arena .v4-crew[data-kind="spider_hr"].v5-lunge, .v5-arena .v4-crew[data-kind="spider_hr"].v5-cast { --glow: drop-shadow(0 0 8px #7dff6a); }
 @keyframes v5-scuttle { 0% { transform: none; } 20% { transform: translateX(6%) translateY(-4%); } 40% { transform: translateX(14%) translateY(2%); } 60% { transform: translateX(26%) translateY(-3%) scale(1.05); } 100% { transform: none; } }
 .v5-shot-orb[data-from="imp_marketing"] i { background: radial-gradient(circle, #fff, #ff8ad8 45%, #c2307e 70%, transparent 72%); box-shadow: 0 0 14px 4px #ff8ad8; }
 .v5-shot-orb[data-from="skeleton_clerk"] i { border-radius: 3px; background: linear-gradient(#fffdf2, #e8e0c8); box-shadow: 0 0 12px 3px #8ef07a; transform: rotate(12deg); }
@@ -276,7 +278,7 @@
 /* ---------- grounded stage & souls ---------- */
 .v5-arena .v4-fighter { top: auto; }
 .v5-arena .v4-fighter-body { position: relative; }
-.v5-arena .v4-fighter-body::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: 9%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, #000a, #0000); z-index: -1; transform: translateZ(0); }
+.v5-arena .v4-fighter-body::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: 9%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, #000a, #0000); z-index: -1; }
 .v5-arena .v5-back { transform: scale(.88); transform-origin: 50% 100%; filter: saturate(.92) brightness(.95); }
 .v5-arena .v4-fighter .v4-hpbar, .v5-arena .v4-fighter .v4-fighter-name { position: relative; z-index: 2; }
 .v5-arena .v4-fighter .v4-hpbar { width: 70%; margin-top: -10%; }
@@ -289,7 +291,7 @@
 @keyframes v5-soul-bob { to { transform: translateY(-10%); } }
 /* A fallen hero's body fades out under its soul instead of toppling. */
 .v4-enemy.v5-ko .v4-fighter-body .v5-breathe { animation: v5-fade-body .7s ease-in both; }
-@keyframes v5-fade-body { to { opacity: 0; transform: translateY(10%) scale(.9); filter: grayscale(1) brightness(1.6); } }
+@keyframes v5-fade-body { to { opacity: 0; transform: translateY(10%) scale(.9); } }
 .v4-enemy.v5-ko .v4-fighter-body { animation: none; }
 .v5-hero-portrait { position: relative; }
 /* papercraft fx (ChatGPT fx-library) over fighters */

@@ -22,6 +22,7 @@ import { autoEquip } from '../engine/equip';
 import { CareerPanel, GradeBadge } from './CareerPanel';
 import { PromotePanel, RarityBadge, rarityFrameClass } from './RosterUi';
 import { monsterRarity } from '../engine/recruit';
+import { AutoMergeButton, StaffingPlan } from './StaffingPlan';
 
 const PERCENT = new Set(['crit', 'critdmg', 'dodge', 'goldfind']);
 const fmtStat = (key: string, v: number) => (PERCENT.has(key) ? `${Math.round(v * 10) / 10}%` : abbreviate(Math.round(v)));
@@ -150,6 +151,7 @@ export function CrewScreen({ company, act, onNotice = () => {} }: { company: Com
   return <div className="v4-screen v4-crew">
     <div className="v6-crew-tools">
       <button type="button" className="v4-primary" disabled={!!company.raid} onClick={() => { let n = 0; try { n = autoEquip(company).changes.length; } catch { /* paused */ } act(c => autoEquip(c).company, 'level'); onNotice(n ? `Auto-equip: ${n} upgrade${n === 1 ? '' : 's'} issued.` : 'Everyone already has their best gear.'); }}>{company.raid ? 'Auto-equip paused during a raid' : 'Auto-equip best gear'}</button>
+      <div className="v72-crew-row"><AutoMergeButton company={company} act={act} onNotice={onNotice} /><StaffingPlan company={company} act={act} variant="button" /></div>
       <label className="v4-toggle"><input type="checkbox" checked={company.prefs.autoEquip} onChange={e => { const on = e.target.checked; act(c => ({ ...c, prefs: { ...c.prefs, autoEquip: on } })); }} /> Auto-equip after each raid</label>
     </div>
     <h3 className="v4-section-title">Personnel <HelpButton topic="crew" /></h3>

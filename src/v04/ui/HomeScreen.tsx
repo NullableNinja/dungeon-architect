@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { themeText } from '../engine/content05';
 import { dungeonName, managerCost, managerLevelCost, managerMult, partiesToClear } from '../engine/data05';
-import { claimIncome, dungeonOf, hireManager, levelUpManager, pendingIncome, stationedIn } from '../engine/dungeon';
+import { claimIncome, dungeonOf, hireManager, levelUpManager, pendingIncome, stationedIn, trainingCapOf } from '../engine/dungeon';
+import { StaffingPlan } from './StaffingPlan';
 import { addXp } from '../engine/actions';
 import { abbreviate } from '../engine/format';
 import { generateRaidParty } from '../engine/heroes';
@@ -66,7 +67,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
         <button type="button" className="v6-chip" onClick={() => setOffice(true)}><span className="v6-label">{d.manager ? `Supervisor Lv ${d.manager.level}` : d.cleared ? 'Hire a supervisor' : 'Supervisor'}</span>
           {d.manager ? <>Collect <UiIcon name="gold" />{abbreviate(income.gold)} <UiIcon name="soul" />{abbreviate(income.souls)}{income.items > 0 ? ` · ${income.items} gear` : ''}</> : d.cleared ? <>From <UiIcon name="gold" />{abbreviate(managerCost(d.n))}</> : 'Clear the dungeon to hire'}</button>
       </div>
-    <div className="v7-home-row"><DailyBriefingCard company={company} act={act} /><TempAgency company={company} act={act} n={d.n} />{(company.directors ?? []).length > 0 && <DirectorChair company={company} act={act} n={d.n} />}</div>
+    <div className="v7-home-row"><DailyBriefingCard company={company} act={act} /><TempAgency company={company} act={act} n={d.n} /><StaffingPlan company={company} act={act} />{(company.directors ?? []).length > 0 && <DirectorChair company={company} act={act} n={d.n} />}</div>
     <div className="v6-home-plan">
       <FloorPlan company={company} d={d} follow={false} scrollTail={110} onTile={company.raid?.dungeon === d.n ? undefined : setManage} onBossRoom={company.raid?.dungeon === d.n ? undefined : g => setManage({ gate: g })} />
       <p className="v6-plan-hint">{company.raid?.dungeon === d.n ? 'Raid on: manage rooms between rolls' : 'Tap a room, trap or boss room to staff or upgrade it'}</p>
@@ -88,6 +89,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
           Collect <UiIcon name="gold" />{abbreviate(income.gold)} <UiIcon name="soul" />{abbreviate(income.souls)}{income.items > 0 ? ` · ${income.items} gear` : ''}</button>
         <button type="button" className="v4-buy" disabled={company.gold < managerLevelCost(d.n, d.manager.level)} onClick={() => act(c => levelUpManager(claimIncome(c, d.n, Date.now(), addXp), d.n), 'level')}>
           Promote to Lv {d.manager.level + 1} (×{managerMult(d.manager.level + 1).toFixed(2)}) · <UiIcon name="gold" />{abbreviate(managerLevelCost(d.n, d.manager.level))}</button>
+        <p className="v4-muted" data-training-cap>Trains crew up to Lv {trainingCapOf(company, d.n)}. Monsters at that level learn nothing more here: post them deeper to keep growing.</p>
         <p className="v4-muted">Every level adds 25% income; every 10th level doubles it. Earnings bank for up to {company.rank >= 4 ? 12 : 8} hours.</p>
       </>}
     </Drawer>

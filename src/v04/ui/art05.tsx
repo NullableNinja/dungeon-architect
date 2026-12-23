@@ -86,6 +86,11 @@ export const renewalStarUrl = (): string | undefined => companyArtUrl('renewal_s
  * The strip faces left, which is correct for heroes on the right of the battle. Falls back to the
  * `<class>_2` variant, then the v0.4 class sprite, when the look has no strip.
  */
+/**
+ * v0.7.2 battle flash: the strip as a CSS mask source, so a hit flash is a white silhouette fading out (opacity only)
+ * instead of a brightness() filter on the animated fighter layer, which could light up a rectangle (Tommy's box).
+ */
+const stripVars = (url: string, pose: Pose): CSSProperties => ({ ['--strip' as string]: `url("${url}")`, ['--strip-x' as string]: pose === 'action' ? '100%' : '0%' });
 export function CharacterSprite({ look, classId, pose = 'idle', className = '', style }: {
   look?: string | null; classId: ClassId; pose?: Pose; className?: string; style?: CSSProperties;
 }) {
@@ -95,10 +100,11 @@ export function CharacterSprite({ look, classId, pose = 'idle', className = '', 
       className={`v5-char v5-char-${pose} ${className}`}
       data-pose={pose}
       data-look={look}
+      data-art="strip"
       aria-hidden="true"
       style={{
         width: '100%', aspectRatio: '1', backgroundImage: `url("${strip}")`, backgroundRepeat: 'no-repeat',
-        backgroundSize: '200% 100%', backgroundPosition: pose === 'action' ? '100% 0%' : '0% 0%', ...style,
+        backgroundSize: '200% 100%', backgroundPosition: pose === 'action' ? '100% 0%' : '0% 0%', ...stripVars(strip, pose), ...style,
       }}
     />;
   }
@@ -117,10 +123,11 @@ function StripBox({ url, look, pose, kind, className, style }: {
     className={`${kind} ${kind}-${pose} ${className}`}
     data-pose={pose}
     data-look={look}
+    data-art="strip"
     aria-hidden="true"
     style={{
       width: '100%', aspectRatio: '1', backgroundImage: `url("${url}")`, backgroundRepeat: 'no-repeat',
-      backgroundSize: '200% 100%', backgroundPosition: pose === 'action' ? '100% 0%' : '0% 0%', ...style,
+      backgroundSize: '200% 100%', backgroundPosition: pose === 'action' ? '100% 0%' : '0% 0%', ...stripVars(url, pose), ...style,
     }}
   />;
 }
