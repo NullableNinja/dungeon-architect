@@ -1665,3 +1665,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Runtime: the Legendary Distinction badge draws its runtime numeral over the art (index − 7); Renewal stars use the renewal_star art with the CSS star as fallback. The three v0.7 art-plumbing placeholder tests now verify badge and Renewal star URLs, the rendered Legendary Distinction badge and numeral, and once-playback of all three career effects (every frame, data-play once).
 - Evidence: npm test 884 passed / 2 skipped; npm run build OK; all art-source validators PASS; tests/test_art_processor.py OK; Case Files at 390×844 (fresh, 20h and state-buyout golden saves): no page errors, no horizontal overflow, tabs 44 px, cards 86 px (class pages) / 178 px (Special Cases). [Work log](worklogs/claude/20261223-claude-pr35-merge-001.md).
 - Next: queue batch 3 MERGED, batch 4 GO. Follow-ups: draw the binder/frame/tab/stamp art in the Case Files binder (processed and addressable, not yet drawn); one long Special Case name truncates.
+
+<!-- change: 20261223-claude-chatgpt-queue-006 -->
+### 20261223-claude-chatgpt-queue-006 — docs: queue — Paper Material batch 3 MERGED, batch 4 GO
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- PR #35 (batch 3) merged as e404952b7 after review, art processing (24 company assets, 3 career fx strips) and the career playback tests; queue item 3 marked MERGED and item 4 (batch 4) opened. Batch 5 and HOLD items keep their gates.
+- Evidence: Docs only; ledger guard. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-006.md).
+- Next: Codex and agents start batch 4.
