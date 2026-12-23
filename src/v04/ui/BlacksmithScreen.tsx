@@ -34,7 +34,7 @@ export function BlacksmithScreen({ company, act }: { company: CompanyState; act:
     <StaffCameo roles={['forge']} staffKey="smith" fallbackLine="Forge’s cold till you make Manager. Union rules." />
     <div className="v4-locked-card"><UiIcon name="blacksmith" className="big" />
       <h2>The Blacksmith</h2><p>{CONTENT.company.buildings.blacksmithLocked}</p>
-      <p><UiIcon name="lock" /> Opens at {rankTitle(UNLOCKS.blacksmith)} (rank {UNLOCKS.blacksmith}). Loot you collect is safe in storage — equip it from the Crew tab.</p>
+      <p><UiIcon name="lock" /> Opens at {rankTitle(UNLOCKS.blacksmith)} (rank {UNLOCKS.blacksmith}). Loot you collect is safe in storage — equip it from Crew.</p>
       <p className="v4-muted">{company.inventory.length} item{company.inventory.length === 1 ? '' : 's'} in storage</p></div>
   </div>;
   const item = company.inventory.find(i => i.uid === selected) ?? null;

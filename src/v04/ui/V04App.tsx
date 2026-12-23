@@ -18,22 +18,28 @@ import { StaffCameo } from './StaffCameo';
 
 import { monsterText } from '../engine/content';
 import { DungeonsScreen } from './DungeonsScreen';
-import { HelpButton, Explainer, ScreenExplainer } from './help/Help';
+import { Explainer, HandbookDrawer, ScreenExplainer } from './help/Help';
 import { explainerDue, nextExplainer } from './help/seen';
 import { CHESTS, chestPrice } from '../engine/treasury';
-import type { PageId } from './help/handbook';
-const HELP_TOPIC: Record<'home' | 'crew' | 'gear' | 'hire' | 'company', PageId> = { home: 'raids', crew: 'crew', gear: 'blacksmith', hire: 'tavern', company: 'promotion' };
 import { useBack } from './nav';
+// v0.10 navigation (docs/42_NAVIGATION.md): rooms, the Defend button, Company HQ, focus management
+import { DefendButton, EverythingIndex, HqScreen, MainBar, QuickRow, RoomBack, RoomHeader } from './Navigation';
+import { hqGroups, quickActions, ROOM, targetOfTab, targetOfWhere, type BarItem, type CompanySection, type GearSection, type NavTarget, type QuickId, type Room } from './rooms';
+import { defendState, frontierOf, previewRaid, runDefend, runFix } from './defend';
+import { useDialogFocus } from './focus';
+import { Drawer } from './paper';
+import { DailyBriefingPanel } from './DailyBriefing';
+import { requestOrientation } from './help/seen';
+import { collectAll } from '../engine/away';
+import { autoStaff } from '../engine/staffing';
+import { dismissOutcome } from '../engine/raid';
 // v0.8 WP-05 / WP-11
 import { freeClaims } from '../engine/goals';
 import { localDateKey } from '../engine/daily';
 import { AwaySheet, Odometer, useAwaySheet, useTabRequests } from './AwayGoals';
-import { gearBadge } from '../engine/equip';
-import { pendingIncome, stationedIn } from '../engine/dungeon';
 import { restampRewound } from '../engine/away'; // v0.9.2 R-080
 import { CalmContext } from './help/calm'; // v0.9.2 R-023
 import { attributeCost, canPromote, rankCap } from '../engine/economy';
-import { hirePrice } from '../engine/actions';
 import { reviewRaids } from '../engine/data05';
 import { CORES } from '../engine/types';
 import type { Autopilot } from './RaidView';
@@ -47,17 +53,12 @@ import { coachActive } from './help/seen';
 
 /** Phone Back: leave raid mode for HQ (the raid keeps its place). */
 function RaidBack({ onBack }: { onBack: () => void }) { useBack(true, onBack); return null; }
-/** Phone Back from another tab returns Home. */
-function TabBack({ active, onBack }: { active: boolean; onBack: () => void }) { useBack(active, onBack); return null; }
-/** Playtest audit: Back and Escape close an overlay (Settings, the promotion ceremony) instead of leaving the app. */
+/**
+ * Playtest audit: Back and Escape close an overlay (Settings, the promotion ceremony) instead of leaving the app.
+ * v0.10: Escape runs the same back stack as the phone's Back (nav.ts), so one registration covers both.
+ */
 function OverlayBack({ active, onBack }: { active: boolean; onBack: () => void }) {
   useBack(active, onBack);
-  useEffect(() => {
-    if (!active) return;
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onBack(); };
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
-  }, [active, onBack]);
   return null;
 }
 import type { Act } from './act';
@@ -66,11 +67,9 @@ import './gear.css';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
 import { buildLabel } from './buildInfo';
 
+/** The v0.9 tab names: badges, explainers and the lazy chunks still key on them (rooms.ts maps them to rooms). */
 type Tab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
-const TABS: { id: Tab; label: string; icon: 'floor' | 'crew' | 'promotion' | 'blacksmith' | 'tavern' }[] = [
-  { id: 'home', label: 'Home', icon: 'floor' }, { id: 'crew', label: 'Crew', icon: 'crew' }, { id: 'gear', label: 'Gear', icon: 'blacksmith' },
-  { id: 'hire', label: 'Hire', icon: 'tavern' }, { id: 'company', label: 'Company', icon: 'promotion' },
-];
+const TAB_OF: Record<Room, Tab | null> = { dungeons: 'home', crew: 'crew', gear: 'gear', hire: 'hire', company: 'company', hq: null };
 /* v0.8 WP-11: red dots mean only "something free to claim" (designer brief): supervisor income worth collecting or a
    finished Briefing objective (both on Home), a free hire, a Case Files page reward (Company). Nothing else gets a dot. */
 function badges(c: CompanyState, now: number): Partial<Record<Tab, boolean>> {
@@ -124,7 +123,11 @@ export function V04App() {
   // v0.9.2 R-001: this tab's save writer, made before the company loads so both see the same stored revision.
   const [writer] = useState<CompanyWriter | null>(() => (typeof window === 'undefined' ? null : createCompanyWriter(window.localStorage)));
   const [{ company, error: loadError }, setState] = useState(initial);
-  const [tab, setTab] = useState<Tab>('home');
+  // v0.10 navigation (docs/42): the room on screen. Dungeons is the root; Gear and Company are rooms of Company HQ.
+  const [room, setRoom] = useState<Room>('dungeons');
+  const tab = TAB_OF[room]; // the v0.9 tab name of this room (null on Company HQ)
+  const [companySection, setCompanySection] = useState<{ id: CompanySection; key: number; from: Room } | null>(null);
+  const [shellSheet, setShellSheet] = useState<'briefing' | 'everything' | 'handbook' | null>(null);
   const [raidOpen, setRaidOpen] = useState(true);
   // A NEW raid (new seed) opens raid mode; returning to HQ mid-raid stays in HQ until Return.
   const lastRaid = useRef<string | undefined>(undefined);
@@ -134,7 +137,7 @@ export function V04App() {
   const [levelUps, setLevelUps] = useState<{ key: string; uid: string; level: number }[]>([]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [wallet, setWallet] = useState<Currency | null>(null); // v0.8 WP-14
-  const [gearSection, setGearSection] = useState<{ tab: 'inventory' | 'forge' | 'treasury'; key: number }>({ tab: 'inventory', key: 0 }); // v0.8 rollout: "Show me"
+  const [gearSection, setGearSection] = useState<{ tab: GearSection; key: number }>({ tab: 'inventory', key: 0 }); // v0.8 rollout: "Show me"
   const [settings, setSettings] = useState(() => readSettings(typeof window === 'undefined' ? undefined : window.localStorage));
   const saveBlocked = useRef(!!loadError);
   // v0.9.2 R-001: 'elsewhere' while another tab owns the company (this one is read-only); R-004: the last failed write.
@@ -243,7 +246,7 @@ export function V04App() {
     try { const raw = window.localStorage.getItem(V04_SAVE_KEY); if (raw) writeBackup(window.localStorage, raw); } catch { /* best effort */ } // v0.9.2 R-004: kept with the newest 3
     saveBlocked.current = false;
     setState({ company: newPlayerCompany(freshSeed()), error: null }); // v0.8 WP-03
-    setSettingsOpen(false); setTab('home');
+    setSettingsOpen(false); setRoom('dungeons');
   }
 
   /** v0.9.2 R-004: restore a backup from Settings (the current save is backed up first, so this can be undone). */
@@ -255,7 +258,7 @@ export function V04App() {
     try { const raw = window.localStorage.getItem(V04_SAVE_KEY); if (raw) writeBackup(window.localStorage, raw); } catch { /* best effort */ }
     saveBlocked.current = false;
     setState({ company: restored, error: null });
-    setSettingsOpen(false); setTab('home');
+    setSettingsOpen(false); setRoom('dungeons');
   }
   // v0.9.2 Team A: the other-tab sheet covers the whole app (fixed, at the root); the failed-save banner sits in the content.
   const tabLock = tabMode === 'elsewhere' && <TabLockSheet onUseHere={() => { play('tap'); if (lock.current) lock.current.steal(); else takeOver(); }} />;
@@ -266,16 +269,30 @@ export function V04App() {
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
   // Playtest audit: every tab opens at its top (the shared scroller kept the last tab's scroll, e.g. Gear opened at the bottom).
   const content = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => { content.current?.scrollTo?.(0, 0); }, [tab]);
+  useLayoutEffect(() => { content.current?.scrollTo?.(0, 0); }, [room]);
   const closeCeremony = useCallback(() => setCeremony(null), []);
+  /**
+   * v0.10 navigation: every link goes through here (bar, HQ, the Everything index, "Show me", goal cells, the wallet
+   * sheet). It leaves raid mode (the raid keeps its place; Defend resumes it), opens the room, then the section or sheet.
+   */
+  const roomRef = useRef(room); roomRef.current = room;
+  const go = useCallback((t: NavTarget) => {
+    play('tap'); setRaidOpen(false);
+    if (t.gear) setGearSection(g => ({ tab: t.gear!, key: g.key + 1 }));
+    setCompanySection(cur => (t.company ? { id: t.company, key: (cur?.key ?? 0) + 1, from: roomRef.current } : null));
+    setRoom(t.room);
+    if (t.sheet === 'settings') setSettingsOpen(true);
+    else if (t.sheet) setShellSheet(t.sheet);
+  }, []);
+  const goBar = (item: BarItem) => go({ room: item });
+  const up = useCallback((to: Room) => { play('tap'); setCompanySection(null); setRoom(to); }, []);
   // v0.8 WP-11: the dots follow the clock too (income becomes "worth collecting" while you look at the screen).
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => { const t = window.setInterval(() => setClock(Date.now()), 60_000); return () => window.clearInterval(t); }, []);
   const marks = useMemo(() => badges(company, clock), [company, clock]);
   // v0.8 WP-05: the "While you were away" sheet on open and on resume; WP-11: the goals strip can switch tabs.
   const [awayOpen, closeAway] = useAwaySheet(company);
-  useTabRequests(t => { play('tap'); setTab(t); });
-  const away = <AwaySheet company={company} act={act} open={awayOpen} onClose={closeAway} />;
+  useTabRequests(t => go(targetOfTab(t)));
   /* end v0.8 WP-05 */
   // v0.8 rollout: a save the rollout has not looked at yet opens what it already has silently (no flood of cards).
   // Silent bookkeeping, not a player action: no sound, no vibration.
@@ -286,7 +303,7 @@ export function V04App() {
   const pendingKey = pending.join(',');
   const drawerOpen = useAnyDrawerOpen();
   const [memo, setMemo] = useState<FeatureId[]>([]);
-  const calm = !raidMode && !(tab === 'home' && company.lastOutcome) && !coachActive(company) && ceremony === null && !settingsOpen && !awayOpen && wallet === null;
+  const calm = !raidMode && !(room === 'dungeons' && company.lastOutcome) && !coachActive(company) && ceremony === null && !settingsOpen && !awayOpen && wallet === null;
   useEffect(() => {
     if (memo.length || !pendingKey || !calm || drawerOpen) return;
     const t = window.setTimeout(() => { if (!anyDrawerOpenNow()) setMemo(pendingKey.split(',') as FeatureId[]); }, 700);
@@ -294,15 +311,49 @@ export function V04App() {
   }, [memo.length, pendingKey, calm, drawerOpen]);
   const closeMemo = () => { const ids = memo; setMemo([]); act(c => announceUnlocks(c, ids)); };
   const showMe = (where: FeatureWhere) => {
-    closeMemo(); play('tap'); setRaidOpen(false);
-    if (where.startsWith('gear')) setGearSection(g => ({ tab: where === 'gear:forge' ? 'forge' : where === 'gear:treasury' ? 'treasury' : 'inventory', key: g.key + 1 }));
-    setTab(where.startsWith('gear') ? 'gear' : where as Tab);
+    closeMemo(); go(targetOfWhere(where));
   };
   const unlockMemo = memo.length > 0 && <UnlockCard company={company} ids={memo} onDone={closeMemo} onShow={showMe} />;
   /* end v0.8 rollout */
   const dungeons = <DungeonsScreen company={company} act={act} speed={settings.speed} onSpeed={speed => setSettings((s: typeof settings) => ({ ...s, speed }))}
     autopilot={settings.autopilot} onAutopilot={autopilot => setSettings((s: typeof settings) => ({ ...s, autopilot }))}
     showRaid={raidOpen} onRaidOpen={setRaidOpen} />;
+
+  // ---------- v0.10 navigation: the Defend button (docs/42) ----------
+  // The party and threat read for the next raid run battle previews, so they are memoised on what changes the crew's
+  // strength and the party (not on gold or the clock).
+  const front = frontierOf(company.lastOutcome ? dismissOutcome(company) : company);
+  const preview = useMemo(() => (company.raid ? null : previewRaid(company, front.n)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [!!company.raid, front.n, front.raidsWon, front.cleared, company.seed, company.counters.raids, company.dungeons, company.monsters, company.inventory, company.attributes, company.soulLevels, company.talents, company.rank, company.directors, company.division]);
+  const defendNow = defendState(company, { awayPending: awayOpen, threat: preview?.threat, party: preview?.party });
+  const defend = useCallback(() => {
+    const s = defendState(latest.current, { awayPending: awayOpen });
+    if (s.mode === 'blocked') return;
+    if (s.mode === 'resume') { play('tap'); setRaidOpen(true); setRoom('dungeons'); return; }
+    if (s.mode === 'collect') closeAway();
+    // The raid is about the dungeons: its statement shows there when it ends, and "‹ HQ" returns there.
+    setRoom('dungeons'); setCompanySection(null); setShellSheet(null);
+    act(c => runDefend(c, defendState(c, { awayPending: s.mode === 'collect' }), Date.now()), 'card');
+    setRaidOpen(true);
+  }, [act, awayOpen, closeAway]);
+  const fix = () => {
+    const f = defendNow.fix;
+    if (!f) return;
+    if (f.kind === 'hire') { go({ room: 'hire' }); return; }
+    act(c => runFix(c, f, Date.now()), 'level');
+  };
+  const today = localDateKey(new Date(clock));
+  const quick = useMemo(() => quickActions(company, clock, today), [company, clock, today]);
+  const quickAction = (id: QuickId) => {
+    if (id === 'collect') { act(c => collectAll(c, Date.now()), 'coin'); buzz(20); }
+    else if (id === 'staff') act(c => autoStaff(c, frontierOf(c).n), 'level');
+    else if (id === 'hire') go({ room: 'hire' });
+    else if (id === 'briefing') { play('tap'); setShellSheet('briefing'); }
+  };
+  const away = <AwaySheet company={company} act={act} open={awayOpen} onClose={closeAway} onDefend={defendNow.mode === 'collect' ? defend : undefined} />;
+  /* end v0.10 Defend */
+
   // v0.9.2 R-023 (REX-11): explainers wait while the away sheet, Settings, the promotion ceremony, a wallet sheet or the
   // unlock memo is up (open drawers are counted by the explainer itself).
   const calmValue = { autopilot: settings.autopilot, raidOnScreen: false, overlay: awayOpen || settingsOpen || ceremony !== null || wallet !== null || memo.length > 0 };
@@ -314,44 +365,52 @@ export function V04App() {
     {tabLock /* v0.9.2 R-001 */}
     <RaidBack onBack={() => setRaidOpen(false)} />
   </main></CalmContext.Provider>;
-  return <CalmContext.Provider value={calmValue}><main className="v4-app">
+  const dots: Partial<Record<BarItem, string>> = {
+    ...(marks.home ? { dungeons: 'something to collect' } : {}), ...(marks.hire ? { hire: 'a free hire' } : {}), ...(marks.company ? { hq: 'something to claim' } : {}),
+  };
+  return <CalmContext.Provider value={calmValue}><main className="v4-app v10-app">
     <ThemeArtVars />{/* v0.9 theme-library art as CSS variables */}
+    <RoomBack key={room} room={room} onUp={up} />{/* v0.10: Back and Escape go up one level once no sheet is open */}
     <header className="v4-header">
-      <button type="button" className="v4-header-rank v6-rank-button" onClick={() => { play('tap'); setTab('company'); }} aria-label="Company and rank"><RankBadge rank={company.rank} /><span><small>Rank {company.rank}</small><b>{rankTitle(company.rank)}</b></span></button>
+      <button type="button" className="v4-header-rank v6-rank-button" onClick={() => go({ room: 'company' })} aria-label={`Company: rank ${company.rank}, ${rankTitle(company.rank)}`}><RankBadge rank={company.rank} /><span><small>Rank {company.rank}</small><b>{rankTitle(company.rank)}</b></span></button>
       <div className="v4-wallet">
-        {/* v0.8 WP-14: each chip opens Earn here / Spend here. v0.9 C-4: gem dust has no display (the engine keeps it). */}
-        <button type="button" className="v8-wallet-chip" data-currency="gold" onClick={() => setWallet('gold')}><span aria-label={`Gold ${company.gold}`}><UiIcon name="gold" /><Odometer value={company.gold} /></span></button>
-        <button type="button" className="v8-wallet-chip" data-currency="souls" onClick={() => setWallet('souls')}><span aria-label={`Souls ${company.souls}`}><UiIcon name="soul" /><Odometer value={company.souls} /></span></button>
-        <button type="button" className="v8-wallet-chip v6-wallet-extra" data-currency="bones" onClick={() => setWallet('bones')}><span aria-label={`Bones ${company.bones}`}><i className="g6-glyph g6-bone" aria-hidden="true" />{abbreviate(company.bones)}</span></button>
-        <button type="button" className="v8-wallet-chip v6-wallet-extra" data-currency="gems" onClick={() => setWallet('gems')}><span aria-label={`Gems ${company.gems}`}><i className="g6-glyph g6-gem" aria-hidden="true" />{abbreviate(company.gems)}</span></button>
+        {/* v0.8 WP-14: each chip opens Earn here / Spend here. v0.9 C-4: gem dust has no display (the engine keeps it). v0.10: the name is on the button (JUN-22). */}
+        <button type="button" className="v8-wallet-chip" data-currency="gold" aria-label={`Gold ${company.gold}`} onClick={() => setWallet('gold')}><span><UiIcon name="gold" /><Odometer value={company.gold} /></span></button>
+        <button type="button" className="v8-wallet-chip" data-currency="souls" aria-label={`Souls ${company.souls}`} onClick={() => setWallet('souls')}><span><UiIcon name="soul" /><Odometer value={company.souls} /></span></button>
+        <button type="button" className="v8-wallet-chip v6-wallet-extra" data-currency="bones" aria-label={`Bones ${company.bones}`} onClick={() => setWallet('bones')}><span><i className="g6-glyph g6-bone" aria-hidden="true" />{abbreviate(company.bones)}</span></button>
+        <button type="button" className="v8-wallet-chip v6-wallet-extra" data-currency="gems" aria-label={`Gems ${company.gems}`} onClick={() => setWallet('gems')}><span><i className="g6-glyph g6-gem" aria-hidden="true" />{abbreviate(company.gems)}</span></button>
       </div>
-      <HelpButton topic={HELP_TOPIC[tab]} className="v4-icon-button" />
-      <button type="button" className="v4-icon-button" aria-label="Settings" onClick={() => setSettingsOpen(true)}>⚙</button>
+      <button type="button" className="v4-icon-button" aria-label="Settings" aria-haspopup="dialog" onClick={() => setSettingsOpen(true)}>⚙</button>
     </header>
     <div className="v4-content" ref={content}>
+      <RoomHeader room={room} onUp={up} />{/* v0.10: "where am I" */}
       {loadError && <div className="v4-banner" role="alert">Your saved company couldn’t be read ({loadError}). It has not been changed. Playing here won’t save until you restore a backup or start a new company in Settings.</div>}
       {saveFailed /* v0.9.2 R-004 */}
-      {company.raid && !raidOpen && <button type="button" className="v6-raid-pill" onClick={() => { play('tap'); setTab('home'); setRaidOpen(true); }}>Raid in progress · <b>Return</b></button>}
-      {tab === 'home' && dungeons}
+      {room === 'dungeons' && dungeons}
+      {room === 'hq' && <HqScreen groups={hqGroups(company, clock, today, companyBadge(company))} quick={quick} onAction={quickAction} onGo={go} />}
       <Suspense fallback={null}>
-      {tab === 'crew' && <CrewScreen company={company} act={act} onNotice={setToast} />}
-      {tab === 'company' && <CompanyScreen company={company} act={act} onNotice={setToast} />}
-      {tab === 'gear' && <GearScreen key={gearSection.key} initialTab={gearSection.tab} company={company} act={act} onNotice={setToast} />}
-      {tab === 'hire' && <TavernScreen company={company} act={act} />}
+      {room === 'crew' && <CrewScreen company={company} act={act} onNotice={setToast} />}
+      {room === 'company' && <CompanyScreen key={companySection?.key ?? 0} company={company} act={act} onNotice={setToast} section={companySection?.id}
+        onSectionClose={() => { const from = companySection?.from; setCompanySection(null); if (from && from !== 'company') setRoom(from); }} />}
+      {room === 'gear' && <GearScreen key={gearSection.key} initialTab={gearSection.tab} company={company} act={act} onNotice={setToast} />}
+      {room === 'hire' && <TavernScreen company={company} act={act} />}
       </Suspense>
     </div>
-    <nav className="v4-tabs" aria-label="Main">
-      {TABS.map(t => <button key={t.id} type="button" aria-current={tab === t.id ? 'page' : undefined} onClick={() => { play('tap'); setTab(t.id); }}>
-        <UiIcon name={t.icon} /><span>{t.label}</span>{marks[t.id] && <i className="v4-tab-dot" aria-label="Something to do" />}
-      </button>)}
-    </nav>
-    <TabBack active={tab !== 'home'} onBack={() => setTab('home')} />
+    {/* v0.10: frequent free jobs sit right above Defend. HQ lists them all under "To do now"; on Dungeons the goals
+        strip's Now cell already offers the top one, so the board keeps that height (only Defend's fix shows there). */}
+    <QuickRow actions={room === 'hq' || room === 'dungeons' ? [] : quick} onAction={quickAction} max={2} className="v10-dock-quick"
+      fix={defendNow.fix ? { label: defendNow.fix.label, kind: defendNow.fix.kind, onFix: fix } : undefined} />
+    <MainBar room={room} onGo={goBar} dots={dots} defend={<DefendButton state={defendNow} onDefend={defend} />} />
     {(tab === 'crew' || tab === 'gear' || tab === 'hire' || tab === 'company') && screenReady(tab) && <ScreenExplainer screen={tab} company={company} act={act} /> /* v0.9.2 R-099: never over a Retry button */}
-    <CurrencySheet company={company} kind={wallet} onClose={() => setWallet(null)} onGo={t => { play('tap'); setTab(t); }} />
+    <CurrencySheet company={company} kind={wallet} onClose={() => setWallet(null)} onGo={t => go(targetOfTab(t))} />
     <OverlayBack active={settingsOpen} onBack={closeSettings} />
     <OverlayBack active={ceremony !== null} onBack={closeCeremony} />
-    {tab === 'company' && <Explainer id="soul_tuning" company={company} act={act} when={explainerDue(company, 'soul_tuning')} />}
-    {tab === 'gear' && (() => { const id = nextExplainer(company, ['forge', 'blacksmith', 'treasury'], { chestAffordable: CHESTS.some(ch => (ch.currency === 'gold' ? company.gold : company.gems) >= chestPrice(company, ch.id)) }); return id ? <Explainer id={id} company={company} act={act} /> : null; })()}
+    {room === 'company' && <Explainer id="soul_tuning" company={company} act={act} when={explainerDue(company, 'soul_tuning')} />}
+    {room === 'gear' && (() => { const id = nextExplainer(company, ['forge', 'blacksmith', 'treasury'], { chestAffordable: CHESTS.some(ch => (ch.currency === 'gold' ? company.gold : company.gems) >= chestPrice(company, ch.id)) }); return id ? <Explainer id={id} company={company} act={act} /> : null; })()}
+    {/* v0.10: Company HQ's own sheets */}
+    <Drawer open={shellSheet === 'briefing'} onClose={() => setShellSheet(null)} title="Daily Shift Briefing"><DailyBriefingPanel company={company} act={act} today={today} /></Drawer>
+    <Drawer open={shellSheet === 'everything'} onClose={() => setShellSheet(null)} title="Everything, A to Z"><EverythingIndex company={company} onGo={t => { setShellSheet(null); go(t); }} /></Drawer>
+    <HandbookDrawer open={shellSheet === 'handbook'} onClose={() => setShellSheet(null)} onReplayOrientation={() => { act(requestOrientation); setShellSheet(null); }} />
     {toast && <div className="v4-toast" role="status">{toast}</div>}
     {away /* v0.8 WP-05 */}
     {unlockMemo /* v0.8 rollout */}
@@ -363,23 +422,8 @@ export function V04App() {
         <span><b>{m.name ?? monsterText(m.type).name}</b><small>reached level {l.level}!</small></span>
       </LevelUpToast>;
     })}</div>}
-    {ceremony && <div className="v4-ceremony" role="dialog" aria-label="Promotion">
-      <div className="v4-confetti" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <i key={i} style={{ ['--i' as string]: i }} />)}</div>
-      <RankBadge rank={ceremony} />
-      <div className="v5-applause"><StaffCameo roles={['executive assistant']} staffKey="promo-a" className="compact" /><StaffCameo roles={['pr executive']} staffKey="promo-b" className="compact" /></div>
-      <small>Promotion</small>
-      <h2>{rankTitle(ceremony)}</h2>
-      <p>{CONTENT.company.ranks.find(r => r.rank === ceremony)?.promotionSpeech}</p>
-      {ceremony === UNLOCKS.soulTuning && <p className="v4-unlock">Unlocked: Fine-Tuning on the Strategy Board!</p>}
-      {ceremony === UNLOCKS.blacksmith && <p className="v4-unlock">Unlocked: the full Blacksmith — merge, reforge and salvage your gear!</p>}
-      {(ceremony === 3 || ceremony === 6) && <p className="v4-unlock">Unlocked: +1 desk in every boss room!</p>}
-      {ceremony === 5 && <p className="v4-unlock">Unlocked: rarer tavern hires!</p>}
-      {ceremony === 4 && <p className="v4-unlock">Unlocked: managers bank up to 12 hours of passive income!</p>}
-      <button type="button" className="v4-primary v4-big" onClick={() => setCeremony(null)}>Back to work</button>
-    </div>}
-    {settingsOpen && <div className="v4-sheet-backdrop" onClick={() => setSettingsOpen(false)}>
-      <div className="v4-sheet" role="dialog" aria-label="Settings" onClick={e => e.stopPropagation()}>
-        <h2>Settings</h2>
+    {ceremony && <Ceremony rank={ceremony} onClose={closeCeremony} />}
+    {settingsOpen && <SettingsSheet onClose={closeSettings}>
         <label className="v4-toggle"><input type="checkbox" checked={settings.sound} onChange={e => setSettings((s: typeof settings) => ({ ...s, sound: e.target.checked }))} /> Sound effects</label>
         <label className="v4-toggle"><input type="checkbox" checked={settings.haptics} onChange={e => setSettings((s: typeof settings) => ({ ...s, haptics: e.target.checked }))} /> Vibration</label>
         {/* v0.8 rollout: veterans and testers can open every department at once (saved with the company). */}
@@ -389,8 +433,41 @@ export function V04App() {
         <BackupRestore storage={window.localStorage} onRestore={restoreBackup} />{/* v0.9.2 R-004 */}
         <button type="button" className="v4-secondary danger" onClick={resetCompany}>Start a new company</button>
         <button type="button" className="v4-primary" onClick={() => setSettingsOpen(false)}>Done</button>
-      </div>
-    </div>}
+    </SettingsSheet>}
     {tabLock /* v0.9.2 R-001: last, over every sheet */}
   </main></CalmContext.Provider>;
+}
+
+/** Settings (v0.10, JUN-21): takes focus, keeps Tab inside, returns focus to ⚙ on close. */
+function SettingsSheet({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  const sheet = useRef<HTMLDivElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  useDialogFocus(true, sheet, title);
+  return <div className="v4-sheet-backdrop" onClick={onClose}>
+    <div className="v4-sheet" role="dialog" aria-modal="true" aria-label="Settings" ref={sheet} onClick={e => e.stopPropagation()}>
+      <h2 ref={title} tabIndex={-1} className="v10-dialog-title">Settings</h2>
+      {children}
+    </div>
+  </div>;
+}
+
+/** The promotion ceremony (v0.10, JUN-21: focus moves to "Back to work" and returns on close). */
+function Ceremony({ rank, onClose }: { rank: number; onClose: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const done = useRef<HTMLButtonElement>(null);
+  useDialogFocus(true, box, done);
+  return <div className="v4-ceremony" role="dialog" aria-modal="true" aria-label="Promotion" ref={box}>
+    <div className="v4-confetti" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <i key={i} style={{ ['--i' as string]: i }} />)}</div>
+    <RankBadge rank={rank} />
+    <div className="v5-applause"><StaffCameo roles={['executive assistant']} staffKey="promo-a" className="compact" /><StaffCameo roles={['pr executive']} staffKey="promo-b" className="compact" /></div>
+    <small>Promotion</small>
+    <h2>{rankTitle(rank)}</h2>
+    <p>{CONTENT.company.ranks.find(r => r.rank === rank)?.promotionSpeech}</p>
+    {rank === UNLOCKS.soulTuning && <p className="v4-unlock">Unlocked: Fine-Tuning on the Strategy Board!</p>}
+    {rank === UNLOCKS.blacksmith && <p className="v4-unlock">Unlocked: the full Blacksmith — merge, reforge and salvage your gear!</p>}
+    {(rank === 3 || rank === 6) && <p className="v4-unlock">Unlocked: +1 desk in every boss room!</p>}
+    {rank === 5 && <p className="v4-unlock">Unlocked: rarer tavern hires!</p>}
+    {rank === 4 && <p className="v4-unlock">Unlocked: managers bank up to 12 hours of passive income!</p>}
+    <button type="button" className="v4-primary v4-big" ref={done} onClick={onClose}>Back to work</button>
+  </div>;
 }

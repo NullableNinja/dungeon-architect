@@ -1,0 +1,349 @@
+// @vitest-environment jsdom
+// v0.10 navigation (docs/42_NAVIGATION.md): the Defend button's states and targets, Back and Escape, focus, and every
+// v0.9 destination reachable from the new information architecture.
+import { act as reactAct } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+// @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
+import { readFileSync } from 'node:fs';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { CompanyState } from '../src/v04/engine/company';
+import { awaySummary } from '../src/v04/engine/away';
+import { stationedIn } from '../src/v04/engine/dungeon';
+import { newPlayerCompany } from '../src/v04/engine/newPlayer';
+import { startRaid } from '../src/v04/engine/raid';
+import { decodeSave, V04_SAVE_KEY } from '../src/v04/engine/save';
+import { breakRoom } from '../src/v04/engine/staffing';
+import { FEATURE_UNLOCKS, setShowAllFeatures } from '../src/v04/engine/unlocks';
+import { canDefend, defendState, frontierOf, previewRaid, runDefend, runFix } from '../src/v04/ui/defend';
+import { backStack } from '../src/v04/ui/nav';
+import {
+  BAR, barOf, EVERYTHING, hqGroups, LEGACY_TAB, PARENT, quickActions, ROOM, ROOMS, targetOfTab, targetOfWhere, trail,
+  type CompanySection, type GearSection, type NavTarget, type Room, type ShellSheet,
+} from '../src/v04/ui/rooms';
+
+const fixture = (name: string) => readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8');
+const load = (name: string) => decodeSave(fixture(name));
+const TODAY = '2026-12-24';
+const empty = () => ({ mini: [], mid: [], final: [] });
+/** Nobody posted in dungeon n (bosses and rooms). */
+const unstaff = (c: CompanyState, n: number): CompanyState => ({ ...c, dungeons: c.dungeons.map(d => (d.n === n ? { ...d, bosses: empty(), rooms: {} } : d)) });
+
+describe('Defend: states and targets', () => {
+  it('a fresh company defends its frontier: the next party and its threat read on the button', () => {
+    const c = newPlayerCompany('nav-fresh');
+    const p = previewRaid(c, frontierOf(c).n)!;
+    expect(p.party).toBe(startRaid(c, 1).raid!.info.name);
+    const s = defendState(c, { party: p.party, threat: p.threat });
+    expect(s).toMatchObject({ mode: 'start', label: 'Defend', target: 1 });
+    expect(s.status).toContain(p.party);
+    const next = runDefend(c, s, 0);
+    expect(next.raid?.dungeon).toBe(1);
+    expect(next.raid?.turn).toBe(0); // turn 0: the Incident Report opens first
+  });
+
+  it('a raid in progress: Resume, with the turn; the tap changes nothing in the company', () => {
+    const c = startRaid(newPlayerCompany('nav-resume'), 1);
+    const raid = { ...c, raid: { ...c.raid!, turn: 9 } };
+    const s = defendState(raid);
+    expect(s).toMatchObject({ mode: 'resume', label: 'Resume', status: 'Raid in progress · turn 9', target: 1 });
+    expect(runDefend(raid, s, 0)).toBe(raid);
+  });
+
+  it('the away haul pending: "Collect first", and one tap collects and opens the raid', () => {
+    const c = load('0.5h');
+    const now = Date.now();
+    expect(awaySummary(c, now).meaningful).toBe(true);
+    const s = defendState(c, { awayPending: true });
+    expect(s).toMatchObject({ mode: 'collect', status: 'Collect first' });
+    const next = runDefend(c, s, now);
+    expect(next.gold).toBeGreaterThan(c.gold);
+    expect(next.raid?.dungeon).toBe(frontierOf(c).n);
+  });
+
+  it('a statement on screen does not block: Defend files it and opens the frontier', () => {
+    const c = load('state-outcome');
+    expect(c.lastOutcome).toBeTruthy();
+    const s = defendState(c);
+    expect(s.mode).toBe('start');
+    const next = runDefend(c, s, Date.now());
+    expect(next.lastOutcome).toBeNull();
+    expect(next.raid?.dungeon).toBe(frontierOf(c).n);
+  });
+
+  it('disabled with a one-tap fix: relocate the previous team to a fresh frontier', () => {
+    const base = load('0.5h');
+    const d2 = base.dungeons.find(d => d.n === 2)!;
+    // Dungeon 1 holds the team; dungeon 2 (the frontier) is empty.
+    const c: CompanyState = { ...base, lastOutcome: null, dungeons: base.dungeons.map(d => (d.n === 1 ? { ...d, bosses: d2.bosses, rooms: {} } : { ...d, bosses: empty(), rooms: {} })) };
+    const s = defendState(c);
+    expect(s.mode).toBe('blocked');
+    expect(s.status).toMatch(/^Staff .+ first$/);
+    expect(s.fix).toMatchObject({ kind: 'relocate', from: 1, to: 2 });
+    expect(runDefend(c, s, 0)).toBe(c); // the disabled button itself does nothing
+    const fixed = runFix(c, s.fix!, Date.now());
+    expect(canDefend(fixed, 2)).toBe(true);
+    expect(defendState(fixed).mode).toBe('start');
+  });
+
+  it('disabled with idle monsters: the fix posts them at the frontier', () => {
+    let c = load('0.5h');
+    c = unstaff(unstaff({ ...c, lastOutcome: null }, 1), 2);
+    expect(breakRoom(c).length).toBeGreaterThan(0);
+    const s = defendState(c);
+    expect(s.fix).toMatchObject({ kind: 'fill', n: 2 });
+    const fixed = runFix(c, s.fix!, 0);
+    expect(stationedIn(fixed.dungeons.find(d => d.n === 2)!).length).toBeGreaterThan(0);
+    expect(defendState(fixed).mode).toBe('start');
+  });
+
+  it('disabled with nobody to post: the fix is the Hire room', () => {
+    const c0 = newPlayerCompany('nav-empty');
+    const c = { ...unstaff(c0, 1), monsters: [] };
+    const s = defendState(c);
+    expect(s).toMatchObject({ mode: 'blocked', fix: { kind: 'hire' } });
+    expect(runFix(c, s.fix!, 0)).toBe(c);
+  });
+
+  it('every dungeon cleared: Defend replays the deepest one', () => {
+    const c0 = newPlayerCompany('nav-replay');
+    const c = { ...c0, dungeons: c0.dungeons.map(d => ({ ...d, cleared: true })) };
+    const s = defendState(c, { party: 'Somebody', threat: 'even' });
+    expect(s.status).toBe('Even · Replay · Somebody');
+    expect(s.target).toBe(c.dungeons.at(-1)!.n);
+  });
+});
+
+describe('the information architecture', () => {
+  it('four bar rooms around Defend; Gear and Company sit under Company HQ', () => {
+    expect(BAR.map(b => b.id)).toEqual(['dungeons', 'crew', 'hire', 'hq']);
+    expect(barOf('gear')).toBe('hq');
+    expect(barOf('company')).toBe('hq');
+    for (const r of ROOMS) expect(trail(r)[0]).toBe('dungeons');
+    expect(trail('gear')).toEqual(['dungeons', 'hq', 'gear']);
+    expect(PARENT.dungeons).toBeNull();
+    for (const r of ROOMS) expect(ROOM[r].line.length).toBeLessThanOrEqual(32); // one short line each
+  });
+
+  it('every v0.9 tab and every rollout "Show me" has a home', () => {
+    for (const tab of ['home', 'crew', 'gear', 'hire', 'company'] as const) expect(ROOMS).toContain(targetOfTab(tab).room);
+    expect(LEGACY_TAB.home).toBe('dungeons');
+    for (const f of FEATURE_UNLOCKS) expect(ROOMS).toContain(targetOfWhere(f.where).room);
+    expect(targetOfWhere('gear:forge')).toEqual({ room: 'gear', gear: 'forge' });
+    expect(targetOfWhere('gear:treasury')).toEqual({ room: 'gear', gear: 'treasury' });
+  });
+
+  it('the Everything index maps every old screen, drawer and section, A to Z', () => {
+    const names = EVERYTHING.map(e => e.name);
+    expect([...names].sort((a, b) => a.localeCompare(b))).toEqual(names);
+    const targets: NavTarget[] = EVERYTHING.map(e => e.target);
+    for (const room of ROOMS.filter(r => r !== 'hq')) expect(targets.some(t => t.room === room), room).toBe(true);
+    for (const id of ['strategy_board', 'directors', 'case_files', 'buyout'] as CompanySection[]) expect(targets.some(t => t.company === id), id).toBe(true);
+    for (const id of ['inventory', 'forge', 'treasury'] as GearSection[]) expect(targets.some(t => t.gear === id), id).toBe(true);
+    for (const id of ['settings', 'briefing', 'handbook'] as ShellSheet[]) expect(targets.some(t => t.sheet === id), id).toBe(true);
+    // v0.9 drawers that live inside a room are named, so a player can find them.
+    for (const name of ['Staffing plan', 'Dungeon portfolio', 'Supervisors', 'Remodel', 'Temp Agency', 'Personnel files', 'Backups', 'Orientation replay', 'Exit Interview', 'Item Audits', 'Careers', 'Mergers'])
+      expect(names.some(n => n.startsWith(name)), name).toBe(true);
+  });
+
+  it('Company HQ lists every department; closed ones say when they open; red badges mean free', () => {
+    const c = newPlayerCompany('nav-hq');
+    const rows = hqGroups(c, 0, TODAY).flatMap(g => g.rows);
+    for (const id of ['dungeons', 'crew', 'hire', 'gear', 'forge', 'treasury', 'company', 'briefing', 'strategy_board', 'directors', 'case_files', 'buyout', 'handbook', 'everything', 'settings'])
+      expect(rows.some(r => r.id === id), id).toBe(true);
+    expect(rows.find(r => r.id === 'forge')!.locked).toBe('Opens after Dungeon 1');
+    expect(rows.find(r => r.id === 'case_files')!.locked).toBe('Opens after your first buyout');
+    expect(rows.find(r => r.id === 'briefing')!.locked).toBe('Opens after 10 raids');
+    expect(rows.find(r => r.id === 'hire')!.free).toBe('Free hire'); // the first hire is free
+    const all = hqGroups(setShowAllFeatures(c, true), 0, TODAY).flatMap(g => g.rows);
+    expect(all.filter(r => r.locked)).toEqual([]);
+  });
+
+  it('quick actions: collect, post idle staff, a free hire, the Briefing', () => {
+    expect(quickActions(newPlayerCompany('nav-q'), 0, TODAY).map(q => q.id)).toEqual(['hire']);
+    const c = load('0.5h');
+    expect(quickActions(c, Date.now(), TODAY).map(q => q.id)).toContain('collect');
+    const idle = unstaff({ ...c, lastOutcome: null }, 2);
+    expect(quickActions(idle, Date.now(), TODAY).map(q => q.id)).toContain('staff');
+  });
+});
+
+// ---------- the app ----------
+describe('V04App navigation', () => {
+  let host: HTMLDivElement, root: Root;
+  beforeEach(() => { localStorage.clear(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+  afterEach(() => { reactAct(() => root.unmount()); host.remove(); localStorage.clear(); document.body.innerHTML = ''; });
+  const settle = async (ms = 0) => { for (let i = 0; i < 4; i++) await reactAct(async () => { await new Promise(r => setTimeout(r, ms)); }); };
+  const nav = () => document.querySelector<HTMLElement>('nav[aria-label="Main"]')!;
+  const bar = (id: string) => nav().querySelector<HTMLButtonElement>(`[data-bar="${id}"]`)!;
+  const title = () => document.querySelector('.v10-room h1')?.textContent;
+  const click = async (el: Element | null | undefined) => { expect(el).toBeTruthy(); reactAct(() => { (el as HTMLElement).click(); }); await settle(); };
+  const escape = async () => { reactAct(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }); await settle(); };
+  const dialog = (name: string) => document.querySelector(`[role="dialog"][aria-label="${name}"]`);
+  /** Close the away sheet and any first-time explainers, as a player would. */
+  const calm = async () => {
+    for (let i = 0; i < 8; i++) {
+      const b = [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find(x => /^(Got it|Close|No thanks)$/.test(x.textContent?.trim() ?? '') || x.getAttribute('aria-label') === 'Close');
+      if (!b) break;
+      await click(b);
+    }
+  };
+  const mount = async (save?: string) => {
+    if (save) localStorage.setItem(V04_SAVE_KEY, save);
+    const { V04App } = await import('../src/v04/ui/V04App');
+    reactAct(() => root.render(<V04App />));
+    await settle(10);
+    await calm();
+  };
+
+  it('the bar: a Main landmark, four rooms, Defend in the middle; the room header names the room', async () => {
+    await mount();
+    const items = [...nav().querySelectorAll('button')].map(b => b.textContent);
+    expect(items[2]).toMatch(/^Defend/);
+    expect(items.filter(t => !/^Defend/.test(t ?? ''))).toEqual(['Dungeons', 'Crew', 'Hire', 'HQ']);
+    expect(bar('dungeons').getAttribute('aria-current')).toBe('page');
+    expect(title()).toBe('Dungeons');
+    expect(document.querySelectorAll('h1')).toHaveLength(1);
+    await click(bar('crew'));
+    expect(title()).toBe('Crew');
+    expect(bar('crew').getAttribute('aria-current')).toBe('page');
+    expect(bar('dungeons').getAttribute('aria-current')).toBeNull();
+    expect(nav().querySelector('.v10-defend')).toBeTruthy(); // Defend on every screen
+  }, 30_000);
+
+  it('Escape and Back close the top sheet first, then go up one level', async () => {
+    await mount();
+    await click(bar('hq'));
+    await click(document.querySelector('[data-hq="gear"]'));
+    await calm();
+    expect(title()).toBe('Gear');
+    expect(bar('hq').getAttribute('aria-current')).toBe('true');
+    // A sheet over Gear: Escape closes it and the room stays.
+    await click(document.querySelector('.v10-room-help'));
+    expect(dialog('Employee Handbook')).toBeTruthy();
+    await escape();
+    expect(dialog('Employee Handbook')).toBeNull();
+    expect(title()).toBe('Gear');
+    // Then one level at a time: the phone's Back (the same stack) and Escape.
+    reactAct(() => { backStack.pop(); });
+    await settle();
+    expect(title()).toBe('Company HQ');
+    await escape();
+    expect(title()).toBe('Dungeons');
+    await escape(); // the root: nothing left to close, nothing changes
+    expect(title()).toBe('Dungeons');
+    // The room header's back link goes up one level too.
+    await click(bar('hire'));
+    await click(document.querySelector('.v10-room-back'));
+    expect(title()).toBe('Dungeons');
+  }, 30_000);
+
+  it('drawers take focus, keep Tab inside, give it back on close, and never stack two deep', async () => {
+    await mount();
+    await click(bar('hq'));
+    const opener = document.querySelector<HTMLButtonElement>('[data-hq="everything"]')!;
+    opener.focus();
+    await click(opener);
+    const sheet = dialog('Everything, A to Z')!;
+    expect(sheet).toBeTruthy();
+    expect(sheet.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement?.tagName).toBe('H2');
+    // Tab from the last control wraps to the first, inside the sheet.
+    const buttons = [...sheet.querySelectorAll<HTMLButtonElement>('button')];
+    buttons.at(-1)!.focus();
+    reactAct(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true })); });
+    expect(document.activeElement).toBe(buttons[0]);
+    await escape();
+    expect(dialog('Everything, A to Z')).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  }, 30_000);
+
+  it('a drawer opened from a drawer replaces it on screen (never two deep), with a way back to the first', async () => {
+    await mount(fixture('state-buyout'));
+    await click(bar('hq'));
+    await click(document.querySelector('[data-hq="buyout"]'));
+    await settle(20);
+    const buyout = dialog('Investor Buyout')!;
+    await click(buyout.querySelector('.v6h-help'));
+    expect(document.querySelectorAll('.v6-drawer-scrim')).toHaveLength(2);
+    expect(document.querySelectorAll('.v6-drawer-scrim:not(.v10-under)')).toHaveLength(1);
+    expect(buyout.closest('.v6-drawer-scrim')!.classList.contains('v10-under')).toBe(true);
+    expect(buyout.closest('.v6-drawer-scrim')!.hasAttribute('inert')).toBe(true);
+    const back = document.querySelector<HTMLButtonElement>('.v10-drawer-back')!;
+    expect(back.getAttribute('aria-label')).toBe('Back to Investor Buyout');
+    await click(back);
+    expect(document.querySelectorAll('.v6-drawer-scrim')).toHaveLength(1);
+    expect(buyout.closest('.v6-drawer-scrim')!.classList.contains('v10-under')).toBe(false);
+  }, 30_000);
+
+  it('Defend opens the Incident Report from any room; leaving the raid shows Resume', async () => {
+    await mount();
+    await click(bar('crew'));
+    const defend = nav().querySelector<HTMLButtonElement>('.v10-defend')!;
+    expect(defend.getAttribute('aria-disabled')).toBeNull();
+    expect(document.getElementById(defend.getAttribute('aria-describedby')!)?.textContent).toBeTruthy();
+    await click(defend);
+    expect(document.querySelector('.v5-intro[role="dialog"]')).toBeTruthy();
+    expect(document.querySelector('nav[aria-label="Main"]')).toBeNull(); // raid mode: the board has the screen
+    await click([...document.querySelectorAll('button')].find(b => /Dungeons/.test(b.textContent ?? '')));
+    expect(title()).toBe('Dungeons');
+    const resume = nav().querySelector<HTMLButtonElement>('.v10-defend')!;
+    expect(resume.textContent).toMatch(/^Resume.*Raid in progress · turn 0/);
+    await click(resume);
+    expect(document.querySelector('.v5-raid')).toBeTruthy();
+  }, 30_000);
+
+  it('a blocked Defend is aria-disabled, says why, and the fix chip fixes it in one tap', async () => {
+    const raw = JSON.parse(fixture('0.5h'));
+    const d2 = raw.company.dungeons.find((d: { n: number }) => d.n === 2);
+    raw.company.lastOutcome = null;
+    raw.company.dungeons = raw.company.dungeons.map((d: { n: number }) => (d.n === 1 ? { ...d, bosses: d2.bosses, rooms: {} } : { ...d, bosses: empty(), rooms: {} }));
+    await mount(JSON.stringify(raw));
+    const defend = () => nav().querySelector<HTMLButtonElement>('.v10-defend')!;
+    expect(defend().getAttribute('aria-disabled')).toBe('true');
+    expect(defend().textContent).toMatch(/Staff .+ first/);
+    await click(defend()); // nothing happens
+    expect(document.querySelector('.v5-intro')).toBeNull();
+    await click(document.querySelector('[data-fix="relocate"]'));
+    expect(defend().getAttribute('aria-disabled')).toBeNull();
+  }, 30_000);
+
+  it('every v0.9 destination is reachable: each room, each Gear section, each Company drawer, each HQ sheet', async () => {
+    await mount(fixture('state-buyout')); // after a buyout every department is open
+    const reach = async (hq: string, check: () => boolean, label: string) => {
+      await click(bar('hq'));
+      await calm();
+      await click(document.querySelector(`[data-hq="${hq}"]`));
+      await settle(20);
+      expect(check(), label).toBe(true);
+      await calm();
+    };
+    const room = (r: Room) => () => title() === ROOM[r].name;
+    await reach('dungeons', room('dungeons'), 'Dungeons');
+    await reach('crew', () => room('crew')() && !!document.querySelector('.v4-crew'), 'Crew');
+    await reach('hire', () => room('hire')() && !!document.querySelector('.v4-tavern'), 'Hire');
+    await reach('gear', () => room('gear')() && !!document.querySelector('.g6-screen'), 'Gear');
+    await reach('forge', () => document.querySelector('[role="tab"][aria-selected="true"]')?.textContent === 'Forge', 'Forge');
+    await reach('treasury', () => !!document.querySelector('section[aria-label="Treasury"], [role="region"][aria-label="Treasury"]'), 'Treasury');
+    await reach('company', () => room('company')() && !!document.querySelector('.v4-company'), 'Company');
+    await reach('strategy_board', () => !!dialog('Strategy Board') && room('company')(), 'Strategy Board');
+    await reach('directors', () => !!dialog('Board of Directors'), 'Directors');
+    await reach('case_files', () => !!dialog('Case Files'), 'Case Files');
+    await reach('buyout', () => !!dialog('Investor Buyout'), 'Buyout');
+    await reach('briefing', () => !!dialog('Daily Shift Briefing'), 'Briefing');
+    await reach('handbook', () => !!dialog('Employee Handbook'), 'Handbook');
+    await reach('everything', () => !!dialog('Everything, A to Z'), 'Everything');
+    await reach('settings', () => !!dialog('Settings'), 'Settings');
+  }, 60_000);
+
+  it('a drawer opened from HQ returns to HQ when it closes', async () => {
+    await mount(fixture('state-buyout'));
+    await click(bar('hq'));
+    await click(document.querySelector('[data-hq="strategy_board"]'));
+    await settle(20);
+    expect(dialog('Strategy Board')).toBeTruthy();
+    expect(title()).toBe('Company');
+    await escape();
+    expect(dialog('Strategy Board')).toBeNull();
+    expect(title()).toBe('Company HQ');
+  }, 30_000);
+});

@@ -6,7 +6,8 @@ export function firstOffer(page, stage) {
     case 'pick': return page.locator('.v5-sheet').filter({ has: page.getByRole('heading', { name: /^card shrine/i }) }).getByRole('button').first();
     case 'memo': return page.locator('.v5-memo button:not([disabled])').first(); // an option can be greyed out (e.g. a heal when nobody is hurt)
     case 'build': return page.getByRole('dialog', { name: /^build site/i }).getByRole('radio').first();
-    case 'battle': return button(page, /^skip\s*›?$/i);
+    // The battle overlay's own Skip (the coach chip has a Skip of its own, for the tour).
+    case 'battle': return page.locator('.v4-battle-controls').getByRole('button', { name: /^skip\s*›?$/i });
     case 'roll': return button(page, /^roll the die$/i);
     default: throw new Error(`Unsupported raid stage: ${stage}`);
   }

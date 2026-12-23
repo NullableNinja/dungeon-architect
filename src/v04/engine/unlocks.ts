@@ -53,7 +53,7 @@ export interface FeatureUnlock {
 export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
   { id: 'hire', name: 'Hiring', rule: { kind: 'always' }, where: 'hire', line: 'Recruit monsters at the Tavern.' },
   { id: 'stations', name: 'Staffing', rule: { kind: 'always' }, where: 'home', line: 'Post monsters in rooms and boss rooms.' },
-  { id: 'raids', name: 'Raids', rule: { kind: 'always' }, where: 'home', line: 'Open for raids and herd the party.' },
+  { id: 'raids', name: 'Raids', rule: { kind: 'always' }, where: 'home', line: 'Tap Defend and herd the party.' },
   { id: 'auto_equip', name: 'Gear', rule: { kind: 'always' }, where: 'gear', line: 'Loot goes straight onto your crew.' },
   { id: 'supervisor', name: 'Supervisors', rule: { kind: 'always' }, where: 'home', line: 'A cleared dungeon keeps earning.' },
   { id: 'traps', name: 'Trap building', rule: { kind: 'cleared', dungeon: 1 }, where: 'home',

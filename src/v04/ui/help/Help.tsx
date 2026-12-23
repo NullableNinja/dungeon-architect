@@ -116,7 +116,7 @@ export function Term({ word, children }: { word: string; children?: ReactNode })
   return <span className="v6h-term">
     <button type="button" className="v6h-term-word" aria-expanded={open} aria-describedby={open ? tipId : undefined}
       onClick={() => setOpen(o => !o)} onContextMenu={e => { e.preventDefault(); setOpen(true); }} onBlur={() => setOpen(false)}
-      onKeyDown={e => { if (e.key === 'Escape') setOpen(false); }}>{children ?? word}</button>
+      onKeyDown={e => { if (e.key === 'Escape' && open) { e.preventDefault(); setOpen(false); } }}>{children ?? word}</button>{/* v0.10: an open tip keeps its Escape (the drawer stays) */}
     {open && <span role="tooltip" id={tipId} className="v6h-term-pop"><b>{term}</b> {line}</span>}
   </span>;
 }

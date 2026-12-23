@@ -105,7 +105,7 @@ export function StaffPicker({ company, act, n, post, onDone }: { company: Compan
       })}
     </div>
     {hidden > 0 && <button type="button" className="v4-secondary" onClick={() => setShowAll(true)}>Show {hidden} monster{hidden === 1 ? '' : 's'} on other posts</button>}
-    {!rows.some(r => r.free) && !showAll && <p className="v4-muted">Everyone is posted somewhere. Hire more at the Tavern (Hire tab), or show monsters on other posts to move them.</p>}
+    {!rows.some(r => r.free) && !showAll && <p className="v4-muted">Everyone is posted somewhere. Hire more at the Tavern (Hire), or show monsters on other posts to move them.</p>}
     <button type="button" className="v4-primary" disabled={fighting} onClick={() => { act(c => station(c, n, post, picked), 'tap'); onDone(); }}>Save assignments</button>
   </div>;
 }

@@ -88,8 +88,8 @@ function Lane({ branch, company, act, cost }: { branch: Branch; company: Company
 }
 
 /** Company-tab entry: node count and the board in a wide drawer. */
-export function StrategyBoardButton({ company, act }: { company: CompanyState; act: Act }) {
-  const [open, setOpen] = useState(false);
+export function StrategyBoardButton({ company, act, defaultOpen = false, onClosed }: { company: CompanyState; act: Act; /** v0.10 navigation: opened by a link (HQ). */ defaultOpen?: boolean; onClosed?: () => void }) {
+  const [open, setOpen] = useState(defaultOpen);
   const cost = nextTalentCost(company);
   const lanes = isUnlocked(company, 'strategy_board');
   const affordable = lanes && company.souls >= cost && talentsOwned(company) < BRANCHES.length * NODES_PER_BRANCH;
@@ -99,7 +99,7 @@ export function StrategyBoardButton({ company, act }: { company: CompanyState; a
       <small>{lanes ? `${talentsOwned(company)}/${BRANCHES.length * NODES_PER_BRANCH} nodes approved · next ${abbreviate(cost)} souls · Fine-Tuning` : `Fine-Tuning open · the lanes open after Dungeon 3`}</small>
       {affordable ? <span className="v7-badge">Ready</span> : <span className="v7-badge quiet">Board</span>}
     </button>
-    <Drawer open={open} onClose={() => setOpen(false)} title="Strategy Board" wide>
+    <Drawer open={open} onClose={() => { setOpen(false); onClosed?.(); }} title="Strategy Board" wide>
       <StrategyBoard company={company} act={act} />
     </Drawer>
   </>;

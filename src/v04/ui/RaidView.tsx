@@ -14,6 +14,7 @@ import { abandonRaid, leavePreview, chooseBuild, chooseMemo, choosePath, heroesA
 import { SKILL_MAX_LEVEL } from '../engine/skills';
 import type { BossGate, SkillId } from '../engine/types';
 import { BattleView } from './BattleView';
+import { useDialogFocus } from './focus'; // v0.10 navigation
 import { Drawer, Sheet, Stamp, useAnyDrawerOpen } from './paper';
 import { Coach } from './help/Coach';
 import { HeatMeter, ParcelCounter } from './Divisions';
@@ -214,7 +215,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   const raidTitle = `${raidKind} · Dungeon ${r.dungeon}`;
 
   return <div className="v5-raid">
-    <div className="v6-raid-top"><button type="button" className="v4-secondary v6-hq" onClick={onHQ}>‹ HQ</button><span className="v6-label v91-raid-title" aria-label={raidTitle} title={raidTitle}>{raidKind} · D{r.dungeon}</span><span className="v6-raid-wallet">{/* v0.9 WP-02 */}<RedTapeCount r={r} /><UiIcon name="gold" />{abbreviate(company.gold)} <UiIcon name="soul" />{abbreviate(company.souls)}</span></div>
+    <div className="v6-raid-top"><button type="button" className="v4-secondary v6-hq" onClick={onHQ} title="The raid waits: the red button says Resume">‹ Dungeons</button>{/* v0.10 navigation */}<span className="v6-label v91-raid-title" aria-label={raidTitle} title={raidTitle}>{raidKind} · D{r.dungeon}</span><span className="v6-raid-wallet">{/* v0.9 WP-02 */}<RedTapeCount r={r} /><UiIcon name="gold" />{abbreviate(company.gold)} <UiIcon name="soul" />{abbreviate(company.souls)}</span></div>
     <PartyPanel r={r} />
     <ParcelCounter raid={r} />
     <HeatMeter raid={r} />
@@ -333,7 +334,10 @@ function AlarmMeter({ r, gates }: { r: RaidState; gates: [number, number, number
 
 function PartyIntro({ r, onGo, auto = false, odds = null }: { r: RaidState; onGo: () => void; auto?: boolean; odds?: ReactNode /* v0.8 WP-08 */ }) {
   const threat = r.info.champion ? 'Extreme' : r.heroes.length >= 4 ? 'High' : r.heroes.length >= 2 ? 'Moderate' : 'Unusual';
-  return <div className="v5-overlay v5-intro" role="dialog" aria-label="Incident report: a raiding party arrives">
+  // v0.10 navigation (JUN-21): Defend lands here, so the report takes focus (not the page body) and keeps Tab inside.
+  const box = useRef<HTMLDivElement>(null);
+  useDialogFocus(true, box);
+  return <div className="v5-overlay v5-intro" role="dialog" aria-modal="true" aria-label="Incident report: a raiding party arrives" ref={box} tabIndex={-1}>
     <Sheet kind="report" title="Incident Report" stamp={<Stamp text={r.info.champion ? 'Priority' : 'Filed'} tone={r.info.champion ? 'void' : 'pending'} />}
       meta={[['Case', `DA-${r.dungeon}-${r.raidNo}`], ['Filed by', 'Front Desk'], ['Party', r.info.name], ['Threat', threat]]}>
       <p><b>Purpose of visit:</b> {r.info.goal}</p>

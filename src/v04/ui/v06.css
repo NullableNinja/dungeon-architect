@@ -192,7 +192,7 @@ h1, h2, h3, .v6-title { font-family: var(--display); font-weight: 400; text-tran
 /* ---------- home: the dungeon is the home screen (design §12) ---------- */
 .v6-home { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
 .v6-home-head { display: flex; align-items: end; justify-content: space-between; gap: 8px; }
-.v6-home-head h1 { margin: 2px 0 0; font-size: 1.9rem; }
+.v6-home-head :is(h1, h2) { margin: 2px 0 0; font-size: 1.9rem; }
 .v6-home-nav { display: flex; gap: 6px; }
 .v6-home-nav .v4-secondary { min-width: 44px; padding: 8px 10px; }
 .v6-home-plan { position: relative; min-height: 340px; display: grid; }

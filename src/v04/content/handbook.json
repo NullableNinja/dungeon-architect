@@ -3,7 +3,7 @@
     {
       "id": "raids",
       "title": "Raids & Floor Plans",
-      "body": "Open for raids to admit one party. Roll to move it across your dungeon; the landing tile takes effect. Defeat every hero to win. If they beat the final boss, they win. The first four dungeons need 5, 6, 8 and 10 raid wins to clear; later dungeons need 10. Clear a dungeon to open the next. Repeat customers are a mixed blessing.",
+      "body": "Tap Defend (the red button) to admit one party. Roll to move it across your dungeon; the landing tile takes effect. Defeat every hero to win. If they beat the final boss, they win. The first four dungeons need 5, 6, 8 and 10 raid wins to clear; later dungeons need 10. Clear a dungeon to open the next. Repeat customers are a mixed blessing.",
       "example": "A party lands in a staffed room. Your crew fights them automatically, then the surviving heroes continue."
     },
     {
@@ -94,7 +94,7 @@
   "coach": [
     {
       "id": "intro",
-      "line": "A party has arrived. Read their incident report, then open for raids. We don't validate parking."
+      "line": "A party has arrived. Read their incident report, then tap Defend. We don't validate parking."
     },
     {
       "id": "stations",
@@ -135,7 +135,7 @@
     {
       "id": "forge",
       "title": "Forge Unlocked",
-      "body": "Bones upgrade the gear your crew wears. Front line first: they take the hits. Find it on the Gear tab under Forge. Merging, reforging and salvage join at rank 3."
+      "body": "Bones upgrade the gear your crew wears. Front line first: they take the hits. Find it in HQ › Gear, under Forge. Merging, reforging and salvage join at rank 3."
     },
     {
       "id": "blacksmith",

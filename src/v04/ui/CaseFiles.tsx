@@ -118,8 +118,8 @@ function SpecialGrid({ company, artUrl }: { company: CompanyState; artUrl: ArtUr
 }
 
 /** Company-tab entry: progress, a badge when a page reward is waiting, and the binder in a drawer. */
-export function CaseFilesButton({ company, act }: { company: CompanyState; act: Act }) {
-  const [open, setOpen] = useState(false);
+export function CaseFilesButton({ company, act, defaultOpen = false, onClosed }: { company: CompanyState; act: Act; /** v0.10 navigation: opened by a link (HQ). */ defaultOpen?: boolean; onClosed?: () => void }) {
+  const [open, setOpen] = useState(defaultOpen);
   const ready = claimablePages(company).length;
   return <>
     <button type="button" className="v7-entry" aria-haspopup="dialog" onClick={() => setOpen(true)}>
@@ -127,7 +127,7 @@ export function CaseFilesButton({ company, act }: { company: CompanyState; act: 
       <small>{filedTotal(company)}/{cardTotal()} adventurers on file · {duplicates(company)} duplicates</small>
       {ready > 0 ? <span className="v7-badge">{ready} reward{ready > 1 ? 's' : ''}</span> : <span className="v7-badge quiet">Binder</span>}
     </button>
-    <Drawer open={open} onClose={() => setOpen(false)} title="Case Files" wide>
+    <Drawer open={open} onClose={() => { setOpen(false); onClosed?.(); }} title="Case Files" wide>
       <CaseFilesBinder company={company} act={act} />
     </Drawer>
   </>;

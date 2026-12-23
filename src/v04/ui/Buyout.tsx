@@ -31,13 +31,13 @@ function Certificate({ shares }: { shares: number }) {
 const pct = (m: number) => `+${Math.round((m - 1) * 100)}%`;
 
 /** v0.7 Investor Buyout (design §5): the Company tab entry and the term-sheet ceremony. */
-export function BuyoutButton({ company, act, onNotice = () => {} }: { company: CompanyState; act: Act; onNotice?: (m: string) => void }) {
-  const [open, setOpen] = useState(false);
+export function BuyoutButton({ company, act, onNotice = () => {}, defaultOpen = false, onClosed }: { company: CompanyState; act: Act; onNotice?: (m: string) => void; /** v0.10 navigation: opened by a link (HQ). */ defaultOpen?: boolean; onClosed?: () => void }) {
+  const [open, setOpen] = useState(defaultOpen);
   const [confirm, setConfirm] = useState(false);
   const block = buyoutBlock(company);
   const shares = company.shares ?? 0, offer = buyoutShares(company);
   const after = shareMult({ shares: shares + offer });
-  const close = () => { setOpen(false); setConfirm(false); };
+  const close = () => { setOpen(false); setConfirm(false); onClosed?.(); };
   const lead = (company.buyouts ?? 0) % INVESTOR_IDS.length, investor = investorText(INVESTOR_IDS[lead]!);
   const key = `${company.buyouts ?? 0}:${offer}`;
   return <>
