@@ -1,6 +1,27 @@
 # 36 — Recruiting economy: Mergers, hire prices and more ways to get monsters
 
-Status: **simulation study + proposal. No gameplay change is made.** Change `20261223-claude-recruiting-econ-001`, built on `v08-int` (`362e9b1`). The package in §6 is a material gameplay change and needs **Tommy's approval** (§8).
+Status: **simulation study + proposal; D1 and D2 approved and shipped in v0.8 (see the note below).** Change `20261223-claude-recruiting-econ-001`, built on `v08-int` (`362e9b1`). The package in §6 is a material gameplay change and needs **Tommy's approval** (§8).
+
+> **Approved and shipped in v0.8** (change `20261223-claude-v08-recruiting-001`). Tommy, 2026-12-23: "Approve the fee cut and Exit Interview." D1 and D2 below are in the game; D3 (temp-to-perm) and D4 (targets) are not approved and nothing of them was built.
+>
+> - **D1:** `PROMOTE.feeBase` 250 → 150 (`data07.ts`); tier ×3 and rank ×1.42 unchanged. Every fee shown (Promote panel, Auto-merge preview, handbook, advice and goal cards) reads `promoteFee`, so all copy follows.
+> - **D2, Exit Interview** (`EXIT_INTERVIEW = { chance: 0.25, cap: 3 }`, `data07.ts`):
+>   - `finishRaid` rolls once on a **win** at a dungeon not cleared before that raid (the clearing win counts; division frontier dungeons of the active division count too). The roll is `createRng(raid.seed, 'v08-exit-interview')`, so the same raid always gives the same answer. Replays, losses and Leaves never roll; at 3 held no fourth is awarded.
+>   - Save field `exitVouchers?: number`: absent on old saves (reads as 0), repaired in `save.ts` to a whole number 0–3.
+>   - `hire(c, i, { voucher: true })` spends one voucher instead of gold: same recruit, same level, counts toward head count, stationed by `stationBest`. It is refused when the hire is already free (fewer than 5 on staff), so a voucher is never wasted.
+>   - UI: the raid statement adds an "Exit Interview voucher n/3" ledger row and the line "Exit Interview: one of the heroes wants a job. Voucher for a free hire (n/3)." The raid statement is not a `withReward` action, so there is no reward reveal. The Hire tab shows "Exit Interview vouchers: n/3" and, while any are held, a "Hire free (voucher)" button under each candidate's paid button (44 px tall).
+>   - Rollout: earnable from the first raid and hiring is always unlocked. This differs from §6 item 4 and §8 D2 ("from dungeon 2"): the integration brief chose "from the start". Tommy can still move it to dungeon 2.
+>   - Copy: "voucher" rather than §6's "referral"/"Next hire is free" (ChatGPT/doc 33 copy pass still to come).
+> - **Simulator:** the default policy player spends a voucher whenever it wants a desk filled, or when it holds 3, on the highest-tier, then dearest, candidate (`voucherCandidate`). `tools/sim/recruiting.ts` now reads the engine's vouchers; the doc 36 variants below run on `PRE_V08` (fee 250, no vouchers) and reproduce their pre-v0.8 numbers seed for seed; `v08/*` variants are the shipped rules.
+> - **Measured on v08-int cbc1e8a, before → after** (12 seeds `pace-a`–`pace-l`, 20 h, medians; paired Δ as better/worse seeds):
+>
+> | Player | First Rare | First Epic | Dungeon 1 | Dungeon 5 (buyout) | Dungeon 8 | Free recruits |
+> |---|---|---|---|---|---|---|
+> | default (shipped policy) | 17.1 → 15.9 h (−1.0, 12/0) | 1 of 12 seeds (19.6 h) → 6 of 12 (18.6–19.8 h) | 0.62 → 0.63 h | 7.81 → 7.89 h (−0.22 paired, 8/4) | 13.38 → 13.21 h (−0.27, 7/5) | 0 → 33 |
+> | balanced merger | 3.75 → 2.36 h | 11.39 → 8.19 h (−3.4, 9/3) | 0.67 → 0.61 h | 8.38 → 8.12 h | 12.82 → 12.85 h | 0 → 36 |
+> | merge-focused | 1.89 → 1.41 h | 6.53 → 4.26 h (−1.8, 9/3) | 0.60 → 0.60 h | 9.12 → 8.69 h | 14.01 → 12.70 h | 0 → 38 |
+>
+> The buyout stays near the doc 26 floor: the default player's median is 7.89 h, but its fastest seed reaches dungeon 5 at 6.94 h (was 7.36 h). Gold-starved time in the first 3 h: default 6.0 → 4.7%, balanced 7.4 → 14.0%, merge-focused 33 → 42% (the stress case was already over the 25% target; cheaper fees mean it merges more: 73 → 78 Mergers in 20 h). Desks filled 0–3 h stay at 92–99%. The repository's pacing tests are unchanged and green.
 
 Source: Tommy, 2026-12-23: "things like merging the monsters, well, we need to find a way of recruiting more monsters, and the cost is still a problem there because it still gets up there the more you recruit and now that we want to do merging on monsters to make them more powerful the money gets harder and harder to get (good thing I think, but still)." Read with [doc 26](26_ECONOMY_AUDIT.md) (hire curve, desks, Temp Agency, buyout).
 

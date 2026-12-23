@@ -1,7 +1,7 @@
 import { RARITY_MULT, UNLOCKS } from './data';
 import { CONTENT, gearDef } from './content';
 import { attributeCost, canPromote, rankCap, soulCost } from './economy';
-import { addXp, buySoulLevel, buyAttribute, equip, hire, hirePrice, levelItem, levelItemCost, promote, tavernRarities } from './actions';
+import { addXp, buySoulLevel, buyAttribute, equip, exitVouchers, hire, hirePrice, levelItem, levelItemCost, promote, tavernRarities } from './actions';
 import { newCompany, type CompanyState } from './company';
 import { capacity, claimIncome, dungeonOf, emptyDesks, hireManager, hireTemps, levelUpManager, postOf, postsOf, station, stationedIn, tempCount, totalLevels, upgradePrice, upgradeTile, type DungeonState, type Post } from './dungeon';
 import { incomePerHour, managerCost, managerLevelCost } from './data05';
@@ -13,7 +13,7 @@ import { chooseBuild, chooseMemo, choosePath, isSkillOffer, pickOffer, resolveRa
 import { monsterStats } from './stats';
 import { CORES, SLOTS, type SubId } from './types';
 import { monsterRarity, rarityIndex } from './recruit';
-import { CONTRACT, TIER_UNLOCK_RANK } from './data07';
+import { CONTRACT, EXIT_INTERVIEW, TIER_UNLOCK_RANK } from './data07';
 import { LEGENDARY_IDS, contractPool, hireContract, hireCostFor, lockedByRaid, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
 import { CAREER_UNLOCK_LEVEL, careerPaths, chooseCareer, type CareerEffectKind, type CareerPath } from './careers';
 
@@ -179,6 +179,12 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
     const wanted = crew === 'dedicated' ? c.monsters.length < c.dungeons.reduce((t, x) => t + deskTotal(c, x), 0)
       : crew === 'sticky' ? deskTotal(c, newest) > stationedIn(newest).length + c.monsters.filter(m => !postOf(c, m.uid)).length
       : c.monsters.length < deskTotal(c, d()) + managed;
+    // v0.8 recruiting D2: an Exit Interview voucher pays for the hire when a desk wants filling, or when the voucher
+    // stack is full (a fourth would be lost). The voucher goes on the highest-tier, then dearest, candidate.
+    if ((wanted || exitVouchers(c) >= EXIT_INTERVIEW.cap) && exitVouchers(c) > 0) {
+      const pick = voucherCandidate(c);
+      if (pick !== null) { const hired = attempt(() => hire(c, pick, { voucher: true })); if (hired) { c = hired; continue; } }
+    }
     // v0.7 roster: hire the highest-tier candidate whose tiered price (hireCostFor) fits the budget.
     if (wanted) {
       const pick = bestCandidate(c, policy?.hirePrice);
@@ -254,6 +260,17 @@ export function bestCandidate(c: CompanyState, price?: (c: CompanyState, index: 
     const cost = price ? price(c, i) : hireCostFor(c, type, rarity), tier = rarityIndex(rarity);
     if (c.gold < cost || cost >= c.gold * 0.6) return;
     if (!best || tier > best.tier || (tier === best.tier && cost < best.cost)) best = { i, tier, cost };
+  });
+  return (best as { i: number } | null)?.i ?? null;
+}
+/** v0.8 recruiting D2: the candidate the policy player spends a voucher on (highest tier, then dearest; never a free hire). */
+export function voucherCandidate(c: CompanyState): number | null {
+  let best: { i: number; tier: number; cost: number } | null = null;
+  const rarities = tavernRarities(c);
+  c.tavern.candidates.forEach((type, i) => {
+    const rarity = rarities[i]!, cost = hireCostFor(c, type, rarity), tier = rarityIndex(rarity);
+    if (cost === 0) return;
+    if (!best || tier > best.tier || (tier === best.tier && cost > best.cost)) best = { i, tier, cost };
   });
   return (best as { i: number } | null)?.i ?? null;
 }

@@ -1,13 +1,15 @@
 /**
  * Recruiting-economy study (docs/36_RECRUITING_ECONOMY.md). Prototype recruiting options as simulator policies only:
  * nothing here changes an engine default. Each option is a `SimPolicy` built around the engine's own hire/merge rules,
- * plus (for the merge-fee and pricing options) a temporary patch of a tuning object that `withPatch` restores.
+ * plus (for the merge-fee, Exit Interview and pricing options) a temporary patch of a tuning object that `withPatch`
+ * restores. Since v0.8 the engine ships D1 (fee base 150) and D2 (Exit Interview, 25%, hold 3); the `v08-before/*`
+ * variants patch both back to the pre-v0.8 rules (fee base 250, no vouchers) for before/after comparisons.
  */
 import { TUNING, monsterTier } from '../../src/v04/engine/data';
-import { PROMOTE, RARITY_HIRE_MULT } from '../../src/v04/engine/data07';
+import { EXIT_INTERVIEW, PROMOTE, RARITY_HIRE_MULT } from '../../src/v04/engine/data07';
 import { TEMPS } from '../../src/v04/engine/data05';
 import { hireCost } from '../../src/v04/engine/economy';
-import { tavernRarities } from '../../src/v04/engine/actions';
+import { exitVouchers, hire, tavernRarities } from '../../src/v04/engine/actions';
 import { autoStation, dungeonOf, tempCount } from '../../src/v04/engine/dungeon';
 import { bump } from '../../src/v04/engine/lifetime';
 import { rollIdentity } from '../../src/v04/engine/names';
@@ -16,7 +18,6 @@ import { hireCostFor, lockedByRaid, promoteDonors, promoteFee, promoteMonster, p
 import { tempLevel } from '../../src/v04/engine/shift';
 import { hireDiscountPct } from '../../src/v04/engine/careers';
 import { talentBonus } from '../../src/v04/engine/talents';
-import { createRng } from '../../src/engine/rng';
 import { hireAt, simulatePacing, type Book, type CrewPolicy, type GoldIn, type GoldOut, type PolicyContext, type SimPolicy } from '../../src/v04/engine/simulate';
 import { GOLD_IN, GOLD_OUT } from '../../src/v04/engine/simulate';
 import type { CompanyState } from '../../src/v04/engine/company';
@@ -35,13 +36,16 @@ export interface RecruitOptions {
   mergeFocus?: boolean | 'balanced';
   /** Walk-in referral: a free recruit of your focus type every `walkInEvery` seconds of play. */
   walkInEvery?: number;
-  /** Defection: chance per frontier win that a defeated hero signs on, as one free tavern hire (vouchers held at most `cap`). */
-  defect?: { chance: number; cap: number; frontierOnly: boolean };
+  /**
+   * Exit Interview (shipped in v0.8, docs/36 D2): patches the engine's `EXIT_INTERVIEW` chance per frontier win and the
+   * vouchers held. `{ chance: 0 }` turns it off (pre-v0.8). Study players spend vouchers at once on their free pick.
+   */
+  defect?: { chance: number; cap?: number };
   /** Job Fair: once per day, three recruits of one type for `priceShare` of their three summed hire prices. */
   jobFair?: { priceShare: number; perDay: number };
   /** Duplicate discount: a candidate whose type and rarity you already own costs `pct`% less. */
   dupDiscountPct?: number;
-  /** Merger fee: gold multiplier, and the share of the (multiplied) fee paid in bones at `bonesPerGold`. */
+  /** Merger fee: multiplier of the pre-v0.8 base (250; 0.6 = the shipped 150), and the share paid in bones at `bonesPerGold`. */
   mergeFee?: { goldMult: number; bonesShare?: number; bonesPerGold?: number; rankGrowth?: number };
   /** Referral: every Merger brings one free recruit of the merged type at its tier rarity. */
   referralPerMerger?: boolean;
@@ -74,13 +78,16 @@ export interface RunResult {
 const zero = <K extends string>(keys: readonly K[]) => Object.fromEntries(keys.map(k => [k, 0])) as Record<K, number>;
 
 /** Patch tuning objects for the duration of `fn` and restore them afterwards (the economy-audit pattern). */
+/** The Merger fee base before v0.8 D1 (docs/36): `mergeFee.goldMult` is relative to it, so 0.6 is the shipped 150. */
+export const PRE_V08_FEE_BASE = 250;
 export function withPatch<T>(opts: RecruitOptions, fn: () => T): T {
-  const saved = JSON.stringify({ PROMOTE });
+  const saved = JSON.stringify({ PROMOTE, EXIT_INTERVIEW });
   if (opts.mergeFee) {
-    PROMOTE.feeBase = Math.round(250 * opts.mergeFee.goldMult * (1 - (opts.mergeFee.bonesShare ?? 0)));
+    PROMOTE.feeBase = Math.round(PRE_V08_FEE_BASE * opts.mergeFee.goldMult * (1 - (opts.mergeFee.bonesShare ?? 0)));
     if (opts.mergeFee.rankGrowth) PROMOTE.feeRankGrowth = opts.mergeFee.rankGrowth;
   }
-  try { return fn(); } finally { Object.assign(PROMOTE, JSON.parse(saved).PROMOTE); }
+  if (opts.defect) { EXIT_INTERVIEW.chance = opts.defect.chance; if (opts.defect.cap !== undefined) EXIT_INTERVIEW.cap = opts.defect.cap; }
+  try { return fn(); } finally { const back = JSON.parse(saved); Object.assign(PROMOTE, back.PROMOTE); Object.assign(EXIT_INTERVIEW, back.EXIT_INTERVIEW); }
 }
 
 /** A recruit added outside the tavern (walk-ins, Job Fair, temp-to-perm), built the way `hire` builds one. */
@@ -114,7 +121,7 @@ export function runRecruiting(seed: string, hours: number, variant: string, opts
     const merges: MergeEvent[] = [];
     const inBy = zero(GOLD_IN), outBy = zero(GOLD_OUT);
     const checkpoints: Checkpoint[] = [];
-    let next = 0, mergeCount = 0, savings = 0, free = 0, vouchers = 0, vouchersUsed = 0, lastWalkIn = 0;
+    let next = 0, mergeCount = 0, savings = 0, free = 0, vouchersEarned = 0, lastWalkIn = 0;
     const fairDays = new Map<number, number>();
     let last: CompanyState | null = null;
     const snap = (c: CompanyState, at: number) => {
@@ -184,7 +191,6 @@ export function runRecruiting(seed: string, hours: number, variant: string, opts
         return ((have.get(key(type, r)) ?? 0) % 3 === 2 ? 100 : 0) + (type === f ? 50 : 0) + rarityIndex(r) * 10; };
       return [0, 1, 2].filter(i => c.tavern.candidates[i]).sort((a, b) => score(b) - score(a))[0]!;
     };
-    let cleared = new Set<number>();
     const policy: SimPolicy = {
       onBook: (kind: GoldIn | GoldOut, amount: number) => {
         if ((GOLD_IN as readonly string[]).includes(kind)) inBy[kind as GoldIn] += amount; else outBy[kind as GoldOut] += amount;
@@ -193,8 +199,9 @@ export function runRecruiting(seed: string, hours: number, variant: string, opts
       hirePrice: customPrice ? priceOf : undefined,
       beforeSpend: (c: CompanyState, ctx: PolicyContext) => {
         diff(c, ctx.seconds); snap(c, ctx.seconds);
-        // Defectors join at once: a free pick from the tavern.
-        for (; vouchers > 0; vouchers -= 1) { const out = take(c, freePick(c), ctx.book, 0); if (!out) break; c = out; vouchersUsed += 1; free += 1; }
+        // Study players (merge habits) spend Exit Interview vouchers at once on their free pick; the shipped policy
+        // player (no merge habit) uses the engine simulator's own voucher rule in `spend`.
+        if (opts.mergeFocus) for (let guard = 0; guard < 3 && exitVouchers(c) > 0; guard++) { try { c = hire(c, freePick(c), { voucher: true }); } catch { break; } }
         const focus = focusType(c);
         if (opts.walkInEvery && focus && ctx.seconds - lastWalkIn >= opts.walkInEvery) {
           lastWalkIn = ctx.seconds; free += 1;
@@ -236,13 +243,8 @@ export function runRecruiting(seed: string, hours: number, variant: string, opts
         if (opts.referralPerMerger) for (const e of merges.slice(before)) { c = addRecruit(c, e.type, monsterTier(e.type), recruitLevel(c, 'tavern'), 'referral'); free += 1; }
         if (opts.referralPerMerger) last = c;
         const d = dungeonOf(c, ctx.n);
-        // Frontier = a dungeon that was not cleared before this raid (replays of cleared dungeons never pay out).
-        const frontier = !cleared.has(ctx.n);
-        cleared = new Set(c.dungeons.filter(x => x.cleared).map(x => x.n));
-        if (opts.defect && ctx.won && (!opts.defect.frontierOnly || frontier)) {
-          const roll = createRng(c.seed, `study-defect:${ctx.seconds}`).nextFloat();
-          if (roll < opts.defect.chance && vouchers < opts.defect.cap) vouchers += 1;
-        }
+        // v0.8: the engine rolls Exit Interviews itself (frontier wins only); the study only counts them.
+        if (c.lastOutcome?.exitVoucher) vouchersEarned += 1;
         if (opts.tempToPerm && tempCount(d, c) > 0) {
           const f = focusType(c);
           const pool = TEMPS.types as readonly MonsterId[];
@@ -256,6 +258,9 @@ export function runRecruiting(seed: string, hours: number, variant: string, opts
       },
     };
     const report = simulatePacing(seed, hours, { crew: opts.crew ?? 'roaming', temps: opts.temps ?? false, policy });
+    // Vouchers spent = earned less still held (each one a free recruit).
+    const vouchersUsed = vouchersEarned - exitVouchers(report.company);
+    free += vouchersUsed;
     diff(report.company, report.hours * 3600);
     snap(report.company, Infinity);
     const first = (to: MonsterRarity) => merges.find(e => rarityIndex(e.to) >= rarityIndex(to))?.at ?? null;
@@ -273,18 +278,20 @@ export function runRecruiting(seed: string, hours: number, variant: string, opts
 export interface StudyVariant { name: string; note: string; opts: RecruitOptions }
 const MF: RecruitOptions = { mergeFocus: true };
 /** The recommended package (docs/36 §6): Merger fee base 250 → 150, Exit Interview vouchers at 25% per frontier win (hold 3). */
-export const PACKAGE: RecruitOptions = { mergeFee: { goldMult: 0.6 }, defect: { chance: 0.25, cap: 3, frontierOnly: true } };
+export const PACKAGE: RecruitOptions = { mergeFee: { goldMult: 0.6 }, defect: { chance: 0.25, cap: 3 } };
 /** Tested and rejected (docs/36 §7): fee base 150, temp-to-perm at 50% of a common hire, head-count price capped at 40. */
 export const CAP_PACKAGE: RecruitOptions = { mergeFee: { goldMult: 0.6 }, tempToPerm: { priceShare: 0.5 }, headCap: 40, temps: 'bosses' };
-export const STUDY_VARIANTS: StudyVariant[] = [
+/** Pre-v0.8 rules (docs/36 was measured on them): fee base 250 and no Exit Interview. Every doc 36 variant starts here. */
+export const PRE_V08: RecruitOptions = { mergeFee: { goldMult: 1 }, defect: { chance: 0 } };
+const DOC36_VARIANTS: StudyVariant[] = [
   { name: 'current', note: 'shipped policy player (merges only when the fee is under half the gold left after spending)', opts: {} },
   { name: 'merge-balanced', note: 'merges when the fee is ≤ 50% of gold (before training); buys only triple-completing duplicates at ≤ 30% of gold', opts: { mergeFocus: 'balanced' } },
   { name: 'merge-focus', note: 'merges every triple it can pay for; buys tavern duplicates toward triples', opts: MF },
   { name: 'A-walkin-2h', note: 'MF + a free walk-in of the focus type every 2 h of play', opts: { ...MF, walkInEvery: 2 * 3600 } },
   { name: 'A-walkin-1h', note: 'MF + a free walk-in of the focus type every 1 h of play', opts: { ...MF, walkInEvery: 3600 } },
-  { name: 'B-defect-15', note: 'MF + 15% per frontier win: one free tavern hire (hold 3)', opts: { ...MF, defect: { chance: 0.15, cap: 3, frontierOnly: true } } },
+  { name: 'B-defect-15', note: 'MF + 15% per frontier win: one free tavern hire (hold 3)', opts: { ...MF, defect: { chance: 0.15, cap: 3 } } },
   { name: 'A-referral', note: 'MF + every Merger brings a free recruit of the merged type', opts: { ...MF, referralPerMerger: true } },
-  { name: 'B-defect-25', note: 'MF + 25% per frontier win: a voucher for one free tavern hire (hold 3)', opts: { ...MF, defect: { chance: 0.25, cap: 3, frontierOnly: true } } },
+  { name: 'B-defect-25', note: 'MF + 25% per frontier win: a voucher for one free tavern hire (hold 3)', opts: { ...MF, defect: { chance: 0.25, cap: 3 } } },
   { name: 'C-jobfair-67', note: 'MF + Job Fair: 3 of the focus type for 2/3 of their summed price, once a day (rank 3+)', opts: { ...MF, jobFair: { priceShare: 2 / 3, perDay: 1 } } },
   { name: 'D-dup-50', note: 'MF + duplicates (type and rarity already owned) 50% off', opts: { ...MF, dupDiscountPct: 50 } },
   { name: 'D-dup-30', note: 'MF + duplicates 30% off', opts: { ...MF, dupDiscountPct: 30 } },
@@ -316,4 +323,11 @@ export const STUDY_VARIANTS: StudyVariant[] = [
   { name: 'bosstemps/current', note: 'shipped policy, roaming, boss temps (control for CAP/current)', opts: { temps: 'bosses' } },
   { name: 'bosstemps/balanced', note: 'balanced merger, roaming, boss temps (control)', opts: { mergeFocus: 'balanced', temps: 'bosses' } },
   { name: 'bosstemps/merge-focus', note: 'merge-focused, roaming, boss temps (control)', opts: { ...MF, temps: 'bosses' } },
+];
+/** The doc 36 variants on pre-v0.8 rules (their own fee or voucher options still win), then the shipped v0.8 engine. */
+export const STUDY_VARIANTS: StudyVariant[] = [
+  ...DOC36_VARIANTS.map(v => ({ ...v, opts: { ...PRE_V08, ...v.opts } })),
+  { name: 'v08/current', note: 'shipped v0.8 rules (fee base 150, Exit Interview 25% hold 3), default policy player', opts: {} },
+  { name: 'v08/balanced', note: 'shipped v0.8 rules, balanced merger', opts: { mergeFocus: 'balanced' } },
+  { name: 'v08/merge-focus', note: 'shipped v0.8 rules, merge-focused player', opts: { mergeFocus: true } },
 ];
