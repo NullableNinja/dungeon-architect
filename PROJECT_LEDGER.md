@@ -1397,3 +1397,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - existing character cells measured at ≥ 22 px clear margin, so the edge bake is safe;
   - check_ledger --staged passes. [Work log](worklogs/claude/20261222-claude-paper-material-001.md).
 - Next: Tommy pastes doc 30 with BATCH = 1. The integrator implements doc 31 (paper.css, the processor edge bake, paper-kit and roster loaders).
+
+<!-- change: 20261223-claude-chatgpt-queue-001 -->
+### 20261223-claude-chatgpt-queue-001 — docs: ChatGPT work queue (start here) — doc 30 batch 1 is GO
+- Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
+- One entry point for ChatGPT/Codex: an ordered queue with GO/HOLD status. Item 1 (doc 30 Paper Material batch 1) is GO now; batches 2-5 open as each merges; authored text and isolated code modules (doc 33) on HOLD until written. Doc 30/31 (art director phase 2) merged as 68eac2d.
+- Evidence: Docs only. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-001.md).
+- Next: Tommy points ChatGPT at docs/CHATGPT_QUEUE.md.
