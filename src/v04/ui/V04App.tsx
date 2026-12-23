@@ -16,12 +16,10 @@ import { CHESTS, chestPrice } from '../engine/treasury';
 import type { PageId } from './help/handbook';
 const HELP_TOPIC: Record<'home' | 'crew' | 'gear' | 'hire' | 'company', PageId> = { home: 'raids', crew: 'crew', gear: 'blacksmith', hire: 'tavern', company: 'promotion' };
 import { useBack } from './nav';
-import { gearBadge } from '../engine/equip';
-import { pendingIncome, stationedIn } from '../engine/dungeon';
-import { attributeCost, canPromote, rankCap } from '../engine/economy';
-import { hirePrice } from '../engine/actions';
-import { reviewRaids } from '../engine/data05';
-import { CORES } from '../engine/types';
+// v0.8 WP-05 / WP-11
+import { freeClaims } from '../engine/goals';
+import { localDateKey } from '../engine/daily';
+import { AwaySheet, Odometer, useAwaySheet, useTabRequests } from './AwayGoals';
 
 /** Phone Back: leave raid mode for HQ (the raid keeps its place). */
 function RaidBack({ onBack }: { onBack: () => void }) { useBack(true, onBack); return null; }
@@ -52,19 +50,12 @@ const TABS: { id: Tab; label: string; icon: 'floor' | 'crew' | 'promotion' | 'bl
   { id: 'home', label: 'Home', icon: 'floor' }, { id: 'crew', label: 'Crew', icon: 'crew' }, { id: 'gear', label: 'Gear', icon: 'blacksmith' },
   { id: 'hire', label: 'Hire', icon: 'tavern' }, { id: 'company', label: 'Company', icon: 'promotion' },
 ];
-/** Tabs with something to do (design §13). */
-function badges(c: CompanyState): Partial<Record<Tab, boolean>> {
-  const frontier = c.dungeons.filter(d => !d.cleared).at(-1);
-  const now = Date.now();
-  const betterGear = gearBadge(c);
-  const core = CORES.find(k => c.attributes[k] < rankCap(c.rank));
-  return {
-    home: c.dungeons.some(d => pendingIncome(c, d, now).gold > 0) || (!!frontier && stationedIn(frontier).length < 3),
-    hire: c.gold >= hirePrice(c),
-    gear: betterGear,
-    company: (canPromote(c.attributes, c.rank) && c.counters.raidsWon >= reviewRaids(c.rank)) || (!!core && c.gold >= attributeCost(c.attributes[core] + 1, c.rank)),
-  };
+/* v0.8 WP-11: red dots mean only "something free to claim" (designer brief): supervisor income worth collecting or a
+   finished Briefing objective (both on Home), a free hire, a Case Files page reward (Company). Nothing else gets a dot. */
+function badges(c: CompanyState, now: number): Partial<Record<Tab, boolean>> {
+  return freeClaims(c, now, localDateKey(new Date(now)));
 }
+/* end v0.8 WP-11 */
 const SETTINGS_KEY = 'dungeon-architect:v04:settings';
 const freshSeed = () => `company-${Array.from(crypto.getRandomValues(new Uint32Array(2)), w => w.toString(16)).join('')}`;
 
@@ -132,21 +123,30 @@ export function V04App() {
   const content = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => { content.current?.scrollTo?.(0, 0); }, [tab]);
   const closeCeremony = useCallback(() => setCeremony(null), []);
-  const marks = useMemo(() => badges(company), [company]);
+  // v0.8 WP-11: the dots follow the clock too (income becomes "worth collecting" while you look at the screen).
+  const [clock, setClock] = useState(() => Date.now());
+  useEffect(() => { const t = window.setInterval(() => setClock(Date.now()), 60_000); return () => window.clearInterval(t); }, []);
+  const marks = useMemo(() => badges(company, clock), [company, clock]);
+  // v0.8 WP-05: the "While you were away" sheet on open and on resume; WP-11: the goals strip can switch tabs.
+  const [awayOpen, closeAway] = useAwaySheet(company);
+  useTabRequests(t => { play('tap'); setTab(t); });
+  const away = <AwaySheet company={company} act={act} open={awayOpen} onClose={closeAway} />;
+  /* end v0.8 WP-05 */
   const dungeons = <DungeonsScreen company={company} act={act} speed={settings.speed} onSpeed={speed => setSettings((s: typeof settings) => ({ ...s, speed }))}
     autopilot={settings.autopilot} onAutopilot={autopilot => setSettings((s: typeof settings) => ({ ...s, autopilot }))}
     showRaid={raidOpen} onRaidOpen={setRaidOpen} />;
   if (raidMode) return <main className="v4-app v6-raid-mode">
     <div className="v4-content v6-raid-content">{dungeons}</div>
     {toast && <div className="v4-toast" role="status">{toast}</div>}
+    {away /* v0.8 WP-05 */}
     <RaidBack onBack={() => setRaidOpen(false)} />
   </main>;
   return <main className="v4-app">
     <header className="v4-header">
       <button type="button" className="v4-header-rank v6-rank-button" onClick={() => { play('tap'); setTab('company'); }} aria-label="Company and rank"><RankBadge rank={company.rank} /><span><small>Rank {company.rank}</small><b>{rankTitle(company.rank)}</b></span></button>
       <div className="v4-wallet">
-        <span aria-label={`Gold ${company.gold}`}><UiIcon name="gold" />{abbreviate(company.gold)}</span>
-        <span aria-label={`Souls ${company.souls}`}><UiIcon name="soul" />{abbreviate(company.souls)}</span>
+        <span aria-label={`Gold ${company.gold}`}><UiIcon name="gold" /><Odometer value={company.gold} />{/* v0.8 WP-05 */}</span>
+        <span aria-label={`Souls ${company.souls}`}><UiIcon name="soul" /><Odometer value={company.souls} />{/* v0.8 WP-05 */}</span>
         <span aria-label={`Bones ${company.bones}`} className="v6-wallet-extra"><i className="g6-glyph g6-bone" aria-hidden="true" />{abbreviate(company.bones)}</span>
         <span aria-label={`Gems ${company.gems}`} className="v6-wallet-extra"><i className="g6-glyph g6-gem" aria-hidden="true" />{abbreviate(company.gems)}</span>
       </div>
@@ -174,6 +174,7 @@ export function V04App() {
     {tab === 'company' && <Explainer id="soul_tuning" company={company} act={act} when={explainerDue(company, 'soul_tuning')} />}
     {tab === 'gear' && (() => { const id = nextExplainer(company, ['blacksmith', 'treasury'], { chestAffordable: CHESTS.some(ch => (ch.currency === 'gold' ? company.gold : company.gems) >= chestPrice(company, ch.id)) }); return id ? <Explainer id={id} company={company} act={act} /> : null; })()}
     {toast && <div className="v4-toast" role="status">{toast}</div>}
+    {away /* v0.8 WP-05 */}
     {levelUps.length > 0 && <div className="v5-levelups" aria-live="polite">{levelUps.map(l => {
       const m = company.monsters.find(x => x.uid === l.uid);
       if (!m) return null;

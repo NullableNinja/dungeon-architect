@@ -12,7 +12,8 @@ import type { Act } from './act';
 import { FloorPlan } from './FloorPlan';
 import { ManageDrawer, type ManageTarget } from './ManageDrawer';
 import { Drawer } from './paper';
-import { DailyBriefingCard } from './DailyBriefing';
+import { GoalsStrip } from './AwayGoals'; // v0.8 WP-05 / WP-11
+import { collectAll, awaySummary } from '../engine/away'; // v0.8 WP-05
 import { DivisionSwitcher } from './Divisions';
 import { divisionsUnlocked } from '../engine/divisions';
 import { DirectorChair } from './Directors';
@@ -46,6 +47,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const staff = stationedIn(d).length;
   const income = pendingIncome(company, d, now);
   const index = company.dungeons.findIndex(x => x.n === d.n);
+  const hasDirectors = (company.directors ?? []).length > 0; // v0.8 WP-11
   const go = (delta: number) => { const t = company.dungeons[index + delta]; if (t) { play('tap'); setN(t.n); onFocus?.(t.n); } };
   return <div className="v6-home">
     <OrientationOffer company={company} act={act} />
@@ -60,12 +62,19 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
         <button type="button" className="v4-secondary" onClick={() => setPortfolio(true)}>All</button>
       </div>
     </header>
-    <div className="v6-home-chips">
-        {next && <div className="v6-chip"><span className="v6-label">Next party</span>{next.name}</div>}
+    {/* v0.8 WP-11: with Directors on the board, the chair takes the "Next party" chip's place (the PLAY button names the party). */}
+    <div className={`v6-home-chips${hasDirectors ? ' v7-home-row' : ''}`}>
+        {hasDirectors ? <DirectorChair company={company} act={act} n={d.n} /> : next && <div className="v6-chip"><span className="v6-label">Next party</span>{next.name}</div>}
         <button type="button" className="v6-chip" onClick={() => setOffice(true)}><span className="v6-label">{d.manager ? `Supervisor Lv ${d.manager.level}` : d.cleared ? 'Hire a supervisor' : 'Supervisor'}</span>
           {d.manager ? <>Collect <UiIcon name="gold" />{abbreviate(income.gold)} <UiIcon name="soul" />{abbreviate(income.souls)}{income.items > 0 ? ` · ${income.items} gear` : ''}</> : d.cleared ? <>From <UiIcon name="gold" />{abbreviate(managerCost(d.n))}</> : 'Clear the dungeon to hire'}</button>
       </div>
-    <div className="v7-home-row"><DailyBriefingCard company={company} act={act} />{(company.directors ?? []).length > 0 && <DirectorChair company={company} act={act} n={d.n} />}</div>
+    {/* v0.8 WP-11: the Now / Today / Long goals strip replaces the Briefing card (Today opens the Briefing). */}
+    <GoalsStrip company={company} act={act} onHome={link => {
+      const at = 'n' in link ? link.n : 'office' in link ? link.office : link.dungeon;
+      setN(at); onFocus?.(at);
+      if ('tile' in link) setManage({ tile: link.tile }); else if ('gate' in link) setManage({ gate: link.gate }); else if ('office' in link) setOffice(true);
+    }} />
+    {/* end v0.8 WP-11 */}
     <div className="v6-home-plan">
       <FloorPlan company={company} d={d} follow={false} scrollTail={110} onTile={company.raid?.dungeon === d.n ? undefined : setManage} onBossRoom={company.raid?.dungeon === d.n ? undefined : g => setManage({ gate: g })} />
       <p className="v6-plan-hint">{company.raid?.dungeon === d.n ? 'Raid on: manage rooms between rolls' : 'Tap a room, trap or boss room to staff or upgrade it'}</p>
@@ -91,6 +100,8 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
       </>}
     </Drawer>
     <Drawer open={portfolio} onClose={() => setPortfolio(false)} title="Dungeon portfolio">
+      {/* v0.8 WP-05: Collect all from the portfolio */}
+      {(() => { const all = awaySummary(company, now); return all.dungeons.length > 0 && <button type="button" className="v4-primary" disabled={all.gold + all.souls + all.items + all.gems <= 0} onClick={() => act(c => collectAll(c, Date.now()), 'coin')}>Collect all · <UiIcon name="gold" />{abbreviate(all.gold)} <UiIcon name="soul" />{abbreviate(all.souls)}{all.items > 0 ? ` · ${all.items} gear` : ''}</button>; })()}
       {[...company.dungeons].reverse().map(x => {
         const inc = pendingIncome(company, x, now);
         return <button key={x.n} type="button" className={`v6-portfolio-row ${x.n === d.n ? 'on' : ''}`} onClick={() => { setN(x.n); onFocus?.(x.n); setPortfolio(false); }}>
