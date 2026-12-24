@@ -2834,3 +2834,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - v0.10.9 = v0.10.8 + the economy pass (e0aa039, doc 44 §6): offline taper and slower supervisor growth past D4 (idle-schedule 40 h guard), sudden death from D5, one-raid re-clears after a buyout with the "next run reaches D[best]" line, softer D1/D2 early raids, stance retune, auto-remodel never makes a board worse, nothing in the Briefing expires, vouchers past the cap pay gold, Leave pays no toll and no crate credit (V1-05).
 - Lead calls (docs/43): the offline taper and the stance numbers. Copy corrected so the game never promises 8 hours: the Handbook (both copies) states the taper and computes "about 56 minutes" from OFFLINE; the stop cue no longer says supervisors keep earning.
 - Evidence: 1,655 tests passed (74 skipped); all art validators PASS. [Work log](worklogs/claude/20261225-claude-v0109-001.md).
+
+<!-- change: 20261223-claude-v0109-live-001 -->
+### 20261223-claude-v0109-live-001 — v0.10.9 verified live
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.9 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 2980c99 (bundle index-Qy7D5l17.js) after 220 s. Live phone smoke: 54 passed .
