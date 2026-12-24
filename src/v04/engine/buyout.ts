@@ -75,6 +75,7 @@ export function investorBuyout(c: CompanyState, now = 0): CompanyState {
     // v0.8 X-07: the run's marks carry into the next one, so its milestone gems pay only for beating them.
     milestones: { ...c.milestones, cleared: Math.max(bestCleared(c), c.milestones?.cleared ?? 0), rank: bestRank(c) },
     ...divisionsAfterBuyout(c), // v0.7b divisions: every division restarts; back to Headquarters
+    ...(c.nemesis ? { nemesis: { ...c.nemesis, at: 0 } } : {}), // v1.0 docs/50: it remembers you, and meets the new run afresh
   };
   // v0.8 WP-10: the rest of the team takes the other posts too (strongest first), so no boss room opens empty.
   return autoStaff(sold, first.n);

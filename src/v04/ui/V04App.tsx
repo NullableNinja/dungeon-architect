@@ -32,6 +32,7 @@ import { prefersReducedMotion } from './juice/motion'; // v1.0 W6: the ceremony'
 import { DailyBriefingPanel } from './DailyBriefing';
 import { requestOrientation } from './help/seen';
 import { collectAll, markPresent } from '../engine/away';
+import { boardTick, envelopesHeld } from '../engine/boardMeeting'; // v1.0 R-061
 import { autoStaff } from '../engine/staffing';
 import { dismissOutcome } from '../engine/raid';
 // v0.8 WP-05 / WP-11
@@ -90,7 +91,7 @@ const TAB_OF: Record<Room, Tab | null> = { dungeons: 'home', crew: 'crew', gear:
 function badges(c: CompanyState, now: number): Partial<Record<Tab, boolean>> {
   // v0.8 rollout: no dot for a department the player cannot see yet (the Briefing, Case Files).
   const b = freeClaims(isUnlocked(c, 'daily_briefing') ? c : { ...c, daily: null }, now, localDateKey(new Date(now)));
-  return { ...b, company: (b.company && isUnlocked(c, 'case_files')) || companyBadge(c) };
+  return { ...b, company: (b.company && isUnlocked(c, 'case_files')) || companyBadge(c) || (isUnlocked(c, 'board_meetings') && envelopesHeld(c, now) > 0) }; // v1.0 R-061: a sealed envelope is free to open
 }
 /**
  * v0.9.2 R-012 (DANA-09): the Company tab is badged while a training level costs nothing (the first level of each
@@ -255,7 +256,7 @@ export function V04App() {
       if (!live.current) return current; // v0.9.2 R-001: read-only while another tab owns the company
       try {
         const now = Date.now();
-        const next = markPresent(stampInterim(withStaffBanking(current.company, fn, now), now), now); // v1.0 readiness #1: the offline taper waits while you play; v0.8 WP-03: the Interim Supervisor clocks in; v0.8 X-04: station changes bank first
+        const next = boardTick(markPresent(stampInterim(withStaffBanking(current.company, fn, now), now), now), now); // v1.0 R-061: a Board Meeting envelope that arrived is put on the desk; v1.0 readiness #1: the offline taper waits while you play; v0.8 WP-03: the Interim Supervisor clocks in; v0.8 X-04: station changes bank first
         if (next.rank > current.company.rank) window.setTimeout(() => setCeremony(next.rank), 0);
         const grown = next.monsters.filter(m => (current.company.monsters.find(x => x.uid === m.uid)?.level ?? m.level) < m.level);
         const levelled = grown.length > 0;

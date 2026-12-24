@@ -36,6 +36,8 @@ import type { MemoText } from './content05'; // v0.9 WP-02
 import { buildExtraOptions, chainedTraps, franchiseFee, franchiseLanding, isFranchiseTile, roomPostHealPct, roomStatMult, shrineExtraCards, shrineRigged, theftMultOf, trapBreaksFireCode, trapMultAt } from './franchise';
 import { RED_TAPE_STUN, type StanceId } from './battleControls'; // v0.10 battle controls
 import { incidentsOpen, setStance, stanceAt, stanceOptions, stancesOpen } from './stances'; // v0.10 battle controls
+import { isNemesisSlot, nemesisHeroes, nemesisIdentity, nemesisLines, nemesisTrapMult, nemesisVisit, settleNemesis, type NemesisOutcome, type RaidNemesis } from './nemesis'; // v1.0 docs/50
+import { directiveMods, pctMult, raidDirectiveMods, spendDirective, type DirectiveId } from './boardMeeting'; // v1.0 R-061
 import { SKIP_TEXT, activeDivision, divisionBattleMods, divisionLanding, divisionParty, divisionRaidFields, heatTick, isDivisionTile, newDivisionDungeon, parcelGems, type BranchId, type SkipTile } from './divisions';
 
 export type RaidStage = 'roll' | 'battle' | 'pick' | 'build' | 'memo' | 'fork';
@@ -129,6 +131,10 @@ export interface RaidState {
   autoStance?: StanceId;
   /** v0.10 R-064: card shrines already used this raid (each deals once per raid). Missing = none. */
   dealt?: number[];
+  /** v1.0 (docs/50): this raid is the Nemesis's visit (its counter, and what hurt it). Missing = an ordinary party. */
+  nemesis?: RaidNemesis;
+  /** v1.0 R-061: the Board Meeting directive this raid runs under (fixed at the start). Missing = none. */
+  directive?: DirectiveId;
 }
 export interface RaidOutcome {
   dungeon: number; raidNo: number; won: boolean; abandoned: boolean; partyName: string; line: string;
@@ -159,6 +165,10 @@ export interface RaidOutcome {
    * stop here and invite hand play (the UI reads it; the engine never starts raids by itself). Absent = keep going.
    */
   autopilotPause?: { losses: number };
+  /** v1.0 (docs/50): this raid was a Nemesis visit; whether you beat it, and what beat it. Absent = an ordinary party. */
+  nemesis?: NemesisOutcome;
+  /** v1.0 R-061: the directive this raid ran under and the raids it still covers after it (0 = it lapsed). Absent = none. */
+  directive?: { id: DirectiveId; raidsLeft: number };
 }
 /** v1.0 readiness #2: Auto-continue stops after this many losses in a row (it was 3, in the UI). */
 export const AUTOPILOT = { pauseAfterLosses: 2 } as const;
@@ -193,9 +203,14 @@ export function startRaid(c: CompanyState, n: number): CompanyState {
   const raidNo = replay ? Math.max(1, Math.ceil(total * RAID.replayDifficulty)) : Math.min(total, d.raidsWon + 1);
   const seed = `${c.seed}:raid:${c.counters.raids}`;
   const division = activeDivision(c); // v0.7b divisions: division raids have their own parties and difficulty
-  const { info: party, heroes: rolled, pot: basePot } = division !== 'hq' ? divisionParty(c, division, n, raidNo, total, replay, seed) : generateRaidParty(replay ? seed : `${c.seed}:d${n}`, n, raidNo, total, replay, seed); // v0.8 X-02: gear by attempt
+  // v1.0 (docs/50): raid 3 of every new HQ dungeon from Dungeon 4 is the Nemesis's visit (a retry of the slot meets it again).
+  const visit = isNemesisSlot(n, raidNo, total, replay, division === 'hq') ? nemesisVisit(c, n) : null;
+  const cast = visit ? { ...nemesisLines(c, visit.retry), name: nemesisIdentity(c.seed).name, members: nemesisIdentity(c.seed).members } : undefined;
+  const { info: party, heroes: rolled, pot: basePot } = division !== 'hq' ? divisionParty(c, division, n, raidNo, total, replay, seed) : generateRaidParty(replay ? seed : `${c.seed}:d${n}`, n, raidNo, total, replay, seed, cast); // v0.8 X-02: gear by attempt
   const soft = firstCompanySoft(c, n, raidNo, replay, division === 'hq'); // v1.0 readiness #2
-  const heroes = soft ? rolled.map(h => softenHero(h, soft)) : rolled;
+  const counter = visit ? c.nemesis?.counter : undefined;
+  const directed = directiveMods(c); // v1.0 R-061: the Board Meeting directive in force covers this raid
+  const heroes = withDirective(visit ? nemesisHeroes(rolled, c.nemesis?.beaten ?? 0, counter) : soft ? rolled.map(h => softenHero(h, soft)) : rolled, directed?.mods.heroHpPct, directed?.mods.heroAtkPct);
   const info = partyQuotes(c, party); // v1.0 W7 (R-020): pool lines for generated parties; text only, no rng drawn
   const pot = hasAura(c, d, 'pot_bonus') ? Math.round(basePot * (1 + DIRECTOR_AURA.potPct * seatedAuraPower(c, d, heroes.map(h => h.classId)) / 100)) : basePot; // v0.7 directors; v0.10 R-081
   // v0.7 Strategy Board (R&D node 6): the raid opens with one random skill at level 1.
@@ -208,8 +223,19 @@ export function startRaid(c: CompanyState, n: number): CompanyState {
     ...divisionRaidFields(division, n, replay), // v0.7b divisions
     ...(redTapeOpen(c) ? { redTape: RED_TAPE.start } : {}), // v0.9 WP-02
     ...(incidentsOpen(c) ? { incidents: true as const } : {}), // v0.10 battle controls
+    ...(visit ? { nemesis: { visit: visit.visit, retry: visit.retry, ...(counter ? { counter } : {}) } } : {}), // v1.0 docs/50
+    ...(directed ? { directive: directed.id } : {}), // v1.0 R-061
   };
-  return { ...c, raid, lastOutcome: null, counters: { ...c.counters, raids: c.counters.raids + 1 } };
+  if (directed?.mods.redTape && raid.redTape !== undefined) raid.redTape = Math.min(RED_TAPE.max, raid.redTape + directed.mods.redTape); // v1.0 R-061
+  // v1.0 docs/50: the visit is counted when the Nemesis first walks into a dungeon (a retry is the same visit).
+  const nemesis = visit && !visit.retry ? { ...(c.nemesis ?? { beaten: 0, escaped: 0 }), met: visit.visit, at: n } : c.nemesis;
+  return { ...c, raid, lastOutcome: null, counters: { ...c.counters, raids: c.counters.raids + 1 }, ...(nemesis ? { nemesis } : {}) };
+}
+/** v1.0 R-061: a directive's hero HP and attack change (no rng; 0/undefined leaves the hero exactly as rolled). */
+function withDirective(heroes: Hero[], hpPct = 0, atkPct = 0): Hero[] {
+  if (!hpPct && !atkPct) return heroes;
+  const hp = 1 + hpPct / 100, hit = 1 + atkPct / 100;
+  return heroes.map(h => { const maxHp = Math.max(1, Math.round(h.maxHp * hp)); return { ...h, maxHp, hp: maxHp, stats: { ...h.stats, hp: Math.round(h.stats.hp * hp * 10) / 10, atk: Math.round(h.stats.atk * hit * 10) / 10, mag: Math.round(h.stats.mag * hit * 10) / 10 } }; });
 }
 
 /** v1.0 readiness #2: a first-company raid 3 hero at FIRST_COMPANY's HP and attack (no rng: the party is otherwise the same). */
@@ -293,7 +319,7 @@ function fight(c: CompanyState, r: RaidState, context: BattleContext): RaidState
   const stance = r.autoStance ?? stanceAt(d, post); // v0.10 R-039: Auto-continue's recommended stance, this fight only
   const controls = { ...(stance !== 'balanced' ? { stance } : {}), ...(r.incidents ? { incidents: true } : {}), ...(r.tapeStun ? { stunAtStart: [r.tapeStun] } : {}), fatigueFloorPct: fatigueFloorPctAt(r.dungeon), ...(r.dungeon >= TUNING.suddenDeathFromDungeon ? { suddenDeath: true } : {}) }; // v0.10 R-006; v1.0 readiness #4
   const battle = simulateBattle({ crew, enemies, seed: `${r.seed}:b:${r.turn}:${r.gatesDone}`, mods: { ...mods(r), ...talentMods, ...divisionBattleMods(r), ...ambush, ...controls }, director: directorConfig(c, d, !!lord, r.heroes.map(h => h.classId)) }); // v0.7b divisions: heat
-  return { ...r, stage: 'battle', battle, context };
+  return { ...r, stage: 'battle', battle, context, ...(r.nemesis ? { nemesis: { ...r.nemesis, stance } } : {}) }; // v1.0 docs/50: what beat it
 }
 
 /** Apply a finished battle: carry HP for both sides, then win the raid, let the party through, or offer the boss pick. */
@@ -417,7 +443,8 @@ function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapG
       // v0.7: Forgemaster's aura, Strategy Board trap talents, Trapcraft and trap careers.
       const aura = seatedAuraPower(c, d, r0.heroes.map(h => h.classId)); // v0.10 R-081
       const pct = trapDamagePct(trap, tile.level) * talentBonus(c).trapDamageMult * (hasAura(c, d, 'trap_damage') ? 1 + DIRECTOR_AURA.trapPct * aura / 100 : 1) * (1 + trapBonusPct(c, d) / 100)
-        * trapMultAt(d, r0.pos); // v0.8 franchise: Forge-heated and Chain Reaction
+        * trapMultAt(d, r0.pos) // v0.8 franchise: Forge-heated and Chain Reaction
+        * nemesisTrapMult(r0, trap) * pctMult(raidDirectiveMods(r0.directive).trapPct); // v1.0 docs/50: the Nemesis's counter; R-061 directive
       const status = TRAP_BASE[trap].status;
       const freezeChance = 50 + 3 * tile.level + (hasAura(c, d, 'freeze_chance') ? DIRECTOR_AURA.freezePct * aura : 0);
       r = { ...r, heroes: r.heroes.map(h => {
@@ -427,6 +454,7 @@ function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapG
         return { ...h, hp, pending: gets && !h.pending.includes(status!) ? [...h.pending, status!] : h.pending };
       }), netted: trap === 'net' ? true : r.netted };
       const fallen = r0.heroes.filter((h, i) => h.hp > 0 && r.heroes[i]!.hp <= 0);
+      if (r0.nemesis) { const lost = r0.heroes.reduce((t, h, i) => t + Math.max(0, h.hp - r.heroes[i]!.hp), 0); if (lost > 0) r = { ...r, nemesis: { ...r0.nemesis, trapHp: { ...r0.nemesis.trapHp, [trap]: (r0.nemesis.trapHp?.[trap] ?? 0) + lost } } }; } // v1.0 docs/50
       if (fallen.length) r = { ...r, heroes: r.heroes.map(h => (fallen.some(f => f.id === h.id) ? { ...h, gear: [] } : h)), dropped: [...(r.dropped ?? []), ...fallen.flatMap(h => h.gear)] };
       const chain = Math.min(1, chainedTraps(d, r0.pos).length); // v0.8 franchise; v0.10 R-025: one neighbour fires
       const floored = r.heroes.some((h, i) => h.hp > 0 && h.hp === fatigueFloorHp(h.maxHp, r0.dungeon) && r0.heroes[i]!.hp > h.hp); // v0.10 R-006
@@ -683,7 +711,8 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   const n = r.dungeon;
   const cardSum = (type: string) => r.cards.filter(e => e.type === type).reduce((t, e) => t + e.value, 0);
   const t = talentBonus(c);
-  const xp = Math.round(RAID.xpPerRaid * RAID.xpDungeonGrowth ** (n - 1) * (won ? 1 : RAID.xpLossMult) * (r.info.champion ? 2 : 1) * t.xpMult * (1 + dungeonCareerPct(c, d, 'xp_pct') / 100)); // v0.7 talents + careers (v0.8 X-06: capped)
+  const dm = raidDirectiveMods(r.directive); // v1.0 R-061: the directive's pay changes (none without one)
+  const xp = Math.round(RAID.xpPerRaid * RAID.xpDungeonGrowth ** (n - 1) * (won ? 1 : RAID.xpLossMult) * (r.info.champion ? 2 : 1) * t.xpMult * (1 + dungeonCareerPct(c, d, 'xp_pct') / 100) * pctMult(dm.xpPct)); // v0.7 talents + careers (v0.8 X-06: capped)
   const trained = r.fought.filter(uid => c.monsters.some(m => m.uid === uid));
   let next = addXp(c, trained, xp);
   let gold = 0, souls = 0, stolenGold = 0;
@@ -709,17 +738,17 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
     // Mechanics audit A-02: through grantItem, so raid loot respects the 200-item cap like every other source.
     next = grantItem(next, item.defId, item.rarity, item.level, item.affix ? { ...item.affix } : undefined);
   }
-  souls = Math.round(downed * RAID.soulsPerHero * RAID.soulsDungeonGrowth ** (n - 1) * (won && r.info.champion ? 3 : 1) * (1 + cardSum('souls_pct') / 100));
+  souls = Math.round(downed * RAID.soulsPerHero * RAID.soulsDungeonGrowth ** (n - 1) * (won && r.info.champion ? 3 : 1) * (1 + cardSum('souls_pct') / 100) * pctMult(dm.soulsPct));
   if (won) souls = Math.max(1, souls);
   next = { ...next, souls: next.souls + souls };
   if (won) {
     const heroGold = r.heroes.reduce((t, h) => t + h.gold, 0);
-    gold = Math.round((r.pot + r.sack * (1 + RAID.vaultInterestPct / 100) + heroGold) * (1 + goldFind(c, d) / 100) * (1 + cardSum('gold_pct') / 100) * (1 + dungeonCareerPct(c, d, 'gold_pct') / 100) * shareMult(c)); // v0.7 careers: gold_pct (v0.8 X-06: capped); buyout shares
+    gold = Math.round((r.pot + r.sack * (1 + RAID.vaultInterestPct / 100) + heroGold) * (1 + goldFind(c, d) / 100) * (1 + cardSum('gold_pct') / 100) * (1 + dungeonCareerPct(c, d, 'gold_pct') / 100) * shareMult(c) * pctMult(dm.goldPct)); // v0.7 careers: gold_pct (v0.8 X-06: capped); buyout shares; v1.0 R-061
     next = { ...next, gold: next.gold + gold };
   } else {
     // Consolation: every hero your dungeon downed still pays out, so a losing streak keeps moving you forward.
     const downed = r.heroes.filter(h => h.hp <= 0).length;
-    gold = abandoned ? 0 : Math.round(r.pot * RAID.consolationPct / 100 * downed * shareMult(c)); // ruling A-06: Leave forfeits consolation
+    gold = abandoned ? 0 : Math.round(r.pot * RAID.consolationPct / 100 * downed * shareMult(c) * pctMult(dm.goldPct)); // ruling A-06: Leave forfeits consolation; v1.0 R-061
     next = { ...next, gold: next.gold + gold };
   }
   // Temp Agency payroll: every temp who fought or is still at a desk, taken from this raid's takings only.
@@ -777,6 +806,11 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   if (clearsNow && !next.dungeons.some(x => x.n === n + 1)) { next = { ...next, dungeons: [...next.dungeons, r.division ? newDivisionDungeon(next.seed, r.division, n + 1, d.lastClaim) : newDungeon(next.seed, n + 1, d.lastClaim)] }; opened = n + 1; } // v0.7b divisions
   const fee = opened ? Math.min(next.gold, franchiseFee(opened)) : 0; // v0.8 franchise: the fee for the new franchise (0 by default)
   if (fee > 0) next = { ...next, gold: next.gold - fee };
+  // v1.0 docs/50: the Nemesis remembers this fight; R-061: a raid played to the end uses one raid of the directive.
+  let nemesis: NemesisOutcome | undefined;
+  ({ company: next, outcome: nemesis } = settleNemesis(next, r, won));
+  let directive: RaidOutcome['directive'];
+  if (r.directive && !abandoned) { if (next.boardMeeting?.active?.id === r.directive) next = spendDirective(next); directive = { id: r.directive, raidsLeft: next.boardMeeting?.active?.id === r.directive ? next.boardMeeting.active.raidsLeft : 0 }; }
   const outcome: RaidOutcome = {
     dungeon: n, raidNo: r.raidNo, won, abandoned, partyName: r.info.name, line: won ? r.info.heroesLose : r.info.heroesWin,
     // Mechanics audit A-17: report training only when somebody fought (a Leave before any fight trains nobody).
@@ -788,6 +822,8 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
     ...(voucherGold > 0 ? { voucherGold } : {}), // v1.0 readiness #12
     ...(fee > 0 ? { franchiseFee: fee } : {}), // v0.8 franchise
     ...(milestoneCrate ? { milestoneCrate } : {}), // v0.10.3
+    ...(nemesis ? { nemesis } : {}), // v1.0 docs/50
+    ...(directive ? { directive } : {}), // v1.0 R-061
   };
   const { lossStreak: streak, ...kept } = next; // v0.9.2 R-071: losses in a row live on the company, so a reload keeps them
   const losses = won ? 0 : (streak ?? 0) + 1;

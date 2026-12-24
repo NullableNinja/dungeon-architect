@@ -402,6 +402,17 @@ describe.skipIf(!env.LONG_GUARDS)('v0.10 long-horizon guards (40 h, realistic pl
     for (const g of idle.peakGold) expect(Number.isFinite(g)).toBe(true);
     expect(Math.min(...idle.realDays)).toBeGreaterThanOrEqual(30); // it really is a month of three short sessions a day
   }, 3_600_000);
+  // v1.0 docs/50 (R-061): a player who opens every Board Meeting envelope and takes the best-paying directive (the
+  // idle schedule gets ~70 of them in 35 days) stays inside the same bands; the Nemesis is on in every run above.
+  it('every envelope opened (greedy directives): the continuous and idle guards still hold', async () => {
+    const { longStudy } = await import('../tools/sim/balance');
+    const cont = longStudy('real-env-greedy', SEEDS, 40), idle = longStudy('real-idle-env-greedy', SEEDS, 40);
+    expect(cont.frontierWin3040).toBeLessThanOrEqual(80);
+    expect(cont.ratio).toBeLessThanOrEqual(1.2);
+    expect(idle.frontierWin3040).toBeLessThanOrEqual(80);
+    expect(idle.bestMedian.h40).toBeLessThanOrEqual(1.5 * cont.bestMedian.h40);
+    for (const g of idle.peakGoldDay35) expect(g).toBeLessThan(1e12);
+  }, 3_600_000);
 });
 
 // ---------- v0.10.3 follow-up (docs/44 §5, change 20261224-claude-v10-balance-002) ----------

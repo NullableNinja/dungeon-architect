@@ -22,6 +22,11 @@ export interface Hero {
   /** Statuses from traps, applied at the start of the next fight. */
   pending: StatusId[]; line: string;
 }
+/** v1.0 (docs/50): a party with fixed members and lines (the Nemesis), scaled to the slot like any other. */
+export interface PartyCast {
+  name: string; goal: string; intro: string; midLine: string; heroesWin: string; heroesLose: string;
+  members: { name: string; classId: ClassId; personalityId: string; key: string }[];
+}
 export interface PartyInfo {
   name: string; goal: string; intro: string; midLine: string; heroesWin: string; heroesLose: string;
   story: StoryParty['slot'] | null; champion: boolean;
@@ -95,17 +100,21 @@ export function lateStatMult(n: number, key: keyof Stats, size: number): number 
  * drop, so a raid slot keeps its party (composition, names, looks and stats) on every retry but never carries the
  * same loot twice. It defaults to `seed`, which leaves every other caller exactly as before.
  */
-export function generateRaidParty(seed: string, n: number, raid: number, total: number, replay = false, gearSeed = seed): { info: PartyInfo; heroes: Hero[]; pot: number } {
+export function generateRaidParty(seed: string, n: number, raid: number, total: number, replay = false, gearSeed = seed, cast?: PartyCast): { info: PartyInfo; heroes: Hero[]; pot: number } {
   const rng = createRng(seed, `v05-party:${n}:${raid}:${replay ? 'r' : 's'}`);
   const gearRng = createRng(gearSeed, `v08-party-gear:${n}:${raid}:${replay ? 'r' : 's'}`);
   const pick = <T,>(list: readonly T[]): T => list[Math.floor(rng.nextFloat() * list.length)]!;
-  const story = replay ? null : storyFor(n, raid, total);
-  const champion = !replay && raid === total;
+  const story = replay || cast ? null : storyFor(n, raid, total);
+  const champion = !replay && !cast && raid === total;
   const { personalities, firstNames, classes, champions } = CONTENT.adventurers;
   /** Identity key per member: the same story hero or champion always has the same appearance. */
   let members: { name: string; classId: ClassId; personalityId: string; line: string; key?: string }[];
   let info: PartyInfo;
-  if (story) {
+  if (cast) {
+    // v1.0 (docs/50): a cast party (the Nemesis) brings its own people and lines; stats and gear follow the slot as usual.
+    members = dedupeLines(cast.members.map(m => ({ ...m, line: personalities.find(p => p.id === m.personalityId)?.barks.enter[0] ?? cast.intro })), personalities);
+    info = { name: cast.name, goal: cast.goal, intro: cast.intro, midLine: cast.midLine, heroesWin: cast.heroesWin, heroesLose: cast.heroesLose, story: null, champion: false };
+  } else if (story) {
     members = story.members.map(m => ({ ...m, key: `story:${n}:${story.name}:${m.name}` }));
     info = { name: story.name, goal: story.goal, intro: story.intro, midLine: story.midLine, heroesWin: story.heroesWin, heroesLose: story.heroesLose, story: story.slot, champion };
   } else {
