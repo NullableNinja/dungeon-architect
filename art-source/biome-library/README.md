@@ -54,6 +54,8 @@ The new files are opaque 1536×1024 WebP backgrounds with continuous empty lower
 
 ## Expansion Divisions (v0.7 D7)
 
+The Postal and Kitchen boards use a flat walkway around a recessed scenery panel. Tile placement and route connections come from the live floor plan. Each atlas uses square cardstock slabs with raised emblems that fit the circular tile mask.
+
 | Division | Board | Battle | Supervisor | Management | Dungeon Heart | Tiles |
 |---|---|---|---|---|---|---|
 | Purgatory Postal Service | ![Postal board](postal/board.webp) | ![Sorting room](postal/battle.webp) | ![Intake gate](postal/boss_mini.webp) | ![Dispatch antechamber](postal/boss_mid.webp) | ![Dead-letter cathedral](postal/boss_final.webp) | ![Postal tiles](postal/tiles.webp) |

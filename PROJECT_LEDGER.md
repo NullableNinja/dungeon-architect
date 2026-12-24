@@ -2858,3 +2858,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261223-claude-v0110-live-001 — v0.11.0 verified live
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.11.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages db8b675 (bundle index-_CwrFuL3.js) after 130 s. Live phone smoke: 54 passed .
+
+<!-- change: 20261224-codex-paper-material-batch5-001 -->
+### 20261224-codex-paper-material-batch5-001 — Paper Material Batch 5 Postal and Kitchen source art
+- Date: 2026-12-24 UTC. Codex coordinated Postal and Kitchen production and independent QA for queue item 5 on `codex/paper-material-batch-5`.
+- Redrew both division board backdrops with flat perimeter walkways and both tile atlases with square slabs. Postal board and tiles are 277,788 and 190,432 bytes. Kitchen board and tiles are 297,844 and 226,590 bytes. All eight division stages are byte-identical to the base.
+- Evidence: `PASS: 8 theme kits; 39 source sheets; 159 entries; {'battle': 5, 'boss_mini': 8, 'boss_mid': 8, 'boss_final': 8, 'tile': 128, 'board': 2}; 2 division text bundles and 12 memos; 4 Paper Material replacements with square-slab tile atlases`. The baseline suite had 1,684 passing tests and 75 skips, and the final art and wiring suites passed 34 tests. The isolated processor changed 34 runtime WebPs with zero anomalies. [Work log](worklogs/codex/20261224-codex-paper-material-batch5-001.md).
+- Next: Claude reviews the four replacements, generates the runtime art and checks both divisions on a phone viewport.

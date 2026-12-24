@@ -22,4 +22,11 @@
 
 - Purgatory Postal Service and Hell’s Kitchen each have a portrait board, four landscape stages, and one 16-cell tile atlas. The source payload is 4,083,542 bytes. Shared tile meanings stay in cells 0–12, the division-specific pair uses 13–14, and the plain path uses 15.
 - Independent review estimated 36.5–41.4% clear floor across the eight stages. The boards use wide unobstructed paper margins around their central dioramas. Division path contrast and sprite grounding still need to be checked in the running game.
+
+## Paper Material Batch 5
+
+- Postal uses blue-slate card for the four-sided walkway and a recessed panel of sorting belts, pigeonholes and parcels. Kitchen uses terracotta card around a brass hood, ticket rail, grill and teal walk-in. The subdued trim keeps the route visible where the phone crop puts chits over the inner edge.
+- Both boards are 1024×1536 opaque WebPs. The two 1024×1024 RGBA atlases retain the cell order and use square slabs with raised emblems. The emblem layers fit inside the 200 px circular mask. Both atlases pass the square-slab check in all 16 cells. Minimum visible alpha inset is 32 px for Postal and 31 px for Kitchen. Neither has near-white translucent edge pixels.
+- Postal board and tiles are 277,788 and 190,432 bytes. Kitchen board and tiles are 297,844 and 226,590 bytes. All four are quality 90 and total 992,654 bytes. The eight battle and boss images are byte-identical to the release base.
+- Reviewed at 24 and 96 px on cream and basalt and on the Paper Material cream and ink swatches. Checked the boards at 390×663 with the actual perimeter and shortcut coordinates, cover crop and blueprint blend. The overlay uses the game’s layout as a static proof.
 - The manifest uses `status: proposed` and `division: true` per the source brief. The runtime already defines `postal`, `kitchen` and all four special tile IDs. The two submitted text bundles match those IDs and existing memo-effect names.
