@@ -2853,3 +2853,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.11.0 release, branch v1-int.
 - v0.11.0 = v0.10.9 + doc 50 (7e58fae): a recurring rival party that remembers your last fight and brings one counter, with a trophy and Case File on defeat; sealed Board Meeting envelopes on the HQ desk with trade-off directives that never expire. Lead approves doc 50's numbers (docs/43). Every doc 44 guard holds (LONG_GUARDS 53/53 on the branch).
 - Evidence: [work log](worklogs/claude/20261225-claude-v0110-001.md); the clean-copy release checks follow.
+
+<!-- change: 20261223-claude-v0110-live-001 -->
+### 20261223-claude-v0110-live-001 — v0.11.0 verified live
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.11.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages db8b675 (bundle index-_CwrFuL3.js) after 130 s. Live phone smoke: 54 passed .
