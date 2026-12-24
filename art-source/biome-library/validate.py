@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Validate modular biome source library (Pillow required). Later batches append assets."""
 from pathlib import Path
-import hashlib, json, re
+import hashlib, json, re, sys
 from collections import Counter
-from PIL import Image, ImageStat
+from PIL import Image, ImageChops, ImageFilter, ImageStat
 
 # DIVISION_IDS (excluding HQ) from divisionsText.ts and DIVISION_TILE_IDS from types.ts.
 DIVISION_TILES = {'postal': ('sorting', 'dead_letter'), 'kitchen': ('walk_in', 'grill')}
@@ -63,6 +63,25 @@ def validate_division_text(path):
     return len(divisions), len(memo_ids)
 
 
+def validate_paper_tile(frame, alpha, label):
+    visible = alpha.point(lambda value: 255 if value > 40 else 0).getbbox()
+    width, height = frame.size
+    assert visible and min(visible[0], visible[1], width - visible[2], height - visible[3]) >= 12, (
+        label, 'Paper Material margin',
+    )
+    edges = alpha.point(lambda value: 255 if 40 <= value <= 200 else 0)
+    edge_count = edges.histogram()[255]
+    if edge_count:
+        red, green, blue, _ = frame.split()
+        white = ImageChops.darker(ImageChops.darker(red, green), blue).point(lambda value: 255 if value > 235 else 0)
+        white_edges = ImageChops.multiply(edges, white).histogram()[255]
+        assert white_edges / edge_count < 0.2, (label, 'near-white halo')
+        near_solid = alpha.point(lambda value: 255 if value > 200 else 0).filter(ImageFilter.MaxFilter(9))
+        soft_edges = ImageChops.subtract(edges, near_solid).histogram()[255]
+        if soft_edges / edge_count > 0.1:
+            print(f'WARNING: {label} has a broad alpha ramp; inspect the tile silhouette.', file=sys.stderr)
+
+
 root=Path(__file__).resolve().parent
 repo=root.parents[1]
 m=json.loads((root/'manifest.json').read_text())
@@ -79,6 +98,9 @@ division_ids = {theme_id for theme_id, kit in themes.items() if kit.get('divisio
 if division_ids:
  assert division_ids == set(DIVISION_TILES)
  assert all(themes[realm]['status'] == 'proposed' for realm in division_ids)
+paper_redos = {f'{realm}_{asset}' for realm in division_ids for asset in ('board', 'tiles')}
+assert {sid for sid, sheet in sheets.items() if 'redo' in sheet} == paper_redos
+assert all(sheets[sid]['redo'] == 'paper-material' for sid in paper_redos)
 
 
 def tile_order(theme_id):
@@ -95,6 +117,7 @@ for sid,s in sheets.items():
  im=Image.open(path); assert im.size==(s['width'],s['height']) and im.format=='WEBP',path
  es=[e for e in entries.values() if e['sheetId']==sid]; assert len(es)==s['entryCount']
  cells=set()
+ square_slabs = 0
  for e in es:
   assert e['themeId'] in themes and e['tier'] in ('approved-upcoming','speculative')
   if 'name' in e: assert len(e['name'])<=28
@@ -113,8 +136,13 @@ for sid,s in sheets.items():
    digest=hashlib.sha256(path.read_bytes()).hexdigest();assert digest not in digests;digests.add(digest)
   else:
    assert kind=='tile' and s['columns']==s['rows']==4 and (w,h)==(256,256) and im.mode=='RGBA' and s['transparent'] is True
-   a=im.crop((x,y,x+w,y+h)).getchannel('A'); assert a.getextrema()==(0,255)
+   frame=im.crop((x,y,x+w,y+h))
+   a=frame.getchannel('A'); assert a.getextrema()==(0,255)
    bb=a.getbbox(); assert bb and min(bb[0],bb[1],w-bb[2],h-bb[3])>=10
+   if sid in paper_redos:
+    validate_paper_tile(frame, a, e['id'])
+    width, height = bb[2] - bb[0], bb[3] - bb[1]
+    square_slabs += 85 * height <= 100 * width <= 115 * height
    tile_name = tile_order(e['themeId'])[n]
    assert e['id']==f"tiles_{e['themeId']}_{tile_name}"
    if 10 <= n < 13:
@@ -124,9 +152,10 @@ for sid,s in sheets.items():
    else:
     key = 'filler'
    assert e[key]==tile_name and sum(k in e for k in ('tileId','gate','filler'))==1
-   frame=im.crop((x,y,x+w,y+h))
    digest=hashlib.sha256(frame.tobytes()).hexdigest();assert digest not in tile_digests;tile_digests.add(digest)
  if s['transparent']:
+  if sid in paper_redos:
+   assert square_slabs >= 12, (sid, f'{square_slabs}/16 square slabs, expected at least 12')
   for n in set(range(s['columns']*s['rows']))-cells:
    x,y=n%s['columns']*s['frameWidth'],n//s['columns']*s['frameHeight']
    assert im.crop((x,y,x+s['frameWidth'],y+s['frameHeight'])).getchannel('A').getbbox() is None
@@ -176,6 +205,7 @@ if division_ids:
     assert floor['estimated'] is True and 0 < floor['y'] < 1024
     assert floor['height'] == 1024 - floor['y']
  divisions, memos = validate_division_text(repo / 'src/v04/content/divisions.json')
- division_summary = f'; {divisions} division text bundles and {memos} memos'
+ division_summary = (f'; {divisions} division text bundles and {memos} memos; '
+                     f'{len(paper_redos)} Paper Material replacements with square-slab tile atlases')
 counts = dict(Counter(entry['kind'] for entry in entries.values()))
 print(f'PASS: {len(themes)} theme kits; {len(sheets)} source sheets; {len(entries)} entries; {counts}{division_summary}')
