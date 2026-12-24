@@ -222,4 +222,9 @@ export const POLICIES: Record<string, { note: string; o: Omit<DriverOptions, 'ac
   'real-remodel': { note: 'REAL_PLAYER attentive + autoRemodel before every raid once Remodel is earned', o: { sim: { ...REAL_PLAYER, forks: 'smart', nudges: 'smart', remodel: true } } },
   'real-idle': { note: 'REAL_PLAYER, 3 sessions a day of 20 min', o: { sim: { ...REAL_PLAYER }, schedule: { sessionMin: 20, perDay: 3 } } },
   'buyout-ladder': { note: 'active, buyouts at D8, then D15, then D25, then D40', o: { buyoutPlan: [8, 15, 25, 40, 60] } },
+  // v1.0 R-061 (docs/50): the same realistic players opening every Board Meeting envelope as it arrives.
+  'real-env': { note: 'REAL_PLAYER, every envelope opened, the first directive adopted', o: { sim: { ...REAL_PLAYER, envelopes: 'first' } } },
+  'real-env-greedy': { note: 'REAL_PLAYER, every envelope opened, the best-paying directive adopted', o: { sim: { ...REAL_PLAYER, envelopes: 'greedy' } } },
+  'real-idle-env': { note: 'REAL_PLAYER idle (3 × 20 min a day), every envelope opened, the first directive adopted', o: { sim: { ...REAL_PLAYER, envelopes: 'first' }, schedule: { sessionMin: 20, perDay: 3 } } },
+  'real-idle-env-greedy': { note: 'REAL_PLAYER idle (3 × 20 min a day), every envelope opened, the best-paying directive adopted', o: { sim: { ...REAL_PLAYER, envelopes: 'greedy' }, schedule: { sessionMin: 20, perDay: 3 } } },
 };

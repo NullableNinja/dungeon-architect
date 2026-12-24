@@ -25,6 +25,8 @@ import { EXIT_INTERVIEW } from '../../engine/data07';
 import { RAID, TEMPS, tempSalary } from '../../engine/data05';
 import { RED_TAPE } from '../../engine/redTape';
 import { FRANCHISE } from '../../engine/franchise';
+import { BOARD_MEETING } from '../../engine/boardMeeting'; // v1.0 R-061
+import { NEMESIS } from '../../engine/nemesis'; // v1.0 docs/50
 
 /** The v0.7 additions (Strategy Board, Case Files, Daily Briefing, Directors, Item Audits, roster, careers, buyout). */
 export const V07_PAGE_IDS = ['strategy_board', 'case_files', 'daily_briefing', 'directors', 'item_audits', 'ranked_monsters', 'contracts', 'careers', 'buyout'] as const;
@@ -37,18 +39,21 @@ export const V07_GLOSSARY_TERMS = ['Shares', 'Mastery', 'Tenure', 'Director', 'T
  */
 export const V011_PAGE_IDS = ['red_tape', 'remodel', 'temp_agency', 'room_levels', 'build_sites', 'memos', 'vouchers', 'divisions'] as const;
 export const V011_GLOSSARY_TERMS = ['Red Tape', 'Permit', 'Synergy', 'Temp', 'Voucher', 'Division', 'Room level', 'PWR', 'Resisted'] as const;
+/** v1.0 "make it special" (docs/50): Board Meetings (R-061) and the Nemesis. */
+export const V1_SPECIAL_PAGE_IDS = ['board_meetings', 'nemesis'] as const;
+export const V1_SPECIAL_GLOSSARY_TERMS = ['Directive', 'Nemesis'] as const;
 
 /** v0.8 WP-14: the terms renamed for players; deliveries and old links that use the old words still find them. */
 export const GLOSSARY_ALIASES: Record<string, string> = { 'career grade': 'Title', 'promotion (monster)': 'Merger' };
 
-export const PAGE_IDS = ['raids', 'forks', 'alarm', 'stations', 'traps', 'cards', 'loot', 'managers', 'promotion', 'blacksmith', 'autopilot', 'tavern', 'crew', 'forge', 'treasury', ...V07_PAGE_IDS, ...V011_PAGE_IDS] as const;
+export const PAGE_IDS = ['raids', 'forks', 'alarm', 'stations', 'traps', 'cards', 'loot', 'managers', 'promotion', 'blacksmith', 'autopilot', 'tavern', 'crew', 'forge', 'treasury', ...V07_PAGE_IDS, ...V011_PAGE_IDS, ...V1_SPECIAL_PAGE_IDS] as const;
 // v0.8 WP-04: the 7 coach marks became 4 one-line chips that advance on the action (was intro, stations, roll, tiles, alarm, fork, outcome).
 export const COACH_IDS = ['roll', 'fork', 'battle', 'report'] as const;
 /** Coach ids of the v0.6 seven-step tour (replaced in v0.8); delivered lines for them are ignored. */
 export const RETIRED_COACH_IDS: readonly string[] = ['intro', 'stations', 'tiles', 'alarm', 'outcome', 'forks', 'cards'];
 // v0.9.2 R-016 (JUN-03): `forge` is the card for the Forge opening at the Dungeon 1 clear; `blacksmith` is the rank 3 extras.
 export const EXPLAINER_IDS = ['forks', 'cards', 'blacksmith', 'managers', 'soul_tuning', 'treasury', ...V07_EXPLAINER_IDS, 'forge'] as const;
-export const GLOSSARY_TERMS = ['Overtime', 'Shatter', 'Ticket Booth', 'Loot sack', 'Fortify', 'Replay', 'Boss alarm', 'Station', 'Evolve', 'Theft', 'Bones', 'Gems', 'Supervisor', ...V07_GLOSSARY_TERMS, ...V011_GLOSSARY_TERMS] as const;
+export const GLOSSARY_TERMS = ['Overtime', 'Shatter', 'Ticket Booth', 'Loot sack', 'Fortify', 'Replay', 'Boss alarm', 'Station', 'Evolve', 'Theft', 'Bones', 'Gems', 'Supervisor', ...V07_GLOSSARY_TERMS, ...V011_GLOSSARY_TERMS, ...V1_SPECIAL_GLOSSARY_TERMS] as const;
 export type PageId = typeof PAGE_IDS[number];
 export type CoachId = typeof COACH_IDS[number];
 export type ExplainerId = typeof EXPLAINER_IDS[number];
@@ -184,6 +189,17 @@ const PH_PAGES_V011: HandbookPage[] = [
 ];
 PH_PAGES.push(...PH_PAGES_V011);
 
+// v1.0 "make it special" (docs/50). Draft copy for the narrative owner; numbers read from the engine.
+const PH_PAGES_V1_SPECIAL: HandbookPage[] = [
+  { id: 'board_meetings', title: 'Board Meetings',
+    body: `Opens after Dungeon 3. Every ${BOARD_MEETING.everyMs / 3_600_000} hours the Infernal Board leaves a sealed envelope on the HQ desk. Break the seal to read ${BOARD_MEETING.offer} directives and adopt one for your next ${BOARD_MEETING.raids} raids: each has an upside and a downside. Envelopes never expire: up to ${BOARD_MEETING.hold} wait on the desk, and the next one comes ${BOARD_MEETING.everyMs / 3_600_000} hours after you open one. Raids you leave early don't use a directive up. Nothing here costs anything.`,
+    example: 'Hostile Audit: raid gold +60%, but the heroes arrive 15% tougher. Good when you win easily; table it when you don’t.' },
+  { id: 'nemesis', title: 'Your Nemesis',
+    body: `From Dungeon ${NEMESIS.fromDungeon}, one party comes back for raid ${NEMESIS.raidNo} of every new dungeon. They remember the last fight: whatever beat them (a trap, or the stance your crew fought in), they bring a counter for. They get a little tougher every time you beat them. Beating them files them in Case Files and stamps your statement.`,
+    example: 'Spikes finished them in Dungeon 4. In Dungeon 5 they arrive in steel-toed boots: your Spikes deal half damage to them. Try the fire jet.' },
+];
+PH_PAGES.push(...PH_PAGES_V1_SPECIAL);
+
 // v0.8 WP-04: one line each (the chip sits above the control it names).
 const PH_COACH: Record<CoachId, string> = {
   roll: 'Tap Roll. Whatever tile they land on happens to them.',
@@ -260,6 +276,9 @@ const PH_GLOSSARY: Record<GlossaryTerm, string> = {
   'Room level': `A minion room's level, bought with gold. Each level above 1: monsters posted there fight ${RAID.roomLevelBonusPct}% harder.`,
   PWR: 'Power: one number for a monster\u2019s HP, attack, defence and resistance together. Higher fights better.',
   Resisted: 'This party shrugs off part of that element. The skill still works, just less. Pick another if you can.',
+  // v1.0 docs/50
+  Directive: `A Board Meeting order for your next ${BOARD_MEETING.raids} raids: an upside with a downside. Envelopes never expire.`,
+  Nemesis: `The party that returns at raid ${NEMESIS.raidNo} of every new dungeon from Dungeon ${NEMESIS.fromDungeon}, with a counter to what beat it.`,
 };
 
 export const PLACEHOLDER: Handbook = { pages: PH_PAGES, coach: PH_COACH, explainers: PH_EXPLAINERS, glossary: PH_GLOSSARY };

@@ -7,6 +7,7 @@ import { StaffingPlan } from './StaffingPlan';
 import { addXp } from '../engine/actions';
 import { abbreviate } from '../engine/format';
 import { generateRaidParty } from '../engine/heroes';
+import { isNemesisSlot, nemesisIdentity } from '../engine/nemesis'; // v1.0 docs/50
 import { startRaid } from '../engine/raid';
 import { UiIcon } from './art';
 import type { Act } from './act';
@@ -20,7 +21,7 @@ import { GoalsStrip, type HomeLink } from './AwayGoals'; // v0.8 WP-05 / WP-11
 import { useDeskFold } from './polish/desk'; // v1.0 polish (R-063)
 import { collectAll, awaySummary } from '../engine/away'; // v0.8 WP-05
 import { DivisionSwitcher } from './Divisions';
-import { divisionsUnlocked } from '../engine/divisions';
+import { activeDivision, divisionsUnlocked } from '../engine/divisions';
 import { DirectorChair } from './Directors';
 import { Explainer, OrientationOffer, ScreenExplainer } from './help/Help';
 import { explainerDue } from './help/seen';
@@ -62,7 +63,8 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const now = useNow();
   const total = raidsToClear(company, d.n); // v1.0 readiness #9: one raid on a re-clear
   const raidNo = d.cleared ? total : Math.min(total, d.raidsWon + 1);
-  const next = useMemo(() => (d.cleared ? null : generateRaidParty(`${company.seed}:d${d.n}`, d.n, raidNo, total).info), [company.seed, d.n, d.cleared, raidNo, total]);
+  // v1.0 docs/50: the Nemesis's slot names the Nemesis (as Defend and the raid do).
+  const next = useMemo(() => (d.cleared ? null : isNemesisSlot(d.n, raidNo, total, false, activeDivision(company) === 'hq') ? { name: nemesisIdentity(company.seed).name } : generateRaidParty(`${company.seed}:d${d.n}`, d.n, raidNo, total).info), [company.seed, d.n, d.cleared, raidNo, total, company.division]); // eslint-disable-line react-hooks/exhaustive-deps
   const staff = stationedIn(d).length;
   const income = pendingIncome(company, d, now);
   const index = company.dungeons.findIndex(x => x.n === d.n);

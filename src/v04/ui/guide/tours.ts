@@ -69,6 +69,11 @@ export const DEPARTMENT_TOURS: Record<Exclude<FeatureId, 'hire' | 'stations' | '
   case_files: [
     { target: '[data-spot="case-files"]', line: 'Every hero you down is on file. Finish a page for gems and a Rare Chest.' },
   ],
+  // v1.0 R-061 (docs/50): the envelope on the HQ desk.
+  board_meetings: [
+    { target: '[data-spot="board-meeting"]', line: 'A sealed envelope from the Board. Break the seal and pick one directive for your next 3 raids.' },
+    { target: '[data-spot="board-meeting"]', line: 'Another comes twice a day. They never expire: two wait on the desk until you open one.' },
+  ],
 };
 /** The tour for a department ("Show me" on its memo row); empty for core departments. */
 export const departmentTour = (id: FeatureId): SpotStep[] => (DEPARTMENT_TOURS as Partial<Record<FeatureId, SpotStep[]>>)[id] ?? [];

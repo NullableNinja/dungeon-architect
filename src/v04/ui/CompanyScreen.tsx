@@ -21,8 +21,9 @@ import type { FeatureId } from '../engine/unlocks';
 import type { CompanySection } from './rooms'; // v0.10 navigation
 import { promotionReason } from '../engine/whyNot'; // v1.0 W4 R-018
 import { WhyNot } from './guide/Cues';
+import { BoardMeetingDesk, NemesisWall } from './special/Special'; // v1.0 docs/50
 
-const COMPANY_FEATURES: readonly FeatureId[] = ['strategy_board', 'directors', 'buyout', 'case_files'];
+const COMPANY_FEATURES: readonly FeatureId[] = ['strategy_board', 'directors', 'buyout', 'case_files', 'board_meetings'];
 
 import { coreText } from './describe';
 import type { Act } from './act';
@@ -63,12 +64,15 @@ export function CompanyScreen({ company, act, onNotice = () => {}, section, onSe
     <button type="button" className="v6-handbook-row" onClick={() => setHandbook(true)}><span className="v6-label">Employee Handbook</span><b>How everything works · replay the orientation</b></button>
     {/* v0.8 rollout (docs/35): each department appears when it opens; one quiet chip names the next. */}
     <div className="v7-company-row">
+      {/* v1.0 R-061 (docs/50): the Board Meeting desk, first: the envelope waits here */}
+      <BoardMeetingDesk company={company} act={act} defaultOpen={section === 'board_meeting'} onClosed={linked('board_meeting')} />
       {strategyBoardVisible(company) && <StrategyBoardButton company={company} act={act} defaultOpen={section === 'strategy_board'} onClosed={linked('strategy_board')} />}
       <Gate company={company} id="case_files"><CaseFilesButton company={company} act={act} defaultOpen={section === 'case_files'} onClosed={linked('case_files')} /></Gate>
       <Gate company={company} id="buyout"><BuyoutButton company={company} act={act} onNotice={onNotice} defaultOpen={section === 'buyout'} onClosed={linked('buyout')} /></Gate>
       <Gate company={company} id="directors"><button type="button" className="v6-handbook-row" data-spot="directors" onClick={() => setBoard(true)}><span className="v6-label">The Board of Directors</span><b>{(company.directors ?? []).length} of 6 Lords on the board</b></button></Gate>
     </div>
     <LockedChip company={company} ids={strategyBoardVisible(company) ? COMPANY_FEATURES.filter(id => id !== 'strategy_board') : COMPANY_FEATURES} />
+    <NemesisWall company={company} />{/* v1.0 docs/50: the Nemesis on the HQ wall, once you have met it */}
     <Drawer open={board} onClose={() => { setBoard(false); linked('directors')?.(); }} title="Board of Directors" wide><DirectorsScreen company={company} act={act} /></Drawer>
     <HandbookDrawer open={handbook} onClose={() => { setHandbook(false); linked('handbook')?.(); }} company={company} onReplayOrientation={() => { act(requestOrientation); setHandbook(false); }} />
     <SceneBanner id="bg_company" />

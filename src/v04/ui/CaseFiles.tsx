@@ -12,6 +12,7 @@ import type { Act } from './act';
 import { withReward } from './reward/store'; // v0.8 WP-06
 import { claimMoment } from './reward/moments'; // v0.8 WP-06
 import './v07.css';
+import { RivalryFile } from './special/Special'; // v1.0 docs/50
 
 // v0.7 art plumbing: page names come from caseFiles.json, else the class names and 'Special Cases'.
 const pageName = (id: AlbumPageId) => albumPageTitle(id);
@@ -53,6 +54,7 @@ export function CaseFilesBinder({ company, act, initialPage, artUrl = companyArt
   const binder = artUrl('binder_page'), stamp = artUrl('stamp_case_closed');
   return <div className={`v7-binder ${binder ? 'v9-binder-art' : ''}`} data-page={page} style={binder ? { ['--binder-art' as string]: url(binder) } : undefined}>
     <p className="v7-dim">Every adventurer your dungeon downs files a card. Defeat story parties and champions for Special Cases. {filedTotal(company)}/{cardTotal()} on file.</p>
+    {special && <RivalryFile company={company} />}{/* v1.0 docs/50: the Nemesis's file, beside the Special Cases */}
     <div className="v7-tabs" role="tablist" aria-label="Case Files pages">
       {PAGE_IDS.map(id => { const p = pageProgress(company, id); const tab = artUrl(`page_${id}`); return <button key={id} type="button" role="tab" aria-selected={id === page} data-complete={p.complete}
         className={tab ? 'v9-tab-art' : undefined} onClick={() => setPage(id)}>{tab && <img className="v9-tab-icon" src={tab} alt="" aria-hidden="true" draggable={false} />}{pageName(id)} {p.owned}/{p.total}</button>; })}

@@ -29,6 +29,7 @@ Code: `src/v04/engine/unlocks.ts` holds the one ordered schedule (`FEATURE_UNLOC
 | 6 | Strategy Board | After Dungeon 3 | Company | Souls buy permanent upgrades for traps, hiring, gold and skills. |
 | 7 | Hiring Contracts (v0.10 R-011) | After 4 wins in Dungeon 3 (was the Dungeon 3 clear) | Hire | Gems sign a Legendary monster, with a new type guaranteed before long. |
 | 7b | Battle stances (v0.10, docs/40) | After Dungeon 3 | Home | Every post gets a stance: hold the line, go all-out, protect the boss or focus the healer. Set it in Manage. |
+| 7c | Board Meetings (v1.0 R-061, Decision 10, [docs/50](50_RIVALS_AND_BOARD_MEETINGS.md)) | After Dungeon 3 | Company (HQ › Company › Board Meeting) | Twice a day a sealed envelope from the Board waits on the HQ desk: one directive for your next 3 raids. |
 | 8 | Board of Directors (v0.10 R-011: the D4 bundle split) | After 5 wins in Dungeon 4 (was the Dungeon 4 clear; three Lords have joined by then) | Company | The Lords you beat have joined your board. Seat one in a dungeon and it fights the final battle. |
 | 9 | Room levels | After Dungeon 4 | Home | Remodelling rooms pays off now: every room level makes the monsters posted there stronger. |
 | 9b | Remodel (Franchise Builder, v0.9 WP-12, docs/38; v0.10 R-011) | After 4 wins in Dungeon 5 (was the Dungeon 4 clear) | Home (Remodel chip) | Redraw any dungeon between raids: move rooms and traps, spend permits, line tiles up for synergies. |
@@ -79,6 +80,7 @@ A buyout resets the dungeon track to dungeon 1. A buyout also requires a Dungeon
 | Red Tape (v0.9) | a raid running with Red Tape, or a nudge ever spent (`seen` mark `red_tape:used`) |
 | Workplace Incidents (v0.10) | a raid running with incidents (`raid.incidents`) |
 | Battle stances (v0.10) | any post with a stance other than Balanced (`dungeon.stances`) |
+| Board Meetings (v1.0) | a Board Meeting record on the company (`boardMeeting`) |
 | Daily Briefing | an objective claimed, a streak, or its explainer read |
 | Temp Agency | temps on any desk |
 | Strategy Board | any node owned, or its explainer read |

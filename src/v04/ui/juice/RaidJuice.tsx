@@ -16,7 +16,9 @@ import { announce } from '../a11y/announce'; // v1.0 W5 R-087
 import { play } from '../sound';
 import type { RaidJournal } from './journal';
 import { autoBeatMs, prefersReducedMotion, tumbleMs } from './motion';
+import { counterText, nemesisIdentity } from '../../engine/nemesis'; // v1.0 docs/50: the Nemesis intro is this card's variant
 import './juice.css';
+import '../special/special.css'; // v1.0 docs/50: the Nemesis variant's styles
 
 const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 function DieFace({ value, tumbling }: { value: number; tumbling: boolean }) {
@@ -105,8 +107,8 @@ export function TrapCombo({ j, landed }: { j: RaidJournal | null; landed: string
 }
 
 const seenChampions = new Set<string>();
-/** Whether raid `seed` still owes its champion intro (once per raid in this tab). */
-export const championIntroDue = (r: RaidState) => !!r.info.champion && r.turn === 0 && !seenChampions.has(r.seed);
+/** Whether raid `seed` still owes its champion intro (once per raid in this tab). v1.0 docs/50: a Nemesis visit too. */
+export const championIntroDue = (r: RaidState) => (!!r.info.champion || !!r.nemesis) && r.turn === 0 && !seenChampions.has(r.seed);
 /**
  * R-027 (DANA-06, PRIYA-11): a champion arrives with build-up. Your Heart's boss on the left, the champion on the right,
  * a VS stamp and the party's opening line. It holds the raid like a drawer, so autopilot waits; under Auto-continue it
@@ -127,12 +129,15 @@ export function ChampionIntro({ company, r, auto, speed, onDone, onHand }: { com
   }, [auto, speed]); // eslint-disable-line react-hooks/exhaustive-deps
   const d = dungeonOf(company, r.dungeon);
   const bossUid = d.bosses.final[0], boss = bossUid ? company.monsters.find(m => m.uid === bossUid) : undefined;
-  const lead = [...r.heroes].sort((a, b) => b.level - a.level)[0]!;
+  const nem = r.nemesis; // v1.0 docs/50: the Nemesis variant (its leader, its memory, the counter it brought)
+  const lead = nem ? r.heroes.find(h => h.name === nemesisIdentity(company.seed).leader) ?? r.heroes[0]! : [...r.heroes].sort((a, b) => b.level - a.level)[0]!;
   const cls = CONTENT.adventurers.classes.find(c => c.id === lead.classId)?.name ?? lead.classId;
-  return <div className={`v5-overlay jc-champ ${reduced ? 'jc-still' : ''}`} role="dialog" aria-modal="true" aria-label={`Champion raid: ${r.info.name}`} data-champion-intro ref={box}>
+  const counter = nem?.counter ? counterText(nem.counter) : null;
+  const record = company.nemesis;
+  return <div className={`v5-overlay jc-champ ${reduced ? 'jc-still' : ''}`} role="dialog" aria-modal="true" aria-label={nem ? `Nemesis raid: ${r.info.name}` : `Champion raid: ${r.info.name}`} data-champion-intro {...(nem ? { 'data-nemesis-intro': nem.visit } : {})} ref={box}>
     <div className="jc-champ-card">
-      <small className="jc-kicker">Management escalation</small>
-      <h2 className="jc-champ-title">Champion incoming</h2>
+      <small className="jc-kicker">{nem ? (nem.visit === 1 ? 'A rival party' : 'Old business') : 'Management escalation'}</small>
+      <h2 className="jc-champ-title">{nem ? (nem.visit === 1 ? 'Meet your Nemesis' : nem.retry ? 'Your Nemesis, again' : 'Your Nemesis returns') : 'Champion incoming'}</h2>
       <div className="jc-vs-row">
         <figure className="jc-polaroid jc-from-left">{boss ? <MonsterSprite look={boss.look} type={boss.type} pose="action" /> : <span className="jc-empty-desk">Empty desk</span>}
           <figcaption>{boss ? (boss.name ?? 'Your boss') : 'Nobody at the Heart'}<small>{CONTENT05.board.bosses.final}</small></figcaption></figure>
@@ -142,6 +147,8 @@ export function ChampionIntro({ company, r, auto, speed, onDone, onHand }: { com
       </div>
       <p className="jc-champ-party"><b>{r.info.name}</b> · {r.heroes.length} hero{r.heroes.length === 1 ? '' : 'es'}</p>
       <blockquote className="jc-champ-quote">“{r.info.intro || lead.line}”</blockquote>{/* v1.0 UX pass 2 (#13): the champion's own intro, not a personality bark ("Already done!") */}
+      {counter && <p className="sp-counter-chip" data-nemesis-counter>They brought {counter.item}. {counter.effect}</p>}
+      {nem && record && record.met > 1 && <p className="sp-record">Your record: beaten {record.beaten} · got away {record.escaped}</p>}
       {auto && <p className="v5-autonext">Auto-continue opens the doors in a moment.</p>}
       <div className="jc-actions">
         {auto && onHand && <button type="button" className="v4-secondary" onClick={() => { onHand(); finish(); }}>Herd this one by hand</button>}

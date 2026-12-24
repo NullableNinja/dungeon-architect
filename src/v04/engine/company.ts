@@ -13,6 +13,8 @@ import { newStats, type LifetimeStats } from './lifetime';
 import { newTalents, type Talents } from './talents';
 import type { DivisionId } from './divisionsText'; // v0.7b divisions
 import { stageFirstDungeon } from './firstSession'; // v0.8 WP-03
+import type { NemesisState } from './nemesis'; // v1.0 docs/50
+import type { BoardMeetingState } from './boardMeeting'; // v1.0 R-061
 
 export interface CompanyState {
   version: 2;
@@ -85,6 +87,10 @@ export interface CompanyState {
    * offline taper starts here, so supervisors pay full rate while you play, Collect or not. Absent = the last Collect.
    */
   lastActive?: number;
+  /** v1.0 (docs/50): the Nemesis party's memory of you (absent = never met). Repaired on load. */
+  nemesis?: NemesisState;
+  /** v1.0 R-061 (docs/50): Board Meeting envelopes on the HQ desk and the directive in force (absent = none yet). */
+  boardMeeting?: BoardMeetingState;
 }
 
 /**

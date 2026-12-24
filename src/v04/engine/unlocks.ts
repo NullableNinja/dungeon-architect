@@ -19,6 +19,7 @@ export const FEATURE_IDS = [
   // Tiered.
   'traps', 'treasury', 'forge', 'incidents', 'red_tape', 'daily_briefing', 'temp_agency', 'strategy_board', 'contracts', 'stances', 'room_levels', 'remodel', 'directors',
   'merging', 'buyout', 'divisions', 'careers', 'item_audits', 'case_files',
+  'board_meetings', // v1.0 R-061 (docs/50): Board Meeting envelopes, at the Dungeon 3 clear
 ] as const;
 export type FeatureId = typeof FEATURE_IDS[number];
 
@@ -88,6 +89,9 @@ export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
   // v0.10 battle controls (docs/40): a stance per post, set in Manage or at the start of a fight.
   { id: 'stances', name: 'Battle stances', rule: { kind: 'cleared', dungeon: 3 }, where: 'home',
     line: 'Every post gets a stance: hold the line, go all-out, protect the boss or focus the healer. Set it in Manage.' },
+  // v1.0 R-061 (Decision 10, docs/50): twice a day a sealed envelope on the HQ desk; it never expires.
+  { id: 'board_meetings', name: 'Board Meetings', rule: { kind: 'cleared', dungeon: 3 }, where: 'company',
+    line: 'Twice a day a sealed envelope from the Board waits on the HQ desk: one directive for your next 3 raids.' },
   // v0.10 R-011 (Decision 12, MARCUS-10): the Dungeon 4 bundle is split. The Board opens mid-Dungeon 4 (its 5th win,
   // with the three Lords beaten so far), room levels at the D4 clear, Remodel mid-Dungeon 5 (its 4th win).
   { id: 'directors', name: 'Board of Directors', rule: { kind: 'wins', dungeon: 4, wins: 5 }, where: 'company',
@@ -195,6 +199,7 @@ export function usedBefore(c: CompanyState, id: FeatureId): boolean {
     // v0.10 battle controls: a raid already running with incidents; any post already given a stance.
     case 'incidents': return c.raid?.incidents !== undefined;
     case 'stances': return c.dungeons.some(d => Object.values(d.stances ?? {}).some(st => st !== 'balanced'));
+    case 'board_meetings': return !!c.boardMeeting; // v1.0 R-061
     default: return false;
   }
 }

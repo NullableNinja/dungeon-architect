@@ -1,0 +1,95 @@
+/* v1.0 "make it special" (docs/50): the Board Meeting desk, the envelope, the minutes, the Nemesis wall and stamp.
+   Infernal scrapbook theme tokens (theme09.css); every control is at least 44 px; text at least 12 px. */
+
+.sp-desk-row { min-height: 44px; }
+.sp-desk-line { display: inline-flex; align-items: center; gap: 8px; }
+.sp-mini-envelope { position: relative; display: inline-block; width: 30px; height: 21px; flex: none; border-radius: 3px;
+  background: linear-gradient(160deg, #fffaf0, #efe2c4); border: 1px solid #c8b48a; box-shadow: 0 1px 0 rgb(0 0 0 / .15); }
+.sp-mini-envelope::before { content: ''; position: absolute; inset: 0 0 45% 0; background: linear-gradient(to bottom right, transparent 49%, #d9c89f 50%) left / 50% 100% no-repeat, linear-gradient(to bottom left, transparent 49%, #d9c89f 50%) right / 50% 100% no-repeat; }
+.sp-mini-envelope::after { content: ''; position: absolute; left: 50%; top: 42%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
+  background: var(--art-seal-horn-ember, radial-gradient(circle at 38% 32%, var(--v9-wax-hi), var(--v9-wax) 55%, var(--v9-wax-dk))) center / contain no-repeat; }
+.sp-mini-envelope i { position: absolute; inset: -4px -4px 4px 4px; z-index: -1; border-radius: 3px; background: #e9dcbc; border: 1px solid #c8b48a; }
+
+/* ---------- the desk ---------- */
+.sp-desk { display: grid; gap: 12px; justify-items: center; text-align: center; }
+.sp-envelope-stage { position: relative; display: grid; justify-items: center; gap: 8px; padding-top: 6px; }
+.sp-envelope { position: relative; width: min(300px, 82vw); height: 188px; min-height: 44px; padding: 0; border: 1px solid #c8b48a; border-radius: 6px; cursor: pointer;
+  background: linear-gradient(170deg, #fffaf0 0%, #f3e7cb 70%, #e8d7b1 100%); box-shadow: 0 10px 18px rgb(43 23 10 / .25), 0 2px 0 rgb(0 0 0 / .12);
+  transform: rotate(-2deg); animation: sp-arrive 520ms cubic-bezier(.2, .9, .3, 1.2) both; overflow: visible; color: var(--v9-ink); }
+.sp-envelope:disabled { cursor: default; filter: saturate(.85); }
+.sp-envelope:focus-visible { outline: 3px solid var(--v9-tomato); outline-offset: 4px; }
+.sp-flap { position: absolute; inset: 0 0 38% 0; clip-path: polygon(0 0, 100% 0, 50% 100%); background: linear-gradient(to bottom, #efe1bf, #e2cfa3); border-radius: 6px 6px 0 0;
+  transform-origin: 50% 0; transition: transform 420ms ease 160ms; }
+.sp-seal { position: absolute; left: 50%; top: 62%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%;
+  background: var(--art-seal-horn-ember, radial-gradient(circle at 38% 32%, var(--v9-wax-hi), var(--v9-wax) 55%, var(--v9-wax-dk))) center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / .3)); }
+.sp-seal-fx { position: absolute; left: 50%; top: 62%; width: 120px; height: 120px; margin: -60px 0 0 -60px; pointer-events: none; }
+.sp-addressed { position: absolute; left: 12px; bottom: 10px; display: grid; text-align: left; font-family: var(--v9-hand); font-size: 1rem; line-height: 1.1; color: var(--v9-ink-2); }
+.sp-addressed small { font-family: var(--v9-body); font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--v9-tomato-ink); }
+.sp-envelope.breaking .sp-seal { animation: sp-crack 560ms ease-in both; }
+.sp-envelope.breaking .sp-flap { transform: rotateX(180deg) translateY(-2px); }
+.sp-second { position: absolute; z-index: -1; top: 12px; width: min(300px, 82vw); height: 188px; border-radius: 6px; background: #eadcb8; border: 1px solid #c8b48a; transform: rotate(3deg) translate(10px, 6px); }
+.sp-held { margin: 0; font-weight: 700; color: var(--v9-ink); }
+@keyframes sp-arrive { 0% { opacity: 0; transform: translateY(-24px) rotate(-8deg); } 100% { opacity: 1; transform: rotate(-2deg); } }
+@keyframes sp-crack { 0% { transform: none; } 30% { transform: scale(1.12) rotate(-6deg); } 100% { opacity: 0; transform: scale(.6) rotate(24deg) translateY(30px); } }
+
+/* ---------- the minutes ---------- */
+.sp-letter { display: grid; gap: 10px; padding: 14px 12px; border-radius: 6px; color: var(--v9-ink);
+  background: linear-gradient(#fffdf6, #fbf3df); border: 1px solid #d8c69c; box-shadow: 0 4px 10px rgb(43 23 10 / .18); animation: sp-unfold 380ms ease-out both; }
+.sp-letter-head small { font-weight: 900; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--v9-tomato-ink); }
+.sp-letter-head h3 { margin: 2px 0 0; font-family: var(--v9-hand); font-weight: 400; font-size: 1.2rem; line-height: 1.2; }
+.sp-directives { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sp-directive { display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'name btn' 'up btn' 'down btn'; align-items: center; column-gap: 10px; row-gap: 2px;
+  padding: 10px; border-radius: 4px; background: #fff; border: 1px solid #e2d4b0; border-left: 5px solid var(--v9-plum, #6b3a6b); }
+.sp-directive-name { grid-area: name; font-size: 1.02rem; }
+.sp-up { grid-area: up; color: #1f6b3a; font-weight: 700; font-size: .9rem; }
+.sp-down { grid-area: down; color: var(--v9-tomato-ink); font-weight: 700; font-size: .9rem; }
+.sp-up small, .sp-down small { display: inline-block; min-width: 4.6em; font-size: .75rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.sp-adopt { grid-area: btn; min-width: 88px; min-height: 44px; }
+.sp-table { min-height: 44px; justify-self: center; }
+@keyframes sp-unfold { 0% { opacity: 0; transform: scaleY(.6); transform-origin: 50% 0; } 100% { opacity: 1; transform: none; } }
+
+/* ---------- the directive in force (a sticky note) ---------- */
+.sp-sticky { display: grid; gap: 2px; width: min(300px, 90%); padding: 10px 12px; text-align: left; color: var(--v9-ink); background: var(--v9-note); border-bottom: 3px solid var(--v9-note-edge);
+  transform: rotate(1.5deg); box-shadow: 0 4px 8px rgb(0 0 0 / .18); }
+.sp-sticky small { font-weight: 900; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; }
+.sp-sticky b { font-family: var(--v9-hand); font-weight: 400; font-size: 1.25rem; }
+.sp-sticky span { font-size: .85rem; }
+.sp-sticky em { font-style: normal; font-weight: 800; }
+
+/* ---------- the Nemesis wall (HQ › Company) ---------- */
+.sp-wall { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: center; margin: 8px 0; padding: 10px 12px; border-radius: 6px; color: var(--v9-ink);
+  background: linear-gradient(#fffaf0, #f5ead0); border: 1px solid #d8c69c; }
+.sp-wall-photo { margin: 0; padding: 4px 4px 2px; background: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / .2); transform: rotate(-3deg); text-align: center; }
+.sp-wall-photo > :first-child { width: 76px; height: 76px; }
+.sp-wall-photo figcaption { font-size: .75rem; font-weight: 700; line-height: 1.15; }
+.sp-wall-copy { display: grid; gap: 2px; }
+.sp-wall-copy small { font-weight: 900; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--v9-tomato-ink); }
+.sp-wall-copy b { font-size: 1.05rem; }
+.sp-wall-copy span { font-size: .85rem; }
+.sp-wall-counter { color: var(--v9-ink-2); }
+.sp-trophy { font-weight: 800; color: var(--v9-plum-dk, #4a2450); }
+
+/* ---------- the statement ---------- */
+.sp-nem-stamp { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; margin: 6px 0 10px; }
+.sp-stamp { display: inline-grid; place-items: center; padding: 6px 10px; font-family: var(--v9-body); font-weight: 900; font-size: .9rem; line-height: 1.05; letter-spacing: .1em; text-align: center;
+  text-transform: uppercase; color: var(--v9-tomato-ink); border: 3px double var(--v9-tomato); border-radius: 4px; background: rgb(255 250 240 / .85); transform: rotate(-7deg);
+  animation: sp-stamp 300ms cubic-bezier(.3, 1.6, .5, 1) 200ms both; }
+.sp-nem-line { margin: 0; font-size: .9rem; color: var(--v9-ink); }
+.sp-nem-line.lost { margin: 4px 0 8px; padding: 6px 8px; background: var(--v9-note); border-left: 4px solid var(--v9-note-edge); }
+@keyframes sp-stamp { 0% { opacity: 0; transform: scale(2.2) rotate(-7deg); } 100% { opacity: 1; transform: rotate(-7deg); } }
+
+/* ---------- the Nemesis intro (a variant of the champion card) ---------- */
+.jc-champ[data-nemesis-intro] .jc-champ-card { border-top: 6px solid var(--v9-plum, #6b3a6b); }
+.sp-counter-chip { display: inline-block; margin: 0; padding: 6px 10px; border-radius: 4px; font-weight: 800; font-size: .85rem; color: var(--v9-ink); background: var(--v9-note); border: 1px dashed var(--v9-note-edge); }
+.sp-record { margin: 0; font-size: .85rem; color: var(--v9-on-dark, #f1e6cf); }
+
+/* Reduced motion: everything is shown in its final state. */
+.sp-still, .sp-still * { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .sp-envelope, .sp-envelope *, .sp-letter, .sp-stamp, .sp-flap { animation: none !important; transition: none !important; }
+}
+
+/* ---------- the raid header: the directive's sticky note and the Nemesis tag ---------- */
+.sp-raid-note { display: inline-flex; align-items: center; padding: 2px 8px; font-size: .75rem; font-weight: 800; color: var(--v9-ink); background: var(--v9-note); border-bottom: 2px solid var(--v9-note-edge); transform: rotate(-1.5deg); }
+.sp-raid-note.nemesis { color: #fff; background: var(--v9-plum, #6b3a6b); border-bottom-color: var(--v9-plum-dk, #4a2450); }
