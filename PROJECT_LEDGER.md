@@ -2835,6 +2835,25 @@ Each commit must include at least one new change marker. Include date/time with 
 - Lead calls (docs/43): the offline taper and the stance numbers. Copy corrected so the game never promises 8 hours: the Handbook (both copies) states the taper and computes "about 56 minutes" from OFFLINE; the stop cue no longer says supervisors keep earning.
 - Evidence: 1,655 tests passed (74 skipped); all art validators PASS. [Work log](worklogs/claude/20261225-claude-v0109-001.md).
 
+<!-- change: 20261223-claude-v0109-live-001 -->
+### 20261223-claude-v0109-live-001 — v0.10.9 verified live
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.9 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 2980c99 (bundle index-Qy7D5l17.js) after 220 s. Live phone smoke: 54 passed .
+<!-- change: 20261225-claude-v1-special-001 -->
+### 20261225-claude-v1-special-001 — "Make it special" #2 and #3: the Nemesis and Board Meeting envelopes (R-061, Decision 10; doc 50)
+- Date: 2026-12-24 UTC (v1.0 readiness batch, dated 2026-12-25). Actor: Claude (game designer-engineer sub-agent). Worktree branch reset to local `v1-int` at 61fc435 (0.10.9). One commit; not pushed; version unchanged. New rules: for the lead's review and Tommy's playtest.
+- **The Nemesis** ([doc 50 §1](docs/50_RIVALS_AND_BOARD_MEETINGS.md)): one named trio per company (from the root seed, so it survives a buyout) at raid 3 of every new HQ dungeon from D4; +8% HP / +4% attack, +3% a defeat up to 2; remembers the last fight and brings a counter (the trap that beat it at half damage, or a stance stat); lines quote the last fight; the champion card's intro variant (files itself under Auto-continue); "Nemesis defeated" stamp, a Rivalry file in Case Files (once, on no page) and a card on the HQ wall. Optional `nemesis` fields with repair.
+- **Board Meetings** (doc 50 §2): rollout `board_meetings` at the D3 clear (memo, Spotlight, Handbook, glossary); an envelope every 12 h on the HQ desk, hold 2, never expire, free; the seal breaks (`seal_break`) to 3 of 7 directives for the next 3 raids played to the end (a Leave never uses one); sticky note on desk, raid header and statement; HQ dot and badge; Auto-continue never waits. Priya's five rules checked (doc 50 §2.3). Optional `boardMeeting` / `directive` fields with repair.
+- **Simulated** (realistic player, 40 h): Nemesis raids won 72.8% (the slot without it 71.3%; idle 75.7%). Guards off → on: continuous 8 seeds 8–12 h 71.6 → 71.0%, 30–40 h 73.1 → 72.3%, ratio 1.07 → 1.00; idle 30–40 h 71.6 → 66.3%, depth 1.38× continuous. Every envelope opened (greedy): continuous 72.6% / 75.7% / 1.00; idle 66.8% at 30–40 h, gold ≤ 1.4 × 10¹⁰ by day 35. Directives on 768 paired raids each: −2.7 to +4.2 points against −40% to +80% of one kind of pay; none dominates. Grudge cap 4 → 2 after the first run (30–40 h 65.8%).
+- **Evidence:** `npx tsc --noEmit` clean; `npx vitest run --maxWorkers=2`: 107 files passed, 11 skipped; 1,684 tests passed, 75 skipped (new: tests/v1-special.test.ts 20, tests/v1-special-ui.test.tsx 9; tests/v1-a11y.test.tsx green). `LONG_GUARDS=1 npx vitest run --maxWorkers=2 tests/v10-balance.test.ts`: 53/53 (new guard: every envelope opened, continuous and idle). `npm run build` OK. All 11 `art-source/*/validate.py` PASS. Phone smoke 54/54 (local config importing playwright.config.mjs, chromium at /opt/pw-browsers/chromium, port 4729; not committed). 390×844 screenshots of the Nemesis intro, the defeated statement, the envelope opening and the choice, looked at (session scratchpad). Re-ruled: tests/v08-unlocks (the D3 clear also opens Board Meetings). [Work log](worklogs/claude/20261225-claude-v1-special-001.md).
+- **Open:** Tommy's approval of both rules and the numbers (doc 50 §5); the 8–12 h continuous window sits at 71–72.6% on 8 seeds with the baseline at 71.6% (noise at the band edge); an arriving envelope is badged, not toasted; copy is a draft for the narrative owner; trophy and stamp art are CSS stand-ins (a doc 48 candidate). Avoided the other team's areas (BattleView, stance memoisation, theft and benched monsters, tab handover, shift clock, away-sheet stacking).
+
+<!-- change: 20261225-claude-v0110-001 -->
+### 20261225-claude-v0110-001 — version 0.11.0 (the Nemesis and Board Meeting envelopes)
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.11.0 release, branch v1-int.
+- v0.11.0 = v0.10.9 + doc 50 (7e58fae): a recurring rival party that remembers your last fight and brings one counter, with a trophy and Case File on defeat; sealed Board Meeting envelopes on the HQ desk with trade-off directives that never expire. Lead approves doc 50's numbers (docs/43). Every doc 44 guard holds (LONG_GUARDS 53/53 on the branch).
+- Evidence: [work log](worklogs/claude/20261225-claude-v0110-001.md); the clean-copy release checks follow.
+
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
@@ -2961,3 +2980,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source 61fc435493ec70eb97d906b4d10ea0e7ac961831 (tree a2d53731c08af1fcc8b3a822c953826f869b8d4a) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1655 tests (74 skipped), phone smoke 54/54. Previous deployment 486674a.
 - Milestone: v0.10.9: economy and pacing — supervisors pay full rate while you play and a while after, then taper; late fights end faster (sudden death from Dungeon 5); after selling the company you re-clear old dungeons in one raid; gentler early walls; retuned stances; nothing in the Briefing expires
 - Evidence: [work log](worklogs/claude/20261223-claude-v0109-publish-001.md); live verification follows.
+
+<!-- change: 20261223-claude-v0110-publish-001 -->
+### 20261223-claude-v0110-publish-001 — Publish v0.11.0 to GitHub Pages
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.11.0 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source bc177143e2b8ffab35056789115be5c389014c18 (tree c02e1154b0bf3b864df8b294d55979b280b6af63) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1684 tests (75 skipped), phone smoke 54/54. Previous deployment 2980c99.
+- Milestone: v0.11.0: the Nemesis — a rival hero party that returns each dungeon, remembers your last fight and brings a counter — and Board Meeting envelopes: sealed trade-off directives on the HQ desk twice a day that never expire
+- Evidence: [work log](worklogs/claude/20261223-claude-v0110-publish-001.md); live verification follows.
