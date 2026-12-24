@@ -2987,3 +2987,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source bc177143e2b8ffab35056789115be5c389014c18 (tree c02e1154b0bf3b864df8b294d55979b280b6af63) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1684 tests (75 skipped), phone smoke 54/54. Previous deployment 2980c99.
 - Milestone: v0.11.0: the Nemesis — a rival hero party that returns each dungeon, remembers your last fight and brings a counter — and Board Meeting envelopes: sealed trade-off directives on the HQ desk twice a day that never expire
 - Evidence: [work log](worklogs/claude/20261223-claude-v0110-publish-001.md); live verification follows.
+
+<!-- change: 20261224-codex-chatgpt-draft-publish-001 -->
+### 20261224-codex-chatgpt-draft-publish-001 — publish the mobile draft to Pages
+- Date: 2026-12-24 UTC. Codex, on `gh-pages` from `db8b675`.
+- Built PR #39 source `ed0829c` for `/dungeon-architect/chatgpt-draft/`. The draft has independent saves, settings, locks, service worker scope and offline caches. Production assets retain their previous bytes.
+- Staging verified both games in one Chromium session, a persisted draft roll and offline launch for each scope. [Work log](worklogs/codex/20261224-codex-chatgpt-draft-publish-001.md).
