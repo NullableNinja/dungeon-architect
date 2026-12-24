@@ -2827,3 +2827,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - Saves: `lastActive`, `daily.carried`, `RaidOutcome.voucherGold` and `autopilotPause` are optional; golden saves round-trip. No rng stream moved. [Work log](worklogs/claude/20261225-claude-v1-econ-001.md).
 - **Short / open:** idle ÷ continuous 1.5–1.7× at 10–30 h; All-out still best in 7 of 16 slots, Protect in none; crew-proof parties with no tank and no healer (Ranger/Mage, Mage/Mage, Ranger/Barbarian/Bard, solo Ranger) win 100% for any crew (a small-party parity buff was tried and not shipped); second Director seat not built.
 - Next: lead review of doc 44 §6; Tommy's call on the taper strength and the stance numbers; merge onto v1-int. UX: read `lastOutcome.autopilotPause`, `voucherGold`, `daily.carried` and `nextRunLine`; keep the V04App `markPresent` line.
+
+<!-- change: 20261225-claude-v0109-001 -->
+### 20261225-claude-v0109-001 — version 0.10.9 (economy and pacing readiness pass)
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.10.9 release, branch v1-int.
+- v0.10.9 = v0.10.8 + the economy pass (e0aa039, doc 44 §6): offline taper and slower supervisor growth past D4 (idle-schedule 40 h guard), sudden death from D5, one-raid re-clears after a buyout with the "next run reaches D[best]" line, softer D1/D2 early raids, stance retune, auto-remodel never makes a board worse, nothing in the Briefing expires, vouchers past the cap pay gold, Leave pays no toll and no crate credit (V1-05).
+- Lead calls (docs/43): the offline taper and the stance numbers. Copy corrected so the game never promises 8 hours: the Handbook (both copies) states the taper and computes "about 56 minutes" from OFFLINE; the stop cue no longer says supervisors keep earning.
+- Evidence: 1,655 tests passed (74 skipped); all art validators PASS. [Work log](worklogs/claude/20261225-claude-v0109-001.md).

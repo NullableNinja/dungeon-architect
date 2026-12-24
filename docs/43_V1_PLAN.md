@@ -146,6 +146,8 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Doc 41 decisions 3–15 | take the roadmap's recommendation unless Tommy says otherwise; recorded here as each lands | lead (delegated) |
 | Publishing: publish every build as soon as its checks pass, without asking (standing approval, 2026-12-24) | yes | Tommy |
 | Navigation: Defend on every screen, rooms as menus | yes | Tommy |
+| Offline taper: full pay while playing and 30 min after, then halving every 18 min (a long absence banks ~56 min of pay, was 8–12 h); stops the idle runaway (gold by day 35 1.3×10¹⁶ → under 10¹⁰). Tunable in OFFLINE (data05.ts) if Tommy finds it stingy | yes; ships in v0.10.9 | lead (delegated) |
+| Stance retune: All-out +15/−35, Hold −5/+35, Protect ATK −5 (All-out best in 7 of 16 party slots, was 12) | yes | lead (delegated) |
 | V1-12: gear rolled past D49 keeps its level (no cap at 100 like the Blacksmith) | keep as rolled; no rule change | lead |
 | V1-02: a save code re-imported replays the same raid (save-scum) | accept: single-player, the player's own backup | lead |
 | V1-05: leaving right after the first fight farms gear 3–4× (door toll + milestone crate) | fix: the crate counts only raids played to the end; next balance round | lead |

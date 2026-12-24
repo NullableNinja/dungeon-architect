@@ -37,7 +37,7 @@ export function StopCue({ reason, onClockOut, compact = false, supervisors = fal
   if (compact) return <p className="ux2-stop ux2-stop-compact" data-stop-cue="auto"><b>Good place to stop.</b> {reason}
     <button type="button" className="v4-secondary" data-clock-out onClick={onClockOut}>Clock out</button></p>;
   return <section className="ux2-stop" data-stop-cue="hand" aria-label="A good place to stop">
-    <p><b>A good place to stop.</b> {reason} {supervisors ? 'Supervisors keep earning while you’re away, and nothing here expires.' : 'Nothing here expires while you’re away.'}</p>
+    <p><b>A good place to stop.</b> {reason} {supervisors ? 'Supervisors keep the shop open for a little while after you leave, and nothing here expires.' : 'Nothing here expires while you’re away.'}</p>
     <div className="ux2-stop-actions">
       <button type="button" className="v4-secondary" onClick={() => setHidden(true)}>Keep going</button>
       <button type="button" className="v4-primary" data-clock-out onClick={onClockOut}>Clock out</button>
