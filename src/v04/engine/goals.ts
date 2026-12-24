@@ -6,9 +6,9 @@ import type { CompanyState } from './company';
 import { CONTENT, monsterText } from './content';
 import { themeText, trapText } from './content05';
 import { MAX_RANK } from './data';
-import { dungeonName, managerCost, partiesToClear, reviewRaids } from './data05';
+import { dungeonName, managerCost, reviewRaids } from './data05';
 import { ensureDaily, claimableCount, type DailyObjective } from './daily';
-import { capacity, postOf, tileUpgradeCost, type DungeonState } from './dungeon';
+import { capacity, postOf, raidsToClear, tileUpgradeCost, type DungeonState } from './dungeon';
 import { FIRST_SESSION, isInterim } from './firstSession';
 import { attributeCost, canPromote, rankCap } from './economy';
 import { abbreviate } from './format';
@@ -135,7 +135,7 @@ export function longGoal(c: CompanyState): Goal | null {
   const options: (Goal & { progress: number })[] = [];
   const d = frontierOf(c);
   if (!d.cleared) {
-    const total = partiesToClear(d.n);
+    const total = raidsToClear(c, d.n); // v1.0 readiness #9
     options.push({ id: `clear:${d.n}`, text: `Clear ${dname(d)}`, detail: `${d.raidsWon}/${total} raids`, free: false, progress: d.raidsWon / total, go: { dungeon: d.n } });
   }
   let page: { id: AlbumPageId; owned: number; total: number } | null = null;

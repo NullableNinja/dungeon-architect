@@ -39,7 +39,7 @@
     {
       "id": "loot",
       "title": "Loot, Souls & Theft",
-      "body": "Downed heroes drop all carried gear and pay souls. Every surviving visitor surrenders one item on departure. Win for the prize pot, loot sack with interest, and hero purses. If they beat your final boss, they steal 15% of banked gold (capped) and one unworn item, if available (locked or not; never this raid's loot). Leaving mid-raid counts as a loss, and the party walks out with the same theft.",
+      "body": "Downed heroes drop all carried gear and pay souls. Every surviving visitor surrenders one item on departure. Win for the prize pot, loot sack with interest, and hero purses. If they beat your final boss, they steal 15% of banked gold (capped) and one unworn item, if available (locked or not; never this raid's loot). Leaving mid-raid counts as a loss: the party walks out with the same theft and keeps its own gear.",
       "example": "Even a lost raid can leave you with equipment and souls. Lock prized gear before opening."
     },
     {

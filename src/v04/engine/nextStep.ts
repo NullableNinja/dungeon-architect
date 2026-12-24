@@ -19,10 +19,10 @@ import type { CompanyState } from './company';
 import { CONTENT, monsterText } from './content';
 import { themeText } from './content05';
 import { MAX_RANK, TUNING } from './data';
-import { dungeonName, partiesToClear, reviewRaids } from './data05';
+import { dungeonName, reviewRaids } from './data05';
 import { claimableCount } from './daily';
 import { directorsOf, seatOf } from './directors';
-import { emptyDesks, tempsAt, type DungeonState } from './dungeon';
+import { emptyDesks, raidsToClear, tempsAt, type DungeonState } from './dungeon';
 import { attributeCost, canPromote, rankCap } from './economy';
 import { autoEquip } from './equip';
 import { FIRST_SESSION, isInterim } from './firstSession';
@@ -89,7 +89,7 @@ function freeSteps(c: CompanyState, now: number, today: string, max: number): Ne
   if (full()) return out;
   // 4. A finished Briefing objective.
   const ready = isUnlocked(c, 'daily_briefing') && c.daily?.date === today ? claimableCount(c) : 0;
-  if (ready > 0) out.push({ id: 'briefing', text: `Claim ${plural(ready, 'Briefing reward')}`, why: 'Finished objectives pay gems. Claim them before midnight.', cost: 'Free', free: true, go: { briefing: true } });
+  if (ready > 0) out.push({ id: 'briefing', text: `Claim ${plural(ready, 'Briefing reward')}`, why: 'Finished objectives pay gems. They wait for you.', cost: 'Free', free: true, go: { briefing: true } });
   if (full()) return out;
   // 5. Supervisor income worth collecting.
   const away = awaySummary(c, now);
@@ -138,8 +138,8 @@ export function nextSteps(c: CompanyState, now: number, today: string, max = NEX
       if (goal.cost && goal.cost > 0 && !rows.some(r => r.id === goal.id)) rows.push({ id: goal.id, text: goal.text, why: goal.detail ?? '', cost: `${abbreviate(goal.cost)} gold`, free: false, go: goal.go });
     }
     if (!d.cleared) {
-      const left = partiesToClear(d.n) - d.raidsWon;
-      rows.push({ id: `raid:${d.n}`, text: `Win raids at ${dname(d)}`, why: `${plural(left, 'more win')} clear${left === 1 ? 's' : ''} it. Raiding always works.`, cost: 'Free', detail: `${d.raidsWon}/${partiesToClear(d.n)} raids`, free: true, go: { dungeon: d.n } });
+      const left = raidsToClear(c, d.n) - d.raidsWon; // v1.0 readiness #9
+      rows.push({ id: `raid:${d.n}`, text: `Win raids at ${dname(d)}`, why: `${plural(left, 'more win')} clear${left === 1 ? 's' : ''} it. Raiding always works.`, cost: 'Free', detail: `${d.raidsWon}/${raidsToClear(c, d.n)} raids`, free: true, go: { dungeon: d.n } });
     }
   }
   return rows.slice(0, max);

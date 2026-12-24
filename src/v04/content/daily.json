@@ -159,8 +159,8 @@
     ],
     "streak": [
       "{days} complete days on record. Even the sign-off stamp is impressed.",
-      "Management has logged {days} consecutive complete briefings.",
-      "{days} days in a row. Reception is putting a tab on this file.",
+      "Management has logged {days} complete briefings.",
+      "{days} complete days. Reception is putting a tab on this file.",
       "{days} days of complete briefings. Personnel has noticed, in a good way.",
       "A {days}-day streak. The clipboard has requested a frame.",
       "{days} complete days. Management is drafting a strongly worded compliment.",
@@ -168,8 +168,8 @@
       "{days} days straight. Accounts suspects you are enjoying this.",
       "Streak: {days} days. Reception now knows your name and your coffee.",
       "{days} days without a missed briefing. Facilities has updated the sign.",
-      "The board notes {days} consecutive complete days. Minutes to follow.",
-      "{days} days filed in a row. Somebody upstairs is keeping score."
+      "The board notes {days} complete days. Minutes to follow.",
+      "{days} days filed. Somebody upstairs is keeping score."
     ]
   }
 }

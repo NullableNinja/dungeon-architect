@@ -52,7 +52,7 @@ export const RAID = {
 
 /**
  * v0.10.3 milestone crate (docs/44 §5, the "no dead zone over 75 min" metric): every `every`th raid played in a
- * Headquarters dungeon not yet cleared (won or lost; a Leave before any fight or gate doesn't count), from Dungeon
+ * Headquarters dungeon not yet cleared (played to the end, won or lost; v1.0 QA V1-05: a Leave never counts), from Dungeon
  * `fromDungeon`, Head Office sends a free Supply Crate. The clearing raid never pays one: the clear is its own beat.
  * A long wall (Dungeon 4's 2–3 h) used to have nothing in it but losses.
  */
@@ -148,25 +148,55 @@ export const MANAGER_COST = { base: 400, growth: 1.5 };
 export const managerCost = (n: number) => finiteCap(Math.round(MANAGER_COST.base * MANAGER_COST.growth ** (n - 1)));
 export const offlineCapHours = (rank: number) => (rank >= 4 ? 12 : 8);
 /**
+ * v1.0 readiness #1 (docs/44 §6, the idle runaway): supervisors pay full rate while the player is active
+ * (`CompanyState.lastActive`) and for `fullHours` after, then each further stretch of `halfLifeHours` pays half the one
+ * before, up to the offline cap. A night away banks about 0.9 h of pay (it banked 8–12). Three 20-minute sessions a day
+ * used to bank 24 h of supervisor pay per hour of play, and the supervisor and room levels it bought outgrew every
+ * price: D37 at 10 h of play, 99.6% frontier wins and 10^13–10^16 gold by day 35.
+ */
+export const OFFLINE = { fullHours: 0.5, halfLifeHours: 0.3 };
+/** v1.0 readiness #1: hours of pay a supervisor banks for `hours` since its last Collect (already capped). */
+export function offlinePayHours(hours: number): number {
+  const h = Number.isFinite(hours) ? Math.max(0, hours) : 0;
+  const { fullHours: f, halfLifeHours: t } = OFFLINE;
+  return h <= f ? h : f + (t / Math.LN2) * (1 - 0.5 ** ((h - f) / t));
+}
+/** v1.0 readiness #1: the share of full pay the hour that starts `hours` into a stretch away earns (1 = full). */
+export const offlinePayRate = (hours: number) => (hours < OFFLINE.fullHours ? 1 : 0.5 ** ((hours - OFFLINE.fullHours) / OFFLINE.halfLifeHours));
+/**
+ * v1.0 readiness #1: supervisor income growth. Up to Dungeon `lateFrom` (D1–D4, unchanged) `dungeonGrowth` a dungeon
+ * (the raid pot's 1.42) and `levelPct` a supervisor level; past it `lateGrowth` a dungeon and `lateLevelPct` a level.
+ * Every 10th level doubles on top (AdVenture Capitalist milestones), everywhere.
+ */
+export const SUPERVISOR_INCOME = { dungeonGrowth: 1.42, lateFrom: 4, lateGrowth: 1.3, levelPct: 25, lateLevelPct: 15 };
+/** v1.0 readiness #1: dungeon n's supervisor income step over Dungeon 1 (×1 at D1). */
+export const supervisorDungeonMult = (n: number) => {
+  const { dungeonGrowth: g, lateFrom: k, lateGrowth: late } = SUPERVISOR_INCOME;
+  return g ** (Math.min(n, k) - 1) * late ** Math.max(0, n - k);
+};
+/**
  * Gold per hour for a managed dungeon: grows with the dungeon number, its room/trap levels, ×2 each time the
  * AVERAGE tile level passes a multiple of 25 (AdVenture Capitalist milestones — per-tile costs keep this bounded),
  * its staff and (v0.6) its supervisor's level multiplier.
  */
 export function incomePerHour(n: number, totalLevels: number, staff: number, tiles = 10, managerLevel = 1): number {
   const average = totalLevels / Math.max(1, tiles);
-  const value = 200 * RAID.potDungeonGrowth ** (n - 1) * (1 + 0.05 * totalLevels) * 2 ** Math.floor(average / 25) * (1 + 0.1 * staff) * managerMult(managerLevel);
+  const value = 200 * supervisorDungeonMult(n) * (1 + 0.05 * totalLevels) * 2 ** Math.floor(average / 25) * (1 + 0.1 * staff) * managerMult(managerLevel, n);
   return Number.isFinite(value) ? value : Number.MAX_SAFE_INTEGER;
 }
 /** Souls per hour a managed dungeon earns (design §16: 3 × 1.25^(n−1), up from 0.6/h), times the supervisor multiplier. */
-export const soulsPerHour = (n: number, managerLevel = 1) => 3 * RAID.soulsDungeonGrowth ** (n - 1) * managerMult(managerLevel);
+export const soulsPerHour = (n: number, managerLevel = 1) => 3 * RAID.soulsDungeonGrowth ** (n - 1) * managerMult(managerLevel, n);
 /** Gems per hour each managed dungeon accrues (design §17.1); fractions are kept as `gemDust`. */
 export const GEMS_PER_MANAGER_HOUR = 0.125;
 
 // ---------- v0.6 supervisor levels (design §16) ----------
 /** Gold to raise dungeon n's supervisor from `level` to `level + 1`. */
 export const managerLevelCost = (n: number, level: number) => Math.round(managerCost(n) * 0.5 * 1.32 ** (level - 1));
-/** Income and souls multiplier for a supervisor at `level`: +25% a level, ×2 at every tenth level (AdVenture Capitalist milestones). */
-export const managerMult = (level: number) => { const l = Math.max(1, Math.floor(level)); return (1 + 0.25 * (l - 1)) * 2 ** Math.floor(l / 10); };
+/**
+ * Income and souls multiplier for a supervisor at `level` in dungeon n: +25% a level (v1.0 readiness #1: +15% past
+ * Dungeon 4), ×2 at every tenth level (AdVenture Capitalist milestones).
+ */
+export const managerMult = (level: number, n = 1) => { const l = Math.max(1, Math.floor(level)); const pct = n > SUPERVISOR_INCOME.lateFrom ? SUPERVISOR_INCOME.lateLevelPct : SUPERVISOR_INCOME.levelPct; return (1 + pct / 100 * (l - 1)) * 2 ** Math.floor(l / 10); };
 
 // ---------- v0.6 Forge & Treasury resources (design §17.1) ----------
 /** Bones per movement step in dungeon n; traps ×1, battles ×3 and downed heroes ×5 on top. */

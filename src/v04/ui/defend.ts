@@ -3,8 +3,8 @@
 // no rule and writes nothing new to a save.
 import type { CompanyState } from '../engine/company';
 import { themeText } from '../engine/content05';
-import { dungeonName, partiesToClear } from '../engine/data05';
-import { dungeonOf, emptyDesks, stationedIn, tempCount, type DungeonState } from '../engine/dungeon';
+import { dungeonName } from '../engine/data05';
+import { dungeonOf, emptyDesks, raidsToClear, stationedIn, tempCount, type DungeonState } from '../engine/dungeon';
 import { collectAll } from '../engine/away';
 import { dismissOutcome, startRaid } from '../engine/raid';
 import { autoStaff, breakRoom, relocateSource, relocateTeam } from '../engine/staffing';
@@ -101,7 +101,7 @@ export function defendState(c: CompanyState, opts: { awayPending?: boolean; thre
   const full = [word, d.cleared ? 'Replay' : null, threat === 'unstaffed' ? null : party ?? null].filter(Boolean).join(' · ');
   const detail = full.length <= STATUS_FIT ? full : [word, d.cleared ? 'Replay' : null].filter(Boolean).join(' · ') || (party ?? '');
   if (opts.awayPending) return { mode: 'collect', label: 'Defend', status: 'Collect first', target: d.n, party, threat };
-  return { mode: 'start', label: 'Defend', status: detail || `Dungeon ${d.n} · raid ${d.cleared ? 'replay' : Math.min(partiesToClear(d.n), d.raidsWon + 1)}`, target: d.n, party, threat };
+  return { mode: 'start', label: 'Defend', status: detail || `Dungeon ${d.n} · raid ${d.cleared ? 'replay' : Math.min(raidsToClear(c, d.n), d.raidsWon + 1)}`, target: d.n, party, threat };
 }
 
 /**

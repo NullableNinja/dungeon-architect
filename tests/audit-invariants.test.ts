@@ -163,7 +163,9 @@ function transitionViolations(prev: CompanyState, next: CompanyState, action: st
   const worn = prev.monsters.flatMap(m => Object.values(m.gear)).filter((x): x is string => !!x);
   const manualGear = action === 'equip' || action === 'unequip';
   if (!['sell', 'salvage', 'bulk sell', 'bulk salvage'].includes(action)) for (const uid of worn) if (!has.has(uid)) out.push(`worn item ${uid} vanished`);
-  for (const i of prev.inventory) if (i.locked && !has.has(i.uid)) out.push(`locked item ${i.uid} vanished`);
+  // v0.10 R-054 (Decision 13a): a lock no longer stops a thief, so a locked item a losing raid's statement names as stolen may go.
+  const stolen = next.lastOutcome && next.lastOutcome !== prev.lastOutcome ? next.lastOutcome.stolenItem : null;
+  for (const i of prev.inventory) if (i.locked && !has.has(i.uid) && !(stolen && stolen.defId === i.defId && stolen.level === i.level && stolen.rarity === i.rarity)) out.push(`locked item ${i.uid} vanished`);
   for (const m of prev.monsters) {
     const after = next.monsters.find(x => x.uid === m.uid);
     if (!after) { if (action !== 'promote monster') out.push(`monster ${m.uid} left the company`); continue; }

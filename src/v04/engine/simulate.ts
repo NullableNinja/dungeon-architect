@@ -18,6 +18,7 @@ import { CONTRACT, EXIT_INTERVIEW, TIER_UNLOCK_RANK } from './data07';
 import { LEGENDARY_IDS, contractPool, hireContract, hireCostFor, lockedByRaid, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
 import { CAREER_UNLOCK_LEVEL, careerPaths, chooseCareer, type CareerEffectKind, type CareerPath } from './careers';
 import { autoRemodel } from './remodel'; // v0.9 WP-12
+import type { BattleResult } from './battle'; // v1.0 readiness #4
 import { isEarned, type FeatureId } from './unlocks'; // v0.9 WP-12; v0.9.2 R-051 (the real schedule)
 import { assignDirector, directorLevelCost, directorMaxLevel, findDirector, levelUpDirector, recommendDirector } from './directors'; // v0.10 R-078
 import { claimPageReward, claimablePages } from './album'; // v0.10 R-078
@@ -185,6 +186,19 @@ function arrangeSticky(c: CompanyState, n: number): CompanyState {
 /** True when dungeon n has someone (a monster or a temp) to defend it. */
 export const canRaid = (c: CompanyState, n: number) => stationedIn(dungeonOf(c, n)).length > 0 || tempCount(dungeonOf(c, n), c) > 0;
 
+/**
+ * v1.0 readiness #10: the designing player's remodel step. autoRemodel now keeps the old board when its plan scores
+ * worse (scratch raids), so a refused plan is not re-scored on every raid: it is tried again only once the board, the
+ * permits or a 20-raid window change. `memo` belongs to one simulated run (deterministic).
+ */
+export function designerRemodel(memo: Map<number, string>, c: CompanyState, n: number, now: number): CompanyState {
+  const d = dungeonOf(c, n);
+  const key = `${JSON.stringify(d.tiles)}|${JSON.stringify(d.franchise ?? null)}|${Math.floor(c.counters.raids / 20)}`;
+  if (memo.get(n) === key) return c;
+  const out = autoRemodel(c, n, now);
+  if (out === c) memo.set(n, key); else memo.delete(n);
+  return out;
+}
 /** A sensible-but-simple player's spending between raids. */
 export function spend(c: CompanyState, n: number, now: number, options: SimOptions = SIM_DEFAULTS, book: Book = () => {}): CompanyState {
   const opts = simOptions(options);
@@ -366,7 +380,7 @@ const rollSeconds = (speed: number) => Math.max(0.65, 1.15 / speed) + 4 * Math.m
 export const raidMinutes = (s: RaidShape, speed = 1) => (s.rolls * rollSeconds(speed) + s.battles * 3 + s.actions * Math.max(0.32, 0.95 / speed) + s.choices * 6) / 60;
 
 /** Play one raid to the end. Returns the company and the seconds it took. */
-export function playRaid(c: CompanyState, n: number, book: Book = () => {}, forks: ForkPolicy = 'random', nudges: NudgePolicy = 'off'): { company: CompanyState; seconds: number; won: boolean; shape: RaidShape } {
+export function playRaid(c: CompanyState, n: number, book: Book = () => {}, forks: ForkPolicy = 'random', nudges: NudgePolicy = 'off', onBattle?: (b: BattleResult) => void): { company: CompanyState; seconds: number; won: boolean; shape: RaidShape } {
   const start = c.gold;
   c = startRaid(c, n);
   let seconds = 0, memos = 0;
@@ -374,7 +388,7 @@ export function playRaid(c: CompanyState, n: number, book: Book = () => {}, fork
   for (let guard = 0; guard < 600 && c.raid; guard++) {
     const r = c.raid;
     if (r.stage === 'roll') { c = rollDie(c, nudges === 'smart' ? bestNudge(c) : 0); /* v0.9 WP-02 */ seconds += SECONDS.roll; shape.rolls += 1; }
-    else if (r.stage === 'battle') { shape.battles += 1; shape.actions += r.battle?.actions ?? 0; c = resolveRaidBattle(c); seconds += SECONDS.battle; }
+    else if (r.stage === 'battle') { shape.battles += 1; shape.actions += r.battle?.actions ?? 0; if (r.battle) onBattle?.(r.battle); /* v1.0 readiness #4: the fight-length study */ c = resolveRaidBattle(c); seconds += SECONDS.battle; }
     else if (r.stage === 'pick') {
       const offer = r.offer!;
       const skill = offer.find(isSkillOffer);
@@ -442,6 +456,7 @@ export function simulatePacing(seed: string, maxHours: number, options: SimOptio
   const shapes: PacingReport['shapes'] = [];
   const stalls: PacingReport['stalls'] = [], softStalls: PacingReport['stalls'] = [];
   let lastSoft = 0, softPower = 0, longestSoft = 0;
+  const remodelMemo = new Map<number, string>(); // v1.0 readiness #10
   let lastProgress = 0, longestStall = 0, starvedSince: number | null = null, longestStarved = 0;
   const hourAt = (t: number) => { const h = Math.floor(t / 3600); while (perHour.length <= h) perHour.push(emptyHour(perHour.length + 1)); return perHour[h]!; };
   const book: Book = (kind, amount) => {
@@ -475,7 +490,7 @@ export function simulatePacing(seed: string, maxHours: number, options: SimOptio
     const starved = unstaffed > 0;
     const before = c.gold;
     const raidKey = `${n}:${dungeonOf(c, n).cleared ? 'R' : dungeonOf(c, n).raidsWon + 1}`;
-    if (opts.remodel && (opts.remodel === 'always' || isEarned(c, 'remodel'))) c = autoRemodel(c, n, now); // v0.9 WP-12
+    if (opts.remodel && (opts.remodel === 'always' || isEarned(c, 'remodel'))) c = designerRemodel(remodelMemo, c, n, now); // v0.9 WP-12; v1.0 readiness #10
     const result = playRaid(c, n, book, opts.forks, opts.nudges); // v0.8 WP-01: fork policy; v0.9 WP-02: nudge policy
     const t = trace[raidKey] ?? [0, 0]; trace[raidKey] = [t[0] + 1, t[1] + (result.won ? 1 : 0)];
     if (!dungeonOf(c, n).cleared) shapes.push({ n, shape: result.shape, won: result.won });

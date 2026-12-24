@@ -15,9 +15,20 @@ export type ObjectiveKind = typeof OBJECTIVE_KINDS[number];
 export interface DailyObjective { id: string; kind: ObjectiveKind; target: number; base: number; classId?: ClassId }
 export interface DailyState {
   date: string; objectives: DailyObjective[]; claimed: boolean[];
-  /** Consecutive days with all three objectives claimed, ending on `lastComplete`. */
+  /**
+   * Days with all three objectives claimed (v1.0 readiness #12: a punch card, never reset by a missed day; it counted
+   * consecutive days before), the last on `lastComplete`.
+   */
   streak: number; lastComplete: string | null;
+  /**
+   * v1.0 readiness #12 (Priya's rule 1: nothing you earned expires): what the last briefing had finished but not claimed
+   * when the day turned, filed on the player's behalf (its gems, and the Supply Crate when that finished all three).
+   * Optional; absent when nothing was waiting.
+   */
+  carried?: DailyCarried;
 }
+/** v1.0 readiness #12: the rewards filed from a finished but unclaimed briefing (`from` is its date). */
+export interface DailyCarried { from: string; objectives: number; gems: number; crate: boolean }
 export const DAILY_REWARD = { perObjective: 5, allThree: 'supply' as const, streakDays: 7, streakGems: 20 };
 
 /** [min, max] target per kind (design §7 where given; the rest are Claude calls). */
@@ -74,15 +85,33 @@ export function rollObjectives(c: CompanyState, date: string): DailyObjective[] 
   return out;
 }
 
-/** Roll the briefing for `date` if the stored one is for another day. The streak carries over only from yesterday. */
+/**
+ * Roll the briefing for `date` if the stored one is for another day. v1.0 readiness #12: the streak always carries over
+ * (a missed day never resets it), and whatever the old briefing had finished but not claimed is filed first, so a
+ * finished objective never expires at midnight (`carried` says what was filed).
+ */
 export function ensureDaily(c: CompanyState, date: string): CompanyState {
   if (!isDateKey(date)) fail('Invalid date.');
   if (c.daily?.date === date) return c;
   if (c.daily && date < c.daily.date) return c; // review M2: the clock went back; never re-roll an earlier day
-  const prev = c.daily;
-  const alive = prev?.lastComplete && (prev.lastComplete === previousDay(date) || prev.lastComplete === date);
-  const objectives = rollObjectives(c, date);
-  return { ...c, daily: { date, objectives, claimed: objectives.map(() => false), streak: alive ? prev!.streak : 0, lastComplete: prev?.lastComplete ?? null } };
+  const filed = fileUnclaimed(c);
+  const prev = filed.daily;
+  const objectives = rollObjectives(filed, date);
+  const carried = c.daily ? carriedBetween(c, filed) : null;
+  return { ...filed, daily: { date, objectives, claimed: objectives.map(() => false), streak: prev?.streak ?? 0, lastComplete: prev?.lastComplete ?? null, ...(carried ? { carried } : {}) } };
+}
+/** v1.0 readiness #12: claim every finished, unclaimed objective of the stored briefing (as the player would have). */
+function fileUnclaimed(c: CompanyState): CompanyState {
+  let next = c;
+  (c.daily?.objectives ?? []).forEach((o, i) => { if (!next.daily!.claimed[i] && objectiveDone(next, o)) next = claimObjective(next, i); });
+  return next;
+}
+/** v1.0 readiness #12: what `fileUnclaimed` filed between `before` and `after` (null when nothing). */
+function carriedBetween(before: CompanyState, after: CompanyState): DailyCarried | null {
+  const objectives = after.daily!.claimed.filter(Boolean).length - before.daily!.claimed.filter(Boolean).length;
+  if (objectives <= 0) return null;
+  const crate = !before.daily!.claimed.every(Boolean) && after.daily!.claimed.every(Boolean);
+  return { from: before.daily!.date, objectives, gems: (after.gems ?? 0) - (before.gems ?? 0), crate };
 }
 
 export const objectiveProgress = (c: CompanyState, o: DailyObjective) => Math.max(0, Math.min(o.target, counterFor(c, o) - o.base));
@@ -93,8 +122,8 @@ export const claimedCount = (c: CompanyState) => (c.daily?.claimed ?? []).filter
 export const claimableCount = (c: CompanyState) => (c.daily?.objectives ?? []).filter((o, i) => !c.daily!.claimed[i] && objectiveDone(c, o)).length;
 
 /**
- * Claim one finished objective: 5 gems. Claiming the third also opens a free Supply Crate and extends the streak;
- * every 7th consecutive complete day pays +20 gems.
+ * Claim one finished objective: 5 gems. Claiming the third also opens a free Supply Crate and adds a day to the streak;
+ * every 7th complete day pays +20 gems (v1.0 readiness #12: complete days, not days in a row).
  */
 export function claimObjective(c: CompanyState, index: number): CompanyState {
   const daily = c.daily ?? fail('No briefing today yet.');
@@ -104,7 +133,7 @@ export function claimObjective(c: CompanyState, index: number): CompanyState {
   const claimed = daily!.claimed.map((x, i) => x || i === index);
   let next: CompanyState = { ...c, gems: (c.gems ?? 0) + DAILY_REWARD.perObjective, daily: { ...daily!, claimed } };
   if (claimed.every(Boolean)) {
-    const streak = daily!.lastComplete === previousDay(daily!.date) ? daily!.streak + 1 : 1;
+    const streak = daily!.lastComplete === daily!.date ? daily!.streak : daily!.streak + 1; // v1.0 readiness #12: no reset
     next = openChest(next, DAILY_REWARD.allThree, { free: true }).company;
     next = { ...next, daily: { ...next.daily!, streak, lastComplete: daily!.date } };
     if (streak % DAILY_REWARD.streakDays === 0) next = { ...next, gems: next.gems + DAILY_REWARD.streakGems };
@@ -125,5 +154,9 @@ export function repairDaily(raw: unknown): DailyState | null {
     objectives.push({ id: typeof o.id === 'string' ? o.id : `${d.date}:${objectives.length}:${o.kind}`, kind: o.kind as ObjectiveKind, target: Math.floor(o.target!), base: Math.floor(o.base!), ...(o.kind === 'down_class' ? { classId: o.classId } : {}) });
   }
   const claimed = objectives.map((_, i) => Array.isArray(d.claimed) && d.claimed[i] === true);
-  return { date: d.date, objectives, claimed, streak: whole(d.streak) ? Math.floor(d.streak!) : 0, lastComplete: isDateKey(d.lastComplete) ? d.lastComplete : null };
+  // v1.0 readiness #12: a well-formed `carried` note is kept; anything else is dropped (absent stays absent).
+  const k = d.carried as Partial<DailyCarried> | undefined;
+  const carried = k && typeof k === 'object' && isDateKey(k.from) && whole(k.objectives) && k.objectives! >= 1 && k.objectives! <= 3 && whole(k.gems) && typeof k.crate === 'boolean'
+    ? { carried: { from: k.from, objectives: Math.floor(k.objectives!), gems: Math.floor(k.gems!), crate: k.crate } } : {};
+  return { date: d.date, objectives, claimed, streak: whole(d.streak) ? Math.floor(d.streak!) : 0, lastComplete: isDateKey(d.lastComplete) ? d.lastComplete : null, ...carried };
 }

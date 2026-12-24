@@ -15,9 +15,8 @@ import { newCompany, type CompanyState } from '../../src/v04/engine/company';
 import { claimIncome, dungeonOf } from '../../src/v04/engine/dungeon';
 import { claimObjective, ensureDaily, objectiveDone } from '../../src/v04/engine/daily';
 import { buyoutShares, deepestCleared, investorBuyout } from '../../src/v04/engine/buyout';
-import { autoRemodel } from '../../src/v04/engine/remodel';
 import { FEATURE_UNLOCKS, isEarned } from '../../src/v04/engine/unlocks';
-import { REAL_PLAYER, canRaid, playRaid, spend, simOptions, type Book, type GoldIn, type GoldOut, type SimOptions } from '../../src/v04/engine/simulate';
+import { REAL_PLAYER, canRaid, designerRemodel, playRaid, spend, simOptions, type Book, type GoldIn, type GoldOut, type SimOptions } from '../../src/v04/engine/simulate';
 import { monsterRarity } from '../../src/v04/engine/recruit';
 import { talentsOwned } from '../../src/v04/engine/talents';
 
@@ -52,6 +51,8 @@ export interface HourBook {
   raids: number; wins: number; shares: number;
   /** v0.10: raids and wins at the frontier only (farm replays excluded). */
   frontierRaids: number; frontierWins: number;
+  /** v1.0 readiness (docs/44 §6): the real day at the end of this hour of play, and the most gold held during it. */
+  day: number; goldPeak: number;
 }
 export interface DriverResult {
   activeHours: number; realDays: number; raids: number; wins: number;
@@ -65,6 +66,8 @@ export interface DriverResult {
   hours: HourBook[];
   buyouts: { h: number; at: number; shares: number; totalShares: number }[];
   final: Summary;
+  /** v1.0 readiness (docs/44 §6): the most gold ever held, and the most held by the end of real day 35. */
+  peakGold: number; peakGoldDay35: number;
 }
 export interface Summary {
   rank: number; monsters: number; rarities: Record<string, number>; careers: number; renewals: number;
@@ -121,7 +124,7 @@ export function drive(seed: string, o: DriverOptions): DriverResult {
   const earned = new Set<string>();
   const firsts = new Set<string>();
   const ev = (kind: string, detail: string) => timeline.push({ h: active / 3600, day: real / DAY_MS, kind, detail });
-  const hourAt = () => { const h = Math.floor(active / 3600); while (hours.length <= h) hours.push({ hour: hours.length + 1, gold: {}, frontier: 0, deepest: 0, rank: 0, monsters: 0, gems: 0, souls: 0, bones: 0, goldBanked: 0, raids: 0, wins: 0, shares: 0, frontierRaids: 0, frontierWins: 0 }); return hours[h]!; };
+  const hourAt = () => { const h = Math.floor(active / 3600); while (hours.length <= h) hours.push({ hour: hours.length + 1, gold: {}, frontier: 0, deepest: 0, rank: 0, monsters: 0, gems: 0, souls: 0, bones: 0, goldBanked: 0, raids: 0, wins: 0, shares: 0, frontierRaids: 0, frontierWins: 0, day: 0, goldPeak: 0 }); return hours[h]!; };
   const book: Book = (kind, amount) => { if (!amount) return; const h = hourAt(); h.gold[kind] = (h.gold[kind] ?? 0) + amount; };
   const plan = o.buyoutPlan ?? (o.buyoutAt ? [o.buyoutAt] : []);
   const sessionMs = Number.isFinite(schedule.sessionMin) ? schedule.sessionMin * 60_000 : Infinity;
@@ -138,12 +141,17 @@ export function drive(seed: string, o: DriverOptions): DriverResult {
     if (pages > claimed) { claimed = pages; ev('reward', `case file page ${pages}`); }
   };
   let claimed = 0;
+  const remodelMemo = new Map<number, string>(); // v1.0 readiness #10
+  let peakGold = 0, peakGoldDay35 = 0;
+  /** v1.0 readiness: the gold held right now counts towards the peaks (after a Collect, before spending). */
+  const peek = () => { const h = hourAt(); h.goldPeak = Math.max(h.goldPeak, c.gold); h.day = real / DAY_MS; peakGold = Math.max(peakGold, c.gold); if (real <= 35 * DAY_MS) peakGoldDay35 = Math.max(peakGoldDay35, c.gold); };
   checkEarned();
   while (active < o.activeHours * 3600) {
     // Session boundaries: when a session's play time is used up, jump the real clock to the next session.
     if (real - sessionStart >= sessionMs) { sessionStart = Math.ceil((real + 1) / gap) * gap; real = sessionStart; }
     const now = real;
     for (const d of c.dungeons) if (d.manager) { const g = c.gold; c = claimIncome(c, d.n, now, addXp); book('supervisor', c.gold - g); }
+    peek();
     if (opts.dailies) {
       c = ensureDaily(c, new Date(Date.UTC(2027, 0, 1) + Math.floor(real / DAY_MS) * DAY_MS).toISOString().slice(0, 10));
       c.daily!.objectives.forEach((ob, i) => { if (!c.daily!.claimed[i] && objectiveDone(c, ob)) { const g = c.gold; c = claimObjective(c, i); book('daily', c.gold - g); } });
@@ -160,12 +168,13 @@ export function drive(seed: string, o: DriverOptions): DriverResult {
       if (!fallback) { active += 60; real += 60_000; continue; }
       n = fallback.n; c = stripCareers(safeSpend(c, n, now, gated, book));
     }
-    if (opts.remodel && (opts.remodel === 'always' || isEarned(c, 'remodel'))) c = autoRemodel(c, n, now);
+    if (opts.remodel && (opts.remodel === 'always' || isEarned(c, 'remodel'))) c = designerRemodel(remodelMemo, c, n, now); // v1.0 readiness #10
     const result = playRaid(c, n, book, opts.forks, opts.nudges);
     const took = Math.max(30, result.seconds);
     const h = hourAt(); h.raids += 1; h.wins += result.won ? 1 : 0;
     if (n === frontier.n && !dungeonOf(c, n).cleared) { h.frontierRaids += 1; h.frontierWins += result.won ? 1 : 0; }
     c = result.company; active += took; real += took * 1000; raids += 1;
+    peek();
     if (result.won) wins += 1;
     o.onRaid?.(c, n, result.won, active / 3600);
     if (c.lastOutcome?.milestoneCrate) ev('reward', `milestone crate D${n} (${c.lastOutcome.milestoneCrate.raids} raids)`); // v0.10.3
@@ -191,7 +200,7 @@ export function drive(seed: string, o: DriverOptions): DriverResult {
       checkEarned();
     }
   }
-  return { activeHours: active / 3600, realDays: real / DAY_MS, raids, wins, firstClear, deepestByHour, bestByHour, timeline, hours, buyouts, final: summarize(c) };
+  return { activeHours: active / 3600, realDays: real / DAY_MS, raids, wins, firstClear, deepestByHour, bestByHour, timeline, hours, buyouts, final: summarize(c), peakGold, peakGoldDay35 };
 }
 
 /** The players compared in the review. `sim` options are the stock simulator's; schedules model session habits. */

@@ -230,7 +230,8 @@ describe('gems', () => {
   });
   it('managers accrue 0.125 gems an hour, banked whole with the dust kept', () => {
     const base = newCompany('m', 0);
-    let c = hireManager({ ...base, gold: 1e6, dungeons: base.dungeons.map(d => ({ ...d, cleared: true })) }, 1, 0);
+    // v1.0 readiness #1: a present player (lastActive), so the stretch pays full rate (away, it tapers: docs/44 §6).
+    let c: CompanyState = { ...hireManager({ ...base, gold: 1e6, dungeons: base.dungeons.map(d => ({ ...d, cleared: true })) }, 1, 0), lastActive: 8 * H };
     expect(pendingIncome(c, dungeonOf(c, 1), 4 * H)).toMatchObject({ gems: 0, gemDust: 0.5 });
     c = claimIncome(c, 1, 4 * H, addXp);
     expect([c.gems, c.gemDust]).toEqual([0, 0.5]);
@@ -241,16 +242,18 @@ describe('gems', () => {
 });
 
 describe('supervisor levels', () => {
-  const managed = () => {
+  const managed = (): CompanyState => {
     const base = newCompany('sup', 0);
-    return hireManager({ ...base, gold: 1e6, dungeons: base.dungeons.map(d => ({ ...d, cleared: true })) }, 1, 0);
+    return { ...hireManager({ ...base, gold: 1e6, dungeons: base.dungeons.map(d => ({ ...d, cleared: true })) }, 1, 0), lastActive: 8 * H }; // v1.0: present (full rate)
   };
-  it('multiplier: +25% a level and double at every tenth level', () => {
+  // v1.0 readiness #1 (docs/44 §6): +25% a level up to Dungeon 4 as before; +15% past it (re-ruled with evidence).
+  it('multiplier: +25% a level (+15% past D4) and double at every tenth level', () => {
     expect(managerMult(1)).toBe(1);
     expect(managerMult(2)).toBe(1.25);
     expect(managerMult(9)).toBe(3);
     expect(managerMult(10)).toBe(2 * (1 + 0.25 * 9));
     expect(managerMult(20)).toBe(4 * (1 + 0.25 * 19));
+    expect(managerMult(10, 5)).toBeCloseTo(2 * (1 + 0.15 * 9), 9);
     expect(managerLevelCost(1, 1)).toBe(Math.round(managerCost(1) * 0.5));
     expect(managerLevelCost(3, 4)).toBe(Math.round(managerCost(3) * 0.5 * 1.32 ** 3));
     expect(soulsPerHour(1)).toBe(3);

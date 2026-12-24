@@ -116,7 +116,8 @@ describe('claiming', () => {
     c = finishAll(finishAll(c));
     for (const o of c.daily!.objectives) { expect(objectiveProgress(c, o)).toBe(o.target); expect(objectiveDone(c, o)).toBe(true); }
   });
-  it('keeps a streak across consecutive days, pays +20 gems on the 7th, and resets after a missed day', () => {
+  // v1.0 readiness #12 (docs/44 §6, Priya's rule 2; re-ruled): a missed day no longer resets the streak (a punch card).
+  it('keeps a streak across days, pays +20 gems on the 7th, and a missed day never resets it', () => {
     let c = newCompany('streak');
     let gems = 0;
     for (let day = 1; day <= 7; day++) {
@@ -128,9 +129,9 @@ describe('claiming', () => {
     c = ensureDaily(c, '2027-01-08');
     expect(c.daily!.streak).toBe(7);
     c = ensureDaily(c, '2027-01-10'); // skipped the 8th and 9th
-    expect(c.daily!.streak).toBe(0);
+    expect(c.daily!.streak).toBe(7);
     c = claimAll(finishAll(c));
-    expect(c.daily!.streak).toBe(1);
+    expect(c.daily!.streak).toBe(8);
   });
 });
 

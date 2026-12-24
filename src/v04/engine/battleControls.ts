@@ -27,18 +27,20 @@ export interface StanceSpec {
 /** Tuned with tools/sim/battleControls.sim.ts so no stance wins at every dungeon tier (docs/40 §3). */
 export const STANCES: Readonly<Record<StanceId, StanceSpec>> = {
   balanced: { atkPct: 0, defPct: 0 },
-  hold: { atkPct: -10, defPct: 25 }, // v0.10.3 (docs/44 §5): −15/+20 → −10/+25, so Hold is the best answer to some parties again
-  allout: { atkPct: 20, defPct: -15 },
-  protect: { atkPct: -10, defPct: 0, guardPct: 50, bossOnly: true },
+  // v1.0 readiness #10 (docs/44 §6.6): All-out +20/−15 → +15/−35 and Hold −10/+25 → −5/+35, Protect ATK −10 → −5. All-out
+  // was the best stance in 12 of 16 party slots (3 h to 40 h); now 7, and Hold and Balanced take some back.
+  hold: { atkPct: -5, defPct: 35 },
+  allout: { atkPct: 15, defPct: -35 },
+  protect: { atkPct: -5, defPct: 0, guardPct: 50, bossOnly: true },
   focus_healer: { atkPct: -20, defPct: 0, focusHealer: true },
 };
 /** Hero specials that make a hero a healer for Focus healer (clerics, and any hero that heals another). */
 export const HEALER_SPECIALS: readonly string[] = ['heal_ally', 'cleanse', 'raise'];
 export const STANCE_TEXT: Readonly<Record<StanceId, { name: string; line: string }>> = {
   balanced: { name: 'Balanced', line: 'Standard operating procedure.' },
-  hold: { name: 'Hold the line', line: 'DEF +25%, ATK −10%. Dig in and outlast them.' },
-  allout: { name: 'All-out', line: 'ATK +20%, DEF −15%. Hit first, file the injury forms later.' },
-  protect: { name: 'Protect the boss', line: 'The crew takes half of every hit aimed at the boss. ATK −10%.' },
+  hold: { name: 'Hold the line', line: 'DEF +35%, ATK −5%. Dig in and outlast them.' },
+  allout: { name: 'All-out', line: 'ATK +15%, DEF −35%. Hit first, file the injury forms later.' },
+  protect: { name: 'Protect the boss', line: 'The crew takes half of every hit aimed at the boss. ATK −5%.' },
   focus_healer: { name: 'Focus the healer', line: 'Cleric first, then the most wounded hero, past any shield wall. ATK −20%.' },
 };
 /** Short chip labels (44 px chips, five to a row at 390 px). */

@@ -30,6 +30,14 @@ export const TUNING = {
   maxActions: 120, specialEvery: 3,
   /** Enrage timer: from this action on, all damage ×1.5 and healing ×0.5 (sustain parties can't stall forever). */
   overtimeAt: 60, overtimeDamage: 1.5, overtimeHeal: 0.5,
+  /**
+   * v1.0 readiness #4 (docs/44 §6): sudden death, from Dungeon `suddenDeathFromDungeon` (where board fatigue starts).
+   * From action `suddenDeathAt` the fight's clock runs `suddenDeathSpeed`× faster: every hit and heal on both sides
+   * counts that many times (damage over time keeps its own ticks), and Overtime and the 120-action cap are read on that
+   * clock, so a fight ends by action 24 + 96 ÷ 6 = 40 (about 15 s at 4×). Late fights ran to the cap: 30–43 s each at
+   * 4×. Who wins moved by 0, 0 and −2 points at the 12 h, 20 h and 40 h companies (docs/44 §6.3).
+   */
+  suddenDeathAt: 24, suddenDeathSpeed: 6, suddenDeathTickExp: 0.5, suddenDeathFromDungeon: 5,
 };
 
 /**

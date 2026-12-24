@@ -132,6 +132,7 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot, onClockOu
     ...(o.temps ? [{ label: `Temp payroll (${o.temps} temp${o.temps === 1 ? '' : 's'})`, value: `−${abbreviate(o.salary ?? 0)}`, tone: 'loss' as const }] : []),
     ...(o.issued ? [{ label: 'Issued to crew (auto-equip)', value: `${o.issued} change${o.issued === 1 ? '' : 's'}` }] : []),
     ...(o.exitVoucher ? [{ label: 'Exit Interview voucher', value: `${o.exitVoucher}/${EXIT_INTERVIEW.cap}`, tone: 'gain' as const }] : []), // v0.8 recruiting D2
+    ...(o.voucherGold ? [{ label: `Exit Interview (vouchers full at ${EXIT_INTERVIEW.cap}): paid as a hire`, value: `+${abbreviate(o.voucherGold)}`, tone: 'gain' as const }] : []), // v1.0 readiness #12
   ];
   // v0.9.2 R-022 (REX-07): why Auto-continue stopped, in one sticky banner at the top of the statement (it used to sit
   // below the fold, under the ledger and the cameos, so the stop looked like a stall).

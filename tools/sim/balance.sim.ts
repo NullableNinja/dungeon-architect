@@ -7,7 +7,7 @@ import { QUICK_DEFAULT, longStudy, quickStudy, stanceSpread } from './balance';
 
 /**
  * v0.10 balance pass (docs/44_BALANCE_PASS.md). Skipped unless BALANCE_STUDY=1:
- *   BALANCE_STUDY=1 [BALANCE_PARTS=quick,stance,long] [BALANCE_POLICIES=real,real-attentive,real-remodel] [BALANCE_SEEDS=pace-a,...]
+ *   BALANCE_STUDY=1 [BALANCE_PARTS=quick,stance,long,idle] [BALANCE_POLICIES=real,real-attentive,real-remodel] [BALANCE_SEEDS=pace-a,...]
  *     [BALANCE_HOURS=40] [BALANCE_OUT=dir] npx vitest run --config tools/sim/vitest.config.ts tools/sim/balance.sim.ts
  * Writes one JSON per part to BALANCE_OUT (default tools/sim/out/balance).
  */
@@ -23,5 +23,7 @@ it.skipIf(!env.BALANCE_STUDY)('v0.10 balance study', () => {
   if (PARTS.includes('quick')) save('quick', quickStudy({ ...QUICK_DEFAULT, seeds: SEEDS }));
   if (PARTS.includes('stance')) save('stance', { h12: stanceSpread(SEEDS, { hours: 12 }, Number(env.BALANCE_RAIDS ?? 24)), d8: stanceSpread(SEEDS, { dungeon: 8 }, Number(env.BALANCE_RAIDS ?? 24)) });
   if (PARTS.includes('long')) for (const p of list(env.BALANCE_POLICIES, ['real', 'real-attentive', 'real-remodel'])) save(`long-${p}`, longStudy(p, SEEDS, HOURS));
+  // v1.0 readiness (docs/44 §6): the idle schedule (3 × 20 min a day) beside the continuous realistic player.
+  if (PARTS.includes('idle')) save('long-real-idle', longStudy('real-idle', SEEDS, HOURS));
   expect(true).toBe(true);
 }, 14_400_000);

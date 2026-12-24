@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { CompanyState } from '../engine/company';
-import { BUYOUT, buyoutBlock, buyoutShares, deepestCleared, investorBuyout, shareMult } from '../engine/buyout';
+import { BUYOUT, buyoutBlock, buyoutShares, deepestCleared, investorBuyout, nextRunLine, shareMult } from '../engine/buyout';
 import { Drawer, Ledger, Sheet, Stamp } from './paper';
 import { HelpButton } from './help/Help';
 import type { Act } from './act';
@@ -53,6 +53,7 @@ export function BuyoutButton({ company, act, onNotice = () => {}, defaultOpen = 
         {investor.pitch && <blockquote>“{investor.pitch}” <small>— {investor.name}, {investor.title}, {investor.firm}</small></blockquote>}
         {buyoutLine('opening', key) && <p>{buyoutLine('opening', key)}</p>}
         <p>We buy the company, you keep running it. Start over at dungeon 1 with a fat stack of shares; every share makes everything you do pay more, forever. The deeper you go before selling, the bigger the offer.</p>
+        {nextRunLine(company) && <p data-next-run>{nextRunLine(company)}</p>}{/* v1.0 readiness #9 (R-073) */}
         <Ledger rows={[
           { label: 'New shares', value: offer, tone: 'gain' },
           { label: 'Shares held after signing', value: shares + offer },

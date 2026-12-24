@@ -60,7 +60,7 @@ describe('supervisors collect gear', () => {
   it('pending gear grows with hours and is banked into the inventory on collect', () => {
     let c = base();
     c = { ...c, dungeons: c.dungeons.map(d => ({ ...d, cleared: true })) };
-    c = hireManager(c, 1, 0);
+    c = { ...hireManager(c, 1, 0), lastActive: 4 * 3_600_000 }; // v1.0 readiness #1: a present player (full rate; away it tapers)
     const before = c.inventory.length;
     const inc = pendingIncome(c, c.dungeons[0]!, 4 * 3_600_000);
     expect(inc.items).toBe(2);
@@ -72,7 +72,7 @@ describe('supervisors collect gear', () => {
   it('fractional gear carries over to the next collect', () => {
     let c = base();
     c = { ...c, dungeons: c.dungeons.map(d => ({ ...d, cleared: true })) };
-    c = hireManager(c, 1, 0);
+    c = { ...hireManager(c, 1, 0), lastActive: 2 * 3_600_000 }; // v1.0 readiness #1: present
     const half = claimIncome(c, 1, 1 * 3_600_000, noXp);
     expect(half.inventory.length).toBe(c.inventory.length);
     expect(pendingIncome(half, half.dungeons[0]!, 2 * 3_600_000).items).toBe(1);

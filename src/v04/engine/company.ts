@@ -80,6 +80,11 @@ export interface CompanyState {
   exitVouchers?: number;
   /** v0.9.2 R-071 (REX-08): raids lost in a row, for Auto-continue's three-loss pause (absent = 0; a win clears it). */
   lossStreak?: number;
+  /**
+   * v1.0 readiness #1 (docs/44 §6): when the player last did something (ms; the app stamps it after every action). The
+   * offline taper starts here, so supervisors pay full rate while you play, Collect or not. Absent = the last Collect.
+   */
+  lastActive?: number;
 }
 
 /**

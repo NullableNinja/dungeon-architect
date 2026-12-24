@@ -10,14 +10,15 @@ import { partyQuotes } from './linePools'; // v1.0 W7
 import { simulateBattle, type BattleMods, type BattleResult, type Combatant } from './battle';
 import { buildCrew, buildTemps, isTempId, tempId } from './shift';
 import { generateRaidParty, heroResist, type Hero, type HeroItem, type PartyInfo } from './heroes';
-import { dungeonOf, gatesFor, layoutOf, newDungeon, postKey, postsOf, stationedIn, tempCount, tempsAt, type DungeonState, type Post } from './dungeon';
+import { dungeonOf, gatesFor, layoutOf, newDungeon, postKey, postsOf, raidsToClear, stationedIn, tempCount, tempsAt, type DungeonState, type Post } from './dungeon';
 import { walk } from './board';
 import { companyBonus, monsterStats } from './stats';
 import { SKILL_MAX_LEVEL } from './skills';
 import { SKILL_IDS, TRAP_IDS, type BossGate, type CardEffect, type ItemInstance, type SkillId, type TileId, type TrapId } from './types';
 import type { MemoEffect, StatusId } from './types'; // v0.8 events
 import type { CompanyState } from './company';
-import { addXp, grantItem, refreshTavern } from './actions';
+import { addXp, grantItem, refreshTavern, tavernRarities } from './actions';
+import { hireCostFor } from './roster'; // v1.0 readiness #12
 import { autoEquip } from './equip';
 import { DIRECTOR_AURA, DIRECTOR_UNIT_PREFIX, directorCombatant, directorConfig, hasAura, onThemeCleared, seatedAuraPower, type DirectorEvent } from './directors';
 import { talentBonus } from './talents';
@@ -25,7 +26,7 @@ import { fileCard, fileDowned, specialCaseFor } from './album';
 import { bump } from './lifetime';
 import { capCareer, careerEffects, dungeonCareerPct, effectSum, trapBonusPct } from './careers';
 import { RARITY_IDS } from './types';
-import { afterFirstSessionRaid } from './firstSession'; // v0.8 WP-03
+import { afterFirstSessionRaid, firstCompanySoft, type SoftRaid } from './firstSession'; // v0.8 WP-03; v1.0 readiness #2
 import { bestCleared, recordMilestone } from './milestones'; // v0.8 X-07
 // v0.7b divisions
 import { RED_TAPE, gainRedTape, nudgesFor, redTapeOpen, redTapeRaid, redTapeTokens, type Nudge } from './redTape'; // v0.9 WP-02
@@ -144,11 +145,25 @@ export interface RaidOutcome {
   temps?: number; salary?: number;
   /** v0.8 recruiting D2: this win earned an Exit Interview voucher; the number now held (1–3). Absent = none earned. */
   exitVoucher?: number;
+  /**
+   * v1.0 readiness #12: this win earned an Exit Interview voucher while the stack was full, so it was paid as gold
+   * instead (the dearest hire on offer; already included in the company's gold, not in `gold`). Absent = none.
+   */
+  voucherGold?: number;
   /** v0.8 franchise: gold paid as the franchise fee for the dungeon this clear opened. */
   franchiseFee?: number;
   /** v0.10.3: this raid was the Nth played here (`raids`), so Head Office sent a free Supply Crate of `items` items. */
   milestoneCrate?: { raids: number; items: number };
+  /**
+   * v1.0 readiness #2: this loss was the `AUTOPILOT.pauseAfterLosses`th (or later) in a row, so Auto-continue should
+   * stop here and invite hand play (the UI reads it; the engine never starts raids by itself). Absent = keep going.
+   */
+  autopilotPause?: { losses: number };
 }
+/** v1.0 readiness #2: Auto-continue stops after this many losses in a row (it was 3, in the UI). */
+export const AUTOPILOT = { pauseAfterLosses: 2 } as const;
+/** v1.0 readiness #2: true when the raid statement on screen asks Auto-continue to stop (a loss streak at the limit). */
+export const autopilotShouldPause = (c: Pick<CompanyState, 'lastOutcome'>): boolean => !!c.lastOutcome?.autopilotPause;
 
 const fail = (message: string): never => { throw new Error(message); };
 const SKILL_PREFIX = 'skill:';
@@ -173,12 +188,14 @@ export function startRaid(c: CompanyState, n: number): CompanyState {
   if (c.raid) fail('A raid is already in progress.');
   const d = dungeonOf(c, n);
   if (!stationedIn(d).some(uid => c.monsters.some(m => m.uid === uid)) && !tempCount(d, c)) fail('Nobody is stationed in this dungeon yet. Assign monsters on its Stations screen first.');
-  const total = partiesToClear(n);
+  const total = raidsToClear(c, n); // v1.0 readiness #9: one raid on a re-clear after a buyout
   const replay = d.cleared;
   const raidNo = replay ? Math.max(1, Math.ceil(total * RAID.replayDifficulty)) : Math.min(total, d.raidsWon + 1);
   const seed = `${c.seed}:raid:${c.counters.raids}`;
   const division = activeDivision(c); // v0.7b divisions: division raids have their own parties and difficulty
-  const { info: party, heroes, pot: basePot } = division !== 'hq' ? divisionParty(c, division, n, raidNo, total, replay, seed) : generateRaidParty(replay ? seed : `${c.seed}:d${n}`, n, raidNo, total, replay, seed); // v0.8 X-02: gear by attempt
+  const { info: party, heroes: rolled, pot: basePot } = division !== 'hq' ? divisionParty(c, division, n, raidNo, total, replay, seed) : generateRaidParty(replay ? seed : `${c.seed}:d${n}`, n, raidNo, total, replay, seed); // v0.8 X-02: gear by attempt
+  const soft = firstCompanySoft(c, n, raidNo, replay, division === 'hq'); // v1.0 readiness #2
+  const heroes = soft ? rolled.map(h => softenHero(h, soft)) : rolled;
   const info = partyQuotes(c, party); // v1.0 W7 (R-020): pool lines for generated parties; text only, no rng drawn
   const pot = hasAura(c, d, 'pot_bonus') ? Math.round(basePot * (1 + DIRECTOR_AURA.potPct * seatedAuraPower(c, d, heroes.map(h => h.classId)) / 100)) : basePot; // v0.7 directors; v0.10 R-081
   // v0.7 Strategy Board (R&D node 6): the raid opens with one random skill at level 1.
@@ -195,6 +212,12 @@ export function startRaid(c: CompanyState, n: number): CompanyState {
   return { ...c, raid, lastOutcome: null, counters: { ...c.counters, raids: c.counters.raids + 1 } };
 }
 
+/** v1.0 readiness #2: a first-company raid 3 hero at FIRST_COMPANY's HP and attack (no rng: the party is otherwise the same). */
+function softenHero(h: Hero, soft: SoftRaid): Hero {
+  const hp = soft.hpPct / 100, hit = soft.atkPct / 100;
+  const maxHp = Math.max(1, Math.round(h.maxHp * hp));
+  return { ...h, maxHp, hp: maxHp, stats: { ...h.stats, hp: Math.round(h.stats.hp * hp * 10) / 10, atk: Math.round(h.stats.atk * hit * 10) / 10, mag: Math.round(h.stats.mag * hit * 10) / 10 } };
+}
 /** The boss gate the alarm reaches on `turn`, if any. */
 export function gateAt(d: DungeonState, gatesDone: number, turn: number): BossGate | null {
   const gates = gatesFor(d);
@@ -268,7 +291,7 @@ function fight(c: CompanyState, r: RaidState, context: BattleContext): RaidState
   const ambush = context.kind === 'room' ? { ambush: true } : {}; // v0.8 WP-01: the crew acts first in round 1 of a room fight
   // v0.10 battle controls: the post's stance, this raid's incidents, and a Red Tape complaint served at the intro.
   const stance = r.autoStance ?? stanceAt(d, post); // v0.10 R-039: Auto-continue's recommended stance, this fight only
-  const controls = { ...(stance !== 'balanced' ? { stance } : {}), ...(r.incidents ? { incidents: true } : {}), ...(r.tapeStun ? { stunAtStart: [r.tapeStun] } : {}), fatigueFloorPct: fatigueFloorPctAt(r.dungeon) }; // v0.10 R-006
+  const controls = { ...(stance !== 'balanced' ? { stance } : {}), ...(r.incidents ? { incidents: true } : {}), ...(r.tapeStun ? { stunAtStart: [r.tapeStun] } : {}), fatigueFloorPct: fatigueFloorPctAt(r.dungeon), ...(r.dungeon >= TUNING.suddenDeathFromDungeon ? { suddenDeath: true } : {}) }; // v0.10 R-006; v1.0 readiness #4
   const battle = simulateBattle({ crew, enemies, seed: `${r.seed}:b:${r.turn}:${r.gatesDone}`, mods: { ...mods(r), ...talentMods, ...divisionBattleMods(r), ...ambush, ...controls }, director: directorConfig(c, d, !!lord, r.heroes.map(h => h.classId)) }); // v0.7b divisions: heat
   return { ...r, stage: 'battle', battle, context };
 }
@@ -672,7 +695,9 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   // Survivors who leave the dungeon (they won, or you closed up early) still surrender one item at the door.
   // Lead-dev ruling A-05: the exit toll is only owed once your crew has actually fought this party (no turn-0 Leave farm).
   const exitToll = !abandoned || r.fought.length > 0 || r.gatesDone > 0;
-  const surrendered = won || !exitToll ? [] : r.heroes.filter(h => h.hp > 0 && h.gear.length).map(h => h.gear[0]!);
+  // v1.0 readiness (QA V1-05, lead decision): a Leave pays no door toll (the party walks out with its gear). A Leave
+  // right after the first fight, repeated, farmed gear 3–4× faster than playing raids out.
+  const surrendered = won || !exitToll || abandoned ? [] : r.heroes.filter(h => h.hp > 0 && h.gear.length).map(h => h.gear[0]!);
   // v0.7 careers: loot_upgrade gives each looted item a chance to rise one rarity (seeded per raid; Absurd stays merge-only).
   const lootUp = dungeonCareerPct(c, d, 'loot_upgrade');
   const lootRng = createRng(r.seed, 'v07-loot-upgrade');
@@ -709,11 +734,12 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
     if (theft.item) stolenItem = { defId: theft.item.defId, rarity: theft.item.rarity, level: theft.item.level, ...(theft.item.affix ? { affix: theft.item.affix } : {}) };
     next = { ...next, gold: next.gold - stolenGold, inventory: theft.item ? next.inventory.filter(i => i.uid !== theft.item!.uid) : next.inventory };
   }
-  const total = partiesToClear(n);
+  const total = r.division ? partiesToClear(n) : raidsToClear(c, n); // v1.0 readiness #9
   const raidsWon = d.raidsWon + (won ? 1 : 0);
   const clearsNow = won && !d.cleared && raidsWon >= total;
   // v0.10.3 milestone crate (docs/44 §5): HQ raids before the clear that got somewhere (the exit-toll rule, so no turn-0 Leave farm).
-  const crateRaids = !r.division && !r.replay && !d.cleared && exitToll ? (d.crateRaids ?? 0) + 1 : d.crateRaids;
+  // v1.0 readiness (QA V1-05, lead decision): only raids played to the end (won, or lost at the final gate) count; a Leave never does.
+  const crateRaids = !r.division && !r.replay && !d.cleared && !abandoned ? (d.crateRaids ?? 0) + 1 : d.crateRaids;
   const settled = { ...d, raidsWon, raidsLost: d.raidsLost + (won ? 0 : 1), cleared: d.cleared || clearsNow };
   // The count sits before `incomeDust` and `chords`, where a reload's repair puts it (a reload must give the same save).
   const { incomeDust: dust, chords, ...early } = settled;
@@ -741,8 +767,12 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   // v0.8 recruiting D2 (docs/36 §6): Exit Interview. Only a win at a dungeon not cleared before this raid (the clearing
   // win included) rolls, so replays and Leaves never pay; one roll on the raid's own seed (a reload gives the same).
   const held = next.exitVouchers ?? 0;
-  const exitVoucher = won && !r.replay && !d.cleared && held < EXIT_INTERVIEW.cap && createRng(r.seed, 'v08-exit-interview').nextFloat() < EXIT_INTERVIEW.chance;
+  const interview = won && !r.replay && !d.cleared && createRng(r.seed, 'v08-exit-interview').nextFloat() < EXIT_INTERVIEW.chance;
+  const exitVoucher = interview && held < EXIT_INTERVIEW.cap;
   if (exitVoucher) next = { ...next, exitVouchers: held + 1 };
+  // v1.0 readiness #12 (Priya's rule 1): a voucher past the cap is paid as the dearest hire on offer, never lost.
+  const voucherGold = interview && !exitVoucher ? overflowVoucherGold(next) : 0;
+  if (voucherGold > 0) next = { ...next, gold: next.gold + voucherGold };
   let opened: number | null = null;
   if (clearsNow && !next.dungeons.some(x => x.n === n + 1)) { next = { ...next, dungeons: [...next.dungeons, r.division ? newDivisionDungeon(next.seed, r.division, n + 1, d.lastClaim) : newDungeon(next.seed, n + 1, d.lastClaim)] }; opened = n + 1; } // v0.7b divisions
   const fee = opened ? Math.min(next.gold, franchiseFee(opened)) : 0; // v0.8 franchise: the fee for the new franchise (0 by default)
@@ -755,12 +785,15 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
     ...(parcels ? { parcelGems: parcels } : {}), // v0.7b divisions
     ...(temps ? { temps, salary } : {}),
     ...(exitVoucher ? { exitVoucher: held + 1 } : {}), // v0.8 recruiting D2
+    ...(voucherGold > 0 ? { voucherGold } : {}), // v1.0 readiness #12
     ...(fee > 0 ? { franchiseFee: fee } : {}), // v0.8 franchise
     ...(milestoneCrate ? { milestoneCrate } : {}), // v0.10.3
   };
   const { lossStreak: streak, ...kept } = next; // v0.9.2 R-071: losses in a row live on the company, so a reload keeps them
+  const losses = won ? 0 : (streak ?? 0) + 1;
+  if (losses >= AUTOPILOT.pauseAfterLosses) outcome.autopilotPause = { losses }; // v1.0 readiness #2
   const done: CompanyState = {
-    ...kept, raid: null, lastOutcome: outcome, ...(won ? {} : { lossStreak: (streak ?? 0) + 1 }),
+    ...kept, raid: null, lastOutcome: outcome, ...(won ? {} : { lossStreak: losses }),
     counters: { ...next.counters, raidsWon: next.counters.raidsWon + (won ? 1 : 0), raidsLost: next.counters.raidsLost + (won ? 0 : 1) },
     // v0.8 exploit fix X-03: the tavern only refreshes after a raid that got somewhere (the A-05 exit-toll test: not a
     // Leave before any fight or boss gate), so a turn-0 Leave can't re-roll the recruits for free.
@@ -769,6 +802,11 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   if (!done.prefs?.autoEquip) return done;
   const equipped = autoEquip(done);
   return { ...equipped.company, lastOutcome: { ...outcome, issued: equipped.changes.length } };
+}
+/** v1.0 readiness #12: the gold an Exit Interview voucher past the cap pays: the dearest hire on offer (at least a base hire). */
+export function overflowVoucherGold(c: CompanyState): number {
+  const rarities = tavernRarities(c);
+  return Math.max(TUNING.hireBase, ...c.tavern.candidates.map((type, i) => hireCostFor(c, type, rarities[i])));
 }
 /** Leave mid-raid: counts as a loss; once the party has moved they walk out with the escape theft (v0.9, docs/38). */
 export const abandonRaid = (c: CompanyState): CompanyState => { if (c.raid?.stage === 'battle') fail('You cannot leave in the middle of a fight.'); return finishRaid(c, false, true); }; // review M-5

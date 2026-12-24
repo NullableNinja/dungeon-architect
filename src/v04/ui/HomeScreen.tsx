@@ -1,8 +1,8 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { themeText } from '../engine/content05';
-import { dungeonName, managerCost, managerLevelCost, managerMult, partiesToClear } from '../engine/data05';
-import { claimIncome, dungeonOf, hireManager, levelUpManager, pendingIncome, stationedIn, trainingCapOf } from '../engine/dungeon';
+import { dungeonName, managerCost, managerLevelCost, managerMult } from '../engine/data05';
+import { claimIncome, dungeonOf, hireManager, levelUpManager, pendingIncome, raidsToClear, stationedIn, trainingCapOf } from '../engine/dungeon';
 import { StaffingPlan } from './StaffingPlan';
 import { addXp } from '../engine/actions';
 import { abbreviate } from '../engine/format';
@@ -60,7 +60,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const [office, setOffice] = useState(false);
   const [remodel, setRemodel] = useState(false); // v0.9 WP-12
   const now = useNow();
-  const total = partiesToClear(d.n);
+  const total = raidsToClear(company, d.n); // v1.0 readiness #9: one raid on a re-clear
   const raidNo = d.cleared ? total : Math.min(total, d.raidsWon + 1);
   const next = useMemo(() => (d.cleared ? null : generateRaidParty(`${company.seed}:d${d.n}`, d.n, raidNo, total).info), [company.seed, d.n, d.cleared, raidNo, total]);
   const staff = stationedIn(d).length;
@@ -128,11 +128,11 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
         <button type="button" className="v4-primary" disabled={company.gold < managerCost(d.n)} onClick={() => act(c => hireManager(c, d.n, Date.now()), 'coin')}>Hire · <UiIcon name="gold" />{abbreviate(managerCost(d.n))}<WhyNot reason={needMore(company.gold, managerCost(d.n), 'gold')} /></button>
       </>}
       {d.manager && !isInterim(d) && <>
-        <p><b>{themeText(d.theme).managerName}</b> · Lv {d.manager.level} supervisor · income ×{managerMult(d.manager.level).toFixed(2)}</p>
+        <p><b>{themeText(d.theme).managerName}</b> · Lv {d.manager.level} supervisor · income ×{managerMult(d.manager.level, d.n).toFixed(2)}</p>
         <button type="button" className="v4-primary" disabled={income.gold <= 0 && income.souls <= 0 && d.lastClaim <= now} onClick={() => act(withReward(c => claimIncome(c, d.n, Date.now(), addXp), (b, a) => claimMoment(b, a, { kind: 'collect', key: `collect:${b.seed}:${d.n}:${dungeonOf(a, d.n).claims ?? 0}`, title: `${themeText(d.theme).managerName} collected`, subtitle: dname(a, d.n) })), 'coin')}>{/* v0.8 WP-06 */}
           Collect <UiIcon name="gold" />{abbreviate(income.gold)} <UiIcon name="soul" />{abbreviate(income.souls)}{income.items > 0 ? ` · ${income.items} gear` : ''}</button>
         <button type="button" className="v4-buy" disabled={company.gold < managerLevelCost(d.n, d.manager.level)} onClick={() => act(c => levelUpManager(claimIncome(c, d.n, Date.now(), addXp), d.n), 'level')}>
-          Level up to Lv {d.manager.level + 1} (×{managerMult(d.manager.level + 1).toFixed(2)}) · <UiIcon name="gold" />{abbreviate(managerLevelCost(d.n, d.manager.level))}<WhyNot reason={needMore(company.gold, managerLevelCost(d.n, d.manager.level), 'gold')} /></button>
+          Level up to Lv {d.manager.level + 1} (×{managerMult(d.manager.level + 1, d.n).toFixed(2)}) · <UiIcon name="gold" />{abbreviate(managerLevelCost(d.n, d.manager.level))}<WhyNot reason={needMore(company.gold, managerLevelCost(d.n, d.manager.level), 'gold')} /></button>
         <p className="v4-muted" data-training-cap>Trains crew up to Lv {trainingCapOf(company, d.n)}. Monsters at that level learn nothing more here: post them deeper to keep growing.</p>
         <p className="v4-muted">Every level adds 25% income; every 10th level doubles it. Earnings bank for up to {company.rank >= 4 ? 12 : 8} hours.</p>
       </>}
@@ -144,7 +144,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
         const inc = pendingIncome(company, x, now);
         return <button key={x.n} type="button" className={`v6-portfolio-row ${x.n === d.n ? 'on' : ''}`} onClick={() => { setN(x.n); onFocus?.(x.n); setPortfolio(false); }}>
           <span className="v5-dungeon-num">#{x.n}</span>
-          <span><b>{dname(company, x.n)}</b><small>{x.cleared ? `Cleared · ${x.manager ? `supervisor Lv ${x.manager.level}` : 'no supervisor'}` : `${x.raidsWon}/${partiesToClear(x.n)} raids`} · {stationedIn(x).length} on staff</small></span>
+          <span><b>{dname(company, x.n)}</b><small>{x.cleared ? `Cleared · ${x.manager ? `supervisor Lv ${x.manager.level}` : 'no supervisor'}` : `${x.raidsWon}/${raidsToClear(company, x.n)} raids`} · {stationedIn(x).length} on staff</small></span>
           {x.manager && inc.gold > 0 && <small className="v6-portfolio-income"><UiIcon name="gold" />{abbreviate(inc.gold)}</small>}
         </button>;
       })}

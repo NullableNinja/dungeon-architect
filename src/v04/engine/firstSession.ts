@@ -16,6 +16,17 @@ export const FIRST_SESSION = {
   interimPct: 25,
 } as const;
 
+/**
+ * v1.0 readiness #2 (docs/44 §6.7, the first hour's two quit points): a company that has never sold meets a softer raid 3
+ * at Dungeons 1 and 2 (the Pocket Patrol and the Rival Interns), and raid 4 of Dungeon 2 (where the D2 wall moved when
+ * raid 3 alone was softened): heroes there have `hpPct`% HP and `atkPct`% attack and magic. Every later raid and dungeon, every replay and division, and every company after its first buyout is unchanged.
+ */
+export interface SoftRaid { dungeon: number; raid: number; hpPct: number; atkPct: number }
+export const FIRST_COMPANY: { soft: SoftRaid[] } = { soft: [{ dungeon: 1, raid: 3, hpPct: 80, atkPct: 90 }, { dungeon: 2, raid: 3, hpPct: 80, atkPct: 90 }, { dungeon: 2, raid: 4, hpPct: 85, atkPct: 90 }] };
+/** v1.0 readiness #2: the softening raid `raidNo` of HQ dungeon n gets for this company (null = none). */
+export const firstCompanySoft = (c: Pick<CompanyState, 'buyouts'>, n: number, raidNo: number, replay: boolean, hq: boolean): SoftRaid | null =>
+  (hq && !replay && !((c.buyouts ?? 0) > 0) ? FIRST_COMPANY.soft.find(x => x.dungeon === n && x.raid === raidNo) ?? null : null);
+
 /** The Interim Supervisor is a `manager` flagged `interim`; `since` is when it clocked in (absent until the app stamps it). */
 export type ManagerState = { level: number; interim?: true; since?: number };
 const managerOf = (d: DungeonState) => d.manager as ManagerState | null;

@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import axe from 'axe-core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { awaySummary, type AwaySummary } from '../src/v04/engine/away';
+import { OFFLINE } from '../src/v04/engine/data05'; // v1.0 readiness #1
 import { INCIDENT_IDS } from '../src/v04/engine/battleControls';
 import type { CompanyState } from '../src/v04/engine/company';
 import { localDateKey } from '../src/v04/engine/daily';
@@ -265,7 +266,8 @@ describe('R-047 Since you left headlines', () => {
     expect(html).toContain('Since you left');
     expect(html.indexOf('Since you left')).toBeLessThan(html.indexOf('v8-away-tally'));
     expect(html).not.toContain('Collect before then');
-    if (awaySummary(c, now).capped) expect(html).toContain('hold up to');
+    // v1.0 readiness #1 (docs/44 §6): the line now states the taper as well as the cap.
+    if (awaySummary(c, now).awayHours > OFFLINE.fullHours) expect(html).toContain('full pay while you play');
   });
 });
 

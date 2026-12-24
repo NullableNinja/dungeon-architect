@@ -69,8 +69,9 @@ function withFirstIncident(id: IncidentId, crew = [crewUnit('boss', 0, { stats: 
 describe('v0.10 stances: the table and the posts', () => {
   it('offers five stances; Protect only at boss posts', () => {
     expect(STANCE_IDS).toEqual(['balanced', 'hold', 'allout', 'protect', 'focus_healer']);
-    expect(STANCES.hold).toMatchObject({ atkPct: -10, defPct: 25 }); // v0.10.3 (docs/44 §5): was −15/+20; re-ruled with the per-party stance study
-    expect(STANCES.allout).toMatchObject({ atkPct: 20, defPct: -15 });
+    // v1.0 readiness #10 (docs/44 §6.6): re-ruled with the per-slot stance table (All-out was best in 12 of 16 slots).
+    expect(STANCES.hold).toMatchObject({ atkPct: -5, defPct: 35 });
+    expect(STANCES.allout).toMatchObject({ atkPct: 15, defPct: -35 });
     expect(stanceOptions({ kind: 'boss', gate: 'final' })).toEqual([...STANCE_IDS]);
     expect(stanceOptions({ kind: 'room', tile: 3 })).toEqual(['balanced', 'hold', 'allout', 'focus_healer']);
     for (const id of STANCE_IDS) expect(STANCE_TEXT[id].name.length).toBeGreaterThan(0);

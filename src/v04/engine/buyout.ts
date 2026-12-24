@@ -27,6 +27,24 @@ export const buyoutShares = (c: CompanyState) => {
 };
 /** The permanent multiplier from shares held (gold, XP, bones, monster stats). */
 export const shareMult = (c: Pick<CompanyState, 'shares'>) => 1 + (BUYOUT.sharePct * Math.max(0, c.shares ?? 0)) / 100;
+/**
+ * v1.0 readiness #9 (R-073, docs/44 §6): how long the next run takes to get back to the best depth after a sale.
+ * Every dungeon up to the best is a one-raid re-clear (`isReclear`), so the run takes about `minutesPerDungeon` a
+ * dungeon (measured by the realistic simulator on D8–D25 sales: re-clear raids, the losses among them and the
+ * spending between them), plus `baseMinutes` to restaff.
+ */
+export const NEXT_RUN = { minutesPerDungeon: 4, baseMinutes: 10 };
+/** v1.0 readiness #9: the best depth the next run would re-clear to, and about how many hours of play it takes. */
+export function nextRunForecast(c: CompanyState): { best: number; hours: number } | null {
+  const best = Math.max(bestCleared(c), deepestCleared(c));
+  if (best < BUYOUT.unlockDungeon) return null;
+  return { best, hours: Math.max(0.5, Math.round(((NEXT_RUN.baseMinutes + NEXT_RUN.minutesPerDungeon * best) / 60) * 2) / 2) };
+}
+/** v1.0 readiness #9: the Buyout screen's line ("Your next run reaches D20 in about 1.5 h"). */
+export function nextRunLine(c: CompanyState): string | null {
+  const f = nextRunForecast(c);
+  return f ? `Your next run reaches D${f.best} in about ${f.hours} h: every dungeon you have cleared re-clears in one raid.` : null;
+}
 export function buyoutBlock(c: CompanyState): string | null {
   if (deepestCleared(c) < BUYOUT.unlockDungeon) return `Investors are interested once dungeon ${BUYOUT.unlockDungeon} is cleared.`;
   if (c.raid) return 'Finish the raid in progress first.';

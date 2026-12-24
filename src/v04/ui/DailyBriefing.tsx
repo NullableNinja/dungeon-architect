@@ -75,11 +75,11 @@ export function DailyBriefingPanel({ company, act, today }: { company: CompanySt
     </ul>
     <div className="v7-briefing-foot">
       <span>{done}/{daily.objectives.length} filed today · all three: a free Supply Crate</span>
-      <span><BriefingIcon id="briefing_streak" className="v7-seal-icon" />Streak: {daily.streak} {plural(daily.streak, 'day')} · every {DAILY_REWARD.streakDays}th day in a row pays +{DAILY_REWARD.streakGems} gems</span>
+      <span><BriefingIcon id="briefing_streak" className="v7-seal-icon" />Streak: {daily.streak} {plural(daily.streak, 'day')} · every {DAILY_REWARD.streakDays}th complete day pays +{DAILY_REWARD.streakGems} gems</span>
       <span className="v7-streak" aria-label={`${streakDay} of ${DAILY_REWARD.streakDays} days toward the streak bonus`}>
         {Array.from({ length: DAILY_REWARD.streakDays }, (_, k) => <i key={k} data-on={k < streakDay || (streakDay === 0 && daily.streak > 0)} />)}
       </span>
-      <span className="v7-dim">A new briefing arrives every day at midnight, local time.</span>
+      <span className="v7-dim">A new briefing arrives every day at midnight, local time. Anything finished and not claimed is filed for you.</span>
     </div>
   </div>;
 }

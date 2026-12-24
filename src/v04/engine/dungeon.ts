@@ -1,7 +1,7 @@
 import { shareMult } from './buyout';
 import { gearPerManagerHour, grantManagerGear } from './treasury';
 import { createRng } from '../../engine/rng';
-import { GEMS_PER_MANAGER_HOUR, addTrapCost, alarmGates, bossSlots, boardSize, heroLevel, incomePerHour, managerCost, managerLevelCost, managerXpPerHour, offlineCapHours, partiesToClear, roomSlots, soulsPerHour, themeFor, upgradeCost } from './data05';
+import { GEMS_PER_MANAGER_HOUR, addTrapCost, alarmGates, bossSlots, boardSize, heroLevel, incomePerHour, managerCost, managerLevelCost, managerXpPerHour, offlineCapHours, offlinePayHours, partiesToClear, roomSlots, soulsPerHour, themeFor, upgradeCost } from './data05';
 import { BOSS_GATES, TRAP_IDS, type BossGate, type ThemeId, type TileId, type TrapId } from './types';
 import { CHORD_LENGTH, boardLayout, type BoardLayout } from './board';
 import type { CompanyState } from './company';
@@ -10,6 +10,7 @@ import { bump } from './lifetime';
 import { dungeonCareerPct } from './careers';
 import { FIRST_SESSION, firstRaidPending, interimMult, interimWaiting, isInterim } from './firstSession'; // v0.8 WP-03
 import { activeDivision, difficultyOf } from './divisions';
+import { bestCleared } from './milestones'; // v1.0 readiness #9
 import { FIRE_CODE_TEXT, synergyIncomeMult, trapBreaksFireCode, type FranchiseRecord } from './franchise'; // v0.8 franchise
 
 /** One tile of a dungeon board. Rooms and traps have levels that persist between raids. */
@@ -93,6 +94,15 @@ export function layoutOf(d: DungeonState): BoardLayout {
 export const dungeonOf = (c: CompanyState, n: number): DungeonState => c.dungeons.find(d => d.n === n) ?? fail(`Dungeon ${n} is not open yet.`);
 export const gatesFor = (d: DungeonState): [number, number, number] => (firstRaidPending(d) ? [...FIRST_SESSION.gates] : alarmGates(d.n)); // v0.8 WP-03: 4/8/12 in a new company's first raid
 export const raidsNeeded = (d: DungeonState) => partiesToClear(d.n);
+/**
+ * v1.0 readiness #9 (R-073, docs/44 §6): after an Investor Buyout, every Headquarters dungeon up to the best depth
+ * ever cleared is a re-clear: one raid (its champion) clears it. The new run gets back to the frontier in about an hour
+ * instead of replaying hundreds of raids it can't lose. A company that never sold, divisions and new depths are as before.
+ */
+export const isReclear = (c: Pick<CompanyState, 'buyouts' | 'milestones' | 'dungeons' | 'directors' | 'division' | 'divisions'>, n: number) =>
+  (c.buyouts ?? 0) > 0 && activeDivision(c as CompanyState) === 'hq' && n <= bestCleared(c);
+/** v1.0 readiness #9: raids dungeon n needs to clear for this company (1 on a re-clear, else `partiesToClear`). */
+export const raidsToClear = (c: CompanyState, n: number) => (isReclear(c, n) ? 1 : partiesToClear(n));
 export const totalLevels = (d: DungeonState) => d.tiles.reduce((t, tile) => t + (tile.kind === 'minion_room' || tile.kind === 'trap' ? tile.level : 0), 0);
 export function stationedIn(d: DungeonState): string[] {
   return [...Object.values(d.rooms).flat(), ...BOSS_GATES.flatMap(g => d.bosses[g])];
@@ -344,24 +354,28 @@ export interface WorkedStaff { count: number; uids: string[] }
 export function pendingIncome(c: CompanyState, d: DungeonState, now: number, worked?: WorkedStaff): Income {
   if (!d.manager || !Number.isFinite(now) || interimWaiting(d)) return { hours: 0, gold: 0, souls: 0, xp: 0, gems: 0, gemDust: 0, items: 0, itemDust: 0 }; // v0.8 WP-03: an unstamped interim earns nothing yet
   const hours = Math.min(offlineCapHours(c.rank), unpaidMs(d, now) / 3_600_000); // v0.8 X-08: clock debt first
+  // v1.0 readiness #1: full rate while the player was active (and `OFFLINE.fullHours` after), then a taper. `hours`
+  // stays the time paid for; `pay` is the hours of income it buys.
+  const present = Math.max(0, Math.min(hours, (Math.min(c.lastActive ?? -Infinity, now) - (now - unpaidMs(d, now))) / 3_600_000));
+  const pay = present + offlinePayHours(hours - present);
   const staffNow = worked?.count ?? stationedIn(d).filter(uid => c.monsters.some(m => m.uid === uid)).length;
   const staff = Math.min(staffNow, d.staffAtClaim ?? staffNow); // A-07
   const level = d.manager.level ?? 1;
   // v0.8 WP-03: the Interim Supervisor earns 25% of the gold and souls, and no gems, gear or XP.
   const interim = isInterim(d), share = interimMult(d);
-  const gemDust = interim ? 0 : GEMS_PER_MANAGER_HOUR * hours;
+  const gemDust = interim ? 0 : GEMS_PER_MANAGER_HOUR * pay;
   const t = talentBonus(c);
   // A-04: fractions carry over, so collecting often pays the same as collecting rarely.
   const carried = d.incomeDust ?? { gold: 0, souls: 0, xp: 0 };
-  const [gold, goldDust] = split(carried.gold, incomePerHour(d.n, totalLevels(d), staff, incomeTiles(d), level) * t.supervisorMult * synergyIncomeMult(d) * hours * share); // v0.8 franchise: +2% per synergy; v0.10 R-082
-  const [souls, soulDust] = split(carried.souls, soulsPerHour(d.n, level) * hours * share);
-  const [xp, xpDust] = split(carried.xp, interim ? 0 : managerXpPerHour(d.n) * t.xpMult * hours);
+  const [gold, goldDust] = split(carried.gold, incomePerHour(d.n, totalLevels(d), staff, incomeTiles(d), level) * t.supervisorMult * synergyIncomeMult(d) * pay * share); // v0.8 franchise: +2% per synergy; v0.10 R-082
+  const [souls, soulDust] = split(carried.souls, soulsPerHour(d.n, level) * pay * share);
+  const [xp, xpDust] = split(carried.xp, interim ? 0 : managerXpPerHour(d.n) * t.xpMult * pay);
   return {
     hours, gold, souls, xp, dust: { gold: goldDust, souls: soulDust, xp: xpDust },
     gems: Math.floor((c.gemDust ?? 0) + gemDust + 1e-9),
     gemDust,
-    items: interim ? 0 : Math.floor((d.itemDust ?? 0) + gearPerManagerHour(level) * hours + 1e-9),
-    itemDust: interim ? 0 : gearPerManagerHour(level) * hours,
+    items: interim ? 0 : Math.floor((d.itemDust ?? 0) + gearPerManagerHour(level) * pay + 1e-9),
+    itemDust: interim ? 0 : gearPerManagerHour(level) * pay,
   };
 }
 /**

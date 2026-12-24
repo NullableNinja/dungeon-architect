@@ -12,7 +12,7 @@ import { BUYOUT, buyoutShares } from '../../engine/buyout';
 import { CAREER_GRADES, CAREER_UNLOCK_LEVEL, GRADE_BONUS_PCT, RENEWAL_STAR_PCT, RESPEC_GEMS, renewalCost } from '../../engine/careers';
 import type { CompanyState } from '../../engine/company';
 import { CONTENT } from '../../engine/content';
-import { themeFor } from '../../engine/data05';
+import { OFFLINE, themeFor } from '../../engine/data05';
 import { CONTRACT, MYTHIC_CONTRACT, PROMOTE, RARITY_STAT_MULT, TIER_UNLOCK_RANK } from '../../engine/data07';
 import { DAILY_REWARD } from '../../engine/daily';
 import { GEAR_MAX_LEVEL, MONSTER_LEVEL_CAP } from '../../engine/data';
@@ -87,10 +87,10 @@ const PH_PAGES: HandbookPage[] = [
     body: 'When the party lands on a Card Shrine, or gets past your mini- or mid-boss, you pick one of three: a card (a crew-wide perk such as lifesteal or thorns) or a skill your stationed monsters cast in fights. Picking a skill again levels it up; at level 5 it evolves into a stronger form. Cards and skills last for this raid only. The training budget resets at the end of every raid.',
     example: 'Pick Fireball three times and it hits 50% harder than at level 1. Two more picks and it evolves into Inferno.' },
   { id: 'loot', title: 'Loot, Souls and Theft',
-    body: 'Every hero your crew downs drops all their gear and their soul, and you keep both whatever happens. Win the raid and you also take the prize pot, their loot sack with interest and their pocket money. Lose and each survivor still hands over one item at the door, you get a small consolation, and they steal 15% of your gold (capped) plus your best unworn item, locked or not. Leaving mid-raid costs the same.',
+    body: 'Every hero your crew downs drops all their gear and their soul, and you keep both whatever happens. Win the raid and you also take the prize pot, their loot sack with interest and their pocket money. Lose and each survivor still hands over one item at the door, you get a small consolation, and they steal 15% of your gold (capped) plus your best unworn item, locked or not. A Leave costs the same but skips the toll.',
     example: 'They win while you hold 1,000 gold: they leave with 150 of it and your best spare sword. Lock the sword next time.' },
   { id: 'managers', title: 'Managers and Passive Income',
-    body: 'Clear a dungeon and you can hire its manager. A managed dungeon earns gold, souls and a trickle of gems every hour, and its stationed monsters earn XP, even while you are away (up to 8 hours, 12 from rank 4). Tap Collect to bank it; moving staff in or out banks it too. Room and trap levels and staff raise the income; supervisor levels multiply it. Middle management, finally useful.',
+    body: `Clear a dungeon and you can hire its manager. A managed dungeon earns gold, souls and a trickle of gems every hour, and its stationed monsters earn XP: full pay while you play and for ${Math.round(OFFLINE.fullHours * 60)} minutes after you leave, then less each hour, stopping at 8 hours (12 from rank 4). Tap Collect to bank it. Room and trap levels and staff raise the income; supervisor levels multiply it.`,
     example: 'Hire dungeon 1’s manager, come back after lunch and tap Collect: three hours of gold and souls, filed and banked.' },
   { id: 'promotion', title: 'Promotion and Reviews',
     body: 'Your rank is your job title. Spend gold on the five core attributes; each is capped at 10 × your rank. To promote, raise every core attribute to the cap and pass your performance review by winning enough raids in total (1, then 3, 6, 10…). Each promotion raises the caps, pays 20 gems and unlocks things: Fine-Tuning on the Strategy Board at rank 2, the full Blacksmith at rank 3. The ladder has no top you will enjoy.',
@@ -132,7 +132,7 @@ const PH_PAGES_V07: HandbookPage[] = [
     body: `Every hero your crew downs files one copy of their card in Case Files, in HQ › Company. Each hero class has a page of looks, and Special Cases collects the story parties and champions you defeat. Complete a page to claim ${PAGE_REWARD.gems} gems and a free Rare Chest; Special Cases pays a free Legendary Chest. Shred spare copies at ${SHRED_COPIES} per gem. The heroes are gone; the paperwork is forever.`,
     example: `The ${firstClassName} page holds ${albumPage(firstClass).cards.length} cards. File them all for ${PAGE_REWARD.gems} gems and a Rare Chest. ${SHRED_COPIES * 2} spare copies shred into 2 gems.` },
   { id: 'daily_briefing', title: 'The Daily Shift Briefing',
-    body: `Each day the Dungeons screen posts three objectives, such as downing heroes, winning raids, upgrading or hiring. They change at local midnight. Each finished objective pays ${DAILY_REWARD.perObjective} gems when you claim it; claiming all three also opens a free Supply Crate and extends your streak. Every ${DAILY_REWARD.streakDays}th day in a row with all three claimed pays ${DAILY_REWARD.streakGems} gems more. Miss a day and the streak starts over. HR notices.`,
+    body: `Each day the Dungeons screen posts three objectives, such as downing heroes, winning raids, upgrading or hiring. They change at local midnight. Each finished objective pays ${DAILY_REWARD.perObjective} gems when you claim it; claiming all three also opens a free Supply Crate and adds a day to your streak. Every ${DAILY_REWARD.streakDays}th complete day pays ${DAILY_REWARD.streakGems} gems more; a missed day never resets it. Anything finished but unclaimed at midnight is filed for you.`,
     example: `Claim all three today: ${3 * DAILY_REWARD.perObjective} gems and a Supply Crate. Keep it up and day ${DAILY_REWARD.streakDays} pays ${3 * DAILY_REWARD.perObjective + DAILY_REWARD.streakGems} gems plus the crate.` },
   { id: 'directors', title: 'Directors and the Chair',
     body: `The first time you clear a dungeon of a theme, that theme’s Lord joins your Board of Directors. Seat one in a dungeon’s Director's Chair, on Home: the Director fights in that dungeon’s final-boss battle and its aura covers the whole dungeon. Level Directors with souls, up to ${DIRECTOR_TUNING.levelsPerRank} levels per company rank. Each later first clear of the same theme adds tenure: +${DIRECTOR_TUNING.tenurePct}% stats. Board seats are not decorative.`,
@@ -248,7 +248,7 @@ const PH_GLOSSARY: Record<GlossaryTerm, string> = {
   Merger: `Merging three monsters of one type and rank into one of the next rank, up to ${PROMOTE.maxRarity}, for gold.`,
   Contract: `Gems for a guaranteed recruit: ${CONTRACT.gems} for a legendary, ${MYTHIC_CONTRACT.gems} for a mythic. Pity applies.`,
   Pity: `Contract insurance: after ${CONTRACT.pity - 1} in a row bring types you employ, the next brings a new one.`,
-  'Briefing streak': `Days in a row with all three briefing objectives claimed. Every ${DAILY_REWARD.streakDays}th day pays +${DAILY_REWARD.streakGems} gems.`,
+  'Briefing streak': `Days with all three briefing objectives claimed (missed days never reset it). Every ${DAILY_REWARD.streakDays}th day pays +${DAILY_REWARD.streakGems} gems.`,
   Talent: 'A Strategy Board node: a permanent upgrade bought with souls. Each one bought makes every other dearer.',
   // v1.0 W4 (R-046, JUN-02)
   'Red Tape': `A token that moves a roll one tile less or more. ${RED_TAPE.start} per raid, ${RED_TAPE.max} at most; spent ones are gone.`,

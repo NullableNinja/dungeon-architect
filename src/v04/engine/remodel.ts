@@ -7,6 +7,7 @@ import {
   fireCodeGrows, growsPastMaximum, stockOf, swapTiles, synergiesOf, synergyIncomePct, trapBreaksFireCode, trapRows, validateLayout, type ComponentId, type LayoutProblem, type Synergy, type SynergyId,
 } from './franchise';
 import { withStaffBanking } from './staffing';
+import { chooseBuild, chooseMemo, choosePath, pickOffer, resolveRaidBattle, rollDie, startRaid } from './raid'; // v1.0 readiness #10
 import { isEarned, opensAtLabel } from './unlocks';
 
 /**
@@ -249,5 +250,35 @@ export function autoRemodelOps(c: CompanyState, n: number): RemodelOp[] {
 export function autoRemodel(c: CompanyState, n: number, now = Number.NaN): CompanyState {
   const ops = autoRemodelOps(c, n);
   if (!ops.length) return c;
+  // v1.0 readiness #10 (M-10: a free autoRemodel was −8 points at the 20 h company): keep the old board unless the
+  // plan scores at least as well on the same scratch raids.
+  let draft: CompanyState;
+  try { draft = confirmRemodel(c, n, ops); } catch { return c; }
+  if (boardScore(draft, n) < boardScore(c, n)) return c;
   try { return commitRemodel(c, n, ops, now); } catch { return c; }
+}
+
+/**
+ * v1.0 readiness #10: how well dungeon n's board holds, for autoRemodel's regression check. `raids` scratch raids
+ * against the dungeon's next party (raid counters far past any real raid, so it never peeks at one), played by the
+ * simple policy (first fork option by turn, first card, first build, first memo): 1,000 a raid won plus heroes downed.
+ */
+export const REMODEL_CHECK = { raids: 16, counterOffset: 1_000_000 };
+export function boardScore(c: CompanyState, n: number): number {
+  let score = 0;
+  for (let k = 0; k < REMODEL_CHECK.raids; k++) {
+    let x: CompanyState = { ...c, raid: null, lastOutcome: null, counters: { ...c.counters, raids: REMODEL_CHECK.counterOffset + k } };
+    try { x = startRaid(x, n); } catch { return score; }
+    for (let guard = 0; guard < 600 && x.raid; guard++) {
+      const r = x.raid;
+      if (r.stage === 'roll') x = rollDie(x);
+      else if (r.stage === 'battle') x = resolveRaidBattle(x);
+      else if (r.stage === 'pick') x = pickOffer(x, r.offer![0]!);
+      else if (r.stage === 'build') x = chooseBuild(x, 0);
+      else if (r.stage === 'memo') x = chooseMemo(x, 0);
+      else if (r.stage === 'fork') x = choosePath(x, r.fork!.options[r.turn % r.fork!.options.length]!);
+    }
+    score += (x.lastOutcome?.won ? 1000 : 0) + Math.max(0, (x.stats?.heroesDowned ?? 0) - (c.stats?.heroesDowned ?? 0));
+  }
+  return score;
 }

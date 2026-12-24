@@ -25,7 +25,9 @@ export interface BattleMods { lifesteal: number; thorns: number; doubleStrike: n
   // v0.10 battle controls (docs/40): the post's stance, Workplace Incidents, and heroes served a Red Tape complaint.
   stance?: StanceId; incidents?: boolean; stunAtStart?: string[];
   /** v0.10 R-006 board fatigue: statuses the heroes carried in from the board (and the Sewer Lord's opening poison) can't take them below this % of max HP. */
-  fatigueFloorPct?: number }
+  fatigueFloorPct?: number;
+  /** v1.0 readiness #4: this fight plays sudden death (TUNING.suddenDeathAt); the raid sets it from TUNING.suddenDeathFromDungeon. */
+  suddenDeath?: boolean }
 export type BattleEventKind = 'start' | 'action' | 'damage' | 'heal' | 'miss' | 'shield' | 'status' | 'ko' | 'end'
   | 'incident'; // v0.10: a Workplace Incident (phase 'warn' one turn ahead, then 'fire')
 export interface BattleEvent {
@@ -92,6 +94,13 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   const alive = (side: 'crew' | 'enemy') => units.filter(u => u.side === side && u.hp > 0);
   const foes = (u: Live) => alive(u.side === 'crew' ? 'enemy' : 'crew');
   const overtimeAt = Math.max(0, mods.overtimeFrom ?? TUNING.overtimeAt); // v0.7b divisions
+  // v1.0 readiness #4: sudden death (both sides): from `suddenAt` the fight's clock runs `suddenDeathSpeed`× faster.
+  const suddenAt = mods.suddenDeath ? TUNING.suddenDeathAt : 0, speed = suddenAt > 0 ? Math.max(1, TUNING.suddenDeathSpeed) : 1;
+  /** The fight's clock after `a` actions: actions up to sudden death, then `speed` a turn. */
+  const clock = (a: number) => (suddenAt > 0 && a > suddenAt ? suddenAt + (a - suddenAt) * speed : a);
+  const sudden = () => (suddenAt > 0 && actions >= suddenAt ? speed : 1);
+  const overtime = () => clock(actions) >= overtimeAt;
+  const healScale = () => (overtime() ? TUNING.overtimeHeal : 1) * sudden();
 
   if (mods.ambush) for (const u of units) if (u.side === 'crew') u.gauge = 1000; // v0.8 WP-01: ambush
   if (mods.shieldStart > 0) for (const u of units) if (u.side === 'crew' && u.hp > 0) u.shield = Math.round(u.maxHp * mods.shieldStart / 100);
@@ -211,7 +220,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
     }
     if (guardMult !== 1 && target.side === 'crew') raw = Math.max(1, Math.round(raw * guardMult)); // v0.10 stance DEF
     const shocked = target.shock > 0 ? Math.round(raw * (1 + STATUS.shock.damageTakenPct / 100)) : raw;
-    const amount = actions >= overtimeAt || (crewOvertime && attacker.side === 'crew') ? Math.round(shocked * TUNING.overtimeDamage) : shocked; // v0.7 directors: early Overtime
+    const amount = Math.round((overtime() || (crewOvertime && attacker.side === 'crew') ? shocked * TUNING.overtimeDamage : shocked) * sudden()); // v0.7 directors: early Overtime; v1.0 sudden death
     let damage = amount;
     if (target.shield > 0) { const absorbed = Math.min(target.shield, damage); target.shield -= absorbed; damage -= absorbed; }
     target.hp = Math.max(0, target.hp - damage);
@@ -344,14 +353,14 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   function heal(healer: Live, target: Live, amount: number, special: string, quiet = false) {
     if (healer.career?.healPct) amount *= 1 + healer.career.healPct / 100; // v0.7 careers
     const before = target.hp;
-    target.hp = Math.min(target.maxHp, target.hp + Math.max(0, Math.round(amount * (actions >= overtimeAt ? TUNING.overtimeHeal : 1))));
+    target.hp = Math.min(target.maxHp, target.hp + Math.max(0, Math.round(amount * healScale()))); // v1.0 readiness #4
     if (!quiet || target.hp > before) emit('heal', `${target.name} recovers ${target.hp - before} HP.`, { actor: healer.id, target: target.id, amount: target.hp - before, special });
   }
 
   function tick(u: Live, key: 'poison' | 'burn' | 'bleed', label: string): boolean {
     const p = u[key];
     if (!p) return false;
-    let damage = Math.round(p.damage * dotMult(u)); // v0.7 directors: dotMult
+    let damage = Math.round(p.damage * dotMult(u) * sudden() ** TUNING.suddenDeathTickExp); // v0.7 directors: dotMult; v1.0 sudden death (ticks scale by speed^exp)
     // v0.10 R-006: a board status (self-applied at the start of the fight) only softens, like the trap that caused it.
     if (mods.fatigueFloorPct && u.side === 'enemy' && p.from === u.id) { const floor = Math.max(1, Math.ceil(u.maxHp * mods.fatigueFloorPct / 100)); damage = u.hp <= floor ? 0 : Math.min(damage, u.hp - floor); }
     u.hp = Math.max(0, u.hp - damage); p.ticks -= 1;
@@ -522,7 +531,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   function incidentHeal(list: Live[], id: IncidentId, pct: number) {
     for (const u of list) {
       const before = u.hp;
-      u.hp = Math.min(u.maxHp, u.hp + Math.round(u.maxHp * pct / 100 * (actions >= overtimeAt ? TUNING.overtimeHeal : 1)));
+      u.hp = Math.min(u.maxHp, u.hp + Math.round(u.maxHp * pct / 100 * healScale())); // v1.0 readiness #4
       if (u.hp > before) emit('heal', `${u.name} recovers ${u.hp - before} HP.`, { target: u.id, amount: u.hp - before, special: id });
     }
   }
@@ -549,7 +558,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   // end v0.10 Workplace Incidents
 
   let actions = 0;
-  while (alive('crew').length && alive('enemy').length && actions < TUNING.maxActions) {
+  while (alive('crew').length && alive('enemy').length && clock(actions) < TUNING.maxActions) { // v1.0 readiness #4: on the fight's clock
     const living = units.filter(u => u.hp > 0);
     let next = living[0]!, best = Infinity;
     for (const u of living) {
@@ -565,11 +574,12 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
     if (sitOut) { next.actions -= 1; continue; } // v0.10: no action, no Overtime step, no incident step
     actions += 1;
     // v0.10 incidents: drawn and telegraphed one turn ahead, then fired (only while both sides still stand).
-    if (incidentRng && fired.length < INCIDENT_MAX && alive('crew').length && alive('enemy').length && actions < TUNING.maxActions) {
+    if (incidentRng && fired.length < INCIDENT_MAX && alive('crew').length && alive('enemy').length && clock(actions) < TUNING.maxActions) {
       if (actions % INCIDENT_EVERY === INCIDENT_EVERY - 1) { pending = drawIncident(incidentRng); emit('incident', INCIDENT_TEXT[pending].warn, { special: pending, incident: pending, phase: 'warn' }); }
       else if (actions % INCIDENT_EVERY === 0 && pending) { const id = pending; pending = null; fireIncident(id); }
     }
-    if (actions === overtimeAt && overtimeAt > 0 && alive('crew').length && alive('enemy').length) emit('status', 'OVERTIME! Everyone hits harder and heals less.', { special: 'overtime' });
+    if (overtimeAt > 0 && clock(actions) >= overtimeAt && clock(actions - 1) < overtimeAt && alive('crew').length && alive('enemy').length) emit('status', 'OVERTIME! Everyone hits harder and heals less.', { special: 'overtime' });
+    if (actions === suddenAt && suddenAt > 0 && alive('crew').length && alive('enemy').length) emit('status', `SUDDEN DEATH! Every hit and heal counts ${speed}× until the shift ends.`, { special: 'sudden_death' }); // v1.0 readiness #4
   }
   const crewAlive = alive('crew').length > 0, enemiesAlive = alive('enemy').length > 0;
   // A stalemate at the action cap is a loss: the crew is exhausted (outlasting is not winning).

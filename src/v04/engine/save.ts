@@ -178,7 +178,8 @@ export function repair(loaded: CompanyState): CompanyState {
   const directors = repairDirectors(c.directors);
   const chaired = repairChairs(dungeons, directors);
   const fixed = { ...c, monsters, inventory };
-  const { milestones: rawMilestones, exitVouchers: rawVouchers, lossStreak: rawStreak, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
+  const { milestones: rawMilestones, exitVouchers: rawVouchers, lossStreak: rawStreak, lastActive: rawActive, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
+  const lastActive = finite(rawActive) && (rawActive as number) >= 0 ? rawActive as number : undefined; // v1.0 readiness #1
   // v0.9.2 R-071: losses in a row (Auto-continue's three-loss pause), a whole number; absent or 0 means none.
   const lossStreak = finite(rawStreak) ? Math.min(1000, Math.floor(rawStreak as number)) : 0;
   const milestones = repairMilestones(rawMilestones);
@@ -197,6 +198,7 @@ export function repair(loaded: CompanyState): CompanyState {
     ...(milestones ? { milestones } : {}),
     ...(exitVouchers !== undefined ? { exitVouchers } : {}), // v0.8 recruiting D2
     ...(lossStreak > 0 ? { lossStreak } : {}), // v0.9.2 R-071
+    ...(lastActive !== undefined ? { lastActive } : {}), // v1.0 readiness #1
   });
   // v0.8 franchise: parked division tracks get the same floor-plan repair.
   return out.divisions ? { ...out, divisions: Object.fromEntries(Object.entries(out.divisions).map(([id, list]) => [id, list?.map(repairFranchise)])) } : out;

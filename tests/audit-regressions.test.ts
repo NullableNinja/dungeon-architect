@@ -64,7 +64,9 @@ describe('A-03: the inventory cap sells the least valuable junk first', () => {
 
 describe('A-04: frequent Collect keeps fractional supervisor income', () => {
   it('32 collects 15 minutes apart pay the same souls, gold and XP as one collect after 8 hours', () => {
-    const c = managed('dust');
+    // v1.0 readiness #1 (docs/44 §6): an 8 h stretch pays full rate only while the player is around (lastActive); away,
+    // it tapers. The A-04 rule (fractions carry, so often = rarely) holds for a player who is playing.
+    const c: CompanyState = { ...managed('dust'), lastActive: 8 * H };
     const once = claimIncome(c, 1, 8 * H, addXp);
     let often = c;
     for (let t = 1; t <= 32; t++) often = claimIncome(often, 1, (t * H) / 4, addXp);

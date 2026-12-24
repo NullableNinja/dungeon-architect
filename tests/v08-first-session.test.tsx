@@ -86,8 +86,9 @@ describe('WP-03: the Interim Supervisor', () => {
     expect(stampInterim(stamped, 9_999)).toBe(stamped);
   });
   it('earns 25% of a supervisor’s gold and souls, no gems, gear or XP; a 10-minute absence pays gold', () => {
-    const c = afterFirstWin(), d = d1(c);
+    const won = afterFirstWin(), d = d1(won);
     const t0 = d.lastClaim;
+    const c = { ...won, lastActive: t0 + 60 * MIN }; // v1.0 readiness #1: a present player (away, pay tapers after 30 minutes)
     const ten = pendingIncome(c, d, t0 + 10 * MIN);
     expect(ten.gold).toBeGreaterThan(0);
     const hour = pendingIncome(c, d, t0 + 60 * MIN);

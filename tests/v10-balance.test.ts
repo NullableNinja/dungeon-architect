@@ -373,11 +373,34 @@ describe('no non-finite value to D200 (MARCUS-04)', () => {
 
 // ---------- long-horizon guards (MARCUS-17): run before a release, LONG_GUARDS=1 (about 15 min on 4 cores) ----------
 describe.skipIf(!env.LONG_GUARDS)('v0.10 long-horizon guards (40 h, realistic player)', () => {
+  const SEEDS = ['pace-a', 'pace-b', 'pace-c', 'pace-d'];
+  let continuous: import('../tools/sim/balance').LongResult | undefined;
+  const real = async () => { const { longStudy } = await import('../tools/sim/balance'); return (continuous ??= longStudy('real', SEEDS, 40)); };
   it('40 h frontier win rate ≤ 80%, and clears per hour at 30–40 h ≤ 1.2× the 8–12 h rate', async () => {
-    const { longStudy } = await import('../tools/sim/balance');
-    const r = longStudy('real', ['pace-a', 'pace-b', 'pace-c', 'pace-d'], 40);
+    const r = await real();
     expect(r.frontierWin3040).toBeLessThanOrEqual(80);
     expect(r.ratio).toBeLessThanOrEqual(1.2);
+  }, 3_600_000);
+  // v1.0 readiness #10 (docs/44 §6.6): the designing player's free remodel never ships a board that scores lower.
+  it('autoRemodel never makes the 12 h company\'s frontier board score worse (paired scratch raids)', async () => {
+    const { autoRemodel, autoRemodelOps, boardScore } = await import('../src/v04/engine/remodel');
+    for (const seed of SEEDS.slice(0, 2)) {
+      const c = simulatePacing(seed, 12, { ...REAL_PLAYER }).company;
+      const n = (c.dungeons.filter(d => !d.cleared).at(-1) ?? c.dungeons.at(-1)!).n;
+      const arranged = arrange(c, n);
+      expect(autoRemodelOps(arranged, n).length).toBeGreaterThan(0);
+      expect(boardScore(autoRemodel(arranged, n, 0), n)).toBeGreaterThanOrEqual(boardScore(arranged, n));
+    }
+  }, 600_000);
+  // v1.0 readiness #1 (docs/44 §6): the idle schedule, 3 × 20 min a day (1 h of play a real day, 35 real days).
+  it('the idle player (3 × 20 min a day): frontier win ≤ 80% at 30–40 h, depth at 40 h within 1.5× of continuous, gold under 10^12 by day 35', async () => {
+    const { longStudy } = await import('../tools/sim/balance');
+    const idle = longStudy('real-idle', SEEDS, 40), cont = await real();
+    expect(idle.frontierWin3040).toBeLessThanOrEqual(80);
+    expect(idle.bestMedian.h40).toBeLessThanOrEqual(1.5 * cont.bestMedian.h40);
+    for (const g of idle.peakGoldDay35) expect(g).toBeLessThan(1e12);
+    for (const g of idle.peakGold) expect(Number.isFinite(g)).toBe(true);
+    expect(Math.min(...idle.realDays)).toBeGreaterThanOrEqual(30); // it really is a month of three short sessions a day
   }, 3_600_000);
 });
 
@@ -493,4 +516,234 @@ describe('v0.10.3 designed plans on a plan saved before the fire code', () => {
       expect(trapRows(dungeonOf(commitRemodel(c, 5, plan.ops, 0), 5)).length).toBeLessThanOrEqual(trapRows(dungeonOf(c, 5)).length);
     }
   });
+});
+
+// ---------- v1.0 readiness pass (docs/44 §6, change 20261225-claude-v1-econ-001) ----------
+describe('v1.0 readiness #1: the offline taper and supervisor income growth', () => {
+  it('pays full rate for the first hours away, then each hour pays less; bounded, monotone, and never above the time', async () => {
+    const { OFFLINE, offlinePayHours, offlinePayRate } = await import('../src/v04/engine/data05');
+    for (const h of [0, 0.25, OFFLINE.fullHours / 2, OFFLINE.fullHours]) expect(offlinePayHours(h)).toBeCloseTo(h, 9);
+    let last = 0;
+    for (let h = 0; h <= 48; h += 0.5) { const p = offlinePayHours(h); expect(p).toBeGreaterThanOrEqual(last); expect(p).toBeLessThanOrEqual(h + 1e-9); last = p; }
+    expect(offlinePayRate(OFFLINE.fullHours + OFFLINE.halfLifeHours)).toBeCloseTo(0.5, 9);
+    expect(offlinePayHours(1e9)).toBeLessThan(OFFLINE.fullHours + OFFLINE.halfLifeHours / Math.LN2 + 1e-9);
+    for (const bad of [-1, Number.NaN, Number.POSITIVE_INFINITY]) expect(Number.isFinite(offlinePayHours(bad))).toBe(true);
+  });
+  it('a supervisor collected every raid earns its full rate; one left overnight banks the tapered hours', async () => {
+    const { offlinePayHours, incomePerHour } = await import('../src/v04/engine/data05');
+    const c0 = newCompany('v1-taper', 0);
+    const base: CompanyState = hireManager({ ...c0, gold: 1e6, dungeons: c0.dungeons.map(d => ({ ...d, cleared: true })) }, 1, 0);
+    const d = dungeonOf(base, 1);
+    const H = 3_600_000;
+    let often = base;
+    for (let t = 1; t <= 16; t++) often = claimIncome(often, 1, t * H / 2, addXp); // every 30 minutes for 8 hours
+    const once = claimIncome(base, 1, 8 * H, addXp);
+    const rate = incomePerHour(1, 0 + d.tiles.reduce((t, x) => t + (x.kind === 'minion_room' || x.kind === 'trap' ? x.level : 0), 0), 0, incomeTiles(d), 1);
+    expect(often.gold - base.gold).toBeGreaterThan(once.gold - base.gold);
+    expect(Math.abs(pendingIncome(base, d, 8 * H).hours - 8)).toBeLessThan(1e-9); // `hours` is still the time paid for (the clock-debt rules read it)
+    expect((once.gold - base.gold) / (often.gold - base.gold)).toBeCloseTo(offlinePayHours(8) / 8, 1);
+    expect(rate).toBeGreaterThan(0);
+  });
+  it('D1–D4 supervisor income is unchanged; past D4 it grows slower; levels add less', async () => {
+    const { SUPERVISOR_INCOME, managerMult, supervisorDungeonMult } = await import('../src/v04/engine/data05');
+    for (const n of [1, 2, 3, 4]) expect(supervisorDungeonMult(n)).toBeCloseTo(1.42 ** (n - 1), 9);
+    expect(supervisorDungeonMult(20) / supervisorDungeonMult(19)).toBeCloseTo(SUPERVISOR_INCOME.lateGrowth, 9);
+    expect(SUPERVISOR_INCOME.lateGrowth).toBeLessThan(1.42);
+    for (const n of [1, 4]) expect(managerMult(2, n)).toBe(1.25);
+    expect(managerMult(2, 5)).toBeCloseTo(1 + SUPERVISOR_INCOME.lateLevelPct / 100, 9);
+    expect(SUPERVISOR_INCOME.lateLevelPct).toBeLessThan(SUPERVISOR_INCOME.levelPct);
+    expect(managerMult(10, 5) / managerMult(9, 5)).toBeCloseTo(2 * (1 + 9 * SUPERVISOR_INCOME.lateLevelPct / 100) / (1 + 8 * SUPERVISOR_INCOME.lateLevelPct / 100), 9);
+  });
+});
+
+describe('v1.0 readiness #2: the first hour\'s walls', () => {
+  const raidAt = (c: CompanyState, n: number, raidsWon: number) => startRaid(arrange({ ...c, dungeons: c.dungeons.map(d => (d.n === n ? { ...d, raidsWon } : d)) }, n), n).raid!;
+  it('a company that never sold meets raid 3 of D1 and D2 softer; every other raid is unchanged', async () => {
+    const { FIRST_COMPANY, firstCompanySoft } = await import('../src/v04/engine/firstSession');
+    const fresh = opened('v1-walls', 3);
+    const saved = FIRST_COMPANY.soft;
+    /** The same raid with the softening switched off. */
+    const unsoftened = (c: CompanyState, n: number, won: number) => { FIRST_COMPANY.soft = []; try { return raidAt(c, n, won); } finally { FIRST_COMPANY.soft = saved; } };
+    for (const n of [1, 2, 3]) {
+      const { firstSession: _f, ...d } = dungeonOf(fresh, n);
+      const c = { ...fresh, dungeons: fresh.dungeons.map(x => (x.n === n ? { ...d, cleared: false } : x)) };
+      for (let won = 0; won <= 4; won++) {
+        const soft = raidAt(c, n, won), hard = unsoftened(c, n, won);
+        expect(soft.raidNo).toBe(won + 1);
+        const pct = saved.find(x => x.dungeon === n && x.raid === won + 1)?.hpPct ?? 100;
+        soft.heroes.forEach((h, k) => { expect(h.maxHp).toBe(Math.max(1, Math.round(hard.heroes[k]!.maxHp * pct / 100))); expect(h.name).toBe(hard.heroes[k]!.name); });
+        if (n === 3 || won + 1 === 2 || won + 1 === 5) expect(pct).toBe(100);
+        if (won + 1 === 3 && n < 3) expect(pct).toBeLessThan(100);
+      }
+    }
+    expect(firstCompanySoft({ buyouts: 0 }, 1, 3, false, true)).not.toBeNull();
+    expect(firstCompanySoft({ buyouts: 1 }, 1, 3, false, true)).toBeNull(); // a sold company
+    expect(firstCompanySoft({}, 2, 3, true, true)).toBeNull(); // a replay
+    expect(firstCompanySoft({}, 2, 3, false, false)).toBeNull(); // a division
+  });
+  it('the second loss in a row asks Auto-continue to stop (a flag on the statement the UI reads); a win clears it', async () => {
+    const { AUTOPILOT, autopilotShouldPause } = await import('../src/v04/engine/raid');
+    expect(AUTOPILOT.pauseAfterLosses).toBe(2);
+    let c = opened('v1-pause', 3);
+    c = finishRaid(startRaid(c, 3), false);
+    expect(c.lossStreak).toBe(1);
+    expect(autopilotShouldPause(c)).toBe(false);
+    c = finishRaid(startRaid({ ...c, lastOutcome: null }, 3), false);
+    expect(c.lossStreak).toBe(2);
+    expect(c.lastOutcome!.autopilotPause).toEqual({ losses: 2 });
+    expect(autopilotShouldPause(c)).toBe(true);
+    c = finishRaid(startRaid({ ...c, lastOutcome: null }, 3), true);
+    expect(autopilotShouldPause(c)).toBe(false);
+    expect(decodeSave(encodeSave(finishRaid(startRaid({ ...c, lastOutcome: null }, 3), false))).lastOutcome).not.toHaveProperty('autopilotPause'); // one loss after a win
+  });
+});
+
+describe('v1.0 readiness #4: sudden death ends late fights', () => {
+  const unit = (id: string, side: 'crew' | 'enemy', hp: number, atk: number, def: number): Combatant => ({ id, side, name: id, kind: side === 'crew' ? 'goblin_grunt' : 'knight', hp, stats: { hp, atk, def, spd: 100, mag: 0, res: def, crit: 0, critdmg: 0, dodge: 0, goldfind: 0 }, attack: 'physical' } as unknown as Combatant);
+  const mods = (extra: object = {}) => ({ reviveCharges: 0, reviveHpPct: 0, shieldStart: 0, executeBelow: 0, skills: [], ...extra }) as unknown as Parameters<typeof simulateBattle>[0]['mods'];
+  it('a stalemate ends by action 40 on the fight clock (it ran to 120), and is still a loss for the crew', () => {
+    const crew = [unit('c1', 'crew', 1e7, 10, 1e6)], enemies = [unit('e1', 'enemy', 1e7, 10, 1e6)];
+    const off = simulateBattle({ crew, enemies, seed: 'v1-sd', mods: mods() });
+    const on = simulateBattle({ crew, enemies, seed: 'v1-sd', mods: mods({ suddenDeath: true }) });
+    expect(off.actions).toBe(120);
+    expect(on.actions).toBe(Math.ceil(24 + (120 - 24) / 6));
+    expect(on.retreat).toBe(true);
+    expect(on.winner).toBe('enemy');
+    expect(on.events.some(e => e.special === 'sudden_death')).toBe(true);
+  });
+  it('a fight over before action 24 is byte-identical; the raid turns it on from Dungeon 5 only', async () => {
+    const { TUNING } = await import('../src/v04/engine/data');
+    const crew = [unit('c1', 'crew', 1000, 400, 10)], enemies = [unit('e1', 'enemy', 1000, 30, 10)];
+    const off = simulateBattle({ crew, enemies, seed: 'v1-sd2', mods: mods() });
+    expect(off.actions).toBeLessThan(TUNING.suddenDeathAt);
+    expect(simulateBattle({ crew, enemies, seed: 'v1-sd2', mods: mods({ suddenDeath: true }) })).toEqual(off);
+    expect(TUNING.suddenDeathFromDungeon).toBe(RAID.fatigueFromDungeon);
+    for (const n of [4, 5]) {
+      const c = playTo(startRaid(opened(`v1-sd-${n}`, n), n), 'battle');
+      if (c.raid?.stage !== 'battle') continue;
+      expect(c.raid.battle!.actions <= Math.ceil(TUNING.suddenDeathAt + (TUNING.maxActions - TUNING.suddenDeathAt) / TUNING.suddenDeathSpeed) || n < 5).toBe(true);
+    }
+  });
+});
+
+describe('v1.0 readiness #9: buyout re-clears (R-073)', () => {
+  it('after a buyout each dungeon up to the best depth clears in one raid; deeper ones need the full count', async () => {
+    const { investorBuyout } = await import('../src/v04/engine/buyout');
+    const { raidsToClear, isReclear } = await import('../src/v04/engine/dungeon');
+    const { partiesToClear } = await import('../src/v04/engine/data05');
+    const deep = opened('v1-reclear', 6);
+    expect(raidsToClear(deep, 3)).toBe(partiesToClear(3));
+    const sold = investorBuyout(deep, 0);
+    for (const n of [1, 3, 6]) { expect(isReclear(sold, n)).toBe(true); expect(raidsToClear(sold, n)).toBe(1); }
+    expect(raidsToClear(sold, 7)).toBe(partiesToClear(7));
+    let c = finishRaid(startRaid(sold, 1), true);
+    expect(dungeonOf(c, 1).cleared).toBe(true);
+    expect(c.lastOutcome!.cleared).toBe(true);
+    expect(c.lastOutcome!.newDungeon).toBe(2);
+    expect(c.lastOutcome!.gems).toBe(0); // milestone gems only for new depths (X-07)
+    c = { ...c, lastOutcome: null };
+    expect(startRaid(arrange(c, 2), 2).raid!.info.champion).toBe(true); // the re-clear is the champion's raid
+  });
+});
+
+describe('v1.0 readiness #12: nothing you earned expires', () => {
+  const finish = (c: CompanyState, i: number) => {
+    const o = c.daily!.objectives[i]!;
+    const ids = { down: 'heroesDowned', down_class: 'heroesDowned', win: 'raidsWon', upgrade: 'upgrades', hire: 'hires', merge: 'merges', chest: 'chestsOpened', collect: 'collects', traps: 'trapHits' } as const;
+    if (o.kind === 'down_class') return { ...c, stats: { ...c.stats!, heroesDownedByClass: { ...c.stats!.heroesDownedByClass, [o.classId!]: (c.stats!.heroesDownedByClass[o.classId!] ?? 0) + o.target } } };
+    return { ...c, stats: { ...c.stats!, [ids[o.kind]]: (c.stats![ids[o.kind]] as number) + o.target } };
+  };
+  it('a finished, unclaimed Briefing objective is filed when the day turns (gems, and the crate if it made three)', async () => {
+    const { ensureDaily, claimObjective } = await import('../src/v04/engine/daily');
+    const { newStats } = await import('../src/v04/engine/lifetime');
+    let c: CompanyState = { ...newCompany('v1-brief', 0), stats: newStats() };
+    c = ensureDaily(c, '2027-01-01');
+    c = claimObjective(finish(c, 0), 0);
+    c = finish(finish(c, 1), 2);
+    const gems = c.gems ?? 0, items = c.inventory.length;
+    const next = ensureDaily(c, '2027-01-02');
+    expect(next.gems).toBe(gems + 10);
+    expect(next.inventory.length).toBe(items + 2); // the all-three Supply Crate
+    expect(next.daily!.carried).toEqual({ from: '2027-01-01', objectives: 2, gems: 10, crate: true });
+    expect(next.daily!.streak).toBe(1);
+    expect(decodeSave(encodeSave(next)).daily).toEqual(next.daily);
+    // Nothing finished: nothing filed, no note.
+    expect(ensureDaily(next, '2027-01-03').daily!.carried).toBeUndefined();
+  });
+  it('a missed day never resets the streak (a punch card: every 7th complete day pays)', async () => {
+    const { ensureDaily, claimObjective, DAILY_REWARD } = await import('../src/v04/engine/daily');
+    const { newStats } = await import('../src/v04/engine/lifetime');
+    let c: CompanyState = { ...newCompany('v1-punch', 0), stats: newStats() };
+    const days = ['2027-01-01', '2027-01-02', '2027-01-05', '2027-01-09', '2027-01-10', '2027-01-20', '2027-02-01'];
+    days.forEach((day, k) => {
+      c = ensureDaily(c, day);
+      for (let i = 0; i < 3; i++) c = claimObjective(finish(c, i), i);
+      expect(c.daily!.streak).toBe(k + 1);
+    });
+    expect(c.daily!.streak % DAILY_REWARD.streakDays).toBe(0);
+  });
+  it('an Exit Interview voucher past the cap pays the dearest hire on offer instead of vanishing', async () => {
+    const { EXIT_INTERVIEW } = await import('../src/v04/engine/data07');
+    const { overflowVoucherGold } = await import('../src/v04/engine/raid');
+    // Find a raid seed whose win rolls an interview at a dungeon not cleared yet, then play it with a full stack.
+    const o = opened('v1-voucher', 3);
+    let c: CompanyState = { ...o, dungeons: o.dungeons.map(d => (d.n === 3 ? { ...d, cleared: false } : d)) };
+    for (let k = 0; k < 200; k++) {
+      const t: CompanyState = { ...c, counters: { ...c.counters, raids: c.counters.raids + k } };
+      const won = finishRaid(startRaid(t, 3), true);
+      if (won.lastOutcome!.exitVoucher) { c = t; break; }
+    }
+    const full = { ...c, exitVouchers: EXIT_INTERVIEW.cap };
+    const started = startRaid(full, 3);
+    const done = finishRaid(started, true);
+    expect(done.exitVouchers).toBe(EXIT_INTERVIEW.cap);
+    expect(done.lastOutcome!.exitVoucher).toBeUndefined();
+    expect(done.lastOutcome!.voucherGold).toBe(overflowVoucherGold(started));
+    expect(done.gold - full.gold - done.lastOutcome!.gold).toBe(done.lastOutcome!.voucherGold);
+  });
+});
+
+describe('v1.0 readiness, QA V1-05: a Leave loop never out-earns playing', () => {
+  const WORTH: Record<string, number> = { common: 1, uncommon: 1.5, rare: 2.2, epic: 3.2, legendary: 4.6, mythic: 6.6, absurd: 9.5 };
+  const worthOf = (c: CompanyState) => c.inventory.reduce((t, i) => t + WORTH[i.rarity]!, 0);
+  it('a Leave pays no door toll and never counts toward the milestone crate; a raid played out does', async () => {
+    const o = opened('v1-leave', 3);
+    const c: CompanyState = { ...o, dungeons: o.dungeons.map(d => (d.n === 3 ? { ...d, cleared: false, crateRaids: 7 } : d)) };
+    const fought = withRaid(startRaid(c, 3), { fought: [c.monsters[0]!.uid] });
+    const { abandonRaid } = await import("../src/v04/engine/raid");
+    const left = abandonRaid(fought);
+    expect(dungeonOf(left, 3).crateRaids).toBe(7);
+    expect(left.lastOutcome!.milestoneCrate).toBeUndefined();
+    expect(left.lastOutcome!.items).toEqual([]); // the survivors keep their gear
+    const lost = finishRaid(fought, false);
+    expect(dungeonOf(lost, 3).crateRaids).toBe(8);
+    expect(lost.lastOutcome!.milestoneCrate).toEqual({ raids: 8, items: 2 });
+    expect(lost.lastOutcome!.items.length).toBeGreaterThan(0); // the door toll on a raid lost at the final gate
+  });
+  it('item worth per minute: Leave after the first fight ≤ playing the raids out (D2, and the 3 h frontier)', async () => {
+    const { abandonRaid: leave, dismissOutcome } = await import('../src/v04/engine/raid');
+    const { raidMinutes } = await import('../src/v04/engine/simulate');
+    const loop = (c0: CompanyState, n: number, raids: number, leaving: boolean) => {
+      const worn = new Set(c0.monsters.flatMap(m => Object.values(m.gear)));
+      let c: CompanyState = { ...c0, gold: 0, inventory: c0.inventory.filter(i => worn.has(i.uid)), raid: null, lastOutcome: null };
+      const w0 = worthOf(c);
+      const shape = { rolls: 0, battles: 0, actions: 0, choices: 0 };
+      for (let k = 0; k < raids && !dungeonOf(c, n).cleared; k++) {
+        c = startRaid(arrange(c.lastOutcome ? dismissOutcome(c) : c, n), n);
+        for (let g = 0; g < 600 && c.raid && !(leaving && (c.raid.fought.length || c.raid.gatesDone)); g++) {
+          const r = c.raid;
+          if (r.stage === 'roll') { c = rollDie(c); shape.rolls++; } else if (r.stage === 'battle') { shape.battles++; shape.actions += r.battle?.actions ?? 0; c = resolveRaidBattle(c); }
+          else if (r.stage === 'pick') { c = pickOffer(c, r.offer![0]!); shape.choices++; } else if (r.stage === 'build') { c = chooseBuild(c, 0); shape.choices++; } else if (r.stage === 'memo') { c = chooseMemo(c, 0); shape.choices++; } else { c = choosePath(c, r.fork!.options[0]!); shape.choices += 0.5; }
+        }
+        if (c.raid) { c = leave(c); shape.choices++; }
+      }
+      return (worthOf(c) - w0) / (raidMinutes(shape, 1) + raids * 4 / 60);
+    };
+    const early = simulatePacing('pace-a', 1, { ...REAL_PLAYER }).company;
+    const later = simulatePacing('pace-a', 3, { ...REAL_PLAYER }).company;
+    for (const [c, n] of [[early, 2], [later, later.dungeons.at(-1)!.n]] as const) {
+      if (!c.dungeons.some(d => d.n === n && !d.cleared)) continue;
+      expect(loop(c, n, 32, true)).toBeLessThanOrEqual(loop(c, n, 8, false));
+    }
+  }, 300_000);
 });

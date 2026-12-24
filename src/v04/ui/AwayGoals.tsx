@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../engine/company';
-import { AWAY_MIN_HOURS, awaySummary, collectAll, type AwaySummary } from '../engine/away';
+import { AWAY_MIN_HOURS, awayPayLine, awaySummary, collectAll, type AwaySummary } from '../engine/away';
 import { themeText } from '../engine/content05';
 import { dungeonName } from '../engine/data05';
 import { ensureDaily, localDateKey } from '../engine/daily';
@@ -176,7 +176,7 @@ export function AwaySheet({ company, act, open, onClose, now: fixedNow, onDefend
           </section>}
           <div ref={tally} className="v8-away-tally"><Ledger rows={rows} /></div>
           {/* v1.0 polish (R-032 copy, PRIYA-07): the cap as a fact, not a nudge */}
-          {s.capped && <p className="v4-muted v8-away-note">Supervisors hold up to {s.capHours} hours of earnings at a time.</p>}
+          {awayPayLine(s) && <p className="v4-muted v8-away-note">{awayPayLine(s)}</p>}{/* v1.0 readiness #1: the taper and the cap */}
           <ul className="v8-away-list" aria-label="By dungeon">
             {s.dungeons.slice(0, 4).map(l => <li key={l.n}><span>{name(l.n)}</span><b><UiIcon name="gold" />{abbreviate(l.gold)}</b></li>)}
             {s.dungeons.length > 4 && <li><span>and {s.dungeons.length - 4} more</span></li>}

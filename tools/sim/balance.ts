@@ -12,6 +12,8 @@ import { autoRemodel } from '../../src/v04/engine/remodel';
 import { goldFind, startRaid } from '../../src/v04/engine/raid';
 import { REAL_PLAYER, arrange, playRaid, simulatePacing, type SimOptions } from '../../src/v04/engine/simulate';
 import { drive, POLICIES, type DriverResult } from './marcus';
+import type { BattleResult } from '../../src/v04/engine/battle';
+import { EFFECT_MS, beatDelay, groupBeats } from '../../src/v04/ui/beats'; // v1.0 readiness #4: the battle screen's own playback timing
 import { VARIANTS, playVariant } from './battleControls';
 
 export const frontierOf = (c: CompanyState) => (c.dungeons.filter(d => !d.cleared).at(-1) ?? c.dungeons.at(-1)!).n;
@@ -143,6 +145,11 @@ export interface LongResult {
   /** Gaps over 75 min without a clear, promotion, unlock, first or reward in the first 10 h, per seed. */
   gaps75: { at: number; min: number }[][];
   firstClear: Record<number, number>[];
+  /** v1.0 readiness (docs/44 §6): best-ever depth at 10, 20 and 30 h of play (per seed) and their medians. */
+  best: Record<'h10' | 'h20' | 'h30' | 'h40', number[]>; bestMedian: Record<'h10' | 'h20' | 'h30' | 'h40', number>;
+  frontierWin812: number;
+  /** The most gold held at any point, and by the end of real day 35 (per seed); real days the run took. */
+  peakGold: number[]; peakGoldDay35: number[]; realDays: number[];
 }
 const clearsIn = (firstClear: Record<number, number>, from: number, to: number) => Object.values(firstClear).filter(h => h >= from && h < to).length;
 export function gapsOver(r: DriverResult, minutes: number, hours: number): { at: number; min: number }[] {
@@ -156,10 +163,64 @@ export function longStudy(policy: string, seeds: string[], hours = 40): LongResu
   const runs = seeds.map(seed => drive(seed, { ...POLICIES[policy]!.o, activeHours: hours }));
   const win = (from: number, to: number) => { let w = 0, r = 0; for (const run of runs) for (const h of run.hours.slice(from, to)) { w += h.frontierWins; r += h.frontierRaids; } return r ? r1((100 * w) / r) : NaN; };
   const rate812 = median(runs.map(r => clearsIn(r.firstClear, 8, 12) / 4)), rate3040 = median(runs.map(r => clearsIn(r.firstClear, 30, 40) / 10));
+  const bestAt = (h: number) => runs.map(r => r.bestByHour[h - 1] ?? r.bestByHour.at(-1) ?? 0);
+  const best = { h10: bestAt(10), h20: bestAt(20), h30: bestAt(30), h40: bestAt(hours) };
   return {
+    best, bestMedian: { h10: median(best.h10), h20: median(best.h20), h30: median(best.h30), h40: median(best.h40) },
+    frontierWin812: win(8, 12),
+    peakGold: runs.map(r => Number(r.peakGold.toPrecision(3))), peakGoldDay35: runs.map(r => Number(r.peakGoldDay35.toPrecision(3))), realDays: runs.map(r => r1(r.realDays)),
     policy, seeds, depth40: runs.map(r => r.final.deepest), depth40Median: median(runs.map(r => r.final.deepest)),
     rate812: r1(rate812 * 10) / 10, rate3040: r1(rate3040 * 10) / 10, ratio: rate812 ? Math.round((rate3040 / rate812) * 100) / 100 : NaN,
     frontierWin3040: win(30, 40), frontierWin1012: win(10, 12),
     gaps75: runs.map(r => gapsOver(r, 75, 10)), firstClear: runs.map(r => r.firstClear),
   };
+}
+
+// ---------- v1.0 readiness #4 (docs/44 §6): how long a fight takes to watch ----------
+/**
+ * Seconds the battle screen takes to play `b` at `speed` (BattleView: one beat per action at `beatDelay`, an incident's
+ * fire beat holds 0.8 of a beat longer, and the last beat waits EFFECT_MS + 250 ms). The 2.6 s battle intro is not counted.
+ */
+export function fightSeconds(b: BattleResult, speed = 4): number {
+  const beats = groupBeats(b.events), delay = beatDelay(speed);
+  const holds = beats.filter(x => x.events.some(e => e.kind === 'incident' && e.phase === 'fire')).length * Math.round(delay * 0.8);
+  return (beats.length * delay + holds + EFFECT_MS + 250) / 1000;
+}
+export interface FightStudy { fights: number; seconds: { p50: number; p90: number; max: number }; actions: { p50: number; p90: number; max: number }; over15: number; atCap: number; raidWin: number }
+const pct = (xs: number[], q: number) => { const v = [...xs].sort((a, b) => a - b); return v.length ? v[Math.min(v.length - 1, Math.floor(q * v.length))]! : NaN; };
+/** Every fight of `raids` paired frontier raids (as `trial`): playback seconds at 4×, actions, and the raid win %. */
+export function fightStudy(c0: CompanyState, raids: number, n = frontierOf(c0)): FightStudy {
+  const secs: number[] = [], acts: number[] = [];
+  let wins = 0, capped = 0;
+  for (let k = 0; k < raids; k++) {
+    const c = arrange({ ...c0, raid: null, lastOutcome: null, counters: { ...c0.counters, raids: c0.counters.raids + k } }, n);
+    wins += playRaid(c, n, undefined, 'random', 'off', b => { secs.push(fightSeconds(b)); acts.push(b.actions); if (b.retreat) capped++; }).won ? 1 : 0;
+  }
+  return {
+    fights: secs.length, seconds: { p50: r1(pct(secs, 0.5)), p90: r1(pct(secs, 0.9)), max: r1(Math.max(...secs)) },
+    actions: { p50: pct(acts, 0.5), p90: pct(acts, 0.9), max: Math.max(...acts) },
+    over15: r1((100 * secs.filter(x => x > 15).length) / Math.max(1, secs.length)), atCap: r1((100 * capped) / Math.max(1, secs.length)), raidWin: r1((100 * wins) / raids),
+  };
+}
+
+// ---------- v1.0 readiness #10 (docs/44 §6): the stance table, one row per party slot ----------
+export interface StanceSlot { label: string; n: number; party: string[]; win: Record<string, number>; best: string }
+/**
+ * docs/44 §5.5's per-party study: for each company (one party slot: its frontier's next party), `raids` paired raids with
+ * every post on one stance, incidents on. `best` is the stance with the highest win rate; Balanced when every stance ties.
+ */
+export function stanceSlot(label: string, c0: CompanyState, raids: number): StanceSlot {
+  const n = frontierOf(c0);
+  const ids = VARIANTS.filter(v => !v.incidents).map(v => v.id);
+  const wins: Record<string, number> = Object.fromEntries(ids.map(id => [id, 0]));
+  let party: string[] = [];
+  for (let t = 0; t < raids; t++) {
+    const c = arrange({ ...c0, raid: null, lastOutcome: null, counters: { ...c0.counters, raids: c0.counters.raids + t } }, n);
+    if (!party.length) party = startRaid(c, n).raid!.heroes.map(h => h.classId);
+    for (const v of VARIANTS.filter(x => !x.incidents)) wins[v.id] = (wins[v.id] ?? 0) + (playVariant(c, n, { ...v, incidents: true }).won ? 1 : 0);
+  }
+  const win = Object.fromEntries(ids.map(id => [id, r1((100 * wins[id]!) / raids)]));
+  const top = Math.max(...Object.values(win));
+  const leaders = ids.filter(id => win[id] === top);
+  return { label, n, party, win, best: leaders.length === ids.length || leaders.includes('balanced') ? 'balanced' : leaders.join('+') };
 }
