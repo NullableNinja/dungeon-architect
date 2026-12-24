@@ -13,8 +13,10 @@
  */
 /* global self, caches, fetch, URL, Request, Response, setTimeout, crypto */
 const MANIFEST = self.__DA_PRECACHE__ /* replaced at build time */;
-const SHELL = `da-shell-${MANIFEST.version}`;
-const ART = 'da-art-v1';
+const NAMESPACE = MANIFEST.channel === 'chatgpt-draft' ? 'da-chatgpt-draft' : 'da';
+const SHELL_PREFIX = `${NAMESPACE}-shell-`;
+const SHELL = SHELL_PREFIX + MANIFEST.version;
+const ART = `${NAMESPACE}-art-v1`;
 const scope = new URL(self.registration.scope);
 const abs = path => new URL(path, scope).href;
 const SHELL_URLS = new Set(MANIFEST.shell.map(abs));
@@ -59,7 +61,7 @@ async function freshPage(url, digest) {
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    for (const name of await caches.keys()) if (name.startsWith('da-shell-') && name !== SHELL) await caches.delete(name);
+    for (const name of await caches.keys()) if (name.startsWith(SHELL_PREFIX) && name !== SHELL) await caches.delete(name);
     // Drop art that is no longer in the build (renamed or removed files).
     const art = await caches.open(ART);
     for (const req of await art.keys()) if (!ART_URLS.has(req.url)) await art.delete(req);
@@ -126,16 +128,24 @@ self.addEventListener('fetch', event => {
   if (req.mode === 'navigate') { if (url.pathname === scope.pathname || key === INDEX) event.respondWith(fromShell(INDEX, req)); return; }
   if (SHELL_URLS.has(key)) { event.respondWith(fromShell(key, req)); return; }
   if (ART_URLS.has(key)) { event.respondWith(artFirst(key, req)); return; }
-  // Anything else on this origin: the network, with whatever cache holds it as the offline fallback.
-  event.respondWith(fetch(req).catch(async () => (await caches.match(key)) || Response.error()));
+  // Anything else under this scope: the network, then this channel's offline fallback.
+  event.respondWith(fetch(req).catch(async () => (await cached(key)) || Response.error()));
 });
+
+async function cached(key) {
+  for (const name of await caches.keys()) {
+    if (name !== ART && !name.startsWith(SHELL_PREFIX)) continue;
+    const hit = await caches.match(key, { cacheName: name });
+    if (hit) return hit;
+  }
+}
 
 async function fromShell(key, req) {
   const cache = await caches.open(SHELL);
   const hit = await cache.match(key);
   if (hit) return hit;
-  // Not precached (the install is still running, or the cache was cleared): the network, then any older copy.
-  try { return await fetch(req); } catch { return (await caches.match(key)) || Response.error(); }
+  // Not precached yet, or cleared: try the network and then an older copy from this channel.
+  try { return await fetch(req); } catch { return (await cached(key)) || Response.error(); }
 }
 
 async function artFirst(key, req) {

@@ -197,17 +197,29 @@ describe('V04App in jsdom', () => {
   it('axe (names, roles, ARIA) finds nothing on Dungeons, Crew, Gear, Hire, HQ and Company of the 3-hour save', async () => {
     await mount(fixture('3h'));
     const found: string[] = [];
-    for (const go of [null, 'crew', 'hq', 'hire']) {
-      if (go) { await click(bar(go)); await calm(); }
-      found.push(...(await axeRun(document.body)).map(v => `${go ?? 'dungeons'} ${v}`));
-    }
-    await click(document.querySelector('[data-hq="gear"]') ?? (await click(bar('hq')), document.querySelector('[data-hq="gear"]')));
-    await calm();
-    found.push(...(await axeRun(document.body)).map(v => `gear ${v}`));
+    const rendered = (selector: string) => vi.waitFor(async () => {
+      await settle();
+      const el = host.querySelector(selector);
+      expect(el, `Expected ${selector} to render`).not.toBeNull();
+      return el!;
+    });
+    const scan = async (room: string, selector: string) => {
+      await rendered(selector);
+      await calm();
+      found.push(...(await axeRun(document.body)).map(v => `${room} ${v}`));
+    };
+    await scan('dungeons', '[data-room="dungeons"]');
+    await click(bar('crew'));
+    await scan('crew', '.v4-crew');
+    await click(await rendered('button[data-crew-link="hire"]'));
+    await scan('hire', '.v4-tavern');
+    await click(bar('crew'));
+    await click(await rendered('button[data-crew-link="gear"]'));
+    await scan('gear', '.g6-screen');
     await click(bar('hq'));
+    await scan('hq', '.v10-hq');
     await click(document.querySelector('[data-hq="company"]'));
-    await calm();
-    found.push(...(await axeRun(document.body)).map(v => `company ${v}`));
+    await scan('company', '.v4-company');
     expect(found).toEqual([]);
   }, 60_000);
 
@@ -382,7 +394,7 @@ describe('C10 slow taps: deferred work is browser-only, so jsdom and server rend
   });
   it('the room scroll reset runs before the room changes, not in a layout effect after it', () => {
     const src = readFileSync('src/v04/ui/V04App.tsx', 'utf8');
-    expect(src).toMatch(/const setRoom = useCallback\(\(to: Room\) => \{ content\.current\?\.scrollTo\?\.\(0, 0\); setRoomNow\(to\); \}, \[\]\);/);
+    expect(src).toMatch(/const setRoom = useCallback\(\(to: Room, back\?: Room\) => \{ content\.current\?\.scrollTo\?\.\(0, 0\); setRoomNow\(\{ room: to, back \}\); \}, \[\]\);/);
     expect(src).not.toMatch(/useLayoutEffect\(\(\) => \{ content\.current/);
   });
   it('long lists skip offscreen layout (content-visibility) with a remembered row size', () => {

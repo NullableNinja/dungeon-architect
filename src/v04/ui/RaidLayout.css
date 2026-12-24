@@ -1,0 +1,243 @@
+/* The raid uses a single visible phone frame. Its map and choice shelf never share pixels. */
+.v6-raid-mode .v6-raid-content:has(> .draft-raid) {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+    max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+}
+
+.v6-raid-mode .draft-raid.v5-raid {
+  --raid-outer: #ffe096;
+  --raid-shortcut: #88e9dd;
+  --raid-ink: var(--v9-ink, #23304b);
+  --raid-page: var(--v9-page, #f8f1e3);
+  --raid-bright: var(--v9-page-hi, #fffaf0);
+  --raid-rule: #b9a27c;
+  display: grid;
+  flex: 1 1 0;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  min-height: 0;
+  height: auto;
+  gap: 5px;
+}
+
+.draft-raid-header, .draft-raid-footer { display: grid; gap: 4px; min-width: 0; }
+.draft-raid .v6-raid-top {
+  grid-template-columns: auto minmax(0, 1fr) max-content auto;
+  align-items: center;
+  gap: 5px;
+}
+
+.draft-raid .v6-hq, .draft-raid-aux { padding-inline: 8px; min-height: 44px; letter-spacing: 0; font-size: .75rem; white-space: nowrap; }
+.draft-raid .v6-raid-wallet { gap: 5px; padding: 2px 5px; font-size: .75rem; }
+.draft-raid .v6-raid-wallet > span { display: inline-flex; align-items: center; gap: 2px; }
+.draft-raid .v6-raid-wallet .v4-ui-icon { width: 14px; height: 14px; }
+.draft-raid .v91-raid-title { margin: 0; font-size: .75rem; line-height: 1.1; white-space: normal; overflow-wrap: break-word; }
+.draft-raid .v5-party.draft-raid-party { margin: 0; padding: 3px 7px; gap: 6px; grid-template-columns: minmax(0, 1fr) auto; }
+.draft-raid .v5-party-name { justify-content: start; min-width: 0; gap: 2px; }
+.draft-raid .v5-party-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; }
+.draft-raid .v5-party-name small { font-size: .75rem; }
+.draft-raid .v5-party-heroes { display: flex; align-items: center; justify-content: end; gap: 5px; }
+.draft-raid .v5-hero-chip { min-width: 30px; gap: 2px; }
+.draft-raid .v5-party .v5-hero-portrait { width: 25px; height: 23px; }
+.draft-raid .draft-raid-hp { display: grid; justify-items: center; gap: 1px; font-size: .75rem; line-height: 1; color: var(--raid-ink); width: 100%; }
+.draft-raid .draft-raid-hp .v4-hpbar { width: 100%; height: 3px; }
+.draft-raid .draft-raid-division { display: flex; align-items: center; }
+.draft-raid .v5-alarm { min-height: 19px; padding-inline: 3px; grid-template-columns: 17px 1fr 36px; }
+.draft-raid .v5-alarm-bell { width: 17px; height: 17px; }
+.draft-raid .v5-alarm-track { height: 7px; }
+.draft-raid .v5-alarm-gate, .draft-raid .v5-alarm-gate img { width: 15px; height: 15px; }
+.draft-raid .v5-alarm small { font: 800 .75rem/1 var(--sans); text-align: end; }
+
+.draft-raid-map-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding-inline: 7px 2px;
+  border-radius: 5px 5px 2px 2px;
+  background: var(--raid-page);
+  color: var(--raid-ink);
+  box-shadow: inset 0 -2px 0 var(--raid-rule);
+}
+.draft-raid-map-location { min-width: 0; display: grid; gap: 2px; font-size: .75rem; line-height: 1.15; }
+.draft-raid-map-location > span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.draft-raid-map-location b { color: var(--v9-tomato-ink, #8f321b); margin-right: 2px; }
+.draft-raid-map-location .draft-raid-next-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.draft-raid-map-location .draft-raid-map-next { display: flex; gap: 3px; }
+.draft-raid-turns { flex: none; font-variant-numeric: tabular-nums; }
+.draft-raid-map-tools { display: flex; gap: 1px; align-items: center; }
+.draft-raid .draft-raid-map-tools .v8b-legend-btn { color: var(--raid-ink); margin: 0; padding-inline: 3px; }
+.draft-raid .draft-raid-map-tools .v8b-legend-btn > span { text-transform: none; letter-spacing: 0; box-shadow: none; padding-inline: 3px; font-size: .75rem; }
+.draft-raid .draft-raid-map-tools .v8b-legend-btn i { display: none; }
+
+.v6-raid-mode .draft-raid .draft-raid-floor { display: block; min-height: 0; }
+.v6-raid-mode .draft-raid .draft-raid-floor > .v5-board-viewport { width: 100%; height: 100%; min-height: 0; }
+.draft-raid-floor .v5-board-viewport[data-overview] { background-color: #193a5d; }
+.draft-raid-floor .v5-board-viewport[data-overview] .v5-board { transition-duration: .25s; }
+.draft-raid-route { fill: none; stroke: var(--raid-outer); stroke-width: 6; paint-order: stroke; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px #112039); }
+.draft-raid-route[data-route="2"] { stroke: var(--raid-shortcut); stroke-dasharray: 8 6; }
+.draft-raid .v5-node[data-fork-destination] { outline: 3px solid var(--raid-outer); outline-offset: -1px; }
+.draft-raid .v5-node[data-fork-destination="2"] { outline-color: var(--raid-shortcut); outline-style: dashed; }
+.draft-raid .v5-plan-room[data-build-spotlight] { outline: 4px solid var(--raid-outer); outline-offset: 2px; }
+.draft-raid .v5-node.v61-spotlight { outline: 4px solid var(--raid-outer); outline-offset: 1px; }
+
+.draft-raid-dispatch { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 44px; align-items: stretch; gap: 4px; }
+.draft-raid-live { min-width: 0; position: relative; isolation: isolate; }
+.draft-raid-live .v6-ticker.w7-strip {
+  color: var(--raid-ink);
+  background: var(--raid-page);
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 3px 7px;
+  font-size: .75rem;
+  line-height: 1.2;
+}
+.draft-raid-live .w7-mechanic.w7-solo {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-size: .75rem;
+  overflow: hidden;
+}
+.draft-raid-live .event-layer { inset: 0; }
+.draft-raid-live .event-feed { display: none; }
+.draft-raid-live .event-card {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 5px;
+  padding: 3px 6px;
+  transform: none;
+  animation: none;
+  overflow: hidden;
+}
+.draft-raid-live .event-card.is-leaving { animation: none; }
+.draft-raid-live .event-art, .draft-raid-live .event-art > :is(.v5-icon, img) { width: 20px; height: 20px; }
+.draft-raid-live .event-headline, .draft-raid-live .event-why { font: 700 .75rem/1.15 var(--sans); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.draft-raid-live .event-why { font-weight: 500; }
+.draft-raid-live .event-stamp, .draft-raid-live .event-timer, .draft-raid-live .event-fx, .draft-raid-live .event-fx-fallback { display: none; }
+
+.draft-raid-live .v8-coach {
+  position: absolute;
+  inset: 0 !important;
+  transform: none;
+  width: auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 0 5px;
+  font-size: .75rem;
+  line-height: 1.15;
+  box-sizing: border-box;
+  animation: none;
+}
+.draft-raid-live .v8-coach::after, .draft-raid-live .v8-coach-who, .draft-raid-live .v8-finger { display: none; }
+.draft-raid-live .v8-coach-skip { min-width: 44px; min-height: 44px; padding: 0; font-size: .75rem; }
+.draft-raid-live:has(.v8-coach) .event-layer { visibility: hidden; }
+
+.v6-raid-mode .draft-raid .draft-raid-dock.v5-raid-controls {
+  grid-template-columns: minmax(48px, auto) minmax(0, 1fr) auto;
+  gap: 6px;
+  position: static;
+  margin: 0;
+  padding: 0;
+  background: none;
+  min-height: 48px;
+}
+.draft-raid-dock > .v4-secondary { padding-inline: 9px; min-height: 44px; }
+.draft-raid-dock .v5-roll { min-height: 48px; width: 100%; padding: 4px 7px; gap: 7px; }
+.draft-raid-dock .v5-die { flex: 0 0 28px; width: 28px; height: 28px; padding: 4px; }
+.draft-raid-dock .v4-speed { gap: 3px; }
+.draft-raid-dock .v4-speed button { min-width: 44px; min-height: 44px; padding-inline: 2px; }
+
+.draft-raid .draft-raid-forks, .draft-raid-bigcall .ux2-bigcall-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px;
+}
+.draft-raid .draft-raid-forks, .draft-raid .v9-rt-bar {
+  position: static;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+  background: none;
+}
+.draft-raid .draft-raid-forks > button, .draft-raid-bigcall .ux2-bigcall-option {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  align-content: start;
+  min-height: 48px;
+  padding: 4px 6px 4px 8px;
+  font: 700 .75rem/1.15 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--raid-ink);
+  border: 0;
+  border-left: 5px solid #ac7228;
+  border-radius: 4px;
+  box-shadow: none;
+  background: var(--raid-page);
+}
+.draft-raid .draft-raid-forks > button::before,
+.draft-raid .draft-raid-forks > button::after { display: none; }
+.draft-raid .draft-raid-forks > button[data-route="2"], .draft-raid-bigcall .ux2-bigcall-option[data-route="2"] { border-left: 5px dashed #188479; }
+.draft-raid .draft-raid-forks > button > b, .draft-raid-bigcall .ux2-bigcall-option > b { color: var(--raid-ink); font-size: .83rem; }
+.draft-raid .draft-raid-forks > button > small, .draft-raid-bigcall .ux2-bigcall-option > small { color: var(--v9-tomato-ink, #8f321b); font: inherit; }
+.draft-raid .draft-raid-forks .vg-cues, .draft-raid-bigcall .vg-cues { margin-block: 0; gap: 3px; justify-content: start; }
+.draft-raid .draft-raid-forks .vg-auto-pick, .draft-raid-bigcall .vg-auto-pick { font-size: .75rem; padding: 1px 3px; transform: none; }
+.draft-raid-bigcall .ux2-bigcall-card { display: grid; gap: 3px; width: auto; max-width: none; margin: 0; padding: 0; background: none; box-shadow: none; transform: none; }
+.draft-raid-bigcall .ux2-bigcall-card > .jc-kicker, .draft-raid-bigcall .ux2-bigcall-sub { display: none; }
+.draft-raid-bigcall .ux2-bigcall-card h2 { color: #fff2d2; text-shadow: none; font: 800 .8rem/1.1 var(--sans); margin: 0; text-align: start; }
+.draft-raid-bigcall .ux2-bigcall-timer p { margin: 0; font-size: .75rem; }
+.draft-raid-bigcall .ux2-bigcall-effect { text-align: start; }
+.draft-raid .v9-rt-bar { background: var(--raid-page); color: var(--raid-ink); gap: 3px; border-radius: 4px; padding: 3px 5px; }
+.draft-raid .v9-rt-chip { min-height: 44px; padding-block: 2px; }
+.draft-raid .v9-rt-die { width: 28px; height: 28px; }
+
+.draft-raid-build {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(106px, auto);
+  gap: 4px 7px;
+  padding: 5px;
+  border-radius: 5px;
+  background: var(--raid-page);
+  color: var(--raid-ink);
+}
+.draft-raid-build-options { display: flex; grid-column: 1 / -1; gap: 4px; }
+.draft-raid-build-options > button { display: flex; flex: 1; align-items: center; justify-content: center; min-width: 0; min-height: 44px; gap: 3px; padding: 3px; text-transform: none; letter-spacing: 0; font-size: .75rem; }
+.draft-raid-build-options > button[aria-checked="true"] { outline: 2px solid #8f321b; outline-offset: -2px; --pm-btn: #f3d792; }
+.draft-raid-build-options > button :is(img, .v5-icon) { width: 18px; height: 18px; flex: none; }
+.draft-raid-build-copy { display: grid; gap: 2px; align-self: center; font-size: .75rem; line-height: 1.15; }
+.draft-raid-build-copy small, .draft-raid-build-copy span { font-size: .75rem; }
+.draft-raid-build-copy small { color: #64451e; }
+.draft-raid-build .v61-signoff { position: static; padding: 4px 6px; letter-spacing: 0; font-size: .75rem; min-height: 44px; }
+
+.v6-drawer .draft-raid-modes { display: flex; flex-wrap: wrap; gap: 5px; }
+.v6-drawer .draft-raid-modes p { width: 100%; color: inherit; }
+.v6-drawer .draft-raid-modes button { min-height: 44px; padding: 6px; font-size: .8rem; }
+.v6-drawer .draft-raid-history { margin: 0; padding-left: 20px; }
+.v6-drawer .draft-raid-history li { margin-bottom: 8px; border-bottom: 1px dotted currentColor; padding-bottom: 6px; }
+.v6-drawer .draft-raid-history li > * { display: block; padding-bottom: 2px; }
+
+@media (max-height: 700px) {
+  .v6-raid-mode .draft-raid.v5-raid { gap: 3px; }
+  .draft-raid-header, .draft-raid-footer { gap: 3px; }
+}

@@ -41,7 +41,7 @@ const LONGTASKS = () => {
 async function load(page) {
   await page.goto(BASE, { waitUntil: 'commit' });
   const ready = await page.waitForFunction(() => {
-    const b = document.querySelector('nav[aria-label="Main"] button.v10-defend');
+    const b = document.querySelector('.draft-management-dock button.v10-defend');
     return b && b.getAttribute('aria-disabled') !== 'true' && b.getBoundingClientRect().height > 0 ? performance.now() : null;
   }, null, { polling: 'raf', timeout: 60_000 }).then(h => h.jsonValue());
   const fcp = await page.evaluate(() => performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? NaN);

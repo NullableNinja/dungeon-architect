@@ -5,12 +5,13 @@ import { useSyncExternalStore } from 'react';
  * install prompt and the storage-persistence check. Nothing here reloads the page unless the player taps Reload.
  */
 type SW = Pick<ServiceWorker, 'postMessage'>;
+type Controller = SW & Pick<ServiceWorker, 'scriptURL'>;
 interface Reg {
   waiting: SW | null; installing: (SW & Pick<ServiceWorker, 'state' | 'addEventListener'>) | null; active: SW | null;
   addEventListener(type: 'updatefound', fn: () => void): void; update(): Promise<unknown>;
 }
 interface Container {
-  controller: unknown; ready: Promise<unknown>;
+  controller: Controller | null; ready: Promise<unknown>;
   register(url: string, options: { scope: string }): Promise<Reg>;
   addEventListener(type: 'controllerchange', fn: () => void): void;
 }
@@ -33,6 +34,12 @@ export const WARM_DELAY_MS = 12_000;
 /** Registration (and so the ~1.9 MB shell precache) waits this long after load: the first screen's art goes first. */
 export const REGISTER_DELAY_MS = 3000;
 
+/** An enclosing Pages worker can initially control a visit to the nested draft. */
+function ownController(container: Container | undefined, pageUrl: string | undefined): Controller | null {
+  const controller = container?.controller;
+  return controller && pageUrl && controller.scriptURL === new URL('./sw.js', pageUrl).href ? controller : null;
+}
+
 export interface RegisterOptions { delayMs?: number; container?: Container; win?: Pick<Window, 'addEventListener' | 'setTimeout' | 'location'>; doc?: Pick<Document, 'addEventListener' | 'visibilityState' | 'readyState'>; now?: () => number }
 /**
  * Register ./sw.js (production builds only; main.tsx checks). Tracks a waiting worker for the update toast, checks
@@ -49,25 +56,35 @@ export async function registerServiceWorker(opts: RegisterOptions = {}): Promise
   if (delay > 0) await new Promise<void>(resolve => win.setTimeout(resolve, delay));
   let reg: Reg;
   try { reg = await container.register('./sw.js', { scope: './' }); } catch { return null; } // private mode, blocked: the game still runs online
+  const controller = () => ownController(container, win.location.href);
   // A worker that installed while an older one controls this page is an update; the very first install is not.
   const watch = (w: Reg['installing']) => {
     if (!w) return;
-    const check = () => { if (w.state === 'installed' && container.controller) setWaiting(reg.waiting ?? w); };
+    const check = () => { if (w.state === 'installed' && controller()) setWaiting(reg.waiting ?? w); };
     check();
     w.addEventListener('statechange', check);
   };
-  if (reg.waiting && container.controller) setWaiting(reg.waiting);
+  if (reg.waiting && controller()) setWaiting(reg.waiting);
   watch(reg.installing);
   reg.addEventListener('updatefound', () => watch(reg.installing));
-  container.addEventListener('controllerchange', () => { if (applying) win.location.reload(); });
   let last = now();
   doc.addEventListener('visibilitychange', () => {
     if (doc.visibilityState !== 'visible' || now() - last < UPDATE_CHECK_MS) return;
     last = now();
     reg.update().catch(() => { /* offline: try next time */ });
   });
-  const warm = () => { (reg.active ?? (container.controller as SW | null))?.postMessage({ type: 'WARM_ART' }); };
-  void container.ready.then(() => win.setTimeout(warm, WARM_DELAY_MS));
+  const warm = () => { (reg.active ?? controller())?.postMessage({ type: 'WARM_ART' }); };
+  let warmScheduled = false;
+  const scheduleWarm = () => {
+    if (warmScheduled || !controller()) return;
+    warmScheduled = true;
+    win.setTimeout(warm, WARM_DELAY_MS);
+  };
+  void container.ready.then(scheduleWarm);
+  container.addEventListener('controllerchange', () => {
+    if (applying && controller()) win.location.reload();
+    else scheduleWarm();
+  });
   win.addEventListener('online', warm);
   return reg;
 }
@@ -92,8 +109,11 @@ export function markUpdateWaiting(w: SW): void { setWaiting(w); }
 // ---------- offline status (Settings) ----------
 export interface OfflineStatus { ready: boolean; artCached: number | null; artTotal: number | null }
 /** Is this page served by the worker (so it opens offline), and how much of the art is saved for offline play? */
-export async function offlineStatus(container: Container | undefined = (typeof navigator !== 'undefined' ? (navigator as Navigator & { serviceWorker?: Container }).serviceWorker : undefined)): Promise<OfflineStatus> {
-  const controller = container?.controller as SW | null | undefined;
+export async function offlineStatus(
+  container: Container | undefined = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined,
+  pageUrl = typeof window !== 'undefined' ? window.location.href : undefined,
+): Promise<OfflineStatus> {
+  const controller = ownController(container, pageUrl);
   if (!controller) return { ready: false, artCached: null, artTotal: null };
   try {
     const reply = await new Promise<{ artCached?: number; artTotal?: number }>((resolve, reject) => {

@@ -10,9 +10,10 @@ import { rankTitle } from '../../engine/content';
 import { themeText } from '../../engine/content05';
 import { dungeonName } from '../../engine/data05';
 import { abbreviate } from '../../engine/format';
+import { scopedStorageName } from '../../storageScope';
 import { midSentence } from '../ux2/copy'; // v1.0 UX pass 2 (#13): "Repelled a quartet", not "Repelled A quartet"
 
-export const SHIFT_KEY = 'dungeon-architect:v04:shift';
+export const SHIFT_KEY = scopedStorageName('v04:shift');
 /** Hidden (or silent) this long and the shift is over; the next open shows its report. */
 export const SHIFT_END_MS = 2 * 60_000;
 /** While visible, the shift notes it is still running this often (so a closed tab reads as ended on the next open). */

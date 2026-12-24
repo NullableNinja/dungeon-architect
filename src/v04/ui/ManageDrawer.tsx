@@ -1,6 +1,6 @@
 import { FIRE_CODE_TEXT, trapBreaksFireCode } from '../engine/franchise'; // v0.10 R-025
 import { fatigueText } from '../engine/data05'; // v0.10 R-006
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { monsterText } from '../engine/content';
 import { tileText, trapText } from '../engine/content05';
@@ -84,6 +84,7 @@ export function StaffPicker({ company, act, n, post, onDone }: { company: Compan
   const cap = capacity(d, post, company);
   const [picked, setPicked] = useState<string[]>(current);
   const [showAll, setShowAll] = useState(false);
+  const [incoming, setIncoming] = useState<string | null>(null);
   const raidHp = company.raid?.dungeon === n ? company.raid.monsterHp : {};
   const fighting = company.raid?.dungeon === n && company.raid.stage === 'battle';
   const rows = useMemo(() => company.monsters
@@ -91,7 +92,18 @@ export function StaffPicker({ company, act, n, post, onDone }: { company: Compan
     .sort((a, b) => Number(b.here) - Number(a.here) || Number(b.free) - Number(a.free) || b.power - a.power), [company, current, raidHp]);
   const visible = rows.filter(r => showAll || r.here || r.free || picked.includes(r.m.uid));
   const hidden = rows.length - visible.length;
-  const toggle = (uid: string) => setPicked(p => (p.includes(uid) ? p.filter(x => x !== uid) : p.length < cap ? [...p, uid] : p));
+  const toggle = (uid: string) => {
+    if (!picked.includes(uid) && picked.length >= cap) {
+      setIncoming(uid === incoming ? null : uid);
+      return;
+    }
+    setIncoming(null);
+    setPicked(picked.includes(uid) ? picked.filter(x => x !== uid) : [...picked, uid]);
+  };
+  const replace = (outgoing: string, next: string) => {
+    setPicked(previous => previous.map(uid => uid === outgoing ? next : uid));
+    setIncoming(null);
+  };
   const fillBest = () => setPicked(p => {
     const next = [...p];
     for (const r of rows) if (next.length < cap && !next.includes(r.m.uid) && (r.free || r.here) && !r.down) next.push(r.m.uid);
@@ -112,12 +124,22 @@ export function StaffPicker({ company, act, n, post, onDone }: { company: Compan
     <div className="v5-roster">
       {visible.map(({ m, power, here, free, down }) => {
         const on = picked.includes(m.uid);
-        return <button key={m.uid} type="button" className={`v5-roster-row ${on ? 'on' : ''} ${down ? 'down' : ''}`} aria-pressed={on} disabled={down && !on} onClick={() => toggle(m.uid)}>
-          <span className="v5-portrait"><MonsterSprite look={m.look} type={m.type} /></span>
-          <span><b>{m.name ?? monsterText(m.type).name}</b> <small>{monsterText(m.type).name} · Lv {m.level}</small><br />
-            <small>{down ? 'Knocked out this raid' : on ? (here ? 'On duty here' : free ? 'Assigning from the break room' : `Move from ${postName(company, m.uid)}`) : free ? 'Break room · available' : `On ${postName(company, m.uid)}`}</small></span>
-          <small className="v5-roster-stats">PWR {abbreviate(power)}</small>
-        </button>;
+        return <Fragment key={m.uid}>
+          <button type="button" className={`v5-roster-row ${on ? 'on' : ''} ${down ? 'down' : ''}`} aria-pressed={on} disabled={down && !on} onClick={() => toggle(m.uid)}>
+            <span className="v5-portrait"><MonsterSprite look={m.look} type={m.type} /></span>
+            <span><b>{m.name ?? monsterText(m.type).name}</b> <small>{monsterText(m.type).name} · Lv {m.level}</small><br />
+              <small>{down ? 'Knocked out this raid' : on ? (here ? 'On duty here' : free ? 'Assigning from the break room' : `Move from ${postName(company, m.uid)}`) : free ? 'Break room · available' : `On ${postName(company, m.uid)}`}</small></span>
+            <small className="v5-roster-stats">PWR {abbreviate(power)}</small>
+          </button>
+          {incoming === m.uid && <fieldset className="draft-staff-swap">
+            <legend>Make room for {m.name ?? monsterText(m.type).name}</legend>
+            {rows.filter(row => picked.includes(row.m.uid)).map(row => <button key={row.m.uid} type="button"
+              className="v4-secondary" onClick={() => replace(row.m.uid, m.uid)}>
+              Replace {row.m.name ?? monsterText(row.m.type).name}
+            </button>)}
+            <button type="button" className="v4-secondary" onClick={() => setIncoming(null)}>Cancel swap</button>
+          </fieldset>}
+        </Fragment>;
       })}
     </div>
     {hidden > 0 && <button type="button" className="v4-secondary" onClick={() => setShowAll(true)}>Show {hidden} monster{hidden === 1 ? '' : 's'} on other posts</button>}

@@ -1,5 +1,4 @@
-// v0.10 navigation (docs/42_NAVIGATION.md): the room header ("where am I"), the bottom bar with the centre Defend
-// button, the quick-action chips, the Company HQ directory and the "Everything, A to Z" index. Presentation only.
+// Room headers, management navigation, the separate Defend action and the Company HQ directory.
 import { useId, type ReactNode } from 'react';
 import type { CompanyState } from '../engine/company';
 import { featureUnlock, isUnlocked, opensAtLabel, type FeatureId } from '../engine/unlocks';
@@ -7,23 +6,21 @@ import { UiIcon } from './art';
 import { HelpButton } from './help/Help';
 import { useBack } from './nav';
 import type { DefendState } from './defend';
-import { BAR, EVERYTHING, PARENT, ROOM, type BarItem, type HqGroup, type NavTarget, type QuickAction, type QuickId, type Room } from './rooms';
+import { BAR, EVERYTHING, ROOM, barOf, type BarItem, type HqGroup, type NavTarget, type QuickAction, type QuickId, type Room } from './rooms';
 // Styles: v10-nav.css, loaded last from main.tsx (after the theme sheet it builds on).
 
 /** Phone Back and Escape (with no sheet open) go up one level. Keyed by room in the app, so each level registers anew. */
-export function RoomBack({ room, onUp }: { room: Room; onUp: (to: Room) => void }) {
-  const up = PARENT[room];
+export function RoomBack({ up, onUp }: { up: Room | null; onUp: (to: Room) => void }) {
   useBack(up !== null, () => { if (up) onUp(up); });
   return null;
 }
 
 /**
- * "Where am I": the room's name (the page's one h1) with its icon, the level above as a back link ("‹ HQ" in Gear),
+ * The room's name (the page's one h1) with its icon, the level above as a back link,
  * and the room's Handbook page. The Dungeons screen is the root, so it has no back link.
  */
-export function RoomHeader({ room, onUp }: { room: Room; onUp: (to: Room) => void }) {
+export function RoomHeader({ room, up, onUp }: { room: Room; up: Room | null; onUp: (to: Room) => void }) {
   const info = ROOM[room];
-  const up = PARENT[room];
   return <div className="v10-room" data-room={room}>
     {up && <button type="button" className="v10-room-back" onClick={() => onUp(up)} aria-label={`Back to ${ROOM[up].name}`}><span aria-hidden="true">‹</span><small>{up === 'hq' ? 'HQ' : ROOM[up].name}</small></button>}
     {!up && <span className="v10-room-mark" aria-hidden="true"><UiIcon name={info.icon} /></span>}
@@ -33,7 +30,7 @@ export function RoomHeader({ room, onUp }: { room: Room; onUp: (to: Room) => voi
 }
 
 /**
- * The big red button: always in the bar, outside raid mode. While nobody can defend the frontier it is disabled
+ * The big red button sits beside the management bar outside raid mode. While nobody can defend the frontier it is disabled
  * (`aria-disabled`, so it stays focusable and its status says why); the one-tap fix sits right above it (DockRow).
  */
 export function DefendButton({ state, onDefend }: { state: DefendState; onDefend: () => void }) {
@@ -49,17 +46,14 @@ export function DefendButton({ state, onDefend }: { state: DefendState; onDefend
 }
 
 /** The bottom bar: two rooms, Defend, two rooms. `current` marks the room's bar item (`aria-current`). */
-export function MainBar({ room, onGo, dots, defend }: { room: Room; onGo: (item: BarItem) => void; dots: Partial<Record<BarItem, string>>; defend: ReactNode }) {
-  const current = room === 'gear' || room === 'company' ? 'hq' : room;
-  const item = (b: typeof BAR[number]) => <button key={b.id} type="button" className="v10-bar-item" data-bar={b.id}
-    aria-current={current === b.id ? (room === b.id ? 'page' : 'true') : undefined} onClick={() => onGo(b.id)}
-    aria-label={dots[b.id] ? `${b.label}, ${dots[b.id]}` : undefined}>
-    <UiIcon name={b.icon} /><span>{b.label}</span>{dots[b.id] && <i className="v4-tab-dot" aria-hidden="true" />}
-  </button>;
+export function MainBar({ room, up, onGo, dots }: { room: Room; up: Room | null; onGo: (item: BarItem) => void; dots: Partial<Record<BarItem, string>> }) {
+  const current = barOf(room, up);
   return <nav className="v4-tabs v10-bar" aria-label="Main">
-    {BAR.slice(0, 2).map(item)}
-    {defend}
-    {BAR.slice(2).map(item)}
+    {BAR.map(item => <button key={item.id} type="button" className="v10-bar-item" data-bar={item.id}
+      aria-current={current === item.id ? (room === item.id ? 'page' : 'true') : undefined} onClick={() => onGo(item.id)}
+      aria-label={dots[item.id] ? `${item.label}, ${dots[item.id]}` : undefined}>
+      <UiIcon name={item.icon} /><span>{item.label}</span>{dots[item.id] && <i className="v4-tab-dot" aria-hidden="true" />}
+    </button>)}
   </nav>;
 }
 
@@ -82,7 +76,7 @@ export function HqScreen({ groups, quick, onAction, onGo, tray, footer }: { grou
   /** v1.0 polish (R-057): the New departments tray, under To do now */ tray?: ReactNode;
   /** v1.0 polish (R-026): Clock out. v1.0 UX pass 2 (C3): at the top beside the lede, not buried under Settings */ footer?: ReactNode }) {
   return <div className="v4-screen v10-hq">
-    <div className="ux2-hq-top"><p className="v10-hq-lede">Defend is the red button. Everything else lives here.</p>{footer}</div>
+    {footer && <div className="ux2-hq-top">{footer}</div>}
     {quick.length > 0 && <section className="v10-hq-quick" aria-label="To do now"><h2 className="v10-hq-h">To do now</h2><QuickRow actions={quick} onAction={onAction} /></section>}
     {tray}
     {groups.map(g => <section key={g.id} className="v10-hq-group" aria-labelledby={`hq-${g.id}`}>

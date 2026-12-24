@@ -59,17 +59,17 @@ export async function readCompany(page) {
   return page.evaluate(key => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(localStorage.getItem(key) ?? 'null')?.company ?? null; }, SAVE_KEY);
 }
 
-/** v0.10 navigation (docs/42): the four bar rooms around Defend. */
-export const BAR_ROOMS = ['Dungeons', 'Crew', 'Hire', 'HQ'];
+/** The three management destinations. */
+export const BAR_ROOMS = ['Dungeons', 'Crew', 'HQ'];
 /** A bar item; its name gains ", <what is waiting>" while it has a red dot. */
 export const barItem = (page, name) => button(mainNav(page), new RegExp(`^${name}(?:, .+)?$`, 'i'));
-/** The red Defend button in the bar (its status line is its description, not its name). */
-export const defendButton = page => mainNav(page).getByRole('button', { name: /^(?:defend|resume)$/i });
+/** The separate Defend action has a status description and a stable accessible name. */
+export const defendButton = page => page.locator('.draft-management-dock').getByRole('button', { name: /^(?:defend|resume)$/i });
 /** The room header's h1 ("where am I"). */
 export const roomTitle = page => page.locator('.v10-room h1');
 
 /**
- * Go to a room the way a player would: Dungeons, Crew, Hire and HQ from the bar; Gear and Company through Company HQ.
+ * Go to a room the way a player would: Hire and Gear through Crew, Company through HQ.
  * Checks the room header names the room and the bar marks the right item.
  */
 export async function selectRoom(page, name) {
@@ -78,6 +78,11 @@ export async function selectRoom(page, name) {
     const item = barItem(page, name);
     await item.tap();
     await expect(item).toHaveAttribute('aria-current', 'page');
+  } else if (name === 'Hire' || name === 'Gear') {
+    await selectRoom(page, 'Crew');
+    await dismissTip(page);
+    await page.locator(`[data-crew-link="${name.toLowerCase()}"]`).tap();
+    await expect(barItem(page, 'Crew')).toHaveAttribute('aria-current', 'true');
   } else {
     await selectRoom(page, 'HQ');
     await page.locator(`.v10-hq [data-hq="${name.toLowerCase()}"]`).tap();

@@ -4,8 +4,9 @@ import { monsterText } from '../engine/content';
 import { themeText, trapText } from '../engine/content05';
 import { addTrapCost, bossSlots, dungeonName, managerCost, partiesToClear, upgradeCost, roomSlots } from '../engine/data05';
 import { addTrap, capacity, claimIncome, dungeonOf, hireManager, pendingIncome, postOf, station, stationedIn, trapCount, upgradeTile, type DungeonState, type Post } from '../engine/dungeon';
-import { addXp } from '../engine/actions';
+import { addXp, exitVouchers } from '../engine/actions';
 import { abbreviate } from '../engine/format';
+import { claimableCount, localDateKey } from '../engine/daily';
 import { dismissOutcome, startRaid } from '../engine/raid';
 import { monsterStats } from '../engine/stats';
 import { TRAP_IDS, type BossGate, type TrapId } from '../engine/types';
@@ -15,7 +16,7 @@ import { GearIcon, UiIcon } from './art';
 import { BoardTileIcon, MonsterSprite, TrapIcon, companyMapUrl } from './art05';
 import type { Act } from './act';
 import { RaidView, type Autopilot } from './RaidView';
-import { Ledger, Sheet, Stamp, useAnyDrawerOpen } from './paper';
+import { Drawer, Ledger, Sheet, Stamp, useAnyDrawerOpen } from './paper';
 import { isUnlocked } from '../engine/unlocks'; // v0.8 rollout
 import { directorName } from '../engine/directors';
 import { Coach } from './help/Coach';
@@ -35,12 +36,14 @@ import { StopCue, stopReason } from './ux2/StopCue'; // v1.0 UX pass 2 (#15)
 import { Term } from './help/Help'; // v1.0 W4 R-046
 import { markSeen } from './help/seen'; // v1.0 UX pass 2 (#5)
 import { announce, quietFor, setAnnounceQuiet } from './a11y/announce'; // v1.0 W5 R-087
+import { DailyBriefingPanel } from './DailyBriefing';
+import './draft-recruit-loop.css';
 
 
 const GATE_NAME: Record<BossGate, string> = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart (final boss)' };
 const name = (d: DungeonState) => dungeonName(d.n, themeText(d.theme).name);
 
-export function DungeonsScreen({ company, act, speed, onSpeed, autopilot = 'off', onAutopilot = () => {}, showRaid = true, onRaidOpen = () => {}, onClockOut, shiftStart = null }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void; autopilot?: Autopilot; onAutopilot?: (a: Autopilot) => void; showRaid?: boolean; onRaidOpen?: (open: boolean) => void;
+export function DungeonsScreen({ company, act, speed, onSpeed, autopilot = 'off', onAutopilot = () => {}, showRaid = true, onRaidOpen = () => {}, onOpenHire, onClockOut, shiftStart = null }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void; autopilot?: Autopilot; onAutopilot?: (a: Autopilot) => void; showRaid?: boolean; onRaidOpen?: (open: boolean) => void; onOpenHire?: () => void;
   /** v1.0 UX pass 2 (readiness #15): Clock out, and when this shift started (the stop cue) */ onClockOut?: () => void; shiftStart?: number | null }) {
   const [focus, setFocus] = useState<number | undefined>(undefined);
   // v0.8 WP-04: explainers know the autopilot and whether a raid is on screen (calm moments only).
@@ -52,7 +55,7 @@ export function DungeonsScreen({ company, act, speed, onSpeed, autopilot = 'off'
   return <CalmContext.Provider value={calm}>{dungeonsBody()}</CalmContext.Provider>;
   function dungeonsBody() {
   if (company.raid && showRaid) return <RaidView company={company} act={act} speed={speed} onSpeed={onSpeed} autopilot={autopilot} onAutopilot={onAutopilot} onHQ={() => onRaidOpen(false)} />;
-  if (company.lastOutcome) return <Outcome company={company} act={act} autopilot={autopilot} onAutopilot={onAutopilot} openStations={n => { act(dismissOutcome); setFocus(n); }} onClockOut={onClockOut} shiftStart={shiftStart} />;
+  if (company.lastOutcome) return <Outcome company={company} act={act} autopilot={autopilot} onAutopilot={onAutopilot} openStations={n => { act(dismissOutcome); setFocus(n); }} onOpenHire={onOpenHire} onClockOut={onClockOut} shiftStart={shiftStart} />;
   return <HomeScreen company={company} act={act} focus={focus} onFocus={setFocus} />;
   } // end v0.8 WP-04
 }
@@ -85,7 +88,7 @@ export function noteOutcome(won: boolean, key: string, seen: Set<string> = noted
 }
 const noted = new Set<string>();
 
-function Outcome({ company, act, openStations, autopilot, onAutopilot, onClockOut, shiftStart = null }: { company: CompanyState; act: Act; openStations: (n: number) => void; autopilot: Autopilot; onAutopilot: (a: Autopilot) => void; onClockOut?: () => void; shiftStart?: number | null }) {
+function Outcome({ company, act, openStations, autopilot, onAutopilot, onOpenHire, onClockOut, shiftStart = null }: { company: CompanyState; act: Act; openStations: (n: number) => void; autopilot: Autopilot; onAutopilot: (a: Autopilot) => void; onOpenHire?: () => void; onClockOut?: () => void; shiftStart?: number | null }) {
   const o = company.lastOutcome!;
   const d = dungeonOf(company, o.dungeon);
   const nextN = o.newDungeon ?? o.dungeon;
@@ -98,6 +101,10 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot, onClockOu
   // Tommy's bug (v0.9): a raid the player left by hand is a stop signal; Auto-continue must not start the next one.
   const leftByHand = !!o.abandoned;
   const drawerOpen = useAnyDrawerOpen();
+  const [panel, setPanel] = useState<'details' | 'briefing' | null>(null);
+  const today = localDateKey(new Date());
+  const readyBriefing = isUnlocked(company, 'daily_briefing') && company.daily?.date === today ? claimableCount(company) : 0;
+  const voucher = !!o.exitVoucher && exitVouchers(company) > 0;
   // v1.0 UX pass 2 (readiness #15): Clock out on this statement holds the countdown (Auto-continue stays on for next time).
   const [clocked, setClocked] = useState(false);
   const stop = useMemo(() => stopReason(company, o, shiftStart, Date.now(), outcomeKey(company, o)), [o, shiftStart]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -111,11 +118,19 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot, onClockOu
   useEffect(() => { if (gateOpen && !wasOpen.current) setCountdown(4); wasOpen.current = gateOpen; }, [gateOpen]);
   useEffect(() => {
     if (autopilot !== 'continue' || !nextStaffed || tooManyLosses || leftByHand || clocked) { setCountdown(0); return; }
-    if (countdown <= 0 || drawerOpen) return; // UI review: never launch a raid over an open drawer
+    if (countdown <= 0 || drawerOpen || panel !== null) return; // UI review: never launch a raid over an open drawer
     const t = window.setTimeout(() => { if (countdown === 1) act(c => (c.lastOutcome ? startRaid(autoContinuePrep(dismissOutcome(c), nextN), nextN) : c), 'card'); /* v0.8 WP-09: free hires and empty desks first */ setCountdown(countdown - 1); }, 1000);
     return () => window.clearTimeout(t);
-  }, [autopilot, countdown, nextStaffed, nextN, act, tooManyLosses, drawerOpen, leftByHand, clocked]);
+  }, [autopilot, countdown, nextStaffed, nextN, act, tooManyLosses, drawerOpen, panel, leftByHand, clocked]);
   const bones = (o as { bones?: number }).bones ?? 0, gems = (o as { gems?: number }).gems ?? 0;
+  const netGold = o.gold + (o.voucherGold ?? 0) - o.stolenGold - (o.franchiseFee ?? 0);
+  const quick = [
+    ...(o.won || netGold !== 0 ? [{ label: 'Net gold', value: netGold < 0 ? `−${abbreviate(-netGold)}` : netGold ? `+${abbreviate(netGold)}` : '0', loss: netGold < 0 }] : []),
+    ...(o.souls ? [{ label: 'Souls', value: `+${abbreviate(o.souls)}` }] : []),
+    ...(gems ? [{ label: 'Gems', value: `+${abbreviate(gems)}` }] : []),
+    ...(bones ? [{ label: 'Bones', value: `+${abbreviate(bones)}` }] : []),
+    ...(o.items.length ? [{ label: 'Gear', value: `+${o.items.length}` }] : []),
+  ];
   // v1.0 W5 R-087: the result, once per statement (it must not be dropped by the rate limit)
   useEffect(() => { announce(`${o.won ? 'Raid repelled' : o.abandoned ? 'Raid abandoned' : 'Raid lost: the heroes got away'}. ${o.partyName}. ${o.won ? `+${abbreviate(o.gold)} gold` : ''}`, { priority: 2 }); }, [o]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (countdown === 4) announce('Auto-continue: next raid in 4 seconds.', { priority: 0 }); }, [countdown]);
@@ -134,6 +149,7 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot, onClockOu
     ...(o.issued ? [{ label: 'Issued to crew (auto-equip)', value: `${o.issued} change${o.issued === 1 ? '' : 's'}` }] : []),
     ...(o.exitVoucher ? [{ label: 'Exit Interview voucher', value: `${o.exitVoucher}/${EXIT_INTERVIEW.cap}`, tone: 'gain' as const }] : []), // v0.8 recruiting D2
     ...(o.voucherGold ? [{ label: `Exit Interview (vouchers full at ${EXIT_INTERVIEW.cap}): paid as a hire`, value: `+${abbreviate(o.voucherGold)}`, tone: 'gain' as const }] : []), // v1.0 readiness #12
+    ...(o.franchiseFee ? [{ label: 'Franchise fee', value: `−${abbreviate(o.franchiseFee)} gold`, tone: 'loss' as const }] : []),
     ...(directiveRow(o) ? [directiveRow(o)!] : []), // v1.0 R-061: the Board Meeting directive this raid ran under
   ];
   // v0.9.2 R-022 (REX-07): why Auto-continue stopped, in one sticky banner at the top of the statement (it used to sit
@@ -143,39 +159,60 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot, onClockOu
     : tooManyLosses ? null /* v1.0 UX pass 2: the LossPause card below says why, the one fix and invites hand play */
     : !nextStaffed ? { key: 'staff', text: `staff the new dungeon first${relocateFrom !== null ? ' (one tap: Relocate team)' : ''}.` }
     : null;
-  return <div className={`v4-screen v5-outcome ${o.won ? 'won' : 'lost'}`}>
+  return <div className={`v4-screen v5-outcome draft-outcome ${o.won ? 'won' : 'lost'}`}>
     {paused && <p className="v92-auto-banner" role="status" data-auto-paused={paused.key}><b>Auto-continue paused:</b> {paused.text}</p>}
     {countdown > 0 && <p className="v5-autonext v92-auto-banner">Auto-continue: next raid in {countdown}… <button type="button" className="v4-secondary" onClick={() => onAutopilot('path')}>Stop</button></p>}
-    {/* v1.0 UX pass 2 (readiness #15): a good place to stop (after a clear, or 20 minutes in); never a pause by itself */}
-    {stop && clockOut && !clocked && (countdown > 0 ? <StopCue compact reason={stop} onClockOut={clockOut} /> : <StopCue reason={stop} onClockOut={clockOut} supervisors={company.dungeons.some(x => !!x.manager)} />)}
     {clocked && <p className="v92-auto-banner ux2-clocked" role="status">Clocked out. Your shift report waits for you next time.{autopilot === 'continue' ? ' Auto-continue picks up when you start the next raid.' : ''}</p>}
-    {/* v1.0 W4 R-007 (DANA-02): autopilot teaches passivity; at the loss wall and before a new dungeon, invite hand play.
-        v1.0 UX pass 2 (Readiness #2): after the 2nd loss in a row, one card: why we lost, the one fix, and hand play. */}
+    <Sheet kind="statement" title="Quarterly Statement" level={2} className="draft-outcome-summary" meta={[['Account', name(d)], ['Re', o.partyName]]}
+      stamp={<Stamp text={o.won ? 'Approved' : o.abandoned ? 'Void' : 'Written off'} tone={o.won ? 'approved' : 'void'} />}>
+      <p className="v6-outcome-headline">{o.won ? 'Raid repelled.' : o.abandoned ? 'Raid abandoned.' : 'The heroes got away with it.'}</p>
+      {quick.length > 0 && <dl className="draft-outcome-rewards" aria-label="Raid rewards">
+        {quick.map(({ label, value, loss }) => <div key={label} data-loss={loss || undefined}><dt>{label}</dt><dd>{value}</dd></div>)}
+      </dl>}
+      {voucher && <div className="v8-exit-interview draft-outcome-voucher" data-exit-voucher={o.exitVoucher}>
+        {onOpenHire ? <>
+          <div><b>Free hire earned</b><small>Exit Interview voucher · {exitVouchers(company)}/{EXIT_INTERVIEW.cap} held</small></div>
+          <button type="button" className="v4-primary" aria-label="Use voucher in Hire" onClick={() => {
+            if (autopilot === 'continue') onAutopilot('path');
+            onOpenHire();
+          }}>Use voucher</button>
+        </> : <div><b>Exit Interview:</b> one of the heroes wants a job. Voucher for a free hire ({exitVouchers(company)}/{EXIT_INTERVIEW.cap}). <small>Use the <Term word="Voucher">voucher</Term> in Hire.</small></div>}
+      </div>}
+      {/* v1 juice R-015 */}<SoClose company={company} o={o} hideWhy={autopilot !== 'off' && tooManyLosses && nextStaffed} />
+      <NemesisStatement company={company} o={o} />{/* v1.0 docs/50: "Nemesis defeated", or they got away */}
+      {o.cleared && <p className="v4-unlock">Dungeon cleared. {o.newDungeon ? `${name(dungeonOf(company, o.newDungeon))} is now open, and ` : ''}you can hire a supervisor to run {name(d)} for passive income.</p>}
+      <div className="draft-outcome-links">
+        {readyBriefing > 0 && <button type="button" className="v4-secondary" onClick={() => setPanel('briefing')}>Daily rewards ({readyBriefing})</button>}
+        <button type="button" className="v4-secondary" onClick={() => setPanel('details')}>View raid details</button>
+      </div>
+    </Sheet>
+    <Drawer open={panel === 'details'} onClose={() => setPanel(null)} title="Raid details">
+      <div className="draft-outcome-detail">
+        <YourCalls company={company} o={o} />
+        <blockquote>“{o.line}”</blockquote>
+        <LootCeremony won={o.won} abandoned={!!o.abandoned} gold={o.gold} souls={o.souls ?? 0} items={o.items.length} stolen={!!o.stolenGold || !!o.stolenItem} />
+        <Ledger rows={rows} />
+        {o.director && isUnlocked(company, 'directors') && (() => { const line = directorLine(o.director.id, o.director.joined ? 'join' : 'tenure', `${o.dungeon}:${o.raidNo ?? ''}`); return line ? <blockquote className="v8-director-line">{directorName(o.director.id)}: “{line}”</blockquote> : null; })()}
+        {o.items.length > 0 && <div className="v5-loot-pour" role="img" aria-label="Gear acquired">{o.items.map((it, i) => <span key={i} style={{ animationDelay: `${i * 110}ms` }}><GearIcon defId={it.defId} rarity={it.rarity} /></span>)}</div>}
+      </div>
+    </Drawer>
+    <Drawer open={panel === 'briefing'} onClose={() => setPanel(null)} title="Daily Shift Briefing">
+      <DailyBriefingPanel company={company} act={act} today={today} />
+      <button type="button" className="v4-secondary" onClick={() => setPanel(null)}>Back to statement</button>
+    </Drawer>
     {autopilot !== 'off' && !o.won && !o.abandoned && tooManyLosses && nextStaffed && <LossPause company={company} o={o} streak={streak} act={act}
       onHand={() => { onAutopilot('off'); act(c => (c.lastOutcome ? startRaid(dismissOutcome(c), nextN) : c), 'card'); }} />}
     {autopilot !== 'off' && o.newDungeon && nextStaffed && <HandPlayInvite line="Next up: a brand-new floor plan. Play its first raid by hand to learn where the traps and forks are."
       action="Play the next raid by hand" onHand={() => onAutopilot('off')} />}
+    {/* v1.0 UX pass 2 (readiness #15): a good place to stop (after a clear, or 20 minutes in); never a pause by itself */}
+    {stop && clockOut && !clocked && (countdown > 0 ? <StopCue compact reason={stop} onClockOut={clockOut} /> : <StopCue reason={stop} onClockOut={clockOut} supervisors={company.dungeons.some(x => !!x.manager)} />)}
     <FirstLossPointer company={company} onBack={() => openStations(o.dungeon)} />
-    <Sheet kind="statement" title="Quarterly Statement" level={2} meta={[['Account', name(d)], ['Re', o.partyName]]}
-      stamp={<Stamp text={o.won ? 'Approved' : o.abandoned ? 'Void' : 'Written off'} tone={o.won ? 'approved' : 'void'} />}>
-      <p className="v6-outcome-headline">{o.won ? 'Raid repelled.' : o.abandoned ? 'Raid abandoned.' : 'The heroes got away with it.'}</p>
-      {/* v1 juice R-015 */}<SoClose company={company} o={o} hideWhy={autopilot !== 'off' && tooManyLosses && nextStaffed} />
-      <NemesisStatement company={company} o={o} />{/* v1.0 docs/50: "Nemesis defeated", or they got away */}
-      <blockquote>“{o.line}”</blockquote>
-      <LootCeremony won={o.won} abandoned={!!o.abandoned} gold={o.gold} souls={o.souls ?? 0} items={o.items.length} stolen={!!o.stolenGold || !!o.stolenItem} />
-      <Ledger rows={rows} />
-      {/* v1 juice R-041, R-035 */}<YourCalls company={company} o={o} />
-      {o.director && isUnlocked(company, 'directors') && (() => { const line = directorLine(o.director.id, o.director.joined ? 'join' : 'tenure', `${o.dungeon}:${o.raidNo ?? ''}`); return line ? <blockquote className="v8-director-line">{directorName(o.director.id)}: “{line}”</blockquote> : null; })()}
-      {/* v0.8 recruiting D2 */}{o.exitVoucher ? <p className="v8-exit-interview" data-exit-voucher={o.exitVoucher}><b>Exit Interview:</b> one of the heroes wants a job. Voucher for a free hire ({o.exitVoucher}/{EXIT_INTERVIEW.cap}). <small>Use the <Term word="Voucher">voucher</Term> in Hire.</small></p> : null}
-      {o.items.length > 0 && <div className="v5-loot-pour" role="img" aria-label="Gear acquired">{o.items.map((it, i) => <span key={i} style={{ animationDelay: `${i * 110}ms` }}><GearIcon defId={it.defId} rarity={it.rarity} /></span>)}</div>}
-      {o.cleared && <p className="v4-unlock">Dungeon cleared. {o.newDungeon ? `${name(dungeonOf(company, o.newDungeon))} is now open, and ` : ''}you can hire a supervisor to run {name(d)} for passive income.</p>}
-    </Sheet>
     {o.won && o.items.length > 0 && <StaffCameo roles={['appraiser']} staffKey="appraiser" line={`${o.items.length} piece${o.items.length === 1 ? '' : 's'} of gear logged into the vault.`} className="compact" />}
     {!o.won && !o.abandoned && <StaffCameo roles={['security']} staffKey={`stations#${company.seed}:${o.dungeon}:${o.raidNo}:${company.counters.raids}` /* v1.0 W7 (DANA-05): a new line per loss */} fallbackLine="In my defence, they had a very convincing clipboard." className="compact" />}
     {/* v0.8 WP-08 */}{!o.won && <GetStronger company={company} act={act} n={o.dungeon} />}
     <Coach company={company} act={act} />
     {/* v1 juice R-008: the stingers, and the Grand Opening on a clear */}<StatementStinger company={company} o={o} /><GrandOpening company={company} o={o} autopilot={autopilot} onFiled={() => act(c => markSeen(c, 'managers'))} />
-    <div className="v5-outcome-actions">
+    <div className="v5-outcome-actions draft-outcome-actions">
       <button type="button" className="v4-secondary" onClick={() => act(dismissOutcome, 'tap')}>Back to the dungeon</button>
       {nextStaffed
         ? <button type="button" className="v4-primary" onClick={() => act(c => startRaid(dismissOutcome(c), nextN), 'card')}>{o.newDungeon ? 'Next dungeon' : 'Next raid'}</button>

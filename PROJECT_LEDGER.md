@@ -2858,3 +2858,16 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261223-claude-v0110-live-001 — v0.11.0 verified live
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.11.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages db8b675 (bundle index-_CwrFuL3.js) after 130 s. Live phone smoke: 54 passed .
+
+<!-- change: 20261224-codex-chatgpt-draft-001 -->
+### 20261224-codex-chatgpt-draft-001 — playable mobile raid and management draft
+- Date: 2026-12-24 UTC. Codex coordinated raid layout, navigation and outcome contributors on `chatgpt-draft`, based on `882a6cb`.
+- Gave the raid a larger board with Overview and Follow, route traces, a choice shelf, and build previews. Added direct staffing from the briefing and Assisted rolling. Moved Hire and Gear under Crew, with Dungeons, Crew and HQ beside Defend/Resume. Made the statement and voucher-to-hire loop navigable without losing the result.
+- Evidence: steady board heights 558 px at 390×844 and 363 px at 360×640. Chromium touch checks passed briefing staffing, pause and resume, fork and build decisions, and the voucher and Crew handoff. Two browser smoke tests each played a fresh first raid through the statement. [Work log](worklogs/codex/20261224-codex-chatgpt-draft-001.md).
+- Next: Tommy plays the isolated draft and gives feedback. Review and physical iPhone checks precede any integration decision.
+
+<!-- change: 20261224-codex-chatgpt-draft-pages-001 -->
+### 20261224-codex-chatgpt-draft-pages-001 — isolate the playable Pages draft
+- Date: 2026-12-24 UTC. Codex, on `chatgpt-draft` for PR #39.
+- Added a dedicated build mode for `/dungeon-architect/chatgpt-draft/`, with separate storage keys, a company lock, offline caches, worker scope and install name. Updated the room accessibility smoke to wait for lazy screen mounts.
+- Evidence: 26 platform tests passed. Mixed-storage checks passed in both modes. The staged 390×844 Chromium smoke opened a raid, showed 558 px of board, rolled and saved progress. [Work log](worklogs/codex/20261224-codex-chatgpt-draft-pages-001.md).

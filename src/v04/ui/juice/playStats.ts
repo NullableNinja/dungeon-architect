@@ -1,9 +1,11 @@
+import { scopedStorageName } from '../../storageScope';
+
 /**
  * v1 juice R-067 (PRIYA §8): private, local play counters, so Tommy can tell whether a release changed how people play.
  * Kept in this browser's localStorage only. Nothing is ever sent anywhere; Settings shows them ("Your stats") and can
  * reset them. Not part of the company save.
  */
-export const PLAY_STATS_KEY = 'dungeon-architect:v04:play-stats';
+export const PLAY_STATS_KEY = scopedStorageName('v04:play-stats');
 /** A session ends after this long hidden or idle; coming back after it starts a new one. */
 export const SESSION_GAP_MS = 30 * 60_000;
 /** Sessions remembered for the raids-per-session average. */

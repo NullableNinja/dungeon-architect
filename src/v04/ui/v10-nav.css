@@ -1,4 +1,4 @@
-/* v0.10 navigation (docs/42_NAVIGATION.md): the Defend bar, the room header, the quick-action dock, Company HQ and the
+/* Management navigation, the separate Defend action, the quick-action dock, Company HQ and the
    Everything index. Built only on the v0.9 theme tokens (theme09.css); loaded after it from main.tsx. */
 
 /* ---------- layout: header · page · dock row · bar ---------- */
@@ -21,37 +21,38 @@
 .v10-dialog-title:focus { outline: none; }
 .v10-dialog-title:focus-visible { outline: 3px solid var(--v9-sky-dk); outline-offset: 2px; }
 
-/* ---------- the bottom bar: two rooms · DEFEND · two rooms ---------- */
-.v4-app > .v4-tabs.v10-bar { grid-template-columns: 1fr 1fr minmax(118px, 1.5fr) 1fr 1fr; gap: 4px; align-items: end; padding-top: 4px; }
+/* ---------- three management destinations beside the primary action ---------- */
+.draft-management-dock { position: relative; z-index: 5; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(112px, 1fr);
+  align-items: end; gap: 12px; min-width: 0; padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); }
+.draft-management-dock > .v4-tabs.v10-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 0; }
 .v4-tabs.v10-bar .v10-bar-item { min-width: 0; min-height: 54px; padding: 6px 2px 4px; }
 .v4-tabs.v10-bar .v10-bar-item span { font-size: .75rem; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.v4-tabs.v10-bar .v10-bar-item[aria-current='true'] { background: var(--v9-page-hi); color: var(--v9-ink); box-shadow: inset 0 -3px 0 var(--v9-tomato), 0 2px 4px rgb(0 0 0 / .35); }
-.v4-tabs.v10-bar .v10-bar-item[aria-current='page'] { translate: 0 -6px; min-height: 60px; box-shadow: inset 0 -3px 0 var(--v9-tomato), 0 2px 0 var(--v9-card-edge), 0 6px 12px rgb(0 0 0 / .4); }
+.v4-tabs.v10-bar .v10-bar-item[aria-current] { background: var(--v9-page-hi); color: var(--v9-ink); translate: 0 -2px;
+  box-shadow: inset 0 -3px 0 var(--v9-tomato), 0 2px 0 var(--v9-card-edge), 0 6px 12px rgb(0 0 0 / .4); }
 .v4-tabs.v10-bar .v4-tab-dot { right: 18%; }
 
-/* the Defend button: tomato card, wax-red edge, raised above the bar */
-.v10-bar .v10-defend-slot { position: relative; display: grid; align-self: end; }
-.v10-bar .v10-defend { position: relative; display: grid; place-items: center; align-content: center; gap: 2px; width: 100%; min-height: 76px; margin-top: -22px; padding: 8px 6px 7px;
+/* The Defend button has its own card and remains focusable while blocked. */
+.draft-management-dock .v10-defend-slot { position: relative; display: grid; align-self: end; min-width: 0; }
+.draft-management-dock .v10-defend { position: relative; display: grid; place-items: center; align-content: center; gap: 2px; width: 100%; min-height: 60px; padding: 7px 7px 6px;
   border: 0; border-radius: 16px 16px 10px 10px; color: #fff; text-align: center; cursor: pointer;
   background: radial-gradient(120% 90% at 50% 0%, var(--v9-wax-hi), var(--v9-tomato) 55%, var(--v9-wax));
   box-shadow: 0 0 0 2px var(--v9-page-hi), 0 4px 0 var(--v9-wax-dk), 0 10px 18px rgb(0 0 0 / .5), inset 0 2px 0 rgb(255 255 255 / .28);
   transition: translate var(--v9-t-fast) var(--v9-ease), box-shadow var(--v9-t-fast) var(--v9-ease); }
-.v10-bar .v10-defend b { font: 400 1.6rem/1 var(--v9-brush); letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 2px 0 var(--v9-wax-dk); }
-.v10-bar .v10-defend small { max-width: 100%; font: 800 .75rem/1.15 var(--v9-body); color: #fff3e6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.v10-bar .v10-defend:active:not([aria-disabled='true']) { translate: 0 3px; box-shadow: 0 0 0 2px var(--v9-page-hi), 0 1px 0 var(--v9-wax-dk), 0 4px 8px rgb(0 0 0 / .5), inset 0 2px 0 rgb(255 255 255 / .28); }
-.v10-bar .v10-defend:focus-visible { outline: 3px solid var(--v9-on-dark); outline-offset: 3px; box-shadow: 0 0 0 5px var(--v9-ink), 0 4px 0 var(--v9-wax-dk); }
+.draft-management-dock .v10-defend b { font: 400 1.6rem/1 var(--v9-brush); letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 2px 0 var(--v9-wax-dk); }
+.draft-management-dock .v10-defend small { max-width: 100%; font: 800 .75rem/1.15 var(--v9-body); color: #fff3e6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.draft-management-dock .v10-defend:active:not([aria-disabled='true']) { translate: 0 3px; box-shadow: 0 0 0 2px var(--v9-page-hi), 0 1px 0 var(--v9-wax-dk), 0 4px 8px rgb(0 0 0 / .5), inset 0 2px 0 rgb(255 255 255 / .28); }
+.draft-management-dock .v10-defend:focus-visible { outline: 3px solid var(--v9-on-dark); outline-offset: 3px; box-shadow: 0 0 0 5px var(--v9-ink), 0 4px 0 var(--v9-wax-dk); }
 /* a raid waiting for you: the ember glow pulses */
-.v10-bar .v10-defend-slot[data-defend='resume'] .v10-defend { background: radial-gradient(120% 90% at 50% 0%, var(--v9-ember-lt), var(--v9-lava) 45%, var(--v9-tomato)); animation: v10-pulse 1.8s var(--v9-ease) infinite; }
+.draft-management-dock .v10-defend-slot[data-defend='resume'] .v10-defend { background: radial-gradient(120% 90% at 50% 0%, var(--v9-ember-lt), var(--v9-lava) 45%, var(--v9-tomato)); animation: v10-pulse 1.8s var(--v9-ease) infinite; }
 @keyframes v10-pulse { 50% { box-shadow: 0 0 0 2px var(--v9-page-hi), 0 4px 0 var(--v9-wax-dk), 0 0 22px 4px rgb(255 140 40 / .75); } }
 /* disabled: an unprinted card; the status says why and the fix chip sits right above */
-.v10-bar .v10-defend[aria-disabled='true'] { cursor: not-allowed; color: var(--v9-ink-2); background: var(--v9-tab); box-shadow: 0 0 0 2px var(--v9-page-hi), 0 4px 0 var(--v9-tab-dk), 0 8px 14px rgb(0 0 0 / .45); }
-.v10-bar .v10-defend[aria-disabled='true'] b { text-shadow: none; color: var(--v9-ink-2); }
-.v10-bar .v10-defend[aria-disabled='true'] small { color: var(--v9-tomato-ink); }
+.draft-management-dock .v10-defend[aria-disabled='true'] { cursor: not-allowed; color: var(--v9-ink-2); background: var(--v9-tab); box-shadow: 0 0 0 2px var(--v9-page-hi), 0 4px 0 var(--v9-tab-dk), 0 8px 14px rgb(0 0 0 / .45); }
+.draft-management-dock .v10-defend[aria-disabled='true'] b { text-shadow: none; color: var(--v9-ink-2); }
+.draft-management-dock .v10-defend[aria-disabled='true'] small { color: var(--v9-tomato-ink); }
 
 /* ---------- the dock row: Defend's fix and the quick actions, right above the bar ---------- */
 .v10-quick { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-/* the bottom padding clears Defend's raised top, so a chip never covers the button */
-.v10-dock-quick { position: relative; z-index: 26; min-width: 0; padding: 6px 10px 24px; margin-bottom: -2px; flex-wrap: nowrap; overflow: hidden; }
+.v10-dock-quick { position: relative; z-index: 26; min-width: 0; padding: 4px 10px; flex-wrap: nowrap; overflow: hidden; }
 .v10-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 4px 14px 4px 8px; border: 0; border-radius: var(--v9-r-pill);
   background: var(--v9-note); color: var(--v9-ink); font: 900 .8rem/1.1 var(--v9-body); box-shadow: 0 0 0 1.5px var(--v9-note-edge), var(--v9-lift-1); white-space: nowrap; }
 .v10-chip .v4-ui-icon { width: 26px; height: 26px; }
@@ -60,9 +61,18 @@
 .v10-dock-quick .v10-chip { flex: 0 1 auto; min-width: 0; overflow: hidden; }
 .v10-dock-quick .v10-chip span { overflow: hidden; text-overflow: ellipsis; }
 
+/* ---------- Crew departments ---------- */
+.draft-crew-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.draft-crew-link { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 8px; align-items: center; text-align: left; min-height: 58px; min-width: 0;
+  padding: 7px 8px; color: var(--v9-ink); background: var(--v9-card); border: 1px solid var(--v9-card-edge); border-radius: var(--v9-r); box-shadow: var(--v9-lift-1); }
+.draft-crew-link .v4-ui-icon { width: 32px; height: 32px; }
+.draft-crew-link > span { display: grid; gap: 2px; }
+.draft-crew-link b { font: 400 1.2rem/1 var(--v9-brush); }
+.draft-crew-link small { color: var(--v9-ink-2); font: 800 .75rem/1.15 var(--v9-body); }
+.draft-crew-link [data-free] { color: var(--v9-tomato-ink); }
+
 /* ---------- Company HQ ---------- */
 .v10-hq { display: grid; gap: 14px; padding-bottom: 8px; }
-.v10-hq-lede { margin: 0; color: var(--v9-ink-2); font: 400 1.05rem/1.2 var(--v9-hand); }
 .v10-hq-h { margin: 0 0 6px; color: var(--v9-tomato-ink); font: 900 .75rem/1 var(--v9-body); letter-spacing: .14em; text-transform: uppercase; }
 .v10-hq-quick .v10-quick { justify-content: flex-start; }
 .v10-hq-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -106,11 +116,8 @@ button.v10-hq-row:active { translate: 0 2px; }
 
 /* ---------- small phones (360 × 640): a tighter bar and header ---------- */
 @media (max-width: 370px) {
-  .v4-app > .v4-tabs.v10-bar { grid-template-columns: 1fr 1fr minmax(108px, 1.4fr) 1fr 1fr; gap: 3px; padding-inline: 6px; }
-  .v4-tabs.v10-bar .v10-bar-item span { font-size: .75rem; }
-  .v10-bar .v10-defend { min-height: 70px; margin-top: -18px; }
-  .v10-dock-quick { padding-bottom: 20px; }
-  .v10-bar .v10-defend b { font-size: 1.4rem; }
+  .draft-management-dock { gap: 10px; padding-inline: 6px; }
+  .draft-management-dock .v10-defend b { font-size: 1.4rem; }
   .v10-room { min-height: 52px; }
   .v10-room-title h1 { font-size: 1.4rem; }
   .v10-room-title small { font-size: .75rem; }
@@ -121,7 +128,7 @@ button.v10-hq-row:active { translate: 0 2px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .v10-defend, button.v10-hq-row, .v10-bar .v10-defend-slot[data-defend='resume'] .v10-defend { animation: none !important; transition: none !important; }
+  .v10-defend, button.v10-hq-row, .draft-management-dock .v10-defend-slot[data-defend='resume'] .v10-defend { animation: none !important; transition: none !important; }
 }
 
 /* ---------- the Incident Report (where Defend lands): a tall report scrolls from its top instead of being cut off ---------- */

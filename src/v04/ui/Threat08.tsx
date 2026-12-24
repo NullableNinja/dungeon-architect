@@ -45,7 +45,7 @@ export function bestDirectorLine(company: CompanyState): string | null {
 }
 
 /** Every gate still ahead (Incident Report): "your posts vs this party". */
-export function ThreatList({ company }: { company: CompanyState }) {
+export function ThreatList({ company, inlineStaffing = false }: { company: CompanyState; inlineStaffing?: boolean }) {
   const reads = useMemo(() => threatRead(company), [company]);
   if (!reads.length) return null;
   const risky = reads.find(t => !t.staffed || t.level === 'risky');
@@ -56,7 +56,7 @@ export function ThreatList({ company }: { company: CompanyState }) {
       <small>{after(t)}</small>
       <Seal t={t} />
     </div>)}
-    {risky && <p className="v8-threat-tip">{risky.staffed ? THREAT_HINT.risky : 'An empty boss room lets them straight past.'} Tap a boss room on the floor plan to restaff it.</p>}
+    {risky && <p className="v8-threat-tip">{risky.staffed ? THREAT_HINT.risky : 'An empty boss room lets them straight past.'}{!inlineStaffing && ' Tap a boss room on the floor plan to restaff it.'}</p>}
   </section>;
 }
 
