@@ -148,6 +148,7 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Doc 41 decisions 3–15 | take the roadmap's recommendation unless Tommy says otherwise; recorded here as each lands | lead (delegated) |
 | Publishing: publish every build as soon as its checks pass, without asking (standing approval, 2026-12-24) | yes | Tommy |
 | Navigation: Defend on every screen, rooms as menus | yes | Tommy |
+| The Nemesis and Board Meeting envelopes, with doc 50's numbers (Nemesis +8% HP / +4% ATK per dungeon, +3% per defeat up to 2; envelopes every 12 h, hold 2, 3 of 7 directives for 3 raids) | yes; ships in v0.11.0 | lead (delegated) |
 | Offline taper: full pay while playing and 30 min after, then halving every 18 min (a long absence banks ~56 min of pay, was 8–12 h); stops the idle runaway (gold by day 35 1.3×10¹⁶ → under 10¹⁰). Tunable in OFFLINE (data05.ts) if Tommy finds it stingy | yes; ships in v0.10.9 | lead (delegated) |
 | Stance retune: All-out +15/−35, Hold −5/+35, Protect ATK −5 (All-out best in 7 of 16 party slots, was 12) | yes | lead (delegated) |
 | V1-12: gear rolled past D49 keeps its level (no cap at 100 like the Blacksmith) | keep as rolled; no rule change | lead |
