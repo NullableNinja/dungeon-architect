@@ -211,9 +211,128 @@ Official: 4 seeds (`pace-a`–`d`), 24 paired raids a probe, 48 for stances, 40 
 - **12 h probe.** 53.1% on 4 seeds, against 60.2% on the driver and 69.3% on 16 seeds. Read it as slot noise, not a shift. The driver is the steadier measure.
 - **D5 swap on more seeds:** +4.4 on 16. Warm Shift could become a real rule (for example, staff come back once a raid). It now pays only at stalemates.
 
-## 6. Tests and guards
+## 6. v1.0 readiness pass (readiness #1, #2, #4, #9–#12 and QA V1-05)
 
-- **tests/v10-balance.test.ts:** one block per rule above, plus no non-finite value to D200 and the `LONG_GUARDS=1` 40 h guards.
+**Change:** `20261225-claude-v1-econ-001` · **Base:** local `v1-int` at `9225d33` (0.10.8) · **Author:** Claude (systems designer-engineer sub-agent) · **Status:** built and measured; awaiting the lead's review and Tommy's playtest. Inputs: [the readiness audit](audits/2026-12-25-v1-readiness-experience.md) items 1, 2, 4, 9–12, the QA audit's V1-05 and the doc 43 decisions on readiness #1, #2 and #12.
+
+### 6.1 How it was measured
+
+- **Players:** the realistic player (`REAL_PLAYER`) on seeds `pace-a` to `pace-d`. "Continuous" plays 40 h straight (about 2 real days). "Idle" is the new `real-idle` policy in the balance runner: 3 sessions of 20 min a day (1 h of play a real day, 35 real days for 40 h). Supervisors pay offline exactly as `claimIncome` pays them.
+- **Before** is the readiness audit's run on v0.10.6 (it reproduces §5.4) and, for fights, buyouts and the early walls, the same probes on a scratch worktree of `v1-int` without this change.
+- **Runner:** `BALANCE_STUDY=1 BALANCE_PARTS=long,idle BALANCE_POLICIES=real,real-remodel npx vitest run --config tools/sim/vitest.config.ts tools/sim/balance.sim.ts` (JSON to `tools/sim/out/balance`). New in `tools/sim/balance.ts`: best depth at 10/20/30/40 h, the 8–12 h win rate, the gold peaks and real days in `longStudy`; `fightStudy` (each fight's playback seconds at 4×, from the battle screen's own beat timing in `ui/beats.ts`); `stanceSlot` (§5.5's per-party study, one row per slot). The driver (`tools/sim/marcus.ts`) records gold peaks.
+- Paired probes are 24 raids per slot (48 for stances); one raid is 4.2 points per seed.
+- The fight, stance, remodel and crew ×2 tables use 12, 20 and 40 h companies generated on this change's rules before the last early-wall step (D2 raid 4); that step changes nothing past D2.
+
+### 6.2 Rules as built
+
+| Item | Rule | Where |
+|---|---|---|
+| #1 offline taper | Supervisors pay full rate while the player is active (`CompanyState.lastActive`, stamped by the app after every action) and for **30 minutes** after; then each further 18 minutes pays half the one before, up to the offline cap (8 h, 12 from rank 4). A night away banks about **0.9 h** of pay (it banked 8–12). Gold, souls, XP, gems and gear all follow it; `Income.hours` stays the time paid for, so the clock-debt rules are unchanged. | `data05.ts` (`OFFLINE`, `offlinePayHours`), `dungeon.ts` (`pendingIncome`), `away.ts` (`markPresent`, `awayPayLine`), `V04App.tsx` (one line), `save.ts` (`lastActive`, optional) |
+| #1 supervisor growth | Past Dungeon 4 a supervisor's income grows **×1.3** a dungeon (was the raid pot's ×1.42) and **+15%** a level (was +25%; ×2 every 10th level kept). D1–D4 are unchanged. | `data05.ts` (`SUPERVISOR_INCOME`, `supervisorDungeonMult`, `managerMult(level, n)`) |
+| #1 guard | `LONG_GUARDS=1`: the idle player's frontier win at 30–40 h ≤ 80%, its depth at 40 h ≤ 1.5× the continuous player's, gold under 10¹² by day 35, at least 30 real days. | `tests/v10-balance.test.ts` |
+| #2 first walls | A company that never sold meets raid 3 of D1 (the Pocket Patrol) and raid 3 of D2 (the Rival Interns) at **80% HP / 90% attack**, and raid 4 of D2 at **85% / 90%** (softening raid 3 alone moved the D2 wall to raid 4). Every other raid, replays, divisions, D3 on, and every company after a buyout are unchanged. | `firstSession.ts` (`FIRST_COMPANY`, `firstCompanySoft`), `raid.ts` (`startRaid`) |
+| #2 autopilot | The statement of the 2nd loss in a row (and later ones) carries `autopilotPause: { losses }`; `AUTOPILOT.pauseAfterLosses` = 2; `autopilotShouldPause(c)`. The UX pass's own 2-loss pause (`ux2/LossPause.tsx`) agrees with it. | `raid.ts` |
+| #4 sudden death | From Dungeon 5 (where board fatigue starts), from action 24 the fight's clock runs **6×** faster: every hit and heal on both sides counts 6 times, damage over time √6 times, and Overtime and the 120-action cap are read on that clock. A fight ends by action 40. The log says "SUDDEN DEATH!". D1–D4 fights are byte-identical. | `data.ts` (`TUNING.suddenDeath*`), `battle.ts`, `raid.ts` |
+| #9 re-clears (R-073) | After a buyout every HQ dungeon up to the best depth ever cleared is a **one-raid re-clear** (its champion raid). The Buyout screen says "Your next run reaches D[best] in about [x] h" (4 minutes a dungeon plus 10, to the half hour). Home, Defend and the next-step helper show the 1-raid count. | `dungeon.ts` (`isReclear`, `raidsToClear`), `raid.ts`, `buyout.ts` (`NEXT_RUN`, `nextRunLine`), `Buyout.tsx`, `HomeScreen.tsx`, `defend.ts`, `goals.ts`, `nextStep.ts` |
+| #10 stances | All-out +20/−15 → **+15/−35**; Hold −10/+25 → **−5/+35**; Protect ATK −10 → **−5**. Copy and doc 40 updated. | `battleControls.ts` |
+| #10 autoRemodel | The designing player's plan is kept only if it scores at least as well as the old board on 16 paired scratch raids (counters far past any real raid, so it never peeks). The simulator's designer re-tries a refused plan only when the board, permits or a 20-raid window change. | `remodel.ts` (`boardScore`, `REMODEL_CHECK`), `simulate.ts` (`designerRemodel`) |
+| #12 ethics | A finished but unclaimed Briefing objective is filed when the day turns (gems, and the Supply Crate when it completes the three; `daily.carried` says what). The streak is a punch card: complete days, never reset by a missed day; every 7th pays +20 gems. An Exit Interview voucher won with the stack full pays the dearest hire on offer in gold (`RaidOutcome.voucherGold`, a statement row). Copy: "Claim them before midnight" → "They wait for you"; Briefing, Handbook and glossary lines. | `daily.ts`, `raid.ts`, `nextStep.ts`, `DailyBriefing.tsx`, `DungeonsScreen.tsx`, `handbook.ts`, `content/daily.json` |
+| QA V1-05 | A Leave pays no door toll (the party keeps its gear) and never counts toward the milestone crate; only raids played to the end count. | `raid.ts` (`finishRaid`), `data05.ts` comment, Handbook copy |
+
+### 6.3 Idle against continuous (#1)
+
+| | Continuous before | Continuous after | Idle before | Idle after |
+|---|---|---|---|---|
+| Best depth at 10 / 20 / 30 / 40 h of play (median) | D7 / D15 / D23 / D33 | D6 / D14.5 / D22 / D30 | D37 / D51 / D57 / D64 | **D10 / D23 / D33.5 / D41.5** |
+| Idle ÷ continuous depth | — | — | 5.3 / 3.4 / 2.5 / 1.9× | **1.7 / 1.6 / 1.5 / 1.4×** |
+| Frontier win, 8–12 h | 68.2% | 68.9% | 99.6% | **94.3%** (1.4× continuous) |
+| Frontier win, 30–40 h | 77.8% | **74.2%** | 59.7% | **71.6%** |
+| Most gold held by day 35 | 9 × 10⁶ – 1.9 × 10⁸ (at 40 h) | 1.1 – 2.3 × 10⁸ | 1.7 × 10¹³ – 1.3 × 10¹⁶ | **3.6 – 9.2 × 10⁹** |
+| Clears per hour, 30–40 h ÷ 8–12 h | 1.2× | **1.07×** | — | 0.57× |
+| Designing player (`real-remodel`) at 30–40 h | 82.9% | **74.0%** (D30 at 40 h, 1.0× the realistic player) | — | — |
+| Gaps over 75 min in the first 10 h | none | none | — | none |
+
+- **What drove the runaway:** offline pay. Three sessions a day banked up to 24 h of supervisor pay per hour of play; it bought training, supervisor levels and room levels faster than any price grew. With supervisor pay switched off between claims the idle player falls behind the continuous one (D6–D8 at 20 h), and switching the Briefing off for both moves nothing measurable (its 35 days against 2), so the taper is the lever; the slower late supervisor growth trims the compounding on top.
+- **Taper sweep** (idle, 2 seeds, 10 / 20 h): full pay 2 h then half every 2 h D30 / D48; 1 h / 1 h D18 / D44; 30 min / 30 min with the supervisor change D10 / D24; 15 min / 30 min D9 / D22. The shipped 30 min / 18 min sits between the last two.
+- **Copy is honest about it:** the away sheet says, once a stretch passes 30 minutes, "Supervisors earn full pay while you play and for 30 minutes after you leave, then less and less (half pay 48 minutes after you leave): a night away banks about 56 minutes of pay. They stop at 8 hours." The Handbook's manager page says the same.
+- **Still short:** idle ÷ continuous is 1.5–1.7× at 10–30 h (1.4× at 40 h, where the guard sits). Closing it further means paying almost nothing offline; that is Tommy's call.
+- The continuous player is about 3 dungeons shallower at 40 h (D30 against D33) because late supervisors pay less. Every pacing guard is green; the 12 h band (55–70%) and the 40 h ≤ 80% band hold.
+
+### 6.4 Fight length (#4)
+
+Each fight of 24 paired frontier raids, playback at 4× (intro not counted), the same companies with sudden death off and on:
+
+| Company (4 seeds) | p90 / longest, off | p90 / longest, on | Raid win off → on (mean) | Per seed |
+|---|---|---|---|---|
+| 12 h (D8–D10) | 39.4–41 s / 41 s | **14.8–15.4 s / 15.4 s** | 55.2 → 53.1% (−2.1) | −8.4 to +4.1 |
+| 20 h (D15–D16) | 40.7 s / 41 s | **15.1 s / 15.4 s** | 62.5 → 64.6% (+2.1) | −4.1 to +8.4 |
+| 40 h (D30–D32) | 40.4–40.7 s / 41 s | **15.1–15.4 s / 15.4 s** | 84.4 → 84.4% (0) | −4.2 to +4.1 |
+| v0.10.6 companies 12 / 20 / 40 h | 41 s | 15.4 s | 53.1 → 60.4 / 81.2 → 83.3 / 69.8 → 71.9 | |
+
+- 60–95% of late fights used to run to the 120-action cap. They still time out as often (a timeout is still the crew's loss), just 2.6× sooner.
+- **Tried:** escalating damage that doubles every 4 actions with fading heals turned every stalemate into a crew win (12 h company 53 → 100%). Compressing the clock with damage over time unscaled moved the late companies by −8 and −10; fully scaled, the v0.10.6 12 h company by +24. √6 is the middle.
+
+### 6.5 Buyouts worth taking (#9, R-073)
+
+| | Before | After |
+|---|---|---|
+| Back to D15 after selling at D15 (first sale, ~20 h) | 4.1–4.6 h, 139 raids, 100% won | **1.0–1.4 h**, 16–20 raids, 75–100% won |
+| Back to D20 after a sale at D20 (repeat sales) | 4.2–4.3 h, 189 raids | **0.6–0.85 h**, 20 raids, 100% |
+| Sell once at D15, then never: overtakes never selling | (the audit's ladder: back to D21–D37 within 3–5 h of the 4th sale) | **2.9–3.8 h** after the sale; D36–40 at 36 h against D25–28 |
+| First-frontier win after the re-clear | — | 96–97% (the shares) |
+
+The forecast line reads "about 1 h" at D15 and "about 1.5 h" at D20; measured, 0.6–1.4 h.
+
+### 6.6 Late choices (#10, #11)
+
+**Stances, best per party slot** (48 paired raids, every post on one stance, incidents on; the 3 h companies and the 12, 20 and 40 h companies of this change; Balanced when every stance ties):
+
+| | All-out | Focus healer | Hold | Protect | Balanced (ties) |
+|---|---|---|---|---|---|
+| Doc 40 values (+20/−15, −10/+25) | **12 of 16** | 2 | 0 | 0 | 2 |
+| Shipped (+15/−35, −5/+35, Protect −5) | **7** (+1 tie) | 2 (+1 tie) | 1 (+1 tie) | 0 | 5 |
+
+- All-out still leads where fights time out (most late fights). Hold now wins a 3 h tank party (Paladin/Rogue +4); Focus the healer wins the healer parties at 20 h (+6, +15). Protect wins none outright; it ties Balanced. The next lever is the same as §5.7's: fights that end before the cap.
+- **autoRemodel:** on this change's 12 companies the free plan averages +5.9 points (12 h +10.4, 20 h +1.0, 40 h +6.3 on 24-raid probes); one 20 h slot reads −8.4 there (two raids, inside the probe's noise), and by its own 16-raid paired check the plan never scores lower than the board it replaces (the regression test).
+- **A second Director seat at D20+:** not built. Nothing in these numbers needs it; it stays in R-079.
+- **Crew-proof parties** (crew ×2 and crew levels halved both move nothing): a Ranger/Mage duo at D10, a Mage/Mage duo and a Ranger/Barbarian/Bard trio at D31 (100% for any crew); on the D8 mid-frontier companies a solo Ranger (100%). On v0.10.6 companies, a solo Bard at D16 and a Knight/Rogue duo at D34. The common thread: no tank and no healer, so nothing holds the crew up. **Tried, not shipped:** small parties closing the gap to a full party's total HP and hits (½ to all of it): the solo Ranger and Bard stayed at 100% and two other slots went flat. Next knob for the lead: a frontline for these templates, or retire them past D8. Elsewhere crew ×2 moves the median slot +44 (12 h), +23 (20 h) and +6 (40 h, with two crew-proof slots).
+
+### 6.7 The early walls (#2)
+
+16 seeds (`pace-a`…`pace-p`), the realistic player, to the D2 clear:
+
+| | Before | After |
+|---|---|---|
+| D1 raid 3: attempts (16 seeds) / most on one seed / seeds needing 4+ attempts | 34 / 6 / 2 | **23 / 3 / 0** |
+| D2 raid 3: attempts / most / seeds needing 4+ | 42 / 7 / 3 | **35 / 4 / 3** |
+| D2 raid 4: attempts / most / seeds needing 4+ | 45 / 8 / 4 | **26 / 3 / 0** |
+| D1 median / D2 median (min) | 38.1 / 111.7 | 39.0 / **94.0** |
+
+- −15% HP alone at D2 moved nothing (42 → 41 attempts). 70% / 85% at raid 3 alone took raid 3 to 32 attempts but left raid 4 at 44, and on `pace-a` it moved the 20th hire past the 3.05 h pacing guard (3.16 h): the stock player won raid 3 early and then lost at raid 4. The shipped split keeps every pacing guard green (20th hire 1.60 h on `pace-a`).
+
+### 6.8 Ethics (#12) and QA V1-05
+
+- Briefing: finished, unclaimed objectives are filed at midnight; a missed day keeps the streak. Vouchers past the cap pay a hire's worth of gold.
+- **Leave loop** (the QA probe `MC`, same companies): item worth a minute from Leaving after the first fight, D2 **4.71 → 0** and D9 **2.45 → 0**; playing out pays 1.28 and 0.53. Crates from the Leave loop 4 → 0.
+
+### 6.9 Saves, determinism and copy
+
+- **Saves:** new optional fields `CompanyState.lastActive` (kept when finite and ≥ 0), `DailyState.carried` (kept when well formed), `RaidOutcome.voucherGold` and `RaidOutcome.autopilotPause`. Absent stays absent; golden saves round-trip unchanged.
+- **Determinism:** no rng stream moved. Sudden death is off below D5 and before action 24. The remodel check plays scratch raids on counters past 1,000,000.
+- **UI edits** (another team owns the UI): copy lines in AwayGoals, DailyBriefing, DungeonsScreen (the voucher row), Buyout (the forecast line), Handbook; the raid count in HomeScreen and defend.ts; the supervisor multiplier label in HomeScreen; and one line in V04App (`markPresent` after every action, which the taper needs).
+
+### 6.10 Re-ruled with evidence
+
+- v06-forge: supervisor levels +25% → +15% past D4 (D1–D4 unchanged); gem and level tests model a present player.
+- audit-regressions A-04, v061-quality gear, v08-first-session interim: model a present player (`lastActive`), since an absent one now gets the taper.
+- v07-daily: a missed day keeps the streak (Priya's rule 2).
+- v10-battle-controls: the stance numbers (§6.6).
+- v1-polish: the away sheet's cap line now states the taper.
+- audit-invariants: a locked item named as stolen on the statement may leave (R-054, Decision 13a; the fuzz path now reaches it).
+
+## 7. Tests and guards
+
+- **tests/v10-balance.test.ts:** one block per rule above, plus no non-finite value to D200 and the `LONG_GUARDS=1` 40 h guards (continuous and, from §6, the idle schedule).
 - **Re-ruled with evidence** (the old rule changed by decision, never loosened silently):
   - v08-threat-advice "stat cards count double" → ×3 (R-064);
   - v05-raid theft: the locked mythic is now taken (Decision 13a);

@@ -2797,6 +2797,44 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.7 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 8ad5e9d (bundle index-B7aa1Uci.js) after 120 s. Live phone smoke: 54 passed .
 
+<!-- change: 20261223-claude-v0108-live-001 -->
+### 20261223-claude-v0108-live-001 — v0.10.8 verified live
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.8 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 486674a (bundle index-BGpZYtX3.js) after 130 s. Live phone smoke: 54 passed .
+
+<!-- change: 20261225-claude-v1-econ-001 -->
+### 20261225-claude-v1-econ-001 — v1.0 readiness economy pass: the idle taper, sudden death, one-raid re-clears, softer first walls, no expiring rewards (doc 44 §6)
+- Date: 2026-12-24 UTC (v1.0 readiness batch, dated 2026-12-25). Actor: Claude (systems designer-engineer sub-agent). Worktree branch reset to local `v1-int` at 7e1c27b, rebased onto `v1-int` 9225d33 (0.10.8 and its live records) before committing. One commit; not pushed; version unchanged.
+- **Rules (doc 44 §6.2):**
+  - #1: supervisors pay full rate while the player is active (`lastActive`) and 30 min after, then halve every 18 min (a night ≈ 56 min of pay, was 8–12 h); past D4 ×1.3 a dungeon and +15% a level (D1–D4 unchanged). Idle policy and a `LONG_GUARDS` idle guard in the balance runner.
+  - #2: a company that never sold meets D1 and D2 raid 3 at 80% HP / 90% attack and D2 raid 4 at 85/90%; statements carry `autopilotPause` from the 2nd loss in a row.
+  - #4: sudden death from D5, action 24: the fight clock ×6 (hits and heals ×6, DoT ×√6); fights end by action 40.
+  - #9 (R-073): one-raid re-clears up to the best depth after a buyout; the "next run reaches D[best] in about [x] h" line.
+  - #10: stances All-out +15/−35, Hold −5/+35, Protect ATK −5 (docs/40 updated); autoRemodel keeps the old board when its plan scores lower on paired scratch raids.
+  - #12: Briefing objectives finished but unclaimed are filed at midnight; the streak never resets; vouchers past the cap pay the dearest hire in gold.
+  - QA V1-05 (lead decision): the milestone crate counts only raids played to the end; a Leave pays no door toll.
+- **Metrics, before → after** (4 seeds, realistic player, 40 h):
+  - idle 3 × 20 min a day: depth at 10 / 20 / 40 h D37 / D51 / D64 → D10 / D23 / D41.5 (1.4× continuous at 40 h, 1.5–1.7× at 10–30 h); frontier win 8–12 h 99.6 → 94.3%, 30–40 h 59.7 → 71.6%; gold by day 35 1.7e13–1.3e16 → 3.6e9–9.2e9;
+  - continuous: D33 → D30 at 40 h; 30–40 h 77.8 → 74.2%; 8–12 h 68.2 → 68.9%; clears/h ratio 1.2 → 1.07×; designing player 82.9 → 74.0%; no gap over 75 min;
+  - fights at 4×: p90 39–41 s, longest 41 s → p90 ≤ 15.4 s, longest 15.4 s; raid win off → on −2.1 / +2.1 / 0 points at the 12 / 20 / 40 h companies (v0.10.6 companies +7.3 / +2.1 / +2.1);
+  - buyout at D15: back at D15 in 4.1–4.6 h → 1.0–1.4 h (139 → 16–20 raids); selling once at D15 overtakes never selling 2.9–3.8 h after the sale (D36–40 vs D25–28 at 36 h); D20 repeat sales 4.2 → 0.6–0.85 h;
+  - stances, best of 16 slots: All-out 12 → 7, Hold 0 → 1 (+1 tie), Focus healer 2, Protect 0;
+  - early walls (16 seeds): D1 raid 3 attempts 34 → 23 (seeds needing 4+ 2 → 0); D2 raid 3 42 → 35, raid 4 45 → 26 (4 → 0); D2 median 111.7 → 94 min;
+  - Leave loop gear (QA MC probe): D2 4.71 → 0, D9 2.45 → 0 item worth/min (playing out 1.28 / 0.53).
+- **Evidence:**
+  - `npx tsc --noEmit` clean; `npx vitest run --maxWorkers=2`: 105 files passed, 11 skipped; 1,655 tests passed, 74 skipped. `LONG_GUARDS=1 npx vitest run --maxWorkers=1 tests/v10-balance.test.ts`: 52/52 (continuous ≤ 80% and ≤ 1.2×; idle ≤ 80%, ≤ 1.5× depth, gold < 1e12 by day 35; autoRemodel never scores lower). `npm run build` OK. Phone smoke 54/54 (local config importing playwright.config.mjs, chromium at /opt/pw-browsers/chromium, port 4497; not committed).
+  - Re-ruled with evidence (doc 44 §6.10): v06-forge, audit-regressions A-04, v061-quality, v08-first-session, v07-exploit-rulings A-08, v07-daily, v10-battle-controls, v1-polish, audit-invariants, v08-exploit-fixes X-02/X-02b. Every pacing guard green with no threshold moved (D2 raid 3 at 70/85% alone pushed `pace-a`'s 20th hire to 3.16 h; the shipped split gives 1.60 h).
+  - Saves: `lastActive`, `daily.carried`, `RaidOutcome.voucherGold` and `autopilotPause` are optional; golden saves round-trip. No rng stream moved. [Work log](worklogs/claude/20261225-claude-v1-econ-001.md).
+- **Short / open:** idle ÷ continuous 1.5–1.7× at 10–30 h; All-out still best in 7 of 16 slots, Protect in none; crew-proof parties with no tank and no healer (Ranger/Mage, Mage/Mage, Ranger/Barbarian/Bard, solo Ranger) win 100% for any crew (a small-party parity buff was tried and not shipped); second Director seat not built.
+- Next: lead review of doc 44 §6; Tommy's call on the taper strength and the stance numbers; merge onto v1-int. UX: read `lastOutcome.autopilotPause`, `voucherGold`, `daily.carried` and `nextRunLine`; keep the V04App `markPresent` line.
+
+<!-- change: 20261225-claude-v0109-001 -->
+### 20261225-claude-v0109-001 — version 0.10.9 (economy and pacing readiness pass)
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: v0.10.9 release, branch v1-int.
+- v0.10.9 = v0.10.8 + the economy pass (e0aa039, doc 44 §6): offline taper and slower supervisor growth past D4 (idle-schedule 40 h guard), sudden death from D5, one-raid re-clears after a buyout with the "next run reaches D[best]" line, softer D1/D2 early raids, stance retune, auto-remodel never makes a board worse, nothing in the Briefing expires, vouchers past the cap pay gold, Leave pays no toll and no crate credit (V1-05).
+- Lead calls (docs/43): the offline taper and the stance numbers. Copy corrected so the game never promises 8 hours: the Handbook (both copies) states the taper and computes "about 56 minutes" from OFFLINE; the stop cue no longer says supervisors keep earning.
+- Evidence: 1,655 tests passed (74 skipped); all art validators PASS. [Work log](worklogs/claude/20261225-claude-v0109-001.md).
+
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
@@ -2916,3 +2954,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source 621fd0a16b3df8bfe7b32aae427660241bc00dc9 (tree 305372d8d8f10448859008bd2efa4513b84be5c1) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1642 tests (72 skipped), phone smoke 54/54. Previous deployment 8ad5e9d.
 - Milestone: v0.10.8: readiness QA fixes — an installed game can no longer get stuck on a mismatched build right after a release, deep-dungeon gear keeps its level on reload, and save codes survive email line-wrapping
 - Evidence: [work log](worklogs/claude/20261223-claude-v0108-publish-001.md); live verification follows.
+
+<!-- change: 20261223-claude-v0109-publish-001 -->
+### 20261223-claude-v0109-publish-001 — Publish v0.10.9 to GitHub Pages
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.9 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source 61fc435493ec70eb97d906b4d10ea0e7ac961831 (tree a2d53731c08af1fcc8b3a822c953826f869b8d4a) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1655 tests (74 skipped), phone smoke 54/54. Previous deployment 486674a.
+- Milestone: v0.10.9: economy and pacing — supervisors pay full rate while you play and a while after, then taper; late fights end faster (sudden death from Dungeon 5); after selling the company you re-clear old dungeons in one raid; gentler early walls; retuned stances; nothing in the Briefing expires
+- Evidence: [work log](worklogs/claude/20261223-claude-v0109-publish-001.md); live verification follows.

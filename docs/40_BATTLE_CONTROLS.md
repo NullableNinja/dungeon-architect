@@ -30,9 +30,9 @@ Battles are still simulated in full by `simulateBattle` (src/v04/engine/battle.t
 | Stance | ATK (attack and magic) | DEF | Other | Offered at |
 |---|---|---|---|---|
 | Balanced | — | — | — | every post |
-| Hold the line | −10% (was −15%) | +25% (was +20%) | — | every post. v0.10.3 ([doc 44 §5](44_BALANCE_PASS.md)): with fights deciding raids past D4, Hold was never the best answer to any party; it now is against tank parties |
-| All-out | +20% | −15% | — | every post |
-| Protect the boss | −10% | — | the healthiest other crew member takes 50% of every hero hit aimed at the boss | boss posts |
+| Hold the line | −5% (v0.10.3 −10%, first −15%) | +35% (v0.10.3 +25%, first +20%) | — | every post. v1.0 readiness ([doc 44 §6.6](44_BALANCE_PASS.md)): All-out was the best stance in 12 of 16 party slots |
+| All-out | +15% (was +20%) | −35% (was −15%) | — | every post (v1.0 readiness, doc 44 §6.6) |
+| Protect the boss | −5% (was −10%) | — | the healthiest other crew member takes 50% of every hero hit aimed at the boss | boss posts |
 | Focus the healer | −20% | — | crew attacks go to a hero healer (`heal_ally`, `cleanse`, `raise`) first, else the most wounded hero, through a taunt | every post |
 
 **DEF works on damage taken.** A hit on the crew does ÷ (1 + DEF%) damage, as if DEF were their whole defence. The defence stat itself sits inside the 100 / (100 + DEF) curve. At the frontier, a +20% DEF stat was worth only 3–6% less damage, and the first tuning pass made All-out strictly better at every tier. Rounding: at least 1 damage.

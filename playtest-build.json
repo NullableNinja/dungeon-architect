@@ -1,12 +1,12 @@
 {
-  "version": "0.10.8",
-  "milestone": "v0.10.8: readiness QA fixes — an installed game can no longer get stuck on a mismatched build right after a release, deep-dungeon gear keeps its level on reload, and save codes survive email line-wrapping",
+  "version": "0.10.9",
+  "milestone": "v0.10.9: economy and pacing — supervisors pay full rate while you play and a while after, then taper; late fights end faster (sudden death from Dungeon 5); after selling the company you re-clear old dungeons in one raid; gentler early walls; retuned stances; nothing in the Briefing expires",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "621fd0a16b3df8bfe7b32aae427660241bc00dc9",
-  "sourceTree": "305372d8d8f10448859008bd2efa4513b84be5c1",
-  "automatedTests": { "passed": 1642, "total": 1642, "skipped": 72, "phoneSmoke": "54/54" },
+  "sourceCommit": "61fc435493ec70eb97d906b4d10ea0e7ac961831",
+  "sourceTree": "a2d53731c08af1fcc8b3a822c953826f869b8d4a",
+  "automatedTests": { "passed": 1655, "total": 1655, "skipped": 74, "phoneSmoke": "54/54" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "8ad5e9d"
+  "previousDeployment": "486674a"
 }
