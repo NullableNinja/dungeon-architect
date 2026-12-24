@@ -7,6 +7,7 @@ import { CONTENT, rankTitle } from '../engine/content';
 import { MAX_RANK, UNLOCKS } from '../engine/data';
 import { abbreviate } from '../engine/format';
 import { decodeSave, loadSave, V04_SAVE_KEY } from '../engine/save';
+import { scopedStorageName } from '../storageScope';
 // v0.9.2 Team A: one writer per tab (R-001), backups and failed writes (R-004)
 import { createCompanyWriter, freeSaveSpace, holdCompanyLock, pruneBackups, requestPersistence, writeBackup, type BackupEntry, type CompanyWriter, type LockLike } from './saveSlot';
 import { BackupRestore, SaveFailedBanner, TabLockSheet } from './SaveAlerts';
@@ -112,7 +113,7 @@ export function LevelUpToast({ onDone, children }: { onDone: () => void; childre
   return <div className="v5-levelup" onAnimationEnd={() => done.current()}>{children}</div>;
 }
 /* end v0.8 WP-11 */
-export const SETTINGS_KEY = 'dungeon-architect:v04:settings';
+export const SETTINGS_KEY = scopedStorageName('v04:settings');
 const AUTOPILOTS: readonly string[] = ['off', 'roll', 'assist', 'path', 'continue'] satisfies Autopilot[];
 /**
  * Saved settings (sound, vibration, speed and the autopilot mode). v0.8 WP-09: the autopilot mode survives a reload,

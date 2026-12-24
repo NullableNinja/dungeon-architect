@@ -2,6 +2,7 @@ import type { CompanyState } from '../engine/company';
 import { rankTitle } from '../engine/content';
 import { abbreviate } from '../engine/format';
 import { decodeSave, encodeSave, V04_SAVE_KEY } from '../engine/save';
+import { scopedStorageName } from '../storageScope';
 
 /**
  * v0.9.2 Team A, "saves and safety": the one place the app touches the company save in localStorage.
@@ -82,7 +83,7 @@ export function createCompanyWriter(storage: Slot, key = V04_SAVE_KEY): CompanyW
 }
 
 // ---------- the single-writer lock (Web Locks) ----------
-export const COMPANY_LOCK = 'dungeon-architect:company';
+export const COMPANY_LOCK = scopedStorageName('company');
 /** The part of `navigator.locks` this uses. */
 export interface LockLike {
   request(name: string, options: { ifAvailable?: boolean; steal?: boolean; signal?: AbortSignal }, callback: (lock: object | null) => Promise<unknown> | unknown): Promise<unknown>;

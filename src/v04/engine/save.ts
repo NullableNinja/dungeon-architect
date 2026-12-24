@@ -25,8 +25,9 @@ import { sanitizeCompany, sanitizeWorld } from './saveGuard';
 import { repairFranchise } from './franchise'; // v0.8 franchise
 import { repairNemesis, repairRaidNemesis } from './nemesis'; // v1.0 docs/50
 import { isDirectiveId, repairBoardMeeting } from './boardMeeting'; // v1.0 R-061
+import { scopedStorageName } from '../storageScope';
 
-export const V04_SAVE_KEY = 'dungeon-architect:v04:company';
+export const V04_SAVE_KEY = scopedStorageName('v04:company');
 const FORMAT = 'dungeon-architect-v04';
 
 /**

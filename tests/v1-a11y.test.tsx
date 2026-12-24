@@ -197,22 +197,29 @@ describe('V04App in jsdom', () => {
   it('axe (names, roles, ARIA) finds nothing on Dungeons, Crew, Gear, Hire, HQ and Company of the 3-hour save', async () => {
     await mount(fixture('3h'));
     const found: string[] = [];
-    for (const go of [null, 'crew', 'hq']) {
-      if (go) { await click(bar(go)); await calm(); }
-      found.push(...(await axeRun(document.body)).map(v => `${go ?? 'dungeons'} ${v}`));
-    }
+    const rendered = (selector: string) => vi.waitFor(async () => {
+      await settle();
+      const el = host.querySelector(selector);
+      expect(el, `Expected ${selector} to render`).not.toBeNull();
+      return el!;
+    });
+    const scan = async (room: string, selector: string) => {
+      await rendered(selector);
+      await calm();
+      found.push(...(await axeRun(document.body)).map(v => `${room} ${v}`));
+    };
+    await scan('dungeons', '[data-room="dungeons"]');
     await click(bar('crew'));
-    await click(document.querySelector('[data-crew-link="hire"]'));
-    await calm();
-    found.push(...(await axeRun(document.body)).map(v => `hire ${v}`));
+    await scan('crew', '.v4-crew');
+    await click(await rendered('button[data-crew-link="hire"]'));
+    await scan('hire', '.v4-tavern');
     await click(bar('crew'));
-    await click(document.querySelector('[data-crew-link="gear"]'));
-    await calm();
-    found.push(...(await axeRun(document.body)).map(v => `gear ${v}`));
+    await click(await rendered('button[data-crew-link="gear"]'));
+    await scan('gear', '.g6-screen');
     await click(bar('hq'));
+    await scan('hq', '.v10-hq');
     await click(document.querySelector('[data-hq="company"]'));
-    await calm();
-    found.push(...(await axeRun(document.body)).map(v => `company ${v}`));
+    await scan('company', '.v4-company');
     expect(found).toEqual([]);
   }, 60_000);
 

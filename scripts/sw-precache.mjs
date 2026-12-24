@@ -30,6 +30,9 @@ export function precacheManifest(files, readBytes) {
 }
 
 const PLACEHOLDER = 'self.__DA_PRECACHE__ /* replaced at build time */';
+const DRAFT_CHANNEL = 'chatgpt-draft';
+const DRAFT_NAME = 'Dungeon Architect Draft';
+const DRAFT_SHORT_NAME = 'DA Draft';
 /** The service worker source for a manifest. */
 export function renderServiceWorker(template, manifest) {
   if (!template.includes(PLACEHOLDER)) throw new Error('sw.template.js lost its manifest placeholder');
@@ -47,14 +50,28 @@ function walk(dir, root = dir) {
 export function serviceWorkerPlugin() {
   let outDir = 'dist';
   let skip = false;
+  let draft = false;
   return {
     name: 'da-service-worker',
     apply: 'build',
-    configResolved(config) { outDir = config.build.outDir; skip = !!config.build.ssr || config.mode === 'test'; },
+    configResolved(config) {
+      outDir = config.build.outDir;
+      skip = !!config.build.ssr || config.mode === 'test';
+      draft = config.mode === DRAFT_CHANNEL;
+    },
+    transformIndexHtml(html) {
+      return !skip && draft ? html.replace(/(name="apple-mobile-web-app-title" content=")[^"]+/, `$1${DRAFT_SHORT_NAME}`) : html;
+    },
     closeBundle() {
       if (skip) return;
+      if (draft) {
+        const path = join(outDir, 'manifest.webmanifest');
+        const webManifest = JSON.parse(readFileSync(path, 'utf8'));
+        writeFileSync(path, JSON.stringify({ ...webManifest, name: DRAFT_NAME, short_name: DRAFT_SHORT_NAME }, null, 2) + '\n');
+      }
       const files = walk(outDir);
       const manifest = precacheManifest(files, f => readFileSync(join(outDir, f)));
+      if (draft) manifest.channel = DRAFT_CHANNEL;
       const template = readFileSync(fileURLToPath(new URL('./sw.template.js', import.meta.url)), 'utf8');
       writeFileSync(join(outDir, 'sw.js'), renderServiceWorker(template, manifest));
       console.log(`[sw] ${manifest.shell.length} shell files precached, ${manifest.art.length} art files cached on use (version ${manifest.version})`);

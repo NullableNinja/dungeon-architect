@@ -11,8 +11,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import { codeFileName, exportCode, readCode, SAVE_VERSION } from '../src/v04/engine/saveTransfer';
-import { precacheManifest, renderServiceWorker } from '../scripts/sw-precache.mjs';
-import { applyUpdate, markUpdateWaiting, persistenceStatus, registerServiceWorker, resetUpdateState, updateReady } from '../src/v04/ui/platform/pwa';
+import { precacheManifest, renderServiceWorker, type PrecacheManifest } from '../scripts/sw-precache.mjs';
+import { applyUpdate, markUpdateWaiting, offlineStatus, persistenceStatus, registerServiceWorker, resetUpdateState, updateReady, WARM_DELAY_MS } from '../src/v04/ui/platform/pwa';
 import { SaveCode, UpdateToast, summaryLines } from '../src/v04/ui/platform/Platform';
 
 const company = (seed = 'w8-platform'): CompanyState => ({ ...newCompany(seed), gold: 1234, rank: 3 });
@@ -116,26 +116,42 @@ describe('service worker manifest (scripts/sw-precache.mjs)', () => {
 
 describe('the worker warms all the art even when the CDN is still cold (release smoke, v0.10.2–v0.10.4)', () => {
   /** Runs the real generated worker in a sandbox with in-memory caches and a scripted network. */
-  function sandbox(art: string[], network: (url: string, attempt: number) => 'ok' | '404' | 'throw') {
-    const m = { version: 'abcdef012345', shell: ['index.html'], art };
+  function sandbox(art: string[], network: (url: string, attempt: number) => 'ok' | '404' | 'throw',
+    options: { channel?: PrecacheManifest['channel']; scope?: string; stores?: Map<string, Map<string, unknown>> } = {}) {
+    const m = { version: 'abcdef012345', shell: ['index.html'], art, channel: options.channel };
     const sw = renderServiceWorker(readFileSync('scripts/sw.template.js', 'utf8'), m);
-    const stores = new Map<string, Map<string, unknown>>();
+    const stores = options.stores ?? new Map<string, Map<string, unknown>>();
     const store = (name: string) => { if (!stores.has(name)) stores.set(name, new Map()); const c = stores.get(name)!;
-      return { keys: async () => [...c.keys()].map(url => ({ url })), put: async (url: string, res: unknown) => { c.set(typeof url === 'string' ? url : (url as { url: string }).url, res); }, addAll: async () => {}, delete: async () => true }; };
+      return { keys: async () => [...c.keys()].map(url => ({ url })),
+        put: async (url: string, res: unknown) => { c.set(url, res); }, addAll: async () => {},
+        delete: async ({ url }: { url: string }) => c.delete(url), match: async (url: string) => c.get(url) }; };
     const tries = new Map<string, number>();
     const listeners: Record<string, (e: unknown) => void> = {};
-    const self = { registration: { scope: 'https://x.test/da/' }, navigator: { onLine: true }, addEventListener: (t: string, f: (e: unknown) => void) => { listeners[t] = f; }, clients: { claim: async () => {} } };
+    const self = { registration: { scope: options.scope ?? 'https://x.test/da/' }, navigator: { onLine: true }, addEventListener: (t: string, f: (e: unknown) => void) => { listeners[t] = f; }, clients: { claim: async () => {} } };
     const ctx = {
       self, URL, Request: class { url: string; constructor(u: string) { this.url = u; } }, Response: { error: () => ({ ok: false }) },
-      caches: { open: async (n: string) => store(n), keys: async () => [...stores.keys()], match: async () => undefined, delete: async () => true },
+      caches: { open: async (n: string) => store(n), keys: async () => [...stores.keys()],
+        match: async (url: string, { cacheName }: { cacheName?: string } = {}) => cacheName
+          ? stores.get(cacheName)?.get(url) : [...stores.values()].find(s => s.has(url))?.get(url),
+        delete: async (name: string) => stores.delete(name) },
       fetch: async (req: string | { url: string }) => { const url = typeof req === 'string' ? req : req.url; const n = (tries.get(url) ?? 0) + 1; tries.set(url, n); const r = network(url, n);
         if (r === 'throw') throw new TypeError('network'); return { ok: r === 'ok', status: r === 'ok' ? 200 : 404 }; },
       setTimeout: (f: () => void) => { queueMicrotask(f); return 0; }, // retry delays elapse at once in the test
     };
     // The worker's globals (self, caches, fetch, …) are the wrapper's parameters, so it sees only this sandbox.
     new Function(...Object.keys(ctx), sw)(...Object.values(ctx));
-    const warm = () => new Promise<void>(resolve => { let p: Promise<unknown> | undefined; listeners.message!({ data: { type: 'WARM_ART' }, waitUntil: (x: Promise<unknown>) => { p = x; } }); void p!.then(() => resolve()); });
-    return { warm, cached: () => stores.get('da-art-v1')?.size ?? 0, self, tries };
+    const extend = (event: string, data?: { type: string }) => {
+      let work: Promise<unknown> | undefined;
+      listeners[event]!({ data, waitUntil: (promise: Promise<unknown>) => { work = promise; } });
+      return work!;
+    };
+    const request = (url: string, mode: RequestMode = 'cors') => {
+      let response: Promise<unknown> | undefined;
+      listeners.fetch!({ request: { method: 'GET', url, mode }, respondWith: (promise: Promise<unknown>) => { response = promise; } });
+      return response;
+    };
+    return { warm: () => extend('message', { type: 'WARM_ART' }), activate: () => extend('activate'), request,
+      cached: () => stores.get('da-art-v1')?.size ?? 0, self, tries };
   }
   const art = Array.from({ length: 40 }, (_, i) => `assets/art-${i}.webp`);
   it('retries files the CDN failed or 404ed on the first passes, and every lane keeps going after an error', async () => {
@@ -152,6 +168,42 @@ describe('the worker warms all the art even when the CDN is still cold (release 
     offline = false; box.self.navigator.onLine = true;
     await box.warm();
     expect(box.cached()).toBe(art.length);
+  });
+
+  it('isolates child-scope cleanup and offline fallback while the parent passes through child navigations', async () => {
+    const parentUrl = 'https://x.test/da/';
+    const draftUrl = parentUrl + 'chatgpt-draft/';
+    const artPath = 'assets/board.webp';
+    const onlyInParent = draftUrl + 'unknown.webp';
+    const active = 'abcdef012345';
+    const rootArt = new Map([[parentUrl + artPath, 'live art'], [onlyInParent, 'root fallback']]);
+    const draftArt = new Map([[draftUrl + artPath, 'draft art'], [draftUrl + 'removed.webp', 'obsolete draft art']]);
+    const stores = new Map<string, Map<string, unknown>>([
+      ['da-shell-old', new Map()], [`da-shell-${active}`, new Map([[parentUrl + 'index.html', 'live page']])],
+      ['da-art-v1', rootArt],
+      ['da-chatgpt-draft-shell-old', new Map()],
+      [`da-chatgpt-draft-shell-${active}`, new Map([[draftUrl + 'index.html', 'draft page']])],
+      ['da-chatgpt-draft-art-v1', draftArt],
+    ]);
+    const offline = () => 'throw' as const;
+    const root = sandbox([artPath], offline, { scope: parentUrl, stores });
+    const draft = sandbox([artPath], offline, { scope: draftUrl, stores, channel: 'chatgpt-draft' });
+    expect(root.request(draftUrl, 'navigate')).toBeUndefined();
+    expect(root.request(draftUrl + 'index.html?x=1', 'navigate')).toBeUndefined();
+    expect(draft.request(parentUrl, 'navigate')).toBeUndefined();
+    await draft.activate();
+    expect(stores.has('da-chatgpt-draft-shell-old')).toBe(false);
+    expect(stores.has('da-shell-old')).toBe(true);
+    expect(rootArt.get(onlyInParent)).toBe('root fallback');
+    expect(draftArt.has(draftUrl + 'removed.webp')).toBe(false);
+    await expect(draft.request(onlyInParent)).resolves.toEqual({ ok: false });
+    await root.activate();
+    expect(stores.has('da-shell-old')).toBe(false);
+    expect(stores.has(`da-chatgpt-draft-shell-${active}`)).toBe(true);
+    await expect(root.request(parentUrl, 'navigate')).resolves.toBe('live page');
+    await expect(draft.request(draftUrl, 'navigate')).resolves.toBe('draft page');
+    await expect(root.request(parentUrl + artPath)).resolves.toBe('live art');
+    await expect(draft.request(draftUrl + artPath)).resolves.toBe('draft art');
   });
 });
 
@@ -179,13 +231,13 @@ describe('manifest and CSP', () => {
 describe('update flow', () => {
   afterEach(() => resetUpdateState());
   type Listener = () => void;
-  function fakeWorld(controlled: boolean) {
+  function fakeWorld(controlled: boolean, href = 'https://x.test/da/', scriptURL = new URL('./sw.js', href).href) {
     const on: Record<string, Listener[]> = {};
     const add = (t: string, fn: Listener) => { (on[t] ??= []).push(fn); };
     const installing = { state: 'installing', postMessage: vi.fn(), addEventListener: (t: string, fn: Listener) => add(`w:${t}`, fn) };
     const reg = { waiting: null as unknown, installing: null as unknown, active: { postMessage: vi.fn() }, addEventListener: (t: string, fn: Listener) => add(`r:${t}`, fn), update: vi.fn(async () => undefined) };
-    const container = { controller: controlled ? {} : null, ready: Promise.resolve(reg), register: vi.fn(async () => reg), addEventListener: (t: string, fn: Listener) => add(`c:${t}`, fn) };
-    const win = { addEventListener: (t: string, fn: Listener) => add(`win:${t}`, fn), setTimeout: vi.fn(), location: { reload: vi.fn() } };
+    const container = { controller: controlled ? { scriptURL, postMessage: vi.fn() } : null, ready: Promise.resolve(reg), register: vi.fn(async () => reg), addEventListener: (t: string, fn: Listener) => add(`c:${t}`, fn) };
+    const win = { addEventListener: (t: string, fn: Listener) => add(`win:${t}`, fn), setTimeout: vi.fn(), location: { href, reload: vi.fn() } };
     const doc = { readyState: 'complete' as DocumentReadyState, visibilityState: 'visible' as DocumentVisibilityState, addEventListener: (t: string, fn: Listener) => add(`d:${t}`, fn) };
     const fire = (t: string) => { for (const fn of on[t] ?? []) fn(); };
     return { reg, container, win, doc, installing, fire };
@@ -201,6 +253,26 @@ describe('update flow', () => {
       w.installing.state = 'installed'; w.fire('w:statechange');
       expect(updateReady()).toBe(controlled);
     }
+  });
+
+  it('ignores the live controller on the first draft visit, then tracks and warms its own worker', async () => {
+    const href = 'https://x.test/da/chatgpt-draft/';
+    const w = fakeWorld(true, href, 'https://x.test/da/sw.js');
+    const parent = w.container.controller!;
+    await registerServiceWorker({ delayMs: 0, container: w.container as never, win: w.win as never, doc: w.doc as never });
+    w.reg.installing = w.installing; w.fire('r:updatefound');
+    w.installing.state = 'installed'; w.fire('w:statechange');
+    expect(updateReady()).toBe(false);
+    expect(w.win.setTimeout).not.toHaveBeenCalled();
+    expect(await offlineStatus(w.container as never, href)).toEqual({ ready: false, artCached: null, artTotal: null });
+    expect(parent.postMessage).not.toHaveBeenCalled();
+    w.container.controller = { ...w.reg.active, scriptURL: new URL('./sw.js', href).href };
+    w.fire('c:controllerchange');
+    expect(w.win.setTimeout).toHaveBeenCalledWith(expect.any(Function), WARM_DELAY_MS);
+    w.fire('win:online');
+    expect(w.reg.active.postMessage).toHaveBeenCalledWith({ type: 'WARM_ART' });
+    w.fire('r:updatefound');
+    expect(updateReady()).toBe(true);
   });
 
   it('never reloads by itself: only applyUpdate (the Reload tap) hands over, after saving', async () => {
