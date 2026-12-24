@@ -71,12 +71,14 @@ export function landingQuote(c: CompanyState, r: RaidState, tile: number): strin
     }
     case 'minion_room': {
       const staff = (d.rooms[String(tile)] ?? []).filter(uid => (r.monsterHp[uid] ?? 1) > 0).length + tempsAt(d, { kind: 'room', tile }, c);
-      return staff ? `${staff} of your crew fight` : 'empty room';
+      return staff ? `${staff} of your crew fight · outcome uncertain` : 'empty room';
     }
     case 'campfire': {
       if (r.burnt?.includes(tile)) return ''; // v0.8 WP-01 Burn-out: cold ashes do nothing
-      const down = r.heroes.some(h => h.hp <= 0);
-      return `heroes +${RAID.campfireHealPct}% HP${down && RAID.campfireRevivePct > 0 ? `, revives 1 at ${RAID.campfireRevivePct}%` : ''}`;
+      const heal = alive(r).reduce((total, hero) => total + Math.min(hero.maxHp - hero.hp, Math.round(hero.maxHp * RAID.campfireHealPct / 100)), 0);
+      const revives = RAID.campfireRevivePct > 0 && r.heroes.some(hero => hero.hp <= 0);
+      if (heal === 0) return revives ? `revives 1 hero at ${RAID.campfireRevivePct}% HP` : 'no healing at full HP';
+      return `heroes recover ${heal} HP total${revives ? `, revives 1 at ${RAID.campfireRevivePct}%` : ''}`;
     }
     case 'vault': {
       const grab = Math.round(r.pot * RAID.vaultGrabPct / 100 * (1 - dungeonCareerPct(c, d, 'vault_guard') / 100));

@@ -13,6 +13,7 @@ describe('playtest audit fixes', () => {
   it('Auto-continue opens the Incident Report doors by itself; lower autopilot levels wait for the player', () => {
     expect(introAutoCloseMs('off', 1)).toBeNull();
     expect(introAutoCloseMs('roll', 4)).toBeNull();
+    expect(introAutoCloseMs('assist', 4)).toBeNull();
     expect(introAutoCloseMs('path', 4)).toBeNull();
     expect(introAutoCloseMs('continue', 1)).toBeGreaterThan(0);
     expect(introAutoCloseMs('continue', 4)!).toBeLessThanOrEqual(introAutoCloseMs('continue', 1)!);

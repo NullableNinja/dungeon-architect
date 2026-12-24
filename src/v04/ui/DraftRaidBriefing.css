@@ -1,0 +1,63 @@
+.v5-overlay.draft-raid-briefing {
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-content: stretch;
+  justify-items: stretch;
+  gap: 8px;
+  padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+  overflow: hidden;
+  text-align: left;
+}
+
+.draft-briefing-scroll {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.draft-raid-briefing .v6-sheet-meta {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.draft-raid-briefing .v6-sheet-body > .v8-threat-list {
+  margin-top: 0;
+}
+
+.draft-briefing-file summary {
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 800;
+  line-height: 44px;
+}
+
+.draft-briefing-actions {
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--v9-page-hi, #f8f1e3);
+  color: var(--v9-ink, #3a2f2c);
+}
+
+.draft-briefing-actions > div {
+  display: flex;
+  gap: 8px;
+}
+
+.draft-briefing-actions button {
+  flex: 1;
+  min-height: 48px;
+  margin: 0;
+}
+
+.draft-staff-swap {
+  display: grid;
+  gap: 6px;
+  min-inline-size: 0;
+  margin: 6px 0;
+  padding: 8px;
+  border: 1px solid var(--v9-ink-2, #695750);
+  border-radius: 8px;
+}
+
+.draft-staff-swap button {
+  min-height: 44px;
+}

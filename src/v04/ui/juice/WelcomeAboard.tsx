@@ -30,16 +30,22 @@ export function welcomeFor(before: CompanyState, after: CompanyState, voucher: b
   return { uid: m.uid, employeeNo: idx + 1, newSpecies: !before.monsters.some(x => x.type === m.type), voucher };
 }
 
-export function WelcomeAboard({ company, welcome: w, onDone }: { company: CompanyState; welcome: Welcome; onDone: () => void }) {
+export function WelcomeAboard({ company, welcome: w, onDone, onViewCrew }: { company: CompanyState; welcome: Welcome; onDone: () => void; onViewCrew?: () => void }) {
   const done = useRef(onDone); done.current = onDone;
-  const close = () => done.current();
+  const filed = useRef(false);
+  const close = () => {
+    if (filed.current) return false;
+    filed.current = true;
+    done.current();
+    return true;
+  };
   const reduced = useRef(prefersReducedMotion()).current;
   useDrawerHold(true);
   useBack(true, close);
   const box = useRef<HTMLDivElement>(null), file = useRef<HTMLButtonElement>(null); // v1.0 W5 R-033: take, trap, return focus
   useDialogFocus(true, box, file);
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') done.current(); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
   }, []);
@@ -64,7 +70,14 @@ export function WelcomeAboard({ company, welcome: w, onDone }: { company: Compan
       <span className="jc-hired-stamp" role="img" aria-label="Hired">Hired</span>
     </figure>
     {/* v1.0 W5: a real button, so keyboard and switch users can file it too (the whole card still files on a tap) */}
-    <button type="button" className="jc-tap-hint" ref={file} onClick={e => { e.stopPropagation(); buzz(10); close(); }}>Tap to file</button>
+    {onViewCrew ? <div className="draft-welcome-actions">
+      <button type="button" className="v4-secondary" ref={file} onClick={e => { e.stopPropagation(); buzz(10); close(); }}>Done</button>
+      <button type="button" className="v4-primary" onClick={e => {
+        e.stopPropagation();
+        buzz(10);
+        if (close()) onViewCrew();
+      }}>View crew</button>
+    </div> : <button type="button" className="jc-tap-hint" ref={file} onClick={e => { e.stopPropagation(); buzz(10); close(); }}>Tap to file</button>}
   </div>;
   return createPortal(card, document.body);
 }

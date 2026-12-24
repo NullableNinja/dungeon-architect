@@ -116,12 +116,15 @@ describe('Defend: states and targets', () => {
 });
 
 describe('the information architecture', () => {
-  it('four bar rooms around Defend; Gear and Company sit under Company HQ', () => {
-    expect(BAR.map(b => b.id)).toEqual(['dungeons', 'crew', 'hire', 'hq']);
-    expect(barOf('gear')).toBe('hq');
+  it('three management destinations; Hire and Gear sit under Crew and Treasury under HQ', () => {
+    expect(BAR.map(b => b.id)).toEqual(['dungeons', 'crew', 'hq']);
+    expect(barOf('hire')).toBe('crew');
+    expect(barOf('hire', 'dungeons')).toBe('crew');
+    expect(barOf('gear')).toBe('crew');
+    expect(barOf('gear', 'hq')).toBe('hq');
     expect(barOf('company')).toBe('hq');
     for (const r of ROOMS) expect(trail(r)[0]).toBe('dungeons');
-    expect(trail('gear')).toEqual(['dungeons', 'hq', 'gear']);
+    expect(trail('gear')).toEqual(['dungeons', 'crew', 'gear']);
     expect(PARENT.dungeons).toBeNull();
     for (const r of ROOMS) expect(ROOM[r].line.length).toBeLessThanOrEqual(32); // one short line each
   });
@@ -147,15 +150,15 @@ describe('the information architecture', () => {
       expect(names.some(n => n.startsWith(name)), name).toBe(true);
   });
 
-  it('Company HQ lists every department; closed ones say when they open; red badges mean free', () => {
+  it('Company HQ lists its departments and gives the opening conditions', () => {
     const c = newPlayerCompany('nav-hq');
     const rows = hqGroups(c, 0, TODAY).flatMap(g => g.rows);
-    for (const id of ['dungeons', 'crew', 'hire', 'gear', 'forge', 'treasury', 'company', 'briefing', 'strategy_board', 'directors', 'case_files', 'buyout', 'handbook', 'everything', 'settings'])
+    for (const id of ['dungeons', 'crew', 'treasury', 'company', 'briefing', 'strategy_board', 'directors', 'case_files', 'buyout', 'handbook', 'everything', 'settings'])
       expect(rows.some(r => r.id === id), id).toBe(true);
-    expect(rows.find(r => r.id === 'forge')!.locked).toBe('Opens after Dungeon 1');
+    expect(rows.filter(r => ['hire', 'gear', 'forge'].includes(r.id))).toEqual([]);
+    expect(rows.find(r => r.id === 'treasury')!.locked).toBe('Opens after Dungeon 1');
     expect(rows.find(r => r.id === 'case_files')!.locked).toBe('Opens after Dungeon 2') // v0.10 balance R-011: Case Files at the D2 clear;
     expect(rows.find(r => r.id === 'briefing')!.locked).toBe('Opens after 10 raids');
-    expect(rows.find(r => r.id === 'hire')!.free).toBe('Free hire'); // the first hire is free
     const all = hqGroups(setShowAllFeatures(c, true), 0, TODAY).flatMap(g => g.rows);
     expect(all.filter(r => r.locked)).toEqual([]);
   });
@@ -177,6 +180,7 @@ describe('V04App navigation', () => {
   const settle = async (ms = 0) => { for (let i = 0; i < 4; i++) await reactAct(async () => { await new Promise(r => setTimeout(r, ms)); }); };
   const nav = () => document.querySelector<HTMLElement>('nav[aria-label="Main"]')!;
   const bar = (id: string) => nav().querySelector<HTMLButtonElement>(`[data-bar="${id}"]`)!;
+  const defendAction = () => document.querySelector<HTMLButtonElement>('.draft-management-dock > .v10-defend-slot > .v10-defend')!;
   const title = () => document.querySelector('.v10-room h1')?.textContent;
   const click = async (el: Element | null | undefined) => { expect(el).toBeTruthy(); reactAct(() => { (el as HTMLElement).click(); }); await settle(); };
   const escape = async () => { reactAct(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }); await settle(); };
@@ -197,11 +201,12 @@ describe('V04App navigation', () => {
     await calm();
   };
 
-  it('the bar: a Main landmark, four rooms, Defend in the middle; the room header names the room', async () => {
+  it('the bar names three rooms; Defend is a separate action and the room header names the active room', async () => {
     await mount();
     const items = [...nav().querySelectorAll('button')].map(b => b.textContent);
-    expect(items[2]).toMatch(/^Defend/);
-    expect(items.filter(t => !/^Defend/.test(t ?? ''))).toEqual(['Dungeons', 'Crew', 'Hire', 'HQ']);
+    expect(items).toEqual(['Dungeons', 'Crew', 'HQ']);
+    expect(nav().contains(defendAction())).toBe(false);
+    expect(defendAction().textContent).toMatch(/^Defend/);
     expect(bar('dungeons').getAttribute('aria-current')).toBe('page');
     expect(title()).toBe('Dungeons');
     expect(document.querySelectorAll('h1')).toHaveLength(1);
@@ -209,16 +214,17 @@ describe('V04App navigation', () => {
     expect(title()).toBe('Crew');
     expect(bar('crew').getAttribute('aria-current')).toBe('page');
     expect(bar('dungeons').getAttribute('aria-current')).toBeNull();
-    expect(nav().querySelector('.v10-defend')).toBeTruthy(); // Defend on every screen
+    expect(defendAction()).toBeTruthy();
+    expect(bar('crew').getAttribute('aria-label')).toBe('Crew, a free hire');
   }, 30_000);
 
   it('Escape and Back close the top sheet first, then go up one level', async () => {
     await mount();
-    await click(bar('hq'));
-    await click(document.querySelector('[data-hq="gear"]'));
+    await click(bar('crew'));
+    await click(document.querySelector('[data-crew-link="gear"]'));
     await calm();
     expect(title()).toBe('Gear');
-    expect(bar('hq').getAttribute('aria-current')).toBe('true');
+    expect(bar('crew').getAttribute('aria-current')).toBe('true');
     // A sheet over Gear: Escape closes it and the room stays.
     await click(document.querySelector('.v10-room-help'));
     expect(dialog('Employee Handbook')).toBeTruthy();
@@ -228,15 +234,17 @@ describe('V04App navigation', () => {
     // Then one level at a time: the phone's Back (the same stack) and Escape.
     reactAct(() => { backStack.pop(); });
     await settle();
-    expect(title()).toBe('Company HQ');
+    expect(title()).toBe('Crew');
     await escape();
     expect(title()).toBe('Dungeons');
     await escape(); // the root: nothing left to close, nothing changes
     expect(title()).toBe('Dungeons');
     // The room header's back link goes up one level too.
-    await click(bar('hire'));
+    await click(bar('crew'));
+    await click(document.querySelector('[data-crew-link="hire"]'));
+    expect(bar('crew').getAttribute('aria-current')).toBe('true');
     await click(document.querySelector('.v10-room-back'));
-    expect(title()).toBe('Dungeons');
+    expect(title()).toBe('Crew');
   }, 30_000);
 
   it('drawers take focus, keep Tab inside, give it back on close, and never stack two deep', async () => {
@@ -280,7 +288,7 @@ describe('V04App navigation', () => {
   it('Defend opens the Incident Report from any room; leaving the raid shows Resume', async () => {
     await mount();
     await click(bar('crew'));
-    const defend = nav().querySelector<HTMLButtonElement>('.v10-defend')!;
+    const defend = defendAction();
     expect(defend.getAttribute('aria-disabled')).toBeNull();
     expect(document.getElementById(defend.getAttribute('aria-describedby')!)?.textContent).toBeTruthy();
     await click(defend);
@@ -288,7 +296,10 @@ describe('V04App navigation', () => {
     expect(document.querySelector('nav[aria-label="Main"]')).toBeNull(); // raid mode: the board has the screen
     await click([...document.querySelectorAll('button')].find(b => /Dungeons/.test(b.textContent ?? '')));
     expect(title()).toBe('Dungeons');
-    const resume = nav().querySelector<HTMLButtonElement>('.v10-defend')!;
+    await click(bar('crew'));
+    await click(document.querySelector('[data-crew-link="gear"]'));
+    expect(bar('crew').getAttribute('aria-current')).toBe('true');
+    const resume = defendAction();
     expect(resume.textContent).toMatch(/^Resume.*Raid in progress · turn 0/);
     await click(resume);
     expect(document.querySelector('.v5-raid')).toBeTruthy();
@@ -300,7 +311,7 @@ describe('V04App navigation', () => {
     raw.company.lastOutcome = null;
     raw.company.dungeons = raw.company.dungeons.map((d: { n: number }) => (d.n === 1 ? { ...d, bosses: d2.bosses, rooms: {} } : { ...d, bosses: empty(), rooms: {} }));
     await mount(JSON.stringify(raw));
-    const defend = () => nav().querySelector<HTMLButtonElement>('.v10-defend')!;
+    const defend = defendAction;
     expect(defend().getAttribute('aria-disabled')).toBe('true');
     expect(defend().textContent).toMatch(/Staff .+ first/);
     await click(defend()); // nothing happens
@@ -322,10 +333,19 @@ describe('V04App navigation', () => {
     const room = (r: Room) => () => title() === ROOM[r].name;
     await reach('dungeons', room('dungeons'), 'Dungeons');
     await reach('crew', () => room('crew')() && !!document.querySelector('.v4-crew'), 'Crew');
-    await reach('hire', () => room('hire')() && !!document.querySelector('.v4-tavern'), 'Hire');
-    await reach('gear', () => room('gear')() && !!document.querySelector('.g6-screen'), 'Gear');
-    await reach('forge', () => document.querySelector('[role="tab"][aria-selected="true"]')?.textContent === 'Forge', 'Forge');
+    await click(document.querySelector('[data-crew-link="hire"]'));
+    expect(room('hire')() && !!document.querySelector('.v4-tavern')).toBe(true);
+    await calm();
+    await click(bar('crew'));
+    await click(document.querySelector('[data-crew-link="gear"]'));
+    expect(room('gear')() && !!document.querySelector('.g6-screen')).toBe(true);
+    await calm();
+    const forge = [...document.querySelectorAll('[role="tab"]')].find(tab => tab.textContent === 'Forge');
+    await click(forge);
+    expect(forge?.getAttribute('aria-selected')).toBe('true');
     await reach('treasury', () => !!document.querySelector('section[aria-label="Treasury"], [role="region"][aria-label="Treasury"]'), 'Treasury');
+    expect(bar('hq').getAttribute('aria-current')).toBe('true');
+    expect(document.querySelector('.v10-room-back')?.getAttribute('aria-label')).toBe('Back to Company HQ');
     await reach('company', () => room('company')() && !!document.querySelector('.v4-company'), 'Company');
     await reach('strategy_board', () => !!dialog('Strategy Board') && room('company')(), 'Strategy Board');
     await reach('directors', () => !!dialog('Board of Directors'), 'Directors');

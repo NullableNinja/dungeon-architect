@@ -91,9 +91,9 @@ export function bigCallLine(rec: BigCallRecord): string {
  * The choice card. `auto` (Auto-path, Auto-continue): it counts down and takes `recommended` at zero. `onChoose(option,
  * byHand)` makes the move. Each corridor shows where it lands, what that does and the good-for-you / helps-them cue.
  */
-export function BigCallCard({ company, r, auto, onChoose }: { company: CompanyState; r: RaidState; auto: boolean; onChoose: (option: number, byHand: boolean) => void }) {
+export function BigCallCard({ company, r, auto, onChoose, inline = false }: { company: CompanyState; r: RaidState; auto: boolean; onChoose: (option: number, byHand: boolean) => void; inline?: boolean }) {
   const box = useRef<HTMLDivElement>(null), title = useRef<HTMLHeadingElement>(null);
-  useDialogFocus(true, box, title);
+  useDialogFocus(true, box, title, { trap: !inline });
   const rec = records.get(r.seed);
   const recommended = rec?.recommended ?? bestFork(company, r);
   const [left, setLeft] = useState(Math.round(BIG_CALL_MS / 1000));
@@ -109,7 +109,7 @@ export function BigCallCard({ company, r, auto, onChoose }: { company: CompanySt
   const d = dungeonOf(company, r.dungeon), layout = layoutOf(d);
   const cues = forkCues(company, r);
   const reduced = prefersReducedMotion();
-  return <div className="v5-overlay ux2-bigcall" role="dialog" aria-modal="true" aria-labelledby="ux2-bigcall-h" aria-describedby="ux2-bigcall-sub" ref={box} data-big-call={forkKey(r)}>
+  return <div className={inline ? 'draft-raid-bigcall' : 'v5-overlay ux2-bigcall'} role="dialog" aria-modal={inline ? undefined : true} aria-labelledby="ux2-bigcall-h" aria-describedby="ux2-bigcall-sub" ref={box} data-big-call={forkKey(r)}>
     <div className="ux2-bigcall-card">
       <small className="jc-kicker">The Big Call</small>
       <h2 id="ux2-bigcall-h" ref={title} tabIndex={-1}>This fork decides the raid</h2>
@@ -121,11 +121,12 @@ export function BigCallCard({ company, r, auto, onChoose }: { company: CompanySt
           const name = t ? tileLabel(d, end) : 'Corridor';
           const shortcut = layout.chords.some(ch => ch.nodes[0] === o);
           const effect = w?.stop ? 'then another fork' : landingQuote(company, r, end);
-          return <button key={o} type="button" className="ux2-bigcall-option" data-tone={cues[i]?.tone ?? 'none'} data-recommended={o === recommended ? '' : undefined} onClick={() => choose(o, true)}>
+          const tone = cues[i]?.tone ?? 'none';
+          return <button key={o} type="button" className="ux2-bigcall-option" data-route={inline ? i + 1 : undefined} data-tone={tone} data-recommended={o === recommended ? '' : undefined} onClick={() => choose(o, true)}>
             <small>{shortcut ? 'Shortcut' : 'Outer corridor'}</small>
             <b>{name}</b>
             {effect && <span className="ux2-bigcall-effect">{effect}</span>}
-            <ChoiceCueRow cue={cues[i] ? { ...cues[i]!, autoPick: o === recommended } : undefined} />
+            <ChoiceCueRow cue={cues[i] ? { ...cues[i]!, tone, autoPick: o === recommended } : undefined} />
           </button>;
         })}
       </div>

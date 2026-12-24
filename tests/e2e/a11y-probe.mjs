@@ -134,7 +134,8 @@ export async function settle(page) {
 
 export async function goRoom(page, room) {
   const nav = page.getByRole('navigation', { name: 'Main' });
-  if (['Dungeons', 'Crew', 'Hire', 'HQ'].includes(room)) await nav.getByRole('button', { name: new RegExp(`^${room}(?:, .+)?$`, 'i') }).click();
+  if (['Dungeons', 'Crew', 'HQ'].includes(room)) await nav.getByRole('button', { name: new RegExp(`^${room}(?:, .+)?$`, 'i') }).click();
+  else if (room === 'Gear' || room === 'Hire') { await goRoom(page, 'Crew'); await page.locator(`[data-crew-link="${room.toLowerCase()}"]`).click(); }
   else { await goRoom(page, 'HQ'); await page.locator(`.v10-hq [data-hq="${room.toLowerCase()}"]`).click(); }
   await page.waitForTimeout(500);
   await settle(page);

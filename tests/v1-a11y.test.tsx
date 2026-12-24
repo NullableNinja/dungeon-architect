@@ -197,11 +197,16 @@ describe('V04App in jsdom', () => {
   it('axe (names, roles, ARIA) finds nothing on Dungeons, Crew, Gear, Hire, HQ and Company of the 3-hour save', async () => {
     await mount(fixture('3h'));
     const found: string[] = [];
-    for (const go of [null, 'crew', 'hq', 'hire']) {
+    for (const go of [null, 'crew', 'hq']) {
       if (go) { await click(bar(go)); await calm(); }
       found.push(...(await axeRun(document.body)).map(v => `${go ?? 'dungeons'} ${v}`));
     }
-    await click(document.querySelector('[data-hq="gear"]') ?? (await click(bar('hq')), document.querySelector('[data-hq="gear"]')));
+    await click(bar('crew'));
+    await click(document.querySelector('[data-crew-link="hire"]'));
+    await calm();
+    found.push(...(await axeRun(document.body)).map(v => `hire ${v}`));
+    await click(bar('crew'));
+    await click(document.querySelector('[data-crew-link="gear"]'));
     await calm();
     found.push(...(await axeRun(document.body)).map(v => `gear ${v}`));
     await click(bar('hq'));
@@ -382,7 +387,7 @@ describe('C10 slow taps: deferred work is browser-only, so jsdom and server rend
   });
   it('the room scroll reset runs before the room changes, not in a layout effect after it', () => {
     const src = readFileSync('src/v04/ui/V04App.tsx', 'utf8');
-    expect(src).toMatch(/const setRoom = useCallback\(\(to: Room\) => \{ content\.current\?\.scrollTo\?\.\(0, 0\); setRoomNow\(to\); \}, \[\]\);/);
+    expect(src).toMatch(/const setRoom = useCallback\(\(to: Room, back\?: Room\) => \{ content\.current\?\.scrollTo\?\.\(0, 0\); setRoomNow\(\{ room: to, back \}\); \}, \[\]\);/);
     expect(src).not.toMatch(/useLayoutEffect\(\(\) => \{ content\.current/);
   });
   it('long lists skip offscreen layout (content-visibility) with a remembered row size', () => {

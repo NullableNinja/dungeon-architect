@@ -126,6 +126,7 @@ describe('v0.9 WP-02: the cap', () => {
     expect(nudgeChoices(c)).toEqual([]);
     expect(() => rollDie(c, 1)).toThrow(/Red Tape/);
     expect(autoNudge('off', c)).toBe(0); // playing by hand: nothing to pause for
+    expect(autoNudge('assist', c)).toBe(0);
     // A nudge is −1 or +1 only, and the result stays within 1–6.
     expect(nudgesFor(1)).toEqual([0, 1]); expect(nudgesFor(6)).toEqual([-1, 0]); expect(nudgesFor(4)).toEqual([-1, 0, 1]);
     expect(() => rollDie(midDie(), 2 as Nudge)).toThrow();
@@ -193,6 +194,7 @@ describe('v0.9 WP-02: autopilot', () => {
     expect(autoNudge('path', c)).toBe(1);
     expect(autoNudge('continue', c)).toBe(1);
     expect(autoNudge('off', c)).toBeNull();
+    expect(autoNudge('assist', c)).toBeNull();
     expect(land(c, autoNudge('roll', c)!).raid!.redTape).toBe(1);
   });
   it('the simulator only nudges when asked (default off)', () => {

@@ -8,7 +8,6 @@ import { claimablePages } from '../engine/album';
 import { buyoutShares } from '../engine/buyout';
 import { claimableCount } from '../engine/daily';
 import { dungeonOf, emptyDesks } from '../engine/dungeon';
-import { gearBadge } from '../engine/equip';
 import { hirePrice } from '../engine/actions';
 import { BRANCHES, NODES_PER_BRANCH, nextTalentCost, talentsOwned } from '../engine/talents';
 import { breakRoom } from '../engine/staffing';
@@ -20,9 +19,9 @@ import { activeDirective, envelopesHeld } from '../engine/boardMeeting'; // v1.0
 import type { UiIconName } from './art';
 import type { PageId } from './help/handbook';
 
-/** Every full screen. The bar holds four of them; Gear and Company are rooms of Company HQ. */
+/** Every full screen. Dungeons, Crew and HQ are the three management destinations. */
 export type Room = 'dungeons' | 'crew' | 'hire' | 'hq' | 'gear' | 'company';
-export type BarItem = 'dungeons' | 'crew' | 'hire' | 'hq';
+export type BarItem = 'dungeons' | 'crew' | 'hq';
 export const ROOMS: readonly Room[] = ['dungeons', 'crew', 'hire', 'hq', 'gear', 'company'];
 
 export interface RoomInfo { name: string; icon: UiIconName; line: string; help: PageId; explainer: 'home' | 'crew' | 'gear' | 'hire' | 'company' | null }
@@ -30,26 +29,30 @@ export const ROOM: Record<Room, RoomInfo> = {
   dungeons: { name: 'Dungeons', icon: 'floor', line: 'Floor plans, staff and traps', help: 'raids', explainer: 'home' },
   crew: { name: 'Crew', icon: 'crew', line: 'Monsters, gear and careers', help: 'crew', explainer: 'crew' },
   hire: { name: 'Hire', icon: 'tavern', line: 'The Tavern: recruit monsters', help: 'tavern', explainer: 'hire' },
-  hq: { name: 'Company HQ', icon: 'company', line: 'Every department in one place', help: 'promotion', explainer: null },
+  hq: { name: 'Company HQ', icon: 'company', line: 'Training, briefs and Treasury', help: 'promotion', explainer: null },
   gear: { name: 'Gear', icon: 'blacksmith', line: 'Inventory, Forge and Treasury', help: 'blacksmith', explainer: 'gear' },
   company: { name: 'Company', icon: 'promotion', line: 'Rank, promotion and training', help: 'promotion', explainer: 'company' },
 };
 
 /** One level up (Back, Escape and the room header's ‹). The Dungeons screen is the root. */
-export const PARENT: Record<Room, Room | null> = { dungeons: null, crew: 'dungeons', hire: 'dungeons', hq: 'dungeons', gear: 'hq', company: 'hq' };
-/** The bar item a room belongs under (Gear and Company sit under HQ). */
-export const barOf = (room: Room): BarItem => (room === 'gear' || room === 'company' ? 'hq' : room);
-/** Root first, ending with `room` ("Dungeons › Company HQ › Gear" is shortened to "Company HQ › Gear" in the header). */
+export const PARENT: Record<Room, Room | null> = { dungeons: null, crew: 'dungeons', hire: 'crew', hq: 'dungeons', gear: 'crew', company: 'hq' };
+/** A voucher shortcut stays under Crew. Gear entered through Treasury belongs to HQ for that visit. */
+export const barOf = (room: Room, back = PARENT[room]): BarItem => {
+  if (room === 'hire') return 'crew';
+  if (room === 'gear') return back === 'hq' ? 'hq' : 'crew';
+  return room === 'company' ? 'hq' : room;
+};
+/** Default path from the management root. */
 export function trail(room: Room): Room[] {
   const out: Room[] = [];
   for (let r: Room | null = room; r; r = PARENT[r]) out.unshift(r);
   return out;
 }
 
-/** The four bar destinations around the centre Defend button (two each side). */
+/** The management bar contains destinations. Defend is a separate action. */
 export const BAR: readonly { id: BarItem; label: string; icon: UiIconName }[] = [
   { id: 'dungeons', label: 'Dungeons', icon: 'floor' }, { id: 'crew', label: 'Crew', icon: 'crew' },
-  { id: 'hire', label: 'Hire', icon: 'tavern' }, { id: 'hq', label: 'HQ', icon: 'company' },
+  { id: 'hq', label: 'HQ', icon: 'company' },
 ];
 
 export type GearSection = 'inventory' | 'forge' | 'treasury';
@@ -58,7 +61,7 @@ export type CompanySection = 'strategy_board' | 'directors' | 'case_files' | 'bu
 /** Sheets the app shell owns. */
 export type ShellSheet = 'settings' | 'briefing' | 'everything' | 'handbook';
 /** Where a link goes: a room, optionally a Gear section, a Company drawer or a shell sheet over it. */
-export interface NavTarget { room: Room; gear?: GearSection; company?: CompanySection; sheet?: ShellSheet }
+export interface NavTarget { room: Room; gear?: GearSection; company?: CompanySection; sheet?: ShellSheet; back?: Room }
 
 /** The v0.9 five tabs and where each now lives (WalletTab, GoalTab and FeatureWhere still speak in tabs). */
 export type LegacyTab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
@@ -101,8 +104,6 @@ export function hqGroups(c: CompanyState, now: number, today: string, companyBad
   const idle = breakRoom(c).length;
   const front = frontierOf(c);
   const openHere = c.raid?.dungeon === front.n ? 0 : emptyDesks(dungeonOf(c, front.n), c);
-  const freeHire = c.tavern.candidates.length > 0 && hirePrice(c) === 0;
-  const vouchers = c.exitVouchers ?? 0;
   const boardOpen = isUnlocked(c, 'strategy_board') || c.rank >= UNLOCKS.soulTuning;
   const boardReady = isUnlocked(c, 'strategy_board') && !previewOnly(c, 'strategy_board') && c.souls >= nextTalentCost(c) && talentsOwned(c) < BRANCHES.length * NODES_PER_BRANCH;
   const pages = isUnlocked(c, 'case_files') ? claimablePages(c).length : 0;
@@ -117,11 +118,6 @@ export function hqGroups(c: CompanyState, now: number, today: string, companyBad
         free: away.meaningful ? `Collect ${abbreviate(away.gold)}` : undefined },
       { id: 'crew', name: 'Crew', icon: 'crew', line: 'Every monster’s file: levels, gear, careers, mergers', target: { room: 'crew' },
         note: idle > 0 ? `${idle} idle` : undefined },
-      { id: 'hire', name: 'Hire', icon: 'tavern', line: 'The Tavern: recruit monsters, contracts, vouchers', target: { room: 'hire' },
-        free: freeHire ? 'Free hire' : undefined, note: !freeHire && vouchers > 0 ? `${vouchers} voucher${vouchers === 1 ? '' : 's'}` : undefined },
-      { id: 'gear', name: 'Gear', icon: 'blacksmith', line: 'Inventory and loadouts; auto-equip', target: { room: 'gear', gear: 'inventory' },
-        note: gearBadge(c) ? 'Something to equip' : undefined },
-      { id: 'forge', name: 'The Forge', icon: 'bones', line: 'Bones upgrade the gear your crew wears', target: { room: 'gear', gear: 'forge' }, feature: 'forge', locked: lock('forge') },
       { id: 'treasury', name: 'Treasury', icon: 'chest', line: 'Chests of gear for gold and gems', target: { room: 'gear', gear: 'treasury' }, feature: 'treasury', locked: lock('treasury') },
     ] },
     { id: 'office', title: 'Head office', rows: [
@@ -178,7 +174,7 @@ export interface IndexEntry { name: string; where: string; target: NavTarget; fe
  * each Company / Gear drawer has an entry and that every target resolves to a room.
  */
 export const EVERYTHING: readonly IndexEntry[] = [
-  { name: 'Auto-equip and loadouts', where: 'Gear (and each Crew file)', target: { room: 'gear', gear: 'inventory' } },
+  { name: 'Auto-equip and loadouts', where: 'Crew › Gear (and each personnel file)', target: { room: 'gear', gear: 'inventory' } },
   { name: 'Backups and restore', where: 'Settings', target: { room: 'hq', sheet: 'settings' } },
   { name: 'Board Meeting envelopes', where: 'HQ › Company › Board Meeting', target: { room: 'company', company: 'board_meeting' }, feature: 'board_meetings' }, // v1.0 R-061
   { name: 'Board of Directors', where: 'HQ › Company › Board of Directors', target: { room: 'company', company: 'directors' }, feature: 'directors' },
@@ -193,13 +189,13 @@ export const EVERYTHING: readonly IndexEntry[] = [
   { name: 'Divisions', where: 'Dungeons › division tabs at the top', target: { room: 'dungeons' }, feature: 'divisions' },
   { name: 'Dungeon portfolio (all dungeons)', where: 'Dungeons › All', target: { room: 'dungeons' } },
   { name: 'Employee Handbook', where: 'HQ › Employee Handbook, or ? on any screen', target: { room: 'hq', sheet: 'handbook' } },
-  { name: 'Exit Interview vouchers', where: 'Hire', target: { room: 'hire' } },
-  { name: 'Forge (upgrade, reforge, salvage, merge gear)', where: 'HQ › Gear › Forge', target: { room: 'gear', gear: 'forge' }, feature: 'forge' },
-  { name: 'Hiring and the Tavern', where: 'Hire', target: { room: 'hire' } },
-  { name: 'Hiring Contracts', where: 'Hire', target: { room: 'hire' }, feature: 'contracts' },
-  { name: 'Inventory', where: 'HQ › Gear', target: { room: 'gear', gear: 'inventory' } },
+  { name: 'Exit Interview vouchers', where: 'Crew › Hire', target: { room: 'hire' } },
+  { name: 'Forge (upgrade, reforge, salvage, merge gear)', where: 'Crew › Gear › Forge', target: { room: 'gear', gear: 'forge' }, feature: 'forge' },
+  { name: 'Hiring and the Tavern', where: 'Crew › Hire', target: { room: 'hire' } },
+  { name: 'Hiring Contracts', where: 'Crew › Hire', target: { room: 'hire' }, feature: 'contracts' },
+  { name: 'Inventory', where: 'Crew › Gear', target: { room: 'gear', gear: 'inventory' } },
   { name: 'Investor Buyout', where: 'HQ › Company › Investor Buyout', target: { room: 'company', company: 'buyout' }, feature: 'buyout' },
-  { name: 'Item Audits', where: 'HQ › Gear › open an item', target: { room: 'gear', gear: 'inventory' }, feature: 'item_audits' },
+  { name: 'Item Audits', where: 'Crew › Gear › open an item', target: { room: 'gear', gear: 'inventory' }, feature: 'item_audits' },
   { name: 'Mergers (monsters)', where: 'Crew › open a monster', target: { room: 'crew' }, feature: 'merging' },
   { name: 'Orientation replay', where: 'HQ › Employee Handbook', target: { room: 'hq', sheet: 'handbook' } },
   { name: 'Personnel files', where: 'Crew › tap a monster', target: { room: 'crew' } },
@@ -212,6 +208,6 @@ export const EVERYTHING: readonly IndexEntry[] = [
   { name: 'Strategy Board and Fine-Tuning', where: 'HQ › Company › Strategy Board', target: { room: 'company', company: 'strategy_board' }, feature: 'strategy_board' },
   { name: 'Supervisors', where: 'Dungeons › Supervisor chip', target: { room: 'dungeons' } },
   { name: 'Temp Agency', where: 'Dungeons › Temp Agency chip', target: { room: 'dungeons' }, feature: 'temp_agency' },
-  { name: 'Treasury (chests)', where: 'HQ › Gear › Treasury', target: { room: 'gear', gear: 'treasury' }, feature: 'treasury' },
+  { name: 'Treasury (chests)', where: 'HQ › Treasury', target: { room: 'gear', gear: 'treasury' }, feature: 'treasury' },
   { name: 'Wallet: where to earn and spend', where: 'Tap gold, souls, bones or gems at the top', target: { room: 'dungeons' } },
 ];

@@ -1,7 +1,7 @@
 import { GOLD_FIND } from '../engine/raid'; // v0.10 R-010
 import { startTransition, useEffect, useMemo, useState } from 'react';
 import type { CompanyState } from '../engine/company';
-import { equip, renameFee, renameMonster, NAME_MAX, unequip, xpToNext } from '../engine/actions';
+import { equip, hirePrice, renameFee, renameMonster, NAME_MAX, unequip, xpToNext } from '../engine/actions';
 import { dungeonOf, postOf, unstation } from '../engine/dungeon';
 import { dungeonName } from '../engine/data05';
 import { themeText } from '../engine/content05';
@@ -20,7 +20,7 @@ import { Drawer } from './paper';
 import { HelpButton } from './help/Help';
 import type { Act } from './act';
 import { ShowMore, usePaged } from './ShowMore'; // v0.9.2 R-005
-import { autoEquip } from '../engine/equip';
+import { autoEquip, gearBadge } from '../engine/equip';
 import { CareerPanel, GradeBadge } from './CareerPanel';
 import { isUnlocked } from '../engine/unlocks'; // v0.8 rollout
 import { LockedChip, Preview } from './Unlocks';
@@ -143,7 +143,13 @@ function PersonnelFile({ company, act, monster, onNotice }: { company: CompanySt
   </div>;
 }
 
-export function CrewScreen({ company, act, onNotice = () => {} }: { company: CompanyState; act: Act; onNotice?: (message: string) => void }) {
+export function CrewScreen({ company, act, onNotice = () => {}, onOpenHire, onOpenGear }: {
+  company: CompanyState;
+  act: Act;
+  onNotice?: (message: string) => void;
+  onOpenHire?: () => void;
+  onOpenGear?: () => void;
+}) {
   const [open, setOpen] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<Sort>('power');
@@ -168,7 +174,18 @@ export function CrewScreen({ company, act, onNotice = () => {} }: { company: Com
     { id: 'all', label: `All ${company.monsters.length}` }, { id: 'duty', label: `On duty ${onDuty}` }, { id: 'break', label: `Break room ${company.monsters.length - onDuty}` },
     ...[...counts.keys()].sort((a, b) => a - b).map(n => ({ id: `d${n}` as Filter, label: `D${n} · ${counts.get(n)}` })),
   ];
+  const vouchers = company.exitVouchers ?? 0;
+  const freeHire = company.tavern.candidates.length > 0 && hirePrice(company) === 0;
+  const hireNote = freeHire ? 'Free hire' : vouchers ? `${vouchers} voucher${vouchers === 1 ? '' : 's'}` : 'Recruit monsters';
   return <div className="v4-screen v4-crew">
+    {(onOpenHire || onOpenGear) && <div className="draft-crew-links" role="group" aria-label="Crew departments">
+      {onOpenHire && <button type="button" className="draft-crew-link" data-crew-link="hire" onClick={onOpenHire}>
+        <UiIcon name="tavern" /><span><b>Hire</b><small data-free={freeHire || vouchers > 0 ? true : undefined}>{hireNote}</small></span>
+      </button>}
+      {onOpenGear && <button type="button" className="draft-crew-link" data-crew-link="gear" onClick={onOpenGear}>
+        <UiIcon name="blacksmith" /><span><b>Gear</b><small>{gearBadge(company) ? 'Something to equip' : 'Inventory and Forge'}</small></span>
+      </button>}
+    </div>}
     <div className="v6-crew-tools">
       <button type="button" className="v4-primary" disabled={!!company.raid} onClick={() => { let n = 0; try { n = autoEquip(company).changes.length; } catch { /* paused */ } act(c => autoEquip(c).company, 'level'); onNotice(n ? `Auto-equip: ${n} upgrade${n === 1 ? '' : 's'} issued.` : 'Everyone already has their best gear.'); }}>{company.raid ? 'Auto-equip paused during a raid' : 'Auto-equip best gear'}</button>
       <div className="v72-crew-row"><AutoMergeButton company={company} act={act} onNotice={onNotice} /><StaffingPlan company={company} act={act} variant="button" /></div>

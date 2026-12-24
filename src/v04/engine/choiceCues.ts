@@ -27,7 +27,12 @@ export function forkCues(c: CompanyState, r: RaidState): ChoiceCue[] {
   return forkLandings(c, r).map(o => {
     const tile = o.landing === null ? undefined : d.tiles[o.landing];
     const hurt = tile?.kind === 'trap' ? trapPct(c, r.dungeon, tile.trap ?? 'spikes', tile.level) : 0;
-    return { tone: o.score > 0 ? 'good' : o.score < 0 ? 'bad' : 'none', ...(hurt > 0 ? { share: share(hurt) } : {}), autoPick: o.option === pick };
+    let tone: CueTone = 'none';
+    if (tile?.kind === 'trap' || tile?.kind === 'card_shrine' || tile?.kind === 'build' || tile?.kind === 'start') tone = 'good';
+    if (tile?.kind === 'furnace' || (tile?.kind === 'records' && Object.values(r.buffs).some(value => value > 0))) tone = 'good';
+    if (tile?.kind === 'vault' || tile?.kind === 'shrine') tone = 'bad';
+    if (tile?.kind === 'campfire' && o.landing !== null && !r.burnt?.includes(o.landing) && r.heroes.some(hero => hero.hp < hero.maxHp)) tone = 'bad';
+    return { tone, ...(hurt > 0 ? { share: share(hurt) } : {}), autoPick: o.option === pick };
   });
 }
 

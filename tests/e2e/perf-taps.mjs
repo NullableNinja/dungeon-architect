@@ -60,7 +60,7 @@ async function once() {
   out.crew = await timedTap(page, 'nav[aria-label="Main"] [data-bar="crew"]', '.v4-monster-list');
   await page.waitForTimeout(800);
   for (const name of [/^got it$/i, /^skip tip$/i]) { const b = page.getByRole('button', { name }).first(); if (await b.isVisible().catch(() => false)) await b.click().catch(() => {}); }
-  out.defend = await timedTap(page, 'nav[aria-label="Main"] button.v10-defend', '.v5-intro, .jc-champ');
+  out.defend = await timedTap(page, '.draft-management-dock button.v10-defend', '.v5-intro, .jc-champ');
   await browser.close();
   return out;
 }

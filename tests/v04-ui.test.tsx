@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { soulCap } from '../src/v04/engine/actions';
 import { choosePath, rollDie, startRaid, type RaidState } from '../src/v04/engine/raid';
-import { station } from '../src/v04/engine/dungeon';
+import { dungeonOf, gatesFor, station } from '../src/v04/engine/dungeon';
 import { groupBeats, beatDelay, EFFECT_MS } from '../src/v04/ui/beats';
 import { DungeonsScreen } from '../src/v04/ui/DungeonsScreen';
 import { defendState } from '../src/v04/ui/defend';
@@ -49,11 +49,14 @@ describe('screens', () => {
     expect(defendState(company).target).toBe(1);
     expect(html).toMatch(/Tap a room/);
   });
-  it('raid screen draws the board, the party and the roll button', () => {
+  it('raid screen draws the board, the party, the wallet and the roll button', () => {
     const c = startRaid(company, 1);
     const html = renderToStaticMarkup(<DungeonsScreen company={c} act={act} speed={1} onSpeed={act} />);
     expect(html.match(/class="v5-node /g)).toHaveLength(24);
-    expect(html).toMatch(/Autopilot/);
+    expect(html).toContain('aria-haspopup="dialog">Controls</button>');
+    expect(html).toContain(`aria-label="Gold ${c.gold}"`);
+    expect(html).toContain(`aria-label="Souls ${c.souls}"`);
+    expect(html).toContain(`aria-label="Boss alarm: turn 0 of ${gatesFor(dungeonOf(c, c.raid!.dungeon))[2]}"`);
     expect(html.match(/class="v5-hero-chip/g)!.length).toBe(c.raid!.heroes.length);
     expect(html).toContain(c.raid!.info.name);
     expect(html).toMatch(/Roll dice/);

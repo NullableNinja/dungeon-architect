@@ -72,13 +72,13 @@ async function walkTabs(app, info, prefix) {
   if (await outcome.isVisible()) await outcome.tap();
   await dismissExplainers(app, info, `${prefix}-home`);
   await checkScreen(app, info, `${prefix}-home`);
-  // v0.10 navigation (docs/42): Dungeons is the root room; Defend sits in the bar on every screen.
+  // Dungeons is the root room. Defend stays beside the three management destinations.
   await expect(roomTitle(page)).toHaveText('Dungeons');
   await expect(barItem(page, 'Dungeons')).toHaveAttribute('aria-current', 'page');
   await expect(defendButton(page)).toBeVisible();
   // v0.9 (docs/38): Settings in the header and Help in the room header are 44 px tap targets; so are Defend and the bar.
-  const headerButtons = page.locator('.v4-header > .v4-icon-button, .v10-room .v10-room-help, .v10-bar > button, .v10-bar .v10-defend');
-  await expect(headerButtons).toHaveCount(7);
+  const headerButtons = page.locator('.v4-header > .v4-icon-button, .v10-room .v10-room-help, .v10-bar > button, .draft-management-dock .v10-defend');
+  await expect(headerButtons).toHaveCount(6);
   for (const box of await Promise.all((await headerButtons.all()).map(b => b.boundingBox()))) {
     expect(box?.width ?? 0, 'nav tap width').toBeGreaterThanOrEqual(44);
     expect(box?.height ?? 0, 'nav tap height').toBeGreaterThanOrEqual(44);
@@ -96,21 +96,23 @@ async function walkTabs(app, info, prefix) {
     optional: 'Crew did not list an employee button for this save.',
   });
 
-  // v0.10: Company HQ is the directory; Gear and Company are its rooms.
+  // Company HQ is the office directory, and Crew contains Gear.
   await selectRoom(page, 'HQ');
   await dismissExplainers(app, info, `${prefix}-hq`);
   await checkScreen(app, info, `${prefix}-hq`);
   await openDrawer(app, info, prefix, 'Everything index', page.locator('.v10-hq [data-hq="everything"]'), { dialogName: 'Everything, A to Z' });
   await selectRoom(page, 'Gear');
-  await expect(button(page, /^back to company hq$/i)).toBeVisible();
+  await expect(button(page, /^back to crew$/i)).toBeVisible();
   await dismissExplainers(app, info, `${prefix}-gear`);
   await checkScreen(app, info, `${prefix}-gear`);
-  const treasury = page.getByRole('tab', { name: 'Treasury' });
-  // v0.8 rollout (docs/35_FEATURE_ROLLOUT.md): the Treasury opens after Dungeon 1, so a fresh company has no tab yet.
+  await selectRoom(page, 'HQ');
+  const treasury = page.locator('button[data-hq="treasury"]');
+  // The Treasury opens after Dungeon 1, so a fresh company only sees a locked row.
   if (await treasury.count() === 0) recordSkip(info, `${prefix} Treasury`, 'Gear does not offer the Treasury yet for this save (opens after Dungeon 1).');
   else {
     await treasury.tap();
-    await expect(treasury).toHaveAttribute('aria-selected', 'true');
+    await expect(barItem(page, 'HQ')).toHaveAttribute('aria-current', 'true');
+    await expect(page.getByRole('tab', { name: 'Treasury' })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('region', { name: 'Treasury' })).toBeVisible();
     await checkScreen(app, info, `${prefix}-treasury`);
   }
@@ -154,9 +156,9 @@ async function backAndEscape(app, info) {
   await page.goBack();
   await expect(help).toBeHidden();
   await expect(roomTitle(page)).toHaveText('Gear');
-  // Then up one level at a time: Gear → Company HQ → Dungeons (the phone's Back, then Escape).
+  // Then up one level at a time: Gear → Crew → Dungeons.
   await page.goBack();
-  await expect(roomTitle(page)).toHaveText('Company HQ');
+  await expect(roomTitle(page)).toHaveText('Crew');
   await page.keyboard.press('Escape');
   await expect(roomTitle(page)).toHaveText('Dungeons');
   await checkScreen(app, info, 'back-done');

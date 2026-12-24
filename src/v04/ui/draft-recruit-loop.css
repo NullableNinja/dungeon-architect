@@ -1,0 +1,182 @@
+/* Playable draft: a short statement before the full receipt, and a direct recruiting handoff. */
+.v5-outcome.draft-outcome {
+  gap: 10px;
+}
+
+.draft-outcome .draft-outcome-summary .v6-sheet-head {
+  padding-inline: 0;
+}
+
+.draft-outcome .draft-outcome-summary .v6-sheet-meta {
+  margin-block: 8px;
+}
+
+.draft-outcome-rewards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(52px, 1fr));
+  gap: 5px;
+  margin: 0;
+}
+
+.draft-outcome-rewards > div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  align-content: center;
+  justify-items: center;
+  padding: 6px 3px;
+  background: var(--v9-page);
+  color: var(--v9-ink);
+  border: 1px solid var(--v9-card-edge);
+  border-radius: 4px;
+}
+
+.draft-outcome-rewards dt {
+  font-size: .75rem;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.draft-outcome-rewards dd {
+  margin: 0;
+  font: 400 clamp(1rem, 4.7vw, 1.22rem)/1 var(--v9-hand);
+  overflow-wrap: anywhere;
+}
+
+.draft-outcome-rewards [data-loss="true"] dd {
+  color: var(--v9-tomato-ink);
+}
+
+.v8-exit-interview.draft-outcome-voucher {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  margin: 0;
+  border-inline-start-color: var(--v9-mustard);
+  background: var(--v9-note);
+  color: var(--v9-ink);
+}
+
+.draft-outcome-voucher .v4-primary {
+  min-height: 44px;
+  max-width: min(150px, 42vw);
+  padding-inline: 10px;
+  line-height: 1.15;
+}
+
+.draft-outcome-links {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 7px;
+}
+
+.draft-outcome-links .v4-secondary {
+  min-height: 44px;
+  padding-inline: 9px;
+}
+
+.draft-outcome-links > :only-child {
+  grid-column: 1 / -1;
+}
+
+.v5-outcome.draft-outcome .draft-outcome-actions {
+  position: sticky;
+  bottom: -8px;
+  z-index: 5;
+  padding: 6px;
+  border: 1px solid var(--v9-card-edge);
+  border-radius: 5px;
+  background: var(--v9-page);
+  box-shadow: var(--v9-lift-1);
+}
+
+.draft-outcome-actions > button {
+  min-height: 44px;
+  min-width: 0;
+  padding-inline: 8px;
+  line-height: 1.12;
+}
+
+.draft-outcome-detail {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  color: var(--v9-ink);
+}
+
+.draft-outcome-detail blockquote {
+  margin: 0;
+  font-family: var(--v9-hand);
+  color: var(--v9-ink-2);
+}
+
+.draft-outcome-detail .v6-ledger {
+  background: var(--v9-card);
+  border-radius: 4px;
+}
+
+.draft-hire .v4-tavern-board {
+  padding: 9px 12px 11px;
+}
+
+.draft-hire .v4-candidate {
+  --draft-hire-photo: clamp(52px, 17vw, 76px);
+  grid-template-columns: var(--draft-hire-photo) minmax(0, 1fr);
+  column-gap: 9px;
+  row-gap: 8px;
+}
+
+.draft-hire .v4-candidate .v5-portrait.big {
+  width: var(--draft-hire-photo);
+  height: var(--draft-hire-photo);
+}
+
+.draft-hire-actions {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 7px;
+}
+
+.draft-hire-notes {
+  grid-column: 1 / -1;
+}
+
+.draft-hire-actions.has-voucher {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+}
+
+.draft-hire .v4-candidate .draft-hire-actions > button {
+  grid-column: auto;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 7px;
+  white-space: normal;
+}
+
+.draft-hire .v4-candidate .draft-hire-actions .v92-after-free {
+  line-height: 1.1;
+}
+
+.draft-hire-actions .v92-after-free .v4-ui-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.jc-welcome:has(.draft-welcome-actions) {
+  align-content: safe center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.draft-welcome-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: min(100%, 270px);
+}
+
+.draft-welcome-actions > button {
+  min-height: 44px;
+}

@@ -24,7 +24,7 @@ import { CHESTS, chestPrice } from '../engine/treasury';
 import { useBack } from './nav';
 // v0.10 navigation (docs/42_NAVIGATION.md): rooms, the Defend button, Company HQ, focus management
 import { DefendButton, EverythingIndex, HqScreen, MainBar, QuickRow, RoomBack, RoomHeader } from './Navigation';
-import { hqGroups, quickActions, ROOM, targetOfTab, targetOfWhere, type BarItem, type CompanySection, type GearSection, type NavTarget, type QuickId, type Room } from './rooms';
+import { hqGroups, PARENT, quickActions, targetOfTab, targetOfWhere, type BarItem, type CompanySection, type GearSection, type NavTarget, type QuickId, type Room } from './rooms';
 import { defendState, frontierOf, previewRaid, runDefend, runFix } from './defend';
 import { useDialogFocus } from './focus';
 import { Drawer, Stamp } from './paper';
@@ -56,7 +56,7 @@ import { SpotlightHost, startTour, useTour } from './guide/Spotlight'; // v1.0 W
 import { departmentTour } from './guide/tours';
 import { guideFree, useGuideHolder, useGuideTurn } from './guide/queue'; // v1.0 W4 R-023
 
-/** Phone Back: leave raid mode for HQ (the raid keeps its place). */
+/** Phone Back: return to Dungeons while the raid keeps its place. */
 function RaidBack({ onBack }: { onBack: () => void }) { useBack(true, onBack); return null; }
 /**
  * Playtest audit: Back and Escape close an overlay (Settings, the promotion ceremony) instead of leaving the app.
@@ -113,7 +113,7 @@ export function LevelUpToast({ onDone, children }: { onDone: () => void; childre
 }
 /* end v0.8 WP-11 */
 export const SETTINGS_KEY = 'dungeon-architect:v04:settings';
-const AUTOPILOTS: readonly string[] = ['off', 'roll', 'path', 'continue'] satisfies Autopilot[];
+const AUTOPILOTS: readonly string[] = ['off', 'roll', 'assist', 'path', 'continue'] satisfies Autopilot[];
 /**
  * Saved settings (sound, vibration, speed and the autopilot mode). v0.8 WP-09: the autopilot mode survives a reload,
  * so a reload mid-Auto-continue resumes Auto-continue; an unknown stored mode falls back to Off.
@@ -141,14 +141,14 @@ export function V04App() {
   // v0.9.2 R-001: this tab's save writer, made before the company loads so both see the same stored revision.
   const [writer] = useState<CompanyWriter | null>(() => (typeof window === 'undefined' ? null : createCompanyWriter(window.localStorage)));
   const [{ company, error: loadError }, setState] = useState(initial);
-  // v0.10 navigation (docs/42): the room on screen. Dungeons is the root; Gear and Company are rooms of Company HQ.
-  const [room, setRoomNow] = useState<Room>('dungeons');
+  const [{ room, back }, setRoomNow] = useState<{ room: Room; back?: Room }>({ room: 'dungeons' });
+  const parent = back ?? PARENT[room];
   // Playtest audit: every room opens at its top (the shared scroller kept the last room's scroll, e.g. Gear opened at the
   // bottom). v1.0 W8/W5 (docs/47 §7): the reset happens on the OLD room, before the new one renders. It used to run in a
   // layout effect after the commit, which forced a synchronous layout of the whole new room (~140 ms of a first Crew open
   // on the 20 h save at 4x CPU); now the browser lays the new room out once, in its own frame.
   const content = useRef<HTMLDivElement>(null);
-  const setRoom = useCallback((to: Room) => { content.current?.scrollTo?.(0, 0); setRoomNow(to); }, []);
+  const setRoom = useCallback((to: Room, back?: Room) => { content.current?.scrollTo?.(0, 0); setRoomNow({ room: to, back }); }, []);
   // v1.0 UX pass 2 (readiness #5): each room visit may show one first-time explainer, no more. Counted during render, so
   // the new room's first render already reads the new visit (idempotent).
   const visit = useRef({ room, n: 0 });
@@ -158,7 +158,7 @@ export function V04App() {
   const [companySection, setCompanySection] = useState<{ id: CompanySection; key: number; from: Room } | null>(null);
   const [shellSheet, setShellSheet] = useState<'briefing' | 'everything' | 'handbook' | null>(null);
   const [raidOpen, setRaidOpen] = useState(true);
-  // A NEW raid (new seed) opens raid mode; returning to HQ mid-raid stays in HQ until Return.
+  // A new raid opens raid mode. Returning to Dungeons mid-raid leaves it paused until Resume.
   const lastRaid = useRef<string | undefined>(undefined);
   useEffect(() => { const seed = company.raid?.seed; if (seed && seed !== lastRaid.current) setRaidOpen(true); lastRaid.current = seed; }, [company.raid?.seed]);
   const [toast, setToast] = useState<string | null>(null);
@@ -316,12 +316,12 @@ export function V04App() {
   const roomRef = useRef(room); roomRef.current = room;
   const go = useCallback((t: NavTarget) => {
     play('tap'); setRaidOpen(false);
-    if (t.gear) setGearSection(g => ({ tab: t.gear!, key: g.key + 1 }));
+    if (t.room === 'gear') setGearSection(g => ({ tab: t.gear ?? 'inventory', key: g.key + 1 }));
     setCompanySection(cur => (t.company ? { id: t.company, key: (cur?.key ?? 0) + 1, from: roomRef.current } : null));
-    setRoom(t.room);
+    setRoom(t.room, t.back ?? (t.gear === 'treasury' ? 'hq' : undefined));
+    setShellSheet(t.sheet && t.sheet !== 'settings' ? t.sheet : null);
     if (t.sheet === 'settings') setSettingsOpen(true);
-    else if (t.sheet) setShellSheet(t.sheet);
-  }, []);
+  }, [setRoom]);
   const goBar = (item: BarItem) => go({ room: item });
   const up = useCallback((to: Room) => { play('tap'); setCompanySection(null); setRoom(to); }, []);
   // v0.8 WP-11: the dots follow the clock too (income becomes "worth collecting" while you look at the screen).
@@ -392,7 +392,8 @@ export function V04App() {
   }), [act, go]);
   const dungeons = <DungeonsScreen company={company} act={act} speed={settings.speed} onSpeed={speed => setSettings((s: typeof settings) => ({ ...s, speed }))}
     autopilot={settings.autopilot} onAutopilot={autopilot => setSettings((s: typeof settings) => ({ ...s, autopilot }))}
-    showRaid={raidOpen} onRaidOpen={setRaidOpen} onClockOut={clockOut} shiftStart={shift.startedAt} />;
+    showRaid={raidOpen} onRaidOpen={setRaidOpen} onClockOut={clockOut} shiftStart={shift.startedAt}
+    onOpenHire={() => go({ room: 'hire', back: 'dungeons' })} />;
 
   // ---------- v0.10 navigation: the Defend button (docs/42) ----------
   // The party and threat read for the next raid run battle previews, so they are memoised on what changes the crew's
@@ -414,7 +415,7 @@ export function V04App() {
     setRoom('dungeons'); setCompanySection(null); setShellSheet(null);
     act(c => runDefend(c, defendState(c, { awayPending: s.mode === 'collect' }), Date.now()), 'card');
     setRaidOpen(true);
-  }, [act, awayOpen, closeAway]);
+  }, [act, awayOpen, closeAway, setRoom]);
   const fix = () => {
     const f = defendNow.fix;
     if (!f) return;
@@ -444,11 +445,13 @@ export function V04App() {
     <RaidBack onBack={() => setRaidOpen(false)} />
   </main></CalmContext.Provider>;
   const dots: Partial<Record<BarItem, string>> = {
-    ...(marks.home ? { dungeons: 'something to collect' } : {}), ...(marks.hire ? { hire: 'a free hire' } : {}), ...(marks.company ? { hq: 'something to claim' } : {}),
+    dungeons: quick.some(a => a.id === 'collect') ? 'something to collect' : undefined,
+    crew: marks.hire ? 'a free hire' : (company.exitVouchers ?? 0) > 0 ? 'a hiring voucher' : undefined,
+    hq: marks.company || quick.some(a => a.id === 'briefing') ? 'something to claim' : undefined,
   };
   return <CalmContext.Provider value={calmValue}><main className="v4-app v10-app">
     <ThemeArtVars />{/* v0.9 theme-library art as CSS variables */}
-    <RoomBack key={room} room={room} onUp={up} />{/* v0.10: Back and Escape go up one level once no sheet is open */}
+    <RoomBack key={`${room}:${parent}`} up={parent} onUp={up} />
     <header className="v4-header">
       <button type="button" className="v4-header-rank v6-rank-button" onClick={() => go({ room: 'company' })}><RankBadge rank={company.rank} /><span><small>Rank {company.rank}</small><b>{rankTitle(company.rank)}</b><span className="a11y-sr">: open Company</span></span></button>{/* v1.0 W5 R-034: named by its visible text */}
       <div className="v4-wallet">
@@ -461,7 +464,7 @@ export function V04App() {
       <button type="button" className="v4-icon-button" aria-label="Settings" aria-haspopup="dialog" onClick={() => setSettingsOpen(true)}>⚙</button>
     </header>
     <div className="v4-content" ref={content}>
-      <RoomHeader room={room} onUp={up} />{/* v0.10: "where am I" */}
+      <RoomHeader room={room} up={parent} onUp={up} />
       {loadError && <div className="v4-banner" role="alert">Your saved company couldn’t be read ({loadError}). It has not been changed. Playing here won’t save until you restore a backup or start a new company in Settings.</div>}
       {saveFailed /* v0.9.2 R-004 */}
       {room === 'dungeons' && dungeons}
@@ -470,18 +473,23 @@ export function V04App() {
         tray={<NewDepartmentsTray company={company} onOpen={replayDept} onClear={ids => act(c => markVisited(c, ids))} />}
         footer={<button type="button" className="v4-secondary v1p-clock-btn ux2-clock-top" data-clock-out onClick={clockOut} title="Ends this shift. A one-page shift report waits for you next time.">Clock out</button>} />}
       <Suspense fallback={null}>
-      {room === 'crew' && <CrewScreen company={company} act={act} onNotice={setToast} />}
+      {room === 'crew' && <CrewScreen company={company} act={act} onNotice={setToast}
+        onOpenHire={() => go({ room: 'hire' })} onOpenGear={() => go({ room: 'gear', gear: 'inventory' })} />}
       {room === 'company' && <CompanyScreen key={companySection?.key ?? 0} company={company} act={act} onNotice={setToast} section={companySection?.id}
         onSectionClose={() => { const from = companySection?.from; setCompanySection(null); if (from && from !== 'company') setRoom(from); }} />}
       {room === 'gear' && <GearScreen key={gearSection.key} initialTab={gearSection.tab} company={company} act={act} onNotice={setToast} />}
-      {room === 'hire' && <TavernScreen company={company} act={act} />}
+      {room === 'hire' && <TavernScreen company={company} act={act} onViewCrew={() => go({ room: 'crew' })} />}
       </Suspense>
     </div>
     {/* v0.10: frequent free jobs sit right above Defend. HQ lists them all under "To do now"; on Dungeons the goals
         strip's Now cell already offers the top one, so the board keeps that height (only Defend's fix shows there). */}
-    <QuickRow actions={room === 'hq' || room === 'dungeons' ? [] : quick} onAction={quickAction} max={2} className="v10-dock-quick"
+    <QuickRow actions={room === 'hq' || room === 'dungeons' ? [] : quick.filter(a => a.id !== 'hire' || (room !== 'crew' && room !== 'hire'))}
+      onAction={quickAction} max={2} className="v10-dock-quick"
       fix={defendNow.fix ? { label: defendNow.fix.label, kind: defendNow.fix.kind, onFix: fix } : undefined} />
-    <MainBar room={room} onGo={goBar} dots={dots} defend={<DefendButton state={defendNow} onDefend={defend} />} />
+    <div className="draft-management-dock">
+      <MainBar room={room} up={parent} onGo={goBar} dots={dots} />
+      <DefendButton state={defendNow} onDefend={defend} />
+    </div>
     {(tab === 'crew' || tab === 'gear' || tab === 'hire' || tab === 'company') && screenReady(tab) && <ScreenExplainer screen={tab} company={company} act={act} /> /* v0.9.2 R-099: never over a Retry button */}
     <CurrencySheet company={company} kind={wallet} onClose={() => setWallet(null)} onGo={t => go(targetOfTab(t))} />
     <OverlayBack active={settingsOpen} onBack={closeSettings} />

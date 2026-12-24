@@ -24,7 +24,7 @@ const lastView: Partial<Record<'raid' | 'home' | 'plan', { w: number; h: number 
 /** v0.8 franchise: the Franchise Builder's edit mode — every slot after START is tappable, with selection and synergy highlights (v0.9: `changed` marks the draft's edited slots). */
 export interface FloorPlanEdit { selected: number | null; onSlot: (slot: number) => void; glow?: number[]; links?: [number, number][]; problems?: number[]; changed?: number[] }
 
-export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail, burnt = [], edit, hope, callout }: {
+export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, overview = false, routes, spotlight, spotlightGate, promoted, scrollTail, burnt = [], edit, hope, callout }: {
   company: CompanyState; d: DungeonState;
   /** v0.8 WP-01: campfires this raid has burnt out (drawn as cold ashes). */
   burnt?: number[];
@@ -32,8 +32,12 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
   reach?: Map<number, number>; forkOptions?: number[]; onChoose?: (n: number) => void;
   onTile?: (target: { tile: number }) => void; onBossRoom?: (gate: BossGate) => void;
   monsterHp?: Record<string, number>; gatesDone?: number; follow?: boolean;
+  /** The raid can fit the same board to its viewport and draw both possible paths. */
+  overview?: boolean;
+  routes?: number[][];
   /** v0.6.1: a tile the player is being offered (build pick) — highlighted, and the camera pans to it. */
   spotlight?: number | null;
+  spotlightGate?: BossGate;
   /** v0.6.1: a tile that was just built or levelled — flips, shimmers, confetti and a stamp. */
   promoted?: { tile: number; label: string; key: number } | null;
   /**
@@ -76,17 +80,30 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
   const tipInfo = tip ? tileInfo(company, d, tip.tile, monsterHp, burnt) : null; // v0.8 WP-01: burnt campfires
   const tipId = `v8b-tip-${d.n}`;
   const focus = token ? at(token.at) : { x: W / 2, y: H / 2 };
-  const lookAt = spotlight != null ? at(spotlight) : promoted ? at(promoted.tile) : focus;
-  // Camera: follow the party (or centre the room), clamped to the plan.
-  const camY = follow ? Math.min(0, Math.max(view.h - H - (spotlight != null ? view.h * 0.6 : 0), (spotlight != null ? view.h * 0.28 : view.h / 2) - lookAt.y)) : 0;
   const kit = dungeonKit(d.theme, activeDivision(company)); // art wire: the theme's (or division's) board, tiles and boss rooms
   const bg = boardBackgroundUrl(d.theme, activeDivision(company));
   const ys = layout.chords.map(c => c.y * W).sort((a, b) => a - b);
   const bands = ys.length === 2 ? [[0.11 * W, ys[0]!], [ys[0]!, ys[1]!], [ys[1]!, H - 0.11 * W]] : [[0, H / 3], [H / 3, (2 * H) / 3], [(2 * H) / 3, H]];
   const rooms: { gate: BossGate; band: number[] }[] = [{ gate: 'final', band: bands[0]! }, { gate: 'mid', band: bands[1]! }, { gate: 'mini', band: bands[2]! }];
-  return <div className={`v5-board-viewport ${scrollTail !== undefined ? 'v61-scroll' : ''}`} ref={viewport}>
+  const selectedBand = spotlightGate && rooms.find(room => room.gate === spotlightGate)?.band;
+  const routeY = routes?.flatMap(route => route.map(tile => at(tile).y)) ?? [];
+  const routeRange = routeY.length > 0 ? { top: Math.min(...routeY), bottom: Math.max(...routeY) } : null;
+  const lookAtY = spotlight != null ? at(spotlight).y
+    : selectedBand ? (selectedBand[0]! + selectedBand[1]!) / 2
+    : promoted ? at(promoted.tile).y
+    : routeRange ? (routeRange.top + routeRange.bottom) / 2 : focus.y;
+  // Frame the two candidate paths without zooming out further than their endpoints require.
+  const fitHeight = overview ? H : routeRange ? routeRange.bottom - routeRange.top + plot.box + 32 : view.h;
+  const fitted = overview || !!routeRange;
+  const scale = fitted ? Math.max(.01, Math.min(1, view.w / W, view.h / fitHeight)) : 1;
+  const visibleH = view.h / scale;
+  // The choice shelf is outside the viewport, so a selected tile is centered in the actual space it can use.
+  const camY = follow ? Math.min(0, Math.max(visibleH - H, visibleH / 2 - lookAtY)) : 0;
+  const translateY = overview ? (view.h - H * scale) / 2 : camY * scale;
+  const transform = fitted ? `translate(${(view.w - W * scale) / 2}px, ${translateY}px) scale(${scale})` : `translateY(${camY}px)`;
+  return <div className={`v5-board-viewport ${scrollTail !== undefined ? 'v61-scroll' : ''}`} ref={viewport} data-overview={overview ? '' : undefined}>
     {scrollTail !== undefined && <div className="v61-scroll-spacer" aria-hidden="true" style={{ height: H + scrollTail }} />}
-    <div className="v5-board v5-plan v8b-legible" style={{ width: W, height: H, transform: `translateY(${camY}px)` } as CSSProperties}>
+    <div className="v5-board v5-plan v8b-legible" style={{ width: W, height: H, transform, transformOrigin: 'top left' }}>
       {bg ? <img className="v5-plan-bg" src={bg} alt="" aria-hidden="true" draggable={false} /> : <div className="v5-plan-bg v5-plan-fallback" />}
       {rooms.map(({ gate, band }) => {
         const staff = d.bosses[gate];
@@ -95,10 +112,10 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
         const Tag = onBossRoom ? 'button' : 'div';
         // v1.0 W5 R-034: the name starts with the visible text (WCAG 2.5.3); "Staff the … room" follows as screen-reader text
         return <Tag key={gate} {...(onBossRoom ? { type: 'button' as const, onClick: () => onBossRoom(gate), 'data-boss-room': gate } : {})}
-          className={`v5-plan-room ${done ? 'done' : ''} ${next ? 'next' : ''} ${onBossRoom ? 'tappable' : ''}`} style={{ left: W * 0.24, width: W * 0.52, top: (band[0]! + band[1]!) / 2 - W * 0.14, height: W * 0.28 }}>
+          className={`v5-plan-room ${done ? 'done' : ''} ${next ? 'next' : ''} ${onBossRoom ? 'tappable' : ''}`} data-build-spotlight={spotlightGate === gate ? '' : undefined} style={{ left: W * 0.24, width: W * 0.52, top: (band[0]! + band[1]!) / 2 - W * 0.14, height: W * 0.28 }}>
           {url && <img src={url} alt="" aria-hidden="true" draggable={false} />}
           <span><b><GlyphTag kind={gate} />{CONTENT05.board.bosses[gate]}</b>
-            <small>{GATE_LABEL[gate]} · {staff.length ? `${staff.length} on duty` : 'unstaffed'}{done ? ' · cleared' : next ? ' · next' : ''}</small>
+            <small>{GATE_LABEL[gate]} · {staff.length ? `${staff.length} on duty` : 'unstaffed'}{done ? ' · party passed' : next ? ' · next' : ''}</small>
             <i className="v6-room-crew">{staff.map(uid => { const m = company.monsters.find(x => x.uid === uid); return m ? <MonsterSprite key={uid} look={m.look} type={m.type} className={(monsterHp[uid] ?? 1) <= 0 ? 'down' : ''} /> : null; })}</i>
             {onBossRoom && <span className="a11y-sr">. Staff the {GATE_LABEL[gate]} room</span>}
           </span>
@@ -107,6 +124,8 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
       <svg className="v5-plan-paths" width={W} height={H} aria-hidden="true">
         {layout.links.flatMap((next, i) => next.map(j => { const a = at(i), b = at(j); return <line key={`${i}-${j}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={layout.chords.some(c => c.nodes.includes(j) || c.nodes.includes(i)) ? 'shortcut' : ''} />; }))}
         {edit?.links?.map(([a0, b0], k) => { const a = at(a0), b = at(b0); return <line key={`syn-${k}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className="v8-link" />; })}
+        {routes?.map((route, index) => <polyline key={index} className="draft-raid-route" data-route={index + 1}
+          points={route.map(tile => { const p = at(tile); return `${p.x},${p.y}`; }).join(' ')} />)}
       </svg>
       {d.tiles.map((tile, i) => {
         const p = at(i);
@@ -114,6 +133,7 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
         const alive = staff.filter(uid => (monsterHp[uid] ?? 1) > 0).length;
         const step = reach?.get(i);
         const fork = forkOptions.includes(i);
+        const destination = routes?.findIndex(route => route.at(-1) === i) ?? -1;
         const manageable = !!onTile && (tile.kind === 'minion_room' || tile.kind === 'trap' || tile.kind === 'corridor');
         const label = tile.kind === 'trap' ? trapText(tile.trap ?? 'spikes').name : tile.kind === 'minion_room' ? roomName(d, i) : tileText(tile.kind).name;
         const editable = !!edit && i > 0; // v0.8 franchise
@@ -127,7 +147,8 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
           step ? `${step} step${step === 1 ? '' : 's'} away` : '', token?.at === i ? 'the party is here' : ''].filter(Boolean).join(', ');
         const named = facts ? `${label}, ${facts}` : label;
         return <Tag {...(click ? { type: 'button' as const, onClick: click, 'aria-label': editable ? `Edit ${named}${edit!.selected === i ? ' (selected)' : ''}` : fork ? `Send them this way: ${named}` : `Manage ${named}`, ...(editable ? { 'aria-pressed': edit!.selected === i } : {}) } : { role: 'group', 'aria-label': named })}
-          {...tipProps(i)} aria-describedby={tip?.tile === i ? tipId : undefined} data-cat={categoryOf(tile.kind)}
+           {...tipProps(i)} aria-describedby={tip?.tile === i ? tipId : undefined} data-cat={categoryOf(tile.kind)}
+           data-fork-destination={destination >= 0 ? destination + 1 : undefined}
           className={`v5-node v5-tile-${tile.kind} v8b-chit ${plot.circle >= 52 ? 'v8b-roomy' : ''} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''} ${tile.kind === 'campfire' && burnt.includes(i) ? 'v8-ash' : ''}${step && hope?.best === i ? ' jc-best' : ''}${edit ? ` v8-slot${edit.selected === i ? ' v8-selected' : ''}${edit.glow?.includes(i) ? ' v8-glow' : ''}${edit.problems?.includes(i) ? ' v8-problem' : ''}${edit.changed?.includes(i) ? ' v9-changed' : ''}` : ''}`}
           key={promoted?.tile === i ? `p${promoted.key}` : i}
           style={{ left: p.x - plot.box / 2, top: p.y - plot.box / 2, width: plot.box, height: plot.box, '--chit': `${plot.circle}px`, '--chit-inset': `${(plot.box - plot.circle) / 2}px` } as CSSProperties}>

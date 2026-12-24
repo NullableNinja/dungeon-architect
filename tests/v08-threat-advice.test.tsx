@@ -147,7 +147,12 @@ describe('v0.8 WP-08 numbers on choices', () => {
     const trap = d.tiles.findIndex(t => t.kind === 'trap');
     expect(landingQuote(c, c.raid!, trap)).toMatch(/^−\d+ HP each/);
     const fire = d.tiles.findIndex(t => t.kind === 'campfire');
-    if (fire >= 0) expect(landingQuote(c, c.raid!, fire)).toMatch(/^heroes \+\d+% HP$/);
+    if (fire >= 0) {
+      const raid = c.raid!;
+      expect(landingQuote(c, raid, fire)).toBe('no healing at full HP');
+      const injured = { ...raid, heroes: raid.heroes.map((hero, index) => index === 0 ? { ...hero, hp: hero.maxHp - 1 } : hero) };
+      expect(landingQuote(c, injured, fire)).toBe('heroes recover 1 HP total');
+    }
   });
 });
 
