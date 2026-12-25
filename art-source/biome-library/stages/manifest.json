@@ -243,6 +243,246 @@
         "height": 381,
         "estimated": false
       }
+    },
+    {
+      "id": "callcentre-battle-v1",
+      "biome": "callcentre",
+      "kind": "battle",
+      "variant": 1,
+      "file": "callcentre-battle-v1.webp",
+      "existing": false,
+      "place": "The Cubicle Farm",
+      "camera": "straight",
+      "floorBand": {
+        "y": 627,
+        "height": 397,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-battle-v2",
+      "biome": "callcentre",
+      "kind": "battle",
+      "variant": 2,
+      "file": "callcentre-battle-v2.webp",
+      "existing": false,
+      "place": "The Headset Wall",
+      "camera": "straight",
+      "floorBand": {
+        "y": 610,
+        "height": 414,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-battle-v3",
+      "biome": "callcentre",
+      "kind": "battle",
+      "variant": 3,
+      "file": "callcentre-battle-v3.webp",
+      "existing": false,
+      "place": "The Break-Out Booths",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-battle-v4",
+      "biome": "callcentre",
+      "kind": "battle",
+      "variant": 4,
+      "file": "callcentre-battle-v4.webp",
+      "existing": false,
+      "place": "The Endless Aisle",
+      "camera": "deep",
+      "floorBand": {
+        "y": 658,
+        "height": 366,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_mini-v1",
+      "biome": "callcentre",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "callcentre-boss_mini-v1.webp",
+      "existing": false,
+      "place": "The Team Leader’s Desk",
+      "camera": "straight",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_mini-v2",
+      "biome": "callcentre",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "callcentre-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Quality Monitoring Booth",
+      "camera": "straight",
+      "floorBand": {
+        "y": 615,
+        "height": 409,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_mini-v3",
+      "biome": "callcentre",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "callcentre-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Script Library",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_mini-v4",
+      "biome": "callcentre",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "callcentre-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Survey Kiosk",
+      "camera": "deep",
+      "floorBand": {
+        "y": 600,
+        "height": 424,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_mid-v1",
+      "biome": "callcentre",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "callcentre-boss_mid-v1.webp",
+      "existing": false,
+      "place": "The Escalation Suite",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_mid-v2",
+      "biome": "callcentre",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "callcentre-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Training Room",
+      "camera": "straight",
+      "floorBand": {
+        "y": 616,
+        "height": 408,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_mid-v3",
+      "biome": "callcentre",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "callcentre-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Hold Music Studio",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_mid-v4",
+      "biome": "callcentre",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "callcentre-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Wallboard Hall",
+      "camera": "deep",
+      "floorBand": {
+        "y": 600,
+        "height": 424,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_final-v1",
+      "biome": "callcentre",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "callcentre-boss_final-v1.webp",
+      "existing": false,
+      "place": "The Switchboard",
+      "camera": "straight",
+      "floorBand": {
+        "y": 616,
+        "height": 408,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_final-v2",
+      "biome": "callcentre",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "callcentre-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Hold Queue",
+      "camera": "straight",
+      "floorBand": {
+        "y": 603,
+        "height": 421,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_final-v3",
+      "biome": "callcentre",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "callcentre-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Complaints Furnace",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 657,
+        "height": 367,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_final-v4",
+      "biome": "callcentre",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "callcentre-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Call Recording Archive",
+      "camera": "deep",
+      "floorBand": {
+        "y": 583,
+        "height": 441,
+        "estimated": false
+      }
     }
   ]
 }

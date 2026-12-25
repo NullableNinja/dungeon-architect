@@ -12,3 +12,16 @@ Dressing order, left to right and top to bottom:
 | 4 | Transparent | Transparent | Transparent | Transparent |
 
 The stand-ups have a 3 px warm-white cut edge and 24 fully clear rows below the feet. Props were checked on cream and basalt at 64 and 160 px. The mock adds base-contact shadows and composes an example route for art review. Claude owns the in-game board layouts.
+
+# The Hold Line board art
+
+Blue-grey carpet squares alternate their weave direction. A recessed cable trench offers a quiet central machine detail. The Switchboard uses looped sky leads and amber jacks. The supervisor doorway, Escalation suite façade and final Heart grow in size and complexity.
+
+| Row | Cell 1 | Cell 2 | Cell 3 | Cell 4 |
+|---|---|---|---|---|
+| 1 | Corded telephone | Headset stand | Cubicle divider | Stacked paper binders |
+| 2 | Patch cables | Wheeled office chair | Reel recorder | Paper in-tray |
+| 3 | Folding booth screen | Blank wallboard | Brass microphone | Cabinet with mug |
+| 4 | Transparent | Transparent | Transparent | Transparent |
+
+The stand-ups use the same 3 px die-cut edge and 24 clear foot rows as Level B13. The review pairs cream and basalt with a 2×2 carpet repeat and a hand-composed diorama.
