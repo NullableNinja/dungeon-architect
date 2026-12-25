@@ -87,7 +87,7 @@ describe('the campaign on the Site Visit screen (docs/58 §8, §13)', () => {
     expect(width()).toBeLessThanOrEqual(50.5);
     expect(advanceUntil(() => q('[data-banner]')?.dataset.banner === 'CEO DOWN', 120_000)).toBe(true);
     expect(h.get().siteVisit!.tally.bosses).toBe(1);
-    expect(h.get().siteVisit!.notes.some(n => /Mortimer Coalbrook: "Who approved this visit/.test(n.s))).toBe(true);
+    expect(h.get().siteVisit!.notes.some(n => /Mortimer Coalbrook: "Cancel my parking permit/.test(n.s))).toBe(true);
   }, 60_000);
 
   it('the Field Report shows the dossier stars and their Intel; filing lands on the map with the next rival open', async () => {
@@ -102,7 +102,7 @@ describe('the campaign on the Site Visit screen (docs/58 §8, §13)', () => {
     expect(advanceUntil(() => !!q('[data-sheet="report"]'), 20_000)).toBe(true);
     const report = q('[data-sheet="report"]')!;
     expect(report.textContent).toMatch(/Brimstone Solutions/);
-    expect(report.textContent).toMatch(/Their savings are real/);
+    expect(report.textContent).toMatch(/All four dungeons met the budget/);
     expect(report.querySelector('[data-report="stars"]')!.textContent).toMatch(/2\/3/);
     expect(report.querySelector('[data-report="intel-points"]')!.textContent).toMatch(/\+40/);
     expect(q('[data-chapter-opened]')!.textContent).toMatch(/Undertow Logistics/);

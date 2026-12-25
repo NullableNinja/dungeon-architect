@@ -28,6 +28,9 @@ import { WelcomeAboard, welcomeFor, type Welcome } from './juice/WelcomeAboard';
 
 /** Playtest audit: how long a hired candidate's button rests, so a double-tap can't also hire their unseen replacement. */
 export const HIRE_COOLDOWN_MS = 900;
+/** QA 61 #3: who is in a Tavern seat (type, rarity and identity), so a hire's "Hired ✓" never transfers to the replacement. */
+export const candidateKey = (type: string | undefined, rarity: string | undefined, who: { name: string; look?: unknown; personality?: string } | undefined) =>
+  `${type ?? ''}|${rarity ?? ''}|${who?.name ?? ''}|${who?.personality ?? ''}|${JSON.stringify(who?.look ?? null)}`;
 
 /**
  * Package B (docs/proposals/pkg-B §5), only with back-office hiring (Lite + R6): the rate card says why the price is
@@ -93,22 +96,27 @@ function BulkHire({ company, act, onBatch }: { company: CompanyState; act: Act; 
 
 export function TavernScreen({ company, act }: { company: CompanyState; act: Act }) {
   const rarities = tavernRarities(company);
-  const [hired, setHired] = useState<number | null>(null);
+  // QA 61 #3: the rest is keyed by the recruit (slot + identity), not by the card's index: the hired recruit's card says
+  // "Hired ✓"; the replacement who takes the seat shows its own action, resting (disabled) only through the double-tap window.
+  const [hired, setHired] = useState<{ slot: number; who: string } | null>(null);
   useEffect(() => { if (hired === null) return; const t = window.setTimeout(() => setHired(null), HIRE_COOLDOWN_MS); return () => window.clearTimeout(t); }, [hired]);
+  const offers = tavernOffers(company);
+  const whoAt = (i: number) => candidateKey(company.tavern.candidates[i], rarities[i], offers[i]);
   const tavern = CONTENT.floors.tavern;
   const line = tavern.barkeepLines[company.tavern.refresh % tavern.barkeepLines.length];
   const vouchers = exitVouchers(company); // v0.8 recruiting D2
   const [welcome, setWelcome] = useState<Welcome | null>(null); // v1 juice R-014: the "Welcome aboard" polaroid
   const [batch, setBatch] = useState<MonsterInstance[] | null>(null); // Package B: one reveal per ×N hire
   const take = (i: number, voucher: boolean) => {
-    if (hired === i) return; setHired(i);
+    if (hired?.slot === i) return; setHired({ slot: i, who: whoAt(i) });
     act(c => { const next = hire(c, i, { voucher }); const w = welcomeFor(c, next, voucher); if (w) window.setTimeout(() => setWelcome(w), 0); return next; }, 'coin');
   };
-  // v0.9.2 R-012 (DANA-08): "Free" only on as many cards as there are free hires left (the price follows head count);
-  // the others show what they cost once those are used.
+  // QA 61 #2 (supersedes the v0.9.2 R-012 label): a card that is free right now says "Hire · Free", since tapping it
+  // spends a free hire. When the free hires would run out before the board does, it also says what hiring costs next.
   const freeLeft = Math.max(0, TUNING.freeHires - company.monsters.length);
   const costs = company.tavern.candidates.map((type, i) => hireCostFor(company, type, rarities[i]));
-  const freeCards = new Set(costs.map((cost, i) => (cost === 0 ? i : -1)).filter(i => i >= 0).slice(0, freeLeft));
+  const freeCount = costs.filter(cost => cost === 0).length;
+  const nextFrom = freeLeft > 0 && freeCount > freeLeft ? hireCostFor(company, 'goblin_grunt', 'common', company.monsters.length + freeLeft) : null; // the common rate: rarer recruits cost more
   return <div className="v4-screen v4-tavern">
     <SceneBanner id="bg_tavern" />
     <StaffCameo roles={['hr recruiter', 'recruiter']} staffKey="recruiter" fallbackLine="Every hire reports to the first open post. I do the paperwork." className="compact" />
@@ -121,9 +129,9 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
     <div className="v4-candidates">
       {company.tavern.candidates.map((type, i) => {
         const text = monsterText(type), spec = MONSTERS[type];
-        const who = tavernOffers(company)[i]!, rarity = rarities[i]!;
+        const who = offers[i]!, rarity = rarities[i]!;
         const cost = hireCostFor(company, type, rarity);
-        const later = cost === 0 && !freeCards.has(i) ? hireCostFor(company, type, rarity, company.monsters.length + freeLeft) : null; // v0.9.2 R-012
+        const resting = hired?.slot === i, done = resting && hired.who === whoAt(i); // QA 61 #3
         const quirk = CONTENT.adventurers.personalities.find(p => p.id === who.personality);
         return <article key={`${type}-${i}`} data-candidate={type} data-rarity={rarity} className={`v4-candidate ${rarityFrameClass({ type, rarity })}`}>
           <span className="v5-portrait big"><MonsterSprite look={who.look} type={type} pose="action" /></span>
@@ -132,8 +140,8 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
             <p><b>{text.specialName}:</b> {specialFlavorFor(company, type)}</p>
             <q>{text.hireLines[(company.tavern.refresh + company.tavern.candidates.slice(0, i).filter(t => t === type).length) % Math.max(1, text.hireLines.length)]}</q>{/* v1.0 UX pass 2 (#13): same-type candidates never share a line on one screen */}
           </div>
-          <button type="button" className="v4-buy" disabled={company.gold < cost || hired === i} onClick={() => take(i, false)}>{hired === i ? 'Hired ✓' : later !== null ? <>Hire · <UiIcon name="gold" /> {abbreviate(later)}<small className="v92-after-free">after your free hire{freeLeft === 1 ? '' : 's'}</small></> : <>Hire · {cost === 0 ? 'Free' : <><UiIcon name="gold" /> {abbreviate(cost)}</>}</>}</button>
-          {vouchers > 0 && hired !== i && <button type="button" className="v4-secondary v8-voucher-hire" data-voucher-hire={i} disabled={cost === 0} onClick={() => take(i, true)}>{cost === 0 ? 'Already free (keep the voucher)' : 'Hire free (voucher)'}</button>}{/* v0.8 recruiting D2 */}
+          <button type="button" className="v4-buy" disabled={company.gold < cost || resting} onClick={() => take(i, false)}>{done ? 'Hired ✓' : <>Hire · {cost === 0 ? 'Free' : <><UiIcon name="gold" /> {abbreviate(cost)}</>}{cost === 0 && nextFrom !== null && <small className="v92-after-free">{freeLeft === 1 ? 'Your last free hire' : `${freeLeft} free hires left`} · next from <UiIcon name="gold" /> {abbreviate(nextFrom)}</small>}</>}</button>
+          {vouchers > 0 && !done && <button type="button" className="v4-secondary v8-voucher-hire" data-voucher-hire={i} disabled={cost === 0 || resting} onClick={() => take(i, true)}>{cost === 0 ? 'Already free (keep the voucher)' : 'Hire free (voucher)'}</button>}{/* v0.8 recruiting D2 */}
         </article>;
       })}
     </div>

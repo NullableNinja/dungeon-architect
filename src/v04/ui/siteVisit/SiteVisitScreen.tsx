@@ -26,11 +26,12 @@ import { useBack } from '../nav';
 import { prefersReducedMotion } from '../juice/motion';
 import { announce } from '../a11y/announce';
 import { play } from '../sound';
+import { SFX2_MIN_GAP_MS } from '../../audio/paperSfx2'; // doc 62 §2: the walk's footstep pace
 import type { Act } from '../act';
 import { SideScrollBattle, foeName } from './SideScrollBattle';
 import { ApplicantsSheet, CeoDoorSheet, DoorSheet, EventChoiceSheet, FieldReportSheet, MenuSheet, PickSheet, PrizeSheet, RestSheet, SkipContext, readMs, waitLabel } from './VisitSheets';
 import { eventById } from '../../engine/siteVisitEvents';
-import { AgentSprite, CardArt, DAY_W, DayIcon, FoeSprite, ROOM_W, linedUrl, roomUrl, tapeUrl } from './visitArt';
+import { AgentSprite, CardArt, DAY_W, DayIcon, FoeSprite, ROOM_W, linedUrl, roomUrl, signStyle, tapeUrl } from './visitArt';
 import { CompetitorMap, DossierSheet, MapTopBar } from './CompetitorMap';
 import { MergerScene, setLine } from './BuildSheets';
 import { AgentsSheet, type FieldActions } from './FieldAgents';
@@ -95,7 +96,7 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
     setHeroHp(null); setFightIdx(0);
     // A Bullseye stops at the door (its sheet); else the day's kind plays.
     const face = v ? (second ? v.face2 : v.face) : undefined;
-    if (v && face !== undefined && face === v.day && v.day <= VISIT.bullseyeUntil && !todayFixed(v, v.day)) { setPhase('sheet'); play('chest_open'); return; }
+    if (v && face !== undefined && face === v.day && v.day <= VISIT.bullseyeUntil && !todayFixed(v, v.day)) { setPhase('sheet'); play('bullseye'); return; } // doc 62 §2: the Bullseye cue at the secret room's door
     setPhase(nextFor(v ? resolvedKind(v, nudge, second) : undefined));
   };
   const onDoor = (how: 'keycard' | 'redTape' | null) => { const k = v?.door?.kind; act(c => openDoor(c, how), how ? 'chest_open' : 'tap'); setHeroHp(null); setFightIdx(0); setPhase(how ? 'secret' : nextFor(k)); };
@@ -117,11 +118,11 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
         // The CEO's door (Tommy's playtest): the threat read and a partial report, before anyone goes in.
         if (k === 'boss') { setCeoRead(bossRead(company, v)); setPhase('ceodoor'); }
         else if (k) { act(c => resolveDay(rollDay(c), 0)); setFightIdx(0); setPhase(nextFor(k)); }
-        else { act(rollDay); play('dice_shake'); setPhase('rolling'); }
+        else { act(rollDay); play('d20_roll'); setPhase('rolling'); } // doc 62 §2: pack 2's d20
       });
       else if (phase !== 'ceodoor') setPhase('ready');
     } else if (stage === 'roll') {
-      if (phase === 'rolling') after(s(reduced ? 200 : PACE.rollMs), () => { play('dice_land'); setPhase('landed'); });
+      if (phase === 'rolling') after(s(reduced ? 200 : PACE.rollMs), () => { play('d20_land'); setPhase('landed'); });
       else if (phase === 'landed') { if (v.face === undefined) resolve(0); else if (auto || (v.redTape < 1 && v.face2 === undefined)) after(s(PACE.landMs), () => resolve(0)); }
       else setPhase('landed');
     } else if (phase === 'intro') after(readMs(today.filter(x => !/^Victory|^Phase/.test(x)).at(-1) ?? '', speed, s(PACE.introMs)), () => setPhase('play'));
@@ -140,6 +141,14 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
     else setPhase('sheet');
     return () => window.clearTimeout(t);
   }, [v?.stage, v?.day, v?.face, v?.tally.fights, phase, auto, speed, menu, reduced, skip, merging]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Doc 62 §2: footsteps while the agent walks to the next door, never closer than walk_step's own repeat gap.
+  useEffect(() => {
+    if (phase !== 'walk' || menu) return;
+    play('walk_step');
+    const id = window.setInterval(() => play('walk_step'), SFX2_MIN_GAP_MS.walk_step + 10);
+    return () => window.clearInterval(id);
+  }, [phase, menu]);
 
   // Keyboard: Space next day, A toggles Auto (1–3 are the pick sheet's).
   const canNext = !!v && !auto && !menu && !merging && ((v.stage === 'morning' && phase === 'ready') || (v.stage === 'dusk' && phase === 'sheet'));
@@ -269,7 +278,7 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
         onPartial={() => { act(c => clockOut(c, { partial: true }), 'stamp'); setPhase('after'); }} />}
       {!menu && phase === 'play' && v.last?.kind === 'rest' && <RestSheet v={v} speed={speed} onDone={() => setPhase('sheet')} />}
       {!menu && phase === 'sheet' && v.stage === 'over' && report && <FieldReportSheet r={report} seed={company.seed} filing={false}
-        onFile={() => { act(c => fileReport(c, Date.now()), 'claim'); setFiled(true); setDesk({ view: 'map', chapter: v.chapter }); setPhase('ready'); }} />}
+        onFile={() => { act(c => fileReport(c, Date.now()), 'field_report'); /* doc 62 §2 */ setFiled(true); setDesk({ view: 'map', chapter: v.chapter }); setPhase('ready'); }} />}
       {menu && <MenuSheet v={v} reduced={reduced} onReduced={setReduced} onClose={() => setMenu(false)} onLeave={onClose}
         onClockOut={() => { act(clockOut, 'stamp'); setMenu(false); setPhase('after'); }} preset={v.preset ?? 'balanced'} onPreset={p => act(c => setPreset(c, p, Date.now()))} />}
     </div>
@@ -290,7 +299,7 @@ function World({ offset, chapter, walking, speed }: { offset: number; chapter: n
   const first = Math.max(0, Math.floor(offset / ROOM_W) - 1);
   const rooms = Array.from({ length: 4 }, (_, k) => first + k);
   return <div className="sv-world" aria-hidden="true" style={{ transform: `translateX(${-offset}px)`, transition: walking ? `transform ${Math.round(PACE.walkMs / speed)}ms ease-in-out` : 'none' }}>
-    {rooms.map(i => { const r = roomUrl(i, chapter); return <div key={i} className="sv-room" style={{ left: i * ROOM_W, ...(r.url ? { backgroundImage: `url("${r.url}")` } : {}) }}><span className="sv-sign">{r.sign.toUpperCase()}</span></div>; })}
+    {rooms.map(i => { const r = roomUrl(i, chapter); return <div key={i} className="sv-room" style={{ left: i * ROOM_W, ...(r.url ? { backgroundImage: `url("${r.url}")` } : {}) }}><span className="sv-sign" style={r.plate ? signStyle(r.plate) as CSSProperties : undefined}>{r.sign.toUpperCase()}</span></div>; })}
   </div>;
 }
 

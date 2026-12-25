@@ -1,0 +1,34 @@
+// 20261225-claude-fixes-004: on a CA-1 walk panel (Undertow's sewer and postal, and Pandemonium's borrowed postal) the
+// department sign hangs on the panel's own blank sign plate, not ~20 px above it. Rooms without a plate (the biome
+// library's stages) keep the hanging sign at the top.
+import { describe, expect, it } from 'vitest';
+import { ROOM_W, roomUrl, signStyle } from '../src/v04/ui/siteVisit/visitArt';
+import { STAND_INS } from '../src/v04/ui/siteVisit/standIns';
+
+describe('the department sign on a CA-1 walk panel', () => {
+  it('every walk panel room knows its plate; a stage room has none', () => {
+    const undertow = Array.from({ length: 8 }, (_, i) => roomUrl(i, 2)).filter(r => /-walk_\d/.test(r.url ?? ''));
+    expect(undertow.length).toBeGreaterThan(0);
+    for (const r of undertow) expect(r.plate).toBeDefined();
+    expect(roomUrl(0, 1).plate).toBeUndefined(); // Brimstone's basement stage: no plate in the art
+    expect(roomUrl(0, 7).plate).toBeDefined(); // Pandemonium borrows the postal panels
+  });
+  it('the sign is centred on the plate: the stage is drawn 585 px wide and bottom-aligned', () => {
+    const k = ROOM_W / 960;
+    const [x, y] = STAND_INS.plates.sewer![0]!;
+    const s = signStyle({ x, y });
+    expect(s['--sv-sign-left']).toBe(`${(x * k).toFixed(1)}px`);
+    expect(s['--sv-sign-top']).toBe(`max(30px, calc(100% - ${((640 - y) * k).toFixed(1)}px))`);
+    expect(s['--sv-sign-shift']).toBe('-50%');
+    // The panel draws its own chains; the sign's show only once the plate is cropped off a short scene.
+    expect(s['--sv-chain']).toBe(`clamp(0px, calc(30px + ${((640 - y) * k).toFixed(1)}px - 100cqh), 14px)`);
+    // On a 382 px scene (390×844) the plate's centre is about 55 px down, where the sign now hangs.
+    expect(382 - (640 - y) * k).toBeGreaterThan(45);
+  });
+  it('the plates sit where the CA-1 art draws them (centres measured on the 960×640 stages)', () => {
+    for (const panels of [STAND_INS.plates.sewer!, STAND_INS.plates.postal!]) {
+      expect(panels).toHaveLength(4);
+      for (const [x, y] of panels) { expect(x).toBeGreaterThan(470); expect(x).toBeLessThan(495); expect(y).toBeGreaterThan(70); expect(y).toBeLessThan(110); }
+    }
+  });
+});

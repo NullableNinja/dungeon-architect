@@ -4246,3 +4246,73 @@ Each commit must include at least one new change marker. Include date/time with 
 - Agent gates on that tree: tsc clean; vitest 2131 passed / 77 skipped; `LONG_GUARDS=1` v10-balance 54/54; build; 16 validators PASS; bake check 0 to bake; e2e 76 passed, 1 flaky, 1 skipped.
 - fps under 4× throttle on a loaded host stays within ±10% of v0.19.0. The 42 ms median-frame fallback drops props and decals. A real-phone check is still open.
 - Full gates in `release.sh 0.20.0`. Package A becomes v0.21.0. [Work log](worklogs/claude/20261225-claude-v0200-001.md).
+
+<!-- change: 20261225-claude-fixes-001 -->
+### 20261225-claude-fixes-001 — QA 61 findings 1–5 fixed (build sheet, free-hire label, Hired ✓, Autopilot targets, party header)
+- Date: 2026-12-25 UTC. Actor: Claude (polish and fixes sub-agent). Base v0.19.0 (6dbd446); not pushed.
+- **Fixes** ([doc 61 fixes section](docs/audits/61_QA_V011.md)):
+  - the build sheet scrolls the board clear of itself, the Diorama board rings the spotlit tile, and Sign off is sticky again;
+  - every free card says "Hire · Free" and, on the last free hire, "next from 50";
+  - "Hired ✓" is keyed by seat and recruit, not by card index;
+  - Autopilot buttons are 44 px;
+  - a long party name wraps and truncates, so portraits never overlap.
+- Tests written first: `tests/qa-v011.test.tsx`; `tests/e2e/qa-v011.e2e.mjs` (both phone sizes). The R-012 label assertion is superseded.
+- **Gates:**
+  - tsc 0; build OK; 16 validators PASS;
+  - vitest 2111 passed / 0 failed;
+  - `LONG_GUARDS`: 54;
+  - phone e2e: 78 passed, 1 flaky (town, passed on retry), 1 skipped.
+- Shared files: RaidView.tsx (BuildSheet), TavernScreen.tsx, v05.css and v06.css (declarations only), system.css §10b. No Package A files. [Work log](worklogs/claude/20261225-claude-fixes-001.md).
+
+<!-- change: 20261225-claude-fixes-002 -->
+### 20261225-claude-fixes-002 — Competitor Analysis copy applied to the mode (words only)
+- Date: 2026-12-25 UTC. Actor: Claude (polish and fixes sub-agent). Not pushed.
+- **Source:** ChatGPT's copy (`docs/copy/competitor-analysis.json`, PR #76) is mapped by doc 58 id into `src/v04/content/siteVisit/` (rivals, CEOs, elites, cards and events) by the new `tools/copy/apply-competitor-copy.mjs`.
+- **Words only.** Of 894 lines, 586 were applied and 198 were already identical. The rest are kept:
+  - 71 lines whose numbers differ from the runtime (doc 58 drafts the build changed);
+  - 39 lines held by review (`tools/copy/competitor-copy-holds.json`, each with its reason): mechanics the runtime does not have, lost costs, and "reroll" for "Revise and resubmit".
+- **Unmapped (no runtime target):**
+  - 8 dossiers, 24 CEO phase and victory lines, 22 elite intros;
+  - 12 Field Report headlines and 6 stop lines (the stop cue keeps "A good place to stop");
+  - 5 secret-room "Walk past" choices;
+  - events L4 and M17 (their choices do not line up).
+- **Runtime words with no copy entry:** PC1, PC2, the pact choices, outcome lines, effect lines, sets, signs and gossip ([work log](worklogs/claude/20261225-claude-fixes-002.md)).
+- **Gates:**
+  - checker `PASS: 224 entries`; content-gate and site-visit tests 251 passed;
+  - tsc 0; build OK; 16 validators PASS;
+  - vitest 2111 passed / 0 failed;
+  - `LONG_GUARDS`: 54;
+  - phone e2e: 78 passed, 1 flaky (tabs 8h: a "Got it" tap timed out, passed on retry), 1 skipped.
+- Shared files: siteVisit content JSON, siteVisit.ts (`gapFix` card name), two site-visit tests.
+
+<!-- change: 20261225-claude-fixes-003 -->
+### 20261225-claude-fixes-003 — sound pack 2's four Site Visit cues wired (d20, Bullseye, footsteps, Field Report)
+- Date: 2026-12-25 UTC. Actor: Claude (polish and fixes sub-agent). Not pushed.
+- **Cues:** all play through `sound.ts`, behind the Sound setting and pack 2's repeat gaps.
+  - `d20_roll` and `d20_land` on the day roll (replacing the generic dice cues there);
+  - `bullseye` when the die shows the day (the secret room's door);
+  - `walk_step` while the agent walks, at its 250 ms gap;
+  - `field_report` when the report is filed (the action's cue, replacing `claim`).
+- Test first: `tests/site-visit-sfx2.test.tsx` (failed 3/4 before the wiring; passes 4/4 after).
+- **Gates:**
+  - tsc 0; build OK; 16 validators PASS;
+  - `LONG_GUARDS`: 54;
+  - vitest 2113 passed, 2 timed out under load average 27–30 (the shared machine during e2e): v10-balance's 60 s 3-incident case and v12-board-stage's 5 s axe case. Both pass on rerun (63 passed), and the long run passed the same case;
+  - phone e2e: 77 passed, 2 flaky (tabs 8h and town: tap timeouts under load, passed on retry), 1 skipped.
+- Shared file: SiteVisitScreen.tsx. [Work log](worklogs/claude/20261225-claude-fixes-003.md).
+
+<!-- change: 20261225-claude-fixes-004 -->
+### 20261225-claude-fixes-004 — the Site Visit's department sign hangs on the CA-1 walk panel's sign plate
+- Date: 2026-12-25 UTC. Actor: Claude (polish and fixes sub-agent). Not pushed.
+- **Fix:** the sign hung at a fixed 18 px on every room, so on CA-1's walk panels (Undertow's sewer and postal, borrowed by Pandemonium) it floated 8–25 px above the panel's blank plate.
+  - Each panel's plate centre is measured into `STAND_INS.plates`.
+  - `signStyle` centres the sign on it through CSS variables. The existing `.sv-sign` rule reads them, with the old values as defaults; no new selectors.
+  - On a scene too short to show the plate (360×640) the sign keeps its top place and chains.
+- **Measured at 390×844:** sign centres y55/56/39/39 (sewer) and y46 (postal), on plate centres 55/56/38/38 and 46–48. Plain rooms are unchanged.
+- Test first: `tests/site-visit-sign.test.ts`.
+- **Gates:**
+  - tsc 0; build OK; 16 validators PASS;
+  - vitest 2117 passed. One timeout under load (v10-navigation's 30 s bar case) passed on rerun;
+  - `LONG_GUARDS`: 54;
+  - phone e2e: 77 passed, 2 flaky (tabs 3h and 8h: tap timeouts at load average 30–40, passed on retry), 1 skipped.
+- Shared files: siteVisit.css (declarations), standIns.ts, visitArt.tsx, SiteVisitScreen.tsx. [Work log](worklogs/claude/20261225-claude-fixes-004.md).

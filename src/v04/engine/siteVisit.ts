@@ -1015,7 +1015,7 @@ const ratioText = (r: number) => (r >= 10 ? 'more than 10\u00d7' : `about ${Math
 /** One sentence on what closes the gap (a card, a stat, an Intelligence Division node). */
 export function gapFix(gap: 'damage' | 'survival'): string {
   return gap === 'damage'
-    ? 'More damage closes it: level an active skill towards evolving, pair a department, or take Cross-Departmental Training (and Self-Defence Course, once the Intelligence Division opens).'
+    ? 'More damage closes it: level an active skill towards evolving, pair a department, or take Cross-Dept Training (and Self-Defence Course, once the Intelligence Division opens).'
     : 'Staying power closes it: Office Snack Stash, Ergonomic Workshop or Blood Donation, and a Break Room before the door (and Fitness Allowance, once the Intelligence Division opens).';
 }
 const readCache = new Map<string, FightRead>();

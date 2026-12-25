@@ -8,7 +8,7 @@
    "name": "Brimstone Solutions",
    "short": "Brimstone",
    "trade": "Facilities management",
-   "line": "Facilities management. Everything is out of order, on purpose.",
+   "line": "Keeping overhead low, including the ceiling.",
    "personality": "Penny-pinching",
    "accent": "#D8401C",
    "premises": [
@@ -27,7 +27,7 @@
    ],
    "tune": {
     "boss": {
-     "hp": 5.0,
+     "hp": 5,
      "hit": 1.33
     }
    },
@@ -37,7 +37,7 @@
     "art": "archdemon_vp",
     "stats": "hydra_board_member",
     "quote": "Who approved this visit? Find out, then fire them.",
-    "exit": "Who approved this visit? Find out, then fire them. Then fire the lights.",
+    "exit": "Cancel my parking permit. Leave my name on the energy savings.",
     "phases": [
      {
       "name": "Cost Control",
@@ -83,9 +83,9 @@
     "BR5"
    ],
    "story": {
-    "briefing": "Brimstone runs four dungeons on the budget of one. Find out how.",
-    "memo": "Memo: all lightbulbs are now decorative.",
-    "finding": "Their savings are real. So are the cave-ins."
+    "briefing": "Inspect four dungeons on one budget. Bring a torch and keep the receipt.",
+    "memo": "All bulbs are now display stock. Staff may admire them during daylight hours.",
+    "finding": "All four dungeons met the budget. The ceilings are under review."
    },
    "gossip": [
     "Brimstone's CEO keeps the thermostat locked in a safe.",
@@ -106,7 +106,7 @@
    "name": "Undertow Logistics",
    "short": "Undertow",
    "trade": "Pipes and post",
-   "line": "Pipes and post. Everything flows downhill, and so does blame.",
+   "line": "Every parcel has a destination. Every delay has a department.",
    "personality": "Efficient and overworked",
    "accent": "#23968B",
    "premises": [
@@ -127,7 +127,7 @@
     "enemyHp": 1.05,
     "enemyHit": 1.488,
     "boss": {
-     "hp": 6.0,
+     "hp": 6,
      "hit": 1.45
     },
     "elite": {
@@ -140,8 +140,8 @@
     "title": "Managing Director",
     "art": "kraken_logistics_chief",
     "stats": "kraken_logistics_chief",
-    "quote": "Sign here. And here. And here.",
-    "exit": "Sign here. And here. And... you've signed for your own defeat. Oh. Mine.",
+    "quote": "Express service. Two strikes per delivery. My aide gets one return trip.",
+    "exit": "Please sign here. That's proof of my departure, for my records.",
     "phases": [
      {
       "name": "Express",
@@ -166,7 +166,7 @@
      "day": 10,
      "name": "Night Courier",
      "type": "hellhound_courier",
-     "trait": "Double delivery",
+     "trait": "Double Delivery",
      "special": "double_strike",
      "traitText": "strikes twice"
     },
@@ -174,7 +174,7 @@
      "day": 20,
      "name": "Sorting Supervisor",
      "type": "gargoyle_night_guard",
-     "trait": "Return to sender",
+     "trait": "Return to Sender",
      "special": "counter",
      "traitText": "hits back when hit"
     }
@@ -187,9 +187,9 @@
     "UN5"
    ],
    "story": {
-    "briefing": "Undertow delivers anything anywhere. Ask them where our parcels went.",
-    "memo": "Memo: blame is to be routed via the sluice.",
-    "finding": "Their post arrives. Recommend: do not tell our post room."
+    "briefing": "Ask Undertow where our parcels went. Start upstream.",
+    "memo": "Route complaints downhill. Urgent complaints may go through the sluice.",
+    "finding": "Our parcels arrived. Their missing parcel form was among them."
    },
    "gossip": [
     "Undertow misdelivers one parcel in three, on purpose, for morale.",
@@ -210,7 +210,7 @@
    "name": "Ossuary & Quill LLP",
    "short": "Ossuary & Quill",
    "trade": "Records and litigation",
-   "line": "Records and litigation. They will see you in court, and in the crypt.",
+   "line": "Counsel for the building and most of its contents.",
    "personality": "Pedantic and litigious",
    "accent": "#7B4799",
    "premises": [
@@ -243,7 +243,7 @@
     "art": "lich_accountant",
     "stats": "fallen_angel_chaplain",
     "quote": "Objection. To you, generally.",
-    "exit": "Objection overruled. By you. Unprecedented. I shall cite it.",
+    "exit": "Objection overruled. I'll write the judgment myself, since I have the pen.",
     "phases": [
      {
       "name": "Objection",
@@ -289,9 +289,9 @@
     "OQ5"
    ],
    "story": {
-    "briefing": "Ossuary & Quill sued us twice last quarter. Bring a pen.",
-    "memo": "Memo: visitors may be billed in six-minute increments.",
-    "finding": "Every room has a lawyer. Several rooms are lawyers."
+    "briefing": "They sued us twice last quarter. Take notes on paper we own.",
+    "memo": "Visitors may be billed in six-minute increments. Waiting to object counts.",
+    "finding": "The archive retains everything, including the lawyers who work there."
    },
    "gossip": [
     "Ossuary & Quill bill the coffee machine for its own time.",
@@ -312,7 +312,7 @@
    "name": "Gildmaw Capital",
    "short": "Gildmaw",
    "trade": "A vault and a members' club",
-   "line": "A vault downstairs, a tasting menu upstairs, a fee for both.",
+   "line": "Private wealth, with a soup course.",
    "personality": "Greedy and opulent",
    "accent": "#EAAA25",
    "premises": [
@@ -344,8 +344,8 @@
     "title": "Chair",
     "art": "dragon_cfo",
     "stats": "dragon_cfo",
-    "quote": "Put it on my tab. I don't have a tab. I have a bank.",
-    "exit": "Put it on my tab. I don't have a tab. I have a bank.",
+    "quote": "My fortune grows as we speak. Each hit you take costs 5 petty cash.",
+    "exit": "Close my account. The bread still goes on the house.",
     "phases": [
      {
       "name": "Hoard",
@@ -391,9 +391,9 @@
     "GC5"
    ],
    "story": {
-    "briefing": "Gildmaw has a vault under a restaurant. Order the soup; check the vault.",
-    "memo": "Memo: the soup is now a financial product.",
-    "finding": "Starters from 400 gold. Mains are a mortgage."
+    "briefing": "Order the soup. Find out what the restaurant keeps under the kitchen.",
+    "memo": "Today's soup is a financial product. Bread remains separately priced.",
+    "finding": "Starters begin at 400 gold. The mains come with a mortgage application."
    },
    "gossip": [
     "Gildmaw charges a fee to read its fee schedule.",
@@ -414,7 +414,7 @@
    "name": "Slagworks Industries",
    "short": "Slagworks",
    "trade": "Hardware and IT",
-   "line": "Hardware and IT. Move fast and melt things.",
+   "line": "The update ships while the metal is still hot.",
    "personality": "Move fast and melt things",
    "accent": "#FF8A2A",
    "premises": [
@@ -445,7 +445,7 @@
     "art": "chimera_liaison",
     "stats": "chimera_liaison",
     "quote": "Have you tried turning me off and on again? Don't.",
-    "exit": "Have you tried turning me off and on again? Don't.",
+    "exit": "Please mark me down as failed equipment. Skip the satisfaction survey.",
     "phases": [
      {
       "name": "Hot Patch",
@@ -491,9 +491,9 @@
     "SW5"
    ],
    "story": {
-    "briefing": "Slagworks ships updates daily. Find out what they break.",
-    "memo": "Memo: rollback is not an option, it is a lifestyle.",
-    "finding": "Their servers run hot. Their staff run hotter."
+    "briefing": "Watch them ship an update. Check what stops working after it lands.",
+    "memo": "Rollback has moved from the incident guide to the staff handbook.",
+    "finding": "Server cooling works. The engineers have applied to use it."
    },
    "gossip": [
     "Slagworks pushes to production from the canteen.",
@@ -514,7 +514,7 @@
    "name": "Spire Strategy Group",
    "short": "Spire",
    "trade": "Consultants",
-   "line": "Consultants. They will reframe your defeat as a learning.",
+   "line": "Every outcome has a slide.",
    "personality": "Jargon",
    "accent": "#5FB8E8",
    "premises": [
@@ -546,8 +546,8 @@
     "title": "Managing Partner",
     "art": "djinn_concierge",
     "stats": "djinn_concierge",
-    "quote": "Let's take this offline. Permanently.",
-    "exit": "Let's take this offline. Permanently. In a framework.",
+    "quote": "We've reframed your attack as an area for reduction. Department bonuses are off.",
+    "exit": "Put the framework in the appendix. Give them the exit slide.",
     "phases": [
      {
       "name": "Reframe",
@@ -593,9 +593,9 @@
     "SS5"
    ],
    "story": {
-    "briefing": "Spire charges us for advice. Find out whether they take their own.",
-    "memo": "Memo: 'failure' is now 'pre-success'.",
-    "finding": "Four quadrants, no exit."
+    "briefing": "We have paid for their advice. Find out whether they follow it.",
+    "memo": "Please move failed projects to the pre-success column.",
+    "finding": "The framework has four quadrants. None was marked Exit."
    },
    "gossip": [
     "Spire's whiteboards are worth more than its furniture.",
@@ -616,7 +616,7 @@
    "name": "Pandemonium People Services",
    "short": "Pandemonium",
    "trade": "Outsourced HR and support",
-   "line": "Outsourced HR and customer service. Your call is important.",
+   "line": "Your complaint is in excellent hands and a very long queue.",
    "personality": "Scripted",
    "accent": "#9e2c10",
    "premises": [
@@ -649,8 +649,8 @@
     "title": "Chief Customer Officer",
     "art": "banshee_receptionist",
     "stats": "archdemon_vp",
-    "quote": "Your call is important to us. Please hold.",
-    "exit": "Your call has been... ended. Thank you for calling.",
+    "quote": "Thank you for holding. Turn your headset down. The service agreement reduces your speed by 15%.",
+    "exit": "Your call has ended. Keep the reference number if you want a record of it.",
     "phases": [
      {
       "name": "Please Hold",
@@ -675,7 +675,7 @@
      "day": 10,
      "name": "Team Leader, Inbound",
      "type": "banshee_receptionist",
-     "trait": "Please hold",
+     "trait": "Please Hold",
      "special": "scream",
      "traitText": "may stun you with a scream"
     },
@@ -696,9 +696,9 @@
     "PP5"
    ],
    "story": {
-    "briefing": "Pandemonium handles everyone's complaints. File one.",
-    "memo": "Memo: hold music to play during fights.",
-    "finding": "Average wait: six centuries. Recommend: no."
+    "briefing": "File a complaint. Time how long it takes to reach a person.",
+    "memo": "Play the hold music through every fight. Leave the microphone muted.",
+    "finding": "Average hold time is six centuries. The survey arrived first."
    },
    "gossip": [
     "Pandemonium's hold music has a sequel.",
@@ -720,7 +720,7 @@
    "name": "Infernal Holdings",
    "short": "Infernal Holdings",
    "trade": "The parent group",
-   "line": "The parent group. Owns every rival on this map. Possibly you.",
+   "line": "Each firm has its own letterhead. The ink comes from upstairs.",
    "personality": "Smooth and all-knowing",
    "accent": "#23304B",
    "premises": [
@@ -753,7 +753,7 @@
     "art": "hydra_board_member",
     "stats": "hydra_board_member",
     "quote": "We have an appointment. Nobody has an appointment.",
-    "exit": "You audited my whole portfolio. Impressive. You're hired. You were always hired.",
+    "exit": "You audited the portfolio. Take the board pack, including the page about us.",
     "phases": [
      {
       "name": "Delegation",
@@ -803,9 +803,9 @@
     "IH5"
    ],
    "story": {
-    "briefing": "Infernal Holdings owns them all. We have an appointment. Nobody has an appointment.",
-    "memo": "Memo: the competition is a wholly owned subsidiary.",
-    "finding": "We are the competition. Please advise."
+    "briefing": "Infernal Holdings owns our rivals. We appear to have an appointment.",
+    "memo": "All competitors in the board pack are wholly owned subsidiaries. Check the appendix.",
+    "finding": "Our floor plans were filed with the competition. Obtain a copy of the register."
    },
    "gossip": [
     "Infernal Holdings' org chart is a circle.",
