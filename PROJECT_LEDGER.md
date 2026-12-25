@@ -3094,3 +3094,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - [a11y.e2e.mjs](tests/e2e/a11y.e2e.mjs): the 20 h room walk closes explainers before each tab as well as after. A new-Title card popping up between rooms blocked the HQ tap.
   - release.sh's phone smoke now runs with `--retries=1`. A test that fails twice still blocks the release, and Playwright reports a pass on retry as "flaky".
 - **Evidence:** the Big Call check passes after the fix. The phone a11y + tabs suite on the patched release copy: 24 passed, and the 20 h walk failed until the explainer change. The full gates follow in release.sh. [Work log](worklogs/claude/20261225-claude-v0130-fix-001.md).
+
+<!-- change: 20261225-claude-v0130-live-001 -->
+### 20261225-claude-v0130-live-001 — v0.13.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.13.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 68428de (bundle index-CArN54tv.js) after 60 s. Live phone smoke: 1 failed 55 passed 1 passed .
