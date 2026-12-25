@@ -4652,3 +4652,17 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0230-live-001 — v0.23.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.23.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 01b9de5 (bundle index-MuBKnFKv.js) after 50 s. Live phone smoke: 1 failed 102 passed 1 passed .
+
+<!-- change: 20261225-claude-v0240-001 -->
+### 20261225-claude-v0240-001 — version 0.24.0: the Crew Org Chart and monster file, Vera's QA fixes, gentler sudden-death heals
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merged on v0.23.0, each through `claude/v1-next`:**
+  - The Crew screens (`claude/v1-crew-screens` fe4dc61, `20261225-claude-crew-screens-001`, cloud session). Conflicts were in 5 stylesheets and the CSS baseline. Where both sides had deleted selectors from one list, only the selectors both kept stay; every dropped class was checked as unused in `src/v04/ui`. The baseline was regenerated and only shrinks.
+  - Vera's exploit and economy pass (`claude/v1-qa-vera` d6396b0, `20261225-claude-qa-vera-*`, `docs/audits/2026-12-25-v022-qa-vera.md`): VQ-01, an Exclusivity Deal with every slot maxed could lock the Competitor Analysis; VQ-02, Field Agents' second copy paid a Training point every visit. No balance values changed.
+- **Change:** sudden-death heals now scale by `speed^suddenDeathHealExp` (0.75, about 3.8×). Hits stay 6× and damage over time √6. The banner now says it. See the doc 43 decision row.
+- **Battle replay fixture:** re-recorded (38 of 600 battles change: the ones that reach sudden death with a healer). Its `engine` field says so.
+- **Gates:**
+  - tsc 0.
+  - Full vitest: 2377 passed, 0 failed (with the √6 value; heals are the only change since).
+  - `LONG_GUARDS=1` v10-balance + pkgA-balance + replay: 61/61 at 0.75. At 0.5, the dedicated-player guard failed on one seed (fill at 8 h 85.2 against 90); at 1, it passes.
+- Full gates in `release.sh 0.24.0`. [Work log](worklogs/claude/20261225-claude-v0240-001.md).
