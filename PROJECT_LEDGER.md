@@ -4701,6 +4701,23 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Evidence:** `tsc` 0; full vitest on the final tree 151 files, 2,207 passed / 77 skipped / 0 failed; `tests/pkgB-crew.test.tsx` 31 (10 new: filters combined, empty state, grouped paging, select-bar reason, auto-equip, Staff every desk bill = `staffEveryDesk`, take off = `unequip`, rename = `renameMonster`, service record, manual Merger = `promoteAndPlace`); `LONG_GUARDS=1` v10-balance 54 passed (362 s); build OK; 16 art validators PASS; phone e2e (all `tests/e2e/*.e2e.mjs`, webServer `npx vite preview --port 4849`, `--retries=1 --trace off`) 89 passed, 1 skipped, 0 failed; new `crew.e2e.mjs` checks axe 0 serious, 12 px text, 44 px targets and accessible names on every new surface, 3 h and 20 h, both phones. Screenshots 390×844 and 360×640 (DSF 2), fresh / 3 h / 20 h beside both prototypes, looked at. [Work log](worklogs/claude/20261225-claude-crew-screens-001.md).
 - **Shared files touched:** `engine/bulk.ts` (helpers only), `V04App.tsx` (CrewScreen props, Defend yields its fill on Crew), `StaffingPlan.tsx` (controlled open), `guide/tours.ts` (two targets), handbook copy (`help/handbook.ts`, `content/handbook.json`), old sheets (deletions only) and `css-baseline.json` (lowered), `tests/e2e/session.mjs` (one selector), `tests/e2e/staffing-drag.e2e.mjs` (opens the plan from Crew actions). **Open:** Owned bonus (Tommy); tap → frame ~30 ms over base, within the bound.
 
+<!-- change: 20261225-claude-dungeons-first-001 -->
+### 20261225-claude-dungeons-first-001 — Package A prototype 03: Dungeons, board first, with staffing on the board
+- Date: 2026-12-25 UTC. Actor: Claude (front-end engineer sub-agent, cloud session). Branch `claude/v1-dungeons-first`, on merge 288d99d (the WIP snapshot ccb21b4 and the prototypes 78d4e49 merged with `origin/claude/v1-next` f272692). Version unchanged.
+- **Built (short screens, ≤ 900 px tall, so every phone):** the board is the screen: one header (‹ name ›, then D · Package A's rank track · Raid n of m), the board, and one row (Now, Edit, Office). Cards, goals, chips and the to-do list move into an Office sheet (Staff, Supervisor, Goals). Package A's Projects chip floats top right on the board; the floor-plan note and the orientation offer fold onto the board's bottom edge.
+- **Staffing on the board:** posts show their guards' faces; the Break room pill opens a tray of idle monsters (strongest first): drag one onto a post, or tap it then a post; while carrying, posts show their fit. Best team (this dungeon, only when it raises PWR); Upgrade posts ×1 / ×10 / Max (every dungeon, frontier first) in a sheet that lists each swap; Undo. All through the engine's `station` / `unstation`, `monsterPower` and `staffAll`; the Arrange posts drag layer and verdicts are reused unchanged. No staffing rule changed.
+- **Fix:** far rows of dense boards: a tap in two stops' overlap goes to the nearer stop (BoardStage `nearestTap`). Home plates just below the board's edge pin to it, whole.
+- **Evidence:** tsc 0; touched suites pass (new `tests/v20-dungeons-first.test.tsx`, 11); new `tests/e2e/dungeons-first.e2e.mjs` 20/20 (both sizes, repeated twice). Board share 390×844: 61% (fresh, 3 h, 20 h); 360×640: 48%. Full gates in `-002`. [Work log](worklogs/claude/20261225-claude-dungeons-first-001.md).
+- **Shared files touched:** `HomeScreen.tsx`, `board/BoardStage.tsx`, `AwayGoals.tsx` (optional `row`), `bulk/BulkControl.tsx` (optional `onSize`), `help/Help.tsx` (compact offer), `tests/v1-polish.test.tsx` (two fold tests).
+
+<!-- change: 20261225-claude-dungeons-first-002 -->
+### 20261225-claude-dungeons-first-002 — Dungeons, board first: gates, speed and plate fixes
+- Date: 2026-12-25 UTC. Actor: Claude (front-end engineer sub-agent, cloud session). On 0d672ea (`-001`). Version unchanged.
+- **Fixes:** the guards' faces on posts get their own compositor layer (they cost ~10% of pan frames on the 20 h save; now even with v1-next); only a plate the board's bottom edge would cut lifts above it (no pile-ups on a small board); an unused prop removed.
+- **Gates:** tsc 0; full vitest (on 0d672ea) 164 files passed / 13 skipped, 2384 tests passed / 78 skipped / 0 failed; `LONG_GUARDS=1` v10-balance 54/54; build OK; 16 validators PASS; full phone e2e (`vite preview --port 4847`, `--retries=1 --trace off`) 117 passed, 1 skipped, 0 failed, 0 flaky; touched suites and 3 e2e files rerun after the last fixes, all passed.
+- **Speed (4× CPU, no GPU, interleaved with a v1-next build):** pan 20 h 227–237 frames vs 217–239 before; 3 h 44–49 fps vs 42–51; raid probe 20 h 58 vs 57 fps, 3 h 58 vs 58.
+- **Screens:** prototype-vs-build sheets in `docs/proposals/prototypes/pkg-A/shots/build/`. Board share 61% at 390×844, 48% at 360×640 (v1-next: 48% at 390×844). [Work log](worklogs/claude/20261225-claude-dungeons-first-002.md).
+
 <!-- change: 20261225-claude-v0220-live-001 -->
 ### 20261225-claude-v0220-live-001 — v0.22.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.22.0 release verification, branch claude/focused-ptolemy-0g8hln.
@@ -4824,6 +4841,22 @@ Each commit must include at least one new change marker. Include date/time with 
   - phone e2e (`vite preview --port 4859`, `--retries=1 --trace off`): 107 passed, 1 skipped, 0 flaky;
   - 16 validators PASS; CSS baseline unchanged after regeneration.
 - [Work log](worklogs/claude/20261225-claude-v1-wire-002.md).
+
+<!-- change: 20261225-claude-pkgD-rest-010 -->
+### 20261225-claude-pkgD-rest-010 — Merge origin/claude/v1-next (the raid redesign) into Package D rest
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). At the lead's request: `git merge origin/claude/v1-next` (e9ff66d: the raid redesign, the Handbook pages and the Crew screens) into `claude/v1-pkgd-rest`; merged, not rebased. Version unchanged.
+- Conflicts resolved, both histories kept: **Stars.tsx** (the review letter is now the shell's `Takeover`; the H ladder rides on it through `frameRef`, `data-tier`, `--lad-ms` and the click capture, and is keyed to the letter's turn in the queue; pkga-ladder.css fades the new `.ds-takeover-cta` row at 1,900 ms); **Special.tsx** (the crack-open hook kept, the new copy taken: "Envelope opened. Choose a Board directive.", "For Management · Seal intact"); **css-baseline.json** (theirs, with empire.css lowered to 109 by this branch's retired bar rules); **the ledger** (both blocks of entries kept, no duplicate IDs).
+- **Item 3 on the raid room:** the event strip takes the raid room's `rr-ticker` look and fits its two-line narration box (headline and why one line each; the full text is the strip's name), so the controls below never move when an event shows. The board's floating cards stay unmounted, so the redesign's smaller cards and the 4 s feed clear (`feedHoldMs`) now only apply where `EventLayer` is still used on its own.
+- Evidence: the gate run after the merge is in `20261225-claude-pkgD-rest-011`.
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-010.md).
+
+<!-- change: 20261225-claude-pkgD-rest-011 -->
+### 20261225-claude-pkgD-rest-011 — Package D rest: after the merge, a queue-id fix and the gate run
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Branch `claude/v1-pkgd-rest` after the merge of `origin/claude/v1-next` (e9ff66d); version unchanged.
+- **Fix found by the gates after the merge:** the review letter's H ladder read the queue id `pkga-review:<n>`, but the new `Takeover` queues as `takeover:pkga-review:<n>`, so the letter counted as never shown and a skip tap picked a perk (tests/pkgD-pkga-ladder caught it). Now reads the Takeover's own id (results/Stars.tsx, one line).
+- Gate run on the merged tip with the fix: `npx tsc --noEmit` 0; `npx vitest run --maxWorkers=3` **172 files passed, 20 skipped; 2,418 tests passed, 130 skipped, 0 failed**; `LONG_GUARDS=1` v10-balance + pkgA-balance **55 passed** (run on the merge before the one-line fix, which touches only the review letter's UI); `npm run build` OK; all 16 validators PASS; **phone e2e 106 passed, 1 skipped, 1 flaky, 0 failed** (local config, webServer `npx vite preview --port 4867`, `--retries=1 --trace off`).
+- The flaky test: `town.e2e.mjs` "the Town: drag, tap, keys…" on the phone project. An explainer's "Got it" drawer opened under the next tap to the Town bar item. Alone on this build: 2 failures in about 37 runs; on base e9ff66d (a separate worktree build, port 4868): 26 of 26 passed. This branch changes nothing in the explainer queue, and the same explainer-under-tap timing was recorded before (`20261225-claude-crew-econ-005`), but the base sample is too small to rule this branch out. Left open for QA.
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-011.md).
 
 <!-- change: 20261225-claude-ca-rest-001 -->
 ### 20261225-claude-ca-rest-001 — Competitor Analysis: the walk's doorway layer (event rooms, the Bullseye's secret door, the CEO's door)
@@ -4982,21 +5015,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0250-live-001 — v0.25.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.25.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 6cde1af (bundle index-Bs6U9K0z.js) after 50 s. Live phone smoke: 107 passed .
-<!-- change: 20261225-claude-pkgD-rest-010 -->
-### 20261225-claude-pkgD-rest-010 — Merge origin/claude/v1-next (the raid redesign) into Package D rest
-- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). At the lead's request: `git merge origin/claude/v1-next` (e9ff66d: the raid redesign, the Handbook pages and the Crew screens) into `claude/v1-pkgd-rest`; merged, not rebased. Version unchanged.
-- Conflicts resolved, both histories kept: **Stars.tsx** (the review letter is now the shell's `Takeover`; the H ladder rides on it through `frameRef`, `data-tier`, `--lad-ms` and the click capture, and is keyed to the letter's turn in the queue; pkga-ladder.css fades the new `.ds-takeover-cta` row at 1,900 ms); **Special.tsx** (the crack-open hook kept, the new copy taken: "Envelope opened. Choose a Board directive.", "For Management · Seal intact"); **css-baseline.json** (theirs, with empire.css lowered to 109 by this branch's retired bar rules); **the ledger** (both blocks of entries kept, no duplicate IDs).
-- **Item 3 on the raid room:** the event strip takes the raid room's `rr-ticker` look and fits its two-line narration box (headline and why one line each; the full text is the strip's name), so the controls below never move when an event shows. The board's floating cards stay unmounted, so the redesign's smaller cards and the 4 s feed clear (`feedHoldMs`) now only apply where `EventLayer` is still used on its own.
-- Evidence: the gate run after the merge is in `20261225-claude-pkgD-rest-011`.
-- [Work log](worklogs/claude/20261225-claude-pkgD-rest-010.md).
-
-<!-- change: 20261225-claude-pkgD-rest-011 -->
-### 20261225-claude-pkgD-rest-011 — Package D rest: after the merge, a queue-id fix and the gate run
-- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Branch `claude/v1-pkgd-rest` after the merge of `origin/claude/v1-next` (e9ff66d); version unchanged.
-- **Fix found by the gates after the merge:** the review letter's H ladder read the queue id `pkga-review:<n>`, but the new `Takeover` queues as `takeover:pkga-review:<n>`, so the letter counted as never shown and a skip tap picked a perk (tests/pkgD-pkga-ladder caught it). Now reads the Takeover's own id (results/Stars.tsx, one line).
-- Gate run on the merged tip with the fix: `npx tsc --noEmit` 0; `npx vitest run --maxWorkers=3` **172 files passed, 20 skipped; 2,418 tests passed, 130 skipped, 0 failed**; `LONG_GUARDS=1` v10-balance + pkgA-balance **55 passed** (run on the merge before the one-line fix, which touches only the review letter's UI); `npm run build` OK; all 16 validators PASS; **phone e2e 106 passed, 1 skipped, 1 flaky, 0 failed** (local config, webServer `npx vite preview --port 4867`, `--retries=1 --trace off`).
-- The flaky test: `town.e2e.mjs` "the Town: drag, tap, keys…" on the phone project. An explainer's "Got it" drawer opened under the next tap to the Town bar item. Alone on this build: 2 failures in about 37 runs; on base e9ff66d (a separate worktree build, port 4868): 26 of 26 passed. This branch changes nothing in the explainer queue, and the same explainer-under-tap timing was recorded before (`20261225-claude-crew-econ-005`), but the base sample is too small to rule this branch out. Left open for QA.
-- [Work log](worklogs/claude/20261225-claude-pkgD-rest-011.md).
 <!-- change: 20261225-claude-autopick-001 -->
 ### 20261225-claude-autopick-001 — ChatGPT queue item 25: Competitor Analysis Auto-pick study (guard not met; runtime unchanged)
 - Date: 2026-12-25 UTC. Actor: Claude (cloud session delegated by the lead; ChatGPT is offline). Branch `claude/v1-ladder-autopick`, on the WIP snapshot f903ce7, whose Auto-pick study it keeps and extends.
@@ -5058,6 +5076,122 @@ Each commit must include at least one new change marker. Include date/time with 
   - After the merges: tsc 0, and lint, pkgA, HQ, raid-room, Vera-04, Town and Special 131/131.
 - **Open:** `town.e2e` "drag, tap, keys" flaked 2 of 37 on Package D's branch (an explainer's Got it opening under the Town tap). Left for the QA pass.
 - Full gates in `release.sh 0.26.0`. [Work log](worklogs/claude/20261225-claude-v0260-001.md).
+<!-- change: 20261225-claude-pkgD-rest-012 -->
+### 20261225-claude-pkgD-rest-012 — Merge origin/claude/v1-next (v0.25.0) into Package D rest
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). At the lead's request: `git merge origin/claude/v1-next` at 39847f5 (v0.25.0: the pop-up family, art and copy wiring, Competitor Analysis leftovers, Vera rounds 2 and VQ-28) into `claude/v1-pkgd-rest`, after the e9ff66d merge in `20261225-claude-pkgD-rest-010`; merged, not rebased. Version unchanged.
+- Only the ledger conflicted (both blocks kept, no duplicate IDs). `css-baseline.json` regenerated with `UPDATE_CSS_BASELINE=1`: the one difference from v1-next is empire.css 116 → 109 (only down). Stars.tsx and Special.tsx merged cleanly on top of the resolution in rest-010/011: the review is a Takeover (id, label, initial focus, className) carrying the H ladder through `frameRef`, `root.className` / `data-tier` / `style` and `onClickCapture`; the Board Meeting keeps `useEnvelopeCrack` in the pop-up team's structure with their copy.
+- Evidence: the gate run is in `20261225-claude-pkgD-rest-013`.
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-012.md).
+
+<!-- change: 20261225-claude-pkgD-rest-013 -->
+### 20261225-claude-pkgD-rest-013 — Package D rest: the gate run after merging v0.25.0
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Docs only; version unchanged.
+- Gate run on 724c0b4 (the merge of v1-next 39847f5): `npx tsc --noEmit` 0; `npx vitest run --maxWorkers=3` **183 files passed, 25 skipped; 2,464 tests passed, 161 skipped, 0 failed** (a first run had one failure: v10-navigation's "Escape and Back close the top sheet first" while the 10-minute balance guards ran alongside; the file alone 21/21 twice, and the full rerun green); `LONG_GUARDS=1` v10-balance + pkgA-balance **55 passed**; `npm run build` OK; all 16 validators PASS; **phone e2e 107 passed, 1 skipped, 0 failed, 0 flaky** (local config, webServer `npx vite preview --port 4867`, `--retries=1 --trace off`). The town.e2e explainer flake of rest-011 did not recur in this run.
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-013.md).
+
+<!-- change: 20261225-claude-v0260-live-001 -->
+### 20261225-claude-v0260-live-001 — v0.26.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.26.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages aaa1c4d (bundle index-CGb2dO87.js) after 50 s. Live phone smoke: 107 passed .
+<!-- change: 20261225-claude-dungeons-first-003 -->
+### 20261225-claude-dungeons-first-003 — Dungeons, board first: merged with v1-next 39847f5; drop Undo recalls temps
+- Date: 2026-12-25 UTC. Actor: Claude (front-end engineer sub-agent, cloud session). On merge ce4cc60 (`-002` + `origin/claude/v1-next` 39847f5; only the ledger conflicted, both sides kept). Version unchanged.
+- A drop on the Dungeons board now undoes with the upstream `undoStaff` (it recalls temps the drop sent home), as Arrange posts does.
+- **Gates on the merged tree:** tsc 0; vitest 179 files / 2449 tests passed, 0 failed; `LONG_GUARDS=1` v10-balance 54/54; build OK; 16 validators PASS; full phone e2e 117 passed, 1 skipped, 0 flaky. Pan probe vs a 39847f5 build: 20 h 45–52 fps vs 43–53; 3 h 46–50 vs 44–51. [Work log](worklogs/claude/20261225-claude-dungeons-first-003.md).
+<!-- change: 20261225-claude-qa-fix-001 -->
+### 20261225-claude-qa-fix-001 — REX22-01: a drag released off the Staffing board no longer closes it
+- Date: 2026-12-25 UTC. Actor: Claude (QA fixes, branch `claude/v1-qa-fixes` on v1-next 478f79c). Version unchanged.
+- Cause: a release off the board sends its click to the common ancestor of press and release, the sheet's scrim (closes on click), outside the drag root where the swallow listened.
+- Fix: `dragLayer.ts` swallows the drag's click with a window capture listener; any new press clears it. Covers Arrange posts and Dungeons board-first.
+- Tests: unit `v13-remodel-drag-ui` and e2e `staffing-drag` REX22-01 cases failed first and pass; a `dungeons-first` guard case passes. [Work log](worklogs/claude/20261225-claude-qa-fix-001.md).
+<!-- change: 20261225-claude-qa-fix-002 -->
+### 20261225-claude-qa-fix-002 — REX22-02: a newer version's save in storage says so and is kept untouched
+- Date: 2026-12-25 UTC. Actor: Claude (QA fixes, `claude/v1-qa-fixes`). Version unchanged.
+- Cause: `decodeSave` threw "Not a Dungeon Architect save." for any envelope version other than 1 or 2.
+- Fix: a version written as text reads as its number; our format with a version above 2 throws `NEWER_SAVE`, and the load banner says the save comes from a newer version, has not been changed, and offers update, restore a backup or start a new company. Writes stay blocked (existing `saveBlocked`). Foreign formats are unchanged.
+- Tests: `tests/v1-rex22-fixes.test.ts` (5 failed first, 11/11 after) and `tests/e2e/rex22-saves.e2e.mjs` (4 failed first, 4/4 after). [Work log](worklogs/claude/20261225-claude-qa-fix-002.md).
+<!-- change: 20261225-claude-qa-fix-003 -->
+### 20261225-claude-qa-fix-003 — REX22-07: one bad Site Visit agent field is repaired and the visit kept
+- Date: 2026-12-25 UTC. Actor: Claude (QA fixes, `claude/v1-qa-fixes`). Version unchanged.
+- Cause: `repairSiteVisit` dropped the whole visit when the agent's `cls`, `card`, `name` or `look` was unreadable.
+- Fix: `repairAgent` in `siteVisitSave.ts`: the class from the card or look, card and look stand in for each other (else a seeded pick), a lost name is `agentName(card, cls)`; the visit drops only when no class can be read. `agentName` moved unchanged into `siteVisitSave.ts` and re-exported from `siteVisit.ts`.
+- Tests: `tests/v1-rex22-fixes.test.ts` REX22-07 block (22 failed first; 34/34 after). [Work log](worklogs/claude/20261225-claude-qa-fix-003.md).
+<!-- change: 20261225-claude-qa-fix-004 -->
+### 20261225-claude-qa-fix-004 — the town.e2e "drag, tap, keys" flake: test timing, fixed in the test
+- Date: 2026-12-25 UTC. Actor: Claude (QA fixes, `claude/v1-qa-fixes`). Test only; version unchanged.
+- Cause: the Supervisor and Forge explainers open a frame after their screen by design (V1-04, ~120–150 ms); the test's `gotIt` checked once with no wait, so on a loaded machine the card opened after the check and the next bar tap was blocked under it. Not an explainer/guidance queue ordering bug (the bar tap was never delivered under the card).
+- Fix: `gotIt(page, title)` waits up to 5 s for the named, due explainer before closing it.
+- Evidence: before, 1 of 40 failed under CPU load; after, 40/40 twice under the same load and **40/40** with `--repeat-each=40` unloaded. [Work log](worklogs/claude/20261225-claude-qa-fix-004.md).
+<!-- change: 20261225-claude-qa-fix-005 -->
+### 20261225-claude-qa-fix-005 — QA fixes REX22-01/02/07 and the town flake: gates
+- Date: 2026-12-25 UTC. Actor: Claude (QA fixes, `claude/v1-qa-fixes`). Docs only; version unchanged.
+- Gates on b27574c: tsc 0; vitest 185 files / 2511 passed, 161 skipped, 0 failed; `LONG_GUARDS=1` v10-balance 54/54; build OK; full phone e2e (local config, `npx vite preview --port 4871`, `--retries=1 --trace off`) **125 passed, 1 skipped, 0 flaky**; town "drag, tap, keys" `--repeat-each=40` 40/40. No CSS or balance change. [Work log](worklogs/claude/20261225-claude-qa-fix-005.md).
+
+<!-- change: 20261225-claude-qa-rex-001 -->
+### 20261225-claude-qa-rex-001 — the v0.22 save gate (doc 65 B4): 13 new golden saves, a Site Visit fuzzer, two-tab and boot fuzz on the new fields
+- Date: 2026-12-25 UTC. Actor: Claude (QA engineer, Rex-style stress pass, sent by the lead). Branch `claude/v1-qa-rex` from `3e7a5a2` (v0.22.0). No game code. [Work log](worklogs/claude/20261225-claude-qa-rex-001.md).
+- **New golden saves** (`tests/fixtures/saves/v022-*.json`, generator `tools/saves/make-golden-saves-v022.ts`, seed `golden-v022`): a 40 h company on all 13 themes and every board shape with 13 Lords and supervisors; a Legal raid with Hexwrit seated (battle) and its statement; the first Site Visit at morning, roll, event, dusk, pick, door and over, and filed; 9 visits filed with the Intelligence Division, 5 Field Agents, 19 Field Kit items and a Chaperone; a roster agent's visit mid-pick. Each decodes to exactly its stored company.
+- **Tests that assumed no such saves:** five golden-save loops (`v1-site-visit`, `v2-site-visit-events`, `v2-site-visit-rivals`: "no Site Visit fields"; `art-int-scenes`, `v2-lords`: the pre-13-theme cycle) skip `v022-*` for that assertion only.
+- **Fuzz (C2 rule: no lost progress, no hang, no refusal of a repairable save):** rex-fuzz F1 on all 31 fixtures 9,300 mutations, 0 refused / 0 crashed / 0 bad; new `tests/audit-probes/v022-save-fuzz.test.ts` 3,250 mutations of the new fields, 0 refused / 0 hangs / 0 bad, 1 crash and 27 dropped visits on corrupt values (Medium/Low, see the audit); v1-readiness SC1 3,720 codes and DF 3,100 states, 0 broke or threw (both now need `--testTimeout` with 31 fixtures). Browser boot fuzz (`tests/audit-probes/v022-pw/boot-fuzz.cjs`) 163 saves, 0 error screens, 0 refusals, 0 page errors. Two tabs (`v022-pw/multitab-sv.cjs`, `v1-pw/multitab.cjs`) on four v022 saves and 8h, with and without Web Locks: nothing lost.
+- **Gates:** tsc 0; vitest 2,224 passed / 4 failed before the five-test fix (all the fixture assumptions above), those files 92/92 after; `tabs.e2e.mjs -g v022` 26/26 (local config, port 4861); full phone e2e baseline at 3e7a5a2 85 passed, 1 skipped.
+
+<!-- change: 20261225-claude-qa-rex-002 -->
+### 20261225-claude-qa-rex-002 — the v0.22 Rex stress pass (doc 65 B1): no Critical or High; 3 Medium, 7 Low open
+- Date: 2026-12-25 UTC. Actor: Claude (QA engineer, Rex-style stress pass, sent by the lead). Branch `claude/v1-qa-rex`, build `3e7a5a2` (v0.22.0). No game code. [Report](docs/audits/2026-12-25-v022-qa-rex.md); [work log](worklogs/claude/20261225-claude-qa-rex-002.md).
+- **Covered at 390×844 and 360×640:** every room and drawer; over 2 h of Auto-continue simulated at 4× (heap flat, 0 errors); rapid taps; Back and Forward; rotate and resize; two tabs; quota and bad values; offline and reload; a Site Visit from start to Field Report; the Town; the Staffing board drag; Remodel; about 3,000 monkey taps. Browser probes are in `tests/audit-probes/v022-pw/`.
+- **Findings:** Critical 0 · High 0. Medium: REX22-01, releasing a carried monster over the backdrop closes the Staffing board (Crew tab); REX22-02, a newer save in storage reads as "Not a Dungeon Architect save" (extends V1-10); REX22-07, one bad Site Visit agent field drops the visit in progress (Competitor Analysis save repair). Low: REX22-03 to 06 and 08 to 10. None loses progress on an uncorrupted save. Nothing fixed (the brief limits fixes to Critical and High).
+- **C1 (stress half) and C2 hold on v0.22.0.** Vera's B2 pass is separate. Package A, Package D and the raid redesign get the frozen-build re-check.
+- **Gates:** tsc 0; vitest 2,228 passed / 78 skipped; `LONG_GUARDS` 54/54; build OK; full phone e2e 111 passed / 1 skipped / 0 flaky (port 4861, `--retries=1 --trace off`).
+<!-- change: 20261225-claude-ladder-002 -->
+### 20261225-claude-ladder-002 — merge origin/claude/v1-next into claude/v1-ladder-autopick
+- Date: 2026-12-25 UTC. Actor: Claude (delegated). At the lead's request, merged origin/claude/v1-next (39847f5), no rebase.
+- **Conflicts:** three append-only tables (ledger, doc 43 decisions log, queue rows 24–25), resolved by keeping both histories. The queue keeps this branch's DONE status. `marcus.ts` auto-merged.
+- **Evidence:** `tsc` 0. Both studies are re-run on the merged tree in 20261225-claude-autopick-002 and 20261225-claude-ladder-003, with the full gates. [Work log](worklogs/claude/20261225-claude-ladder-002.md).
+
+<!-- change: 20261225-claude-autopick-002 -->
+### 20261225-claude-autopick-002 — queue item 25 re-run on the merged tree (v1-next): conclusion holds, runtime unchanged
+- Date: 2026-12-25 UTC. Actor: Claude (delegated). On ecbbdf1 (the merge of origin/claude/v1-next).
+- **Results** (240 seeds; `autoPick` is unchanged upstream, but `ca-rest-003` retuned the visit):
+  - shipped Auto 50.8%;
+  - random 55.0%;
+  - best policy `k:l15_t10_a30` 40.05%, and **47.5% at 480 seeds** (noise);
+  - Chain Lightning nerf (study only) 51.0%.
+- **No policy and no one-number nerf meets the ≤ 40% card guard**, so nothing ships. Other guards for the best policy: first-visit CEO 20.2%, class spread 8.7, RE/min below a raid, full meta chapter 8 38.8%, tree 45.3 visits.
+- **Docs:** AUTOPICK_STUDY.md §6. Gates are in `20261225-claude-ladder-003`. [Work log](worklogs/claude/20261225-claude-autopick-002.md).
+
+<!-- change: 20261225-claude-ladder-003 -->
+### 20261225-claude-ladder-003 — queue item 24 re-run on the merged tree (v1-next): no ladder passes, batch 1 stays off; full gates
+- Date: 2026-12-25 UTC. Actor: Claude (delegated). On 7de9153 (the v1-next merge plus autopick-002).
+- **40 h, 4 seeds, frontier win at 10–12 h:**
+  - today: roaming 59.2%, dedicated 71.6% (8-seed screen: 72.1% and 75.1%);
+  - batch 1 as built: 86.7% and 88.9%; continuous export 49.8% ✗;
+  - growth 1.15: 78.8% and 62.9%; dedicated clears/h ratio 1.3× ✗; export 41.5% and 47.2% ✗.
+- **Screen of 7 variants** (8 seeds): roaming 79.9–87.4% wherever branches get hired. **No values pass. `EMPIRE_RULES.branches` stays false.**
+- **Docs:** LADDER_TUNING.md §7, plus the v1next guard table and JSON in `docs/proposals/pkg-C/sim/`.
+- **Gates on the merged tip:**
+  - `tsc` 0;
+  - vitest: 2437 passed, 161 skipped, 0 failed (178 files passed, 25 skipped);
+  - `LONG_GUARDS=1` v10-balance 54/54 (392 s);
+  - build OK;
+  - 16 validators PASS;
+  - site-visit + Town e2e 16 passed (port 4855, `--retries=1 --trace off`).
+  - [Work log](worklogs/claude/20261225-claude-ladder-003.md).
+
+<!-- change: 20261225-claude-v0270-001 -->
+### 20261225-claude-v0270-001 — version 0.27.0: Dungeons board first with staffing on the board, the QA fixes, Rex's new golden saves
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merged on v0.26.0:**
+  - **Dungeons board first** (`claude/v1-dungeons-first` 98bc4ba, `20261225-claude-dungeons-first-001..003`): Package A prototype 03. The board takes 61% of the screen at 390×844. Faces sit on the posts, with an idle tray (drag or tap-tap), Best team, and Upgrade posts ×1/×10/Max. Nearest-stop tap routing fixes dense boards. Package A's stars and the Projects chip are mounted unchanged.
+  - **QA fixes** (`claude/v1-qa-fixes` 4680dcc, `20261225-claude-qa-fix-001..005`):
+    - REX22-01: releasing a drag off the board no longer closes the Staffing board.
+    - REX22-02: a newer-version save says so and is kept untouched.
+    - REX22-07: one bad Site Visit agent field is repaired instead of dropping the visit.
+    - The town.e2e flake was test timing; it now passes 40/40.
+  - **Rex's stress pass** (`claude/v1-qa-rex` 018c7de, `docs/audits/2026-12-25-v022-qa-rex.md`): no Critical or High findings. Adds 13 v022-* golden saves and the fuzz probes (F1 9,300, Z1 3,250, SC1 3,720, DF 3,100, browser boot 163: 0 refusals, 0 hangs).
+  - **Items 24/25 reports, round 2** (`claude/v1-ladder-autopick` d8b1c30): on the merged tree, Auto is at 50.8% against random 55% (passes the re-scoped guard), and batch 1 stays off.
+- **Gates on the merged tree:** tsc 0; full vitest 2524 passed / 0 failed; `LONG_GUARDS=1` v10 + pkgA + replay 61/61 (run on the Dungeons-first tree after the container restart).
+- **Open for the v1.0 balance pass** (`claude/v1-balance`): the 8–12 h frontier win reads 70.4–75.1% outside the guard's seeds.
+- Full gates in `release.sh 0.27.0`. [Work log](worklogs/claude/20261225-claude-v0270-001.md).
 
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
@@ -5310,3 +5444,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source 4623149cf6fd52a370f475cce78d18ae2711c474 (tree f84af64e0e52d1d5c33c93fc8abce177316d1bed) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 2464 tests (161 skipped), phone smoke 107/107. Previous deployment 6cde1af.
 - Milestone: the speed split and v1 backlog, Package D's remaining pieces
 - Evidence: [work log](worklogs/claude/20261225-claude-v0260-publish-001.md); live verification follows.
+
+<!-- change: 20261225-claude-v0270-publish-001 -->
+### 20261225-claude-v0270-publish-001 — Publish v0.27.0 to GitHub Pages
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.27.0 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source 2df95cf71ede4f21221f81f3fed4fb0a55af5b2d (tree 05c18d3a995ec88cace8fe47324518295ed84dc4) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 2524 tests (162 skipped), phone smoke 151/151. Previous deployment aaa1c4d.
+- Milestone: Dungeons board first with staffing on the board, QA fixes
+- Evidence: [work log](worklogs/claude/20261225-claude-v0270-publish-001.md); live verification follows.

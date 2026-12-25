@@ -1,12 +1,12 @@
 {
-  "version": "0.26.0",
-  "milestone": "the speed split and v1 backlog, Package D's remaining pieces",
+  "version": "0.27.0",
+  "milestone": "Dungeons board first with staffing on the board, QA fixes",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "4623149cf6fd52a370f475cce78d18ae2711c474",
-  "sourceTree": "f84af64e0e52d1d5c33c93fc8abce177316d1bed",
-  "automatedTests": { "passed": 2464, "total": 2464, "skipped": 161, "phoneSmoke": "107/107" },
+  "sourceCommit": "2df95cf71ede4f21221f81f3fed4fb0a55af5b2d",
+  "sourceTree": "05c18d3a995ec88cace8fe47324518295ed84dc4",
+  "automatedTests": { "passed": 2524, "total": 2524, "skipped": 162, "phoneSmoke": "151/151" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "6cde1af"
+  "previousDeployment": "aaa1c4d"
 }

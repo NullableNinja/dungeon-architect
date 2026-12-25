@@ -89,3 +89,22 @@ These nerfs were modelled in-process only; none of them ships.
 - **Tests:**
   - the ≤ 40% assertion is **not** added, because no policy passes it;
   - `tools/sim/siteVisitMeta.sim.ts` keeps reporting `topCardShare`, with a note on where this study lives.
+
+## 6. Re-run on the merged tree (origin/claude/v1-next, change `20261225-claude-autopick-002`)
+
+Package A, the raid redesign, the new Lords and Competitor Analysis's build rules 3 retune (`ca-rest-003`: `VISIT.dayGrowth` 1.047 and others) landed after this study. `autoPick` itself is unchanged there. Same runner, 240 seeds unless noted:
+
+| Policy | Top card share (≤ 40%) | First-visit CEO | Class spread | RE/min below a raid | Chapters 2–8 top share | Full meta ch 8 | Visits for the tree |
+|---|---|---|---|---|---|---|---|
+| ship | **50.8%** ✗ (Chain Lightning, Middle Management 48.0) | 20.9% | 9.2 | yes | 45.8–51.4 | 37.8% | 45.9 |
+| random | 55.0% ✗ | 13.7% | 8.8 | yes | – | – | – |
+| sm8 | 54.6% ✗ | 20.1% | 7.9 | yes | – | – | 42.0 |
+| set15 | 47.4% ✗ | 19.1% | 10.0 | yes | – | – | 41.5 |
+| set10-sm10 | 45.3% ✗ | 19.2% | 5.8 | yes | 38.1–47.9 | 38.7% | 47.7 ✗ |
+| k:a30_s30 | 46.6% ✗ | 21.9% | 7.1 | yes | – | – | 40.1 |
+| **k:l15_t10_a30** | **40.05%** ✗ at 240 seeds; **47.5%** ✗ at 480 seeds (Chain Lightning) | 20.2% (18.8% at 480) | 8.7 | yes | 40.1–51.7 | 38.8% | 45.3 |
+| ship, Chain Lightning every 4th swing (study only) | 51.0% ✗ (Middle Management) | 18.6% | 7.4 | yes | – | – | 43.5 |
+| k:l15_t10_a30, the same nerf | 43.9% ✗ | 18.0% | 6.6 | yes | – | – | 43.4 |
+| ship at 480 seeds | 54.0% ✗ | 19.8% | 7.9 | yes | – | – | 41.7 |
+
+**Reading:** the best policy's 40.05% at 240 seeds is the noise floor from §1. At twice the visits it reads 47.5%, with chapters 2–4 at 44–52%. **The conclusion holds on the merged tree:** no policy and no one-number nerf meets the guard, and the runtime stays unchanged.
