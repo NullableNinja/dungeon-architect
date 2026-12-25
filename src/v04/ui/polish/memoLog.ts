@@ -4,7 +4,7 @@
 // that same list, written when the player has been to a newly opened department. Presentation only.
 import type { CompanyState } from '../../engine/company';
 import { BASELINE_MARK, FEATURE_UNLOCKS, announceMark, featureUnlock, isUnlocked, previewOnly, type FeatureId } from '../../engine/unlocks';
-import { EXPLAINER_IDS, EXPLAINERS, type ExplainerId } from '../help/handbook';
+import { EXPLAINER_IDS, EXPLAINERS, type ExplainerId } from '../help/handbookCore';
 import { FIRST_HOME_MARK } from '../guide/Cues';
 import { departmentTour } from '../guide/tours';
 

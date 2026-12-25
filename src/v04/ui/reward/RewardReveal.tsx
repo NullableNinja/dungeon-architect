@@ -14,8 +14,9 @@ import { abbreviate } from '../../engine/format';
 import { useBack } from '../nav';
 import { useDialogFocus } from '../focus'; // v1.0 W5 R-033
 import { isRareBeat, type RewardAmount, type RewardItem, type RewardMoment, type RewardMonster } from './moments';
-import { dismissReward, registerHost, useRewardQueue } from './store';
-import './reward.css';
+// v1.0 W8 C10: this reveal is its own chunk (RewardHost.tsx loads it, prefetched on idle); its sheet and the confetti
+// stay in the first-load chunk so the cascade order and the statement's confetti are unchanged.
+import { Confetti } from './RewardHost';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const ms = (n: number) => `${n}ms`;
@@ -37,21 +38,6 @@ export function timeline(m: RewardMoment) {
 
 function prefersReducedMotion(): boolean {
   try { return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
-}
-
-/** Paper-bit confetti: 20 two-tone rectangles (cap 24 on mobile), transform and opacity only. */
-export function Confetti({ delay = 0 }: { delay?: number }) {
-  const COLORS = [['#b3122e', '#5e0718'], ['#e7b84c', '#8a5a1c'], ['#f1e3d3', '#cdb79c'], ['#ff3d8b', '#a0124f']] as const;
-  return <div className="rw-confetti" aria-hidden="true">{Array.from({ length: 20 }, (_, i) => {
-    const [face, edge] = COLORS[i % COLORS.length]!;
-    const angle = (i * 137.5) % 360, dist = 90 + ((i * 53) % 110);
-    const style = {
-      '--dx': `${Math.round(Math.cos((angle * Math.PI) / 180) * dist)}px`, '--dy': `${Math.round(Math.sin((angle * Math.PI) / 180) * dist * 0.7 - 70)}px`,
-      '--fall': `${140 + ((i * 37) % 120)}px`, '--spin': `${360 + ((i * 97) % 360)}deg`, '--face': face, '--edge': edge,
-      animationDelay: ms(delay + (i % 5) * 30), animationDuration: ms(900 + ((i * 71) % 400)),
-    } as CSSProperties;
-    return <i key={i} style={style} />;
-  })}</div>;
 }
 
 /** A number that counts up from 0 after `delay` ms (instant under skip or reduced motion). */
@@ -169,13 +155,4 @@ export function RewardReveal({ moment: m, onClose, instant = false }: { moment: 
       </div>
     </div>
   </div>;
-}
-
-/** Mount once at the app root: plays queued reward moments one at a time. */
-export function RewardHost() {
-  const queue = useRewardQueue();
-  useEffect(() => registerHost(), []);
-  const top = queue[0];
-  if (!top) return null;
-  return <RewardReveal key={top.key} moment={top} onClose={() => dismissReward(top.key)} />;
 }

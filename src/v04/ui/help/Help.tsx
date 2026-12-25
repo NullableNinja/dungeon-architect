@@ -1,15 +1,14 @@
-import { useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import type { Act } from '../act';
 import { Drawer, Sheet, Stamp, useAnyDrawerOpen } from '../paper';
 import { StaffCameo } from '../StaffCameo';
 import { useBack } from '../nav';
 import { CalmContext, explainersBlocked } from './calm'; // v0.8 WP-04
-import { EXPLAINERS, FORKS_AUTO, GLOSSARY_ALIASES, GLOSSARY_TERMS, HANDBOOK, glossaryLine, handbookPage, type ExplainerId, type HandbookPage, type PageId } from './handbook';
-import { hasSeen, markSeen, orientationOfferDue, pageLock, requestOrientation, v07ExplainerFor, type HelpScreen } from './seen';
+import { EXPLAINERS, FORKS_AUTO, GLOSSARY_ALIASES, GLOSSARY_TERMS, glossaryLine, pageTitle, type ExplainerId, type PageId } from './handbookCore';
+import { HandbookDrawerScreen, HandbookPageDrawerScreen, handbookLoaded } from '../lazyScreens'; // v1.0 W8 C10
+import { hasSeen, markSeen, orientationOfferDue, requestOrientation, v07ExplainerFor, type HelpScreen } from './seen';
 import { useGuideHolder, useGuideTurn } from '../guide/queue'; // v1.0 W4 R-023: one guidance queue
-import { TipsArchive } from '../polish/TipsArchive'; // v1.0 polish R-057
-import { archiveOf } from '../polish/memoLog';
 import './help.css';
 
 /** Which Handbook page explains each first-time explainer in more depth. */
@@ -18,61 +17,24 @@ export const EXPLAINER_PAGE: Record<ExplainerId, PageId> = {
   strategy_board: 'strategy_board', case_files: 'case_files', daily_briefing: 'daily_briefing', directors: 'directors', item_audits: 'item_audits',
   ranked_monsters: 'ranked_monsters', careers: 'careers', buyout: 'buyout', forge: 'forge',
 };
-const section = (id: PageId) => `§${HANDBOOK.findIndex(p => p.id === id) + 1}`;
-
-/** One Handbook page as a memo: plain explanation, then a worked example. */
-export function HandbookPageView({ page }: { page: HandbookPage }) {
-  return <Sheet kind="memo" title={page.title} meta={[['Section', section(page.id)], ['Dept.', 'Onboarding']]} className="v6h-page">
-    <p className="v6h-page-body">{page.body}</p>
-    <p className="v6h-example"><b className="v6-label">Example</b> {page.example}</p>
-  </Sheet>;
+/** v1.0 W8 C10 (docs/46 §6): the Handbook drawer and page sheet are their own chunk (./HandbookDrawer), prefetched on idle. */
+type HandbookDrawerProps = { open: boolean; onClose: () => void; initial?: PageId; onReplayOrientation?: () => void; company?: CompanyState };
+/** The Employee Handbook (see ./HandbookDrawer). Nothing renders until it is first opened or its chunk has loaded. */
+export function HandbookDrawer(props: HandbookDrawerProps) {
+  if (!props.open && !handbookLoaded()) return null;
+  return <Suspense fallback={null}><HandbookDrawerScreen {...props} /></Suspense>;
 }
 
 /** The "?" on a screen header: opens that screen's Handbook page, with a way into the full Handbook. */
 export function HelpButton({ topic, className = '', company }: { topic: PageId; className?: string; company?: CompanyState }) {
   const [open, setOpen] = useState<'page' | 'book' | null>(null);
-  const page = handbookPage(topic);
   return <>
-    <button type="button" className={`v6h-help ${className}`} aria-label={`Help: ${page.title}`} aria-haspopup="dialog" onClick={() => setOpen('page')}>?</button>
-    <Drawer open={open === 'page'} onClose={() => setOpen(null)} title="Employee Handbook">
-      <HandbookPageView page={page} />
-      <button type="button" className="v6h-link" onClick={() => setOpen('book')}>Open the full Handbook ›</button>
-    </Drawer>
+    <button type="button" className={`v6h-help ${className}`} aria-label={`Help: ${pageTitle(topic)}`} aria-haspopup="dialog" onClick={() => setOpen('page')}>?</button>
+    {(open === 'page' || handbookLoaded()) && <Suspense fallback={null}>
+      <HandbookPageDrawerScreen open={open === 'page'} topic={topic} onClose={() => setOpen(null)} onBook={() => setOpen('book')} />
+    </Suspense>}
     <HandbookDrawer open={open === 'book'} onClose={() => setOpen(null)} initial={topic} company={company} />
   </>;
-}
-
-/** The Employee Handbook: a contents list, one page at a time. `onReplayOrientation` adds "Replay orientation". */
-export function HandbookDrawer({ open, onClose, initial, onReplayOrientation, company }: { open: boolean; onClose: () => void; initial?: PageId; onReplayOrientation?: () => void; company?: CompanyState }) {
-  const [current, setCurrent] = useState<PageId | 'tips' | null>(initial ?? null);
-  useEffect(() => { if (open) setCurrent(initial ?? null); }, [open, initial]);
-  const page = current && current !== 'tips' ? handbookPage(current) : null;
-  useBack(open && !!current, () => setCurrent(null)); // v0.8 WP-10: phone Back from a page returns to Contents
-  const tips = company ? archiveOf(company).length : 0;
-  return <Drawer open={open} onClose={onClose} title="Employee Handbook" wide>
-    {page ? <>
-      <button type="button" className="v6h-link back" onClick={() => setCurrent(null)}>‹ Contents</button>
-      <HandbookPageView page={page} />
-    </> : current === 'tips' && company ? <>
-      <button type="button" className="v6h-link back" onClick={() => setCurrent(null)}>‹ Contents</button>
-      <TipsArchive company={company} onClose={onClose} onPage={id => setCurrent(EXPLAINER_PAGE[id])} />{/* v1.0 polish R-057 */}
-    </> : <>
-      <p className="v6h-fineprint">Required reading. Nobody reads it. Be the exception.</p>
-      {/* v1.0 polish (R-057, JUN-15): memos, explainers and tours already shown, each one re-openable */}
-      {company && <button type="button" className="v6h-btn v1p-tips-open" data-tips-open onClick={() => setCurrent('tips')}>Tips &amp; memos<small>{tips ? `${tips} filed` : 'Nothing yet'}</small></button>}
-      <ol className="v6h-index">
-        {HANDBOOK.map((p, i) => {
-          // v1.0 W4 (R-075, JUN-07): a page waits for its department, so the Contents never spoil the rollout.
-          const lock = company ? pageLock(company, p.id) : null;
-          return <li key={p.id} data-page={p.id} data-locked={lock ? 'true' : undefined}>
-            <button type="button" aria-disabled={lock ? 'true' : undefined} onClick={() => { if (!lock) setCurrent(p.id); }}>
-              <span className="v6h-index-no">§{i + 1}</span><span className="v6h-index-title">{p.title}{lock && <small className="vg-page-lock">{lock}</small>}</span><span aria-hidden="true">{lock ? '' : '›'}</span></button>
-          </li>;
-        })}
-      </ol>
-      {onReplayOrientation && <button type="button" className="v6h-btn" onClick={() => { onReplayOrientation(); onClose(); }}>Replay orientation</button>}
-    </>}
-  </Drawer>;
 }
 
 /**

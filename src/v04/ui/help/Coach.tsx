@@ -4,7 +4,7 @@ import { isInterim } from '../../engine/firstSession';
 import type { Act } from '../act';
 import { StaffSprite } from '../art05';
 import { staffFor } from '../../engine/monsterLooks';
-import { COACH, COACH_IDS, type CoachId } from './handbook';
+import { COACH, COACH_IDS, type CoachId } from './handbookCore';
 import { coachMarks, coachMoment, coachStep, markAllSeen, markSeen } from './seen';
 import './help.css';
 

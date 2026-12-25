@@ -17,7 +17,7 @@ import { boardBackgroundUrl } from '../art05';
 import { useBack } from '../nav';
 import { useDrawerHold } from '../paper';
 import { useDialogFocus } from '../focus'; // v1.0 W5 R-033
-import { Confetti } from '../reward/RewardReveal';
+import { Confetti } from '../reward/RewardHost';
 import { buzz } from '../sound';
 import { journalForOutcome } from './journal';
 import { autoBeatMs, prefersReducedMotion } from './motion';

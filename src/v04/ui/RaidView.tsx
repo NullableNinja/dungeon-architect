@@ -25,7 +25,7 @@ import { Drawer, Sheet, Stamp, useAnyDrawerOpen } from './paper';
 import { Coach } from './help/Coach';
 import { HeatMeter, ParcelCounter } from './Divisions';
 import { HelpButton } from './help/Help';
-import { EXPLAINERS } from './help/handbook'; // v1.0 UX pass 2 (#5)
+import { EXPLAINERS } from './help/handbookCore'; // v1.0 UX pass 2 (#5); W8 C10: the first-screen half
 import { purposeOfVisit } from './ux2/copy'; // v1.0 UX pass 2 (#13)
 import { BigCallCard, bigCallDue, closeBigCall, forkKey, openBigCall, useBigCalls } from './ux2/BigCall'; // v1.0 UX pass 2: the Big Call
 import { CARDS_FIRST_USE, hasSeen, markSeen } from './help/seen';

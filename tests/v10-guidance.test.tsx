@@ -21,7 +21,7 @@ import { NEXT_STEPS_MAX, nextSteps } from '../src/v04/engine/nextStep';
 import { fillAllReason, needMore, nextDungeonReason, promotionReason, rollReason } from '../src/v04/engine/whyNot';
 import { FEATURE_UNLOCKS, pendingAnnouncements } from '../src/v04/engine/unlocks';
 import { GLOSSARY, GLOSSARY_TERMS, LIMITS, PAGE_IDS, PLACEHOLDER, V011_GLOSSARY_TERMS, V011_PAGE_IDS, glossaryLine } from '../src/v04/ui/help/handbook';
-import { HandbookDrawer } from '../src/v04/ui/help/Help';
+import { HandbookDrawer } from '../src/v04/ui/help/HandbookDrawer'; // v1.0 W8 C10: the drawer is its own chunk
 import { PAGE_FEATURE, pageLock } from '../src/v04/ui/help/seen';
 import { claimGuide, guideFree, releaseGuide, resetGuide } from '../src/v04/ui/guide/queue';
 import { SPOT_LINE_MAX, SpotlightHost, currentTour, endTour, startTour } from '../src/v04/ui/guide/Spotlight';

@@ -138,7 +138,7 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 |---|---|---|
 | PWA: manifest, icons, service worker, offline play, install prompt; validate persistence | CLAUDE.md native gate | merged on v1-int (doc 46); real-phone check on Android and iPhone still todo |
 | Performance budget: Lighthouse mobile, bundle split, main-thread tasks under 200 ms | Rex, perf audit | partly: first paint 1.99 → 1.06 s, Defend ready 3.63 → 3.16 s; the 20 h save's slow taps at 4× CPU fixed in W5 (doc 47 §8): longest task after Crew first open 215 → 130 ms, Defend 213 → 110 ms, Collect all 137 → 111 ms; tap→frame Crew ~210 ms, Defend 170 ms, Collect 129 ms — built, in review |
-| Split the Handbook, art tables and reward ceremony out of the first screen (needs a module restructure) | W8 report | todo |
+| Split the Handbook, art tables and reward ceremony out of the first screen (needs a module restructure) | W8 report | built, in review (`20261225-claude-v1-backlog-001`, doc 46 §6): entry chunk 1,709.85 → 1,485.03 kB raw (511.5 → 481.7 kB gzip); the Handbook and the reward reveal are idle-prefetched chunks, the art URL table is compact (still synchronous); CSS unchanged. Timings unsettled on this loaded container |
 | Save export/import (a backup the player controls) | Rex/Vera | merged on v1-int (Settings › Save code) |
 
 ## Decisions log for v1.0

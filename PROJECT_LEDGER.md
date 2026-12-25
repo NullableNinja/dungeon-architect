@@ -4348,3 +4348,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0200-live-001 — v0.20.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.20.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages abe8e0d (bundle index-Bn3wu3XR.js) after 70 s. Live phone smoke: 1 failed 76 passed 1 passed .
+
+<!-- change: 20261225-claude-v1-backlog-001 -->
+### 20261225-claude-v1-backlog-001 — v1.0 W8 (C10): Handbook, art table and reward reveal out of the first screen
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team); branch v1-backlog on claude/focused-ptolemy-0g8hln 986fd0e.
+- Entry chunk 1,709.85 → 1,485.03 kB raw (511.52 → 481.70 kB gzip). The Handbook drawer and page bodies (23.6 kB) and the reward reveal (7.6 kB) are now their own chunks, prefetched on idle. The art URL table is compacted in builds (`scripts/art-table.mjs`) and stays synchronous. The CSS is byte-identical. Doc 46 §6, doc 43 W8.
+- **Evidence:** tsc 0; the affected suites pass, plus the new `v1-art-table` and `v1-lazy-chunks` tests; art loads with 0 errors on the built page. Timings were not settled: the A/B probe ran at load average 72–81 on 4 cores (numbers in the work log).
+- **Shared files touched:** `RaidView.tsx` (one import), `lazyScreens.ts`, `main.tsx`, `StatementJuice.tsx`, `memoLog.ts`. [Work log](worklogs/claude/20261225-claude-v1-backlog-001.md).
+
