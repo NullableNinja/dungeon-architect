@@ -84,6 +84,10 @@ export const exitVouchers = (c: Pick<CompanyState, 'exitVouchers'>) => c.exitVou
  * gold; the recruit is otherwise a normal hire (same level, counts toward head count, stationed at the best open desk).
  */
 export function hire(c: CompanyState, index: number, opts: { voucher?: boolean } = {}): CompanyState {
+  return stationBest(hireUnplaced(c, index, opts), `m:${c.nextUid}`);
+}
+/** `hire` without the posting step (Package B bulk hire posts the whole batch once, with `staffAll`). */
+export function hireUnplaced(c: CompanyState, index: number, opts: { voucher?: boolean } = {}): CompanyState {
   const type = c.tavern.candidates[index];
   if (!type) fail('No candidate in that spot.');
   // v0.7 roster: the price follows the recruit's rarity (×1 / ×2 / ×4 / ×8), and the recruit keeps that rarity.
@@ -94,11 +98,16 @@ export function hire(c: CompanyState, index: number, opts: { voucher?: boolean }
   const paid = bump(opts.voucher ? { ...c, exitVouchers: exitVouchers(c) - 1 } : spend(c, cost), 'hires');
   const uid = `m:${c.nextUid}`;
   const monsters = [...c.monsters, { uid, type: type!, level: recruitLevel(c, 'tavern'), xp: 0, gear: {}, ...identity, rarity }]; // v0.8 WP-07: half the top-5 average
-  const replacement = createRng(c.seed, `v04-hire:${c.nextUid}`);
-  const candidates = c.tavern.candidates.map((id, i) => (i === index ? rollTavernType(c.rank, replacement) : id));
+  const next = replacementFor(c);
+  const candidates = c.tavern.candidates.map((id, i) => (i === index ? next.type : id));
   const offers = tavernOffers(c).map((o, i) => (i === index ? rollIdentity(candidates[i]!, `${c.seed}:hire:${c.nextUid}`) : o));
-  const rarities = tavernRarities(c).map((r, i) => (i === index ? recruitRarity(candidates[i]!, c.rank, `${c.seed}:hire:${c.nextUid}`) : r));
-  return stationBest({ ...paid, monsters, nextUid: c.nextUid + 1, tavern: { ...c.tavern, candidates, offers, rarities } }, uid);
+  const rarities = tavernRarities(c).map((r, i) => (i === index ? next.rarity : r));
+  return { ...paid, monsters, nextUid: c.nextUid + 1, tavern: { ...c.tavern, candidates, offers, rarities } };
+}
+/** The recruit who takes a hired candidate's seat: seeded by the hire's uid number, so a reload offers the same one. */
+export function replacementFor(c: Pick<CompanyState, 'seed' | 'rank' | 'nextUid'>, uidNo = c.nextUid): { type: MonsterId; rarity: MonsterRarity } {
+  const type = rollTavernType(c.rank, createRng(c.seed, `v04-hire:${uidNo}`));
+  return { type, rarity: recruitRarity(type, c.rank, `${c.seed}:hire:${uidNo}`) };
 }
 export const xpToNext = (level: number) => Math.round(20 * 1.15 ** (level - 1));
 export function addXp(c: CompanyState, uids: string[], xp: number): CompanyState {
