@@ -1,12 +1,12 @@
 {
-  "version": "0.23.0",
-  "milestone": "the board-first raid screen, Package A, Package D and the Handbook pages",
+  "version": "0.24.0",
+  "milestone": "the Crew Org Chart and monster file, QA fixes and gentler sudden-death heals",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "f702cb4717cdabae1eafcf58d853b2737ace1a64",
-  "sourceTree": "a47c40f74e33fd337afd2197aa4e19dc1ac38723",
-  "automatedTests": { "passed": 2340, "total": 2340, "skipped": 78, "phoneSmoke": "103/103" },
+  "sourceCommit": "582bb89030b848df711eb2f5e21a51c89c300858",
+  "sourceTree": "dd1fc8509d09797afaf512baf749f9c87d3d55b9",
+  "automatedTests": { "passed": 2377, "total": 2377, "skipped": 130, "phoneSmoke": "107/107" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "cc1cb8e"
+  "previousDeployment": "01b9de5"
 }
