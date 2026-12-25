@@ -1,12 +1,12 @@
 {
-  "version": "0.19.0",
-  "milestone": "ChatGPT's deliveries: the Town art, Competitor Analysis art, sound pack 2, the copy pass, board kits, v1 art, the share card",
+  "version": "0.20.0",
+  "milestone": "board kit art and staffing drag",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "c7def1cbeeddece6d9693370e0429b24cc3c85d8",
-  "sourceTree": "45398621c7805bd5957453dfddde32a64c2fc3c5",
-  "automatedTests": { "passed": 2105, "total": 2105, "skipped": 77, "phoneSmoke": "72/72" },
+  "sourceCommit": "cc1bb800178b9d981113a7cff70ee796ab100fed",
+  "sourceTree": "bdf6d12d1f54e8cdc901ad51700b7ccf4e29bf4b",
+  "automatedTests": { "passed": 2131, "total": 2131, "skipped": 77, "phoneSmoke": "76/76" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "c425370"
+  "previousDeployment": "4a38b6e"
 }

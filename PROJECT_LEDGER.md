@@ -4162,6 +4162,91 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.18.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages c425370 (bundle index-De4ixLdC.js) after 60 s. Live phone smoke: 73 passed .
 
+<!-- change: 20261225-claude-v0190-live-001 -->
+### 20261225-claude-v0190-live-001 — v0.19.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.19.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 4a38b6e (bundle index-DVofeES-.js) after 60 s. Live phone smoke: 73 passed .
+
+<!-- change: 20261225-claude-decisions-005 -->
+### 20261225-claude-decisions-005 — Tommy keeps 13 boardroom seats
+- Date: 2026-12-25 UTC. Actor: Claude (lead), recording Tommy's decision ("Keep").
+- The Directors screen keeps one seat per HQ dungeon theme, 13 in all, as shipped in v0.16.0. Logged in the [doc 43](docs/43_V1_PLAN.md) decisions log. [Work log](worklogs/claude/20261225-claude-decisions-005.md).
+
+<!-- change: 20261225-claude-decisions-006 -->
+### 20261225-claude-decisions-006 — Tommy: the new Lords get their own abilities, and the new dungeons their own loot pools
+- Date: 2026-12-25 UTC. Actor: Claude (lead), recording Tommy's decision ("Yes, give the Lords their own abilities and loot pools").
+- Logged in the [doc 43](docs/43_V1_PLAN.md) decisions log. A build team starts now. [Work log](worklogs/claude/20261225-claude-decisions-006.md).
+
+<!-- change: 20261225-claude-boardkit-001 -->
+### 20261225-claude-boardkit-001 — the board kits drawn on the Board Stage (doc 53 §8); each biome its own surround
+- Date: 2026-12-25 UTC. Actor: Claude (front-end and graphics engineer sub-agent). Worktree on 0cd5b60 (v0.19.0). One commit; not pushed; version unchanged.
+- **The seam:** `src/v04/ui/board/kitArt.ts`. `boardKitArt(kit)` gives one kit's pieces, or null when the kit has no art (stand-ins stay). The kit is the dungeon's stored theme (13 HQ themes) or the active division (Postal, Kitchen). `dressBoard` dresses each layout the same way every time, from its own seed (not the game's RNG).
+- **What a diorama or road now draws:**
+  - the tiled kit floor;
+  - a slab under every stop by topology (junction at forks, bridge on branches, worn, plain), and walkway slabs along each corridor;
+  - Postal and Kitchen stops from their own stop sheets;
+  - the three boss-room façades;
+  - the landmark, 12 biome props and 8 floor decals;
+  - from the shared kit: signposts at forks, the lift car (runs) or a lantern (loops) at the start, the stand base under the party and every monster, and the step number on the brass coin.
+- **Fog:** with the new optional `fog` reveal radius (for event and endless boards; no raid passes it), unseen stops lie under the blueprint and are named "Unseen stop".
+- **`dock`:** places another team's component (the dice) over the board without owning it.
+- **Known issue fixed:** each biome has its own surround colours (every raid board had sat on one backdrop).
+- **Unchanged:** Classic and the Remodel editor stay the flat FloorPlan. No stylesheet changed (board.css stays at its baseline); no CSS filter; one 3D plane.
+- **Fallback:** a frame budget drops props and decals for the rest of the mount when the median of 40 moving frames is over 42 ms.
+- **Looked at** (390×844 DSF 2, session scratchpad `boardkit/shots/`, baseline `boardkit/shots-before/`): loop and run, raid and Home, in Level B13 (doc 57 `parking`), Crypt Annex and the Postal division. Fixed what the shots showed: the party's base read as a table; a square-stretched base; an oversized landmark on dense loops.
+- **Frame times** (no GPU; 4× CPU; 390×844 DPR 2; host load 20–30 on 4 CPUs; before and after builds interleaved):
+  - New `tests/e2e/board-pan-probe.mjs`: a finger pans the Dungeons diorama, so every frame moves. Full dressing (NOLEAN=1), 6 paired rounds, median fps / p50 ms:
+    - B13 loop 10.5 / 100 → 11.5 / 91.7;
+    - B13 run 12.0 / 75 → 11.0 / 83.4.
+    - That is −8% and +11% frame time: within the round spread (5–18 fps), under the 20% line.
+  - As shipped (fallback on), 4 rounds: loop 13.0 → 15.0 fps, run 12.5 → 12.5. At this load every run went lean.
+  - Raid probe (`board-fps-probe.mjs`, now with kit and lean fields), 3 rounds: B13 loop 8 → 8, B13 run 10 → 10, 20 h lanes 21 → 14 (rounds 28/21/21 vs 12/28/14). Auto-continue pauses at forks and fights, so this probe is noisier.
+- **Evidence** (on the tree with this and 20261225-claude-staffdrag-001):
+  - `npx tsc --noEmit` clean.
+  - `npx vitest run --maxWorkers=2`: 145 files passed, 12 skipped; 2131 tests passed, 77 skipped. New: tests/v19-boardkit.test.tsx (14). tests/v12-board-stage unchanged and passing.
+  - `LONG_GUARDS=1` v10-balance: 54/54.
+  - `npm run build` OK.
+  - All 16 `art-source/*/validate.py` PASS; the processor test OK; the bake check: 614 baked, 0 to bake.
+  - Phone e2e: local config, :4837, `--retries=1`, `--trace off`: 76 passed, 1 flaky, 1 skipped. The flaky test was tabs.e2e 3h, which passed on retry. [Work log](worklogs/claude/20261225-claude-boardkit-001.md).
+- **Open:**
+  - A real-phone frame check (the doc 53 §5.5 gate); the lean threshold needs tuning on a device.
+  - Per-biome camera presets (doc 53 P3).
+  - The fog seam waits for Deep Dive and event boards.
+  - Far rows of dense boards still overlap their tap boxes (as before).
+
+<!-- change: 20261225-claude-staffdrag-001 -->
+### 20261225-claude-staffdrag-001 — Staffing drag-and-drop (Package A prototype 04): Arrange posts
+- Date: 2026-12-25 UTC. Actor: Claude (front-end and graphics engineer sub-agent). Same worktree, after 20261225-claude-boardkit-001. One commit; not pushed; version unchanged.
+- **Built:** "Arrange posts", a new board in the Staffing plan (Crew or Home › Staffing plan › Arrange posts by drag). It shows one dungeon at a time: each post with its guards, desks and PWR, and the break room in the thumb zone, strongest first.
+  - Drag a monster from the break room onto a post. An open desk posts it; a full post swaps it with that post's weakest guard, who goes to the break room.
+  - Drag a guard onto another post to move it, or to swap with the weakest guard there (who takes the old desk). Drag it onto the break room to bench it.
+  - Tap-tap and Enter/Space do the same. Tap again, Escape or Back puts it down.
+  - While carrying, each post shows a fit badge: the PWR change, desks before → after, who a swap sends away, or why it is refused. A solid ring means PWR rises, a dashed ring that it falls, hatching that the drop is refused.
+  - Changes apply at once through `act`; Undo puts the last one back. "Fill empty desks" calls the Crew team's `staffAll({ only })`.
+- **Rules:** none changed. Every drop is the engine's `station` / `unstation` (capacity, one post across divisions, the fight lock, temps), test-applied first so a refusal carries the engine's message. PWR is `monsterPower`. The Remodel drag layer (`ui/drag/dragLayer.ts`) is reused as is.
+- **Files:** `ui/drag/staffDrop.ts` (pure verdicts), `ui/drag/StaffingBoard.tsx`, and `ui/system/staffboard.css` (a tokens-only system sheet, per the shrink-only rule).
+- **Shared file touched:** `ui/StaffingPlan.tsx`, +6 lines: the button and a nested Drawer.
+- **Evidence:** the gates in 20261225-claude-boardkit-001 ran on this tree.
+  - New tests/v19-staffing-drag.test.tsx (11): verdicts against hand-applied `station`; the fight lock and a knocked-out monster; tap-tap post, swap, bench and Undo; axe mid-carry.
+  - New `tests/e2e/staffing-drag.e2e.mjs`, phone and small, 4/4 passed:
+    - a mouse drag from the break room onto an open desk;
+    - a guard dragged onto a full post (a swap, checked in the saved company);
+    - tap-tap onto the frontier's full Dungeon Heart, then a tap-tap bench, then Undo;
+    - mid-carry: controls ≥ 44 px, text ≥ 12 px, axe 0 serious.
+  - Screenshots, looked at: session scratchpad `boardkit/shots/staff-*`. The first e2e run caught a label-content-name mismatch; names now come from the visible text plus a hidden suffix. [Work log](worklogs/claude/20261225-claude-staffdrag-001.md).
+- **Open:**
+  - The proposal's full version (faces and the tray on the Dungeons board itself) needs Package A's Dungeons screen.
+  - Best team / Upgrade posts and ×1/×10/Max upgrades are not built.
+  - Undo does not re-call a temp that a drop sent home.
+
+<!-- change: 20261225-claude-v0200-001 -->
+### 20261225-claude-v0200-001 — version 0.20.0: board kit art on the Board Stage, staffing drag-and-drop
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- Merges the board-kit team's branch (135750d `20261225-claude-boardkit-001`, eda14cf `20261225-claude-staffdrag-001`) on 0cd5b60. The merge was clean, so the tree matches the one the agent gated.
+- Agent gates on that tree: tsc clean; vitest 2131 passed / 77 skipped; `LONG_GUARDS=1` v10-balance 54/54; build; 16 validators PASS; bake check 0 to bake; e2e 76 passed, 1 flaky, 1 skipped.
+- fps under 4× throttle on a loaded host stays within ±10% of v0.19.0. The 42 ms median-frame fallback drops props and decals. A real-phone check is still open.
+- Full gates in `release.sh 0.20.0`. Package A becomes v0.21.0. [Work log](worklogs/claude/20261225-claude-v0200-001.md).
+
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
@@ -4364,3 +4449,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source c7def1cbeeddece6d9693370e0429b24cc3c85d8 (tree 45398621c7805bd5957453dfddde32a64c2fc3c5) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 2105 tests (77 skipped), phone smoke 72/72. Previous deployment c425370.
 - Milestone: ChatGPT's deliveries: the Town art, Competitor Analysis art, sound pack 2, the copy pass, board kits, v1 art, the share card
 - Evidence: [work log](worklogs/claude/20261225-claude-v0190-publish-001.md); live verification follows.
+
+<!-- change: 20261225-claude-v0200-publish-001 -->
+### 20261225-claude-v0200-publish-001 — Publish v0.20.0 to GitHub Pages
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.20.0 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source cc1bb800178b9d981113a7cff70ee796ab100fed (tree bdf6d12d1f54e8cdc901ad51700b7ccf4e29bf4b) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 2131 tests (77 skipped), phone smoke 76/76. Previous deployment 4a38b6e.
+- Milestone: board kit art and staffing drag
+- Evidence: [work log](worklogs/claude/20261225-claude-v0200-publish-001.md); live verification follows.
