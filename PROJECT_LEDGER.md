@@ -3849,3 +3849,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Wired:** Branch Offices rows show the branch supervisor's bust (doc 60 for the six originals, doc 57 for the seven new) once supervised; `supervisorPortraitUrl` covers all 13 themes. **Not wired (no screen):** class glyphs (no raid party strip yet), tickets, rank badges, star chest, the raider, the Dividend certificate.
 - **Evidence:** tsc 0; 15 tests passed (new `tests/redesign-extras-wiring.test.ts`, `pkgc-empire`). [Work log](worklogs/claude/20261225-claude-chatgpt-int-extras-001.md).
 
+<!-- change: 20261225-codex-paper-sfx-2-001 -->
+### 20261225-codex-paper-sfx-2-001 — Paper Sound Pack 2
+- Date: 2026-12-25 UTC. Codex, queue item 23, branch `codex/paper-sfx-2` from `6a32b1c`.
+- Implemented all 21 cue IDs explicitly named in Doc 62 §2, including the distinct d20 roll and landing, with C1 options and seeded Web Audio scheduling. Added the audition page and scoped tests. The queue summary says 22 and the binding table lists 21.
+- Evidence: independent Chromium verified all cue renders at 44.1 and 48 kHz. Town ambience measures −31.45 dB relative to the legacy tap in K-weighted RMS. The odometer and walk cadence, loop joins, tests and typecheck receipts are recorded in the [work log](worklogs/codex/20261225-codex-paper-sfx-2-001.md).
