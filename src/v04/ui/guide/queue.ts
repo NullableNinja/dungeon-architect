@@ -3,7 +3,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
 /** The guidance surfaces that queue (priority is "first come, first served"; each waits while another holds the turn). */
-export type GuideKind = 'memo' | 'explainer' | 'spotlight' | /** v1.0 polish (R-026): the shift report */ 'report';
+export type GuideKind = 'memo' | 'explainer' | 'spotlight' | /** v1.0 polish (R-026): the shift report */ 'report' | /** v1.0 QA V1-09: the away sheet */ 'away';
 export interface GuideHolder { kind: GuideKind; id: string }
 
 let holder: GuideHolder | null = null;

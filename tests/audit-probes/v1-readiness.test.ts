@@ -6,7 +6,7 @@ import { decodeSave, encodeSave } from '../../src/v04/engine/save';
 import { exportCode, readCode } from '../../src/v04/engine/saveTransfer';
 import { raidMinutes, simulatePacing } from '../../src/v04/engine/simulate';
 import { abandonRaid, chooseBuild, chooseMemo, choosePath, dismissOutcome, isSkillOffer, pickOffer, recommendedStance, resolveRaidBattle, rollDie, startRaid } from '../../src/v04/engine/raid';
-import { addTrap, claimIncome, dungeonOf, newDungeon, pendingIncome, tileUpgradeCost, upgradeTile } from '../../src/v04/engine/dungeon';
+import { addTrap, claimIncome, dungeonOf, newDungeon, pendingIncome, postOf, tileUpgradeCost, upgradeTile } from '../../src/v04/engine/dungeon';
 import { addXp, equip, grantItem } from '../../src/v04/engine/actions';
 import { autoStaff, withStaffBanking } from '../../src/v04/engine/staffing';
 import { applyOp, type RemodelOp } from '../../src/v04/engine/remodel';
@@ -228,24 +228,26 @@ describe.skipIf(!ON)('v1 readiness probes: economy rules since v0.10', () => {
     for (const r of rows) expect(Math.abs(r.extra)).toBeLessThanOrEqual(1);
   });
 
-  it('TH theft: an unworn item is taken on a Leave; the same item worn by a benched monster is not', () => {
-    let c = { ...mid, gold: 0 };
+  it('TH theft: an unworn item is taken on a Leave; since V1-06 (20261225-claude-v1-perfqa-001) so is the same item parked on a benched monster', () => {
+    const n = mid.dungeons.at(-1)!.n;
+    let c = autoStaff({ ...mid, gold: 0 }, n); // v0.10.9: the 12 h company can end on a dungeon it has not staffed yet
     c = grantItem(c, 'mop_of_malice', 'mythic', 30);
     const mythic = c.inventory.at(-1)!;
-    const n = c.dungeons.at(-1)!.n;
     const leave = (x: CompanyState) => { let y = startRaid(x.lastOutcome ? dismissOutcome(x) : x, n); y = rollDie(y); while (y.raid && y.raid.stage !== 'roll') { const r = y.raid; y = r.stage === 'battle' ? resolveRaidBattle(y) : r.stage === 'pick' ? pickOffer(y, r.offer![0]!) : r.stage === 'build' ? chooseBuild(y, 0) : r.stage === 'memo' ? chooseMemo(y, 0) : choosePath(y, r.fork!.options[0]!); } return y.raid ? abandonRaid(y).lastOutcome! : null; };
     const loose = leave(c);
-    // Park it on any monster (posted or not) that can wear it.
-    let parked: CompanyState | null = null;
-    for (const m of [...c.monsters].reverse()) { try { parked = equip(c, m.uid, mythic.uid); break; } catch { /* slot or class */ } }
-    const worn = parked ? leave(parked) : null;
-    log('TH Leave theft', { loose: loose?.stolenItem?.rarity ?? null, parkedOnAMonster: worn ? (worn.stolenItem?.rarity ?? null) : 'could not equip' });
+    // Park it on a monster in the break room (one is added if every monster is posted), then on a posted one.
+    const bench = { ...c, monsters: [...c.monsters, { ...c.monsters[0]!, uid: 'm:th-bench', gear: {} }] };
+    const posted = c.monsters.find(m => postOf(c, m.uid))!.uid;
+    const benched = leave(equip(bench, 'm:th-bench', mythic.uid));
+    const atPost = leave(equip(c, posted, mythic.uid));
+    log('TH Leave theft', { loose: loose?.stolenItem?.rarity ?? null, parkedOnABenchedMonster: benched?.stolenItem?.rarity ?? null, wornAtAPost: atPost?.stolenItem?.rarity ?? null });
   });
 
   it('RS recommended stance: cost per call on late fights, and it never reads the fight\'s own seed', () => {
     const rows: unknown[] = [];
     for (const [label, c0] of [['12h D8', mid], ['20h golden', decodeSave(readFileSync(`${DIR}/20h.json`, 'utf8'))]] as const) {
-      let c = startRaid(c0.lastOutcome ? dismissOutcome(c0) : c0, c0.dungeons.filter(d => !d.cleared).at(-1)?.n ?? c0.dungeons.at(-1)!.n);
+      const front = c0.dungeons.filter(d => !d.cleared).at(-1)?.n ?? c0.dungeons.at(-1)!.n;
+      let c = startRaid(autoStaff(c0.lastOutcome ? dismissOutcome(c0) : c0, front), front);
       let calls = 0, ms = 0, worst = 0;
       for (let guard = 0; guard < 600 && c.raid; guard++) {
         const r = c.raid;

@@ -133,14 +133,20 @@
 .v4-enemy.v5-ko .v4-fighter-body { --dir: -1; }
 .v5-shake { animation: v5-shake 340ms ease-out; }
 @keyframes v5-shake { 20% { transform: translate(-6px, 3px); } 40% { transform: translate(5px, -3px); } 60% { transform: translate(-3px, 2px); } 80% { transform: translate(2px, -1px); } }
-.v5-shot { position: absolute; left: var(--x0); top: var(--y0); z-index: 25; width: 56px; height: 56px; margin: -28px 0 0 -28px; pointer-events: none; animation: v5-fly ease-in both; }
-@keyframes v5-fly { from { left: var(--x0); top: var(--y0); opacity: 0; transform: scale(.5); } 15% { opacity: 1; transform: scale(1); } 85% { left: var(--x1); top: var(--y1); opacity: 1; transform: scale(1.1); } to { left: var(--x1); top: var(--y1); opacity: 0; transform: scale(1.5); } }
+/* v1.0 QA V1-04 (C10): projectiles fly by transform (the compositor runs them; left/top keyframes re-laid out the page
+   every frame). The arena is a size container; --x0/--y0/--x1/--y1 are arena percentages as plain numbers. */
+.v4-arena { container-type: size; }
+.v5-shot { --at0: translate(calc(var(--x0) * 1cqw), calc(var(--y0) * 1cqh)); --at1: translate(calc(var(--x1) * 1cqw), calc(var(--y1) * 1cqh));
+  position: absolute; left: 0; top: 0; z-index: 25; width: 56px; height: 56px; margin: -28px 0 0 -28px; pointer-events: none; transform: var(--at0); animation: v5-fly ease-in both; }
+@keyframes v5-fly { from { opacity: 0; transform: var(--at0) scale(.5); }
+  15% { opacity: 1; transform: translate(calc((var(--x0) + (var(--x1) - var(--x0)) * .18) * 1cqw), calc((var(--y0) + (var(--y1) - var(--y0)) * .18) * 1cqh)) scale(1); }
+  85% { opacity: 1; transform: var(--at1) scale(1.1); } to { opacity: 0; transform: var(--at1) scale(1.5); } }
 .v5-shot .v5-icon-effect { width: 100%; height: 100%; }
 .v5-shot-orb i { display: block; width: 26px; height: 26px; margin: 15px; border-radius: 50%; background: radial-gradient(circle, #fff, #b9a2ff 45%, #6a3fd0 70%, transparent 72%); box-shadow: 0 0 14px 4px #b9a2ff; }
 .v5-shot-arrow i { display: block; width: 40px; height: 4px; margin: 26px 8px; border-radius: 2px; background: linear-gradient(90deg, #7a5230, #e8d3b5 80%, #ccc); transform: scaleX(var(--flip)); }
 .v5-shot-slash { animation-name: v5-slash; }
 .v5-shot-slash i { display: block; width: 56px; height: 56px; border-radius: 50%; border-top: 5px solid #fffbe9; border-right: 3px solid transparent; filter: drop-shadow(0 0 4px #fff); transform: rotate(-30deg) scaleX(var(--flip)); }
-@keyframes v5-slash { from { left: var(--x1); top: var(--y1); opacity: 0; transform: scale(.6) rotate(-40deg); } 30% { left: var(--x1); top: var(--y1); opacity: 1; } to { left: var(--x1); top: var(--y1); opacity: 0; transform: scale(1.3) rotate(40deg); } }
+@keyframes v5-slash { from { opacity: 0; transform: var(--at1) scale(.6) rotate(-40deg); } 30% { opacity: 1; } to { opacity: 0; transform: var(--at1) scale(1.3) rotate(40deg); } }
 .v4-float img { width: 26px; height: 26px; }
 
 /* ---------- company map ---------- */
@@ -298,7 +304,16 @@
 .v5-impact { position: absolute; z-index: 40; width: 26%; max-width: 120px; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; animation: v5-impact-life linear both; }
 @keyframes v5-impact-life { from { opacity: 1; } to { opacity: 1; } }
 .v5-shot .v5-fx { width: 100%; height: 100%; }
-@media (prefers-reduced-motion: reduce) { .v5-fx { animation-duration: .01ms !important; } }
+/* v1.0 QA V1-04 (C10): the battle's bars fill by transform (compositor) instead of width (a layout every frame of the
+   transition): the fill is full width and BattleView slides it left, translateX(pct - 100%), inside the clipping track. */
+.v4-fighter .v4-hpbar i, .v4-battle-progress i { width: 100%; transition: transform .3s ease; }
+/* v1.0 QA V1-04: the battle overlay is full-screen and opaque, so the raid screen under it (the board is two thirds of
+   the page) is skipped while it is up: no style, layout, paint or layerize for it on any frame of the fight. Each part
+   keeps its last size (contain-intrinsic-size: auto), so nothing moves when the fight ends. The controls and the top
+   bar stay rendered (focus may sit on Roll). */
+.v5-raid > :is(.v5-party, .v5-alarm, .v5-board-wrap, .v6-ticker, .v8-threat-chip) { contain-intrinsic-size: auto none; }
+.v5-raid[data-battle-up] > :is(.v5-party, .v5-alarm, .v5-board-wrap, .v6-ticker, .v8-threat-chip) { content-visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .v5-fx, .v5-fx-strip { animation-duration: .01ms !important; } }
 
 /* ---------- floor-plan board (top-down room, dotted corridors, round nodes) ---------- */
 .v5-board-wrap { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
