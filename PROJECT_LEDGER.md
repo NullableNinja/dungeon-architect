@@ -3030,3 +3030,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Delivered 27 Doc 57 sources (4,662,667 B): the Hype Engine board kit, sixteen tiles and sixteen arenas, plus the Vicereine Spinwell Glossmaw strip, two busts and draft dialogue. See the [board mock](art-source/board-library/gallery/marketing-mock.webp), [scene contact sheet](art-source/biome-library/stages/contact_marketing.webp) and [Director proof](art-source/director-library/gallery/marketing.webp).
 - The four source validators passed. Brand Pit horizons start at y576–640, with maximum foreground edge density 0.0005. All 45 art and Director tests and 4 Python processor tests passed. [Work log](worklogs/codex/20261225-codex-dungeon-marketing-001.md).
 - Source ready for review after ND-4. Claude owns runtime wiring, board placement and balance.
+
+
+<!-- change: 20261225-codex-dungeon-legal-001 -->
+### 20261225-codex-dungeon-legal-001 — Item 15 ND-6 Hall of Litigation
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-legal` from The Brand Pit topic.
+- Delivered 27 Doc 57 source files for Hall of Litigation. The Infernal Contract anchors a modular court-and-library kit, Crypt-order tiles and sixteen open battle stages. The source Director, supervisor and draft text follow the approved cast.
+- All four source gates and the staged ledger guard pass. The Director validator adopts a 33-character limit for this pilot’s canonical Lord name. [Work log](worklogs/codex/20261225-codex-dungeon-legal-001.md).
+- Ready for creative review. Claude owns the art processor and runtime integration. Integrate The Brand Pit first.

@@ -34,3 +34,6 @@ Run `python3 art-source/director-library/validate.py` from the repository root w
 [Inhuman Resources character proof](gallery/hr.webp) pairs Madame Grievance Thornquill’s idle and disciplinary action with her portrait and Doris Formwell’s supervisor bust. [Draft text](v1/hr.json) provides the theme and Director content fields for Claude.
 
 [The Brand Pit character proof](gallery/marketing.webp) shows Vicereine Spinwell Glossmaw’s idle, Rebrand action and bust alongside Kip Hashtagg’s bust. [Draft copy](v1/marketing.json) supplies both characters’ fields.
+
+
+[The Hall of Litigation character proof](gallery/legal.webp) pairs Archbarrister Clauseworth Hexwrit’s right-facing idle and Fine Print action with his portrait and Paralegal Mumsby Quillfeather’s supervisor bust. [Draft content](v1/legal.json) keeps the Doc 57 names and theme and Director entries.

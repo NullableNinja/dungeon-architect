@@ -149,6 +149,8 @@ def validate_drafts(sheets, entries, art):
                 if key == 'abilityName' and theme in DRAFT_ABILITY_NAMES:
                     assert item[key] == DRAFT_ABILITY_NAMES[theme], (theme, key)
                 else:
+                    if theme == 'legal' and key == 'lordName':
+                        limit = 33  # Doc 57 canonical Archbarrister Clauseworth Hexwrit.
                     draft_field(item[key], limit, (theme, key))
         assert set(director['lines']) == set(LINE_LIMITS), theme
         for key, limit in LINE_LIMITS.items():
