@@ -4349,6 +4349,90 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.20.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages abe8e0d (bundle index-Bn3wu3XR.js) after 70 s. Live phone smoke: 1 failed 76 passed 1 passed .
 
+<!-- change: 20261225-claude-chatgpt-saturday-001 -->
+### 20261225-claude-chatgpt-saturday-001 — ChatGPT offline until Saturday: Claude takes items 24 and 25; self-merge instructions and item 29 (doc 67)
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Tommy: "ChatGPT is temp down, so work around that until Saturday … add its work to the queue and be specific … on how it can merge its work itself".
+- `docs/CHATGPT_QUEUE.md`: Saturday banner and order (28, 29, 18, 27, 26, the item 17 sky fix); items 24 and 25 marked TAKEN BY CLAUDE; new row 29 (narrative pass).
+- New `docs/67_CHATGPT_SATURDAY.md`: §1 how ChatGPT delivers and merges its own work (allowed paths, gates, merge-not-rebase, ledger union, merge-commit rules, never gh-pages, version or release); §2 item 29. [Work log](worklogs/claude/20261225-claude-chatgpt-saturday-001.md).
+<!-- change: 20261225-claude-v1-gap-001 -->
+### 20261225-claude-v1-gap-001 — the v1.0 gap audit: every item not started, the criteria re-measured on v0.21.0 (doc 65)
+- Date: 2026-12-25 UTC. Actor: Claude (audit sub-agent). Base 986fd0e (v0.21.0). Not pushed; no game code changed.
+- **Why:** Tommy believed v1.0 was about two hours away and asked "What else haven't we started on?".
+- **New [doc 65](docs/65_V1_GAP.md):**
+  - 22 not-started items block v1.0 by the C1–C12 bar, and 27 more are post-v1.0;
+  - the in-progress list;
+  - the criteria re-measured;
+  - a 6-wave plan of about 19–26 h of wall-clock work, called 24–30 h with the waits on ChatGPT and Tommy (2–4 working days).
+- **[Doc 43](docs/43_V1_PLAN.md):** the Status column of all 58 W1–W8 rows is reconciled with the ledger and the code (shipped with its version, partly, or todo). The decisions log and the rest of the text are unchanged.
+- **Criteria at 390×844:**
+  - C3 and C9 met on automation; C5 met on the simulator; C2 met at v0.10.8 and not re-run;
+  - C6, C7, C8 and C12 partly met;
+  - C1 not re-checked since v0.10.6; C4 not met or for Tommy; C10 and C11 need a real phone.
+- **Evidence:**
+  - `a11y.e2e.mjs` 12/12 (preview on port 4845);
+  - the new report-only walk `tests/e2e/v1gap-walk.probe.mjs`, 3/3: Defend on every walked room; 0 placeholder words and 0 text under 12 px on 28 screens; the raid board is 35.5% of the screen;
+  - guidance, line-pool and content-gate suites 145 passed;
+  - `LONG_GUARDS=1` v10-balance 54/54 (954 s);
+  - the new `tools/sim/v1gap.sim.ts` (`V1GAP=1`, 4 seeds): D1 cleared at 29–52 min, D2 not cleared by 90 min on any seed.
+- **Blocker found:** the disk reached 0 bytes free mid-audit. The session scratchpad holds about 23 GB of old release folders. [Work log](worklogs/claude/20261225-claude-v1-gap-001.md).
+
+<!-- change: 20261225-claude-chatgpt-item30-001 -->
+### 20261225-claude-chatgpt-item30-001 — ChatGPT queue item 30: copy round 3 (doc 65 B14)
+- Date: 2026-12-25 UTC. Actor: Claude (lead). From the v1.0 gap audit (`20261225-claude-v1-gap-001`, doc 65 B14). Queue row 30 and the Saturday order (28, 29, 30, 18, 27, 26, the item 17 fix) in `docs/CHATGPT_QUEUE.md` and `docs/67_CHATGPT_SATURDAY.md`. [Work log](worklogs/claude/20261225-claude-chatgpt-item30-001.md).
+<!-- change: 20261225-claude-v0210-live-001 -->
+### 20261225-claude-v0210-live-001 — v0.21.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.21.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages f9c844a (bundle index-BPUtQYQu.js) after 50 s. Live phone smoke: 8 failed 77 passed 8 passed .
+<!-- change: 20261225-claude-lords-001 -->
+### 20261225-claude-lords-001 — the seven new Lords' own auras and abilities, and the new themes' own loot pools
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent for the lead). Worktree from `claude/focused-ptolemy-0g8hln` 0cd5b60 (v0.19.0); not pushed; version unchanged. Implements Tommy's "give the Lords their own abilities and loot pools" (`20261225-claude-decisions-006`). [Work log](worklogs/claude/20261225-claude-lords-001.md); doc 57 §7.
+- **Lords** (numbers in `battle.ts` `LORD_TUNING`, × the Director's aura power): Clampjaw, Zero Tolerance (carried trap statuses ×1.5) and Clamped (hits and stuns the hardest hitter 1 turn); Queuella, Please Hold (heroes start 300 gauge behind) and Transferring You Now (the hero next to act to the back of the line); Rootkit, Firewall (gremlins and kobolds +20% attack) and Turned Off and On Again (shields and turn progress gone); Thornquill, Mandatory Training (spiders and cultists +30% defence) and Disciplinary Hearing (hardest hitter stunned 3 turns, once); Spinwell, Brand Awareness (imps and succubi +20% attack) and Rebrand (shield to Shock, else Weakened); Hexwrit, Binding Terms (hero heals −30%) and Fine Print (each hero's next heal hurts); Tarquin, Synergy (archdemons, dragons, hydras share 15% of each other's attack) and Delegation (repeats the crew's last special). Built from existing primitives; every new branch sits behind its own aura or ability id. directors.json: ids and limits kept, eight flavour lines now say what the mechanic does.
+- **Seating:** the recommendation (Directors screen, threat read, simulator) treats a type-aura Lord as auraless where the dungeon's staff hold none of its types (`typeAuraIdle`); the original six rank as before.
+- **Loot:** `content/lootPools.json`, eight favourites per slot per new theme from existing gear; `heroes.ts` `lootTheme` keys a dungeon by its stored theme when it is a new theme, else by the old six-cycle as before (original themes, pre-doc-57 saves, divisions). Hero stats keep the old cycle's draw, so difficulty is unchanged; drops, supervisor gear and chests follow the pool.
+- **Replay proof:** the 600-battle `battle-replay.json` corpus unchanged; a 399-raid corpus (2,859 battles, every original Director, current and old-cycle boards, chests and supervisor gear) written on 0cd5b60 before the first edit is byte-identical after; all 19 golden saves played on identically on 0cd5b60 and this tree.
+- **Balance** (48 seeds × 32 h, REAL_PLAYER): every dungeon D7–D23 within ±4.6 of the borrowed mechanics and within ±4.6 of its neighbours' mean. Paired raids with each Lord seated: within −2.4…+4.2 of no Director; Hexwrit had been 89% on the Crypt's borrowed aura, now 73%.
+- **Evidence:** tsc 0; vitest 2,124 passed / 7 failed (v10-navigation's 30 s mount at load ~47; alone 21/21), before the seating rule 2,130 / 0; `tests/v2-lords.test.ts` 23; `LONG_GUARDS=1` v10-balance 54/54 (the first run, before the seating rule, failed the dedicated player's starve guard at 103.3 min on pace-d; now 34.3, 33.0, 34.8, 25.2); build OK; 18 art validators PASS; phone e2e 73 passed / 1 skipped before the seating rule, 68 + 3 flaky + 2 timeouts at load 60–85 after it, those two files 40/40 at load 21. Screenshots of Clampjaw, Queuella and Hexwrit in battle and Clampjaw's sheet in the session scratchpad `lords/shots/`.
+- **Shared files:** `raid.ts` (one argument), `treasury.ts` (the stored theme into `dropPool`), `BattleView.tsx` (seven float labels).
+
+<!-- change: 20261225-claude-v0220-001 -->
+### 20261225-claude-v0220-001 — version 0.22.0: the new Lords' own auras and abilities, the new themes' loot pools
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- Merges the Lords branch (36ba849, `20261225-claude-lords-001`) on v0.21.0's live record. Only the ledger conflicted; both sides kept.
+- Fix: Company HQ said "n of 6 Lords on the board"; now "n of 13" (`THEME_IDS.length`, the 13-seat decision).
+- Gates on the merge: tsc 0; `v2-lords`, `v10-navigation`, `v07-dir-audit-ui` and `v2-battle-replay` 61/61. The agent's gates: `LONG_GUARDS` 54/54, replay corpus byte-identical, 19 golden saves identical. Full gates in `release.sh 0.22.0`.
+- Noted for later: in main-game sudden death, heals ×6 let a D13 champion paladin heal 205K in one beat. Logged for the v1.0 balance pass. [Work log](worklogs/claude/20261225-claude-v0220-001.md).
+<!-- change: 20261225-claude-ca-copy2-001 -->
+### 20261225-claude-ca-copy2-001 — the Competitor Analysis copy with no runtime home, hooked up (Tommy approved)
+- Date: 2026-12-25 UTC. Actor: Claude (Competitor Analysis copy sub-agent). On 2448781 (v0.21.0). Not pushed.
+- **Tool:** `tools/copy/apply-competitor-copy.mjs` maps the 77 copy entries that had no target into content JSON. These lines are copy only (no rule reads them), so they skip the numbers check; holds still apply. A second run changes nothing.
+- **Where the copy goes:**
+  - 8 dossiers: on the rival's dossier sheet (the map pin);
+  - 23 of 24 CEO lines: phase 2 on the day-30 phase card; phase 3 on the Overtime Acting CEO's phase card; victory in the notes and under the SENT HOME banner;
+  - 22 elite intros: on the intro card and in the notes, with the trait line kept. An old save's trait name still finds its elite;
+  - 12 Field Report headlines: under the fixed title;
+  - 6 stop lines: under the fixed "Good place to stop" cue;
+  - 5 Walk past lines: on the Bullseye door's walk-on button.
+- **Determinism:** headlines, stop lines and Walk past are picked by an FNV-1a hash of the visit's seed, never the rng. Replays and saves are unchanged.
+- **New hold:** `ceos:holdings.phase2` (the runtime Hostile Takeover copies no skill).
+- **`--check` totals:** 0 applied, 865 matched, 71 numbers, 40 holds; 0 copy entries without a target; 6 runtime targets without copy (queue item 28, untouched).
+- **Gates:**
+  - tsc 0; build OK; 16 validators PASS; lint and content gate 104 passed; copy checker PASS;
+  - new `tests/site-visit-copy2.test.tsx` 14/14;
+  - full vitest at load 60–80: 2149 passed, 39 failed. All 39 were timeouts or their cascades, and pass rerun serially or alone;
+  - `LONG_GUARDS` 53/54 + 1 alone (R-039 at its 60 s cap under load);
+  - site-visit e2e: 12 passed (port 4841).
+- **For Tommy / ChatGPT:**
+  - the Walk past lines name a room the player has not seen; suggest door-neutral lines in item 28;
+  - phase 3 going to the Acting CEO is a call to confirm.
+- Shared files: none outside the Site Visit paths and `tools/copy`. [Work log](worklogs/claude/20261225-claude-ca-copy2-001.md).
+
+<!-- change: 20261225-claude-v0220-002 -->
+### 20261225-claude-v0220-002 — v0.22.0 also carries the Competitor Analysis copy hookup; the door's Walk past line stays room-neutral
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- Merges `20261225-claude-ca-copy2-001` (46b7ebe): 76 of 77 unused copy lines in the game (dossiers, CEO phase and victory lines, elite intros, Field Report headlines, stop lines, Walk past). Only the ledger conflicted.
+- **Decision (lead, delegated):** the copy's five Walk past flavour lines each name the room behind the door, which the player hasn't opened yet. So the Bullseye door shows the copy's label with one room-neutral line (`DOOR_WALK_LINE`) until ChatGPT item 28 brings neutral variants. The data and the per-seed pick are kept.
+- tsc 0; `site-visit-copy2` 14/14. Full gates in `release.sh 0.22.0`. [Work log](worklogs/claude/20261225-claude-v0220-002.md).
+
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
@@ -4565,3 +4649,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source 986fd0ed1d1d3de10c3663737aedaae60036cd86 (tree 1d2adf61d9ab49675c77005618fd6ab9e1f1cfab) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 2175 tests (77 skipped), phone smoke 85/85. Previous deployment abe8e0d.
 - Milestone: QA fixes, Competitor Analysis copy, sounds and finale
 - Evidence: [work log](worklogs/claude/20261225-claude-v0210-publish-001.md); live verification follows.
+
+<!-- change: 20261225-claude-v0220-publish-001 -->
+### 20261225-claude-v0220-publish-001 — Publish v0.22.0 to GitHub Pages
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.22.0 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source 3e7a5a29c5d34d9b8489967488c911344dc7da34 (tree 2b0824d688d6eacb75beabe0d7d26ecc63ea98b7) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 2214 tests (77 skipped), phone smoke 85/85. Previous deployment f9c844a.
+- Milestone: the new Lords, their loot pools and the Competitor Analysis copy
+- Evidence: [work log](worklogs/claude/20261225-claude-v0220-publish-001.md); live verification follows.

@@ -54,92 +54,92 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 ### W1 — Navigation and the Defend button (C3)
 | Item | Source | Status |
 |---|---|---|
-| Always-visible red Defend button; Company HQ rooms; where-am-I headers; predictable back; shortcuts | Tommy; doc 41 IA rows | merged on v1-int (doc 42) |
-| Map every old screen to its new home; an "everything" index | Jun | merged on v1-int |
-| Collapse the Dungeons header cards at 360×640 (crowded above the board) | JUN-12, R-063, nav report | built, in review (`20261224-claude-v1-polish-001`): screens ≤ 760 px tall fold the chips, goals, to-do list and department chips into one desk row (Now + More); board top in view at 360×640 on the fresh, 3 h and 20 h saves; tours into the row open it; 390×844 unchanged |
-| C3 papercuts: Defend's status line fits (an empty boss room says only that; a long party name drops out, ≤ 26 characters); the 4× speed button stays on screen at a fork; Clock out at the top of Company HQ and near the top of Settings | readiness audit C3 | built, in review (`20261225-claude-v1-ux-001`) |
+| Always-visible red Defend button; Company HQ rooms; where-am-I headers; predictable back; shortcuts | Tommy; doc 41 IA rows | shipped (v0.10.0, doc 42); the bar became Town · Dungeons · DEFEND · Crew · HQ in v0.14.0 |
+| Map every old screen to its new home; an "everything" index | Jun | shipped (v0.10.0) |
+| Collapse the Dungeons header cards at 360×640 (crowded above the board) | JUN-12, R-063, nav report | shipped (v0.10.4, `20261224-claude-v1-polish-001`) |
+| C3 papercuts: Defend's status line fits (an empty boss room says only that; a long party name drops out, ≤ 26 characters); the 4× speed button stays on screen at a fork; Clock out at the top of Company HQ and near the top of Settings | readiness audit C3 | shipped (v0.10.7, `20261225-claude-v1-ux-001`); Clock out is still on HQ and Settings (retiring with the Package D HQ desk, in progress) |
 
 ### W2 — Systems integration and balance (C5)
 | Item | Source | Status |
 |---|---|---|
-| v0.10 battle controls onto v0.9.2; pacing guard fixed by tuning incidents (Double shift weight 1 → 2) | doc 40 | merged on v1-int |
-| Temps over capacity; Fine-Tuning explainer timing; gold precision past 2^53 | Rex, Jun | merged on v1-int |
-| Board fatigue (keystone), trap-row limit (fire code) and Chain Reaction 25%, gold-find cap | R-006, R-025, R-010, MARCUS-01/02/15 | review (v0.10 balance pass, [doc 44](44_BALANCE_PASS.md)) |
-| Rollout re-table: Case Files at the D2 clear, Item Audits at the first L100 item, Divisions at D10, the D4 bundle split | R-011, MARCUS-06/10, Decision 12 | review (doc 44; docs/35 updated) |
-| Recommended stance (Auto-continue fights in it; manual keeps yours); 3-incident cap and 2.6 s intro kept | R-039, MARCUS-12, Decision 14 | review (doc 44) |
-| Theft: locks don't stop thieves; never a worn item or this raid's loot | R-054, VERA-06, Decision 13a | review (doc 44) |
-| Board banking and the standard-plan milestone denominator | R-082, VERA-05 | review (doc 44) |
-| Fewer, stronger card shrines (once per raid each, a skill on offer, stat cards ×3) | R-064, DANA-11 | review (doc 44) |
-| Directors that scale with level and counter parties; "Best Director" on the threat read | R-081, MARCUS-08 | review (doc 44) |
-| Supervisor hire cost growth 2.4 → 1.5 per dungeon | MARCUS-07 | review (doc 44) |
-| A simulator player that plays the real game (rollout, Directors, a Remodel player, 40 h guards) | R-078, MARCUS-03/17 | review (doc 44: `REAL_PLAYER`, tools/sim/balance.ts) |
-| v0.10.3 follow-up: the four metrics v0.10.1 missed. Hero HP and armour grow slower past D4 (×1.33, ×1.05; attack keeps ×1.3), so crew stats decide fights again. A milestone crate every 8th raid in a dungeon (no dead zone over 75 min). Chain Reaction 25% → 50%. Hold −10/+25. Synergy Suite plans now confirm on pre-fire-code boards | doc 41 §4 metrics, doc 44 §3.4 | review ([doc 44 §5](44_BALANCE_PASS.md); met: gaps, D5 swap +10.4, the seven held; short: crew ×2 at D8 +12.5 (16 seeds +10.4), D19 +12.5 (16 seeds +16.1), stance spread at D8 ±4) |
-| Buyout re-clears worth it (one-raid re-clears to the best depth, "next run reaches D[best]" line) | R-073, MARCUS-05, Decision 6 | built, in review (`20261225-claude-v1-econ-001`, doc 44 §6.5): back to the best depth in 0.6–1.4 h (was 4.1–4.6 h) |
-| Late targets and rank rules (a 4th gate, a 2nd Director seat) | R-079, MARCUS-03 | todo (later); the readiness pass found no need for the 2nd seat yet (doc 44 §6.6) |
-| Offline cap and the active-play streak bonus | R-032, R-074, Decision 9 | offline taper and slower late supervisor growth built, in review (`20261225-claude-v1-econ-001`, doc 44 §6.3: readiness #1); the active-play streak bonus not built |
+| v0.10 battle controls onto v0.9.2; pacing guard fixed by tuning incidents (Double shift weight 1 → 2) | doc 40 | shipped (v0.10.0) |
+| Temps over capacity; Fine-Tuning explainer timing; gold precision past 2^53 | Rex, Jun | shipped (v0.10.0) |
+| Board fatigue (keystone), trap-row limit (fire code) and Chain Reaction 25%, gold-find cap | R-006, R-025, R-010, MARCUS-01/02/15 | shipped (v0.10.1) |
+| Rollout re-table: Case Files at the D2 clear, Item Audits at the first L100 item, Divisions at D10, the D4 bundle split | R-011, MARCUS-06/10, Decision 12 | shipped (v0.10.1) |
+| Recommended stance (Auto-continue fights in it; manual keeps yours); 3-incident cap and 2.6 s intro kept | R-039, MARCUS-12, Decision 14 | shipped (v0.10.1) |
+| Theft: locks don't stop thieves; never a worn item or this raid's loot | R-054, VERA-06, Decision 13a | shipped (v0.10.1); worn-at-a-post rule tightened in v0.11.2 (V1-06) |
+| Board banking and the standard-plan milestone denominator | R-082, VERA-05 | shipped (v0.10.1) |
+| Fewer, stronger card shrines (once per raid each, a skill on offer, stat cards ×3) | R-064, DANA-11 | shipped (v0.10.1) |
+| Directors that scale with level and counter parties; "Best Director" on the threat read | R-081, MARCUS-08 | shipped (v0.10.1) |
+| Supervisor hire cost growth 2.4 → 1.5 per dungeon | MARCUS-07 | shipped (v0.10.1) |
+| A simulator player that plays the real game (rollout, Directors, a Remodel player, 40 h guards) | R-078, MARCUS-03/17 | shipped (v0.10.1; tools/sim) |
+| v0.10.3 follow-up: the four metrics v0.10.1 missed. Hero HP and armour grow slower past D4 (×1.33, ×1.05; attack keeps ×1.3), so crew stats decide fights again. A milestone crate every 8th raid in a dungeon (no dead zone over 75 min). Chain Reaction 25% → 50%. Hold −10/+25. Synergy Suite plans now confirm on pre-fire-code boards | doc 41 §4 metrics, doc 44 §3.4 | shipped (v0.10.6); the short metrics were taken up by v0.10.9 (doc 44 §6) |
+| Buyout re-clears worth it (one-raid re-clears to the best depth, "next run reaches D[best]" line) | R-073, MARCUS-05, Decision 6 | shipped (v0.10.9, `20261225-claude-v1-econ-001`) |
+| Late targets and rank rules (a 4th gate, a 2nd Director seat) | R-079, MARCUS-03 | todo (post-v1.0; doc 44 §6.6 found no need yet) |
+| Offline cap and the active-play streak bonus | R-032, R-074, Decision 9 | partly: the offline taper and slower supervisor growth shipped (v0.10.9); the active-play streak bonus is todo |
 
 ### W3 — Juice and feel (C4, C7)
 | Item | Source | Status |
 |---|---|---|
-| Grand Opening ceremony on every dungeon clear; sound pass (win/lose stingers, dice, landings, memos) | R-008 | built, in review (20261224-claude-v1-juice-001) |
-| Roll anticipation: hope pips, delayed reveal, Bullseye / So close | R-009 | built, in review (20261224-claude-v1-juice-001) |
-| Welcome aboard hire polaroid; merge moment; champion intro | R-014, R-028, R-027 | built, in review (20261224-claude-v1-juice-001) |
-| So close + one-line loss reason; "Your calls" credit on the statement; trap combo counter | R-015, R-041, R-035 | built, in review (20261224-claude-v1-juice-001) |
-| Shift report and "Since you left" headlines | R-026, R-047 | built, in review (`20261224-claude-v1-polish-001`): a shift ends after 2 min hidden or on Clock out (Settings, HQ); the next open shows one card (raids won/lost, best moment, gold earned, the next step) through the guidance queue; the away sheet gains up to 3 headlines (supervisors, best haul, one thing ready), no sales or guilt copy; local-only, never in the save |
-| Local, private play counters (to measure the rest) | R-067 | built, in review (20261224-claude-v1-juice-001) |
-| The first clear's Grand Opening waits for a tap even under Auto-continue (later clears still file themselves) | readiness #3 | built, in review (`20261225-claude-v1-ux-001`) |
-| The fight panel in the battle's empty lower third: both sides' HP bars and who leads, the post's stance, the incident warned for the next turn (or the one that fired) | readiness #14, PRIYA-11 | built, in review (`20261225-claude-v1-ux-001`) |
-| The Big Call: once per raid the first fork whose corridors land a whole Auto-path step apart pauses even autopilot on a choice card; under Auto-path and Auto-continue it takes the Auto-path pick after an 8 s countdown; the statement credits it ("Your call: …" or "Big Call: the timer ran out…") | readiness "make it special" #1 | built, in review (`20261225-claude-v1-ux-001`) |
-| A good place to stop: after a dungeon clear, or once a shift has run 20 minutes (once a shift), a gentle card on the statement with Clock out and Keep going; beside the countdown under Auto-continue; never pauses anything by itself | readiness #15, PRIYA rule 5 | built, in review (`20261225-claude-v1-ux-001`) |
-| The Nemesis: one named party per company returns at raid 3 of every new HQ dungeon from D4, quotes the last fight, brings one counter to the trap or stance that beat it (that trap at half damage, or a stat), levels with you (+8% HP / +4% attack, +3% a defeat up to 2); a champion-card intro (files itself under Auto-continue), a "Nemesis defeated" stamp, a Rivalry file in Case Files and a card on the HQ wall | readiness "make it special" #2, R-096 (rivals, in part) | built, in review (`20261225-claude-v1-special-001`, [doc 50](50_RIVALS_AND_BOARD_MEETINGS.md) §1): its raids 72.8% won (the slot 71.3% without it); continuous 8–12 h 71.6 → 71.0% and 30–40 h 73.1 → 72.3% (8 seeds); idle 30–40 h 71.6 → 66.3% |
-| Board Meeting envelopes: one every 12 h on the HQ desk from the D3 clear, at most 2 held, never expire, free; the seal breaks (`seal_break`) to three directives for the next 3 raids played to the end, each an upside with a catch; memo, two-step Spotlight, Handbook page; Auto-continue never waits on one | readiness "make it special" #3, R-061, Decision 10, PRIYA-08 | built, in review (`20261225-claude-v1-special-001`, doc 50 §2): directives −2.7 to +4.2 points of win rate against −40% to +80% of one kind of pay (none dominates); every envelope opened, the doc 44 guards hold (a new `LONG_GUARDS` guard) |
+| Grand Opening ceremony on every dungeon clear; sound pass (win/lose stingers, dice, landings, memos) | R-008 | shipped (v0.10.0, `20261224-claude-v1-juice-001`) |
+| Roll anticipation: hope pips, delayed reveal, Bullseye / So close | R-009 | shipped (v0.10.0) |
+| Welcome aboard hire polaroid; merge moment; champion intro | R-014, R-028, R-027 | shipped (v0.10.0) |
+| So close + one-line loss reason; "Your calls" credit on the statement; trap combo counter | R-015, R-041, R-035 | shipped (v0.10.0) |
+| Shift report and "Since you left" headlines | R-026, R-047 | shipped (v0.10.4, `20261224-claude-v1-polish-001`); copy fixed in v0.11.1 |
+| Local, private play counters (to measure the rest) | R-067 | shipped (v0.10.0) |
+| The first clear's Grand Opening waits for a tap even under Auto-continue (later clears still file themselves) | readiness #3 | shipped (v0.10.7) |
+| The fight panel in the battle's empty lower third: both sides' HP bars and who leads, the post's stance, the incident warned for the next turn (or the one that fired) | readiness #14, PRIYA-11 | shipped (v0.10.7) |
+| The Big Call: once per raid the first fork whose corridors land a whole Auto-path step apart pauses even autopilot on a choice card; under Auto-path and Auto-continue it takes the Auto-path pick after an 8 s countdown; the statement credits it ("Your call: …" or "Big Call: the timer ran out…") | readiness "make it special" #1 | shipped (v0.10.7) |
+| A good place to stop: after a dungeon clear, or once a shift has run 20 minutes (once a shift), a gentle card on the statement with Clock out and Keep going; beside the countdown under Auto-continue; never pauses anything by itself | readiness #15, PRIYA rule 5 | shipped (v0.10.7) |
+| The Nemesis: one named party per company returns at raid 3 of every new HQ dungeon from D4, quotes the last fight, brings one counter to the trap or stance that beat it (that trap at half damage, or a stat), levels with you (+8% HP / +4% attack, +3% a defeat up to 2); a champion-card intro (files itself under Auto-continue), a "Nemesis defeated" stamp, a Rivalry file in Case Files and a card on the HQ wall | readiness "make it special" #2, R-096 (rivals, in part) | shipped (v0.11.0, `20261225-claude-v1-special-001`) |
+| Board Meeting envelopes: one every 12 h on the HQ desk from the D3 clear, at most 2 held, never expire, free; the seal breaks (`seal_break`) to three directives for the next 3 raids played to the end, each an upside with a catch; memo, two-step Spotlight, Handbook page; Auto-continue never waits on one | readiness "make it special" #3, R-061, Decision 10, PRIYA-08 | shipped (v0.11.0) |
 
 ### W4 — Guidance and clarity (C6)
 | Item | Source | Status |
 |---|---|---|
-| Next-step helper ("What should I do next?") replacing the Now goal's small wins | R-049, JUN-10 | merged on v1-int (`20261224-claude-v1-guidance-001`) |
-| Spotlight / tap-here micro-tours for every unlock memo's Show me | R-050, JUN-01 | merged on v1-int (plus R-023 one guidance queue) |
-| Handbook pages for Red Tape, Remodel, Temp Agency, room levels, build sites, memos, vouchers, Divisions; glossary mounted | R-075, R-046 | merged on v1-int (placeholder copy for the narrative owner) |
-| Why-can't-I reasons on disabled buttons; choice cues on forks and memos | R-018, R-019 | merged on v1-int |
-| First-session package: premise on the first Incident Report, the empty boss desk, invite hand play at the D2 wall | R-007 | merged on v1-int (presentation only; Dungeon 1 length, Decision 7, still open) |
-| Auto-continue pauses after the 2nd loss in a row (was 3) with one card: why we lost (one clause), the one fix (a Get Stronger action) and "Try this one by hand" | readiness #2 (decision "Readiness #2") | built, in review (`20261225-claude-v1-ux-001`); the raid-3 softening itself is the engine team's |
-| Explainers at first use: the forks card is the coach's fork chip (never three raids later); the cards card is said inside the first card shrine; the Forge and Three of a Kind cards count as read once their department memo is; the Grand Opening files "Dungeon Cleared"; at most one explainer per room visit | readiness #5 | built, in review (`20261225-claude-v1-ux-001`) |
-| Get Stronger names real fixes: Exit Interview vouchers first (says when they are at the cap), the engine's scored fixes, empty desks to fill, a round of training, the cheapest trap or room level, then raid again | readiness #6 | built, in review (`20261225-claude-v1-ux-001`) |
-| The first tip matches the state: with nobody idle it says to move a guard in, and the empty boss room's drawer has a one-tap "Move X here" | readiness #7 | built, in review (`20261225-claude-v1-ux-001`) |
-| Now batches the tap farm: "Post all N", "Train 5 free levels", "Train N levels: all five to Lv X" (with the promotion path), and a paid upgrade done in place | readiness #8 | built, in review (`20261225-claude-v1-ux-001`) |
+| Next-step helper ("What should I do next?") replacing the Now goal's small wins | R-049, JUN-10 | shipped (v0.10.0) |
+| Spotlight / tap-here micro-tours for every unlock memo's Show me | R-050, JUN-01 | shipped (v0.10.0) |
+| Handbook pages for Red Tape, Remodel, Temp Agency, room levels, build sites, memos, vouchers, Divisions; glossary mounted | R-075, R-046 | shipped (v0.10.0); 20 of the Handbook's 35 pages still carry placeholder copy, and the Town, Branch Offices, Silent Partners, board shapes and the Competitor Analysis meta have no page (doc 65) |
+| Why-can't-I reasons on disabled buttons; choice cues on forks and memos | R-018, R-019 | shipped (v0.10.0) |
+| First-session package: premise on the first Incident Report, the empty boss desk, invite hand play at the D2 wall | R-007 | shipped (v0.10.0); Dungeon 1 length (Decision 7) still open for Tommy |
+| Auto-continue pauses after the 2nd loss in a row (was 3) with one card: why we lost (one clause), the one fix (a Get Stronger action) and "Try this one by hand" | readiness #2 (decision "Readiness #2") | shipped (v0.10.7) |
+| Explainers at first use: the forks card is the coach's fork chip (never three raids later); the cards card is said inside the first card shrine; the Forge and Three of a Kind cards count as read once their department memo is; the Grand Opening files "Dungeon Cleared"; at most one explainer per room visit | readiness #5 | shipped (v0.10.7) |
+| Get Stronger names real fixes: Exit Interview vouchers first (says when they are at the cap), the engine's scored fixes, empty desks to fill, a round of training, the cheapest trap or room level, then raid again | readiness #6 | shipped (v0.10.7) |
+| The first tip matches the state: with nobody idle it says to move a guard in, and the empty boss room's drawer has a one-tap "Move X here" | readiness #7 | shipped (v0.10.7) |
+| Now batches the tap farm: "Post all N", "Train 5 free levels", "Train N levels: all five to Lv X" (with the promotion path), and a paid upgrade done in place | readiness #8 | shipped (v0.10.7) |
 
 ### W5 — Accessibility and readability (C9)
 | Item | Source | Status |
 |---|---|---|
-| Dialog focus (take, trap, return) everywhere; accessible names and roles; live region | R-033, R-034, R-087 | built, in review (`20261224-claude-v1-a11y-001`, doc 47): every dialog incl. ceremonies, reveals, champion card, Spotlight; axe 0 serious/critical on every room, raid stage and main drawer; one polite live region, silent at Auto-continue 4× |
-| Text ≥ 12 px; readable-font setting; contrast; tile ring patterns | R-031, R-042, R-048, R-056 | built, in review (doc 47): 0 strings under 12 px in every room and the raid; Settings › Text (Readable text, Normal/Large); contrast fixed in tokens; ring patterns per side (CVD-checked) |
-| 200% text and landscape | R-088, R-077 | built, in review (doc 47 §6): big-text layouts (no sideways scroll, nothing cut off); landscape raid splits board / controls |
-| Moderate `heading-order` (Crew, raid overlays); rarity letter on gear cells; the coach's Skip at 44 px; the Remodel footer at 390 px (layout only) | doc 47 §10, JUN-25 | built, in review (`20261224-claude-v1-polish-001`) |
+| Dialog focus (take, trap, return) everywhere; accessible names and roles; live region | R-033, R-034, R-087 | shipped (v0.10.3, `20261224-claude-v1-a11y-001`); axe e2e 12/12 on v0.21.0 (doc 65) |
+| Text ≥ 12 px; readable-font setting; contrast; tile ring patterns | R-031, R-042, R-048, R-056 | shipped (v0.10.3) |
+| 200% text and landscape | R-088, R-077 | shipped (v0.10.3); not re-checked since the v0.14.0 shell |
+| Moderate `heading-order` (Crew, raid overlays); rarity letter on gear cells; the coach's Skip at 44 px; the Remodel footer at 390 px (layout only) | doc 47 §10, JUN-25 | shipped (v0.10.4) |
 
 ### W6 — One coherent look (C8)
 | Item | Source | Status |
 |---|---|---|
-| Redesign the screens that only took the theme through tokens: promotion ceremony, reward and chest reveals, Item Audit, Directors, Divisions, Buyout | v0.9 theme report | merged on v1-int (doc 45) |
-| Art for CSS stand-ins: Remodel special rooms, permit emblem, synergy thread, Remodel emblem, incident icons, Red Tape complaint; plus the doc 45 list (binder page, story/champion frames, promotion letterhead, stamps, seating chart, division tabs, mugshot wall) | Remodel / v0.10 reports, doc 45 | requested: [doc 48](48_V1_ART_REQUEST.md), ChatGPT queue item 10 READY. Meanwhile each incident card shows the closest existing ui-kit art instead of the memo tile (`INCIDENT_ICON`, `20261224-claude-v1-polish-001`) |
+| Redesign the screens that only took the theme through tokens: promotion ceremony, reward and chest reveals, Item Audit, Directors, Divisions, Buyout | v0.9 theme report | shipped (v0.10.0, doc 45) |
+| Art for CSS stand-ins: Remodel special rooms, permit emblem, synergy thread, Remodel emblem, incident icons, Red Tape complaint; plus the doc 45 list (binder page, story/champion frames, promotion letterhead, stamps, seating chart, division tabs, mugshot wall) | Remodel / v0.10 reports, doc 45 | partly: the art is delivered (item 10, v0.19.0); incident emblems, Red Tape, Case Files frames and Remodel chits are wired; the letterhead, six stamps, seating chart, Divisions tabs, mugshot wall, photo kit, permit and Remodel emblems, synergy thread and Nemesis trophy are todo |
 
 ### W7 — Content and tone (C12)
 | Item | Source | Status |
 |---|---|---|
-| Line pools so flavour never repeats within a session (traps, Security, courier, win quotes, hero lines) | R-020, R-089, DANA-05 | built, in review (`20261224-claude-v1-content-001`: 15 pools in `content/lines.json`, no-repeat rotation picker, 20-minute session test; Claude drafts for the narrative owner) |
-| Copy bugs: "into the The Copy Room", repeated cards in Your calls (now "×2"), "Repelled A quartet", a champion's purpose of visit names the champion, the champion card quotes the champion's intro, same-type Hire candidates never share a line | readiness #13 (C12) | built, in review (`20261225-claude-v1-ux-001`) |
-| Narration strip shows the punchline (3 lines, flavour first) | R-013, DANA-04 | built, in review (`20261224-claude-v1-content-001`) |
-| Store blurb and screenshot storyboard for v1.0 | DANA pitch | draft for Tommy ([doc 49](49_STORE_COPY.md)) |
-| Narrative pass over W4 placeholder copy (Handbook pages, glossary, tour lines, premise, invites) | W4 report | todo (narrative owner) |
-| Tips & memos archive; New departments tray; "Staff it" on threat rows | R-057, W4 report | Tips & memos (Handbook) and the New departments tray (HQ) built, in review (`20261224-claude-v1-polish-001`); "Staff it" on threat rows still todo |
-| Line pools, second pass: Workplace Incident line variants, story-party lines on a retried slot, the two promotion cameos and other fixed-key staff cameos | W7 report (`20261224-claude-v1-content-001`) | todo (needs shared-component keys; narrative owner) |
+| Line pools so flavour never repeats within a session (traps, Security, courier, win quotes, hero lines) | R-020, R-089, DANA-05 | shipped (v0.10.2); house-voice copy (item 13) merged in v0.19.0 |
+| Copy bugs: "into the The Copy Room", repeated cards in Your calls (now "×2"), "Repelled A quartet", a champion's purpose of visit names the champion, the champion card quotes the champion's intro, same-type Hire candidates never share a line | readiness #13 (C12) | shipped (v0.10.7) |
+| Narration strip shows the punchline (3 lines, flavour first) | R-013, DANA-04 | shipped (v0.10.2) |
+| Store blurb and screenshot storyboard for v1.0 | DANA pitch | todo: the draft (doc 49) waits for Tommy; the store kit art is queue item 27 |
+| Narrative pass over W4 placeholder copy (Handbook pages, glossary, tour lines, premise, invites) | W4 report | partly: item 13 (v0.19.0) rewrote 15 Handbook pages and the line pools; 20 Handbook pages and the newer systems' copy are still drafts |
+| Tips & memos archive; New departments tray; "Staff it" on threat rows | R-057, W4 report | partly: Tips & memos and the New departments tray shipped (v0.10.4); "Staff it" on threat rows is todo |
+| Line pools, second pass: Workplace Incident line variants, story-party lines on a retried slot, the two promotion cameos and other fixed-key staff cameos | W7 report (`20261224-claude-v1-content-001`) | todo: item 13 delivered class lines, 12 room names a theme and a 121-row replacement table; none is wired (no runtime reads the class `dialogue`) |
 
 ### W8 — Platform (C10, C11, C2)
 | Item | Source | Status |
 |---|---|---|
-| PWA: manifest, icons, service worker, offline play, install prompt; validate persistence | CLAUDE.md native gate | merged on v1-int (doc 46); real-phone check on Android and iPhone still todo |
-| Performance budget: Lighthouse mobile, bundle split, main-thread tasks under 200 ms | Rex, perf audit | partly: first paint 1.99 → 1.06 s, Defend ready 3.63 → 3.16 s; the 20 h save's slow taps at 4× CPU fixed in W5 (doc 47 §8): longest task after Crew first open 215 → 130 ms, Defend 213 → 110 ms, Collect all 137 → 111 ms; tap→frame Crew ~210 ms, Defend 170 ms, Collect 129 ms — built, in review |
-| Split the Handbook, art tables and reward ceremony out of the first screen (needs a module restructure) | W8 report | todo |
-| Save export/import (a backup the player controls) | Rex/Vera | merged on v1-int (Settings › Save code) |
+| PWA: manifest, icons, service worker, offline play, install prompt; validate persistence | CLAUDE.md native gate | shipped (v0.10.0, doc 46); offline e2e in the phone suite; the real-phone install check on Android and iPhone is todo |
+| Performance budget: Lighthouse mobile, bundle split, main-thread tasks under 200 ms | Rex, perf audit | partly (C10 not met on this machine; needs a real phone) |
+| Split the Handbook, art tables and reward ceremony out of the first screen (needs a module restructure) | W8 report | todo (entry chunk 1,684 kB at v0.21.0) |
+| Save export/import (a backup the player controls) | Rex/Vera | shipped (v0.10.0) |
 
 ## Decisions log for v1.0
 
