@@ -16,6 +16,7 @@ import { BUILDINGS, buildingLabel, DISTRICTS, facadeOf, TOWN_ART, townArtUrl, to
 import { clampX, flingVelocity, FRICTION, momentumStep, nearestStop, rubber, xForStop } from '../src/v04/ui/town/street';
 import { streetLayout, TownScreen } from '../src/v04/ui/town/TownScreen';
 import { overlays } from '../src/v04/ui/shell/overlay';
+import { inTray } from '../src/v04/ui/hq/inTray';
 import type { NavTarget } from '../src/v04/ui/rooms';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -61,7 +62,7 @@ describe('the building table (Package B §2, doc 59)', () => {
     expect(t.tavern).toEqual({ room: 'hire' });
     expect(t.forge).toEqual({ room: 'gear', gear: 'forge' });
     expect(t.treasury).toEqual({ room: 'gear', gear: 'treasury' });
-    expect(t.headoffice).toEqual({ room: 'company' });
+    expect(t.headoffice).toEqual({ room: 'hq' }); // Package D: HQ's building opens the HQ desk
     expect(t.boardroom).toEqual({ room: 'company', company: 'strategy_board' });
     expect(t.archive).toEqual({ room: 'company', company: 'case_files' });
     expect(t.shareholders).toEqual({ room: 'company', company: 'buyout' });
@@ -127,6 +128,15 @@ describe('facades from the real state', () => {
     expect(f.forge!.status).toMatch(/bones for upgrades$/);
     expect(f.mergers!.count ?? '').toMatch(/^(\d+ ready)?$/);
     expect(f.headoffice!.status).toMatch(/^Rank \d+ · /);
+  });
+  it('Package D: Head Office carries the HQ in-tray count (and nothing when the tray is empty)', () => {
+    const c = load('8h'), now = Date.now();
+    const n = inTray(c, now, TODAY).length;
+    const f = facadeOf(BUILDINGS.find(b => b.id === 'headoffice')!, c, now, TODAY);
+    expect(f.free).toBe(n ? `${n} in the in-tray` : undefined);
+    const fresh = newPlayerCompany('tray-empty', 0);
+    const g = facadeOf(BUILDINGS.find(b => b.id === 'headoffice')!, fresh, 0, TODAY);
+    expect(g.free).toBe(inTray(fresh, 0, TODAY).length ? `${inTray(fresh, 0, TODAY).length} in the in-tray` : undefined);
   });
 });
 

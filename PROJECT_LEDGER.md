@@ -4521,3 +4521,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-pkgD-feel-006 — Package D feel: the tip's gate run (steps 1–4 and the axe fix)
 - Date: 2026-12-25 UTC. Actor: Claude (front-end sub-agent, Package D feel). Docs only; not pushed; version unchanged.
 - On 51ee462 (a plain export; load average 20–80 from other agents): tsc 0; build OK; 16 validators PASS; `LONG_GUARDS=1` exit 0; vitest 2121 passed, 25 failed, 77 skipped, every failure a timeout or its cascade (rerun: 13 of the 14 files pass, v10-navigation passes 21/21 alone; its first mount is 15.7 s here vs 18.7 s on base 0cd5b60 on the same machine); **e2e 73 passed, 1 skipped, 0 flaky**. [Work log](worklogs/claude/20261225-claude-pkgD-feel-006.md).
+
+<!-- change: 20261225-claude-pkgD-rest-001 -->
+### 20261225-claude-pkgD-rest-001 — Package D rest: the Town's Head Office carries the HQ in-tray count
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Branch `claude/v1-pkgd-rest` on `claude/v1-next` (cc756b6); version unchanged.
+- **Town's HQ count (prototype 08 note):** the Head Office facade carries the HQ in-tray's count as its free tag ("3 in the in-tray", from the desk's own `inTray` selector), and a tap now opens the HQ desk (`{ room: 'hq' }`, was Company; the desk's Career card is one tap to Company). Nothing shows when the tray is empty. Presentation only.
+- Shared files touched: town/buildings.ts (Head Office), tests/v1-town.test.tsx (target, new count test).
+- Evidence: tests/v1-town.test.tsx 15/15. Full gates in the gate run.
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-001.md).
