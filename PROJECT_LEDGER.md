@@ -3282,3 +3282,22 @@ Each commit must include at least one new change marker. Include date/time with 
 - 2026-12-25 UTC. Codex, queue item 15, `codex/dungeon-executive`, PR #67.
 - Merged `8986a5c` through Claude’s `5f8967a`. The project ledger was the only merge conflict. The two ledger histories and all source and gallery bytes are preserved.
 - Evidence: scoped stage validator, staged whitespace and both ledger checks pass. [Work log](worklogs/codex/20261225-codex-dungeon-executive-sync-001.md).
+
+<!-- change: 20261225-codex-character-rollout-1-001 -->
+### 20261225-codex-character-rollout-1-001 — art: P-B knight, mage and champion rollout batch 1
+- Date: 2026-12-25 UTC. Codex, queue item 16, `codex/v1-character-rollout-1` from `6af5b2b`.
+- Replaced the source atlases for Knight A, Knight B and Mage A and the three champion portrait cells with the approved P-B style. Source files, appearance IDs, cell order, poses and portrait IDs follow the existing manifests. Reused the selected pilot knight and paladin. The other champions use the same rounded paper treatment and preserve their identity and costume details.
+- Evidence: source geometry and pilot cell checks passed for 72 hero cells and three busts. The runtime slicer produced 36 exact two-pose strips and the radius-9 outline fit all 75 cells in a read-only check. The portrait validator passed and `tests/v05-art.test.ts` passed 19/19. Both pose sizes were reviewed against the original references on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-1-001.md).
+- Next: remaining rollout batches and Claude's processing and playtest. Source assets only.
+
+<!-- change: 20261225-codex-character-rollout-sync-1-001 -->
+### 20261225-codex-character-rollout-sync-1-001 — sync character rollout 1 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-1`, merging `90ffa21`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-1-001.md).
+
+<!-- change: 20261225-codex-character-rollout-sync-1-002 -->
+### 20261225-codex-character-rollout-sync-1-002 — sync character rollout 1 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-1`, merging `5f8967a`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/v04/art/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-1-002.md).
