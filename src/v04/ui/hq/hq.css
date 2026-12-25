@@ -15,7 +15,7 @@
 /* =====================================================================================================================
    2. Motion modes
    ================================================================================================================== */
-:root[data-motion='reduced'] .hq-stamp { animation: none; }
+:root[data-motion='reduced'] :is(.hq-stamp, .hq-track > i) { animation: none; }
 
 /* =====================================================================================================================
    3. The desk
@@ -27,6 +27,11 @@
 .hq-career .hq-ring > img { width: 34px; height: 34px; }
 .hq-career-copy { display: grid; gap: 2px; min-width: 0; }
 .hq-career-copy b { font: 400 var(--t-h2)/1.05 var(--f-brush); }
+/* Package C's review track: one pip per rank, the current one ringed */
+.hq-track { display: flex; gap: 3px; align-items: center; }
+.hq-track > i { width: 8px; height: 8px; border-radius: var(--r-pill); background: var(--ring-track); }
+.hq-track > i.on { background: var(--role-reward); }
+.hq-track > i[data-now] { box-shadow: 0 0 0 2px var(--ds-on-dark); animation: hq-pip var(--m-pop) var(--e-pop) both; }
 .hq-career-copy small { color: var(--ds-on-dark); opacity: .85; font: 600 var(--t-caption)/1.25 var(--f-body); }
 
 .hq-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); }
@@ -86,4 +91,5 @@
 /* =====================================================================================================================
    4. Keyframes
    ================================================================================================================== */
+@keyframes hq-pip { 0% { transform: scale(.4); } 100% { transform: none; } }
 @keyframes hq-stamp { 0% { opacity: 0; transform: scale(1.6) rotate(-8deg); } 70% { opacity: 1; transform: scale(.94) rotate(-8deg); } 100% { opacity: 1; transform: rotate(-8deg); } }

@@ -15,6 +15,7 @@ import { claimedCount } from '../../engine/daily';
 import { MAX_RANK } from '../../engine/data';
 import { OFFLINE, reviewRaids } from '../../engine/data05';
 import { abbreviate } from '../../engine/format';
+import { careerView } from '../../engine/promotion';
 import { BRANCHES, NODES_PER_BRANCH, talentsOwned } from '../../engine/talents';
 import { isUnlocked, type FeatureId } from '../../engine/unlocks';
 import type { Act } from '../act';
@@ -80,6 +81,17 @@ export function searchHq(q: string, rows: readonly HqRow[], c: CompanyState): Se
   }).slice(0, 6);
 }
 
+/**
+ * Package C's Career review track (prototype 04 note: "Floor Manager · 4/9 · next review 18/25"), from the engine's own
+ * `careerView`: the rank on the ladder, this rank's training levels and the review's raid wins.
+ */
+export function trackText(c: CompanyState): string {
+  const v = careerView(c);
+  if (v.atTop) return `Rank ${v.rank}/${MAX_RANK} · the top of the ladder`;
+  if (v.ready) return `Rank ${v.rank}/${MAX_RANK} · review ready`;
+  return `Rank ${v.rank}/${MAX_RANK} · training ${v.done}/${v.needed} · review ${Math.min(v.raids, v.review)}/${v.review}`;
+}
+
 export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, after }: { company: CompanyState; act: Act; now: number; today: string; groups: HqGroup[];
   onGo: (t: NavTarget, feature?: FeatureId) => void; onAtoZ: () => void; /** the New departments tray */ after?: ReactNode }) {
   const rows = useMemo(() => Object.fromEntries(groups.flatMap(g => g.rows).map(r => [r.id, r])), [groups]);
@@ -116,7 +128,9 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
   return <div className="v4-screen v10-hq hq-desk">
     <button type="button" className="hq-career ds-press" data-hq="company" onClick={() => go(rows.company!.target, undefined)}>
       <span className="ds-ring hq-ring" style={{ ['--v' as string]: review }} aria-hidden="true"><RankBadge rank={c.rank} /></span>
-      <span className="hq-career-copy"><b>{rankTitle(c.rank)}</b><small>{reviewText}</small></span>
+      <span className="hq-career-copy"><b>{rankTitle(c.rank)}</b>
+        <span className="hq-track" data-career-track aria-hidden="true">{Array.from({ length: MAX_RANK }, (_, i) => <i key={i} className={i < c.rank ? 'on' : undefined} data-now={i === c.rank - 1 || undefined} />)}</span>
+        <small>{trackText(c)}</small><span className="ds-sr">{reviewText}</span></span>
       <Icon name="next" />
     </button>
 

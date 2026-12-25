@@ -10,7 +10,9 @@ import { describe, expect, it } from 'vitest';
 import type { CompanyState } from '../src/v04/engine/company';
 import { decodeSave } from '../src/v04/engine/save';
 import { awaySummary } from '../src/v04/engine/away';
-import { HqDesk, deskTiles, searchHq } from '../src/v04/ui/hq/HqDesk';
+import { HqDesk, deskTiles, searchHq, trackText } from '../src/v04/ui/hq/HqDesk';
+import { careerView } from '../src/v04/engine/promotion';
+import { MAX_RANK } from '../src/v04/engine/data';
 import { claimable, claimAll, inTray } from '../src/v04/ui/hq/inTray';
 import { hqGroups } from '../src/v04/ui/rooms';
 
@@ -107,5 +109,25 @@ describe('search replaces Everything A to Z (and A to Z stays one tap away)', ()
     await rAct(async () => host.querySelector<HTMLButtonElement>('[data-hq="everything"]')!.click());
     expect(went).toContain('a-z');
     await done();
+  });
+});
+
+describe('Package C career review track on the desk (Package D rest)', () => {
+  it('the Career card shows one pip per rank, the rank filled, and training and review counts from careerView', async () => {
+    const c = load('8h'), now = Date.now();
+    const v = careerView(c);
+    const text = trackText(c);
+    expect(text).toContain(`Rank ${c.rank}/${MAX_RANK}`);
+    if (!v.atTop && !v.ready) expect(text).toBe(`Rank ${c.rank}/${MAX_RANK} · training ${v.done}/${v.needed} · review ${Math.min(v.raids, v.review)}/${v.review}`);
+    const r = await render(c, now);
+    const pips = r.host.querySelectorAll('[data-career-track] > i');
+    expect(pips.length).toBe(MAX_RANK);
+    expect(r.host.querySelectorAll('[data-career-track] > i.on').length).toBe(c.rank);
+    expect(r.host.querySelector('.hq-career')!.textContent).toContain(text);
+    await r.done(); r.host.remove();
+  });
+  it('says when the review is ready and at the top of the ladder', () => {
+    const c = load('8h');
+    expect(trackText({ ...c, rank: MAX_RANK })).toBe(`Rank ${MAX_RANK}/${MAX_RANK} · the top of the ladder`);
   });
 });

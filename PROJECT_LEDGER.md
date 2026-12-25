@@ -4529,3 +4529,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Shared files touched: town/buildings.ts (Head Office), tests/v1-town.test.tsx (target, new count test).
 - Evidence: tests/v1-town.test.tsx 15/15. Full gates in the gate run.
 - [Work log](worklogs/claude/20261225-claude-pkgD-rest-001.md).
+
+<!-- change: 20261225-claude-pkgD-rest-002 -->
+### 20261225-claude-pkgD-rest-002 — Package D rest: Package C's Career review track on the HQ desk
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Branch `claude/v1-pkgd-rest`; version unchanged.
+- **Career review track on the HQ desk (prototype 08, Package C):** the Career card gains a track: one pip per rank (12), the ranks reached filled and the current one ringed, and one line from the engine's `careerView`: "Rank 4/12 · training 32/50 · review 18/25" ("review ready" when both are met; "the top of the ladder" at rank 12). The old "Review: N of M raids won" sentence stays for screen readers. Presentation only.
+- Shared files touched: none outside hq/ (HqDesk.tsx, hq.css) and tests/v1-hq-desk.test.tsx.
+- Evidence: tests/v1-hq-desk.test.tsx + the lint 20/20. Screenshot in the gate run.
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-002.md).
