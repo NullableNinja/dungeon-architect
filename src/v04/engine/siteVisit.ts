@@ -359,7 +359,7 @@ export function fightResult(v: Pick<SiteVisitState, 'seed' | 'agent' | 'seniorit
   const { me, mods } = agentCombatant({ agent: v.agent, seniority: v.seniority, level: fight.hero.level, owned: fight.hero.owned, revive: fight.hero.revive, ...(fight.hero.buffs ? { buffs: fight.hero.buffs } : {}), rules: fight.hero.rules ?? 1 },
     fight.hero.hp, fight.rule, phase, fight.hero.statuses, ot, fightCtx(fight.foes, day));
   // v2 P8 (docs/58 §5.5): the Chaperone fights behind the agent, a second crew Combatant (risk 3: the sim includes it).
-  const crew = fight.hero.chap ? [me, chaperoneCombatant(fight.hero.chap, me)] : [me];
+  const crew = fight.hero.chap ? [me, chaperoneCombatant(fight.hero.chap, me, fight.hero.rules ?? 1)] : [me];
   // A sudden-death round keeps the engine's own Overtime from its first action (it began at action 60 of the first round).
   const res = simulateBattle({ crew, enemies: fight.foes.map(foeCombatant), seed: `${v.seed}:d${day}${phase > 1 ? `:p${phase}` : ''}${ot ? `:o${ot}` : ''}`, mods: ot ? { ...mods, overtimeFrom: 0 } : mods });
   battleCache.set(fight, res);
@@ -367,15 +367,17 @@ export function fightResult(v: Pick<SiteVisitState, 'seed' | 'agent' | 'seniorit
 }
 /**
  * The Chaperone as a Combatant (docs/58 §5.5): taunt off, never the front, so no foe aims at it first; HP and defence
- * so high it cannot be the one to fall; attack and magic 1, so its own swings and the run skills every crew member
- * fires (the engine's rule) do no real damage. Its species skill is its special (CHAP_SKILLS, stat-free), every 3rd of
- * its actions; it acts at FIELD.chapSpeed of the agent's speed, a little faster each level (Unpaid Intern ×2).
+ * so high it cannot be the one to fall; attack and magic 1, so its own swings do no real damage. Its species skill is
+ * its special (CHAP_SKILLS, stat-free), every 3rd of its actions; it acts at FIELD.chapSpeed of the agent's speed, a
+ * little faster each level (Unpaid Intern ×2). Under rules 3 (CA rest) it fires none of the build's run skills: before,
+ * the engine fired them for every crew member, so the Chaperone echoed them at power 1 and repeated their control
+ * effects (the P8 finding, doc 58 risk 3). Fights saved under rules 1–2 keep the echo, so they replay.
  */
-export function chaperoneCombatant(ch: NonNullable<HeroSnap['chap']>, me: Combatant): Combatant {
+export function chaperoneCombatant(ch: NonNullable<HeroSnap['chap']>, me: Combatant, rules = BUILD_RULES): Combatant {
   const spec = MONSTERS[ch.type];
   const spd = me.stats.spd * FIELD.chapSpeed * (1 + FIELD.chapSpeedPerLevel * (ch.level - 1)) * (ch.mult ?? 1);
   return { id: 'k', side: 'crew', name: 'Chaperone', kind: ch.type, slot: 1, role: spec.role, attack: spec.attack, special: chapSpecial(ch.skill),
-    stats: { hp: 1e9, atk: 1, def: 1e9, mag: 1, res: 1e9, spd, crit: 0, critdmg: 0, dodge: 0 }, hp: 1e9 };
+    stats: { hp: 1e9, atk: 1, def: 1e9, mag: 1, res: 1e9, spd, crit: 0, critdmg: 0, dodge: 0 }, hp: 1e9, ...(rules >= 3 ? { noSkills: true } : {}) };
 }
 /** Today's fight, for the screen to play (null when today had none). A CEO's phases follow in `dayBattles`. */
 export const dayBattle = (v: SiteVisitState): BattleResult | null => (v.last?.fight ? fightResult(v, v.last.day, v.last.fight) : null);

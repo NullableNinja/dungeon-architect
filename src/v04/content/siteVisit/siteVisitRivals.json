@@ -137,7 +137,7 @@
     "enemyHit": 1.488,
     "boss": {
      "hp": 6,
-     "hit": 1.45
+     "hit": 1.41
     },
     "elite": {
      "hp": 2.2,
@@ -683,7 +683,7 @@
     "Exit Interviews"
    ],
    "tune": {
-    "dayGrowth": 1.05,
+    "dayGrowth": 1.049,
     "elite": {
      "hp": 1.85,
      "hit": 0.95

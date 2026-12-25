@@ -1255,7 +1255,16 @@
       "id": "fireball",
       "every": 2
      }
-    ]
+    ],
+    "hooks": {
+     "skills": [
+      {
+       "id": "fireball",
+       "every": 2,
+       "burnStacks": 2
+      }
+     ]
+    }
    }
   },
   {
@@ -1273,7 +1282,17 @@
       "id": "ice_shard",
       "every": 2
      }
-    ]
+    ],
+    "hooks": {
+     "skills": [
+      {
+       "id": "ice_shard"
+      }
+     ],
+     "mods": {
+      "frozenTakenPct": 30
+     }
+    }
    },
    "passive": [
     {
@@ -1301,7 +1320,17 @@
       "id": "chain_lightning",
       "every": 2
      }
-    ]
+    ],
+    "hooks": {
+     "skills": [
+      {
+       "id": "chain_lightning"
+      }
+     ],
+     "mods": {
+      "thornsShock": true
+     }
+    }
    },
    "passive": [
     {
@@ -1326,7 +1355,17 @@
       "id": "poison_cloud",
       "every": 3
      }
-    ]
+    ],
+    "hooks": {
+     "skills": [
+      {
+       "id": "poison_cloud"
+      }
+     ],
+     "mods": {
+      "poisonLeechPct": 3
+     }
+    }
    },
    "passive": [
     {
@@ -1355,7 +1394,17 @@
       "every": 4,
       "offset": 1
      }
-    ]
+    ],
+    "hooks": {
+     "skills": [
+      {
+       "id": "paper_cut"
+      }
+     ],
+     "mods": {
+      "critBleedPct": 8
+     }
+    }
    }
   },
   {
@@ -1375,7 +1424,17 @@
      {
       "id": "throwing_stars"
      }
-    ]
+    ],
+    "hooks": {
+     "skills": [
+      {
+       "id": "throwing_stars"
+      },
+      {
+       "id": "throwing_stars"
+      }
+     ]
+    }
    }
   },
   {
@@ -1393,7 +1452,15 @@
       "id": "arcane_memo",
       "every": 2
      }
-    ]
+    ],
+    "hooks": {
+     "skills": [
+      {
+       "id": "arcane_memo",
+       "all": true
+      }
+     ]
+    }
    }
   },
   {
@@ -1411,7 +1478,15 @@
       "id": "meteor",
       "every": 4
      }
-    ]
+    ],
+    "hooks": {
+     "skills": [
+      {
+       "id": "meteor",
+       "crit": true
+      }
+     ]
+    }
    },
    "passive": [
     {

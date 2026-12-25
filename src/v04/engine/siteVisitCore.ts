@@ -282,8 +282,13 @@ export const AUTO_PRESETS: readonly AutoPreset[] = ['balanced', 'damage', 'survi
  * rules a fight was played under: 1 for fights saved before P7 (no policy sets), 2 (the default) since (docs/58 §6).
  */
 export type BuildView = Pick<SiteVisitState, 'agent' | 'level' | 'owned' | 'revive' | 'seniority'> & { buffs?: Buff[]; rules?: number };
-/** The build rules this version plays (HeroSnap.rules). */
-export const BUILD_RULES = 2;
+/**
+ * The build rules this version plays (HeroSnap.rules). 3 (CA rest): the Mergers play doc 58 §6.3's own hooks, and the
+ * Chaperone fires no run skills (§5.5: one species skill). Fights saved under 1 or 2 replay under their own rules.
+ */
+export const BUILD_RULES = 3;
+/** A card's passive lines under `rules`: a Merger's hooks replace its P7 stand-in stat lines from rules 3. */
+const passiveOf = (c: VisitCard | undefined, rules: number) => (rules >= 3 && c?.merger?.hooks ? c.merger.hooks.passive ?? [] : c?.passive ?? []);
 /** An active-skill card: one of the twelve, or a Merger (which replaced its evolved active). */
 export const isActiveCard = (c: VisitCard | undefined): boolean => !!(c?.active || c?.merger);
 /** The distinct members of each set held (docs/58 §6.4). */
@@ -304,7 +309,7 @@ export function activeSets(owned: Record<string, number>): { id: SetId; n: numbe
 function effects(owned: Record<string, number>, rules = BUILD_RULES, withKit = false): [Passive, number, boolean][] {
   const out: [Passive, number, boolean][] = [];
   // v2 P9: an Intelligence Division node's stat line is capped like the Field Kit's (agentStats sums both groups apart).
-  for (const [id, n] of Object.entries(owned)) { const g = visitCard(id)?.group; const capped = g === 'kit' || g === 'division'; for (const p of visitCard(id)?.passive ?? []) out.push([p, n, withKit && capped]); }
+  for (const [id, n] of Object.entries(owned)) { const g = visitCard(id)?.group; const capped = g === 'kit' || g === 'division'; for (const p of passiveOf(visitCard(id), rules)) out.push([p, n, withKit && capped]); }
   if (rules >= 2) for (const s of activeSets(owned)) for (const p of s.bonus) out.push([p, 1, false]);
   return out;
 }
@@ -341,7 +346,17 @@ export function agentStats(v: BuildView, opts: { noDepts?: boolean } = {}): { st
     if (isActiveCard(card) && id === suspended) continue;
     if (card.active) { mods.skills!.push({ id: card.active, level: n }); depts[card.dept!] = (depts[card.dept!] ?? 0) + 1; }
     // v2 P7 (docs/58 §6.3): a Merger fires its active at Lv 5 on its own cadence(s), and counts in the active's department.
-    if (card.merger) { for (const k of card.merger.skills) mods.skills!.push({ ...k, level: SKILL_MAX_LEVEL }); depts[card.dept!] = (depts[card.dept!] ?? 0) + 1; }
+    if (card.merger) {
+      // CA rest (rules 3): doc 58's hooks, the skills with their flags and the battle mods they need.
+      const hooks = rules >= 3 ? card.merger.hooks : undefined;
+      for (const k of hooks?.skills ?? card.merger.skills) mods.skills!.push({ ...k, level: SKILL_MAX_LEVEL });
+      const hm = hooks?.mods;
+      if (hm?.frozenTakenPct) mods.frozenTakenPct = (mods.frozenTakenPct ?? 0) + hm.frozenTakenPct;
+      if (hm?.poisonLeechPct) mods.poisonLeechPct = (mods.poisonLeechPct ?? 0) + hm.poisonLeechPct;
+      if (hm?.critBleedPct) mods.critBleedPct = (mods.critBleedPct ?? 0) + hm.critBleedPct;
+      if (hm?.thornsShock) mods.thornsShock = true;
+      depts[card.dept!] = (depts[card.dept!] ?? 0) + 1;
+    }
   }
   // v2 P8 (docs/58 §5.4, §9.4): a whole Field Kit adds at most FIELD.kitCapPct to any stat.
   // v2 P9 (docs/58 §9.4): the Intelligence Division adds at most DIVISION_CAP_PCT to any stat, the same way.
