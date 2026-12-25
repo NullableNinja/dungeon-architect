@@ -4592,3 +4592,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - New: `src/v04/ui/system/pkga-ladder.css` (tokens only). Shared files touched: results/Stars.tsx (ReviewCeremony, the chest claim), results/PettyCash.tsx, tests/pkgA-ui.test.tsx (the perk test runs under Reduced motion, where the letter lands on its end state).
 - Evidence: new tests/pkgD-pkga-ladder.test.tsx 3/3; pkgA-ui, pkgA-petty and the lint 38/38. Review frames at 200–3,800 ms looked at.
 - [Work log](worklogs/claude/20261225-claude-pkgD-rest-008.md).
+
+<!-- change: 20261225-claude-pkgD-rest-009 -->
+### 20261225-claude-pkgD-rest-009 — Package D rest: the gate run (items 1–8)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Docs only; version unchanged.
+- Gate run on 0a143ca (the tip of 001–008, 4 CPUs): `npx tsc --noEmit` 0; `npx vitest run --maxWorkers=3` **165 files passed, 13 skipped; 2,332 tests passed, 78 skipped, 0 failed**; `LONG_GUARDS=1` v10-balance + pkgA-balance **55 passed**; `npm run build` OK; all 16 `art-source/*/validate.py` PASS; **phone e2e (all `tests/e2e/*.e2e.mjs`, phone + small) 95 passed, 1 skipped, 0 failed, 0 flaky** (local config: webServer `npx vite preview --port 4867`, `--retries=1 --trace off`, the pre-installed Playwright 1.63 through a local, git-ignored `@playwright/test` shim; nothing installed).
+- Screenshots at 390×844 DSF 2, each beside its prototype and looked at: session scratchpad `shots/side-01..07.png` and the frame strips (`06-env-*`, `04-boon-*`, `08-review-*`, `03-ticker-card-*`, `02-paycheck-*`, `01-income-*`). One deliberate difference: the first paycheck is the shell's bottom sheet (new pop-ups use the shell Sheet), not the prototype's centred card.
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-009.md).
