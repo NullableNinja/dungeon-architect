@@ -25,7 +25,7 @@ import { EXIT_INTERVIEW } from './data07';
 import { counterText, nemesisIdentity } from './nemesis';
 import { isEarned } from './unlocks';
 import type { CompanyState } from './company';
-import { CLASS_IDS, THEME_IDS, type ClassId, type MonsterId, type Stats, type ThemeId } from './types';
+import { CLASS_IDS, ORIGINAL_THEME_IDS, THEME_IDS, type ClassId, type MonsterId, type Stats, type ThemeId } from './types';
 import {
   ACTIVE_WEIGHT, D20, FOE_POOLS, PACE, RARITY_WEIGHT, TIER_DAYS, VISIT, VISIT_CARDS, VOUCHERS, isVisitCard, visitCard,
   type DayKind, type Dept, type RolledKind, type VisitCard,
@@ -369,7 +369,8 @@ export function faceKind(face: number, day = 2): { kind: RolledKind; quiet: bool
 export function nextWall(day: number): { day: number; kind: 'elite' | 'boss' } {
   for (let d = day + 1; ; d++) { const k = fixedKind(d); if (k === 'elite' || k === 'boss') return { day: d, kind: k }; }
 }
-const chapterTheme = (chapter: number, offset = 0): ThemeId => THEME_IDS[(Math.max(1, chapter) - 1 + offset) % THEME_IDS.length]!;
+// Doc 57: Site Visit chapters keep the six original themes, so a visit in progress and its Lords are unchanged.
+const chapterTheme = (chapter: number, offset = 0): ThemeId => ORIGINAL_THEME_IDS[(Math.max(1, chapter) - 1 + offset) % ORIGINAL_THEME_IDS.length]!;
 /** v1's theme for a chapter and its Lord on `day` (a v1 save's day-30 boss still draws as its theme Lord). */
 export const visitTheme = (v: Pick<SiteVisitState, 'chapter'>) => chapterTheme(v.chapter);
 export const lordTheme = (v: Pick<SiteVisitState, 'chapter'>, day: number) => chapterTheme(v.chapter, Math.max(0, Math.floor(day / VISIT.bossDay) - 1));

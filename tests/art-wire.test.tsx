@@ -138,8 +138,10 @@ describe('art wire: biome-library stages and tile atlases per kit', () => {
       expect(band.floorTop, kit).toBeGreaterThan(0.5);
       expect(band.floorTop + band.floorHeight, kit).toBeCloseTo(1, 2);
     }
-    for (const kit of ['sewer', 'foundry', 'tower', 'postal', 'kitchen']) expect(battleStageUrl(kit), kit).toContain(`stages/${kit}-battle`);
-    for (const kit of ['basement', 'crypt', 'vault']) expect(battleStageUrl(kit), kit).toBeUndefined(); // the legacy battle_<theme> backdrop
+    // Doc 56 (item 14): every kit now has a battle stage v1 (Basement's Boiler Annex replaces the v0.4 backdrop; Crypt and
+    // Vault keep theirs, processed as their v1). legacyBattleTheme stays the fallback for a kit with none.
+    for (const kit of KITS) expect(battleStageUrl(kit), kit).toContain(`stages/${kit}-battle`);
+    expect(battleStageUrl('attic')).toBeUndefined();
     expect(legacyBattleTheme('kitchen')).toBe('vault');
     expect(bossRoomUrl('attic', 'mid')).toContain('boss_mid'); // neutral v0.5 boss stage
     expect(boardBackgroundUrl('basement', 'postal')).toContain('boards/postal');
@@ -202,7 +204,10 @@ describe('art wire: portraits, Directors and company art', () => {
     const champ = CONTENT.adventurers.champions[1]!;
     const raid = { info: { champion: true } };
     expect(championIdOf(raid, { id: 'h:0', name: champ.name })).toBe(champ.id);
-    expect(championIdOf(raid, { id: 'h:1', name: champ.name })).toBeNull();
+    // Item 16: by name and class, not slot (the party is sorted by role, so a mage champion can be h:1).
+    expect(championIdOf(raid, { id: 'h:1', name: champ.name, classId: champ.classId })).toBe(champ.id);
+    expect(championIdOf(raid, { id: 'h:1', name: champ.name, classId: champ.classId === 'knight' ? 'rogue' : 'knight' })).toBeNull();
+    expect(championIdOf(raid, { id: 'h:0', name: 'Magister Amara', classId: 'mage' })).toBeNull();
     expect(championIdOf({ info: { champion: false } }, { id: 'h:0', name: champ.name })).toBeNull();
     const html = renderToStaticMarkup(<HeroFace raid={raid} hero={{ id: 'h:0', name: champ.name, look: 'mage_a_01', classId: 'mage' }} />);
     expect(html).toContain(`portraits/${champ.id}`);

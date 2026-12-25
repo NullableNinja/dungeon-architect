@@ -336,6 +336,14 @@ export const ROOM_NAMES: Record<ThemeId, readonly string[]> = {
   sewer: ['The Overflow', 'Pump Station', 'The Grease Trap', 'Outfall Office', 'The Sluice', 'Rat Relations', 'Junction 9', 'The Drain Desk'],
   foundry: ['The Smelter', 'Quality Control', 'The Anvil Line', 'Slag Office', 'The Kiln', 'Rivet Stores', 'Night Shift Bay', 'The Bellows'],
   tower: ['The Observatory', 'Spellcheck Office', 'The Library', 'Scroll Stores', 'The Spiral Stair', 'Familiar Kennels', 'The Lab', 'Top Floor Lounge'],
+  // Doc 57 (item 15): draft names from its battle places, for the copy pass.
+  parking: ['Bay 13B', 'The Trolley Graveyard', 'The Stairwell Landing', 'The Endless Ramp', 'The Car Wash', 'The Clamp Pound', 'The Loading Bay', 'Lost Ticket Office'],
+  callcentre: ['The Cubicle Farm', 'The Headset Wall', 'Break-Out Booths', 'The Endless Aisle', 'The Training Room', 'Hold Music Studio', 'The Wallboard Hall', 'The Script Library'],
+  servers: ['The Rack Aisle', 'Cable Tray Crawl', 'The Cooling Loop', 'The Cold Aisle', 'The Network Core', 'The Lava Chiller', 'The Patch Bench', 'Backup Tape Cage'],
+  hr: ['The Interview Room', 'Training Video Lounge', 'Complaints Filing', 'Onboarding Corridor', 'Team-Building Hall', 'The Policy Library', 'The Benefits Counter', 'The Wellness Corner'],
+  marketing: ['Mood Board Studio', 'Mascot Costume Room', 'The Print Shop', 'Billboard Alley', 'The Pitch Room', 'The Photo Studio', 'The Neon Workshop', 'The Swag Cupboard'],
+  legal: ['The Law Library', 'The Contract Stacks', 'The Deposition Room', 'Corridor of Appeals', 'The Jury Box', 'The Sealing Room', 'Archive of Precedent', 'The Evidence Locker'],
+  executive: ['The Open-Plan Lounge', 'The Golf Simulator', 'The Wine Cellar', 'The Glass Corridor', 'The Putting Green', 'The Helipad Lobby', 'The Portrait Gallery', 'The Trophy Cabinet'],
 };
 /** Name of the minion room on `tile`: its place in route order among the dungeon's rooms picks a themed name. */
 export function roomName(d: { theme: ThemeId; rooms: Record<string, unknown> }, tile: number): string {

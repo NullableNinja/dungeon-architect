@@ -240,7 +240,7 @@ describe('v0.7 art: Director, company and career art delivered', () => {
     const fighter = html.slice(html.indexOf('data-fighter="dir:sewer"'));
     expect(fighter.split('v4-hpbar')[0]!.match(/v7-crown/g)).toBeNull();
     expect(fighter).toContain('data-look="director_sewer"');
-    expect(html).toContain('battle_basement');
+    expect(html).toContain('stages/basement-battle'); // doc 56: the Boiler Annex replaces the v0.4 battle_basement backdrop
     const staged = renderToStaticMarkup(<BattleView battle={battle} speed={2} onDone={() => {}} bossGate="final" stage="/stage/audit.webp" />);
     expect(staged).toContain('src="/stage/audit.webp"');
     expect(staged).not.toContain('battle_basement');

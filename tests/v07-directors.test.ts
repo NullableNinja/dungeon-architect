@@ -49,7 +49,7 @@ describe('Directors — joining and tenure', () => {
     c = finishRaid(startRaid(c, 1), true);
     expect(c.lastOutcome?.director).toBeUndefined();
     expect(c.directors![0]!.tenure).toBe(0);
-    for (let n = 2; n <= 7; n++) c = clear(c, n);
+    for (let n = 2; n <= 14; n++) c = clear(c, n); // doc 57: 13 themes, so Basement II is D14
     expect(c.directors!.map(d => d.id).sort()).toEqual([...THEME_IDS].sort());
     expect(c.directors!.find(d => d.id === 'basement')!.tenure).toBe(1);
     expect(c.lastOutcome?.director).toEqual({ id: 'basement', joined: false, tenure: 1 });

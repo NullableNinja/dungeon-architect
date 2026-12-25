@@ -2,7 +2,7 @@ import { shareMult } from './buyout';
 import { gearPerManagerHour, grantManagerGear } from './treasury';
 import { createRng } from '../../engine/rng';
 import { GEMS_PER_MANAGER_HOUR, addTrapCost, alarmGates, bossSlots, boardSize, heroLevel, incomePerHour, managerCost, managerLevelCost, managerXpPerHour, offlineCapHours, offlinePayHours, partiesToClear, roomSlots, soulsPerHour, themeFor, upgradeCost } from './data05';
-import { BOSS_GATES, TRAP_IDS, type BossGate, type ThemeId, type TileId, type TrapId } from './types';
+import { BOSS_GATES, THEME_IDS, TRAP_IDS, type BossGate, type ThemeId, type TileId, type TrapId } from './types';
 import { CHORD_LENGTH, boardLayout, shapeFamily, trapRunsOn, type BoardLayout, type ShapeId } from './board';
 import type { CompanyState } from './company';
 import { talentBonus } from './talents';
@@ -77,6 +77,11 @@ const fail = (message: string): never => { throw new Error(message); };
 export const DEPTH_SHAPES: Record<ThemeId, readonly [ShapeId, ShapeId, ShapeId]> = {
   basement: ['loop', 'switchbacks', 'lanes'], crypt: ['run', 'braids', 'twin'], vault: ['loop', 'twin', 'run'],
   sewer: ['switchbacks', 'lanes', 'twin'], foundry: ['loop', 'twin', 'lanes'], tower: ['run', 'switchbacks', 'braids'],
+  // doc 57 §2 (each new dungeon's 1st / 2nd / 3rd+ visit): Level B13 ramps then a descent; the Hold Line's queues;
+  // the mainframe loop; the complaints box; the parade route; the corridor of appeals; the private lift climb.
+  parking: ['switchbacks', 'run', 'lanes'], callcentre: ['lanes', 'twin', 'braids'], servers: ['loop', 'lanes', 'twin'],
+  hr: ['loop', 'twin', 'switchbacks'], marketing: ['run', 'loop', 'lanes'], legal: ['braids', 'switchbacks', 'twin'],
+  executive: ['run', 'loop', 'braids'],
 };
 export const DIVISION_SHAPES: Record<string, ShapeId> = { postal: 'twin', kitchen: 'lanes' };
 /** Study switch (tools/sim/boardShapes.ts): false builds every new dungeon as the original ring, for the before/after pass. */
@@ -85,7 +90,8 @@ export function shapeFor(n: number, division: string = 'hq'): ShapeId {
   if (!BOARD_SHAPES.enabled) return 'ring';
   if (division !== 'hq') return DIVISION_SHAPES[division] ?? 'ring';
   if (n <= 1) return 'ring';
-  return DEPTH_SHAPES[themeFor(n)][n <= 6 ? 0 : n <= 12 ? 1 : 2];
+  // The visit to this biome: the themes cycle every THEME_IDS.length dungeons (13 since doc 57), first, second, third+.
+  return DEPTH_SHAPES[themeFor(n)][Math.min(2, Math.floor((n - 1) / THEME_IDS.length))] ?? 'ring';
 }
 /** The dungeon's shape (absent = the original ring). */
 export const shapeOf = (d: Pick<DungeonState, 'shape'>): ShapeId => d.shape ?? 'ring';

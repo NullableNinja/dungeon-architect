@@ -1,0 +1,84 @@
+# Level B13 board art
+
+The board uses faded mustard bay lines on oil-marked concrete. The landmark is a ticket machine with a light in its slot and a raised striped arm. The three boss façades increase in stature to a heart above the final doorway. The floor remains an open plane for the runtime's layouts.
+
+Dressing order, left to right and top to bottom:
+
+| Row | Cell 1 | Cell 2 | Cell 3 | Cell 4 |
+|---|---|---|---|---|
+| 1 | Ticket vending machine | Abandoned shopping trolley | Traffic cone | Stacked tyres |
+| 2 | Wheel clamp | Parking meter | Blank hazard sign | Dolly and crates |
+| 3 | Concrete wheel stop | Oil barrel | Emergency landline | Blank notice board |
+| 4 | Transparent | Transparent | Transparent | Transparent |
+
+The stand-ups have a 3 px warm-white cut edge and 24 fully clear rows below the feet. Props were checked on cream and basalt at 64 and 160 px. The mock adds base-contact shadows and composes an example route for art review. Claude owns the in-game board layouts.
+
+# The Hold Line board art
+
+Blue-grey carpet squares alternate their weave direction. A recessed cable trench offers a quiet central machine detail. The Switchboard uses looped sky leads and amber jacks. The supervisor doorway, Escalation suite façade and final Heart grow in size and complexity.
+
+| Row | Cell 1 | Cell 2 | Cell 3 | Cell 4 |
+|---|---|---|---|---|
+| 1 | Corded telephone | Headset stand | Cubicle divider | Stacked paper binders |
+| 2 | Patch cables | Wheeled office chair | Reel recorder | Paper in-tray |
+| 3 | Folding booth screen | Blank wallboard | Brass microphone | Cabinet with mug |
+| 4 | Transparent | Transparent | Transparent | Transparent |
+
+The stand-ups use the same 3 px die-cut edge and 24 clear foot rows as Level B13. The review pairs cream and basalt with a 2×2 carpet repeat and a hand-composed diorama.
+
+# The Server Pits board art
+
+Raised perforated basalt cards repeat over a dark floor. Narrow cutouts reveal moss-green wiring and copper. The Mainframe has twin reels, small green indicators and orange cooling pipes. The three dark doorways grow from a bell-marked office door to a management arch and a Heart gate.
+
+| Row | Cell 1 | Cell 2 | Cell 3 | Cell 4 |
+|---|---|---|---|---|
+| 1 | Server rack | Cable-tray coils | Lava loop valve | Ticket spike |
+| 2 | Debugging duck | Backup tape reels | Tool cart | Service monitor |
+| 3 | Spare-parts drawers | Mug and clipboard | Rolling chair | Junction box |
+| 4 | Transparent | Transparent | Transparent | Transparent |
+
+Every stand-up has a 3 px warm-white edge and 24 fully transparent rows below its base. The mock shows the path slab contrast and prop placement around the Mainframe. The floor stays open for the runtime route.
+
+## Inhuman Resources
+
+Low-contrast diamonds and alternating nap directions distinguish the rose carpet. The landmark is an oversized Complaints Box with a glowing slot and overflowing blank forms. The three façades progress from the reception doorway to the final Heart.
+
+| Row | Cell 1 | Cell 2 | Cell 3 | Cell 4 |
+|---|---|---|---|---|
+| 1 | Ivory filing cabinet | Clipboard stand | Training television | Office chair |
+| 2 | Tied forms | Coffee urn | Interview stool | Rose settee |
+| 3 | Trust-fall podium | Blank noticeboard | Fern planter | Reception bell |
+| 4 | Transparent | Transparent | Transparent | Transparent |
+
+The 16 stand-ups use a 3 px die-cut edge and exactly 24 transparent foot rows. The board proof shows the cream and basalt backdrops and the sample diorama shows the patterned floor repeat.
+
+# The Brand Pit board art
+
+Ember-black cardstock tiles catch small plum and coral reflections. A brass megaphone stands on the Hype Engine’s low stage. Three open doorways grow from a small office portal to a bannered management arch and a glowing amber Heart gate.
+
+| Row | Cell 1 | Cell 2 | Cell 3 | Cell 4 |
+|---|---|---|---|---|
+| 1 | Blank billboard | Swatch mood board | Mascot head shell | Tripod camera |
+| 2 | Floor spotlight | Swag bag | Jingle microphone | Focus-group mirror |
+| 3 | Paper-neon sign | Screen-print cards | Pitch podium | Folding director chair |
+| 4 | Transparent | Transparent | Transparent | Transparent |
+
+The stand-ups have a 3 px warm-white cut edge and 24 transparent rows beneath the baseline. Cream and basalt review checks the silhouette of the dressing and the relative prominence of the doors.
+
+
+## Hall of Litigation
+
+Ink-navy and muted cream marble checks sit under walnut, brass and wax-red architecture. A blank infernal scroll hangs from the landmark lectern with its large horned red seal. The final façade has the largest Heart.
+
+| Row | Cell 1 | Cell 2 | Cell 3 | Cell 4 |
+|---|---|---|---|---|
+| 1 | Tied contracts | Brass scales | Skull inkwell | Law bookcase |
+| 2 | Witness stand | Gavel and block | Wax seal stamp | Book ladder |
+| 3 | Filing desk | Quill jar | Sealing brazier | Blank notice stand |
+| 4 | Transparent | Transparent | Transparent | Transparent |
+
+The 16 stand-ups were checked at 64 and 160 px on cream and basalt. All have 24 fully clear rows below their feet.
+
+## The Executive Floor
+
+Dressing order: leather chair, cocktail trolley, putting mat, lift call pedestal, blank portrait, filing cabinet, globe bar, potted plants, coat stand, decanter tray, desk lamp, ledger desk. The last four cells are transparent. The floor pairs dark gold-veined marble with muted putting-green carpet. The Corner Office landmark has its blank nameplate and globe bar. The three façade openings escalate to the lit Heart gate.

@@ -85,7 +85,13 @@ export const SKILL_IDS = ['throwing_stars', 'fireball', 'chain_lightning', 'ice_
 export type SkillId = typeof SKILL_IDS[number];
 export const STATUS_IDS = ['burn', 'freeze', 'shock', 'poison', 'bleed'] as const;
 export type StatusId = typeof STATUS_IDS[number];
-export const THEME_IDS = ['basement', 'crypt', 'vault', 'sewer', 'foundry', 'tower'] as const;
+/** The six original HQ themes (the cycle before doc 57). Saves made under that cycle, and the Site Visit chapters, keep it. */
+export const ORIGINAL_THEME_IDS = ['basement', 'crypt', 'vault', 'sewer', 'foundry', 'tower'] as const;
+/**
+ * Doc 57 (queue item 15, approved 2026-12-25): the 13 HQ themes in climbing order. `themeFor` cycles them, so D7 is
+ * Level B13 and Basement II arrives at D14. A dungeon keeps the theme stored at its creation (`DungeonState.theme`).
+ */
+export const THEME_IDS = [...ORIGINAL_THEME_IDS, 'parking', 'callcentre', 'servers', 'hr', 'marketing', 'legal', 'executive'] as const;
 export type ThemeId = typeof THEME_IDS[number];
 export const MEMO_EFFECTS = ['gold_gain', 'gold_loss', 'party_heal', 'party_damage', 'party_buff', 'monster_heal', 'trap_upgrade', 'card_draw', 'soul_gain', 'nothing', 'red_tape' /* v0.9 WP-02 */] as const;
 export type MemoEffect = typeof MEMO_EFFECTS[number];

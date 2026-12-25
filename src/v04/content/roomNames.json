@@ -32,6 +32,34 @@
     "kitchen": [
       "The Staff Canteen", "Docket Rail", "Pantry Audit", "Dish Return",
       "The Spice Cage", "Prep Counter", "Copper Pan Store", "The Tasting Hatch"
+    ],
+    "parking": [
+      "Bay 13B", "The Trolley Graveyard", "The Stairwell Landing", "The Endless Ramp",
+      "The Car Wash", "The Clamp Pound", "The Loading Bay", "Lost Ticket Office"
+    ],
+    "callcentre": [
+      "The Cubicle Farm", "The Headset Wall", "Break-Out Booths", "The Endless Aisle",
+      "The Training Room", "Hold Music Studio", "The Wallboard Hall", "The Script Library"
+    ],
+    "servers": [
+      "The Rack Aisle", "Cable Tray Crawl", "The Cooling Loop", "The Cold Aisle",
+      "The Network Core", "The Lava Chiller", "The Patch Bench", "Backup Tape Cage"
+    ],
+    "hr": [
+      "The Interview Room", "Training Video Lounge", "Complaints Filing", "Onboarding Corridor",
+      "Team-Building Hall", "The Policy Library", "The Benefits Counter", "The Wellness Corner"
+    ],
+    "marketing": [
+      "Mood Board Studio", "Mascot Costume Room", "The Print Shop", "Billboard Alley",
+      "The Pitch Room", "The Photo Studio", "The Neon Workshop", "The Swag Cupboard"
+    ],
+    "legal": [
+      "The Law Library", "The Contract Stacks", "The Deposition Room", "Corridor of Appeals",
+      "The Jury Box", "The Sealing Room", "Archive of Precedent", "The Evidence Locker"
+    ],
+    "executive": [
+      "The Open-Plan Lounge", "The Golf Simulator", "The Wine Cellar", "The Glass Corridor",
+      "The Putting Green", "The Helipad Lobby", "The Portrait Gallery", "The Trophy Cabinet"
     ]
   }
 }

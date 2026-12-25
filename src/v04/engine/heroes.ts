@@ -10,7 +10,7 @@ import { rollAffix } from './forge';
 import { gearDef } from './content';
 import { CLASS_RESIST } from './skills';
 import { pickAppearance } from './appearances';
-import { themeFor } from './data05';
+import { legacyThemeFor } from './data05';
 import { GENERIC_LINES } from './linePools'; // v1.0 W7
 import { CLASS_IDS, RARITY_IDS, SLOTS, type ClassId, type Affix, type Rarity, type Stats, type StatusId } from './types';
 
@@ -40,7 +40,9 @@ const ROLE_ORDER = { tank: 0, bruiser: 1, caster: 2, support: 3 } as const;
  * the gear catalogue grows.
  */
 export function dropPool(n: number): { id: string; weight: number }[] {
-  const theme = themeFor(n);
+  // Doc 57: pools stay keyed by the original six-theme cycle, so every dungeon's loot (and replays) are unchanged; the
+  // new themes share the pool of their cycle position until they get loot of their own.
+  const theme = legacyThemeFor(n);
   const rng = createRng('v05-drop-pool', theme);
   const pool: { id: string; weight: number }[] = [];
   for (const slot of SLOTS) {

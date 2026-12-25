@@ -108,6 +108,132 @@
         "ability": ["All parties frozen pending review.", "One stamp. Everyone hold still."],
         "ko": ["This hearing will reconvene after the thaw.", "Please stamp the adjournment for me."]
       }
+    },
+    {
+      "id": "parking",
+      "title": "Director of Parking Enforcement",
+      "bio": "Clampjaw has clamped every vehicle in Hell, including two hearses and a chariot. The Board seat came with a reserved space.",
+      "auraName": "Zero Tolerance",
+      "auraFlavor": "Heroes who stop on your traps take extra trap damage. The warning signs are posted.",
+      "abilityName": "Clamped",
+      "abilityFlavor": "Clampjaw clamps the hardest-hitting hero, briefly stopping them from acting.",
+      "lines": {
+        "join": ["You cleared B13. I'll take a board seat, and a reserved space beside it. Mine.", "I'll join the Board. If my space is taken, I'll need the registration."],
+        "tenure": ["Another shift on B13. The trolley is still parked across two spaces.", "The Board has renewed my permit. See that it stays in the windscreen."],
+        "levelUp": ["My clamp just got an upgrade. Shall we try it on the chariot?", "New equipment approved. The old clamp will stay on the hearse."],
+        "seated": ["This seat will do. Put a cone beside it.", "I asked for a reserved space. A reserved chair is a start."],
+        "enter": ["Even your getaway horse needs a permit.", "Keep the ramp clear. I may need the tow truck."],
+        "ability": ["That looks like a wheel to me.", "Hold still. It buckles at the back."],
+        "ko": ["Get Gristle. The clamp key is under the cone.", "Fine. I will validate your ticket."]
+      }
+    },
+    {
+      "id": "callcentre",
+      "title": "Director of Customer Experience",
+      "bio": "Queuella invented the hold queue, the hold music, and the survey asking how customers felt about the hold music.",
+      "auraName": "Please Hold",
+      "auraFlavor": "Heroes start each fight slowed while Queuella finds the right department.",
+      "abilityName": "Transferring You Now",
+      "abilityFlavor": "Queuella sends one hero to the back of the line and resets their action timer.",
+      "lines": {
+        "join": ["Thank you for clearing the Hold Line. Your Board seat is at the end of the queue. Just kidding. Sit.", "Thank you for waiting. I can help from the Board, provided someone moves this chair."],
+        "tenure": ["Another round of calls complete. This queue is now old enough to train the new hires.", "The Board renewed my tenure. The caller who asked for a supervisor is still on hold."],
+        "levelUp": ["They hired another team. We can put twice as many callers on hold.", "New headset. I can hear the customer sigh on both sides now."],
+        "seated": ["Could the Board keep it down? I have a caller on the line.", "This seat will do. Run the cable under the minutes."],
+        "enter": ["Thank you for holding. How can I delay you today?", "If this is about the darkness, I can put you through."],
+        "ability": ["I know just the person. One moment.", "Back of the line, please. Stay on the call."],
+        "ko": ["Barry, take over. Tell them I am in a meeting.", "Please hold while I find my feet."]
+      }
+    },
+    {
+      "id": "servers",
+      "title": "Chief Technology Officer",
+      "bio": "Rootkit has not been seen in daylight since the last outage. If you stop by, he asks you to open a ticket.",
+      "auraName": "Firewall",
+      "auraFlavor": "The crew’s IT gremlins and kobolds hit harder with Rootkit on the Board.",
+      "abilityName": "Turned Off and On Again",
+      "abilityFlavor": "Rootkit shuts the party down and clears every buff from every hero.",
+      "lines": {
+        "join": ["Ticket closed: Server Pits cleared. New ticket opened: board seat. Priority: mine.", "I can take the Board seat remotely. Leave the lights off in the server room."],
+        "tenure": ["The Board renewed my tenure. The replacement fans have been on order for longer.", "I have been here long enough to remember when the spare rack still had room."],
+        "levelUp": ["Upgrade complete. Nobody touch the fans.", "My new headset lets me hear somebody unplug the wrong cable three aisles away."],
+        "seated": ["Can someone move that chair? It is blocking the cold aisle.", "I am here for the meeting. If anyone needs me after this, open a ticket."],
+        "enter": ["I have your ticket here. Who marked it resolved?", "Before we start, who unplugged the orange cable?"],
+        "ability": ["Have you tried turning it off?", "Leave it off a little longer this time."],
+        "ko": ["Gremlin 404, take the desk. The orange cable is still hot.", "Put me down as unavailable until the fans stop."]
+      }
+    },
+    {
+      "id": "hr",
+      "title": "Chief People Officer",
+      "bio": "Thornquill has a file on everyone, including the files. The Board promoted her to make sure its folder stayed within reach.",
+      "auraName": "Mandatory Training",
+      "auraFlavor": "The company’s spiders and cultists defend better after Thornquill’s training.",
+      "abilityName": "Disciplinary Hearing",
+      "abilityFlavor": "Thornquill suspends the hardest-hitting hero, briefly stopping them from acting.",
+      "lines": {
+        "join": ["Cleared, and properly documented. I accept the Board seat pending a reference check on you.", "I’ll join the Board. Put my file where everyone can see that it’s closed."],
+        "tenure": ["My tenure is renewed. Personnel has already filed the certificate under Complaints.", "Another shift done. Please initial the corner so I can file the fact that you saw it."],
+        "levelUp": ["The training budget cleared. I’ve assigned a make-up session for everyone who cheered.", "My file has a new tab. Use the tab, please. It took a committee."],
+        "seated": ["This chair is fine. The previous occupant’s feedback is under the cushion.", "I’ll sit here. Keep the complaints box where I can hear it fill."],
+        "enter": ["I called you in to discuss your equipment.", "Take a seat. We have your name on the file."],
+        "ability": ["You’re suspended pending review.", "I’ll mark this as an immediate suspension."],
+        "ko": ["Doris, file this under Appeals.", "Please record my objection before I fall."]
+      }
+    },
+    {
+      "id": "marketing",
+      "title": "Chief Brand Officer",
+      "bio": "Spinwell rebranded the Lake of Fire as a thermal wellness destination. Her office still hands out flip-flops to anyone who falls in.",
+      "auraName": "Brand Awareness",
+      "auraFlavor": "The crew’s marketing imps and sales succubi hit harder when Spinwell takes her seat.",
+      "abilityName": "Rebrand",
+      "abilityFlavor": "Spinwell turns one buff on each hero into its matching debuff.",
+      "lines": {
+        "join": ["Brand Pit cleared? Let's call it a strategic pivot. I'll take the seat and the corner of the logo.", "Leave the cape. We can make the board appointment look intentional."],
+        "tenure": ["The Board renewed my tenure. Please return the banner from my first appointment.", "We kept the seat. I would like to keep the rug this time, too."],
+        "levelUp": ["More staff. The photography room is going to need a wider backdrop.", "I have a bigger megaphone. I can finally turn the old one down."],
+        "seated": ["Is this my good side? Leave the chair there. I can move.", "I brought samples for the Board. Give the purple ones a minute to dry."],
+        "enter": ["Hold that expression. Kip has the camera.", "The carpet was red before you got here."],
+        "ability": ["Turn it over. We are using the other side.", "Scrap the brief. Keep the deadline."],
+        "ko": ["Tell them I tripped over the lighting cable.", "Kip, film the ceiling until I get up."]
+      }
+    },
+    {
+      "id": "legal",
+      "title": "General Counsel",
+      "bio": "Hexwrit drafted the contract every soul signs and then wrote a contract for the contract. The amendment has its own clerk.",
+      "auraName": "Binding Terms",
+      "auraFlavor": "Heroes recover less health while Hexwrit’s terms are in effect.",
+      "abilityName": "Fine Print",
+      "abilityFlavor": "Each hero’s next heal hurts them instead. The clause was on the back.",
+      "lines": {
+        "join": ["I accept the seat, subject to clauses one through four hundred. You've already agreed to them.", "I’ll join the Board. The acceptance letter is on top of the indemnity agreement."],
+        "tenure": ["My tenure stands. The appeal was dismissed on a point of stationery.", "Another session concludes. Mumsby, file the record with the contracts that cite it."],
+        "levelUp": ["The amendment is in force. Kindly initial the red ribbon.", "I have acquired a higher rank and a heavier bundle of supporting papers."],
+        "seated": ["This seat is acceptable, subject to the attached conditions.", "Keep the chair beside the clerk. I may need the complete record."],
+        "enter": ["You’re appearing without a permit for that sword.", "The Hall will hear the matter of your intrusion."],
+        "ability": ["Kindly read the clause marked Healing.", "The remedy is subject to the Fine Print."],
+        "ko": ["Mumsby, lodge the appeal before I hit the floor.", "The verdict is stayed pending a chair."]
+      }
+    },
+    {
+      "id": "executive",
+      "title": "Vice President of Synergy",
+      "bio": "The Chairman gave Tarquin the Executive Floor for his birthday. He has never read a memo and is annoyingly good at golf.",
+      "auraName": "Synergy",
+      "auraFlavor": "Archdemons, dragons and hydras each gain a share of the others' attack.",
+      "abilityName": "Delegation",
+      "abilityFlavor": "Tarquin copies the crew's last-used special ability.",
+      "lines": {
+        "join": ["Uncle said I had to join the Board if anyone ever cleared my floor. Is there a snack budget?", "I could join the Board. Pennywhistle, has anyone asked me to do anything there?"],
+        "tenure": ["The Board renewed my tenure. I’ll look into what it is after my round.", "Apparently my first year went very well. I’ve asked Pennywhistle what I did."],
+        "levelUp": ["Pennywhistle tells me we’ve improved. Do thank whoever arranged it.", "I moved up a rank. The golf handicap committee has been informed."],
+        "seated": ["I was told this seat comes with a view. I can see the minutes.", "Put me down as present. Pennywhistle will take the rest."],
+        "enter": ["Do we have an appointment? I had the putting green booked.", "Pennywhistle, you said this lift went to lunch."],
+        "ability": ["Oh, that looked useful. I’ll take the next one.", "I’ve delegated this to myself. What happens now?"],
+        "ko": ["I’ll be in a meeting until the floor clears.", "Tell Uncle I was on the back nine. He’ll understand."]
+      }
     }
   ]
 }

@@ -10,12 +10,15 @@ It runs AFTER tools/process-v05-art.py (and never edits it). Two manifests:
   reads to mark those sprites `data-baked`; every other sprite keeps the CSS outline as a fallback.
 Idempotent: a file whose bytes still match its lock entry is already baked and is skipped, so a re-run never
 thickens an edge; a file the art processor rewrote (new bytes) is baked again. A cell whose silhouette would reach the cell border is left unbaked (CSS fallback) and reported.
+Such a file is recorded in the lock as `skip:<sha256>` (doc 57: the Server Pits Lord's action cape reaches its cell edge), so
+--check accepts it until its bytes change; it is not listed in the runtime manifest, so it keeps the CSS outline.
 
 Edge width: --radius px per 256 px cell, scaled with the cell size (384 px cells get 1.5x). The default (9) matches the
 CSS outline at the board and battle sizes (2 px at ~57 px, 3 px at ~85 px on screen); see docs/32_PERFORMANCE_AUDIT.md.
 
 Which sprites: v05/characters (all), v05/adventurers (all), v05/monsters for combat looks only (office staff portraits
-never had an outline), and the v0.4 art/monsters and art/adventurers single sprites.
+never had an outline), the v0.4 art/monsters and art/adventurers single sprites, and (doc 57) the v05/directors
+idle|action strips of the theme Lords (their busts, portrait_ and supervisor_, keep no outline like the champion busts).
 
 Run: python3 -I tools/bake-paper-outline.py [--radius 9] [--quality 86] [--check] [--force]
   --check  report what would be baked; write nothing (exit 1 if anything is unbaked)
@@ -115,12 +118,16 @@ def targets() -> list[str]:
     for group in ('v05/characters', 'v05/adventurers', 'monsters', 'adventurers'):
         rels += [p.relative_to(ART).as_posix() for p in sorted((ART / group).glob('*.webp'))]
     rels += [p.relative_to(ART).as_posix() for p in sorted((ART / 'v05' / 'monsters').glob('*.webp')) if p.stem in combat]
+    rels += [p.relative_to(ART).as_posix() for p in sorted((ART / 'v05' / 'directors').glob('*.webp'))
+             if not p.stem.startswith(('portrait_', 'supervisor_'))]
     return rels
 
 
 def write_runtime_manifest(lock: dict[str, str]) -> None:
     groups: dict[str, list[str]] = {}
     for rel in sorted(lock):
+        if lock[rel].startswith('skip:'):
+            continue  # left unbaked: the runtime keeps its CSS outline
         folder, _, name = rel.rpartition('/')
         groups.setdefault(folder, []).append(name.removesuffix('.webp'))
     MANIFEST.write_text(json.dumps(groups, separators=(',', ':'), sort_keys=True) + '\n')
@@ -135,8 +142,13 @@ def main() -> int:
     args = ap.parse_args()
     manifest: dict[str, str] = json.loads(LOCK.read_text()) if LOCK.exists() else {}
     rels = targets()
-    todo = [r for r in rels if args.force or manifest.get(r) != hashlib.sha256((ART / r).read_bytes()).hexdigest()]
-    print(f'{len(rels)} sprites, {len(rels) - len(todo)} already baked, {len(todo)} to bake (radius {args.radius}/256 px)')
+    def done(r: str) -> bool:
+        digest = hashlib.sha256((ART / r).read_bytes()).hexdigest()
+        return manifest.get(r) in (digest, f'skip:{digest}')
+    todo = [r for r in rels if args.force or not done(r)]
+    kept = sum(1 for r in rels if str(manifest.get(r, '')).startswith('skip:') and r not in todo)
+    print(f'{len(rels)} sprites, {len(rels) - len(todo)} already baked, {len(todo)} to bake (radius {args.radius}/256 px)'
+          + (f'; {kept} left for the CSS fallback (edge reaches the cell border)' if kept else ''))
     if args.check:
         for r in todo:
             print('  unbaked:', r)
@@ -147,14 +159,15 @@ def main() -> int:
             if digest:
                 manifest[rel] = digest
             else:
-                manifest.pop(rel, None)
+                manifest[rel] = 'skip:' + hashlib.sha256((ART / rel).read_bytes()).hexdigest()
                 skipped.append((rel, note))
     manifest = {k: manifest[k] for k in sorted(manifest) if (ART / k).exists()}
     LOCK.write_text(json.dumps(manifest, indent=0, sort_keys=True) + '\n')
     write_runtime_manifest(manifest)
     for rel, note in skipped:
         print('  skipped:', rel, '-', note)
-    print(f'baked {len(todo) - len(skipped)}, skipped {len(skipped)}; manifest lists {len(manifest)}')
+    print(f'baked {len(todo) - len(skipped)}, skipped {len(skipped)}; lock lists {len(manifest)}, '
+          f'{sum(1 for v in manifest.values() if v.startswith("skip:"))} of them left for the CSS fallback')
     return 0
 
 

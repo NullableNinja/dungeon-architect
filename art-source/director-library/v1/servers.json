@@ -1,0 +1,50 @@
+{
+  "dungeon": {
+    "id": "servers",
+    "name": "The Server Pits",
+    "description": "A basalt server farm cooled by a lava loop. The blinking racks never get a day off.",
+    "lordName": "Lord Rootkit Vexbyte",
+    "managerName": "Ticket Gremlin #404",
+    "managerTitle": "Helpdesk Lead",
+    "managerLine": "It works on my machine."
+  },
+  "director": {
+    "id": "servers",
+    "title": "Chief Technology Officer",
+    "bio": "Rootkit has not been seen in daylight since the last outage. If you stop by, he asks you to open a ticket.",
+    "auraName": "Firewall",
+    "auraFlavor": "The crew’s IT gremlins and kobolds hit harder with Rootkit on the Board.",
+    "abilityName": "Have You Tried Turning It Off",
+    "abilityFlavor": "Rootkit shuts the party down and clears every buff from every hero.",
+    "lines": {
+      "join": [
+        "Ticket closed: Server Pits cleared. New ticket opened: board seat. Priority: mine.",
+        "I can take the Board seat remotely. Leave the lights off in the server room."
+      ],
+      "tenure": [
+        "The Board renewed my tenure. The replacement fans have been on order for longer.",
+        "I have been here long enough to remember when the spare rack still had room."
+      ],
+      "levelUp": [
+        "Upgrade complete. Nobody touch the fans.",
+        "My new headset lets me hear somebody unplug the wrong cable three aisles away."
+      ],
+      "seated": [
+        "Can someone move that chair? It is blocking the cold aisle.",
+        "I am here for the meeting. If anyone needs me after this, open a ticket."
+      ],
+      "enter": [
+        "I have your ticket here. Who marked it resolved?",
+        "Before we start, who unplugged the orange cable?"
+      ],
+      "ability": [
+        "Have you tried turning it off?",
+        "Leave it off a little longer this time."
+      ],
+      "ko": [
+        "Gremlin 404, take the desk. The orange cable is still hot.",
+        "Put me down as unavailable until the fans stop."
+      ]
+    }
+  }
+}
