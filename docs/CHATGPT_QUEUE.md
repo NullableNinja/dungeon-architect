@@ -32,7 +32,7 @@
 | 20 | **GO** | Redesign art extras: 8 class glyphs, Board approval and Overtime tickets, 3 dungeon rank badges, a star chest, the Hostile Takeover raider, a Dividend certificate, 6 supervisor busts | `docs/60_CHATGPT_EXTRAS.md` §1 | `codex/redesign-extras` |
 | 21 | **GO** (report only, no code changes) | Independent QA pass on the live build and the golden saves at two phone sizes; findings to `docs/audits/61_QA_V011.md` | `docs/60_CHATGPT_EXTRAS.md` §2 | `codex/qa-v011` |
 | 22 | **GO** (words only; mechanics stay exactly as doc 58) | Competitor Analysis copy in the house voice: rivals, CEOs, 77 cards, 91 events, 22 elites, Field Report headlines and stop lines, keyed by doc 58 ids, with a checker script | `docs/62_CHATGPT_WAVE3.md` §1 | `codex/competitor-copy` |
-| 23 | **GO** (new files only) | Paper sound pack 2: 17 procedural Web Audio cues for the Town, the collect odometer, stars and reviews, Special Projects and Competitor Analysis, with C1's API shape | `docs/62_CHATGPT_WAVE3.md` §2 | `codex/paper-sfx-2` |
+| 23 | **GO** (new files only) | Paper sound pack 2: 22 procedural (including the prize mini-game cues) Web Audio cues for the Town, the collect odometer, stars and reviews, Special Projects and Competitor Analysis, with C1's API shape | `docs/62_CHATGPT_WAVE3.md` §2 | `codex/paper-sfx-2` |
 
 **Notes:**
 - Text overlap: doc 30 batches 3 and 4 also list careers, daily and caseFiles TEXT. Doc 33's text packages (#6) take precedence. When a batch reaches those items and the JSON is already merged, deliver the ART only.

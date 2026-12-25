@@ -3041,3 +3041,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-chatgpt-queue-003 — ChatGPT queue items 22–23 and doc 62
 - Date: 2026-12-25 UTC. Actor: Claude (lead). Docs only.
 - New [doc 62](docs/62_CHATGPT_WAVE3.md): item 22, Competitor Analysis copy keyed by doc 58 ids, with a checker; item 23, paper sound pack 2, 17 cues in C1's API shape, new files only. [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) gains both as GO. [Work log](worklogs/claude/20261225-claude-chatgpt-queue-003.md).
+
+<!-- change: 20261225-claude-prize-games-001 -->
+### 20261225-claude-prize-games-001 — decision: prize mini-games (envelopes, vending machine, Petty Cash)
+- Date: 2026-12-25 UTC. Actor: Claude (lead), recording Tommy's decision ("Add all of it").
+- **Decision:** Expense Envelopes and a Vending Machine in Competitor Analysis (the wave-1 team is building them), and a Petty Cash envelope after about 1 in 6 raid wins (the Package A results team). The rules are in the [doc 43](docs/43_V1_PLAN.md) decisions log.
+- **Sound:** [doc 62](docs/62_CHATGPT_WAVE3.md) §2 (queue item 23) gains five cues: `envelope_flip`, `reel_spin`, `reel_stop`, `jackpot` and `jam`. [Work log](worklogs/claude/20261225-claude-prize-games-001.md).
