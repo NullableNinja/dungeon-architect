@@ -54,11 +54,26 @@ export function hireCostFor(c: CompanyState, type: MonsterId, rarity?: MonsterRa
   return Math.min(now, Math.max(floor, backOfficeRate(c, type, rarity)));
 }
 const headCountCost = (c: CompanyState, type: MonsterId, rarity: MonsterRarity | undefined, owned: number) =>
-  Math.round(hireCost(owned) * RARITY_HIRE_MULT[monsterRarity({ type, rarity })] * (1 - hireDiscountPct(c) / 100) * talentBonus(c).hireCostMult); // careers + Strategy Board
+  Math.round(hireCost(owned) * RARITY_HIRE_MULT[monsterRarity({ type, rarity })] * priceContext(c).mult); // careers + Strategy Board
+/**
+ * Package B perf: the parts of a hire price that depend only on the company (the careers discount reads every
+ * monster's career, the frontier's desks every post), computed once per company object. States are immutable, so a
+ * cached entry can never go stale; a bulk-hire quote prices hundreds of hires against one company.
+ */
+const PRICE_CONTEXT = new WeakMap<CompanyState, { mult: number; desks: number }>();
+function priceContext(c: CompanyState): { mult: number; desks: number } {
+  let ctx = PRICE_CONTEXT.get(c);
+  if (!ctx) {
+    const d = frontierDungeon(c);
+    ctx = { mult: (1 - hireDiscountPct(c) / 100) * talentBonus(c).hireCostMult, desks: d ? deskCount(d, c) : 0 };
+    PRICE_CONTEXT.set(c, ctx);
+  }
+  return ctx;
+}
 /** The frontier: the newest dungeon not yet cleared (else the newest). */
 export const frontierDungeon = (c: CompanyState) => c.dungeons.filter(d => !d.cleared).at(-1) ?? c.dungeons.at(-1);
 /** Package B R1: the desks of the frontier dungeon (where the combat crew works); hires past them are back-office. */
-export const frontierDesks = (c: CompanyState) => { const d = frontierDungeon(c); return d ? deskCount(d, c) : 0; };
+export const frontierDesks = (c: CompanyState) => priceContext(c).desks;
 /** Package B R1: the flat back-office rate, 5% of the frontier's first-raid pot × the recruit's rarity multiplier. */
 export const backOfficeRate = (c: CompanyState, type: MonsterId, rarity?: MonsterRarity) =>
   Math.round((LITE_R6.backOfficePotPct / 100) * raidPot(frontierDungeon(c)?.n ?? 1, 1, false) * RARITY_HIRE_MULT[monsterRarity({ type, rarity })]);

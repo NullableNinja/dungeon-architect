@@ -41,3 +41,20 @@ button.v4-primary[data-merge-confirm] { min-height: 60px; padding: 8px 12px; dis
 .bk-merges .bk-merge-row { display: grid; justify-items: start; gap: 1px; min-width: 0; line-height: 1.3; }
 .bk-merges .bk-merge-row b small { font-weight: 600; }
 .bk-merge-row small.bk-warn { margin-top: 2px; }
+/* the Tavern rate card and the bulk hire (Package B §5) */
+.bk-rate { display: grid; gap: 4px; padding: 10px 12px; background: var(--pm-cream, #f1e3d3); color: var(--pm-ink-on-paper, #2a0d14); box-shadow: inset 0 0 0 1px var(--pm-edge-cream, #cdb79c); clip-path: var(--cut-sm); }
+.bk-rate .bk-note { color: var(--pm-ink-dim-on-paper, #6b4a52); }
+.bk-rate-head { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }
+.bk-rate-head b { display: inline-flex; align-items: center; gap: 4px; font-family: var(--display); font-weight: 400; font-size: 1.5rem; }
+.bk-rate-head span { font-size: .875rem; font-weight: 700; }
+.bk-hire { display: grid; }
+.bk-reveal-actions.one { grid-template-columns: 1fr; }
+.bk-reveal-grid li .v5-portrait { width: 56px; height: 56px; }
+button.bk-staff-all { width: 100%; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+button.bk-staff-all small { font-size: .75rem; font-weight: 600; text-transform: none; letter-spacing: 0; }
+.bk-reveal-grid.hires { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bk-reveal-grid.hires li { min-width: 0; padding: 6px 4px; }
+.bk-reveal-grid.hires li small { overflow-wrap: anywhere; }
+.bk-reveal-grid.hires .v7-rarity-badge { max-width: 100%; overflow: hidden; text-overflow: ellipsis; letter-spacing: .04em; padding-left: 6px; padding-right: 6px; }
+button.bk-staff-all { margin: 4px 0; }
+.v72-dungeon > button { min-width: 64px; } /* Package B pass: the "Full" button was 43 px wide */
