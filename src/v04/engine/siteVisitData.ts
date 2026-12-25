@@ -8,20 +8,28 @@ import type { ClassId, MonsterId, SkillId, Stats } from './types';
 export const VISIT = {
   /** The schedule: 30 business days, elites on 10 and 20, the rival's Lord on 30, the Break Room the day before it. */
   days: 30, elites: [10, 20] as readonly number[], bossDay: 30, restBefore: 29,
+  /** docs/58 [C11]: day 15 is always Lost Property, "the leaked memo". */
+  memoDay: 15,
   /** Overtime is endless; this guard only keeps a save from describing an unbounded number. */
   maxDay: 999,
   /** Heroes are built like a solo raiding hero at Dungeon 1 (heroes.ts: heroBase × heroHpMult × sizeMult[1]); +7% a level. */
   heroBase: RAID.heroBase, levelGrowthPct: 7,
   /** Solo contract rates (HP, hit): a party class fighting alone (doc 54 §4.4, tuned in the model). */
-  classKit: { knight: [1, 1], paladin: [1, 1], cleric: [1.2, 1.1], rogue: [0.95, 1], ranger: [1.35, 1.1], barbarian: [1.15, 1], mage: [1.55, 1.05], bard: [1.45, 1.9] } as Record<ClassId, readonly [number, number]>,
-  /** The bard's party special has nobody to speed up alone, so on a Site Visit it reads the room instead. */
-  soloSpecial: { bard: 'weaken' } as Partial<Record<ClassId, string>>,
+  classKit: { knight: [0.8, 1], paladin: [0.55, 1], cleric: [1.2, 1.1], rogue: [0.95, 1], ranger: [1.35, 1.1], barbarian: [1.15, 1], mage: [1.55, 1.05], bard: [1.45, 1.9] } as Record<ClassId, readonly [number, number]>,
+  /**
+   * The bard's party special has nobody to speed up alone, so on a Site Visit it reads the room instead. v2 (Tommy's
+   * playtest, sudden death): a solo knight's stacking shield and a solo paladin at full HP could neither lose nor win
+   * against a CEO, so the knight counters instead and both carry less HP (they won 93% and 80% of CEOs once stalemates resolved).
+   */
+  soloSpecial: { bard: 'weaken', knight: 'counter' } as Partial<Record<ClassId, string>>,
   /**
    * Foes: monster base × crewStatMult × dayGrowth^(day − 1) × chapterStep^(chapter − 1). The lead's call C1 (docs/43,
    * doc 58 §1.2): a chapter is ×1.08 harder than the last and the monster tier rises every 4 chapters (v1 had ×1.4 and
    * a tier every chapter, which made chapter 8 ten times harder).
    */
-  dayGrowth: 1.052, chapterStep: 1.08, tierEveryChapters: 4, enemyHp: 1.0, enemyHit: 1.55,
+  // v2 P6: foes grow 1.048 a day (v1 1.052): the event library's guard (every choice within ±0.03 RE of walking past) made
+  // Break Rooms and free picks smaller, so the walls ease to keep the first-try CEO rate in doc 58's band.
+  dayGrowth: 1.048, chapterStep: 1.08, tierEveryChapters: 4, enemyHp: 1.0, enemyHit: 1.55,
   elite: { hp: 2.4, hit: 1.2 }, boss: { hp: 6.0, hit: 1.45 }, ambush: { hp: 2.2, hit: 1.15 },
   /** XP per foe (× tier), per elite or ambush, per Lord; level n → n + 1 costs xpBase + xpStep × (n − 1). */
   xpKill: 10, xpElite: 45, xpBoss: 90, xpBase: 25, xpStep: 12,
@@ -37,7 +45,7 @@ export const VISIT = {
   cashPerFoe: 10, espresso: { price: 30, healPct: 40 }, course: { price: 45 },
   /** Lost Property (a chest): 55% a skill pick, 25% a 20% heal, 20% petty cash. */
   treasure: { pick: 0.55, heal: 0.25, healPct: 20, cash: 40 },
-  /** Mysteries (doc 54 §3.3): shares of the mystery faces, and their numbers. */
+  /** Mysteries (doc 54 §3.3): v1's shares of the mystery faces (v2 deals from the event pool, siteVisitEvents.json), and their numbers. */
   mysteries: { suggestion_box: 0.3, wellness: 0.25, non_compete: 0.15, rivals: 0.15, rumour: 0.15 },
   suggestionOdds: 0.65, suggestionHurtPct: 8, wellnessHealPct: 40, nonCompeteHpPct: 12, nonCompeteLevel: 3,
   rivalsXp: 20, rumourXp: 10, rumourCash: 20,
@@ -45,10 +53,16 @@ export const VISIT = {
   rePerDay: 0.025, rePerDayOvertime: 0.035, reElite: 0.12, reBoss: 0.4, reBoss2: 0.6,
   /** The lead's call C2 (docs/43, doc 58 §1.2): each visit's expense claim is capped at 1.25 RE, so a visit never out-earns raiding. */
   reCap: 1.25,
+  /** v2 (docs/58 §4.3): Lost Property holds a Keycard this often; a Bullseye can open on days up to this one. */
+  keycardChance: 0.1, bullseyeUntil: 20,
+  /** v2 P6 event numbers: an elite-lite and an ambush-lite fight (of an elite's stat budget), Compound Interest, the defectors' file. */
+  eventLite: { hp: 1.6, hit: 1.1 }, eventAmbush: { hp: 1.4, hit: 1.05 }, investDay: 20, investReturn: 1.5, defectorsMax: 16,
   /** Souls: this share of the frontier's hourly soul rate per foe beaten (about one raid's souls a visit). */
   soulsPerFoe: 0.15,
-  /** Chapters: the six theme dungeons in order; the next opens when this one's Lord falls. */
-  chapters: 6,
+  /** Chapters: v2's eight rival firms in order (docs/58 §3, siteVisitRivals.ts); the next opens when this one's CEO falls. */
+  chapters: 8,
+  /** v2: a Nemesis member's share of an elite fight's stat budget (three of them on day 20), and Infernal Holdings' delegated CEO aides. */
+  nemesisHp: 1.0, nemesisHit: 0.7, delegateAide: 0.3,
 } as const;
 
 /** Travel Vouchers (doc 54 §7.2, the Board Meeting pattern): one every 8 h, hold 3; the clock stops while the tray is full. */
@@ -74,13 +88,17 @@ export type Passive =
   | { t: 'stat'; stat: (keyof Stats)[]; pct: number }
   | { t: 'mod'; key: 'lifesteal' | 'thorns' | 'doubleStrike' | 'shieldStart'; value: number }
   | { t: 'execute'; value: number } | { t: 'heal'; pct: number } | { t: 'gold'; pct: number } | { t: 'revive'; pct: number }
-  | { t: 'pt'; stat: 'crit' | 'dodge' | 'critdmg'; value: number } | { t: 'skillPower'; pct: number };
+  | { t: 'pt'; stat: 'crit' | 'dodge' | 'critdmg'; value: number } | { t: 'skillPower'; pct: number }
+  /** v2: Break Rooms heal this % more (a Field Kit mug). */
+  | { t: 'rest'; pct: number };
 export interface VisitCard {
   id: string; rarity: 'common' | 'rare' | 'epic'; active?: SkillId; passive?: Passive[];
   /** A class signature: offered only to that class. */
   cls?: ClassId; dept?: Dept; max: number;
-  /** Never offered on a pick (the Non-compete Clause's price). */
+  /** Never offered on a pick (the Non-compete Clause's price, a pact's scar, a Field Kit item). */
   hidden?: boolean;
+  /** v2 (docs/58 §5.4): a Field Kit item, one per slot, kept for the visit (it goes home with the agent once Field Agents open). */
+  kit?: 'weapon' | 'armour' | 'trinket' | 'commute';
 }
 export const DEPT: Record<SkillId, Dept> = {
   paper_cut: 'paperwork', throwing_stars: 'paperwork', arcane_memo: 'paperwork',
@@ -108,6 +126,19 @@ export const VISIT_CARDS: readonly VisitCard[] = [
   { id: 'hostile_takeover', rarity: 'epic', passive: [{ t: 'stat', stat: ['atk', 'mag'], pct: 30 }, { t: 'stat', stat: ['hp'], pct: -10 }], max: 1 },
   { id: 'cross_training', rarity: 'rare', passive: [{ t: 'skillPower', pct: 20 }], max: 2 },
   { id: 'non_compete', rarity: 'epic', hidden: true, passive: [{ t: 'stat', stat: ['hp'], pct: -12 }], max: 3 },
+  // v2 (docs/58 §7): a pact's lasting price, 1% max HP a copy (Signed For, Forge a Copy).
+  { id: 'pact_scar', rarity: 'common', hidden: true, passive: [{ t: 'stat', stat: ['hp'], pct: -1 }], max: 60 },
+  // v2 Field Kit items (docs/58 §5.4): small, mostly effects, one per slot. Stand-in art is the gear library (standIns.ts).
+  { id: 'kit_stapler', rarity: 'common', hidden: true, kit: 'weapon', passive: [{ t: 'stat', stat: ['atk', 'mag'], pct: 5 }], max: 1 },
+  { id: 'kit_umbrella', rarity: 'rare', hidden: true, kit: 'weapon', passive: [{ t: 'pt', stat: 'crit', value: 5 }, { t: 'stat', stat: ['atk', 'mag'], pct: 4 }], max: 1 },
+  { id: 'kit_jacket', rarity: 'common', hidden: true, kit: 'armour', passive: [{ t: 'stat', stat: ['def', 'res'], pct: 6 }], max: 1 },
+  { id: 'kit_boots', rarity: 'common', hidden: true, kit: 'armour', passive: [{ t: 'stat', stat: ['hp'], pct: 6 }], max: 1 },
+  { id: 'kit_hardhat', rarity: 'rare', hidden: true, kit: 'armour', passive: [{ t: 'mod', key: 'shieldStart', value: 10 }, { t: 'stat', stat: ['def'], pct: 4 }], max: 1 },
+  { id: 'kit_mug', rarity: 'common', hidden: true, kit: 'trinket', passive: [{ t: 'rest', pct: 10 }], max: 1 },
+  { id: 'kit_lanyard', rarity: 'common', hidden: true, kit: 'trinket', passive: [{ t: 'gold', pct: 15 }], max: 1 },
+  { id: 'kit_inkwell', rarity: 'rare', hidden: true, kit: 'trinket', passive: [{ t: 'skillPower', pct: 10 }], max: 1 },
+  { id: 'kit_broom', rarity: 'common', hidden: true, kit: 'commute', passive: [{ t: 'stat', stat: ['spd'], pct: 5 }], max: 1 },
+  { id: 'kit_bicycle', rarity: 'rare', hidden: true, kit: 'commute', passive: [{ t: 'stat', stat: ['spd'], pct: 8 }], max: 1 },
   { id: 'sig_knight', rarity: 'rare', cls: 'knight', passive: [{ t: 'mod', key: 'shieldStart', value: 20 }, { t: 'stat', stat: ['def'], pct: 15 }], max: 1 },
   { id: 'sig_paladin', rarity: 'rare', cls: 'paladin', passive: [{ t: 'heal', pct: 12 }, { t: 'stat', stat: ['res'], pct: 15 }], max: 1 },
   { id: 'sig_rogue', rarity: 'rare', cls: 'rogue', passive: [{ t: 'pt', stat: 'crit', value: 10 }, { t: 'mod', key: 'doubleStrike', value: 10 }], max: 1 },
@@ -152,4 +183,9 @@ export const PACE = {
   choiceMs: 1800, eventMs: 1100,
   /** The beat at dusk before Auto walks on. */
   duskMs: 700,
+  /**
+   * Tommy's playtest: under Auto a beat with text on it stays up to be read, about 230 ms a word, 2.2 s to 6 s at 1×;
+   * 2× halves it; 4× keeps the quick pace above. Tap the notes to skip ahead.
+   */
+  readMsPerWord: 230, readMinMs: 2200, readMaxMs: 6000,
 } as const;

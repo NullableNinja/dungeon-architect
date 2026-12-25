@@ -13,7 +13,7 @@ import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import { featureUnlock, isEarned, pendingAnnouncements, baselineUnlocks, usedBefore } from '../src/v04/engine/unlocks';
 import { EXIT_INTERVIEW } from '../src/v04/engine/data07';
 import {
-  VISIT, VOUCHERS, agentCombatant, applicants, autoPick, autoStep, beginVisit, buyShop, chooseMystery, chooseOffer, clockOut, dayBattle, deptAt,
+  VISIT, VOUCHERS, agentCombatant, applicants, autoPick, autoStep, beginVisit, chooseEvent, chooseOffer, clockOut, dayBattle, deptAt,
   faceKind, fileReport, fixedKind, foeCombatant, maxHpOf, nextDay, nextVoucherIn, nudgeOptions, offerPool, playOut, quietDay, reportOf,
   repairSiteVisit, repairSiteVisits, rerollOffer, resolveDay, rollDay, seniorityLevel, startBlock, startVisit, vouchersHeld, type Agent, type SiteVisitState,
 } from '../src/v04/engine/siteVisit';
@@ -78,7 +78,9 @@ describe('the schedule and the d20 (doc 54 §3)', () => {
     for (const d of [10, 20, 40, 50, 70]) expect(fixedKind(d)).toBe('elite');
     for (const d of [30, 60, 90]) expect(fixedKind(d)).toBe('boss');
     for (const d of [29, 59]) expect(fixedKind(d)).toBe('rest');
-    for (const d of [2, 9, 11, 19, 21, 28, 31, 45]) expect(fixedKind(d)).toBeNull();
+    // docs/58 [C11]: day 15 is always Lost Property (the leaked memo), every 30 days in Overtime too.
+    for (const d of [15, 45, 75]) expect(fixedKind(d)).toBe('treasure');
+    for (const d of [2, 9, 11, 14, 16, 19, 21, 28, 31, 44, 46]) expect(fixedKind(d)).toBeNull();
   });
   it('the table: fight 40%, Lost Property 15%, Break Room 10%, Procurement 10%, Mystery 20%, elite ambush 5%', () => {
     const count: Record<string, number> = {};
@@ -192,17 +194,20 @@ describe('fights run through the existing battle engine, unchanged', () => {
     const loaded = decodeSave(encodeSave(c)).siteVisit!;
     expect(JSON.stringify(dayBattle(loaded)!.events)).toBe(JSON.stringify(direct.events));
   });
-  it('elites are a tougher monster plus an aide; the Lord is the theme Lord with one aide', () => {
+  it('elites are a tougher monster plus an aide; day 30 is the rival\u2019s CEO (docs/58 [C4]) with one aide, in two phases', () => {
     let c = beginVisit(at('elite'), agent('paladin'), 0);
     c = until(c, v => v.last?.kind === 'elite' && v.stage !== 'roll');
     const e = visit(c).last!.fight!.foes;
     expect(e).toHaveLength(2);
     expect(e[0]!.role).toBe('elite'); expect(e[0]!.boss).toBe(true); expect(e[1]!.role).toBe('aide');
+    expect(e[0]!.name).toBe('Head Caretaker'); expect(e[0]!.special).toBe('shield_self');
     let b = beginVisit(at('lord'), agent('paladin'), 0);
     b = { ...b, siteVisit: { ...visit(b), day: 30, stage: 'morning', level: 12, owned: { fireball: 5, ice_shard: 5, office_snack_stash: 5 } } };
     b = resolveDay(rollDay(b));
     const l = visit(b).last!.fight!.foes;
-    expect(l[0]!.role).toBe('lord'); expect(l[0]!.lord).toBe('basement'); expect(l).toHaveLength(2);
+    expect(l[0]!.role).toBe('lord'); expect(l[0]!.lord).toBeUndefined(); expect(l[0]!.name).toBe('Mortimer Coalbrook'); expect(l).toHaveLength(2);
+    expect(l[1]!.role).toBe('aide');
+    if (visit(b).last!.fight!.won) expect(visit(b).last!.phases).toHaveLength(1);
   });
 });
 
@@ -270,7 +275,9 @@ describe('the Field Report (doc 54 §6): gold in raid pots of the frontier, soul
     const v = visit(c);
     const r = reportOf(c, 0);
     const days = v.ended!.day;
-    const expected = Math.min(days, 30) * VISIT.rePerDay + Math.max(0, days - 30) * VISIT.rePerDayOvertime + v.tally.fixedElites * VISIT.reElite + (v.tally.bosses ? VISIT.reBoss : 0) + Math.max(0, v.tally.bosses - 1) * VISIT.reBoss2;
+    // v2 P6: the Petty Cash prizes are paid into the same claim (under the same cap); a Please Hold or a Sluice Gate spends a day's pay.
+    const expected = Math.min(days, 30) * VISIT.rePerDay + Math.max(0, days - 30) * VISIT.rePerDayOvertime + v.tally.fixedElites * VISIT.reElite + (v.tally.bosses ? VISIT.reBoss : 0) + Math.max(0, v.tally.bosses - 1) * VISIT.reBoss2
+      + (v.tally.prizes ?? 0) - (v.tally.unpaid ?? 0);
     expect(r.re).toBeCloseTo(expected, 2);
     expect(r.gold).toBe(Math.round(Math.min(VISIT.reCap, r.re) * raidPot(4, 1, false)));
     expect(r.capped).toBe(r.re > VISIT.reCap);
@@ -324,20 +331,20 @@ describe('the Field Report (doc 54 §6): gold in raid pots of the frontier, soul
   it('C1: a chapter is \u00d71.08 harder than the last; the monster tier rises every 4 chapters', () => {
     expect(VISIT.chapterStep).toBe(1.08);
     expect(VISIT.tierEveryChapters).toBe(4);
-    const foeAt = (chapter: number) => {
-      let c = beginVisit({ ...at(`ch-${chapter}`), siteVisits: { ...deptAt(at(`ch-${chapter}`), 0)!, chapters: 6 } }, agent('knight'), 0, { chapter });
-      c = { ...c, siteVisit: { ...visit(c), day: 30, stage: 'morning' } };
+    const foeAt = (chapter: number, day: number) => {
+      let c = beginVisit({ ...at(`ch-${chapter}`), siteVisits: { ...deptAt(at(`ch-${chapter}`), 0)!, chapters: 8 } }, agent('knight'), 0, { chapter });
+      c = { ...c, siteVisit: { ...visit(c), day, stage: 'morning' } };
       return visit(resolveDay(rollDay(c))).last!.fight!.foes;
     };
-    const one = foeAt(1), two = foeAt(2), five = foeAt(5);
+    const one = foeAt(1, 30), two = foeAt(2, 30), five = foeAt(5, 30);
     expect(two[0]!.scale / one[0]!.scale).toBeCloseTo(1.08, 5);
     expect(five[0]!.scale / one[0]!.scale).toBeCloseTo(1.08 ** 4, 5);
-    // The aide's tier: chapters 1–4 share one; chapter 5 is one tier up.
+    // The tier: chapters 1–4 share one; chapter 5 is one tier up (read from the day-10 elite's aide, a pick from the tier's pool).
     const tierOf = (t: string) => [0, 1, 2, 3, 4].find(k => ([['goblin_grunt', 'slime_intern', 'goblin_shaman', 'skeleton_clerk', 'mimic_accountant', 'imp_marketing', 'ogre_bouncer', 'spider_hr'],
       ['hellhound_courier', 'gargoyle_night_guard', 'orc_union_rep', 'mummy_records_clerk', 'gremlin_it', 'cultist_compliance_officer', 'wisp_consultant'],
       ['succubus_sales_rep', 'lich_accountant', 'minotaur_middle_manager', 'werewolf_night_lead', 'banshee_receptionist', 'plague_doctor', 'brimstone_golem_doorman', 'wraith_auditor']] as string[][])[k]?.includes(t));
-    expect(tierOf(one[1]!.type)).toBe(2); expect(tierOf(two[1]!.type)).toBe(2);
-    expect(tierOf(five[1]!.type)).toBeUndefined(); // tier 3: the fourth pool
+    for (const ch of [1, 2, 3, 4]) expect(tierOf(foeAt(ch, 10)[1]!.type), `chapter ${ch}`).toBe(0);
+    expect(tierOf(foeAt(5, 10)[1]!.type)).toBe(1);
   });
   it('seniority: level n needs 15 \u00d7 (1 + \u2026 + n) days, up to 10, +3% to every stat a level', () => {
     expect([0, 14, 15, 44, 45, 225, 825, 99999].map(seniorityLevel)).toEqual([0, 0, 1, 1, 2, 5, 10, 10]);
@@ -346,26 +353,26 @@ describe('the Field Report (doc 54 §6): gold in raid pots of the frontier, soul
   });
 });
 
-describe('Procurement and the mysteries', () => {
+describe('Procurement and the mysteries (v2 [C3]: they are events now; the v1 ones are P1 and M1–M5 of the library)', () => {
   it('Procurement sells an espresso (40% heal) and a course (a pick), one of each, for petty cash', () => {
     let c = beginVisit(at('shop'), agent('cleric'), 0);
-    c = { ...c, siteVisit: { ...visit(c), stage: 'shop', shop: { bought: [] }, cash: 100, hp: 10, owned: {} } };
-    const e = buyShop(c, 'espresso');
+    c = { ...c, siteVisit: { ...visit(c), stage: 'event', event: { id: 'P1' }, cash: 100, hp: 10, owned: {} } };
+    const e = chooseEvent(c, 0);
     expect(visit(e).cash).toBe(70);
     expect(visit(e).hp).toBeGreaterThan(10);
-    expect(() => buyShop(e, 'espresso')).toThrow(/one of each/);
-    const course = buyShop(e, 'course');
+    expect(() => chooseEvent(e, 0)).toThrow(/not open/);
+    const course = chooseEvent(e, 1);
     expect(visit(course).stage).toBe('pick');
     const back = chooseOffer(course, 0);
-    expect(visit(back).stage).toBe('shop');
-    expect(visit(buyShop(back, null)).stage).toBe('dusk');
-    expect(() => buyShop({ ...c, siteVisit: { ...visit(c), cash: 5 } }, 'course')).toThrow(/Not enough petty cash/);
+    expect(visit(back).stage).toBe('event');
+    expect(visit(chooseEvent(back, 2)).stage).toBe('dusk');
+    expect(() => chooseEvent({ ...c, siteVisit: { ...visit(c), cash: 5 } }, 1)).toThrow(/not open/);
   });
   it('the Non-compete Clause gives a level-3 active for 12% max HP; Auto declines it', () => {
     let c = beginVisit(at('nc'), agent('knight'), 0);
-    c = { ...c, siteVisit: { ...visit(c), stage: 'mystery', mystery: 'non_compete', owned: { peer_review: 1 } } };
+    c = { ...c, siteVisit: { ...visit(c), stage: 'event', event: { id: 'M3' }, owned: { peer_review: 1 } } };
     const max = maxHpOf(visit(c));
-    const signed = chooseMystery(c, 0);
+    const signed = chooseEvent(c, 0);
     const active = Object.keys(visit(signed).owned).find(id => visitCard(id)?.active)!;
     expect(visit(signed).owned[active]).toBe(3);
     expect(maxHpOf(visit(signed))).toBeLessThan(max);
@@ -376,9 +383,9 @@ describe('Procurement and the mysteries', () => {
     let read = 0, n = 0;
     for (let i = 0; i < 80; i++) {
       let c = beginVisit(at(`sb-${i}`), agent('rogue'), 0);
-      c = { ...c, siteVisit: { ...visit(c), day: 5, stage: 'mystery', mystery: 'suggestion_box' } };
-      const after = visit(chooseMystery(c, 0));
-      n++; if (after.last?.mystery?.ok) read++;
+      c = { ...c, siteVisit: { ...visit(c), day: 5, stage: 'event', event: { id: 'M1' } } };
+      const after = visit(chooseEvent(c, 0));
+      n++; if (after.last?.event?.outcome === 0) { read++; expect(after.picks).toContain('event'); } else expect(after.last!.hurt).toBeGreaterThan(0);
     }
     expect(read / n).toBeGreaterThan(0.5); expect(read / n).toBeLessThan(0.8);
   });
@@ -406,7 +413,8 @@ describe('saves: optional fields with repair; golden saves round-trip', () => {
     expect(bad.hp).toBeGreaterThan(0);
     expect(bad.offer).toHaveLength(3);
     expect(bad.kinds).toEqual(['enemy', 'enemy']);
-    expect(repairSiteVisits({ vouchers: 9, nextAt: 5, chapters: 40, best: { 1: 30, 99: 4 }, agents: { a: { days: -3 } } })).toMatchObject({ vouchers: 3, nextAt: null, chapters: 6, best: { 1: 30 }, agents: { a: { days: 0, best: 0 } } });
+    // v2 (docs/58 [C1]): eight rival chapters.
+    expect(repairSiteVisits({ vouchers: 9, nextAt: 5, chapters: 40, best: { 1: 30, 99: 4 }, agents: { a: { days: -3 } } })).toMatchObject({ vouchers: 3, nextAt: null, chapters: 8, best: { 1: 30 }, agents: { a: { days: 0, best: 0 } } });
   });
   it('every golden save decodes with no Site Visit fields and re-encodes to the same company', () => {
     const dir = 'tests/fixtures/saves';

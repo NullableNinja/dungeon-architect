@@ -13,6 +13,8 @@ import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { newDungeon } from '../src/v04/engine/dungeon';
 import { pickAppearance } from '../src/v04/engine/appearances';
 import { PACE } from '../src/v04/engine/siteVisitData';
+import { cardEffect, cardName } from '../src/v04/engine/siteVisitText';
+import { readMs } from '../src/v04/ui/siteVisit/VisitSheets';
 import { SiteVisitScreen } from '../src/v04/ui/siteVisit/SiteVisitScreen';
 import { CompanyScreen } from '../src/v04/ui/CompanyScreen';
 import { EVERYTHING, hqGroups } from '../src/v04/ui/rooms';
@@ -51,6 +53,12 @@ const screen = (start: CompanyState, prefs: { auto: boolean; speed: 1 | 2 | 4 })
 };
 const q = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T & HTMLElement>(sel);
 const tick = (ms: number) => reactAct(() => { vi.advanceTimersByTime(ms); });
+/** v2 (docs/58 §3.5): the department opens on the Competitor Map; a pin opens the rival's dossier, then Choose an agent. */
+function toApplicants(chapter = 1) {
+  reactAct(() => { q<HTMLButtonElement>(`[data-pin="${chapter}"]`)!.click(); });
+  reactAct(() => { q<HTMLButtonElement>('[data-choose-agent]')!.click(); });
+}
+const startHere = () => { if (!q('[data-start-visit]')) toApplicants(); reactAct(() => { q<HTMLButtonElement>('[data-start-visit]')!.click(); }); };
 /** Advance in small steps until `pred` (or give up after `maxMs`). */
 function advanceUntil(pred: () => boolean, maxMs = 120_000, step = 60): boolean {
   for (let t = 0; t < maxMs; t += step) { if (pred()) return true; tick(step); }
@@ -82,6 +90,27 @@ describe('the Site Visit screen', () => {
     const h = screen(at('dept'), { auto: false, speed: 1 });
     const dialog = q('[role="dialog"][aria-label="Competitor Analysis"]')!;
     expect(dialog).toBeTruthy();
+    // The Competitor Map: eight pins, the first open and current, the rest locked; the campaign strip.
+    const pins = [...document.querySelectorAll<HTMLButtonElement>('[data-pin]')];
+    expect(pins).toHaveLength(8);
+    expect(pins[0]!.hasAttribute('data-current')).toBe(true);
+    expect(pins.slice(1).every(p => p.hasAttribute('data-locked'))).toBe(true);
+    expect(q('[data-campaign]')!.textContent).toMatch(/0 of 8 rivals beaten, 0 of 24 stars/);
+    expect(await axeRun(document.body)).toEqual([]);
+    // A locked rival's dossier shows how to open it and cannot start a visit.
+    reactAct(() => { pins[3]!.click(); });
+    expect(q('[data-sheet="dossier"]')!.textContent).toMatch(/Gildmaw Capital/);
+    expect(q<HTMLButtonElement>('[data-choose-agent]')!.disabled).toBe(true);
+    reactAct(() => { q<HTMLButtonElement>('[data-dossier-close]')!.click(); });
+    reactAct(() => { pins[0]!.click(); });
+    const dossier = q('[data-sheet="dossier"]')!;
+    expect(dossier.textContent).toMatch(/Brimstone Solutions/);
+    expect(dossier.textContent).toMatch(/Mortimer Coalbrook/);
+    expect(q('[data-ceo-phases]')!.textContent).toMatch(/Phase 2: classified/);
+    expect(dossier.querySelectorAll('.sv-objectives li')).toHaveLength(3);
+    expect(await axeRun(document.body)).toEqual([]);
+    reactAct(() => { q<HTMLButtonElement>('[data-choose-agent]')!.click(); });
+    expect(q('[data-sheet="applicants"]')!.textContent).toMatch(/Brimstone Solutions/);
     const apps = [...document.querySelectorAll<HTMLButtonElement>('[data-applicant]')];
     expect(apps).toHaveLength(3);
     expect(apps.map(a => a.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
@@ -90,7 +119,7 @@ describe('the Site Visit screen', () => {
     expect(document.body.textContent).toMatch(/1 Travel Voucher/);
     expect(await axeRun(document.body)).toEqual([]);
     expect(EMOJI.test(document.body.textContent ?? '')).toBe(false);
-    reactAct(() => { q<HTMLButtonElement>('[data-start-visit]')!.click(); });
+    startHere();
     expect(h.get().siteVisit?.agent.cls).toBe(apps[2]!.dataset.applicant);
     expect(h.get().siteVisit?.stage).toBe('morning');
   });
@@ -98,7 +127,7 @@ describe('the Site Visit screen', () => {
   it('Auto at 4× plays a whole visit to the Field Report: the walk, the d20, fights in the scene, picks and the sheets', async () => {
     vi.useFakeTimers();
     const h = screen(at('auto4'), { auto: true, speed: 4 });
-    reactAct(() => { q<HTMLButtonElement>('[data-start-visit]')!.click(); });
+    startHere();
     const seen = new Set<string>();
     const look = () => {
       if (q('.sv-die')) seen.add('die');
@@ -140,7 +169,7 @@ describe('the Site Visit screen', () => {
   it('Auto off: Next day starts each day, a pick waits for a tap, and Red Tape offers −1 / Keep / +1 after the die lands', async () => {
     vi.useFakeTimers();
     const h = screen(at('manual'), { auto: false, speed: 2 });
-    reactAct(() => { q<HTMLButtonElement>('[data-start-visit]')!.click(); });
+    startHere();
     const go = q<HTMLButtonElement>('[data-next-day]')!;
     expect(go.disabled).toBe(false);
     expect(go.textContent).toBe('Start day 1');
@@ -163,7 +192,7 @@ describe('the Site Visit screen', () => {
     for (let i = 0; i < 40 && !nudged; i++) {
       const v = h.get().siteVisit!;
       if (v.stage === 'dusk' || v.stage === 'morning') { reactAct(() => { q<HTMLButtonElement>('[data-next-day]')!.click(); }); }
-      advanceUntil(() => !!q('.sv-nudge') || ['pick', 'shop', 'mystery', 'dusk', 'over'].includes(h.get().siteVisit!.stage) && !q('[data-site-visit][data-phase="landed"]'), 15_000);
+      advanceUntil(() => !!q('.sv-nudge') || ['pick', 'event', 'door', 'dusk', 'over'].includes(h.get().siteVisit!.stage) && !q('[data-site-visit][data-phase="landed"]'), 15_000);
       if (q('.sv-nudge')) {
         const buttons = [...document.querySelectorAll<HTMLButtonElement>('.sv-nudge button')];
         expect(buttons.length).toBeGreaterThanOrEqual(2);
@@ -179,22 +208,26 @@ describe('the Site Visit screen', () => {
         tick(2000);
         const s = h.get().siteVisit!.stage;
         if (s === 'pick') reactAct(() => { q<HTMLButtonElement>('[data-sheet="pick"] [data-card]')?.click(); });
-        else if (s === 'shop') reactAct(() => { q<HTMLButtonElement>('[data-shop="leave"]')?.click(); });
-        else if (s === 'mystery') reactAct(() => { q<HTMLButtonElement>('[data-sheet="mystery"] [data-option="0"]:not([disabled]), [data-sheet="mystery"] [data-option="1"]')?.click(); });
+        else if (s === 'event') reactAct(() => { q<HTMLButtonElement>('.sv-sheet [data-walk]')?.click(); });
+        else if (s === 'door') reactAct(() => { q<HTMLButtonElement>('[data-door="walk"]')?.click(); });
         else break;
       }
     }
     expect(nudged).toBe(true);
   }, 120_000);
 
-  it('Auto-pick takes the highlighted card after 2.2 s unless you tap one first', () => {
+  it('Auto-pick takes the highlighted card once it has had time to be read unless you tap one first', () => {
     vi.useFakeTimers();
     const h = screen(at('autopick'), { auto: true, speed: 1 });
-    reactAct(() => { q<HTMLButtonElement>('[data-start-visit]')!.click(); });
+    startHere();
     expect(advanceUntil(() => !!q('[data-sheet="pick"]'), 10_000, 20)).toBe(true);
     const hi = q('[data-sheet="pick"] [data-auto]')!;
     expect(hi).toBeTruthy();
-    tick(PACE.pickMs - 200);
+    // Tommy's playtest: Auto waits long enough to read the highlighted card (230 ms a word, 2.2 s to 6 s at 1x).
+    const id = hi.getAttribute('data-card')!;
+    const wait = readMs(`${cardName(id)} ${cardEffect(id)}`, 1, PACE.pickMs);
+    expect(wait).toBeGreaterThanOrEqual(PACE.pickMs);
+    tick(wait - 200);
     expect(q('.sv-stamp')).toBeNull();
     tick(250);
     expect(q('.sv-stamp')?.textContent).toBe('AUTO');
@@ -202,7 +235,7 @@ describe('the Site Visit screen', () => {
     expect(h.get().siteVisit!.owned[hi.getAttribute('data-card')!]).toBe(1);
     // A tap before the bar fills overrules it.
     const h2 = screen(at('autopick-tap'), { auto: true, speed: 1 });
-    reactAct(() => { q<HTMLButtonElement>('[data-start-visit]')!.click(); });
+    startHere();
     expect(advanceUntil(() => !!q('[data-sheet="pick"]'), 10_000, 20)).toBe(true);
     const other = [...document.querySelectorAll<HTMLButtonElement>('[data-sheet="pick"] [data-card]')].find(b => !b.hasAttribute('data-auto'))!;
     tick(1000);
@@ -214,7 +247,7 @@ describe('the Site Visit screen', () => {
   it('the controls: Auto, 1×/2×/4× and the menu (reduced motion, clock out, back to HQ); 44 px and 12 px in the stylesheet', async () => {
     vi.useFakeTimers();
     const h = screen(at('controls'), { auto: false, speed: 1 });
-    reactAct(() => { q<HTMLButtonElement>('[data-start-visit]')!.click(); });
+    startHere();
     const auto = q<HTMLButtonElement>('[data-auto-toggle]')!;
     expect(auto.getAttribute('aria-pressed')).toBe('false');
     reactAct(() => { auto.click(); });

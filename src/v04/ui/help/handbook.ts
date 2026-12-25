@@ -205,7 +205,7 @@ PH_PAGES.push(...PH_PAGES_V1_SPECIAL);
 
 // v1 Competitor Analysis (docs/54). Draft copy for the narrative owner; numbers read from the engine.
 PH_PAGES.push({ id: 'site_visits', title: 'Competitor Analysis',
-  body: `Opens after 3 wins in Dungeon 4. Hire a hero from your Case Files and send them through a rival's dungeon for ${VISIT.days} business days. Each morning a d20 picks the day: a fight, a chest, the Break Room, a shop or a mystery. Elites stand on days 10 and 20, the Lord on day 30. Every level-up deals 3 skills; keep 1. Visits are free. A Travel Voucher (1 every ${VOUCHERS.everyMs / 3_600_000} h, hold ${VOUCHERS.hold}) adds crates and intel.`,
+  body: `Opens after 3 wins in Dungeon 4. Pick one of 8 rival firms on the map, hire a hero from your Case Files and send them in for ${VISIT.days} business days. Each morning a d20 picks the day: a fight, a chest, the Break Room, a shop or a mystery. Elites stand on days 10 and 20, the CEO on day 30. Every level-up deals 3 skills; keep 1. Visits are free. A Travel Voucher (1 every ${VOUCHERS.everyMs / 3_600_000} h, hold ${VOUCHERS.hold}) adds crates and intel.`,
   example: 'A d20 lands on 8, a fight. Spend a Red Tape token for +1: 9, Lost Property. The chest holds a skill pick instead.' });
 
 // v0.8 WP-04: one line each (the chip sits above the control it names).

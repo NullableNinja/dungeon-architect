@@ -6,16 +6,16 @@ import { skillText } from './content05';
 import { VISIT, visitCard, type DayKind, type Passive } from './siteVisitData';
 import type { ClassId, SkillId } from './types';
 
-/** Placeholder rival (doc 54 §10.6: the name is for the narrative owner). */
+/** v1's placeholder rival. v2's eight rivals and their copy are in src/v04/content/siteVisitRivals.json (drafts). */
 export const RIVAL = 'Brimstone Solutions';
 
 export const KIND_NAME: Record<DayKind, string> = {
   start: 'Onboarding', enemy: 'Department encounter', treasure: 'Lost Property', shrine: 'Break Room', merchant: 'Procurement',
-  mystery: 'Mystery', ambush: 'Elite ambush', elite: 'Elite', boss: 'The Lord', rest: 'Break Room',
+  mystery: 'Mystery', ambush: 'Elite ambush', elite: 'Elite', boss: 'The CEO', rest: 'Break Room',
 };
 /** Two-word labels for the Red Tape buttons and the day track. */
 export const KIND_SHORT: Record<DayKind, string> = {
-  start: 'Start', enemy: 'Fight', treasure: 'Chest', shrine: 'Break Room', merchant: 'Shop', mystery: 'Mystery', ambush: 'Elite', elite: 'Elite', boss: 'Lord', rest: 'Break Room',
+  start: 'Start', enemy: 'Fight', treasure: 'Chest', shrine: 'Break Room', merchant: 'Shop', mystery: 'Mystery', ambush: 'Elite', elite: 'Elite', boss: 'CEO', rest: 'Break Room',
 };
 
 // ---------------------------------------------------------------- cards
@@ -54,6 +54,7 @@ function passiveLine(p: Passive): string {
     case 'revive': return `once a visit, get back up at ${p.pct}%`;
     case 'pt': return p.stat === 'crit' ? `+${p.value} crit` : p.stat === 'dodge' ? `+${p.value} dodge` : `+${p.value} crit damage`;
     case 'skillPower': return `+${p.pct}% skill damage`;
+    case 'rest': return `Break Rooms heal ${p.pct}% more`;
   }
 }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -111,16 +112,16 @@ export const MYSTERY_TEXT: Record<MysteryId, MysteryText> = {
   non_compete: { title: 'The Non-compete Clause', sub: 'A contract, a pen and a very persuasive lawyer.',
     options: [{ label: 'Sign it', effect: `A new active skill at level ${VISIT.nonCompeteLevel}, for \u2212${VISIT.nonCompeteHpPct}% max HP for the rest of the visit.` },
       { label: 'Decline', effect: 'Read the small print. Decline politely.' }] },
-  rivals: { title: 'Rival contractors', sub: 'Your Nemesis party is auditing the same dungeon.',
-    options: [{ label: 'Share notes', effect: `+${VISIT.rivalsXp} XP. Professional courtesy.` }, { label: 'Race them', effect: 'Beat the day-30 Lord and they lose the race.' }] },
+  rivals: { title: 'Rival contractors', sub: 'Your Nemesis party is auditing the same building.',
+    options: [{ label: 'Share notes', effect: `+${VISIT.rivalsXp} XP. Professional courtesy.` }, { label: 'Race them', effect: 'Beat the day-30 CEO and they lose the race.' }] },
   rumour: { title: 'The water-cooler rumour', sub: 'Everyone has heard something.',
     options: [{ label: 'Listen in', effect: `+${VISIT.rumourXp} XP and +${VISIT.rumourCash} petty cash.` }] },
 };
 export const GOSSIP = [
-  `${RIVAL} keeps its Lord in the corner office. The coffee is better there.`,
-  `Word is ${RIVAL} expensed a dragon as "office equipment".`,
-  `Apparently ${RIVAL}'s elites are paid in stationery.`,
-  `${RIVAL} has a mandatory fun committee. It is not fun.`,
+  'The CEO keeps the good coffee in the corner office.',
+  'Word is the board expensed a dragon as "office equipment".',
+  'Apparently the elites here are paid in stationery.',
+  'There is a mandatory fun committee. It is not fun.',
 ];
 
 // ---------------------------------------------------------------- the contractor
@@ -134,5 +135,5 @@ export const FINDINGS = [
   'Their coffee is better. Recommend: take it.',
   'They label their staplers. Recommend: label ours.',
   'Their elites take lunch at noon sharp. Recommend: visit at 12:01.',
-  'Their Lord answers emails in under a minute. Recommend: never do this.',
+  'Their CEO answers emails in under a minute. Recommend: never do this.',
 ];

@@ -38,7 +38,16 @@ interface Boom { key: string; unit: number; fx: string }
 export const tagLabel = (name: string) => (name.length > 18 ? name.split(/\s+/).slice(0, 2).join(' ') : name);
 export function foeName(f: FoeSpec): string {
   if (f.lord) return themeText(f.lord).lordName;
-  return monsterText(f.type).name;
+  return f.name ?? monsterText(f.type).name;
+}
+/**
+ * A foe's bar on the screen, as a share of its whole HP (docs/58 §8.3): a CEO's phase-1 fight is the top half of its
+ * bar, so 0 HP in phase 1 shows as half a bar, and phase 2 starts there.
+ */
+export function barOf(f: FoeSpec | undefined, hp: number, maxHp: number): { shown: number; full: number } {
+  if (!f?.share || f.share >= 1) return { shown: hp, full: maxHp };
+  const full = maxHp / f.share;
+  return { shown: hp + full * (f.under ?? 0), full };
 }
 
 export function SideScrollBattle({ battle, foes, agent, speed, reduced, width, onDone, onHeroHp }: {
@@ -142,7 +151,10 @@ export function SideScrollBattle({ battle, foes, agent, speed, reduced, width, o
       const f = foes[k];
       if (!f) return null;
       const s = foeSlot(k, enemies.length, !!f.boss);
-      const alive = (hp[i] ?? 0) > 0;
+      // A CEO's phase-1 bar emptying is the phase change: it stays on its feet for the phase card.
+      const slice = !!f.under;
+      const alive = (hp[i] ?? 0) > 0 || slice;
+      const bar = barOf(f, Math.max(0, hp[i] ?? 0), u.maxHp);
       const acting = actor === u.id;
       const style: CSSProperties = { right: s.right, zIndex: 5 - k, ...(beat === -1 ? {} : { transition: reduced ? 'none' : undefined }) };
       return <div key={u.id} data-unit={`foe${k}`} data-role={f.role} style={style}
@@ -150,7 +162,7 @@ export function SideScrollBattle({ battle, foes, agent, speed, reduced, width, o
         <div className="sv-shadow" />
         <div className="sv-spr"><FoeSprite foe={f} index={k} pose={acting && alive ? 'action' : 'idle'} /></div>
         <span className="sv-name">{tagLabel(foeName(f))}</span>
-        <div className="sv-hpb"><i style={{ width: `${Math.max(0, Math.min(100, ((hp[i] ?? 0) / u.maxHp) * 100))}%` }} /><b>{abbreviate(Math.max(0, hp[i] ?? 0))}</b></div>
+        <div className="sv-hpb" data-phase-bar={f.share ? '' : undefined}><i style={{ width: `${Math.max(0, Math.min(100, (bar.shown / bar.full) * 100))}%` }} /><b>{abbreviate(Math.round(bar.shown))}</b></div>
         {floatsOf(i)}{boomsOf(i)}{shotsOf(i)}
       </div>;
     })}
