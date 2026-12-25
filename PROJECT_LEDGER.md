@@ -3024,3 +3024,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merges the core-loop build (`20261225-claude-site-visit-build-001`, a6545d0; merge c8573dd on v1-int) onto the v0.11.2 live record. Bumps the version to 0.12.0.
 - Accepts the first-visit Lord rate of about 20% under Auto, logged in the [doc 43](docs/43_V1_PLAN.md) decisions log.
 - **Evidence on v1-int c8573dd:** `npx tsc --noEmit` clean; vitest 1746 passed / 75 skipped. The release gates follow in release.sh. [Work log](worklogs/claude/20261225-claude-v0120-001.md).
+
+<!-- change: 20261225-claude-ledger-fix-001 -->
+### 20261225-claude-ledger-fix-001 — ledger fix: conflict markers removed
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Ledger only.
+- Merge commit 8eea012 (the v0.11.2 live record into v1-int) kept conflict markers around the `20261225-claude-site-visit-build-001` and `20261224-claude-v0112-live-001` entries. Commit b6a10bb removed them and kept both entries. This entry records that fix, since b6a10bb reused the 0.12.0 change id. Lesson: the merge-and-commit chain now checks for markers before committing. [Work log](worklogs/claude/20261225-claude-ledger-fix-001.md).
