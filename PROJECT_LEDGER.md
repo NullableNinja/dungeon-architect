@@ -4348,3 +4348,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0200-live-001 — v0.20.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.20.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages abe8e0d (bundle index-Bn3wu3XR.js) after 70 s. Live phone smoke: 1 failed 76 passed 1 passed .
+
+<!-- change: 20261225-claude-chatgpt-saturday-001 -->
+### 20261225-claude-chatgpt-saturday-001 — ChatGPT offline until Saturday: Claude takes items 24 and 25; self-merge instructions and item 29 (doc 67)
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Tommy: "ChatGPT is temp down, so work around that until Saturday … add its work to the queue and be specific … on how it can merge its work itself".
+- `docs/CHATGPT_QUEUE.md`: Saturday banner and order (28, 29, 18, 27, 26, the item 17 sky fix); items 24 and 25 marked TAKEN BY CLAUDE; new row 29 (narrative pass).
+- New `docs/67_CHATGPT_SATURDAY.md`: §1 how ChatGPT delivers and merges its own work (allowed paths, gates, merge-not-rebase, ledger union, merge-commit rules, never gh-pages, version or release); §2 item 29. [Work log](worklogs/claude/20261225-claude-chatgpt-saturday-001.md).
