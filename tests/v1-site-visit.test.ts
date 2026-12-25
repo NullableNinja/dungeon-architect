@@ -148,9 +148,10 @@ describe('the contractor, picks and the build (doc 54 §4)', () => {
     expect(pool).not.toContain('non_compete');
     const four = offerPool({ ...v, owned: { fireball: 1, ice_shard: 1, meteor: 1, paper_cut: 1 } }).filter(card => card.active).map(card => card.id);
     expect(four.sort()).toEqual(['fireball', 'ice_shard', 'meteor', 'paper_cut']);
-    expect(VISIT_CARDS.filter(card => card.active)).toHaveLength(8);
-    expect(VISIT_CARDS.filter(card => card.cls)).toHaveLength(8);
-    expect(VISIT_CARDS.filter(card => !card.active && !card.cls && !card.hidden)).toHaveLength(17);
+    // v2 P7 (docs/58 §6.1) grew v1's 8 actives, 17 passives and 8 signatures to 12, 37 and 16 (tests/v2-site-visit-build.test.ts has the 77).
+    expect(VISIT_CARDS.filter(card => card.active)).toHaveLength(12);
+    expect(VISIT_CARDS.filter(card => card.cls)).toHaveLength(16);
+    expect(VISIT_CARDS.filter(card => !card.active && !card.cls && !card.hidden)).toHaveLength(37);
     for (const card of VISIT_CARDS) { expect(cardName(card.id)).not.toMatch(/_/); expect(cardEffect(card.id).length).toBeGreaterThan(5); }
   });
   it('a pick keeps the card; the same active again levels it; two Revise and resubmit rerolls a visit', () => {

@@ -1660,6 +1660,22 @@
      "effect": "You barely knew them.",
      "walk": true,
      "outcomes": []
+    },
+    {
+     "label": "Sign their golden parachute",
+     "effect": "Once a visit, get back up at 40%; −15% max HP.",
+     "pact": true,
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "pact",
+         "id": "golden_parachute"
+        }
+       ]
+      }
+     ]
     }
    ],
    "auto": [
@@ -1698,6 +1714,22 @@
      "effect": "It knows your shape.",
      "walk": true,
      "outcomes": []
+    },
+    {
+     "label": "Take a zero-hours contract",
+     "effect": "+25% attack and magic; Break Rooms heal half as much.",
+     "pact": true,
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "pact",
+         "id": "zero_hours_contract"
+        }
+       ]
+      }
+     ]
     }
    ],
    "auto": [
@@ -2219,6 +2251,22 @@
      "effect": "Loose lips sink visits.",
      "walk": true,
      "outcomes": []
+    },
+    {
+     "label": "Sign an exclusivity deal",
+     "effect": "+35% skill damage; no passive cards are offered for 5 days.",
+     "pact": true,
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "pact",
+         "id": "exclusivity_deal"
+        }
+       ]
+      }
+     ]
     }
    ],
    "auto": [
@@ -4688,14 +4736,14 @@
    "choices": [
     {
      "label": "Look around",
-     "effect": "A Rare-or-better pick (a Merger proposal, once Mergers are filed).",
+     "effect": "A Merger proposal, if an evolved skill has its catalyst; else a Rare-or-better pick.",
      "outcomes": [
       {
        "p": 1,
        "ops": [
         {
          "op": "pick",
-         "min": "rare"
+         "min": "merger"
         }
        ]
       }

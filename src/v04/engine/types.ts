@@ -83,6 +83,13 @@ export const TRAP_IDS = ['spikes', 'fire_jet', 'ice_floor', 'lightning_rod', 'po
 export type TrapId = typeof TRAP_IDS[number];
 export const SKILL_IDS = ['throwing_stars', 'fireball', 'chain_lightning', 'ice_shard', 'poison_cloud', 'meteor', 'paper_cut', 'arcane_memo'] as const;
 export type SkillId = typeof SKILL_IDS[number];
+/**
+ * Competitor Analysis v2 P7 (docs/58 §6.2): four run skills only the Site Visit deals. They are kept out of SKILL_IDS, so
+ * the main game's raid offers, saves and content checks are unchanged; the battle engine fires any `BattleSkillId`.
+ */
+export const SV_SKILL_IDS = ['shredder', 'coffee_spill', 'hold_music', 'audit_trail'] as const;
+export type SvSkillId = typeof SV_SKILL_IDS[number];
+export type BattleSkillId = SkillId | SvSkillId;
 export const STATUS_IDS = ['burn', 'freeze', 'shock', 'poison', 'bleed'] as const;
 export type StatusId = typeof STATUS_IDS[number];
 export const THEME_IDS = ['basement', 'crypt', 'vault', 'sewer', 'foundry', 'tower'] as const;

@@ -17,7 +17,7 @@ import { UNLOCKS } from '../engine/data';
 import { isUnlocked, opensAtLabel, previewOnly, type FeatureId, type FeatureWhere } from '../engine/unlocks';
 import { frontierOf } from './defend';
 import { activeDirective, envelopesHeld } from '../engine/boardMeeting'; // v1.0 R-061
-import { vouchersHeld } from '../engine/siteVisit'; // v1 docs/54
+import { vouchersHeld } from '../engine/siteVisitSave'; // v1 docs/54 (v2: the light module; the mode is a lazy chunk)
 import type { UiIconName } from './art';
 import type { PageId } from './help/handbook';
 

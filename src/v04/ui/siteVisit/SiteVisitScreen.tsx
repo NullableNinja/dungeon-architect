@@ -9,7 +9,7 @@ import '@fontsource/anton/latin-400.css';
 import type { CompanyState } from '../../engine/company';
 import {
   VISIT, agentStats, applicants, chooseEvent, chooseOffer, clockOut, currentEvent, dayBattles, dayFights, deptAt, deptBonus, faceKind, fileReport, fixedKind,
-  bossRead, openDoor, previewKind, raidEquivalent, shredOffer, todayFixed, type FightRead,
+  bossRead, openDoor, previewKind, raidEquivalent, setPins, setPreset, shredOffer, todayFixed, type FightRead,
   maxHpOf, nextDay, nextWall, nudgeOptions, phaseLine, reportOf, rerollOffer, resolveDay, rollDay, startBlock, startVisit, xpNeed,
   type DayKind, type SiteVisitState,
 } from '../../engine/siteVisit';
@@ -32,6 +32,7 @@ import { ApplicantsSheet, CeoDoorSheet, DoorSheet, EventChoiceSheet, FieldReport
 import { eventById } from '../../engine/siteVisitEvents';
 import { AgentSprite, CardArt, DAY_W, DayIcon, FoeSprite, ROOM_W, linedUrl, roomUrl, tapeUrl } from './visitArt';
 import { CompetitorMap, DossierSheet, MapTopBar } from './CompetitorMap';
+import { MergerScene, setLine } from './BuildSheets';
 import { nextVoucherIn } from '../../engine/siteVisit';
 import { abbreviate as abbr } from '../../engine/format';
 import './siteVisit.css';
@@ -54,6 +55,8 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
   const [menu, setMenu] = useState(false);
   const [heroHp, setHeroHp] = useState<number | null>(null);
   const [filed, setFiled] = useState(false);
+  /** v2 P7: the Merger being filed (its scene plays before the day goes on). */
+  const [merging, setMerging] = useState<string | null>(null);
   /** The department's page: the map, a rival's dossier, or the applicants for that rival. */
   const [desk, setDesk] = useState<{ view: 'map' | 'dossier' | 'applicants'; chapter: number }>(() => ({ view: 'map', chapter: Math.min(8, company.siteVisits?.chapters ?? 1) }));
   /** Which of today's fights is playing (a CEO fights in phases). */
@@ -96,7 +99,7 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
   const onDoor = (how: 'keycard' | 'redTape' | null) => { const k = v?.door?.kind; act(c => openDoor(c, how), how ? 'chest_open' : 'tap'); setHeroHp(null); setFightIdx(0); setPhase(how ? 'secret' : nextFor(k)); };
   const walkOn = () => { if (!v) return; if (v.stage === 'dusk') act(nextDay); setPhase('walk'); play('page_turn'); };
   useEffect(() => {
-    if (!v || menu) return;
+    if (!v || menu || merging) return; // v2 P7: the Merger scene holds the day until it is filed
     let t: number | undefined;
     // Tapping the notes skips the beat on screen at once.
     const skipped = skip !== lastSkip.current; lastSkip.current = skip;
@@ -134,10 +137,10 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
     }
     else setPhase('sheet');
     return () => window.clearTimeout(t);
-  }, [v?.stage, v?.day, v?.face, v?.tally.fights, phase, auto, speed, menu, reduced, skip]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [v?.stage, v?.day, v?.face, v?.tally.fights, phase, auto, speed, menu, reduced, skip, merging]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Keyboard: Space next day, A toggles Auto (1–3 are the pick sheet's).
-  const canNext = !!v && !auto && !menu && ((v.stage === 'morning' && phase === 'ready') || (v.stage === 'dusk' && phase === 'sheet'));
+  const canNext = !!v && !auto && !menu && !merging && ((v.stage === 'morning' && phase === 'ready') || (v.stage === 'dusk' && phase === 'sheet'));
   const nextRef = useRef(walkOn); nextRef.current = walkOn;
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -179,8 +182,10 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
         <CompetitorMap dept={dept} onPin={chapter => { setDesk({ view: 'dossier', chapter }); play('page_turn'); }} />
         {!menu && desk.view === 'dossier' && <DossierSheet dept={dept} chapter={desk.chapter} onClose={() => setDesk(d => ({ ...d, view: 'map' }))} onChoose={() => { setDesk(d => ({ ...d, view: 'applicants' })); play('tap'); }} />}
         {!menu && desk.view === 'applicants' && <ApplicantsSheet company={company} dept={dept} chapter={desk.chapter} list={applicants(company, Date.now())} now={Date.now()} block={startBlock(company)} onClose={() => setDesk(d => ({ ...d, view: 'dossier' }))}
-          onStart={(i, chapter) => { act(c => startVisit(c, i, Date.now(), { chapter }), 'card'); setFiled(false); setPhase('ready'); }} />}
-        {menu && <MenuSheet v={null} reduced={reduced} onReduced={setReduced} onClose={() => setMenu(false)} onLeave={onClose} onClockOut={() => {}} />}
+          onStart={(i, chapter) => { act(c => startVisit(c, i, Date.now(), { chapter }), 'card'); setFiled(false); setPhase('ready'); }}
+          onPins={(card, pins) => act(c => setPins(c, card, pins, Date.now()), 'stamp')} />}
+        {menu && <MenuSheet v={null} reduced={reduced} onReduced={setReduced} onClose={() => setMenu(false)} onLeave={onClose} onClockOut={() => {}}
+          preset={dept?.preset ?? 'balanced'} onPreset={p => act(c => setPreset(c, p, Date.now()))} />}
       </div>
     </div>;
     return typeof document !== 'undefined' && document.body ? createPortal(root, document.body) : root;
@@ -204,7 +209,7 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
         {!(playing && battle) && <div className={`sv-actor sv-flip ${phase === 'walk' && !reduced ? 'sv-walking' : ''} ${v.stage === 'over' && v.ended?.home ? 'sv-ko' : ''}`} style={{ left: 34 }} data-unit="hero-idle" aria-hidden="true">
           <div className="sv-shadow" /><div className="sv-spr"><AgentSprite look={v.agent.look} cls={v.agent.cls} /></div>
         </div>}
-        {playing && battle && fightNow && phase !== 'intro' && phase !== 'phase' && <SideScrollBattle key={`${v.seed}:${v.last!.day}:${idx}`} battle={battle} foes={fightNow.foes} agent={v.agent} speed={speed} reduced={reduced} width={width}
+        {playing && battle && fightNow && phase !== 'intro' && phase !== 'phase' && <SideScrollBattle key={`${v.seed}:${v.last!.day}:${idx}`} battle={battle} foes={fightNow.foes} agent={v.agent} speed={speed} reduced={reduced} width={width} owned={fightNow.hero.owned}
           onHeroHp={setHeroHp} onDone={() => {
             if (idx + 1 >= battles.length) { setPhase('after'); return; }
             const nx = fights[idx + 1]!;
@@ -236,8 +241,9 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
       </nav>
 
       {/* sheets */}
-      {!menu && phase === 'sheet' && v.stage === 'pick' && <PickSheet v={v} auto={auto} speed={speed} onPick={(i, byAuto) => act(c => chooseOffer(c, i, byAuto), 'card')} onReroll={() => act(rerollOffer, 'paper_rustle')} onShred={i => act(c => shredOffer(c, i))} />}
-      {!menu && phase === 'sheet' && v.stage === 'event' && (currentEvent(v)?.prize
+      {!menu && !merging && phase === 'sheet' && v.stage === 'pick' && <PickSheet v={v} auto={auto} speed={speed} onPick={(i, byAuto) => { const id = v.offer?.[i]; if (id && visitCard(id)?.merger) setMerging(id); act(c => chooseOffer(c, i, byAuto), 'card'); }} onReroll={() => act(rerollOffer, 'paper_rustle')} onShred={i => act(c => shredOffer(c, i))} />}
+      {merging && <MergerScene id={merging} auto={auto} speed={speed} reduced={reduced} onDone={() => setMerging(null)} />}
+      {!menu && !merging && phase === 'sheet' && v.stage === 'event' && (currentEvent(v)?.prize
         ? <PrizeSheet v={v} auto={auto} pot={raidEquivalent(company)} speed={speed} reduced={reduced} onPick={i => { act(c => chooseEvent(c, 0, i), 'card'); setPhase('prize'); }}
           onWalk={() => act(c => chooseEvent(c, currentEvent(c.siteVisit!)!.choices.findIndex(x => x.walk)), 'tap')} onDone={() => setPhase('sheet')} />
         : <EventChoiceSheet v={v} auto={auto} speed={speed} onChoose={i => act(c => chooseEvent(c, i), 'card')} />)}
@@ -250,7 +256,7 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
       {!menu && phase === 'sheet' && v.stage === 'over' && report && <FieldReportSheet r={report} seed={company.seed} filing={false}
         onFile={() => { act(c => fileReport(c, Date.now()), 'claim'); setFiled(true); setDesk({ view: 'map', chapter: v.chapter }); setPhase('ready'); }} />}
       {menu && <MenuSheet v={v} reduced={reduced} onReduced={setReduced} onClose={() => setMenu(false)} onLeave={onClose}
-        onClockOut={() => { act(clockOut, 'stamp'); setMenu(false); setPhase('after'); }} />}
+        onClockOut={() => { act(clockOut, 'stamp'); setMenu(false); setPhase('after'); }} preset={v.preset ?? 'balanced'} onPreset={p => act(c => setPreset(c, p, Date.now()))} />}
     </div>
   </SkipContext.Provider></div>;
   return typeof document !== 'undefined' && document.body ? createPortal(root, document.body) : root;
@@ -311,19 +317,25 @@ function StatStrip({ v }: { v: SiteVisitState }) {
 
 function BuildRow({ v }: { v: SiteVisitState | undefined }) {
   const ids = v ? Object.keys(v.owned).filter(id => id !== 'non_compete') : [];
-  const ordered = [...ids.filter(id => visitCard(id)?.active), ...ids.filter(id => !visitCard(id)?.active)];
+  const isAct = (id: string) => !!(visitCard(id)?.active || visitCard(id)?.merger);
+  // A Merger leads the row (docs/58 §13.6: "the Merger first"), then the actives, then the passives.
+  const ordered = [...ids.filter(id => visitCard(id)?.merger), ...ids.filter(id => visitCard(id)?.active), ...ids.filter(id => !isAct(id))];
   const shown = ordered.length > 4 ? ordered.slice(0, 3) : ordered;
   const depts = v ? deptBonus(v.owned) : [];
+  const line = v ? setLine(v.owned) : null;
+  const sets = line ? { line, short: line.split(':')[0]! } : null;
   return <section className="sv-build" aria-label="The contractor's build">
     <span className="sv-lbl" aria-hidden="true">Build</span>
     <ul className="sv-build-row" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-      {shown.map(id => { const n = v!.owned[id]!, active = !!visitCard(id)?.active;
-        return <li key={id} className="sv-sk" data-kind={active ? 'active' : 'passive'} data-evolved={active && n >= 5 ? '' : undefined} aria-label={`${cardName(id, n)}, ${active ? `level ${n}` : `${n} ${n === 1 ? 'copy' : 'copies'}`}`}>
-          <CardArt id={id} /><span className="sv-lv" aria-hidden="true">{n}</span></li>; })}
+      {shown.map(id => { const n = v!.owned[id]!, merger = !!visitCard(id)?.merger, active = isAct(id);
+        return <li key={id} className="sv-sk" data-kind={active ? 'active' : 'passive'} data-merged={merger ? '' : undefined} data-evolved={active && (merger || n >= 5) ? '' : undefined} aria-label={`${cardName(id, n)}${merger ? ', a Merger' : ''}, ${merger ? 'level 5' : active ? `level ${n}` : `${n} ${n === 1 ? 'copy' : 'copies'}`}`}>
+          <CardArt id={id} /><span className="sv-lv" aria-hidden="true">{merger ? 'M' : n}</span></li>; })}
       {ordered.length > 4 && <li className="sv-sk sv-more" data-kind="passive" aria-label={`${ordered.length - 3} more cards: ${ordered.slice(3).map(id => cardName(id, v!.owned[id])).join(', ')}`}><span aria-hidden="true">+{ordered.length - 3}</span></li>}
       {Array.from({ length: Math.max(0, 4 - Math.min(4, ordered.length)) }, (_, i) => <li key={`e${i}`} className="sv-sk" data-empty aria-hidden="true" />)}
     </ul>
-    <span className="sv-dept">{depts.length ? depts.map(d => `${DEPT_NAME[d.dept]} \u00d7${d.n}: +${d.pct}% skills`).join(' ') : 'Pair a department: +10% skills'}</span>
+    {/* v2 P7: the department line, then the best policy set (its full line when there is no department pair to show). */}
+    <span className="sv-dept">{depts.length ? depts.map(d => `${DEPT_NAME[d.dept]} \u00d7${d.n}: +${d.pct}% skills`).join(' ') : sets ? null : 'Pair a department: +10% skills'}
+      {sets ? <span className="sv-setline" data-set-line>{depts.length ? ` \u00b7 ${sets.short}` : sets.line}</span> : null}</span>
   </section>;
 }
 

@@ -1,8 +1,10 @@
 // Competitor Analysis v2 (docs/58 §15): every art stand-in the mode draws until the ChatGPT art lands (queue item 18,
 // batches CA-1 to CA-5), in one table so each swap is one line. Everything here is the game's own existing art or a CSS
 // shape; nothing new was generated. When a CA batch lands, point its row at the new file and keep the stand-in as the
-// fallback (docs/58 §16 P11). The CEOs' battle stand-ins are content (`ceo.art` in src/v04/content/siteVisitRivals.json).
+// fallback (docs/58 §16 P11). The CEOs' battle stand-ins are content (`ceo.art` in src/v04/content/siteVisit/siteVisitRivals.json).
 import type { StageKind } from '../../engine/artLibrary';
+import type { SkillId } from '../../engine/types';
+import type { UiIconName } from '../art';
 
 export const STAND_INS = {
   /** The Competitor Map's backdrop (docs/58 §3.5): the game's own company map. CA: AV-7b pins over it. */
@@ -49,6 +51,17 @@ export const STAND_INS = {
     servers: ['stat', 'sorcery'], bunker: ['chest', 'supply_open'], washroom: ['stat', 'hp'], archive: ['stamp', 'filed'], warroom: ['stamp', 'confidential'],
   } as Record<string, readonly [string, string]>,
   eventKind: { treasure: ['chest', 'rare_closed'], shrine: ['stat', 'luck'], merchant: ['ui', 'gold'], mystery: ['stat', 'card'], rare: ['stamp', 'favoured'], secret: ['stamp', 'confidential'] } as Record<string, readonly [string, string]>,
+  /**
+   * Card icons (AV-5, the doc 58 §15 manifest ids `card_<card id>`): until the sheets land, the four new actives borrow
+   * a v1 run skill's effect art and each Merger draws its evolved active's art in a teal frame (CSS) with its
+   * catalyst's stat icon in the corner.
+   */
+  cards: {
+    card_shredder: { effect: 'paper_cut' }, card_coffee_spill: { effect: 'fireball' }, card_hold_music: { effect: 'chain_lightning' }, card_audit_trail: { effect: 'arcane_memo' },
+    card_burnout: { effect: 'fireball', badge: 'speed' }, card_cold_shoulder: { effect: 'ice_shard', badge: 'defence' }, card_static_office: { effect: 'chain_lightning', badge: 'defence' },
+    card_toxic_positivity: { effect: 'poison_cloud', badge: 'hp' }, card_paper_trail: { effect: 'paper_cut', badge: 'crit' }, card_star_performer: { effect: 'throwing_stars', badge: 'might' },
+    card_policy_update: { effect: 'arcane_memo', badge: 'sorcery' }, card_restructuring: { effect: 'meteor', badge: 'crit' },
+  } as Record<string, { effect: SkillId; badge?: UiIconName }>,
   /** Field Kit items (docs/58 §5.4): the gear library's icons. */
   kit: { kit_stapler: 'weapon_stationery_01', kit_umbrella: 'weapon_staff_01', kit_jacket: 'armor_coat_01', kit_boots: 'armor_boots_01', kit_hardhat: 'armor_helm_01',
     kit_mug: 'trinket_mug_01', kit_lanyard: 'trinket_lanyard_01', kit_inkwell: 'trinket_inkwell_01', kit_broom: 'weapon_spear_01', kit_bicycle: 'trinket_hourglass_01' } as Record<string, string>,

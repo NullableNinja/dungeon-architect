@@ -1,14 +1,15 @@
 // Competitor Analysis v2, phase P6 (docs/58 §4.2, §4.3, §7, §16): the event library as data
-// (src/v04/content/siteVisitEvents.json: 91 events, plus Tommy's two Petty Cash prize games) and the pure pieces around
+// (src/v04/content/siteVisit/siteVisitEvents.json: 91 events, plus Tommy's two Petty Cash prize games) and the pure pieces around
 // it: the schema, conditions, the pools (Mystery: the rival's five 40%, the general pool 57%, rare 3% with +1% pity a
 // Mystery, at most one rare a visit; each event once a visit, a share's weight moving to the general pool when it runs
 // dry), the odds of a choice, and `prizeDraw`, the generic prize ladder the main game reuses. The op interpreter lives
 // in siteVisit.ts, which owns the visit's state. No rng of its own: every draw comes from a stream the caller names.
-import data from '../content/siteVisitEvents.json';
+import data from '../content/siteVisit/siteVisitEvents.json';
 import type { SeededRng } from '../../engine/rng';
 import { visitCard, VISIT_CARDS } from './siteVisitData';
 import type { DayKind } from './siteVisitData';
 import { RIVALS } from './siteVisitRivals';
+import { activeSlotsOf, isActiveCard } from './siteVisitCore';
 
 export type EventKind = 'treasure' | 'shrine' | 'merchant' | 'mystery' | 'rare' | 'secret';
 export const EVENT_KINDS: readonly EventKind[] = ['treasure', 'shrine', 'merchant', 'mystery', 'rare', 'secret'];
@@ -17,12 +18,12 @@ export interface Cond {
   cashAtLeast?: number; hpBelow?: number; hpAbove?: number; redTapeAtLeast?: number; dayBefore?: number;
   hasActive?: boolean; hasPassive?: boolean; freeActive?: boolean; levelableActive?: boolean;
 }
-export type BuffKind = 'atk' | 'def' | 'spd' | 'hp' | 'rest' | 'odds' | 'shop' | 'eliteHp' | 'eliteHit' | 'foeHit' | 'xp' | 'foes' | 'dept'
-  | 'skipFight' | 'noFights' | 'double' | 'suspend';
-export const BUFF_KINDS: readonly BuffKind[] = ['atk', 'def', 'spd', 'hp', 'rest', 'odds', 'shop', 'eliteHp', 'eliteHit', 'foeHit', 'xp', 'foes', 'dept', 'skipFight', 'noFights', 'double', 'suspend'];
+import { BUFF_KINDS, EVENT_IDS, PRIZE_TIER_IDS, type BuffKind } from './siteVisitIndex';
+export { BUFF_KINDS, type BuffKind };
 export type FoePreset = 'lite' | 'ambush_lite' | 'owner' | 'slime' | 'mimic' | 'clerk' | 'mirror';
 export const FOE_PRESETS: readonly FoePreset[] = ['lite', 'ambush_lite', 'owner', 'slime', 'mimic', 'clerk', 'mirror'];
-export type Rarity = 'rare' | 'epic';
+/** A pick op's minimum: Rare-or-better, an Epic hand, or (v2 P7) a Merger proposal if one is ready. */
+export type Rarity = 'rare' | 'epic' | 'merger';
 export type PrizeGame = 'envelopes' | 'slots';
 /** One outcome op (docs/58 §7.1, and the ops the 91 events need). */
 export type Op =
@@ -35,9 +36,11 @@ export type Op =
   | { op: 'buff'; k: BuffKind; v: number; days?: number; fights?: number; uses?: number }
   | { op: 'later'; days: number } | { op: 'invest' } | { op: 'noPay' } | { op: 'noRerolls' } | { op: 'loseBuffs' } | { op: 'stapler'; n: number }
   | { op: 'defector' } | { op: 'revealCeo' } | { op: 'race' } | { op: 'gossip' } | { op: 'nonCompete' } | { op: 'line'; s: string }
-  | { op: 'prize'; game: PrizeGame };
+  | { op: 'prize'; game: PrizeGame }
+  /** v2 P7 (docs/58 §6.2): sign a pact card (never dealt at random; Auto never signs). */
+  | { op: 'pact'; id: string };
 export const OP_NAMES = ['heal', 'hurt', 'maxHp', 'cash', 'xp', 'intel', 'pick', 'card', 'copyPassive', 'levelActive', 'tradePassive', 'sellPassive', 'kit', 'redTape', 'reroll', 'shred', 'keycard',
-  'fight', 'reveal', 'next', 'buff', 'later', 'invest', 'noPay', 'noRerolls', 'loseBuffs', 'stapler', 'defector', 'revealCeo', 'race', 'gossip', 'nonCompete', 'line', 'prize'] as const;
+  'fight', 'reveal', 'next', 'buff', 'later', 'invest', 'noPay', 'noRerolls', 'loseBuffs', 'stapler', 'defector', 'revealCeo', 'race', 'gossip', 'nonCompete', 'line', 'prize', 'pact'] as const;
 export type KitSlot = 'weapon' | 'armour' | 'trinket' | 'commute';
 export interface Outcome { p: number; ops: Op[]; line?: string; good?: boolean }
 export interface Choice { label: string; effect: string; outcomes: Outcome[]; cost?: { cash?: number; redTape?: number }; when?: Cond; walk?: boolean; pact?: boolean; odds?: string }
@@ -57,6 +60,8 @@ function checkOps(id: string, ops: Op[]) {
   for (const o of ops) {
     if (!(OP_NAMES as readonly string[]).includes(o.op)) bad(`${id}: unknown op ${o.op}`);
     if (o.op === 'card' && !visitCard(o.id)) bad(`${id}: unknown card ${o.id}`);
+    if (o.op === 'pact' && visitCard(o.id)?.group !== 'pact') bad(`${id}: ${o.id} is not a pact`);
+    if (o.op === 'pick' && o.min && !['rare', 'epic', 'merger'].includes(o.min)) bad(`${id}: pick ${o.min}`);
     if (o.op === 'buff' && !BUFF_KINDS.includes(o.k)) bad(`${id}: unknown buff ${o.k}`);
     if (o.op === 'fight') { if (!FOE_PRESETS.includes(o.foe)) bad(`${id}: unknown foe ${o.foe}`); checkOps(id, o.win); }
   }
@@ -75,6 +80,8 @@ export const EVENTS: readonly VisitEvent[] = raw.events.map(e => {
 const BY_ID = new Map(EVENTS.map(e => [e.id, e]));
 if (BY_ID.size !== EVENTS.length) bad('duplicate ids');
 for (const r of RIVALS) for (const id of r.events) if (BY_ID.get(id)?.rival !== r.id) bad(`${r.id}: signature ${id}`);
+// The save repair checks ids against the light index (siteVisitIndex.json): it must name exactly this library.
+if (EVENT_IDS.length !== EVENTS.length || EVENTS.some((e, i) => EVENT_IDS[i] !== e.id)) bad('siteVisitIndex.json is out of step with the library');
 export const eventById = (id: string): VisitEvent | undefined => BY_ID.get(id);
 export const isEventId = (id: unknown): id is string => typeof id === 'string' && BY_ID.has(id);
 export const POOLS = raw.pools;
@@ -90,9 +97,9 @@ export interface EventView {
   seen?: string[]; rarePity?: number; rareSeen?: boolean;
 }
 const passives = (owned: Record<string, number>) => Object.keys(owned).filter(id => { const c = visitCard(id); return c && !c.active && !c.hidden && !c.cls; });
-const actives = (owned: Record<string, number>) => Object.keys(owned).filter(id => visitCard(id)?.active);
+const actives = (owned: Record<string, number>) => Object.keys(owned).filter(id => isActiveCard(visitCard(id)));
 /** Whether a condition holds (`maxHp` is the visit's max HP now). */
-export function holds(when: Cond | undefined, v: EventView, maxHp: number, activeSlots = 4): boolean {
+export function holds(when: Cond | undefined, v: EventView, maxHp: number, activeSlots = activeSlotsOf(v.owned)): boolean {
   if (!when) return true;
   const pct = maxHp > 0 ? 100 * v.hp / maxHp : 0;
   if (when.cashAtLeast !== undefined && v.cash < when.cashAtLeast) return false;
@@ -103,7 +110,7 @@ export function holds(when: Cond | undefined, v: EventView, maxHp: number, activ
   if (when.hasActive && !actives(v.owned).length) return false;
   if (when.hasPassive && !passives(v.owned).length) return false;
   if (when.freeActive && !(actives(v.owned).length < activeSlots && VISIT_CARDS.some(c => c.active && v.owned[c.id] === undefined))) return false;
-  if (when.levelableActive && !actives(v.owned).some(id => (v.owned[id] ?? 0) < 5)) return false;
+  if (when.levelableActive && !actives(v.owned).some(id => visitCard(id)?.active && (v.owned[id] ?? 0) < 5)) return false;
   return true;
 }
 /** Whether choice `i` can be taken now: its condition and its cost (`discount` is a Procurement price multiplier). */
@@ -197,6 +204,7 @@ export function prizeDraw(rng: SeededRng, table: readonly PrizeTier[], pity: { l
   return table[weighted(rng, weights)]!;
 }
 export const PRIZE_TIERS: readonly PrizeTier[] = PRIZES.tiers;
+if (PRIZE_TIERS.map(t => t.id).join() !== PRIZE_TIER_IDS.join()) bad('prize tiers out of step with siteVisitIndex.ts');
 export const REELS = PRIZES.reels;
 /** How a drawn tier shows (deterministic from the same stream): three reels, or the other two envelopes. */
 export function prizeFaces(game: PrizeGame, tier: PrizeTier, rng: SeededRng): string[] {
