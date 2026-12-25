@@ -109,7 +109,9 @@ function monster(type: MonsterId, id: string, scale: number, hp: number, hit: nu
 }
 
 // ---------------------------------------------------------------- the run
-export interface Policy { pick: 'greedy' | 'random' | 'passives' | 'actives'; seniority: number; chapter: number }
+export interface Policy { pick: 'greedy' | 'random' | 'passives' | 'actives'; seniority: number; chapter: number;
+  /** v2 (docs/58 §14): optional campaign overrides. Absent = the v1 rule (tier + chapter - 1, scale chapterStep^(chapter - 1)). */
+  tierOffset?: number; chapterScale?: number }
 export interface VisitResult {
   cls: ClassId; seed: string; day: number; level: number; fights: number; picks: number; actions: number;
   /** Raid-equivalents paid, bosses beaten and the estimated play time (s) at 1x and 4x. */
@@ -226,8 +228,8 @@ export function playVisit(seed: string, cls: ClassId, pol: Policy): VisitResult 
     if (built.heal) healPct(built.heal);
     return true;
   };
-  const scaleAt = (d: number) => VISIT.dayGrowth ** (d - 1) * VISIT.chapterStep ** (pol.chapter - 1);
-  const tierAt = (d: number) => Math.min(POOLS.length - 1, Math.floor((d - 1) / 12) + (pol.chapter - 1));
+  const scaleAt = (d: number) => VISIT.dayGrowth ** (d - 1) * (pol.chapterScale ?? VISIT.chapterStep ** (pol.chapter - 1));
+  const tierAt = (d: number) => Math.min(POOLS.length - 1, Math.floor((d - 1) / 12) + (pol.tierOffset ?? (pol.chapter - 1)));
   const pickType = (tier: number) => { const pool = POOLS[Math.max(0, Math.min(POOLS.length - 1, tier))]!; return pool[Math.floor(rng.nextFloat() * pool.length)]!; };
 
   pick(); // day 1: onboarding, one free pick (1 of 3)
