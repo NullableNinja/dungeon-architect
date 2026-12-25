@@ -4898,3 +4898,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Evidence:** tsc 0; vitest 2431 passed, 0 failed, 130 skipped; `LONG_GUARDS=1` v10-balance + pkgA-balance 55/55; build OK; 16 validators PASS; phone e2e (port 4853) 107 passed, 1 skipped, 0 flaky.
 - **Entry chunk:** 1,833.58 → 1,615.02 kB raw (554.01 → 525.35 kB gzip). Nothing was pulled back into it. [Work log](worklogs/claude/20261225-claude-v1-backlog-007.md).
 
+
+<!-- change: 20261225-claude-v0250-live-001 -->
+### 20261225-claude-v0250-live-001 — v0.25.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.25.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 6cde1af (bundle index-Bs6U9K0z.js) after 50 s. Live phone smoke: 107 passed .
