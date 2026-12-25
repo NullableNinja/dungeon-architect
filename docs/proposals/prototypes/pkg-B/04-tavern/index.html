@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Package B · 04 The Tavern · Dungeon Architect</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="b-kit.css">
+<link rel="stylesheet" href="tavern.css">
+</head>
+<body class="pf">
+<div class="pf-stage">
+  <div class="pf-phone">
+    <div class="pf-screen ds-root" data-screen>
+      <div class="ds-app" id="app">
+        <div class="ds-body-host" id="host">
+          <section class="ds-room is-paper tv-room" id="room" aria-labelledby="tv-title">
+            <div class="bk-tb"><a class="ds-back ds-press" href="../01-town/index.html" data-hit="44"><span data-icon="back"></span>Town</a><h2 class="ds-h1" id="tv-title">Tavern</h2>
+              <button type="button" class="ds-info ds-press" id="info" aria-label="How hiring works"><span>i</span></button></div>
+            <div class="tv-band" aria-hidden="true"><span class="tv-shelf"></span><span class="tv-keep"></span><span class="tv-counter"><i class="tv-mug"></i></span>
+              <span class="tv-band-txt"><span class="bk-band-lv"><b>Lv 2</b>3 seats · Recruiting Office</span><q>Free coffee, competitive screaming, dental.</q></span></div>
+            <div class="tv-rate" id="rate"></div>
+            <div class="bk-section"><div class="bk-row tv-for"><span class="bk-grow"><span class="ds-cap-label">Tonight's candidates</span><span class="ds-caption" id="refresh" style="display:block;color:var(--text-2);margin-top:2px">New faces in 1 raid</span></span>
+                <button type="button" class="ds-mode ds-press" id="for" aria-haspopup="menu" aria-expanded="false"><span class="ds-mode-val"><small>Hires go to</small><b id="for-v">Any open desk</b></span><span data-icon="down"></span></button></div>
+              <div class="tv-seats" id="seats"></div></div>
+            <div class="bk-section tv-extra">
+              <div class="tv-line"><img class="ds-art" src="../shared/ui/stamp-hired.webp" alt=""><span><b id="v-n">1 free-hire voucher</b><small>Used first, before any gold</small></span></div>
+              <div class="tv-line"><img class="ds-art" src="../shared/ui/stat-gems.webp" alt=""><span><b>Executive Search, upstairs</b><small>Hiring Contract · 22 of 150 gems</small><span class="ds-bar" style="margin-top:4px"><i style="--v:.147;--bar:var(--role-premium)"></i></span></span></div>
+            </div>
+          </section>
+          <div class="bk-dock tv-dock"><div class="bk-dock-inner">
+            <div id="bulk"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="pf-panel">
+    <section class="pf-card"><h1>04 · The Tavern</h1>
+      <p>Today: 0 Hire buttons on the first screen (the first sits 77% down), three 300 px candidate cards, and Hire 10 takes 21 taps, each with a full-screen card.
+        Here: three seats in one row, the shared bulk control (x1, x10, Max) in thumb reach, one reveal for a batch, and a destination chip.</p>
+      <p>The rate card says why hires are cheap once you own more monsters than the frontier has desks: B2's "Lite + R6" back-office price. It is <b>proposed</b> and needs Tommy's yes.</p>
+      <p><a href="../index.html">All Package B prototypes</a> · <a href="../05-bulk-kit/index.html">Bulk kit</a></p></section>
+    <section class="pf-card"><h2>Economy</h2>
+      <div class="pf-ctrls"><div class="pf-ctrl"><span id="l-eco">Hire price</span><div class="pf-opts" role="group" aria-labelledby="l-eco"><button type="button" data-eco="lite" aria-pressed="true">Lite + R6</button><button type="button" data-eco="today" aria-pressed="false">Today</button></div></div></div>
+      <p>8 h save, engine prices: today the next common hire is 315 and climbs x1.07 a head (10 hires 4,362; 60 hires 256,922). Lite + R6: 107 flat, the frontier crew's price at its 17 desks (10 hires 1,070; 60 hires 6,420).</p>
+    </section>
+  </aside>
+</div>
+<script>
+window.PROTO = {
+  period: 14500, viewports: true, wordBudget: 140,
+  steps: [
+    [0, 'The Tavern: rate card, three seats, the bulk control at thumb height', () => V.reset()],
+    [1000, 'x10: the total and the result are on the button before it is pressed', () => V.qty('10')],
+    [2100, 'Hire x10: one reveal for the batch', () => V.tap('.bk-commit')],
+    [5400, 'Post all in staffing order: one toast, the open-desk count drops', () => V.tap('[data-postall]')],
+    [6600, 'Max: fill every empty desk at the back-office rate', () => V.qty('max')],
+    [7700, 'Hires go to: a pop-over with one line each', () => V.tap('#for')],
+    [8800, 'Sewer Services: the next batch fills its 16 desks first', () => V.pick('d4')],
+    [10000, 'Today\'s prices for comparison: x1.07 a head, Max stops short', () => V.eco('today')],
+    [12500, 'Back to Lite + R6', () => V.eco('lite')],
+  ],
+  reset() { V.reset(); },
+};
+</script>
+<script src="crew-data.js"></script>
+<script src="feel.js"></script>
+<script src="shell.js"></script>
+<script src="b-kit.js"></script>
+<script src="frame.js"></script>
+<script src="tavern.js"></script>
+</body>
+</html>

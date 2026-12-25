@@ -114,9 +114,9 @@
       "title": "Director of Parking Enforcement",
       "bio": "Clampjaw has clamped every vehicle in Hell, including two hearses and a chariot. The Board seat came with a reserved space.",
       "auraName": "Zero Tolerance",
-      "auraFlavor": "Heroes who stop on your traps take extra trap damage. The warning signs are posted.",
+      "auraFlavor": "Heroes who stop on a trap bring the ticket in with them: its status hits them harder.",
       "abilityName": "Clamped",
-      "abilityFlavor": "Clampjaw clamps the hardest-hitting hero, briefly stopping them from acting.",
+      "abilityFlavor": "Clampjaw hits the hardest-hitting hero and clamps them in place for a turn.",
       "lines": {
         "join": ["You cleared B13. I'll take a board seat, and a reserved space beside it. Mine.", "I'll join the Board. If my space is taken, I'll need the registration."],
         "tenure": ["Another shift on B13. The trolley is still parked across two spaces.", "The Board has renewed my permit. See that it stays in the windscreen."],
@@ -132,9 +132,9 @@
       "title": "Director of Customer Experience",
       "bio": "Queuella invented the hold queue, the hold music, and the survey asking how customers felt about the hold music.",
       "auraName": "Please Hold",
-      "auraFlavor": "Heroes start each fight slowed while Queuella finds the right department.",
+      "auraFlavor": "Every hero starts each fight on hold while Queuella finds the right department.",
       "abilityName": "Transferring You Now",
-      "abilityFlavor": "Queuella sends one hero to the back of the line and resets their action timer.",
+      "abilityFlavor": "Queuella sends the next hero in line to the back of the queue. Their wait starts again.",
       "lines": {
         "join": ["Thank you for clearing the Hold Line. Your Board seat is at the end of the queue. Just kidding. Sit.", "Thank you for waiting. I can help from the Board, provided someone moves this chair."],
         "tenure": ["Another round of calls complete. This queue is now old enough to train the new hires.", "The Board renewed my tenure. The caller who asked for a supervisor is still on hold."],
@@ -150,9 +150,9 @@
       "title": "Chief Technology Officer",
       "bio": "Rootkit has not been seen in daylight since the last outage. If you stop by, he asks you to open a ticket.",
       "auraName": "Firewall",
-      "auraFlavor": "The crew’s IT gremlins and kobolds hit harder with Rootkit on the Board.",
+      "auraFlavor": "The crew’s IT gremlins and kobolds hit harder with Rootkit in the chair.",
       "abilityName": "Turned Off and On Again",
-      "abilityFlavor": "Rootkit shuts the party down and clears every buff from every hero.",
+      "abilityFlavor": "Rootkit switches every hero off and on again: shields gone, turn progress lost.",
       "lines": {
         "join": ["Ticket closed: Server Pits cleared. New ticket opened: board seat. Priority: mine.", "I can take the Board seat remotely. Leave the lights off in the server room."],
         "tenure": ["The Board renewed my tenure. The replacement fans have been on order for longer.", "I have been here long enough to remember when the spare rack still had room."],
@@ -170,7 +170,7 @@
       "auraName": "Mandatory Training",
       "auraFlavor": "The company’s spiders and cultists defend better after Thornquill’s training.",
       "abilityName": "Disciplinary Hearing",
-      "abilityFlavor": "Thornquill suspends the hardest-hitting hero, briefly stopping them from acting.",
+      "abilityFlavor": "Once per fight, Thornquill suspends the hardest-hitting hero for three turns.",
       "lines": {
         "join": ["Cleared, and properly documented. I accept the Board seat pending a reference check on you.", "I’ll join the Board. Put my file where everyone can see that it’s closed."],
         "tenure": ["My tenure is renewed. Personnel has already filed the certificate under Complaints.", "Another shift done. Please initial the corner so I can file the fact that you saw it."],
@@ -188,7 +188,7 @@
       "auraName": "Brand Awareness",
       "auraFlavor": "The crew’s marketing imps and sales succubi hit harder when Spinwell takes her seat.",
       "abilityName": "Rebrand",
-      "abilityFlavor": "Spinwell turns one buff on each hero into its matching debuff.",
+      "abilityFlavor": "Spinwell rebrands every hero: a shield becomes a shock, and confidence becomes doubt.",
       "lines": {
         "join": ["Brand Pit cleared? Let's call it a strategic pivot. I'll take the seat and the corner of the logo.", "Leave the cape. We can make the board appointment look intentional."],
         "tenure": ["The Board renewed my tenure. Please return the banner from my first appointment.", "We kept the seat. I would like to keep the rug this time, too."],

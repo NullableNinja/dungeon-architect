@@ -3,7 +3,10 @@
 // line it would replace is kept (the runtime's numbers are the rules), and so is every line in HOLD (a mechanic the copy
 // states differently from the runtime, found by review). Prints the mapping counts and every entry with no target and
 // every target with no entry. `--check` reports without writing (exit 1 if applying would change a file).
-//   node tools/copy/apply-competitor-copy.mjs [--check]
+// Copy-only fields (lines the runtime had none of: the dossiers, the CEOs' phase and victory lines, the elites' intros,
+// the Field Report's headlines and stop lines, the secret rooms' Walk past) carry no rules, so they skip the numbers
+// check; review holds still apply (queue item 22's follow-up, 20261225-claude-ca-copy2-001).
+//   node tools/copy/apply-competitor-copy.mjs [--check] [--verbose] [--changes]
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('../../', import.meta.url);
@@ -59,12 +62,42 @@ function put(obj, key, value, at) {
   put1(obj, key, value, at);
   tally(at, stats.applied > was.applied ? 'applied' : stats.same > was.same ? 'matched' : stats.numbers.length > was.numbers ? 'numbers' : 'held');
 }
-function put1(obj, key, value, at) {
+function put1(obj, key, value, at, copyOnly = false) {
   if (HOLD[at]) { stats.held.push(`${at}: ${HOLD[at]}`); return; }
   if (obj[key] === value) { stats.same++; return; }
-  if (nums(obj[key]) !== nums(value) && !APPROVED[at]) { stats.numbers.push(`${at}: runtime "${obj[key]}" / copy "${value}"`); return; }
-  stats.changes.push(`${at}\n    - ${obj[key]}\n    + ${value}`);
+  if (!copyOnly && nums(obj[key]) !== nums(value) && !APPROVED[at]) { stats.numbers.push(`${at}: runtime "${obj[key]}" / copy "${value}"`); return; }
+  stats.changes.push(`${at}\n    - ${obj[key] ?? '(none)'}\n    + ${value}`);
   obj[key] = value; stats.applied++;
+}
+/** A copy-only line (no runtime rule reads it): applied whatever its numbers, unless held. */
+function putCopy(obj, key, value, at) {
+  if (value === undefined) return;
+  const was = { applied: stats.applied, same: stats.same };
+  put1(obj, key, value, at, true);
+  tally(at, stats.applied > was.applied ? 'applied' : stats.same > was.same ? 'matched' : 'held');
+}
+/** Adds `key` to `obj` right after `after` (so a new field sits beside its kin in the JSON); a no-op once present. */
+function place(obj, key, value, after) {
+  if (key in obj) return obj[key];
+  if (!(after in obj)) { obj[key] = value; return value; }
+  const entries = Object.entries(obj);
+  for (const k of Object.keys(obj)) delete obj[k];
+  for (const [k, v] of entries) { obj[k] = v; if (k === after) obj[key] = value; }
+  return value;
+}
+/** A copy-only list: the copy's lines that are not held, in order; each counts as applied or already matched. */
+function putList(obj, key, list, at, after) {
+  if (!Array.isArray(list)) return;
+  const was = place(obj, key, [], after);
+  const next = [];
+  list.forEach((line, i) => {
+    const k = `${at}[${i}]`;
+    if (HOLD[k]) { stats.held.push(`${k}: ${HOLD[k]}`); tally(k, 'held'); return; }
+    if (was[next.length] === line) { stats.same++; tally(k, 'matched'); }
+    else { stats.changes.push(`${k}\n    - ${was[next.length] ?? '(none)'}\n    + ${line}`); stats.applied++; tally(k, 'applied'); }
+    next.push(line);
+  });
+  if (JSON.stringify(was) !== JSON.stringify(next)) obj[key] = next;
 }
 
 // Rivals: name, tagline → line, CEO name and title, beats → the briefing, the leaked memo and the Field Report finding.
@@ -77,15 +110,21 @@ for (const [id, c] of Object.entries(copy.rivals)) {
   put(r.ceo, 'name', c.ceo, `rivals:${id}.ceo`);
   put(r.ceo, 'title', c.ceoTitle, `rivals:${id}.ceoTitle`);
   ['briefing', 'memo', 'finding'].forEach((k, i) => put(r.story, k, c.beats[i], `rivals:${id}.beats[${i}]`));
-  stats.noTarget.push(`rivals.${id}.dossier: the dossier sheet has no paragraph for it`);
+  // The dossier paragraph: the rival's dossier sheet (the map pin), under the tagline.
+  if (c.dossier !== undefined) { place(r, 'dossier', undefined, 'line'); putCopy(r, 'dossier', c.dossier, `rivals:${id}.dossier`); }
 }
 // CEOs: the intro is the CEO's quote (the intro card and the log); the defeat line is the exit line after the fight.
+// phase2 is the day-30 CEO's phase card, phase3 the Overtime Acting CEO's (the runtime CEO fights in two phases, so the
+// copy's third line goes to its second CEO fight); victory is the CEO's line when the agent is sent home.
 for (const [id, c] of Object.entries(copy.ceos)) {
   const r = rivalById.get(id);
   if (!r) { stats.noTarget.push(`ceos.${id}: no runtime rival`); continue; }
   put(r.ceo, 'quote', c.intro, `ceos:${id}.intro`);
   put(r.ceo, 'exit', c.defeat, `ceos:${id}.defeat`);
-  for (const k of ['phase2', 'phase3', 'victory']) stats.noTarget.push(`ceos.${id}.${k}: no runtime line (the phase card and a lost fight use the mode's own words)`);
+  if (['phase2', 'phase3', 'victory'].some(k => c[k] !== undefined)) {
+    const lines = place(r.ceo, 'lines', {}, 'exit');
+    for (const k of ['phase2', 'phase3', 'victory']) putCopy(lines, k, c[k], `ceos:${id}.${k}`);
+  }
 }
 // Elites: name and trait (the trait is matched by name between the foe and its spec, so both change together).
 for (const [key, c] of Object.entries(copy.elites)) {
@@ -96,7 +135,8 @@ for (const [key, c] of Object.entries(copy.elites)) {
   if (!e) { stats.noTarget.push(`elites.${key}: no runtime elite`); continue; }
   put(e, 'name', c.name, `elites:${key}.name`);
   put(e, 'trait', c.trait, `elites:${key}.trait`);
-  stats.noTarget.push(`elites.${key}.intro: no runtime line (an elite's card quotes the mode's shared elite lines)`);
+  // The elite's own line on its intro card (and in the field notes), in place of the mode's shared elite lines.
+  if (c.intro !== undefined) { place(e, 'intro', undefined, 'traitText'); putCopy(e, 'intro', c.intro, `elites:${key}.intro`); }
 }
 // Cards: name, evolved name and flavour, by doc 58 number → runtime id.
 const byName = new Map(cardData.cards.map(c => [cardText.cards[c.id].name.toLowerCase(), c.id]));
@@ -126,14 +166,26 @@ for (const [id, c] of Object.entries(copy.events)) {
   }
   const n = Math.min(c.choices.length, e.choices.length);
   e.choices.slice(0, n).forEach((ch, i) => { put(ch, 'label', c.choices[i], `events:${id}.choices[${i}]`); put(ch, 'effect', c.results[i], `events:${id}.results[${i}]`); });
-  for (let i = n; i < c.choices.length; i++) stats.noTarget.push(`events.${id}.choices[${i}] "${c.choices[i]}": no runtime choice (${PREFIX[id]})`);
+  // A secret room's extra copy choice is its Walk past: the event's `pass`, which the Bullseye door's Walk past shows.
+  let from = n;
+  if (e.kind === 'secret' && c.choices.length === n + 1) {
+    const pass = place(e, 'pass', {}, 'choices');
+    putCopy(pass, 'label', c.choices[n], `events:${id}.choices[${n}]`);
+    putCopy(pass, 'effect', c.results[n], `events:${id}.results[${n}]`);
+    from = n + 1;
+  }
+  for (let i = from; i < c.choices.length; i++) stats.noTarget.push(`events.${id}.choices[${i}] "${c.choices[i]}": no runtime choice (${PREFIX[id]})`);
   for (let i = n; i < e.choices.length; i++) stats.noEntry.push(`events.${id}.choices[${i}] "${e.choices[i].label}": no copy entry (${PREFIX[id]})`);
 }
 for (const e of events.events) if (!copy.events[e.id]) stats.noEntry.push(`events.${e.id} (${e.title}): no copy entry`);
-// The Field Report's headlines and stop lines: the report's title is fixed ("Field Report") and its stop cue keeps doc
-// 58 §13.5's wording, shared with the game's "a good place to stop" rule (readiness #15), so both are listed, not applied.
-copy.report.headlines.forEach((h, i) => stats.noTarget.push(`report.headlines[${i}] "${h}": the Field Report's title is fixed`));
-copy.report.stopLines.forEach((h, i) => stats.noTarget.push(`report.stopLines[${i}] "${h}": the stop cue keeps "A good place to stop" (doc 58 §13.5, readiness #15)`));
+// The Field Report's headlines and stop lines (rivals JSON `report`). The report's title stays "Field Report" and its stop
+// cue keeps doc 58 §13.5's "Good place to stop" (readiness #15); a headline shows under the title and a stop line under
+// the cue, each picked by a hash of the visit's seed (never the game's rng).
+if (copy.report) {
+  const report = place(rivals, 'report', {}, 'acting');
+  putList(report, 'headlines', copy.report.headlines, 'report:headlines');
+  putList(report, 'stopLines', copy.report.stopLines, 'report:stopLines');
+}
 
 // Runtime words the copy file has no field for (counted, so the report says what the copy pass did not cover).
 const count = (xs, f) => xs.reduce((t, x) => t + f(x), 0);

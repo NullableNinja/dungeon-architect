@@ -11,16 +11,22 @@ import { RULE_IDS, type RuleId } from './siteVisitIndex';
 export { RULE_IDS, type RuleId };
 export type StarRule = 'no_red_tape' | 'evolved' | 'paperwork_pair' | 'rich' | 'four_actives' | 'bard' | 'healthy' | 'lean';
 export interface PhaseSpec { name: string; special: string; hint: string }
-export interface EliteSpec { day?: number; name: string; type: MonsterId; trait: string; special: string; traitText: string }
+export interface EliteSpec { day?: number; name: string; type: MonsterId; trait: string; special: string; traitText: string;
+  /** The elite's own line on its intro card and in the notes (copy; the mode's shared elite lines when absent). */
+  intro?: string }
+/** A CEO's extra lines (copy): the day-30 phase card, the Overtime Acting CEO's phase card, and the CEO's word when the agent is sent home. */
+export interface CeoLines { phase2?: string; phase3?: string; victory?: string }
 export interface CeoSpec {
   /** `art` is the roster stand-in drawn until the CEO art lands (docs/58 §15 AV-6); `stats` the stat block it fights on. */
-  name: string; title: string; art: MonsterId; stats: MonsterId; quote: string; exit: string;
+  name: string; title: string; art: MonsterId; stats: MonsterId; quote: string; exit: string; lines?: CeoLines;
   phases: readonly [PhaseSpec, PhaseSpec]; rule: { id: RuleId; name: string; text: string }; aide: MonsterId; aides?: readonly MonsterId[];
 }
 /** The leaning: replaces the matching VISIT numbers for this rival's visit (docs/58 §3.1 "the sim's lean"). */
 export interface RivalTune { enemyHp?: number; enemyHit?: number; dayGrowth?: number; elite?: { hp: number; hit: number }; boss?: { hp: number; hit: number }; ambush?: { hp: number; hit: number } }
 export interface Rival {
   id: string; chapter: number; name: string; short: string; trade: string; line: string; personality: string; accent: string;
+  /** The dossier sheet's paragraph about the firm (copy). */
+  dossier?: string;
   /** Biome ids for days 1–15 and 16–30 (Overtime stays in the second). The screen falls back while a biome has no art. */
   premises: readonly [string, string]; signs: readonly string[]; tune: RivalTune;
   ceo: CeoSpec; elites: readonly [EliteSpec, EliteSpec]; events: readonly string[];
@@ -43,6 +49,8 @@ export const AMBUSH_ELITES: readonly EliteSpec[] = (data.ambush as unknown as El
 export const NEMESIS_TEXT = data.nemesis as { kicker: string; quote: string; traitText: string };
 export const ACTING = data.acting as { title: string; quote: string; statPct: number };
 export const BIOME_NAME = data.biomes as Record<string, string>;
+/** The Field Report's rotating copy: a headline under the fixed title, a line under the fixed stop cue. */
+export const REPORT_COPY = ((data as { report?: { headlines?: string[]; stopLines?: string[] } }).report ?? {}) as { headlines?: readonly string[]; stopLines?: readonly string[] };
 export const CHAPTERS = RIVALS.length;
 
 /** The rival of a chapter (chapters past the campaign read as the last). */
@@ -98,3 +106,31 @@ export function starsEarned(chapter: number, f: StarFacts): [boolean, boolean, b
 /** Stars as a 3-bit mask (bit 0 the CEO, bit 1 day 45, bit 2 the brief). */
 export const starMask = (s: readonly boolean[]) => s.reduce((m, on, i) => m | (on ? 1 << i : 0), 0);
 export const starCount = (mask: number) => (mask & 1) + ((mask >> 1) & 1) + ((mask >> 2) & 1);
+
+// ---------------------------------------------------------------- copy picks (never the game's rng)
+/**
+ * A copy line picked by a hash of `key` (32-bit FNV-1a), so the same visit always shows the same line and no rng
+ * stream is drawn: replays and saves are unchanged. Undefined for an empty list.
+ */
+export function copyHash(key: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h >>> 0;
+}
+export const copyPick = <T>(list: readonly T[] | undefined, key: string): T | undefined => (list?.length ? list[copyHash(key) % list.length] : undefined);
+/** The Field Report's headline and stop line for a visit (by its seed). */
+export const reportHeadline = (seed: string) => copyPick(REPORT_COPY.headlines, `${seed}:report-headline`);
+export const reportStopLine = (seed: string) => copyPick(REPORT_COPY.stopLines, `${seed}:report-stop`);
+
+/**
+ * The spec behind a named elite foe: by its trait, then its name (either compared without case, so a save from before
+ * the copy pass, "Double delivery", still finds "Double Delivery"), then by its monster and special. The rival's own
+ * elites first, then the roaming ambushes. Undefined for a foe no spec matches (the screen falls back to shared lines).
+ */
+export function eliteSpecOf(chapter: number, foe: { name?: string; trait?: string; type?: string; special?: string }): EliteSpec | undefined {
+  const all = [...rivalOf(chapter).elites, ...AMBUSH_ELITES];
+  const lc = (s?: string) => s?.trim().toLowerCase();
+  return (foe.trait ? all.find(e => lc(e.trait) === lc(foe.trait)) : undefined)
+    ?? (foe.name ? all.find(e => lc(e.name) === lc(foe.name)) : undefined)
+    ?? all.find(e => e.type === foe.type && e.special === foe.special);
+}

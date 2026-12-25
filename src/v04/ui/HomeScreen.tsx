@@ -42,6 +42,7 @@ import { FranchiseEditor } from './lazyScreens'; // v0.9 WP-12 Remodel (v1.0 W8:
 import { permitsLeft, synergiesOf } from '../engine/franchise'; // v0.9 WP-12
 import { needMore, nextDungeonReason } from '../engine/whyNot'; // v1.0 W4 R-018
 import { WhyNot } from './guide/Cues';
+import { DungeonsStrip } from './results/DungeonsStrip'; // Package A
 
 /** Every department the rollout opens over time, for Home's one "coming up" chip. */
 const TIERED = FEATURE_UNLOCKS.filter(f => f.rule.kind !== 'always').map(f => f.id);
@@ -232,6 +233,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
         <button type="button" className="v4-secondary" onClick={() => setPortfolio(true)}>All</button>
       </div>
     </header>
+    <DungeonsStrip company={company} act={act} n={d.n} />{/* Package A 05/07: the rank track and the Projects chip */}
     {chips}<GoalsStrip company={company} act={act} onHome={onHome} />{departments}{comingUp}
     {company.boardNote && <section className="v12-board-note" role="status" aria-label="Floor plans renovated" data-board-note>{/* v0.12 (docs/53 §7.1 decision 3) */}
       <b>Floor plans renovated</b>

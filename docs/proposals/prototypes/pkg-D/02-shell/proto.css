@@ -1,0 +1,27 @@
+.sh-town { background: var(--frame-dk); }
+.sh-town-map { position: absolute; inset: 0; background: url(../shared/backgrounds/company_map.webp) center 40% / cover; }
+.sh-note { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 6px 10px; border-radius: var(--r-pill); background: rgb(36 28 26 / .82);
+  color: var(--text-on-dark); font: 800 var(--t-caption)/1.2 var(--f-body); white-space: nowrap; }
+.sh-dungeons { background: var(--frame-dk); overflow: hidden; }
+.sh-world { position: absolute; inset: 0; background: url(../shared/boards/basement.webp) center / cover; }
+.sh-world::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(36 28 26 / .35), transparent 22%, transparent 80%, rgb(36 28 26 / .5)); }
+.sh-pill { position: absolute; z-index: 6; top: 8px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 0 2px; height: 48px; border-radius: var(--r-pill);
+  background: rgb(255 250 240 / .94); box-shadow: var(--lift-2); }
+.sh-pill .sh-pager { box-shadow: none; background: transparent; }
+.sh-pill-mid { display: grid; justify-items: center; gap: 1px; padding: 0 4px; }
+.sh-pill-t { margin: 0; font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.sh-room-pad { padding: 12px 12px 20px 16px; }
+.sh-row1 { display: flex; gap: 6px; align-items: center; margin-bottom: 12px; }
+.sh-row1 .ds-mode { padding: 0 6px 0 10px; }
+.sh-crew { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sh-mon { position: relative; display: grid; gap: 2px; justify-items: center; padding: 6px 4px 6px; min-height: 104px; border-radius: var(--r-card); border: 0; background: var(--surface-card);
+  box-shadow: inset 0 0 0 2px var(--rc, var(--edge)), var(--lift-1); }
+.sh-mon .sh-face { width: 62px; height: 62px; background-size: 200% 100%; background-position: 0 0; filter: var(--sticker); }
+.sh-mon b { font: 900 var(--t-caption)/1 var(--f-body); }
+.sh-mon small { font: 700 var(--t-caption)/1 var(--f-body); color: var(--text-2); }
+.sh-mon .ds-badge--rarity { position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; }
+.sh-mon .ds-badge--dot { position: absolute; top: -4px; right: -4px; }
+.sh-mon.ds-press.is-pressed { transform: scale(var(--press-tile)); }
+.sh-hq { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.sh-tb { position: sticky; top: 0; }
+:root[data-big='on'] { font-size: 125%; }

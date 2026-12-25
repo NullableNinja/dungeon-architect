@@ -96,7 +96,7 @@ describe('R-005: Gear and Crew render the first 60 and page the rest', () => {
     const c = base('r005-crew');
     const monsters: MonsterInstance[] = Array.from({ length: 499 }, (_, i) => ({ uid: `m:${500 + i}`, type: 'goblin_grunt', level: 1 + (i % 40), xp: 0, gear: {}, name: `Grunt ${i}` }));
     mount(<CrewScreen company={{ ...c, monsters: [...c.monsters, ...monsters] }} act={noop} />);
-    const rows = () => document.querySelectorAll('.v4-monster-list .v4-monster-card');
+    const rows = () => document.querySelectorAll('.v4-monster-list [data-monster-tile]'); // Package B prototype 02: tiles
     expect(rows()).toHaveLength(60);
     expect(document.body.textContent).toContain(`All ${499 + c.monsters.length}`);
     click(document.querySelector('[data-show-more]'));

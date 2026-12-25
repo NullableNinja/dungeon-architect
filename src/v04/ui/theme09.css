@@ -125,7 +125,7 @@ small { font-size: max(.75rem, .83em); }
 /* type: hand lettering only for titles and big numbers; labels are small Nunito capitals */
 h1, h2, h3, .v6-title { font-family: var(--v9-brush); font-weight: 400; text-transform: none; letter-spacing: .3px; line-height: 1; color: var(--v9-ink); text-shadow: none; }
 h4 { text-shadow: none; }
-.v5-sheet h3, .v5-sheet > h2, .v5-dungeon-card h3, .g6-chest-copy h4, .v7-floor, .g6-item-name, .v61-name, .v4-tavern-board h2 { text-shadow: none; }
+.v5-sheet h3, .v5-sheet > h2, .v5-dungeon-card h3, .g6-chest-copy h4, .v7-floor, .g6-item-name, .v4-tavern-board h2 { text-shadow: none; }
 .v6-label { color: var(--v9-ink-2); text-shadow: none; font-family: var(--v9-body); font-weight: 900; letter-spacing: .14em; }
 .v4-section-title { font-family: var(--v9-brush); text-transform: none; letter-spacing: .3px; font-size: 1.45rem; color: var(--v9-ink);
   background: linear-gradient(var(--v9-tomato), var(--v9-tomato)) 2px 100% / 34px 2px no-repeat; }
@@ -160,9 +160,9 @@ h4 { text-shadow: none; }
 /* =====================================================================================================================
    4. Surfaces: every Paper Material card becomes a cream index card on the page; manila for folders
    ================================================================================================================== */
-.v4-floor-card, .v4-rank-card, .v4-attr, .v4-soul-list li, .v4-candidate, .v4-monster-card, .v4-monster-detail, .v4-item-detail, .v4-tavern-board,
-.v4-locked-card, .v4-card-pick, .v4-shift-result, .v4-sheet, .v5-sheet, .v5-party, .v5-dungeon-card, .v5-post, .v5-build-row,
-.v5-option, .v5-welcome, .v5-outcome-card, .v5-fork-bar, .v4-locked, .v4-gear-slot, .v4-pick-item, .v4-inv-cell, .v5-manager,
+.v4-floor-card, .v4-rank-card, .v4-attr, .v4-soul-list li, .v4-candidate, .v4-monster-detail, .v4-item-detail, .v4-tavern-board,
+.v4-locked-card, .v4-card-pick, .v4-shift-result, .v4-sheet, .v5-sheet, .v5-dungeon-card, .v5-post, .v5-build-row,
+.v5-option, .v5-welcome, .v5-outcome-card, .v5-fork-bar, .v4-locked, .v4-inv-cell, .v5-manager,
 .v4-card, .v5-roster-row, .v6-portfolio-row, .v6-handbook-row, .v6-chip, .v61-build-option, .v61-note,
 .v7-dir-card, .v7-entry, .v7-objective, .v7-briefing-foot, .v7-page-head, .v7-lane, .v7-career, .v7-promote, .v7-contracts, .v7-path, .v7-donor,
 .v7-contract, .v7-pick, .v7-chair, .v7-shred, .v7-renewal-confirm, .v7-card,
@@ -174,24 +174,21 @@ h4 { text-shadow: none; }
 }
 .v5-dungeon-card.frontier, .v5-welcome, .v5-fork-bar, .v7-dir-card:not([data-locked='true']), .g6-head, .g6-locked, .v7-page-head, .v6h-offer, .v4-rank-card {
   --pm-lip: inset 0 4px 0 var(--v9-tomato); --pm-line: rgb(35 48 75 / .08); }
-.v4-monster-card.selected, .v5-roster-row.on, .v6-portfolio-row.on, .v7-pick[aria-pressed='true'], .v7-donor.on, .v61-build-option.on, .v7-objective[data-state='ready'] {
+.v5-roster-row.on, .v6-portfolio-row.on, .v7-pick[aria-pressed='true'], .v7-donor.on, .v61-build-option.on, .v7-objective[data-state='ready'] {
   --pm-ring: var(--v9-teal); --pm-ring-w: 3px; --pm-e: var(--v9-teal-dk); }
-.v4-gear-slot.selected, .v4-inv-cell.selected { --pm-ring: var(--v9-mustard); --pm-ring-w: 3px; --pm-e: var(--v9-mustard-dk); }
+.v4-inv-cell.selected { --pm-ring: var(--v9-mustard); --pm-ring-w: 3px; --pm-e: var(--v9-mustard-dk); }
 .v6-handbook-row { --pm-face: var(--v9-card); --pm-e: var(--v9-card-edge); --pm-lip: inset 4px 0 0 var(--v9-teal); }
 .v61-note, .v7-renewal-confirm { --pm-face: var(--v9-note); --pm-e: var(--v9-note-edge); --pm-line: transparent; color: var(--v9-ink); }
 .v4-rank-card { --pm-face: var(--v9-card); }
 .v7-rarity-frame:not(.rarity-common) { --pm-e: color-mix(in srgb, var(--pm-rr) 55%, #5a4630); }
 .v7-rarity-frame.rarity-legendary, .v7-rarity-frame.rarity-mythic { --pm-lip: inset 0 0 0 0 transparent; }
-.v4-monster-card.selected.v7-rarity-frame, .v7-donor.on.v7-rarity-frame { --pm-ring: var(--v9-teal); }
+.v7-donor.on.v7-rarity-frame { --pm-ring: var(--v9-teal); }
 /* manila folders (party file, chips, tavern board) and cream CVs */
-.v6-chip, .v5-party, .v4-candidate, .v4-item-detail, .v7-objective, .v4-tavern-board { --hot: var(--v9-tomato-ink); }
-.v6-chip, .v5-party, .v4-tavern-board { --pm-face: var(--v9-manila); --pm-e: var(--v9-manila-edge); --pm-line: rgb(255 255 255 / .2); }
+.v6-chip, .v4-candidate, .v4-item-detail, .v7-objective, .v4-tavern-board { --hot: var(--v9-tomato-ink); }
+.v6-chip, .v4-tavern-board { --pm-face: var(--v9-manila); --pm-e: var(--v9-manila-edge); --pm-line: rgb(255 255 255 / .2); }
 .v4-candidate, .v4-item-detail, .v7-objective { --pm-face: var(--v9-card); --pm-e: var(--v9-card-edge); }
-.v6-chip .v6-label, .v5-party .v6-label { color: var(--v9-tomato-ink); }
+.v6-chip .v6-label { color: var(--v9-tomato-ink); }
 .v6-chip .v4-ui-icon { filter: none; }
-.v5-party .v5-party-name small, .v6-party-open small { color: var(--v9-tomato-ink) !important; }
-.v5-party .v5-skill-chip { background: var(--v9-ink); color: #fff; box-shadow: none; }
-.v5-party .v5-party-meta { color: var(--v9-ink); }
 .v4-candidate .v5-portrait { background: radial-gradient(circle at 50% 85%, #ffcf8a, #f29a52 45%, #b4532a); box-shadow: 0 0 0 4px #fff, var(--v9-lift-1); }
 .v4-candidate-copy strong { font-family: var(--v9-hand); font-weight: 400; font-size: 1.35rem; color: var(--v9-ink); }
 .v4-candidate-copy p, .v4-tavern-board p, .v4-tavern-board small { color: var(--v9-ink); }
@@ -200,20 +197,20 @@ h4 { text-shadow: none; }
 .v4-tavern-board h2 { color: var(--v9-ink); text-shadow: none; }
 .v7-objective[data-state='claimed'] { --pm-face: #efe7d6; }
 .v7-objective[data-state='claimed'] b { text-decoration-color: rgb(22 105 95 / .7); }
-.v7-objective .v7-bar, .v5-party .v4-hpbar { background: #e6dcc6; box-shadow: inset 0 0 0 1px rgb(35 48 75 / .15); }
+.v7-objective .v7-bar { background: #e6dcc6; box-shadow: inset 0 0 0 1px rgb(35 48 75 / .15); }
 .v7-objective .v7-badge.quiet { color: var(--v9-teal-dk); font-family: var(--v9-brush); }
 
 /* =====================================================================================================================
    5. Buttons: stitched cardstock with a pressed lip (primary tomato, teal for crew, mustard for buying, cream ghost)
    ================================================================================================================== */
 .v4-primary, .v4-secondary, .v4-buy, .v4-buy-max, .g6-btn, .v6h-btn, .v7-btn, .v5-roll, .v6-play, .v6-raid-pill, .v4-icon-button, .v6h-help,
-.v4-speed button, .v5-autopilot button, .g6-chip:not(.sort), .g6-tab, .v7-tabs button, .v7b-tab, .v4-floor-picker button {
+.v4-speed button, .g6-chip:not(.sort), .g6-tab, .v7-tabs button, .v7b-tab, .v4-floor-picker button {
   --pm-clip: inset(0 round var(--v9-r)); --pm-ex: 0px; --pm-ey: 4px; --pm-e: var(--v9-card-edge-dk);
   --pm-btn: var(--v9-page-hi); --pm-btn-line: inset 0 0 0 0 transparent;
   font-family: var(--v9-body); text-transform: none; letter-spacing: .02em; text-shadow: none; color: var(--v9-ink);
 }
 /* pressed segments: no older crimson fill or print shadow behind the rounded face */
-.v4-speed button[aria-pressed='true'], .v5-autopilot button[aria-pressed='true'], .g6-chip[aria-pressed='true'], .g6-chip.on, .v7-tabs button[aria-selected='true'], .v7b-tab[aria-selected='true'] {
+.v4-speed button[aria-pressed='true'], .g6-chip[aria-pressed='true'], .g6-chip.on, .v7-tabs button[aria-selected='true'], .v7b-tab[aria-selected='true'] {
   background: transparent; text-shadow: none; }
 /* the stitch: a dashed line inset 4px, printed on the face */
 .v4-primary, .g6-btn.primary, .v6h-btn.primary, .v7-btn:not(.ghost), .v5-roll, .v6-play, .v6-raid-pill, .v4-buy, .v4-buy-max {
@@ -229,11 +226,11 @@ h4 { text-shadow: none; }
 .v4-secondary.danger, .g6-btn.danger { color: var(--v9-tomato-ink); --pm-btn-line: inset 0 0 0 2px rgb(216 64 28 / .45); }
 .v6h-btn.ghost { color: var(--v9-ink-2); --pm-btn-line: inset 0 0 0 0 transparent; }
 /* segmented controls: a recessed tray with the active option raised out of it */
-.v4-speed button, .v5-autopilot button, .g6-chip:not(.sort), .v7-tabs button, .v7b-tab {
+.v4-speed button, .g6-chip:not(.sort), .v7-tabs button, .v7b-tab {
   --pm-btn: var(--v9-tab); --pm-e: var(--v9-tab-dk); --pm-ey: 0px; --pm-clip: inset(0 round 8px); color: var(--v9-ink-2); font-weight: 800; }
-.v4-speed button[aria-pressed='true'], .v5-autopilot button[aria-pressed='true'], .g6-chip:not(.sort)[aria-pressed='true'], .g6-chip.on {
+.v4-speed button[aria-pressed='true'], .g6-chip:not(.sort)[aria-pressed='true'], .g6-chip.on {
   translate: 0 -1px; --pm-btn: var(--v9-page-hi); --pm-e: var(--v9-card-edge-dk); --pm-ey: 2px; color: var(--v9-ink); --pm-btn-line: inset 0 -3px 0 var(--v9-tomato); }
-.v4-speed button[aria-pressed='true']::before, .v5-autopilot button[aria-pressed='true']::before { outline: 0; }
+.v4-speed button[aria-pressed='true']::before { outline: 0; }
 .g6-chip:not(.sort) { --pm-clip: inset(0 round 8px); }
 .g6-chip.sort { background: var(--v9-tab); color: var(--v9-ink-2); box-shadow: none; border-radius: 8px; }
 .v7-tabs button { --pm-clip: inset(0 round 8px); }
@@ -310,11 +307,11 @@ h4 { text-shadow: none; }
 /* =====================================================================================================================
    7. Meters: pencil-shaded bars in a cream groove
    ================================================================================================================== */
-.v4-hpbar, .v4-meter, .v7-bar, .v7-hp i, .v7b-heat-bar, .v4-battle-progress { border-radius: 5px; overflow: hidden; background: #eee5d3; box-shadow: inset 0 0 0 1px rgb(35 48 75 / .15); }
+.v4-hpbar, .v7-bar, .v7-hp i, .v7b-heat-bar, .v4-battle-progress { border-radius: 5px; overflow: hidden; background: #eee5d3; box-shadow: inset 0 0 0 1px rgb(35 48 75 / .15); }
 .v4-hpbar i, .v7-hp i b, .v7-bar > i { border-radius: 5px; background: repeating-linear-gradient(-55deg, var(--v9-tomato) 0 3px, #ec7b63 3px 6px); box-shadow: none; }
 .v4-enemy .v4-hpbar i, .v4-fighter.v4-enemy .v4-hpbar i { background: repeating-linear-gradient(-55deg, var(--v9-tomato) 0 3px, #ec7b63 3px 6px); box-shadow: none; }
 .v4-crew .v4-hpbar i, .v4-fighter.v4-crew .v4-hpbar i { background: repeating-linear-gradient(-55deg, var(--v9-teal) 0 3px, #4fb3a8 3px 6px); box-shadow: none; }
-.v4-meter i, .v7-bar.done > i, .v4-battle-progress i { border-radius: 5px; background: repeating-linear-gradient(-55deg, var(--v9-mustard) 0 3px, #f6c95a 3px 6px); box-shadow: none; }
+.v7-bar.done > i, .v4-battle-progress i { border-radius: 5px; background: repeating-linear-gradient(-55deg, var(--v9-mustard) 0 3px, #f6c95a 3px 6px); box-shadow: none; }
 .v7b-heat-bar > i { background: repeating-linear-gradient(-55deg, var(--v9-ember) 0 3px, var(--v9-ember-lt) 3px 6px); }
 .v7b-heat[data-overtime='true'] .v7b-heat-bar { box-shadow: inset 0 0 0 2px var(--v9-tomato); }
 
@@ -380,17 +377,12 @@ h4 { text-shadow: none; }
 .v5-dice-result { color: #fff; text-shadow: 0 3px 0 var(--v9-tomato-dk); font-family: var(--v9-brush); }
 .v5-dice-stage { background: radial-gradient(circle, rgb(10 25 50 / .45), transparent 70%); }
 /* raid HUD strips on the desk: cream paper slips */
-.v5-here { --pm-face: var(--v9-page-hi); --pm-e: var(--v9-card-edge-dk); color: var(--v9-ink); }
-.v5-here::before, .v5-here::after { clip-path: inset(0 round 3px); }
-.v5-here b { color: var(--v9-tomato-ink); }
 .v6-ticker { clip-path: none; border-radius: 0; color: var(--v9-ink); background: var(--v9-note); box-shadow: 0 1px 0 rgb(0 0 0 / .08), 0 6px 10px -4px rgb(0 0 0 / .45); padding-bottom: 9px;
   font-family: var(--v9-hand); font-size: 1.05rem; }
 .v6-ticker-boss, .v6-ticker-trap { box-shadow: inset 4px 0 0 var(--v9-tomato), 0 6px 10px -4px rgb(0 0 0 / .45); }
 .v6-ticker-campfire, .v6-ticker-shrine, .v6-ticker-vault { box-shadow: inset 4px 0 0 var(--v9-teal), 0 6px 10px -4px rgb(0 0 0 / .45); }
 @keyframes v6-ticker { from { background-color: #fff4b8; } }
 .v6-raid-mode .v5-raid-controls { background: linear-gradient(rgb(46 37 34 / 0), #2e2522 16px); }
-.v5-autopilot { color: var(--v9-on-dark); }
-.v5-autopilot > .v6-label, .v5-autopilot .v6-label { color: var(--v9-ember-lt); }
 .v5-alarm { color: var(--v9-on-dark); }
 .v5-alarm-track { background: repeating-linear-gradient(90deg, rgb(35 48 75 / .35) 0 1px, transparent 1px 10px) 0 100% / 100% 5px no-repeat, var(--v9-page-hi); box-shadow: var(--v9-desk-lift); border-radius: 3px; }
 .v5-alarm-track > i { background: repeating-linear-gradient(-55deg, var(--v9-tomato) 0 3px, #ec7b63 3px 6px); box-shadow: none; }
@@ -399,9 +391,7 @@ h4 { text-shadow: none; }
 
 /* the raid sits straight on the desk: text there is light; every paper surface re-inks itself */
 .v6-raid-mode { --text: var(--v9-on-dark); --text-dim: #e6d6c2; --muted: #e6d6c2; color: var(--v9-on-dark); }
-.v6-raid-mode :is(.v6-sheet, .v5-here, .v6-ticker, .v6-drawer, .v61-build, .v5-landing, .v6h-coach, .v5-intro blockquote) { --text: var(--v9-ink); --text-dim: var(--v9-ink-2); --muted: var(--v9-ink-2); }
-.v5-autopilot > small { color: var(--v9-ember-lt); }
-.v5-autopilot p { color: #e6d6c2; }
+.v6-raid-mode :is(.v6-sheet, .v6-ticker, .v6-drawer, .v61-build, .v5-landing, .v6h-coach, .v5-intro blockquote) { --text: var(--v9-ink); --text-dim: var(--v9-ink-2); --muted: var(--v9-ink-2); }
 .v8-threat-chip { color: #e6d6c2; }
 .v8-threat-chip small { color: var(--v9-on-dark); }
 .v8-threat-seal { background: var(--v9-page-hi); transform: none; border-width: 2px; }
@@ -454,7 +444,6 @@ html:root {
 
 /* portraits: cream wells; polaroid feel where they are personnel files */
 .v5-portrait, .v5-hero-portrait, .v5-slot { border-radius: 4px; background: radial-gradient(circle at 50% 85%, #ffe0b0, #f6c18a 55%, #e19a62); box-shadow: 0 0 0 3px #fff, var(--v9-lift-1); }
-.v5-party .v5-hero-portrait { background: var(--v9-page-hi); box-shadow: 0 0 0 2px #fff, var(--v9-lift-1); }
 
 /* =====================================================================================================================
    11. Gear: rarity wells are cream stickers with a coloured ring
@@ -499,8 +488,8 @@ html:root {
 .v7-badge.quiet { box-shadow: inset 0 0 0 1.5px var(--v9-ink-2); }
 .v7-tag { box-shadow: inset 0 0 0 1.5px currentColor; }
 .v7-rarity-badge { box-shadow: none; }
-.v7-stats div, .v61-stats div { background: var(--v9-page); box-shadow: inset 0 0 0 1px rgb(35 48 75 / .14); border-radius: 6px; }
-.v61-stats dd, .v7-stats dd { font-family: var(--v9-hand); font-weight: 400; font-size: 1.25rem; }
+.v7-stats div { background: var(--v9-page); box-shadow: inset 0 0 0 1px rgb(35 48 75 / .14); border-radius: 6px; }
+.v7-stats dd { font-family: var(--v9-hand); font-weight: 400; font-size: 1.25rem; }
 .v7-grade b { box-shadow: none; background: var(--v9-mustard); color: var(--v9-ink); }
 .v7-grade.grade-5 b, .v7-grade.grade-6 b, .v7-grade.grade-7 b, .v7-grade.grade-8 b { background: var(--v9-tomato); color: #fff; box-shadow: none; }
 .v7-dir-card[data-locked='true'] { --pm-face: #f3ead8; }
@@ -529,8 +518,6 @@ html:root {
 .v7-node[data-milestone='true'] > span { box-shadow: inset 0 0 0 2px var(--v9-mustard-dk); }
 .v7-node[data-milestone='true'][data-state='owned'] b { color: var(--v9-mustard-ink); }
 .v7-board-head { background: var(--v9-page); box-shadow: inset 0 0 0 1px rgb(35 48 75 / .12); border-radius: 6px; }
-.v61-rename input { box-shadow: inset 0 0 0 2px var(--v9-card-edge-dk); background: var(--v9-page-hi); color: var(--v9-ink); }
-
 /* =====================================================================================================================
    13. Home: the company scrapbook header, the wax seal, dungeon cards, sticky notes for nudges
    ================================================================================================================== */
@@ -586,7 +573,7 @@ html:root {
 .v5-loot-pour .v4-gear-icon.v4-gear-icon { box-shadow: inset 0 0 0 3px var(--pm-rc), 0 0 0 3px #fff, 0 3px 6px 2px rgb(60 40 20 / .3); }
 .v5-loot-pour span:nth-child(3n + 1) { rotate: -4deg; } .v5-loot-pour span:nth-child(3n + 2) { rotate: 3deg; } .v5-loot-pour span:nth-child(3n) { rotate: -1.5deg; }
 /* personnel files: portraits are polaroids (white border, deeper bottom) */
-.v4-monster-card .v5-portrait, .v5-roster-row .v5-portrait, .v4-monster-detail .v5-portrait, .v7-portrait {
+.v5-roster-row .v5-portrait, .v4-monster-detail .v5-portrait, .v7-portrait {
   box-shadow: 0 0 0 3px #fff, 0 6px 0 3px #fff, 0 7px 6px 3px rgb(60 40 20 / .25); }
 /* full-screen moments (reward reveal, the away tally) sit on the dark desk, lit from the lava below */
 .rw-reveal { background: radial-gradient(ellipse 80% 30% at 50% 100%, rgb(255 120 30 / .35), transparent 70%), rgb(36 28 26 / .95); color: var(--v9-on-dark); }

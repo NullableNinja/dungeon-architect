@@ -54,3 +54,11 @@ BOARD_STUDY=1 BOARD_PARTS=paired,pacing BOARD_DEPTHS=4,8,13 BOARD_RAIDS=24 BOARD
   npx vitest run --config tools/sim/vitest.config.ts tools/sim/boardShapes.sim.ts
 BOARD_STUDY=1 BOARD_PARTS=door BOARD_LEADS=0,2,4 BOARD_DEPTHS=4,8 npx vitest run --config tools/sim/vitest.config.ts tools/sim/boardShapes.sim.ts
 ```
+
+## The doc 57 Lords (change 20261225-claude-lords-001)
+
+`lords.ts` and `lords.sim.ts`: the raid corpus (every dungeon D2–D14 with the original Directors, on current and old
+six-cycle boards; fingerprinted to compare two engines), the golden-save proof, the paired-raid study of each new Lord
+seated against the mechanics it borrowed (`BORROWED`, patched into `DIRECTORS` and restored), and the per-dungeon
+frontier win rates of the realistic run. Skipped unless `LORDS_STUDY` is set; the modes are listed at the top of
+`lords.sim.ts`. 48 seeds × 32 h take about 12 minutes per variant on 4 cores.

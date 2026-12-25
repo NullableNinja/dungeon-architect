@@ -46,7 +46,10 @@ Add these as new sections of `docs/copy/competitor-analysis.json`, keyed by the 
 | Elite and ambush trait lines (`traitText`) | 22 | rules text, exact numbers |
 | The Nemesis and Acting CEO lines, the premises (biome) names | | |
 
-## Voice and rules (both parts)
+## C. Walk past lines that don't name a room
+The Bullseye door shows a Walk past choice **before** the player opens it. The five secret rooms' `pass` lines in round 1 each name their room ("You leave the washroom as you found it"), so they give the wrong hint. Write 5–8 room-neutral Walk past flavour lines (≤ 90 characters each) as a new `doorWalkLines` array in `docs/copy/competitor-analysis.json`. Claude wires them into the door in place of its single neutral line.
+
+## Voice and rules (all parts)
 - **House voice:** the item 13 copy pass (doc 33 and the Handbook). Dry, corporate, a little bleak; jokes come from paperwork, not from winking at the player.
 - **Numbers and names:** must match the runtime exactly. Never promise a reward, stat or mechanic the data doesn't have.
 - **Length:** buttons ≤ 24 characters, door signs ≤ 28, outcome lines ≤ 90, effect lines ≤ 110.

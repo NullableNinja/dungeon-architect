@@ -49,7 +49,7 @@ describe('the schedule', () => {
   // `wins` rules sit between the clears around them.
   it('dungeon milestones never go backwards, and nothing waits for a buyout', () => {
     const at = (f: (typeof FEATURE_UNLOCKS)[number]) => (f.rule.kind === 'cleared' ? f.rule.dungeon : f.rule.kind === 'wins' ? f.rule.dungeon - 0.5 : null);
-    const dungeons = FEATURE_UNLOCKS.flatMap(f => { const n = at(f); return n === null ? [] : [n]; });
+    const dungeons = FEATURE_UNLOCKS.filter(f => !f.explainOnly /* v1.0 B7: explain-only memos are kept last */).flatMap(f => { const n = at(f); return n === null ? [] : [n]; });
     expect(dungeons).toEqual([...dungeons].sort((a, b) => a - b));
     expect(FEATURE_UNLOCKS.some(f => f.rule.kind === 'buyouts')).toBe(false);
   });
@@ -87,7 +87,7 @@ describe('isUnlocked', () => {
     expect(open(newCompany('raw'))).toEqual(CORE);
   });
   it('opens departments as dungeons are cleared, in tiers', () => {
-    expect(open(cleared(fresh(), 1))).toEqual([...CORE, 'traps', 'treasury', 'forge', 'incidents' /* v0.10 (docs/40) */]);
+    expect(open(cleared(fresh(), 1))).toEqual([...CORE, 'traps', 'treasury', 'forge', 'incidents' /* v0.10 (docs/40) */, 'board_shapes' /* v1.0 B7: explain-only, last */]);
     expect(open(cleared(fresh(), 3))).toEqual(expect.arrayContaining(['temp_agency', 'strategy_board', 'contracts']));
     expect(open(cleared(fresh(), 3))).not.toContain('room_levels');
     expect(open(cleared(fresh(), 4))).toEqual(expect.arrayContaining(['room_levels', 'directors']));
@@ -157,7 +157,7 @@ describe('the merge nudge', () => {
 
 describe('announcements', () => {
   it('newlyUnlocked lists what a step opened, in schedule order', () => {
-    expect(newlyUnlocked(fresh(), cleared(fresh(), 1))).toEqual(['traps', 'treasury', 'forge', 'incidents' /* v0.10 */]);
+    expect(newlyUnlocked(fresh(), cleared(fresh(), 1))).toEqual(['traps', 'treasury', 'forge', 'incidents' /* v0.10 */, 'board_shapes' /* v1.0 B7 */]);
     expect(newlyUnlocked(cleared(fresh(), 3), cleared(fresh(), 4))).toEqual(['site_visits' /* v1 docs/54: mid-D4 (3rd win) */, 'directors', 'room_levels'] /* v0.10 R-011: Remodel waits for mid-Dungeon 5 */);
     expect(newlyUnlocked(fresh(), fresh())).toEqual([]);
   });
@@ -170,12 +170,12 @@ describe('announcements', () => {
     expect(c.seen.filter(s => s.startsWith('unlock:'))).toEqual([]);
     expect(pendingAnnouncements(c)).toEqual([]);
     c = cleared(c, 1);
-    expect(pendingAnnouncements(c)).toEqual(['traps', 'treasury', 'forge', 'incidents' /* v0.10 */]);
-    c = announceUnlocks(c, ['traps', 'treasury', 'forge', 'incidents']);
+    expect(pendingAnnouncements(c)).toEqual(['traps', 'treasury', 'forge', 'incidents' /* v0.10 */, 'board_shapes' /* v1.0 B7 */]);
+    c = announceUnlocks(c, ['traps', 'treasury', 'forge', 'incidents', 'board_shapes']);
     expect(pendingAnnouncements(c)).toEqual([]);
     expect(announceUnlocks(c, ['traps'])).toBe(c); // idempotent
     c = cleared(c, 4);
-    expect(pendingAnnouncements(c)).toEqual(['red_tape' /* v0.9 WP-02; the Forge now opens at D1 (doc 38) */, 'case_files' /* v0.10 R-011 */, 'contracts' /* v0.10 R-011: mid-D3 */, 'temp_agency', 'strategy_board', 'stances' /* v0.10 */, 'board_meetings' /* v1.0 R-061, docs/50 */, 'site_visits' /* v1 docs/54 */, 'directors', 'room_levels']);
+    expect(pendingAnnouncements(c)).toEqual(['red_tape' /* v0.9 WP-02; the Forge now opens at D1 (doc 38) */, 'case_files' /* v0.10 R-011 */, 'contracts' /* v0.10 R-011: mid-D3 */, 'temp_agency', 'strategy_board', 'stances' /* v0.10 */, 'board_meetings' /* v1.0 R-061, docs/50 */, 'site_visits' /* v1 docs/54 */, 'directors', 'room_levels', 'branch_offices', 'staffing_board' /* v1.0 B7: explain-only, last */]);
   });
   it('an existing save at dungeon 4 is not buried: what it has opens silently on first look', () => {
     const veteran = baselineUnlocks(cleared(fresh(), 4));

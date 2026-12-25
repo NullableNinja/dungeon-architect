@@ -1,0 +1,10 @@
+/* 01 Branch Offices: screen-specific tweaks only */
+.c-income { grid-template-columns: 1fr auto auto; }
+.c-income .c-big { font-size: 1.625rem; }
+#levelall .ds-btn-stack small { font: 800 var(--t-caption)/1.1 var(--f-body); }
+#payback { flex: none; }
+#payback .ds-mode-val small { color: var(--text-2); }
+#payback .ds-mode-val span { font: 900 var(--t-body)/1 var(--f-body); }
+.c-income { padding-top: 4px; padding-bottom: 4px; }
+.c-income .c-big { white-space: nowrap; }
+#la-sub { white-space: nowrap; }

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Package B · 06 The merge preview · Dungeon Architect</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="b-kit.css">
+<link rel="stylesheet" href="merge.css">
+</head>
+<body class="pf">
+<div class="pf-stage">
+  <div class="pf-phone">
+    <div class="pf-screen ds-root" data-screen>
+      <div class="ds-app" id="app">
+        <div class="ds-body-host" id="host">
+          <section class="ds-room is-paper mg-room" id="room" aria-labelledby="mg-title">
+            <div class="bk-tb"><a class="ds-back ds-press" href="../01-town/index.html" data-hit="44"><span data-icon="back"></span>Town</a><h2 class="ds-h1" id="mg-title">Merger Desk</h2>
+              <button type="button" class="ds-info ds-press" id="info" aria-label="How Mergers work"><span>i</span></button></div>
+            <div class="mg-sum" id="sum" aria-live="polite"></div>
+            <div class="bk-section"><div class="bk-row"><span class="ds-cap-label bk-grow" id="count">6 Mergers ready</span>
+              <button type="button" class="ds-mode ds-press" id="keep" aria-haspopup="menu" aria-expanded="false"><span class="ds-mode-val"><small>Who stays</small><b id="keep-v">Highest level</b></span><span data-icon="down"></span></button></div>
+              <div class="mg-list" id="list" role="list"></div></div>
+          </section>
+          <div class="bk-dock"><div class="bk-dock-inner"><button type="button" class="ds-btn ds-btn--primary ds-btn--wide ds-press" id="go"><span class="ds-btn-stack"><span id="go-t"></span><small id="go-s"></small></span></button></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="pf-panel">
+    <section class="pf-card"><h1>06 · The merge preview</h1>
+      <p>Today the Auto-merge sheet says "6 mergers" and nothing else. In the 8 h save those six send 12 monsters home, leave 6 desks empty and cut crew power by 40% (48.7K to 29.3K), because the keeper is the highest <i>level</i>: Velvet (2,603, the strongest monster in the company) is a donor to Larry (845).</p>
+      <p>Here the cost is on top in one ledger: payroll, desks, power, the next hire's price, fees, and the free-hire vouchers back (B2 R2, proposed). Each Merger is one 76 px row you can untick.
+        "Who stays" offers "Strongest" (proposed; power after is an estimate, +15% on the keeper).</p>
+      <p><a href="../index.html">All Package B prototypes</a> · <a href="../03-file/index.html">Monster file</a></p></section>
+    <section class="pf-card"><h2>Economy</h2>
+      <div class="pf-ctrls"><div class="pf-ctrl"><span id="l-eco">Rules</span><div class="pf-opts" role="group" aria-labelledby="l-eco"><button type="button" data-eco="lite" aria-pressed="true">Lite + R6</button><button type="button" data-eco="today" aria-pressed="false">Today</button></div></div></div>
+      <p>Lite + R6 adds one free-hire voucher per Merger and keeps the next hire at the back-office rate. Today a Merger gives nothing back, and the next hire gets cheaper only because head count falls.</p>
+    </section>
+  </aside>
+</div>
+<script>
+window.PROTO = {
+  period: 15000, viewports: true, wordBudget: 170,
+  steps: [
+    [0, 'Six Mergers, with the cost on top: payroll, desks, power, vouchers', () => G.reset()],
+    [1300, 'Larry\'s row: Velvet, the strongest in the company, would leave', () => G.flash('m:11')],
+    [2600, 'Who stays: a pop-over', () => G.tap('#keep')],
+    [3600, 'Strongest: Velvet keeps the job; crew power after rises', () => G.pick('power')],
+    [5200, 'Untick one row: totals follow', () => G.tap('[data-tick="m:1"]')],
+    [6600, 'Merge 5: one confirmation, because it removes monsters', () => G.tap('#go')],
+    [7800, 'Confirm: stamps, and the vouchers fly to the Tavern', () => G.tap('[data-yes]')],
+  ],
+  reset() { G.reset(); },
+};
+</script>
+<script src="crew-data.js"></script>
+<script src="feel.js"></script>
+<script src="shell.js"></script>
+<script src="b-kit.js"></script>
+<script src="frame.js"></script>
+<script src="merge.js"></script>
+</body>
+</html>

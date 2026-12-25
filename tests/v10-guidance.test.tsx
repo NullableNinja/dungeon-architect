@@ -223,7 +223,7 @@ describe('R-075 / R-046 Handbook pages and the glossary', () => {
     reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = '';
   });
   it('the glossary is mounted on jargon (the statement, the Staffing plan, Remodel, the Temp Agency)', () => {
-    for (const [file, word] of [['DungeonsScreen', 'Theft'], ['StaffingPlan', 'PWR'], ['FranchiseEditor', 'Synergy'], ['TempAgency', 'Temp']] as const) {
+    for (const [file, word] of [['results/Statement', 'Theft'] /* Package A 06: the statement moved to ui/results/ */, ['StaffingPlan', 'PWR'], ['FranchiseEditor', 'Synergy'], ['TempAgency', 'Temp']] as const) {
       expect(readFileSync(`src/v04/ui/${file}.tsx`, 'utf8'), file).toContain(`<Term word="${word}"`);
     }
   });
