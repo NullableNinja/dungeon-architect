@@ -17,6 +17,8 @@ export const SHIFT_KEY = 'dungeon-architect:v04:shift';
 export const SHIFT_END_MS = 2 * 60_000;
 /** While visible, the shift notes it is still running this often (so a closed tab reads as ended on the next open). */
 export const SHIFT_BEAT_MS = 30_000;
+/** v1.0 QA V1-08: the longest shift a report states (a clock that jumped ahead while the tab was open is clamped to it). */
+export const SHIFT_MAX_MS = 24 * 3_600_000;
 
 /** The company counters a shift compares, start against end. */
 export interface ShiftCounts { won: number; lost: number; merges: number; rank: number; cleared: number; downed: number }
@@ -69,12 +71,24 @@ export function trackShift(s: Shift, c: CompanyState, now: number): Shift {
   if (o?.won && fin(o.gold) > 0) best = better(best, { kind: 'win', text: `Repelled ${midSentence(o.partyName)} for +${abbreviate(o.gold)} gold`, gold: fin(o.gold) });
   return { ...s, gold: s.gold + earned, lastGold: gold, best, lastSeen: Math.max(s.lastSeen, now) };
 }
+/**
+ * v1.0 QA V1-08 (the R-080 `restampRewound` rule for supervisors, applied to the shift): after the device clock is
+ * corrected backwards, a shift whose last sign of life is ahead of the clock is moved back so that sign of life is now.
+ * Its length is kept; nothing is ever stamped in the future. Returns `s` itself when nothing is ahead.
+ */
+export function restampShift(s: Shift, now: number): Shift {
+  if (!Number.isFinite(now) || s.lastSeen <= now) return s;
+  const back = s.lastSeen - now;
+  return { ...s, startedAt: Math.min(s.startedAt - back, now), lastSeen: now, hiddenAt: s.hiddenAt === null ? null : Math.min(s.hiddenAt - back, now) };
+}
 /** Whether the shift is over at `now`: hidden for SHIFT_END_MS, or no sign of life for that long (the tab was closed). */
 export const shiftEnded = (s: Shift, now: number): boolean => (s.hiddenAt !== null && now - s.hiddenAt >= SHIFT_END_MS) || now - s.lastSeen >= SHIFT_END_MS;
 /** The report of a shift that ended at `endedAt`, read against the company as it was left. */
 export function reportOf(s: Shift, c: CompanyState, endedAt: number): ShiftReport {
   const end = countsOf(c);
-  return { company: s.company, startedAt: s.startedAt, endedAt, won: Math.max(0, end.won - s.start.won), lost: Math.max(0, end.lost - s.start.lost),
+  // v1.0 QA V1-08: a length is never negative and never more than SHIFT_MAX_MS, whatever the clock did.
+  const startedAt = Math.min(endedAt, Math.max(s.startedAt, endedAt - SHIFT_MAX_MS));
+  return { company: s.company, startedAt, endedAt, won: Math.max(0, end.won - s.start.won), lost: Math.max(0, end.lost - s.start.lost),
     gold: s.gold, downed: Math.max(0, end.downed - s.start.downed), best: s.best };
 }
 /** A shift worth a card: at least one raid finished, or a big moment. */
@@ -87,7 +101,12 @@ export const worthReporting = (r: ShiftReport): boolean => r.won + r.lost > 0 ||
 export function openShift(store: ShiftStore, c: CompanyState, now: number): ShiftStore {
   let { current, report } = store;
   if (report?.held) report = { ...report, held: false };
-  if (current && current.company === c.seed && !shiftEnded(current, now)) return { v: 1, report, current: { ...trackShift(current, c, now), hiddenAt: null, lastSeen: Math.max(current.lastSeen, now) } };
+  // v1.0 QA V1-08: a clock corrected backwards by more than the end window means the old shift is over (its tab was
+  // closed, or the player was away while the clock was fast): it ends now instead of when real time catches up. A
+  // smaller correction just re-stamps the running shift.
+  const skewed = !!current && current.lastSeen > now + SHIFT_END_MS;
+  if (current) current = restampShift(current, now);
+  if (current && current.company === c.seed && !skewed && !shiftEnded(current, now)) return { v: 1, report, current: { ...trackShift(current, c, now), hiddenAt: null, lastSeen: Math.max(current.lastSeen, now) } };
   if (current && current.company === c.seed) {
     const ended = reportOf(trackShift(current, c, current.lastSeen), c, current.hiddenAt ?? current.lastSeen);
     if (worthReporting(ended)) report = ended;
@@ -97,7 +116,9 @@ export function openShift(store: ShiftStore, c: CompanyState, now: number): Shif
 }
 /** The app went to the background. */
 export function hideShift(store: ShiftStore, now: number): ShiftStore {
-  return store.current ? { ...store, current: { ...store.current, hiddenAt: store.current.hiddenAt ?? now, lastSeen: Math.max(store.current.lastSeen, now) } } : store;
+  if (!store.current) return store;
+  const cur = restampShift(store.current, now); // v1.0 QA V1-08
+  return { ...store, current: { ...cur, hiddenAt: cur.hiddenAt ?? now, lastSeen: Math.max(cur.lastSeen, now) } };
 }
 /** Clock out: the shift ends now; its report waits for the next open. Returns whether there was anything to report. */
 export function clockOut(store: ShiftStore, c: CompanyState, now: number): { store: ShiftStore; reported: boolean } {
