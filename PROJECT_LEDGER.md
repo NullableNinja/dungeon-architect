@@ -3070,6 +3070,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Logs the diorama-default decision, including the sandbox fps caveat, in the [doc 43](docs/43_V1_PLAN.md) decisions log.
 - **Evidence on v1-int 38e5834:** tsc clean; vitest 1777 passed / 75 skipped. Release gates follow in release.sh. [Work log](worklogs/claude/20261225-claude-v0130-001.md).
 
+<!-- change: 20261225-claude-flake-001 -->
+### 20261225-claude-flake-001 — test: the "Show me" V04App test gets a 30 s timeout
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Test-only.
+- **What failed:** release.sh 0.13.0 stopped before publishing on 2 unit failures in tests/v10-guidance.test.tsx.
+  - "Show me" timed out at the default 5 s: it renders the whole V04App, and the runner was loaded by eight agents. The perf/QA pass had already seen it fail on base.
+  - The next test ("locks a page…") then failed in 28 ms, reading DOM the timed-out test never cleaned up.
+- **Evidence:** alone, the file passes 20/20.
+- **Fix:** a 30 s timeout on that one test. No assertion changed. [Work log](worklogs/claude/20261225-claude-flake-001.md).
+
 <!-- change: 20261225-codex-town-t1-001 -->
 ### 20261225-codex-town-t1-001 — Item 17 T1 Town street and first facades
 - Date 2026-12-25 America/Chicago. Codex, branch `codex/town-t1` from Claude’s `afeb449`.
@@ -3089,6 +3098,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged review base `ec28f7b`, keeping upstream and Town ledger records. No Town source art or runtime asset bytes changed.
 - The Town source and ledger validators passed. [Work log](worklogs/codex/20261225-codex-town-t1-sync-002.md).
 
+<!-- change: 20261225-codex-town-t1-sync-003 -->
+### 20261225-codex-town-t1-sync-003 — synchronize Town T1 review branch
+- Date 2026-12-25 UTC. Codex, `codex/town-t1`.
+- Merged review base `6a32b1c`, keeping upstream and Town ledger records. No Town source art or runtime asset bytes changed.
+- The Town source and ledger validators passed. [Work log](worklogs/codex/20261225-codex-town-t1-sync-003.md).
+
 <!-- change: 20261225-codex-town-t2-001 -->
 ### 20261225-codex-town-t2-001 — Item 17 T2 Town services
 - Date 2026-12-25 America/Chicago. Codex, branch `codex/town-t2` stacked on T1 and Claude’s 0.13.0 review base.
@@ -3096,9 +3111,21 @@ Each commit must include at least one new change marker. Include date/time with 
 - The batch and cumulative source validators passed 31 and 64 files. [Work log](worklogs/codex/20261225-codex-town-t2-001.md).
 - Ready for source review. Claude owns Town screen integration and device verification.
 
+<!-- change: 20261225-codex-town-t2-sync-001 -->
+### 20261225-codex-town-t2-sync-001 — synchronize Town T2 review branch
+- Date 2026-12-25 UTC. Codex, `codex/town-t2`.
+- Merged review base `31f5af6`, keeping upstream and Town ledger records. No Town source art or runtime asset bytes changed.
+- The Town source and ledger validators passed. [Work log](worklogs/codex/20261225-codex-town-t2-sync-001.md).
+
 <!-- change: 20261225-codex-town-t3-001 -->
 ### 20261225-codex-town-t3-001 — Item 17 T3 Town civic facades and interiors
 - Date 2026-12-25 America/Chicago. Codex, branch `codex/town-t3` on T2.
 - Delivered 30 exact-size lossless WebPs and corresponding PNG layers for the Boardroom, Training, Archive, Shareholder Relations, Notice Board, Branch Offices and six interiors. [Street proof](art-source/town-library/gallery/t3-street.webp) · [Interior proofs](art-source/town-library/gallery/t3-interiors.webp).
 - Cumulative source validation passed all 94 Doc 59 files. The T3 validator passed 30 files, and the earlier assets were preserved. [Work log](worklogs/codex/20261225-codex-town-t3-001.md).
 - T1–T3 sources are ready for review. Claude owns game wiring and device verification.
+
+<!-- change: 20261225-codex-town-t3-sync-001 -->
+### 20261225-codex-town-t3-sync-001 — synchronize Town T3 review branch
+- Date 2026-12-25 UTC. Codex, `codex/town-t3`.
+- Merged review base `817353b`, keeping upstream and Town ledger records. No Town source art or runtime asset bytes changed.
+- The Town source and ledger validators passed. [Work log](worklogs/codex/20261225-codex-town-t3-sync-001.md).
