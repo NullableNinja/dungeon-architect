@@ -4961,3 +4961,21 @@ Each commit must include at least one new change marker. Include date/time with 
   - Chain Lightning nerf (study only) 51.0%.
 - **No policy and no one-number nerf meets the ≤ 40% card guard**, so nothing ships. Other guards for the best policy: first-visit CEO 20.2%, class spread 8.7, RE/min below a raid, full meta chapter 8 38.8%, tree 45.3 visits.
 - **Docs:** AUTOPICK_STUDY.md §6. Gates are in `20261225-claude-ladder-003`. [Work log](worklogs/claude/20261225-claude-autopick-002.md).
+
+<!-- change: 20261225-claude-ladder-003 -->
+### 20261225-claude-ladder-003 — queue item 24 re-run on the merged tree (v1-next): no ladder passes, batch 1 stays off; full gates
+- Date: 2026-12-25 UTC. Actor: Claude (delegated). On 7de9153 (the v1-next merge plus autopick-002).
+- **40 h, 4 seeds, frontier win at 10–12 h:**
+  - today: roaming 59.2%, dedicated 71.6% (8-seed screen: 72.1% and 75.1%);
+  - batch 1 as built: 86.7% and 88.9%; continuous export 49.8% ✗;
+  - growth 1.15: 78.8% and 62.9%; dedicated clears/h ratio 1.3× ✗; export 41.5% and 47.2% ✗.
+- **Screen of 7 variants** (8 seeds): roaming 79.9–87.4% wherever branches get hired. **No values pass. `EMPIRE_RULES.branches` stays false.**
+- **Docs:** LADDER_TUNING.md §7, plus the v1next guard table and JSON in `docs/proposals/pkg-C/sim/`.
+- **Gates on the merged tip:**
+  - `tsc` 0;
+  - vitest: 2437 passed, 161 skipped, 0 failed (178 files passed, 25 skipped);
+  - `LONG_GUARDS=1` v10-balance 54/54 (392 s);
+  - build OK;
+  - 16 validators PASS;
+  - site-visit + Town e2e 16 passed (port 4855, `--retries=1 --trace off`).
+  - [Work log](worklogs/claude/20261225-claude-ladder-003.md).

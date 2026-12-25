@@ -104,3 +104,38 @@ Four-seed screens of τ0 0.35 / 0.5 and other milestone and q mixes fall in the 
   3. **Re-rule the band** for the branch empire: SIMULATOR_PASS §3's "accept a stronger 8–12 h stretch".
   4. **Batch 2's review re-key**, which moves rank-gated power by play time.
 - Options 1 and 2 together are the most promising. Option 2 alone took the roaming win down 8 points, and option 1 opens the slow-ladder range to measurement.
+
+## 7. Re-run on the merged tree (origin/claude/v1-next 39847f5, change `20261225-claude-ladder-003`)
+
+Package A (stars, Projects, Petty Cash, the Overtime souls re-tune), the raid redesign, Package D and the new Lords and loot pools landed after §1–§6. Same method. Output: [sim/2026-12-25-ladder-guard-table-v1next.md](sim/2026-12-25-ladder-guard-table-v1next.md) and [sim/2026-12-25-ladder-guards-v1next.json](sim/2026-12-25-ladder-guards-v1next.json).
+
+**The screen** (20 h, 8 seeds, frontier win at 10–12 h, roaming / dedicated; export 8–20 h, roaming / dedicated):
+
+| Variant | Roaming | Dedicated | Export |
+|---|---|---|---|
+| today (off) | 72.1% | 75.1% | −3.6% / 5.3% |
+| as built | 87.4% | 85.2% | 50.8% / 57.2% |
+| growth 1.10 | 84.2% | 75.3% | 53.4% / 57.6% |
+| growth 1.12 | 79.9% | 72.4% | 47.7% / 53.7% |
+| growth 1.15 | 84.5% | 72.5% | 43.5% / 49.7% |
+| milestones at 50 / 100 / 200 | 81.6% | 80.6% | 48.1% / 59.6% |
+| τ0 0.6 | 80.4% | 77.6% | 46.2% / 54.4% |
+
+**The 40 h table** (4 seeds; frontier win at 10–12 h unless named):
+
+| Guard | Roaming before | Roaming as built | Roaming growth 1.15 | Dedicated before | Dedicated as built | Dedicated growth 1.15 |
+|---|---|---|---|---|---|---|
+| **10–12 h in 55–70%** | 59.2% ✓ | **86.7% ✗** | **78.8% ✗** | **71.6% ✗** | **88.9% ✗** | 62.9% ✓ |
+| 30–40 h ≤ 80% | 69.9% ✓ | 76.5% ✓ | 79.0% ✓ | 64.6% ✓ | 76.9% ✓ | 68.0% ✓ |
+| clears/h ratio ≤ 1.2× | 1.2× ✓ | 0.8× ✓ | 0.8× ✓ | 0.8× ✓ | 0.9× ✓ | **1.3× ✗** |
+| idle 30–40 h ≤ 80% | 68.7% ✓ | 69.6% ✓ | 79.7% ✓ | 60.9% ✓ | 71.1% ✓ | 67.8% ✓ |
+| export 8–20 h ≥ 50% (continuous) | 1.4% ✗ | **49.8% ✗** | **41.5% ✗** | 4.6% ✗ | 55.6% ✓ | **47.2% ✗** |
+| export 8–20 h ≥ 50% (idle) | 47.1% ✗ | 71.8% ✓ | 66.9% ✓ | 61.1% ✓ | 74.5% ✓ | 73.6% ✓ |
+| idle layer's share of gold, 8–20 h | 64.4% | 58.8% | 5.5% | 81.2% | 61.6% | 7.3% |
+| best depth at 40 h (continuous / idle) | D28.5 / D38.5 | D39.5 / D43 | D34 / D36.5 | D26.5 / D39 | D33.5 / D41.5 | D26.5 / D30.5 |
+
+- **Same conclusion: no ladder passes.** Batch 1 stays off. Wherever branches get hired, roaming at 10–12 h is 78.8–87.4%.
+- **On this tree the as-built ladder also misses the continuous export** (49.8%).
+- **The band is noisy on 4 seeds.** Today's roaming player reads 59.2% on the guard's 4 seeds and 72.1% on 8. Today's dedicated player reads 71.6% and 75.1%, so it now misses the band with batch 1 off.
+- **The idle depth and gold guards hold for all three rule sets.** The idle run's gold stays under 10¹² by day 35, over at least 34 real days.
+
