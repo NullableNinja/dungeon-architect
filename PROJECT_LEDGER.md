@@ -2904,3 +2904,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261224-claude-v0111-live-001 — v0.11.1 verified live
 - Date: 2026-12-24 (America/Chicago); actor: Claude; task: V0.11.1 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 9cea110 (bundle index-BBcf9N9l.js) after 60 s. Live phone smoke: 54 passed .
+
+<!-- change: 20261225-codex-board-br1-001 -->
+### 20261225-codex-board-br1-001 — art: shared board kit and Foundry
+- Date: 2026-12-25 UTC. Codex for queue item 12, `codex/board-br1` from `0eb38e5`.
+- Added the Doc 53 shared kit, Foundry floor, hearth, three boss façades, path slabs, 12 props, 8 decals, source manifest, validator and mock board.
+- Evidence: `python3 -I art-source/board-library/validate.py` → `PASS: BR-1, shared kit and 1 biome, 11 source WebPs, 41 IDs, 24 stand-ups, 4 empty cells, 2 repeatable surfaces.` Both repeat surfaces and the requested display scales reviewed. [Work log](worklogs/codex/20261225-codex-board-br1-001.md).
+- Next: BR-2 starts when the BR-1 PR opens. Claude reviews and wires the library.
