@@ -1,4 +1,5 @@
 import { OFFLINE, offlinePayHours } from '../engine/data05';
+import { EMPIRE_RULES } from '../engine/branchRules'; // Package C rules batch 1: the in-tray
 import { requestBranchOffices } from './empire/BranchOffices'; // Package C step 4
 import './empire/empire.css';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -45,6 +46,7 @@ const hoursText = (h: number) => (h >= 1 ? `${Math.floor(h)} h${h % 1 >= 1 / 60 
 export function awayText(hours: number, capped: boolean, capHours: number): string {
   const text = hours < 48 ? hoursText(hours) : hours < 30 * 24 ? `${Math.floor(hours / 24)} days` : '30+ days';
   // v0.11.1: pay tapers after OFFLINE.fullHours (docs/44 §6); a long absence banks about an hour, so never claim a 12 h shift.
+  if (EMPIRE_RULES.branches) return hours > EMPIRE_RULES.trayHours ? `${text} (the in-tray holds ${Math.round(EMPIRE_RULES.trayHours * 60)} min)` : text; // Package C batch 1
   return capped ? `${text} (supervisors' pay tapers off after ${Math.round(OFFLINE.fullHours * 60)} min)` : text;
 }
 /** v0.9.2 R-069 (REX-12): the wallet chip a chit flies to (the v0.8 WP-14 chips carry `data-currency`). */
@@ -164,8 +166,10 @@ export function AwaySheet({ company, act, open, onClose, now: fixedNow, onDefend
   // Package C step 6 (docs/proposals/pkg-C §7, prototype 05) on today's rules: the haul first, the taper drawn as one
   // bar (full pay for the first 30 min, then a fading tail), at most three headlines, one Collect with the haul on it.
   const away = Math.min(s.awayHours, s.capHours);
-  const paid = offlinePayHours(away);
-  const fullW = Math.min(100, (Math.min(away, OFFLINE.fullHours) / s.capHours) * 100), tailW = Math.max(0, (Math.max(0, away - OFFLINE.fullHours) / s.capHours) * 100);
+  const tray = EMPIRE_RULES.branches; // Package C rules batch 1: the 30-minute in-tray replaces the taper
+  const paid = tray ? Math.min(away, EMPIRE_RULES.trayHours) : offlinePayHours(away);
+  const fullW = tray ? Math.min(100, (paid / EMPIRE_RULES.trayHours) * 100) : Math.min(100, (Math.min(away, OFFLINE.fullHours) / s.capHours) * 100);
+  const tailW = tray ? 0 : Math.max(0, (Math.max(0, away - OFFLINE.fullHours) / s.capHours) * 100);
   const haul = [`+${abbreviate(s.gold)} gold`, s.souls ? `+${abbreviate(s.souls)} souls` : '', s.gems ? `+${s.gems} gem${s.gems === 1 ? '' : 's'}` : '', s.items ? `+${s.items} gear` : ''].filter(Boolean).join(' · ');
   return <div className="v8-away-scrim" role="presentation" onClick={onClose}>
     <div className="v8-away-lift" onClick={e => e.stopPropagation()}>
@@ -180,7 +184,11 @@ export function AwaySheet({ company, act, open, onClose, now: fixedNow, onDefend
           <div ref={tally} className="v8-away-tally">
             <p className="em-haul"><b><TallyRow to={s.gold} delay={120} /></b><span>gold{s.souls ? <> · <TallyRow to={s.souls} delay={240} /> souls</> : null}{s.gems ? <> · +{s.gems} gem{s.gems === 1 ? '' : 's'}</> : null}{s.items ? <> · +{s.items} gear</> : null}</span></p>
           </div>
-          {s.awayHours > OFFLINE.fullHours && <div className="em-tray" data-tray>
+          {tray && <div className="em-tray" data-tray="in-tray">
+            <div className="em-tray-bar" role="img" aria-label={`In-tray ${Math.round(fullW)}% full`}><i style={{ width: `${fullW}%` }} /></div>
+            <small>{paid >= EMPIRE_RULES.trayHours ? `In-tray: ${Math.round(EMPIRE_RULES.trayHours * 60)} min of takings · full, waiting for you` : `In-tray ${Math.round(fullW)}% full · ${Math.round((EMPIRE_RULES.trayHours - paid) * 60)} min of room left`}. Branches fill it for {Math.round(EMPIRE_RULES.trayHours * 60)} min after you leave, then wait. Nothing is lost.</small>
+          </div>}
+          {!tray && s.awayHours > OFFLINE.fullHours && <div className="em-tray" data-tray>
             <div className="em-tray-bar" role="img" aria-label={`Paid about ${Math.round(paid * 60)} minutes of takings for ${hoursText(away)} away`}><i style={{ width: `${fullW}%` }} /><i style={{ left: `${fullW}%`, width: `${tailW}%` }} /></div>
             {/* v1.0 readiness #1: the taper and the cap, as one line (was a four-line paragraph, C-19) */}
             <small>Supervisors earn full pay while you play and for {Math.round(OFFLINE.fullHours * 60)} min after you leave, then less and less: this stretch paid about {Math.round(paid * 60)} min. They stop at {s.capHours} h.</small>

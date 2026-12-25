@@ -33,7 +33,7 @@ export function branchRate(c: CompanyState, d: DungeonState, level = d.manager?.
 /** Display only (C2 §3.1): the shift bar's length, 20 s at D1 growing ×1.6 a dungeon, at most an hour. */
 export const cycleSeconds = (n: number) => Math.min(3600, 20 * 1.6 ** (n - 1));
 /** The supervisor's promotion grade (rules batch 1; 0 on today's rules). */
-export const gradeOf = (d: DungeonState) => Math.max(0, Math.floor((d.manager as { grade?: number } | null)?.grade ?? 0));
+export const gradeOf = (d: DungeonState) => { const g = (d.manager as { grade?: unknown } | null)?.grade; return typeof g === 'number' && Number.isFinite(g) ? Math.max(0, Math.min(BRANCH.gradeAt.length, Math.floor(g))) : 0; };
 /** A promotion is waiting: the level has reached the next grade's gate (rules batch 1 only). */
 export const gradeWaiting = (d: DungeonState) => { if (!EMPIRE_RULES.branches || !d.manager) return false; const at = nextGradeAt(gradeOf(d)); return at !== null && d.manager.level >= at; };
 /** The next target: today the ×2 at every 10th level; with branch rules the next ×2 or promotion gate. */
@@ -149,11 +149,14 @@ export const BRANCH_RULES_VERSION = 1;
  */
 export function migratedLevel(d: DungeonState, oldLevel: number, staff: number): { level: number; grade: number } {
   const old = incomePerHour(d.n, totalLevels(d), staff, incomeTiles(d), oldLevel);
-  for (let level = 1; level <= 1000; level++) {
-    const grade = Math.min(2, BRANCH_GRADE_GATES.filter(g => level >= g).length);
-    if (branchTakings(d.n, level, grade) >= old) return { level, grade };
+  // The closest takings at or above today's rate, over every level and every grade that level allows (a grade not yet
+  // bought waits as a promotion, which the player buys like any other).
+  let best = { level: 1000, grade: 2, takings: Infinity };
+  for (let level = 1; level <= 1000; level++) for (let grade = 0; grade <= Math.min(2, BRANCH_GRADE_GATES.filter(g => level >= g).length); grade++) {
+    const t = branchTakings(d.n, level, grade);
+    if (t >= old && t < best.takings) best = { level, grade, takings: t };
   }
-  return { level: 1000, grade: 2 };
+  return { level: best.level, grade: best.grade };
 }
 const BRANCH_GRADE_GATES = BRANCH.gradeAt;
 /** Migrate every supervised dungeon of every track (active and parked) once; the Interim Supervisor keeps level 1. */

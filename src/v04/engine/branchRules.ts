@@ -12,6 +12,8 @@ export const EMPIRE_RULES = {
   branches: false,
   /** Hours of takings a branch fills while you are away (lead decision: 30 min). Only read with `branches`. */
   trayHours: 0.5,
+  /** The simulator's knob on C2's q (branch takings and prices together; 1 = the proposal's 3 gold an hour at D1). */
+  takingsScale: 1,
 };
 
 export const BRANCH = {
@@ -27,20 +29,22 @@ export const BRANCH = {
   hireMult: 5, hireLevel: 15,
   /** Souls and gear dust keep today's per-supervisor rates, read at min(level, this) (C2: "keep today's"). */
   legacyLevelCap: 20,
+  /** The Interim Supervisor runs its branch at this level (its 25% share), and "Make it permanent" keeps it: a first branch that visibly pays. */
+  interimLevel: 25,
 };
 export const GRADE_NAMES = ['Supervisor', 'Shift Lead', 'Branch Manager', 'Regional Manager'] as const;
 
 const cap = (x: number) => (Number.isFinite(x) ? Math.min(x, Number.MAX_VALUE / 1e6) : Number.MAX_VALUE / 1e6);
 const lvl = (level: number) => Math.max(1, Math.floor(Number.isFinite(level) ? level : 1));
 const grd = (grade: number | undefined) => Math.max(0, Math.min(BRANCH.gradeAt.length, Math.floor(Number.isFinite(grade ?? 0) ? grade ?? 0 : 0)));
-export const branchBase = (n: number) => cap(BRANCH.base * BRANCH.growth ** (Math.max(1, n) - 1));
+export const branchBase = (n: number) => cap(BRANCH.base * EMPIRE_RULES.takingsScale * BRANCH.growth ** (Math.max(1, n) - 1));
 /** How many ×2 milestones level L has passed. */
 export const branchMilestones = (level: number) => { const l = lvl(level); return BRANCH.speedAt.filter(m => l >= m).length + BRANCH.takingsAt.filter(m => l >= m).length; };
 export const nextBranchMilestone = (level: number) => [...BRANCH.speedAt, ...BRANCH.takingsAt].find(m => m > lvl(level)) ?? null;
 /** Gold an hour branch n pays at level L and grade g (before talents, synergies, the Interim share and shares). */
 export const branchTakings = (n: number, level: number, grade = 0) => cap(branchBase(n) * lvl(level) * 2 ** (branchMilestones(level) + grd(grade)));
 export const branchLevelPrice = (n: number, level: number) => cap(Math.max(1, Math.round(branchBase(n) * BRANCH.tau0 * BRANCH.levelGrowth ** (lvl(level) - 1))));
-export const branchHirePrice = (n: number) => cap(Math.round(BRANCH.hireMult * branchLevelPrice(n, BRANCH.hireLevel)));
+export const branchHirePrice = (n: number) => cap(Math.max(1, Math.round(BRANCH.hireMult * branchBase(n) * BRANCH.tau0 * BRANCH.levelGrowth ** (BRANCH.hireLevel - 1))));
 /** The next grade's gate level, or null at the top grade. */
 export const nextGradeAt = (grade = 0) => BRANCH.gradeAt[grd(grade)] ?? null;
 export const gradePrice = (n: number, level: number, grade = 0) => cap(Math.max(1, Math.round(BRANCH.gradeHours * branchTakings(n, level, grade))));

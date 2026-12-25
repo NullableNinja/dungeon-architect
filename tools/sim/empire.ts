@@ -70,6 +70,7 @@ export function guardRows(g: GuardSet): GuardRow[] {
     if (c) {
       rows.push({ guard: 'frontier win at 30–40 h ≤ 80% (continuous)', players: label, value: `${fmt(c.frontierWin3040)}%`, pass: c.frontierWin3040 <= 80 });
       rows.push({ guard: 'clears/h 30–40 h ≤ 1.2× the 8–12 h rate', players: label, value: `${fmt(c.ratio, 2)}×`, pass: c.ratio <= 1.2 });
+      rows.push({ guard: 'doc 41 metric: frontier win at 10–12 h in 55–70%', players: label, value: `${fmt(c.frontierWin1012)}%`, pass: c.frontierWin1012 >= 55 && c.frontierWin1012 <= 70 });
       rows.push({ guard: 'added: idle layer reaches the crew at 8–20 h ≥ 50% (continuous)', players: label, value: `${fmt(c.export820)}% (idle layer ${fmt(c.idleShare820)}% of gold)`, pass: c.export820 >= 50 });
     }
     if (i) {

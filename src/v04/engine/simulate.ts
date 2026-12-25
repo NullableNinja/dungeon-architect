@@ -24,6 +24,7 @@ import { assignDirector, directorLevelCost, directorMaxLevel, findDirector, leve
 import { claimPageReward, claimablePages } from './album'; // v0.10 R-078
 import { boardTick, chooseDirective, openBlock, openEnvelope, type DirectiveId } from './boardMeeting'; // v1.0 R-061 (docs/50)
 import { levelAllPlan } from './branches'; // Package C §2.3: the branch spender
+import { EMPIRE_RULES } from './branchRules';
 
 /** Seconds of real play: a roll with its landing, a battle at 2×, and a pick or choice. */
 export const SECONDS = { roll: 5, battle: 22, choice: 6 };
@@ -234,10 +235,11 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
   const ctx: PolicyContext = { n, seconds: now / 1000, book };
   const open = (id: FeatureId) => !opts.rollout || isEarned(c, id); // v0.10 R-078
   c = boardMeetingStep(c, now, opts.envelopes); // v1.0 R-061
-  if (opts.branchSpender) c = branchSpend(c, now, book); // Package C §2.3
+  const branchPlayer = opts.branchSpender || EMPIRE_RULES.branches; // under the branch rules every simulated player levels branches this way
+  if (branchPlayer) c = branchSpend(c, now, book); // Package C §2.3
   else for (const d of c.dungeons) if (d.cleared && !d.manager && c.gold >= managerCost(d.n) * 1.5) c = track('supervisors', hireManager(c, d.n, now));
   // Supervisor levels that pay for themselves within ~2 hours of that dungeon's income.
-  if (!opts.branchSpender) for (const x of c.dungeons) for (let guard = 0; guard < 100; guard++) {
+  if (!branchPlayer) for (const x of c.dungeons) for (let guard = 0; guard < 100; guard++) {
     const m = dungeonOf(c, x.n);
     if (!m.manager) break;
     const staff = stationedIn(m).length, tiles = m.tiles.filter(t => t.kind === 'minion_room' || t.kind === 'trap').length;

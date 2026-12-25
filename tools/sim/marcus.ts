@@ -257,6 +257,8 @@ export const POLICIES: Record<string, { note: string; o: Omit<DriverOptions, 'ac
   'real-idle-dedicated-c2': { note: 'REAL_PLAYER idle, dedicated crews, Branch Offices rules + in-tray, branch spender', o: { sim: { ...REAL_PLAYER, crew: 'dedicated', branchSpender: true }, rules: { branches: true }, schedule: { sessionMin: 20, perDay: 3 } } },
   'real-sell': { note: 'REAL_PLAYER selling at every doubling of shares (today\'s rules)', o: { sim: { ...REAL_PLAYER }, sell: 'doubling' } },
   'real-sell-c2': { note: 'REAL_PLAYER, Branch Offices rules, selling at every doubling', o: { sim: { ...REAL_PLAYER, branchSpender: true }, rules: { branches: true }, sell: 'doubling' } },
+  'real-c2-q05': { note: 'REAL_PLAYER, Branch Offices rules at half the takings (C2 q = 0.0005)', o: { sim: { ...REAL_PLAYER, branchSpender: true }, rules: { branches: true, takingsScale: 0.5 } } },
+  'real-idle-c2-q05': { note: 'REAL_PLAYER idle, Branch Offices rules at half the takings', o: { sim: { ...REAL_PLAYER, branchSpender: true }, rules: { branches: true, takingsScale: 0.5 }, schedule: { sessionMin: 20, perDay: 3 } } },
   'real-1h-c2': { note: 'REAL_PLAYER idle, Branch Offices rules with a 1 h in-tray (the generous option)', o: { sim: { ...REAL_PLAYER, branchSpender: true }, rules: { branches: true, trayHours: 1 }, schedule: { sessionMin: 20, perDay: 3 } } },
   'real-dedicated': { note: 'REAL_PLAYER with dedicated crews', o: { sim: { ...REAL_PLAYER, crew: 'dedicated' } } },
   'real-idle-dedicated': { note: 'REAL_PLAYER idle (3 × 20 min a day) with dedicated crews', o: { sim: { ...REAL_PLAYER, crew: 'dedicated' }, schedule: { sessionMin: 20, perDay: 3 } } },
