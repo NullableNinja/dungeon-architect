@@ -417,7 +417,7 @@ describe('small fixes', () => {
     expect(raid).toMatch(/<h2 className="v1p-overlay-title" id=\{`pick-/);
     expect(raid).toMatch(/<h2 className="v1p-overlay-title" id=\{`memo-/);
     expect(raid).toContain('title="Incident Report" level={2}');
-    expect(css('src/v04/ui/AwayGoals.tsx')).toContain('title="While you were away" level={2}');
+    expect(css('src/v04/ui/AwayGoals.tsx')).toContain('<Drawer open onClose={onClose} title="While you were away"'); // Package D 07: the family sheet's h2
     expect(css('src/v04/ui/Threat08.tsx')).toContain('<h3>Threat read');
   });
 });

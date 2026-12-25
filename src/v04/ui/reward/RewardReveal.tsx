@@ -11,8 +11,7 @@ import { FxSprite, MonsterSprite } from '../art05';
 import { revealCues } from '../juice/revealCues'; // v1 juice R-008 sound pass + R-028 merge moment
 import { useCues } from '../juice/sfx';
 import { abbreviate } from '../../engine/format';
-import { useBack } from '../nav';
-import { useDialogFocus } from '../focus'; // v1.0 W5 R-033
+import { Takeover } from '../shell/Popup'; // Package D prototype 07
 import { isRareBeat, type RewardAmount, type RewardItem, type RewardMoment, type RewardMonster } from './moments';
 import { dismissReward, registerHost, useRewardQueue } from './store';
 import './reward.css';
@@ -136,18 +135,17 @@ export function RewardReveal({ moment: m, onClose, instant = false }: { moment: 
   const [done, setDone] = useState(reduced);
   const t = timeline(m);
   useEffect(() => { if (done) return; const id = window.setTimeout(() => setDone(true), t.done); return () => window.clearTimeout(id); }, [done, t.done]);
-  useBack(true, onClose);
-  const box = useRef<HTMLDivElement>(null), closer = useRef<HTMLButtonElement>(null); // v1.0 W5 R-033: take, trap, return focus
-  useDialogFocus(true, box, closer);
+  const closer = useRef<HTMLButtonElement>(null); // v1.0 W5 R-033: take, trap, return focus (the Takeover does it)
   const tap = () => { if (!done) { setSkipped(true); setDone(true); } else onClose(); };
   const beat = isRareBeat(m.rarity) && !reduced;
   useCues(m.key, revealCues(m, t, reduced), skipped && !reduced); // v1 juice: flips, stamps, tallies and slams make a sound
   const items = m.items ?? [], amounts = m.amounts ?? [];
-  return <div className="rw-reveal" role="dialog" aria-modal="true" aria-label={m.title} data-kind={m.kind} data-rarity={m.rarity ?? 'none'}
-    data-skip={skipped} data-done={done} data-reward={m.key} onClick={tap} ref={box} style={{ '--rc': `var(--r-${m.rarity ?? 'common'})` } as CSSProperties}>
+  // Package D prototype 07: a takeover of the one queue; the player's tap (a Claim, a chest) asked for it, so it shows at once.
+  return <Takeover id={`reward:${m.key}`} open origin="player" onBack={onClose} initial={closer} label={m.title} className="rw-reveal" data-kind={m.kind} data-rarity={m.rarity ?? 'none'}
+    data-skip={skipped} data-done={done} data-reward={m.key} onClick={tap} style={{ '--rc': `var(--r-${m.rarity ?? 'common'})` } as CSSProperties}>
     {m.kind === 'contract' && <i className="rw-flash" aria-hidden="true" />}
     {beat && !skipped && <Confetti delay={m.kind === 'contract' ? 1150 : m.kind === 'merger' ? 500 : t.itemsAt + Math.max(0, items.length - 1) * t.step + 200} />}
-    <div className="rw-sheet">
+    <div className="ds-letter rw-sheet">
       <header className="rw-head">
         <small className="rw-kicker">{m.kind === 'contract' ? 'Executive search' : m.kind === 'merger' ? 'Personnel' : m.kind === 'chest' ? 'Treasury' : m.kind === 'collect' ? 'Supervisor' : 'Paperwork'}</small>
         <h1 className="rw-title">{m.title}</h1>
@@ -163,12 +161,12 @@ export function RewardReveal({ moment: m, onClose, instant = false }: { moment: 
       {items.length > 0 && <ul className="rw-cards" data-count={items.length}>{items.map((it, i) => <ItemCard key={it.uid} item={it} delay={t.itemsAt + i * t.step} />)}</ul>}
       <p className="rw-hint" aria-hidden="true">{done ? '' : 'Tap to skip'}</p>
       <div className="rw-actions" onClick={e => e.stopPropagation()}>
-        {(m.actions ?? []).map(a => <button key={a.label} type="button" className={a.primary ? 'v4-primary' : 'v4-secondary'} onClick={() => { a.run(); onClose(); }}>{a.label}</button>)}
-        <button type="button" className={(m.actions ?? []).some(a => a.primary) ? 'v4-secondary' : 'v4-primary'} onClick={onClose} data-reward-close ref={closer}>
+        {(m.actions ?? []).map(a => <button key={a.label} type="button" className={`ds-btn ds-press ${a.primary ? 'ds-btn--primary' : 'ds-btn--secondary'}`} onClick={() => { a.run(); onClose(); }}>{a.label}</button>)}
+        <button type="button" className={`ds-btn ds-press ${(m.actions ?? []).some(a => a.primary) ? 'ds-btn--secondary' : 'ds-btn--primary'}`} onClick={onClose} data-reward-close ref={closer}>
           {m.kind === 'contract' ? 'Welcome aboard' : 'Back to work'}</button>
       </div>
     </div>
-  </div>;
+  </Takeover>;
 }
 
 /** Mount once at the app root: plays queued reward moments one at a time. */

@@ -36,7 +36,7 @@ h1, h2, h3, .v6-title { font-family: var(--display); font-weight: 400; text-tran
 
 /* ---------- surfaces: every v0.4/v0.5 card becomes a gold-ruled ink panel with clipped corners ---------- */
 .v4-floor-card, .v4-rank-card, .v4-attr, .v4-soul-list li, .v4-candidate, .v4-monster-card, .v4-monster-detail, .v4-item-detail, .v4-tavern-board,
-.v4-locked-card, .v4-card-pick, .v4-shift-result, .v4-sheet, .v5-sheet, .v5-party, .v5-here, .v5-dungeon-card, .v5-post, .v5-build-row,
+.v4-locked-card, .v4-card-pick, .v4-shift-result, .v5-sheet, .v5-party, .v5-here, .v5-dungeon-card, .v5-post, .v5-build-row,
 .v5-option, .v5-welcome, .v5-staffcam, .v5-outcome-card, .v5-fork-bar, .v4-locked, .v4-gear-slot, .v4-pick-item, .v4-inv-cell, .v5-roster-row, .v5-manager {
   background: linear-gradient(180deg, var(--ink-2), var(--ink-1)); color: var(--text); border-radius: 0; box-shadow: inset 0 0 0 1px var(--rule); clip-path: var(--cut-sm);
 }
@@ -125,9 +125,6 @@ h1, h2, h3, .v6-title { font-family: var(--display); font-weight: 400; text-tran
 .v5-intro > small, .v5-intro-goal, .v5-intro blockquote { color: var(--text); }
 .v5-intro > small { color: var(--hot); }
 .v5-intro blockquote { border-radius: 0; background: var(--ink-2); box-shadow: inset 0 0 0 1px var(--gold6); }
-.v4-ceremony { background: radial-gradient(circle at 50% 35%, #3a0b16, #0b0607 70%); color: var(--text); }
-.v4-sheet-backdrop { background: #0b0607cc; }
-.v4-sheet h2 { color: var(--text); }
 .v4-toggle { color: var(--text); }
 
 /* papercraft stays the colourful centre */

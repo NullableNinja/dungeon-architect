@@ -18,7 +18,7 @@ import { decodeSave, V04_SAVE_KEY } from '../src/v04/engine/save';
 import { announce, announcer, ANNOUNCE_GAP_MS, ensureLiveRegion, quietFor, setAnnounceQuiet } from '../src/v04/ui/a11y/announce';
 import { applyTextPrefs, cleanFont, cleanSize, markBigText, TextSettings } from '../src/v04/ui/a11y/textPrefs';
 import { FloorPlan } from '../src/v04/ui/FloorPlan';
-import { ChestReveal } from '../src/v04/ui/GearScreen';
+import { RevealGrid } from '../src/v04/ui/GearScreen';
 import { ChampionIntro } from '../src/v04/ui/juice/RaidJuice';
 import { GrandOpening } from '../src/v04/ui/juice/StatementJuice';
 import { WelcomeAboard } from '../src/v04/ui/juice/WelcomeAboard';
@@ -312,9 +312,10 @@ describe('R-033 every dialog takes focus, keeps Tab inside and gives focus back'
     render();
     checkTrap(new RegExp(`^${moment.title}`), () => reactAct(() => { document.querySelector<HTMLElement>('[data-reward-close]')!.click(); }));
     open = true;
-    const render2 = () => reactAct(() => root.render(open ? <ChestReveal chest="supply" items={[]} onEquip={() => {}} onClose={() => { open = false; render2(); }} /> : <i />));
+    // Package D 07: the ×N Treasury reveal (the single-chest ChestReveal was retired for the shared reward reveal)
+    const render2 = () => reactAct(() => root.render(open ? <RevealGrid name="Supply Crate" count={10} items={[]} onEquip={() => {}} onClose={() => { open = false; render2(); }} /> : <i />));
     render2();
-    checkTrap(/opened$/, () => reactAct(() => { [...document.querySelectorAll<HTMLElement>('.g6-reveal button')].find(b => b.textContent === 'Done')!.click(); }));
+    checkTrap(/opened$/, () => reactAct(() => { [...document.querySelectorAll<HTMLElement>('[data-reveal-grid] button')].find(b => b.textContent === 'Done')!.click(); }));
   });
   it('the other-tab notice (an alert dialog) holds focus on "Use it here"', () => {
     reactAct(() => root.render(<TabLockSheet onUseHere={() => {}} delayMs={0} />));

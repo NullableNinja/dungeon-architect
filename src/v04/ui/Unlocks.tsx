@@ -3,7 +3,8 @@
 import type { ReactNode } from 'react';
 import type { CompanyState } from '../engine/company';
 import { featureUnlock, isUnlocked, mergeNudge, nextLocked, opensAtLabel, previewOnly, type FeatureId, type FeatureWhere } from '../engine/unlocks';
-import { Drawer, Sheet, Stamp } from './paper';
+import { Sheet, Stamp } from './paper';
+import { Popup } from './shell/Popup'; // Package D prototype 07
 import './unlocks.css';
 import { useCues } from './juice/sfx'; // v1 juice R-008
 
@@ -49,7 +50,9 @@ function UnlockStampCue({ ids }: { ids: readonly FeatureId[] }) {
 export function UnlockCard({ company, ids, onDone, onShow }: { company: CompanyState; ids: readonly FeatureId[]; onDone: () => void; onShow: (where: FeatureWhere, id: FeatureId) => void }) {
   const one = ids.length === 1;
   const title = one ? 'New department opened' : `${ids.length} new departments opened`;
-  return <Drawer open={ids.length > 0} onClose={onDone} title={title}>
+  // Package D prototype 07: a popup on the 'memo' turn V04App holds (one memo, one dismissal; Back closes it too).
+  return <Popup id="unlock-memo" open={ids.length > 0} onBack={onDone} title={title} className="v8u-card"
+    actions={<button type="button" className="ds-btn ds-btn--secondary ds-press v8u-done" onClick={onDone}>Got it</button>}>
     <Sheet kind="memo" title={one ? featureUnlock(ids[0]!).name : 'Now open'} meta={[['From', 'Facilities'], ['Re', one ? 'Your new department' : 'Your new departments']]}
       stamp={<span className="v8-stamp-slam"><Stamp text="Approved" tone="approved" /></span> /* v1 juice R-008 (PRIYA-13): the stamp slams */} className="v8u-memo">
       <UnlockStampCue ids={ids} />
@@ -62,6 +65,5 @@ export function UnlockCard({ company, ids, onDone, onShow }: { company: CompanyS
         </li>;
       })}</ul>
     </Sheet>
-    <button type="button" className="v8u-done" onClick={onDone}>Got it</button>
-  </Drawer>;
+  </Popup>;
 }

@@ -1,5 +1,5 @@
 // v1.0 polish (R-026, PRIYA-06): the shift report card and the hook that keeps the shift (shift.ts). The card is a
-// shared Drawer (focus taken, trapped and returned; Back and Escape close it; it holds battles and the Auto-continue
+// Package D 07 popup (focus taken, trapped and returned; Back and Escape close it; it holds battles and the Auto-continue
 // countdown like any drawer) and it only opens when the app is calm: no raid, no statement, no other sheet, and its turn
 // in the guidance queue (src/v04/ui/guide/queue.ts), so it never stacks on the away sheet, a memo, a tour or an explainer.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -8,7 +8,8 @@ import { localDateKey } from '../../engine/daily';
 import { abbreviate } from '../../engine/format';
 import { uxNextSteps } from '../ux2/nowSteps'; // v1.0 UX pass 2: the same batched wording as Now
 import { durationText } from '../juice/playStats';
-import { Drawer, Ledger, Sheet, Stamp } from '../paper';
+import { Ledger, Sheet, Stamp } from '../paper';
+import { Popup } from '../shell/Popup'; // Package D prototype 07
 import { useCues } from '../juice/sfx';
 import { clockOut, dueReport, fileReport, hideShift, openShift, readShiftStore, SHIFT_BEAT_MS, trackShift, writeShiftStore, type MomentKind, type ShiftReport, type ShiftStore } from './shift';
 
@@ -73,13 +74,14 @@ export function ShiftReportCard({ report, company, open, onClose }: { report: Sh
     { label: 'Gold earned', value: `+${abbreviate(report.gold)}`, tone: report.gold > 0 ? 'gain' as const : undefined },
     ...(report.downed > 0 ? [{ label: 'Heroes filed', value: String(report.downed) }] : []),
   ];
-  return <Drawer open={open} onClose={onClose} title="Shift report">
+  // Package D prototype 07: a popup on the 'shift' turn V04App holds; one action, Back closes it too.
+  return <Popup id="shift-report" open={open} onBack={onClose} title="Shift report" label="Shift report" className="v1p-shift-card"
+    actions={<button type="button" className="ds-btn ds-btn--primary ds-press v1p-shift-go" onClick={onClose}>Back to work</button>}>
     <Sheet kind="report" title="Last shift" className="v1p-shift" meta={[['Length', durationText(length)], ['Filed by', 'Payroll']]}
       stamp={<span className="v8-stamp-slam"><Stamp text={report.best ? MOMENT_STAMP[report.best.kind] : 'Filed'} tone={report.best ? 'approved' : 'pending'} /></span>}>
       {report.best && <p className="v1p-shift-best" data-moment={report.best.kind}><b>Best moment</b> {report.best.text}.</p>}
       <Ledger rows={rows} />
       {next && <p className="v1p-shift-next" data-next={next.id}><b>Next shift</b> {next.text}<small>{next.free ? 'Free' : next.cost} · {next.why}</small></p>}
     </Sheet>
-    <button type="button" className="v4-primary v4-big v1p-shift-go" onClick={onClose}>Back to work</button>
-  </Drawer>;
+  </Popup>;
 }

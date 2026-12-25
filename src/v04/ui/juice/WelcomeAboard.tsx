@@ -10,9 +10,7 @@ import type { CompanyState } from '../../engine/company';
 import { monsterText } from '../../engine/content';
 import { monsterRarity } from '../../engine/recruit';
 import { MonsterSprite } from '../art05';
-import { useBack } from '../nav';
-import { useDrawerHold } from '../paper';
-import { useDialogFocus } from '../focus'; // v1.0 W5 R-033
+import { Takeover } from '../shell/Popup'; // Package D prototype 07
 import { postText } from '../reward/moments';
 import { RARITY_NAMES } from '../RosterUi';
 import { buzz } from '../sound';
@@ -34,10 +32,7 @@ export function WelcomeAboard({ company, welcome: w, onDone }: { company: Compan
   const done = useRef(onDone); done.current = onDone;
   const close = () => done.current();
   const reduced = useRef(prefersReducedMotion()).current;
-  useDrawerHold(true);
-  useBack(true, close);
-  const box = useRef<HTMLDivElement>(null), file = useRef<HTMLButtonElement>(null); // v1.0 W5 R-033: take, trap, return focus
-  useDialogFocus(true, box, file);
+  const file = useRef<HTMLButtonElement>(null); // v1.0 W5 R-033: take, trap, return focus (the Takeover does it, and holds battles)
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') done.current(); };
     window.addEventListener('keydown', esc);
@@ -48,7 +43,8 @@ export function WelcomeAboard({ company, welcome: w, onDone }: { company: Compan
   if (!m || typeof document === 'undefined') return null;
   const text = monsterText(m.type), rarity = monsterRarity(m);
   const name = m.name ?? text.name;
-  const card = <div className={`jc-welcome ${reduced ? 'jc-still' : ''}`} role="dialog" aria-modal="true" aria-label={`Welcome aboard, ${name}`} data-welcome={m.uid} ref={box} onClick={() => { buzz(10); close(); }}>
+  // Package D prototype 07: a takeover of the one queue (the hire's polaroid on the desk); a tap anywhere files it.
+  const card = <Takeover id={`welcome:${m.uid}`} open origin="player" onBack={close} initial={file} label={`Welcome aboard, ${name}`} className={`jc-welcome ${reduced ? 'jc-still' : ''}`} data-welcome={m.uid} onClick={() => { buzz(10); close(); }}>
     <figure className={`jc-welcome-card ${w.newSpecies ? 'jc-foil' : ''}`} style={{ '--rc': `var(--r-${rarity})` } as CSSProperties}>
       <i className="jc-tape" aria-hidden="true" />
       <small className="jc-kicker">{w.voucher ? 'Exit Interview hire' : 'Welcome aboard'}</small>
@@ -64,7 +60,7 @@ export function WelcomeAboard({ company, welcome: w, onDone }: { company: Compan
       <span className="jc-hired-stamp" role="img" aria-label="Hired">Hired</span>
     </figure>
     {/* v1.0 W5: a real button, so keyboard and switch users can file it too (the whole card still files on a tap) */}
-    <button type="button" className="jc-tap-hint" ref={file} onClick={e => { e.stopPropagation(); buzz(10); close(); }}>Tap to file</button>
-  </div>;
+    <button type="button" className="ds-btn ds-btn--secondary ds-press jc-tap-hint" ref={file} onClick={e => { e.stopPropagation(); buzz(10); close(); }}>Tap to file</button>
+  </Takeover>;
   return createPortal(card, document.body);
 }
