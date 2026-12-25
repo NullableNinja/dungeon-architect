@@ -7,6 +7,7 @@
 | The Server Pits | [servers/](servers/) | [Cream and basalt](gallery/servers.webp) | [Board composition](gallery/servers-mock.webp) |
 | Inhuman Resources | [hr/](hr/) | [Cream and basalt](gallery/hr.webp) | [Board composition](gallery/hr-mock.webp) |
 | The Brand Pit | [marketing/](marketing/) | [Cream and basalt](gallery/marketing.webp) | [Board composition](gallery/marketing-mock.webp) |
+| Hall of Litigation | [legal/](legal/) | [Cream and basalt](gallery/legal.webp) | [Board composition](gallery/legal-mock.webp) |
 
 The six source files follow Doc 53 §8 and Doc 57 §4. The floor repeats on both axes. The dressing atlas contains twelve objects in its first three rows. See [the art notes](NOTES.md) for the cell order.
 

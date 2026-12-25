@@ -43,3 +43,8 @@ The rose and manila tile atlas follows Crypt cell order. [The modular board kit]
 ## The Brand Pit
 
 The purple and ember tile atlas uses the Crypt’s sixteen-cell order. A blank intake booth, folded envelope and little megaphone tie the round-trip marks to the [board kit](../board-library/README.md). [The stage library](stages/README.md) supplies sixteen different venues across the four battle tiers.
+
+
+## Hall of Litigation
+
+The sixteen-cell Crypt-order atlas uses ink navy and wax red. The [diorama source kit](../board-library/README.md) assembles around the Infernal Contract. [The library of stages](stages/README.md) covers the court, archives and all four final Hearts.
