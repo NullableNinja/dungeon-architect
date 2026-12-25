@@ -156,7 +156,9 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   const clock = (a: number) => (suddenAt > 0 && a > suddenAt ? suddenAt + (a - suddenAt) * speed : a);
   const sudden = () => (suddenAt > 0 && actions >= suddenAt ? speed : 1);
   const overtime = () => clock(actions) >= overtimeAt;
-  const healScale = () => (overtime() ? TUNING.overtimeHeal : 1) * sudden();
+  // Sudden death scales heals by speed^suddenDeathHealExp (6^0.75 ≈ 3.8×), between damage over time (√6) and hits (6×): ×6 heals let a healer party out-heal
+  // the clock (Vera VQ recommended √6; 0.75 keeps the dedicated-player guard, 2026-12-25; Tommy's "neither of us could kill the other").
+  const healScale = () => (overtime() ? TUNING.overtimeHeal : 1) * sudden() ** TUNING.suddenDeathHealExp;
 
   if (mods.ambush) for (const u of units) if (u.side === 'crew') u.gauge = 1000; // v0.8 WP-01: ambush
   if (mods.shieldStart > 0) for (const u of units) if (u.side === 'crew' && u.hp > 0) u.shield = Math.round(u.maxHp * mods.shieldStart / 100);
@@ -783,7 +785,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
       else if (actions % INCIDENT_EVERY === 0 && pending) { const id = pending; pending = null; fireIncident(id); }
     }
     if (overtimeAt > 0 && clock(actions) >= overtimeAt && clock(actions - 1) < overtimeAt && alive('crew').length && alive('enemy').length) emit('status', 'OVERTIME! Everyone hits harder and heals less.', { special: 'overtime' });
-    if (actions === suddenAt && suddenAt > 0 && alive('crew').length && alive('enemy').length) emit('status', `SUDDEN DEATH! Every hit and heal counts ${speed}× until the shift ends.`, { special: 'sudden_death' }); // v1.0 readiness #4
+    if (actions === suddenAt && suddenAt > 0 && alive('crew').length && alive('enemy').length) emit('status', `SUDDEN DEATH! Every hit counts ${speed}× and heals ${+(speed ** TUNING.suddenDeathHealExp).toFixed(1)}× until the shift ends.`, { special: 'sudden_death' }); // v1.0 readiness #4
   }
   const crewAlive = alive('crew').length > 0, enemiesAlive = alive('enemy').length > 0;
   // A stalemate at the action cap is a loss: the crew is exhausted (outlasting is not winning).

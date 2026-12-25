@@ -104,15 +104,15 @@ describe('the Nemesis remembers the last fight', () => {
     const seed = 'nem-lines';
     expect(nemesisLines({ seed }, false).intro).toContain(nemesisIdentity(seed).name);
     const trap = nemesisLines({ seed, nemesis: { met: 1, at: 4, beaten: 1, escaped: 0, last: { dungeon: 4, won: true, by: { kind: 'trap', trap: 'spikes' } }, counter: { kind: 'trap', trap: 'spikes' } } }, false).intro;
-    expect(trap).toMatch(/Last time it was the [A-Za-z ]*Spikes\./);
-    expect(trap).toContain('steel-toed boots');
+    expect(trap).toMatch(/Our last report cited the [A-Za-z ]*Spikes\./); // doc 55 copy
+    expect(trap).toContain('steel-toed boots'); // kept: the Handbook's Nemesis page quotes it
     const stance = nemesisLines({ seed, nemesis: { met: 1, at: 4, beaten: 1, escaped: 0, last: { dungeon: 4, won: true, by: { kind: 'stance', stance: 'allout' } } } }, false).intro;
     expect(stance).toMatch(/All-out crew/);
-    expect(stance).toContain('riot shields');
+    expect(stance).toContain('reinforced shields');
     const receipt = nemesisLines({ seed, nemesis: { met: 1, at: 4, beaten: 0, escaped: 1, last: { dungeon: 4, won: false } } }, false).intro;
     expect(receipt).toMatch(/Dungeon 4.*receipt/);
-    expect(nemesisLines({ seed, nemesis: { met: 1, at: 4, beaten: 0, escaped: 1, last: { dungeon: 4, won: false } } }, true).intro).toMatch(/Back so soon/);
-    expect(counterText({ kind: 'trap', trap: 'spikes' }).effect).toMatch(/half damage/);
+    expect(nemesisLines({ seed, nemesis: { met: 1, at: 4, beaten: 0, escaped: 1, last: { dungeon: 4, won: false } } }, true).intro).toMatch(/resume the inspection/);
+    expect(counterText({ kind: 'trap', trap: 'spikes' }).effect).toMatch(/: half against this party/);
   });
   it('the counter: the trap that beat it deals half damage; a stance counter is a stat on its heroes', () => {
     expect(nemesisTrapMult({ nemesis: { visit: 2, retry: false, counter: { kind: 'trap', trap: 'spikes' } } }, 'spikes')).toBe(0.5);

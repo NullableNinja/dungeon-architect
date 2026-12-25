@@ -795,7 +795,7 @@ export function chooseEvent(c: CompanyState, i: number, pick = 0): CompanyState 
   // A counter (Procurement) takes several choices until you walk past.
   if (e.multi && !ch.walk) {
     v.event = { ...v.event!, taken: [...(v.event!.taken ?? []), i] };
-    if (v.picks.length) { v.stage = 'pick'; v.offer = drawOffer(v); }
+    if (v.picks.length && dealHand(v)) v.stage = 'pick'; // VQ-01
     return put(c, v);
   }
   delete v.event;
@@ -977,9 +977,21 @@ export function phaseLine(v: Pick<SiteVisitState, 'chapter' | 'day'>, phase: 1 |
 }
 
 /** After an event: the next pick owed, else the day is done. */
+/**
+ * v0.22 QA VQ-01 (change 20261225-claude-qa-vera-001): deal the next hand; when nothing can be offered (an Exclusivity
+ * Deal with every active slot maxed) the picks owed lapse instead of leaving the visit at an empty hand for good.
+ */
+function dealHand(v: SiteVisitState): boolean {
+  const hand = drawOffer(v);
+  if (hand.length) { v.offer = hand; return true; }
+  if (v.picks.length) note(v, 'Nothing left to file today: the pick lapses.', true);
+  v.picks = [];
+  delete v.offer;
+  return false;
+}
 function settle(v: SiteVisitState): SiteVisitState {
   if (v.ended) { v.stage = 'over'; return v; }
-  if (v.picks.length) { v.stage = 'pick'; v.offer = drawOffer(v); return v; }
+  if (v.picks.length && dealHand(v)) { v.stage = 'pick'; return v; }
   delete v.offer; delete v.event;
   v.stage = 'dusk';
   // The day is survived: its pay (unless an event spent it), and a Red Tape token every 10 days.
@@ -1055,8 +1067,8 @@ export function shredOffer(c: CompanyState, index: number): CompanyState {
   const id = v.offer?.[index] ?? fail('That card is not on offer.');
   v.shreds! -= 1;
   v.shredded = [...(v.shredded ?? []), id];
-  v.offer = drawOffer(v);
   note(v, `Shredded ${cardName(id)}. It will not come up again this visit.`, true);
+  if (!dealHand(v)) { if (v.event) { v.stage = 'event'; return put(c, v); } return put(c, settle(v)); } // VQ-01
   return put(c, v);
 }
 /** "Revise and resubmit": a fresh hand (two a visit; never sold). */
@@ -1064,8 +1076,8 @@ export function rerollOffer(c: CompanyState): CompanyState {
   const v = clone(visitOf(c, 'pick'));
   if (v.rerolls < 1) fail('No rerolls left this visit.');
   v.rerolls -= 1;
-  v.offer = drawOffer(v);
   note(v, 'Revise and resubmit: three new cards.', true);
+  if (!dealHand(v)) { if (v.event) { v.stage = 'event'; return put(c, v); } return put(c, settle(v)); } // VQ-01
   return put(c, v);
 }
 

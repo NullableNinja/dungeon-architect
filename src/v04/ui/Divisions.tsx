@@ -3,6 +3,7 @@ import type { RaidState } from '../engine/raid';
 import { HEAT, PARCELS, divisionTabs, divisionsUnlocked, switchDivision } from '../engine/divisions';
 import type { Act } from './act';
 import { divisionText } from '../engine/text07'; // art wire: divisions.json description and rule
+import { v1ArtUrl } from './art05';
 import './v07b.css';
 
 /**
@@ -15,7 +16,9 @@ export function DivisionSwitcher({ company, act, now }: { company: CompanyState;
     {tabs.map(t => {
       const locked = t.id !== 'hq' && !divisionsUnlocked(company);
       const note = t.active ? (t.opened ? `${t.opened} dungeon${t.opened === 1 ? '' : 's'} open` : 'Open') : t.block ?? (t.opened ? `${t.cleared} cleared` : 'Not opened yet');
+      const art = v1ArtUrl(`tab_${t.id}`); // doc 48 A6: the printed folder index tab with the division's emblem
       return <button key={t.id} type="button" role="tab" className="v7b-tab" data-division={t.id} data-locked={locked} aria-selected={t.active}
+        style={art ? { ['--tab-art' as string]: `url("${art}") left bottom / 100% 100% no-repeat` } : undefined}
         disabled={!t.active && t.block !== null} title={t.block ?? (t.id === 'hq' ? t.name : `${t.name}: ${divisionText(t.id).description}`)}
         onClick={() => { if (!t.active) act(c => switchDivision(c, t.id, now ? now() : Date.now())); }}>
         <b>{t.name}</b>

@@ -16,9 +16,7 @@ import { Drawer } from './paper';
 import { AuditView } from './AuditView';
 import { HiringContractCard } from './RosterUi';
 import { auditLabel } from '../engine/audit';
-import { useBack } from './nav';
-import { useDialogFocus } from './focus'; // v1.0 W5 R-033
-import { useOverlay } from './shell/overlay'; // v0.14 shell: the one overlay queue
+import { Takeover } from './shell/Popup'; // Package D prototype 07: the pop-up family
 import { STAT_SHORT } from './describe';
 import type { Act } from './act';
 import { ShowMore, usePaged } from './ShowMore'; // v0.9.2 R-005
@@ -36,7 +34,6 @@ type SortKey = 'rarity' | 'level' | 'newest';
 
 const POINT = new Set<SubId>(['crit', 'critdmg', 'dodge', 'goldfind']);
 const fmt = (stat: SubId, v: number) => (POINT.has(stat) ? v.toFixed(1) : abbreviate(Math.round(v)));
-const TOP_TIER = new Set<Rarity>(['legendary', 'mythic', 'absurd']);
 const CHEST_TAG: Record<ChestId, string> = { supply: 'Requisition form 1-A', rare: 'Requisition form 3-R', legendary: 'Executive form 9-L' };
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const guaranteeText = (chest: ChestDef) => (chest.guarantee ? `At least 1 ${cap(chest.guarantee)} or better.` : 'No guarantee. It’s a crate.');
@@ -321,51 +318,22 @@ function Treasury({ company, onOpen }: { company: CompanyState; onOpen: (id: Che
 }
 
 /** Package B: a ×N opening shows every item at once in a grid, with a one-line summary. */
-function RevealGrid({ name, count, items, onEquip, onClose }: { name: string; count: number; items: ItemInstance[]; onEquip: () => void; onClose: () => void }) {
-  // v0.14 shell: the reveal takes its turn in the one overlay queue (a takeover, answering the player's tap).
-  const shown = useOverlay('reveal:treasury', 'takeover', true, { origin: 'player' });
-  useBack(shown, onClose);
-  const box = useRef<HTMLDivElement>(null), title = useRef<HTMLHeadingElement>(null);
-  useDialogFocus(shown, box, title);
-  if (!shown) return null;
+export function RevealGrid({ name, count, items, onEquip, onClose }: { name: string; count: number; items: ItemInstance[]; onEquip: () => void; onClose: () => void }) {
+  // Package D prototype 07: a takeover of the one queue, answering the player's tap.
+  const title = useRef<HTMLHeadingElement>(null);
   const rare = items.filter(i => RARITIES.indexOf(i.rarity) >= RARITIES.indexOf('rare')).length;
   const order = [...items].sort((a, b) => RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity));
-  return <div className="bk-reveal" role="dialog" aria-modal="true" aria-label={`${count} ${name}s opened`} ref={box} data-reveal-grid>
-    <h2 ref={title} tabIndex={-1}>{count} {name}s</h2>
+  return <Takeover id="reveal:treasury" open origin="player" onBack={onClose} initial={title} label={`${count} ${name}s opened`} className="bk-reveal" data-reveal-grid>
+    <h2 ref={title} tabIndex={-1} className="ds-takeover-title v10-dialog-title">{count} {name}s</h2>
     <p className="bk-reveal-sum">{items.length} items · {rare} rare or better · all in the stockroom</p>
     <ul className="bk-reveal-grid">{order.map((i, n) => <li key={i.uid} data-rarity={i.rarity} style={{ ...rarityStyle(i.rarity), animationDelay: `${Math.min(n, 30) * 40}ms` }}>
       <GearIcon defId={i.defId} rarity={i.rarity} /><small>{i.rarity}</small><b>{gearDef(i.defId).name}</b>
     </li>)}</ul>
-    <div className="bk-reveal-actions">
-      <button type="button" className="g6-btn primary" onClick={() => { onEquip(); onClose(); }}><span>Equip best</span></button>
-      <button type="button" className="g6-btn" onClick={onClose}><span>Done</span></button>
+    <div className="ds-takeover-cta bk-reveal-actions">
+      <button type="button" className="ds-btn ds-btn--primary ds-press" onClick={() => { onEquip(); onClose(); }}>Equip best</button>
+      <button type="button" className="ds-btn ds-btn--secondary ds-press" onClick={onClose}>Done</button>
     </div>
-  </div>;
-}
-
-/** Full-screen chest opening: the chest shakes, the lid pops, then each item flies out ~180 ms apart. */
-export function ChestReveal({ chest, items, onEquip, onClose }: { chest: ChestId; items: ItemInstance[]; onEquip: () => void; onClose: () => void }) {
-  useBack(true, onClose);
-  const box = useRef<HTMLDivElement>(null), title = useRef<HTMLHeadingElement>(null); // v1.0 W5 R-033: take, trap, return focus
-  useDialogFocus(true, box, title);
-  const name = CHESTS.find(c => c.id === chest)?.name ?? 'Chest';
-  return <div className="g6-reveal" role="dialog" aria-modal="true" aria-label={`${name} opened`} ref={box}>
-    <div className="g6-reveal-stage">
-      <h2 className="g6-reveal-title" ref={title} tabIndex={-1}>{name}</h2>
-      <ChestArt id={chest} opening />
-      <ul className="g6-reveal-items">{items.map((i, n) => <li key={i.uid} className={`g6-reveal-item ${TOP_TIER.has(i.rarity) ? 'burst' : ''}`} data-rarity={i.rarity}
-        style={{ ...rarityStyle(i.rarity), animationDelay: `${900 + n * 180}ms` }}>
-        <GearIcon defId={i.defId} rarity={i.rarity} className="big" />
-        <span className="g6-rarity">{i.rarity}</span>
-        <b>{gearDef(i.defId).name}</b>
-        {i.affix && <small>+{fmt(i.affix.stat, i.affix.value)} {STAT_SHORT[i.affix.stat]}</small>}
-      </li>)}</ul>
-      <div className="g6-reveal-actions" style={{ animationDelay: `${900 + items.length * 180}ms` }}>
-        <button type="button" className="g6-btn primary" onClick={onEquip}><span>Equip best</span></button>
-        <button type="button" className="g6-btn" onClick={onClose}><span>Done</span></button>
-      </div>
-    </div>
-  </div>;
+  </Takeover>;
 }
 
 // ---------- screen ----------
