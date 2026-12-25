@@ -98,8 +98,10 @@ export interface LockHandlers {
 /**
  * Hold the company lock for the life of the page. Without Web Locks the tab is granted at once (the revision check
  * and the storage event guard it). `steal()` is the "Use it here" button; `release()` lets the lock go.
+ * v1.0 QA V1-07: `reclaim` (this tab ran the company until it reloaded a moment ago) takes the lock back from a tab
+ * that was queued behind it, instead of queueing behind that tab.
  */
-export function holdCompanyLock(locks: LockLike | null | undefined, on: LockHandlers): { steal(): void; release(): void } {
+export function holdCompanyLock(locks: LockLike | null | undefined, on: LockHandlers, opts: { reclaim?: boolean } = {}): { steal(): void; release(): void } {
   if (!locks) { queueMicrotask(() => on.onGranted(false)); return { steal: () => on.onGranted(true), release: () => {} }; }
   let releaseHeld: (() => void) | null = null;
   let queued: AbortController | null = null;
@@ -123,7 +125,10 @@ export function holdCompanyLock(locks: LockLike | null | undefined, on: LockHand
   };
   locks.request(COMPANY_LOCK, { ifAvailable: true }, lock => {
     if (lock) return hold(false)();
-    if (!disposed) { on.onBlocked(); wait(); }
+    if (disposed) return undefined;
+    // v1.0 QA V1-07: the lock went to a tab queued behind this one while it reloaded: take it back.
+    if (opts.reclaim) { locks.request(COMPANY_LOCK, { steal: true }, hold(true)).catch(lost); return undefined; }
+    on.onBlocked(); wait();
     return undefined;
   }).catch(lost);
   return {
@@ -134,6 +139,29 @@ export function holdCompanyLock(locks: LockLike | null | undefined, on: LockHand
     },
     release() { disposed = true; queued?.abort(); queued = null; releaseHeld?.(); },
   };
+}
+
+/**
+ * v1.0 QA V1-07: the handover note. The tab that runs the company writes it to its own sessionStorage when the page is
+ * unloaded (a reload, the update toast's Reload); sessionStorage survives a reload of the same tab and is not shared
+ * with other tabs. The reloaded page reads it once: within HANDOVER_MS it reclaims the company from whichever tab was
+ * queued behind it (the lock passed to that tab while this one reloaded). A tab reopened later queues as usual.
+ */
+export const HANDOVER_KEY = 'dungeon-architect:v04:handover';
+export const HANDOVER_MS = 15_000;
+type SessionLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+export function noteHandover(storage: SessionLike | undefined, now: number): void {
+  try { storage?.setItem(HANDOVER_KEY, String(now)); } catch { /* storage unavailable: the reload queues as before */ }
+}
+/** Read (and clear) the handover note: true when this tab held the company less than HANDOVER_MS ago. */
+export function takeHandover(storage: SessionLike | undefined, now: number): boolean {
+  try {
+    const raw = storage?.getItem(HANDOVER_KEY) ?? null;
+    if (raw === null) return false;
+    storage!.removeItem(HANDOVER_KEY);
+    const at = Number(raw);
+    return Number.isFinite(at) && at <= now && now - at < HANDOVER_MS;
+  } catch { return false; }
 }
 
 // ---------- backups ----------

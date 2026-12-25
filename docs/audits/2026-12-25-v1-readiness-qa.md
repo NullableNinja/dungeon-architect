@@ -25,12 +25,12 @@ Two Highs were found and fixed: V1-01 (the service worker could install a broken
 | V1-12 | From about Dungeon 50, gear rolled above Lv 100 is clamped to 100 on every reload, and a raid in progress loses its heroes' gear (the loot) and its statement | **High** | **fixed** (test-first) | `REX_PROBES` P2 round trip; `V1_PROBES` GL; `tests/v1-qa-fixes.test.ts` |
 | V1-02 | A save code is a checkpoint: export before a risky raid, import after a loss, and the same raid replays die for die | Medium | open (rule) | `V1_PROBES` SC4 |
 | V1-03 | A save code with hard line breaks (mail wrap, quoting) is refused as damaged | Medium | open | `V1_PROBES` SC5 |
-| V1-04 | Late-game fights at 4× CPU: long frames up to ~600 ms (C10); the recommended stance is simulated twice per Auto-continue fight | Medium | open | `v1-pw/perf-auto.cjs`, `profile.cjs`; `V1_PROBES` RS |
+| V1-04 | Late-game fights at 4× CPU: long frames up to ~600 ms (C10); the recommended stance is simulated twice per Auto-continue fight | Medium | partly fixed (`20261225-claude-v1-perfqa-001`: compositor animations, stance once a fight; 200 ms not yet met) | `v1-pw/perf-auto.cjs`, `profile.cjs`, `trace.cjs`; `V1_PROBES` RS |
 | V1-05 | A "Leave after the first fight" loop farms gear 3–4× faster than playing (door toll + milestone crate; no item theft on D1–2) | Medium | open (rule) | `V1_PROBES` MC |
-| V1-06 | Theft is avoided by parking valuables on benched monsters ("never a worn item") | Low | open (rule) | `V1_PROBES` TH |
-| V1-07 | Reload (update) in the tab that runs the company hands it to a queued background tab, possibly an old build | Low | open | `v1-pw/checks.cjs` (two tabs) |
-| V1-08 | Clock skew: after a fast clock is corrected, a closed tab's shift never ends until the clock catches up; a negative length shows as "under a minute" | Low | open | `V1_PROBES` SK |
-| V1-09 | The away sheet opens over the Incident Report when the game resumes at a raid's report | Low | open | `v1-pw/perf-auto.cjs` (screenshot) |
+| V1-06 | Theft is avoided by parking valuables on benched monsters ("never a worn item") | Low | **fixed** (`20261225-claude-v1-perfqa-001`: only gear worn at a post is safe) | `V1_PROBES` TH; `tests/v1-perfqa.test.ts` |
+| V1-07 | Reload (update) in the tab that runs the company hands it to a queued background tab, possibly an old build | Low | **fixed** (`20261225-claude-v1-perfqa-001`: the reloading holder takes the company back) | `v1-pw/checks.cjs` (two tabs); `tests/v1-perfqa.test.ts` |
+| V1-08 | Clock skew: after a fast clock is corrected, a closed tab's shift never ends until the clock catches up; a negative length shows as "under a minute" | Low | **fixed** (`20261225-claude-v1-perfqa-001`) | `V1_PROBES` SK; `tests/v1-perfqa.test.ts` |
+| V1-09 | The away sheet opens over the Incident Report when the game resumes at a raid's report | Low | **fixed** (`20261225-claude-v1-perfqa-001`: the away sheet first, then the report) | `v1-pw/perf-auto.cjs` (screenshot); `tests/v1-perfqa-ui.test.tsx` |
 | V1-10 | The version guard reads `"version":"3"` (a string) as damaged rather than newer | Low | open | `V1_PROBES` SC3 |
 | V1-11 | A failed service-worker install left a half-filled shell cache (~2 MB per failed version) until the next update | Low | **fixed** with V1-01 | `v1-pw/sw-stale.cjs` (`caches`) |
 

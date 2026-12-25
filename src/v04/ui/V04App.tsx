@@ -8,7 +8,7 @@ import { MAX_RANK, UNLOCKS } from '../engine/data';
 import { abbreviate } from '../engine/format';
 import { decodeSave, loadSave, V04_SAVE_KEY } from '../engine/save';
 // v0.9.2 Team A: one writer per tab (R-001), backups and failed writes (R-004)
-import { createCompanyWriter, freeSaveSpace, holdCompanyLock, pruneBackups, requestPersistence, writeBackup, type BackupEntry, type CompanyWriter, type LockLike } from './saveSlot';
+import { createCompanyWriter, freeSaveSpace, holdCompanyLock, noteHandover, pruneBackups, requestPersistence, takeHandover, writeBackup, type BackupEntry, type CompanyWriter, type LockLike } from './saveSlot';
 import { BackupRestore, SaveFailedBanner, TabLockSheet } from './SaveAlerts';
 import { actErrorText } from './act'; // v0.9.2 R-098
 import { createSaveScheduler, type SaveScheduler } from './saveScheduler';
@@ -226,9 +226,20 @@ export function V04App() {
     const r = writer.write(company);
     if (!r.ok && r.reason === 'failed') setSaveError(r.error);
   }, [writer]);
+  // v1.0 QA V1-07: a reload of the tab that runs the company (the update toast's Reload, or the browser's) takes it back
+  // from a tab that was queued behind it; the note lives in this tab's sessionStorage, read once at start-up.
+  const session = () => { try { return window.sessionStorage; } catch { return undefined; } };
+  const reclaim = useRef<boolean | null>(null);
+  if (reclaim.current === null) reclaim.current = typeof window !== 'undefined' && takeHandover(session(), Date.now());
+  useEffect(() => {
+    const leave = (e: PageTransitionEvent) => { if (!e.persisted && live.current && granted.current) noteHandover(session(), Date.now()); };
+    window.addEventListener('pagehide', leave);
+    return () => window.removeEventListener('pagehide', leave);
+  }, []);
   useEffect(() => {
     const locks = (navigator as Navigator & { locks?: LockLike }).locks;
     let pendingTakeOver = 0;
+    const again = !!reclaim.current; reclaim.current = false;
     const held = holdCompanyLock(locks, {
       onGranted: afterWait => {
         // After a wait or a steal, give the tab that let go a moment to flush its last change first.
@@ -238,7 +249,7 @@ export function V04App() {
       },
       onBlocked: goElsewhere,
       onLost: () => { saver.current?.flush(); goElsewhere(); }, // "Use it here" in another tab: save what this tab has, then step aside
-    });
+    }, { reclaim: again });
     lock.current = held;
     const onStorage = (e: StorageEvent) => { if (e.storageArea === window.localStorage && writer?.noteStorage(e.key, e.newValue)) goElsewhere(); };
     window.addEventListener('storage', onStorage);
@@ -330,6 +341,9 @@ export function V04App() {
   const marks = useMemo(() => badges(company, clock), [company, clock]);
   // v0.8 WP-05: the "While you were away" sheet on open and on resume; WP-11: the goals strip can switch tabs.
   const [awayOpen, closeAway] = useAwaySheet(company);
+  // v1.0 QA V1-09: the away sheet takes its turn in the guidance queue (one voice at a time), and a raid's Incident
+  // Report waits under it (CalmContext `away`), so the two never stack on resume.
+  const awayShown = useGuideTurn('away', 'away', awayOpen) && awayOpen;
   useTabRequests(t => go(targetOfTab(t)));
   /* end v0.8 WP-05 */
   // v0.8 rollout: a save the rollout has not looked at yet opens what it already has silently (no flood of cards).
@@ -429,12 +443,12 @@ export function V04App() {
     else if (id === 'hire') go({ room: 'hire' });
     else if (id === 'briefing') { play('tap'); setShellSheet('briefing'); }
   };
-  const away = <AwaySheet company={company} act={act} open={awayOpen} onClose={closeAway} onDefend={defendNow.mode === 'collect' ? defend : undefined} />;
+  const away = <AwaySheet company={company} act={act} open={awayShown} onClose={closeAway} onDefend={defendNow.mode === 'collect' ? defend : undefined} />;
   /* end v0.10 Defend */
 
   // v0.9.2 R-023 (REX-11): explainers wait while the away sheet, Settings, the promotion ceremony, a wallet sheet or the
   // unlock memo is up (open drawers are counted by the explainer itself).
-  const calmValue = { autopilot: settings.autopilot, raidOnScreen: false, overlay: awayOpen || settingsOpen || ceremony !== null || wallet !== null || memo.length > 0 };
+  const calmValue = { autopilot: settings.autopilot, raidOnScreen: false, overlay: awayOpen || settingsOpen || ceremony !== null || wallet !== null || memo.length > 0, away: awayShown };
   if (raidMode) return <CalmContext.Provider value={calmValue}><main className="v4-app v6-raid-mode">
     <ThemeArtVars />{/* v0.9 theme-library art as CSS variables */}
     <div className="v4-content v6-raid-content">{saveFailed}{dungeons}</div>
