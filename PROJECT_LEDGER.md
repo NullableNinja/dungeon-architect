@@ -3284,3 +3284,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - `npm run build` OK. 12 validators, the processor test and the bake check PASS.
   - Whole phone suite: local config on port 4805, `--retries=1`, `--trace off`. 68 passed, 1 flaky, 1 skipped (the touch test runs on the phone project only). The flaky test is town.e2e, where a "Got it" card covered the Town tab; it passed on retry. The 5 remodel-drag tests passed first time on both projects.
 - Screenshots: session scratchpad `remodel-drag/v14/`. [Work log](worklogs/claude/20261225-claude-remodel-drag-002.md).
+
+<!-- change: 20261225-claude-cpu-timing-001 -->
+### 20261225-claude-cpu-timing-001 — test: the threat-read cost check measures CPU time, not wall time
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Test-only.
+- **What failed:** release.sh 0.15.0 stopped on `tests/v08-threat-advice.test.tsx` "is cheap" (30 ms budget). It read 232 ms in the suite and 199 ms when retried alone, under a load average of about 38 on 4 cores. Several agents had already seen it fail on untouched bases.
+- **Fix:** the check now measures `process.cpuUsage()` (this process's user + system time), with `performance.now()` as the fallback outside Node. The 30 ms budget is unchanged; the measurement just isn't inflated by other processes.
+- **Evidence:** in the release copy, `npx vitest run tests/v08-threat-advice.test.tsx` passes 17/17 at the same load. [Work log](worklogs/claude/20261225-claude-cpu-timing-001.md).
