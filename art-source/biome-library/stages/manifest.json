@@ -1683,6 +1683,246 @@
         "height": 334,
         "estimated": false
       }
+    },
+    {
+      "id": "kitchen-battle-v1",
+      "biome": "kitchen",
+      "kind": "battle",
+      "variant": 1,
+      "file": "../kitchen/battle.webp",
+      "existing": true,
+      "place": "the line",
+      "camera": "straight",
+      "floorBand": {
+        "y": 624,
+        "height": 400,
+        "estimated": true
+      }
+    },
+    {
+      "id": "kitchen-battle-v2",
+      "biome": "kitchen",
+      "kind": "battle",
+      "variant": 2,
+      "file": "kitchen-battle-v2.webp",
+      "existing": false,
+      "place": "The Walk-in Cooler",
+      "camera": "straight",
+      "floorBand": {
+        "y": 690,
+        "height": 334,
+        "estimated": false
+      }
+    },
+    {
+      "id": "kitchen-battle-v3",
+      "biome": "kitchen",
+      "kind": "battle",
+      "variant": 3,
+      "file": "kitchen-battle-v3.webp",
+      "existing": false,
+      "place": "The Pot Wash",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 622,
+        "height": 402,
+        "estimated": false
+      }
+    },
+    {
+      "id": "kitchen-battle-v4",
+      "biome": "kitchen",
+      "kind": "battle",
+      "variant": 4,
+      "file": "kitchen-battle-v4.webp",
+      "existing": false,
+      "place": "The Pastry Station",
+      "camera": "deep",
+      "floorBand": {
+        "y": 604,
+        "height": 420,
+        "estimated": false
+      }
+    },
+    {
+      "id": "kitchen-boss_mini-v1",
+      "biome": "kitchen",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "../kitchen/boss_mini.webp",
+      "existing": true,
+      "place": "the range",
+      "camera": "straight",
+      "floorBand": {
+        "y": 638,
+        "height": 386,
+        "estimated": true
+      }
+    },
+    {
+      "id": "kitchen-boss_mini-v2",
+      "biome": "kitchen",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "kitchen-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Expo Window",
+      "camera": "straight",
+      "floorBand": {
+        "y": 622,
+        "height": 402,
+        "estimated": false
+      }
+    },
+    {
+      "id": "kitchen-boss_mini-v3",
+      "biome": "kitchen",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "kitchen-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Spice Pantry",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 638,
+        "height": 386,
+        "estimated": false
+      }
+    },
+    {
+      "id": "kitchen-boss_mini-v4",
+      "biome": "kitchen",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "kitchen-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Staff Meal Table",
+      "camera": "deep",
+      "floorBand": {
+        "y": 614,
+        "height": 410,
+        "estimated": false
+      }
+    },
+    {
+      "id": "kitchen-boss_mid-v1",
+      "biome": "kitchen",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "../kitchen/boss_mid.webp",
+      "existing": true,
+      "place": "the dining room door",
+      "camera": "straight",
+      "floorBand": {
+        "y": 650,
+        "height": 374,
+        "estimated": true
+      }
+    },
+    {
+      "id": "kitchen-boss_mid-v2",
+      "biome": "kitchen",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "kitchen-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Banquet Hall",
+      "camera": "straight",
+      "floorBand": {
+        "y": 690,
+        "height": 334,
+        "estimated": false
+      }
+    },
+    {
+      "id": "kitchen-boss_mid-v3",
+      "biome": "kitchen",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "kitchen-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Butchery",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 626,
+        "height": 398,
+        "estimated": false
+      }
+    },
+    {
+      "id": "kitchen-boss_mid-v4",
+      "biome": "kitchen",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "kitchen-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Grill Pit",
+      "camera": "deep",
+      "floorBand": {
+        "y": 636,
+        "height": 388,
+        "estimated": false
+      }
+    },
+    {
+      "id": "kitchen-boss_final-v1",
+      "biome": "kitchen",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "../kitchen/boss_final.webp",
+      "existing": true,
+      "place": "the heart oven",
+      "camera": "straight",
+      "floorBand": {
+        "y": 600,
+        "height": 424,
+        "estimated": true
+      }
+    },
+    {
+      "id": "kitchen-boss_final-v2",
+      "biome": "kitchen",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "kitchen-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Pass",
+      "camera": "straight",
+      "floorBand": {
+        "y": 690,
+        "height": 334,
+        "estimated": false
+      }
+    },
+    {
+      "id": "kitchen-boss_final-v3",
+      "biome": "kitchen",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "kitchen-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Hellfire Rotisserie",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 619,
+        "height": 405,
+        "estimated": false
+      }
+    },
+    {
+      "id": "kitchen-boss_final-v4",
+      "biome": "kitchen",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "kitchen-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Chef's Table",
+      "camera": "deep",
+      "floorBand": {
+        "y": 598,
+        "height": 426,
+        "estimated": false
+      }
     }
   ]
 }

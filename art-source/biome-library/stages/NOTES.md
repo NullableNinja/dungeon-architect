@@ -39,3 +39,9 @@ Doc 56 keeps the variant 1 source bytes and floor estimates. The validator check
 - The twelve new scenes use measured floors from y597–690, with maximum horizon peak distance 9 px. The greatest strong floor-edge share is 1.151%, and the closest pair of same-kind scenes differs by 30.76/255.
 - At 390 px, two unit silhouettes stand clear of the fixtures in each of the 16 decoded scenes. The Franking Room and the Pneumatic Exchange use separately refined compositions. The returns rail and the Eternal Queue ropes sit above the foreground in the decoded images. The four Hearts remain separate by the landmarks and camera views.
 - The preserved variants for the counter and the heart of the sorter emit diagnostic horizon notes. All four inherited foregrounds pass the floor openness gate, with their source bytes and estimates retained.
+
+## SC-8 · Hell’s Kitchen
+
+- The twelve new scenes use measured floors from y598–690, with maximum horizon peak distance 11 px. The greatest strong floor-edge share is 0.242%, and the closest pair of same-kind scenes differs by 27.36/255.
+- At 390 px, two unit silhouettes stand clear of the fixtures in each of the 16 decoded scenes. The Expo Window retains the warming lights, plates and enough of the blank ticket rail to identify it after framing. The pastry corridor, staff table, grill and Chef’s Table recede separately in the four deep scenes.
+- The preserved variants for the range and the dining room door emit diagnostic horizon notes. All four inherited foregrounds pass the floor openness gate, with their source bytes and estimates retained.
