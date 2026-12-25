@@ -130,7 +130,7 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Narration strip shows the punchline (3 lines, flavour first) | R-013, DANA-04 | built, in review (`20261224-claude-v1-content-001`) |
 | Store blurb and screenshot storyboard for v1.0 | DANA pitch | draft for Tommy ([doc 49](49_STORE_COPY.md)) |
 | Narrative pass over W4 placeholder copy (Handbook pages, glossary, tour lines, premise, invites) | W4 report | todo (narrative owner) |
-| Tips & memos archive; New departments tray; "Staff it" on threat rows | R-057, W4 report | Tips & memos (Handbook) and the New departments tray (HQ) built, in review (`20261224-claude-v1-polish-001`); "Staff it" on threat rows still todo |
+| Tips & memos archive; New departments tray; "Staff it" on threat rows | R-057, W4 report | Tips & memos (Handbook) and the New departments tray (HQ) built, in review (`20261224-claude-v1-polish-001`); "Staff it" on the Incident Report's threat rows built, in review (`20261225-claude-v1-backlog-002`): an empty or Risky gate takes the strongest break-room monsters, or swaps its weakest seat for a stronger one; that dungeon only; disabled with the reason when nobody stronger is free or a fight is on |
 | Line pools, second pass: Workplace Incident line variants, story-party lines on a retried slot, the two promotion cameos and other fixed-key staff cameos | W7 report (`20261224-claude-v1-content-001`) | todo (needs shared-component keys; narrative owner) |
 
 ### W8 — Platform (C10, C11, C2)

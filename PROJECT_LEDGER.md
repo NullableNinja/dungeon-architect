@@ -4356,3 +4356,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Evidence:** tsc 0; the affected suites pass, plus the new `v1-art-table` and `v1-lazy-chunks` tests; art loads with 0 errors on the built page. Timings were not settled: the A/B probe ran at load average 72–81 on 4 cores (numbers in the work log).
 - **Shared files touched:** `RaidView.tsx` (one import), `lazyScreens.ts`, `main.tsx`, `StatementJuice.tsx`, `memoLog.ts`. [Work log](worklogs/claude/20261225-claude-v1-backlog-001.md).
 
+<!-- change: 20261225-claude-v1-backlog-002 -->
+### 20261225-claude-v1-backlog-002 — v1.0 W7 R-057: "Staff it" on threat rows
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team); branch v1-backlog.
+- On the Incident Report, each threat row that reads Unstaffed or Risky gets a one-tap "Staff it" (`ui/staffIt.ts`). It takes the strongest break-room monsters for the gate's open seats, or swaps out the weakest seat for a stronger one. It works only on that dungeon, built from `station`, `monsterPower` and `staffAll` (`only`). It is disabled with the reason when nobody stronger is free or a fight is on. Doc 43 W7.
+- **Evidence:** `tests/v1-staff-it.test.tsx` 4/4; `v1-a11y` and `v08-threat-advice` pass (one timeout under load, which passes alone); tsc 0.
+- **Shared files touched:** `RaidView.tsx` (one prop), `Threat08.tsx`. [Work log](worklogs/claude/20261225-claude-v1-backlog-002.md).
+
