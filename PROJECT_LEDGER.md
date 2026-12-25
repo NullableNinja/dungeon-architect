@@ -3116,3 +3116,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date 2026-12-25 UTC. Codex, `codex/town-t2`.
 - Merged review base `31f5af6`, keeping upstream and Town ledger records. No Town source art or runtime asset bytes changed.
 - The Town source and ledger validators passed. [Work log](worklogs/codex/20261225-codex-town-t2-sync-001.md).
+
+<!-- change: 20261225-codex-town-t3-001 -->
+### 20261225-codex-town-t3-001 — Item 17 T3 Town civic facades and interiors
+- Date 2026-12-25 America/Chicago. Codex, branch `codex/town-t3` on T2.
+- Delivered 30 exact-size lossless WebPs and corresponding PNG layers for the Boardroom, Training, Archive, Shareholder Relations, Notice Board, Branch Offices and six interiors. [Street proof](art-source/town-library/gallery/t3-street.webp) · [Interior proofs](art-source/town-library/gallery/t3-interiors.webp).
+- Cumulative source validation passed all 94 Doc 59 files. The T3 validator passed 30 files, and the earlier assets were preserved. [Work log](worklogs/codex/20261225-codex-town-t3-001.md).
+- T1–T3 sources are ready for review. Claude owns game wiring and device verification.
+
+<!-- change: 20261225-codex-town-t3-sync-001 -->
+### 20261225-codex-town-t3-sync-001 — synchronize Town T3 review branch
+- Date 2026-12-25 UTC. Codex, `codex/town-t3`.
+- Merged review base `817353b`, keeping upstream and Town ledger records. No Town source art or runtime asset bytes changed.
+- The Town source and ledger validators passed. [Work log](worklogs/codex/20261225-codex-town-t3-sync-001.md).

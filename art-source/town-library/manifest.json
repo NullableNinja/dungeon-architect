@@ -641,6 +641,306 @@
       "w": 312,
       "h": 498,
       "batch": "T2"
+    },
+    {
+      "file": "src/v04/art/v05/town/boardroom-base.webp",
+      "id": "boardroom",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 328,
+      "h": 708,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/boardroom-lit.webp",
+      "id": "boardroom",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 328,
+      "h": 708,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/boardroom-envelope-1.webp",
+      "id": "boardroom",
+      "layer": "animated",
+      "part": "envelope",
+      "frame": 1,
+      "w": 328,
+      "h": 708,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/boardroom-envelope-2.webp",
+      "id": "boardroom",
+      "layer": "animated",
+      "part": "envelope",
+      "frame": 2,
+      "w": 328,
+      "h": 708,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/training-base.webp",
+      "id": "training",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 320,
+      "h": 520,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/training-lit.webp",
+      "id": "training",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 320,
+      "h": 520,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/training-desks-1.webp",
+      "id": "training",
+      "layer": "animated",
+      "part": "desks",
+      "frame": 1,
+      "w": 320,
+      "h": 520,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/training-desks-2.webp",
+      "id": "training",
+      "layer": "animated",
+      "part": "desks",
+      "frame": 2,
+      "w": 320,
+      "h": 520,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/archive-base.webp",
+      "id": "archive",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 280,
+      "h": 506,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/archive-lit.webp",
+      "id": "archive",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 280,
+      "h": 506,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/archive-drawer-1.webp",
+      "id": "archive",
+      "layer": "animated",
+      "part": "drawer",
+      "frame": 1,
+      "w": 280,
+      "h": 506,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/archive-drawer-2.webp",
+      "id": "archive",
+      "layer": "animated",
+      "part": "drawer",
+      "frame": 2,
+      "w": 280,
+      "h": 506,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/archive-drawer-3.webp",
+      "id": "archive",
+      "layer": "animated",
+      "part": "drawer",
+      "frame": 3,
+      "w": 280,
+      "h": 506,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/shareholders-base.webp",
+      "id": "shareholders",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 368,
+      "h": 632,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/shareholders-lit.webp",
+      "id": "shareholders",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 368,
+      "h": 632,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/shareholders-frames-1.webp",
+      "id": "shareholders",
+      "layer": "animated",
+      "part": "frames",
+      "frame": 1,
+      "w": 368,
+      "h": 632,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/shareholders-frames-2.webp",
+      "id": "shareholders",
+      "layer": "animated",
+      "part": "frames",
+      "frame": 2,
+      "w": 368,
+      "h": 632,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/shareholders-frames-3.webp",
+      "id": "shareholders",
+      "layer": "animated",
+      "part": "frames",
+      "frame": 3,
+      "w": 368,
+      "h": 632,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/noticeboard-base.webp",
+      "id": "noticeboard",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 216,
+      "h": 398,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/noticeboard-notes-1.webp",
+      "id": "noticeboard",
+      "layer": "animated",
+      "part": "notes",
+      "frame": 1,
+      "w": 216,
+      "h": 398,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/noticeboard-notes-2.webp",
+      "id": "noticeboard",
+      "layer": "animated",
+      "part": "notes",
+      "frame": 2,
+      "w": 216,
+      "h": 398,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/noticeboard-notes-3.webp",
+      "id": "noticeboard",
+      "layer": "animated",
+      "part": "notes",
+      "frame": 3,
+      "w": 216,
+      "h": 398,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/branches-base.webp",
+      "id": "branches",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 280,
+      "h": 448,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/branches-lit.webp",
+      "id": "branches",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 280,
+      "h": 448,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/interior-tavern-base.webp",
+      "id": "interior-tavern",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 780,
+      "h": 232,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/interior-forge-base.webp",
+      "id": "interior-forge",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 780,
+      "h": 232,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/interior-treasury-base.webp",
+      "id": "interior-treasury",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 780,
+      "h": 232,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/interior-mergers-base.webp",
+      "id": "interior-mergers",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 780,
+      "h": 232,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/interior-boardroom-base.webp",
+      "id": "interior-boardroom",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 780,
+      "h": 232,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/interior-training-base.webp",
+      "id": "interior-training",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 780,
+      "h": 232,
+      "batch": "T3"
     }
   ]
 }
