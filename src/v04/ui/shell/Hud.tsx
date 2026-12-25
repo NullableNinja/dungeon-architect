@@ -1,5 +1,5 @@
 // The 52 px HUD (Package D §4, prototype 02): the rank in its review ring (Career), the two currencies that matter on
-// this screen as ticket stubs with a +, and the menu (Settings, Handbook, Everything A to Z, Clock out). Every other
+// this screen as ticket stubs with a +, and the menu (Settings, Handbook, Everything A to Z). Every other
 // currency is in the wallet sheet behind any +. Presentation only.
 import { useEffect, useRef, useState } from 'react';
 import type { CompanyState } from '../../engine/company';

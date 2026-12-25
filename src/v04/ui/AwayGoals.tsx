@@ -32,7 +32,8 @@ import { postOf } from '../engine/dungeon';
 import './away.css';
 import { Odometer as SysOdometer } from './system/Odometer'; // Package D §6
 import { collect } from './system/collect';
-import { reducedMotion } from './system/feel'; // Package D §6: source, travel, landing, settle
+import { reducedMotion } from './system/feel';
+import type { ShiftReport } from './polish/shift'; // Package C §7: the shift report rides on the welcome-back sheet // Package D §6: source, travel, landing, settle
 
 /**
  * v0.8 WP-05 (the "While you were away" haul sheet and Collect all) and WP-11 (the Now / Today / Long goals strip).
@@ -105,13 +106,21 @@ export function useAwaySheet(company: CompanyState): [boolean, () => void] {
   return [open, useCallback(() => setOpen(false), [])];
 }
 
+/** Package C §7: the last shift in one line, numbers first ("Last shift, 24 min: 6 raids won, 1 lost, +12.4K gold. Best: …"). */
+export function shiftLine(r: ShiftReport): string {
+  const min = Math.max(1, Math.round((r.endedAt - r.startedAt) / 60_000));
+  const len = min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`;
+  return `Last shift, ${len}: ${r.won} raid${r.won === 1 ? '' : 's'} won${r.lost ? `, ${r.lost} lost` : ''}${r.gold > 0 ? `, +${abbreviate(r.gold)} gold` : ''}.${r.best ? ` Best: ${r.best.text}.` : ''}`;
+}
+
 function TallyRow({ to, delay }: { to: number; delay: number }) {
   const v = useCountUp(to, { delay, ticks: true });
   return <>+{abbreviate(v)}</>;
 }
 
 /** The "While you were away" sheet: totals across every supervised dungeon and one Collect all. */
-export function AwaySheet({ company, act, open, onClose, now: fixedNow, onDefend }: { company: CompanyState; act: Act; open: boolean; onClose: () => void; now?: number; /** v0.10 navigation: "Collect & defend" (collect, close, open the next raid). */ onDefend?: () => void }) {
+export function AwaySheet({ company, act, open, onClose, now: fixedNow, onDefend, shift = null }: { company: CompanyState; act: Act; open: boolean; onClose: () => void; now?: number; /** v0.10 navigation: "Collect & defend" (collect, close, open the next raid). */ onDefend?: () => void;
+  /** Package C §7: the welcome-back sheet is the shift report: the report due now, filed when the sheet closes */ shift?: ShiftReport | null }) {
   const [snapshot, setSnapshot] = useState<AwaySummary | null>(null);
   const [filed, setFiled] = useState(false);
   const tally = useRef<HTMLDivElement>(null);
@@ -153,9 +162,9 @@ export function AwaySheet({ company, act, open, onClose, now: fixedNow, onDefend
         <Sheet kind="statement" title="While you were away" level={2}
           meta={[['Away', awayText(s.awayHours, s.capped, s.capHours)], ['Supervisors', `${s.dungeons.length} ${s.dungeons.length === 1 ? 'dungeon' : 'dungeons'}`]]}
           stamp={filed ? <span className="v8-stamp-slam" key="filed"><Stamp text="Filed" tone="approved" /></span> : <Stamp text="Pending" tone="pending" />}>
-          {news.length > 0 && <section className="v1p-news" aria-labelledby="v1p-news-h">
+          {(news.length > 0 || shift) && <section className="v1p-news" aria-labelledby="v1p-news-h">
             <h3 className="v1p-news-h" id="v1p-news-h">Since you left</h3>
-            <ul>{news.map(h => <li key={h.id} data-headline={h.id}>{h.text}</li>)}</ul>
+            <ul>{shift && <li data-headline="last-shift">{shiftLine(shift)}</li>}{news.slice(0, shift ? 2 : 3).map(h => <li key={h.id} data-headline={h.id}>{h.text}</li>)}</ul>
           </section>}
           <div ref={tally} className="v8-away-tally">
             <p className="em-haul"><b><TallyRow to={s.gold} delay={120} /></b><span>gold{s.souls ? <> · <TallyRow to={s.souls} delay={240} /> souls</> : null}{s.gems ? <> · +{s.gems} gem{s.gems === 1 ? '' : 's'}</> : null}{s.items ? <> · +{s.items} gear</> : null}</span></p>

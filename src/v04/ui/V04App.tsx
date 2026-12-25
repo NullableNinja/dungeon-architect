@@ -23,8 +23,9 @@ import { explainerDue, nextExplainer } from './help/seen';
 import { CHESTS, chestPrice } from '../engine/treasury';
 import { useBack } from './nav';
 // v0.10 navigation (docs/42_NAVIGATION.md): rooms, the Defend button, Company HQ, focus management
-import { DefendButton, DefendFix, EverythingIndex, HqScreen, MainBar, RoomBack, RoomHeader } from './Navigation';
-import { barOf, hqGroups, isTabRoot, PARENT, quickActions, targetOfTab, targetOfWhere, type BarItem, type CompanySection, type GearSection, type NavTarget, type QuickId, type Room } from './rooms';
+import { DefendButton, DefendFix, EverythingIndex, MainBar, RoomBack, RoomHeader } from './Navigation';
+import { HqDesk } from './hq/HqDesk'; // Package D §10 + Package C §6: HQ is the calm desk
+import { barOf, hqGroups, isTabRoot, PARENT, targetOfTab, targetOfWhere, type BarItem, type CompanySection, type GearSection, type NavTarget, type Room } from './rooms';
 // Package D §4 / Package B §2: the HUD, the menu, the wallet sheet, and Home as the Town
 import { coinsFor, Hud, Menu, WalletSheet } from './shell/Hud';
 import { TownScreen } from './town/TownScreen';
@@ -418,11 +419,9 @@ export function V04App() {
   }, [shiftOpen, shiftCalm, drawerOpen]);
   const closeShift = useCallback(() => { setShiftOpen(false); shift.file(); }, [shift]);
   const shiftShown = useOverlay('shift', 'popup', shiftOpen);
-  const clockOut = () => {
-    const reported = shift.clockOut();
-    play('stamp'); setSettingsOpen(false);
-    setToast(reported ? 'Clocked out. Your shift report will be on your desk next time.' : 'Clocked out. See you next shift.');
-  };
+  // Package C decision 7 (docs/43): Clock out is retired everywhere (Menu, Settings, HQ, the statement). A shift still
+  // ends after 2 minutes away, and the welcome-back sheet carries its report; the statement's stop cue stays a note.
+  const stopCue = useCallback(() => {}, []);
   // ---------- v1.0 polish (R-057): Tips & memos replays, and departments visited ----------
   const replayDept = (id: FeatureId) => {
     act(c => markVisited(c, [id]));
@@ -439,7 +438,7 @@ export function V04App() {
   }), [act, go]);
   const dungeons = <DungeonsScreen company={company} act={act} speed={settings.speed} onSpeed={speed => setSettings((s: typeof settings) => ({ ...s, speed }))}
     autopilot={settings.autopilot} onAutopilot={autopilot => setSettings((s: typeof settings) => ({ ...s, autopilot }))}
-    showRaid={raidOpen} onRaidOpen={setRaidOpen} onClockOut={clockOut} shiftStart={shift.startedAt} />;
+    showRaid={raidOpen} onRaidOpen={setRaidOpen} onClockOut={stopCue} shiftStart={shift.startedAt} />;
 
   // ---------- v0.10 navigation: the Defend button (docs/42) ----------
   // The party and threat read for the next raid run battle previews, so they are memoised on what changes the crew's
@@ -469,16 +468,12 @@ export function V04App() {
     act(c => runFix(c, f, Date.now()), 'level');
   };
   const today = localDateKey(new Date(clock));
-  const quick = useMemo(() => quickActions(company, clock, today), [company, clock, today]);
-  const quickAction = (id: QuickId) => {
-    if (id === 'collect') { const all = awaySummary(company, Date.now()); collectFx({ from: recentPress(), gold: all.gold, souls: all.souls }, () => act(c => collectAll(c, Date.now()))); buzz(20); } // Package D §6: the HQ pill
-    else if (id === 'staff') act(c => autoStaff(c, frontierOf(c).n), 'level');
-    else if (id === 'hire') go({ room: 'hire' });
-    else if (id === 'briefing') { play('tap'); setShellSheet('briefing'); }
-  };
+  // Package D §10: the frequent free jobs (collect, post idle staff, a free hire, the Briefing) are the HQ desk's in-tray.
   // Package D §9: the away sheet is the game's own, so it waits its turn (after a promotion, before memos and toasts).
   const awayShown = useOverlay('away', 'sheet', awayOpen, { origin: 'game', tier: TIER.sheet + 1.5 });
-  const away = <AwaySheet company={company} act={act} open={awayShown} onClose={closeAway} onDefend={defendNow.mode === 'collect' ? defend : undefined} />;
+  // Package C §7: the welcome-back sheet is the shift report (the report due now is shown on it and filed with it).
+  const closeAwayAndFile = useCallback(() => { closeAway(); if (shift.report) shift.file(); }, [closeAway, shift]);
+  const away = <AwaySheet company={company} act={act} open={awayShown} onClose={closeAwayAndFile} onDefend={defendNow.mode === 'collect' ? defend : undefined} shift={shift.report} />;
   /* end v0.10 Defend */
 
   // v0.9.2 R-023 (REX-11): explainers wait while the away sheet, Settings, the promotion ceremony, a wallet sheet or the
@@ -511,10 +506,9 @@ export function V04App() {
       {saveFailed /* v0.9.2 R-004 */}
       {room === 'town' && <TownScreen company={company} now={clock} today={today} onGo={go} />}
       {room === 'dungeons' && dungeons}
-      {room === 'hq' && <HqScreen groups={hqGroups(company, clock, today, companyBadge(company))} quick={quick} onAction={quickAction}
-        onGo={(t, feature) => { if (feature) act(c => markVisited(c, [feature])); go(t); }}
-        tray={<NewDepartmentsTray company={company} onOpen={replayDept} onClear={ids => act(c => markVisited(c, ids))} />}
-        footer={<button type="button" className="v4-secondary v1p-clock-btn ux2-clock-top" data-clock-out onClick={clockOut} title="Ends this shift. A one-page shift report waits for you next time.">Clock out</button>} />}
+      {room === 'hq' && <HqDesk company={company} act={act} now={clock} today={today} groups={hqGroups(company, clock, today, companyBadge(company))}
+        onGo={(t, feature) => { if (feature) act(c => markVisited(c, [feature])); go(t); }} onAtoZ={() => setShellSheet('everything')}
+        after={<NewDepartmentsTray company={company} onOpen={replayDept} onClear={ids => act(c => markVisited(c, ids))} />} />}
       <Suspense fallback={null}>
       {room === 'crew' && <div className="ds-crew-hire"><button type="button" className="ds-btn ds-btn--secondary ds-press" data-crew-hire onClick={() => go({ room: 'hire' })}>
         <UiIcon name="tavern" />Hire monsters at the Tavern{marks.hire && <span className="v10-badge free">Free hire</span>}</button></div>}{/* Package B: hiring from Crew */}
@@ -559,8 +553,6 @@ export function V04App() {
         <Segment legend="Motion" value={settings.motion ?? motionMode()} options={[{ value: 'full', label: 'Full' }, { value: 'reduced', label: 'Reduced' }]}
           onChange={motion => setSettings((s: typeof settings) => ({ ...s, motion }))} />
         <p className="v4-muted small v8u-setting-note">Reduced swaps slides and bounces for fades. Starts as your phone’s setting.</p>
-        <button type="button" className="v4-secondary v1p-clock-btn" data-clock-out onClick={clockOut}>Clock out</button>{/* v1.0 polish R-026; v1.0 UX pass 2 (C3): near the top */}
-        <p className="v4-muted small v8u-setting-note">Ends this shift. A one-page shift report waits for you next time you open the company.</p>
         {/* v0.8 rollout: veterans and testers can open every department at once (saved with the company). */}
         <label className="v4-toggle"><input type="checkbox" checked={showAllFeatures(company)} onChange={e => { const on = e.target.checked; act(c => setShowAllFeatures(c, on)); }} /> Show all features</label>
         <p className="v4-muted small v8u-setting-note">Departments normally open as your company grows. This shows them all now.</p>

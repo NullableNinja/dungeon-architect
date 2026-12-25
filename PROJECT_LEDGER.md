@@ -4194,3 +4194,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Shared files touched: reward/RewardReveal.tsx, reward/moments.ts (optional `tier`), LootCeremony.tsx, V04App.tsx (the Ceremony).
 - Evidence: tsc 0; tests/v1-ladder.test.tsx 12/12; reward, juice and a11y files 77/77. Full gates in the gate run. [Work log](worklogs/claude/20261225-claude-pkgD-feel-002.md).
 - Step 1's gate run (1502daf, frozen checkout, 4 CPUs at load average 25–41): tsc 0; build OK; 16 validators PASS; `LONG_GUARDS=1` v10-balance 54 passed; vitest 2116 passed, 1 failed, 77 skipped (the failure: v10-balance's engine-only "3-incident cap" test at its 60 s timeout under load); e2e (local config, port 4835, `--retries=1`, `--trace off`) 71 passed, 2 flaky (passed on retry), 1 skipped.
+
+<!-- change: 20261225-claude-pkgD-feel-003 -->
+### 20261225-claude-pkgD-feel-003 — Package D feel step 4: HQ as a grid, the calm desk, Clock out retired
+- Date: 2026-12-25 UTC. Actor: Claude (front-end sub-agent, Package D feel). Worktree branch; not pushed; version unchanged.
+- **The desk** (`src/v04/ui/hq/`): the Career card, search over the HQ rows and A to Z (A to Z stays one tap away), one **in-tray** (every free claim with its own button, Claim all, a CLAIMED stamp; an empty tray says "A good place to stop"), nine tiles with one number each (Branch Offices shows total takings and "Level all ready"), and chips for the places in the bar, Town and Menu. Every `data-hq` destination is kept under `.v10-hq`. Red only in the tray.
+- **Clock out retired** from Settings, HQ and the statement (the stop cue stays a note). The welcome-back sheet carries the due shift report as its first line and files it on close.
+- Shared files touched: V04App.tsx, Navigation.tsx (HqScreen and QuickRow removed), AwayGoals.tsx, ux2/StopCue.tsx, system.css, ux2.css and v1-polish.css (baseline lowered), the lint test (hq/ and dice/ linted as system folders), v1-polish and v1-ux2 tests.
+- Evidence: tsc 0; tests/v1-hq-desk.test.tsx 7/7; screenshots `pkgD-feel/04-hq-*` (0 text under 12 px, 0 targets under 44 px). Full gates in the gate run. [Work log](worklogs/claude/20261225-claude-pkgD-feel-003.md).

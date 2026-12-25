@@ -20,7 +20,7 @@
   "src/v04/ui/special/special.css": 63,
   "src/v04/ui/theme09.css": 627,
   "src/v04/ui/unlocks.css": 22,
-  "src/v04/ui/ux2/ux2.css": 71,
+  "src/v04/ui/ux2/ux2.css": 67,
   "src/v04/ui/v04.css": 240,
   "src/v04/ui/v05.css": 332,
   "src/v04/ui/v06.css": 396,
@@ -34,7 +34,7 @@
   "src/v04/ui/v09-remodel.css": 92,
   "src/v04/ui/v09.css": 31,
   "src/v04/ui/v092-saves.css": 15,
-  "src/v04/ui/v1-polish.css": 72,
+  "src/v04/ui/v1-polish.css": 71,
   "src/v04/ui/v1-screens.css": 192,
   "src/v04/ui/v10-battle.css": 21
 }
