@@ -55,411 +55,411 @@
   "throwing_stars": {
    "name": "Throwing Stars",
    "effect": "Every 2nd swing: two or more stars at 35%. Evolved, they Bleed.",
-   "flavor": "Multiple paper projectiles. Hazard pay not included.",
+   "flavor": "Each point was sharpened on company time.",
    "evolvedName": "Hazard Pay Stars",
    "evolvedFlavor": "Every star now leaves a bleeding complaint."
   },
   "fireball": {
    "name": "Fireball",
    "effect": "Every 3rd swing: 110% damage and Burn. Evolved, it splashes the rest.",
-   "flavor": "A scorching hit with lingering heat. Please notify facilities.",
+   "flavor": "Facilities would like the room temperature recorded in writing.",
    "evolvedName": "Inferno",
    "evolvedFlavor": "Flames spread to adjacent heroes. The fire drill was not hypothetical."
   },
   "chain_lightning": {
    "name": "Chain Lightning",
    "effect": "Every 3rd swing: jumps between foes and Shocks.",
-   "flavor": "A spark passed between heroes like an urgent email.",
+   "flavor": "The charge is travelling down the original thread.",
    "evolvedName": "Storm Front",
    "evolvedFlavor": "Shock ignores defense. The forwarding policy is absolute."
   },
   "ice_shard": {
    "name": "Ice Shard",
    "effect": "Every 3rd swing: 80%, may Freeze. Shatters a Burning foe.",
-   "flavor": "An icy projectile that may freeze a hero in place.",
+   "flavor": "Facilities keeps the thermostat behind glass.",
    "evolvedName": "Glacier",
    "evolvedFlavor": "Freezes the entire party once per fight. Mandatory pause."
   },
   "poison_cloud": {
    "name": "Poison Cloud",
    "effect": "Every 4th swing: poisons every foe. Evolved, the poison stacks.",
-   "flavor": "Applies poison to all heroes. Air quality concerns have been noted.",
+   "flavor": "The ventilation complaint has been marked resolved.",
    "evolvedName": "Toxic Workplace",
    "evolvedFlavor": "Poison stacks. No number of committees can dilute it."
   },
   "meteor": {
    "name": "Meteor",
    "effect": "Every 6th swing: 120% to every foe. Evolved, it also Freezes.",
-   "flavor": "A heavy impact hits every hero. Something is falling from management.",
+   "flavor": "Facilities has logged the impact as a ceiling repair.",
    "evolvedName": "Extinction Event",
    "evolvedFlavor": "Meteor also stuns. The meeting has been formally canceled."
   },
   "paper_cut": {
    "name": "Paper Cut",
    "effect": "Every 2nd swing: four cuts at 15% that Bleed. Evolved, seven cuts.",
-   "flavor": "Many small hits that inflict bleed. The paperwork fights back.",
+   "flavor": "The stationery budget finally drew attention.",
    "evolvedName": "Thousand Cuts",
    "evolvedFlavor": "An entire archive of tiny injuries. Please file carefully."
   },
   "arcane_memo": {
    "name": "Arcane Memo",
    "effect": "Every 3rd swing: 100%, ignores 30% of defence and all resistance.",
-   "flavor": "A spell that bypasses resistance. No exemptions apply.",
+   "flavor": "Operations would appreciate your immediate and involuntary attention.",
    "evolvedName": "Mandatory Reading",
    "evolvedFlavor": "Ignores resistance and lowers hero attack. Read it and weep."
   },
   "shredder": {
    "name": "Shredder",
    "effect": "Every 4th swing: six shreds at 12%, each with a 20% chance to Bleed. Evolved, every shred hits every foe.",
-   "flavor": "Confidential waste, delivered personally.",
+   "flavor": "Records Disposal would like everyone to stand well back.",
    "evolvedName": "Cross-Cut",
    "evolvedFlavor": "Strip-cut was for amateurs."
   },
   "coffee_spill": {
    "name": "Coffee Spill",
    "effect": "Every 3rd swing: 70% to the front foe and Burn; a Frozen foe Shatters. Evolved, the Burn stacks.",
-   "flavor": "Whoops. Again.",
+   "flavor": "The mug says workplace safety. Its lid has been requisitioned.",
    "evolvedName": "Scalding Rebrew",
    "evolvedFlavor": "Reheated twice. Hotter every time."
   },
   "hold_music": {
    "name": "Hold Music",
    "effect": "Every 4th swing: a small hit to every foe and their turns slip back. Evolved, they are Weakened too.",
-   "flavor": "Your fight is important to us.",
+   "flavor": "Several departments are still waiting for the bridge.",
    "evolvedName": "On Hold Forever",
    "evolvedFlavor": "The same eight bars, forever."
   },
   "audit_trail": {
    "name": "Audit Trail",
    "effect": "Every 3rd swing: marks the strongest foe; it takes 25% more damage for 3 of its turns. Evolved, the mark jumps on a KO.",
-   "flavor": "Every receipt, every time.",
+   "flavor": "Keep the receipts. The largest one goes on top.",
    "evolvedName": "Full Audit",
    "evolvedFlavor": "Nobody leaves until the books balance."
   },
   "mandatory_fun_day": {
    "name": "Mandatory Fun Day",
    "effect": null,
-   "flavor": "Team spirit has been weaponized."
+   "flavor": "Attendance has been entered under morale."
   },
   "office_snack_stash": {
    "name": "Office Snack Stash",
    "effect": null,
-   "flavor": "Collective health, individual crumbs."
+   "flavor": "The emergency biscuits are behind the official emergency biscuits."
   },
   "ergonomic_workshop": {
    "name": "Ergonomic Workshop",
    "effect": null,
-   "flavor": "Bend at the knees. Block at the elbows."
+   "flavor": "Please bend at the knees when lifting a new policy."
   },
   "espresso_policy": {
    "name": "Espresso Policy",
    "effect": null,
-   "flavor": "The break room is a strategic resource."
+   "flavor": "The second cup goes through without a signature."
   },
   "peer_review": {
    "name": "Peer Review",
    "effect": null,
-   "flavor": "Your coworkers identified a weak point."
+   "flavor": "A colleague has highlighted exactly where it hurts."
   },
   "flexible_hours": {
    "name": "Flexible Hours",
    "effect": null,
-   "flavor": "Be elsewhere when the blade arrives."
+   "flavor": "Your calendar is free to move out of the way."
   },
   "free_pizza_friday": {
    "name": "Free Pizza Friday",
    "effect": null,
-   "flavor": "Morale is round, cheesy and tax deductible."
+   "flavor": "Recovery comes in slices. The box goes to Recycling."
   },
   "blood_donation": {
    "name": "Blood Donation",
    "effect": null,
-   "flavor": "The benefit is unusually immediate."
+   "flavor": "The collection form has a box for return to sender."
   },
   "office_thistles": {
    "name": "Office Thistles",
    "effect": null,
-   "flavor": "The plants have learned to enforce boundaries."
+   "flavor": "Water on Tuesdays. Handle at your own expense."
   },
   "safety_briefing": {
    "name": "Safety Briefing",
    "effect": null,
-   "flavor": "The vest is surprisingly enchanted."
+   "flavor": "The safety officer checks the shield before each fight."
   },
   "team_building": {
    "name": "Team Building",
    "effect": null,
-   "flavor": "Turns out the second swing is a trust exercise."
+   "flavor": "Please pair up. Yes, even for that."
   },
   "hazard_pay": {
    "name": "Hazard Pay",
    "effect": null,
-   "flavor": "The danger is included in the compensation package."
+   "flavor": "Accounts has finally put a price on the job description."
   },
   "constructive_feedback": {
    "name": "Constructive Feedback",
    "effect": null,
-   "flavor": "The feedback lands particularly hard."
+   "flavor": "One small note arrived in a very large envelope."
   },
   "termination_notice": {
    "name": "Termination Notice",
    "effect": null,
-   "flavor": "Low-health targets receive expedited offboarding."
+   "flavor": "The signature line is available as soon as the target is eligible."
   },
   "severance_package": {
    "name": "Severance Package",
    "effect": null,
-   "flavor": "Death is not a permanent employment status."
+   "flavor": "One return from the brink, as agreed in writing."
   },
   "hostile_takeover": {
    "name": "Hostile Takeover",
    "effect": null,
-   "flavor": "Synergy, but with considerably more swinging."
+   "flavor": "The new board has very strong views about operating reserves."
   },
   "cross_training": {
-   "name": "Cross-Departmental Training",
+   "name": "Cross-Dept Training",
    "effect": null,
-   "flavor": "Now qualified in three departments, competent in none."
+   "flavor": "You may now file an incident in several departments."
   },
   "expense_account": {
    "name": "Expense Account",
    "effect": "Procurement prices 20% lower.",
-   "flavor": "Receipts are a formality."
+   "flavor": "Keep the receipt and Procurement will be less cross."
   },
   "open_door_policy": {
    "name": "Open-Door Policy",
    "effect": "Mystery gambles 10% likelier to go well.",
-   "flavor": "Anyone can walk in. Most do."
+   "flavor": "Come in. Someone finally oiled the hinge."
   },
   "business_class": {
    "name": "Business Class",
    "effect": "Heal 2% of max HP every morning you walk.",
-   "flavor": "Legroom is a human right."
+   "flavor": "The good seats are the ones you can walk away from."
   },
   "corner_office_plant": {
    "name": "Corner Office Plant",
    "effect": "+8% max HP and +4% defence.",
-   "flavor": "Watered by nobody. Thriving anyway."
+   "flavor": "A small root system with a surprisingly large brief."
   },
   "lanyard_of_authority": {
    "name": "Lanyard of Authority",
    "effect": "+15% attack and magic against elites and CEOs.",
-   "flavor": "Access all areas. Especially theirs."
+   "flavor": "The closer you get to the boardroom, the heavier it feels."
   },
   "hot_desk": {
    "name": "Hot Desk",
    "effect": "+15% attack and magic in the first fight after a Break Room.",
-   "flavor": "Still warm. Do not ask."
+   "flavor": "Someone left a perfectly usable chair and a reason to get up."
   },
   "overtime_approved": {
    "name": "Overtime Approved",
    "effect": "+2% attack and magic for every day past day 30.",
-   "flavor": "Time and a half. Then some."
+   "flavor": "Management signed off on bringing the whole stack home."
   },
   "morale_officer": {
    "name": "Morale Officer",
    "effect": "+1% attack and magic for every level gained this visit.",
-   "flavor": "Mandatory smiling, measured weekly."
+   "flavor": "Progress is measured on a chart the officer drew themselves."
   },
   "whistleblower": {
    "name": "Whistleblower",
    "effect": "25% of hits taken bounce back, against elites and CEOs.",
-   "flavor": "Speaks up. Mostly at volume."
+   "flavor": "The senior team has been asked to stand away from the whistle."
   },
   "paper_shield": {
    "name": "Paper Shield",
    "effect": "A 10% shield at the start of every fight and +10% resistance.",
-   "flavor": "Laminated, for strength."
+   "flavor": "Buy the thick stock. Tick the box marked personal protection."
   },
   "second_opinion": {
    "name": "Second Opinion",
    "effect": "+3 crit and +3 dodge.",
-   "flavor": "The first opinion was also yours."
+   "flavor": "A second reviewer spotted both the gap and the exit."
   },
   "team_lunch": {
    "name": "Team Lunch",
    "effect": "Heal 6% after every fight, and +10 petty cash.",
-   "flavor": "Someone always orders the soup."
+   "flavor": "Receipts go in the tin. Leftovers are operational supplies."
   },
   "inbox_zero": {
    "name": "Inbox Zero",
    "effect": "Your first active skill fires one swing earlier.",
-   "flavor": "Everything archived. Nothing read."
+   "flavor": "The first item cleared before anyone could send a reminder."
   },
   "golden_handshake": {
    "name": "Golden Handshake",
    "effect": "Severance Package gets you back up at 60% instead of 40%.",
-   "flavor": "Leaving has never paid better."
+   "flavor": "Please hold on to the severance paperwork."
   },
   "synergy_consultant": {
    "name": "Synergy Consultant",
    "effect": "A pair of actives in one department counts as three (+25% skill damage).",
-   "flavor": "Two plus two is five, invoiced."
+   "flavor": "Two signatures look like three if you put them in a diagram."
   },
   "performance_bonus": {
    "name": "Performance Bonus",
    "effect": "+25% Intel from this visit. No power at all.",
-   "flavor": "Paid in recognition. Mostly."
+   "flavor": "The performance under review is the report itself."
   },
   "red_tape_dispenser": {
    "name": "Red Tape Dispenser",
    "effect": "+1 Red Tape now and every 10 days (still 3 at most).",
-   "flavor": "Dispenses delays, on demand."
+   "flavor": "One strip now. Please leave the roll where Accounts can find it."
   },
   "middle_management": {
    "name": "Middle Management",
    "effect": "+8% to every stat. No more Revise and resubmit this visit.",
-   "flavor": "Promoted beyond usefulness, magnificently."
+   "flavor": "You have every authority except permission to revise the plan."
   },
   "burnout_culture": {
    "name": "Burnout Culture",
    "effect": "+25% speed. Lose 3% of max HP every morning.",
-   "flavor": "Sleep is a performance issue."
+   "flavor": "The pace has been praised. Water breaks remain under discussion."
   },
   "unpaid_intern": {
    "name": "Unpaid Intern",
    "effect": "Your Chaperone’s skill fires twice as often.",
-   "flavor": "Paid in experience, and lanyards."
+   "flavor": "The credit is in the footer. The help is very real."
   },
   "sig_knight": {
    "name": "Shield Wall Policy",
    "effect": null,
-   "flavor": "Brings her own shield. Expenses it anyway."
+   "flavor": "The shield goes on the front line and the expense form."
   },
   "sig_paladin": {
    "name": "Moral High Ground",
    "effect": null,
-   "flavor": "Hard to hit someone standing on a principle."
+   "flavor": "For once, the policy is strong enough to stand on."
   },
   "sig_rogue": {
    "name": "Creative Accounting",
    "effect": null,
-   "flavor": "The second swing is off the books."
+   "flavor": "That second entry was always part of the original figures."
   },
   "sig_ranger": {
    "name": "Remote Work",
    "effect": null,
-   "flavor": "Attends every fight from a safe distance."
+   "flavor": "In attendance from a position of their own choosing."
   },
   "sig_barbarian": {
    "name": "Rage Quit",
    "effect": null,
-   "flavor": "Leaves every meeting louder than they arrived."
+   "flavor": "A forceful departure was recorded in the minutes."
   },
   "sig_mage": {
    "name": "Reply All",
    "effect": null,
-   "flavor": "Everyone on the thread gets one."
+   "flavor": "The memo came back marked Received, in very large type."
   },
   "sig_cleric": {
    "name": "Duty of Care",
    "effect": null,
-   "flavor": "A first-aid kit with a mission statement."
+   "flavor": "The first-aid box is easier to open than the handbook."
   },
   "sig_bard": {
    "name": "Networking Event",
    "effect": null,
-   "flavor": "Knows a guy. Knows everyone, actually."
+   "flavor": "Everyone leaves with a card. Some of them are yours."
   },
   "sen_knight": {
-   "name": "Health and Safety Officer",
+   "name": "Safety Officer",
    "effect": "A 15% shield at the start of every fight; 10% of hits taken bounce back.",
-   "flavor": "Has a form for that. Several."
+   "flavor": "The hazard report comes with a sturdy cover."
   },
   "sen_paladin": {
    "name": "Ethics Committee",
    "effect": "+12% defence and resistance; heal 8% after every fight.",
-   "flavor": "Meets weekly. Judges daily."
+   "flavor": "The committee has resolved to put people back on their feet."
   },
   "sen_rogue": {
    "name": "Off the Books",
    "effect": "Foes under 15% HP are let go; +5 crit.",
-   "flavor": "There was never a meeting."
+   "flavor": "Tiny balances may be written off at the officer's discretion."
   },
   "sen_ranger": {
    "name": "Field Trip",
    "effect": "+10% speed and +8 dodge.",
-   "flavor": "Permission slip signed by nobody."
+   "flavor": "The route was approved by the one person who walked it."
   },
   "sen_barbarian": {
-   "name": "Performance Improvement Plan",
+   "name": "Performance Plan",
    "effect": "+25% attack and magic in a fight you start below half HP.",
-   "flavor": "Improve, or else. Mostly else."
+   "flavor": "A difficult review can bring out the whole department."
   },
   "sen_mage": {
    "name": "Thought Leadership",
    "effect": "A fifth active skill slot.",
-   "flavor": "Thinks outside several boxes at once."
+   "flavor": "There was room for another thought after all."
   },
   "sen_cleric": {
    "name": "Occupational Health",
    "effect": "Break Rooms heal 25% more; heal 6% of the damage you deal.",
-   "flavor": "Prescribes rest. Takes none."
+   "flavor": "Put the kettle on. Someone has finally budgeted for a Break Room."
   },
   "sen_bard": {
    "name": "Viral Post",
    "effect": "+50% petty cash and +10% skill damage.",
-   "flavor": "Twelve thousand likes, one complaint."
+   "flavor": "The finance team is tracking impressions in a cash ledger."
   },
   "non_compete": {
    "name": "Non-compete Clause",
    "effect": "A new active skill at level 3, for −12% max HP.",
-   "flavor": "Signed in a hurry. Read later, with regret."
+   "flavor": "Power up front. Details in the attached schedule."
   },
   "golden_parachute": {
    "name": "Golden Parachute",
    "effect": "Once a visit, get back up at 40%; −15% max HP.",
-   "flavor": "The landing is soft. The paperwork is not."
+   "flavor": "Please read the weight allowance before you jump."
   },
   "exclusivity_deal": {
    "name": "Exclusivity Deal",
    "effect": "+35% skill damage; no passive cards are offered for 5 days.",
-   "flavor": "Exclusive to you. And to them, in writing."
+   "flavor": "The good rate covers one supplier and a little silence."
   },
   "zero_hours_contract": {
    "name": "Zero-Hours Contract",
    "effect": "+25% attack and magic; Break Rooms heal half as much.",
-   "flavor": "Flexible for them. Rigid for you."
+   "flavor": "The break has been shortened to fit the staffing model."
   },
   "burnout": {
    "name": "Burnout",
    "effect": "Inferno fires every 2nd swing instead of every 3rd. Espresso Policy stays.",
-   "flavor": "Approved by nobody, filed anyway."
+   "flavor": "The coffee went straight into the furnace."
   },
   "cold_shoulder": {
    "name": "Cold Shoulder",
    "effect": "Glacier fires every 2nd swing: more Freezes, more Shatters. +10% defence and resistance.",
-   "flavor": "Professionally frosty."
+   "flavor": "Frozen staff may raise it at the next review."
   },
   "static_office": {
    "name": "Static Office",
    "effect": "Storm Front fires every 2nd swing; 15% more of hits taken bounce back.",
-   "flavor": "Do not touch the carpet."
+   "flavor": "Wear shoes with proper insulation near the office plants."
   },
   "toxic_positivity": {
    "name": "Toxic Positivity",
    "effect": "Toxic Workplace fires every 3rd swing instead of every 4th; heal 6% more of the damage you deal.",
-   "flavor": "Good vibes only. Mandatory."
+   "flavor": "The inspection found elevated levels of morale in the air."
   },
   "paper_trail": {
    "name": "Paper Trail",
    "effect": "Thousand Cuts fires as usual, plus a second volley every 4th swing.",
-   "flavor": "Copied to everyone, in triplicate."
+   "flavor": "Every critical finding requires an additional copy."
   },
   "star_performer": {
    "name": "Star Performer",
    "effect": "Hazard Pay Stars throw two volleys at once.",
-   "flavor": "Employee of the month, every month."
+   "flavor": "Payroll would like both performances on the same timesheet."
   },
   "policy_update": {
    "name": "Policy Update",
    "effect": "Mandatory Reading fires every 2nd swing instead of every 3rd.",
-   "flavor": "Please read before the next policy update."
+   "flavor": "Please circulate to all staff in the affected area."
   },
   "restructuring": {
    "name": "Restructuring",
    "effect": "Extinction Event fires every 4th swing instead of every 6th; +20 crit damage.",
-   "flavor": "Some roles have been made redundant. All of them."
+   "flavor": "The organisational chart now fits on one page."
   }
  }
 }

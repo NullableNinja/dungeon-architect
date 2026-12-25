@@ -459,7 +459,7 @@ describe('saves and determinism (docs/58 §16 streams)', () => {
     expect(shop.stage).toBe('event'); expect(shop.event).toEqual({ id: 'P1', taken: [0] });
     const myst = repairSiteVisit({ ...v, stage: 'mystery', mystery: 'non_compete', event: undefined })!;
     expect(myst.event).toEqual({ id: 'M3' });
-    expect(currentEvent(myst)!.title).toBe('The Non-compete Clause');
+    expect(currentEvent(myst)!.title).toBe('The non-compete clause');
     expect(autoEvent(myst)).toBe(1);
   });
   it('every golden save still loads with no Site Visit fields', () => {

@@ -4174,3 +4174,24 @@ Each commit must include at least one new change marker. Include date/time with 
   - `LONG_GUARDS`: 54;
   - phone e2e: 78 passed, 1 flaky (town, passed on retry), 1 skipped.
 - Shared files: RaidView.tsx (BuildSheet), TavernScreen.tsx, v05.css and v06.css (declarations only), system.css §10b. No Package A files. [Work log](worklogs/claude/20261225-claude-fixes-001.md).
+
+<!-- change: 20261225-claude-fixes-002 -->
+### 20261225-claude-fixes-002 — Competitor Analysis copy applied to the mode (words only)
+- Date: 2026-12-25 UTC. Actor: Claude (polish and fixes sub-agent). Not pushed.
+- **Source:** ChatGPT's copy (`docs/copy/competitor-analysis.json`, PR #76) is mapped by doc 58 id into `src/v04/content/siteVisit/` (rivals, CEOs, elites, cards and events) by the new `tools/copy/apply-competitor-copy.mjs`.
+- **Words only.** Of 894 lines, 586 were applied and 198 were already identical. The rest are kept:
+  - 71 lines whose numbers differ from the runtime (doc 58 drafts the build changed);
+  - 39 lines held by review (`tools/copy/competitor-copy-holds.json`, each with its reason): mechanics the runtime does not have, lost costs, and "reroll" for "Revise and resubmit".
+- **Unmapped (no runtime target):**
+  - 8 dossiers, 24 CEO phase and victory lines, 22 elite intros;
+  - 12 Field Report headlines and 6 stop lines (the stop cue keeps "A good place to stop");
+  - 5 secret-room "Walk past" choices;
+  - events L4 and M17 (their choices do not line up).
+- **Runtime words with no copy entry:** PC1, PC2, the pact choices, outcome lines, effect lines, sets, signs and gossip ([work log](worklogs/claude/20261225-claude-fixes-002.md)).
+- **Gates:**
+  - checker `PASS: 224 entries`; content-gate and site-visit tests 251 passed;
+  - tsc 0; build OK; 16 validators PASS;
+  - vitest 2111 passed / 0 failed;
+  - `LONG_GUARDS`: 54;
+  - phone e2e: 78 passed, 1 flaky (tabs 8h: a "Got it" tap timed out, passed on retry), 1 skipped.
+- Shared files: siteVisit content JSON, siteVisit.ts (`gapFix` card name), two site-visit tests.
