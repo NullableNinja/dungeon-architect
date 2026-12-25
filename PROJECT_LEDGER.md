@@ -2973,3 +2973,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Replaced both bard sheets and Paladin A with P-B sprites. Bard performance shows a lifted head or open mouth with a readable lute, and paladins raise their hammers for a distinct action. Maintained the original file names, 36 appearance IDs and 72 pose indices.
 - Evidence: the unchanged manifest and pilot geometry checks passed for all 72 replaced cells. The runtime slicer matched all 36 strips exactly, the radius-9 outline fit every updated pose, and `tests/v05-art.test.ts` passed 19/19. Reviewed paired sprites at 57 and 85 px on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-5-001.md).
 - Next: the remaining rollout batches and Claude's runtime processing.
+
+<!-- change: 20261225-codex-character-rollout-6-001 -->
+### 20261225-codex-character-rollout-6-001 — art: Paladin and Special Cases P-B artwork
+- Date: 2026-12-25 UTC. Codex, queue item 16, rollout 6 of 6, `codex/v1-character-rollout-6` on `b612d31`.
+- Replaced Paladin B and both mixed-class Special Cases sheets with P-B sprites, closing the source-art rollout. Paladin actions push the original square hammer forward. Maintained the original file names, 36 appearance IDs and 72 pose indices.
+- Evidence: the unchanged manifest and pilot geometry checks passed for all 72 replaced cells. The runtime slicer matched all 36 strips exactly, the radius-9 outline fit every updated pose, and `tests/v05-art.test.ts` passed 19/19. Reviewed paired sprites at 57 and 85 px on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-6-001.md).
+- Next: Claude's runtime processing and phone playtest.
