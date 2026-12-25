@@ -22,6 +22,9 @@ import type { CompanyState } from '../../src/v04/engine/company';
  * A variant is `{ rules?: Partial<EMPIRE_RULES>, branch?: Partial<BRANCH> }`. The variant "today" runs the switch off.
  *   LADDER_CATCHUP=1 LADDER_VARIANTS=… : the 20 h save's one-time "Level all" (today's rules for 20 h, then the
  *     migration and one Level all at each payback window) and what it buys.
+ *   LADDER_SCREEN=1 LADDER_VARIANTS=… [LADDER_SEEDS=pace-a,…,pace-h] [LADDER_HOURS=20]: the quick screen (continuous
+ *     players): frontier win at 10–12 / 8–12 h with raid counts, the 8–20 h export and the 8–12 h gold books.
+ * Result: docs/proposals/pkg-C/LADDER_TUNING.md.
  */
 const list = (raw: string | undefined) => (raw ? raw.split(',').map(x => x.trim()).filter(Boolean) : []);
 type Variant = { rules?: Partial<typeof EMPIRE_RULES>; branch?: Partial<typeof BRANCH> };
@@ -88,6 +91,23 @@ it.skipIf(!env.LADDER_CATCHUP)('Package C ladder study: the 20 h save\'s one-tim
         }
       });
     }
+  }
+  expect(true).toBe(true);
+}, 14_400_000);
+
+// LADDER_SCREEN=1: a quick screen (continuous players only, LADDER_HOURS, default 20): per variant and player, the
+// frontier win at 10–12 h and 8–12 h, the idle layer's export at 8–20 h and the best depth at 10 / 20 h, pooled over seeds.
+it.skipIf(!env.LADDER_SCREEN)('Package C ladder study: the quick screen', () => {
+  const hours = Number(env.LADDER_HOURS ?? 20);
+  for (const [name, v] of Object.entries(variants())) for (const player of list(env.LADDER_PLAYERS ?? 'real,real-dedicated')) {
+    const runs = list(env.LADDER_SEEDS ?? 'pace-a,pace-b,pace-c,pace-d').map(seed => drive(seed, { ...PLAYERS[player]!(v, name === 'today'), activeHours: hours }));
+    const win = (a: number, b: number) => { let w = 0, n = 0; for (const r of runs) for (const h of r.hours.slice(a, b)) { w += h.frontierWins; n += h.frontierRaids; } return `${Math.round(1000 * w / Math.max(1, n)) / 10}(${n})`; };
+    let takings = 0, back = 0;
+    for (const r of runs) for (const h of r.hours.slice(8, 20)) { takings += h.gold.supervisor ?? 0; back += h.gold.supervisors ?? 0; }
+    const best = (h: number) => runs.map(r => r.bestByHour[h - 1] ?? r.bestByHour.at(-1)).join('/');
+    const sum = (k: string) => (runs.reduce((t, r) => t + r.hours.slice(8, 12).reduce((u, h) => u + ((h.gold as Record<string, number>)[k] ?? 0), 0), 0) / runs.length).toExponential(2);
+    const souls = (runs.reduce((t, r) => t + (r.hours[11]?.souls ?? 0), 0) / runs.length).toExponential(2);
+    console.log(`SCREEN ${name} ${player} win1012 ${win(10, 12)} win812 ${win(8, 12)} export820 ${takings ? Math.round(1000 * (1 - back / takings)) / 10 : NaN} best10 ${best(10)} best20 ${best(20)} | 8-12h takings ${sum('supervisor')} back ${sum('supervisors')} pot ${sum('pot')} build ${sum('build')} training ${sum('training')} souls@12 ${souls}`);
   }
   expect(true).toBe(true);
 }, 14_400_000);

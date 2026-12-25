@@ -4368,3 +4368,30 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Decision row** in docs/43 (lead, delegated). Tommy's options are in the study: a five-card nerf package, or a re-ruled guard.
 - **Docs:** [study](docs/proposals/competitor-autopick/AUTOPICK_STUDY.md), guards JSON, doc 58 as-built note, queue row 25 DONE.
 - **Gates for this commit:** `tsc` 0; site visit suites (v1-site-visit, v2-site-visit-build, v2-site-visit-meta) 83/83. No runtime file changed. The full gate run is in `20261225-claude-ladder-001`, on the branch tip. [Work log](worklogs/claude/20261225-claude-autopick-001.md).
+
+<!-- change: 20261225-claude-ladder-001 -->
+### 20261225-claude-ladder-001 — ChatGPT queue item 24: Package C Branch Offices ladder tuning (no values pass; batch 1 stays off)
+- Date: 2026-12-25 UTC. Actor: Claude (cloud session delegated by the lead; ChatGPT is offline). Branch `claude/v1-ladder-autopick`, on `20261225-claude-autopick-001`, and independent of it. It keeps the WIP snapshot's ladder study (`tools/sim/ladder.sim.ts`, `marcus.ts` `DriverOptions.branch`), adds a quick-screen mode and deletes the WIP's scratch probe.
+- **Before and after on this tree** (4 seeds, 40 h, frontier win at 10–12 h; doc 41 band 55–70%):
+  - today: roaming 73.7%, dedicated 64.0%;
+  - batch 1 as built: 92.6% and 85.7%; it now also fails 30–40 h ≤ 80% (80.9%);
+  - closest ladder (level growth 1.15): 82.8% and 54.3%; the idle layer falls to 6.5% of gold and the continuous export to 47.7%.
+- **Screened:** 33 variants of τ0, level growth, takings scale and ×2 milestone spacing at 20 h on 8 seeds. **No values pass.**
+- **Blocking guard:** doc 41's 10–12 h band (roaming, continuous).
+- **Why:**
+  - the hire price (5 × the level-15 price) is tied to τ0 and growth, so a slower ladder stops hiring branches; with none, the dedicated player is at 54%;
+  - most of the lift is souls and dust read at min(level, 20), not branch gold: q 0.25 still gives 91.5%.
+- **The 20 h save's Level all:** 2 waiting promotions and 0–5 levels, +1–2% takings, on both ladders.
+- **Kept off:**
+  - `EMPIRE_RULES.branches = false` and `BRANCH` unchanged; the tests that pin it off are unchanged;
+  - the 30-minute in-tray, R1–R6 and Package A's levers untouched.
+- **Guard slip (logged, not rewritten):** commit b577274 on this branch has the same message but holds only the deletion of `tools/sim/zzprobe.sim.ts`. A failed `git add` was followed by an unconditional commit. It has no ledger entry, so `check_ledger.py --commit b577274` fails. This entry and the rest of the change land in the next commit. No force push (docs/01 §exception); Tommy or the lead may squash on integration.
+- **Decision row** in docs/43 (lead, delegated). **Next:** a Package C rules change (decouple the hire price, re-key souls and dust, or re-rule the band), for the lead and Tommy. [Report](docs/proposals/pkg-C/LADDER_TUNING.md), guard table and JSON in `docs/proposals/pkg-C/sim/`. Queue row 24 DONE.
+- **Gates on the branch tip** (this tree; no runtime file changed by either item):
+  - `npx tsc --noEmit` 0;
+  - `npx vitest run`: 150 files passed, 12 skipped; 2175 tests passed, 77 skipped, 0 failed;
+  - `LONG_GUARDS=1 npx vitest run tests/v10-balance.test.ts`: 54/54 (372 s);
+  - `npm run build` OK;
+  - all 16 `art-source/*/validate.py` PASS;
+  - `site-visit.e2e.mjs` + `town.e2e.mjs`: 16 passed, 0 flaky (5.4 min). This used a local config importing `tests/e2e/playwright.config.mjs`, webServer `npx vite preview --port 4855 --strictPort`, `/opt/pw-browsers/chromium`, `--retries=1 --trace off`. Note: the small project's site-visit cases return early by design.
+  - [Work log](worklogs/claude/20261225-claude-ladder-001.md).
