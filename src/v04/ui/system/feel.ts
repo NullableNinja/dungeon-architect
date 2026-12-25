@@ -56,9 +56,22 @@ export function installPress(doc: Document | undefined = typeof document === 'un
 export function cancelPress(): void { pressed?.classList.remove('is-pressed'); pressed = null; }
 
 // ---------- haptics (D2 §7.6) with the iPhone stand-ins ----------
-export type Haptic = 'tick' | 'light' | 'medium' | 'nope';
-const PATTERN: Record<Haptic, number> = { tick: 6, light: 10, medium: 18, nope: 0 };
-const LOOK: Record<Haptic, string> = { tick: 'ds-hx-tick', light: 'ds-hx-light', medium: 'ds-hx-jolt', nope: 'ds-hx-nope' };
+export type Haptic = 'tick' | 'light' | 'medium' | 'heavy' | 'success' | 'fanfare' | 'nope';
+// Package D §7 (the reward ladder) adds heavy, success and fanfare: one buzz each (sound.ts takes a length), and a gold
+// ring that bursts from the element on every device (two rings for the fanfare).
+const PATTERN: Record<Haptic, number> = { tick: 6, light: 10, medium: 18, heavy: 30, success: 24, fanfare: 40, nope: 0 };
+const LOOK: Record<Haptic, string> = { tick: 'ds-hx-tick', light: 'ds-hx-light', medium: 'ds-hx-jolt', heavy: 'ds-hx-jolt', success: 'ds-hx-light', fanfare: 'ds-hx-jolt', nope: 'ds-hx-nope' };
+const RINGS: Partial<Record<Haptic, number>> = { heavy: 1, success: 1, fanfare: 2 };
+function ring(el: Element, delay: number) {
+  const r = el.getBoundingClientRect();
+  const o = document.createElement('i');
+  o.className = 'ds-hx-ring';
+  o.setAttribute('aria-hidden', 'true');
+  o.style.left = `${r.left + r.width / 2}px`; o.style.top = `${r.top + r.height / 2}px`;
+  o.style.animationDelay = `${delay}ms`;
+  document.body.appendChild(o);
+  window.setTimeout(() => o.remove(), 700 + delay);
+}
 function restart(el: Element, cls: string) {
   el.classList.remove(cls);
   void (el as HTMLElement).offsetWidth; // restart the animation
@@ -71,7 +84,10 @@ function restart(el: Element, cls: string) {
  */
 export function haptic(name: Haptic, el?: Element | null): void {
   if (PATTERN[name]) buzz(PATTERN[name]);
-  if (el && typeof window !== 'undefined') restart(el, LOOK[name]);
+  if (el && typeof window !== 'undefined') {
+    restart(el, LOOK[name]);
+    for (let i = 0; i < (RINGS[name] ?? 0); i++) ring(el, i * 160);
+  }
 }
 /** The "nope" for a blocked action: a wobble on the control and the miss sound; no vibration. */
 export function nope(el?: Element | null): void { play('miss'); haptic('nope', el); }

@@ -92,6 +92,8 @@ import { featureUnlock } from '../engine/unlocks';
 // Package D (docs/proposals/pkg-D §2): the feel library and the system's primitives
 import { cleanMotion, installPress, motionMode, recentPress, setMotionChoice, type MotionChoice } from './system/feel';
 import { collect as collectFx } from './system/collect'; // Package D §6: collect and the odometer
+import { ladderCues, ladderRoot, useLadder } from './system/ladder'; // Package D §7: the reward ladder
+import { useCues } from './juice/sfx';
 import { Segment } from './system/primitives';
 
 /** The v0.9 tab names: badges, explainers and the lazy chunks still key on them (rooms.ts maps them to rooms). */
@@ -596,7 +598,10 @@ function Ceremony({ rank, onClose }: { rank: number; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const done = useRef<HTMLButtonElement>(null);
   useDialogFocus(true, box, done);
-  return <div className="v4-ceremony v1-ceremony" role="dialog" aria-modal="true" aria-label="Promotion" ref={box}>
+  // Package D §7: a promotion is the H tier (3.6 s): the seal slam, the fanfare stand-in, the stamp and the jackpot cue.
+  const lad = useLadder('H', { key: `promotion:${rank}`, el: () => box.current?.querySelector('.v1-ceremony-seal') ?? null });
+  useCues(prefersReducedMotion() ? null : `promotion:${rank}`, ladderCues('H', lad.beats, 'legendary'));
+  return <div {...ladderRoot('H')} className="v4-ceremony v1-ceremony ds-ladder" role="dialog" aria-modal="true" aria-label="Promotion" ref={box} data-done={lad.done}>
     <div className="v4-confetti" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <i key={i} style={{ ['--i' as string]: i }} />)}</div>
     <article className="v1-letter">
       <small className="v1-kicker">Promotion</small>

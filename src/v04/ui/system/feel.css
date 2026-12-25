@@ -66,6 +66,11 @@
 .ds-ladder-skip { min-height: var(--tap); min-width: var(--tap); padding: 0 var(--s4); border: 0; border-radius: var(--r-pill); background: transparent;
   color: var(--ds-text-2); font: 400 var(--t-caption)/1 var(--f-body); }
 
+/* the success and fanfare stand-in: a gold ring bursts from the element (system/feel.ts) */
+.ds-hx-ring { position: fixed; z-index: 93; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: var(--r-pill); pointer-events: none;
+  border: 3px solid var(--role-reward); opacity: 0; animation: ds-ladder-burst var(--m-ring) var(--e-out) both; }
+:root[data-motion='reduced'] .ds-hx-ring { display: none; }
+
 /* =====================================================================================================================
    6. Keyframes
    ================================================================================================================== */

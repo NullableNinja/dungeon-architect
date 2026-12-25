@@ -4185,3 +4185,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Reduced motion: no roll and no travel; the final number with a highlight; the sounds stay.
 - Shared files touched: V04App.tsx (the HQ pill), RaidView.tsx (the raid wallet line), away.css (dead rules removed; baseline lowered).
 - Evidence: tsc 0; tests/v1-odometer.test.tsx 11/11; the 17 files that render the HUD, away sheet, goals strip or raid 305/305; screenshots in the session scratchpad `pkgD-feel/01-*`. Full gates in the gate run. [Work log](worklogs/claude/20261225-claude-pkgD-feel-001.md).
+
+<!-- change: 20261225-claude-pkgD-feel-002 -->
+### 20261225-claude-pkgD-feel-002 — Package D feel step 2: the reward ladder (prototype 05)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end sub-agent, Package D feel). Worktree branch; not pushed; version unchanged.
+- **A reusable primitive** (`src/v04/ui/system/ladder.ts`, API in its header): tiers S 0.7 s, M 1.2 s (M-short 0.8 s for commons), B 2.2 s, H 3.6 s; skip from 300 / 500 / 800 ms; haptics, chits, confetti per tier; `tierFor` (rarity, then an amount over 10 min of income steps up), `ladderGate` (one game-started B or H a minute; extras step down to M rather than queue), `useLadder`, `ladderRoot`, `ladderCues`, `paceCss`.
+- **Applied:** the shared reveal (contracts, Mergers, chests, claims, collects; commons keep chits and sound), the statement's loot, the promotion (H). Package A's review letter, star chests and Petty Cash plug in with `useLadder` + `ladderRoot`.
+- Shared files touched: reward/RewardReveal.tsx, reward/moments.ts (optional `tier`), LootCeremony.tsx, V04App.tsx (the Ceremony).
+- Evidence: tsc 0; tests/v1-ladder.test.tsx 12/12; reward, juice and a11y files 77/77. Full gates in the gate run. [Work log](worklogs/claude/20261225-claude-pkgD-feel-002.md).
+- Step 1's gate run (1502daf, frozen checkout, 4 CPUs at load average 25–41): tsc 0; build OK; 16 validators PASS; `LONG_GUARDS=1` v10-balance 54 passed; vitest 2116 passed, 1 failed, 77 skipped (the failure: v10-balance's engine-only "3-incident cap" test at its 60 s timeout under load); e2e (local config, port 4835, `--retries=1`, `--trace off`) 71 passed, 2 flaky (passed on retry), 1 skipped.

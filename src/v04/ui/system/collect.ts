@@ -85,6 +85,8 @@ export interface CollectSpec {
   chits?: number;
   /** The haptic on the press: `light` for one pill, `success` look (medium) for Collect all. */
   press?: 'light' | 'medium';
+  /** Hold the wallet's odometers until the first chit lands (default true; false when the engine has already paid). */
+  hold?: boolean;
 }
 export interface CollectRun { /** ms until the first chit lands (the odometer starts) */ landAt: number; /** ms until the last chit lands */ doneAt: number }
 
@@ -95,7 +97,7 @@ export interface CollectRun { /** ms until the first chit lands (the odometer st
 export function collect(spec: CollectSpec, pay: () => void): CollectRun {
   const coins: WalletCoin[] = [...(spec.gold || !spec.souls ? ['gold' as const] : []), ...(spec.souls ? ['souls' as const] : [])];
   const label = spec.label ?? (spec.gold ? `+${shortNum(spec.gold)}` : spec.souls ? `+${shortNum(spec.souls)}` : '');
-  haptic(spec.press ?? 'light', spec.from);
+  if (spec.hold !== false) haptic(spec.press ?? 'light', spec.from);
   const reduced = reducedMotion() || typeof document === 'undefined';
   if (reduced) {
     if (label) floatText(spec.from, label, 'big');
@@ -104,12 +106,11 @@ export function collect(spec: CollectSpec, pay: () => void): CollectRun {
     if (spec.caption) window.setTimeout(() => walletCaption(spec.caption!), 320);
     return { landAt: 0, doneAt: 300 };
   }
-  const release = holdOdometer(coins as HoldKey[], 1600);
+  const release = spec.hold === false ? () => {} : holdOdometer(coins as HoldKey[], 1600);
   const sources = [spec.from, ...(spec.rows ?? [])].filter((e): e is Element => !!e);
   sources.forEach((s, i) => { if (animates(s)) s.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 200, delay: i * 80, easing: 'ease-out' }); });
   if (label) floatText(spec.from, label, 'big');
-  play('coin_shower');
-  afterPaint(pay);
+  if (spec.hold !== false) { play('coin_shower'); afterPaint(pay); }
   const n = Math.max(1, Math.min(12, spec.chits ?? 10));
   const TRAVEL = 450, STEP = 30, ROW = 80;
   let landed = 0, doneAt = 0;
