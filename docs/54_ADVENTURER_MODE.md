@@ -469,3 +469,12 @@ Lead calls on §10 under Tommy's delegation:
 - Beating the day-30 Lord pays a **Supply Crate** (gems stay scarce).
 - Unlock at the 3rd win in D4; field intel can remove the Nemesis's counter for its next visit (amends doc 50).
 - Scope: grow it into a full mode (doc 54 v2, the grand design), built in phases; the core loop above ships first.
+
+## 12. v2: the grand design (2026-12-25)
+
+The v2 design is in [doc 58](58_COMPETITOR_ANALYSIS_V2.md), with a vertical-slice prototype at
+[docs/proposals/adventurer-mode-v2/](proposals/adventurer-mode-v2/index.html) and the campaign model at
+[tools/sim/proposals/siteVisitV2.ts](../tools/sim/proposals/siteVisitV2.ts). It extends the core above and replaces none of it:
+eight rival firms as chapters, a Field Agent roster with a paper doll, 77 cards with Mergers, 91 events, elites with traits
+and CEOs in phases, the Intelligence Division, Overtime milestones, Market Research briefs and the UX pass. **Every rule of
+this doc that v2 changes is listed in doc 58 §1.2 (C1–C11)**; the rest of §1–§11 stands. Status: proposal for Tommy.
