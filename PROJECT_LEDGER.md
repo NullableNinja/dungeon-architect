@@ -2918,3 +2918,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-adventurer-decision-001 — Competitor Analysis approved
 - Date: 2026-12-24 (America/Chicago); actor: Claude; task: adventurer mode, branch claude/focused-ptolemy-0g8hln.
 - Merged doc 54 and the prototype (5556393). Tommy approved the mode and asked for it to be developed "as grandly as possible ... a full thing for us". Lead calls recorded in doc 54 §11 (name, d20 table, Supply Crate for the Lord, the unlock point, the intel rule). A grand-design pass and the core-loop build start in parallel.
+
+<!-- change: 20261225-claude-creative-002 -->
+### 20261225-claude-creative-002 — Battle scenes (doc 56) and seven new dungeons (doc 57); queue items 14 and 15
+- Date: 2026-12-25 UTC. Actor: Claude (Creative Director sub-agent). Branch `cd-battle-scenes` from origin/claude/focused-ptolemy-0g8hln at 0eb38e5. Docs only; not pushed.
+- **Doc 56:** four places per fight type per biome, 128 slots; 31 existing scenes kept as variant 1 (the Basement v0.4 battle fails the open-floor check), 97 new; 1536×1024 sources with a measured floor band, a validator (open floor ≤ 0.05 edge share, horizon, no near-duplicates, contact sheets) and copy-paste prompts per biome (SC-1..8). Queue item 14 GO.
+- **Doc 57:** seven new HQ dungeons, the company climbing from the car park to the penthouse (Level B13, The Hold Line, The Server Pits, Inhuman Resources, The Brand Pit, Hall of Litigation, The Executive Floor): 15 dungeons in all; shapes per visit from doc 53 §4; Lords and supervisors in the directors.json and dungeons.json fields (draft copy, no numbers); 27 files each; slots 7–13 of `themeFor` (existing dungeons keep their stored theme). Queue item 15 GO for ND-1 and ND-2, the rest HOLD.
+- **Evidence:** stage contact sheet `docs/style/character-audit/10-stages.webp`; floor measures in the [work log](worklogs/claude/20261225-claude-creative-002.md).
+- **Open:** the lead's runtime calls (variant choice, `THEME_IDS`, `heroes.ts` stored theme); Tommy approves the dungeon list and the Board's seat count for 13 Lords.
