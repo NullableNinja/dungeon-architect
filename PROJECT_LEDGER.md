@@ -3094,3 +3094,43 @@ Each commit must include at least one new change marker. Include date/time with 
   - [a11y.e2e.mjs](tests/e2e/a11y.e2e.mjs): the 20 h room walk closes explainers before each tab as well as after. A new-Title card popping up between rooms blocked the HQ tap.
   - release.sh's phone smoke now runs with `--retries=1`. A test that fails twice still blocks the release, and Playwright reports a pass on retry as "flaky".
 - **Evidence:** the Big Call check passes after the fix. The phone a11y + tabs suite on the patched release copy: 24 passed, and the 20 h walk failed until the explainer change. The full gates follow in release.sh. [Work log](worklogs/claude/20261225-claude-v0130-fix-001.md).
+
+<!-- change: 20261225-claude-remodel-drag-001 -->
+### 20261225-claude-remodel-drag-001 — Drag-and-drop Remodel (Package A prototype 02) and the stale-stance fix
+- Date: 2026-12-25 UTC. Actor: Claude (front-end and game engineer sub-agent). Worktree branch on `origin/claude/focused-ptolemy-0g8hln` at 8a7946b. One commit; not pushed; version unchanged.
+- **Built:** a framework-free drag layer (`src/v04/ui/drag/`: `dragLayer.ts`, `stageZoom.ts`, `remodelDrop.ts`, `drag.css`) and a one-screen Remodel editor (`FranchiseEditor.tsx`):
+  - drag a tile onto a tile (swap), onto a corridor (move) or onto the tray (sell, at the usual Remodel rate); drag a tray component onto a corridor (buy) or onto a tile (replace: a remove and a buy, one undo step);
+  - while carrying, every slot is lit (solid gold legal, dashed amber past the allowance, red hatching refused) and the slot under the finger or keyboard focus shows a fit badge with the engine's own reason (fire code, lobby rule, caps, gold);
+  - Undo and Redo per drop; Discard asks first; tap-tap, Enter/Space and ctrl/⌘-Z parity; `announce()` lines; 48 px controls; reduced motion;
+  - the plan opens at the size where 44 px tap boxes never overlap (scrolling on long runs), with Fit all, Zoom in, pinch and ctrl-wheel. A board top margin holds the badge. Designed plans, Renovate, synergies, the check and layout codes sit in a "Plans and codes" sheet.
+- **Rules:** none changed. Every drop is `dropVerdict` → `applyOp` (raid lock, `validateLayout`, fire code, caps, permits, gold) plus `checkLayout`, in new pure helpers at the end of `remodel.ts`. Lead decision 3 (a trap's kind change keeps its permit) is not built.
+- **Soak bot fix (coordinator):** `confirmRemodel`/`commitRemodel` drop the stances of posts the remodel removed (`dropStaleStances`). `repairStances(raw, d)` drops a room stance whose slot is not a minion room; save.ts passes the dungeon. The pinned 20 h chaos state is in tests/fixtures/soak; it left `room:13` and `room:36` and now leaves none.
+- **Shared files touched:** `FloorPlan.tsx`, edit mode only: `FloorPlanEdit.drop`, `data-slot`, no tile tips in edit mode, a 160 px minimum width, and the viewport at the plan's height. Run boards were cut off in the old 1 : 1.7 box. Also `engine/remodel.ts` (appended), `engine/stances.ts` and `engine/save.ts` (one call). No older stylesheet changed; new styles are in `ui/drag/drag.css` with v0.14 system tokens and fallbacks.
+- **Evidence:**
+  - `npx tsc --noEmit` clean.
+  - `npx vitest run --maxWorkers=2` on 6a32b1c + this change, before the stance fix, with host load 30–48 on 4 CPUs: 1799 passed, 7 failed, 75 skipped. Six were 5 s timeouts and one was a 450 ms real-time settle. Re-run alone, 125 of 126 passed. The one left, v1-polish "axe … desk", also times out alone on the untouched base.
+  - Final `npx vitest run --maxWorkers=2` on the committed code (8a7946b + this change): 1811 passed, 1 failed, 75 skipped (1887). The failure is v08-threat-advice's wall-clock "under 30 ms" check, 44 ms under load; it passes 17/17 alone.
+  - New tests: v13-remodel-drag (15), v13-remodel-drag-ui (15), v13-remodel-stances (6). With stances, battle-controls, v09-remodel and save-corpus: 91/91.
+  - `LONG_GUARDS=1` v10-balance: 52/53. "every envelope opened (greedy directives)" fails (idle h40 38.5 > 37.5). It fails with the same numbers on the untouched base 6a32b1c, so it predates this change.
+  - `npm run build` OK. All 12 `art-source/*/validate.py`, the processor test and the bake check PASS.
+  - e2e on port 4805 (local config importing playwright.config.mjs; `/opt/pw-browsers/chromium`; `--trace off`). New `tests/e2e/remodel-drag.e2e.mjs`, 5 tests: drag in, swap, refused, sell, undo/redo, then tap-tap, review and confirm, on a ring and a run board, both phone sizes. It also covers touch long-press, finger-pan-never-drags, pinch and Fit all, and axe 0 serious with sizes ≥ 44 px and text ≥ 12 px mid-carry. All 5 pass.
+  - Full phone smoke on 6a32b1c: 57 passed and 4 failed, all outside the editor: the away sheet or an explainer over a tap, and the Big Call wait (site-visit, a11y). On 8a7946b, which fixes those waits, remodel-drag + site-visit + a11y: 19 passed, 1 skipped (the touch test runs on the phone project only).
+  - Golden saves load and round-trip (save-corpus). The 8 h and 20 h saves edit in the editor.
+- **Frame times** (`tests/e2e/remodel-drag-fps-probe.mjs`, 20 h save, 390×844 DPR 2, 4× CPU, no GPU, host load ~30, median of 3; frame ms median/p95, lift to every slot lit):
+
+| board / carry | frame ms median | p95 | lift → lit |
+|---|---:|---:|---:|
+| D1 ring (24) | tile 50 · tray 33 | 183 · 200 | 1.8 s · 1.1 s |
+| D13 lanes (40) | tile 17 · tray 50 | 50 · 200 | 0.6 s · 2.1 s |
+| D9 twin (40) | tile 17 · tray 50 | 83 · 183 | 1.0 s · 2.1 s |
+
+  - The no-carry pointer baseline on the same path was 17–150 ms median, so this sandbox's compositor is the floor.
+  - A CPU profile of a 2.5 s glide shows 24 editor renders, 0 FloorPlan renders and 0 sheet renders, with the main thread idle 40%. That run found and fixed a re-render of the hidden sheet (designed plans replay edits).
+  - Screenshots, looked at: session scratchpad `remodel-drag/`, `{ring,run,lanes}-{390x844,360x640}-{idle,drag-legal,drag-illegal,drag-sell,tap-carry,fit-all}.png`. [Work log](worklogs/claude/20261225-claude-remodel-drag-001.md).
+- **Open:**
+  - A real-phone frame check.
+  - Lead decision 3.
+  - Review before/after thumbnails.
+  - At merge, route the "Plans and codes" sheet and the Discard ask through v0.14's `useOverlay`. It is not on this base.
+  - Staffing drag (prototype 04) not started.
+  - A stance is dropped, not carried, when its room moves.

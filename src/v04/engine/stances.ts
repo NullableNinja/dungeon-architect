@@ -33,10 +33,24 @@ export function setStance(c: CompanyState, n: number, post: Post, stance: Stance
   const next: DungeonState = Object.keys(stances).length ? { ...bare, stances } : bare;
   return { ...c, dungeons: c.dungeons.map(x => (x.n === n ? next : x)) };
 }
-/** Save repair: known stances on well-formed post keys only; Balanced entries dropped; nothing left = absent. */
-export function repairStances(raw: unknown): Record<string, StanceId> | undefined {
+/**
+ * Save repair: known stances on well-formed post keys only; Balanced entries dropped; nothing left = absent. Pass the
+ * dungeon and a stance must also name a post it has (a boss room, or a slot that is a minion room now): a stance left on
+ * a slot whose room was removed or moved would otherwise come back the day that slot became a room again
+ * (20261225-claude-remodel-drag-001, soak bot finding).
+ */
+export function repairStances(raw: unknown, d?: Pick<DungeonState, 'tiles'>): Record<string, StanceId> | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
   const out = Object.fromEntries(Object.entries(raw as Record<string, unknown>).filter(([key, id]) =>
-    isStanceId(id) && id !== 'balanced' && (/^room:\d+$/.test(key) || (/^boss:(mini|mid|final)$/.test(key))) && (!STANCES[id].bossOnly || key.startsWith('boss:'))));
+    isStanceId(id) && id !== 'balanced' && (/^room:\d+$/.test(key) || (/^boss:(mini|mid|final)$/.test(key))) && (!STANCES[id].bossOnly || key.startsWith('boss:'))
+    && (!d || key.startsWith('boss:') || d.tiles[Number(key.slice(5))]?.kind === 'minion_room')));
   return Object.keys(out).length ? (out as Record<string, StanceId>) : undefined;
+}
+/** The dungeon without stances on posts it no longer has (after a remodel); unchanged when there are none. */
+export function dropStaleStances(d: DungeonState): DungeonState {
+  if (!d.stances) return d;
+  const kept = repairStances(d.stances, d);
+  if (kept && Object.keys(kept).length === Object.keys(d.stances).length) return d;
+  const { stances: _old, ...bare } = d;
+  return kept ? { ...bare, stances: kept } : bare;
 }

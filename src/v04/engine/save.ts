@@ -137,8 +137,9 @@ export function repair(loaded: CompanyState): CompanyState {
     // Rex fuzz F1: no post keeps more temps than the desks its monsters leave free (overflow above included).
     const fitted = fitTemps(fixed, slotsFor);
     if (fitted !== fixed) { if (fitted.temps) fixed.temps = fitted.temps; else delete fixed.temps; }
-    // v0.10 battle controls: known stances on real post keys only (absent = every post Balanced).
-    if (fixed.stances !== undefined) { const stances = repairStances(fixed.stances); if (stances) fixed.stances = stances; else delete fixed.stances; }
+    // v0.10 battle controls: known stances on real post keys only (absent = every post Balanced); a stance on a slot that
+    // is not a minion room any more is dropped (20261225-claude-remodel-drag-001).
+    if (fixed.stances !== undefined) { const stances = repairStances(fixed.stances, fixed); if (stances) fixed.stances = stances; else delete fixed.stances; }
     // v0.10.3 milestone crate: a whole, positive count (absent = 0).
     if (fixed.crateRaids !== undefined) { if (finite(fixed.crateRaids) && fixed.crateRaids >= 1) fixed.crateRaids = Math.floor(fixed.crateRaids); else delete fixed.crateRaids; }
     return fixed;
