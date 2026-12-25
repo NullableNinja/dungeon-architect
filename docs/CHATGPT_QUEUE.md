@@ -6,7 +6,7 @@
 - Each item points to its binding spec; follow AGENTS.md for every delivery: a `codex/<topic>` branch, an appended PROJECT_LEDGER.md entry with a work log, and the validators passing. Stay inside the files each item names.
 - Claude updates this file as items open. Always re-read it from the latest `claude/focused-ptolemy-0g8hln` before starting the next item.
 
-**Last updated:** 2026-12-25 by Claude (item 16 character rollout GO in P-B; items 12–15 GO; item 11 merged).
+**Last updated:** 2026-12-25 by Claude (item 17 town art GO; item 16 character rollout GO in P-B; items 12–15 GO; item 11 merged).
 
 | # | Status | What | Spec | Branch |
 |---|---|---|---|---|
@@ -26,6 +26,7 @@
 | 14 | **GO** (Tommy: "3-5 different scenes PER tile type, PER dungeon"; run SC-1 to SC-8 back to back, one PR per biome, no waiting for review) | Battle scenes: four places per fight type (battle, boss_mini, boss_mid, boss_final) for each of the 8 biomes, 128 slots; the 31 passing stages are kept as variant 1, 97 new scenes in batches SC-1 basement, SC-2 crypt, SC-3 vault, SC-4 sewer, SC-5 foundry, SC-6 tower, SC-7 postal, SC-8 kitchen | `docs/56_BATTLE_SCENES.md` (files, sizes, floor band manifest, validator, session prompt and one biome block per batch); look in `docs/51_CREATIVE_DIRECTION.md` and `docs/style/character-audit/10-stages.webp` | `codex/stages-<biome>` |
 | 15 | **GO for ND-1 and ND-2 only** (pilot: Level B13 and The Hold Line); **ND-3 to ND-7 HOLD** until Tommy approves the dungeon list | Seven new HQ dungeons (15 dungeons in all): per dungeon the board kit, tile atlas, 16 battle scenes, Lord strip and bust, supervisor bust and draft JSON (27 files) | `docs/57_NEW_DUNGEONS.md` §4–§6 (with docs 53 §8 and 56 for the formats) | `codex/dungeon-<id>` |
 | 16 | **GO** (Tommy picked P-B Mascot) | Character rollout: redraw the 18 hero atlases (216 cells) and the 3 champion busts in P-B, same files, layout, cell order and ids; batches of three atlases, busts in the first batch; carry the §10 fixes (cleric accent, ranger bow hand, readable action poses) | `docs/52_CHATGPT_V1_PACKAGE.md` §10; style target `art-source/character-pilot/` P-B cells and `compare.webp`; charter `docs/51_CREATIVE_DIRECTION.md` §3 | `codex/v1-character-rollout-1` … `-6` |
+| 17 | **GO** (Tommy approved Home as the Town; the shell team builds it now with stand-ins) | Town art: building facades with lit and animated layers, the sky, ridges, road and street furniture, in three batches back to back: T1 what a new player sees (Elevator, Tavern, Head Office, the lot, signposts, sky, ridges, road, lamp, bunting, bench), T2 Forge, Treasury, Mergers, Temp Agency, clinic, T3 Boardroom, Training, Archive, Shareholder Relations, Notice Board, Branch Offices and six interior bands | `docs/59_TOWN_ART.md` (files, sizes, layers, manifest, validator, copy-paste prompt); style `docs/51_CREATIVE_DIRECTION.md` | `codex/town-t1`, `codex/town-t2`, `codex/town-t3` |
 
 **Notes:**
 - Text overlap: doc 30 batches 3 and 4 also list careers, daily and caseFiles TEXT. Doc 33's text packages (#6) take precedence. When a batch reaches those items and the JSON is already merged, deliver the ART only.
