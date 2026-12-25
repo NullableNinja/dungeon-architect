@@ -4338,3 +4338,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Gates on the merge:** tsc 0; full vitest 2175 passed / 77 skipped / 0 failed.
 - **Decision logged in doc 43:** the full-meta chapter-1 guard (92.1%) is accepted and rewritten to apply to the frontier chapter.
 - Full gates in `release.sh 0.21.0`. [Work log](worklogs/claude/20261225-claude-v0210-001.md).
+
+<!-- change: 20261225-claude-chatgpt-wave5-001 -->
+### 20261225-claude-chatgpt-wave5-001 — ChatGPT queue item 28: Competitor Analysis copy, round 2 (doc 64)
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Approved by Tommy ("Yes, write item 28 and hook up the unused copy").
+- New `docs/64_CHATGPT_WAVE5.md`: part A rewrites the 112 kept lines (71 numbers differ, 39 holds, 2 choice counts) against the runtime; part B writes copy for the runtime words with none. Queue row 28 is GO.
+- The 77 entries with no runtime home go to a Claude team (`20261225-claude-ca-copy2-*`), not ChatGPT. [Work log](worklogs/claude/20261225-claude-chatgpt-wave5-001.md).
