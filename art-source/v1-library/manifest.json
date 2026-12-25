@@ -1,0 +1,422 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "binder_page_v1",
+      "file": "casefiles/binder_page.webp",
+      "kind": "surface",
+      "width": 1024,
+      "height": 1536,
+      "alpha": false,
+      "tile": "none"
+    },
+    {
+      "id": "frame_story_v1",
+      "file": "casefiles/frame_story.webp",
+      "kind": "frame",
+      "width": 512,
+      "height": 768,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "frame_champion_v1",
+      "file": "casefiles/frame_champion.webp",
+      "kind": "frame",
+      "width": 512,
+      "height": 768,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "letterhead_promotion",
+      "file": "stationery/letterhead_promotion.webp",
+      "kind": "stationery",
+      "width": 1024,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "stamp_offer",
+      "file": "stamps/offer.webp",
+      "kind": "stamp",
+      "width": 1024,
+      "height": 512,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "stamp_passed",
+      "file": "stamps/passed.webp",
+      "kind": "stamp",
+      "width": 1024,
+      "height": 512,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "stamp_case_closed",
+      "file": "stamps/case_closed.webp",
+      "kind": "stamp",
+      "width": 1024,
+      "height": 512,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "stamp_seated",
+      "file": "stamps/seated.webp",
+      "kind": "stamp",
+      "width": 1024,
+      "height": 512,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "stamp_vacant",
+      "file": "stamps/vacant.webp",
+      "kind": "stamp",
+      "width": 1024,
+      "height": 512,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "stamp_unseated",
+      "file": "stamps/unseated.webp",
+      "kind": "stamp",
+      "width": 1024,
+      "height": 512,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "seating_chart",
+      "file": "boardroom/seating_chart.webp",
+      "kind": "plate",
+      "width": 1536,
+      "height": 384,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "mugshot_wall",
+      "file": "casefiles/mugshot_wall.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 512,
+      "alpha": false,
+      "tile": "xy"
+    },
+    {
+      "id": "permit_emblem",
+      "file": "remodel/permit_emblem.webp",
+      "kind": "icon",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "synergy_thread",
+      "file": "remodel/synergy_thread.webp",
+      "kind": "fx",
+      "width": 512,
+      "height": 64,
+      "alpha": true,
+      "tile": "x"
+    },
+    {
+      "id": "synergy_pin",
+      "file": "remodel/synergy_pin.webp",
+      "kind": "icon",
+      "width": 64,
+      "height": 64,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "remodel_emblem",
+      "file": "remodel/remodel_emblem.webp",
+      "kind": "icon",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "red_tape_complaint",
+      "file": "redtape/red_tape_complaint.webp",
+      "kind": "icon",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "tab_hq",
+      "file": "divisions/division_tabs.webp",
+      "kind": "tab",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 384,
+      "height": 128,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "tab_postal",
+      "file": "divisions/division_tabs.webp",
+      "kind": "tab",
+      "cell": 1,
+      "x": 0,
+      "y": 128,
+      "width": 384,
+      "height": 128,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "tab_kitchen",
+      "file": "divisions/division_tabs.webp",
+      "kind": "tab",
+      "cell": 2,
+      "x": 0,
+      "y": 256,
+      "width": 384,
+      "height": 128,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "clip_silver",
+      "file": "kit/photo_kit.webp",
+      "kind": "kit",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "clip_brass",
+      "file": "kit/photo_kit.webp",
+      "kind": "kit",
+      "cell": 1,
+      "x": 256,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "corner_black",
+      "file": "kit/photo_kit.webp",
+      "kind": "kit",
+      "cell": 2,
+      "x": 0,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "corner_kraft",
+      "file": "kit/photo_kit.webp",
+      "kind": "kit",
+      "cell": 3,
+      "x": 256,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "room_break_room",
+      "file": "rooms/special_rooms.webp",
+      "kind": "icon",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "room_records",
+      "file": "rooms/special_rooms.webp",
+      "kind": "icon",
+      "cell": 1,
+      "x": 256,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "room_furnace",
+      "file": "rooms/special_rooms.webp",
+      "kind": "icon",
+      "cell": 2,
+      "x": 512,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "incident_fire_drill",
+      "file": "incidents/incidents.webp",
+      "kind": "icon",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "incident_coffee_break",
+      "file": "incidents/incidents.webp",
+      "kind": "icon",
+      "cell": 1,
+      "x": 256,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "incident_team_building",
+      "file": "incidents/incidents.webp",
+      "kind": "icon",
+      "cell": 2,
+      "x": 512,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "incident_hr_complaint",
+      "file": "incidents/incidents.webp",
+      "kind": "icon",
+      "cell": 3,
+      "x": 768,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "incident_double_shift",
+      "file": "incidents/incidents.webp",
+      "kind": "icon",
+      "cell": 4,
+      "x": 1024,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "incident_walkout",
+      "file": "incidents/incidents.webp",
+      "kind": "icon",
+      "cell": 5,
+      "x": 0,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "incident_audit",
+      "file": "incidents/incidents.webp",
+      "kind": "icon",
+      "cell": 6,
+      "x": 256,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "incident_performance_review",
+      "file": "incidents/incidents.webp",
+      "kind": "icon",
+      "cell": 7,
+      "x": 512,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "incident_power_cut",
+      "file": "incidents/incidents.webp",
+      "kind": "icon",
+      "cell": 8,
+      "x": 768,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "incident_mandatory_fun",
+      "file": "incidents/incidents.webp",
+      "kind": "icon",
+      "cell": 9,
+      "x": 1024,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "nemesis_trophy",
+      "file": "nemesis/nemesis_trophy.webp",
+      "kind": "frame",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "tile": "none",
+      "window": {
+        "x": 64,
+        "y": 64,
+        "width": 384,
+        "height": 336
+      }
+    },
+    {
+      "id": "stamp_nemesis_defeated",
+      "file": "stamps/nemesis_defeated.webp",
+      "kind": "stamp",
+      "width": 1024,
+      "height": 512,
+      "alpha": true,
+      "tile": "none"
+    }
+  ]
+}

@@ -3898,3 +3898,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. Follows the merge of #72.
 - 60 seeds per class, 5 tests passed. **23/40 guards pass** (the PR reported 29/40 on 6a32b1c; the released battle engine has moved since). Misses: Slagworks CEO 38.13%; class spread in 10 of 11 rows; card concentration (Hostile Takeover 84.5%); 4 of 5 Contract Terms; meta schedule +9.43%/chapter. Pay, Merger-vs-random (+35.1 pts) and event economics pass. [Work log](worklogs/claude/20261225-claude-chatgpt-int-casim-001.md).
 
+<!-- change: 20261225-codex-v1-art-001 -->
+### 20261225-codex-v1-art-001 — art: v1.0 scrapbook surfaces, stationery and emblems
+- Date: 2026-12-25 UTC. Codex for queue item 10, `codex/v1-art` from `882a6cb`.
+- Delivered 21 source WebPs (2,374,752 bytes) for Doc 48, plus the manifest, validator and display gallery. The Case Files frames have the existing `416 × 416` transparent portrait windows. Character and hero illustrations are on hold.
+- Evidence: `python3 -I art-source/v1-library/validate.py` → `PASS: 21 v1 WebPs, 37 manifest IDs, 20 sprite cells, 2 tileable assets, 2 exact portrait windows.` All 12 existing art validators pass. Reviewed the art against cream and basalt, 28 px emblems and both repeats. [Work log](worklogs/codex/20261225-codex-v1-art-001.md).
+- Next: Claude reviews source, generates runtime art and checks fit and contrast on the screens in Doc 48.
+
+<!-- change: 20261225-codex-v1-art-nemesis-001 -->
+### 20261225-codex-v1-art-nemesis-001 — art: Nemesis additions to the v1 library
+- Date: 2026-12-25 UTC. Codex, queue item 10, Doc 52 §2, `codex/v1-art` on PR #40. Synchronized with `6af5b2b`.
+- Added the dark-kraft B7 trophy with an exact 384 × 336 portrait opening and the B8 plum `NEMESIS DEFEATED` stamp. Updated manifest, validator, gallery and notes.
+- Evidence: `python3 -I art-source/v1-library/validate.py` → `PASS: 23 v1 WebPs, 39 manifest IDs, 20 sprite cells, 2 tileable assets, 3 exact portrait windows.` [Work log](worklogs/codex/20261225-codex-v1-art-nemesis-001.md).
