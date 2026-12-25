@@ -139,11 +139,14 @@ h4 { text-shadow: none; }
 .v4-app { background: var(--v9-desk); box-shadow: none; }
 .v4-app::before { background: none; }
 /* embers drifting off the lava seam: the four-frame ember loop (art) tiled along the bottom of the desk, behind the
-   page and the tabs. A 96 px band repaints 8 times a second; nothing else animates on the desk. Fallback: CSS specks. */
-.v4-app::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 120px; pointer-events: none; z-index: -1;
+   page and the tabs. Nothing else animates on the desk. Fallback: CSS specks.
+   v1.0 QA V1-04 (C10): the band is one 480 px tile wider than the desk (the desk clips it) and steps by transform, the
+   same four positions the background stepped through, so the compositor runs it: it no longer repaints the band and
+   re-runs style, paint and layerize for the whole page 8 times a second. */
+.v4-app::after { content: ''; position: absolute; left: 0; right: -480px; bottom: 0; height: 120px; pointer-events: none; z-index: -1;
   background: var(--art-embers, radial-gradient(circle, var(--v9-ember-lt) 0 1.5px, transparent 2.5px)) 0 0 / 480px 120px repeat-x;
   opacity: .9; animation: v9-ember var(--art-embers-ms, 500ms) steps(4) infinite; }
-@keyframes v9-ember { to { background-position-x: -480px; } }
+@keyframes v9-ember { to { transform: translateX(-480px); } }
 
 /* header: the desk strip above the page */
 .v4-header { background: transparent; border-bottom: 0; box-shadow: none; color: var(--v9-on-dark); padding: 8px 10px 6px; }

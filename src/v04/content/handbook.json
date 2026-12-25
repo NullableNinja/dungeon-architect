@@ -39,7 +39,7 @@
     {
       "id": "loot",
       "title": "Loot, Souls & Theft",
-      "body": "Downed heroes drop all carried gear and pay souls. Every surviving visitor surrenders one item on departure. Win for the prize pot, loot sack with interest, and hero purses. If they beat your final boss, they steal 15% of banked gold (capped) and one unworn item, if available (locked or not; never this raid's loot). Leaving mid-raid counts as a loss: the party walks out with the same theft and keeps its own gear.",
+      "body": "Downed heroes drop all carried gear and pay souls. Every surviving visitor surrenders one item on departure. Win for the prize pot, loot sack with interest, and hero purses. If they beat your final boss, they steal 15% of banked gold (capped) and the best item not worn at a post (locked or not; never this raid's loot). Leaving mid-raid counts as a loss: the party walks out with the same theft and keeps its own gear.",
       "example": "Even a lost raid can leave you with equipment and souls. Lock prized gear before opening."
     },
     {
@@ -168,7 +168,7 @@
     "Boss alarm": "Turn-based meter that summons the party to each of the three boss rooms in order.",
     "Station": "A room or boss post assigned to one or more monsters.",
     "Evolve": "A skill's enhanced form unlocked by leveling that skill to 5 during a raid.",
-    "Theft": "On a hero victory, they take 15% of your gold (capped) and your best unlocked, unworn item.",
+    "Theft": "On a hero victory, they take 15% of your gold (capped) and your best item not worn at a post, locked or not.",
     "Bones": "Common board and combat rewards. Spend them at the Forge or recover them by salvaging gear.",
     "Gems": "Rare rewards from clears, champion wins, promotions and managed dungeons; buy higher-tier chests.",
     "Supervisor": "A manager assigned to a cleared dungeon. Level them to raise passive income."
