@@ -3841,3 +3841,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - 2026-12-25 UTC. Codex, queue item 20, PR #71.
 - Merged Claude’s `6a32b1c` into the topic branch. Kept both ledger histories and every UI art source and runtime file.
 - Evidence: cumulative UI kit validator and both ledger guards pass. [Work log](worklogs/codex/20261225-codex-redesign-extras-sync-001.md).
+
+<!-- change: 20261225-claude-chatgpt-int-extras-001 -->
+### 20261225-claude-chatgpt-int-extras-001 — doc 60 extras through the processor; supervisor busts on Branch Offices rows (item 20 wiring)
+- Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. Follows the merge of #71 (ui-kit validator PASS, 23 redesign pairs).
+- **Processed:** the ui-kit step copies the 23 extras byte for byte (kept by the processor; the validator's runtime-equals-master check holds).
+- **Wired:** Branch Offices rows show the branch supervisor's bust (doc 60 for the six originals, doc 57 for the seven new) once supervised; `supervisorPortraitUrl` covers all 13 themes. **Not wired (no screen):** class glyphs (no raid party strip yet), tickets, rank badges, star chest, the raider, the Dividend certificate.
+- **Evidence:** tsc 0; 15 tests passed (new `tests/redesign-extras-wiring.test.ts`, `pkgc-empire`). [Work log](worklogs/claude/20261225-claude-chatgpt-int-extras-001.md).
+

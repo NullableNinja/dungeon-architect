@@ -410,8 +410,8 @@ export function battleStageFile(kit: string, gate?: BossGate, scene?: BattleScen
 }
 /** The place name of the scene a fight shows (docs 56/57 draft names), or null. */
 export const battleScenePlace = (kit: string, gate?: BossGate, scene?: BattleScene): string | null => sceneStage(kit, gate, scene)?.place ?? null;
-/** Doc 57: 256x256 bust of a dungeon's supervisor (the seven new dungeons have one). */
-export const supervisorPortraitUrl = (theme: ThemeId): string | undefined => fileUrl('directors', `supervisor_${theme}`);
+/** 256x256 bust of a dungeon's supervisor: doc 57's for the seven new dungeons, doc 60's (ui/bust-supervisor-<theme>) for the six originals. */
+export const supervisorPortraitUrl = (theme: ThemeId): string | undefined => fileUrl('directors', `supervisor_${theme}`) ?? fileUrl('ui', `bust-supervisor-${theme}`);
 /** Docs 53/57: a board kit piece (boardkit/<id>.webp), for the board renderer. */
 export const boardKitUrl = (id: string): string | undefined => fileUrl('boardkit', id);
 /** The kit a dungeon's board and battles draw with: the active Expansion Division's kit, else the theme. */

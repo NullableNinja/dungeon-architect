@@ -21,6 +21,7 @@ v0.7 libraries (docs/29_V07_CHATGPT_REQUEST.md; each step is skipped while its m
                                      640x960 (or 960x640 landscape), icons/badges/tabs 128x128, card frames 384x576,
                                      stamps 384x192, vignettes 512x384, two-pose investors 512x256 strips
 Codex art stack (art wire 2026-12-23; also skipped while a manifest is absent) -> src/v04/engine/artLibrary.json:
+- ui/<id>.webp            doc 60 section 1 extras (ui-kit manifest `redesign`): copied byte for byte
 - ui/<kind>-<id>.webp     art-source/ui-kit: ui/stat/rank icons 128x128 (keyed by kind AND id), stamps 384x192,
                           textures at tile size, chests 384x384 (with their ground baseline); backgrounds/forge.webp 960x400
 - stages/<theme>-<kind>.webp  art-source/biome-library battle and boss stages 960x640 (floor band kept as fractions),
@@ -117,6 +118,19 @@ class Writer:
             self.skipped += 1
             return
         self.pending.append(self.pool.submit(encode, im, path, quality))
+
+    def copy(self, source: Path, path: Path):
+        """A runtime file that is its master byte for byte (doc 60 extras: lossless at their exact size)."""
+        path.parent.mkdir(parents=True, exist_ok=True)
+        data = source.read_bytes()
+        rel = path.relative_to(out).as_posix()
+        key = 'copy:' + hashlib.sha256(data).hexdigest()
+        self.paths.append(path)
+        self.keys[rel] = key
+        if self.cache.get(rel) == key and path.exists() and path.read_bytes() == data:
+            self.skipped += 1
+            return
+        path.write_bytes(data)
 
     def results(self) -> list[Path]:
         for f in self.pending:
@@ -384,6 +398,11 @@ def ui_kit(w: Writer, anomalies: list[str]) -> dict:
             meta['background'].append(x['id'])
         else:
             anomalies.append(f"ui-kit/extras/{x['id']}: unknown kind {x.get('kind')}")
+    # Doc 60 section 1 (queue item 20): the redesign extras are lossless at their runtime size; copied byte for byte
+    # (the ui-kit validator checks the runtime file equals its master).
+    for x in manifest.get('redesign', []):
+        w.copy(lib_dir / x['file'], out / x['runtimeFile'])
+        meta.setdefault('redesign', []).append(x['id'])
     return meta
 
 

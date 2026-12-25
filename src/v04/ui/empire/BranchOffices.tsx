@@ -13,7 +13,7 @@ import { interimWaiting } from '../../engine/firstSession';
 import { BRANCH, EMPIRE_RULES, GRADE_NAMES } from '../../engine/branchRules';
 import type { Act } from '../act';
 import { UiIcon } from '../art';
-import { boardBackgroundUrl } from '../art05';
+import { boardBackgroundUrl, supervisorPortraitUrl } from '../art05';
 import { Drawer } from '../paper';
 import { play } from '../sound';
 import { useBack } from '../nav';
@@ -104,7 +104,9 @@ export function BranchOffices({ company, act, now = Date.now }: { company: Compa
     </div>
     {!rows.length ? <p className="em-note">Clear a dungeon to open your first Branch Office. Its supervisor keeps earning while you raid.</p> :
       <ul className="em-rows">{rows.map(row => {
-        const name = dungeonName(row.n, themeText(row.d.theme).name), art = boardBackgroundUrl(row.d.theme);
+        // the branch's supervisor (doc 57 / doc 60 busts) once it has one; the board's paper while it runs unsupervised
+        const bust = row.state !== 'unsupervised' ? supervisorPortraitUrl(row.d.theme) : undefined;
+        const name = dungeonName(row.n, themeText(row.d.theme).name), art = bust ?? boardBackgroundUrl(row.d.theme);
         return <li key={row.n} className="em-row" data-branch={row.n} data-state={row.state}>
           <button type="button" className="em-row-art" aria-label={`D${row.n} ${name}: details`} onClick={() => setSheet(row.n)}>{art && <img src={art} alt="" draggable={false} loading="lazy" />}<b>D{row.n}</b></button>
           <div className="em-row-head"><h3>{name}</h3><small>{row.state === 'supervised' ? `Lv ${row.level} · ${perHour(row.rate)} · ×2 at Lv ${row.milestone.at}` : row.state === 'interim' ? `Interim (25%) · ${perHour(row.rate)}` : 'Unsupervised: earns nothing yet'}</small></div>

@@ -14,7 +14,9 @@ export interface StageVariantMeta extends StageFloor { place: string }
 /** A scene with its stages/ file id: `<kit>-<kind>` for variant 1 (the old single-stage name), else `<kit>-<kind>-v<n>`. */
 export interface StageVariant extends StageVariantMeta { file: string; variant: number }
 export interface ArtLibrary {
-  ui: { ui: string[]; stat: string[]; rank: string[]; stamp: string[]; texture: string[]; chest: { id: string; baseline: number }[]; background: string[] };
+  ui: { ui: string[]; stat: string[]; rank: string[]; stamp: string[]; texture: string[]; chest: { id: string; baseline: number }[]; background: string[];
+    /** Doc 60 section 1 extras (ui/<id>.webp): class glyphs, tickets, rank badges, the star chest, the raider, the certificate, supervisor busts. */
+    redesign?: string[] };
   biome: { stages: Record<string, Partial<Record<StageKind, StageFloor>>>; tiles: Record<string, string[]>; boards: string[]; divisions: string[];
     /** Docs 56/57: the battle scenes per kit and kind, in variant order (absent or one = the single-stage path). */
     variants?: Record<string, Partial<Record<StageKind, StageVariantMeta[]>>> };

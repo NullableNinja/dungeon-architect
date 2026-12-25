@@ -110,6 +110,31 @@
   ],
   "background": [
    "forge"
+  ],
+  "redesign": [
+   "class-knight",
+   "class-cleric",
+   "class-ranger",
+   "class-mage",
+   "class-barbarian",
+   "class-bard",
+   "class-paladin",
+   "class-rogue",
+   "ticket-board_approval",
+   "ticket-overtime",
+   "rank-regional_office",
+   "rank-divisional_hq",
+   "rank-flagship",
+   "chest-star_closed",
+   "chest-star_open",
+   "cert-dividend",
+   "bust-supervisor-basement",
+   "bust-supervisor-crypt",
+   "bust-supervisor-vault",
+   "bust-supervisor-sewer",
+   "bust-supervisor-foundry",
+   "bust-supervisor-tower",
+   "raider-hostile_takeover"
   ]
  },
  "biome": {
