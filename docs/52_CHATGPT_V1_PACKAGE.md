@@ -300,11 +300,21 @@ tab bar with icon-first tabs, toast slips, badge dots, skeleton (loading) paper.
 |---|---|---|---|---|---|---|---|
 | | | | | | | | |
 
-## 10. Character rollout (HOLD until Tommy picks)
+## 10. Character rollout (GO: Tommy picked **P-B Mascot**, 2026-12-25)
+
+Tommy: "I don't see much difference between P-A and P-B, but from what I can tell I think I like P-B better." The pilot
+(PR #42) is merged as the reference: `art-source/character-pilot/` P-B cells are the style target for every hero.
+
+**Fixes to carry into the rollout** (from the lead's in-game review at 390×844, same dungeon/party/crew):
+- **Cleric:** the gold skirt blends into warm floors (crypt, foundry); use the P-B ivory/navy body with a cooler accent
+  (sky or teal) instead of a gold skirt; keep gold to trim only (charter: gold ≤ 4% of the figure).
+- **Ranger:** the leafy cloak covers the bow hand; keep the bow hand and bow silhouette clear of the cloak in idle and
+  action.
+- **Faces:** keep P-B's large readable faces; they are its main win at board and party-strip sizes.
+- **Action poses:** must read at 57 px (board) and 85 px (battle); the action cell is a clear strike, cast or shot.
 
 If P-A or P-B wins (§1), redraw the 18 hero atlases in `art-source/v05/character-library/` in the winning treatment,
 **same file names, same 4×6 layout, same cell order, same ids** (the 216 ids in its `manifest.json`), so no code or save
 changes: knight a/b, mage a/b, cleric a/b, rogue a/b, ranger a/b, barbarian a/b, bard a/b, paladin a/b, special a/b.
 Batches of three atlases, the three champion busts (`art-source/portrait-library/portraits_01.webp`, same cells) in the
-first batch. Each batch: the existing `validate.py` PASS, plus the pilot validator's checks on every cell. If Tommy keeps
-the heroes, only the busts are redrawn, in P-A.
+first batch. Each batch: the existing `validate.py` PASS, plus the pilot validator's checks on every cell. The three champion busts are redrawn in P-B (the pilot's P-B bust is the reference).
