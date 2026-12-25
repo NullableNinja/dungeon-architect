@@ -244,7 +244,7 @@ describe('R-047 Since you left headlines', () => {
   });
   it('a capped shift is stated as a fact; one supervisor is named; gear is counted', () => {
     const capped = sinceYouLeft(c3, summary({ capped: true, hours: 8, awayHours: 30, dungeons: [line(1, 400), line(2, 100)] }), today);
-    expect(capped[0]!.text).toBe('2 supervisors each worked a full 8 h shift.');
+    expect(capped[0]!.text).toBe('2 supervisors worked a short shift, then took a long lunch.');
     const d1 = c3.dungeons[0]!;
     const one = sinceYouLeft(c3, summary({ hours: 0.75, dungeons: [line(d1.n, 50)], items: 3 }), today);
     expect(one[0]!.text).toMatch(/ kept .+ open for 45 min\.$/);

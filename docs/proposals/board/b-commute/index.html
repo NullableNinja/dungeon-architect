@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=390, initial-scale=1">
+<title>Board direction B: the Long Corridor (Crypt Annex, entrance to boss with braided branches)</title>
+<style>
+@font-face { font-family: 'Nunito'; font-weight: 400; src: url(assets/fonts/nunito-400.woff2) format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 800; src: url(assets/fonts/nunito-800.woff2) format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 900; src: url(assets/fonts/nunito-900.woff2) format('woff2'); }
+@font-face { font-family: 'Caveat Brush'; src: url(assets/fonts/caveat-brush.woff2) format('woff2'); }
+@font-face { font-family: 'Patrick Hand'; src: url(assets/fonts/patrick-hand.woff2) format('woff2'); }
+@font-face { font-family: 'Architects Daughter'; src: url(assets/fonts/architects-daughter.woff2) format('woff2'); }
+:root { --cream: #F8F1E3; --ink: #23304B; --ink2: #4a5672; --ember: #D8401C; --teal: #23968B; --mustard: #EAAA25; --plum: #7B4799;
+  --basalt: #3A2F2C; --basalt-dk: #221a18; --lava: #FF8A2A; --kraft: #C89B6A; --manila: #E9CF8F;
+  --hand: 'Patrick Hand', 'Comic Sans MS', cursive; --brush: 'Caveat Brush', 'Patrick Hand', cursive; --body: 'Nunito', system-ui, sans-serif; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: #14100f; font-family: var(--body); color: var(--ink); }
+body { display: grid; place-items: center; min-height: 100vh; }
+/* the phone: exactly 390×844; on a larger window it gets a bezel */
+.phone { position: relative; width: 390px; height: 844px; overflow: hidden; background: var(--basalt-dk); isolation: isolate; }
+@media (min-width: 440px) and (min-height: 900px) { .phone { border-radius: 46px; box-shadow: 0 0 0 10px #0b0909, 0 0 0 12px #2c2523, 0 30px 80px rgb(0 0 0 / .6); } }
+.board { position: absolute; inset: 0; overflow: hidden; }
+/* ---------- top bar: one 48 px row ---------- */
+.topbar { position: absolute; z-index: 30; left: 0; right: 0; top: 0; height: 52px; display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+  background: linear-gradient(rgb(20 14 13 / .92), rgb(20 14 13 / .55) 75%, transparent); color: var(--cream); pointer-events: none; }
+.topbar > * { pointer-events: auto; }
+.iconbtn { width: 44px; height: 44px; border-radius: 12px; border: 0; background: var(--cream); color: var(--ink); font: 900 20px/1 var(--body);
+  box-shadow: 0 3px 0 #b9a888, 0 5px 8px rgb(0 0 0 / .35); display: grid; place-items: center; cursor: pointer; }
+.iconbtn:active { translate: 0 2px; box-shadow: 0 1px 0 #b9a888; }
+.title { flex: 1; min-width: 0; line-height: 1.05; }
+.title b { display: block; font: 400 21px/1 var(--brush); color: #fff3dc; text-shadow: 0 2px 0 rgb(0 0 0 / .5); }
+.title small { font: 800 12px/1.3 var(--body); color: #f3c89a; letter-spacing: .06em; text-transform: uppercase; }
+.wallet { display: flex; gap: 8px; align-items: center; height: 34px; padding: 0 10px; border-radius: 17px; background: var(--cream); color: var(--ink);
+  font: 400 17px/1 var(--hand); box-shadow: 0 3px 6px rgb(0 0 0 / .35); }
+.wallet i { font-style: normal; font-size: 13px; }
+/* ---------- party strip + turn chip (overlay on the board) ---------- */
+.partybar { position: absolute; z-index: 29; left: 8px; right: 8px; top: 54px; display: flex; gap: 6px; align-items: center; pointer-events: none; }
+.hero { pointer-events: auto; position: relative; width: 46px; height: 46px; border-radius: 50%; background: var(--cream) center 18% / 150% no-repeat;
+  box-shadow: 0 0 0 3px #fff, 0 3px 6px rgb(0 0 0 / .45); border: 0; padding: 0; cursor: pointer; }
+.hero::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; background: conic-gradient(var(--hp-col, #3fbf6a) calc(var(--hp, 1) * 360deg), rgb(0 0 0 / .45) 0);
+  -webkit-mask: radial-gradient(closest-side, transparent 82%, #000 84%); mask: radial-gradient(closest-side, transparent 82%, #000 84%); }
+.hero.hurt { --hp-col: var(--mustard); } .hero.low { --hp-col: var(--ember); }
+.turnchip { pointer-events: auto; margin-left: auto; display: grid; gap: 3px; padding: 5px 10px 6px; border-radius: 10px; background: rgb(248 241 227 / .94);
+  box-shadow: 0 3px 8px rgb(0 0 0 / .4); min-width: 132px; }
+.turnchip b { font: 900 12px/1 var(--body); letter-spacing: .05em; text-transform: uppercase; color: var(--ember); }
+.turnchip span { font: 800 12px/1.1 var(--body); color: var(--ink); }
+.pips { display: flex; gap: 2px; }
+.pips i { flex: 1; height: 5px; border-radius: 3px; background: #d8ccb4; }
+.pips i.on { background: var(--ink); } .pips i.boss { background: var(--ember); }
+/* ---------- the dock: one row of thumb controls ---------- */
+.dock { position: absolute; z-index: 30; left: 0; right: 0; bottom: 0; height: 112px; padding: 12px 12px 22px; display: flex; gap: 10px; align-items: center;
+  background: linear-gradient(transparent, rgb(20 14 13 / .88) 30%, rgb(20 14 13 / .96)); }
+.pillbtn { height: 52px; min-width: 52px; padding: 0 12px; border-radius: 14px; border: 0; background: var(--cream); color: var(--ink); cursor: pointer;
+  font: 900 13px/1.05 var(--body); box-shadow: 0 4px 0 #b9a888, 0 6px 10px rgb(0 0 0 / .4); display: grid; place-items: center; text-align: center; }
+.pillbtn:active { translate: 0 3px; box-shadow: 0 1px 0 #b9a888; }
+.pillbtn small { display: block; font: 800 11px/1 var(--body); color: var(--teal); letter-spacing: .04em; text-transform: uppercase; }
+.pillbtn.on small { color: var(--ember); }
+.roll { flex: 1; height: 68px; border: 0; border-radius: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 14px;
+  background: linear-gradient(#ef5b33, var(--ember)); color: #fff6e6; font: 400 26px/1 var(--brush); letter-spacing: .5px;
+  box-shadow: 0 5px 0 #8f2410, 0 8px 14px rgb(0 0 0 / .5), inset 0 2px 0 rgb(255 255 255 / .3); }
+.roll:active, .roll.busy { translate: 0 3px; box-shadow: 0 2px 0 #8f2410, 0 4px 8px rgb(0 0 0 / .4); }
+.roll.busy { filter: saturate(.75) brightness(.92); }
+.die { width: 42px; height: 42px; border-radius: 9px; background: #fffaf0; box-shadow: inset 0 -3px 0 #d9ccb0, 0 2px 3px rgb(0 0 0 / .35);
+  display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 6px; }
+.die i { width: 8px; height: 8px; border-radius: 50%; background: var(--ember); place-self: center; visibility: hidden; }
+.die.spin { animation: spin .5s linear infinite; }
+@keyframes spin { 0% { rotate: 0deg; scale: 1; } 50% { rotate: 180deg; scale: .86; } 100% { rotate: 360deg; scale: 1; } }
+/* ---------- pop-over menu (autopilot, more) ---------- */
+.pop { position: absolute; z-index: 40; bottom: 104px; width: 236px; padding: 8px; border-radius: 14px; background: var(--cream); box-shadow: 0 10px 30px rgb(0 0 0 / .55);
+  display: none; }
+.pop.open { display: block; animation: popin .16s ease-out; }
+@keyframes popin { from { opacity: 0; translate: 0 8px; scale: .96; } }
+.pop h4 { margin: 4px 8px 6px; font: 900 12px/1 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--ember); }
+.pop button { display: flex; width: 100%; min-height: 48px; align-items: center; gap: 10px; padding: 6px 10px; border: 0; border-radius: 10px; background: transparent;
+  font: 800 15px/1.15 var(--body); color: var(--ink); text-align: left; cursor: pointer; }
+.pop button small { display: block; font: 400 12px/1.2 var(--body); color: var(--ink2); }
+.pop button[aria-pressed='true'] { background: #efe3c8; }
+.pop button[aria-pressed='true']::after { content: '✓'; margin-left: auto; color: var(--teal); font-weight: 900; }
+/* ---------- the event line: a toast above the dock (replaces the full-width yellow box) ---------- */
+.toast { position: absolute; z-index: 28; left: 14px; right: 14px; bottom: 120px; padding: 10px 14px; border-radius: 4px; background: #fbe48f;
+  color: var(--ink); font: 400 17px/1.2 var(--hand); box-shadow: 0 6px 14px rgb(0 0 0 / .4); transform-origin: 50% 100%; opacity: 0; translate: 0 10px; rotate: -.6deg;
+  transition: opacity .22s, translate .22s; pointer-events: none; }
+.toast.show { opacity: 1; translate: 0 0; }
+.toast b { display: block; font: 900 11px/1.2 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--ember); margin-bottom: 2px; }
+/* the floating number over a landed tile */
+.float { position: absolute; z-index: 27; pointer-events: none; font: 900 18px/1 var(--body); color: #fff; padding: 4px 9px; border-radius: 10px; white-space: nowrap;
+  background: var(--ink); box-shadow: 0 0 0 2px #fff, 0 4px 8px rgb(0 0 0 / .45); translate: -50% -100%; animation: floatup 1.3s ease-out forwards; }
+.float.bad { background: var(--ember); } .float.good { background: var(--teal); } .float.gold { background: var(--mustard); color: var(--ink); }
+@keyframes floatup { 0% { opacity: 0; transform: translateY(10px) scale(.6); } 15% { opacity: 1; transform: translateY(0) scale(1.08); } 30% { transform: translateY(-4px) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px); } }
+.banner { position: absolute; z-index: 35; left: 0; right: 0; top: 38%; text-align: center; pointer-events: none; opacity: 0; }
+.banner.show { animation: banner 1.8s ease-out forwards; }
+.banner span { display: inline-block; padding: 10px 22px 12px; background: var(--ember); color: #fff6e6; font: 400 30px/1 var(--brush); rotate: -2deg;
+  box-shadow: 0 0 0 3px #fff, 0 10px 24px rgb(0 0 0 / .5); }
+.banner small { display: block; margin-top: 8px; font: 900 12px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: #fff3dc; text-shadow: 0 2px 4px #000; }
+@keyframes banner { 0% { opacity: 0; transform: scale(1.4); } 12% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-12px); } }
+.sheetfx { position: absolute; width: 120px; height: 120px; translate: -50% -50%; pointer-events: none; z-index: 26; background-size: 400% 100%; animation: sheet .5s steps(4) forwards; }
+@keyframes sheet { from { background-position: 0 0; } to { background-position: 133.33% 0; opacity: .0; } }
+.label-proto { position: absolute; z-index: 50; right: 8px; bottom: 4px; font: 800 10px/1 var(--body); color: rgb(255 243 220 / .45); letter-spacing: .08em; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* ---------- the board renderer shared by every direction (prototype only) ---------- */
+.board { perspective: 1500px; perspective-origin: 50% 0%; }
+.cam { position: absolute; left: 50%; top: var(--cam-top, 60%); width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
+.world { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+.ground { position: absolute; inset: 0; }
+.slab { position: absolute; translate: -50% -50%; background: center / cover; border-radius: 7px; box-shadow: 0 5px 0 var(--slab-side, #2b1b16), 0 9px 10px rgb(0 0 0 / .45); }
+.stop { position: absolute; translate: -50% -50%; background: center / cover; border-radius: 10px; box-shadow: 0 7px 0 var(--slab-side, #24150f), 0 12px 14px rgb(0 0 0 / .5); transition: transform .14s, filter .5s, opacity .5s; }
+.stop.press { transform: translateZ(-6px) scale(.94); }
+.stop.reach { box-shadow: 0 7px 0 var(--slab-side, #24150f), 0 0 0 4px #fff3dc, 0 0 22px 6px rgb(255 209 102 / .7); }
+.stop.forkpick { box-shadow: 0 7px 0 var(--slab-side, #24150f), 0 0 0 5px var(--mustard), 0 0 30px 10px rgb(234 170 37 / .8); }
+.ring { position: absolute; width: 120px; height: 120px; translate: -50% -50%; border-radius: 50%; border: 6px solid #fff3dc; pointer-events: none; animation: ring .6s ease-out forwards; }
+@keyframes ring { from { opacity: .95; scale: .4; } to { opacity: 0; scale: 1.5; } }
+.bb { position: absolute; transform-origin: 50% 100%; pointer-events: none; transition: opacity .5s, filter .5s; }
+.bb img { display: block; width: 100%; }
+.bb.cut img, .bb.cut.sprite { filter: drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff); }
+.shadow { position: absolute; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .55), transparent); pointer-events: none; }
+.sprite { background-size: 200% 100%; background-repeat: no-repeat; }
+.tag { position: absolute; left: 50%; bottom: 100%; translate: -50% -4px; min-width: 28px; height: 28px; padding: 0 7px; border-radius: 14px; background: var(--ink); color: #fff;
+  font: 900 15px/28px var(--body); text-align: center; box-shadow: 0 0 0 2.5px #fff, 0 3px 5px rgb(0 0 0 / .4); opacity: 0; transition: opacity .2s, translate .2s; }
+.tag.show { opacity: 1; translate: -50% -10px; }
+/* the category marker on each stop: shape AND colour say what it is (readable in greyscale and for colour-blind players) */
+.glyph { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--ink); box-shadow: 0 0 0 2px #fff, 0 2px 4px rgb(0 0 0 / .45); }
+.glyph svg { width: 19px; height: 19px; }
+.glyph[data-cat='danger'] { border-radius: 4px; rotate: 45deg; background: var(--ember); color: #fff; } .glyph[data-cat='danger'] svg { rotate: -45deg; }
+.glyph[data-cat='help'] { background: var(--teal); color: #fff; }
+.glyph[data-cat='loot'] { background: var(--mustard); color: var(--ink); border-radius: 3px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); box-shadow: none; }
+.glyph[data-cat='perk'] { border-radius: 7px; background: var(--plum); color: #fff; }
+.plate { position: absolute; left: 50%; top: 100%; translate: -50% 4px; padding: 3px 9px; border-radius: 3px; background: var(--cream); white-space: nowrap;
+  font: 400 15px/1.1 var(--hand); color: var(--ink); box-shadow: 0 2px 4px rgb(0 0 0 / .4); }
+.plate b { display: block; font: 900 10px/1 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--ember); }
+.forkarrow { font: 900 30px/1 var(--body); color: var(--mustard); text-align: center; text-shadow: 0 3px 0 #5a3a10, 0 0 10px #000; }
+.forkarrow span { display: inline-block; animation: bob .45s ease-in-out infinite alternate; }
+@keyframes bob { to { translate: 0 -8px; } }
+
+/* markers appear only on the six tiles a roll can reach (with the step number): the board stays a picture, the choice stays readable */
+.bb.mark .glyph { opacity: 0; transition: opacity .2s; } .bb.mark.on .glyph { opacity: 1; }
+
+/* B: a long run from the lobby to the final boss's door through three stitched rooms; branches split and rejoin; a lift
+   carries the party back to the lobby (that is the lap). The board is several screens tall; the camera climbs with them. */
+.board { background: #1a1220; --slab-side: #2a1d2c; }
+.room { position: absolute; left: 0; width: 600px; height: 820px; background: url(assets/boards/crypt.webp) center / 100% 100%; border-radius: 18px;
+  box-shadow: 0 0 0 12px #2a1d2c, 0 0 0 14px #7b4799, 0 30px 40px rgb(0 0 0 / .6); }
+.room.flip { transform: scaleX(-1); }
+.room::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(rgb(26 18 32 / .15), rgb(26 18 32 / .35)); }
+.sign { position: absolute; left: 300px; translate: -50% 0; padding: 6px 16px 8px; background: var(--cream); border-radius: 3px; font: 400 26px/1 var(--brush); color: var(--ink);
+  box-shadow: 0 0 0 3px #fff, 0 8px 12px rgb(0 0 0 / .5); rotate: -1.5deg; white-space: nowrap; }
+.sign small { display: block; font: 900 12px/1.3 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--plum); }
+.liftshaft { position: absolute; left: 604px; top: 150px; width: 40px; height: 2200px; border-radius: 20px; background: repeating-linear-gradient(#3b2a3f 0 18px, #2a1d2c 18px 36px);
+  box-shadow: inset 0 0 0 3px #7b4799, 0 0 18px rgb(123 71 153 / .6); }
+.liftcar { position: absolute; left: 624px; width: 54px; height: 64px; translate: -50% -50%; border-radius: 8px; background: linear-gradient(#e9cf8f, #c89b6a); box-shadow: 0 0 0 3px #fff, 0 6px 10px rgb(0 0 0 / .5); transition: top 1.2s cubic-bezier(.6, 0, .3, 1); }
+.liftcar::after { content: '▲▼'; position: absolute; inset: 0; display: grid; place-items: center; font: 900 13px/1 var(--body); color: var(--ink); letter-spacing: -2px; }
+.minimap { position: absolute; z-index: 29; right: 10px; top: 150px; width: 34px; height: 210px; border-radius: 17px; background: rgb(248 241 227 / .9); box-shadow: 0 3px 8px rgb(0 0 0 / .45); }
+.minimap i { position: absolute; left: 50%; translate: -50% -50%; width: 12px; height: 12px; border-radius: 50%; background: var(--plum); box-shadow: 0 0 0 2px #fff; }
+.minimap i.boss { background: var(--ember); border-radius: 3px; rotate: 45deg; }
+.minimap b { position: absolute; left: 50%; translate: -50% -50%; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px #fff; transition: top .3s; }
+</style></head>
+<body><div class="phone"><div class="board" id="board" style="--cam-top:62%"><div class="cam" id="cam"><div class="world" id="world"></div></div></div>
+<div class="minimap" aria-hidden="true"><i class="boss" style="top:8%"></i><i class="boss" style="top:40%"></i><i class="boss" style="top:68%"></i><b></b></div>
+<div class="topbar">
+  <button class="iconbtn" aria-label="Back to Dungeons">‹</button>
+  <div class="title"><b>The Crypt Annex</b><small>Raid 6 · D2 · Long run</small></div>
+  <div class="wallet"><span>45.0K</span><i>gold</i><span>122</span><i>souls</i></div>
+</div>
+<div class="partybar"><div class="turnchip"><b></b><span></span><div class="pips"></div></div></div>
+<div class="toast" role="status"></div>
+<div class="banner"></div>
+<div class="pop" id="autopop" style="left:76px">
+  <h4>Autopilot</h4>
+  <button data-mode="off" aria-pressed="false">Off<small> You roll and choose every move</small></button>
+  <button data-mode="roll" aria-pressed="true">Auto-roll<small> Rolls for you; you take forks</small></button>
+  <button data-mode="path" aria-pressed="false">Auto-path<small> Rolls and takes forks</small></button>
+  <button data-mode="all" aria-pressed="false">Auto-continue<small> Plays on into the next raid</small></button>
+</div>
+<div class="dock">
+  <button class="pillbtn" aria-label="More: leave raid, legend, party file">⋯</button>
+  <button class="pillbtn on" data-autopilot>Auto<small>roll</small></button>
+  <button class="roll"><span class="die"></span>Roll</button>
+  <button class="pillbtn" data-speed>1×<small>speed</small></button>
+</div>
+<div class="label-proto">PROTOTYPE B · STRAIGHT RUN + BRANCHES</div>
+</div>
+<script>
+/* Shared prototype loop: the dice, the HUD, the autopilot pop-over and the landing script. Each direction supplies a
+   `view` with hop/land/fork/alarm hooks; this file never knows how a board is drawn. Prototype only, not game code. */
+const EFFECTS = {
+  start:       { t: 'Front Desk', m: 'Lap complete. Reception stamps them back in.', f: 'Lap +1', c: '' },
+  corridor:    { t: 'Corridor', m: 'Empty floor. They admire the carpet.', f: '', c: '' },
+  minion_room: { t: 'Minion room', m: 'Your crew greet the visitors with enthusiasm and clubs.', f: '−38 HP', c: 'bad', fx: 'hit_spark', hurt: .12 },
+  trap:        { t: 'Trap', m: 'Surprise Floor Spikes. Nobody read the safety memo.', f: '−47 HP', c: 'bad', fx: 'hit_spark', hurt: .15 },
+  campfire:    { t: 'Campfire', m: 'They rest by the fire. Morale: insufferable.', f: '+30 HP', c: 'good', fx: 'heal_sparkle', hurt: -.1 },
+  shrine:      { t: 'Shrine', m: 'A blessing. HR will be hearing about this.', f: 'Blessed', c: 'good', fx: 'heal_sparkle', hurt: -.05 },
+  vault:       { t: 'Vault', m: 'They pocket the petty cash. Audit pending.', f: '−120 gold', c: 'gold', fx: 'coin_chips' },
+  memo:        { t: 'Memo', m: 'Ventilation Survey: claim the voucher or leave it running?', f: 'Your call', c: '' },
+  card_shrine: { t: 'Card shrine', m: 'A new trick for your crew: Paper Cut.', f: '+1 card', c: 'good' },
+  build:       { t: 'Build site', m: 'Planning permission granted. A new trap goes in.', f: '+1 trap', c: 'good', fx: 'coin_chips' },
+  sorting:     { t: 'Sorting machine', m: 'The party is sorted into the wrong bin. Twice.', f: '−40 HP', c: 'bad', fx: 'hit_spark', hurt: .12 },
+  dead_letter: { t: 'Dead letters', m: 'Undeliverable mail. They steal a parcel.', f: '−1 parcel', c: 'gold', fx: 'coin_chips' },
+  grill:       { t: 'The grill', m: 'Flame-kissed. Medium rare.', f: '−44 HP', c: 'bad', fx: 'hit_spark', hurt: .14 },
+  walk_in:     { t: 'Walk-in freezer', m: 'The door swings shut behind them.', f: 'Frozen', c: 'bad', hurt: .08 },
+};
+function Proto({ graph, kinds, view, heroes, gates = [8, 16, 24], assets = 'assets/' }) {
+  const $ = s => document.querySelector(s);
+  const state = { at: 0, turn: 0, lap: 1, busy: false, auto: true, path: true, speed: 1, forkFlip: false, hp: heroes.map(() => 1), gate: 0 };
+  const wait = ms => new Promise(r => setTimeout(r, ms / state.speed));
+  const die = $('.die'), roll = $('.roll'), toast = $('.toast');
+  const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  die.innerHTML = '<i></i>'.repeat(9);
+  const face = n => [...die.children].forEach((p, k) => (p.style.visibility = PIPS[n].includes(k) ? 'visible' : 'hidden'));
+  face(4);
+  // party chips
+  const bar = $('.partybar');
+  bar.insertAdjacentHTML('afterbegin', heroes.map((h, k) => `<button class="hero" data-k="${k}" aria-label="${h.name}" style="background-image:url(${assets}${h.img})"></button>`).join(''));
+  const paintHp = () => document.querySelectorAll('.hero').forEach((el, k) => { el.style.setProperty('--hp', state.hp[k]); el.classList.toggle('hurt', state.hp[k] < .66); el.classList.toggle('low', state.hp[k] < .33); });
+  const paintTurn = () => {
+    const next = gates[state.gate];
+    $('.turnchip b').textContent = next ? `${['Mini-boss', 'Mid-boss', 'Final boss'][state.gate]} in ${Math.max(0, next - state.turn)}` : 'Final boss';
+    $('.turnchip span').textContent = `Turn ${state.turn} · Lap ${state.lap}`;
+    const total = gates[gates.length - 1] + 8;
+    $('.pips').innerHTML = Array.from({ length: 12 }, (_, k) => { const t = ((k + 1) / 12) * total; return `<i class="${t <= state.turn ? 'on' : ''} ${gates.some(g => Math.abs(g - t) < total / 24) ? 'boss' : ''}"></i>`; }).join('');
+  };
+  paintHp(); paintTurn();
+  let toastTimer;
+  const say = (t, m) => { toast.innerHTML = `<b>${t}</b>${m}`; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 2600 / state.speed); };
+  const banner = (big, small) => { const b = $('.banner'); b.innerHTML = `<span>${big}</span><small>${small}</small>`; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); };
+  async function turn() {
+    if (state.busy) return; state.busy = true; roll.classList.add('busy');
+    die.classList.add('spin');
+    let n = 1; for (let k = 0; k < 7; k++) { n = 1 + Math.floor(Math.random() * 6); face(n); await wait(70); }
+    die.classList.remove('spin'); face(n);
+    view.rolled?.(n);
+    await wait(220);
+    for (let s = 0; s < n; s++) {
+      const opts = graph.next[state.at];
+      let to = opts[0];
+      if (opts.length > 1) {
+        state.forkFlip = !state.forkFlip; const pick = opts[state.forkFlip ? 1 : 0];
+        await view.fork?.(state.at, opts, pick, wait); to = pick;
+      }
+      const from = state.at; state.at = to;
+      if (to === 0) { state.lap++; }
+      await view.hop(from, to, s === n - 1, wait);
+    }
+    state.turn++;
+    const kind = kinds[state.at], e = EFFECTS[kind] ?? EFFECTS.corridor;
+    if (e.hurt) state.hp = state.hp.map(h => Math.max(.08, Math.min(1, h - e.hurt * (0.6 + Math.random() * .8))));
+    paintHp(); paintTurn();
+    say(e.t, e.m);
+    await view.land(state.at, kind, e, wait);
+    if (gates[state.gate] !== undefined && state.turn >= gates[state.gate]) {
+      const g = ['mini', 'mid', 'final'][state.gate];
+      banner(['Supervisor on Duty', 'Management Escalation', 'The Dungeon Heart'][state.gate], `The alarm sounds: ${['mini', 'mid', 'final'][state.gate]}-boss`);
+      await view.alarm?.(g, state.at, wait);
+      state.gate++;
+      if (state.gate >= gates.length) { state.gate = 0; state.turn = 0; state.lap = 1; state.hp = heroes.map(() => 1); paintHp(); }
+      paintTurn();
+    }
+    state.busy = false; roll.classList.remove('busy');
+  }
+  roll.addEventListener('click', () => turn());
+  // speed cycles 1x/2x/4x in one button
+  const sp = $('[data-speed]');
+  sp.addEventListener('click', () => { state.speed = state.speed === 4 ? 1 : state.speed * 2; sp.innerHTML = `${state.speed}×<small>speed</small>`; });
+  // autopilot pop-over
+  const ap = $('[data-autopilot]'), pop = $('#autopop');
+  ap.addEventListener('click', e => { e.stopPropagation(); pop.classList.toggle('open'); });
+  document.addEventListener('click', e => { if (!pop.contains(e.target)) pop.classList.remove('open'); });
+  pop.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
+    pop.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    state.auto = b.dataset.mode !== 'off';
+    ap.classList.toggle('on', state.auto); ap.innerHTML = `Auto<small>${state.auto ? b.dataset.mode : 'off'}</small>`;
+    pop.classList.remove('open');
+  }));
+  (async function loop() { await wait(900); for (;;) { if (state.auto && !state.busy && !document.hidden) await turn(); await wait(1700); } })();
+  view.init?.(state);
+  return { state, say, banner, wait };
+}
+/* Fire a 4-frame sprite-sheet effect at screen coordinates inside the phone. */
+function sheetFx(name, x, y, assets = 'assets/') {
+  const el = document.createElement('div'); el.className = 'sheetfx';
+  el.style.cssText = `left:${x}px;top:${y}px;background-image:url(${assets}fx/${name}.webp)`;
+  document.querySelector('.phone').appendChild(el); setTimeout(() => el.remove(), 700);
+}
+function floatText(text, cls, x, y) {
+  if (!text) return; const el = document.createElement('div'); el.className = `float ${cls}`; el.textContent = text;
+  el.style.left = `${x}px`; el.style.top = `${y}px`; document.querySelector('.phone').appendChild(el); setTimeout(() => el.remove(), 1400);
+}
+
+/* Board renderer shared by the prototypes: a world plane seen through a camera (tilt = rotateX, spin = rotateZ), flat
+   slabs on the plane and paper stand-ups that always face the player. Directions differ only in their config. */
+const CAT = { minion_room: 'danger', trap: 'danger', sorting: 'danger', grill: 'danger', walk_in: 'danger', campfire: 'help', shrine: 'help', vault: 'loot', start: 'loot', dead_letter: 'loot', build: 'perk', card_shrine: 'perk', memo: 'perk' };
+const GLYPH = { danger: '<path fill="currentColor" d="M1.5 21 6 9l4.5 12zM7.5 21 12 4l4.5 17zM13.5 21 18 9l4.5 12z"/>',
+  help: '<path fill="currentColor" d="M12 1.5c1.6 4.4 6.5 6.4 6.5 11.5a6.5 6.5 0 0 1-13 0c0-3 1.6-4.9 3-6.6.4 2.2 1.4 3.4 2.6 3.9C10.6 7.3 11 4.6 12 1.5z"/>',
+  loot: '<path fill="currentColor" d="M12 4l7 7-7 9-7-9z"/>', perk: '<rect fill="none" stroke="currentColor" stroke-width="2.8" x="3" y="5" width="18" height="14" rx="2"/><path fill="none" stroke="currentColor" stroke-width="2.6" d="M4 6.5 12 13l8-6.5"/>' };
+const MONSTERS = ['goblin_grunt_a_01', 'ogre_bouncer_a_01', 'imp_marketing_a_01', 'skeleton_clerk_a_01', 'kobold_trap_technician_01', 'slime_intern_a_01', 'mummy_records_clerk_01', 'gargoyle_night_guard_01'];
+const TRAPS = ['fire_jet', 'spikes', 'poison_gas', 'net', 'lightning_rod', 'ice_floor'];
+function resample(pts, n, closed = true) {
+  const m = closed ? pts.length : pts.length - 1;
+  const seg = Array.from({ length: m }, (_, i) => { const p = pts[i], q = pts[(i + 1) % pts.length]; return Math.hypot(q[0] - p[0], q[1] - p[1]); });
+  const total = seg.reduce((a, b) => a + b), out = [];
+  for (let k = 0; k < n; k++) { let d = closed ? (k / n) * total : (k / (n - 1)) * total, i = 0; while (i < m - 1 && d > seg[i]) { d -= seg[i]; i++; }
+    const p = pts[i], q = pts[(i + 1) % pts.length], t = Math.min(1, d / seg[i]); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+  return out;
+}
+function Board(cfg) {
+  const { W, H, tilt = 52, spin = 0, nodes, next, kinds } = cfg;
+  const stopSize = cfg.stopSize ?? 84, slabSize = cfg.slabSize ?? 58;
+  const world = document.getElementById('world'); world.style.width = W + 'px'; world.style.height = H + 'px';
+  const flat = !!cfg.flat;
+  if (flat) { world.style.transformStyle = 'flat'; document.getElementById('cam').style.transformStyle = 'flat'; }
+  const stand = (lift = 0) => flat ? `translate(-50%, -100%) translateY(${-lift}px)` : `translate(-50%, -100%) translateZ(${lift}px) rotateZ(${-spin}deg) rotateX(${-tilt}deg)`;
+  const el = (cls, x, y, html = '', style = '') => { const e = document.createElement('div'); e.className = cls; e.style.cssText = `left:${x}px;top:${y}px;${style}`; e.innerHTML = html; world.appendChild(e); if (cls.split(' ').includes('bb')) e.style.transform = stand(); if (flat) e.style.zIndex = String(Math.round(y) + (cls.startsWith('bb') ? 30 : cls.startsWith('shadow') ? 20 : cls.startsWith('stop') ? 10 : 0)); return e; };
+  if (cfg.ground) world.insertAdjacentHTML('afterbegin', cfg.ground);
+  (cfg.walkway ?? []).forEach(([x, y, img]) => el('slab', x, y, '', `width:${slabSize}px;height:${slabSize}px;background-image:url(assets/${img ?? cfg.pathImg})`));
+  (cfg.under ?? []).forEach(f => f(el));
+  const stops = [], tags = [], props = [];
+  const count = {};
+  nodes.forEach(([x, y], i) => {
+    const k = kinds[i];
+    const s = el('stop', x, y, '', `width:${stopSize}px;height:${stopSize}px;background-image:url(assets/${cfg.tileImg(k, i)})`); stops.push(s);
+    count[k] = (count[k] ?? 0) + 1; const mine = [];
+    const stood = cfg.standUp?.(k, count[k] - 1, i);
+    if (stood) { mine.push(el('shadow', x, y + 8, '', `width:${stood.w * .9}px;height:${stood.w * .32}px`)); mine.push(el(`bb cut ${stood.sprite ? 'sprite' : ''}`, x, y + 10, stood.sprite ? '' : `<img src="assets/${stood.img}" alt="">`, stood.sprite ? `width:${stood.w}px;height:${stood.w}px;background-image:url(assets/${stood.img})` : `width:${stood.w}px`)); }
+    const cat = CAT[k];
+    const b = el('bb mark', x + stopSize * .36, y - stopSize * .26, cat ? `<div class="glyph" data-cat="${cat}"><svg viewBox="0 0 24 24">${GLYPH[cat]}</svg></div>` : '', 'width:30px;height:30px');
+    const tag = document.createElement('span'); tag.className = 'tag'; b.appendChild(tag); tags.push(tag); mine.push(b);
+    props.push(mine);
+  });
+  const rooms = {};
+  Object.entries(cfg.rooms ?? {}).forEach(([g, r]) => {
+    el('shadow', r.x, r.y + 4, '', `width:${r.w}px;height:${r.w * .35}px`);
+    rooms[g] = el('bb', r.x, r.y, `<img src="assets/${r.img}" alt="">${r.name ? `<div class="plate"><b>${r.role}</b>${r.name}</div>` : ''}`, `width:${r.w}px`);
+    if (r.boss) rooms[g].bossEl = el('bb cut sprite', r.x + r.w * .3, r.y + 8, '', `width:${r.w * .55}px;height:${r.w * .55}px;background-image:url(assets/monsters/${r.boss}.webp)`);
+    rooms[g].at = [r.x, r.y];
+  });
+  (cfg.dress ?? []).forEach(([src, x, y, w, cut]) => { el('shadow', x, y, '', `width:${w}px;height:${w * .35}px`); el(`bb ${cut === false ? '' : 'cut'}`, x, y, `<img src="assets/${src}" alt="">`, `width:${w}px`); });
+  const tsh = el('shadow', 0, 0, '', 'width:64px;height:22px');
+  const tok = el('bb cut sprite', 0, 0, '<span class="tag show" style="background:var(--ember)">4</span>', `width:88px;height:88px;background-image:url(assets/characters/${cfg.token ?? 'knight_a_01'}.webp);z-index:5`);
+  // ---------- camera: smoothed follow, a zoom punch on landing, a pan for the alarm ----------
+  const cam = document.getElementById('cam');
+  const off = cfg.camLead ?? 110;
+  const c = { x: nodes[0][0], y: nodes[0][1] - off, z: cfg.zoom ?? 1, tx: nodes[0][0], ty: nodes[0][1] - off, tz: cfg.zoom ?? 1 };
+  const t = { x: nodes[0][0], y: nodes[0][1], lift: 0, px: NaN, py: NaN };
+  const clampCam = () => { if (cfg.clamp) { const [x0, y0, x1, y1] = cfg.clamp; c.tx = Math.max(x0, Math.min(x1, c.tx)); c.ty = Math.max(y0, Math.min(y1, c.ty)); } };
+  (function frame() {
+    const moving = Math.abs(c.tx - c.x) + Math.abs(c.ty - c.y) + Math.abs(c.tz - c.z) * 100 > .05 || t.lift > 0 || t.x !== t.px || t.y !== t.py;
+    t.px = t.x; t.py = t.y;
+    if (!moving) { requestAnimationFrame(frame); return; } // write nothing while the board is still: idle frames cost nothing
+    c.x += (c.tx - c.x) * .1; c.y += (c.ty - c.y) * .1; c.z += (c.tz - c.z) * .1;
+    cam.style.transform = `rotateX(${tilt}deg) rotateZ(${spin}deg) scale(${c.z}) translate(${-c.x}px, ${-c.y}px)`;
+    tok.style.left = t.x + 'px'; tok.style.top = t.y + (cfg.tokenFront ?? 24) + 'px'; tok.style.transform = stand(t.lift); if (flat) { tok.style.zIndex = String(Math.round(t.y) + 60); tsh.style.zIndex = String(Math.round(t.y) + 25); }
+    tsh.style.left = t.x + 'px'; tsh.style.top = t.y + (cfg.tokenFront ?? 24) + 'px'; tsh.style.opacity = 1 - t.lift / 90;
+    requestAnimationFrame(frame);
+  })();
+  const lead = cfg.leadVec ?? [0, -1];
+  const follow = i => { c.tx = nodes[i][0] + lead[0] * off; c.ty = nodes[i][1] + lead[1] * off; clampCam(); };
+  const tween = (ms, fn) => new Promise(r => { const t0 = performance.now(); (function f(now) { const k = Math.min(1, (now - t0) / ms); fn(k); k < 1 ? requestAnimationFrame(f) : r(); })(t0); });
+  const reach = from => { const m = new Map(); let fr = [from]; for (let s = 1; s <= 6; s++) { fr = fr.flatMap(i => next[i]); fr.forEach(i => { if (!m.has(i)) m.set(i, s); }); } return m; };
+  const clearReach = () => { tags.forEach(tg => { tg.classList.remove('show'); tg.parentElement.classList.remove('on'); }); stops.forEach(s => s.classList.remove('reach')); };
+  const showReach = from => { clearReach(); reach(from).forEach((s, i) => { tags[i].textContent = s; tags[i].classList.add('show'); stops[i].classList.add('reach'); tags[i].parentElement.classList.add('on'); }); cfg.onReach?.(reach(from), from); };
+  const screenOf = e => { const r = e.getBoundingClientRect(), p = document.querySelector('.phone').getBoundingClientRect(); return [r.left + r.width / 2 - p.left, r.top + r.height * .35 - p.top]; };
+  let S;
+  const view = {
+    init(state) { S = state; follow(0); showReach(0); cfg.init?.(api); },
+    rolled() { clearReach(); },
+    async fork(at, opts, pick, wait) {
+      stops[pick].classList.add('forkpick');
+      const a = el('bb forkarrow', nodes[pick][0], nodes[pick][1] - 30, '<span>▼</span>', 'width:40px');
+      c.tz = (cfg.zoom ?? 1) * .9; await wait(750); c.tz = cfg.zoom ?? 1; a.remove(); stops[pick].classList.remove('forkpick');
+    },
+    async hop(from, to, last, wait) {
+      const [x0, y0] = nodes[from], [x1, y1] = nodes[to]; follow(to);
+      const far = Math.hypot(x1 - x0, y1 - y0) > (cfg.jumpOver ?? 400);
+      if (far) { await cfg.travel?.(from, to, wait); t.x = x1; t.y = y1; c.x = c.tx; c.y = c.ty; }
+      else await tween(300 / S.speed, k => { const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; t.x = x0 + (x1 - x0) * e; t.y = y0 + (y1 - y0) * e; t.lift = Math.sin(Math.PI * k) * (last ? 70 : 42); });
+      stops[to].classList.add('press'); setTimeout(() => stops[to].classList.remove('press'), 140);
+      cfg.onStep?.(to);
+    },
+    async land(i, kind, e, wait) {
+      c.tz = (cfg.zoom ?? 1) * 1.12; const [x, y] = nodes[i];
+      const r = el('ring', x, y); setTimeout(() => r.remove(), 650);
+      const [sx, sy] = screenOf(tok);
+      if (e.fx) sheetFx(e.fx, sx, sy + 20);
+      floatText(e.f, e.c, sx, sy - 40);
+      await wait(900); c.tz = cfg.zoom ?? 1; showReach(i);
+    },
+    async alarm(g, at, wait) {
+      const R = rooms[g]; if (!R) return; c.tx = R.at[0]; c.ty = R.at[1] - 30; c.tz = (cfg.zoom ?? 1) * .92; await wait(1500);
+      sheetFx('ko_puff', ...screenOf(R)); await wait(700); follow(at); c.tz = cfg.zoom ?? 1;
+    },
+  };
+  const api = { view, stops, props, rooms, el, nodes, cam: c, follow };
+  return api;
+}
+const HEROES = [{ name: 'Sir Ben', img: 'adventurers/knight_2.webp' }, { name: 'Dame Sully', img: 'adventurers/paladin_2.webp' }, { name: 'Mira', img: 'adventurers/mage_2.webp' }, { name: 'Brother Ot', img: 'adventurers/cleric_2.webp' }];
+
+(() => {
+  const H = 2500, TOP = 250, BOTTOM = 2380, STEP = 100;
+  // the spine: one winding corridor from the lobby (bottom) to the Heart's door (top)
+  const spine = []; for (let y = BOTTOM; y >= TOP; y -= STEP) spine.push([280 + 120 * Math.sin((BOTTOM - y) / 300), y]);
+  const nodes = spine.map(p => [...p]); const next = spine.map((_, i) => [i + 1]); next[spine.length - 1] = [0]; // the lift back down
+  // braids: [fork index, join index, side, stops on the branch]; a branch is longer or shorter than the spine between them
+  const braids = [[2, 6, 1, 3], [8, 13, -1, 5], [15, 18, 1, 2]];
+  const branchOf = [];
+  braids.forEach(([f, j, side, m]) => {
+    const ids = [];
+    for (let q = 0; q < m; q++) { const t = (q + 1) / (m + 1), a = spine[f], b = spine[j];
+      nodes.push([a[0] + (b[0] - a[0]) * t + side * 170 * Math.sin(Math.PI * t), a[1] + (b[1] - a[1]) * t]); ids.push(nodes.length - 1); next.push([]); }
+    next[f] = [f + 1, ids[0]]; ids.forEach((n, q) => (next[n] = [q + 1 < ids.length ? ids[q + 1] : j])); branchOf.push(ids);
+  });
+  const L = ['start', 'corridor', 'minion_room', 'trap', 'memo', 'campfire', 'minion_room', 'corridor', 'vault', 'trap', 'minion_room', 'card_shrine', 'corridor', 'minion_room', 'shrine', 'trap', 'build', 'minion_room', 'trap', 'corridor', 'minion_room', 'vault'];
+  const BR = ['trap', 'trap', 'minion_room', 'vault', 'campfire', 'trap', 'memo', 'shrine', 'minion_room', 'trap'];
+  const kinds = nodes.map((_, i) => (i < spine.length ? L[i % L.length] : BR[(i - spine.length) % BR.length]));
+  // walkway slabs between linked stops
+  const walkway = []; next.forEach((ns, i) => ns.forEach(j => { if (j === 0 && i === spine.length - 1) return; const a = nodes[i], b = nodes[j]; walkway.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); }));
+  const rooms = [[1680, 'Reception', 'Ground floor'], [860, 'Records of the Dead', 'Sub-basement'], [40, 'The Heart Annex', 'Executive level']];
+  let ground = rooms.map(([y], k) => `<div class="room ${k % 2 ? 'flip' : ''}" style="top:${y}px"></div>`).join('') + '<div class="liftshaft"></div><div class="liftcar" id="lift" style="top:2330px"></div>';
+  const b = Board({
+    W: 640, H, tilt: 46, zoom: .6, camLead: 130, clamp: [270, 600, 350, 2150], nodes, next, kinds, walkway, pathImg: 'tiles/crypt-path.webp', stopSize: 78, slabSize: 54,
+    ground, jumpOver: 900,
+    tileImg: k => `tiles/crypt-${k}.webp`,
+    standUp: (k, n) => k === 'minion_room' ? { img: `monsters/${MONSTERS[(n + 3) % 8]}.webp`, w: 74, sprite: true } : k === 'trap' ? { img: `traps/${TRAPS[(n + 2) % 6]}-lv10.webp`, w: 56 } : k === 'vault' ? { img: 'ui/chest-rare_closed.webp', w: 60 } : null,
+    // the boss rooms sit on the route: mini and mid beside the corridor (the alarm pulls the party in), the Heart at the very end
+    rooms: { mini: { x: 105, y: 1660, w: 140, img: 'tiles/crypt-mini.webp', name: 'Supervisor on Duty', role: 'Mini-boss', boss: 'wraith_auditor_01' },
+             mid: { x: 470, y: 900, w: 150, img: 'tiles/crypt-mid.webp', name: 'Management Escalation', role: 'Mid-boss', boss: 'lich_accountant_01' },
+             final: { x: 300, y: 150, w: 220, img: 'tiles/crypt-final.webp', name: 'The Dungeon Heart', role: 'Final boss', boss: 'archdemon_vp_01' } },
+    dress: [['tiles/crypt-prop.webp', 90, 2250, 60], ['tiles/crypt-prop.webp', 500, 2000, 58], ['tiles/crypt-shrine.webp', 520, 1240, 58], ['tiles/crypt-prop.webp', 80, 1450, 56], ['traps/poison_gas-lv25.webp', 470, 560, 60], ['tiles/crypt-prop.webp', 120, 420, 58]],
+    under: [el => rooms.forEach(([y, name, sub]) => { const s = el('sign', 300, y + 30, `<small>${sub}</small>${name}`); s.style.left = '300px'; })],
+    async travel(from, to, wait) { // the lift: down the shaft in one sweep, the camera rides along
+      const lift = document.getElementById('lift'); lift.style.top = '330px'; await wait(200); lift.style.top = '2330px';
+      b.cam.tz = .6; b.follow(to); await wait(1300); b.cam.tz = .6;
+    },
+    onStep: i => { const y = nodes[i][1]; document.querySelector('.minimap b').style.top = `${((y - 100) / (H - 100)) * 100}%`; },
+  });
+  Proto({ graph: { next }, kinds, view: b.view, heroes: HEROES, gates: [6, 12, 18] });
+})();
+</script></body></html>

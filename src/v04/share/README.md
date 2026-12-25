@@ -1,6 +1,8 @@
 # Franchise layout share card
 
-`layoutShareCard` takes a title, layout code and route-ordered tiles and returns canvas-independent drawing operations. `renderShareCard` paints those operations as a 1080 × 1350 PNG. It can create a browser canvas or use an `HTMLCanvasElement` or `OffscreenCanvas` supplied by the caller. The PNG uses drawn paper shapes and local font fallbacks.
+`layoutShareCard` takes a title, layout code and route-ordered tiles and returns canvas-independent drawing operations. `renderShareCard` paints those operations as a 1080 × 1350 PNG. It can create a browser canvas or use an `HTMLCanvasElement` or `OffscreenCanvas` supplied by the caller.
+
+The card uses the infernal company scrapbook palette from Doc 52. White die-cut chits follow a blueprint strip above the mustard code panel on cream paper. The title and code use Caveat Brush, and the remaining text uses Nunito. The renderer waits for the document’s font set to settle and uses system fallbacks when those faces are unavailable. The game already bundles both faces.
 
 ## Remodel integration
 
@@ -18,6 +20,6 @@ const png = await renderShareCard({
 const file = new File([png], 'dungeon-layout.png', { type: png.type });
 ```
 
-Prepare the file before the player's Share tap so that gesture can open the native share sheet directly. Share the PNG and the original code together with `{ files: [file], text: draft.code }` when file sharing is supported. Offer PNG download on other browsers. The displayed groups help people read the code aloud. Keep the original string in clipboard and share text so players can paste it directly into Remodel.
+Preload the bundled fonts in the caller if the share card is their first use. Prepare the file before the player's Share tap so that gesture can open the native share sheet directly. Share the PNG and the original code together with `{ files: [file], text: draft.code }` when file sharing is supported. Offer PNG download on other browsers. The displayed groups help people read the code aloud. Keep the original string in clipboard and share text so players can paste it directly into Remodel.
 
 Run `npx vitest run tests/share-card.test.ts` to exercise layout determinism, card bounds, code grouping, the 40-tile route, title truncation and a card with no stats.

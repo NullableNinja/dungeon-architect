@@ -555,7 +555,6 @@ function Ceremony({ rank, onClose }: { rank: number; onClose: () => void }) {
     rank === UNLOCKS.blacksmith && 'Unlocked: the full Blacksmith — merge, reforge and salvage your gear!',
     (rank === 3 || rank === 6) && 'Unlocked: +1 desk in every boss room!',
     rank === 5 && 'Unlocked: rarer tavern hires!',
-    rank === 4 && 'Unlocked: managers bank up to 12 hours of passive income!',
   ].filter((u): u is string => !!u);
   return <div className="v4-ceremony v1-ceremony" role="dialog" aria-modal="true" aria-label="Promotion" ref={box}>
     <div className="v4-confetti" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <i key={i} style={{ ['--i' as string]: i }} />)}</div>

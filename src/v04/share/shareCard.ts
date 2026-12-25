@@ -22,24 +22,30 @@ export type DrawOp =
 
 export const SHARE_CARD_SIZE = { w: 1080, h: 1350 } as const;
 
-const INK = '#170a0d';
-const CRIMSON = '#b3122e';
-const PINK = '#ff3d8b';
-const GOLD = '#e7b84c';
-const CREAM = '#f1e3d3';
-const FACE = '#fff7e9';
-const RULE = '#d5bb9f';
-const BODY_FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
-const DISPLAY_FONT = '"Anton", Impact, "Arial Narrow", system-ui, sans-serif';
-const CODE_FONT = 'ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace';
+const BASALT = '#3A2F2C';
+const CREAM = '#F8F1E3';
+const PAPER_EDGE = '#FFFAF0';
+const INK = '#23304B';
+const INK_SOFT = '#4E586F';
+const TOMATO = '#D8401C';
+const TEAL = '#23968B';
+const MUSTARD = '#EAAA25';
+const PLUM = '#7B4799';
+const BLUEPRINT = '#22548E';
+const BLUEPRINT_EDGE = '#173D6B';
+const BLUEPRINT_GRID = '#315F96';
+const RULE = '#C7B796';
+const BODY_FONT = '"Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif';
+const DISPLAY_FONT = '"Caveat Brush", "Patrick Hand", "Segoe Print", system-ui, sans-serif';
+const CODE_FONT = '"Caveat Brush", ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace';
 
 const TILE_TONES: Record<ShareTile['tone'], { edge: string; face: string }> = {
-  trap: { edge: CRIMSON, face: '#f3d2cb' },
-  room: { edge: '#85583f', face: '#e8c7aa' },
-  heal: { edge: '#29796b', face: '#d6e8d9' },
-  loot: { edge: '#b38427', face: '#f4e1a5' },
-  neutral: { edge: '#88715f', face: '#f8edde' },
-  boss: { edge: '#78325a', face: '#eed1e4' },
+  trap: { edge: TOMATO, face: '#F5DDCC' },
+  room: { edge: '#C89B6A', face: '#F3E2CE' },
+  heal: { edge: TEAL, face: '#D9EDE3' },
+  loot: { edge: MUSTARD, face: '#F8E8B8' },
+  neutral: { edge: '#8D7869', face: CREAM },
+  boss: { edge: PLUM, face: '#EEE0F1' },
 };
 
 const graphemeSegmenter = typeof Intl.Segmenter === 'function'
@@ -77,7 +83,7 @@ function codeLines(code: string): string[] {
     for (let offset = start; offset < Math.min(start + 40, symbols.length); offset += 4) {
       groups.push(symbols.slice(offset, offset + 4).join(''));
     }
-    lines.push(groups.join(' '));
+    lines.push(groups.join('  '));
   }
   return lines;
 }
@@ -91,27 +97,28 @@ export function layoutShareCard(input: ShareCardInput): DrawOp[] {
     ops.push({ op: 'text', x, y, text: value, font, fill, align, maxWidth });
   const line = (points: Point[], stroke: string, width: number) => ops.push({ op: 'line', points, stroke, width });
 
-  rect(0, 0, SHARE_CARD_SIZE.w, SHARE_CARD_SIZE.h, INK);
-  rect(43, 49, 994, 1270, '#663344', 26);
+  rect(0, 0, SHARE_CARD_SIZE.w, SHARE_CARD_SIZE.h, BASALT);
+  rect(43, 49, 994, 1270, '#685447', 26);
   rect(43, 38, 994, 1270, CREAM, 26);
-  rect(63, 58, 954, 1230, FACE, 16);
-  rect(63, 58, 954, 8, CRIMSON, 4);
+  rect(63, 58, 954, 8, TOMATO, 4);
 
   line([[97, 108], [307, 108]], RULE, 2);
   line([[773, 108], [983, 108]], RULE, 2);
-  text('DUNGEON ARCHITECT', 540, 108, `800 23px ${BODY_FONT}`, CRIMSON, 'center', 430);
+  text('DUNGEON ARCHITECT', 540, 108, `800 23px ${BODY_FONT}`, INK, 'center', 430);
   const subtitle = ellipsize(input.subtitle ?? '', 48);
   text(ellipsize(input.title, 32), 540, subtitle ? 178 : 196,
-    `800 76px ${DISPLAY_FONT}`, INK, 'center', 890);
-  if (subtitle) text(subtitle, 540, 245, `600 28px ${BODY_FONT}`, '#5c4044', 'center', 870);
+    `400 92px ${DISPLAY_FONT}`, INK, 'center', 890);
+  if (subtitle) text(subtitle, 540, 245, `700 28px ${BODY_FONT}`, INK_SOFT, 'center', 870);
 
   const tiles = input.tiles.slice(0, 40);
-  rect(90, 290, 900, 598, '#c5a788', 18);
-  rect(90, 283, 900, 598, '#ede0ca', 18);
-  rect(101, 294, 878, 576, '#f7ecdb', 12);
-  line([[126, 335], [954, 335]], RULE, 2);
-  text('ROUTE ORDER', 129, 316, `800 19px ${BODY_FONT}`, '#67434a', 'left', 250);
-  text(`${tiles.length} ${tiles.length === 1 ? 'TILE' : 'TILES'}`, 951, 316, `800 19px ${BODY_FONT}`, '#67434a', 'right', 200);
+  rect(90, 290, 900, 598, RULE, 18);
+  rect(90, 283, 900, 598, BLUEPRINT_EDGE, 18);
+  rect(96, 289, 888, 586, BLUEPRINT, 14);
+  for (let x = 108; x <= 972; x += 36) line([[x, 338], [x, 863]], BLUEPRINT_GRID, 1);
+  for (let y = 359; y <= 863; y += 36) line([[108, y], [972, y]], BLUEPRINT_GRID, 1);
+  line([[108, 335], [972, 335]], '#6890BA', 2);
+  text('ROUTE ORDER', 129, 316, `800 19px ${BODY_FONT}`, CREAM, 'left', 250);
+  text(`${tiles.length} ${tiles.length === 1 ? 'TILE' : 'TILES'}`, 951, 316, `800 19px ${BODY_FONT}`, CREAM, 'right', 200);
 
   const centers = routeCenters(tiles.length);
   if (centers.length > 1) {
@@ -132,29 +139,30 @@ export function layoutShareCard(input: ShareCardInput): DrawOp[] {
       arrowheads.push([[x - 4 * dx + 5 * dy, y - 4 * dy - 5 * dx], [x + 4 * dx, y + 4 * dy],
         [x - 4 * dx - 5 * dy, y - 4 * dy + 5 * dx]]);
     }
-    line(trail, '#a27a70', 8);
-    arrowheads.forEach(points => line(points, INK, 3));
+    line(trail, BLUEPRINT_EDGE, 12);
+    line(trail, '#BFD7E9', 8);
+    arrowheads.forEach(points => line(points, BLUEPRINT_EDGE, 3));
   }
 
   for (const [index, tile] of tiles.entries()) {
     const [x, y] = centers[index]!;
     const tone = TILE_TONES[tile.tone];
-    rect(x - 36, y - 31, 72, 72, '#bca28c', 36);
-    rect(x - 36, y - 36, 72, 72, tone.edge, 36);
-    rect(x - 29, y - 30, 58, 58, tone.face, 29);
+    rect(x - 36, y - 31, 72, 72, BLUEPRINT_EDGE, 36);
+    rect(x - 36, y - 36, 72, 72, PAPER_EDGE, 36);
+    rect(x - 31, y - 31, 62, 62, tone.edge, 31);
+    rect(x - 26, y - 28, 52, 52, tone.face, 26);
     text(tile.glyph, x, y, `800 36px ${BODY_FONT}`, INK, 'center', 48);
     const label = ellipsize(tile.label, 11);
-    if (label) text(label, x, y + 50, `700 17px ${BODY_FONT}`, '#513941', 'center', 100);
+    if (label) text(label, x, y + 50, `800 19px ${BODY_FONT}`, PAPER_EDGE, 'center', 100);
   }
 
-  rect(90, 908, 900, 222, '#9d6e31', 18);
-  rect(90, 900, 900, 222, GOLD, 18);
-  rect(101, 911, 878, 200, '#f7dc95', 12);
-  text('LAYOUT CODE', 540, 936, `900 20px ${BODY_FONT}`, INK, 'center', 350);
-  line([[126, 954], [954, 954]], '#b48a42', 2);
+  rect(90, 908, 900, 222, '#B07A0D', 18);
+  rect(90, 900, 900, 222, MUSTARD, 18);
+  text('LAYOUT CODE', 540, 936, `800 20px ${BODY_FONT}`, INK, 'center', 350);
+  line([[126, 954], [954, 954]], '#A97416', 2);
   const rows = codeLines(input.code);
-  const step = Math.min(34, 141 / Math.max(1, rows.length));
-  const codeFont = `700 ${Math.max(1, Math.min(29, Math.floor(step * 0.86)))}px ${CODE_FONT}`;
+  const step = Math.min(38, 153 / Math.max(1, rows.length));
+  const codeFont = `400 ${Math.max(1, Math.min(36, Math.floor(step * 0.94)))}px ${CODE_FONT}`;
   const firstY = 1032 - (rows.length - 1) * step / 2;
   rows.forEach((row, index) => text(row, 540, firstY + step * index, codeFont, INK, 'center', 828));
 
@@ -163,14 +171,14 @@ export function layoutShareCard(input: ShareCardInput): DrawOp[] {
     const column = 900 / stats.length;
     const x = 90 + (index + 0.5) * column;
     if (index > 0) line([[x - column / 2, 1161], [x - column / 2, 1230]], RULE, 2);
-    text(oneLine(stat.label), x, 1176, `800 20px ${BODY_FONT}`, '#67434a', 'center', column - 20);
+    text(oneLine(stat.label), x, 1176, `800 20px ${BODY_FONT}`, INK_SOFT, 'center', column - 20);
     text(oneLine(stat.value), x, 1214, `800 32px ${BODY_FONT}`, INK, 'center', column - 20);
   });
 
-  if (input.footer?.trim()) text(oneLine(input.footer), 540, 1264, `600 20px ${BODY_FONT}`, '#67434a', 'center', 872);
+  if (input.footer?.trim()) text(oneLine(input.footer), 540, 1264, `700 20px ${BODY_FONT}`, INK_SOFT, 'center', 872);
   // Registration marks on the print make the stock look like a prepared company form.
-  line([[90, 1273], [117, 1273]], CRIMSON, 3);
-  line([[963, 1273], [990, 1273]], PINK, 3);
+  line([[90, 1273], [117, 1273]], TOMATO, 3);
+  line([[963, 1273], [990, 1273]], TOMATO, 3);
   return ops;
 }
 
@@ -221,6 +229,8 @@ function createCanvas(): HTMLCanvasElement | OffscreenCanvas {
 
 /** Paint the share card into a 1080 × 1350 canvas and encode it as PNG. */
 export async function renderShareCard(input: ShareCardInput, canvas?: HTMLCanvasElement | OffscreenCanvas): Promise<Blob> {
+  // Use the app's registered fonts without starting any font requests.
+  if (typeof document !== 'undefined') await document.fonts?.ready;
   const target = canvas ?? createCanvas();
   target.width = SHARE_CARD_SIZE.w;
   target.height = SHARE_CARD_SIZE.h;
