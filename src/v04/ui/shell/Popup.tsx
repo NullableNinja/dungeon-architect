@@ -81,7 +81,7 @@ export function Takeover({ label, children, className = '', id, open, origin, ti
 
 /**
  * A chip's pop-over (Autopilot, a bulk amount, a window): anchored above or below its chip inside `anchor` (a relative
- * box that holds the chip too), at most six options, the current one checked and focused. A tap outside the box, Back
+ * box that holds the chip too), the chip's name as a caption over at most six options, the current one checked and focused. A tap outside the box, Back
  * or Escape closes it; focus goes back to the chip.
  */
 export function Popover({ id, label, open, onClose, anchor, up = false, start = false, children }: {
@@ -99,7 +99,8 @@ export function Popover({ id, label, open, onClose, anchor, up = false, start = 
     return () => document.removeEventListener('pointerdown', away);
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!open || !shown) return null;
-  return <div ref={pop} id={id} className={`ds-popover ds-popover--chip${up ? ' is-up' : ''}${start ? ' is-start' : ''}`} role="menu" aria-label={label} tabIndex={-1}>{children}</div>;
+  return <div ref={pop} id={id} className={`ds-popover ds-popover--chip${up ? ' is-up' : ''}${start ? ' is-start' : ''}`} role="menu" aria-label={label} tabIndex={-1}>
+    <div className="ds-popover-title" aria-hidden="true"><span className="ds-cap-label">{label}</span></div>{children}</div>;
 }
 /** One option of a Popover: the value in bold, one line of explanation, the check when it is the current one. */
 export function PopoverOption({ checked, onPick, line, children }: { checked: boolean; onPick: () => void; line?: ReactNode; children: ReactNode }) {

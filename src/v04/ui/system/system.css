@@ -170,6 +170,7 @@
 .ds-opt[aria-checked='true'] { background: var(--tint-select); }
 .ds-opt .ds-check { opacity: 0; color: var(--role-select); }
 .ds-opt[aria-checked='true'] .ds-check { opacity: 1; }
+.ds-popover-title { padding: var(--s2) var(--s2) var(--s1); } /* the chip's name over its options (prototype 07) */
 .ds-popover--chip { top: calc(100% + 6px); right: 0; width: 240px; transform-origin: 100% 0; } /* anchored to its chip (Popover) */
 .ds-popover--chip.is-up { top: auto; bottom: calc(100% + 6px); transform-origin: 100% 100%; }
 .ds-popover--chip.is-start { right: auto; left: 0; transform-origin: 0 0; }
