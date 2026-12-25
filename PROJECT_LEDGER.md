@@ -3076,3 +3076,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - 2026-12-25 UTC. Codex, queue item 15, `codex/dungeon-hr`, PR #64.
 - Merged `7f7c94c` through Claude’s `5f8967a`. The project ledger was the only merge conflict. The two ledger histories and all source and gallery bytes are preserved.
 - Evidence: scoped stage validator, staged whitespace and both ledger checks pass. [Work log](worklogs/codex/20261225-codex-dungeon-hr-sync-001.md).
+
+<!-- change: 20261225-codex-dungeon-marketing-001 -->
+### 20261225-codex-dungeon-marketing-001 — Item 15 ND-5 The Brand Pit
+- Date 2026-12-25 America/Chicago. Codex, branch `codex/dungeon-marketing` on ND-4 Inhuman Resources, with the `90ffa21` batch approval.
+- Delivered 27 Doc 57 sources (4,662,667 B): the Hype Engine board kit, sixteen tiles and sixteen arenas, plus the Vicereine Spinwell Glossmaw strip, two busts and draft dialogue. See the [board mock](art-source/board-library/gallery/marketing-mock.webp), [scene contact sheet](art-source/biome-library/stages/contact_marketing.webp) and [Director proof](art-source/director-library/gallery/marketing.webp).
+- The four source validators passed. Brand Pit horizons start at y576–640, with maximum foreground edge density 0.0005. All 45 art and Director tests and 4 Python processor tests passed. [Work log](worklogs/codex/20261225-codex-dungeon-marketing-001.md).
+- Source ready for review after ND-4. Claude owns runtime wiring, board placement and balance.
+
+<!-- change: 20261225-codex-dungeon-marketing-sync-001 -->
+### 20261225-codex-dungeon-marketing-sync-001 — synchronize the marketing dungeon review stack
+- 2026-12-25 UTC. Codex, queue item 15, `codex/dungeon-marketing`, PR #65.
+- Merged `ee69f66` through Claude’s `5f8967a`. The project ledger was the only merge conflict. The two ledger histories and all source and gallery bytes are preserved.
+- Evidence: scoped stage validator, staged whitespace and both ledger checks pass. [Work log](worklogs/codex/20261225-codex-dungeon-marketing-sync-001.md).

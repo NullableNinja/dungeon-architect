@@ -39,3 +39,7 @@ The Server Pits use the Crypt’s order for sixteen original tiles. Basalt, gree
 ## Inhuman Resources
 
 The rose and manila tile atlas follows Crypt cell order. [The modular board kit](../board-library/README.md) assembles around the Complaints Box and [the stage library](stages/README.md) includes the interviews, benefits windows and Heart rooms.
+
+## The Brand Pit
+
+The purple and ember tile atlas uses the Crypt’s sixteen-cell order. A blank intake booth, folded envelope and little megaphone tie the round-trip marks to the [board kit](../board-library/README.md). [The stage library](stages/README.md) supplies sixteen different venues across the four battle tiers.

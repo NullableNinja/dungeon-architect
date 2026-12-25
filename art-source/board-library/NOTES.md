@@ -51,3 +51,16 @@ Low-contrast diamonds and alternating nap directions distinguish the rose carpet
 | 4 | Transparent | Transparent | Transparent | Transparent |
 
 The 16 stand-ups use a 3 px die-cut edge and exactly 24 transparent foot rows. The board proof shows the cream and basalt backdrops and the sample diorama shows the patterned floor repeat.
+
+# The Brand Pit board art
+
+Ember-black cardstock tiles catch small plum and coral reflections. A brass megaphone stands on the Hype Engine’s low stage. Three open doorways grow from a small office portal to a bannered management arch and a glowing amber Heart gate.
+
+| Row | Cell 1 | Cell 2 | Cell 3 | Cell 4 |
+|---|---|---|---|---|
+| 1 | Blank billboard | Swatch mood board | Mascot head shell | Tripod camera |
+| 2 | Floor spotlight | Swag bag | Jingle microphone | Focus-group mirror |
+| 3 | Paper-neon sign | Screen-print cards | Pitch podium | Folding director chair |
+| 4 | Transparent | Transparent | Transparent | Transparent |
+
+The stand-ups have a 3 px warm-white cut edge and 24 transparent rows beneath the baseline. Cream and basalt review checks the silhouette of the dressing and the relative prominence of the doors.
