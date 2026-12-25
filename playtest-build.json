@@ -1,12 +1,12 @@
 {
-  "version": "0.15.0",
-  "milestone": "The shell and Home as the Town, Competitor Analysis wave 1 (rivals, 91 events, prize games, playtest fixes), drag-and-drop Remodel",
+  "version": "0.16.0",
+  "milestone": "Your art: four battle scenes per fight in every dungeon, seven new dungeons (15 in all), the P-B heroes; Package C screens (Branch Offices, Silent Partners, Strategy grid, Directors roster)",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "9aad4bd1303713876730107e6af2503ad0fd7673",
-  "sourceTree": "f87ffbd4ca0dd4075073f635d25f61d30dd46a2c",
-  "automatedTests": { "passed": 1918, "total": 1918, "skipped": 76, "phoneSmoke": "69/69" },
+  "sourceCommit": "1bbdf7aec248c4592d938505709948f7019ba71f",
+  "sourceTree": "0174e6f81815dce2160ab0122a728a5e156c15ab",
+  "automatedTests": { "passed": 1954, "total": 1954, "skipped": 76, "phoneSmoke": "69/69" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "68428de"
+  "previousDeployment": "107f261"
 }

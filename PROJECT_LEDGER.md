@@ -3284,6 +3284,440 @@ Each commit must include at least one new change marker. Include date/time with 
   - `npm run build` OK. 12 validators, the processor test and the bake check PASS.
   - Whole phone suite: local config on port 4805, `--retries=1`, `--trace off`. 68 passed, 1 flaky, 1 skipped (the touch test runs on the phone project only). The flaky test is town.e2e, where a "Got it" card covered the Town tab; it passed on retry. The 5 remodel-drag tests passed first time on both projects.
 - Screenshots: session scratchpad `remodel-drag/v14/`. [Work log](worklogs/claude/20261225-claude-remodel-drag-002.md).
+<!-- change: 20261225-codex-stages-basement-001 -->
+### 20261225-codex-stages-basement-001 — art: Basement battle scenes (SC-1)
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-basement` from `6af5b2b`.
+- Delivered 13 new Basement battle-stage sources, three existing boss references, and the shared Doc 56 manifest, validator and contact sheets. New source WebPs total 2,569,266 bytes.
+- Evidence: the scoped and full stage validator both pass 16 slots. New foreground edge share ≤1.01%, horizon delta ≤23 px, closest same-kind thumbnail difference 24.72/255, with 390 px two-silhouette review. The kept final retains its documented estimated horizon and emits a legacy note. [Work log](worklogs/codex/20261225-codex-stages-basement-001.md).
+- Next: SC-2 Crypt Annex adds its own branch and entries. Claude owns processing and runtime scene selection.
+
+<!-- change: 20261225-codex-stages-basement-sync-001 -->
+### 20261225-codex-stages-basement-sync-001 — synchronize SC-1 with Claude's integration branch
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-basement`, integration target `59770e7`.
+- Merged the new integration history into the published branch. Preserved the integration and SC-1 ledger entries.
+- Evidence: the stage validator passes 16 slots and the merge ledger guard passes. [Work log](worklogs/codex/20261225-codex-stages-basement-sync-001.md).
+
+<!-- change: 20261225-codex-stages-basement-sync-002 -->
+### 20261225-codex-stages-basement-sync-002 — synchronize the Basement stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-basement`, PR #48.
+- Merged `90ffa21` into the published branch, bringing Claude’s integration history through `90ffa21` into the stage stack. Preserved both ledger histories.
+- Evidence: full stage validator passes 16 slots and the merge ledger guard passes. [Work log](worklogs/codex/20261225-codex-stages-basement-sync-002.md).
+
+<!-- change: 20261225-codex-stages-basement-sync-003 -->
+### 20261225-codex-stages-basement-sync-003 — synchronize the Basement stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-basement`, PR #48.
+- Merged `5f8967a` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
+- Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-basement-sync-003.md).
+
+<!-- change: 20261225-codex-stages-crypt-001 -->
+### 20261225-codex-stages-crypt-001 — art: Crypt Annex battle scenes (SC-2)
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-crypt`, stacked on `d37afd2` (SC-1).
+- Delivered 12 new Crypt places and four retained stage references for Doc 56. Updated the stage manifest and contact sheets. New source WebPs total 2,595,190 bytes.
+- Evidence: scoped validator passes 16 Crypt slots, full validator passes 32. New foreground edge share ≤0.76%, horizon delta ≤17 px, closest same-kind thumbnail distance 24.69/255, and all 16 reviewed at 390 px with two silhouettes. [Work log](worklogs/codex/20261225-codex-stages-crypt-001.md).
+- Next: SC-3 Vault Division. Claude owns runtime processing and scene selection.
+
+<!-- change: 20261225-codex-stages-crypt-sync-001 -->
+### 20261225-codex-stages-crypt-sync-001 — synchronize SC-2 with the Basement review branch
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-crypt`, stacked target `7049c88` with Claude integration `59770e7`.
+- Merged the updated SC-1 history into the published Crypt branch and preserved both branches' ledger entries.
+- Evidence: the full stage validator passes 32 slots and the merge ledger guard passes. [Work log](worklogs/codex/20261225-codex-stages-crypt-sync-001.md).
+
+<!-- change: 20261225-codex-stages-crypt-sync-002 -->
+### 20261225-codex-stages-crypt-sync-002 — synchronize the Crypt Annex stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-crypt`, PR #53.
+- Merged `3517a27` into the published branch, bringing Claude’s integration history through `90ffa21` into the stage stack. Preserved both ledger histories.
+- Evidence: full stage validator passes 32 slots and the merge ledger guard passes. [Work log](worklogs/codex/20261225-codex-stages-crypt-sync-002.md).
+
+<!-- change: 20261225-codex-stages-crypt-sync-003 -->
+### 20261225-codex-stages-crypt-sync-003 — synchronize the Crypt Annex stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-crypt`, PR #53.
+- Merged `c41c630` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
+- Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-crypt-sync-003.md).
+
+<!-- change: 20261225-codex-stages-vault-001 -->
+### 20261225-codex-stages-vault-001 — art: Vault Division battle scenes (SC-3)
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-vault`, stacked on updated SC-2 `47f8bb2` including integration `59770e7`.
+- Delivered 12 new Vault places and four retained references for Doc 56. Updated the stage manifest and contact sheets. New source WebPs total 2,693,540 bytes.
+- Evidence: scoped validator passes 16 Vault slots and full validator passes 48. New foreground edge share ≤0.66%, horizon delta ≤10 px, closest same-kind thumbnail difference 22.05/255, and 390 px two-silhouette review. [Work log](worklogs/codex/20261225-codex-stages-vault-001.md).
+- Next: SC-4 Sewer Services. Claude owns runtime stage processing and scene selection.
+
+<!-- change: 20261225-codex-stages-vault-sync-001 -->
+### 20261225-codex-stages-vault-sync-001 — synchronize the Vault Division stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-vault`, PR #57.
+- Merged `2d49332` into the published branch, bringing Claude’s integration history through `90ffa21` into the stage stack. Preserved both ledger histories.
+- Evidence: full stage validator passes 48 slots and the merge ledger guard passes. [Work log](worklogs/codex/20261225-codex-stages-vault-sync-001.md).
+
+<!-- change: 20261225-codex-stages-vault-sync-002 -->
+### 20261225-codex-stages-vault-sync-002 — synchronize the Vault Division stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-vault`, PR #57.
+- Merged `84e5f98` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
+- Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-vault-sync-002.md).
+
+<!-- change: 20261225-codex-stages-sewer-001 -->
+### 20261225-codex-stages-sewer-001 — art: SC-4 · Sewer Services battle scenes
+- 2026-12-25 UTC. Codex, queue item 14, `codex/stages-sewer` from `4359657`.
+- Twelve new backdrops (2,145,974 bytes) and 16 scene slots. Four kept variant-1 files preserve their original bytes. New scenes use measured horizons y579–667. Maximum foreground edge share 0.616%, maximum horizon gap 22 px, closest same-kind pair 22.01/255. Reviewed the 390 px phone-width compositions with two dark unit silhouettes. The channels keep the unit lines clear above the open floor. The oblique galleries and receding tunnels use different depth and set silhouettes. The Treatment Plant keeps a smaller Heart at the far end of its cathedral.
+- Scoped and cumulative validators pass. Staged ledger and whitespace checks exit 0. [Work log](worklogs/codex/20261225-codex-stages-sewer-001.md).
+- Next: Claude processes the sources and wires deterministic runtime selection.
+
+<!-- change: 20261225-codex-stages-sewer-sync-001 -->
+### 20261225-codex-stages-sewer-sync-001 — synchronize the Sewer Services stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-sewer`, PR #58.
+- Merged `6fd2070` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
+- Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-sewer-sync-001.md).
+
+<!-- change: 20261225-codex-stages-foundry-001 -->
+### 20261225-codex-stages-foundry-001 — art: SC-5 · Foundry Works battle scenes
+- 2026-12-25 UTC. Codex, queue item 14, `codex/stages-foundry` from `c705f19`.
+- Twelve new backdrops (1,975,364 bytes) and 16 scene slots. Four kept variant-1 files preserve their original bytes. New scenes use measured horizons y579–673. Maximum foreground edge share 0.287%, maximum horizon gap 20 px, closest same-kind pair 22.23/255. Reviewed the 390 px phone-width compositions with two dark unit silhouettes. The three-quarter mill rooms keep the cogs, bellows and crucible prominent. Deep variants lead toward illuminated office and machinery silhouettes while the fight foreground stays empty.
+- Scoped and cumulative validators pass. Staged ledger and whitespace checks exit 0. [Work log](worklogs/codex/20261225-codex-stages-foundry-001.md).
+- Next: Claude processes the sources and wires deterministic runtime selection.
+
+<!-- change: 20261225-codex-stages-foundry-sync-001 -->
+### 20261225-codex-stages-foundry-sync-001 — synchronize the Foundry Works stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-foundry`, PR #60.
+- Merged `4d99883` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
+- Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-foundry-sync-001.md).
+
+<!-- change: 20261225-codex-stages-tower-001 -->
+### 20261225-codex-stages-tower-001 — art: Arcane Tower battle scenes (SC-6)
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-tower` stacked on SC-5 `8d6736b`.
+- Delivered 12 new Arcane Tower stage sources totaling 2,535,594 bytes, four retained references, 16 manifest slots and the updated contact sheets.
+- The scoped validator passes 16 Tower slots and the cumulative validator passes 96. New floor starts span y582–690. The maximum distance to the strongest horizon band is 22 px. Strong luminance edges cover at most 0.327% of the decoded floor sample. The closest same-kind thumbnails differ by 25.91/255 in mean RGB distance. All 16 scenes were reviewed at 390 px with two combatant silhouettes. [Work log](worklogs/codex/20261225-codex-stages-tower-001.md).
+- Claude owns processing and runtime scene selection.
+
+<!-- change: 20261225-codex-stages-tower-sync-001 -->
+### 20261225-codex-stages-tower-sync-001 — synchronize the Arcane Tower stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-tower`, PR #59.
+- Merged `14de1ed` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
+- Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-tower-sync-001.md).
+
+<!-- change: 20261225-codex-stages-postal-001 -->
+### 20261225-codex-stages-postal-001 — Item 14 SC-7 Purgatory Postal Service
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/stages-postal` from the SC-6 topic.
+- Delivered 12 new Doc 56 source scenes and 16 manifest slots, including the four existing variant-1 references. Updated the cumulative stage gallery and added the biome contact sheet.
+- The scoped and cumulative source validators pass, and all 16 decoded stages were reviewed at 390 px with two silhouettes. [Work log](worklogs/codex/20261225-codex-stages-postal-001.md).
+- Ready for review. Claude owns the deterministic scene selection and art processor integration.
+
+<!-- change: 20261225-codex-stages-postal-sync-001 -->
+### 20261225-codex-stages-postal-sync-001 — synchronize the Purgatory Postal Service stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-postal`, PR #62.
+- Merged `21fc3c6` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
+- Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-postal-sync-001.md).
+
+<!-- change: 20261225-codex-stages-kitchen-001 -->
+### 20261225-codex-stages-kitchen-001 — Item 14 SC-8 Hell’s Kitchen
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/stages-kitchen` from the SC-7 topic.
+- Delivered 12 new Doc 56 source scenes and 16 manifest slots, including the four existing variant-1 references. Updated the cumulative stage gallery and added the biome contact sheet.
+- The scoped and cumulative source validators pass, and all 16 decoded stages were reviewed at 390 px with two silhouettes. [Work log](worklogs/codex/20261225-codex-stages-kitchen-001.md).
+- Ready for review. Claude owns the deterministic scene selection and art processor integration.
+
+<!-- change: 20261225-codex-stages-kitchen-sync-001 -->
+### 20261225-codex-stages-kitchen-sync-001 — synchronize the Hell's Kitchen stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-kitchen`, PR #63.
+- Merged `e4e1ee9` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
+- Evidence: The scoped stage validator passes 16 slots. The full stage validator passes 128 slots across eight biomes. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-kitchen-sync-001.md).
+
+<!-- change: 20261225-codex-dungeon-parking-001 -->
+### 20261225-codex-dungeon-parking-001 — Item 15 ND-1 Level B13 pilot
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-parking` from Claude’s `42b8924`.
+- Delivered the 27 Doc 57 source files for Level B13. The modular board and Crypt-order tile atlas use mustard and concrete. The sixteen arena sources carry measured floor bands. Warden Clampjaw and Gristle Ticketwhistle have source art and content drafts.
+- The stage, board, biome and Director validators pass. Scene foregrounds were reviewed at 390 px and the character strip at 40, 75 and 160 px. [Work log](worklogs/codex/20261225-codex-dungeon-parking-001.md).
+- Ready for review. Claude owns the art processor and runtime integration. Creative approval and device play remain open.
+
+<!-- change: 20261225-codex-dungeon-parking-sync-001 -->
+### 20261225-codex-dungeon-parking-sync-001 — Level B13 ledger reconciliation
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-parking`, PR #50.
+- Merged Claude’s `f6cfd0c` into the topic branch. Preserved both ledger histories and the package paths. Re-ran the source validators and ledger guard. [Work log](worklogs/codex/20261225-codex-dungeon-parking-sync-001.md).
+
+<!-- change: 20261225-codex-dungeon-parking-sync-002 -->
+### 20261225-codex-dungeon-parking-sync-002 — Level B13 ledger reconciliation after Doc 59
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-parking`, PR #50.
+- Merged Claude’s `59770e7` into the topic branch and kept the new Doc 59 history alongside both Level B13 entries. The pilot artifacts and validators are unchanged. [Work log](worklogs/codex/20261225-codex-dungeon-parking-sync-002.md).
+
+<!-- change: 20261225-codex-dungeon-parking-sync-003 -->
+### 20261225-codex-dungeon-parking-sync-003 — Level B13 ledger reconciliation
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-parking`, PR #50.
+- Synchronized the topic branch with `90ffa21`, keeping both ledger histories and all pilot sources. [Work log](worklogs/codex/20261225-codex-dungeon-parking-sync-003.md).
+
+<!-- change: 20261225-codex-dungeon-parking-sync-004 -->
+### 20261225-codex-dungeon-parking-sync-004 — synchronize the parking dungeon review stack
+- 2026-12-25 UTC. Codex, queue item 15, `codex/dungeon-parking`, PR #50.
+- Merged `5f8967a` through Claude’s `5f8967a`. The project ledger was the only merge conflict. The two ledger histories and all source and gallery bytes are preserved.
+- Evidence: scoped stage validator, staged whitespace and both ledger checks pass. [Work log](worklogs/codex/20261225-codex-dungeon-parking-sync-004.md).
+
+<!-- change: 20261225-codex-dungeon-callcentre-001 -->
+### 20261225-codex-dungeon-callcentre-001 — Item 15 ND-2 The Hold Line pilot
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-callcentre` from the Level B13 topic at `d475b0b`.
+- Delivered the 27 Doc 57 source files for The Hold Line. Its blue-grey carpet and sky-blue accents carry across the Switchboard kit, the Crypt-order tile atlas, all four battle families, and the Duchess and Barry’s art.
+- All stage, board, biome and Director validators pass. Reviewed the 390 px arena previews and the 40, 75 and 160 px character compositions. Character texture and paper-piece audit deviations are recorded in the [work log](worklogs/codex/20261225-codex-dungeon-callcentre-001.md).
+- Ready for creative review. Merge Level B13 first, then retarget this topic. Claude owns runtime integration.
+
+<!-- change: 20261225-codex-dungeon-callcentre-sync-001 -->
+### 20261225-codex-dungeon-callcentre-sync-001 — The Hold Line ledger reconciliation
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-callcentre`, PR #55.
+- Synchronized the topic branch with `09a7ce0`, keeping both ledger histories and all pilot sources. [Work log](worklogs/codex/20261225-codex-dungeon-callcentre-sync-001.md).
+
+<!-- change: 20261225-codex-dungeon-callcentre-sync-002 -->
+### 20261225-codex-dungeon-callcentre-sync-002 — synchronize the callcentre dungeon review stack
+- 2026-12-25 UTC. Codex, queue item 15, `codex/dungeon-callcentre`, PR #55.
+- Merged `e5ac962` through Claude’s `5f8967a`. The project ledger was the only merge conflict. The two ledger histories and all source and gallery bytes are preserved.
+- Evidence: scoped stage validator, staged whitespace and both ledger checks pass. [Work log](worklogs/codex/20261225-codex-dungeon-callcentre-sync-002.md).
+
+<!-- change: 20261225-codex-dungeon-servers-001 -->
+### 20261225-codex-dungeon-servers-001 — Item 15 ND-3 The Server Pits
+- Date 2026-12-25 America/Chicago. Codex, branch `codex/dungeon-servers` on The Hold Line with the `90ffa21` batch approval.
+- Delivered 27 Doc 57 source files (4,700,673 B): the perforated basalt board kit, Crypt-order tile atlas, sixteen battle stages, a Lord strip and two busts, plus draft Rootkit and Ticket Gremlin copy. See the [board mock](art-source/board-library/gallery/servers-mock.webp), [scene contact sheet](art-source/biome-library/stages/contact_servers.webp), and [director proof](art-source/director-library/gallery/servers.webp).
+- The four source validators passed, as did 45 art and director tests and 4 processor tests. Server Pits floor bands are y576–640 with maximum foreground edge share 0.0002. [Work log](worklogs/codex/20261225-codex-dungeon-servers-001.md).
+- Source ready for review. Claude owns runtime integration, including a runtime-safe label for the 29-character draft ability name. No runtime files changed.
+
+<!-- change: 20261225-codex-dungeon-servers-sync-001 -->
+### 20261225-codex-dungeon-servers-sync-001 — synchronize the servers dungeon review stack
+- 2026-12-25 UTC. Codex, queue item 15, `codex/dungeon-servers`, PR #61.
+- Merged `ae70643` through Claude’s `5f8967a`. The project ledger was the only merge conflict. The two ledger histories and all source and gallery bytes are preserved.
+- Evidence: scoped stage validator, staged whitespace and both ledger checks pass. [Work log](worklogs/codex/20261225-codex-dungeon-servers-sync-001.md).
+
+<!-- change: 20261225-codex-dungeon-hr-001 -->
+### 20261225-codex-dungeon-hr-001 — Item 15 ND-4 Inhuman Resources
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-hr` from the Server Pits topic.
+- Delivered 27 Doc 57 source files for Inhuman Resources. The modular board and Crypt-order atlas use rose carpet and manila paper. Sixteen arena sources have measured floor bands. The Director and supervisor art supply Madame Grievance Thornquill and Doris Formwell, with matching draft content.
+- All four validators and the ledger guard pass. Reviewed foregrounds at 390 px, tiles at 28 and 56 px, and characters at 40, 75 and 160 px. [Work log](worklogs/codex/20261225-codex-dungeon-hr-001.md).
+- Ready for creative review. Integrate the Server Pits first. Claude owns the runtime wiring.
+
+<!-- change: 20261225-codex-dungeon-hr-sync-001 -->
+### 20261225-codex-dungeon-hr-sync-001 — synchronize the hr dungeon review stack
+- 2026-12-25 UTC. Codex, queue item 15, `codex/dungeon-hr`, PR #64.
+- Merged `7f7c94c` through Claude’s `5f8967a`. The project ledger was the only merge conflict. The two ledger histories and all source and gallery bytes are preserved.
+- Evidence: scoped stage validator, staged whitespace and both ledger checks pass. [Work log](worklogs/codex/20261225-codex-dungeon-hr-sync-001.md).
+
+<!-- change: 20261225-codex-dungeon-marketing-001 -->
+### 20261225-codex-dungeon-marketing-001 — Item 15 ND-5 The Brand Pit
+- Date 2026-12-25 America/Chicago. Codex, branch `codex/dungeon-marketing` on ND-4 Inhuman Resources, with the `90ffa21` batch approval.
+- Delivered 27 Doc 57 sources (4,662,667 B): the Hype Engine board kit, sixteen tiles and sixteen arenas, plus the Vicereine Spinwell Glossmaw strip, two busts and draft dialogue. See the [board mock](art-source/board-library/gallery/marketing-mock.webp), [scene contact sheet](art-source/biome-library/stages/contact_marketing.webp) and [Director proof](art-source/director-library/gallery/marketing.webp).
+- The four source validators passed. Brand Pit horizons start at y576–640, with maximum foreground edge density 0.0005. All 45 art and Director tests and 4 Python processor tests passed. [Work log](worklogs/codex/20261225-codex-dungeon-marketing-001.md).
+- Source ready for review after ND-4. Claude owns runtime wiring, board placement and balance.
+
+<!-- change: 20261225-codex-dungeon-marketing-sync-001 -->
+### 20261225-codex-dungeon-marketing-sync-001 — synchronize the marketing dungeon review stack
+- 2026-12-25 UTC. Codex, queue item 15, `codex/dungeon-marketing`, PR #65.
+- Merged `ee69f66` through Claude’s `5f8967a`. The project ledger was the only merge conflict. The two ledger histories and all source and gallery bytes are preserved.
+- Evidence: scoped stage validator, staged whitespace and both ledger checks pass. [Work log](worklogs/codex/20261225-codex-dungeon-marketing-sync-001.md).
+
+
+<!-- change: 20261225-codex-dungeon-legal-001 -->
+### 20261225-codex-dungeon-legal-001 — Item 15 ND-6 Hall of Litigation
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-legal` from The Brand Pit topic.
+- Delivered 27 Doc 57 source files for Hall of Litigation. The Infernal Contract anchors a modular court-and-library kit, Crypt-order tiles and sixteen open battle stages. The source Director, supervisor and draft text follow the approved cast.
+- All four source gates and the staged ledger guard pass. The Director validator adopts a 33-character limit for this pilot’s canonical Lord name. [Work log](worklogs/codex/20261225-codex-dungeon-legal-001.md).
+- Ready for creative review. Claude owns the art processor and runtime integration. Integrate The Brand Pit first.
+
+<!-- change: 20261225-codex-dungeon-legal-sync-001 -->
+### 20261225-codex-dungeon-legal-sync-001 — synchronize the legal dungeon review stack
+- 2026-12-25 UTC. Codex, queue item 15, `codex/dungeon-legal`, PR #66.
+- Merged `a3e3767` through Claude’s `5f8967a`. The project ledger was the only merge conflict. The two ledger histories and all source and gallery bytes are preserved.
+- Evidence: scoped stage validator, staged whitespace and both ledger checks pass. [Work log](worklogs/codex/20261225-codex-dungeon-legal-sync-001.md).
+
+<!-- change: 20261225-codex-dungeon-executive-001 -->
+### 20261225-codex-dungeon-executive-001 — art: ND-7, The Executive Floor
+- Date: 2026-12-25 UTC. Codex, queue item 15, branch `codex/dungeon-executive` from Hall of Litigation `bb812bd`.
+- Added the 27 Doc 57 sources (6,939,720 bytes), including six board files, the 16-tile atlas, 16 distinct scenes, Tarquin's strip and bust, Pennywhistle's bust, and draft JSON. The seven delivered dungeon packages pass the four scoped libraries, including 112 stage slots and 203 modular board IDs.
+- Evidence: 390 px stage-and-combatant proofs, dual-surface board and character review, staged ledger and whitespace checks. Character style diagnostics and validator output are in the [work log](worklogs/codex/20261225-codex-dungeon-executive-001.md).
+- Open: Claude processes and wires the source assets and draft text, reconciles shared stage and board manifests with the earlier series, and tests the live scenes.
+
+<!-- change: 20261225-codex-dungeon-executive-sync-001 -->
+### 20261225-codex-dungeon-executive-sync-001 — synchronize the executive dungeon review stack
+- 2026-12-25 UTC. Codex, queue item 15, `codex/dungeon-executive`, PR #67.
+- Merged `8986a5c` through Claude’s `5f8967a`. The project ledger was the only merge conflict. The two ledger histories and all source and gallery bytes are preserved.
+- Evidence: scoped stage validator, staged whitespace and both ledger checks pass. [Work log](worklogs/codex/20261225-codex-dungeon-executive-sync-001.md).
+
+<!-- change: 20261225-codex-character-rollout-1-001 -->
+### 20261225-codex-character-rollout-1-001 — art: P-B knight, mage and champion rollout batch 1
+- Date: 2026-12-25 UTC. Codex, queue item 16, `codex/v1-character-rollout-1` from `6af5b2b`.
+- Replaced the source atlases for Knight A, Knight B and Mage A and the three champion portrait cells with the approved P-B style. Source files, appearance IDs, cell order, poses and portrait IDs follow the existing manifests. Reused the selected pilot knight and paladin. The other champions use the same rounded paper treatment and preserve their identity and costume details.
+- Evidence: source geometry and pilot cell checks passed for 72 hero cells and three busts. The runtime slicer produced 36 exact two-pose strips and the radius-9 outline fit all 75 cells in a read-only check. The portrait validator passed and `tests/v05-art.test.ts` passed 19/19. Both pose sizes were reviewed against the original references on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-1-001.md).
+- Next: remaining rollout batches and Claude's processing and playtest. Source assets only.
+
+<!-- change: 20261225-codex-character-rollout-sync-1-001 -->
+### 20261225-codex-character-rollout-sync-1-001 — sync character rollout 1 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-1`, merging `90ffa21`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-1-001.md).
+
+<!-- change: 20261225-codex-character-rollout-sync-1-002 -->
+### 20261225-codex-character-rollout-sync-1-002 — sync character rollout 1 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-1`, merging `5f8967a`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/v04/art/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-1-002.md).
+
+<!-- change: 20261225-codex-character-rollout-2-001 -->
+### 20261225-codex-character-rollout-2-001 — art: Mage and cleric P-B artwork
+- Date: 2026-12-25 UTC. Codex, queue item 16, rollout 2 of 6, `codex/v1-character-rollout-2` on `b33173e`.
+- Replaced the second mage sheet and both cleric sheets with P-B sprites. Clerics now have ivory and ink-navy uniforms with teal or sky-blue cloth, and their small paper spell marks read against warm floors. Maintained the original file names, 36 appearance IDs and 72 pose indices.
+- Evidence: the unchanged manifest and pilot geometry checks passed for all 72 replaced cells. The runtime slicer matched all 36 strips exactly, the radius-9 outline fit every updated pose, and `tests/v05-art.test.ts` passed 19/19. Reviewed paired sprites at 57 and 85 px on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-2-001.md).
+- Next: the remaining rollout batches and Claude's runtime processing.
+
+<!-- change: 20261225-codex-character-rollout-sync-2-001 -->
+### 20261225-codex-character-rollout-sync-2-001 — sync character rollout 2 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-2`, merging `60b5929`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-2-001.md).
+
+<!-- change: 20261225-codex-character-rollout-sync-2-002 -->
+### 20261225-codex-character-rollout-sync-2-002 — sync character rollout 2 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-2`, merging `d00ead3`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/v04/art/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-2-002.md).
+
+<!-- change: 20261225-codex-character-rollout-3-001 -->
+### 20261225-codex-character-rollout-3-001 — art: Rogue and ranger P-B artwork
+- Date: 2026-12-25 UTC. Codex, queue item 16, rollout 3 of 6, `codex/v1-character-rollout-3` on `ae3f5a3`.
+- Replaced both rogue sheets and Ranger A with rounded P-B sprites. Ranger bow hands stay in front of the leafy shoulder cloaks, with a visible draw on action. Maintained the original file names, 36 appearance IDs and 72 pose indices.
+- Evidence: the unchanged manifest and pilot geometry checks passed for all 72 replaced cells. The runtime slicer matched all 36 strips exactly, the radius-9 outline fit every updated pose, and `tests/v05-art.test.ts` passed 19/19. Reviewed paired sprites at 57 and 85 px on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-3-001.md).
+- Next: the remaining rollout batches and Claude's runtime processing.
+
+<!-- change: 20261225-codex-character-rollout-sync-3-001 -->
+### 20261225-codex-character-rollout-sync-3-001 — sync character rollout 3 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-3`, merging `ea14268`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-3-001.md).
+
+<!-- change: 20261225-codex-character-rollout-sync-3-002 -->
+### 20261225-codex-character-rollout-sync-3-002 — sync character rollout 3 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-3`, merging `1555b50`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/v04/art/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-3-002.md).
+
+<!-- change: 20261225-codex-character-rollout-4-001 -->
+### 20261225-codex-character-rollout-4-001 — art: Ranger and barbarian P-B artwork
+- Date: 2026-12-25 UTC. Codex, queue item 16, rollout 4 of 6, `codex/v1-character-rollout-4` on `369ee0f`.
+- Replaced Ranger B and both barbarian sheets with P-B sprites. Ranger bow hands stay clear of leafy cloaks. Barbarian poses change from shoulder carry to a forward axe swing. Maintained the original file names, 36 appearance IDs and 72 pose indices.
+- Evidence: the unchanged manifest and pilot geometry checks passed for all 72 replaced cells. The runtime slicer matched all 36 strips exactly, the radius-9 outline fit every updated pose, and `tests/v05-art.test.ts` passed 19/19. Reviewed paired sprites at 57 and 85 px on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-4-001.md).
+- Next: the remaining rollout batches and Claude's runtime processing.
+
+<!-- change: 20261225-codex-character-rollout-sync-4-001 -->
+### 20261225-codex-character-rollout-sync-4-001 — sync character rollout 4 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-4`, merging `49fe5e8`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-4-001.md).
+
+<!-- change: 20261225-codex-character-rollout-sync-4-002 -->
+### 20261225-codex-character-rollout-sync-4-002 — sync character rollout 4 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-4`, merging `baecc8c`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/v04/art/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-4-002.md).
+
+<!-- change: 20261225-codex-character-rollout-5-001 -->
+### 20261225-codex-character-rollout-5-001 — art: Bard and paladin P-B artwork
+- Date: 2026-12-25 UTC. Codex, queue item 16, rollout 5 of 6, `codex/v1-character-rollout-5` on `91710e9`.
+- Replaced both bard sheets and Paladin A with P-B sprites. Bard performance shows a lifted head or open mouth with a readable lute, and paladins raise their hammers for a distinct action. Maintained the original file names, 36 appearance IDs and 72 pose indices.
+- Evidence: the unchanged manifest and pilot geometry checks passed for all 72 replaced cells. The runtime slicer matched all 36 strips exactly, the radius-9 outline fit every updated pose, and `tests/v05-art.test.ts` passed 19/19. Reviewed paired sprites at 57 and 85 px on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-5-001.md).
+- Next: the remaining rollout batches and Claude's runtime processing.
+
+<!-- change: 20261225-codex-character-rollout-sync-5-001 -->
+### 20261225-codex-character-rollout-sync-5-001 — sync character rollout 5 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-5`, merging `a48dec2`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-5-001.md).
+
+<!-- change: 20261225-codex-character-rollout-sync-5-002 -->
+### 20261225-codex-character-rollout-sync-5-002 — sync character rollout 5 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-5`, merging `85f7137`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/v04/art/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-5-002.md).
+
+<!-- change: 20261225-codex-character-rollout-6-001 -->
+### 20261225-codex-character-rollout-6-001 — art: Paladin and Special Cases P-B artwork
+- Date: 2026-12-25 UTC. Codex, queue item 16, rollout 6 of 6, `codex/v1-character-rollout-6` on `b612d31`.
+- Replaced Paladin B and both mixed-class Special Cases sheets with P-B sprites, closing the source-art rollout. Paladin actions push the original square hammer forward. Maintained the original file names, 36 appearance IDs and 72 pose indices.
+- Evidence: the unchanged manifest and pilot geometry checks passed for all 72 replaced cells. The runtime slicer matched all 36 strips exactly, the radius-9 outline fit every updated pose, and `tests/v05-art.test.ts` passed 19/19. Reviewed paired sprites at 57 and 85 px on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-6-001.md).
+- Next: Claude's runtime processing and phone playtest.
+
+<!-- change: 20261225-codex-character-rollout-sync-6-001 -->
+### 20261225-codex-character-rollout-sync-6-001 — sync character rollout 6 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-6`, merging `9d3f43a`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-6-001.md).
+
+<!-- change: 20261225-codex-character-rollout-sync-6-002 -->
+### 20261225-codex-character-rollout-sync-6-002 — sync character rollout 6 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-6`, merging `1d5defd`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/v04/art/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-6-002.md).
+
+<!-- change: 20261225-claude-art-int-001 -->
+### 20261225-claude-art-int-001 — items 14, 15, 16 merged and wired: battle scenes, seven new dungeons, P-B heroes
+- Date: 2026-12-25 UTC. Actor: Claude (art integration sub-agent for the lead). Local branch `art-int` from `claude/focused-ptolemy-0g8hln` 4c8f199; not pushed. [Work log](worklogs/claude/20261225-claude-art-int-001.md).
+- **Merged in Tommy's order, each checked against its predecessor** (base branch, ancestry, head SHA, own diff inside art-source/**, ledger and work log; validators on the merged tree): item 14 #48 52da42f, #53 3d3e333, #57 6c95b0e, #58 1c16d57, #60 7565c4c, #59 8e6860c, #62 9493d99, #63 ec13f3d; item 15 #50 2f5400f, #55 60fc325, #61 788dfc1, #64 e5d1984, #65 2879bab, #66 0904594, #67 3f7508f; item 16 #47 040082f, #49 47062f5, #51 75c5cf2, #52 ec2878f, #54 a106b21, #56 5935989. Ledger conflicts kept both histories; ND-1's copy of the stage library was combined by stable id per #67 (SC-8 validator plus the `NEW_DUNGEONS` rule, both notes kept, contact_all regenerated).
+- **Validators:** all 15 PASS; stage library 240 slots across 15 biomes; board library 7 kits, 42 WebPs, 203 IDs. Item 12 (#43/#45/#46, not merged) in a throwaway worktree on top: 240 slots, 479 board IDs, 97 WebPs, all 15 PASS; it will conflict on the ledger and on board-library manifest/validate/README/NOTES (BR-1) and validate.py (BR-2, BR-3): keep the ND validator, combine ids.
+- **Runtime:** process-v05-art.py writes the scene variants (`stages/<kit>-<kind>-v<n>.webp`, v1 keeps its name; 29 existing stage files unchanged), the 7 themes' tiles, Lord strips and busts, supervisor busts (`directors/supervisor_<theme>`), board kits (`boardkit/`, half size) and a board backdrop per new theme; the 216 P-B hero strips and 3 champion busts keep their ids, 512×256 layout and cell order. bake-paper-outline.py --radius 9 baked the heroes and the Lord strips (Rootkit's action cell reaches its border: kept on the CSS outline, recorded `skip:` so `--check` passes). Battles pick a scene with the pure `sceneVariant(count, kind, dungeon, tile)` (rooms within 3 tiles never share one; gates by dungeon); no-scene callers keep the single stage.
+- **Themes:** `THEME_IDS` 6 → 13 in doc 57 order (D7 Level B13 … D13 Executive Floor, D14 Basement II). Saves: stored themes kept; a missing one repairs to the old six-cycle; old-cycle dungeons keep their numerals; loot pools and Site Visit chapters stay on the six. All 18 golden saves: every dungeon's theme and name unchanged. Draft copy from the ND JSON in dungeons.json/directors.json; the seven Lords reuse existing aura/ability mechanics (provisional). Fixed: mage and bard champion busts never showed (slot match); the champion intro card now shows the champion.
+- **Evidence:** `npx tsc --noEmit` 0; vitest 1755 passed / 75 skipped, 3 failed: the Directors seat count (fixed and rerun green) and two timing tests (threat read < 30 ms, a 5 s Spotlight test) that fail identically on 4c8f199 under this machine's load (load average 25–57); late-fix rerun 7 files 130 passed; `LONG_GUARDS=1` v10-balance 53 passed; `python3 -I tests/test_art_processor.py` 4 OK; `bake-paper-outline.py --check` exit 0; phone smoke (local config, port 4797) 55 passed, 1 failed: the a11y Big Call focus test on the phone project, which fails the same way against the 4c8f199 build; `npm run build` OK, entry chunk 1,348,923 → 1,463,213 B (gzip 411,636 → 433,792, the URL table of 553 new files), dist 32.0 → 45.7 MB, art cached on use (1360 → 1913 files), none precached. iPhone check: Playwright WebKit 27.2 (build 2359) with the iPhone 13 descriptor at 390×844 ×3; no physical iPhone or Simulator here.
+- **Open (Tommy / lead):** 13-seat boardroom rule; the seven Lords' own mechanics (their draft flavour lines describe doc 57's ideas); new-theme loot; a pre-doc-57 save past D13 gets a second "Basement II" at D14 (names only); board kits and supervisor busts are processed but not drawn yet (board renderer team).
+
+<!-- change: 20261225-claude-v0160-001 -->
+### 20261225-claude-v0160-001 — version 0.16.0: the art integration (battle scenes, seven new dungeons, P-B heroes)
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merges** the art integration branch (`20261225-claude-art-int-001`, 3401029; merge 04d5b60). That branch carries Tommy's PRs merged in order, each verified against its predecessor:
+  - item 14: #48 #53 #57 #58 #60 #59 #62 #63;
+  - item 15: #50 #55 #61 #64 #65 #66 #67;
+  - item 16: #47 #49 #51 #52 #54 #56.
+- **Conflicts:**
+  - The ledger: both sides kept.
+  - siteVisit.ts `chapterTheme`: on `ORIGINAL_THEME_IDS`, with wave 1's doc comment.
+  - VisitSheets: wave 1 had dropped the import, so its side is kept.
+- **A semantic fix git didn't flag:** the board build's `DEPTH_SHAPES` lacked the seven new themes (a tsc error).
+  - Added their doc 57 §2 shapes.
+  - `shapeFor` now picks by visit in the `THEME_IDS.length` cycle.
+  - tests/v12-board-shapes.test.ts follows the new table (D7–D21 and `unlockedShapes` at D9); the renovation case uses lanes.
+- **CSS baseline:** gains the art team's artint.css.
+- **Decisions:** logged in the [doc 43](docs/43_V1_PLAN.md) decisions log.
+- **Evidence on v1-int 04d5b60 + fix:**
+  - tsc clean;
+  - `LONG_GUARDS=1` v10-balance: 53/53;
+  - full vitest 1918 passed / 11 failed. Of those, the shape file passes 21/21 after the update, and v1-polish and v10-navigation pass alone under load.
+
+  [Work log](worklogs/claude/20261225-claude-v0160-001.md).
+<!-- change: 20261225-claude-pkgC-build-001 -->
+### 20261225-claude-pkgC-build-001 — Package C step 1: the idle empire's screens on today's rules, the simulator plumbing, and the two-chairs soak fix
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent, Package C). Worktree from `claude/focused-ptolemy-0g8hln` 4c8f199; not pushed; version unchanged. Implements [the Package C proposal](docs/proposals/pkg-C/PROPOSAL.md) §12 steps 3–6 (Tommy approved the build and delegated the design calls to the lead; the lead's decisions are in the task brief). No rule, price or save field changes: presentation only, plus off-by-default simulator switches.
+- **Screens:** the Strategy Board as one 4 × 10 grid with node sheets, "Approve the next N" and a recommended node (Fine-Tuning stays its bottom row, doc 38 C-1); the Board of Directors as a roster (the next party and its counter, six polaroids, "Seat X in Dn", a sheet per Director with Level up ×N and the seat picker); **Branch Offices** (new, HQ › Company and the welcome-back sheet): a row per cleared dungeon with its takings, a shift bar (display only), the next ×2 and a bulk-priced buy, and "Level all, best value first" inside a payback window (default 1 h, lead decision); the **C-13** copy fix (15% a level past D4); **Silent Partners** on today's shares (held, the offer and what it makes, an honest wait-or-sell line and three forecasts, keep / starts over in numbers); the **Career** layout first in the Company room (title, the next promotion, five tiles, one primary "Train to the promotion"); the promotion ceremony's **"What you got"** read from the rank rules (C-10); the welcome-back sheet with the haul first and the taper as one bar, and the **C-12** fix (past full pay the headline names the gold banked).
+- **Bulk control:** Package C's own ×1 / ×10 / Next / Max (`engine/empireBulk.ts`, `ui/empire/BulkControl.tsx`) behind `{ mode, setMode, plan }`, to be swapped for the Crew economy team's shared control at merge.
+- **Soak finding (high):** a Director could sit in two chairs (`assignDirector` cleared only the active track). It now clears every track, active or parked; the roster names a parked chair. Test first, replaying the pinned soak state.
+- **Simulator plumbing:** sharded long studies (`longFromRuns`, `tools/sim/empire.ts`, `empire.sim.ts`), dedicated-crew and seller policies with sale books, the rules switch `EMPIRE_RULES` (`engine/branchRules.ts`, off) and the branch spender (`SimOptions.branchSpender`). The simulator pass and its guard table are the next change.
+- **Baseline guard read (today's rules, 4 seeds, 40 h; this change's runner):** continuous roaming frontier win 30–40 h 68.5%, clears/h ratio 0.93×, idle ÷ continuous 1.42× (D39 ÷ D27.5), idle peak gold by day 35 4.5 × 10⁹ over 34 days; dedicated crews 58.3% / 0.96× / **1.58×** (D38 ÷ D24). The idle layer's income reaching the crew at 8–20 h: **−3.3%** continuous, 43.6% idle (64% and 80% of all gold): C2 §1.2's closed loop, measured on the real simulator.
+- **Evidence:** `npx tsc --noEmit` 0; `npx vitest run --maxWorkers=2` 1752 passed, 75 skipped, 11 failed at load average 40–54 (the `v10-navigation` and `v10-guidance` V04App mounts timing out, and the 30 ms `v08-threat-advice` wall-clock budget); rerun with `--testTimeout=120000` the 41 navigation and guidance tests pass. `LONG_GUARDS=1 … v10-balance` 53 passed. `npm run build` OK. All art validators, the processor test and the bake check pass. Phone smoke (local config, port 4799): 49 passed, 7 failed. The baseline 4c8f199 fails 5 of the same class on this machine: tests that start on an away sheet, which `dismissAway` gives 2 s and which takes 2.3–3.7 s to be seen here in both builds. Screenshots at 390×844 in the session scratchpad `pkgC-build/shots/`. [Work log](worklogs/claude/20261225-claude-pkgC-build-001.md).
+- **Outside Package C's files:** `HomeScreen.tsx` (C-13 line), `V04App.tsx` (the gains mount), `polish/headlines.ts` (C-12), `simulate.ts`, `data05.ts`, `dungeon.ts` (off-by-default hooks), `directors.ts` (the soak fix).
+
+<!-- change: 20261225-claude-pkgC-build-002 -->
+### 20261225-claude-pkgC-build-002 — Package C step 7: the real-simulator pass; rules batch 1 built behind a switch (not switched on)
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent, Package C). On `20261225-claude-pkgC-build-001`; not pushed; version unchanged. [Simulator pass](docs/proposals/pkg-C/SIMULATOR_PASS.md), [merged numbers](docs/proposals/pkg-C/sim/).
+- **Measured** (real simulator, `REAL_PLAYER` roaming and dedicated, continuous and idle, 4 seeds × 40 h; today against batch 1 with the branch spender), before → after for roaming: 30–40 h frontier win 68.5 → 79.4% (≤ 80 ✓, edge); clears/h ratio 0.93 → 0.95× ✓; idle win 65.5 → 66.4% ✓; idle ÷ continuous 1.42 → 1.21× ✓ (dedicated **1.58× ✗ → 1.25× ✓**); idle gold by day 35 4.5 × 10⁹ → 3.1 × 10¹¹ ✓; the idle layer's income reaching the crew at 8–20 h **−3.3% → 55.3%** continuous, 43.6 → 70.3% idle (added guard ✓); rank 3 2.9–3.8 → 2.1–2.7 h ✓; depth at 40 h D27.5 → D36.5. **Fails:** the doc 41 metric for the 12 h company (frontier win at 10–12 h, band 55–70%): 71.4 → **90.0%** (dedicated 53.9 → 78.2%).
+- **Decisions vs. the simulator:** the **30-minute in-tray holds** (the 1 h tray banks 1.2 × 10¹² gold by day 35: guard ✗). Partners +2% and the seller guards are untested until batch 2. On today's shares a seller's first sale is +3 at D5 with a 7–9 h payback and 99.8% frontier wins at 30–40 h. The named knob **q × 0.5** was tried for the 12 h band: 79.1%, still ✗. Batch 1 is therefore **not switched on**, pending the lead's call: re-rule the band, or tune the branch ladder (τ0, level growth).
+- **Built behind `EMPIRE_RULES.branches`** (`engine/branchRules.ts`, `engine/branches.ts`): C2's takings, prices and promotions, no staff, the in-tray, the Interim at a level-25 branch, the save migration (closest takings at or above today's, ≤ +10% on the golden saves, once, marker `branchRules: 1`), and the in-tray and Promote copy on screen. Shared-file hooks: `company.ts` (optional marker), `save.ts` (one call), `dungeon.ts`, `simulate.ts`.
+- **Evidence:** `npx tsc --noEmit` 0; `npx vitest run --maxWorkers=2 --testTimeout=120000` 1771 passed / 75 skipped (`v08-threat-advice`'s wall-clock test rerun alone at low load: 17 passed); new `tests/pkgc-branch-rules.test.ts` (8). A dry run with the switch on fails 12 of 262 tests in the affected files, all expected rule changes listed in the doc; the golden saves load and migrate, and the `v05-economy` pacing holds. `npm run build` OK; art validators, processor test and bake check pass. `LONG_GUARDS=1 … v10-balance` 53 passed (763 s); phone smoke (local config, port 4799, at load average ~11) **56 passed**. The 49 / 56 recorded for `-001` was the machine's load (load average 40–54): on this tree, with the rules unchanged by default, every test passes. [Work log](worklogs/claude/20261225-claude-pkgC-build-002.md).
+
+<!-- change: 20261225-claude-pkgC-build-003 -->
+### 20261225-claude-pkgC-build-003 — Package C onto v0.14.0: system tokens, the overlay queue, Clock out out of the Menu
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent, Package C). `-001` and `-002` rebased from 4c8f199 onto 7e87fd4 (v0.14.0), keeping both ledger histories; `save.ts` runs both load migrations (board shapes, then branches). Not pushed; version unchanged.
+- **The shell's CSS rule:** Package C's styles stay in the feature sheet `ui/empire/empire.css`, now on the system tokens (`ui/system/system.css`), with the v0.9 desk tokens only where the system has none; no older sheet grew. The sheet is added to `tests/fixtures/css-baseline.json` (120 selectors) so the lint passes; the lead may re-enter it at merge.
+- **Overlay queue:** the bulk and payback-window pop-overs take their turn through `useOverlay` and close on Back / Escape. Every sheet is the shared `Drawer`.
+- **Clock out retired from the Menu** (lead decision; one line in `V04App.tsx`, the shell's file). The Settings, HQ and statement Clock outs remain with the HQ desk work the brief holds back.
+- **Evidence:** `npx tsc --noEmit` 0; `npx vitest run --maxWorkers=2` 1834 passed / 76 skipped (120 files); `v1-system-lint` 7 passed; `npm run build` OK.
+  - Phone smoke (port 4799): 57 passed, 3 failed. Two are the Big Call test (phone and small), which **fails the same way on a clean 7e87fd4** (the card is never attached). The third is `tabs` 8 h on small, an explainer still open in Crew, which passes on a rerun.
+  - `LONG_GUARDS=1 … v10-balance`: 52 passed, 1 failed. The greedy-envelope idle guard reads D38.5 against 1.5 × D25 = 37.5. A **clean 7e87fd4 gives the same 38.5 > 37.5**: it comes with v0.13's board shapes, not this change, which leaves every rule as it was by default.
+  - Screens on the v0.14 shell: the session scratchpad `pkgC-build/shots-v014/`. [Work log](worklogs/claude/20261225-claude-pkgC-build-003.md).
+
+<!-- change: 20261225-claude-decisions-004 -->
+### 20261225-claude-decisions-004 — Package C merged with its rules off; the decision is logged
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merges** Package C (`20261225-claude-pkgC-build-001..003`, e182411) into v1-int for v0.16.0.
+- **Conflicts:**
+  - The ledger: both sides kept.
+  - data05.ts imports: the union (`branchRules` plus the doc 57 `ORIGINAL_THEME_IDS`/`themeText`).
+  - css-baseline: both drag.css and empire.css.
+  - v07-dir-audit-ui: Package C's roster text with the doc 57 seat count (`THEME_IDS.length - 2`).
+- **Evidence:** tsc clean. v07-dir-audit-ui, the three pkgc suites and the CSS lint: 43/43.
+- **Decision:** batch 1 stays off until the branch ladder fits the 12 h band; logged in the [doc 43](docs/43_V1_PLAN.md) decisions log. [Work log](worklogs/claude/20261225-claude-decisions-004.md).
 
 <!-- change: 20261225-claude-cpu-timing-001 -->
 ### 20261225-claude-cpu-timing-001 — test: the threat-read cost check measures CPU time, not wall time
@@ -3291,6 +3725,20 @@ Each commit must include at least one new change marker. Include date/time with 
 - **What failed:** release.sh 0.15.0 stopped on `tests/v08-threat-advice.test.tsx` "is cheap" (30 ms budget). It read 232 ms in the suite and 199 ms when retried alone, under a load average of about 38 on 4 cores. Several agents had already seen it fail on untouched bases.
 - **Fix:** the check now measures `process.cpuUsage()` (this process's user + system time), with `performance.now()` as the fallback outside Node. The 30 ms budget is unchanged; the measurement just isn't inflated by other processes.
 - **Evidence:** in the release copy, `npx vitest run tests/v08-threat-advice.test.tsx` passes 17/17 at the same load. [Work log](worklogs/claude/20261225-claude-cpu-timing-001.md).
+
+<!-- change: 20261225-claude-v0150-live-001 -->
+### 20261225-claude-v0150-live-001 — v0.15.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.15.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 107f261 (bundle index-CVxeVjZ3.js) after 60 s. Live phone smoke: 69 passed .
+
+<!-- change: 20261225-claude-validators-001 -->
+### 20261225-claude-validators-001 — validators follow doc 57's seven new dungeons; a digit-free room name
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **What failed:** release.sh 0.16.0 stopped at its validators before any test (nothing published). Two older validators still assumed six themes.
+  - **director-library:** asserted that `directors.json` holds exactly the six legacy ids. It now checks the six first, exactly as before, and runs the same field and line limits on any appended Lords. Nothing had been checking those.
+  - **roster-library:** read `THEME_IDS` by pattern, but `THEME_IDS` is now `[...ORIGINAL_THEME_IDS, …]`. It now expands spreads. Its 64-name total is computed as 8 a theme, in the check and in the PASS line.
+- **Content fix the roster check then caught:** Level B13's draft room "Bay 13B" broke the digit-free room-name rule. It is renamed "The Reserved Bay" in roomNames.json and the content07.ts fallback. The battle scene's place label in artLibrary.json is not a room name and is kept.
+- **Evidence:** every `art-source/*/validate.py` passes; roster: 120 room names. [Work log](worklogs/claude/20261225-claude-validators-001.md).
 
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
@@ -3466,3 +3914,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source 9aad4bd1303713876730107e6af2503ad0fd7673 (tree f87ffbd4ca0dd4075073f635d25f61d30dd46a2c) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1918 tests (76 skipped), phone smoke 69/69. Previous deployment 68428de.
 - Milestone: The shell and Home as the Town, Competitor Analysis wave 1 (rivals, 91 events, prize games, playtest fixes), drag-and-drop Remodel
 - Evidence: [work log](worklogs/claude/20261225-claude-v0150-publish-001.md); live verification follows.
+
+<!-- change: 20261225-claude-v0160-publish-001 -->
+### 20261225-claude-v0160-publish-001 — Publish v0.16.0 to GitHub Pages
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.16.0 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source 1bbdf7aec248c4592d938505709948f7019ba71f (tree 0174e6f81815dce2160ab0122a728a5e156c15ab) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1954 tests (76 skipped), phone smoke 69/69. Previous deployment 107f261.
+- Milestone: Your art: four battle scenes per fight in every dungeon, seven new dungeons (15 in all), the P-B heroes; Package C screens (Branch Offices, Silent Partners, Strategy grid, Directors roster)
+- Evidence: [work log](worklogs/claude/20261225-claude-v0160-publish-001.md); live verification follows.
