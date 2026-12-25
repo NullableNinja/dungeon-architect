@@ -2938,3 +2938,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-character-pick-001 — character style: P-B Mascot; rollout GO
 - Date: 2026-12-24 (America/Chicago); actor: Claude; task: character style, branch claude/focused-ptolemy-0g8hln.
 - Reviewed PR #42 (pilot validator PASS; scope art-source/character-pilot/ only), wired both treatments into scratch builds with the 9 px baked outline and showed Tommy matched 390×844 shots (board and battle). Tommy picked P-B Mascot. Merged PR #42 as the style reference (no runtime art changed). Doc 52 §10 is GO with the review's fixes (cleric cooler accent, ranger bow hand clear, readable action poses); queue item 16 opened for the 18-atlas rollout.
+
+<!-- change: 20261225-codex-character-rollout-1-001 -->
+### 20261225-codex-character-rollout-1-001 — art: P-B knight, mage and champion rollout batch 1
+- Date: 2026-12-25 UTC. Codex, queue item 16, `codex/v1-character-rollout-1` from `6af5b2b`.
+- Replaced the source atlases for Knight A, Knight B and Mage A and the three champion portrait cells with the approved P-B style. Source files, appearance IDs, cell order, poses and portrait IDs follow the existing manifests. Reused the selected pilot knight and paladin. The other champions use the same rounded paper treatment and preserve their identity and costume details.
+- Evidence: source geometry and pilot cell checks passed for 72 hero cells and three busts. The runtime slicer produced 36 exact two-pose strips and the radius-9 outline fit all 75 cells in a read-only check. The portrait validator passed and `tests/v05-art.test.ts` passed 19/19. Both pose sizes were reviewed against the original references on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-1-001.md).
+- Next: remaining rollout batches and Claude's processing and playtest. Source assets only.
