@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competitor Analysis v2: a vertical slice (prototype)</title>
+<!--
+  PROPOSAL PROTOTYPE for docs/58_COMPETITOR_ANALYSIS_V2.md (the v2 grand design; v1 is docs/54 and ../adventurer-mode/).
+  Self-contained: no build step, open this file in a browser. Art: the game's own, copied unchanged from src/v04/art/v05
+  into ./assets (new for v2) and ../adventurer-mode/assets (shared with v1). Fonts: Anton, Nunito (SIL OFL).
+  The battle is the v1 prototype's stand-in; the shipped mode calls src/v04/engine/battle.ts (simulateBattle), which
+  tools/sim/proposals/siteVisit*.ts drive for the balance numbers.
+  URL options: ?demo=1 plays the whole slice unattended; ?rm=1 reduced motion; ?speed=2|4; ?view=map|agents|intel.
+  Every name and line is a functional draft for the narrative owner (doc 10, doc 55).
+-->
+<style>
+@font-face { font-family: Anton; src: url(../adventurer-mode/assets/anton-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: Nunito; font-weight: 700; src: url(../adventurer-mode/assets/nunito-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: Nunito; font-weight: 900; src: url(../adventurer-mode/assets/nunito-latin-900-normal.woff2) format('woff2'); }
+:root {
+  /* doc 51 palette anchors */
+  --cream: #F8F1E3; --cream-hi: #FFFAF0; --ink: #23304B; --ink-dim: #5a6178; --tomato: #D8401C; --tomato-dk: #9e2c10; --teal: #23968B; --teal-dk: #17675f;
+  --mustard: #EAAA25; --plum: #7B4799; --plum-dk: #4e2b63; --basalt: #3A2F2C; --basalt-2: #2a211f; --basalt-3: #4a3c38; --lava: #FF8A2A; --kraft: #C89B6A;
+  --manila: #E9CF8F; --sky: #5FB8E8; --edge: #FFFAF0; --line: #6b5a54;
+  --r-common: #6f6a60; --r-rare: #2f74c8; --r-epic: #7B4799; --r-exec: #b07a10; --r-pact: #9e2c10;
+  --t: 1;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: #1d1715 radial-gradient(circle at 50% 30%, #4a3c38, #171211 70%); font: 700 14px/1.35 Nunito, system-ui, sans-serif; color: var(--ink);
+  display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--mustard); outline-offset: 2px; }
+.wrap { display: flex; gap: 28px; align-items: center; padding: 16px; }
+.phone { width: 390px; height: 844px; border-radius: 46px; background: #0d0a09; position: relative; overflow: hidden;
+  box-shadow: 0 0 0 10px #2a211f, 0 0 0 12px #5a4a44, 0 30px 60px rgba(0,0,0,.6); }
+#app { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--basalt); overflow: hidden; }
+.side { width: 270px; color: #eadfd2; font-size: 13px; }
+.side h1 { font: 400 26px/1.05 Anton, Impact, sans-serif; letter-spacing: .5px; color: var(--cream); margin: 0 0 8px; }
+.side p { margin: 0 0 10px; color: #cdbfb2; }
+.side ol { margin: 0 0 10px; padding-left: 18px; color: #cdbfb2; }
+@media (max-width: 720px) { .side { display: none; } .wrap { padding: 0; } }
+.status { height: 34px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 26px; color: #eadfd2; font-size: 12px; }
+.view { display: none; flex: 1; min-height: 0; flex-direction: column; position: relative; }
+.view.on { display: flex; }
+
+/* ---------- shared bits ---------- */
+.topbar { flex: none; height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 10px; }
+.topbar h1 { flex: 1; margin: 0; font: 400 21px/1 Anton, sans-serif; letter-spacing: .5px; color: var(--cream); }
+.topbar h1 small { display: block; font: 700 12px/1.2 Nunito; color: #cdbfb2; letter-spacing: 0; margin-top: 2px; }
+.icon-btn { width: 44px; height: 44px; flex: none; border-radius: 12px; border: 2px solid var(--edge); background: var(--basalt-3); display: grid; place-items: center; box-shadow: 0 2px 0 #120d0c; }
+.icon-btn svg { width: 24px; height: 24px; }
+.chip { height: 36px; border-radius: 18px; background: var(--basalt-2); border: 2px solid var(--line); color: var(--cream); display: flex; align-items: center; gap: 6px; padding: 0 12px 0 6px; font: 900 14px/1 Nunito; white-space: nowrap; }
+.chip svg { width: 24px; height: 24px; flex: none; }
+.chip .n { font: 400 17px/1 Anton, sans-serif; letter-spacing: .5px; }
+.tabbar { flex: none; height: 76px; display: flex; gap: 4px; padding: 6px 8px 18px; background: var(--basalt-2); border-top: 3px solid #120d0c; }
+.tab { flex: 1; border: 0; background: transparent; color: #cdbfb2; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 900 12px/1 Nunito; min-height: 52px; }
+.tab svg { width: 26px; height: 26px; }
+.tab[aria-current='page'] { background: var(--basalt-3); color: var(--cream); box-shadow: inset 0 -3px 0 var(--mustard); }
+.badge { position: absolute; transform: translate(14px, -16px); min-width: 20px; height: 20px; border-radius: 10px; background: var(--tomato); color: #fff; font: 900 12px/20px Nunito; padding: 0 5px; border: 2px solid var(--edge); }
+.btn { flex: 1; min-height: 48px; border-radius: 12px; border: 2px solid var(--ink); background: var(--manila); font: 900 14px/1.15 Nunito; padding: 6px 10px; box-shadow: 0 3px 0 rgba(35,48,75,.35); }
+.btn.primary { background: var(--tomato); color: #fff; border-color: var(--tomato-dk); box-shadow: 0 4px 0 var(--tomato-dk); }
+.btn.teal { background: var(--teal); color: #fff; border-color: var(--teal-dk); }
+.btn:disabled { opacity: .5; cursor: default; }
+.row { display: flex; gap: 8px; margin-top: 10px; }
+.rar { font: 900 12px/1 Nunito; color: #fff; padding: 2px 6px; border-radius: 4px; letter-spacing: 0; white-space: nowrap; }
+.rar.common { background: var(--r-common); } .rar.rare { background: var(--r-rare); } .rar.epic { background: var(--r-epic); } .rar.exec { background: var(--r-exec); } .rar.pact { background: var(--r-pact); } .rar.merger { background: var(--teal); }
+.tag2 { font: 900 12px/1 Nunito; color: var(--ink-dim); border: 1px solid var(--ink-dim); padding: 2px 5px; border-radius: 4px; letter-spacing: 0; white-space: nowrap; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.polaroid { background: var(--cream-hi); padding: 6px 6px 22px; border-radius: 3px; box-shadow: 0 3px 0 rgba(0,0,0,.35); position: relative; }
+.spr1 { background-repeat: no-repeat; background-position: 0 0; }
+
+/* ---------- the Competitor Map ---------- */
+.mapscroll { flex: 1; min-height: 0; overflow-y: auto; position: relative; }
+.map { position: relative; width: 390px; height: 585px; background: url(assets/backgrounds_company_map.webp) 0 0/390px 585px; }
+.map::after { content: ''; position: absolute; inset: 0; background: rgba(20,14,12,.12); pointer-events: none; }
+.pin { position: absolute; z-index: 2; width: 124px; min-height: 60px; border: 2px solid var(--ink); border-radius: 8px; background: var(--cream); padding: 4px 6px 4px 52px; text-align: left; box-shadow: 0 3px 0 rgba(0,0,0,.45); }
+.pin .ceo { position: absolute; left: 2px; top: 4px; width: 48px; height: 48px; background-size: 96px 48px; background-repeat: no-repeat; }
+.pin .ch { font: 900 12px/1 Nunito; color: var(--ink-dim); display: block; }
+.pin .nm { font: 400 14px/1.05 Anton, sans-serif; letter-spacing: .3px; display: block; }
+.pin .stars { display: flex; gap: 2px; margin-top: 3px; align-items: center; }
+.pin .stars img { width: 16px; height: 16px; margin-left: auto; }
+.pin .stars i { width: 14px; height: 14px; display: block; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); background: #c8b9a6; }
+.pin .stars i.on { background: var(--mustard); }
+.pin.locked { background: #cfc3b3; color: #6c6460; }
+.pin.locked .ceo { filter: grayscale(1) brightness(.5); opacity: .6; }
+.pin.current { outline: 4px solid var(--mustard); animation: pulse calc(1.4s * var(--t)) ease-in-out infinite; }
+@keyframes pulse { 50% { outline-color: rgba(234,170,37,.35); } }
+.pin .done { position: absolute; left: -6px; top: 26px; width: 62px; transform: rotate(-14deg); }
+.mapnote { margin: 8px 10px 10px; background: var(--cream); border-radius: 6px; border: 2px solid var(--kraft); padding: 8px 10px; font: 700 13px/1.3 Nunito; }
+.mapnote b { font: 400 16px/1 Anton, sans-serif; letter-spacing: .3px; }
+.progress { height: 10px; border-radius: 5px; background: #d9ccb9; overflow: hidden; margin-top: 6px; }
+.progress i { display: block; height: 100%; background: var(--mustard); }
+
+/* ---------- agents ---------- */
+.agentfile { flex: none; margin: 0 10px; background: var(--cream) url(../adventurer-mode/assets/theme_paper_lined.webp) 0 0/260px; border-radius: 8px; border: 2px solid var(--kraft); padding: 8px; position: relative; }
+.doll { position: relative; height: 262px; }
+.doll .big { position: absolute; left: 50%; top: 20px; margin-left: -88px; width: 176px; height: 176px; background-size: 352px 176px; transform: scaleX(-1); filter: drop-shadow(0 6px 3px rgba(0,0,0,.25)); }
+.slot { position: absolute; width: 64px; height: 64px; border-radius: 10px; border: 2px solid var(--ink); background: var(--cream-hi); display: grid; place-items: center; box-shadow: 0 2px 0 rgba(35,48,75,.3); }
+.slot img { width: 46px; height: 46px; object-fit: contain; }
+.slot .lv { position: absolute; right: -6px; bottom: -6px; min-width: 24px; height: 20px; border-radius: 10px; background: var(--mustard); border: 1px solid var(--ink); font: 900 12px/18px Nunito; text-align: center; padding: 0 4px; }
+.slot .lb { position: absolute; left: 50%; bottom: -17px; transform: translateX(-50%); font: 900 12px/1 Nunito; color: var(--ink-dim); white-space: nowrap; }
+.slot.rare { border-color: var(--r-rare); box-shadow: 0 0 0 2px rgba(47,116,200,.35); } .slot.epic { border-color: var(--r-epic); }
+.slot.new { animation: popin calc(.4s * var(--t)) cubic-bezier(.2,1.6,.4,1); outline: 3px solid var(--mustard); }
+.slot .chap { width: 52px; height: 52px; background-size: 104px 52px; }
+.power { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); text-align: center; }
+.power b { display: block; font: 400 26px/1 Anton, sans-serif; letter-spacing: .5px; }
+.power span { font: 900 12px/1 Nunito; color: var(--ink-dim); }
+.agenthead { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.agenthead h2 { margin: 0; font: 400 21px/1 Anton, sans-serif; letter-spacing: .4px; }
+.perk { margin-top: 4px; font: 700 13px/1.25 Nunito; }
+.perk b { color: var(--teal-dk); }
+.sen { display: flex; align-items: center; gap: 6px; margin-top: 4px; font: 900 12px/1 Nunito; color: var(--ink-dim); }
+.sen .progress { flex: 1; margin: 0; }
+.roster { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px; align-content: start; }
+.ag { border: 2px solid var(--ink); border-radius: 8px; background: var(--cream-hi); padding: 2px 2px 4px; text-align: center; min-height: 92px; position: relative; box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+.ag .s { width: 64px; height: 64px; margin: 0 auto; background-size: 128px 64px; transform: scaleX(-1); }
+.ag .nm { font: 900 12px/1.1 Nunito; display: block; }
+.ag .lv { position: absolute; left: 3px; top: 3px; min-width: 22px; height: 20px; border-radius: 10px; background: var(--sky); color: var(--ink); font: 900 12px/20px Nunito; border: 1px solid var(--ink); }
+.ag[aria-pressed='true'] { outline: 4px solid var(--mustard); background: #fff2c9; }
+.ag.locked { background: #cfc3b3; } .ag.locked .s { filter: brightness(0) opacity(.35); }
+.dock { flex: none; padding: 0 10px 8px; display: flex; gap: 8px; }
+
+/* ---------- the visit (v1 layout) ---------- */
+.hud { flex: none; padding: 0 10px 6px; }
+.topline { display: flex; align-items: center; gap: 8px; }
+.daytrack { flex: 1; height: 44px; border-radius: 22px; background: var(--basalt-3); border: 2px solid var(--line); display: flex; align-items: center; padding: 0 6px 0 10px; gap: 3px; position: relative; overflow: hidden; }
+.daytrack .lbl { font: 400 15px/1 Anton, sans-serif; color: var(--cream); letter-spacing: .5px; margin-right: 2px; }
+.daytrack .lbl small { display: block; font: 700 12px/1 Nunito; color: #cdbfb2; letter-spacing: 0; }
+.dt-line { position: absolute; left: 62px; right: 14px; top: 17px; height: 4px; background: var(--line); border-radius: 2px; }
+.dt { position: relative; width: 32px; flex: none; text-align: center; }
+.dt .ic { width: 26px; height: 26px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; background: var(--line); border: 2px solid var(--edge); }
+.dt .ic img { width: 20px; height: 20px; object-fit: contain; }
+.dt .ic img.sheet1 { width: 24px; height: 24px; object-fit: cover; object-position: 0 0; }
+.dt .n { font-size: 12px; color: #eadfd2; line-height: 12px; margin-top: 1px; }
+.dt.today .ic { background: var(--mustard); box-shadow: 0 0 0 3px rgba(234,170,37,.35); } .dt.today .n { color: var(--mustard); }
+.dt.past .ic { background: var(--basalt-2); }
+.dt .q { font: 400 15px/1 Anton, sans-serif; color: var(--ink); }
+.dt.unknown .ic { background: var(--basalt-3); } .dt.unknown .q, .dt.past .q { color: #cdbfb2; }
+.dt.elite .ic { background: var(--tomato); } .dt.boss .ic { background: var(--plum); }
+.dt.best .ic { background: var(--sky); }
+.dt.gap { width: 14px; color: #cdbfb2; font: 400 15px/1 Anton, sans-serif; padding-bottom: 10px; }
+.stats { display: grid; grid-template-columns: 1fr 1.55fr .8fr .8fr; gap: 6px; margin-top: 6px; }
+.st { height: 30px; border-radius: 15px; background: var(--basalt-2); border: 2px solid var(--basalt-3); display: flex; align-items: center; gap: 4px; padding: 0 8px 0 2px; position: relative; overflow: hidden; color: var(--cream); font-size: 12px; }
+.st img { width: 26px; height: 26px; flex: none; position: relative; z-index: 1; }
+.st .bar { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#3fb3a6, var(--teal-dk)); width: 0; transition: width calc(.4s * var(--t)); }
+.st.xp .bar { background: linear-gradient(#f3c45a, #b07a10); }
+.st span { position: relative; z-index: 1; white-space: nowrap; } .st .big { font: 900 12px/1 Nunito; }
+.lvl { font: 400 13px/1 Anton, sans-serif; width: 26px; height: 26px; border-radius: 50%; background: var(--sky); color: var(--ink); display: grid; place-items: center; position: relative; z-index: 1; flex: none; }
+.scene { position: relative; flex: none; height: 384px; overflow: hidden; background: #2a2120; border-top: 3px solid #120d0c; border-bottom: 3px solid #120d0c; }
+.world { position: absolute; left: 0; top: 0; height: 100%; display: flex; will-change: transform; }
+.room { position: relative; width: 576px; height: 384px; flex: none; background-size: cover; background-position: center bottom; }
+.room::after { content: ''; position: absolute; right: -9px; top: 0; bottom: 0; width: 18px; z-index: 2; background: linear-gradient(90deg, #120d0c, #5a4a44 30%, #8c7a6a 50%, #5a4a44 70%, #120d0c); box-shadow: 0 0 12px rgba(0,0,0,.6); }
+.room.secret { filter: saturate(.6) brightness(.8); }
+.sign { position: absolute; top: 18px; left: 50%; transform: translateX(-50%) rotate(-2deg); background: var(--cream); border: 2px solid var(--ink); border-radius: 4px; padding: 3px 10px; font: 400 13px/1.1 Anton, sans-serif; letter-spacing: .5px; color: var(--ink); box-shadow: 0 3px 0 rgba(0,0,0,.35); white-space: nowrap; z-index: 1; }
+.sign::before, .sign::after { content: ''; position: absolute; top: -14px; width: 2px; height: 14px; background: var(--ink); }
+.sign::before { left: 14px; } .sign::after { right: 14px; }
+.sign .logo { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--teal); margin-right: 6px; vertical-align: -1px; border: 1px solid var(--ink); }
+.vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 60px rgba(0,0,0,.55); z-index: 6; }
+#hero { left: 30px; }
+.actor { position: absolute; bottom: 44px; width: 132px; height: 132px; z-index: 4; transition: transform calc(.25s * var(--t)) ease-out, opacity .3s; }
+.actor .spr { width: 132px; height: 132px; background-size: 264px 132px; background-repeat: no-repeat; filter: drop-shadow(0 6px 3px rgba(0,0,0,.35)); }
+.actor.flip .spr { transform: scaleX(-1); }
+.actor .shadow { position: absolute; left: 26px; right: 26px; bottom: -6px; height: 14px; border-radius: 50%; background: rgba(0,0,0,.35); z-index: -1; }
+.actor .hpb { position: absolute; left: 14px; right: 14px; bottom: -26px; height: 16px; border-radius: 8px; background: var(--basalt-2); border: 2px solid var(--edge); overflow: hidden; display: none; }
+.actor.fighting .hpb { display: block; }
+.actor .hpb i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#3fb3a6, var(--teal-dk)); transition: width calc(.25s * var(--t)); }
+.actor.foe .hpb i { background: linear-gradient(#a77cc4, var(--plum-dk)); }
+.actor .hpb b { position: absolute; inset: 0; font: 900 12px/12px Nunito; color: #fff; text-align: center; text-shadow: 0 1px 0 #000; }
+.actor .tag { position: absolute; left: 50%; top: -18px; transform: translateX(-50%); white-space: nowrap; font: 900 12px/1 Nunito; color: var(--cream); background: rgba(26,20,18,.85); border: 1px solid var(--line); border-radius: 9px; padding: 2px 7px; }
+.actor.elite .tag { background: var(--tomato); color: #fff; border-color: #fff; }
+.actor .trait { position: absolute; left: 50%; top: -38px; transform: translateX(-50%); white-space: nowrap; font: 900 12px/1 Nunito; color: var(--ink); background: var(--mustard); border-radius: 9px; padding: 2px 7px; display: none; }
+.actor.elite .trait { display: block; }
+.actor.back { bottom: 92px; transform: scale(.8); } .actor.back .tag, .actor.back .trait { display: none; } .actor.back .hpb { bottom: auto; top: -10px; }
+.actor.big { width: 168px; height: 168px; } .actor.big .spr { width: 168px; height: 168px; background-size: 336px 168px; } .actor.big .shadow { left: 34px; right: 34px; }
+.walking .spr { animation: bob calc(.42s * var(--t)) ease-in-out infinite; }
+@keyframes bob { 0%,100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -7px; rotate: -3deg; } }
+.lunge-r { transform: translateX(46px); } .lunge-l { transform: translateX(-46px); }
+.hurt .spr { animation: hurt calc(.3s * var(--t)); }
+@keyframes hurt { 0% { filter: brightness(2.2); translate: 0 0; } 30% { translate: 6px 0; } 60% { translate: -4px 0; } 100% { filter: none; translate: 0 0; } }
+.ko { opacity: 0 !important; transition: opacity calc(.5s * var(--t)) !important; }
+.num { position: absolute; z-index: 8; font: 400 24px/1 Anton, sans-serif; color: #fff; -webkit-text-stroke: 1.5px var(--ink); text-shadow: 0 2px 0 var(--ink); pointer-events: none; animation: rise calc(.9s * var(--t)) ease-out forwards; white-space: nowrap; }
+.num.crit { color: var(--mustard); font-size: 32px; } .num.heal { color: #7fe3c4; } .num.skill { color: #ffb27a; } .num.merge { color: #ffd36a; font-size: 34px; }
+.num small { font: 900 12px/1 Nunito; -webkit-text-stroke: 0; display: block; text-align: center; }
+@keyframes rise { 0% { transform: translateY(8px) scale(.6); opacity: 0; } 15% { transform: translateY(0) scale(1.15); opacity: 1; } 100% { transform: translateY(-46px) scale(1); opacity: 0; } }
+.fx { position: absolute; z-index: 7; width: 96px; height: 96px; background-size: 384px 96px; pointer-events: none; animation: sheet calc(.36s * var(--t)) steps(4) forwards; }
+.fx.w160 { width: 140px; height: 140px; background-size: 560px 140px; animation-name: sheet140; }
+@keyframes sheet { from { background-position: 0 0; } to { background-position: -384px 0; } }
+@keyframes sheet140 { from { background-position: 0 0; } to { background-position: -560px 0; } }
+.proj { position: absolute; z-index: 7; width: 64px; height: 64px; background-size: contain; background-repeat: no-repeat; pointer-events: none; transition: transform calc(.32s * var(--t)) ease-in; }
+.proj.evo { width: 96px; height: 48px; background-size: 192px 48px; background-position: 0 0; }
+.die { position: absolute; left: 50%; top: 30px; width: 96px; height: 96px; margin-left: -48px; z-index: 9; display: none; }
+.die .face { position: absolute; inset: 0; clip-path: polygon(50% 0, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%); background: linear-gradient(160deg, #fffaf0, #e8d5b3); display: grid; place-items: center; }
+.die .rim { position: absolute; inset: -4px; clip-path: polygon(50% 0, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%); background: var(--ink); }
+.die svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.die b { position: relative; font: 400 34px/1 Anton, sans-serif; color: var(--tomato); }
+.die.rolling { animation: tumble calc(.18s * var(--t)) linear infinite; }
+@keyframes tumble { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(180deg) scale(.9); } 100% { transform: rotate(360deg) scale(1); } }
+.die.land { animation: land calc(.3s * var(--t)) ease-out; }
+@keyframes land { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.rollchip { position: absolute; left: 50%; top: 134px; transform: translateX(-50%); z-index: 9; display: none; background: var(--cream); border: 2px solid var(--ink); border-radius: 18px; padding: 6px 14px; font: 900 14px/1 Nunito; white-space: nowrap; box-shadow: 0 3px 0 rgba(0,0,0,.4); }
+.rollchip .k { font: 400 16px/1 Anton, sans-serif; letter-spacing: .5px; }
+.banner { position: absolute; left: 0; right: 0; top: 70px; z-index: 10; text-align: center; display: none; pointer-events: none; }
+.banner .ribbon { display: inline-block; font: 400 32px/1 Anton, sans-serif; letter-spacing: 1px; color: #fff; padding: 10px 24px 12px; background: var(--tomato); border: 3px solid var(--edge); transform: rotate(-3deg); box-shadow: 0 6px 0 rgba(0,0,0,.4); }
+.banner.win .ribbon { background: var(--teal); } .banner.gold .ribbon { background: var(--mustard); color: var(--ink); } .banner.plum .ribbon { background: var(--plum); }
+.banner .sub { display: block; font: 900 13px/1.2 Nunito; letter-spacing: 0; margin-top: 4px; }
+.pop { animation: popin calc(.35s * var(--t)) cubic-bezier(.2,1.6,.4,1); }
+@keyframes popin { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.intro-card { position: absolute; inset: 0; z-index: 11; display: none; background: rgba(20,14,12,.72); align-items: center; justify-content: center; }
+.intro-card .card { width: 334px; background: var(--cream); border: 3px solid var(--ink); border-radius: 10px; padding: 12px; display: flex; gap: 12px; align-items: center; box-shadow: 0 8px 0 rgba(0,0,0,.5); position: relative; }
+.intro-card .pic { width: 96px; height: 96px; border-radius: 8px; background: #e8d5b3 0 0/192px 96px no-repeat; border: 2px solid var(--ink); flex: none; }
+.intro-card h3 { margin: 0; font: 400 20px/1.05 Anton, sans-serif; letter-spacing: .3px; }
+.intro-card .kicker { font: 900 12px/1 Nunito; color: #fff; background: var(--tomato); display: inline-block; padding: 3px 8px; border-radius: 4px; margin-bottom: 5px; }
+.intro-card q { display: block; font: 700 13px/1.25 Nunito; font-style: italic; margin-top: 5px; color: var(--ink-dim); }
+.intro-card .traitline { margin-top: 6px; font: 900 12px/1.2 Nunito; background: var(--mustard); border-radius: 6px; padding: 4px 6px; display: inline-block; }
+.tape { position: absolute; width: 90px; height: 22px; background: url(../adventurer-mode/assets/theme_tape_masking.webp) center/cover; top: -11px; left: 50%; margin-left: -45px; transform: rotate(3deg); opacity: .95; }
+.notes { flex: 1; min-height: 0; margin: 8px 10px 0; background: var(--cream) url(../adventurer-mode/assets/theme_paper_lined.webp) 0 0/260px; border-radius: 6px; border: 2px solid var(--kraft); position: relative; padding: 6px 12px 6px; box-shadow: 0 4px 0 rgba(0,0,0,.35); overflow: hidden; }
+.notes h2 { margin: 0 0 2px; font: 400 16px/1.1 Anton, sans-serif; letter-spacing: .4px; display: flex; justify-content: space-between; align-items: baseline; }
+.notes h2 small { font: 900 12px/1 Nunito; color: var(--ink-dim); letter-spacing: 0; }
+.notes ol { list-style: none; margin: 0; padding: 0; font: 700 13px/19px Nunito; }
+.notes li { animation: fadein calc(.3s * var(--t)); } .notes li.dim { color: var(--ink-dim); } .notes li b { color: var(--tomato-dk); }
+@keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.build { flex: none; display: flex; gap: 5px; padding: 8px 10px 0; align-items: center; min-height: 54px; }
+.sk { width: 44px; height: 44px; border-radius: 10px; background: var(--basalt-3); border: 2px solid var(--line); position: relative; display: grid; place-items: center; flex: none; }
+.sk img { width: 34px; height: 34px; object-fit: contain; }
+.sk.passive { background: #4a3a26; border-color: #9c7a45; }
+.sk .lv { position: absolute; right: -4px; bottom: -4px; min-width: 20px; height: 18px; border-radius: 9px; background: var(--mustard); color: var(--ink); font: 900 12px/18px Nunito; text-align: center; padding: 0 3px; border: 1px solid var(--ink); }
+.sk.evo { border-color: var(--mustard); box-shadow: 0 0 0 2px rgba(234,170,37,.45); }
+.sk.merged { border-color: #7fe3c4; background: var(--teal-dk); box-shadow: 0 0 0 3px rgba(127,227,196,.45); }
+.sk.empty { border-style: dashed; background: transparent; }
+.sk.pinned::before { content: ''; position: absolute; left: -4px; top: -4px; width: 12px; height: 12px; border-radius: 50%; background: var(--tomato); border: 2px solid var(--edge); }
+.dept { margin-left: auto; font: 900 12px/1.15 Nunito; color: #eadfd2; text-align: right; max-width: 96px; }
+.controls { flex: none; display: flex; gap: 8px; padding: 10px 10px 22px; align-items: center; }
+.modechip { height: 52px; min-width: 92px; border-radius: 14px; border: 2px solid var(--edge); background: var(--basalt-3); color: var(--cream); font: 900 13px/1.1 Nunito; padding: 0 8px; box-shadow: 0 3px 0 #120d0c; text-align: left; display: flex; align-items: center; gap: 6px; }
+.modechip svg { width: 20px; height: 20px; flex: none; }
+.modechip.on { background: var(--teal); }
+.skipbtn { width: 52px; height: 52px; border-radius: 14px; border: 2px solid var(--edge); background: var(--basalt-3); display: grid; place-items: center; box-shadow: 0 3px 0 #120d0c; flex: none; }
+.skipbtn svg { width: 26px; height: 26px; }
+.skipbtn[aria-pressed='true'] { background: var(--mustard); }
+.go { flex: 1; height: 52px; border-radius: 16px; border: 3px solid var(--edge); background: var(--tomato); color: #fff; font: 400 19px/1 Anton, sans-serif; letter-spacing: .6px; box-shadow: 0 4px 0 var(--tomato-dk); }
+.go:disabled { background: var(--basalt-3); color: #b8a89e; box-shadow: 0 4px 0 #120d0c; cursor: default; }
+.popover { position: absolute; left: 10px; bottom: 96px; width: 300px; z-index: 25; background: var(--cream); border: 3px solid var(--ink); border-radius: 12px; padding: 8px 10px; display: none; box-shadow: 0 8px 20px rgba(0,0,0,.5); }
+.popover.open { display: block; }
+.popover h3 { margin: 0 0 4px; font: 400 17px/1 Anton, sans-serif; letter-spacing: .3px; }
+.seg { display: flex; border-radius: 12px; overflow: hidden; border: 2px solid var(--ink); }
+.seg button { flex: 1; height: 44px; border: 0; background: var(--cream-hi); font: 900 13px/1.1 Nunito; }
+.seg button + button { border-left: 2px solid var(--ink); }
+.seg button[aria-pressed='true'] { background: var(--mustard); }
+
+/* ---------- sheets ---------- */
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; display: none; flex-direction: column; background: var(--cream); border-top: 3px solid var(--ink); border-radius: 18px 18px 0 0; padding: 14px 12px 22px; box-shadow: 0 -10px 30px rgba(0,0,0,.5); max-height: 700px; overflow-y: auto; }
+.sheet > * { flex-shrink: 0; }
+.sheet.open { display: flex; animation: slideup calc(.3s * var(--t)) ease-out; }
+@keyframes slideup { from { transform: translateY(100%); } to { transform: none; } }
+.sheet h2 { margin: 0; font: 400 23px/1.05 Anton, sans-serif; letter-spacing: .4px; text-align: center; }
+.sheet .sub { text-align: center; font: 700 13px/1.3 Nunito; color: var(--ink-dim); margin: 3px 0 10px; }
+.sheet .kick { text-align: center; } .sheet .kick span { font: 900 12px/1 Nunito; color: #fff; background: var(--teal); padding: 3px 8px; border-radius: 4px; }
+.cards { display: flex; flex-direction: column; gap: 8px; }
+.card-btn { display: flex; gap: 10px; align-items: center; text-align: left; min-height: 64px; border-radius: 10px; border: 2px solid var(--ink); background: var(--cream-hi); padding: 5px 10px; position: relative; box-shadow: 0 3px 0 rgba(35,48,75,.35); }
+.card-btn .art { width: 52px; height: 52px; flex: none; border-radius: 8px; background: var(--basalt-3); display: grid; place-items: center; border: 2px solid var(--ink); position: relative; }
+.card-btn .art img { width: 44px; height: 44px; object-fit: contain; }
+.card-btn .art .pct { position: absolute; inset: 0; display: grid; place-items: center; font: 400 18px/1 Anton, sans-serif; color: var(--mustard); }
+.card-btn .tx { flex: 1; min-width: 0; }
+.card-btn .nm { font: 400 16px/1.1 Anton, sans-serif; letter-spacing: .3px; display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.card-btn .ef { display: block; font: 700 13px/1.25 Nunito; color: var(--ink); margin-top: 2px; }
+.card-btn .fl { display: block; font: 700 12px/1.2 Nunito; font-style: italic; color: var(--ink-dim); }
+.card-btn.auto { outline: 4px solid var(--mustard); outline-offset: 1px; }
+.card-btn.chosen { background: #fff2c9; }
+.card-btn.merger { background: linear-gradient(#eafaf5, #fffaf0); border-color: var(--teal-dk); }
+.card-btn.merger .art { background: var(--teal-dk); }
+.card-btn .stamp { position: absolute; right: 8px; top: 6px; font: 400 14px/1 Anton, sans-serif; color: var(--teal); border: 2px solid var(--teal); padding: 2px 6px; transform: rotate(8deg); letter-spacing: .5px; background: rgba(255,255,255,.75); }
+.card-btn:disabled { opacity: .55; }
+.autobar { height: 4px; background: #e6d6b8; border-radius: 2px; margin-top: 10px; overflow: hidden; }
+.autobar i { display: block; height: 100%; width: 0; background: var(--mustard); }
+.chest { width: 160px; height: 160px; margin: 4px auto; display: block; }
+.chest.shake { animation: shake calc(.12s * var(--t)) linear 4; }
+@keyframes shake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+.merge { position: relative; height: 150px; margin: 4px 0 6px; }
+.merge .mc { position: absolute; top: 18px; width: 104px; height: 104px; border-radius: 12px; border: 3px solid var(--ink); background: var(--basalt-3); display: grid; place-items: center; transition: transform calc(.7s * var(--t)) cubic-bezier(.6,-0.3,.4,1.2), opacity calc(.3s * var(--t)); }
+.merge .mc img { width: 80px; height: 80px; object-fit: contain; }
+.merge .mc.a { left: 40px; } .merge .mc.b { right: 40px; background: #4a3a26; }
+.merge.go-in .mc.a { transform: translateX(103px) rotate(8deg); } .merge.go-in .mc.b { transform: translateX(-103px) rotate(-8deg); }
+.merge .res { position: absolute; left: 50%; top: 8px; margin-left: -62px; width: 124px; height: 124px; border-radius: 14px; border: 3px solid var(--teal-dk); background: var(--teal-dk); display: grid; place-items: center; opacity: 0; box-shadow: 0 0 0 6px rgba(127,227,196,.4); }
+.merge .res img { width: 96px; height: 96px; object-fit: contain; }
+.merge.done .res { opacity: 1; animation: popin calc(.45s * var(--t)) cubic-bezier(.2,1.6,.4,1); } .merge.done .mc { opacity: 0; }
+.merge .plus { position: absolute; left: 50%; top: 56px; margin-left: -14px; font: 400 30px/1 Anton, sans-serif; color: var(--ink); }
+.merge.go-in .plus { opacity: 0; }
+.stampbig { display: block; width: 190px; margin: 0 auto -6px; transform: rotate(-6deg); }
+.stampover { position: absolute; left: 50%; top: 96px; width: 150px; margin-left: 10px; transform: rotate(-8deg); z-index: 3; animation: stampin calc(.35s * var(--t)) ease-out; }
+@keyframes stampin { from { transform: rotate(-8deg) scale(2); opacity: 0; } to { transform: rotate(-8deg) scale(1); opacity: 1; } }
+.report-list { list-style: none; padding: 0; margin: 4px 0 0; }
+.report-list li { display: flex; align-items: center; gap: 10px; padding: 5px 2px; border-bottom: 1px dashed var(--kraft); font: 900 14px/1.2 Nunito; }
+.report-list img, .report-list svg { width: 28px; height: 28px; object-fit: contain; flex: none; }
+.report-list .v { margin-left: auto; font: 400 18px/1 Anton, sans-serif; white-space: nowrap; }
+.timeline { display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; margin: 2px 0 6px; }
+.timeline span { width: 34px; height: 34px; border-radius: 6px; border: 2px solid var(--ink); display: grid; place-items: center; font: 400 13px/1 Anton, sans-serif; background: var(--cream-hi); position: relative; }
+.timeline span.f { background: #f4d3c8; } .timeline span.e { background: var(--tomato); color: #fff; } .timeline span.t { background: #f3e2b0; } .timeline span.m { background: #e2d6ee; } .timeline span.s { background: #cfe9e5; } .timeline span.x { background: var(--sky); }
+.timeline span.o { opacity: .45; border-style: dashed; }
+.best { background: var(--cream-hi); border: 2px solid var(--ink); border-radius: 8px; padding: 6px 8px; font: 700 13px/1.3 Nunito; display: flex; gap: 8px; align-items: center; }
+.best b { font: 400 22px/1 Anton, sans-serif; color: var(--tomato-dk); }
+.stopcue { margin-top: 8px; font: 700 13px/1.3 Nunito; color: var(--teal-dk); text-align: center; }
+.menu-row { display: flex; align-items: center; justify-content: space-between; min-height: 52px; border-bottom: 1px dashed var(--kraft); gap: 10px; }
+.menu-row label { font: 900 14px/1.2 Nunito; }
+.menu-row small { display: block; font: 700 12px/1.2 Nunito; color: var(--ink-dim); }
+.sw { width: 64px; height: 44px; border-radius: 22px; border: 2px solid var(--ink); background: #cdbfb2; position: relative; flex: none; }
+.sw::after { content: ''; position: absolute; left: 4px; top: 4px; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); transition: left .15s; }
+.sw[aria-checked='true'] { background: var(--teal); } .sw[aria-checked='true']::after { left: 24px; }
+.nudge { position: absolute; left: 50%; top: 172px; transform: translateX(-50%); z-index: 9; display: none; gap: 6px; }
+.nudge button { height: 52px; min-width: 104px; padding: 0 8px; white-space: nowrap; border-radius: 12px; border: 2px solid var(--edge); background: var(--basalt-3); color: #fff; font: 900 13px/1.1 Nunito; box-shadow: 0 3px 0 #120d0c; }
+.nudge button.red { background: var(--tomato); }
+.dossier { display: flex; gap: 10px; align-items: flex-start; }
+.dossier .pic { width: 112px; height: 112px; flex: none; background: #e8d5b3 0 0/224px 112px no-repeat; border: 2px solid var(--ink); border-radius: 4px; }
+.dossier dl { margin: 0; font: 700 13px/1.25 Nunito; }
+.dossier dt { font: 900 12px/1 Nunito; color: var(--ink-dim); margin-top: 4px; }
+.dossier dd { margin: 0; }
+.objectives { list-style: none; padding: 0; margin: 8px 0 0; }
+.objectives li { display: flex; gap: 8px; align-items: center; font: 700 13px/1.25 Nunito; padding: 3px 0; }
+.objectives i { width: 18px; height: 18px; flex: none; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); background: #c8b9a6; }
+.objectives i.on { background: var(--mustard); }
+
+/* ---------- Intelligence Division ---------- */
+.treehead { flex: none; margin: 0 10px; display: flex; gap: 8px; }
+.tree { flex: 1; min-height: 0; overflow-y: auto; margin: 8px 10px 0; background: url(assets/theme_blueprint.webp) 0 0/256px; border-radius: 8px; border: 3px solid #12324f; position: relative; padding: 6px 2px 10px; display: grid; grid-template-columns: repeat(4, 1fr); }
+.branch { display: flex; flex-direction: column; align-items: center; gap: 12px; position: relative; }
+.branch h3 { margin: 0 0 2px; font: 900 12px/1.1 Nunito; color: #fff; text-align: center; min-height: 28px; display: flex; align-items: center; }
+.branch::before { content: ''; position: absolute; top: 40px; bottom: 30px; left: 50%; width: 3px; margin-left: -1px; background: rgba(255,255,255,.55); border-radius: 2px; }
+.node { position: relative; z-index: 1; width: 62px; height: 62px; border-radius: 50%; border: 3px solid rgba(255,255,255,.7); background: #1d4c78; display: grid; place-items: center; padding: 0; }
+.node img { width: 42px; height: 42px; object-fit: contain; opacity: .5; }
+.node .c { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); font: 900 12px/16px Nunito; background: var(--cream); color: var(--ink); border-radius: 8px; padding: 0 5px; border: 1px solid var(--ink); white-space: nowrap; }
+.node.owned { background: var(--teal); border-color: #fff; } .node.owned img { opacity: 1; }
+.node.owned .c { background: var(--teal-dk); color: #fff; }
+.node.open { background: #2a6aa3; border-color: var(--mustard); box-shadow: 0 0 0 4px rgba(234,170,37,.35); } .node.open img { opacity: 1; }
+.node.sel { outline: 4px solid var(--mustard); outline-offset: 2px; }
+.node.main { border-style: dashed; }
+.treefoot { flex: none; margin: 8px 10px 8px; background: var(--cream); border-radius: 6px; border: 2px solid var(--kraft); padding: 6px 10px; font: 700 12px/1.3 Nunito; }
+.treefoot b { font: 900 13px/1.2 Nunito; }
+
+/* ---------- briefs ---------- */
+.briefs { flex: 1; min-height: 0; overflow-y: auto; padding: 0 10px; display: flex; flex-direction: column; gap: 8px; }
+.brief { background: var(--cream); border-radius: 6px; border: 2px solid var(--kraft); padding: 8px 10px; position: relative; }
+.brief h3 { margin: 0; font: 400 17px/1.1 Anton, sans-serif; letter-spacing: .3px; }
+.brief p { margin: 2px 0 0; font: 700 13px/1.3 Nunito; }
+.brief .meta { display: flex; justify-content: space-between; margin-top: 4px; font: 900 12px/1 Nunito; color: var(--ink-dim); }
+.brief .progress i { background: var(--teal); }
+.brief.done::after { content: ''; position: absolute; right: 8px; top: 6px; width: 110px; height: 55px; background: url(assets/ui_stamp-filed.webp) center/contain no-repeat; transform: rotate(8deg); }
+
+/* ---------- share card ---------- */
+.share { position: absolute; inset: 0; z-index: 30; background: rgba(20,14,12,.8); display: none; align-items: center; justify-content: center; flex-direction: column; gap: 12px; }
+.share.open { display: flex; }
+.scard { width: 288px; height: 360px; background: var(--cream) url(../adventurer-mode/assets/theme_paper_kraft.webp) 0 0/200px; border-radius: 6px; padding: 14px; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,.6); transform: rotate(-2deg); }
+.scard .ph { background: #fffaf0; padding: 8px 8px 34px; transform: rotate(2deg); box-shadow: 0 3px 0 rgba(0,0,0,.3); position: relative; }
+.scard .ph .bg { height: 170px; background-size: cover; background-position: center; position: relative; }
+.scard .ph .s { position: absolute; left: 50%; bottom: 0; margin-left: -60px; width: 120px; height: 120px; background-size: 240px 120px; transform: scaleX(-1); }
+.scard .ph .cap { position: absolute; left: 6px; right: 6px; bottom: 9px; font: 400 15px/1 Anton, sans-serif; letter-spacing: .3px; text-align: center; }
+.scard .meta { margin-top: 10px; font: 900 13px/1.25 Nunito; }
+.scard .meta b { font: 400 30px/1 Anton, sans-serif; color: var(--tomato-dk); }
+.scard .icons { display: flex; gap: 4px; margin-top: 6px; }
+.scard .icons img { width: 30px; height: 30px; background: var(--basalt-3); border-radius: 6px; padding: 2px; }
+.scard .foot { position: absolute; left: 14px; right: 14px; bottom: 10px; font: 700 12px/1 Nunito; color: var(--ink-dim); display: flex; justify-content: space-between; }
+.toast { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); z-index: 40; background: var(--ink); color: #fff; border-radius: 10px; padding: 8px 14px; font: 900 13px/1.2 Nunito; display: none; white-space: nowrap; border: 2px solid var(--edge); }
+
+/* reduced motion: keep the information, drop the motion */
+.rm .walking .spr, .rm .die.rolling, .rm .die.land, .rm .chest.shake, .rm .hurt .spr, .rm .pop, .rm .sheet.open, .rm .pin.current, .rm .slot.new, .rm .stampover, .rm .merge.done .res { animation: none !important; }
+.rm .lunge-r, .rm .lunge-l { transform: none !important; }
+.rm .num { animation: fadeout calc(.9s * var(--t)) forwards; }
+@keyframes fadeout { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+.rm .world, .rm .merge .mc { transition: none !important; }
+.rm .merge.go-in .mc { transform: none !important; }
+.rm .fx, .rm .proj { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phone" role="application" aria-label="Competitor Analysis v2 prototype, phone 390 by 844">
+    <div id="app">
+      <div class="status" aria-hidden="true"><span>9:41</span><span>HQ &rsaquo; Company</span></div>
+
+      <!-- ================= the Competitor Map ================= -->
+      <section class="view" id="v-map" aria-label="The Competitor Map">
+        <div class="topbar">
+          <h1>Competitor Analysis<small>Chapter 2 of 8 &middot; pick a rival to visit</small></h1>
+          <div class="chip" aria-label="Intel"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z" fill="#5FB8E8" stroke="#FFFAF0" stroke-width="1.6"/><path d="M7 13h10M7 16h6" stroke="#23304B" stroke-width="1.6"/></svg><span class="n" data-intel>0</span></div>
+          <button class="icon-btn" data-menu aria-label="Menu: demo, reduced motion"><svg viewBox="0 0 24 24" fill="none" stroke="#F8F1E3" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        </div>
+        <div class="mapscroll"><div class="map" id="map"></div>
+          <div class="mapnote"><b>The campaign</b> &middot; eight rival firms, one Site Visit each, harder as you climb. Beat a rival's CEO on day 30 to open the next. <span id="mapProg"></span><div class="progress"><i id="mapBar" style="width:12%"></i></div></div>
+        </div>
+      </section>
+
+      <!-- ================= Field Agents ================= -->
+      <section class="view" id="v-agents" aria-label="Field Agents">
+        <div class="topbar">
+          <h1>Field Agents<small>Recruited from your Case Files and Exit Interviews</small></h1>
+          <div class="chip"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z" fill="#5FB8E8" stroke="#FFFAF0" stroke-width="1.6"/><path d="M7 13h10M7 16h6" stroke="#23304B" stroke-width="1.6"/></svg><span class="n" data-intel>0</span></div>
+        </div>
+        <div class="agentfile" id="agentFile"></div>
+        <div class="roster" id="roster" aria-label="Roster"></div>
+        <div class="dock"><button class="btn" id="albumBtn">Agent Album 6/16</button><button class="btn primary" id="sendBtn">Send on the visit</button></div>
+      </section>
+
+      <!-- ================= the visit ================= -->
+      <section class="view" id="v-visit" aria-label="The Site Visit">
+        <header class="hud">
+          <div class="topline">
+            <button class="icon-btn" data-menu aria-label="Menu: leave the visit, demo, reduced motion"><svg viewBox="0 0 24 24" fill="none" stroke="#F8F1E3" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+            <div class="daytrack" id="daytrack" aria-label="Day track"></div>
+          </div>
+          <div class="stats" aria-label="Agent stats">
+            <div class="st xp"><div class="bar" id="xpBar"></div><div class="lvl" id="lvl">1</div><span class="big" id="xpTx">0/25</span><span class="vh">experience</span></div>
+            <div class="st hp"><div class="bar" id="hpBar"></div><img src="../adventurer-mode/assets/ui_stat-hp.webp" alt=""><span class="big" id="hpTx">0/0</span><span class="vh">health</span></div>
+            <div class="st"><img src="../adventurer-mode/assets/ui_stat-attack.webp" alt=""><span class="big" id="atkTx">0</span><span class="vh">attack</span></div>
+            <div class="st"><img src="../adventurer-mode/assets/ui_stat-defence.webp" alt=""><span class="big" id="defTx">0</span><span class="vh">defence</span></div>
+          </div>
+        </header>
+        <section class="scene" id="scene" aria-label="The rival's premises">
+          <div class="world" id="world"></div>
+          <div class="actor flip" id="hero"><div class="shadow"></div><div class="spr"></div><div class="hpb"><i></i><b></b></div></div>
+          <div id="foes"></div>
+          <div class="die" id="die" aria-hidden="true"><div class="rim"></div><div class="face"><svg viewBox="0 0 100 100" fill="none" stroke="#c9a979" stroke-width="2"><path d="M50 18 L80 68 L20 68 Z M50 18 L50 0 M80 68 L95 75 M20 68 L5 75 M50 18 L5 25 M50 18 L95 25 M80 68 L50 100 M20 68 L50 100"/></svg><b id="dieN">20</b></div></div>
+          <div class="rollchip" id="rollchip" role="status"></div>
+          <div class="nudge" id="nudge"></div>
+          <div class="banner" id="banner"><span class="ribbon"></span></div>
+          <div class="intro-card" id="introCard" role="dialog" aria-live="assertive"></div>
+          <div class="vignette"></div>
+        </section>
+        <section class="notes" aria-live="polite" aria-label="Field notes">
+          <h2><span id="notesTitle">Field notes</span><small id="cash">Petty cash 0</small></h2>
+          <ol id="log"></ol>
+        </section>
+        <section class="build" aria-label="The agent's build"><div id="buildRow" style="display:flex;gap:5px"></div><span class="dept" id="deptTx"></span></section>
+        <nav class="controls" aria-label="Controls">
+          <button class="modechip on" id="modeChip" aria-haspopup="dialog" aria-label="Play mode: Auto on, speed 1x. Opens the play-mode options."><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="12" cy="12" r="8"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg><span id="modeTx">Auto<br>1x</span></button>
+          <button class="skipbtn" id="skipBtn" aria-pressed="false" aria-label="Skip to the next choice"><svg viewBox="0 0 24 24" fill="#F8F1E3"><path d="M3 5l8 7-8 7zM12 5l8 7-8 7z"/><rect x="20" y="5" width="2.5" height="14"/></svg></button>
+          <button class="go" id="goBtn">Next day</button>
+        </nav>
+        <div class="popover" id="popover" role="dialog" aria-label="Play mode">
+          <h3>Play mode</h3>
+          <div class="menu-row"><label for="autoSw">Auto<small>Days advance; choices take the gold pick after a short pause.</small></label><button class="sw" id="autoSw" role="switch" aria-checked="true" aria-label="Auto"></button></div>
+          <div class="menu-row"><label for="watchSw">Watch mode<small>Hands off until the Field Report. Never chains a second visit.</small></label><button class="sw" id="watchSw" role="switch" aria-checked="false" aria-label="Watch mode"></button></div>
+          <div style="margin:8px 0 4px;font:900 12px/1 Nunito;color:var(--ink-dim)">Speed, free</div>
+          <div class="seg" role="group" aria-label="Speed"><button data-speed="1" aria-pressed="true">1x</button><button data-speed="2" aria-pressed="false">2x</button><button data-speed="4" aria-pressed="false">4x</button></div>
+          <div style="margin:8px 0 4px;font:900 12px/1 Nunito;color:var(--ink-dim)">Auto-pick leans towards</div>
+          <div class="seg" role="group" aria-label="Auto-pick preset"><button data-preset="bal" aria-pressed="true">Balanced</button><button data-preset="dmg" aria-pressed="false">Damage</button><button data-preset="safe" aria-pressed="false">Survival</button></div>
+          <div class="row"><button class="btn" id="popClose">Close</button></div>
+        </div>
+      </section>
+
+      <!-- ================= Intelligence Division ================= -->
+      <section class="view" id="v-intel" aria-label="The Intelligence Division">
+        <div class="topbar">
+          <h1>Intelligence Division<small>Spend Intel from Field Reports. Never gold.</small></h1>
+          <div class="chip"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z" fill="#5FB8E8" stroke="#FFFAF0" stroke-width="1.6"/><path d="M7 13h10M7 16h6" stroke="#23304B" stroke-width="1.6"/></svg><span class="n" data-intel>0</span></div>
+        </div>
+        <div class="tree" id="tree" aria-label="Upgrade tree"></div>
+        <div class="treefoot" id="treefoot"></div>
+      </section>
+
+      <!-- ================= Market Research ================= -->
+      <section class="view" id="v-briefs" aria-label="Market Research briefs">
+        <div class="topbar"><h1>Market Research<small>Optional briefs. They wait for you and never expire.</small></h1></div>
+        <div class="briefs" id="briefs"></div>
+      </section>
+
+      <nav class="tabbar" id="tabbar" aria-label="Competitor Analysis sections">
+        <button class="tab" data-tab="map" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button>
+        <button class="tab" data-tab="agents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Agents</button>
+        <button class="tab" data-tab="intel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M12 7.5v5M12 12.5L6.5 16M12 12.5l5.5 3.5"/></svg>Intel Division</button>
+        <button class="tab" data-tab="briefs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Briefs<span class="badge" id="briefBadge">2</span></button>
+      </nav>
+      <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+      <div class="share" id="share" role="dialog" aria-label="Share card"></div>
+      <div class="toast" id="toast" role="status"></div>
+    </div>
+  </div>
+  <aside class="side">
+    <h1>Competitor Analysis v2</h1>
+    <p>The v1 Site Visit (doc 54), grown into a campaign: eight rival firms on a map, a roster of Field Agents with a paper doll, a 77-card build with Mergers, a library of 91 events, elites with traits, and the Intelligence Division between visits.</p>
+    <p><b>Watch the demo</b> (menu) to see it unattended:</p>
+    <ol><li>the Competitor Map and a rival's dossier;</li><li>a Field Agent and their paper doll;</li><li>eight days: a rival event, a Field Kit drop, an evolution, a <b>Merger</b>, a secret room, an elite;</li><li>the Field Report and the share card;</li><li>the Intelligence Division tree.</li></ol>
+    <p>Keys: <kbd>Space</kbd> next day, <kbd>1</kbd>-<kbd>3</kbd> pick, <kbd>A</kbd> auto.</p>
+    <p style="font-size:12px;color:#a8988c">Proposal prototype for docs/58. The battle is a stand-in; the shipped mode calls the real engine. Art is the game's own (src/v04/art/v05). Names and lines are drafts.</p>
+  </aside>
+</div>
+<script>
+'use strict';
+// ------------------------------------------------------------------ utilities
+const $ = s => document.querySelector(s);
+const Q = new URLSearchParams(location.search);
+function rng(seedStr) { let h = 2166136261; for (const ch of seedStr) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } let s = h >>> 0;
+  return () => { s = (s + 0x6d2b79f5) >>> 0; let v = s; v = Math.imul(v ^ (v >>> 15), v | 1); v ^= v + Math.imul(v ^ (v >>> 7), v | 61); return ((v ^ (v >>> 14)) >>> 0) / 4294967296; }; }
+const V2A = new Set(['backgrounds_company_map', 'stages_sewer-boss_mini', 'stages_sewer-boss_mid', 'stages_sewer-boss_final', 'stages_postal-boss_mini', 'stages_postal-boss_mid', 'monsters_hellhound_courier_01', 'monsters_gargoyle_night_guard_01',
+  'monsters_mummy_records_clerk_01', 'monsters_kraken_logistics_chief_01', 'monsters_archdemon_vp_01', 'monsters_lich_accountant_01', 'monsters_dragon_cfo_01', 'monsters_chimera_liaison_01', 'monsters_djinn_concierge_01',
+  'monsters_banshee_receptionist_01', 'monsters_hydra_board_member_01', 'characters_cleric_a_01', 'characters_bard_a_01', 'characters_ranger_a_01', 'characters_barbarian_a_01', 'characters_paladin_a_01',
+  'gear_weapon_staff_01', 'gear_armor_robe_01', 'gear_trinket_inkwell_01', 'gear_trinket_lanyard_01', 'gear_trinket_mug_01', 'gear_armor_boots_01',
+  'fx_fireball_evo_impact', 'fx_fireball_evo_proj', 'fx_rarity_promotion', 'ui_stamp-filed', 'ui_ui-lock', 'ui_stat-speed', 'ui_stamp-cleared',
+  'ui_emblem-red_tape', 'theme_blueprint']);
+const A = n => (V2A.has(n) || n.startsWith('company_talent_') ? `assets/${n}.webp` : `../adventurer-mode/assets/${n}.webp`);
+const ABORT = Symbol('abort');
+const S = { speed: Number(Q.get('speed')) || 1, auto: true, watch: false, skip: false, rm: Q.get('rm') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches, token: 0, waiting: null, demo: false, preset: 'bal' };
+const eff = () => (S.skip ? 12 : S.speed);
+function wait(ms) { const tk = S.token; return new Promise((res, rej) => setTimeout(() => (tk === S.token ? res() : rej(ABORT)), ms / eff() * (S.rm ? .6 : 1))); }
+function check(tk) { if (tk !== S.token) throw ABORT; }
+const INTEL_SVG = '<svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z" fill="#5FB8E8" stroke="#23304B" stroke-width="1.6"/><path d="M7 13h10M7 16h6" stroke="#23304B" stroke-width="1.6"/></svg>';
+function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.display = 'none'; }, 2200); }
+
+// ------------------------------------------------------------------ content (all draft copy for the narrative owner)
+// The eight rival firms (doc 58 section 3). CEO art here is a stand-in from our monster roster; doc 58 section 15 orders the real busts.
+const RIVALS = [
+  { id: 'brimstone', ch: 1, name: 'Brimstone Solutions', line: 'Facilities management. Everything is out of order, on purpose.', ceo: 'Mortimer Coalbrook, CEO', art: 'monsters_archdemon_vp_01', biomes: 'Basement, Level B13', x: 8, y: 96, stars: 3, done: true, best: 47 },
+  { id: 'undertow', ch: 2, name: 'Undertow Logistics', line: 'Pipes and post. Everything flows downhill, and so does blame.', ceo: 'Delphine Draynwater, Managing Director', art: 'monsters_kraken_logistics_chief_01', biomes: 'Sewer, Postal sorting floor', x: 258, y: 236, stars: 0, current: true, best: 0,
+    events: ['Wrong Delivery', 'Signed For', 'The Sluice Gate', 'Next-Day Delivery', 'Dead Letter Office'], elites: 'Night Courier (day 10), Sorting Supervisor (day 20)', mech: 'Phase 2 "Backflow": poisons on every hit. Rule: her aide comes back once.' },
+  { id: 'ossuary', ch: 3, name: 'Ossuary & Quill LLP', line: 'Records and litigation. They will see you in court, and in the crypt.', ceo: 'Sir Ambrose Quillbone KC, Senior Partner', art: 'monsters_lich_accountant_01', biomes: 'Crypt, Hall of Litigation', x: 258, y: 40 },
+  { id: 'gildmaw', ch: 4, name: 'Gildmaw Capital', line: 'A vault downstairs, a tasting menu upstairs, a fee for both.', ceo: 'Lady Aurelia Gildmaw, Chair', art: 'monsters_dragon_cfo_01', biomes: 'Vault, Kitchen', x: 8, y: 236 },
+  { id: 'slagworks', ch: 5, name: 'Slagworks Industries', line: 'Hardware and IT. Move fast and melt things.', ceo: 'Ingot Vexhammer, Founder and CTO', art: 'monsters_chimera_liaison_01', biomes: 'Foundry, Server Pits', x: 8, y: 420 },
+  { id: 'spire', ch: 6, name: 'Spire Strategy Group', line: 'Consultants. They will reframe your defeat as a learning.', ceo: 'Prudence Highclere, Managing Partner', art: 'monsters_djinn_concierge_01', biomes: 'Tower, Brand Pit', x: 258, y: 420 },
+  { id: 'pandemonium', ch: 7, name: 'Pandemonium People', line: 'Outsourced HR and customer service. Your call is important.', ceo: 'Hollis Waitwell, Chief Customer Officer', art: 'monsters_banshee_receptionist_01', biomes: 'Hold Line, Inhuman Resources', x: 120, y: 506, w: 150 },
+  { id: 'holdings', ch: 8, name: 'Infernal Holdings', line: 'The parent group. Owns every rival on this map. Possibly you.', ceo: 'The Chairman', art: 'monsters_hydra_board_member_01', biomes: 'The Executive Floor', x: 133, y: 330 },
+];
+const ROOMS = [['stages_sewer-battle', 'LOADING DOCK'], ['stages_sewer-boss_mini', 'PUMP HOUSE'], ['stages_postal-battle', 'SORTING HALL'], ['stages_sewer-boss_mid', 'SLUICE CONTROL'],
+  ['stages_postal-boss_mini', 'DEAD LETTERS'], ['stages_postal-boss_mid', 'DISPATCH'], ['stages_sewer-boss_final', 'THE EXECUTIVE WASHROOM']];
+// Field Agents (doc 58 section 5): class, personality perk, seniority, a Field Kit paper doll and a Chaperone.
+const AGENTS = [
+  { id: 'mei', name: 'Professor Mei', cls: 'Mage', sheet: 'characters_mage_a_02', perk: ['Bookish', '+10% odds on paperwork events. Reads every sign twice.'], sen: 5, senDays: 82, senNext: 90, hp: 430, atk: 40, def: 15, spd: 100, crit: 6,
+    kit: { weapon: ['gear_weapon_staff_01', 'Expensed Staff', 4, 'rare'], armour: ['gear_armor_robe_01', 'Tenured Robe', 3, 'common'], trinket: null, commute: ['ui_stat-speed', 'Folding Broom', 2, 'common'] }, chap: 'monsters_slime_intern_a_01', pinned: 'fireball', start: { fireball: 3, espresso: 1 } },
+  { id: 'asha', name: 'Dame Asha', cls: 'Knight', sheet: 'characters_knight_a_01', perk: ['Stubborn', '+10% defence below half HP.'], sen: 3, senDays: 50, senNext: 60 },
+  { id: 'omar', name: 'Agent Omar', cls: 'Rogue', sheet: 'characters_rogue_b_03', perk: ['Greedy', '+20% petty cash; vault events +10%.'], sen: 4, senDays: 71, senNext: 75 },
+  { id: 'imani', name: 'Sister Imani', cls: 'Cleric', sheet: 'characters_cleric_a_01', perk: ['Cautious', 'Sees one more day ahead on the track.'], sen: 2, senDays: 33, senNext: 45 },
+  { id: 'hugo', name: 'Hugo Encore', cls: 'Bard', sheet: 'characters_bard_a_01', perk: ['Dramatic', '+1 Revise and resubmit; boss intros heal 5%.'], sen: 1, senDays: 14, senNext: 15 },
+  { id: 'yara', name: 'Ranger Yara', cls: 'Ranger', sheet: 'characters_ranger_a_01', perk: ['Hyper', '+10% speed on days 1 to 10.'], sen: 0, senDays: 9, senNext: 15 },
+  { id: 'x1', locked: true, name: 'Barbarian', cls: 'From Case Files', sheet: 'characters_barbarian_a_01' },
+  { id: 'x2', locked: true, name: 'Paladin', cls: 'Exit Interview', sheet: 'characters_paladin_a_01' },
+];
+const MON = {
+  goblin: { name: 'Goblin Grunt', sheet: 'monsters_goblin_grunt_a_01', flip: true, hp: 150, atk: 24, def: 10, spd: 100 },
+  slime: { name: 'Slime Intern', sheet: 'monsters_slime_intern_a_01', flip: true, hp: 210, atk: 15, def: 16, spd: 80 },
+  skeleton: { name: 'Skeleton Clerk', sheet: 'monsters_skeleton_clerk_a_01', flip: true, hp: 130, atk: 19, def: 8, spd: 90 },
+  gargoyle: { name: 'Gargoyle Night Guard', sheet: 'monsters_gargoyle_night_guard_01', flip: false, hp: 190, atk: 20, def: 18, spd: 85 },
+  mummy: { name: 'Mummy Records Clerk', sheet: 'monsters_mummy_records_clerk_01', flip: false, hp: 160, atk: 18, def: 12, spd: 80 },
+  courier: { name: 'Night Courier', sheet: 'monsters_hellhound_courier_01', flip: false, hp: 520, atk: 26, def: 14, spd: 120, big: true },
+};
+// Cards (doc 58 section 6): a slice of the 77. Actives are the game's run skills; mergers fuse an evolved active with its catalyst.
+const SKILLS = {
+  fireball: { name: 'Fireball', evo: 'Inferno', art: 'effects_fireball', kind: 'active', dept: 'Facilities', every: 3, scale: 1.1, rarity: 'common', ef: 'Every 3rd swing: 110% and Burn. Lv 5 evolves into Inferno.', fl: 'Hot take, delivered in person.' },
+  ice_shard: { name: 'Ice Shard', art: 'effects_ice_shard', kind: 'active', dept: 'Facilities', every: 3, scale: .8, rarity: 'common', ef: 'Every 3rd swing: 80%, may Freeze. Shatters on Burn.', fl: 'A frosty reception.' },
+  chain_lightning: { name: 'Chain Lightning', art: 'effects_chain_lightning', kind: 'active', dept: 'Compliance', every: 3, scale: .6, all: true, rarity: 'common', ef: 'Every 3rd swing: jumps to every foe for 60%.', fl: 'Forwarded to the whole thread.' },
+  paper_cut: { name: 'Paper Cut', art: 'effects_paper_cut', kind: 'active', dept: 'Paperwork', every: 2, scale: .16, hits: 4, rarity: 'common', ef: 'Every 2nd swing: 4 cuts that Bleed.', fl: 'Death by a thousand memos.' },
+  espresso: { name: 'Espresso Policy', art: 'ui_stat-speed', kind: 'passive', set: 'Flexible Working', rarity: 'common', ef: '+10% speed. Catalyst for Fireball.', fl: 'Mandatory, and strong.', apply: h => { h.spdPct += 10; } },
+  snack_stash: { name: 'Office Snack Stash', art: 'ui_stat-hp', kind: 'passive', set: 'Wellness Programme', rarity: 'common', ef: '+15% max HP.', fl: 'Collective health, individual crumbs.', apply: h => { h.hpPct += 15; } },
+  team_lunch: { name: 'Team Lunch', art: 'ui_stat-luck', kind: 'passive', set: 'Wellness Programme', rarity: 'common', ef: 'Heal 6% after every fight; +10 petty cash.', fl: 'The bill is somebody else\u2019s problem.', apply: h => { h.afterHeal += 6; } },
+  blood_donation: { name: 'Blood Donation', art: 'ui_stat-magic', kind: 'passive', set: 'Office Politics', rarity: 'common', ef: 'Heal 8% of the damage you deal.', fl: 'The benefit is unusually immediate.', apply: h => { h.lifesteal += 8; } },
+  cross_training: { name: 'Cross-Departmental Training', art: 'ui_stat-card', kind: 'passive', rarity: 'rare', ef: '+20% skill damage.', fl: 'You now know three jobs badly.', apply: h => { h.skillPct += 20; } },
+  lanyard: { name: 'Lanyard of Authority', art: 'gear_trinket_lanyard_01', kind: 'passive', rarity: 'rare', ef: '+15% attack on elite and CEO days.', fl: 'Nobody checks a confident lanyard.', apply: h => { h.eliteAtk += 15; } },
+  termination: { name: 'Termination Notice', art: 'ui_stamp-written_off', kind: 'passive', rarity: 'rare', ef: 'Foes under 12% HP are let go.', fl: 'Expedited offboarding.', apply: h => { h.execute = 12; } },
+  hostile: { name: 'Hostile Takeover', art: 'ui_stat-crit', kind: 'passive', set: 'Performance Culture', rarity: 'epic', ef: '+30% attack, -10% max HP.', fl: 'Synergy, with more swinging.', apply: h => { h.atkPct += 30; h.hpPct -= 10; } },
+  burnout: { name: 'Burnout', art: 'fx_fireball_evo_proj', kind: 'merger', from: ['fireball', 'espresso'], dept: 'Facilities', rarity: 'merger', ef: 'Inferno fires every 2nd swing and its Burn stacks twice.', fl: 'Inferno plus Espresso Policy. Approved by nobody, filed anyway.' },
+};
+const SET_BONUS = { 'Wellness Programme': [2, '+5% max HP'], 'Flexible Working': [2, '+5 dodge'], 'Office Politics': [2, '+4% lifesteal'], 'Performance Culture': [2, '+5 crit'] };
+const FIELD_KIT = [['gear_trinket_inkwell_01', 'Bottomless Inkwell', 'trinket', 'rare', '+12% skill damage.'], ['gear_trinket_mug_01', 'World\u2019s Okayest Mug', 'trinket', 'common', 'Break Rooms heal +10%.'], ['gear_armor_boots_01', 'Sensible Boots', 'armour', 'common', '+6% max HP.']];
+// The Intelligence Division (doc 58 section 9): four branches of six. Costs in Intel.
+const TREE = [
+  { id: 'fo', name: 'Field Operations', icon: 'operations', nodes: [['Fitness Allowance', '+3% max HP for every agent.', 60], ['Self-Defence Course', '+3% attack.', 90], ['Hard Hat Policy', '+3% defence and resistance.', 120], ['Field Rations', 'Break Rooms heal +10%.', 160], ['Hazard Allowance', '+3% to every stat.', 220], ['Combat Pay', '+3% speed. Branch total +15%.', 300]] },
+  { id: 'an', name: 'Analysis', icon: 'rnd', nodes: [['Floor Plans', 'See 5 days ahead on the track (was 3).', 80], ['Odds Sheet', 'Mystery choices show their expected result.', 100], ['Foe Dossier', 'See tomorrow\u2019s foes before you roll.', 140], ['Pattern Recognition', 'Start every visit with +1 Red Tape.', 180], ['Leaked Org Chart', 'See the CEO\u2019s phases from day 1.', 220], ['Second Opinion', 'Once a visit, roll the d20 again.', 300]] },
+  { id: 'lo', name: 'Logistics', icon: 'finance', nodes: [['Extra Draft', '+1 Revise and resubmit a visit.', 80], ['Shredder Access', '+1 Shred: banish a card for the visit.', 110], ['Supply Contract', 'Procurement stocks one more item.', 140], ['Preferred Supplier', 'Field Kit drops one rarity better, 1 in 5.', 180], ['Second Pin', 'Pin a second card to every agent.', 240], ['Merger Clearance', 'Merger proposals open at Lv 4.', 300]] },
+  { id: 'li', name: 'Liaison (HQ)', icon: 'hr', main: true, nodes: [['Benchmark Report', 'HQ: each rival beaten unlocks its floor-plan shape for Renovate.', 70], ['Trophy Wall', 'HQ: rival logos on the Company wall. Looks only.', 60], ['Market Intelligence', 'HQ: the next raid party\u2019s classes show one raid earlier.', 140], ['Industrial Espionage', 'HQ: file Nemesis intel without a voucher, once a chapter.', 200], ['Headhunting', 'HQ: rival defectors\u2019 looks join Case Files. Looks only.', 160], ['Annual Review', 'HQ: a framed record of your best day per rival.', 90]] },
+];
+const BRIEFS = [
+  { t: 'Daily brief: Benchmark the sorting floor', p: 'Reach day 8 at Undertow Logistics with any agent.', r: '+20 Intel, a Market Research stamp', got: 0, need: 8 },
+  { t: 'Daily brief: Paperwork audit', p: 'Pick 3 Paperwork cards in one visit.', r: '+15 Intel', got: 1, need: 3 },
+  { t: 'Weekly: Industry Report 52', p: 'This week\u2019s fixed seed: Ranger Yara at Brimstone, the same days for everyone. Reach day 20. Local only, no ranking.', r: '+60 Intel, a polaroid for the Album', got: 0, need: 20, weekly: true },
+  { t: 'Daily brief: Field test', p: 'Win a fight with a Merger in the build.', r: '+15 Intel', got: 1, need: 1, done: true },
+];
+// The 8-day demo of the v2 slice (scripted rolls; the full visit rolls 30 days, doc 58 section 4).
+const DEMO = { days: 8, plan: { 1: ['start'], 2: ['enemy', 5, ['slime']], 3: ['rival', 17], 4: ['treasure', 10], 5: ['enemy', 3, ['skeleton', 'gargoyle']], 6: ['secret', 6], 7: ['elite', 0, ['courier', 'mummy']], 8: ['shrine', 12] },
+  picks: ['fireball', 'fireball', 'cross_training', 'burnout', 'hostile', 'blood_donation', 'snack_stash'] };
+const TABLE = [[8, 'enemy'], [11, 'treasure'], [13, 'shrine'], [15, 'merchant'], [19, 'mystery'], [20, 'ambush']];
+const kindOf = roll => TABLE.find(([hi]) => roll <= hi)[1];
+const KIND_NAME = { enemy: 'Department encounter', treasure: 'Lost Property', shrine: 'Break Room', merchant: 'Procurement', mystery: 'Mystery', rival: 'Mystery: a rival event', ambush: 'Elite ambush', elite: 'Elite', boss: 'CEO', start: 'Onboarding', secret: 'Lost Property' };
+const SHORT = { enemy: 'Fight', treasure: 'Chest', shrine: 'Break Room', merchant: 'Shop', mystery: 'Mystery', ambush: 'Elite' };
+
+// ------------------------------------------------------------------ meta state
+const META = { intel: 340, owned: new Set(['fo:0', 'fo:1', 'an:0', 'lo:0', 'li:0', 'li:1']), agent: 'mei', rival: 'undertow' };
+function setIntel(v) { META.intel = v; document.querySelectorAll('[data-intel]').forEach(e => { e.textContent = v; }); }
+
+// ------------------------------------------------------------------ views and tabs
+function show(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === `v-${view}`));
+  $('#tabbar').style.display = view === 'visit' ? 'none' : 'flex';
+  document.querySelectorAll('.tab').forEach(t => (t.dataset.tab === view ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current')));
+  closePop();
+  if (view === 'map') renderMap(); if (view === 'agents') renderAgents(); if (view === 'intel') renderTree(); if (view === 'briefs') renderBriefs();
+}
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { S.token += 1; closeSheet(); show(t.dataset.tab); }));
+
+function renderMap() {
+  const m = $('#map'); m.innerHTML = '';
+  for (const r of RIVALS) {
+    const locked = !r.done && !r.current;
+    const b = document.createElement('button');
+    b.className = `pin ${locked ? 'locked' : ''} ${r.current ? 'current' : ''}`; b.style.left = `${r.x}px`; b.style.top = `${r.y}px`; if (r.w) b.style.width = `${r.w}px`; b.dataset.rival = r.id;
+    b.setAttribute('aria-label', `Chapter ${r.ch}: ${r.name}${locked ? ', locked' : r.done ? `, beaten, ${r.stars} of 3 stars` : ', open'}`);
+    b.innerHTML = `<span class="ceo spr1" style="background-image:url(${A(r.art)})"></span><span class="ch">Chapter ${r.ch}</span><span class="nm">${r.name}</span>
+      <span class="stars">${[0, 1, 2].map(i => `<i class="${i < (r.stars || 0) ? 'on' : ''}"></i>`).join('')}${locked ? `<img src="${A('ui_ui-lock')}" alt="">` : ''}</span>
+      ${r.done ? `<img class="done" src="${A('ui_stamp-cleared')}" alt="">` : ''}`;
+    b.addEventListener('click', () => dossier(r));
+    m.appendChild(b);
+  }
+  $('#mapProg').textContent = '1 of 8 rivals beaten, 3 of 24 stars.';
+}
+function dossier(r) {
+  const locked = !r.done && !r.current;
+  const sh = openSheet(`<div class="kick"><span>Chapter ${r.ch} &middot; Site Visit dossier</span></div><h2 style="margin-top:6px">${r.name}</h2><div class="sub">${r.line}</div>
+    <div class="dossier"><div class="pic" style="background-image:url(${A(r.art)})" role="img" aria-label="The CEO"></div><dl>
+      <dt>CEO</dt><dd>${r.ceo}</dd><dt>Premises (30 days)</dt><dd>${r.biomes}</dd>
+      ${r.events ? `<dt>Signature events</dt><dd>${r.events.join(', ')}</dd><dt>Elites</dt><dd>${r.elites}</dd>` : ''}</dl></div>
+    ${r.mech ? `<p style="margin:8px 0 0;font:700 13px/1.3 Nunito"><b>The CEO on day 30.</b> ${r.mech}</p>` : ''}
+    <ul class="objectives"><li><i class="${r.done ? 'on' : ''}"></i>Beat the CEO on day 30</li><li><i class="${r.stars > 1 ? 'on' : ''}"></i>Reach day 45 in Overtime</li><li><i class="${r.stars > 2 ? 'on' : ''}"></i>Beat the CEO with a Merger in the build</li></ul>
+    <div class="sub" style="margin:6px 0 0">${r.best ? `Personal best here: day ${r.best}.` : locked ? `Opens when you beat chapter ${r.ch - 1}'s CEO.` : 'No visit filed yet.'}</div>
+    <div class="row"><button class="btn" id="dClose">Back to the map</button><button class="btn primary" id="dGo" ${locked ? 'disabled' : ''}>Choose an agent</button></div><div class="autobar"><i></i></div>`);
+  sh.querySelector('#dClose').addEventListener('click', closeSheet);
+  sh.querySelector('#dGo').addEventListener('click', () => { META.rival = r.id; closeSheet(); show('agents'); });
+  return sh;
+}
+
+function kitSlot(key, label, item, pos, isNew) {
+  const st = `left:${pos[0]}px;top:${pos[1]}px`;
+  if (!item) return `<div class="slot" style="${st}" aria-label="${label}: empty"><span style="font:900 12px/1 Nunito;color:var(--ink-dim)">Empty</span><span class="lb">${label}</span></div>`;
+  return `<div class="slot ${item[3]} ${isNew ? 'new' : ''}" style="${st}" aria-label="${label}: ${item[1]}, level ${item[2]}"><img src="${A(item[0])}" alt=""><span class="lv">${item[2]}</span><span class="lb">${label}</span></div>`;
+}
+function renderAgents(newSlot) {
+  const a = AGENTS.find(x => x.id === META.agent);
+  const k = AGENTS[0].kit;
+  const power = 1180 + (k.trinket ? 140 : 0);
+  $('#agentFile').innerHTML = `<div class="agenthead"><h2>${a.name}</h2><span class="tag2">${a.cls} &middot; Seniority ${a.sen}</span></div>
+    <div class="doll"><div class="big spr1" style="background-image:url(${A(a.sheet)})" role="img" aria-label="${a.name}"></div>
+      ${a.id === 'mei' ? kitSlot('weapon', 'Weapon', k.weapon, [6, 10], newSlot === 'weapon') + kitSlot('armour', 'Armour', k.armour, [6, 100], newSlot === 'armour') + kitSlot('trinket', 'Trinket', k.trinket, [282, 10], newSlot === 'trinket') + kitSlot('commute', 'Commute', k.commute, [282, 100], false)
+        + `<div class="slot" style="left:282px;top:190px;width:64px;height:48px" aria-label="Chaperone: a Slime Intern from your crew, in a moustache"><span class="chap spr1" style="background-image:url(${A(a.chap)});width:44px;height:44px;background-size:88px 44px"></span><span class="lb">Chaperone</span></div>` : ''}
+      <div class="power"><b>${a.id === 'mei' ? power.toLocaleString('en-US') : '-'}</b><span>Field rating</span></div></div>
+    <div class="perk"><b>${a.perk ? a.perk[0] : ''}:</b> ${a.perk ? a.perk[1] : 'Recruit this agent from Case Files.'}</div>
+    <div class="sen">Seniority ${a.sen} <div class="progress"><i style="width:${a.senDays ? Math.round(a.senDays / a.senNext * 100) : 0}%;background:var(--sky)"></i></div> ${a.senDays || 0}/${a.senNext || 15} days</div>`;
+  const ro = $('#roster'); ro.innerHTML = '';
+  for (const g of AGENTS) {
+    const b = document.createElement('button'); b.className = `ag ${g.locked ? 'locked' : ''}`; b.setAttribute('aria-pressed', g.id === META.agent);
+    b.setAttribute('aria-label', g.locked ? `${g.name}: recruit from ${g.cls}` : `${g.name}, ${g.cls}, seniority ${g.sen}`);
+    b.innerHTML = `${g.locked ? '' : `<span class="lv">${g.sen}</span>`}<div class="s spr1" style="background-image:url(${A(g.sheet)})"></div><span class="nm">${g.locked ? 'Recruit' : g.name.split(' ').slice(-1)[0]}</span><span class="nm" style="color:var(--ink-dim)">${g.cls}</span>`;
+    if (!g.locked) b.addEventListener('click', () => { META.agent = g.id; renderAgents(); });
+    ro.appendChild(b);
+  }
+  $('#sendBtn').textContent = `Send ${a.name.split(' ')[0] === 'Professor' ? 'Mei' : a.name.split(' ').slice(-1)[0]} to ${RIVALS.find(r => r.id === META.rival).name.split(' ')[0]}`;
+}
+$('#sendBtn').addEventListener('click', () => go(false));
+$('#albumBtn').addEventListener('click', () => toast('Agent Album: 6 of 16 agents filed'));
+
+function renderTree(sel) {
+  const t = $('#tree'); t.innerHTML = '';
+  TREE.forEach(br => {
+    const col = document.createElement('div'); col.className = 'branch'; col.innerHTML = `<h3>${br.name}</h3>`;
+    br.nodes.forEach(([nm, ef, cost], i) => {
+      const id = `${br.id}:${i}`, owned = META.owned.has(id), open = !owned && (i === 0 || META.owned.has(`${br.id}:${i - 1}`));
+      const b = document.createElement('button');
+      b.className = `node ${owned ? 'owned' : open ? 'open' : ''} ${br.main ? 'main' : ''} ${sel === id ? 'sel' : ''}`; b.dataset.node = id;
+      b.setAttribute('aria-label', `${nm}: ${ef} ${owned ? 'Owned.' : open ? `${cost} Intel.` : 'Locked.'}`);
+      b.innerHTML = `<img src="${A(`company_talent_${br.icon}_0${i + 1}`)}" alt=""><span class="c">${owned ? 'Filed' : cost}</span>`;
+      b.addEventListener('click', () => nodeSheet(br, i));
+      col.appendChild(b);
+    });
+    t.appendChild(col);
+  });
+  const n = META.owned.size;
+  $('#treefoot').innerHTML = `<b>${n} of 24 filed.</b> Field Operations adds at most +15% stats in all: Intel makes agents go further, never makes the mode pay more gold than a raid. The dashed Liaison nodes act at HQ: shapes, trophies and information, no gold.`;
+}
+function nodeSheet(br, i) {
+  const [nm, ef, cost] = br.nodes[i]; const id = `${br.id}:${i}`;
+  const owned = META.owned.has(id), open = !owned && (i === 0 || META.owned.has(`${br.id}:${i - 1}`));
+  renderTree(id);
+  const sh = openSheet(`<div class="kick"><span>${br.name}</span></div><h2 style="margin-top:6px">${nm}</h2><div class="sub">${ef}</div>
+    <div class="row"><button class="btn" id="nClose">Close</button><button class="btn primary" id="nBuy" ${owned || !open || META.intel < cost ? 'disabled' : ''}>${owned ? 'Filed' : open ? `File it for ${cost} Intel` : 'Needs the node above'}</button></div><div class="autobar"><i></i></div>`);
+  sh.querySelector('#nClose').addEventListener('click', () => { closeSheet(); renderTree(); });
+  const buy = sh.querySelector('#nBuy');
+  buy.addEventListener('click', () => { if (buy.disabled) return; META.owned.add(id); setIntel(META.intel - cost); closeSheet(); renderTree(id); toast(`Filed: ${nm} \u00b7 -${cost} Intel`); });
+  return sh;
+}
+function renderBriefs() {
+  $('#briefs').innerHTML = BRIEFS.map(b => `<div class="brief ${b.done ? 'done' : ''}"><h3>${b.t}</h3><p>${b.p}</p><div class="progress"><i style="width:${Math.min(100, b.got / b.need * 100)}%"></i></div>
+    <div class="meta"><span>${b.got}/${b.need}</span><span>${b.r}</span></div></div>`).join('') +
+    '<p style="color:#cdbfb2;font:700 12px/1.3 Nunito;margin:4px 2px 12px">A new daily brief arrives each morning and the tray holds 3; a weekly one each Monday, holding 2. While a tray is full no new brief is dealt, so nothing is ever missed. Rewards wait until you claim them.</p>';
+}
+
+// ------------------------------------------------------------------ the run
+let R;
+function newRun(demo, seed) {
+  const a = AGENTS.find(x => x.id === META.agent) || AGENTS[0];
+  const c = { ...AGENTS[0], ...a, hp: a.hp || 430, atk: a.atk || 40, def: a.def || 15, spd: a.spd || 100, crit: a.crit || 6 };
+  R = { c, demo, rand: rng(seed), day: 0, level: 1, xp: 0, cash: 20, owned: { ...(c.start || { fireball: 3, espresso: 1 }) }, merged: {}, rerolls: 2, shreds: 1, redTape: 2, kills: 0, elites: 0, picksDone: 0, maxDay: DEMO.days,
+    kinds: {}, kit: { ...AGENTS[0].kit }, best: { amt: 0, text: '' }, intel: 0, log: [] };
+  R.hp = stats().hp;
+}
+function stats(eliteDay) {
+  const h = { atkPct: 0, hpPct: 0, defPct: 0, spdPct: 0, lifesteal: 0, afterHeal: 0, skillPct: 0, eliteAtk: 0 };
+  for (const [id, n] of Object.entries(R.owned)) if (SKILLS[id] && SKILLS[id].apply) for (let i = 0; i < n; i++) SKILLS[id].apply(h);
+  if (R.kit.trinket && R.kit.trinket[1] === 'Bottomless Inkwell') h.skillPct += 12;
+  const g = (1 + .08 * (R.level - 1)) * 1.15 * 1.06; // seniority 5 (+15%) and two Field Operations nodes (+6%)
+  return { ...h, hp: Math.round(R.c.hp * g * (1 + h.hpPct / 100)), atk: Math.round(R.c.atk * g * (1 + (h.atkPct + (eliteDay ? h.eliteAtk : 0)) / 100)), def: Math.round(R.c.def * g * (1 + h.defPct / 100)), spd: Math.round(R.c.spd * (1 + h.spdPct / 100)), crit: R.c.crit };
+}
+const xpNeed = () => 18 + 8 * (R.level - 1);
+function depts() { const d = {}; for (const id of Object.keys(R.owned)) { const sk = SKILLS[id]; if (sk && sk.dept && sk.kind === 'active') d[sk.dept] = (d[sk.dept] || 0) + 1; } return d; }
+function sets() { const s = {}; for (const id of Object.keys(R.owned)) { const sk = SKILLS[id]; if (sk && sk.set) s[sk.set] = (s[sk.set] || 0) + 1; } return s; }
+function skillPower() { let p = 1 + stats().skillPct / 100; for (const n of Object.values(depts())) p += n >= 3 ? .25 : n >= 2 ? .1 : 0; return p; }
+
+const world = $('#world'), heroEl = $('#hero');
+function sheetBg(el, sheet) { el.querySelector('.spr').style.backgroundImage = `url(${A(sheet)})`; }
+function buildWorld() {
+  world.innerHTML = '';
+  for (let i = 0; i < 9; i++) { const [img, name] = ROOMS[i % 6]; const d = document.createElement('div'); d.className = 'room'; d.style.backgroundImage = `url(${A(img)})`; d.innerHTML = `<span class="sign"><span class="logo"></span>${name}</span>`; world.appendChild(d); }
+  setWorld(0, true);
+}
+function setWorld(day, instant) { world.style.transition = instant || S.rm ? 'none' : `transform ${1.6 / eff()}s ease-in-out`; world.style.transform = `translateX(${-Math.max(0, day - 1) * 576}px)`; }
+function hud() {
+  const s = stats(); R.hp = Math.min(R.hp, s.hp);
+  $('#lvl').textContent = R.level; $('#xpTx').textContent = `${R.xp}/${xpNeed()}`; $('#xpBar').style.width = `${Math.min(100, R.xp / xpNeed() * 100)}%`;
+  $('#hpTx').textContent = `${R.hp}/${s.hp}`; $('#hpBar').style.width = `${R.hp / s.hp * 100}%`;
+  $('#atkTx').textContent = s.atk; $('#defTx').textContent = s.def; $('#cash').textContent = `Cash ${R.cash} \u00b7 Red Tape ${R.redTape}`;
+  const row = $('#buildRow'); row.innerHTML = '';
+  const ids = Object.keys(R.owned).filter(id => !R.merged[id]);
+  for (const id of ids) {
+    const sk = SKILLS[id], n = R.owned[id];
+    const evo = sk.kind === 'active' && n >= 5, merged = sk.kind === 'merger';
+    const nm = merged ? sk.name : evo && sk.evo ? sk.evo : sk.name;
+    row.insertAdjacentHTML('beforeend', `<div class="sk ${sk.kind === 'passive' ? 'passive' : ''} ${evo ? 'evo' : ''} ${merged ? 'merged' : ''} ${id === R.c.pinned ? 'pinned' : ''}" title="${nm}"><img src="${A(merged ? 'fx_fireball_evo_proj' : sk.art)}" alt="${nm}${merged ? ' (Merger)' : ''} level ${n}" ${merged ? 'style="width:40px;height:40px;object-fit:cover;object-position:0 0"' : ''}><span class="lv">${merged ? 'M' : n}</span></div>`);
+  }
+  for (let i = ids.length; i < 5; i++) row.insertAdjacentHTML('beforeend', '<div class="sk empty" aria-hidden="true"></div>');
+  const d = Object.entries(depts()).filter(([, n]) => n >= 2), st = Object.entries(sets()).filter(([k, n]) => SET_BONUS[k] && n >= SET_BONUS[k][0]);
+  $('#deptTx').textContent = d.length ? d.map(([k, n]) => `${k} x${n}: +${n >= 3 ? 25 : 10}% skills`).join(' ') : st.length ? `${st[0][0]}: ${SET_BONUS[st[0][0]][1]}` : 'Pair a department: +10% skills';
+  dayTrack();
+}
+function dayIcon(kind, known) {
+  if (!known || kind === 'mystery' || kind === 'rival') return '<span class="q">?</span>';
+  if (kind === 'shrine') return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#23304B" stroke-width="2.4"><path d="M5 8h11v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2M8 3c0 2 2 2 2 4M12 3c0 2 2 2 2 4"/></svg>';
+  if (kind === 'secret') return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#23304B" stroke-width="2.4"><rect x="6" y="3" width="12" height="18"/><circle cx="15" cy="12" r="1.3" fill="#23304B"/></svg>';
+  const icon = { enemy: 'ui_stat-attack', treasure: 'ui_chest-rare_closed', merchant: 'ui_ui-gold', elite: 'monsters_hellhound_courier_01', boss: 'monsters_kraken_logistics_chief_01', start: 'ui_stat-card' }[kind === 'ambush' ? 'elite' : kind] || 'ui_stat-attack';
+  return `<img ${kind === 'elite' || kind === 'boss' ? 'class="sheet1"' : ''} src="${A(icon)}" alt="">`;
+}
+function fixedKind(day) { const p = DEMO.plan[day]; return p && ['elite', 'start'].includes(p[0]) ? p[0] : null; }
+function dayTrack() {
+  const el = $('#daytrack'); const total = 30; const today = Math.max(1, R.day);
+  let html = `<span class="lbl">DAY<small>${today}/${total}</small></span><div class="dt-line"></div>`;
+  const shown = []; for (let d = Math.max(1, today - 1); shown.length < 5; d++) shown.push(d);
+  for (const d of shown) {
+    const kind = R.kinds[d] || fixedKind(d); const known = !!kind;
+    html += `<div class="dt ${d < today ? 'past' : d === today ? 'today' : ''} ${known ? '' : 'unknown'} ${kind === 'elite' ? 'elite' : ''}" aria-label="Day ${d}${kind ? `: ${KIND_NAME[kind]}` : ''}"><div class="ic">${dayIcon(kind, known)}</div><div class="n">${d}</div></div>`;
+  }
+  const nx = shown[shown.length - 1] < 7 ? [7, 'elite'] : [30, 'boss'];
+  html += `<span class="dt gap" aria-hidden="true">...</span><div class="dt ${nx[1]}" aria-label="Day ${nx[0]}: ${KIND_NAME[nx[1]]}"><div class="ic">${dayIcon(nx[1], true)}</div><div class="n">${nx[0]}</div></div>`;
+  el.innerHTML = html;
+}
+function note(text, title) { if (title) $('#notesTitle').textContent = title; const ol = $('#log'); [...ol.children].forEach(li => li.classList.add('dim')); ol.insertAdjacentHTML('beforeend', `<li>${text}</li>`); while (ol.children.length > 4) ol.firstElementChild.remove(); }
+function banner(text, cls = '', sub = '') { const b = $('#banner'); b.className = `banner ${cls}`; const rb = b.querySelector('.ribbon'); rb.innerHTML = `${text}${sub ? `<span class="sub">${sub}</span>` : ''}`; b.style.display = 'block'; rb.classList.remove('pop'); void b.offsetWidth; rb.classList.add('pop'); }
+const unbanner = () => { $('#banner').style.display = 'none'; };
+
+// ------------------------------------------------------------------ battle (the v1 stand-in, with the merger and elite traits)
+function mkFoe(key, i, count, scale, tag) {
+  const m = MON[key]; const el = document.createElement('div');
+  el.className = `actor foe fighting ${m.flip ? 'flip' : ''} ${m.big ? 'big' : ''} ${tag || ''}`;
+  const x = count === 1 ? (m.big ? 196 : 226) : i === 0 ? (m.big ? 178 : 184) : 270;
+  if (i > 0) el.classList.add('back');
+  el.style.left = `${x}px`; el.style.zIndex = 5 - i;
+  el.innerHTML = `<div class="shadow"></div><div class="spr" style="background-image:url(${A(m.sheet)})"></div><span class="trait">Double delivery: strikes twice</span><span class="tag">${m.name}</span><div class="hpb"><i></i><b></b></div>`;
+  $('#foes').appendChild(el);
+  const hp = Math.round(m.hp * scale * (count > 1 ? .8 : 1));
+  return { key, name: m.name, el, hp, max: hp, atk: m.atk * scale * .8, def: m.def * Math.sqrt(scale), spd: m.spd, gauge: 0, frozen: 0, burn: 0, big: !!m.big, x, twice: tag === 'elite' };
+}
+function bar(u) { u.el.querySelector('.hpb i').style.width = `${Math.max(0, u.hp / u.max * 100)}%`; u.el.querySelector('.hpb b').textContent = `${Math.max(0, Math.round(u.hp))}`; }
+function heroBar() { const s = stats(); heroEl.querySelector('.hpb i').style.width = `${R.hp / s.hp * 100}%`; heroEl.querySelector('.hpb b').textContent = `${R.hp}/${s.hp}`; $('#hpTx').textContent = `${R.hp}/${s.hp}`; $('#hpBar').style.width = `${R.hp / s.hp * 100}%`; }
+let popK = 0;
+function popNum(x, y, text, cls = '') { const n = document.createElement('div'); n.className = `num ${cls}`; n.innerHTML = text; popK = (popK + 1) % 4; n.style.left = `${Math.min(/<small>/.test(text) ? 290 : 320, x + [-14, 12, -4, 20][popK])}px`; n.style.top = `${y + [0, 22, -18, 10][popK]}px`; $('#scene').appendChild(n); setTimeout(() => n.remove(), 1000 / eff() + 200); }
+function fx(x, y, sheet, big) { if (S.rm) return; const f = document.createElement('div'); f.className = `fx ${big ? 'w160' : ''}`; f.style.backgroundImage = `url(${A(sheet)})`; f.style.left = `${x}px`; f.style.top = `${y}px`; $('#scene').appendChild(f); setTimeout(() => f.remove(), 500 / eff() + 100); }
+async function projectile(art, from, to, evo) {
+  if (S.rm) return; const p = document.createElement('div'); p.className = `proj ${evo ? 'evo' : ''}`; p.style.backgroundImage = `url(${A(art)})`; p.style.left = `${from}px`; p.style.top = '200px';
+  $('#scene').appendChild(p); void p.offsetWidth; p.style.transform = `translateX(${to - from}px)`; await wait(330); p.remove();
+}
+const centre = u => (u === 'hero' ? 96 : u.x + (u.big ? 84 : 66));
+async function battle(keys, scale, tag) {
+  const tk = S.token; $('#foes').innerHTML = '';
+  const foes = keys.map((k, i) => mkFoe(k, i, keys.length, scale * (i > 0 && tag ? .7 : 1), i === 0 ? tag : ''));
+  heroEl.classList.add('fighting'); heroBar(); foes.forEach(bar);
+  foes.forEach(f => { f.el.style.transform = 'translateX(200px)'; f.el.style.opacity = 0; });
+  await wait(60); foes.forEach(f => { f.el.style.transition = S.rm ? 'none' : `transform ${.5 / eff()}s ease-out, opacity .3s`; f.el.style.transform = ''; f.el.style.opacity = 1; });
+  await wait(600); foes.forEach(f => { f.el.style.transition = ''; });
+  const h = { gauge: 0, acts: 0 }; let rounds = 0; const s = stats(tag === 'elite'); const pow = skillPower();
+  const hit = (atk, def) => Math.max(1, Math.round(atk * 100 / (100 + def) * (0.9 + R.rand() * .2)));
+  const live = () => foes.filter(f => f.hp > 0);
+  async function damage(f, amt, cls, label) {
+    f.hp -= amt; bar(f); f.el.classList.remove('hurt'); void f.el.offsetWidth; f.el.classList.add('hurt');
+    popNum(centre(f) - 20, f.big ? 192 : 186, `${amt}${label ? `<small>${label}</small>` : ''}`, cls);
+    if (amt > R.best.amt) R.best = { amt, text: `${label && label !== 'CRIT' ? label.charAt(0) + label.slice(1).toLowerCase() : 'A swing'} hit the ${f.name} for ${amt}` };
+    if (s.lifesteal && R.hp > 0) { R.hp = Math.min(s.hp, R.hp + Math.round(amt * s.lifesteal / 100)); heroBar(); }
+    if (f.hp <= 0) { fx(centre(f) - 48, 196, 'fx_ko_puff'); f.el.classList.add('ko'); R.kills += 1; }
+  }
+  while (R.hp > 0 && live().length && rounds < 60) {
+    check(tk); rounds += 1;
+    const all = [{ u: 'hero', spd: s.spd, ref: h }, ...live().map(f => ({ u: f, spd: f.spd, ref: f }))];
+    let best = all[0], t = Infinity; for (const a of all) { const tt = (1000 - a.ref.gauge) / a.spd; if (tt < t) { t = tt; best = a; } }
+    for (const a of all) a.ref.gauge += t * a.spd; best.ref.gauge -= 1000;
+    if (best.u === 'hero') {
+      h.acts += 1; const target = live()[0];
+      heroEl.classList.add('lunge-r'); heroEl.querySelector('.spr').style.backgroundPosition = '-132px 0'; await wait(150);
+      const special = h.acts % 3 === 0; const targets = special ? live() : [target];
+      for (const f of targets) { if (f.hp <= 0) continue; const crit = R.rand() * 100 < s.crit; let d = hit(s.atk * (special ? .7 : 1), f.def); if (crit) d = Math.round(d * 1.6); fx(centre(f) - 48, 186, crit ? 'fx_crit_burst' : 'fx_hit_spark'); await damage(f, d, crit ? 'crit' : '', crit ? 'CRIT' : ''); }
+      await wait(150); heroEl.classList.remove('lunge-r'); heroEl.querySelector('.spr').style.backgroundPosition = '0 0';
+      for (const [id, n] of Object.entries(R.owned)) {
+        const sk = SKILLS[id]; if (!sk || sk.kind === 'passive' || R.merged[id] || !live().length) continue;
+        const merger = sk.kind === 'merger'; const base = merger ? SKILLS.fireball : sk;
+        const every = merger ? 2 : sk.every; if (h.acts % every !== 0) continue;
+        const lv = merger ? 5 : Math.min(5, n); const evo = lv >= 5 && id === 'fireball' || merger;
+        const mult = (1 + .25 * (lv - 1)) * pow * (merger ? 1.1 : 1);
+        await projectile(evo ? 'fx_fireball_evo_proj' : base.art, 116, centre(live()[0]) - 40, evo);
+        const label = merger ? 'BURNOUT' : evo ? 'INFERNO' : sk.name.toUpperCase();
+        if (evo) fx(centre(live()[0]) - 70, 160, 'fx_fireball_evo_impact', true);
+        const tg = evo ? live() : base.all ? live() : [live()[0]];
+        for (const [ti, f] of tg.entries()) { for (let k = 0; k < (base.hits || 1); k++) { if (f.hp <= 0) break; const d = Math.max(1, Math.round(s.atk * base.scale * mult * (ti ? .5 : 1) * 100 / (100 + f.def))); await damage(f, d, merger ? 'merge' : 'skill', k === 0 && ti === 0 ? label : ''); } if (base === SKILLS.fireball) f.burn = merger ? 6 : 3; }
+        await wait(200);
+      }
+    } else {
+      const f = best.u;
+      if (f.burn > 0 && f.hp > 0) { f.burn -= 1; const d = Math.max(1, Math.round(f.max * .04)); await damage(f, d, 'skill', 'BURN'); if (f.hp <= 0) continue; }
+      for (let sw = 0; sw < (f.twice ? 2 : 1); sw++) {
+        f.el.classList.add('lunge-l'); f.el.querySelector('.spr').style.backgroundPosition = f.big ? '-168px 0' : '-132px 0'; await wait(150);
+        const crit = R.rand() < .06; let d = hit(f.atk * (f.twice ? .6 : 1), s.def); if (crit) d = Math.round(d * 1.5);
+        R.hp = Math.max(0, R.hp - d); heroBar(); heroEl.classList.remove('hurt'); void heroEl.offsetWidth; heroEl.classList.add('hurt'); fx(80, 192, 'fx_hit_spark');
+        popNum(96, 178, `${d}${crit ? '<small>CRIT</small>' : sw ? '<small>AGAIN</small>' : ''}`, crit ? 'crit' : '');
+        await wait(150); f.el.classList.remove('lunge-l'); f.el.querySelector('.spr').style.backgroundPosition = '0 0';
+        if (R.hp <= 0) break;
+      }
+    }
+    await wait(160);
+  }
+  const won = R.hp > 0 && !live().length;
+  await wait(320); heroEl.classList.remove('fighting');
+  if (won) { const heal = Math.round(stats().hp * stats().afterHeal / 100); if (heal) { R.hp = Math.min(stats().hp, R.hp + heal); popNum(96, 160, `+${heal}<small>TEAM LUNCH</small>`, 'heal'); } }
+  return won;
+}
+
+// ------------------------------------------------------------------ sheets and choices
+function openSheet(html) { const sh = $('#sheet'); sh.innerHTML = html; sh.classList.add('open'); sh.scrollTop = 0; return sh; }
+function closeSheet() { $('#sheet').classList.remove('open'); }
+/** Waits for a tap on one of `buttons`; under Auto, takes `autoIndex` after `ms` (a visible bar counts it down). */
+function choose(buttons, autoIndex, ms = 1800) {
+  const tk = S.token;
+  return new Promise((res, rej) => {
+    let done = false; const barEl = $('#sheet .autobar i');
+    const finish = (i, how) => { if (done) return; done = true; S.waiting = null; clearInterval(iv); res({ i, how }); };
+    buttons.forEach((b, i) => b && b.addEventListener('click', () => { if (!b.disabled) finish(i, 'tap'); }));
+    let t = 0; const step = 50;
+    const iv = setInterval(() => {
+      if (tk !== S.token) { clearInterval(iv); done = true; rej(ABORT); return; }
+      if (!S.auto) { if (barEl) barEl.style.width = '0'; return; }
+      if (autoIndex >= 0 && buttons[autoIndex]) buttons[autoIndex].classList.add('auto');
+      t += step * S.speed; if (barEl) barEl.style.width = `${Math.min(100, t / ms * 100)}%`;
+      if (autoIndex >= 0 && t >= ms) finish(autoIndex, 'auto');
+    }, step);
+    S.waiting = { pick: i => buttons[i] && !buttons[i].disabled && finish(i, 'tap') };
+  });
+}
+function offer() {
+  const want = DEMO.picks[R.picksDone];
+  if (want === 'burnout') return ['burnout', 'lanyard', 'chain_lightning'];
+  if (R.goldenHand) return ['hostile', 'termination', 'lanyard'];
+  const pool = ['fireball', 'ice_shard', 'chain_lightning', 'paper_cut', 'snack_stash', 'team_lunch', 'blood_donation', 'cross_training', 'lanyard', 'hostile'].filter(id => !(SKILLS[id].kind === 'active' && (R.owned[id] || 0) >= 5));
+  const out = []; while (out.length < 3 && pool.length) out.push(pool.splice(Math.floor(R.rand() * pool.length), 1)[0]);
+  if (want && SKILLS[want] && !out.includes(want)) out[0] = want;
+  return out;
+}
+function autoPick(ids) { const want = DEMO.picks[R.picksDone]; if (ids.includes(want)) return ids.indexOf(want); return 0; }
+function cardHtml(id, i) {
+  const sk = SKILLS[id], n = R.owned[id] || 0;
+  if (sk.kind === 'merger') return `<button class="card-btn merger" data-i="${i}" aria-label="Merger proposal: ${sk.name}. ${sk.ef}"><span class="art"><img src="${A('fx_fireball_evo_proj')}" alt="" style="width:46px;height:46px;object-fit:cover;object-position:0 0"></span><span class="tx">
+    <span class="nm">${sk.name} <span class="rar merger">Merger</span><span class="tag2">Inferno + Espresso Policy</span></span><span class="ef">${sk.ef}</span><span class="fl">${sk.fl}</span></span></button>`;
+  const lv = sk.kind === 'active' ? (n ? `Lv ${n} \u2192 ${n + 1}${n + 1 === 5 ? ' EVOLVES' : ''}` : 'NEW') : n ? `x${n + 1}` : 'NEW';
+  const rl = sk.rarity[0].toUpperCase() + sk.rarity.slice(1);
+  return `<button class="card-btn" data-i="${i}" aria-label="${sk.name}: ${sk.ef}"><span class="art"><img src="${A(sk.art)}" alt=""></span><span class="tx">
+    <span class="nm">${sk.name} <span class="rar ${sk.rarity}">${rl}</span>${sk.dept ? `<span class="tag2">${sk.dept}</span>` : sk.set ? `<span class="tag2">${sk.set}</span>` : ''}<span class="tag2">${lv}</span></span>
+    <span class="ef">${sk.ef}</span><span class="fl">${sk.fl}</span></span></button>`;
+}
+async function mergerScene(id) {
+  const sh = openSheet(`<div class="kick"><span>Mergers and Acquisitions</span></div><h2 style="margin-top:6px">Merger approved: Burnout</h2><div class="sub">Inferno and Espresso Policy are now one card. The policy keeps its speed.</div>
+    <div class="merge" id="mergeBox"><div class="mc a"><img src="${A('effects_fireball')}" alt="Inferno"></div><span class="plus">+</span><div class="mc b"><img src="${A('ui_stat-speed')}" alt="Espresso Policy"></div>
+    <div class="res"><img src="${A('effects_fireball')}" alt="Burnout"><img src="${A('ui_stat-speed')}" alt="" style="position:absolute;right:6px;bottom:6px;width:40px;height:40px"></div></div>
+    <div class="row"><button class="btn primary" id="mOk">File it</button></div><div class="autobar"><i></i></div>`);
+  const box = sh.querySelector('#mergeBox');
+  await wait(400); box.classList.add('go-in'); await wait(720);
+  box.classList.add('done'); fx(125, 470, 'fx_rarity_promotion', true);
+  box.insertAdjacentHTML('beforeend', `<img class="stampover" src="${A('ui_stamp-approved')}" alt="Approved">`);
+  await choose([sh.querySelector('#mOk')], 0, 1600); closeSheet();
+}
+async function skillPick(title, sub) {
+  let ids = offer();
+  for (;;) {
+    const sh = openSheet(`<h2>${title}</h2><div class="sub">${sub}</div><div class="cards">${ids.map(cardHtml).join('')}</div>
+      <div class="row"><button class="btn" id="reroll" ${R.rerolls ? '' : 'disabled'}>Revise and resubmit (${R.rerolls})</button><button class="btn" id="shred" ${R.shreds ? '' : 'disabled'}>Shred one (${R.shreds})</button></div>
+      <div class="sub" style="margin:6px 0 0;font-size:12px">Epic odds rise every pick without one: next Epic in 4 picks at most.</div><div class="autobar"><i></i></div>`);
+    const btns = [...sh.querySelectorAll('.card-btn')];
+    const { i, how } = await choose([...btns, sh.querySelector('#reroll'), sh.querySelector('#shred')], autoPick(ids), 2200);
+    if (i === btns.length) { R.rerolls -= 1; note('Revise and resubmit: three new cards.'); ids = offer(); continue; }
+    if (i === btns.length + 1) { R.shreds -= 1; note(`Shredded <b>${SKILLS[ids[2]].name}</b> for this visit.`); ids = offer(); continue; }
+    const id = ids[i]; btns[i].classList.add('chosen'); btns[i].insertAdjacentHTML('beforeend', `<span class="stamp">${how === 'auto' ? 'AUTO' : 'FILED'}</span>`);
+    await wait(500); closeSheet();
+    R.picksDone += 1;
+    if (SKILLS[id].kind === 'merger') { R.owned[id] = 1; R.merged.fireball = true; R.merged.espresso = false; await mergerScene(id); note('<b>Merger approved:</b> Inferno and Espresso Policy became <b>Burnout</b>.'); R.merged.espresso = true; hud(); return id; }
+    R.owned[id] = (R.owned[id] || 0) + 1;
+    if (id === 'snack_stash') R.hp = Math.min(stats().hp, R.hp + Math.round(stats().hp * .15));
+    const sk = SKILLS[id];
+    if (sk.kind === 'active' && R.owned[id] === 5) { hud(); banner('EVOLVED', 'gold', `${sk.name} is now ${sk.evo}`); fx(150, 120, 'fx_fireball_evo_impact', true); note(`<b>${sk.name}</b> evolved into <b>${sk.evo}</b>. It now hits every foe.`); await wait(1300); unbanner(); }
+    else note(`${how === 'auto' ? 'Auto-picked' : 'Picked'} <b>${sk.name}</b>${sk.kind === 'active' ? ` (Lv ${R.owned[id]})` : ''}.`);
+    hud(); return id;
+  }
+}
+async function gainXp(xp) {
+  R.xp += xp; hud();
+  while (R.xp >= xpNeed()) {
+    R.xp -= xpNeed(); const before = stats().hp; R.level += 1; R.hp += stats().hp - before; R.hp = Math.min(stats().hp, R.hp + Math.round(stats().hp * .15));
+    hud(); banner(`LEVEL ${R.level}`, 'gold', 'Promotion pending'); await wait(800); unbanner();
+    await skillPick(`Promotion: Lv ${R.level}`, DEMO.picks[R.picksDone] === 'burnout' ? 'A Merger proposal is on the desk: Inferno plus its catalyst.' : 'Pick one. The same skill again levels it up.');
+  }
+}
+async function eventSheet(o) {
+  const sh = openSheet(`<div class="kick"><span style="background:${o.rival ? 'var(--teal)' : 'var(--plum)'}">${o.kick}</span></div><h2 style="margin-top:6px">${o.title}</h2><div class="sub">${o.sub}</div>
+    <div class="cards">${o.choices.map(c => `<button class="card-btn" ${c.disabled ? 'disabled' : ''}><span class="art">${c.img ? `<img src="${A(c.img)}" alt="">` : `<span class="pct">${c.pct || '-'}</span>`}</span><span class="tx"><span class="nm">${c.nm}${c.pct ? ` <span class="rar rare">${c.pct}</span>` : ''}${c.perk ? ` <span class="tag2">${c.perk}</span>` : ''}</span><span class="ef">${c.ef}</span></span></button>`).join('')}</div><div class="autobar"><i></i></div>`);
+  const r = await choose([...sh.querySelectorAll('.card-btn')], o.auto, 2000); closeSheet(); return r.i;
+}
+async function chest(golden) {
+  const sh = openSheet(`<h2>${golden ? 'Golden chest' : 'Lost Property'}</h2><div class="sub">${golden ? 'The elite dropped its expense account. One Rare or better.' : 'Unclaimed since the last reorg.'}</div>
+    <button class="btn" id="chestBtn" style="background:transparent;border:0;box-shadow:none" aria-label="Open the chest"><img class="chest" id="chestImg" src="${A('ui_chest-rare_closed')}" alt="A closed chest"></button><div class="row"><button class="btn primary" id="openBtn">Open it</button></div><div class="autobar"><i></i></div>`);
+  await choose([sh.querySelector('#openBtn'), sh.querySelector('#chestBtn')], 0, 1300);
+  const img = sh.querySelector('#chestImg'); img.classList.add('shake'); await wait(500); img.src = A('ui_chest-rare_open'); img.classList.remove('shake');
+  R.cash += golden ? 60 : 25; hud(); await wait(600); closeSheet();
+  note(`${golden ? 'Golden chest' : 'Lost Property'}: <b>${golden ? 60 : 25} petty cash</b> and a card.`);
+  R.goldenHand = golden; await skillPick(golden ? 'Golden chest: Rare or better' : 'Training voucher', 'Inside the chest: one card for the build.'); R.goldenHand = false;
+}
+async function introCard(kicker, title, quote, img, trait) {
+  const c = $('#introCard'); c.innerHTML = `<div class="card pop"><span class="tape"></span><div class="pic" style="background-image:url(${A(img)})"></div><div><span class="kicker">${kicker}</span><h3>${title}</h3><q>${quote}</q>${trait ? `<span class="traitline">${trait}</span>` : ''}</div></div>`;
+  c.style.display = 'flex'; await wait(2400); c.style.display = 'none';
+}
+async function walk() { heroEl.classList.add('walking'); setWorld(R.day); await wait(S.rm ? 300 : 1500); heroEl.classList.remove('walking'); }
+async function roll(forced) {
+  const die = $('#die'), n = $('#dieN'), chip = $('#rollchip');
+  const v = forced || 1 + Math.floor(R.rand() * 20);
+  die.style.display = 'block'; chip.style.display = 'none';
+  if (!S.rm && !S.skip) { die.className = 'die rolling'; for (let i = 0; i < 8; i++) { n.textContent = 1 + Math.floor(Math.random() * 20); await wait(70); } }
+  n.textContent = v; die.className = 'die land';
+  const k = v === R.day ? 'secret' : kindOf(v);
+  chip.innerHTML = `<span class="k">${v}</span> &middot; ${v === R.day ? 'Bullseye: the day\u2019s own number' : KIND_NAME[k === 'mystery' && DEMO.plan[R.day] && DEMO.plan[R.day][0] === 'rival' ? 'rival' : k]}`; chip.style.display = 'block';
+  await wait(900); die.style.display = 'none'; chip.style.display = 'none';
+  return v;
+}
+
+// ------------------------------------------------------------------ the day
+async function runDay() {
+  const tk = S.token; R.day += 1;
+  const plan = DEMO.plan[R.day]; const kind = plan[0];
+  hud(); $('#goBtn').disabled = true;
+  if (R.day > 1) await walk();
+  check(tk);
+  if (kind !== 'start' && kind !== 'elite') await roll(plan[1]);
+  R.kinds[R.day] = kind; hud();
+  $('#notesTitle').textContent = `Field notes, day ${R.day}`;
+  if (kind === 'start') {
+    note(`Day 1. Visitor badge issued. ${R.c.name} pins <b>Fireball</b> to the build (Seniority 3 perk).`); await wait(800);
+    await skillPick('Onboarding', 'Day 1 perk: pick a starting card. Your pinned card is in the hand.');
+  } else if (kind === 'enemy') {
+    note(plan[2].length > 1 ? 'Two sorters ask to see a delivery note. Nobody has one.' : 'A Slime Intern blocks the loading dock "for safety reasons".');
+    const won = await battle(plan[2], 1 + R.day * .04, ''); if (!won) return end(false);
+    banner('VICTORY', 'win'); R.cash += 10; await wait(800); unbanner(); $('#foes').innerHTML = '';
+    await gainXp(plan[2].length > 1 ? 30 : 20);
+  } else if (kind === 'rival') {
+    note('A parcel addressed to "The Visitor" sits on the conveyor. It is ticking, or purring.');
+    const i = await eventSheet({ kick: 'Undertow Logistics \u00b7 signature event', rival: true, title: 'Wrong Delivery', sub: 'Undertow misdelivers 1 parcel in 3. This one has your name on it, spelt wrong.', auto: 0,
+      choices: [{ nm: 'Open the parcel', pct: '60%', perk: 'Bookish +10%', ef: 'Success: a Rare card. Failure: it is a Slime Intern, and it is upset (a fight).' }, { nm: 'Return to sender', img: 'ui_ui-gold', ef: '+15 petty cash. Undertow sends a thank-you note, wrong address.' }, { nm: 'Leave it on the belt', img: 'ui_stat-card', ef: 'Nothing happens. You will always wonder.' }] });
+    if (i === 0) { banner('SIGNED FOR', 'win', 'It was for you after all'); await wait(900); unbanner(); note('The parcel held a training manual. <b>A Rare card.</b>'); await skillPick('Inside the parcel', 'A Rare card, wrapped in bubble wrap.'); }
+    else if (i === 1) { R.cash += 15; note('Returned to sender. <b>+15 petty cash</b>.'); }
+    else note('Left the parcel on the belt. It left too.');
+  } else if (kind === 'treasure') {
+    note('Lost Property: the stationery cupboard, unlocked since the last audit.');
+    const i = await eventSheet({ kick: 'Lost Property \u00b7 Field Kit', title: 'The Stationery Cupboard', sub: 'Take one item for the paper doll. It stays with the agent after the visit.', auto: 0,
+      choices: FIELD_KIT.map(([img, nm, slot, rar, ef]) => ({ nm: `${nm}`, img, ef: `${slot[0].toUpperCase() + slot.slice(1)}, ${rar}. ${ef}` })) });
+    const [img, nm, slot, rar] = FIELD_KIT[i]; R.kit[slot] = [img, nm, 1, rar]; AGENTS[0].kit[slot] = [img, nm, 1, rar]; R.gotKit = nm; R.gotSlot = slot;
+    banner('FIELD KIT', 'gold', `${nm} equipped`); await wait(900); unbanner(); note(`Equipped <b>${nm}</b> (${slot}). It goes home with ${R.c.name.split(' ')[0] === 'Professor' ? 'Mei' : R.c.name}.`); hud();
+  } else if (kind === 'secret') {
+    note('The die shows 6 on day 6. A seam in the wallpaper turns out to be a door.');
+    const i = await eventSheet({ kick: 'Secret room', title: 'A door with no sign', sub: 'Bullseye: the d20 rolled the day\u2019s own number. Open it with a Keycard or one Red Tape.', auto: 0,
+      choices: [{ nm: 'Spend Red Tape: open it', img: 'ui_emblem-red_tape', ef: `Red Tape ${R.redTape} \u2192 ${R.redTape - 1}. One of five secret rooms waits inside.` }, { nm: 'Walk on', img: 'ui_stat-card', ef: 'The door will not be here tomorrow. Doors rarely are.' }] });
+    if (i === 0) {
+      R.redTape -= 1; hud();
+      { const room = world.children[R.day - 1]; room.style.backgroundImage = `url(${A(ROOMS[6][0])})`; room.querySelector('.sign').innerHTML = `<span class="logo"></span>${ROOMS[6][1]}`; }
+      banner('THE EXECUTIVE WASHROOM', 'plum', 'Full heal and +1 Revise and resubmit'); const s = stats(); const h0 = R.hp; R.hp = s.hp; R.rerolls += 1; popNum(96, 160, `+${R.hp - h0}`, 'heal'); hud(); await wait(1500); unbanner();
+      note('Secret room: <b>the Executive Washroom</b>. Gold taps, a fluffy towel, <b>full HP</b> and a spare form.');
+    } else note('Walked on. The seam closed behind you.');
+  } else if (kind === 'elite') {
+    await introCard('ELITE \u00b7 UNDERTOW LOGISTICS', 'Night Courier', 'Signature required. Yours. In triplicate.', 'monsters_hellhound_courier_01', 'Trait: Double delivery, strikes twice');
+    note('<b>Elite:</b> the Night Courier. It strikes twice: Burnout has to end this quickly.');
+    const won = await battle(plan[2], 1.25, 'elite'); if (!won) return end(false);
+    R.elites += 1; banner('ELITE DOWN', 'gold'); note('The Night Courier drops a golden chest and a signed receipt.'); await wait(900); unbanner(); $('#foes').innerHTML = '';
+    await gainXp(10); await chest(true);
+  } else if (kind === 'shrine') {
+    note('The Break Room. Two sorters are gossiping by the water cooler.');
+    const s = stats(); const h0 = R.hp; R.hp = Math.min(s.hp, R.hp + Math.round(s.hp * .2)); fx(66, 196, 'fx_heal_sparkle'); popNum(96, 168, `+${R.hp - h0}`, 'heal'); hud();
+    note(`Water Cooler Gossip: <b>HP +${R.hp - h0}</b>, and a rumour: "the Sorting Supervisor hates lightning".`); await wait(1200);
+  }
+  if (R.day >= R.maxDay) return end(true);
+  return 'next';
+}
+async function loop() {
+  const tk = S.token;
+  try {
+    for (;;) {
+      const r = await runDay(); check(tk);
+      if (r !== 'next') return;
+      if (S.auto) { $('#goBtn').disabled = true; $('#goBtn').textContent = 'Auto...'; await wait(800); }
+      else { $('#goBtn').disabled = false; $('#goBtn').textContent = 'Next day'; await new Promise(res => { S.next = res; }); S.next = null; }
+      check(tk);
+    }
+  } catch (e) { if (e !== ABORT) console.error(e); }
+}
+
+// ------------------------------------------------------------------ Field Report, share card
+async function end(won) {
+  const tk = S.token; $('#goBtn').disabled = true; heroEl.classList.remove('fighting'); S.skip = false; $('#skipBtn').setAttribute('aria-pressed', 'false');
+  if (!won) { heroEl.classList.add('ko'); banner('SENT HOME', '', `Day ${R.day}`); await wait(1500); unbanner(); }
+  check(tk);
+  const intel = R.day * 2 + R.elites * 6 + 6; R.intel = intel;
+  const TL = { start: ['1', ''], enemy: ['F', 'f'], rival: ['R', 'm'], treasure: ['K', 't'], secret: ['S', 'x'], elite: ['E', 'e'], shrine: ['B', 's'] };
+  const tl = Object.entries(R.kinds).map(([d, k]) => `<span class="${TL[k][1]}" aria-label="Day ${d}: ${KIND_NAME[k]}">${d}</span>`).join('') + '<span class="o" aria-hidden="true">30</span>';
+  const list = [['ui_ui-gold', 'Expense claim (gold, capped at 1.25 RE)', '1,054'], ['ui_ui-souls', 'Souls', R.kills], [null, 'Intel for the Intelligence Division', `+${intel}`],
+    ['ui_stat-promotion', 'Seniority: Professor Mei', `+${R.day} days`], [R.gotKit ? FIELD_KIT.find(f => f[1] === R.gotKit)[0] : 'gear_trinket_inkwell_01', `Field Kit kept: ${R.gotKit || '-'}`, 'x1']]
+    .map(([img, n, v]) => `<li>${img ? `<img src="${A(img === 'ui_stat-promotion' ? 'ui_stat-card' : img)}" alt="">` : INTEL_SVG}<span>${n}</span><span class="v">${v}</span></li>`).join('');
+  const sh = openSheet(`<img class="stampbig" src="${A(won ? 'ui_stamp-approved' : 'ui_stamp-written_off')}" alt="${won ? 'Approved' : 'Written off'}"><h2>Field Report</h2>
+    <div class="sub">Professor Mei, ${R.day} business days at Undertow Logistics (the demo stops at day 8 of 30). Finding: their post arrives. Recommend: do not tell our post room.</div>
+    <div class="timeline" aria-label="The visit, day by day">${tl}</div>
+    <div class="best"><b>${R.best.amt}</b><span>Best moment: ${R.best.text}.</span></div>
+    <ul class="report-list">${list}</ul>
+    <div class="stopcue">Good place to stop: the next Travel Voucher arrives in 6 h. Nothing here expires.</div>
+    <div class="row"><button class="btn" id="shareBtn">Share card</button><button class="btn" id="mapBtn">Back to the map</button><button class="btn primary" id="intelBtn">Spend Intel</button></div><div class="autobar"><i></i></div>`);
+  let shown = 0; const counter = sh.querySelectorAll('.report-list .v')[2];
+  if (!S.rm) { const iv = setInterval(() => { shown = Math.min(intel, shown + Math.ceil(intel / 12)); counter.textContent = `+${shown}`; if (shown >= intel) clearInterval(iv); }, 60); }
+  sh.querySelector('#shareBtn').addEventListener('click', () => shareCard());
+  sh.querySelector('#mapBtn').addEventListener('click', () => { closeSheet(); setIntel(META.intel + intel); show('map'); });
+  const toIntel = () => { closeSheet(); setIntel(META.intel + intel); show('intel'); };
+  sh.querySelector('#intelBtn').addEventListener('click', toIntel);
+  if (S.demo) { await wait(2600); await shareCard(true); check(tk); await choose([sh.querySelector('#intelBtn')], 0, 1400); check(tk); toIntel(); await demoTree(); }
+}
+async function shareCard(auto) {
+  const el = $('#share');
+  const icons = Object.keys(R.owned).filter(id => !R.merged[id]).map(id => SKILLS[id].kind === 'merger' ? 'effects_fireball' : SKILLS[id].art);
+  el.innerHTML = `<div class="scard" role="img" aria-label="Share card: Professor Mei reached day ${R.day} at Undertow Logistics">
+      <div class="ph"><div class="bg" style="background-image:url(${A('stages_postal-boss_mid')})"><div class="s spr1" style="background-image:url(${A(R.c.sheet)})"></div></div><div class="cap">Professor Mei at Undertow Logistics</div></div>
+      <div class="meta"><b>Day ${R.day}</b> of 30 &middot; Lv ${R.level} &middot; 1 elite<br>Build: Burnout, a Merger, and ${icons.length - 1} more</div>
+      <div class="icons">${icons.map(i => `<img src="${A(i)}" alt="">`).join('')}</div>
+      <div class="foot"><span>Dungeon Architect</span><span>Competitor Analysis</span></div></div>
+    <div class="row" style="width:300px"><button class="btn" id="shClose">Close</button><button class="btn primary" id="shSend">Share image</button></div>
+    <p style="color:#eadfd2;font:700 12px/1.3 Nunito;width:300px;text-align:center;margin:0">Rendered on the phone as a 1080 by 1350 image. Your company name only, no tracking.</p>`;
+  el.classList.add('open');
+  const close = () => el.classList.remove('open');
+  el.querySelector('#shClose').addEventListener('click', close);
+  el.querySelector('#shSend').addEventListener('click', () => { close(); toast('Share sheet opened (prototype)'); });
+  if (auto) { await wait(2600); close(); }
+}
+async function demoTree() {
+  const tk = S.token; await wait(1200); check(tk);
+  const sh = nodeSheet(TREE[1], 1); await wait(400); check(tk);
+  await choose([sh.querySelector('#nBuy')], 0, 1800); check(tk);
+  META.owned.add('an:1'); setIntel(META.intel - 100); closeSheet(); renderTree('an:1'); toast('Filed: Odds Sheet \u00b7 -100 Intel');
+  await wait(2200); check(tk);
+  toast('Demo complete. Menu: watch it again');
+}
+
+// ------------------------------------------------------------------ flow, controls, menu
+function go(demo) {
+  S.token += 1; S.demo = demo; closeSheet(); closePop(); unbanner(); $('#foes').innerHTML = ''; $('#introCard').style.display = 'none';
+  newRun(demo, demo ? 'demo-v2' : `visit-${Date.now() % 100000}`);
+  show('visit'); heroEl.classList.remove('ko', 'fighting'); sheetBg(heroEl, R.c.sheet); $('#log').innerHTML = '';
+  if (demo) setAuto(true);
+  buildWorld(); hud(); loop();
+}
+async function demo() {
+  S.token += 1; const tk = S.token; S.demo = true; setAuto(true); closeSheet();
+  try {
+    show('map'); await wait(1300); check(tk);
+    const sh = dossier(RIVALS[1]); await wait(300); check(tk);
+    await choose([sh.querySelector('#dGo')], 0, 2400); check(tk);
+    closeSheet(); META.rival = 'undertow'; show('agents'); await wait(2600); check(tk);
+    go(true);
+  } catch (e) { if (e !== ABORT) console.error(e); }
+}
+function setAuto(on) { S.auto = on; $('#autoSw').setAttribute('aria-checked', on); modeLabel(); if (on && S.next) S.next(); }
+function modeLabel() { const c = $('#modeChip'); c.classList.toggle('on', S.auto); $('#modeTx').innerHTML = `${S.watch ? 'Watch' : S.auto ? 'Auto' : 'Manual'}<br>${S.speed}x`; c.setAttribute('aria-label', `Play mode: ${S.watch ? 'Watch' : S.auto ? 'Auto on' : 'Auto off'}, speed ${S.speed}x. Opens the play-mode options.`); }
+function setSpeed(v) { S.speed = v; document.documentElement.style.setProperty('--t', String(1 / v)); document.querySelectorAll('[data-speed]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.speed) === v)); modeLabel(); }
+function setRm(on) { S.rm = on; $('#app').classList.toggle('rm', on); }
+function closePop() { $('#popover').classList.remove('open'); }
+$('#modeChip').addEventListener('click', () => $('#popover').classList.toggle('open'));
+$('#popClose').addEventListener('click', closePop);
+$('#autoSw').addEventListener('click', () => setAuto(!S.auto));
+$('#watchSw').addEventListener('click', e => { S.watch = !S.watch; e.currentTarget.setAttribute('aria-checked', S.watch); if (S.watch) setAuto(true); modeLabel(); });
+document.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => setSpeed(Number(b.dataset.speed))));
+document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => { S.preset = b.dataset.preset; document.querySelectorAll('[data-preset]').forEach(x => x.setAttribute('aria-pressed', x === b)); }));
+$('#skipBtn').addEventListener('click', e => { S.skip = !S.skip; e.currentTarget.setAttribute('aria-pressed', S.skip); if (S.skip && S.next) S.next(); toast(S.skip ? 'Skipping to the next choice' : 'Normal speed'); });
+$('#goBtn').addEventListener('click', () => S.next && S.next());
+function menu() {
+  const inVisit = $('#v-visit').classList.contains('on');
+  const sh = openSheet(`<h2>Menu</h2><div class="sub">Competitor Analysis v2 prototype</div>
+    <div class="menu-row"><label>Watch the demo<small>Map, agent, eight days, a Merger, an elite, the report, the tree.</small></label><button class="btn" id="mDemo" style="flex:none;width:120px">Watch</button></div>
+    <div class="menu-row"><label for="rmSw">Reduced motion<small>No tumbling, bobbing, lunges, flying numbers or sliding cards.</small></label><button class="sw" id="rmSw" role="switch" aria-checked="${S.rm}" aria-label="Reduced motion"></button></div>
+    ${inVisit ? '<div class="menu-row"><label>Leave the visit<small>Saved on this morning. Nothing is lost.</small></label><button class="btn" id="mLeave" style="flex:none;width:120px">Leave</button></div>' : ''}
+    <div class="row"><button class="btn primary" id="mClose">Close</button></div>`);
+  sh.querySelector('#rmSw').addEventListener('click', e => { setRm(!S.rm); e.currentTarget.setAttribute('aria-checked', S.rm); });
+  sh.querySelector('#mDemo').addEventListener('click', () => demo());
+  sh.querySelector('#mClose').addEventListener('click', closeSheet);
+  if (inVisit) sh.querySelector('#mLeave').addEventListener('click', () => { S.token += 1; closeSheet(); show('map'); toast('Visit saved on day ' + R.day); });
+}
+document.querySelectorAll('[data-menu]').forEach(b => b.addEventListener('click', menu));
+document.addEventListener('keydown', e => {
+  if (e.key === ' ' && S.next) { e.preventDefault(); S.next(); }
+  if (['1', '2', '3'].includes(e.key) && S.waiting) S.waiting.pick(Number(e.key) - 1);
+  if (e.key.toLowerCase() === 'a' && !e.metaKey && !e.ctrlKey) setAuto(!S.auto);
+});
+setSpeed(S.speed); setRm(S.rm); setIntel(META.intel);
+newRun(false, 'idle');
+const v0 = Q.get('view');
+if (Q.get('demo') === '1') demo(); else show(['map', 'agents', 'intel', 'briefs'].includes(v0) ? v0 : 'map');
+</script>
+</body>
+</html>
