@@ -4121,3 +4121,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. Merges 8d2d865; only the ledger conflicted (both kept).
 - CA-1, keyed by doc 58 manifest ids in `STAND_INS.art`, now also draws the eight Merger icons and the day track (`days`). [Work log](worklogs/claude/20261225-claude-chatgpt-int-tip-001.md).
 
+<!-- change: 20261225-claude-chatgpt-int-gates-001 -->
+### 20261225-claude-chatgpt-int-gates-001 — chatgpt-int gates on the merged tree
+- Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. tsc 0; vitest 2105 passed / 77 skipped (143 files); LONG_GUARDS v10-balance 54 passed; build OK (dist +4.17 MB of art, entry chunk +108 KB vs 8d2d865); 16 validators, processor test, bake check and copy checker PASS; phone e2e 73 passed, 1 skipped. [Work log](worklogs/claude/20261225-claude-chatgpt-int-gates-001.md).
+
