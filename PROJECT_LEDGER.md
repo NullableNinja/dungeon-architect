@@ -4630,3 +4630,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Fix:** far rows of dense boards: a tap in two stops' overlap goes to the nearer stop (BoardStage `nearestTap`). Home plates just below the board's edge pin to it, whole.
 - **Evidence:** tsc 0; touched suites pass (new `tests/v20-dungeons-first.test.tsx`, 11); new `tests/e2e/dungeons-first.e2e.mjs` 20/20 (both sizes, repeated twice). Board share 390×844: 61% (fresh, 3 h, 20 h); 360×640: 48%. Full gates in `-002`. [Work log](worklogs/claude/20261225-claude-dungeons-first-001.md).
 - **Shared files touched:** `HomeScreen.tsx`, `board/BoardStage.tsx`, `AwayGoals.tsx` (optional `row`), `bulk/BulkControl.tsx` (optional `onSize`), `help/Help.tsx` (compact offer), `tests/v1-polish.test.tsx` (two fold tests).
+
+<!-- change: 20261225-claude-dungeons-first-002 -->
+### 20261225-claude-dungeons-first-002 — Dungeons, board first: gates, speed and plate fixes
+- Date: 2026-12-25 UTC. Actor: Claude (front-end engineer sub-agent, cloud session). On 0d672ea (`-001`). Version unchanged.
+- **Fixes:** the guards' faces on posts get their own compositor layer (they cost ~10% of pan frames on the 20 h save; now even with v1-next); only a plate the board's bottom edge would cut lifts above it (no pile-ups on a small board); an unused prop removed.
+- **Gates:** tsc 0; full vitest (on 0d672ea) 164 files passed / 13 skipped, 2384 tests passed / 78 skipped / 0 failed; `LONG_GUARDS=1` v10-balance 54/54; build OK; 16 validators PASS; full phone e2e (`vite preview --port 4847`, `--retries=1 --trace off`) 117 passed, 1 skipped, 0 failed, 0 flaky; touched suites and 3 e2e files rerun after the last fixes, all passed.
+- **Speed (4× CPU, no GPU, interleaved with a v1-next build):** pan 20 h 227–237 frames vs 217–239 before; 3 h 44–49 fps vs 42–51; raid probe 20 h 58 vs 57 fps, 3 h 58 vs 58.
+- **Screens:** prototype-vs-build sheets in `docs/proposals/prototypes/pkg-A/shots/build/`. Board share 61% at 390×844, 48% at 360×640 (v1-next: 48% at 390×844). [Work log](worklogs/claude/20261225-claude-dungeons-first-002.md).

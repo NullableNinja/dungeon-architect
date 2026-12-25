@@ -93,7 +93,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const tourTab: OfficeTab = /data-goal|vg-next-open|data-next-steps/.test(tourTarget ?? '') ? 'goals' : 'staff';
   useEffect(() => { if (touring) { setOfficeTab(tourTab); setOfficeOpen(true); } }, [touring, tourTab]);
   const raidHere = company.raid?.dungeon === d.n;
-  const crew = useBoardStaff({ company, act, d, open: desk.fold && staffing && !raidHere, onDone: () => setStaffing(false) });
+  const crew = useBoardStaff({ company, act, d, open: desk.fold && staffing && !raidHere });
   const openSupervisor = () => { if (desk.fold) { setOfficeTab('supervisor'); setOfficeOpen(true); } else setOffice(true); };
   const go = (delta: number) => { const t = company.dungeons[index + delta]; if (t) { play('tap'); setN(t.n); onFocus?.(t.n); } };
   /* v0.8 WP-11: with Directors on the board, the chair takes the "Next party" chip's place (the PLAY button names the party). */

@@ -65,7 +65,7 @@ export interface BoardStaff {
 }
 
 /** The staffing layer of the Dungeons board for dungeon `d`. */
-export function useBoardStaff({ company, act, d, open, onDone }: { company: CompanyState; act: Act; d: DungeonState; open: boolean; onDone: () => void }): BoardStaff {
+export function useBoardStaff({ company, act, d, open }: { company: CompanyState; act: Act; d: DungeonState; open: boolean }): BoardStaff {
   const power = useMemo(() => powerTable(company), [company]);
   const idle = useMemo(() => idleMonsters(company).sort((a, b) => (power.get(b.uid) ?? 0) - (power.get(a.uid) ?? 0) || a.uid.localeCompare(b.uid)), [company, power]);
   const byUid = useMemo(() => new Map(company.monsters.map(m => [m.uid, m])), [company]);
@@ -242,7 +242,6 @@ export function useBoardStaff({ company, act, d, open, onDone }: { company: Comp
     <UpgradePostsSheet open={upgrading} company={company} power={power} max={upMax} onClose={() => setUpgrading(false)}
       onCommit={plan => { act(() => plan.company, 'level'); setUndo({ label: `Upgrade posts (${plan.swaps.length})`, snap: plan.undo }); setUpgrading(false); say(`Posts upgraded: ${plan.swaps.length} swap${plan.swaps.length === 1 ? '' : 's'}, PWR ${signed(plan.gain)}.`); }} />
   </>;
-  void onDone;
   return { open, rootRef, carry, idle, openDesks, board: { postDecor, postNote, holdPan }, onTile, onBossRoom, tray, layers, undo, undoLast };
 }
 

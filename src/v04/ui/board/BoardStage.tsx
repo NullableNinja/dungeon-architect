@@ -204,9 +204,10 @@ export function placeStyle(c: Camera, wx: number, wy: number, size: number, anch
   }
   // A name plate stays whole on screen (clamped to the viewport's sides). Raid room: it sits under the party and the
   // stops' tap targets (their markers and step coins read over it), so a plate never covers a stop.
-  // Home (change 20261225-claude-dungeons-first-001): a plate whose room is just below the board's edge pins to that
-  // edge too, whole and tappable, instead of showing a clipped sliver (the fresh save's mini-boss room, which Now names).
-  if (anchor === 'plate') return { transform: `translate(${r2(Math.max(84, Math.min(view.w - 84, s.x)))}px, ${r2(view.pinPlates ? Math.min(view.h - PLATE_H, s.y) : s.y)}px) translate(-50%, 0)`, zIndex: z + 1400, hidden };
+  // Home (change 20261225-claude-dungeons-first-001): a plate the board's bottom edge would cut lifts to sit whole
+  // above it, tappable, instead of a clipped sliver (the fresh save's mini-boss room, which Now names). A plate wholly
+  // below the edge stays off-screen, so lifted plates never pile up on a small board.
+  if (anchor === 'plate') return { transform: `translate(${r2(Math.max(84, Math.min(view.w - 84, s.x)))}px, ${r2(view.pinPlates && s.y < view.h ? Math.min(view.h - PLATE_H, s.y) : s.y)}px) translate(-50%, 0)`, zIndex: z + 1400, hidden };
   if (anchor === 'label') return { transform: `translate(${r2(s.x)}px, ${r2(s.y)}px) translate(-50%, -50%)`, zIndex: z + 2600, hidden };
   return { transform: `translate(${r2(s.x)}px, ${r2(s.y)}px) translate(-50%, ${anchor === 'foot' ? '-100%' : '-50%'}) scale(${r3(c.zoom * s.k)})`, zIndex: z, hidden };
 }

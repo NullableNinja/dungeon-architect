@@ -58,9 +58,9 @@
   background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-2); font: 800 var(--t-caption)/1.3 var(--f-body); text-align: center; pointer-events: none; }
 
 /* posts on the board: the weakest guard's face on a room, every guard (and open desks) under a boss room's name */
-.bs-tap > .df-face.v5-portrait { position: absolute; left: -6px; bottom: -6px; width: 26px; height: 26px; border-radius: var(--r-pill); overflow: hidden;
+.bs-tap > .df-face.v5-portrait { position: absolute; will-change: transform; left: -6px; bottom: -6px; width: 26px; height: 26px; border-radius: var(--r-pill); overflow: hidden;
   background: var(--surface-sheet); box-shadow: 0 0 0 2px var(--role-crew); pointer-events: none; }
-.bs-room .df-faces { display: flex; justify-content: center; gap: 2px; margin-top: 2px; }
+.bs-room .df-faces { display: flex; will-change: transform; justify-content: center; gap: 2px; margin-top: 2px; }
 .bs-room .df-faces > .v5-portrait { width: 24px; height: 24px; border-radius: var(--r-pill); overflow: hidden; background: var(--surface-sheet); }
 .df-faces > .df-empty { width: 24px; height: 24px; box-sizing: border-box; border: 2px dashed var(--tint-ink-2); border-radius: var(--r-pill); }
 .df-faces > .df-more::after { content: attr(data-more); font: 900 var(--t-caption)/24px var(--f-body); color: var(--ds-text-2); }
