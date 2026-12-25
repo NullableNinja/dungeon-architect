@@ -3740,6 +3740,57 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Content fix the roster check then caught:** Level B13's draft room "Bay 13B" broke the digit-free room-name rule. It is renamed "The Reserved Bay" in roomNames.json and the content07.ts fallback. The battle scene's place label in artLibrary.json is not a room name and is kept.
 - **Evidence:** every `art-source/*/validate.py` passes; roster: 120 room names. [Work log](worklogs/claude/20261225-claude-validators-001.md).
 
+<!-- change: 20261225-claude-v0160-live-001 -->
+### 20261225-claude-v0160-live-001 — v0.16.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.16.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 0207291 (bundle index-pvDbl-FU.js) after 60 s. Live phone smoke: 69 passed .
+<!-- change: 20261225-claude-ca-v2-p7-001 -->
+### 20261225-claude-ca-v2-p7-001 — Competitor Analysis v2, P7: Build v2 (77 cards, sets, Mergers, Shred, pins, Epic pity, Auto presets)
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent). On `v1-int` f8a32d4 (v0.15.0). Not pushed; version unchanged. Implements docs/58 §16 P7.
+- **Engine (the three optional additions only):** four Site Visit `SkillId`s (`SV_SKILL_IDS`; the main game's `SKILL_IDS` unchanged), a `marked` status, a per-skill cadence override (`SkillMod.every`/`offset`). A 600-battle corpus fingerprinted on f8a32d4 before the edit replays 600/600 identical (`tests/v2-battle-replay.test.ts`).
+- **Cards as data:** `src/v04/content/siteVisit/siteVisitCards.json` (mechanics) and `siteVisitCardText.json` (every word, keyed by doc 58 ids for the copy pass): 12 actives, 37 passives, 16 class signatures, 4 pacts, 8 Mergers; v1 ids and numbers kept. Sets (six, tiers add up), Mergers (first slot of every hand once ready; the merge scene in the overlay queue; the Server Closet deals one), one Shred a visit (long-press or Shred), pins (Seniority 3 and 8), the visible Epic pity, Auto-pick presets (menu), three new pacts on M11, M12, M22. Mergers are cadence and volley changes plus small stat lines: doc 58's other hooks need engine changes outside the three allowed.
+- **Lazy chunk:** the main game loads only `siteVisitCore.ts`, `siteVisitSave.ts` and an id index; the mode's JSON moved to `src/v04/content/siteVisit/` (the main game's loaders glob `content/*.json`). Main chunk 1,600.70 → 1,412.34 kB; SiteVisitScreen 63.99 → 192.41 kB.
+- **Balance** (60 seeds × 8, Auto): first visit 27.7% (P6 25.4%); class spread 11.7 (P6 15–47); Merger build 31.3% vs random 13.3% (+17.9); RE/min below a raid at every speed, claim ≤ 1.04 RE; per-rival spread 8–40 (P6 5–52); chapters 7–8 17.9% / 20.6% (P6 14.4% / 13.5%). **Not met:** no card in > 40% of winning builds (top 61%, Team Lunch; v1-like 80%). Retunes kept off saved fights: dayGrowth 1.046, `classKit2` (rules 2), Middle Management +8%, Burnout Culture +25%, Brimstone, Pandemonium and Infernal Holdings leanings.
+- **Saves:** new fields optional and repaired; a fight snapshot records its build rules, so 95 fights recorded on f8a32d4 (`tests/fixtures/site-visit-p6-fights.json`) replay identically; golden saves load; a visit stays under 6 KB.
+- **Evidence:** `tsc` 0; vitest 1911 passed / 2 failed (both pass alone: a 30-seed CEO guard fixed by the Brimstone retune after the run, and `v12-board-stage` axe timing out under load) / 76 skipped; mode suites after the last edit 152/152; LONG guards 52 passed / 1 failed (the known "every envelope opened" idle 38.5 vs 37.5, same numbers as the base); build OK; 12 validators PASS; `site-visit.e2e.mjs` 8 passed (port 4823; new: an evolution, the Merger proposal, the scene, File it); screenshots `/tmp/claude-0/s/497567161513/scratchpad/ca-v2-w2/shots/p7-*.png`. [Work log](worklogs/claude/20261225-claude-ca-v2-p7-001.md).
+- **Shared files touched:** `src/v04/engine/save.ts`, `src/v04/ui/rooms.ts` (one import each), `tools/sim/proposals/siteVisit.ts` (one line), `tests/fixtures/css-baseline.json` (my sheet only). **Open:** the card-share guard; Merger hooks needing engine changes; stand-in card icons; P8 next.
+
+<!-- change: 20261225-claude-ca-v2-p8-001 -->
+### 20261225-claude-ca-v2-p8-001 — Competitor Analysis v2, P8: Field Agents (roster, perks, Training, Field Kit, Chaperone, Album)
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent). On P7 (`20261225-claude-ca-v2-p7-001`, 9ffa86e). Not pushed; version unchanged. Implements docs/58 §16 P8. No battle-engine change.
+- **Roster** (16 slots, class × look family) recruited from today's applicants (Case Files, Exit Interview walk-ins); a second copy is a Training point; referrals (a CEO beaten with a voucher; P6's defectors) recruit at Seniority 1. Sending an applicant recruits them; `startAgentVisit` sends a roster agent.
+- **Perks** from the twelve personalities, **Seniority milestones** (third reroll at 6, gold frame at 10; pins and the senior signature from P7), **Training Records** (five, a point every two Seniority levels plus duplicates), the **Field Kit** (persistent items at four grades, Merge all, Auto-equip best, +15% stat cap, finds and CEO/elite drops filed with the report), the **Chaperone** (one of your crew or the Slime Intern, a second crew `Combatant` that cannot fall or hurt, a stat-free species skill about every 4th action, level by visits joined), the **Album** (+0.5% a recruit, at most +5%). Each enters the build as a hidden card, so fight snapshots replay. Screen: the Field Agents page (paper doll, applicants, roster, Album, Send) and its sheets in the overlay queue; the Chaperone in the fight.
+- **Finding (doc 58 risk 3):** the engine fires the build's run skills for every crew member, so the Chaperone echoes them at power 1 (control effects repeat). Included in the study; stopping it needs an engine flag outside the three allowed additions.
+- **Balance** (60 seeds × 8, Auto, as Field Agents): first visit 27.7% (spread 11.7); chapters 2–8 18.3 / 23.3 / 22.3 / 33.8 / 33.1 / 20.6 / 19.0%; Merger build +9.4 over a random build; RE/min 0.11–0.12 / 0.21–0.23 / 0.34–0.37 (raid 0.20 / 0.39 / 0.79), claim ≤ 1.04 RE; per-rival spread 12–40 (P6 5–52). Not met: top card in 53% of winning builds. Retunes: dayGrowth 1.048, knight `classKit2`, Slagworks' CEO, Pandemonium 1.050.
+- **Saves:** new fields optional and repaired; 16 agents with 40 items under 6 KB; a filed report now keeps each agent's pins (a P7 slip).
+- **Evidence:** `tsc` 0; vitest 137 files, 1929 passed / 0 failed / 76 skipped; LONG guards 52 passed / 1 failed (the known "every envelope opened", idle 38.5 vs 37.5, same as the base); build OK (main 1,416.95 kB; SiteVisitScreen 219.69 kB); 12 validators PASS; `site-visit.e2e.mjs` 10 passed (port 4823; new: recruit, Merge all, Auto-equip, the Album, Send with the Chaperone); screenshots `/tmp/claude-0/s/497567161513/scratchpad/ca-v2-w2/shots/p8-*.png`. [Work log](worklogs/claude/20261225-claude-ca-v2-p8-001.md).
+- **Shared files touched:** `tests/fixtures/css-baseline.json` (my sheet only). **Open:** the card-share guard; the Chaperone's run-skill echo; stand-in art for items and agents; P9–P11.
+
+<!-- change: 20261225-claude-chatgpt-queue-004 -->
+### 20261225-claude-chatgpt-queue-004 — ChatGPT queue items 24–27 and doc 63; item 18 CA-2 to CA-5 GO
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Docs only.
+- New [doc 63](docs/63_CHATGPT_WAVE4.md) and four [queue](docs/CHATGPT_QUEUE.md) items:
+  - 24, the Package C ladder tuning;
+  - 25, the Competitor Analysis Auto-pick card-share study;
+  - 26, the board-shape review and exploit probe;
+  - 27, the v1.0 store kit art.
+- Item 18 opens CA-2 to CA-5, since the item 16 rollout is merged.
+- Items 17–23 have been delivered (PRs #68–#76) and are with the integration team. [Work log](worklogs/claude/20261225-claude-chatgpt-queue-004.md).
+
+<!-- change: 20261225-claude-v0170-001 -->
+### 20261225-claude-v0170-001 — version 0.17.0: Competitor Analysis wave 2 (cards, Mergers, Field Agents)
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merges** wave 2 (`20261225-claude-ca-v2-p7-001`, 9ffa86e; `…-p8-001`, bce3c2b; merge 83ba894) onto v0.16.0.
+- **Conflicts:**
+  - The ledger: both sides kept.
+  - siteVisit.ts: wave 2's file, with the main side's only two edits (the doc 57 `ORIGINAL_THEME_IDS` import and `chapterTheme`) re-applied.
+- **Evidence on v1-int 83ba894:**
+  - tsc clean; build OK;
+  - vitest 2002 passed / 76 skipped / 0 failed;
+  - `LONG_GUARDS=1` v10-balance: 53/53;
+  - site-visit.e2e plus the fresh tab tour: 10 passed.
+- **Decision:** the card-share guard is accepted as a watch item; logged in the [doc 43](docs/43_V1_PLAN.md) decisions log. [Work log](worklogs/claude/20261225-claude-v0170-001.md).
+
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
@@ -3921,3 +3972,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source 1bbdf7aec248c4592d938505709948f7019ba71f (tree 0174e6f81815dce2160ab0122a728a5e156c15ab) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1954 tests (76 skipped), phone smoke 69/69. Previous deployment 107f261.
 - Milestone: Your art: four battle scenes per fight in every dungeon, seven new dungeons (15 in all), the P-B heroes; Package C screens (Branch Offices, Silent Partners, Strategy grid, Directors roster)
 - Evidence: [work log](worklogs/claude/20261225-claude-v0160-publish-001.md); live verification follows.
+
+<!-- change: 20261225-claude-v0170-publish-001 -->
+### 20261225-claude-v0170-publish-001 — Publish v0.17.0 to GitHub Pages
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.17.0 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source ef7461aa0cc1b9dd5f6b164c64164c13ada1b975 (tree c24737c18a629d27bd00d048be7a0a3fb81ce1b6) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 2002 tests (76 skipped), phone smoke 73/73. Previous deployment 0207291.
+- Milestone: Competitor Analysis wave 2: 77 cards, Mergers, Shred and the Epic pity meter, 16 Field Agents with the Field Kit, the Chaperone and the Album
+- Evidence: [work log](worklogs/claude/20261225-claude-v0170-publish-001.md); live verification follows.

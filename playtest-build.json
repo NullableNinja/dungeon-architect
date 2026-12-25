@@ -1,12 +1,12 @@
 {
-  "version": "0.16.0",
-  "milestone": "Your art: four battle scenes per fight in every dungeon, seven new dungeons (15 in all), the P-B heroes; Package C screens (Branch Offices, Silent Partners, Strategy grid, Directors roster)",
+  "version": "0.17.0",
+  "milestone": "Competitor Analysis wave 2: 77 cards, Mergers, Shred and the Epic pity meter, 16 Field Agents with the Field Kit, the Chaperone and the Album",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "1bbdf7aec248c4592d938505709948f7019ba71f",
-  "sourceTree": "0174e6f81815dce2160ab0122a728a5e156c15ab",
-  "automatedTests": { "passed": 1954, "total": 1954, "skipped": 76, "phoneSmoke": "69/69" },
+  "sourceCommit": "ef7461aa0cc1b9dd5f6b164c64164c13ada1b975",
+  "sourceTree": "c24737c18a629d27bd00d048be7a0a3fb81ce1b6",
+  "automatedTests": { "passed": 2002, "total": 2002, "skipped": 76, "phoneSmoke": "73/73" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "107f261"
+  "previousDeployment": "0207291"
 }

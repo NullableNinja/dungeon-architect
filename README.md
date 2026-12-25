@@ -1,5 +1,5 @@
-# Dungeon Architect — v0.16.0
-Playable prototype: https://nullableninja.github.io/dungeon-architect/. Source branch `claude/focused-ptolemy-0g8hln`, pinned to 1bbdf7aec248c4592d938505709948f7019ba71f.
+# Dungeon Architect — v0.17.0
+Playable prototype: https://nullableninja.github.io/dungeon-architect/. Source branch `claude/focused-ptolemy-0g8hln`, pinned to ef7461aa0cc1b9dd5f6b164c64164c13ada1b975.
 
 You run a dungeon corporation. Each raid is one story party of adventurers with a reason to be there, rolling around your dungeon's board: they land on your minion rooms, traps and vaults, and on their own campfires and shrines, while a boss alarm drags them to your mini-boss, mid-boss and Dungeon Heart. Every hero you down drops their gear and soul; if they win, they rob you. Clear a dungeon to open the next (5, 6, 8, 10… raids each, forever) and hire a manager for passive income. Station a named crew of monsters (each with their own look and personality), build and upgrade rooms and traps, pick elemental skills mid-raid, train the company, and level and merge loot at the Blacksmith. Design: [docs/superpowers/specs/2026-12-22-v05-raid-board-design.md](docs/superpowers/specs/2026-12-22-v05-raid-board-design.md).
 Text and art by ChatGPT/Codex, integrated by Claude. v0.4 saves are migrated automatically (company kept; floors retired). Develop in the source branch, not this static artifact.
