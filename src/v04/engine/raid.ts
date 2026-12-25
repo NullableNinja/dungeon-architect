@@ -1,3 +1,4 @@
+import { streakPct } from './activeStreak'; // v1.0 W2 R-074
 import { shareMult } from './buyout';
 import { createRng } from '../../engine/rng';
 import { CLASSES, TUNING } from './data';
@@ -137,6 +138,8 @@ export interface RaidState {
   directive?: DirectiveId;
 }
 export interface RaidOutcome {
+  /** v1.0 W2 R-074: the active-play streak bonus (%) on this raid's gold; absent = none. */
+  streakPct?: number;
   dungeon: number; raidNo: number; won: boolean; abandoned: boolean; partyName: string; line: string;
   gold: number; souls: number; xp: number; items: HeroItem[]; stolenGold: number; stolenItem: HeroItem | null; cleared: boolean; newDungeon: number | null;
   /** Gear auto-equip issued to the crew after the raid. */
@@ -747,6 +750,7 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   const cardSum = (type: string) => r.cards.filter(e => e.type === type).reduce((t, e) => t + e.value, 0);
   const t = talentBonus(c);
   const dm = raidDirectiveMods(r.directive); // v1.0 R-061: the directive's pay changes (none without one)
+  const streak = abandoned ? 0 : streakPct(c); // v1.0 W2 R-074: the active-play streak bonus on raid gold (Decision 9)
   const xp = Math.round(RAID.xpPerRaid * RAID.xpDungeonGrowth ** (n - 1) * (won ? 1 : RAID.xpLossMult) * (r.info.champion ? 2 : 1) * t.xpMult * (1 + dungeonCareerPct(c, d, 'xp_pct') / 100) * pctMult(dm.xpPct)); // v0.7 talents + careers (v0.8 X-06: capped)
   const trained = r.fought.filter(uid => c.monsters.some(m => m.uid === uid));
   let next = addXp(c, trained, xp);
@@ -778,12 +782,12 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   next = { ...next, souls: next.souls + souls };
   if (won) {
     const heroGold = r.heroes.reduce((t, h) => t + h.gold, 0);
-    gold = Math.round((r.pot + r.sack * (1 + RAID.vaultInterestPct / 100) + heroGold) * (1 + goldFind(c, d) / 100) * (1 + cardSum('gold_pct') / 100) * (1 + dungeonCareerPct(c, d, 'gold_pct') / 100) * shareMult(c) * pctMult(dm.goldPct)); // v0.7 careers: gold_pct (v0.8 X-06: capped); buyout shares; v1.0 R-061
+    gold = Math.round((r.pot + r.sack * (1 + RAID.vaultInterestPct / 100) + heroGold) * (1 + goldFind(c, d) / 100) * (1 + cardSum('gold_pct') / 100) * (1 + dungeonCareerPct(c, d, 'gold_pct') / 100) * shareMult(c) * pctMult(dm.goldPct) * (1 + streak / 100)); // v0.7 careers: gold_pct (v0.8 X-06: capped); buyout shares; v1.0 R-061; v1.0 W2 R-074 streak
     next = { ...next, gold: next.gold + gold };
   } else {
     // Consolation: every hero your dungeon downed still pays out, so a losing streak keeps moving you forward.
     const downed = r.heroes.filter(h => h.hp <= 0).length;
-    gold = abandoned ? 0 : Math.round(r.pot * RAID.consolationPct / 100 * downed * shareMult(c) * pctMult(dm.goldPct)); // ruling A-06: Leave forfeits consolation; v1.0 R-061
+    gold = abandoned ? 0 : Math.round(r.pot * RAID.consolationPct / 100 * downed * shareMult(c) * pctMult(dm.goldPct) * (1 + streak / 100)); // ruling A-06: Leave forfeits consolation; v1.0 R-061; v1.0 W2 R-074 streak
     next = { ...next, gold: next.gold + gold };
   }
   // Temp Agency payroll: every temp who fought or is still at a desk, taken from this raid's takings only.
@@ -866,9 +870,10 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
     ...(milestoneCrate ? { milestoneCrate } : {}), // v0.10.3
     ...(nemesis ? { nemesis } : {}), // v1.0 docs/50
     ...(directive ? { directive } : {}), // v1.0 R-061
+    ...(streak > 0 ? { streakPct: streak } : {}), // v1.0 W2 R-074
   };
-  const { lossStreak: streak, ...kept } = next; // v0.9.2 R-071: losses in a row live on the company, so a reload keeps them
-  const losses = won ? 0 : (streak ?? 0) + 1;
+  const { lossStreak: lossRun, ...kept } = next; // v0.9.2 R-071: losses in a row live on the company, so a reload keeps them
+  const losses = won ? 0 : (lossRun ?? 0) + 1;
   if (losses >= AUTOPILOT.pauseAfterLosses) outcome.autopilotPause = { losses }; // v1.0 readiness #2
   const done: CompanyState = {
     ...kept, raid: null, lastOutcome: outcome, ...(won ? {} : { lossStreak: losses }),
@@ -959,7 +964,7 @@ export function recommendedStance(c: CompanyState): StanceId | null {
 /** Diagnostics for tests: how many times a recommendation was simulated (not served from the cache). */
 export const STANCE_ADVICE_RUNS = { n: 0 };
 const REC_CACHE = new WeakMap<object, { c: CompanyState; rec: StanceId }>();
-const REC_SKIP_COMPANY: ReadonlySet<string> = new Set(['lastActive', 'raid']);
+const REC_SKIP_COMPANY: ReadonlySet<string> = new Set(['lastActive', 'activeStreak', 'raid']); // v1.0 W2: the streak never changes a fight
 const REC_SKIP_RAID: ReadonlySet<string> = new Set(['stanceLocked', 'autoStance', 'log']);
 function shallowSame(a: object, b: object, skip: ReadonlySet<string>): boolean {
   if (a === b) return true;

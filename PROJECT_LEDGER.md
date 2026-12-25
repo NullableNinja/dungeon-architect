@@ -4372,3 +4372,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Evidence:** the new `tests/v1-line-pools-2.test.ts` passes 6/6; content-gate and v1-line-pools pass 131/131; the save, raid, battle-control and staffing suites pass 231/231; tsc 0.
 - **Shared files touched:** `V04App.tsx`, `BlacksmithScreen.tsx`, `CompanyScreen.tsx` and `TavernScreen.tsx` (one key each, two in V04App and Blacksmith); `BattleView.tsx` (the caption); `StaffCameo.tsx`; `raid.ts` (settle and one call); `dungeon.ts` (one optional field). [Work log](worklogs/claude/20261225-claude-v1-backlog-003.md).
 
+<!-- change: 20261225-claude-v1-backlog-004 -->
+### 20261225-claude-v1-backlog-004 — v1.0 W2 R-074 (Decision 9): the active-play streak bonus
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team); branch v1-backlog. The values are the lead's (delegated) call and are logged in doc 43's decisions table. This is a material balance rule, for Tommy's playtest.
+- **The rule:** time at the desk without a break adds +1% raid gold (win pot and consolation) every 6 minutes, up to +10% after an hour. A 20-minute session tops out at +3%. The streak cools off after 30 minutes with no action. Losses and Leaves never touch it.
+- **Code:** `engine/activeStreak.ts`; optional `CompanyState.activeStreak`, repaired on load (old saves load unchanged); `RaidOutcome.streakPct`. The app's act chain and the 40 h driver (`tools/sim/marcus.ts`, which runs the continuous and idle guards) stamp presence the same way. The stock `simulatePacing` leaves the streak out, as a conservative lower bound: its early probes (`v08-board-bites` fork value) build their companies from it.
+- **First design rejected:** a raid-count version (+1% a raid, capped at +10%) broke the idle-schedule guard (idle depth at 40 h, D40 against 39.75).
+- **Evidence:** `LONG_GUARDS=1` v10-balance 54/54 (582 s, 4 seeds pace-a–d); `tests/v1-active-streak.test.ts` 4/4; tsc 0.
+- **Shared files touched:** `company.ts`, `save.ts`, `raid.ts`, `simulate.ts`, `tools/sim/marcus.ts`, `V04App.tsx` (the act chain), `tests/perf-lazy-screens.test.tsx` (normalises the per-visit cameo quote, a follow-up to -003). [Work log](worklogs/claude/20261225-claude-v1-backlog-004.md).
+

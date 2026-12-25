@@ -3,6 +3,7 @@ import { newCompany, type CompanyState } from '../engine/company';
 import { newPlayerCompany } from '../engine/newPlayer'; // v0.8 WP-03
 import { stampInterim } from '../engine/firstSession'; // v0.8 WP-03
 import { withStaffBanking } from '../engine/staffing'; // v0.8 X-04
+import { streakPresence } from '../engine/activeStreak'; // v1.0 W2 R-074: a streak left alone 30 min cools off
 import { CONTENT, rankTitle } from '../engine/content';
 import { MAX_RANK, UNLOCKS } from '../engine/data';
 import { abbreviate } from '../engine/format';
@@ -287,7 +288,7 @@ export function V04App() {
       if (!live.current) return current; // v0.9.2 R-001: read-only while another tab owns the company
       try {
         const now = Date.now();
-        const next = boardTick(markPresent(stampInterim(withStaffBanking(current.company, fn, now), now), now), now); // v1.0 R-061: a Board Meeting envelope that arrived is put on the desk; v1.0 readiness #1: the offline taper waits while you play; v0.8 WP-03: the Interim Supervisor clocks in; v0.8 X-04: station changes bank first
+        const next = boardTick(markPresent(stampInterim(withStaffBanking(streakPresence(current.company, now), fn, now), now), now), now); // v1.0 R-061: a Board Meeting envelope that arrived is put on the desk; v1.0 readiness #1: the offline taper waits while you play; v0.8 WP-03: the Interim Supervisor clocks in; v0.8 X-04: station changes bank first
         if (next.rank > current.company.rank) window.setTimeout(() => setCeremony(next.rank), 0);
         const grown = next.monsters.filter(m => (current.company.monsters.find(x => x.uid === m.uid)?.level ?? m.level) < m.level);
         const levelled = grown.length > 0;
