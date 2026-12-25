@@ -2945,3 +2945,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Replaced the source atlases for Knight A, Knight B and Mage A and the three champion portrait cells with the approved P-B style. Source files, appearance IDs, cell order, poses and portrait IDs follow the existing manifests. Reused the selected pilot knight and paladin. The other champions use the same rounded paper treatment and preserve their identity and costume details.
 - Evidence: source geometry and pilot cell checks passed for 72 hero cells and three busts. The runtime slicer produced 36 exact two-pose strips and the radius-9 outline fit all 75 cells in a read-only check. The portrait validator passed and `tests/v05-art.test.ts` passed 19/19. Both pose sizes were reviewed against the original references on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-1-001.md).
 - Next: remaining rollout batches and Claude's processing and playtest. Source assets only.
+
+<!-- change: 20261225-codex-character-rollout-2-001 -->
+### 20261225-codex-character-rollout-2-001 — art: Mage and cleric P-B artwork
+- Date: 2026-12-25 UTC. Codex, queue item 16, rollout 2 of 6, `codex/v1-character-rollout-2` on `b33173e`.
+- Replaced the second mage sheet and both cleric sheets with P-B sprites. Clerics now have ivory and ink-navy uniforms with teal or sky-blue cloth, and their small paper spell marks read against warm floors. Maintained the original file names, 36 appearance IDs and 72 pose indices.
+- Evidence: the unchanged manifest and pilot geometry checks passed for all 72 replaced cells. The runtime slicer matched all 36 strips exactly, the radius-9 outline fit every updated pose, and `tests/v05-art.test.ts` passed 19/19. Reviewed paired sprites at 57 and 85 px on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-2-001.md).
+- Next: the remaining rollout batches and Claude's runtime processing.
