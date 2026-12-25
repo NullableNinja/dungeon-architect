@@ -3054,3 +3054,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Delivered 12 new Doc 56 source scenes and 16 manifest slots, including the four existing variant-1 references. Updated the cumulative stage gallery and added the biome contact sheet.
 - The scoped and cumulative source validators pass, and all 16 decoded stages were reviewed at 390 px with two silhouettes. [Work log](worklogs/codex/20261225-codex-stages-postal-001.md).
 - Ready for review. Claude owns the deterministic scene selection and art processor integration.
+
+<!-- change: 20261225-codex-stages-kitchen-001 -->
+### 20261225-codex-stages-kitchen-001 — Item 14 SC-8 Hell’s Kitchen
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/stages-kitchen` from the SC-7 topic.
+- Delivered 12 new Doc 56 source scenes and 16 manifest slots, including the four existing variant-1 references. Updated the cumulative stage gallery and added the biome contact sheet.
+- The scoped and cumulative source validators pass, and all 16 decoded stages were reviewed at 390 px with two silhouettes. [Work log](worklogs/codex/20261225-codex-stages-kitchen-001.md).
+- Ready for review. Claude owns the deterministic scene selection and art processor integration.
