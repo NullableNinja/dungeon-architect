@@ -5122,3 +5122,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Cause: the Supervisor and Forge explainers open a frame after their screen by design (V1-04, ~120–150 ms); the test's `gotIt` checked once with no wait, so on a loaded machine the card opened after the check and the next bar tap was blocked under it. Not an explainer/guidance queue ordering bug (the bar tap was never delivered under the card).
 - Fix: `gotIt(page, title)` waits up to 5 s for the named, due explainer before closing it.
 - Evidence: before, 1 of 40 failed under CPU load; after, 40/40 twice under the same load and **40/40** with `--repeat-each=40` unloaded. [Work log](worklogs/claude/20261225-claude-qa-fix-004.md).
+<!-- change: 20261225-claude-qa-fix-005 -->
+### 20261225-claude-qa-fix-005 — QA fixes REX22-01/02/07 and the town flake: gates
+- Date: 2026-12-25 UTC. Actor: Claude (QA fixes, `claude/v1-qa-fixes`). Docs only; version unchanged.
+- Gates on b27574c: tsc 0; vitest 185 files / 2511 passed, 161 skipped, 0 failed; `LONG_GUARDS=1` v10-balance 54/54; build OK; full phone e2e (local config, `npx vite preview --port 4871`, `--retries=1 --trace off`) **125 passed, 1 skipped, 0 flaky**; town "drag, tap, keys" `--repeat-each=40` 40/40. No CSS or balance change. [Work log](worklogs/claude/20261225-claude-qa-fix-005.md).
