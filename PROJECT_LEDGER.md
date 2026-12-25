@@ -2957,3 +2957,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Codex, queue item 12, `codex/board-br2` on BR-1.
 - Delivered full Doc 53 source kits and tilted mocks for Basement, Crypt, Vault, Sewer and Tower.
 - Evidence: `python3 -I art-source/board-library/validate.py` → `PASS: BR-2, shared kit and 6 biomes, 41 source WebPs, 186 IDs, 104 stand-ups, 24 empty cells, 7 repeatable surfaces.` Reviewed the new repeats and the required display sizes. [Work log](worklogs/codex/20261225-codex-board-br2-001.md).
+
+<!-- change: 20261225-codex-board-br3-001 -->
+### 20261225-codex-board-br3-001 — art: modular Postal and Kitchen boards
+- Date: 2026-12-25 UTC. Codex, queue item 12, `codex/board-br3` on BR-2.
+- Added the full modular Postal and Kitchen sets with both B7 stop sheets and two mocks. The cumulative library now covers eight biomes and the shared kit.
+- Evidence: `python3 -I art-source/board-library/validate.py` → `PASS: BR-3, shared kit and 8 biomes, 55 source WebPs, 276 IDs, 136 stand-ups, 32 empty cells, 9 repeatable surfaces.` Reviewed both repeats and all new stop cells at 56 px. [Work log](worklogs/codex/20261225-codex-board-br3-001.md).
+- Next: Claude reviews the three stacked source PRs in order and verifies the boards in the runtime.
