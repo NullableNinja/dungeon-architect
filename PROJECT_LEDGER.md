@@ -4176,3 +4176,12 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-decisions-006 — Tommy: the new Lords get their own abilities, and the new dungeons their own loot pools
 - Date: 2026-12-25 UTC. Actor: Claude (lead), recording Tommy's decision ("Yes, give the Lords their own abilities and loot pools").
 - Logged in the [doc 43](docs/43_V1_PLAN.md) decisions log. A build team starts now. [Work log](worklogs/claude/20261225-claude-decisions-006.md).
+
+<!-- change: 20261225-claude-pkgD-feel-001 -->
+### 20261225-claude-pkgD-feel-001 — Package D feel step 1: collect and the odometer (prototype 04)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end sub-agent, Package D feel). Worktree branch from 0cd5b60 (v0.19.0); not pushed; version unchanged.
+- **One Odometer** (`src/v04/ui/system/Odometer.tsx`): rolling digit columns, transform only (Web Animations); 400 + 160·log10|Δ| ms up (≤ 1,200), 250 ms down (red, a 2% dip, a descending tick); full digits below 100K; the final value is the only text. Pack 2's `odometer_tick` / `odometer_land` wired. Used by the HUD (gold, souls) and the raid wallet.
+- **Collect** (`system/collect.ts`): source → travel → landing → settle (burst, "+N", 10 chits on arcs, stub bumps a semitone apart, the odometer starts on the first landing, a "· N min of work" caption). The engine pays one frame after the paint; the wallet holds its number until the first chit lands. The away sheet's Collect all (falls after the last chit), the goals strip and the HQ pill use it. **Spend** floats "−N" at the control just pressed while the wallet ticks down.
+- Reduced motion: no roll and no travel; the final number with a highlight; the sounds stay.
+- Shared files touched: V04App.tsx (the HQ pill), RaidView.tsx (the raid wallet line), away.css (dead rules removed; baseline lowered).
+- Evidence: tsc 0; tests/v1-odometer.test.tsx 11/11; the 17 files that render the HUD, away sheet, goals strip or raid 305/305; screenshots in the session scratchpad `pkgD-feel/01-*`. Full gates in the gate run. [Work log](worklogs/claude/20261225-claude-pkgD-feel-001.md).

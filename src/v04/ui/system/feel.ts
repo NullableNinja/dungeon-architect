@@ -30,12 +30,21 @@ export function useMotionMode(): MotionChoice {
 // ---------- the press: .is-pressed on pointerdown, in the same frame as the touch (D2 §7.9 rule 1) ----------
 let pressed: Element | null = null;
 let installed = false;
+/** The control the player touched or clicked last, and when: a spend floats its "−N" there (system/collect.ts). */
+let lastTouch: { el: Element; at: number } | null = null;
+/** The control the player pressed within the last `ms` (the button that just spent gold), or null. */
+export function recentPress(ms = 800): Element | null {
+  return lastTouch && Date.now() - lastTouch.at <= ms && lastTouch.el.isConnected ? lastTouch.el : null;
+}
 /** Install the one press listener (idempotent). Every `.ds-press` element scales on touch-down and springs back. */
 export function installPress(doc: Document | undefined = typeof document === 'undefined' ? undefined : document): void {
   if (installed || !doc) return;
   installed = true;
   const release = () => { pressed?.classList.remove('is-pressed'); pressed = null; };
+  const note = (e: Event) => { const t = (e.target as Element | null)?.closest?.('button, [role="button"], a'); if (t) lastTouch = { el: t, at: Date.now() }; };
+  doc.addEventListener('click', note, { capture: true, passive: true });
   doc.addEventListener('pointerdown', e => {
+    note(e);
     const el = (e.target as Element | null)?.closest?.('.ds-press');
     if (!el || el.getAttribute('aria-disabled') === 'true') return;
     release();

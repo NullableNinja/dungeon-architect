@@ -36,7 +36,7 @@ import { pushToast, ToastHost } from './shell/Toast';
 import { prefersReducedMotion } from './juice/motion'; // v1.0 W6: the ceremony's confetti_burst
 import { DailyBriefingPanel } from './DailyBriefing';
 import { requestOrientation } from './help/seen';
-import { collectAll, markPresent } from '../engine/away';
+import { awaySummary, collectAll, markPresent } from '../engine/away';
 import { boardTick, envelopesHeld } from '../engine/boardMeeting'; // v1.0 R-061
 import { autoStaff } from '../engine/staffing';
 import { dismissOutcome } from '../engine/raid';
@@ -90,7 +90,8 @@ import { FIRST_HOME_TOUR } from './guide/tours';
 import { emptyBossDesk } from './guide/Cues';
 import { featureUnlock } from '../engine/unlocks';
 // Package D (docs/proposals/pkg-D §2): the feel library and the system's primitives
-import { cleanMotion, installPress, motionMode, setMotionChoice, type MotionChoice } from './system/feel';
+import { cleanMotion, installPress, motionMode, recentPress, setMotionChoice, type MotionChoice } from './system/feel';
+import { collect as collectFx } from './system/collect'; // Package D §6: collect and the odometer
 import { Segment } from './system/primitives';
 
 /** The v0.9 tab names: badges, explainers and the lazy chunks still key on them (rooms.ts maps them to rooms). */
@@ -468,7 +469,7 @@ export function V04App() {
   const today = localDateKey(new Date(clock));
   const quick = useMemo(() => quickActions(company, clock, today), [company, clock, today]);
   const quickAction = (id: QuickId) => {
-    if (id === 'collect') { act(c => collectAll(c, Date.now()), 'coin'); buzz(20); }
+    if (id === 'collect') { const all = awaySummary(company, Date.now()); collectFx({ from: recentPress(), gold: all.gold, souls: all.souls }, () => act(c => collectAll(c, Date.now()))); buzz(20); } // Package D §6: the HQ pill
     else if (id === 'staff') act(c => autoStaff(c, frontierOf(c).n), 'level');
     else if (id === 'hire') go({ room: 'hire' });
     else if (id === 'briefing') { play('tap'); setShellSheet('briefing'); }

@@ -1,0 +1,74 @@
+/*
+ * Package D feel (docs/proposals/pkg-D §6–7): the Odometer, the collect choreography (burst, "+N", chits, caption),
+ * the spend float and the reward ladder. Built on system.css's tokens (tests/v1-system-lint.test.ts: below section 3
+ * there is no raw colour, duration, curve or off-scale font size). Every motion is transform or opacity.
+ * Sections: 1 tokens · 2 motion modes · 3 Odometer · 4 collect and spend · 5 the reward ladder · 6 keyframes
+ */
+
+/* =====================================================================================================================
+   1. Tokens
+   ================================================================================================================== */
+:root {
+  --odo-lh: 1.15em;
+  --m-float: 700ms; --m-caption: 1500ms; --m-ladder-s: 700ms; --m-ladder-m: 1200ms; --m-ladder-b: 2200ms; --m-ladder-h: 3600ms;
+  --chit-gold: var(--v9-mustard); --chit-gold-edge: var(--v9-mustard-dk); --chit-soul: var(--v9-plum); --chit-soul-edge: var(--v9-plum-dk);
+  --chit-shine: rgb(255 255 255 / .45);
+  --float-ink: var(--v9-mustard-ink); --float-halo: 0 1px 0 var(--v9-page-hi), 0 0 6px var(--v9-page-hi);
+  --ladder-dim: rgb(20 14 12 / .42); --ladder-dim-h: rgb(20 14 12 / .6);
+}
+
+/* =====================================================================================================================
+   2. Motion modes: Reduced keeps every element and only drops the travel (system.css turns animations into 1 ms steps)
+   ================================================================================================================== */
+:root[data-motion='reduced'] .ds-chit { display: none; }
+
+/* =====================================================================================================================
+   3. Odometer: aria-hidden digit columns (a CSS strip of 0–9 three times) and a hidden copy of the final number
+   ================================================================================================================== */
+.ds-odo { position: relative; display: inline-flex; align-items: baseline; font: inherit; font-variant-numeric: tabular-nums; white-space: nowrap;
+  transition: color var(--m-base) var(--e-out); }
+.ds-odo-face { display: inline-flex; align-items: flex-end; perspective: 200px; }
+.ds-odo-col { display: inline-block; width: 1ch; height: var(--odo-lh); overflow: hidden; overflow-x: visible; overflow-y: clip; text-align: center; vertical-align: bottom; }
+.ds-odo-strip { display: block; line-height: var(--odo-lh); white-space: pre; font-style: normal; will-change: transform; }
+.ds-odo-strip::before { content: '0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9'; }
+.ds-odo-ch { display: inline-block; line-height: var(--odo-lh); transform-origin: 50% 70%; }
+.ds-odo-ch::before { content: attr(data-ch); }
+.ds-odo[data-dir='up'] { color: var(--role-reward); }
+.ds-odo[data-dir='down'] { color: var(--role-danger-ink); }
+.ds-coin .ds-odo[data-dir='down'] { color: var(--role-free); }
+
+/* =====================================================================================================================
+   4. Collect and spend (system/collect.ts): the "+N" at the source, the chits, the caption under the wallet
+   ================================================================================================================== */
+.ds-chit { position: fixed; left: 0; top: 0; z-index: 90; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: var(--r-pill); pointer-events: none;
+  background: var(--chit-gold); box-shadow: 1px 2px 0 var(--chit-gold-edge), inset 1px 1px 0 var(--chit-shine); will-change: transform, opacity; }
+.ds-chit.is-soul { background: var(--chit-soul); box-shadow: 1px 2px 0 var(--chit-soul-edge), inset 1px 1px 0 var(--chit-shine); }
+.ds-float { position: fixed; left: 0; top: 0; z-index: 91; pointer-events: none; font: 400 var(--t-h1)/1 var(--f-brush); color: var(--float-ink);
+  text-shadow: var(--float-halo); white-space: nowrap; will-change: transform, opacity; }
+.ds-float.is-big { font-size: var(--t-display); }
+.ds-float.is-spend { font-size: var(--t-h2); color: var(--role-danger-ink); }
+.ds-caption { position: fixed; z-index: 92; pointer-events: none; padding: var(--s1) var(--s2); border-radius: var(--r-chit); background: var(--frame);
+  color: var(--ds-on-dark); font: 400 var(--t-caption)/1.3 var(--f-body); white-space: nowrap; box-shadow: var(--lift-1);
+  animation: ds-caption var(--m-caption) var(--e-out) both; }
+
+/* =====================================================================================================================
+   5. The reward ladder (system/ladder.ts): S · M · B · H. A ceremony root carries data-tier and --lad-ms.
+   ================================================================================================================== */
+.ds-ladder { --lad-ms: var(--m-ladder-m); }
+.ds-ladder[data-tier='S'] { --lad-ms: var(--m-ladder-s); }
+.ds-ladder[data-tier='B'] { --lad-ms: var(--m-ladder-b); }
+.ds-ladder[data-tier='H'] { --lad-ms: var(--m-ladder-h); }
+.ds-ladder-dim { position: fixed; inset: 0; z-index: -1; background: var(--ladder-dim); pointer-events: none; animation: ds-fade-in var(--m-fast) var(--e-out) both; }
+.ds-ladder[data-tier='H'] .ds-ladder-dim { background: var(--ladder-dim-h); }
+.ds-ladder-shake { animation: ds-ladder-shake var(--m-pop) var(--e-out) 2; }
+.ds-ladder-burst { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: var(--r-pill); pointer-events: none;
+  border: 3px solid var(--role-reward); opacity: 0; animation: ds-ladder-burst var(--m-ring) var(--e-out) both; }
+.ds-ladder-skip { min-height: var(--tap); min-width: var(--tap); padding: 0 var(--s4); border: 0; border-radius: var(--r-pill); background: transparent;
+  color: var(--ds-text-2); font: 400 var(--t-caption)/1 var(--f-body); }
+
+/* =====================================================================================================================
+   6. Keyframes
+   ================================================================================================================== */
+@keyframes ds-caption { 0% { opacity: 0; transform: translate(-50%, -4px); } 12%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 0); } }
+@keyframes ds-ladder-shake { 0%, 100% { transform: none; } 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+@keyframes ds-ladder-burst { 0% { opacity: .9; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.8); } }
