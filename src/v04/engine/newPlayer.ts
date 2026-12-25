@@ -5,7 +5,7 @@
 import { newCompany, type CompanyState } from './company';
 import { chooseBuild, chooseMemo, choosePath, pickOffer, resolveRaidBattle, rollDie, startRaid } from './raid';
 import { dungeonOf, layoutOf } from './dungeon';
-import { walk } from './board';
+import { isBranchStart, walk } from './board';
 
 type ForkPolicy = 'outer' | 'shortcut' | 'landing';
 export interface FirstRaidReport { won: boolean; rolls: number; roomFights: number; trapHits: number }
@@ -25,7 +25,7 @@ export function rehearseFirstRaid(c0: CompanyState, policy: ForkPolicy = 'outer'
         const end = walk(layout, fork.at, fork.steps, o).path.at(-1)!, t = d.tiles[end]!;
         return t.kind === 'minion_room' && (d.rooms[String(end)] ?? []).length ? 3 : t.kind === 'trap' ? 2 : t.kind === 'campfire' || t.kind === 'vault' ? -1 : 0;
       };
-      const shortcut = fork.options.find(o => layout.chords.some(ch => ch.nodes[0] === o)) ?? fork.options[0]!;
+      const shortcut = fork.options.find(o => isBranchStart(layout, o)) ?? fork.options[0]!;
       const outer = fork.options.find(o => o !== shortcut) ?? fork.options[0]!;
       const o = policy === 'outer' ? outer : policy === 'shortcut' ? shortcut : fork.options.reduce((b, x) => (score(x) > score(b) ? x : b), fork.options[0]!);
       c = choosePath(c, o); landed();

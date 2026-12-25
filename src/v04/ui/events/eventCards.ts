@@ -98,6 +98,8 @@ function landingCard(e: Landing, key: string): EventCard | null {
       const step = ev.step ?? (e.text.startsWith('The boss alarm') ? 'alarm' : /unstaffed|empty/.test(e.text) ? 'unstaffed' : 'past');
       if (step === 'alarm') return { ...base, tile: null, tone: 'good', icon: { type: 'tile', id: gate }, fx: { id: 'crit_burst' }, stamp: 'Boss alarm',
         headline: `Boss alarm! ${name}`, why: `The alarm reached turn ${e.turn}, so the party is dragged into your ${GATE_NAME[gate]} room.` };
+      if (step === 'door') return { ...base, tile: null, tone: 'good', icon: { type: 'tile', id: gate }, fx: { id: 'crit_burst' }, stamp: 'The Heart', // v0.12 run boards
+        headline: `The end of the road: ${name}`, why: 'On a long road the Heart waits at the end: the party walked up to its door, and your final boss is there.' };
       if (step === 'unstaffed') return { ...base, tile: null, tone: 'bad', icon: { type: 'tile', id: gate }, headline: `${name}: nobody home`, why: 'The boss room is unstaffed, so they stroll past. Post a boss there.' };
       return { ...base, tile: null, tone: 'bad', icon: { type: 'tile', id: gate }, fx: { id: 'dodge_whoosh' }, headline: `The party got past ${name}`, why: 'They beat your boss crew. Their next boss alarm is further on.' };
     }

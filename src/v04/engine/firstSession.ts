@@ -40,7 +40,7 @@ export const interimWaiting = (d: DungeonState): boolean => isInterim(d) && !Num
 
 /** Breadth-first route distance from START over the floor plan. */
 function routeDistance(d: DungeonState): number[] {
-  const layout = boardLayout(d.tiles.length, d.chords ?? 0);
+  const layout = boardLayout(d.tiles.length, d.chords ?? 0, d.shape ?? 'ring');
   const dist = Array<number>(d.tiles.length).fill(Infinity);
   dist[0] = 0;
   const queue = [0];

@@ -74,6 +74,7 @@ import { buildLabel } from './buildInfo';
 import { YourStats } from './juice/YourStats'; // v1 juice R-067
 import { DeviceStatus, SaveCode, UpdateToast } from './platform/Platform'; // v1.0 W8 (docs/46_PLATFORM.md)
 import { cleanFont, cleanSize, TextSettings, useTextPrefs, type FontChoice, type TextSize } from './a11y/textPrefs'; // v1.0 W5 R-042
+import { BOARD_PREFS, cleanBoardPref, setBoardPref, type BoardPref } from './board/boardPref'; // v0.12
 import { announce, ensureLiveRegion } from './a11y/announce'; // v1.0 W5 R-087
 // v1.0 polish (docs/43 W3/W4): the shift report (R-026), Tips & memos replays and the New departments tray (R-057)
 import { ShiftReportCard, useShift } from './polish/ShiftReport';
@@ -118,12 +119,13 @@ const AUTOPILOTS: readonly string[] = ['off', 'roll', 'path', 'continue'] satisf
  * Saved settings (sound, vibration, speed and the autopilot mode). v0.8 WP-09: the autopilot mode survives a reload,
  * so a reload mid-Auto-continue resumes Auto-continue; an unknown stored mode falls back to Off.
  */
-export function readSettings(storage?: Pick<Storage, 'getItem'>): { sound: boolean; haptics: boolean; speed: number; autopilot: Autopilot; font: FontChoice; textSize: TextSize } {
-  const base = { sound: true, haptics: true, speed: 1, autopilot: 'off' as Autopilot, font: 'hand' as FontChoice, textSize: 'normal' as TextSize };
+export function readSettings(storage?: Pick<Storage, 'getItem'>): { sound: boolean; haptics: boolean; speed: number; autopilot: Autopilot; font: FontChoice; textSize: TextSize; board: BoardPref } {
+  const base = { sound: true, haptics: true, speed: 1, autopilot: 'off' as Autopilot, font: 'hand' as FontChoice, textSize: 'normal' as TextSize, board: 'diorama' as BoardPref };
   try {
     const saved = { ...base, ...JSON.parse(storage?.getItem(SETTINGS_KEY) ?? '{}') };
     // v1.0 W5 R-042: the text options (an unknown stored value falls back to the default, like the autopilot mode)
     saved.font = cleanFont(saved.font); saved.textSize = cleanSize(saved.textSize);
+    saved.board = cleanBoardPref(saved.board); // v0.12 Settings › Board
     return AUTOPILOTS.includes(saved.autopilot) ? saved : { ...saved, autopilot: 'off' };
   } catch { return base; }
 }
@@ -167,7 +169,8 @@ export function V04App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [wallet, setWallet] = useState<Currency | null>(null); // v0.8 WP-14
   const [gearSection, setGearSection] = useState<{ tab: GearSection; key: number }>({ tab: 'inventory', key: 0 }); // v0.8 rollout: "Show me"
-  const [settings, setSettings] = useState(() => readSettings(typeof window === 'undefined' ? undefined : window.localStorage));
+  // v0.12: the Board setting is also a store BoardStage reads; set before any board mounts, then on every change.
+  const [settings, setSettings] = useState(() => { const s = readSettings(typeof window === 'undefined' ? undefined : window.localStorage); setBoardPref(s.board); return s; });
   const saveBlocked = useRef(!!loadError);
   // v0.9.2 R-001: 'elsewhere' while another tab owns the company (this one is read-only); R-004: the last failed write.
   const [tabMode, setTabMode] = useState<'live' | 'elsewhere'>('live');
@@ -511,6 +514,9 @@ export function V04App() {
         <label className="v4-toggle"><input type="checkbox" checked={settings.sound} onChange={e => setSettings((s: typeof settings) => ({ ...s, sound: e.target.checked }))} /> Sound effects</label>
         <label className="v4-toggle"><input type="checkbox" checked={settings.haptics} onChange={e => setSettings((s: typeof settings) => ({ ...s, haptics: e.target.checked }))} /> Vibration</label>
         <TextSettings font={settings.font} size={settings.textSize} onFont={font => setSettings((s: typeof settings) => ({ ...s, font }))} onSize={textSize => setSettings((s: typeof settings) => ({ ...s, textSize }))} />{/* v1.0 W5 R-042 */}
+        <fieldset className="v12-board-setting" data-setting="board"><legend>Board</legend>{/* v0.12 (docs/53 §7.1 decision 5) */}
+          {BOARD_PREFS.map(b => <label key={b.id} className="v4-toggle"><input type="radio" name="board-pref" value={b.id} checked={settings.board === b.id} onChange={() => { setBoardPref(b.id); setSettings((s: typeof settings) => ({ ...s, board: b.id })); }} /> {b.label}<small className="v4-muted"> {b.hint}</small></label>)}
+        </fieldset>
         <button type="button" className="v4-secondary v1p-clock-btn" data-clock-out onClick={clockOut}>Clock out</button>{/* v1.0 polish R-026; v1.0 UX pass 2 (C3): near the top */}
         <p className="v4-muted small v8u-setting-note">Ends this shift. A one-page shift report waits for you next time you open the company.</p>
         {/* v0.8 rollout: veterans and testers can open every department at once (saved with the company). */}

@@ -1,0 +1,117 @@
+/* v0.12 Board Stage (docs/53 §5–§7.1). One tilted plane + a flat overlay. No CSS filter on any stand-up (docs/53 §5.5:
+   per-element filters were the biggest cost); outlines and shadows are box-shadows or drawn shapes. Palette: the
+   doc 53 anchors (cream, ink, ember, teal, mustard, plum, basalt, kraft). */
+.bs-viewport { position: relative; overflow: hidden; touch-action: pan-y; }
+.bs-viewport.bs-home { min-height: 380px; touch-action: none; }
+.bs-stage { position: absolute; inset: 0; overflow: hidden; contain: layout paint;
+  background: radial-gradient(120% 75% at 50% 78%, #4a3027, #1f1613 72%); --bs-lip: #2a1c17; --bs-cream: #F8F1E3; --bs-ink: #23304B; }
+.bs-stage.bs-run { background: radial-gradient(120% 80% at 50% 85%, #3b2c42, #17111d 72%); --bs-lip: #2a1d2c; }
+.bs-plane { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; backface-visibility: hidden; }
+.bs-floor { position: absolute; inset: 0; border-radius: 28px; background: #3a2f2c center / 100% 100% no-repeat;
+  box-shadow: 0 0 0 16px #2a1712, 0 0 0 19px #6a3a22; }
+.bs-floor-run { background-size: 100% auto; background-repeat: repeat-y; background-position: center bottom; border-radius: 18px; }
+.bs-floor::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(rgb(20 10 8 / .28), rgb(20 10 8 / .05) 35%, rgb(20 10 8 / .18)); }
+.bs-walk { position: absolute; left: 0; top: 0; overflow: visible; }
+.bs-walk line { stroke-linecap: round; }
+.bs-walk-lip { stroke: var(--bs-lip); stroke-width: 50; }
+.bs-walk-top { stroke: #c89b6a; stroke-width: 42; }
+.bs-lift { fill: none; stroke: #7b4799; stroke-width: 10; stroke-dasharray: 18 14; stroke-linejoin: round; opacity: .85; }
+.bs-slab { position: absolute; border-radius: 12px; background: #e9cf8f; box-shadow: 0 8px 0 var(--bs-lip), 0 0 0 3px #fff8; overflow: hidden; display: grid; place-items: center; }
+.bs-slab > .v5-icon, .bs-slab > span, .bs-slab > img { width: 100%; height: 100%; }
+.bs-slab img { width: 100%; height: 100%; object-fit: cover; }
+.bs-ash { opacity: .55; }
+
+.bs-over { position: absolute; inset: 0; pointer-events: none; }
+.bs-over > * { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.bs-stand, .bs-room, .bs-token, .bs-ring, .bs-promo, .bs-callout { transform-origin: 50% 100%; }
+.bs-stand { pointer-events: none; }
+.bs-stand > * { display: block; width: 100%; }
+.bs-stand img { width: 100%; height: auto; }
+/* the cardboard foot under every stand-up (doc 53 K1 stands in until the art lands) */
+.bs-stand::after, .bs-token-base { content: ''; position: absolute; left: 12%; right: 12%; bottom: -5px; height: 12px; border-radius: 50%; background: rgb(0 0 0 / .42); z-index: -1; }
+.bs-monster .v5-char, .bs-monster > * { aspect-ratio: 1; }
+.bs-trap > .v5-icon { width: 100%; height: auto; aspect-ratio: 1; }
+.bs-prop { opacity: .95; }
+
+.bs-room-stand { pointer-events: none; }
+.bs-room-art { display: block; width: 100%; }
+.bs-room-boss { position: absolute; right: -14%; bottom: 6%; width: 50%; }
+.bs-room-boss > * { width: 100%; aspect-ratio: 1; }
+.bs-room-stand.done .bs-room-art { opacity: .6; }
+/* the name plate is the boss room's button: never scaled, so its text keeps 12 px and up and it stays 44 px tall */
+.bs-room { pointer-events: auto; display: grid; gap: 1px; align-content: center; min-height: 44px; min-width: 120px; max-width: 164px; padding: 4px 10px 5px; border: 0; border-radius: 4px;
+  background: var(--bs-cream); color: var(--bs-ink); font: inherit; text-align: center; box-shadow: 0 3px 6px rgb(0 0 0 / .4); cursor: default; }
+.bs-room.tappable { cursor: pointer; }
+.bs-room b { display: flex; gap: 4px; align-items: center; justify-content: center; font: 800 13px/1.15 var(--v9-body, system-ui, sans-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bs-room b .v8b-tag { position: static; --tag: 18px; }
+.bs-room small { font: 700 12px/1.2 var(--v9-body, system-ui, sans-serif); color: #4a5672; white-space: nowrap; }
+.bs-room.next { box-shadow: 0 0 0 3px #EAAA25, 0 3px 6px rgb(0 0 0 / .4); }
+.bs-room.done { opacity: .85; }
+.bs-room:focus-visible { outline: 3px solid #EAAA25; outline-offset: 4px; }
+
+.bs-over > .bs-token { pointer-events: none; width: 128px; height: 128px; transform-origin: 50% 100%; }
+.bs-token .bs-token-base { left: 4%; right: 4%; bottom: -10px; height: 26px; background: radial-gradient(closest-side, #fff3c4, #EAAA25 60%, rgb(234 170 37 / 0)); z-index: -1; }
+.bs-token .v5-char { width: 100%; height: 100%; }
+.bs-count { pointer-events: none; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: #D8401C; color: #fff; font: 900 13px/24px var(--v9-body, system-ui, sans-serif); text-align: center; box-shadow: 0 0 0 2px #fff; }
+.bs-token .v5-token-count { right: 2px; top: 4px; min-width: 22px; height: 22px; font-size: 13px; }
+
+/* tap targets: a clear box over each slab (at least 48 px), with the category marker and the step number */
+.bs-tap { pointer-events: auto; transform-origin: 0 0; border: 0; padding: 0; margin: 0; background: transparent; border-radius: 12px; color: inherit; font: inherit;
+  display: block; cursor: default; }
+button.bs-tap { cursor: pointer; }
+.bs-tap > .v8b-tag { position: absolute; right: -6px; top: -10px; transition: opacity .2s; }
+.bs-tap > .a11y-ring { position: absolute; inset: 0; border-radius: 12px; pointer-events: none; }
+.bs-tap.bs-quiet > .v8b-tag, .bs-tap.bs-quiet > .a11y-ring { opacity: 0; }
+.bs-tap.reach { box-shadow: 0 0 0 3px #fff3dc, 0 0 18px 4px rgb(255 209 102 / .7); }
+.bs-tap.fork-option { box-shadow: 0 0 0 4px #EAAA25, 0 0 26px 8px rgb(234 170 37 / .75); animation: bs-fork 1s ease-in-out infinite alternate; }
+.bs-tap.here { box-shadow: 0 0 0 3px #fff; }
+.bs-tap:focus-visible { outline: 3px solid #EAAA25; outline-offset: 3px; }
+.bs-tap > :is(.bs-step, .bs-level, .bs-staff)[data-badge]::before { content: attr(data-badge); }
+.bs-tap > .bs-step { position: absolute; left: 50%; top: -30px; translate: -50% 0; min-width: 28px; height: 28px; padding: 0 7px; border-radius: 14px;
+  background: var(--bs-ink); color: #fff; font: 900 15px/28px var(--v9-body, system-ui, sans-serif); text-align: center; box-shadow: 0 0 0 2.5px #fff, 0 3px 5px rgb(0 0 0 / .4); }
+.bs-tap > .bs-level, .bs-tap > .bs-staff { position: absolute; bottom: -8px; min-width: 24px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--bs-cream); color: var(--bs-ink);
+  font: 800 12px/22px var(--v9-body, system-ui, sans-serif); text-align: center; box-shadow: 0 0 0 2px var(--bs-ink); }
+.bs-tap > .bs-level { left: -4px; } .bs-tap > .bs-staff { right: -4px; }
+.bs-tap > .bs-staff.empty { background: #D8401C; color: #fff; } .bs-tap > .bs-staff.full { background: #23968B; color: #fff; }
+.bs-corridor { pointer-events: none; padding: 3px 8px; border-radius: 4px; background: #EAAA25; color: var(--bs-ink);
+  font: 800 12px/1.2 var(--v9-body, system-ui, sans-serif); white-space: nowrap; box-shadow: 0 2px 4px rgb(0 0 0 / .4); }
+@keyframes bs-fork { to { box-shadow: 0 0 0 4px #EAAA25, 0 0 34px 12px rgb(234 170 37 / .9); } }
+
+.bs-ring { border-radius: 50%; border: 6px solid #fff3dc; pointer-events: none; animation: bs-ring .6s ease-out forwards; }
+@keyframes bs-ring { from { opacity: .95; scale: .4; } to { opacity: 0; scale: 1.5; } }
+.bs-promo { pointer-events: none; }
+.bs-promo b { display: block; padding: 6px 12px; background: #D8401C; color: #fff6e6; border-radius: 4px; font: 800 14px/1.1 var(--v9-body, system-ui, sans-serif); box-shadow: 0 0 0 3px #fff; white-space: nowrap; }
+.bs-callout { pointer-events: none; }
+
+/* B: the progress rail beside the road (the party against the boss rooms and the Heart) */
+.bs-rail { position: absolute; right: 8px; top: 12%; bottom: 12%; width: 22px; border-radius: 11px; background: rgb(248 241 227 / .88); box-shadow: 0 3px 8px rgb(0 0 0 / .45); pointer-events: none; z-index: 5000; }
+.bs-rail > * { position: absolute; left: 50%; translate: -50% 50%; }
+.bs-rail-boss { width: 10px; height: 10px; border-radius: 2px; rotate: 45deg; background: #D8401C; }
+.bs-rail-boss.done { background: #8a8a8a; }
+.bs-rail-heart { width: 14px; height: 14px; border-radius: 3px; rotate: 45deg; background: #7B4799; box-shadow: 0 0 0 2px #fff; }
+.bs-rail b { width: 16px; height: 16px; border-radius: 50%; background: var(--bs-ink); box-shadow: 0 0 0 2px #fff; transition: bottom .3s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bs-ring, .bs-tap.fork-option { animation: none; }
+  .bs-rail b { transition: none; }
+}
+
+/* v0.12 the update note (Dungeons screen), Settings › Board and Remodel's Renovate panel */
+.v12-board-note { display: grid; gap: 4px; margin: 8px 0; padding: 10px 12px; border-radius: 6px; background: #fbe48f; color: #23304B; box-shadow: 0 3px 8px rgb(0 0 0 / .3); }
+.v12-board-note b { font-size: 15px; }
+.v12-board-note span, .v12-board-note li { font-size: 13px; line-height: 1.3; }
+.v12-board-note ul { margin: 0; padding-left: 18px; }
+.v12-board-note button { justify-self: end; min-height: 44px; min-width: 64px; }
+.v12-board-setting { border: 0; margin: 6px 0; padding: 0; display: grid; gap: 2px; }
+.v12-board-setting legend { font-weight: 800; padding: 0; margin-bottom: 2px; }
+.v12-board-setting label { min-height: 44px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.v12-board-setting small { font-size: 12px; flex-basis: 100%; padding-left: 28px; margin-top: -6px; }
+.v12-renovate { margin: 8px 0; }
+.v12-shape-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.v12-shape { min-height: 48px; min-width: 120px; padding: 6px 10px; border-radius: 8px; border: 2px solid #23304B; background: #F8F1E3; color: #23304B; display: grid; gap: 2px; text-align: left; font: inherit; }
+.v12-shape b { font-size: 14px; } .v12-shape small { font-size: 12px; color: #4a5672; }
+.v12-shape[aria-pressed='true'] { background: #23304B; color: #F8F1E3; } .v12-shape[aria-pressed='true'] small { color: #e9cf8f; }
+.v12-shape:disabled { opacity: .7; }
+.v12-renovate-confirm { margin-top: 8px; padding: 10px; border-radius: 6px; background: #fff8e8; box-shadow: 0 2px 6px rgb(0 0 0 / .2); font-size: 13px; }
+.v12-renovate-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.v12-renovate-actions button { min-height: 44px; }
