@@ -8,7 +8,7 @@ import data from '../content/siteVisit/siteVisitEvents.json';
 import type { SeededRng } from '../../engine/rng';
 import { visitCard, VISIT_CARDS } from './siteVisitData';
 import type { DayKind } from './siteVisitData';
-import { RIVALS } from './siteVisitRivals';
+import { RIVALS, copyPick } from './siteVisitRivals';
 import { activeSlotsOf, isActiveCard } from './siteVisitCore';
 
 export type EventKind = 'treasure' | 'shrine' | 'merchant' | 'mystery' | 'rare' | 'secret';
@@ -49,6 +49,8 @@ export interface VisitEvent {
   rival?: string; weight?: number; base?: boolean; when?: Cond; multi?: boolean; family?: 'petty'; prize?: PrizeGame; art?: string;
   /** Auto's rules: the first whose `when` holds and whose choice can be taken (never a pact, never Red Tape). */
   auto?: { when?: Cond; choice: number }[];
+  /** A secret room's Walk past (copy): the Bullseye door's walk-on button shows one, picked by `walkPast`. */
+  pass?: { label: string; effect: string };
 }
 export interface PrizeTier { id: string; p: number; re: number }
 
@@ -78,6 +80,14 @@ export const EVENTS: readonly VisitEvent[] = raw.events.map(e => {
   return e;
 });
 const BY_ID = new Map(EVENTS.map(e => [e.id, e]));
+/**
+ * The Bullseye door's Walk past: one of the secret rooms' pass lines, picked by a hash of the visit's seed and day
+ * (never the game's rng, so the room behind the door and every replay are unchanged). Falls back to the mode's own line.
+ */
+export function walkPast(seed: string, day: number): { label: string; effect: string } {
+  const passes = EVENTS.filter(e => e.kind === 'secret' && e.pass?.label).map(e => e.pass!);
+  return copyPick(passes, `${seed}:d${day}:walk-past`) ?? { label: 'Walk on', effect: 'The door will not be here tomorrow. Doors rarely are.' };
+}
 if (BY_ID.size !== EVENTS.length) bad('duplicate ids');
 for (const r of RIVALS) for (const id of r.events) if (BY_ID.get(id)?.rival !== r.id) bad(`${r.id}: signature ${id}`);
 // The save repair checks ids against the light index (siteVisitIndex.json): it must name exactly this library.

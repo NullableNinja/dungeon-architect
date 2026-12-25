@@ -4338,3 +4338,28 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Gates on the merge:** tsc 0; full vitest 2175 passed / 77 skipped / 0 failed.
 - **Decision logged in doc 43:** the full-meta chapter-1 guard (92.1%) is accepted and rewritten to apply to the frontier chapter.
 - Full gates in `release.sh 0.21.0`. [Work log](worklogs/claude/20261225-claude-v0210-001.md).
+
+<!-- change: 20261225-claude-ca-copy2-001 -->
+### 20261225-claude-ca-copy2-001 — the Competitor Analysis copy with no runtime home, hooked up (Tommy approved)
+- Date: 2026-12-25 UTC. Actor: Claude (Competitor Analysis copy sub-agent). On 2448781 (v0.21.0). Not pushed.
+- **Tool:** `tools/copy/apply-competitor-copy.mjs` maps the 77 copy entries that had no target into content JSON. These lines are copy only (no rule reads them), so they skip the numbers check; holds still apply. A second run changes nothing.
+- **Where the copy goes:**
+  - 8 dossiers: on the rival's dossier sheet (the map pin);
+  - 23 of 24 CEO lines: phase 2 on the day-30 phase card; phase 3 on the Overtime Acting CEO's phase card; victory in the notes and under the SENT HOME banner;
+  - 22 elite intros: on the intro card and in the notes, with the trait line kept. An old save's trait name still finds its elite;
+  - 12 Field Report headlines: under the fixed title;
+  - 6 stop lines: under the fixed "Good place to stop" cue;
+  - 5 Walk past lines: on the Bullseye door's walk-on button.
+- **Determinism:** headlines, stop lines and Walk past are picked by an FNV-1a hash of the visit's seed, never the rng. Replays and saves are unchanged.
+- **New hold:** `ceos:holdings.phase2` (the runtime Hostile Takeover copies no skill).
+- **`--check` totals:** 0 applied, 865 matched, 71 numbers, 40 holds; 0 copy entries without a target; 6 runtime targets without copy (queue item 28, untouched).
+- **Gates:**
+  - tsc 0; build OK; 16 validators PASS; lint and content gate 104 passed; copy checker PASS;
+  - new `tests/site-visit-copy2.test.tsx` 14/14;
+  - full vitest at load 60–80: 2149 passed, 39 failed. All 39 were timeouts or their cascades, and pass rerun serially or alone;
+  - `LONG_GUARDS` 53/54 + 1 alone (R-039 at its 60 s cap under load);
+  - site-visit e2e: 12 passed (port 4841).
+- **For Tommy / ChatGPT:**
+  - the Walk past lines name a room the player has not seen; suggest door-neutral lines in item 28;
+  - phase 3 going to the Acting CEO is a call to confirm.
+- Shared files: none outside the Site Visit paths and `tools/copy`. [Work log](worklogs/claude/20261225-claude-ca-copy2-001.md).

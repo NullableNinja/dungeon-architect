@@ -3,6 +3,7 @@
  "holds": {
   "ceos:ossuary.intro": "says Workplace Incidents are on; the runtime boardroom rule is Objection sustained (skills deal 20% less)",
   "ceos:slagworks.intro": "says the first skill is delayed one action; the runtime rule is that the first active skill sits out phase 1",
+  "ceos:holdings.phase2": "says the Chairman takes your leading active skill; the runtime Hostile Takeover is rage (hits very hard) and copies nothing",
   "ceos:holdings.intro": "says two former CEOs fight first and Workplace Incidents are on; the runtime has one aide and Due diligence (-10% attack and magic)",
   "elites:ambush:the_auditor.trait": "the copy's ambush traits are the mechanic ids (Counter, Drain...); the runtime names them (Sample check...) and prints the mechanic after the name",
   "elites:ambush:the_mystery_mimic.trait": "as the_auditor",
@@ -65,7 +66,7 @@
   "M12": "the runtime appended a pact choice (Take a zero-hours contract); the copy's two are the runtime's first two",
   "M22": "the runtime appended a pact choice (Sign an exclusivity deal); the copy's two are the runtime's first two",
   "M16": "the copy folds Point and leave and the pass into one; its first two line up with the runtime's first two",
-  "S1": "a secret room has one choice in the runtime (no pass); the copy adds a Walk past",
+  "S1": "a secret room has one choice in the runtime; the copy's second choice is its Walk past, applied to the event's pass (the Bullseye door's Walk past)",
   "S2": "as S1",
   "S3": "as S1",
   "S4": "as S1",

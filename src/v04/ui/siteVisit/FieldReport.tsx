@@ -8,7 +8,7 @@ import { VISIT, nextVoucherIn, type FieldReport } from '../../engine/siteVisit';
 import { TIMELINE_KEY } from '../../engine/siteVisitCore';
 import { VISIT_CARDS, visitCard, type DayKind } from '../../engine/siteVisitData';
 import { KIND_NAME, cardName } from '../../engine/siteVisitText';
-import { STAR_INTEL, rivalOf, starCount } from '../../engine/siteVisitRivals';
+import { STAR_INTEL, reportHeadline, reportStopLine, rivalOf, starCount } from '../../engine/siteVisitRivals';
 import { intelHeld } from '../../engine/siteVisitMeta';
 import { nemesisIdentity } from '../../engine/nemesis';
 import { abbreviate } from '../../engine/format';
@@ -95,6 +95,9 @@ export function FieldReportV2({ r, company, reduced, onFile }: { r: FieldReport;
   const dept = company.siteVisits;
   const moment = momentLine(r);
   const plate = reportKitUrl();
+  // The rotating copy: a headline under the fixed title and a line under the fixed stop cue, by a hash of the visit's seed.
+  const seed = company.siteVisit?.seed ?? `${company.seed}:${r.chapter}:${r.day}`;
+  const headline = reportHeadline(seed), stopLine = reportStopLine(seed);
   const wait = nextVoucherIn(company, Date.now());
   const offerShare = r.best && r.day > (dept?.hall?.offered ?? 0);
   const intel = r.intelPoints ?? 0;
@@ -121,6 +124,7 @@ export function FieldReportV2({ r, company, reduced, onFile }: { r: FieldReport;
       {stamp && <img className={`sv-stampbig ${reduced ? '' : 'sv-slam'}`} src={stamp} alt={r.home ? 'Written off' : 'Approved'} draggable={false} />}
     </div>
     <h2>Field Report</h2>
+    {headline && <div className="sv-kick sv-kick-teal" data-report-headline><span>{headline}</span></div>}
     <div className="sv-sheet-sub">{r.agent.name}, {r.day} business days at {rival.name}. {r.home ? `Sent home on day ${r.day}` : r.bosses ? `Beat the CEO and reached day ${r.day}` : `Clocked out after day ${r.day}`}{r.best ? ' (a personal best)' : ''}. Finding: {rival.story.finding}</div>
     {r.industry !== undefined && <p className="sv-fine" data-industry-line>Industry Report, week {r.industry}: the same agent, rival and days for everyone.</p>}
     <h3 className="sv-h3">Timeline</h3>
@@ -141,6 +145,7 @@ export function FieldReportV2({ r, company, reduced, onFile }: { r: FieldReport;
     {!r.voucher && !r.spied && r.crates === 0 && <p className="sv-fine">Reach day 20 with a Travel Voucher for a crate and intel.</p>}
     {offerShare && <p className="sv-newbest" data-new-best>A new personal best at {rival.short}: day {r.day}. Share the card if you like; it carries nothing but the visit.</p>}
     <p className="sv-stopline sv-stopline-paper" data-stop-cue>Good place to stop{wait !== null ? `: the next Travel Voucher arrives in ${waitLabel(wait)}` : ': your Travel Vouchers are waiting'}. Nothing here expires.</p>
+    {stopLine && <p className="sv-fine" data-stop-copy>{stopLine}</p>}
     <div className="sv-row sv-row-3">
       <ShareCardButton r={r} primary={false} />
       <button type="button" className="sv-btn" data-file-report disabled={filing} onClick={() => file('map')}>Back to the map</button>

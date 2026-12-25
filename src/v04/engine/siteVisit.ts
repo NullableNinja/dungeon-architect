@@ -29,7 +29,7 @@ import { EPIC_PITY, FIELD, FOE_POOLS, PACE, SETS, SET_IDS, TIER_DAYS, VISIT, VIS
 import { ELITE_QUOTES, GOSSIP, LINES, LORD_QUOTES, cardName, fill, setName, setTierText, type MysteryId } from './siteVisitText';
 import type { Passive } from './siteVisitData';
 import {
-  ACTING, AMBUSH_ELITES, CHAPTERS, NEMESIS_TEXT, RULE_IDS, STAR_INTEL, budget, nemesisDue, rivalOf, starCount, starMask, starsEarned, type EliteSpec, type RuleId,
+  ACTING, AMBUSH_ELITES, CHAPTERS, NEMESIS_TEXT, RULE_IDS, STAR_INTEL, budget, eliteSpecOf, nemesisDue, rivalOf, starCount, starMask, starsEarned, type EliteSpec, type RuleId,
 } from './siteVisitRivals';
 import type { StatusId } from './types';
 import {
@@ -701,7 +701,12 @@ function runKind(c: CompanyState, v: SiteVisitState, kind: DayKind, log: DayLog,
       const pre = kind === 'enemy' ? null : introLine(c, v, log);
       note(v, pre ?? fill(LINES.enemy[Math.floor(createRng(v.seed, `sv-line:${v.day}`).nextFloat() * LINES.enemy.length)]!, h, name));
       if (log.phases?.length) note(v, phaseLine(v, 2), true);
-      if (!won) { note(v, LINES.ko(h), true); v.ended = { home: true, day: v.day - 1 }; v.stage = 'over'; return put(c, v); }
+      if (!won) {
+        // The CEO's own word when it sends the agent home (copy), before the knockout line.
+        const said = kind === 'boss' && lead.role === 'lord' && !lead.lord ? visitRival(v).ceo.lines?.victory : undefined;
+        if (said) note(v, `${lead.name ?? visitRival(v).ceo.name}: "${said}"`, true);
+        note(v, LINES.ko(h), true); v.ended = { home: true, day: v.day - 1 }; v.stage = 'over'; return put(c, v);
+      }
       if (kind === 'boss') note(v, `${visitRival(v).ceo.name}: "${visitRival(v).ceo.exit}"`, true);
       if (log.charged) note(v, `The boardroom service charge: ${log.charged} petty cash.`, true);
       note(v, `Victory. ${fill(LINES.win[v.day % LINES.win.length]!, h, name.charAt(0).toUpperCase() + name.slice(1))}`, true);
@@ -950,8 +955,18 @@ export function introLine(c: Pick<CompanyState, 'seed'>, v: SiteVisitState, log:
   if (lead.lord) return `The Lord of ${visitRival(v).name}: "${LORD_QUOTES[(v.day / VISIT.bossDay - 1) % LORD_QUOTES.length] ?? LORD_QUOTES[0]}"`;
   if (lead.role === 'lord') { const ceo = visitRival(v).ceo; return `${lead.name ?? ceo.name}, ${v.day > VISIT.bossDay ? ACTING.title : ceo.title} of ${visitRival(v).name}: "${v.day > VISIT.bossDay ? ACTING.quote : ceo.quote}"`; }
   if (lead.cls) return `${nemesisIdentity(c.seed).name} take day ${v.day}: "${NEMESIS_TEXT.quote}"`;
-  return `${lead.name ?? 'An elite'}${lead.trait ? ` (${lead.trait})` : ''}: "${ELITE_QUOTES[v.day % ELITE_QUOTES.length]}"`;
+  return `${lead.name ?? 'An elite'}${lead.trait ? ` (${lead.trait})` : ''}: "${eliteIntro(v, lead)}"`;
 }
+/** An elite's arrival line: its own (copy), else the mode's shared elite lines by day. */
+export const eliteIntro = (v: Pick<SiteVisitState, 'chapter' | 'day'>, foe: FoeSpec): string => eliteSpecOf(v.chapter, foe)?.intro ?? ELITE_QUOTES[v.day % ELITE_QUOTES.length]!;
+/**
+ * A CEO's line at its phase card (copy): the day-30 CEO's phase 2, or the Overtime Acting CEO's (the copy's phase 3,
+ * since the runtime CEO fights in two phases and the Acting CEO is its second fight). Undefined when the copy has none.
+ */
+export const ceoPhaseQuote = (v: Pick<SiteVisitState, 'chapter' | 'day'>): string | undefined => {
+  const lines = rivalOf(v.chapter).ceo.lines;
+  return v.day > VISIT.bossDay ? lines?.phase3 : lines?.phase2;
+};
 /** The CEO's phase card line: "Phase 2: Redundancy Round. Mortimer Coalbrook hits very hard." */
 export function phaseLine(v: Pick<SiteVisitState, 'chapter' | 'day'>, phase: 1 | 2): string {
   const ceo = rivalOf(v.chapter).ceo;
