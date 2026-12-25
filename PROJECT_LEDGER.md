@@ -4656,3 +4656,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Actor: Claude (QA). Branch `claude/v1-qa-vera`. Area: Package A (Projects); engine only.
 - **High, fixed:** `clockOut` paid the whole bank (souls, bones, crates) on every call. A double tap in one React batch, or a stale Clock out after a lost floor, paid it twice. It now returns on a finished shift; the 200-floor cap still pays. No value changed; the simulator never called it twice.
 - Evidence: tests/v022-qa-vera-03.test.ts 3/3 (2 failed before); Projects suites 52/52; `pkga.e2e` 6/6; tsc 0. [Work log](worklogs/claude/20261225-claude-qa-vera-006.md).
+<!-- change: 20261225-claude-qa-vera-007 -->
+### 20261225-claude-qa-vera-007 — QA (Vera, round 2): Package A, Package D, Overtime/Takeover and old saves; guards on the merged tree
+- Date: 2026-12-25 UTC. Actor: Claude (QA). Docs and skipped probes only; no engine, UI or balance change.
+- [Audit §7](docs/audits/2026-12-25-v022-qa-vera.md): High 1 (VQ-25, fixed in -006) · Medium 3 open (VQ-26 Petty Cash pick-scum through a save code; VQ-28 Overtime stamina by re-posting; VQ-29 crate order through a save code) · Low 4 open. HQ Claim all equals single claims byte for byte and never pays twice; Takeover, stars and old saves held.
+- Guards on the merged tree: `LONG_GUARDS` 54/54. 4-seed run: all green except **roaming frontier win 8–12 h 70.4% (band 55–70%)**; Package A read 66.2% on its branch. For the lead, not tuned.
+- Evidence: probes 83/83; full suite 2,380 / 0 failed; tsc 0; build OK; `pkga.e2e` 6/6. [Work log](worklogs/claude/20261225-claude-qa-vera-007.md).
