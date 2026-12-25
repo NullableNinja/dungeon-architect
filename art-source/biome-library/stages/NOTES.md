@@ -11,3 +11,7 @@ The measured floor bands start at y576–658. The largest difference between the
 ## ND-3 · The Server Pits
 
 The sixteen floor bands start at y576–640. The largest gap from the annotated seam to the strongest horizontal band is 16 px, and the maximum open-floor edge share is 0.0002. The nearest same-kind thumbnails differ by 23.95/255. Two stand-in silhouettes fit the clear floor in every 390 px composition. Each final chamber has its own prominent amber Heart between or above the office fixtures. The [scene briefs](SERVERS.md) list all places and cameras.
+
+## ND-4 · Inhuman Resources
+
+The sixteen measured floor bands begin at y576–665. Foreground edge share is at most 0.00536, and the nearest same-kind pair differs by 21.77/255. The 390 px proofs place two silhouette stand-ins in each open foreground. All final scenes have a readable Heart and different architecture. [Inhuman Resources scene briefs](HR.md).

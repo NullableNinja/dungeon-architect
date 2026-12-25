@@ -30,3 +30,5 @@ Run `python3 art-source/director-library/validate.py` from the repository root w
 [The Hold Line character proof](gallery/callcentre.webp) pairs Duchess Queuella Holdwell’s idle and transfer action with her portrait and Barry Headsett’s supervisor bust. [Draft text](v1/callcentre.json) supplies the current content fields for both.
 
 [The Server Pits character proof](gallery/servers.webp) shows Rootkit at ease and in action, his bust and the Helpdesk Lead bust. The [draft text](v1/servers.json) records the CTO and supervisor fields.
+
+[Inhuman Resources character proof](gallery/hr.webp) pairs Madame Grievance Thornquill’s idle and disciplinary action with her portrait and Doris Formwell’s supervisor bust. [Draft text](v1/hr.json) provides the theme and Director content fields for Claude.
