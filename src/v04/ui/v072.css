@@ -4,7 +4,6 @@
 .v72-staff-chip b { font-weight: 700; color: var(--gold6); }
 .v72-tool { display: grid; gap: 2px; min-height: 48px; text-align: left; padding: 6px 12px; }
 .v72-tool small { text-transform: none; letter-spacing: 0; font-size: .75rem; color: var(--text-dim); font-weight: 500; }
-.v72-crew-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .v72-dungeons { display: grid; gap: 6px; margin: 8px 0 12px; }
 .v72-dungeon { display: grid; grid-template-columns: 36px 1fr auto; gap: 8px; align-items: center; padding: 6px 8px; background: var(--ink-1); box-shadow: inset 0 0 0 1px var(--rule); clip-path: var(--cut-sm); }
 .v72-dungeon > span:nth-child(2) { display: grid; gap: 2px; min-width: 0; }

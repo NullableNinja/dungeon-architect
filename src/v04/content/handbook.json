@@ -75,7 +75,7 @@
     {
       "id": "crew",
       "title": "Open a personnel file",
-      "body": "Open a monster’s file in Crew to see its level, stats, post and gear. Issue a weapon, armor and trinket. Auto-equip puts the newest dungeon and key posts first. Pin Keep my loadout to protect your picks. Monsters earn XP from fighting and working under a supervisor. Unassigned crew wait in the break room.",
+      "body": "Open a monster’s file in Crew to see its level, stats, post and gear. Issue a weapon, armor and trinket. Auto-equip (Crew actions) puts the newest dungeon and key posts first. Pin a monster to protect your picks. Monsters earn XP from fighting and working under a supervisor. Unassigned crew wait in the break room.",
       "example": "Pin the gear on your toughest guard, then let Auto-equip handle the rest of the issue sheet."
     },
     {
