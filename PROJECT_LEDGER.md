@@ -4356,3 +4356,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - **B8:** `docs/68_JUICE_CHECK.md` (table of 9 moments on fresh/3h/20h). New permanent-supervisor moment (shared reveal, PERMANENT stamp, pack 2 `review_stamp`). Fixed: the promotion letter had no sound of its own when it showed; the shared reveal ignored Settings › Motion. Case File claim sound verified working.
 - **Evidence:** tsc 0; full vitest 151 files, 2197 passed / 77 skipped / 0 failed; `tests/v1-explain.test.tsx` 22/22; 16 art validators PASS. LONG_GUARDS balance, build and phone e2e: running at commit time, recorded in the follow-up entry.
 - **Shared files touched:** `engine/unlocks.ts`, `V04App.tsx` (baseline hook, ceremony cues), `InterimSupervisor.tsx`, `empire/BranchOffices.tsx`, `rooms.ts`, `help/Help.tsx` (one line), `art-source/ui-kit/validate.py`, `tests/v06-help`, `tests/v08-unlocks`. **Open:** Package A must add `stars`/`hostile_takeover`/`overtime` (or `projects`) ids and `data-spot="star-track"`/`"projects"`; `RewardHost` onto `useOverlay` (pop-up family); by-ear phone check. [Work log](worklogs/claude/20261225-claude-v1-explain-001.md).
+
+<!-- change: 20261225-claude-v1-explain-002 -->
+### 20261225-claude-v1-explain-002 — B7/B8 gate evidence
+- Date: 2026-12-25 UTC. Actor: Claude. Evidence for `20261225-claude-v1-explain-001`, no code change.
+- LONG_GUARDS v10-balance 54/54; build OK; phone e2e (port 4857, `--retries=1 --trace off`) 84 passed / 1 skipped / 1 flaky (`[small]` a11y text-size root font 16 vs 18 on the first try, passed on retry; unrelated). [Work log](worklogs/claude/20261225-claude-v1-explain-002.md).
