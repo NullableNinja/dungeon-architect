@@ -3168,3 +3168,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-guidance: one timeout comment.
 - **CSS baseline** regenerated for board.css, siteVisit.css and v05.css, which predate the rule; logged in the [doc 43](docs/43_V1_PLAN.md) decisions log. The bar decision is in the same log.
 - **Evidence on v1-int:** tsc clean. Full vitest: 1805 passed, 4 failed. Of the four, v092-saves-safety and v1-polish pass alone with v1-system-lint at 61/63, and v1-system-lint passes 7/7 after the baseline. [Work log](worklogs/claude/20261225-claude-v0140-001.md).
+
+<!-- change: 20261225-claude-v0130-live-001 -->
+### 20261225-claude-v0130-live-001 — v0.13.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.13.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 68428de (bundle index-CArN54tv.js) after 60 s. Live phone smoke: 1 failed 55 passed 1 passed .
