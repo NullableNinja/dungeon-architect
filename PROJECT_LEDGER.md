@@ -3061,3 +3061,28 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-basement`, PR #48.
 - Merged `5f8967a` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
 - Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-basement-sync-003.md).
+
+<!-- change: 20261225-codex-stages-crypt-001 -->
+### 20261225-codex-stages-crypt-001 — art: Crypt Annex battle scenes (SC-2)
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-crypt`, stacked on `d37afd2` (SC-1).
+- Delivered 12 new Crypt places and four retained stage references for Doc 56. Updated the stage manifest and contact sheets. New source WebPs total 2,595,190 bytes.
+- Evidence: scoped validator passes 16 Crypt slots, full validator passes 32. New foreground edge share ≤0.76%, horizon delta ≤17 px, closest same-kind thumbnail distance 24.69/255, and all 16 reviewed at 390 px with two silhouettes. [Work log](worklogs/codex/20261225-codex-stages-crypt-001.md).
+- Next: SC-3 Vault Division. Claude owns runtime processing and scene selection.
+
+<!-- change: 20261225-codex-stages-crypt-sync-001 -->
+### 20261225-codex-stages-crypt-sync-001 — synchronize SC-2 with the Basement review branch
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-crypt`, stacked target `7049c88` with Claude integration `59770e7`.
+- Merged the updated SC-1 history into the published Crypt branch and preserved both branches' ledger entries.
+- Evidence: the full stage validator passes 32 slots and the merge ledger guard passes. [Work log](worklogs/codex/20261225-codex-stages-crypt-sync-001.md).
+
+<!-- change: 20261225-codex-stages-crypt-sync-002 -->
+### 20261225-codex-stages-crypt-sync-002 — synchronize the Crypt Annex stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-crypt`, PR #53.
+- Merged `3517a27` into the published branch, bringing Claude’s integration history through `90ffa21` into the stage stack. Preserved both ledger histories.
+- Evidence: full stage validator passes 32 slots and the merge ledger guard passes. [Work log](worklogs/codex/20261225-codex-stages-crypt-sync-002.md).
+
+<!-- change: 20261225-codex-stages-crypt-sync-003 -->
+### 20261225-codex-stages-crypt-sync-003 — synchronize the Crypt Annex stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-crypt`, PR #53.
+- Merged `c41c630` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
+- Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-crypt-sync-003.md).

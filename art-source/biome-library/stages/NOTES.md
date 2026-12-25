@@ -7,3 +7,9 @@ Doc 56 keeps the variant 1 source bytes and floor estimates. The validator check
 - The 13 new scenes use clear floor starts from y594 to y685. In their decoded foreground, strong luminance edges cover no more than 1.01% of the sample. The largest distance between a measured horizon and the strongest band is 23 px. The closest pair of same-kind thumbnails differs by 24.72 of 255 in mean RGB distance.
 - Reviewed the 16 previews at 390 px with two dark unit silhouettes. The deep Lost Property Cage and Steam Manifold keep their visible depth above the open foreground. The three-quarter angles, the management banners and the four distinct Heart rooms remain readable at phone size.
 - The preserved Basement final has its original y660 floor estimate, while the dominant derivative band peaks at y569. Its inspected floor remains open and its source stays unchanged.
+
+## SC-2 · Crypt Annex
+
+- New horizons run from y582 to y689. The largest peak offset is 17 px and the strongest floor-edge share is 0.76%. The closest same-kind pair differs by 24.69/255 in mean RGB distance.
+- Inspected 16 decoded scenes at 390 px with two dark silhouette stand-ins. The filing banks and lost-and-found counter are angled, with a gentler turn in the boardroom and window compositions. The ossuary, notary, embalming office and archive have separate deep room views. The final scene references the approved filing sarcophagus landmark.
+- The earlier Mini and Final references retain their documented floor estimates and emit horizon diagnostic notes. Their existing foregrounds meet the open-floor limit.
