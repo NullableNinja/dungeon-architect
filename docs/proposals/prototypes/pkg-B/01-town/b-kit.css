@@ -1,0 +1,196 @@
+/*
+ * Package B kit (draft, 2026-12-25): the pieces Crew, the Town and its buildings share, built ONLY on the ds- tokens and
+ * components of Package D's system.css (snapshot in this folder). Class prefix: bk-. Nothing here is tilted.
+ * Sections: 1 monster face · 2 monster tile (Org Chart) · 3 bulk control · 4 selection bar · 5 paper facade · 6 room
+ *           header and interiors · 7 reveal cards · 8 helpers
+ */
+
+/* =====================================================================================================================
+   1. Monster face: the idle half of a 512 x 256 strip, as a sticker (die-cut edge baked into the art)
+   ================================================================================================================== */
+.bk-face { --s: 64px; width: var(--s); height: var(--s); flex: none; display: block; background: var(--look) 0 0 / 200% 100% no-repeat; filter: var(--sticker); }
+.bk-face--bust { background-size: 300% 150%; background-position: 12.5% 18%; }
+.bk-face--sil { filter: brightness(0) opacity(.78); }
+.bk-face--flip { transform: scaleX(-1); }
+
+/* =====================================================================================================================
+   2. Monster tile: a polaroid in a rarity frame. Level tab, posting chip, copies fraction, to-do stamp, lock, select.
+   ================================================================================================================== */
+.bk-grid > * > .bk-tile, .bk-grid > .bk-tile { width: 100%; }
+.bk-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 4px 12px 12px; }
+.bk-tile { position: relative; display: grid; grid-template-rows: auto auto; gap: 3px; padding: 4px 4px 5px; border: 0; border-radius: var(--r-card); text-align: left;
+  background: var(--surface-card); color: var(--text); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); min-width: 0; }
+.bk-tile.ds-press.is-pressed { transform: scale(var(--press-tile)); }
+.bk-tile-art { position: relative; aspect-ratio: 1; border-radius: 7px; overflow: hidden; background:
+  radial-gradient(circle at 50% 38%, rgb(255 255 255 / .55), transparent 62%), var(--rc, var(--r-common));
+  box-shadow: inset 0 0 0 3px var(--rc, var(--r-common)), inset 0 0 0 5px rgb(255 250 240 / .7); }
+.bk-tile-art::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, rgb(255 255 255 / .09) 0 3px, transparent 3px 8px); pointer-events: none; }
+.bk-tile-art .bk-face { --s: 100%; position: absolute; inset: 4% 4% 0; width: 92%; height: 96%; background-size: 300% 150%; background-position: 12.5% 16%; }
+.bk-tile[data-r='common'] { --rc: var(--r-common); } .bk-tile[data-r='uncommon'] { --rc: var(--r-uncommon); } .bk-tile[data-r='rare'] { --rc: var(--r-rare); }
+.bk-tile[data-r='epic'] { --rc: var(--r-epic); } .bk-tile[data-r='legendary'] { --rc: var(--r-legendary); } .bk-tile[data-r='mythic'] { --rc: var(--r-mythic); }
+.bk-lv { position: absolute; left: 0; bottom: 0; z-index: 1; padding: 2px 6px 2px 5px; border-radius: 0 7px 0 7px; background: var(--v9-ink); color: var(--text-on-dark); font: 900 var(--t-caption)/1.1 var(--f-body); font-variant-numeric: tabular-nums; }
+.bk-post { position: absolute; right: 3px; top: 3px; z-index: 1; padding: 2px 5px; border-radius: 6px; background: var(--v9-page-hi); color: var(--text); font: 900 var(--t-caption)/1.1 var(--f-body); box-shadow: 0 1px 2px rgb(60 40 20 / .35); }
+.bk-post.is-idle { background: var(--v9-note); color: var(--text); }
+.bk-tile-foot { display: flex; align-items: center; justify-content: space-between; gap: 2px; padding: 0 2px; min-height: 16px; }
+.bk-pwr { font: 400 var(--t-title)/1 var(--f-hand); font-variant-numeric: tabular-nums; color: var(--text); }
+.bk-frac { font: 900 var(--t-caption)/1 var(--f-body); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.bk-frac.is-full { color: var(--role-crew-ink); }
+.bk-xp { height: 4px; border-radius: 2px; background: rgb(35 48 75 / .14); overflow: hidden; margin: 0 2px; }
+.bk-xp > i { display: block; height: 100%; width: calc(var(--v, 0) * 100%); background: var(--role-crew); }
+.bk-todo { position: absolute; left: -5px; top: -6px; z-index: 2; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--v9-page-hi); color: var(--role-crew-ink);
+  box-shadow: 0 0 0 2px var(--role-crew), 0 2px 3px rgb(60 40 20 / .35); font: 900 13px/1 var(--f-body); }
+.bk-lock { position: absolute; right: 3px; bottom: 3px; z-index: 1; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; background: rgb(35 48 75 / .78); color: #fff; }
+.bk-lock .ds-i { width: 14px; height: 14px; stroke-width: 2.6; }
+.bk-check { position: absolute; inset: 0; z-index: 3; border-radius: var(--r-card); box-shadow: inset 0 0 0 3px var(--role-select); background: rgb(95 184 232 / .16); display: none; }
+.bk-selecting .bk-todo { display: none; }
+.bk-check::after { content: ''; position: absolute; left: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--role-select) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px no-repeat;
+  box-shadow: 0 0 0 2px var(--die-cut); }
+.bk-tile[aria-pressed='true'] .bk-check { display: block; }
+.bk-selecting .bk-tile:not([aria-pressed='true']) .bk-tile-art { filter: saturate(.7); }
+
+/* =====================================================================================================================
+   3. Bulk control (M10): order size + total + one commit. ×1 · ×10 · Max · All. Max = as many as you can afford.
+   ================================================================================================================== */
+.bk-bulk { display: grid; gap: 6px; }
+.bk-bulk-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.bk-qty { min-height: 44px; }
+.bk-qty button { min-width: 0; padding: 0 4px; font-variant-numeric: tabular-nums; }
+.bk-total { margin: 0; font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--text-2); }
+.bk-total b { color: var(--text); font-weight: 900; }
+.bk-commit { width: 100%; }
+.ds-btn .ds-btn-stack small { font: 800 var(--t-caption)/1.15 var(--f-body); letter-spacing: 0; }
+.bk-commit .ds-btn-stack small { font: 800 var(--t-caption)/1.1 var(--f-body); color: #fff4e6; letter-spacing: 0; }
+.bk-commit[aria-disabled='true'] .ds-btn-stack small { color: var(--role-danger-ink); }
+.bk-price { display: inline-flex; align-items: center; gap: 3px; }
+.bk-price img { width: 20px; height: 20px; filter: none; }
+
+/* =====================================================================================================================
+   4. Selection bar: replaces the screen's primary while selecting (long-press a tile, or the Select chip)
+   ================================================================================================================== */
+.bk-selbar { position: absolute; z-index: 12; left: 8px; right: 8px; bottom: 26px; display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: 4px; align-items: stretch;
+  padding: 6px; border-radius: var(--r-sheet); background: var(--v9-ink); color: var(--text-on-dark); box-shadow: var(--lift-3); transform: translateY(140%); transition: transform var(--m-base) var(--e-emph); }
+.bk-selbar.is-open { transform: none; }
+.bk-selbar-n { display: grid; place-content: center; min-width: 54px; padding: 0 6px; text-align: center; }
+.bk-selbar-n b { font: 400 var(--t-h1)/1 var(--f-brush); }
+.bk-selbar-n small { font: 800 var(--t-caption)/1 var(--f-body); color: #d9d2c4; }
+.bk-selbar button { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 52px; padding: 2px; border: 0; border-radius: 10px; background: rgb(255 255 255 / .08); color: var(--text-on-dark);
+  font: 800 var(--t-caption)/1.1 var(--f-body); }
+.bk-selbar button img { width: 26px; height: 26px; filter: none; }
+.bk-selbar button[aria-disabled='true'] { opacity: .5; }
+:root[data-motion='reduced'] .bk-selbar { transition: opacity var(--m-fast) linear; transform: none; opacity: 0; pointer-events: none; }
+:root[data-motion='reduced'] .bk-selbar.is-open { opacity: 1; pointer-events: auto; }
+
+/* =====================================================================================================================
+   5. Paper facade: a cut-cardstock building. Placeholder art until the ChatGPT town set lands (PROPOSAL.md §11).
+   Every facade: wall + roof + windows + door + a live-text sign plate + one sticker emblem + one animated part.
+   ================================================================================================================== */
+.bk-fac { --w: 180px; --h: 260px; --wall: #a8553f; --wall-dk: #7e3a2b; --roof: #5e2433; --trim: #e9cf8f; --glass: #3b2c3c; --lit: #ffcf6b;
+  position: relative; width: var(--w); height: var(--h); flex: none; display: block; border: 0; padding: 0; background: none; color: var(--text); text-align: center;
+  filter: drop-shadow(2.5px 0 0 var(--die-cut)) drop-shadow(-2.5px 0 0 var(--die-cut)) drop-shadow(0 -2.5px 0 var(--die-cut)) drop-shadow(0 2px 0 var(--die-cut)) drop-shadow(4px 7px 5px rgb(30 12 6 / .45)); }
+.bk-fac > * { position: absolute; }
+.bk-fac.ds-press.is-pressed { transform: scale(.97); }
+.bk-fac-body { left: 6%; right: 6%; bottom: 0; top: var(--roof-h, 26%); background:
+  linear-gradient(90deg, rgb(0 0 0 / .14), transparent 8% 92%, rgb(0 0 0 / .18)),
+  repeating-linear-gradient(0deg, transparent 0 17px, rgb(0 0 0 / .07) 17px 18px),
+  var(--wall); border-radius: 2px 2px 0 0; }
+.bk-fac-body::before { content: ''; position: absolute; left: -4%; right: -4%; top: -7px; height: 9px; background: var(--trim); box-shadow: 0 2px 0 rgb(0 0 0 / .18); border-radius: 2px; }
+.bk-fac-roof { left: 0; right: 0; top: 0; height: calc(var(--roof-h, 26%) + 2px); background: var(--roof); }
+.bk-fac[data-roof='gable'] .bk-fac-roof { clip-path: polygon(50% 0, 100% 100%, 0 100%); background: repeating-linear-gradient(0deg, var(--roof) 0 12px, color-mix(in srgb, var(--roof), #000 22%) 12px 14px); }
+.bk-fac[data-roof='flat'] .bk-fac-roof { left: 3%; right: 3%; top: auto; bottom: calc(100% - var(--roof-h, 26%) - 2px); height: 20%; clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%);
+  background: linear-gradient(var(--roof), color-mix(in srgb, var(--roof), #000 25%)); }
+.bk-fac[data-roof='spire'] .bk-fac-roof { left: 22%; right: 22%; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.bk-fac[data-roof='dome'] .bk-fac-roof { left: 14%; right: 14%; border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--roof), #fff 25%), var(--roof) 60%); }
+.bk-fac[data-roof='pediment'] .bk-fac-roof { clip-path: polygon(50% 18%, 100% 100%, 0 100%); background: linear-gradient(var(--trim), color-mix(in srgb, var(--trim), #000 18%)); }
+.bk-fac[data-roof='awning'] .bk-fac-roof { top: calc(var(--roof-h, 26%) - 4px); height: 46px; left: -2%; right: -2%; z-index: 2; transform-origin: 50% 0;
+  background: repeating-linear-gradient(90deg, var(--v9-mustard) 0 22px, var(--v9-page-hi) 22px 44px);
+  -webkit-mask: radial-gradient(circle 11px at 11px 100%, #0000 98%, #000) 0 0 / 22px 100% repeat-x; mask: radial-gradient(circle 11px at 11px 100%, #0000 98%, #000) 0 0 / 22px 100% repeat-x; }
+.bk-fac[data-roof='none'] .bk-fac-roof { display: none; }
+.bk-fac-wins { left: 14%; right: 14%; top: calc(var(--roof-h, 26%) + 14px); display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: 8px; }
+.bk-win { aspect-ratio: .78; border-radius: 40% 40% 3px 3px / 26% 26% 3px 3px; background: var(--glass); box-shadow: inset 0 0 0 3px var(--trim), inset 0 -5px 0 rgb(0 0 0 / .25); position: relative; overflow: hidden; }
+.bk-win.is-lit { background: radial-gradient(circle at 50% 70%, #fff3c4, var(--lit) 55%, #e08a2c); }
+.bk-win.is-sq { border-radius: 3px; aspect-ratio: 1.05; }
+.bk-win .bk-face { --s: 100%; position: absolute; inset: 10% 0 0; width: 100%; height: 100%; background-size: 300% 150%; background-position: 12.5% 10%; filter: brightness(0) opacity(.55); }
+.bk-win.is-rare { animation: bk-glow calc(1800ms * var(--k)) ease-in-out infinite; }
+.bk-fac-door { left: 50%; bottom: 0; width: 26%; height: 22%; margin-left: -13%; border-radius: 45% 45% 0 0 / 30% 30% 0 0; background: linear-gradient(90deg, #3a2420 0 48%, #2b1a17 48% 52%, #3a2420 52%);
+  box-shadow: inset 0 0 0 3px var(--trim); }
+.bk-fac-sign { left: 50%; top: calc(var(--roof-h, 26%) - 18px); z-index: 3; transform: translateX(-50%); width: max-content; max-width: 104%; padding: 4px 8px 5px; border-radius: 5px; white-space: normal; line-height: 1;
+  background: var(--v9-page-hi); color: var(--text); box-shadow: 0 2px 0 rgb(0 0 0 / .25), inset 0 0 0 2px var(--v9-manila-dk); font: 400 15px/1 var(--f-brush); }
+.bk-fac-sign small { display: block; margin-top: 1px; font: 800 var(--t-caption)/1.1 var(--f-body); color: var(--text-2); }
+.bk-fac-emblem { z-index: 3; width: 46px; height: 46px; left: 6%; bottom: 3%; filter: var(--sticker); }
+.bk-fac-emblem img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.bk-fac-badges { z-index: 4; right: -8px; top: -10px; display: grid; justify-items: end; gap: 4px; }
+.bk-fac-meter { z-index: 4; left: 8%; right: 8%; bottom: calc(22% + 8px); padding: 4px 6px 5px; border-radius: 6px; background: rgb(255 250 240 / .95); box-shadow: 0 2px 3px rgb(0 0 0 / .3); text-align: left; }
+.bk-fac-meter span { display: block; font: 800 var(--t-caption)/1.15 var(--f-body); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bk-fac-meter .ds-bar { margin-top: 3px; height: 6px; }
+.bk-fac.is-locked { filter: drop-shadow(0 2px 0 rgb(0 0 0 / .2)); }
+.bk-chimney { width: 18px; height: 40px; background: color-mix(in srgb, var(--wall), #000 30%); box-shadow: inset 0 6px 0 rgb(0 0 0 / .25); }
+.bk-smoke { width: 14px; height: 14px; border-radius: 50%; background: rgb(240 230 215 / .55); animation: bk-smoke calc(3200ms * var(--k)) linear infinite; opacity: 0; }
+.bk-smoke:nth-child(2) { animation-delay: calc(-1100ms * var(--k)); } .bk-smoke:nth-child(3) { animation-delay: calc(-2200ms * var(--k)); }
+:root[data-motion='reduced'] .bk-smoke { animation: none; opacity: .5; }
+:root[data-motion='reduced'] .bk-smoke:nth-child(2) { transform: translate(6px, -22px) scale(1.3); opacity: .35; }
+:root[data-motion='reduced'] .bk-smoke:nth-child(3) { display: none; }
+:root[data-motion='reduced'] .bk-win.is-rare { animation: none; box-shadow: inset 0 0 0 3px var(--trim), 0 0 0 3px var(--r-rare); }
+
+/* =====================================================================================================================
+   6. Room chrome for bar rooms and building interiors (inside .ds-body-host)
+   ================================================================================================================== */
+.bk-roomhead { position: sticky; top: 0; z-index: 8; display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 4px 8px 4px 12px; background: var(--surface-room);
+  box-shadow: inset 0 -1px 0 var(--edge); }
+.bk-roomhead .ds-h1 { flex: none; }
+.bk-roomhead .bk-sum { flex: 1; min-width: 0; font: 700 var(--t-caption)/1.25 var(--f-body); color: var(--text-2); }
+.bk-roomhead .bk-sum b { color: var(--text); font-weight: 900; }
+.bk-tb { position: sticky; top: 0; z-index: 8; display: grid; grid-template-columns: 92px 1fr 92px; align-items: center; height: 48px; padding: 0 6px; background: var(--surface-room); box-shadow: inset 0 -1px 0 var(--edge); }
+.bk-tb .ds-h1 { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bk-tb .ds-back { min-height: 44px; font-size: var(--t-caption); }
+.bk-tb .ds-info { justify-self: end; }
+.bk-band { position: relative; height: 116px; overflow: hidden; display: flex; align-items: flex-end; gap: 10px; padding: 0 12px 10px;
+  background: radial-gradient(ellipse 70% 60% at 30% 100%, rgb(255 140 50 / .45), transparent 70%), linear-gradient(#6b2a35, #3a2025); color: var(--text-on-dark); }
+.bk-band-fac { position: absolute; left: 6px; bottom: -36px; transform: scale(.5); transform-origin: 0 100%; pointer-events: none; }
+.bk-band-txt { position: relative; margin-left: 104px; display: grid; gap: 3px; flex: 1; min-width: 0; }
+.bk-band-txt q { font: 400 1.0625rem/1.2 var(--f-hand); color: #fff3dc; quotes: '"' '"'; }
+.bk-band-lv { display: inline-flex; align-items: center; gap: 6px; font: 800 var(--t-caption)/1.2 var(--f-body); color: #f3d9b8; }
+.bk-band-lv b { padding: 2px 7px; border-radius: var(--r-pill); background: var(--role-reward); color: var(--text); font-weight: 900; }
+.bk-section { padding: 10px 12px 4px; }
+.bk-section > .ds-cap-label { display: block; margin-bottom: 6px; }
+.bk-dock { position: absolute; z-index: 9; left: 0; right: 0; bottom: 0; padding: 10px 12px 26px; background: linear-gradient(rgb(248 241 227 / 0), var(--surface-room) 26%); }
+.bk-dock-inner { display: grid; gap: 6px; }
+.bk-ledger { display: grid; gap: 0; margin: 0; padding: 0; }
+.bk-ledger > div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 6px 0; border-bottom: 2px dotted rgb(35 48 75 / .22); }
+.bk-ledger dt { font: 700 var(--t-body)/1.25 var(--f-body); color: var(--text-2); }
+.bk-ledger dd { margin: 0; font: 400 var(--t-h2)/1.1 var(--f-hand); color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
+.bk-ledger .is-gain dd { color: var(--role-crew-ink); } .bk-ledger .is-loss dd { color: var(--role-danger-ink); }
+.bk-note { margin: 0; padding: 8px 10px; border-radius: var(--r-card); background: var(--surface-note); font: 700 var(--t-caption)/1.35 var(--f-body); color: var(--text); box-shadow: var(--lift-1); }
+.bk-proposed { display: inline-block; padding: 2px 6px; border-radius: 4px; background: var(--v9-ink); color: #fff; font: 900 var(--t-caption)/1.1 var(--f-body); letter-spacing: .04em; vertical-align: 1px; }
+
+/* =====================================================================================================================
+   7. Reveal cards (Job Fair x10, chest x10): paper cards that flip to show a rarity stamp
+   ================================================================================================================== */
+.bk-reveal { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; perspective: 600px; }
+.bk-card { position: relative; aspect-ratio: .62; transform-style: preserve-3d; transition: transform calc(420ms * var(--k)) var(--e-pop); }
+.bk-card.is-flipped { transform: rotateY(180deg); }
+.bk-card > div { position: absolute; inset: 0; border-radius: 8px; backface-visibility: hidden; display: grid; place-items: center; }
+.bk-card-back { background: repeating-linear-gradient(45deg, var(--v9-tomato) 0 6px, var(--v9-tomato-dk) 6px 12px); box-shadow: inset 0 0 0 3px var(--die-cut), var(--lift-1); }
+.bk-card-back::after { content: ''; width: 46%; aspect-ratio: 1; background: url(../shared/theme/seal_horn_ember.webp) center / contain no-repeat; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .4)); }
+.bk-card-front { display: flex !important; flex-direction: column; align-items: center; transform: rotateY(180deg); background: radial-gradient(circle at 50% 40%, #fff, var(--v9-page) 70%); box-shadow: inset 0 0 0 3px var(--rc, var(--r-common)), var(--lift-1); align-content: start; padding: 4px 2px 2px; overflow: hidden; }
+.bk-card-front .bk-face { --s: 100%; width: 100%; height: auto; aspect-ratio: 1; background-size: 300% 150%; background-position: 12.5% 14%; }
+.bk-card-front small { font: 900 var(--t-caption)/1 var(--f-body); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.bk-card-front em { margin-top: auto; align-self: stretch; text-align: center; padding: 2px 0; border-radius: 4px; background: var(--rc, var(--r-common)); color: #fff; font: 900 9px/1 var(--f-body); font-style: normal; letter-spacing: .06em; text-transform: uppercase; }
+:root[data-motion='reduced'] .bk-card { transition: none; }
+
+/* a heading focused by script (sheet and room titles) keeps focus for screen readers without a ring */
+.ds-root [tabindex='-1']:focus-visible { outline: none; }
+
+/* =====================================================================================================================
+   8. Helpers and keyframes
+   ================================================================================================================== */
+.bk-row { display: flex; align-items: center; gap: 8px; }
+.bk-grow { flex: 1; min-width: 0; }
+.bk-scroll-x { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.bk-scroll-x::-webkit-scrollbar { display: none; }
+.bk-hide { display: none !important; }
+@keyframes bk-smoke { 0% { transform: translate(0, 0) scale(.5); opacity: 0; } 15% { opacity: .8; } 100% { transform: translate(14px, -70px) scale(1.7); opacity: 0; } }
+@keyframes bk-glow { 0%, 100% { box-shadow: inset 0 0 0 3px var(--trim); } 50% { box-shadow: inset 0 0 0 3px var(--trim), 0 0 10px 3px rgb(47 116 200 / .85); } }
+@keyframes bk-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes bk-thud { 0%, 70%, 100% { transform: translateY(0) rotate(0); } 80% { transform: translateY(-14px) rotate(-8deg); } 88% { transform: translateY(2px) rotate(0); } }
+@keyframes bk-unfold { 0% { transform: scaleY(.02); opacity: 0; } 50% { opacity: 1; } 75% { transform: scaleY(1.06); } 100% { transform: none; } }
+@keyframes bk-shake { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-6deg); } 40% { transform: rotate(5deg); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(3deg); } }

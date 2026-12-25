@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Package D · 01 Component sheet · Dungeon Architect</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="sheet.css">
+</head>
+<body class="pf">
+<div class="cs-stage">
+<main class="cs-paper ds-root" data-screen id="sheet">
+  <header>
+    <h1>The component sheet</h1>
+    <p>Package D, draft v1. Eight components, their states, the type scale, spacing, colour roles, press states and the feel
+      vocabulary, all on the theme09 palette. Packages A, B and C draw with these. Use it by linking <code>system.css</code>,
+      <code>feel.js</code> and <code>shell.js</code> from this folder; every class starts with <code>ds-</code>. Press anything:
+      the press, sound and haptic are live. Copy and names here are placeholders (draft) in the game's voice.</p>
+  </header>
+
+  <!-- ============================================================ tokens -->
+  <section class="cs-sec" aria-labelledby="h-colour">
+    <h2 id="h-colour">Colour roles <small>tokens, no new hues</small></h2>
+    <p>Screens use roles, never palette names. Contrast is measured live against the page colour; text needs 4.5:1, large text and icons 3:1.</p>
+    <table class="cs-tbl" id="roles"><thead><tr><th>Swatch</th><th>Role token</th><th>Means</th><th>Rule</th><th>On page</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="h-type">
+    <h2 id="h-type">Type scale <small>6 steps, 3 faces</small></h2>
+    <p>Replaces 61 declared and 35 rendered sizes. Hand lettering only for titles, buttons that are the main action, and big numbers. Nunito for everything that must be read. Body is 14 px; 12 px is the floor and is never used for sentences.</p>
+    <table class="cs-tbl"><thead><tr><th>Specimen</th><th>Token</th><th>Size</th><th>Face</th><th>Use</th></tr></thead><tbody>
+      <tr><td class="ds-h-display">912.2K</td><td><code>--t-display</code></td><td>32 px</td><td>Caveat Brush</td><td>Big numbers, Defend, ceremony titles</td></tr>
+      <tr><td class="ds-h1">Company HQ</td><td><code>--t-h1</code></td><td>22 px</td><td>Caveat Brush</td><td>Screen and sheet titles</td></tr>
+      <tr><td class="ds-h2">Head office</td><td><code>--t-h2</code></td><td>18 px</td><td>Patrick Hand</td><td>Section titles, currency numbers</td></tr>
+      <tr><td class="ds-title">Strategy Board</td><td><code>--t-title</code></td><td>16 px</td><td>Nunito 800</td><td>Row and tile titles, button labels</td></tr>
+      <tr><td class="ds-body">Seat a Director to counter this party.</td><td><code>--t-body</code></td><td>14 px</td><td>Nunito 600</td><td>Body, meta lines, sheet text</td></tr>
+      <tr><td class="ds-caption">Lv 32 · 3/5</td><td><code>--t-caption</code></td><td>12 px</td><td>Nunito 700</td><td>Badges, captions, rail labels</td></tr>
+    </tbody></table>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="h-space">
+    <h2 id="h-space">Spacing, radii, elevation, targets</h2>
+    <div class="cs-space" aria-label="Spacing grid">
+      <div><i style="width:4px;height:4px"></i>s1 4</div><div><i style="width:8px;height:8px"></i>s2 8</div><div><i style="width:12px;height:12px"></i>s3 12</div>
+      <div><i style="width:16px;height:16px"></i>s4 16</div><div><i style="width:24px;height:24px"></i>s5 24</div><div><i style="width:32px;height:32px"></i>s6 32</div>
+      <div><i style="width:44px;height:44px;background:var(--role-action)"></i>tap 44</div><div><i style="width:48px;height:48px;background:var(--role-action)"></i>std 48</div>
+      <div><i style="width:56px;height:56px;background:var(--role-action)"></i>primary 56</div><div><i style="width:72px;height:72px;background:var(--role-action)"></i>Defend 72</div>
+    </div>
+    <p style="margin-top:14px">Gutter 16 px at 390 and 12 px at 360. Card padding 12, sheet padding 16, list gap 8. Radii: chit 4, card 10, sheet 14, pill. Nothing else.</p>
+    <div class="cs-lifts">
+      <div style="box-shadow:var(--lift-1);border-radius:var(--r-chit)">--lift-1<br>cards · r 4</div>
+      <div style="box-shadow:var(--lift-2)">--lift-2<br>buttons, rails · r 10</div>
+      <div style="box-shadow:var(--lift-3);border-radius:var(--r-sheet)">--lift-3<br>sheets, popups · r 14</div>
+      <div style="box-shadow:var(--lift-1);border-radius:var(--r-pill)">pill</div>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="h-motion">
+    <h2 id="h-motion">Motion tokens <small>D2 §7.1</small></h2>
+    <p>Press <b>Play the curves</b>. UI motion never scales with raid speed; raid motion divides by it (floors 110 ms per hop, 80 ms per stamp).</p>
+    <div class="cs-ease" id="eases"></div>
+    <p><button type="button" class="ds-btn ds-btn--secondary ds-press" id="play-eases">Play the curves</button></p>
+    <table class="cs-tbl"><thead><tr><th>Token</th><th>ms</th><th>Use</th></tr></thead><tbody>
+      <tr><td><code>--m-press</code></td><td>70</td><td>Touch-down (scale)</td></tr><tr><td><code>--m-release</code></td><td>220</td><td>Spring back (snap)</td></tr>
+      <tr><td><code>--m-fast</code></td><td>140</td><td>Exits, chip swaps</td></tr><tr><td><code>--m-base</code></td><td>220</td><td>Sibling room, toast in</td></tr>
+      <tr><td><code>--m-push</code></td><td>300</td><td>Push screen, sheet rise</td></tr><tr><td><code>--m-sheet-out</code></td><td>200</td><td>Sheet exit</td></tr>
+      <tr><td><code>--m-stagger</code></td><td>35</td><td>Per item, cap 8</td></tr><tr><td><code>--m-s / m / b / h</code></td><td>600 / 1200 / 2200 / 3600</td><td>Reward tiers (see 05)</td></tr>
+    </tbody></table>
+  </section>
+
+  <!-- ============================================================ 1 Button -->
+  <section class="cs-sec" aria-labelledby="h-btn">
+    <h2 id="h-btn">1 · Button <small>primary · buy · secondary · ghost · icon</small></h2>
+    <p>One primary per screen (tomato, stitched, brush label). Buy is mustard with the price and its bulk step on the same button; "Max" is a pop-over, never a second button. Disabled keeps focus and says why; a tap gives the "nope".</p>
+    <div class="cs-grid" style="--min:200px">
+      <div class="cs-cell"><span class="cs-lab">Primary</span><button type="button" class="ds-btn ds-btn--primary ds-press" data-cue="primary">Open the doors</button></div>
+      <div class="cs-cell"><span class="cs-lab">Primary, pressed</span><button type="button" class="ds-btn ds-btn--primary is-pressed" tabindex="-1" aria-hidden="true">Open the doors</button><span class="cs-note">scale .94, 2 px down, lip 5 to 2 px</span></div>
+      <div class="cs-cell"><span class="cs-lab">Primary, busy</span><button type="button" class="ds-btn ds-btn--primary is-busy" aria-label="Open the doors, working">Open the doors</button></div>
+      <div class="cs-cell"><span class="cs-lab">Disabled with reason</span><div><button type="button" class="ds-btn ds-btn--primary ds-press" aria-disabled="true" aria-describedby="r1" data-cue="nope">Open the doors</button><span class="ds-reason" id="r1">Staff the boss room first</span></div></div>
+      <div class="cs-cell"><span class="cs-lab">Buy</span><button type="button" class="ds-btn ds-btn--buy ds-press" data-cue="buy" aria-label="Train Might, 10 levels for 9.7K gold">Train <span class="ds-price"><img class="ds-art" src="../shared/ui/ui-gold.webp" alt="">9.7K</span><span class="ds-bulk">x10</span></button></div>
+      <div class="cs-cell"><span class="cs-lab">Buy, unaffordable</span><button type="button" class="ds-btn ds-btn--buy is-short ds-press" data-cue="short" aria-label="Train Might for 154.7K gold, you have 91.0K: see where to earn">Train <span class="ds-price"><img class="ds-art" src="../shared/ui/ui-gold.webp" alt="">154.7K</span></button><span class="cs-note">still tappable: opens "where to earn"</span></div>
+      <div class="cs-cell"><span class="cs-lab">Buy, free</span><span style="position:relative;display:inline-block"><button type="button" class="ds-btn ds-btn--buy ds-press" data-cue="buy" aria-label="Hire, free today">Hire <span class="ds-price">Free</span></button><i class="ds-badge ds-badge--dot" style="position:absolute;top:-5px;right:-5px"></i></span></div>
+      <div class="cs-cell"><span class="cs-lab">Secondary</span><button type="button" class="ds-btn ds-btn--secondary ds-press" data-cue="tap">Party file</button></div>
+      <div class="cs-cell"><span class="cs-lab">Ghost</span><button type="button" class="ds-btn ds-btn--ghost ds-press" data-cue="tap">How it works</button></div>
+      <div class="cs-cell"><span class="cs-lab">Icon (44)</span><div style="display:flex;gap:8px"><button type="button" class="ds-btn ds-btn--icon ds-press" aria-label="Leave the raid" data-cue="tap"><img class="ds-art" src="../shared/ui/ui-leave.webp" alt=""></button><button type="button" class="ds-btn ds-btn--icon ds-press" aria-label="Search" data-cue="tap" data-icon="search"></button></div></div>
+      <div class="cs-cell"><span class="cs-lab">Wide primary + stack</span><button type="button" class="ds-btn ds-btn--primary ds-btn--wide ds-press" data-cue="primary"><span class="ds-btn-stack">Collect and defend<small>+7.6K gold waiting</small></span></button></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 2 Chip / Segment / Switch -->
+  <section class="cs-sec" aria-labelledby="h-chip">
+    <h2 id="h-chip">2 · Chip, Segment, Switch, Mode chip</h2>
+    <p>One chip look for filters and status. Tabs inside a room are a Segment (replaces chip-tabs and <code>g6-tab</code>). Settings use the paper Switch, never a browser checkbox. A mode (Autopilot, speed, sort, stance) is one Mode chip showing its value; it opens a pop-over (rule M5).</p>
+    <div class="cs-grid" style="--min:220px">
+      <div class="cs-cell"><span class="cs-lab">Filter chips</span><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="ds-chip ds-press" aria-pressed="true" data-toggle>On duty <span class="ds-count">24</span></button><button type="button" class="ds-chip ds-press" aria-pressed="false" data-toggle>Break room <span class="ds-count">3</span></button></div></div>
+      <div class="cs-cell"><span class="cs-lab">Status chips (read-only)</span><div style="display:flex;gap:6px"><span class="ds-chip ds-chip--status" data-tone="risky">Risky</span><span class="ds-chip ds-chip--status" data-tone="good">Favoured</span><span class="ds-chip ds-chip--status">Lap 1</span></div></div>
+      <div class="cs-cell" style="width:100%"><span class="cs-lab">Segment (2 to 4)</span><div class="ds-seg" id="seg1" role="group" aria-label="Crew view" style="width:100%"><button type="button" aria-pressed="true">Roster</button><button type="button" aria-pressed="false">Teams</button><button type="button" aria-pressed="false">Careers</button></div></div>
+      <div class="cs-cell" style="width:100%"><span class="cs-lab">Switch</span><button type="button" class="ds-switch ds-press" role="switch" aria-checked="true" data-switch><span>Sound effects<small>Paper, coins and stamps</small></span><span class="ds-switch-track"></span></button><button type="button" class="ds-switch ds-press" role="switch" aria-checked="false" data-switch><span>Vibration<small>Android only; iPhone gets visual cues</small></span><span class="ds-switch-track"></span></button></div>
+      <div class="cs-cell"><span class="cs-lab">Mode chip</span><div style="display:flex;gap:8px"><button type="button" class="ds-mode ds-press" aria-label="Autopilot: Auto-continue. Change" data-cue="tap"><img class="ds-art" src="../shared/ui/ui-autopilot.webp" alt=""><span class="ds-mode-val"><small>Autopilot</small>Continue</span><span data-icon="down"></span></button><button type="button" class="ds-mode ds-press" aria-label="Speed x2. Change" data-cue="tap"><img class="ds-art" src="../shared/ui/ui-speed.webp" alt=""><span class="ds-mode-val"><small>Speed</small>x2</span></button></div><span class="cs-note">see 07 for the pop-over</span></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 3 Card -->
+  <section class="cs-sec" aria-labelledby="h-card">
+    <h2 id="h-card">3 · Card <small>tile · row · hero</small></h2>
+    <p>Icon or art first, at most two words on a tile and one meta line on a row. Descriptions live in the "i" pop-over.</p>
+    <div class="cs-grid" style="--min:120px">
+      <div class="cs-cell"><span class="cs-lab">Tile</span><button type="button" class="ds-card ds-tile ds-press" style="width:112px" data-cue="tap"><img class="ds-art" src="../shared/company/branch_operations.webp" alt=""><span class="ds-tile-name">Strategy</span><span class="ds-tile-meta">2 ready</span></button></div>
+      <div class="cs-cell"><span class="cs-lab">Selected</span><button type="button" class="ds-card ds-tile ds-press is-selected" aria-pressed="true" style="width:112px" data-cue="tap"><img class="ds-art" src="../shared/company/branch_finance.webp" alt=""><span class="ds-tile-name">Directors</span><span class="ds-tile-meta">5/6 seated</span></button></div>
+      <div class="cs-cell"><span class="cs-lab">Claimable</span><button type="button" class="ds-card ds-tile ds-press is-claimable" style="width:112px" data-cue="tap" aria-label="Board Meeting, 1 envelope, free"><img class="ds-art" src="../shared/theme/seal_horn_ember.webp" alt=""><span class="ds-tile-name">Board Mtg</span><span class="ds-tile-meta">1 envelope</span><i class="ds-badge ds-badge--dot"></i></button></div>
+      <div class="cs-cell"><span class="cs-lab">New</span><button type="button" class="ds-card ds-tile ds-press is-new" style="width:112px" data-cue="tap"><img class="ds-art" src="../shared/company/objective_win.webp" alt=""><span class="ds-tile-name">Case Files</span><span class="ds-tile-meta">3 open</span></button></div>
+      <div class="cs-cell"><span class="cs-lab">Locked</span><button type="button" class="ds-card ds-tile ds-press is-locked" style="width:112px" aria-label="Divisions, opens at dungeon 10" data-cue="nope"><img class="ds-art" src="../shared/company/branch_rnd.webp" alt=""><span class="ds-tile-name">Divisions</span><span class="ds-badge ds-badge--lock"><span data-icon="lock"></span>D10</span></button></div>
+    </div>
+    <div class="cs-grid" style="--min:300px;margin-top:14px">
+      <div class="cs-cell" style="width:100%"><span class="cs-lab">Row (64)</span><button type="button" class="ds-card ds-row ds-press" data-cue="tap"><img class="ds-art" src="../shared/ui/ui-dungeons.webp" alt=""><span><span class="ds-row-title" style="display:block">Arcane Tower</span><span class="ds-row-meta" style="display:block">Supervisor Lv 13 · 9 on staff</span></span><b class="ds-h2 ds-num">+4.1K</b></button></div>
+      <div class="cs-cell" style="width:100%"><span class="cs-lab">Hero</span><div class="ds-card ds-hero"><div class="ds-hero-art" style="background-image:url(../shared/backgrounds/boss_final.webp)"></div><div class="ds-hero-body"><span class="ds-row-title">The Office Archaeologists</span><span class="ds-row-meta">4 heroes · Risky · Nemesis visit</span></div></div></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 4 Overlay + toast + shell, in a mini phone -->
+  <section class="cs-sec" aria-labelledby="h-ov">
+    <h2 id="h-ov">4 · Overlay <small>sheet · popover · popup · takeover</small> &nbsp; + 8 · Toast <small>and the shell</small></h2>
+    <p>One ×, one handle, one title style. Tab is a full screen; drill-in is a sheet; a decision or reward is a popup; the raid and ceremonies take over. Never two at once: see 07 for the queue. The HUD, bar and rail icons here are the real shell components.</p>
+    <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:start">
+      <div class="cs-mini"><div class="ds-app" data-screen id="mini">
+        <div class="ds-body-host"><div class="ds-room is-paper" style="padding:14px 16px">
+          <div class="ds-cap-label">Try each overlay</div>
+          <div style="display:grid;gap:8px;margin-top:8px;max-width:240px">
+            <button type="button" class="ds-btn ds-btn--secondary ds-press" id="o-sheet">Bottom sheet</button>
+            <button type="button" class="ds-btn ds-btn--secondary ds-press" id="o-pop">Pop-over (Autopilot)</button>
+            <button type="button" class="ds-btn ds-btn--secondary ds-press" id="o-popup">Popup (a decision)</button>
+            <button type="button" class="ds-btn ds-btn--secondary ds-press" id="o-take">Takeover (ceremony)</button>
+            <button type="button" class="ds-btn ds-btn--secondary ds-press" id="o-toast">Toast</button>
+          </div>
+          <div class="ds-rail ds-rail--right" style="top:14px">
+            <button type="button" class="ds-railbtn ds-press" aria-label="Board Meeting, 1 envelope, free"><span class="ds-rail-face"><img class="ds-art" src="../shared/theme/seal_horn_ember.webp" alt=""></span><span class="ds-rail-cap">1 sealed</span><i class="ds-badge ds-badge--dot"></i></button>
+            <button type="button" class="ds-railbtn ds-press" aria-label="Daily Briefing, resets in 3 hours"><span class="ds-rail-face"><img class="ds-art" src="../shared/ui/emblem-goal_today.webp" alt=""></span><span class="ds-rail-cap">3h 12m</span><i class="ds-badge ds-badge--count">2</i></button>
+            <button type="button" class="ds-railbtn ds-press" aria-label="Collect supervisor pay, 7.6K gold"><span class="ds-rail-face"><img class="ds-art" src="../shared/company/objective_collect.webp" alt=""></span><span class="ds-rail-cap">7.6K</span></button>
+          </div>
+        </div></div>
+        <div class="ds-scrim" id="m-scrim" hidden></div>
+        <section class="ds-sheet ds-sheet--half" id="m-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="m-sheet-t">
+          <button type="button" class="ds-handle" data-hit="44" aria-label="Close Staffing plan"></button>
+          <div class="ds-ov-head"><button type="button" class="ds-crumb ds-press" data-hit="44"><span data-icon="back"></span>Dungeons</button><h2 class="ds-h1" id="m-sheet-t" tabindex="-1">Staffing plan</h2><button type="button" class="ds-info ds-press" aria-label="How the staffing plan works"><span>i</span></button><button type="button" class="ds-close ds-press" aria-label="Close" data-icon="close"></button></div>
+          <div class="ds-ov-body" style="display:grid;gap:8px">
+            <button type="button" class="ds-card ds-row ds-press"><img class="ds-art" src="../shared/ui/ui-dungeons.webp" alt=""><span><span class="ds-row-title" style="display:block">Arcane Tower</span><span class="ds-row-meta" style="display:block">9 of 10 posts staffed</span></span><span class="ds-btn ds-btn--secondary" style="min-height:36px" aria-hidden="true">Fill</span></button>
+            <button type="button" class="ds-card ds-row ds-press"><img class="ds-art" src="../shared/ui/ui-dungeons.webp" alt=""><span><span class="ds-row-title" style="display:block">Foundry Works</span><span class="ds-row-meta" style="display:block">6 of 10 posts staffed</span></span><span class="ds-btn ds-btn--secondary" style="min-height:36px" aria-hidden="true">Fill</span></button>
+          </div>
+        </section>
+        <div class="ds-popover" id="m-pop" role="menu" aria-label="Autopilot" style="left:60px;top:150px;--ox:0%;--oy:0%">
+          <div class="ds-popover-title"><span class="ds-cap-label">Autopilot</span><button type="button" class="ds-info ds-press" aria-label="How Autopilot works"><span>i</span></button></div>
+          <button type="button" class="ds-opt ds-press" role="menuitemradio" aria-checked="false"><img class="ds-art" src="../shared/ui/ui-leave.webp" alt=""><span><b>Off</b><small>You roll and pick every fork</small></span><span class="ds-check" data-icon="check"></span></button>
+          <button type="button" class="ds-opt ds-press" role="menuitemradio" aria-checked="false"><img class="ds-art" src="../shared/ui/ui-roll.webp" alt=""><span><b>Auto-roll</b><small>Rolls for you; you pick forks</small></span><span class="ds-check" data-icon="check"></span></button>
+          <button type="button" class="ds-opt ds-press" role="menuitemradio" aria-checked="true"><img class="ds-art" src="../shared/ui/ui-autopilot.webp" alt=""><span><b>Auto-continue</b><small>Plays on, stops at the statement</small></span><span class="ds-check" data-icon="check"></span></button>
+        </div>
+        <div class="ds-popup" id="m-popup" role="dialog" aria-modal="true" aria-labelledby="m-popup-t">
+          <img class="ds-art" src="../shared/theme/seal_horn_plum.webp" alt="" style="width:64px;height:64px;margin:0 auto 6px">
+          <h2 class="ds-h1" id="m-popup-t" tabindex="-1">Board directive</h2>
+          <p class="ds-body" style="margin:6px 0 0">+20% gold from raids, but heroes arrive 10% tougher for 3 raids.</p>
+          <div class="ds-popup-actions"><button type="button" class="ds-btn ds-btn--primary ds-press" data-close>Sign it</button><button type="button" class="ds-btn ds-btn--ghost ds-press" data-close>File it for later</button></div>
+        </div>
+        <div class="ds-takeover" id="m-take" role="dialog" aria-modal="true" aria-labelledby="m-take-t" style="align-items:center;justify-content:center;gap:12px;text-align:center">
+          <img class="ds-art" src="../shared/ui/rank-rank_8.webp" alt="" style="width:120px;height:120px">
+          <h2 class="ds-h-display" id="m-take-t" tabindex="-1" style="margin:0">Promoted</h2>
+          <p class="ds-title" style="margin:0">Senior Vice President</p>
+          <button type="button" class="ds-btn ds-btn--primary ds-press" data-close style="margin-top:10px">Tap to continue</button>
+        </div>
+        <div class="ds-toast" id="m-toast" role="status"><img class="ds-art" src="../shared/ui/ui-tavern.webp" alt=""><p>Hired x3 · Goblin Grunt</p><button type="button" class="ds-btn ds-btn--ghost ds-press" style="min-height:44px">View</button></div>
+        <div class="ds-fx" aria-hidden="true"></div>
+      </div></div>
+      <div style="flex:1;min-width:260px">
+        <table class="cs-tbl"><thead><tr><th>Kind</th><th>When</th><th>Close</th></tr></thead><tbody>
+          <tr><td><b>Sheet</b> half 50% / tall 90%</td><td>Drill-in: a room's detail, a picker, staffing</td><td>× top right (44), drag down, Back, Escape</td></tr>
+          <tr><td><b>Pop-over</b> ≤ 6 options</td><td>A mode, sort, filter, bulk, the menu</td><td>Tap outside, pick, Escape</td></tr>
+          <tr><td><b>Popup</b> ≤ 2 buttons</td><td>One decision, one reward, a confirmation</td><td>Its buttons only (no ×)</td></tr>
+          <tr><td><b>Takeover</b></td><td>Raid, ceremonies, Incident Report, Remodel</td><td>Its CTA; Back asks to leave</td></tr>
+          <tr><td><b>Toast</b> 1 line, 2.5 s</td><td>A result that needs no decision</td><td>Times out; optional action</td></tr>
+        </tbody></table>
+        <p class="ds-body" style="color:var(--text-2)">Focus: the title takes focus on open (not the box, D-29), focus is trapped, and it returns to the opener on close (<code>useDialogFocus</code> as today). A replaced sheet goes <code>inert</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 5 Badge 6 Meter 7 Stat -->
+  <section class="cs-sec" aria-labelledby="h-badge">
+    <h2 id="h-badge">5 · Badge <small>dot · count · timer · lock · rarity</small></h2>
+    <p>Red only for "free, tap now". To-dos are neutral counts. "Ready" is never red. A badge's text is always in its button's name ("Board Meeting, 1 envelope, free").</p>
+    <div class="cs-grid" style="--min:130px">
+      <div class="cs-cell"><span class="cs-lab">Dot (free)</span><i class="ds-badge ds-badge--dot"></i></div>
+      <div class="cs-cell"><span class="cs-lab">Count</span><i class="ds-badge ds-badge--count">3</i></div>
+      <div class="cs-cell"><span class="cs-lab">Count, free</span><i class="ds-badge ds-badge--count is-free">2</i></div>
+      <div class="cs-cell"><span class="cs-lab">Timer</span><i class="ds-badge ds-badge--timer"><span data-icon="clock"></span>1h 20m</i></div>
+      <div class="cs-cell"><span class="cs-lab">Lock</span><i class="ds-badge ds-badge--lock"><span data-icon="lock"></span>D10</i></div>
+      <div class="cs-cell"><span class="cs-lab">Rarity (letter + colour + pattern)</span><div style="display:flex;gap:6px"><i class="ds-badge ds-badge--rarity" style="--rc:var(--r-common)">C</i><i class="ds-badge ds-badge--rarity" style="--rc:var(--r-uncommon)">U</i><i class="ds-badge ds-badge--rarity" style="--rc:var(--r-rare)">R</i><i class="ds-badge ds-badge--rarity" style="--rc:var(--r-epic)">E</i><i class="ds-badge ds-badge--rarity" style="--rc:var(--r-legendary)">L</i></div></div>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="h-meter">
+    <h2 id="h-meter">6 · Meter <small>bar · timer bar · ring · pips and stars</small></h2>
+    <p>Every bar shows its number (doc 47: <code>role="img"</code> with a name). Timers are bars that fill across their row (M11), not countdown text.</p>
+    <div class="cs-grid" style="--min:200px">
+      <div class="cs-cell" style="width:100%"><span class="cs-lab">Thin (6)</span><div class="ds-bar" role="img" aria-label="Review 3 of 5" style="width:100%;--v:.6"><i></i></div></div>
+      <div class="cs-cell" style="width:100%"><span class="cs-lab">Thick with number</span><div class="ds-bar ds-bar--thick ds-bar--hp" role="img" aria-label="HP 2.6K of 3.1K" style="width:100%;--v:.84"><i></i><b>2.6K / 3.1K</b></div></div>
+      <div class="cs-cell" style="width:100%"><span class="cs-lab">Timer bar (runs, 2.0 s cycle)</span><div class="ds-bar ds-bar--thick ds-bar--gold ds-bar--run" id="runbar" role="img" aria-label="Income cycle, 4.1K gold every 2 seconds" style="width:100%"><i></i><b>+4.1K</b></div></div>
+      <div class="cs-cell" style="width:100%"><span class="cs-lab">Running (cycle under 0.3 s)</span><div class="ds-bar ds-bar--thick ds-bar--running" role="img" aria-label="Income running, 41K gold a second" style="width:100%"><i></i><b>41K / s</b></div></div>
+      <div class="cs-cell"><span class="cs-lab">Ring</span><span class="ds-ring" style="--v:.72" role="img" aria-label="XP 72%"><img class="ds-art" src="../shared/ui/rank-rank_7.webp" alt="" style="width:30px;height:30px;filter:none"></span></div>
+      <div class="cs-cell"><span class="cs-lab">Pips</span><span class="ds-pips" role="img" aria-label="Review 3 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></div>
+      <div class="cs-cell"><span class="cs-lab">Stars</span><span class="ds-stars" role="img" aria-label="3 of 5 stars"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></div>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="h-stat">
+    <h2 id="h-stat">7 · Stat <small>icon + number + delta</small></h2>
+    <p>Replaces sentences like "x1.04 attack · +1 crit damage per level". Tabular numbers.</p>
+    <div class="ds-stats" style="--n:3;max-width:420px">
+      <div class="ds-stat"><img class="ds-art" src="../shared/ui/stat-attack.webp" alt=""><span><b>572</b><small class="ds-delta-up">+12</small></span><span class="ds-sr">Attack 572, up 12</span></div>
+      <div class="ds-stat"><img class="ds-art" src="../shared/ui/stat-hp.webp" alt=""><span><b>9.8K</b><small class="ds-delta-down">-1.5K</small></span><span class="ds-sr">HP 9.8K, down 1.5K</span></div>
+      <div class="ds-stat"><img class="ds-art" src="../shared/ui/stat-defence.webp" alt=""><span><b>137</b><small>&nbsp;</small></span><span class="ds-sr">Defence 137</span></div>
+    </div>
+    <p class="ds-compare" style="margin-top:10px"><img class="ds-art" src="../shared/ui/stat-might.webp" alt="" style="width:28px;height:28px">Lv 40 <span data-icon="arrow"></span> <b class="ds-delta-up">Lv 50</b></p>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="h-toast">
+    <h2 id="h-toast">8 · Toast, Banner, Empty state</h2>
+    <div class="cs-grid" style="--min:300px">
+      <div class="cs-cell" style="width:100%"><span class="cs-lab">Banner (one per screen, dismissible)</span><div class="ds-banner" style="width:100%"><img class="ds-art" src="../shared/ui/emblem-permit.webp" alt="" style="width:32px;height:32px"><p>New policy: Fine-Tuning. Spend gold to nudge a party's route.</p><button type="button" class="ds-close ds-press" aria-label="Dismiss" data-icon="close" style="background:transparent"></button></div></div>
+      <div class="cs-cell" style="width:100%"><span class="cs-lab">Empty state</span><div class="ds-card ds-empty" style="width:100%"><img class="ds-art" src="../shared/company/objective_chest.webp" alt=""><p class="ds-body" style="margin:0">No crates yet. Clear a dungeon to earn one.</p><button type="button" class="ds-btn ds-btn--secondary ds-press">Go to Dungeons</button></div></div>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="h-rail">
+    <h2 id="h-rail">+ · Rail icon</h2>
+    <p>A 52 px sticker, a badge corner and a 12 px caption (a count, a timer or one word). Left rail = time-limited; right rail = jobs. At most 4 a side; the rest go into a "more" icon. Shown live in the mini phone above.</p>
+  </section>
+
+  <!-- ============================================================ press, haptic, sound -->
+  <section class="cs-sec" aria-labelledby="h-press">
+    <h2 id="h-press">Press states <small>D2 §7.2</small></h2>
+    <p>Hold each one. New: one idiom (scale), painted on pointerdown. Today: a 3 px translate on some controls and nothing on tabs, chips, wallet or rank (D2 press table).</p>
+    <div class="cs-press-row">
+      <button type="button" class="ds-btn ds-btn--primary ds-press" data-cue="primary">CTA .94</button>
+      <button type="button" class="ds-btn ds-btn--secondary ds-press" data-cue="tap">Button .96</button>
+      <button type="button" class="ds-card ds-row ds-press" style="width:220px" data-cue="tap"><img class="ds-art" src="../shared/ui/ui-crew.webp" alt=""><span class="ds-row-title">Row .98</span><span></span></button>
+      <button type="button" class="ds-card ds-tile ds-press" style="width:96px;min-height:88px" data-cue="tap"><img class="ds-art" src="../shared/tiles/basement-trap.webp" alt=""><span class="ds-tile-name">Tile .95</span></button>
+      <span style="display:grid;gap:4px"><button type="button" class="ds-btn ds-btn--secondary cs-today" data-today>Today: translate</button><span class="ds-caption" style="color:var(--text-2)">today's idiom, for comparison</span></span>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="h-hap">
+    <h2 id="h-hap">Haptic vocabulary <small>with the iPhone stand-ins</small></h2>
+    <p>One haptic per gesture, on commit, only for the player's own taps (1 s gesture window). iPhone Safari has no Web Vibration and there is no native bridge, so every haptic also has a visual stand-in and a sound. The stand-ins play on every device, so the feel is the same.</p>
+    <table class="cs-tbl" id="haps"><thead><tr><th>Try</th><th>Name</th><th>Android (ms)</th><th>iPhone stand-in + sound</th><th>When</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="h-snd">
+    <h2 id="h-snd">Sound families <small>one cue per event</small></h2>
+    <p>Placeholders synthesised in the browser; the game re-pitches its existing paper pack (no new assets).</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap" id="snds"></div>
+  </section>
+
+  <!-- ============================================================ do / don't -->
+  <section class="cs-sec" aria-labelledby="h-dd">
+    <h2 id="h-dd">Do and don't <small>from today's screens</small></h2>
+    <div class="cs-dd">
+      <div class="dont"><span class="cs-tag">DON'T</span><span class="cs-old-primary">Train · 9.7K</span><span class="cs-old-primary cs-old-max">Max +4 · 154.7K</span><span class="ds-caption">Company: two buy buttons per attribute, 10 for 5 attributes (D-14).</span></div>
+      <div class="do"><span class="cs-tag">DO</span><button type="button" class="ds-btn ds-btn--buy ds-press" aria-label="Train Might 10 levels for 9.7K gold; long-press for x1, x10 or Max">Train <span class="ds-price"><img class="ds-art" src="../shared/ui/ui-gold.webp" alt="">9.7K</span><span class="ds-bulk">x10</span></button><span class="ds-caption">One buy button; the bulk step lives on it and in a pop-over (x1 · x10 · Max).</span></div>
+      <div class="dont"><span class="cs-tag">DON'T</span><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="ds-chip" style="cursor:default">All 3</span><span class="ds-chip" style="cursor:default">On duty 3</span><span class="ds-chip" style="cursor:default">Break room</span><span class="ds-chip" style="cursor:default">D1</span></span><span class="ds-caption">Crew: chips used as tabs, beside real tabs in Gear (D-22).</span></div>
+      <div class="do"><span class="cs-tag">DO</span><div class="ds-seg" id="seg2" role="group" aria-label="Crew view" style="width:100%"><button type="button" aria-pressed="true">Roster</button><button type="button" aria-pressed="false">Teams</button></div><span class="ds-caption">A Segment for tabs; filters go in one "Filter" pop-over.</span></div>
+      <div class="dont"><span class="cs-tag">DON'T</span><span class="cs-native" aria-hidden="true" inert><input type="checkbox" checked disabled tabindex="-1"> Rebalance to the frontier</span><span class="ds-caption">Browser-default controls on a paper game (D-18).</span></div>
+      <div class="do"><span class="cs-tag">DO</span><button type="button" class="ds-switch ds-press" role="switch" aria-checked="true" data-switch><span>Rebalance to the frontier</span><span class="ds-switch-track"></span></button><span class="ds-caption">The paper switch.</span></div>
+      <div class="dont"><span class="cs-tag">DON'T</span><span style="display:flex;gap:8px;align-items:center"><span class="ds-chip ds-chip--status" style="background:var(--v9-wax-hi);color:#fff;box-shadow:none">Ready</span><span class="ds-btn ds-btn--secondary" style="min-height:36px">Close</span></span><span class="ds-caption">Red "Ready" (D-26); a "Close" text button on Remodel; five close styles (D-13).</span></div>
+      <div class="do"><span class="cs-tag">DO</span><span style="display:flex;gap:8px;align-items:center"><i class="ds-badge ds-badge--count">2</i><i class="ds-badge ds-badge--dot"></i><span class="ds-close" aria-hidden="true" data-icon="close"></span></span><span class="ds-caption">Neutral count for to-dos, the red dot only for free, one × top right.</span></div>
+    </div>
+  </section>
+
+  <section class="cs-sec" aria-labelledby="h-budget">
+    <h2 id="h-budget">Text budget and depth rules</h2>
+    <table class="cs-tbl"><thead><tr><th>Screen type</th><th>Words above the fold</th><th>Sentences</th></tr></thead><tbody>
+      <tr><td>Home (Town) and tab roots with a scene</td><td>≤ 25</td><td>0</td></tr><tr><td>Raid HUD (outside the board)</td><td>≤ 30</td><td>1 (ticker)</td></tr>
+      <tr><td>Tab room (Crew, HQ)</td><td>≤ 60</td><td>≤ 1</td></tr><tr><td>Sheet</td><td>≤ 80</td><td>≤ 2</td></tr><tr><td>Popup</td><td>≤ 40</td><td>≤ 2</td></tr><tr><td>Handbook, Everything</td><td>no cap</td><td>-</td></tr>
+    </tbody></table>
+    <p>Tab, then sheet, then sheet (replace), never deeper. Never two overlays. Explainers show inside the destination, never instead of it. Two taps from Home to anything with a red dot. Each red dot in exactly one place on Home. Back top left, × top right. One scroll container per screen.</p>
+  </section>
+</main>
+<aside class="pf-panel">
+  <section class="pf-card"><h1>01 · Component sheet</h1><p>Publish first: the other packages draw their screens with these. Every component is live. Toggle Reduced motion to see each replacement.</p><p><a href="../index.html">All Package D prototypes</a></p></section>
+</aside>
+</div>
+<script>window.PROTO = { steps: [], noMeasure: true };</script>
+<script src="feel.js"></script>
+<script src="shell.js"></script>
+<script src="frame.js"></script>
+<script src="sheet.js"></script>
+</body>
+</html>

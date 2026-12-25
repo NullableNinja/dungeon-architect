@@ -10,6 +10,7 @@ import { GearIcon, UiIcon } from '../art';
 import { FxSprite, MonsterSprite } from '../art05';
 import { revealCues } from '../juice/revealCues'; // v1 juice R-008 sound pass + R-028 merge moment
 import { useCues } from '../juice/sfx';
+import { prefersReducedMotion as reducedMotionSetting } from '../juice/motion';
 import { abbreviate } from '../../engine/format';
 import { useBack } from '../nav';
 import { useDialogFocus } from '../focus'; // v1.0 W5 R-033
@@ -38,9 +39,8 @@ export function timeline(m: RewardMoment) {
   }
 }
 
-function prefersReducedMotion(): boolean {
-  try { return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
-}
+// v1.0 B8 (docs/68): Settings › Motion decides, then the OS (was the OS only, so "Reduced" still ran the full reveal).
+const prefersReducedMotion = (): boolean => { try { return reducedMotionSetting(); } catch { return false; } };
 
 /** Paper-bit confetti: 20 two-tone rectangles (cap 24 on mobile), transform and opacity only. */
 export function Confetti({ delay = 0 }: { delay?: number }) {

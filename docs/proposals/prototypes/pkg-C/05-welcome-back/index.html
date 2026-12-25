@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Package C · 05 Welcome back · Dungeon Architect</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="pkgc.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="pf">
+<div class="pf-stage">
+  <div class="pf-phone">
+    <div class="pf-screen ds-root" data-screen>
+      <div class="ds-app" id="app">
+        <div class="ds-body-host">
+          <section class="wb-town" aria-label="Town (stand-in for Package D's scrolling town)">
+            <div class="wb-sky" aria-hidden="true"></div>
+            <div class="wb-street" aria-hidden="true">
+              <span class="wb-b" style="left:-10px"><img src="../shared/ui/ui-dungeons.webp" alt=""><i>Dungeons</i></span>
+              <span class="wb-b" style="left:92px"><img src="../shared/ui/ui-tavern.webp" alt=""><i>Tavern</i></span>
+              <span class="wb-b" style="left:194px"><img src="../shared/icons/board-3.webp" alt=""><i>Branches</i></span>
+              <span class="wb-b" style="left:296px"><img src="../shared/ui/ui-company.webp" alt=""><i>HQ</i></span>
+            </div>
+            <p class="wb-tag">Town: stand-in for Package D's prototype 03</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="pf-panel">
+    <section class="pf-card"><h1>05 · Welcome back</h1>
+      <p>Coming back opens one half-height sheet over the Town. It leads with the number, shows the <b>30-minute in-tray</b> as one bar (filled, then
+        "waiting for you"), gives at most three headlines, and has one Collect moment: coins fly to the wallet and the odometer rolls. Nothing in it says
+        "missed" or "wasted".</p>
+      <p>The C2 model: branches pay in full while you play and fill a 30-minute in-tray while you are away (it replaces today's taper; the idle guard
+        is 1.34×, under 1.5×). <a href="../index.html">All Package C prototypes</a> · <a href="../PROPOSAL.md">Proposal</a></p></section>
+    <section class="pf-card"><h2>Prototype options</h2>
+      <div class="pf-ctrls">
+        <div class="pf-ctrl"><span id="l-a">Away for</span><div class="pf-opts" role="group" aria-labelledby="l-a"><button type="button" data-away="night" aria-pressed="true">7 h 12 min</button><button type="button" data-away="short" aria-pressed="false">12 min</button><button type="button" data-away="first" aria-pressed="false">First time</button></div></div>
+        <div class="pf-ctrl"><span id="l-tr">In-tray</span><div class="pf-opts" role="group" aria-labelledby="l-tr"><button type="button" data-tray="30" aria-pressed="true">30 min</button><button type="button" data-tray="60" aria-pressed="false">1 h</button></div></div>
+      </div>
+      <p>The 1 h tray is Tommy's open choice: it is the generous option, and needs doc 44's idle guard moved from 1.5× to 1.6× (model: 1.57×).</p>
+    </section>
+  </aside>
+</div>
+<script src="feel.js"></script>
+<script src="shell.js"></script>
+<script src="pkgc.js"></script>
+<script src="app.js"></script>
+<script src="frame.js"></script>
+</body>
+</html>

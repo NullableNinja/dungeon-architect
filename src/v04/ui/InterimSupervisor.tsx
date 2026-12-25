@@ -9,6 +9,8 @@ import { abbreviate } from '../engine/format';
 import { FIRST_SESSION } from '../engine/firstSession';
 import { UiIcon } from './art';
 import type { Act } from './act';
+import { withReward } from './reward/store'; // v1.0 B8
+import { permanentMoment } from './reward/moments';
 
 export function InterimOffice({ company, act, d, income, now }: { company: CompanyState; act: Act; d: DungeonState; income: Income; now: number }) {
   const t = themeText(d.theme);
@@ -18,8 +20,9 @@ export function InterimOffice({ company, act, d, income, now }: { company: Compa
     <button type="button" className="v4-primary" disabled={income.gold <= 0 && income.souls <= 0 && d.lastClaim <= now} onClick={() => act(c => claimIncome(c, d.n, Date.now(), addXp), 'coin')}>
       Collect <UiIcon name="gold" />{abbreviate(income.gold)} <UiIcon name="soul" />{abbreviate(income.souls)}</button>
     {d.cleared
-      ? <button type="button" className="v4-buy" onClick={() => act(c => hireManager(c, d.n, Date.now()), 'level')}>Make it permanent · Free</button>
+      ? <button type="button" className="v4-buy" onClick={() => act(withReward(c => hireManager(c, d.n, Date.now()), (b, a) => permanentMoment(b, a, d.n)))}>Make it permanent · Free</button>
       : <p className="v4-muted">Clear this dungeon ({d.raidsWon}/{partiesToClear(d.n)} raids) to make it permanent, free, with full pay and gems.</p>}
   </div>;
 }
+// v1.0 B8 (docs/68): "Make it permanent" plays its own moment (permanentMoment), not the generic level blip.
 // end v0.8 WP-03

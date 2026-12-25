@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Package D · 05 The reward ladder · Dungeon Architect</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="proto.css">
+</head>
+<body class="pf">
+<div class="pf-stage">
+  <div class="pf-phone">
+    <div class="pf-screen ds-root" data-screen>
+      <div class="ds-app" id="app">
+        <div class="ds-body-host">
+          <section class="rl-scene" data-scene aria-labelledby="rl-h">
+            <h2 class="ds-sr" id="rl-h">Raid on the Basement</h2>
+            <div class="rl-board" aria-hidden="true">
+              <span class="rl-tile" style="left:40px;top:120px;background-image:url(../shared/tiles/basement-path.webp)"></span>
+              <span class="rl-tile" style="left:118px;top:120px;background-image:url(../shared/tiles/basement-minion_room.webp)"></span>
+              <span class="rl-tile" id="src-tile" style="left:196px;top:120px;background-image:url(../shared/tiles/basement-trap.webp)"></span>
+              <span class="rl-tile" style="left:274px;top:120px;background-image:url(../shared/tiles/basement-vault.webp)"></span>
+              <span class="rl-tile" style="left:274px;top:198px;background-image:url(../shared/tiles/basement-corridor.webp)"></span>
+              <span class="rl-tile" style="left:274px;top:276px;background-image:url(../shared/tiles/basement-memo.webp)"></span>
+              <span class="rl-tile" style="left:196px;top:276px;background-image:url(../shared/tiles/basement-campfire.webp)"></span>
+              <span class="rl-tile" style="left:118px;top:276px;background-image:url(../shared/tiles/basement-shrine.webp)"></span>
+              <span class="rl-tile" style="left:40px;top:276px;background-image:url(../shared/tiles/basement-mid.webp)"></span>
+              <span class="rl-tile" style="left:40px;top:198px;background-image:url(../shared/tiles/basement-corner.webp)"></span>
+              <span class="rl-hero" style="left:200px;top:96px"></span>
+            </div>
+            <div class="rl-tier" id="tier-label" aria-live="polite"></div>
+          </section>
+        </div>
+        <div class="rl-stage" id="stage" aria-live="polite"></div>
+        <button type="button" class="rl-skip ds-press" id="skip" hidden>Tap to skip</button>
+      </div>
+    </div>
+  </div>
+  <aside class="pf-panel">
+    <section class="pf-card"><h1>05 · The reward ladder</h1>
+      <p>Every payoff is sized to one of four tiers. Small never blocks; medium is tap-to-skip and never blocks under Auto-continue; big is
+        skippable from 500 ms and always lands on its end state; huge waits for a tap the first time. Never more than one big or huge per 60 s.</p>
+      <p><a href="../index.html">All Package D prototypes</a></p></section>
+    <section class="pf-card"><h2>Loop one tier</h2>
+      <div class="pf-opts" id="only"><button type="button" class="pf-btn" data-t="S">S only</button><button type="button" class="pf-btn" data-t="M">M only</button><button type="button" class="pf-btn" data-t="B">B only</button><button type="button" class="pf-btn" data-t="H">H only</button></div>
+      <h2 style="margin-top:12px">Chest by rarity</h2>
+      <div class="pf-opts"><button type="button" class="pf-btn" data-chest="common">Common 0.8 s</button><button type="button" class="pf-btn" data-chest="rare">Rare 2.2 s</button><button type="button" class="pf-btn" data-chest="legendary">Legendary 3.6 s</button></div>
+      <p>Rarity picks the tier: common is M-short, uncommon M, rare and epic B, legendary and up H. An amount over 10 minutes of income steps up one tier.</p>
+    </section>
+    <section class="pf-card"><h2>Timing table (ms at x1)</h2>
+      <table class="pf-table"><thead><tr><th>Tier</th><th>Beats</th><th>Sound / haptic</th></tr></thead><tbody>
+        <tr><td><b>S</b> 700<br>never blocks</td><td>0 "+27" rises 28 px (float 700) · 0-600 4 chits · 450 first landing, counter bump 1.06, last 1.12</td><td>coin_tick rising · tick (only if the player caused it)</td></tr>
+        <tr><td><b>M</b> 1,200<br>skip any time</td><td>0 card pops (e-pop 300) · 150-650 light sweep · 200-900 counter rolls, 10 chits · 300 "Tap to continue"</td><td>claim + ticks · medium 18 on the pop</td></tr>
+        <tr><td><b>B</b> 2,200<br>skip from 500</td><td>0 dim 70% (200) · 200-800 two 120 ms shakes, glow grows · 800 burst: rays, 40 confetti · 900 / 1,050 / 1,200 items deal · 1,300-2,100 gains count up</td><td>rise, burst, foil · success [12,40,24]</td></tr>
+        <tr><td><b>H</b> 3,600<br>first time waits</td><td>0-400 push in on the seal · 520 seal slams · 640 stamp · 760-1,460 name writes on · 1,300-1,900 blueprint unrolls · 1,900-3,000 gains count up · 80 confetti</td><td>stamp, fanfare · fanfare [20,60,30,60,40]</td></tr>
+      </tbody></table>
+    </section>
+  </aside>
+</div>
+<script>
+window.PROTO = {
+  period: 10400, viewports: true,
+  steps: [
+    [200, 'S · a trap hit: "+27" from the tile, 4 chits to the wallet, bump (700 ms total, never blocks)', () => R.S()],
+    [1300, 'M · raid repelled: card pops, light sweep, counter rolls, 10 chits; "Tap to continue" from 300 ms (1,200 ms)', () => R.M()],
+    [2900, 'B · a rare crate: dim, two shakes with a growing glow, burst at 800, three items deal, gains count up (2,200 ms)', () => R.B('rare')],
+    [5600, 'H · dungeon cleared: push in on the seal, slam, stamp, name, blueprint, gains list, 80 confetti (3,600 ms)', () => R.H()],
+  ],
+  reset() { R.reset(); },
+};
+</script>
+<script src="feel.js"></script>
+<script src="shell.js"></script>
+<script src="frame.js"></script>
+<script src="proto.js"></script>
+</body>
+</html>

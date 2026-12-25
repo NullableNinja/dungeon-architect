@@ -9,7 +9,7 @@ import { promotionTarget } from '../../engine/roster';
 import { nextTalentCost, talentsOwned } from '../../engine/talents';
 import { CHESTS, chestPrice } from '../../engine/treasury';
 import type { CoachId, ExplainerId, PageId } from './handbook';
-import { announceMark, announcementPending, isUnlocked, opensAtLabel, type FeatureId } from '../../engine/unlocks'; // v0.8 rollout
+import { FEATURE_IDS, announceMark, announcementPending, isUnlocked, opensAtLabel, type FeatureId } from '../../engine/unlocks'; // v0.8 rollout
 
 /**
  * v0.8 rollout (docs/35_FEATURE_ROLLOUT.md): the department each explainer belongs to. An explainer waits until its
@@ -207,7 +207,27 @@ export const PAGE_FEATURE: Partial<Record<PageId, FeatureId>> = {
   daily_briefing: 'daily_briefing', directors: 'directors', item_audits: 'item_audits', ranked_monsters: 'merging', contracts: 'contracts',
   careers: 'careers', buyout: 'buyout', red_tape: 'red_tape', remodel: 'remodel', temp_agency: 'temp_agency', room_levels: 'room_levels',
   divisions: 'divisions',
+  // v1.0 B7 (docs/43 C6): Silent Partners with the buyout; the Competitor Analysis meta with its department.
+  silent_partners: 'buyout', intel_division: 'site_visits', market_research: 'site_visits', contract_terms: 'site_visits', hall_of_records: 'site_visits',
 };
+/**
+ * v1.0 B7 (docs/43 C6): Package A's pages, written before the features exist. Each waits for the first of its FeatureIds
+ * that Package A adds to FEATURE_IDS (engine/unlocks.ts) and then opens with that department like any other page.
+ * Until then it is hidden: not in the Contents, not "Opens after …".
+ */
+export const PENDING_PAGE_FEATURES: Partial<Record<PageId, readonly string[]>> = {
+  stars: ['stars'], hostile_takeover: ['hostile_takeover', 'projects'], overtime_shifts: ['overtime', 'projects'],
+};
+/** The FeatureId a pending page waits for, once it exists (`known` defaults to the live FEATURE_IDS; tests pass their own). */
+export function pendingFeatureOf(id: PageId, known: readonly string[] = FEATURE_IDS): FeatureId | null {
+  return (PENDING_PAGE_FEATURES[id]?.find(f => known.includes(f)) as FeatureId | undefined) ?? null;
+}
+/** Whether a page is left out of the Handbook: a Package A page whose feature does not exist yet, or is not open yet. */
+export function pageHidden(c: CompanyState | undefined, id: PageId, known: readonly string[] = FEATURE_IDS): boolean {
+  if (!PENDING_PAGE_FEATURES[id]) return false;
+  const f = pendingFeatureOf(id, known);
+  return !f || (!!c && !isUnlocked(c, f));
+}
 /** "Opens after Dungeon 3" while a page's department is still closed (it would spoil the rollout), else null. */
 export function pageLock(c: CompanyState, id: PageId): string | null {
   const f = PAGE_FEATURE[id];

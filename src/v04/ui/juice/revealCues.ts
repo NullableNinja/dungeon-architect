@@ -18,14 +18,14 @@ export function revealCues(m: RewardMoment, t: Beats, reduced: boolean): CuePlan
     if (m.kind === 'merger') return [[0, 'merger_slam']];
     if (m.kind === 'contract') return [[0, 'seal_crack', { rarity }]];
     if (m.kind === 'collect' && gold) return [[0, 'coin_shower']];
-    return [[0, m.kind === 'chest' ? 'chest_open' : 'stamp', { rarity }]];
+    return [[0, m.kind === 'chest' ? 'chest_open' : m.cue ?? 'stamp', { rarity }]]; // v1.0 B8: a moment may name its stamp cue
   }
   const plan: [number, Sfx, SfxOptions?][] = [];
   switch (m.kind) {
     case 'contract': plan.push([0, 'paper_rustle'], [650, 'seal_crack', { rarity }], [1150, 'foil_flash', { rarity }]); break;
     case 'merger': plan.push([380, 'merger_slam'], [700, 'foil_flash', { rarity }], [820, 'stamp']); break;
     case 'chest': plan.push([0, 'chest_open', { rarity }]); break;
-    default: plan.push([200, 'stamp']); break;
+    default: plan.push([200, m.cue ?? 'stamp']); break; // v1.0 B8
   }
   (m.items ?? []).forEach((item, i) => plan.push([t.itemsAt + i * t.step + 120, 'card_flip', { rarity: item.rarity }]));
   const amounts = m.amounts ?? [];

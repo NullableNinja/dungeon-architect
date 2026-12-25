@@ -89,6 +89,78 @@
       "title": "Open Treasury chests",
       "body": "Chests draw gear for your newest dungeon. A Supply Crate costs gold for 2 items. A Rare Chest costs 40 gems for 3, with at least one rare or better. A Legendary Chest costs 120 gems for 4, with at least one epic or better and a legendary or better within 10 Legendary Chests.",
       "example": "Clear Dungeon 1 for 30 gems and claim a 20-gem promotion. A Rare Chest costs 40, with 10 left on the books."
+    },
+    {
+      "id": "town",
+      "title": "The Town",
+      "body": "Home is the Town: one street in three districts, Main Street, Industrial Park and Uptown. Every building is a department: tap it to go in, or open the directory to jump to one. A red tag means something is free, an ink tag means work is waiting, and a bar shows progress. A fenced lot says when its department opens. The Elevator goes down to your dungeons.",
+      "example": "The Tavern’s red tag reads “Free hire”. Tap the building, sign the candidate, take the Elevator back down. Commute: none."
+    },
+    {
+      "id": "branch_offices",
+      "title": "Branch Offices",
+      "body": "Every cleared dungeon is a branch. Branch Offices, in HQ › Company, lists each supervisor’s gold an hour, its shift bar and its next ×2 (every 10th level). Buy ×1, ×10, Next or Max at once. Level all spends inside a payback window (15 min, 1 h, 8 h, any time) on the best value first. While you are away pay is full for 30 minutes, then tapers.",
+      "example": "Set Level all to 1 h and it buys only the levels that pay for themselves within the hour. Middle management, automated."
+    },
+    {
+      "id": "silent_partners",
+      "title": "Silent Partners",
+      "body": "Silent Partners, in HQ › Company, is where you sell the company. It shows the shares you hold (each +2% gold, XP, bones and monster stats, for good), the offer from Dungeon 5 and two deeper forecasts. “Worth waiting” means a sale now adds under 25%. Monsters, gear, gems, souls, the Strategy Board and Directors stay; gold, rank, training and dungeons start over.",
+      "example": "Clear Dungeon 5 and the offer is 3 shares. Hold out to Dungeon 8 and it is 18. The partners stay silent either way."
+    },
+    {
+      "id": "board_shapes",
+      "title": "Floor plan shapes",
+      "body": "Dungeon 1 keeps the original ring. Deeper dungeons get their own shape: a loop, a long run, braids, switchbacks, lanes or twin loops. On a loop the alarm calls the bosses; on a road the Heart waits at the end. Renovate, in Remodel › Plans, rebuilds a dungeon on any shape unlocked so far: levels stay, staff follow, bought parts return all permits and 50% gold. Remodel opens after 4 wins in Dungeon 5.",
+      "example": "Dungeon 2 is a long run: the Heart waits at the end of the road. Post your best guards there, not at the door."
+    },
+    {
+      "id": "staffing_board",
+      "title": "Arrange posts",
+      "body": "Staffing plan › Arrange posts shows one dungeon at a time: each post with its guards, desks and PWR, and the break room below, strongest first. Drag a monster onto a post: an open desk takes it, a full post swaps it with its weakest guard. Drag a guard to the break room to bench it. Tap a monster, then a post, to do the same. A badge shows the PWR change before you drop. Undo puts the last move back.",
+      "example": "Drag your strongest idle monster onto a full Dungeon Heart: its weakest guard goes to the break room. Seniority is a social construct."
+    },
+    {
+      "id": "intel_division",
+      "title": "The Intelligence Division",
+      "body": "Competitor Analysis pays Intel for days, elites, CEOs and stamps. Spend it in the Intel Division tab: 24 nodes in 4 branches, bought top-down, Intel only, 2,935 Intel for the lot. Field Operations adds up to +15% to stats; Analysis shows more of what is coming; Logistics adds rerolls, Shreds and pins; Liaison acts back at HQ, never with gold. A node acts from the next visit.",
+      "example": "Fitness Allowance costs 45 Intel: +3% HP on every visit. The cheapest node, and the canteen shows it."
+    },
+    {
+      "id": "market_research",
+      "title": "Market Research",
+      "body": "The Briefs tab holds Market Research. A daily brief arrives each morning (UTC) while its tray has room for 3, and an Industry Report each Monday, 2 at most. A brief is a goal for one visit, such as reaching a day or beating elites, and pays Intel when you claim it. A full tray waits; nothing expires. The Industry Report is one fixed visit for everyone that week, without Division bonuses.",
+      "example": "An Industry Report pays 60 Intel and an Album polaroid. Same agent, same rival, same days for everyone: no excuses on file."
+    },
+    {
+      "id": "contract_terms",
+      "title": "Contract Terms",
+      "body": "Beat a rival’s CEO and its dossier opens Contract Terms: 5 optional clauses for your next visits there, such as no Break Room before the CEO or foes +10%. Each clause you sign adds +10% Intel to that visit, never gold. Sign as many as you dare; the Hall of Records keeps your most on a CEO win.",
+      "example": "Sign all 5 and that visit pays +50% Intel. The fine print is the whole print."
+    },
+    {
+      "id": "hall_of_records",
+      "title": "The Hall of Records",
+      "body": "The Records tab is your own binder: your best day, your longest Overtime past day 30 and your Album polaroids; then, for each rival, your best day and the most Contract Terms on a CEO win; then your best day by hero class and by agent. It is local only: no ranking, no upload, nobody else’s numbers.",
+      "example": "Reach day 34 with a ranger and the ranger row says day 34. Framed, filed and private."
+    },
+    {
+      "id": "stars",
+      "title": "Performance Stars",
+      "body": "Each party can earn up to 3 stars: Repelled (a win), Nothing stolen, and Under par (downed by the par turn). A loss can still earn Damage report when your crew took them below 50% HP. The star track on the Dungeons header files performance reviews at 6, 15 and 24 stars, each with a crate and one of three perks for that dungeon, and opens star chests at 10, 20 and 30. Nothing expires.",
+      "example": "Win without losing a coin: 2 stars. Down them by the par turn as well: the third. Auditors love a hat-trick."
+    },
+    {
+      "id": "hostile_takeover",
+      "title": "Hostile Takeover",
+      "body": "A Special Project, from the Dungeons board. One corporate raider walks your best dungeon for 3 laps. Every HP your traps and crew knock off is banked; milestones at 10, 25, 50, 75 and 100% of his HP pay supply, rare and legendary crates. You cannot lose. Each run uses a Board approval: you hold 3 at most and get 1 back a day.",
+      "example": "Knock 52% off him and the 10, 25 and 50% crates are yours. He calls it a strategic retreat."
+    },
+    {
+      "id": "overtime_shifts",
+      "title": "Overtime shifts",
+      "body": "A Special Project, from the Dungeons board. One floor plan, party after party, each floor a little tougher. The lobby shows what you have banked (souls, bones and gear crates), your crew’s stamina and each floor’s pay. Clock in for the next floor or clock out to bank it all. Each shift uses a ticket: 3 at most, 1 back a day. Not to be confused with a battle’s Overtime.",
+      "example": "Floor 8 pays more than floor 7 and hits harder. Clock out after floor 7 and keep all of it. Nobody asks you to stay late."
     }
   ],
   "coach": [
@@ -172,5 +244,22 @@
     "Bones": "Earned on the board and in fights. Spend bones at the Forge or recover more by salvaging gear.",
     "Gems": "Earned from clears, champions, promotions and supervisors. Spend gems on higher-tier Treasury chests.",
     "Supervisor": "Hire one in a cleared dungeon to earn income. Raise their level to earn more."
+  },
+  "drafts": {
+    "note": "Draft copy by the lead developer for the narrative owner (docs/43 C6 B7, ChatGPT queue item 29): rewrite in the house voice, keep every number.",
+    "pages": [
+      "town",
+      "branch_offices",
+      "silent_partners",
+      "board_shapes",
+      "staffing_board",
+      "intel_division",
+      "market_research",
+      "contract_terms",
+      "hall_of_records",
+      "stars",
+      "hostile_takeover",
+      "overtime_shifts"
+    ]
   }
 }
