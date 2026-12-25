@@ -3868,3 +3868,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Delivered words for 8 rivals, 77 cards, 91 events, 22 elites, 8 CEOs, 12 report headlines and 6 gentle stop lines. Owned paths: `docs/copy/competitor-analysis.json`, `tools/copy/check-competitor-copy.mjs`, ledger and work log. No runtime or balance changes.
 - Evidence: checker `PASS: 224 entries`, five negative fixtures rejected, existing content/line-pool/site-visit gates passed 159/159. [Work log and stable card ID crosswalk](worklogs/codex/20261225-codex-competitor-copy-001.md).
 - Handoff: Claude maps the copy to runtime IDs and preserves ordered event outcomes. Runtime phone review follows integration.
+
+<!-- change: 20261225-codex-competitor-sim-001 -->
+### 20261225-codex-competitor-sim-001 — Competitor Analysis P7–P9 proposal simulator
+- Date: 2026-12-25 UTC. Codex, queue item 19, branch `codex/competitor-sim` from `ec28f7b`.
+- Models Doc 58's 77 cards, six sets, Mergers, Shred, 91 events, day-15 Lost Property, Field Kit effects, perks, Chaperone and Contract Terms. Combats run through the released battle engine. The simulator approximates draft combat hooks the engine does not yet support.
+- Evidence: five passing test cases including the 20-seed study, plus a passing focused TypeScript run. All eight expected-meta campaign rates land in band, pay holds at both speeds, and 223 event options meet the modeled EV bound. The pre-CEO Merger cohort leads matched random by 19.36 points.
+- Open: 15 of 40 balance guard rows miss, affecting class spread, winning-card concentration, three Contract Terms and the +7% meta estimate. The strict study surfaces each miss for Claude. [Work log](worklogs/codex/20261225-codex-competitor-sim-001.md).
+
+<!-- change: 20261225-codex-competitor-sim-sync-001 -->
+### 20261225-codex-competitor-sim-sync-001 — synchronize Competitor Analysis simulator review
+- Date: 2026-12-25 UTC. Codex, queue item 19, branch `codex/competitor-sim`, PR #72.
+- Merged Claude’s `6a32b1c` into the published topic. Resolved the shared ledger and preserved both parent histories and the simulator source bytes.
+- The focused simulator tests and strict TypeScript check pass. The prior 60-seed study on the same simulator source passed 29 of 40 balance guards. [Work log](worklogs/codex/20261225-codex-competitor-sim-sync-001.md).
