@@ -4785,3 +4785,18 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Actor: Claude (engineer). Branch `claude/v1-ca-rest`. Merges f272692 at the lead's request (merge, not rebase). Only the ledger conflicted: both sides' entries kept, 541 markers, no duplicates. v1-next touches none of this branch's engine, Site Visit or simulator files.
 - **Correction to -003:** on the final tip the proposal model is **20/40, not 23/40**. Its v1 base reads `VISIT.dayGrowth`, and my "after" run predated the retune. Confirmed byte-identical at 088ac33 and on the merge. New proposal-model campaign misses (Brimstone 36.67, Spire 36.04) come from the model's stale leanings; the shipped engine still passes every chapter (18.33–33.33). Report §6 corrected, §8 added.
 - Gates on the merge: tsc 0; vitest 179 files, 2386 passed / 78 skipped / 0 failed; `LONG_GUARDS` 54/54 (404 s); build OK; 16 validators PASS; shipped-engine study byte-identical to before the merge; e2e 107 passed / 1 skipped (existing) / 0 failed / 0 flaky. [Work log](worklogs/claude/20261225-claude-ca-rest-006.md).
+<!-- change: 20261225-claude-qa-vera-005 -->
+### 20261225-claude-qa-vera-005 — QA (Vera): merge `origin/claude/v1-next` (the Crew screens) into `claude/v1-qa-vera` for round 2
+- Date: 2026-12-25 UTC. Actor: Claude (QA). Merges f272692 onto d6396b0, at the lead's request (merge, not rebase). Only the ledger conflicted (append-only; both kept).
+- Evidence on the merge: tsc 0; `LONG_GUARDS` 54/54. Tip gates in -007. [Work log](worklogs/claude/20261225-claude-qa-vera-005.md).
+<!-- change: 20261225-claude-qa-vera-006 -->
+### 20261225-claude-qa-vera-006 — QA (Vera, round 2) VQ-25: Overtime's Clock out pays its bank once
+- Date: 2026-12-25 UTC. Actor: Claude (QA). Branch `claude/v1-qa-vera`. Area: Package A (Projects); engine only.
+- **High, fixed:** `clockOut` paid the whole bank (souls, bones, crates) on every call. A double tap in one React batch, or a stale Clock out after a lost floor, paid it twice. It now returns on a finished shift; the 200-floor cap still pays. No value changed; the simulator never called it twice.
+- Evidence: tests/v022-qa-vera-03.test.ts 3/3 (2 failed before); Projects suites 52/52; `pkga.e2e` 6/6; tsc 0. [Work log](worklogs/claude/20261225-claude-qa-vera-006.md).
+<!-- change: 20261225-claude-qa-vera-007 -->
+### 20261225-claude-qa-vera-007 — QA (Vera, round 2): Package A, Package D, Overtime/Takeover and old saves; guards on the merged tree
+- Date: 2026-12-25 UTC. Actor: Claude (QA). Docs and skipped probes only; no engine, UI or balance change.
+- [Audit §7](docs/audits/2026-12-25-v022-qa-vera.md): High 1 (VQ-25, fixed in -006) · Medium 3 open (VQ-26 Petty Cash pick-scum through a save code; VQ-28 Overtime stamina by re-posting; VQ-29 crate order through a save code) · Low 4 open. HQ Claim all equals single claims byte for byte and never pays twice; Takeover, stars and old saves held.
+- Guards on the merged tree: `LONG_GUARDS` 54/54. 4-seed run: all green except **roaming frontier win 8–12 h 70.4% (band 55–70%)**; Package A read 66.2% on its branch. For the lead, not tuned.
+- Evidence: probes 83/83; full suite 2,380 / 0 failed; tsc 0; build OK; `pkga.e2e` 6/6. [Work log](worklogs/claude/20261225-claude-qa-vera-007.md).
