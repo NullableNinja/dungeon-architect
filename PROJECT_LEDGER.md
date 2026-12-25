@@ -2970,3 +2970,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - 20, redesign art extras: the stand-ins listed by Packages A and C.
   - 21, an independent QA pass. It reports only; CLAUDE.md leaves independent QA to Codex.
 - New [doc 60](docs/60_CHATGPT_EXTRAS.md) specifies items 20 and 21: ids, sizes, paths, validator and prompts. [Work log](worklogs/claude/20261225-claude-chatgpt-queue-002.md).
+
+<!-- change: 20261225-claude-dungeons-approved-001 -->
+### 20261225-claude-dungeons-approved-001 — Tommy approves new dungeons 3 to 7
+- Date: 2026-12-25 UTC. Actor: Claude (lead), recording Tommy's decision ("Approve dungeons 3 to 7"). Docs only; version unchanged.
+- [Doc 57](docs/57_NEW_DUNGEONS.md) is now approved. [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) item 15 is GO for ND-1 to ND-7: the pilot pair first, then the rest back to back. The [doc 43](docs/43_V1_PLAN.md) decisions log gains the row. [Work log](worklogs/claude/20261225-claude-dungeons-approved-001.md).
