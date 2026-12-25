@@ -37,6 +37,7 @@ import { FranchiseEditor } from './lazyScreens'; // v0.9 WP-12 Remodel (v1.0 W8:
 import { permitsLeft, synergiesOf } from '../engine/franchise'; // v0.9 WP-12
 import { needMore, nextDungeonReason } from '../engine/whyNot'; // v1.0 W4 R-018
 import { WhyNot } from './guide/Cues';
+import { DungeonsStrip } from './results/DungeonsStrip'; // Package A
 
 /** Every department the rollout opens over time, for Home's one "coming up" chip. */
 const TIERED = FEATURE_UNLOCKS.filter(f => f.rule.kind !== 'always').map(f => f.id);
@@ -87,6 +88,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
         <button type="button" className="v4-secondary" onClick={() => setPortfolio(true)}>All</button>
       </div>
     </header>
+    <DungeonsStrip company={company} act={act} n={d.n} />{/* Package A 05/07: the rank track and the Projects chip */}
     {(() => {
     /* v0.8 WP-11: with Directors on the board, the chair takes the "Next party" chip's place (the PLAY button names the party). */
     const chips = <div className={`v6-home-chips${hasDirectors ? ' v7-home-row' : ''}`}>

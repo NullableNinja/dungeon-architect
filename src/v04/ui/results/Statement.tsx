@@ -41,6 +41,11 @@ import { Term } from '../help/Help';
 import { markSeen } from '../help/seen';
 import { announce } from '../a11y/announce';
 import { prefersReducedMotion } from '../juice/motion';
+import { RankSheet, ReviewCeremony, StarBar, StarRow } from './Stars'; // Package A 05
+import { PettyCash } from './PettyCash'; // Petty Cash
+import { settlePettyCash } from '../../engine/pettyCash';
+import { reviewThresholds, reviewsDue } from '../../engine/stars';
+import { activeDivision } from '../../engine/divisions';
 import './results.css';
 
 const nameOf = (d: DungeonState) => dungeonName(d.n, themeText(d.theme).name);
@@ -83,7 +88,7 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
   const o = company.lastOutcome!;
   const d = dungeonOf(company, o.dungeon);
   const nextN = o.newDungeon ?? o.dungeon;
-  const settle = slots.settle ?? ((c: CompanyState) => c);
+  const settle = slots.settle ?? settlePettyCash; // an unopened envelope opens by itself (never lost)
   // v0.8 WP-09: under Auto-continue the next raid starts after the free-hire and fill-the-desks step, so judge "staffed" after it.
   const nextStaffed = stationedIn(dungeonOf(autopilot === 'continue' ? autoContinuePrep(company, nextN) : company, nextN)).length > 0;
   const relocateFrom = relocateSource(company, nextN); // v0.8 WP-10
@@ -93,7 +98,13 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
   const leftByHand = !!o.abandoned; // Tommy's bug (v0.9): a raid left by hand is a stop signal
   const drawerOpen = useAnyDrawerOpen();
   const [clocked, setClocked] = useState(false);
-  const [sheet, setSheet] = useState<null | 'details' | 'stronger'>(null);
+  const [sheet, setSheet] = useState<null | 'details' | 'stronger' | 'rank'>(null);
+  // Package A 05: a review this raid reached opens by itself when you play by hand (it waits under Auto-continue).
+  const st = o.stars;
+  const reachedNow = !!st && reviewThresholds(o.dungeon).some(t => st.before < t && st.after >= t);
+  const [review, setReview] = useState<false | 'auto' | 'tap'>(false);
+  useEffect(() => { if (reachedNow && autopilot === 'off' && reviewsDue(company, o.dungeon) > 0) setReview('auto'); }, [o]); // eslint-disable-line react-hooks/exhaustive-deps
+  const hq = activeDivision(company) === 'hq';
   const stop = useMemo(() => stopReason(company, o, shiftStart, Date.now(), outcomeKey(company, o)), [o, shiftStart]); // eslint-disable-line react-hooks/exhaustive-deps
   const clockOut = onClockOut ? () => { setClocked(true); onClockOut(); } : undefined;
   const gateOpen = autopilot === 'continue' && nextStaffed && !tooManyLosses && !leftByHand && !clocked;
@@ -135,18 +146,18 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
       stamp={<Stamp text={o.won ? 'Approved' : o.abandoned ? 'Void' : 'Written off'} tone={o.won ? 'approved' : 'void'} />}>
       <p className="pa-kicker">{kicker(o, total)}</p>
       <p className="v6-outcome-headline pa-headline">{o.won ? 'Raid repelled.' : o.abandoned ? 'Raid abandoned.' : 'The heroes got away with it.'}</p>
-      {slots.stars ?? <p className="pa-line" data-result-line>{resultLine(company, o)}</p>}
+      {slots.stars ?? (st ? <StarRow o={o} s={st} /> : <p className="pa-line" data-result-line>{resultLine(company, o)}</p>)}
       <NemesisStatement company={company} o={o} />
       <Numbers o={o} />
-      <Progress company={company} o={o} d={d} total={total}>{slots.progress}</Progress>
-      {slots.bonus}
+      <Progress company={company} o={o} d={d} total={total}>{slots.progress ?? (hq && <StarBar company={company} n={o.dungeon} onReview={() => setReview('tap')} onRank={() => setSheet('rank')} />)}</Progress>
+      {slots.bonus ?? <PettyCash company={company} act={act} o={o} autopilot={autopilot} />}
       {o.cleared && <p className="v4-unlock pa-unlock">Dungeon cleared. {o.newDungeon ? `${nameOf(dungeonOf(company, o.newDungeon))} is now open, and ` : ''}you can hire a supervisor to run {nameOf(d)} for passive income.</p>}
       {!o.won && !o.abandoned && <SoClose company={company} o={o} hideWhy />}{/* v1 juice R-015: the so-close line; the why is below */}
       {forecast && <NextUp f={forecast} company={company} />}
       {why && <WhyFix company={company} act={act} why={why} nextRaid={forecast?.raidNo ?? null} />}
       <div className="pa-links">
         <button type="button" className="v4-secondary" data-details onClick={() => setSheet('details')}>Details</button>
-        {!o.won ? <button type="button" className="v4-secondary" data-get-stronger onClick={() => setSheet('stronger')}>Get stronger{stronger ? ` · ${stronger}` : ''}</button> : slots.winLink}
+        {!o.won ? <button type="button" className="v4-secondary" data-get-stronger onClick={() => setSheet('stronger')}>Get stronger{stronger ? ` · ${stronger}` : ''}</button> : slots.winLink ?? (hq && <button type="button" className="v4-secondary" data-case-files onClick={() => setSheet('rank')}>Case files</button>)}
       </div>
     </Sheet>
     <Coach company={company} act={act} />
@@ -162,6 +173,8 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
     </div>
     <Drawer open={sheet === 'details'} onClose={() => setSheet(null)} title="Statement details"><StatementDetails company={company} o={o} /></Drawer>
     <Drawer open={sheet === 'stronger'} onClose={() => setSheet(null)} title="Get stronger"><GetStronger company={company} act={act} n={o.dungeon} /></Drawer>
+    {hq && <Drawer open={sheet === 'rank'} onClose={() => setSheet(null)} title={`${nameOf(d)} · Rank and case files`}><RankSheet company={company} act={act} n={o.dungeon} onReview={() => { setSheet(null); setReview('tap'); }} onStarted={() => setSheet(null)} /></Drawer>}
+    {review && hq && <ReviewCeremony company={company} act={act} n={o.dungeon} origin={review === 'auto' ? 'game' : 'player'} onClose={() => setReview(false)} />}
   </div>;
 }
 

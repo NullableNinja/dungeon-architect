@@ -6,7 +6,7 @@ import { dungeonName } from '../engine/data05';
 import { dungeonOf, type BoardTile, type DungeonState } from '../engine/dungeon';
 import { abbreviate } from '../engine/format';
 import {
-  COMPONENTS, FRANCHISE, capReached, componentPrice, fitOutAllowed, isStandard, neighbours, permitAllowance, permitsLeft, permitsSpent, refundOf, synergiesOf,
+  COMPONENTS, FRANCHISE, capReached, componentPrice, dungeonPermits, fitOutAllowed, isStandard, neighbours, permitAllowance, permitsLeft, permitsSpent, refundOf, synergiesOf,
   validateLayout, SYNERGIES, FIRE_CODE_TEXT, SYNERGY_TUNING, synergyIncomePct, type Component, type Synergy, // v0.10 R-025
 } from '../engine/franchise';
 import {
@@ -167,7 +167,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
 
 /** The permit meter for a (draft) dungeon. */
 function Allowance({ d }: { d: DungeonState }) {
-  const allowance = permitAllowance(d.n), spent = permitsSpent(d), left = permitsLeft(d);
+  const allowance = dungeonPermits(d) /* Package A 05: review perks */, spent = permitsSpent(d), left = permitsLeft(d);
   return <section className="v8-allowance" aria-label="Customisation allowance">
     <div className="v8-meter" role="meter" aria-valuemin={0} aria-valuemax={allowance} aria-valuenow={Math.min(spent, allowance)} aria-label="Permits used">
       <i style={{ width: `${Math.min(100, (spent / Math.max(1, allowance)) * 100)}%` }} />

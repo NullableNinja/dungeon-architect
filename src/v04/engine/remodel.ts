@@ -3,7 +3,7 @@ import { monsterText } from './content';
 import { claimIncome, dungeonOf, stationedIn, type BoardTile, type DungeonState } from './dungeon';
 import { addXp } from './actions';
 import {
-  FRANCHISE, applyLayout, buyComponent, exportLayout, fitOut, importLayout, layoutString, permitAllowance, permitsSpent, removeTile, resetLayout,
+  FRANCHISE, applyLayout, buyComponent, dungeonPermits, exportLayout, fitOut, importLayout, layoutString, permitAllowance, permitsSpent, removeTile, resetLayout,
   fireCodeGrows, growsPastMaximum, stockOf, swapTiles, synergiesOf, synergyIncomePct, trapBreaksFireCode, trapRows, validateLayout, type ComponentId, type LayoutProblem, type Synergy, type SynergyId,
 } from './franchise';
 import { withStaffBanking } from './staffing';
@@ -128,7 +128,7 @@ export function remodelPreview(c: CompanyState, n: number, ops: readonly Remodel
   const sBefore = stockedLevels(before), sAfter = stockedLevels(after);
   return {
     edits: ops.length, changed, gold: goldDelta(c, n, ops, next),
-    permitsBefore: permitsSpent(before), permitsAfter: permitsSpent(after), allowance: permitAllowance(n),
+    permitsBefore: permitsSpent(before), permitsAfter: permitsSpent(after), allowance: dungeonPermits(before), // Package A 05: review perks
     slots, synergiesBefore: sb, synergiesAfter: sa, gained, lost, incomePctBefore: incomePct(before), incomePctAfter: incomePct(after),
     toBreakRoom, moved, stocked: minus(sAfter, sBefore), restocked: minus(sBefore, sAfter), problems, code: exportLayout(after),
     ok: !reason, reason,
@@ -235,7 +235,7 @@ export function autoRemodelOps(c: CompanyState, n: number): RemodelOp[] {
   let x = c;
   for (let guard = 0; guard < 8; guard++) {
     const d = dungeonOf(x, n);
-    const left = permitAllowance(n) - permitsSpent(d);
+    const left = dungeonPermits(d) - permitsSpent(d); // Package A 05: review perks
     if (left < 2) break;
     const corridors = d.tiles.map((t, i) => (i > 0 && t.kind === 'corridor' && !trapBreaksFireCode(d, i) ? i : -1)).filter(i => i >= 0); // v0.10 R-025
     if (!corridors.length) break;
