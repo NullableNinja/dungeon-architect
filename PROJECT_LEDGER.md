@@ -2939,12 +2939,55 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-24 (America/Chicago); actor: Claude; task: character style, branch claude/focused-ptolemy-0g8hln.
 - Reviewed PR #42 (pilot validator PASS; scope art-source/character-pilot/ only), wired both treatments into scratch builds with the 9 px baked outline and showed Tommy matched 390×844 shots (board and battle). Tommy picked P-B Mascot. Merged PR #42 as the style reference (no runtime art changed). Doc 52 §10 is GO with the review's fixes (cleric cooler accent, ranger bow hand clear, readable action poses); queue item 16 opened for the 18-atlas rollout.
 
+<!-- change: 20261225-claude-adventurer-v2-001 -->
+### 20261225-claude-adventurer-v2-001 — proposal: Competitor Analysis v2, the grand design (doc 58) and a v2 vertical slice
+- Date: 2026-12-25 UTC. Actor: Claude (principal game designer sub-agent). Worktree from origin/claude/focused-ptolemy-0g8hln at db38f4c, rebased onto 6af5b2b. One commit; not pushed; version unchanged. **Status: proposal, awaiting Tommy** (doc 58 §18). No shipping code changed; the v1 prototype folder is untouched.
+- **Design** ([doc 58](docs/58_COMPETITOR_ANALYSIS_V2.md); doc 54 gains a §12 pointer): extends the v1 core being built and lists every v1 rule it changes as C1–C11 (chapter step ×1.08 with a tier every 4 chapters; a 1.25 RE expense-claim cap; the Mystery pool; CEOs; the Nemesis on day 20 once a chapter; Shred; the roster; the meta; a fixed day-15 Lost Property; two charter fixes). Eight rival firms over our 15 biomes (doc 57) with CEOs, personalities, signature events and story beats; a Field Agent roster (perks from the 12 personalities, Training Records, a Field Kit paper doll, the Chaperone, the Album); 77 cards with 8 Mergers, 6 policy sets, Shred and visible Epic pity; 91 events including 5 secret rooms on a Bullseye; 22 elites and 8 CEOs in phases on the unchanged engine; the Intelligence Division (24 nodes, +15% cap, a Liaison branch that touches HQ only through board shapes, trophies, information and Nemesis intel, never gold); Overtime milestones, a local Hall of Records, Contract Terms; Market Research briefs whose trays stop filling; the UX pass; the ChatGPT art list AV-1..AV-7 (176 files; agents specified in P-A and P-B, CA-2 follows Tommy's P-B pick); seven engineering phases, about 35–45 days.
+- **Research:** web search and fetch on Capybara Go!, Slay the Spire, Archero, Loop Hero, Soda Dungeon 2, Legend of Mushroom, Card Guardians and Rogue Legend; verified, reported and not-found facts listed with sources (doc 58 §2).
+- **Simulated on the real battle engine** ([tools/sim/proposals/siteVisitV2.ts](tools/sim/proposals/siteVisitV2.ts), 480 visits a row): first-try CEO rates 18–29% in all eight chapters at the expected meta; full meta 65% (ch 1) and 30% (ch 8); 7% reach day 90; RE/min 0.11–0.16 at 1× and 0.26–0.39 at 4× against a raid's 0.20 / 0.79, asserted per row; ~58 Intel a visit, the tree in ~41 visits ([sim/study.json](docs/proposals/adventurer-mode-v2/sim/study.json)). The v1 model gained two optional Policy fields; its study JSON is byte-identical.
+- **Prototype:** [docs/proposals/adventurer-mode-v2/index.html](docs/proposals/adventurer-mode-v2/index.html), self-contained, 390×844, the game's own art: the Competitor Map and dossier, an agent's paper doll, eight days with a rival event, a Field Kit drop, an evolution, a Merger, a secret room and an elite, the Field Report, the share card and the Intelligence Division tree; a demo plays it unattended; reduced motion; 0 targets under 44 px, 0 text under 12 px, 0 console errors; 25 DSF 2 screenshots looked at and fixed (session scratchpad `adventurer-v2/shots/`).
+- **Evidence:** `npx tsc --noEmit` exit 0; the sim tsconfig reports errors only in the pre-existing goldfind-equip.pending-test.ts; both replay tests pass; the v2 study JSON is byte-identical across runs and after the rebase. [Work log](worklogs/claude/20261225-claude-adventurer-v2-001.md).
+- **Open:** Tommy's decisions (doc 58 §18); the cleric lags in the campaign (10% mean CEO rate) and the class spread is 18–33 points; cards, Mergers, events, Field Kit, perks and the Chaperone are not yet modelled (P7–P9 sim work for Codex); the Site Visit scene is 45% of the screen (charter M1, as in v1; a notes-ticker fix is proposed); all names and lines are drafts for the narrative owner.
+
+<!-- change: 20261225-claude-decisions-002 -->
+### 20261225-claude-decisions-002 — decisions: Competitor Analysis C1/C2 and the Package B merge rule
+- Date: 2026-12-25 UTC. Actor: Claude (lead, under Tommy's delegation of design decisions). Docs only; version unchanged.
+- Adds four rows to the [doc 43](docs/43_V1_PLAN.md) decisions log: doc 58's C1 (chapter step ×1.08, a monster tier every 4 chapters) and C2 (a 1.25 RE cap on each visit's expense claim), both yes; Package B's "keep the strongest" merge rule, yes; "Lite + R6" and the other hiring-price rules held until the 4-seed idle-schedule simulator run.
+- Also recorded: Package B (worktree commit b56c50d), Package C (7266cb2) and Competitor Analysis v2 (42b8924, merged) are on artifact pages for Tommy. [Work log](worklogs/claude/20261225-claude-decisions-002.md).
+
+<!-- change: 20261225-claude-town-art-001 -->
+### 20261225-claude-town-art-001 — ChatGPT request: Town art (doc 59, queue item 17)
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Docs only; version unchanged.
+- New [doc 59](docs/59_TOWN_ART.md): the Town's building facades with base, lit and animated layers, plus the sky, ridges, road and street furniture, in batches T1 to T3, taken from Package B §11 (worktree commit b56c50d). It gives exact ids, sizes, runtime paths `src/v04/art/v05/town/`, a manifest and a validator to create, and a copy-paste prompt. Sizes for the lamp, bunting and bench, which Package B left as "various", are the lead's call.
+- [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) gains item 17, GO. The shell build (Home is the Town) uses stand-ins until the batches land. [Work log](worklogs/claude/20261225-claude-town-art-001.md).
+
+<!-- change: 20261225-claude-chatgpt-queue-002 -->
+### 20261225-claude-chatgpt-queue-002 — ChatGPT queue items 18–21 and doc 60
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Docs only; version unchanged.
+- [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) gains four items:
+  - 18, Competitor Analysis art. CA-1 is GO; CA-2 waits for item 16's first rollout PR.
+  - 19, the Competitor Analysis simulator P7–P9, with doc 58 §14's guards.
+  - 20, redesign art extras: the stand-ins listed by Packages A and C.
+  - 21, an independent QA pass. It reports only; CLAUDE.md leaves independent QA to Codex.
+- New [doc 60](docs/60_CHATGPT_EXTRAS.md) specifies items 20 and 21: ids, sizes, paths, validator and prompts. [Work log](worklogs/claude/20261225-claude-chatgpt-queue-002.md).
+
+<!-- change: 20261225-claude-dungeons-approved-001 -->
+### 20261225-claude-dungeons-approved-001 — Tommy approves new dungeons 3 to 7
+- Date: 2026-12-25 UTC. Actor: Claude (lead), recording Tommy's decision ("Approve dungeons 3 to 7"). Docs only; version unchanged.
+- [Doc 57](docs/57_NEW_DUNGEONS.md) is now approved. [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) item 15 is GO for ND-1 to ND-7: the pilot pair first, then the rest back to back. The [doc 43](docs/43_V1_PLAN.md) decisions log gains the row. [Work log](worklogs/claude/20261225-claude-dungeons-approved-001.md).
+
 <!-- change: 20261225-codex-character-rollout-1-001 -->
 ### 20261225-codex-character-rollout-1-001 — art: P-B knight, mage and champion rollout batch 1
 - Date: 2026-12-25 UTC. Codex, queue item 16, `codex/v1-character-rollout-1` from `6af5b2b`.
 - Replaced the source atlases for Knight A, Knight B and Mage A and the three champion portrait cells with the approved P-B style. Source files, appearance IDs, cell order, poses and portrait IDs follow the existing manifests. Reused the selected pilot knight and paladin. The other champions use the same rounded paper treatment and preserve their identity and costume details.
 - Evidence: source geometry and pilot cell checks passed for 72 hero cells and three busts. The runtime slicer produced 36 exact two-pose strips and the radius-9 outline fit all 75 cells in a read-only check. The portrait validator passed and `tests/v05-art.test.ts` passed 19/19. Both pose sizes were reviewed against the original references on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-1-001.md).
 - Next: remaining rollout batches and Claude's processing and playtest. Source assets only.
+
+<!-- change: 20261225-codex-character-rollout-sync-1-001 -->
+### 20261225-codex-character-rollout-sync-1-001 — sync character rollout 1 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-1`, merging `90ffa21`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-1-001.md).
 
 <!-- change: 20261225-codex-character-rollout-2-001 -->
 ### 20261225-codex-character-rollout-2-001 — art: Mage and cleric P-B artwork
@@ -2953,12 +2996,24 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: the unchanged manifest and pilot geometry checks passed for all 72 replaced cells. The runtime slicer matched all 36 strips exactly, the radius-9 outline fit every updated pose, and `tests/v05-art.test.ts` passed 19/19. Reviewed paired sprites at 57 and 85 px on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-2-001.md).
 - Next: the remaining rollout batches and Claude's runtime processing.
 
+<!-- change: 20261225-codex-character-rollout-sync-2-001 -->
+### 20261225-codex-character-rollout-sync-2-001 — sync character rollout 2 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-2`, merging `60b5929`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-2-001.md).
+
 <!-- change: 20261225-codex-character-rollout-3-001 -->
 ### 20261225-codex-character-rollout-3-001 — art: Rogue and ranger P-B artwork
 - Date: 2026-12-25 UTC. Codex, queue item 16, rollout 3 of 6, `codex/v1-character-rollout-3` on `ae3f5a3`.
 - Replaced both rogue sheets and Ranger A with rounded P-B sprites. Ranger bow hands stay in front of the leafy shoulder cloaks, with a visible draw on action. Maintained the original file names, 36 appearance IDs and 72 pose indices.
 - Evidence: the unchanged manifest and pilot geometry checks passed for all 72 replaced cells. The runtime slicer matched all 36 strips exactly, the radius-9 outline fit every updated pose, and `tests/v05-art.test.ts` passed 19/19. Reviewed paired sprites at 57 and 85 px on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-3-001.md).
 - Next: the remaining rollout batches and Claude's runtime processing.
+
+<!-- change: 20261225-codex-character-rollout-sync-3-001 -->
+### 20261225-codex-character-rollout-sync-3-001 — sync character rollout 3 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-3`, merging `ea14268`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-3-001.md).
 
 <!-- change: 20261225-codex-character-rollout-4-001 -->
 ### 20261225-codex-character-rollout-4-001 — art: Ranger and barbarian P-B artwork
@@ -2967,9 +3022,21 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: the unchanged manifest and pilot geometry checks passed for all 72 replaced cells. The runtime slicer matched all 36 strips exactly, the radius-9 outline fit every updated pose, and `tests/v05-art.test.ts` passed 19/19. Reviewed paired sprites at 57 and 85 px on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-4-001.md).
 - Next: the remaining rollout batches and Claude's runtime processing.
 
+<!-- change: 20261225-codex-character-rollout-sync-4-001 -->
+### 20261225-codex-character-rollout-sync-4-001 — sync character rollout 4 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-4`, merging `49fe5e8`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-4-001.md).
+
 <!-- change: 20261225-codex-character-rollout-5-001 -->
 ### 20261225-codex-character-rollout-5-001 — art: Bard and paladin P-B artwork
 - Date: 2026-12-25 UTC. Codex, queue item 16, rollout 5 of 6, `codex/v1-character-rollout-5` on `91710e9`.
 - Replaced both bard sheets and Paladin A with P-B sprites. Bard performance shows a lifted head or open mouth with a readable lute, and paladins raise their hammers for a distinct action. Maintained the original file names, 36 appearance IDs and 72 pose indices.
 - Evidence: the unchanged manifest and pilot geometry checks passed for all 72 replaced cells. The runtime slicer matched all 36 strips exactly, the radius-9 outline fit every updated pose, and `tests/v05-art.test.ts` passed 19/19. Reviewed paired sprites at 57 and 85 px on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-5-001.md).
 - Next: the remaining rollout batches and Claude's runtime processing.
+
+<!-- change: 20261225-codex-character-rollout-sync-5-001 -->
+### 20261225-codex-character-rollout-sync-5-001 — sync character rollout 5 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-5`, merging `a48dec2`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-5-001.md).
