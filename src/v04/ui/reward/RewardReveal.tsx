@@ -6,7 +6,7 @@
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { RARITY_NAMES } from '../RosterUi';
-import { GearIcon, UiIcon } from '../art';
+import { GearIcon, UiIcon, stampArtUrl } from '../art';
 import { FxSprite, MonsterSprite } from '../art05';
 import { revealCues } from '../juice/revealCues'; // v1 juice R-008 sound pass + R-028 merge moment
 import { useCues } from '../juice/sfx';
@@ -156,7 +156,7 @@ export function RewardReveal({ moment: m, onClose, instant = false }: { moment: 
       {m.kind === 'contract' && m.monster && <ContractStage m={m} />}
       {m.kind === 'merger' && m.monster && <MergerStage m={m} still={reduced} />}
       {m.art && <div className="rw-art">{m.art}</div>}
-      {m.stamp && m.kind !== 'contract' && m.kind !== 'merger' && <span className="rw-stamp" aria-hidden="true">{m.stamp}</span>}
+      {m.stamp && m.kind !== 'contract' && m.kind !== 'merger' && <RevealStamp text={m.stamp} />}
       {amounts.length > 0 && <ul className="rw-tally">{amounts.map((a, i) => <li key={a.id} style={{ animationDelay: ms(t.tallyAt + i * t.tallyStep) }}>
         <span>{CURRENCY_ICON(a)}{a.label}</span><Tally value={a.value} delay={t.tallyAt + i * t.tallyStep} run={t.tallyRun} instant={skipped} />
       </li>)}</ul>}
@@ -169,6 +169,13 @@ export function RewardReveal({ moment: m, onClose, instant = false }: { moment: 
       </div>
     </div>
   </div>;
+}
+
+/** The verdict stamp (CASE CLOSED, FILED, COLLECTED...): the inked ui-kit or doc 48 stamp, else the word in a ruled box. */
+function RevealStamp({ text }: { text: string }) {
+  const art = stampArtUrl(text);
+  return <span className="rw-stamp" aria-hidden="true" data-art={art ? 'true' : undefined}>
+    {art ? <img src={art} alt="" draggable={false} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} /> : text}</span>;
 }
 
 /** Mount once at the app root: plays queued reward moments one at a time. */

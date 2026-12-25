@@ -13,7 +13,7 @@ import {
   applyOp, applyOps, breakRoomNotice, commitRemodel, designedPlans, dropJudge, dropVerdict, layoutOp, remodelClosedText, remodelLocked, remodelOpen, remodelPreview,
   type DropAt, type DropVerdict, type RemodelCarry, type RemodelOp, type RemodelPreview,
 } from '../engine/remodel';
-import { BoardTileIcon, TrapIcon } from './art05';
+import { BoardTileIcon, RemodelEmblem, TrapIcon, v1ArtUrl } from './art05';
 import { renderShareCard, type ShareTile } from '../share/shareCard'; // doc 33 C5
 import type { Act } from './act';
 import { FloorPlan, type FloorPlanEdit } from './FloorPlan';
@@ -412,7 +412,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
   return <div ref={rootRef} className={`v8-editor v9-remodel dl-editor${carry ? ' dl-carrying' : ''}${carry?.via === 'drag' ? ' dl-dragging' : ''}`} role="dialog" aria-modal="true" aria-label={`Remodel ${name}`} data-franchise-editor tabIndex={-1}>
     <header className="v8-head dl-head">
       <button type="button" className="v4-secondary v8-done" onClick={() => (ops.length ? setAskDiscard(true) : onClose())}>{ops.length ? 'Discard' : 'Close'}</button>
-      <div><span className="v6-label">Remodel · Dungeon {d.n}</span><h1>{name}</h1></div>
+      <div><span className="v6-label"><RemodelEmblem />Remodel · Dungeon {d.n}</span><h1>{name}</h1></div>
       <button type="button" className="v4-secondary dl-more-btn" aria-haspopup="dialog" aria-expanded={moreShown} onClick={() => setMore(true)} data-remodel-more>Plans<span className="a11y-sr"> and codes: designed floor plans, Renovate, synergies, the floor plan check and layout codes</span></button>
     </header>
     <Allowance d={d} gold={draft.gold} synergies={synergies.length} problems={problems.length} onMore={() => setMore(true)} />
@@ -481,7 +481,7 @@ function Allowance({ d, gold, synergies, problems, onMore }: { d: DungeonState; 
   const allowance = permitAllowance(d.n), spent = permitsSpent(d), left = permitsLeft(d);
   return <section className="v8-allowance dl-status" aria-label="Customisation allowance">
     <div className="dl-permits">
-      <p><b>{left} of {allowance} permits left</b></p>
+      <p>{(() => { const permit = v1ArtUrl('permit_emblem'); return permit ? <img src={permit} alt="" aria-hidden="true" draggable={false} width={22} height={22} style={{ width: 22, height: 22, verticalAlign: '-5px', marginRight: 4 }} /> : null; })()}<b>{left} of {allowance} permits left</b></p>
       <div className="v8-meter" role="meter" aria-valuemin={0} aria-valuemax={allowance} aria-valuenow={Math.min(spent, allowance)} aria-label="Permits used">
         <i style={{ width: `${Math.min(100, (spent / Math.max(1, allowance)) * 100)}%` }} />
       </div>

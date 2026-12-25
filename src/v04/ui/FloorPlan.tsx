@@ -5,7 +5,7 @@ import { capacity, layoutOf, tempsAt, type DungeonState } from '../engine/dungeo
 import { roomName } from '../engine/content07'; // v0.8 WP-10
 import { branchLabel, roomSpots } from '../engine/board';
 import type { BossGate, ClassId } from '../engine/types';
-import { BoardTileIcon, CharacterSprite, MonsterSprite, TrapIcon, boardBackgroundUrl, bossRoomUrl, dungeonKit } from './art05';
+import { BoardTileIcon, CharacterSprite, MonsterSprite, TrapIcon, boardBackgroundUrl, bossRoomUrl, dungeonKit, v1ArtUrl } from './art05';
 import { activeDivision } from '../engine/divisions'; // art wire: division boards and tile atlases
 import { GlyphTag, TileTip, categoryOf, plotTiles, tileInfo, useTileTips } from './boardLegibility'; // v0.8 board legibility
 import type { HopeRead } from './juice/hope'; // v1 juice R-009
@@ -119,7 +119,7 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
       })}
       <svg className="v5-plan-paths" width={W} height={H} aria-hidden="true">
         {layout.links.flatMap((next, i) => next.map(j => { const a = at(i), b = at(j); return <line key={`${i}-${j}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={layout.branches.some(c => c.nodes.includes(j) || c.nodes.includes(i)) ? 'shortcut' : layout.end === i && j === 0 ? 'lift' : ''} />; }))}
-        {edit?.links?.map(([a0, b0], k) => { const a = at(a0), b = at(b0); return <line key={`syn-${k}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className="v8-link" />; })}
+        {edit?.links && <SynergyThreads links={edit.links} at={at} />}
       </svg>
       {d.tiles.map((tile, i) => {
         const p = at(i);
@@ -167,4 +167,26 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
       </div>}
     </div>
   </div>;
+}
+
+/**
+ * Doc 48 B3: a synergy in the Remodel plan is red detective-board string between the two tiles, a mustard map pin at each
+ * end (where the thread leaves the tile). The thread is a 256 x 32 strip tiled along the link (an SVG pattern in the link's own turned frame, so it follows
+ * the angle). Without the art, a plain red line.
+ */
+function SynergyThreads({ links, at }: { links: [number, number][]; at: (i: number) => { x: number; y: number } }) {
+  const thread = v1ArtUrl('synergy_thread'), pin = v1ArtUrl('synergy_pin');
+  return <g data-synergy-threads>
+    {thread && <defs><pattern id="v1-synergy-thread" patternUnits="userSpaceOnUse" width={64} height={8} y={-4}><image href={thread} width={64} height={8} preserveAspectRatio="none" /></pattern></defs>}
+    {links.map(([a0, b0], k) => {
+      const a = at(a0), b = at(b0), len = Math.hypot(b.x - a.x, b.y - a.y), turn = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+      return thread ? <rect key={k} x={0} y={-4} width={len} height={8} fill="url(#v1-synergy-thread)" transform={`translate(${a.x} ${a.y}) rotate(${turn})`} />
+        : <line key={k} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#c8321e" strokeWidth={3} strokeLinecap="round" />;
+    })}
+    {pin && links.flatMap(([a0, b0], k) => {
+      // a pin where the thread leaves each tile's chit (about 22 px from its centre), so the chit never hides it
+      const a = at(a0), b = at(b0), len = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)), ux = (b.x - a.x) / len, uy = (b.y - a.y) / len, r = Math.min(22, len / 2);
+      return [[a.x + ux * r, a.y + uy * r], [b.x - ux * r, b.y - uy * r]].map(([x, y], e) => <image key={`pin-${k}-${e}`} href={pin} x={x! - 8} y={y! - 8} width={16} height={16} />);
+    })}
+  </g>;
 }

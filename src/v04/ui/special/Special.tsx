@@ -11,8 +11,10 @@ import {
 } from '../../engine/boardMeeting';
 import { causeName, counterText, nemesisCardId, nemesisIdentity, type NemesisOutcome } from '../../engine/nemesis';
 import type { RaidOutcome } from '../../engine/raid';
+import type { ClassId } from '../../engine/types';
 import { isUnlocked } from '../../engine/unlocks';
-import { CharacterSprite, FxSprite } from '../art05';
+import { CharacterSprite, FxSprite, v1ArtUrl } from '../art05';
+import { stampArtUrl } from '../art';
 import { Drawer } from '../paper';
 import { pickAppearance } from '../../engine/appearances';
 import { play } from '../sound';
@@ -122,6 +124,19 @@ export function BoardMeetingPanel({ company, act }: { company: CompanyState; act
   </section>;
 }
 
+/**
+ * Doc 52 B7: the Nemesis's leader framed in the wanted-poster trophy (its window is 12.5% in from the sides and top, 65.6%
+ * tall); the name goes under it. Without the art, the leader stays a plain photo.
+ */
+function TrophyPhoto({ lead, leader }: { lead: { classId: ClassId; key: string }; leader: string }) {
+  const frame = v1ArtUrl('nemesis_trophy');
+  const sprite = <CharacterSprite look={pickAppearance(lead.classId, lead.key)} classId={lead.classId} style={frame ? { width: '100%', height: '100%' } : undefined} />;
+  return <figure className="sp-wall-photo" data-art={frame ? 'true' : undefined}>
+    {frame ? <span style={{ position: 'relative', display: 'block', background: `url("${frame}") center / contain no-repeat` }}>
+      <span style={{ position: 'absolute', left: '12.5%', top: '12.5%', width: '75%', height: '65.6%', overflow: 'hidden' }}>{sprite}</span></span> : sprite}
+    <figcaption>{leader}</figcaption></figure>;
+}
+
 /** HQ › Company: the Nemesis on the wall (who, the record, the counter it carries now). Absent until you meet it. */
 export function NemesisWall({ company }: { company: CompanyState }) {
   const s = company.nemesis;
@@ -130,8 +145,7 @@ export function NemesisWall({ company }: { company: CompanyState }) {
   const lead = id.members[0]!;
   const counter = s.counter ? counterText(s.counter) : null;
   return <section className="sp-wall" data-nemesis-wall aria-label={`Nemesis: ${id.name}`}>
-    <figure className="sp-wall-photo"><CharacterSprite look={pickAppearance(lead.classId, lead.key)} classId={lead.classId} />
-      <figcaption>{id.leader}</figcaption></figure>
+    <TrophyPhoto lead={lead} leader={id.leader} />
     <div className="sp-wall-copy">
       <small>Nemesis</small>
       <b>{id.name}</b>
@@ -148,7 +162,7 @@ export function RivalryFile({ company }: { company: CompanyState }) {
   if (!s || !company.album?.[nemesisCardId(company.seed)]) return null;
   const id = nemesisIdentity(company.seed), lead = id.members[0]!;
   return <section className="sp-wall sp-rivalry" data-rivalry-file aria-label={`Rivalry file: ${id.name}`}>
-    <figure className="sp-wall-photo"><CharacterSprite look={pickAppearance(lead.classId, lead.key)} classId={lead.classId} /><figcaption>{id.leader}</figcaption></figure>
+    <TrophyPhoto lead={lead} leader={id.leader} />
     <div className="sp-wall-copy">
       <small>Rivalry file</small>
       <b>{id.name}</b>
@@ -164,7 +178,8 @@ export function NemesisStatement({ company, o }: { company: CompanyState; o: Rai
   const id = nemesisIdentity(company.seed);
   if (!n.defeated) return <p className="sp-nem-line lost" data-nemesis-statement="escaped"><b>{id.name}</b> got away. They will remember this, and so will you: they return at raid 3 of the next dungeon.</p>;
   return <div className="sp-nem-stamp" data-nemesis-statement="defeated">
-    <span className="sp-stamp" role="img" aria-label="Nemesis defeated">Nemesis<br />defeated</span>
+    {(() => { const art = stampArtUrl('nemesis_defeated'); return <span className="sp-stamp" role="img" aria-label="Nemesis defeated" data-art={art ? 'true' : undefined}>
+      {art ? <img src={art} alt="" draggable={false} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} /> : <>Nemesis<br />defeated</>}</span>; })()}
     <p className="sp-nem-line"><b>{id.name}</b> {n.beaten === 1 ? 'defeated for the first time' : `defeated, ${n.beaten} times now`}{n.by ? `. What did it: ${n.by.kind === 'trap' ? `the ${causeName(n.by)}` : `the ${causeName(n.by)} stance`}` : ''}.
       {n.filed ? ' Filed in Case Files.' : ''} Expect them back with {n.by ? counterText(n.by).item : 'a plan'}.</p>
   </div>;
