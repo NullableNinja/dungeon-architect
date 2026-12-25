@@ -4825,3 +4825,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - The roaming 8–12 h frontier win read 70.4% on one run against the 55–70% band (doc 44 §9 noise 3–5 points). To be re-checked on the v1.0 candidate.
   - Save-code rerolls are deferred (decision: save codes are the player's own backup).
 - Full gates in `release.sh 0.25.0`. [Work log](worklogs/claude/20261225-claude-v0250-001.md).
+
+<!-- change: 20261225-claude-v0240-live-001 -->
+### 20261225-claude-v0240-live-001 — v0.24.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.24.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages c1e11d0 (bundle index-B_AoXAqQ.js) after 50 s. Live phone smoke: 2 failed 105 passed 2 passed .
