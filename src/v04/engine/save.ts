@@ -27,7 +27,7 @@ import { sanitizeCompany, sanitizeWorld } from './saveGuard';
 import { repairFranchise } from './franchise'; // v0.8 franchise
 import { repairNemesis, repairRaidNemesis } from './nemesis'; // v1.0 docs/50
 import { isDirectiveId, repairBoardMeeting } from './boardMeeting'; // v1.0 R-061
-import { repairSiteVisit, repairSiteVisits } from './siteVisit'; // v1 docs/54
+import { repairSiteVisit, repairSiteVisits } from './siteVisitSave'; // v1 docs/54 (v2: the light repair; the mode itself is a lazy chunk)
 
 export const V04_SAVE_KEY = 'dungeon-architect:v04:company';
 const FORMAT = 'dungeon-architect-v04';

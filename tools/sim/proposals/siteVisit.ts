@@ -10,7 +10,7 @@ import { simulateBattle, type BattleMods, type Combatant } from '../../../src/v0
 import { CLASSES, MONSTERS, TUNING } from '../../../src/v04/engine/data';
 import { RAID, raidPot } from '../../../src/v04/engine/data05';
 import { CLASS_RESIST, SKILLS, SKILL_MAX_LEVEL } from '../../../src/v04/engine/skills';
-import { CLASS_IDS, type ClassId, type MonsterId, type SkillId, type Stats } from '../../../src/v04/engine/types';
+import { CLASS_IDS, SKILL_IDS, type ClassId, type MonsterId, type SkillId, type Stats } from '../../../src/v04/engine/types';
 
 // ---------------------------------------------------------------- tuning (the doc's numbers)
 export const VISIT = {
@@ -57,7 +57,7 @@ const DEPT: Record<SkillId, Dept> = {
 const ACTIVE_NAMES: Record<SkillId, string> = { throwing_stars: 'Throwing Stars', fireball: 'Fireball', chain_lightning: 'Chain Lightning', ice_shard: 'Ice Shard',
   poison_cloud: 'Poison Cloud', meteor: 'Meteor', paper_cut: 'Paper Cut', arcane_memo: 'Arcane Memo' };
 export const CARDS: SkillCard[] = [
-  ...(Object.keys(SKILLS) as SkillId[]).map((id): SkillCard => ({ id, name: ACTIVE_NAMES[id], rarity: id === 'meteor' ? 'rare' : 'common', active: id, dept: DEPT[id], max: SKILL_MAX_LEVEL })),
+  ...SKILL_IDS.map((id): SkillCard => ({ id, name: ACTIVE_NAMES[id], rarity: id === 'meteor' ? 'rare' : 'common', active: id, dept: DEPT[id], max: SKILL_MAX_LEVEL })),
   { id: 'mandatory_fun_day', name: 'Mandatory Fun Day', rarity: 'common', passive: [{ t: 'stat', stat: ['atk', 'mag'], pct: 12 }], max: 5 },
   { id: 'office_snack_stash', name: 'Office Snack Stash', rarity: 'common', passive: [{ t: 'stat', stat: ['hp'], pct: 15 }], max: 5 },
   { id: 'ergonomic_workshop', name: 'Ergonomic Workshop', rarity: 'common', passive: [{ t: 'stat', stat: ['def', 'res'], pct: 15 }], max: 5 },

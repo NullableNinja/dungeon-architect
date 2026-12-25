@@ -21,6 +21,8 @@ import { UiIcon, uiKitUrl } from '../art';
 import { themeArtUrl } from '../art05';
 import { play } from '../sound';
 import { AgentSprite, CardArt, EventArt, KeycardIcon, redTapeUrl } from './visitArt';
+import { EpicMeter, PinsRow, PinsSheet, PresetPicker, setTag } from './BuildSheets';
+import { pinSlots, setCounts, type AutoPreset } from '../../engine/siteVisitCore';
 
 const HOUR = 3_600_000;
 export const waitLabel = (ms: number) => (ms >= 2 * HOUR ? `${Math.round(ms / HOUR)} h` : ms >= 60_000 ? `${Math.max(1, Math.round(ms / 60_000))} min` : 'a moment');
@@ -57,10 +59,12 @@ export function Sheet({ label, children, data }: { label: string; children: Reac
 }
 
 // ---------------------------------------------------------------- the applicants (the department page)
-export function ApplicantsSheet({ company, dept, chapter, list, now, onStart, onClose, block }: {
+export function ApplicantsSheet({ company, dept, chapter, list, now, onStart, onClose, block, onPins }: {
   company: CompanyState; dept: SiteVisitDept | null; chapter: number; list: Applicant[]; now: number; onStart: (index: number, chapter: number) => void; onClose: () => void; block: string | null;
+  /** v2 P7: pin cards to an agent (docs/58 §6.5). */ onPins?: (card: string, pins: string[]) => void;
 }) {
   const [pick, setPick] = useState(0);
+  const [pinning, setPinning] = useState(false);
   const a = list[pick];
   const held = dept?.vouchers ?? 0;
   const wait = nextVoucherIn(company, now);
@@ -81,6 +85,8 @@ export function ApplicantsSheet({ company, dept, chapter, list, now, onStart, on
     </div>
     {a && <div className="sv-sheet-sub" data-applicant-line>{a.copies > 0 ? `Downed by your crew ${a.copies === 1 ? 'once' : `${a.copies} times`}. No hard feelings. Mostly.` : 'A walk-in from the Exit Interview pile.'}
       {a.best > 0 ? ` Best day: ${a.best}.` : ''}{a.seniority < VISIT.seniorityMax ? ` Next seniority at ${nextSeniorityAt(a.seniority)} days (${a.days} so far).` : ''}</div>}
+    {a && onPins && <PinsRow cls={a.cls} seniority={a.seniority} pins={dept?.agents[a.card]?.pins ?? []} onOpen={() => setPinning(true)} />}
+    {a && onPins && pinning && pinSlots(a.seniority) > 0 && <PinsSheet cls={a.cls} seniority={a.seniority} pins={dept?.agents[a.card]?.pins ?? []} onClose={() => setPinning(false)} onSave={pins => { onPins(a.card, pins); setPinning(false); }} />}
     <div className="sv-tray" aria-label={`Travel Vouchers: ${held} of ${VOUCHERS.hold}`} role="img">
       {Array.from({ length: VOUCHERS.hold }, (_, i) => <i key={i} data-held={i < held || undefined} />)}
       <span>{held} Travel Voucher{held === 1 ? '' : 's'}{wait !== null ? ` · next in ${waitLabel(wait)}` : ' · tray full'}</span>
@@ -108,6 +114,7 @@ const PICK_TITLE: Record<PickSource, (v: SiteVisitState) => [string, string]> = 
   event: v => [eventPickTitle(v), 'One card for the build.'],
   rare: v => [eventPickTitle(v), 'Rare or better: one card for the build.'],
   epic: v => [eventPickTitle(v), 'An Epic is in this hand (a Rare when none is left).'],
+  merger: v => [eventPickTitle(v), 'A Merger proposal if one is ready, else Rare or better.'],
 };
 /** A pick an event paid for is titled by the event (the secret room, the parcel, the raffle). */
 function eventPickTitle(v: SiteVisitState): string {
@@ -116,6 +123,7 @@ function eventPickTitle(v: SiteVisitState): string {
 }
 function levelTag(v: SiteVisitState, id: string): { text: string; evolves?: boolean } {
   const card = visitCard(id), n = v.owned[id] ?? 0;
+  if (card?.merger) return { text: `${cardName(card.merger.active, 5)} + ${cardName(card.merger.catalyst)}` };
   if (card?.active) return n ? { text: `Lv ${n} \u2192 ${n + 1}${n + 1 === 5 ? ' EVOLVES' : ''}`, evolves: n + 1 === 5 } : { text: 'NEW' };
   return n ? { text: `\u00d7${n + 1}` } : { text: 'NEW' };
 }
@@ -124,10 +132,18 @@ export function PickSheet({ v, auto, speed = 1, onPick, onReroll, onShred }: { v
   const key = `${v.day}:${v.offerN}:${v.picks.length}:${hand.join(',')}`;
   const [chosen, setChosen] = useState<{ i: number; auto: boolean } | null>(null);
   useEffect(() => setChosen(null), [key]);
-  // Shred (docs/58 §6.5): tap Shred, then the card to banish; the hand redeals.
+  // Shred (docs/58 §6.5): tap Shred, then the card to banish, or long-press any card; the hand redeals.
   const [shredding, setShredding] = useState(false);
   useEffect(() => setShredding(false), [key]);
   const choose = (i: number, byAuto: boolean) => { if (chosen) return; if (shredding && !byAuto && onShred) { setShredding(false); play('paper_rustle'); onShred(i); return; } setChosen({ i, auto: byAuto }); play(byAuto ? 'card_flip' : 'stamp'); };
+  const press = useRef<{ t: number; fired: boolean } | null>(null);
+  const canShred = (v.shreds ?? 0) > 0 && !!onShred && !chosen;
+  const hold = (i: number) => ({
+    onPointerDown: () => { if (!canShred) return; const t = window.setTimeout(() => { press.current = { t: 0, fired: true }; play('paper_rustle'); onShred!(i); }, 600); press.current = { t, fired: false }; },
+    onPointerUp: () => { if (press.current && !press.current.fired) window.clearTimeout(press.current.t); },
+    onPointerLeave: () => { if (press.current && !press.current.fired) { window.clearTimeout(press.current.t); press.current = null; } },
+    onContextMenu: (e: { preventDefault: () => void }) => { if (canShred) e.preventDefault(); },
+  });
   useAutoTimer(!!chosen, PACE.stampMs, () => { if (chosen) onPick(chosen.i, chosen.auto); }, `${key}:${chosen?.i}`);
   const a = autoPick(v);
   const hiId = hand[autoHighlight(v)];
@@ -146,12 +162,16 @@ export function PickSheet({ v, auto, speed = 1, onPick, onReroll, onShred }: { v
     <div className="sv-cards">{hand.map((id, i) => {
       const card = visitCard(id)!;
       const lv = levelTag(v, id);
-      return <button key={`${key}:${id}`} type="button" className="sv-card-btn" data-card={id} data-auto={auto && !chosen && i === hi ? '' : undefined} data-chosen={chosen?.i === i ? '' : undefined}
-        aria-label={`${cardName(id)}, ${card.rarity}${card.dept ? `, ${DEPT_NAME[card.dept]}` : ''}, ${lv.text}: ${cardEffect(id)}`} onClick={() => choose(i, false)}>
+      const pinned = v.picks[0] === 'start' && v.offerN === 1 && (v.pins ?? []).includes(id);
+      const held = card.set ? setCounts(v.owned)[card.set] ?? 0 : 0;
+      return <button key={`${key}:${id}`} type="button" className="sv-card-btn" data-card={id} data-merger={card.merger ? '' : undefined} data-auto={auto && !chosen && i === hi ? '' : undefined} data-chosen={chosen?.i === i ? '' : undefined}
+        aria-label={`${card.merger ? 'Merger proposal: ' : ''}${cardName(id)}, ${card.rarity}${card.dept ? `, ${DEPT_NAME[card.dept]}` : ''}${card.set ? `, ${setTag(card.set, held)}` : ''}, ${lv.text}: ${cardEffect(id)}${pinned ? ' Pinned.' : ''}`}
+        onClick={() => { if (press.current?.fired) { press.current = null; return; } choose(i, false); }} {...hold(i)}>
         <span className="sv-art"><CardArt id={id} /></span>
         <span className="sv-tx">
           <span className="sv-nm">{cardName(id)} <span className="sv-rar" data-rarity={card.rarity}>{card.rarity.charAt(0).toUpperCase() + card.rarity.slice(1)}</span>
             {card.dept && <span className="sv-tag">{DEPT_NAME[card.dept]}</span>}{card.cls && <span className="sv-tag">{classText(card.cls).name} only</span>}
+            {card.set && <span className="sv-tag" data-set={card.set}>{setTag(card.set, held)}</span>}{pinned && <span className="sv-tag" data-pinned>Pinned</span>}
             <span className="sv-tag" data-evolves={lv.evolves || undefined}>{lv.text}</span></span>
           <span className="sv-ef">{cardEffect(id)}</span>
           <span className="sv-fl">{cardFlavor(id)}</span>
@@ -161,6 +181,7 @@ export function PickSheet({ v, auto, speed = 1, onPick, onReroll, onShred }: { v
     })}</div>
     <div className="sv-row"><button type="button" className="sv-btn" data-reroll disabled={v.rerolls < 1 || !!chosen} onClick={onReroll}>Revise and resubmit ({v.rerolls} left)</button>
       {(v.shreds ?? 0) > 0 && onShred && <button type="button" className="sv-btn" data-shred aria-pressed={shredding} disabled={!!chosen} onClick={() => setShredding(x => !x)}>{shredding ? 'Tap a card to shred' : `Shred one (${v.shreds})`}</button>}</div>
+    <EpicMeter v={v} />
     <AutoBar running={auto && !chosen && !shredding} ms={wait} k={key} />
   </Sheet>;
 }
@@ -375,13 +396,15 @@ export function FieldReportSheet({ r, seed, onFile, filing }: { r: FieldReport; 
 }
 
 // ---------------------------------------------------------------- the menu
-export function MenuSheet({ v, reduced, onReduced, onClockOut, onLeave, onClose }: { v: SiteVisitState | null; reduced: boolean; onReduced: (on: boolean) => void; onClockOut: () => void; onLeave: () => void; onClose: () => void }) {
+export function MenuSheet({ v, reduced, onReduced, onClockOut, onLeave, onClose, preset, onPreset }: { v: SiteVisitState | null; reduced: boolean; onReduced: (on: boolean) => void; onClockOut: () => void; onLeave: () => void; onClose: () => void;
+  /** v2 P7: the Auto-pick preset (docs/58 §6.5). */ preset?: AutoPreset; onPreset?: (p: AutoPreset) => void }) {
   const canClock = !!v && (v.stage === 'morning' || v.stage === 'dusk');
   return <Sheet label="Menu" data="menu">
     <h2>Menu</h2>
     {v && <div className="sv-sheet-sub">{v.agent.name} · day {v.day} · HP {v.hp}/{maxHpOf(v)}</div>}
     <div className="sv-menu-row"><span id="sv-rm-label">Reduced motion<small>No tumbling, walking bob, lunges or flying numbers.</small></span>
       <button type="button" className="sv-sw" role="switch" aria-checked={reduced} aria-labelledby="sv-rm-label" onClick={() => onReduced(!reduced)} /></div>
+    {onPreset && <PresetPicker value={preset ?? 'balanced'} onChange={onPreset} />}
     {v && <div className="sv-menu-row"><span>Clock out<small>{canClock ? 'File the Field Report now. Everything earned so far is paid.' : 'Available between events (morning or end of day).'}</small></span>
       <button type="button" className="sv-btn" data-clock-out disabled={!canClock} onClick={onClockOut}>Clock out</button></div>}
     <div className="sv-menu-row"><span>Back to HQ<small>{v ? 'The visit waits on this day. Nothing is lost.' : 'Close Competitor Analysis.'}</small></span>

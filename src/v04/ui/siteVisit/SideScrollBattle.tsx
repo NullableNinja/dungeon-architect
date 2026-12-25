@@ -11,14 +11,31 @@ import { abbreviate } from '../../engine/format';
 import { monsterText } from '../../engine/content';
 import { skillText, themeText } from '../../engine/content05';
 import { fxFor } from '../../engine/fx';
-import { SKILL_IDS, type SkillId, type StatusId } from '../../engine/types';
+import { SKILL_IDS, SV_SKILL_IDS, type BattleSkillId, type SkillId, type StatusId } from '../../engine/types';
+import { MERGERS } from '../../engine/siteVisitData';
+import { cardName } from '../../engine/siteVisitText';
+import { STAND_INS } from './standIns';
 import { groupBeats } from '../beats';
-import { EffectSprite, FxSprite, StatusIcon } from '../art05';
+import { EffectSprite, FxSprite, MonsterSprite, StatusIcon } from '../art05';
+import { pickMonsterLook } from '../../engine/monsterLooks';
+import type { MonsterId } from '../../engine/types';
 import { play } from '../sound';
 import { AgentSprite, FoeSprite } from './visitArt';
 
 const STATUS_IDS: readonly StatusId[] = ['burn', 'freeze', 'shock', 'poison', 'bleed'];
-const STATUS_WORD: Record<string, string> = { stun: 'STUNNED', stunned: 'STUNNED', frozen: 'FROZEN', weaken: 'ATK DOWN', execute: 'LET GO', shatter: 'SHATTER', glacier: 'GLACIER', revive: 'BACK UP' };
+const STATUS_WORD: Record<string, string> = { stun: 'STUNNED', stunned: 'STUNNED', frozen: 'FROZEN', weaken: 'ATK DOWN', execute: 'LET GO', shatter: 'SHATTER', glacier: 'GLACIER', revive: 'BACK UP',
+  marked: 'AUDITED', hold_music: 'ON HOLD' }; // v2 P7
+/** v2 P7: every skill the engine can fire on a Site Visit (the main game's eight and the mode's four). */
+const ALL_SKILLS: readonly BattleSkillId[] = [...SKILL_IDS, ...SV_SKILL_IDS];
+/** The art a skill's projectile borrows (the four new actives use a stand-in until AV-5 lands, standIns.ts). */
+const skillArt = (id: BattleSkillId): SkillId => (SKILL_IDS as readonly string[]).includes(id) ? id as SkillId : STAND_INS.cards[`card_${id}`]?.effect ?? 'paper_cut';
+/** The damage label: the Merger's own name when the build merged this skill (docs/58 §6.3), else the skill's. */
+export function skillLabel(id: BattleSkillId, owned?: Record<string, number>): string {
+  const m = owned ? MERGERS.find(k => k.merger!.active === id && owned[k.id]) : undefined;
+  if (m) return cardName(m.id).toUpperCase();
+  if ((SKILL_IDS as readonly string[]).includes(id)) return skillText(id as SkillId).name.toUpperCase();
+  return cardName(id, owned?.[id] ?? 0).toUpperCase();
+}
 export const beatMs = (speed: number) => Math.max(PACE.minBeatMs, Math.round(PACE.beatMs / Math.max(1, speed)));
 
 /** Where each fighter stands: the contractor on the left; one to three foes on the right (a back row when crowded). */
@@ -50,11 +67,13 @@ export function barOf(f: FoeSpec | undefined, hp: number, maxHp: number): { show
   return { shown: hp + full * (f.under ?? 0), full };
 }
 
-export function SideScrollBattle({ battle, foes, agent, speed, reduced, width, onDone, onHeroHp }: {
+export function SideScrollBattle({ battle, foes, agent, speed, reduced, width, onDone, onHeroHp, owned }: {
   battle: BattleResult; foes: readonly FoeSpec[]; agent: Agent; speed: number; reduced: boolean; width: number;
+  /** v2 P7: the build the fight was played with (a Merger labels its own hits). */ owned?: Record<string, number>;
   onDone: () => void; onHeroHp?: (hp: number) => void;
 }) {
-  const beats = useMemo(() => groupBeats(battle.events), [battle]);
+  // v2 P8: with a Chaperone the engine plays on after the agent falls (the Chaperone cannot); the screen stops there.
+  const beats = useMemo(() => { const ko = battle.events.findIndex(e => e.kind === 'ko' && e.target === 'c'); return groupBeats(ko >= 0 ? battle.events.slice(0, ko + 1) : battle.events); }, [battle]);
   const [beat, setBeat] = useState(-1);
   const [floats, setFloats] = useState<Float[]>([]);
   const [shots, setShots] = useState<Shot[]>([]);
@@ -96,13 +115,13 @@ export function SideScrollBattle({ battle, foes, agent, speed, reduced, width, o
       const unit = e.target ? index.get(e.target) : undefined;
       if (unit === undefined) return;
       const key = `${beat}:${e.i}`;
-      const skill = SKILL_IDS.includes(e.special as SkillId) ? e.special as SkillId : undefined;
+      const skill = ALL_SKILLS.includes(e.special as BattleSkillId) ? e.special as BattleSkillId : undefined;
       if (e.kind === 'damage') {
         const first = skill && !labelled.has(skill);
         if (skill) labelled.add(skill);
         const dot = ['burn', 'poison', 'bleed'].includes(e.special ?? '');
-        add.push({ key, unit, text: abbreviate(e.amount ?? 0), cls: e.crit ? 'sv-crit' : skill || dot ? 'sv-skill' : '', label: e.crit ? 'CRIT' : first ? skillText(skill!).name.toUpperCase() : dot ? e.special!.toUpperCase() : undefined });
-        if (skill && action?.actor === 'c' && !fly.some(s => s.unit === unit && s.skill === skill)) fly.push({ key, unit, skill, dx: centreX(unit) - centreX(0) });
+        add.push({ key, unit, text: abbreviate(e.amount ?? 0), cls: e.crit ? 'sv-crit' : skill || dot ? 'sv-skill' : '', label: e.crit ? 'CRIT' : first ? skillLabel(skill!, owned) : dot ? e.special!.toUpperCase() : undefined });
+        if (skill && action?.actor === 'c' && !fly.some(s => s.unit === unit && s.skill === skillArt(skill))) fly.push({ key, unit, skill: skillArt(skill), dx: centreX(unit) - centreX(0) });
         if (!dot) { const fx = fxFor.generic(e.crit ? 'crit_burst' : 'hit_spark'); if (fx && !hit.some(b => b.unit === unit)) hit.push({ key: `${key}:hit`, unit, fx }); }
         sound = e.crit ? 'crit' : sound ?? 'hit';
       } else if (e.kind === 'heal') { add.push({ key, unit, text: `+${abbreviate(e.amount ?? 0)}`, cls: 'sv-heal' }); sound = sound ?? 'heal'; }
@@ -139,6 +158,7 @@ export function SideScrollBattle({ battle, foes, agent, speed, reduced, width, o
       onAnimationEnd={() => setShots(list => list.filter(x => x.key !== s.key))} aria-hidden="true"><EffectSprite skill={s.skill} /></span>);
 
   const heroUnit = battle.units[0]!;
+  const chap = battle.units.find(u => u.id === 'k'); // v2 P8: the Chaperone, behind the agent
   const heroAlive = (hp[0] ?? 0) > 0;
   return <div className="sv-battle" data-battle-beats={beats.length} data-beat={beat} aria-hidden="true">
     <div className={`sv-actor sv-flip ${actor === heroUnit.id ? (reduced ? '' : 'sv-lunge-r') : ''} ${hurt.has(heroUnit.id) ? 'sv-hurt' : ''} ${heroAlive ? '' : 'sv-ko'}`} style={{ left: HERO_LEFT }} data-unit="hero">
@@ -147,6 +167,9 @@ export function SideScrollBattle({ battle, foes, agent, speed, reduced, width, o
       <div className="sv-hpb"><i style={{ width: `${Math.max(0, Math.min(100, ((hp[0] ?? 0) / heroUnit.maxHp) * 100))}%` }} /><b>{abbreviate(Math.max(0, hp[0] ?? 0))}</b></div>
       {floatsOf(0)}{boomsOf(0)}
     </div>
+    {chap && <div className={`sv-actor sv-flip sv-chap ${actor === chap.id && !reduced ? 'sv-lunge-r' : ''}`} style={{ left: 4 }} data-unit="chaperone">
+      <div className="sv-spr"><MonsterSprite look={pickMonsterLook(chap.kind as MonsterId, `sv-chap:${chap.kind}`)} type={chap.kind as MonsterId} pose={actor === chap.id ? 'action' : 'idle'} /><i className="sv-moustache" /></div>
+    </div>}
     {enemies.map(({ u, i }, k) => {
       const f = foes[k];
       if (!f) return null;
