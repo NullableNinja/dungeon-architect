@@ -29,6 +29,7 @@ import { BOARD_MEETING } from '../../engine/boardMeeting'; // v1.0 R-061
 import { NEMESIS } from '../../engine/nemesis'; // v1.0 docs/50
 import { VISIT, VOUCHERS } from '../../engine/siteVisitData'; // v1 docs/54
 import { STARS } from '../../engine/stars'; // Package A 05
+import { PROJECTS } from '../../engine/projects'; // Package A 07
 import { PETTY_CASH } from '../../engine/pettyCash'; // Petty Cash
 
 /** The v0.7 additions (Strategy Board, Case Files, Daily Briefing, Directors, Item Audits, roster, careers, buyout). */
@@ -48,7 +49,7 @@ export const V1_SPECIAL_GLOSSARY_TERMS = ['Directive', 'Nemesis'] as const;
 /** v1 Competitor Analysis (docs/54). */
 export const V1_SITE_VISIT_PAGE_IDS = ['site_visits'] as const;
 /** Package A: Performance Stars (with the par rule), Special Projects and Petty Cash. */
-export const PKG_A_PAGE_IDS = ['performance_stars', 'petty_cash'] as const;
+export const PKG_A_PAGE_IDS = ['performance_stars', 'special_projects', 'petty_cash'] as const;
 
 /** v0.8 WP-14: the terms renamed for players; deliveries and old links that use the old words still find them. */
 export const GLOSSARY_ALIASES: Record<string, string> = { 'career grade': 'Title', 'promotion (monster)': 'Merger' };
@@ -217,6 +218,9 @@ PH_PAGES.push(
   { id: 'performance_stars', title: 'Performance Stars',
     body: `Each party is worth 3 stars, kept for good: Repelled (a win), Nothing stolen (no gold in their sack, nothing taken) and Under par. Par: the turn of the first boss room the forecast at the doors gives your crew, else the turn before the Heart; down them by then. A loss can earn Damage report (under half HP). Stars open ${STARS.reviewNames.length} reviews, each a perk, and ${STARS.chestTiers.length} star chests. Replay cleared parties for missing stars.`,
     example: 'The forecast gives your crew the Mid-boss room at turn 18: par is 18. Downed on turn 17, Under par.' },
+  { id: 'special_projects', title: 'Special Projects',
+    body: `Open after the Dungeon ${PROJECTS.opensAt} clear. Hostile Takeover: a raider walks your dungeon for ${PROJECTS.takeover.laps} laps; every HP knocked off is banked, with crates at ${PROJECTS.takeover.milestones.join(' / ')}%. It cannot be lost. Overtime: party after party, ${PROJECTS.overtime.floorStepPct}% tougher a floor; stamina carries over; clock out to bank it all. Tickets: ${PROJECTS.tickets.cap} at most, +1 a day, never lost.`,
+    example: 'Overtime floor 6 falls at the Heart. The shift ends and the bank is paid: losing a floor costs nothing.' },
   { id: 'petty_cash', title: 'Petty Cash',
     body: `From Dungeon ${PETTY_CASH.fromDungeon}, after about 1 in ${Math.round(1 / PETTY_CASH.chance)} raid wins at a new dungeon, three envelopes wait on the statement. Pick one; the others show what you missed. ${PETTY_CASH.table.map(r => `${Math.round(r.p * 100)}% ${r.id === 'blank' ? 'nothing' : `${r.id} (${Math.round(r.value * 100)}% of the raid pot)`}`).join(', ')}. Never two blanks in a row. Always free; an unopened envelope opens by itself.`,
     example: 'You pick the left envelope: a medium prize, 12% of the pot. The right one held the large prize.' },

@@ -24,6 +24,7 @@ import { assignDirector, directorLevelCost, directorMaxLevel, findDirector, leve
 import { claimPageReward, claimablePages } from './album'; // v0.10 R-078
 import { boardTick, chooseDirective, openBlock, openEnvelope, type DirectiveId } from './boardMeeting'; // v1.0 R-061 (docs/50)
 import { settleStars } from './stars'; // Package A 05
+import { settleProjects } from './projects'; // Package A 07
 
 /** Seconds of real play: a roll with its landing, a battle at 2×, and a pick or choice. */
 export const SECONDS = { roll: 5, battle: 22, choice: 6 };
@@ -229,6 +230,7 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
   const open = (id: FeatureId) => !opts.rollout || isEarned(c, id); // v0.10 R-078
   c = boardMeetingStep(c, now, opts.envelopes); // v1.0 R-061
   c = settleStars(c); // Package A 05: take every due performance review (the default perk pick) and open ready star chests
+  c = settleProjects(c, now); // Package A 07: spend every Special Projects ticket on a whole run (time not charged: an upper bound)
   for (const d of c.dungeons) if (d.cleared && !d.manager && c.gold >= managerCost(d.n) * 1.5) c = track('supervisors', hireManager(c, d.n, now));
   // Supervisor levels that pay for themselves within ~2 hours of that dungeon's income.
   for (const x of c.dungeons) for (let guard = 0; guard < 100; guard++) {

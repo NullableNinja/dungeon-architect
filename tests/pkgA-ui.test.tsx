@@ -12,9 +12,11 @@ import { dismissOutcome, finishRaid, startRaid } from '../src/v04/engine/raid';
 import { decodeSave } from '../src/v04/engine/save';
 import { partiesToClear } from '../src/v04/engine/data05';
 import { reviewsTaken, syncPerks, type StarBook } from '../src/v04/engine/stars';
+import { PROJECTS, startTakeover, takeoverRoll } from '../src/v04/engine/projects';
 import { DungeonsScreen } from '../src/v04/ui/DungeonsScreen';
 import { HomeScreen } from '../src/v04/ui/HomeScreen';
 import { ReviewCeremony } from '../src/v04/ui/results/Stars';
+import { ProjectsHub, TakeoverView } from '../src/v04/ui/results/Projects';
 import { PKG_A_ART, artUrl, type PkgAArt } from '../src/v04/ui/results/artSlots';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -47,10 +49,11 @@ describe('the statement shows the stars', () => {
 });
 
 describe('the Dungeons strip', () => {
-  it('the rank track sits under the Dungeons header (Headquarters only)', { timeout: 30_000 }, () => {
+  it('the rank track and the Projects chip sit under the Dungeons header (Headquarters only)', { timeout: 30_000 }, () => {
     const c = save('8h');
     const m = mount(<HomeScreen company={{ ...c, lastOutcome: null }} act={noop} />);
     expect(document.querySelector('[data-rank-track]')).toBeTruthy();
+    expect(document.querySelector('[data-projects-chip]')).toBeTruthy();
     m.done();
     const div = save('state-division');
     const m2 = mount(<HomeScreen company={{ ...div, lastOutcome: null }} act={noop} />);
@@ -80,6 +83,34 @@ describe('the performance review', () => {
   });
 });
 
+describe('Special Projects', () => {
+  it('the hub says when it opens before the Dungeon 4 clear, and shows both projects with their tickets after', { timeout: 30_000 }, () => {
+    expect(renderToStaticMarkup(<ProjectsHub company={newCompany('ui-proj')} act={noop} now={0} onOpen={noop} />)).toContain(`Dungeon ${PROJECTS.opensAt} clear`);
+    const html = renderToStaticMarkup(<ProjectsHub company={save('8h')} act={noop} now={0} onOpen={noop} />);
+    expect(html).toContain('Hostile Takeover');
+    expect(html).toContain('Overtime');
+    expect(html).toContain('data-start-takeover');
+    expect(html.replace(/<!-- -->/g, '')).toMatch(/1<\/b><\/span> of 3 Board approvals/); // a company starts with one of each
+    expect(html).not.toMatch(/buy|gems? to|watch an ad/i);
+  });
+  it('the Takeover HUD: damage bar with five milestone crates, Roll banks a hit, and Finish it plays to the report', { timeout: 30_000 }, () => {
+    let now: CompanyState = startTakeover({ ...save('8h'), raid: null, lastOutcome: null }, 0);
+    const act = (fn: (x: CompanyState) => CompanyState) => { now = fn(now); };
+    const m = mount(<TakeoverView company={now} act={act} onClose={noop} />);
+    const hud = document.querySelector('[aria-label="Hostile Takeover"]')!;
+    expect(hud.querySelectorAll('.pa-ms').length).toBe(5);
+    reactAct(() => { hud.querySelector<HTMLButtonElement>('[data-roll-takeover]')!.click(); });
+    expect(now.projects!.takeover!.turn).toBe(1);
+    m.done();
+    for (let g = 0; g < 200 && !now.projects!.takeover!.done; g++) now = takeoverRoll(now);
+    expect(now.projects!.takeover!.done).toBe(true);
+    const m2 = mount(<TakeoverView company={now} act={act} onClose={noop} />);
+    expect(document.querySelector('[data-file-takeover]')).toBeTruthy();
+    expect(document.querySelector('[aria-label="Takeover result"]')!.textContent).toMatch(/% of his HP/);
+    m2.done();
+  });
+});
+
 describe('art and size floors', () => {
   it('every Package A art slot resolves to a shipped stand-in or is drawn in CSS (star chest)', () => {
     for (const slot of Object.keys(PKG_A_ART) as PkgAArt[]) {
@@ -88,7 +119,7 @@ describe('art and size floors', () => {
     }
   });
   it('no font size under 12 px (0.75rem) in the Package A CSS (targets are measured in the browser: results.e2e)', () => {
-    for (const f of ['results', 'stars']) {
+    for (const f of ['results', 'stars', 'projects']) {
       const css = readFileSync(`src/v04/ui/results/${f}.css`, 'utf8') as string;
       for (const m of css.matchAll(/(?:font-size:\s*|font:\s*\d+\s+)([\d.]+)rem/g)) expect(Number(m[1]), `${f}.css ${m[0]}`).toBeGreaterThanOrEqual(0.75);
     }

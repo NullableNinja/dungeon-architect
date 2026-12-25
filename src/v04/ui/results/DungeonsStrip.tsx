@@ -6,8 +6,9 @@ import type { CompanyState } from '../../engine/company';
 import { activeDivision } from '../../engine/divisions';
 import type { Act } from '../act';
 import { RankTrack } from './Stars';
+import { ProjectsChip } from './Projects';
 
 export function DungeonsStrip({ company, act, n }: { company: CompanyState; act: Act; n: number }) {
   if (activeDivision(company) !== 'hq') return null;
-  return <div className="pa-strip" data-pkga="strip"><RankTrack company={company} act={act} n={n} /></div>;
+  return <div className="pa-strip" data-pkga="strip"><RankTrack company={company} act={act} n={n} /><ProjectsChip company={company} act={act} /></div>;
 }

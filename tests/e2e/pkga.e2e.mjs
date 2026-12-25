@@ -1,8 +1,9 @@
-// Package A 05 and Petty Cash in the real browser at both phone sizes: the performance review (the letter, the pick 1
-// of 3, the crate) and a Petty Cash envelope (the ladder, the flip, never blocking Next raid). axe and the 12 px floor.
+// Package A 05 and 07, and Petty Cash, in the real browser at both phone sizes: the performance review (the letter, the
+// pick 1 of 3, the crate), a Petty Cash envelope (the ladder, the flip, never blocking Next raid), and one Hostile
+// Takeover from the Projects chip to the filed report. axe and the 12 px floor on each new screen.
 import { readFileSync } from 'node:fs';
 import { runAxe, tinyText } from './a11y-probe.mjs';
-import { button, checkScreen, dismissAway, dismissTip, expect, readCompany, SAVE_KEY, test } from './session.mjs';
+import { button, checkScreen, dismissAway, dismissTip, expect, readCompany, SAVE_KEY, selectRoom, test } from './session.mjs';
 
 const golden = name => JSON.parse(readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8'));
 const serious = violations => violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${v.id} (${v.nodes}): ${v.sample.join(' | ')}`);
@@ -68,4 +69,36 @@ test('Petty Cash: the ladder first, one envelope flips, and Next raid never wait
   const raids = (await readCompany(page)).counters.raids;
   await page.locator('.pa-dock .pa-next').tap();
   await expect.poll(async () => (await readCompany(page)).counters.raids).toBe(raids + 1);
+});
+
+test('07: one Hostile Takeover from the Projects chip to the filed report', async ({ app }, info) => {
+  const { page } = app;
+  const env = golden('8h');
+  env.company.lastOutcome = null;
+  await seed(page, env);
+  await selectRoom(page, 'Dungeons'); // v0.14: the app opens in the Town
+  await closeExplainers(page);
+  const chip = page.locator('[data-projects-chip]');
+  await expect(chip).toBeVisible();
+  await chip.tap();
+  const hub = page.getByRole('dialog', { name: 'Special Projects' });
+  await expect(hub).toBeVisible();
+  await checkHere(page, `${info.project.name} projects hub`);
+  await hub.locator('[data-start-takeover]').tap();
+  const hud = page.getByRole('dialog', { name: 'Hostile Takeover' });
+  await expect(hud).toBeVisible();
+  await expect(hud.locator('.pa-ms')).toHaveCount(5);
+  await hud.locator('[data-roll-takeover]').tap();
+  await expect.poll(async () => (await readCompany(page)).projects.takeover.turn).toBe(1);
+  await checkHere(page, `${info.project.name} takeover HUD`);
+  await checkScreen(app, info, 'pkga-07-takeover');
+  await hud.locator('[data-finish-takeover]').tap();
+  await expect(hud.locator('[data-file-takeover]')).toBeVisible();
+  await expect(hud.getByRole('status', { name: 'Takeover result' })).toContainText('% of his HP');
+  await hud.locator('[data-file-takeover]').tap();
+  await expect(hud).toBeHidden();
+  const c = await readCompany(page);
+  expect(c.projects.takeover).toBeUndefined();
+  expect(c.projects.tickets.approval).toBe(0); // a company starts with one approval of each kind
+  expect(Object.values(c.projects.best.takeover)[0]).toBeGreaterThan(0);
 });
