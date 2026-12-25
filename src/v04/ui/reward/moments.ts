@@ -13,6 +13,8 @@ import { autoMergeMonsters, monsterPower } from '../../engine/staffing'; // v1 j
 import { monsterStats } from '../../engine/stats'; // v1 juice R-028
 import type { BossGate, ItemInstance, MonsterId, MonsterInstance, MonsterRarity, Rarity } from '../../engine/types';
 import { RARITY_IDS } from '../../engine/types';
+import { isInterim } from '../../engine/firstSession'; // v1.0 B8
+import type { Sfx } from '../sound'; // v1.0 B8
 
 export type RewardKind = 'contract' | 'merger' | 'chest' | 'claim' | 'collect';
 export interface RewardMonster { uid: string; type: MonsterId; look?: string | null; name: string; rarity: MonsterRarity; level: number; post: string }
@@ -44,6 +46,8 @@ export interface RewardMoment {
   actions?: RewardAction[];
   /** Runs once when the reveal closes (or at once if no reveal host is mounted). */
   onClose?: () => void;
+  /** v1.0 B8 (docs/68): the stamp's cue for a claim or collect moment (default `stamp`). */
+  cue?: Sfx;
 }
 
 const CURRENCY_LABEL: Record<CurrencyId, string> = { gold: 'Gold', souls: 'Souls', gems: 'Gems', bones: 'Bones' };
@@ -154,5 +158,20 @@ export function claimMoment(before: CompanyState, after: CompanyState, opts: { k
   return {
     key: opts.key, kind: opts.kind ?? 'claim', title: opts.title, subtitle: opts.subtitle,
     stamp: opts.stamp ?? (opts.kind === 'collect' ? 'COLLECTED' : 'FILED'), amounts, items: cards, rarity: best(cards.map(c => c.rarity)),
+  };
+}
+
+/**
+ * v1.0 B8 (docs/68, C7): the Interim Supervisor made permanent. It had no moment (only the generic level blip); now a
+ * small reveal: the PERMANENT stamp lands with sound pack 2's `review_stamp`, still under reduced motion. Null unless
+ * dungeon `n` went from an interim to a real supervisor.
+ */
+export function permanentMoment(before: CompanyState, after: CompanyState, n: number): RewardMoment | null {
+  const was = before.dungeons.find(d => d.n === n), now = after.dungeons.find(d => d.n === n);
+  if (!was || !now || !isInterim(was) || !now.manager || isInterim(now)) return null;
+  const t = themeText(now.theme);
+  return {
+    key: `permanent:${after.seed}:${n}`, kind: 'collect', title: 'Supervisor made permanent', stamp: 'PERMANENT', cue: 'review_stamp',
+    subtitle: `${t.managerName} runs ${dungeonName(n, t.name)} at full pay: gold, souls and gems every hour, even while you are away.`,
   };
 }

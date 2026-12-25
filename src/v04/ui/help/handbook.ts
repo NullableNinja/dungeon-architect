@@ -28,6 +28,14 @@ import { FRANCHISE } from '../../engine/franchise';
 import { BOARD_MEETING } from '../../engine/boardMeeting'; // v1.0 R-061
 import { NEMESIS } from '../../engine/nemesis'; // v1.0 docs/50
 import { VISIT, VOUCHERS } from '../../engine/siteVisitData'; // v1 docs/54
+// v1.0 B7 (docs/65, C6): the systems that had no page
+import { DEFAULT_WINDOW, PAYBACK_WINDOWS, nextMilestone, windowLabel } from '../../engine/branches';
+import { offerAt } from '../../engine/partners';
+import { SHAPE_TEXT, shapeFamily } from '../../engine/board';
+import { shapeFor } from '../../engine/dungeon';
+import { FRANCHISE as REMODEL } from '../../engine/franchise';
+import { opensAtLabel } from '../../engine/unlocks';
+import { BRANCH_IDS, BRANCHES as INTEL_BRANCHES, BRIEFS, DIVISION_NODES, TERM_IDS, TERM_INTEL_PCT, TERM_FOES_PCT, TREE_COST } from '../../engine/siteVisitMeta';
 
 /** The v0.7 additions (Strategy Board, Case Files, Daily Briefing, Directors, Item Audits, roster, careers, buyout). */
 export const V07_PAGE_IDS = ['strategy_board', 'case_files', 'daily_briefing', 'directors', 'item_audits', 'ranked_monsters', 'contracts', 'careers', 'buyout'] as const;
@@ -45,11 +53,18 @@ export const V1_SPECIAL_PAGE_IDS = ['board_meetings', 'nemesis'] as const;
 export const V1_SPECIAL_GLOSSARY_TERMS = ['Directive', 'Nemesis'] as const;
 /** v1 Competitor Analysis (docs/54). */
 export const V1_SITE_VISIT_PAGE_IDS = ['site_visits'] as const;
+/**
+ * v1.0 B7 (docs/65, C6): the systems that shipped without a page (the Town, Package C's Branch Offices and Silent
+ * Partners, board shapes and Renovate, Arrange posts, the Competitor Analysis meta), then Package A's three, which stay
+ * hidden until their feature exists (`PENDING_PAGE_FEATURES` in ./seen).
+ */
+export const V1_EXPLAIN_PAGE_IDS = ['town', 'branch_offices', 'silent_partners', 'board_shapes', 'staffing_board', 'intel_division', 'market_research', 'contract_terms', 'hall_of_records'] as const;
+export const PACKAGE_A_PAGE_IDS = ['stars', 'hostile_takeover', 'overtime_shifts'] as const;
 
 /** v0.8 WP-14: the terms renamed for players; deliveries and old links that use the old words still find them. */
 export const GLOSSARY_ALIASES: Record<string, string> = { 'career grade': 'Title', 'promotion (monster)': 'Merger' };
 
-export const PAGE_IDS = ['raids', 'forks', 'alarm', 'stations', 'traps', 'cards', 'loot', 'managers', 'promotion', 'blacksmith', 'autopilot', 'tavern', 'crew', 'forge', 'treasury', ...V07_PAGE_IDS, ...V011_PAGE_IDS, ...V1_SPECIAL_PAGE_IDS, ...V1_SITE_VISIT_PAGE_IDS] as const;
+export const PAGE_IDS = ['raids', 'forks', 'alarm', 'stations', 'traps', 'cards', 'loot', 'managers', 'promotion', 'blacksmith', 'autopilot', 'tavern', 'crew', 'forge', 'treasury', ...V07_PAGE_IDS, ...V011_PAGE_IDS, ...V1_SPECIAL_PAGE_IDS, ...V1_SITE_VISIT_PAGE_IDS, ...V1_EXPLAIN_PAGE_IDS, ...PACKAGE_A_PAGE_IDS] as const;
 // v0.8 WP-04: the 7 coach marks became 4 one-line chips that advance on the action (was intro, stations, roll, tiles, alarm, fork, outcome).
 export const COACH_IDS = ['roll', 'fork', 'battle', 'report'] as const;
 /** Coach ids of the v0.6 seven-step tour (replaced in v0.8); delivered lines for them are ignored. */
@@ -207,6 +222,50 @@ PH_PAGES.push(...PH_PAGES_V1_SPECIAL);
 PH_PAGES.push({ id: 'site_visits', title: 'Competitor Analysis',
   body: `Opens after 3 wins in Dungeon 4. Pick one of 8 rival firms on the map, hire a hero from your Case Files and send them in for ${VISIT.days} business days. Each morning a d20 picks the day: a fight, a chest, the Break Room, a shop or a mystery. Elites stand on days 10 and 20, the CEO on day 30. Every level-up deals 3 skills; keep 1. Visits are free. A Travel Voucher (1 every ${VOUCHERS.everyMs / 3_600_000} h, hold ${VOUCHERS.hold}) adds crates and intel.`,
   example: 'A d20 lands on 8, a fight. Spend a Red Tape token for +1: 9, Lost Property. The chest holds a skill pick instead.' });
+
+// v1.0 B7 (docs/65, C6): draft copy for the narrative owner; numbers read from the engine. handbook.json carries the
+// same pages in the house voice (doc 55); these are the fallback and the numbers' source of truth (tests/v1-explain).
+const remodelOpens = opensAtLabel('remodel').replace(/^Opens/, 'opens');
+const d2Shape = shapeFor(2), firstNode = DIVISION_NODES[0]!;
+PH_PAGES.push(
+  { id: 'town', title: 'The Town',
+    body: 'Home is the Town: one street in three districts, Main Street, Industrial Park and Uptown. Every building is a department: tap it to go in, or open the directory to jump to one. A red tag means something is free, an ink tag means work is waiting, and a bar shows progress. A fenced lot says when its department opens. The Elevator goes down to your dungeons.',
+    example: 'The Tavern’s red tag reads “Free hire”. Tap the building, sign the candidate, take the Elevator back down. Commute: none.' },
+  { id: 'branch_offices', title: 'Branch Offices',
+    body: `Every cleared dungeon is a branch. Branch Offices, in HQ › Company, lists each supervisor’s gold an hour, its shift bar and its next ×2 (every ${nextMilestone(1)}th level). Buy ×1, ×10, Next or Max at once. Level all spends inside a payback window (${PAYBACK_WINDOWS.map(windowLabel).join(', ')}) on the best value first. While you are away pay is full for ${Math.round(OFFLINE.fullHours * 60)} minutes, then tapers.`,
+    example: `Set Level all to ${windowLabel(DEFAULT_WINDOW)} and it buys only the levels that pay for themselves within the hour. Middle management, automated.` },
+  { id: 'silent_partners', title: 'Silent Partners',
+    body: `Silent Partners, in HQ › Company, is where you sell the company. It shows the shares you hold (each +${BUYOUT.sharePct}% gold, XP, bones and monster stats, for good), the offer from Dungeon ${BUYOUT.unlockDungeon} and two deeper forecasts. “Worth waiting” means a sale now adds under 25%. Monsters, gear, gems, souls, the Strategy Board and Directors stay; gold, rank, training and dungeons start over.`,
+    example: `Clear Dungeon ${BUYOUT.unlockDungeon} and the offer is ${offerAt(BUYOUT.unlockDungeon)} shares. Hold out to Dungeon ${BUYOUT.unlockDungeon + 3} and it is ${offerAt(BUYOUT.unlockDungeon + 3)}. The partners stay silent either way.` },
+  { id: 'board_shapes', title: 'Floor plan shapes',
+    body: `Dungeon 1 keeps the original ring. Deeper dungeons get their own shape: a loop, a long run, braids, switchbacks, lanes or twin loops. On a loop the alarm calls the bosses; on a road the Heart waits at the end. Renovate, in Remodel › Plans, rebuilds a dungeon on any shape unlocked so far: levels stay, staff follow, bought parts return all permits and ${REMODEL.goldRefundPct}% gold. Remodel ${remodelOpens}.`,
+    example: `Dungeon 2 is a ${SHAPE_TEXT[d2Shape].name.toLowerCase()}: ${shapeFamily(d2Shape) === 'run' ? 'the Heart waits at the end of the road. Post your best guards there, not at the door' : 'the alarm calls the bosses. Staff every boss room'}.` },
+  { id: 'staffing_board', title: 'Arrange posts',
+    body: 'Staffing plan › Arrange posts shows one dungeon at a time: each post with its guards, desks and PWR, and the break room below, strongest first. Drag a monster onto a post: an open desk takes it, a full post swaps it with its weakest guard. Drag a guard to the break room to bench it. Tap a monster, then a post, to do the same. A badge shows the PWR change before you drop. Undo puts the last move back.',
+    example: 'Drag your strongest idle monster onto a full Dungeon Heart: its weakest guard goes to the break room. Seniority is a social construct.' },
+  { id: 'intel_division', title: 'The Intelligence Division',
+    body: `Competitor Analysis pays Intel for days, elites, CEOs and stamps. Spend it in the Intel Division tab: ${DIVISION_NODES.length} nodes in ${BRANCH_IDS.length} branches, bought top-down, Intel only, ${TREE_COST.toLocaleString('en-GB')} Intel for the lot. ${INTEL_BRANCHES.fo.name} adds up to +15% to stats; ${INTEL_BRANCHES.an.name} shows more of what is coming; ${INTEL_BRANCHES.lo.name} adds rerolls, Shreds and pins; Liaison acts back at HQ, never with gold. A node acts from the next visit.`,
+    example: `${firstNode.name} costs ${firstNode.cost} Intel: ${firstNode.effect.charAt(0).toLowerCase()}${firstNode.effect.slice(1)}. The cheapest node, and the canteen shows it.` },
+  { id: 'market_research', title: 'Market Research',
+    body: `The Briefs tab holds Market Research. A daily brief arrives each morning (UTC) while its tray has room for ${BRIEFS.dailyHold}, and an Industry Report each Monday, ${BRIEFS.weeklyHold} at most. A brief is a goal for one visit, such as reaching a day or beating elites, and pays Intel when you claim it. A full tray waits; nothing expires. The Industry Report is one fixed visit for everyone that week, without Division bonuses.`,
+    example: `An Industry Report pays ${BRIEFS.industryIntel} Intel and an Album polaroid. Same agent, same rival, same days for everyone: no excuses on file.` },
+  { id: 'contract_terms', title: 'Contract Terms',
+    body: `Beat a rival’s CEO and its dossier opens Contract Terms: ${TERM_IDS.length} optional clauses for your next visits there, such as no Break Room before the CEO or foes +${TERM_FOES_PCT}%. Each clause you sign adds +${TERM_INTEL_PCT}% Intel to that visit, never gold. Sign as many as you dare; the Hall of Records keeps your most on a CEO win.`,
+    example: `Sign all ${TERM_IDS.length} and that visit pays +${TERM_IDS.length * TERM_INTEL_PCT}% Intel. The fine print is the whole print.` },
+  { id: 'hall_of_records', title: 'The Hall of Records',
+    body: `The Records tab is your own binder: your best day, your longest Overtime past day ${VISIT.days} and your Album polaroids; then, for each rival, your best day and the most Contract Terms on a CEO win; then your best day by hero class and by agent. It is local only: no ranking, no upload, nobody else’s numbers.`,
+    example: 'Reach day 34 with a ranger and the ranger row says day 34. Framed, filed and private.' },
+  // Package A (docs/proposals/pkg-A §05, §07), written ahead of the feature from the proposal; hidden until it exists.
+  { id: 'stars', title: 'Performance Stars',
+    body: 'Each party can earn up to 3 stars: Repelled (a win), Nothing stolen, and Under par (downed by the par turn). A loss can still earn Damage report when your crew took them below 50% HP. The star track on the Dungeons header files performance reviews at 6, 15 and 24 stars, each with a crate and one of three perks for that dungeon, and opens star chests at 10, 20 and 30. Nothing expires.',
+    example: 'Win without losing a coin: 2 stars. Down them by the par turn as well: the third. Auditors love a hat-trick.' },
+  { id: 'hostile_takeover', title: 'Hostile Takeover',
+    body: 'A Special Project, from the Dungeons board. One corporate raider walks your best dungeon for 3 laps. Every HP your traps and crew knock off is banked; milestones at 10, 25, 50, 75 and 100% of his HP pay supply, rare and legendary crates. You cannot lose. Each run uses a Board approval: you hold 3 at most and get 1 back a day.',
+    example: 'Knock 52% off him and the 10, 25 and 50% crates are yours. He calls it a strategic retreat.' },
+  { id: 'overtime_shifts', title: 'Overtime shifts',
+    body: 'A Special Project, from the Dungeons board. One floor plan, party after party, each floor a little tougher. The lobby shows what you have banked (souls, bones and gear crates), your crew’s stamina and each floor’s pay. Clock in for the next floor or clock out to bank it all. Each shift uses a ticket: 3 at most, 1 back a day. Not to be confused with a battle’s Overtime.',
+    example: 'Floor 8 pays more than floor 7 and hits harder. Clock out after floor 7 and keep all of it. Nobody asks you to stay late.' },
+);
 
 // v0.8 WP-04: one line each (the chip sits above the control it names).
 const PH_COACH: Record<CoachId, string> = {

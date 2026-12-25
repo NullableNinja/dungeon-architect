@@ -47,6 +47,8 @@ export const DEPARTMENT_TOURS: Record<Exclude<FeatureId, 'hire' | 'stations' | '
   remodel: [
     { target: '[data-remodel-open]', line: 'Redesign this dungeon between raids. Nothing is spent until you confirm.' },
     { target: '[data-design]', line: 'A designed plan rearranges your own tiles for free. Try one, then Review.' },
+    // v1.0 B7 (docs/65, C6): Renovate lives under Plans.
+    { target: '[data-remodel-more]', line: 'Plans holds Renovate: rebuild this dungeon on any floor plan shape you have unlocked.' },
   ],
   directors: [
     { target: '[data-spot="directors"]', line: 'A Lord joined your board. Seat one in a dungeon’s Chair: it fights your final boss.' },
@@ -56,6 +58,8 @@ export const DEPARTMENT_TOURS: Record<Exclude<FeatureId, 'hire' | 'stations' | '
   ],
   buyout: [
     { target: '[data-spot="buyout"]', line: 'Sell for shares: a bonus to everything, for good. No rush: deeper clears pay more.' },
+    // v1.0 B7 (docs/65, C6): the Silent Partners screen behind the row.
+    { target: '[data-spot="buyout"]', line: 'Silent Partners shows the shares you hold, today\u2019s offer and when waiting pays more.' },
   ],
   careers: [
     { target: '.v4-monster-card', line: 'Open a veteran’s file (level 10 or more) to pick a free career path.' },
@@ -79,9 +83,34 @@ export const DEPARTMENT_TOURS: Record<Exclude<FeatureId, 'hire' | 'stations' | '
     { target: '[data-spot="site-visits"]', line: 'Competitor Analysis: send a hero from your Case Files on a 30-day Site Visit and watch their rolls.' },
     { target: '[data-spot="site-visits"]', line: 'Visits are free and unlimited. A Travel Voucher (one every 8 h) adds chests and intel to the report.' },
   ],
+  // v1.0 B7 (docs/65, C6): systems that were always there but never explained. Draft lines for the narrative owner.
+  board_shapes: [
+    { target: '.v5-board-viewport', line: 'This floor plan has its own shape. On a road the Heart waits at the end; on a loop the alarm calls it.' },
+  ],
+  branch_offices: [
+    { target: '[data-spot="branch-offices"]', line: 'Branch Offices: every supervisor on one desk. Level all buys the best value first.' },
+  ],
+  staffing_board: [
+    { target: '[data-staffing-chip]', line: 'Your Staffing plan: every idle monster and every empty desk.' },
+    { target: '[data-arrange-open]', line: 'Arrange posts: drag a monster onto a post, swap guards or bench them. Undo puts it back.' },
+  ],
+  town: [
+    { target: '[data-b="elevator"]', line: 'Every building is a department. Tap one to go in; the Elevator goes down to the dungeons.' },
+    { target: '.tw-district', line: 'The directory lists every building by district. Red tags are free; ink tags are waiting.' },
+  ],
+};
+
+/**
+ * v1.0 B7 (docs/65): tours for Package A's departments, written ahead of the feature. They are used once Package A adds
+ * the FeatureId of the same name (move the entry into DEPARTMENT_TOURS then) and puts the `data-spot` on its control.
+ */
+export const PENDING_TOURS: Readonly<Record<'stars' | 'hostile_takeover' | 'overtime', SpotStep[]>> = {
+  stars: [{ target: '[data-spot="star-track"]', line: 'Every party can earn up to 3 stars. Enough stars file a performance review for this dungeon.' }],
+  hostile_takeover: [{ target: '[data-spot="projects"]', line: 'Special Projects: a Hostile Takeover banks every HP you knock off. You cannot lose it.' }],
+  overtime: [{ target: '[data-spot="projects"]', line: 'Overtime: floor after floor, a little harder each time. Clock out whenever you like and keep it all.' }],
 };
 /** The tour for a department ("Show me" on its memo row); empty for core departments. */
-export const departmentTour = (id: FeatureId): SpotStep[] => (DEPARTMENT_TOURS as Partial<Record<FeatureId, SpotStep[]>>)[id] ?? [];
+export const departmentTour = (id: FeatureId): SpotStep[] => (DEPARTMENT_TOURS as Partial<Record<FeatureId, SpotStep[]>>)[id] ?? (PENDING_TOURS as Partial<Record<string, SpotStep[]>>)[id] ?? [];
 
 /** The first Home of a new company: the empty boss room (R-007 a, JUN-04). */
 export const FIRST_HOME_TOUR = (gate: BossGate, again = false, idle = true): SpotStep[] => [

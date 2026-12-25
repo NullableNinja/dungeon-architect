@@ -18,6 +18,8 @@ import { Drawer } from '../paper';
 import { play } from '../sound';
 import { useBack } from '../nav';
 import { useOverlay } from '../shell/overlay';
+import { withReward } from '../reward/store'; // v1.0 B8: the permanent-supervisor moment
+import { permanentMoment } from '../reward/moments';
 import { BulkControl, useBulkMode } from './BulkControl';
 import './empire.css';
 
@@ -49,7 +51,7 @@ function RowBuy({ company, act, row, now }: { company: CompanyState; act: Act; r
     return <button type="button" className="em-buy" data-short={short ? 'true' : undefined} disabled={short} onClick={() => act(c => hireManager(c, row.n, now()), 'coin')}>
       Hire supervisor<small><UiIcon name="gold" /> {abbreviate(cost)}</small></button>;
   }
-  if (row.state === 'interim') return <button type="button" className="em-buy" onClick={() => act(c => hireManager(c, row.n, now()), 'level')}>Make it permanent<small>Free</small></button>;
+  if (row.state === 'interim') return <button type="button" className="em-buy" onClick={() => act(withReward(c => hireManager(c, row.n, now()), (b, a) => permanentMoment(b, a, row.n)))}>Make it permanent<small>Free</small></button>;
   if (row.promote) { // rules batch 1: at a grade gate the buy button becomes Promote (takings ×2)
     const short = company.gold < row.promote.cost;
     return <button type="button" className="em-buy" data-promote data-short={short ? 'true' : undefined} disabled={short} onClick={() => act(c => promoteBranch(c, row.n, now()), 'rankup')}>

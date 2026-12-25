@@ -34,6 +34,7 @@ import { Drawer, OverlayTurn, Stamp } from './paper';
 import { TIER, useOverlay } from './shell/overlay'; // Package D §9: the one overlay queue
 import { pushToast, ToastHost } from './shell/Toast';
 import { prefersReducedMotion } from './juice/motion'; // v1.0 W6: the ceremony's confetti_burst
+import { useCues } from './juice/sfx'; // v1.0 B8: the ceremony's own cues
 import { DailyBriefingPanel } from './DailyBriefing';
 import { requestOrientation } from './help/seen';
 import { collectAll, markPresent } from '../engine/away';
@@ -54,7 +55,7 @@ import type { Autopilot } from './RaidView';
 import type { Currency } from './CurrencySheet'; // v0.8 WP-14 (the wallet sheet is shell/Hud.tsx)
 import './v08.css'; // v0.8 QoL
 // v0.8 tiered rollout (docs/35_FEATURE_ROLLOUT.md)
-import { announceUnlocks, baselineUnlocks, isUnlocked, needsBaseline, pendingAnnouncements, setShowAllFeatures, showAllFeatures, type FeatureId, type FeatureWhere } from '../engine/unlocks';
+import { announceUnlocks, baselineUnlocks, isUnlocked, needsAnyBaseline, pendingAnnouncements, setShowAllFeatures, showAllFeatures, type FeatureId, type FeatureWhere } from '../engine/unlocks';
 import { UnlockCard } from './Unlocks';
 import { anyDrawerOpenNow, useAnyDrawerOpen } from './paper';
 import { coachActive } from './help/seen';
@@ -376,7 +377,7 @@ export function V04App() {
   /* end v0.8 WP-05 */
   // v0.8 rollout: a save the rollout has not looked at yet opens what it already has silently (no flood of cards).
   // Silent bookkeeping, not a player action: no sound, no vibration.
-  useEffect(() => { if (needsBaseline(company)) setState(cur => ({ ...cur, company: baselineUnlocks(cur.company) })); }, [company]);
+  useEffect(() => { if (needsAnyBaseline(company)) setState(cur => ({ ...cur, company: baselineUnlocks(cur.company) })); }, [company]); // v1.0 B7: and the explain-only memos
   // The "New department opened" memo waits for a calm moment: no raid on screen, no statement, no tour, no other
   // drawer or overlay. It shows every department that opened since the last memo, then files them as read.
   const pending = pendingAnnouncements(company);
@@ -586,15 +587,22 @@ function SettingsSheet({ onClose, children }: { onClose: () => void; children: R
   </div>;
 }
 
+/** v1.0 B8 (docs/68): the promotion letter's cue plans (sound pack 1's paper and seal, pack 2's review stamp). */
+export const PROMOTION_CUES = [[0, 'paper_rustle'], [420, 'seal_crack', { rarity: 'epic' }], [900, 'review_stamp']] as const;
+export const PROMOTION_CUES_REDUCED = [[0, 'review_stamp']] as const;
 /**
  * The promotion ceremony (v0.10, JUN-21: focus moves to "Back to work" and returns on close). v1.0 W6 (C8): a letter from
  * the Board on lined paper over the desk: the rank pin pressed like a seal, the PROMOTED stamp, the new title hand-lettered,
  * the speech in the hand font, each unlock a sticky note, and the two staff cameos signing as cc.
  */
-function Ceremony({ rank, onClose }: { rank: number; onClose: () => void }) {
+export function Ceremony({ rank, onClose }: { rank: number; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const done = useRef<HTMLButtonElement>(null);
   useDialogFocus(true, box, done);
+  // v1.0 B8 (docs/68, C7): the letter makes its own sound when it shows (it can wait in the overlay queue after the
+  // tap's blip): paper, the rank pin pressed like a seal, the PROMOTED stamp on its 900 ms landing. Reduced: the stamp.
+  const still = useRef(prefersReducedMotion()).current;
+  useCues(`promotion:${rank}`, still ? PROMOTION_CUES_REDUCED : PROMOTION_CUES);
   return <div className="v4-ceremony v1-ceremony" role="dialog" aria-modal="true" aria-label="Promotion" ref={box}>
     <div className="v4-confetti" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <i key={i} style={{ ['--i' as string]: i }} />)}</div>
     <article className="v1-letter">
