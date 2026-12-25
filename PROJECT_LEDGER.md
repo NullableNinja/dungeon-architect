@@ -4581,3 +4581,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - Shared files touched: RaidView.tsx (PickOverlay: the card list wrapped in `<BoonDeal>`, and the import; 4 lines).
 - Evidence: new tests/pkgD-boon.test.tsx 3/3; the raid UI, a11y, ux2 and integration files + the lint 99/99. Frames at 300 / 850 / 1,000 / 1,300 / 2,400 ms looked at (fixed: the deal played hidden under the away sheet; "Tap to deal" sat outside the sheet).
 - [Work log](worklogs/claude/20261225-claude-pkgD-rest-007.md).
+
+<!-- change: 20261225-claude-pkgD-rest-008 -->
+### 20261225-claude-pkgD-rest-008 — Package D rest: Package A's review letter, star chests and Petty Cash on the reward ladder
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Branch `claude/v1-pkgd-rest`; version unchanged.
+- **Package A on the reward ladder (`useLadder` + `ladderRoot`):**
+  - **The performance review letter is an H** (3.6 s): the root carries `ds-ladder`, `data-tier="H"` and `--lad-ms`; the letter pushes in, the seal slams at 520 ms, the PROMOTED stamp at 640, the name writes on from 760, the three perks deal from 1,300 (200 apart), the speech and buttons at 1,900; the H cue plan (`ladderCues`) and the fanfare haptic. It already waits for a choice ("the first time waits"); a tap from 800 ms skips to the end state, and a tap never picks a perk while the letter is still arriving. The crate it grants reveals on its rarity's tier.
+  - **Star chests** reveal on M / B / H (supply, rare, legendary), through the shared reveal's `moment.tier`.
+  - **Petty Cash** pays on its prize's tier (blank and small S, medium M, large B with the burst ring); the other two envelopes turn over when the tier's beat ends (was a fixed 700 ms); a hand pick keeps its tier, an Auto-continue pick is game-started (the 60 s cap); tap to skip.
+- New: `src/v04/ui/system/pkga-ladder.css` (tokens only). Shared files touched: results/Stars.tsx (ReviewCeremony, the chest claim), results/PettyCash.tsx, tests/pkgA-ui.test.tsx (the perk test runs under Reduced motion, where the letter lands on its end state).
+- Evidence: new tests/pkgD-pkga-ladder.test.tsx 3/3; pkgA-ui, pkgA-petty and the lint 38/38. Review frames at 200–3,800 ms looked at.
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-008.md).
