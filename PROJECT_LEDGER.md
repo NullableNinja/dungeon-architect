@@ -3049,3 +3049,23 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Renderer:** `src/v04/ui/board/BoardStage.tsx` with FloorPlan's props; Settings › Board: Diorama (default) or Classic; the Remodel editor keeps FloorPlan. Loops as A's tilted model, runs as B's road with a progress rail and the lift. One 3D plane + a projected flat overlay, no CSS filter, no preserve-3d, dead-zone camera; token hop, landing ring, forks chosen on the board, 48 px named tap targets (FloorPlan's names), reduced motion, glyph-shape cues.
 - **Evidence:** `npx tsc --noEmit` clean; `npx vitest run --maxWorkers=2`: 109 files passed, 11 skipped; 1,715 tests passed, 75 skipped (new: tests/v12-board-shapes.test.ts 21, tests/v12-board-stage.test.tsx 10; re-pointed: v04-ui, v08-franchise-ui, v07b-divisions' aim helper). `LONG_GUARDS=1 npx vitest run tests/v10-balance.test.ts`: 53/53. `npm run build` OK. All 11 `art-source/*/validate.py` PASS. Phone smoke 54/54 (local config importing playwright.config.mjs, chromium at /opt/pw-browsers/chromium, port 47392; not committed). Golden saves load, reshape and round-trip byte for byte. Browser axe serious/critical 0 on the reshaped raid and Home boards; no text under 12 px. 390×844 DSF 2 screenshots of all eight shapes in a raid and on the Dungeons screen, looked at (session scratchpad `board-build/`). FPS (`tests/e2e/board-fps-probe.mjs`, 20 h save, 4× CPU, no GPU, median of 3): lanes road 38 vs Classic 36 (hops 25 vs 40); loop 25 vs 52 (hops 33 vs 54); long run 24 vs 31 (hops 22 vs 31). [Work log](worklogs/claude/20261225-claude-board-build-001.md).
 - **Open:** the §5.5 gate (≥ 50 fps during a hop) is not met in this GPU-less sandbox: a real mid-range Android check is required; far rows of dense boards overlap their tap boxes; landmarks, façades and dressing wait for the §8 art; Package A's HUD and drag-and-drop Remodel; Codex's review of the run-family wall effect and a twin-loop exploit probe. The target branch moved on (v0.12.0, Competitor Analysis) after 0859016; this commit is not rebased onto it.
+
+<!-- change: 20261225-claude-prize-games-001 -->
+### 20261225-claude-prize-games-001 — decision: prize mini-games (envelopes, vending machine, Petty Cash)
+- Date: 2026-12-25 UTC. Actor: Claude (lead), recording Tommy's decision ("Add all of it").
+- **Decision:** Expense Envelopes and a Vending Machine in Competitor Analysis (the wave-1 team is building them), and a Petty Cash envelope after about 1 in 6 raid wins (the Package A results team). The rules are in the [doc 43](docs/43_V1_PLAN.md) decisions log.
+- **Sound:** [doc 62](docs/62_CHATGPT_WAVE3.md) §2 (queue item 23) gains five cues: `envelope_flip`, `reel_spin`, `reel_stop`, `jackpot` and `jam`. [Work log](worklogs/claude/20261225-claude-prize-games-001.md).
+
+<!-- change: 20261225-claude-v0130-001 -->
+### 20261225-claude-v0130-001 — version 0.13.0: board shapes, the diorama and the road
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- Merges the board build (`20261225-claude-board-build-001`, f2c4930; merge 38e5834 on v1-int). It covers:
+  - eight board shapes;
+  - the run boards' final boss at the end of the road;
+  - the reshape-on-load migration, with Remodel refunds and HQ D1 kept;
+  - Renovate the floor plan;
+  - the Board Stage diorama and road renderer;
+  - Settings › Board (Diorama or Classic).
+- Conflicts: the ledger (both kept) and one import line in raid.ts (the union of both sides: `isRunBoard` and `postOf`). Then merges the latest claude-branch docs and bumps the version to 0.13.0.
+- Logs the diorama-default decision, including the sandbox fps caveat, in the [doc 43](docs/43_V1_PLAN.md) decisions log.
+- **Evidence on v1-int 38e5834:** tsc clean; vitest 1777 passed / 75 skipped. Release gates follow in release.sh. [Work log](worklogs/claude/20261225-claude-v0130-001.md).
