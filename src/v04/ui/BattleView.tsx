@@ -82,7 +82,9 @@ function useFloatsByUnit(floats: Float[], count: number): Float[][] {
     return next;
   }, [floats, count]);
 }
-const STATUS_TEXT: Record<string, string> = { stun: 'Stunned!', stunned: 'Stunned!', frozen: 'Frozen!', weaken: 'ATK ↓', execute: 'Laid off!', shatter: 'SHATTER!', glacier: 'Glacier!', revive: 'Back up!' };
+const STATUS_TEXT: Record<string, string> = { stun: 'Stunned!', stunned: 'Stunned!', frozen: 'Frozen!', weaken: 'ATK ↓', execute: 'Laid off!', shatter: 'SHATTER!', glacier: 'Glacier!', revive: 'Back up!',
+  // Doc 57 Lords (20261225-claude-lords-001): the seven new Lords' auras and abilities.
+  fined: 'Ticketed!', on_hold: 'On hold', clamped: 'Clamped!', suspended: 'Suspended!', transferred: 'Transferred!', rebooted: 'Rebooted!', fine_print: 'Fine Print!' };
 
 /** `stage`: optional background URL that overrides the theme and boss stages (Item Audits use their own stages). */
 export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate, evolved, stage, paused = false, panel, scene }: { battle: BattleResult; speed: number; onDone: () => void; theme?: string; bossGate?: BossGate; evolved?: ReadonlySet<SkillId>; stage?: string; /** v0.10: hold on the first beat (the battle intro) */ paused?: boolean;

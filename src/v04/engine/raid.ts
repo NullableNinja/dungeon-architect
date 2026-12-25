@@ -206,7 +206,7 @@ export function startRaid(c: CompanyState, n: number): CompanyState {
   // v1.0 (docs/50): raid 3 of every new HQ dungeon from Dungeon 4 is the Nemesis's visit (a retry of the slot meets it again).
   const visit = isNemesisSlot(n, raidNo, total, replay, division === 'hq') ? nemesisVisit(c, n) : null;
   const cast = visit ? { ...nemesisLines(c, visit.retry), name: nemesisIdentity(c.seed).name, members: nemesisIdentity(c.seed).members } : undefined;
-  const { info: party, heroes: rolled, pot: basePot } = division !== 'hq' ? divisionParty(c, division, n, raidNo, total, replay, seed) : generateRaidParty(replay ? seed : `${c.seed}:d${n}`, n, raidNo, total, replay, seed, cast); // v0.8 X-02: gear by attempt
+  const { info: party, heroes: rolled, pot: basePot } = division !== 'hq' ? divisionParty(c, division, n, raidNo, total, replay, seed) : generateRaidParty(replay ? seed : `${c.seed}:d${n}`, n, raidNo, total, replay, seed, cast, d.theme); // v0.8 X-02: gear by attempt; doc 57 Lords: the dungeon's loot
   const soft = firstCompanySoft(c, n, raidNo, replay, division === 'hq'); // v1.0 readiness #2
   const counter = visit ? c.nemesis?.counter : undefined;
   const directed = directiveMods(c); // v1.0 R-061: the Board Meeting directive in force covers this raid

@@ -53,12 +53,43 @@ export interface BattleResult {
 }
 
 // v0.7 directors — the seated Director's aura and ability (design v0.7 §3). Optional: without it nothing changes.
-export type DirectorAura = 'goblin_attack' | 'dot_boost' | 'pot_bonus' | 'start_poison' | 'trap_damage' | 'freeze_chance';
-export type DirectorAbility = 'mob_rule' | 'late_fees' | 'compound_interest' | 'backflow' | 'overtime' | 'bureaucracy';
+export type DirectorAura = 'goblin_attack' | 'dot_boost' | 'pot_bonus' | 'start_poison' | 'trap_damage' | 'freeze_chance'
+  // Doc 57 (change 20261225-claude-lords-001): the seven new Lords' own auras, in THEME_IDS order (parking … executive).
+  | 'zero_tolerance' | 'please_hold' | 'firewall' | 'mandatory_training' | 'brand_awareness' | 'binding_terms' | 'synergy';
+export type DirectorAbility = 'mob_rule' | 'late_fees' | 'compound_interest' | 'backflow' | 'overtime' | 'bureaucracy'
+  // Doc 57: the seven new Lords' own abilities, in the same order.
+  | 'clamped' | 'transfer' | 'reboot' | 'disciplinary' | 'rebrand' | 'fine_print' | 'delegation';
 /** `unit` is the crew Combatant id of the Director when it fights in this battle (the final boss); the aura applies regardless. */
 export interface DirectorConfig { aura: DirectorAura; ability: DirectorAbility; unit?: string;
   /** v0.10 R-081: aura multiplier (level, and ×2 against a party it counters); absent = 1. */
   power?: number }
+/**
+ * Doc 57 (change 20261225-claude-lords-001): the seven new Lords' numbers. Every effect is scaled by the Director's
+ * aura power (R-081) where it says `× power`, and none applies unless that Lord's aura or ability is the one in force.
+ * - Zero Tolerance (parking): statuses a hero carries in from a trap tile hit `1 + zeroTolerancePct% × power` times as
+ *   hard (the Operations-node `statusPower` rule: DoT damage, and freeze and shock turns).
+ * - Please Hold (callcentre): every hero starts the fight with its turn gauge set back `holdGauge × power` (a turn is
+ *   1000), at most `holdGaugeMax`.
+ * - Firewall (servers), Brand Awareness (marketing): their monster types +`typeAttackPct% × power` attack and magic.
+ * - Mandatory Training (hr): its monster types +`trainingDefPct% × power` defence and resistance.
+ * - Binding Terms (legal): heals on heroes −`bindingHealPct% × power`, at most −`bindingHealMax`%.
+ * - Synergy (executive): with two or more of its types in the crew, each adds `synergySharePct% × power` (at most
+ *   `synergyShareMax`%) of the others' attack and magic to its own.
+ * - Clamped: hits the hardest-hitting hero and stuns it for `clampTurns` turns (every special). Disciplinary Hearing:
+ *   once a fight, the hardest-hitting hero is stunned for `suspendTurns` turns. Transferring You Now: the hero next to
+ *   act goes to the back of the line and its turn gauge restarts. Turned Off and On Again: every hero loses its shield
+ *   and its turn progress. Rebrand: a hero's shield becomes Shock; a hero without one is Weakened. Fine Print: each
+ *   hero's next heal hurts it instead. Delegation: repeats the last special a crew member used (a plain hit if none).
+ */
+export const LORD_TUNING = {
+  zeroTolerancePct: 50, holdGauge: 300, holdGaugeMax: 1000, typeAttackPct: 20, trainingDefPct: 30,
+  bindingHealPct: 30, bindingHealMax: 60, synergySharePct: 15, synergyShareMax: 50, clampTurns: 1, suspendTurns: 3,
+};
+/** Doc 57: the monster types each type aura lifts (doc 57 §2.3, §2.4, §2.5, §2.7; existing types only). */
+export const LORD_KINDS: Record<'firewall' | 'mandatory_training' | 'brand_awareness' | 'synergy', readonly MonsterId[]> = {
+  firewall: ['gremlin_it', 'kobold_trap_technician'], mandatory_training: ['spider_hr', 'cultist_compliance_officer'],
+  brand_awareness: ['imp_marketing', 'succubus_sales_rep'], synergy: ['archdemon_vp', 'dragon_cfo', 'hydra_board_member'],
+};
 // end v0.7 directors
 // v0.7 roster: extra combatant fields (declaration merging keeps the v0.5 interface untouched).
 /** In-battle part of a monster's career path (v0.7, built by shift.ts careerBattle). */
@@ -84,6 +115,8 @@ interface Live { charmed?: number; howl?: number; raiseUsed?: boolean; cleanseUs
 interface Live { noCrit?: number; fun?: number; drill?: number }
 // v2 P7 (docs/58 §6.2): Audit Trail's mark, actions left (the marked unit takes MARK.damageTakenPct% more damage).
 interface Live { marked?: number }
+// Doc 57 Lords: a place in the line after a transfer (higher = further back) and a Fine Print clause on the next heal.
+interface Live { line?: number; finePrint?: boolean }
 /** v0.7 roster tuning (design §13). */
 export const ROSTER_TUNING = { raiseHpPct: 30, regrowPct: 6, howlPct: 20, howlActions: 2, screamChance: 40, cleanseHealMag: 1.6, hoardCapPct: 50,
   counterPct: 50, drainPct: 50, multiHits: 3, multiScale: 0.5, enemyPctCap: 30 };
@@ -98,7 +131,8 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   let reviveCharges = mods.reviveCharges, revivesUsed = 0, kills = 0, bonusGold = 0;
   const emit = (kind: BattleEventKind, text: string, extra: Partial<BattleEvent> = {}) =>
     events.push({ i: events.length, kind, text, ...extra, hp: units.map(u => u.hp) });
-  const alive = (side: 'crew' | 'enemy') => units.filter(u => u.side === side && u.hp > 0);
+  let lineSeq = 0; // doc 57 Lords: transfers so far (0 = nobody moved, so the line is the units' own order)
+  const alive = (side: 'crew' | 'enemy') => { const list = units.filter(u => u.side === side && u.hp > 0); return lineSeq ? list.sort((a, b) => (a.line ?? 0) - (b.line ?? 0)) : list; };
   const foes = (u: Live) => alive(u.side === 'crew' ? 'enemy' : 'crew');
   const overtimeAt = Math.max(0, mods.overtimeFrom ?? TUNING.overtimeAt); // v0.7b divisions
   // v1.0 readiness #4: sudden death (both sides): from `suddenAt` the fight's clock runs `suddenDeathSpeed`× faster.
@@ -129,8 +163,10 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   const ward = stance.guardPct ? crewUnits.find(u => u.boss) ?? crewUnits[0] : undefined;
   for (const id of mods.stunAtStart ?? []) { const u = units.find(x => x.id === id && x.side === 'enemy' && x.hp > 0); if (u) u.stunned = Math.max(u.stunned, 1); }
   // end v0.10 stances
+  // Doc 57 Lords: Zero Tolerance makes a hero's carried trap statuses hit harder (the statusPower rule).
+  const fined = director?.aura === 'zero_tolerance' ? 1 + LORD_TUNING.zeroTolerancePct / 100 * (director.power ?? 1) : 1;
   for (const u of units) for (const status of u.statuses ?? []) if (u.hp > 0) {
-    const power = u.statusPower ?? 1;
+    const power = (u.statusPower ?? 1) * (u.side === 'enemy' ? fined : 1);
     applyStatus(u, u, status, Math.round(u.maxHp * ((STATUS as Record<string, { pctMaxHp?: number }>)[status]?.pctMaxHp ?? 0) / 100 * power), true);
     if (power > 1 && status === 'freeze') u.frozen = Math.round(u.frozen * power);
     if (power > 1 && status === 'shock') u.shock = Math.round(u.shock * power);
@@ -144,6 +180,27 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   if (director?.aura === 'goblin_attack') for (const u of units) if (u.side === 'crew' && String(u.kind).includes('goblin')) { u.stats.atk *= 1 + 0.2 * auraPow; u.stats.mag *= 1 + 0.2 * auraPow; }
   // v0.10 R-081: the Sewer Lord's opening poison scales too, and (self-applied) it stops at the fatigue floor like a trap.
   if (director?.aura === 'start_poison') for (const u of units) if (u.side === 'enemy' && u.hp > 0) applyStatus(u, u, 'poison', Math.round(u.maxHp * STATUS.poison.pctMaxHp / 100 * auraPow), true);
+  // ---------- doc 57 Lords: the seven new auras (each a no-op unless it is the aura in force) ----------
+  if (fined > 1) for (const u of units) if (u.side === 'enemy' && u.hp > 0 && u.statuses?.length) emit('status', `${u.name} is ticketed. The trap's ${u.statuses.join(' and ')} hits harder.`, { target: u.id, special: 'fined' });
+  if (director?.aura === 'please_hold') for (const u of units) if (u.side === 'enemy' && u.hp > 0) {
+    u.gauge -= Math.min(LORD_TUNING.holdGaugeMax, Math.round(LORD_TUNING.holdGauge * auraPow));
+    emit('status', `${u.name} is on hold.`, { target: u.id, special: 'on_hold' });
+  }
+  const typeAura = director?.aura === 'firewall' || director?.aura === 'brand_awareness' ? LORD_KINDS[director.aura] : null;
+  if (typeAura) for (const u of units) if (u.side === 'crew' && typeAura.includes(u.kind as MonsterId)) { u.stats.atk *= 1 + LORD_TUNING.typeAttackPct / 100 * auraPow; u.stats.mag *= 1 + LORD_TUNING.typeAttackPct / 100 * auraPow; }
+  if (director?.aura === 'mandatory_training') for (const u of units) if (u.side === 'crew' && LORD_KINDS.mandatory_training.includes(u.kind as MonsterId)) { u.stats.def *= 1 + LORD_TUNING.trainingDefPct / 100 * auraPow; u.stats.res *= 1 + LORD_TUNING.trainingDefPct / 100 * auraPow; }
+  if (director?.aura === 'synergy') {
+    const board = units.filter(u => u.side === 'crew' && u.hp > 0 && LORD_KINDS.synergy.includes(u.kind as MonsterId));
+    const share = Math.min(LORD_TUNING.synergyShareMax, LORD_TUNING.synergySharePct * auraPow) / 100;
+    const atk = board.reduce((t, u) => t + u.stats.atk, 0), mag = board.reduce((t, u) => t + u.stats.mag, 0);
+    if (board.length >= 2) for (const u of board) { const own = { atk: u.stats.atk, mag: u.stats.mag }; u.stats.atk += share * (atk - own.atk); u.stats.mag += share * (mag - own.mag); }
+  }
+  /** Binding Terms: what a heal on hero `u` is worth (1 = the whole heal). */
+  const healTerms = (u: Live) => (director?.aura === 'binding_terms' && u.side === 'enemy' ? 1 - Math.min(LORD_TUNING.bindingHealMax, LORD_TUNING.bindingHealPct * auraPow) / 100 : 1);
+  let suspended = false, lastCrewSpecial: string | null = null;
+  /** The foe who hits hardest (attack or magic), as Audit Trail and the Audit incident read it. */
+  const hardestHitter = (list: Live[]) => list.reduce<Live | undefined>((a, b) => (!a || Math.max(b.stats.atk, b.stats.mag) > Math.max(a.stats.atk, a.stats.mag) ? b : a), undefined);
+  // end doc 57 Lords
   /** Mob Rule wears off after the hasted unit's next two actions. */
   function directorTick(u: Live) {
     const left = hasted.get(u);
@@ -184,6 +241,49 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
         bureaucracyDone = true;
         for (const h of heroes) applyStatus(u, h, 'freeze', 0);
         return true;
+      // ---------- doc 57 Lords: the seven new abilities ----------
+      case 'clamped': {
+        const who = hardestHitter(heroes);
+        if (!who) return false;
+        strike(u, who, 1, 'clamped');
+        if (who.hp > 0) { who.stunned = Math.max(who.stunned, LORD_TUNING.clampTurns); emit('status', `${who.name} is clamped and can't move.`, { actor: u.id, target: who.id, special: 'clamped' }); }
+        return true;
+      }
+      case 'disciplinary': {
+        const who = hardestHitter(heroes);
+        if (suspended || !who) return false;
+        suspended = true;
+        who.stunned = Math.max(who.stunned, LORD_TUNING.suspendTurns);
+        emit('status', `${who.name} is suspended pending a hearing.`, { actor: u.id, target: who.id, special: 'suspended' });
+        return true;
+      }
+      case 'transfer': {
+        const next = heroes.reduce<Live | undefined>((a, b) => (!a || b.gauge > a.gauge ? b : a), undefined);
+        if (!next) return false;
+        next.line = ++lineSeq; next.gauge = Math.min(next.gauge, 0);
+        emit('status', `${next.name} is transferred to the back of the line.`, { actor: u.id, target: next.id, special: 'transferred' });
+        return true;
+      }
+      case 'reboot':
+        for (const h of heroes) { h.shield = 0; h.gauge = Math.min(h.gauge, 0); emit('status', `${h.name} is switched off and on again.`, { actor: u.id, target: h.id, special: 'rebooted' }); }
+        return true;
+      case 'rebrand':
+        for (const h of heroes) {
+          if (h.shield > 0) { h.shield = 0; applyStatus(u, h, 'shock', 0); }
+          else { h.weakened = Math.max(h.weakened, 3); emit('status', `${h.name} has been rebranded (attack down).`, { actor: u.id, target: h.id, special: 'weaken' }); }
+        }
+        return true;
+      case 'fine_print':
+        for (const h of heroes) { h.finePrint = true; emit('status', `${h.name} signs the Fine Print. Their next heal will hurt.`, { actor: u.id, target: h.id, special: 'fine_print' }); }
+        return true;
+      case 'delegation': {
+        if (!lastCrewSpecial) return false;
+        const own = u.special;
+        u.special = lastCrewSpecial;
+        emit('status', `${u.name} delegates the last move to himself.`, { actor: u.id, special: 'delegation' });
+        try { attackStep(u, target, true); } finally { u.special = own; }
+        return true;
+      }
     }
     return false;
   }
@@ -406,9 +506,24 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
 
   function heal(healer: Live, target: Live, amount: number, special: string, quiet = false) {
     if (healer.career?.healPct) amount *= 1 + healer.career.healPct / 100; // v0.7 careers
+    if (director && finePrinted(target, amount * healTerms(target))) return; // doc 57 Lords: Fine Print
+    if (director) amount *= healTerms(target); // doc 57 Lords: Binding Terms
     const before = target.hp;
     target.hp = Math.min(target.maxHp, target.hp + Math.max(0, Math.round(amount * healScale()))); // v1.0 readiness #4
     if (!quiet || target.hp > before) emit('heal', `${target.name} recovers ${target.hp - before} HP.`, { actor: healer.id, target: target.id, amount: target.hp - before, special });
+  }
+
+  /** Doc 57 Lords: Fine Print turns this heal into damage (true = the heal was spent that way). */
+  function finePrinted(target: Live, amount: number): boolean {
+    if (!target.finePrint || target.hp <= 0) return false;
+    const damage = Math.max(0, Math.round(amount * healScale()));
+    if (damage <= 0) return false;
+    target.finePrint = false;
+    const lord = units.find(x => x.id === director?.unit) ?? target;
+    target.hp = Math.max(0, target.hp - damage);
+    emit('damage', `The Fine Print! ${target.name}'s heal hurts for ${damage}.`, { actor: lord.id, target: target.id, amount: damage, special: 'fine_print' });
+    if (target.hp === 0) knockOut(target, lord);
+    return true;
   }
 
   function tick(u: Live, key: 'poison' | 'burn' | 'bleed', label: string): boolean {
@@ -441,6 +556,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
     const target = pickTarget(u);
     if (!target) return;
     emit('action', special ? `${u.name} uses a special!` : `${u.name} attacks.`, { actor: u.id, target: target.id, special: special ? u.special : undefined });
+    if (special && director?.ability === 'delegation' && u.side === 'crew' && u.id !== director.unit) lastCrewSpecial = u.special; // doc 57 Lords: Delegation
     try { if (!(special && directorTurn(u, target))) attackStep(u, target, special); } finally { if (u.side === 'crew' && u.hp > 0) for (const skill of mods.skills ?? []) if ((u.actions + (skill.offset ?? 0)) % (skill.every ?? SKILLS[skill.id].every) === 0) fireSkill(u, skill.id, skill.level); } // v2 P7: the cadence override
     // v0.7 roster: career splash on specials; Howl lasts a number of the unit's own actions.
     if (special && u.career?.splashPct && u.hp > 0) for (const f of foes(u)) if (f !== target) strike(u, f, u.career.splashPct / 100, 'splash');
@@ -586,7 +702,8 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   function incidentHeal(list: Live[], id: IncidentId, pct: number) {
     for (const u of list) {
       const before = u.hp;
-      u.hp = Math.min(u.maxHp, u.hp + Math.round(u.maxHp * pct / 100 * healScale())); // v1.0 readiness #4
+      if (director && finePrinted(u, u.maxHp * pct / 100 * healTerms(u))) continue; // doc 57 Lords: Fine Print
+      u.hp = Math.min(u.maxHp, u.hp + Math.round(u.maxHp * pct / 100 * healScale() * (director ? healTerms(u) : 1))); // v1.0 readiness #4; doc 57 Binding Terms
       if (u.hp > before) emit('heal', `${u.name} recovers ${u.hp - before} HP.`, { target: u.id, amount: u.hp - before, special: id });
     }
   }
