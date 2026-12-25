@@ -3291,3 +3291,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - **What failed:** release.sh 0.15.0 stopped on `tests/v08-threat-advice.test.tsx` "is cheap" (30 ms budget). It read 232 ms in the suite and 199 ms when retried alone, under a load average of about 38 on 4 cores. Several agents had already seen it fail on untouched bases.
 - **Fix:** the check now measures `process.cpuUsage()` (this process's user + system time), with `performance.now()` as the fallback outside Node. The 30 ms budget is unchanged; the measurement just isn't inflated by other processes.
 - **Evidence:** in the release copy, `npx vitest run tests/v08-threat-advice.test.tsx` passes 17/17 at the same load. [Work log](worklogs/claude/20261225-claude-cpu-timing-001.md).
+
+<!-- change: 20261225-claude-v0150-live-001 -->
+### 20261225-claude-v0150-live-001 — v0.15.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.15.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 107f261 (bundle index-CVxeVjZ3.js) after 60 s. Live phone smoke: 69 passed .
