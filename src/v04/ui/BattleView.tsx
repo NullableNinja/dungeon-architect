@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react';
 import type { BattleEvent, BattleResult } from '../engine/battle';
 import { abbreviate } from '../engine/format';
 import { classText, monsterText } from '../engine/content';
@@ -17,6 +17,7 @@ import './v07.css';
 import { IncidentCard, incidentCard, incidentMs } from './BattleControls'; // v0.10 Workplace Incidents
 import { announce } from './a11y/announce'; // v1.0 W5 R-087
 
+type BattleUnit = BattleResult['units'][number];
 interface Float { key: string; unit: number; text: string; kind: 'damage' | 'crit' | 'heal' | 'miss' | 'status'; status?: StatusId }
 interface Shot { key: string; from: number; to: number; skill?: SkillId; kind: 'orb' | 'arrow' | 'slash' | 'skill'; evolved?: boolean }
 /** A one-shot papercraft effect (ChatGPT fx-library) played over a fighter. */
@@ -45,6 +46,42 @@ function centre(side: 'crew' | 'enemy', index: number, count: number): { x: numb
   return { x: side === 'crew' ? s.inset + 15 : 100 - s.inset - 15, y: 100 - s.bottom - (s.back ? 22 : 24) };
 }
 const STATUS_IDS: StatusId[] = ['burn', 'freeze', 'shock', 'poison', 'bleed'];
+/**
+ * v1.0 QA V1-04 (C10): a 0–100% bar is a full-width fill slid left inside its clipping track (the compositor animates
+ * a transform; a width transition re-laid out the page every frame, and a scaleX would squash the striped fill).
+ */
+const barStyle = (pct: number): CSSProperties => ({ transform: `translateX(${Math.round((Math.max(0, Math.min(100, pct)) - 100) * 100) / 100}%)` });
+const hpPct = (hp: number | undefined, max: number) => ((hp ?? 0) / Math.max(1, max)) * 100;
+
+/**
+ * v1.0 QA V1-04: effects (damage numbers, projectiles, impacts) remove themselves when their animation ends. Those ends
+ * arrive one by one, several a beat; each used to re-render the whole battle. They are collected and removed together,
+ * once per animation frame.
+ */
+function useFrameRemoval<T extends { key: string }>(set: Dispatch<SetStateAction<T[]>>): (key: string) => void {
+  const gone = useRef(new Set<string>());
+  const timer = useRef<{ id: number; raf: boolean } | null>(null);
+  useEffect(() => () => { const t = timer.current; if (t) (t.raf ? cancelAnimationFrame(t.id) : window.clearTimeout(t.id)); }, []);
+  return useCallback((key: string) => {
+    gone.current.add(key);
+    if (timer.current) return;
+    const flush = () => { timer.current = null; const keys = gone.current; gone.current = new Set(); set(list => list.filter(x => !keys.has(x.key))); };
+    timer.current = typeof requestAnimationFrame === 'function' ? { id: requestAnimationFrame(flush), raf: true } : { id: window.setTimeout(flush, 16), raf: false };
+  }, [set]);
+}
+/** One stable array per unit (the same array while that unit's floats are unchanged), so an unchanged fighter skips its render. */
+function useFloatsByUnit(floats: Float[], count: number): Float[][] {
+  const last = useRef<Float[][]>([]);
+  return useMemo(() => {
+    const next = Array.from({ length: count }, (_, i) => {
+      const mine = floats.filter(f => f.unit === i);
+      const prev = last.current[i];
+      return prev && prev.length === mine.length && prev.every((f, k) => f.key === mine[k]!.key) ? prev : mine;
+    });
+    last.current = next;
+    return next;
+  }, [floats, count]);
+}
 const STATUS_TEXT: Record<string, string> = { stun: 'Stunned!', stunned: 'Stunned!', frozen: 'Frozen!', weaken: 'ATK ↓', execute: 'Laid off!', shatter: 'SHATTER!', glacier: 'Glacier!', revive: 'Back up!' };
 
 /** `stage`: optional background URL that overrides the theme and boss stages (Item Audits use their own stages). */
@@ -59,6 +96,7 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
   const [shake, setShake] = useState<string | null>(null);
   const [incident, setIncident] = useState<{ key: string; event: BattleEvent } | null>(null); // v0.10
   const done = useRef(false);
+  const floatEnd = useFrameRemoval(setFloats), shotEnd = useFrameRemoval(setShots), impactEnd = useFrameRemoval(setImpacts); // v1.0 QA V1-04
   const unitIndex = useMemo(() => new Map(battle.units.map((u, i) => [u.id, i])), [battle]);
   const counts = useMemo(() => ({ crew: battle.units.filter(u => u.side === 'crew').length, enemy: battle.units.filter(u => u.side === 'enemy').length }), [battle]);
   const delay = beatDelay(speed);
@@ -148,43 +186,24 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
   const bossBg = stage ?? battleStageUrl(theme, bossGate);
   const floor = stage ? null : battleStageFloor(theme, bossGate);
   const motion = { ['--beat' as string]: `${delay}ms`, ['--fx' as string]: `${EFFECT_MS}ms` } as CSSProperties;
+  const floatsByUnit = useFloatsByUnit(floats, battle.units.length);
 
   return <section className="v4-battle" aria-label="Auto battle">
     <div className={`v4-arena v5-arena ${shake ? 'v5-shake' : ''}`} data-speed={speed} style={motion}>
       {bossBg ? <img className="v4-bg-img" src={bossBg} alt="" aria-hidden="true" draggable={false} data-floor-top={floor?.floorTop} style={floor ? { objectPosition: '50% 100%' } : undefined} />
         : <Background id={`battle_${legacyBattleTheme(theme)}`} />}
       {battle.units.map((u, i) => {
-        const alive = (hp[i] ?? 0) > 0;
-        const lord = u.side === 'crew' ? directorOfUnit(u.id) : null; // v0.7 directors: their own art once it exists
-        const acting = actor === u.id;
-        const ranged = u.side === 'enemy' ? CLASSES[u.kind as ClassId]?.attack === 'magic' || u.kind === 'ranger' : MONSTERS[u.kind as MonsterId]?.attack === 'magic';
-        const classes = ['v4-fighter', `v4-${u.side}`, slot(u.side, u.slot, counts[u.side]).back ? 'v5-back' : 'v5-front', u.boss ? 'v4-boss' : '', isDirectorUnit(u.id) ? 'v7-director' : '', !alive ? 'v4-ko v5-ko' : '', acting ? (ranged ? 'v5-cast' : 'v5-lunge') : '',
-          hitTargets.has(u.id) ? (critTargets.has(u.id) ? 'v5-hit v5-crit-hit' : 'v5-hit') : '', healTargets.has(u.id) ? 'v5-healed' : ''].filter(Boolean).join(' ');
-        return <div key={u.id} data-fighter={u.id} data-kind={u.kind} className={classes} style={{ ...slotStyle(u.side, u.slot, counts[u.side]), ['--idle-delay' as string]: `${(i * 173) % 900}ms` }}>
-          <div key={acting || hitTargets.has(u.id) || healTargets.has(u.id) ? `b${beat}` : 'idle'} className="v4-fighter-body">
-            {isDirectorUnit(u.id) && !(lord && hasDirectorArt(lord)) && <span className="v7-crown" aria-hidden="true" />}
-            <div className="v5-breathe">
-              {u.side === 'enemy' && u.look
-                ? <CharacterSprite look={u.look} classId={(CLASSES[u.kind as ClassId] ? u.kind : 'knight') as ClassId} pose={acting && alive ? 'action' : 'idle'} />
-                : lord ? <DirectorSprite theme={lord} crown={false} pose={acting && alive ? 'action' : 'idle'} />
-                : u.side === 'crew' ? <MonsterSprite look={u.look} type={u.kind as MonsterId} pose={acting && alive ? 'action' : 'idle'} />
-                : <Sprite kind="adventurer" id={u.kind} />}
-            </div>
-            {healTargets.has(u.id) && <span className="v5-heal-sparkles" aria-hidden="true"><i /><i /><i /></span>}
-            {!alive && u.side === 'enemy' && <span className="v5-soul" aria-label={`${u.name}'s soul, collected`}><UiIcon name="soul" /></span>}
-          </div>
-          <div className="v4-hpbar" role="img" aria-label={`${u.name} HP`}><i style={{ width: `${Math.max(0, Math.min(100, ((hp[i] ?? 0) / u.maxHp) * 100))}%` }} /></div>
-          <span className="v4-fighter-name" title={u.name}>{fighterLabel(u.name)}</span>
-          {floats.filter(f => f.unit === i).map(f => <span key={f.key} className={`v4-float v4-float-${f.kind}`} style={{ animationDuration: `${EFFECT_MS}ms` }}
-            onAnimationEnd={() => setFloats(list => list.filter(x => x.key !== f.key))}>{f.status ? <StatusIcon status={f.status} /> : f.text}</span>)}
-        </div>;
+        const hit = hitTargets.has(u.id), healed = healTargets.has(u.id), acting = actor === u.id;
+        return <Fighter key={u.id} u={u} i={i} count={counts[u.side]} hp={hp[i] ?? 0} acting={acting} hit={hit} crit={critTargets.has(u.id)} healed={healed}
+          beatKey={acting || hit || healed ? `b${beat}` : 'idle'} floats={floatsByUnit[i]!} onFloatEnd={floatEnd} />;
       })}
       {shots.map(s => {
         const a = battle.units[s.from]!, b = battle.units[s.to]!;
         const p0 = centre(a.side, a.slot, counts[a.side]), p1 = centre(b.side, b.slot, counts[b.side]);
-        const style = { ['--x0' as string]: `${p0.x}%`, ['--y0' as string]: `${p0.y}%`, ['--x1' as string]: `${p1.x}%`, ['--y1' as string]: `${p1.y}%`,
+        // v1.0 QA V1-04: arena percentages as plain numbers; the shot flies by transform in container units (cqw, cqh).
+        const style = { ['--x0' as string]: `${p0.x}`, ['--y0' as string]: `${p0.y}`, ['--x1' as string]: `${p1.x}`, ['--y1' as string]: `${p1.y}`,
           ['--flip' as string]: a.side === 'enemy' ? '-1' : '1', animationDuration: `${Math.min(EFFECT_MS, Math.max(260, delay * 0.8))}ms` } as CSSProperties;
-        return <span key={s.key} className={`v5-shot v5-shot-${s.kind}`} data-from={a.kind} style={style} aria-hidden="true" onAnimationEnd={() => setShots(list => list.filter(x => x.key !== s.key))}>
+        return <span key={s.key} className={`v5-shot v5-shot-${s.kind}`} data-from={a.kind} style={style} aria-hidden="true" onAnimationEnd={e => { if (e.target === e.currentTarget) shotEnd(s.key); }}>
           {s.skill ? (s.evolved && fxFor.evolvedProjectile(s.skill) ? <FxSprite id={fxFor.evolvedProjectile(s.skill)!} flip={a.side === 'enemy'} /> : <EffectSprite skill={s.skill} />) : <i />}
         </span>;
       })}
@@ -192,7 +211,7 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
         const u = battle.units[f.unit]!;
         const p = centre(u.side, u.slot, counts[u.side]);
         return <span key={f.key} className="v5-impact" style={{ left: `${p.x}%`, top: `${p.y}%`, animationDuration: `${EFFECT_MS}ms`, animationDelay: `${Math.round(f.delay)}ms` }}
-          onAnimationEnd={e => { if (e.target === e.currentTarget) setImpacts(list => list.filter(x => x.key !== f.key)); }}>
+          onAnimationEnd={e => { if (e.target === e.currentTarget) impactEnd(f.key); }}>
           <FxSprite id={f.fx} play="once" durationMs={Math.min(420, EFFECT_MS)} style={{ animationDelay: `${Math.round(f.delay)}ms` }} />
         </span>;
       })}
@@ -200,10 +219,42 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
       {banner && <div key={banner.key} className="v4-special-banner" style={{ animationDuration: `${EFFECT_MS + 150}ms` }}>{banner.text}</div>}
     </div>
     <p className="v4-battle-caption">{caption}</p>
-    <div className="v4-battle-progress"><i style={{ width: `${(beat / Math.max(1, beats.length - 1)) * 100}%` }} /></div>
+    <div className="v4-battle-progress"><i style={barStyle((beat / Math.max(1, beats.length - 1)) * 100)} /></div>
     {panel && <FightPanel battle={battle} hp={hp} beats={beats} beat={beat} stance={panel.stance} />}
   </section>;
 }
+
+/**
+ * One fighter on the stage. v1.0 QA V1-04 (C10): memoised, so a beat re-renders only the fighters it touches (the
+ * actor, the targets, an HP change, a float that ends), not every sprite on the stage.
+ */
+const Fighter = memo(function Fighter({ u, i, count, hp, acting, hit, crit, healed, beatKey, floats, onFloatEnd }: {
+  u: BattleUnit; i: number; count: number; hp: number; acting: boolean; hit: boolean; crit: boolean; healed: boolean; beatKey: string; floats: Float[]; onFloatEnd: (key: string) => void;
+}) {
+  const alive = hp > 0;
+  const lord = u.side === 'crew' ? directorOfUnit(u.id) : null; // v0.7 directors: their own art once it exists
+  const ranged = u.side === 'enemy' ? CLASSES[u.kind as ClassId]?.attack === 'magic' || u.kind === 'ranger' : MONSTERS[u.kind as MonsterId]?.attack === 'magic';
+  const classes = ['v4-fighter', `v4-${u.side}`, slot(u.side, u.slot, count).back ? 'v5-back' : 'v5-front', u.boss ? 'v4-boss' : '', isDirectorUnit(u.id) ? 'v7-director' : '', !alive ? 'v4-ko v5-ko' : '', acting ? (ranged ? 'v5-cast' : 'v5-lunge') : '',
+    hit ? (crit ? 'v5-hit v5-crit-hit' : 'v5-hit') : '', healed ? 'v5-healed' : ''].filter(Boolean).join(' ');
+  return <div data-fighter={u.id} data-kind={u.kind} className={classes} style={{ ...slotStyle(u.side, u.slot, count), ['--idle-delay' as string]: `${(i * 173) % 900}ms` }}>
+    <div key={beatKey} className="v4-fighter-body">
+      {isDirectorUnit(u.id) && !(lord && hasDirectorArt(lord)) && <span className="v7-crown" aria-hidden="true" />}
+      <div className="v5-breathe">
+        {u.side === 'enemy' && u.look
+          ? <CharacterSprite look={u.look} classId={(CLASSES[u.kind as ClassId] ? u.kind : 'knight') as ClassId} pose={acting && alive ? 'action' : 'idle'} />
+          : lord ? <DirectorSprite theme={lord} crown={false} pose={acting && alive ? 'action' : 'idle'} />
+          : u.side === 'crew' ? <MonsterSprite look={u.look} type={u.kind as MonsterId} pose={acting && alive ? 'action' : 'idle'} />
+          : <Sprite kind="adventurer" id={u.kind} />}
+      </div>
+      {healed && <span className="v5-heal-sparkles" aria-hidden="true"><i /><i /><i /></span>}
+      {!alive && u.side === 'enemy' && <span className="v5-soul" aria-label={`${u.name}'s soul, collected`}><UiIcon name="soul" /></span>}
+    </div>
+    <div className="v4-hpbar" role="img" aria-label={`${u.name} HP`}><i style={barStyle(hpPct(hp, u.maxHp))} /></div>
+    <span className="v4-fighter-name" title={u.name}>{fighterLabel(u.name)}</span>
+    {floats.map(f => <span key={f.key} className={`v4-float v4-float-${f.kind}`} style={{ animationDuration: `${EFFECT_MS}ms` }}
+      onAnimationEnd={() => onFloatEnd(f.key)}>{f.status ? <StatusIcon status={f.status} /> : f.text}</span>)}
+  </div>;
+});
 
 function specialName(battle: BattleResult, actorIdx: number, special: string): string {
   if (SKILL_IDS.includes(special as SkillId)) return skillText(special as SkillId).name;
@@ -242,9 +293,9 @@ export function FightPanel({ battle, hp, beats, beat, stance }: { battle: Battle
   return <div className="ux2-fight" data-fight-panel>
     <div className="ux2-fight-bars">
       <div className="ux2-fight-side" data-side="crew"><span className="ux2-fight-label"><b>Your crew</b><small>{crew}%</small></span>
-        <div className="ux2-fight-bar" role="img" aria-label={`Your crew: ${crew}% HP left`}><i style={{ width: `${crew}%` }} /></div></div>
+        <div className="ux2-fight-bar" role="img" aria-label={`Your crew: ${crew}% HP left`}><i style={barStyle(crew)} /></div></div>
       <div className="ux2-fight-side" data-side="party"><span className="ux2-fight-label"><b>The party</b><small>{party}%</small></span>
-        <div className="ux2-fight-bar" role="img" aria-label={`The party: ${party}% HP left`}><i style={{ width: `${party}%` }} /></div></div>
+        <div className="ux2-fight-bar" role="img" aria-label={`The party: ${party}% HP left`}><i style={barStyle(party)} /></div></div>
     </div>
     <p className="ux2-fight-lead" data-lead={crew > party ? 'crew' : crew < party ? 'party' : 'even'}>{lead}</p>
     <div className="ux2-fight-row">

@@ -58,8 +58,10 @@ test('the raid: axe on the Incident Report and the board, and the live region re
   await page.addInitScript(({ key, raw }) => { if (!sessionStorage.getItem('a11y')) { sessionStorage.setItem('a11y', '1'); localStorage.setItem(key, raw); } }, { key: SAVE_KEY, raw: save('raid-roll') });
   await page.goto('./');
   const report = page.getByRole('dialog', { name: /^incident report/i });
+  // This save comes back with supervisor income waiting. v1.0 QA V1-09: the away sheet shows first, alone; the
+  // Incident Report waits under it and opens once the sheet is collected.
+  await dismissAway(page);
   await expect(report).toBeVisible();
-  await dismissAway(page); // this save comes back with supervisor income waiting: the away sheet opens over the report
   // R-033: the report takes focus and keeps Tab inside it.
   await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(true);
   for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
