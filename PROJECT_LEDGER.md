@@ -3739,3 +3739,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - **roster-library:** read `THEME_IDS` by pattern, but `THEME_IDS` is now `[...ORIGINAL_THEME_IDS, …]`. It now expands spreads. Its 64-name total is computed as 8 a theme, in the check and in the PASS line.
 - **Content fix the roster check then caught:** Level B13's draft room "Bay 13B" broke the digit-free room-name rule. It is renamed "The Reserved Bay" in roomNames.json and the content07.ts fallback. The battle scene's place label in artLibrary.json is not a room name and is kept.
 - **Evidence:** every `art-source/*/validate.py` passes; roster: 120 room names. [Work log](worklogs/claude/20261225-claude-validators-001.md).
+
+<!-- change: 20261225-claude-v0160-live-001 -->
+### 20261225-claude-v0160-live-001 — v0.16.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.16.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 0207291 (bundle index-pvDbl-FU.js) after 60 s. Live phone smoke: 69 passed .
