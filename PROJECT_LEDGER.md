@@ -4246,3 +4246,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Agent gates on that tree: tsc clean; vitest 2131 passed / 77 skipped; `LONG_GUARDS=1` v10-balance 54/54; build; 16 validators PASS; bake check 0 to bake; e2e 76 passed, 1 flaky, 1 skipped.
 - fps under 4× throttle on a loaded host stays within ±10% of v0.19.0. The 42 ms median-frame fallback drops props and decals. A real-phone check is still open.
 - Full gates in `release.sh 0.20.0`. Package A becomes v0.21.0. [Work log](worklogs/claude/20261225-claude-v0200-001.md).
+
+<!-- change: 20261225-claude-v0200-live-001 -->
+### 20261225-claude-v0200-live-001 — v0.20.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.20.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages abe8e0d (bundle index-Bn3wu3XR.js) after 70 s. Live phone smoke: 1 failed 76 passed 1 passed .
