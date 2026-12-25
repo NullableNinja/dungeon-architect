@@ -23,7 +23,7 @@ export interface Rival {
   id: string; chapter: number; name: string; short: string; trade: string; line: string; personality: string; accent: string;
   /** Biome ids for days 1–15 and 16–30 (Overtime stays in the second). The screen falls back while a biome has no art. */
   premises: readonly [string, string]; signs: readonly string[]; tune: RivalTune;
-  ceo: CeoSpec; elites: readonly [EliteSpec, EliteSpec]; events: readonly string[]; eventNames: readonly string[];
+  ceo: CeoSpec; elites: readonly [EliteSpec, EliteSpec]; events: readonly string[];
   story: { briefing: string; memo: string; finding: string }; gossip: readonly string[];
   star: { id: StarRule; text: string }; pin: { x: number; y: number; w?: number };
 }

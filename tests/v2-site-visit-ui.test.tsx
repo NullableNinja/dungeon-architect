@@ -119,3 +119,127 @@ describe('the campaign on the Site Visit screen (docs/58 §8, §13)', () => {
     expect(await axeNow()).toEqual([]);
   }, 120_000);
 });
+
+// ---------------------------------------------------------------- P6 (20261225-claude-ca-v2-p6-001) and Tommy's playtest notes
+import { PRIZE_SFX } from '../src/v04/ui/siteVisit/prizeSound';
+import { prizeBeatMs, readMs } from '../src/v04/ui/siteVisit/VisitSheets';
+import { eventById } from '../src/v04/engine/siteVisitEvents';
+import { PACE as PACE_ } from '../src/v04/engine/siteVisitData';
+
+/** A visit on day 6 waiting on event `id` (the screen shows its sheet). */
+function onEventScreen(id: string, extra: Partial<SiteVisitState> = {}): CompanyState {
+  const c = onDay(at(`ui-${id}`), 'mage', 6);
+  const kind = eventById(id)!.kind === 'rare' ? 'mystery' : eventById(id)!.kind;
+  return { ...c, siteVisit: { ...c.siteVisit!, stage: 'event', event: { id }, cash: 200, last: { day: 6, kind: kind as 'mystery', event: { id } }, ...extra } };
+}
+describe('the event library on screen (P6) and the playtest notes', () => {
+  it('an event sheet: kicker, odds on the card, walk past, Auto outlined and taken after a read', async () => {
+    // The accessibility pass on the sheet by hand (axe runs on real timers, which would drop Auto's pending beat) ...
+    vi.useFakeTimers();
+    screen(onEventScreen('UN1'), { auto: false, speed: 1 });
+    expect(q('[data-sheet="mystery"]')).toBeTruthy();
+    expect(await axeNow()).toEqual([]);
+    expect(EMOJI.test(document.body.textContent ?? '')).toBe(false);
+    reactAct(() => root.render(<></>));
+    // ... then the same sheet under Auto, on the fake clock from its first render.
+    const h = screen(onEventScreen('UN1'), { auto: true, speed: 1 });
+    expect(q('[data-sheet="mystery"]')).toBeTruthy();
+    expect(q('[data-rival-kick]')!.textContent).toMatch(/Undertow Logistics . signature event/);
+    expect(q('[data-option="0"] .sv-rar')!.textContent).toBe('50%');
+    expect(q('[data-walk]')).toBeTruthy();
+    const auto = q('[data-option][data-auto]')!;
+    const e = eventById('UN1')!, i = Number(auto.dataset.option);
+    tick(readMs(`${e.title} ${e.sub} ${e.choices[i]!.label} ${e.choices[i]!.effect}`, 1, PACE_.choiceMs) - 100);
+    expect(h.get().siteVisit!.stage).toBe('event');
+    tick(200);
+    expect(h.get().siteVisit!.stage).not.toBe('event');
+    expect(h.get().siteVisit!.last!.event!.choice).toBe(i);
+  });
+  it('Petty Cash: the ladder before the pick; the envelope flips under 2 s at 1x and under 0.5 s at 4x; the sounds fire; reduced motion shows it at once', async () => {
+    vi.useFakeTimers();
+    const calls: string[] = [];
+    for (const k of Object.keys(PRIZE_SFX) as (keyof typeof PRIZE_SFX)[]) PRIZE_SFX[k] = () => { calls.push(k); };
+    const h = screen(onEventScreen('PC1'), { auto: false, speed: 1 });
+    expect(q('[data-sheet="petty"] .sv-ladder')!.textContent).toMatch(/Large.*Medium.*Small.*Nothing/);
+    expect(await axeNow()).toEqual([]);
+    reactAct(() => { q<HTMLButtonElement>('[data-envelope="2"]')!.click(); });
+    expect(h.get().siteVisit!.last!.prize!.pick).toBe(2);
+    expect(4 * prizeBeatMs(1)).toBeLessThan(2000);
+    expect(4 * prizeBeatMs(4)).toBeLessThan(500);
+    tick(4 * prizeBeatMs(1) + 20);
+    expect(q('[data-prize-result]')).toBeTruthy();
+    expect(q('[data-envelope="2"][data-open]')).toBeTruthy();
+    expect(document.querySelectorAll('[data-envelope][data-open]')).toHaveLength(3);
+    expect(calls).toContain('envelope_flip');
+    reactAct(() => { q<HTMLButtonElement>('[data-prize-done]')!.click(); });
+    expect(q('[data-sheet="petty"]')).toBeNull();
+    // Slots under reduced motion: the result straight away.
+    reactAct(() => root.unmount()); root = createRoot(host);
+    window.localStorage.setItem('dungeon-architect:site-visit:prefs', JSON.stringify({ auto: false, speed: 1 }));
+    const h2 = screen(onEventScreen('PC2'), { auto: false, speed: 1 });
+    reactAct(() => { q<HTMLButtonElement>('[data-menu]')!.click(); });
+    reactAct(() => { q<HTMLButtonElement>('[role="switch"]')!.click(); });
+    reactAct(() => { q<HTMLButtonElement>('[data-sheet="menu"] [data-primary]')!.click(); });
+    reactAct(() => { q<HTMLButtonElement>('[data-lever]')!.click(); });
+    tick(1);
+    expect(q('[data-prize-result]')!.dataset.prizeResult).toBe(h2.get().siteVisit!.last!.prize!.tier);
+    expect(q('.sv-reels')!.getAttribute('aria-label')).toMatch(/^Reels: /);
+  });
+  it('a Bullseye door: Auto walks on; by hand, a Keycard opens a secret room and the day goes on', () => {
+    vi.useFakeTimers();
+    const c = onDay(at('ui-door'), 'mage', 6);
+    const door = { ...c, siteVisit: { ...c.siteVisit!, stage: 'door' as const, door: { kind: 'shrine' as const }, keycards: 1, last: { day: 6, kind: 'shrine' as const, bullseye: true } } };
+    const h = screen(door, { auto: false, speed: 1 });
+    expect(q('[data-sheet="door"]')!.textContent).toMatch(/A door with no sign/);
+    reactAct(() => { q<HTMLButtonElement>('[data-door="keycard"]')!.click(); });
+    expect(h.get().siteVisit!.last!.secret).toMatch(/^S[1-5]$/);
+    expect(q('[data-banner="SECRET"]')).toBeTruthy();
+    reactAct(() => root.unmount()); root = createRoot(host);
+    const a = screen(door, { auto: true, speed: 1 });
+    tick(PACE_.readMaxMs + 100);
+    expect(a.get().siteVisit!.last!.secret).toBeUndefined();
+    expect(a.get().siteVisit!.stage).not.toBe('door');
+  });
+  it('the CEO door: a threat read and one fix; File a partial report keeps everything; Auto goes in', async () => {
+    vi.useFakeTimers();
+    const weak = onDay(at('ui-partial'), 'mage', 30, { level: 1, owned: {}, hp: 100, tally: { fights: 10, kills: 12, elites: 2, fixedElites: 2, bosses: 0, picks: 5, re: 0.8, ambushes: 0 } });
+    const h = screen(weak, { auto: false, speed: 1 });
+    reactAct(() => { q<HTMLButtonElement>('[data-next-day]')!.click(); });
+    expect(advanceUntil(() => !!q('[data-sheet="ceo-door"]'), 10_000)).toBe(true);
+    expect(q('.sv-readbox')!.textContent).toMatch(/Outmatched: (about [\d.]+|more than 10)\u00d7 your strength\. .*closes it/);
+    expect(await axeNow()).toEqual([]);
+    reactAct(() => { q<HTMLButtonElement>('[data-partial-report]')!.click(); });
+    expect(h.get().siteVisit!.ended).toEqual({ home: false, day: 29, partial: true });
+    expect(advanceUntil(() => !!q('[data-sheet="report"]'), 10_000)).toBe(true);
+    expect(q('[data-partial]')).toBeTruthy();
+    expect(q('[data-report="crates"]')).toBeTruthy(); // day 20's crate, as built
+    reactAct(() => root.unmount()); root = createRoot(host);
+    const a = screen(weak, { auto: true, speed: 4 });
+    expect(advanceUntil(() => !!q('[data-sheet="ceo-door"]'), 10_000)).toBe(true);
+    expect(advanceUntil(() => !!q('[data-intro="lord"]'), 10_000)).toBe(true);
+    expect(q('.sv-readline')!.textContent).toMatch(/Outmatched/);
+    expect(a.get().siteVisit!.ended?.partial).toBeUndefined();
+  });
+  it('a loss is told as a story with one fix on the Field Report', () => {
+    vi.useFakeTimers();
+    const h = screen(onDay(at('ui-loss'), 'mage', 30, { level: 1, owned: {}, hp: 30 }), { auto: true, speed: 4 });
+    expect(advanceUntil(() => !!q('[data-sheet="report"]'), 120_000, 100)).toBe(true);
+    expect(h.get().siteVisit!.ended!.home).toBe(true);
+    expect(q('[data-loss-story]')!.textContent).toMatch(/outlasted you.*closes it/);
+  }, 60_000);
+  it('reading pace: tapping the notes skips the beat; the one-time speed hint shows at 1x and goes once a speed is tapped', () => {
+    vi.useFakeTimers();
+    const h = screen(onEventScreen('M15'), { auto: true, speed: 1 });
+    expect(q('[data-speed-hint]')!.textContent).toBe('Tap to speed up');
+    reactAct(() => { q<HTMLButtonElement>('[data-skip]')!.click(); });
+    tick(5);
+    expect(h.get().siteVisit!.stage).not.toBe('event');
+    reactAct(() => { q<HTMLButtonElement>('[data-speed="2"]')!.click(); });
+    expect(q('[data-speed-hint]')).toBeNull();
+    expect(window.localStorage.getItem('dungeon-architect:site-visit:speed-hint')).toBe('1');
+    expect(readMs('one two three', 1, 999)).toBe(2200);
+    expect(readMs(Array.from({ length: 40 }, () => 'w').join(' '), 1, 999)).toBe(6000);
+    expect(readMs(Array.from({ length: 12 }, () => 'w').join(' '), 2, 999)).toBe(1380);
+    expect(readMs('anything at all', 4, 999)).toBe(999);
+  });
+});

@@ -35,7 +35,7 @@ export function runVisit(seed: string, cls: ClassId, opts: { seniority?: number;
       if (b) { ev.fights += 1; ev.beats += groupBeats(b.events).length; } else if (v.last?.kind !== 'start') ev.events += 1;
     }
     if (before.stage === 'pick' && v.tally.picks > before.tally.picks) ev.picks += 1;
-    if (before.stage === 'shop' || before.stage === 'mystery') ev.choices += 1;
+    if (before.stage === 'event' || before.stage === 'door') ev.choices += 1;
   }
   const v = c.siteVisit!;
   const r = reportOf(c, 0);

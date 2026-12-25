@@ -13,6 +13,8 @@ import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { newDungeon } from '../src/v04/engine/dungeon';
 import { pickAppearance } from '../src/v04/engine/appearances';
 import { PACE } from '../src/v04/engine/siteVisitData';
+import { cardEffect, cardName } from '../src/v04/engine/siteVisitText';
+import { readMs } from '../src/v04/ui/siteVisit/VisitSheets';
 import { SiteVisitScreen } from '../src/v04/ui/siteVisit/SiteVisitScreen';
 import { CompanyScreen } from '../src/v04/ui/CompanyScreen';
 import { EVERYTHING, hqGroups } from '../src/v04/ui/rooms';
@@ -190,7 +192,7 @@ describe('the Site Visit screen', () => {
     for (let i = 0; i < 40 && !nudged; i++) {
       const v = h.get().siteVisit!;
       if (v.stage === 'dusk' || v.stage === 'morning') { reactAct(() => { q<HTMLButtonElement>('[data-next-day]')!.click(); }); }
-      advanceUntil(() => !!q('.sv-nudge') || ['pick', 'shop', 'mystery', 'dusk', 'over'].includes(h.get().siteVisit!.stage) && !q('[data-site-visit][data-phase="landed"]'), 15_000);
+      advanceUntil(() => !!q('.sv-nudge') || ['pick', 'event', 'door', 'dusk', 'over'].includes(h.get().siteVisit!.stage) && !q('[data-site-visit][data-phase="landed"]'), 15_000);
       if (q('.sv-nudge')) {
         const buttons = [...document.querySelectorAll<HTMLButtonElement>('.sv-nudge button')];
         expect(buttons.length).toBeGreaterThanOrEqual(2);
@@ -206,22 +208,26 @@ describe('the Site Visit screen', () => {
         tick(2000);
         const s = h.get().siteVisit!.stage;
         if (s === 'pick') reactAct(() => { q<HTMLButtonElement>('[data-sheet="pick"] [data-card]')?.click(); });
-        else if (s === 'shop') reactAct(() => { q<HTMLButtonElement>('[data-shop="leave"]')?.click(); });
-        else if (s === 'mystery') reactAct(() => { q<HTMLButtonElement>('[data-sheet="mystery"] [data-option="0"]:not([disabled]), [data-sheet="mystery"] [data-option="1"]')?.click(); });
+        else if (s === 'event') reactAct(() => { q<HTMLButtonElement>('.sv-sheet [data-walk]')?.click(); });
+        else if (s === 'door') reactAct(() => { q<HTMLButtonElement>('[data-door="walk"]')?.click(); });
         else break;
       }
     }
     expect(nudged).toBe(true);
   }, 120_000);
 
-  it('Auto-pick takes the highlighted card after 2.2 s unless you tap one first', () => {
+  it('Auto-pick takes the highlighted card once it has had time to be read unless you tap one first', () => {
     vi.useFakeTimers();
     const h = screen(at('autopick'), { auto: true, speed: 1 });
     startHere();
     expect(advanceUntil(() => !!q('[data-sheet="pick"]'), 10_000, 20)).toBe(true);
     const hi = q('[data-sheet="pick"] [data-auto]')!;
     expect(hi).toBeTruthy();
-    tick(PACE.pickMs - 200);
+    // Tommy's playtest: Auto waits long enough to read the highlighted card (230 ms a word, 2.2 s to 6 s at 1x).
+    const id = hi.getAttribute('data-card')!;
+    const wait = readMs(`${cardName(id)} ${cardEffect(id)}`, 1, PACE.pickMs);
+    expect(wait).toBeGreaterThanOrEqual(PACE.pickMs);
+    tick(wait - 200);
     expect(q('.sv-stamp')).toBeNull();
     tick(250);
     expect(q('.sv-stamp')?.textContent).toBe('AUTO');

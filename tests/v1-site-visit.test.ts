@@ -13,7 +13,7 @@ import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import { featureUnlock, isEarned, pendingAnnouncements, baselineUnlocks, usedBefore } from '../src/v04/engine/unlocks';
 import { EXIT_INTERVIEW } from '../src/v04/engine/data07';
 import {
-  VISIT, VOUCHERS, agentCombatant, applicants, autoPick, autoStep, beginVisit, buyShop, chooseMystery, chooseOffer, clockOut, dayBattle, deptAt,
+  VISIT, VOUCHERS, agentCombatant, applicants, autoPick, autoStep, beginVisit, chooseEvent, chooseOffer, clockOut, dayBattle, deptAt,
   faceKind, fileReport, fixedKind, foeCombatant, maxHpOf, nextDay, nextVoucherIn, nudgeOptions, offerPool, playOut, quietDay, reportOf,
   repairSiteVisit, repairSiteVisits, rerollOffer, resolveDay, rollDay, seniorityLevel, startBlock, startVisit, vouchersHeld, type Agent, type SiteVisitState,
 } from '../src/v04/engine/siteVisit';
@@ -275,7 +275,9 @@ describe('the Field Report (doc 54 §6): gold in raid pots of the frontier, soul
     const v = visit(c);
     const r = reportOf(c, 0);
     const days = v.ended!.day;
-    const expected = Math.min(days, 30) * VISIT.rePerDay + Math.max(0, days - 30) * VISIT.rePerDayOvertime + v.tally.fixedElites * VISIT.reElite + (v.tally.bosses ? VISIT.reBoss : 0) + Math.max(0, v.tally.bosses - 1) * VISIT.reBoss2;
+    // v2 P6: the Petty Cash prizes are paid into the same claim (under the same cap); a Please Hold or a Sluice Gate spends a day's pay.
+    const expected = Math.min(days, 30) * VISIT.rePerDay + Math.max(0, days - 30) * VISIT.rePerDayOvertime + v.tally.fixedElites * VISIT.reElite + (v.tally.bosses ? VISIT.reBoss : 0) + Math.max(0, v.tally.bosses - 1) * VISIT.reBoss2
+      + (v.tally.prizes ?? 0) - (v.tally.unpaid ?? 0);
     expect(r.re).toBeCloseTo(expected, 2);
     expect(r.gold).toBe(Math.round(Math.min(VISIT.reCap, r.re) * raidPot(4, 1, false)));
     expect(r.capped).toBe(r.re > VISIT.reCap);
@@ -351,26 +353,26 @@ describe('the Field Report (doc 54 §6): gold in raid pots of the frontier, soul
   });
 });
 
-describe('Procurement and the mysteries', () => {
+describe('Procurement and the mysteries (v2 [C3]: they are events now; the v1 ones are P1 and M1–M5 of the library)', () => {
   it('Procurement sells an espresso (40% heal) and a course (a pick), one of each, for petty cash', () => {
     let c = beginVisit(at('shop'), agent('cleric'), 0);
-    c = { ...c, siteVisit: { ...visit(c), stage: 'shop', shop: { bought: [] }, cash: 100, hp: 10, owned: {} } };
-    const e = buyShop(c, 'espresso');
+    c = { ...c, siteVisit: { ...visit(c), stage: 'event', event: { id: 'P1' }, cash: 100, hp: 10, owned: {} } };
+    const e = chooseEvent(c, 0);
     expect(visit(e).cash).toBe(70);
     expect(visit(e).hp).toBeGreaterThan(10);
-    expect(() => buyShop(e, 'espresso')).toThrow(/one of each/);
-    const course = buyShop(e, 'course');
+    expect(() => chooseEvent(e, 0)).toThrow(/not open/);
+    const course = chooseEvent(e, 1);
     expect(visit(course).stage).toBe('pick');
     const back = chooseOffer(course, 0);
-    expect(visit(back).stage).toBe('shop');
-    expect(visit(buyShop(back, null)).stage).toBe('dusk');
-    expect(() => buyShop({ ...c, siteVisit: { ...visit(c), cash: 5 } }, 'course')).toThrow(/Not enough petty cash/);
+    expect(visit(back).stage).toBe('event');
+    expect(visit(chooseEvent(back, 2)).stage).toBe('dusk');
+    expect(() => chooseEvent({ ...c, siteVisit: { ...visit(c), cash: 5 } }, 1)).toThrow(/not open/);
   });
   it('the Non-compete Clause gives a level-3 active for 12% max HP; Auto declines it', () => {
     let c = beginVisit(at('nc'), agent('knight'), 0);
-    c = { ...c, siteVisit: { ...visit(c), stage: 'mystery', mystery: 'non_compete', owned: { peer_review: 1 } } };
+    c = { ...c, siteVisit: { ...visit(c), stage: 'event', event: { id: 'M3' }, owned: { peer_review: 1 } } };
     const max = maxHpOf(visit(c));
-    const signed = chooseMystery(c, 0);
+    const signed = chooseEvent(c, 0);
     const active = Object.keys(visit(signed).owned).find(id => visitCard(id)?.active)!;
     expect(visit(signed).owned[active]).toBe(3);
     expect(maxHpOf(visit(signed))).toBeLessThan(max);
@@ -381,9 +383,9 @@ describe('Procurement and the mysteries', () => {
     let read = 0, n = 0;
     for (let i = 0; i < 80; i++) {
       let c = beginVisit(at(`sb-${i}`), agent('rogue'), 0);
-      c = { ...c, siteVisit: { ...visit(c), day: 5, stage: 'mystery', mystery: 'suggestion_box' } };
-      const after = visit(chooseMystery(c, 0));
-      n++; if (after.last?.mystery?.ok) read++;
+      c = { ...c, siteVisit: { ...visit(c), day: 5, stage: 'event', event: { id: 'M1' } } };
+      const after = visit(chooseEvent(c, 0));
+      n++; if (after.last?.event?.outcome === 0) { read++; expect(after.picks).toContain('event'); } else expect(after.last!.hurt).toBeGreaterThan(0);
     }
     expect(read / n).toBeGreaterThan(0.5); expect(read / n).toBeLessThan(0.8);
   });

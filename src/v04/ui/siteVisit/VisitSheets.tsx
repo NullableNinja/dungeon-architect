@@ -2,34 +2,52 @@
 // (Auto takes the highlighted card after 2.2 s unless you tap one first), Lost Property and the Break Room, Procurement,
 // the mysteries (odds shown before you commit), the menu and the Field Report. Choices made by Auto wait a visible beat
 // that never speeds up, so a person can always overrule it.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import {
-  VISIT, VOUCHERS, autoHighlight, autoMystery, autoPick, autoShop, maxHpOf, mysteryOptionOk, nextSeniorityAt, nextVoucherIn, shopPrice,
-  type Applicant, type FieldReport, type PickSource, type ShopItem, type SiteVisitDept, type SiteVisitState,
+  VISIT, VOUCHERS, autoEvent, autoHighlight, autoPick, autoPrizePick, currentEvent, eventChoiceOk, maxHpOf, nextSeniorityAt, nextVoucherIn,
+  type Applicant, type FightRead, type FieldReport, type PickSource, type SiteVisitDept, type SiteVisitState,
 } from '../../engine/siteVisit';
+import { PRIZES, PRIZE_TIERS, REELS, eventById, oddsOf, priceOf, type VisitEvent } from '../../engine/siteVisitEvents';
+import { playPrize } from './prizeSound';
 import { PACE, visitCard } from '../../engine/siteVisitData';
-import { DEPT_NAME, MYSTERY_TEXT, SOLO_KIT, cardEffect, cardFlavor, cardName } from '../../engine/siteVisitText';
-import { STAR_INTEL, rivalOf, starCount } from '../../engine/siteVisitRivals';
+import { DEPT_NAME, SOLO_KIT, cardEffect, cardFlavor, cardName } from '../../engine/siteVisitText';
+const PRIZE_NAMES = PRIZES.names;
+import { RIVALS, STAR_INTEL, rivalOf, starCount } from '../../engine/siteVisitRivals';
 import { classText } from '../../engine/content';
 import { abbreviate } from '../../engine/format';
 import { nemesisIdentity } from '../../engine/nemesis';
 import { UiIcon, uiKitUrl } from '../art';
 import { themeArtUrl } from '../art05';
 import { play } from '../sound';
-import { AgentSprite, CardArt } from './visitArt';
+import { AgentSprite, CardArt, EventArt, KeycardIcon, redTapeUrl } from './visitArt';
 
 const HOUR = 3_600_000;
 export const waitLabel = (ms: number) => (ms >= 2 * HOUR ? `${Math.round(ms / HOUR)} h` : ms >= 60_000 ? `${Math.max(1, Math.round(ms / 60_000))} min` : 'a moment');
 
-/** Runs `fn` after `ms` while `active` (restarted by `key`); the gold bar under a sheet shows it counting. */
+/**
+ * Tommy's playtest: Auto must leave time to read. A beat with text on it lasts about 230 ms a word, 2.2 s to 6 s at 1×;
+ * 2× halves it; 4× keeps the quick pace it had (`fast`). Speed never changes a result, only how long it stays up.
+ */
+export const READ = { msPerWord: PACE.readMsPerWord, minMs: PACE.readMinMs, maxMs: PACE.readMaxMs } as const;
+export function readMs(text: string, speed: number, fast: number): number {
+  if (speed >= 4) return fast;
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  return Math.round(Math.max(READ.minMs, Math.min(READ.maxMs, words * READ.msPerWord)) / Math.max(1, speed));
+}
+/** Tap the text to skip ahead: the screen bumps this counter and any running Auto beat fires at once. */
+export const SkipContext = createContext(0);
+/** Runs `fn` after `ms` while `active` (restarted by `key`), or at once when the text is tapped; the gold bar shows it counting. */
 function useAutoTimer(active: boolean, ms: number, fn: () => void, key: string) {
   const ref = useRef(fn); ref.current = fn;
+  const skip = useContext(SkipContext);
+  const seen = useRef(skip);
   useEffect(() => {
-    if (!active) return;
+    if (!active) { seen.current = skip; return; }
+    if (skip !== seen.current) { seen.current = skip; const t = window.setTimeout(() => ref.current(), 0); return () => window.clearTimeout(t); }
     const t = window.setTimeout(() => ref.current(), ms);
     return () => window.clearTimeout(t);
-  }, [active, ms, key]);
+  }, [active, ms, key, skip]);
 }
 function AutoBar({ running, ms, k }: { running: boolean; ms: number; k: string }) {
   return <div key={k} className="sv-autobar" data-running={running || undefined} style={{ ['--sv-auto' as string]: `${ms}ms` }} aria-hidden="true"><i /></div>;
@@ -87,21 +105,34 @@ const PICK_TITLE: Record<PickSource, (v: SiteVisitState) => [string, string]> = 
   course: () => ['Training course', 'Procurement approved one course.'],
   suggestion: () => ['Suggestion accepted', 'Management offers a skill as a thank-you.'],
   wellness: () => ['Skills workshop', 'Attendance is mandatory. Learning is optional.'],
+  event: v => [eventPickTitle(v), 'One card for the build.'],
+  rare: v => [eventPickTitle(v), 'Rare or better: one card for the build.'],
+  epic: v => [eventPickTitle(v), 'An Epic is in this hand (a Rare when none is left).'],
 };
+/** A pick an event paid for is titled by the event (the secret room, the parcel, the raffle). */
+function eventPickTitle(v: SiteVisitState): string {
+  const id = v.event?.id ?? v.last?.event?.id ?? v.last?.secret;
+  return (id ? eventById(id)?.title : undefined) ?? 'A card for the build';
+}
 function levelTag(v: SiteVisitState, id: string): { text: string; evolves?: boolean } {
   const card = visitCard(id), n = v.owned[id] ?? 0;
   if (card?.active) return n ? { text: `Lv ${n} \u2192 ${n + 1}${n + 1 === 5 ? ' EVOLVES' : ''}`, evolves: n + 1 === 5 } : { text: 'NEW' };
   return n ? { text: `\u00d7${n + 1}` } : { text: 'NEW' };
 }
-export function PickSheet({ v, auto, onPick, onReroll }: { v: SiteVisitState; auto: boolean; onPick: (i: number, auto: boolean) => void; onReroll: () => void }) {
+export function PickSheet({ v, auto, speed = 1, onPick, onReroll, onShred }: { v: SiteVisitState; auto: boolean; speed?: number; onPick: (i: number, auto: boolean) => void; onReroll: () => void; onShred?: (i: number) => void }) {
   const hand = v.offer ?? [];
   const key = `${v.day}:${v.offerN}:${v.picks.length}:${hand.join(',')}`;
   const [chosen, setChosen] = useState<{ i: number; auto: boolean } | null>(null);
   useEffect(() => setChosen(null), [key]);
-  const choose = (i: number, byAuto: boolean) => { if (chosen) return; setChosen({ i, auto: byAuto }); play(byAuto ? 'card_flip' : 'stamp'); };
+  // Shred (docs/58 §6.5): tap Shred, then the card to banish; the hand redeals.
+  const [shredding, setShredding] = useState(false);
+  useEffect(() => setShredding(false), [key]);
+  const choose = (i: number, byAuto: boolean) => { if (chosen) return; if (shredding && !byAuto && onShred) { setShredding(false); play('paper_rustle'); onShred(i); return; } setChosen({ i, auto: byAuto }); play(byAuto ? 'card_flip' : 'stamp'); };
   useAutoTimer(!!chosen, PACE.stampMs, () => { if (chosen) onPick(chosen.i, chosen.auto); }, `${key}:${chosen?.i}`);
   const a = autoPick(v);
-  useAutoTimer(auto && !chosen, PACE.pickMs, () => { if (a === 'reroll') onReroll(); else choose(a, true); }, key);
+  const hiId = hand[autoHighlight(v)];
+  const wait = readMs(hiId ? `${cardName(hiId)} ${cardEffect(hiId)}` : '', speed, PACE.pickMs);
+  useAutoTimer(auto && !chosen && !shredding, wait, () => { if (a === 'reroll') onReroll(); else choose(a, true); }, key);
   useEffect(() => {
     const k = (e: KeyboardEvent) => { const n = Number(e.key); if (n >= 1 && n <= hand.length) { e.preventDefault(); choose(n - 1, false); } };
     window.addEventListener('keydown', k);
@@ -128,83 +159,183 @@ export function PickSheet({ v, auto, onPick, onReroll }: { v: SiteVisitState; au
         {chosen?.i === i && <span className="sv-stamp" aria-hidden="true">{chosen.auto ? 'AUTO' : 'FILED'}</span>}
       </button>;
     })}</div>
-    <div className="sv-row"><button type="button" className="sv-btn" data-reroll disabled={v.rerolls < 1 || !!chosen} onClick={onReroll}>Revise and resubmit ({v.rerolls} left)</button></div>
-    <AutoBar running={auto && !chosen} ms={PACE.pickMs} k={key} />
+    <div className="sv-row"><button type="button" className="sv-btn" data-reroll disabled={v.rerolls < 1 || !!chosen} onClick={onReroll}>Revise and resubmit ({v.rerolls} left)</button>
+      {(v.shreds ?? 0) > 0 && onShred && <button type="button" className="sv-btn" data-shred aria-pressed={shredding} disabled={!!chosen} onClick={() => setShredding(x => !x)}>{shredding ? 'Tap a card to shred' : `Shred one (${v.shreds})`}</button>}</div>
+    <AutoBar running={auto && !chosen && !shredding} ms={wait} k={key} />
   </Sheet>;
 }
 
-// ---------------------------------------------------------------- Procurement
-export function ShopSheet({ v, auto, onBuy }: { v: SiteVisitState; auto: boolean; onBuy: (item: ShopItem | null) => void }) {
-  const bought = v.shop?.bought ?? [];
-  const key = `${v.day}:${bought.join(',')}:${v.cash}`;
-  useAutoTimer(auto, PACE.choiceMs, () => onBuy(autoShop(v)), key);
-  const items: { id: ShopItem; name: string; art: ReactNode; ef: string }[] = [
-    { id: 'espresso', name: 'Espresso', art: <UiIcon name="speed" />, ef: `Heal ${VISIT.espresso.healPct}% of max HP.` },
-    { id: 'course', name: 'Training course', art: <UiIcon name="card" />, ef: 'One skill pick.' },
-  ];
-  return <Sheet label="Procurement" data="shop">
-    <h2>Procurement</h2>
-    <div className="sv-sheet-sub">Petty cash: {v.cash}. Prices include a processing fee.</div>
-    <div className="sv-cards">
-      {items.map(it => <button key={it.id} type="button" className="sv-card-btn" data-shop={it.id} disabled={bought.includes(it.id) || v.cash < shopPrice(it.id)} onClick={() => onBuy(it.id)}
-        aria-label={`${it.name}, ${shopPrice(it.id)} petty cash: ${it.ef}${bought.includes(it.id) ? ' Bought.' : ''}`}>
-        <span className="sv-art">{it.art}</span>
-        <span className="sv-tx"><span className="sv-nm">{it.name} <span className="sv-tag">{shopPrice(it.id)} petty cash</span></span><span className="sv-ef">{it.ef}</span></span>
-        {bought.includes(it.id) && <span className="sv-stamp" aria-hidden="true">BOUGHT</span>}
-      </button>)}
-      <button type="button" className="sv-card-btn" data-shop="leave" onClick={() => onBuy(null)}><span className="sv-tx"><span className="sv-nm">{bought.length ? 'Done shopping' : 'Walk past'}</span><span className="sv-fl">Budget is a state of mind.</span></span></button>
-    </div>
-    <AutoBar running={auto} ms={PACE.choiceMs} k={key} />
-  </Sheet>;
-}
-
-// ---------------------------------------------------------------- mysteries
-export function MysterySheet({ v, auto, seed, onChoose }: { v: SiteVisitState; auto: boolean; seed: string; onChoose: (option: number) => void }) {
-  const id = v.mystery!;
-  const text = MYSTERY_TEXT[id];
-  const key = `${v.day}:${id}`;
-  useAutoTimer(auto, PACE.choiceMs, () => onChoose(autoMystery(v)), key);
-  const sub = id === 'rivals' ? `${nemesisIdentity(seed).name} are auditing the same dungeon.` : text.sub;
-  return <Sheet label={`Mystery: ${text.title}`} data="mystery">
-    <h2>Mystery: {text.title}</h2>
-    <div className="sv-sheet-sub">{sub}</div>
-    <div className="sv-cards">{text.options.map((o, i) => {
-      const ok = mysteryOptionOk(v, id, i);
-      return <button key={o.label} type="button" className="sv-card-btn" data-option={i} disabled={!ok} data-auto={auto && autoMystery(v) === i ? '' : undefined}
-        aria-label={`${o.label}${o.odds ? ` (${o.odds})` : ''}: ${o.effect}${ok ? '' : ' Not possible now.'}`} onClick={() => onChoose(i)}>
-        {i === 0 && <span className="sv-art"><span className="sv-qmark" aria-hidden="true">?</span></span>}
-        <span className="sv-tx"><span className="sv-nm">{o.label}{o.odds && <span className="sv-rar" data-rarity="rare">{o.odds}</span>}{id === 'non_compete' && i === 0 && <span className="sv-rar" data-rarity="pact">Pact</span>}</span>
-          <span className="sv-ef">{o.effect}</span>{!ok && <span className="sv-fl">No free active slot.</span>}</span>
+// ---------------------------------------------------------------- events (docs/58 §7): one sheet for every kind
+const KIND_KICK: Record<VisitEvent['kind'], string> = { treasure: 'Lost Property', shrine: 'Break Room', merchant: 'Procurement', mystery: 'Mystery', rare: 'Rare event', secret: 'Secret room' };
+const SHEET_DATA: Record<VisitEvent['kind'], string> = { treasure: 'treasure', shrine: 'break-room', merchant: 'shop', mystery: 'mystery', rare: 'rare', secret: 'secret' };
+/** The kicker over an event: its kind, or the rival's name for a signature event. */
+export const eventKicker = (v: SiteVisitState, e: VisitEvent) => (e.rival ? `${(RIVALS.find(r => r.id === e.rival) ?? rivalOf(v.chapter)).name} \u00b7 signature event` : e.family === 'petty' ? 'Lost Property \u00b7 Petty Cash' : KIND_KICK[e.kind]);
+/** Today's event: a card per choice with its odds, its cost and what it does; Auto's choice outlined, taken after a read. */
+export function EventChoiceSheet({ v, auto, speed, onChoose }: { v: SiteVisitState; auto: boolean; speed: number; onChoose: (choice: number) => void }) {
+  const e = currentEvent(v)!;
+  const taken = v.event?.taken ?? [];
+  const key = `${v.day}:${e.id}:${taken.join(',')}:${v.cash}`;
+  const a = autoEvent(v);
+  const wait = readMs(`${e.title} ${e.sub} ${e.choices[a]?.label ?? ''} ${e.choices[a]?.effect ?? ''}`, speed, PACE.choiceMs);
+  useAutoTimer(auto, wait, () => onChoose(a), key);
+  const bonus = (v.buffs ?? []).find(b => b.k === 'odds' && (b.uses ?? 0) > 0)?.v ?? 0;
+  return <Sheet label={`${eventKicker(v, e)}: ${e.title}`} data={SHEET_DATA[e.kind]}>
+    <div className="sv-kick" data-rival-kick={e.rival || undefined}><span>{eventKicker(v, e)}</span></div>
+    <h2 data-event={e.id}>{e.title}</h2>
+    <div className="sv-sheet-sub">{e.sub}</div>
+    <div className="sv-cards">{e.choices.map((ch, i) => {
+      const ok = eventChoiceOk(v, i);
+      const done = e.multi && !ch.walk && taken.includes(i);
+      const odds = ch.outcomes.length > 1 && ch.outcomes.some(o => o.good) ? oddsOf(ch, bonus).reduce((t, p, k) => t + (ch.outcomes[k]!.good ? p : 0), 0) : null;
+      const price = ch.cost?.cash ? priceOf(ch, v.event?.discount) : 0;
+      return <button key={`${key}:${i}`} type="button" className="sv-card-btn" data-option={i} data-walk={ch.walk || undefined} data-auto={auto && a === i ? '' : undefined} disabled={!ok}
+        aria-label={`${ch.label}${odds !== null ? ` (${Math.round(odds * 100)}%)` : ''}${price ? `, ${price} petty cash` : ''}${ch.cost?.redTape ? ', 1 Red Tape' : ''}${ch.pact ? ', a pact' : ''}: ${ch.effect}${done ? ' Bought.' : ok ? '' : ' Not possible now.'}`} onClick={() => onChoose(i)}>
+        <span className="sv-art"><EventArt id={e.id} walk={!!ch.walk} /></span>
+        <span className="sv-tx"><span className="sv-nm">{ch.label}{odds !== null && <span className="sv-rar" data-rarity="rare">{Math.round(odds * 100)}%</span>}
+          {price ? <span className="sv-tag">{price} petty cash</span> : null}{ch.cost?.redTape ? <span className="sv-tag">Red Tape 1</span> : null}{ch.pact && <span className="sv-rar" data-rarity="pact">Pact</span>}</span>
+          <span className="sv-ef">{ch.effect}</span>{!ok && !done && <span className="sv-fl">{ch.cost?.cash && v.cash < price ? `Needs ${price} petty cash.` : ch.cost?.redTape ? 'Needs a Red Tape token.' : 'Not possible right now.'}</span>}</span>
+        {done && <span className="sv-stamp" aria-hidden="true">BOUGHT</span>}
       </button>;
     })}</div>
-    <AutoBar running={auto} ms={PACE.choiceMs} k={key} />
+    <AutoBar running={auto} ms={wait} k={key} />
   </Sheet>;
 }
 
-// ---------------------------------------------------------------- Lost Property and the Break Room (during the day)
-export function EventSheet({ v, auto, speed, reduced, onDone }: { v: SiteVisitState; auto: boolean; speed: number; reduced: boolean; onDone: () => void }) {
-  const log = v.last!;
-  const [open, setOpen] = useState(false);
-  const [shake, setShake] = useState(false);
-  const treasure = log.kind === 'treasure';
-  const openIt = () => { if (open || shake) return; play('chest_open'); if (reduced) setOpen(true); else setShake(true); };
-  useAutoTimer(shake, 520, () => { setShake(false); setOpen(true); }, 'shake');
-  useAutoTimer(treasure && !open && !shake && auto, Math.round(PACE.choiceMs * 0.6), openIt, `${v.day}:chest`);
-  useAutoTimer(!treasure || open, Math.round(PACE.eventMs / Math.max(1, speed)) + (treasure ? 600 : 300), onDone, `${v.day}:${open}`);
-  if (!treasure) return <Sheet label="The Break Room" data="break-room">
+// ---------------------------------------------------------------- the Petty Cash prize games (Tommy's ladder)
+/** The prize ladder before the pick: each tier's gold on the expense claim (`pot` is one raid pot of the frontier). */
+export function PrizeLadder({ pot }: { pot: number }) {
+  const tiers = PRIZE_TIERS.filter(t => t.re > 0).slice().reverse();
+  return <ul className="sv-ladder" aria-label="The prizes">
+    {tiers.map(t => <li key={t.id} data-tier={t.id}><b>{PRIZE_NAMES[t.id]}</b><span>{abbreviate(Math.round(t.re * pot))} gold</span><small>{Math.round(t.p * 100)}%</small></li>)}
+    <li data-tier="blank"><b>{PRIZE_NAMES.blank}</b><span>never twice in a row</span><small>{Math.round(PRIZE_TIERS.find(t => t.re <= 0)!.p * 100)}%</small></li>
+  </ul>;
+}
+const REEL_LABEL: Record<string, string> = { coffee: 'Coffee', stapler: 'Stapler', paperclip: 'Paperclip', briefcase: 'Golden briefcase', jam: 'Jammed' };
+const ReelIcon = ({ face }: { face: string }) => {
+  const art = { coffee: <path d="M5 8h11v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h2a2 2 0 0 1 0 4h-2" />, stapler: <path d="M3 15h18v3H3zM5 15l2-6h12l-1 6M7 9V7h8" />,
+    paperclip: <path d="M15 7v9.5a3.5 3.5 0 0 1-7 0V5.5a2.5 2.5 0 0 1 5 0V15a1.5 1.5 0 0 1-3 0V8" />, briefcase: <path d="M3 8h18v11H3zM8 8V5h8v3M3 13h18" />, jam: <path d="M5 5l14 14M19 5L5 19" /> }[face];
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{art}</svg>;
+};
+/** The reveal's beat: four beats in under 2 s at 1× (450 ms) and under 0.5 s at 4× (112 ms). */
+export const prizeBeatMs = (speed: number) => Math.max(60, Math.round(450 / Math.max(1, speed)));
+/**
+ * The pick (three envelopes or the lever) and, once the engine has drawn, the reveal: the picked envelope flips, then the
+ * other two; or three reels stop one by one; a coin pour on a payout. Reduced motion shows the result at once. The
+ * outcome is the engine's (`sv-prize:<day>`): the tap only picks which envelope it shows on.
+ */
+export function PrizeSheet({ v, auto, pot, speed, reduced, onPick, onWalk, onDone }: {
+  v: SiteVisitState; auto: boolean; pot: number; speed: number; reduced: boolean;
+  onPick: (pick: number) => void; onWalk: () => void; onDone: () => void;
+}) {
+  const e = currentEvent(v) ?? (v.last?.event ? eventById(v.last.event.id) : undefined);
+  const prize = v.stage === 'event' ? undefined : v.last?.prize;
+  const game = e?.prize ?? prize?.game ?? 'envelopes';
+  const [step, setStep] = useState(0);
+  const key = `${v.day}:${prize ? 'reveal' : 'pick'}`;
+  // Auto plays it at once and picks at random (from the visit's own stream).
+  useAutoTimer(auto && !prize, Math.round(300 / Math.max(1, speed)), () => onPick(autoPrizePick(v)), key);
+  const beat = reduced ? 0 : prizeBeatMs(speed);
+  useEffect(() => {
+    if (!prize) return;
+    if (reduced) { setStep(4); if (prize.re > 0) play('coin'); return; }
+    setStep(0);
+    if (game === 'slots') playPrize('reel_spin');
+    const ts = [1, 2, 3, 4].map(k => window.setTimeout(() => {
+      setStep(k);
+      if (game === 'slots' && k <= 3) playPrize('reel_stop');
+      if (game === 'envelopes' && (k === 1 || k === 2)) playPrize('envelope_flip');
+      if (k === 4) { if (prize.re > 0) { if (prize.tier === 'large') playPrize('jackpot'); play('coin'); } else playPrize('jam'); }
+    }, beat * k));
+    return () => ts.forEach(t => window.clearTimeout(t));
+  }, [key, beat]); // eslint-disable-line react-hooks/exhaustive-deps
+  const won = prize && step >= 4 ? prize : undefined;
+  const result = won ? (won.re > 0 ? `${PRIZE_NAMES[won.tier]} prize: ${abbreviate(Math.round(won.re * pot))} gold on the expense claim.` : game === 'slots' ? 'Jammed. Nothing this time, and never twice in a row.' : 'Empty. Nothing this time, and never twice in a row.') : '';
+  useAutoTimer(!!won, auto ? readMs(result, speed, 600) : 60_000, onDone, `${key}:done`);
+  if (!e) return null;
+  return <Sheet label={e.title} data="petty">
+    <div className="sv-kick"><span>Lost Property &middot; Petty Cash</span></div>
+    <h2 data-event={e.id}>{e.title}</h2>
+    <div className="sv-sheet-sub">{prize ? (won ? result : game === 'slots' ? 'The reels spin\u2026' : 'Opening\u2026') : e.sub}</div>
+    {!prize && <PrizeLadder pot={pot} />}
+    {game === 'envelopes'
+      ? <div className="sv-envelopes" role="group" aria-label="Three envelopes">
+        {[0, 1, 2].map(i => {
+          const shownTier = prize ? (i === prize.pick ? (step >= 1 ? prize.faces[0] : undefined) : step >= 2 ? prize.faces[i < prize.pick ? i + 1 : i] : undefined) : undefined;
+          return <button key={i} type="button" className="sv-envelope" data-envelope={i} data-open={shownTier ? '' : undefined} data-tier={shownTier} data-picked={prize && i === prize.pick ? '' : undefined}
+            disabled={!!prize} onClick={() => onPick(i)} aria-label={shownTier ? `Envelope ${i + 1}: ${PRIZE_NAMES[shownTier]}` : `Envelope ${i + 1}`}>
+            <span className="sv-env-face" aria-hidden="true">{shownTier ? <><b>{PRIZE_NAMES[shownTier]}</b>{shownTier !== 'blank' && <small>{abbreviate(Math.round((PRIZE_TIERS.find(t => t.id === shownTier)?.re ?? 0) * pot))}</small>}</> : <i />}</span>
+          </button>;
+        })}
+      </div>
+      : <div className="sv-slots">
+        <div className="sv-reels" role="img" aria-label={prize && step >= 3 ? `Reels: ${prize.faces.map(f => REEL_LABEL[f]).join(', ')}` : 'Three reels'}>
+          {[0, 1, 2].map(i => <span key={i} className="sv-reel" data-spinning={prize && step <= i ? '' : undefined} data-face={prize && step > i ? prize.faces[i] : undefined}><ReelIcon face={prize && step > i ? prize.faces[i]! : REELS[i]!} /></span>)}
+        </div>
+        <button type="button" className="sv-btn sv-lever" data-primary data-lever disabled={!!prize} onClick={() => onPick(0)}>{prize ? (won ? 'Paid out' : 'Spinning') : 'Pull the lever'}</button>
+      </div>}
+    {won && won.re > 0 && !reduced && <div className="sv-coins" aria-hidden="true">{Array.from({ length: won.tier === 'large' ? 14 : won.tier === 'medium' ? 9 : 5 }, (_, i) => <i key={i} style={{ left: `${10 + ((i * 37) % 80)}%`, animationDelay: `${(i % 5) * 40}ms` }} />)}</div>}
+    {won && <p className="sv-fine" role="status" data-prize-result={won.tier}>{result}</p>}
+    <div className="sv-row">
+      {!prize && <button type="button" className="sv-btn" data-walk onClick={onWalk}>{e.choices.find(c => c.walk)?.label ?? 'Walk past'}</button>}
+      {won && <button type="button" className="sv-btn" data-primary data-prize-done onClick={onDone}>Back to work</button>}
+    </div>
+  </Sheet>;
+}
+
+// ---------------------------------------------------------------- a Bullseye's door (docs/58 §4.3)
+export function DoorSheet({ v, auto, speed, onOpen }: { v: SiteVisitState; auto: boolean; speed: number; onOpen: (how: 'keycard' | 'redTape' | null) => void }) {
+  const key = `${v.day}:door`;
+  const sub = 'The d20 rolled the day\u2019s own number. Open it with a Keycard or one Red Tape; one of five secret rooms waits inside. The day goes on after.';
+  const wait = readMs(sub, speed, PACE.choiceMs);
+  // Auto never opens a secret room (docs/58 §6.5): it walks on.
+  useAutoTimer(auto, wait, () => onOpen(null), key);
+  const cards = v.keycards ?? 0;
+  return <Sheet label="Secret room: a door with no sign" data="door">
+    <div className="sv-kick sv-kick-secret"><span>Bullseye &middot; secret room</span></div>
+    <h2>A door with no sign</h2>
+    <div className="sv-sheet-sub">{sub}</div>
+    <div className="sv-cards">
+      <button type="button" className="sv-card-btn" data-door="keycard" disabled={cards < 1} onClick={() => onOpen('keycard')} aria-label={`Use a Keycard (${cards} held)${cards < 1 ? '. You have none.' : ''}`}>
+        <span className="sv-art"><KeycardIcon /></span><span className="sv-tx"><span className="sv-nm">Use a Keycard <span className="sv-tag">{cards} held</span></span><span className="sv-ef">Keycards turn up in Lost Property and on lost interns.</span></span></button>
+      <button type="button" className="sv-card-btn" data-door="redTape" disabled={v.redTape < 1} onClick={() => onOpen('redTape')} aria-label={`Spend Red Tape: ${v.redTape} held${v.redTape < 1 ? '. You have none.' : ''}`}>
+        <span className="sv-art">{redTapeUrl() ? <img src={redTapeUrl()} alt="" /> : <UiIcon name="card" />}</span><span className="sv-tx"><span className="sv-nm">Spend Red Tape <span className="sv-tag">Red Tape {v.redTape} &rarr; {Math.max(0, v.redTape - 1)}</span></span><span className="sv-ef">A form for everything, even this.</span></span></button>
+      <button type="button" className="sv-card-btn" data-door="walk" data-auto={auto ? '' : undefined} onClick={() => onOpen(null)}>
+        <span className="sv-tx"><span className="sv-nm">Walk on</span><span className="sv-fl">The door will not be here tomorrow. Doors rarely are.</span></span></button>
+    </div>
+    <AutoBar running={auto} ms={wait} k={key} />
+  </Sheet>;
+}
+
+// ---------------------------------------------------------------- the Break Room before the CEO (day 29, automatic)
+export function RestSheet({ v, speed, onDone }: { v: SiteVisitState; speed: number; onDone: () => void }) {
+  const sub = 'The last stop before the Corner Office. Every safety poster, read twice.';
+  useAutoTimer(true, readMs(sub, speed, Math.round(PACE.eventMs / Math.max(1, speed)) + 300), onDone, `${v.day}:rest`);
+  return <Sheet label="The Break Room" data="break-room">
     <h2>The Break Room</h2>
-    <div className="sv-sheet-sub">{log.kind === 'rest' ? 'The last stop before the Corner Office. Every safety poster, read twice.' : 'Someone\u2019s birthday cake. A slice for morale.'}</div>
-    <div className="sv-heal-big" data-heal>+{log.heal ?? 0} HP</div>
+    <div className="sv-sheet-sub">{sub}</div>
+    <div className="sv-heal-big" data-heal>+{v.last?.heal ?? 0} HP</div>
     <div className="sv-row"><button type="button" className="sv-btn" data-primary onClick={onDone}>Back to work</button></div>
   </Sheet>;
-  const closed = uiKitUrl('chest', 'rare_closed'), opened = uiKitUrl('chest', 'rare_open');
-  const inside = log.treasure === 'pick' ? 'Inside: a training voucher. One skill for the build.' : log.treasure === 'heal' ? `Inside: a first-aid kit. HP +${log.heal ?? 0}.` : `Inside: ${log.cash ?? 0} petty cash.`;
-  return <Sheet label="Lost Property" data="treasure">
-    <h2>Lost Property</h2>
-    <div className="sv-sheet-sub">{open ? inside : 'Unclaimed since the last reorg. Finders keepers.'}</div>
-    {(open ? opened : closed) && <img className="sv-chest" data-shake={shake || undefined} src={(open ? opened : closed)!} alt={open ? 'An open chest' : 'A closed chest'} draggable={false} />}
-    <div className="sv-row"><button type="button" className="sv-btn" data-primary data-open-chest disabled={open || shake} onClick={openIt}>{open ? 'Opened' : 'Open it'}</button></div>
-    <AutoBar running={auto && !open && !shake} ms={Math.round(PACE.choiceMs * 0.6)} k={`${v.day}:chest`} />
+}
+
+// ---------------------------------------------------------------- the CEO's door (Tommy's playtest)
+/** Before the CEO: the threat read, one fix, Go in, or File a partial report. Auto always goes in. */
+export function CeoDoorSheet({ v, read, auto, speed, onGo, onPartial }: { v: SiteVisitState; read: FightRead; auto: boolean; speed: number; onGo: () => void; onPartial: () => void }) {
+  const r = rivalOf(v.chapter);
+  const key = `${v.day}:ceodoor`;
+  const wait = readMs(`${read.line} ${read.level === 'favoured' ? '' : read.fix}`, speed, PACE.choiceMs);
+  useAutoTimer(auto, wait, onGo, key);
+  return <Sheet label={`The Corner Office: ${read.line}`} data="ceo-door">
+    <div className="sv-kick sv-kick-ceo"><span>Day {v.day} &middot; the Corner Office</span></div>
+    <h2>{r.ceo.name}</h2>
+    <div className="sv-sheet-sub">{r.ceo.title} of {r.name}. Behind this door: two phases and a boardroom rule ({r.ceo.rule.name}).</div>
+    <p className="sv-readbox" data-read={read.level}><b>{read.line}</b>{read.level !== 'favoured' && <> {read.fix}</>}</p>
+    <div className="sv-row">
+      <button type="button" className="sv-btn" data-partial-report onClick={onPartial}>File a partial report</button>
+      <button type="button" className="sv-btn" data-primary data-go-in data-auto={auto ? '' : undefined} onClick={onGo}>Go in</button>
+    </div>
+    <p className="sv-fine">A partial report keeps everything earned so far. The CEO&rsquo;s own rewards are not paid; a Travel Voucher is spent only on rewards the visit earned.</p>
+    <AutoBar running={auto} ms={wait} k={key} />
   </Sheet>;
 }
 
@@ -215,6 +346,8 @@ export function FieldReportSheet({ r, seed, onFile, filing }: { r: FieldReport; 
   const fresh = starCount(r.newStars ?? 0);
   const rows: { icon: ReactNode; name: string; note?: string; value: string; data: string }[] = [
     { icon: <UiIcon name="gold" />, name: 'Expense claim (gold)', note: r.capped ? `${VISIT.reCap.toFixed(2)} raid pots of your frontier (the claim\u2019s cap; ${r.re.toFixed(2)} earned)` : `${r.re.toFixed(2)} raid pots of your frontier`, value: abbreviate(r.gold), data: 'gold' },
+    ...(r.prizes ? [{ icon: <UiIcon name="gold" />, name: 'Petty Cash prizes', note: 'Inside the expense claim above (its cap covers them)', value: `+${r.prizes.toFixed(2)} RE`, data: 'prizes' }] : []),
+    ...(r.secrets ? [{ icon: <KeycardIcon />, name: 'Secret rooms found', note: 'Bullseye: the die showed the day', value: `${r.secrets}`, data: 'secrets' }] : []),
     { icon: <UiIcon name="soul" />, name: 'Souls', note: `${r.kills} of the rival\u2019s staff`, value: abbreviate(r.souls), data: 'souls' },
     ...(r.crates ? [{ icon: <UiIcon name="chest" />, name: 'Supply Crate', note: 'Travel Voucher', value: `x${r.crates}`, data: 'crates' }] : []),
     ...(r.referral ? [{ icon: <UiIcon name="card" />, name: 'Exit Interview referral', note: 'A free Tavern hire', value: 'x1', data: 'referral' }] : []),
@@ -231,6 +364,8 @@ export function FieldReportSheet({ r, seed, onFile, filing }: { r: FieldReport; 
     <h2>Field Report</h2>
     <div className="sv-sheet-sub">{r.agent.name}, {r.day} business days at {rival.name}. {r.home ? `Sent home on day ${r.day}` : r.bosses ? `Beat the CEO and reached day ${r.day}` : `Clocked out after day ${r.day}`}{r.best ? ' (a personal best)' : ''}. Finding: {finding}</div>
     <ul className="sv-list">{rows.map(x => <li key={x.data} data-report={x.data}>{x.icon}<span>{x.name}{x.note && <small>{x.note}</small>}</span><span className="sv-v">{x.value}</span></li>)}</ul>
+    {r.story && <p className="sv-story" data-loss-story><b>{r.story.line}</b> {r.story.fix}</p>}
+    {r.partial && <p className="sv-fine" data-partial>A partial report, filed at the Corner Office door. The CEO is still in there.</p>}
     {r.opened && <p className="sv-fine" data-chapter-opened>New rival on the map: {rivalOf(r.opened).name}.</p>}
     {r.nemesis && <p className="sv-fine" data-nemesis-line>{nemesisIdentity(seed).name} took day 20 at {rival.short}. They will not do that again until they next visit your dungeon.</p>}
     {r.raceWon !== undefined && <p className="sv-fine">{r.raceWon ? `${nemesisIdentity(seed).name} lost the race.` : `${nemesisIdentity(seed).name} won the race. They will mention it.`}</p>}

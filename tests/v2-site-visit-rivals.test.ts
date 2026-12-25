@@ -50,7 +50,6 @@ describe('the eight rivals (docs/58 §3.1): content, premises and leanings', () 
       expect(r.ceo.phases).toHaveLength(2);
       expect(RULE_IDS).toContain(r.ceo.rule.id);
       expect(r.events).toHaveLength(5);
-      expect(r.eventNames).toHaveLength(5);
       for (const line of [r.story.briefing, r.story.memo, r.story.finding, r.ceo.quote, r.ceo.exit, r.star.text]) expect(line.length).toBeGreaterThan(8);
       expect(r.pin.x).toBeGreaterThanOrEqual(0); expect(r.pin.x + (r.pin.w ?? 124)).toBeLessThanOrEqual(390);
     }
@@ -75,9 +74,10 @@ describe('the eight rivals (docs/58 §3.1): content, premises and leanings', () 
     for (let d = 2; d < 30; d++) { const r = resolveDay(rollDay({ ...c, siteVisit: { ...visit(c), day: d, stage: 'morning' } })); if (visit(r).last?.kind === 'enemy') { c = r; break; } }
     const lead = visit(c).last!.fight!.foes[0]!;
     expect(lead.hp / (visit(c).last!.fight!.foes.length > 1 ? 0.75 : 1)).toBeCloseTo(1.05, 5);
-    // Pandemonium (chapter 7) grows faster: day 30's scale against Brimstone's carries 1.054 / 1.052 per day.
+    // Pandemonium (chapter 7) grows faster: day 30's scale against Brimstone's carries its own daily growth over the base.
     const p = foes(7, 30)[0]!.scale / 1.08 ** 6, b = foes(1, 30)[0]!.scale;
-    expect(p / b).toBeCloseTo((1.054 / 1.052) ** 29, 4);
+    expect(rivalOf(7).tune.dayGrowth!).toBeGreaterThan(VISIT.dayGrowth);
+    expect(p / b).toBeCloseTo((rivalOf(7).tune.dayGrowth! / VISIT.dayGrowth) ** 29, 4);
     expect(rivalOf(8).tune.boss).toBeTruthy();
   });
 });

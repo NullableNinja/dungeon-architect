@@ -32,4 +32,24 @@ export const STAND_INS = {
   locked: { kind: 'ui', id: 'lock' },
   /** The Intel folder (AV-7c cell 0): an inline SVG folder in sky. */
   intel: 'svg-folder',
+  /** Keycards (AV-7c cell 1): an inline SVG card; Red Tape uses the ui-kit emblem. */
+  keycard: 'svg-keycard', redTape: { kind: 'emblem', id: 'red_tape' }, shred: { kind: 'emblem', id: 'shred' },
+  /**
+   * Event vignettes (AV-4 replaces these): each event's `art` key (siteVisitEvents.json) to a ui-kit icon. Unlisted keys
+   * fall back by kind (`eventKind`).
+   */
+  events: {
+    chest: ['chest', 'rare_closed'], mimic: ['chest', 'legendary_closed'], cabinet: ['ui', 'lock'], lunch: ['stat', 'hp'], cupboard: ['chest', 'supply_closed'], badge: ['stat', 'promotion'],
+    envelopes: ['ui', 'gold'], vending: ['ui', 'gold'], cake: ['stat', 'luck'], pod: ['stat', 'hp'], coffee: ['stat', 'speed'], cooler: ['stat', 'luck'], seminar: ['ui', 'handbook'],
+    catalogue: ['stat', 'card'], auction: ['ui', 'gold'], giftshop: ['chest', 'supply_closed'], audit: ['stamp', 'past_due'], suggestion: ['stat', 'card'], wellness: ['stat', 'hp'],
+    contract: ['stamp', 'confidential'], rivals: ['ui', 'crew'], photocopier: ['stat', 'card'], firedrill: ['ui', 'alert'], trustfall: ['stat', 'grit'], pet: ['stat', 'might'],
+    lift: ['ui', 'dungeons'], card: ['stamp', 'filed'], desk: ['ui', 'company'], raffle: ['ui', 'roll'], casual: ['stat', 'dodge'], printer: ['stat', 'card'], intern: ['ui', 'help'],
+    assessment: ['stamp', 'certified'], doors: ['ui', 'leave'], ooo: ['stamp', 'void'], spreadsheet: ['stat', 'sorcery'], allhands: ['ui', 'crew'], chair: ['stat', 'defence'],
+    shredder: ['emblem', 'shred'], phone: ['ui', 'company'], stapler: ['stamp', 'promoted'], clock: ['ui', 'speed'], defector: ['stamp', 'hired'], mirror: ['stat', 'crit'], party: ['stat', 'luck'],
+    servers: ['stat', 'sorcery'], bunker: ['chest', 'supply_open'], washroom: ['stat', 'hp'], archive: ['stamp', 'filed'], warroom: ['stamp', 'confidential'],
+  } as Record<string, readonly [string, string]>,
+  eventKind: { treasure: ['chest', 'rare_closed'], shrine: ['stat', 'luck'], merchant: ['ui', 'gold'], mystery: ['stat', 'card'], rare: ['stamp', 'favoured'], secret: ['stamp', 'confidential'] } as Record<string, readonly [string, string]>,
+  /** Field Kit items (docs/58 §5.4): the gear library's icons. */
+  kit: { kit_stapler: 'weapon_stationery_01', kit_umbrella: 'weapon_staff_01', kit_jacket: 'armor_coat_01', kit_boots: 'armor_boots_01', kit_hardhat: 'armor_helm_01',
+    kit_mug: 'trinket_mug_01', kit_lanyard: 'trinket_lanyard_01', kit_inkwell: 'trinket_inkwell_01', kit_broom: 'weapon_spear_01', kit_bicycle: 'trinket_hourglass_01' } as Record<string, string>,
 } as const;

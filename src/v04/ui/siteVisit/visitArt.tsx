@@ -12,6 +12,8 @@ import type { ClassId, MonsterId } from '../../engine/types';
 import { VISIT } from '../../engine/siteVisitData';
 import { premisesHalf, rivalOf } from '../../engine/siteVisitRivals';
 import { STAND_INS } from './standIns';
+import { eventById } from '../../engine/siteVisitEvents';
+import { v05File } from '../artFiles';
 
 /**
  * v2 (docs/58 §3.2): the rival's premises by day half, drawn from the biome library's stages (standIns.ts). Room `i`
@@ -42,9 +44,21 @@ const PASSIVE_ICON: Record<string, UiIconName> = {
   atk: 'attack', mag: 'magic', hp: 'hp', def: 'defence', res: 'resistance', spd: 'speed', crit: 'crit', dodge: 'dodge', critdmg: 'crit',
   lifesteal: 'magic', thorns: 'defence', doubleStrike: 'might', shieldStart: 'grit', heal: 'luck', gold: 'gold', revive: 'promotion', skillPower: 'sorcery',
 };
-/** A card's art: the skill's effect art for an active, a ui-kit stat icon for a passive, the card icon for a signature. */
+const kitFile = (kind: string, id: string) => v05File('ui', `${kind}-${id}`);
+/** An event's vignette (standIns.ts), or the leave icon on a walk-past choice. */
+export function EventArt({ id, walk = false }: { id: string; walk?: boolean }) {
+  const e = eventById(id);
+  const pair = walk ? ['ui', 'leave'] : (e?.art && STAND_INS.events[e.art]) || STAND_INS.eventKind[e?.kind ?? 'mystery'] || ['stat', 'card'];
+  const url = kitFile(pair[0]!, pair[1]!);
+  return url ? <img src={url} alt="" aria-hidden="true" draggable={false} /> : <span className="sv-qmark" aria-hidden="true">?</span>;
+}
+export const redTapeUrl = () => kitFile(STAND_INS.redTape.kind, STAND_INS.redTape.id);
+/** The Keycard (AV-7c stand-in): a CSS-free inline card. */
+export const KeycardIcon = () => <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" fill="#5FB8E8" stroke="#23304B" strokeWidth="1.6" /><rect x="6" y="9" width="6" height="4" fill="#EAAA25" stroke="#23304B" strokeWidth="1" /><path d="M14 10h4M14 13h3" stroke="#23304B" strokeWidth="1.4" /></svg>;
+/** A card's art: the skill's effect art for an active, a ui-kit stat icon for a passive, the card icon for a signature, gear for a Field Kit item. */
 export function CardArt({ id }: { id: string }) {
   const card = visitCard(id);
+  if (card?.kit) { const url = v05File('gear', STAND_INS.kit[id] ?? ''); if (url) return <img src={url} alt="" aria-hidden="true" draggable={false} />; }
   if (card?.active) return <EffectSprite skill={card.active} />;
   if (id === 'termination_notice') { const url = uiKitUrl('stamp', 'written_off'); if (url) return <img src={url} alt="" aria-hidden="true" draggable={false} />; }
   if (card?.cls) return <UiIcon name="card" />;

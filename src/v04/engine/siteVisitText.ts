@@ -54,6 +54,7 @@ function passiveLine(p: Passive): string {
     case 'revive': return `once a visit, get back up at ${p.pct}%`;
     case 'pt': return p.stat === 'crit' ? `+${p.value} crit` : p.stat === 'dodge' ? `+${p.value} dodge` : `+${p.value} crit damage`;
     case 'skillPower': return `+${p.pct}% skill damage`;
+    case 'rest': return `Break Rooms heal ${p.pct}% more`;
   }
 }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

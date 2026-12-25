@@ -12,6 +12,7 @@ import { v05File } from '../artFiles';
 import { STAND_INS } from './standIns';
 import { Portrait } from './visitArt';
 import { Sheet } from './VisitSheets';
+import { eventById } from '../../engine/siteVisitEvents';
 
 /** What the map knows about a rival from the department's records. */
 export interface PinState { open: boolean; cleared: boolean; current: boolean; stars: number; best: number }
@@ -61,8 +62,8 @@ export function CompetitorMap({ dept, onPin }: { dept: SiteVisitDept | null; onP
   </div>;
 }
 
-/** Whether the dossier shows the CEO's second phase: once you have reached the CEO there. */
-export const phaseTwoKnown = (dept: SiteVisitDept | null, chapter: number) => (dept?.best[String(chapter)] ?? 0) >= VISIT.bossDay;
+/** Whether the dossier shows the CEO's second phase: once you have reached the CEO there, or found the CEO's file (Discovery, the War Room). */
+export const phaseTwoKnown = (dept: SiteVisitDept | null, chapter: number) => (dept?.best[String(chapter)] ?? 0) >= VISIT.bossDay || !!dept?.revealed?.[String(chapter)];
 
 export function DossierSheet({ dept, chapter, onChoose, onClose }: { dept: SiteVisitDept | null; chapter: number; onChoose: () => void; onClose: () => void }) {
   const r = rivalOf(chapter), p = pinState(dept, chapter), ceo = r.ceo;
@@ -79,11 +80,11 @@ export function DossierSheet({ dept, chapter, onChoose, onClose }: { dept: SiteV
       <dl>
         <dt>CEO</dt><dd>{ceo.name}, {ceo.title}</dd>
         <dt>Premises</dt><dd>{premises}</dd>
-        <dt>Signature events</dt><dd>{r.eventNames.join(', ')}</dd>
+        <dt>Signature events</dt><dd>{r.events.map(id => eventById(id)?.title ?? id).join(', ')}</dd>
         <dt>Elites</dt><dd>{r.elites.map(e => `${e.name} (day ${e.day}): ${e.traitText}`).join('. ')}.</dd>
       </dl>
     </div>
-    <p className="sv-ceo-line" data-ceo-phases><b>The CEO on day {VISIT.bossDay}.</b> Phase 1 &ldquo;{ceo.phases[0].name}&rdquo;: {ceo.phases[0].hint}. {known ? <>Phase 2 &ldquo;{ceo.phases[1].name}&rdquo;: {ceo.phases[1].hint}.</> : <>Phase 2: classified until you reach the CEO.</>} Boardroom rule &ldquo;{ceo.rule.name}&rdquo;: {ceo.rule.text}</p>
+    <p className="sv-ceo-line" data-ceo-phases><b>The CEO on day {VISIT.bossDay}.</b> Phase 1 &ldquo;{ceo.phases[0].name}&rdquo;: {ceo.phases[0].hint}. {known ? <>Phase 2 &ldquo;{ceo.phases[1].name}&rdquo;: {ceo.phases[1].hint}.</> : <>Phase 2: classified until you reach the CEO, or find the file.</>} Boardroom rule &ldquo;{ceo.rule.name}&rdquo;: {ceo.rule.text}</p>
     <ul className="sv-objectives" aria-label="Dossier stars">{objectives.map((o, i) => <li key={o} data-on={(mask >> i) & 1 ? '' : undefined}><i aria-hidden="true" /><span>{o}{(mask >> i) & 1 ? <span className="sv-sr"> (earned)</span> : null}</span></li>)}</ul>
     <div className="sv-fine" data-dossier-best>{p.best ? `Personal best here: day ${p.best}.` : !p.open ? `Opens when you beat chapter ${r.chapter - 1}'s CEO.` : 'No visit filed yet.'}{p.open && p.cleared ? ' Visit again any time.' : ''}</div>
     <div className="sv-row">
