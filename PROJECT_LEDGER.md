@@ -2991,3 +2991,15 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-decisions-003 — decision: crew-proof parties retune accepted
 - Date: 2026-12-25 UTC. Actor: Claude (lead, under Tommy's delegation). Docs only.
 - Accepts the perf/QA team's #11 retune (`20261225-claude-v1-perfqa-001`, merged at 0f22aa0) for v0.11.2 and adds the row to the [doc 43](docs/43_V1_PLAN.md) decisions log. Crew strength now matters against no-tank, no-healer parties. The pacing cost is small: 40 h depth D29 → D27.5. [Work log](worklogs/claude/20261225-claude-decisions-003.md).
+
+<!-- change: 20261225-claude-v0112-001 -->
+### 20261225-claude-v0112-001 — version 0.11.2: the perf and QA pass
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Bumps package.json to 0.11.2 for the release of the merged perf/QA pass (`20261225-claude-v1-perfqa-001`, merge 0f22aa0). That pass covers:
+  - fights animated off the main thread (V1-04, closer but not met);
+  - only posted gear safe from theft (V1-06);
+  - the reloaded tab keeps the company (V1-07);
+  - the shift clock-skew fix (V1-08);
+  - the away sheet in the guidance queue (V1-09);
+  - crew-proof parties (#11, accepted in `20261225-claude-decisions-003`).
+
+  The release record follows from release.sh. [Work log](worklogs/claude/20261225-claude-v0112-001.md).
