@@ -133,8 +133,6 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .rarity-card-epic { box-shadow: inset 0 0 0 3px var(--r-epic), 0 4px 0 #a8875e, 0 0 14px #8a4fc966; } .rarity-card-epic .v4-card-rarity { color: var(--r-epic); }
 .v4-reward-strip { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; font-weight: 800; font-size: .85rem; }
 .v4-reward-strip span { display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px; border-radius: 99px; background: #f1dcb6; animation: v4-pop .4s cubic-bezier(.2,1.6,.5,1) both; }
-.v4-loot-pop { background: #ffe59a !important; }
-.v4-loot-pop .v4-gear-icon { width: 24px; height: 24px; }
 @keyframes v4-pop { from { transform: scale(.4); opacity: 0; } }
 .v4-shift-result { padding: 16px; text-align: center; display: grid; gap: 8px; }
 .v4-shift-result h2 { margin: 0; color: var(--plum); font-size: 1.6rem; }
