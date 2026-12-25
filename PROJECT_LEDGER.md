@@ -3118,3 +3118,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-sewer`, PR #58.
 - Merged `6fd2070` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
 - Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-sewer-sync-001.md).
+
+<!-- change: 20261225-codex-stages-foundry-001 -->
+### 20261225-codex-stages-foundry-001 — art: SC-5 · Foundry Works battle scenes
+- 2026-12-25 UTC. Codex, queue item 14, `codex/stages-foundry` from `c705f19`.
+- Twelve new backdrops (1,975,364 bytes) and 16 scene slots. Four kept variant-1 files preserve their original bytes. New scenes use measured horizons y579–673. Maximum foreground edge share 0.287%, maximum horizon gap 20 px, closest same-kind pair 22.23/255. Reviewed the 390 px phone-width compositions with two dark unit silhouettes. The three-quarter mill rooms keep the cogs, bellows and crucible prominent. Deep variants lead toward illuminated office and machinery silhouettes while the fight foreground stays empty.
+- Scoped and cumulative validators pass. Staged ledger and whitespace checks exit 0. [Work log](worklogs/codex/20261225-codex-stages-foundry-001.md).
+- Next: Claude processes the sources and wires deterministic runtime selection.
+
+<!-- change: 20261225-codex-stages-foundry-sync-001 -->
+### 20261225-codex-stages-foundry-sync-001 — synchronize the Foundry Works stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-foundry`, PR #60.
+- Merged `4d99883` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
+- Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-foundry-sync-001.md).
