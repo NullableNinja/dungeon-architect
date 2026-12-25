@@ -3881,3 +3881,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Codex, queue item 19, branch `codex/competitor-sim`, PR #72.
 - Merged Claude’s `6a32b1c` into the published topic. Resolved the shared ledger and preserved both parent histories and the simulator source bytes.
 - The focused simulator tests and strict TypeScript check pass. The prior 60-seed study on the same simulator source passed 29 of 40 balance guards. [Work log](worklogs/codex/20261225-codex-competitor-sim-sync-001.md).
+
+<!-- change: 20261225-codex-qa-v011-001 -->
+### 20261225-codex-qa-v011-001 — independent phone QA on live v0.12.0 and branch v0.13.0
+- Date: 2026-12-25 UTC. Actor: Codex. Queue item 21, `codex/qa-v011`. Report and screenshot evidence.
+- Four 30-minute fresh companies and 36 ten-minute fixture sessions at 390×844 and 360×740 in touch-enabled Chromium. One fresh run used 4× CPU throttling. All 40 reload comparisons kept the checked state, 3/3 cached offline reloads worked, and no online browser errors were recorded. The focused save and board suite passed 50 tests. Both additional live Competitor Analysis smoke cases passed.
+- The v0.13 build sheet hides the selected tile at both sizes. The audit also covers two hire labels, the Postal party header, Autopilot touch targets, and slow Roll feedback under CPU throttling. [Audit](docs/audits/61_QA_V011.md) · [Work log](worklogs/codex/20261225-codex-qa-v011-001.md).
