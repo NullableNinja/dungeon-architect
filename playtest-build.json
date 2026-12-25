@@ -1,12 +1,12 @@
 {
-  "version": "0.11.0",
-  "milestone": "v0.11.0: the Nemesis — a rival hero party that returns each dungeon, remembers your last fight and brings a counter — and Board Meeting envelopes: sealed trade-off directives on the HQ desk twice a day that never expire",
+  "version": "0.11.1",
+  "milestone": "v0.11.1: the game no longer promises a 12-hour supervisor shift anywhere (the away sheet, the Since you left headlines and the rank-4 promotion now match the real taper)",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "bc177143e2b8ffab35056789115be5c389014c18",
-  "sourceTree": "c02e1154b0bf3b864df8b294d55979b280b6af63",
+  "sourceCommit": "8dc63d7a603a47ca9803479879aa8c2b854c9d55",
+  "sourceTree": "3571d613a51229f189db711ed029f20d7f54358d",
   "automatedTests": { "passed": 1684, "total": 1684, "skipped": 75, "phoneSmoke": "54/54" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "2980c99"
+  "previousDeployment": "87a19d6"
 }

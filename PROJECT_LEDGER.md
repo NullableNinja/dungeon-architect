@@ -2854,6 +2854,32 @@ Each commit must include at least one new change marker. Include date/time with 
 - v0.11.0 = v0.10.9 + doc 50 (7e58fae): a recurring rival party that remembers your last fight and brings one counter, with a trophy and Case File on defeat; sealed Board Meeting envelopes on the HQ desk with trade-off directives that never expire. Lead approves doc 50's numbers (docs/43). Every doc 44 guard holds (LONG_GUARDS 53/53 on the branch).
 - Evidence: [work log](worklogs/claude/20261225-claude-v0110-001.md); the clean-copy release checks follow.
 
+<!-- change: 20261223-claude-v0110-live-001 -->
+### 20261223-claude-v0110-live-001 — v0.11.0 verified live
+- Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.11.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages db8b675 (bundle index-_CwrFuL3.js) after 130 s. Live phone smoke: 54 passed .
+
+<!-- change: 20261225-claude-creative-001 -->
+### 20261225-claude-creative-001 — Creative direction charter, character style audit and the ChatGPT v1 package (docs 51, 52; queue item 11)
+- Date: 2026-12-25 UTC. Actor: Claude (Creative Director sub-agent for the v1 redesign). Worktree branch reset to local `v1-int` at 882a6cb (v0.11.0). One commit, docs only; not pushed; version unchanged.
+- **Doc 51 (charter):** pillars (papercraft scrapbook, infernal office, satire voice), 14 mobile-feel rules (scene ≥ 65% of the screen, HUD ≤ 56 px, modes as pop-overs, bottom sheets, icon-first grids, paper-doll gear, drag and drop, bulk ×10/Max, filling bars), art rules, copy voice, betterment tests, Priya's ethics rules, a one-page checklist, an empty review log.
+- **Character audit (doc 51 §8):** ~640 files measured. Proportions, fill (0.74), silhouette and outline match across monsters and heroes; the mismatch is gold trim (hero 18 gold pieces vs 10–12), faces (half-lidded human vs catchlit species faces), no hero faction colour (2% off-warm vs core monsters 11%) and the faceted champion busts (no edge, 12% gold). **Verdict: harmonise via a hero pilot (P-A house style vs P-B mascot), do not redo the monsters (360 files, 30 atlases); redo the 3 busts regardless.** Style bible in §9.
+- **Doc 52 (ChatGPT package):** §1 the pilot (READY, queue item 11, prompts and validator); doc 48 carry-over plus B7 Nemesis trophy and B8 stamp; a board art direction draft (pop-up diorama, composable path kits for any board shape) pending doc 53; item 5 proposed HOLD; item 8 palette fixed; package sections A–D ready to fill; the rollout plan.
+- **Evidence:** in-game check at 390×844 (vite preview port 4793, Playwright Chromium, golden saves raid-roll and 20h); reference sheets and scripts in `docs/style/character-audit/`. [Work log](worklogs/claude/20261225-claude-creative-001.md).
+- **Open:** Tommy's pick after the pilot; the lead flips item 11 to GO and rules on item 5; runtime edge bake for directors, investors, busts and office staff (lead); package reviews in later passes.
+
+<!-- change: 20261225-claude-queue-011 -->
+### 20261225-claude-queue-011 — ChatGPT queue: character pilot GO, board batch 5 on HOLD
+- Date: 2026-12-24 (America/Chicago); actor: Claude; task: v1 redesign, branch claude/focused-ptolemy-0g8hln.
+- Merged the creative director's first pass (6527dd4: docs/51 charter, docs/52 ChatGPT v1 package, docs/style/character-audit/). Queue item 11 (character style pilot, doc 52 §1) is GO so Tommy can send it; item 5 (ring-board batch 5) is HOLD because the board redesign (doc 53) will replace the ring boards; items 8 and 10 stay GO.
+
+<!-- change: 20261225-claude-v0111-001 -->
+### 20261225-claude-v0111-001 — version 0.11.1: offline copy tells the truth everywhere
+- Date: 2026-12-24 (America/Chicago); actor: Claude; task: Package B/C audit bug fixes, branch v1-int.
+- Package B and C audits found three places still promising a 12-hour (or "full 8 h") supervisor shift after v0.10.9's taper (a long absence banks about 56 min of pay): the rank-4 promotion line (removed; that perk is now effectively worthless and needs a real replacement in the Package C progression redesign), the "Since you left" capped headlines ("worked a short shift, then took a long lunch") and the away sheet's "(supervisors stopped at 12 h)" (now "pay tapers off after 30 min", from OFFLINE). Tests updated to the true copy.
+- Not shipped: the gold-find-aware auto-equip (Package B E6). Test-first it cut frontier gold-find slots 23 → under 60% (8 h) and 36 → 19 (20 h), but the stronger crew dropped tests/v08-board-bites' smart-vs-random fork guard from ≥ 6 to 4.2 points (it passes with the old equip). That is a balance change, so it is parked in tools/sim/proposals/ for the Package B economy rebalance; no guard was loosened.
+- Evidence: [work log](worklogs/claude/20261225-claude-v0111-001.md); the clean-copy release checks follow.
+
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
@@ -2993,3 +3019,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-24 UTC. Codex, on `gh-pages` from `db8b675`.
 - Built PR #39 source `ed0829c` for `/dungeon-architect/chatgpt-draft/`. The draft has independent saves, settings, locks, service worker scope and offline caches. Production assets retain their previous bytes.
 - Staging verified both games in one Chromium session, a persisted draft roll and offline launch for each scope. [Work log](worklogs/codex/20261224-codex-chatgpt-draft-publish-001.md).
+
+<!-- change: 20261224-claude-v0111-publish-001 -->
+### 20261224-claude-v0111-publish-001 — Publish v0.11.1 to GitHub Pages
+- Date: 2026-12-24 (America/Chicago); actor: Claude; task: V0.11.1 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source 8dc63d7a603a47ca9803479879aa8c2b854c9d55 (tree 3571d613a51229f189db711ed029f20d7f54358d) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1684 tests (75 skipped), phone smoke 54/54. Previous deployment 87a19d6.
+- Milestone: v0.11.1: the game no longer promises a 12-hour supervisor shift anywhere (the away sheet, the Since you left headlines and the rank-4 promotion now match the real taper)
+- Evidence: [work log](worklogs/claude/20261224-claude-v0111-publish-001.md); live verification follows.
