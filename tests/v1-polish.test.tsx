@@ -22,7 +22,7 @@ import { incidentCard, INCIDENT_ICON } from '../src/v04/ui/BattleControls';
 import { RARITY_LETTER } from '../src/v04/ui/GearScreen';
 import { AwaySheet } from '../src/v04/ui/AwayGoals';
 import { HomeScreen } from '../src/v04/ui/HomeScreen';
-import { HandbookDrawer } from '../src/v04/ui/help/Help';
+import { HandbookDrawer } from '../src/v04/ui/help/HandbookDrawer'; // v1.0 W8 C10: the drawer is its own chunk
 import { FIRST_HOME_MARK } from '../src/v04/ui/guide/Cues';
 import { endTour, startTour } from '../src/v04/ui/guide/Spotlight';
 import { DEPARTMENT_TOURS, stepTour } from '../src/v04/ui/guide/tours';
@@ -221,24 +221,24 @@ describe('R-047 Since you left headlines', () => {
     expect(news.length).toBeLessThanOrEqual(HEADLINES_MAX);
     // Package C C-12: past full pay (the taper) the time away is not the time paid for, so the line names the gold banked.
     expect(news[0]).toEqual({ id: 'supervisors', text: '2 supervisors banked 1.3K gold.' });
-    expect(sinceYouLeft(c3, summary({ hours: 0.4, awayHours: 0.4, dungeons: [line(1, 400), line(2, 900)], gold: 1300 }), today)[0]).toEqual({ id: 'supervisors', text: '2 supervisors kept the doors open for 24 min.' });
+    expect(sinceYouLeft(c3, summary({ hours: 0.4, awayHours: 0.4, dungeons: [line(1, 400), line(2, 900)], gold: 1300 }), today)[0]).toEqual({ id: 'supervisors', text: '2 supervisors ran dungeons for 24 min.' });
     expect(news[1]!.id).toBe('haul');
-    expect(news[1]!.text).toMatch(/^Best haul: .+, 900 gold\.$/);
+    expect(news[1]!.text).toMatch(/^900 gold from .+, your top earner\.$/);
     for (const h of news) expect(h.text).not.toMatch(GUILT_WORDS);
   });
   it('a capped shift is stated as a fact; one supervisor is named; gear is counted', () => {
     const capped = sinceYouLeft(c3, summary({ capped: true, hours: 8, awayHours: 30, dungeons: [line(1, 400), line(2, 100)] }), today);
-    expect(capped[0]!.text).toBe('2 supervisors worked a short shift, then took a long lunch.');
+    expect(capped[0]!.text).toBe('2 supervisors filed partial shifts.');
     const d1 = c3.dungeons[0]!;
     const one = sinceYouLeft(c3, summary({ hours: 0.45, dungeons: [line(d1.n, 50)], items: 3 }), today);
-    expect(one[0]!.text).toMatch(/ kept .+ open for 27 min\.$/);
+    expect(one[0]!.text).toMatch(/^27 min on the books at .+ with .+\.$/);
     expect(sinceYouLeft(c3, summary({ hours: 0.75, dungeons: [line(d1.n, 50)], gold: 50 }), today)[0]!.text).toMatch(/ banked 50 gold at .+\.$/); // C-12
-    expect(one[1]).toEqual({ id: 'gear', text: '3 pieces of gear came in with the haul.' });
+    expect(one[1]).toEqual({ id: 'gear', text: '3 pieces of gear came in while you were away.' });
     expect([shiftHours(0.25), shiftHours(6), shiftHours(6.5)]).toEqual(['15 min', '6 h', '6 h 30 min']);
   });
   it('one thing ready: a free hire, then today’s Briefing, then an empty Director’s Chair', () => {
     const fresh = newPlayerCompany('news-fresh');
-    expect(sinceYouLeft(fresh, summary({}), today).at(-1)).toEqual({ id: 'hire', text: 'A free hire is waiting at the Tavern.' });
+    expect(sinceYouLeft(fresh, summary({}), today).at(-1)).toEqual({ id: 'hire', text: '1 free hire at the Tavern.' });
     const noHire = { ...c3, tavern: { ...c3.tavern, candidates: [] } };
     const brief = sinceYouLeft(noHire, summary({}), today).at(-1);
     expect(brief?.id === 'briefing' || brief === undefined).toBe(true);
@@ -399,7 +399,7 @@ describe('small fixes', () => {
     expect(raid).toMatch(/<h2 className="v1p-overlay-title" id=\{`pick-/);
     expect(raid).toMatch(/<h2 className="v1p-overlay-title" id=\{`memo-/);
     expect(raid).toContain('title="Incident Report" level={2}');
-    expect(css('src/v04/ui/AwayGoals.tsx')).toContain('title="While you were away" level={2}');
+    expect(css('src/v04/ui/AwayGoals.tsx')).toContain('<Drawer open onClose={onClose} title="While you were away"'); // Package D 07: the family sheet's h2
     expect(css('src/v04/ui/Threat08.tsx')).toContain('<h3>Threat read');
   });
 });

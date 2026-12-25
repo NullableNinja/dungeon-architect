@@ -150,14 +150,14 @@ describe('v0.8 WP-10: staffing, names and bug sweep', () => {
     for (const gate of BOSS_GATES) expect(d.bosses[gate].length, gate).toBe(capacity(d, { kind: 'boss', gate }, after));
   });
   it('rooms have human names per theme, in route order, and no screen names a room by tile number', () => {
-    for (const theme of THEME_IDS) expect(new Set(ROOM_NAMES[theme]).size).toBe(8);
+    for (const theme of THEME_IDS) expect(new Set(ROOM_NAMES[theme]).size).toBeGreaterThanOrEqual(8); // doc 55: 8 to 12 a theme
     const c = crew(newCompany('names10'), [3, 3, 3, 3]);
     const d = dungeonOf(c, 1);
     const tiles = Object.keys(d.rooms).map(Number).sort((a, b) => a - b);
     expect(roomName(d, tiles[0]!)).toBe('The Copy Room');
     expect(roomName(d, tiles[1]!)).toBe('Lost & Found');
     expect(new Set(tiles.map(t => roomName(d, t))).size).toBe(tiles.length);
-    expect(roomName({ theme: 'crypt', rooms: Object.fromEntries(Array.from({ length: 10 }, (_, i) => [String(i), []])) }, 9)).toBe('Ossuary Admin Annex');
+    expect(roomName({ theme: 'crypt', rooms: Object.fromEntries(Array.from({ length: 10 }, (_, i) => [String(i), []])) }, 9)).toBe(`${ROOM_NAMES.crypt[9 % ROOM_NAMES.crypt.length]}${ROOM_NAMES.crypt.length > 9 ? '' : ' Annex'}`); // doc 55: crypt has 12 names now
     const staffed = autoStaff(c, 1);
     const html = renderToStaticMarkup(<CrewScreen company={staffed} act={act} />)
       + renderToStaticMarkup(<ManageDrawer company={staffed} act={act} n={1} target={{ tile: tiles[0]! }} onClose={() => {}} />)

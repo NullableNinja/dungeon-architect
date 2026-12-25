@@ -289,6 +289,7 @@ export function StatementDetails({ company, o }: { company: CompanyState; o: Rai
   const bones = o.bones ?? 0, gems = o.gems ?? 0;
   const rows = [
     ...(o.won ? [{ label: 'Raid pot, loot sack & hero purses', value: `+${abbreviate(o.gold)} gold`, tone: 'gain' as const }] : o.gold > 0 ? [{ label: 'Consolation (heroes downed)', value: `+${abbreviate(o.gold)} gold`, tone: 'gain' as const }] : []),
+    ...(o.streakPct ? [{ label: 'Desk streak bonus (in the gold above)', value: `+${o.streakPct}%`, tone: 'gain' as const }] : []), // v1.0 W2 R-074
     ...(o.stolenGold ? [{ label: <Term word="Theft" />, value: `−${abbreviate(o.stolenGold)} gold`, tone: 'loss' as const }] : []),
     ...(o.stolenItem ? [{ label: 'Treasure stolen', value: `${o.stolenItem.rarity} item`, tone: 'loss' as const }] : []),
     ...(o.souls ? [{ label: 'Souls collected', value: `+${abbreviate(o.souls)}`, tone: 'gain' as const }] : []),

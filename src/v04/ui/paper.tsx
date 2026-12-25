@@ -67,7 +67,8 @@ export const OverlayTurn = createContext<string | null>(null);
  * focus back on close, and shows only the top sheet when one opens another. Package D §9: it takes its turn in the one
  * overlay queue, so a sheet never opens over a promotion or a memo, and the game's own sheets wait for it to close.
  */
-export function Drawer({ open, onClose, title, children, wide = false }: { open: boolean; onClose: () => void; title: ReactNode; children?: ReactNode; wide?: boolean }) {
+export function Drawer({ open, onClose, title, children, wide = false, inline = false, className = '' }: { open: boolean; onClose: () => void; title: ReactNode; children?: ReactNode; wide?: boolean;
+  /** Render in place instead of in a portal (a sheet mounted at the app root, which static-markup tests render). */ inline?: boolean; className?: string }) {
   const id = useId();
   const turn = useContext(OverlayTurn);
   const queued = useOverlay(`sheet:${id}`, 'sheet', open && turn === null);
@@ -103,7 +104,7 @@ export function Drawer({ open, onClose, title, children, wide = false }: { open:
   };
   if (!shown) return null;
   const sheet = <div className={`ds-scrim v6-drawer-scrim${under ? ' is-under v10-under' : ''}`} onClick={onClose} inert={under || undefined} aria-hidden={under || undefined}>
-    <div ref={panel} className={`ds-sheet v6-drawer${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined} onClick={e => e.stopPropagation()}>
+    <div ref={panel} className={`ds-sheet v6-drawer${wide ? ' wide' : ''}${className ? ` ${className}` : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined} onClick={e => e.stopPropagation()}>
       <div className="ds-handle" aria-hidden="true" onPointerDown={onHandleDown} onPointerMove={onHandleMove} onPointerUp={onHandleUp} onPointerCancel={onHandleUp} />
       <header className="ds-ov-head v6-drawer-head">
         {below && <button type="button" className="ds-crumb v10-drawer-back ds-press" onClick={onClose} aria-label={`Back to ${below.title}`}><Icon name="back" /><span>{below.title}</span></button>}
@@ -114,5 +115,5 @@ export function Drawer({ open, onClose, title, children, wide = false }: { open:
     </div>
   </div>;
   // Portal to <body> so no screen's stacking context (e.g. Home's PLAY button) can sit above a drawer (art audit 4.6.1).
-  return typeof document !== 'undefined' && document.body ? createPortal(sheet, document.body) : sheet;
+  return !inline && typeof document !== 'undefined' && document.body ? createPortal(sheet, document.body) : sheet;
 }

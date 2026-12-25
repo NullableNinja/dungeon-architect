@@ -30,12 +30,12 @@ import type { Act } from '../act';
 import { announce } from '../a11y/announce';
 import { useBack } from '../nav';
 import { DragLayer } from './dragLayer';
-import { applyStaff, guardsAt, monsterName, postName, postPower, samePost, staffLines, staffSays, staffTone, staffVerdict, type StaffAt, type StaffCarry, type StaffVerdict } from './staffDrop';
+import { applyStaff, guardsAt, monsterName, postName, postPower, samePost, staffLines, staffSays, staffTone, staffVerdict, undoStaff, type StaffAt, type StaffUndoPost, type StaffCarry, type StaffVerdict } from './staffDrop';
 import '../system/staffboard.css';
 
 const say = (text: string) => announce(text, { kind: 'toast' });
 const Portrait = ({ m }: { m: Pick<MonsterInstance, 'look' | 'type'> }) => <span className="v5-portrait tiny" aria-hidden="true"><MonsterSprite look={m.look} type={m.type} /></span>;
-type Undo = { n: number; label: string; posts: { post: Post; uids: string[] }[] };
+type Undo = { n: number; label: string; posts: StaffUndoPost[] };
 
 export function StaffingBoard({ company, act, initialN }: { company: CompanyState; act: Act; initialN?: number }) {
   const frontier = company.dungeons.at(-1)!;
@@ -76,7 +76,7 @@ export function StaffingBoard({ company, act, initialN }: { company: CompanyStat
     if (!v.ok) { say(`${v.reason ?? 'Not allowed here.'} Nothing changed.`); putDown(true); return; }
     // What Undo puts back: the target post first, then the post the monster came from.
     const touched = [...(at === 'bench' ? [] : [at]), ...(by.from && !samePost(by.from, at === 'bench' ? null : at) ? [by.from] : [])];
-    const prev = touched.map(post => ({ post, uids: guardsAt(d, post) }));
+    const prev = touched.map(post => ({ post, uids: guardsAt(d, post), temps: tempsAt(d, post, company) })); // v1.0: Undo recalls a temp the drop sent home
     const { title, line } = staffLines(v, by.name, thereName(key));
     act(c => applyStaff(c, d.n, v, by), 'tap');
     setUndo({ n: d.n, label: `${by.name} → ${thereName(key)}`, posts: prev });
@@ -86,7 +86,7 @@ export function StaffingBoard({ company, act, initialN }: { company: CompanyStat
   const undoLast = () => {
     if (!undo) return;
     const u = undo;
-    act(c => u.posts.reduce((x, p) => station(x, u.n, p.post, p.uids.filter(uid => x.monsters.some(m => m.uid === uid))), c), 'tap');
+    act(c => undoStaff(c, u.n, u.posts), 'tap');
     setUndo(null); setCarry(null); say(`Undone: ${u.label}.`);
   };
 

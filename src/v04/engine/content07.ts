@@ -328,8 +328,9 @@ export function divisionTileText(id: DivisionTileId): { id: DivisionTileId; name
 }
 export const isDivisionTileId = (id: string): id is DivisionTileId => (DIVISION_TILE_IDS as readonly string[]).includes(id);
 
-// v0.8 WP-10: human room names. Eight per theme, assigned to a dungeon's minion rooms in route order; no tile numbers.
-export const ROOM_NAMES: Record<ThemeId, readonly string[]> = {
+// v0.8 WP-10: human room names, assigned to a dungeon's minion rooms in route order; no tile numbers. The draft eight
+// per theme; doc 55 (item 13) delivers the pools in roomNames.json, which win theme by theme (see ROOM_NAMES below).
+export const ROOM_NAMES_DRAFT: Record<ThemeId, readonly string[]> = {
   basement: ['The Copy Room', 'Lost & Found', 'The Boiler Room', 'Archive B', 'The Supply Closet', 'The Mail Room', 'Old Server Room', 'The Laundry'],
   crypt: ['The Quiet Wing', 'Ossuary Admin', 'The Urn Store', 'Records of the Dead', 'The Vestry', 'The Long Hall', 'Candle Stores', 'The Bone Annex'],
   vault: ['The Counting House', 'Safe Deposit', 'The Ledger Room', 'Petty Cash', 'The Strongroom', 'Audit Prep', 'The Coin Sorter', 'Bullion Bay'],
@@ -345,6 +346,27 @@ export const ROOM_NAMES: Record<ThemeId, readonly string[]> = {
   legal: ['The Law Library', 'The Contract Stacks', 'The Deposition Room', 'Corridor of Appeals', 'The Jury Box', 'The Sealing Room', 'Archive of Precedent', 'The Evidence Locker'],
   executive: ['The Open-Plan Lounge', 'The Golf Simulator', 'The Wine Cellar', 'The Glass Corridor', 'The Putting Green', 'The Helipad Lobby', 'The Portrait Gallery', 'The Trophy Cabinet'],
 };
+/**
+ * Doc 55 (item 13): `roomNames.json` `themes.<theme>`, a list of at least 8 distinct names of at most 28 characters, replaces
+ * that theme's draft; a missing or bad list keeps the draft. Room names are display text only (never saved), so an
+ * existing dungeon simply shows the new names.
+ */
+export function mergeRoomNames(data: unknown, drafts: Record<ThemeId, readonly string[]>): { value: Record<ThemeId, readonly string[]>; problems: string[] } {
+  const themes = (data as { themes?: Record<string, unknown> } | null | undefined)?.themes;
+  const value = { ...drafts }, problems: string[] = [];
+  if (data === undefined) return { value, problems };
+  if (!themes || typeof themes !== 'object') return { value, problems: ['roomNames: no themes'] };
+  for (const theme of Object.keys(drafts) as ThemeId[]) {
+    const list = themes[theme];
+    if (list === undefined) continue;
+    const ok = Array.isArray(list) && list.length >= 8 && list.every(n => typeof n === 'string' && n.trim().length > 0 && n.length <= 28) && new Set(list).size === list.length;
+    if (ok) value[theme] = list as string[]; else problems.push(`roomNames.${theme}: needs 8+ distinct names of 1-28 characters`);
+  }
+  return { value, problems };
+}
+const roomNamesLoaded = mergeRoomNames(parseText07(files['../content/roomNames.json']), ROOM_NAMES_DRAFT);
+warnRejected('roomNames', roomNamesLoaded.problems);
+export const ROOM_NAMES: Record<ThemeId, readonly string[]> = roomNamesLoaded.value;
 /** Name of the minion room on `tile`: its place in route order among the dungeon's rooms picks a themed name. */
 export function roomName(d: { theme: ThemeId; rooms: Record<string, unknown> }, tile: number): string {
   const order = Object.keys(d.rooms).map(Number).sort((a, b) => a - b);

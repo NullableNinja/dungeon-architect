@@ -31,7 +31,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .v4-locked { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px; border-radius: 14px; background: #2a1f31; color: #e8d3b5; font-size: .85rem; box-shadow: inset 0 0 0 1px #5a4550; }
 
 /* Paper surfaces & buttons */
-.v4-floor-card, .v4-rank-card, .v4-attr, .v4-soul-list li, .v4-candidate, .v4-monster-detail, .v4-item-detail, .v4-tavern-board, .v4-locked-card, .v4-card-pick, .v4-shift-result, .v4-sheet {
+.v4-floor-card, .v4-rank-card, .v4-attr, .v4-soul-list li, .v4-candidate, .v4-monster-detail, .v4-item-detail, .v4-tavern-board, .v4-locked-card, .v4-card-pick, .v4-shift-result {
   background: var(--paper); border-radius: 16px; box-shadow: inset 0 0 0 2px var(--line), 0 4px 0 #1d1522; }
 .v4-primary, .v4-secondary, .v4-buy, .v4-buy-max { border: 0; border-radius: 12px; font-weight: 800; padding: 10px 14px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; transition: transform .08s; }
 .v4-primary { background: linear-gradient(#d9734f, var(--burgundy)); color: #fff6e6; box-shadow: 0 4px 0 #4a1f2c, inset 0 1px 0 #fff4; text-shadow: 0 1px 0 #0005; }
@@ -129,8 +129,6 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .rarity-card-epic { box-shadow: inset 0 0 0 3px var(--r-epic), 0 4px 0 #a8875e, 0 0 14px #8a4fc966; } .rarity-card-epic .v4-card-rarity { color: var(--r-epic); }
 .v4-reward-strip { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; font-weight: 800; font-size: .85rem; }
 .v4-reward-strip span { display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px; border-radius: 99px; background: #f1dcb6; animation: v4-pop .4s cubic-bezier(.2,1.6,.5,1) both; }
-.v4-loot-pop { background: #ffe59a !important; }
-.v4-loot-pop .v4-gear-icon { width: 24px; height: 24px; }
 @keyframes v4-pop { from { transform: scale(.4); opacity: 0; } }
 .v4-shift-result { padding: 16px; text-align: center; display: grid; gap: 8px; }
 .v4-shift-result h2 { margin: 0; color: var(--plum); font-size: 1.6rem; }
@@ -206,18 +204,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
 /* Tabs, toast, ceremony, sheet */
 
-.v4-ceremony { position: absolute; inset: 0; z-index: 60; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 24px; text-align: center; color: #fff3dc; background: radial-gradient(circle at 50% 35%, #8a5a2c 0%, #3a2a40 60%, #1d1522 100%); animation: v4-in .3s ease-out; overflow: hidden; }
-.v4-ceremony .v4-rank-badge { width: 120px; height: 120px; font-size: 3rem; animation: v4-badge .9s cubic-bezier(.2,1.5,.4,1) both; }
 @keyframes v4-badge { from { transform: scale(.2) rotate(-30deg); opacity: 0; } }
-.v4-ceremony small { text-transform: uppercase; letter-spacing: .2em; color: #e8c98d; font-weight: 800; }
-.v4-ceremony h2 { margin: 0; font-size: 2rem; color: #ffd76a; }
-.v4-ceremony p { margin: 0; max-width: 320px; }
 .v4-unlock { padding: 8px 12px; border-radius: 12px; background: #fff3dc22; font-weight: 800; color: #ffe29a; }
-.v4-confetti i { position: absolute; top: -12px; left: calc(var(--i) * 4.2%); width: 8px; height: 14px; background: hsl(calc(var(--i) * 37deg) 80% 62%); animation: v4-confetti 2.4s calc(var(--i) * 40ms) ease-in forwards; }
-@keyframes v4-confetti { to { transform: translateY(110vh) rotate(calc(var(--i) * 70deg)); } }
-.v4-sheet-backdrop { position: absolute; inset: 0; z-index: 55; background: #0008; display: grid; align-items: end; }
-.v4-sheet { margin: 8px; padding: 16px; display: grid; gap: 12px; }
-.v4-sheet h2 { margin: 0; color: var(--plum); }
 .v4-toggle { display: flex; align-items: center; gap: 10px; font-weight: 700; }
 .v4-toggle input { width: 22px; height: 22px; accent-color: var(--burgundy); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } }

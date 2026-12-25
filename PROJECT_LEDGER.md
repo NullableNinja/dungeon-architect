@@ -4638,3 +4638,280 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Gates:** tsc 0; full vitest (on 0d672ea) 164 files passed / 13 skipped, 2384 tests passed / 78 skipped / 0 failed; `LONG_GUARDS=1` v10-balance 54/54; build OK; 16 validators PASS; full phone e2e (`vite preview --port 4847`, `--retries=1 --trace off`) 117 passed, 1 skipped, 0 failed, 0 flaky; touched suites and 3 e2e files rerun after the last fixes, all passed.
 - **Speed (4× CPU, no GPU, interleaved with a v1-next build):** pan 20 h 227–237 frames vs 217–239 before; 3 h 44–49 fps vs 42–51; raid probe 20 h 58 vs 57 fps, 3 h 58 vs 58.
 - **Screens:** prototype-vs-build sheets in `docs/proposals/prototypes/pkg-A/shots/build/`. Board share 61% at 390×844, 48% at 360×640 (v1-next: 48% at 390×844). [Work log](worklogs/claude/20261225-claude-dungeons-first-002.md).
+
+<!-- change: 20261225-claude-v0220-live-001 -->
+### 20261225-claude-v0220-live-001 — v0.22.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.22.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages cc1cb8e (bundle index-AibberUa.js) after 50 s. Live phone smoke: 1 failed 84 passed 1 passed .
+<!-- change: 20261225-claude-qa-vera-001 -->
+### 20261225-claude-qa-vera-001 — QA (Vera, doc 65 B2) VQ-01: an empty card hand no longer locks Competitor Analysis
+- Date: 2026-12-25 UTC. Actor: Claude (QA). Branch `claude/v1-qa-vera`, base 3e7a5a2 (v0.22.0). Area: Competitor Analysis engine.
+- **High, fixed:** an Exclusivity Deal with all four active slots at Lv 5 dealt an empty hand; nothing could leave the pick stage and no new visit could start, even after a reload. Now the owed pick lapses and the day ends (`dealHand` in siteVisit.ts; save repair waits at dusk). No value changed.
+- Evidence: tests/v022-qa-vera-01.test.ts 3/3 (3 failed before); site-visit suites 186/186; tsc 0. [Work log](worklogs/claude/20261225-claude-qa-vera-001.md).
+<!-- change: 20261225-claude-qa-vera-002 -->
+### 20261225-claude-qa-vera-002 — QA (Vera, doc 65 B2) VQ-02: a second-copy Training point pays once, for a Case Files hero
+- Date: 2026-12-25 UTC. Actor: Claude (QA). Branch `claude/v1-qa-vera`. Area: Competitor Analysis Field Agents (engine + FieldAgents sheet).
+- **High, fixed:** re-recruiting the same "second copy" applicant (or any walk-in look) paid a Training point every visit: 71 points in 30 instant visits, all five records on a Seniority-0 agent. Now each Case Files card pays once (`FieldAgent.copies`, saved and repaired); walk-ins pay none (docs/58 §5.1). No value changed.
+- Evidence: tests/v022-qa-vera-02.test.ts 2/2 (both failed before); site-visit agent suites pass; tsc 0. [Work log](worklogs/claude/20261225-claude-qa-vera-002.md).
+<!-- change: 20261225-claude-qa-vera-003 -->
+### 20261225-claude-qa-vera-003 — QA (Vera, doc 65 B2): the v0.22 exploit and economy audit, its probes and the guard runs
+- Date: 2026-12-25 UTC. Actor: Claude (QA). Branch `claude/v1-qa-vera`. Docs, skipped probes and a report-only simulator file; no engine, UI or balance change.
+- [Audit](docs/audits/2026-12-25-v022-qa-vera.md): Critical 0 · High 2 (VQ-01, VQ-02, fixed in -001 and -002) · Medium 6 open (VQ-03/04 Renovate: fire code and unbanked pay, Dungeons tab; VQ-05 Industry Report replays; VQ-06/07 save guard: Director level, parked division dungeons; V1-02 still Tommy's) · Low 17 open (VQ-13, rules batch 1, becomes High when that ships).
+- Guards: `LONG_GUARDS` 54/54 on v0.22.0 and on the tip; doc 44 §8.2 4-seed run (flag on) all green; the dedicated idle depth ratio sits exactly at its 1.5× limit.
+- For the lead, not changed: sudden death's ×6 heals cost the crew 4–33 points where the heroes bring a healer (timeouts); √6 like DoT ticks is recommended. First hour: D2 at 105–133 min, inside the guarded 1.2–6 h band; the D2 champion (6 tries on 3 seeds) is the wall, for Tommy's playtest.
+- Evidence: probes 52/52 (`VERA22_PROBES=1`); full suite 2,220 passed / 0 failed; tsc 0; build OK; `site-visit.e2e` 12/12 on preview port 4863. [Work log](worklogs/claude/20261225-claude-qa-vera-003.md).
+<!-- change: 20261225-claude-qa-vera-004 -->
+### 20261225-claude-qa-vera-004 — QA (Vera): merge the target branch (v0.23.0) into `claude/v1-qa-vera`; gates on the merge
+- Date: 2026-12-25 UTC. Actor: Claude (QA). Merges origin/claude/focused-ptolemy-0g8hln at f702cb4 onto 8633d6b. Only the ledger conflicted (append-only; both kept).
+- Evidence on the merge: tsc 0; vitest 2,345 passed / 0 failed; `VERA22_PROBES` 52/52; `LONG_GUARDS` 54/54; build OK; `site-visit.e2e` 12/12 (preview port 4863). The audit's numbers are from v0.22.0; v0.23.0's raid screen is UI. [Work log](worklogs/claude/20261225-claude-qa-vera-004.md).
+
+<!-- change: 20261225-claude-v0230-live-001 -->
+### 20261225-claude-v0230-live-001 — v0.23.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.23.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 01b9de5 (bundle index-MuBKnFKv.js) after 50 s. Live phone smoke: 1 failed 102 passed 1 passed .
+
+<!-- change: 20261225-claude-v0240-001 -->
+### 20261225-claude-v0240-001 — version 0.24.0: the Crew Org Chart and monster file, Vera's QA fixes, gentler sudden-death heals
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merged on v0.23.0, each through `claude/v1-next`:**
+  - The Crew screens (`claude/v1-crew-screens` fe4dc61, `20261225-claude-crew-screens-001`, cloud session). Conflicts were in 5 stylesheets and the CSS baseline. Where both sides had deleted selectors from one list, only the selectors both kept stay; every dropped class was checked as unused in `src/v04/ui`. The baseline was regenerated and only shrinks.
+  - Vera's exploit and economy pass (`claude/v1-qa-vera` d6396b0, `20261225-claude-qa-vera-*`, `docs/audits/2026-12-25-v022-qa-vera.md`): VQ-01, an Exclusivity Deal with every slot maxed could lock the Competitor Analysis; VQ-02, Field Agents' second copy paid a Training point every visit. No balance values changed.
+- **Change:** sudden-death heals now scale by `speed^suddenDeathHealExp` (0.75, about 3.8×). Hits stay 6× and damage over time √6. The banner now says it. See the doc 43 decision row.
+- **Battle replay fixture:** re-recorded (38 of 600 battles change: the ones that reach sudden death with a healer). Its `engine` field says so.
+- **Gates:**
+  - tsc 0.
+  - Full vitest: 2377 passed, 0 failed (with the √6 value; heals are the only change since).
+  - `LONG_GUARDS=1` v10-balance + pkgA-balance + replay: 61/61 at 0.75. At 0.5, the dedicated-player guard failed on one seed (fill at 8 h 85.2 against 90); at 1, it passes.
+- Full gates in `release.sh 0.24.0`. [Work log](worklogs/claude/20261225-claude-v0240-001.md).
+<!-- change: 20261225-claude-popups-001 -->
+### 20261225-claude-popups-001 — the pop-up family, 1 of 4: reveals and ceremonies are takeovers (Package D prototype 07)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, cloud sub-agent of the lead). Branch claude/v1-popups on 291ba53. Not merged; version unchanged.
+- Reviewed and kept the unledgered "WIP popups" snapshot (1e82361): `shell/Popup.tsx` (Popup, Takeover, Popover on the one queue, with focus, Back and the battle hold) and its conversions. This entry covers its takeovers: the promotion, the reward reveal, the Treasury and Tavern ×N grids, Welcome aboard and the Grand Opening; the dead `ChestReveal` and its CSS removed.
+- Fixed on screen: reveal-grid names unreadable on the dark desk; "Tap to file" invisible (a11y.css rule deleted); no focus ring on a dialog title that is only read. Champion/Nemesis intro (`RaidJuice.tsx`) converted with the smallest edit. Removed the committed self-referencing `tests/e2e/node_modules` symlink.
+- New `tests/v1-popup-family.test.tsx`. Evidence for the whole family is in 20261225-claude-popups-004. [Work log](worklogs/claude/20261225-claude-popups-001.md).
+
+<!-- change: 20261225-claude-popups-002 -->
+### 20261225-claude-popups-002 — the pop-up family, 2 of 4: popups and sheets
+- Date: 2026-12-25 UTC. Actor: Claude (front-end). Branch claude/v1-popups. Not merged; version unchanged.
+- From the WIP and kept: the unlock memo, shift report and second-tab lock as `Popup`; the away sheet and Settings as the shared `Drawer` (their own backdrops, ✕ and z-index rules deleted).
+- Fixed: a popup without art lost its actions below a tall body (now a flex column); Settings' Motion segment overlapped its caption inside the Drawer (`.ds-ov-body` rows max-content). Remodel's "Discard N changes?" is the family's alertdialog `Popup` (names kept; `.dl-ask` deleted). Dead `.v5-welcome` / `.v5-memo-seal` rules deleted. [Work log](worklogs/claude/20261225-claude-popups-002.md).
+
+<!-- change: 20261225-claude-popups-003 -->
+### 20261225-claude-popups-003 — the pop-up family, 3 of 4: pop-overs
+- Date: 2026-12-25 UTC. Actor: Claude (front-end). Branch claude/v1-popups. Not merged; version unchanged.
+- From the WIP and kept: the bulk-buy chip and the Branch Offices chips on `Popover` (`.em-pop` deleted). Added prototype 07's caption (the chip's name) over the options. [Work log](worklogs/claude/20261225-claude-popups-003.md).
+
+<!-- change: 20261225-claude-popups-004 -->
+### 20261225-claude-popups-004 — the pop-up family, 4 of 4: the inventory (docs/66) and the gates
+- Date: 2026-12-25 UTC. Actor: Claude (front-end). Branch claude/v1-popups. Not merged; version unchanged; no deploy.
+- New `docs/66_POPUP_FAMILY.md`: the family's rules and every pop-up in `src/v04/ui/**` with its status. Converted 17 (8 takeovers, 4 popups, 2 sheets, 2 pop-over sites, the dead `ChestReveal` removed); already the family: 33 `Drawer` sites, the Menu, the toast; 11 left for the raid, Handbook, copy, Package A and Package D polish teams (listed with what to do).
+- CSS selectors before (291ba53~2) → after: older sheets 5,049 → 4,912; system 348 → 382; total 5,397 → 5,294.
+- A rich popup body reads from the left. Two e2e waits made robust under load (no button names changed). Dead `.v4-loot-pop` deleted.
+- **Gates (final tree):** tsc 0; vitest 2181 passed / 77 skipped / 0 failed; `LONG_GUARDS=1` v10-balance 54/54; build OK; 16 art validators PASS; phone e2e 43/43 (local config, `vite preview --port 4851`, `--retries=1 --trace off`); screenshots 390×844 DSF 2 before/after of every family except the champion intro and the remodel discard (unit-tested).
+- **Shared files touched:** `shell/Popup.tsx`, `shell/overlay.ts` (WIP), `system/system.css`, `paper.tsx` (WIP: Drawer `inline`, `className`), `V04App.tsx` (WIP), `RaidJuice.tsx`, `FranchiseEditor.tsx`, `tests/fixtures/css-baseline.json`, `tests/e2e/tabs.e2e.mjs`, `tests/e2e/a11y.e2e.mjs`. [Work log](worklogs/claude/20261225-claude-popups-004.md).
+
+<!-- change: 20261225-claude-popups-005 -->
+### 20261225-claude-popups-005 — the pop-up family merged with claude/v1-next (Package A, Package D polish, raid redesign, Crew screens)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, cloud sub-agent of the lead). Merge of origin/claude/v1-next (f272692) into claude/v1-popups (fba70d9); merge, not rebase. Version unchanged; no deploy.
+- **Conflicts resolved, both sides' intent kept:** `RewardReveal.tsx` (Package D's ladder: tier pacing, haptic, collect beat and skip gate, now inside the family `Takeover`, which gained a `frameRef` prop for it); `V04App.tsx` (the promotion's H-tier ladder and sound plan inside the `Takeover`; the old `SettingsSheet` stays gone; the calm HQ desk untouched); `AwayGoals.tsx` (the family button with v1-next's `collectNow` and last-shift headline); `BranchOffices.tsx` (the family pop-over and the permanent-supervisor reward imports); CSS selector lists in `paper.css`, `theme09.css`, `v04.css`, `v06.css` keep only the selectors both sides kept; ledger keeps both histories; `css-baseline.json` = the per-sheet minimum of both sides, then regenerated (older sheets only went down).
+- **Converted on the merge:** Package A's Performance review (`results/Stars.tsx`) borrowed the `.v4-ceremony` / `.v1-letter` frame rules this work deleted; it is now a `Takeover` with a `.ds-letter` (smallest edit, names and data attributes kept). Package D's HQ desk has no pop-ups; the Crew monster file uses the shared `Drawer`; Crew's own pop-over already matches the family (listed for the Crew team in docs/66), as is Package A's project overlay.
+- **CSS selectors:** claude/v1-next 5,203 older / 677 system / 5,880 total → merged 5,065 / 711 / 5,776.
+- **Gates (merged tree):** tsc 0; vitest 164 files, 2378 passed / 78 skipped / 0 failed; `LONG_GUARDS=1` v10-balance 54/54; build OK; 16 art validators PASS; phone e2e 54/54 (local config, `vite preview --port 4851`, `--retries=1 --trace off`), no flakes. Screenshots of the merged promotion, chest reveal, Treasury grid and away sheet at 390×844 looked at. [Work log](worklogs/claude/20261225-claude-popups-005.md).
+<!-- change: 20261225-claude-v1-wire-001 -->
+### 20261225-claude-v1-wire-001 — v1.0 C8 and C12: doc 48 art on its screens, doc 60 class glyphs, item 13 copy in the runtime
+- Date: 2026-12-25 UTC. Actor: Claude (cloud session, handed over from the lead). Branch `claude/v1-v1-wire` on 6c3d2ee; finishes the unreviewed WIP snapshot 48e7628. Not merged; version unchanged.
+- **Doc 48 art, now wired** (each keeps its stand-in as the fallback; the CSS it replaced is deleted):
+  - letterhead on the promotion letter;
+  - stamps through `stampArtUrl`: OFFER (Silent Partners signing), PASSED (Internal Audit, which drew the AUDITED art under a PASSED label), CASE CLOSED (the Case Files claim reveal), SEATED, UNSEATED and VACANT (Directors cards), NEMESIS DEFEATED (raid statement);
+  - seating chart (Directors header, 13 seats in rows of at most seven), division tabs (the Dungeons switcher), mugshot wall (Case Files windows);
+  - photo kit: black corners on joined Lords' polaroids, the silver clip on a Director card, the brass clip on the Buyout boardroom photo;
+  - permit emblem (Remodel permit meter), Remodel emblem (Remodel header, its unlock memo), synergy thread and pins (Remodel plan), Nemesis trophy (HQ Nemesis wall, the rivalry file).
+- **Fixed on review:** the doc 48 story and champion frames are cream but kept the old dark frames' caption inks, so Special Case names were invisible (four tokens in `v09.css` → ink navy and muted ink, per the art NOTES); division tab names overlapped the emblem; the permit emblem took its own row; the synergy thread was 2 px on screen; a committed self-referential `tests/e2e/node_modules` symlink removed.
+- **Doc 60:** class glyphs on the Directors "Next raid" party, a Daily Briefing class objective and the Case Files class page heading. **Not wired:** the Dividend certificate (no Dividend pays out in the game; Dividends are only in the Package C prototype).
+- **Town tab icon:** left as is: no ui-kit town icon, and the Town buildings do not read at 24 px. For ChatGPT: a ui-kit style Town icon.
+- **Item 13 (doc 55, PR #44):**
+  - R-089 class lines: the lead hero's class joins the mid-raid, heroes-win and heroes-lose rotations, and a generated party opens with a class intro (`partyQuotes`; no engine RNG drawn; story parties, champions and the Nemesis keep their lines);
+  - room-name pools from `roomNames.json` (12 a theme for the six originals; a bad list keeps the draft);
+  - the code-held table: 113 rows applied, 3 identical. **Skipped (5):** RaidView HandPlayInvite ×2 (raid team), DungeonsScreen HandPlayInvite ×2 (Dungeons team, one identical anyway), boardMeeting "Hostile Audit" → "Revenue Audit" (the Handbook's Board Meetings page, Handbook team, quotes the name). Also kept for the same reason: the Nemesis counter "steel-toed boots" (the Handbook's Nemesis page quotes it).
+- **Evidence:**
+  - tsc 0; vitest 151 files, 2183 passed / 77 skipped (new `tests/v1-wire.test.tsx`, 8);
+  - `LONG_GUARDS=1` v10-balance: 54 passed (359 s);
+  - build OK; dist +4.6 KB (50,357,733 → 50,362,386 bytes), main chunk +4.7 KB; no new art files, each piece downloads only when shown;
+  - phone e2e (local config, `vite preview --port 4859`, `--retries=1 --trace off`): 85 passed, 1 skipped, 0 flaky;
+  - 16 validators PASS; art processor test OK; bake check 614/614;
+  - before/after screenshots at 390 × 844, DSF 2, of every wired piece (scratchpad, not committed).
+- **Shared files touched:** `Directors.tsx`, `Divisions.tsx`, `FloorPlan.tsx`, `FranchiseEditor.tsx`, `Unlocks.tsx`, `AuditView.tsx`, `CaseFiles.tsx`, `DailyBriefing.tsx`, `reward/RewardReveal.tsx`, `special/Special.tsx` and `special.css`, `art.tsx`, `art05.tsx`, `v1-screens.css`, `v09.css`, `v09-remodel.css`; copy in `guide/tours.ts`, `guide/Cues.tsx`, `polish/headlines.ts`, `polish/ShiftReport.tsx`, `ux2/StopCue.tsx`, `engine/nemesis.ts`, `engine/boardMeeting.ts`; engine `linePools.ts`, `content.ts`, `content07.ts`, `raid.ts` (one line); `tests/fixtures/css-baseline.json` (`v09-remodel.css` 92 → 91).
+- **Open:** the Remodel chip emblem (`HomeScreen.tsx`), the Handbook Remodel page, Personnel files clips and corners (Crew team), the raid HUD glyphs (raid team), the kraft photo corner (no screen), the Town icon and Dividend certificate. The seating chart's seven-chair row has a faint seam where a chair slice repeats. [Work log](worklogs/claude/20261225-claude-v1-wire-001.md).
+<!-- change: 20261225-claude-v1-wire-002 -->
+### 20261225-claude-v1-wire-002 — merge origin/claude/v1-next into the v1-wire branch
+- Date: 2026-12-25 UTC. Actor: Claude (cloud session), at the lead's request. Merges `origin/claude/v1-next` (raid redesign, Packages A and D, Handbook pages, Crew screens) into `claude/v1-v1-wire` on 1d64878. Version unchanged.
+- **Conflicts:**
+  - `tours.ts`: v1-next's new steps and targets, the doc 55 lines where the step is unchanged.
+  - `RewardReveal.tsx`: v1-next's ladder shake with the inked reveal stamp.
+  - `StopCue.tsx`: v1-next's retired Clock out stands, so the doc 55 clock-out rows are dropped ("Keep playing" kept).
+  - `v1-polish.test.tsx`: v1-next's version.
+  - Ledger: both sides kept.
+- **After the merge:**
+  - class lines now alternate with the generic pool on separate rotations (v1-next's 20-minute session test caught a repeat across classes);
+  - the silver clip (doc 48 A8) pins the new Crew monster file's polaroid, the Personnel files placement;
+  - two v1-next tests updated to this branch's copy and art.
+- **Evidence:**
+  - tsc 0; vitest 164 files, 2380 passed / 78 skipped;
+  - `LONG_GUARDS=1` v10-balance: 54 passed (386 s);
+  - build OK, +5.0 KB dist and +4.8 KB main chunk over v1-next alone;
+  - phone e2e (`vite preview --port 4859`, `--retries=1 --trace off`): 107 passed, 1 skipped, 0 flaky;
+  - 16 validators PASS; CSS baseline unchanged after regeneration.
+- [Work log](worklogs/claude/20261225-claude-v1-wire-002.md).
+
+<!-- change: 20261225-claude-ca-rest-001 -->
+### 20261225-claude-ca-rest-001 — Competitor Analysis: the walk's doorway layer (event rooms, the Bullseye's secret door, the CEO's door)
+- Date: 2026-12-25 UTC. Actor: Claude (engineer). Branch `claude/v1-ca-rest` from v0.22.0. Closes the P11 hand-back "the doors have a lookup but no doorway layer".
+- `src/v04/ui/siteVisit/doorways.tsx` (pure): a door at each stop where one belongs, from the visit's known day kinds (no random stream, no visit change). `STAND_INS.doors` lists the day kinds that get a door and each door kind's manifest ids (`{biome}_door` today), drawn through the existing `caUrl` lookup, else the CSS stand-in arch. CA-2 to CA-5's doors draw by manifest id alone.
+- The walk draws them past the agent's stop (off during fights). The Bullseye and CEO sheets cover the floor, so each sheet's kicker shows today's door as a badge from the same lookup. The CEO door's world no longer snaps back a day under its sheet.
+- Evidence: tsc 0; the 16 Site Visit suites + `ca1-art-wiring` 215 passed (new `v2-site-visit-doorways` 4); siteVisit.css baseline 556 → 567 (that entry only); build OK; screenshots at 390×844 DSF 2 looked at and fixed (sheet cover, snap-back, badge overlap). [Work log](worklogs/claude/20261225-claude-ca-rest-001.md).
+- Shared files touched: `tests/fixtures/css-baseline.json` (siteVisit.css entry only).
+
+<!-- change: 20261225-claude-ca-rest-002 -->
+### 20261225-claude-ca-rest-002 — Competitor Analysis: doc 58 §14 guard study re-run; model-fidelity fixes; a report with recommended values
+- Date: 2026-12-25 UTC. Actor: Claude (engineer). Branch `claude/v1-ca-rest`.
+- PR #72's proposal study **did not load** on today's tip (the live 77-card pool broke its v1 lookup); fixed, 23/40 as the integration receipt. Its Contract Terms now match the engine's rules (second aide 0.7/0.8 on its own stream, the Mystery toll before the Mystery, only day 29's Break Room closed); tree price reads `TREE_COST`. No balance number changed.
+- Guards after: 23/40 (`extra_elite_aide` now passes, −4.17; `no_break_room` now fails honestly, −1.88). The shipped-engine study (the authority): every chapter 18.33–33.75 (Slagworks' proposal-model miss is the model's stale leanings), pay below a raid everywhere, class spread fails chapters 3–8.
+- **For the lead** ([report](docs/audits/2026-12-25-ca-guards.md)): Foes +10% → +5% (−4.79); the toll 5% → 20% (−3.96); replace One fewer reroll and No Break Room (no value reaches −3). Card concentration is items 24/25; full meta ch1 is Tommy's.
+- Evidence: proposal study 5 passed, byte-identical twice; shipped-engine study passed its asserted guards; sim tsc clean apart from the untouched `goldfind-equip` pending test; root tsc 0. [Work log](worklogs/claude/20261225-claude-ca-rest-002.md).
+
+<!-- change: 20261225-claude-ca-rest-003 -->
+### 20261225-claude-ca-rest-003 — Competitor Analysis: the Chaperone without the run-skill echo, and doc 58's Merger hooks (build rules 3); balance re-run and retune
+- Date: 2026-12-25 UTC. Actor: Claude (engineer). Branch `claude/v1-ca-rest`. Closes the P7 hand-back (Merger hooks needing engine changes) and the P8 finding (the Chaperone echoes run skills).
+- **Engine** (`battle.ts`, optional and inert when absent; the 600-battle corpus replays identically): `Combatant.noSkills`; `SkillMod.burnStacks/all/crit`; `BattleMods.frozenTakenPct/thornsShock/poisonLeechPct/critBleedPct`. **Site Visit:** `BUILD_RULES` 3. The Chaperone fires only its species skill. Each Merger plays doc 58 §6.3's hook from `MergerSpec.hooks`, replacing P7's cadence and stat-line stand-ins. Fights saved under rules 1–2 replay as played. Seven Merger effect lines now say what they do.
+- **Balance:** the hooks alone move nothing (Mergers are in 2–7% of day-30 builds). Stopping the echo cost 3–5 points everywhere (chapters 2, 7 and 8 fell under 18%). **Retune (lead's delegated call; new fights only):** `VISIT.dayGrowth` 1.048 → 1.047 (P8 had raised it for the Chaperone with its echo), Pandemonium 1.05 → 1.049, Undertow's CEO hit 1.45 → 1.41. After, on the shipped engine: first visit 27.92; chapters 18.33–33.33; RE a minute ≤ 55% / 47% of a raid at 1× / 4×; tree 41.2 visits; full meta ch8 43.13 (ch1 91.04 as before, for Tommy). Class spread and top card unchanged misses (report §7; items 24/25).
+- Evidence: tsc 0; full vitest 155 files, 2229 passed / 77 skipped / 0 failed; new `v2-site-visit-merger-hooks` 8; shipped-engine and proposal studies as above (proposal JSON byte-identical). [Report](docs/audits/2026-12-25-ca-guards.md) · [Work log](worklogs/claude/20261225-claude-ca-rest-003.md).
+- Shared files touched: `src/v04/engine/battle.ts` (new optional fields only).
+
+<!-- change: 20261225-claude-ca-rest-004 -->
+### 20261225-claude-ca-rest-004 — Competitor Analysis: no CEO or elite fight stalls past sudden death (Tommy's "neither of us could kill the other"), asserted
+- Date: 2026-12-25 UTC. Actor: Claude (engineer). Branch `claude/v1-ca-rest`. Test only.
+- `tests/v2-site-visit-fight-bound.test.ts`: (1) real visits under Auto, 8 chapters × 8 classes × 2 seeds at expected and full meta, every elite, ambush and CEO fight; (2) an unkillable stress build (survival cards maxed, 10M HP) against every rival's elites and CEO on days 10/20/30/60, at no meta and full meta (512 fights). Asserts no stalemate, ≤ 3 sudden-death rounds a phase (cap 10), each round within the 120-action cap.
+- Measured first: 4,124 Auto fights, 0 stalls, ≤ 1 round; 1,024 stress fights, 0 stalls, ≤ 2 rounds. Test 2 passed (4.7 s). [Work log](worklogs/claude/20261225-claude-ca-rest-004.md).
+
+<!-- change: 20261225-claude-ca-rest-005 -->
+### 20261225-claude-ca-rest-005 — Competitor Analysis remainder: the Mystery door's plaque centred; every gate on the branch tip
+- Date: 2026-12-25 UTC. Actor: Claude (engineer). Branch `claude/v1-ca-rest`. One existing CSS rule (no selector added).
+- Gates: tsc 0; full vitest 2229 passed / 77 skipped / 0 failed; `LONG_GUARDS` v10-balance 54/54 (318 s); build OK; 16 validators PASS; e2e (webServer `vite preview --port 4869`, `--retries=1 --trace off`): site-visit 12 passed, full phone suite 85 passed / 1 skipped (existing) / 0 failed / 0 flaky; doorway screenshots at 390×844 DSF 2 looked at and fixed. [Work log](worklogs/claude/20261225-claude-ca-rest-005.md).
+
+<!-- change: 20261225-claude-ca-rest-006 -->
+### 20261225-claude-ca-rest-006 — Competitor Analysis remainder merged with `origin/claude/v1-next`; the proposal-model figure corrected
+- Date: 2026-12-25 UTC. Actor: Claude (engineer). Branch `claude/v1-ca-rest`. Merges f272692 at the lead's request (merge, not rebase). Only the ledger conflicted: both sides' entries kept, 541 markers, no duplicates. v1-next touches none of this branch's engine, Site Visit or simulator files.
+- **Correction to -003:** on the final tip the proposal model is **20/40, not 23/40**. Its v1 base reads `VISIT.dayGrowth`, and my "after" run predated the retune. Confirmed byte-identical at 088ac33 and on the merge. New proposal-model campaign misses (Brimstone 36.67, Spire 36.04) come from the model's stale leanings; the shipped engine still passes every chapter (18.33–33.33). Report §6 corrected, §8 added.
+- Gates on the merge: tsc 0; vitest 179 files, 2386 passed / 78 skipped / 0 failed; `LONG_GUARDS` 54/54 (404 s); build OK; 16 validators PASS; shipped-engine study byte-identical to before the merge; e2e 107 passed / 1 skipped (existing) / 0 failed / 0 flaky. [Work log](worklogs/claude/20261225-claude-ca-rest-006.md).
+<!-- change: 20261225-claude-qa-vera-005 -->
+### 20261225-claude-qa-vera-005 — QA (Vera): merge `origin/claude/v1-next` (the Crew screens) into `claude/v1-qa-vera` for round 2
+- Date: 2026-12-25 UTC. Actor: Claude (QA). Merges f272692 onto d6396b0, at the lead's request (merge, not rebase). Only the ledger conflicted (append-only; both kept).
+- Evidence on the merge: tsc 0; `LONG_GUARDS` 54/54. Tip gates in -007. [Work log](worklogs/claude/20261225-claude-qa-vera-005.md).
+<!-- change: 20261225-claude-qa-vera-006 -->
+### 20261225-claude-qa-vera-006 — QA (Vera, round 2) VQ-25: Overtime's Clock out pays its bank once
+- Date: 2026-12-25 UTC. Actor: Claude (QA). Branch `claude/v1-qa-vera`. Area: Package A (Projects); engine only.
+- **High, fixed:** `clockOut` paid the whole bank (souls, bones, crates) on every call. A double tap in one React batch, or a stale Clock out after a lost floor, paid it twice. It now returns on a finished shift; the 200-floor cap still pays. No value changed; the simulator never called it twice.
+- Evidence: tests/v022-qa-vera-03.test.ts 3/3 (2 failed before); Projects suites 52/52; `pkga.e2e` 6/6; tsc 0. [Work log](worklogs/claude/20261225-claude-qa-vera-006.md).
+<!-- change: 20261225-claude-qa-vera-007 -->
+### 20261225-claude-qa-vera-007 — QA (Vera, round 2): Package A, Package D, Overtime/Takeover and old saves; guards on the merged tree
+- Date: 2026-12-25 UTC. Actor: Claude (QA). Docs and skipped probes only; no engine, UI or balance change.
+- [Audit §7](docs/audits/2026-12-25-v022-qa-vera.md): High 1 (VQ-25, fixed in -006) · Medium 3 open (VQ-26 Petty Cash pick-scum through a save code; VQ-28 Overtime stamina by re-posting; VQ-29 crate order through a save code) · Low 4 open. HQ Claim all equals single claims byte for byte and never pays twice; Takeover, stars and old saves held.
+- Guards on the merged tree: `LONG_GUARDS` 54/54. 4-seed run: all green except **roaming frontier win 8–12 h 70.4% (band 55–70%)**; Package A read 66.2% on its branch. For the lead, not tuned.
+- Evidence: probes 83/83; full suite 2,380 / 0 failed; tsc 0; build OK; `pkga.e2e` 6/6. [Work log](worklogs/claude/20261225-claude-qa-vera-007.md).
+
+<!-- change: 20261225-claude-ca-rest-007 -->
+### 20261225-claude-ca-rest-007 — Competitor Analysis retune kept (decision logged); merged `origin/claude/v1-next` (v0.24.0)
+- Date: 2026-12-25 UTC. Actor: Claude (engineer). Branch `claude/v1-ca-rest`.
+- **Decision (lead, delegated):** keep the -003 retune (`VISIT.dayGrowth` 1.047, Pandemonium 1.049, Undertow CEO hit 1.41); a row in [doc 43](docs/43_V1_PLAN.md)'s decisions log.
+- Merged e9ff66d with a merge commit. Conflicts: css-baseline (took v1-next's lower baselines; siteVisit.css 567, this branch's real count) and the ledger (both histories kept). v1-next's VQ-01/VQ-02 and the 6^0.75 sudden-death heals arrive; the heal exponent acts only in the main game's raids.
+- Gates on the merge: tsc 0; vitest 190 files, 2405 passed / 130 skipped / 0 failed; CEO win-rate study byte-identical to before the merge (first visit 27.92, chapters 18.33–33.33); `LONG_GUARDS` 54/54 (431 s); build OK; 16 validators PASS; e2e 107 passed / 1 skipped (existing) / 0 failed / 0 flaky. [Work log](worklogs/claude/20261225-claude-ca-rest-007.md).
+
+<!-- change: 20261225-claude-v0250-001 -->
+### 20261225-claude-v0250-001 — version 0.25.0: the pop-up family, the art and copy wiring, Competitor Analysis leftovers, Vera's round-2 fix
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merged on v0.24.0 through `claude/v1-next`.** All four came from cloud sessions; each merged the integration itself first.
+  - **Pop-up family** (`claude/v1-popups` 7186a94, `20261225-claude-popups-001..005`, doc 66): 18 pop-ups on the shell Takeover/Popup, including Package A's review letter. Older sheets went from 5,203 to 5,065 selectors.
+  - **Art and copy wiring** (`claude/v1-v1-wire` 985d24c, `20261225-claude-v1-wire-001..002`): the doc 48 art, class glyphs outside the raid, item 13's copy (113 of 121 rows applied), class lines and room pools. Lead resolutions:
+    - `ShiftReport.tsx` keeps the pop-up frame with the wire copy ("Shift summary", "Time on shift", "Close report").
+    - The promotion letterhead rule moved to `system/system.css` as `.v1-ceremony .ds-letter.v1-letter`, since older sheets may not grow.
+  - **Competitor Analysis leftovers** (`claude/v1-ca-rest` c5b640c, `20261225-claude-ca-rest-001..007`): the walk's doorway layer, the Chaperone echo, the Merger hooks, guard fixes that need no balance change, and bounded CEO and elite fights. The three-number retune (dayGrowth 1.047, Pandemonium 1.049, Undertow CEO hit 1.41) has its decision row in doc 43. `siteVisit.css`'s baseline moves to 567, its own sheet's count.
+  - **Vera round 2** (`claude/v1-qa-vera` 9fb9b73): VQ-25 fixed. Overtime's Clock out could pay the whole bank twice.
+- **Gates on the candidate before the last two merges:** tsc 0; full vitest 2405 passed, 0 failed; `LONG_GUARDS=1` v10 + pkgA + replay 61/61.
+- **After them:** tsc 0; CSS lint, pkgA-projects and every Site Visit suite 246/246.
+- **Open from Vera:**
+  - The roaming 8–12 h frontier win read 70.4% on one run against the 55–70% band (doc 44 §9 noise 3–5 points). To be re-checked on the v1.0 candidate.
+  - Save-code rerolls are deferred (decision: save codes are the player's own backup).
+- Full gates in `release.sh 0.25.0`. [Work log](worklogs/claude/20261225-claude-v0250-001.md).
+
+<!-- change: 20261225-claude-v0240-live-001 -->
+### 20261225-claude-v0240-live-001 — v0.24.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.24.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages c1e11d0 (bundle index-B_AoXAqQ.js) after 50 s. Live phone smoke: 2 failed 105 passed 2 passed .
+<!-- change: 20261225-claude-qa-vera-008 -->
+### 20261225-claude-qa-vera-008 — QA (Vera, round 2) VQ-28: Overtime and Takeover fight with the crew they started with
+- Date: 2026-12-25 UTC. Actor: Claude (QA). Branch `claude/v1-qa-vera`. Area: Package A (Projects); engine only. Fixed at the lead's request; VQ-26 and VQ-29 (save-code rerolls) deferred past v1.0 by the lead.
+- **Medium, fixed:** crew HP was kept per monster with a missing entry read as full, so a monster posted mid-run fought at 100% (stamina 97% → 100%). A run now records the crew stationed at its start (`crew`, saved and repaired), and only they fight; moved crew keep their HP. Takeover gets the same rule. Old saves keep the old rule. No value changed.
+- Evidence: tests/v022-qa-vera-04.test.ts 3/3 (3 failed before); vitest 2,383 passed / 0 failed; `LONG_GUARDS` 54/54; tsc 0; build OK; `pkga.e2e` 6/6. [Work log](worklogs/claude/20261225-claude-qa-vera-008.md).
+
+<!-- change: 20261225-claude-v1-backlog-001 -->
+### 20261225-claude-v1-backlog-001 — v1.0 W8 (C10): Handbook, art table and reward reveal out of the first screen
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team); branch v1-backlog on claude/focused-ptolemy-0g8hln 986fd0e.
+- Entry chunk 1,709.85 → 1,485.03 kB raw (511.52 → 481.70 kB gzip). The Handbook drawer and page bodies (23.6 kB) and the reward reveal (7.6 kB) are now their own chunks, prefetched on idle. The art URL table is compacted in builds (`scripts/art-table.mjs`) and stays synchronous. The CSS is byte-identical. Doc 46 §6, doc 43 W8.
+- **Evidence:** tsc 0; the affected suites pass, plus the new `v1-art-table` and `v1-lazy-chunks` tests; art loads with 0 errors on the built page. Timings were not settled: the A/B probe ran at load average 72–81 on 4 cores (numbers in the work log).
+- **Shared files touched:** `RaidView.tsx` (one import), `lazyScreens.ts`, `main.tsx`, `StatementJuice.tsx`, `memoLog.ts`. [Work log](worklogs/claude/20261225-claude-v1-backlog-001.md).
+
+<!-- change: 20261225-claude-v1-backlog-002 -->
+### 20261225-claude-v1-backlog-002 — v1.0 W7 R-057: "Staff it" on threat rows
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team); branch v1-backlog.
+- On the Incident Report, each threat row that reads Unstaffed or Risky gets a one-tap "Staff it" (`ui/staffIt.ts`). It takes the strongest break-room monsters for the gate's open seats, or swaps out the weakest seat for a stronger one. It works only on that dungeon, built from `station`, `monsterPower` and `staffAll` (`only`). It is disabled with the reason when nobody stronger is free or a fight is on. Doc 43 W7.
+- **Evidence:** `tests/v1-staff-it.test.tsx` 4/4; `v1-a11y` and `v08-threat-advice` pass (one timeout under load, which passes alone); tsc 0.
+- **Shared files touched:** `RaidView.tsx` (one prop), `Threat08.tsx`. [Work log](worklogs/claude/20261225-claude-v1-backlog-002.md).
+
+<!-- change: 20261225-claude-v1-backlog-003 -->
+### 20261225-claude-v1-backlog-003 — v1.0 W7: line pools, second pass
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team); branch v1-backlog. Copy is Claude's draft for the narrative owner.
+- **Workplace Incident captions:** each incident rotates 6 lines (`lines.json` `incidents`).
+- **Retried story slots:** a story party back at a retried slot says new intro and mid-boss lines (`storyRetry`). The slot's losses since its last win are saved in a new optional field, `DungeonState.slotLosses`; old saves load unchanged.
+- **Staff cameos:** the promotion ceremony's two cameos, the smith, payroll and the recruiter take a new line on every visit (`staffKey` ending in `#`; their staff grow to 11–12 lines each). Everything uses the existing no-repeat rotation (`lineBag.ts`). Doc 43 W7.
+- **Evidence:** the new `tests/v1-line-pools-2.test.ts` passes 6/6; content-gate and v1-line-pools pass 131/131; the save, raid, battle-control and staffing suites pass 231/231; tsc 0.
+- **Shared files touched:** `V04App.tsx`, `BlacksmithScreen.tsx`, `CompanyScreen.tsx` and `TavernScreen.tsx` (one key each, two in V04App and Blacksmith); `BattleView.tsx` (the caption); `StaffCameo.tsx`; `raid.ts` (settle and one call); `dungeon.ts` (one optional field); `tests/perf-lazy-screens.test.tsx` (the per-visit recruiter quote is left out of the lazy/eager comparison). [Work log](worklogs/claude/20261225-claude-v1-backlog-003.md).
+
+<!-- change: 20261225-claude-v1-backlog-004 -->
+### 20261225-claude-v1-backlog-004 — v1.0 W2 R-074 (Decision 9): the active-play streak bonus
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team); branch v1-backlog. The values are the lead's (delegated) call and are logged in doc 43's decisions table. This is a material balance rule, for Tommy's playtest.
+- **The rule:** time at the desk without a break adds +1% raid gold (win pot and consolation) every 6 minutes, up to +10% after an hour. A 20-minute session tops out at +3%. The streak cools off after 30 minutes with no action. Losses and Leaves never touch it.
+- **Code:** `engine/activeStreak.ts`; optional `CompanyState.activeStreak`, repaired on load (old saves load unchanged); `RaidOutcome.streakPct`. The app's act chain and the 40 h driver (`tools/sim/marcus.ts`, which runs the continuous and idle guards) stamp presence the same way. The stock `simulatePacing` leaves the streak out, as a conservative lower bound: its early probes (`v08-board-bites` fork value) build their companies from it.
+- **First design rejected:** a raid-count version (+1% a raid, capped at +10%) broke the idle-schedule guard (idle depth at 40 h, D40 against 39.75).
+- **Evidence:** `LONG_GUARDS=1` v10-balance 54/54 (582 s, 4 seeds pace-a–d); `tests/v1-active-streak.test.ts` 4/4; tsc 0.
+- **Shared files touched:** `company.ts`, `save.ts`, `raid.ts`, `tools/sim/marcus.ts`, `V04App.tsx` (the act chain). [Work log](worklogs/claude/20261225-claude-v1-backlog-004.md).
+
+<!-- change: 20261225-claude-v1-backlog-005 -->
+### 20261225-claude-v1-backlog-005 — Deferred fixes: trap kind keeps its permit, Review thumbnails, Undo recalls a temp
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team); branch v1-backlog. This closes open items of `20261225-claude-remodel-drag-001` and `20261225-claude-staffdrag-001`.
+- **Lead decision 3:** a tray trap dropped on a trap of another kind changes its kind in place (`retrapTile` and a `retrap` op). The trap keeps its permits, the gold paid, its fit-out and its level, so a standard trap stays free. Any other component dropped on a trap is still a remove and a buy.
+- **Remodel Review:** the screen opens with Before and After floor-plan thumbnails (`PlanThumb`): inline SVG on the board's own route, with the changed slots ringed and an accessible summary. No stylesheet changed.
+- **Arrange posts:** Undo puts back the guards and also the temps a drop sent home (`undoStaff`).
+- **Evidence:** `tests/v1-backlog-fixes.test.tsx` 5/5; v19-staffing-drag, v091-polish, v13-remodel-drag, v13-remodel-drag-ui and v09-remodel pass 74/74; tsc 0.
+- **Shared files touched:** `engine/franchise.ts` (one function), `engine/remodel.ts` (the op and the `dropOps` branch), `ui/FranchiseEditor.tsx` (thumbnails and one prop), `ui/drag/staffDrop.ts`, `ui/drag/StaffingBoard.tsx` (two lines). [Work log](worklogs/claude/20261225-claude-v1-backlog-005.md).
+
+<!-- change: 20261225-claude-v1-backlog-006 -->
+### 20261225-claude-v1-backlog-006 — Merge origin/claude/v1-next (f272692) into the v1.0 backlog branch, re-gated
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team). This is a merge, not a rebase. Backlog items -001…-005 now sit on the integration.
+- **Handbook:** the lazy Handbook chunk carries the new pages (B7 and Package A; 50 page titles in the core).
+- **Reward reveal:** the lazy reveal carries Package D's reward ladder.
+- **Staff it:** stays on the Incident Report. The raid chip is untouched.
+- **Streak bonus:** it now has a row on Package A's results statement.
+- **CSS:** byte-identical to the integration's (an import added to keep the sheet order).
+- **Evidence:** tsc 0; vitest 2398 passed, 0 failed, 78 skipped; `LONG_GUARDS=1` v10-balance + pkgA-balance 55/55; build OK; 16 validators PASS; phone e2e (port 4853) 107 passed, 1 skipped, 0 flaky.
+- **Performance:** entry chunk 1,825.87 → 1,607.29 kB raw (550.86 → 522.17 kB gzip). Cold Defend ready 4645 → 4500 ms (4× CPU, 390×844, 7 interleaved runs).
+- **Shared files touched in the merge:** `results/Statement.tsx` (one row), `tests/v1-explain.test.tsx` (lazy-chunk imports and preload). [Work log](worklogs/claude/20261225-claude-v1-backlog-006.md).
+
+<!-- change: 20261225-claude-v1-backlog-007 -->
+### 20261225-claude-v1-backlog-007 — Second merge of origin/claude/v1-next (f5a823a) into the v1.0 backlog branch, re-gated
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team). This is a merge, not a rebase, on top of bbe4a9a.
+- **Line pools:** class voices (the wire team) and story-party retry lines are combined in `partyQuotes`.
+- **Pop-ups:** the promotion and statement Takeovers (the pop-up family) keep the per-visit cameos and the first-load confetti.
+- **CSS:** byte-identical to the integration's.
+- **Evidence:** tsc 0; vitest 2431 passed, 0 failed, 130 skipped; `LONG_GUARDS=1` v10-balance + pkgA-balance 55/55; build OK; 16 validators PASS; phone e2e (port 4853) 107 passed, 1 skipped, 0 flaky.
+- **Entry chunk:** 1,833.58 → 1,615.02 kB raw (554.01 → 525.35 kB gzip). Nothing was pulled back into it. [Work log](worklogs/claude/20261225-claude-v1-backlog-007.md).
+

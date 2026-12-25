@@ -21,7 +21,7 @@ import { careerPathName, gradeTitle } from '../../engine/text07';
 import { isUnlocked, opensAtLabel } from '../../engine/unlocks';
 import { SLOTS, type ItemInstance, type MonsterInstance, type Slot, type SubId } from '../../engine/types';
 import { GearIcon, UiIcon } from '../art';
-import { MonsterSprite } from '../art05';
+import { MonsterSprite, v1ArtUrl } from '../art05';
 import { v05File } from '../artFiles';
 import { BulkControl, type BulkQuote } from '../bulk/BulkControl';
 import { CareerPanel } from '../CareerPanel';
@@ -86,7 +86,7 @@ export function MonsterFile({ company, act, uid, order, power, onGo, onNotice, r
     </div>
     <header className="fl-head" onPointerDown={e => { swipe.current = e.clientX; }}
       onPointerUp={e => { const s = swipe.current; swipe.current = null; if (s !== null && Math.abs(e.clientX - s) > 50) go(e.clientX < s ? 1 : -1); }}>
-      <span className="fl-polaroid" data-r={rarity}><span className="fl-photo"><MonsterSprite look={m.look} type={m.type} style={BUST} /></span><span className="fl-lv">Lv {m.level}</span></span>
+      <span className="fl-polaroid" data-r={rarity}><PersonnelClip /><span className="fl-photo"><MonsterSprite look={m.look} type={m.type} style={BUST} /></span><span className="fl-lv">Lv {m.level}</span></span>
       <div className="fl-id">
         <h3 className="fl-name">{nameOf(m)}</h3>
         <p className="fl-meta">{monsterText(m.type).name} · {ROLE_NAMES[MONSTERS[m.type].role]} · <span className="cr-rdot" data-r={rarity} aria-hidden="true" />{RARITY_LABEL[rarity]}{personality ? ` · ${personality}` : ''}{path ? ` · ${careerPathName(m.type, path.id)}` : ''}</p>
@@ -283,4 +283,11 @@ export function MergeLedger({ plan, rows }: { company?: CompanyState; plan: Merg
     </dl>
     <p className="fl-small">The strongest stays (as auto-merge keeps) and takes the highest level of the three. A Merger pays when you have more monsters than desks.</p>
   </div>;
+}
+
+/** Doc 48 A8: the silver paper clip that pins a personnel file's polaroid (decorative). */
+function PersonnelClip() {
+  const url = v1ArtUrl('clip_silver');
+  return url ? <img src={url} alt="" aria-hidden="true" draggable={false} width={30} height={30} data-personnel-clip
+    style={{ position: 'absolute', zIndex: 1, top: -12, left: -6, width: 30, height: 30, pointerEvents: 'none' }} /> : null;
 }

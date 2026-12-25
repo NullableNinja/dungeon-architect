@@ -7,7 +7,7 @@ import { objectiveFlavor } from '../engine/text07'; // v0.7 art plumbing: daily.
 import type { Act } from './act';
 import { withReward } from './reward/store'; // v0.8 WP-06
 import { claimMoment } from './reward/moments'; // v0.8 WP-06
-import { companyArtUrl } from './art05'; // Paper Material batch 4: Briefing clipboard and objective icons
+import { ClassGlyph, classGlyphUrl, companyArtUrl } from './art05'; // Paper Material batch 4: Briefing clipboard and objective icons
 import './v07.css';
 
 const plural = (n: number, one: string, many = `${one}s`) => (n === 1 ? one : many);
@@ -62,7 +62,7 @@ export function DailyBriefingPanel({ company, act, today }: { company: CompanySt
         const progress = objectiveProgress(view, o), ready = !daily.claimed[i] && objectiveDone(view, o);
         const state = daily.claimed[i] ? 'claimed' : ready ? 'ready' : 'open';
         return <li key={o.id} className="v7-objective" data-state={state} data-kind={o.kind}>
-          <BriefingIcon id={`objective_${o.kind}`} />
+          {o.kind === 'down_class' && o.classId && classGlyphUrl(o.classId) ? <ClassGlyph classId={o.classId} size={40} className="v7-objective-icon" /> : <BriefingIcon id={`objective_${o.kind}`} />}{/* doc 60: a class objective shows that class's glyph */}
           <b>{objectiveText(o)}</b>
           {objectiveFlavor(o) && <em className="v7-dim">{objectiveFlavor(o)}</em>}
           <div className={`v7-bar ${progress >= o.target ? 'done' : ''}`} role="progressbar" aria-valuemin={0} aria-valuemax={o.target} aria-valuenow={progress}>

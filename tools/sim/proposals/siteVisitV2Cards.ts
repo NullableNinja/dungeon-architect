@@ -22,10 +22,11 @@ export interface Card {
   catalyst?: string;
 }
 
-const liveCards: Card[] = VISIT_CARDS.filter(card => !card.hidden).map(card => ({
-  ...card, name: CARDS.find(entry => entry.id === card.id)!.name,
+// The live pool now holds all 77 (P7); the model takes only v1's ids from it and declares doc 58's new cards below.
+const liveCards: Card[] = VISIT_CARDS.filter(card => !card.hidden && CARDS.some(entry => entry.id === card.id)).map(card => ({
+  ...card, name: CARDS.find(entry => entry.id === card.id)!.name, rarity: card.rarity as Rarity, active: card.active as SkillId | undefined,
   group: card.active ? 'active' : card.cls ? 'signature' : 'passive',
-}));
+} as Card));
 
 export const NEW_ACTIVES = [
   { id: 'shredder', name: 'Shredder', dept: 'paperwork', evolved: 'Cross-Cut', cadence: 4, shreds: 6, hitPct: 12, bleedOdds: 20 },
@@ -247,7 +248,7 @@ export function scoreCard(deck: Deck, card: Card, policy: PickPolicy, context: D
       }
     };
     const effects = card.passive ?? [];
-    score = Math.max(score, ...effects.filter(effect => effect.t !== 'stat' || effect.pct > 0).map(effectScore));
+    score = Math.max(score, ...effects.filter(effect => effect.t !== 'stat' || effect.pct > 0).map(effectScore) as number[]); // types only: unchanged numbers
     if (card.id === 'hostile_takeover') score = 42 + 24 * context.health - 7 * Number(policy === 'survival');
     if (card.id === 'burnout_culture') score = 34 + 13 * context.health + Math.min(10, context.day / 3)
       + 6 * Number(deck.owned.has('free_pizza_friday'));

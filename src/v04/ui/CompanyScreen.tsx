@@ -73,7 +73,7 @@ export function CompanyScreen({ company, act, onNotice = () => {}, section, onSe
     <Drawer open={board} onClose={() => { setBoard(false); linked('directors')?.(); }} title="Board of Directors" wide><DirectorsScreen company={company} act={act} /></Drawer>
     <HandbookDrawer open={handbook} onClose={() => { setHandbook(false); linked('handbook')?.(); }} company={company} onReplayOrientation={() => { act(requestOrientation); setHandbook(false); }} />
     <SceneBanner id="bg_company" />
-    <StaffCameo roles={['payroll']} staffKey="payroll" fallbackLine="Training invoices go through me. The first one’s on the house." className="compact" />
+    <StaffCameo roles={['payroll']} staffKey="payroll#" fallbackLine="Training invoices go through me. The first one’s on the house." className="compact" />
 
     {/* v0.9 C-1 (docs/38): Soul fine-tuning moved to the Strategy Board's Fine-Tuning row. */}
   </div>;

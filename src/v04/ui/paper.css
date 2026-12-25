@@ -61,7 +61,6 @@
 .pm-torn-bottom { clip-path: polygon(0 0, 100% 0, 100% 88%, 93% 93%, 86% 87%, 78% 95%, 70% 89%, 61% 96%, 53% 88%, 45% 94%, 37% 87%, 28% 95%, 20% 89%, 12% 96%, 5% 90%, 0 95%); }
 .pm-lift { translate: 0 -3px; box-shadow: var(--pm-z3); transition: translate 160ms var(--pm-ease-out), box-shadow 160ms var(--pm-ease-out); }
 .pm-press:active { translate: 1px 2px; }
-.pm-popup { transform-origin: 50% 100%; animation: pm-popup var(--pm-t-slow) var(--pm-spring) both; }
 .pm-flip { animation: pm-flip 360ms ease-in-out both; }
 [data-z='1'] { box-shadow: var(--pm-z1); z-index: 10; } [data-z='2'] { box-shadow: var(--pm-z2); z-index: 20; }
 [data-z='3'] { box-shadow: var(--pm-z3); z-index: 30; } [data-z='4'] { box-shadow: var(--pm-z4); z-index: 50; } [data-z='5'] { box-shadow: var(--pm-z5); z-index: 70; }
@@ -112,8 +111,8 @@ body { background: #070304; }
       Variables: --pm-face, --pm-e (edge), --pm-line (hairline), --pm-ring/--pm-ring-w (state or rarity rim), --pm-clip.
    ================================================================================================================== */
 .v4-floor-card, .v4-rank-card, .v4-attr, .v4-soul-list li, .v4-candidate, .v4-monster-detail, .v4-item-detail, .v4-tavern-board,
-.v4-locked-card, .v4-card-pick, .v4-shift-result, .v4-sheet, .v5-sheet, .v5-dungeon-card, .v5-post, .v5-build-row,
-.v5-option, .v5-welcome, .v5-outcome-card, .v5-fork-bar, .v4-locked, .v4-inv-cell, .v5-manager,
+.v4-locked-card, .v4-card-pick, .v4-shift-result, .v5-sheet, .v5-dungeon-card, .v5-post, .v5-build-row,
+.v5-option, .v5-outcome-card, .v5-fork-bar, .v4-locked, .v4-inv-cell, .v5-manager,
 .v4-card, .v5-roster-row, .v6-portfolio-row, .v6-handbook-row, .v6-chip, .v61-build-option, .v61-note,
 .v7-dir-card, .v7-entry, .v7-objective, .v7-briefing-foot, .v7-page-head, .v7-lane, .v7-career, .v7-promote, .v7-contracts, .v7-path, .v7-donor,
 .v7-contract, .v7-pick, .v7-chair, .v7-shred, .v7-renewal-confirm, .v7-card,
@@ -126,8 +125,8 @@ body { background: #070304; }
   --pm-shadow: var(--pm-soft2); background: transparent; box-shadow: var(--pm-shadow) !important;
 }
 :is(.v4-floor-card, .v4-rank-card, .v4-attr, .v4-soul-list li, .v4-candidate, .v4-monster-detail, .v4-item-detail, .v4-tavern-board,
-.v4-locked-card, .v4-card-pick, .v4-shift-result, .v4-sheet, .v5-sheet, .v5-dungeon-card, .v5-post, .v5-build-row,
-.v5-option, .v5-welcome, .v5-outcome-card, .v5-fork-bar, .v4-locked, .v4-inv-cell, .v5-manager,
+.v4-locked-card, .v4-card-pick, .v4-shift-result, .v5-sheet, .v5-dungeon-card, .v5-post, .v5-build-row,
+.v5-option, .v5-outcome-card, .v5-fork-bar, .v4-locked, .v4-inv-cell, .v5-manager,
 .v4-card, .v5-roster-row, .v6-portfolio-row, .v6-handbook-row, .v6-chip, .v61-build-option, .v61-note,
 .v7-dir-card, .v7-entry, .v7-objective, .v7-briefing-foot, .v7-page-head, .v7-lane, .v7-career, .v7-promote, .v7-contracts, .v7-path, .v7-donor,
 .v7-contract, .v7-pick, .v7-chair, .v7-shred, .v7-renewal-confirm, .v7-card,
@@ -138,8 +137,8 @@ body { background: #070304; }
   box-shadow: inset 0 0 0 var(--pm-ring-w) var(--pm-ring), inset 0 0 0 1px var(--pm-line), inset 1px 1px 0 1px rgb(255 255 255 / .06), var(--pm-lip, inset 0 0 0 0 transparent);
 }
 :is(.v4-floor-card, .v4-rank-card, .v4-attr, .v4-soul-list li, .v4-candidate, .v4-monster-detail, .v4-item-detail, .v4-tavern-board,
-.v4-locked-card, .v4-card-pick, .v4-shift-result, .v4-sheet, .v5-sheet, .v5-dungeon-card, .v5-post, .v5-build-row,
-.v5-option, .v5-welcome, .v5-outcome-card, .v5-fork-bar, .v4-locked, .v4-inv-cell, .v5-manager,
+.v4-locked-card, .v4-card-pick, .v4-shift-result, .v5-sheet, .v5-dungeon-card, .v5-post, .v5-build-row,
+.v5-option, .v5-outcome-card, .v5-fork-bar, .v4-locked, .v4-inv-cell, .v5-manager,
 .v4-card, .v5-roster-row, .v6-portfolio-row, .v6-handbook-row, .v6-chip, .v61-build-option, .v61-note,
 .v7-dir-card, .v7-entry, .v7-objective, .v7-briefing-foot, .v7-page-head, .v7-lane, .v7-career, .v7-promote, .v7-contracts, .v7-path, .v7-donor,
 .v7-contract, .v7-pick, .v7-chair, .v7-shred, .v7-renewal-confirm, .v7-card,
@@ -156,7 +155,7 @@ body { background: #070304; }
 .v4-soul-list li, .v4-inv-cell, .v5-roster-row, .v6-portfolio-row, .v61-build-option, .v7-objective, .v7-pick, .v7-path, .v7-donor,
 .v7-contract, .g6-forge-row, .g6-cell, .v7-card, .v4-attr, .v6h-index button, .v6-chip { --pm-ex: 1px; --pm-ey: 2px; --pm-shadow: var(--pm-soft1); }
 /* gold-foil inner lip: the important panels */
-.v5-dungeon-card.frontier, .v5-welcome, .v5-fork-bar, .v7-dir-card:not([data-locked='true']), .g6-head, .g6-locked, .v7-page-head, .v6h-offer, .v4-rank-card {
+.v5-dungeon-card.frontier, .v5-fork-bar, .v7-dir-card:not([data-locked='true']), .g6-head, .g6-locked, .v7-page-head, .v6h-offer, .v4-rank-card {
   --pm-lip: inset 0 0 0 3px #22111a, inset 0 0 0 4px rgb(231 184 76 / .55); --pm-line: rgb(231 184 76 / .5); }
 /* selected / ready / on states lift the card and print a hot-pink rim */
 .v5-roster-row.on, .v6-portfolio-row.on, .v7-pick[aria-pressed='true'], .v7-donor.on, .v61-build-option.on, .v7-objective[data-state='ready'] {
@@ -288,8 +287,6 @@ body { background: #070304; }
 /* =====================================================================================================================
    7. Drawers fold in (z3 folders rising toward the viewer); bottom sheets; the scrim is a dimmed desk.
    ================================================================================================================== */
-.v4-sheet-backdrop { background: radial-gradient(120% 80% at 20% 0%, rgb(11 6 7 / .55), rgb(11 6 7 / .82)); }
-.v4-sheet { animation: pm-fold-in 240ms var(--pm-ease-out) both; transform-origin: 50% 100%; }
 .v61-build { background: var(--pm-grain), linear-gradient(180deg, #2a1520, var(--ink-1) 90px); border-top: 0;
   box-shadow: inset 0 2px 0 rgb(255 255 255 / .1), inset 0 3px 0 rgb(231 184 76 / .55), 0 -10px 28px rgb(0 0 0 / .55); transform-origin: 50% 100%; animation: pm-fold-in 240ms var(--pm-ease-out) both; }
 .v61-build .v61-signoff { box-shadow: none; }
@@ -505,7 +502,7 @@ body { background: #070304; }
 .g6-cell-lv { clip-path: none; box-shadow: 1px 1px 0 rgb(0 0 0 / .5); }
 .g6-badge.affix { box-shadow: none; }
 .g6-forge-row { --pm-ring: transparent; --pm-face: var(--pm-grain), linear-gradient(90deg, color-mix(in srgb, var(--rc) 18%, var(--ink-2)), var(--ink-1) 55%); --pm-lip: inset 4px 0 0 var(--rc); }
-.g6-item-head .v4-gear-icon.big, .g6-reveal-item .v4-gear-icon.big { clip-path: none; border-radius: 0; background: radial-gradient(circle at 40% 35%, #2d1720, var(--ink-0) 75%);
+.g6-item-head .v4-gear-icon.big { clip-path: none; border-radius: 0; background: radial-gradient(circle at 40% 35%, #2d1720, var(--ink-0) 75%);
   box-shadow: inset 0 0 0 3px var(--rc), inset 0 0 0 4px rgb(0 0 0 / .45), 2px 4px 0 color-mix(in srgb, var(--rc) 45%, #000), 4px 8px 8px rgb(0 0 0 / .4); }
 .g6-item-head { border-bottom: 0; background: linear-gradient(var(--gold6), var(--gold6)) 0 100% / 40px 2px no-repeat; }
 .g6-affix { background: rgb(255 61 139 / .1); box-shadow: inset 4px 0 0 var(--hot), 1px 2px 0 rgb(0 0 0 / .3); }
@@ -520,11 +517,6 @@ body { background: #070304; }
 .g6-chest.opening::after { background: radial-gradient(closest-side, #fff4c8cc, transparent); }
 .g6-treasury .g6-h { margin-top: 10px; }
 /* chest reveal: dealt cards with rarity rims (z4), rays are cut paper */
-.g6-reveal { background: radial-gradient(70% 50% at 30% 30%, #3a0b16f0, #0b0607f5 70%); }
-.g6-reveal-item, .g6-reveal-item.burst { clip-path: none; background: var(--pm-grain), linear-gradient(170deg, #2a1520, var(--ink-1));
-  box-shadow: inset 0 0 0 3px var(--rc), inset 0 0 0 4px rgb(0 0 0 / .4), 2px 5px 0 color-mix(in srgb, var(--rc) 45%, #000), 6px 14px 16px rgb(0 0 0 / .55); }
-.g6-reveal-item.burst { box-shadow: inset 0 0 0 3px var(--gold6), inset 0 0 0 4px #fff1c2aa, 2px 5px 0 var(--pm-edge-gold), 6px 14px 16px rgb(0 0 0 / .55); }
-.g6-reveal-item.burst::before { background: repeating-conic-gradient(from 0deg, #e7b84c30 0 8deg, transparent 8deg 22deg); }
 
 /* =====================================================================================================================
    13. Hire, Company and the v0.7 meta screens (WP-13: menus that fit a phone).
@@ -616,9 +608,8 @@ body { background: #070304; }
 .v5-cleared-badge { clip-path: none; box-shadow: 1px 2px 0 var(--pm-edge-mint); }
 .v5-skill-chip { box-shadow: 1px 2px 0 rgb(0 0 0 / .4); }
 .v5-warning, .v4-banner { box-shadow: inset 4px 0 0 var(--crimson), 1px 2px 0 rgb(0 0 0 / .4); }
-.v4-ceremony { background: radial-gradient(circle at 30% 25%, #4a0d1c, #0b0607 70%); }
-.v4-confetti i { background: hsl(calc(var(--i) * 37deg) 70% 58%); border-bottom: 3px solid rgb(0 0 0 / .3); }
 .v7-stats dd { text-shadow: none; }
+
 /* =====================================================================================================================
    15. Phone fit (WP-13): nothing scrolls sideways at 360 px; tighter on short phones.
    ================================================================================================================== */
@@ -639,6 +630,6 @@ body { background: #070304; }
    16. Reduced motion: every paper motion becomes a one-frame change.
    ================================================================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  .v6-drawer, .v4-sheet, .v61-build, .v6-stamp, .pm-stamp, .pm-popup, .pm-flip, .pm-holo, .v6-play, .v6-raid-pill, .v4-glow, .v5-plan .v5-plan-room.next { animation: none !important; }
+  .v6-drawer, .v61-build, .v6-stamp, .pm-stamp, .pm-flip, .pm-holo, .v6-play, .v6-raid-pill, .v4-glow, .v5-plan .v5-plan-room.next { animation: none !important; }
   .v5-plan .v5-node, .v5-plan .v5-plan-room, :is(.v4-primary, .v4-secondary, .v4-buy, .g6-btn, .v7-btn)::after { transition: none !important; }
 }

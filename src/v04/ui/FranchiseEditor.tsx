@@ -13,7 +13,7 @@ import {
   applyOp, applyOps, breakRoomNotice, commitRemodel, designedPlans, dropJudge, dropVerdict, layoutOp, remodelClosedText, remodelLocked, remodelOpen, remodelPreview,
   type DropAt, type DropVerdict, type RemodelCarry, type RemodelOp, type RemodelPreview,
 } from '../engine/remodel';
-import { BoardTileIcon, TrapIcon } from './art05';
+import { BoardTileIcon, PermitEmblem, RemodelEmblem, TrapIcon } from './art05';
 import { renderShareCard, type ShareTile } from '../share/shareCard'; // doc 33 C5
 import type { Act } from './act';
 import { FloorPlan, type FloorPlanEdit } from './FloorPlan';
@@ -23,6 +23,7 @@ import { DragLayer } from './drag/dragLayer'; // 20261225-claude-remodel-drag-00
 import { attachStageZoom } from './drag/stageZoom';
 import { dropChip, dropCost, dropLines, dropSays, dropTone } from './drag/remodelDrop';
 import { useBack } from './nav';
+import { Popup } from './shell/Popup'; // Package D prototype 07
 import { useOverlay } from './shell/overlay'; // v0.14 overlay queue
 import { REMODEL_REVIEW_REASON } from '../engine/whyNot'; // v1.0 W4 R-018
 import { WhyNot } from './guide/Cues';
@@ -104,9 +105,8 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
   useBack(!!carry, () => putDown(true));
   // v0.14 (Package D §9): both surfaces take their turn in the shell's one overlay queue; Back and Escape follow it.
   const moreShown = useOverlay('remodel-plans', 'sheet', more);
-  const askShown = useOverlay('remodel-discard', 'popup', askDiscard, { origin: 'player' });
+  const keep = useRef<HTMLButtonElement>(null);
   useBack(moreShown, () => setMore(false));
-  useBack(askShown, () => setAskDiscard(false));
   const raidLocked = remodelLocked(company, n);
   // v0.9.2 R-051: "Show all features" opens the editor to look at; editing waits for the real schedule (Dungeon 4).
   const closed = !remodelOpen(company);
@@ -388,7 +388,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
       <div><span className="v6-label">Remodel · Dungeon {d.n}</span><h1>Review changes</h1></div>
       <button type="button" className="v4-secondary v8-done" onClick={() => setReview(false)}>Back</button>
     </header>
-    <ReviewPanel company={company} n={n} preview={preview} />
+    <ReviewPanel company={company} n={n} preview={preview} draft={draft} />
     <div className="v9-footer">
       <button type="button" className="v4-secondary" onClick={() => setReview(false)}>Keep editing</button>
       <button type="button" className="v4-primary" disabled={!preview.ok} onClick={confirm} data-remodel-confirm>Confirm remodel{preview.gold < 0 ? ` · ${abbreviate(-preview.gold)} gold` : ''}</button>
@@ -412,7 +412,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
   return <div ref={rootRef} className={`v8-editor v9-remodel dl-editor${carry ? ' dl-carrying' : ''}${carry?.via === 'drag' ? ' dl-dragging' : ''}`} role="dialog" aria-modal="true" aria-label={`Remodel ${name}`} data-franchise-editor tabIndex={-1}>
     <header className="v8-head dl-head">
       <button type="button" className="v4-secondary v8-done" onClick={() => (ops.length ? setAskDiscard(true) : onClose())}>{ops.length ? 'Discard' : 'Close'}</button>
-      <div><span className="v6-label">Remodel · Dungeon {d.n}</span><h1>{name}</h1></div>
+      <div><span className="v6-label"><RemodelEmblem />Remodel · Dungeon {d.n}</span><h1>{name}</h1></div>
       <button type="button" className="v4-secondary dl-more-btn" aria-haspopup="dialog" aria-expanded={moreShown} onClick={() => setMore(true)} data-remodel-more>Plans<span className="a11y-sr"> and codes: designed floor plans, Renovate, synergies, the floor plan check and layout codes</span></button>
     </header>
     <Allowance d={d} gold={draft.gold} synergies={synergies.length} problems={problems.length} onMore={() => setMore(true)} />
@@ -465,14 +465,13 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
       {carry?.via === 'drag' && <>{carriedIcon}<small>{dropChip(hovered, idleChip)}</small></>}
     </div>
     {moreSheet}
-    {askShown && <section className="dl-ask" role="alertdialog" aria-modal="true" aria-label="Discard your changes?" data-remodel-discard>
-      <h2 className="v8-h">Discard {steps.length} change{steps.length === 1 ? '' : 's'}?</h2>
+    {/* Package D prototype 07: the family's popup (one decision, two buttons, primary first; Back keeps editing) */}
+    <Popup id="remodel-discard" open={askDiscard} origin="player" role="alertdialog" label="Discard your changes?" onBack={() => setAskDiscard(false)} initial={keep} data-remodel-discard
+      title={`Discard ${steps.length} change${steps.length === 1 ? '' : 's'}?`}
+      actions={<><button type="button" ref={keep} className="ds-btn ds-btn--primary ds-press" onClick={() => setAskDiscard(false)}>Keep editing</button>
+        <button type="button" className="ds-btn ds-btn--secondary ds-press" onClick={() => { setAskDiscard(false); onClose(); }}>Discard</button></>}>
       <p>Nothing was spent. The floor plan stays as it is.</p>
-      <div className="v8-actions">
-        <button type="button" className="v4-secondary danger" onClick={() => { setAskDiscard(false); onClose(); }}>Discard</button>
-        <button type="button" className="v4-primary" onClick={() => setAskDiscard(false)} autoFocus>Keep editing</button>
-      </div>
-    </section>}
+    </Popup>
   </div>;
 }
 
@@ -481,7 +480,7 @@ function Allowance({ d, gold, synergies, problems, onMore }: { d: DungeonState; 
   const allowance = dungeonPermits(d) /* Package A 05: review perks */, spent = permitsSpent(d), left = permitsLeft(d);
   return <section className="v8-allowance dl-status" aria-label="Customisation allowance">
     <div className="dl-permits">
-      <p><b>{left} of {allowance} permits left</b></p>
+      <p><b><PermitEmblem />{left} of {allowance} permits left</b></p>
       <div className="v8-meter" role="meter" aria-valuemin={0} aria-valuemax={allowance} aria-valuenow={Math.min(spent, allowance)} aria-label="Permits used">
         <i style={{ width: `${Math.min(100, (spent / Math.max(1, allowance)) * 100)}%` }} />
       </div>
@@ -492,11 +491,46 @@ function Allowance({ d, gold, synergies, problems, onMore }: { d: DungeonState; 
 }
 
 /** The review: what Confirm will do. */
-export function ReviewPanel({ company, n, preview }: { company: CompanyState; n: number; preview: RemodelPreview }) {
+/**
+ * v1.0 (20261225-claude-remodel-drag-001 open item): a floor plan thumbnail for the Review screen. Each slot is a dot in
+ * its tile kind's colour on the plan's own route; the slots the draft changes carry a gold ring. Inline SVG, no sheet.
+ */
+const THUMB_FILL: Partial<Record<BoardTile['kind'], string>> = {
+  corridor: '#6b564a', trap: '#d8402c', minion_room: '#e7b84c', vault: '#b98cff', card_shrine: '#3ecf9a', campfire: '#ff9f43',
+  shrine: '#9fd4ff', build: '#c7a26b', memo: '#f1e3d3', start: '#ffffff',
+};
+export function PlanThumb({ d, changed, label }: { d: DungeonState; changed: readonly number[]; label: string }) {
+  const l = layoutOf(d), pts = l.pos.slice(0, d.tiles.length);
+  if (!pts.length) return null;
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const minX = Math.min(...xs), minY = Math.min(...ys), w = Math.max(1e-6, Math.max(...xs) - minX), h = Math.max(1e-6, Math.max(...ys) - minY);
+  const span = Math.max(w, h), r = span * 0.035, pad = r * 2.2;
+  const marked = new Set(changed);
+  const traps = d.tiles.filter(t => t.kind === 'trap').length, rooms = d.tiles.filter(t => t.kind === 'minion_room').length;
+  return <figure data-plan-thumb style={{ margin: 0, display: 'grid', gap: 2, justifyItems: 'center' }}>
+    <svg viewBox={`${minX - pad} ${minY - pad} ${w + 2 * pad} ${h + 2 * pad}`} width={132} height={Math.round(132 * (h + 2 * pad) / (w + 2 * pad))} role="img"
+      aria-label={`${label}: ${d.tiles.length} slots, ${traps} trap${traps === 1 ? '' : 's'}, ${rooms} minion room${rooms === 1 ? '' : 's'}${marked.size ? `, ${marked.size} changed` : ''}`}>
+      {l.links.slice(0, pts.length).flatMap((to, i) => to.filter(j => j > i && j < pts.length).map(j =>
+        <line key={`${i}-${j}`} x1={pts[i]!.x} y1={pts[i]!.y} x2={pts[j]!.x} y2={pts[j]!.y} stroke="#4a2a30" strokeWidth={r * 0.6} />))}
+      {pts.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={r} fill={THUMB_FILL[d.tiles[i]!.kind] ?? '#8a7a6a'}
+        stroke={marked.has(i) ? '#ffd166' : 'none'} strokeWidth={marked.has(i) ? r * 0.7 : 0} data-changed={marked.has(i) ? 'true' : undefined} />)}
+    </svg>
+    <figcaption style={{ fontSize: '.75rem' }}>{label}</figcaption>
+  </figure>;
+}
+
+export function ReviewPanel({ company, n, preview, draft }: { company: CompanyState; n: number; preview: RemodelPreview; draft?: CompanyState }) {
   const before = dungeonOf(company, n);
   const notice = breakRoomNotice(preview.toBreakRoom);
   const names = (ids: readonly string[]) => ids.map(id => SYNERGIES[id as keyof typeof SYNERGIES]?.name ?? id).join(', ');
   return <div className="v9-review">
+    {draft && <section className="v9-review-card" aria-label="Floor plan" data-review-thumbs>
+      <h2 className="v8-h">Floor plan</h2>
+      <div style={{ display: 'flex', gap: 12, justifyContent: 'space-around', flexWrap: 'wrap' }}>
+        <PlanThumb d={before} changed={preview.slots} label="Before" />
+        <PlanThumb d={dungeonOf(draft, n)} changed={preview.slots} label="After" />
+      </div>
+    </section>}
     <section className="v9-review-card" aria-label="Cost">
       <h2 className="v8-h">Cost</h2>
       <p data-remodel-cost><b>{preview.gold < 0 ? `${abbreviate(-preview.gold)} gold` : preview.gold > 0 ? `${abbreviate(preview.gold)} gold back` : 'No gold'}</b>
