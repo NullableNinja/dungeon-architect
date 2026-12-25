@@ -4611,3 +4611,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - e2e raid-room, first-session and qa-v011: 16/16 on both sizes.
   - Lead's screenshot at 390×844 (die on Roll, chip beside it, board share 60.9%): `scratchpad/raidroom/merged-diorama-390x844.png`.
 - Full gates in `release.sh 0.23.0`. [Work log](worklogs/claude/20261225-claude-v0230-002.md).
+
+<!-- change: 20261225-claude-v0220-live-001 -->
+### 20261225-claude-v0220-live-001 — v0.22.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.22.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages cc1cb8e (bundle index-AibberUa.js) after 50 s. Live phone smoke: 1 failed 84 passed 1 passed .
