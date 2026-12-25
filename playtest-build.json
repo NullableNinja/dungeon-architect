@@ -1,12 +1,12 @@
 {
-  "version": "0.12.0",
-  "milestone": "Competitor Analysis: Site Visits, the Field Report and the Nemesis intel",
+  "version": "0.13.0",
+  "milestone": "New boards: eight shapes, the diorama and the road with the final boss at the end, Renovate the floor plan",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "8dd7633ccf87bd7dd8c352d7b6f68d6109282f09",
-  "sourceTree": "1d301b814467e611c2e4e5d8f53759131f8434ff",
-  "automatedTests": { "passed": 1746, "total": 1746, "skipped": 75, "phoneSmoke": "56/56" },
+  "sourceCommit": "8a7946b2018231797586c2b3b8a98904715fa1c5",
+  "sourceTree": "852b9b9cf29671e22d68655079f96633d5ee468e",
+  "automatedTests": { "passed": 1777, "total": 1777, "skipped": 75, "phoneSmoke": "56/56" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "a34b602"
+  "previousDeployment": "470e08b"
 }

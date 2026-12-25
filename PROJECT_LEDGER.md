@@ -3030,6 +3030,71 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Actor: Claude (lead). Ledger only.
 - Merge commit 8eea012 (the v0.11.2 live record into v1-int) kept conflict markers around the `20261225-claude-site-visit-build-001` and `20261224-claude-v0112-live-001` entries. Commit b6a10bb removed them and kept both entries. This entry records that fix, since b6a10bb reused the 0.12.0 change id. Lesson: the merge-and-commit chain now checks for markers before committing. [Work log](worklogs/claude/20261225-claude-ledger-fix-001.md).
 
+<!-- change: 20261225-claude-v0120-live-001 -->
+### 20261225-claude-v0120-live-001 — v0.12.0 live record; site-visit e2e path fix
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **v0.12.0 is live:** gh-pages 470e08b, bundle `index-CKMc-tCQ.js`, source 8dd7633. Release gates on a clean copy: vitest 1746 passed / 75 skipped; local phone smoke 56 passed.
+- **Live smoke:** 54 passed. The 2 failures (and their retry) were the new `site-visit.e2e.mjs` only: `page.goto('/')` left the `/dungeon-architect/` path on the live host. It was a test bug, not a game bug; local preview serves at `/`, so it passed there. Fixed to `page.goto('./')` like every other tour. Rerun against live: 2 passed (phone, a full visit to the filed Field Report in 1.6 min; small).
+- The release script exited before writing the live record, so this entry stands in for it. [Work log](worklogs/claude/20261225-claude-v0120-live-001.md).
+
+<!-- change: 20261225-claude-chatgpt-queue-003 -->
+### 20261225-claude-chatgpt-queue-003 — ChatGPT queue items 22–23 and doc 62
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Docs only.
+- New [doc 62](docs/62_CHATGPT_WAVE3.md): item 22, Competitor Analysis copy keyed by doc 58 ids, with a checker; item 23, paper sound pack 2, 17 cues in C1's API shape, new files only. [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) gains both as GO. [Work log](worklogs/claude/20261225-claude-chatgpt-queue-003.md).
+<!-- change: 20261225-claude-board-build-001 -->
+### 20261225-claude-board-build-001 — Board redesign build: board shapes in the engine (P2) and the Board Stage (P1)
+- Date: 2026-12-25 UTC. Actor: Claude (principal game engineer sub-agent). Worktree branch reset to `origin/claude/focused-ptolemy-0g8hln` at 0859016 (v0.11.1 + docs 51–53). One commit; not pushed; version unchanged. Implements Tommy's decisions in [doc 53 §7.1](docs/53_BOARD_REDESIGN.md); build record and numbers in doc 53 §7.2.
+- **Engine:** optional `DungeonState.shape`; eight generators (ring, loop, run, braids, switchbacks, lanes, twin, spokes) with `checkLayout`, `branchLabel`, room spots; shapes by depth per §4.2 (D1 ring; Postal twin loops, Kitchen lanes); same seeded tile bag and counts, fire code kept. Run-family boards: the final boss is at the end of the road (the Heart's door opens 3 turns before the final alarm, mid-boss done; until then the end of the road is the lift); loop-family boards keep the alarm. Reshape on load except HQ D1 (loops keep their tiles; others get the shape's standard plan with levels, staff, temps and stances kept; a replaced Remodel layout refunded in full, permits and gold; staff of sold rooms to the break room; a raided dungeon waits; "Floor plans renovated" note). Remodel "Renovate the floor plan" (`renovateFloorPlan`, any unlocked shape, Remodel sell-back rate) with a minimal panel. Layout codes carry the route shape.
+- **Simulator** (REAL_PLAYER, `tools/sim/boardShapes.ts`, 96 paired raids per cell; dungeon win %, Δ vs ring): D4 ring 39.6, twin +5.2, run +13.5, braids +14.6, switchbacks +6.2, lanes +1.0; D8 ring 70.8, twin −5.2, run/braids/lanes +1.1, switchbacks +3.2; D13 ring 82.3, all +1 to +6. Gold per raid: lanes −0.5 to −3% (tickets −13 to −15%), twin −10 to +6% (tickets −5 to +3%). Whole 20 h run, all-ring vs shapes: frontier 15.0 vs 14.75, win 65.2 vs 66.2%. Run boards are a little easier at the D4 wall (watch item for Codex). No guard re-ruled.
+- **Renderer:** `src/v04/ui/board/BoardStage.tsx` with FloorPlan's props; Settings › Board: Diorama (default) or Classic; the Remodel editor keeps FloorPlan. Loops as A's tilted model, runs as B's road with a progress rail and the lift. One 3D plane + a projected flat overlay, no CSS filter, no preserve-3d, dead-zone camera; token hop, landing ring, forks chosen on the board, 48 px named tap targets (FloorPlan's names), reduced motion, glyph-shape cues.
+- **Evidence:** `npx tsc --noEmit` clean; `npx vitest run --maxWorkers=2`: 109 files passed, 11 skipped; 1,715 tests passed, 75 skipped (new: tests/v12-board-shapes.test.ts 21, tests/v12-board-stage.test.tsx 10; re-pointed: v04-ui, v08-franchise-ui, v07b-divisions' aim helper). `LONG_GUARDS=1 npx vitest run tests/v10-balance.test.ts`: 53/53. `npm run build` OK. All 11 `art-source/*/validate.py` PASS. Phone smoke 54/54 (local config importing playwright.config.mjs, chromium at /opt/pw-browsers/chromium, port 47392; not committed). Golden saves load, reshape and round-trip byte for byte. Browser axe serious/critical 0 on the reshaped raid and Home boards; no text under 12 px. 390×844 DSF 2 screenshots of all eight shapes in a raid and on the Dungeons screen, looked at (session scratchpad `board-build/`). FPS (`tests/e2e/board-fps-probe.mjs`, 20 h save, 4× CPU, no GPU, median of 3): lanes road 38 vs Classic 36 (hops 25 vs 40); loop 25 vs 52 (hops 33 vs 54); long run 24 vs 31 (hops 22 vs 31). [Work log](worklogs/claude/20261225-claude-board-build-001.md).
+- **Open:** the §5.5 gate (≥ 50 fps during a hop) is not met in this GPU-less sandbox: a real mid-range Android check is required; far rows of dense boards overlap their tap boxes; landmarks, façades and dressing wait for the §8 art; Package A's HUD and drag-and-drop Remodel; Codex's review of the run-family wall effect and a twin-loop exploit probe. The target branch moved on (v0.12.0, Competitor Analysis) after 0859016; this commit is not rebased onto it.
+
+<!-- change: 20261225-claude-prize-games-001 -->
+### 20261225-claude-prize-games-001 — decision: prize mini-games (envelopes, vending machine, Petty Cash)
+- Date: 2026-12-25 UTC. Actor: Claude (lead), recording Tommy's decision ("Add all of it").
+- **Decision:** Expense Envelopes and a Vending Machine in Competitor Analysis (the wave-1 team is building them), and a Petty Cash envelope after about 1 in 6 raid wins (the Package A results team). The rules are in the [doc 43](docs/43_V1_PLAN.md) decisions log.
+- **Sound:** [doc 62](docs/62_CHATGPT_WAVE3.md) §2 (queue item 23) gains five cues: `envelope_flip`, `reel_spin`, `reel_stop`, `jackpot` and `jam`. [Work log](worklogs/claude/20261225-claude-prize-games-001.md).
+
+<!-- change: 20261225-claude-v0130-001 -->
+### 20261225-claude-v0130-001 — version 0.13.0: board shapes, the diorama and the road
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- Merges the board build (`20261225-claude-board-build-001`, f2c4930; merge 38e5834 on v1-int). It covers:
+  - eight board shapes;
+  - the run boards' final boss at the end of the road;
+  - the reshape-on-load migration, with Remodel refunds and HQ D1 kept;
+  - Renovate the floor plan;
+  - the Board Stage diorama and road renderer;
+  - Settings › Board (Diorama or Classic).
+- Conflicts: the ledger (both kept) and one import line in raid.ts (the union of both sides: `isRunBoard` and `postOf`). Then merges the latest claude-branch docs and bumps the version to 0.13.0.
+- Logs the diorama-default decision, including the sandbox fps caveat, in the [doc 43](docs/43_V1_PLAN.md) decisions log.
+- **Evidence on v1-int 38e5834:** tsc clean; vitest 1777 passed / 75 skipped. Release gates follow in release.sh. [Work log](worklogs/claude/20261225-claude-v0130-001.md).
+
+<!-- change: 20261225-claude-flake-001 -->
+### 20261225-claude-flake-001 — test: the "Show me" V04App test gets a 30 s timeout
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Test-only.
+- **What failed:** release.sh 0.13.0 stopped before publishing on 2 unit failures in tests/v10-guidance.test.tsx.
+  - "Show me" timed out at the default 5 s: it renders the whole V04App, and the runner was loaded by eight agents. The perf/QA pass had already seen it fail on base.
+  - The next test ("locks a page…") then failed in 28 ms, reading DOM the timed-out test never cleaned up.
+- **Evidence:** alone, the file passes 20/20.
+- **Fix:** a 30 s timeout on that one test. No assertion changed. [Work log](worklogs/claude/20261225-claude-flake-001.md).
+
+<!-- change: 20261225-claude-v0130-fix-001 -->
+### 20261225-claude-v0130-fix-001 — fix: the Big Call never opens under the away sheet; e2e waits that follow the app, not the page load
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **What failed:** release.sh 0.13.0's phone smoke failed `a11y.e2e.mjs:132`, the Big Call focus check. It failed 2 of 2 when run alone, so it was not load.
+- **Cause:**
+  - On a save that resumes at a Big Call fork, the away sheet opened after the card and held focus. The card's 8 s Auto-continue timer then ran unseen under it. This is a real bug: autopilot took the fork without the player seeing the card.
+  - The test helper also gave up on the away sheet 2 s after page load.
+- **Fix** ([RaidView.tsx](src/v04/ui/RaidView.tsx)):
+  - `big` waits while `CalmContext.away` is up.
+  - Autopilot doesn't take a Big Call fork under the away sheet.
+- **Test changes:**
+  - [session.mjs](tests/e2e/session.mjs) `dismissAway`: the 2 s window starts once the Main navigation or the sheet is up.
+  - [a11y.e2e.mjs](tests/e2e/a11y.e2e.mjs): the 20 h room walk closes explainers before each tab as well as after. A new-Title card popping up between rooms blocked the HQ tap.
+  - release.sh's phone smoke now runs with `--retries=1`. A test that fails twice still blocks the release, and Playwright reports a pass on retry as "flaky".
+- **Evidence:** the Big Call check passes after the fix. The phone a11y + tabs suite on the patched release copy: 24 passed, and the 20 h walk failed until the explainer change. The full gates follow in release.sh. [Work log](worklogs/claude/20261225-claude-v0130-fix-001.md).
+
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
@@ -3190,3 +3255,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source 8dd7633ccf87bd7dd8c352d7b6f68d6109282f09 (tree 1d301b814467e611c2e4e5d8f53759131f8434ff) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1746 tests (75 skipped), phone smoke 56/56. Previous deployment a34b602.
 - Milestone: Competitor Analysis: Site Visits, the Field Report and the Nemesis intel
 - Evidence: [work log](worklogs/claude/20261224-claude-v0120-publish-001.md); live verification follows.
+
+<!-- change: 20261225-claude-v0130-publish-001 -->
+### 20261225-claude-v0130-publish-001 — Publish v0.13.0 to GitHub Pages
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.13.0 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source 8a7946b2018231797586c2b3b8a98904715fa1c5 (tree 852b9b9cf29671e22d68655079f96633d5ee468e) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1777 tests (75 skipped), phone smoke 56/56. Previous deployment 470e08b.
+- Milestone: New boards: eight shapes, the diorama and the road with the final boss at the end, Renovate the floor plan
+- Evidence: [work log](worklogs/claude/20261225-claude-v0130-publish-001.md); live verification follows.
