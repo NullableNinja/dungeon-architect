@@ -3862,3 +3862,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Not wired:** d20, bullseye, walk_step, field_report (Site Visit screen, wave 2); review_stamp, chest_star, takeover_hit, milestone, overtime_floor (Package A screens not built).
 - **Evidence:** tsc 0; 105 tests passed (new `tests/paper-sfx-2-wiring.test.ts`). [Work log](worklogs/claude/20261225-claude-chatgpt-int-sfx2-001.md).
 
+<!-- change: 20261225-codex-competitor-copy-001 -->
+### 20261225-codex-competitor-copy-001 — Competitor Analysis copy
+- Date: 2026-12-25 UTC. Actors: Codex and production_a. Queue item 22, [Doc 62 §1](docs/62_CHATGPT_WAVE3.md), branch `codex/competitor-copy`, base `6a32b1c` on `claude/focused-ptolemy-0g8hln`.
+- Delivered words for 8 rivals, 77 cards, 91 events, 22 elites, 8 CEOs, 12 report headlines and 6 gentle stop lines. Owned paths: `docs/copy/competitor-analysis.json`, `tools/copy/check-competitor-copy.mjs`, ledger and work log. No runtime or balance changes.
+- Evidence: checker `PASS: 224 entries`, five negative fixtures rejected, existing content/line-pool/site-visit gates passed 159/159. [Work log and stable card ID crosswalk](worklogs/codex/20261225-codex-competitor-copy-001.md).
+- Handoff: Claude maps the copy to runtime IDs and preserves ordered event outcomes. Runtime phone review follows integration.
