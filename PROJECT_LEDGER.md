@@ -3880,3 +3880,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - **The 4-seed table** is in docs/44 §8.4.
 - **Decisions:** in the [doc 43](docs/43_V1_PLAN.md) decisions log.
 - **Release gates** follow in release.sh. [Work log](worklogs/claude/20261225-claude-v0180-001.md).
+
+<!-- change: 20261225-claude-v0180-live-001 -->
+### 20261225-claude-v0180-live-001 — v0.18.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.18.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages c425370 (bundle index-De4ixLdC.js) after 60 s. Live phone smoke: 73 passed .
