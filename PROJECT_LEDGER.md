@@ -4125,3 +4125,35 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-chatgpt-int-gates-001 — chatgpt-int gates on the merged tree
 - Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. tsc 0; vitest 2105 passed / 77 skipped (143 files); LONG_GUARDS v10-balance 54 passed; build OK (dist +4.17 MB of art, entry chunk +108 KB vs 8d2d865); 16 validators, processor test, bake check and copy checker PASS; phone e2e 73 passed, 1 skipped. [Work log](worklogs/claude/20261225-claude-chatgpt-int-gates-001.md).
 
+
+<!-- change: 20261225-claude-v0190-001 -->
+### 20261225-claude-v0190-001 — version 0.19.0: ChatGPT's deliveries integrated (Town art, CA-1, extras, sound pack 2, copy, board kits, v1 art, share card)
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Fast-forwards** to the integration branch `chatgpt-int` (28f5aca, `20261225-claude-chatgpt-int-*`), which already contains v0.18.0. It merges, each checked against its intended predecessor:
+  - #68, #70, #73 (Town art);
+  - #69 (CA-1);
+  - #71 (extras);
+  - #75 (sound pack 2);
+  - #76 (Competitor Analysis copy, not yet applied);
+  - #72 (Competitor Analysis simulator);
+  - #74 (QA report, with triage added);
+  - #40 (v1 art);
+  - #41 (share card);
+  - #44 (copy pass);
+  - #43 → #45 → #46 (board kits, 479 ids).
+  #38 (item 5, HOLD) and #39 (a draft prototype) are not merged.
+- **Wiring:**
+  - the Town's buildings, lit layers, animations and street;
+  - the CA-1 stand-ins;
+  - supervisor busts on Branch Offices;
+  - pack 2 cues (prizes, Town, odometer);
+  - doc 48 emblems and Case Files;
+  - the share card in Remodel;
+  - the board kits processed to runtime.
+- [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) statuses are updated.
+- **The integration branch's gates:**
+  - tsc 0; build OK; 16 validators PASS;
+  - vitest 2105 passed;
+  - `LONG_GUARDS`: 54;
+  - phone suite: 73 passed.
+- **Sizes:** dist +4.17 MB of art; entry chunk +108 KB. [Work log](worklogs/claude/20261225-claude-v0190-001.md).
