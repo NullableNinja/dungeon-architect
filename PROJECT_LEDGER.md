@@ -4370,7 +4370,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Retried story slots:** a story party back at a retried slot says new intro and mid-boss lines (`storyRetry`). The slot's losses since its last win are saved in a new optional field, `DungeonState.slotLosses`; old saves load unchanged.
 - **Staff cameos:** the promotion ceremony's two cameos, the smith, payroll and the recruiter take a new line on every visit (`staffKey` ending in `#`; their staff grow to 11–12 lines each). Everything uses the existing no-repeat rotation (`lineBag.ts`). Doc 43 W7.
 - **Evidence:** the new `tests/v1-line-pools-2.test.ts` passes 6/6; content-gate and v1-line-pools pass 131/131; the save, raid, battle-control and staffing suites pass 231/231; tsc 0.
-- **Shared files touched:** `V04App.tsx`, `BlacksmithScreen.tsx`, `CompanyScreen.tsx` and `TavernScreen.tsx` (one key each, two in V04App and Blacksmith); `BattleView.tsx` (the caption); `StaffCameo.tsx`; `raid.ts` (settle and one call); `dungeon.ts` (one optional field). [Work log](worklogs/claude/20261225-claude-v1-backlog-003.md).
+- **Shared files touched:** `V04App.tsx`, `BlacksmithScreen.tsx`, `CompanyScreen.tsx` and `TavernScreen.tsx` (one key each, two in V04App and Blacksmith); `BattleView.tsx` (the caption); `StaffCameo.tsx`; `raid.ts` (settle and one call); `dungeon.ts` (one optional field); `tests/perf-lazy-screens.test.tsx` (the per-visit recruiter quote is left out of the lazy/eager comparison). [Work log](worklogs/claude/20261225-claude-v1-backlog-003.md).
 
 <!-- change: 20261225-claude-v1-backlog-004 -->
 ### 20261225-claude-v1-backlog-004 — v1.0 W2 R-074 (Decision 9): the active-play streak bonus
@@ -4379,5 +4379,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Code:** `engine/activeStreak.ts`; optional `CompanyState.activeStreak`, repaired on load (old saves load unchanged); `RaidOutcome.streakPct`. The app's act chain and the 40 h driver (`tools/sim/marcus.ts`, which runs the continuous and idle guards) stamp presence the same way. The stock `simulatePacing` leaves the streak out, as a conservative lower bound: its early probes (`v08-board-bites` fork value) build their companies from it.
 - **First design rejected:** a raid-count version (+1% a raid, capped at +10%) broke the idle-schedule guard (idle depth at 40 h, D40 against 39.75).
 - **Evidence:** `LONG_GUARDS=1` v10-balance 54/54 (582 s, 4 seeds pace-a–d); `tests/v1-active-streak.test.ts` 4/4; tsc 0.
-- **Shared files touched:** `company.ts`, `save.ts`, `raid.ts`, `simulate.ts`, `tools/sim/marcus.ts`, `V04App.tsx` (the act chain), `tests/perf-lazy-screens.test.tsx` (normalises the per-visit cameo quote, a follow-up to -003). [Work log](worklogs/claude/20261225-claude-v1-backlog-004.md).
+- **Shared files touched:** `company.ts`, `save.ts`, `raid.ts`, `tools/sim/marcus.ts`, `V04App.tsx` (the act chain). [Work log](worklogs/claude/20261225-claude-v1-backlog-004.md).
+
+<!-- change: 20261225-claude-v1-backlog-005 -->
+### 20261225-claude-v1-backlog-005 — Deferred fixes: trap kind keeps its permit, Review thumbnails, Undo recalls a temp
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team); branch v1-backlog. This closes open items of `20261225-claude-remodel-drag-001` and `20261225-claude-staffdrag-001`.
+- **Lead decision 3:** a tray trap dropped on a trap of another kind changes its kind in place (`retrapTile` and a `retrap` op). The trap keeps its permits, the gold paid, its fit-out and its level, so a standard trap stays free. Any other component dropped on a trap is still a remove and a buy.
+- **Remodel Review:** the screen opens with Before and After floor-plan thumbnails (`PlanThumb`): inline SVG on the board's own route, with the changed slots ringed and an accessible summary. No stylesheet changed.
+- **Arrange posts:** Undo puts back the guards and also the temps a drop sent home (`undoStaff`).
+- **Evidence:** `tests/v1-backlog-fixes.test.tsx` 5/5; v19-staffing-drag, v091-polish, v13-remodel-drag, v13-remodel-drag-ui and v09-remodel pass 74/74; tsc 0.
+- **Shared files touched:** `engine/franchise.ts` (one function), `engine/remodel.ts` (the op and the `dropOps` branch), `ui/FranchiseEditor.tsx` (thumbnails and one prop), `ui/drag/staffDrop.ts`, `ui/drag/StaffingBoard.tsx` (two lines). [Work log](worklogs/claude/20261225-claude-v1-backlog-005.md).
 

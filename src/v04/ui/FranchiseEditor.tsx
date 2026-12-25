@@ -388,7 +388,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
       <div><span className="v6-label">Remodel · Dungeon {d.n}</span><h1>Review changes</h1></div>
       <button type="button" className="v4-secondary v8-done" onClick={() => setReview(false)}>Back</button>
     </header>
-    <ReviewPanel company={company} n={n} preview={preview} />
+    <ReviewPanel company={company} n={n} preview={preview} draft={draft} />
     <div className="v9-footer">
       <button type="button" className="v4-secondary" onClick={() => setReview(false)}>Keep editing</button>
       <button type="button" className="v4-primary" disabled={!preview.ok} onClick={confirm} data-remodel-confirm>Confirm remodel{preview.gold < 0 ? ` · ${abbreviate(-preview.gold)} gold` : ''}</button>
@@ -492,11 +492,46 @@ function Allowance({ d, gold, synergies, problems, onMore }: { d: DungeonState; 
 }
 
 /** The review: what Confirm will do. */
-export function ReviewPanel({ company, n, preview }: { company: CompanyState; n: number; preview: RemodelPreview }) {
+/**
+ * v1.0 (20261225-claude-remodel-drag-001 open item): a floor plan thumbnail for the Review screen. Each slot is a dot in
+ * its tile kind's colour on the plan's own route; the slots the draft changes carry a gold ring. Inline SVG, no sheet.
+ */
+const THUMB_FILL: Partial<Record<BoardTile['kind'], string>> = {
+  corridor: '#6b564a', trap: '#d8402c', minion_room: '#e7b84c', vault: '#b98cff', card_shrine: '#3ecf9a', campfire: '#ff9f43',
+  shrine: '#9fd4ff', build: '#c7a26b', memo: '#f1e3d3', start: '#ffffff',
+};
+export function PlanThumb({ d, changed, label }: { d: DungeonState; changed: readonly number[]; label: string }) {
+  const l = layoutOf(d), pts = l.pos.slice(0, d.tiles.length);
+  if (!pts.length) return null;
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const minX = Math.min(...xs), minY = Math.min(...ys), w = Math.max(1e-6, Math.max(...xs) - minX), h = Math.max(1e-6, Math.max(...ys) - minY);
+  const span = Math.max(w, h), r = span * 0.035, pad = r * 2.2;
+  const marked = new Set(changed);
+  const traps = d.tiles.filter(t => t.kind === 'trap').length, rooms = d.tiles.filter(t => t.kind === 'minion_room').length;
+  return <figure data-plan-thumb style={{ margin: 0, display: 'grid', gap: 2, justifyItems: 'center' }}>
+    <svg viewBox={`${minX - pad} ${minY - pad} ${w + 2 * pad} ${h + 2 * pad}`} width={132} height={Math.round(132 * (h + 2 * pad) / (w + 2 * pad))} role="img"
+      aria-label={`${label}: ${d.tiles.length} slots, ${traps} trap${traps === 1 ? '' : 's'}, ${rooms} minion room${rooms === 1 ? '' : 's'}${marked.size ? `, ${marked.size} changed` : ''}`}>
+      {l.links.slice(0, pts.length).flatMap((to, i) => to.filter(j => j > i && j < pts.length).map(j =>
+        <line key={`${i}-${j}`} x1={pts[i]!.x} y1={pts[i]!.y} x2={pts[j]!.x} y2={pts[j]!.y} stroke="#4a2a30" strokeWidth={r * 0.6} />))}
+      {pts.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={r} fill={THUMB_FILL[d.tiles[i]!.kind] ?? '#8a7a6a'}
+        stroke={marked.has(i) ? '#ffd166' : 'none'} strokeWidth={marked.has(i) ? r * 0.7 : 0} data-changed={marked.has(i) ? 'true' : undefined} />)}
+    </svg>
+    <figcaption style={{ fontSize: '.75rem' }}>{label}</figcaption>
+  </figure>;
+}
+
+export function ReviewPanel({ company, n, preview, draft }: { company: CompanyState; n: number; preview: RemodelPreview; draft?: CompanyState }) {
   const before = dungeonOf(company, n);
   const notice = breakRoomNotice(preview.toBreakRoom);
   const names = (ids: readonly string[]) => ids.map(id => SYNERGIES[id as keyof typeof SYNERGIES]?.name ?? id).join(', ');
   return <div className="v9-review">
+    {draft && <section className="v9-review-card" aria-label="Floor plan" data-review-thumbs>
+      <h2 className="v8-h">Floor plan</h2>
+      <div style={{ display: 'flex', gap: 12, justifyContent: 'space-around', flexWrap: 'wrap' }}>
+        <PlanThumb d={before} changed={preview.slots} label="Before" />
+        <PlanThumb d={dungeonOf(draft, n)} changed={preview.slots} label="After" />
+      </div>
+    </section>}
     <section className="v9-review-card" aria-label="Cost">
       <h2 className="v8-h">Cost</h2>
       <p data-remodel-cost><b>{preview.gold < 0 ? `${abbreviate(-preview.gold)} gold` : preview.gold > 0 ? `${abbreviate(preview.gold)} gold back` : 'No gold'}</b>

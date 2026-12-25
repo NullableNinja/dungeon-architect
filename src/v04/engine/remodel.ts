@@ -4,13 +4,14 @@ import { claimIncome, dungeonOf, layoutOf, stationedIn, type BoardTile, type Dun
 import { checkLayout } from './board'; // 20261225-claude-remodel-drag-001: drops re-check the route
 import { addXp } from './actions';
 import {
-  FRANCHISE, applyLayout, buyComponent, componentOf, exportLayout, fitOut, importLayout, layoutString, permitAllowance, permitsSpent, removeTile, resetLayout,
+  FRANCHISE, applyLayout, buyComponent, componentOf, exportLayout, fitOut, importLayout, layoutString, permitAllowance, permitsSpent, removeTile, resetLayout, retrapTile,
   fireCodeGrows, growsPastMaximum, stockOf, swapTiles, synergiesOf, synergyIncomePct, trapBreaksFireCode, trapRows, validateLayout, type Component, type ComponentId, type LayoutProblem, type Synergy, type SynergyId,
 } from './franchise';
 import { withStaffBanking } from './staffing';
 import { dropStaleStances } from './stances'; // soak bot: no stance on a post the remodel took away
 import { chooseBuild, chooseMemo, choosePath, pickOffer, resolveRaidBattle, rollDie, startRaid } from './raid'; // v1.0 readiness #10
 import { isEarned, opensAtLabel } from './unlocks';
+import type { TrapId } from './types'; // v1.0 lead decision 3
 
 /**
  * v0.9 WP-12 Remodel: the player-facing flow over the Franchise Builder engine (franchise.ts).
@@ -30,6 +31,8 @@ export type RemodelOp =
   | { op: 'buy'; id: ComponentId; slot: number }
   | { op: 'remove'; slot: number }
   | { op: 'fit'; slot: number }
+  /** v1.0 lead decision 3: a trap changes kind in place and keeps its permits, gold paid, fit-out and level. */
+  | { op: 'retrap'; slot: number; trap: TrapId }
   | { op: 'reset' }
   | { op: 'apply'; code: string };
 
@@ -45,6 +48,7 @@ export function applyOp(c: CompanyState, n: number, op: RemodelOp): CompanyState
     case 'buy': return buyComponent(c, n, op.id, op.slot);
     case 'remove': return removeTile(c, n, op.slot);
     case 'fit': return fitOut(c, n, op.slot);
+    case 'retrap': return retrapTile(c, n, op.slot, op.trap);
     case 'reset': return resetLayout(c, n);
     case 'apply': return applyLayout(c, n, op.code);
   }
@@ -326,6 +330,9 @@ export function dropOps(d: DungeonState, carry: RemodelCarry, at: DropAt): { act
   }
   if (at === 'tray') return null;
   if (target!.kind === 'corridor') return { action: 'buy', ops: [{ op: 'buy', id: carry.component, slot: at }] };
+  // v1.0 lead decision 3: a tray trap dropped on a trap of another kind changes its kind and keeps its permit.
+  const component = componentOf(carry.component);
+  if (target!.kind === 'trap' && component.kind === 'trap' && component.trap && component.trap !== (target!.trap ?? 'spikes')) return { action: 'replace', ops: [{ op: 'retrap', slot: at, trap: component.trap }] };
   return { action: 'replace', ops: [{ op: 'remove', slot: at }, { op: 'buy', id: carry.component, slot: at }] };
 }
 /**

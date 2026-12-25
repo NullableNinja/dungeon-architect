@@ -36,10 +36,9 @@ Docs/41 Decision 9 ("the offline cap", R-032 and R-074) recommends fixing the co
   - It cools off just past 30 minutes away; two stamps inside the same minute return the same object.
   - +5% at 30 minutes: the win gold ratio is 1.05; a Leave earns no bonus; a raid's end leaves the streak unchanged.
   - Save repair and reload.
-- `perf-lazy-screens.test.tsx`: normalises the per-visit cameo quote, as a follow-up to -003, whose rotating recruiter line made two renders differ.
 - `LONG_GUARDS=1 npx vitest run tests/v10-balance.test.ts` on this tree, with the time-based streak: **54/54 passed** (582 s; seeds pace-a–d; 19:41 UTC at load average 10–16). That covers the 40 h realistic player, the idle schedule (frontier ≤ 80%, depth within 1.5× of continuous, gold < 10¹² by day 35), every envelope opened, the dedicated player, and the early pacing guards. That run had `simulatePacing` stamping too; without it, those guards are back on their base values, which pass.
 - Full `npx vitest run --maxWorkers=2` (19:29, the tree with the raid-count streak): 2199 passed, 2 failed, 77 skipped.
-  - The `perf-lazy-screens` failure is fixed here.
+  - The `perf-lazy-screens` failure is fixed in -003, folded in before hand-back.
   - `v2-site-visit-events` was a 5 s timeout.
   - The final run is in the hand-back.
 
@@ -49,7 +48,6 @@ Docs/41 Decision 9 ("the offline cap", R-032 and R-074) recommends fixing the co
 - `engine/raid.ts`: gold multipliers, the outcome field, the cache skip.
 - `tools/sim/marcus.ts`: 1 stamp line.
 - `ui/V04App.tsx`: the act chain.
-- `tests/perf-lazy-screens.test.tsx`.
 
 ## Left
 - No statement row shows the bonus; `streakPct` is on the outcome for Package A's statement.
