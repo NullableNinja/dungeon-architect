@@ -3040,3 +3040,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Twelve new backdrops (1,975,364 bytes) and 16 scene slots. Four kept variant-1 files preserve their original bytes. New scenes use measured horizons y579–673. Maximum foreground edge share 0.287%, maximum horizon gap 20 px, closest same-kind pair 22.23/255. Reviewed the 390 px phone-width compositions with two dark unit silhouettes. The three-quarter mill rooms keep the cogs, bellows and crucible prominent. Deep variants lead toward illuminated office and machinery silhouettes while the fight foreground stays empty.
 - Scoped and cumulative validators pass. Staged ledger and whitespace checks exit 0. [Work log](worklogs/codex/20261225-codex-stages-foundry-001.md).
 - Next: Claude processes the sources and wires deterministic runtime selection.
+
+<!-- change: 20261225-codex-stages-tower-001 -->
+### 20261225-codex-stages-tower-001 — art: Arcane Tower battle scenes (SC-6)
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-tower` stacked on SC-5 `8d6736b`.
+- Delivered 12 new Arcane Tower stage sources totaling 2,535,594 bytes, four retained references, 16 manifest slots and the updated contact sheets.
+- The scoped validator passes 16 Tower slots and the cumulative validator passes 96. New floor starts span y582–690. The maximum distance to the strongest horizon band is 22 px. Strong luminance edges cover at most 0.327% of the decoded floor sample. The closest same-kind thumbnails differ by 25.91/255 in mean RGB distance. All 16 scenes were reviewed at 390 px with two combatant silhouettes. [Work log](worklogs/codex/20261225-codex-stages-tower-001.md).
+- Claude owns processing and runtime scene selection.
