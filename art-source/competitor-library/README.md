@@ -1,0 +1,40 @@
+# Competitor Analysis source art
+
+CA-1 follows Doc 58 §15 and the Paper Material house style. It supplies 21 source WebPs for Undertow and the Competitor Analysis UI. The [manifest](manifest.json) is the atlas and cell contract.
+
+| Pack | Source | Review |
+|---|---|---|
+| Undertow walks | [Sewer and Postal panels and open doorways](walk/) | [Joined room strips and archways](gallery/undertow-walk.webp) |
+| Delphine Draynwater | [CEO strip and portrait](ceos/) | [Idle, action and bust on both paper tones and the Postal floor](gallery/undertow-ceo.webp) |
+| Competitor UI | [Six UI kit files](ui/) | [All small icons and the report frame](gallery/ui.webp) |
+| Merger cards | [The eight Merger emblems](cards/cards_1.webp) | [The bottom two rows of the UI review](gallery/ui.webp) |
+
+## Undertow rooms
+
+| Biome | Panel 1 | Panel 2 | Panel 3 | Panel 4 | Secret |
+|---|---|---|---|---|---|
+| Sewer | Sluice Intake | Pump Gallery | Dispatch Cistern | Valve Court | Maintenance Washroom |
+| Postal | Sorting Windows | Parcel Routing | Tube Exchange | Night Dispatch | Returns Closet |
+
+Both sets have a clear floor beginning at y560. In each biome, the five panels share their 48 px jambs and walkway texture, so the secret panel can join the numbered panels in any order. The matching arches are separate transparent stand-ups.
+
+Delphine's strip contains a left-facing idle in cell 0 and a left-facing parcel-stamp action in cell 1. Both body cells are 512 × 512 and use the same baseline. The third source image is a separate 256 × 256 left-facing bust. All three are supplied for Claude’s shared character-outline bake.
+
+## UI order
+
+| Atlas | Row-major cells |
+|---|---|
+| Rival logos | Brimstone, Undertow, Ossuary, Gildmaw, Slagworks, Spire, Pandemonium, Holdings |
+| Map pins | Blank pin card, brass pushpin, padlock tag, red string end |
+| Intel | Intel folder, Keycard, Shred, Merger seal |
+| Intelligence Division | Six Field Operations nodes, six Analysis nodes, six Logistics nodes, six Liaison nodes. Each branch follows Doc 58 §9.2. |
+| Day track | Fight, Lost Property, Break Room, Procurement, Mystery, elite, CEO, secret door |
+| Mergers | Burnout, Cold Shoulder, Static Office, Toxic Positivity, Paper Trail, Star Performer, Policy Update, Restructuring |
+
+The day track uses the prototype’s kind IDs `enemy`, `treasure`, `shrine`, `merchant`, `mystery`, `elite`, `boss`, and `secret`. Intelligence Division uses `fo`, `an`, `lo`, and `li`.
+
+The report atlas divides at x512. The share card uses the left 512 px and has a fully clear inner crop from x114, y109 at size 284 × 182. The Field Report header uses the right 512 px and reserves the cream circle on the left for a rival mark.
+
+## Verify
+
+Run `python3 -I art-source/competitor-library/validate.py` with Pillow and NumPy. It verifies the manifest, cell geometry, codec and alpha, every ordered jamb join, open walk floors, report window and Doc 51 CEO fill and gold measurements. The galleries are review files. Claude owns runtime wiring.

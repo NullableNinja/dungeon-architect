@@ -3803,3 +3803,21 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Wired:** `TOWN_ART` without stand-ins; base + lit (fades in when the building is centred or has something waiting) + animated parts (step swaps, smoke rise-and-fade, the lava pulse; only near the middle; frame 1 under Reduced motion); sky, ridge, road and bunting strips, signposts, benches, lamps and the lot. The CSS stand-ins are removed.
 - **Evidence:** tsc 0; v1-town, v1-system-lint, v1-a11y, v10-navigation 70 passed; processor test OK; bake check 612/612; build OK, dist +817 KB. **Issue:** the sky strip's wrap is smeared (visible at each tile seam). [Work log](worklogs/claude/20261225-claude-chatgpt-int-town-001.md).
 
+<!-- change: 20261225-codex-competitor-art-ca1-001 -->
+### 20261225-codex-competitor-art-ca1-001 — Item 18 CA-1 Competitor Analysis pilot
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/competitor-art` from Claude’s `72ec879`.
+- Delivered 21 Doc 58 source WebPs and 71 manifest entries. The pilot includes six UI kit files, twelve Sewer and Postal walk files, two Undertow CEO files and one atlas of eight Merger icons.
+- The source validator passes all 50 ordered jamb comparisons, the y560 walk floor, open door and report apertures, UI atlas order and CEO fill, baseline and gold checks. Reviewed the walk at 390 px and the UI and character art at phone scale. [Work log](worklogs/codex/20261225-codex-competitor-art-ca1-001.md).
+- Ready for creative review and runtime handoff to Claude. CA-2 through CA-5 remain held.
+
+<!-- change: 20261225-codex-competitor-art-ca1-sync-001 -->
+### 20261225-codex-competitor-art-ca1-sync-001 — CA-1 source-art ledger reconciliation
+- Date 2026-12-24 America/Chicago. Codex, PR #69 on `codex/competitor-art`.
+- Synchronized the topic to Claude’s v0.13.0 source `ec28f7b`. The only overlap was this ledger. The published CA-1 source art and the incoming product tree are both preserved.
+- The CA-1 validator and ledger guard pass. [Work log](worklogs/codex/20261225-codex-competitor-art-ca1-sync-001.md).
+
+<!-- change: 20261225-codex-competitor-art-ca1-sync-002 -->
+### 20261225-codex-competitor-art-ca1-sync-002 — CA-1 final handoff ledger reconciliation
+- Date 2026-12-24 America/Chicago. Codex, PR #69 on `codex/competitor-art`.
+- Reconciled the topic with Claude’s `6a32b1c` guidance test-timeout update. Both CA-1 ledger entries and the integration ledger are preserved.
+- The CA-1 source files and validator are byte-identical to the initial delivery. The validator and ledger gates pass. [Work log](worklogs/codex/20261225-codex-competitor-art-ca1-sync-002.md).
