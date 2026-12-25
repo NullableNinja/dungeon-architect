@@ -12,7 +12,6 @@ const streetX = page => page.locator('.tw-street').evaluate(el => new DOMMatrix(
 
 test('the Town: drag, tap, keys, directory and Back on the 8-hour save', async ({ app }, info) => {
   const { page } = app;
-  await page.addLocatorHandler(page.getByRole('button', { name: /^got it$/i }).first(), async b => { await b.tap().catch(() => b.click()); }); // a late first-time card never blocks the tour
   await page.addInitScript(({ key, raw }) => { if (!sessionStorage.getItem('t')) { sessionStorage.setItem('t', '1'); localStorage.setItem(key, raw); } }, { key: SAVE_KEY, raw: save('8h') });
   await page.goto('./');
   await expect(mainNav(page)).toBeVisible();

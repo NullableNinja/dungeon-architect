@@ -3254,3 +3254,12 @@ Each commit must include at least one new change marker. Include date/time with 
   - The Big Call test waits for the away sheet, asserts no card under it, closes the sheet, then checks the card.
   - `tabs.e2e.mjs` `walkTabs` and `town.e2e.mjs` use `page.addLocatorHandler` to close a "Got it" card whenever it blocks a tap. The explainers keep their own tests.
 - v0.14.0 is folded into v0.15.0, released together. [Work log](worklogs/claude/20261225-claude-v0150-002.md).
+
+<!-- change: 20261225-claude-v0150-003 -->
+### 20261225-claude-v0150-003 — e2e: the Town tour keeps its own "Got it" loop; the tab tour's handler doesn't wait
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Test-only.
+- **What failed:** with 36687a6's locator handler, the Town tour's own `gotIt()` loop deadlocked. Both tapped the same "Got it" locator, and the handler waited for it to hide while the next card replaced it. The tour failed 2/2 on both projects.
+- **Fix:**
+  - The handler is removed from town.e2e.mjs, which already closes these cards itself.
+  - tabs.e2e.mjs's handler gets `noWaitAfter: true`.
+- **Evidence:** town + tabs on v1-int, 41 passed and 1 flaky (passed on retry). The full suite without Remodel earlier: 62 passed, with the Town tour as the only failure. [Work log](worklogs/claude/20261225-claude-v0150-003.md).
