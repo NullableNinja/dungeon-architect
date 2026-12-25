@@ -4593,3 +4593,21 @@ Each commit must include at least one new change marker. Include date/time with 
   - the narration keeps two lines so the number stays visible.
 
   [Work log](worklogs/claude/20261225-claude-raidroom-001.md).
+
+<!-- change: 20261225-claude-v0230-002 -->
+### 20261225-claude-v0230-002 — v0.23.0 also carries the raid screen redesign: the board is the hero (Tommy's "I wish I could see more of it")
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merges** `20261225-claude-raidroom-001` (0ba61f3) onto the v0.23.0 tree. Only the ledger conflicted; RaidView's layout and Package D's die merged cleanly.
+- **What changes:**
+  - The board takes 60.9% of a 390×844 screen (was 35.5%), 63.9% at 412×915 and 46.1% at 360×640.
+  - One-line party strip; one Raid status block; a two-line narration strip.
+  - One Autopilot-and-speed chip and sheet beside Roll.
+  - Smaller toasts that clear sooner.
+  - A Whole board view (button or pinch); the boss-room label clamp.
+- **Checks on the merged tree:**
+  - tsc 0.
+  - CSS lint, raid-room, v1-dice, v1-odometer, v12-board-stage and v19-boardkit: 68/68.
+  - Build OK.
+  - e2e raid-room, first-session and qa-v011: 16/16 on both sizes.
+  - Lead's screenshot at 390×844 (die on Roll, chip beside it, board share 60.9%): `scratchpad/raidroom/merged-diorama-390x844.png`.
+- Full gates in `release.sh 0.23.0`. [Work log](worklogs/claude/20261225-claude-v0230-002.md).
