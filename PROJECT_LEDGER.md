@@ -3975,3 +3975,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Processed:** all 479 pieces to `boardkit/` (the shared kit's three `kit` pieces added to the processor). **Not wired:** BoardStage draws no kit art; the work log lists what the diorama needs (floor, slabs, stops, boss rooms, landmark, props, decals, shared kit, fog).
 - **Evidence:** tsc 0; `art-int-scenes` 12 passed (new 479-id check). [Work log](worklogs/claude/20261225-claude-chatgpt-int-boardkit-001.md).
 
+<!-- change: 20261225-claude-chatgpt-int-share-002 -->
+### 20261225-claude-chatgpt-int-share-002 — the share card draws only where OffscreenCanvas exists
+- Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Avoids jsdom's canvas "not implemented" noise in the suite; older browsers keep the code-only share. Full vitest before this: 133 files / 2027 tests passed, 76 skipped. [Work log](worklogs/claude/20261225-claude-chatgpt-int-share-002.md).
+

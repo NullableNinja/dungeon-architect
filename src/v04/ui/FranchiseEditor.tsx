@@ -605,7 +605,8 @@ function useShareCard(code: string, title: string, tiles: readonly BoardTile[]):
   const key = `${code}|${title}`;
   useEffect(() => {
     let live = true; setFile(null);
-    if (typeof document === 'undefined' || !document.createElement('canvas').getContext?.('2d')) return;
+    // a browser that can draw off screen (Safari 16.4+, Chromium); jsdom and older browsers keep the code-only share
+    if (typeof document === 'undefined' || typeof OffscreenCanvas === 'undefined') return;
     const chits = shareTiles(tiles);
     renderShareCard({ title, code, tiles: chits, stats: [{ label: 'Tiles', value: String(tiles.length) }, { label: 'Traps', value: String(tiles.filter(t => t.kind === 'trap').length) }] })
       .then(png => { if (live) setFile(new File([png], 'dungeon-layout.png', { type: png.type || 'image/png' })); }, () => {});
