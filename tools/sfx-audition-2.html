@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paper Sound Pack 2 audition</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #23304b; background: #f8f1e3; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 57rem; margin: auto; padding: clamp(1rem, 5vw, 3rem); }
+    h1, h2 { font-family: Georgia, serif; }
+    h1 { font-size: clamp(1.8rem, 6vw, 3rem); margin: 0 0 .75rem; }
+    h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+    p { margin: .6rem 0; }
+    header { border-bottom: 2px solid #23304b; margin-bottom: 1.45rem; }
+    .controls { display: flex; flex-wrap: wrap; align-items: end; gap: .7rem 1rem; margin: 1.1rem 0; }
+    label { display: flex; flex-direction: column; gap: .3rem; }
+    .check { flex-direction: row; align-items: center; min-height: 2.75rem; }
+    input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: #754a85; }
+    input[type="range"] { min-height: 2.75rem; width: 8rem; accent-color: #754a85; }
+    select, input[type="number"], button {
+      min-height: 2.75rem; border: 1px solid #84716b; border-radius: .28rem; font: inherit; color: inherit;
+      background: #fffaf1; padding: .48rem .7rem;
+    }
+    input[type="number"] { width: 6.3rem; }
+    button { cursor: pointer; text-align: left; }
+    button:hover { background: #efdfc8; }
+    button:active { background: #e0cbad; }
+    button[data-loop] { border-color: #754a85; color: #5c3169; }
+    :is(button, select, input):focus-visible { outline: 2px solid #774985; outline-offset: 3px; }
+    #status { min-height: 1.5em; padding: .45rem 0; color: #563142; }
+    section { margin: 0 0 1.35rem; }
+    .cues { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .55rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Paper Sound Pack 2</h1>
+      <div class="controls">
+        <label for="rarity">Rarity
+          <select id="rarity">
+            <option value="common">Common</option><option value="uncommon">Uncommon</option>
+            <option value="rare">Rare</option><option value="epic">Epic</option>
+            <option value="legendary">Legendary</option><option value="mythic">Mythic</option>
+            <option value="absurd">Absurd</option>
+          </select>
+        </label>
+        <label for="volume">Volume<input id="volume" type="range" min="0" max="100" value="75"></label>
+        <label for="seed">Seed<input id="seed" type="number" value="209" step="1"></label>
+        <label class="check" for="repeat"><input id="repeat" type="checkbox">Play 3 loop cycles</label>
+        <button id="tap" type="button">Tap reference</button>
+        <button id="stop" type="button">Stop audio</button>
+      </div>
+      <p id="status" role="status">Choose a cue to hear it.</p>
+    </header>
+    <div id="groups"></div>
+  </main>
+  <script type="module">
+    import { PAPER_SFX2_IDS, playPaperSfx2, SFX2_MIN_GAP_MS } from '/src/v04/audio/paperSfx2.ts';
+
+    const groups = document.querySelector('#groups');
+    const rarity = document.querySelector('#rarity');
+    const volume = document.querySelector('#volume');
+    const seed = document.querySelector('#seed');
+    const repeat = document.querySelector('#repeat');
+    const status = document.querySelector('#status');
+    const loops = new Set(['town_ambience', 'reel_spin']);
+    const after = new Map();
+    let context;
+    let output;
+
+    async function audio() {
+      const Audio = window.AudioContext ?? window.webkitAudioContext;
+      if (!Audio) throw new Error('Web Audio is unavailable in this browser.');
+      context ??= new Audio();
+      if (context.state !== 'running') await context.resume();
+      if (!output) {
+        output = context.createGain();
+        output.connect(context.destination);
+      }
+    }
+
+    function stop() {
+      output?.disconnect();
+      output = undefined;
+      after.clear();
+      status.textContent = 'Playback stopped.';
+    }
+
+    async function play(id, label) {
+      try {
+        await audio();
+        const now = context.currentTime;
+        if (now < (after.get(id) ?? 0)) return;
+        const options = { seed: seed.valueAsNumber, rarity: rarity.value, volume: volume.valueAsNumber / 100 };
+        const start = context.currentTime + .018;
+        const length = playPaperSfx2(context, output, id, start - context.currentTime, options);
+        const cycles = loops.has(id) && repeat.checked ? 3 : 1;
+        for (let i = 1; i < cycles; i++) playPaperSfx2(context, output, id, start + i * length - context.currentTime, options);
+        const minGap = loops.has(id) ? length * cycles : SFX2_MIN_GAP_MS[id] / 1000;
+        after.set(id, now + minGap);
+        status.textContent = `${label} · ${(length * cycles).toFixed(2)} s${cycles > 1 ? ` · ${cycles} cycles` : ''}`;
+      } catch (error) {
+        status.textContent = error.message || 'Playback is unavailable.';
+      }
+    }
+
+    document.querySelector('#stop').addEventListener('click', stop);
+    document.querySelector('#tap').addEventListener('click', async () => {
+      try {
+        await audio();
+        const now = context.currentTime;
+        const tap = context.createOscillator();
+        tap.type = 'triangle';
+        tap.frequency.setValueAtTime(660, now);
+        const amp = context.createGain();
+        amp.gain.value = 0;
+        const peak = .08 * volume.valueAsNumber / 100;
+        if (peak > 0) {
+          amp.gain.setValueAtTime(.0001, now);
+          amp.gain.exponentialRampToValueAtTime(peak, now + .01);
+          amp.gain.exponentialRampToValueAtTime(.0001, now + .05);
+        }
+        tap.connect(amp).connect(output);
+        tap.start(now);
+        tap.stop(now + .05);
+        status.textContent = 'Tap reference · 0.05 s';
+      } catch (error) {
+        status.textContent = error.message || 'Playback is unavailable.';
+      }
+    });
+
+    const shelves = [
+      ['Town and rewards', PAPER_SFX2_IDS.slice(0, 10)],
+      ['Competitor Analysis', PAPER_SFX2_IDS.slice(10, 16)],
+      ['Prize games', PAPER_SFX2_IDS.slice(16)],
+    ];
+    for (const [name, cues] of shelves) {
+      const section = document.createElement('section');
+      const title = document.createElement('h2');
+      const buttons = document.createElement('div');
+      title.textContent = name;
+      buttons.className = 'cues';
+      for (const id of cues) {
+        const button = document.createElement('button');
+        const label = id.replaceAll('_', ' ');
+        button.type = 'button';
+        button.dataset.cue = id;
+        button.textContent = label[0].toUpperCase() + label.slice(1);
+        if (loops.has(id)) button.dataset.loop = '';
+        button.addEventListener('click', () => play(id, button.textContent));
+        buttons.append(button);
+      }
+      section.append(title, buttons);
+      groups.append(section);
+    }
+  </script>
+</body>
+</html>
