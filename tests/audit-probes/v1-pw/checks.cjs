@@ -85,7 +85,7 @@ async function skipTips(p) { for (let i = 0; i < 4; i++) { const s = p.getByRole
     await a.reload(); await a.waitForTimeout(2500);
     const lockA2 = await a.locator('[data-tab-lock] [role=alertdialog]').isVisible().catch(() => false);
     const lockB2 = await bTab.locator('[data-tab-lock] [role=alertdialog]').isVisible().catch(() => false);
-    // B (the holder) reloads: the queued tab A gets the company, and B is read-only after its reload.
+    // B (the holder) reloads. v1.0 QA V1-07: B takes the company back (its handover note); A, queued, is read-only again.
     await bTab.reload(); await bTab.waitForTimeout(2500);
     const lockA3 = await a.locator('[data-tab-lock] [role=alertdialog]').isVisible().catch(() => false);
     const lockB3 = await bTab.locator('[data-tab-lock] [role=alertdialog]').isVisible().catch(() => false);
