@@ -1,9 +1,11 @@
-import { boardLayout, type BoardLayout } from './board';
+import { SHAPE_TEXT, isShapeId, topologyOf, trapRunsOn, type BoardLayout, type ShapeId } from './board';
 import { addTrapCost, boardHit, raidPot, trapDamagePct } from './data05';
 import { talentBonus } from './talents';
 import { DIVISION_TILE_IDS, FRANCHISE_TILE_IDS, TILE_IDS, TRAP_IDS, type FranchiseTileId, type TileId, type TrapId } from './types';
 import { FRANCHISE_TILE_TEXT } from './franchiseText';
-import { fitTemps, type BoardTile, type DungeonState } from './dungeon'; // fitTemps: Rex fuzz F1 (call-time only; no init cycle)
+import { fitTemps, layoutKey, layoutOf, type BoardTile, type DungeonState } from './dungeon'; // fitTemps: Rex fuzz F1 (call-time only; no init cycle)
+/** v0.12: what the route of a floor plan depends on (its shape joined the slot count and corridor setting). */
+export type Plan = Pick<DungeonState, 'tiles' | 'chords' | 'shape'>;
 import type { CompanyState } from './company';
 import type { RaidState } from './raid';
 import type { Hero } from './heroes';
@@ -105,14 +107,14 @@ const STOCK_MAX = 64;
 /** The level a tile leaves in the stockroom when taken off the plan (1 = nothing worth keeping). */
 export const stockLevelOf = (t: BoardTile): number => (t.kind === 'minion_room' || t.kind === 'trap' ? Math.max(1, t.level - (t.fit ?? 0)) : 1);
 /** Put a removed tile's level in the stockroom. */
-function stockIn(rec: FranchiseRecord, tile: BoardTile): FranchiseRecord {
+export function stockIn(rec: FranchiseRecord, tile: BoardTile): FranchiseRecord {
   const level = stockLevelOf(tile);
   if (level <= 1 || (tile.kind !== 'minion_room' && tile.kind !== 'trap')) return rec;
   const list = [...(rec.stock?.[tile.kind] ?? []), level].sort((a, b) => b - a).slice(0, STOCK_MAX);
   return { ...rec, stock: { ...rec.stock, [tile.kind]: list } };
 }
 /** Take the best stocked level for a new room or trap (1 if none). */
-function stockOut(rec: FranchiseRecord, kind: TileId): { rec: FranchiseRecord; level: number } {
+export function stockOut(rec: FranchiseRecord, kind: TileId): { rec: FranchiseRecord; level: number } {
   if (kind !== 'minion_room' && kind !== 'trap') return { rec, level: 1 };
   const list = rec.stock?.[kind] ?? [];
   if (!list.length) return { rec, level: 1 };
@@ -150,11 +152,11 @@ export const isStandard = (d: DungeonState) => layoutString(d.tiles) === standar
 interface Graph { layout: BoardLayout; preds: number[][]; adj: number[][] }
 const graphs = new Map<string, Graph>();
 /** Build (and cache) the adjacency of a floor plan. A custom layout can be passed for validation. */
-function graphOf(d: Pick<DungeonState, 'tiles' | 'chords'>, custom?: BoardLayout): Graph {
-  const key = `${d.tiles.length}:${d.chords ?? 0}`;
+function graphOf(d: Plan, custom?: BoardLayout): Graph {
+  const key = layoutKey(d);
   const cached = custom ? undefined : graphs.get(key);
   if (cached) return cached;
-  const layout = custom ?? boardLayout(d.tiles.length, d.chords ?? 0);
+  const layout = custom ?? layoutOf(d);
   const size = layout.pos.length;
   const preds: number[][] = Array.from({ length: size }, () => []);
   layout.links.forEach((next, i) => next.forEach(j => { if (j >= 0 && j < size && !preds[j]!.includes(i)) preds[j]!.push(i); }));
@@ -164,11 +166,11 @@ function graphOf(d: Pick<DungeonState, 'tiles' | 'chords'>, custom?: BoardLayout
   return graph;
 }
 /** Slots next to slot i along any corridor (either direction). */
-export const neighbours = (d: Pick<DungeonState, 'tiles' | 'chords'>, i: number): number[] => graphOf(d).adj[i] ?? [];
+export const neighbours = (d: Plan, i: number): number[] => graphOf(d).adj[i] ?? [];
 /** Slots the party can arrive at slot i from. */
-export const before = (d: Pick<DungeonState, 'tiles' | 'chords'>, i: number): number[] => graphOf(d).preds[i] ?? [];
+export const before = (d: Plan, i: number): number[] => graphOf(d).preds[i] ?? [];
 /** Slots the party can walk to from slot i. */
-export const after = (d: Pick<DungeonState, 'tiles' | 'chords'>, i: number): number[] => graphOf(d).layout.links[i] ?? [];
+export const after = (d: Plan, i: number): number[] => graphOf(d).layout.links[i] ?? [];
 
 // ---------- synergies ----------
 export const SYNERGY_IDS = ['chain_reaction', 'security_detail', 'warm_shift', 'rigged_shrine', 'forge_heated', 'rested_staff', 'research_library', 'foundry_floor'] as const;
@@ -186,7 +188,7 @@ export const SYNERGIES: Record<SynergyId, { name: string; rule: string; effect: 
 export interface Synergy { id: SynergyId; name: string; effect: string; tiles: number[] }
 
 /** Every active synergy on the floor plan, with the slots involved (for highlights) and its effect. */
-export function synergiesOf(d: Pick<DungeonState, 'tiles' | 'chords'>): Synergy[] {
+export function synergiesOf(d: Plan): Synergy[] {
   const { adj, preds, layout } = graphOf(d);
   const kind = (i: number) => d.tiles[i]?.kind;
   const out: Synergy[] = [];
@@ -247,7 +249,7 @@ export const buildExtraOptions = (d: DungeonState, slot: number) => (d.tiles[slo
 /** Supervisor gold multiplier: +2% per distinct active synergy (v0.10), capped at +16%. */
 export const synergyIncomeMult = (d: DungeonState) => 1 + synergyIncomePct(d) / 100;
 /** v0.10 R-025 (MARCUS-15): +2% per DISTINCT synergy type on the plan (max 8 types: +16%), so a mixed layout earns what a trap row does. */
-export const synergyIncomePct = (d: Pick<DungeonState, 'tiles' | 'chords'>) => Math.min(FRANCHISE.incomeMaxPct, FRANCHISE.incomePctPerSynergy * new Set(synergiesOf(d).map(s => s.id)).size);
+export const synergyIncomePct = (d: Plan) => Math.min(FRANCHISE.incomeMaxPct, FRANCHISE.incomePctPerSynergy * new Set(synergiesOf(d).map(s => s.id)).size);
 
 /** Land on a special room: the raid after its effect and the log line. */
 export function franchiseLanding(r: RaidState, kind: FranchiseTileId): { raid: RaidState; text: string } {
@@ -333,7 +335,7 @@ const countKinds = (tiles: readonly { kind: TileId }[]) => tiles.reduce((m, t) =
  * out of the two slots after START; division tiles only as many as the board was built with. Pass `layout` to check a
  * custom route graph (a future free-form corridor editor).
  */
-export function validateLayout(d: Pick<DungeonState, 'tiles' | 'chords'> & { franchise?: FranchiseRecord }, layout?: BoardLayout): LayoutProblem[] {
+export function validateLayout(d: Plan & { franchise?: FranchiseRecord }, layout?: BoardLayout): LayoutProblem[] {
   const out: LayoutProblem[] = [];
   const standard = [...(d.franchise?.standard ?? layoutString(d.tiles))].map(ch => codeTile(ch) ?? { kind: 'corridor' as const });
   if (standard.length !== d.tiles.length) out.push({ code: 'size', message: `This floor plan has ${d.tiles.length} slots; the dungeon was built with ${standard.length}.`, slots: [] });
@@ -378,28 +380,21 @@ export const FIRE_CODE_TEXT = `Fire code: at most ${FRANCHISE.trapsInRowMax} tra
  * v0.10 R-025 fire code: every run of `trapsInRowMax + 1` traps one after another along the corridors (any route,
  * forks included), as slot lists. Empty = the plan passes.
  */
-export function trapRows(d: Pick<DungeonState, 'tiles' | 'chords'>, layout?: BoardLayout): number[][] {
+export function trapRows(d: Plan, layout?: BoardLayout): number[][] {
   const g = graphOf(d, layout);
-  const trap = (i: number) => d.tiles[i]?.kind === 'trap';
-  const out: number[][] = [];
-  const extend = (path: number[]) => {
-    if (path.length > FRANCHISE.trapsInRowMax) { out.push(path); return; }
-    for (const j of g.layout.links[path.at(-1)!] ?? []) if (trap(j) && !path.includes(j)) extend([...path, j]);
-  };
-  d.tiles.forEach((_, i) => { if (trap(i)) extend([i]); });
-  return out;
+  return trapRunsOn(g.layout, d.tiles.map(t => t?.kind === 'trap'), FRANCHISE.trapsInRowMax);
 }
 /**
  * v0.10 R-025: an edit that adds trap rows over the fire code. A plan saved before v0.10 may already break it: it keeps
  * its tiles and keeps working, but no edit may add another row (removing or rearranging toward the code is fine).
  */
-export function fireCodeGrows(before: Pick<DungeonState, 'tiles' | 'chords'>, after: Pick<DungeonState, 'tiles' | 'chords'>): LayoutProblem | null {
+export function fireCodeGrows(before: Plan, after: Plan): LayoutProblem | null {
   const was = trapRows(before).length, now = trapRows(after);
   return now.length > was ? { code: 'firecode', message: FIRE_CODE_TEXT, slots: [...new Set(now.flat())].sort((a, b) => a - b) } : null;
 }
 /** v0.10 R-025: would a trap on `slot` (an empty corridor) add a row over the fire code? */
-export const trapBreaksFireCode = (d: Pick<DungeonState, 'tiles' | 'chords'>, slot: number): boolean =>
-  !!fireCodeGrows(d, { tiles: d.tiles.map((t, i) => (i === slot ? { kind: 'trap', trap: 'spikes', level: 1 } : t)), chords: d.chords });
+export const trapBreaksFireCode = (d: Plan, slot: number): boolean =>
+  !!fireCodeGrows(d, { tiles: d.tiles.map((t, i) => (i === slot ? { kind: 'trap', trap: 'spikes', level: 1 } : t)), chords: d.chords, shape: d.shape });
 /** v0.9.2 R-024: the cap message when one more `kind` would go past its maximum on this plan, else null (for the tray). */
 export function capReached(d: Pick<DungeonState, 'tiles'> & { franchise?: FranchiseRecord }, kind: TileId): string | null {
   const max = FRANCHISE.maximum[kind];
@@ -424,7 +419,7 @@ function moveRooms(d: DungeonState, tiles: BoardTile[], src: number[]): Record<s
  * post, `room:<slot>`); a removed room's staff go to the break room (posted nowhere), its temps go home. Boss posts
  * never move.
  */
-function relocate(d: DungeonState, tiles: BoardTile[], src: number[]): DungeonState {
+export function relocate(d: DungeonState, tiles: BoardTile[], src: number[]): DungeonState {
   const rooms = moveRooms(d, tiles, src);
   if (!d.temps) return { ...d, tiles, rooms };
   const temps: Record<string, number> = {};
@@ -437,7 +432,7 @@ const problemKey = (p: LayoutProblem) => `${p.code}:${p.message}`;
  * v0.9.2 R-024: a capped kind whose count grows while it is over its maximum. An older plan already over a cap has that
  * problem before and after an edit, so the "no new problems" rule alone would let it keep adding; this refuses that.
  */
-export function growsPastMaximum(before: Pick<DungeonState, 'tiles' | 'chords'> & { franchise?: FranchiseRecord }, after: Pick<DungeonState, 'tiles' | 'chords'> & { franchise?: FranchiseRecord }): LayoutProblem | null {
+export function growsPastMaximum(before: Plan & { franchise?: FranchiseRecord }, after: Plan & { franchise?: FranchiseRecord }): LayoutProblem | null {
   const was = countKinds(before.tiles), now = countKinds(after.tiles);
   return validateLayout(after).find(p => p.code === 'maximum' && p.slots.length > 0 && (now.get(after.tiles[p.slots[0]!]!.kind) ?? 0) > (was.get(after.tiles[p.slots[0]!]!.kind) ?? 0)) ?? null;
 }
@@ -519,7 +514,7 @@ export function fitOut(c: CompanyState, n: number, slot: number): CompanyState {
  * Lay `pool` (tiles with their old slots) out on a template. Exact matches first (kind and trap type), then any tile of
  * the same kind; template slots still empty are `missing`; pool tiles that found no slot are `leftover`.
  */
-function arrange(pool: { tile: BoardTile; from: number }[], template: { kind: TileId; trap?: TrapId }[]) {
+export function arrange(pool: { tile: BoardTile; from: number }[], template: { kind: TileId; trap?: TrapId }[]) {
   const tiles: (BoardTile | null)[] = template.map(() => null);
   const src: number[] = template.map(() => -1);
   const left = [...pool].sort((a, b) => a.from - b.from);
@@ -535,7 +530,7 @@ function arrange(pool: { tile: BoardTile; from: number }[], template: { kind: Ti
   const missing = template.map((want, j) => (j > 0 && want.kind !== 'corridor' && !tiles[j] ? j : -1)).filter(j => j >= 0);
   return { tiles, src, missing, leftover: left };
 }
-const decodeSlots = (slots: string) => [...slots].map(ch => codeTile(ch) ?? fail('That layout has an unknown tile.'));
+export const decodeSlots = (slots: string) => [...slots].map(ch => codeTile(ch) ?? fail('That layout has an unknown tile.'));
 
 /**
  * Reset to the standard floor plan: bought components are sold back (permits and half their gold), every standard tile
@@ -568,7 +563,8 @@ export function resetLayout(c: CompanyState, n: number): CompanyState {
 // ---------- sharing: layout codes ----------
 export const LAYOUT_CODE_VERSION = 1;
 const CODE_PREFIX = 'DA8';
-export interface Blueprint { v: number; size: number; chords: number; slots: string; n?: number }
+/** v0.12: `shape` is the route's topology (absent = the ring, which the loop shares: every code from before v0.12). */
+export interface Blueprint { v: number; size: number; chords: number; slots: string; n?: number; shape?: ShapeId }
 /** FNV-1a 32-bit, as 8 hex digits. */
 function checksum(text: string): string {
   let h = 0x811c9dc5;
@@ -580,7 +576,8 @@ const fromBase64Url = (text: string) => { const b = text.replace(/-/g, '+').repl
 
 /** A short shareable code for the dungeon's floor plan: `DA8-<base64url JSON>-<checksum>`. Levels and staff are not included. */
 export function exportLayout(d: DungeonState): string {
-  const json = JSON.stringify({ v: LAYOUT_CODE_VERSION, n: d.n, size: d.tiles.length, chords: d.chords ?? 0, slots: layoutString(d.tiles) });
+  const topo = topologyOf(d.shape);
+  const json = JSON.stringify({ v: LAYOUT_CODE_VERSION, n: d.n, size: d.tiles.length, chords: d.chords ?? 0, slots: layoutString(d.tiles), ...(topo !== 'ring' ? { shape: topo } : {}) });
   return `${CODE_PREFIX}-${toBase64Url(json)}-${checksum(json)}`;
 }
 /** Read a layout code. Throws a readable Error for anything that is not an intact code from this game. */
@@ -595,13 +592,15 @@ export function importLayout(code: string): Blueprint {
   if (typeof raw.v !== 'number' || raw.v > LAYOUT_CODE_VERSION) fail('That layout code comes from a newer version of the game.');
   if (!Number.isInteger(raw.size) || !Number.isInteger(raw.chords) || typeof raw.slots !== 'string' || raw.slots.length !== raw.size || raw.size! < 2) fail('That layout code is incomplete.');
   if ([...raw.slots!].some(ch => !codeTile(ch))) fail('That layout has an unknown tile.');
-  return { v: raw.v!, size: raw.size!, chords: raw.chords!, slots: raw.slots!, ...(Number.isInteger(raw.n) ? { n: raw.n } : {}) };
+  if (raw.shape !== undefined && !isShapeId(raw.shape)) fail('That layout code comes from a newer version of the game.');
+  return { v: raw.v!, size: raw.size!, chords: raw.chords!, slots: raw.slots!, ...(Number.isInteger(raw.n) ? { n: raw.n } : {}), ...(raw.shape !== undefined && topologyOf(raw.shape) !== 'ring' ? { shape: topologyOf(raw.shape) } : {}) };
 }
 /** What applying a layout to dungeon n would do: components to buy, slots whose tiles leave, the price and refunds. */
 export interface LayoutPlan { buy: ComponentId[]; remove: number[]; permits: number; gold: number; refundGold: number; tiles: BoardTile[]; src: number[]; record: FranchiseRecord }
 export function planLayout(c: CompanyState, n: number, bp: Blueprint): LayoutPlan {
   const d = ensureFranchise(activeDungeon(c, n));
   if (bp.size !== d.tiles.length || bp.chords !== (d.chords ?? 0)) fail(`That layout is for a ${bp.size}-slot floor plan; this dungeon has ${d.tiles.length}.`);
+  if (topologyOf(bp.shape) !== topologyOf(d.shape)) fail(`That layout is for a ${SHAPE_TEXT[topologyOf(bp.shape)].name.toLowerCase()} floor plan; this dungeon is a ${SHAPE_TEXT[d.shape ?? 'ring'].name.toLowerCase()}.`);
   const template = decodeSlots(bp.slots);
   if (template[0]!.kind !== 'start') fail('START must stay at the entrance (slot 0).');
   const pool = d.tiles.map((tile, from) => ({ tile, from })).filter(p => p.from > 0 && p.tile.kind !== 'corridor');

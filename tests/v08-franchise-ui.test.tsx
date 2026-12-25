@@ -49,7 +49,8 @@ describe('FranchiseEditor', () => {
   it('every slot after START is a tappable edit button; START is not', () => {
     const html = editor(newCompany('ui-fr'));
     expect((html.match(/<button[^>]*class="v5-node [^"]*v8-slot/g) ?? []).length).toBe(23);
-    expect((html.match(/aria-pressed="false"/g) ?? []).length).toBe(23);
+    // v0.12: the Renovate panel's shape buttons are toggles too; count the floor plan's own slots.
+    expect((html.match(/aria-pressed="false"[^>]*class="v5-node [^"]*v8-slot/g) ?? []).length).toBe(23);
     expect(html).toMatch(/<div[^>]*class="v5-node v5-tile-start[^"]*v8-slot/);
   });
   it('shows live synergies as glowing tiles, gold links and a list with their effects', () => {

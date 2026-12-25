@@ -52,7 +52,8 @@ describe('screens', () => {
   it('raid screen draws the board, the party and the roll button', () => {
     const c = startRaid(company, 1);
     const html = renderToStaticMarkup(<DungeonsScreen company={c} act={act} speed={1} onSpeed={act} />);
-    expect(html.match(/class="v5-node /g)).toHaveLength(24);
+    // v0.12: the raid board is the Board Stage (Diorama by default): one tap target per slot, named as FloorPlan names them.
+    expect(html.match(/class="bs-tap /g)).toHaveLength(24);
     expect(html).toMatch(/Autopilot/);
     expect(html.match(/class="v5-hero-chip/g)!.length).toBe(c.raid!.heroes.length);
     expect(html).toContain(c.raid!.info.name);

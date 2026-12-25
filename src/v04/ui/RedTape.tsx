@@ -6,6 +6,7 @@
 import type { CompanyState } from '../engine/company';
 import { tileText, trapText } from '../engine/content05';
 import { dungeonOf, layoutOf } from '../engine/dungeon';
+import { branchLabel } from '../engine/board'; // v0.12
 import { nudgeLandings, type NudgeLanding } from '../engine/forkChoice';
 import { landingQuote } from '../engine/quotes';
 import { RED_TAPE, redTapeRaid, redTapeTokens, type Nudge } from '../engine/redTape';
@@ -43,7 +44,7 @@ const tileName = (c: CompanyState, r: RaidState, tile: number) => {
 export function nudgePreview(c: CompanyState, r: RaidState, o: NudgeLanding): { where: string; effect: string } {
   if (o.landing !== null) return { where: tileName(c, r, o.landing), effect: landingQuote(c, r, o.landing) };
   const layout = layoutOf(dungeonOf(c, r.dungeon));
-  const named = o.forks.map(f => `${layout.chords.some(ch => ch.nodes[0] === f.option) ? 'shortcut' : 'outer'}: ${f.landing === null ? 'another fork' : tileName(c, r, f.landing)}`);
+  const named = o.forks.map(f => `${branchLabel(layout, f.option).toLowerCase()}: ${f.landing === null ? 'another fork' : tileName(c, r, f.landing)}`); // v0.12: the shape's corridor names
   return { where: 'A fork', effect: named.join(' · ') };
 }
 const LABEL: Record<Nudge, string> = { [-1]: '−1', 0: 'Keep', 1: '+1' };

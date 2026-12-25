@@ -171,7 +171,7 @@ const WEIGHTS: Record<Exclude<DesignId, 'standard'>, Partial<Record<SynergyId, n
   suite: { chain_reaction: 2, security_detail: 2, warm_shift: 2, rigged_shrine: 2, forge_heated: 2, rested_staff: 2, research_library: 2, foundry_floor: 2, other: 2 },
 };
 /** How good a plan is for a design: weighted synergies (Security Detail counts once: theft relief does not stack). */
-export function designScore(d: Pick<DungeonState, 'tiles' | 'chords'>, design: Exclude<DesignId, 'standard'>): number {
+export function designScore(d: Pick<DungeonState, 'tiles' | 'chords' | 'shape'>, design: Exclude<DesignId, 'standard'>): number {
   const w = WEIGHTS[design];
   let guarded = false;
   return synergiesOf(d).reduce((t, s) => {
@@ -188,20 +188,20 @@ const lobbyOk = (tiles: readonly BoardTile[]) => tiles.slice(1, 1 + FRANCHISE.lo
 export function designSwaps(d: DungeonState, design: Exclude<DesignId, 'standard'>, rounds = 12): RemodelOp[] {
   let tiles = [...d.tiles];
   const ops: RemodelOp[] = [];
-  const score = (t: BoardTile[]) => designScore({ tiles: t, chords: d.chords }, design);
+  const score = (t: BoardTile[]) => designScore({ tiles: t, chords: d.chords, shape: d.shape }, design);
   for (let round = 0; round < rounds; round++) {
     const base = score(tiles);
     // v0.10 R-025: never more rows than the plan already has. v0.10.3: counted against this round's plan, not the
     // starting one, because the confirm checks every swap on its own (a swap that undid an old row let the next one
     // add a row back, and the whole plan was refused: "Fire code: at most 2 traps in a row").
-    const rowsAt = trapRows({ tiles, chords: d.chords }).length;
+    const rowsAt = trapRows({ tiles, chords: d.chords, shape: d.shape }).length;
     let best: { a: number; b: number; s: number } | null = null;
     for (let a = 1; a < tiles.length; a++) for (let b = a + 1; b < tiles.length; b++) {
       const x = tiles[a]!, y = tiles[b]!;
       if (x.kind === y.kind && x.trap === y.trap) continue;
       const t = [...tiles]; t[a] = y; t[b] = x;
       if (!lobbyOk(t)) continue;
-      if (trapRows({ tiles: t, chords: d.chords }).length > rowsAt) continue; // v0.10 R-025 fire code
+      if (trapRows({ tiles: t, chords: d.chords, shape: d.shape }).length > rowsAt) continue; // v0.10 R-025 fire code
       const s = score(t);
       if (s > base && (!best || s > best.s)) best = { a, b, s };
     }
@@ -239,7 +239,7 @@ export function autoRemodelOps(c: CompanyState, n: number): RemodelOp[] {
     if (left < 2) break;
     const corridors = d.tiles.map((t, i) => (i > 0 && t.kind === 'corridor' && !trapBreaksFireCode(d, i) ? i : -1)).filter(i => i >= 0); // v0.10 R-025
     if (!corridors.length) break;
-    const nextToTrap = (i: number) => synergiesOf({ tiles: d.tiles.map((t, j) => (j === i ? { kind: 'trap', trap: 'spikes', level: 1 } : t)), chords: d.chords }).filter(s => s.id === 'chain_reaction').length;
+    const nextToTrap = (i: number) => synergiesOf({ tiles: d.tiles.map((t, j) => (j === i ? { kind: 'trap', trap: 'spikes', level: 1 } : t)), chords: d.chords, shape: d.shape }).filter(s => s.id === 'chain_reaction').length;
     const slot = [...corridors].sort((a, b) => nextToTrap(b) - nextToTrap(a) || a - b)[0]!;
     const op: RemodelOp = { op: 'buy', id: 'trap:spikes', slot };
     try { x = applyOp(x, n, op); ops.push(op); } catch { break; }

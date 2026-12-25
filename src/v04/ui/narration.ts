@@ -108,6 +108,7 @@ export function narrate(r: Pick<RaidState, 'seed' | 'info'>, e: Landing, bag: Li
         const named = `${gate} fight${room ? `: ${room}` : ''}`;
         return out(once('bossAlarm'), join([named, winded, ...tail]).length <= MECHANIC_ROOM ? named : `${gate} fight`, winded);
       }
+      if (ev?.step === 'door') return out(undefined, `${gate} fight: the end of the road`); // v0.12 run boards
       if (ev?.step === 'past') return e.gate === 'mid' ? { flavour: e.text, mechanic: `Past the ${gate}` } : { mechanic: `Past the ${gate}` };
       return { mechanic: e.text };
     }
