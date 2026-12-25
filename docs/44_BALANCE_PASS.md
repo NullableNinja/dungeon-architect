@@ -358,3 +358,61 @@ The forecast line reads "about 1 h" at D15 and "about 1.5 h" at D20; measured, 0
 - **The four named in the readiness audit**, move after (16 companies): Ranger/Mage 27.4, Mage/Mage 25.3, Ranger/Barbarian/Bard 31.0, solo Ranger 17.7. Every sustainless template moves at least 17 points except the solo Bard (13.5) and the solo Barbarian (14.3), which stay just under the 15-point bar (their size bonus already doubles their HP).
 - **Sweep** (older companies, sustainless templates, 12–24 raids): toughness ×2 moves D8–D20 by 11–20 (12 h and 20 h under 15), ×2.25 by 14–28, ×2.5 by 17–35 (shipped), ×2.75 and ×3 by 19–41 but make D8 harder than the tank parties (50–56% won). HP alone (×3 to ×6, armour unchanged) needed ×6 to move the 12 h company 15 points, and then won D8 only 47% of the time. A patch-up after each fight (15–30% of max HP) moved them less than toughness.
 - **Guards:** `LONG_GUARDS=1` on `tests/v10-balance.test.ts` (results in the ledger entry); the pacing guards (D1 median, rank 3, D2/D3 clears, monster #20, starved desks, WP-01) are D1–D4 and cannot move. Tests: `tests/v1-perfqa.test.ts` (#11 block).
+
+## 8. Package A: Performance Stars, Petty Cash and Special Projects (changes `20261225-claude-pkgA-build-002`, `-003`)
+
+**Author:** Claude (game systems engineer sub-agent) · **Status:** built and measured; for the lead's review. New sources:
+review crates and perks, star chests (gear and souls), Petty Cash gold, Takeover milestone crates, the Overtime bank
+(souls, bones, crates). The simulator's player takes every review (Heart desk, then pay, then permit), opens every star
+chest and spends every project ticket on a whole run without charging its time (an upper bound).
+
+### 8.1 Values that moved (the proposal's levers)
+
+| Knob | Proposal | Built | Why |
+|---|---|---|---|
+| Reviews | 6 / 15 / 24 | **9 / 18 / 27** | 8–12 h frontier win rate (below) |
+| Review crates | a crate | supply ×3 | same |
+| Star chests | 10 / 20 / 30: supply, rare, legendary | 10 / 20 / 30: supply, rare, **rare** | same |
+| Star-chest souls (a-hero units) | 20 / 60 / 150 souls (mock, D6) | 3 / 10 / 25 | 6 / 20 / 50 came to 78% of raid souls over 40 h |
+| Reviews and chests from | — | **Dungeon 4** | D1–D2: D2 clear 1.38 → 1.13 h (guard ≥ 1.2); D3: board-bites smart forks +4.2 (guard ≥ 6) |
+| Petty Cash from | every frontier win | **Dungeon 3** | D1–D2 envelopes broke the board-bites probe (HP at the final boss 0.678, guard ≤ 0.66) |
+| Petty Cash base | "the raid's pot" | the gold the win paid | the pot alone paid 0.3% of raid gold |
+| Takeover crates (10 / 25 / 50 / 75 / 100%) | supply, supply, rare, rare, legendary | supply ×3, rare ×2 | 8–12 h band |
+| Overtime | +8% a floor | +8% a floor; floor 1 a raid-1 party from 4 dungeons back at 50% HP; a crate every 8th floor; 6 bone-actions a floor | the climb, and the 8–12 h band |
+| Tickets | 3 at most, +1 a day | 3 at most, +1 a day, **one of each to start**; Projects at the **Dungeon 4 clear** | six runs at the unlock: 8–12 h 59.5% → 84.8% |
+| Raider HP | — | his champion party's whole HP | damage 6–100%, median ~21% |
+
+### 8.2 The guards, before → after
+
+Before: `claude/focused-ptolemy-0g8hln` 7e87fd4 (v0.14.0). After: Package A at 5f2831a. `longStudy` on `pace-a`–`pace-d`,
+40 h; the LONG_GUARDS assertions are the same numbers.
+
+| Guard | Limit | Before | After |
+|---|---|---|---|
+| Frontier win 30–40 h (continuous) | ≤ 80% | 66.9% | 64.1% |
+| Clears an hour 30–40 h ÷ 8–12 h | ≤ 1.2 | 0.96 | 0.63 |
+| Frontier win 30–40 h (idle, 3 × 20 min a day) | ≤ 80% | 63.2% | 64.6% |
+| Idle depth at 40 h ÷ continuous | ≤ 1.5× | 38.5 ÷ 26 = 1.48 | 39 ÷ 27.5 = 1.42 |
+| Idle gold by day 35 | < 10¹² | ≤ 3.6 × 10⁹ | ≤ 4.2 × 10⁹ |
+| Idle real days | ≥ 30 | 34.0–34.7 | 34.3–35.0 |
+| Greedy envelopes: continuous win 30–40 h / ratio | ≤ 80% / ≤ 1.2 | 62.7% / 0.88 | 68.1% / 0.87 |
+| Greedy envelopes: idle win 30–40 h | ≤ 80% | 67.8% | 65.0% |
+| Greedy envelopes: idle depth ÷ continuous | ≤ 1.5× | 38.5 ÷ 25 = **1.54 (fails at the base)** | 39.5 ÷ 27.5 = 1.44 |
+| Greedy envelopes: idle gold by day 35 | < 10¹² | ≤ 6.5 × 10⁹ | ≤ 1.0 × 10¹⁰ |
+| **Frontier win 8–12 h (doc 44's 12 h band)** | 55–70% | 65.6% (8 fresh seeds `pace-e`–`l`: 66.1%) | **73.8% (8 fresh seeds: 70.4%)** |
+| Continuous depth at 40 h | — | D26 | D27.5 |
+| Early pacing, `pace-a` (D1 / D2 / D3 clear, rank 3, monster 20) | v05-economy bands | 0.49 / 1.38 / 2.88 / 3.23 / 1.94 h | 0.49 / 1.38 / 2.98 / 2.98 / 1.94 h |
+| Board-bites probe (heal ÷ damage, tile share, HP at the final boss, smart forks) | ≤ 0.5, ≥ 0.33, ≤ 0.66, ≥ +6 | 0.405, 0.370, 0.625, +12.5 | 0.366, 0.390, 0.639, +6.9 |
+| New: Petty Cash share of raid gold (`tests/pkgA-balance.test.ts`) | ≤ 4% | — | 1.8% |
+| New: star and project souls ÷ raid souls | ≤ 50% | — | 40.3% |
+| New: star and project gear ÷ raid gear | ≤ 45% | — | 23.0% |
+
+### 8.3 Still short
+
+- **The 8–12 h band is over** (73.8% on the pace seeds, 70.4% on eight fresh ones). Attribution on the pace seeds at
+  12 h: Special Projects off 59.5%, Projects with no pay 66.0%, all of Package A with three tickets at the unlock 84.8%,
+  with one 73.8%. The rest is the Projects' early pay to a player who spends no time on it. Next levers: Takeover
+  milestone pay at 10 / 25 / 50% as bones and souls instead of crates, or Projects at the Dungeon 6 clear; and charge
+  the simulator's player the time a run takes.
+- The greedy-envelope idle ratio fails at the base (1.54×) and passes after (1.44×); the change did not set out to fix it.
+- Petty Cash pays 1.8% of raid gold (the lead expected 2–3%).
