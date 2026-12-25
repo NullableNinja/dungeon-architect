@@ -3829,3 +3829,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Wired, in `ui/siteVisit/standIns.ts` only:** sewer and postal rooms are the four walk panels; the secret room is the sewer washroom; `STAND_INS.art` maps every other CA-1 id to its file. Logos, pins, Intel, tree nodes, day icons, cards, the report kit and the CEO wait for wave 2's screens.
 - **Evidence:** tsc 0; new `tests/ca1-art-wiring.test.ts` 3 passed; bake check 614/614; screenshot of an Undertow walk at 390 × 844. [Work log](worklogs/claude/20261225-claude-chatgpt-int-ca1-001.md).
 
+<!-- change: 20261225-codex-redesign-extras-001 -->
+### 20261225-codex-redesign-extras-001 — art: 23 redesign UI assets
+- 2026-12-25 UTC. Codex, queue item 20, branch `codex/redesign-extras`.
+- Added the Doc 60 §1 class chits, tickets, rank badges, paired star chests, Hostile Takeover raider strip, Dividend certificate and six supervisor busts. All 23 lossless masters have byte-identical runtime copies and named manifest records.
+- Evidence: cumulative UI kit validator passed, including 23 redesign pairs. 19 art tests passed. Reviewed on cream and basalt at display size. [Work log](worklogs/codex/20261225-codex-redesign-extras-001.md).
+- Open: Claude wires the art into the redesigned raid party strip, rewards, and Branch Offices.
+
+<!-- change: 20261225-codex-redesign-extras-sync-001 -->
+### 20261225-codex-redesign-extras-sync-001 — synchronize the redesign art review
+- 2026-12-25 UTC. Codex, queue item 20, PR #71.
+- Merged Claude’s `6a32b1c` into the topic branch. Kept both ledger histories and every UI art source and runtime file.
+- Evidence: cumulative UI kit validator and both ledger guards pass. [Work log](worklogs/codex/20261225-codex-redesign-extras-sync-001.md).
