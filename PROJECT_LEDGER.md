@@ -2858,3 +2858,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261223-claude-v0110-live-001 — v0.11.0 verified live
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.11.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages db8b675 (bundle index-_CwrFuL3.js) after 130 s. Live phone smoke: 54 passed .
+
+<!-- change: 20261225-codex-v1-art-001 -->
+### 20261225-codex-v1-art-001 — art: v1.0 scrapbook surfaces, stationery and emblems
+- Date: 2026-12-25 UTC. Codex for queue item 10, `codex/v1-art` from `882a6cb`.
+- Delivered 21 source WebPs (2,374,752 bytes) for Doc 48, plus the manifest, validator and display gallery. The Case Files frames have the existing `416 × 416` transparent portrait windows. Character and hero illustrations are on hold.
+- Evidence: `python3 -I art-source/v1-library/validate.py` → `PASS: 21 v1 WebPs, 37 manifest IDs, 20 sprite cells, 2 tileable assets, 2 exact portrait windows.` All 12 existing art validators pass. Reviewed the art against cream and basalt, 28 px emblems and both repeats. [Work log](worklogs/codex/20261225-codex-v1-art-001.md).
+- Next: Claude reviews source, generates runtime art and checks fit and contrast on the screens in Doc 48.
