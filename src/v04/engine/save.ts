@@ -29,6 +29,7 @@ import { repairFranchise } from './franchise'; // v0.8 franchise
 import { repairNemesis, repairRaidNemesis } from './nemesis'; // v1.0 docs/50
 import { isDirectiveId, repairBoardMeeting } from './boardMeeting'; // v1.0 R-061
 import { repairSiteVisit, repairSiteVisits } from './siteVisitSave'; // v1 docs/54 (v2: the light repair; the mode itself is a lazy chunk)
+import { repairPackageA } from './outcomeHooks'; // Package A seam
 
 export const V04_SAVE_KEY = 'dungeon-architect:v04:company';
 const FORMAT = 'dungeon-architect-v04';
@@ -221,7 +222,7 @@ export function repair(loaded: CompanyState): CompanyState {
   // v0.12 board redesign (docs/53 §7.1): the update note is kept only when well formed; dungeons from before v0.12 are reshaped.
   const note = repairBoardNote(floors.boardNote);
   const noted = note ? { ...floors, boardNote: note } : (({ boardNote: _n, ...r }) => r)(floors) as CompanyState;
-  return migrateBranches(migrateBoardShapes(noted)); // Package C rules batch 1: supervisor levels → branch levels, once
+  return repairPackageA(migrateBranches(migrateBoardShapes(noted))); // Package C rules batch 1: supervisor levels → branch levels, once; Package A: stars, Special Projects and Petty Cash fields (outcomeHooks.ts)
 }
 
 export function loadSave(storage: Pick<Storage, 'getItem'>): { status: 'empty' } | { status: 'ok'; company: CompanyState } | { status: 'error'; message: string } {

@@ -27,6 +27,17 @@ import { FRANCHISE } from '../../engine/franchise';
 import { BOARD_MEETING } from '../../engine/boardMeeting'; // v1.0 R-061
 import { NEMESIS } from '../../engine/nemesis'; // v1.0 docs/50
 import { VISIT, VOUCHERS } from '../../engine/siteVisitData'; // v1 docs/54
+import { STARS } from '../../engine/stars'; // Package A 05
+import { PROJECTS } from '../../engine/projects'; // Package A 07
+import { PETTY_CASH } from '../../engine/pettyCash'; // Petty Cash
+// v1.0 B7 (docs/43 C6): the systems that had no page
+import { DEFAULT_WINDOW, PAYBACK_WINDOWS, nextMilestone, windowLabel } from '../../engine/branches';
+import { offerAt } from '../../engine/partners';
+import { SHAPE_TEXT, shapeFamily } from '../../engine/board';
+import { shapeFor } from '../../engine/dungeon';
+import { FRANCHISE as REMODEL } from '../../engine/franchise';
+import { opensAtLabel } from '../../engine/unlocks';
+import { BRANCH_IDS, BRANCHES as INTEL_BRANCHES, BRIEFS, DIVISION_NODES, TERM_IDS, TERM_INTEL_PCT, TERM_FOES_PCT, TREE_COST } from '../../engine/siteVisitMeta';
 import { HANDBOOK_JSON, PH_COACH, PH_EXPLAINERS, PH_GLOSSARY, deliveredPages, isObj, mergeHandbookText, type Handbook, type HandbookPage, type PageId } from './handbookCore';
 
 export * from './handbookCore';
@@ -70,8 +81,8 @@ const PH_PAGES: HandbookPage[] = [
     body: 'The Tavern lists monsters looking for work. Hiring is free until you employ 5 monsters; each hire after that costs more. A new hire joins at half your top five’s average level and reports to the first open post in your newest dungeon, or the break room if there is none. The candidates change after every raid, and better monster types join the pool as your rank rises. Every position is entry level. Forever.',
     example: 'Your sixth monster costs 30 gold. The seventh costs more. That is how hiring works everywhere, apparently.' },
   { id: 'crew', title: 'Crew and Gear',
-    body: 'Crew holds every personnel file. Each monster has a type, a level and three gear slots: weapon, armor and trinket. Monsters earn XP from raids they fight in and from managed dungeons. Open a file to change gear or move the monster to another post. Auto-equip hands out the best gear, frontier dungeon first; pin Keep my loadout to protect a hand-built set.',
-    example: 'Tap Auto-equip best gear: your Dungeon Heart crew gets the sharpest swords before the break room gets anything.' },
+    body: 'Crew holds every personnel file: filter, sort, or Select several to post, rest, pin or merge. Each monster has a level and three gear slots: weapon, armor and trinket. Monsters earn XP from raids and managed dungeons. Open a file to change or upgrade gear, post or merge. Crew actions › Auto-equip hands out the best gear, frontier first; pin a monster to keep a hand-built set.',
+    example: 'Crew actions › Auto-equip best gear: your Dungeon Heart crew gets the sharpest swords before the break room gets anything.' },
   { id: 'forge', title: 'Bones and the Forge',
     body: 'Bones are the everyday forge currency. You earn them automatically on the board: every step the party takes, plus more when a trap hits them, a battle is fought or a hero goes down. They are banked the moment you earn them, so you keep them win or lose. Spend bones in HQ › Gear: upgrades from rank 1, reforge and salvage from rank 3. Rare and better items carry one bonus stat, called an affix.',
     example: 'In dungeon 1, a party walking 6 tiles earns you 12 bones before anyone is even hurt.' },
@@ -164,6 +175,62 @@ PH_PAGES.push(...PH_PAGES_V1_SPECIAL);
 PH_PAGES.push({ id: 'site_visits', title: 'Competitor Analysis',
   body: `Opens after 3 wins in Dungeon 4. Pick one of 8 rival firms on the map, hire a hero from your Case Files and send them in for ${VISIT.days} business days. Each morning a d20 picks the day: a fight, a chest, the Break Room, a shop or a mystery. Elites stand on days 10 and 20, the CEO on day 30. Every level-up deals 3 skills; keep 1. Visits are free. A Travel Voucher (1 every ${VOUCHERS.everyMs / 3_600_000} h, hold ${VOUCHERS.hold}) adds crates and intel.`,
   example: 'A d20 lands on 8, a fight. Spend a Red Tape token for +1: 9, Lost Property. The chest holds a skill pick instead.' });
+
+// Package A (docs/proposals/pkg-A §05, §07; Petty Cash). Draft copy for the narrative owner; numbers read from the engine.
+PH_PAGES.push(
+  { id: 'performance_stars', title: 'Performance Stars',
+    body: `Each party is worth 3 stars, kept for good: Repelled (a win), Nothing stolen (no gold in their sack, nothing taken) and Under par. Par: the turn of the first boss room the forecast at the doors gives your crew, else the turn before the Heart; down them by then. A loss can earn Damage report (under half HP). Stars open ${STARS.reviewNames.length} reviews, each a perk, and ${STARS.chestTiers.length} star chests. Replay cleared parties for missing stars.`,
+    example: 'The forecast gives your crew the Mid-boss room at turn 18: par is 18. Downed on turn 17, Under par.' },
+  { id: 'special_projects', title: 'Special Projects',
+    body: `Open after the Dungeon ${PROJECTS.opensAt} clear. Hostile Takeover: a raider walks your dungeon for ${PROJECTS.takeover.laps} laps; every HP knocked off is banked, with crates at ${PROJECTS.takeover.milestones.join(' / ')}%. It cannot be lost. Overtime: party after party, ${PROJECTS.overtime.floorStepPct}% tougher a floor; stamina carries over; clock out to bank it all. Tickets: ${PROJECTS.tickets.cap} at most, +1 a day, never lost.`,
+    example: 'Overtime floor 6 falls at the Heart. The shift ends and the bank is paid: losing a floor costs nothing.' },
+  { id: 'petty_cash', title: 'Petty Cash',
+    body: `From Dungeon ${PETTY_CASH.fromDungeon}, after about 1 in ${Math.round(1 / PETTY_CASH.chance)} raid wins at a new dungeon, three envelopes wait on the statement. Pick one; the others show what you missed. ${PETTY_CASH.table.map(r => `${Math.round(r.p * 100)}% ${r.id === 'blank' ? 'nothing' : `${r.id} (${Math.round(r.value * 100)}% of the raid pot)`}`).join(', ')}. Never two blanks in a row. Always free; an unopened envelope opens by itself.`,
+    example: 'You pick the left envelope: a medium prize, 12% of the pot. The right one held the large prize.' },
+);
+// v1.0 B7 (docs/43 C6): draft copy for the narrative owner; numbers read from the engine. handbook.json carries the
+// same pages in the house voice (doc 55); these are the fallback and the numbers' source of truth (tests/v1-explain).
+const remodelOpens = opensAtLabel('remodel').replace(/^Opens/, 'opens');
+const d2Shape = shapeFor(2), firstNode = DIVISION_NODES[0]!;
+PH_PAGES.push(
+  { id: 'town', title: 'The Town',
+    body: 'Home is the Town: one street in three districts, Main Street, Industrial Park and Uptown. Every building is a department: tap it to go in, or open the directory to jump to one. A red tag means something is free, an ink tag means work is waiting, and a bar shows progress. A fenced lot says when its department opens. The Elevator goes down to your dungeons.',
+    example: 'The Tavern’s red tag reads “Free hire”. Tap the building, sign the candidate, take the Elevator back down. Commute: none.' },
+  { id: 'branch_offices', title: 'Branch Offices',
+    body: `Every cleared dungeon is a branch. Branch Offices, in HQ › Company, lists each supervisor’s gold an hour, its shift bar and its next ×2 (every ${nextMilestone(1)}th level). Buy ×1, ×10, Next or Max at once. Level all spends inside a payback window (${PAYBACK_WINDOWS.map(windowLabel).join(', ')}) on the best value first. While you are away pay is full for ${Math.round(OFFLINE.fullHours * 60)} minutes, then tapers.`,
+    example: `Set Level all to ${windowLabel(DEFAULT_WINDOW)} and it buys only the levels that pay for themselves within the hour. Middle management, automated.` },
+  { id: 'silent_partners', title: 'Silent Partners',
+    body: `Silent Partners, in HQ › Company, is where you sell the company. It shows the shares you hold (each +${BUYOUT.sharePct}% gold, XP, bones and monster stats, for good), the offer from Dungeon ${BUYOUT.unlockDungeon} and two deeper forecasts. “Worth waiting” means a sale now adds under 25%. Monsters, gear, gems, souls, the Strategy Board and Directors stay; gold, rank, training and dungeons start over.`,
+    example: `Clear Dungeon ${BUYOUT.unlockDungeon} and the offer is ${offerAt(BUYOUT.unlockDungeon)} shares. Hold out to Dungeon ${BUYOUT.unlockDungeon + 3} and it is ${offerAt(BUYOUT.unlockDungeon + 3)}. The partners stay silent either way.` },
+  { id: 'board_shapes', title: 'Floor plan shapes',
+    body: `Dungeon 1 keeps the original ring. Deeper dungeons get their own shape: a loop, a long run, braids, switchbacks, lanes or twin loops. On a loop the alarm calls the bosses; on a road the Heart waits at the end. Renovate, in Remodel › Plans, rebuilds a dungeon on any shape unlocked so far: levels stay, staff follow, bought parts return all permits and ${REMODEL.goldRefundPct}% gold. Remodel ${remodelOpens}.`,
+    example: `Dungeon 2 is a ${SHAPE_TEXT[d2Shape].name.toLowerCase()}: ${shapeFamily(d2Shape) === 'run' ? 'the Heart waits at the end of the road. Post your best guards there, not at the door' : 'the alarm calls the bosses. Staff every boss room'}.` },
+  { id: 'staffing_board', title: 'Arrange posts',
+    body: 'Staffing plan › Arrange posts shows one dungeon at a time: each post with its guards, desks and PWR, and the break room below, strongest first. Drag a monster onto a post: an open desk takes it, a full post swaps it with its weakest guard. Drag a guard to the break room to bench it. Tap a monster, then a post, to do the same. A badge shows the PWR change before you drop. Undo puts the last move back.',
+    example: 'Drag your strongest idle monster onto a full Dungeon Heart: its weakest guard goes to the break room. Seniority is a social construct.' },
+  { id: 'intel_division', title: 'The Intelligence Division',
+    body: `Competitor Analysis pays Intel for days, elites, CEOs and stamps. Spend it in the Intel Division tab: ${DIVISION_NODES.length} nodes in ${BRANCH_IDS.length} branches, bought top-down, Intel only, ${TREE_COST.toLocaleString('en-GB')} Intel for the lot. ${INTEL_BRANCHES.fo.name} adds up to +15% to stats; ${INTEL_BRANCHES.an.name} shows more of what is coming; ${INTEL_BRANCHES.lo.name} adds rerolls, Shreds and pins; Liaison acts back at HQ, never with gold. A node acts from the next visit.`,
+    example: `${firstNode.name} costs ${firstNode.cost} Intel: ${firstNode.effect.charAt(0).toLowerCase()}${firstNode.effect.slice(1)}. The cheapest node, and the canteen shows it.` },
+  { id: 'market_research', title: 'Market Research',
+    body: `The Briefs tab holds Market Research. A daily brief arrives each morning (UTC) while its tray has room for ${BRIEFS.dailyHold}, and an Industry Report each Monday, ${BRIEFS.weeklyHold} at most. A brief is a goal for one visit, such as reaching a day or beating elites, and pays Intel when you claim it. A full tray waits; nothing expires. The Industry Report is one fixed visit for everyone that week, without Division bonuses.`,
+    example: `An Industry Report pays ${BRIEFS.industryIntel} Intel and an Album polaroid. Same agent, same rival, same days for everyone: no excuses on file.` },
+  { id: 'contract_terms', title: 'Contract Terms',
+    body: `Beat a rival’s CEO and its dossier opens Contract Terms: ${TERM_IDS.length} optional clauses for your next visits there, such as no Break Room before the CEO or foes +${TERM_FOES_PCT}%. Each clause you sign adds +${TERM_INTEL_PCT}% Intel to that visit, never gold. Sign as many as you dare; the Hall of Records keeps your most on a CEO win.`,
+    example: `Sign all ${TERM_IDS.length} and that visit pays +${TERM_IDS.length * TERM_INTEL_PCT}% Intel. The fine print is the whole print.` },
+  { id: 'hall_of_records', title: 'The Hall of Records',
+    body: `The Records tab is your own binder: your best day, your longest Overtime past day ${VISIT.days} and your Album polaroids; then, for each rival, your best day and the most Contract Terms on a CEO win; then your best day by hero class and by agent. It is local only: no ranking, no upload, nobody else’s numbers.`,
+    example: 'Reach day 34 with a ranger and the ranger row says day 34. Framed, filed and private.' },
+  // Package A (docs/proposals/pkg-A §05, §07), written ahead of the feature from the proposal; hidden until it exists.
+  { id: 'stars', title: 'Performance Stars',
+    body: 'Each party can earn up to 3 stars: Repelled (a win), Nothing stolen, and Under par (downed by the par turn). A loss can still earn Damage report when your crew took them below 50% HP. The star track on the Dungeons header files performance reviews at 6, 15 and 24 stars, each with a crate and one of three perks for that dungeon, and opens star chests at 10, 20 and 30. Nothing expires.',
+    example: 'Win without losing a coin: 2 stars. Down them by the par turn as well: the third. Auditors love a hat-trick.' },
+  { id: 'hostile_takeover', title: 'Hostile Takeover',
+    body: 'A Special Project, from the Dungeons board. One corporate raider walks your best dungeon for 3 laps. Every HP your traps and crew knock off is banked; milestones at 10, 25, 50, 75 and 100% of his HP pay supply, rare and legendary crates. You cannot lose. Each run uses a Board approval: you hold 3 at most and get 1 back a day.',
+    example: 'Knock 52% off him and the 10, 25 and 50% crates are yours. He calls it a strategic retreat.' },
+  { id: 'overtime_shifts', title: 'Overtime shifts',
+    body: 'A Special Project, from the Dungeons board. One floor plan, party after party, each floor a little tougher. The lobby shows what you have banked (souls, bones and gear crates), your crew’s stamina and each floor’s pay. Clock in for the next floor or clock out to bank it all. Each shift uses a ticket: 3 at most, 1 back a day. Not to be confused with a battle’s Overtime.',
+    example: 'Floor 8 pays more than floor 7 and hits harder. Clock out after floor 7 and keep all of it. Nobody asks you to stay late.' },
+);
 
 export const PLACEHOLDER: Handbook = { pages: PH_PAGES, coach: PH_COACH, explainers: PH_EXPLAINERS, glossary: PH_GLOSSARY };
 

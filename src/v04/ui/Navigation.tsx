@@ -11,7 +11,7 @@ import { useBack } from './nav';
 import type { DefendState } from './defend';
 import { haptic, nope } from './system/feel';
 import { Badge, Icon } from './system/primitives';
-import { BAR, EVERYTHING, isTabRoot, ROOM, type BarItem, type HqGroup, type NavTarget, type QuickAction, type QuickId, type Room } from './rooms';
+import { BAR, EVERYTHING, isTabRoot, ROOM, type BarItem, type NavTarget, type Room } from './rooms';
 // Styles: system/system.css (section 8, the shell; section 9, HQ and the index).
 
 /** Phone Back and Escape (with no sheet open) go up one level: a drill-in to where it was opened from, a tab to the Town. */
@@ -81,43 +81,7 @@ export function DefendFix({ fix }: { fix?: { label: string; kind: string; onFix:
   </div>;
 }
 
-const QUICK_ICON: Record<QuickId, Parameters<typeof UiIcon>[0]['name']> = { collect: 'gold', staff: 'crew', hire: 'tavern', briefing: 'card' };
-/** One-tap jobs (collect, post idle staff, a free hire, the Briefing), listed under "To do now" on Company HQ. */
-export function QuickRow({ actions, onAction, max = actions.length, className = '' }: { actions: QuickAction[]; onAction: (id: QuickId) => void; max?: number; className?: string }) {
-  if (!actions.length) return null;
-  return <div className={`v10-quick ${className}`} role="group" aria-label="Quick actions">
-    {actions.slice(0, max).map(a => <button key={a.id} type="button" className="v10-chip ds-press" data-quick={a.id} aria-label={a.title} onClick={() => onAction(a.id)}>
-      <UiIcon name={QUICK_ICON[a.id]} /><span>{a.label}</span></button>)}
-  </div>;
-}
-
-/** Company HQ: the directory of every room and department, with to-do badges and the rollout's "Opens after" notes. */
-export function HqScreen({ groups, quick, onAction, onGo, tray, footer }: { groups: HqGroup[]; quick: QuickAction[]; onAction: (id: QuickId) => void; onGo: (t: NavTarget, feature?: FeatureId) => void;
-  /** v1.0 polish (R-057): the New departments tray, under To do now */ tray?: ReactNode;
-  /** v1.0 polish (R-026): Clock out. v1.0 UX pass 2 (C3): at the top beside the lede, not buried under Settings */ footer?: ReactNode }) {
-  return <div className="v4-screen v10-hq">
-    <div className="ux2-hq-top"><p className="v10-hq-lede">Defend is the red button. Everything else lives here.</p>{footer}</div>
-    {quick.length > 0 && <section className="v10-hq-quick" aria-label="To do now"><h2 className="v10-hq-h">To do now</h2><QuickRow actions={quick} onAction={onAction} /></section>}
-    {tray}
-    {groups.map(g => <section key={g.id} className="v10-hq-group" aria-labelledby={`hq-${g.id}`}>
-      <h2 className="v10-hq-h" id={`hq-${g.id}`}>{g.title}</h2>
-      <ul className="v10-hq-list">{g.rows.map(r => <li key={r.id}>
-        {r.locked
-          ? <div className="v10-hq-row locked" data-hq={r.id} data-locked={r.feature}>
-              <span className="v10-hq-icon"><UiIcon name="lock" /></span>
-              <span className="v10-hq-copy"><b>{r.name}</b><small>{r.line}</small></span>
-              <span className="v10-hq-when">{r.locked}</span>
-            </div>
-          : <button type="button" className="v10-hq-row ds-press" data-hq={r.id} onClick={() => onGo(r.target, r.feature)}>{/* v1.0 W5 R-034: named by its visible text */}
-              <span className="v10-hq-icon"><UiIcon name={r.icon} /></span>
-              <span className="v10-hq-copy"><b>{r.name}</b><small>{r.line}</small></span>
-              {r.free ? <span className="v10-badge free">{r.free}</span> : r.note ? <span className="v10-badge">{r.note}</span> : null}
-              <span className="v10-hq-go" aria-hidden="true">›</span>
-            </button>}
-      </li>)}</ul>
-    </section>)}
-  </div>;
-}
+// Package D §10: Company HQ is the calm desk (src/v04/ui/hq/HqDesk.tsx); the directory list and the quick row are retired.
 
 /** Every screen and panel, A to Z, with its address; a department still closed says when it opens. */
 export function EverythingIndex({ company, onGo }: { company: CompanyState; onGo: (t: NavTarget) => void }) {

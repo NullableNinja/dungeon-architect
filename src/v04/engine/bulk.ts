@@ -1,12 +1,13 @@
 import type { CompanyState } from './company';
-import { exitVouchers, hireUnplaced, levelItem, levelItemCost, replacementFor, tavernRarities } from './actions';
+import { equip, exitVouchers, hireUnplaced, levelItem, levelItemCost, replacementFor, tavernRarities } from './actions';
+import { gearDef } from './content';
 import { stationedIn } from './dungeon';
 import { hireCostFor } from './roster';
-import { deskCount, idleMonsters, staffAll } from './staffing';
+import { deskCount, idleMonsters, monsterPower, staffAll } from './staffing';
 import { GEAR_MAX_LEVEL } from './data';
 import { autoEquip } from './equip';
 import { chestPrice, CHESTS, openChest, type ChestId } from './treasury';
-import type { ItemInstance, MonsterInstance } from './types';
+import { SLOTS, type ItemInstance, type MonsterInstance, type Slot } from './types';
 
 /**
  * Package B bulk operations (docs/proposals/pkg-B §6, build order step 1): one order size (×1 / ×10 / Max / All) for the
@@ -30,12 +31,12 @@ export function ownerPriority(c: CompanyState): string[] {
   for (const m of [...c.monsters].sort((a, b) => b.level - a.level)) add(m.uid);
   return out;
 }
-/** Worn items in Forge order (front-line staff first, then slot order). */
-export function wornInOrder(c: CompanyState): ItemInstance[] {
+/** Worn items in Forge order (front-line staff first, then slot order); with `owner`, only that monster's. */
+export function wornInOrder(c: CompanyState, owner?: string): ItemInstance[] {
   const byUid = new Map(c.inventory.map(i => [i.uid, i]));
   const monsters = new Map(c.monsters.map(m => [m.uid, m]));
   const out: ItemInstance[] = [];
-  for (const uid of ownerPriority(c)) {
+  for (const uid of owner === undefined ? ownerPriority(c) : [owner]) {
     const m = monsters.get(uid);
     if (!m) continue;
     for (const slot of ['weapon', 'armor', 'trinket'] as const) { const i = m.gear[slot] && byUid.get(m.gear[slot]!); if (i) out.push(i); }
@@ -58,14 +59,56 @@ export function optimise(c: CompanyState): { company: CompanyState; swaps: numbe
   if (c.raid) return { company: c, swaps: 0 };
   try { const r = autoEquip(c); return { company: r.company, swaps: r.changes.length }; } catch { return { company: c, swaps: 0 }; }
 }
+/** Forge options: `optimise` puts better spare gear on first; `owner` limits the plan to one monster (the monster file). */
+export interface ForgeOptions { optimise?: boolean; owner?: string }
+
+// ---------- one monster's gear (Package B prototype 03, the monster file) ----------
+export interface GearOption { item: ItemInstance; slot: Slot; /** PWR change on this monster if it wore this item. */ delta: number; /** Uid of another monster wearing it now. */ holder?: string }
+/**
+ * Stockroom items that fit `slot` (or every slot) for one monster, each with the PWR change if this monster wore it
+ * (monsterPower, the number the game shows), best first. Items another monster wears are included with their holder;
+ * equipping one takes it off them (engine `equip`). The monster's own item in that slot is left out.
+ */
+export function gearOptionsFor(c: CompanyState, uid: string, slot?: Slot): GearOption[] {
+  const m = c.monsters.find(x => x.uid === uid);
+  if (!m) return [];
+  const holder = new Map<string, string>();
+  for (const x of c.monsters) for (const s of SLOTS) { const i = x.gear[s]; if (i && x.uid !== uid) holder.set(i, x.uid); }
+  const own = new Set(Object.values(m.gear));
+  const base = monsterPower(c, m);
+  const out: GearOption[] = [];
+  for (const item of c.inventory) {
+    if (own.has(item.uid)) continue;
+    const s = gearDef(item.defId).slot;
+    if (slot && s !== slot) continue;
+    const delta = monsterPower(c, { ...m, gear: { ...m.gear, [s]: item.uid } }) - base;
+    out.push({ item, slot: s, delta, ...(holder.has(item.uid) ? { holder: holder.get(item.uid)! } : {}) });
+  }
+  return out.sort((a, b) => Number(!!a.holder) - Number(!!b.holder) || b.delta - a.delta || b.item.level - a.item.level);
+}
+/**
+ * "Optimise" for one monster: in each slot, the free stockroom item (nobody wears it) that raises its PWR most, put on
+ * with the engine's own `equip`. Pinned monsters ("Keep my loadout") are left as they are, as auto-equip leaves them.
+ */
+export function optimiseFor(c: CompanyState, uid: string): { company: CompanyState; swaps: number } {
+  const m = c.monsters.find(x => x.uid === uid);
+  if (!m || m.keepLoadout || c.raid) return { company: c, swaps: 0 };
+  let swaps = 0;
+  for (const slot of SLOTS) {
+    const best = gearOptionsFor(c, uid, slot).find(o => !o.holder);
+    if (best && best.delta > 0) { c = equip(c, uid, best.item.uid); swaps++; }
+  }
+  return { company: c, swaps };
+}
+
 /**
  * The Forge plan for an order size. ×1, ×10 and Max go round the worn items in Forge order, one level each pass, while
  * both the bones and the gold last (Max: until they run out). All is +1 on every worn item below the cap, whatever it
  * costs, and says how short you are.
  */
-export function planForge(c: CompanyState, size: BulkSize, opts: { optimise?: boolean } = {}): ForgePlan & { company: CompanyState } {
-  const opt = opts.optimise ? optimise(c) : { company: c, swaps: 0 };
-  const worn = wornInOrder(opt.company).filter(i => i.level < GEAR_MAX_LEVEL);
+export function planForge(c: CompanyState, size: BulkSize, opts: ForgeOptions = {}): ForgePlan & { company: CompanyState } {
+  const opt = opts.optimise ? (opts.owner === undefined ? optimise(c) : optimiseFor(c, opts.owner)) : { company: c, swaps: 0 };
+  const worn = wornInOrder(opt.company, opts.owner).filter(i => i.level < GEAR_MAX_LEVEL);
   const have = { bones: opt.company.bones ?? 0, gold: opt.company.gold };
   const steps: string[] = [], touched = new Set<string>();
   let bones = 0, gold = 0;
@@ -90,7 +133,7 @@ export function planForge(c: CompanyState, size: BulkSize, opts: { optimise?: bo
     shortBones: Math.max(0, bones - have.bones), shortGold: Math.max(0, gold - have.gold), upgradable: worn.length };
 }
 /** Run a Forge plan: optimise (if asked), then `levelItem` once per step. Stops quietly at the first step that can't be paid. */
-export function applyForge(c: CompanyState, size: BulkSize, opts: { optimise?: boolean } = {}): CompanyState {
+export function applyForge(c: CompanyState, size: BulkSize, opts: ForgeOptions = {}): CompanyState {
   const plan = planForge(c, size, opts);
   if (size === 'all' && (plan.shortBones > 0 || plan.shortGold > 0)) return c;
   let next = plan.company;

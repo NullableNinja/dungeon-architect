@@ -32,7 +32,10 @@ test('a fresh phone session finishes a raid and returns Home', async ({ app }, i
   await checkScreen(app, info, 'first-incident');
   await button(report, /^open the doors$/i).tap();
   await dismissCoach(page);
+  // Raid room: the speed lives in the mode chip's pop-over beside Roll.
+  await page.locator('[data-raid-mode-chip]').tap();
   await button(page.getByRole('group', { name: 'Speed', exact: true }), '4×').tap();
+  await button(page, /^done$/i).tap();
 
   let rolls = 0;
   const seen = new Set();

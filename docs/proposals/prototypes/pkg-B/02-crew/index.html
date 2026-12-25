@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Package B · 02 The Crew roster (Org Chart) · Dungeon Architect</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="b-kit.css">
+<link rel="stylesheet" href="crew.css">
+</head>
+<body class="pf">
+<div class="pf-stage">
+  <div class="pf-phone">
+    <div class="pf-screen ds-root" data-screen>
+      <div class="ds-app" id="app">
+        <div class="ds-body-host" id="host">
+          <section class="ds-room is-paper cr-room" id="room" aria-labelledby="cr-title">
+            <header class="bk-roomhead">
+              <h2 class="ds-h1" id="cr-title">Crew</h2>
+              <p class="bk-sum" id="sum"></p>
+              <button type="button" class="ds-btn ds-btn--secondary ds-press cr-hire" id="hire" aria-label="Hire monsters: opens the Tavern"><img class="ds-art" src="../shared/ui/ui-tavern.webp" alt="">Hire</button>
+              <button type="button" class="ds-btn ds-btn--icon ds-press" id="more" aria-label="Crew actions" aria-haspopup="menu" aria-expanded="false"><span data-icon="menu"></span></button>
+            </header>
+            <div class="cr-tools" role="toolbar" aria-label="Filter, sort and select">
+              <button type="button" class="ds-mode ds-press" id="filter" aria-haspopup="dialog"><span data-icon="filter"></span><span class="ds-mode-val"><small>Showing</small><b id="f-val">All 33</b></span><span data-icon="down"></span></button>
+              <button type="button" class="ds-mode ds-press" id="sort" aria-haspopup="menu" aria-expanded="false"><span class="ds-mode-val"><small>Sort</small><b id="s-val">Power</b></span><span data-icon="down"></span></button>
+              <button type="button" class="ds-chip ds-press" id="select" aria-pressed="false"><span data-icon="check"></span>Select</button>
+            </div>
+            <button type="button" class="cr-bonus ds-press" id="bonus" aria-haspopup="dialog"></button>
+            <div class="bk-grid" id="grid" role="list" aria-label="Your monsters"></div>
+          </section>
+          <div class="bk-dock cr-dock" id="dock">
+            <button type="button" class="ds-btn ds-btn--primary ds-btn--wide ds-press" id="staff"><span class="ds-btn-stack"><span id="staff-t">Staff every desk</span><small id="staff-s"></small></span></button>
+          </div>
+          <div class="bk-selbar" id="selbar" role="toolbar" aria-label="Selected monsters">
+            <span class="bk-selbar-n"><b id="sel-n">0</b><small>selected</small></span>
+            <button type="button" class="ds-press" data-act="post"><img src="../shared/ui/emblem-relocate.webp" alt="">Post to</button>
+            <button type="button" class="ds-press" data-act="bench"><img src="../shared/ui/ui-leave.webp" alt="">Break room</button>
+            <button type="button" class="ds-press" data-act="lock"><img src="../shared/ui/ui-lock.webp" alt="">Lock</button>
+            <button type="button" class="ds-press" data-act="merge"><img src="../shared/company/objective_merge.webp" alt="">Merge</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="pf-panel">
+    <section class="pf-card"><h1>02 · The Crew roster</h1>
+      <p>Today the first monster sits 59–65% down the screen and 2.4–2.9 rows show (0 at 360 x 640). The Org Chart shows 16 at once: an icon-first grid
+        (Rogue Legend's companion grid, our paper and names). Each tile: rarity frame, level, XP bar, posting, power and a copies fraction toward the next Merger (3/3 turns teal).</p>
+      <p>One row of tools: Filter (a sheet, not wrapping chips), Sort (a pop-over), Select (or long-press a tile). The owned-bonus bar is the proposed Headcount Bonus (B2 R8).
+        The one primary, in thumb reach, staffs every desk at the back-office price.</p>
+      <p><a href="../index.html">All Package B prototypes</a> · <a href="../03-file/index.html">Monster file</a> · <a href="../05-bulk-kit/index.html">Bulk kit</a></p></section>
+    <section class="pf-card"><h2>Economy</h2>
+      <div class="pf-ctrls"><div class="pf-ctrl"><span id="l-eco">Hire price</span><div class="pf-opts" role="group" aria-labelledby="l-eco"><button type="button" data-eco="lite" aria-pressed="true">Lite + R6</button><button type="button" data-eco="today" aria-pressed="false">Today</button></div></div></div>
+      <p>8 h golden save: 33 monsters, 24 posted, 9 idle, 93 desks. Filling them: post the 9 idle and hire 60. Today that is 256,922 gold; under Lite + R6 it is 6,420.</p>
+    </section>
+  </aside>
+</div>
+<script>
+window.PROTO = {
+  period: 15000, viewports: true, wordBudget: 120,
+  steps: [
+    [0, 'The Org Chart: 16 monsters on the first screen (today 2.5), sorted by power', () => C.reset()],
+    [900, 'Sort pop-over: one chip shows the current sort', () => C.tap('#sort')],
+    [2000, 'Sort by level: the grid reshuffles', () => C.pickOpt('level')],
+    [3100, 'Filter sheet: where, role, rarity, something to do', () => C.tap('#filter')],
+    [4200, 'Break room: 9 idle', () => C.tap('[data-f="idle"]')],
+    [5200, 'Show 9: the sheet closes, the chip says "Break room 9"', () => C.tap('[data-apply]')],
+    [6300, 'Long-press a tile: select mode, the bar becomes the selection bar', () => C.long()],
+    [7300, 'Select all 9 shown', () => C.selectAll()],
+    [8300, 'Post to: a sheet of dungeons with open desks', () => C.tap('[data-act="post"]')],
+    [9500, 'Infernal Foundry: 9 posted, its desks 16 of 16', () => C.tap('[data-to="5"]')],
+    [11000, 'Clear the filter; a tap on a tile opens its file (prototype 03), a long-press selects', () => C.quick()],
+    [13300, 'Close', () => C.closeAll()],
+  ],
+  reset() { C.reset(); },
+};
+</script>
+<script src="crew-data.js"></script>
+<script src="feel.js"></script>
+<script src="shell.js"></script>
+<script src="b-kit.js"></script>
+<script src="frame.js"></script>
+<script src="crew.js"></script>
+</body>
+</html>

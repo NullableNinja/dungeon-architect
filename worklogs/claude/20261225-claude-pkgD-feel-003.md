@@ -1,0 +1,23 @@
+# 20261225-claude-pkgD-feel-003
+
+- Change ID: 20261225-claude-pkgD-feel-003
+- Date/time (timezone): 2026-12-25 UTC
+- Actor / role: Claude, front-end engineer (Package D feel and the HQ desk, sub-agent of the lead)
+- Task ID and branch: Package D feel step 4, HQ as a grid (pkg-D §10, prototype 08) and Package C's calm HQ desk (pkg-C §6, prototype 04); worktree branch worktree-agent-acedf2bcac5bb8a7b
+- Base commit / target branch: c8918e6 / claude/focused-ptolemy-0g8hln (the lead merges; not pushed)
+- Scope / owned paths: new src/v04/ui/hq/{HqDesk.tsx, inTray.ts, hq.css}; tests/v1-hq-desk.test.tsx. Shared-file touches: V04App.tsx (HQ renders the desk; Clock out retired from Settings; the HQ quick actions moved into the tray; the away sheet files the shift report), Navigation.tsx (HqScreen and QuickRow removed), AwayGoals.tsx (the last shift on the welcome-back sheet), ux2/StopCue.tsx (Clock out removed, the note stays), system.css (the retired HQ list rules), ux2.css and v1-polish.css (dead Clock out rules; baseline lowered), tests/v1-system-lint.test.ts (hq/ and dice/ are system folders), tests/v1-polish.test.tsx and tests/v1-ux2.test.tsx (follow the retirement).
+- Status: done
+
+## Work performed
+- **The desk** (`hq/HqDesk.tsx`), top to bottom: the Career card (the rank in its review ring, the title, "Review: 3 of 5 raids won"; opens Company, `data-hq="company"`); search over the HQ rows and the Everything A to Z entries (open departments only, at most six results, a result goes straight to the place) with A to Z one tap away (`data-hq="everything"`); the **in-tray**, a manila folder with one row per free thing, each with its own claim; nine tiles with one number each; and a row of chips for the places that live in the bar, the Town and the Menu.
+- **The in-tray** (`hq/inTray.ts`, pure): supervisor takings (Collect, with the step 1 choreography), idle monsters (Post at the frontier), Board Meeting envelopes (Open: it needs a choice), Case Files pages and finished Briefing objectives (Claim, each the engine's own action with its reward reveal), a free hire and free training levels (Go), a ready promotion (Go). **Claim all** (mustard, so Defend stays the screen's one tomato) runs every direct claim in order; a stale claim is skipped. A claimed row leaves a CLAIMED stamp for a moment. An empty tray is the sticky note: "All caught up. While you are away your branches fill the in-tray for 30 min, then wait. A good place to stop."
+- **Tiles:** Branch Offices (total takings an hour; "Level all ready" when the plan buys something; opens Branch Offices), Board Meeting, Daily Briefing, Strategy Board, Directors, Case Files, Competitor Analysis, Buyout, Treasury. Neutral counts only: red means free and lives in the tray (D1 rule 5). A closed department is a dashed tile that says when it opens.
+- **Every HQ destination keeps its `data-hq` id** (dungeons, crew, hire, gear, forge, treasury, company, briefing, strategy_board, directors, case_files, board_meeting, site_visit, buyout, handbook, everything, settings) under `.v10-hq`, so the e2e tours, the soak bot and the navigation tests are unchanged.
+- **Clock out retired** from Settings, HQ and the statement (the Menu's went earlier; docs/43 Package C decision 7). The statement's stop cue stays as a note with Keep going. **The welcome-back sheet is the report:** when a shift report is due it rides on the away sheet as its first "Since you left" line ("Last shift, 24 min: 6 raids won, 1 lost, +12.4K gold. Best: …") and is filed when the sheet closes, so the separate report never stacks after it (it still shows on its own when there is no away sheet).
+
+## Evidence & reproducible steps
+- `npx vitest run tests/v1-hq-desk.test.tsx` 7/7; with v1-polish, v1-ux2, v10-navigation, v1-a11y, the lint, v08-away-goals, playtest-audit and v10-int: 142 passed; v10-navigation's 8 failed only as a cascade from its first app mount timing out at 30 s under a load average near 40, and the same test times out the same way on the step-1 tree right now; alone it passed 21/21 earlier.
+- Screenshots (DSF 2): scratchpad pkgD-feel/04-hq-*.png at 390 × 844 and 360 × 640 (8 h, the buyout save, fresh) and the search. Audit: 0 text under 12 px, 0 targets under 44 px. One headless capture showed the page panned sideways while the DOM said scrollX 0, no element wider than the viewport and the visual viewport at 0: a capture artefact; the retake is correct.
+
+## Open
+- The Town's HQ building does not carry the tray count yet (Package C's note); the Board Meeting envelope's own crack-open animation (prototype 08) is not built; Package C's Career card track ("Floor Manager · 4/9 · next review 18/25") waits for the review rules.

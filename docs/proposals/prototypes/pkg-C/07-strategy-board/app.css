@@ -1,0 +1,16 @@
+/* 07 Strategy Board */
+.sb-strip { padding: 4px 12px; }
+.sb-paper { padding: 4px 10px 4px; background: url(../shared/company/strategy_bg.webp) center / cover, var(--frame); }
+.sb-paper .c-ngrid { padding: 6px 6px; border-radius: var(--r-card); background: rgb(248 241 227 / .94); box-shadow: var(--lift-2); gap: 3px 6px; }
+.c-ngrid .c-colh { gap: 0; }
+.c-ngrid .c-colh img { width: 26px; height: 26px; }
+.c-ngrid .c-colh b { font-weight: 900; color: var(--text-2); }
+.c-node { height: 44px; }
+.c-node img { width: 34px; height: 34px; }
+.sb-dock { gap: 10px; }
+.sb-next { display: grid; gap: 1px; flex: none; max-width: 120px; }
+.sb-next .c-big { font-size: 1.375rem; color: var(--role-premium); }
+.sb-next .c-cap { line-height: 1.15; }
+.sb-tune { grid-template-columns: 34px 1fr auto; min-height: 56px; margin-bottom: 6px; }
+.sb-tune b { font: 800 var(--t-title)/1.15 var(--f-body); }
+.c-sheet-hero .ds-h2 { margin: 2px 0; }

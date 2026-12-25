@@ -3,6 +3,7 @@ import type { CompanyState } from '../engine/company';
 import { buyAttribute } from '../engine/actions';
 import { attributeCost, rankCap } from '../engine/economy';
 import type { CoreId } from '../engine/types';
+import { THEME_IDS } from '../engine/types';
 import { SceneBanner } from './art';
 import { StaffCameo } from './StaffCameo';
 import { HandbookDrawer } from './help/Help';
@@ -65,7 +66,7 @@ export function CompanyScreen({ company, act, onNotice = () => {}, section, onSe
       {strategyBoardVisible(company) && <StrategyBoardButton company={company} act={act} defaultOpen={section === 'strategy_board'} onClosed={linked('strategy_board')} />}
       <Gate company={company} id="case_files"><CaseFilesButton company={company} act={act} defaultOpen={section === 'case_files'} onClosed={linked('case_files')} /></Gate>
       <Gate company={company} id="buyout"><BuyoutButton company={company} act={act} onNotice={onNotice} defaultOpen={section === 'buyout'} onClosed={linked('buyout')} /></Gate>
-      <Gate company={company} id="directors"><button type="button" className="v6-handbook-row" data-spot="directors" onClick={() => setBoard(true)}><span className="v6-label">The Board of Directors</span><b>{(company.directors ?? []).length} of 6 Lords on the board</b></button></Gate>
+      <Gate company={company} id="directors"><button type="button" className="v6-handbook-row" data-spot="directors" onClick={() => setBoard(true)}><span className="v6-label">The Board of Directors</span><b>{(company.directors ?? []).length} of {THEME_IDS.length} Lords on the board</b></button></Gate>
     </div>
     <LockedChip company={company} ids={strategyBoardVisible(company) ? COMPANY_FEATURES.filter(id => id !== 'strategy_board') : COMPANY_FEATURES} />
     <NemesisWall company={company} />{/* v1.0 docs/50: the Nemesis on the HQ wall, once you have met it */}

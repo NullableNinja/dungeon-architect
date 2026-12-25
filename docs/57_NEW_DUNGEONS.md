@@ -237,3 +237,41 @@ DELIVER on branch codex/dungeon-<id>: the 27 files of doc 57 §4 with their mani
 doc 57 §6 prints PASS:. Append a PROJECT_LEDGER.md entry (change ID 20261225-codex-dungeon-<id>-001) and its work log;
 python3 scripts/check_ledger.py --staged must exit 0. Do not touch src/**. Commit, push, open the PR.
 ````
+
+## 7. The Lords' own mechanics and the new loot pools (built, change 20261225-claude-lords-001)
+
+Tommy, 2026-12-25: *"Yes, give the Lords their own abilities and loot pools"*. Until this change the seven Lords borrowed
+the original six's mechanics and their dungeons drew the old six-theme cycle's loot. Numbers live in
+`src/v04/engine/battle.ts` `LORD_TUNING` (types in `LORD_KINDS`); "× power" is the Director's aura power (R-081: +2% a
+level, ×2 against a party it counters). The ability is the Lord's special, every third of its own actions, when it
+fronts the final boss.
+
+| Lord | Aura (every battle in its dungeon) | Ability (Dungeon Heart) |
+|---|---|---|
+| Warden Clampjaw | **Zero Tolerance**: statuses a hero carries in from a trap tile hit 1 + 50% × power as hard (DoT damage, freeze and shock turns; the Operations-node `statusPower` rule) | **Clamped**: hits the hardest-hitting hero (attack or magic) and stuns it for 1 turn, every special |
+| Duchess Queuella Holdwell | **Please Hold**: every hero starts the fight 300 × power gauge behind (a turn is 1000; at most 1000) | **Transferring You Now**: the hero next to act goes to the back of the line and its gauge restarts |
+| Lord Rootkit Vexbyte | **Firewall**: `gremlin_it` and `kobold_trap_technician` +20% × power attack and magic | **Turned Off and On Again**: every hero loses its shield and its turn progress |
+| Madame Grievance Thornquill | **Mandatory Training**: `spider_hr` and `cultist_compliance_officer` +30% × power defence and resistance | **Disciplinary Hearing**: once a fight, the hardest-hitting hero is stunned for 3 turns |
+| Vicereine Spinwell Glossmaw | **Brand Awareness**: `imp_marketing` and `succubus_sales_rep` +20% × power attack and magic | **Rebrand**: a hero's shield becomes Shock; a hero without one is Weakened (3 actions) |
+| Archbarrister Clauseworth Hexwrit | **Binding Terms**: heals on heroes −30% × power (at most −60%) | **Fine Print**: each hero's next heal damages it by the heal's amount instead |
+| Lord Tarquin Gilt-Hornsby | **Synergy**: with 2+ of `archdemon_vp`, `dragon_cfo`, `hydra_board_member` in the fight, each adds 15% × power (at most 50%) of the others' attack and magic | **Delegation**: repeats the last special a crew member used (a plain hit before any) |
+
+**Seating.** The recommendation (the Directors screen's "Seat …" button, the threat read's best Director and the
+simulator's player) counts a type-aura Lord (Firewall, Mandatory Training, Brand Awareness, Synergy) as having no aura
+in a dungeon whose posted staff hold none of its types (Synergy: fewer than two), so it no longer seats Rootkit over a
+useful Lord just because he counters the party (`directors.ts` `typeAuraIdle`). The original six rank as before.
+
+**Loot.** `src/v04/content/lootPools.json` names eight favourites per slot (weight ×3) for each new theme, chosen from
+the existing catalogue for its fiction (Level B13: hi-vis vest, hard hat, whistle, rubber stamp; the Server Pits:
+desk fan, oversight goggles, Wand of Oh No; the Executive Floor: power suit, cufflinks, letter opener, pension piggy).
+The slot's other items follow at ×1, so a pool is 20 per slot like the original six's. A dungeon *stored* with a new
+theme draws its own pool for hero drops, its supervisor's gear and chests at that frontier (`heroes.ts` `lootTheme`).
+Every dungeon of an original theme, every pre-doc-57 save's dungeon (stored on the old cycle), divisions and callers
+with no stored theme keep the pool they always had. A party's stats come from the old cycle's pool in every theme (the
+same draw picks the stat item and the carried item), so difficulty does not move with the theme.
+
+**Measured** (realistic simulator, 48 seeds × 32 h, frontier raids only; this change against the borrowed mechanics on
+the same new loot): every dungeon D7–D23 within 4.6 points of the borrowed run and within 4.6 points of its neighbours'
+mean (largest: D11). In paired raids with each Lord seated, Clampjaw +3, Hexwrit +4 and the rest within ±2.5 of no
+Director against the simulated crews (which rarely hold the type auras' monsters); Hexwrit had been a wall on the
+Crypt's borrowed aura (89% against 69% with nobody). The full tables are in the work log.

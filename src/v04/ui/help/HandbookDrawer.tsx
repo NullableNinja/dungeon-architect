@@ -8,7 +8,7 @@ import type { CompanyState } from '../../engine/company';
 import { Drawer, Sheet } from '../paper';
 import { useBack } from '../nav';
 import { HANDBOOK, handbookPage, pageSection, type HandbookPage, type PageId } from './handbook';
-import { pageLock } from './seen';
+import { pageHidden, pageLock } from './seen';
 import { EXPLAINER_PAGE } from './Help';
 import { TipsArchive } from '../polish/TipsArchive'; // v1.0 polish R-057
 import { archiveOf } from '../polish/memoLog';
@@ -49,6 +49,7 @@ export function HandbookDrawer({ open, onClose, initial, onReplayOrientation, co
       {company && <button type="button" className="v6h-btn v1p-tips-open" data-tips-open onClick={() => setCurrent('tips')}>Tips &amp; memos<small>{tips ? `${tips} filed` : 'Nothing yet'}</small></button>}
       <ol className="v6h-index">
         {HANDBOOK.map((p, i) => {
+          if (pageHidden(company, p.id)) return null; // v1.0 B7: a Package A page waits for its feature
           // v1.0 W4 (R-075, JUN-07): a page waits for its department, so the Contents never spoil the rollout.
           const lock = company ? pageLock(company, p.id) : null;
           return <li key={p.id} data-page={p.id} data-locked={lock ? 'true' : undefined}>

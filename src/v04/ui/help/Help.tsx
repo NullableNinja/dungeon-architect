@@ -9,6 +9,7 @@ import { EXPLAINERS, FORKS_AUTO, GLOSSARY_ALIASES, GLOSSARY_TERMS, glossaryLine,
 import { HandbookDrawerScreen, HandbookPageDrawerScreen, handbookLoaded } from '../lazyScreens'; // v1.0 W8 C10
 import { hasSeen, markSeen, orientationOfferDue, requestOrientation, v07ExplainerFor, type HelpScreen } from './seen';
 import { useGuideHolder, useGuideTurn } from '../guide/queue'; // v1.0 W4 R-023: one guidance queue
+import '../polish/TipsArchive'; // v1.0 W8 C10: loaded here as before the split, so the stylesheets keep their order
 import './help.css';
 
 /** Which Handbook page explains each first-time explainer in more depth. */

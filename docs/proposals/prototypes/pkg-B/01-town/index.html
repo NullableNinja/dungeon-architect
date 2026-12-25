@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Package B · 01 The Town home · Dungeon Architect</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="b-kit.css">
+<link rel="stylesheet" href="town.css">
+</head>
+<body class="pf">
+<div class="pf-stage">
+  <div class="pf-phone">
+    <div class="pf-screen ds-root" data-screen>
+      <div class="ds-app" id="app">
+        <div class="ds-body-host" id="host">
+          <section class="tw-view" id="view" data-scene role="region" aria-roledescription="scrolling town" tabindex="0"
+            aria-label="The Town, Hellmouth Business Park. Drag or swipe to walk along the street; arrow keys work too. Tap a building to go in.">
+            <h2 class="ds-sr">Town</h2>
+            <div class="tw-layer tw-far" id="far" aria-hidden="true"></div>
+            <div class="tw-layer tw-mid" id="mid" aria-hidden="true"></div>
+            <div class="tw-layer tw-street" id="street"></div>
+            <div class="tw-layer tw-fore" id="fore" aria-hidden="true"></div>
+          </section>
+          <button type="button" class="ds-mode tw-district ds-press" id="district" aria-haspopup="dialog" aria-expanded="false">
+            <img class="ds-art" src="../shared/ui/ui-company.webp" alt="">
+            <span class="ds-mode-val"><b id="d-name">Main Street</b><small id="d-sub">2 of 13 · 6 to do</small><span class="tw-pips" id="pips" aria-hidden="true"></span></span>
+            <span data-icon="down"></span>
+          </button>
+          <button type="button" class="tw-edge tw-edge--l ds-press" id="edge-l" aria-label="Walk left"><span data-icon="back"></span></button>
+          <button type="button" class="tw-edge tw-edge--r ds-press" id="edge-r" aria-label="Walk right"><span data-icon="next"></span></button>
+          <button type="button" class="tw-ticket ds-press" id="ticket"><img class="ds-art" id="t-img" src="../shared/ui/ui-tavern.webp" alt=""><span><b id="t-name">Tavern</b><small id="t-sub">1 free hire</small></span><span class="tw-go" id="t-go">Go in<span data-icon="next"></span></span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="pf-panel">
+    <section class="pf-card"><h1>01 · Home is the Town</h1>
+      <p>Tommy: <i>"home would be the town and would let you scroll left / right on a paper surface and interact with the different buildings like a blacksmith / forge / tavern."</i></p>
+      <p>The Hellmouth Business Park: 13 buildings and one fenced lot in three districts (B2 audit §7). Drag or swipe with momentum, or use the arrows.
+        Tap a building to go in; it grows out of its facade. Red counts are free things only; ink counts are work waiting; bars are timers.
+        The ticket at the bottom names whatever is in the middle of the screen. Buildings are CSS paper placeholders on real icon art until the
+        ChatGPT town set lands (PROPOSAL.md §11).</p>
+      <p><a href="../index.html">All Package B prototypes</a> · <a href="../04-tavern/index.html">Tavern</a> · <a href="../07-forge-treasury/index.html">Forge and Treasury</a> · <a href="../06-merge/index.html">HR</a></p></section>
+    <section class="pf-card"><h2>Town options</h2>
+      <div class="pf-ctrls">
+        <div class="pf-ctrl"><span id="l-co">Company</span><div class="pf-opts" role="group" aria-labelledby="l-co"><button type="button" data-co="8h" aria-pressed="true">8 h save</button><button type="button" data-co="fresh" aria-pressed="false">Fresh</button></div></div>
+        <div class="pf-ctrl"><span id="l-snap">Snap</span><div class="pf-opts" role="group" aria-labelledby="l-snap"><button type="button" data-snap="off" aria-pressed="true">Free</button><button type="button" data-snap="on" aria-pressed="false">To buildings</button></div></div>
+        <div class="pf-ctrl"><span id="l-grow">Rollout</span><div class="pf-opts" role="group" aria-labelledby="l-grow"><button type="button" class="pf-btn" id="grow">Clear Dungeon 1 (fresh)</button></div></div>
+      </div>
+      <p>Fresh shows the first session: the Elevator, the Tavern and Head Office, with fenced lots on the doc 35 rollout. "Clear Dungeon 1" plays the moment the Forge and the Treasury open.</p>
+    </section>
+  </aside>
+</div>
+<script>
+window.PROTO = {
+  period: 19000, viewports: true, wordBudget: 40,
+  steps: [
+    [0, 'Home loads on the first building with a red count (the Tavern: a free hire)', () => T.reset()],
+    [1200, 'Flick left: momentum glide, friction 0.94 a frame; sky, ridges and lamps parallax at 0.25, 0.5 and 1.15', () => T.flick(-2.4)],
+    [3400, 'Flick again into Uptown; the ticket follows whatever is centred', () => T.flick(-2.6)],
+    [5400, 'Tap the district chip: the Town directory sheet (every building, its state, one tap to walk there)', () => T.openDir()],
+    [6900, 'Pick the Forge: the sheet closes and the street glides back (320 ms per screen)', () => T.pick('forge')],
+    [8600, 'Tap the Forge: the interior grows out of the facade', () => T.enter('forge')],
+    [10100, 'Optimise and upgrade all: sparks, +31 levels, the bones plaque counts down', () => T.primary()],
+    [11700, 'Back: the room shrinks into its building; the Forge count is gone', () => T.back()],
+    [12900, 'A fresh company: three buildings and fenced lots', () => T.company('fresh')],
+    [14100, 'Walk to the Industrial Park lots', () => T.glideTo('forge')],
+    [15500, 'Dungeon 1 cleared: the Forge and the Treasury unfold', () => T.grow()],
+  ],
+  reset() { T.reset(); },
+};
+</script>
+<script src="feel.js"></script>
+<script src="shell.js"></script>
+<script src="b-kit.js"></script>
+<script src="frame.js"></script>
+<script src="town.js"></script>
+</body>
+</html>

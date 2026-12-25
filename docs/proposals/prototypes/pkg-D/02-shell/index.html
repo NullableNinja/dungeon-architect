@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Package D · 02 The shell · Dungeon Architect</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="proto.css">
+</head>
+<body class="pf">
+<div class="pf-stage">
+  <div class="pf-phone">
+    <div class="pf-screen ds-root" data-screen>
+      <div class="ds-app" id="app">
+        <div class="ds-body-host" id="host">
+
+          <!-- Town (home): the full town is prototype 03; here a stand-in map so the shell can be walked -->
+          <section class="ds-room sh-town" id="r-town" aria-labelledby="t-town" data-scene>
+            <h2 class="ds-sr" id="t-town">Town</h2>
+            <div class="sh-town-map" aria-hidden="true"></div>
+            <span class="sh-note">Home is the Town: see prototype 03</span>
+            <div class="ds-rail ds-rail--left" style="top:12px">
+              <button type="button" class="ds-railbtn ds-press" aria-label="Board Meeting, 1 sealed envelope, free"><span class="ds-rail-face"><img class="ds-art" src="../shared/theme/seal_horn_ember.webp" alt=""></span><span class="ds-rail-cap">1 sealed</span><i class="ds-badge ds-badge--dot"></i></button>
+              <button type="button" class="ds-railbtn ds-press" aria-label="Daily Briefing, 2 tasks, resets in 3 h 12 min"><span class="ds-rail-face"><img class="ds-art" src="../shared/ui/emblem-goal_today.webp" alt=""></span><span class="ds-rail-cap">3h 12m</span><i class="ds-badge ds-badge--count">2</i></button>
+            </div>
+          </section>
+
+          <!-- Dungeons: the world fills the room; rails carry time (left) and jobs (right) -->
+          <section class="ds-room sh-dungeons" id="r-dungeons" hidden aria-labelledby="t-dun">
+            <div class="sh-world" data-scene aria-hidden="true"><span class="sh-note" style="bottom:110px">Board: Package A and doc 53 own it</span></div>
+            <div class="sh-pill">
+              <button type="button" class="ds-btn ds-btn--icon ds-press sh-pager" aria-label="Previous dungeon" data-icon="back"></button>
+              <div class="sh-pill-mid"><h2 id="t-dun" class="sh-pill-t">Basement III · D13</h2><span class="ds-stars" role="img" aria-label="3 of 5 stars"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></div>
+              <button type="button" class="ds-btn ds-btn--icon ds-press sh-pager" aria-label="Next dungeon" data-icon="next"></button>
+            </div>
+            <div class="ds-rail ds-rail--left" style="top:64px">
+              <button type="button" class="ds-railbtn ds-press" aria-label="Nemesis: the Office Archaeologists return in 2 raids"><span class="ds-rail-face"><img class="ds-art" src="../shared/ui/ui-alert.webp" alt=""></span><span class="ds-rail-cap">2 raids</span></button>
+              <button type="button" class="ds-railbtn ds-press" aria-label="Board Meeting, 1 sealed envelope, free"><span class="ds-rail-face"><img class="ds-art" src="../shared/theme/seal_horn_ember.webp" alt=""></span><span class="ds-rail-cap">1 sealed</span><i class="ds-badge ds-badge--dot"></i></button>
+            </div>
+            <div class="ds-rail ds-rail--right" style="top:64px">
+              <button type="button" class="ds-railbtn ds-press" id="rail-collect" aria-label="Collect supervisor pay, 7.6K gold"><span class="ds-rail-face"><img class="ds-art" src="../shared/company/objective_collect.webp" alt=""></span><span class="ds-rail-cap">7.6K</span><i class="ds-badge ds-badge--dot"></i></button>
+              <button type="button" class="ds-railbtn ds-press" aria-label="Post 9 idle monsters"><span class="ds-rail-face"><img class="ds-art" src="../shared/ui/ui-crew.webp" alt=""></span><span class="ds-rail-cap">Post 9</span><i class="ds-badge ds-badge--count">9</i></button>
+              <button type="button" class="ds-railbtn ds-press" aria-label="Staffing plan"><span class="ds-rail-face"><img class="ds-art" src="../shared/ui/emblem-interim_supervisor.webp" alt=""></span><span class="ds-rail-cap">Staffing</span></button>
+              <button type="button" class="ds-railbtn ds-press" aria-label="Remodel the floor plan"><span class="ds-rail-face"><img class="ds-art" src="../shared/ui/emblem-remodel.webp" alt=""></span><span class="ds-rail-cap">Remodel</span></button>
+            </div>
+          </section>
+
+          <!-- Crew: segment + two pop-over chips in one row, then a grid -->
+          <section class="ds-room is-paper" id="r-crew" hidden aria-labelledby="t-crew">
+            <div class="sh-room-pad">
+              <div class="sh-row1"><h2 class="ds-sr" id="t-crew">Crew</h2>
+                <div class="ds-seg" id="seg-crew" role="group" aria-label="Crew view" style="flex:1"><button type="button" aria-pressed="true">Roster</button><button type="button" aria-pressed="false">Teams</button></div>
+                <button type="button" class="ds-mode ds-press" aria-label="Filter: all 41. Change"><span class="ds-mode-val"><small style="color:var(--text-2)">Filter</small>All 41</span><span data-icon="down"></span></button>
+                <button type="button" class="ds-mode ds-press" aria-label="Sort by power. Change"><span class="ds-mode-val"><small style="color:var(--text-2)">Sort</small>Power</span><span data-icon="down"></span></button>
+              </div>
+              <div class="sh-crew ds-stagger" id="crew-grid"></div>
+            </div>
+          </section>
+
+          <!-- HQ: tiles (full version is prototype 08) -->
+          <section class="ds-room is-paper" id="r-hq" hidden aria-labelledby="t-hq">
+            <div class="sh-room-pad">
+              <h2 class="ds-sr" id="t-hq">HQ</h2>
+              <div class="sh-hq ds-stagger">
+                <button type="button" class="ds-card ds-tile ds-press" style="--i:0" data-push="strategy"><img class="ds-art" src="../shared/company/branch_operations.webp" alt=""><span class="ds-tile-name">Strategy</span><span class="ds-tile-meta">2 ready</span><i class="ds-badge ds-badge--count">2</i></button>
+                <button type="button" class="ds-card ds-tile ds-press" style="--i:1"><img class="ds-art" src="../shared/company/branch_finance.webp" alt=""><span class="ds-tile-name">Directors</span><span class="ds-tile-meta">5/6 seated</span></button>
+                <button type="button" class="ds-card ds-tile ds-press is-claimable" style="--i:2" aria-label="Board Meeting, 1 envelope, free"><img class="ds-art" src="../shared/theme/seal_horn_ember.webp" alt=""><span class="ds-tile-name">Board Mtg</span><span class="ds-tile-meta">1 sealed</span><i class="ds-badge ds-badge--dot"></i></button>
+                <button type="button" class="ds-card ds-tile ds-press" style="--i:3"><img class="ds-art" src="../shared/company/objective_win.webp" alt=""><span class="ds-tile-name">Case Files</span><span class="ds-tile-meta">3 open</span></button>
+                <button type="button" class="ds-card ds-tile ds-press" style="--i:4"><img class="ds-art" src="../shared/company/talent_finance_03.webp" alt=""><span class="ds-tile-name">Buyout</span><span class="ds-tile-meta">+6%</span></button>
+                <button type="button" class="ds-card ds-tile ds-press is-locked" style="--i:5" aria-label="Divisions, opens at dungeon 10"><img class="ds-art" src="../shared/company/branch_rnd.webp" alt=""><span class="ds-tile-name">Divisions</span><span class="ds-badge ds-badge--lock"><span data-icon="lock"></span>D10</span></button>
+              </div>
+            </div>
+          </section>
+
+          <!-- a drill-in (push) with the one title bar -->
+          <section class="ds-room is-paper" id="r-strategy" hidden aria-labelledby="t-strat">
+            <div class="ds-titlebar sh-tb"><button type="button" class="ds-back ds-press" data-pop data-hit="44"><span data-icon="back"></span>HQ</button><h2 class="ds-h1" id="t-strat">Strategy Board</h2><button type="button" class="ds-info ds-press" aria-label="How the Strategy Board works"><span>i</span></button></div>
+            <div class="sh-room-pad ds-stagger" style="display:grid;gap:8px">
+              <div class="ds-banner" style="--i:0"><img class="ds-art" src="../shared/ui/emblem-permit.webp" alt="" style="width:32px;height:32px"><p>New policy: pick one plan per dungeon.</p><button type="button" class="ds-close ds-press" aria-label="Dismiss" data-icon="close" style="background:transparent"></button></div>
+              <button type="button" class="ds-card ds-row ds-press" style="--i:1"><img class="ds-art" src="../shared/company/objective_traps.webp" alt=""><span><span class="ds-row-title" style="display:block">Trap-heavy</span><span class="ds-row-meta" style="display:block">+15% trap damage</span></span><span class="ds-chip ds-chip--status">Ready</span></button>
+              <button type="button" class="ds-card ds-row ds-press" style="--i:2"><img class="ds-art" src="../shared/company/objective_down.webp" alt=""><span><span class="ds-row-title" style="display:block">Ambush</span><span class="ds-row-meta" style="display:block">First fight hits twice</span></span><span class="ds-chip ds-chip--status">Ready</span></button>
+              <button type="button" class="ds-card ds-row ds-press" style="--i:3"><img class="ds-art" src="../shared/company/objective_upgrade.webp" alt=""><span><span class="ds-row-title" style="display:block">Overtime</span><span class="ds-row-meta" style="display:block">+10% gold, -5% HP</span></span><span class="ds-chip ds-chip--status">Lv 2</span></button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="pf-panel">
+    <section class="pf-card"><h1>02 · The shell</h1>
+      <p>A 52 px HUD (rank ring, gold, souls and gems, each with a +, and the menu), side rails with red dots and timers, the five-slot bar
+        (Town · Dungeons · <b>Defend</b> raised · Crew · HQ) and the room transitions on the D2 tokens. The chrome never moves; only the room body animates.
+        Press the + on any currency, the menu, a tab, an HQ tile, or Defend.</p>
+      <p><a href="../index.html">All Package D prototypes</a></p></section>
+    <section class="pf-card"><h2>Defend states</h2>
+      <div class="pf-opts" role="group" aria-label="Defend state" id="dstates">
+        <button type="button" aria-pressed="true" data-ds="ready">Ready</button><button type="button" aria-pressed="false" data-ds="resume">Resume</button>
+        <button type="button" aria-pressed="false" data-ds="collect">Collect first</button><button type="button" aria-pressed="false" data-ds="blocked">Blocked</button></div>
+      <p>One button, raised in the bar on every screen (doc 42). Full size (78 px) on Town and Dungeons, compact (64 px) on drill-ins. Blocked is still tappable: it wobbles, thuds and says the fix.</p>
+      <p><button type="button" class="pf-btn" id="t-big">Large text: off</button></p>
+    </section>
+  </aside>
+</div>
+<script>
+window.PROTO = {
+  period: 11800, viewports: true, wordBudget: 60,
+  steps: [
+    [0, 'Home (Town). Chrome fixed; room body only animates', () => S.go('town', true)],
+    [700, 'Tap Dungeons: tab press .96, icon pops, room slides 24 px from the right (220 ms e-out)', () => S.tapTab('dungeons')],
+    [2000, 'Tap Crew: outgoing fades left 140 ms e-in; tiles stagger 35 ms (cap 8)', () => S.tapTab('crew')],
+    [3200, 'Tap HQ', () => S.tapTab('hq')],
+    [4300, 'Tap Strategy: push from the right 300 ms e-emph; HQ recedes to -12% and dims', () => DS.tap(document.querySelector('[data-push="strategy"]'))],
+    [5600, 'Back (top left): reverse in 220 ms', () => DS.tap(document.querySelector('[data-pop]'))],
+    [6500, 'Tap gold +: wallet sheet rises 300 ms e-emph, scrim to 55%', () => DS.tap(document.querySelector('[data-coin="gold"]'))],
+    [7900, 'Close (x, top right): falls 200 ms e-in', () => DS.tap(document.querySelector('.ds-sheet .ds-close'))],
+    [8500, 'Menu: pop-over springs from its corner (e-pop)', () => DS.tap(document.querySelector('.ds-menu'))],
+    [9500, 'Menu closes', () => S.shell.closeMenu()],
+    [9900, 'Defend blocked: tap gives the nope (wobble, thud, no buzz)', () => { S.setDefend('blocked'); setTimeout(() => DS.tap(document.querySelector('.ds-defend')), DS.ms(300)); }],
+    [10900, 'Back to Town; Defend ready', () => { S.setDefend('ready'); S.tapTab('town'); }],
+  ],
+  reset() { S.reset(); },
+};
+</script>
+<script src="feel.js"></script>
+<script src="shell.js"></script>
+<script src="frame.js"></script>
+<script src="proto.js"></script>
+</body>
+</html>

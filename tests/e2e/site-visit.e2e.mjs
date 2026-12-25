@@ -8,6 +8,8 @@ import { SAVE_KEY, dismissAway, dismissTip, expect, readCompany, selectRoom, tes
 
 const save = readFileSync(new URL('../fixtures/saves/8h.json', import.meta.url), 'utf8');
 const PREFS = 'dungeon-architect:site-visit:prefs';
+// 20261225-claude-ca-copy2-001: the copy's lines that now show (dossier, phase card, Field Report headline and stop line).
+const COPY = JSON.parse(readFileSync(new URL('../../docs/copy/competitor-analysis.json', import.meta.url), 'utf8'));
 
 /** Every visible control in the Site Visit screen is at least 44 px; every visible text at least 12 px. */
 async function checkSizes(page, where) {
@@ -56,6 +58,7 @@ async function openDepartment(page) {
   await checkSizes(page, 'competitor map');
   await page.locator('[data-pin="1"]').tap();
   await expect(page.locator('[data-sheet="dossier"]')).toContainText('Brimstone Solutions');
+  await expect(page.locator('[data-sheet="dossier"] [data-dossier-text]')).toHaveText(COPY.rivals.brimstone.dossier);
   await checkSizes(page, 'dossier');
   await page.locator('[data-choose-agent]').tap();
   await expect(page.locator('[data-applicant]')).toHaveCount(3);
@@ -77,6 +80,14 @@ test('Competitor Analysis: start a Site Visit from HQ and play it to the Field R
   await expect(report).toBeVisible({ timeout: 8 * 60_000 });
   await checkSizes(page, 'field report');
   await expect(report.locator('[data-report="gold"]')).toBeVisible();
+  // The title and the stop cue stay fixed; a headline from the copy sits under the title, a stop line under the cue.
+  await expect(report.locator('h2')).toHaveText('Field Report');
+  await expect(report.locator('[data-report-headline]')).toBeVisible();
+  expect(COPY.report.headlines).toContain(await report.locator('[data-report-headline]').textContent());
+  await expect(report.locator('[data-stop-cue]')).toContainText('Good place to stop');
+  await report.locator('[data-stop-copy]').scrollIntoViewIfNeeded();
+  await expect(report.locator('[data-stop-copy]')).toBeVisible();
+  expect(COPY.report.stopLines).toContain(await report.locator('[data-stop-copy]').textContent());
   const before = await readCompany(page);
   expect(before.siteVisit.stage).toBe('over');
   await page.locator('[data-file-report]').tap();
@@ -115,6 +126,7 @@ test('Competitor Analysis: the CEO on day 30 fights in two phases, with the phas
   await expect(page.locator('.sv-battle [data-phase-bar]')).toBeAttached({ timeout: 30_000 });
   await expect(page.locator('[data-phase-card]')).toBeVisible({ timeout: 90_000 });
   await expect(page.locator('[data-phase-card]')).toContainText('PHASE 2');
+  await expect(page.locator('[data-phase-card] [data-phase-quote]')).toHaveText(COPY.ceos.brimstone.phase2);
   await checkSizes(page, 'phase card');
   await expect(page.locator('[data-banner="CEO DOWN"]')).toBeVisible({ timeout: 90_000 });
   const c = await readCompany(page);

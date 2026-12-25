@@ -40,11 +40,20 @@ export const V1_SPECIAL_PAGE_IDS = ['board_meetings', 'nemesis'] as const;
 export const V1_SPECIAL_GLOSSARY_TERMS = ['Directive', 'Nemesis'] as const;
 /** v1 Competitor Analysis (docs/54). */
 export const V1_SITE_VISIT_PAGE_IDS = ['site_visits'] as const;
+/** Package A: Performance Stars (with the par rule), Special Projects and Petty Cash. */
+export const PKG_A_PAGE_IDS = ['performance_stars', 'special_projects', 'petty_cash'] as const;
+/**
+ * v1.0 B7 (docs/43 C6): the systems that shipped without a page (the Town, Package C's Branch Offices and Silent
+ * Partners, board shapes and Renovate, Arrange posts, the Competitor Analysis meta), then Package A's three, which stay
+ * hidden until their feature exists (`PENDING_PAGE_FEATURES` in ./seen).
+ */
+export const V1_EXPLAIN_PAGE_IDS = ['town', 'branch_offices', 'silent_partners', 'board_shapes', 'staffing_board', 'intel_division', 'market_research', 'contract_terms', 'hall_of_records'] as const;
+export const PACKAGE_A_PAGE_IDS = ['stars', 'hostile_takeover', 'overtime_shifts'] as const;
 
 /** v0.8 WP-14: the terms renamed for players; deliveries and old links that use the old words still find them. */
 export const GLOSSARY_ALIASES: Record<string, string> = { 'career grade': 'Title', 'promotion (monster)': 'Merger' };
 
-export const PAGE_IDS = ['raids', 'forks', 'alarm', 'stations', 'traps', 'cards', 'loot', 'managers', 'promotion', 'blacksmith', 'autopilot', 'tavern', 'crew', 'forge', 'treasury', ...V07_PAGE_IDS, ...V011_PAGE_IDS, ...V1_SPECIAL_PAGE_IDS, ...V1_SITE_VISIT_PAGE_IDS] as const;
+export const PAGE_IDS = ['raids', 'forks', 'alarm', 'stations', 'traps', 'cards', 'loot', 'managers', 'promotion', 'blacksmith', 'autopilot', 'tavern', 'crew', 'forge', 'treasury', ...V07_PAGE_IDS, ...V011_PAGE_IDS, ...V1_SPECIAL_PAGE_IDS, ...V1_SITE_VISIT_PAGE_IDS, ...PKG_A_PAGE_IDS, ...V1_EXPLAIN_PAGE_IDS, ...PACKAGE_A_PAGE_IDS] as const;
 // v0.8 WP-04: the 7 coach marks became 4 one-line chips that advance on the action (was intro, stations, roll, tiles, alarm, fork, outcome).
 export const COACH_IDS = ['roll', 'fork', 'battle', 'report'] as const;
 /** Coach ids of the v0.6 seven-step tour (replaced in v0.8); delivered lines for them are ignored. */
@@ -107,6 +116,21 @@ export const PH_PAGE_TITLES: Record<PageId, string> = {
   board_meetings: 'Board Meetings',
   nemesis: 'Your Nemesis',
   site_visits: 'Competitor Analysis',
+  performance_stars: 'Performance Stars',
+  special_projects: 'Special Projects',
+  petty_cash: 'Petty Cash',
+  town: 'The Town',
+  branch_offices: 'Branch Offices',
+  silent_partners: 'Silent Partners',
+  board_shapes: 'Floor plan shapes',
+  staffing_board: 'Arrange posts',
+  intel_division: 'The Intelligence Division',
+  market_research: 'Market Research',
+  contract_terms: 'Contract Terms',
+  hall_of_records: 'The Hall of Records',
+  stars: 'Performance Stars',
+  hostile_takeover: 'Hostile Takeover',
+  overtime_shifts: 'Overtime shifts',
 };
 
 // v0.8 WP-04: one line each (the chip sits above the control it names).
