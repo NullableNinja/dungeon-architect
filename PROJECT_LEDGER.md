@@ -4195,3 +4195,19 @@ Each commit must include at least one new change marker. Include date/time with 
   - `LONG_GUARDS`: 54;
   - phone e2e: 78 passed, 1 flaky (tabs 8h: a "Got it" tap timed out, passed on retry), 1 skipped.
 - Shared files: siteVisit content JSON, siteVisit.ts (`gapFix` card name), two site-visit tests.
+
+<!-- change: 20261225-claude-fixes-003 -->
+### 20261225-claude-fixes-003 — sound pack 2's four Site Visit cues wired (d20, Bullseye, footsteps, Field Report)
+- Date: 2026-12-25 UTC. Actor: Claude (polish and fixes sub-agent). Not pushed.
+- **Cues:** all play through `sound.ts`, behind the Sound setting and pack 2's repeat gaps.
+  - `d20_roll` and `d20_land` on the day roll (replacing the generic dice cues there);
+  - `bullseye` when the die shows the day (the secret room's door);
+  - `walk_step` while the agent walks, at its 250 ms gap;
+  - `field_report` when the report is filed (the action's cue, replacing `claim`).
+- Test first: `tests/site-visit-sfx2.test.tsx` (failed 3/4 before the wiring; passes 4/4 after).
+- **Gates:**
+  - tsc 0; build OK; 16 validators PASS;
+  - `LONG_GUARDS`: 54;
+  - vitest 2113 passed, 2 timed out under load average 27–30 (the shared machine during e2e): v10-balance's 60 s 3-incident case and v12-board-stage's 5 s axe case. Both pass on rerun (63 passed), and the long run passed the same case;
+  - phone e2e: 77 passed, 2 flaky (tabs 8h and town: tap timeouts under load, passed on retry), 1 skipped.
+- Shared file: SiteVisitScreen.tsx. [Work log](worklogs/claude/20261225-claude-fixes-003.md).
