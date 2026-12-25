@@ -1,6 +1,6 @@
 # 57 — Seven new dungeons: the company climbs from the car park to the penthouse (queue item 15)
 
-**Status:** proposal for Tommy, 2026-12-25. **Author:** Claude (Creative Director sub-agent). Charter:
+**Status:** approved by Tommy, 2026-12-25 (all seven dungeons: "Approve dungeons 3 to 7", after ND-1 and ND-2 were already GO). **Author:** Claude (Creative Director sub-agent). Charter:
 [doc 51](51_CREATIVE_DIRECTION.md). Board shapes: [doc 53 §4](53_BOARD_REDESIGN.md). Battle scenes:
 [doc 56](56_BATTLE_SCENES.md). The names, Lords and lines are **draft** copy for the copy pass ([doc 55](55_COPY_PASS.md))
 and the narrative owner; ability ideas carry no numbers (the lead and the simulator set them).
