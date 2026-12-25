@@ -4348,3 +4348,23 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0200-live-001 — v0.20.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.20.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages abe8e0d (bundle index-Bn3wu3XR.js) after 70 s. Live phone smoke: 1 failed 76 passed 1 passed .
+
+<!-- change: 20261225-claude-autopick-001 -->
+### 20261225-claude-autopick-001 — ChatGPT queue item 25: Competitor Analysis Auto-pick study (guard not met; runtime unchanged)
+- Date: 2026-12-25 UTC. Actor: Claude (cloud session delegated by the lead; ChatGPT is offline). Branch `claude/v1-ladder-autopick`, on the WIP snapshot f903ce7, whose Auto-pick study it keeps and extends.
+- **Modelled** on the shipped engine, 240 seeds × 8 classes = 1,920 visits a row; every draw comes from the visit's seeded stream:
+  - a score-weighted pick (softmax, T 5–20);
+  - "prefer the set you're building";
+  - per-visit plans;
+  - a per-visit taste;
+  - deeper-not-wider;
+  - random builds.
+- **Result: no policy gets the top card's share of winning builds to ≤ 40%.**
+  - shipped 51.5% (Chain Lightning);
+  - random builds 50.0%;
+  - best policy `k:l15_t10_a30` 41.8% in chapter 1 (38.8–48.9% in chapters 2–8). Every other guard holds for it: first-visit CEO 22.1%, class spread 8.3, RE/min below a raid at 1×/2×/4×, full meta chapter 8 40.0%, the tree in 44.5 visits.
+- **One-number nerf** (study only): Chain Lightning every 4th swing in Competitor Analysis gives 49.6%, because Middle Management and Blood Donation take over. Three numbers give 47.0%. So **no nerf and no policy ships; `autoPick` is unchanged**, and the balance test does not assert ≤ 40% (`siteVisitMeta.sim.ts` reports it, with a note).
+- **Why:** five cards carry a 2–3× CEO-rate lift (Chain Lightning 43% with, 15% without).
+- **Decision row** in docs/43 (lead, delegated). Tommy's options are in the study: a five-card nerf package, or a re-ruled guard.
+- **Docs:** [study](docs/proposals/competitor-autopick/AUTOPICK_STUDY.md), guards JSON, doc 58 as-built note, queue row 25 DONE.
+- **Gates for this commit:** `tsc` 0; site visit suites (v1-site-visit, v2-site-visit-build, v2-site-visit-meta) 83/83. No runtime file changed. The full gate run is in `20261225-claude-ladder-001`, on the branch tip. [Work log](worklogs/claude/20261225-claude-autopick-001.md).

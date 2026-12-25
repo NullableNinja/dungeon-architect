@@ -108,3 +108,39 @@ export const planActivePick = (setBonus: number, activeBonus: number, lean = 0, 
   const near = s.map((x, i) => ({ i, x })).filter(o => o.x >= top - AUTO_NEAR && o.x < 150);
   return near.length > 1 ? near[Math.floor(stream(v, 'sv-auto') * near.length)]!.i : s.indexOf(top);
 };
+
+/**
+ * The general lean (one policy, every knob): a plan drawn at the first pick from the visit's own stream (a set and an
+ * active), +planSet to the set's members, +planActive to the plan's active, +planDept to the other actives of its
+ * department, +setLean per owned member of a card's set, then a softmax at T (T = 0: the shipped greedy rule).
+ * Name: `k:s30,a20,d0,l5,t8` (any key may be left out; 0 by default).
+ */
+export interface Lean { planSet: number; planActive: number; planDept: number; setLean: number; T: number; /** Taken off an active outside the plan's department (not yet owned). */ offPlan?: number; /** A per-visit taste: each card ±taste, fixed for the visit (its own stream). */ taste?: number; /** Deeper, not wider: + this to an active you already hold. */ deep?: number }
+export const leanScores = (v: SiteVisitState, k: Lean) => {
+  const plan = k.planSet || k.planActive || k.planDept ? planActiveOf(v) : null;
+  const dept = plan ? visitCard(plan.active)?.dept : undefined;
+  return (v.offer ?? []).map(id => {
+    const c = visitCard(id);
+    const base = autoScore(v, id);
+    if (base >= 150) return base;
+    return base + (k.deep && c?.active && v.owned[id] ? k.deep : 0) + (k.taste ? k.taste * (2 * createRng(v.seed, `sv-auto-taste:${id}`).nextFloat() - 1) : 0) + setLean(v, id, k.setLean) + (plan && c?.set === plan.set ? k.planSet : 0)
+      + (plan && id === plan.active ? k.planActive : plan && c?.active && c.dept === dept ? k.planDept : 0)
+      - (plan && c?.active && id !== plan.active && c.dept !== dept && !v.owned[id] ? k.offPlan ?? 0 : 0);
+  });
+};
+export const leanPick = (k: Lean): PickPolicy => v => {
+  const s = leanScores(v, k);
+  if (!s.length) return 0;
+  const top = Math.max(...s);
+  if (top < 40 && v.rerolls > 0) return 'reroll';
+  if (k.T > 0) return weightedIndex(s, k.T, stream(v, 'sv-auto'));
+  const near = s.map((x, i) => ({ i, x })).filter(o => o.x >= top - AUTO_NEAR && o.x < 150);
+  return near.length > 1 ? near[Math.floor(stream(v, 'sv-auto') * near.length)]!.i : s.indexOf(top);
+};
+export function parseLean(name: string): Lean | null {
+  if (!name.startsWith('k:')) return null;
+  const k: Lean = { planSet: 0, planActive: 0, planDept: 0, setLean: 0, T: 0 };
+  const keys: Record<string, keyof Lean> = { s: 'planSet', a: 'planActive', d: 'planDept', l: 'setLean', t: 'T', o: 'offPlan', j: 'taste', e: 'deep' };
+  for (const part of name.slice(2).split('_')) { const m = /^([sadltoje])(\d+(?:\.\d+)?)$/.exec(part); if (!m) throw new Error(`bad lean ${name}`); k[keys[m[1]!]!] = Number(m[2]); }
+  return k;
+}
