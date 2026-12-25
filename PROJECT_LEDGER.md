@@ -3216,3 +3216,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - 2026-12-25 UTC. Codex, queue item 15, `codex/dungeon-callcentre`, PR #55.
 - Merged `e5ac962` through Claude’s `5f8967a`. The project ledger was the only merge conflict. The two ledger histories and all source and gallery bytes are preserved.
 - Evidence: scoped stage validator, staged whitespace and both ledger checks pass. [Work log](worklogs/codex/20261225-codex-dungeon-callcentre-sync-002.md).
+
+<!-- change: 20261225-codex-dungeon-servers-001 -->
+### 20261225-codex-dungeon-servers-001 — Item 15 ND-3 The Server Pits
+- Date 2026-12-25 America/Chicago. Codex, branch `codex/dungeon-servers` on The Hold Line with the `90ffa21` batch approval.
+- Delivered 27 Doc 57 source files (4,700,673 B): the perforated basalt board kit, Crypt-order tile atlas, sixteen battle stages, a Lord strip and two busts, plus draft Rootkit and Ticket Gremlin copy. See the [board mock](art-source/board-library/gallery/servers-mock.webp), [scene contact sheet](art-source/biome-library/stages/contact_servers.webp), and [director proof](art-source/director-library/gallery/servers.webp).
+- The four source validators passed, as did 45 art and director tests and 4 processor tests. Server Pits floor bands are y576–640 with maximum foreground edge share 0.0002. [Work log](worklogs/codex/20261225-codex-dungeon-servers-001.md).
+- Source ready for review. Claude owns runtime integration, including a runtime-safe label for the 29-character draft ability name. No runtime files changed.
+
+<!-- change: 20261225-codex-dungeon-servers-sync-001 -->
+### 20261225-codex-dungeon-servers-sync-001 — synchronize the servers dungeon review stack
+- 2026-12-25 UTC. Codex, queue item 15, `codex/dungeon-servers`, PR #61.
+- Merged `ae70643` through Claude’s `5f8967a`. The project ledger was the only merge conflict. The two ledger histories and all source and gallery bytes are preserved.
+- Evidence: scoped stage validator, staged whitespace and both ledger checks pass. [Work log](worklogs/codex/20261225-codex-dungeon-servers-sync-001.md).

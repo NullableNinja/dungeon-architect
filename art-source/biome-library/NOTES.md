@@ -31,3 +31,7 @@ The Level B13 atlas uses the Crypt’s sixteen-cell order with a mustard and con
 ## The Hold Line
 
 The Hold Line atlas follows the Crypt’s sixteen-cell order with a sky and blue-grey palette. Its [board kit](../board-library/README.md) covers the floor, the Switchboard, the three boss façades, slabs, dressing and decals. The [stage registry](stages/README.md) holds all sixteen variants.
+
+## The Server Pits
+
+The Server Pits use the Crypt’s order for sixteen original tiles. Basalt, green paper indicators and contained orange coolant tie the atlas to its [modular board](../board-library/README.md). The biome registry points to the first stage per kind, and [the stage registry](stages/README.md) lists all sixteen original backdrops.
