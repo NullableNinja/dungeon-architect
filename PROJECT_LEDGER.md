@@ -2945,3 +2945,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Delivered 13 new Basement battle-stage sources, three existing boss references, and the shared Doc 56 manifest, validator and contact sheets. New source WebPs total 2,569,266 bytes.
 - Evidence: the scoped and full stage validator both pass 16 slots. New foreground edge share ≤1.01%, horizon delta ≤23 px, closest same-kind thumbnail difference 24.72/255, with 390 px two-silhouette review. The kept final retains its documented estimated horizon and emits a legacy note. [Work log](worklogs/codex/20261225-codex-stages-basement-001.md).
 - Next: SC-2 Crypt Annex adds its own branch and entries. Claude owns processing and runtime scene selection.
+
+<!-- change: 20261225-codex-stages-crypt-001 -->
+### 20261225-codex-stages-crypt-001 — art: Crypt Annex battle scenes (SC-2)
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-crypt`, stacked on `d37afd2` (SC-1).
+- Delivered 12 new Crypt places and four retained stage references for Doc 56. Updated the stage manifest and contact sheets. New source WebPs total 2,595,190 bytes.
+- Evidence: scoped validator passes 16 Crypt slots, full validator passes 32. New foreground edge share ≤0.76%, horizon delta ≤17 px, closest same-kind thumbnail distance 24.69/255, and all 16 reviewed at 390 px with two silhouettes. [Work log](worklogs/codex/20261225-codex-stages-crypt-001.md).
+- Next: SC-3 Vault Division. Claude owns runtime processing and scene selection.

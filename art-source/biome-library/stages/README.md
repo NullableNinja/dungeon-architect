@@ -5,6 +5,7 @@ Each delivered biome has four places for each fight kind. The manifest records t
 | Batch | Biome | Contact sheet |
 |---|---|---|
 | SC-1 | Basement | [16 scenes](contact_basement.webp) |
+| SC-2 | Crypt Annex | [16 scenes](contact_crypt.webp) |
 
 [Final-boss scene comparison](contact_all.webp)
 
