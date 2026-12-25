@@ -4666,3 +4666,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - Full vitest: 2377 passed, 0 failed (with the √6 value; heals are the only change since).
   - `LONG_GUARDS=1` v10-balance + pkgA-balance + replay: 61/61 at 0.75. At 0.5, the dedicated-player guard failed on one seed (fill at 8 h 85.2 against 90); at 1, it passes.
 - Full gates in `release.sh 0.24.0`. [Work log](worklogs/claude/20261225-claude-v0240-001.md).
+
+<!-- change: 20261225-claude-v0240-live-001 -->
+### 20261225-claude-v0240-live-001 — v0.24.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.24.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages c1e11d0 (bundle index-B_AoXAqQ.js) after 50 s. Live phone smoke: 2 failed 105 passed 2 passed .
