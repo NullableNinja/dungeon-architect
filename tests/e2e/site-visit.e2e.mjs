@@ -35,7 +35,7 @@ async function openDepartment(page) {
     localStorage.setItem(key, raw);
     localStorage.setItem('dungeon-architect:site-visit:prefs', prefs);
   }, { key: SAVE_KEY, raw: save, prefs: JSON.stringify({ auto: true, speed: 4 }) });
-  await page.goto('/');
+  await page.goto('./');
   await dismissAway(page);
   await dismissTip(page);
   await selectRoom(page, 'HQ');

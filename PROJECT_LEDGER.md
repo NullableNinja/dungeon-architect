@@ -3029,3 +3029,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-ledger-fix-001 — ledger fix: conflict markers removed
 - Date: 2026-12-25 UTC. Actor: Claude (lead). Ledger only.
 - Merge commit 8eea012 (the v0.11.2 live record into v1-int) kept conflict markers around the `20261225-claude-site-visit-build-001` and `20261224-claude-v0112-live-001` entries. Commit b6a10bb removed them and kept both entries. This entry records that fix, since b6a10bb reused the 0.12.0 change id. Lesson: the merge-and-commit chain now checks for markers before committing. [Work log](worklogs/claude/20261225-claude-ledger-fix-001.md).
+
+<!-- change: 20261225-claude-v0120-live-001 -->
+### 20261225-claude-v0120-live-001 — v0.12.0 live record; site-visit e2e path fix
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **v0.12.0 is live:** gh-pages 470e08b, bundle `index-CKMc-tCQ.js`, source 8dd7633. Release gates on a clean copy: vitest 1746 passed / 75 skipped; local phone smoke 56 passed.
+- **Live smoke:** 54 passed. The 2 failures (and their retry) were the new `site-visit.e2e.mjs` only: `page.goto('/')` left the `/dungeon-architect/` path on the live host. It was a test bug, not a game bug; local preview serves at `/`, so it passed there. Fixed to `page.goto('./')` like every other tour. Rerun against live: 2 passed (phone, a full visit to the filed Field Report in 1.6 min; small).
+- The release script exited before writing the live record, so this entry stands in for it. [Work log](worklogs/claude/20261225-claude-v0120-live-001.md).
