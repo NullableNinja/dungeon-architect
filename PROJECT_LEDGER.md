@@ -4550,3 +4550,46 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Gates on A+D+explain:** tsc 0; CSS lint 11/11; v1-explain, v1-ladder, v1-hq-desk, v10-guidance and pkgA-ui pass.
 - **Decision rows added to doc 43:** Package A's Overtime souls lever; the hidden duplicate pages.
 - Full gates in `release.sh 0.23.0`. [Work log](worklogs/claude/20261225-claude-v0230-001.md).
+
+<!-- change: 20261225-claude-raidroom-001 -->
+### 20261225-claude-raidroom-001 — raid room: the board is the hero of the raid screen
+- Date: 2026-12-25 UTC. Actor: Claude (raid room layout sub-agent). On eccad11. Not pushed; version unchanged. Tommy: "I like the dynamic board, I just wish I could see more of it." Presentation only: no rule, save or replay change.
+- **Board share of the screen, before → after** (D4 switchbacks mid-raid like Tommy's, DSF 2, the board clear of the control row):
+  - 412×915: 37.3% → 63.9%;
+  - 390×844: 35.5% → 60.9%;
+  - 360×640: 32.5% → 46.1%, and the page no longer scrolls there.
+- **What moved where** (nothing removed):
+  - the party card → one strip that opens the Party file (name, chips, small portraits with HP); the Party file now lists the chips in words;
+  - the progress bar, the threat read, Here / Ahead and LEGEND → one "Raid status" block, with the Legend as the three dots;
+  - the narration → a two-line strip; a tap opens the whole text;
+  - the Autopilot row, its explainer and the 1× 2× 4× group → one mode chip beside Roll that opens an "Autopilot and speed" Drawer (Competitor Analysis `ModeSheet` pattern, in the overlay queue);
+  - event cards → smaller, and the feed clears 4 s / speed after the last card.
+- **Whole board:**
+  - a 44 px "Whole board" button (`aria-pressed`) and a pinch fit every stop (`overviewCamera`);
+  - a hop always follows the party again;
+  - plates step aside and markers quieten in that view;
+  - Classic and Home have no button.
+- **Bug fixed:** a boss-room plate's detail line ran out of its 164 px box over the stops. The name now keeps one line, the detail at most two, and the box clips. The plate also sits under the party and the stops' tap targets.
+- **Tests:** new `tests/raid-room.test.tsx` (12) and `tests/e2e/raid-room.e2e.mjs`:
+  - share ≥ 55% at 390×844 and 412×915, ≥ 40% at 360×640, nothing pushed off;
+  - the whole board and its way back;
+  - the plate clamp, which fails on the base build;
+  - Classic.
+
+  `qa-v011` and `first-session` e2e tap the chip.
+- **Frame time** (`board-fps-probe`, 20 h save, 4× CPU, interleaved twice): before 28/29 fps (hops 25/18), after 38/33 (hops 44/45). `board-pan-probe` times out on the base build too.
+- **Gates:**
+  - tsc 0; `npm run build` 0; 16 validators PASS;
+  - vitest 2189 passed / 77 skipped / 0 failed;
+  - `LONG_GUARDS` v10-balance 54 passed;
+  - phone e2e (port 4843, `--retries=1`): 90 passed, 1 flaky (tabs 8h), 1 skipped. The 2 fight-panel axe failures were fixed (the strip, now a button, is hidden under the battle overlay); after the fix, a11y, raid-room, qa-v011 and first-session: 28 passed.
+- **Shared files touched:**
+  - `RaidView.tsx`: layout only; the roll, dice and `BoardStage` lines are untouched. The control row's last child is now the chip, so expect a small adjacent conflict with Package D.
+  - `BoardStage.tsx`, `board.css`, `EventLayer.tsx`, `events.css`, `narration.css`, `boardLegibility.tsx`.
+  - Dead raid selectors deleted from v05, v06, paper, theme09, a11y, artWire and v08-board; `css-baseline.json` lowered.
+- **Open:**
+  - the Classic board's boss notes overflow (pre-existing);
+  - per-biome camera presets (doc 53 §P3);
+  - the narration keeps two lines so the number stays visible.
+
+  [Work log](worklogs/claude/20261225-claude-raidroom-001.md).
