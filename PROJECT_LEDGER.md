@@ -4354,3 +4354,24 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Actor: Claude (lead). Tommy: "ChatGPT is temp down, so work around that until Saturday … add its work to the queue and be specific … on how it can merge its work itself".
 - `docs/CHATGPT_QUEUE.md`: Saturday banner and order (28, 29, 18, 27, 26, the item 17 sky fix); items 24 and 25 marked TAKEN BY CLAUDE; new row 29 (narrative pass).
 - New `docs/67_CHATGPT_SATURDAY.md`: §1 how ChatGPT delivers and merges its own work (allowed paths, gates, merge-not-rebase, ledger union, merge-commit rules, never gh-pages, version or release); §2 item 29. [Work log](worklogs/claude/20261225-claude-chatgpt-saturday-001.md).
+<!-- change: 20261225-claude-v1-gap-001 -->
+### 20261225-claude-v1-gap-001 — the v1.0 gap audit: every item not started, the criteria re-measured on v0.21.0 (doc 65)
+- Date: 2026-12-25 UTC. Actor: Claude (audit sub-agent). Base 986fd0e (v0.21.0). Not pushed; no game code changed.
+- **Why:** Tommy believed v1.0 was about two hours away and asked "What else haven't we started on?".
+- **New [doc 65](docs/65_V1_GAP.md):**
+  - 22 not-started items block v1.0 by the C1–C12 bar, and 27 more are post-v1.0;
+  - the in-progress list;
+  - the criteria re-measured;
+  - a 6-wave plan of about 19–26 h of wall-clock work, called 24–30 h with the waits on ChatGPT and Tommy (2–4 working days).
+- **[Doc 43](docs/43_V1_PLAN.md):** the Status column of all 58 W1–W8 rows is reconciled with the ledger and the code (shipped with its version, partly, or todo). The decisions log and the rest of the text are unchanged.
+- **Criteria at 390×844:**
+  - C3 and C9 met on automation; C5 met on the simulator; C2 met at v0.10.8 and not re-run;
+  - C6, C7, C8 and C12 partly met;
+  - C1 not re-checked since v0.10.6; C4 not met or for Tommy; C10 and C11 need a real phone.
+- **Evidence:**
+  - `a11y.e2e.mjs` 12/12 (preview on port 4845);
+  - the new report-only walk `tests/e2e/v1gap-walk.probe.mjs`, 3/3: Defend on every walked room; 0 placeholder words and 0 text under 12 px on 28 screens; the raid board is 35.5% of the screen;
+  - guidance, line-pool and content-gate suites 145 passed;
+  - `LONG_GUARDS=1` v10-balance 54/54 (954 s);
+  - the new `tools/sim/v1gap.sim.ts` (`V1GAP=1`, 4 seeds): D1 cleared at 29–52 min, D2 not cleared by 90 min on any seed.
+- **Blocker found:** the disk reached 0 bytes free mid-audit. The session scratchpad holds about 23 GB of old release folders. [Work log](worklogs/claude/20261225-claude-v1-gap-001.md).
