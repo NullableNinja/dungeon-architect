@@ -1,4 +1,5 @@
-import { startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { startTransition, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { CalmContext } from './help/calm'; // v1.0 QA V1-09
 import type { CompanyState } from '../engine/company';
 import { CONTENT } from '../engine/content';
 import { CONTENT05, skillText, themeText, tileText, trapText } from '../engine/content05';
@@ -115,6 +116,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   const [phase, setPhase] = useState<Phase>({ kind: 'settled' });
   const [popup, setPopup] = useState<{ key: string; text: string; kind: string } | null>(null);
   const [showIntro, setShowIntro] = useState(r.turn === 0);
+  const awayUp = !!useContext(CalmContext).away; // v1.0 QA V1-09: the away sheet first; the Incident Report waits under it
   // v1.0 W8 (docs/47 §7): a new raid opens behind its Incident Report, so in a browser the board under the report is
   // drawn one frame later, in a transition: the Defend tap paints the report first and no single task carries both.
   // (Without a ResizeObserver, as in jsdom and server rendering, the board renders at once, as before.)
@@ -284,7 +286,8 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   const raidKind = r.info.champion ? 'Champion raid' : r.replay ? 'Replay raid' : `Raid ${r.raidNo}`;
   const raidTitle = `${raidKind} · Dungeon ${r.dungeon}`;
 
-  return <div className="v5-raid">
+  const battleUp = settled && r.stage === 'battle' && !!r.battle; // v1.0 QA V1-04: the screen under the battle overlay is skipped (v05.css)
+  return <div className="v5-raid" data-battle-up={battleUp ? '' : undefined}>
     <div className="v6-raid-top"><button type="button" className="v4-secondary v6-hq" onClick={onHQ} title="The raid waits: the red button says Resume">‹ Dungeons</button>{/* v0.10 navigation */}<h1 className="v6-label v91-raid-title" title={raidTitle}><span aria-hidden="true">{raidKind} · D{r.dungeon}</span><span className="a11y-sr">{raidTitle}</span></h1>{/* v1.0 W5: the raid's one h1 */}<span className="v6-raid-wallet">{/* v0.9 WP-02 */}<RedTapeCount r={r} /><UiIcon name="gold" />{abbreviate(company.gold)} <UiIcon name="soul" />{abbreviate(company.souls)}</span></div>
     <PartyPanel r={r} />
     <ParcelCounter raid={r} />
@@ -339,10 +342,10 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     </div>
     <LeaveConfirm company={company} open={leaving} onStay={() => setLeaving(false)} onLeave={() => { setLeaving(false); act(abandonRaid); }} />
     {/* v1 juice R-027: a champion's intro card comes first; the Incident Report follows */}
-    {champion && showIntro && <ChampionIntro company={company} r={r} auto={level >= 3} speed={speed} onDone={() => setChampion(false)} onHand={() => onAutopilot('roll')} />}
-    {showIntro && r.turn === 0 && !(champion && showIntro) && <PartyIntro r={r} auto={introMs !== null} onGo={() => { setShowIntro(false); play('card'); }} odds={<ThreatList company={company} />} /* v0.8 WP-08 */
+    {champion && showIntro && !awayUp && <ChampionIntro company={company} r={r} auto={level >= 3} speed={speed} onDone={() => setChampion(false)} onHand={() => onAutopilot('roll')} />}
+    {showIntro && r.turn === 0 && !(champion && showIntro) && !awayUp && <PartyIntro r={r} auto={introMs !== null} onGo={() => { setShowIntro(false); play('card'); }} odds={<ThreatList company={company} />} /* v0.8 WP-08 */
       premise={<><Premise company={company} raid={r} />{autopilot !== 'off' && newDungeonFirstRaid(r) && !d.cleared && <HandPlayInvite line="A new floor plan to learn. Play this first raid by hand: herd them over traps, away from campfires." action="Play this one by hand" onHand={() => onAutopilot('off')} />}</> /* v1.0 W4 R-007 */} />}
-    {settled && r.stage === 'battle' && r.battle && <div className="v5-overlay v5-battle-overlay">
+    {battleUp && r.battle && <div className="v5-overlay v5-battle-overlay">
       <header className="v5-battle-head"><b>{r.context?.kind === 'boss' ? CONTENT05.board.bosses[r.context.gate] : r.context?.kind === 'room' ? roomName(d, r.context.tile) : tileText('minion_room').name}</b><span>{r.info.name}</span></header>
       {/* v0.10 */}{intro && <BattleIntro company={company} act={act} manual={level === 0} onFight={startFight} speed={speed} hold={drawerOpen} />}
       <BattleView paused={intro} battle={r.battle} speed={speed} onDone={resolve} panel={{ stance: isUnlocked(company, 'stances') ? STANCE_TEXT[battleStance(company)].name : null }} /* v1.0 UX pass 2 (#14) */ theme={dungeonKit(d.theme, activeDivision(company))} bossGate={r.context?.kind === 'boss' ? r.context.gate : undefined} evolved={new Set((Object.entries(r.skills) as [SkillId, number][]).filter(([, l]) => l >= SKILL_MAX_LEVEL).map(([id]) => id))} />
@@ -549,7 +552,7 @@ function MemoOverlay({ company, r, act }: { company: CompanyState; r: RaidState;
 
 /**
  * v0.9 (docs/38): Leave confirmation. Leaving once the party has moved loses what they are carrying out, exactly as if
- * they escaped: 15% of banked gold (capped) and the best unworn item (v0.10 R-054: locks don't stop theft). A paper memo, so it can be read and
+ * they escaped: 15% of banked gold (capped) and the best item not worn at a post (v0.10 R-054: locks don't stop theft; V1-06). A paper memo, so it can be read and
  * screenshotted (it was a browser confirm).
  */
 export function LeaveConfirm({ company, open, onLeave, onStay }: { company: CompanyState; open: boolean; onLeave: () => void; onStay: () => void }) {

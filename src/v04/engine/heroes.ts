@@ -132,7 +132,9 @@ export function generateRaidParty(seed: string, n: number, raid: number, total: 
   const tutorial = n === 1 && !replay ? ([RAID.tutorialMult, ...RAID.onRamp][raid - 1] ?? 1) : 1;
   const base = heroScale(n, raid) * (champion ? championMultFor(n) : 1) * tutorial; // v0.8 WP-15: 1.0 on dungeons 1–2
   // Small parties: full toughness bonus on HP, square-rooted on damage (two bonuses multiplied would square the threat).
-  const hpScale = base * RAID.heroHpMult * RAID.sizeMult[size]!, hitScale = base * Math.sqrt(RAID.sizeMult[size]!);
+  // v1.0 readiness #11: a party with no tank and no healer gets a toughness bonus (HP and armour, like the size bonus).
+  const bare = sustainlessAt(n, members.map(m => m.classId)) ? RAID.sustainlessToughness : 1;
+  const hpScale = base * RAID.heroHpMult * RAID.sizeMult[size]! * bare, hitScale = base * Math.sqrt(RAID.sizeMult[size]!);
   const scaleOf = (key: keyof Stats) => (key === 'atk' || key === 'mag' ? hitScale : hpScale) * lateStatMult(n, key, size); // v0.10.3
   const pot = raidPot(n, raid, champion);
   const heroes = members.slice(0, 4).map((m, i): Hero => {
@@ -172,6 +174,10 @@ export function generateRaidParty(seed: string, n: number, raid: number, total: 
 }
 
 export const heroResist = (classId: ClassId) => CLASS_RESIST[classId];
+/** v1.0 readiness #11: a party with no tank (a taunting class) and no healer (a class whose special heals). */
+export const isSustainless = (classes: readonly ClassId[]): boolean => classes.length > 0 && classes.every(id => !CLASSES[id]?.taunt && CLASSES[id]?.special !== 'heal_ally' && CLASSES[id]?.special !== 'self_heal');
+/** v1.0 readiness #11: whether dungeon n's party of these classes gets the sustainless rule. */
+export const sustainlessAt = (n: number, classes: readonly ClassId[]): boolean => n >= RAID.sustainlessFromDungeon && isSustainless(classes);
 
 /**
  * v1.0 W7 (DANA-05: two heroes in one party both said "We can skip the briefing."): a member whose line an earlier

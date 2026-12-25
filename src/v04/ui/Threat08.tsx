@@ -1,5 +1,5 @@
 /** v0.8 WP-08: the threat read (raid) and the Get Stronger card (after a loss). Engine: threat.ts, advice.ts. */
-import { useMemo } from 'react';
+import { useDeferredValue, useMemo } from 'react';
 import type { CompanyState } from '../engine/company';
 import { CONTENT05 } from '../engine/content05';
 import { getStronger, type Advice } from '../engine/advice';
@@ -24,10 +24,13 @@ function Seal({ t }: { t: GateThreat }) {
 
 /** One line under the alarm: the next gate's read. Cached per raid state, so re-renders cost nothing. */
 export function ThreatChip({ company }: { company: CompanyState }) {
-  const reads = useMemo(() => threatRead(company), [company]);
+  // v1.0 QA V1-04 (C10): a new turn's read (three gates of battle previews) follows one render behind, in its own
+  // background render, so the roll or the fight's end paints first and never shares a frame with the simulations.
+  const later = useDeferredValue(company);
+  const reads = useMemo(() => threatRead(later), [later]);
   const t = reads[0];
   if (!t) return null;
-  const best = bestDirectorLine(company);
+  const best = bestDirectorLine(later);
   return <p className="v8-threat-chip" aria-label={`Threat read: ${GATE_SHORT[t.gate]} ${t.staffed ? THREAT_LABEL[t.level] : 'unstaffed'}`}>
     <small>{GATE_SHORT[t.gate]} · turn {t.turn}</small><Seal t={t} /><span>{after(t)}</span>
     {best && <small className="v8-threat-director" data-best-director>{best}</small>}{/* v0.10 R-081 */}

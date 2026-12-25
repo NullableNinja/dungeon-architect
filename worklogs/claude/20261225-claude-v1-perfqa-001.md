@@ -1,0 +1,31 @@
+# 20261225-claude-v1-perfqa-001
+
+- Change ID: 20261225-claude-v1-perfqa-001
+- Date/time (timezone): 2026-12-24/25 UTC (v1.0 batch, dated 2026-12-25)
+- Actor / role: Claude sub-agent (front-end performance and QA engineer)
+- Task ID and branch: v1.0 readiness QA follow-up: V1-04 (C10), V1-06, V1-07, V1-08, V1-09 and readiness #11 (crew-proof parties). Worktree branch reset to local `v1-int` at 61fc435 (v0.10.9); v1-int then merged in at 882a6cb (v0.11.0). Not pushed; version unchanged.
+- Base commit: 61fc435
+- Status: see ledger entry
+
+## Work performed
+- **V1-04 (C10), late fights at 4× CPU.**
+  - Found with a new trace probe (`tests/audit-probes/v1-pw/trace.cjs`: main-thread time by trace event, long animation frames with where they happened, and the animations the compositor refused): on the 20 h save about 43 of every 60 s of the main thread went to style, prepaint, layerize and paint, because several animations could only run on the main thread, so every frame of a fight re-ran the whole rendering pipeline for the whole page: HP bars and the progress bar (width transitions), projectiles (left/top keyframes), effect strips (stepped background-position, on every hit), the KO keyframe (filter), board chits (box-shadow transitions) and the desk's ember band (background-position, 8 times a second, on every screen).
+  - Each now runs on the compositor: bars are full-width fills slid by `translateX` inside their clipping track (`BattleView` `barStyle`; the striped fill is not squashed); projectiles fly by transform in container units (the arena is a size container; `--x0…--y1` are plain numbers); effect strips are an inner layer N boxes wide stepped by `translateX` (`art05.tsx` `FxSprite`, per-frame-count keyframes, the delay follows the box); the KO keyframe has no filter (the sprite is already grey through `--tone`); chits animate only `translate`; the ember band is one tile wider than the desk and steps by transform through the same four positions.
+  - While the full-screen, opaque battle overlay is up, the raid screen under it (party, alarm, board, ticker, threat chip; the board is two thirds of the page) gets `content-visibility: hidden` with `contain-intrinsic-size: auto none` (`RaidView` `data-battle-up`, `v05.css`). The top bar and the controls stay rendered (focus may be on Roll).
+  - `BattleView`: fighters are a memoised `Fighter` (a beat re-renders only the fighters it touches; per-unit float arrays stay stable); floats, projectiles and impacts that end are removed together once per animation frame (`useFrameRemoval`), not one re-render each; a child's `animationend` no longer removes a projectile early.
+  - The recommended stance is simulated once per waiting fight (`raid.ts`: a cache keyed by the battle, re-simulated only when an input of the fight changes; `STANCE_ADVICE_RUNS` for tests). The raid's threat chip reads the next gate one render behind (`useDeferredValue`), so its battle previews no longer share a frame with the roll or a fight's end. First-time explainer cards open one frame after their screen in a browser (`Help.tsx`), so the tap that opens Crew paints the room before the card's focus move forces a layout.
+- **V1-06, theft and parked gear:** `escapeTheft` protects only gear worn by monsters at a post (any dungeon's room or gate); a stolen item leaves its slot on the benched monster empty. Handbook theft lines (both copies), glossary, doc 44 §1; `audit-invariants` re-ruled (a named stolen item may leave a benched monster, a pin included). The fuzzer caught the dangling slot before the fix.
+- **V1-07, reload hands the company over:** the holder writes a handover note to its own sessionStorage on `pagehide` (not for bfcache); the reloaded page reads it once (15 s) and, if the lock went to a queued tab meanwhile, steals it back (`saveSlot.ts` `noteHandover`, `takeHandover`, `holdCompanyLock(..., { reclaim })`; `V04App`). Alone, it is granted at once as before.
+- **V1-08, shift report under clock skew:** `restampShift` (the R-080 `restampRewound` rule) moves a shift whose last sign of life is ahead of the clock back to now, keeping its length; a correction past the end window ends the old shift at the next open; `reportOf` clamps the length to 0…24 h (`SHIFT_MAX_MS`).
+- **V1-09, two sheets on resume:** the away sheet takes a turn in the guidance queue (`'away'`) and a raid's Incident Report and champion card wait under it (CalmContext `away`); Collect all, then the report.
+- **#11, crew-proof parties:** `tools/sim/crewProof.sim.ts`; rule and numbers in doc 44 §7.1 (no tank and no healer: ×2.5 toughness from D5).
+
+## Evidence & reproducible steps
+- See the ledger entry for the final numbers (filled after the v1-int merge).
+- Tests first where the behaviour is a rule or a bug: `tests/v1-perfqa.test.ts` (V1-06 4, V1-04 2, V1-08 4, V1-07 4, #11 3) and `tests/v1-perfqa-ui.test.tsx` (V1-09 1, V1-04 4). V1-06, V1-07 and V1-08 and the V1-09 test failed before their fixes (V1-09 checked by disabling the fix); the V1-04 render and CSS tests and the #11 rule tests were written with the code, after the probes had shown the problem.
+- Re-ruled with evidence: `tests/v05-art.test.ts` and `tests/v07-art-plumbing.test.tsx` (the effect strip's width instead of its background-size), `tests/audit-invariants.test.ts` (V1-06).
+- Probes: `V1_PROBES=1` TH (loose mythic taken; parked on a benched monster: mythic taken, was legendary; worn at a post: legendary), SK (`{"fastReport":{"won":3,"minutes":0},"afterCorrection":{"won":2,"minutes":1},"currentLastSeenAhead":false}`, was −525,598 minutes), RS (12 h D8 4.6 ms a call, 20 h 11.2 ms, once a fight). TH and RS now staff the 12 h company's frontier first (v0.10.9 ends it on an unstaffed dungeon). `checks.cjs` two tabs: after B (the holder) reloads, base: A runs, B read-only; after: B runs, A read-only.
+
+## Decisions / issues / blockers
+- #11 is a balance change past D4 (sustainless parties go from 100% to about 74% won, the same as the rest): for Tommy's review. Solo Bard and solo Barbarian move 13.5 and 14.3 points, just under the bar.
+- Perf numbers are from a shared container whose load average ran from 0.4 to 45 during the session; single runs move ±30% and a run at load 45 is not evidence (one such run is excluded and named in the ledger).

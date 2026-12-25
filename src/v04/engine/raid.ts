@@ -10,7 +10,7 @@ import { partyQuotes } from './linePools'; // v1.0 W7
 import { simulateBattle, type BattleMods, type BattleResult, type Combatant } from './battle';
 import { buildCrew, buildTemps, isTempId, tempId } from './shift';
 import { generateRaidParty, heroResist, type Hero, type HeroItem, type PartyInfo } from './heroes';
-import { dungeonOf, gatesFor, layoutOf, newDungeon, postKey, postsOf, raidsToClear, stationedIn, tempCount, tempsAt, type DungeonState, type Post } from './dungeon';
+import { dungeonOf, gatesFor, layoutOf, newDungeon, postKey, postOf, postsOf, raidsToClear, stationedIn, tempCount, tempsAt, type DungeonState, type Post } from './dungeon';
 import { walk } from './board';
 import { companyBonus, monsterStats } from './stats';
 import { SKILL_MAX_LEVEL } from './skills';
@@ -655,15 +655,18 @@ const itemWorth = (rarity: string, level: number) => ({ common: 1, uncommon: 1.5
 
 /**
  * What a party that gets out takes with it: 15% of banked gold (capped at the pot, Finance talents apply) and the best
- * unworn item, locked or not (v0.10 R-054; none on dungeons 1–2 or with the no-theft talent; items looted this raid are never taken).
+ * item not worn at a post, locked or not (v0.10 R-054; none on dungeons 1–2 or with the no-theft talent; items looted
+ * this raid are never taken).
  */
 function escapeTheft(c: CompanyState, r: RaidState, fresh: ReadonlySet<string> = new Set()): { gold: number; item: ItemInstance | null } {
   const t = talentBonus(c);
   const gold = Math.floor(Math.min(Math.floor(c.gold * RAID.theftPct / 100), r.pot * RAID.theftCapPots) * t.theftMult * theftMultOf(dungeonOf(c, r.dungeon))); // v0.8 franchise: Security Detail
-  const worn = new Set(c.monsters.flatMap(m => Object.values(m.gear)));
+  // v1.0 readiness QA V1-06 (R-054's intent): "never a worn item" means gear worn by staff at a post (any dungeon's room
+  // or boss gate). Gear parked on a monster in the break room is as loose as the stockroom, so parking no longer hides it.
+  const worn = new Set(c.monsters.filter(m => postOf(c, m.uid)).flatMap(m => Object.values(m.gear)));
   const probation = !r.division && r.dungeon <= RAID.probationDungeons; // v0.8 WP-15: no item theft on dungeons 1–2 (gold theft stays)
-  // v0.10 R-054 (Decision 13a, VERA-06): a lock protects from sale, salvage and merge, not from theft. Never a worn item,
-  // never loot from this raid, never the item under audit.
+  // v0.10 R-054 (Decision 13a, VERA-06): a lock protects from sale, salvage and merge, not from theft. Never an item worn
+  // at a post, never loot from this raid, never the item under audit.
   const item = t.noItemTheft || probation ? undefined : c.inventory.filter(i => !worn.has(i.uid) && !fresh.has(i.uid) && c.audit?.item !== i.uid).sort((a, b) => itemWorth(b.rarity, b.level) - itemWorth(a.rarity, a.level))[0];
   return { gold, item: item ?? null };
 }
@@ -733,6 +736,9 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
     stolenGold = theft.gold;
     if (theft.item) stolenItem = { defId: theft.item.defId, rarity: theft.item.rarity, level: theft.item.level, ...(theft.item.affix ? { affix: theft.item.affix } : {}) };
     next = { ...next, gold: next.gold - stolenGold, inventory: theft.item ? next.inventory.filter(i => i.uid !== theft.item!.uid) : next.inventory };
+    // v1.0 QA V1-06: an item taken off a monster in the break room leaves its slot empty.
+    const gone = theft.item?.uid;
+    if (gone && next.monsters.some(m => Object.values(m.gear).includes(gone))) next = { ...next, monsters: next.monsters.map(m => (Object.values(m.gear).includes(gone) ? { ...m, gear: Object.fromEntries(Object.entries(m.gear).filter(([, uid]) => uid !== gone)) } : m)) };
   }
   const total = r.division ? partiesToClear(n) : raidsToClear(c, n); // v1.0 readiness #9
   const raidsWon = d.raidsWon + (won ? 1 : 0);
@@ -868,6 +874,30 @@ export function recommendedStance(c: CompanyState): StanceId | null {
   const r = c.raid;
   const post = r ? battlePost(r) : null;
   if (!r || !post || r.stage !== 'battle' || !r.battle || !stancesOpen(c)) return null;
+  // v1.0 QA V1-04: once per waiting fight. The intro's tag and Auto-continue's pick read the same result; it is simulated
+  // again only when an input of the fight changed (any company field but the presence stamp, any raid field but the
+  // playback lock, the auto stance and the log).
+  const hit = REC_CACHE.get(r.battle);
+  if (hit && sameFightInputs(hit.c, c)) return hit.rec;
+  const rec = computeRecommendedStance(c, r, post);
+  REC_CACHE.set(r.battle, { c, rec });
+  STANCE_ADVICE_RUNS.n += 1;
+  return rec;
+}
+/** Diagnostics for tests: how many times a recommendation was simulated (not served from the cache). */
+export const STANCE_ADVICE_RUNS = { n: 0 };
+const REC_CACHE = new WeakMap<object, { c: CompanyState; rec: StanceId }>();
+const REC_SKIP_COMPANY: ReadonlySet<string> = new Set(['lastActive', 'raid']);
+const REC_SKIP_RAID: ReadonlySet<string> = new Set(['stanceLocked', 'autoStance', 'log']);
+function shallowSame(a: object, b: object, skip: ReadonlySet<string>): boolean {
+  if (a === b) return true;
+  const x = a as Record<string, unknown>, y = b as Record<string, unknown>;
+  for (const k of Object.keys(x)) if (!skip.has(k) && x[k] !== y[k]) return false;
+  for (const k of Object.keys(y)) if (!skip.has(k) && !(k in x)) return false;
+  return true;
+}
+const sameFightInputs = (a: CompanyState, b: CompanyState) => shallowSame(a, b, REC_SKIP_COMPANY) && !!a.raid && !!b.raid && shallowSame(a.raid, b.raid, REC_SKIP_RAID);
+function computeRecommendedStance(c: CompanyState, r: RaidState, post: Post): StanceId {
   const options = stanceOptions(post);
   const before = r.heroes.reduce((t, h) => t + Math.max(0, h.hp), 0);
   const total = Math.max(1, r.heroes.reduce((t, h) => t + h.maxHp, 0));
