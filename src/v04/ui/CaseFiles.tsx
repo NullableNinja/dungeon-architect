@@ -5,7 +5,7 @@ import {
   shredValue, specialCards, type AlbumPageId,
 } from '../engine/album';
 import type { ClassId } from '../engine/types';
-import { CharacterSprite, caseFilesArtUrl } from './art05';
+import { CharacterSprite, ClassGlyph, caseFilesArtUrl } from './art05';
 import { albumPageTitle } from '../engine/text07';
 import { Drawer } from './paper';
 import type { Act } from './act';
@@ -60,7 +60,7 @@ export function CaseFilesBinder({ company, act, initialPage, artUrl = caseFilesA
         className={tab ? 'v9-tab-art' : undefined} onClick={() => setPage(id)}>{tab && <img className="v9-tab-icon" src={tab} alt="" aria-hidden="true" draggable={false} />}{pageName(id)} {p.owned}/{p.total}</button>; })}
     </div>
     <section className="v7-page-head" aria-label={`${pageName(page)} page`} style={{ position: 'relative' }}>
-      <h3>{pageName(page)}</h3>
+      <h3>{!special && <ClassGlyph classId={page as ClassId} size={28} />}{pageName(page)}</h3>{/* doc 60: the class's glyph on its page */}
       <div className={`v7-bar ${progress.complete ? 'done' : ''}`} role="progressbar" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.owned}>
         <i style={{ width: `${progress.total ? (100 * progress.owned) / progress.total : 0}%` }} /></div>
       <div className="v7-page-row">

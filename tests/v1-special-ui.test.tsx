@@ -69,7 +69,7 @@ describe('the Board Meeting desk', () => {
     harness(c, (x, act) => <BoardMeetingPanel company={x} act={act} />);
     expect(document.querySelector<HTMLButtonElement>('[data-envelope]')!.disabled).toBe(true);
     expect(document.querySelector('[data-envelope-wait]')!.textContent).toMatch(/The envelope waits for you/);
-    expect(host.textContent).toMatch(/never expire/);
+    expect(host.textContent).toMatch(/stay until opened/); // doc 55 copy
     expect(await axeRun(host)).toEqual([]);
   });
   it('HQ › Company shows the desk (badged with the envelopes) and, once met, the Nemesis wall', async () => {
@@ -77,7 +77,7 @@ describe('the Board Meeting desk', () => {
     harness(c, (x, act) => <CompanyScreen company={x} act={act} />);
     const row = document.querySelector('[data-spot="board-meeting"]')!;
     expect(row.getAttribute('data-envelopes')).toBe('1');
-    expect(row.textContent).toMatch(/1 sealed envelope on the desk/);
+    expect(row.textContent).toMatch(/1 sealed envelope on your desk/);
     const wall = document.querySelector('[data-nemesis-wall]')!;
     expect(wall.textContent).toContain(nemesisIdentity(c.seed).name);
     expect(wall.textContent).toContain('steel-toed boots');
@@ -114,12 +114,12 @@ describe('the Nemesis moments', () => {
     const won = finishRaid({ ...c, raid: { ...c.raid!, heroes: c.raid!.heroes.map(h => ({ ...h, hp: 0 })), nemesis: { ...c.raid!.nemesis!, trapHp: { fire_jet: 1e9 } } } }, true);
     harness(won, x => <><NemesisStatement company={x} o={x.lastOutcome!} /><RivalryFile company={x} /></>);
     expect(document.querySelector('[role="img"][aria-label="Nemesis defeated"]')).toBeTruthy();
-    expect(host.textContent).toMatch(/defeated, 2 times now\. What did it: the Emergency Fire Jet/);
+    expect(host.textContent).toMatch(/defeated 2 times\. Their last defeat came from the Emergency Fire Jet/);
     expect(document.querySelector('[data-rivalry-file]')).toBeTruthy();
     expect(await axeRun(host)).toEqual([]);
     const lost = finishRaid(c, false);
     harness(lost, x => <NemesisStatement company={x} o={x.lastOutcome!} />);
-    expect(document.querySelector('[data-nemesis-statement="escaped"]')!.textContent).toMatch(/got away/);
+    expect(document.querySelector('[data-nemesis-statement="escaped"]')!.textContent).toMatch(/escaped/);
     const plain: RaidOutcome = { ...lost.lastOutcome!, nemesis: undefined };
     harness(lost, x => <NemesisStatement company={x} o={plain} />);
     expect(document.querySelector('[data-nemesis-statement]')).toBeNull();

@@ -72,16 +72,16 @@ export function ShiftReportCard({ report, company, open, onClose }: { report: Sh
     { label: 'Raids won', value: String(report.won), tone: report.won ? 'gain' as const : undefined },
     { label: 'Raids lost', value: String(report.lost) },
     { label: 'Gold earned', value: `+${abbreviate(report.gold)}`, tone: report.gold > 0 ? 'gain' as const : undefined },
-    ...(report.downed > 0 ? [{ label: 'Heroes filed', value: String(report.downed) }] : []),
+    ...(report.downed > 0 ? [{ label: 'Heroes downed', value: String(report.downed) }] : []),
   ];
   // Package D prototype 07: a popup on the 'shift' turn V04App holds; one action, Back closes it too.
   return <Popup id="shift-report" open={open} onBack={onClose} title="Shift report" label="Shift report" className="v1p-shift-card"
-    actions={<button type="button" className="ds-btn ds-btn--primary ds-press v1p-shift-go" onClick={onClose}>Back to work</button>}>
-    <Sheet kind="report" title="Last shift" className="v1p-shift" meta={[['Length', durationText(length)], ['Filed by', 'Payroll']]}
+    actions={<button type="button" className="ds-btn ds-btn--primary ds-press v1p-shift-go" onClick={onClose}>Close report</button>}>
+    <Sheet kind="report" title="Shift summary" className="v1p-shift" meta={[['Time on shift', durationText(length)], ['Filed by', 'Payroll']]}
       stamp={<span className="v8-stamp-slam"><Stamp text={report.best ? MOMENT_STAMP[report.best.kind] : 'Filed'} tone={report.best ? 'approved' : 'pending'} /></span>}>
-      {report.best && <p className="v1p-shift-best" data-moment={report.best.kind}><b>Best moment</b> {report.best.text}.</p>}
+      {report.best && <p className="v1p-shift-best" data-moment={report.best.kind}><b>On the record</b> {report.best.text}.</p>}
       <Ledger rows={rows} />
-      {next && <p className="v1p-shift-next" data-next={next.id}><b>Next shift</b> {next.text}<small>{next.free ? 'Free' : next.cost} · {next.why}</small></p>}
+      {next && <p className="v1p-shift-next" data-next={next.id}><b>For next shift</b> {next.text}<small>{next.free ? 'Free' : next.cost} · {next.why}</small></p>}
     </Sheet>
   </Popup>;
 }

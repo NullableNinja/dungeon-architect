@@ -60,7 +60,7 @@ describe('FranchiseEditor', () => {
     expect(html).toContain('data-synergy="security_detail"');
     expect(html).toContain('Chain Reaction');
     expect(html).toContain(`${trapText('spikes').name} + ${trapText('spikes').name}`); // v0.9: tile names, never slot numbers
-    expect((html.match(/class="v8-link"/g) ?? []).length).toBe(synergyLinks(c.dungeons[0]!, synergiesOf(c.dungeons[0]!)).length);
+    expect((html.match(/fill="url\(#v1-synergy-thread\)"/g) ?? []).length).toBe(synergyLinks(c.dungeons[0]!, synergiesOf(c.dungeons[0]!)).length); // doc 48 B3: a thread per link
     expect((html.match(/v8-glow/g) ?? []).length).toBe(4);
     expect(html).toContain('supervisor income +4%');
   });

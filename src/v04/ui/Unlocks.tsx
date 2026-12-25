@@ -7,6 +7,7 @@ import { Sheet, Stamp } from './paper';
 import { Popup } from './shell/Popup'; // Package D prototype 07
 import './unlocks.css';
 import { useCues } from './juice/sfx'; // v1 juice R-008
+import { RemodelEmblem } from './art05'; // doc 48 B4
 
 /** One quiet line for the next department still closed among `ids`, or nothing when they are all open. */
 export function LockedChip({ company, ids, className = '' }: { company: CompanyState; ids: readonly FeatureId[]; className?: string }) {
@@ -60,7 +61,7 @@ export function UnlockCard({ company, ids, onDone, onShow }: { company: CompanyS
         const f = featureUnlock(id);
         const nudge = id === 'merging' ? mergeNudge(company) : null;
         return <li key={id} className="v8u-item" data-unlock={id}>
-          <span className="v8u-copy">{!one && <b>{f.name}</b>}<span>{f.line}</span>{nudge && <small className="v8u-nudge">{nudge}</small>}</span>
+          <span className="v8u-copy">{!one && <b>{id === 'remodel' && <RemodelEmblem />}{f.name}</b>}<span>{one && id === 'remodel' && <RemodelEmblem />}{f.line}</span>{nudge && <small className="v8u-nudge">{nudge}</small>}</span>
           <button type="button" className="v8u-show" onClick={() => onShow(f.where, id)} aria-label={`Show me ${f.name}`}>Show me</button>
         </li>;
       })}</ul>

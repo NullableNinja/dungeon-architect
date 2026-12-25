@@ -300,7 +300,7 @@ describe('B8 the juice checklist', () => {
     const names = heard.map(h => h[1]);
     expect(names).toContain('stamp');
     expect(names.filter(n => n === 'coin_tick').length).toBeGreaterThan(0);
-    expect(document.querySelector('.rw-stamp')?.textContent).toBe('CASE CLOSED');
+    expect(document.querySelector<HTMLImageElement>('.rw-stamp img')?.getAttribute('src')).toContain('stamp_case_closed'); // doc 48 A4: the inked stamp
   });
 });
 

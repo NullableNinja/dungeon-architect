@@ -203,6 +203,8 @@
   --text: var(--v9-ink); --text-dim: var(--v9-ink-2); }
 .ds-letter-seal { position: relative; display: grid; place-items: center; min-width: 96px; min-height: 96px; margin-top: calc(var(--s6) * -2); } /* pressed over the top edge */
 .ds-letter-title { margin: 0; font: 400 var(--t-display)/1 var(--f-brush); color: var(--ds-text); }
+/* doc 48 A3 (wire team): the Board's letterhead heads the promotion letter, over the shared letter's ruled paper */
+.v1-ceremony .ds-letter.v1-letter { padding-top: calc(var(--s5) + 34px); background: var(--art-v1-letterhead-promotion, none) center 8px / calc(100% - 16px) auto no-repeat, linear-gradient(var(--rule-line) 1px, transparent 1px) 0 6px / 100% 26px, var(--surface-room); }
 .ds-takeover-cta { width: min(340px, 100%); flex: none; margin-top: auto; display: grid; gap: var(--s2); }
 .ds-takeover-cta > button { width: 100%; }
 .ds-toast { position: absolute; z-index: 80; left: var(--s3); right: var(--s3); top: calc(var(--hud-h) + var(--s2)); display: flex; align-items: center; gap: var(--s2); min-height: var(--tap);
