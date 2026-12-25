@@ -17,7 +17,7 @@ import { createRng } from '../../engine/rng';
 import type { CompanyState } from './company';
 import { TUNING } from './data';
 import { RAID, bonesPerAction, partiesToClear, trapDamagePct } from './data05';
-import { dungeonOf, gatesFor, layoutOf, type DungeonState, type Post } from './dungeon';
+import { dungeonOf, gatesFor, layoutOf, stationedIn, type DungeonState, type Post } from './dungeon';
 import { walk } from './board';
 import { activeDivision } from './divisions';
 import { generateRaidParty, isSustainless, type Hero } from './heroes';
@@ -83,11 +83,15 @@ export interface Tickets { approval: number; shift: number; day: number }
 export interface TakeoverRun {
   run: number; seed: string; n: number; maxHp: number; dmg: number; laps: number; pos: number; turn: number; gatesDone: number;
   raider: Hero; crewHp: Record<string, number>; milestones: number; done?: true;
+  /** v0.22 QA VQ-28: the crew stationed when the run started; only they fight (absent on older saves: anyone posted). */
+  crew?: string[];
   last?: TakeoverStep;
 }
 export interface TakeoverStep { roll: number; path: number[]; tile: number; kind: 'trap' | 'room' | 'gate' | 'heart' | 'quiet' | 'lap'; text: string; hit: number; gate?: BossGate; crate?: { at: number; chest: ChestId; items: number } }
 export interface OvertimeRun {
   run: number; seed: string; n: number; floor: number; crewHp: Record<string, number>;
+  /** v0.22 QA VQ-28: the crew stationed when the shift started; only they fight (absent on older saves: anyone posted). */
+  crew?: string[];
   bank: { souls: number; bones: number; crates: number };
   last?: { floor: number; won: boolean; gate: BossGate | null; souls: number; bones: number; crate: boolean };
   done?: true;
@@ -138,10 +142,14 @@ export function nextTicketHours(c: CompanyState, now: number, kind: 'approval' |
 
 // ---------- shared battle helper (the battle engine unchanged) ----------
 const BASE_MODS: BattleMods = { lifesteal: 0, thorns: 0, doubleStrike: 0, shieldStart: 0, executeBelow: 0, reviveCharges: 0, reviveHpPct: TUNING.reviveHpPct };
-/** One fight of `heroes` against the crew at `post`, crew HP carried in `crewHp` (missing = full). Null: nobody posted. */
-export function projectFight(c: CompanyState, n: number, post: Post, heroes: Hero[], crewHp: Record<string, number>, seed: string): BattleResult | null {
+/**
+ * One fight of `heroes` against the crew at `post`, crew HP carried in `crewHp` (missing = full). Null: nobody posted.
+ * v0.22 QA VQ-28 (change 20261225-claude-qa-vera-008): with `shift`, only the crew stationed when the run started fights,
+ * so a fresh monster posted mid-run can't stand in at full HP (a crew member moved between posts keeps its HP).
+ */
+export function projectFight(c: CompanyState, n: number, post: Post, heroes: Hero[], crewHp: Record<string, number>, seed: string, shift?: string[]): BattleResult | null {
   const d = dungeonOf(c, n);
-  const uids = postMonsters(d, post.kind === 'boss' ? { kind: 'boss', gate: post.gate } : { kind: 'room', tile: post.tile }).filter(uid => (crewHp[uid] ?? 1) > 0);
+  const uids = postMonsters(d, post.kind === 'boss' ? { kind: 'boss', gate: post.gate } : { kind: 'room', tile: post.tile }).filter(uid => (crewHp[uid] ?? 1) > 0 && (!shift || shift.includes(uid)));
   const crew = buildCrew(c, uids, [], crewHp).map((u, slot) => ({ ...u, slot }));
   if (!crew.length) return null;
   const scratch = { heroes, laps: 0, winded: 0, buffs: { attack: 0, defence: 0, speed: 0, luck: 0 }, info: { champion: false } } as unknown as RaidState;
@@ -181,7 +189,7 @@ export function startTakeover(c: CompanyState, now: number): CompanyState {
   const n = bestDungeon(c);
   const run = (p.runs?.takeover ?? 0) + 1;
   const { raider, maxHp } = raiderFor(c, n, run);
-  const t: TakeoverRun = { run, seed: `${c.seed}:takeover:${run}`, n, maxHp, dmg: 0, laps: 0, pos: 0, turn: 0, gatesDone: 0, raider, crewHp: {}, milestones: 0 };
+  const t: TakeoverRun = { run, seed: `${c.seed}:takeover:${run}`, n, maxHp, dmg: 0, laps: 0, pos: 0, turn: 0, gatesDone: 0, raider, crewHp: {}, milestones: 0, crew: stationedIn(dungeonOf(c, n)) };
   return { ...c, projects: { ...p, tickets: { ...p.tickets, approval: p.tickets.approval - 1 }, takeover: t, runs: { takeover: run, overtime: p.runs?.overtime ?? 0 } } };
 }
 /** One roll of the Takeover: walk, land, bank the damage, open any milestone crate. */
@@ -201,7 +209,7 @@ export function takeoverRoll(c: CompanyState): CompanyState {
   const finale = t.laps >= PROJECTS.takeover.laps || t.turn >= PROJECTS.takeover.maxTurns;
   let hit = 0, kind: TakeoverStep['kind'] = 'quiet', text = 'He admires the carpet. Nothing banked.', gate: BossGate | undefined;
   const fightAt = (post: Post, label: string) => {
-    const b = projectFight(c, t.n, post, [t.raider], t.crewHp, `${t.seed}:b:${t.turn}`);
+    const b = projectFight(c, t.n, post, [t.raider], t.crewHp, `${t.seed}:b:${t.turn}`, t.crew);
     if (!b) return null;
     const left = Math.max(0, b.finalHp['raider'] ?? t.raider.hp);
     const lost = Math.max(0, t.raider.hp - left);
@@ -303,7 +311,7 @@ export const overtimeBest = (c: CompanyState, n: number) => c.projects?.best?.ov
 /** The crew's stamina: the posted boss crew's HP now, as a percent of full (100 at the start of a shift). */
 export function crewStamina(c: CompanyState, run: OvertimeRun | undefined, n: number): number {
   const d = dungeonOf(c, n);
-  const uids = (['mini', 'mid', 'final'] as const).flatMap(g => d.bosses[g]);
+  const uids = (['mini', 'mid', 'final'] as const).flatMap(g => d.bosses[g]).filter(uid => !run?.crew || run.crew.includes(uid)); // VQ-28: the shift's own crew
   const crew = buildCrew(c, uids, [], {});
   const max = crew.reduce((t, u) => t + u.stats.hp, 0);
   if (!max) return 0;
@@ -326,7 +334,7 @@ export function startOvertime(c: CompanyState, now: number): CompanyState {
   const p = refilled(c, now);
   const n = bestDungeon(c);
   const run = (p.runs?.overtime ?? 0) + 1;
-  const o: OvertimeRun = { run, seed: `${c.seed}:overtime:${run}`, n, floor: 1, crewHp: {}, bank: { souls: 0, bones: 0, crates: 0 } };
+  const o: OvertimeRun = { run, seed: `${c.seed}:overtime:${run}`, n, floor: 1, crewHp: {}, crew: stationedIn(dungeonOf(c, n)), bank: { souls: 0, bones: 0, crates: 0 } };
   return { ...c, projects: { ...p, tickets: { ...p.tickets, shift: p.tickets.shift - 1 }, overtime: o, runs: { takeover: p.runs?.takeover ?? 0, overtime: run } } };
 }
 /** The posts a floor's party meets, in order: the three boss rooms (and, with `rooms`, every staffed minion room first). */
@@ -345,7 +353,7 @@ export function clockIn(c: CompanyState): CompanyState {
   let won = false, at: BossGate | null = null;
   for (const post of floorPosts(c, o.n)) {
     at = post.kind === 'boss' ? post.gate : at;
-    const b = projectFight(c, o.n, post, heroes, o.crewHp, `${o.seed}:f${o.floor}:${post.kind === 'boss' ? post.gate : post.tile}`);
+    const b = projectFight(c, o.n, post, heroes, o.crewHp, `${o.seed}:f${o.floor}:${post.kind === 'boss' ? post.gate : post.tile}`, o.crew);
     if (!b) continue;
     o = { ...o, crewHp: carry(o.crewHp, b) };
     heroes = heroes.map(h => ({ ...h, hp: b.finalHp[h.id] ?? h.hp, pending: [] }));
@@ -404,15 +412,17 @@ export function settleProjects(c: CompanyState, now: number): CompanyState {
 const whole = (v: unknown, max = Number.MAX_SAFE_INTEGER) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.min(max, Math.floor(v)) : 0);
 const record = (v: unknown, max: number) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([k, x]) => Number.isInteger(Number(k)) && typeof x === 'number' && Number.isFinite(x) && x >= 0).map(([k, x]) => [k, Math.min(max, x as number)])) : undefined);
 /** Keep a well-formed state; a run in progress is kept when its shape is sound (else dropped: the ticket was spent, nothing else is lost). */
+/** VQ-28: a saved run's crew list, kept only as unique short strings (anything else: absent, so anyone posted fights). */
+const shiftCrewOf = (raw: unknown): { crew?: string[] } => (Array.isArray(raw) ? { crew: [...new Set(raw.filter((u): u is string => typeof u === 'string' && u.length <= 64))].slice(0, 500) } : { crew: undefined });
 export function repairProjects(raw: unknown): ProjectsState | undefined {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
   const v = raw as Record<string, unknown>;
   const t = (v.tickets ?? {}) as Record<string, unknown>;
   const out: ProjectsState = { tickets: { approval: whole(t.approval, PROJECTS.tickets.cap), shift: whole(t.shift, PROJECTS.tickets.cap), day: whole(t.day) } };
   const tk = v.takeover as TakeoverRun | undefined;
-  if (tk && typeof tk === 'object' && typeof tk.seed === 'string' && Number.isFinite(tk.maxHp) && tk.maxHp > 0 && tk.raider && typeof tk.raider === 'object') out.takeover = { ...tk, dmg: Math.min(tk.maxHp, whole(tk.dmg)), milestones: whole(tk.milestones, 5), crewHp: tk.crewHp && typeof tk.crewHp === 'object' ? tk.crewHp : {} };
+  if (tk && typeof tk === 'object' && typeof tk.seed === 'string' && Number.isFinite(tk.maxHp) && tk.maxHp > 0 && tk.raider && typeof tk.raider === 'object') out.takeover = { ...tk, dmg: Math.min(tk.maxHp, whole(tk.dmg)), milestones: whole(tk.milestones, 5), crewHp: tk.crewHp && typeof tk.crewHp === 'object' ? tk.crewHp : {}, ...shiftCrewOf(tk.crew) };
   const ot = v.overtime as OvertimeRun | undefined;
-  if (ot && typeof ot === 'object' && typeof ot.seed === 'string' && Number.isFinite(ot.floor) && ot.bank && typeof ot.bank === 'object') out.overtime = { ...ot, floor: Math.max(1, whole(ot.floor)), bank: { souls: whole(ot.bank.souls), bones: whole(ot.bank.bones), crates: whole(ot.bank.crates, 100) }, crewHp: ot.crewHp && typeof ot.crewHp === 'object' ? ot.crewHp : {} };
+  if (ot && typeof ot === 'object' && typeof ot.seed === 'string' && Number.isFinite(ot.floor) && ot.bank && typeof ot.bank === 'object') out.overtime = { ...ot, floor: Math.max(1, whole(ot.floor)), bank: { souls: whole(ot.bank.souls), bones: whole(ot.bank.bones), crates: whole(ot.bank.crates, 100) }, crewHp: ot.crewHp && typeof ot.crewHp === 'object' ? ot.crewHp : {}, ...shiftCrewOf(ot.crew) };
   const best = v.best as Record<string, unknown> | undefined;
   if (best && typeof best === 'object') { const tb = record(best.takeover, 100), ob = record(best.overtime, PROJECTS.overtime.maxFloors); if (tb || ob) out.best = { ...(tb ? { takeover: tb } : {}), ...(ob ? { overtime: ob } : {}) }; }
   const runs = v.runs as Record<string, unknown> | undefined;

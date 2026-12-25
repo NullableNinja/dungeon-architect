@@ -4662,3 +4662,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - [Audit §7](docs/audits/2026-12-25-v022-qa-vera.md): High 1 (VQ-25, fixed in -006) · Medium 3 open (VQ-26 Petty Cash pick-scum through a save code; VQ-28 Overtime stamina by re-posting; VQ-29 crate order through a save code) · Low 4 open. HQ Claim all equals single claims byte for byte and never pays twice; Takeover, stars and old saves held.
 - Guards on the merged tree: `LONG_GUARDS` 54/54. 4-seed run: all green except **roaming frontier win 8–12 h 70.4% (band 55–70%)**; Package A read 66.2% on its branch. For the lead, not tuned.
 - Evidence: probes 83/83; full suite 2,380 / 0 failed; tsc 0; build OK; `pkga.e2e` 6/6. [Work log](worklogs/claude/20261225-claude-qa-vera-007.md).
+<!-- change: 20261225-claude-qa-vera-008 -->
+### 20261225-claude-qa-vera-008 — QA (Vera, round 2) VQ-28: Overtime and Takeover fight with the crew they started with
+- Date: 2026-12-25 UTC. Actor: Claude (QA). Branch `claude/v1-qa-vera`. Area: Package A (Projects); engine only. Fixed at the lead's request; VQ-26 and VQ-29 (save-code rerolls) deferred past v1.0 by the lead.
+- **Medium, fixed:** crew HP was kept per monster with a missing entry read as full, so a monster posted mid-run fought at 100% (stamina 97% → 100%). A run now records the crew stationed at its start (`crew`, saved and repaired), and only they fight; moved crew keep their HP. Takeover gets the same rule. Old saves keep the old rule. No value changed.
+- Evidence: tests/v022-qa-vera-04.test.ts 3/3 (3 failed before); vitest 2,383 passed / 0 failed; `LONG_GUARDS` 54/54; tsc 0; build OK; `pkga.e2e` 6/6. [Work log](worklogs/claude/20261225-claude-qa-vera-008.md).
