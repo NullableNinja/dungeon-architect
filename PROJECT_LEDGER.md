@@ -5176,3 +5176,19 @@ Each commit must include at least one new change marker. Include date/time with 
   - 16 validators PASS;
   - site-visit + Town e2e 16 passed (port 4855, `--retries=1 --trace off`).
   - [Work log](worklogs/claude/20261225-claude-ladder-003.md).
+
+<!-- change: 20261225-claude-v0270-001 -->
+### 20261225-claude-v0270-001 — version 0.27.0: Dungeons board first with staffing on the board, the QA fixes, Rex's new golden saves
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merged on v0.26.0:**
+  - **Dungeons board first** (`claude/v1-dungeons-first` 98bc4ba, `20261225-claude-dungeons-first-001..003`): Package A prototype 03. The board takes 61% of the screen at 390×844. Faces sit on the posts, with an idle tray (drag or tap-tap), Best team, and Upgrade posts ×1/×10/Max. Nearest-stop tap routing fixes dense boards. Package A's stars and the Projects chip are mounted unchanged.
+  - **QA fixes** (`claude/v1-qa-fixes` 4680dcc, `20261225-claude-qa-fix-001..005`):
+    - REX22-01: releasing a drag off the board no longer closes the Staffing board.
+    - REX22-02: a newer-version save says so and is kept untouched.
+    - REX22-07: one bad Site Visit agent field is repaired instead of dropping the visit.
+    - The town.e2e flake was test timing; it now passes 40/40.
+  - **Rex's stress pass** (`claude/v1-qa-rex` 018c7de, `docs/audits/2026-12-25-v022-qa-rex.md`): no Critical or High findings. Adds 13 v022-* golden saves and the fuzz probes (F1 9,300, Z1 3,250, SC1 3,720, DF 3,100, browser boot 163: 0 refusals, 0 hangs).
+  - **Items 24/25 reports, round 2** (`claude/v1-ladder-autopick` d8b1c30): on the merged tree, Auto is at 50.8% against random 55% (passes the re-scoped guard), and batch 1 stays off.
+- **Gates on the merged tree:** tsc 0; full vitest 2524 passed / 0 failed; `LONG_GUARDS=1` v10 + pkgA + replay 61/61 (run on the Dungeons-first tree after the container restart).
+- **Open for the v1.0 balance pass** (`claude/v1-balance`): the 8–12 h frontier win reads 70.4–75.1% outside the guard's seeds.
+- Full gates in `release.sh 0.27.0`. [Work log](worklogs/claude/20261225-claude-v0270-001.md).
