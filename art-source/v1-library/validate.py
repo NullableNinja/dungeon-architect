@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the v1 source library against Doc 48. Requires Pillow."""
+"""Validate the v1 source library against Doc 48 and Doc 52 §2. Requires Pillow."""
 
 import json
 from pathlib import Path
@@ -28,6 +28,8 @@ SINGLES = (
     ('synergy_pin', 'remodel/synergy_pin.webp', 'icon', (64, 64), True, 'none'),
     ('remodel_emblem', 'remodel/remodel_emblem.webp', 'icon', (256, 256), True, 'none'),
     ('red_tape_complaint', 'redtape/red_tape_complaint.webp', 'icon', (256, 256), True, 'none'),
+    ('nemesis_trophy', 'nemesis/nemesis_trophy.webp', 'frame', (512, 512), True, 'none'),
+    ('stamp_nemesis_defeated', 'stamps/nemesis_defeated.webp', 'stamp', (1024, 512), True, 'none'),
 )
 SHEETS = (
     ('divisions/division_tabs.webp', 'tab', (384, 128), 1, ('tab_hq', 'tab_postal', 'tab_kitchen')),
@@ -40,14 +42,18 @@ SHEETS = (
     )),
 )
 FRAMES = {'frame_story_v1': 'frame_story', 'frame_champion_v1': 'frame_champion'}
+NEMESIS_WINDOW = {'x': 64, 'y': 64, 'width': 384, 'height': 336}
 
 
 def manifest_entry(asset_id, file, kind, size, alpha, tile, **placement):
     width, height = size
-    return {
+    entry = {
         'id': asset_id, 'file': file, 'kind': kind, **placement,
         'width': width, 'height': height, 'alpha': alpha, 'tile': tile,
     }
+    if asset_id == 'nemesis_trophy':
+        entry['window'] = NEMESIS_WINDOW
+    return entry
 
 
 def expected_manifest():
@@ -129,7 +135,7 @@ def main():
     assert set(actual) == set(expected) and actual['schemaVersion'] == 1, 'manifest header'
     entries = {entry['id']: entry for entry in actual['entries']}
     assert len(entries) == len(actual['entries']), 'duplicate IDs'
-    assert entries == {entry['id']: entry for entry in expected['entries']}, 'manifest differs from Doc 48'
+    assert entries == {entry['id']: entry for entry in expected['entries']}, 'manifest differs from Doc 48 and Doc 52 §2'
     files = {entry['file'] for entry in entries.values()}
     sources = {
         asset.relative_to(ROOT).as_posix() for asset in ROOT.rglob('*.webp')
@@ -138,13 +144,15 @@ def main():
     assert files == sources, 'asset inventory'
 
     company = json.loads((ROOT.parent / 'company-library/manifest.json').read_text(encoding='utf-8'))
-    windows = {entry['id']: entry['window'] for entry in company['entries'] if entry['id'] in FRAMES.values()}
+    company_windows = {entry['id']: entry['window'] for entry in company['entries'] if entry['id'] in FRAMES.values()}
+    windows = {asset_id: company_windows[frame] for asset_id, frame in FRAMES.items()}
+    windows['nemesis_trophy'] = tuple(NEMESIS_WINDOW[key] for key in ('x', 'y', 'width', 'height'))
     for asset_id, file, _, size, alpha, tile in SINGLES:
         with open_asset(file, size, alpha) as image:
             if tile != 'none':
                 assert_edges_match(image, tile, asset_id)
-            if asset_id in FRAMES:
-                assert_frame_window(image, windows[FRAMES[asset_id]], asset_id)
+            if asset_id in windows:
+                assert_frame_window(image, windows[asset_id], asset_id)
     for file, _, (width, height), columns, ids in SHEETS:
         rows = (len(ids) + columns - 1) // columns
         with open_asset(file, (width * columns, height * rows), True) as image:
@@ -155,7 +163,7 @@ def main():
                     assert_alpha_cell(crop, ids[cell])
                 else:
                     assert crop.getchannel('A').getbbox() is None, (file, 'unused cell', cell)
-    print(f'PASS: {len(files)} v1 WebPs, {len(entries)} manifest IDs, 20 sprite cells, 2 tileable assets, 2 exact portrait windows.')
+    print(f'PASS: {len(files)} v1 WebPs, {len(entries)} manifest IDs, 20 sprite cells, 2 tileable assets, {len(windows)} exact portrait windows.')
 
 
 if __name__ == '__main__':

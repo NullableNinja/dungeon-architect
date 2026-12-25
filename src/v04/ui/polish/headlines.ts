@@ -39,9 +39,9 @@ export function sinceYouLeft(c: CompanyState, s: AwaySummary, today: string): He
   if (s.dungeons.length === 1) {
     const d = c.dungeons.find(x => x.n === s.dungeons[0]!.n);
     const who = d && !isInterim(d) ? themeText(d.theme).managerName : 'Your Interim Supervisor';
-    out.push({ id: 'supervisors', text: s.capped ? `${who} ran ${name(s.dungeons[0]!.n)} for a full ${s.capHours} h shift.` : `${who} kept ${name(s.dungeons[0]!.n)} open for ${shiftHours(s.hours)}.` });
+    out.push({ id: 'supervisors', text: s.capped ? `${who} ran ${name(s.dungeons[0]!.n)} for a short shift, then took a long lunch.` : `${who} kept ${name(s.dungeons[0]!.n)} open for ${shiftHours(s.hours)}.` });
   } else if (s.dungeons.length > 1) {
-    out.push({ id: 'supervisors', text: s.capped ? `${s.dungeons.length} supervisors each worked a full ${s.capHours} h shift.` : `${s.dungeons.length} supervisors kept the doors open for ${shiftHours(s.hours)}.` });
+    out.push({ id: 'supervisors', text: s.capped ? `${s.dungeons.length} supervisors worked a short shift, then took a long lunch.` : `${s.dungeons.length} supervisors kept the doors open for ${shiftHours(s.hours)}.` });
   }
   if (s.dungeons.length > 1) {
     const best = s.dungeons.reduce((a, b) => (b.gold > a.gold ? b : a));

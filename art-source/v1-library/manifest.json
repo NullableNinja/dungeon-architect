@@ -393,6 +393,30 @@
       "height": 256,
       "alpha": true,
       "tile": "none"
+    },
+    {
+      "id": "nemesis_trophy",
+      "file": "nemesis/nemesis_trophy.webp",
+      "kind": "frame",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "tile": "none",
+      "window": {
+        "x": 64,
+        "y": 64,
+        "width": 384,
+        "height": 336
+      }
+    },
+    {
+      "id": "stamp_nemesis_defeated",
+      "file": "stamps/nemesis_defeated.webp",
+      "kind": "stamp",
+      "width": 1024,
+      "height": 512,
+      "alpha": true,
+      "tile": "none"
     }
   ]
 }

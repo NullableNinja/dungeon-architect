@@ -2859,9 +2859,95 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.11.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages db8b675 (bundle index-_CwrFuL3.js) after 130 s. Live phone smoke: 54 passed .
 
+<!-- change: 20261225-claude-creative-001 -->
+### 20261225-claude-creative-001 — Creative direction charter, character style audit and the ChatGPT v1 package (docs 51, 52; queue item 11)
+- Date: 2026-12-25 UTC. Actor: Claude (Creative Director sub-agent for the v1 redesign). Worktree branch reset to local `v1-int` at 882a6cb (v0.11.0). One commit, docs only; not pushed; version unchanged.
+- **Doc 51 (charter):** pillars (papercraft scrapbook, infernal office, satire voice), 14 mobile-feel rules (scene ≥ 65% of the screen, HUD ≤ 56 px, modes as pop-overs, bottom sheets, icon-first grids, paper-doll gear, drag and drop, bulk ×10/Max, filling bars), art rules, copy voice, betterment tests, Priya's ethics rules, a one-page checklist, an empty review log.
+- **Character audit (doc 51 §8):** ~640 files measured. Proportions, fill (0.74), silhouette and outline match across monsters and heroes; the mismatch is gold trim (hero 18 gold pieces vs 10–12), faces (half-lidded human vs catchlit species faces), no hero faction colour (2% off-warm vs core monsters 11%) and the faceted champion busts (no edge, 12% gold). **Verdict: harmonise via a hero pilot (P-A house style vs P-B mascot), do not redo the monsters (360 files, 30 atlases); redo the 3 busts regardless.** Style bible in §9.
+- **Doc 52 (ChatGPT package):** §1 the pilot (READY, queue item 11, prompts and validator); doc 48 carry-over plus B7 Nemesis trophy and B8 stamp; a board art direction draft (pop-up diorama, composable path kits for any board shape) pending doc 53; item 5 proposed HOLD; item 8 palette fixed; package sections A–D ready to fill; the rollout plan.
+- **Evidence:** in-game check at 390×844 (vite preview port 4793, Playwright Chromium, golden saves raid-roll and 20h); reference sheets and scripts in `docs/style/character-audit/`. [Work log](worklogs/claude/20261225-claude-creative-001.md).
+- **Open:** Tommy's pick after the pilot; the lead flips item 11 to GO and rules on item 5; runtime edge bake for directors, investors, busts and office staff (lead); package reviews in later passes.
+
+<!-- change: 20261225-claude-queue-011 -->
+### 20261225-claude-queue-011 — ChatGPT queue: character pilot GO, board batch 5 on HOLD
+- Date: 2026-12-24 (America/Chicago); actor: Claude; task: v1 redesign, branch claude/focused-ptolemy-0g8hln.
+- Merged the creative director's first pass (6527dd4: docs/51 charter, docs/52 ChatGPT v1 package, docs/style/character-audit/). Queue item 11 (character style pilot, doc 52 §1) is GO so Tommy can send it; item 5 (ring-board batch 5) is HOLD because the board redesign (doc 53) will replace the ring boards; items 8 and 10 stay GO.
+
+<!-- change: 20261225-claude-v0111-001 -->
+### 20261225-claude-v0111-001 — version 0.11.1: offline copy tells the truth everywhere
+- Date: 2026-12-24 (America/Chicago); actor: Claude; task: Package B/C audit bug fixes, branch v1-int.
+- Package B and C audits found three places still promising a 12-hour (or "full 8 h") supervisor shift after v0.10.9's taper (a long absence banks about 56 min of pay): the rank-4 promotion line (removed; that perk is now effectively worthless and needs a real replacement in the Package C progression redesign), the "Since you left" capped headlines ("worked a short shift, then took a long lunch") and the away sheet's "(supervisors stopped at 12 h)" (now "pay tapers off after 30 min", from OFFLINE). Tests updated to the true copy.
+- Not shipped: the gold-find-aware auto-equip (Package B E6). Test-first it cut frontier gold-find slots 23 → under 60% (8 h) and 36 → 19 (20 h), but the stronger crew dropped tests/v08-board-bites' smart-vs-random fork guard from ≥ 6 to 4.2 points (it passes with the old equip). That is a balance change, so it is parked in tools/sim/proposals/ for the Package B economy rebalance; no guard was loosened.
+- Evidence: [work log](worklogs/claude/20261225-claude-v0111-001.md); the clean-copy release checks follow.
+<!-- change: 20261225-claude-board-001 -->
+### 20261225-claude-board-001 — Board redesign proposal: a diorama world and a library of board shapes (doc 53)
+- Date: 2026-12-25 UTC. Actor: Claude (board designer and art director sub-agent). Worktree branch reset to local `v1-int` at 882a6cb (v0.11.0). One commit; not pushed; no product code changed.
+- **Diagnosis** (v0.11.0 at 390×844, golden saves): the board is a 300 px band (35.5% of the screen) of uniform 64 px circular chits with primary-colour rings and up to four badges each. theme09 greys every painted biome floor to 17%, so all eight biomes look identical. Every dungeon is the same rectangle plus two chords.
+- **Research** (doc 53 §2, verified vs inferred): Rogue Legend's tilted world with a raised slab path, stand-ups on tiles, a central landmark and varied path shapes; Heroll's floors per lap; Capybara Go's event dice loops, fog map and damage-milestone bosses; Monopoly Go's themed boards with five landmarks ×5.
+- **Shapes** (doc 53 §4): loop round a landmark, long run + branches with a lift, switchbacks + ladders, twin loops, lanes, spokes, assigned by depth and biome. The engine's route is already a general graph; a new shape is a generator plus an optional `shape` field (absent = today's ring), with effort and risk given per shape.
+- **Prototypes** (`docs/proposals/board/`): A Diorama World (Foundry loop), B Long Run (Crypt Annex), C Blueprint Reveal (Vault switchbacks), D Bespoke Biome (Postal figure eight, true iso). One shared renderer, existing art only.
+- **Recommendation:** A as the platform with the shape library; C's fog for event boards; D's flat renderer as the fallback. Phased plan P1–P4, five decisions for Tommy, and the ChatGPT art request (board-library kit plus eight biomes in three batches).
+- **Evidence:** build OK; the four prototypes run without page errors; sandbox frame rates in doc 53 §5.5 (not a phone). [Work log](worklogs/claude/20261225-claude-board-001.md).
+- **Open:** Tommy's decisions; a device performance gate; a simulator pass for twin loops and lanes (Codex).
+
+<!-- change: 20261225-claude-board-decisions-001 -->
+### 20261225-claude-board-decisions-001 — board redesign: Tommy's decisions recorded
+- Date: 2026-12-24 (America/Chicago); actor: Claude; task: board redesign, branch claude/focused-ptolemy-0g8hln.
+- Merged doc 53 and its prototypes (d5b706b). Tommy's answers to §7 recorded as §7.1: A and B mixed by shape family; shapes by depth per §4.2 plus player-driven "Renovate the floor plan"; existing dungeons reshaped on update except D1 (Remodel spend refunded); final boss at the end of the road on run-family boards, alarm on loop-family boards; a Classic setting.
+
+<!-- change: 20261225-claude-queue-012 -->
+### 20261225-claude-queue-012 — ChatGPT queue: board library and copy pass GO
+- Date: 2026-12-24 (America/Chicago); actor: Claude; task: ChatGPT queue, branch claude/focused-ptolemy-0g8hln.
+- Tommy has ChatGPT Pro capacity to use. Added queue item 12 (board library art BR-1 → BR-3, doc 53 §8, GO since Tommy decided the direction) and item 13 (copy pass, new spec docs/55_COPY_PASS.md: content JSON only, gates content-gate, line-pool and ui-kit validator tests; code-held drafts delivered as a table). Item 11 (character pilot) delivered as PR #42 and awaits Tommy's pick before the rollout.
+
+<!-- change: 20261224-claude-v0111-live-001 -->
+### 20261224-claude-v0111-live-001 — v0.11.1 verified live
+- Date: 2026-12-24 (America/Chicago); actor: Claude; task: V0.11.1 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 9cea110 (bundle index-BBcf9N9l.js) after 60 s. Live phone smoke: 54 passed .
+<!-- change: 20261225-claude-adventurer-001 -->
+### 20261225-claude-adventurer-001 — proposal: "Competitor Analysis", the adventurer's side of the dungeon (doc 54)
+- Date: 2026-12-25 UTC. Actor: Claude (principal game designer-engineer sub-agent). Worktree branch reset to local `v1-int` at 882a6cb (0.11.0). One commit; not pushed; version unchanged. **Status: proposal, awaiting Tommy** (a new mode is a material gameplay change). No shipping code changed.
+- **Design** ([doc 54](docs/54_ADVENTURER_MODE.md)): a Case Files hero on a 30-business-day Site Visit through a rival's dungeon, told from the hero's side. A d20 morning roll (fight 40%, Lost Property 15%, Break Room 10%, Procurement 10%, Mystery 20%, elite ambush 5%); elites on days 10 and 20, the rival's Lord on 30, endless Overtime after. 1-of-3 picks from the game's 8 run skills (evolve at Lv 5) and 17 run cards, plus 8 class signatures; departments +10% / +25%; Red Tape bends a roll. Rewards in raid-equivalents of the frontier pot; Travel Vouchers (1 per 8 h, hold 3) for a Supply Crate, a Rare chest, an Exit Interview referral and Nemesis intel; no energy; unlock at the 3rd win in Dungeon 4 (`site_visits`, proposed). Priya's five rules checked. Battle engine reused unchanged; 15–20 days in four phases.
+- **Research:** web search and fetch on Capybara Go!, Rogue Legend, Soda Dungeon 2, Heroll and Card Guardians; verified and unverified facts listed with sources (doc 54 §2).
+- **Simulated on the real battle engine** (`tools/sim/proposals/siteVisit.ts`, 480 visits a row): a first visit with Auto-pick passes day 10 97%, day 20 88%, beats the Lord 26% (passives-only 3%, random 24%), reaches day 45 10%; seniority 10 53% (day-60 Lord 17%); 1.13 RE of gold in 6.2 min at 1× / 2.5 min at 4× = 0.18 / 0.46 RE a minute against a raid's 0.20 / 0.79.
+- **Prototype:** [docs/proposals/adventurer-mode/index.html](docs/proposals/adventurer-mode/index.html), self-contained, 390×844, the game's own art; a 10-day demo plays unattended; tap, Auto, 1×/2×/4×, reduced motion; 0 targets under 44 px, 0 text under 12 px, 0 console errors; 18 DSF 2 screenshots looked at and fixed (session scratchpad `redesign/adventurer/`).
+- **Evidence:** `npx tsc --noEmit` exit 0; `npx tsc --noEmit -p tools/sim/tsconfig.json` exit 0; the study runner 2 passed and its JSON is byte-identical across runs ([sim/study.json](docs/proposals/adventurer-mode/sim/study.json)); the seed-replay test passes. [Work log](worklogs/claude/20261225-claude-adventurer-001.md).
+- **Open:** Tommy's decisions (doc 54 §10); tanks lag at seniority 10; the prototype's battle is a stand-in; copy and the rival's name are drafts for the narrative owner.
+
+<!-- change: 20261225-claude-adventurer-decision-001 -->
+### 20261225-claude-adventurer-decision-001 — Competitor Analysis approved
+- Date: 2026-12-24 (America/Chicago); actor: Claude; task: adventurer mode, branch claude/focused-ptolemy-0g8hln.
+- Merged doc 54 and the prototype (5556393). Tommy approved the mode and asked for it to be developed "as grandly as possible ... a full thing for us". Lead calls recorded in doc 54 §11 (name, d20 table, Supply Crate for the Lord, the unlock point, the intel rule). A grand-design pass and the core-loop build start in parallel.
+
+<!-- change: 20261225-claude-creative-002 -->
+### 20261225-claude-creative-002 — Battle scenes (doc 56) and seven new dungeons (doc 57); queue items 14 and 15
+- Date: 2026-12-25 UTC. Actor: Claude (Creative Director sub-agent). Branch `cd-battle-scenes` from origin/claude/focused-ptolemy-0g8hln at 0eb38e5. Docs only; not pushed.
+- **Doc 56:** four places per fight type per biome, 128 slots; 31 existing scenes kept as variant 1 (the Basement v0.4 battle fails the open-floor check), 97 new; 1536×1024 sources with a measured floor band, a validator (open floor ≤ 0.05 edge share, horizon, no near-duplicates, contact sheets) and copy-paste prompts per biome (SC-1..8). Queue item 14 GO.
+- **Doc 57:** seven new HQ dungeons, the company climbing from the car park to the penthouse (Level B13, The Hold Line, The Server Pits, Inhuman Resources, The Brand Pit, Hall of Litigation, The Executive Floor): 15 dungeons in all; shapes per visit from doc 53 §4; Lords and supervisors in the directors.json and dungeons.json fields (draft copy, no numbers); 27 files each; slots 7–13 of `themeFor` (existing dungeons keep their stored theme). Queue item 15 GO for ND-1 and ND-2, the rest HOLD.
+- **Evidence:** stage contact sheet `docs/style/character-audit/10-stages.webp`; floor measures in the [work log](worklogs/claude/20261225-claude-creative-002.md).
+- **Open:** the lead's runtime calls (variant choice, `THEME_IDS`, `heroes.ts` stored theme); Tommy approves the dungeon list and the Board's seat count for 13 Lords.
+
+<!-- change: 20261225-codex-character-pilot-001 -->
+### 20261225-codex-character-pilot-001 — art: P-A and P-B character style pilot
+- Date: 2026-12-25 UTC. Codex, queue item 11, `codex/v1-character-pilot` from `8dc63d7`.
+- Delivered the Doc 52 pilot for `knight_a_01`, `cleric_b_06` and `ranger_a_07` in idle and action, plus both Dame Terribly Professional busts. Source atlases total 509,532 bytes. The generated comparison pairs the draft treatments with the shipped cast.
+- Evidence: `python3 -I art-source/character-pilot/validate.py` → `PASS: 2 lossless RGBA atlases, 14 pilot IDs, 12 hero poses, 2 champion busts, and compare.webp.` All 12 existing source art validators pass. Reviewed 40, 75 and 160 px on cream and basalt and a 75 px Crypt-stage composition. [Work log](worklogs/codex/20261225-codex-character-pilot-001.md).
+- Next: Claude prepares the scratch-game comparison for Tommy's treatment choice. The full rollout waits for that decision.
+
+<!-- change: 20261225-claude-character-pick-001 -->
+### 20261225-claude-character-pick-001 — character style: P-B Mascot; rollout GO
+- Date: 2026-12-24 (America/Chicago); actor: Claude; task: character style, branch claude/focused-ptolemy-0g8hln.
+- Reviewed PR #42 (pilot validator PASS; scope art-source/character-pilot/ only), wired both treatments into scratch builds with the 9 px baked outline and showed Tommy matched 390×844 shots (board and battle). Tommy picked P-B Mascot. Merged PR #42 as the style reference (no runtime art changed). Doc 52 §10 is GO with the review's fixes (cleric cooler accent, ranger bow hand clear, readable action poses); queue item 16 opened for the 18-atlas rollout.
+
 <!-- change: 20261225-codex-v1-art-001 -->
 ### 20261225-codex-v1-art-001 — art: v1.0 scrapbook surfaces, stationery and emblems
 - Date: 2026-12-25 UTC. Codex for queue item 10, `codex/v1-art` from `882a6cb`.
 - Delivered 21 source WebPs (2,374,752 bytes) for Doc 48, plus the manifest, validator and display gallery. The Case Files frames have the existing `416 × 416` transparent portrait windows. Character and hero illustrations are on hold.
 - Evidence: `python3 -I art-source/v1-library/validate.py` → `PASS: 21 v1 WebPs, 37 manifest IDs, 20 sprite cells, 2 tileable assets, 2 exact portrait windows.` All 12 existing art validators pass. Reviewed the art against cream and basalt, 28 px emblems and both repeats. [Work log](worklogs/codex/20261225-codex-v1-art-001.md).
 - Next: Claude reviews source, generates runtime art and checks fit and contrast on the screens in Doc 48.
+
+<!-- change: 20261225-codex-v1-art-nemesis-001 -->
+### 20261225-codex-v1-art-nemesis-001 — art: Nemesis additions to the v1 library
+- Date: 2026-12-25 UTC. Codex, queue item 10, Doc 52 §2, `codex/v1-art` on PR #40. Synchronized with `6af5b2b`.
+- Added the dark-kraft B7 trophy with an exact 384 × 336 portrait opening and the B8 plum `NEMESIS DEFEATED` stamp. Updated manifest, validator, gallery and notes.
+- Evidence: `python3 -I art-source/v1-library/validate.py` → `PASS: 23 v1 WebPs, 39 manifest IDs, 20 sprite cells, 2 tileable assets, 3 exact portrait windows.` [Work log](worklogs/codex/20261225-codex-v1-art-nemesis-001.md).

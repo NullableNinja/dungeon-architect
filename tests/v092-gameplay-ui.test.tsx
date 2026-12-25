@@ -418,8 +418,8 @@ describe('R-070: away time on the haul sheet', () => {
   it('hours under two days, days after, and a cap at a month', () => {
     expect(awayText(3.5, false, 12)).toBe('3 h 30 min');
     expect(awayText(50, false, 12)).toBe('2 days');
-    expect(awayText(499_426, true, 12)).toBe('30+ days (supervisors stopped at 12 h)');
-    expect(awayText(13, true, 12)).toBe('13 h (supervisors stopped at 12 h)');
+    expect(awayText(499_426, true, 12)).toBe("30+ days (supervisors' pay tapers off after 30 min)");
+    expect(awayText(13, true, 12)).toBe("13 h (supervisors' pay tapers off after 30 min)");
   });
 });
 
