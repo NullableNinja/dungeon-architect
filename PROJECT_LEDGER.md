@@ -3192,3 +3192,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Numbers** (480 visits a row, Auto): first-visit CEO 17.9% with sudden death off, 25.4% on (guard 15–35%); chapters 2–8 at 22.5 / 18.3 / 20.2 / 29.8 / 22.9 / 14.4 / 13.5%; RE a minute 0.12–0.13 / 0.25–0.27 / 0.39–0.42 at 1× / 2× / 4× in every row, against the raid's 0.20 / 0.39 / 0.79. Event EVs (16 seeds, 133 choices): every non-pact, non-prize choice within ±0.03 RE of walking past; Petty Cash +0.089, pacts +0.051 and +0.056 (exempt). Foes now grow 1.048 a day (v1 1.052; Pandemonium 1.050).
 - **Evidence:** `tsc` 0; `vitest` 1815 passed / 3 load-sensitive failures (two pass alone, one fails the same on the untouched base) / 75 skipped; LONG guards 53 passed (1235 s); build OK; 12 validators PASS; `site-visit.e2e.mjs` 6 passed (adds a rival event and a Petty Cash step). [Work log](worklogs/claude/20261225-claude-ca-v2-p6-001.md).
 - **Shared files touched:** none (CSS only in `src/v04/ui/siteVisit/siteVisit.css`). **Open:** class spread; chapters 7–8 near 14%; drafts of copy and CEO art; P7–P10 not built.
+
+<!-- change: 20261225-claude-v0150-001 -->
+### 20261225-claude-v0150-001 — version 0.15.0: Competitor Analysis wave 1 (rivals, events, Petty Cash, playtest notes)
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merges** wave 1 (`20261225-claude-ca-v2-p5-001`, f6d3cb8; `…-p6-001`, 206e962; merge 5f25714) onto v0.14.0.
+- **Conflicts:**
+  - The ledger: both sides kept.
+  - site-visit.e2e: `page.goto('./')` (the v0.12 live fix) plus the team's `settleAway`.
+- **CSS baseline:** regenerated for siteVisit.css, the team's own sheet.
+- **Balance:** accepted; logged in the [doc 43](docs/43_V1_PLAN.md) decisions log.
+- **Evidence on v1-int 5f25714:** tsc clean; `npm run build` OK; vitest 1881 passed / 76 skipped / 0 failed. Playwright site-visit.e2e plus the fresh tab tour on the new shell: 6 passed (phone and small), so the shell's HQ still opens Competitor Analysis. [Work log](worklogs/claude/20261225-claude-v0150-001.md).
