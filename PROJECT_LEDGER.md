@@ -3041,3 +3041,22 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-2`, merging `d00ead3`.
 - Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
 - Evidence: the incoming merge changes no files in `art-source/` or `src/v04/art/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-2-002.md).
+
+<!-- change: 20261225-codex-character-rollout-3-001 -->
+### 20261225-codex-character-rollout-3-001 — art: Rogue and ranger P-B artwork
+- Date: 2026-12-25 UTC. Codex, queue item 16, rollout 3 of 6, `codex/v1-character-rollout-3` on `ae3f5a3`.
+- Replaced both rogue sheets and Ranger A with rounded P-B sprites. Ranger bow hands stay in front of the leafy shoulder cloaks, with a visible draw on action. Maintained the original file names, 36 appearance IDs and 72 pose indices.
+- Evidence: the unchanged manifest and pilot geometry checks passed for all 72 replaced cells. The runtime slicer matched all 36 strips exactly, the radius-9 outline fit every updated pose, and `tests/v05-art.test.ts` passed 19/19. Reviewed paired sprites at 57 and 85 px on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-3-001.md).
+- Next: the remaining rollout batches and Claude's runtime processing.
+
+<!-- change: 20261225-codex-character-rollout-sync-3-001 -->
+### 20261225-codex-character-rollout-sync-3-001 — sync character rollout 3 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-3`, merging `ea14268`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-3-001.md).
+
+<!-- change: 20261225-codex-character-rollout-sync-3-002 -->
+### 20261225-codex-character-rollout-sync-3-002 — sync character rollout 3 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-3`, merging `1555b50`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/v04/art/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-3-002.md).
