@@ -4440,3 +4440,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - The walk draws them past the agent's stop (off during fights). The Bullseye and CEO sheets cover the floor, so each sheet's kicker shows today's door as a badge from the same lookup. The CEO door's world no longer snaps back a day under its sheet.
 - Evidence: tsc 0; the 16 Site Visit suites + `ca1-art-wiring` 215 passed (new `v2-site-visit-doorways` 4); siteVisit.css baseline 556 → 567 (that entry only); build OK; screenshots at 390×844 DSF 2 looked at and fixed (sheet cover, snap-back, badge overlap). [Work log](worklogs/claude/20261225-claude-ca-rest-001.md).
 - Shared files touched: `tests/fixtures/css-baseline.json` (siteVisit.css entry only).
+
+<!-- change: 20261225-claude-ca-rest-002 -->
+### 20261225-claude-ca-rest-002 — Competitor Analysis: doc 58 §14 guard study re-run; model-fidelity fixes; a report with recommended values
+- Date: 2026-12-25 UTC. Actor: Claude (engineer). Branch `claude/v1-ca-rest`.
+- PR #72's proposal study **did not load** on today's tip (the live 77-card pool broke its v1 lookup); fixed, 23/40 as the integration receipt. Its Contract Terms now match the engine's rules (second aide 0.7/0.8 on its own stream, the Mystery toll before the Mystery, only day 29's Break Room closed); tree price reads `TREE_COST`. No balance number changed.
+- Guards after: 23/40 (`extra_elite_aide` now passes, −4.17; `no_break_room` now fails honestly, −1.88). The shipped-engine study (the authority): every chapter 18.33–33.75 (Slagworks' proposal-model miss is the model's stale leanings), pay below a raid everywhere, class spread fails chapters 3–8.
+- **For the lead** ([report](docs/audits/2026-12-25-ca-guards.md)): Foes +10% → +5% (−4.79); the toll 5% → 20% (−3.96); replace One fewer reroll and No Break Room (no value reaches −3). Card concentration is items 24/25; full meta ch1 is Tommy's.
+- Evidence: proposal study 5 passed, byte-identical twice; shipped-engine study passed its asserted guards; sim tsc clean apart from the untouched `goldfind-equip` pending test; root tsc 0. [Work log](worklogs/claude/20261225-claude-ca-rest-002.md).
