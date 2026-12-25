@@ -3003,6 +3003,32 @@ Each commit must include at least one new change marker. Include date/time with 
   - crew-proof parties (#11, accepted in `20261225-claude-decisions-003`).
 
   The release record follows from release.sh. [Work log](worklogs/claude/20261225-claude-v0112-001.md).
+<!-- change: 20261225-claude-site-visit-build-001 -->
+### 20261225-claude-site-visit-build-001 — Competitor Analysis v1 core loop: engine, screen, unlock, tests
+- Date: 2026-12-25 UTC. Actor: Claude (principal game engineer sub-agent). Worktree from `claude/focused-ptolemy-0g8hln` db38f4c, rebased onto f6cfd0c. One commit; not pushed; version unchanged. Implements doc 54 (approved, §11 lead calls) with the lead's C1 and C2 from doc 58 / docs/43.
+- **Engine** (`src/v04/engine/siteVisit.ts`, `siteVisitData.ts`, `siteVisitText.ts`): a Case Files hero on a 30-day Site Visit; elites on 10 and 20, the Lord on 30, endless Overtime; the d20 table (fight 40, treasure 15, Break Room 10, shop 10, mystery 20, elite 5) with Red Tape ±1 and the pacing guard; 1-of-3 picks from the 8 run skills, 17 run cards and 8 class signatures; fights through the unchanged `simulateBattle`; rewards in raid pots of the frontier, the expense claim capped at 1.25 RE (C2); chapters ×1.08 with a monster tier every 4 chapters (C1); Travel Vouchers (1 per 8 h, hold 3, never expire; spent only when a visit earns the day-20 crate and intel or the Lord's Supply Crate and referral); intel strips the Nemesis's counter for its next visit; seniority, best days, chapters. Deterministic from the company seed and the visit number; optional save fields `siteVisit` / `siteVisits` with repair.
+- **Unlock and guidance**: `site_visits` at the 3rd win in D4 (`unlocks.ts`), its memo line, a Spotlight tour, a Handbook page; HQ directory row and A to Z entry (`rooms.ts`), the department row on HQ › Company (`CompanyScreen.tsx`).
+- **Screen** (`src/v04/ui/siteVisit/`, its own chunk): the prototype's look: day track, stat strip, walk scene on our stage art, d20 reveal, side-scroll fights replaying the engine's events with BattleView's beat grouping, sprites and fx, elite and Lord intros, the pick with Auto-pick after 2.2 s unless tapped, Lost Property, Break Room, Procurement, Mystery and Field Report sheets, Auto, 1×/2×/4×, reduced motion, 44 px targets, text ≥ 12 px, no emoji.
+- **Numbers on this engine** (tools/sim/siteVisit.ts, 480 visits a row, Auto): first visit beats the Lord 20.0% (19.7% over 1,920 visits; 26.2% if Auto signed the Non-compete Clause as the doc's model player does; Auto never signs it, doc 54 §7.3), passes day 20 86.7%; 0.14 / 0.23 / 0.37 RE a minute at 1× / 2× / 4× against a raid's 0.20 / 0.39 / 0.79; seniority 10 39.8%; chapter 5 at seniority 10 16.0%.
+- **Evidence:** `npx tsc --noEmit` exit 0; `npx vitest run --maxWorkers=2` 109 files passed, 1725 tests passed (75 skipped); `LONG_GUARDS=1 npx vitest run tests/v10-balance.test.ts` 53 passed; `npm run build` OK; all 11 `art-source/*/validate.py` PASS; phone smoke (local config, port 4793) 56 passed, incl. the new `site-visit.e2e.mjs` (a full visit to the filed Field Report at 4×, 1.7 min); screenshots at 390×844 DSF 2 in the session scratchpad `site-visit-build/`. [Work log](worklogs/claude/20261225-claude-site-visit-build-001.md).
+- **Open:** a balance call on the ~20% first-visit Lord rate under Auto; doc 54 P3/P4 and doc 58 items not built (Nemesis race line in the main game, the day-20 Nemesis elite, card pinning, Intel past the cap); copy and the rival's name are drafts for the narrative owner.
+
+<!-- change: 20261224-claude-v0112-live-001 -->
+### 20261224-claude-v0112-live-001 — v0.11.2 verified live
+- Date: 2026-12-24 (America/Chicago); actor: Claude; task: V0.11.2 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages a34b602 (bundle index-Bd5tosxJ.js) after 60 s. Live phone smoke: 54 passed .
+
+<!-- change: 20261225-claude-v0120-001 -->
+### 20261225-claude-v0120-001 — version 0.12.0: Competitor Analysis (the core loop)
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- Merges the core-loop build (`20261225-claude-site-visit-build-001`, a6545d0; merge c8573dd on v1-int) onto the v0.11.2 live record. Bumps the version to 0.12.0.
+- Accepts the first-visit Lord rate of about 20% under Auto, logged in the [doc 43](docs/43_V1_PLAN.md) decisions log.
+- **Evidence on v1-int c8573dd:** `npx tsc --noEmit` clean; vitest 1746 passed / 75 skipped. The release gates follow in release.sh. [Work log](worklogs/claude/20261225-claude-v0120-001.md).
+
+<!-- change: 20261225-claude-ledger-fix-001 -->
+### 20261225-claude-ledger-fix-001 — ledger fix: conflict markers removed
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Ledger only.
+- Merge commit 8eea012 (the v0.11.2 live record into v1-int) kept conflict markers around the `20261225-claude-site-visit-build-001` and `20261224-claude-v0112-live-001` entries. Commit b6a10bb removed them and kept both entries. This entry records that fix, since b6a10bb reused the 0.12.0 change id. Lesson: the merge-and-commit chain now checks for markers before committing. [Work log](worklogs/claude/20261225-claude-ledger-fix-001.md).
 
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
@@ -3157,3 +3183,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source 5f8967a0077bc75ea6eef2713a3828c5b699c010 (tree 5581fb021829809aaccd0022c678cd6ddd0388ab) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1705 tests (75 skipped), phone smoke 54/54. Previous deployment 9cea110.
 - Milestone: Speed and fixes: smoother fights, safe benched gear, tab handover, clock skew, away sheet order, crew-proof parties
 - Evidence: [work log](worklogs/claude/20261224-claude-v0112-publish-001.md); live verification follows.
+
+<!-- change: 20261224-claude-v0120-publish-001 -->
+### 20261224-claude-v0120-publish-001 — Publish v0.12.0 to GitHub Pages
+- Date: 2026-12-24 (America/Chicago); actor: Claude; task: V0.12.0 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source 8dd7633ccf87bd7dd8c352d7b6f68d6109282f09 (tree 1d301b814467e611c2e4e5d8f53759131f8434ff) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1746 tests (75 skipped), phone smoke 56/56. Previous deployment a34b602.
+- Milestone: Competitor Analysis: Site Visits, the Field Report and the Nemesis intel
+- Evidence: [work log](worklogs/claude/20261224-claude-v0120-publish-001.md); live verification follows.

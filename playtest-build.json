@@ -1,12 +1,12 @@
 {
-  "version": "0.11.2",
-  "milestone": "Speed and fixes: smoother fights, safe benched gear, tab handover, clock skew, away sheet order, crew-proof parties",
+  "version": "0.12.0",
+  "milestone": "Competitor Analysis: Site Visits, the Field Report and the Nemesis intel",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "5f8967a0077bc75ea6eef2713a3828c5b699c010",
-  "sourceTree": "5581fb021829809aaccd0022c678cd6ddd0388ab",
-  "automatedTests": { "passed": 1705, "total": 1705, "skipped": 75, "phoneSmoke": "54/54" },
+  "sourceCommit": "8dd7633ccf87bd7dd8c352d7b6f68d6109282f09",
+  "sourceTree": "1d301b814467e611c2e4e5d8f53759131f8434ff",
+  "automatedTests": { "passed": 1746, "total": 1746, "skipped": 75, "phoneSmoke": "56/56" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "9cea110"
+  "previousDeployment": "a34b602"
 }
