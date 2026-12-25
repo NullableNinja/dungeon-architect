@@ -11,6 +11,7 @@ import type { Act } from './act';
 import { EventArt } from './events/EventLayer';
 import type { EventCard, EventIcon, EventTone } from './events/eventCards';
 import { RedTapeIcon } from './RedTape';
+import { v1ArtUrl } from './art05';
 import { Preview } from './Unlocks';
 import { isUnlocked } from '../engine/unlocks';
 import { announce } from './a11y/announce'; // v1.0 W5 R-087
@@ -67,7 +68,7 @@ export function BattleIntro({ company, act, manual, onFight, speed = 1, hold = f
     {options.length > 0 && <StanceChips label="Stance for this fight" options={options} value={battleStance(company)} recommended={recommended} onChoose={s => { setTouched(true); act(c => chooseBattleStance(c, s), 'tap'); }} />}
     <div className="v10-intro-actions">
       {target && <button type="button" className="v10-tape-btn" onClick={() => { setTouched(true); act(serveRedTapeComplaint, 'card'); }}>
-        <RedTapeIcon /><span>Red Tape complaint <small>Stun {name(target)} for {RED_TAPE_STUN.turns} turn ({RED_TAPE_STUN.cost} token)</small></span></button>}
+        <RedTapeIcon url={v1ArtUrl('red_tape_complaint') ?? undefined} /><span>Red Tape complaint <small>Stun {name(target)} for {RED_TAPE_STUN.turns} turn ({RED_TAPE_STUN.cost} token)</small></span></button>}
       {served && <small className="v10-tape-served"><RedTapeIcon /> Complaint served: {served} sits out turn 1.</small>}
       <button type="button" className="v4-primary v10-fight-btn" onClick={onFight}>Fight ›{!touched && !hold && <i className="v10-intro-timer" style={{ animationDuration: `${wait}ms` }} aria-hidden="true" />}</button>
     </div>
@@ -82,12 +83,14 @@ const FX_FOR: Partial<Record<string, string>> = { coffee_break: 'heal_sparkle', 
  * ChatGPT's incident emblems arrive: the fire bell, a mug, the crew, the Red Tape bow (a complaint), the winged clock, the
  * exit door, the ledger, the laurel, a spark (the lights), the die (party games).
  */
-export const INCIDENT_ICON: Record<IncidentId, EventIcon> = {
+const INCIDENT_STAND_IN: Record<IncidentId, EventIcon> = {
   fire_drill: { type: 'ui', id: 'alert' }, coffee_break: { type: 'ui', id: 'tavern' }, team_building: { type: 'ui', id: 'crew' },
   hr_complaint: { type: 'emblem', id: 'red_tape' }, double_shift: { type: 'ui', id: 'hustle' }, walkout: { type: 'ui', id: 'leave' },
   audit: { type: 'ui', id: 'handbook' }, performance_review: { type: 'ui', id: 'promotion' }, power_cut: { type: 'ui', id: 'crit' },
   mandatory_fun: { type: 'ui', id: 'roll' },
 };
+/** Doc 48 B5 (PR #40): each incident's own emblem, with the stand-in above as its fallback. */
+export const INCIDENT_ICON = Object.fromEntries(Object.entries(INCIDENT_STAND_IN).map(([id, fallback]) => [id, { type: 'incident', id, fallback }])) as Record<IncidentId, EventIcon>;
 /** The event card for an incident event: a warning a turn ahead (neutral, "Next turn"), then the incident itself. */
 export function incidentCard(e: BattleEvent): EventCard | null {
   const id = e.incident;

@@ -7,7 +7,7 @@ import { COMPONENTS, buyComponent, exportLayout, synergiesOf, type Component } f
 import { FRANCHISE_TILE_IDS, type TileId } from '../src/v04/engine/types';
 import { FranchiseEditor, SelectedPanel, TrayItem, synergyLinks } from '../src/v04/ui/FranchiseEditor';
 import { FloorPlan } from '../src/v04/ui/FloorPlan';
-import { BoardTileIcon, FranchiseTileIcon } from '../src/v04/ui/art05';
+import { BoardTileIcon, FranchiseTileIcon, v1ArtUrl } from '../src/v04/ui/art05';
 import type { Act } from '../src/v04/ui/act';
 import type { BoardTile } from '../src/v04/engine/dungeon';
 
@@ -124,16 +124,19 @@ describe('FloorPlan edit mode and special-room icons', () => {
     expect(html).not.toMatch(/v8-(slot|selected|glow|problem|link)/); // v0.8 board legibility adds its own v8b- and v8-ash classes
     expect(html).not.toContain('aria-pressed');
   });
-  it('marks the selected slot and draws the special rooms as CSS icons without emoji', () => {
+  it('marks the selected slot and draws the special rooms as doc 48 chits without emoji', () => {
     const c = board({ 14: T('furnace'), 15: T('break_room'), 16: T('records') });
     const html = clean(renderToStaticMarkup(<FloorPlan company={c} d={c.dungeons[0]!} follow={false} edit={{ selected: 14, onSlot: () => {} }} />));
     expect(html).toContain('v8-selected');
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain('Edit Furnace (selected)');
     for (const id of FRANCHISE_TILE_IDS) {
-      expect(html).toContain(`data-tile="${id}"`);
-      expect(clean(renderToStaticMarkup(<BoardTileIcon id={id} />))).toContain('v8-tile-icon');
-      expect(clean(renderToStaticMarkup(<FranchiseTileIcon id={id} />))).toContain(`data-tile="${id}"`);
+      // doc 48 B1 (PR #40): the round board chits; the CSS cup, cabinet and grate (`.v8-tile-icon[data-tile]`) are the fallback
+      const chit = v1ArtUrl(`room_${id}`)!;
+      expect(chit, id).toBeTruthy();
+      expect(html).toContain(chit);
+      expect(clean(renderToStaticMarkup(<BoardTileIcon id={id} />))).toContain(chit);
+      expect(clean(renderToStaticMarkup(<FranchiseTileIcon id={id} />))).toContain(chit);
     }
   });
 });

@@ -38,6 +38,7 @@ Codex art stack (art wire 2026-12-23; also skipped while a manifest is absent) -
 - town/<stem>.webp        doc 59 Town art (art-source/town-library): base layers (baked afterwards), lit overlays and
                           animated parts cropped to their boxes, the tileable strips and interior bands; boxes in
                           artLibrary.json `town`
+- v1/<id>.webp            doc 48 v1.0 art (art-source/v1-library) at the runtime sizes of the pieces they replace
 - competitor/<id>.webp    doc 58 section 15 (art-source/competitor-library): CEOs and busts (baked afterwards), doors,
                           icons 128x128 and the report kit; the AV-1 walk panels go to stages/<biome>-walk_<n>.webp
 - fx `states` entries (loot sack, vault door) also get fx/<id>-<state>.webp per named state; ground-anchored
@@ -735,6 +736,35 @@ def paper_kit(w: Writer, anomalies: list[str]) -> dict:
     return meta
 
 
+V1_SIZES = {'binder_page_v1': (640, 960), 'frame_story_v1': (384, 576), 'frame_champion_v1': (384, 576), 'seating_chart': (768, 192),
+            'mugshot_wall': (256, 256), 'synergy_thread': (256, 32), 'synergy_pin': (64, 64), 'nemesis_trophy': (384, 384),
+            'letterhead_promotion': (1024, 256)}
+V1_KIND_SIZES = {'stamp': (384, 192), 'icon': (128, 128), 'kit': (128, 128), 'tab': (384, 128)}
+
+
+def v1_library(w: Writer, anomalies: list[str]) -> list[str]:
+    """Doc 48 (queue item 10): art-source/v1-library -> v1/<id>.webp at the runtime sizes of the pieces they replace
+    (the company-library binder and frames, ui-kit stamps, 128 px icons); opaque surfaces q82, the rest q86 with alpha."""
+    lib = root / 'art-source' / 'v1-library'
+    if not (lib / 'manifest.json').exists():
+        return []
+    sheets: dict[str, Image.Image] = {}
+    done = []
+    for e in json.loads((lib / 'manifest.json').read_text())['entries']:
+        if e['file'] not in sheets:
+            sheets[e['file']] = Image.open(lib / e['file'])
+        im = crop(sheets[e['file']], e) if 'x' in e else sheets[e['file']]
+        if im.size != (e['width'], e['height']):
+            anomalies.append(f"v1-library/{e['id']}: {im.size} is not {e['width']}x{e['height']}"); continue
+        size = V1_SIZES.get(e['id']) or V1_KIND_SIZES.get(e['kind'])
+        if e['alpha']:
+            w.save(im.convert('RGBA'), out / 'v1' / f"{e['id']}.webp", size, quality=86)
+        else:
+            w.save(im.convert('RGB'), out / 'v1' / f"{e['id']}.webp", size, quality=82)
+        done.append(e['id'])
+    return done
+
+
 def competitor(w: Writer, anomalies: list[str]) -> dict:
     """Doc 58 section 15 (queue item 18): art-source/competitor-library -> runtime, keyed by the manifest ids.
 
@@ -904,7 +934,7 @@ def main(argv: list[str] | None = None) -> None:
         library = {'ui': ui_kit(w, anomalies), 'biome': biome_meta, 'gear': gear(w, anomalies),
                    'traps': traps(w, anomalies), 'portraits': portraits(w, anomalies), 'theme': theme(w, anomalies),
                    'paperKit': paper_kit(w, anomalies), 'boardKit': board_kits(w, anomalies, sorted(legacy_boards)),
-                   'town': town(w, anomalies), 'competitor': competitor(w, anomalies)}
+                   'town': town(w, anomalies), 'competitor': competitor(w, anomalies), 'v1': v1_library(w, anomalies)}
         scenery(w, anomalies)
         written = w.results()
     # Remove outputs that no longer correspond to any source (renamed/removed art).

@@ -19,7 +19,9 @@ export type EventIcon =
   | { type: 'skill'; id: SkillId }
   | { type: 'ui'; id: 'gold' | 'soul' | 'card' | 'crew' | 'might' | 'alert' | 'tavern' | 'handbook' | 'hustle' | 'leave' | 'promotion' | 'roll' | 'crit' }
   /** v1.0 polish: a ui-kit emblem (the paper-kit stand-ins until the incident emblems of docs/48 arrive). */
-  | { type: 'emblem'; id: 'red_tape' };
+  | { type: 'emblem'; id: 'red_tape' }
+  /** Doc 48 B5: a Workplace Incident's emblem (v1/incident_<id>.webp), with the stand-in it replaces as the fallback. */
+  | { type: 'incident'; id: string; fallback: EventIcon };
 /** An fx-library effect to play over the icon; `state` names one frame of a 'states' entry (sack/vault). */
 export interface EventFx { id: string; state?: string }
 export interface EventCard {

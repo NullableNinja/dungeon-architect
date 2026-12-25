@@ -79,6 +79,12 @@ export const directorStripUrl = (theme: ThemeId): string | undefined => fileUrl(
 export const directorPortraitUrl = (theme: ThemeId): string | undefined => fileUrl('directors', `portrait_${theme}`);
 /** Any company-library entry by its manifest id (talent_hr_01, grade_3, frame_card, binder_page, objective_win…). */
 export const companyArtUrl = (id: string): string | undefined => fileUrl('company', id);
+/** Doc 48 v1.0 art (v1/<id>.webp, art-source/v1-library manifest ids), or undefined while it is not in the build. */
+export const v1ArtUrl = (id: string): string | undefined => fileUrl('v1', id);
+/** Doc 48 A1, A2, A4: the scrapbook binder page, story and champion frames and CASE CLOSED stamp replace the v0.9 ones. */
+const V1_CASE_FILES: Record<string, string> = { binder_page: 'binder_page_v1', frame_story: 'frame_story_v1', frame_champion: 'frame_champion_v1', stamp_case_closed: 'stamp_case_closed' };
+/** Case Files art by its company-library id: doc 48's piece when it is in the build, else the company-library one. */
+export const caseFilesArtUrl = (id: string): string | undefined => (V1_CASE_FILES[id] ? v1ArtUrl(V1_CASE_FILES[id]!) : undefined) ?? companyArtUrl(id);
 
 // ---------- v0.9 theme-library (docs/39): the infernal scrapbook's paper world ----------
 /** URL of a processed theme-library asset (surfaces, edges, seals, stationery, tapes, embers), or undefined if absent. */
@@ -276,6 +282,8 @@ export function DivisionTileIcon({ id, className = '', style }: { id: DivisionTi
 }
 /** v0.8 franchise: CSS-drawn icon for a special room (no art yet, no emoji); the drawing comes from v09-remodel.css by `data-tile`. */
 export function FranchiseTileIcon({ id, className = '', style }: { id: FranchiseTileId; className?: string; style?: CSSProperties }) {
+  const chit = v1ArtUrl(`room_${id}`); // doc 48 B1: the Remodel special rooms as round board chits (the CSS cup, cabinet and grate stay the fallback)
+  if (chit) return <Icon url={chit} fallback="▫️" name={id} kind="tile" className={className} style={style} />;
   return <span className={`v5-icon v5-icon-fallback v5-icon-tile v8-tile-icon ${className}`} data-tile={id} role="img" aria-label={FRANCHISE_TILE_TEXT[id].name} title={FRANCHISE_TILE_TEXT[id].name} style={style}><i aria-hidden="true" /></span>;
 }
 /**

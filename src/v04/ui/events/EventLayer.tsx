@@ -5,7 +5,7 @@ import { FX } from '../../engine/fx';
 import type { Landing, RaidState } from '../../engine/raid';
 import { UiIcon } from '../art';
 import { RedTapeIcon } from '../RedTape'; // v1.0 polish: the HR complaint incident's stand-in art
-import { BoardTileIcon, EffectSprite, FxSprite, TrapIcon, fxUrl } from '../art05';
+import { BoardTileIcon, EffectSprite, FxSprite, TrapIcon, fxUrl, v1ArtUrl } from '../art05';
 import { EMPTY_QUEUE, cardDurationMs, cardsForChange, cardsForEntry, queueReducer, type EventCard } from './eventCards';
 import './events.css';
 import { announce } from '../a11y/announce'; // v1.0 W5 R-087
@@ -39,7 +39,8 @@ function FxStateFrame({ id, state }: { id: string; state: string }) {
 }
 
 function EventIconArt({ card }: { card: EventCard }) {
-  const i = card.icon;
+  const i = card.icon.type === 'incident' && !v1ArtUrl(`incident_${card.icon.id}`) ? card.icon.fallback : card.icon;
+  if (i.type === 'incident') return <img className="v5-icon v5-icon-tile" src={v1ArtUrl(`incident_${i.id}`)} alt="" aria-hidden="true" draggable={false} />;
   if (i.type === 'trap') return <TrapIcon trap={i.id} />;
   if (i.type === 'skill') return <EffectSprite skill={i.id} />;
   if (i.type === 'ui') return <UiIcon name={i.id} />;

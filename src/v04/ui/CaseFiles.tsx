@@ -5,7 +5,7 @@ import {
   shredValue, specialCards, type AlbumPageId,
 } from '../engine/album';
 import type { ClassId } from '../engine/types';
-import { CharacterSprite, companyArtUrl } from './art05';
+import { CharacterSprite, caseFilesArtUrl } from './art05';
 import { albumPageTitle } from '../engine/text07';
 import { Drawer } from './paper';
 import type { Act } from './act';
@@ -45,7 +45,7 @@ const url = (u: string) => `url("${u}")`;
  * v0.9: drawn on the company-library binder art (binder_page, card frames, page tabs, Case Closed stamp) when it is
  * delivered; each piece falls back to the code-drawn look on its own.
  */
-export function CaseFilesBinder({ company, act, initialPage, artUrl = companyArtUrl }: { company: CompanyState; act: Act; initialPage?: AlbumPageId; artUrl?: ArtUrl }) {
+export function CaseFilesBinder({ company, act, initialPage, artUrl = caseFilesArtUrl }: { company: CompanyState; act: Act; initialPage?: AlbumPageId; artUrl?: ArtUrl }) {
   const [page, setPage] = useState<AlbumPageId>(initialPage ?? claimablePages(company)[0] ?? PAGE_IDS[0]!);
   const progress = pageProgress(company, page);
   const special = page === SPECIAL_PAGE;

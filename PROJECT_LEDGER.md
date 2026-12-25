@@ -3910,3 +3910,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Codex, queue item 10, Doc 52 §2, `codex/v1-art` on PR #40. Synchronized with `6af5b2b`.
 - Added the dark-kraft B7 trophy with an exact 384 × 336 portrait opening and the B8 plum `NEMESIS DEFEATED` stamp. Updated manifest, validator, gallery and notes.
 - Evidence: `python3 -I art-source/v1-library/validate.py` → `PASS: 23 v1 WebPs, 39 manifest IDs, 20 sprite cells, 2 tileable assets, 3 exact portrait windows.` [Work log](worklogs/codex/20261225-codex-v1-art-nemesis-001.md).
+
+<!-- change: 20261225-claude-chatgpt-int-v1art-001 -->
+### 20261225-claude-chatgpt-int-v1art-001 — doc 48 v1.0 art processed and partly wired (item 10)
+- Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. Follows the merge of #40 (validator PASS: 23 WebPs, 39 ids).
+- **Processed:** new `v1_library` step, 39 files in `v1/`.
+- **Wired:** the ten Workplace Incident emblems (battle event cards), the Red Tape complaint (battle intro), Case Files' binder page, story and champion frames and CASE CLOSED stamp, the Remodel special-room chits; every one keeps its stand-in as the fallback.
+- **Not wired:** letterhead, the five other stamps and NEMESIS DEFEATED, seating chart, division tabs, mugshot wall, photo kit, permit and Remodel emblems, synergy thread and pin, the Nemesis trophy.
+- **Evidence:** tsc 0; 108 tests in the five affected files passed (two test files updated to the new art). [Work log](worklogs/claude/20261225-claude-chatgpt-int-v1art-001.md).
+

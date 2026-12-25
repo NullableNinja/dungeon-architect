@@ -25,7 +25,7 @@ import { CareerPanel } from '../src/v04/ui/CareerPanel';
 import { walletGuide, CurrencySheet } from '../src/v04/ui/CurrencySheet';
 import { LeaveConfirm } from '../src/v04/ui/RaidView';
 import { CaseFilesBinder } from '../src/v04/ui/CaseFiles';
-import { companyArtUrl } from '../src/v04/ui/art05';
+import { caseFilesArtUrl, companyArtUrl, v1ArtUrl } from '../src/v04/ui/art05';
 import { specialFlavorFor } from '../src/v04/ui/describe';
 import { EXPLAINERS, handbookPage, GLOSSARY } from '../src/v04/ui/help/handbook';
 import { PAGE_IDS, SPECIAL_PAGE, albumPage, specialCards } from '../src/v04/engine/album';
@@ -301,10 +301,12 @@ describe('Case Files binder art', () => {
   };
   it('draws binder_page, the card frames, the page tabs and the Case Closed stamp on a completed page', () => {
     const out = html(<CaseFilesBinder company={full()} act={act} initialPage={PAGE_IDS[0]} />);
-    expect(out).toContain(companyArtUrl('binder_page')!);
+    // doc 48 (PR #40): the scrapbook binder page and CASE CLOSED stamp replace the v0.9 ones; the rest stay company-library
+    expect(caseFilesArtUrl('binder_page')).toBe(v1ArtUrl('binder_page_v1'));
+    expect(out).toContain(caseFilesArtUrl('binder_page')!);
     expect(out).toContain(companyArtUrl('frame_card')!);
     expect(out).toContain(companyArtUrl(`page_${PAGE_IDS[0]}`)!);
-    expect(out).toContain(companyArtUrl('stamp_case_closed')!);
+    expect(out).toContain(caseFilesArtUrl('stamp_case_closed')!);
     expect(out).toContain('data-case-closed');
   });
   it('places the portrait in the manifest window (48, 64, 416 × 416 on a 512 × 768 card)', () => {
@@ -317,8 +319,9 @@ describe('Case Files binder art', () => {
   });
   it('Special Cases use the story and champion frames', () => {
     const out = html(<CaseFilesBinder company={full()} act={act} initialPage={SPECIAL_PAGE} />);
-    expect(out).toContain(companyArtUrl('frame_story')!);
-    expect(out).toContain(companyArtUrl('frame_champion')!);
+    expect(out).toContain(caseFilesArtUrl('frame_story')!);
+    expect(out).toContain(caseFilesArtUrl('frame_champion')!);
+    expect(caseFilesArtUrl('frame_story')).toBe(v1ArtUrl('frame_story_v1')); // doc 48 A2
     expect(specialCards().some(s => s.kind === 'champion')).toBe(true);
   });
   it('falls back to the code-drawn binder when the art is missing', () => {
