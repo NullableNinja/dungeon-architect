@@ -4808,3 +4808,20 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Decision (lead, delegated):** keep the -003 retune (`VISIT.dayGrowth` 1.047, Pandemonium 1.049, Undertow CEO hit 1.41); a row in [doc 43](docs/43_V1_PLAN.md)'s decisions log.
 - Merged e9ff66d with a merge commit. Conflicts: css-baseline (took v1-next's lower baselines; siteVisit.css 567, this branch's real count) and the ledger (both histories kept). v1-next's VQ-01/VQ-02 and the 6^0.75 sudden-death heals arrive; the heal exponent acts only in the main game's raids.
 - Gates on the merge: tsc 0; vitest 190 files, 2405 passed / 130 skipped / 0 failed; CEO win-rate study byte-identical to before the merge (first visit 27.92, chapters 18.33–33.33); `LONG_GUARDS` 54/54 (431 s); build OK; 16 validators PASS; e2e 107 passed / 1 skipped (existing) / 0 failed / 0 flaky. [Work log](worklogs/claude/20261225-claude-ca-rest-007.md).
+
+<!-- change: 20261225-claude-v0250-001 -->
+### 20261225-claude-v0250-001 — version 0.25.0: the pop-up family, the art and copy wiring, Competitor Analysis leftovers, Vera's round-2 fix
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merged on v0.24.0 through `claude/v1-next`.** All four came from cloud sessions; each merged the integration itself first.
+  - **Pop-up family** (`claude/v1-popups` 7186a94, `20261225-claude-popups-001..005`, doc 66): 18 pop-ups on the shell Takeover/Popup, including Package A's review letter. Older sheets went from 5,203 to 5,065 selectors.
+  - **Art and copy wiring** (`claude/v1-v1-wire` 985d24c, `20261225-claude-v1-wire-001..002`): the doc 48 art, class glyphs outside the raid, item 13's copy (113 of 121 rows applied), class lines and room pools. Lead resolutions:
+    - `ShiftReport.tsx` keeps the pop-up frame with the wire copy ("Shift summary", "Time on shift", "Close report").
+    - The promotion letterhead rule moved to `system/system.css` as `.v1-ceremony .ds-letter.v1-letter`, since older sheets may not grow.
+  - **Competitor Analysis leftovers** (`claude/v1-ca-rest` c5b640c, `20261225-claude-ca-rest-001..007`): the walk's doorway layer, the Chaperone echo, the Merger hooks, guard fixes that need no balance change, and bounded CEO and elite fights. The three-number retune (dayGrowth 1.047, Pandemonium 1.049, Undertow CEO hit 1.41) has its decision row in doc 43. `siteVisit.css`'s baseline moves to 567, its own sheet's count.
+  - **Vera round 2** (`claude/v1-qa-vera` 9fb9b73): VQ-25 fixed. Overtime's Clock out could pay the whole bank twice.
+- **Gates on the candidate before the last two merges:** tsc 0; full vitest 2405 passed, 0 failed; `LONG_GUARDS=1` v10 + pkgA + replay 61/61.
+- **After them:** tsc 0; CSS lint, pkgA-projects and every Site Visit suite 246/246.
+- **Open from Vera:**
+  - The roaming 8–12 h frontier win read 70.4% on one run against the 55–70% band (doc 44 §9 noise 3–5 points). To be re-checked on the v1.0 candidate.
+  - Save-code rerolls are deferred (decision: save codes are the player's own backup).
+- Full gates in `release.sh 0.25.0`. [Work log](worklogs/claude/20261225-claude-v0250-001.md).
