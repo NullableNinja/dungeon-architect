@@ -1,0 +1,18 @@
+.pp-scene { position: absolute; inset: 0; background: url(../shared/boards/basement.webp) center / cover; }
+.pp-scene::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(36 28 26 / .3), transparent 30%, transparent 70%, rgb(36 28 26 / .6)); }
+.pp-dock { position: absolute; left: 10px; right: 10px; bottom: 26px; display: flex; justify-content: space-between; gap: 8px; }
+.pp-dock .ds-btn--buy .ds-i { width: 14px; height: 14px; }
+.pp-letter { position: relative; margin: 90px auto 0; width: 300px; padding: 56px 18px 22px; border-radius: 4px; text-align: center; color: var(--text);
+  background: linear-gradient(rgb(62 104 158 / .12) 1px, transparent 1px) 0 6px / 100% 26px, var(--v9-page); box-shadow: var(--lift-3); }
+.pp-letter-seal { position: absolute; left: 50%; top: -44px; width: 96px; height: 96px; margin-left: -48px; }
+.pp-letter .ds-h-display { margin: 8px 0 12px; }
+.pp-ledger { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; text-align: left; font: 700 var(--t-body)/1.2 var(--f-body); }
+.pp-ledger b { font: 400 var(--t-h2)/1 var(--f-hand); color: var(--role-crew-ink); }
+.pp-stamp { position: absolute; right: -6px; top: 70px; width: 120px; height: 50px; transform: rotate(-10deg); mix-blend-mode: multiply; }
+.pp-cta { position: absolute; left: 20px; right: 20px; bottom: 96px; }
+.ds-takeover.is-open .pp-letter { animation: pp-rise var(--m-push) var(--e-emph) both; }
+.ds-takeover.is-open .pp-stamp { animation: pp-stamp calc(260ms * var(--k)) cubic-bezier(.3,1.6,.6,1) both; animation-delay: calc(420ms * var(--k)); }
+@keyframes pp-rise { from { transform: translateY(40px) scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pp-stamp { from { transform: rotate(-10deg) scale(1.8); opacity: 0; } to { transform: rotate(-10deg) scale(1); opacity: 1; } }
+:root[data-motion='reduced'] .ds-takeover.is-open .pp-letter, :root[data-motion='reduced'] .ds-takeover.is-open .pp-stamp { animation: ds-fade-in calc(150ms * var(--k)) linear both; }
+.pp-sheet-list { display: grid; gap: 8px; }

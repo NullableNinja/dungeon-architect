@@ -38,6 +38,7 @@ import { RED_TAPE_STUN, type StanceId } from './battleControls'; // v0.10 battle
 import { incidentsOpen, setStance, stanceAt, stanceOptions, stancesOpen } from './stances'; // v0.10 battle controls
 import { isNemesisSlot, nemesisHeroes, nemesisIdentity, nemesisLines, nemesisTrapMult, nemesisVisit, settleNemesis, type NemesisOutcome, type RaidNemesis } from './nemesis'; // v1.0 docs/50
 import { directiveMods, pctMult, raidDirectiveMods, spendDirective, type DirectiveId } from './boardMeeting'; // v1.0 R-061
+import { afterRaid } from './outcomeHooks'; // Package A seam (stars, Petty Cash)
 import { SKIP_TEXT, activeDivision, divisionBattleMods, divisionLanding, divisionParty, divisionRaidFields, heatTick, isDivisionTile, newDivisionDungeon, parcelGems, type BranchId, type SkipTile } from './divisions';
 
 export type RaidStage = 'roll' | 'battle' | 'pick' | 'build' | 'memo' | 'fork';
@@ -867,16 +868,16 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   const { lossStreak: streak, ...kept } = next; // v0.9.2 R-071: losses in a row live on the company, so a reload keeps them
   const losses = won ? 0 : (streak ?? 0) + 1;
   if (losses >= AUTOPILOT.pauseAfterLosses) outcome.autopilotPause = { losses }; // v1.0 readiness #2
-  const done: CompanyState = {
+  const done: CompanyState = afterRaid({ // Package A seam: stars and the Petty Cash envelope (outcomeHooks.ts)
     ...kept, raid: null, lastOutcome: outcome, ...(won ? {} : { lossStreak: losses }),
     counters: { ...next.counters, raidsWon: next.counters.raidsWon + (won ? 1 : 0), raidsLost: next.counters.raidsLost + (won ? 0 : 1) },
     // v0.8 exploit fix X-03: the tavern only refreshes after a raid that got somewhere (the A-05 exit-toll test: not a
     // Leave before any fight or boss gate), so a turn-0 Leave can't re-roll the recruits for free.
     tavern: exitToll ? refreshTavern(next) : next.tavern,
-  };
+  }, r, c);
   if (!done.prefs?.autoEquip) return done;
   const equipped = autoEquip(done);
-  return { ...equipped.company, lastOutcome: { ...outcome, issued: equipped.changes.length } };
+  return { ...equipped.company, lastOutcome: { ...done.lastOutcome!, issued: equipped.changes.length } };
 }
 /** v1.0 readiness #12: the gold an Exit Interview voucher past the cap pays: the dearest hire on offer (at least a base hire). */
 export function overflowVoucherGold(c: CompanyState): number {

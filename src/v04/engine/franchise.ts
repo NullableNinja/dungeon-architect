@@ -9,6 +9,7 @@ export type Plan = Pick<DungeonState, 'tiles' | 'chords' | 'shape'>;
 import type { CompanyState } from './company';
 import type { RaidState } from './raid';
 import type { Hero } from './heroes';
+import { perkPermits } from './stars'; // Package A 05: review perks (seam)
 
 export { FRANCHISE_TILE_TEXT };
 
@@ -277,7 +278,9 @@ export const permitAllowance = (n: number) => Math.min(FRANCHISE.permitsMax, FRA
 export const goldPerPermit = (n: number) => Math.round(FRANCHISE.goldPerPermitBase * FRANCHISE.goldPerPermitGrowth ** Math.max(0, n - 1));
 /** Permits committed to this floor plan: bought components plus fit-out levels. */
 export const permitsSpent = (d: DungeonState) => d.tiles.reduce((t, tile) => t + (tile.paid?.permits ?? 0) + (tile.fit ?? 0) * FRANCHISE.fitPermits, 0);
-export const permitsLeft = (d: DungeonState) => Math.max(0, permitAllowance(d.n) - permitsSpent(d));
+/** Package A 05: a dungeon's permits, with its review perks (+1 permit here). */
+export const dungeonPermits = (d: DungeonState) => permitAllowance(d.n) + perkPermits(d);
+export const permitsLeft = (d: DungeonState) => Math.max(0, dungeonPermits(d) - permitsSpent(d));
 /** The franchise fee in gold for opening dungeon n (0 while `feePotPct` is 0: clearing the previous dungeon is the fee). */
 export const franchiseFee = (n: number) => Math.round(raidPot(n, 1, false) * FRANCHISE.feePotPct / 100);
 
@@ -606,7 +609,7 @@ export function planLayout(c: CompanyState, n: number, bp: Blueprint): LayoutPla
   const pool = d.tiles.map((tile, from) => ({ tile, from })).filter(p => p.from > 0 && p.tile.kind !== 'corridor');
   const laid = arrange(pool, template);
   const kept = laid.tiles.filter((t): t is BoardTile => !!t);
-  let permits = Math.max(0, permitAllowance(d.n) - kept.reduce((s, t) => s + (t.paid?.permits ?? 0) + (t.fit ?? 0) * FRANCHISE.fitPermits, 0));
+  let permits = Math.max(0, dungeonPermits(d) - kept.reduce((s, t) => s + (t.paid?.permits ?? 0) + (t.fit ?? 0) * FRANCHISE.fitPermits, 0));
   let gold = 0, used = 0;
   const buy: ComponentId[] = [];
   // v0.9 Remodel: tiles the code leaves out stock their levels; bought rooms and traps take stocked levels first.

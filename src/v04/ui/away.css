@@ -61,14 +61,7 @@
 .v8-stamp-slam .v6-stamp { animation: v8-slam 260ms var(--v8-spring) both; }
 .v8-away:has(.v8-stamp-slam) .v6-sheet { animation: v8-nudge 120ms 180ms var(--v8-ease-out) both; }
 
-/* Paper chits flying to the wallet (z5: in hand) */
-.v8-chit {
-  position: fixed; z-index: 80; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; pointer-events: none;
-  background: var(--gold6, #e7b84c); box-shadow: 1px 2px 0 var(--pm-edge-gold, #8a5a1c), inset 1px 1px 0 #fff1c2;
-}
-.v8-chit.soul { background: #9b7bffcc; box-shadow: 1px 2px 0 var(--pm-edge-arcane, #5b3fc0), inset 1px 1px 0 rgb(255 255 255 / .4); }
-.v8-odo { font: inherit; font-variant-numeric: tabular-nums; }
-.v8-odo[data-rolling] { color: var(--gold6, #e7b84c); }
+/* Package D §6: the chits and the odometer moved to system/feel.css (system/collect.ts, system/Odometer.tsx). */
 
 @keyframes v8-fade { from { opacity: 0; } }
 @keyframes v8-rise { from { transform: rotateX(-90deg); opacity: 0; } 30% { opacity: 1; } to { transform: rotateX(0); } }
