@@ -4,47 +4,47 @@
     {
       "index": 0,
       "title": "Intern",
-      "line": "New title, new badge. The coffee pot is still facing disciplinary action."
+      "line": "Temporary badge issued. The coffee pot will show you around."
     },
     {
       "index": 1,
       "title": "Associate",
-      "line": "New title issued. Please choose a career path before the ink dries."
+      "line": "Associate badge issued. Open Crew to choose a career path."
     },
     {
       "index": 2,
       "title": "Specialist",
-      "line": "New title issued. Your desk drawer now counts as specialist equipment."
+      "line": "Specialist badge issued. The desk drawer is now specialist equipment."
     },
     {
       "index": 3,
       "title": "Senior Specialist",
-      "line": "New title issued. Colleagues may now ask if you have a minute."
+      "line": "Senior Specialist. Colleagues may now ask if you have a minute."
     },
     {
       "index": 4,
       "title": "Lead",
-      "line": "New title issued. Your name goes at the top of the late-shift sheet."
+      "line": "Lead badge issued. The late-shift sheet has a new name at the top."
     },
     {
       "index": 5,
       "title": "Principal",
-      "line": "New title issued. You can finally sign the form that requests more forms."
+      "line": "Principal. You can sign the form that requests more forms."
     },
     {
       "index": 6,
       "title": "Distinguished",
-      "line": "New title issued. The clerk had to widen the nameplate."
+      "line": "Distinguished. The clerk had to widen the nameplate."
     },
     {
       "index": 7,
       "title": "Legend",
-      "line": "New title issued. Your old nameplate is now in the archives."
+      "line": "Legend. The old nameplate has gone into the archive."
     },
     {
       "index": 8,
       "title": "Legendary Distinction",
-      "line": "New title issued. The binder gets a fresh tab for this one."
+      "line": "Distinction recorded. The binder gets a new tab."
     }
   ],
   "paths": {
@@ -59,7 +59,7 @@
       },
       "foreman": {
         "name": "Foreman",
-        "flavor": "Gets fresh hinges into the upgrade budget by reusing the old invoice."
+        "flavor": "Gets a new hinge through Procurement by filing it with the old invoice."
       }
     },
     "slime_intern": {
@@ -498,29 +498,29 @@
     }
   },
   "choose": [
-    "Choose the work you want on your new badge. The desk assignment stays put.",
-    "Pick a career path for this Associate. The other forms go back in the drawer.",
-    "This Associate is eligible for a specialty. Select the duties to add to the file.",
-    "Choose a role to put on the record. A later change takes a respec."
+    "Choose a career path for this employee. Their post stays the same.",
+    "Pick a specialty for this Associate. The first choice is free.",
+    "Choose the duties to add to the personnel file.",
+    "File a career path now, or leave it open. Switching paths costs gems."
   ],
   "promotion": [
-    "Merger filed. The resulting employee moves to the next rarity.",
-    "Merger complete. The combined employee can collect the upgraded badge.",
-    "Merger approved. There is a single personnel file stamped at the higher rarity.",
-    "Merger complete. Archive the old records under Combined Operations."
+    "Merger filed. The keeper moves up one rarity.",
+    "Merger complete. Issue the higher-rarity badge to the keeper.",
+    "Merger approved. Keep one personnel file and stamp it at the new rarity.",
+    "Merger filed under Combined Operations."
   ],
   "renewal": {
     "offer": [
-      "This employee is at the cap. Optional Renewal spends souls to restart and earn a star.",
-      "The cap is full. Choose Renewal to restart with a star and keep the assigned career path.",
-      "Renewal is optional. This employee starts over with a star and keeps their gear.",
-      "The Renewal slip is open. The employee can start over with a star or keep the current level."
+      "This employee is at the cap. Spend souls to restart at level 1 with a star, or keep the level.",
+      "Renewal is available. The employee restarts at level 1 with a star and keeps their career path.",
+      "Renewal is optional. The employee restarts at level 1 with a star and keeps their gear.",
+      "Keep this employee’s level, or spend souls on Renewal for a star and a higher cap."
     ],
     "ceremony": [
-      "Renewal filed. The employee starts over with a star, the same name and the same gear.",
-      "The new star is on the badge. The face and gear on file still match.",
-      "The career level starts over. The employee keeps the chosen path and gains a star.",
-      "Renewal complete. The employee can keep the old uniform and add the star."
+      "Renewal filed. Level 1 and a new star. The name and gear stay in the file.",
+      "The star is on the badge. The old uniform still fits.",
+      "The employee restarts at level 1, keeps their path and earns a star.",
+      "Renewal complete. Issue a second line on the badge for the new star."
     ]
   }
 }

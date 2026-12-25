@@ -2938,3 +2938,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-character-pick-001 — character style: P-B Mascot; rollout GO
 - Date: 2026-12-24 (America/Chicago); actor: Claude; task: character style, branch claude/focused-ptolemy-0g8hln.
 - Reviewed PR #42 (pilot validator PASS; scope art-source/character-pilot/ only), wired both treatments into scratch builds with the 9 px baked outline and showed Tommy matched 390×844 shots (board and battle). Tommy picked P-B Mascot. Merged PR #42 as the style reference (no runtime art changed). Doc 52 §10 is GO with the review's fixes (cleric cooler accent, ranger bow hand clear, readable action poses); queue item 16 opened for the 18-atlas rollout.
+
+<!-- change: 20261225-codex-v1-copy-pass-001 -->
+### 20261225-codex-v1-copy-pass-001 — copy: Doc 55 house-voice pass
+- Date: 2026-12-25 UTC. Codex, queue item 13, `codex/v1-copy-pass` from `6af5b2b`.
+- Revised 13 authorized content JSON files, with 380 generic lines, 320 class lines, 300 employee names, 12 room names per theme and a 121-row code-held table in the PR. The new class and room pools are ready for runtime wiring.
+- Evidence: full Vitest 1,684 passed, 75 skipped. Focused gates and regressions 245 passed. TypeScript and the UI-kit validator passed. [Work log](worklogs/codex/20261225-codex-v1-copy-pass-001.md).

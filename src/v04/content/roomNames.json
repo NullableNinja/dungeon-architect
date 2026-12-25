@@ -3,35 +3,43 @@
   "themes": {
     "basement": [
       "The Copy Room", "Lost & Found", "Boiler Annex", "Spare Chair Store",
-      "The Coat Cupboard", "Cellar Reception", "The Sample Rack", "Unclaimed Desks"
+      "The Coat Cupboard", "Cellar Reception", "The Sample Rack", "Unclaimed Desks",
+      "Lamp Repair", "The Folding Desk", "Receipt Intake", "Second-Hand Furniture"
     ],
     "crypt": [
       "Cold Case Storage", "Obituary Desk", "The Wakes Office", "Last Rites Archive",
-      "Urn Registry", "Headstone Records", "The Night Chapel", "Next of Kin Desk"
+      "Urn Registry", "Headstone Records", "The Night Chapel", "Next of Kin Desk",
+      "Wake Seating", "Extinguished Records", "Coffin Returns", "The Quiet Queue"
     ],
     "vault": [
       "Petty Cash Annex", "Coin Counting Room", "The Safe Deposit", "Bond Registry",
-      "Collateral Cage", "Unclaimed Interest", "The Receipt Vault", "Treasury Audit Bay"
+      "Collateral Cage", "Unclaimed Interest", "The Receipt Vault", "Treasury Audit Bay",
+      "The Ledger Cage", "Matured Holdings", "Cash Bag Repair", "Assay Desk"
     ],
     "sewer": [
       "The Sump Office", "Backflow Control", "The Lost Glove Rack", "Runoff Records",
-      "Valve Inspection", "Sludge Intake", "Condensation Desk", "Spare Gasket Store"
+      "Valve Inspection", "Sludge Intake", "Condensation Desk", "Spare Gasket Store",
+      "Drainage Survey", "The Silt Archive", "Pressure Testing", "Pump Duty Desk"
     ],
     "foundry": [
       "The Punch Clock", "Mold Dispatch", "Refractory Stores", "Quality Casting",
-      "The Scrap Counter", "Cooling Bay", "Furnace Inspection", "Shift Tools Office"
+      "The Scrap Counter", "Cooling Bay", "Furnace Inspection", "Shift Tools Office",
+      "Kiln Scheduling", "Fastener Returns", "Casting Inquiries", "The Slag Hoist"
     ],
     "tower": [
       "Spell Licensing", "The Quill Cage", "Rune Proofing", "Summons Dispatch",
-      "Vellum Testing", "Correspondence Loft", "The Quiet Observatory", "Chalk Procurement"
+      "Vellum Testing", "Correspondence Loft", "The Quiet Observatory", "Chalk Procurement",
+      "Wand Calibration", "Catalyst Returns", "Ink Drying Loft", "Familiar Registry"
     ],
     "postal": [
       "The Postage Desk", "Parcel Inspection", "Returned Freight", "Stamp Stockroom",
-      "The Forwarding Room", "Undelivered Pouches", "Registered Dispatch", "The Sack Repair Shop"
+      "The Forwarding Room", "Undelivered Pouches", "Registered Dispatch", "The Sack Repair Shop",
+      "The Route Cabinet", "Reply-Paid Counter", "Sack Weighing Bay", "Sorting Inquiries"
     ],
     "kitchen": [
       "The Staff Canteen", "Docket Rail", "Pantry Audit", "Dish Return",
-      "The Spice Cage", "Prep Counter", "Copper Pan Store", "The Tasting Hatch"
+      "The Spice Cage", "Prep Counter", "Copper Pan Store", "The Tasting Hatch",
+      "Tray Inventory", "Sauce Testing", "The Warming Shelf", "Apron Repair"
     ]
   }
 }

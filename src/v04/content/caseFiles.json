@@ -1,48 +1,48 @@
 {
   "schemaVersion": 1,
   "pages": [
-    { "id": "knight", "title": "Knights on Record", "subtitle": "Shield dents are indexed by which side of the door they happened on." },
-    { "id": "mage", "title": "Arcane Correspondence", "subtitle": "Keep the original spell and the scorch mark in separate sleeves." },
-    { "id": "cleric", "title": "Divine Receipts", "subtitle": "Attach proof of donation before claiming miraculous reimbursement." },
-    { "id": "rogue", "title": "Recovered Statements", "subtitle": "Several statements were returned with the signature pocket missing." },
-    { "id": "ranger", "title": "Trail Reports", "subtitle": "Pin each map flat before it marks another exit as provisional." },
-    { "id": "barbarian", "title": "Structural Incident Files", "subtitle": "The axe is listed under supporting material. Use both hands." },
-    { "id": "bard", "title": "Performance Reviews", "subtitle": "Keep applause, complaints and refund requests in separate sleeves." },
-    { "id": "paladin", "title": "Seals of Office", "subtitle": "Buffer the official seal with a spare page before filing." },
+    { "id": "knight", "title": "Knights on Record", "subtitle": "Index every shield dent under the door that caused it." },
+    { "id": "mage", "title": "Arcane Correspondence", "subtitle": "File the spell apart from the scorch mark." },
+    { "id": "cleric", "title": "Divine Receipts", "subtitle": "Attach the donation receipt before the prayer is countersigned." },
+    { "id": "rogue", "title": "Recovered Statements", "subtitle": "Several signatures were returned without their pockets." },
+    { "id": "ranger", "title": "Trail Reports", "subtitle": "Pin the map flat and circle the way out." },
+    { "id": "barbarian", "title": "Structural Incident Files", "subtitle": "The axe is evidence. File it on the bottom shelf." },
+    { "id": "bard", "title": "Performance Reviews", "subtitle": "Put the reviews in the folder marked Paid in Applause." },
+    { "id": "paladin", "title": "Seals of Office", "subtitle": "Press the official seal flat before turning the page." },
     { "id": "special", "title": "Special Cases", "subtitle": "Story parties and champions get the sleeves with reinforced corners." }
   ],
   "cards": {
     "story:1:the-one-man-committee": { "blurb": "Garran Bonkfirst came for his lunchbox. The minutes record a unanimous vote, an axe and repeated requests for a recess." },
     "story:1:the-unpaid-investigators": { "blurb": "The clerics asked for tea and a donation receipt. They agreed the furniture was an unreliable witness." },
     "story:1:the-pocket-patrol": { "blurb": "Tessa checked the ceiling twice. Finn was ready to calculate interest on the missing insurance deposit." },
-    "story:1:the-platinum-inspectors": { "blurb": "Dame Terribly Professional brought her inspection team. Duplicate findings are pending in the out-tray." },
+    "story:1:the-platinum-inspectors": { "blurb": "Dame Terribly Professional took her inspection team downstairs. Their notes came back in duplicate." },
     "story:2:the-bardic-collective": { "blurb": "The performers booked the crypt for its acoustics. Their tip jar and performance are under review." },
     "story:2:the-office-archaeologists": { "blurb": "Professor Footnote and Warden Fleetwood sought a register that could predict who would miss tomorrow's fieldwork." },
-    "story:2:the-rival-interns": { "blurb": "The rival firm called it benchmarking. The interns came with visitor badges, expense forms and a graph in progress." },
+    "story:2:the-rival-interns": { "blurb": "The rival firm called it benchmarking. Its interns had visitor badges and a graph with nothing on the right side." },
     "story:2:the-distinguished-faculty": { "blurb": "Dean Incanterclock led a field seminar in search of the First Memo of the Dead. The syllabus required snacks." },
     "story:3:the-fiscal-fitness-club": { "blurb": "A ranger and a barbarian entered the vault to see if lifting gold counted toward their wellness allowance." },
     "story:3:the-advisory-board": { "blurb": "The pitch asked for an endorsement, the invoice asked for gold, and the bard asked when to change costume." },
     "story:3:the-locked-box-society": { "blurb": "A paladin brought the key-return procedure. Agent Bao brought a heavy key ring and very little patience." },
     "story:3:the-unreasonable-tour": { "blurb": "The vault's golden stage pass drew an all-star tour. Their contract set aside a full act for the withdrawal." },
     "champion:champion_paladin": { "blurb": "Dame Terribly Professional can turn a dungeon inspection into a quarterly review before she has taken off her gauntlets." },
-    "champion:champion_archmage": { "blurb": "Dean Incanterclock teaches total annihilation in a short seminar, with time for questions and beard recovery." },
+    "champion:champion_archmage": { "blurb": "Dean Incanterclock’s field seminars cover spectacular destruction. Questions go on the sheet marked Surviving." },
     "champion:champion_bard": { "blurb": "The Unreasonable Encore schedules the encore in advance. Refunds require an appointment with a very busy agent." }
   },
   "lines": {
     "pageComplete": [
-      "Page complete. The reward clerk can close this tab.",
-      "Every sleeve is filled. File the reward slip at the desk.",
-      "The binder page has cleared its final review."
+      "Page complete. Claim the reward in Case Files.",
+      "Every sleeve is filled. The reward slip is ready.",
+      "The page has passed its final review. Claim the reward."
     ],
     "shred": [
-      "Spare copies go to the shredder. Claim the gems at the records counter.",
-      "The original stays in its sleeve. Duplicate copies go in the shredder tray.",
-      "Records approved a gem return for the shredded duplicates."
+      "Spare copies shredded. The gem proceeds are in the account.",
+      "The original stays on file. The duplicates have paid in gems.",
+      "Records has added the gems from your spare copies."
     ],
     "filed": [
-      "A fresh file goes behind the tab.",
-      "Sleeve secured. Case added to the index.",
-      "New entry for the binder."
+      "A fresh card goes behind the tab.",
+      "Sleeve secured. Card added to the index.",
+      "New card filed in the binder."
     ]
   }
 }

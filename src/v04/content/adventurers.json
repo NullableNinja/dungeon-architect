@@ -9,7 +9,57 @@
         "Sir",
         "Dame",
         "Marshal"
-      ]
+      ],
+      "dialogue": {
+        "intro": [
+          "I’m here for the inspection. Please keep your swords visible.",
+          "This is a site visit. The shield is standard issue.",
+          "I’ll lead. I’m the only one licensed to open doors.",
+          "I’m here to check whether your warnings are clearly marked.",
+          "My guild sent me to observe. It also lent me a sword.",
+          "Would the person responsible for this stairwell step forward?",
+          "I’m inspecting the premises. I’ll start with the perimeter.",
+          "Please confirm that your drawbridge has an emergency release.",
+          "I’m going to need a clear path and the name of your supervisor.",
+          "This route was signed off yesterday. I brought the signature.",
+          "We’ve come to check your exits. Stay by the one you know.",
+          "The guild requires a report. I prefer to inspect in person."
+        ],
+        "midLine": [
+          "That was an unmarked hazard. I’m adding it to the report.",
+          "I checked the door. Nobody said to check the ceiling.",
+          "Hold formation. We can argue about the signage later.",
+          "The handrail was decorative. I’ll be describing that in detail.",
+          "I’d call for a recess if there were somewhere safe to stand.",
+          "My shield has documented more hazards than my assistant.",
+          "Your staff followed procedure. I’m concerned about the procedure.",
+          "I found the emergency exit. It appears to be a theory.",
+          "These conditions warrant a second page.",
+          "I can see where someone signed this off with their eyes closed.",
+          "The risk assessment is getting heavier. So is my shield.",
+          "I was told to expect a routine inspection. I brought a spare pen."
+        ],
+        "heroesWin": [
+          "I’ll sign for the haul. I’m still writing up the stairwell.",
+          "Inspection complete. I’ve taken the loose assets into custody.",
+          "I’ll return this key when the door meets code.",
+          "We’ve secured the valuables. Please keep the exit clear.",
+          "The premises are secure. I would like a chair.",
+          "I collected evidence. The sack required a second strap.",
+          "Record the gold under recovered property.",
+          "We passed the checks that mattered. The floor did poorly."
+        ],
+        "heroesLose": [
+          "I’m closing this inspection. We need a clear exit.",
+          "Mark the route we took. A second team may need it.",
+          "We’ve gathered enough evidence. Nobody take another step forward.",
+          "I’ve called a withdrawal. Take the shortest marked exit.",
+          "My shield needs work. That goes in the report too.",
+          "We’ll submit what we found. Start with the hazards we can prove.",
+          "I’ll need a fresh crew and a more accurate diagram.",
+          "I underestimated the site. Put my name beside that finding."
+        ]
+      }
     },
     {
       "id": "mage",
@@ -20,7 +70,57 @@
         "Professor",
         "Magister",
         "Doctor"
-      ]
+      ],
+      "dialogue": {
+        "intro": [
+          "I have prepared a demonstration. Where is the least flammable table?",
+          "I’m conducting fieldwork. Please keep the exits unblocked.",
+          "I’d like a volunteer with a clear opinion on lightning.",
+          "My research grant covers reagents and one unforeseen door.",
+          "I was sent to verify a result. Your ceiling may have to participate.",
+          "I have a theory about your wards. I brought practical equipment.",
+          "I’ll begin with a small spell. Please tell me what small means here.",
+          "The lecture hall was booked. We’ll be using your corridor.",
+          "I need an empty bench, a steady flame and a change of socks.",
+          "I’m investigating the edge cases. That is why I wore gloves.",
+          "The guild approved field research. Nobody specified a field.",
+          "I have a question about your wards. It may be quicker to show you."
+        ],
+        "midLine": [
+          "The preliminary results suggest I need a longer wand.",
+          "I am revising my opinion of the floor.",
+          "That is interference. I can identify it much more easily from here.",
+          "Please hold that position. I’m measuring the distance.",
+          "The temperatures are higher than my estimate. Note the estimate.",
+          "This is the practical portion of the examination.",
+          "I need a clear line of sight. Your sentry seems to know that.",
+          "My spell has an appendix. I hoped not to read it aloud.",
+          "Your wards are doing excellent work. Who calibrated them?",
+          "Nobody touch the chalk marks. They are the organized part.",
+          "I’m increasing the distance between me and the experiment.",
+          "Is that a second ward? We should have brought graph paper."
+        ],
+        "heroesWin": [
+          "The experiment paid for itself. I’ll tell the bursar.",
+          "I got the result I needed. The gold is a separate result.",
+          "We’ll carry these samples out before we write the conclusion.",
+          "The wards stopped responding. I have enough to reproduce this.",
+          "Put the findings in the stiff folder. Put the coins in the other one.",
+          "I’m pleased with the outcome. My shoes are another matter.",
+          "The funding committee will find the evidence unusually heavy.",
+          "I’ll publish the findings once I’ve checked the numbers."
+        ],
+        "heroesLose": [
+          "The theory needs work. So do I.",
+          "Save the notes. We can replace the flasks.",
+          "Let’s leave the apparatus until we can move it safely.",
+          "The wards held. I have enough for a second proposal.",
+          "We’ll get better observations from farther away.",
+          "Close the notebook. We’re taking this experiment back indoors.",
+          "Please remind me which assumption I called obvious.",
+          "I have enough data to cancel the demonstration."
+        ]
+      }
     },
     {
       "id": "cleric",
@@ -31,7 +131,57 @@
         "Brother",
         "Sister",
         "Chaplain"
-      ]
+      ],
+      "dialogue": {
+        "intro": [
+          "I’ve brought bandages and a grievance for the gods.",
+          "Let’s go in together. I have one hand free for healing.",
+          "I’m here on temple business. May I see the donations register?",
+          "I’ll hear confessions when we’re past the front door.",
+          "I’ve prayed for safe passage. I’ve also packed a splint.",
+          "Please show me to the least crowded place to set a stretcher.",
+          "I’m the chaplain. I’ll need your names for the prayer list.",
+          "The gods ask that we begin in peace. I’ll give them a moment.",
+          "I’m carrying a letter of introduction and an unusually sturdy mace.",
+          "I’m checking reports of suffering. I’ll start with the stairwell.",
+          "The temple sent first aid. I’m the part that walks.",
+          "I’ll be taking prayer requests once we’ve found a quiet corner."
+        ],
+        "midLine": [
+          "I’ve filed a grievance with the gods about that door.",
+          "Come closer. I can’t reach you with a blessing from here.",
+          "I can treat the bruise. The door remains a pastoral concern.",
+          "The gods heard that. Their attention is a separate matter.",
+          "I’m keeping a list of things we will forgive later.",
+          "Please stay near the light. I need to see where it hurts.",
+          "That prayer got through. I recognized the sigh on the other end.",
+          "I’ve asked for divine assistance. We should carry on meanwhile.",
+          "If you can walk, help someone who can’t.",
+          "I’m willing to hear a confession. Keep it to the relevant events.",
+          "I asked for a sign. Next time I’ll specify one with words.",
+          "Hold still. I’m doing the kind of miracle that needs a bandage."
+        ],
+        "heroesWin": [
+          "I’ll thank the gods in person. There’s a loose stair I’d like to mention.",
+          "That concludes the visit. Let’s see who needs a clean bandage.",
+          "We’ve recovered the offering. I’ll ask the temple to check the receipt.",
+          "First we get everyone out. Then we count the blessings.",
+          "We’ve made it through. I’d like to say a short prayer.",
+          "I’ll give the temple the good news after I’ve dressed these wounds.",
+          "Put the charity box down gently. I’m still using both hands.",
+          "The temple can file this under answered petitions."
+        ],
+        "heroesLose": [
+          "I can carry the kit. Who needs an arm?",
+          "We’re leaving together. Tell me if you need to stop.",
+          "I’ll hear the rest of your account somewhere safe.",
+          "The temple can wait. We’re getting everyone out.",
+          "I’ve asked for help. Until it arrives, stick with me.",
+          "We can offer thanks from the other side of this door.",
+          "Tell the gods I’ll resubmit once I’ve changed the dressing.",
+          "No more petitions today. I’m taking you to the infirmary."
+        ]
+      }
     },
     {
       "id": "rogue",
@@ -42,7 +192,57 @@
         "Agent",
         "Shadow",
         "Mister"
-      ]
+      ],
+      "dialogue": {
+        "intro": [
+          "I was told the door had no key. I brought a second opinion.",
+          "We’re here about the petty cash. I’d prefer to speak to it directly.",
+          "You can save the tour. I already noticed the back stairs.",
+          "I’m conducting an inventory in a personal capacity.",
+          "I’ll need a minute alone with the lock.",
+          "I’m here on behalf of an unnamed claimant. The claimant is me.",
+          "I won’t keep you long. I know which drawer I need.",
+          "I have a permit for this. Turning it over will spoil it.",
+          "My name is on the visitor list in pencil. It’s a precaution.",
+          "Is this the service entrance? Then my directions were excellent.",
+          "Let’s discuss access. I’m flexible about how we get it.",
+          "The guild calls this field acquisition. I just call it work."
+        ],
+        "midLine": [
+          "I found the hidden latch. It has a very loud opinion.",
+          "The lock was fine. It was the rug that betrayed me.",
+          "There’s a spare key around here. Nobody label it for me.",
+          "I can take that guard from behind. Keep them talking.",
+          "I’ve learned enough about the alarm to avoid meeting it twice.",
+          "Pass me the small tool. The convincing one.",
+          "Someone counted that coin twice. I respect their ambition.",
+          "There’s a faster way in. I’m working on the quieter part.",
+          "I’d like a minute with whoever hid the hinge.",
+          "I stepped exactly where the instructions said. Those were your instructions.",
+          "That catch is spring-loaded. I have the spring now.",
+          "Hold the lantern a little lower. I need to see the teeth."
+        ],
+        "heroesWin": [
+          "I’ll send you a receipt once I’ve picked a name.",
+          "The lock has agreed to a quiet settlement.",
+          "I can make out a tidy inventory when we’re gone.",
+          "Everything fits in the bag. I planned one thing correctly.",
+          "Tell the guild the route was straightforward. I’ll handle questions.",
+          "We should leave before anyone reconciles the ledger.",
+          "I got the drawer open. I think that qualifies as disclosure.",
+          "I’ll find a discreet place to count our takings."
+        ],
+        "heroesLose": [
+          "I know the exit. I checked before I touched anything.",
+          "I’m done with that lock. Take the open door.",
+          "We’ve learned how the alarm works. That’s plenty for today.",
+          "Leave the drawer. There’s a clear route back.",
+          "I’ll be more careful where I stand next time.",
+          "I can get us out. Keep your hands away from the latch.",
+          "We got farther than the lock expected. We can stop there.",
+          "I can explain the noise somewhere with fewer witnesses."
+        ]
+      }
     },
     {
       "id": "ranger",
@@ -53,7 +253,57 @@
         "Scout",
         "Warden",
         "Tracker"
-      ]
+      ],
+      "dialogue": {
+        "intro": [
+          "I’ll take point. If I stop, look where I’m looking.",
+          "That arch would make a good place to watch us from.",
+          "I’ve brought a route sketch. Leave space for corrections.",
+          "Please show me the exit before you show me the treasure.",
+          "I’ll check the sightlines. Save the introductions for cover.",
+          "I count doors on the way in. You can ask me why later.",
+          "I’m here to survey the route. The arrows are for close calls.",
+          "I’ll follow the marks above the waterline.",
+          "I can tell where your last visitors stopped to think.",
+          "We’ll move when I’ve checked the angles from here.",
+          "This looks different from the map. Keep the map anyway.",
+          "I’ll find out what that second set of footprints belongs to."
+        ],
+        "midLine": [
+          "The left wall is clear. Stay close to it.",
+          "I can see the hinge from here. Give me a little room.",
+          "That sentry has moved. I can see the new footprints.",
+          "One of those lights is moving against the draft.",
+          "I have a clean line from here. Keep your heads down.",
+          "There’s a draft behind that shelving. Remember the spot.",
+          "I’ve marked the way back. Don’t lean on the chalk.",
+          "Something crossed here since we came through.",
+          "I can still see the exit from here. Let’s keep it that way.",
+          "Wait for the guard to finish looking at the other door.",
+          "I can hear them above us. Take your next step softly.",
+          "That was the last straight stretch. Save a breath for the turn."
+        ],
+        "heroesWin": [
+          "The way out is clear. I checked while you counted.",
+          "We’ll take the same route back. I know where it narrows.",
+          "I’ve marked the loose steps for whoever comes after us.",
+          "I recovered some arrows. The guild can carry the rest.",
+          "We can count the haul in daylight.",
+          "Take the lighter bag uphill. I’ll bring up the rear.",
+          "The map is good now. Mark where we actually turned.",
+          "I’ll file the route while I can still remember every corner."
+        ],
+        "heroesLose": [
+          "I see a way out. Follow my steps.",
+          "Leave the heavy bag if it slows you. I have the route.",
+          "We can still reach the last landing together.",
+          "We’ll remember the signs we missed. First, out the door.",
+          "I need someone watching behind me while I find the exit.",
+          "Keep to the wall. We’ll be clear once we round the bend.",
+          "I’ve marked where we turned back. We can study it later.",
+          "That route is closed to us today. I know another way out."
+        ]
+      }
     },
     {
       "id": "barbarian",
@@ -64,7 +314,57 @@
         "Chief",
         "Big",
         "Warrior"
-      ]
+      ],
+      "dialogue": {
+        "intro": [
+          "I’m here about the door. I’ll start with the hinges.",
+          "The guild sent me with a small tool kit. This is it.",
+          "I’ve come to collect a debt. Please point at something breakable.",
+          "I read the instructions. I’m ready for the part with the axe.",
+          "I represent the practical side of negotiations.",
+          "I took the job because the door looked stubborn.",
+          "Where do I sign? I’ve only brought the axe.",
+          "Someone said a firm hand was needed. I brought both.",
+          "I’ll carry the heavy bags. Show me where they are first.",
+          "I’ve been briefed. The building is that way.",
+          "I promised to be polite. That is why I knocked once.",
+          "I’ve been sent to open a few doors. I charge by the hinge."
+        ],
+        "midLine": [
+          "I was going to ask politely. The door started it.",
+          "I’m making the doorway wider so we can all leave.",
+          "That bolt was stronger than it looked. I respect that.",
+          "I can hold this up for a while. Make it a short while.",
+          "Give me a minute. This is a complicated bit of wood.",
+          "I found the handle. It used to be part of the door.",
+          "I can move the cabinet. Say where you want it.",
+          "I’m trying a smaller swing. Everyone take a step back.",
+          "Let the clerk write this down first.",
+          "I’ve got a grip. Someone else find a way through.",
+          "I’m ready to hear about the plan now.",
+          "That hurt. I can tell you exactly which part."
+        ],
+        "heroesWin": [
+          "I’ll carry the gold. Someone with clean hands take the receipt.",
+          "I think we’re finished. The door certainly is.",
+          "I’d like to get paid while my arms still work.",
+          "Put the small bags in the big bag. I’ll take the big bag.",
+          "The guild can use my axe mark as a signature.",
+          "I’ll tell them the work was heavy for a good reason.",
+          "I’ve finished the job. Now I’d like to sit down.",
+          "We all made it. Put that above the amount we found."
+        ],
+        "heroesLose": [
+          "I can’t open that one. Show me the other way out.",
+          "I’m carrying whoever can’t walk. Someone grab my axe.",
+          "That was enough swings. Let’s find fresh air.",
+          "I’m keeping my hands free for the stairs.",
+          "I came in first. I’ll be the last one out.",
+          "Let’s stop. I can listen to the rest of the plan on the way.",
+          "I thought I could hold it. Help me set it down.",
+          "We’ll talk about the door when everyone is back."
+        ]
+      }
     },
     {
       "id": "bard",
@@ -75,7 +375,57 @@
         "Maestro",
         "Minstrel",
         "Squire"
-      ]
+      ],
+      "dialogue": {
+        "intro": [
+          "I’ve come for material. I brought my own accompanist.",
+          "Would anyone object if I noted their last words in advance?",
+          "I’m collecting local ballads. You may hear your own name.",
+          "I’ll start quietly. Most audiences take a moment to settle.",
+          "I’m looking for the person who wrote this dungeon’s opening number.",
+          "I have a performance permit. I may have filled in the venue myself.",
+          "Welcome to the rehearsal. Please keep the passage clear.",
+          "I’m here to improve the acoustics. Let’s try a short verse.",
+          "I only need one good story. I’ve left room for three.",
+          "I’ll introduce us after I’ve learned how this room echoes.",
+          "The guild paid for a song about this place. I came to check the rhymes.",
+          "I’ve got the opening lines. Please feel free to make them inaccurate."
+        ],
+        "midLine": [
+          "I have a rhyme for that. I’m struggling with the meter.",
+          "If we make it out, I’ll shorten this verse.",
+          "The echo is superb. I wish it would stop telling them where we are.",
+          "I’m taking a breath here. Anyone else may join in.",
+          "That’s a good final note. We have several rooms left.",
+          "I need a quieter chord for sneaking. I’ll learn one later.",
+          "We’ve reached the part where the audience gets nervous.",
+          "I’d like to take that entrance again with fewer arrows.",
+          "That sounded like percussion. Are we still attached to it?",
+          "I can work that into the bridge. Find me somewhere to stand.",
+          "We can skip to the chorus if the ceiling holds.",
+          "Please don’t cue the finale until I’ve found the exit."
+        ],
+        "heroesWin": [
+          "I have the last verse. Someone else carry the sack.",
+          "I’ll tell the truth. It’s better than the ending I wrote.",
+          "Leave the door open. I’d like to hear the final echo.",
+          "The acoustics were good and the payment unusually direct.",
+          "I’m crediting everyone who carried something.",
+          "I’ll add a verse for the person who found the exit.",
+          "We’ll divide the gold before we discuss performance royalties.",
+          "That should fill a tavern. Let’s check who can still walk to one."
+        ],
+        "heroesLose": [
+          "We’ll end the song here. Everyone can come back for the next verse.",
+          "Make sure nobody gets left behind for dramatic effect.",
+          "I’d rather have the band back than the instrument.",
+          "I’ll tell them how we got out. Show me the route.",
+          "There’s no shame in ending before the chorus.",
+          "I’ve lost my place in the song. Can you point me to the door?",
+          "Let’s step outside. We can decide how to end this later.",
+          "That’s enough material. I’m taking the shortest way offstage."
+        ]
+      }
     },
     {
       "id": "paladin",
@@ -86,7 +436,57 @@
         "Dame",
         "Sir",
         "Justiciar"
-      ]
+      ],
+      "dialogue": {
+        "intro": [
+          "I’ve sworn to uphold the light. The guild gave me a checklist.",
+          "I’m here to inspect your conduct. I’ll start with this entrance.",
+          "The order sent a written warning. I brought a copy you can read at night.",
+          "I’ve come to settle a matter of principle. Who keeps those here?",
+          "My oath requires a fair hearing. I can make time for one.",
+          "I’ll identify myself first. That’s how we do this in the order.",
+          "I’m here on behalf of the light. The light asks for a well-lit stair.",
+          "If you have any objections, please raise them before I raise the shield.",
+          "I came to find out who signed this as a place of safe passage.",
+          "I’m carrying two things of importance. My oath and the inspection form.",
+          "I’ve vowed to protect my party. You can help by clearing the entrance.",
+          "I’ll perform the oath here if the passage is wide enough."
+        ],
+        "midLine": [
+          "I can uphold the oath and still object to that stair.",
+          "Stay behind my shield. We’ll discuss motives when we’re safe.",
+          "I’m noting which of your warnings were made in good faith.",
+          "I’ve offered you fair notice. My arm is getting tired.",
+          "A vow is easier to keep if the floor stays still.",
+          "The order will ask what I saw. I’m looking very closely.",
+          "There is still a peaceful way through this. Let me find it.",
+          "I’ll keep the light here while you go around.",
+          "I’ve seen enough to take a statement. I haven’t found a dry page.",
+          "The shield is holding. The sermon can wait.",
+          "I’ll answer for my own decision to open that door.",
+          "I asked you to stand clear. I’m asking one more time."
+        ],
+        "heroesWin": [
+          "Please record that we left the premises peacefully.",
+          "I’ll take the evidence to the order. Take the gold to the scale.",
+          "I’ve fulfilled the oath. Check on the people who helped me keep it.",
+          "There’s a receipt for what we took. I signed it myself.",
+          "I’ll file my findings once we’re all outside.",
+          "I’m pleased we got through. I’ll give thanks before the report.",
+          "The order will ask what we recovered. Get the ledger ready.",
+          "I’ve signed the inspection. My shield can rest now."
+        ],
+        "heroesLose": [
+          "My oath is to the party. We’re going out together.",
+          "I can hold this door. Help each other across.",
+          "We can try again once I’ve understood what I got wrong.",
+          "We have enough room to withdraw. Please use it.",
+          "We can finish the council’s report later. I’m checking on the crew.",
+          "Leave the oath book if you need both hands.",
+          "I’ll tell the order I called the retreat. I did.",
+          "Keep moving toward the light at the entrance. I’m right behind you."
+        ]
+      }
     }
   ],
   "personalities": [

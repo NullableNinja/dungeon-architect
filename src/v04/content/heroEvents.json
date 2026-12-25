@@ -1,18 +1,18 @@
 {
   "campfire": [
     "Nobody speak. I have finally found a warm rock.",
-    "Can we add this fire to our travel expenses?",
+    "Can we charge this fire to travel expenses?",
     "I shall call this a strategic lunch break.",
     "All in favor of a nap? Unanimous.",
     "The dungeon smells much nicer when it is not chasing us.",
     "I rescued the marshmallows. The mission has changed.",
-    "Warm yourselves. Then resume the terrible decisions.",
+    "Pass the cup. We’re far enough from the door to sit.",
     "Somebody fetch the wizard a blanket. He is shivering.",
     "The cook says the stew is mostly legal.",
     "This is the first meeting today that could not be an email.",
     "A little rest and we are almost as irresponsible as before.",
     "I vote we keep the campfire and return the dungeon.",
-    "Let us discuss the quarterly roadmap. No, wait, let us sleep.",
+    "Put the map away until my hands stop shaking.",
     "If anyone asks, this fire is a team-building exercise.",
     "We have earned a break. We have not earned this much break.",
     "Five more minutes. Then we resume being heroic."
@@ -21,50 +21,50 @@
     {
       "id": "attack",
       "name": "Shrine of Boldness",
-      "line": "By this blessing, our arguments will arrive with greater force."
+      "line": "I asked the shrine for a stronger argument. My sword got heavier."
     },
     {
       "id": "defence",
       "name": "Shrine of Denial",
-      "line": "The shrine grants protection from blades and, briefly, criticism."
+      "line": "The shrine offers protection. I’ll stand closer to the others."
     },
     {
       "id": "speed",
       "name": "Shrine of Hurry",
-      "line": "Suddenly I have time for three more bad decisions."
+      "line": "I feel quicker. Someone point me to the right door this time."
     },
     {
       "id": "luck",
       "name": "Shrine of Receipt",
-      "line": "May every shiny object be slightly more likely to fall into our hands."
+      "line": "The receipt says good fortune. I’ll check the change."
     }
   ],
   "vault": [
     "I am placing this in the shared loot sack. Do not ask about my pockets.",
     "It is not theft if we fill out a form afterward.",
     "This will be excellent for the guild treasury.",
-    "Quick, before the chest remembers it belongs to somebody!",
+    "Please hold the door while I take the strongbox out.",
     "The treasure has volunteered for a change of employer.",
     "We shall categorize this as a successful field expense.",
     "The coins appear to be in excellent working condition.",
     "The sack is heavier. My conscience remains conveniently light.",
-    "I call this a favorable audit result.",
+    "That counts as a finding. Someone note the weight.",
     "That vault door has an unexpectedly generous return policy.",
     "Look, a vault! Nobody tell the auditor.",
     "We are simply relocating these assets to a safer pocket.",
     "Finders keepers is legally binding in most taverns.",
-    "This chest was clearly in need of new management.",
+    "The chest is empty. Our bag is not.",
     "Gold! The quest is going extremely well, financially.",
     "Count it later. Carry it now."
   ],
   "lap": [
     "We have passed this ticket booth before. Have we not?",
     "Another ticket? I thought this was an all-day pass.",
-    "We are learning something. It is mostly the layout of the basement.",
+    "I know that desk now. The clerk has changed pens.",
     "The clerk recognizes us now. That cannot be a good sign.",
     "We have completed a circuit without completing the objective.",
     "The ticket booth has better customer service than our guild.",
-    "Could we collect loyalty points for this?",
+    "Does each circuit come with an itemized charge?",
     "I am starting to suspect this route is circular.",
     "Same booth, same clerk, same terrible coffee.",
     "I think the map is a circle. I think we are the joke.",
@@ -73,6 +73,6 @@
     "If we pass again, I am asking for a season pass.",
     "Hold on. I recognise that skeleton. He waved.",
     "We are making excellent progress around the building.",
-    "At this rate, we will qualify for the frequent visitor scheme."
+    "At this rate reception will start forwarding our letters here."
   ]
 }
