@@ -38,3 +38,16 @@ Raised perforated basalt cards repeat over a dark floor. Narrow cutouts reveal m
 | 4 | Transparent | Transparent | Transparent | Transparent |
 
 Every stand-up has a 3 px warm-white edge and 24 fully transparent rows below its base. The mock shows the path slab contrast and prop placement around the Mainframe. The floor stays open for the runtime route.
+
+## Inhuman Resources
+
+Low-contrast diamonds and alternating nap directions distinguish the rose carpet. The landmark is an oversized Complaints Box with a glowing slot and overflowing blank forms. The three façades progress from the reception doorway to the final Heart.
+
+| Row | Cell 1 | Cell 2 | Cell 3 | Cell 4 |
+|---|---|---|---|---|
+| 1 | Ivory filing cabinet | Clipboard stand | Training television | Office chair |
+| 2 | Tied forms | Coffee urn | Interview stool | Rose settee |
+| 3 | Trust-fall podium | Blank noticeboard | Fern planter | Reception bell |
+| 4 | Transparent | Transparent | Transparent | Transparent |
+
+The 16 stand-ups use a 3 px die-cut edge and exactly 24 transparent foot rows. The board proof shows the cream and basalt backdrops and the sample diorama shows the patterned floor repeat.

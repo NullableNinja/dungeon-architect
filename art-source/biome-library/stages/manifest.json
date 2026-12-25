@@ -2643,6 +2643,246 @@
         "height": 424,
         "estimated": false
       }
+    },
+    {
+      "id": "hr-battle-v1",
+      "biome": "hr",
+      "kind": "battle",
+      "variant": 1,
+      "file": "hr-battle-v1.webp",
+      "existing": false,
+      "place": "The Interview Room",
+      "camera": "straight",
+      "floorBand": {
+        "y": 630,
+        "height": 394,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-battle-v2",
+      "biome": "hr",
+      "kind": "battle",
+      "variant": 2,
+      "file": "hr-battle-v2.webp",
+      "existing": false,
+      "place": "The Training Video Lounge",
+      "camera": "straight",
+      "floorBand": {
+        "y": 611,
+        "height": 413,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-battle-v3",
+      "biome": "hr",
+      "kind": "battle",
+      "variant": 3,
+      "file": "hr-battle-v3.webp",
+      "existing": false,
+      "place": "The Complaints Filing",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-battle-v4",
+      "biome": "hr",
+      "kind": "battle",
+      "variant": 4,
+      "file": "hr-battle-v4.webp",
+      "existing": false,
+      "place": "The Onboarding Corridor",
+      "camera": "deep",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_mini-v1",
+      "biome": "hr",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "hr-boss_mini-v1.webp",
+      "existing": false,
+      "place": "The Reception Desk",
+      "camera": "straight",
+      "floorBand": {
+        "y": 635,
+        "height": 389,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_mini-v2",
+      "biome": "hr",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "hr-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Exit Interview Booth",
+      "camera": "straight",
+      "floorBand": {
+        "y": 603,
+        "height": 421,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_mini-v3",
+      "biome": "hr",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "hr-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Benefits Counter",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_mini-v4",
+      "biome": "hr",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "hr-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Wellness Corner",
+      "camera": "deep",
+      "floorBand": {
+        "y": 665,
+        "height": 359,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_mid-v1",
+      "biome": "hr",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "hr-boss_mid-v1.webp",
+      "existing": false,
+      "place": "The Disciplinary Hearing",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_mid-v2",
+      "biome": "hr",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "hr-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Team-Building Hall",
+      "camera": "straight",
+      "floorBand": {
+        "y": 612,
+        "height": 412,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_mid-v3",
+      "biome": "hr",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "hr-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Policy Library",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 580,
+        "height": 444,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_mid-v4",
+      "biome": "hr",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "hr-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Trust Fall Platform",
+      "camera": "deep",
+      "floorBand": {
+        "y": 578,
+        "height": 446,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_final-v1",
+      "biome": "hr",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "hr-boss_final-v1.webp",
+      "existing": false,
+      "place": "The Complaints Box",
+      "camera": "straight",
+      "floorBand": {
+        "y": 650,
+        "height": 374,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_final-v2",
+      "biome": "hr",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "hr-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Personnel Archive",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_final-v3",
+      "biome": "hr",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "hr-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Mandatory Fun Ballroom",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 578,
+        "height": 446,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_final-v4",
+      "biome": "hr",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "hr-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Performance Review Throne",
+      "camera": "deep",
+      "floorBand": {
+        "y": 582,
+        "height": 442,
+        "estimated": false
+      }
     }
   ]
 }
