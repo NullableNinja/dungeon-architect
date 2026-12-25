@@ -27,3 +27,9 @@ Doc 56 keeps the variant 1 source bytes and floor estimates. The validator check
 ## SC-5 · Foundry Works
 
 - New scenes use measured horizons y579–673. Maximum foreground edge share 0.287%, maximum horizon gap 20 px, closest same-kind pair 22.23/255. Reviewed the 390 px phone-width compositions with two dark unit silhouettes. The three-quarter mill rooms keep the cogs, bellows and crucible prominent. Deep variants lead toward illuminated office and machinery silhouettes while the fight foreground stays empty.
+
+## SC-6 · Arcane Tower
+
+- New floor starts span y582–690. The maximum distance to the strongest horizon band is 22 px. Strong luminance edges cover at most 0.327% of the decoded floor sample. The closest same-kind thumbnails differ by 25.91/255 in mean RGB distance.
+- Reviewed all 16 decoded scenes at 390 px with two combatant silhouettes. The angled copying desks, mail cubbies, tiered lectern and rooftop telescope each occupy a distinct three-quarter view. The floating spiral stair, three high-backed chairs, mirror hall and repeated office doors stay readable in the deep scenes. The open rooftop keeps the entire Heart visible against the night sky.
+- The original Mini, Mid and Final retain their documented y661, y628 and y638 floor estimates. Their strongest horizon bands peak at y577, y587 and y586, respectively. All four original floors still meet the open-floor limit.

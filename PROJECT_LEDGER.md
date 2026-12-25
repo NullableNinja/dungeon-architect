@@ -3131,3 +3131,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-foundry`, PR #60.
 - Merged `4d99883` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
 - Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-foundry-sync-001.md).
+
+<!-- change: 20261225-codex-stages-tower-001 -->
+### 20261225-codex-stages-tower-001 — art: Arcane Tower battle scenes (SC-6)
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-tower` stacked on SC-5 `8d6736b`.
+- Delivered 12 new Arcane Tower stage sources totaling 2,535,594 bytes, four retained references, 16 manifest slots and the updated contact sheets.
+- The scoped validator passes 16 Tower slots and the cumulative validator passes 96. New floor starts span y582–690. The maximum distance to the strongest horizon band is 22 px. Strong luminance edges cover at most 0.327% of the decoded floor sample. The closest same-kind thumbnails differ by 25.91/255 in mean RGB distance. All 16 scenes were reviewed at 390 px with two combatant silhouettes. [Work log](worklogs/codex/20261225-codex-stages-tower-001.md).
+- Claude owns processing and runtime scene selection.
+
+<!-- change: 20261225-codex-stages-tower-sync-001 -->
+### 20261225-codex-stages-tower-sync-001 — synchronize the Arcane Tower stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-tower`, PR #59.
+- Merged `14de1ed` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
+- Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-tower-sync-001.md).

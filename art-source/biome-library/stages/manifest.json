@@ -1203,6 +1203,246 @@
         "height": 430,
         "estimated": false
       }
+    },
+    {
+      "id": "tower-battle-v1",
+      "biome": "tower",
+      "kind": "battle",
+      "variant": 1,
+      "file": "../tower/battle.webp",
+      "existing": true,
+      "place": "the crystal library",
+      "camera": "straight",
+      "floorBand": {
+        "y": 628,
+        "height": 396,
+        "estimated": true
+      }
+    },
+    {
+      "id": "tower-battle-v2",
+      "biome": "tower",
+      "kind": "battle",
+      "variant": 2,
+      "file": "tower-battle-v2.webp",
+      "existing": false,
+      "place": "The Potion Lab",
+      "camera": "straight",
+      "floorBand": {
+        "y": 690,
+        "height": 334,
+        "estimated": false
+      }
+    },
+    {
+      "id": "tower-battle-v3",
+      "biome": "tower",
+      "kind": "battle",
+      "variant": 3,
+      "file": "tower-battle-v3.webp",
+      "existing": false,
+      "place": "The Scroll Copy Room",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 688,
+        "height": 336,
+        "estimated": false
+      }
+    },
+    {
+      "id": "tower-battle-v4",
+      "biome": "tower",
+      "kind": "battle",
+      "variant": 4,
+      "file": "tower-battle-v4.webp",
+      "existing": false,
+      "place": "The Spiral Stair Landing",
+      "camera": "deep",
+      "floorBand": {
+        "y": 618,
+        "height": 406,
+        "estimated": false
+      }
+    },
+    {
+      "id": "tower-boss_mini-v1",
+      "biome": "tower",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "../tower/boss_mini.webp",
+      "existing": true,
+      "place": "the observatory desk",
+      "camera": "straight",
+      "floorBand": {
+        "y": 661,
+        "height": 363,
+        "estimated": true
+      }
+    },
+    {
+      "id": "tower-boss_mini-v2",
+      "biome": "tower",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "tower-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Grant Office",
+      "camera": "straight",
+      "floorBand": {
+        "y": 690,
+        "height": 334,
+        "estimated": false
+      }
+    },
+    {
+      "id": "tower-boss_mini-v3",
+      "biome": "tower",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "tower-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Enchanted Mailroom",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 678,
+        "height": 346,
+        "estimated": false
+      }
+    },
+    {
+      "id": "tower-boss_mini-v4",
+      "biome": "tower",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "tower-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Ethics Committee Nook",
+      "camera": "deep",
+      "floorBand": {
+        "y": 677,
+        "height": 347,
+        "estimated": false
+      }
+    },
+    {
+      "id": "tower-boss_mid-v1",
+      "biome": "tower",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "../tower/boss_mid.webp",
+      "existing": true,
+      "place": "the arcane door",
+      "camera": "straight",
+      "floorBand": {
+        "y": 628,
+        "height": 396,
+        "estimated": true
+      }
+    },
+    {
+      "id": "tower-boss_mid-v2",
+      "biome": "tower",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "tower-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Summoning Circle",
+      "camera": "straight",
+      "floorBand": {
+        "y": 582,
+        "height": 442,
+        "estimated": false
+      }
+    },
+    {
+      "id": "tower-boss_mid-v3",
+      "biome": "tower",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "tower-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Peer Review Lectern",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 672,
+        "height": 352,
+        "estimated": false
+      }
+    },
+    {
+      "id": "tower-boss_mid-v4",
+      "biome": "tower",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "tower-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Hall of Mirrors",
+      "camera": "deep",
+      "floorBand": {
+        "y": 598,
+        "height": 426,
+        "estimated": false
+      }
+    },
+    {
+      "id": "tower-boss_final-v1",
+      "biome": "tower",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "../tower/boss_final.webp",
+      "existing": true,
+      "place": "the heart orrery",
+      "camera": "straight",
+      "floorBand": {
+        "y": 638,
+        "height": 386,
+        "estimated": true
+      }
+    },
+    {
+      "id": "tower-boss_final-v2",
+      "biome": "tower",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "tower-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Orrery",
+      "camera": "straight",
+      "floorBand": {
+        "y": 682,
+        "height": 342,
+        "estimated": false
+      }
+    },
+    {
+      "id": "tower-boss_final-v3",
+      "biome": "tower",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "tower-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Rooftop Observatory",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 602,
+        "height": 422,
+        "estimated": false
+      }
+    },
+    {
+      "id": "tower-boss_final-v4",
+      "biome": "tower",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "tower-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Paradox Office",
+      "camera": "deep",
+      "floorBand": {
+        "y": 690,
+        "height": 334,
+        "estimated": false
+      }
     }
   ]
 }
