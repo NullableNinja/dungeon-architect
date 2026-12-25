@@ -3173,3 +3173,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0130-live-001 — v0.13.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.13.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 68428de (bundle index-CArN54tv.js) after 60 s. Live phone smoke: 1 failed 55 passed 1 passed .
+
+<!-- change: 20261225-claude-pkgA-build-001 -->
+### 20261225-claude-pkgA-build-001 — Package A 06: the one-screen results statement
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent). Worktree from `claude/focused-ptolemy-0g8hln` 4c8f199, rebased onto 6a32b1c. Not pushed; version unchanged. No rule changes.
+- **What:** the Quarterly Statement becomes one paper sheet that fits a phone (docs/proposals/pkg-A §06): stamp and headline, three count-up numbers (gold, souls, gear), a progress block (pips toward the clear), Next up with the game's own forecast (the threat read at the doors, on a scratch copy: `engine/forecast.ts`), and on a loss Why with exactly one fix. Details and Get stronger open as drawers; under Auto-continue Next raid fills like a bar with a Stop chip. The LossPause card, the StopCue, Relocate, Staff the new dungeon, the paused banners and the announce() lines are kept.
+- **Files:** new `src/v04/ui/results/` and `src/v04/engine/forecast.ts`; `DungeonsScreen.tsx` mounts it (one import; the old function removed). `tests/v10-guidance.test.tsx` re-pointed at the new file (same assertion). New `tests/e2e/results.e2e.mjs` (a win and a loss statement at both phone sizes, fit, axe, 12 px floor).
+- **v0.14.0 rebase:** the new feature sheet `ui/results/results.css` is added to `tests/fixtures/css-baseline.json` (the shell's shrink-only rule; no older sheet gains a selector).
+- **Evidence:** in the [work log](worklogs/claude/20261225-claude-pkgA-build-001.md) and the hand-back.

@@ -1,0 +1,306 @@
+/**
+ * Package A 06 (docs/proposals/pkg-A §06): the one-screen Quarterly Statement.
+ *
+ * One paper sheet that fits a phone: the stamp and headline, three numbers that count up (gold, souls, gear), a progress
+ * block (ten pips toward the clear), Next up with the game's own forecast, and on a loss "Why" with exactly one fix.
+ * The ledger, cameos, the loot pour and the calls move into a Details sheet; Get stronger opens as a sheet. Under
+ * Auto-continue the Next raid button fills like a bar (the same 4 s countdown as before) with a Stop chip on it.
+ *
+ * It keeps every behaviour of the v1.0 statement it replaces (moved from DungeonsScreen.tsx): the LossPause card, the
+ * StopCue (Clock out), Relocate team and Staff the new dungeon, Stop, the paused banners and the announce() lines.
+ * No rule changes: every number here is read from the outcome and the company.
+ */
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { CompanyState } from '../../engine/company';
+import { themeText } from '../../engine/content05';
+import { dungeonName } from '../../engine/data05';
+import { dungeonOf, raidsToClear, stationedIn, type DungeonState } from '../../engine/dungeon';
+import { abbreviate } from '../../engine/format';
+import { dismissOutcome, startRaid, type RaidOutcome } from '../../engine/raid';
+import { EXIT_INTERVIEW } from '../../engine/data07';
+import { autoContinuePrep, relocateSource, relocateTeam } from '../../engine/staffing';
+import { isUnlocked } from '../../engine/unlocks';
+import { directorName } from '../../engine/directors';
+import { directorLine } from '../../engine/text07';
+import { nextForecast, type NextForecast } from '../../engine/forecast';
+import { GearIcon, UiIcon } from '../art';
+import { CharacterSprite } from '../art05';
+import type { Act } from '../act';
+import type { Autopilot } from '../RaidView';
+import { Drawer, Ledger, Sheet, Stamp, useAnyDrawerOpen } from '../paper';
+import { Coach } from '../help/Coach';
+import { StaffCameo } from '../StaffCameo';
+import { GetStronger, strongerRows } from '../Threat08';
+import { LootCeremony } from '../LootCeremony';
+import { GrandOpening, SoClose, StatementStinger, YourCalls, outcomeKey } from '../juice/StatementJuice';
+import { NemesisStatement, directiveRow } from '../special/Special';
+import { FirstLossPointer, HandPlayInvite } from '../guide/Cues';
+import { AUTO_LOSS_PAUSE, LossPause, lossPauseRead } from '../ux2/LossPause';
+import { StopCue, stopReason } from '../ux2/StopCue';
+import { Term } from '../help/Help';
+import { markSeen } from '../help/seen';
+import { announce } from '../a11y/announce';
+import { prefersReducedMotion } from '../juice/motion';
+import './results.css';
+
+const nameOf = (d: DungeonState) => dungeonName(d.n, themeText(d.theme).name);
+
+/** Auto-continue pauses after this many losses in a row (v1.0 UX pass 2: 2, with the hand-play invite). */
+export const AUTO_LOSS_LIMIT = AUTO_LOSS_PAUSE;
+/** Seconds the Next raid bar takes to fill under Auto-continue (the countdown it replaces). */
+export const AUTO_NEXT_SECONDS = 4;
+let lossStreak = 0;
+const noted = new Set<string>();
+/** Count consecutive losses as outcomes are shown (exported for tests). */
+export function noteOutcome(won: boolean, key: string, seen: Set<string> = noted): number {
+  if (seen.has(key)) return lossStreak;
+  seen.add(key);
+  lossStreak = won ? 0 : lossStreak + 1;
+  return lossStreak;
+}
+
+/** Extension points for later Package A pieces (stars, the Petty Cash envelope) without another seam in this file. */
+export interface StatementSlots {
+  /** Replaces the win/loss line under the headline (05: the star row). */
+  stars?: ReactNode;
+  /** Under the progress pips (05: the star bar). */
+  progress?: ReactNode;
+  /** Above Next up (the Petty Cash envelope). */
+  bonus?: ReactNode;
+  /** The second link on a win (05: Case files). */
+  winLink?: ReactNode;
+  /** Runs on the company before the next raid starts or the statement is dismissed (the envelope opens by itself). */
+  settle?: (c: CompanyState) => CompanyState;
+}
+
+export interface StatementProps {
+  company: CompanyState; act: Act; openStations: (n: number) => void; autopilot: Autopilot; onAutopilot: (a: Autopilot) => void;
+  onClockOut?: () => void; shiftStart?: number | null; slots?: StatementSlots;
+}
+
+/** The statement (the Dungeons room while `company.lastOutcome` is set). */
+export function Outcome({ company, act, openStations, autopilot, onAutopilot, onClockOut, shiftStart = null, slots = {} }: StatementProps) {
+  const o = company.lastOutcome!;
+  const d = dungeonOf(company, o.dungeon);
+  const nextN = o.newDungeon ?? o.dungeon;
+  const settle = slots.settle ?? ((c: CompanyState) => c);
+  // v0.8 WP-09: under Auto-continue the next raid starts after the free-hire and fill-the-desks step, so judge "staffed" after it.
+  const nextStaffed = stationedIn(dungeonOf(autopilot === 'continue' ? autoContinuePrep(company, nextN) : company, nextN)).length > 0;
+  const relocateFrom = relocateSource(company, nextN); // v0.8 WP-10
+  const counted = noteOutcome(o.won, `${o.dungeon}:${o.raidNo ?? ''}:${company.counters.raids}`);
+  const streak = o.won ? 0 : company.lossStreak ?? counted; // v0.9.2 R-071: the saved streak (survives a reload)
+  const tooManyLosses = streak >= AUTO_LOSS_LIMIT;
+  const leftByHand = !!o.abandoned; // Tommy's bug (v0.9): a raid left by hand is a stop signal
+  const drawerOpen = useAnyDrawerOpen();
+  const [clocked, setClocked] = useState(false);
+  const [sheet, setSheet] = useState<null | 'details' | 'stronger'>(null);
+  const stop = useMemo(() => stopReason(company, o, shiftStart, Date.now(), outcomeKey(company, o)), [o, shiftStart]); // eslint-disable-line react-hooks/exhaustive-deps
+  const clockOut = onClockOut ? () => { setClocked(true); onClockOut(); } : undefined;
+  const gateOpen = autopilot === 'continue' && nextStaffed && !tooManyLosses && !leftByHand && !clocked;
+  const [countdown, setCountdown] = useState(gateOpen ? AUTO_NEXT_SECONDS : 0);
+  const wasOpen = useRef(gateOpen);
+  useEffect(() => { if (gateOpen && !wasOpen.current) setCountdown(AUTO_NEXT_SECONDS); wasOpen.current = gateOpen; }, [gateOpen]);
+  const next = (c: CompanyState) => startRaid(settle(dismissOutcome(c)), nextN);
+  useEffect(() => {
+    if (autopilot !== 'continue' || !nextStaffed || tooManyLosses || leftByHand || clocked) { setCountdown(0); return; }
+    if (countdown <= 0 || drawerOpen) return; // UI review: never launch a raid over an open drawer
+    const t = window.setTimeout(() => { if (countdown === 1) act(c => (c.lastOutcome ? startRaid(autoContinuePrep(settle(dismissOutcome(c)), nextN), nextN) : c), 'card'); setCountdown(countdown - 1); }, 1000);
+    return () => window.clearTimeout(t);
+  }, [autopilot, countdown, nextStaffed, nextN, act, tooManyLosses, drawerOpen, leftByHand, clocked]); // eslint-disable-line react-hooks/exhaustive-deps
+  // v1.0 W5 R-087: the result, once per statement (it must not be dropped by the rate limit)
+  useEffect(() => { announce(`${o.won ? 'Raid repelled' : o.abandoned ? 'Raid abandoned' : 'Raid lost: the heroes got away'}. ${o.partyName}. ${o.won ? `+${abbreviate(o.gold)} gold` : ''}`, { priority: 2 }); }, [o]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (countdown === AUTO_NEXT_SECONDS) announce(`Auto-continue: next raid in ${AUTO_NEXT_SECONDS} seconds.`, { priority: 0 }); }, [countdown]);
+  // The forecast for the next party (the threat read at the doors, on a scratch copy). Only once the dungeon is staffed.
+  const forecast = useMemo(() => (nextStaffed ? nextForecast(autopilot === 'continue' ? autoContinuePrep(company, nextN) : company, nextN) : null), [o, nextStaffed, nextN]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pausedCard = autopilot !== 'off' && !o.won && !o.abandoned && tooManyLosses && nextStaffed;
+  const why = !o.won && !o.abandoned && !pausedCard ? safeLossRead(company, o) : null;
+  const stronger = !o.won ? strongerRows(company, o.dungeon).length : 0;
+  const paused: { key: string; text: string } | null = autopilot !== 'continue' ? null
+    : leftByHand ? { key: 'left', text: 'you left the raid. Start the next one when you\u2019re ready and Auto-continue picks up from there.' }
+    : tooManyLosses ? null /* v1.0 UX pass 2: the LossPause card says why, the one fix and invites hand play */
+    : !nextStaffed ? { key: 'staff', text: `staff the new dungeon first${relocateFrom !== null ? ' (one tap: Relocate team)' : ''}.` }
+    : null;
+  const back = () => act(c => settle(dismissOutcome(c)), 'tap');
+  const total = raidsToClear(company, o.dungeon);
+  return <div className={`v4-screen v5-outcome pa-outcome ${o.won ? 'won' : 'lost'}`} data-pkga="results">
+    {paused && <p className="v92-auto-banner" role="status" data-auto-paused={paused.key}><b>Auto-continue paused:</b> {paused.text}</p>}
+    {stop && clockOut && !clocked && (countdown > 0 ? <StopCue compact reason={stop} onClockOut={clockOut} /> : <StopCue reason={stop} onClockOut={clockOut} supervisors={company.dungeons.some(x => !!x.manager)} />)}
+    {clocked && <p className="v92-auto-banner ux2-clocked" role="status">Clocked out. Your shift report waits for you next time.{autopilot === 'continue' ? ' Auto-continue picks up when you start the next raid.' : ''}</p>}
+    {pausedCard && <LossPause company={company} o={o} streak={streak} act={act}
+      onHand={() => { onAutopilot('off'); act(c => (c.lastOutcome ? next(c) : c), 'card'); }} />}
+    {autopilot !== 'off' && o.newDungeon && nextStaffed && <HandPlayInvite line="Next up: a brand-new floor plan. Play its first raid by hand to learn where the traps and forks are."
+      action="Play the next raid by hand" onHand={() => onAutopilot('off')} />}
+    <FirstLossPointer company={company} onBack={() => openStations(o.dungeon)} />
+    <Sheet kind="statement" title="Quarterly Statement" level={2} className="pa-sheet" meta={[['Account', nameOf(d)], ['Re', o.partyName]]}
+      stamp={<Stamp text={o.won ? 'Approved' : o.abandoned ? 'Void' : 'Written off'} tone={o.won ? 'approved' : 'void'} />}>
+      <p className="pa-kicker">{kicker(o, total)}</p>
+      <p className="v6-outcome-headline pa-headline">{o.won ? 'Raid repelled.' : o.abandoned ? 'Raid abandoned.' : 'The heroes got away with it.'}</p>
+      {slots.stars ?? <p className="pa-line" data-result-line>{resultLine(company, o)}</p>}
+      <NemesisStatement company={company} o={o} />
+      <Numbers o={o} />
+      <Progress company={company} o={o} d={d} total={total}>{slots.progress}</Progress>
+      {slots.bonus}
+      {o.cleared && <p className="v4-unlock pa-unlock">Dungeon cleared. {o.newDungeon ? `${nameOf(dungeonOf(company, o.newDungeon))} is now open, and ` : ''}you can hire a supervisor to run {nameOf(d)} for passive income.</p>}
+      {!o.won && !o.abandoned && <SoClose company={company} o={o} hideWhy />}{/* v1 juice R-015: the so-close line; the why is below */}
+      {forecast && <NextUp f={forecast} company={company} />}
+      {why && <WhyFix company={company} act={act} why={why} nextRaid={forecast?.raidNo ?? null} />}
+      <div className="pa-links">
+        <button type="button" className="v4-secondary" data-details onClick={() => setSheet('details')}>Details</button>
+        {!o.won ? <button type="button" className="v4-secondary" data-get-stronger onClick={() => setSheet('stronger')}>Get stronger{stronger ? ` · ${stronger}` : ''}</button> : slots.winLink}
+      </div>
+    </Sheet>
+    <Coach company={company} act={act} />
+    <StatementStinger company={company} o={o} /><GrandOpening company={company} o={o} autopilot={autopilot} onFiled={() => act(c => markSeen(c, 'managers'))} />
+    <div className="v5-outcome-actions pa-dock">
+      <button type="button" className="v4-secondary pa-back" onClick={back}>Back to the dungeon</button>
+      {nextStaffed
+        ? <NextButton label={o.newDungeon ? 'Next dungeon' : 'Next raid'} sub={nextSub(o, forecast)} countdown={countdown}
+            onGo={() => act(c => (c.lastOutcome ? next(c) : c), 'card')} onStop={countdown > 0 ? () => onAutopilot('path') : undefined} />
+        : relocateFrom !== null
+          ? <button type="button" className="v4-primary pa-next" data-relocate={relocateFrom} onClick={() => act(c => relocateTeam(c, relocateFrom, nextN, Date.now()), 'level')}>Relocate team from {nameOf(dungeonOf(company, relocateFrom))}</button>
+          : <button type="button" className="v4-primary pa-next" onClick={() => openStations(nextN)}>Staff the new dungeon</button>}
+    </div>
+    <Drawer open={sheet === 'details'} onClose={() => setSheet(null)} title="Statement details"><StatementDetails company={company} o={o} /></Drawer>
+    <Drawer open={sheet === 'stronger'} onClose={() => setSheet(null)} title="Get stronger"><GetStronger company={company} act={act} n={o.dungeon} /></Drawer>
+  </div>;
+}
+
+function safeLossRead(c: CompanyState, o: RaidOutcome): ReturnType<typeof lossPauseRead> | null {
+  try { return lossPauseRead(c, o); } catch { return null; }
+}
+
+function kicker(o: RaidOutcome, total: number): string {
+  const raid = o.raidNo ? `Raid ${Math.min(o.raidNo, total)}` : 'Raid';
+  return `${raid} · ${o.won ? 'Repelled' : o.abandoned ? 'Left by hand' : 'Party escaped'}`;
+}
+
+/** Without Performance Stars, the raid's win/loss line (proposal §06 "Risks"). */
+function resultLine(c: CompanyState, o: RaidOutcome): string {
+  if (o.won) return `“${o.line}”`;
+  if (o.abandoned) return 'You closed the doors early. Nothing is filed against the crew.';
+  const theft = o.stolenGold || o.stolenItem ? `They took ${[o.stolenGold ? `${abbreviate(o.stolenGold)} gold` : '', o.stolenItem ? `a ${o.stolenItem.rarity} item` : ''].filter(Boolean).join(' and ')}.` : 'They took nothing.';
+  void c;
+  return theft;
+}
+
+/** Three big numbers that count up: gold, souls, gear. */
+function Numbers({ o }: { o: RaidOutcome }) {
+  const gear = o.items.length;
+  return <div className="pa-nums" role="list" aria-label="Takings">
+    <Num icon={<UiIcon name="gold" />} value={o.gold} label="gold" delay={0} sign />
+    <Num icon={<UiIcon name="soul" />} value={o.souls ?? 0} label="souls" delay={150} sign />
+    <Num icon={<UiIcon name="chest" />} value={gear} label={o.issued ? 'gear, equipped' : 'gear'} delay={300} />
+  </div>;
+}
+function Num({ icon, value, label, delay, sign = false }: { icon: ReactNode; value: number; label: string; delay: number; sign?: boolean }) {
+  const shown = useCountUp(value, delay);
+  return <div className="pa-num" role="listitem" aria-label={`${sign && value > 0 ? '+' : ''}${abbreviate(value)} ${label}`} data-value={value}>
+    {icon}<b aria-hidden="true">{sign && value > 0 ? '+' : ''}{abbreviate(shown)}</b><small aria-hidden="true">{label}</small>
+  </div>;
+}
+/** Count from 0 to `to` in 700 ms (ease-out); reduced motion and the server render show the number at once. */
+export function useCountUp(to: number, delay = 0, ms = 700): number {
+  const [v, setV] = useState(() => (typeof window === 'undefined' || prefersReducedMotion() || to <= 0 ? to : 0));
+  useEffect(() => {
+    if (prefersReducedMotion() || to <= 0 || typeof requestAnimationFrame === 'undefined') { setV(to); return; }
+    let raf = 0; let t0 = 0;
+    const tick = (t: number) => { if (!t0) t0 = t; const k = Math.min(1, (t - t0) / ms); setV(Math.round(to * (1 - (1 - k) ** 3))); if (k < 1) raf = requestAnimationFrame(tick); };
+    const timer = window.setTimeout(() => { raf = requestAnimationFrame(tick); }, delay);
+    return () => { window.clearTimeout(timer); cancelAnimationFrame(raf); };
+  }, [to, delay, ms]);
+  return v;
+}
+
+/** Ten pips toward the clear (or the parties needed) and what the clear opens. */
+function Progress({ company, o, d, total, children }: { company: CompanyState; o: RaidOutcome; d: DungeonState; total: number; children?: ReactNode }) {
+  const won = Math.min(total, d.raidsWon);
+  const replay = d.cleared && !o.cleared;
+  const opens = company.dungeons.some(x => x.n === d.n + 1) ? null : `clear opens D${d.n + 1}`;
+  const line = replay ? `Cleared · ${won} of ${total} parties repelled` : `${won} of ${total} part${total === 1 ? 'y' : 'ies'} repelled${opens && !d.cleared ? ` · ${opens}` : ''}`;
+  return <section className="pa-prog" aria-label={line}>
+    <div className="pa-row"><span>{line}</span><b aria-hidden="true">{won}/{total}</b></div>
+    <div className="pa-pips" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${Math.min(total, 10)}, 1fr)` }}>
+      {Array.from({ length: Math.min(total, 10) }, (_, i) => {
+        const at = Math.floor(((i + 1) * total) / Math.min(total, 10));
+        const now = o.won && !replay && at === won && o.dungeon === d.n;
+        return <i key={i} className={at <= won ? (now ? 'on now' : 'on') : ''} />;
+      })}
+    </div>
+    {children}
+  </section>;
+}
+
+/** The next party's faces and the forecast at the doors. */
+function NextUp({ f, company }: { f: NextForecast; company: CompanyState }) {
+  const where = f.dungeon !== company.lastOutcome?.dungeon ? `${nameOf(dungeonOf(company, f.dungeon))} · ` : '';
+  const same = company.lastOutcome && !company.lastOutcome.won && f.partyName === company.lastOutcome.partyName;
+  return <section className="pa-up" aria-label={`Next up: ${f.partyName}. Forecast: ${f.label}`} data-forecast={f.level}>
+    <span className="pa-faces" aria-hidden="true">{f.heroes.slice(0, 4).map(h => <span key={h.id} className="pa-face"><CharacterSprite look={h.look} classId={h.classId} /></span>)}</span>
+    <span className="pa-up-text"><b>Next: {same ? `${f.partyName}, again` : f.partyName}</b><small>{where}{f.replay ? 'A replay at top difficulty' : `Raid ${f.raidNo} · ${f.heroes.length} hero${f.heroes.length === 1 ? '' : 'es'}`}</small></span>
+    <span className="pa-verdict" data-level={f.level}>{f.label}</span>
+  </section>;
+}
+
+/** On a loss: why, and exactly one fix (the same read as the LossPause card; the full list is under Get stronger). */
+function WhyFix({ company, act, why, nextRaid }: { company: CompanyState; act: Act; why: ReturnType<typeof lossPauseRead>; nextRaid: number | null }) {
+  void company;
+  const { fix } = why;
+  return <section className="pa-why" data-loss-why aria-label={`Why: ${why.why}`}>
+    <div><b data-loss-reason>Why: {why.why}</b>{fix.kind === 'herd' && <small data-loss-fix="herd">{fix.line}</small>}{fix.kind === 'apply' && <small>{fix.title}</small>}</div>
+    {fix.kind === 'apply' && <button type="button" className="pa-fix" data-loss-fix="apply" onClick={() => act(fix.apply, 'level')}>
+      Do it<small>{fix.cost}{nextRaid ? ` · for raid ${nextRaid}` : ''}</small></button>}
+  </section>;
+}
+
+function nextSub(o: RaidOutcome, f: NextForecast | null): string {
+  if (!f) return o.newDungeon ? 'A brand-new floor plan' : '';
+  return `${!o.won && f.partyName === o.partyName ? 'Retry' : 'Raid'} ${f.raidNo} · ${f.label.toLowerCase()}`;
+}
+
+/** The big Next raid button. Under Auto-continue it fills like a bar and carries a Stop chip. */
+function NextButton({ label, sub, countdown, onGo, onStop }: { label: string; sub: string; countdown: number; onGo: () => void; onStop?: () => void }) {
+  const auto = countdown > 0;
+  const filled = auto ? ((AUTO_NEXT_SECONDS - countdown + 1) / AUTO_NEXT_SECONDS) * 100 : 0;
+  return <div className="pa-next-wrap">
+    <button type="button" className="v4-primary pa-next" data-auto-next={auto ? countdown : undefined} onClick={onGo}
+      aria-label={auto ? `${label}: starts when the bar fills, in ${countdown} seconds. Tap to start now` : undefined}>
+      {auto && <span className="pa-fill" aria-hidden="true" style={{ width: `${filled}%` }} />}
+      <span className="pa-next-label"><b>{label}</b>{auto ? <small className="v5-autonext">Auto-continue · next raid in {countdown}…</small> : sub && <small>{sub}</small>}</span>
+    </button>
+    {onStop && <button type="button" className="pa-stop" onClick={onStop} aria-label="Stop Auto-continue">Stop</button>}
+  </div>;
+}
+
+/** Everything the old statement listed: the ledger, the line, the loot, the calls, the cameos (one tap away). */
+export function StatementDetails({ company, o }: { company: CompanyState; o: RaidOutcome }) {
+  const bones = o.bones ?? 0, gems = o.gems ?? 0;
+  const rows = [
+    ...(o.won ? [{ label: 'Raid pot, loot sack & hero purses', value: `+${abbreviate(o.gold)} gold`, tone: 'gain' as const }] : o.gold > 0 ? [{ label: 'Consolation (heroes downed)', value: `+${abbreviate(o.gold)} gold`, tone: 'gain' as const }] : []),
+    ...(o.stolenGold ? [{ label: <Term word="Theft" />, value: `−${abbreviate(o.stolenGold)} gold`, tone: 'loss' as const }] : []),
+    ...(o.stolenItem ? [{ label: 'Treasure stolen', value: `${o.stolenItem.rarity} item`, tone: 'loss' as const }] : []),
+    ...(o.souls ? [{ label: 'Souls collected', value: `+${abbreviate(o.souls)}`, tone: 'gain' as const }] : []),
+    ...(bones ? [{ label: <><Term word="Bones" /> (board actions)</>, value: `+${abbreviate(bones)}`, tone: 'gain' as const }] : []),
+    ...(gems ? [{ label: 'Gems', value: `+${gems}`, tone: 'gain' as const }] : []),
+    { label: 'Staff training (XP)', value: `+${abbreviate(o.xp)}` },
+    ...(o.items.length ? [{ label: 'Assets acquired', value: `${o.items.length} item${o.items.length === 1 ? '' : 's'}` }] : []),
+    ...(o.milestoneCrate ? [{ label: `Milestone crate (raid ${o.milestoneCrate.raids} here)`, value: `Supply Crate: ${o.milestoneCrate.items} item${o.milestoneCrate.items === 1 ? '' : 's'}`, tone: 'gain' as const }] : []),
+    ...(o.director && isUnlocked(company, 'directors') ? [{ label: o.director.joined ? 'Joined the Board of Directors' : 'Director tenure', value: o.director.joined ? directorName(o.director.id) : `${directorName(o.director.id)} · tenure ${o.director.tenure}`, tone: 'gain' as const }] : []),
+    ...(o.temps ? [{ label: `Temp payroll (${o.temps} temp${o.temps === 1 ? '' : 's'})`, value: `−${abbreviate(o.salary ?? 0)}`, tone: 'loss' as const }] : []),
+    ...(o.issued ? [{ label: 'Issued to crew (auto-equip)', value: `${o.issued} change${o.issued === 1 ? '' : 's'}` }] : []),
+    ...(o.exitVoucher ? [{ label: 'Exit Interview voucher', value: `${o.exitVoucher}/${EXIT_INTERVIEW.cap}`, tone: 'gain' as const }] : []),
+    ...(o.voucherGold ? [{ label: `Exit Interview (vouchers full at ${EXIT_INTERVIEW.cap}): paid as a hire`, value: `+${abbreviate(o.voucherGold)}`, tone: 'gain' as const }] : []),
+    ...(directiveRow(o) ? [directiveRow(o)!] : []),
+  ];
+  return <div className="pa-details" data-statement-details>
+    <blockquote>“{o.line}”</blockquote>
+    {!o.won && !o.abandoned && <SoClose company={company} o={o} />}
+    <LootCeremony won={o.won} abandoned={!!o.abandoned} gold={o.gold} souls={o.souls ?? 0} items={o.items.length} stolen={!!o.stolenGold || !!o.stolenItem} />
+    <Ledger rows={rows} />
+    <YourCalls company={company} o={o} />
+    {o.director && isUnlocked(company, 'directors') && (() => { const line = directorLine(o.director.id, o.director.joined ? 'join' : 'tenure', `${o.dungeon}:${o.raidNo ?? ''}`); return line ? <blockquote className="v8-director-line">{directorName(o.director.id)}: “{line}”</blockquote> : null; })()}
+    {o.exitVoucher ? <p className="v8-exit-interview" data-exit-voucher={o.exitVoucher}><b>Exit Interview:</b> one of the heroes wants a job. Voucher for a free hire ({o.exitVoucher}/{EXIT_INTERVIEW.cap}). <small>Use the <Term word="Voucher">voucher</Term> in Hire.</small></p> : null}
+    {o.items.length > 0 && <div className="v5-loot-pour" role="img" aria-label="Gear acquired">{o.items.map((it, i) => <span key={i} style={{ animationDelay: `${i * 110}ms` }}><GearIcon defId={it.defId} rarity={it.rarity} /></span>)}</div>}
+    {o.won && o.items.length > 0 && <StaffCameo roles={['appraiser']} staffKey="appraiser" line={`${o.items.length} piece${o.items.length === 1 ? '' : 's'} of gear logged into the vault.`} className="compact" />}
+    {!o.won && !o.abandoned && <StaffCameo roles={['security']} staffKey={`stations#${company.seed}:${o.dungeon}:${o.raidNo}:${company.counters.raids}`} fallbackLine="In my defence, they had a very convincing clipboard." className="compact" />}
+  </div>;
+}

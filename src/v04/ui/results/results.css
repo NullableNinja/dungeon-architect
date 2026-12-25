@@ -1,0 +1,111 @@
+/* Package A 06: the one-screen Quarterly Statement. The sheet fills the room; the dock sits under it, above the bar.
+   Text is never under 12 px (0.75rem) and every tap target is at least 44 px. */
+
+/* the room header gives its height to the statement (the sheet's own form header says where you are) */
+.v4-content:has(> .pa-outcome) > .v10-room { display: none; }
+.v4-content:has(> .pa-outcome) { padding-top: 6px; padding-bottom: 0; }
+
+.pa-outcome.v5-outcome { display: flex; flex-direction: column; gap: 6px; min-height: 100%; align-content: stretch; }
+.pa-outcome > .v92-auto-banner, .pa-outcome > .ux2-loss-pause, .pa-outcome > .v1-handplay { flex: none; }
+.pa-outcome .pa-sheet { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; padding: 18px 12px 10px; }
+.pa-outcome .pa-sheet .v6-sheet-head { min-height: 34px; padding-top: 4px; }
+.pa-outcome .pa-sheet .v6-sheet-head .v6-sheet-title { font-size: 1.3rem; }
+.pa-outcome .pa-sheet .v6-stamp.v8-stamp-art { width: 104px; height: 48px; }
+.pa-outcome .pa-sheet .v6-sheet-meta { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 6px 0 2px; font-size: .8rem; }
+.pa-outcome .pa-sheet .v6-sheet-meta > div { display: flex; gap: 4px; min-width: 0; }
+.pa-outcome .pa-sheet .v6-sheet-meta dd { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 22ch; }
+.pa-outcome .pa-sheet .v6-sheet-body { display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; min-height: 0; }
+
+.pa-kicker { margin: 0; font: 900 .78rem/1.2 var(--v9-body); letter-spacing: .12em; text-transform: uppercase; color: var(--v9-tomato-ink); }
+.pa-outcome.won .pa-kicker { color: var(--v9-teal-dk); }
+.pa-outcome .pa-headline { margin: -4px 0 0; font-size: 1.75rem; line-height: 1.05; }
+.pa-line { margin: -2px 0 0; font: 400 1.02rem/1.25 var(--v9-hand); color: var(--v9-ink-2); }
+
+/* three big numbers */
+.pa-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pa-num { display: grid; justify-items: center; align-content: center; gap: 0; padding: 6px 2px; border-radius: 8px; background: var(--v9-card); box-shadow: inset 0 0 0 1px var(--v9-card-edge); min-width: 0; }
+.pa-num .v4-ui-icon { width: 30px; height: 30px; object-fit: contain; font-size: 1.4rem; }
+.pa-num b { font: 400 1.55rem/1 var(--v9-brush); font-variant-numeric: tabular-nums; color: var(--v9-ink); }
+.pa-num small { font: 800 .75rem/1.1 var(--v9-body); color: var(--v9-ink-2); text-align: center; }
+
+/* progress toward the clear: pips (and the star bar from 05) */
+.pa-prog { display: grid; gap: 6px; padding: 8px 10px; border-radius: 8px; background: var(--v9-note); box-shadow: inset 0 0 0 1px var(--v9-note-edge); }
+.pa-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 800 .8rem/1.2 var(--v9-body); color: var(--v9-ink); }
+.pa-row b { font: 400 1.2rem/1 var(--v9-brush); white-space: nowrap; }
+.pa-pips { display: grid; gap: 3px; }
+.pa-pips i { height: 12px; border-radius: 3px; background: #e6dcc6; box-shadow: inset 0 0 0 1px rgb(35 48 75 / .18); }
+.pa-pips i.on { background: repeating-linear-gradient(-55deg, var(--v9-teal) 0 4px, #4fb6ab 4px 8px); }
+.pa-pips i.now { background: var(--v9-teal); animation: pa-glow 1.4s ease-in-out 3; }
+@keyframes pa-glow { 50% { box-shadow: 0 0 0 3px rgb(35 150 139 / .35); } }
+.pa-unlock.v4-unlock { margin: 0; padding: 8px 10px; font-size: .9rem; }
+
+/* Next up */
+.pa-up { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 8px; background: var(--v9-card); box-shadow: inset 0 0 0 1px var(--v9-card-edge); }
+.pa-faces { display: flex; padding-right: 8px; }
+.pa-face { width: 34px; height: 34px; margin-right: -10px; border-radius: 50%; overflow: hidden; background: var(--v9-page-hi); box-shadow: 0 0 0 2px #fff; }
+.pa-face .v5-char { width: 160%; margin: -8% 0 0 -30%; }
+.pa-up-text { min-width: 0; }
+.pa-up-text b { display: block; font: 900 .85rem/1.2 var(--v9-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pa-up-text small { display: block; font: 700 .78rem/1.2 var(--v9-body); color: var(--v9-ink-2); }
+.pa-verdict { font: 400 1.05rem/1 var(--v9-brush); color: var(--v9-teal-dk); border: 2px solid currentColor; border-radius: 4px; padding: 3px 6px; rotate: -3deg; white-space: nowrap; }
+.pa-verdict[data-level='even'] { color: var(--v9-mustard-ink); }
+.pa-verdict[data-level='risky'] { color: var(--v9-tomato-ink); }
+
+/* Why, with exactly one fix */
+.pa-why { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 8px; background: var(--v9-card); box-shadow: inset 4px 0 0 var(--v9-tomato), inset 0 0 0 1px var(--v9-card-edge); }
+.pa-why b { display: block; font: 900 .88rem/1.2 var(--v9-body); color: var(--v9-ink); }
+.pa-why small { display: block; font: 700 .8rem/1.25 var(--v9-body); color: var(--v9-ink-2); }
+.pa-outcome .pa-why .pa-fix { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 44px; min-width: 88px; padding: 4px 10px; border: 0; border-radius: 10px; cursor: pointer;
+  font: 900 .9rem/1.1 var(--v9-body); color: #fff; background: var(--v9-teal); box-shadow: 0 3px 0 var(--v9-teal-dk); }
+.pa-outcome .pa-why .pa-fix:active { translate: 0 2px; box-shadow: 0 1px 0 var(--v9-teal-dk); }
+.pa-outcome .pa-why .pa-fix small { color: #e9fffb; font-size: .75rem; }
+
+.pa-links { display: flex; gap: 8px; margin-top: auto; padding-top: 2px; }
+.pa-links > button { flex: 1; min-height: 44px; font-size: .88rem; }
+
+/* the dock: Back and a big Next raid that fills like a bar under Auto-continue */
+.pa-outcome .pa-dock.v5-outcome-actions { position: sticky; bottom: 0; z-index: 3; flex: none; display: grid; grid-template-columns: minmax(96px, 30%) 1fr; gap: 8px; align-items: stretch;
+  margin: 0 -10px; padding: 6px 10px 8px; background: linear-gradient(transparent, var(--v9-page) 30%); }
+.pa-dock .pa-back { min-height: 56px; padding: 4px 8px; font-size: .85rem; line-height: 1.15; white-space: normal; }
+.pa-next-wrap { position: relative; display: grid; }
+.pa-dock .pa-next { position: relative; overflow: hidden; min-height: 60px; width: 100%; padding: 4px 12px; }
+.pa-next .pa-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: rgb(255 255 255 / .24); transition: width 1s linear; pointer-events: none; }
+.pa-next-label { position: relative; z-index: 1; display: grid; justify-items: center; }
+.pa-next-label b { font: 400 1.5rem/1 var(--v9-brush); }
+.pa-next-label small { font: 800 .75rem/1.2 var(--v9-body); color: #fff4e6; }
+.pa-next[data-auto-next] .pa-next-label { padding-right: 64px; }
+.pa-stop { position: absolute; z-index: 2; right: 8px; top: 50%; translate: 0 -50%; min-height: 44px; min-width: 56px; padding: 0 12px; border: 0; border-radius: 22px; cursor: pointer;
+  font: 900 .85rem/1 var(--v9-body); color: var(--v9-ink); background: var(--v9-page-hi); box-shadow: 0 2px 0 rgb(0 0 0 / .25); }
+
+/* the Details sheet keeps the old statement's contents */
+.pa-details { display: grid; gap: 10px; }
+.pa-details blockquote { margin: 0; font-family: var(--v9-hand); font-size: 1.1rem; color: var(--v9-ink-2); }
+
+/* short screens: the flavour line and the faces go; numbers and stars shrink (proposal: checked at 360 × 640) */
+@media (max-height: 760px) {
+  .pa-outcome .pa-sheet { padding: 12px 10px 6px; }
+  .pa-outcome .pa-sheet .v6-sheet-head { min-height: 30px; }
+  .pa-outcome .pa-sheet .v6-sheet-meta { display: none; }
+  .pa-outcome .pa-sheet .v6-sheet-body { gap: 6px; }
+  .pa-outcome .pa-headline { font-size: 1.35rem; margin-top: -2px; }
+  .pa-nums { gap: 4px; }
+  .pa-why { padding: 6px 8px; }
+  .pa-links > button { min-height: 44px; }
+  .pa-line { display: none; }
+  .pa-num { padding: 4px 2px; grid-template-columns: auto auto; column-gap: 4px; align-items: center; }
+  .pa-num .v4-ui-icon { width: 22px; height: 22px; grid-row: span 1; }
+  .pa-num b { font-size: 1.25rem; }
+  .pa-num small { grid-column: 1 / -1; }
+  .pa-faces { display: none; }
+  .pa-up { grid-template-columns: 1fr auto; padding: 4px 8px; }
+  .pa-prog { padding: 5px 8px; gap: 4px; }
+  .pa-pips i { height: 10px; }
+  .pa-outcome.v5-outcome { gap: 4px; }
+  .pa-outcome .pa-dock.v5-outcome-actions { padding: 4px 10px 6px; }
+  .pa-dock .pa-next { min-height: 52px; }
+  .pa-dock .pa-back { min-height: 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pa-pips i.now { animation: none; }
+  .pa-next .pa-fill { transition: none; }
+}
