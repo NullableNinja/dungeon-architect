@@ -181,7 +181,7 @@ describe('R-050 / R-023 the Spotlight and one guidance queue', () => {
     await settle(900);
     expect(document.querySelector('button[aria-label="Show me Treasury"]')).toBeTruthy();
     localStorage.clear();
-  });
+  }, 30_000); // renders the whole V04App; under a loaded runner the import alone can pass 5 s, and a timeout here skips its cleanup and breaks the next test
 });
 
 describe('R-075 / R-046 Handbook pages and the glossary', () => {

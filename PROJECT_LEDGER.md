@@ -3070,9 +3070,24 @@ Each commit must include at least one new change marker. Include date/time with 
 - Logs the diorama-default decision, including the sandbox fps caveat, in the [doc 43](docs/43_V1_PLAN.md) decisions log.
 - **Evidence on v1-int 38e5834:** tsc clean; vitest 1777 passed / 75 skipped. Release gates follow in release.sh. [Work log](worklogs/claude/20261225-claude-v0130-001.md).
 
+<!-- change: 20261225-claude-flake-001 -->
+### 20261225-claude-flake-001 — test: the "Show me" V04App test gets a 30 s timeout
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Test-only.
+- **What failed:** release.sh 0.13.0 stopped before publishing on 2 unit failures in tests/v10-guidance.test.tsx.
+  - "Show me" timed out at the default 5 s: it renders the whole V04App, and the runner was loaded by eight agents. The perf/QA pass had already seen it fail on base.
+  - The next test ("locks a page…") then failed in 28 ms, reading DOM the timed-out test never cleaned up.
+- **Evidence:** alone, the file passes 20/20.
+- **Fix:** a 30 s timeout on that one test. No assertion changed. [Work log](worklogs/claude/20261225-claude-flake-001.md).
+
 <!-- change: 20261225-codex-competitor-sim-001 -->
 ### 20261225-codex-competitor-sim-001 — Competitor Analysis P7–P9 proposal simulator
 - Date: 2026-12-25 UTC. Codex, queue item 19, branch `codex/competitor-sim` from `ec28f7b`.
 - Models Doc 58's 77 cards, six sets, Mergers, Shred, 91 events, day-15 Lost Property, Field Kit effects, perks, Chaperone and Contract Terms. Combats run through the released battle engine. The simulator approximates draft combat hooks the engine does not yet support.
 - Evidence: five passing test cases including the 20-seed study, plus a passing focused TypeScript run. All eight expected-meta campaign rates land in band, pay holds at both speeds, and 223 event options meet the modeled EV bound. The pre-CEO Merger cohort leads matched random by 19.36 points.
 - Open: 15 of 40 balance guard rows miss, affecting class spread, winning-card concentration, three Contract Terms and the +7% meta estimate. The strict study surfaces each miss for Claude. [Work log](worklogs/codex/20261225-codex-competitor-sim-001.md).
+
+<!-- change: 20261225-codex-competitor-sim-sync-001 -->
+### 20261225-codex-competitor-sim-sync-001 — synchronize Competitor Analysis simulator review
+- Date: 2026-12-25 UTC. Codex, queue item 19, branch `codex/competitor-sim`, PR #72.
+- Merged Claude’s `6a32b1c` into the published topic. Resolved the shared ledger and preserved both parent histories and the simulator source bytes.
+- The focused simulator tests and strict TypeScript check pass. The prior 60-seed study on the same simulator source passed 29 of 40 balance guards. [Work log](worklogs/codex/20261225-codex-competitor-sim-sync-001.md).
