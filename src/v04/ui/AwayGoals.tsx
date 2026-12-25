@@ -1,3 +1,4 @@
+import { OFFLINE } from '../engine/data05';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../engine/company';
 import { AWAY_MIN_HOURS, awayPayLine, awaySummary, collectAll, type AwaySummary } from '../engine/away';
@@ -41,7 +42,8 @@ const hoursText = (h: number) => (h >= 1 ? `${Math.floor(h)} h${h % 1 >= 1 / 60 
  */
 export function awayText(hours: number, capped: boolean, capHours: number): string {
   const text = hours < 48 ? hoursText(hours) : hours < 30 * 24 ? `${Math.floor(hours / 24)} days` : '30+ days';
-  return capped ? `${text} (supervisors stopped at ${capHours} h)` : text;
+  // v0.11.1: pay tapers after OFFLINE.fullHours (docs/44 §6); a long absence banks about an hour, so never claim a 12 h shift.
+  return capped ? `${text} (supervisors' pay tapers off after ${Math.round(OFFLINE.fullHours * 60)} min)` : text;
 }
 /** v0.9.2 R-069 (REX-12): the wallet chip a chit flies to (the v0.8 WP-14 chips carry `data-currency`). */
 export const walletTarget = (currency: 'gold' | 'souls') => (typeof document === 'undefined' ? null : document.querySelector(`.v4-wallet [data-currency="${currency}"]`));

@@ -2872,3 +2872,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-queue-011 — ChatGPT queue: character pilot GO, board batch 5 on HOLD
 - Date: 2026-12-24 (America/Chicago); actor: Claude; task: v1 redesign, branch claude/focused-ptolemy-0g8hln.
 - Merged the creative director's first pass (6527dd4: docs/51 charter, docs/52 ChatGPT v1 package, docs/style/character-audit/). Queue item 11 (character style pilot, doc 52 §1) is GO so Tommy can send it; item 5 (ring-board batch 5) is HOLD because the board redesign (doc 53) will replace the ring boards; items 8 and 10 stay GO.
+
+<!-- change: 20261225-claude-v0111-001 -->
+### 20261225-claude-v0111-001 — version 0.11.1: offline copy tells the truth everywhere
+- Date: 2026-12-24 (America/Chicago); actor: Claude; task: Package B/C audit bug fixes, branch v1-int.
+- Package B and C audits found three places still promising a 12-hour (or "full 8 h") supervisor shift after v0.10.9's taper (a long absence banks about 56 min of pay): the rank-4 promotion line (removed; that perk is now effectively worthless and needs a real replacement in the Package C progression redesign), the "Since you left" capped headlines ("worked a short shift, then took a long lunch") and the away sheet's "(supervisors stopped at 12 h)" (now "pay tapers off after 30 min", from OFFLINE). Tests updated to the true copy.
+- Not shipped: the gold-find-aware auto-equip (Package B E6). Test-first it cut frontier gold-find slots 23 → under 60% (8 h) and 36 → 19 (20 h), but the stronger crew dropped tests/v08-board-bites' smart-vs-random fork guard from ≥ 6 to 4.2 points (it passes with the old equip). That is a balance change, so it is parked in tools/sim/proposals/ for the Package B economy rebalance; no guard was loosened.
+- Evidence: [work log](worklogs/claude/20261225-claude-v0111-001.md); the clean-copy release checks follow.
