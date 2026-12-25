@@ -723,6 +723,246 @@
         "height": 434,
         "estimated": false
       }
+    },
+    {
+      "id": "sewer-battle-v1",
+      "biome": "sewer",
+      "kind": "battle",
+      "variant": 1,
+      "file": "../sewer/battle.webp",
+      "existing": true,
+      "place": "the valve junction",
+      "camera": "straight",
+      "floorBand": {
+        "y": 624,
+        "height": 400,
+        "estimated": true
+      }
+    },
+    {
+      "id": "sewer-battle-v2",
+      "biome": "sewer",
+      "kind": "battle",
+      "variant": 2,
+      "file": "sewer-battle-v2.webp",
+      "existing": false,
+      "place": "The Overflow Channel",
+      "camera": "straight",
+      "floorBand": {
+        "y": 636,
+        "height": 388,
+        "estimated": false
+      }
+    },
+    {
+      "id": "sewer-battle-v3",
+      "biome": "sewer",
+      "kind": "battle",
+      "variant": 3,
+      "file": "sewer-battle-v3.webp",
+      "existing": false,
+      "place": "The Grate Gallery",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 579,
+        "height": 445,
+        "estimated": false
+      }
+    },
+    {
+      "id": "sewer-battle-v4",
+      "biome": "sewer",
+      "kind": "battle",
+      "variant": 4,
+      "file": "sewer-battle-v4.webp",
+      "existing": false,
+      "place": "Lost Ducks Office",
+      "camera": "deep",
+      "floorBand": {
+        "y": 585,
+        "height": 439,
+        "estimated": false
+      }
+    },
+    {
+      "id": "sewer-boss_mini-v1",
+      "biome": "sewer",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "../sewer/boss_mini.webp",
+      "existing": true,
+      "place": "the inspection booth",
+      "camera": "straight",
+      "floorBand": {
+        "y": 624,
+        "height": 400,
+        "estimated": true
+      }
+    },
+    {
+      "id": "sewer-boss_mini-v2",
+      "biome": "sewer",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "sewer-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Pump Kiosk",
+      "camera": "straight",
+      "floorBand": {
+        "y": 667,
+        "height": 357,
+        "estimated": false
+      }
+    },
+    {
+      "id": "sewer-boss_mini-v3",
+      "biome": "sewer",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "sewer-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Flood Desk",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 582,
+        "height": 442,
+        "estimated": false
+      }
+    },
+    {
+      "id": "sewer-boss_mini-v4",
+      "biome": "sewer",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "sewer-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Lock Keeper's Hut",
+      "camera": "deep",
+      "floorBand": {
+        "y": 606,
+        "height": 418,
+        "estimated": false
+      }
+    },
+    {
+      "id": "sewer-boss_mid-v1",
+      "biome": "sewer",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "../sewer/boss_mid.webp",
+      "existing": true,
+      "place": "the outflow gate",
+      "camera": "straight",
+      "floorBand": {
+        "y": 607,
+        "height": 417,
+        "estimated": true
+      }
+    },
+    {
+      "id": "sewer-boss_mid-v2",
+      "biome": "sewer",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "sewer-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Cistern",
+      "camera": "straight",
+      "floorBand": {
+        "y": 589,
+        "height": 435,
+        "estimated": false
+      }
+    },
+    {
+      "id": "sewer-boss_mid-v3",
+      "biome": "sewer",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "sewer-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Settling Tanks",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 607,
+        "height": 417,
+        "estimated": false
+      }
+    },
+    {
+      "id": "sewer-boss_mid-v4",
+      "biome": "sewer",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "sewer-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Clog Shrine",
+      "camera": "deep",
+      "floorBand": {
+        "y": 582,
+        "height": 442,
+        "estimated": false
+      }
+    },
+    {
+      "id": "sewer-boss_final-v1",
+      "biome": "sewer",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "../sewer/boss_final.webp",
+      "existing": true,
+      "place": "the heart pumpworks",
+      "camera": "straight",
+      "floorBand": {
+        "y": 634,
+        "height": 390,
+        "estimated": true
+      }
+    },
+    {
+      "id": "sewer-boss_final-v2",
+      "biome": "sewer",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "sewer-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Cistern Sluice",
+      "camera": "straight",
+      "floorBand": {
+        "y": 661,
+        "height": 363,
+        "estimated": false
+      }
+    },
+    {
+      "id": "sewer-boss_final-v3",
+      "biome": "sewer",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "sewer-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Sludge Throne",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 610,
+        "height": 414,
+        "estimated": false
+      }
+    },
+    {
+      "id": "sewer-boss_final-v4",
+      "biome": "sewer",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "sewer-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Treatment Plant",
+      "camera": "deep",
+      "floorBand": {
+        "y": 593,
+        "height": 431,
+        "estimated": false
+      }
     }
   ]
 }

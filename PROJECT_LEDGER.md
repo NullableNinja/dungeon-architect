@@ -3105,3 +3105,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-vault`, PR #57.
 - Merged `84e5f98` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
 - Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-vault-sync-002.md).
+
+<!-- change: 20261225-codex-stages-sewer-001 -->
+### 20261225-codex-stages-sewer-001 — art: SC-4 · Sewer Services battle scenes
+- 2026-12-25 UTC. Codex, queue item 14, `codex/stages-sewer` from `4359657`.
+- Twelve new backdrops (2,145,974 bytes) and 16 scene slots. Four kept variant-1 files preserve their original bytes. New scenes use measured horizons y579–667. Maximum foreground edge share 0.616%, maximum horizon gap 22 px, closest same-kind pair 22.01/255. Reviewed the 390 px phone-width compositions with two dark unit silhouettes. The channels keep the unit lines clear above the open floor. The oblique galleries and receding tunnels use different depth and set silhouettes. The Treatment Plant keeps a smaller Heart at the far end of its cathedral.
+- Scoped and cumulative validators pass. Staged ledger and whitespace checks exit 0. [Work log](worklogs/codex/20261225-codex-stages-sewer-001.md).
+- Next: Claude processes the sources and wires deterministic runtime selection.
+
+<!-- change: 20261225-codex-stages-sewer-sync-001 -->
+### 20261225-codex-stages-sewer-sync-001 — synchronize the Sewer Services stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-sewer`, PR #58.
+- Merged `6fd2070` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
+- Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-sewer-sync-001.md).
