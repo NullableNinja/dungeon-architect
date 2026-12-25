@@ -5,7 +5,8 @@ import { themeText } from '../engine/content05';
 import { dungeonName } from '../engine/data05';
 import { dungeonOf, emptyDesks, hireTemps, stationedIn, tempCount, type Post } from '../engine/dungeon';
 import { abbreviate } from '../engine/format';
-import { autoMergeMonsters, deskCount, idleMonsters, mergeFees, monsterPower, staffAll, type StaffResult } from '../engine/staffing';
+import { autoMergeMonsters, deskCount, idleMonsters, mergeLedger, monsterPower, staffAll, type AutoMerge, type StaffResult } from '../engine/staffing';
+import './bulk/bulk.css'; // Package B merge ledger
 import type { MonsterInstance } from '../engine/types';
 import { UiIcon } from './art';
 import { MonsterSprite } from './art05';
@@ -100,35 +101,57 @@ export function StaffingPlan({ company, act, variant = 'chip', initialOpen = fal
   </>;
 }
 
+/** Package B (docs/proposals/pkg-B §7): "Velvet is stronger" / "Both are stronger" when a donor out-powers the keeper. */
+function strongerNote(mg: AutoMerge): string | null {
+  const strong = mg.donors.filter((_, i) => (mg.donorPowers?.[i] ?? 0) > (mg.keepPower ?? Infinity));
+  return strong.length === 2 ? 'Both who leave are stronger' : strong.length === 1 ? `${nameOf(strong[0]!)} is stronger` : null;
+}
+const pct = (a: number, b: number) => (a > 0 ? Math.round((b / a - 1) * 100) : 0);
+const signed = (n: number) => `${n > 0 ? '+' : ''}${n}%`;
+
 /**
- * v0.7.2 monster auto-merge (Tommy): one button that merges every three-of-a-kind up to epic, after a preview of each
- * merger and the total fee. Pinned monsters and raid defenders are left out; it stops at the first fee gold can't cover.
+ * v0.7.2 monster auto-merge (Tommy): one button that merges every three-of-a-kind up to epic, after a preview. Package B
+ * (docs/proposals/pkg-B §7) puts the cost on top: who leaves, desks that go empty and crew power before and after,
+ * then one row per Merger. Pinned monsters and raid defenders are left out; it stops at the first fee gold can't cover.
  */
 export function AutoMergeButton({ company, act, onNotice, initialOpen = false }: { company: CompanyState; act: Act; onNotice: (message: string) => void; initialOpen?: boolean }) {
   const [open, setOpen] = useState(initialOpen);
-  const preview = useMemo(() => autoMergeMonsters(company), [company]);
-  const fee = mergeFees(preview.merges);
-  const reason = preview.merges.length ? '' : preview.stopped ? `Short of gold: ${preview.stopped}` : 'Nothing to merge: no three of a kind.';
-  const why = preview.merges.length ? undefined : `${reason} Pinned monsters and raid defenders are left out.`;
+  const ledger = useMemo(() => mergeLedger(company), [company]);
+  const preview = ledger, fee = ledger.fees, n = ledger.merges.length;
+  const reason = n ? '' : preview.stopped ? `Short of gold: ${preview.stopped}` : 'Nothing to merge: no three of a kind.';
+  const why = n ? undefined : `${reason} Pinned monsters and raid defenders are left out.`;
+  const vouchers = ledger.vouchersAfter - ledger.vouchersBefore;
+  const powerPct = pct(ledger.powerBefore, ledger.powerAfter);
   return <>
-    <button type="button" className="v4-secondary v72-tool" data-auto-merge disabled={!preview.merges.length} title={why} aria-label={why ? `Auto-merge. ${why}` : undefined} onClick={() => setOpen(true)}>
-      Auto-merge <small>{preview.merges.length ? `${preview.merges.length} merger${preview.merges.length === 1 ? '' : 's'} · ${abbreviate(fee)} gold` : reason}</small></button>
-    <Drawer open={open && preview.merges.length > 0} onClose={() => setOpen(false)} title="Auto-merge" wide>
-      <p className="v4-muted">Three of one type and rarity become one of the next rarity, up to Epic. The highest level is kept (name, look, career, gear); the other two leave and their gear goes to the stockroom. Pinned monsters and raid defenders are left out.</p>
-      <ol className="v72-merges" data-merge-preview>{preview.merges.map((mg, i) => <li key={`${mg.keep.uid}:${i}`}>
-        <span className="v72-trio"><span className={rarityFrameClass(mg.keep)}><Portrait m={mg.keep} /></span>{mg.donors.map(d => <span key={d.uid} className={`v72-donor ${rarityFrameClass(d)}`}><Portrait m={d} /></span>)}</span>
-        <span><b>{nameOf(mg.keep)}</b> <small>{monsterText(mg.keep.type).name} · Lv {mg.level}</small><br />
-          <RarityBadge rarity={mg.from} /> → <RarityBadge rarity={mg.to} /> <small>absorbs {mg.donors.map(nameOf).join(' and ')}</small></span>
-        <small className="v72-fee"><UiIcon name="gold" />{abbreviate(mg.fee)}</small>
-      </li>)}</ol>
+    <button type="button" className="v4-secondary v72-tool" data-auto-merge disabled={!n} title={why} aria-label={why ? `Auto-merge. ${why}` : undefined} onClick={() => setOpen(true)}>
+      Auto-merge <small>{n ? `${n} merger${n === 1 ? '' : 's'} · ${ledger.leave} leave · ${abbreviate(fee)} gold` : reason}</small></button>
+    <Drawer open={open && n > 0} onClose={() => setOpen(false)} title="Auto-merge" wide>
+      <p className="v4-muted">Three of one type and rarity become one of the next rarity (up to Epic) with about +15% stats. The highest level of the three stays (name, look, career, gear); the other two leave the payroll and their gear goes to the stockroom. Pinned monsters and raid defenders are left out.</p>
+      <dl className="bk-ledger" data-merge-ledger>
+        <div className="loss"><dt>Payroll</dt><dd>{ledger.staffBefore} → {ledger.staffAfter}<small>{ledger.leave} leave</small></dd></div>
+        <div className={ledger.emptied ? 'loss' : ''}><dt>Desks filled</dt><dd>{ledger.filledBefore} → {ledger.filledAfter}<small>{ledger.emptied ? `${ledger.emptied} left empty` : 'none empty'}</small></dd></div>
+        <div className={powerPct < 0 ? 'loss' : 'gain'}><dt>Crew power</dt><dd>{abbreviate(ledger.powerBefore)} → {abbreviate(ledger.powerAfter)}<small>{signed(powerPct)}</small></dd></div>
+        <div><dt>Next hire</dt><dd><UiIcon name="gold" />{abbreviate(ledger.nextHireBefore)} → {abbreviate(ledger.nextHireAfter)}</dd></div>
+        {vouchers > 0 && <div className="gain"><dt>Free-hire vouchers</dt><dd>+{vouchers}<small>{ledger.vouchersAfter} held</small></dd></div>}
+      </dl>
+      <ol className="v72-merges bk-merges" data-merge-preview>{preview.merges.map((mg, i) => {
+        const note = strongerNote(mg), posted = mg.postedDonors ?? 0;
+        return <li key={`${mg.keep.uid}:${i}`}>
+          <span className="v72-trio"><span className={rarityFrameClass(mg.keep)}><Portrait m={mg.keep} /></span>{mg.donors.map(d => <span key={d.uid} className={`v72-donor ${rarityFrameClass(d)}`}><Portrait m={d} /></span>)}</span>
+          <span className="bk-merge-row"><b>{nameOf(mg.keep)} stays <small>Lv {mg.level}</small> <RarityBadge rarity={mg.to} /></b>
+            {mg.keepPower !== undefined && <small className="bk-gain">PWR {abbreviate(mg.keepPower)} → {abbreviate(mg.resultPower ?? mg.keepPower)}</small>}
+            <small className="bk-loss">{mg.donors.map(nameOf).join(' and ')} leave{posted ? ` · ${posted} desk${posted === 1 ? '' : 's'} freed` : ''}</small>
+            {note && <small className="bk-warn">{note}</small>}</span>
+          <small className="v72-fee"><UiIcon name="gold" />{abbreviate(mg.fee)}</small>
+        </li>;
+      })}</ol>
       {preview.stopped && <p className="v61-note">Stops here. {preview.stopped}</p>}
       <p className="v72-total"><span>Total fee</span><b><UiIcon name="gold" />{abbreviate(fee)}</b></p>
       <button type="button" className="v4-primary v72-fill" data-merge-confirm onClick={() => {
-        const n = preview.merges.length;
         act(withReward(c => autoMergeMonsters(c).company, autoMergerMoment), 'rankup'); // v1 juice R-028: the merge moment
-        onNotice(`Auto-merge: ${n} promotion${n === 1 ? '' : 's'} filed for ${abbreviate(fee)} gold.`);
+        onNotice(`Auto-merge: ${n} promotion${n === 1 ? '' : 's'} filed for ${abbreviate(fee)} gold. ${ledger.leave} left the payroll.`);
         setOpen(false);
-      }}>Confirm · {preview.merges.length} merger{preview.merges.length === 1 ? '' : 's'}</button>
+      }}>Confirm · {n} merger{n === 1 ? '' : 's'}<small>{ledger.leave} leave · {ledger.emptied ? `${ledger.emptied} desk${ledger.emptied === 1 ? '' : 's'} go empty` : 'no desk goes empty'} · {abbreviate(fee)} gold</small></button>
     </Drawer>
   </>;
 }

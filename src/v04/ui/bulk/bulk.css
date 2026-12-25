@@ -1,0 +1,43 @@
+/* Package B bulk kit: the ×1 / ×10 / Max / All segment, its total line and one commit (docs/proposals/pkg-B §6). */
+.bk-bulk { display: grid; gap: 6px; padding: 8px; background: var(--ink-1); box-shadow: inset 0 0 0 1px var(--rule); clip-path: var(--cut-sm); }
+.bk-sizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 4px; }
+.bk-sizes .g6-chip { min-width: 0; min-height: 44px; padding: 0 6px; font-size: .9rem; font-weight: 800; }
+.bk-line { margin: 0; min-height: 1.2em; color: var(--text); font-size: .8125rem; line-height: 1.35; }
+.bk-line b { color: var(--gold6); }
+.bk-commit { min-height: 52px; width: 100%; }
+.bk-commit small { font-size: .75rem; }
+.bk-note { margin: 0; color: var(--text-dim); font-size: .8125rem; line-height: 1.4; }
+.bk-fold { display: grid; gap: 6px; }
+.bk-fold > summary { display: flex; align-items: center; min-height: 44px; padding: 0 10px; cursor: pointer; color: var(--gold6); font-weight: 700; background: var(--ink-1); box-shadow: inset 0 0 0 1px var(--rule); clip-path: var(--cut-sm); }
+.bk-fold > summary:focus-visible { outline: 2px solid var(--hot); outline-offset: 2px; }
+/* the Treasury reveal grid: every item of a ×N opening at once */
+.bk-reveal { position: fixed; inset: 0; z-index: 80; display: grid; align-content: start; gap: 10px; padding: max(16px, env(safe-area-inset-top)) 14px 0; overflow-y: auto;
+  background: var(--pm-cream, #f1e3d3); color: var(--pm-ink-on-paper, #2a0d14); }
+.bk-reveal h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.4rem; text-align: center; }
+.bk-reveal-sum { margin: 0; text-align: center; color: var(--text-dim); font-size: .875rem; }
+.bk-reveal-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.bk-reveal-grid li { display: grid; justify-items: center; gap: 2px; padding: 6px 2px; text-align: center; background: radial-gradient(circle at 50% 36%, color-mix(in srgb, var(--rc) 30%, transparent), transparent 70%), var(--ink-1);
+  box-shadow: inset 0 0 0 2px var(--rc); clip-path: var(--cut-sm); animation: bk-in 260ms var(--pm-ease-out, ease-out) both; }
+.bk-reveal-grid li small { font-size: .75rem; color: var(--text-dim); text-transform: capitalize; }
+.bk-reveal-grid li b { font-size: .75rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.bk-reveal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; position: sticky; bottom: 0; padding: 8px 0 max(12px, env(safe-area-inset-bottom)); background: var(--pm-cream, #f1e3d3); }
+@keyframes bk-in { from { opacity: 0; transform: translateY(8px) scale(.94); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .bk-reveal-grid li { animation: none; } }
+/* the merge preview ledger */
+.bk-ledger { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0; }
+.bk-ledger > div { display: grid; gap: 1px; padding: 6px 8px; background: var(--ink-1); box-shadow: inset 0 0 0 1px var(--rule); clip-path: var(--cut-sm); }
+.bk-ledger dt { font-size: .75rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: .06em; }
+.bk-ledger dd { margin: 0; font-weight: 800; font-size: .9375rem; }
+.bk-ledger dd small { font-weight: 600; font-size: .75rem; color: var(--text-dim); margin-left: 4px; }
+.bk-ledger .loss dd { color: #b3122e; }
+.bk-ledger .gain dd { color: #1f7a57; }
+.bk-merge-row small.bk-warn { display: inline-block; margin-top: 2px; padding: 1px 6px; background: #f4d35e; color: #2a0d14; font-weight: 800; font-size: .75rem; }
+.bk-merge-row small.bk-gain { color: #1f7a57; font-weight: 700; }
+.bk-merge-row small.bk-loss { color: #b3122e; }
+.g6-chest-card > .g6-chest-bulk { grid-area: buy; }
+.g6-chest-bulk .bk-bulk { padding: 6px; }
+button.v4-primary[data-merge-confirm] { min-height: 60px; padding: 8px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+[data-merge-confirm] small { display: block; font-size: .75rem; font-weight: 600; opacity: .9; }
+.bk-merges .bk-merge-row { display: grid; justify-items: start; gap: 1px; min-width: 0; line-height: 1.3; }
+.bk-merges .bk-merge-row b small { font-weight: 600; }
+.bk-merge-row small.bk-warn { margin-top: 2px; }
