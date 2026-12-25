@@ -3036,3 +3036,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - **v0.12.0 is live:** gh-pages 470e08b, bundle `index-CKMc-tCQ.js`, source 8dd7633. Release gates on a clean copy: vitest 1746 passed / 75 skipped; local phone smoke 56 passed.
 - **Live smoke:** 54 passed. The 2 failures (and their retry) were the new `site-visit.e2e.mjs` only: `page.goto('/')` left the `/dungeon-architect/` path on the live host. It was a test bug, not a game bug; local preview serves at `/`, so it passed there. Fixed to `page.goto('./')` like every other tour. Rerun against live: 2 passed (phone, a full visit to the filed Field Report in 1.6 min; small).
 - The release script exited before writing the live record, so this entry stands in for it. [Work log](worklogs/claude/20261225-claude-v0120-live-001.md).
+
+<!-- change: 20261225-claude-chatgpt-queue-003 -->
+### 20261225-claude-chatgpt-queue-003 — ChatGPT queue items 22–23 and doc 62
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Docs only.
+- New [doc 62](docs/62_CHATGPT_WAVE3.md): item 22, Competitor Analysis copy keyed by doc 58 ids, with a checker; item 23, paper sound pack 2, 17 cues in C1's API shape, new files only. [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) gains both as GO. [Work log](worklogs/claude/20261225-claude-chatgpt-queue-003.md).
