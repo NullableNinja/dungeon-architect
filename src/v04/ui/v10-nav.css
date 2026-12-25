@@ -58,11 +58,6 @@
 .v10-dock-quick .v10-chip { flex: 0 1 auto; min-width: 0; overflow: hidden; }
 .v10-dock-quick .v10-chip span { overflow: hidden; text-overflow: ellipsis; }
 
-/* ---------- drawers: never two deep; the one underneath hides while another is on top ---------- */
-.v6-drawer-scrim.v10-under { visibility: hidden; }
-.v10-drawer-back { flex: none; min-height: 44px; max-width: 40%; padding: 0 10px; border: 0; border-radius: var(--v9-r-pill); background: var(--v9-tab); color: var(--v9-ink);
-  font: 900 .8rem/1 var(--v9-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
 /* ---------- small phones (360 × 640): a tighter bar and header ---------- */
 @media (max-width: 370px) {
   .v4-app > .v4-tabs.v10-bar { grid-template-columns: 1fr 1fr minmax(108px, 1.4fr) 1fr 1fr; gap: 3px; padding-inline: 6px; }

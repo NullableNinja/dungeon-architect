@@ -158,7 +158,6 @@ h1.v91-raid-title { margin: 0; font-size: .75rem; line-height: 1.2; }
 /* "Auto-continue pick" chips: white on sky-dk was 4.1:1 */
 .vg-auto-pick { background: var(--v9-blueprint); }
 /* a drawer's scrolling body is a tab stop (so a keyboard can scroll it); its focus ring sits inside the sheet */
-.v6-drawer-body:focus-visible { outline-offset: -3px; }
 /* tap targets the smoke listed under 44 px: Rename in a Personnel file, the Fine-Tuning buy buttons */
 .v61-name .v61-link { display: inline-flex; align-items: center; min-height: var(--v9-tap); }
 .v4-buy.small { min-height: var(--v9-tap); }

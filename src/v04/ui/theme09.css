@@ -125,7 +125,7 @@ small { font-size: max(.75rem, .83em); }
 /* type: hand lettering only for titles and big numbers; labels are small Nunito capitals */
 h1, h2, h3, .v6-title { font-family: var(--v9-brush); font-weight: 400; text-transform: none; letter-spacing: .3px; line-height: 1; color: var(--v9-ink); text-shadow: none; }
 h4 { text-shadow: none; }
-.v5-sheet h3, .v5-sheet > h2, .v5-dungeon-card h3, .g6-chest-copy h4, .v7-floor, .g6-item-name, .v61-name, .v6-drawer-head h2, .v4-tavern-board h2 { text-shadow: none; }
+.v5-sheet h3, .v5-sheet > h2, .v5-dungeon-card h3, .g6-chest-copy h4, .v7-floor, .g6-item-name, .v61-name, .v4-tavern-board h2 { text-shadow: none; }
 .v6-label { color: var(--v9-ink-2); text-shadow: none; font-family: var(--v9-body); font-weight: 900; letter-spacing: .14em; }
 .v4-section-title { font-family: var(--v9-brush); text-transform: none; letter-spacing: .3px; font-size: 1.45rem; color: var(--v9-ink);
   background: linear-gradient(var(--v9-tomato), var(--v9-tomato)) 2px 100% / 34px 2px no-repeat; }
@@ -348,19 +348,7 @@ h4 { text-shadow: none; }
 /* =====================================================================================================================
    8. Drawers and sheets: manila folders sliding up from the desk
    ================================================================================================================== */
-.v6-drawer-scrim, .v4-sheet-backdrop { background: rgb(26 18 16 / .62); }
-.v6-drawer { --text: var(--v9-ink); --text-dim: var(--v9-ink-2); color: var(--v9-ink); box-shadow: 0 -8px 24px rgb(0 0 0 / .45); }
-.v6-drawer::before {
-  clip-path: polygon(0 12px, 6px 4px, 14px 0, 34% 0, calc(34% + 10px) -12px, calc(66% - 10px) -12px, 66% 0, calc(100% - 14px) 0, calc(100% - 6px) 4px, 100% 12px, 100% 100%, 0 100%);
-  background: linear-gradient(var(--v9-page), var(--v9-page)) 10px 26px / calc(100% - 20px) 100% no-repeat, var(--v9-manila); box-shadow: inset 0 2px 0 rgb(255 255 255 / .4); }
-.v6-drawer::after { background: var(--v9-manila-dk); clip-path: polygon(0 15px, 6px 7px, 14px 3px, 34% 3px, calc(34% + 10px) -9px, calc(66% - 10px) -9px, 66% 3px, calc(100% - 14px) 3px, calc(100% - 6px) 7px, 100% 15px, 100% 100%, 0 100%); }
-.v6-drawer-grip { background: var(--v9-manila-edge); box-shadow: none; }
-.v6-drawer-head { background: none; padding-left: 20px; padding-right: 16px; }
-.v6-drawer-head h2 { font-family: var(--v9-brush); font-size: 1.7rem; color: var(--v9-ink); }
-.v6-drawer-body { padding-left: 18px; padding-right: 18px; }
-.v6-drawer-x { color: var(--v9-ink); box-shadow: none; width: 44px; height: 44px; }
-.v6-drawer-x::before { clip-path: inset(0 round 50%); background: var(--v9-page-hi); box-shadow: inset 0 0 0 2px var(--v9-card-edge); }
-.v6-drawer-x::after { clip-path: inset(0 round 50%); background: var(--v9-card-edge-dk); }
+.v4-sheet-backdrop { background: rgb(26 18 16 / .62); }
 .v4-sheet { color: var(--v9-ink); }
 .v61-build { background: linear-gradient(var(--v9-page), var(--v9-page)) 10px 10px / calc(100% - 20px) 100% no-repeat, var(--v9-manila); color: var(--v9-ink);
   box-shadow: inset 0 2px 0 rgb(255 255 255 / .4), 0 -10px 28px rgb(0 0 0 / .45); --text: var(--v9-ink); --text-dim: var(--v9-ink-2); }

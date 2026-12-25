@@ -142,6 +142,7 @@
 .ds-scrim--clear { background: transparent; animation: none; }
 .ds-sheet { position: relative; width: min(480px, 100%); max-height: 88dvh; display: grid; grid-template-rows: auto auto minmax(0, 1fr); border-radius: var(--r-sheet) var(--r-sheet) 0 0;
   background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-3); animation: ds-sheet-in var(--m-push) var(--e-emph); --text: var(--v9-ink); --text-dim: var(--v9-ink-2); }
+.ds-sheet::before { content: ''; position: absolute; z-index: -1; top: -9px; left: 50%; width: 132px; margin-left: -66px; height: 18px; border-radius: 9px 9px 0 0; background: var(--v9-manila); box-shadow: var(--lift-1); } /* the folder tab */
 .ds-handle { position: relative; justify-self: center; width: 120px; height: 22px; display: grid; place-items: center; border: 0; background: transparent; cursor: grab; touch-action: none; }
 .ds-handle::before { content: ''; width: 44px; height: 5px; border-radius: 3px; background: var(--edge-dk); }
 .ds-handle::after { content: ''; position: absolute; inset: -6px 0 -16px; } /* a 44 px target */
@@ -169,6 +170,7 @@
   padding: var(--s1) var(--s3); border-radius: var(--r-card); background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-3), inset 4px 0 0 var(--role-crew);
   font: 800 var(--t-body)/1.25 var(--f-body); animation: ds-drop-in var(--m-base) var(--e-out); pointer-events: none; }
 .ds-toast .ds-toast-face { flex: none; width: 36px; height: 36px; display: grid; place-items: center; overflow: hidden; }
+.ds-toast .ds-toast-face > * { max-width: 100%; max-height: 100%; }
 .ds-toast small { display: block; font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--ds-text-2); }
 
 /* =====================================================================================================================

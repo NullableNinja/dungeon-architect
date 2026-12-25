@@ -87,7 +87,7 @@ h3, h4 { text-shadow: none; }
 .g6-h { text-shadow: none; padding-bottom: 5px; background: linear-gradient(var(--hot), var(--hot)) 0 100% / 30px 2px no-repeat; }
 .v5-sheet h3, .v5-sheet > h2, .v5-dungeon-card h3, .g6-chest-copy h4, .v7-floor { text-shadow: 2px 2px 0 var(--crimson); }
 .v4-card strong, .v7-lane h3, .v7-dir-head h3, .v7-page-head h3, .g6-locked h3, .g6-item-name, .v61-name, .v6h-index-title { text-shadow: none; }
-.g6-item-name, .v61-name, .v6-drawer-head h2 { text-shadow: 2px 2px 0 var(--crimson); }
+.g6-item-name, .v61-name { text-shadow: 2px 2px 0 var(--crimson); }
 /* foil-stamped numbers */
 .v4-wallet span, .v6-raid-wallet, .g6-cost, .v6-portfolio-income { text-shadow: 0 1px 0 rgb(0 0 0 / .5); }
 
@@ -310,23 +310,7 @@ body { background: #070304; }
 /* =====================================================================================================================
    7. Drawers fold in (z3 folders rising toward the viewer); bottom sheets; the scrim is a dimmed desk.
    ================================================================================================================== */
-.v6-drawer-scrim, .v4-sheet-backdrop { background: radial-gradient(120% 80% at 20% 0%, rgb(11 6 7 / .55), rgb(11 6 7 / .82)); }
-.v6-drawer { position: relative; isolation: isolate; clip-path: none; background: transparent; box-shadow: var(--pm-drawer);
-  transform-origin: 50% 100%; animation: pm-fold-in 240ms var(--pm-ease-out) both; }
-.v6-drawer::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  clip-path: polygon(0 10px, 10px 0, calc(50% - 40px) 0, calc(50% - 32px) -10px, calc(50% + 32px) -10px, calc(50% + 40px) 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
-  background: var(--pm-grain), linear-gradient(180deg, #2a1520, var(--ink-2) 120px, var(--ink-1));
-  box-shadow: inset 0 2px 0 rgb(255 255 255 / .1), inset 0 3px 0 rgb(231 184 76 / .55); }
-.v6-drawer::after { content: ''; position: absolute; inset: -3px 0 auto; height: 14px; z-index: -2; pointer-events: none;
-  clip-path: polygon(0 13px, 10px 3px, calc(50% - 40px) 3px, calc(50% - 32px) -7px, calc(50% + 32px) -7px, calc(50% + 40px) 3px, calc(100% - 10px) 3px, 100% 13px, 100% 100%, 0 100%);
-  background: #5a3540; }
-/* the grip is the folder tab */
-.v6-drawer-grip { top: -6px; width: 52px; height: 3px; background: rgb(231 184 76 / .7); box-shadow: 0 3px 0 rgb(0 0 0 / .25); }
-.v6-drawer-head { border-bottom: 0; background: linear-gradient(var(--rule), var(--rule)) 14px 100% / calc(100% - 28px) 1px no-repeat; }
-.v6-drawer-x { position: relative; isolation: isolate; width: 40px; height: 40px; color: var(--gold6); font-weight: 900; box-shadow: var(--pm-soft1); }
-.v6-drawer-x::before { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: var(--cut-sm); background: var(--ink-1); box-shadow: inset 1px 1px 0 rgb(231 184 76 / .7), inset -1px -1px 0 rgb(231 184 76 / .2); }
-.v6-drawer-x::after { content: ''; position: absolute; inset: 0; z-index: -2; clip-path: var(--cut-sm); background: var(--pm-edge-black-base); transform: translate(1px, 2px); }
-.v6-drawer-x:active { translate: 1px 2px; }
+.v4-sheet-backdrop { background: radial-gradient(120% 80% at 20% 0%, rgb(11 6 7 / .55), rgb(11 6 7 / .82)); }
 .v4-sheet { animation: pm-fold-in 240ms var(--pm-ease-out) both; transform-origin: 50% 100%; }
 .v61-build { background: var(--pm-grain), linear-gradient(180deg, #2a1520, var(--ink-1) 90px); border-top: 0;
   box-shadow: inset 0 2px 0 rgb(255 255 255 / .1), inset 0 3px 0 rgb(231 184 76 / .55), 0 -10px 28px rgb(0 0 0 / .55); transform-origin: 50% 100%; animation: pm-fold-in 240ms var(--pm-ease-out) both; }
@@ -676,7 +660,6 @@ body { background: #070304; }
    15. Phone fit (WP-13): nothing scrolls sideways at 360 px; tighter on short phones.
    ================================================================================================================== */
 .v4-content { overflow-x: hidden; }
-.v6-drawer-body { overflow-x: hidden; }
 @media (max-width: 380px) {
   .v6-home-head :is(h1, h2) { font-size: 1.6rem; }
   .v6-chip { font-size: .75rem; padding: 6px 8px; }
