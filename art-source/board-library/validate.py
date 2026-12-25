@@ -8,7 +8,7 @@ from PIL import Image, ImageChops, ImageStat
 
 
 ROOT = Path(__file__).resolve().parent
-BATCH = 2
+BATCH = 3
 BIOME_BATCHES = (('foundry',), ('basement', 'crypt', 'vault', 'sewer', 'tower'), ('postal', 'kitchen'))
 KIT_IDS = ('lift_car', 'signpost', 'pennant', 'stanchions', 'cone', 'switch', 'lantern', 'chute')
 BOSSROOMS = ('mini', 'mid', 'final')
