@@ -3086,3 +3086,22 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-crypt`, PR #53.
 - Merged `c41c630` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
 - Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-crypt-sync-003.md).
+
+<!-- change: 20261225-codex-stages-vault-001 -->
+### 20261225-codex-stages-vault-001 — art: Vault Division battle scenes (SC-3)
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-vault`, stacked on updated SC-2 `47f8bb2` including integration `59770e7`.
+- Delivered 12 new Vault places and four retained references for Doc 56. Updated the stage manifest and contact sheets. New source WebPs total 2,693,540 bytes.
+- Evidence: scoped validator passes 16 Vault slots and full validator passes 48. New foreground edge share ≤0.66%, horizon delta ≤10 px, closest same-kind thumbnail difference 22.05/255, and 390 px two-silhouette review. [Work log](worklogs/codex/20261225-codex-stages-vault-001.md).
+- Next: SC-4 Sewer Services. Claude owns runtime stage processing and scene selection.
+
+<!-- change: 20261225-codex-stages-vault-sync-001 -->
+### 20261225-codex-stages-vault-sync-001 — synchronize the Vault Division stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-vault`, PR #57.
+- Merged `2d49332` into the published branch, bringing Claude’s integration history through `90ffa21` into the stage stack. Preserved both ledger histories.
+- Evidence: full stage validator passes 48 slots and the merge ledger guard passes. [Work log](worklogs/codex/20261225-codex-stages-vault-sync-001.md).
+
+<!-- change: 20261225-codex-stages-vault-sync-002 -->
+### 20261225-codex-stages-vault-sync-002 — synchronize the Vault Division stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-vault`, PR #57.
+- Merged `84e5f98` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
+- Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-vault-sync-002.md).
