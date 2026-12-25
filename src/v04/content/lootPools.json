@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "note": "Doc 57 (change 20261225-claude-lords-001): the eight favourites per slot (weight x3) of each new dungeon theme's loot pool, chosen for its fiction from the existing gear catalogue. The other items of the slot fill the pool at weight x1 in catalogue order, as the original six themes' pools do.",
+  "pools": {
+    "parking": {
+      "weapon": ["queue_cutter", "staple_gun_crossbow", "hammer_of_approval", "mop_of_malice", "paperclip_whip", "club_of_consensus", "fiscal_axe", "discount_wooden_sword"],
+      "armor": ["probationary_vest", "hard_hat_of_prophecy", "steel_toed_slippers", "raincoat_of_omen", "comfy_combat_boots", "gauntlets_of_grit", "helm_of_mild_concern", "cape_of_side_quests"],
+      "trinket": ["lucky_copper", "emergency_whistle", "lanyard_of_authority", "coin_purse_of_surplus", "rubber_stamp", "cracked_hourglass", "unbreakable_clipboard", "charm_of_side_eye"]
+    },
+    "callcentre": {
+      "weapon": ["reply_all_wand", "queue_cutter", "mace_of_minutes", "desk_lamp_scepter", "paperclip_whip", "staple_gun_crossbow", "wand_of_oh_no", "fountain_pen_staff"],
+      "armor": ["cardigan_of_compliance", "probationary_vest", "cape_of_side_quests", "comfy_combat_boots", "goggles_of_oversight", "crown_of_middle_management", "shield_of_denial", "helm_of_mild_concern"],
+      "trinket": ["mug_of_morale", "cracked_hourglass", "tiny_desk_fan", "emergency_whistle", "unbreakable_clipboard", "charm_of_side_eye", "lanyard_of_authority", "pocket_mirror"]
+    },
+    "servers": {
+      "weapon": ["wand_of_oh_no", "reply_all_wand", "desk_lamp_scepter", "paperclip_whip", "staple_gun_crossbow", "queue_cutter", "hammer_of_approval", "mop_of_malice"],
+      "armor": ["goggles_of_oversight", "hard_hat_of_prophecy", "robe_of_technicalities", "gauntlets_of_grit", "steel_toed_slippers", "shield_of_denial", "cardigan_of_compliance", "paper_plate_armor"],
+      "trinket": ["tiny_desk_fan", "cracked_hourglass", "orb_of_excess", "souvenir_soul_wisp", "inkwell_of_ancients", "unbreakable_clipboard", "abacus_of_fate", "emergency_whistle"]
+    },
+    "hr": {
+      "weapon": ["boxing_gloves_hr", "performance_bow", "hammer_of_approval", "fountain_pen_staff", "mace_of_minutes", "club_of_consensus", "letter_opener", "paperclip_whip"],
+      "armor": ["cardigan_of_compliance", "probationary_vest", "armor_of_unlimited_pto", "crown_of_middle_management", "apron_of_liability", "shield_of_denial", "helm_of_mild_concern", "vest_of_reserves"],
+      "trinket": ["rubber_stamp", "lanyard_of_authority", "unbreakable_clipboard", "mug_of_morale", "charm_of_side_eye", "pension_piggy", "inkwell_of_ancients", "pocket_mushroom"]
+    },
+    "marketing": {
+      "weapon": ["reply_all_wand", "desk_lamp_scepter", "bonus_blade", "performance_bow", "spork_of_destiny", "ultimate_pie_server", "wand_of_oh_no", "staple_gun_crossbow"],
+      "armor": ["cape_of_side_quests", "cloak_of_executive_escape", "suit_of_armor", "paper_plate_armor", "robe_of_technicalities", "raincoat_of_omen", "crown_of_middle_management", "comfy_combat_boots"],
+      "trinket": ["pocket_mirror", "ring_of_plausibility", "orb_of_excess", "charm_of_side_eye", "coin_purse_of_surplus", "lucky_copper", "tiny_desk_fan", "mug_of_morale"]
+    },
+    "legal": {
+      "weapon": ["fountain_pen_staff", "letter_opener", "hammer_of_approval", "mace_of_minutes", "sabre_of_the_board", "club_of_consensus", "reply_all_wand", "staple_gun_crossbow"],
+      "armor": ["robe_of_technicalities", "shield_of_denial", "apron_of_liability", "cardigan_of_compliance", "goggles_of_oversight", "suit_of_armor", "cloak_of_executive_escape", "raincoat_of_omen"],
+      "trinket": ["inkwell_of_ancients", "rubber_stamp", "unbreakable_clipboard", "bone_paperweight", "abacus_of_fate", "lanyard_of_authority", "ring_of_plausibility", "pocket_mirror"]
+    },
+    "executive": {
+      "weapon": ["letter_opener", "sabre_of_the_board", "bonus_blade", "fiscal_axe", "ultimate_pie_server", "club_of_consensus", "spork_of_destiny", "hammer_of_approval"],
+      "armor": ["suit_of_armor", "cloak_of_executive_escape", "crown_of_middle_management", "armor_of_unlimited_pto", "quartermaster_coat", "comfy_combat_boots", "cape_of_side_quests", "shield_of_denial"],
+      "trinket": ["executive_cufflinks", "pension_piggy", "coin_purse_of_surplus", "orb_of_excess", "lucky_copper", "ring_of_plausibility", "abacus_of_fate", "mug_of_morale"]
+    }
+  }
+}
