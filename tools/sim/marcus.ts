@@ -227,4 +227,7 @@ export const POLICIES: Record<string, { note: string; o: Omit<DriverOptions, 'ac
   'real-env-greedy': { note: 'REAL_PLAYER, every envelope opened, the best-paying directive adopted', o: { sim: { ...REAL_PLAYER, envelopes: 'greedy' } } },
   'real-idle-env': { note: 'REAL_PLAYER idle (3 × 20 min a day), every envelope opened, the first directive adopted', o: { sim: { ...REAL_PLAYER, envelopes: 'first' }, schedule: { sessionMin: 20, perDay: 3 } } },
   'real-idle-env-greedy': { note: 'REAL_PLAYER idle (3 × 20 min a day), every envelope opened, the best-paying directive adopted', o: { sim: { ...REAL_PLAYER, envelopes: 'greedy' }, schedule: { sessionMin: 20, perDay: 3 } } },
+  // Package B (docs/proposals/pkg-B §9, B2 §6.4): the dedicated player (Tommy's style) staffs every dungeon it owns.
+  'real-dedicated': { note: 'REAL_PLAYER that keeps every dungeon fully staffed (crew: dedicated), continuous play', o: { sim: { ...REAL_PLAYER, crew: 'dedicated' } } },
+  'real-idle-dedicated': { note: 'REAL_PLAYER dedicated crew, 3 sessions a day of 20 min', o: { sim: { ...REAL_PLAYER, crew: 'dedicated' }, schedule: { sessionMin: 20, perDay: 3 } } },
 };

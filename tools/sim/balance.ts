@@ -7,7 +7,8 @@
  * the same parties and dice. One raid in 24 is 4.2 points; read anything under ~10 points per seed as noise.
  */
 import type { CompanyState } from '../../src/v04/engine/company';
-import { dungeonOf, newDungeon } from '../../src/v04/engine/dungeon';
+import { dungeonOf, newDungeon, stationedIn } from '../../src/v04/engine/dungeon';
+import { deskCount } from '../../src/v04/engine/staffing';
 import { autoRemodel } from '../../src/v04/engine/remodel';
 import { goldFind, startRaid } from '../../src/v04/engine/raid';
 import { REAL_PLAYER, arrange, playRaid, simulatePacing, type SimOptions } from '../../src/v04/engine/simulate';
@@ -224,3 +225,29 @@ export function stanceSlot(label: string, c0: CompanyState, raids: number): Stan
   const leaders = ids.filter(id => win[id] === top);
   return { label, n, party, win, best: leaders.length === ids.length || leaders.includes('balanced') ? 'balanced' : leaders.join('+') };
 }
+
+// ---------- Package B (docs/proposals/pkg-B §9, B2 §6.4): the dedicated player's staffing guard ----------
+/** Desks held by real monsters over every desk the company owns (the active division), as a percent. */
+export function deskFill(c: CompanyState): number {
+  const owned = new Set(c.monsters.map(m => m.uid));
+  const desks = c.dungeons.reduce((t, d) => t + deskCount(d, c), 0);
+  const filled = c.dungeons.reduce((t, d) => t + stationedIn(d).filter(uid => owned.has(uid)).length, 0);
+  return desks ? r1((100 * filled) / desks) : 100;
+}
+export interface DedicatedResult { seeds: string[]; longestStarvedMin: number[]; fill8: number[]; fill20: number[]; gold20: number[]; depth20: number[]; monsters20: number[] }
+/**
+ * A player who staffs every dungeon it owns (`crew: 'dedicated'`, the realistic player), `hours` of continuous play: the
+ * longest unbroken stretch it wanted to hire and could not pay for, the share of desks filled at 8 h and at the end,
+ * and the gold it holds at the end (a runaway check). B2 §6.4: ≤ 90 min, ≥ 90%, < 10^9.
+ */
+export function dedicatedStudy(seeds: string[], hours = 20): DedicatedResult {
+  const out: DedicatedResult = { seeds, longestStarvedMin: [], fill8: [], fill20: [], gold20: [], depth20: [], monsters20: [] };
+  for (const seed of seeds) {
+    let fill8 = NaN;
+    const r = simulatePacing(seed, hours, { ...REAL_PLAYER, crew: 'dedicated', policy: { afterRaid: (c, ctx) => { if (Number.isNaN(fill8) && ctx.seconds >= 8 * 3600) fill8 = deskFill(c); return c; } } });
+    out.longestStarvedMin.push(r1(r.longestStarvedMin)); out.fill8.push(Number.isNaN(fill8) ? deskFill(r.company) : fill8); out.fill20.push(deskFill(r.company));
+    out.gold20.push(Number(r.company.gold.toPrecision(3))); out.depth20.push(frontierOf(r.company)); out.monsters20.push(r.company.monsters.length);
+  }
+  return out;
+}
+

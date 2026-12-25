@@ -3,11 +3,13 @@ import type { DungeonState } from './dungeon';
 import { talentBonus } from './talents';
 import { createRng } from '../../engine/rng';
 import { MONSTERS, monsterTier } from './data';
-import { CONTRACT, MYTHIC_CONTRACT, PROMOTE, RARITY_HIRE_MULT, TAVERN_TIERS, tavernTierOdds } from './data07';
+import { CONTRACT, EXIT_INTERVIEW, MYTHIC_CONTRACT, PROMOTE, RARITY_HIRE_MULT, TAVERN_TIERS, tavernTierOdds } from './data07';
 import { hireCost } from './economy';
 import { hireDiscountPct } from './careers';
 import { dungeonOf, stationedIn, withoutMonsters } from './dungeon';
-import { stationBest } from './staffing';
+import { deskCount, stationBest } from './staffing';
+import { ECON, LITE_R6 } from './econFlag'; // Package B Lite + R6
+import { raidPot } from './data05';
 import { EMPLOYEE_NAMES, rollIdentity } from './names';
 import { MONSTER_LOOKS } from './monsterLooks'; // v0.8 WP-07
 import { MONSTER_LEVEL_CAP } from './data'; // v0.8 WP-07
@@ -43,9 +45,23 @@ export function rollTavernType(rank: number, rng: Rng): MonsterId {
 
 /** Gold to hire a recruit: the v0.4 staff-count price × the rarity multiplier, less Recruitment careers. */
 export function hireCostFor(c: CompanyState, type: MonsterId, rarity?: MonsterRarity, owned = c.monsters.length): number {
-  const base = hireCost(owned) * RARITY_HIRE_MULT[monsterRarity({ type, rarity })];
-  return Math.round(base * (1 - hireDiscountPct(c) / 100) * talentBonus(c).hireCostMult); // careers + Strategy Board
+  const now = headCountCost(c, type, rarity, owned);
+  if (!ECON.liteR6) return now;
+  // Package B R1, back-office hiring (Lite + R6): past the frontier's desks the price stops climbing with head count.
+  const desks = frontierDesks(c);
+  if (owned <= desks) return now;
+  const floor = headCountCost(c, type, rarity, desks);
+  return Math.min(now, Math.max(floor, backOfficeRate(c, type, rarity)));
 }
+const headCountCost = (c: CompanyState, type: MonsterId, rarity: MonsterRarity | undefined, owned: number) =>
+  Math.round(hireCost(owned) * RARITY_HIRE_MULT[monsterRarity({ type, rarity })] * (1 - hireDiscountPct(c) / 100) * talentBonus(c).hireCostMult); // careers + Strategy Board
+/** The frontier: the newest dungeon not yet cleared (else the newest). */
+export const frontierDungeon = (c: CompanyState) => c.dungeons.filter(d => !d.cleared).at(-1) ?? c.dungeons.at(-1);
+/** Package B R1: the desks of the frontier dungeon (where the combat crew works); hires past them are back-office. */
+export const frontierDesks = (c: CompanyState) => { const d = frontierDungeon(c); return d ? deskCount(d, c) : 0; };
+/** Package B R1: the flat back-office rate, 5% of the frontier's first-raid pot × the recruit's rarity multiplier. */
+export const backOfficeRate = (c: CompanyState, type: MonsterId, rarity?: MonsterRarity) =>
+  Math.round((LITE_R6.backOfficePotPct / 100) * raidPot(frontierDungeon(c)?.n ?? 1, 1, false) * RARITY_HIRE_MULT[monsterRarity({ type, rarity })]);
 
 // ---------- contracts ----------
 const pityOf = (n: number | undefined) => Math.max(0, Math.floor(n ?? 0));
@@ -190,8 +206,10 @@ export function promoteMonster(c: CompanyState, keepUid: string, donorUids: read
   };
   // v0.9.2 R-055 (MARCUS-16): a monster Merger counts toward the lifetime merge counter, so the Daily Briefing's merge
   // objective (which the rollout's Merger nudge points at) counts it too.
+  // Package B R2 (Lite + R6): the two who leave refer a replacement, one free-hire voucher a Merger (held up to the cap).
+  const vouchers = ECON.liteR6 ? { exitVouchers: Math.min(EXIT_INTERVIEW.cap, (c.exitVouchers ?? 0) + LITE_R6.mergerVouchers) } : {};
   return {
-    ...bump(c, 'merges'), gold: c.gold - preview.fee,
+    ...bump(c, 'merges'), gold: c.gold - preview.fee, ...vouchers,
     dungeons: c.dungeons.map(d => withoutMonsters(inherit(d), gone)),
     // Mechanics audit A-19: donors also leave any post in a parked division's track (as station() does).
     ...(c.divisions ? { divisions: Object.fromEntries(Object.entries(c.divisions).map(([id, list]) => [id, list?.map(d => withoutMonsters(d, gone))])) } : {}),

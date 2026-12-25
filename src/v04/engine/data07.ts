@@ -1,5 +1,6 @@
 import type { MonsterSpec } from './data';
 import type { MonsterRarity, MonsterTier, Stats } from './types';
+import { ECON, LITE_R6, SHIPPED } from './econFlag'; // Package B Lite + R6
 
 /**
  * v0.7 Expanded Roster numbers (design §13, Claude-owned). Text lives in roster07Text.ts until ChatGPT's monsters.json
@@ -60,7 +61,8 @@ export const PROMOTE = { maxRarity: 'epic' as MonsterRarity, feeBase: 150, feeTi
  * v0.8 recruiting D2 (docs/36 §6, approved by Tommy 2026-12-23): Exit Interview. A raid won at a dungeon that was not
  * cleared before it has `chance` to leave a voucher for one free tavern hire; at most `cap` are held.
  */
-export const EXIT_INTERVIEW = { chance: 0.25, cap: 3 };
+// Package B R3 (Lite + R6): 50% a frontier win, hold 6; set at run time by setEconLiteR6 (engine/econ.ts).
+export const EXIT_INTERVIEW: { chance: number; cap: number } = ECON.liteR6 ? { chance: LITE_R6.exitChance, cap: LITE_R6.exitCap } : { chance: SHIPPED.exitChance, cap: SHIPPED.exitCap };
 /** Company rank at which the tavern starts offering each tier. */
 export const TIER_UNLOCK_RANK: Record<MonsterTier, number> = { common: 1, uncommon: 2, rare: 4, epic: 6, legendary: Infinity };
 export const TAVERN_TIERS = ['common', 'uncommon', 'rare', 'epic'] as const satisfies readonly MonsterTier[];

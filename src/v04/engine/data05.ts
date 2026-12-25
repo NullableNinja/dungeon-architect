@@ -1,6 +1,7 @@
 import type { BossGate, ThemeId, TrapId } from './types';
 import { THEME_IDS } from './types';
 import { finiteCap } from './finite'; // v0.9.2 R-002
+import { ECON, LITE_R6, SHIPPED, staffForBonus } from './econFlag'; // Package B Lite + R6
 
 /** v0.5 Raid Board tuning (DEC-038). Every number lives here; the economy simulator checks the pacing targets. */
 export const RAID = {
@@ -39,7 +40,7 @@ export const RAID = {
   championEarlyDungeons: 2, probationDungeons: 2,
   // end v0.8 WP-01 / WP-15
   theftPct: 15, theftCapPots: 1, consolationPct: 12, replayDifficulty: 0.7,
-  soulsPerHero: 1, soulsDungeonGrowth: 1.25,
+  soulsPerHero: ECON.liteR6 ? LITE_R6.soulsPerHero : SHIPPED.soulsPerHero, soulsDungeonGrowth: 1.25, // Package B R4: 1.5 under Lite + R6
   xpPerRaid: 30, xpDungeonGrowth: 1.25, xpLossMult: 0.5,
   heroGearChance: 0.8, roomLevelBonusPct: 4, fortifyPct: 25,
   // v0.9 Hoard cap (docs/38): the design raid length (docs/26: ~5 min at 1x), for a deterministic raid income per hour.
@@ -187,7 +188,7 @@ export const supervisorDungeonMult = (n: number) => {
  */
 export function incomePerHour(n: number, totalLevels: number, staff: number, tiles = 10, managerLevel = 1): number {
   const average = totalLevels / Math.max(1, tiles);
-  const value = 200 * supervisorDungeonMult(n) * (1 + 0.05 * totalLevels) * 2 ** Math.floor(average / 25) * (1 + 0.1 * staff) * managerMult(managerLevel, n);
+  const value = 200 * supervisorDungeonMult(n) * (1 + 0.05 * totalLevels) * 2 ** Math.floor(average / 25) * (1 + 0.1 * staffForBonus(staff)) * managerMult(managerLevel, n); // Package B R6: capped at +100% under Lite + R6
   return Number.isFinite(value) ? value : Number.MAX_SAFE_INTEGER;
 }
 /** Souls per hour a managed dungeon earns (design §16: 3 × 1.25^(n−1), up from 0.6/h), times the supervisor multiplier. */

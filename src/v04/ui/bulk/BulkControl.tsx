@@ -35,7 +35,7 @@ export function BulkControl({ room, sizes, initial = sizes[0]!, quote, onCommit,
   const blocked = busy || !!q.reason;
   return <div className="bk-bulk" data-bulk={room} data-size={size}>
     <div className="bk-sizes" role="radiogroup" aria-label={label}>
-      {sizes.map(s => <button key={s} type="button" role="radio" aria-checked={size === s} aria-pressed={size === s} className={`g6-chip ${size === s ? 'on' : ''}`} data-bulk-size={s} onClick={() => setSize(s)}>{BULK_LABEL[s]}</button>)}
+      {sizes.map(s => <button key={s} type="button" role="radio" aria-checked={size === s} className={`g6-chip ${size === s ? 'on' : ''}`} data-bulk-size={s} onClick={() => setSize(s)}>{BULK_LABEL[s]}</button>)}
     </div>
     <p className="bk-line" aria-live="polite">{q.line}</p>
     <button type="button" className="g6-btn primary bk-commit" data-bulk-commit disabled={blocked} aria-label={commitLabel?.(size)} onClick={() => onCommit(size)}>
