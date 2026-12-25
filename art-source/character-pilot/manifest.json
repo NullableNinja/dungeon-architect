@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "library": "character-pilot",
+  "facing": "left",
+  "baselineY": 225,
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "references": {
+    "monsters": [
+      "goblin_grunt_a_01",
+      "archdemon_vp_01",
+      "slime_intern_a_01"
+    ],
+    "heroes": [
+      "knight_a_01",
+      "cleric_b_06",
+      "ranger_a_07"
+    ],
+    "champion": "champion_paladin"
+  },
+  "entries": [
+    {
+      "id": "pa_knight_a_01_idle",
+      "file": "heroes_pilot.webp",
+      "treatment": "pa",
+      "look": "knight_a_01",
+      "pose": "idle",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "pa_knight_a_01_action",
+      "file": "heroes_pilot.webp",
+      "treatment": "pa",
+      "look": "knight_a_01",
+      "pose": "action",
+      "cell": 1,
+      "x": 256,
+      "y": 0,
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "pb_knight_a_01_idle",
+      "file": "heroes_pilot.webp",
+      "treatment": "pb",
+      "look": "knight_a_01",
+      "pose": "idle",
+      "cell": 2,
+      "x": 512,
+      "y": 0,
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "pb_knight_a_01_action",
+      "file": "heroes_pilot.webp",
+      "treatment": "pb",
+      "look": "knight_a_01",
+      "pose": "action",
+      "cell": 3,
+      "x": 768,
+      "y": 0,
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "pa_cleric_b_06_idle",
+      "file": "heroes_pilot.webp",
+      "treatment": "pa",
+      "look": "cleric_b_06",
+      "pose": "idle",
+      "cell": 4,
+      "x": 0,
+      "y": 256,
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "pa_cleric_b_06_action",
+      "file": "heroes_pilot.webp",
+      "treatment": "pa",
+      "look": "cleric_b_06",
+      "pose": "action",
+      "cell": 5,
+      "x": 256,
+      "y": 256,
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "pb_cleric_b_06_idle",
+      "file": "heroes_pilot.webp",
+      "treatment": "pb",
+      "look": "cleric_b_06",
+      "pose": "idle",
+      "cell": 6,
+      "x": 512,
+      "y": 256,
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "pb_cleric_b_06_action",
+      "file": "heroes_pilot.webp",
+      "treatment": "pb",
+      "look": "cleric_b_06",
+      "pose": "action",
+      "cell": 7,
+      "x": 768,
+      "y": 256,
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "pa_ranger_a_07_idle",
+      "file": "heroes_pilot.webp",
+      "treatment": "pa",
+      "look": "ranger_a_07",
+      "pose": "idle",
+      "cell": 8,
+      "x": 0,
+      "y": 512,
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "pa_ranger_a_07_action",
+      "file": "heroes_pilot.webp",
+      "treatment": "pa",
+      "look": "ranger_a_07",
+      "pose": "action",
+      "cell": 9,
+      "x": 256,
+      "y": 512,
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "pb_ranger_a_07_idle",
+      "file": "heroes_pilot.webp",
+      "treatment": "pb",
+      "look": "ranger_a_07",
+      "pose": "idle",
+      "cell": 10,
+      "x": 512,
+      "y": 512,
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "pb_ranger_a_07_action",
+      "file": "heroes_pilot.webp",
+      "treatment": "pb",
+      "look": "ranger_a_07",
+      "pose": "action",
+      "cell": 11,
+      "x": 768,
+      "y": 512,
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "pa_champion_paladin",
+      "file": "champion_pilot.webp",
+      "treatment": "pa",
+      "look": "champion_paladin",
+      "pose": "bust",
+      "cell": 0,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "pb_champion_paladin",
+      "file": "champion_pilot.webp",
+      "treatment": "pb",
+      "look": "champion_paladin",
+      "pose": "bust",
+      "cell": 1,
+      "x": 256,
+      "y": 0,
+      "width": 256,
+      "height": 256
+    }
+  ]
+}

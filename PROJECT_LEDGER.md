@@ -2926,3 +2926,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Doc 57:** seven new HQ dungeons, the company climbing from the car park to the penthouse (Level B13, The Hold Line, The Server Pits, Inhuman Resources, The Brand Pit, Hall of Litigation, The Executive Floor): 15 dungeons in all; shapes per visit from doc 53 §4; Lords and supervisors in the directors.json and dungeons.json fields (draft copy, no numbers); 27 files each; slots 7–13 of `themeFor` (existing dungeons keep their stored theme). Queue item 15 GO for ND-1 and ND-2, the rest HOLD.
 - **Evidence:** stage contact sheet `docs/style/character-audit/10-stages.webp`; floor measures in the [work log](worklogs/claude/20261225-claude-creative-002.md).
 - **Open:** the lead's runtime calls (variant choice, `THEME_IDS`, `heroes.ts` stored theme); Tommy approves the dungeon list and the Board's seat count for 13 Lords.
+
+<!-- change: 20261225-codex-character-pilot-001 -->
+### 20261225-codex-character-pilot-001 — art: P-A and P-B character style pilot
+- Date: 2026-12-25 UTC. Codex, queue item 11, `codex/v1-character-pilot` from `8dc63d7`.
+- Delivered the Doc 52 pilot for `knight_a_01`, `cleric_b_06` and `ranger_a_07` in idle and action, plus both Dame Terribly Professional busts. Source atlases total 509,532 bytes. The generated comparison pairs the draft treatments with the shipped cast.
+- Evidence: `python3 -I art-source/character-pilot/validate.py` → `PASS: 2 lossless RGBA atlases, 14 pilot IDs, 12 hero poses, 2 champion busts, and compare.webp.` All 12 existing source art validators pass. Reviewed 40, 75 and 160 px on cream and basalt and a 75 px Crypt-stage composition. [Work log](worklogs/codex/20261225-codex-character-pilot-001.md).
+- Next: Claude prepares the scratch-game comparison for Tommy's treatment choice. The full rollout waits for that decision.
+
+<!-- change: 20261225-claude-character-pick-001 -->
+### 20261225-claude-character-pick-001 — character style: P-B Mascot; rollout GO
+- Date: 2026-12-24 (America/Chicago); actor: Claude; task: character style, branch claude/focused-ptolemy-0g8hln.
+- Reviewed PR #42 (pilot validator PASS; scope art-source/character-pilot/ only), wired both treatments into scratch builds with the 9 px baked outline and showed Tommy matched 390×844 shots (board and battle). Tommy picked P-B Mascot. Merged PR #42 as the style reference (no runtime art changed). Doc 52 §10 is GO with the review's fixes (cleric cooler accent, ranger bow hand clear, readable action poses); queue item 16 opened for the 18-atlas rollout.
