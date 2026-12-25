@@ -27,7 +27,7 @@ import { useBack } from '../nav';
 import { Drawer } from '../paper';
 import { BulkControl } from '../bulk/BulkControl';
 import { DragLayer } from '../drag/dragLayer';
-import { applyStaff, guardsAt, monsterName, postName, staffLines, staffSays, staffTone, staffVerdict, type StaffCarry, type StaffVerdict } from '../drag/staffDrop';
+import { applyStaff, undoStaff, guardsAt, monsterName, postName, staffLines, staffSays, staffTone, staffVerdict, type StaffCarry, type StaffVerdict } from '../drag/staffDrop';
 import '../system/staffboard.css';
 import '../system/dungeonsfirst.css';
 
@@ -41,7 +41,8 @@ const postFromKey = (key: string): Post | null => {
   if (kind === 'room' && id !== undefined && /^\d+$/.test(id)) return { kind: 'room', tile: Number(id) };
   return null;
 };
-type Undo = { label: string; snap: PostSnapshot[] };
+/** A drop's Undo carries the posts' temps (the Arrange posts `undoStaff` recalls them); a plan's Undo restores guards. */
+type Undo = { label: string; snap: PostSnapshot[]; drop?: { n: number; posts: { post: Post; uids: string[]; temps: number }[] } };
 export const UPGRADE_SIZES: readonly BulkSize[] = ['1', '10', 'max'];
 
 export interface BoardStaff {
@@ -102,16 +103,17 @@ export function useBoardStaff({ company, act, d, open }: { company: CompanyState
     if (!v.ok) { say(`${v.reason ?? 'Not allowed here.'} Nothing changed.`); putDown(true); return; }
     const touched = [...(at === 'bench' ? [] : [at]), ...(by.from && (at === 'bench' || postKey(by.from) !== postKey(at)) ? [by.from] : [])];
     const snap = touched.map(post => ({ n: d.n, post, uids: guardsAt(d, post) }));
+    const posts = touched.map(post => ({ post, uids: guardsAt(d, post), temps: tempsAt(d, post, company) }));
     const { title, line } = staffLines(v, by.name, thereName(key!));
     act(c => applyStaff(c, d.n, v, by), 'tap');
-    setUndo({ label: `${by.name} → ${thereName(key!)}`, snap });
+    setUndo({ label: `${by.name} → ${thereName(key!)}`, snap, drop: { n: d.n, posts } });
     say(`${title}. ${line}.`);
     setCarry(null); setHover(null);
   }
   const undoLast = () => {
     if (!undo) return;
     const u = undo;
-    act(c => restorePosts(c, u.snap), 'tap');
+    act(c => (u.drop ? undoStaff(c, u.drop.n, u.drop.posts) : restorePosts(c, u.snap)), 'tap');
     setUndo(null); setCarry(null); say(`Undone: ${u.label}.`);
   };
 

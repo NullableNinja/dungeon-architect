@@ -4915,3 +4915,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Evidence:** tsc 0; vitest 2431 passed, 0 failed, 130 skipped; `LONG_GUARDS=1` v10-balance + pkgA-balance 55/55; build OK; 16 validators PASS; phone e2e (port 4853) 107 passed, 1 skipped, 0 flaky.
 - **Entry chunk:** 1,833.58 → 1,615.02 kB raw (554.01 → 525.35 kB gzip). Nothing was pulled back into it. [Work log](worklogs/claude/20261225-claude-v1-backlog-007.md).
 
+
+<!-- change: 20261225-claude-dungeons-first-003 -->
+### 20261225-claude-dungeons-first-003 — Dungeons, board first: merged with v1-next 39847f5; drop Undo recalls temps
+- Date: 2026-12-25 UTC. Actor: Claude (front-end engineer sub-agent, cloud session). On merge ce4cc60 (`-002` + `origin/claude/v1-next` 39847f5; only the ledger conflicted, both sides kept). Version unchanged.
+- A drop on the Dungeons board now undoes with the upstream `undoStaff` (it recalls temps the drop sent home), as Arrange posts does.
+- **Gates on the merged tree:** tsc 0; vitest 179 files / 2449 tests passed, 0 failed; `LONG_GUARDS=1` v10-balance 54/54; build OK; 16 validators PASS; full phone e2e 117 passed, 1 skipped, 0 flaky. Pan probe vs a 39847f5 build: 20 h 45–52 fps vs 43–53; 3 h 46–50 vs 44–51. [Work log](worklogs/claude/20261225-claude-dungeons-first-003.md).
