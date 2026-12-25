@@ -4202,3 +4202,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Clock out retired** from Settings, HQ and the statement (the stop cue stays a note). The welcome-back sheet carries the due shift report as its first line and files it on close.
 - Shared files touched: V04App.tsx, Navigation.tsx (HqScreen and QuickRow removed), AwayGoals.tsx, ux2/StopCue.tsx, system.css, ux2.css and v1-polish.css (baseline lowered), the lint test (hq/ and dice/ linted as system folders), v1-polish and v1-ux2 tests.
 - Evidence: tsc 0; tests/v1-hq-desk.test.tsx 7/7; screenshots `pkgD-feel/04-hq-*` (0 text under 12 px, 0 targets under 44 px). Full gates in the gate run. [Work log](worklogs/claude/20261225-claude-pkgD-feel-003.md).
+
+<!-- change: 20261225-claude-pkgD-feel-004 -->
+### 20261225-claude-pkgD-feel-004 — Package D feel step 3: dice roll to landing (prototype 06)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end sub-agent, Package D feel). Worktree branch; not pushed; version unchanged.
+- **`src/v04/ui/dice/RaidDie.tsx`**: a 3D paper cube thrown (280 ms) and tumbled (600 ms) onto the seeded face, the thunk at +880 ms, the first hop 120 ms later (was 400–700 ms); parts divide by speed with floors; hand rolls always tumble; autopilot at ×4 lands at once. Face-swap fallback without preserve-3d and under reduced motion. Fork rolls now tumble. **Hold to roll** charges the existing Roll button (a tap still rolls; its name is unchanged).
+- Shared file touched: RaidView.tsx (the die, the hand flag, the hop delay, the hold handlers). BoardStage, ui/board and the speed group are untouched.
+- Evidence: tsc 0; tests/v1-dice.test.tsx 9/9; the 18 raid files 332 passed; frames at 4× CPU: roll median 16.7 ms on a 16.7 ms floor, p95 83–100 ms, against the old die's 67–100 ms on the same probe. Full gates in the gate run. [Work log](worklogs/claude/20261225-claude-pkgD-feel-004.md).
