@@ -5058,3 +5058,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - After the merges: tsc 0, and lint, pkgA, HQ, raid-room, Vera-04, Town and Special 131/131.
 - **Open:** `town.e2e` "drag, tap, keys" flaked 2 of 37 on Package D's branch (an explainer's Got it opening under the Town tap). Left for the QA pass.
 - Full gates in `release.sh 0.26.0`. [Work log](worklogs/claude/20261225-claude-v0260-001.md).
+
+<!-- change: 20261225-claude-v0260-live-001 -->
+### 20261225-claude-v0260-live-001 — v0.26.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.26.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages aaa1c4d (bundle index-CGb2dO87.js) after 50 s. Live phone smoke: 107 passed .
