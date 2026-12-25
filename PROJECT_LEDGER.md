@@ -3157,3 +3157,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-postal`, PR #62.
 - Merged `21fc3c6` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
 - Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-postal-sync-001.md).
+
+<!-- change: 20261225-codex-stages-kitchen-001 -->
+### 20261225-codex-stages-kitchen-001 — Item 14 SC-8 Hell’s Kitchen
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/stages-kitchen` from the SC-7 topic.
+- Delivered 12 new Doc 56 source scenes and 16 manifest slots, including the four existing variant-1 references. Updated the cumulative stage gallery and added the biome contact sheet.
+- The scoped and cumulative source validators pass, and all 16 decoded stages were reviewed at 390 px with two silhouettes. [Work log](worklogs/codex/20261225-codex-stages-kitchen-001.md).
+- Ready for review. Claude owns the deterministic scene selection and art processor integration.
+
+<!-- change: 20261225-codex-stages-kitchen-sync-001 -->
+### 20261225-codex-stages-kitchen-sync-001 — synchronize the Hell's Kitchen stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-kitchen`, PR #63.
+- Merged `e4e1ee9` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
+- Evidence: The scoped stage validator passes 16 slots. The full stage validator passes 128 slots across eight biomes. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-kitchen-sync-001.md).
