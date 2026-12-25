@@ -2867,3 +2867,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Doc 52 (ChatGPT package):** §1 the pilot (READY, queue item 11, prompts and validator); doc 48 carry-over plus B7 Nemesis trophy and B8 stamp; a board art direction draft (pop-up diorama, composable path kits for any board shape) pending doc 53; item 5 proposed HOLD; item 8 palette fixed; package sections A–D ready to fill; the rollout plan.
 - **Evidence:** in-game check at 390×844 (vite preview port 4793, Playwright Chromium, golden saves raid-roll and 20h); reference sheets and scripts in `docs/style/character-audit/`. [Work log](worklogs/claude/20261225-claude-creative-001.md).
 - **Open:** Tommy's pick after the pilot; the lead flips item 11 to GO and rules on item 5; runtime edge bake for directors, investors, busts and office staff (lead); package reviews in later passes.
+
+<!-- change: 20261225-claude-queue-011 -->
+### 20261225-claude-queue-011 — ChatGPT queue: character pilot GO, board batch 5 on HOLD
+- Date: 2026-12-24 (America/Chicago); actor: Claude; task: v1 redesign, branch claude/focused-ptolemy-0g8hln.
+- Merged the creative director's first pass (6527dd4: docs/51 charter, docs/52 ChatGPT v1 package, docs/style/character-audit/). Queue item 11 (character style pilot, doc 52 §1) is GO so Tommy can send it; item 5 (ring-board batch 5) is HOLD because the board redesign (doc 53) will replace the ring boards; items 8 and 10 stay GO.
