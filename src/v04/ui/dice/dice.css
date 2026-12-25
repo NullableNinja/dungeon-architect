@@ -1,0 +1,55 @@
+/*
+ * The raid's die (Package D §8, prototype 06): a 3D paper cube thrown over the board, its shadow, the number, and the
+ * hold-to-roll charge on the Roll button. System tokens only (tests/v1-system-lint.test.ts). Transform and opacity only.
+ * Sections: 1 tokens · 2 motion modes · 3 the die · 4 keyframes
+ */
+
+/* =====================================================================================================================
+   1. Tokens
+   ================================================================================================================== */
+:root {
+  --dd-size: 72px; --dd-half: 36px;
+  --dd-face: var(--v9-page-hi); --dd-edge: var(--v9-card-edge-dk); --dd-pip: var(--v9-ink); --dd-pip-1: var(--v9-tomato);
+  --dd-shadow: rgb(0 0 0 / .35); --dd-ring: var(--v9-mustard);
+  --m-charge: 600ms; --m-rattle: 120ms;
+}
+
+/* =====================================================================================================================
+   2. Motion modes: reduced motion uses the flat face swap (RaidDie), and the charge ring fills without the rattle
+   ================================================================================================================== */
+:root[data-motion='reduced'] .v5-roll[data-hold='charging'] .v5-die { animation: none; }
+
+/* =====================================================================================================================
+   3. The die
+   ================================================================================================================== */
+.dd-stage { perspective: 600px; }
+.dd-scene { position: relative; display: block; width: var(--dd-size); height: var(--dd-size); }
+.dd-cube { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.dd-face { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); place-items: center; padding: var(--s2);
+  border-radius: var(--r-card); background: var(--dd-face); box-shadow: inset 0 0 0 2px var(--dd-edge); backface-visibility: hidden; }
+.dd-face i { width: 12px; height: 12px; border-radius: var(--r-pill); }
+.dd-face i.on { background: var(--dd-pip); }
+.dd-f1 i.on { background: var(--dd-pip-1); width: 16px; height: 16px; }
+.dd-f1 { transform: translateZ(var(--dd-half)); }
+.dd-f6 { transform: rotateY(180deg) translateZ(var(--dd-half)); }
+.dd-f2 { transform: rotateY(90deg) translateZ(var(--dd-half)); }
+.dd-f5 { transform: rotateY(-90deg) translateZ(var(--dd-half)); }
+.dd-f3 { transform: rotateX(90deg) translateZ(var(--dd-half)); }
+.dd-f4 { transform: rotateX(-90deg) translateZ(var(--dd-half)); }
+.dd-shadow { position: absolute; left: 10%; right: 10%; bottom: calc(var(--s3) * -1); height: var(--s3); border-radius: var(--r-pill); background: var(--dd-shadow); filter: blur(4px); }
+.dd-stage[data-settled='false'] .dd-shadow { animation: dd-shadow var(--m-charge) var(--e-out) both; }
+.dd-result { animation: dd-pop var(--m-pop) var(--e-pop) both; }
+
+/* hold to roll: the Roll button's die lifts 1.1 and rattles; a charge ring fills over 600 ms */
+.v5-roll[data-hold='charging'] { position: relative; }
+.v5-roll[data-hold='charging'] .v5-die { animation: dd-rattle var(--m-rattle) linear infinite; }
+.v5-roll[data-hold='charging']::after { content: ''; position: absolute; inset: -4px; border-radius: inherit; pointer-events: none; border: 3px solid var(--dd-ring);
+  transform-origin: 50% 50%; animation: dd-charge var(--m-charge) var(--e-out) both; }
+
+/* =====================================================================================================================
+   4. Keyframes
+   ================================================================================================================== */
+@keyframes dd-rattle { 0%, 100% { transform: translateY(-3px) scale(1.1) rotate(0); } 25% { transform: translateY(-3px) scale(1.1) rotate(-6deg); } 75% { transform: translateY(-3px) scale(1.1) rotate(6deg); } }
+@keyframes dd-charge { from { opacity: .2; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+@keyframes dd-shadow { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+@keyframes dd-pop { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.15); } 100% { transform: scale(1); } }

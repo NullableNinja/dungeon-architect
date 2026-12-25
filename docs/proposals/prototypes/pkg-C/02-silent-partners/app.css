@@ -1,0 +1,72 @@
+/* 02 Silent Partners: screen-specific pieces */
+.sp-strip { padding: 6px 12px; }
+.sp-held { display: grid; grid-template-columns: 1fr; gap: 6px; margin: 4px 0 10px; padding: 10px 12px 10px; border-radius: var(--r-card);
+  background: linear-gradient(rgb(36 28 26 / .0), rgb(36 28 26 / .0)), var(--frame); color: var(--text-on-dark); box-shadow: var(--lift-2); }
+.sp-board { display: flex; justify-content: space-between; height: 60px; }
+.sp-inv { width: 52px; height: 52px; background: 0 50% / 200% 100% no-repeat; filter: drop-shadow(0 2px 0 rgb(0 0 0 / .35)); }
+.sp-held-n { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.sp-held-n .c-lab { color: var(--v9-ember-lt); }
+.sp-held-n .c-big { font-size: var(--t-h1); }
+.sp-mult { margin-left: auto; font: 400 var(--t-h2)/1 var(--f-hand); color: var(--v9-mustard); }
+.sp-offer { padding: 10px 12px 12px; border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+.sp-offer-h { display: flex; justify-content: space-between; align-items: baseline; }
+.sp-offer-n { display: flex; align-items: baseline; gap: 10px; margin: 4px 0 8px; }
+.sp-plus { font-size: var(--t-display); color: var(--role-premium); }
+.sp-after { font: 700 var(--t-body)/1.2 var(--f-body); color: var(--text-2); }
+.sp-after b { color: var(--text); }
+.sp-advice { display: grid; grid-template-columns: 40px 1fr; gap: 8px; align-items: center; margin-top: 30px; padding: 8px 10px; border-radius: 8px; background: var(--v9-page); box-shadow: inset 0 0 0 1px var(--edge); }
+.sp-advice img { width: 40px; height: 40px; object-fit: contain; }
+.sp-advice p { margin: 0; font: 700 var(--t-body)/1.3 var(--f-body); }
+.sp-advice[data-tone='go'] { background: var(--v9-note); box-shadow: inset 0 0 0 1.5px var(--role-reward-edge); }
+.sp-fore { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
+.sp-fc { display: grid; gap: 2px; justify-items: center; padding: 8px 4px; border-radius: 8px; background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); text-align: center; }
+.sp-fc b { font: 400 var(--t-h1)/1 var(--f-brush); color: var(--text); }
+.sp-fc.is-rec { background: var(--v9-page-hi); box-shadow: inset 0 0 0 2px var(--role-reward-edge), var(--lift-1); }
+.sp-fc.is-rec .c-lab { color: var(--role-reward-ink); }
+.sp-diff { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sp-diff > div { padding: 8px 10px; border-radius: 8px; background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); }
+.sp-diff ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--text-2); }
+.sp-diff b { color: var(--text); font-weight: 900; }
+.sp-track { margin: 8px 2px 4px; }
+/* bylaws */
+.sp-divs { display: grid; grid-template-columns: 52px auto 1fr; gap: 10px; align-items: center; margin: 4px 0 10px; padding: 8px 12px; border-radius: var(--r-card); background: var(--frame); color: var(--text-on-dark); }
+.sp-divs img { width: 52px; height: 52px; }
+.sp-divs .c-lab { display: block; color: var(--v9-ember-lt); }
+.sp-divs .c-big { font-size: var(--t-display); }
+.sp-divs p { margin: 0; color: var(--v9-tab); }
+.sp-law { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; min-height: 64px; padding: 6px 8px; margin-bottom: 8px; border-radius: var(--r-card);
+  background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+.sp-law > img { width: 44px; height: 44px; }
+.sp-law b { display: block; font: 800 var(--t-title)/1.15 var(--f-body); }
+.sp-law .ds-pips { margin: 3px 0 2px; }
+.sp-law .c-cap { display: block; }
+.sp-law.is-pending { background: transparent; box-shadow: none; outline: 2px dashed var(--edge-dk); outline-offset: -2px; }
+.sp-law.is-pending > img { filter: grayscale(1) opacity(.5); }
+.sp-buy { min-width: 72px; background: var(--role-premium); color: var(--text-on-dark); box-shadow: 0 4px 0 var(--role-premium-edge), var(--lift-1); font: 400 var(--t-h2)/1 var(--f-hand); }
+.sp-buy img { width: 24px; height: 24px; }
+.sp-buy::before { border-color: rgb(255 255 255 / .4); }
+.sp-buy.is-short { background: var(--v9-tab); color: var(--role-danger-ink); box-shadow: 0 3px 0 var(--edge-dk); }
+/* the ceremony */
+.sp-cer { justify-content: flex-start; padding-top: 0; }
+.sp-room { position: relative; width: calc(100% + 32px); margin: 0 -16px; height: 250px; background: url(../shared/company/boardroom.webp) 50% 30% / cover; flex: none;
+  -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); }
+.sp-table { position: absolute; left: 6%; right: 6%; bottom: 46px; display: flex; justify-content: space-between; }
+.sp-table .sp-inv { width: 60px; height: 60px; opacity: 0; transform: translateY(16px); transition: opacity var(--m-base) var(--e-out), transform var(--m-base) var(--e-out); transition-delay: calc(var(--i) * 90ms * var(--k)); }
+.sp-table .sp-inv.is-in { opacity: 1; transform: none; }
+.sp-table .sp-inv.is-act { background-position: 100% 50%; }
+:root[data-motion='reduced'] .sp-table .sp-inv { transform: none; }
+.sp-cert { margin-top: -54px; }
+.sp-cert-n .c-big { font-size: var(--t-display); color: var(--role-premium); }
+.sp-cert .c-got > div { opacity: 0; }
+.sp-cert .c-got > div.is-in { opacity: 1; }
+.sp-sig { width: 200px; height: 36px; margin-top: 4px; }
+.sp-sig path { fill: none; stroke: var(--v9-ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.sp-sigline { width: 220px; padding-top: 2px; border-top: 1.5px solid var(--edge-dk); }
+.sp-go { width: 100%; max-width: 340px; margin-top: auto; margin-bottom: 20px; }
+.sp-sigline { position: relative; }
+.sp-seal { position: absolute; right: -22px; top: -46px; width: 84px; height: 84px; transform: rotate(-6deg); opacity: 0; filter: var(--sticker); }
+.sp-seal.is-on { opacity: 1; }
+.sp-quote { margin: 18px 0 0; font: 400 var(--t-h2)/1.25 var(--f-hand); color: var(--v9-tab); }
+.sp-quote small { display: block; margin-top: 2px; font: 700 var(--t-caption)/1 var(--f-body); color: var(--v9-ember-lt); }
+.sp-law .c-cap b { display: inline; font: 900 var(--t-caption)/1.25 var(--f-body); color: var(--text); }
+.sp-seal { right: -40px; top: -52px; width: 70px; height: 70px; }

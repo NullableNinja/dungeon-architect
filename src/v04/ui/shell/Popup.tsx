@@ -69,11 +69,12 @@ export function Popup({ title, art, children, actions, className = '', role = 'd
  * A ceremony: the whole screen, dark desk with the warm glow, content centred. `label` names the dialog; the content
  * brings its own heading and actions. Extra props (data-*, onClick, style) go on the frame.
  */
-export function Takeover({ label, children, className = '', id, open, origin, tier, onBack, initial, queue, ...rest }: Turn & Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'role'> & DataProps & {
+export function Takeover({ label, children, className = '', id, open, origin, tier, onBack, initial, queue, frameRef, ...rest }: Turn & Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'role'> & DataProps & {
   label: string; children?: ReactNode; className?: string;
+  /** The frame element, for a ceremony that paces or measures itself (the reward ladder). */ frameRef?: RefObject<HTMLDivElement | null>;
 }) {
   const shown = useTurn('takeover', { id, open, origin, tier, onBack, queue });
-  const box = useRef<HTMLDivElement>(null);
+  const own = useRef<HTMLDivElement>(null), box = frameRef ?? own;
   useDialogFocus(shown, box, initial);
   if (!shown) return null;
   return <div {...rest} ref={box} className={`ds-takeover ${className}`} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>{children}</div>;

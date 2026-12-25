@@ -32,13 +32,14 @@ Status: **family** (already the family before this work), **converted** (this wo
 
 | Surface | File | Was | Status |
 |---|---|---|---|
-| Promotion ceremony | `V04App.tsx` (`Ceremony`) | `.v4-ceremony` z 60 + own confetti, own focus and Back | converted: `Takeover`, the rank pin as the letter's seal, CTA "Back to work" |
-| Reward reveal (chest, contract, merger, collect) | `reward/RewardReveal.tsx` | `.rw-reveal` fixed z 85, own Back and focus | converted: `Takeover` (player origin), `.ds-letter` card; "Back to work" / "Welcome aboard" kept |
+| Promotion ceremony | `V04App.tsx` (`Ceremony`) | `.v4-ceremony` z 60 + own confetti, own focus and Back | converted: `Takeover`, the rank pin as the letter's seal, CTA "Back to work"; Package D's H-tier ladder and its sound plan kept |
+| Reward reveal (chest, contract, merger, collect) | `reward/RewardReveal.tsx` | `.rw-reveal` fixed z 85, own Back and focus | converted: `Takeover` (player origin), `.ds-letter` card; Package D's reward ladder (tier pacing, haptic, collect beat, skip gate) runs inside it through `frameRef`; "Back to work" / "Welcome aboard" kept |
 | Treasury ×N reveal grid | `GearScreen.tsx` (`RevealGrid`) | `.bk-reveal` fixed z 80 light page | converted: `Takeover`; "Equip best", "Done" kept |
 | Single chest reveal | `GearScreen.tsx` (`ChestReveal`) | `.g6-reveal` fixed z 90 | removed: dead code since v0.8 (the shared reward reveal plays single chests); its CSS deleted |
 | Tavern ×N hire reveal | `TavernScreen.tsx` (`HireReveal`) | `.bk-reveal` | converted: `Takeover`; "Done" kept |
 | Welcome aboard (one hire) | `juice/WelcomeAboard.tsx` | `.jc-welcome` fixed z 84 | converted: `Takeover`; "Tap to file" is now a real secondary button |
 | Grand Opening (a clear) | `juice/StatementJuice.tsx` | `.jc-grand` fixed z 86 | converted: `Takeover`, `.ds-letter` card; "Continue" kept |
+| Performance review (Package A) | `results/Stars.tsx` (`ReviewCeremony`) | borrowed `.v4-ceremony` / `.v1-letter` frame rules (deleted by this work), own queue/focus/Back | converted on the merge with claude/v1-next (smallest edit): `Takeover` (its origin kept), `.ds-letter`, CTA row; "Accept · open the crate", "Later (the review waits)", the perk radios and `data-*` kept |
 | Champion / Nemesis intro | `juice/RaidJuice.tsx` | `.v5-overlay.jc-champ` z 52 | converted (smallest edit; raid team informed): `Takeover`, no Back (it is answered); "Bring it on", "Keep autopilot", "Herd this one by hand" kept |
 
 ### Popups (one decision) — 20261225-claude-popups-002
@@ -80,7 +81,9 @@ Status: **family** (already the family before this work), **converted** (this wo
 | Explainer buttons, Handbook term pop-over | `help/Help.tsx` | inside the shared `Drawer`; `.v6h-btn`, `.v6h-term-pop` | Handbook/juice team | buttons to `ds-btn`; term pop-over to `Popover` |
 | Supervisor moment, new memos | handbook/juice | new work | Handbook/juice team | build on `Popup` / `Takeover` |
 | Competitor Analysis sheets and pop-overs | `siteVisit/BuildSheets.tsx`, `VisitSheets.tsx`, `SiteVisitScreen.tsx` | own `sv-ov-*` scrim/sheet/pop, on the queue | Copy team | `Drawer` / `Popover` / `Popup` |
-| Results, stars, Projects, Petty Cash sheets | Package A files | theirs | Package A | build on the family |
+| Hostile Takeover / project views | `results/Projects.tsx` (`Overlay`) | own `.pa-overlay` fixed z 60 on the queue as a takeover, own focus/Back | Package A | a game screen more than a pop-up; could wrap in `Takeover` |
+| Crew Sort and actions menus | `crew/Popover.tsx` | its own pop-over on the queue, drawn with `ds-popover` / `ds-opt`, focus and Back: matches the family | Crew screens | fold into `shell/Popup.tsx`'s `Popover` (it positions by viewport, the shell's by its chip) |
+| Results, stars, Petty Cash sheets | Package A files | the shared `Drawer` | Package A | family |
 | HQ desk, odometer, reward ladder, dice | Package D polish | theirs | Package D polish | — |
 
 ### Not pop-ups (by design)
@@ -94,9 +97,10 @@ Status: **family** (already the family before this work), **converted** (this wo
 
 ## Counts
 
-- Converted in this work: 17 surfaces (8 takeovers, 4 popups, 2 sheets, 2 pop-over sites, plus the dead `ChestReveal` removed).
+- Converted in this work: 18 surfaces (9 takeovers, 4 popups, 2 sheets, 2 pop-over sites, plus the dead `ChestReveal` removed).
+- Package D's new HQ desk (`hq/`) has no pop-ups; the Crew monster file's sheets are the shared `Drawer`.
 - Already the family: 33 `Drawer` sites, the Menu, the toast.
-- Left for other teams: 11 rows above.
+- Left for other teams: 12 rows above.
 
 ## CSS
 
@@ -107,3 +111,5 @@ Selectors (`tests/v1-system-lint.test.ts` counting), before (`291ba53~1`) → af
 | Older sheets (shrink-only) | 5,049 | 4,912 |
 | System (`system/`, `shell/`, `town/`) | 348 | 382 |
 | Total | 5,397 | 5,294 |
+
+After merging claude/v1-next (f272692) into this branch: claude/v1-next alone 5,203 older / 677 system / 5,880 total → merged 5,065 / 711 / 5,776.

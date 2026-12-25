@@ -1,9 +1,9 @@
 import { MONSTERS, TUNING } from './data';
 import { themeText } from './content05';
-import { dungeonOf, type DungeonState } from './dungeon';
+import { dungeonOf, stationedIn, type DungeonState } from './dungeon';
 import { THEME_IDS, type ClassId, type MonsterId, type Stats, type ThemeId } from './types';
 import { monsterStats } from './stats'; // v0.10 R-081
-import type { Combatant, DirectorAbility, DirectorAura, DirectorConfig } from './battle';
+import { LORD_KINDS, type Combatant, type DirectorAbility, type DirectorAura, type DirectorConfig } from './battle';
 import type { CompanyState } from './company';
 
 /**
@@ -24,15 +24,15 @@ export const DIRECTORS: Record<ThemeId, DirectorSpec> = {
   sewer: { aura: 'start_poison', ability: 'backflow', auraText: 'Heroes start each fight poisoned', abilityName: 'Backflow', abilityText: 'Poisons every hero, ×2 if already poisoned', placeholder: 'slime_intern' },
   foundry: { aura: 'trap_damage', ability: 'overtime', auraText: 'Traps +40% damage', abilityName: 'Overtime', abilityText: 'Crew deal ×1.5 damage for the rest of the fight (Overtime starts early)', placeholder: 'ogre_bouncer' },
   tower: { aura: 'freeze_chance', ability: 'bureaucracy', auraText: 'Freeze chance +15% for all ice effects', abilityName: 'Bureaucracy', abilityText: 'Freezes every hero once per fight', placeholder: 'goblin_shaman' },
-  // Doc 57 (item 15): the seven new Lords. PROVISIONAL: each reuses the existing aura and ability closest to its doc 57
-  // idea, so no battle rule changes; their own mechanics and numbers wait for the lead, the simulator and Tommy.
-  parking: { aura: 'trap_damage', ability: 'bureaucracy', auraText: 'Traps +40% damage', abilityName: 'Clamped', abilityText: 'Freezes every hero once per fight', placeholder: 'ogre_bouncer' },
-  callcentre: { aura: 'freeze_chance', ability: 'mob_rule', auraText: 'Freeze chance +15% for all ice effects', abilityName: 'Transferring You Now', abilityText: 'All crew +30% speed for 2 actions', placeholder: 'banshee_receptionist' },
-  servers: { aura: 'start_poison', ability: 'overtime', auraText: 'Heroes start each fight poisoned', abilityName: 'Turned Off and On Again', abilityText: 'Crew deal ×1.5 damage for the rest of the fight (Overtime starts early)', placeholder: 'gremlin_it' },
-  hr: { aura: 'dot_boost', ability: 'bureaucracy', auraText: 'Burn, poison and bleed +50%', abilityName: 'Disciplinary Hearing', abilityText: 'Freezes every hero once per fight', placeholder: 'spider_hr' },
-  marketing: { aura: 'pot_bonus', ability: 'backflow', auraText: 'Raid pot +25%', abilityName: 'Rebrand', abilityText: 'Poisons every hero, ×2 if already poisoned', placeholder: 'succubus_sales_rep' },
-  legal: { aura: 'dot_boost', ability: 'late_fees', auraText: 'Burn, poison and bleed +50%', abilityName: 'Fine Print', abilityText: 'Drains 8% max HP from every hero, healing himself', placeholder: 'wraith_auditor' },
-  executive: { aura: 'pot_bonus', ability: 'compound_interest', auraText: 'Raid pot +25%', abilityName: 'Delegation', abilityText: 'Hits for 1.2×, compounding +20% per previous use', placeholder: 'archdemon_vp' },
+  // Doc 57 (change 20261225-claude-lords-001): the seven new Lords' own auras and abilities (battle.ts LORD_TUNING has
+  // the numbers). Until this change they borrowed the original six's mechanics (tools/sim/lords.ts BORROWED).
+  parking: { aura: 'zero_tolerance', ability: 'clamped', auraText: 'Trap statuses a hero carries in hit 50% harder', abilityName: 'Clamped', abilityText: 'Hits the hardest-hitting hero and stuns it for a turn', placeholder: 'ogre_bouncer' },
+  callcentre: { aura: 'please_hold', ability: 'transfer', auraText: 'Heroes start each fight 30% of a turn behind', abilityName: 'Transferring You Now', abilityText: 'The hero next to act goes to the back of the line and waits again', placeholder: 'banshee_receptionist' },
+  servers: { aura: 'firewall', ability: 'reboot', auraText: 'IT gremlins and kobolds +20% attack', abilityName: 'Turned Off and On Again', abilityText: 'Every hero loses its shield and its turn progress', placeholder: 'gremlin_it' },
+  hr: { aura: 'mandatory_training', ability: 'disciplinary', auraText: 'Spiders and cultists +30% defence', abilityName: 'Disciplinary Hearing', abilityText: 'Stuns the hardest-hitting hero for 3 turns, once per fight', placeholder: 'spider_hr' },
+  marketing: { aura: 'brand_awareness', ability: 'rebrand', auraText: 'Imps and succubi +20% attack', abilityName: 'Rebrand', abilityText: 'Every hero\'s shield becomes Shock; a hero without one is Weakened', placeholder: 'succubus_sales_rep' },
+  legal: { aura: 'binding_terms', ability: 'fine_print', auraText: 'Heroes heal 30% less', abilityName: 'Fine Print', abilityText: 'Each hero\'s next heal damages it instead', placeholder: 'wraith_auditor' },
+  executive: { aura: 'synergy', ability: 'delegation', auraText: 'Archdemons, dragons and hydras each add 15% of the others\' attack', abilityName: 'Delegation', abilityText: 'Repeats the last special a crew member used', placeholder: 'archdemon_vp' },
 };
 /** Raid-level aura numbers (the battle-level ones live in battle.ts's v0.7 directors block). */
 export const DIRECTOR_AURA = { potPct: 25, trapPct: 40, freezePct: 15 };
@@ -48,7 +48,7 @@ export const DIRECTOR_SCALE = { auraPerLevelPct: 2, counterHeroes: 2, counterMul
 export const DIRECTOR_COUNTERS: Record<ThemeId, readonly ClassId[]> = {
   basement: ['knight', 'paladin'], crypt: ['cleric', 'bard'], vault: ['rogue', 'ranger'],
   sewer: ['barbarian', 'paladin'], foundry: ['mage', 'rogue'], tower: ['ranger', 'mage'],
-  // Doc 57, provisional like the seven new Lords' auras above.
+  // Doc 57: provisional (unchanged by the Lords' own mechanics in 20261225-claude-lords-001).
   parking: ['rogue', 'barbarian'], callcentre: ['bard', 'cleric'], servers: ['mage', 'knight'], hr: ['paladin', 'knight'],
   marketing: ['bard', 'rogue'], legal: ['cleric', 'paladin'], executive: ['knight', 'barbarian'],
 };
@@ -174,10 +174,27 @@ export function assignDirector(c: CompanyState, n: number, id: string | null): C
  * v0.10 R-078/R-081: the Director to seat in dungeon n against `party` (the simulator's choice and the threat read's
  * "Best Director for this party"). `null` when nobody has joined.
  */
-export function recommendDirector(c: Pick<CompanyState, 'directors' | 'dungeons'>, _n: number, party: readonly ClassId[] = []): ThemeId | null {
+export function recommendDirector(c: Pick<CompanyState, 'directors' | 'dungeons'> & Partial<Pick<CompanyState, 'monsters'>>, n: number, party: readonly ClassId[] = []): ThemeId | null {
   // v0.10 R-081: a Director that counters this party first (its aura doubles), then the strongest aura (level), then tenure.
-  const list = [...directorsOf(c)].sort((a, b) => auraPower(b, party) - auraPower(a, party) || b.tenure - a.tenure || THEME_IDS.indexOf(a.id) - THEME_IDS.indexOf(b.id));
+  // Doc 57 Lords: a new Lord whose aura lifts monster types none of dungeon n's staff are counts as no aura at all.
+  const power = (d: DirectorState) => (typeAuraIdle(c, n, d.id) ? 0 : auraPower(d, party));
+  const list = [...directorsOf(c)].sort((a, b) => power(b) - power(a) || b.tenure - a.tenure || THEME_IDS.indexOf(a.id) - THEME_IDS.indexOf(b.id));
   return list[0]?.id ?? null;
+}
+/**
+ * Doc 57 Lords (change 20261225-claude-lords-001): true when Director `id`'s aura only lifts certain monster types
+ * (Firewall, Mandatory Training, Brand Awareness, Synergy) and dungeon n's posted staff don't hold them (Synergy
+ * needs two). False for every other aura, and when the company's monsters are not given.
+ */
+export function typeAuraIdle(c: Pick<CompanyState, 'dungeons'> & Partial<Pick<CompanyState, 'monsters'>>, n: number, id: ThemeId): boolean {
+  const aura = DIRECTORS[id].aura;
+  if (!c.monsters || !(aura === 'firewall' || aura === 'mandatory_training' || aura === 'brand_awareness' || aura === 'synergy')) return false;
+  const d = c.dungeons.find(x => x.n === n);
+  if (!d) return false;
+  const kinds: readonly string[] = LORD_KINDS[aura];
+  const types = new Map(c.monsters.map(m => [m.uid, m.type]));
+  const held = stationedIn(d).filter(uid => kinds.includes(types.get(uid) ?? '')).length;
+  return held < (aura === 'synergy' ? 2 : 1);
 }
 
 // ---------- save repair ----------

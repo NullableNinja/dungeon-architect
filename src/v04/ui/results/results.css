@@ -1,0 +1,150 @@
+/* System tokens (src/v04/ui/system/system.css, v0.14.0) first; the v9 theme tokens they map to are the fallback until it lands. */
+/* Package A 06: the one-screen Quarterly Statement. The sheet fills the room; the dock sits under it, above the bar.
+   Text is never under 12 px (0.75rem) and every tap target is at least 44 px. */
+
+/* the room header gives its height to the statement (the sheet's own form header says where you are) */
+.v4-content:has(> .pa-outcome) > .v10-room { display: none; }
+.v4-content:has(> .pa-outcome) { padding-top: 6px; padding-bottom: 0; }
+
+.pa-outcome.v5-outcome { display: flex; flex-direction: column; gap: 6px; min-height: 100%; align-content: stretch; }
+.pa-outcome > .v92-auto-banner, .pa-outcome > .ux2-loss-pause, .pa-outcome > .v1-handplay { flex: none; }
+.pa-outcome .pa-sheet { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; padding: 18px 12px 10px; }
+.pa-outcome .pa-sheet .v6-sheet-head { min-height: 34px; padding-top: 4px; }
+.pa-outcome .pa-sheet .v6-sheet-head .v6-sheet-title { font-size: 1.3rem; }
+.pa-outcome .pa-sheet .v6-stamp.v8-stamp-art { width: 104px; height: 48px; }
+.pa-outcome .pa-sheet .v6-sheet-meta { display: flex; flex-wrap: nowrap; gap: 0 12px; margin: 6px 0 2px; font-size: .8rem; }
+.pa-outcome .pa-sheet .v6-sheet-meta > div { display: flex; gap: 4px; min-width: 0; flex: 0 1 auto; }
+.pa-outcome .pa-sheet .v6-sheet-meta > div:last-child { flex: 1 1 0; }
+.pa-outcome .pa-sheet .v6-sheet-meta dd { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pa-outcome .pa-sheet .v6-sheet-body { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-height: 0; }
+
+.pa-kicker { margin: 0; font: 900 .78rem/1.2 var(--f-body, var(--v9-body)); letter-spacing: .12em; text-transform: uppercase; color: var(--role-danger-ink, var(--v9-tomato-ink)); }
+.pa-outcome.won .pa-kicker { color: var(--role-crew-ink, var(--v9-teal-dk)); }
+.pa-outcome .pa-headline { margin: -4px 0 0; font-size: 1.75rem; line-height: 1.05; }
+.pa-line { margin: -2px 0 0; font: 400 1.02rem/1.25 var(--f-hand, var(--v9-hand)); color: var(--ds-text-2, var(--v9-ink-2)); }
+
+/* three big numbers */
+.pa-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pa-num { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 6px; padding: 5px 2px; border-radius: 8px; background: var(--surface-card, var(--v9-card)); box-shadow: inset 0 0 0 1px var(--edge, var(--v9-card-edge)); min-width: 0; }
+.pa-num .v4-ui-icon { width: 28px; height: 28px; object-fit: contain; font-size: 1.3rem; }
+.pa-num b { font: 400 1.55rem/1 var(--f-brush, var(--v9-brush)); font-variant-numeric: tabular-nums; color: var(--ds-text, var(--v9-ink)); }
+.pa-num small { grid-column: 1 / -1; font: 800 .75rem/1.1 var(--f-body, var(--v9-body)); color: var(--ds-text-2, var(--v9-ink-2)); text-align: center; }
+
+/* progress toward the clear: pips (and the star bar from 05) */
+.pa-prog { display: grid; gap: 6px; padding: 8px 10px; border-radius: 8px; background: var(--surface-note, var(--v9-note)); box-shadow: inset 0 0 0 1px var(--v9-note-edge); }
+.pa-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 800 .8rem/1.2 var(--f-body, var(--v9-body)); color: var(--ds-text, var(--v9-ink)); }
+.pa-row b { font: 400 1.2rem/1 var(--f-brush, var(--v9-brush)); white-space: nowrap; }
+.pa-pips { display: grid; gap: 3px; }
+.pa-pips i { height: 12px; border-radius: 3px; background: #e6dcc6; box-shadow: inset 0 0 0 1px rgb(35 48 75 / .18); }
+.pa-pips i.on { background: repeating-linear-gradient(-55deg, var(--role-crew, var(--v9-teal)) 0 4px, #4fb6ab 4px 8px); }
+.pa-pips i.now { background: var(--role-crew, var(--v9-teal)); animation: pa-glow 1.4s ease-in-out 3; }
+@keyframes pa-glow { 50% { box-shadow: 0 0 0 3px rgb(35 150 139 / .35); } }
+.pa-unlock.v4-unlock { margin: 0; padding: 8px 10px; font-size: .9rem; }
+
+/* Next up */
+.pa-up { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 8px; background: var(--surface-card, var(--v9-card)); box-shadow: inset 0 0 0 1px var(--edge, var(--v9-card-edge)); }
+.pa-faces { display: flex; padding-right: 8px; }
+.pa-face { width: 34px; height: 34px; margin-right: -10px; border-radius: 50%; overflow: hidden; background: var(--surface-sheet, var(--v9-page-hi)); box-shadow: 0 0 0 2px #fff; }
+.pa-face .v5-char { width: 160%; margin: -8% 0 0 -30%; }
+.pa-up-text { min-width: 0; }
+.pa-up-text b { display: block; font: 900 .85rem/1.2 var(--f-body, var(--v9-body)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pa-up-text small { display: block; font: 700 .78rem/1.2 var(--f-body, var(--v9-body)); color: var(--ds-text-2, var(--v9-ink-2)); }
+.pa-verdict { font: 400 1.05rem/1 var(--f-brush, var(--v9-brush)); color: var(--role-crew-ink, var(--v9-teal-dk)); border: 2px solid currentColor; border-radius: 4px; padding: 3px 6px; rotate: -3deg; white-space: nowrap; }
+.pa-verdict[data-level='even'] { color: var(--role-reward-ink, var(--v9-mustard-ink)); }
+.pa-verdict[data-level='risky'] { color: var(--role-danger-ink, var(--v9-tomato-ink)); }
+
+/* Why, with exactly one fix */
+.pa-why { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 8px; background: var(--surface-card, var(--v9-card)); box-shadow: inset 4px 0 0 var(--role-action, var(--v9-tomato)), inset 0 0 0 1px var(--edge, var(--v9-card-edge)); }
+.pa-why b { display: block; font: 900 .88rem/1.2 var(--f-body, var(--v9-body)); color: var(--ds-text, var(--v9-ink)); }
+.pa-why small { display: block; font: 700 .8rem/1.25 var(--f-body, var(--v9-body)); color: var(--ds-text-2, var(--v9-ink-2)); }
+.pa-outcome .pa-why .pa-fix { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 44px; min-width: 88px; padding: 4px 10px; border: 0; border-radius: 10px; cursor: pointer;
+  font: 900 .9rem/1.1 var(--f-body, var(--v9-body)); color: #fff; background: var(--role-crew, var(--v9-teal)); box-shadow: 0 3px 0 var(--role-crew-ink, var(--v9-teal-dk)); }
+.pa-outcome .pa-why .pa-fix:active { translate: 0 2px; box-shadow: 0 1px 0 var(--role-crew-ink, var(--v9-teal-dk)); }
+.pa-outcome .pa-why .pa-fix small { color: #e9fffb; font-size: .75rem; }
+
+.pa-links { display: flex; gap: 8px; margin-top: auto; padding-top: 2px; }
+.pa-links > button { flex: 1; min-height: 44px; font-size: .88rem; }
+
+/* the dock: Back and a big Next raid that fills like a bar under Auto-continue */
+.pa-outcome .pa-dock.v5-outcome-actions { position: sticky; bottom: 0; z-index: 3; flex: none; display: grid; grid-template-columns: minmax(96px, 30%) 1fr; gap: 8px; align-items: stretch;
+  margin: 0 -10px; padding: 6px 10px 8px; background: linear-gradient(transparent, var(--surface-room, var(--v9-page)) 30%); }
+.pa-dock .pa-back { min-height: 56px; padding: 4px 8px; font-size: .85rem; line-height: 1.15; white-space: normal; }
+.pa-next-wrap { position: relative; display: grid; }
+.pa-dock .pa-next { position: relative; overflow: hidden; min-height: 60px; width: 100%; padding: 4px 12px; }
+.pa-next .pa-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: rgb(255 255 255 / .24); transition: width 1s linear; pointer-events: none; }
+.pa-next-label { position: relative; z-index: 1; display: grid; justify-items: center; }
+.pa-next-label b { font: 400 1.5rem/1 var(--f-brush, var(--v9-brush)); }
+.pa-next-label small { font: 800 .75rem/1.2 var(--f-body, var(--v9-body)); color: #fff4e6; }
+.pa-next[data-auto-next] .pa-next-label { padding-right: 64px; }
+.pa-stop { position: absolute; z-index: 2; right: 8px; top: 50%; translate: 0 -50%; min-height: 44px; min-width: 56px; padding: 0 12px; border: 0; border-radius: 22px; cursor: pointer;
+  font: 900 .85rem/1 var(--f-body, var(--v9-body)); color: var(--ds-text, var(--v9-ink)); background: var(--surface-sheet, var(--v9-page-hi)); box-shadow: 0 2px 0 rgb(0 0 0 / .25); }
+
+/* the Details sheet keeps the old statement's contents */
+.pa-details { display: grid; gap: 10px; }
+.pa-details blockquote { margin: 0; font-family: var(--f-hand, var(--v9-hand)); font-size: 1.1rem; color: var(--ds-text-2, var(--v9-ink-2)); }
+
+/* short screens: the flavour line and the faces go; numbers and stars shrink (proposal: checked at 360 × 640) */
+@media (max-height: 760px) {
+  .pa-outcome .pa-sheet { padding: 12px 10px 6px; }
+  .pa-outcome .pa-sheet .v6-sheet-head { min-height: 30px; }
+  .pa-outcome .pa-sheet .v6-sheet-meta { display: none; }
+  .pa-outcome .pa-sheet .v6-sheet-body { gap: 6px; }
+  .pa-outcome .pa-headline { font-size: 1.35rem; margin-top: -2px; }
+  .pa-nums { gap: 4px; }
+  .pa-why { padding: 6px 8px; }
+  .pa-links > button { min-height: 44px; }
+  .pa-line { display: none; }
+  .pa-num { padding: 2px 2px; grid-template-columns: auto auto; column-gap: 4px; align-items: center; }
+  .pa-num .v4-ui-icon { width: 22px; height: 22px; grid-row: span 1; }
+  .pa-num b { font-size: 1.25rem; }
+  .pa-num small { grid-column: 1 / -1; }
+  /* the forecast rides on the Next raid button here (its small line), so the Next up card goes (proposal §06) */
+  .pa-up { display: none; }
+  /* the progress block folds to two bars with their counts (the sentences stay in its label and on the rank sheet) */
+  .pa-prog { padding: 5px 8px; gap: 4px 8px; grid-template-columns: 1fr auto; align-items: center; }
+  .pa-prog > .pa-row { display: contents; }
+  .pa-prog > .pa-row > span { display: none; }
+  .pa-prog > .pa-row > b { grid-column: 2; grid-row: 1; }
+  .pa-prog > .pa-pips { grid-column: 1; grid-row: 1; }
+  .pa-pips i { height: 10px; }
+  .pa-outcome.v5-outcome { gap: 4px; }
+  .pa-outcome .pa-dock.v5-outcome-actions { padding: 4px 10px 6px; }
+  .pa-dock .pa-next { min-height: 52px; }
+  .pa-dock .pa-back { min-height: 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pa-pips i.now { animation: none; }
+  .pa-next .pa-fill { transition: none; }
+}
+
+/* Petty Cash: the ladder first, then three face-down envelopes */
+.pa-petty { display: grid; gap: 4px; padding: 6px 8px; border-radius: 8px; background: var(--v9-manila); box-shadow: inset 0 0 0 1px var(--v9-manila-edge); }
+.pa-petty-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 800 .8rem/1.2 var(--f-body, var(--v9-body)); color: var(--ds-text, var(--v9-ink)); }
+.pa-petty-head b { font: 400 1.15rem/1 var(--f-brush, var(--v9-brush)); }
+.pa-ladder { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 0; padding: 0; list-style: none; font: 700 .75rem/1.2 var(--f-body, var(--v9-body)); color: var(--ds-text-2, var(--v9-ink-2)); }
+.pa-ladder b { color: var(--ds-text, var(--v9-ink)); }
+.pa-envelopes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pa-env { position: relative; min-height: 52px; padding: 2px; border: 0; border-radius: 6px; cursor: pointer; perspective: 400px; color: var(--ds-text, var(--v9-ink));
+  background: linear-gradient(160deg, #f4e2b8, #e2c58c); box-shadow: inset 0 0 0 1px rgb(120 80 30 / .35), 0 2px 0 rgb(0 0 0 / .2); }
+.pa-env::before { content: ''; position: absolute; inset: 0 0 50% 0; clip-path: polygon(0 0, 100% 0, 50% 100%); background: rgb(160 110 40 / .25); pointer-events: none; }
+.pa-env:disabled { cursor: default; }
+.pa-env-face { position: relative; display: grid; place-items: center; height: 100%; min-height: 48px; font: 800 .78rem/1.1 var(--f-body, var(--v9-body)); }
+.pa-env-face b { font: 400 1.25rem/1 var(--f-brush, var(--v9-brush)); }
+.pa-env-face small { font: 800 .75rem/1.1 var(--f-body, var(--v9-body)); color: var(--ds-text-2, var(--v9-ink-2)); }
+.pa-env.open { background: var(--surface-sheet, var(--v9-page-hi)); animation: pa-flip 420ms ease-out both; }
+.pa-env.open::before { display: none; }
+.pa-env.open:not(.mine) { opacity: .7; }
+.pa-env.mine { box-shadow: inset 0 0 0 2px var(--role-reward, var(--v9-mustard)), 0 0 0 3px rgb(255 209 102 / .35); opacity: 1; }
+.pa-env[data-tier='large'].mine { background: linear-gradient(160deg, #fff3c4, #ffd768); }
+@keyframes pa-flip { 0% { transform: rotateY(90deg); } 100% { transform: rotateY(0deg); } }
+@media (max-height: 760px) { .pa-ladder { gap: 0 8px; } .pa-ladder .pa-amt { display: none; } .pa-petty-head b { font-size: 1rem; } .pa-env { min-height: 44px; } .pa-env-face { min-height: 40px; } .pa-petty { padding: 4px 6px; } }
+@media (prefers-reduced-motion: reduce) { .pa-env.open { animation: none; } }
+
+/* with an envelope on the sheet, the forecast rides on the Next raid button only */
+.pa-sheet:has(.pa-petty) .pa-up { display: none; }
+@media (max-height: 760px) {
+  .pa-num small { display: none; }
+  /* the envelopes say Petty Cash; the ladder takes the head's line */
+  .pa-petty-head { display: none; }
+  .pa-ladder { flex-wrap: nowrap; justify-content: space-between; white-space: nowrap; }
+}

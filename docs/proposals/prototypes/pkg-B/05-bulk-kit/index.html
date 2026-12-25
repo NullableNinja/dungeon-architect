@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Package B · 05 The bulk-operations kit · Dungeon Architect</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="b-kit.css">
+<link rel="stylesheet" href="bulk.css">
+</head>
+<body class="pf">
+<div class="pf-stage">
+  <div class="pf-phone">
+    <div class="pf-screen ds-root" data-screen>
+      <div class="ds-app" id="app">
+        <div class="ds-body-host" id="host">
+          <section class="ds-room is-paper bu-room" id="room" aria-labelledby="bu-title">
+            <div class="bk-tb"><span></span><h2 class="ds-h1" id="bu-title">One control, three rooms</h2><span></span></div>
+            <div class="ds-seg bu-ctx" role="tablist" aria-label="Where the control is used" id="ctx">
+              <button type="button" role="tab" data-c="hire" aria-pressed="true" aria-selected="true">Tavern</button>
+              <button type="button" role="tab" data-c="forge" aria-pressed="false" aria-selected="false">Forge</button>
+              <button type="button" role="tab" data-c="post" aria-pressed="false" aria-selected="false">Staffing</button>
+            </div>
+            <div class="bu-card" id="card"></div>
+            <div class="bu-card" id="auto"></div>
+            <div class="bu-card bu-rules">
+              <span class="ds-cap-label">The rules every bulk button keeps</span>
+              <ol>
+                <li><b>Total first.</b> The button says what it costs and what you get before you press it.</li>
+                <li><b>Max</b> buys as many as you can afford; <b>All</b> means every one, and says how short you are.</li>
+                <li><b>Remembered per room</b>, like a buy toggle: the Forge stays on Max if you left it there.</li>
+                <li><b>Destructive bulk</b> (merge, salvage, sell) opens a preview with totals first. Locked things are skipped.</li>
+              </ol>
+            </div>
+          </section>
+          <div class="bk-dock"><div class="bk-dock-inner" id="bulk"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="pf-panel">
+    <section class="pf-card"><h1>05 · The bulk kit</h1>
+      <p>Charter rule M10: every repeated verb has a bulk form, and the bulk button states the total and the result before it is pressed.
+        Today there is none: hire one at a time (21 taps for 10), the Forge one level per tap (99 rows at 8 h), one crate at a time.</p>
+      <p>Three shared pieces: <b>order size</b> (x1, x10, Max, All, a segmented control because you flip it several times a minute in a shopping session),
+        <b>one commit button</b> with its total, and <b>auto-maintain</b> (a switch plus a budget) for chores. The selection bar for multi-select is in prototype 02.</p>
+      <p>Built on Package D's Segment, Button (disabled-with-reason) and Switch. In the game: <code>src/v04/ui/kit/BulkControl.tsx</code>, one engine helper per verb (<code>planBulk(company, verb, size)</code>).</p>
+      <p><a href="../index.html">All Package B prototypes</a></p></section>
+  </aside>
+</div>
+<script>
+window.PROTO = {
+  period: 15000, viewports: true, wordBudget: 150,
+  steps: [
+    [0, 'In the Tavern: x1, x10, Max; the total line and the button agree', () => K.reset()],
+    [1000, 'x10: 1,070 gold for 10 staff', () => K.qty('10')],
+    [2000, 'Max: 60 hires fill every desk', () => K.qty('max')],
+    [3100, 'The same control in the Forge; it opens on Max because you left it there', () => K.ctx('forge')],
+    [4300, 'All: +1 on all 99 worn items is 2,305 bones; you hold 755, so it says how short', () => K.qty('all')],
+    [5400, 'Press it anyway: a nope and the reason flashes; nothing is spent', () => K.tap('.bk-commit')],
+    [6600, 'Back to Max: +31 levels for 751 bones', () => K.qty('max')],
+    [7600, 'Commit: levels count up, bones count down', () => K.tap('.bk-commit')],
+    [9200, 'Auto-upgrade: on, 50% of new bones after each raid', () => K.tap('#auto-sw')],
+    [10400, 'Staffing: post the idle, x1 or All', () => K.ctx('post')],
+    [11500, 'All: 9 posted; the rest needs hires, offered on the next line', () => K.qty('all')],
+    [12500, 'Commit', () => K.tap('.bk-commit')],
+  ],
+  reset() { K.reset(); },
+};
+</script>
+<script src="crew-data.js"></script>
+<script src="feel.js"></script>
+<script src="shell.js"></script>
+<script src="b-kit.js"></script>
+<script src="frame.js"></script>
+<script src="bulk.js"></script>
+</body>
+</html>

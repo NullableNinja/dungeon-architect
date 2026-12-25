@@ -35,7 +35,7 @@
 /* focus: one token pair. Light ring wherever the frame is basalt (header, bar, raid top and controls, the desk) */
 :focus-visible { outline: 3px solid var(--v9-focus); outline-offset: 2px; }
 button:focus-visible, a:focus-visible, [role='button']:focus-visible, summary:focus-visible, input:focus-visible { outline-color: var(--v9-focus); }
-:is(.v6-raid-top, .v5-raid-controls, .v5-autopilot, .v4-battle-controls) :focus-visible { outline-color: var(--v9-focus-dark); }
+:is(.v6-raid-top, .v5-raid-controls, .v4-battle-controls) :focus-visible { outline-color: var(--v9-focus-dark); }
 /* a heading that takes focus when its dialog opens shows where you are without a heavy ring */
 .v10-dialog-title:focus-visible, [tabindex='-1']:focus-visible { outline: 2px dashed var(--v9-focus); outline-offset: 3px; }
 
@@ -83,20 +83,15 @@ h1.v91-raid-title { margin: 0; font-size: .75rem; line-height: 1.2; }
 /* in the raid's column only the board gives up height: the ticker's second line was cut under the Autopilot row */
 .v6-raid-mode .v5-raid > :not(.v5-board-wrap) { flex-shrink: 0; }
 .v6-raid-top { grid-template-columns: auto minmax(0, 1fr) auto; }
-.v5-here.v8b-has-legend { padding-right: 112px; }
-:root[data-big-text] .v5-here.v8b-has-legend { padding-right: 8px; }
-:root[data-big-text] .v5-here.v8b-has-legend > .v8b-legend-btn { position: static; translate: none; margin: 4px 0 0; }
 /* the bar: Defend gets its own row, the four rooms share the row below (labels up to 150%: a 200% "Dungeons" is wider
    than a quarter of a phone) */
 
 /* two-up rows become one column (these rows are grids already) */
-:root[data-big-text] :is(.v72-crew-row, .g6-head-actions, .g6-balance, .g6-actions, .v8-goals) { grid-template-columns: minmax(0, 1fr); }
+:root[data-big-text] :is(.g6-head-actions, .g6-balance, .g6-actions, .v8-goals) { grid-template-columns: minmax(0, 1fr); }
 :root[data-big-text] .g6-tabs { grid-template-columns: repeat(auto-fit, minmax(7em, 1fr)); }
-:root[data-big-text] :is(.v61-filters, .v61-sort, .g6-chips, .v4-speed, .v5-party-meta, .v6-home-chips, .v7-home-row) { flex-wrap: wrap; }
+:root[data-big-text] :is(.g6-chips, .v4-speed, .v6-home-chips, .v7-home-row) { flex-wrap: wrap; }
 :root[data-big-text] .v10-hq-row { grid-template-columns: 44px minmax(0, 1fr) auto; }
 :root[data-big-text] .v10-hq-row > .v10-badge { grid-column: 2; grid-row: 2; justify-self: start; }
-:root[data-big-text] .v6-party { grid-template-columns: minmax(0, 1fr); }
-:root[data-big-text] .v5-party-heroes { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(6.5em, 1fr)); }
 :root[data-big-text] .v6-home-head { flex-wrap: wrap; }
 :root[data-big-text] .v6-home-head .v6-label { white-space: normal; }
 /* the raid: the title and wallet wrap, the controls take two rows, the party wraps */
@@ -105,8 +100,6 @@ h1.v91-raid-title { margin: 0; font-size: .75rem; line-height: 1.2; }
 :root[data-big-text] .v6-raid-top .v91-raid-title { white-space: normal; overflow: visible; }
 :root[data-big-text] .v5-raid-controls { grid-template-columns: auto minmax(0, 1fr); }
 :root[data-big-text] .v5-raid-controls .v4-speed { grid-column: 1 / -1; justify-content: flex-end; }
-:root[data-big-text] .v5-autopilot { flex-wrap: wrap; }
-:root[data-big-text] .v5-hero-name { white-space: normal; overflow: visible; text-overflow: clip; }
 
 /* =====================================================================================================================
    5b. R-077: landscape phones (short and wide). The frame gets compact (one header line, a flat bar) and the raid splits
@@ -128,7 +121,6 @@ h1.v91-raid-title { margin: 0; font-size: .75rem; line-height: 1.2; }
    7. C10 (docs/47 §7, docs/46 §6): long lists skip the layout and paint of rows that are off screen. The rows stay in the
    accessibility tree and in find-in-page; the intrinsic size is a typical row, remembered once it has been seen.
    ================================================================================================================== */
-.v4-monster-list > .v4-monster-card { content-visibility: auto; contain-intrinsic-size: auto 108px; }
 .v10-hq-list > li, .v10-index li { content-visibility: auto; contain-intrinsic-size: auto 64px; }
 .g6-grid > .g6-cell { content-visibility: auto; contain-intrinsic-size: auto 72px; }
 /* The board's number badges draw their number from data-badge: the tile's name already says "level 2, 1 of 1 desks
@@ -138,7 +130,5 @@ h1.v91-raid-title { margin: 0; font-size: .75rem; line-height: 1.2; }
 .vg-auto-pick { background: var(--v9-blueprint); }
 /* a drawer's scrolling body is a tab stop (so a keyboard can scroll it); its focus ring sits inside the sheet */
 /* tap targets the smoke listed under 44 px: Rename in a Personnel file, the Fine-Tuning buy buttons */
-.v61-name .v61-link { display: inline-flex; align-items: center; min-height: var(--v9-tap); }
 .v4-buy.small { min-height: var(--v9-tap); }
 /* the raid's party name ("Party file ›") was 30 px tall */
-.v6-party-open { min-height: var(--v9-tap); align-content: center; }

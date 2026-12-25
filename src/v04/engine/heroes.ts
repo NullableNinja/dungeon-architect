@@ -12,7 +12,8 @@ import { CLASS_RESIST } from './skills';
 import { pickAppearance } from './appearances';
 import { legacyThemeFor } from './data05';
 import { GENERIC_LINES } from './linePools'; // v1.0 W7
-import { CLASS_IDS, RARITY_IDS, SLOTS, type ClassId, type Affix, type Rarity, type Stats, type StatusId } from './types';
+import { CLASS_IDS, RARITY_IDS, SLOTS, type ClassId, type Affix, type Rarity, type Slot, type Stats, type StatusId, type ThemeId } from './types';
+import LOOT_POOLS from '../content/lootPools.json'; // doc 57 Lords (20261225-claude-lords-001): the new themes' loot
 
 /** Gear a hero carries (and drops). v0.6: may carry an affix, which stays on the item when you loot it. */
 export interface HeroItem { defId: string; rarity: Rarity; level: number; affix?: Affix }
@@ -39,10 +40,10 @@ const ROLE_ORDER = { tank: 0, bruiser: 1, caster: 2, support: 3 } as const;
  * 20 items per slot, with 8 favourites per slot weighted ×3, so duplicates keep coming for 3→1 merges however large
  * the gear catalogue grows.
  */
-export function dropPool(n: number): { id: string; weight: number }[] {
-  // Doc 57: pools stay keyed by the original six-theme cycle, so every dungeon's loot (and replays) are unchanged; the
-  // new themes share the pool of their cycle position until they get loot of their own.
-  const theme = legacyThemeFor(n);
+export function dropPool(n: number, stored?: ThemeId): { id: string; weight: number }[] {
+  const theme = lootTheme(n, stored);
+  const own = themedPool(theme);
+  if (own) return own;
   const rng = createRng('v05-drop-pool', theme);
   const pool: { id: string; weight: number }[] = [];
   for (const slot of SLOTS) {
@@ -52,8 +53,38 @@ export function dropPool(n: number): { id: string; weight: number }[] {
   }
   return pool.length ? pool : CONTENT.gear.map(g => ({ id: g.id, weight: 1 }));
 }
-function pickWeighted(rng: { nextFloat(): number }, pool: { id: string; weight: number }[]): string {
-  let roll = rng.nextFloat() * pool.reduce((t, p) => t + p.weight, 0);
+/**
+ * Doc 57 Lords (change 20261225-claude-lords-001): whose loot pool dungeon n draws from. A dungeon stored with one of
+ * the new themes that has a pool in lootPools.json draws that theme's own pool. Every other dungeon keeps the pool it
+ * always had, keyed by the original six-theme cycle: the original six themes at any depth, a save from before doc 57
+ * (whose stored theme is that cycle's), divisions and callers with no stored theme. So no existing dungeon of an
+ * original theme changes its loot.
+ */
+export function lootTheme(n: number, stored?: ThemeId): ThemeId {
+  return stored && stored in LOOT_POOLS.pools ? stored : legacyThemeFor(n);
+}
+const THEMED = new Map<string, { id: string; weight: number }[] | null>();
+/** A new theme's pool: its eight favourites per slot at ×3, then the slot's other items at ×1 (20 per slot), or null. */
+function themedPool(theme: ThemeId): { id: string; weight: number }[] | null {
+  if (THEMED.has(theme)) return THEMED.get(theme)!;
+  const spec = (LOOT_POOLS.pools as Partial<Record<string, Record<Slot, string[]>>>)[theme];
+  let pool: { id: string; weight: number }[] | null = null;
+  if (spec) {
+    pool = [];
+    for (const slot of SLOTS) {
+      const items = CONTENT.gear.filter(g => g.slot === slot).map(g => g.id);
+      const favourites = (spec[slot] ?? []).filter(id => items.includes(id));
+      const rest = items.filter(id => !favourites.includes(id));
+      [...favourites, ...rest].slice(0, 20).forEach((id, i) => pool!.push({ id, weight: i < favourites.length ? 3 : 1 }));
+    }
+    if (!pool.length) pool = null;
+  }
+  THEMED.set(theme, pool);
+  return pool;
+}
+/** The item a roll `u` in [0, 1) lands on in `pool` (by weight; the caller makes the draw). */
+function pickAt(u: number, pool: { id: string; weight: number }[]): string {
+  let roll = u * pool.reduce((t, p) => t + p.weight, 0);
   for (const p of pool) { roll -= p.weight; if (roll < 0) return p.id; }
   return pool[pool.length - 1]!.id;
 }
@@ -102,7 +133,8 @@ export function lateStatMult(n: number, key: keyof Stats, size: number): number 
  * drop, so a raid slot keeps its party (composition, names, looks and stats) on every retry but never carries the
  * same loot twice. It defaults to `seed`, which leaves every other caller exactly as before.
  */
-export function generateRaidParty(seed: string, n: number, raid: number, total: number, replay = false, gearSeed = seed, cast?: PartyCast): { info: PartyInfo; heroes: Hero[]; pot: number } {
+export function generateRaidParty(seed: string, n: number, raid: number, total: number, replay = false, gearSeed = seed, cast?: PartyCast,
+  /** Doc 57 Lords: the dungeon's stored theme, for its loot pool (`lootTheme`); absent = the original six-theme cycle. */ theme?: ThemeId): { info: PartyInfo; heroes: Hero[]; pot: number } {
   const rng = createRng(seed, `v05-party:${n}:${raid}:${replay ? 'r' : 's'}`);
   const gearRng = createRng(gearSeed, `v08-party-gear:${n}:${raid}:${replay ? 'r' : 's'}`);
   const pick = <T,>(list: readonly T[]): T => list[Math.floor(rng.nextFloat() * list.length)]!;
@@ -158,18 +190,22 @@ export function generateRaidParty(seed: string, n: number, raid: number, total: 
     applyPersonality(stats, personality?.statEffect);
     // Every adventurer carries gear (Soda Dungeon rule): one piece, champions two. It drops the moment they go down.
     const items = champion ? 2 : 1;
-    const pool = dropPool(n);
-    const rollGear = (from: { nextFloat(): number }, affixSeed: string): HeroItem[] => Array.from({ length: items }, (_, k) => {
-      const def = gearDef(pickWeighted(from, pool));
+    // Doc 57 Lords: a hero's stats come from the original cycle's pool (`statPool`), so the tuned difficulty is the same
+    // in every theme; what it carries and drops comes from the dungeon's own pool (`lootPool`), on the same draw.
+    const statPool = dropPool(n), lootPool = lootTheme(n, theme) === legacyThemeFor(n) ? statPool : dropPool(n, theme);
+    const rollGear = (from: { nextFloat(): number }, affixSeed: string): { stat: HeroItem; loot: HeroItem }[] => Array.from({ length: items }, (_, k) => {
+      const u = from.nextFloat();
+      const def = gearDef(pickAt(u, statPool));
       const rarity = rollRarity(from, n, champion), level = Math.max(1, Math.round(heroLevel(n, raid) / 2));
       // Affixes use their own stream so the v0.5 party rolls (and the tuned difficulty) are unchanged.
       const affix = rollAffix(`${affixSeed}:${n}:${raid}:${replay ? 'r' : 's'}:${i}:${k}`, rarity, level);
-      return { defId: def.id, rarity, level, ...(affix ? { affix } : {}) };
+      const stat = { defId: def.id, rarity, level, ...(affix ? { affix } : {}) };
+      return { stat, loot: lootPool === statPool ? stat : { ...stat, defId: gearDef(pickAt(u, lootPool)).id } };
     });
     // v0.8 X-02: the slot's own roll sets the hero's stats (so a retry faces the same party, at the tuned difficulty);
     // what the hero actually carries, and drops, is rolled for this attempt.
-    const slotGear = rollGear(rng, seed);
-    const gear = gearSeed === seed ? slotGear : rollGear(gearRng, gearSeed);
+    const slotRoll = rollGear(rng, seed), slotGear = slotRoll.map(x => x.stat);
+    const gear = (gearSeed === seed ? slotRoll : rollGear(gearRng, gearSeed)).map(x => x.loot);
     for (const item of slotGear) for (const [stat, value] of Object.entries(gearStats(gearDef(item.defId).statProfile, item.rarity, item.level))) {
       if (stat in stats) stats[stat as keyof Stats] += value ?? 0;
     }

@@ -307,11 +307,11 @@ export function BoardLegend({ open, onClose, withDivision = false, kit, redTape 
   </Drawer>;
 }
 /** The board header's Legend button and its sheet. */
-export function LegendButton({ withDivision = false, kit, className = '', redTape = false }: { withDivision?: boolean; kit?: string | null; className?: string; redTape?: boolean }) {
+export function LegendButton({ withDivision = false, kit, className = '', redTape = false, iconOnly = false }: { withDivision?: boolean; kit?: string | null; className?: string; redTape?: boolean; iconOnly?: boolean /* raid room: the three dots, named "Legend" */ }) {
   const [open, setOpen] = useState(false);
   return <>
     <button type="button" className={`v8b-legend-btn ${className}`} onClick={() => setOpen(true)} aria-haspopup="dialog">
-      <span><i data-cat="danger" aria-hidden="true" /><i data-cat="help" aria-hidden="true" /><i data-cat="loot" aria-hidden="true" />Legend</span>
+      <span><i data-cat="danger" aria-hidden="true" /><i data-cat="help" aria-hidden="true" /><i data-cat="loot" aria-hidden="true" />{iconOnly ? <span className="a11y-sr">Legend</span> : 'Legend'}</span>
     </button>
     <BoardLegend open={open} onClose={() => setOpen(false)} withDivision={withDivision} kit={kit} redTape={redTape} />
   </>;
