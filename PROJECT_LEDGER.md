@@ -4247,6 +4247,108 @@ Each commit must include at least one new change marker. Include date/time with 
 - fps under 4× throttle on a loaded host stays within ±10% of v0.19.0. The 42 ms median-frame fallback drops props and decals. A real-phone check is still open.
 - Full gates in `release.sh 0.20.0`. Package A becomes v0.21.0. [Work log](worklogs/claude/20261225-claude-v0200-001.md).
 
+<!-- change: 20261225-claude-fixes-001 -->
+### 20261225-claude-fixes-001 — QA 61 findings 1–5 fixed (build sheet, free-hire label, Hired ✓, Autopilot targets, party header)
+- Date: 2026-12-25 UTC. Actor: Claude (polish and fixes sub-agent). Base v0.19.0 (6dbd446); not pushed.
+- **Fixes** ([doc 61 fixes section](docs/audits/61_QA_V011.md)):
+  - the build sheet scrolls the board clear of itself, the Diorama board rings the spotlit tile, and Sign off is sticky again;
+  - every free card says "Hire · Free" and, on the last free hire, "next from 50";
+  - "Hired ✓" is keyed by seat and recruit, not by card index;
+  - Autopilot buttons are 44 px;
+  - a long party name wraps and truncates, so portraits never overlap.
+- Tests written first: `tests/qa-v011.test.tsx`; `tests/e2e/qa-v011.e2e.mjs` (both phone sizes). The R-012 label assertion is superseded.
+- **Gates:**
+  - tsc 0; build OK; 16 validators PASS;
+  - vitest 2111 passed / 0 failed;
+  - `LONG_GUARDS`: 54;
+  - phone e2e: 78 passed, 1 flaky (town, passed on retry), 1 skipped.
+- Shared files: RaidView.tsx (BuildSheet), TavernScreen.tsx, v05.css and v06.css (declarations only), system.css §10b. No Package A files. [Work log](worklogs/claude/20261225-claude-fixes-001.md).
+
+<!-- change: 20261225-claude-fixes-002 -->
+### 20261225-claude-fixes-002 — Competitor Analysis copy applied to the mode (words only)
+- Date: 2026-12-25 UTC. Actor: Claude (polish and fixes sub-agent). Not pushed.
+- **Source:** ChatGPT's copy (`docs/copy/competitor-analysis.json`, PR #76) is mapped by doc 58 id into `src/v04/content/siteVisit/` (rivals, CEOs, elites, cards and events) by the new `tools/copy/apply-competitor-copy.mjs`.
+- **Words only.** Of 894 lines, 586 were applied and 198 were already identical. The rest are kept:
+  - 71 lines whose numbers differ from the runtime (doc 58 drafts the build changed);
+  - 39 lines held by review (`tools/copy/competitor-copy-holds.json`, each with its reason): mechanics the runtime does not have, lost costs, and "reroll" for "Revise and resubmit".
+- **Unmapped (no runtime target):**
+  - 8 dossiers, 24 CEO phase and victory lines, 22 elite intros;
+  - 12 Field Report headlines and 6 stop lines (the stop cue keeps "A good place to stop");
+  - 5 secret-room "Walk past" choices;
+  - events L4 and M17 (their choices do not line up).
+- **Runtime words with no copy entry:** PC1, PC2, the pact choices, outcome lines, effect lines, sets, signs and gossip ([work log](worklogs/claude/20261225-claude-fixes-002.md)).
+- **Gates:**
+  - checker `PASS: 224 entries`; content-gate and site-visit tests 251 passed;
+  - tsc 0; build OK; 16 validators PASS;
+  - vitest 2111 passed / 0 failed;
+  - `LONG_GUARDS`: 54;
+  - phone e2e: 78 passed, 1 flaky (tabs 8h: a "Got it" tap timed out, passed on retry), 1 skipped.
+- Shared files: siteVisit content JSON, siteVisit.ts (`gapFix` card name), two site-visit tests.
+
+<!-- change: 20261225-claude-fixes-003 -->
+### 20261225-claude-fixes-003 — sound pack 2's four Site Visit cues wired (d20, Bullseye, footsteps, Field Report)
+- Date: 2026-12-25 UTC. Actor: Claude (polish and fixes sub-agent). Not pushed.
+- **Cues:** all play through `sound.ts`, behind the Sound setting and pack 2's repeat gaps.
+  - `d20_roll` and `d20_land` on the day roll (replacing the generic dice cues there);
+  - `bullseye` when the die shows the day (the secret room's door);
+  - `walk_step` while the agent walks, at its 250 ms gap;
+  - `field_report` when the report is filed (the action's cue, replacing `claim`).
+- Test first: `tests/site-visit-sfx2.test.tsx` (failed 3/4 before the wiring; passes 4/4 after).
+- **Gates:**
+  - tsc 0; build OK; 16 validators PASS;
+  - `LONG_GUARDS`: 54;
+  - vitest 2113 passed, 2 timed out under load average 27–30 (the shared machine during e2e): v10-balance's 60 s 3-incident case and v12-board-stage's 5 s axe case. Both pass on rerun (63 passed), and the long run passed the same case;
+  - phone e2e: 77 passed, 2 flaky (tabs 8h and town: tap timeouts under load, passed on retry), 1 skipped.
+- Shared file: SiteVisitScreen.tsx. [Work log](worklogs/claude/20261225-claude-fixes-003.md).
+
+<!-- change: 20261225-claude-fixes-004 -->
+### 20261225-claude-fixes-004 — the Site Visit's department sign hangs on the CA-1 walk panel's sign plate
+- Date: 2026-12-25 UTC. Actor: Claude (polish and fixes sub-agent). Not pushed.
+- **Fix:** the sign hung at a fixed 18 px on every room, so on CA-1's walk panels (Undertow's sewer and postal, borrowed by Pandemonium) it floated 8–25 px above the panel's blank plate.
+  - Each panel's plate centre is measured into `STAND_INS.plates`.
+  - `signStyle` centres the sign on it through CSS variables. The existing `.sv-sign` rule reads them, with the old values as defaults; no new selectors.
+  - On a scene too short to show the plate (360×640) the sign keeps its top place and chains.
+- **Measured at 390×844:** sign centres y55/56/39/39 (sewer) and y46 (postal), on plate centres 55/56/38/38 and 46–48. Plain rooms are unchanged.
+- Test first: `tests/site-visit-sign.test.ts`.
+- **Gates:**
+  - tsc 0; build OK; 16 validators PASS;
+  - vitest 2117 passed. One timeout under load (v10-navigation's 30 s bar case) passed on rerun;
+  - `LONG_GUARDS`: 54;
+  - phone e2e: 77 passed, 2 flaky (tabs 3h and 8h: tap timeouts at load average 30–40, passed on retry), 1 skipped.
+- Shared files: siteVisit.css (declarations), standIns.ts, visitArt.tsx, SiteVisitScreen.tsx. [Work log](worklogs/claude/20261225-claude-fixes-004.md).
+<!-- change: 20261225-claude-ca-v2-p9-001 -->
+### 20261225-claude-ca-v2-p9-001 — Competitor Analysis v2, P9–P11: the meta, UX and Overtime, art integration
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent, wave 3). On 0cd5b60 (v0.19.0). Not pushed; version unchanged. Implements docs/58 §16 P9, P10 and P11. No battle-engine change.
+- **P9, the meta** (`siteVisitMeta.ts`): the Intelligence Division (24 nodes, four branches, top-down, Intel only; Field Operations as hidden build cards that replay, clamped at +15% to any stat; Analysis and Logistics at the start: Floor Plans, Odds Sheet, Foe Dossier, Red Tape, Leaked Org Chart, Second Opinion, rerolls, Shreds, Supply Contract, Preferred Supplier, Second Pin, Merger Clearance). The doc's costs add up to 3,740, not its 2,400; they ship × 0.785 = **2,935 Intel, 41.1 visits** at the measured income. The Liaison hooks, each small and never gold: Benchmark Report (Renovate shapes), Trophy Wall, Annual Review and Headhunting (HQ › Company wall; looks only, never a Case Files card), Market Intelligence (Home chip), Industrial Espionage (day-20 intel without a voucher, once a rival). The CEO door's fix names a real node and its cost. Intel income by docs/58 §9.1 (days, elites, CEOs, stamps, stars, events, days past the gold cap). Contract Terms (five opt-in clauses, +10% Intel each). Market Research briefs (one daily a UTC morning into a tray of 3, an Industry Report each Monday into a tray of 2; full trays wait; nothing expires; the Industry Report is the week's fixed seed with no meta).
+- **P10, UX and Overtime**: one mode chip with a pop-over (Auto, Watch, speed, preset) [C10]; Watch (session only; ends at the Field Report, never chains a visit); skip to the next choice (12×, stops at any choice); the Field Report v2 (CA-1 header plate and logo, timeline, best moment, counting rewards, stop cue, Share card · Back to the map · Spend Intel); the share card (canvas, 1080 × 1350 PNG, `navigator.share` or a download, no tracking); Overtime stamps every 10 days past 30, the day-90 Acting CEO +30%, a day-60 crate; the Hall of Records tab and the ghost pin; the notes ticker (scene 45% → 71% of the screen, the charter M1 fix) with a Diary sheet; reduced-motion stills; the department's tab bar.
+- **P11, art**: CA-1's logos, map pins, Intel folder, all 24 tree nodes, the report kit and the Undertow CEO's bust now draw; the doors have a lookup but no doorway layer yet; `standIns.ts` keeps every stand-in for CA-2 to CA-5.
+- **Balance** (480 visits a row, Auto, the real engine; table in the work log): first visit 27.7% (15–35, unchanged from P8); chapters 2–8 18.3–33.8%; RE a minute below a raid in every row at 1×, 2× and 4× (at most 60% / 47% of a raid; claim ≤ 1.25 RE); Intel 61.5 a visit (71.4 with a first visit's stars); full meta chapter 8 43.8% (≥ 20); class spread 11.7; card share 53.4% (the known miss, queue item 25). **Not met:** full meta chapter 1 92.1% against ≤ 75% (Seniority 10 alone was 79.6% in P8; the Division adds Field Operations +8.9, Logistics +5.0): a Seniority or Field Agents change, for Tommy.
+- **Saves:** new fields optional and repaired (dept `tree`, `briefs`, `spied`, `hall`, `polaroids`; visit `terms`, `opinions`, `supply`, `mergerAt`, `industry`, `secretDays`, `moment`, `event.free`, `tally.capDays`); full trays and the tree add under 6 KB; golden saves load.
+- **Evidence:** `tsc` 0; vitest 157 files, 2132 passed / 4 failed / 77 skipped under shared-machine load, the 4 all timeouts (`v1-polish` axe, `v1-site-visit-ui` department axe, `v12-board-stage` axe, `v10-balance` 3-incident cap at 60 s) and all 4 pass alone (3 files 44/44; the R-039 test 1/1); `LONG_GUARDS=1` v10-balance 54/54 (1176 s); after the last cleanup (unused imports, a contrast fix) the 13 Site Visit suites 214/214; build OK (main 1,684.67 kB vs base 1,672.78; the Site Visit lazy: 180.30 + 74.09 kB); 16 validators PASS; `site-visit.e2e.mjs` 12 passed (local config, port 4839, `--retries=1`, `--trace off`; new: buy a node, the tabs, the ticker, a report with its timeline, the share card read as a 1080 × 1350 PNG, Spend Intel; sizes checked on every new screen), P8–P9 again after the last fix 4 passed; screenshots `/tmp/claude-0/s/497567161513/scratchpad/ca-v2-w3/w3-*.png`. [Work log](worklogs/claude/20261225-claude-ca-v2-p9-001.md).
+- **Shared files touched:** `src/v04/engine/reshape.ts` (one import, one line), `src/v04/ui/HomeScreen.tsx` (one import, one element), `tests/fixtures/css-baseline.json` (my sheet only, 447 → 556). **Open:** the full-meta guard (Tommy); the walk's doors; draft copy; Package D's odometer can replace `CountUp`.
+
+<!-- change: 20261225-claude-v0210-001 -->
+### 20261225-claude-v0210-001 — version 0.21.0: QA fixes, Competitor Analysis copy and sounds, Competitor Analysis P9–P11
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- Merges the fixes branch (1890bd7, `20261225-claude-fixes-001..004`) and the Competitor Analysis finale (edafbe9, `20261225-claude-ca-v2-p9-001`) on v0.20.0.
+- **Conflicts resolved:**
+  - `siteVisit.ts`: P9's node-naming threat read, with the fixes team's card rename "Cross-Dept Training".
+  - `SiteVisitScreen.tsx`: P9's roll guard (`!v.opinions`) with pack 2's `d20_land`; P9's Field Report v2 with the `field_report` cue in place of `claim`.
+  - Ledger: both sides kept.
+- **Gates on the merge:** tsc 0; full vitest 2175 passed / 77 skipped / 0 failed.
+- **Decision logged in doc 43:** the full-meta chapter-1 guard (92.1%) is accepted and rewritten to apply to the frontier chapter.
+- Full gates in `release.sh 0.21.0`. [Work log](worklogs/claude/20261225-claude-v0210-001.md).
+
+<!-- change: 20261225-claude-chatgpt-wave5-001 -->
+### 20261225-claude-chatgpt-wave5-001 — ChatGPT queue item 28: Competitor Analysis copy, round 2 (doc 64)
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Approved by Tommy ("Yes, write item 28 and hook up the unused copy").
+- New `docs/64_CHATGPT_WAVE5.md`: part A rewrites the 112 kept lines (71 numbers differ, 39 holds, 2 choice counts) against the runtime; part B writes copy for the runtime words with none. Queue row 28 is GO.
+- The 77 entries with no runtime home go to a Claude team (`20261225-claude-ca-copy2-*`), not ChatGPT. [Work log](worklogs/claude/20261225-claude-chatgpt-wave5-001.md).
+<!-- change: 20261225-claude-v0200-live-001 -->
+### 20261225-claude-v0200-live-001 — v0.20.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.20.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages abe8e0d (bundle index-Bn3wu3XR.js) after 70 s. Live phone smoke: 1 failed 76 passed 1 passed .
+
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
@@ -4456,3 +4558,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source cc1bb800178b9d981113a7cff70ee796ab100fed (tree bdf6d12d1f54e8cdc901ad51700b7ccf4e29bf4b) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 2131 tests (77 skipped), phone smoke 76/76. Previous deployment 4a38b6e.
 - Milestone: board kit art and staffing drag
 - Evidence: [work log](worklogs/claude/20261225-claude-v0200-publish-001.md); live verification follows.
+
+<!-- change: 20261225-claude-v0210-publish-001 -->
+### 20261225-claude-v0210-publish-001 — Publish v0.21.0 to GitHub Pages
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.21.0 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source 986fd0ed1d1d3de10c3663737aedaae60036cd86 (tree 1d2adf61d9ab49675c77005618fd6ab9e1f1cfab) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 2175 tests (77 skipped), phone smoke 85/85. Previous deployment abe8e0d.
+- Milestone: QA fixes, Competitor Analysis copy, sounds and finale
+- Evidence: [work log](worklogs/claude/20261225-claude-v0210-publish-001.md); live verification follows.

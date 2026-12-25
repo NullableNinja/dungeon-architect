@@ -37,6 +37,7 @@
 | 25 | **GO** (study only) | Competitor Analysis Auto-pick: a policy that brings the top card's share of winning builds to ≤ 40% | `docs/63_CHATGPT_WAVE4.md` §2 | `codex/competitor-autopick` |
 | 26 | **GO** (report + skipped probes) | Board-shape review at the D4 wall and an exploit probe of twin loops, lanes and spokes | `docs/63_CHATGPT_WAVE4.md` §3 | `codex/board-shape-review` |
 | 27 | **GO** | v1.0 store kit art: app icon set, maskable icon, splash, feature graphic, wordmark | `docs/63_CHATGPT_WAVE4.md` §4 | `codex/store-kit` |
+| 28 | **GO** | Competitor Analysis copy, round 2: (A) rewrite the 112 kept lines against the runtime's numbers and mechanics; (B) write copy for the in-game words that have none (pact choices, PC1/PC2, 53 outcome lines, 64 card lines, policies, rival signs and gossip, CEO rules, 22 trait lines) | `docs/64_CHATGPT_WAVE5.md` | `codex/competitor-copy-2` |
 
 **Notes:**
 - Text overlap: doc 30 batches 3 and 4 also list careers, daily and caseFiles TEXT. Doc 33's text packages (#6) take precedence. When a batch reaches those items and the JSON is already merged, deliver the ART only.

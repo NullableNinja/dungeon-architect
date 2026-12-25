@@ -1,12 +1,12 @@
 {
-  "version": "0.20.0",
-  "milestone": "board kit art and staffing drag",
+  "version": "0.21.0",
+  "milestone": "QA fixes, Competitor Analysis copy, sounds and finale",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "cc1bb800178b9d981113a7cff70ee796ab100fed",
-  "sourceTree": "bdf6d12d1f54e8cdc901ad51700b7ccf4e29bf4b",
-  "automatedTests": { "passed": 2131, "total": 2131, "skipped": 77, "phoneSmoke": "76/76" },
+  "sourceCommit": "986fd0ed1d1d3de10c3663737aedaae60036cd86",
+  "sourceTree": "1d2adf61d9ab49675c77005618fd6ab9e1f1cfab",
+  "automatedTests": { "passed": 2175, "total": 2175, "skipped": 77, "phoneSmoke": "85/85" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "4a38b6e"
+  "previousDeployment": "abe8e0d"
 }
