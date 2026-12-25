@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 · Performance Stars · Package A prototype</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="stars.css">
+</head>
+<body>
+<div class="k-stage">
+  <div class="k-phone" id="phone"><div class="k-screen" id="screen">
+    <main class="st-app" id="app"></main>
+  </div></div>
+  <aside class="k-notes">
+    <span class="k-kicker">Package A · prototype 05 of 7 · gameplay proposal, needs the owner's yes</span>
+    <h1>Performance Stars</h1>
+    <p>Every party can earn up to three stars: <b>Repelled</b> (a win), <b>Nothing stolen</b>, and <b>Under par</b>. A loss can still earn <b>Damage report</b> when the crew took them below half HP, so a lost raid still moves a bar. Stars fill the dungeon's rank track. At 6, 15 and 24 stars the dungeon has a <b>performance review</b>: it is promoted (Branch Office → Regional Office → Divisional HQ → Flagship), you get a crate and pick one of three permanent perks for that dungeon. Ten parties repelled still clears the dungeon, as today. Star chests wait at 10, 20 and 30 stars and never expire.</p>
+    <div class="k-panel"><h2>Scenes</h2><div class="k-ctl" id="scenes"></div></div>
+    <div class="k-panel"><h2>Try it</h2><div id="ctl"></div></div>
+    <div class="k-panel"><h2>Why (audit A §5.1, simulator, REAL_PLAYER, 20 h)</h2><ul>
+      <li>A dungeon is 10 binary wins; about 35% of raids are losses that move nothing. D4 took 29–30 attempts on two of three seeds.</li>
+      <li>With Damage report, a lost raid at the frontier still earns a star about half the time (estimate: to be simulated).</li>
+      <li>Missed stars give cleared dungeons a reason to be replayed: a mastery source of souls and gear.</li>
+    </ul></div>
+    <div class="k-panel"><h2>Needs the owner's yes</h2><ul>
+      <li>New save fields (stars per party, rank, chests claimed) with repair; new rewards checked against doc 44's guards.</li>
+      <li>The three-perk pick at each review is a permanent per-dungeon bonus.</li>
+    </ul></div>
+  </aside>
+</div>
+<script src="../kit/kit.js"></script>
+<script src="stars.js"></script>
+</body>
+</html>
