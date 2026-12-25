@@ -27,6 +27,7 @@ import { RED_TAPE } from '../../engine/redTape';
 import { FRANCHISE } from '../../engine/franchise';
 import { BOARD_MEETING } from '../../engine/boardMeeting'; // v1.0 R-061
 import { NEMESIS } from '../../engine/nemesis'; // v1.0 docs/50
+import { VISIT, VOUCHERS } from '../../engine/siteVisitData'; // v1 docs/54
 
 /** The v0.7 additions (Strategy Board, Case Files, Daily Briefing, Directors, Item Audits, roster, careers, buyout). */
 export const V07_PAGE_IDS = ['strategy_board', 'case_files', 'daily_briefing', 'directors', 'item_audits', 'ranked_monsters', 'contracts', 'careers', 'buyout'] as const;
@@ -42,11 +43,13 @@ export const V011_GLOSSARY_TERMS = ['Red Tape', 'Permit', 'Synergy', 'Temp', 'Vo
 /** v1.0 "make it special" (docs/50): Board Meetings (R-061) and the Nemesis. */
 export const V1_SPECIAL_PAGE_IDS = ['board_meetings', 'nemesis'] as const;
 export const V1_SPECIAL_GLOSSARY_TERMS = ['Directive', 'Nemesis'] as const;
+/** v1 Competitor Analysis (docs/54). */
+export const V1_SITE_VISIT_PAGE_IDS = ['site_visits'] as const;
 
 /** v0.8 WP-14: the terms renamed for players; deliveries and old links that use the old words still find them. */
 export const GLOSSARY_ALIASES: Record<string, string> = { 'career grade': 'Title', 'promotion (monster)': 'Merger' };
 
-export const PAGE_IDS = ['raids', 'forks', 'alarm', 'stations', 'traps', 'cards', 'loot', 'managers', 'promotion', 'blacksmith', 'autopilot', 'tavern', 'crew', 'forge', 'treasury', ...V07_PAGE_IDS, ...V011_PAGE_IDS, ...V1_SPECIAL_PAGE_IDS] as const;
+export const PAGE_IDS = ['raids', 'forks', 'alarm', 'stations', 'traps', 'cards', 'loot', 'managers', 'promotion', 'blacksmith', 'autopilot', 'tavern', 'crew', 'forge', 'treasury', ...V07_PAGE_IDS, ...V011_PAGE_IDS, ...V1_SPECIAL_PAGE_IDS, ...V1_SITE_VISIT_PAGE_IDS] as const;
 // v0.8 WP-04: the 7 coach marks became 4 one-line chips that advance on the action (was intro, stations, roll, tiles, alarm, fork, outcome).
 export const COACH_IDS = ['roll', 'fork', 'battle', 'report'] as const;
 /** Coach ids of the v0.6 seven-step tour (replaced in v0.8); delivered lines for them are ignored. */
@@ -199,6 +202,11 @@ const PH_PAGES_V1_SPECIAL: HandbookPage[] = [
     example: 'Spikes finished them in Dungeon 4. In Dungeon 5 they arrive in steel-toed boots: your Spikes deal half damage to them. Try the fire jet.' },
 ];
 PH_PAGES.push(...PH_PAGES_V1_SPECIAL);
+
+// v1 Competitor Analysis (docs/54). Draft copy for the narrative owner; numbers read from the engine.
+PH_PAGES.push({ id: 'site_visits', title: 'Competitor Analysis',
+  body: `Opens after 3 wins in Dungeon 4. Hire a hero from your Case Files and send them through a rival's dungeon for ${VISIT.days} business days. Each morning a d20 picks the day: a fight, a chest, the Break Room, a shop or a mystery. Elites stand on days 10 and 20, the Lord on day 30. Every level-up deals 3 skills; keep 1. Visits are free. A Travel Voucher (1 every ${VOUCHERS.everyMs / 3_600_000} h, hold ${VOUCHERS.hold}) adds crates and intel.`,
+  example: 'A d20 lands on 8, a fight. Spend a Red Tape token for +1: 9, Lost Property. The chest holds a skill pick instead.' });
 
 // v0.8 WP-04: one line each (the chip sits above the control it names).
 const PH_COACH: Record<CoachId, string> = {

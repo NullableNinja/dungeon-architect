@@ -15,6 +15,7 @@ import type { DivisionId } from './divisionsText'; // v0.7b divisions
 import { stageFirstDungeon } from './firstSession'; // v0.8 WP-03
 import type { NemesisState } from './nemesis'; // v1.0 docs/50
 import type { BoardMeetingState } from './boardMeeting'; // v1.0 R-061
+import type { SiteVisitDept, SiteVisitState } from './siteVisit'; // v1 docs/54
 
 export interface CompanyState {
   version: 2;
@@ -91,6 +92,9 @@ export interface CompanyState {
   nemesis?: NemesisState;
   /** v1.0 R-061 (docs/50): Board Meeting envelopes on the HQ desk and the directive in force (absent = none yet). */
   boardMeeting?: BoardMeetingState;
+  /** v1 Competitor Analysis (docs/54): the Site Visit in progress (absent = none) and the department (absent = never visited). Repaired on load. */
+  siteVisit?: SiteVisitState;
+  siteVisits?: SiteVisitDept;
 }
 
 /**

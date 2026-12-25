@@ -22,8 +22,9 @@ import type { CompanySection } from './rooms'; // v0.10 navigation
 import { promotionReason } from '../engine/whyNot'; // v1.0 W4 R-018
 import { WhyNot } from './guide/Cues';
 import { BoardMeetingDesk, NemesisWall } from './special/Special'; // v1.0 docs/50
+import { SiteVisitDesk } from './siteVisit/SiteVisitDesk'; // v1 docs/54
 
-const COMPANY_FEATURES: readonly FeatureId[] = ['strategy_board', 'directors', 'buyout', 'case_files', 'board_meetings'];
+const COMPANY_FEATURES: readonly FeatureId[] = ['strategy_board', 'directors', 'buyout', 'case_files', 'board_meetings', 'site_visits'];
 
 import { coreText } from './describe';
 import type { Act } from './act';
@@ -66,6 +67,7 @@ export function CompanyScreen({ company, act, onNotice = () => {}, section, onSe
     <div className="v7-company-row">
       {/* v1.0 R-061 (docs/50): the Board Meeting desk, first: the envelope waits here */}
       <BoardMeetingDesk company={company} act={act} defaultOpen={section === 'board_meeting'} onClosed={linked('board_meeting')} />
+      <Gate company={company} id="site_visits"><SiteVisitDesk company={company} act={act} defaultOpen={section === 'site_visit'} onClosed={linked('site_visit')} /></Gate>{/* v1 docs/54: Competitor Analysis */}
       {strategyBoardVisible(company) && <StrategyBoardButton company={company} act={act} defaultOpen={section === 'strategy_board'} onClosed={linked('strategy_board')} />}
       <Gate company={company} id="case_files"><CaseFilesButton company={company} act={act} defaultOpen={section === 'case_files'} onClosed={linked('case_files')} /></Gate>
       <Gate company={company} id="buyout"><BuyoutButton company={company} act={act} onNotice={onNotice} defaultOpen={section === 'buyout'} onClosed={linked('buyout')} /></Gate>

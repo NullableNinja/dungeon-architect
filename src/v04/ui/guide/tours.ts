@@ -74,6 +74,11 @@ export const DEPARTMENT_TOURS: Record<Exclude<FeatureId, 'hire' | 'stations' | '
     { target: '[data-spot="board-meeting"]', line: 'A sealed envelope from the Board. Break the seal and pick one directive for your next 3 raids.' },
     { target: '[data-spot="board-meeting"]', line: 'Another comes twice a day. They never expire: two wait on the desk until you open one.' },
   ],
+  // v1 (docs/54): Competitor Analysis, the department row on HQ › Company.
+  site_visits: [
+    { target: '[data-spot="site-visits"]', line: 'Competitor Analysis: send a hero from your Case Files on a 30-day Site Visit and watch their rolls.' },
+    { target: '[data-spot="site-visits"]', line: 'Visits are free and unlimited. A Travel Voucher (one every 8 h) adds chests and intel to the report.' },
+  ],
 };
 /** The tour for a department ("Show me" on its memo row); empty for core departments. */
 export const departmentTour = (id: FeatureId): SpotStep[] => (DEPARTMENT_TOURS as Partial<Record<FeatureId, SpotStep[]>>)[id] ?? [];
