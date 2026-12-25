@@ -3919,3 +3919,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Not wired:** letterhead, the five other stamps and NEMESIS DEFEATED, seating chart, division tabs, mugshot wall, photo kit, permit and Remodel emblems, synergy thread and pin, the Nemesis trophy.
 - **Evidence:** tsc 0; 108 tests in the five affected files passed (two test files updated to the new art). [Work log](worklogs/claude/20261225-claude-chatgpt-int-v1art-001.md).
 
+<!-- change: 20261225-codex-share-card-001 -->
+### 20261225-codex-share-card-001 — tool: Franchise layout share card
+- Date: 2026-12-25 UTC. Codex for queue item 8, Doc 33 C5, `codex/v09-share-card` from `882a6cb`.
+- Added a deterministic print layout and a 1080 × 1350 PNG renderer for up to 40 route tiles. The code is shown in blocks of four and retained in full. The caller can share the PNG with the original code string.
+- Evidence: `npx vitest run tests/share-card.test.ts tests/v08-franchise.test.ts tests/v09-remodel.test.tsx --maxWorkers=2` → 3 files, 63 tests passed. `npm run build` passed. Chromium rendered a 40-tile, 127-character Franchise export on three canvas paths. All 12 existing art validators pass. [Work log](worklogs/codex/20261225-codex-share-card-001.md).
+- Next: Claude wires the standalone renderer into the Remodel Share action.
+
+<!-- change: 20261225-codex-share-card-scrapbook-001 -->
+### 20261225-codex-share-card-scrapbook-001 — style: scrapbook palette for Franchise share card
+- Date: 2026-12-25 UTC. Codex for queue item 8, Doc 52 §5, `codex/v09-share-card`, PR #41. Synchronized with `6af5b2b`.
+- Restyled the C5 PNG with white die-cut chits on the blueprint strip, mustard code box, Caveat Brush display and code, and Nunito body. Kept the share-card API and exact layout codes.
+- Evidence: three suites and 63 tests passed. TypeScript and production build passed. A 40-tile, 127-character export rendered and decoded at 1080 × 1350 on three canvas paths, and the result was reviewed at 390 px. [Work log](worklogs/codex/20261225-codex-share-card-scrapbook-001.md).
