@@ -1,0 +1,40 @@
+/*
+ * Income bars (system/IncomeBar.tsx, Package D §6 prototype 04). Tokens only (tests/v1-system-lint.test.ts); the fill
+ * is a transform, so a screen of bars costs nothing per frame.
+ * Sections: 1 tokens · 2 motion modes · 3 the bar · 4 keyframes
+ */
+
+/* =====================================================================================================================
+   1. Tokens
+   ================================================================================================================== */
+:root { --income-h: 22px; --income-shine: rgb(255 255 255 / .35); --income-ink-shadow: 0 1px 1px rgb(0 0 0 / .6); --m-income-pop: 700ms; --m-income-run: 900ms; }
+
+/* =====================================================================================================================
+   2. Motion modes: Reduced fills in quarter steps and never pops
+   ================================================================================================================== */
+:root[data-motion='reduced'] .ds-income:not([data-running]):not([data-idle]) > i { animation-timing-function: steps(4, end); animation-duration: var(--cycle) !important; animation-iteration-count: infinite !important; }
+:root[data-motion='reduced'] .ds-income[data-running] > i::after, :root[data-motion='reduced'] .ds-income-pop { display: none; }
+
+/* =====================================================================================================================
+   3. The bar
+   ================================================================================================================== */
+.ds-income { position: relative; height: var(--income-h); border-radius: var(--r-pill); background: var(--frame-dk); overflow: visible; display: flex; align-items: center; }
+.ds-income > i { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; transform-origin: 0 50%; transform: scaleX(0);
+  background: linear-gradient(90deg, var(--role-reward-edge), var(--role-reward), var(--v9-ember-lt)); animation: ds-income-fill var(--cycle) linear infinite; animation-delay: var(--phase); }
+.ds-income[data-running] > i, .ds-income[data-idle] > i { animation: none; transform: none; }
+.ds-income[data-idle] > i { background: var(--frame-hi); }
+.ds-income[data-running] > i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, var(--income-shine) 50%, transparent 70%);
+  animation: ds-income-run var(--m-income-run) linear infinite; }
+.ds-income > span { position: relative; z-index: 1; width: 100%; padding: 0 var(--s2); display: flex; justify-content: space-between; gap: var(--s1); overflow: hidden; white-space: nowrap;
+  color: var(--ds-on-dark); font: 800 var(--t-caption)/1 var(--f-body); text-shadow: var(--income-ink-shadow); }
+.ds-income > span small { font: inherit; }
+.ds-income-pop { position: absolute; z-index: 2; right: var(--s1); top: 0; pointer-events: none; color: var(--float-ink); font: 400 var(--t-body)/1 var(--f-brush); font-style: normal;
+  text-shadow: var(--float-halo); animation: ds-income-pop var(--m-income-pop) var(--e-out) both; }
+.ds-income-pop::before { content: attr(data-text); }
+
+/* =====================================================================================================================
+   4. Keyframes
+   ================================================================================================================== */
+@keyframes ds-income-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes ds-income-run { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes ds-income-pop { 0% { opacity: 0; transform: translateY(0) scale(.8); } 20% { opacity: 1; transform: translateY(-10px) scale(1.05); } 65% { opacity: 1; transform: translateY(-18px); } 100% { opacity: 0; transform: translateY(-24px); } }

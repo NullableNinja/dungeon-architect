@@ -14,6 +14,7 @@ import { BRANCH, EMPIRE_RULES, GRADE_NAMES } from '../../engine/branchRules';
 import type { Act } from '../act';
 import { UiIcon } from '../art';
 import { boardBackgroundUrl, supervisorPortraitUrl } from '../art05';
+import { IncomeBar } from '../system/IncomeBar'; // Package D §6: income bars
 import { Drawer } from '../paper';
 import { play } from '../sound';
 import { useBack } from '../nav';
@@ -28,19 +29,13 @@ import './empire.css';
  * Reached from Company HQ › Company ("Branch Offices") and from the welcome-back sheet.
  */
 
-const SOLID_UNDER_S = 1.2;
 const fmtCycle = (s: number) => (s < 60 ? `${Math.round(s)} s` : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.round(s / 360) / 10} h`);
 const perHour = (x: number) => `${abbreviate(x)}/h`;
 
-/** The shift bar: a CSS loop phased to the time since the last Collect, so it reads the same across renders. */
-function ShiftBar({ row, now }: { row: BranchRow; now: number }) {
-  if (row.state === 'unsupervised' || interimWaiting(row.d)) return <div className="em-bar" data-idle="true"><i /><span>{row.state === 'unsupervised' ? 'No supervisor: hire one to run shifts' : 'Starts with your next win'}</span></div>;
-  const solid = row.cycle < SOLID_UNDER_S;
-  const phase = -(((now - row.d.lastClaim) / 1000) % row.cycle);
-  return <div className="em-bar" data-solid={solid ? 'true' : undefined} style={{ '--cycle': `${row.cycle}s`, '--phase': `${phase}s` } as CSSProperties}
-    role="img" aria-label={`${perHour(row.rate)}: ${abbreviate(row.perCycle)} gold every ${fmtCycle(row.cycle)}`}>
-    <i /><span><b>+{abbreviate(row.perCycle)}</b><small>{fmtCycle(row.cycle)}</small></span>
-  </div>;
+/** The shift bar: Package D's income bar (system/IncomeBar.tsx), phased to the time since the last Collect. */
+function ShiftBar({ row, now, index }: { row: BranchRow; now: number; index: number }) {
+  const idle = row.state === 'unsupervised' ? 'No supervisor: hire one to run shifts' : interimWaiting(row.d) ? 'Starts with your next win' : undefined;
+  return <IncomeBar className="em-bar" cycle={row.cycle} perCycle={row.perCycle} rate={row.rate} now={now} lastClaim={row.d.lastClaim} index={index} idle={idle} />;
 }
 
 function RowBuy({ company, act, row, now }: { company: CompanyState; act: Act; row: BranchRow; now: () => number }) {
@@ -103,14 +98,14 @@ export function BranchOffices({ company, act, now = Date.now }: { company: Compa
       <BulkControl mode={mode} setMode={setMode} nextLabel="Next ×2" />
     </div>
     {!rows.length ? <p className="em-note">Clear a dungeon to open your first Branch Office. Its supervisor keeps earning while you raid.</p> :
-      <ul className="em-rows">{rows.map(row => {
+      <ul className="em-rows">{rows.map((row, index) => {
         // the branch's supervisor (doc 57 / doc 60 busts) once it has one; the board's paper while it runs unsupervised
         const bust = row.state !== 'unsupervised' ? supervisorPortraitUrl(row.d.theme) : undefined;
         const name = dungeonName(row.n, themeText(row.d.theme).name), art = bust ?? boardBackgroundUrl(row.d.theme);
         return <li key={row.n} className="em-row" data-branch={row.n} data-state={row.state}>
           <button type="button" className="em-row-art" aria-label={`D${row.n} ${name}: details`} onClick={() => setSheet(row.n)}>{art && <img src={art} alt="" draggable={false} loading="lazy" />}<b>D{row.n}</b></button>
           <div className="em-row-head"><h3>{name}</h3><small>{row.state === 'supervised' ? `Lv ${row.level} · ${perHour(row.rate)} · ×2 at Lv ${row.milestone.at}` : row.state === 'interim' ? `Interim (25%) · ${perHour(row.rate)}` : 'Unsupervised: earns nothing yet'}</small></div>
-          <ShiftBar row={row} now={t} />
+          <ShiftBar row={row} now={t} index={index} />
           <RowBuy company={company} act={act} row={row} now={now} />
         </li>;
       })}</ul>}

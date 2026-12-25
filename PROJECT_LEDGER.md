@@ -4545,3 +4545,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - New: `src/v04/ui/hq/envelope.ts` (`useEnvelopeCrack`, `ENVELOPE_BEATS`) and `hq/envelope.css` (tokens only). Shared files touched: special/Special.tsx (the panel uses the hook; one letter span), tests/v1-special-ui.test.tsx (checks each phase).
 - Evidence: tests/v1-special-ui.test.tsx + the lint 21/21; frames at 200 / 560 / 820 / 1,180 ms looked at (fixed: the disabled envelope faded while opening; the letter rose out of view).
 - [Work log](worklogs/claude/20261225-claude-pkgD-rest-003.md).
+
+<!-- change: 20261225-claude-pkgD-rest-004 -->
+### 20261225-claude-pkgD-rest-004 — Package D rest: income bars on supervisor rows
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Branch `claude/v1-pkgd-rest`; version unchanged.
+- **Income bars (prototype 04):** a new `system/IncomeBar.tsx` (+ `income.css`, tokens only). The shift fills across the row on Package B's cycle times (`engine/branches.ts` `cycleSeconds`, 20 s at D1 ×1.6 a dungeon), phased to the last claim; each finished shift pops "+N" off the bar's end (S tier, CSS text, aria-hidden) with one soft `coin_tick` pitched by the row (at most one per 400 ms on the screen); a shift under 1.2 s is a running shimmer with "+N/s". The fill is one CSS transform animation and the pop listens for `animationiteration`, so a screen of bars costs no JS per frame. Reduced motion fills in quarter steps and never pops. Display only: pay accrues and banks as before.
+- Applied to Branch Offices' supervisor rows (its old width-animated shift bar retired; empire.css baseline lowered by 7 selectors).
+- Shared files touched: empire/BranchOffices.tsx (ShiftBar uses IncomeBar), empire/empire.css (dead bar rules), tests/fixtures/css-baseline.json.
+- Evidence: new tests/pkgD-income.test.tsx 5/5; the lint and the Branch Offices files pass. Screenshot `01-income-pop` looked at (fixed: "51.2 s" now "51 s"; the pop holds longer).
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-004.md).
