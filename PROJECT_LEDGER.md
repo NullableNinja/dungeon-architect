@@ -4379,3 +4379,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261225-claude-chatgpt-item30-001 -->
 ### 20261225-claude-chatgpt-item30-001 — ChatGPT queue item 30: copy round 3 (doc 65 B14)
 - Date: 2026-12-25 UTC. Actor: Claude (lead). From the v1.0 gap audit (`20261225-claude-v1-gap-001`, doc 65 B14). Queue row 30 and the Saturday order (28, 29, 30, 18, 27, 26, the item 17 fix) in `docs/CHATGPT_QUEUE.md` and `docs/67_CHATGPT_SATURDAY.md`. [Work log](worklogs/claude/20261225-claude-chatgpt-item30-001.md).
+<!-- change: 20261225-claude-v0210-live-001 -->
+### 20261225-claude-v0210-live-001 — v0.21.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.21.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages f9c844a (bundle index-BPUtQYQu.js) after 50 s. Live phone smoke: 8 failed 77 passed 8 passed .
