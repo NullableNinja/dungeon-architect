@@ -5142,3 +5142,37 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Findings:** Critical 0 · High 0. Medium: REX22-01, releasing a carried monster over the backdrop closes the Staffing board (Crew tab); REX22-02, a newer save in storage reads as "Not a Dungeon Architect save" (extends V1-10); REX22-07, one bad Site Visit agent field drops the visit in progress (Competitor Analysis save repair). Low: REX22-03 to 06 and 08 to 10. None loses progress on an uncorrupted save. Nothing fixed (the brief limits fixes to Critical and High).
 - **C1 (stress half) and C2 hold on v0.22.0.** Vera's B2 pass is separate. Package A, Package D and the raid redesign get the frozen-build re-check.
 - **Gates:** tsc 0; vitest 2,228 passed / 78 skipped; `LONG_GUARDS` 54/54; build OK; full phone e2e 111 passed / 1 skipped / 0 flaky (port 4861, `--retries=1 --trace off`).
+<!-- change: 20261225-claude-ladder-002 -->
+### 20261225-claude-ladder-002 — merge origin/claude/v1-next into claude/v1-ladder-autopick
+- Date: 2026-12-25 UTC. Actor: Claude (delegated). At the lead's request, merged origin/claude/v1-next (39847f5), no rebase.
+- **Conflicts:** three append-only tables (ledger, doc 43 decisions log, queue rows 24–25), resolved by keeping both histories. The queue keeps this branch's DONE status. `marcus.ts` auto-merged.
+- **Evidence:** `tsc` 0. Both studies are re-run on the merged tree in 20261225-claude-autopick-002 and 20261225-claude-ladder-003, with the full gates. [Work log](worklogs/claude/20261225-claude-ladder-002.md).
+
+<!-- change: 20261225-claude-autopick-002 -->
+### 20261225-claude-autopick-002 — queue item 25 re-run on the merged tree (v1-next): conclusion holds, runtime unchanged
+- Date: 2026-12-25 UTC. Actor: Claude (delegated). On ecbbdf1 (the merge of origin/claude/v1-next).
+- **Results** (240 seeds; `autoPick` is unchanged upstream, but `ca-rest-003` retuned the visit):
+  - shipped Auto 50.8%;
+  - random 55.0%;
+  - best policy `k:l15_t10_a30` 40.05%, and **47.5% at 480 seeds** (noise);
+  - Chain Lightning nerf (study only) 51.0%.
+- **No policy and no one-number nerf meets the ≤ 40% card guard**, so nothing ships. Other guards for the best policy: first-visit CEO 20.2%, class spread 8.7, RE/min below a raid, full meta chapter 8 38.8%, tree 45.3 visits.
+- **Docs:** AUTOPICK_STUDY.md §6. Gates are in `20261225-claude-ladder-003`. [Work log](worklogs/claude/20261225-claude-autopick-002.md).
+
+<!-- change: 20261225-claude-ladder-003 -->
+### 20261225-claude-ladder-003 — queue item 24 re-run on the merged tree (v1-next): no ladder passes, batch 1 stays off; full gates
+- Date: 2026-12-25 UTC. Actor: Claude (delegated). On 7de9153 (the v1-next merge plus autopick-002).
+- **40 h, 4 seeds, frontier win at 10–12 h:**
+  - today: roaming 59.2%, dedicated 71.6% (8-seed screen: 72.1% and 75.1%);
+  - batch 1 as built: 86.7% and 88.9%; continuous export 49.8% ✗;
+  - growth 1.15: 78.8% and 62.9%; dedicated clears/h ratio 1.3× ✗; export 41.5% and 47.2% ✗.
+- **Screen of 7 variants** (8 seeds): roaming 79.9–87.4% wherever branches get hired. **No values pass. `EMPIRE_RULES.branches` stays false.**
+- **Docs:** LADDER_TUNING.md §7, plus the v1next guard table and JSON in `docs/proposals/pkg-C/sim/`.
+- **Gates on the merged tip:**
+  - `tsc` 0;
+  - vitest: 2437 passed, 161 skipped, 0 failed (178 files passed, 25 skipped);
+  - `LONG_GUARDS=1` v10-balance 54/54 (392 s);
+  - build OK;
+  - 16 validators PASS;
+  - site-visit + Town e2e 16 passed (port 4855, `--retries=1 --trace off`).
+  - [Work log](worklogs/claude/20261225-claude-ladder-003.md).
