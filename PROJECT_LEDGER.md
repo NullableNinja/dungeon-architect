@@ -3867,3 +3867,16 @@ Each commit must include at least one new change marker. Include date/time with 
   - 13 art validators PASS; processor test and bake check OK;
   - the whole phone suite (local config importing tests/e2e/playwright.config.mjs, `npx vite preview --port 4825`, baseURL :4825, `--retries=1`, `--trace off`, `/opt/pw-browsers/chromium`): 73 passed, none flaky.
 - Screenshots on the new shell (390×844, DSF 2): session scratchpad `crew-build/merged/` (Forge, Treasury and its reveal, merge sheet, Tavern and its reveal, Staffing plan), looked at; 0 text under 12 px; the only small targets are the existing PWR glossary links. [Work log](worklogs/claude/20261225-claude-crew-econ-007.md).
+
+<!-- change: 20261225-claude-v0180-001 -->
+### 20261225-claude-v0180-001 — version 0.18.0: the Crew economy (cheaper staffing, bulk, keep the strongest)
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merges** the Crew economy (`20261225-claude-crew-econ-001..007`, merge commit 1283b9a, which already contains v0.17.0; merge 85f8a00) onto the v0.17.0 live record. Only the ledger conflicted; both sides kept. Bumps the version to 0.18.0.
+- **The team's gates on the merged tree:**
+  - tsc 0; build OK; 13 validators PASS;
+  - vitest 2,031 passed / 0 failed;
+  - `LONG_GUARDS=1`: 54/54;
+  - phone suite: 73 passed.
+- **The 4-seed table** is in docs/44 §8.4.
+- **Decisions:** in the [doc 43](docs/43_V1_PLAN.md) decisions log.
+- **Release gates** follow in release.sh. [Work log](worklogs/claude/20261225-claude-v0180-001.md).
