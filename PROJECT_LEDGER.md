@@ -2975,6 +2975,34 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-dungeons-approved-001 — Tommy approves new dungeons 3 to 7
 - Date: 2026-12-25 UTC. Actor: Claude (lead), recording Tommy's decision ("Approve dungeons 3 to 7"). Docs only; version unchanged.
 - [Doc 57](docs/57_NEW_DUNGEONS.md) is now approved. [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) item 15 is GO for ND-1 to ND-7: the pilot pair first, then the rest back to back. The [doc 43](docs/43_V1_PLAN.md) decisions log gains the row. [Work log](worklogs/claude/20261225-claude-dungeons-approved-001.md).
+<!-- change: 20261225-claude-v1-perfqa-001 -->
+### 20261225-claude-v1-perfqa-001 — v1.0 perf and QA pass: late fights on the compositor (V1-04, C10), theft and parked gear (V1-06), reload keeps the company (V1-07), shift report under clock skew (V1-08), one sheet on resume (V1-09), crew-proof parties (#11)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end performance and QA sub-agent). Worktree branch reset to local `v1-int` at 61fc435 (v0.10.9). Not pushed; version unchanged.
+- Status: built and merged with v1-int 882a6cb (v0.11.0) on the branch; awaiting the lead's review; #11 is a balance change past D4 for Tommy.
+- **V1-04 (C10, partly):** the fight runs on the compositor (bars, projectiles, effect strips, KO and chits by transform; the ember band too) and the board under the battle overlay is skipped (`content-visibility`); the recommended stance is simulated once a fight; the threat chip reads one render behind; explainers open a frame after their screen. 20 h save at 4× CPU: layerize 13.9 → 5.9 s and paint 8.7 → 5.4 s per 90 s; frames over 200 ms in 5 min 5 / 9 / 29 → 5 / 9 / 15 (three pairs, load 2–7); Crew first open longest task 124 → 60 ms, tap to frame 217 → 213 ms. **The 200 ms target is not shown met**: what remains is script when a fight ends or a raid starts (doc 43 C10 row).
+- **V1-06:** only gear worn at a post is safe from a thief (a benched monster's is not; its slot is left empty); Handbook and glossary. **V1-07:** a reload of the holder takes the company back from a queued tab (sessionStorage handover note; `checks.cjs`: base A keeps it, after B does). **V1-08:** a shift ahead of the clock is re-stamped (length kept), a big correction ends it, lengths clamp to 0–24 h (SK probe: was −525,598 min). **V1-09:** the away sheet queues as a guidance turn and the Incident Report waits under it.
+- **#11 crew-proof parties (doc 44 §7.1):** a party with no tank and no healer was won 100% by any crew (attrition: it can't recover between fights). From D5 it is ×2.5 tougher (HP, defence, resistance): 73.9% won with crew moving it 25 points (the rest: 74.8%, 21.1); Ranger/Mage 27.4, Mage/Mage 25.3, Ranger/Barbarian/Bard 31.0, solo Ranger 17.7; solo Bard 13.5 and solo Barbarian 14.3 stay under 15. Continuous player at 40 h D29 → D27.5, 30–40 h 69.8 → 68.5%. D1–D4 byte-identical.
+- **Evidence:** `npx tsc --noEmit` clean; `npx vitest run --maxWorkers=2` green on the merged branch (load-sensitive timing tests rerun green; numbers in the work log); `LONG_GUARDS=1 … tests/v10-balance.test.ts` 53/53; `npm run build` OK; phone smoke 54/54 (local config, port 4517, not committed). Tests: `tests/v1-perfqa.test.ts`, `tests/v1-perfqa-ui.test.tsx`; re-ruled: v05-art, v07-art-plumbing (strip width), audit-invariants (V1-06), a11y.e2e (V1-09). Probes: `tests/audit-probes/v1-pw/trace.cjs` (new), `tools/sim/crewProof.sim.ts` (new), V1_PROBES TH/RS fixed for v0.10.9's unstaffed frontier.
+- Saves compatible (no new save field; the handover note and shift stamps are browser-only). Determinism: no rng stream moved; D1–D4 parties identical.
+- Next: lead review; measure C10 on a quiet machine or a phone, then trim the per-step app render (fight end, raid start); Tommy's call on #11 and the solo Bard/Barbarian.
+- Details: [work log](worklogs/claude/20261225-claude-v1-perfqa-001.md); doc 44 §7.1; doc 43 C10 row.
+
+<!-- change: 20261225-claude-decisions-003 -->
+### 20261225-claude-decisions-003 — decision: crew-proof parties retune accepted
+- Date: 2026-12-25 UTC. Actor: Claude (lead, under Tommy's delegation). Docs only.
+- Accepts the perf/QA team's #11 retune (`20261225-claude-v1-perfqa-001`, merged at 0f22aa0) for v0.11.2 and adds the row to the [doc 43](docs/43_V1_PLAN.md) decisions log. Crew strength now matters against no-tank, no-healer parties. The pacing cost is small: 40 h depth D29 → D27.5. [Work log](worklogs/claude/20261225-claude-decisions-003.md).
+
+<!-- change: 20261225-claude-v0112-001 -->
+### 20261225-claude-v0112-001 — version 0.11.2: the perf and QA pass
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Bumps package.json to 0.11.2 for the release of the merged perf/QA pass (`20261225-claude-v1-perfqa-001`, merge 0f22aa0). That pass covers:
+  - fights animated off the main thread (V1-04, closer but not met);
+  - only posted gear safe from theft (V1-06);
+  - the reloaded tab keeps the company (V1-07);
+  - the shift clock-skew fix (V1-08);
+  - the away sheet in the guidance queue (V1-09);
+  - crew-proof parties (#11, accepted in `20261225-claude-decisions-003`).
+
+  The release record follows from release.sh. [Work log](worklogs/claude/20261225-claude-v0112-001.md).
 
 <!-- change: 20261225-codex-character-rollout-1-001 -->
 ### 20261225-codex-character-rollout-1-001 — art: P-B knight, mage and champion rollout batch 1
@@ -2989,6 +3017,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
 - Evidence: the incoming merge changes no files in `art-source/` or `src/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-1-001.md).
 
+<!-- change: 20261225-codex-character-rollout-sync-1-002 -->
+### 20261225-codex-character-rollout-sync-1-002 — sync character rollout 1 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-1`, merging `5f8967a`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/v04/art/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-1-002.md).
+
 <!-- change: 20261225-codex-character-rollout-2-001 -->
 ### 20261225-codex-character-rollout-2-001 — art: Mage and cleric P-B artwork
 - Date: 2026-12-25 UTC. Codex, queue item 16, rollout 2 of 6, `codex/v1-character-rollout-2` on `b33173e`.
@@ -3001,6 +3035,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-2`, merging `60b5929`.
 - Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
 - Evidence: the incoming merge changes no files in `art-source/` or `src/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-2-001.md).
+
+<!-- change: 20261225-codex-character-rollout-sync-2-002 -->
+### 20261225-codex-character-rollout-sync-2-002 — sync character rollout 2 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-2`, merging `d00ead3`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/v04/art/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-2-002.md).
 
 <!-- change: 20261225-codex-character-rollout-3-001 -->
 ### 20261225-codex-character-rollout-3-001 — art: Rogue and ranger P-B artwork
@@ -3015,6 +3055,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
 - Evidence: the incoming merge changes no files in `art-source/` or `src/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-3-001.md).
 
+<!-- change: 20261225-codex-character-rollout-sync-3-002 -->
+### 20261225-codex-character-rollout-sync-3-002 — sync character rollout 3 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-3`, merging `1555b50`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/v04/art/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-3-002.md).
+
 <!-- change: 20261225-codex-character-rollout-4-001 -->
 ### 20261225-codex-character-rollout-4-001 — art: Ranger and barbarian P-B artwork
 - Date: 2026-12-25 UTC. Codex, queue item 16, rollout 4 of 6, `codex/v1-character-rollout-4` on `369ee0f`.
@@ -3027,3 +3073,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-4`, merging `49fe5e8`.
 - Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
 - Evidence: the incoming merge changes no files in `art-source/` or `src/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-4-001.md).
+
+<!-- change: 20261225-codex-character-rollout-sync-4-002 -->
+### 20261225-codex-character-rollout-sync-4-002 — sync character rollout 4 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-4`, merging `baecc8c`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/v04/art/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-4-002.md).
