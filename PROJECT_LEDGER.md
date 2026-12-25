@@ -4825,6 +4825,22 @@ Each commit must include at least one new change marker. Include date/time with 
   - 16 validators PASS; CSS baseline unchanged after regeneration.
 - [Work log](worklogs/claude/20261225-claude-v1-wire-002.md).
 
+<!-- change: 20261225-claude-pkgD-rest-010 -->
+### 20261225-claude-pkgD-rest-010 — Merge origin/claude/v1-next (the raid redesign) into Package D rest
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). At the lead's request: `git merge origin/claude/v1-next` (e9ff66d: the raid redesign, the Handbook pages and the Crew screens) into `claude/v1-pkgd-rest`; merged, not rebased. Version unchanged.
+- Conflicts resolved, both histories kept: **Stars.tsx** (the review letter is now the shell's `Takeover`; the H ladder rides on it through `frameRef`, `data-tier`, `--lad-ms` and the click capture, and is keyed to the letter's turn in the queue; pkga-ladder.css fades the new `.ds-takeover-cta` row at 1,900 ms); **Special.tsx** (the crack-open hook kept, the new copy taken: "Envelope opened. Choose a Board directive.", "For Management · Seal intact"); **css-baseline.json** (theirs, with empire.css lowered to 109 by this branch's retired bar rules); **the ledger** (both blocks of entries kept, no duplicate IDs).
+- **Item 3 on the raid room:** the event strip takes the raid room's `rr-ticker` look and fits its two-line narration box (headline and why one line each; the full text is the strip's name), so the controls below never move when an event shows. The board's floating cards stay unmounted, so the redesign's smaller cards and the 4 s feed clear (`feedHoldMs`) now only apply where `EventLayer` is still used on its own.
+- Evidence: the gate run after the merge is in `20261225-claude-pkgD-rest-011`.
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-010.md).
+
+<!-- change: 20261225-claude-pkgD-rest-011 -->
+### 20261225-claude-pkgD-rest-011 — Package D rest: after the merge, a queue-id fix and the gate run
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Branch `claude/v1-pkgd-rest` after the merge of `origin/claude/v1-next` (e9ff66d); version unchanged.
+- **Fix found by the gates after the merge:** the review letter's H ladder read the queue id `pkga-review:<n>`, but the new `Takeover` queues as `takeover:pkga-review:<n>`, so the letter counted as never shown and a skip tap picked a perk (tests/pkgD-pkga-ladder caught it). Now reads the Takeover's own id (results/Stars.tsx, one line).
+- Gate run on the merged tip with the fix: `npx tsc --noEmit` 0; `npx vitest run --maxWorkers=3` **172 files passed, 20 skipped; 2,418 tests passed, 130 skipped, 0 failed**; `LONG_GUARDS=1` v10-balance + pkgA-balance **55 passed** (run on the merge before the one-line fix, which touches only the review letter's UI); `npm run build` OK; all 16 validators PASS; **phone e2e 106 passed, 1 skipped, 1 flaky, 0 failed** (local config, webServer `npx vite preview --port 4867`, `--retries=1 --trace off`).
+- The flaky test: `town.e2e.mjs` "the Town: drag, tap, keys…" on the phone project. An explainer's "Got it" drawer opened under the next tap to the Town bar item. Alone on this build: 2 failures in about 37 runs; on base e9ff66d (a separate worktree build, port 4868): 26 of 26 passed. This branch changes nothing in the explainer queue, and the same explainer-under-tap timing was recorded before (`20261225-claude-crew-econ-005`), but the base sample is too small to rule this branch out. Left open for QA.
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-011.md).
+
 <!-- change: 20261225-claude-ca-rest-001 -->
 ### 20261225-claude-ca-rest-001 — Competitor Analysis: the walk's doorway layer (event rooms, the Bullseye's secret door, the CEO's door)
 - Date: 2026-12-25 UTC. Actor: Claude (engineer). Branch `claude/v1-ca-rest` from v0.22.0. Closes the P11 hand-back "the doors have a lookup but no doorway layer".
@@ -4982,21 +4998,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0250-live-001 — v0.25.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.25.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 6cde1af (bundle index-Bs6U9K0z.js) after 50 s. Live phone smoke: 107 passed .
-<!-- change: 20261225-claude-pkgD-rest-010 -->
-### 20261225-claude-pkgD-rest-010 — Merge origin/claude/v1-next (the raid redesign) into Package D rest
-- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). At the lead's request: `git merge origin/claude/v1-next` (e9ff66d: the raid redesign, the Handbook pages and the Crew screens) into `claude/v1-pkgd-rest`; merged, not rebased. Version unchanged.
-- Conflicts resolved, both histories kept: **Stars.tsx** (the review letter is now the shell's `Takeover`; the H ladder rides on it through `frameRef`, `data-tier`, `--lad-ms` and the click capture, and is keyed to the letter's turn in the queue; pkga-ladder.css fades the new `.ds-takeover-cta` row at 1,900 ms); **Special.tsx** (the crack-open hook kept, the new copy taken: "Envelope opened. Choose a Board directive.", "For Management · Seal intact"); **css-baseline.json** (theirs, with empire.css lowered to 109 by this branch's retired bar rules); **the ledger** (both blocks of entries kept, no duplicate IDs).
-- **Item 3 on the raid room:** the event strip takes the raid room's `rr-ticker` look and fits its two-line narration box (headline and why one line each; the full text is the strip's name), so the controls below never move when an event shows. The board's floating cards stay unmounted, so the redesign's smaller cards and the 4 s feed clear (`feedHoldMs`) now only apply where `EventLayer` is still used on its own.
-- Evidence: the gate run after the merge is in `20261225-claude-pkgD-rest-011`.
-- [Work log](worklogs/claude/20261225-claude-pkgD-rest-010.md).
-
-<!-- change: 20261225-claude-pkgD-rest-011 -->
-### 20261225-claude-pkgD-rest-011 — Package D rest: after the merge, a queue-id fix and the gate run
-- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Branch `claude/v1-pkgd-rest` after the merge of `origin/claude/v1-next` (e9ff66d); version unchanged.
-- **Fix found by the gates after the merge:** the review letter's H ladder read the queue id `pkga-review:<n>`, but the new `Takeover` queues as `takeover:pkga-review:<n>`, so the letter counted as never shown and a skip tap picked a perk (tests/pkgD-pkga-ladder caught it). Now reads the Takeover's own id (results/Stars.tsx, one line).
-- Gate run on the merged tip with the fix: `npx tsc --noEmit` 0; `npx vitest run --maxWorkers=3` **172 files passed, 20 skipped; 2,418 tests passed, 130 skipped, 0 failed**; `LONG_GUARDS=1` v10-balance + pkgA-balance **55 passed** (run on the merge before the one-line fix, which touches only the review letter's UI); `npm run build` OK; all 16 validators PASS; **phone e2e 106 passed, 1 skipped, 1 flaky, 0 failed** (local config, webServer `npx vite preview --port 4867`, `--retries=1 --trace off`).
-- The flaky test: `town.e2e.mjs` "the Town: drag, tap, keys…" on the phone project. An explainer's "Got it" drawer opened under the next tap to the Town bar item. Alone on this build: 2 failures in about 37 runs; on base e9ff66d (a separate worktree build, port 4868): 26 of 26 passed. This branch changes nothing in the explainer queue, and the same explainer-under-tap timing was recorded before (`20261225-claude-crew-econ-005`), but the base sample is too small to rule this branch out. Left open for QA.
-- [Work log](worklogs/claude/20261225-claude-pkgD-rest-011.md).
 <!-- change: 20261225-claude-autopick-001 -->
 ### 20261225-claude-autopick-001 — ChatGPT queue item 25: Competitor Analysis Auto-pick study (guard not met; runtime unchanged)
 - Date: 2026-12-25 UTC. Actor: Claude (cloud session delegated by the lead; ChatGPT is offline). Branch `claude/v1-ladder-autopick`, on the WIP snapshot f903ce7, whose Auto-pick study it keeps and extends.
@@ -5058,3 +5059,15 @@ Each commit must include at least one new change marker. Include date/time with 
   - After the merges: tsc 0, and lint, pkgA, HQ, raid-room, Vera-04, Town and Special 131/131.
 - **Open:** `town.e2e` "drag, tap, keys" flaked 2 of 37 on Package D's branch (an explainer's Got it opening under the Town tap). Left for the QA pass.
 - Full gates in `release.sh 0.26.0`. [Work log](worklogs/claude/20261225-claude-v0260-001.md).
+<!-- change: 20261225-claude-pkgD-rest-012 -->
+### 20261225-claude-pkgD-rest-012 — Merge origin/claude/v1-next (v0.25.0) into Package D rest
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). At the lead's request: `git merge origin/claude/v1-next` at 39847f5 (v0.25.0: the pop-up family, art and copy wiring, Competitor Analysis leftovers, Vera rounds 2 and VQ-28) into `claude/v1-pkgd-rest`, after the e9ff66d merge in `20261225-claude-pkgD-rest-010`; merged, not rebased. Version unchanged.
+- Only the ledger conflicted (both blocks kept, no duplicate IDs). `css-baseline.json` regenerated with `UPDATE_CSS_BASELINE=1`: the one difference from v1-next is empire.css 116 → 109 (only down). Stars.tsx and Special.tsx merged cleanly on top of the resolution in rest-010/011: the review is a Takeover (id, label, initial focus, className) carrying the H ladder through `frameRef`, `root.className` / `data-tier` / `style` and `onClickCapture`; the Board Meeting keeps `useEnvelopeCrack` in the pop-up team's structure with their copy.
+- Evidence: the gate run is in `20261225-claude-pkgD-rest-013`.
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-012.md).
+
+<!-- change: 20261225-claude-pkgD-rest-013 -->
+### 20261225-claude-pkgD-rest-013 — Package D rest: the gate run after merging v0.25.0
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Docs only; version unchanged.
+- Gate run on 724c0b4 (the merge of v1-next 39847f5): `npx tsc --noEmit` 0; `npx vitest run --maxWorkers=3` **183 files passed, 25 skipped; 2,464 tests passed, 161 skipped, 0 failed** (a first run had one failure: v10-navigation's "Escape and Back close the top sheet first" while the 10-minute balance guards ran alongside; the file alone 21/21 twice, and the full rerun green); `LONG_GUARDS=1` v10-balance + pkgA-balance **55 passed**; `npm run build` OK; all 16 validators PASS; **phone e2e 107 passed, 1 skipped, 0 failed, 0 flaky** (local config, webServer `npx vite preview --port 4867`, `--retries=1 --trace off`). The town.e2e explainer flake of rest-011 did not recur in this run.
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-013.md).
