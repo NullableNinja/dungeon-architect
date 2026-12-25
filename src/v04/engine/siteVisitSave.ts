@@ -8,10 +8,11 @@ import { CLASS_IDS, THEME_IDS, type ClassId, type MonsterId, type StatusId, type
 import { CHAP_SKILLS, EPIC_PITY, FIELD, KIT_SLOTS, PERSONALITY_IDS, VISIT, VOUCHERS, isVisitCard, visitCard, type ChapSkill, type DayKind, type KitSlot, type PersonalityId, type RolledKind } from './siteVisitData';
 import { BUFF_KINDS, MYSTERY_IDS, PRIZE_TIER_IDS, RULE_IDS, isEventId, type BuffKind, type MysteryId, type RuleId } from './siteVisitIndex';
 import {
-  AUTO_PRESETS, BUILD_RULES, PICK_SOURCES, STAGES, STAT_BUFFS, SUDDEN, drawOffer, maxHpOf, mergerReady, offerPool, pinSlots, seniorityLevel, todayFixed, type AutoPreset,
+  AUTO_PRESETS, BUILD_RULES, PICK_SOURCES, STAGES, STAT_BUFFS, SUDDEN, drawOffer, maxHpOf, mergerReady, offerPool, seniorityLevel, todayFixed, type AutoPreset,
   type Buff, type DayLog, type FieldAgent, type FieldReport, type FoeSpec, type Fight, type KitItem, type PickSource, type SiteVisitDept, type SiteVisitState, type VisitNote,
 } from './siteVisitCore';
 import { SKILL_MAX_LEVEL } from './skills';
+import { BRANCH_IDS, BRIEFS, BRIEF_KINDS, NODES_PER_BRANCH, TERM_IDS, cleanTerms, pinSlotsWith, type Brief, type BriefKind, type BriefTrays } from './siteVisitMeta';
 
 // ---------------------------------------------------------------- the department and its vouchers
 export const siteVisitsOpen = (c: CompanyState) => isEarned(c, 'site_visits');
@@ -155,7 +156,7 @@ export function repairSiteVisit(raw: unknown): SiteVisitState | undefined {
       ...(int(t.redTape, 0, 1e6) ? { redTape: int(t.redTape, 0, 1e6) } : {}), ...(t.nemesis === 1 ? { nemesis: 1 } : {}),
       ...(int(t.intel, 0, 1e6) ? { intel: int(t.intel, 0, 1e6) } : {}), ...(num(t.prizes, 0.001, 1e3) !== null ? { prizes: num(t.prizes, 0, 1e3)! } : {}),
       ...(int(t.defectors, 0, 100) ? { defectors: int(t.defectors, 0, 100) } : {}), ...(int(t.secrets, 0, 1e4) ? { secrets: int(t.secrets, 0, 1e4) } : {}),
-      ...(num(t.unpaid, 0.001, 100) !== null ? { unpaid: num(t.unpaid, 0, 100)! } : {}) },
+      ...(num(t.unpaid, 0.001, 100) !== null ? { unpaid: num(t.unpaid, 0, 100)! } : {}), ...(int(t.capDays, 0, 1e4) ? { capDays: int(t.capDays, 0, 1e4) } : {}) },
   };
   if (raw.nemesis === true) v.nemesis = true;
   // v2 P6 fields: each optional; anything unreadable is dropped.
@@ -185,6 +186,13 @@ export function repairSiteVisit(raw: unknown): SiteVisitState | undefined {
   if (isObj(raw.chaperone)) { const s = repairChapSnap(raw.chaperone); const key = str(raw.chaperone.key, 40), name = str(raw.chaperone.name, 60); if (s && key && name) v.chaperone = { key, name, type: s.type, level: s.level, skill: s.skill }; }
   { const f = Array.isArray(raw.found) ? raw.found.filter((id): id is string => typeof id === 'string' && visitCard(id)?.group === 'kit').slice(-12) : []; if (f.length) v.found = f; }
   if (raw.secondWind === true) v.secondWind = true;
+  // v2 P9/P10 fields (docs/58 §9–§13): each optional; anything unreadable is dropped.
+  { const t = cleanTerms(raw.terms); if (t.length) v.terms = t; }
+  for (const k of ['opinions', 'supply'] as const) { const n = int(raw[k], 0, 3); if (n) v[k] = n; }
+  if (raw.mergerAt === 4) v.mergerAt = 4;
+  { const w = int(raw.industry, 0, 1e7, -1); if (w >= 0 && typeof raw.industry === 'number') v.industry = w; }
+  if (Array.isArray(raw.secretDays)) { const d = [...new Set(raw.secretDays.map(x => int(x, 1, VISIT.maxDay, 0)).filter(x => x && x <= day))].slice(-40); if (d.length) v.secretDays = d; }
+  if (isObj(raw.moment)) { const m = raw.moment, d0 = int(m.d, 1, VISIT.maxDay, 0), n = num(m.n, 1, 1e15), foe = str(m.foe, 60); if (d0 && n !== null && foe) v.moment = { d: d0, n: Math.round(n), foe, ...(str(m.by, 40) ? { by: str(m.by, 40)! } : {}) }; }
   const max = maxHpOf(v);
   v.hp = Math.min(max, int(raw.hp, 0, 1e12, max));
   if (raw.race === true) v.race = true;
@@ -196,7 +204,7 @@ export function repairSiteVisit(raw: unknown): SiteVisitState | undefined {
   if (stage !== 'over' && v.hp <= 0) v.hp = 1;
   if (stage === 'roll' && !todayFixed(v, day)) { const f = int(raw.face, 1, 20, 0); if (f) { v.face = f; const f2 = int(raw.face2, 1, 20, 0); if (f2) v.face2 = f2; } else v.stage = 'morning'; }
   if (stage === 'pick') {
-    const ready = mergerReady(v.owned); // v2 P7: a Merger proposal is in the hand without being in the pool
+    const ready = mergerReady(v.owned, v.mergerAt); // v2 P7: a Merger proposal is in the hand without being in the pool
     const pool = new Set([...offerPool(v).map(card => card.id), ...(ready ? [ready.id] : [])]);
     const offer = Array.isArray(raw.offer) ? raw.offer.filter((id): id is string => typeof id === 'string' && pool.has(id)) : [];
     if (!v.picks.length) v.picks = ['level'];
@@ -204,8 +212,8 @@ export function repairSiteVisit(raw: unknown): SiteVisitState | undefined {
   }
   // Today's event (and a v1 counter or mystery): an unknown one falls back to the end of the day.
   const ev = legacy ? { id: legacy, taken: raw.stage === 'shop' && isObj(raw.shop) && Array.isArray(raw.shop.bought) ? [...new Set(raw.shop.bought.map(x => (x === 'espresso' ? 0 : x === 'course' ? 1 : -1)).filter(i => i >= 0))] : [] }
-    : isObj(raw.event) && isEventId(raw.event.id) ? { id: raw.event.id, taken: Array.isArray(raw.event.taken) ? [...new Set(raw.event.taken.map(i => int(i, 0, 9, -1)).filter(i => i >= 0))] : [], discount: num(raw.event.discount, 0.1, 1) } : undefined;
-  if (ev && (stage === 'event' || stage === 'pick')) v.event = { id: ev.id, ...(ev.taken.length ? { taken: ev.taken } : {}), ...('discount' in ev && ev.discount !== null && ev.discount !== undefined && ev.discount !== 1 ? { discount: ev.discount } : {}) };
+    : isObj(raw.event) && isEventId(raw.event.id) ? { id: raw.event.id, taken: Array.isArray(raw.event.taken) ? [...new Set(raw.event.taken.map(i => int(i, 0, 9, -1)).filter(i => i >= 0))] : [], discount: num(raw.event.discount, 0.1, 1), free: raw.event.free === true && !!v.supply } : undefined;
+  if (ev && (stage === 'event' || stage === 'pick')) v.event = { id: ev.id, ...(ev.taken.length ? { taken: ev.taken } : {}), ...('discount' in ev && ev.discount !== null && ev.discount !== undefined && ev.discount !== 1 ? { discount: ev.discount } : {}), ...('free' in ev && ev.free ? { free: true } : {}) };
   if (stage === 'event' && !v.event) v.stage = 'dusk';
   if (stage === 'door') { const k = isObj(raw.door) && KINDS.includes(raw.door.kind as DayKind) ? raw.door.kind as DayKind : undefined; if (k) v.door = { kind: k }; else v.stage = 'dusk'; }
   return v;
@@ -217,11 +225,14 @@ export function repairSiteVisits(raw: unknown): SiteVisitDept | undefined {
   const nextAt = num(raw.nextAt);
   const best: Record<string, number> = {};
   if (isObj(raw.best)) for (const [k, d] of Object.entries(raw.best)) { const ch = Number(k) <= VISIT.chapters ? int(Number(k), 1, VISIT.chapters, 0) : 0; const n = int(d, 1, VISIT.maxDay, 0); if (ch && n) best[String(ch)] = n; }
+  // v2 P9: the Intelligence Division first (Second Pin decides how many pins an agent keeps).
+  const tree: NonNullable<SiteVisitDept['tree']> = {};
+  if (isObj(raw.tree)) for (const b of BRANCH_IDS) { const n = int(raw.tree[b], 0, NODES_PER_BRANCH); if (n) tree[b] = n; }
   const agents: SiteVisitDept['agents'] = {};
   if (isObj(raw.agents)) for (const [k, rec] of Object.entries(raw.agents)) if (isObj(rec) && k.length <= 80) {
     agents[k] = { days: int(rec.days, 0, 1e7), best: int(rec.best, 0, VISIT.maxDay) };
     // v2 P7: the agent's pinned cards (as many as its Seniority allows; setPins checks the class).
-    const pins = Array.isArray(rec.pins) ? [...new Set(rec.pins.filter((id): id is string => isVisitCard(id) && !visitCard(id)!.hidden))].slice(0, pinSlots(seniorityLevel(agents[k]!.days))) : [];
+    const pins = Array.isArray(rec.pins) ? [...new Set(rec.pins.filter((id): id is string => isVisitCard(id) && !visitCard(id)!.hidden))].slice(0, pinSlotsWith(seniorityLevel(agents[k]!.days), { tree } as SiteVisitDept)) : [];
     if (pins.length) agents[k]!.pins = pins;
     if (isObj(rec.byRival)) { const m: Record<string, number> = {}; for (const [ch, d] of Object.entries(rec.byRival)) { const n = int(Number(ch), 1, VISIT.chapters, 0), x = int(d, 1, VISIT.maxDay, 0); if (n && x) m[String(n)] = x; } if (Object.keys(m).length) agents[k]!.byRival = m; } // v2 P8
   }
@@ -284,5 +295,34 @@ export function repairSiteVisits(raw: unknown): SiteVisitDept | undefined {
   { const r = int(raw.referrals, 0, FIELD.referralsMax); if (r) out.referrals = r; }
   if (isObj(raw.chaps)) { const m: Record<string, number> = {}; for (const [k, n] of Object.entries(raw.chaps)) { const x = int(n, 1, 1e6, 0); if (k.length <= 40 && x) m[k] = x; } if (Object.keys(m).length) out.chaps = m; }
   if (isObj(raw.last) && isObj(raw.last.agent) && typeof raw.last.agent.name === 'string' && (CLASS_IDS as readonly unknown[]).includes(raw.last.agent.cls)) out.last = raw.last as unknown as FieldReport;
+  // v2 P9/P10 (docs/58 §9, §11, §12): the Division, the briefs, Industrial Espionage, the Hall of Records, polaroids.
+  if (Object.keys(tree).length) out.tree = tree;
+  { const b = repairBriefs(raw.briefs); if (b) out.briefs = b; }
+  if (isObj(raw.spied)) { const m: Record<string, boolean> = {}; for (const [k, x] of Object.entries(raw.spied)) { const ch = Number(k) <= VISIT.chapters ? int(Number(k), 1, VISIT.chapters, 0) : 0; if (ch && x === true) m[String(ch)] = true; } if (Object.keys(m).length) out.spied = m; }
+  if (isObj(raw.hall)) {
+    const terms = perChapter(raw.hall.terms, TERM_IDS.length), offered = int(raw.hall.offered, 0, VISIT.maxDay);
+    if (terms || offered) out.hall = { ...(terms ? { terms } : {}), ...(offered ? { offered } : {}) };
+  }
+  { const n = int(raw.polaroids, 0, 1e4); if (n) out.polaroids = n; }
   return out;
+}
+const DEPT_IDS = ['paperwork', 'facilities', 'compliance'] as const;
+function repairBrief(raw: unknown, weekly: boolean): Brief | null {
+  if (!isObj(raw) || !BRIEF_KINDS.includes(raw.k as BriefKind) || (raw.k === 'industry') !== weekly) return null;
+  const u = int(raw.u, 0, 1e9, -1), n = int(raw.n, 1, VISIT.maxDay, 0), intel = int(raw.intel, 1, 100, 0);
+  if (u < 0 || typeof raw.u !== 'number' || !n || !intel) return null;
+  const b: Brief = { u, k: raw.k as BriefKind, n, p: int(raw.p, 0, n), intel };
+  if (b.k === 'reach') { const ch = int(raw.ch, 1, VISIT.chapters, 0); if (!ch) return null; b.ch = ch; }
+  if (b.k === 'dept') { if (!(DEPT_IDS as readonly unknown[]).includes(raw.dept)) return null; b.dept = raw.dept as Brief['dept']; }
+  if (b.k === 'industry') { if (typeof raw.week !== 'number') return null; b.week = int(raw.week, 0, 1e7); }
+  if (raw.done === true || b.p >= b.n) { b.done = true; b.p = b.n; }
+  return b;
+}
+/** Market Research trays: briefs that can't be read are dropped (a tray with room deals again tomorrow). */
+function repairBriefs(raw: unknown): BriefTrays | undefined {
+  if (!isObj(raw)) return undefined;
+  const list = (x: unknown, weekly: boolean, hold: number) => { const seen = new Set<number>(); return (Array.isArray(x) ? x.map(b => repairBrief(b, weekly)) : []).filter((b): b is Brief => !!b && !seen.has(b.u) && !!seen.add(b.u)).slice(0, hold); };
+  const daily = list(raw.daily, false, BRIEFS.dailyHold), weekly = list(raw.weekly, true, BRIEFS.weeklyHold);
+  const nd = num(raw.nextDay, 0, 1e7), nw = num(raw.nextWeek, 0, 1e7);
+  return { daily, weekly, nextDay: nd === null ? null : Math.floor(nd), nextWeek: nw === null ? null : Math.floor(nw), dealt: Math.max(int(raw.dealt, 0, 1e9), 1 + Math.max(-1, ...[...daily, ...weekly].map(b => b.u))) };
 }

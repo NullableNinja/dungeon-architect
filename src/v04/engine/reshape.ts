@@ -17,6 +17,7 @@
 import { createRng } from '../../engine/rng';
 import { CHORD_LENGTH, SHAPE_IDS, SHAPE_MIN, SHAPE_TEXT, boardLayout, isShapeId, topologyOf, type ShapeId } from './board';
 import type { CompanyState } from './company';
+import { benchmarkShapes } from './siteVisitMeta';
 import { DIVISION_SHAPES, fitTemps, fitTilesToShape, newDungeon, shapeFor, shapeOf, type BoardTile, type DungeonState } from './dungeon';
 import { activeDivision, newDivisionDungeon } from './divisions';
 import { FRANCHISE, arrange, codeTile, isStandard, layoutString, permitsSpent, refundOf, relocate, standardOf, stockIn, stockOut, trapRows, type FranchiseRecord } from './franchise';
@@ -191,6 +192,7 @@ export function unlockedShapes(c: CompanyState): ShapeId[] {
   const got = new Set<ShapeId>(['ring', 'loop']);
   for (let n = 2; n <= deepest; n++) got.add(shapeFor(n));
   for (const id of Object.keys(DIVISION_SHAPES)) if ((active === id && c.dungeons.length) || c.divisions?.[id as DivisionId]?.length) got.add(DIVISION_SHAPES[id]!);
+  for (const s of benchmarkShapes(c)) got.add(s); // docs/58 §9.3: Competitor Analysis's Benchmark Report (a layout choice, never income)
   return SHAPE_IDS.filter(s => got.has(s));
 }
 /** Why dungeon n can't be renovated to `shape` right now, or null. */

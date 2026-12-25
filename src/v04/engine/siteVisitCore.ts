@@ -8,12 +8,13 @@ import { CLASSES } from './data';
 import { RAID } from './data05';
 import type { ClassId, MonsterId, Stats, StatusId, ThemeId } from './types';
 import {
-  ACTIVE_WEIGHT, BUILD_WEIGHT, D20, EPIC_PITY, FIELD, MERGERS, RARITY_WEIGHT, SETS, SET_IDS, VISIT, VISIT_CARDS, visitCard,
+  ACTIVE_WEIGHT, BUILD_WEIGHT, D20, DIVISION_CAP_PCT, EPIC_PITY, FIELD, MERGERS, RARITY_WEIGHT, SETS, SET_IDS, VISIT, VISIT_CARDS, visitCard,
   type ChapSkill, type DayKind, type DealRarity, type Dept, type KitSlot, type Passive, type PersonalityId, type RolledKind, type SetId, type VisitCard,
 } from './siteVisitData';
 import { SKILL_MAX_LEVEL } from './skills';
 import type { BuffKind, MysteryId, RuleId } from './siteVisitIndex';
 import type { PrizeGame } from './siteVisitEvents';
+import type { BranchId, BriefTrays, TermId } from './siteVisitMeta';
 
 // ---------------------------------------------------------------- state
 export interface Agent {
@@ -111,14 +112,18 @@ export interface SiteVisitState {
     /** v2 P6: Intel from events, the prize games' RE (inside `re`, so the claim's cap covers it), defectors, secret rooms. */
     intel?: number; prizes?: number; defectors?: number; secrets?: number;
     /** RE of the days an event spent (Please Hold, the Sluice Gate). */
-    unpaid?: number };
+    unpaid?: number;
+    /** v2 P9 (docs/58 §10.2): days survived with the claim already at its cap; each pays 1 Intel in place of the gold. */
+    capDays?: number };
   /** The Nemesis race (a Rival contractors mystery): the Lord decides it. */
   race?: boolean;
   /** v2 (C5): the Nemesis takes this visit's day 20 (decided when the visit starts). */
   nemesis?: boolean;
   // ---------------- v2 P6, the event library (docs/58 §4, §7): every field optional and repaired
   /** Today's event, the choices taken (a counter takes several) and its price multiplier. */
-  event?: { id: string; taken?: number[]; discount?: number };
+  event?: { id: string; taken?: number[]; discount?: number;
+    /** v2 P9: Supply Contract: the next item at this counter is on the house. */
+    free?: boolean };
   /** Events seen this visit (each once a visit); Mysteries since a rare (the pity) and whether a rare was seen. */
   seen?: string[]; rarePity?: number; rareSeen?: boolean;
   buffs?: Buff[];
@@ -151,7 +156,20 @@ export interface SiteVisitState {
   found?: string[];
   /** A Training Record's Second wind, used this visit. */
   secondWind?: boolean;
+  // ---------------- v2 P9/P10, the meta and Overtime (docs/58 §9–§13): every field optional and repaired
+  /** Contract Terms signed for this visit (docs/58 §11.3): each +10% Intel, never gold. */
+  terms?: TermId[];
+  /** Intelligence Division: Second Opinion rolls left, Supply Contract's free item left, Merger proposals from this level. */
+  opinions?: number; supply?: number; mergerAt?: number;
+  /** The Industry Report's week (docs/58 §12): a fixed seed, the same agent, rival and days for everyone, no meta. */
+  industry?: number;
+  /** Days a secret room opened on (the Field Report's timeline, docs/58 §13.5). */
+  secretDays?: number[];
+  /** The visit's best moment so far: the biggest hit the agent landed, with what landed it (docs/58 §13.5). */
+  moment?: Moment;
 }
+/** The biggest hit: the day, the amount, the skill (a battle special id; absent: a plain attack) and the foe's name. */
+export interface Moment { d: number; n: number; by?: string; foe: string }
 /** The department: Travel Vouchers, records and each contractor's seniority. */
 export interface SiteVisitDept {
   vouchers: number; nextAt: number | null;
@@ -186,6 +204,17 @@ export interface SiteVisitDept {
   referrals?: number;
   /** Visits each Chaperone has joined (its level), by crew uid or 'intern' (the Slime Intern on work experience). */
   chaps?: Record<string, number>;
+  // ---------------- v2 P9/P10, the meta (docs/58 §9, §11, §12): every field optional and repaired
+  /** The Intelligence Division: nodes bought per branch (top-down, 0–6). Bought with `intelPoints`, never gold. */
+  tree?: Partial<Record<BranchId, number>>;
+  /** Market Research briefs (docs/58 §12): the daily and weekly trays. */
+  briefs?: BriefTrays;
+  /** Industrial Espionage: chapters whose Nemesis intel was filed without a voucher (once a rival). */
+  spied?: Record<string, boolean>;
+  /** The Hall of Records (docs/58 §11.2): most Contract Terms on a CEO win per rival; the best day the share card was offered for. */
+  hall?: { terms?: Record<string, number>; offered?: number };
+  /** Album polaroids from Industry Reports and Overtime's day-90 stamp. */
+  polaroids?: number;
 }
 /** A Field Kit item (docs/58 §5.4): its definition (a `kit_*` card) and grade, 1 Common to 4 Executive. */
 export interface KitItem { u: string; d: string; g: number }
@@ -222,7 +251,17 @@ export interface FieldReport {
   partial?: boolean; story?: { line: string; fix: string };
   /** v2 P8: the Field Kit items this visit files into the inventory (definitions), and the Chaperone along. */
   items?: string[]; chaperone?: { name: string; level: number };
+  /** v2 P9: where `intelPoints` came from (docs/58 §9.1); Contract Terms signed; the Nemesis intel filed by Industrial Espionage; items Preferred Supplier upgraded. */
+  intelFrom?: IntelLines; terms?: number; spied?: boolean; upgraded?: number;
+  /** v2 P10 (docs/58 §13.5): the timeline (a letter per day, TIMELINE_KEY), the secret-room days, the best moment, Overtime stamps, the Industry Report's week. */
+  timeline?: string; secretDays?: number[]; moment?: Moment; stamps?: number; industry?: number;
+  /** v2 P10: the build to show (the share card's icons): the cards a hand can deal, Mergers first, then actives, then the rest (at most 8). */
+  build?: string[];
 }
+/** docs/58 §9.1's Intel sources for one visit (each line before the Performance Bonus and Contract Terms). */
+export interface IntelLines { days: number; elites: number; ceos: number; milestones: number; stars: number; events: number; capped: number; bonusPct: number }
+/** The timeline's letters, one per day kind (the Field Report's chips). */
+export const TIMELINE_KEY: Record<DayKind, string> = { start: 's', enemy: 'f', treasure: 't', shrine: 'r', merchant: 'p', mystery: 'm', ambush: 'a', elite: 'e', boss: 'b', rest: 'z' };
 
 
 // ---------------------------------------------------------------- the contractor
@@ -264,7 +303,8 @@ export function activeSets(owned: Record<string, number>): { id: SetId; n: numbe
 /** Every passive effect the build holds, copies counted, with the set bonuses under rules 2: [effect, multiplier, from a Field Kit item]. */
 function effects(owned: Record<string, number>, rules = BUILD_RULES, withKit = false): [Passive, number, boolean][] {
   const out: [Passive, number, boolean][] = [];
-  for (const [id, n] of Object.entries(owned)) { const kit = visitCard(id)?.group === 'kit'; for (const p of visitCard(id)?.passive ?? []) out.push([p, n, withKit && kit]); }
+  // v2 P9: an Intelligence Division node's stat line is capped like the Field Kit's (agentStats sums both groups apart).
+  for (const [id, n] of Object.entries(owned)) { const g = visitCard(id)?.group; const capped = g === 'kit' || g === 'division'; for (const p of visitCard(id)?.passive ?? []) out.push([p, n, withKit && capped]); }
   if (rules >= 2) for (const s of activeSets(owned)) for (const p of s.bonus) out.push([p, 1, false]);
   return out;
 }
@@ -304,9 +344,12 @@ export function agentStats(v: BuildView, opts: { noDepts?: boolean } = {}): { st
     if (card.merger) { for (const k of card.merger.skills) mods.skills!.push({ ...k, level: SKILL_MAX_LEVEL }); depts[card.dept!] = (depts[card.dept!] ?? 0) + 1; }
   }
   // v2 P8 (docs/58 §5.4, §9.4): a whole Field Kit adds at most FIELD.kitCapPct to any stat.
-  const kitPct: Partial<Record<keyof Stats, number>> = {};
-  for (const [id, n] of Object.entries(v.owned)) { const card = visitCard(id); if (card?.group === 'kit') for (const p of card.passive ?? []) if (p.t === 'stat') for (const k of p.stat) kitPct[k] = (kitPct[k] ?? 0) + p.pct * n; }
-  for (const [k, x] of Object.entries(kitPct)) pct[k as keyof Stats] = (pct[k as keyof Stats] ?? 0) + Math.min(FIELD.kitCapPct, x!);
+  // v2 P9 (docs/58 §9.4): the Intelligence Division adds at most DIVISION_CAP_PCT to any stat, the same way.
+  for (const [group, cap] of [['kit', FIELD.kitCapPct], ['division', DIVISION_CAP_PCT]] as const) {
+    const capPct: Partial<Record<keyof Stats, number>> = {};
+    for (const [id, n] of Object.entries(v.owned)) { const card = visitCard(id); if (card?.group === group) for (const p of card.passive ?? []) if (p.t === 'stat') for (const k of p.stat) capPct[k] = (capPct[k] ?? 0) + p.pct * n; }
+    for (const [k, x] of Object.entries(capPct)) pct[k as keyof Stats] = (pct[k as keyof Stats] ?? 0) + Math.min(cap, x!);
+  }
   for (const [p, n, kit] of effects(v.owned, rules, true)) {
     if (p.t === 'stat' && !kit) for (const k of p.stat) pct[k] = (pct[k] ?? 0) + p.pct * n;
     if (p.t === 'mod') mods[p.key] += p.value * n;
@@ -433,7 +476,7 @@ export function drawOffer(v: SiteVisitState): string[] {
   const pool = offerPool(v);
   const out: string[] = [];
   const src = v.picks[0];
-  const merger = mergerReady(v.owned);
+  const merger = mergerReady(v.owned, v.mergerAt); // v2 P9: Merger Clearance proposes from Lv 4
   if (merger) out.push(merger.id);
   // Pins: the first hand of a visit holds them (each while it can still be dealt).
   if (src === 'start' && v.offerN === 1) for (const id of v.pins ?? []) if (out.length < 3 && pool.some(c => c.id === id) && !out.includes(id)) out.push(id);

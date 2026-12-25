@@ -37,12 +37,16 @@ import {
   type BuffKind, type FoePreset, type Op, type VisitEvent,
 } from './siteVisitEvents';
 import {
-  BUILD_RULES, STAT_BUFFS, SUDDEN, activeCount, activeSlotsOf, agentStats, cycleDay, drawOffer, effectSum, epicMeter, faceKind, fixedKind, hasEffect, maxHpOf, pinSlots, seniorityLevel, setCounts, todayFixed, weighted, xpNeed,
+  BUILD_RULES, STAT_BUFFS, SUDDEN, TIMELINE_KEY, activeCount, activeSlotsOf, agentStats, cycleDay, drawOffer, effectSum, epicMeter, faceKind, fixedKind, hasEffect, maxHpOf, seniorityLevel, setCounts, todayFixed, weighted, xpNeed,
   AUTO_PRESETS, pinnable, type AutoPreset,
-  type Agent, type Buff, type BuildView, type DayLog, type FieldReport, type FoeSpec, type Fight, type HeroSnap, type SiteVisitDept, type SiteVisitState, type Stage,
+  type Agent, type Buff, type BuildView, type DayLog, type FieldReport, type FoeSpec, type Fight, type HeroSnap, type IntelLines, type SiteVisitDept, type SiteVisitState, type Stage,
 } from './siteVisitCore';
 import { deptAt, siteVisitsOpen } from './siteVisitSave';
 import { addItems, agentOnRoster, baseGrade, chapSpecial, fieldStart, kitGradeOf, recruitHero, rosterOf, slotKey } from './siteVisitAgents';
+import {
+  TERM_FOES_PCT, TERM_INTEL_PCT, TERM_TOLL_PCT, briefsAt, cleanTerms, divisionCards, divisionStart, espionageReady, hasNode, industrySpec, nodeById, pinSlotsWith, progressBriefs, termsOpen,
+  type TermId, type VisitFacts,
+} from './siteVisitMeta';
 
 // The light core and the save repair load with the main game; this file re-exports them, so callers keep one import.
 export * from './siteVisitCore';
@@ -52,7 +56,7 @@ export { CHAPTERS, rivalOf } from './siteVisitRivals';
 export type { DayKind, MysteryId, RuleId };
 
 const fail = (message: string): never => { throw new Error(message); };
-const clone = (v: SiteVisitState): SiteVisitState => ({ ...v, owned: { ...v.owned }, kinds: [...v.kinds], picks: [...v.picks], notes: [...v.notes], tally: { ...v.tally },
+const clone = (v: SiteVisitState): SiteVisitState => ({ ...v, owned: { ...v.owned }, kinds: [...v.kinds], picks: [...v.picks], notes: [...v.notes], tally: { ...v.tally }, ...(v.secretDays ? { secretDays: [...v.secretDays] } : {}),
   ...(v.buffs ? { buffs: v.buffs.map(b => ({ ...b })) } : {}), ...(v.seen ? { seen: [...v.seen] } : {}), ...(v.event ? { event: { ...v.event, ...(v.event.taken ? { taken: [...v.event.taken] } : {}) } } : {}),
   ...(v.shredded ? { shredded: [...v.shredded] } : {}), ...(v.later ? { later: [...v.later] } : {}) });
 export { RULE_IDS };
@@ -120,7 +124,8 @@ export function tuneOf(chapter: number) {
 }
 
 // ---------------------------------------------------------------- starting
-export interface StartOptions { chapter?: number }
+/** v2 P9: Contract Terms to sign (only on a rival whose CEO has been beaten, docs/58 §11.3). */
+export interface StartOptions { chapter?: number; terms?: TermId[] }
 /** Why a visit can't start right now (null: it can). */
 export function startBlock(c: CompanyState): string | null {
   if (!siteVisitsOpen(c)) return 'Competitor Analysis opens after 3 wins in Dungeon 4.';
@@ -158,7 +163,7 @@ export function beginVisit(c: CompanyState, agent: Agent, now: number, opts: Sta
   };
   // v2 P7 (docs/58 §6.5): one Shred a visit; the agent's pins (one from Seniority 3, two from 8); the Auto-pick preset.
   if (VISIT.shreds) base.shreds = VISIT.shreds;
-  const pins = (dept.agents[agent.card]?.pins ?? []).slice(0, pinSlots(seniority));
+  const pins = (dept.agents[agent.card]?.pins ?? []).slice(0, pinSlotsWith(seniority, dept));
   if (pins.length) base.pins = pins;
   if (dept.preset && dept.preset !== 'balanced') base.preset = dept.preset;
   // v2 P8 (docs/58 §5): a Field Agent brings their perk, Training Records, Field Kit, the Album's bonus and a Chaperone.
@@ -167,9 +172,65 @@ export function beginVisit(c: CompanyState, agent: Agent, now: number, opts: Sta
     const f = fieldStart(c, dept, fa, seniority);
     Object.assign(base, { owned: f.owned, redTape: f.redTape, rerolls: f.rerolls, chaperone: f.chaperone });
   }
+  // v2 P9 (docs/58 §9.2): the Intelligence Division acts from the start of every visit (the build carries Field Operations).
+  applyDivision(base, dept);
+  applyTerms(base, chapter <= dept.chapters && termsOpen(dept, chapter) ? cleanTerms(opts.terms) : []);
   base.hp = maxHpOf(base);
   if (nemesisDue(c.nemesis?.met, dept.nemesisSeen, chapter)) base.nemesis = true;
   return { ...c, siteVisit: base, siteVisits: { ...dept, started: no + 1 } };
+}
+/** The Division's start-of-visit gifts (docs/58 §9.2): Field Operations as hidden cards, rerolls, Shreds, Red Tape, Second Opinion, Supply Contract, Merger Clearance. */
+function applyDivision(v: SiteVisitState, dept: SiteVisitDept) {
+  const cards = divisionCards(dept);
+  if (Object.keys(cards).length) v.owned = { ...v.owned, ...cards };
+  const s = divisionStart(dept);
+  if (s.rerolls) v.rerolls += s.rerolls;
+  if (s.shreds) v.shreds = (v.shreds ?? 0) + s.shreds;
+  if (s.redTape) v.redTape = Math.min(VISIT.redTapeMax, v.redTape + s.redTape);
+  if (s.opinions) v.opinions = s.opinions;
+  if (s.supply) v.supply = s.supply;
+  if (s.mergerAt) v.mergerAt = s.mergerAt;
+}
+/** Contract Terms (docs/58 §11.3): one fewer reroll now; the rest act on their day. */
+function applyTerms(v: SiteVisitState, terms: TermId[]) {
+  if (!terms.length) return;
+  v.terms = terms;
+  if (terms.includes('reroll')) v.rerolls = Math.max(0, v.rerolls - 1);
+}
+/**
+ * The Industry Report (docs/58 §12): the week's fixed visit, the same agent, rival and days for everyone. It plays with
+ * no meta at all (no roster, Seniority, Field Kit, Chaperone or Division), so two friends' share cards compare fairly.
+ */
+export function startIndustry(c: CompanyState, u: number, now: number): CompanyState {
+  const block = startBlock(c); if (block) fail(block);
+  const dept = deptAt(c, now) ?? fail('Competitor Analysis is not open yet.');
+  const b = briefsAt(c, dept, now).weekly.find(x => x.u === u) ?? fail('No such Industry Report.');
+  const spec = industrySpec(b.week ?? 0);
+  const look = pickAppearance(spec.cls, `sv-industry:${b.week ?? 0}`);
+  const v: SiteVisitState = {
+    seed: spec.seed, no: dept.started, agent: { card: look, cls: spec.cls, name: agentName(look, spec.cls), look }, chapter: spec.chapter, seniority: 0,
+    day: 1, stage: 'morning', hp: 0, level: 1, xp: 0, owned: {}, revive: false, rerolls: VISIT.rerolls, redTape: VISIT.redTapeStart, cash: 0,
+    kinds: [], picks: [], offerN: 0, notes: [], tally: { fights: 0, kills: 0, elites: 0, fixedElites: 0, bosses: 0, picks: 0, re: 0, ambushes: 0 }, industry: b.week ?? 0,
+  };
+  if (VISIT.shreds) v.shreds = VISIT.shreds;
+  v.hp = maxHpOf(v);
+  return { ...c, siteVisit: v, siteVisits: { ...dept, started: dept.started + 1, briefs: briefsAt(c, dept, now) } };
+}
+
+// ---------------------------------------------------------------- Overtime (docs/58 §11.1)
+/** Milestone stamps every 10 days past 30: 10 Intel each; the CEO days (60, 90, …) are the Acting CEO's and pay a CEO's 25. */
+export const OVERTIME = { stampIntel: 10, centuryDay: 90, centuryPct: 30 } as const;
+const STAMP_NAMES: Record<number, string> = { 40: 'Overtime Approved', 50: 'Time and a Half', 60: 'The Acting CEO', 70: 'Double Time', 80: 'Working Weekends', 90: 'Employee of the Century' };
+/** The stamp a day earns once survived (null if none). */
+export function milestoneOf(day: number): { name: string; boss: boolean } | null {
+  if (day <= VISIT.days || day % 10 !== 0) return null;
+  return { name: STAMP_NAMES[day] ?? 'Still Here', boss: day % VISIT.bossDay === 0 };
+}
+/** Stamps on the way to `day` (days 40, 50, … survived; the CEO days count once beaten). */
+export function stampsBy(day: number, bosses: number): number {
+  let n = 0;
+  for (let d = 40; d <= day; d += 10) { const m = milestoneOf(d); if (m && (!m.boss || bosses >= d / VISIT.bossDay)) n += 1; }
+  return n;
 }
 
 // ---------------------------------------------------------------- the day
@@ -207,7 +268,20 @@ export function nudgeOptions(v: SiteVisitState): { nudge: -1 | 0 | 1; face: numb
   return ([-1, 0, 1] as const).filter(n => v.face! + n >= 1 && v.face! + n <= 20).map(n => ({ nudge: n, face: v.face! + n, ...faceKind(v.face! + n, v.day) }));
 }
 
-const scaleAt = (v: SiteVisitState, day: number) => tuneOf(v.chapter).dayGrowth ** (day - 1) * VISIT.chapterStep ** (v.chapter - 1);
+/**
+ * v2 P9, Second Opinion (the Intelligence Division, Analysis 6): once a visit, roll the d20 again and keep either face.
+ * The second face comes from its own stream (`sv-opinion:` + day), so it never moves the day's other draws. Auto never asks.
+ */
+export function secondOpinion(c: CompanyState): CompanyState {
+  const v = clone(visitOf(c, 'roll'));
+  if (!v.opinions) fail('No Second Opinion left this visit.');
+  if (v.face === undefined || v.face2 !== undefined) fail('There is no roll to second-guess.');
+  v.face2 = 1 + Math.floor(createRng(v.seed, `sv-opinion:${v.day}`).nextFloat() * 20);
+  v.opinions = v.opinions! - 1; if (!v.opinions) delete v.opinions;
+  note(v, `Second Opinion: the d20 again shows ${v.face2}. Keep either.`);
+  return put(c, v);
+}
+const scaleAt = (v: SiteVisitState, day: number) => tuneOf(v.chapter).dayGrowth ** (day - 1) * VISIT.chapterStep ** (v.chapter - 1) * (v.terms?.includes('foes') ? 1 + TERM_FOES_PCT / 100 : 1);
 const tierAt = (v: SiteVisitState, day: number) => Math.min(FOE_POOLS.length - 1, Math.floor((day - 1) / TIER_DAYS) + Math.floor((v.chapter - 1) / VISIT.tierEveryChapters));
 const pickType = (rng: SeededRng, tier: number): MonsterId => { const pool = FOE_POOLS[Math.max(0, Math.min(FOE_POOLS.length - 1, tier))]!; return pool[Math.floor(rng.nextFloat() * pool.length)]!; };
 /** A FoeSpec as a battle Combatant (the doc's formula: monster base × crewStatMult × the day's scale). */
@@ -366,7 +440,8 @@ function ceoPhases(v: SiteVisitState, sc: number, tier: number, day: number, rng
   const top = FOE_POOLS[FOE_POOLS.length - 1]!;
   const ref = top[Math.max(0, Math.floor(day / VISIT.bossDay) - 1) % top.length]!;
   const b = budget(ceo.stats, [ref]);
-  const acting = day > VISIT.bossDay ? 1 + ACTING.statPct / 100 : 1;
+  // docs/58 §11.1: day 90 is the Acting CEO again, 30% stronger (Employee of the Century).
+  const acting = (day > VISIT.bossDay ? 1 + ACTING.statPct / 100 : 1) * (day >= OVERTIME.centuryDay ? 1 + OVERTIME.centuryPct / 100 : 1);
   const hp = round3(t.boss.hp * b.hp * acting), hit = round3(t.boss.hit * b.hit * acting);
   const at = BOARDROOM.phaseAt / 100;
   const name = day > VISIT.bossDay ? `${ceo.name}, ${ACTING.title}` : ceo.name;
@@ -396,7 +471,9 @@ function foesFor(c: CompanyState, v: SiteVisitState, kind: DayKind, rng: SeededR
   if (kind === 'elite') {
     if (cycleDay(day) === 20 && v.nemesis && !v.tally.nemesis) return nemesisFoes(c, sc, tier);
     const e = visitRival(v).elites[cycleDay(day) === 10 ? 0 : 1];
-    return [eliteFoe(v, e, t.elite, sc, tier), spec(pickType(rng, tier), 0.7, 0.8, 'aide')];
+    // Contract Terms: elites bring two aides (the second from its own stream, so the first aide is the usual one).
+    const second = v.terms?.includes('aides') ? [spec(pickType(createRng(v.seed, `sv-aide:${day}`), tier), 0.7, 0.8, 'aide')] : [];
+    return [eliteFoe(v, e, t.elite, sc, tier), spec(pickType(rng, tier), 0.7, 0.8, 'aide'), ...second];
   }
   return ceoPhases(v, sc, tier, day, rng)[0]!;
 }
@@ -413,6 +490,7 @@ function runFight(v: SiteVisitState, foes: FoeSpec[], opts: { rule?: RuleId; pha
   // Buffs that last some fights (an espresso) count this one.
   if (v.buffs?.some(b => b.fights !== undefined) && !later) { for (const b of v.buffs) if (b.fights !== undefined) b.fights -= 1; v.buffs = v.buffs.filter(b => b.fights === undefined || b.fights > 0); if (!v.buffs.length) delete v.buffs; }
   if (res.revivesUsed) v.revive = false;
+  noteMoment(v, res);
   v.hp = Math.max(0, res.finalHp.c ?? 0);
   f.won = res.winner === 'crew' && v.hp > 0;
   // A CEO's phase-1 bar going down is the phase change, not a knockout.
@@ -421,6 +499,14 @@ function runFight(v: SiteVisitState, foes: FoeSpec[], opts: { rule?: RuleId; pha
   const crewN = res.units.filter(u => u.side === 'crew').length; // the agent, and a Chaperone (v2 P8)
   v.tally.kills += res.units.filter((u, i) => u.side === 'enemy' && (res.finalHp[u.id] ?? 0) <= 0 && (start[i] ?? 1) > 0 && !(foes[i - crewN]?.under)).length;
   return { f, res, won: f.won };
+}
+/** v2 P10 (docs/58 §13.5): keep the visit's biggest hit by the agent (a skill or a plain attack) for the Field Report. */
+function noteMoment(v: SiteVisitState, res: BattleResult) {
+  let best = v.moment?.n ?? 0, hit: BattleResult['events'][number] | undefined;
+  for (const e of res.events) if (e.kind === 'damage' && e.actor === 'c' && (e.amount ?? 0) > best && e.target && e.target !== 'c') { best = e.amount!; hit = e; }
+  if (!hit) return;
+  const foe = res.units.find(u => u.id === hit!.target)?.name ?? 'the rival\u2019s staff';
+  v.moment = { d: v.day, n: Math.round(hit.amount!), ...(hit.special ? { by: hit.special } : {}), foe: foe.slice(0, 60) };
 }
 /** A fight played to its end: rounds of sudden death after a stalemate at the engine's cap (elites, ambushes, CEOs). */
 function runOut(v: SiteVisitState, foes: FoeSpec[], opts: { rule?: RuleId; phase?: number; statuses?: StatusId[] } = {}): { fights: Fight[]; all: BattleResult[]; last: BattleResult; won: boolean } {
@@ -586,6 +672,7 @@ export function openDoor(c: CompanyState, how: 'keycard' | 'redTape' | null): Co
     const room = dealSecret(v, createRng(v.seed, `sv-secret:${v.day}`));
     v.seen = [...(v.seen ?? []), room.id];
     v.tally.secrets = (v.tally.secrets ?? 0) + 1;
+    v.secretDays = [...(v.secretDays ?? []), v.day].slice(-40);
     log.secret = room.id;
     note(v, `Secret room: ${room.title}. ${room.sub}`);
     v.last = log;
@@ -635,6 +722,8 @@ function runKind(c: CompanyState, v: SiteVisitState, kind: DayKind, log: DayLog,
       break;
     }
     case 'rest': {
+      // Contract Terms: no Break Room before the CEO (day 29 of each 30).
+      if (v.terms?.includes('no_rest')) { log.heal = 0; note(v, `Contract Terms: the Break Room is closed for refurbishment. ${h} walks on.`); break; }
       log.heal = healPct(v, VISIT.restHealPct * (1 + restBonus(v) / 100));
       hotDesk(v);
       note(v, `${LINES.rest(h)} HP +${log.heal}.`);
@@ -644,6 +733,8 @@ function runKind(c: CompanyState, v: SiteVisitState, kind: DayKind, log: DayLog,
       if (log.quiet) note(v, LINES.quiet);
       if (kind === 'treasure' && cycleDay(v.day) === VISIT.memoDay) note(v, `The leaked memo, day ${v.day}: "${visitRival(v).story.memo}"`);
       if (kind === 'shrine') hotDesk(v);
+      // Contract Terms: a Mystery takes 5% of max HP to open (never below 1 HP).
+      if (kind === 'mystery' && v.terms?.includes('toll')) { const toll = Math.round(maxHpOf(v) * TERM_TOLL_PCT / 100); v.hp = Math.max(1, v.hp - toll); log.hurt = (log.hurt ?? 0) + toll; note(v, `Contract Terms: the Mystery costs ${toll} HP to open.`); }
       const max = maxHpOf(v);
       const e = dealEvent(kind, v, visitRival(v).id, max, createRng(v.seed, `sv-deal:${v.day}`));
       if (kind === 'mystery') { if (e.kind === 'rare') { v.rareSeen = true; v.rarePity = 0; } else v.rarePity = (v.rarePity ?? 0) + 1; }
@@ -652,7 +743,8 @@ function runKind(c: CompanyState, v: SiteVisitState, kind: DayKind, log: DayLog,
       if (kind === 'treasure' && createRng(v.seed, `sv-key:${v.day}`).nextFloat() < VISIT.keycardChance) { v.keycards = (v.keycards ?? 0) + 1; log.keycard = true; note(v, 'Tucked behind it: a Keycard.'); }
       log.event = { id: e.id };
       const discount = kind === 'merchant' ? round3((1 - useBuff(v, 'shop') / 100) * (1 - Math.min(80, effectSum(v.owned, 'shop')) / 100)) : 1; // v2 P7: Expense Account, the Admin set
-      v.event = { id: e.id, ...(discount !== 1 ? { discount } : {}) };
+      // v2 P9, Supply Contract: the first Procurement of a visit has one item on the house.
+      v.event = { id: e.id, ...(discount !== 1 ? { discount } : {}), ...(kind === 'merchant' && v.supply ? { free: true } : {}) };
       v.stage = 'event';
       note(v, `${e.rival ? `${visitRival(v).short}: ` : e.kind === 'rare' ? 'A rare event: ' : ''}${e.title}. ${e.sub}`);
       return put(c, v);
@@ -664,7 +756,9 @@ function runKind(c: CompanyState, v: SiteVisitState, kind: DayKind, log: DayLog,
 /** The event on the table now (and the choices it can take). */
 export function currentEvent(v: SiteVisitState): VisitEvent | undefined { return v.event ? eventById(v.event.id) : undefined; }
 /** Whether choice `i` of today's event can be taken now. */
-export const eventChoiceOk = (v: SiteVisitState, i: number) => { const e = currentEvent(v); return !!e && canTake(e, i, v, maxHpOf(v), v.event?.taken, v.event?.discount); };
+export const eventChoiceOk = (v: SiteVisitState, i: number) => { const e = currentEvent(v); return !!e && canTake(e, i, v, maxHpOf(v), v.event?.taken, eventDiscount(v)); };
+/** Today's counter price multiplier: Supply Contract's free item makes the next purchase cost nothing. */
+export const eventDiscount = (v: Pick<SiteVisitState, 'event'>) => (v.event?.free ? 0 : v.event?.discount);
 /** Take choice `i` of today's event: pay its cost, draw its outcome (odds on the card) and apply the outcome's ops. */
 export function chooseEvent(c: CompanyState, i: number, pick = 0): CompanyState {
   const v = clone(visitOf(c, 'event'));
@@ -673,7 +767,7 @@ export function chooseEvent(c: CompanyState, i: number, pick = 0): CompanyState 
   const ch = e.choices[i]!;
   const n = v.event!.taken?.length ?? 0;
   const rng = createRng(v.seed, n ? `sv-event:${v.day}:${n}` : `sv-event:${v.day}`);
-  if (ch.cost?.cash) v.cash -= priceOf(ch, v.event!.discount);
+  if (ch.cost?.cash) { v.cash -= priceOf(ch, eventDiscount(v)); if (v.event!.free) { delete v.event!.free; delete v.supply; note(v, `Supply Contract: ${ch.label.replace(/ \(\d+\)$/, '')} on the house.`, true); } }
   if (ch.cost?.redTape) { v.redTape -= ch.cost.redTape; v.tally.redTape = (v.tally.redTape ?? 0) + ch.cost.redTape; }
   const log: DayLog = { ...(v.last ?? { day: v.day, kind: 'mystery' }), event: { id: e.id, choice: i } };
   v.last = log;
@@ -873,7 +967,14 @@ function settle(v: SiteVisitState): SiteVisitState {
   v.stage = 'dusk';
   // The day is survived: its pay (unless an event spent it), and a Red Tape token every 10 days.
   if (v.noPay) { delete v.noPay; v.tally.unpaid = (v.tally.unpaid ?? 0) + (v.day <= VISIT.days ? VISIT.rePerDay : VISIT.rePerDayOvertime); }
-  else v.tally.re += v.day <= VISIT.days ? VISIT.rePerDay : VISIT.rePerDayOvertime;
+  else {
+    // v2 P9 (docs/58 §10.2): a day survived with the claim already at its cap pays 1 Intel in place of the gold.
+    if (v.tally.re >= VISIT.reCap) v.tally.capDays = (v.tally.capDays ?? 0) + 1;
+    v.tally.re += v.day <= VISIT.days ? VISIT.rePerDay : VISIT.rePerDayOvertime;
+  }
+  // v2 P10 (docs/58 §11.1): an Overtime milestone stamp every 10 days past 30 (the CEO's days are the Acting CEO).
+  const stamp = milestoneOf(v.day);
+  if (stamp && !stamp.boss) note(v, `Overtime stamp, day ${v.day}: ${stamp.name}. +${OVERTIME.stampIntel} Intel.`, true);
   if (v.day % VISIT.redTapeEvery === 0) v.redTape = Math.min(VISIT.redTapeMax, v.redTape + 1 + effectSum(v.owned, 'redTape')); // v2 P7: the Red Tape Dispenser
   // Compound Interest pays back on day 20; buffs that last some days run out tonight.
   if (v.invest && v.day >= VISIT.investDay) { const back = Math.round(v.invest * VISIT.investReturn); v.cash += back; delete v.invest; note(v, `Compound Interest matures: ${back} petty cash.`, true); }
@@ -969,7 +1070,7 @@ export function setPins(c: CompanyState, card: string, pins: string[], now = 0):
   const sen = seniorityLevel(rec.days);
   const cls = appearanceClass(card);
   const ok = new Set(cls ? pinnable(cls, sen).map(k => k.id) : []);
-  const list = [...new Set(pins)].filter(id => ok.has(id)).slice(0, pinSlots(sen));
+  const list = [...new Set(pins)].filter(id => ok.has(id)).slice(0, pinSlotsWith(sen, dept));
   if (pins.length && !list.length) fail('Those cards cannot be pinned.');
   const { pins: _old, ...bare } = rec;
   return { ...c, siteVisits: { ...dept, agents: { ...dept.agents, [card]: list.length ? { ...bare, pins: list } : bare } } };
@@ -1013,10 +1114,12 @@ function dealtShare(fights: Fight[], all: BattleResult[]): { share: number; acti
 }
 const ratioText = (r: number) => (r >= 10 ? 'more than 10\u00d7' : `about ${Math.round(r * 2) / 2}\u00d7`);
 /** One sentence on what closes the gap (a card, a stat, an Intelligence Division node). */
-export function gapFix(gap: 'damage' | 'survival'): string {
+export function gapFix(gap: 'damage' | 'survival', owned: Record<string, number> = {}): string {
+  // v2 P9: the Intelligence Division node named is a real one (docs/58 §9.2), named only while the agent goes without it.
+  const node = (card: string, id: string) => (owned[card] ? '' : ` Between visits: ${nodeById(id)!.name} in the Intelligence Division (${nodeById(id)!.cost} Intel).`);
   return gap === 'damage'
-    ? 'More damage closes it: level an active skill towards evolving, pair a department, or take Cross-Departmental Training (and Self-Defence Course, once the Intelligence Division opens).'
-    : 'Staying power closes it: Office Snack Stash, Ergonomic Workshop or Blood Donation, and a Break Room before the door (and Fitness Allowance, once the Intelligence Division opens).';
+    ? `More damage closes it: level an active skill towards evolving, pair a department, or take Cross-Departmental Training.${node('div_fo_2', 'fo_2')}`
+    : `Staying power closes it: Office Snack Stash, Ergonomic Workshop or Blood Donation, and a Break Room before the door.${node('div_fo_1', 'fo_1')}`;
 }
 const readCache = new Map<string, FightRead>();
 /**
@@ -1044,7 +1147,7 @@ export function bossRead(c: CompanyState, v: SiteVisitState, sims = 4): FightRea
   // Losses that took off less than half its HP mostly mean you fell first: staying power; otherwise damage.
   const gap: 'damage' | 'survival' = losses && quick * 2 >= losses && survivalShort(v) ? 'survival' : 'damage';
   const line = level === 'outmatched' ? `Outmatched: ${ratioText(ratio)} your strength.` : level === 'risky' ? 'Risky: more likely than not to send you home.' : level === 'even' ? 'Even: could go either way.' : 'Favoured: you should take the Corner Office.';
-  const read: FightRead = { level, wins, sims, ratio: Math.round(ratio * 10) / 10, gap, line, fix: gapFix(gap) };
+  const read: FightRead = { level, wins, sims, ratio: Math.round(ratio * 10) / 10, gap, line, fix: gapFix(gap, v.owned) };
   readCache.set(key, read);
   return read;
 }
@@ -1060,7 +1163,7 @@ export function lossStory(v: SiteVisitState): { line: string; fix: string } | un
   const ratio = 1 / Math.max(0.05, d.share);
   const line = d.share >= 0.85 ? `${who} only just outlasted you. One more hit would have done it.` : `${who} outlasted you, ${ratioText(ratio)} your strength.`;
   const gap = d.share < 0.5 && d.actions < 60 ? 'survival' : 'damage';
-  return { line, fix: gapFix(gap) };
+  return { line, fix: gapFix(gap, v.owned) };
 }
 
 // ---------------------------------------------------------------- the Field Report
@@ -1084,23 +1187,45 @@ export function reportOf(c: CompanyState, now: number): FieldReport {
   const rec = dept?.agents[v.agent.card];
   const days = (rec?.days ?? 0) + Math.max(0, ended.day);
   const reached = Math.max(1, ended.home ? ended.day + 1 : ended.day);
+  // v2 P9, Industrial Espionage (docs/58 §9.3): reaching day 20 files the Nemesis intel without a voucher, once a rival.
+  const spied = earned && !voucher && v.industry === undefined && espionageReady(dept, v.chapter);
+  const up = itemUpgrades(v, dept);
   return {
     agent: v.agent, chapter: v.chapter, day: reached, home: ended.home, level: v.level,
     fights: v.tally.fights, kills: v.tally.kills, elites: v.tally.elites, bosses: v.tally.bosses,
     re, gold: Math.round(Math.min(VISIT.reCap, re) * raidPot(n, 1, false)), capped: re > VISIT.reCap, souls: v.tally.kills > 0 ? Math.max(1, Math.round(v.tally.kills * VISIT.soulsPerFoe * soulsPerHour(n))) : 0,
-    voucher, crates: voucher ? 1 + (v.tally.bosses > 0 ? 1 : 0) : 0, referral: voucher && v.tally.bosses > 0, intel: voucher,
-    ...(voucher && counter ? { intelItem: counterText(counter).item } : {}),
+    // docs/58 §11.1: the day-60 Acting CEO adds a Supply Crate when a voucher is spent (v1's second Lord).
+    voucher, crates: voucher ? 1 + (v.tally.bosses > 0 ? 1 : 0) + (v.tally.bosses > 1 ? 1 : 0) : 0, referral: voucher && v.tally.bosses > 0, intel: voucher || spied,
+    ...((voucher || spied) && counter ? { intelItem: counterText(counter).item } : {}), ...(spied ? { spied: true } : {}),
     seniority: seniorityLevel(days), seniorityUp: seniorityLevel(days) > seniorityLevel(rec?.days ?? 0),
-    best: reached > (dept?.best[String(v.chapter)] ?? 0),
-    ...(v.tally.bosses > 0 && v.chapter >= (dept?.chapters ?? 1) && v.chapter < CHAPTERS ? { opened: v.chapter + 1 } : {}),
+    // The Industry Report is the week's shared seed: it opens no rival and sets no personal best (docs/58 §12).
+    best: v.industry === undefined && reached > (dept?.best[String(v.chapter)] ?? 0),
+    ...(v.industry === undefined && v.tally.bosses > 0 && v.chapter >= (dept?.chapters ?? 1) && v.chapter < CHAPTERS ? { opened: v.chapter + 1 } : {}),
     ...(v.race ? { raceWon: v.tally.bosses > 0 } : {}),
-    ...starsOf(v, dept, reached),
+    ...intelOf(v, dept, reached, Math.max(0, ended.day)),
     ...(v.tally.nemesis ? { nemesis: true } : {}),
     ...(v.tally.intel ? { eventIntel: v.tally.intel } : {}), ...(v.tally.prizes ? { prizes: v.tally.prizes } : {}), ...(v.tally.secrets ? { secrets: v.tally.secrets } : {}),
     ...(v.revealed ? { revealed: true } : {}), ...(v.tally.defectors ? { defectors: v.tally.defectors } : {}),
     ...(ended.partial ? { partial: true } : {}), ...(lossStory(v) ? { story: lossStory(v)! } : {}),
     ...(itemsOf(v).length ? { items: itemsOf(v) } : {}), ...(v.chaperone ? { chaperone: { name: v.chaperone.name, level: v.chaperone.level } } : {}),
+    ...(v.terms?.length ? { terms: v.terms.length } : {}), ...(up.filter(Boolean).length ? { upgraded: up.filter(Boolean).length } : {}),
+    // v2 P10 (docs/58 §13.5): the timeline, secret rooms, the best moment, Overtime stamps.
+    timeline: v.kinds.map(k => TIMELINE_KEY[k] ?? 'f').join('').slice(0, VISIT.maxDay), ...(v.secretDays?.length ? { secretDays: [...v.secretDays] } : {}),
+    ...(v.moment ? { moment: { ...v.moment } } : {}), ...(stampsBy(Math.max(0, ended.day), v.tally.bosses) ? { stamps: stampsBy(Math.max(0, ended.day), v.tally.bosses) } : {}),
+    ...(v.industry !== undefined ? { industry: v.industry } : {}), ...(buildOf(v).length ? { build: buildOf(v) } : {}),
   };
+}
+/** The visit's build as the share card shows it: Mergers, then actives, then passives and pacts (no hidden helpers), at most 8. */
+export function buildOf(v: Pick<SiteVisitState, 'owned'>): string[] {
+  const ids = Object.keys(v.owned).filter(id => { const k = visitCard(id); return k && (!k.hidden || k.merger || k.group === 'pact') && id !== 'non_compete'; });
+  const rank = (id: string) => (visitCard(id)!.merger ? 0 : visitCard(id)!.active ? 1 : 2);
+  return [...ids].sort((a, b) => rank(a) - rank(b)).slice(0, 8);
+}
+/** v2 P9, Preferred Supplier (docs/58 §9.2): each Field Kit find comes one grade better, 1 in 5 (stream 'sv-kit-up:' + n). */
+function itemUpgrades(v: SiteVisitState, dept: SiteVisitDept | null): boolean[] {
+  const list = itemsOf(v);
+  if (!hasNode(dept, 'lo_4')) return list.map(() => false);
+  return list.map((d, n) => baseGrade(d) < 4 && createRng(v.seed, `sv-kit-up:${v.day}:${n}`).nextFloat() < 0.2);
 }
 /**
  * v2 P8 (docs/58 §5.4): the Field Kit items a visit files: everything found on it, a rare item for a CEO beaten and,
@@ -1113,19 +1238,38 @@ export function itemsOf(v: SiteVisitState): string[] {
   for (let n = 0; n < Math.min(3, v.tally.bosses); n++) out.push(pick('rare', 10 + n));
   return out;
 }
-/** The dossier stars a visit holds, the new ones and the Intel they pay (docs/58 §3.2: each pays once). */
-function starsOf(v: SiteVisitState, dept: SiteVisitDept | null, reached: number): Pick<FieldReport, 'stars' | 'newStars' | 'intelPoints'> {
+/** docs/58 §9.1's Intel: a day survived 1, an elite 6, a CEO 25, an Overtime stamp 10, a dossier star 20 (once). */
+export const INTEL = { day: 1, elite: 6, ceo: 25, star: STAR_INTEL } as const;
+/**
+ * The dossier stars a visit holds, the new ones, and all the Intel the visit pays (docs/58 §9.1): days, elites, CEOs,
+ * Overtime stamps, new stars, event Intel and the days past the gold cap; then the Performance Bonus and Contract Terms
+ * add their %. Never gold.
+ */
+function intelOf(v: SiteVisitState, dept: SiteVisitDept | null, reached: number, survived: number): Pick<FieldReport, 'stars' | 'newStars' | 'intelPoints' | 'intelFrom'> {
   const owned = v.owned;
   const actives = Object.keys(owned).filter(id => visitCard(id)?.active);
   const depts: Record<string, number> = {};
   for (const id of actives) { const d = visitCard(id)?.dept; if (d) depts[d] = (depts[d] ?? 0) + 1; }
-  const mask = starMask(starsEarned(v.chapter, { bossBeaten: v.tally.bosses > 0, day: reached, redTapeSpent: v.tally.redTape ?? 0, owned, actives, depts, cash: v.cash, cls: v.agent.cls,
+  const mask = v.industry !== undefined ? 0 : starMask(starsEarned(v.chapter, { bossBeaten: v.tally.bosses > 0, day: reached, redTapeSpent: v.tally.redTape ?? 0, owned, actives, depts, cash: v.cash, cls: v.agent.cls,
     hpPct: maxHpOf(v) > 0 ? 100 * v.hp / maxHpOf(v) : 0 }));
   const had = dept?.stars?.[String(v.chapter)] ?? 0;
   const fresh = mask & ~had;
-  // v2 P7: Performance Bonus adds its % to the visit's Intel (stars and events alike); never gold.
-  const intel = Math.round((STAR_INTEL * starCount(fresh) + (v.tally.intel ?? 0)) * (1 + effectSum(owned, 'intelPct') / 100));
-  return { ...(mask ? { stars: mask } : {}), ...(fresh ? { newStars: fresh } : {}), ...(intel ? { intelPoints: intel } : {}) };
+  const stamps = stampsBy(survived, v.tally.bosses) - Math.max(0, v.tally.bosses - 1); // the Acting CEO days pay a CEO's Intel, not a stamp's
+  const from: IntelLines = {
+    days: INTEL.day * survived, elites: INTEL.elite * v.tally.elites, ceos: INTEL.ceo * v.tally.bosses, milestones: OVERTIME.stampIntel * Math.max(0, stamps),
+    stars: INTEL.star * starCount(fresh), events: v.tally.intel ?? 0, capped: v.tally.capDays ?? 0,
+    // v2 P7: Performance Bonus; v2 P9: each Contract Terms clause.
+    bonusPct: effectSum(owned, 'intelPct') + TERM_INTEL_PCT * (v.terms?.length ?? 0),
+  };
+  const intel = Math.round((from.days + from.elites + from.ceos + from.milestones + from.stars + from.events + from.capped) * (1 + from.bonusPct / 100));
+  return { ...(mask ? { stars: mask } : {}), ...(fresh ? { newStars: fresh } : {}), ...(intel ? { intelPoints: intel } : {}), intelFrom: from };
+}
+/** What a filed visit did, for the Market Research briefs. */
+function factsOf(v: SiteVisitState, r: FieldReport): VisitFacts {
+  const deptLevels: VisitFacts['deptLevels'] = {};
+  for (const [id, n] of Object.entries(v.owned)) { const k = visitCard(id); if (k?.dept && (k.active || k.merger)) deptLevels[k.dept] = (deptLevels[k.dept] ?? 0) + (k.merger ? SKILL_MAX_LEVEL : n); }
+  return { chapter: v.chapter, day: r.day, deptLevels, merger: Object.keys(v.owned).some(id => !!visitCard(id)?.merger), elites: v.tally.elites, secrets: v.tally.secrets ?? 0,
+    prize: (v.tally.prizes ?? 0) > 0, setMax: Math.max(0, ...Object.values(setCounts(v.owned)).map(n => n ?? 0)), ceo: v.tally.bosses > 0, ...(v.industry !== undefined ? { industry: v.industry } : {}) };
 }
 /** File the Field Report: pay it into the company, record the visit and close it. The next visit is never started for you. */
 export function fileReport(c: CompanyState, now: number): CompanyState {
@@ -1145,8 +1289,8 @@ export function fileReport(c: CompanyState, now: number): CompanyState {
     ...dept, vouchers, nextAt: dept.nextAt ?? (vouchers < VOUCHERS.hold ? now + VOUCHERS.everyMs : null),
     filed: dept.filed + 1, intel: dept.intel + (r.intel ? 1 : 0),
     chapters: Math.max(dept.chapters, r.opened ?? 0),
-    best: { ...dept.best, [String(v.chapter)]: Math.max(dept.best[String(v.chapter)] ?? 0, r.day) },
-    agents: { ...dept.agents, [v.agent.card]: { ...rec, days: rec.days + Math.max(0, (v.ended?.day ?? 0)), best: Math.max(rec.best, r.day), byRival } },
+    best: v.industry !== undefined ? dept.best : { ...dept.best, [String(v.chapter)]: Math.max(dept.best[String(v.chapter)] ?? 0, r.day) },
+    agents: v.industry !== undefined ? dept.agents : { ...dept.agents, [v.agent.card]: { ...rec, days: rec.days + Math.max(0, (v.ended?.day ?? 0)), best: Math.max(rec.best, r.day), byRival } },
     last: r,
     ...(r.stars ? { stars: { ...dept.stars, [String(v.chapter)]: (dept.stars?.[String(v.chapter)] ?? 0) | r.stars } } : {}),
     ...(r.intelPoints ? { intelPoints: (dept.intelPoints ?? 0) + r.intelPoints } : {}),
@@ -1157,7 +1301,16 @@ export function fileReport(c: CompanyState, now: number): CompanyState {
     ...(r.referral ? { referrals: Math.min(FIELD.referralsMax, (dept.referrals ?? 0) + 1) } : {}),
     ...(v.chaperone ? { chaps: { ...dept.chaps, [v.chaperone.key]: (dept.chaps?.[v.chaperone.key] ?? 0) + 1 } } : {}),
   };
-  if (r.items?.length) out = addItems(out, r.items.map(d => ({ d, g: baseGrade(d) })), `${v.seed}:${v.day}`);
+  const up = itemUpgrades(v, dept);
+  if (r.items?.length) out = addItems(out, r.items.map((d, n) => ({ d, g: baseGrade(d) + (up[n] ? 1 : 0) })), `${v.seed}:${v.day}`);
+  // v2 P9: Industrial Espionage used for this rival; the Market Research briefs move on; P10: the Hall of Records.
+  if (r.spied) out = { ...out, spied: { ...out.spied, [String(v.chapter)]: true } };
+  out = { ...out, briefs: progressBriefs(briefsAt(c, dept, now), factsOf(v, r)) };
+  const hall = { ...out.hall };
+  if (r.terms && r.bosses > 0) hall.terms = { ...hall.terms, [String(v.chapter)]: Math.max(hall.terms?.[String(v.chapter)] ?? 0, r.terms) };
+  if (r.best) hall.offered = Math.max(hall.offered ?? 0, r.day);
+  if (Object.keys(hall).length) out = { ...out, hall };
+  if (r.stamps && v.tally.bosses >= 2 && Math.max(0, v.ended?.day ?? 0) >= OVERTIME.centuryDay) out = { ...out, polaroids: (out.polaroids ?? 0) + 1 }; // day 90: the gold-frame polaroid
   const { siteVisit: _done, ...rest } = next;
   return { ...rest, siteVisits: out };
 }
@@ -1215,7 +1368,7 @@ export const autoPrizePick = (v: Pick<SiteVisitState, 'seed' | 'day'>) => Math.f
 /** An event under Auto: its own rules (docs/58 §4.2): never a pact, never Red Tape; a prize game picks at random. */
 export function autoEvent(v: SiteVisitState): number {
   const e = currentEvent(v);
-  return e ? autoChoice(e, v, maxHpOf(v), v.event?.taken, v.event?.discount) : 0;
+  return e ? autoChoice(e, v, maxHpOf(v), v.event?.taken, eventDiscount(v)) : 0;
 }
 /** One Auto step (never a Red Tape nudge, never a door, never a filing): what the screen does when nobody taps. */
 export function autoStep(c: CompanyState): CompanyState {

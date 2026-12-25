@@ -23,6 +23,7 @@ import { GoalsStrip, type HomeLink } from './AwayGoals'; // v0.8 WP-05 / WP-11
 import { useDeskFold } from './polish/desk'; // v1.0 polish (R-063)
 import { collectAll, awaySummary } from '../engine/away'; // v0.8 WP-05
 import { DivisionSwitcher } from './Divisions';
+import { MarketIntelChip } from './siteVisit/Liaison';
 import { activeDivision, divisionsUnlocked } from '../engine/divisions';
 import { DirectorChair } from './Directors';
 import { Explainer, OrientationOffer, ScreenExplainer } from './help/Help';
@@ -92,6 +93,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
     /* v0.8 WP-11: with Directors on the board, the chair takes the "Next party" chip's place (the PLAY button names the party). */
     const chips = <div className={`v6-home-chips${hasDirectors ? ' v7-home-row' : ''}`}>
         {hasDirectors ? <DirectorChair company={company} act={act} n={d.n} /> : next && <div className="v6-chip"><span className="v6-label">Next party</span>{next.name}</div>}
+        <MarketIntelChip company={company} n={d.n} raidNo={raidNo} total={total} cleared={d.cleared} />{/* docs/58 §9.3: Competitor Analysis's Market Intelligence (information only) */}
         <button type="button" className="v6-chip" onClick={() => setOffice(true)}><span className="v6-label">{isInterim(d) ? 'Interim Supervisor · 25%' /* v0.8 WP-03 */ : d.manager ? `Supervisor Lv ${d.manager.level}` : d.cleared ? 'Hire a supervisor' : 'Supervisor'}</span>
           {d.manager ? <>Collect <UiIcon name="gold" />{abbreviate(income.gold)} <UiIcon name="soul" />{abbreviate(income.souls)}{income.items > 0 ? ` · ${income.items} gear` : ''}</> : d.cleared ? <>From <UiIcon name="gold" />{abbreviate(managerCost(d.n))}</> : 'Clear the dungeon to hire'}</button>
       </div>;
