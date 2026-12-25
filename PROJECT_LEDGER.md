@@ -3003,3 +3003,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - crew-proof parties (#11, accepted in `20261225-claude-decisions-003`).
 
   The release record follows from release.sh. [Work log](worklogs/claude/20261225-claude-v0112-001.md).
+
+<!-- change: 20261224-claude-v0112-live-001 -->
+### 20261224-claude-v0112-live-001 — v0.11.2 verified live
+- Date: 2026-12-24 (America/Chicago); actor: Claude; task: V0.11.2 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages a34b602 (bundle index-Bd5tosxJ.js) after 60 s. Live phone smoke: 54 passed .
