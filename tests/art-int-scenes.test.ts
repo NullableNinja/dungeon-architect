@@ -23,7 +23,8 @@ const KINDS: readonly StageKind[] = ['battle', 'boss_mini', 'boss_mid', 'boss_fi
 const NEW_THEMES = ['parking', 'callcentre', 'servers', 'hr', 'marketing', 'legal', 'executive'] as const;
 const KITS = [...THEME_IDS, 'postal', 'kitchen'];
 const DIRECTORY = 'tests/fixtures/saves';
-const FIXTURES = (readdirSync(DIRECTORY) as string[]).filter(name => name.endsWith('.json')).sort();
+// The v0.22 save gate's fixtures (v022-*, 20261225-claude-qa-rex-001) were made on the 13-theme build: no old cycle to keep.
+const FIXTURES = (readdirSync(DIRECTORY) as string[]).filter(name => name.endsWith('.json') && !name.startsWith('v022-')).sort();
 /** dungeonName as it was before doc 57 (six-theme cycle), for the save-compatibility check. */
 const oldName = (n: number, name: string) => (n > 6 ? `${name} ${'I'.repeat(Math.min(3, Math.ceil(n / 6)))}` : name);
 

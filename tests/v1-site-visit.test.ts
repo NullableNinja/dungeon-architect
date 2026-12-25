@@ -421,8 +421,8 @@ describe('saves: optional fields with repair; golden saves round-trip', () => {
     const dir = 'tests/fixtures/saves';
     for (const f of (readdirSync(dir) as string[]).filter(x => x.endsWith('.json'))) {
       const c = decodeSave(readFileSync(`${dir}/${f}`, 'utf8') as string);
-      expect(c.siteVisit, f).toBeUndefined();
-      expect(c.siteVisits, f).toBeUndefined();
+      // The v0.22 save gate's fixtures (v022-*) carry the Site Visit fields on purpose; the older ones have none.
+      if (!f.startsWith('v022-')) { expect(c.siteVisit, f).toBeUndefined(); expect(c.siteVisits, f).toBeUndefined(); }
       expect(decodeSave(encodeSave(c)), f).toEqual(c);
       // A golden save with a visit filed on it round-trips too.
       if (f === '8h.json') {

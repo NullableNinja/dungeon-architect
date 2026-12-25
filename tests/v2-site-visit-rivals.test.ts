@@ -317,7 +317,7 @@ describe('saves and determinism (docs/58 §16)', () => {
     const dir = 'tests/fixtures/saves';
     for (const f of (readdirSync(dir) as string[]).filter(x => x.endsWith('.json'))) {
       const c = decodeSave(readFileSync(`${dir}/${f}`, 'utf8') as string);
-      expect(c.siteVisits, f).toBeUndefined();
+      if (!f.startsWith('v022-')) expect(c.siteVisits, f).toBeUndefined(); // the v0.22 save gate's fixtures carry the department on purpose
       if (f !== '8h.json') continue;
       const ch3 = { ...c, siteVisits: { ...deptAt(c, 0) ?? { vouchers: 1, nextAt: null, started: 0, filed: 0, chapters: 1, best: {}, agents: {}, intel: 0 }, chapters: 3 } };
       const filed = fileReport(playOut(beginVisit(ch3, agent('ranger'), 0, { chapter: 3 })), 0);
