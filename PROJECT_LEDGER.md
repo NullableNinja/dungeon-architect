@@ -4432,3 +4432,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merges `20261225-claude-ca-copy2-001` (46b7ebe): 76 of 77 unused copy lines in the game (dossiers, CEO phase and victory lines, elite intros, Field Report headlines, stop lines, Walk past). Only the ledger conflicted.
 - **Decision (lead, delegated):** the copy's five Walk past flavour lines each name the room behind the door, which the player hasn't opened yet. So the Bullseye door shows the copy's label with one room-neutral line (`DOOR_WALK_LINE`) until ChatGPT item 28 brings neutral variants. The data and the per-seed pick are kept.
 - tsc 0; `site-visit-copy2` 14/14. Full gates in `release.sh 0.22.0`. [Work log](worklogs/claude/20261225-claude-v0220-002.md).
+
+<!-- change: 20261225-claude-ca-rest-001 -->
+### 20261225-claude-ca-rest-001 — Competitor Analysis: the walk's doorway layer (event rooms, the Bullseye's secret door, the CEO's door)
+- Date: 2026-12-25 UTC. Actor: Claude (engineer). Branch `claude/v1-ca-rest` from v0.22.0. Closes the P11 hand-back "the doors have a lookup but no doorway layer".
+- `src/v04/ui/siteVisit/doorways.tsx` (pure): a door at each stop where one belongs, from the visit's known day kinds (no random stream, no visit change). `STAND_INS.doors` lists the day kinds that get a door and each door kind's manifest ids (`{biome}_door` today), drawn through the existing `caUrl` lookup, else the CSS stand-in arch. CA-2 to CA-5's doors draw by manifest id alone.
+- The walk draws them past the agent's stop (off during fights). The Bullseye and CEO sheets cover the floor, so each sheet's kicker shows today's door as a badge from the same lookup. The CEO door's world no longer snaps back a day under its sheet.
+- Evidence: tsc 0; the 16 Site Visit suites + `ca1-art-wiring` 215 passed (new `v2-site-visit-doorways` 4); siteVisit.css baseline 556 → 567 (that entry only); build OK; screenshots at 390×844 DSF 2 looked at and fixed (sheet cover, snap-back, badge overlap). [Work log](worklogs/claude/20261225-claude-ca-rest-001.md).
+- Shared files touched: `tests/fixtures/css-baseline.json` (siteVisit.css entry only).
