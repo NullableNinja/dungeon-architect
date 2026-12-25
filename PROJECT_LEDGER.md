@@ -3653,3 +3653,27 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Themes:** `THEME_IDS` 6 → 13 in doc 57 order (D7 Level B13 … D13 Executive Floor, D14 Basement II). Saves: stored themes kept; a missing one repairs to the old six-cycle; old-cycle dungeons keep their numerals; loot pools and Site Visit chapters stay on the six. All 18 golden saves: every dungeon's theme and name unchanged. Draft copy from the ND JSON in dungeons.json/directors.json; the seven Lords reuse existing aura/ability mechanics (provisional). Fixed: mage and bard champion busts never showed (slot match); the champion intro card now shows the champion.
 - **Evidence:** `npx tsc --noEmit` 0; vitest 1755 passed / 75 skipped, 3 failed: the Directors seat count (fixed and rerun green) and two timing tests (threat read < 30 ms, a 5 s Spotlight test) that fail identically on 4c8f199 under this machine's load (load average 25–57); late-fix rerun 7 files 130 passed; `LONG_GUARDS=1` v10-balance 53 passed; `python3 -I tests/test_art_processor.py` 4 OK; `bake-paper-outline.py --check` exit 0; phone smoke (local config, port 4797) 55 passed, 1 failed: the a11y Big Call focus test on the phone project, which fails the same way against the 4c8f199 build; `npm run build` OK, entry chunk 1,348,923 → 1,463,213 B (gzip 411,636 → 433,792, the URL table of 553 new files), dist 32.0 → 45.7 MB, art cached on use (1360 → 1913 files), none precached. iPhone check: Playwright WebKit 27.2 (build 2359) with the iPhone 13 descriptor at 390×844 ×3; no physical iPhone or Simulator here.
 - **Open (Tommy / lead):** 13-seat boardroom rule; the seven Lords' own mechanics (their draft flavour lines describe doc 57's ideas); new-theme loot; a pre-doc-57 save past D13 gets a second "Basement II" at D14 (names only); board kits and supervisor busts are processed but not drawn yet (board renderer team).
+
+<!-- change: 20261225-claude-v0160-001 -->
+### 20261225-claude-v0160-001 — version 0.16.0: the art integration (battle scenes, seven new dungeons, P-B heroes)
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merges** the art integration branch (`20261225-claude-art-int-001`, 3401029; merge 04d5b60). That branch carries Tommy's PRs merged in order, each verified against its predecessor:
+  - item 14: #48 #53 #57 #58 #60 #59 #62 #63;
+  - item 15: #50 #55 #61 #64 #65 #66 #67;
+  - item 16: #47 #49 #51 #52 #54 #56.
+- **Conflicts:**
+  - The ledger: both sides kept.
+  - siteVisit.ts `chapterTheme`: on `ORIGINAL_THEME_IDS`, with wave 1's doc comment.
+  - VisitSheets: wave 1 had dropped the import, so its side is kept.
+- **A semantic fix git didn't flag:** the board build's `DEPTH_SHAPES` lacked the seven new themes (a tsc error).
+  - Added their doc 57 §2 shapes.
+  - `shapeFor` now picks by visit in the `THEME_IDS.length` cycle.
+  - tests/v12-board-shapes.test.ts follows the new table (D7–D21 and `unlockedShapes` at D9); the renovation case uses lanes.
+- **CSS baseline:** gains the art team's artint.css.
+- **Decisions:** logged in the [doc 43](docs/43_V1_PLAN.md) decisions log.
+- **Evidence on v1-int 04d5b60 + fix:**
+  - tsc clean;
+  - `LONG_GUARDS=1` v10-balance: 53/53;
+  - full vitest 1918 passed / 11 failed. Of those, the shape file passes 21/21 after the update, and v1-polish and v10-navigation pass alone under load.
+
+  [Work log](worklogs/claude/20261225-claude-v0160-001.md).

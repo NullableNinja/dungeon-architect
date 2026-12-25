@@ -81,8 +81,9 @@ describe('v0.12 shapes by depth (docs/53 §4.2) and the tile mix', () => {
   it('follows the depth table; Dungeon 1 keeps the ring; divisions are twin loops (Postal) and lanes (Kitchen)', () => {
     expect(shapeFor(1)).toBe('ring');
     expect([2, 3, 4, 5, 6].map(n => shapeFor(n))).toEqual(['run', 'loop', 'switchbacks', 'loop', 'run']);
-    expect([7, 8, 9, 10, 11, 12].map(n => shapeFor(n))).toEqual(['switchbacks', 'braids', 'twin', 'lanes', 'twin', 'switchbacks']);
-    expect([13, 14, 15, 16, 17, 18, 19, 25].map(n => shapeFor(n))).toEqual(['lanes', 'twin', 'run', 'twin', 'lanes', 'braids', 'lanes', 'lanes']);
+    // doc 57: D7–D13 are the seven new dungeons' first visits (§2's shapes); the six originals come back from D14.
+    expect([7, 8, 9, 10, 11, 12, 13].map(n => shapeFor(n))).toEqual(['switchbacks', 'lanes', 'loop', 'loop', 'run', 'braids', 'run']);
+    expect([14, 15, 16, 17, 18, 19, 20, 21, 25].map(n => shapeFor(n))).toEqual(['switchbacks', 'braids', 'twin', 'lanes', 'twin', 'switchbacks', 'run', 'twin', 'switchbacks']);
     expect(DEPTH_SHAPES.basement).toEqual(['loop', 'switchbacks', 'lanes']);
     expect(shapeFor(3, 'postal')).toBe('twin');
     expect(shapeFor(1, 'kitchen')).toBe('lanes');
@@ -278,8 +279,8 @@ describe('v0.12 reshape on update (decision 3) and the save migration', () => {
 describe('v0.12 Remodel: Renovate the floor plan', () => {
   it('lets the player pick any unlocked shape; sells components back at the Remodel rate; locked during a raid there', () => {
     let c = company('reno-a', 9);
-    expect(unlockedShapes(c)).toEqual(['ring', 'loop', 'run', 'braids', 'switchbacks', 'twin']);
-    expect(renovateBlock(c, 3, 'lanes')).toMatch(/not unlocked/);
+    expect(unlockedShapes(c)).toEqual(['ring', 'loop', 'run', 'switchbacks', 'lanes']); // doc 57 depth table to D9
+    expect(renovateBlock(c, 3, 'twin')).toMatch(/not unlocked/);
     expect(renovateBlock(c, 3, 'loop')).toMatch(/already/);
     const before = dungeonOf(c, 3);
     c = { ...c, gold: 1_000_000 };
@@ -287,9 +288,9 @@ describe('v0.12 Remodel: Renovate the floor plan', () => {
     c = buyComponent(c, 3, 'minion_room' as never, corridor);
     const paid = dungeonOf(c, 3).tiles[corridor]!.paid!.gold;
     const gold = c.gold;
-    const out = renovateFloorPlan(c, 3, 'twin');
+    const out = renovateFloorPlan(c, 3, 'lanes');
     const d = dungeonOf(out, 3);
-    expect(d.shape).toBe('twin');
+    expect(d.shape).toBe('lanes');
     expect(out.gold).toBe(gold + Math.floor(paid / 2));
     expect(bag(d)).toBe(bag(before));
     expect(validateLayout(d)).toEqual([]);
