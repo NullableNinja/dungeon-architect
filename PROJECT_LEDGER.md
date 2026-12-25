@@ -3765,3 +3765,28 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Saves:** new fields optional and repaired; 16 agents with 40 items under 6 KB; a filed report now keeps each agent's pins (a P7 slip).
 - **Evidence:** `tsc` 0; vitest 137 files, 1929 passed / 0 failed / 76 skipped; LONG guards 52 passed / 1 failed (the known "every envelope opened", idle 38.5 vs 37.5, same as the base); build OK (main 1,416.95 kB; SiteVisitScreen 219.69 kB); 12 validators PASS; `site-visit.e2e.mjs` 10 passed (port 4823; new: recruit, Merge all, Auto-equip, the Album, Send with the Chaperone); screenshots `/tmp/claude-0/s/497567161513/scratchpad/ca-v2-w2/shots/p8-*.png`. [Work log](worklogs/claude/20261225-claude-ca-v2-p8-001.md).
 - **Shared files touched:** `tests/fixtures/css-baseline.json` (my sheet only). **Open:** the card-share guard; the Chaperone's run-skill echo; stand-in art for items and agents; P9–P11.
+
+<!-- change: 20261225-claude-chatgpt-queue-004 -->
+### 20261225-claude-chatgpt-queue-004 — ChatGPT queue items 24–27 and doc 63; item 18 CA-2 to CA-5 GO
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Docs only.
+- New [doc 63](docs/63_CHATGPT_WAVE4.md) and four [queue](docs/CHATGPT_QUEUE.md) items:
+  - 24, the Package C ladder tuning;
+  - 25, the Competitor Analysis Auto-pick card-share study;
+  - 26, the board-shape review and exploit probe;
+  - 27, the v1.0 store kit art.
+- Item 18 opens CA-2 to CA-5, since the item 16 rollout is merged.
+- Items 17–23 have been delivered (PRs #68–#76) and are with the integration team. [Work log](worklogs/claude/20261225-claude-chatgpt-queue-004.md).
+
+<!-- change: 20261225-claude-v0170-001 -->
+### 20261225-claude-v0170-001 — version 0.17.0: Competitor Analysis wave 2 (cards, Mergers, Field Agents)
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merges** wave 2 (`20261225-claude-ca-v2-p7-001`, 9ffa86e; `…-p8-001`, bce3c2b; merge 83ba894) onto v0.16.0.
+- **Conflicts:**
+  - The ledger: both sides kept.
+  - siteVisit.ts: wave 2's file, with the main side's only two edits (the doc 57 `ORIGINAL_THEME_IDS` import and `chapterTheme`) re-applied.
+- **Evidence on v1-int 83ba894:**
+  - tsc clean; build OK;
+  - vitest 2002 passed / 76 skipped / 0 failed;
+  - `LONG_GUARDS=1` v10-balance: 53/53;
+  - site-visit.e2e plus the fresh tab tour: 10 passed.
+- **Decision:** the card-share guard is accepted as a watch item; logged in the [doc 43](docs/43_V1_PLAN.md) decisions log. [Work log](worklogs/claude/20261225-claude-v0170-001.md).
