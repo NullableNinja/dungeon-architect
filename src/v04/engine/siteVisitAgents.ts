@@ -34,6 +34,10 @@ export const personalityOf = (card: string): PersonalityId => PERSONALITY_IDS[Ma
 export const perkCard = (p: PersonalityId) => `perk_${p.toLowerCase()}`;
 export const personalityName = (p: PersonalityId) => CONTENT.adventurers.personalities.find(x => x.id === p)?.name ?? p.charAt(0) + p.slice(1).toLowerCase();
 export const rosterOf = (d: SiteVisitDept | null | undefined): FieldAgent[] => d?.roster ?? [];
+/** v0.22 QA VQ-02: `card` was already filed as a second copy of `agent` (its Training point is paid). */
+export const copyFiled = (agent: FieldAgent | undefined, card: string) => !!agent && agent.card !== card && (agent.copies ?? []).includes(card);
+/** v0.22 QA VQ-02: recruiting `card` onto a held slot would pay a Training point now (a Case Files card not filed yet). */
+export const copyPays = (c: Pick<CompanyState, 'album'>, agent: FieldAgent | undefined, card: string) => !!agent && agent.card !== card && !copyFiled(agent, card) && (c.album?.[card] ?? 0) >= 1;
 export const agentOnRoster = (d: SiteVisitDept | null | undefined, card: string) => rosterOf(d).find(a => a.card === card);
 
 // ---------------------------------------------------------------- recruiting (docs/58 §5.1 [C7])
@@ -50,7 +54,13 @@ export function recruitHero(c: CompanyState, hero: { card: string; cls: ClassId;
   const held = roster.find(a => slotKey(a.card) === key);
   if (held) {
     if (held.card === hero.card && !opts.seniority1) fail('Already on the roster.');
-    const agent = { ...held, points: (held.points ?? 0) + 1 };
+    // v0.22 QA VQ-02 (change 20261225-claude-qa-vera-002): a second copy pays its Training point once; the same
+    // applicant came back every visit and paid again. A referral (it spends one) still pays.
+    // Walk-ins (no Case Files card) are not copies: docs/58 §5.1 takes agents from beaten heroes filed in Case Files.
+    if (!opts.seniority1 && copyFiled(held, hero.card)) fail('Already filed as a second copy.');
+    if (!opts.seniority1 && !((c.album?.[hero.card] ?? 0) >= 1)) fail('Only a hero in your Case Files can be filed as a second copy.');
+    const copies = held.card === hero.card || (held.copies ?? []).includes(hero.card) ? held.copies : [...(held.copies ?? []), hero.card];
+    const agent = { ...held, points: (held.points ?? 0) + 1, ...(copies?.length ? { copies } : {}) };
     return { company: { ...c, siteVisits: { ...dept, roster: roster.map(a => (a === held ? agent : a)) } }, agent, duplicate: true };
   }
   if (roster.length >= FIELD.rosterMax) fail('The roster is full.');

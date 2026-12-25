@@ -276,6 +276,7 @@ export function repairSiteVisits(raw: unknown): SiteVisitDept | undefined {
       slots.add(slot);
       const ag: FieldAgent = { card: a.card, cls, name: a.name.slice(0, 60), look: a.look.slice(0, 80), personality: (PERSONALITY_IDS as readonly unknown[]).includes(a.personality) ? a.personality as PersonalityId : 'METHODICAL' };
       const pts = int(a.points, 0, 99); if (pts) ag.points = pts;
+      if (Array.isArray(a.copies)) { const cp = [...new Set(a.copies.filter((k): k is string => typeof k === 'string' && k.length <= 80 && k !== a.card))].slice(0, 64); if (cp.length) ag.copies = cp; } // VQ-02
       if (isObj(a.training)) {
         const t = a.training, tr: NonNullable<FieldAgent['training']> = {};
         if (typeof t.start === 'string' && visitCard(t.start) && !visitCard(t.start)!.hidden && !visitCard(t.start)!.cls) tr.start = t.start;
