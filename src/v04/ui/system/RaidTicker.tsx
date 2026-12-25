@@ -1,0 +1,73 @@
+// Raid event cards move to the ticker (Package D §7, prototype 05 and the 06 board's ticker; D2-09 "the info lane to
+// the ticker"). The board's floating event cards covered the tiles the player was watching; now each event (icon,
+// headline, the one line of why, a stamp for big moments) takes the yellow ticker strip under the board for its
+// moment, one at a time, timed by speed as before, and the strip falls back to the narration line between events.
+// Tap the strip to move on. Presentation only: the same eventCards.ts mapping and queue, no new state.
+//
+// Cheap: the ticker reads the raid it is given (no store subscription); a card change re-renders this strip only.
+import { useEffect, useReducer, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import type { CompanyState } from '../../engine/company';
+import type { Landing, RaidState } from '../../engine/raid';
+import { announce } from '../a11y/announce';
+import { EventIconArt } from '../events/EventLayer';
+import { EMPTY_QUEUE, cardDurationMs, cardsForChange, cardsForEntry, queueReducer, type EventCard } from '../events/eventCards';
+import './ticker.css';
+
+const LEAVE_MS = 160;
+
+export function RaidTicker({ raid: r, speed, autopilot, ready, blocked, children }: {
+  company?: CompanyState; raid: RaidState; speed: number; autopilot: boolean;
+  /** the token has landed (cards wait while the die tumbles and the token hops) */ ready: boolean;
+  /** a battle or a pick holds the screen: whatever is showing is filed */ blocked: boolean;
+  /** the narration strip, shown between events */ children: ReactNode;
+}) {
+  const seen = useRef<WeakSet<Landing> | null>(null);
+  if (!seen.current) seen.current = new WeakSet(r.log);
+  const prev = useRef(r);
+  const pending = useRef<EventCard[]>([]);
+  const serial = useRef(0);
+  const [waiting, setWaiting] = useState(0);
+  const [q, dispatch] = useReducer(queueReducer, EMPTY_QUEUE);
+  const [leaving, setLeaving] = useState(false);
+
+  useEffect(() => {
+    const before = prev.current; prev.current = r;
+    const cards = before === r ? [] : cardsForChange(before, r, `c${++serial.current}`);
+    for (const e of r.log) {
+      if (seen.current!.has(e)) continue;
+      seen.current!.add(e);
+      cards.push(...cardsForEntry(e, `e${++serial.current}`));
+    }
+    if (cards.length) { pending.current.push(...cards); setWaiting(w => w + 1); }
+  }, [r]);
+  useEffect(() => {
+    if (!ready || blocked || !pending.current.length) return;
+    dispatch({ type: 'push', cards: pending.current }); pending.current = [];
+  }, [ready, blocked, waiting]);
+  useEffect(() => { if (blocked) { dispatch({ type: 'flush' }); setLeaving(false); } }, [blocked]);
+
+  const current = blocked ? null : q.current;
+  const ms = current ? cardDurationMs(current, speed, autopilot, q.queue.length) : 0;
+  useEffect(() => { if (current) announce(`${current.headline}. ${current.why}`); }, [current?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!current) return;
+    const t = window.setTimeout(() => setLeaving(true), ms);
+    return () => window.clearTimeout(t);
+  }, [current?.key, ms]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!leaving) return;
+    const t = window.setTimeout(() => { setLeaving(false); dispatch({ type: 'next' }); }, LEAVE_MS);
+    return () => window.clearTimeout(t);
+  }, [leaving]);
+
+  // No wrapper: the strip stays a direct child of the raid screen (v05.css skips it under the battle overlay).
+  if (!current) return <>{children}</>;
+  return <button type="button" key={current.key} className={`v6-ticker w7-strip ds-ticker ds-ticker--${current.tone}${current.stamp ? ' is-big' : ''}${leaving ? ' is-leaving' : ''}`}
+      style={{ '--ticker-ms': `${ms}ms` } as CSSProperties} data-ticker-card={current.key} data-testid="raid-ticker" data-a11y="announced" onClick={() => setLeaving(true)}
+      aria-label={`${current.headline}. ${current.why} Tap for the next.`}>
+      <span className="ds-ticker-art" aria-hidden="true"><EventIconArt card={current} /></span>
+      <span className="ds-ticker-text"><b>{current.headline}</b><small>{current.why}</small></span>
+      {current.stamp && <span className="ds-ticker-stamp" aria-hidden="true">{current.stamp}</span>}
+      <i className="ds-ticker-timer" aria-hidden="true" />
+    </button>;
+}

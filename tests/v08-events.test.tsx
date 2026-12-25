@@ -164,10 +164,11 @@ describe('v0.8 events: rendering', () => {
     const hit = renderToStaticMarkup(<EventArt card={{ ...card('t'), icon: { type: 'trap', id: 'spikes' }, fx: { id: 'hit_spark' } }} ms={800} />);
     expect(hit).toContain('data-fx="hit_spark"');
   });
-  it('the raid board mounts the event layer', () => {
+  it('the raid board no longer floats event cards over the tiles: they take the ticker (Package D §7); the layer still renders alone', () => {
     const c = startRaid(newCompany('mount'), 1);
     const html = renderToStaticMarkup(<RaidView company={c} act={() => {}} speed={1} onSpeed={() => {}} autopilot="off" onAutopilot={() => {}} />);
-    expect(html).toContain('event-layer');
+    expect(html).not.toContain('event-layer');
+    expect(html).toContain('w7-strip'); // the ticker strip, showing the narration between events
     expect(renderToStaticMarkup(<EventLayer company={c} raid={c.raid!} speed={1} autopilot={false} ready blocked={false} />)).toContain('event-layer');
   });
 });

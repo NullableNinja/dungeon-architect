@@ -38,7 +38,7 @@ function FxStateFrame({ id, state }: { id: string; state: string }) {
     style={{ backgroundImage: `url("${url}")`, backgroundSize: `${n * 100}% 100%`, backgroundPosition: `${n > 1 ? (i / (n - 1)) * 100 : 0}% 0%` }} />;
 }
 
-function EventIconArt({ card }: { card: EventCard }) {
+export function EventIconArt({ card }: { card: EventCard }) {
   const i = card.icon.type === 'incident' && !v1ArtUrl(`incident_${card.icon.id}`) ? card.icon.fallback : card.icon;
   if (i.type === 'incident') return <img className="v5-icon v5-icon-tile" src={v1ArtUrl(`incident_${i.id}`)} alt="" aria-hidden="true" draggable={false} />;
   if (i.type === 'trap') return <TrapIcon trap={i.id} />;

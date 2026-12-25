@@ -4563,3 +4563,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Not changed (the engine team's call per the prototype): how soon the first paycheck arrives; no rule, price or save field changes.
 - Evidence: new tests/pkgD-first-paycheck.test.tsx 5/5 + the lint. Screenshots `02-paycheck-*` (full, reduced, mid-collect) looked at.
 - [Work log](worklogs/claude/20261225-claude-pkgD-rest-005.md).
+
+<!-- change: 20261225-claude-pkgD-rest-006 -->
+### 20261225-claude-pkgD-rest-006 — Package D rest: raid event cards move to the ticker
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Branch `claude/v1-pkgd-rest`; version unchanged.
+- **Raid event cards move to the ticker (prototype 05/06, D2-09):** the cards that popped over the board (covering the tiles being watched) and stacked into a feed now take the yellow ticker strip under the board, one at a time: the event's icon, its headline in the tone's ink (teal-dark good for you, tomato-ink good for them, ink-2 neutral), the one line of why, the stamp for big moments, and a timer bar. Same `eventCards.ts` mapping, queue and timing by speed; the cards still wait for the token to land and are filed when a battle or a pick opens; tap the strip for the next. Between events the strip shows the narration line as before (same box, so the controls never jump). Reduced motion: no slide, no timer bar. The board's recent-events feed is retired with the floating card.
+- New: `src/v04/ui/system/RaidTicker.tsx` and `system/ticker.css` (tokens only). **RaidView edit is the mount only** (3 lines: the EventLayer line out, the narration strip wrapped in `<RaidTicker>`, the import). `events/EventLayer.tsx` is unchanged except `EventIconArt` is exported; the layer still renders on its own (BattleControls uses its art).
+- Shared files touched: RaidView.tsx (mount), events/EventLayer.tsx (one `export`), tests/v08-events.test.tsx (the mount test now checks nothing floats over the board).
+- Evidence: new tests/pkgD-ticker.test.tsx 2/2; the 12 files that render the raid or the event layer + the lint 238/238. Screenshots `03-ticker-card-*` looked at (fixed: the narration strip's flex layout beat the event grid; the tone colour was overridden; long headlines now wrap to two lines).
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-006.md).
