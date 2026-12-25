@@ -10,6 +10,7 @@ Each delivered biome has four places for each fight kind. The manifest records t
 | SC-4 | Sewer Services | [16 scenes](contact_sewer.webp) |
 | SC-5 | Foundry Works | [16 scenes](contact_foundry.webp) |
 | SC-6 | Arcane Tower | [16 scenes](contact_tower.webp) |
+| SC-7 | Purgatory Postal Service | [16 scenes](contact_postal.webp) |
 
 [Final-boss scene comparison](contact_all.webp)
 

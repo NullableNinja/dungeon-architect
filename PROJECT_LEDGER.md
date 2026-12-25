@@ -3047,3 +3047,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Delivered 12 new Arcane Tower stage sources totaling 2,535,594 bytes, four retained references, 16 manifest slots and the updated contact sheets.
 - The scoped validator passes 16 Tower slots and the cumulative validator passes 96. New floor starts span y582–690. The maximum distance to the strongest horizon band is 22 px. Strong luminance edges cover at most 0.327% of the decoded floor sample. The closest same-kind thumbnails differ by 25.91/255 in mean RGB distance. All 16 scenes were reviewed at 390 px with two combatant silhouettes. [Work log](worklogs/codex/20261225-codex-stages-tower-001.md).
 - Claude owns processing and runtime scene selection.
+
+<!-- change: 20261225-codex-stages-postal-001 -->
+### 20261225-codex-stages-postal-001 — Item 14 SC-7 Purgatory Postal Service
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/stages-postal` from the SC-6 topic.
+- Delivered 12 new Doc 56 source scenes and 16 manifest slots, including the four existing variant-1 references. Updated the cumulative stage gallery and added the biome contact sheet.
+- The scoped and cumulative source validators pass, and all 16 decoded stages were reviewed at 390 px with two silhouettes. [Work log](worklogs/codex/20261225-codex-stages-postal-001.md).
+- Ready for review. Claude owns the deterministic scene selection and art processor integration.
