@@ -4238,3 +4238,11 @@ Each commit must include at least one new change marker. Include date/time with 
   - The proposal's full version (faces and the tray on the Dungeons board itself) needs Package A's Dungeons screen.
   - Best team / Upgrade posts and ×1/×10/Max upgrades are not built.
   - Undo does not re-call a temp that a drop sent home.
+
+<!-- change: 20261225-claude-v0200-001 -->
+### 20261225-claude-v0200-001 — version 0.20.0: board kit art on the Board Stage, staffing drag-and-drop
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- Merges the board-kit team's branch (135750d `20261225-claude-boardkit-001`, eda14cf `20261225-claude-staffdrag-001`) on 0cd5b60. The merge was clean, so the tree matches the one the agent gated.
+- Agent gates on that tree: tsc clean; vitest 2131 passed / 77 skipped; `LONG_GUARDS=1` v10-balance 54/54; build; 16 validators PASS; bake check 0 to bake; e2e 76 passed, 1 flaky, 1 skipped.
+- fps under 4× throttle on a loaded host stays within ±10% of v0.19.0. The 42 ms median-frame fallback drops props and decals. A real-phone check is still open.
+- Full gates in `release.sh 0.20.0`. Package A becomes v0.21.0. [Work log](worklogs/claude/20261225-claude-v0200-001.md).
