@@ -22,7 +22,7 @@ import { incidentCard, INCIDENT_ICON } from '../src/v04/ui/BattleControls';
 import { RARITY_LETTER } from '../src/v04/ui/GearScreen';
 import { AwaySheet } from '../src/v04/ui/AwayGoals';
 import { HomeScreen } from '../src/v04/ui/HomeScreen';
-import { HandbookDrawer } from '../src/v04/ui/help/Help';
+import { HandbookDrawer } from '../src/v04/ui/help/HandbookDrawer'; // v1.0 W8 C10: the drawer is its own chunk
 import { FIRST_HOME_MARK } from '../src/v04/ui/guide/Cues';
 import { endTour, startTour } from '../src/v04/ui/guide/Spotlight';
 import { DEPARTMENT_TOURS, stepTour } from '../src/v04/ui/guide/tours';

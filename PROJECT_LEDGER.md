@@ -4835,3 +4835,66 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Actor: Claude (QA). Branch `claude/v1-qa-vera`. Area: Package A (Projects); engine only. Fixed at the lead's request; VQ-26 and VQ-29 (save-code rerolls) deferred past v1.0 by the lead.
 - **Medium, fixed:** crew HP was kept per monster with a missing entry read as full, so a monster posted mid-run fought at 100% (stamina 97% → 100%). A run now records the crew stationed at its start (`crew`, saved and repaired), and only they fight; moved crew keep their HP. Takeover gets the same rule. Old saves keep the old rule. No value changed.
 - Evidence: tests/v022-qa-vera-04.test.ts 3/3 (3 failed before); vitest 2,383 passed / 0 failed; `LONG_GUARDS` 54/54; tsc 0; build OK; `pkga.e2e` 6/6. [Work log](worklogs/claude/20261225-claude-qa-vera-008.md).
+
+<!-- change: 20261225-claude-v1-backlog-001 -->
+### 20261225-claude-v1-backlog-001 — v1.0 W8 (C10): Handbook, art table and reward reveal out of the first screen
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team); branch v1-backlog on claude/focused-ptolemy-0g8hln 986fd0e.
+- Entry chunk 1,709.85 → 1,485.03 kB raw (511.52 → 481.70 kB gzip). The Handbook drawer and page bodies (23.6 kB) and the reward reveal (7.6 kB) are now their own chunks, prefetched on idle. The art URL table is compacted in builds (`scripts/art-table.mjs`) and stays synchronous. The CSS is byte-identical. Doc 46 §6, doc 43 W8.
+- **Evidence:** tsc 0; the affected suites pass, plus the new `v1-art-table` and `v1-lazy-chunks` tests; art loads with 0 errors on the built page. Timings were not settled: the A/B probe ran at load average 72–81 on 4 cores (numbers in the work log).
+- **Shared files touched:** `RaidView.tsx` (one import), `lazyScreens.ts`, `main.tsx`, `StatementJuice.tsx`, `memoLog.ts`. [Work log](worklogs/claude/20261225-claude-v1-backlog-001.md).
+
+<!-- change: 20261225-claude-v1-backlog-002 -->
+### 20261225-claude-v1-backlog-002 — v1.0 W7 R-057: "Staff it" on threat rows
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team); branch v1-backlog.
+- On the Incident Report, each threat row that reads Unstaffed or Risky gets a one-tap "Staff it" (`ui/staffIt.ts`). It takes the strongest break-room monsters for the gate's open seats, or swaps out the weakest seat for a stronger one. It works only on that dungeon, built from `station`, `monsterPower` and `staffAll` (`only`). It is disabled with the reason when nobody stronger is free or a fight is on. Doc 43 W7.
+- **Evidence:** `tests/v1-staff-it.test.tsx` 4/4; `v1-a11y` and `v08-threat-advice` pass (one timeout under load, which passes alone); tsc 0.
+- **Shared files touched:** `RaidView.tsx` (one prop), `Threat08.tsx`. [Work log](worklogs/claude/20261225-claude-v1-backlog-002.md).
+
+<!-- change: 20261225-claude-v1-backlog-003 -->
+### 20261225-claude-v1-backlog-003 — v1.0 W7: line pools, second pass
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team); branch v1-backlog. Copy is Claude's draft for the narrative owner.
+- **Workplace Incident captions:** each incident rotates 6 lines (`lines.json` `incidents`).
+- **Retried story slots:** a story party back at a retried slot says new intro and mid-boss lines (`storyRetry`). The slot's losses since its last win are saved in a new optional field, `DungeonState.slotLosses`; old saves load unchanged.
+- **Staff cameos:** the promotion ceremony's two cameos, the smith, payroll and the recruiter take a new line on every visit (`staffKey` ending in `#`; their staff grow to 11–12 lines each). Everything uses the existing no-repeat rotation (`lineBag.ts`). Doc 43 W7.
+- **Evidence:** the new `tests/v1-line-pools-2.test.ts` passes 6/6; content-gate and v1-line-pools pass 131/131; the save, raid, battle-control and staffing suites pass 231/231; tsc 0.
+- **Shared files touched:** `V04App.tsx`, `BlacksmithScreen.tsx`, `CompanyScreen.tsx` and `TavernScreen.tsx` (one key each, two in V04App and Blacksmith); `BattleView.tsx` (the caption); `StaffCameo.tsx`; `raid.ts` (settle and one call); `dungeon.ts` (one optional field); `tests/perf-lazy-screens.test.tsx` (the per-visit recruiter quote is left out of the lazy/eager comparison). [Work log](worklogs/claude/20261225-claude-v1-backlog-003.md).
+
+<!-- change: 20261225-claude-v1-backlog-004 -->
+### 20261225-claude-v1-backlog-004 — v1.0 W2 R-074 (Decision 9): the active-play streak bonus
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team); branch v1-backlog. The values are the lead's (delegated) call and are logged in doc 43's decisions table. This is a material balance rule, for Tommy's playtest.
+- **The rule:** time at the desk without a break adds +1% raid gold (win pot and consolation) every 6 minutes, up to +10% after an hour. A 20-minute session tops out at +3%. The streak cools off after 30 minutes with no action. Losses and Leaves never touch it.
+- **Code:** `engine/activeStreak.ts`; optional `CompanyState.activeStreak`, repaired on load (old saves load unchanged); `RaidOutcome.streakPct`. The app's act chain and the 40 h driver (`tools/sim/marcus.ts`, which runs the continuous and idle guards) stamp presence the same way. The stock `simulatePacing` leaves the streak out, as a conservative lower bound: its early probes (`v08-board-bites` fork value) build their companies from it.
+- **First design rejected:** a raid-count version (+1% a raid, capped at +10%) broke the idle-schedule guard (idle depth at 40 h, D40 against 39.75).
+- **Evidence:** `LONG_GUARDS=1` v10-balance 54/54 (582 s, 4 seeds pace-a–d); `tests/v1-active-streak.test.ts` 4/4; tsc 0.
+- **Shared files touched:** `company.ts`, `save.ts`, `raid.ts`, `tools/sim/marcus.ts`, `V04App.tsx` (the act chain). [Work log](worklogs/claude/20261225-claude-v1-backlog-004.md).
+
+<!-- change: 20261225-claude-v1-backlog-005 -->
+### 20261225-claude-v1-backlog-005 — Deferred fixes: trap kind keeps its permit, Review thumbnails, Undo recalls a temp
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team); branch v1-backlog. This closes open items of `20261225-claude-remodel-drag-001` and `20261225-claude-staffdrag-001`.
+- **Lead decision 3:** a tray trap dropped on a trap of another kind changes its kind in place (`retrapTile` and a `retrap` op). The trap keeps its permits, the gold paid, its fit-out and its level, so a standard trap stays free. Any other component dropped on a trap is still a remove and a buy.
+- **Remodel Review:** the screen opens with Before and After floor-plan thumbnails (`PlanThumb`): inline SVG on the board's own route, with the changed slots ringed and an accessible summary. No stylesheet changed.
+- **Arrange posts:** Undo puts back the guards and also the temps a drop sent home (`undoStaff`).
+- **Evidence:** `tests/v1-backlog-fixes.test.tsx` 5/5; v19-staffing-drag, v091-polish, v13-remodel-drag, v13-remodel-drag-ui and v09-remodel pass 74/74; tsc 0.
+- **Shared files touched:** `engine/franchise.ts` (one function), `engine/remodel.ts` (the op and the `dropOps` branch), `ui/FranchiseEditor.tsx` (thumbnails and one prop), `ui/drag/staffDrop.ts`, `ui/drag/StaffingBoard.tsx` (two lines). [Work log](worklogs/claude/20261225-claude-v1-backlog-005.md).
+
+<!-- change: 20261225-claude-v1-backlog-006 -->
+### 20261225-claude-v1-backlog-006 — Merge origin/claude/v1-next (f272692) into the v1.0 backlog branch, re-gated
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team). This is a merge, not a rebase. Backlog items -001…-005 now sit on the integration.
+- **Handbook:** the lazy Handbook chunk carries the new pages (B7 and Package A; 50 page titles in the core).
+- **Reward reveal:** the lazy reveal carries Package D's reward ladder.
+- **Staff it:** stays on the Incident Report. The raid chip is untouched.
+- **Streak bonus:** it now has a row on Package A's results statement.
+- **CSS:** byte-identical to the integration's (an import added to keep the sheet order).
+- **Evidence:** tsc 0; vitest 2398 passed, 0 failed, 78 skipped; `LONG_GUARDS=1` v10-balance + pkgA-balance 55/55; build OK; 16 validators PASS; phone e2e (port 4853) 107 passed, 1 skipped, 0 flaky.
+- **Performance:** entry chunk 1,825.87 → 1,607.29 kB raw (550.86 → 522.17 kB gzip). Cold Defend ready 4645 → 4500 ms (4× CPU, 390×844, 7 interleaved runs).
+- **Shared files touched in the merge:** `results/Statement.tsx` (one row), `tests/v1-explain.test.tsx` (lazy-chunk imports and preload). [Work log](worklogs/claude/20261225-claude-v1-backlog-006.md).
+
+<!-- change: 20261225-claude-v1-backlog-007 -->
+### 20261225-claude-v1-backlog-007 — Second merge of origin/claude/v1-next (f5a823a) into the v1.0 backlog branch, re-gated
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team). This is a merge, not a rebase, on top of bbe4a9a.
+- **Line pools:** class voices (the wire team) and story-party retry lines are combined in `partyQuotes`.
+- **Pop-ups:** the promotion and statement Takeovers (the pop-up family) keep the per-visit cameos and the first-load confetti.
+- **CSS:** byte-identical to the integration's.
+- **Evidence:** tsc 0; vitest 2431 passed, 0 failed, 130 skipped; `LONG_GUARDS=1` v10-balance + pkgA-balance 55/55; build OK; 16 validators PASS; phone e2e (port 4853) 107 passed, 1 skipped, 0 flaky.
+- **Entry chunk:** 1,833.58 → 1,615.02 kB raw (554.01 → 525.35 kB gzip). Nothing was pulled back into it. [Work log](worklogs/claude/20261225-claude-v1-backlog-007.md).
+

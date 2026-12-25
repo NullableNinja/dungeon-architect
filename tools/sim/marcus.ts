@@ -21,6 +21,7 @@ import { EMPIRE_RULES } from '../../src/v04/engine/branchRules'; // Package C ru
 import { monsterRarity } from '../../src/v04/engine/recruit';
 import { talentsOwned } from '../../src/v04/engine/talents';
 import { takeProjectSeconds } from '../../src/v04/engine/projects'; // Package A 07
+import { streakPresence } from '../../src/v04/engine/activeStreak'; // v1.0 W2 R-074
 
 export interface Schedule {
   /** Minutes of active play per session (Infinity = continuous, like `simulatePacing`). */
@@ -168,6 +169,7 @@ function driveRun(seed: string, o: DriverOptions): DriverResult {
     // Session boundaries: when a session's play time is used up, jump the real clock to the next session.
     if (real - sessionStart >= sessionMs) { sessionStart = Math.ceil((real + 1) / gap) * gap; real = sessionStart; }
     const now = real;
+    c = streakPresence(c, now); // v1.0 W2 R-074: the player is here (the app stamps every action the same way)
     for (const d of c.dungeons) if (d.manager) { const g = c.gold; c = claimIncome(c, d.n, now, addXp); book('supervisor', c.gold - g); }
     peek();
     if (opts.dailies) {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "note": "v1.0 W7 line pools (Doc 43 W7, R-020). The game rotates each pool without repeating a draw until the pool is used.",
+  "note": "v1.0 W7 line pools (Doc 43 W7, R-020). The game rotates each pool without repeating a draw until the pool is used. v1.0 W7 second pass: \"incidents\" holds a Workplace Incident's fire lines (the first of each is the engine's own), and \"storyRetry\" holds a story party's lines for a retried slot.",
   "pools": {
     "trapHit": [
       "Another expense report, claimed by the {trap}.",
@@ -412,5 +412,221 @@
       "Another moment goes to getting feet out of the mesh.",
       "The party stays put while someone tries a different knot."
     ]
+  },
+  "incidents": {
+    "fire_drill": [
+      "Fire drill! Everyone files out to the car park and loses a turn.",
+      "Fire drill! Both sides line up by the bins and wait to be counted.",
+      "Fire drill! The alarm is a test. The queue for the stairs is not.",
+      "Fire drill! Facilities is timing the evacuation. Nobody is enjoying it.",
+      "Fire drill! Heroes and monsters share a fire exit and avoid eye contact.",
+      "Fire drill! The warden has a clipboard and nobody is allowed back in yet."
+    ],
+    "coffee_break": [
+      "Coffee break! Your crew tops up on something hot and bitter.",
+      "Coffee break! The kettle has spoken. Your crew feels almost human.",
+      "Coffee break! Someone finally cleaned the mug. Morale rises slightly.",
+      "Coffee break! Your crew takes it black, like the dungeon.",
+      "Coffee break! The biscuit tin is open. Productivity can wait ten seconds.",
+      "Coffee break! The good beans, for once. Nobody asks where they came from."
+    ],
+    "team_building": [
+      "Team-building! The adventurers catch each other and feel much better about it.",
+      "Team-building! The party shares one strength and one weakness. Mostly weaknesses.",
+      "Team-building! The heroes do a trust fall. Everyone is caught. Disappointing.",
+      "Team-building! The party builds a raft out of feelings. It floats.",
+      "Team-building! The heroes hold hands and breathe. Your crew waits politely.",
+      "Team-building! Someone brought a talking stick. The party talks. A lot."
+    ],
+    "hr_complaint": [
+      "HR complaint upheld! Hero shields are confiscated and their momentum is minuted.",
+      "HR complaint upheld! The shields were not on the approved equipment list.",
+      "HR complaint upheld! The party's swagger has been noted in their file.",
+      "HR complaint upheld! Shields go in a labelled box until further notice.",
+      "HR complaint upheld! The heroes must restart after a short mediation.",
+      "HR complaint upheld! Their confidence is suspended pending review."
+    ],
+    "double_shift": [
+      "Double shift! Every monster clocks in for an extra turn.",
+      "Double shift! Payroll blinked. Your crew works twice before anyone notices.",
+      "Double shift! Your crew punches the clock again. The clock objects.",
+      "Double shift! Overtime is approved. Overtime is not paid. Overtime happens.",
+      "Double shift! Your crew is on the rota twice. Nobody checked the rota.",
+      "Double shift! The second shift is the same monsters, slightly angrier."
+    ],
+    "walkout": [
+      "Walkout! Your crew downs tools and has to start the next task from scratch.",
+      "Walkout! Your crew stands outside holding a sign that just says BREAKS.",
+      "Walkout! The crew has a list of demands. Item one is chairs.",
+      "Walkout! Tools are down. Grievances are up. Start again from the top.",
+      "Walkout! The union rep has arrived. He is also the goblin from room three.",
+      "Walkout! Your crew returns, but every task has been reassigned to itself."
+    ],
+    "audit": [
+      "Audit! The party's heaviest hitter is stuck explaining their receipts.",
+      "Audit! Their strongest hero must account for one very expensive sword.",
+      "Audit! The auditor picks their best fighter. The paperwork is extensive.",
+      "Audit! Their heavy hitter is asked why lunch was coded as equipment.",
+      "Audit! The big one is in a side room with a calculator and regrets.",
+      "Audit! Their champion of the day is now their problem of the day."
+    ],
+    "performance_review": [
+      "Performance review! Your star employee is in a meeting about synergy.",
+      "Performance review! Your best monster rates itself five stars. Discussion follows.",
+      "Performance review! Your top performer is asked where it sees itself in five years.",
+      "Performance review! Your strongest monster is filling in a self-assessment.",
+      "Performance review! Your star is told it exceeds expectations, at length.",
+      "Performance review! Your best monster is being praised in a meeting. It cannot leave."
+    ],
+    "power_cut": [
+      "Power cut! Nobody can see well enough to land a critical hit.",
+      "Power cut! Everyone swings at roughly where the enemy was.",
+      "Power cut! The emergency lighting is one candle. Aim is approximate.",
+      "Power cut! Facilities is looking for the fuse box. So is everyone else.",
+      "Power cut! The dark is very dark. Nobody hits anything important.",
+      "Power cut! Somebody unplugged the dungeon to charge their phone crystal."
+    ],
+    "mandatory_fun": [
+      "Mandatory fun! Everyone is wearing a paper hat and nobody can concentrate.",
+      "Mandatory fun! There is a quiz. Attendance is compulsory. Swords are lowered.",
+      "Mandatory fun! The office party has begun. Combat continues, half-heartedly.",
+      "Mandatory fun! Someone is handing out balloons. Everyone hits a bit softer.",
+      "Mandatory fun! A conga line forms. Both sides refuse to make eye contact.",
+      "Mandatory fun! There is cake. It is the dry kind. Spirits fall."
+    ]
+  },
+  "storyRetry": {
+    "The One-Man Committee": {
+      "intro": [
+        "The committee has reconvened. Same member. Better axe.",
+        "Last meeting was adjourned early. I have tabled the matter again.",
+        "Point of order: I am back, and the lunchbox is still missing."
+      ],
+      "midLine": [
+        "The committee remembers this part. The committee is unimpressed.",
+        "Minutes of the last meeting: ouch. Moving on."
+      ]
+    },
+    "The Unpaid Investigators": {
+      "intro": [
+        "We have returned with more tea and a sterner receipt request.",
+        "A follow-up visit, as promised. We still believe in dialogue.",
+        "Second inquiry. We brought a witness. The witness is also us."
+      ],
+      "midLine": [
+        "The furniture remembers us. The negotiations are going worse.",
+        "We are noting a pattern. The pattern has teeth."
+      ]
+    },
+    "The Pocket Patrol": {
+      "intro": [
+        "About that deposit. We would like to try collecting it again.",
+        "We are back. The insurance company says we have to be.",
+        "Round two. This time I read the small print on the door."
+      ],
+      "midLine": [
+        "The guards are larger than last time. So is the deposit, apparently.",
+        "We have been here before. The floor has not improved."
+      ]
+    },
+    "The Platinum Inspectors": {
+      "intro": [
+        "Re-inspection. Your previous findings were not addressed.",
+        "We are back to check the corrective actions. There were none.",
+        "Follow-up audit. We have kept your file warm."
+      ],
+      "midLine": [
+        "The middle office is still noncompliant. I am adding a page.",
+        "Same hazards as last time. I am underlining them."
+      ]
+    },
+    "The Bardic Collective": {
+      "intro": [
+        "Encore! We are back to finish the set.",
+        "Second show. The reviews were mixed, mostly screams.",
+        "The tour has returned by popular demand. Ours."
+      ],
+      "midLine": [
+        "We know this verse. It ends badly for the drummer.",
+        "The echo remembers our last chord. So do the guards."
+      ]
+    },
+    "The Office Archaeologists": {
+      "intro": [
+        "Second dig season. The grant was extended out of pity.",
+        "We are resuming the survey. Mind the earlier excavation.",
+        "Back for the register. Our last trip is now a footnote."
+      ],
+      "midLine": [
+        "That door is still statistically significant. More so now.",
+        "We have reached last season's layer. It is mostly us."
+      ]
+    },
+    "The Rival Interns": {
+      "intro": [
+        "Our manager says we did not benchmark hard enough.",
+        "Benchmarking trip, part two. The graph needs another point.",
+        "We are back. Our review depends on it."
+      ],
+      "midLine": [
+        "The Unexpected Resistance is now Expected Resistance.",
+        "We have added an axis for pain. It is going up."
+      ]
+    },
+    "The Distinguished Faculty": {
+      "intro": [
+        "The seminar resumes. Last session ran over.",
+        "We are back for the follow-up lecture. Attendance remains mandatory.",
+        "Second term. The syllabus has a new chapter about you."
+      ],
+      "midLine": [
+        "We discussed this specimen last time. It has not improved.",
+        "A familiar room. Please hold your questions until we leave."
+      ]
+    },
+    "The Fiscal Fitness Club": {
+      "intro": [
+        "Back for another workout. The vault is still the main exercise.",
+        "Second session. Our trainer says we gave up too early.",
+        "We have returned to complete our step count."
+      ],
+      "midLine": [
+        "These stairs again. The bag is heavier this time, somehow.",
+        "Rest day is cancelled. Keep climbing."
+      ]
+    },
+    "The Advisory Board": {
+      "intro": [
+        "We are back with a revised pitch and a longer invoice.",
+        "Second meeting. We have prepared a slide about the first meeting.",
+        "The board has reconvened. The endorsement is still available."
+      ],
+      "midLine": [
+        "Their objections are in last quarter's minutes too.",
+        "This part of the presentation went poorly before."
+      ]
+    },
+    "The Locked-Box Society": {
+      "intro": [
+        "We have returned. The legal reason is now in a different pocket.",
+        "Second attempt. I brought more pockets.",
+        "The key is still forgotten. We are still very keen to return it."
+      ],
+      "midLine": [
+        "Same lock, same pins. Fewer of my fingers are cooperating.",
+        "Pass me the ring again. The other ring."
+      ]
+    },
+    "The Unreasonable Tour": {
+      "intro": [
+        "Encore night, treasury! We have added a second withdrawal.",
+        "The tour returns. Last show ended early. Refunds are not available.",
+        "Back on stage. The golden pass is still on the rider."
+      ],
+      "midLine": [
+        "Act two again. This time we know where the exits are.",
+        "Same stage, new disasters. Keep the lights low."
+      ]
+    }
   }
 }
