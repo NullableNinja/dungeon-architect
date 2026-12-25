@@ -3198,3 +3198,21 @@ Each commit must include at least one new change marker. Include date/time with 
 - 2026-12-25 UTC. Codex, queue item 15, `codex/dungeon-parking`, PR #50.
 - Merged `5f8967a` through Claude’s `5f8967a`. The project ledger was the only merge conflict. The two ledger histories and all source and gallery bytes are preserved.
 - Evidence: scoped stage validator, staged whitespace and both ledger checks pass. [Work log](worklogs/codex/20261225-codex-dungeon-parking-sync-004.md).
+
+<!-- change: 20261225-codex-dungeon-callcentre-001 -->
+### 20261225-codex-dungeon-callcentre-001 — Item 15 ND-2 The Hold Line pilot
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-callcentre` from the Level B13 topic at `d475b0b`.
+- Delivered the 27 Doc 57 source files for The Hold Line. Its blue-grey carpet and sky-blue accents carry across the Switchboard kit, the Crypt-order tile atlas, all four battle families, and the Duchess and Barry’s art.
+- All stage, board, biome and Director validators pass. Reviewed the 390 px arena previews and the 40, 75 and 160 px character compositions. Character texture and paper-piece audit deviations are recorded in the [work log](worklogs/codex/20261225-codex-dungeon-callcentre-001.md).
+- Ready for creative review. Merge Level B13 first, then retarget this topic. Claude owns runtime integration.
+
+<!-- change: 20261225-codex-dungeon-callcentre-sync-001 -->
+### 20261225-codex-dungeon-callcentre-sync-001 — The Hold Line ledger reconciliation
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-callcentre`, PR #55.
+- Synchronized the topic branch with `09a7ce0`, keeping both ledger histories and all pilot sources. [Work log](worklogs/codex/20261225-codex-dungeon-callcentre-sync-001.md).
+
+<!-- change: 20261225-codex-dungeon-callcentre-sync-002 -->
+### 20261225-codex-dungeon-callcentre-sync-002 — synchronize the callcentre dungeon review stack
+- 2026-12-25 UTC. Codex, queue item 15, `codex/dungeon-callcentre`, PR #55.
+- Merged `e5ac962` through Claude’s `5f8967a`. The project ledger was the only merge conflict. The two ledger histories and all source and gallery bytes are preserved.
+- Evidence: scoped stage validator, staged whitespace and both ledger checks pass. [Work log](worklogs/codex/20261225-codex-dungeon-callcentre-sync-002.md).

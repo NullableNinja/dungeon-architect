@@ -26,3 +26,5 @@ Run `python3 art-source/director-library/validate.py` from the repository root w
 ## New dungeon pilots
 
 [Level B13 character proof](gallery/parking.webp) pairs Warden Clampjaw's idle and action with his portrait and Gristle Ticketwhistle's supervisor bust. [The draft text](v1/parking.json) uses the theme and Director content shapes for Claude's runtime handoff. The source sprites ship with clean alpha for Claude's die-cut outline.
+
+[The Hold Line character proof](gallery/callcentre.webp) pairs Duchess Queuella Holdwell’s idle and transfer action with her portrait and Barry Headsett’s supervisor bust. [Draft text](v1/callcentre.json) supplies the current content fields for both.

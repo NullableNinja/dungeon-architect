@@ -1,0 +1,50 @@
+{
+  "dungeon": {
+    "id": "callcentre",
+    "name": "The Hold Line",
+    "description": "An endless call centre where the company has kept the same customers waiting for centuries.",
+    "lordName": "Duchess Queuella Holdwell",
+    "managerName": "Barry Headsett",
+    "managerTitle": "Team Leader, Inbound",
+    "managerLine": "Calls are recorded for training purposes. Mine."
+  },
+  "director": {
+    "id": "callcentre",
+    "title": "Director of Customer Experience",
+    "bio": "Queuella invented the hold queue, the hold music, and the survey asking how customers felt about the hold music.",
+    "auraName": "Please Hold",
+    "auraFlavor": "Heroes start each fight slowed while Queuella finds the right department.",
+    "abilityName": "Transferring You Now",
+    "abilityFlavor": "Queuella sends one hero to the back of the line and resets their action timer.",
+    "lines": {
+      "join": [
+        "Thank you for clearing the Hold Line. Your Board seat is at the end of the queue. Just kidding. Sit.",
+        "Thank you for waiting. I can help from the Board, provided someone moves this chair."
+      ],
+      "tenure": [
+        "Another round of calls complete. This queue is now old enough to train the new hires.",
+        "The Board renewed my tenure. The caller who asked for a supervisor is still on hold."
+      ],
+      "levelUp": [
+        "They hired another team. We can put twice as many callers on hold.",
+        "New headset. I can hear the customer sigh on both sides now."
+      ],
+      "seated": [
+        "Could the Board keep it down? I have a caller on the line.",
+        "This seat will do. Run the cable under the minutes."
+      ],
+      "enter": [
+        "Thank you for holding. How can I delay you today?",
+        "If this is about the darkness, I can put you through."
+      ],
+      "ability": [
+        "I know just the person. One moment.",
+        "Back of the line, please. Stay on the call."
+      ],
+      "ko": [
+        "Barry, take over. Tell them I am in a meeting.",
+        "Please hold while I find my feet."
+      ]
+    }
+  }
+}

@@ -26,6 +26,7 @@ The manifest records each original source path, place, camera and measured floor
 | Batch | Biome | Contact sheet |
 |---|---|---|
 | ND-1 | Level B13 | [All 16 scenes](contact_parking.webp) |
+| ND-2 | The Hold Line | [All 16 scenes](contact_callcentre.webp) |
 
 [Final-boss scene comparison](contact_all.webp). Its four columns follow variant order.
 
