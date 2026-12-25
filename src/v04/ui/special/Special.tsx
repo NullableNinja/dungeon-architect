@@ -34,10 +34,10 @@ export function waitText(ms: number): string {
 export function deskLine(c: CompanyState, now: number): string {
   const s = boardAt(c, now);
   const a = activeDirective(c);
-  if (s?.offer) return 'An open letter is waiting for your decision';
-  if (a) return `${a.directive.name} in force: ${a.raidsLeft} raid${a.raidsLeft === 1 ? '' : 's'} left${s && s.held ? ` · ${s.held} sealed` : ''}`;
-  if (s && s.held > 0) return `${s.held} sealed envelope${s.held === 1 ? '' : 's'} on the desk`;
-  return s?.nextAt != null ? `Next envelope in ${waitText(s.nextAt - now)}` : 'The Board is in session';
+  if (s?.offer) return 'An open letter is on your desk';
+  if (a) return `${a.raidsLeft} raid${a.raidsLeft === 1 ? '' : 's'} left · ${a.directive.name}${s && s.held ? ` · ${s.held} sealed` : ''}`;
+  if (s && s.held > 0) return `${s.held} sealed envelope${s.held === 1 ? '' : 's'} on your desk`;
+  return s?.nextAt != null ? `Next envelope in ${waitText(s.nextAt - now)}` : 'The Board is meeting';
 }
 
 /** HQ › Company: the desk row (opens the Board Meeting drawer). Visible once Board Meetings open in the rollout. */
@@ -61,8 +61,8 @@ export function BoardMeetingDesk({ company, act, defaultOpen = false, onClosed }
 function DirectiveCard({ d, onAdopt }: { d: Directive; onAdopt?: () => void }) {
   return <li className="sp-directive" data-directive={d.id}>
     <b className="sp-directive-name">{d.name}</b>
-    <span className="sp-up"><small>Upside</small> {d.up}</span>
-    <span className="sp-down"><small>Catch</small> {d.down}</span>
+    <span className="sp-up"><small>Benefit</small> {d.up}</span>
+    <span className="sp-down"><small>Trade-off</small> {d.down}</span>
     {onAdopt && <button type="button" className="v4-primary sp-adopt" onClick={onAdopt} aria-label={`Adopt ${d.name}: ${d.up}; ${d.down}`}>Adopt</button>}
   </li>;
 }
@@ -85,19 +85,19 @@ export function BoardMeetingPanel({ company, act }: { company: CompanyState; act
     if (breaking) return;
     setBreaking(true);
     play('seal_crack', { rarity: 'epic' });
-    const done = () => { timer.current = null; setBreaking(false); act(c => openEnvelope(c, Date.now()), 'card'); announce('The seal breaks. The Board\u2019s minutes: choose one directive.', { priority: 1 }); };
+    const done = () => { timer.current = null; setBreaking(false); act(c => openEnvelope(c, Date.now()), 'card'); announce('Envelope opened. Choose a Board directive.', { priority: 1 }); };
     if (reduced) done(); else timer.current = window.setTimeout(done, 650);
   };
-  const adopt = (i: number, d: Directive) => { act(c => chooseDirective(c, i), 'stamp'); announce(`${d.name} adopted for your next ${BOARD_MEETING.raids} raids.`, { priority: 1 }); };
-  if (!s) return <p className="v4-muted">Board Meetings open after Dungeon 3.</p>;
+  const adopt = (i: number, d: Directive) => { act(c => chooseDirective(c, i), 'stamp'); announce(`${d.name} applies for your next ${BOARD_MEETING.raids} raids.`, { priority: 1 }); };
+  if (!s) return <p className="v4-muted">Clear Dungeon 3 to open Board Meetings.</p>;
   if (s.offer) return <section className="sp-letter" data-board-letter aria-label="The Board's minutes">
     <header className="sp-letter-head">
       <small>Minutes of the Infernal Board</small>
-      <h3>The Board directs, for your next {BOARD_MEETING.raids} raids, one of the following:</h3>
+      <h3>Choose one directive for your next {BOARD_MEETING.raids} raids.</h3>
     </header>
     <ul className="sp-directives">{s.offer.map((id, i) => <DirectiveCard key={id} d={DIRECTIVES[id]} onAdopt={() => adopt(i, DIRECTIVES[id])} />)}</ul>
-    <button type="button" className="v4-secondary sp-table" onClick={() => act(c => chooseDirective(c, null), 'tap')}>Table the motion (no directive)</button>
-    <p className="v4-muted small">The letter waits if you close it. A raid you leave early doesn&rsquo;t use a directive up.</p>
+    <button type="button" className="v4-secondary sp-table" onClick={() => act(c => chooseDirective(c, null), 'tap')}>Decline all directives</button>
+    <p className="v4-muted small">The letter stays on your desk if you close it. Only raids you finish count toward the directive.</p>
   </section>;
   return <section className="sp-desk" data-board-desk>
     {a && <div className="sp-sticky" data-active-directive={a.directive.id}>
@@ -113,14 +113,14 @@ export function BoardMeetingPanel({ company, act }: { company: CompanyState; act
             <span className="sp-flap" aria-hidden="true" />
             <span className="sp-seal" aria-hidden="true" />
             {breaking && !reduced && <span className="sp-seal-fx" aria-hidden="true"><FxSprite id="seal_break" play="once" durationMs={600} /></span>}
-            <span className="sp-addressed" aria-hidden="true">To: Management<small>Strictly confidential</small></span>
+            <span className="sp-addressed" aria-hidden="true">For Management<small>Seal intact</small></span>
           </button>
           {s.held > 1 && <span className="sp-second" aria-hidden="true" />}
-          <p className="sp-held">{s.held} of {BOARD_MEETING.hold} envelopes on the desk{block ? '' : ': tap to break the seal'}.</p>
+          <p className="sp-held">{s.held} of {BOARD_MEETING.hold} envelopes on your desk{block ? '' : '. Tap one to open it'}.</p>
           {block && <p className="v4-muted small" data-envelope-wait>{block}</p>}
         </div>
-      : <p className="sp-held" data-envelope-none>No envelope on the desk right now.</p>}
-    <p className="v4-muted small">{s.nextAt != null ? `The next envelope arrives in ${waitText(s.nextAt - now)}. ` : 'The desk holds two; the next comes 12 h after you open one. '}Envelopes never expire and cost nothing.</p>
+      : <p className="sp-held" data-envelope-none>Your desk is clear.</p>}
+    <p className="v4-muted small">{s.nextAt != null ? `Next envelope in ${waitText(s.nextAt - now)}. ` : 'The desk holds 2 envelopes. Open one and the next arrives in 12 h. '}Envelopes are free and stay until opened.</p>
   </section>;
 }
 
@@ -137,6 +137,13 @@ function TrophyPhoto({ lead, leader }: { lead: { classId: ClassId; key: string }
     <figcaption>{leader}</figcaption></figure>;
 }
 
+/** Doc 52 B8: the plum NEMESIS DEFEATED stamp on the raid statement; without the art, the words in a ruled box. */
+function DefeatedStamp() {
+  const art = stampArtUrl('nemesis_defeated');
+  return <span className="sp-stamp" role="img" aria-label="Nemesis defeated" data-art={art ? 'true' : undefined}>
+    {art ? <img src={art} alt="" draggable={false} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} /> : <>Nemesis<br />defeated</>}</span>;
+}
+
 /** HQ › Company: the Nemesis on the wall (who, the record, the counter it carries now). Absent until you meet it. */
 export function NemesisWall({ company }: { company: CompanyState }) {
   const s = company.nemesis;
@@ -149,9 +156,9 @@ export function NemesisWall({ company }: { company: CompanyState }) {
     <div className="sp-wall-copy">
       <small>Nemesis</small>
       <b>{id.name}</b>
-      <span data-nemesis-record>Beaten {s.beaten} · got away {s.escaped} · met in {s.met} dungeon{s.met === 1 ? '' : 's'}</span>
-      {counter && <span className="sp-wall-counter">Next time they bring {counter.item}. {counter.effect}</span>}
-      {s.beaten > 0 && <span className="sp-trophy" data-nemesis-trophy>Trophy: {s.beaten === 1 ? 'first' : `${s.beaten} times`} filed in Case Files</span>}
+      <span data-nemesis-record>{s.beaten} defeat{s.beaten === 1 ? '' : 's'} · {s.escaped} escape{s.escaped === 1 ? '' : 's'} · {s.met} dungeon{s.met === 1 ? '' : 's'} visited</span>
+      {counter && <span className="sp-wall-counter">Their next counter: {counter.item}. {counter.effect}</span>}
+      {s.beaten > 0 && <span className="sp-trophy" data-nemesis-trophy>{s.beaten === 1 ? 'First defeat' : `${s.beaten} defeats`} · Trophy in Case Files</span>}
     </div>
   </section>;
 }
@@ -166,7 +173,7 @@ export function RivalryFile({ company }: { company: CompanyState }) {
     <div className="sp-wall-copy">
       <small>Rivalry file</small>
       <b>{id.name}</b>
-      <span>Beaten {s.beaten} time{s.beaten === 1 ? '' : 's'} · got away {s.escaped}{s.last?.by ? ` · last beaten by ${s.last.by.kind === 'trap' ? 'the ' : ''}${causeName(s.last.by)}` : ''}</span>
+      <span>{s.beaten} defeat{s.beaten === 1 ? '' : 's'} · {s.escaped} escape{s.escaped === 1 ? '' : 's'}{s.last?.by ? ` · last beaten by ${s.last.by.kind === 'trap' ? 'the ' : ''}${causeName(s.last.by)}` : ''}</span>
     </div>
   </section>;
 }
@@ -176,12 +183,11 @@ export function NemesisStatement({ company, o }: { company: CompanyState; o: Rai
   const n: NemesisOutcome | undefined = o.nemesis;
   if (!n || typeof n !== 'object') return null;
   const id = nemesisIdentity(company.seed);
-  if (!n.defeated) return <p className="sp-nem-line lost" data-nemesis-statement="escaped"><b>{id.name}</b> got away. They will remember this, and so will you: they return at raid 3 of the next dungeon.</p>;
+  if (!n.defeated) return <p className="sp-nem-line lost" data-nemesis-statement="escaped"><b>{id.name}</b> escaped. They return in raid 3 of the next dungeon.</p>;
   return <div className="sp-nem-stamp" data-nemesis-statement="defeated">
-    {(() => { const art = stampArtUrl('nemesis_defeated'); return <span className="sp-stamp" role="img" aria-label="Nemesis defeated" data-art={art ? 'true' : undefined}>
-      {art ? <img src={art} alt="" draggable={false} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} /> : <>Nemesis<br />defeated</>}</span>; })()}
-    <p className="sp-nem-line"><b>{id.name}</b> {n.beaten === 1 ? 'defeated for the first time' : `defeated, ${n.beaten} times now`}{n.by ? `. What did it: ${n.by.kind === 'trap' ? `the ${causeName(n.by)}` : `the ${causeName(n.by)} stance`}` : ''}.
-      {n.filed ? ' Filed in Case Files.' : ''} Expect them back with {n.by ? counterText(n.by).item : 'a plan'}.</p>
+    <DefeatedStamp />
+    <p className="sp-nem-line"><b>{id.name}</b> {n.beaten === 1 ? 'defeated for the first time' : `defeated ${n.beaten} times`}{n.by ? `. Their last defeat came from ${n.by.kind === 'trap' ? `the ${causeName(n.by)}` : `the ${causeName(n.by)} stance`}` : ''}.
+      {n.filed ? ' Filed in Case Files.' : ''} Their next counter: {n.by ? counterText(n.by).item : 'under review'}.</p>
   </div>;
 }
 
@@ -189,5 +195,5 @@ export function NemesisStatement({ company, o }: { company: CompanyState; o: Rai
 export function directiveRow(o: RaidOutcome): { label: string; value: string } | null {
   const d = o.directive;
   if (!d || !DIRECTIVES[d.id]) return null;
-  return { label: `Board directive: ${DIRECTIVES[d.id].name}`, value: d.raidsLeft > 0 ? `${d.raidsLeft} raid${d.raidsLeft === 1 ? '' : 's'} left` : 'lapsed' };
+  return { label: `Board directive: ${DIRECTIVES[d.id].name}`, value: d.raidsLeft > 0 ? `${d.raidsLeft} raid${d.raidsLeft === 1 ? '' : 's'} left` : 'Complete' };
 }

@@ -40,7 +40,7 @@ export const firstRaidEver = (c: CompanyState, r: RaidState) => r.dungeon === 1 
 /** The premise, on top of the first Incident Report (DANA-01): who you are, what they want, what Defend means. */
 export function Premise({ company, raid }: { company: CompanyState; raid: RaidState }) {
   if (!firstRaidEver(company, raid)) return null;
-  return <p className="vg-premise" data-premise><b>Welcome aboard.</b> You run this dungeon for the Infernal Board. Heroes walk in to take your gold. <b>Defend it:</b> herd them over traps and into your monsters, and down every one before they get past your bosses.</p>;
+  return <p className="vg-premise" data-premise><b>Welcome aboard.</b> You run this dungeon for the Infernal Board, and heroes are here for your gold. <b>Defend it</b> by sending them through traps and staffed rooms until every hero is down.</p>;
 }
 
 /** The first boss room of dungeon `n` with nobody in it (no monster, no temp), or null. */
@@ -59,8 +59,8 @@ export function FirstLossPointer({ company, onBack }: { company: CompanyState; o
   const gate = emptyBossDesk(company, o.dungeon);
   if (!gate) return null;
   return <div className="vg-callout" role="note" data-first-loss={gate}>
-    <p>Your {GATE_NAME[gate]} sat empty, so they walked straight past it. Post someone there and the next party has to fight.</p>
-    <button type="button" onClick={() => { onBack(); startTour({ id: 'first-loss', steps: [{ target: bossRoomTarget(gate), line: `Tap the ${GATE_NAME[gate]} and post a monster. Move one from a room if nobody is idle.` }] }); }}>
+    <p>The party passed your empty {GATE_NAME[gate]}. Post a guard so the next party has to fight.</p>
+    <button type="button" onClick={() => { onBack(); startTour({ id: 'first-loss', steps: [{ target: bossRoomTarget(gate), line: `Tap the ${GATE_NAME[gate]} to post a guard. If nobody is idle, move a monster from another room.` }] }); }}>
       Staff the {GATE_NAME[gate]}</button>
   </div>;
 }

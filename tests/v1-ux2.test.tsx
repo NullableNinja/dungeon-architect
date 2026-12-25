@@ -216,7 +216,7 @@ describe('Readiness #15: a good place to stop', () => {
     expect(stopReason(done, done.lastOutcome!, null, NOW, 'k1')).toMatch(/is cleared/);
     const win = finishRaid(startRaid(c, 1), true);
     expect(stopReason(win, win.lastOutcome!, NOW - (STOP_AFTER_MIN - 1) * 60_000, NOW, 'k2')).toBeNull();
-    expect(stopReason(win, win.lastOutcome!, NOW - STOP_AFTER_MIN * 60_000, NOW, 'k3')).toMatch(/20-minute shift/);
+    expect(stopReason(win, win.lastOutcome!, NOW - STOP_AFTER_MIN * 60_000, NOW, 'k3')).toMatch(/20 minutes on the clock/);
     expect(stopReason(win, win.lastOutcome!, NOW - STOP_AFTER_MIN * 60_000, NOW, 'k4')).toBeNull(); // once per shift
     let out = 0;
     mount(<StopCue reason="Basement is cleared." onClockOut={() => { out++; }} />);

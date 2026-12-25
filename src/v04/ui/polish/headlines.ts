@@ -42,15 +42,15 @@ export function sinceYouLeft(c: CompanyState, s: AwaySummary, today: string): He
   if (s.dungeons.length === 1) {
     const d = c.dungeons.find(x => x.n === s.dungeons[0]!.n);
     const who = d && !isInterim(d) ? themeText(d.theme).managerName : 'Your Interim Supervisor';
-    out.push({ id: 'supervisors', text: s.capped ? `${who} ran ${name(s.dungeons[0]!.n)} for a short shift, then took a long lunch.` : tapered ? `${who} banked ${abbreviate(s.gold)} gold at ${name(s.dungeons[0]!.n)}.` : `${who} kept ${name(s.dungeons[0]!.n)} open for ${shiftHours(s.hours)}.` });
+    out.push({ id: 'supervisors', text: s.capped ? `${name(s.dungeons[0]!.n)} logged a partial shift with ${who}.` : tapered ? `${who} banked ${abbreviate(s.gold)} gold at ${name(s.dungeons[0]!.n)}.` : `${shiftHours(s.hours)} on the books at ${name(s.dungeons[0]!.n)} with ${who}.` });
   } else if (s.dungeons.length > 1) {
-    out.push({ id: 'supervisors', text: s.capped ? `${s.dungeons.length} supervisors worked a short shift, then took a long lunch.` : tapered ? `${s.dungeons.length} supervisors banked ${abbreviate(s.gold)} gold.` : `${s.dungeons.length} supervisors kept the doors open for ${shiftHours(s.hours)}.` });
+    out.push({ id: 'supervisors', text: s.capped ? `${s.dungeons.length} supervisors filed partial shifts.` : tapered ? `${s.dungeons.length} supervisors banked ${abbreviate(s.gold)} gold.` : `${s.dungeons.length} supervisors ran dungeons for ${shiftHours(s.hours)}.` });
   }
   if (s.dungeons.length > 1) {
     const best = s.dungeons.reduce((a, b) => (b.gold > a.gold ? b : a));
-    if (best.gold > 0) out.push({ id: 'haul', text: `Best haul: ${name(best.n)}, ${abbreviate(best.gold)} gold.` });
+    if (best.gold > 0) out.push({ id: 'haul', text: `${abbreviate(best.gold)} gold from ${name(best.n)}, your top earner.` });
   } else if (s.items > 0) {
-    out.push({ id: 'gear', text: `${plural(s.items, 'piece')} of gear came in with the haul.` });
+    out.push({ id: 'gear', text: `${plural(s.items, 'piece')} of gear came in while you were away.` });
   }
   const ready = readyLine(c, today);
   if (ready) out.push(ready);
@@ -59,16 +59,16 @@ export function sinceYouLeft(c: CompanyState, s: AwaySummary, today: string): He
 
 /** One thing waiting to be picked up, or null. */
 function readyLine(c: CompanyState, today: string): Headline | null {
-  if (c.tavern.candidates.length > 0 && hirePrice(c) === 0) return { id: 'hire', text: 'A free hire is waiting at the Tavern.' };
+  if (c.tavern.candidates.length > 0 && hirePrice(c) === 0) return { id: 'hire', text: '1 free hire at the Tavern.' };
   if (isUnlocked(c, 'daily_briefing')) {
-    if (c.daily?.date !== today) return { id: 'briefing', text: 'Today’s Daily Briefing is on your desk.' };
+    if (c.daily?.date !== today) return { id: 'briefing', text: 'The Daily Briefing is on your desk.' };
     const ready = claimableCount(c);
-    if (ready > 0) return { id: 'briefing', text: `${plural(ready, 'Briefing reward')} ready to claim.` };
+    if (ready > 0) return { id: 'briefing', text: `${plural(ready, 'Briefing reward')} ready for collection.` };
   }
   if (isUnlocked(c, 'directors')) {
     const free = directorsOf(c).filter(d => seatOf(c, d.id) === null);
     const chair = c.dungeons.filter(d => !d.director).at(-1);
-    if (free.length && chair) return { id: 'chair', text: `A Director’s Chair is free at ${dungeonName(chair.n, themeText(chair.theme).name)}.` };
+    if (free.length && chair) return { id: 'chair', text: `1 vacant Director’s Chair in ${dungeonName(chair.n, themeText(chair.theme).name)}.` };
   }
   return null;
 }

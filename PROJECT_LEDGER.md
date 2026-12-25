@@ -4348,3 +4348,28 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0200-live-001 — v0.20.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.20.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages abe8e0d (bundle index-Bn3wu3XR.js) after 70 s. Live phone smoke: 1 failed 76 passed 1 passed .
+<!-- change: 20261225-claude-v1-wire-001 -->
+### 20261225-claude-v1-wire-001 — v1.0 C8 and C12: doc 48 art on its screens, doc 60 class glyphs, item 13 copy in the runtime
+- Date: 2026-12-25 UTC. Actor: Claude (cloud session, handed over from the lead). Branch `claude/v1-v1-wire` on 6c3d2ee; finishes the unreviewed WIP snapshot 48e7628. Not merged; version unchanged.
+- **Doc 48 art, now wired** (each keeps its stand-in as the fallback; the CSS it replaced is deleted):
+  - letterhead on the promotion letter;
+  - stamps through `stampArtUrl`: OFFER (Silent Partners signing), PASSED (Internal Audit, which drew the AUDITED art under a PASSED label), CASE CLOSED (the Case Files claim reveal), SEATED, UNSEATED and VACANT (Directors cards), NEMESIS DEFEATED (raid statement);
+  - seating chart (Directors header, 13 seats in rows of at most seven), division tabs (the Dungeons switcher), mugshot wall (Case Files windows);
+  - photo kit: black corners on joined Lords' polaroids, the silver clip on a Director card, the brass clip on the Buyout boardroom photo;
+  - permit emblem (Remodel permit meter), Remodel emblem (Remodel header, its unlock memo), synergy thread and pins (Remodel plan), Nemesis trophy (HQ Nemesis wall, the rivalry file).
+- **Fixed on review:** the doc 48 story and champion frames are cream but kept the old dark frames' caption inks, so Special Case names were invisible (four tokens in `v09.css` → ink navy and muted ink, per the art NOTES); division tab names overlapped the emblem; the permit emblem took its own row; the synergy thread was 2 px on screen; a committed self-referential `tests/e2e/node_modules` symlink removed.
+- **Doc 60:** class glyphs on the Directors "Next raid" party, a Daily Briefing class objective and the Case Files class page heading. **Not wired:** the Dividend certificate (no Dividend pays out in the game; Dividends are only in the Package C prototype).
+- **Town tab icon:** left as is: no ui-kit town icon, and the Town buildings do not read at 24 px. For ChatGPT: a ui-kit style Town icon.
+- **Item 13 (doc 55, PR #44):**
+  - R-089 class lines: the lead hero's class joins the mid-raid, heroes-win and heroes-lose rotations, and a generated party opens with a class intro (`partyQuotes`; no engine RNG drawn; story parties, champions and the Nemesis keep their lines);
+  - room-name pools from `roomNames.json` (12 a theme for the six originals; a bad list keeps the draft);
+  - the code-held table: 113 rows applied, 3 identical. **Skipped (5):** RaidView HandPlayInvite ×2 (raid team), DungeonsScreen HandPlayInvite ×2 (Dungeons team, one identical anyway), boardMeeting "Hostile Audit" → "Revenue Audit" (the Handbook's Board Meetings page, Handbook team, quotes the name). Also kept for the same reason: the Nemesis counter "steel-toed boots" (the Handbook's Nemesis page quotes it).
+- **Evidence:**
+  - tsc 0; vitest 151 files, 2183 passed / 77 skipped (new `tests/v1-wire.test.tsx`, 8);
+  - `LONG_GUARDS=1` v10-balance: 54 passed (359 s);
+  - build OK; dist +4.6 KB (50,357,733 → 50,362,386 bytes), main chunk +4.7 KB; no new art files, each piece downloads only when shown;
+  - phone e2e (local config, `vite preview --port 4859`, `--retries=1 --trace off`): 85 passed, 1 skipped, 0 flaky;
+  - 16 validators PASS; art processor test OK; bake check 614/614;
+  - before/after screenshots at 390 × 844, DSF 2, of every wired piece (scratchpad, not committed).
+- **Shared files touched:** `Directors.tsx`, `Divisions.tsx`, `FloorPlan.tsx`, `FranchiseEditor.tsx`, `Unlocks.tsx`, `AuditView.tsx`, `CaseFiles.tsx`, `DailyBriefing.tsx`, `reward/RewardReveal.tsx`, `special/Special.tsx` and `special.css`, `art.tsx`, `art05.tsx`, `v1-screens.css`, `v09.css`, `v09-remodel.css`; copy in `guide/tours.ts`, `guide/Cues.tsx`, `polish/headlines.ts`, `polish/ShiftReport.tsx`, `ux2/StopCue.tsx`, `engine/nemesis.ts`, `engine/boardMeeting.ts`; engine `linePools.ts`, `content.ts`, `content07.ts`, `raid.ts` (one line); `tests/fixtures/css-baseline.json` (`v09-remodel.css` 92 → 91).
+- **Open:** the Remodel chip emblem (`HomeScreen.tsx`), the Handbook Remodel page, Personnel files clips and corners (Crew team), the raid HUD glyphs (raid team), the kraft photo corner (no screen), the Town icon and Dividend certificate. The seating chart's seven-chair row has a faint seam where a chair slice repeats. [Work log](worklogs/claude/20261225-claude-v1-wire-001.md).

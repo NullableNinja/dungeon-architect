@@ -97,7 +97,14 @@ export const classGlyphUrl = (classId: ClassId): string | undefined => fileUrl('
 export function ClassGlyph({ classId, size = 24, className = '' }: { classId: ClassId; size?: number; className?: string }) {
   const url = classGlyphUrl(classId);
   return url ? <img className={className || undefined} src={url} alt="" aria-hidden="true" draggable={false} width={size} height={size} data-class-glyph={classId}
-    style={{ width: size, height: size, verticalAlign: 'middle', flex: 'none' }} /> : null;
+    style={{ width: size, height: size, verticalAlign: 'middle', flex: 'none', marginRight: 4 }} /> : null;
+}
+
+/** Doc 48 B2: the building permit, beside a permit count. Decorative. */
+export function PermitEmblem({ size = 22 }: { size?: number }) {
+  const url = v1ArtUrl('permit_emblem');
+  return url ? <img src={url} alt="" aria-hidden="true" draggable={false} width={size} height={size} data-permit-emblem
+    style={{ width: size, height: size, verticalAlign: '-5px', marginRight: 4 }} /> : null;
 }
 
 /** Doc 48 B4: the Remodel mark (a rolled blueprint, pencil and hammer), beside the feature's name. Decorative. */

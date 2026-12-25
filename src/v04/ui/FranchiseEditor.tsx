@@ -13,7 +13,7 @@ import {
   applyOp, applyOps, breakRoomNotice, commitRemodel, designedPlans, dropJudge, dropVerdict, layoutOp, remodelClosedText, remodelLocked, remodelOpen, remodelPreview,
   type DropAt, type DropVerdict, type RemodelCarry, type RemodelOp, type RemodelPreview,
 } from '../engine/remodel';
-import { BoardTileIcon, RemodelEmblem, TrapIcon, v1ArtUrl } from './art05';
+import { BoardTileIcon, PermitEmblem, RemodelEmblem, TrapIcon } from './art05';
 import { renderShareCard, type ShareTile } from '../share/shareCard'; // doc 33 C5
 import type { Act } from './act';
 import { FloorPlan, type FloorPlanEdit } from './FloorPlan';
@@ -481,7 +481,7 @@ function Allowance({ d, gold, synergies, problems, onMore }: { d: DungeonState; 
   const allowance = permitAllowance(d.n), spent = permitsSpent(d), left = permitsLeft(d);
   return <section className="v8-allowance dl-status" aria-label="Customisation allowance">
     <div className="dl-permits">
-      <p>{(() => { const permit = v1ArtUrl('permit_emblem'); return permit ? <img src={permit} alt="" aria-hidden="true" draggable={false} width={22} height={22} style={{ width: 22, height: 22, verticalAlign: '-5px', marginRight: 4 }} /> : null; })()}<b>{left} of {allowance} permits left</b></p>
+      <p><b><PermitEmblem />{left} of {allowance} permits left</b></p>
       <div className="v8-meter" role="meter" aria-valuemin={0} aria-valuemax={allowance} aria-valuenow={Math.min(spent, allowance)} aria-label="Permits used">
         <i style={{ width: `${Math.min(100, (spent / Math.max(1, allowance)) * 100)}%` }} />
       </div>

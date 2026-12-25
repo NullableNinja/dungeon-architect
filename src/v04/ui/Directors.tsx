@@ -16,7 +16,7 @@ import { Drawer, Stamp } from './paper';
 import { frontierOf } from './defend';
 import { BulkControl, useBulkMode } from './empire/BulkControl';
 import './empire/empire.css';
-import { DirectorSprite, directorPortraitUrl, v1ArtUrl, type Pose } from './art05';
+import { ClassGlyph, DirectorSprite, directorPortraitUrl, v1ArtUrl, type Pose } from './art05';
 import { directorAbilityName, directorAuraName, directorBio, directorText, directorTitle } from '../engine/text07'; // v0.7 art plumbing: directors.json names; art wire: title, bio, aura
 import type { Act } from './act';
 import './v07.css';
@@ -79,7 +79,7 @@ export function DirectorsScreen({ company, act }: { company: CompanyState; act: 
     {/* v1.0 W6 (C8): the boardroom seating chart, a wax seal pressed on the chair of each Lord who has joined */}
     <SeatingChart joined={THEME_IDS.map(id => !!findDirector(company, id))} />
     {next.party.length > 0 && <div className="em-next-raid" data-next-raid={next.n}>
-      <span>Next raid · <b>D{next.n}</b> · {next.party.map(className).join(', ')}</span>
+      <span>Next raid · <b>D{next.n}</b> · {next.party.map((cls, i) => <span key={i} style={{ whiteSpace: 'nowrap' }}>{i ? ', ' : ''}<ClassGlyph classId={cls} size={20} />{className(cls)}</span>)}</span>{/* doc 60: the class glyphs */}
       <span>{counters.length ? `${counters.map(directorName).join(' and ')} counter${counters.length === 1 ? 's' : ''} this party: aura ×${DIRECTOR_SCALE.counterMult}` : `No Director counters this party (${DIRECTOR_SCALE.counterHeroes}+ of their classes)`}</span>
     </div>}
     <div className="em-polaroids">
