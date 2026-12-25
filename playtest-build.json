@@ -1,12 +1,12 @@
 {
-  "version": "0.17.0",
-  "milestone": "Competitor Analysis wave 2: 77 cards, Mergers, Shred and the Epic pity meter, 16 Field Agents with the Field Kit, the Chaperone and the Album",
+  "version": "0.18.0",
+  "milestone": "The Crew economy: hiring about a third of the price, bulk Forge, Treasury and Tavern, keep-the-strongest merges with free-hire vouchers, more souls, Staff every desk",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "ef7461aa0cc1b9dd5f6b164c64164c13ada1b975",
-  "sourceTree": "c24737c18a629d27bd00d048be7a0a3fb81ce1b6",
-  "automatedTests": { "passed": 2002, "total": 2002, "skipped": 76, "phoneSmoke": "73/73" },
+  "sourceCommit": "8d2d865225d355bf8b561dcbd39773090a2892f6",
+  "sourceTree": "2fb534a34f4dd92a1b801f66515f3a36463032e7",
+  "automatedTests": { "passed": 2031, "total": 2031, "skipped": 77, "phoneSmoke": "73/73" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "0207291"
+  "previousDeployment": "fee8917"
 }

@@ -358,3 +358,100 @@ The forecast line reads "about 1 h" at D15 and "about 1.5 h" at D20; measured, 0
 - **The four named in the readiness audit**, move after (16 companies): Ranger/Mage 27.4, Mage/Mage 25.3, Ranger/Barbarian/Bard 31.0, solo Ranger 17.7. Every sustainless template moves at least 17 points except the solo Bard (13.5) and the solo Barbarian (14.3), which stay just under the 15-point bar (their size bonus already doubles their HP).
 - **Sweep** (older companies, sustainless templates, 12–24 raids): toughness ×2 moves D8–D20 by 11–20 (12 h and 20 h under 15), ×2.25 by 14–28, ×2.5 by 17–35 (shipped), ×2.75 and ×3 by 19–41 but make D8 harder than the tank parties (50–56% won). HP alone (×3 to ×6, armour unchanged) needed ×6 to move the 12 h company 15 points, and then won D8 only 47% of the time. A patch-up after each fight (15–30% of max HP) moved them less than toughness.
 - **Guards:** `LONG_GUARDS=1` on `tests/v10-balance.test.ts` (results in the ledger entry); the pacing guards (D1 median, rank 3, D2/D3 clears, monster #20, starved desks, WP-01) are D1–D4 and cannot move. Tests: `tests/v1-perfqa.test.ts` (#11 block).
+
+## 8. Package B "Lite + R6" crew economy (change `20261225-claude-crew-econ-004`)
+
+**Status:** built behind one flag (`ECON.liteR6`, `src/v04/engine/econFlag.ts`; switch with `setEconLiteR6`), **on by default** under the lead's delegated rule: every guard and band below passed on 4 seeds. Inputs: [Package B](proposals/pkg-B/PROPOSAL.md) §9 and the B2 audit §6 (both in the design worktree, commits b56c50d and 7ee1fc9). Tommy's complaints it answers: staffing is too expensive, merging hurts staffing, souls are scarce.
+
+### 8.1 Rules as built
+
+| # | Rule | Shipped (flag off) | Lite + R6 as built | B2 proposed | Where |
+|---|---|---|---|---|---|
+| R1 | Back-office hiring: once head count reaches the frontier dungeon's desks, a hire costs min(today's price, max(today's price at the frontier's desk count, **3%** of the frontier's first-raid pot)) × rarity | ×1.07 a head forever | **3%** (4% before v0.16, §8.4) | 5% | `roster.ts` `hireCostFor`, `frontierDesks`, `backOfficeRate` |
+| R2 | Severance referral: one free-hire voucher a Merger (held up to the cap) | none | 1 | 1 | `roster.ts` `promoteMonster` |
+| R3 | Exit Interviews | 25%, hold 3 | **30%**, hold 6 (40% before v0.16) | 50%, hold 6 | `data07.ts` `EXIT_INTERVIEW` (set by `setEconLiteR6`) |
+| R4 | Souls a downed hero | 1 | 1.5 | 1.5 | `data05.ts` `RAID.soulsPerHero` |
+| R6 | Supervisor staff bonus +10% a posted monster | no cap | **capped at 6 (+60%)** (+70% before v0.16) | +100% | `data05.ts` `incomePerHour` (`staffForBonus`) |
+
+**Three numbers moved off B2's, each within its own lever** (the Merger stat step was never touched):
+- **R1 5% → 4%:** at 5%, `pace-c`'s dedicated player starved 92.3 min in a row (D10, hours 14–16), over the new 90-min guard. 4%: 66.8 min at worst.
+- **R3 50% → 40%:** at 50%, the WP-01 board-share guard (`tests/v08-board-bites`, mean tile share at 1 h / 3 h ≥ 0.33) read 0.315: the early crew grew strong enough that bosses took most of the damage. Without R3 it read 0.374; R4 alone 0.334; 40%/6 reads 0.346.
+- **R6 +100% → +70%:** at +100% the dedicated player won 74.3% of frontier raids at 8–12 h (band 55–70%). +50%: 65.9%; souls 1.25: 68.3%; **+70%: 61.6%**, with the dedicated staffing guard green.
+
+**Prices (8 h golden save):** the next hire 315 → **107** gold (the "frontier's last price" term wins until about D9; 4% of the pot is 58); 60 commons to fill every desk 256,922 → **6,420**. Through the Tavern's Max (the cheapest seat each time, rarities as rolled): 60 hires for about 10.1K. 3 h save: 172 → 76; 20 h save: 244 (head count equals the frontier's 30 desks), 60 more 198,686 → 36,377 (rate 672).
+
+### 8.2 The 4-seed run
+
+`pace-a`…`pace-d`, `REAL_PLAYER`. Roaming is the doc 44 player; dedicated (`crew: 'dedicated'`, Tommy's way) keeps every dungeon it owns staffed. Continuous is 40 h straight; idle is 3 × 20 min a day (35 real days). The dedicated staffing guard is 20 h continuous (`dedicatedStudy`). Runner: `ECON_STUDY=1 ECON_FLAG=on|off npx vitest run --config tools/sim/vitest.config.ts tools/sim/econ.sim.ts` (usage in its header).
+
+| Guard / band | Rule | Flag off (shipped) | Flag on (Lite + R6) |
+|---|---|---|---|
+| Roaming continuous: frontier win 8–12 h | 55–70% | 66.7 ✓ | 65 ✓ |
+| Roaming continuous: frontier win 30–40 h | ≤ 80% | 68.5 ✓ | 62.8 ✓ |
+| Roaming continuous: clears/h 30–40 ÷ 8–12 | ≤ 1.2× | 0.93 ✓ | 1.04 ✓ |
+| Roaming continuous: depth at 40 h (median) | report | 27.5 | 27.5 |
+| Roaming idle: frontier win 30–40 h | ≤ 80% | 65.5 ✓ | 62 ✓ |
+| Roaming idle: depth 40 h ÷ continuous | ≤ 1.5× | 1.42 ✓ | 1.42 ✓ |
+| Roaming idle: most gold by day 35 (max of 4) | < 1e12 | 4.5e+09 ✓ | 4.2e+09 ✓ |
+| Roaming idle: real days (min) | ≥ 30 | 34 ✓ | 34.3 ✓ |
+| Dedicated continuous: frontier win 8–12 h | report | 62.3 ✓ | 61.6 ✓ |
+| Dedicated continuous: frontier win 30–40 h | ≤ 80% | 58.3 ✓ | 64 ✓ |
+| Dedicated continuous: clears/h ratio | report | 0.96 ✓ | 1.2 ✓ |
+| Dedicated continuous: depth 40 h ÷ roaming | ≤ 1.2× | 0.87 ✓ | 0.96 ✓ |
+| Dedicated idle: frontier win 30–40 h | ≤ 80% | 68.2 ✓ | 60.1 ✓ |
+| Dedicated idle: depth 40 h ÷ continuous (doc 44 player) | ≤ 1.5× | 1.38 ✓ | 1.44 ✓ |
+| Dedicated idle: depth 40 h ÷ dedicated continuous (info) | info | 1.58 | 1.49 |
+| Dedicated idle: real days (min) | ≥ 30 | 34.3 ✓ | 34.7 ✓ |
+| Dedicated idle: most gold by day 35 (max of 4) | < 1e12 | 3.8e+09 ✓ | 6e+09 ✓ |
+| Dedicated 20 h: longest starved (max of 4, min) | ≤ 90 min | 831 ✗ | 66.8 ✓ |
+| Dedicated 20 h: desks filled at 8 h (min of 4) | ≥ 90% | 72.4 ✗ | 100 ✓ |
+| Dedicated 20 h: desks filled at 20 h (min of 4) | ≥ 90% | 37.9 ✗ | 99.3 ✓ |
+| Dedicated 20 h: gold at 20 h (max of 4) | < 1e9 | 1.6e+05 ✓ | 2e+05 ✓ |
+real off 812 66.7 3040 68.5 ratio 0.93 h40 [29, 27, 27, 28] peak35 1e+08 sec 141
+
+- **Shipped economy fails the dedicated guard badly:** it starves 13 h at a stretch and fills 38–50% of its desks at 20 h. Lite + R6: 37–67 min, 99–100% filled, no runaway (gold 2 × 10⁵ at 20 h; 10⁹ is the bound).
+- The idle dedicated player's depth against its own continuous run (info row) is 1.58× shipped and 1.49× with the flag; against the doc 44 continuous player (the guard as written) 1.38× and 1.44×.
+- **Early pacing guards** (`tests/v05-economy`, `tests/economy-audit`, `tests/v09-decisions` D1 median, `tests/v08-board-bites`): green with the flag on, no threshold moved.
+- **Also tried and dropped:** the parked gold-find-aware auto-equip (`tools/sim/proposals/equip.goldfind-aware.ts.txt`). With the flag on it passes the board-bites smart-vs-random guard (+8.3 points; +6.25 with the flag off), but the 20 h dedicated player then fills only 84.5% of its desks at 8 h (guard ≥ 90%), because less gold find means less gold. It stays parked.
+
+### 8.3 Guards and old tests
+
+- New `LONG_GUARDS=1` guard in `tests/v10-balance.test.ts`: the dedicated player, 20 h, 4 seeds: longest starved ≤ 90 min, ≥ 90% of desks filled at 8 h and 20 h, gold < 10⁹ at 20 h.
+- `tests/v08-recruiting.test.ts` documents the v0.8 Exit Interview rule (25%, hold 3), so it runs on the old path (`setEconLiteR6(false)` for the file). `tests/pkgB-econ.test.ts` covers the new values. No other test changed.
+- Saves: no new field. `exitVouchers` is clamped to the cap on load, so a save with 6 vouchers loses 3 if the flag is ever switched off.
+
+### 8.4 Re-run on v0.16 (merge of 1bbdf7a and ef7461a, changes `20261225-claude-crew-econ-006` / `-007`)
+
+v0.13's board shapes and v0.16's 13-theme cycle changed the boards under the guards. On the merged tree the §8.1 numbers (R1 4%, R3 40%, R6 +70%) passed every simulator guard and band. They failed `tests/v08-board-bites`: smart forks beat random by +1.4 points (guard 6). That probe is 12 seeds × 6 raids at 1 h and 3 h, so one raid moves it 1.4 points.
+- R3 30% passes the probe: board share 0.364, HP at the final boss 0.627, smart − random +8.3. R3 at 35–45%, and souls 1.25–1.45, each failed one of its four bounds (`worklogs/claude/20261225-claude-crew-econ-006.md`).
+- R3 30% alone pushed the idle player to 1.51× continuous and dropped the dedicated player's desks filled at 8 h to 81.7%. **R1 3% and R6 +60%** fix both. Neither moves the 1–3 h probe; they act later.
+- Prices with the flag on: the 8 h next hire is still **107**, because the frontier's last price wins over 3% of the pot (43). 60 commons cost **6,420**. 3 h: 76; 20 h: 60 more cost 28,550 (198,686 off).
+
+4 seeds, flag off (the v0.16 economy) against flag on (as built):
+
+| Guard / band | Rule | Flag off (shipped) | Flag on (Lite + R6) |
+|---|---|---|---|
+| Roaming continuous: frontier win 8–12 h | 55–70% | 65.2 ✓ | 68.2 ✓ |
+| Roaming continuous: frontier win 30–40 h | ≤ 80% | 68.1 ✓ | 67.8 ✓ |
+| Roaming continuous: clears/h 30–40 ÷ 8–12 | ≤ 1.2× | 0.96 ✓ | 0.93 ✓ |
+| Roaming continuous: depth at 40 h (median) | report | 26.5 | 28 |
+| Roaming idle: frontier win 30–40 h | ≤ 80% | 66.8 ✓ | 66.7 ✓ |
+| Roaming idle: depth 40 h ÷ continuous | ≤ 1.5× | 1.45 ✓ | 1.41 ✓ |
+| Roaming idle: most gold by day 35 (max of 4) | < 1e12 | 1.9e+10 ✓ | 1e+10 ✓ |
+| Roaming idle: real days (min) | ≥ 30 | 34 ✓ | 34.3 ✓ |
+| Dedicated continuous: frontier win 8–12 h | report | 64.3 ✓ | 66.7 ✓ |
+| Dedicated continuous: frontier win 30–40 h | ≤ 80% | 54.5 ✓ | 66.7 ✓ |
+| Dedicated continuous: clears/h ratio | report | 0.67 ✓ | 1.04 ✓ |
+| Dedicated continuous: depth 40 h ÷ roaming | ≤ 1.2× | 0.89 ✓ | 0.98 ✓ |
+| Dedicated idle: frontier win 30–40 h | ≤ 80% | 66.4 ✓ | 63.4 ✓ |
+| Dedicated idle: depth 40 h ÷ continuous (doc 44 player) | ≤ 1.5× | 1.38 ✓ | 1.48 ✓ |
+| Dedicated idle: depth 40 h ÷ dedicated continuous (info) | info | 1.55 | 1.51 |
+| Dedicated idle: real days (min) | ≥ 30 | 34.7 ✓ | 34.3 ✓ |
+| Dedicated idle: most gold by day 35 (max of 4) | < 1e12 | 4.5e+09 ✓ | 1.6e+10 ✓ |
+| Dedicated 20 h: longest starved (max of 4, min) | ≤ 90 min | 867.1 ✗ | 39 ✓ |
+| Dedicated 20 h: desks filled at 8 h (min of 4) | ≥ 90% | 83.9 ✗ | 100 ✓ |
+| Dedicated 20 h: desks filled at 20 h (min of 4) | ≥ 90% | 37.5 ✗ | 94.3 ✓ |
+| Dedicated 20 h: gold at 20 h (max of 4) | < 1e9 | 1.2e+05 ✓ | 2e+05 ✓ |
+real off 812 65.2 3040 68.1 ratio 0.96 h40 [28, 26, 25, 27] peak35 8.7e+07 sec 305
+
+`LONG_GUARDS=1` `tests/v10-balance.test.ts`: 54 passed with the flag on, on the merged tree.
