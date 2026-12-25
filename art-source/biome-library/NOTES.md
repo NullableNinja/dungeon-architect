@@ -27,3 +27,7 @@
 ## Level B13
 
 The Level B13 atlas uses the Crypt’s sixteen-cell order with a mustard and concrete palette. The modular floor and stand-ups are in [the board library](../board-library/README.md). [The stages](stages/README.md) supply four original variants per battle kind. The biome registry points to each kind’s first variant as a source reference, with all sixteen slots listed separately in the stage registry.
+
+## The Hold Line
+
+The Hold Line atlas follows the Crypt’s sixteen-cell order with a sky and blue-grey palette. Its [board kit](../board-library/README.md) covers the floor, the Switchboard, the three boss façades, slabs, dressing and decals. The [stage registry](stages/README.md) holds all sixteen variants.
