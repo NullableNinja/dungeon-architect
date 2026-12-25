@@ -4344,3 +4344,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Actor: Claude (lead). Approved by Tommy ("Yes, write item 28 and hook up the unused copy").
 - New `docs/64_CHATGPT_WAVE5.md`: part A rewrites the 112 kept lines (71 numbers differ, 39 holds, 2 choice counts) against the runtime; part B writes copy for the runtime words with none. Queue row 28 is GO.
 - The 77 entries with no runtime home go to a Claude team (`20261225-claude-ca-copy2-*`), not ChatGPT. [Work log](worklogs/claude/20261225-claude-chatgpt-wave5-001.md).
+<!-- change: 20261225-claude-v0200-live-001 -->
+### 20261225-claude-v0200-live-001 — v0.20.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.20.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages abe8e0d (bundle index-Bn3wu3XR.js) after 70 s. Live phone smoke: 1 failed 76 passed 1 passed .
