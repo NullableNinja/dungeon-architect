@@ -2858,3 +2858,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261223-claude-v0110-live-001 — v0.11.0 verified live
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.11.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages db8b675 (bundle index-_CwrFuL3.js) after 130 s. Live phone smoke: 54 passed .
+
+<!-- change: 20261225-codex-share-card-001 -->
+### 20261225-codex-share-card-001 — tool: Franchise layout share card
+- Date: 2026-12-25 UTC. Codex for queue item 8, Doc 33 C5, `codex/v09-share-card` from `882a6cb`.
+- Added a deterministic print layout and a 1080 × 1350 PNG renderer for up to 40 route tiles. The code is shown in blocks of four and retained in full. The caller can share the PNG with the original code string.
+- Evidence: `npx vitest run tests/share-card.test.ts tests/v08-franchise.test.ts tests/v09-remodel.test.tsx --maxWorkers=2` → 3 files, 63 tests passed. `npm run build` passed. Chromium rendered a 40-tile, 127-character Franchise export on three canvas paths. All 12 existing art validators pass. [Work log](worklogs/codex/20261225-codex-share-card-001.md).
+- Next: Claude wires the standalone renderer into the Remodel Share action.
