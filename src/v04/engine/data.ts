@@ -37,7 +37,7 @@ export const TUNING = {
    * clock, so a fight ends by action 24 + 96 ÷ 6 = 40 (about 15 s at 4×). Late fights ran to the cap: 30–43 s each at
    * 4×. Who wins moved by 0, 0 and −2 points at the 12 h, 20 h and 40 h companies (docs/44 §6.3).
    */
-  suddenDeathAt: 24, suddenDeathSpeed: 6, suddenDeathTickExp: 0.5, suddenDeathFromDungeon: 5,
+  suddenDeathAt: 24, suddenDeathSpeed: 6, suddenDeathTickExp: 0.5, suddenDeathHealExp: 0.75, suddenDeathFromDungeon: 5,
 };
 
 /**

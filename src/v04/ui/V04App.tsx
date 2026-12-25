@@ -31,9 +31,9 @@ import { barOf, hqGroups, isTabRoot, PARENT, targetOfTab, targetOfWhere, type Ba
 import { coinsFor, Hud, Menu, WalletSheet } from './shell/Hud';
 import { TownScreen } from './town/TownScreen';
 import { defendState, frontierOf, previewRaid, runDefend, runFix } from './defend';
-import { useDialogFocus } from './focus';
 import { Drawer, OverlayTurn, Stamp } from './paper';
 import { TIER, useOverlay } from './shell/overlay'; // Package D §9: the one overlay queue
+import { Takeover } from './shell/Popup'; // Package D prototype 07: the pop-up family
 import { pushToast, ToastHost } from './shell/Toast';
 import { prefersReducedMotion } from './juice/motion'; // v1.0 W6: the ceremony's confetti_burst
 import { useCues } from './juice/sfx'; // v1.0 B8: the ceremony's own cues
@@ -67,14 +67,6 @@ import { guideFree, useGuideHolder, useGuideTurn } from './guide/queue'; // v1.0
 
 /** Phone Back: leave raid mode for HQ (the raid keeps its place). */
 function RaidBack({ onBack }: { onBack: () => void }) { useBack(true, onBack); return null; }
-/**
- * Playtest audit: Back and Escape close an overlay (Settings, the promotion ceremony) instead of leaving the app.
- * v0.10: Escape runs the same back stack as the phone's Back (nav.ts), so one registration covers both.
- */
-function OverlayBack({ active, onBack }: { active: boolean; onBack: () => void }) {
-  useBack(active, onBack);
-  return null;
-}
 import type { Act } from './act';
 import { CompanyScreen, CrewScreen, GearScreen, prefetchScreens, screenReady, TavernScreen, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
 import './gear.css';
@@ -344,10 +336,8 @@ export function V04App() {
   useScreenLoads(); // v0.9.2 R-099: re-render when a tab chunk arrives (its explainer waits for it)
 
   const raidMode = !!company.raid && raidOpen;
-  // Package D §9: the one overlay queue. Settings is the player's own sheet; the promotion is a takeover that waits for
-  // nothing but holds the screen; the memo and the shift report are popups that wait for whatever is up.
-  const settingsShown = useOverlay('settings', 'sheet', settingsOpen);
-  const ceremonyShown = useOverlay('promotion', 'takeover', ceremony !== null);
+  // Package D §9: the one overlay queue. Settings is the player's own sheet (the shared Drawer); the promotion is a
+  // takeover (shell/Popup.tsx) that holds the screen; the memo and the shift report are popups that wait for whatever is up.
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
   const closeCeremony = useCallback(() => setCeremony(null), []);
   /**
@@ -525,8 +515,6 @@ export function V04App() {
     <MainBar current={barOf(room, upTo)} here={isTabRoot(room)} onGo={goBar} dots={dots} compact={!isTabRoot(room)} yieldFill={room === 'gear' || room === 'company' || room === 'crew'} defend={<DefendButton state={defendNow} onDefend={defend} />} />
     {(tab === 'crew' || tab === 'gear' || tab === 'hire' || tab === 'company') && screenReady(tab) && <ScreenExplainer screen={tab} company={company} act={act} /> /* v0.9.2 R-099: never over a Retry button */}
     <WalletSheet company={company} kind={wallet} onPick={setWallet} onClose={() => setWallet(null)} onGo={t => go(targetOfTab(t))} />
-    <OverlayBack active={settingsShown} onBack={closeSettings} />
-    <OverlayBack active={ceremonyShown} onBack={closeCeremony} />
     {room === 'company' && <Explainer id="soul_tuning" company={company} act={act} when={explainerDue(company, 'soul_tuning')} />}
     {room === 'gear' && (() => { const id = nextExplainer(company, ['forge', 'blacksmith', 'treasury'], { chestAffordable: CHESTS.some(ch => (ch.currency === 'gold' ? company.gold : company.gems) >= chestPrice(company, ch.id)) }); return id ? <Explainer id={id} company={company} act={act} /> : null; })()}
     {/* v0.10: Company HQ's own sheets */}
@@ -540,8 +528,8 @@ export function V04App() {
     <OverlayTurn.Provider value="memo">{memoShown && unlockMemo /* v0.8 rollout */}</OverlayTurn.Provider>
     <OverlayTurn.Provider value="shift">{shift.report && <ShiftReportCard report={shift.report} company={company} open={shiftShown} onClose={closeShift} />}</OverlayTurn.Provider>{/* v1.0 polish R-026 */}
     <SpotlightHost />{/* v1.0 W4 R-050: tap-here tours (memos' Show me, the next-step helper) */}
-    {ceremony && ceremonyShown && <Ceremony rank={ceremony} onClose={closeCeremony} />}
-    {settingsShown && <SettingsSheet onClose={closeSettings}>
+    {ceremony !== null && <Ceremony rank={ceremony} onClose={closeCeremony} />}
+    <Drawer open={settingsOpen} onClose={closeSettings} title="Settings">
         <label className="v4-toggle"><input type="checkbox" checked={settings.sound} onChange={e => setSettings((s: typeof settings) => ({ ...s, sound: e.target.checked }))} /> Sound effects</label>
         <label className="v4-toggle"><input type="checkbox" checked={settings.haptics} onChange={e => setSettings((s: typeof settings) => ({ ...s, haptics: e.target.checked }))} /> Vibration</label>
         <TextSettings font={settings.font} size={settings.textSize} onFont={font => setSettings((s: typeof settings) => ({ ...s, font }))} onSize={textSize => setSettings((s: typeof settings) => ({ ...s, textSize }))} />{/* v1.0 W5 R-042 */}
@@ -562,27 +550,15 @@ export function V04App() {
         <YourStats />{/* v1 juice R-067: private local play counters */}
         <button type="button" className="v4-secondary danger" onClick={resetCompany}>Start a new company</button>
         <button type="button" className="v4-primary" onClick={() => setSettingsOpen(false)}>Done</button>
-    </SettingsSheet>}
+    </Drawer>
     {tabLock /* v0.9.2 R-001: last, over every sheet */}
   </main></CalmContext.Provider>;
-}
-
-/** Settings (v0.10, JUN-21): takes focus, keeps Tab inside, returns focus to ⚙ on close. */
-function SettingsSheet({ onClose, children }: { onClose: () => void; children: ReactNode }) {
-  const sheet = useRef<HTMLDivElement>(null);
-  const title = useRef<HTMLHeadingElement>(null);
-  useDialogFocus(true, sheet, title);
-  return <div className="v4-sheet-backdrop v1p-settings-backdrop" onClick={onClose}>
-    <div className="v4-sheet v1p-settings" role="dialog" aria-modal="true" aria-label="Settings" ref={sheet} onClick={e => e.stopPropagation()}>
-      <h2 ref={title} tabIndex={-1} className="v10-dialog-title">Settings</h2>
-      {children}
-    </div>
-  </div>;
 }
 
 /** v1.0 B8 (docs/68): the promotion letter's cue plans (sound pack 1's paper and seal, pack 2's review stamp). */
 export const PROMOTION_CUES = [[0, 'paper_rustle'], [420, 'seal_crack', { rarity: 'epic' }], [900, 'review_stamp']] as const;
 export const PROMOTION_CUES_REDUCED = [[0, 'review_stamp']] as const;
+
 /**
  * The promotion ceremony (v0.10, JUN-21: focus moves to "Back to work" and returns on close). v1.0 W6 (C8): a letter from
  * the Board on lined paper over the desk: the rank pin pressed like a seal, the PROMOTED stamp, the new title hand-lettered,
@@ -591,24 +567,24 @@ export const PROMOTION_CUES_REDUCED = [[0, 'review_stamp']] as const;
 export function Ceremony({ rank, onClose }: { rank: number; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const done = useRef<HTMLButtonElement>(null);
-  useDialogFocus(true, box, done);
   // Package D §7: a promotion is the H tier (3.6 s) on the reward ladder; v1.0 B8 (docs/68, C7): its own sound plan,
   // paper, the rank pin pressed like a seal, the PROMOTED stamp on its landing. Reduced: the stamp.
   const lad = useLadder('H', { key: `promotion:${rank}`, el: () => box.current?.querySelector('.v1-ceremony-seal') ?? null });
   const still = useRef(prefersReducedMotion()).current;
   useCues(`promotion:${rank}`, still ? PROMOTION_CUES_REDUCED : PROMOTION_CUES);
-  return <div {...ladderRoot('H')} className="v4-ceremony v1-ceremony ds-ladder" role="dialog" aria-modal="true" aria-label="Promotion" ref={box} data-done={lad.done}>
-    <div className="v4-confetti" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <i key={i} style={{ ['--i' as string]: i }} />)}</div>
-    <article className="v1-letter">
-      <small className="v1-kicker">Promotion</small>
-      <div className="v1-ceremony-seal">
+  const root = ladderRoot('H');
+  // Package D prototype 07: a takeover (focus, Back, the battle hold), the letter on the dark desk; the rank pin is the seal.
+  return <Takeover id="promotion" open label="Promotion" onBack={onClose} initial={done} frameRef={box} className={`v1-ceremony ${root.className}`} data-tier={root['data-tier']} style={root.style} data-done={lad.done}>
+    <article className="ds-letter v1-letter">
+      <div className="ds-letter-seal v1-ceremony-seal">
         {!prefersReducedMotion() && <span className="v1-ceremony-fx" aria-hidden="true"><FxSprite id="confetti_burst" play="once" /></span>}
         <RankBadge rank={rank} /><Stamp text="Promoted" tone="approved" /></div>
-      <h2>{rankTitle(rank)}</h2>
+      <span className="ds-cap-label">Promotion</span>
+      <h2 className="ds-letter-title">{rankTitle(rank)}</h2>
       <p className="v1-ceremony-speech">{CONTENT.company.ranks.find(r => r.rank === rank)?.promotionSpeech}</p>
       <PromotionGains rank={rank} />{/* Package C (C-10): every number the promotion changed */}
       <div className="v5-applause"><StaffCameo roles={['executive assistant']} staffKey="promo-a#" className="compact" /><StaffCameo roles={['pr executive']} staffKey="promo-b#" className="compact" /></div>
-      <button type="button" className="v4-primary v4-big" ref={done} onClick={onClose}>Back to work</button>
     </article>
-  </div>;
+    <div className="ds-takeover-cta"><button type="button" className="ds-btn ds-btn--primary ds-press" ref={done} onClick={onClose}>Back to work</button></div>
+  </Takeover>;
 }

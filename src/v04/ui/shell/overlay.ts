@@ -3,7 +3,8 @@
 //
 // Rules:
 // - The modal lane shows one surface at a time. A sheet the player opens with a tap shows at once (it answers the tap);
-//   a sheet opened from inside a sheet joins it (the Drawer stack shows only the top one, with a way back).
+//   a sheet opened from inside a sheet joins it (the Drawer stack shows only the top one, with a way back). A takeover
+//   the player's tap asks for (a reveal) shows at once too, over whatever sheet the tap came from (Package D 07).
 // - Surfaces the game opens by itself (the away sheet, the unlock memo, the shift report, the promotion) wait while
 //   anything modal is up, then show in tier order: takeover > popup > sheet; first come, first served on a tie.
 //   The boot order (promotion, away sheet, memos, the shift report, toasts) is the TIER table below.
@@ -52,8 +53,9 @@ export const overlays = {
       const same = [state.toast, ...state.waiting].find(e => e?.key === entry.key);
       if (same) { set({ ...state, toast: state.toast === same ? { ...same, count: same.count + 1 } : state.toast, waiting: state.waiting.map(w => (w === same ? { ...w, count: w.count + 1 } : w)) }); return; }
     }
-    // The player's own tap opens its sheet at once; inside another sheet it joins the stack (shown one at a time).
-    if (kind === 'sheet' && origin === 'player' && state.modal.every(m => m.kind === 'sheet')) { set(settle({ ...state, modal: [...state.modal, entry] })); return; }
+    // The player's own tap opens its sheet at once; inside another sheet it joins the stack (shown one at a time). A
+    // takeover the player's tap asked for (a reward reveal after a Claim in a sheet) covers the whole screen at once.
+    if (origin === 'player' && (kind === 'takeover' || (kind === 'sheet' && state.modal.every(m => m.kind === 'sheet')))) { set(settle({ ...state, modal: [...state.modal, entry] })); return; }
     set(settle({ ...state, waiting: [...state.waiting, entry] }));
   },
   /** Give the turn back (closed, or no longer wanted while waiting). */
@@ -96,6 +98,7 @@ export function useOverlay(id: string, kind: OverlayKind, want: boolean, opts: {
   if (want && !overlays.isShown(id) && !state.waiting.some(w => w.id === id)) {
     if (kind === 'toast') return false;
     if (kind === 'sheet' && (origin ?? 'player') === 'player') return state.modal.every(m => m.kind === 'sheet');
+    if (kind === 'takeover' && origin === 'player') return true;
     return state.modal.length === 0 && state.waiting.every(w => w.kind === 'toast');
   }
   return want && overlays.isShown(id);

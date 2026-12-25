@@ -8,9 +8,7 @@ import { frontierDesks, frontierDungeon, hireCostFor } from '../engine/roster';
 import { ECON } from '../engine/econFlag'; // Package B Lite + R6
 import { applyHires, planHires, type BulkSize } from '../engine/bulk';
 import { BulkControl, type BulkQuote } from './bulk/BulkControl';
-import { useBack } from './nav';
-import { useDialogFocus } from './focus';
-import { useOverlay } from './shell/overlay'; // v0.14 shell: the one overlay queue
+import { Takeover } from './shell/Popup'; // Package D prototype 07: the pop-up family
 import type { MonsterInstance } from '../engine/types';
 import { monsterRarity } from '../engine/recruit';
 import { TUNING } from '../engine/data'; // v0.9.2 R-012
@@ -50,24 +48,20 @@ export function RateCard({ company }: { company: CompanyState }) {
 }
 /** Package B: one reveal for a ×N hire, every new face at once. */
 function HireReveal({ company, hired, onClose }: { company: CompanyState; hired: MonsterInstance[]; onClose: () => void }) {
-  // v0.14 shell: the reveal takes its turn in the one overlay queue (a takeover, answering the player's tap).
-  const shown = useOverlay('reveal:tavern', 'takeover', true, { origin: 'player' });
-  useBack(shown, onClose);
-  const box = useRef<HTMLDivElement>(null), title = useRef<HTMLHeadingElement>(null);
-  useDialogFocus(shown, box, title);
-  if (!shown) return null;
+  // Package D prototype 07: a takeover of the one queue, answering the player's tap.
+  const title = useRef<HTMLHeadingElement>(null);
   const counts = new Map<string, number>();
   for (const m of hired) counts.set(monsterRarity(m), (counts.get(monsterRarity(m)) ?? 0) + 1);
   const mix = [...counts].map(([r, k]) => `${k} ${r}`).join(' · ');
   const fresh = hired.filter(m => !company.monsters.some(x => x.type === m.type && !hired.includes(x))).length;
-  return <div className="bk-reveal" role="dialog" aria-modal="true" aria-label={`${hired.length} new hires`} ref={box} data-hire-reveal>
-    <h2 ref={title} tabIndex={-1}>Welcome aboard: {hired.length} new hires</h2>
+  return <Takeover id="reveal:tavern" open origin="player" onBack={onClose} initial={title} label={`${hired.length} new hires`} className="bk-reveal" data-hire-reveal>
+    <h2 ref={title} tabIndex={-1} className="ds-takeover-title v10-dialog-title">Welcome aboard: {hired.length} new hires</h2>
     <p className="bk-reveal-sum">{mix}{fresh ? ` · ${fresh} of a new type` : ''} · posted at the best open desks</p>
     <ul className="bk-reveal-grid hires">{hired.map((m, i) => <li key={m.uid} className={rarityFrameClass(m)} data-rarity={monsterRarity(m)} style={{ animationDelay: `${Math.min(i, 30) * 40}ms`, ['--rc' as string]: `var(--r-${monsterRarity(m)})` }}>
       <span className="v5-portrait"><MonsterSprite look={m.look} type={m.type} /></span><b>{m.name ?? monsterText(m.type).name}</b><small>{monsterText(m.type).name}</small><RarityBadge rarity={monsterRarity(m)} />
     </li>)}</ul>
-    <div className="bk-reveal-actions one"><button type="button" className="g6-btn primary" onClick={onClose}><span>Done</span></button></div>
-  </div>;
+    <div className="ds-takeover-cta"><button type="button" className="ds-btn ds-btn--primary ds-press" onClick={onClose}>Done</button></div>
+  </Takeover>;
 }
 /** Package B: ×1 / ×10 / Max hiring with its total (only with back-office hiring: "×10 hire must not ship before R1"). */
 function BulkHire({ company, act, onBatch }: { company: CompanyState; act: Act; onBatch: (hired: MonsterInstance[], vouchers: number) => void }) {
