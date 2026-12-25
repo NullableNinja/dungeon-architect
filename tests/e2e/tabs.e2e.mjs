@@ -30,7 +30,8 @@ async function dismissExplainers(app, info, prefix) {
   await dismissTip(page);
   for (let i = 0; i < 6 && await okay.first().isVisible(); i++) {
     await checkScreen(app, info, `${prefix}-explainer-${i + 1}`);
-    await okay.first().tap();
+    // the locator handler (walkTabs) may close this card first, as a player's tap would: then there is nothing to tap
+    await okay.first().tap({ timeout: 4_000 }).catch(async e => { if (await okay.first().isVisible()) throw e; });
     await dismissTip(page);
   }
   await expect(okay.first(), 'required explainers have closed').toBeHidden();

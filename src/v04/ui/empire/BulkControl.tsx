@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { BULK_MODES, type BulkMode } from '../../engine/empireBulk';
 import { play } from '../sound';
-import { useBack } from '../nav';
-import { useOverlay } from '../shell/overlay';
+import { Popover, PopoverOption } from '../shell/Popup'; // Package D prototype 07
 
 /**
  * Package C (docs/proposals/pkg-C §8, prototype 06): the bulk-buy mode chip with its pop-over. Package C's own stand-in
@@ -29,23 +28,14 @@ export function BulkControl({ mode, setMode, nextLabel = 'Next target' }: BulkCo
   const [open, setOpen] = useState(false);
   const id = useId();
   const box = useRef<HTMLSpanElement>(null);
-  // v0.14 shell: the pop-over takes its turn in the one overlay queue, and Back / Escape close it first.
-  const shown = useOverlay(`popover:${id}`, 'sheet', open);
-  useBack(open && shown, () => setOpen(false));
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
-    document.addEventListener('pointerdown', away);
-    return () => document.removeEventListener('pointerdown', away);
-  }, [open]);
+  // Package D prototype 07: the family's pop-over (one queue turn; Back, Escape and a tap outside close it).
   return <span className="em-bulk" ref={box} data-bulk={mode}>
     <button type="button" className="em-chip" aria-haspopup="menu" aria-expanded={open} aria-controls={id} onClick={() => { play('tap'); setOpen(o => !o); }}>
       Buy <b>{bulkLabel(mode, nextLabel)}</b><i className="em-caret" aria-hidden="true" />
     </button>
-    {open && shown && <span className="em-pop" role="menu" id={id} aria-label="How many to buy">
-      {BULK_MODES.map(m => <button key={m} type="button" role="menuitemradio" aria-checked={m === mode} className="em-pop-item" onClick={() => { play('tap'); setMode(m); setOpen(false); }}>
-        <b>{bulkLabel(m, nextLabel)}</b><small>{m === 'next' ? `up to the ${nextLabel.replace(/^Next /, 'next ')}` : LINE[m]}</small>
-      </button>)}
-    </span>}
+    <Popover id={id} label="How many to buy" open={open} onClose={() => setOpen(false)} anchor={box}>
+      {BULK_MODES.map(m => <PopoverOption key={m} checked={m === mode} onPick={() => { play('tap'); setMode(m); setOpen(false); }}
+        line={m === 'next' ? `up to the ${nextLabel.replace(/^Next /, 'next ')}` : LINE[m]}>{bulkLabel(m, nextLabel)}</PopoverOption>)}
+    </Popover>
   </span>;
 }

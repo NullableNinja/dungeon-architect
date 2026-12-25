@@ -26,14 +26,12 @@ import {
 import { CharacterSprite } from '../art05';
 import type { Act } from '../act';
 import { Drawer, Stamp, useDrawerHold } from '../paper';
-import { useDialogFocus } from '../focus';
-import { useBack } from '../nav';
+import { Takeover } from '../shell/Popup'; // Package D prototype 07
 import { withReward } from '../reward/store';
 import { claimMoment } from '../reward/moments';
 import { prefersReducedMotion } from '../juice/motion';
 import { announce } from '../a11y/announce';
 import { artUrl, type PkgAArt } from './artSlots';
-import { useOverlay } from './overlaySeam';
 import './stars.css';
 
 const dname = (c: CompanyState, n: number) => { const d = dungeonOf(c, n); return dungeonName(d.n, themeText(d.theme).name); };
@@ -185,39 +183,38 @@ export function PartyCards({ company, act, n, onStarted }: { company: CompanySta
 
 /** The performance review: the Board's letter, the PROMOTED stamp, a crate and one of three permanent perks. */
 export function ReviewCeremony({ company, act, n, onClose, origin = 'player' }: { company: CompanyState; act: Act; n: number; onClose: () => void; /** 'game' when it opened by itself (it waits for its turn) */ origin?: 'player' | 'game' }) {
-  const shown = useOverlay(`pkga-review:${n}`, 'popup', true, { origin });
-  const box = useRef<HTMLDivElement>(null);
+  // Package D prototype 07 (docs/66): a Takeover of the one queue takes the turn, focus, Back and the frame.
   const first = useRef<HTMLButtonElement>(null);
   const [pick, setPick] = useState<PerkId | null>(null);
-  useDialogFocus(shown, box, first);
-  useBack(shown, onClose);
   useDrawerHold(true); // Auto-continue waits while the letter is open (or waits for its turn)
   const taken = reviewsTaken(company, n);
   const due = reviewsDue(company, n) > 0;
   const title = STARS.reviewNames[Math.min(STARS.reviewNames.length - 1, taken)]!;
   const crate = STARS.reviewCrates[Math.min(STARS.reviewCrates.length - 1, taken)]!;
   useEffect(() => { if (due) announce(`Performance review: ${dname(company, n)} is promoted to ${title}. Choose one perk.`, { priority: 2 }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!due || !shown) return null;
+  if (!due) return null;
   const choices = perkChoices(company, n);
   const accept = () => {
     if (!pick) return;
     act(withReward(c => acceptReview(c, n, pick).company, (b, a) => claimMoment(b, a, { key: `review:${b.seed}:${n}:${taken}`, title: `${title}: ${PERK_TEXT[pick].title}`, subtitle: `A ${crate} crate from the Infernal Board`, stamp: 'Promoted' })), 'level');
     onClose();
   };
-  const node = <div className="v4-ceremony v1-ceremony pa-review" role="dialog" aria-modal="true" aria-label="Performance review" ref={box}>
-    <article className="v1-letter">
-      <small className="v1-kicker">Performance review · from the Infernal Board</small>
-      <div className="v1-ceremony-seal"><RankBadgeArt reviews={taken + 1} big /><Stamp text="Promoted" tone="approved" /></div>
-      <h2>{title}</h2>
+  const node = <Takeover id={`pkga-review:${n}`} open origin={origin} onBack={onClose} initial={first} label="Performance review" className="v1-ceremony pa-review">
+    <article className="ds-letter v1-letter">
+      <div className="ds-letter-seal v1-ceremony-seal"><RankBadgeArt reviews={taken + 1} big /><Stamp text="Promoted" tone="approved" /></div>
+      <span className="ds-cap-label">Performance review · from the Infernal Board</span>
+      <h2 className="ds-letter-title">{title}</h2>
       <p className="v1-ceremony-speech">{dname(company, n)} made its numbers. The Board grants one perk for this dungeon, for good, and a {crate} crate.</p>
       <div className="pa-perks" role="radiogroup" aria-label="Choose one perk">
         {choices.map((c, i) => <button key={c.id} ref={i === 0 ? first : undefined} type="button" role="radio" aria-checked={pick === c.id} disabled={!c.open} className={`pa-perk${pick === c.id ? ' on' : ''}`} data-perk={c.id} onClick={() => setPick(c.id)}>
           <span className="pa-perk-tag">{c.open ? 'Permanent' : 'At its limit'}</span><b>{PERK_TEXT[c.id].title}</b><small>{PERK_TEXT[c.id].line}</small>
         </button>)}
       </div>
-      <button type="button" className="v4-primary v4-big" data-accept-review disabled={!pick} onClick={accept}>{pick ? 'Accept · open the crate' : 'Choose a perk'}</button>
-      <button type="button" className="v4-secondary" onClick={onClose}>Later (the review waits)</button>
     </article>
-  </div>;
+    <div className="ds-takeover-cta">
+      <button type="button" className="ds-btn ds-btn--primary ds-press" data-accept-review disabled={!pick} onClick={accept}>{pick ? 'Accept · open the crate' : 'Choose a perk'}</button>
+      <button type="button" className="ds-btn ds-btn--secondary ds-press" onClick={onClose}>Later (the review waits)</button>
+    </div>
+  </Takeover>;
   return typeof document === 'undefined' ? node : createPortal(node, document.body);
 }

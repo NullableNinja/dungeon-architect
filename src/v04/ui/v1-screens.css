@@ -13,7 +13,6 @@
   --v1-seal-on: var(--art-seal-horn-ember, radial-gradient(circle at 38% 32%, var(--v9-wax-hi), var(--v9-wax) 55%, var(--v9-wax-dk)));
   --v1-seal-off: var(--art-seal-blank-plum, radial-gradient(circle at 38% 32%, #b48bc8, var(--v9-plum) 55%, var(--v9-plum-dk)));
 }
-.v1-kicker { display: block; font: 900 .8rem/1.1 var(--v9-body); letter-spacing: .16em; text-transform: uppercase; color: var(--v9-tomato-ink); }
 
 /* Sheet meta lines wrap (v08.css meant it; v06.css loads later and clipped "Deepest dungeon cleared: 1.." to an ellipsis). */
 .v6-sheet-meta dd { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
@@ -39,13 +38,6 @@ summary.g6-btn.v1-act::-webkit-details-marker { display: none; }
 /* =====================================================================================================================
    1. The promotion ceremony: a letter from the Board, pinned to the desk
    ================================================================================================================== */
-.v4-ceremony.v1-ceremony { place-content: safe center; place-items: center; overflow-y: auto; padding: 22px 14px calc(22px + env(safe-area-inset-bottom));
-  background: radial-gradient(ellipse 80% 35% at 50% 100%, rgb(255 120 30 / .42), transparent 70%), var(--art-basalt-desk, none) center / 512px 512px repeat, var(--v9-basalt-dk); color: var(--v9-ink); }
-.v1-letter { position: relative; display: grid; justify-items: center; gap: 10px; width: min(100%, 380px); padding: 28px 18px 18px; text-align: center; color: var(--v9-ink);
-  background: var(--v1-lined); border-radius: var(--v9-r-sm); box-shadow: var(--v9-lift-3), var(--v9-desk-lift); animation: v1-rise 520ms cubic-bezier(.2, .9, .3, 1.1) 80ms both; }
-.v1-letter::before { content: ''; position: absolute; top: -9px; left: 50%; width: 132px; height: 20px; margin-left: -66px; rotate: -2deg;
-  background: var(--art-tape-ember, repeating-linear-gradient(45deg, #e2552b 0 6px, #cf4320 6px 12px)) center / contain no-repeat; }
-.v1-ceremony .v1-kicker { font-size: .84rem; letter-spacing: .2em; color: var(--v9-tomato-ink); }
 .v1-ceremony-seal { position: relative; display: grid; place-items: center; width: 200px; height: 138px; }
 .v1-ceremony-seal::before { content: ''; grid-area: 1 / 1; width: 136px; height: 136px; background: var(--art-seal-blank-ember, radial-gradient(circle at 38% 32%, var(--v9-wax-hi), var(--v9-wax) 55%, var(--v9-wax-dk))) center / contain no-repeat;
   filter: drop-shadow(0 3px 3px rgb(60 20 0 / .35)); animation: v1-seal 420ms cubic-bezier(.3, 1.5, .5, 1) 360ms both; }
@@ -53,8 +45,6 @@ summary.g6-btn.v1-act::-webkit-details-marker { display: none; }
 .v1-ceremony-seal .v6-stamp { position: absolute; z-index: 2; right: -14px; bottom: -2px; rotate: -12deg; animation: v1-stamp 300ms cubic-bezier(.3, 1.6, .5, 1) 900ms both; }
 .v1-ceremony-seal .v6-stamp.v8-stamp-art { width: 112px; height: 56px; }
 .v1-ceremony-fx { position: absolute; z-index: 0; left: 50%; top: 50%; width: 260px; margin: -130px 0 0 -130px; pointer-events: none; }
-.v1-ceremony h2 { margin: 2px 0 0; font-family: var(--v9-brush); font-weight: 400; font-size: 2.5rem; line-height: 1; color: var(--v9-ink); text-shadow: none;
-  animation: v1-letter-in 700ms ease-out 700ms both; }
 .v1-ceremony .v1-ceremony-speech { max-width: 30ch; margin: 0; font-family: var(--v9-hand); font-size: 1.22rem; line-height: 1.3; color: var(--v9-ink); }
 .v1-ceremony .v4-unlock { width: 100%; margin: 2px 0; padding: 10px 12px; border-radius: 0; text-align: left; font: 400 1.14rem/1.25 var(--v9-hand); color: var(--v9-ink); background: var(--v9-note);
   box-shadow: 0 1px 0 rgb(0 0 0 / .08), 0 6px 10px -4px rgb(120 90 10 / .4); rotate: -.8deg; }
@@ -63,17 +53,12 @@ summary.g6-btn.v1-act::-webkit-details-marker { display: none; }
 .v1-ceremony .v5-applause .v5-staffcam { min-width: 0; padding: 6px 8px; background: var(--v9-card); border-radius: var(--v9-r-xs); box-shadow: var(--v9-lift-1); text-align: left; }
 .v1-ceremony .v5-staff-copy small { font-family: var(--v9-body); font-size: .75rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--v9-tomato-ink); }
 .v1-ceremony .v5-staff-copy q { font-family: var(--v9-hand); font-size: 1rem; line-height: 1.2; color: var(--v9-ink); }
-.v1-ceremony .v4-primary { width: 100%; margin-top: 4px; }
-@keyframes v1-rise { 0% { opacity: 0; transform: translateY(60px) scale(.94) rotate(-2deg); } 100% { opacity: 1; transform: none; } }
 @keyframes v1-seal { 0% { opacity: 0; transform: scale(2.2) rotate(-20deg); } 100% { opacity: 1; transform: none; } }
 @keyframes v1-stamp { 0% { opacity: 0; transform: scale(1.8) rotate(-8deg); } 70% { opacity: 1; transform: scale(.94); } 100% { opacity: 1; transform: none; } }
-@keyframes v1-letter-in { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0); } }
 
 /* =====================================================================================================================
    2. Reward moments (contracts, mergers, chests, claims, collections): the paper card on the desk
    ================================================================================================================== */
-.rw-reveal { background: radial-gradient(ellipse 80% 35% at 50% 100%, rgb(255 120 30 / .4), transparent 70%), rgb(36 28 26 / .94); color: var(--v9-ink); }
-.rw-sheet { padding: 26px 16px 16px; color: var(--v9-ink); background: var(--v1-lined); border-radius: var(--v9-r-sm); box-shadow: var(--v9-lift-3), var(--v9-desk-lift); }
 .rw-sheet::before { content: ''; position: absolute; top: -9px; left: 50%; width: 128px; height: 20px; margin-left: -64px; rotate: 2deg; z-index: 6;
   background: var(--art-tape-mustard, repeating-linear-gradient(45deg, #f0c24c 0 6px, #e1ad2c 6px 12px)) center / contain no-repeat; }
 .rw-reveal[data-kind='contract'] .rw-sheet::before { background-image: var(--art-tape-ember, repeating-linear-gradient(45deg, #e2552b 0 6px, #cf4320 6px 12px)); }
@@ -82,7 +67,6 @@ summary.g6-btn.v1-act::-webkit-details-marker { display: none; }
 .rw-title { font-family: var(--v9-brush); font-size: 2.1rem; line-height: 1.02; letter-spacing: .3px; text-transform: none; color: var(--v9-ink); text-shadow: none; }
 .rw-sub { font-size: .94rem; color: var(--v9-ink-2); }
 .rw-hint { font-size: .76rem; font-weight: 800; color: var(--v9-ink-2); }
-.rw-actions { width: 100%; }
 /* the rarity ribbon is a printed paper banner; the name is a rubber stamp in the rarity's ink */
 .rw-rarity-ribbon { color: var(--v9-ink); font-size: .8rem; box-shadow: none; }
 .rw-reveal:is([data-rarity='mythic'], [data-rarity='epic'], [data-rarity='rare']) .rw-rarity-ribbon { color: #fff; }
@@ -252,6 +236,6 @@ summary.g6-btn.v1-act::-webkit-details-marker { display: none; }
    Reduced motion: the finished state at once (no rise, seal press, stamp slam or confetti)
    ================================================================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  .v1-ceremony .v4-confetti, .v1-ceremony-fx { display: none; }
-  .v1-letter, .v1-ceremony-seal::before, .v1-ceremony-seal .v4-rank-badge, .v1-ceremony-seal .v6-stamp, .v1-ceremony h2 { animation: none !important; }
+  .v1-ceremony-fx { display: none; }
+  .v1-ceremony-seal::before, .v1-ceremony-seal .v4-rank-badge, .v1-ceremony-seal .v6-stamp { animation: none !important; }
 }

@@ -4666,3 +4666,37 @@ Each commit must include at least one new change marker. Include date/time with 
   - Full vitest: 2377 passed, 0 failed (with the √6 value; heals are the only change since).
   - `LONG_GUARDS=1` v10-balance + pkgA-balance + replay: 61/61 at 0.75. At 0.5, the dedicated-player guard failed on one seed (fill at 8 h 85.2 against 90); at 1, it passes.
 - Full gates in `release.sh 0.24.0`. [Work log](worklogs/claude/20261225-claude-v0240-001.md).
+<!-- change: 20261225-claude-popups-001 -->
+### 20261225-claude-popups-001 — the pop-up family, 1 of 4: reveals and ceremonies are takeovers (Package D prototype 07)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, cloud sub-agent of the lead). Branch claude/v1-popups on 291ba53. Not merged; version unchanged.
+- Reviewed and kept the unledgered "WIP popups" snapshot (1e82361): `shell/Popup.tsx` (Popup, Takeover, Popover on the one queue, with focus, Back and the battle hold) and its conversions. This entry covers its takeovers: the promotion, the reward reveal, the Treasury and Tavern ×N grids, Welcome aboard and the Grand Opening; the dead `ChestReveal` and its CSS removed.
+- Fixed on screen: reveal-grid names unreadable on the dark desk; "Tap to file" invisible (a11y.css rule deleted); no focus ring on a dialog title that is only read. Champion/Nemesis intro (`RaidJuice.tsx`) converted with the smallest edit. Removed the committed self-referencing `tests/e2e/node_modules` symlink.
+- New `tests/v1-popup-family.test.tsx`. Evidence for the whole family is in 20261225-claude-popups-004. [Work log](worklogs/claude/20261225-claude-popups-001.md).
+
+<!-- change: 20261225-claude-popups-002 -->
+### 20261225-claude-popups-002 — the pop-up family, 2 of 4: popups and sheets
+- Date: 2026-12-25 UTC. Actor: Claude (front-end). Branch claude/v1-popups. Not merged; version unchanged.
+- From the WIP and kept: the unlock memo, shift report and second-tab lock as `Popup`; the away sheet and Settings as the shared `Drawer` (their own backdrops, ✕ and z-index rules deleted).
+- Fixed: a popup without art lost its actions below a tall body (now a flex column); Settings' Motion segment overlapped its caption inside the Drawer (`.ds-ov-body` rows max-content). Remodel's "Discard N changes?" is the family's alertdialog `Popup` (names kept; `.dl-ask` deleted). Dead `.v5-welcome` / `.v5-memo-seal` rules deleted. [Work log](worklogs/claude/20261225-claude-popups-002.md).
+
+<!-- change: 20261225-claude-popups-003 -->
+### 20261225-claude-popups-003 — the pop-up family, 3 of 4: pop-overs
+- Date: 2026-12-25 UTC. Actor: Claude (front-end). Branch claude/v1-popups. Not merged; version unchanged.
+- From the WIP and kept: the bulk-buy chip and the Branch Offices chips on `Popover` (`.em-pop` deleted). Added prototype 07's caption (the chip's name) over the options. [Work log](worklogs/claude/20261225-claude-popups-003.md).
+
+<!-- change: 20261225-claude-popups-004 -->
+### 20261225-claude-popups-004 — the pop-up family, 4 of 4: the inventory (docs/66) and the gates
+- Date: 2026-12-25 UTC. Actor: Claude (front-end). Branch claude/v1-popups. Not merged; version unchanged; no deploy.
+- New `docs/66_POPUP_FAMILY.md`: the family's rules and every pop-up in `src/v04/ui/**` with its status. Converted 17 (8 takeovers, 4 popups, 2 sheets, 2 pop-over sites, the dead `ChestReveal` removed); already the family: 33 `Drawer` sites, the Menu, the toast; 11 left for the raid, Handbook, copy, Package A and Package D polish teams (listed with what to do).
+- CSS selectors before (291ba53~2) → after: older sheets 5,049 → 4,912; system 348 → 382; total 5,397 → 5,294.
+- A rich popup body reads from the left. Two e2e waits made robust under load (no button names changed). Dead `.v4-loot-pop` deleted.
+- **Gates (final tree):** tsc 0; vitest 2181 passed / 77 skipped / 0 failed; `LONG_GUARDS=1` v10-balance 54/54; build OK; 16 art validators PASS; phone e2e 43/43 (local config, `vite preview --port 4851`, `--retries=1 --trace off`); screenshots 390×844 DSF 2 before/after of every family except the champion intro and the remodel discard (unit-tested).
+- **Shared files touched:** `shell/Popup.tsx`, `shell/overlay.ts` (WIP), `system/system.css`, `paper.tsx` (WIP: Drawer `inline`, `className`), `V04App.tsx` (WIP), `RaidJuice.tsx`, `FranchiseEditor.tsx`, `tests/fixtures/css-baseline.json`, `tests/e2e/tabs.e2e.mjs`, `tests/e2e/a11y.e2e.mjs`. [Work log](worklogs/claude/20261225-claude-popups-004.md).
+
+<!-- change: 20261225-claude-popups-005 -->
+### 20261225-claude-popups-005 — the pop-up family merged with claude/v1-next (Package A, Package D polish, raid redesign, Crew screens)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, cloud sub-agent of the lead). Merge of origin/claude/v1-next (f272692) into claude/v1-popups (fba70d9); merge, not rebase. Version unchanged; no deploy.
+- **Conflicts resolved, both sides' intent kept:** `RewardReveal.tsx` (Package D's ladder: tier pacing, haptic, collect beat and skip gate, now inside the family `Takeover`, which gained a `frameRef` prop for it); `V04App.tsx` (the promotion's H-tier ladder and sound plan inside the `Takeover`; the old `SettingsSheet` stays gone; the calm HQ desk untouched); `AwayGoals.tsx` (the family button with v1-next's `collectNow` and last-shift headline); `BranchOffices.tsx` (the family pop-over and the permanent-supervisor reward imports); CSS selector lists in `paper.css`, `theme09.css`, `v04.css`, `v06.css` keep only the selectors both sides kept; ledger keeps both histories; `css-baseline.json` = the per-sheet minimum of both sides, then regenerated (older sheets only went down).
+- **Converted on the merge:** Package A's Performance review (`results/Stars.tsx`) borrowed the `.v4-ceremony` / `.v1-letter` frame rules this work deleted; it is now a `Takeover` with a `.ds-letter` (smallest edit, names and data attributes kept). Package D's HQ desk has no pop-ups; the Crew monster file uses the shared `Drawer`; Crew's own pop-over already matches the family (listed for the Crew team in docs/66), as is Package A's project overlay.
+- **CSS selectors:** claude/v1-next 5,203 older / 677 system / 5,880 total → merged 5,065 / 711 / 5,776.
+- **Gates (merged tree):** tsc 0; vitest 164 files, 2378 passed / 78 skipped / 0 failed; `LONG_GUARDS=1` v10-balance 54/54; build OK; 16 art validators PASS; phone e2e 54/54 (local config, `vite preview --port 4851`, `--retries=1 --trace off`), no flakes. Screenshots of the merged promotion, chest reveal, Treasury grid and away sheet at 390×844 looked at. [Work log](worklogs/claude/20261225-claude-popups-005.md).

@@ -86,7 +86,6 @@
 .pa-perk-tag { font: 900 .75rem/1 var(--f-body, var(--v9-body)); letter-spacing: .1em; text-transform: uppercase; color: var(--role-crew-ink, var(--v9-teal-dk)); }
 .pa-perk b { font: 900 1rem/1.2 var(--f-body, var(--v9-body)); }
 .pa-perk small { font: 700 .8rem/1.25 var(--f-body, var(--v9-body)); color: var(--ds-text-2, var(--v9-ink-2)); }
-.pa-review .v4-secondary { width: 100%; min-height: 44px; }
 
 @media (max-height: 760px) {
   .pa-stars > div { grid-template-columns: auto 1fr; justify-items: start; align-items: center; column-gap: 4px; padding: 2px 4px; text-align: left; }

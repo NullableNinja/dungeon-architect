@@ -31,6 +31,7 @@
   --hud-paint: linear-gradient(rgb(36 28 26 / .97), rgb(36 28 26 / .9));
   --bar-paint: linear-gradient(rgb(36 28 26 / .86), var(--v9-basalt-dk) 40%);
   --hud-ring: rgb(255 255 255 / .12); --ring-track: rgb(255 255 255 / .2);
+  --takeover-glow: radial-gradient(ellipse 90% 40% at 50% 110%, rgb(255 120 30 / .55), transparent 70%); --rule-line: rgb(62 104 158 / .12);
 
   /* type scale (D1 §6.1): six steps in rem, so Large text and 200% zoom keep working */
   --t-display: 2rem; --t-h1: 1.375rem; --t-h2: 1.125rem; --t-title: 1rem; --t-body: .875rem; --t-caption: .75rem; --t-coin: 1.0625rem; --t-defend: 1.5rem;
@@ -148,7 +149,7 @@
 .ds-handle::after { content: ''; position: absolute; inset: -6px 0 -16px; } /* a 44 px target */
 .ds-ov-head { display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s3) var(--s2) var(--s4); }
 .ds-ov-head > h2 { flex: 1; min-width: 0; margin: 0; font: 400 var(--t-h1)/1.1 var(--f-brush); color: var(--ds-text); }
-.ds-ov-body { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: var(--s1) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom)); display: grid; gap: 10px; align-content: start; }
+.ds-ov-body { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: var(--s1) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom)); display: grid; grid-auto-rows: max-content; gap: 10px; align-content: start; } /* max-content: a fieldset (Settings › Motion) is not squeezed to its min-height */
 .ds-ov-body:focus-visible { outline-offset: -3px; }
 .ds-close { width: var(--tap); height: var(--tap); flex: none; border: 0; border-radius: var(--r-pill); background: var(--surface-tab); display: grid; place-items: center; color: var(--ds-text); cursor: pointer; }
 .ds-close .ds-i { width: 18px; height: 18px; stroke-width: 2.8; }
@@ -165,7 +166,45 @@
 .ds-opt small { display: block; font: 600 var(--t-caption)/1.25 var(--f-body); color: var(--ds-text-2); }
 .ds-opt .ds-i { color: var(--ds-text-3); }
 .ds-opt.ds-press.is-pressed { transform: scale(var(--press-row)); }
+.ds-opt--text { grid-template-columns: minmax(0, 1fr) 20px; }
+.ds-opt[aria-checked='true'] { background: var(--tint-select); }
+.ds-opt .ds-check { opacity: 0; color: var(--role-select); }
+.ds-opt[aria-checked='true'] .ds-check { opacity: 1; }
+.ds-popover-title { padding: var(--s2) var(--s2) var(--s1); } /* the chip's name over its options (prototype 07) */
+.ds-popover--chip { top: calc(100% + 6px); right: 0; width: 240px; transform-origin: 100% 0; } /* anchored to its chip (Popover) */
+.ds-popover--chip.is-up { top: auto; bottom: calc(100% + 6px); transform-origin: 100% 100%; }
+.ds-popover--chip.is-start { right: auto; left: 0; transform-origin: 0 0; }
+.ds-popover--chip.is-up.is-start { transform-origin: 0 100%; }
 .ds-opt:focus-visible { outline-offset: -3px; }
+/* the popup: one decision or reward, at most two buttons, taped to the desk, no ✕ (shell/Popup.tsx) */
+.ds-scrim--mid { z-index: 76; align-items: center; padding: var(--s4); }
+.ds-popup { position: relative; width: min(340px, 100%); max-height: calc(100dvh - var(--s6)); display: flex; flex-direction: column; padding: var(--s5) var(--s4) var(--s4);
+  border-radius: var(--r-sheet); background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-3); text-align: center; animation: ds-popup-in var(--m-push) var(--e-pop);
+  --text: var(--v9-ink); --text-dim: var(--v9-ink-2); }
+.ds-popup::before { content: ''; position: absolute; top: -10px; left: 50%; width: 120px; height: 22px; margin-left: -60px; background: url(../../art/v05/theme/tape_masking.webp) center / 100% 100%; opacity: .92; pointer-events: none; }
+.ds-popup-art { width: 64px; height: 64px; margin: 0 auto var(--s1); display: grid; place-items: center; }
+.ds-popup-art > * { max-width: 100%; max-height: 100%; }
+.ds-popup-title { margin: 0; font: 400 var(--t-h1)/1.1 var(--f-brush); color: var(--ds-text); }
+.ds-popup-body { flex: 0 1 auto; min-height: 0; margin-top: 6px; overflow-y: auto; overscroll-behavior: contain; font: 600 var(--t-body)/1.4 var(--f-body); }
+.ds-popup-body > p { margin: 0 0 var(--s2); }
+.ds-popup-body > :not(p) { text-align: start; } /* a memo, a ledger: lists read from the left; one-line bodies stay centred */
+.ds-popup-note { font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--ds-text-2); }
+.ds-lock { position: fixed; inset: 0; z-index: 1000; } /* the second-tab alert: over every surface, outside the queue */
+.ds-popup-actions { flex: none; display: grid; gap: var(--s2); margin-top: var(--s4); }
+.ds-popup-actions > :is(button, a) { width: 100%; }
+/* the takeover: a ceremony owns the screen; the desk shows through (shell/Popup.tsx) */
+.ds-takeover { position: fixed; inset: 0; z-index: 78; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: var(--s4); overflow-y: auto; overscroll-behavior: contain;
+  padding: calc(var(--s6) + env(safe-area-inset-top)) var(--s4) calc(var(--s5) + env(safe-area-inset-bottom)); background: var(--takeover-glow), var(--frame-dk); color: var(--ds-on-dark);
+  animation: ds-fade-in var(--m-base) var(--e-out); }
+.ds-takeover:focus, :is(.ds-ov-head, .ds-popup, .ds-takeover) h2[tabindex='-1']:focus { outline: none; } /* a title takes focus to be read, not operated */
+.ds-takeover-title { margin: 0; font: 400 var(--t-display)/1 var(--f-brush); color: var(--ds-on-dark); text-align: center; }
+.ds-letter { position: relative; width: min(360px, 100%); flex: none; display: grid; justify-items: center; gap: var(--s2); margin-top: var(--s6); padding: var(--s5) var(--s4); border-radius: var(--r-chit); text-align: center; color: var(--ds-text);
+  background: linear-gradient(var(--rule-line) 1px, transparent 1px) 0 6px / 100% 26px, var(--surface-room); box-shadow: var(--lift-3); animation: ds-letter-in var(--m-push) var(--e-emph) both;
+  --text: var(--v9-ink); --text-dim: var(--v9-ink-2); }
+.ds-letter-seal { position: relative; display: grid; place-items: center; min-width: 96px; min-height: 96px; margin-top: calc(var(--s6) * -2); } /* pressed over the top edge */
+.ds-letter-title { margin: 0; font: 400 var(--t-display)/1 var(--f-brush); color: var(--ds-text); }
+.ds-takeover-cta { width: min(340px, 100%); flex: none; margin-top: auto; display: grid; gap: var(--s2); }
+.ds-takeover-cta > button { width: 100%; }
 .ds-toast { position: absolute; z-index: 80; left: var(--s3); right: var(--s3); top: calc(var(--hud-h) + var(--s2)); display: flex; align-items: center; gap: var(--s2); min-height: var(--tap);
   padding: var(--s1) var(--s3); border-radius: var(--r-card); background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-3), inset 4px 0 0 var(--role-crew);
   font: 800 var(--t-body)/1.25 var(--f-body); animation: ds-drop-in var(--m-base) var(--e-out); pointer-events: none; }
@@ -329,6 +368,8 @@ button.v10-hq-row { cursor: pointer; }
 @keyframes ds-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
 @keyframes ds-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ds-sheet-in { from { transform: translateY(40%); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes ds-popup-in { from { transform: scale(.86); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ds-letter-in { from { transform: translateY(40px) scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes ds-pop-in { from { transform: scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes ds-drop-in { from { transform: translateY(-30%); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes ds-nope { 0%, 100% { translate: 0; } 17% { translate: -4px; } 33% { translate: 4px; } 50% { translate: -4px; } 67% { translate: 4px; } 83% { translate: -2px; } }

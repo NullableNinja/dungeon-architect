@@ -14,9 +14,7 @@ import { isUnlocked } from '../engine/unlocks'; // v0.8 rollout
 import { UiIcon } from './art';
 import type { Act } from './act';
 import { DailyBriefingPanel, objectiveText } from './DailyBriefing';
-import { useBack } from './nav';
-import { useDialogFocus } from './focus'; // v0.10 navigation (JUN-21)
-import { Drawer, Sheet, Stamp, anyDrawerOpenNow, useDrawerHold } from './paper';
+import { Drawer, OverlayTurn, Sheet, Stamp, anyDrawerOpenNow } from './paper';
 import { Preview } from './Unlocks'; // v0.9.2 R-051
 import { buzz, play } from './sound';
 import type { NextStep } from '../engine/nextStep'; // v1.0 W4 R-049
@@ -124,13 +122,10 @@ export function AwaySheet({ company, act, open, onClose, now: fixedNow, onDefend
   const [snapshot, setSnapshot] = useState<AwaySummary | null>(null);
   const [filed, setFiled] = useState(false);
   const tally = useRef<HTMLDivElement>(null);
-  useBack(open, onClose);
-  useDrawerHold(open); // v0.9.1: battles and the Auto-continue countdown pause under the sheet, as under any drawer
+  // Package D prototype 07: the away sheet is the family's sheet (the shared Drawer, on the 'away' turn V04App holds),
+  // so Back and Escape, the battle hold (v0.9.1) and focus (JUN-21) come with it.
   // Freeze the totals when the sheet opens, so the tally counts up once rather than ticking with the clock.
   useEffect(() => { if (open) { setSnapshot(awaySummary(company, fixedNow ?? Date.now())); setFiled(false); } else setSnapshot(null); }, [open]);
-  // v0.10 navigation: Escape runs the back stack (nav.ts), like the phone's Back; JUN-21: the sheet takes and returns focus.
-  const dialog = useRef<HTMLDivElement>(null);
-  useDialogFocus(open, dialog);
   const s = snapshot ?? (open ? awaySummary(company, fixedNow ?? Date.now()) : null);
   // v1.0 polish (R-047): "Since you left" headlines, read once when the sheet opens (with the totals)
   const news = useMemo(() => (s ? sinceYouLeft(company, s, localDateKey(new Date(fixedNow ?? Date.now()))) : []), [s]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -156,10 +151,8 @@ export function AwaySheet({ company, act, open, onClose, now: fixedNow, onDefend
   const fullW = tray ? Math.min(100, (paid / EMPIRE_RULES.trayHours) * 100) : Math.min(100, (Math.min(away, OFFLINE.fullHours) / s.capHours) * 100);
   const tailW = tray ? 0 : Math.max(0, (Math.max(0, away - OFFLINE.fullHours) / s.capHours) * 100);
   const haul = [`+${abbreviate(s.gold)} gold`, s.souls ? `+${abbreviate(s.souls)} souls` : '', s.gems ? `+${s.gems} gem${s.gems === 1 ? '' : 's'}` : '', s.items ? `+${s.items} gear` : ''].filter(Boolean).join(' · ');
-  return <div className="v8-away-scrim" role="presentation" onClick={onClose}>
-    <div className="v8-away-lift" onClick={e => e.stopPropagation()}>
-      <div className="v8-away em-away" role="dialog" aria-modal="true" aria-label="While you were away" ref={dialog} tabIndex={-1}>
-        <Sheet kind="statement" title="While you were away" level={2}
+  return <OverlayTurn.Provider value="away"><Drawer open onClose={onClose} title="While you were away" inline className="v8-away em-away">
+        <Sheet kind="statement" title="Supervisor takings"
           meta={[['Away', awayText(s.awayHours, s.capped, s.capHours)], ['Supervisors', `${s.dungeons.length} ${s.dungeons.length === 1 ? 'dungeon' : 'dungeons'}`]]}
           stamp={filed ? <span className="v8-stamp-slam" key="filed"><Stamp text="Filed" tone="approved" /></span> : <Stamp text="Pending" tone="pending" />}>
           {(news.length > 0 || shift) && <section className="v1p-news" aria-labelledby="v1p-news-h">
@@ -181,15 +174,12 @@ export function AwaySheet({ company, act, open, onClose, now: fixedNow, onDefend
           {/* Package C: the by-dungeon list moved to Branch Offices; the headlines name the best haul. */}
           {/* Reserved for a future "×2 haul" (ads/pass, v0.9): hidden, keeps its place in the layout contract. */}
           <div className="v8-away-slot" data-slot="double-haul" hidden aria-hidden="true" />
-          <button type="button" className="v4-primary v4-big v8-away-collect" disabled={filed} aria-describedby="em-away-haul" onClick={collectNow}>{filed ? 'Collected' : 'Collect all'}</button>
+          <button type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press v8-away-collect" disabled={filed} aria-describedby="em-away-haul" onClick={collectNow}>{filed ? 'Collected' : 'Collect all'}</button>
           {!filed && <small id="em-away-haul" className="em-note" style={{ display: 'block', textAlign: 'center' }}>{haul}</small>}
-          {onDefend && !filed && <button type="button" className="v4-secondary v10-away-defend" onClick={() => { if (filed) return; setFiled(true); onDefend(); }}>Collect &amp; defend</button>}
-          {!filed && s.dungeons.length > 0 && <button type="button" className="v4-secondary" data-open-branches onClick={() => { act(c => collectAll(c, Date.now()), 'coin'); setFiled(true); onClose(); requestTab('company'); requestBranchOffices(); }}>Collect &amp; open Branch Offices</button>}
+          {onDefend && !filed && <button type="button" className="ds-btn ds-btn--secondary ds-btn--wide ds-press v10-away-defend" onClick={() => { if (filed) return; setFiled(true); onDefend(); }}>Collect &amp; defend</button>}
+          {!filed && s.dungeons.length > 0 && <button type="button" className="ds-btn ds-btn--secondary ds-btn--wide ds-press" data-open-branches onClick={() => { act(c => collectAll(c, Date.now()), 'coin'); setFiled(true); onClose(); requestTab('company'); requestBranchOffices(); }}>Collect &amp; open Branch Offices</button>}
         </Sheet>
-        <button type="button" className="v8-away-x" aria-label="Close" onClick={onClose}>✕</button>
-      </div>
-    </div>
-  </div>;
+  </Drawer></OverlayTurn.Provider>;
 }
 
 // ---------- WP-11 goals strip ----------
