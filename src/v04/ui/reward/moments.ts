@@ -42,6 +42,8 @@ export interface RewardMoment {
   /** Optional art above the cards (the chest). */
   art?: ReactNode;
   actions?: RewardAction[];
+  /** Package D §7: the tier on the reward ladder (S, M, B, H); unset, the rarity picks it (system/ladder.ts). */
+  tier?: import('../system/ladder').Tier;
   /** Runs once when the reveal closes (or at once if no reveal host is mounted). */
   onClose?: () => void;
 }

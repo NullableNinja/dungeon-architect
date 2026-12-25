@@ -15,6 +15,9 @@ import { redTapeRaid, type Nudge } from '../engine/redTape'; // v0.9 WP-02
 import { NudgeBar, RedTapeCount, RedTapeIcon, RedTapeSnip, spentRedTape } from './RedTape'; // v0.9 WP-02
 import { RAID, partiesToClear, roomSlots } from '../engine/data05'; // v0.8 WP-01: RAID
 import { abbreviate } from '../engine/format';
+import { Odometer } from './system/Odometer'; // Package D §6: the raid wallet rolls
+import { RaidDie, rollTiming, useHoldToRoll } from './dice/RaidDie'; // Package D §8: roll to landing
+import { reducedMotion } from './system/feel';
 import { DIRECTIVES } from '../engine/boardMeeting'; // v1.0 R-061
 import { abandonRaid, leavePreview, chooseBuild, chooseMemo, choosePath, heroesAlive, isSkillOffer, offerSkill, partyWinded, pickOffer, resolveRaidBattle, rollDie, type BuildOption, type RaidState } from '../engine/raid';
 import { SKILL_MAX_LEVEL } from '../engine/skills';
@@ -53,7 +56,7 @@ import { EventLayer } from './events/EventLayer'; // v0.8 events
 import { LegendButton } from './boardLegibility'; // v0.8 board legibility
 import { isDivisionTile } from '../engine/divisions';
 // v1 juice (docs/43 W3): roll anticipation, hope pips, Bullseye / So close, the trap combo, the champion intro, landing sounds
-import { ChampionIntro, DiceTumble, TrapCombo, championIntroDue, useLandedKey, useRollCallout } from './juice/RaidJuice';
+import { ChampionIntro, TrapCombo, championIntroDue, useLandedKey, useRollCallout } from './juice/RaidJuice';
 import { feedJournal, useJournal } from './juice/journal';
 import { hopeRead } from './juice/hope';
 import { playLanding } from './juice/sfx';
@@ -92,7 +95,7 @@ export function introAutoCloseMs(autopilot: Autopilot, speed: number): number | 
   return autoLevel(autopilot) >= 3 ? Math.max(1500, Math.round(4000 / Math.max(1, speed))) : null;
 }
 
-type Phase = { kind: 'settled' } | { kind: 'dice'; value: number } | { kind: 'hop'; path: number[]; step: number } | { kind: 'pause' }
+type Phase = { kind: 'settled' } | { kind: 'dice'; value: number; /** Package D §8: the player threw it */ hand?: boolean } | { kind: 'hop'; path: number[]; step: number } | { kind: 'pause' }
   | { kind: 'nudge'; die: number; turn: number }; // v0.9 WP-02: the die landed and Red Tape can bend it
 const entryKey = (e: { turn: number; move?: number; kind: string } | undefined) => (e ? `${e.turn}:${e.move ?? '-'}:${e.kind}` : '');
 
@@ -149,6 +152,10 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   const drawerOpen = useAnyDrawerOpen();
   const lastEntry = useRef(entryKey(r.log.at(-1)));
   const diceTurn = useRef(r.turn);
+  // Package D §8: a roll the player threw tumbles in full (and buzzes); the next die to show takes the flag.
+  const handRoll = useRef(false);
+  const takeHand = () => { const h = handRoll.current; handRoll.current = false; return h; };
+  const hopAfter = (hand: boolean) => rollTiming(speedRef.current, { hand, reduced: reducedMotion() }).hopAt;
   const settled = phase.kind === 'settled';
   const speedRef = useRef(speed); speedRef.current = speed;
   const level = autoLevel(autopilot);
@@ -169,19 +176,32 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
       const path = entry.path;
       if (entry.roll && diceTurn.current !== entry.turn) {
         diceTurn.current = entry.turn;
-        setPhase({ kind: 'dice', value: entry.roll }); // v1 juice: DiceTumble rattles and thunks
+        const hand = takeHand();
+        setPhase({ kind: 'dice', value: entry.roll, hand }); // Package D §8: the thrown die tumbles, thunks, then the hops
         // No cleanup on purpose: a speed change mid-tumble must never strand the die.
-        window.setTimeout(() => setPhase(p => (p.kind === 'dice' ? { kind: 'hop', path, step: 0 } : p)), Math.max(650, Math.round(1150 / speedRef.current)));
+        window.setTimeout(() => setPhase(p => (p.kind === 'dice' ? { kind: 'hop', path, step: 0 } : p)), hopAfter(hand));
       } else setPhase({ kind: 'hop', path, step: 0 });
       return;
     }
-    setShown(r.pos);
-    setPopup({ key, text: entry.text, kind: entry.kind });
-    if (entry.kind === 'boss') { play('crit'); buzz(30); }
-    setPhase({ kind: 'pause' });
+    const land = () => {
+      setShown(r.pos);
+      setPopup({ key, text: entry.text, kind: entry.kind });
+      if (entry.kind === 'boss') { play('crit'); buzz(30); }
+      setPhase({ kind: 'pause' });
+    };
+    // Package D §8 (D2-06): a roll that goes nowhere (it stops at a fork, or the move is blocked) still tumbles first.
+    if (entry.roll && diceTurn.current !== entry.turn) {
+      diceTurn.current = entry.turn;
+      const hand = takeHand();
+      setPhase({ kind: 'dice', value: entry.roll, hand });
+      window.setTimeout(() => land(), hopAfter(hand));
+      return;
+    }
+    land();
   }, [r.log, r.pos]);
 
   const hopMs = Math.max(110, Math.round(260 / speed));
+  const hold = useHoldToRoll(settled && r.stage === 'roll'); // Package D §8: hold to roll (a tap still rolls at once)
   useEffect(() => {
     if (phase.kind !== 'hop') return;
     if (phase.step >= phase.path.length) {
@@ -215,9 +235,10 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     const die = pendingDie(company), choice = autoNudge(autopilot, company);
     if (choice === null && die !== null) {
       diceTurn.current = company.raid!.turn + 1;
-      setPhase({ kind: 'dice', value: die }); // v1 juice: DiceTumble rattles and thunks
+      const hand = takeHand();
+      setPhase({ kind: 'dice', value: die, hand }); // Package D §8: the thrown die
       const turn = company.raid!.turn + 1;
-      window.setTimeout(() => setPhase(p => (p.kind === 'dice' ? { kind: 'nudge', die, turn } : p)), Math.max(650, Math.round(1150 / speedRef.current)));
+      window.setTimeout(() => setPhase(p => (p.kind === 'dice' ? { kind: 'nudge', die, turn } : p)), hopAfter(hand));
       return;
     }
     act(c => (c.raid?.stage === 'roll' ? rollDie(c, autoNudge(autopilot, c) ?? 0) : c));
@@ -293,7 +314,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
 
   const battleUp = settled && r.stage === 'battle' && !!r.battle; // v1.0 QA V1-04: the screen under the battle overlay is skipped (v05.css)
   return <div className="v5-raid" data-battle-up={battleUp ? '' : undefined}>
-    <div className="v6-raid-top"><button type="button" className="v4-secondary v6-hq" onClick={onHQ} title="The raid waits: the red button says Resume">‹ Dungeons</button>{/* v0.10 navigation */}<h1 className="v6-label v91-raid-title" title={raidTitle}><span aria-hidden="true">{raidKind} · D{r.dungeon}</span><span className="a11y-sr">{raidTitle}</span></h1>{/* v1.0 W5: the raid's one h1 */}<span className="v6-raid-wallet">{/* v0.9 WP-02 */}<RedTapeCount r={r} /><UiIcon name="gold" />{abbreviate(company.gold)} <UiIcon name="soul" />{abbreviate(company.souls)}</span></div>
+    <div className="v6-raid-top"><button type="button" className="v4-secondary v6-hq" onClick={onHQ} title="The raid waits: the red button says Resume">‹ Dungeons</button>{/* v0.10 navigation */}<h1 className="v6-label v91-raid-title" title={raidTitle}><span aria-hidden="true">{raidKind} · D{r.dungeon}</span><span className="a11y-sr">{raidTitle}</span></h1>{/* v1.0 W5: the raid's one h1 */}<span className="v6-raid-wallet">{/* v0.9 WP-02 */}<RedTapeCount r={r} /><UiIcon name="gold" /><Odometer value={company.gold} sound /> <UiIcon name="soul" /><Odometer value={company.souls} /></span></div>
     <PartyPanel r={r} />
     <ParcelCounter raid={r} />
     <HeatMeter raid={r} />
@@ -309,7 +330,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
         spotlight={settled && r.stage === 'build' && level < 3 ? buildTile(r.build?.[buildPick]) : null} promoted={promo} hope={hope} callout={callout}
         onTile={settled && (r.stage === 'roll' || r.stage === 'fork') ? setManage : undefined} onBossRoom={settled && (r.stage === 'roll' || r.stage === 'fork') ? g => setManage({ gate: g }) : undefined} />}
       {/* v0.8 events */}<EventLayer company={company} raid={r} speed={speed} autopilot={level >= 1} ready={phase.kind === 'pause' || settled} blocked={settled && (r.stage === 'battle' || (level < 3 && (r.stage === 'pick' || r.stage === 'memo')))} />{/* end v0.8 events */}
-      {phase.kind === 'dice' && <DiceTumble key={`${r.turn}:${phase.value}`} value={phase.value} speed={speed} />}{/* v1 juice R-009 */}
+      {phase.kind === 'dice' && <RaidDie key={`${r.turn}:${phase.value}`} value={phase.value} speed={speed} hand={phase.hand} />}{/* Package D §8 (was v1 juice R-009's DiceTumble) */}
       <TrapCombo j={journal} landed={landed} />{/* v1 juice R-035 */}
       {/* v0.9 WP-02 */}{phase.kind === 'nudge' && r.stage === 'roll' && r.turn + 1 === phase.turn && <NudgeBar company={company} die={phase.die} onChoose={bend} />}
       {snip && <RedTapeSnip key={snip} />}
@@ -337,7 +358,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     </div>
     <div className="v5-raid-controls">
       <button type="button" className="v4-secondary" onClick={() => setLeaving(true)}>Leave</button>
-      <button type="button" className={`v5-roll ${phase.kind === 'dice' ? 'rolling' : ''}`} disabled={!settled || r.stage !== 'roll'} onClick={roll}>{/* v1.0 W5 R-034: named by its visible text */}
+      <button type="button" className={`v5-roll ${phase.kind === 'dice' ? 'rolling' : ''}`} disabled={!settled || r.stage !== 'roll'} {...hold} onClick={() => { handRoll.current = true; roll(); }}>{/* v1.0 W5 R-034: named by its visible text */}
         <Die value={phase.kind === 'dice' ? 0 : r.log.at(-1)?.roll ?? 1} rolling={false} />{/* v1 juice: no spoiler while the big die tumbles */}
         {/* v1.0 W4 R-018: while the raid waits on another choice, the greyed button says which (same size as "Roll dice") */}
         <span data-why={settled && rollReason(r.stage) ? 'true' : undefined}>{(settled && rollReason(r.stage)) || (bossNext ? 'Boss!' : 'Roll dice')}</span>

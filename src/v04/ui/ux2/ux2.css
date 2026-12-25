@@ -9,9 +9,6 @@
 .v5-raid-controls .v4-speed button { min-width: 44px; }
 
 /* ---------- C3: Clock out near the top of Company HQ ---------- */
-.ux2-hq-top { display: flex; align-items: center; gap: 10px; }
-.ux2-hq-top .v10-hq-lede { flex: 1; margin: 0; }
-.ux2-clock-top { flex: none; min-height: 44px; padding: 0 14px; font-size: .85rem; }
 
 /* ---------- #7: one-tap "Move X here" in an empty boss room ---------- */
 .ux2-move { display: grid; gap: 6px; margin: 4px 0 10px; }
@@ -36,7 +33,6 @@
 .ux2-stop-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 .ux2-stop-actions button { min-height: 44px; }
 .ux2-stop.ux2-stop-compact { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.ux2-stop.ux2-stop-compact button { min-height: 44px; margin-left: auto; }
 .ux2-clocked { font-weight: 700; }
 
 /* ---------- #5: the cards explainer, said at the first card shrine ---------- */

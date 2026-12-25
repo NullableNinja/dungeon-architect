@@ -4477,3 +4477,47 @@ Each commit must include at least one new change marker. Include date/time with 
 - 4 seeds, roaming and dedicated, before (8d2d865) and after: every doc 44 guard and band passes (doc 44 §9.4). 8–12 h roaming 68.2 → 66.2, dedicated 66.7 → 68.4.
 - `LONG_GUARDS` 55 passed. Board-bites 0.353 / 0.376 / 0.629 / +11.8. Petty Cash 1.4% of raid gold.
 - [Work log](worklogs/claude/20261225-claude-pkgA-build-006.md).
+<!-- change: 20261225-claude-pkgD-feel-001 -->
+### 20261225-claude-pkgD-feel-001 — Package D feel step 1: collect and the odometer (prototype 04)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end sub-agent, Package D feel). Worktree branch from 0cd5b60 (v0.19.0); not pushed; version unchanged.
+- **One Odometer** (`src/v04/ui/system/Odometer.tsx`): rolling digit columns, transform only (Web Animations); 400 + 160·log10|Δ| ms up (≤ 1,200), 250 ms down (red, a 2% dip, a descending tick); full digits below 100K; the final value is the only text. Pack 2's `odometer_tick` / `odometer_land` wired. Used by the HUD (gold, souls) and the raid wallet.
+- **Collect** (`system/collect.ts`): source → travel → landing → settle (burst, "+N", 10 chits on arcs, stub bumps a semitone apart, the odometer starts on the first landing, a "· N min of work" caption). The engine pays one frame after the paint; the wallet holds its number until the first chit lands. The away sheet's Collect all (falls after the last chit), the goals strip and the HQ pill use it. **Spend** floats "−N" at the control just pressed while the wallet ticks down.
+- Reduced motion: no roll and no travel; the final number with a highlight; the sounds stay.
+- Shared files touched: V04App.tsx (the HQ pill), RaidView.tsx (the raid wallet line), away.css (dead rules removed; baseline lowered).
+- Evidence: tsc 0; tests/v1-odometer.test.tsx 11/11; the 17 files that render the HUD, away sheet, goals strip or raid 305/305; screenshots in the session scratchpad `pkgD-feel/01-*`. Full gates in the gate run. [Work log](worklogs/claude/20261225-claude-pkgD-feel-001.md).
+
+<!-- change: 20261225-claude-pkgD-feel-002 -->
+### 20261225-claude-pkgD-feel-002 — Package D feel step 2: the reward ladder (prototype 05)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end sub-agent, Package D feel). Worktree branch; not pushed; version unchanged.
+- **A reusable primitive** (`src/v04/ui/system/ladder.ts`, API in its header): tiers S 0.7 s, M 1.2 s (M-short 0.8 s for commons), B 2.2 s, H 3.6 s; skip from 300 / 500 / 800 ms; haptics, chits, confetti per tier; `tierFor` (rarity, then an amount over 10 min of income steps up), `ladderGate` (one game-started B or H a minute; extras step down to M rather than queue), `useLadder`, `ladderRoot`, `ladderCues`, `paceCss`.
+- **Applied:** the shared reveal (contracts, Mergers, chests, claims, collects; commons keep chits and sound), the statement's loot, the promotion (H). Package A's review letter, star chests and Petty Cash plug in with `useLadder` + `ladderRoot`.
+- Shared files touched: reward/RewardReveal.tsx, reward/moments.ts (optional `tier`), LootCeremony.tsx, V04App.tsx (the Ceremony).
+- Evidence: tsc 0; tests/v1-ladder.test.tsx 12/12; reward, juice and a11y files 77/77. Full gates in the gate run. [Work log](worklogs/claude/20261225-claude-pkgD-feel-002.md).
+- Step 1's gate run (1502daf, frozen checkout, 4 CPUs at load average 25–41): tsc 0; build OK; 16 validators PASS; `LONG_GUARDS=1` v10-balance 54 passed; vitest 2116 passed, 1 failed, 77 skipped (the failure: v10-balance's engine-only "3-incident cap" test at its 60 s timeout under load); e2e (local config, port 4835, `--retries=1`, `--trace off`) 71 passed, 2 flaky (passed on retry), 1 skipped.
+
+<!-- change: 20261225-claude-pkgD-feel-003 -->
+### 20261225-claude-pkgD-feel-003 — Package D feel step 4: HQ as a grid, the calm desk, Clock out retired
+- Date: 2026-12-25 UTC. Actor: Claude (front-end sub-agent, Package D feel). Worktree branch; not pushed; version unchanged.
+- **The desk** (`src/v04/ui/hq/`): the Career card, search over the HQ rows and A to Z (A to Z stays one tap away), one **in-tray** (every free claim with its own button, Claim all, a CLAIMED stamp; an empty tray says "A good place to stop"), nine tiles with one number each (Branch Offices shows total takings and "Level all ready"), and chips for the places in the bar, Town and Menu. Every `data-hq` destination is kept under `.v10-hq`. Red only in the tray.
+- **Clock out retired** from Settings, HQ and the statement (the stop cue stays a note). The welcome-back sheet carries the due shift report as its first line and files it on close.
+- Shared files touched: V04App.tsx, Navigation.tsx (HqScreen and QuickRow removed), AwayGoals.tsx, ux2/StopCue.tsx, system.css, ux2.css and v1-polish.css (baseline lowered), the lint test (hq/ and dice/ linted as system folders), v1-polish and v1-ux2 tests.
+- Evidence: tsc 0; tests/v1-hq-desk.test.tsx 7/7; screenshots `pkgD-feel/04-hq-*` (0 text under 12 px, 0 targets under 44 px). Full gates in the gate run. [Work log](worklogs/claude/20261225-claude-pkgD-feel-003.md).
+
+<!-- change: 20261225-claude-pkgD-feel-004 -->
+### 20261225-claude-pkgD-feel-004 — Package D feel step 3: dice roll to landing (prototype 06)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end sub-agent, Package D feel). Worktree branch; not pushed; version unchanged.
+- **`src/v04/ui/dice/RaidDie.tsx`**: a 3D paper cube thrown (280 ms) and tumbled (600 ms) onto the seeded face, the thunk at +880 ms, the first hop 120 ms later (was 400–700 ms); parts divide by speed with floors; hand rolls always tumble; autopilot at ×4 lands at once. Face-swap fallback without preserve-3d and under reduced motion. Fork rolls now tumble. **Hold to roll** charges the existing Roll button (a tap still rolls; its name is unchanged).
+- Shared file touched: RaidView.tsx (the die, the hand flag, the hop delay, the hold handlers). BoardStage, ui/board and the speed group are untouched.
+- Evidence: tsc 0; tests/v1-dice.test.tsx 9/9; the 18 raid files 332 passed; frames at 4× CPU: roll median 16.7 ms on a 16.7 ms floor, p95 83–100 ms, against the old die's 67–100 ms on the same probe. Full gates in the gate run. [Work log](worklogs/claude/20261225-claude-pkgD-feel-004.md).
+
+<!-- change: 20261225-claude-pkgD-feel-005 -->
+### 20261225-claude-pkgD-feel-005 — Package D feel: the floating "+N" is decoration (axe fix from the step 2 gate run)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end sub-agent, Package D feel). Worktree branch; not pushed; version unchanged.
+- Step 2's gate run (c8918e6): tsc 0; build OK; 16 validators PASS; `LONG_GUARDS=1` 54 passed; vitest 2121 passed, 8 failed, 77 skipped (the 8: v10-navigation's first app mount timing out at 30 s under a load average near 40 and cascading; the file alone on the same checkout: 21/21); e2e 72 passed, 1 failed, 1 skipped. The failure: axe on the small phone flagged the fading "+N" float (aria-hidden decoration) still on screen when the Big Call opened.
+- Fix: floats and the wallet caption are drawn by CSS content, never page text; the in-tray's CLAIMED row no longer fades by opacity.
+- Evidence: tests/v1-odometer.test.tsx and the lint 21/21; the e2e rerun in the gate run. [Work log](worklogs/claude/20261225-claude-pkgD-feel-005.md).
+
+<!-- change: 20261225-claude-pkgD-feel-006 -->
+### 20261225-claude-pkgD-feel-006 — Package D feel: the tip's gate run (steps 1–4 and the axe fix)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end sub-agent, Package D feel). Docs only; not pushed; version unchanged.
+- On 51ee462 (a plain export; load average 20–80 from other agents): tsc 0; build OK; 16 validators PASS; `LONG_GUARDS=1` exit 0; vitest 2121 passed, 25 failed, 77 skipped, every failure a timeout or its cascade (rerun: 13 of the 14 files pass, v10-navigation passes 21/21 alone; its first mount is 15.7 s here vs 18.7 s on base 0cd5b60 on the same machine); **e2e 73 passed, 1 skipped, 0 flaky**. [Work log](worklogs/claude/20261225-claude-pkgD-feel-006.md).

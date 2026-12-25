@@ -209,7 +209,7 @@ describe('Readiness #14: the fight panel', () => {
 });
 
 describe('Readiness #15: a good place to stop', () => {
-  it('after a clear, or 20 minutes into a shift (once); Clock out holds the countdown', () => {
+  it('after a clear, or 20 minutes into a shift (once); a note with Keep going (Clock out is retired)', () => {
     const c = newCompany('ux2-stop', 0);
     const ready = { ...c, dungeons: [{ ...c.dungeons[0]!, raidsWon: partiesToClear(1) - 1 }] };
     const done = finishRaid(startRaid(ready, 1), true);
@@ -218,10 +218,10 @@ describe('Readiness #15: a good place to stop', () => {
     expect(stopReason(win, win.lastOutcome!, NOW - (STOP_AFTER_MIN - 1) * 60_000, NOW, 'k2')).toBeNull();
     expect(stopReason(win, win.lastOutcome!, NOW - STOP_AFTER_MIN * 60_000, NOW, 'k3')).toMatch(/20-minute shift/);
     expect(stopReason(win, win.lastOutcome!, NOW - STOP_AFTER_MIN * 60_000, NOW, 'k4')).toBeNull(); // once per shift
-    let out = 0;
-    mount(<StopCue reason="Basement is cleared." onClockOut={() => { out++; }} />);
-    reactAct(() => { document.querySelector<HTMLElement>('[data-stop-cue] [data-clock-out]')!.click(); });
-    expect(out).toBe(1);
+    mount(<StopCue reason="Basement is cleared." onClockOut={noop} />);
+    expect(document.querySelector('[data-stop-cue] [data-clock-out]')).toBeNull();
+    reactAct(() => { [...document.querySelectorAll<HTMLElement>('[data-stop-cue] button')].find(b => b.textContent === 'Keep going')!.click(); });
+    expect(document.querySelector('[data-stop-cue]')).toBeNull();
     reactAct(() => root.unmount()); root = createRoot(host);
     mount(<DungeonsScreen company={done} act={noop} speed={1} onSpeed={noop} autopilot="off" onClockOut={noop} shiftStart={NOW} />);
     expect(document.querySelector('[data-stop-cue="hand"]')).toBeTruthy();
