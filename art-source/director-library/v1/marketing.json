@@ -1,0 +1,50 @@
+{
+  "dungeon": {
+    "id": "marketing",
+    "name": "The Brand Pit",
+    "description": "An ad agency in a lava cave, with blank billboards, neon paper and a stage for anything.",
+    "lordName": "Vicereine Spinwell Glossmaw",
+    "managerName": "Kip Hashtagg",
+    "managerTitle": "Social Media Imp",
+    "managerLine": "Smile. You're content now."
+  },
+  "director": {
+    "id": "marketing",
+    "title": "Chief Brand Officer",
+    "bio": "Spinwell rebranded the Lake of Fire as a thermal wellness destination. Her office still hands out flip-flops to anyone who falls in.",
+    "auraName": "Brand Awareness",
+    "auraFlavor": "The crew’s marketing imps and sales succubi hit harder when Spinwell takes her seat.",
+    "abilityName": "Rebrand",
+    "abilityFlavor": "Spinwell turns one buff on each hero into its matching debuff.",
+    "lines": {
+      "join": [
+        "Brand Pit cleared? Let's call it a strategic pivot. I'll take the seat and the corner of the logo.",
+        "Leave the cape. We can make the board appointment look intentional."
+      ],
+      "tenure": [
+        "The Board renewed my tenure. Please return the banner from my first appointment.",
+        "We kept the seat. I would like to keep the rug this time, too."
+      ],
+      "levelUp": [
+        "More staff. The photography room is going to need a wider backdrop.",
+        "I have a bigger megaphone. I can finally turn the old one down."
+      ],
+      "seated": [
+        "Is this my good side? Leave the chair there. I can move.",
+        "I brought samples for the Board. Give the purple ones a minute to dry."
+      ],
+      "enter": [
+        "Hold that expression. Kip has the camera.",
+        "The carpet was red before you got here."
+      ],
+      "ability": [
+        "Turn it over. We are using the other side.",
+        "Scrap the brief. Keep the deadline."
+      ],
+      "ko": [
+        "Tell them I tripped over the lighting cable.",
+        "Kip, film the ceiling until I get up."
+      ]
+    }
+  }
+}

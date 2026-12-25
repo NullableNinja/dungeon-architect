@@ -2883,6 +2883,246 @@
         "height": 442,
         "estimated": false
       }
+    },
+    {
+      "id": "marketing-battle-v1",
+      "biome": "marketing",
+      "kind": "battle",
+      "variant": 1,
+      "file": "marketing-battle-v1.webp",
+      "existing": false,
+      "place": "The Mood Board Studio",
+      "camera": "straight",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-battle-v2",
+      "biome": "marketing",
+      "kind": "battle",
+      "variant": 2,
+      "file": "marketing-battle-v2.webp",
+      "existing": false,
+      "place": "The Mascot Costume Room",
+      "camera": "straight",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-battle-v3",
+      "biome": "marketing",
+      "kind": "battle",
+      "variant": 3,
+      "file": "marketing-battle-v3.webp",
+      "existing": false,
+      "place": "The Print Shop",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 608,
+        "height": 416,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-battle-v4",
+      "biome": "marketing",
+      "kind": "battle",
+      "variant": 4,
+      "file": "marketing-battle-v4.webp",
+      "existing": false,
+      "place": "The Billboard Alley",
+      "camera": "deep",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_mini-v1",
+      "biome": "marketing",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "marketing-boss_mini-v1.webp",
+      "existing": false,
+      "place": "The Social Media Desk",
+      "camera": "straight",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_mini-v2",
+      "biome": "marketing",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "marketing-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Focus Group Mirror",
+      "camera": "straight",
+      "floorBand": {
+        "y": 616,
+        "height": 408,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_mini-v3",
+      "biome": "marketing",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "marketing-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Swag Cupboard",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 600,
+        "height": 424,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_mini-v4",
+      "biome": "marketing",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "marketing-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Jingle Booth",
+      "camera": "deep",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_mid-v1",
+      "biome": "marketing",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "marketing-boss_mid-v1.webp",
+      "existing": false,
+      "place": "The Pitch Room",
+      "camera": "straight",
+      "floorBand": {
+        "y": 600,
+        "height": 424,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_mid-v2",
+      "biome": "marketing",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "marketing-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Photo Studio",
+      "camera": "straight",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_mid-v3",
+      "biome": "marketing",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "marketing-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Neon Workshop",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_mid-v4",
+      "biome": "marketing",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "marketing-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Launch Stage",
+      "camera": "deep",
+      "floorBand": {
+        "y": 600,
+        "height": 424,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_final-v1",
+      "biome": "marketing",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "marketing-boss_final-v1.webp",
+      "existing": false,
+      "place": "The Hype Engine",
+      "camera": "straight",
+      "floorBand": {
+        "y": 616,
+        "height": 408,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_final-v2",
+      "biome": "marketing",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "marketing-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Campaign War Room",
+      "camera": "straight",
+      "floorBand": {
+        "y": 616,
+        "height": 408,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_final-v3",
+      "biome": "marketing",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "marketing-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Red Carpet",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_final-v4",
+      "biome": "marketing",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "marketing-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Brand Shrine",
+      "camera": "deep",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
     }
   ]
 }
