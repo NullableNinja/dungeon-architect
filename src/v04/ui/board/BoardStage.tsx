@@ -25,7 +25,7 @@
  * (painted once); stand-ups are flat overlay elements as before. A frame budget drops props and decals for the rest of
  * the mount on a device that cannot keep up while the board moves (kitArt.ts FrameBudget).
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { CONTENT05, tileText, trapText } from '../../engine/content05';
 import { capacity, layoutOf, tempsAt } from '../../engine/dungeon';
 import { roomName } from '../../engine/content07';
@@ -37,6 +37,7 @@ import { GlyphTag, TileTip, categoryOf, tileInfo, useTileTips } from '../boardLe
 import { FloorPlan, type FloorPlanProps } from '../FloorPlan';
 import { prefersReducedMotion } from '../juice/motion';
 import { useBoardPref } from './boardPref';
+import { useScreenLoads } from '../lazyScreens';
 import { FrameBudget, WALK_SLAB, boardKitArt, dressBoard } from './kitArt';
 import './board.css';
 
@@ -51,11 +52,69 @@ const GATE_INDEX: Record<BossGate, number> = { mini: 0, mid: 1, final: 2 };
  *   only places it; the component stays theirs.
  */
 export type BoardStageProps = FloorPlanProps & { fog?: number; dock?: ReactNode };
-/** The board: Classic (FloorPlan) or the Diorama by shape family. */
-export function BoardStage({ fog, dock, ...props }: BoardStageProps) {
+/**
+ * The board: Classic (FloorPlan) or the Diorama by shape family.
+ *
+ * Perf (C10, docs/65 B20, change 20261225-claude-perf-001): the board is a memo boundary. Its parent (the raid screen)
+ * re-renders on every step of a turn (the dice, each hop, a popup) and on every company change, while the board's own
+ * inputs change far less often. `boardPropsEqual` compares what the board draws from: the company minus the two keys
+ * every raid step rewrites (`raid`, which the board takes through its own props, and `lastActive`, the act stamp),
+ * small props by value, and callbacks by presence only: the board always calls the latest ones, through `latest`.
+ */
+export function BoardStage(props: BoardStageProps) {
+  const latest = useRef(props);
+  useLayoutEffect(() => { latest.current = props; });
+  const calls = useMemo(() => ({
+    onChoose: (n: number) => latest.current.onChoose?.(n),
+    onTile: (t: { tile: number }) => latest.current.onTile?.(t),
+    onBossRoom: (g: BossGate) => latest.current.onBossRoom?.(g),
+  }), []);
+  return <BoardStageMemo {...props} onChoose={props.onChoose && calls.onChoose} onTile={props.onTile && calls.onTile} onBossRoom={props.onBossRoom && calls.onBossRoom} />;
+}
+const BoardStageMemo = memo(function BoardStageView({ fog, dock, ...props }: BoardStageProps) {
   const pref = useBoardPref();
+  useScreenLoads(); // a chunk that arrives (art, a screen) still redraws the board, as it redraws the app
   if (pref === 'classic' || props.edit) return dock ? <><FloorPlan {...props} />{dock}</> : <FloorPlan {...props} />;
   return <Diorama {...props} fog={fog} dock={dock} />;
+}, boardPropsEqual);
+
+/** Company keys a raid step rewrites that the board never reads from `company` (it gets the raid through its props). */
+const STEP_ONLY_KEYS = new Set(['raid', 'lastActive']);
+/** Value equality a few levels deep (Maps, arrays, plain objects); anything else by identity. */
+function sameValue(a: unknown, b: unknown, depth: number): boolean {
+  if (Object.is(a, b)) return true;
+  if (depth <= 0 || typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (a instanceof Map || b instanceof Map) {
+    if (!(a instanceof Map && b instanceof Map) || a.size !== b.size) return false;
+    for (const [k, v] of a) if (!b.has(k) || !sameValue(v, b.get(k), depth - 1)) return false;
+    return true;
+  }
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!(Array.isArray(a) && Array.isArray(b)) || a.length !== b.length) return false;
+    return a.every((v, i) => sameValue(v, b[i], depth - 1));
+  }
+  if (Object.getPrototypeOf(a) !== Object.prototype || Object.getPrototypeOf(b) !== Object.prototype) return false;
+  const ka = Object.keys(a), kb = Object.keys(b);
+  if (ka.length !== kb.length) return false;
+  return ka.every(k => Object.prototype.hasOwnProperty.call(b, k) && sameValue((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k], depth - 1));
+}
+/** Exported for the tests. */
+export function boardPropsEqual(prev: BoardStageProps, next: BoardStageProps): boolean {
+  const keys = new Set([...Object.keys(prev), ...Object.keys(next)]) as Set<keyof BoardStageProps>;
+  for (const k of keys) {
+    const a = prev[k], b = next[k];
+    if (k === 'company') {
+      if (a === b) continue;
+      const ca = a as unknown as Record<string, unknown>, cb = b as unknown as Record<string, unknown>;
+      const ck = new Set([...Object.keys(ca), ...Object.keys(cb)]);
+      for (const c of ck) if (!STEP_ONLY_KEYS.has(c) && ca[c] !== cb[c]) return false;
+    } else if (typeof a === 'function' || typeof b === 'function') {
+      if (typeof a !== typeof b) return false;
+    } else if (k === 'd' || k === 'edit' || k === 'dock') {
+      if (a !== b) return false;
+    } else if (!sameValue(a, b, 3)) return false;
+  }
+  return true;
 }
 
 // ---------- camera maths (exported for the tests) ----------
@@ -85,9 +144,10 @@ const r2 = (x: number) => Math.round(x * 100) / 100, r3 = (x: number) => Math.ro
 export const TAP_MIN = 48;
 
 /** World positions of a layout: stops, the walkway, boss rooms and a few props off the path. */
-interface World { w: number; h: number; stops: { x: number; y: number }[]; rooms: Record<BossGate, { x: number; y: number }>; props: { x: number; y: number }[]; segs: [number, number][]; lift: [number, number] | null }
+export interface World { w: number; h: number; stops: { x: number; y: number }[]; rooms: Record<BossGate, { x: number; y: number }>; props: { x: number; y: number }[]; segs: [number, number][]; lift: [number, number] | null }
 const worlds = new WeakMap<BoardLayout, World>();
-function worldOf(layout: BoardLayout): World {
+/** Exported for the tests (tests/perf-board-world.test.ts). */
+export function worldOf(layout: BoardLayout): World {
   const hit = worlds.get(layout); if (hit) return hit;
   const w = UNIT, h = Math.round(UNIT * layout.aspect);
   const stops = layout.pos.map(p => ({ x: p.x * UNIT, y: p.y * UNIT }));
@@ -102,8 +162,12 @@ function worldOf(layout: BoardLayout): World {
   const want = Math.min(10, Math.max(4, Math.round(layout.aspect / 0.32))); // the kit's dressing (boardkit-001: was 3–8)
   for (let k = 0; k < want; k++) {
     let best: { x: number; y: number } | null = null, score = 0;
+    // perf (20261225-claude-perf-001): ~180 ms of the Defend tap at 4x was this search building two arrays per grid point.
+    // Same distances and the same strict "better" test, minus the arrays, and a point stops as soon as it can't win.
     for (let y = 60; y < h - 40; y += 36) for (let x = 50; x < w - 40; x += 36) {
-      const sc = Math.min(...[...taken, ...props].map(p => Math.hypot(p.x - x, p.y - y)));
+      let sc = Infinity;
+      for (const p of taken) { const d = Math.hypot(p.x - x, p.y - y); if (d < sc) { sc = d; if (sc <= score) break; } }
+      if (sc > score) for (const p of props) { const d = Math.hypot(p.x - x, p.y - y); if (d < sc) { sc = d; if (sc <= score) break; } }
       if (sc > score) { score = sc; best = { x, y }; }
     }
     if (!best || score < 84) break;
@@ -351,27 +415,37 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   }, [layout, world, kit, art, dress, lean, floorUrl, pathUrl, burntKey, tileKey, family, d.n, fogKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- the overlay: stand-ups, boss rooms, the token and the tap targets ----------
-  const stand = (key: string, wx: number, wy: number, size: number, child: ReactNode, cls = '') =>
-    <div key={key} ref={reg(key, wx, wy, size, 'foot')} className={`bs-stand ${cls}`} style={{ ...at(wx, wy, size, 'foot'), width: size }} aria-hidden="true">{child}</div>;
+  // Perf (C10, docs/65 B20, change 20261225-claude-perf-001): each overlay element is kept from the last render while the
+  // inputs it draws from (its `sig`) are the same, so React skips it. A hop then rebuilds the two tap targets whose "the
+  // party is here" changed, not the whole board. Positions are in every sig; the frame loop writes transforms itself.
+  const cache = useRef(new Map<string, { sig: string; el: ReactNode }>());
+  const cached = (key: string, sig: string, make: () => ReactNode): ReactNode => {
+    const hit = cache.current.get(key);
+    if (hit && hit.sig === sig) return hit.el;
+    const el = make(); cache.current.set(key, { sig, el }); return el;
+  };
+  const stand = (key: string, wx: number, wy: number, size: number, child: () => ReactNode, cls = '', sig = '') => cached(key, `${wx}|${wy}|${size}|${cls}|${sig}`, () =>
+    <div key={key} ref={reg(key, wx, wy, size, 'foot')} className={`bs-stand ${cls}`} style={{ ...at(wx, wy, size, 'foot'), width: size }} aria-hidden="true">{child()}</div>);
   // The kit's cardboard foot (doc 53 K1) under the party and every monster: heroes and monsters stand on the same base.
   const baseOf = (w: number) => (art?.base ? <img src={art.base} alt="" draggable={false} style={{ position: 'absolute', left: `${(100 - w) / 2}%`, width: `${w}%`, height: 'auto', aspectRatio: '2 / 1', bottom: '-4%', zIndex: -1 }} /> : null);
   const base = baseOf(66);
   const standups: ReactNode[] = [];
-  if (art && dress!.landmark && art.landmark) { const l = dress!.landmark; standups.push(stand('landmark', l.x, l.y, l.size, <img src={art.landmark} alt="" draggable={false} decoding="async" />, 'bs-landmark')); }
+  if (art && dress!.landmark && art.landmark) { const l = dress!.landmark; const url = art.landmark; standups.push(stand('landmark', l.x, l.y, l.size, () => <img src={url} alt="" draggable={false} decoding="async" />, 'bs-landmark', url)); }
   d.tiles.forEach((tile, i) => {
     if (fogged?.has(i)) return; // unseen: what stands there stays hidden until the party is close
     const p = stopAt(i), foot = p.y + STOP * 0.22;
     if (tile.kind === 'minion_room') {
       const staff = (d.rooms[String(i)] ?? []).map(uid => company.monsters.find(m => m.uid === uid)).filter((m): m is NonNullable<typeof m> => !!m);
       const lead = staff.find(m => (monsterHp[m.uid] ?? 1) > 0) ?? staff[0];
-      if (lead) standups.push(stand(`m${i}`, p.x, foot, 74, <>{base}<MonsterSprite look={lead.look} type={lead.type} className={(monsterHp[lead.uid] ?? 1) <= 0 ? 'down' : ''} /></>, 'bs-monster'));
-    } else if (tile.kind === 'trap') standups.push(stand(`t${i}`, p.x, foot, 60, <TrapIcon trap={tile.trap ?? 'spikes'} level={tile.level} triggered={token?.at === i} />, 'bs-trap'));
-    else if (tile.kind === 'vault') standups.push(stand(`v${i}`, p.x, foot, 54, <BoardTileIcon id="vault" kit={kit} />, 'bs-chest'));
+      const down = (lead ? monsterHp[lead.uid] ?? 1 : 1) <= 0;
+      if (lead) standups.push(stand(`m${i}`, p.x, foot, 74, () => <>{base}<MonsterSprite look={lead.look} type={lead.type} className={down ? 'down' : ''} /></>, 'bs-monster', `${lead.look}|${lead.type}|${down}|${art?.base}`));
+    } else if (tile.kind === 'trap') { const triggered = token?.at === i; standups.push(stand(`t${i}`, p.x, foot, 60, () => <TrapIcon trap={tile.trap ?? 'spikes'} level={tile.level} triggered={triggered} />, 'bs-trap', `${tile.trap}|${tile.level}|${triggered}`)); }
+    else if (tile.kind === 'vault') standups.push(stand(`v${i}`, p.x, foot, 54, () => <BoardTileIcon id="vault" kit={kit} />, 'bs-chest', kit));
   });
   if (art) {
-    if (!lean) dress!.props.forEach((p, k) => { const url = art.props[p.i % Math.max(1, art.props.length)]; if (url) standups.push(stand(`p${k}`, p.x, p.y, 70, <img src={url} alt="" draggable={false} decoding="async" />, 'bs-prop')); });
-    dress!.pieces.forEach((p, k) => { const url = art.piece[p.piece]; if (url) standups.push(stand(`k${k}`, p.x, p.y, p.piece === 'lift_car' ? 78 : 56, <img src={url} alt="" draggable={false} decoding="async" />, 'bs-prop')); });
-  } else world.props.forEach((p, k) => { if (propUrl) standups.push(stand(`p${k}`, p.x, p.y, 64, <img src={propUrl} alt="" draggable={false} />, 'bs-prop')); });
+    if (!lean) dress!.props.forEach((p, k) => { const url = art.props[p.i % Math.max(1, art.props.length)]; if (url) standups.push(stand(`p${k}`, p.x, p.y, 70, () => <img src={url} alt="" draggable={false} decoding="async" />, 'bs-prop', url)); });
+    dress!.pieces.forEach((p, k) => { const url = art.piece[p.piece]; if (url) standups.push(stand(`k${k}`, p.x, p.y, p.piece === 'lift_car' ? 78 : 56, () => <img src={url} alt="" draggable={false} decoding="async" />, 'bs-prop', url)); });
+  } else world.props.forEach((p, k) => { if (propUrl) standups.push(stand(`p${k}`, p.x, p.y, 64, () => <img src={propUrl} alt="" draggable={false} />, 'bs-prop', `plain|${propUrl}`)); });
 
   const rooms = (['final', 'mid', 'mini'] as const).flatMap(gate => {
     const p = world.rooms[gate];
@@ -382,18 +456,20 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     const Tag = onBossRoom ? 'button' : 'div';
     const size = gate === 'final' ? 150 : 118;
     const foot = { x: p.x, y: p.y + size * 0.42 };
+    const bossDown = (boss ? monsterHp[boss.uid] ?? 1 : 1) <= 0;
+    const where = `${foot.x}|${foot.y}|${size}|${done}`;
     // The building and its boss stand up (scaled art); the name plate below is the button (never scaled: 12 px text, 44 px tall).
     return [
-      <div key={`art-${gate}`} ref={reg(`art-${gate}`, foot.x, foot.y, size, 'foot')} className={`bs-stand bs-room-stand ${done ? 'done' : ''}`} style={{ ...at(foot.x, foot.y, size, 'foot'), width: size }} aria-hidden="true">
+      cached(`art-${gate}`, `${where}|${facade}|${boss?.look}|${boss?.type}|${bossDown}`, () => <div key={`art-${gate}`} ref={reg(`art-${gate}`, foot.x, foot.y, size, 'foot')} className={`bs-stand bs-room-stand ${done ? 'done' : ''}`} style={{ ...at(foot.x, foot.y, size, 'foot'), width: size }} aria-hidden="true">
         {facade && <img className="bs-room-art" src={facade} alt="" draggable={false} />}
-        {boss && <span className="bs-room-boss"><MonsterSprite look={boss.look} type={boss.type} className={(monsterHp[boss.uid] ?? 1) <= 0 ? 'down' : ''} /></span>}
-      </div>,
-      <Tag key={`room-${gate}`} ref={reg(`room-${gate}`, foot.x, foot.y + 6, size, 'plate') as never} {...(onBossRoom ? { type: 'button' as const, onClick: () => onBossRoom(gate), 'data-boss-room': gate } : {})}
+        {boss && <span className="bs-room-boss"><MonsterSprite look={boss.look} type={boss.type} className={bossDown ? 'down' : ''} /></span>}
+      </div>),
+      cached(`room-${gate}`, `${where}|${next}|${!!onBossRoom}|${family}|${staff.length}`, () => <Tag key={`room-${gate}`} ref={reg(`room-${gate}`, foot.x, foot.y + 6, size, 'plate') as never} {...(onBossRoom ? { type: 'button' as const, onClick: () => onBossRoom(gate), 'data-boss-room': gate } : {})}
         className={`bs-room ${done ? 'done' : ''} ${next ? 'next' : ''} ${onBossRoom ? 'tappable' : ''}`} style={at(foot.x, foot.y + 6, size, 'plate')}>
         <b><GlyphTag kind={gate} />{CONTENT05.board.bosses[gate]}</b>
         <small>{family === 'run' && gate === 'final' ? 'The end of the road' : GATE_LABEL[gate]} · {staff.length ? `${staff.length} on duty` : 'unstaffed'}{done ? ' · cleared' : next ? ' · next' : ''}</small>
         {onBossRoom && <span className="a11y-sr">. Staff the {GATE_LABEL[gate]} room</span>}
-      </Tag>,
+      </Tag>),
     ];
   });
 
@@ -418,7 +494,9 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     const corridor = fork ? branchLabel(layout, i, token?.at) : null;
     const quiet = raidView && !step && !fork; // markers only where the roll can reach (the rest stays a picture)
     const key = `tap${i}`;
-    return <Tag key={key} ref={reg(key, p.x, p.y, STOP, 'tap') as never}
+    const sig = [d.n, p.x, p.y, tile.kind, tile.level, named, corridor, step, fork, manageable, !!click, token?.at === i, spotlight === i, promoted?.tile === i, quiet,
+      step && hope?.best === i, hope?.tiles.get(i)?.hope, tip?.tile === i, unseen, raidView, filled, desks, art?.coin].join('|');
+    return cached(key, sig, () => <Tag key={key} ref={reg(key, p.x, p.y, STOP, 'tap') as never}
       {...(click ? { type: 'button' as const, onClick: click, onFocus: () => lookAt(i), 'aria-label': fork ? `Send them this way: ${named} (${corridor})` : `Manage ${named}` } : { role: 'group', 'aria-label': named })}
       {...tipProps(i)} aria-describedby={tip?.tile === i ? tipId : undefined} data-cat={categoryOf(tile.kind)}
       className={`bs-tap bs-kind-${tile.kind} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''} ${quiet ? 'bs-quiet' : ''}${step && hope?.best === i ? ' jc-best' : ''}`}
@@ -428,7 +506,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
       {(tile.kind === 'trap' || tile.kind === 'minion_room') && tile.level > 1 && !raidView && <span className="bs-level" aria-hidden="true" data-badge={tile.level} />}
       {tile.kind === 'minion_room' && !raidView && <span className={`bs-staff ${!filled ? 'empty' : filled >= desks ? 'full' : ''}`} aria-hidden="true" data-badge={`${filled}/${desks}`} />}
       {step && <span className="bs-step" data-hope={hope?.tiles.get(i)?.hope} aria-hidden="true" data-badge={step} style={coin} />}
-    </Tag>;
+    </Tag>);
   });
 
   // Fork options name their corridor on the board (beside the button, not in it: the button's name already says it).

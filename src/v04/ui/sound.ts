@@ -86,8 +86,11 @@ function startAmbience() {
     try { while (state.next < a.currentTime + 1.5) state.next += playPaperSfx2(a, bus, 'town_ambience', state.next - a.currentTime, { seed: 59 }); }
     catch { stopAmbience(); }
   };
-  fill();
+  // Perf (C10, change 20261225-claude-perf-001): the first loop is synthesised in a task of its own, not inside the Town's
+  // mount (it was ~170 ms of the first screen's render task at 4x CPU). The bed is "playing" at once; the audio starts
+  // within a frame (the first loop is scheduled 50 ms ahead, and a late start begins at once).
   state.timer = window.setInterval(fill, 1000);
+  window.setTimeout(() => { if (ambience === state) fill(); }, 0);
   ambience = state;
   heard.forEach(l => l('town_ambience'));
 }

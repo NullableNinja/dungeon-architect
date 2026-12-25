@@ -191,6 +191,76 @@ What changed:
 - Deferred work is browser-only (it waits for a ResizeObserver and a frame), so jsdom and server rendering draw everything
   at once, as before; the unit tests check this.
 
+## 8b. The raid re-render and the remaining slow tasks (C10, docs/65 B20, change `20261225-claude-perf-001`)
+
+4× CPU, 390×844 DPR 2, an idle machine (load average under 2), `tests/e2e/perf-v1-probe.mjs`. Base = 3e7a5a2 (v0.22.0), after =
+this change; both builds served side by side and measured interleaved. Taps: median of 5 runs, "task" is the longest main-thread
+task in the 1.5 s after the tap, "frame" is tap to the frame that shows the result. No screen changed: 18 screenshots (first frame,
+settled, Town, Gear, Gear grid and raid board on each save, fixed clock) are pixel-identical between the builds.
+
+**Is the whole app re-rendering on every raid step?** Partly. Raid mode never mounts the shell (HUD, bar, Town, rooms), so none of
+that renders during a raid. What did: the app root on every company change followed by a second, background render of the whole
+raid screen (the Defend button's deferred threat read changed on every step though it is null in a raid), and on every step of a
+turn (dice, each hop, a popup) every element of the board. React render counts over 90 s of the 20 h raid (dev build): components
+re-rendered per raid step **183 → 55**, per root render 186 → 59, in all 11,008 → 4,976.
+
+| Measurement (4×) | fresh: base → after | 3 h: base → after | 20 h: base → after |
+|---|---|---|---|
+| First contentful paint | 168 → 160 ms | 164 → 172 ms | 168 → 172 ms |
+| "Defend ready" | 807 → **594** ms | 800 → 752 ms | 720 → 743 ms |
+| Longest start-up task | 497 → **213** ms | 363 → 318 ms | 289 → 298 ms |
+| Collect all: task (frame) | — (no away sheet) | 131 → 85 (245 → 131) | 74 → 70 (121 → 175) |
+| Defend: task (frame) | 157 → 119 (204 → 160) | 164 → 170 (288 → 292) | 259 → **164** (482 → 337) |
+| First open, Dungeons: task | 157 → 148 | 0 → 0 | 0 → 0 |
+| First open, Crew: task | 0 → 0 | 62 → 74 | 62 → 62 |
+| First open, Tavern: task | 0 → 0 | 0 → 0 | 0 → 56 |
+| First open, HQ: task | 0 → 0 | 0 → 0 | 0 → 0 |
+| First open, Gear: task (frame) | 0 → 0 | 235 → **99** (450 → 195) | 228 → **144** (557 → 177) |
+| First open, Company HQ: task | 0 → 0 | 0 → 0 | 75 → 71 |
+| Back to the Town: task | 73 → 56 | 195 → **99** | 117 → 94 |
+
+(0 = no task over 50 ms. Single runs still vary by ±30%: Tavern's 20 h "56" is runs of 0, 0, 50, 0, 66 against 56, 62, 0, 55, 70.)
+
+A full raid on Auto-continue at 1×, the Diorama with board kit art, frames and long tasks (over 50 ms) per raid step. No task over
+200 ms in any raid, before or after.
+
+| Raid | all frames: fps · long tasks · longest | hop fps (long) | board fps (long) | dice fps (long) | fork fps (long) | battle fps |
+|---|---|---|---|---|---|---|
+| fresh (basement kit, 128 s, whole raid) | 56 → 58 · 14 → **7** · 98 → 88 ms | 55 → 58 (1 → 0) | 56 → 57 (7 → 5) | 57 → 58 (1 → 0) | 50 → 57 (4 → 1) | 60 → 59 |
+| 3 h (vault kit, 195 s, whole raid) | 57 → 57 · 11 → 8 · 125 → 105 ms | 56 → 56 (2 → 1) | 56 → 56 (7 → 5) | 57 → 57 (0 → 0) | 57 → 57 (0 → 0) | 60 → 59 |
+| 20 h (basement kit, first 300 s)* | 55 → 56 · 72 → **55** · 127 → 142 ms | 43 → 47 (5 → 10) | 43 → 49 (35 → 20) | 51 → 54 (16 → 8) | 52 → 51 (7 → 10) | 59 → 60 |
+| 20 h, full dress on both (`NOLEAN=1`) | 57 → 58 · 22 → 18 · 93 → 85 ms | 50 → 50 (0 → 1) | 49 → 51 (13 → 11) | 55 → 56 (5 → 2) | 56 → 57 (2 → 2) | 60 → 60 |
+
+\* In this run the base build's frame budget dropped the kit's props and decals ("lean") and the new build kept them, so after
+draws more. An earlier interleaved pair of the same raid gave 49 → 19 long tasks and hop 50 → 55 fps (8 → 0 long tasks). The 20 h
+frontier battle alone runs ~290 s at 1×, so that raid is cut at 300 s.
+
+The existing board probes, same builds, interleaved: `board-fps-probe.mjs` (14 s of Auto-roll on the Diorama) 20 h 56 → 55 fps
+(hop 57 → 52 fps, 35 and 33 hop frames), 3 h 58 → 57 fps (hop 51 → 50); `board-pan-probe.mjs` (the Home board panned, 6 trials
+each, on copies of the saves without their statement, which otherwise covers the board) 20 h median 45 → 42 fps, 3 h 36 → 37 fps.
+Both are level within their own noise (±15 fps): a hop or a pan moves the camera, and that cost is compositing and paint.
+
+What changed (no rule, save or replay change; `RaidView.tsx` untouched):
+- **App root (`V04App`).** While a raid exists the deferred Defend read holds a marker instead of the company, so a raid step no
+  longer renders the raid screen twice. The bar's dots, HQ's quick jobs and the memo queue wait while the raid screen is up.
+- **Board Stage.** A memo boundary that ignores only what a raid step rewrites (the company's `raid` and `lastActive`; the board
+  takes the raid through its own props), compares small props by value and callbacks by presence, and always calls the newest
+  callbacks. Inside the Diorama each tap target, stand-up and boss room is kept while its own inputs are the same, so a hop rebuilds
+  two tap targets instead of the board.
+- **Defend.** The board's geometry (`worldOf`, once per layout) and the engine's boss-room spots (`roomSpots`) searched with two
+  new arrays per grid point (~180 ms of the tap); now plain loops that stop once a point can't win, with identical results.
+- **Start-up.** The Town's street bed (procedural audio) was synthesised inside the first render, even with Sound off: Sound now
+  applies before the first screen, the first loop is synthesised in its own task, and the loop is filled once per audio context
+  instead of every 4 s. The Town reads its height from a ResizeObserver's first report instead of forcing a layout.
+- **Gear.** The inventory draws the cells a phone shows in the tap's frame, the rest one frame later (the Crew pattern above).
+- **Loss statement.** The Get Stronger scoring is cached per company state (three callers asked for the same one), and the idle
+  monsters' sort works out each monster's power once.
+
+Still over 200 ms here: the 3 h and 20 h start-up task (~300 ms: loading and repairing the save, the Defend button's first threat
+read, the HUD and the first room; deferring the threat read would change the button's text for one frame, so it is left for Tommy),
+and single runs of Gear and Defend on the 20 h save. The ≥ 50 fps hop gate holds at 50 fps in this sandbox with full dress (no GPU:
+what is left per frame is compositing and paint) and still needs the real phone (B19).
+
 ## 9. Tests and checks
 
 - `tests/v1-a11y.test.tsx` (29): the 12 px scan of every stylesheet; settings read, fallbacks and the `<html>` attributes;

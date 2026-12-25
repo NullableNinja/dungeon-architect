@@ -55,10 +55,19 @@ const safe = (fn: (c: CompanyState) => CompanyState) => (c: CompanyState): Compa
 const gold = (g: number) => `${fullAmount(g)} gold`; // v0.10-int: abbreviated past 2^53
 const name = (c: CompanyState, uid: string) => c.monsters.find(m => m.uid === uid)?.name ?? 'A monster';
 
-/** Idle monsters (no post anywhere), strongest first. */
+/**
+ * Idle monsters (no post anywhere), strongest first. Perf (change 20261225-claude-perf-001): each monster's power is
+ * worked out once (the sort used to rebuild stats on every comparison) and the list is kept per company state (one
+ * scoring asks three times). Same values, same stable sort, so the same order.
+ */
+const idleCache = new WeakMap<CompanyState, readonly string[]>();
 function idle(c: CompanyState): string[] {
-  const power = (uid: string) => { const [u] = buildCrew(c, [uid], [], {}); return u ? unitPower(u.stats) : 0; };
-  return c.monsters.filter(m => !postOf(c, m.uid)).map(m => m.uid).sort((a, b) => power(b) - power(a));
+  const hit = idleCache.get(c); if (hit) return [...hit];
+  const memo = new Map<string, number>();
+  const power = (uid: string) => { let p = memo.get(uid); if (p === undefined) { const [u] = buildCrew(c, [uid], [], {}); p = u ? unitPower(u.stats) : 0; memo.set(uid, p); } return p; };
+  const out = c.monsters.filter(m => !postOf(c, m.uid)).map(m => m.uid).sort((a, b) => power(b) - power(a));
+  idleCache.set(c, out);
+  return [...out];
 }
 /** Post idle monsters at dungeon n's free desks (Dungeon Heart first); temps give their desks up. */
 export function postIdle(c: CompanyState, n: number): CompanyState {
@@ -162,7 +171,16 @@ function replayRow(c: CompanyState, n: number): Advice | null {
  * Up to `max` affordable fixes for dungeon `n` (default: the dungeon of the last outcome), strongest first, then the
  * replay of an easier dungeon if there is room. Deterministic for a given company.
  */
-export function getStronger(c: CompanyState, n = c.lastOutcome?.dungeon ?? c.dungeons[c.dungeons.length - 1]!.n, max = ADVICE_MAX): Advice[] {
+/**
+ * Perf (C10, change 20261225-claude-perf-001): the scored fixes of one company state and dungeon. A loss statement asks
+ * up to three times for the same state (its "Why" line, the Get Stronger card, the loss pause), and each scoring runs a
+ * crew-power simulation per candidate (~270 ms at 4x CPU on the 3 h save). Companies are immutable, so the list is kept
+ * per state object; callers only slice it.
+ */
+const scoredCache = new WeakMap<CompanyState, Map<number, readonly Advice[]>>();
+function scoredFixes(c: CompanyState, n: number): readonly Advice[] {
+  let byN = scoredCache.get(c);
+  const hit = byN?.get(n); if (hit) return hit;
   const before = crewPower(c, n);
   const scored = candidates(c, n).map(({ after, extra = 0, ...cand }) => {
     const now = crewPower(after, n) + extra;
@@ -176,7 +194,13 @@ export function getStronger(c: CompanyState, n = c.lastOutcome?.dungeon ?? c.dun
   // Your own idle monsters always go in before temps: they are free for good, temps draw a salary every raid.
   const s = sorted.findIndex(a => a.kind === 'staff'), t = sorted.findIndex(a => a.kind === 'temps');
   if (s > t && t >= 0) sorted.splice(t, 0, ...sorted.splice(s, 1));
-  const rows = sorted.slice(0, max);
+  if (!byN) scoredCache.set(c, byN = new Map());
+  byN.set(n, sorted);
+  return sorted;
+}
+
+export function getStronger(c: CompanyState, n = c.lastOutcome?.dungeon ?? c.dungeons[c.dungeons.length - 1]!.n, max = ADVICE_MAX): Advice[] {
+  const rows = scoredFixes(c, n).slice(0, max);
   const replay = rows.length < max ? replayRow(c, n) : null;
   if (replay) return [...rows, replay];
   if (rows.length) return rows;
