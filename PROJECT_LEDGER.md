@@ -4745,6 +4745,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - phone e2e (`vite preview --port 4859`, `--retries=1 --trace off`): 107 passed, 1 skipped, 0 flaky;
   - 16 validators PASS; CSS baseline unchanged after regeneration.
 - [Work log](worklogs/claude/20261225-claude-v1-wire-002.md).
+
 <!-- change: 20261225-claude-ca-rest-001 -->
 ### 20261225-claude-ca-rest-001 — Competitor Analysis: the walk's doorway layer (event rooms, the Bullseye's secret door, the CEO's door)
 - Date: 2026-12-25 UTC. Actor: Claude (engineer). Branch `claude/v1-ca-rest` from v0.22.0. Closes the P11 hand-back "the doors have a lookup but no doorway layer".
@@ -4800,3 +4801,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - [Audit §7](docs/audits/2026-12-25-v022-qa-vera.md): High 1 (VQ-25, fixed in -006) · Medium 3 open (VQ-26 Petty Cash pick-scum through a save code; VQ-28 Overtime stamina by re-posting; VQ-29 crate order through a save code) · Low 4 open. HQ Claim all equals single claims byte for byte and never pays twice; Takeover, stars and old saves held.
 - Guards on the merged tree: `LONG_GUARDS` 54/54. 4-seed run: all green except **roaming frontier win 8–12 h 70.4% (band 55–70%)**; Package A read 66.2% on its branch. For the lead, not tuned.
 - Evidence: probes 83/83; full suite 2,380 / 0 failed; tsc 0; build OK; `pkga.e2e` 6/6. [Work log](worklogs/claude/20261225-claude-qa-vera-007.md).
+
+<!-- change: 20261225-claude-ca-rest-007 -->
+### 20261225-claude-ca-rest-007 — Competitor Analysis retune kept (decision logged); merged `origin/claude/v1-next` (v0.24.0)
+- Date: 2026-12-25 UTC. Actor: Claude (engineer). Branch `claude/v1-ca-rest`.
+- **Decision (lead, delegated):** keep the -003 retune (`VISIT.dayGrowth` 1.047, Pandemonium 1.049, Undertow CEO hit 1.41); a row in [doc 43](docs/43_V1_PLAN.md)'s decisions log.
+- Merged e9ff66d with a merge commit. Conflicts: css-baseline (took v1-next's lower baselines; siteVisit.css 567, this branch's real count) and the ledger (both histories kept). v1-next's VQ-01/VQ-02 and the 6^0.75 sudden-death heals arrive; the heal exponent acts only in the main game's raids.
+- Gates on the merge: tsc 0; vitest 190 files, 2405 passed / 130 skipped / 0 failed; CEO win-rate study byte-identical to before the merge (first visit 27.92, chapters 18.33–33.33); `LONG_GUARDS` 54/54 (431 s); build OK; 16 validators PASS; e2e 107 passed / 1 skipped (existing) / 0 failed / 0 flaky. [Work log](worklogs/claude/20261225-claude-ca-rest-007.md).
