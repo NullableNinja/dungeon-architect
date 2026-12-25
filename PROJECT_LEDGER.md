@@ -4425,3 +4425,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - the Walk past lines name a room the player has not seen; suggest door-neutral lines in item 28;
   - phase 3 going to the Acting CEO is a call to confirm.
 - Shared files: none outside the Site Visit paths and `tools/copy`. [Work log](worklogs/claude/20261225-claude-ca-copy2-001.md).
+
+<!-- change: 20261225-claude-v0220-002 -->
+### 20261225-claude-v0220-002 — v0.22.0 also carries the Competitor Analysis copy hookup; the door's Walk past line stays room-neutral
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- Merges `20261225-claude-ca-copy2-001` (46b7ebe): 76 of 77 unused copy lines in the game (dossiers, CEO phase and victory lines, elite intros, Field Report headlines, stop lines, Walk past). Only the ledger conflicted.
+- **Decision (lead, delegated):** the copy's five Walk past flavour lines each name the room behind the door, which the player hasn't opened yet. So the Bullseye door shows the copy's label with one room-neutral line (`DOOR_WALK_LINE`) until ChatGPT item 28 brings neutral variants. The data and the per-seed pick are kept.
+- tsc 0; `site-visit-copy2` 14/14. Full gates in `release.sh 0.22.0`. [Work log](worklogs/claude/20261225-claude-v0220-002.md).

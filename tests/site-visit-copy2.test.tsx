@@ -13,6 +13,7 @@ import { pickAppearance } from '../src/v04/engine/appearances';
 import { VISIT, beginVisit, ceoPhaseQuote, deptAt, eliteIntro, introLine, playOut, resolveDay, rollDay, type FoeSpec, type SiteVisitState } from '../src/v04/engine/siteVisit';
 import { AMBUSH_ELITES, REPORT_COPY, RIVALS, copyHash, eliteSpecOf, reportHeadline, reportStopLine } from '../src/v04/engine/siteVisitRivals';
 import { EVENTS, walkPast } from '../src/v04/engine/siteVisitEvents';
+import { DOOR_WALK_LINE } from '../src/v04/ui/siteVisit/VisitSheets';
 import { ELITE_QUOTES } from '../src/v04/engine/siteVisitText';
 import { SiteVisitScreen } from '../src/v04/ui/siteVisit/SiteVisitScreen';
 import type { Act } from '../src/v04/ui/act';
@@ -219,7 +220,7 @@ describe('6. the secret rooms\u2019 Walk past on the Bullseye door', () => {
     const pass = walkPast(v.seed, 6);
     const btn = q('[data-door="walk"]')!;
     expect(btn.querySelector('.sv-nm')!.textContent).toBe(pass.label);
-    expect(btn.querySelector('.sv-fl')!.textContent).toBe(pass.effect);
+    expect(btn.querySelector('.sv-fl')!.textContent).toBe(DOOR_WALK_LINE); // the copy's lines name the room; the door stays neutral
     expect(await axeNow()).toEqual([]);
     click('[data-door="walk"]');
     expect(h.get().siteVisit!.stage).not.toBe('door');

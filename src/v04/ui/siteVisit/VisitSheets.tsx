@@ -21,6 +21,7 @@ import { play } from '../sound';
 import { AgentSprite, CardArt, EventArt, KeycardIcon, redTapeUrl } from './visitArt';
 import { EpicMeter, PinsRow, PinsSheet, PresetPicker, setTag } from './BuildSheets';
 import { pinSlots, setCounts, type AutoPreset } from '../../engine/siteVisitCore';
+export const DOOR_WALK_LINE = 'The door will not be here tomorrow. Doors rarely are.';
 
 const HOUR = 3_600_000;
 export const waitLabel = (ms: number) => (ms >= 2 * HOUR ? `${Math.round(ms / HOUR)} h` : ms >= 60_000 ? `${Math.max(1, Math.round(ms / 60_000))} min` : 'a moment');
@@ -314,6 +315,8 @@ export function DoorSheet({ v, auto, speed, onOpen }: { v: SiteVisitState; auto:
   useAutoTimer(auto, wait, () => onOpen(null), key);
   const cards = v.keycards ?? 0;
   // The walk-on button's words rotate through the secret rooms' Walk past copy (a hash of the visit and day, no rng).
+  // The copy's flavour lines name the room behind the door, which the player hasn't seen yet: the door keeps one
+  // room-neutral line until queue item 28 brings neutral variants (decision 2026-12-25).
   const pass = walkPast(v.seed, v.day);
   return <Sheet label="Secret room: a door with no sign" data="door">
     <div className="sv-kick sv-kick-secret"><span>Bullseye &middot; secret room</span></div>
@@ -325,7 +328,7 @@ export function DoorSheet({ v, auto, speed, onOpen }: { v: SiteVisitState; auto:
       <button type="button" className="sv-card-btn" data-door="redTape" disabled={v.redTape < 1} onClick={() => onOpen('redTape')} aria-label={`Spend Red Tape: ${v.redTape} held${v.redTape < 1 ? '. You have none.' : ''}`}>
         <span className="sv-art">{redTapeUrl() ? <img src={redTapeUrl()} alt="" /> : <UiIcon name="card" />}</span><span className="sv-tx"><span className="sv-nm">Spend Red Tape <span className="sv-tag">Red Tape {v.redTape} &rarr; {Math.max(0, v.redTape - 1)}</span></span><span className="sv-ef">A form for everything, even this.</span></span></button>
       <button type="button" className="sv-card-btn" data-door="walk" data-auto={auto ? '' : undefined} onClick={() => onOpen(null)}>
-        <span className="sv-tx"><span className="sv-nm">{pass.label}</span><span className="sv-fl">{pass.effect}</span></span></button>
+        <span className="sv-tx"><span className="sv-nm">{pass.label}</span><span className="sv-fl">{DOOR_WALK_LINE}</span></span></button>
     </div>
     <AutoBar running={auto} ms={wait} k={key} />
   </Sheet>;
