@@ -35,3 +35,7 @@ The Hold Line atlas follows the Crypt’s sixteen-cell order with a sky and blue
 ## The Server Pits
 
 The Server Pits use the Crypt’s order for sixteen original tiles. Basalt, green paper indicators and contained orange coolant tie the atlas to its [modular board](../board-library/README.md). The biome registry points to the first stage per kind, and [the stage registry](stages/README.md) lists all sixteen original backdrops.
+
+## Inhuman Resources
+
+The rose and manila tile atlas follows Crypt cell order. [The modular board kit](../board-library/README.md) assembles around the Complaints Box and [the stage library](stages/README.md) includes the interviews, benefits windows and Heart rooms.

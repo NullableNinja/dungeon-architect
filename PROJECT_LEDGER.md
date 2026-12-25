@@ -3063,3 +3063,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - 2026-12-25 UTC. Codex, queue item 15, `codex/dungeon-servers`, PR #61.
 - Merged `ae70643` through Claude’s `5f8967a`. The project ledger was the only merge conflict. The two ledger histories and all source and gallery bytes are preserved.
 - Evidence: scoped stage validator, staged whitespace and both ledger checks pass. [Work log](worklogs/codex/20261225-codex-dungeon-servers-sync-001.md).
+
+<!-- change: 20261225-codex-dungeon-hr-001 -->
+### 20261225-codex-dungeon-hr-001 — Item 15 ND-4 Inhuman Resources
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-hr` from the Server Pits topic.
+- Delivered 27 Doc 57 source files for Inhuman Resources. The modular board and Crypt-order atlas use rose carpet and manila paper. Sixteen arena sources have measured floor bands. The Director and supervisor art supply Madame Grievance Thornquill and Doris Formwell, with matching draft content.
+- All four validators and the ledger guard pass. Reviewed foregrounds at 390 px, tiles at 28 and 56 px, and characters at 40, 75 and 160 px. [Work log](worklogs/codex/20261225-codex-dungeon-hr-001.md).
+- Ready for creative review. Integrate the Server Pits first. Claude owns the runtime wiring.
+
+<!-- change: 20261225-codex-dungeon-hr-sync-001 -->
+### 20261225-codex-dungeon-hr-sync-001 — synchronize the hr dungeon review stack
+- 2026-12-25 UTC. Codex, queue item 15, `codex/dungeon-hr`, PR #64.
+- Merged `7f7c94c` through Claude’s `5f8967a`. The project ledger was the only merge conflict. The two ledger histories and all source and gallery bytes are preserved.
+- Evidence: scoped stage validator, staged whitespace and both ledger checks pass. [Work log](worklogs/codex/20261225-codex-dungeon-hr-sync-001.md).
