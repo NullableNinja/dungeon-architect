@@ -1,0 +1,28 @@
+/* Package B · 06 The merge preview. On system.css (Package D) and b-kit.css. Prefix mg-. */
+.mg-room { padding-bottom: 120px; }
+.bk-tb a.ds-back { text-decoration: none; color: var(--text); }
+.mg-sum { margin: 8px 12px 0; padding: 8px 12px 6px; border-radius: var(--r-card); background: var(--v9-page-hi); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+.mg-sum .bk-ledger > div { padding: 5px 0; }
+.mg-sum .bk-ledger dt { font-size: var(--t-caption); }
+.mg-sum .bk-ledger dd small { font: 800 var(--t-caption)/1 var(--f-body); }
+.mg-sum .bk-ledger dd s { color: var(--text-2); font-size: .85em; }
+.mg-list { display: grid; gap: 6px; }
+.mg-row { display: grid; grid-template-columns: 44px 96px 1fr; gap: 6px; align-items: center; min-height: 72px; padding: 6px 8px; border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+.mg-row.is-off { opacity: .55; }
+.mg-row.is-flash { animation: mg-flash calc(1200ms * var(--k)) ease-in-out; }
+.mg-tick { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; }
+.mg-tick span { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; background: var(--v9-page-hi); box-shadow: inset 0 0 0 2px var(--edge-dk); color: transparent; }
+.mg-tick[aria-checked='true'] span { background: var(--role-select); box-shadow: none; color: #fff; }
+.mg-tick .ds-i { width: 18px; height: 18px; stroke-width: 3; }
+.mg-trio { position: relative; height: 60px; }
+.mg-trio .mg-f { position: absolute; top: 6px; width: 48px; height: 48px; border-radius: 8px; overflow: hidden; background: var(--rc, var(--r-common)); box-shadow: 0 0 0 2px var(--die-cut), var(--lift-1); }
+.mg-trio .mg-f .bk-face { --s: 100%; width: 100%; height: 100%; background-size: 300% 150%; background-position: 12.5% 16%; filter: none; }
+.mg-trio .mg-f.is-keep { z-index: 3; box-shadow: 0 0 0 2px var(--die-cut), 0 0 0 4px var(--role-crew), var(--lift-1); }
+.mg-trio .mg-f:nth-child(1) { left: 0; } .mg-trio .mg-f:nth-child(2) { left: 26px; z-index: 2; } .mg-trio .mg-f:nth-child(3) { left: 48px; z-index: 1; }
+.mg-trio .mg-f.is-leave::after { content: ''; position: absolute; inset: 0; background: rgb(35 48 75 / .35); }
+.mg-txt b { display: block; font: 800 var(--t-body)/1.2 var(--f-body); }
+.mg-txt .mg-gain { display: block; font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--role-crew-ink); }
+.mg-txt .mg-loss { display: block; font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--role-danger-ink); }
+.mg-txt .mg-warn { display: inline-block; margin-top: 2px; padding: 1px 6px; border-radius: 4px; background: var(--v9-note); color: var(--text); font: 800 var(--t-caption)/1.3 var(--f-body); }
+@keyframes mg-flash { 0%, 100% { box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); } 30%, 70% { box-shadow: inset 0 0 0 3px var(--v9-mustard), var(--lift-2); } }
+.mg-slam { position: absolute; width: 160px; height: 160px; background: url(../shared/fx/merger_slam.webp) 0 0 / 640px 160px; pointer-events: none; }

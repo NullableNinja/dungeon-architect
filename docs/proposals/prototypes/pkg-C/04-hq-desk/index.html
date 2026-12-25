@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Package C · 04 The calm HQ desk · Dungeon Architect</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="pkgc.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="pf">
+<div class="pf-stage">
+  <div class="pf-phone">
+    <div class="pf-screen ds-root" data-screen>
+      <div class="ds-app" id="app">
+        <div class="ds-body-host">
+          <section class="c-room" aria-labelledby="room-title">
+            <div class="ds-titlebar">
+              <button type="button" class="ds-back ds-press" data-hit="44"><span data-icon="back"></span>Town</button>
+              <h1 class="ds-h1" id="room-title" tabindex="-1">Your office</h1>
+              <button type="button" class="ds-info ds-press" id="info" aria-label="How the office works"><span>i</span></button>
+            </div>
+            <div class="c-scroll c-desk" id="desk">
+              <button type="button" class="ds-card hq-career ds-press" id="career" aria-label="Career: Floor Manager, rank 7, review 4 of 9. Open">
+                <span class="ds-ring" style="--v:.44;width:56px;height:56px"><img class="ds-art" src="../shared/ui/rank-rank_7.webp" alt="" style="width:40px;height:40px;filter:none"></span>
+                <span class="hq-career-mid"><span class="ds-cap-label">Rank 7 · Career</span><b class="ds-h2">Floor Manager</b>
+                  <span class="hq-career-row"><span class="ds-pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span><span class="ds-caption">4/9</span></span></span>
+                <span class="hq-career-side"><span class="c-cap">Next review</span><b class="c-num">18/25</b></span>
+              </button>
+              <section class="c-tray" aria-labelledby="tray-h">
+                <div class="c-tray-h"><h2 class="ds-h2" id="tray-h">In-tray <span class="c-num" id="tray-n">(4)</span></h2><span class="c-cap">one tap each</span></div>
+                <div id="tray"></div>
+                <div class="c-note hq-stop" id="stop" hidden role="status">
+                  <b>All caught up.</b> While you are away your branches fill the in-tray for 30 min. A good place to stop.
+                </div>
+              </section>
+              <div class="c-tiles" id="tiles" role="list" aria-label="Departments"></div>
+            </div>
+            <div class="c-dock">
+              <button type="button" class="ds-btn ds-btn--primary ds-press" id="claimall"><span class="ds-btn-stack">Claim all<small id="ca-sub">4 items</small></span></button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="pf-panel">
+    <section class="pf-card"><h1>04 · The calm HQ desk</h1>
+      <p>HQ is a building in the Town, and inside it is your desk. One <b>in-tray</b> holds everything you can claim (envelopes, crates, finished pages and
+        briefings), one tap each or Claim all. Everything else is an icon tile with one status. <b>Clock out is gone</b>: nothing needs it, because the
+        welcome-back sheet (05) reports on its own. In its place, an empty tray says it is a good place to stop.</p>
+      <p>Built on Package D's HQ grid (08) and component kit; the Career card is Package C's review track. <a href="../index.html">All Package C prototypes</a> ·
+        <a href="../PROPOSAL.md">Proposal</a></p></section>
+    <section class="pf-card"><h2>Before and after</h2>
+      <table class="pf-table"><thead><tr><th></th><th>v0.11.0</th><th>This desk</th></tr></thead><tbody>
+        <tr><td>Rows or tiles</td><td>16 rows, 1,401 px</td><td>1 card, a tray, 9 tiles</td></tr>
+        <tr><td>Taps to claim 4 things</td><td>8 to 12</td><td>1 (Claim all) or 4</td></tr>
+        <tr><td>Rows that repeat the bar</td><td>3</td><td>0</td></tr>
+        <tr><td>Clock out</td><td>3 places, a tooltip</td><td>gone; the stop cue replaces it</td></tr>
+      </tbody></table>
+      <div class="pf-ctrls" style="margin-top:10px"><div class="pf-ctrl"><span id="l-t">Tray</span><div class="pf-opts" role="group" aria-labelledby="l-t"><button type="button" data-tray="full" aria-pressed="true">4 items</button><button type="button" data-tray="empty" aria-pressed="false">Empty</button></div></div></div>
+    </section>
+  </aside>
+</div>
+<script src="feel.js"></script>
+<script src="shell.js"></script>
+<script src="pkgc.js"></script>
+<script src="app.js"></script>
+<script src="frame.js"></script>
+</body>
+</html>
