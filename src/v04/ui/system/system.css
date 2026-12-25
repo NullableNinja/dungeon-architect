@@ -234,12 +234,17 @@
 .ds-defend[aria-disabled='true']::before { border-color: var(--stitch-dark); }
 .ds-defend[aria-disabled='true'] small { color: var(--role-danger-ink); }
 .ds-defend[aria-disabled='true'].ds-press.is-pressed { transform: none; }
-/* on a drill-in whose own primary is tomato, the compact Defend keeps its slot but gives up the fill (doc 51 M-c) */
+/* drill-ins get the compact Defend; on one whose own primary is tomato it keeps its slot but gives up the fill (doc 51 M-c) */
 .ds-bar5.is-compact { --defend-h: 64px; --defend-rise: 8px; }
-.ds-bar5.is-compact .ds-defend:not([aria-disabled='true']) { background: var(--surface-sheet); color: var(--role-action); box-shadow: var(--lift-defend-off); }
-.ds-bar5.is-compact .ds-defend:not([aria-disabled='true'])::before { border-color: var(--stitch-action); }
-.ds-bar5.is-compact .ds-defend:not([aria-disabled='true']) small { color: var(--ds-text-2); }
 .ds-bar5.is-compact .ds-defend b { font-size: var(--t-h1); }
+.ds-bar5.is-yield .ds-defend:not([aria-disabled='true']) { background: var(--surface-sheet); color: var(--role-action); box-shadow: var(--lift-defend-off); }
+.ds-bar5.is-yield .ds-defend:not([aria-disabled='true'])::before { border-color: var(--stitch-action); }
+.ds-bar5.is-yield .ds-defend:not([aria-disabled='true']) small { color: var(--ds-text-2); }
+/* 360 px: the labels still fit ("Dungeons" in full) */
+@media (max-width: 370px) {
+  .ds-bar5 { grid-template-columns: 1fr 1fr 82px 1fr 1fr; gap: 3px; padding-inline: 4px; }
+  .ds-tab > span { letter-spacing: -.02em; }
+}
 /* the dock row: Defend's one-tap fix, right above the bar; its padding clears Defend's raised top */
 .ds-dock { position: relative; z-index: 26; display: flex; justify-content: center; gap: 6px; min-width: 0; padding: 6px 10px var(--dock-clear); margin-bottom: calc(-1 * var(--defend-rise)); overflow: hidden; }
 .ds-fix { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); min-width: 0; max-width: 100%; padding: 4px 14px 4px 12px; border: 0; border-radius: var(--r-pill);

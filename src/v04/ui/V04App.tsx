@@ -508,7 +508,7 @@ export function V04App() {
         strip's Now cell already offers the top one, so the board keeps that height (only Defend's fix shows there). */}
     {/* Package D: the dock keeps only Defend's one-tap fix (the jobs are on the Town's buildings and HQ's To do now) */}
     <DefendFix fix={defendNow.fix ? { label: defendNow.fix.label, kind: defendNow.fix.kind, onFix: fix } : undefined} />
-    <MainBar current={barOf(room, upTo)} here={isTabRoot(room)} onGo={goBar} dots={dots} compact={!isTabRoot(room)} defend={<DefendButton state={defendNow} onDefend={defend} />} />
+    <MainBar current={barOf(room, upTo)} here={isTabRoot(room)} onGo={goBar} dots={dots} compact={!isTabRoot(room)} yieldFill={room === 'gear' || room === 'company'} defend={<DefendButton state={defendNow} onDefend={defend} />} />
     {(tab === 'crew' || tab === 'gear' || tab === 'hire' || tab === 'company') && screenReady(tab) && <ScreenExplainer screen={tab} company={company} act={act} /> /* v0.9.2 R-099: never over a Retry button */}
     <WalletSheet company={company} kind={wallet} onPick={setWallet} onClose={() => setWallet(null)} onGo={t => go(targetOfTab(t))} />
     <OverlayBack active={settingsShown} onBack={closeSettings} />

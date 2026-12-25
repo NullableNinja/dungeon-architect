@@ -2,7 +2,7 @@
 // a paper surface and interact with the different buildings like a blacksmith / forge / tavern"). A paper street you
 // drag with momentum and snap; each building opens an existing screen; facades carry live counts and filling bars;
 // closed departments are fenced lots that fill in as the dungeons that open them are cleared. Presentation only.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { Drawer } from '../paper';
 import { v05File } from '../artFiles';
@@ -19,7 +19,11 @@ const DESIGN_H = 640;
 const GAP = 22, EDGE = 40, SIGN_W = 74;
 /** Two monsters stroll the sidewalk (existing strips; the first frame of each). */
 const walkerUrl = (id: string) => { const u = v05File('monsters', id); return u ? `url(${u})` : 'none'; };
-const WALKERS = { '--tw-walker-1': walkerUrl('imp_marketing_a_01'), '--tw-walker-2': walkerUrl('goblin_grunt_a_02') } as CSSProperties;
+const WALKERS = { '--tw-walker-1': walkerUrl('imp_marketing_a_01'), '--tw-walker-2': walkerUrl('goblin_grunt_a_02'),
+  // the kraft cardstock of the road (theme library; doc 59's road strip replaces it)
+  '--tw-kraft': (() => { const u = v05File('theme', 'paper_kraft'); return u ? `url(${u})` : 'none'; })() } as CSSProperties;
+/** The buildings open when the player last walked the street, per company (the unfold beat). */
+const openedSeen = new Map<string, string>();
 /** The building the player left the Town at (coming back lands there; Package B). */
 let lastStop = 1;
 type Item = { kind: 'sign'; district: string; x: number } | { kind: 'building'; b: Building; x: number; w: number; h: number };
@@ -54,12 +58,13 @@ function StandIn({ b, locked }: { b: Building; locked: boolean }) {
   </span>;
 }
 
-function Facade({ b, f, x, w, h, current, fresh, onOpen, onFocusMe }: { b: Building; f: FacadeState; x: number; w: number; h: number; current: boolean; fresh: boolean; onOpen: (b: Building, el: HTMLElement) => void; onFocusMe: () => void }) {
+/** One building. Memoised: walking the street re-renders only the facades whose focus or state changed. */
+const Facade = memo(function Facade({ b, f, x, w, h, current, fresh, onOpen, onFocusMe }: { b: Building; f: FacadeState; x: number; w: number; h: number; current: boolean; fresh: boolean; onOpen: (b: Building, el: HTMLElement) => void; onFocusMe: (b: Building) => void }) {
   const locked = !!f.locked;
   const box = locked ? LOT_ART : { w, h };
   return <button type="button" className={`tw-b ds-press${locked ? ' is-locked' : ''}${fresh ? ' is-new' : ''}`} data-b={b.id}
     style={{ left: x + (w - box.w) / 2, width: box.w, height: box.h }} tabIndex={current ? 0 : -1} aria-label={buildingLabel(b, f)}
-    aria-disabled={locked || undefined} onClick={e => onOpen(b, e.currentTarget)} onFocus={onFocusMe}>
+    aria-disabled={locked || undefined} onClick={e => onOpen(b, e.currentTarget)} onFocus={() => onFocusMe(b)}>
     <StandIn b={b} locked={locked} />
     {/* the spaces keep the visible words apart, so the name (WCAG 2.5.3) contains them as they read */}
     <span className="tw-sign" aria-hidden="true">{b.name}{' '}<small>{locked ? f.locked : b.office}</small></span>{' '}
@@ -69,7 +74,7 @@ function Facade({ b, f, x, w, h, current, fresh, onOpen, onFocusMe }: { b: Build
     </span>}{' '}
     {!locked && f.meter && <span className="tw-meter" aria-hidden="true"><span>{f.meter.label}</span><Meter value={f.meter.value} tone="gold" /></span>}
   </button>;
-}
+});
 
 export function TownScreen({ company, now, today, onGo }: { company: CompanyState; now: number; today: string; onGo: (t: NavTarget) => void }) {
   const layout = useMemo(streetLayout, []);
@@ -82,9 +87,11 @@ export function TownScreen({ company, now, today, onGo }: { company: CompanyStat
   const [directory, setDirectory] = useState(false);
   // Newly opened buildings unfold once (the town fills in as dungeons are cleared).
   const opened = BUILDINGS.map((b, i) => (facades[i]!.locked ? '' : b.id)).filter(Boolean).join(',');
-  const seen = useRef<string | null>(null);
-  const fresh = seen.current === null ? [] : opened.split(',').filter(id => id && !seen.current!.split(',').includes(id));
-  useEffect(() => { if (seen.current !== null && fresh.length) play('stamp'); seen.current = opened; }, [opened]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Remembered per company for the session, so a building opened by a clear on the Dungeons tab unfolds when the
+  // player next walks the street (the first look of a session only records what is open).
+  const was = openedSeen.get(company.seed);
+  const fresh = was === undefined ? [] : opened.split(',').filter(id => id && !was.split(',').includes(id));
+  useEffect(() => { if (fresh.length) { play('stamp'); haptic('light', view.current); } openedSeen.set(company.seed, opened); }, [opened, company.seed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const api = useStreet(view, {
     width: () => layout.width * scaleRef.current,
@@ -107,11 +114,14 @@ export function TownScreen({ company, now, today, onGo }: { company: CompanyStat
   const currentRef = useRef(current); currentRef.current = current; lastStop = current;
   useLayoutEffect(() => { api.glideTo(currentRef.current, 0); }, [scale, api]);
 
-  const open = (b: Building, el: HTMLElement) => {
-    const f = facades[BUILDINGS.indexOf(b)]!;
+  const facadesRef = useRef(facades); facadesRef.current = facades;
+  const onGoRef = useRef(onGo); onGoRef.current = onGo;
+  const open = useCallback((b: Building, el: HTMLElement) => {
+    const f = facadesRef.current[BUILDINGS.indexOf(b)]!;
     if (f.locked || !b.target) { nope(el); return; }
-    haptic('light', el); onGo(b.target);
-  };
+    haptic('light', el); onGoRef.current(b.target);
+  }, []);
+  const focusMe = useCallback((b: Building) => { const n = BUILDINGS.indexOf(b); if (n !== currentRef.current) { setCurrent(n); api.glideTo(n); } }, [api]);
   const focusBuilding = (i: number) => { setCurrent(i); view.current?.querySelector<HTMLElement>(`[data-b="${BUILDINGS[i]!.id}"]`)?.focus({ preventScroll: true }); api.glideTo(i); };
   const onKey = (e: React.KeyboardEvent) => {
     const to = e.key === 'ArrowRight' ? current + 1 : e.key === 'ArrowLeft' ? current - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? BUILDINGS.length - 1 : null;
@@ -139,7 +149,7 @@ export function TownScreen({ company, now, today, onGo }: { company: CompanyStat
           {layout.items.map((it, i) => it.kind === 'sign'
             ? <span key={`s${i}`} className="tw-post" style={{ left: it.x }} aria-hidden="true"><b>{it.district}</b></span>
             : <Facade key={it.b.id} b={it.b} f={facades[BUILDINGS.indexOf(it.b)]!} x={it.x} w={it.w} h={it.h} current={BUILDINGS.indexOf(it.b) === current}
-                fresh={fresh.includes(it.b.id)} onOpen={open} onFocusMe={() => { const n = BUILDINGS.indexOf(it.b); if (n !== current) { setCurrent(n); api.glideTo(n); } }} />)}
+                fresh={fresh.includes(it.b.id)} onOpen={open} onFocusMe={focusMe} />)}
           <span className="tw-walker w1" aria-hidden="true" /><span className="tw-walker w2" aria-hidden="true" />
         </div>
       </div>

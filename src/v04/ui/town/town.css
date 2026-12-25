@@ -45,7 +45,7 @@
 .tw-mid .tw-banner { position: absolute; left: 230px; top: 74px; padding: var(--s1) var(--s3); border-radius: var(--r-chit); background: var(--surface-sheet); color: var(--role-danger-ink);
   font: 400 var(--t-h2)/1 var(--f-brush); box-shadow: var(--lift-2); white-space: nowrap; }
 .tw-scale { position: absolute; left: 0; bottom: 0; height: 640px; transform-origin: 0 100%; }
-.tw-road { position: absolute; left: 0; right: 0; bottom: 0; height: var(--tw-road-h); background: var(--tw-kerb) 0 0 / 52px 6px repeat-x, var(--tw-road); }
+.tw-road { position: absolute; left: 0; right: 0; bottom: 0; height: var(--tw-road-h); background: var(--tw-kerb) 0 0 / 52px 6px repeat-x, var(--tw-kraft, none) 0 0 / 256px 256px, var(--tw-road); background-blend-mode: normal, soft-light, normal; }
 .tw-post { position: absolute; bottom: calc(var(--tw-baseline) - 4px); width: 74px; height: 150px; display: grid; justify-items: center; align-content: start; }
 .tw-post::after { content: ''; width: 8px; flex: 1; height: 110px; background: var(--v9-kraft-dk); border-radius: 2px; }
 .tw-post b { padding: 6px 8px; border-radius: var(--r-chit); background: var(--v9-manila); color: var(--ds-text); box-shadow: var(--lift-2); font: 900 var(--t-caption)/1.1 var(--f-body);
@@ -101,7 +101,7 @@
 .tw-soon { position: absolute; left: 50%; bottom: 30%; transform: translateX(-50%) rotate(-3deg); display: grid; place-items: center; width: 56px; height: 44px; border-radius: var(--r-chit);
   background: var(--v9-note); color: var(--ds-text-2); box-shadow: var(--lift-2); } /* the blank "coming soon" board (doc 59 lot) with a lock */
 .tw-soon .ds-i { width: 24px; height: 24px; }
-.tw-walker { position: absolute; bottom: 30px; width: 64px; height: 64px; background: var(--art-walker, none) 0 0 / 200% 100% no-repeat; animation: tw-walk var(--tw-walk-ms) linear infinite; pointer-events: none; }
+.tw-walker { position: absolute; bottom: calc(var(--tw-baseline) - 54px); width: 64px; height: 64px; background: var(--art-walker, none) 0 0 / 200% 100% no-repeat; animation: tw-walk var(--tw-walk-ms) linear infinite; pointer-events: none; }
 .tw-walker.w1 { left: 260px; --art-walker: var(--tw-walker-1); }
 .tw-walker.w2 { left: 1320px; --art-walker: var(--tw-walker-2); animation-delay: calc(var(--tw-walk-ms) / -2); }
 

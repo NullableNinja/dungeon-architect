@@ -56,16 +56,17 @@ export function DefendButton({ state, onDefend }: { state: DefendState; onDefend
 const TOWN_TAB_ICON = v05File('tiles', 'basement-start');
 /**
  * The bottom bar: Town · Dungeons · DEFEND · Crew · HQ. `aria-current="page"` on the room's own tab, "true" on the tab a
- * drill-in belongs to. `compact` on drill-ins: Defend keeps its slot but gives up the tomato fill (doc 51 M-c).
+ * drill-in belongs to. `compact` on drill-ins; `yieldFill` where the drill-in's own primary is tomato (doc 51 M-c).
  */
-export function MainBar({ current, here, onGo, dots, defend, compact }: { current: BarItem; here: boolean; onGo: (item: BarItem, el: HTMLElement) => void; dots: Partial<Record<BarItem, string>>; defend: ReactNode; compact?: boolean }) {
+export function MainBar({ current, here, onGo, dots, defend, compact, yieldFill }: { current: BarItem; here: boolean; onGo: (item: BarItem, el: HTMLElement) => void; dots: Partial<Record<BarItem, string>>; defend: ReactNode;
+  /** a drill-in: the compact Defend */ compact?: boolean; /** the drill-in has its own tomato primary: Defend gives up the fill */ yieldFill?: boolean }) {
   const item = (b: typeof BAR[number]) => <button key={b.id} type="button" className="ds-tab ds-press v10-bar-item" data-bar={b.id}
     aria-current={current === b.id ? (here ? 'page' : 'true') : undefined} onClick={e => onGo(b.id, e.currentTarget)}
     aria-label={dots[b.id] ? `${b.label}, ${dots[b.id]}` : undefined}>
     {b.id === 'town' && TOWN_TAB_ICON ? <img className="v4-ui-icon" src={TOWN_TAB_ICON} alt="" aria-hidden="true" draggable={false} /> : <UiIcon name={b.icon} />}
     <span>{b.label}</span>{dots[b.id] && <Badge kind="dot" />}
   </button>;
-  return <nav className={`ds-bar5 v10-bar${compact ? ' is-compact' : ''}`} aria-label="Main">
+  return <nav className={`ds-bar5 v10-bar${compact ? ' is-compact' : ''}${yieldFill ? ' is-yield' : ''}`} aria-label="Main">
     {BAR.slice(0, 2).map(item)}
     {defend}
     {BAR.slice(2).map(item)}
