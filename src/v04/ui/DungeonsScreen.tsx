@@ -48,7 +48,7 @@ export function DungeonsScreen({ company, act, speed, onSpeed, autopilot = 'off'
   // v1.0 W5 R-087: raid news is silent under Auto-continue at 4× (the raid and its statements play themselves)
   useEffect(() => { setAnnounceQuiet(quietFor(autopilot, speed)); }, [autopilot, speed]);
   useEffect(() => () => setAnnounceQuiet(false), []);
-  const calm = { autopilot, raidOnScreen: !!(company.raid && showRaid) || !!company.lastOutcome, overlay: shell.overlay };
+  const calm = { autopilot, raidOnScreen: !!(company.raid && showRaid) || !!company.lastOutcome, overlay: shell.overlay, away: shell.away };
   return <CalmContext.Provider value={calm}>{dungeonsBody()}</CalmContext.Provider>;
   function dungeonsBody() {
   if (company.raid && showRaid) return <RaidView company={company} act={act} speed={speed} onSpeed={onSpeed} autopilot={autopilot} onAutopilot={onAutopilot} onHQ={() => onRaidOpen(false)} />;
