@@ -8,7 +8,7 @@ import { pickMonsterLook } from '../../engine/monsterLooks';
 import { visitCard } from '../../engine/siteVisitData';
 import type { DayKind } from '../../engine/siteVisitData';
 import type { FoeSpec } from '../../engine/siteVisit';
-import type { ClassId, MonsterId } from '../../engine/types';
+import type { ClassId, MonsterId, SkillId } from '../../engine/types';
 import { VISIT } from '../../engine/siteVisitData';
 import { premisesHalf, rivalOf } from '../../engine/siteVisitRivals';
 import { STAND_INS } from './standIns';
@@ -59,7 +59,10 @@ export const KeycardIcon = () => <svg viewBox="0 0 24 24" width="40" height="40"
 export function CardArt({ id }: { id: string }) {
   const card = visitCard(id);
   if (card?.kit) { const url = v05File('gear', STAND_INS.kit[id] ?? ''); if (url) return <img src={url} alt="" aria-hidden="true" draggable={false} />; }
-  if (card?.active) return <EffectSprite skill={card.active} />;
+  // v2 P7: the four new actives and the Mergers draw their stand-in (standIns.ts `cards`, keyed by manifest id).
+  const stand = STAND_INS.cards[`card_${id}`];
+  if (stand) return <span className="sv-card-art" data-merger={card?.merger ? '' : undefined}><EffectSprite skill={stand.effect} />{stand.badge && <span className="sv-card-badge"><UiIcon name={stand.badge} /></span>}</span>;
+  if (card?.active) return <EffectSprite skill={card.active as SkillId} />;
   if (id === 'termination_notice') { const url = uiKitUrl('stamp', 'written_off'); if (url) return <img src={url} alt="" aria-hidden="true" draggable={false} />; }
   if (card?.cls) return <UiIcon name="card" />;
   const p = card?.passive?.[0];

@@ -165,3 +165,96 @@ test('Competitor Analysis (P6): a rival\u2019s signature event and a Petty Cash 
   const c = await readCompany(page);
   expect(['blank', 'small', 'medium', 'large']).toContain(c.siteVisit.last.prize.tier);
 });
+
+/** Put a pick on the table in the saved visit (the save is the game's own JSON), then reload and reopen the mode. */
+async function stagePick(page, extra) {
+  await page.evaluate(({ key, extra }) => {
+    window.dispatchEvent(new Event('pagehide'));
+    const save = JSON.parse(localStorage.getItem(key));
+    const v = save.company.siteVisit;
+    Object.assign(v, { day: 6, stage: 'pick', picks: ['level', 'level'], offerN: 1, level: 8, kinds: ['start', 'enemy', 'enemy', 'enemy', 'enemy', 'enemy'], ...extra });
+    delete v.last; delete v.event;
+    localStorage.setItem(key, JSON.stringify(save));
+  }, { key: SAVE_KEY, extra });
+  await page.reload();
+  await settleAway(page);
+  await selectRoom(page, 'HQ');
+  await page.locator('.v10-hq [data-hq="site_visit"]').tap();
+}
+
+test('Competitor Analysis (P7): a card evolves, then its Merger is proposed, filed and staged on a phone', async ({ app }, info) => {
+  const { page } = app;
+  test.setTimeout(4 * 60_000);
+  if (info.project.name !== 'phone') return;
+  await page.addInitScript(({ prefs }) => { localStorage.setItem('dungeon-architect:site-visit:prefs', prefs); }, { prefs: JSON.stringify({ auto: false, speed: 1 }) });
+  await openDepartment(page);
+  await page.locator('[data-start-visit]').tap();
+  await expect(page.locator('[data-sheet="pick"]')).toBeVisible({ timeout: 15_000 });
+  // Fireball at Lv 4 and its catalyst, Espresso Policy: the hand on the table offers Fireball's evolution.
+  await stagePick(page, { owned: { fireball: 4, espresso_policy: 1, paper_cut: 1 }, offer: ['fireball', 'peer_review', 'office_snack_stash'], epicPity: 2 });
+  const pick = page.locator('[data-sheet="pick"]');
+  await expect(pick.locator('[data-card="fireball"]')).toContainText('EVOLVES', { timeout: 20_000 });
+  await expect(pick.locator('[data-pity]')).toBeVisible();
+  await checkSizes(page, 'pick with the Epic pity');
+  await pick.locator('[data-card="fireball"]').tap();
+  // The next hand leads with the Merger proposal.
+  await expect(pick.locator('[data-card]').first()).toHaveAttribute('data-card', 'burnout', { timeout: 5_000 });
+  await expect(pick.locator('[data-card="burnout"]')).toContainText('Merger');
+  expect((await readCompany(page)).siteVisit.owned.fireball).toBe(5);
+  await checkSizes(page, 'merger proposal');
+  await pick.locator('[data-card="burnout"]').tap();
+  const scene = page.locator('[data-sheet="merger"]');
+  await expect(scene).toBeVisible({ timeout: 5_000 });
+  await expect(scene.locator('h2')).toHaveText('Merger approved: Burnout');
+  await checkSizes(page, 'merger scene');
+  await scene.locator('[data-merger-ok]').tap();
+  await expect(scene).toHaveCount(0);
+  const c = await readCompany(page);
+  expect(c.siteVisit.owned).toMatchObject({ burnout: 1, espresso_policy: 1 });
+  expect(c.siteVisit.owned.fireball).toBeUndefined();
+  await expect(page.locator('.sv-build-row li[data-merged]')).toHaveCount(1);
+});
+
+test('Competitor Analysis (P8): recruit a Field Agent, merge and equip their Field Kit, open the Album, send them on a phone', async ({ app }, info) => {
+  const { page } = app;
+  test.setTimeout(4 * 60_000);
+  if (info.project.name !== 'phone') return;
+  await page.addInitScript(({ prefs }) => { localStorage.setItem('dungeon-architect:site-visit:prefs', prefs); }, { prefs: JSON.stringify({ auto: false, speed: 1 }) });
+  await openDepartment(page);
+  await checkSizes(page, 'field agents');
+  await page.locator('[data-recruit]').tap();
+  await expect(page.locator('[data-agent-file]')).toBeVisible();
+  await expect.poll(async () => (await readCompany(page)).siteVisits.roster?.length ?? 0).toBe(1);
+  // Items from earlier visits (the save is the game's own JSON): three staplers and a jacket.
+  await page.evaluate(key => {
+    window.dispatchEvent(new Event('pagehide'));
+    const save = JSON.parse(localStorage.getItem(key));
+    save.company.siteVisits.items = [{ u: 'a1', d: 'kit_stapler', g: 1 }, { u: 'a2', d: 'kit_stapler', g: 1 }, { u: 'a3', d: 'kit_stapler', g: 1 }, { u: 'a4', d: 'kit_jacket', g: 1 }];
+    localStorage.setItem(key, JSON.stringify(save));
+  }, SAVE_KEY);
+  await page.reload();
+  await settleAway(page);
+  await selectRoom(page, 'HQ');
+  await page.locator('.v10-hq [data-hq="site_visit"]').tap();
+  await page.locator('[data-pin="1"]').tap();
+  await page.locator('[data-choose-agent]').tap();
+  await expect(page.locator('[data-agent-file]')).toBeVisible();
+  await page.locator('[data-slot="weapon"]').tap();
+  const kit = page.locator('[data-sheet="kit"]');
+  await expect(kit).toBeVisible();
+  await checkSizes(page, 'field kit');
+  await kit.locator('[data-merge-all]').tap();
+  await kit.locator('[data-auto-equip]').tap();
+  await kit.locator('[data-primary]').tap();
+  await expect(page.locator('[data-slot="weapon"]')).toHaveAttribute('data-grade', '2');
+  await checkSizes(page, 'paper doll');
+  await page.locator('[data-album]').tap();
+  await expect(page.locator('[data-sheet="album"] [data-page]')).toHaveCount(8);
+  await checkSizes(page, 'album');
+  await page.locator('[data-sheet="album"] [data-primary]').tap();
+  await page.locator('[data-start-visit]').tap();
+  await expect.poll(async () => (await readCompany(page)).siteVisit?.chaperone?.type ?? null).toBe('slime_intern');
+  const c = await readCompany(page);
+  expect(c.siteVisit.owned).toMatchObject({ kit_stapler: 2, kit_jacket: 1 });
+  expect(c.siteVisits.roster[0].kit).toMatchObject({ weapon: 'a1', armour: 'a4' });
+});
