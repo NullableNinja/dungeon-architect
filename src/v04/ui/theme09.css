@@ -162,7 +162,7 @@ h4 { text-shadow: none; }
    ================================================================================================================== */
 .v4-floor-card, .v4-rank-card, .v4-attr, .v4-soul-list li, .v4-candidate, .v4-monster-card, .v4-monster-detail, .v4-item-detail, .v4-tavern-board,
 .v4-locked-card, .v4-card-pick, .v4-shift-result, .v5-sheet, .v5-party, .v5-dungeon-card, .v5-post, .v5-build-row,
-.v5-option, .v5-welcome, .v5-outcome-card, .v5-fork-bar, .v4-locked, .v4-gear-slot, .v4-pick-item, .v4-inv-cell, .v5-manager,
+.v5-option, .v5-outcome-card, .v5-fork-bar, .v4-locked, .v4-gear-slot, .v4-pick-item, .v4-inv-cell, .v5-manager,
 .v4-card, .v5-roster-row, .v6-portfolio-row, .v6-handbook-row, .v6-chip, .v61-build-option, .v61-note,
 .v7-dir-card, .v7-entry, .v7-objective, .v7-briefing-foot, .v7-page-head, .v7-lane, .v7-career, .v7-promote, .v7-contracts, .v7-path, .v7-donor,
 .v7-contract, .v7-pick, .v7-chair, .v7-shred, .v7-renewal-confirm, .v7-card,
@@ -172,7 +172,7 @@ h4 { text-shadow: none; }
   --pm-ex: 0px; --pm-ey: 2px; --pm-shadow: var(--pm-soft2); color: var(--v9-ink);
   --text: var(--v9-ink); --text-dim: var(--v9-ink-2); --muted: var(--v9-ink-2); --ink: var(--v9-ink);
 }
-.v5-dungeon-card.frontier, .v5-welcome, .v5-fork-bar, .v7-dir-card:not([data-locked='true']), .g6-head, .g6-locked, .v7-page-head, .v6h-offer, .v4-rank-card {
+.v5-dungeon-card.frontier, .v5-fork-bar, .v7-dir-card:not([data-locked='true']), .g6-head, .g6-locked, .v7-page-head, .v6h-offer, .v4-rank-card {
   --pm-lip: inset 0 4px 0 var(--v9-tomato); --pm-line: rgb(35 48 75 / .08); }
 .v4-monster-card.selected, .v5-roster-row.on, .v6-portfolio-row.on, .v7-pick[aria-pressed='true'], .v7-donor.on, .v61-build-option.on, .v7-objective[data-state='ready'] {
   --pm-ring: var(--v9-teal); --pm-ring-w: 3px; --pm-e: var(--v9-teal-dk); }

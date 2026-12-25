@@ -61,7 +61,6 @@
 .pm-torn-bottom { clip-path: polygon(0 0, 100% 0, 100% 88%, 93% 93%, 86% 87%, 78% 95%, 70% 89%, 61% 96%, 53% 88%, 45% 94%, 37% 87%, 28% 95%, 20% 89%, 12% 96%, 5% 90%, 0 95%); }
 .pm-lift { translate: 0 -3px; box-shadow: var(--pm-z3); transition: translate 160ms var(--pm-ease-out), box-shadow 160ms var(--pm-ease-out); }
 .pm-press:active { translate: 1px 2px; }
-.pm-popup { transform-origin: 50% 100%; animation: pm-popup var(--pm-t-slow) var(--pm-spring) both; }
 .pm-flip { animation: pm-flip 360ms ease-in-out both; }
 [data-z='1'] { box-shadow: var(--pm-z1); z-index: 10; } [data-z='2'] { box-shadow: var(--pm-z2); z-index: 20; }
 [data-z='3'] { box-shadow: var(--pm-z3); z-index: 30; } [data-z='4'] { box-shadow: var(--pm-z4); z-index: 50; } [data-z='5'] { box-shadow: var(--pm-z5); z-index: 70; }
@@ -113,7 +112,7 @@ body { background: #070304; }
    ================================================================================================================== */
 .v4-floor-card, .v4-rank-card, .v4-attr, .v4-soul-list li, .v4-candidate, .v4-monster-card, .v4-monster-detail, .v4-item-detail, .v4-tavern-board,
 .v4-locked-card, .v4-card-pick, .v4-shift-result, .v5-sheet, .v5-party, .v5-dungeon-card, .v5-post, .v5-build-row,
-.v5-option, .v5-welcome, .v5-outcome-card, .v5-fork-bar, .v4-locked, .v4-gear-slot, .v4-pick-item, .v4-inv-cell, .v5-manager,
+.v5-option, .v5-outcome-card, .v5-fork-bar, .v4-locked, .v4-gear-slot, .v4-pick-item, .v4-inv-cell, .v5-manager,
 .v4-card, .v5-roster-row, .v6-portfolio-row, .v6-handbook-row, .v6-chip, .v61-build-option, .v61-note,
 .v7-dir-card, .v7-entry, .v7-objective, .v7-briefing-foot, .v7-page-head, .v7-lane, .v7-career, .v7-promote, .v7-contracts, .v7-path, .v7-donor,
 .v7-contract, .v7-pick, .v7-chair, .v7-shred, .v7-renewal-confirm, .v7-card,
@@ -127,7 +126,7 @@ body { background: #070304; }
 }
 :is(.v4-floor-card, .v4-rank-card, .v4-attr, .v4-soul-list li, .v4-candidate, .v4-monster-card, .v4-monster-detail, .v4-item-detail, .v4-tavern-board,
 .v4-locked-card, .v4-card-pick, .v4-shift-result, .v5-sheet, .v5-party, .v5-dungeon-card, .v5-post, .v5-build-row,
-.v5-option, .v5-welcome, .v5-outcome-card, .v5-fork-bar, .v4-locked, .v4-gear-slot, .v4-pick-item, .v4-inv-cell, .v5-manager,
+.v5-option, .v5-outcome-card, .v5-fork-bar, .v4-locked, .v4-gear-slot, .v4-pick-item, .v4-inv-cell, .v5-manager,
 .v4-card, .v5-roster-row, .v6-portfolio-row, .v6-handbook-row, .v6-chip, .v61-build-option, .v61-note,
 .v7-dir-card, .v7-entry, .v7-objective, .v7-briefing-foot, .v7-page-head, .v7-lane, .v7-career, .v7-promote, .v7-contracts, .v7-path, .v7-donor,
 .v7-contract, .v7-pick, .v7-chair, .v7-shred, .v7-renewal-confirm, .v7-card,
@@ -139,7 +138,7 @@ body { background: #070304; }
 }
 :is(.v4-floor-card, .v4-rank-card, .v4-attr, .v4-soul-list li, .v4-candidate, .v4-monster-card, .v4-monster-detail, .v4-item-detail, .v4-tavern-board,
 .v4-locked-card, .v4-card-pick, .v4-shift-result, .v5-sheet, .v5-party, .v5-dungeon-card, .v5-post, .v5-build-row,
-.v5-option, .v5-welcome, .v5-outcome-card, .v5-fork-bar, .v4-locked, .v4-gear-slot, .v4-pick-item, .v4-inv-cell, .v5-manager,
+.v5-option, .v5-outcome-card, .v5-fork-bar, .v4-locked, .v4-gear-slot, .v4-pick-item, .v4-inv-cell, .v5-manager,
 .v4-card, .v5-roster-row, .v6-portfolio-row, .v6-handbook-row, .v6-chip, .v61-build-option, .v61-note,
 .v7-dir-card, .v7-entry, .v7-objective, .v7-briefing-foot, .v7-page-head, .v7-lane, .v7-career, .v7-promote, .v7-contracts, .v7-path, .v7-donor,
 .v7-contract, .v7-pick, .v7-chair, .v7-shred, .v7-renewal-confirm, .v7-card,
@@ -156,7 +155,7 @@ body { background: #070304; }
 .v4-soul-list li, .v4-gear-slot, .v4-pick-item, .v4-inv-cell, .v5-roster-row, .v6-portfolio-row, .v61-build-option, .v7-objective, .v7-pick, .v7-path, .v7-donor,
 .v7-contract, .g6-forge-row, .g6-cell, .v7-card, .v4-attr, .v6h-index button, .v6-chip { --pm-ex: 1px; --pm-ey: 2px; --pm-shadow: var(--pm-soft1); }
 /* gold-foil inner lip: the important panels */
-.v5-dungeon-card.frontier, .v5-welcome, .v5-fork-bar, .v7-dir-card:not([data-locked='true']), .g6-head, .g6-locked, .v7-page-head, .v6h-offer, .v4-rank-card {
+.v5-dungeon-card.frontier, .v5-fork-bar, .v7-dir-card:not([data-locked='true']), .g6-head, .g6-locked, .v7-page-head, .v6h-offer, .v4-rank-card {
   --pm-lip: inset 0 0 0 3px #22111a, inset 0 0 0 4px rgb(231 184 76 / .55); --pm-line: rgb(231 184 76 / .5); }
 /* selected / ready / on states lift the card and print a hot-pink rim */
 .v4-monster-card.selected, .v5-roster-row.on, .v6-portfolio-row.on, .v7-pick[aria-pressed='true'], .v7-donor.on, .v61-build-option.on, .v7-objective[data-state='ready'] {
@@ -644,6 +643,6 @@ body { background: #070304; }
    16. Reduced motion: every paper motion becomes a one-frame change.
    ================================================================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  .v6-drawer, .v61-build, .v6-stamp, .pm-stamp, .pm-popup, .pm-flip, .pm-holo, .v6-play, .v6-raid-pill, .v4-glow, .v5-plan .v5-plan-room.next { animation: none !important; }
+  .v6-drawer, .v61-build, .v6-stamp, .pm-stamp, .pm-flip, .pm-holo, .v6-play, .v6-raid-pill, .v4-glow, .v5-plan .v5-plan-room.next { animation: none !important; }
   .v5-plan .v5-node, .v5-plan .v5-plan-room, :is(.v4-primary, .v4-secondary, .v4-buy, .g6-btn, .v7-btn)::after { transition: none !important; }
 }

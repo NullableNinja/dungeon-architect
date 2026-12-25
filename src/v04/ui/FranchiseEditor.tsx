@@ -23,6 +23,7 @@ import { DragLayer } from './drag/dragLayer'; // 20261225-claude-remodel-drag-00
 import { attachStageZoom } from './drag/stageZoom';
 import { dropChip, dropCost, dropLines, dropSays, dropTone } from './drag/remodelDrop';
 import { useBack } from './nav';
+import { Popup } from './shell/Popup'; // Package D prototype 07
 import { useOverlay } from './shell/overlay'; // v0.14 overlay queue
 import { REMODEL_REVIEW_REASON } from '../engine/whyNot'; // v1.0 W4 R-018
 import { WhyNot } from './guide/Cues';
@@ -104,9 +105,8 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
   useBack(!!carry, () => putDown(true));
   // v0.14 (Package D §9): both surfaces take their turn in the shell's one overlay queue; Back and Escape follow it.
   const moreShown = useOverlay('remodel-plans', 'sheet', more);
-  const askShown = useOverlay('remodel-discard', 'popup', askDiscard, { origin: 'player' });
+  const keep = useRef<HTMLButtonElement>(null);
   useBack(moreShown, () => setMore(false));
-  useBack(askShown, () => setAskDiscard(false));
   const raidLocked = remodelLocked(company, n);
   // v0.9.2 R-051: "Show all features" opens the editor to look at; editing waits for the real schedule (Dungeon 4).
   const closed = !remodelOpen(company);
@@ -465,14 +465,13 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
       {carry?.via === 'drag' && <>{carriedIcon}<small>{dropChip(hovered, idleChip)}</small></>}
     </div>
     {moreSheet}
-    {askShown && <section className="dl-ask" role="alertdialog" aria-modal="true" aria-label="Discard your changes?" data-remodel-discard>
-      <h2 className="v8-h">Discard {steps.length} change{steps.length === 1 ? '' : 's'}?</h2>
+    {/* Package D prototype 07: the family's popup (one decision, two buttons, primary first; Back keeps editing) */}
+    <Popup id="remodel-discard" open={askDiscard} origin="player" role="alertdialog" label="Discard your changes?" onBack={() => setAskDiscard(false)} initial={keep} data-remodel-discard
+      title={`Discard ${steps.length} change${steps.length === 1 ? '' : 's'}?`}
+      actions={<><button type="button" ref={keep} className="ds-btn ds-btn--primary ds-press" onClick={() => setAskDiscard(false)}>Keep editing</button>
+        <button type="button" className="ds-btn ds-btn--secondary ds-press" onClick={() => { setAskDiscard(false); onClose(); }}>Discard</button></>}>
       <p>Nothing was spent. The floor plan stays as it is.</p>
-      <div className="v8-actions">
-        <button type="button" className="v4-secondary danger" onClick={() => { setAskDiscard(false); onClose(); }}>Discard</button>
-        <button type="button" className="v4-primary" onClick={() => setAskDiscard(false)} autoFocus>Keep editing</button>
-      </div>
-    </section>}
+    </Popup>
   </div>;
 }
 

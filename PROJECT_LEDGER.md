@@ -4355,3 +4355,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Reviewed and kept the unledgered "WIP popups" snapshot (1e82361): `shell/Popup.tsx` (Popup, Takeover, Popover on the one queue, with focus, Back and the battle hold) and its conversions. This entry covers its takeovers: the promotion, the reward reveal, the Treasury and Tavern ×N grids, Welcome aboard and the Grand Opening; the dead `ChestReveal` and its CSS removed.
 - Fixed on screen: reveal-grid names unreadable on the dark desk; "Tap to file" invisible (a11y.css rule deleted); no focus ring on a dialog title that is only read. Champion/Nemesis intro (`RaidJuice.tsx`) converted with the smallest edit. Removed the committed self-referencing `tests/e2e/node_modules` symlink.
 - New `tests/v1-popup-family.test.tsx`. Evidence for the whole family is in 20261225-claude-popups-004. [Work log](worklogs/claude/20261225-claude-popups-001.md).
+
+<!-- change: 20261225-claude-popups-002 -->
+### 20261225-claude-popups-002 — the pop-up family, 2 of 4: popups and sheets
+- Date: 2026-12-25 UTC. Actor: Claude (front-end). Branch claude/v1-popups. Not merged; version unchanged.
+- From the WIP and kept: the unlock memo, shift report and second-tab lock as `Popup`; the away sheet and Settings as the shared `Drawer` (their own backdrops, ✕ and z-index rules deleted).
+- Fixed: a popup without art lost its actions below a tall body (now a flex column); Settings' Motion segment overlapped its caption inside the Drawer (`.ds-ov-body` rows max-content). Remodel's "Discard N changes?" is the family's alertdialog `Popup` (names kept; `.dl-ask` deleted). Dead `.v5-welcome` / `.v5-memo-seal` rules deleted. [Work log](worklogs/claude/20261225-claude-popups-002.md).

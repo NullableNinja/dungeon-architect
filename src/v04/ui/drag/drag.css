@@ -12,7 +12,7 @@
 .dl-editor .dl-head > div { min-width: 0; text-align: center; }
 .dl-editor .dl-head h1 { font-size: var(--t-h2, 1.125rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dl-editor .dl-head .v8-done, .dl-editor .dl-more-btn { min-width: 76px; min-height: var(--tap-std, 48px); }
-.dl-editor > :not(.dl-head):not(.dl-stage):not(.v9-footer):not(.dl-ghost):not(.dl-more):not(.dl-ask) { margin-inline: 8px; flex: 0 0 auto; }
+.dl-editor > :not(.dl-head):not(.dl-stage):not(.v9-footer):not(.dl-ghost):not(.dl-more) { margin-inline: 8px; flex: 0 0 auto; }
 
 /* Status line: permits left (with the meter), gold, synergies or problems */
 .dl-editor .dl-status { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 2px 8px; clip-path: none; }
@@ -101,9 +101,6 @@
 .dl-more[hidden] { display: none; }
 .dl-more-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: -10px; z-index: 2; margin: -10px -12px 0; padding: 8px 12px; background: var(--rm-bg); }
 .dl-more-head .v4-secondary { min-height: var(--tap-std, 48px); min-width: 84px; }
-.dl-ask { position: absolute; z-index: 63; left: 12px; right: 12px; top: 30%; display: grid; gap: 8px; padding: 14px; border-radius: var(--r-card, 10px); background: var(--rm-panel); box-shadow: 0 0 0 2px var(--rm-accent), 0 20px 40px var(--rm-shadow); }
-.dl-ask p { margin: 0; font-size: var(--t-body, .875rem); }
-.dl-ask .v8-actions > button { min-height: var(--tap-std, 48px); }
 
 /* Small phones (360 × 640): the tray drops its note and the summary line wraps less. */
 @media (max-height: 700px) {
