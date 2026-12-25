@@ -5071,3 +5071,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Docs only; version unchanged.
 - Gate run on 724c0b4 (the merge of v1-next 39847f5): `npx tsc --noEmit` 0; `npx vitest run --maxWorkers=3` **183 files passed, 25 skipped; 2,464 tests passed, 161 skipped, 0 failed** (a first run had one failure: v10-navigation's "Escape and Back close the top sheet first" while the 10-minute balance guards ran alongside; the file alone 21/21 twice, and the full rerun green); `LONG_GUARDS=1` v10-balance + pkgA-balance **55 passed**; `npm run build` OK; all 16 validators PASS; **phone e2e 107 passed, 1 skipped, 0 failed, 0 flaky** (local config, webServer `npx vite preview --port 4867`, `--retries=1 --trace off`). The town.e2e explainer flake of rest-011 did not recur in this run.
 - [Work log](worklogs/claude/20261225-claude-pkgD-rest-013.md).
+
+<!-- change: 20261225-claude-v0260-live-001 -->
+### 20261225-claude-v0260-live-001 — v0.26.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.26.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages aaa1c4d (bundle index-CGb2dO87.js) after 50 s. Live phone smoke: 107 passed .
