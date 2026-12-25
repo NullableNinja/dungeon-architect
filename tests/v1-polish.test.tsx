@@ -328,25 +328,26 @@ describe('JUN-12 / R-063 the Dungeons header folds into one desk row on a short 
     expect(document.querySelector('[data-staffing-chip]')).toBeTruthy();
     expect(document.querySelectorAll('.v8-goal').length).toBeGreaterThanOrEqual(2);
   });
-  it('a short screen shows Now and More; More opens next party, supervisor, goals, the to-do list and staffing', () => {
+  // Package A prototype 03 (board first, change 20261225-claude-dungeons-first-001) replaces the More toggle: the row
+  // is Now, Edit and Office, and the Office sheet holds the cards (Staff, Supervisor and Goals tabs).
+  it('a short screen shows Now, Edit and Office; Office opens next party, supervisor, goals, the to-do list and staffing', () => {
     shortScreen(true);
     const c = load('3h');
     render(c);
-    const toggle = document.querySelector<HTMLButtonElement>('.v1p-desk-toggle')!;
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    expect(toggle.textContent).toMatch(/^More/);
-    expect(toggle.getAttribute('aria-label')).toMatch(/^More: next party, supervisor, goals and staffing/);
+    expect(document.querySelector('.v1p-desk-toggle')).toBeNull();
     expect(document.querySelectorAll('.v1p-desk-row .v8-goal')).toHaveLength(1); // Now, one tap away
     expect(document.querySelector('[data-staffing-chip]')).toBeNull();
-    reactAct(() => toggle.click());
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    const panel = document.getElementById(toggle.getAttribute('aria-controls')!)!;
-    expect(panel).toBeTruthy();
-    for (const sel of ['.v6-home-chips', '[data-staffing-chip]', '[data-next-steps]', '.v1p-desk-goals']) expect(panel.querySelector(sel), sel).toBeTruthy();
-    // the choice holds for the session (another mount opens the same way)
-    reactAct(() => root.unmount()); root = createRoot(host);
-    render(c);
-    expect(document.querySelector('.v1p-desk-toggle')!.getAttribute('aria-expanded')).toBe('true');
+    const office = document.querySelector<HTMLButtonElement>('[data-office-open]')!;
+    expect(office.textContent).toMatch(/Office/);
+    reactAct(() => office.click());
+    const sheet = document.querySelector('.df-office')!.closest('[role="dialog"]')!;
+    for (const sel of ['.v6-home-chips', '[data-staffing-chip]', '[data-office-staff]']) expect(sheet.querySelector(sel), sel).toBeTruthy();
+    const tab = (name: string) => [...sheet.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(t => t.textContent === name)!;
+    reactAct(() => tab('Goals').click());
+    expect(tab('Goals').getAttribute('aria-selected')).toBe('true');
+    expect(sheet.querySelector('.df-office .v8-goal')).toBeTruthy();
+    reactAct(() => tab('Supervisor').click());
+    expect(sheet.querySelector('[role="tabpanel"]')!.textContent).toMatch(/supervisor|dungeon/i);
   });
   it('a tour that points into the panel opens it (memo Show me, next-step tours); the boss-room tour does not', () => {
     for (const [id, steps] of Object.entries(DEPARTMENT_TOURS)) if (['daily_briefing', 'temp_agency', 'remodel'].includes(id)) expect(tourWantsDesk(steps[0]!.target), id).toBe(true);
@@ -366,7 +367,7 @@ describe('JUN-12 / R-063 the Dungeons header folds into one desk row on a short 
     const rules = ['aria-allowed-attr', 'aria-valid-attr-value', 'button-name', 'nested-interactive', 'duplicate-id-aria', 'list', 'listitem'];
     const run = async () => (await axe.run(host, { runOnly: { type: 'rule', values: rules }, resultTypes: ['violations'] })).violations.map(v => v.id);
     expect(await run()).toEqual([]);
-    reactAct(() => document.querySelector<HTMLButtonElement>('.v1p-desk-toggle')!.click());
+    reactAct(() => document.querySelector<HTMLButtonElement>('[data-office-open]')!.click());
     expect(await run()).toEqual([]);
   });
 });

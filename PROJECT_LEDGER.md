@@ -4701,6 +4701,23 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Evidence:** `tsc` 0; full vitest on the final tree 151 files, 2,207 passed / 77 skipped / 0 failed; `tests/pkgB-crew.test.tsx` 31 (10 new: filters combined, empty state, grouped paging, select-bar reason, auto-equip, Staff every desk bill = `staffEveryDesk`, take off = `unequip`, rename = `renameMonster`, service record, manual Merger = `promoteAndPlace`); `LONG_GUARDS=1` v10-balance 54 passed (362 s); build OK; 16 art validators PASS; phone e2e (all `tests/e2e/*.e2e.mjs`, webServer `npx vite preview --port 4849`, `--retries=1 --trace off`) 89 passed, 1 skipped, 0 failed; new `crew.e2e.mjs` checks axe 0 serious, 12 px text, 44 px targets and accessible names on every new surface, 3 h and 20 h, both phones. Screenshots 390×844 and 360×640 (DSF 2), fresh / 3 h / 20 h beside both prototypes, looked at. [Work log](worklogs/claude/20261225-claude-crew-screens-001.md).
 - **Shared files touched:** `engine/bulk.ts` (helpers only), `V04App.tsx` (CrewScreen props, Defend yields its fill on Crew), `StaffingPlan.tsx` (controlled open), `guide/tours.ts` (two targets), handbook copy (`help/handbook.ts`, `content/handbook.json`), old sheets (deletions only) and `css-baseline.json` (lowered), `tests/e2e/session.mjs` (one selector), `tests/e2e/staffing-drag.e2e.mjs` (opens the plan from Crew actions). **Open:** Owned bonus (Tommy); tap → frame ~30 ms over base, within the bound.
 
+<!-- change: 20261225-claude-dungeons-first-001 -->
+### 20261225-claude-dungeons-first-001 — Package A prototype 03: Dungeons, board first, with staffing on the board
+- Date: 2026-12-25 UTC. Actor: Claude (front-end engineer sub-agent, cloud session). Branch `claude/v1-dungeons-first`, on merge 288d99d (the WIP snapshot ccb21b4 and the prototypes 78d4e49 merged with `origin/claude/v1-next` f272692). Version unchanged.
+- **Built (short screens, ≤ 900 px tall, so every phone):** the board is the screen: one header (‹ name ›, then D · Package A's rank track · Raid n of m), the board, and one row (Now, Edit, Office). Cards, goals, chips and the to-do list move into an Office sheet (Staff, Supervisor, Goals). Package A's Projects chip floats top right on the board; the floor-plan note and the orientation offer fold onto the board's bottom edge.
+- **Staffing on the board:** posts show their guards' faces; the Break room pill opens a tray of idle monsters (strongest first): drag one onto a post, or tap it then a post; while carrying, posts show their fit. Best team (this dungeon, only when it raises PWR); Upgrade posts ×1 / ×10 / Max (every dungeon, frontier first) in a sheet that lists each swap; Undo. All through the engine's `station` / `unstation`, `monsterPower` and `staffAll`; the Arrange posts drag layer and verdicts are reused unchanged. No staffing rule changed.
+- **Fix:** far rows of dense boards: a tap in two stops' overlap goes to the nearer stop (BoardStage `nearestTap`). Home plates just below the board's edge pin to it, whole.
+- **Evidence:** tsc 0; touched suites pass (new `tests/v20-dungeons-first.test.tsx`, 11); new `tests/e2e/dungeons-first.e2e.mjs` 20/20 (both sizes, repeated twice). Board share 390×844: 61% (fresh, 3 h, 20 h); 360×640: 48%. Full gates in `-002`. [Work log](worklogs/claude/20261225-claude-dungeons-first-001.md).
+- **Shared files touched:** `HomeScreen.tsx`, `board/BoardStage.tsx`, `AwayGoals.tsx` (optional `row`), `bulk/BulkControl.tsx` (optional `onSize`), `help/Help.tsx` (compact offer), `tests/v1-polish.test.tsx` (two fold tests).
+
+<!-- change: 20261225-claude-dungeons-first-002 -->
+### 20261225-claude-dungeons-first-002 — Dungeons, board first: gates, speed and plate fixes
+- Date: 2026-12-25 UTC. Actor: Claude (front-end engineer sub-agent, cloud session). On 0d672ea (`-001`). Version unchanged.
+- **Fixes:** the guards' faces on posts get their own compositor layer (they cost ~10% of pan frames on the 20 h save; now even with v1-next); only a plate the board's bottom edge would cut lifts above it (no pile-ups on a small board); an unused prop removed.
+- **Gates:** tsc 0; full vitest (on 0d672ea) 164 files passed / 13 skipped, 2384 tests passed / 78 skipped / 0 failed; `LONG_GUARDS=1` v10-balance 54/54; build OK; 16 validators PASS; full phone e2e (`vite preview --port 4847`, `--retries=1 --trace off`) 117 passed, 1 skipped, 0 failed, 0 flaky; touched suites and 3 e2e files rerun after the last fixes, all passed.
+- **Speed (4× CPU, no GPU, interleaved with a v1-next build):** pan 20 h 227–237 frames vs 217–239 before; 3 h 44–49 fps vs 42–51; raid probe 20 h 58 vs 57 fps, 3 h 58 vs 58.
+- **Screens:** prototype-vs-build sheets in `docs/proposals/prototypes/pkg-A/shots/build/`. Board share 61% at 390×844, 48% at 360×640 (v1-next: 48% at 390×844). [Work log](worklogs/claude/20261225-claude-dungeons-first-002.md).
+
 <!-- change: 20261225-claude-v0220-live-001 -->
 ### 20261225-claude-v0220-live-001 — v0.22.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.22.0 release verification, branch claude/focused-ptolemy-0g8hln.
@@ -5076,3 +5093,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0260-live-001 — v0.26.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.26.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages aaa1c4d (bundle index-CGb2dO87.js) after 50 s. Live phone smoke: 107 passed .
+<!-- change: 20261225-claude-dungeons-first-003 -->
+### 20261225-claude-dungeons-first-003 — Dungeons, board first: merged with v1-next 39847f5; drop Undo recalls temps
+- Date: 2026-12-25 UTC. Actor: Claude (front-end engineer sub-agent, cloud session). On merge ce4cc60 (`-002` + `origin/claude/v1-next` 39847f5; only the ledger conflicted, both sides kept). Version unchanged.
+- A drop on the Dungeons board now undoes with the upstream `undoStaff` (it recalls temps the drop sent home), as Arrange posts does.
+- **Gates on the merged tree:** tsc 0; vitest 179 files / 2449 tests passed, 0 failed; `LONG_GUARDS=1` v10-balance 54/54; build OK; 16 validators PASS; full phone e2e 117 passed, 1 skipped, 0 flaky. Pan probe vs a 39847f5 build: 20 h 45–52 fps vs 43–53; 3 h 46–50 vs 44–51. [Work log](worklogs/claude/20261225-claude-dungeons-first-003.md).
