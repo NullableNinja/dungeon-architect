@@ -53,7 +53,8 @@ import { buzz, play } from './sound';
 import { ThreatChip, ThreatList } from './Threat08';
 import { landingQuote, memoQuotes, partyResists, skillNumbers, skillResisted } from '../engine/quotes';
 import { shrineEffect } from '../engine/raid';
-import { EventLayer } from './events/EventLayer'; // v0.8 events
+import { RaidTicker } from './system/RaidTicker';
+import { BoonDeal } from './system/BoonDeal'; // Package D §7: boon cards // Package D §7: event cards in the ticker (was v0.8's EventLayer over the board)
 import { LegendButton } from './boardLegibility'; // v0.8 board legibility
 import { isDivisionTile } from '../engine/divisions';
 // v1 juice (docs/43 W3): roll anticipation, hope pips, Bullseye / So close, the trap combo, the champion intro, landing sounds
@@ -339,7 +340,6 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
         reach={reach} forkOptions={forkOptions} onChoose={goTo} monsterHp={r.monsterHp} gatesDone={r.gatesDone} burnt={r.burnt}
         spotlight={settled && r.stage === 'build' && level < 3 ? buildTile(r.build?.[buildPick]) : null} promoted={promo} hope={hope} callout={callout}
         onTile={settled && (r.stage === 'roll' || r.stage === 'fork') ? setManage : undefined} onBossRoom={settled && (r.stage === 'roll' || r.stage === 'fork') ? g => setManage({ gate: g }) : undefined} />}
-      {/* v0.8 events */}<EventLayer company={company} raid={r} speed={speed} autopilot={level >= 1} ready={phase.kind === 'pause' || settled} blocked={settled && (r.stage === 'battle' || (level < 3 && (r.stage === 'pick' || r.stage === 'memo')))} />{/* end v0.8 events */}
       {phase.kind === 'dice' && <RaidDie key={`${r.turn}:${phase.value}`} value={phase.value} speed={speed} hand={phase.hand} />}{/* Package D §8 (was v1 juice R-009's DiceTumble) */}
       <TrapCombo j={journal} landed={landed} />{/* v1 juice R-035 */}
       {/* v0.9 WP-02 */}{phase.kind === 'nudge' && r.stage === 'roll' && r.turn + 1 === phase.turn && <NudgeBar company={company} die={phase.die} onChoose={bend} />}
@@ -358,7 +358,8 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
       </div>}
     </div>
     {/* v1.0 W7 (R-013, DANA-04): the strip says the joke first and the number second; v1 juice R-009: the landing's line waits for the landing */}
-    <NarrationStrip r={r} entry={(phase.kind === 'dice' && diceTurn.current === r.log.at(-1)?.turn) || phase.kind === 'hop' ? r.log.at(-2) : r.log.at(-1)} fresh={popup?.key ?? null} kind={popup?.kind ?? r.log.at(-1)?.kind ?? 'start'} />
+    {/* Package D §7 (D2-09): the board's event cards take the ticker; the narration shows between them */}<RaidTicker raid={r} speed={speed} autopilot={level >= 1} ready={phase.kind === 'pause' || settled} blocked={settled && (r.stage === 'battle' || (level < 3 && (r.stage === 'pick' || r.stage === 'memo')))}>
+    <NarrationStrip r={r} entry={(phase.kind === 'dice' && diceTurn.current === r.log.at(-1)?.turn) || phase.kind === 'hop' ? r.log.at(-2) : r.log.at(-1)} fresh={popup?.key ?? null} kind={popup?.kind ?? r.log.at(-1)?.kind ?? 'start'} /></RaidTicker>
     <Coach company={company} act={act} />
     {/* v0.8 WP-04: the forks and cards explainers moved to Home's calm queue (help/seen.ts). */}
     {/* raid room: the Autopilot row and its explainer moved into the mode chip's pop-over (beside Roll) */}
@@ -492,7 +493,7 @@ function PickOverlay({ company, r, act }: { company: CompanyState; r: RaidState;
     <h2 className="v1p-overlay-title" id={`pick-${r.turn}`} ref={title} tabIndex={-1}>Card shrine — teach your monsters a trick</h2>
     {firstUse && <p className="ux2-first-use" data-first-use="cards"><b>{EXPLAINERS.cards.title}.</b> {EXPLAINERS.cards.body}</p>}
     {/* v0.8 WP-08 */}<p className="v8-party-resists"><b>Party resists:</b> {partyResists(r, className).join(' · ')}</p>
-    <div className="v4-cards">
+    <BoonDeal dealKey={`${r.turn}:${(r.offer ?? []).join()}`} cards={(r.offer ?? []).length} art={<BoardTileIcon id="card_shrine" />}>{/* Package D §7: boon cards on the B beat */}<div className="v4-cards">
       {(r.offer ?? []).flatMap((id, i) => {
         if (isSkillOffer(id)) {
           const skill = offerSkill(id), have = r.skills[skill] ?? 0, text = skillText(skill);
@@ -512,7 +513,7 @@ function PickOverlay({ company, r, act }: { company: CompanyState; r: RaidState;
           <span className="v4-card-rarity">{card.rarity}</span><strong>{card.name}</strong><span className="v4-card-effect">{cardText(shrineEffect(card.effect)) /* v0.8 WP-08 */}</span><small>{card.flavor}</small>
         </button>];
       })}
-    </div>
+    </div></BoonDeal>
   </div></div>;
 }
 

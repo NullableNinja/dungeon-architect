@@ -30,6 +30,7 @@ import { barOf, hqGroups, isTabRoot, PARENT, targetOfTab, targetOfWhere, type Ba
 // Package D §4 / Package B §2: the HUD, the menu, the wallet sheet, and Home as the Town
 import { coinsFor, Hud, Menu, WalletSheet } from './shell/Hud';
 import { TownScreen } from './town/TownScreen';
+import { FirstPaycheck } from './hq/FirstPaycheck'; // Package D §6
 import { defendState, frontierOf, previewRaid, runDefend, runFix } from './defend';
 import { Drawer, OverlayTurn, Stamp } from './paper';
 import { TIER, useOverlay } from './shell/overlay'; // Package D §9: the one overlay queue
@@ -527,6 +528,7 @@ export function V04App() {
     {/* Package D §9: the memo and the shift report are popups of the one queue; their sheets take that turn */}
     <OverlayTurn.Provider value="memo">{memoShown && unlockMemo /* v0.8 rollout */}</OverlayTurn.Provider>
     <OverlayTurn.Provider value="shift">{shift.report && <ShiftReportCard report={shift.report} company={company} open={shiftShown} onClose={closeShift} />}</OverlayTurn.Provider>{/* v1.0 polish R-026 */}
+    <FirstPaycheck company={company} act={act} now={clock} calm={calm && memo.length === 0 && !shiftOpen} />{/* Package D §6: the first paycheck */}
     <SpotlightHost />{/* v1.0 W4 R-050: tap-here tours (memos' Show me, the next-step helper) */}
     {ceremony !== null && <Ceremony rank={ceremony} onClose={closeCeremony} />}
     <Drawer open={settingsOpen} onClose={closeSettings} title="Settings">

@@ -1,0 +1,38 @@
+/*
+ * Boon cards on the reward ladder (system/BoonDeal.tsx, Package D §7 prototype 05 B tier). The cards are the caller's
+ * own (the raid's .v4-cards buttons); this sheet deals them. Tokens only (tests/v1-system-lint.test.ts).
+ * Sections: 1 tokens · 2 motion modes · 3 the deal · 4 keyframes
+ */
+
+/* =====================================================================================================================
+   1. Tokens
+   ================================================================================================================== */
+:root { --m-boon-deal: 280ms; --m-boon-glow: 600ms; --boon-glow: rgb(255 200 90 / .9); --boon-shake-at: 200ms; }
+
+/* =====================================================================================================================
+   2. Motion modes: under Reduced the cards are simply there
+   ================================================================================================================== */
+:root[data-motion='reduced'] .ds-boon :is(.v4-cards > *, .ds-boon-art, .ds-boon-burst) { animation: none !important; }
+
+/* =====================================================================================================================
+   3. The deal
+   ================================================================================================================== */
+.ds-boon { position: relative; display: grid; gap: var(--s2); perspective: 900px; }
+.ds-boon-art { position: relative; justify-self: center; display: grid; place-items: center; width: 64px; height: 64px; animation-delay: var(--boon-shake-at); }
+.ds-boon[data-tier='B'] .ds-boon-art > :first-child { animation: ds-boon-glow var(--m-boon-glow) var(--e-out) both; animation-delay: var(--boon-shake-at); }
+.ds-boon-burst { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: var(--r-pill); pointer-events: none;
+  border: 3px solid var(--role-reward); opacity: 0; animation: ds-ladder-burst var(--m-ring) var(--e-out) both; animation-delay: var(--boon-burst); }
+.ds-boon .v4-cards > * { animation: ds-boon-deal var(--m-boon-deal) var(--e-pop) both !important; animation-delay: var(--boon-at) !important; backface-visibility: hidden; }
+.ds-boon .v4-cards > :nth-child(2) { animation-delay: calc(var(--boon-at) + var(--boon-step)) !important; }
+.ds-boon .v4-cards > :nth-child(3) { animation-delay: calc(var(--boon-at) + 2 * var(--boon-step)) !important; }
+.ds-boon .v4-cards > :nth-child(n + 4) { animation-delay: calc(var(--boon-at) + 3 * var(--boon-step)) !important; }
+.ds-boon[data-skipped] :is(.v4-cards > *, .ds-boon-art, .ds-boon-art > :first-child, .ds-boon-burst) { animation: none !important; }
+.ds-boon[data-skipped] .ds-boon-burst { opacity: 0; }
+.ds-boon-skip { position: absolute; right: 0; top: var(--s5); margin: 0; text-align: right; color: var(--ds-text-2); font: 800 var(--t-caption)/1 var(--f-body);
+  letter-spacing: .1em; text-transform: uppercase; pointer-events: none; }
+
+/* =====================================================================================================================
+   4. Keyframes
+   ================================================================================================================== */
+@keyframes ds-boon-deal { 0% { opacity: 0; transform: translateY(-60px) rotateY(180deg) scale(.5); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes ds-boon-glow { 0% { filter: none; } 50% { filter: drop-shadow(0 0 10px var(--boon-glow)); } 100% { filter: drop-shadow(0 0 24px var(--boon-glow)); } }

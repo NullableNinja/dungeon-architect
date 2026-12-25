@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readFileSync } from 'node:fs';
+import { setMotionChoice } from '../src/v04/ui/system/feel';
 import { describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { dismissOutcome, finishRaid, startRaid } from '../src/v04/engine/raid';
@@ -68,6 +69,7 @@ describe('the performance review', () => {
     const n = base.dungeons.find(d => d.cleared && d.n >= 4)!.n;
     let now: CompanyState = syncPerks({ ...base, raid: null, lastOutcome: null, stars: fullBook(n) });
     const act = (fn: (x: CompanyState) => CompanyState) => { now = fn(now); };
+    setMotionChoice('reduced'); // Package D §7: the letter is an H on the ladder; Reduced lands on its end state (pkgD-pkga-ladder covers the beats)
     const m = mount(<ReviewCeremony company={now} act={act} n={n} onClose={noop} />);
     const dialog = document.querySelector('[aria-label="Performance review"]')!;
     expect(dialog).toBeTruthy();
@@ -79,7 +81,7 @@ describe('the performance review', () => {
     reactAct(() => { dialog.querySelector<HTMLButtonElement>('[data-accept-review]')!.click(); });
     expect(reviewsTaken(now, n)).toBe(1);
     expect(now.stars!.d[String(n)]!.reviews).toEqual(['pay']);
-    m.done();
+    m.done(); setMotionChoice(null);
   });
 });
 

@@ -28,7 +28,11 @@ import type { Act } from '../act';
 import { Drawer, Stamp, useDrawerHold } from '../paper';
 import { Takeover } from '../shell/Popup'; // Package D prototype 07
 import { withReward } from '../reward/store';
-import { claimMoment } from '../reward/moments';
+import { claimMoment, type RewardMoment } from '../reward/moments';
+import { ladderCues, ladderRoot, tierFor, useLadder, type Tier } from '../system/ladder'; // Package D §7
+import { play } from '../sound';
+import '../system/pkga-ladder.css';
+import { overlays, useOverlayState } from '../shell/overlay';
 import { prefersReducedMotion } from '../juice/motion';
 import { announce } from '../a11y/announce';
 import { artUrl, type PkgAArt } from './artSlots';
@@ -38,6 +42,10 @@ const dname = (c: CompanyState, n: number) => { const d = dungeonOf(c, n); retur
 const RANK_ART: PkgAArt[] = ['rankBranch', 'rankRegional', 'rankDivisional', 'rankFlagship']; // index = reviews taken
 const CHEST_ART: [PkgAArt, PkgAArt][] = [['chestSupply', 'chestSupplyOpen'], ['chestRare', 'chestRareOpen'], ['chestLegendary', 'chestLegendaryOpen']];
 const CHEST_NAME = ['Supply star chest', 'Rare star chest', 'Legendary star chest'];
+/** Package D §7: the reward ladder. The three star chests open on M, B and H; a review's crate on its rarity's tier. */
+const CHEST_TIER: Tier[] = ['M', 'B', 'H'];
+const CRATE_RARITY: Record<string, string> = { supply: 'common', rare: 'rare', legendary: 'legendary' };
+const onLadder = (m: RewardMoment | null, tier: Tier): RewardMoment | null => (m ? { ...m, tier } : null);
 
 /** A star glyph (CSS stand-in; mustard when earned). */
 export function StarGlyph({ on, pop = false, size, delay = 0 }: { on: boolean; pop?: boolean; size?: number; delay?: number }) {
@@ -142,7 +150,7 @@ export function RankSheet({ company, act, n, onReview, onStarted }: { company: C
         return <div key={t} role="listitem" className={`pa-chest${can ? ' ready' : ''}${done ? ' claimed' : ''}`}>
           {art ? <img src={art} alt="" aria-hidden="true" draggable={false} /> : <span className="pa-chest-css" aria-hidden="true" />}
           <b>{t}★</b><small>{done ? 'Opened' : can ? what : `${Math.max(0, t - total)} to go`}</small>
-          {can && <button type="button" className="v4-primary" data-claim-chest={k} onClick={() => act(withReward(c => claimStarChest(c, n).company, (b, a) => claimMoment(b, a, { key: `star-chest:${b.seed}:${n}:${k}`, title: CHEST_NAME[k]!, subtitle: dname(a, n), stamp: 'Claimed' })), 'coin')}>Open</button>}
+          {can && <button type="button" className="v4-primary" data-claim-chest={k} onClick={() => act(withReward(c => claimStarChest(c, n).company, (b, a) => onLadder(claimMoment(b, a, { key: `star-chest:${b.seed}:${n}:${k}`, title: CHEST_NAME[k]!, subtitle: dname(a, n), stamp: 'Claimed' }), CHEST_TIER[k]!)), 'coin')}>Open</button>}
         </div>;
       })}
     </div>
@@ -184,6 +192,17 @@ export function PartyCards({ company, act, n, onStarted }: { company: CompanySta
 /** The performance review: the Board's letter, the PROMOTED stamp, a crate and one of three permanent perks. */
 export function ReviewCeremony({ company, act, n, onClose, origin = 'player' }: { company: CompanyState; act: Act; n: number; onClose: () => void; /** 'game' when it opened by itself (it waits for its turn) */ origin?: 'player' | 'game' }) {
   // Package D prototype 07 (docs/66): a Takeover of the one queue takes the turn, focus, Back and the frame.
+  // Package D §7: the review letter is an H on the reward ladder (seal slam 520, stamp 640, the name 760, the perks from
+  // 1,300). It already waits for a choice, so "the first time waits" holds; a tap from 800 ms skips to the end state.
+  useOverlayState(); // re-render when the queue gives the letter its turn
+  const shown = overlays.isShown(`takeover:pkga-review:${n}`); // the Takeover queues as `takeover:<id>` (shell/Popup.tsx)
+  const box = useRef<HTMLDivElement>(null);
+  const lad = useLadder('H', { key: `review:${n}:${shown}`, items: 3, el: () => box.current?.querySelector('.v1-letter') ?? null, instant: !shown });
+  useEffect(() => {
+    if (!shown || lad.done) return;
+    const t = ladderCues('H', lad.beats, 'epic').map(([at, sfx, o]) => window.setTimeout(() => play(sfx, o), at));
+    return () => t.forEach(x => window.clearTimeout(x));
+  }, [shown]); // eslint-disable-line react-hooks/exhaustive-deps
   const first = useRef<HTMLButtonElement>(null);
   const [pick, setPick] = useState<PerkId | null>(null);
   useDrawerHold(true); // Auto-continue waits while the letter is open (or waits for its turn)
@@ -196,10 +215,12 @@ export function ReviewCeremony({ company, act, n, onClose, origin = 'player' }: 
   const choices = perkChoices(company, n);
   const accept = () => {
     if (!pick) return;
-    act(withReward(c => acceptReview(c, n, pick).company, (b, a) => claimMoment(b, a, { key: `review:${b.seed}:${n}:${taken}`, title: `${title}: ${PERK_TEXT[pick].title}`, subtitle: `A ${crate} crate from the Infernal Board`, stamp: 'Promoted' })), 'level');
+    act(withReward(c => acceptReview(c, n, pick).company, (b, a) => onLadder(claimMoment(b, a, { key: `review:${b.seed}:${n}:${taken}`, title: `${title}: ${PERK_TEXT[pick].title}`, subtitle: `A ${crate} crate from the Infernal Board`, stamp: 'Promoted' }), tierFor({ rarity: CRATE_RARITY[crate] ?? null, floor: 'M' }))), 'level');
     onClose();
   };
-  const node = <Takeover id={`pkga-review:${n}`} open origin={origin} onBack={onClose} initial={first} label="Performance review" className="v1-ceremony pa-review">
+  const root = ladderRoot('H');
+  const node = <Takeover id={`pkga-review:${n}`} open origin={origin} onBack={onClose} initial={first} label="Performance review" className={`v1-ceremony pa-review ${root.className}`} frameRef={box} data-tier={root['data-tier']} style={root.style} data-skipped={lad.skipped || undefined}
+    onClickCapture={e => { if (!lad.done) { e.preventDefault(); e.stopPropagation(); lad.tap(); } }}>
     <article className="ds-letter v1-letter">
       <div className="ds-letter-seal v1-ceremony-seal"><RankBadgeArt reviews={taken + 1} big /><Stamp text="Promoted" tone="approved" /></div>
       <span className="ds-cap-label">Performance review · from the Infernal Board</span>

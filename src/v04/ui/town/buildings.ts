@@ -23,6 +23,7 @@ import { chestPrice } from '../../engine/treasury';
 import { ART_LIBRARY, type TownPiece } from '../../engine/artLibrary';
 import { v05File } from '../artFiles';
 import { frontierOf } from '../defend';
+import { inTray } from '../hq/inTray';
 import type { NavTarget } from '../rooms';
 
 /** doc 59 §2: the runtime ids (src/v04/art/v05/town/<id>-base.webp, <id>-lit.webp, <id>-<part>-<n>.webp). */
@@ -126,10 +127,12 @@ export const BUILDINGS: readonly Building[] = [
       const ready = c.raid ? 0 : autoMergeMonsters(c).merges.length;
       return { status: ready ? `${plural(ready, 'merger')} ready` : 'No mergers ready', count: ready ? `${ready} ready` : undefined };
     } },
-  { id: 'headoffice', name: 'Head Office', office: 'Rank and reviews', district: 'main', target: { room: 'company' },
-    state: c => {
+  // Package D §10 (prototype 08 note): Head Office is HQ's building, so it opens the HQ desk and carries the in-tray count.
+  { id: 'headoffice', name: 'Head Office', office: 'Rank and reviews', district: 'main', target: { room: 'hq' },
+    state: (c, now, today) => {
       const need = reviewRaids(c.rank); const done = Math.min(need, c.counters.raidsWon);
-      return { status: `Rank ${c.rank} · ${rankTitle(c.rank)}`,
+      const tray = inTray(c, now, today).length;
+      return { status: `Rank ${c.rank} · ${rankTitle(c.rank)}`, free: tray ? `${tray} in the in-tray` : undefined,
         meter: c.rank < MAX_RANK ? { label: `Review ${done} of ${need} raids`, value: need ? done / need : 1 } : undefined };
     } },
   { id: 'noticeboard', name: 'Notice Board', office: 'Daily Briefing', district: 'main', target: { room: 'town', sheet: 'briefing' }, feature: 'daily_briefing',

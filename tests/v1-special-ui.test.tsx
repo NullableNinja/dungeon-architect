@@ -52,8 +52,13 @@ describe('the Board Meeting desk', () => {
     expect(await axeRun(host)).toEqual([]);
     reactAct(() => { env.click(); });
     expect(document.querySelector('.sp-envelope.breaking')).toBeTruthy();
+    expect(document.querySelector('.sp-envelope')!.getAttribute('data-phase')).toBe('glint'); // Package D: acknowledge first
+    await reactAct(async () => { await new Promise(r => setTimeout(r, 560)); });
+    expect(document.querySelector('.sp-envelope')!.getAttribute('data-phase')).toBe('crack');
     expect(document.querySelector('.sp-seal-fx')).toBeTruthy(); // the seal_break fx
-    await reactAct(async () => { await new Promise(r => setTimeout(r, 750)); });
+    await reactAct(async () => { await new Promise(r => setTimeout(r, 500)); });
+    expect(document.querySelector('.sp-envelope')!.getAttribute('data-phase')).toBe('letter'); // the minutes rise out
+    await reactAct(async () => { await new Promise(r => setTimeout(r, 400)); });
     const letter = document.querySelector('[data-board-letter]')!;
     expect(letter).toBeTruthy();
     const cards = [...letter.querySelectorAll('[data-directive]')];

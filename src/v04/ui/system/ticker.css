@@ -1,0 +1,44 @@
+/*
+ * Raid event cards in the ticker (system/RaidTicker.tsx; Package D §7, D2-09). The strip keeps the raid room's two-line
+ * narration box (narration.css, raidroom.css), so the controls below never jump; this sheet lays out an event inside it.
+ * Tokens only (tests/v1-system-lint.test.ts). Transform and opacity only.
+ * Sections: 1 tokens · 2 motion modes · 3 the event in the strip · 4 keyframes
+ */
+
+/* =====================================================================================================================
+   1. Tokens
+   ================================================================================================================== */
+:root { --ticker-art: 32px; --ticker-good: var(--v9-teal-dk); --ticker-bad: var(--v9-tomato-ink); --ticker-info: var(--ds-text-2); }
+
+/* =====================================================================================================================
+   2. Motion modes: Reduced swaps the event in place (no slide, no timer bar)
+   ================================================================================================================== */
+:root[data-motion='reduced'] .ds-ticker { animation: none; }
+:root[data-motion='reduced'] .ds-ticker-timer { display: none; }
+
+/* =====================================================================================================================
+   3. The event in the strip
+   ================================================================================================================== */
+.v6-ticker.w7-strip.ds-ticker { position: relative; display: grid; grid-template-columns: var(--ticker-art) minmax(0, 1fr) auto; align-items: center; column-gap: var(--s2); width: 100%; padding-right: var(--s3);
+  border: 0; text-align: left; font: inherit; cursor: pointer; animation: ds-ticker-in var(--m-base) var(--e-out) both; }
+.ds-ticker { --ticker-edge: var(--ticker-info); }
+.ds-ticker--good { --ticker-edge: var(--ticker-good); }
+.ds-ticker--bad { --ticker-edge: var(--ticker-bad); }
+.ds-ticker.is-leaving { animation: ds-ticker-out var(--m-fast) var(--e-in) both; }
+.ds-ticker-art { display: grid; place-items: center; width: var(--ticker-art); height: var(--ticker-art); }
+.ds-ticker-art > * { max-width: var(--ticker-art); max-height: var(--ticker-art); }
+.ds-ticker-text { display: grid; gap: 2px; min-width: 0; }
+.ds-ticker-text b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; overflow: hidden; color: var(--ticker-edge); font: 900 var(--t-body)/1.2 var(--f-body); }
+.ds-ticker-text small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; overflow: hidden; font: 600 var(--t-caption)/1.25 var(--f-body); }
+.ds-ticker-stamp { padding: var(--s1) var(--s2); border: 2px solid var(--ticker-edge); border-radius: var(--r-chit); color: var(--ticker-edge); font: 900 var(--t-caption)/1 var(--f-body);
+  letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; transform: rotate(-6deg); animation: ds-ticker-stamp var(--m-pop) var(--e-pop) both; }
+.ds-ticker-timer { position: absolute; left: var(--s2); right: var(--s2); bottom: var(--s1); height: 2px; background: var(--ticker-edge); opacity: .55; transform-origin: 0 50%;
+  animation: ds-ticker-timer var(--ticker-ms) linear both; }
+
+/* =====================================================================================================================
+   4. Keyframes
+   ================================================================================================================== */
+@keyframes ds-ticker-in { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: none; } }
+@keyframes ds-ticker-out { 100% { opacity: 0; transform: translateY(-4px); } }
+@keyframes ds-ticker-stamp { 0% { opacity: 0; transform: scale(1.8) rotate(-6deg); } 100% { opacity: 1; transform: rotate(-6deg); } }
+@keyframes ds-ticker-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
