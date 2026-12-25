@@ -4537,3 +4537,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Shared files touched: none outside hq/ (HqDesk.tsx, hq.css) and tests/v1-hq-desk.test.tsx.
 - Evidence: tests/v1-hq-desk.test.tsx + the lint 20/20. Screenshot in the gate run.
 - [Work log](worklogs/claude/20261225-claude-pkgD-rest-002.md).
+
+<!-- change: 20261225-claude-pkgD-rest-003 -->
+### 20261225-claude-pkgD-rest-003 — Package D rest: the Board Meeting envelope cracks open
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Branch `claude/v1-pkgd-rest`; version unchanged.
+- **Board Meeting envelope cracks open (prototype 08):** a tap acknowledges (light haptic; the seal glints, 240 ms), the wax cracks at 500 ms (`seal_crack`, medium haptic, the seal_break fx), the flap folds back and the seal falls away at 700 ms (`page_turn`), the minutes rise out of the envelope at 1,000 ms, and the minutes open at 1,350 ms (was one 650 ms crack). Reduced motion: no movement, both sounds, the minutes at once. The engine's `openEnvelope` runs at the end as before.
+- New: `src/v04/ui/hq/envelope.ts` (`useEnvelopeCrack`, `ENVELOPE_BEATS`) and `hq/envelope.css` (tokens only). Shared files touched: special/Special.tsx (the panel uses the hook; one letter span), tests/v1-special-ui.test.tsx (checks each phase).
+- Evidence: tests/v1-special-ui.test.tsx + the lint 21/21; frames at 200 / 560 / 820 / 1,180 ms looked at (fixed: the disabled envelope faded while opening; the letter rose out of view).
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-003.md).

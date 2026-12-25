@@ -20,6 +20,7 @@ import { announce } from '../a11y/announce';
 import { prefersReducedMotion } from '../juice/motion';
 import type { Act } from '../act';
 import './special.css';
+import { useEnvelopeCrack } from '../hq/envelope'; // Package D §10: the envelope cracks open
 
 const HOUR = 3_600_000;
 /** "7 h", "40 min", "a moment". */
@@ -76,16 +77,10 @@ export function BoardMeetingPanel({ company, act }: { company: CompanyState; act
   const a = activeDirective(company);
   const block = openBlock(company, now);
   const reduced = useRef(prefersReducedMotion()).current;
-  const [breaking, setBreaking] = useState(false);
-  const timer = useRef<number | null>(null);
-  useEffect(() => () => { if (timer.current !== null) window.clearTimeout(timer.current); }, []);
-  const breakSeal = () => {
-    if (breaking) return;
-    setBreaking(true);
-    play('seal_crack', { rarity: 'epic' });
-    const done = () => { timer.current = null; setBreaking(false); act(c => openEnvelope(c, Date.now()), 'card'); announce('The seal breaks. The Board\u2019s minutes: choose one directive.', { priority: 1 }); };
-    if (reduced) done(); else timer.current = window.setTimeout(done, 650);
-  };
+  // Package D §10 (prototype 08): the envelope cracks open in beats (hq/envelope.ts), then the minutes open.
+  const crack = useEnvelopeCrack(() => { act(c => openEnvelope(c, Date.now()), 'card'); announce('The seal breaks. The Board\u2019s minutes: choose one directive.', { priority: 1 }); });
+  const breaking = crack.phase !== 'sealed';
+  const breakSeal = (e: { currentTarget: Element }) => crack.open(e.currentTarget);
   const adopt = (i: number, d: Directive) => { act(c => chooseDirective(c, i), 'stamp'); announce(`${d.name} adopted for your next ${BOARD_MEETING.raids} raids.`, { priority: 1 }); };
   if (!s) return <p className="v4-muted">Board Meetings open after Dungeon 3.</p>;
   if (s.offer) return <section className="sp-letter" data-board-letter aria-label="The Board's minutes">
@@ -106,11 +101,12 @@ export function BoardMeetingPanel({ company, act }: { company: CompanyState; act
     </div>}
     {s.held > 0
       ? <div className="sp-envelope-stage">
-          <button type="button" className={`sp-envelope ${breaking ? 'breaking' : ''} ${reduced ? 'sp-still' : ''}`} data-envelope disabled={!!block || breaking} onClick={breakSeal}
+          <button type="button" className={`sp-envelope ds-env ${breaking ? 'breaking' : ''} ${reduced ? 'sp-still' : ''}`} data-envelope data-phase={crack.phase} disabled={!!block || breaking} onClick={breakSeal}
             aria-label={block ? `Sealed envelope. ${block}` : 'Sealed envelope from the Board. Break the seal'}>
+            <span className="ds-env-letter" aria-hidden="true">Minutes of the Infernal Board</span>
             <span className="sp-flap" aria-hidden="true" />
             <span className="sp-seal" aria-hidden="true" />
-            {breaking && !reduced && <span className="sp-seal-fx" aria-hidden="true"><FxSprite id="seal_break" play="once" durationMs={600} /></span>}
+            {(crack.phase === 'crack' || crack.phase === 'flap') && !reduced && <span className="sp-seal-fx" aria-hidden="true"><FxSprite id="seal_break" play="once" durationMs={600} /></span>}
             <span className="sp-addressed" aria-hidden="true">To: Management<small>Strictly confidential</small></span>
           </button>
           {s.held > 1 && <span className="sp-second" aria-hidden="true" />}
