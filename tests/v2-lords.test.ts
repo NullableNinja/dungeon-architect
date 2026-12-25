@@ -295,7 +295,8 @@ describe('doc 57 Lords: each new theme has its own loot pool', () => {
 
 describe('doc 57 Lords: golden saves load unchanged', () => {
   const DIRECTORY = 'tests/fixtures/saves';
-  const FILES = (readdirSync(DIRECTORY) as string[]).filter(f => f.endsWith('.json')).sort();
+  // The v0.22 save gate's fixtures (v022-*, 20261225-claude-qa-rex-001) were made on the 13-theme build: no old cycle to keep.
+  const FILES = (readdirSync(DIRECTORY) as string[]).filter(f => f.endsWith('.json') && !f.startsWith('v022-')).sort();
   it('every golden save keeps its themes, Directors and chairs, and every dungeon keeps its loot pool', () => {
     let dungeons = 0;
     for (const file of FILES) {

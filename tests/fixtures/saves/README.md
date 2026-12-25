@@ -31,3 +31,28 @@ npx vitest run tests/save-corpus.test.ts
 ```
 
 Run both commands from the repository root. The second command checks that every fixture loads, preserves its recorded state, round-trips, respects post capacity and completes a raid through the public simulation APIs. The fixture files can also seed the phone smoke tests.
+
+## v0.22 save gate fixtures (doc 65 B4)
+
+Written by `tools/saves/make-golden-saves-v022.ts` against `3e7a5a2` (v0.22.0) with seed `golden-v022` (change `20261225-claude-qa-rex-001`). They carry the save fields added since v0.10.8: the Site Visit at every stage it stops on, the department (Intelligence Division, Field Agents, Field Kit, Chaperones, briefs), board shapes, the 13 themes and their Lords, supervisors, and a raid on a new theme's loot pool. Each decodes to exactly its stored company.
+
+| Fixture | Bytes | Provenance |
+|---|---:|---|
+| `v022-40h.json` | 110,162 | `simulatePacing(golden-v022, 40)`: 28 dungeons on all 13 themes and every board shape, 13 Lords, supervisors on the branches |
+| `v022-raid-lord.json` | 118,044 | 40 h company, Dungeon 12 (Legal) with its own Lord (Hexwrit) seated, raid paused at its first battle |
+| `v022-raid-lord-outcome.json` | 110,702 | The same raid played out with first choices; the statement (Legal loot pool) waiting |
+| `v022-visit-morning.json` | 111,239 | 40 h + the first Site Visit (applicant 0) under Auto: day 2, morning |
+| `v022-visit-roll.json` | 111,246 | Same visit, day 2, roll |
+| `v022-visit-event.json` | 111,481 | Same visit, day 2, event |
+| `v022-visit-dusk.json` | 111,548 | Same visit, day 2, dusk |
+| `v022-visit-pick.json` | 112,344 | Same visit, day 10, pick |
+| `v022-visit-door.json` | 111,934 | Same visit, day 14, door |
+| `v022-visit-over.json` | 112,790 | Same visit, day 28, over (Field Report not filed) |
+| `v022-visit-filed.json` | 111,879 | Same visit, Field Report filed |
+| `v022-intel-agents.json` | 114,031 | 9 visits filed (8 h apart), Intel spent on the Intelligence Division (fo 5, an 3, lo 1), 5 Field Agents, 19 Field Kit items, the Intern Chaperone |
+| `v022-visit-agent-pick.json` | 116,041 | `v022-intel-agents` + a visit by a roster agent (Division gifts, kit, Chaperone) under Auto to its first pick from day 6 |
+
+```sh
+npx vitest run --config tools/saves/vitest.config.ts tools/saves/make-golden-saves-v022.ts
+V022_PROBES=1 V022_OUT=/tmp/v022-fuzz.out npx vitest run tests/audit-probes/v022-save-fuzz.test.ts
+```

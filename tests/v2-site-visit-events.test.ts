@@ -465,7 +465,7 @@ describe('saves and determinism (docs/58 §16 streams)', () => {
   it('every golden save still loads with no Site Visit fields', () => {
     for (const f of (readdirSync('tests/fixtures/saves') as string[]).filter(x => x.endsWith('.json'))) {
       const c = decodeSave(readFileSync(`tests/fixtures/saves/${f}`, 'utf8') as string);
-      expect(c.siteVisit, f).toBeUndefined();
+      if (!f.startsWith('v022-')) expect(c.siteVisit, f).toBeUndefined(); // the v0.22 save gate's fixtures carry a visit on purpose
       expect(decodeSave(encodeSave(c)), f).toEqual(c);
     }
   });
