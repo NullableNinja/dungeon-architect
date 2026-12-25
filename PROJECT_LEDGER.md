@@ -3038,3 +3038,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Delivered 27 Doc 57 source files for Hall of Litigation. The Infernal Contract anchors a modular court-and-library kit, Crypt-order tiles and sixteen open battle stages. The source Director, supervisor and draft text follow the approved cast.
 - All four source gates and the staged ledger guard pass. The Director validator adopts a 33-character limit for this pilot’s canonical Lord name. [Work log](worklogs/codex/20261225-codex-dungeon-legal-001.md).
 - Ready for creative review. Claude owns the art processor and runtime integration. Integrate The Brand Pit first.
+
+<!-- change: 20261225-codex-dungeon-executive-001 -->
+### 20261225-codex-dungeon-executive-001 — art: ND-7, The Executive Floor
+- Date: 2026-12-25 UTC. Codex, queue item 15, branch `codex/dungeon-executive` from Hall of Litigation `bb812bd`.
+- Added the 27 Doc 57 sources (6,939,720 bytes), including six board files, the 16-tile atlas, 16 distinct scenes, Tarquin's strip and bust, Pennywhistle's bust, and draft JSON. The seven delivered dungeon packages pass the four scoped libraries, including 112 stage slots and 203 modular board IDs.
+- Evidence: 390 px stage-and-combatant proofs, dual-surface board and character review, staged ledger and whitespace checks. Character style diagnostics and validator output are in the [work log](worklogs/codex/20261225-codex-dungeon-executive-001.md).
+- Open: Claude processes and wires the source assets and draft text, reconciles shared stage and board manifests with the earlier series, and tests the live scenes.
