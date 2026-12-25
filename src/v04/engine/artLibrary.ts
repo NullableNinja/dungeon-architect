@@ -9,9 +9,15 @@ import type { BossGate, ThemeId, TileId, TrapId } from './types';
 export type StageKind = 'battle' | `boss_${BossGate}`;
 /** Floor band of a stage as fractions of its height (manifest estimates, `estimated: true`). */
 export interface StageFloor { floorTop: number; floorHeight: number; estimated: boolean }
+/** Docs 56/57 battle scene as processed: one of a kit's places for a fight kind, in variant order, with its floor band. */
+export interface StageVariantMeta extends StageFloor { place: string }
+/** A scene with its stages/ file id: `<kit>-<kind>` for variant 1 (the old single-stage name), else `<kit>-<kind>-v<n>`. */
+export interface StageVariant extends StageVariantMeta { file: string; variant: number }
 export interface ArtLibrary {
   ui: { ui: string[]; stat: string[]; rank: string[]; stamp: string[]; texture: string[]; chest: { id: string; baseline: number }[]; background: string[] };
-  biome: { stages: Record<string, Partial<Record<StageKind, StageFloor>>>; tiles: Record<string, string[]>; boards: string[]; divisions: string[] };
+  biome: { stages: Record<string, Partial<Record<StageKind, StageFloor>>>; tiles: Record<string, string[]>; boards: string[]; divisions: string[];
+    /** Docs 56/57: the battle scenes per kit and kind, in variant order (absent or one = the single-stage path). */
+    variants?: Record<string, Partial<Record<StageKind, StageVariantMeta[]>>> };
   gear: { legacy: Record<string, string>; entries: Record<string, { slot: string; family: string; variant: number }> };
   traps: Record<string, { levels: { look: string; minLevel: number }[]; triggered: boolean }>;
   portraits: string[];
@@ -19,6 +25,8 @@ export interface ArtLibrary {
   theme: Record<string, ThemeArt>;
   /** v0.9 WP-02: art-source/paper-kit emblems processed to ui/emblem-<id>.webp (red_tape, winded, goals ...). */
   paperKit: { emblems: string[] };
+  /** Docs 53/57: board kit piece ids by kit (boardkit/<id>.webp), for the board renderer; kinds and sizes: board-library. */
+  boardKit?: Record<string, string[]>;
 }
 export interface ThemeArt { kind: 'surface' | 'edge' | 'seal' | 'stationery' | 'tape' | 'fx'; tile: 'xy' | 'x' | 'none'; alpha: boolean; width: number; height: number; frames?: number; fps?: number; loop?: boolean }
 const EMPTY: ArtLibrary = {
@@ -53,3 +61,31 @@ export const stageFloor = (kit: string, kind: StageKind): StageFloor | null => A
 /** Tile ids a kit's atlas covers (16 per kit: the ten tiles, three gates and three fillers). */
 export const kitTiles = (kit: string): readonly string[] => ART_LIBRARY.biome.tiles[kit] ?? [];
 export const kitHasTile = (kit: string, tile: TileId | BossGate | string) => kitTiles(kit).includes(tile);
+
+// ---------- docs 56/57: battle scene variants (queue items 14 and 15) ----------
+/** FNV-1a 32-bit: a stable string hash (same value in every browser, build and save). */
+function hash32(text: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h >>> 0;
+}
+/**
+ * Which of `count` scenes a fight shows: a pure function of the dungeon number and, for a room fight, its tile index.
+ * The same room always gets the same scene (reloads, saves, replays), and a dungeon's offset is its own, so Basement II
+ * does not repeat Basement's rooms. Room fights step one variant per tile, so rooms within three tiles of each other on
+ * the route never share a scene. Boss gates pick by dungeon number per kind. Nothing here touches the battle or its RNG.
+ */
+export function sceneVariant(count: number, kind: StageKind, dungeon: number, tile?: number): number {
+  if (!(count > 1)) return 0;
+  const base = hash32(`scene:${Math.floor(dungeon)}:${kind}`) % count;
+  const step = kind === 'battle' && tile !== undefined && Number.isFinite(tile) ? Math.max(0, Math.floor(tile)) : 0;
+  return (base + step) % count;
+}
+/** The scenes a kit has for a fight kind (empty when the kit has no variants: callers keep the single-stage path). */
+export const stageVariants = (kit: string, kind: StageKind): readonly StageVariant[] =>
+  (ART_LIBRARY.biome.variants?.[kit]?.[kind] ?? []).map((v, i) => ({ ...v, variant: i + 1, file: i ? `${kit}-${kind}-v${i + 1}` : `${kit}-${kind}` }));
+/** The scene for a fight in dungeon `dungeon` (room fights also by `tile`), or null without variants. */
+export function stageVariantFor(kit: string, kind: StageKind, dungeon: number, tile?: number): StageVariant | null {
+  const list = stageVariants(kit, kind);
+  return list.length ? list[sceneVariant(list.length, kind, dungeon, tile)]! : null;
+}

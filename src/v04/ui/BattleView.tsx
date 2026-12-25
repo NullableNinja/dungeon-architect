@@ -6,7 +6,7 @@ import { skillText } from '../engine/content05';
 import { CLASSES, MONSTERS } from '../engine/data';
 import { SKILL_IDS, type BossGate, type ClassId, type MonsterId, type SkillId, type StatusId } from '../engine/types';
 import { Background, Sprite, UiIcon } from './art';
-import { CharacterSprite, DirectorSprite, EffectSprite, FxSprite, MonsterSprite, StatusIcon, battleStageFloor, battleStageUrl, hasDirectorArt, legacyBattleTheme } from './art05';
+import { CharacterSprite, DirectorSprite, EffectSprite, FxSprite, MonsterSprite, StatusIcon, battleStageFile, battleStageFloor, battleStageUrl, hasDirectorArt, legacyBattleTheme, type BattleScene } from './art05';
 import { fxFor } from '../engine/fx';
 import { beatDelay, EFFECT_MS, groupBeats } from './beats';
 import { buzz, play } from './sound';
@@ -85,7 +85,8 @@ function useFloatsByUnit(floats: Float[], count: number): Float[][] {
 const STATUS_TEXT: Record<string, string> = { stun: 'Stunned!', stunned: 'Stunned!', frozen: 'Frozen!', weaken: 'ATK ↓', execute: 'Laid off!', shatter: 'SHATTER!', glacier: 'Glacier!', revive: 'Back up!' };
 
 /** `stage`: optional background URL that overrides the theme and boss stages (Item Audits use their own stages). */
-export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate, evolved, stage, paused = false, panel }: { battle: BattleResult; speed: number; onDone: () => void; theme?: string; bossGate?: BossGate; evolved?: ReadonlySet<SkillId>; stage?: string; /** v0.10: hold on the first beat (the battle intro) */ paused?: boolean;
+export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate, evolved, stage, paused = false, panel, scene }: { battle: BattleResult; speed: number; onDone: () => void; theme?: string; bossGate?: BossGate; evolved?: ReadonlySet<SkillId>; stage?: string; /** v0.10: hold on the first beat (the battle intro) */ paused?: boolean;
+  /** Docs 56/57: the dungeon and room tile, so the fight shows that room's own scene variant (absent = the kit's single stage) */ scene?: BattleScene;
   /** v1.0 UX pass 2 (readiness #14): the fight panel under the arena (both sides' HP, the stance, the incident warning) */ panel?: { stance: string | null } }) {
   const beats = useMemo(() => groupBeats(battle.events), [battle]);
   const [beat, setBeat] = useState(0);
@@ -183,14 +184,14 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
   useEffect(() => { announce(caption, { priority: 0 }); }, [caption]); // v1.0 W5 R-087: hits, rate-limited (the fight's result is read from the raid log)
   // Art wire: `theme` is the dungeon's art kit (a theme or a division): its biome-library battle / boss stage, else the
   // neutral boss stage at a gate, else the legacy room backdrop. The floor band rides along as data for grounding checks.
-  const bossBg = stage ?? battleStageUrl(theme, bossGate);
-  const floor = stage ? null : battleStageFloor(theme, bossGate);
+  const bossBg = stage ?? battleStageUrl(theme, bossGate, scene);
+  const floor = stage ? null : battleStageFloor(theme, bossGate, scene);
   const motion = { ['--beat' as string]: `${delay}ms`, ['--fx' as string]: `${EFFECT_MS}ms` } as CSSProperties;
   const floatsByUnit = useFloatsByUnit(floats, battle.units.length);
 
   return <section className="v4-battle" aria-label="Auto battle">
     <div className={`v4-arena v5-arena ${shake ? 'v5-shake' : ''}`} data-speed={speed} style={motion}>
-      {bossBg ? <img className="v4-bg-img" src={bossBg} alt="" aria-hidden="true" draggable={false} data-floor-top={floor?.floorTop} style={floor ? { objectPosition: '50% 100%' } : undefined} />
+      {bossBg ? <img className="v4-bg-img" src={bossBg} alt="" aria-hidden="true" draggable={false} data-floor-top={floor?.floorTop} data-stage={stage ? undefined : battleStageFile(theme, bossGate, scene)} style={floor ? { objectPosition: '50% 100%' } : undefined} />
         : <Background id={`battle_${legacyBattleTheme(theme)}`} />}
       {battle.units.map((u, i) => {
         const hit = hitTargets.has(u.id), healed = healTargets.has(u.id), acting = actor === u.id;

@@ -1,5 +1,5 @@
 import { MAX_RANK, MONSTER_LEVEL_CAP, GEAR_MAX_LEVEL } from './data';
-import { themeFor } from './data05';
+import { legacyThemeFor } from './data05';
 import { newDungeon } from './dungeon';
 import { rollCandidates } from './actions';
 import { CONTENT05 } from './content05';
@@ -161,7 +161,7 @@ export function sanitizeWorld<T>(raw: T): T {
     const fraction = (x: unknown) => num(x) && x >= 0 && x < 1;
     const dustOk = isObj(incomeDust) && fraction(incomeDust.gold) && fraction(incomeDust.souls) && fraction(incomeDust.xp);
     return [{
-      ...rest, n, tiles, theme: oneOf(THEME_IDS, d.theme) ? d.theme : themeFor(n),
+      ...rest, n, tiles, theme: oneOf(THEME_IDS, d.theme) ? d.theme : legacyThemeFor(n), // doc 57: a save without one predates the 13-theme cycle
       rooms: isObj(d.rooms) ? d.rooms : {}, bosses: isObj(d.bosses) ? d.bosses : {},
       raidsWon: whole(d.raidsWon), raidsLost: whole(d.raidsLost), cleared: d.cleared === true, manager,
       ...(dustOk ? { incomeDust } : {}),

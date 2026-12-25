@@ -14,7 +14,7 @@ import { classText } from '../../engine/content';
 import { themeText } from '../../engine/content05';
 import { abbreviate } from '../../engine/format';
 import { nemesisIdentity } from '../../engine/nemesis';
-import { THEME_IDS } from '../../engine/types';
+import { ORIGINAL_THEME_IDS as THEME_IDS } from '../../engine/types'; // doc 57: chapters keep the six original themes
 import { UiIcon, uiKitUrl } from '../art';
 import { themeArtUrl } from '../art05';
 import { play } from '../sound';

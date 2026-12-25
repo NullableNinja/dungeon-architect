@@ -4,6 +4,7 @@ import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { equip, grantItem } from '../src/v04/engine/actions';
 import { CONTENT, gearDef } from '../src/v04/engine/content';
 import { assignDirector, directorLevelCost, directorName, DIRECTORS } from '../src/v04/engine/directors';
+import { THEME_IDS } from '../src/v04/engine/types'; // doc 57
 import { cashOutAudit, fightAuditFloor, resolveAuditFloor, startAudit, auditEntryFee } from '../src/v04/engine/audit';
 import { simulateBattle, type BattleMods } from '../src/v04/engine/battle';
 import { startRaid, rollDie } from '../src/v04/engine/raid';
@@ -29,7 +30,7 @@ describe('Directors roster', () => {
   it('lists joined Directors with level, tenure, aura, ability, Level up price and Assign; the rest as vacant seats', () => {
     const c = assignDirector(board(), 1, 'basement');
     const html = renderToStaticMarkup(<DirectorsScreen company={c} act={act} />);
-    expect(html).toContain('2 / 6 seated on the board');
+    expect(html).toContain(`2 / ${THEME_IDS.length} seated on the board`); // doc 57: 13 seats until Tommy picks the boardroom rule
     expect(html).toContain(directorName('basement'));
     expect(html).toContain('Lv 4 / 25');
     expect(html).toContain('Tenure 1 (+10%)');
@@ -39,7 +40,7 @@ describe('Directors roster', () => {
     expect(html).toContain(DIRECTORS.basement.abilityName);
     expect(html).toContain(`${directorLevelCost(4)} souls`);
     expect(html).toContain('Reassign');
-    expect(html.match(/Vacant seat/g)).toHaveLength(4);
+    expect(html.match(/Vacant seat/g)).toHaveLength(THEME_IDS.length - 2); // doc 57: 13 seats, 2 joined
     expect(html).toContain('data-art="true"'); // art wire: director-library portraits
     expect(html).not.toMatch(EMOJI);
   });

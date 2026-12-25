@@ -51,7 +51,7 @@ export function DirectorsScreen({ company, act }: { company: CompanyState; act: 
 function VacantCard({ id }: { id: ThemeId }) {
   return <article className="v7-dir-card" data-locked="true" data-director={id}>
     <div className="v7-dir-head"><DirectorPortrait id={id} locked />
-      <div><h3>Vacant seat</h3><small>Clear a {themeText(id).name} dungeon to recruit {directorName(id)}.</small></div></div>
+      <div><h3>Vacant seat</h3><small>Clear {themeText(id).name.replace(/^The /, 'the ')} to recruit {directorName(id)}.</small>{/* doc 57: names like “The Hold Line” */}</div></div>
     <p className="v7-perk"><b>Aura</b> {DIRECTORS[id].auraText}</p>
   </article>;
 }

@@ -1,5 +1,6 @@
 import type { BossGate, ThemeId, TrapId } from './types';
-import { THEME_IDS } from './types';
+import { ORIGINAL_THEME_IDS, THEME_IDS } from './types';
+import { themeText } from './content05'; // doc 57: dungeonName finds the theme a name belongs to
 import { finiteCap } from './finite'; // v0.9.2 R-002
 
 /** v0.5 Raid Board tuning (DEC-038). Every number lives here; the economy simulator checks the pacing targets. */
@@ -81,8 +82,24 @@ export function alarmGates(n: number): [number, number, number] {
   const step = Math.floor((n - 1) / 2);
   return [0, 1, 2].map(i => Math.min(RAID.alarmMax[i]!, RAID.alarmBase[i]! + step * (i + 1))) as [number, number, number];
 }
+/** The theme a NEW dungeon n is created with: the 13-theme cycle of doc 57 (D7 Level B13, D14 Basement II). */
 export const themeFor = (n: number): ThemeId => THEME_IDS[(n - 1) % THEME_IDS.length]!;
-export const dungeonName = (n: number, themeName: string) => (n > THEME_IDS.length ? `${themeName} ${'I'.repeat(Math.min(3, Math.ceil(n / THEME_IDS.length)))}` : themeName);
+/**
+ * Doc 57 save compatibility: the six-theme cycle every dungeon was created under before the seven new themes. A dungeon
+ * keeps its stored theme; this is only the fallback for a save that has none, and the numbering of those dungeons.
+ */
+export const legacyThemeFor = (n: number): ThemeId => ORIGINAL_THEME_IDS[(n - 1) % ORIGINAL_THEME_IDS.length]!;
+/**
+ * Which visit of its theme dungeon n is (1 = the first). A dungeon whose theme came from the old six-theme cycle (a save
+ * from before doc 57: D7 Basement) keeps that cycle's count, so its name does not change.
+ */
+export const themeVisit = (n: number, theme?: ThemeId): number =>
+  theme && theme !== themeFor(n) && theme === legacyThemeFor(n) ? Math.ceil(n / ORIGINAL_THEME_IDS.length) : Math.ceil(n / THEME_IDS.length);
+/** "Basement", "Basement II", "Basement III" (capped). `theme` defaults to the theme whose name `themeName` is. */
+export const dungeonName = (n: number, themeName: string, theme?: ThemeId): string => {
+  const visit = themeVisit(n, theme ?? THEME_IDS.find(t => themeText(t).name === themeName));
+  return visit > 1 ? `${themeName} ${'I'.repeat(Math.min(3, visit))}` : themeName;
+};
 
 /** Party scale for raid `raid` (1-based) of dungeon n. */
 /**

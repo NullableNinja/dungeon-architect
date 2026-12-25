@@ -129,6 +129,33 @@
      "floorTop": 0.6445,
      "floorHeight": 0.3555,
      "estimated": true
+    },
+    "battle": {
+     "floorTop": 0.6152,
+     "floorHeight": 0.3848,
+     "estimated": false
+    }
+   },
+   "callcentre": {
+    "battle": {
+     "floorTop": 0.6123,
+     "floorHeight": 0.3877,
+     "estimated": false
+    },
+    "boss_mini": {
+     "floorTop": 0.625,
+     "floorHeight": 0.375,
+     "estimated": false
+    },
+    "boss_mid": {
+     "floorTop": 0.5625,
+     "floorHeight": 0.4375,
+     "estimated": false
+    },
+    "boss_final": {
+     "floorTop": 0.6016,
+     "floorHeight": 0.3984,
+     "estimated": false
     }
    },
    "crypt": {
@@ -146,6 +173,33 @@
      "floorTop": 0.6016,
      "floorHeight": 0.3984,
      "estimated": true
+    },
+    "battle": {
+     "floorTop": 0.5898,
+     "floorHeight": 0.4102,
+     "estimated": true
+    }
+   },
+   "executive": {
+    "battle": {
+     "floorTop": 0.5625,
+     "floorHeight": 0.4375,
+     "estimated": false
+    },
+    "boss_mini": {
+     "floorTop": 0.6533,
+     "floorHeight": 0.3467,
+     "estimated": false
+    },
+    "boss_mid": {
+     "floorTop": 0.5625,
+     "floorHeight": 0.4375,
+     "estimated": false
+    },
+    "boss_final": {
+     "floorTop": 0.5625,
+     "floorHeight": 0.4375,
+     "estimated": false
     }
    },
    "foundry": {
@@ -170,6 +224,28 @@
      "estimated": true
     }
    },
+   "hr": {
+    "battle": {
+     "floorTop": 0.6152,
+     "floorHeight": 0.3848,
+     "estimated": false
+    },
+    "boss_mini": {
+     "floorTop": 0.6201,
+     "floorHeight": 0.3799,
+     "estimated": false
+    },
+    "boss_mid": {
+     "floorTop": 0.5625,
+     "floorHeight": 0.4375,
+     "estimated": false
+    },
+    "boss_final": {
+     "floorTop": 0.6348,
+     "floorHeight": 0.3652,
+     "estimated": false
+    }
+   },
    "kitchen": {
     "battle": {
      "floorTop": 0.6094,
@@ -192,6 +268,72 @@
      "estimated": true
     }
    },
+   "legal": {
+    "battle": {
+     "floorTop": 0.5684,
+     "floorHeight": 0.4316,
+     "estimated": false
+    },
+    "boss_mini": {
+     "floorTop": 0.5625,
+     "floorHeight": 0.4375,
+     "estimated": false
+    },
+    "boss_mid": {
+     "floorTop": 0.6006,
+     "floorHeight": 0.3994,
+     "estimated": false
+    },
+    "boss_final": {
+     "floorTop": 0.5625,
+     "floorHeight": 0.4375,
+     "estimated": false
+    }
+   },
+   "marketing": {
+    "battle": {
+     "floorTop": 0.625,
+     "floorHeight": 0.375,
+     "estimated": false
+    },
+    "boss_mini": {
+     "floorTop": 0.625,
+     "floorHeight": 0.375,
+     "estimated": false
+    },
+    "boss_mid": {
+     "floorTop": 0.5859,
+     "floorHeight": 0.4141,
+     "estimated": false
+    },
+    "boss_final": {
+     "floorTop": 0.6016,
+     "floorHeight": 0.3984,
+     "estimated": false
+    }
+   },
+   "parking": {
+    "battle": {
+     "floorTop": 0.6279,
+     "floorHeight": 0.3721,
+     "estimated": false
+    },
+    "boss_mini": {
+     "floorTop": 0.6279,
+     "floorHeight": 0.3721,
+     "estimated": false
+    },
+    "boss_mid": {
+     "floorTop": 0.626,
+     "floorHeight": 0.374,
+     "estimated": false
+    },
+    "boss_final": {
+     "floorTop": 0.6279,
+     "floorHeight": 0.3721,
+     "estimated": false
+    }
+   },
    "postal": {
     "battle": {
      "floorTop": 0.6094,
@@ -212,6 +354,28 @@
      "floorTop": 0.6348,
      "floorHeight": 0.3652,
      "estimated": true
+    }
+   },
+   "servers": {
+    "battle": {
+     "floorTop": 0.6172,
+     "floorHeight": 0.3828,
+     "estimated": false
+    },
+    "boss_mini": {
+     "floorTop": 0.625,
+     "floorHeight": 0.375,
+     "estimated": false
+    },
+    "boss_mid": {
+     "floorTop": 0.625,
+     "floorHeight": 0.375,
+     "estimated": false
+    },
+    "boss_final": {
+     "floorTop": 0.5625,
+     "floorHeight": 0.4375,
+     "estimated": false
     }
    },
    "sewer": {
@@ -273,11 +437,34 @@
      "floorTop": 0.6289,
      "floorHeight": 0.3711,
      "estimated": true
+    },
+    "battle": {
+     "floorTop": 0.6055,
+     "floorHeight": 0.3945,
+     "estimated": true
     }
    }
   },
   "tiles": {
    "basement": [
+    "start",
+    "minion_room",
+    "trap",
+    "vault",
+    "campfire",
+    "shrine",
+    "build",
+    "card_shrine",
+    "memo",
+    "corridor",
+    "mini",
+    "mid",
+    "final",
+    "path",
+    "corner",
+    "prop"
+   ],
+   "callcentre": [
     "start",
     "minion_room",
     "trap",
@@ -313,7 +500,43 @@
     "corner",
     "prop"
    ],
+   "executive": [
+    "start",
+    "minion_room",
+    "trap",
+    "vault",
+    "campfire",
+    "shrine",
+    "build",
+    "card_shrine",
+    "memo",
+    "corridor",
+    "mini",
+    "mid",
+    "final",
+    "path",
+    "corner",
+    "prop"
+   ],
    "foundry": [
+    "start",
+    "minion_room",
+    "trap",
+    "vault",
+    "campfire",
+    "shrine",
+    "build",
+    "card_shrine",
+    "memo",
+    "corridor",
+    "mini",
+    "mid",
+    "final",
+    "path",
+    "corner",
+    "prop"
+   ],
+   "hr": [
     "start",
     "minion_room",
     "trap",
@@ -349,6 +572,60 @@
     "grill",
     "path"
    ],
+   "legal": [
+    "start",
+    "minion_room",
+    "trap",
+    "vault",
+    "campfire",
+    "shrine",
+    "build",
+    "card_shrine",
+    "memo",
+    "corridor",
+    "mini",
+    "mid",
+    "final",
+    "path",
+    "corner",
+    "prop"
+   ],
+   "marketing": [
+    "start",
+    "minion_room",
+    "trap",
+    "vault",
+    "campfire",
+    "shrine",
+    "build",
+    "card_shrine",
+    "memo",
+    "corridor",
+    "mini",
+    "mid",
+    "final",
+    "path",
+    "corner",
+    "prop"
+   ],
+   "parking": [
+    "start",
+    "minion_room",
+    "trap",
+    "vault",
+    "campfire",
+    "shrine",
+    "build",
+    "card_shrine",
+    "memo",
+    "corridor",
+    "mini",
+    "mid",
+    "final",
+    "path",
+    "corner",
+    "prop"
+   ],
    "postal": [
     "start",
     "minion_room",
@@ -366,6 +643,24 @@
     "sorting",
     "dead_letter",
     "path"
+   ],
+   "servers": [
+    "start",
+    "minion_room",
+    "trap",
+    "vault",
+    "campfire",
+    "shrine",
+    "build",
+    "card_shrine",
+    "memo",
+    "corridor",
+    "mini",
+    "mid",
+    "final",
+    "path",
+    "corner",
+    "prop"
    ],
    "sewer": [
     "start",
@@ -429,7 +724,1599 @@
   "divisions": [
    "postal",
    "kitchen"
-  ]
+  ],
+  "variants": {
+   "basement": {
+    "battle": [
+     {
+      "place": "The Boiler Annex",
+      "floorTop": 0.6152,
+      "floorHeight": 0.3848,
+      "estimated": false
+     },
+     {
+      "place": "The Mop Closet Bullpen",
+      "floorTop": 0.6494,
+      "floorHeight": 0.3506,
+      "estimated": false
+     },
+     {
+      "place": "The Fuse Room",
+      "floorTop": 0.6143,
+      "floorHeight": 0.3857,
+      "estimated": false
+     },
+     {
+      "place": "Lost Property Cage",
+      "floorTop": 0.5879,
+      "floorHeight": 0.4121,
+      "estimated": false
+     }
+    ],
+    "boss_mini": [
+     {
+      "place": "the supervisor's kiosk",
+      "floorTop": 0.625,
+      "floorHeight": 0.375,
+      "estimated": true
+     },
+     {
+      "place": "The Valve Desk",
+      "floorTop": 0.6543,
+      "floorHeight": 0.3457,
+      "estimated": false
+     },
+     {
+      "place": "The Timecard Booth",
+      "floorTop": 0.5801,
+      "floorHeight": 0.4199,
+      "estimated": false
+     },
+     {
+      "place": "The Break Room",
+      "floorTop": 0.6689,
+      "floorHeight": 0.3311,
+      "estimated": false
+     }
+    ],
+    "boss_mid": [
+     {
+      "place": "the pressure gate",
+      "floorTop": 0.582,
+      "floorHeight": 0.418,
+      "estimated": true
+     },
+     {
+      "place": "The Pump Hall",
+      "floorTop": 0.6074,
+      "floorHeight": 0.3926,
+      "estimated": false
+     },
+     {
+      "place": "The Facilities Office",
+      "floorTop": 0.6357,
+      "floorHeight": 0.3643,
+      "estimated": false
+     },
+     {
+      "place": "The Steam Manifold",
+      "floorTop": 0.584,
+      "floorHeight": 0.416,
+      "estimated": false
+     }
+    ],
+    "boss_final": [
+     {
+      "place": "the boiler heart",
+      "floorTop": 0.6445,
+      "floorHeight": 0.3555,
+      "estimated": true
+     },
+     {
+      "place": "The Boiler Throne",
+      "floorTop": 0.627,
+      "floorHeight": 0.373,
+      "estimated": false
+     },
+     {
+      "place": "Main Boiler Floor",
+      "floorTop": 0.6309,
+      "floorHeight": 0.3691,
+      "estimated": false
+     },
+     {
+      "place": "The Founding Office",
+      "floorTop": 0.6504,
+      "floorHeight": 0.3496,
+      "estimated": false
+     }
+    ]
+   },
+   "callcentre": {
+    "battle": [
+     {
+      "place": "The Cubicle Farm",
+      "floorTop": 0.6123,
+      "floorHeight": 0.3877,
+      "estimated": false
+     },
+     {
+      "place": "The Headset Wall",
+      "floorTop": 0.5957,
+      "floorHeight": 0.4043,
+      "estimated": false
+     },
+     {
+      "place": "The Break-Out Booths",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     },
+     {
+      "place": "The Endless Aisle",
+      "floorTop": 0.6426,
+      "floorHeight": 0.3574,
+      "estimated": false
+     }
+    ],
+    "boss_mini": [
+     {
+      "place": "The Team Leader\u2019s Desk",
+      "floorTop": 0.625,
+      "floorHeight": 0.375,
+      "estimated": false
+     },
+     {
+      "place": "The Quality Monitoring Booth",
+      "floorTop": 0.6006,
+      "floorHeight": 0.3994,
+      "estimated": false
+     },
+     {
+      "place": "The Script Library",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     },
+     {
+      "place": "The Survey Kiosk",
+      "floorTop": 0.5859,
+      "floorHeight": 0.4141,
+      "estimated": false
+     }
+    ],
+    "boss_mid": [
+     {
+      "place": "The Escalation Suite",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     },
+     {
+      "place": "The Training Room",
+      "floorTop": 0.6016,
+      "floorHeight": 0.3984,
+      "estimated": false
+     },
+     {
+      "place": "The Hold Music Studio",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     },
+     {
+      "place": "The Wallboard Hall",
+      "floorTop": 0.5859,
+      "floorHeight": 0.4141,
+      "estimated": false
+     }
+    ],
+    "boss_final": [
+     {
+      "place": "The Switchboard",
+      "floorTop": 0.6016,
+      "floorHeight": 0.3984,
+      "estimated": false
+     },
+     {
+      "place": "The Hold Queue",
+      "floorTop": 0.5889,
+      "floorHeight": 0.4111,
+      "estimated": false
+     },
+     {
+      "place": "The Complaints Furnace",
+      "floorTop": 0.6416,
+      "floorHeight": 0.3584,
+      "estimated": false
+     },
+     {
+      "place": "The Call Recording Archive",
+      "floorTop": 0.5693,
+      "floorHeight": 0.4307,
+      "estimated": false
+     }
+    ]
+   },
+   "crypt": {
+    "battle": [
+     {
+      "place": "The Vestry",
+      "floorTop": 0.5898,
+      "floorHeight": 0.4102,
+      "estimated": true
+     },
+     {
+      "place": "The Urn Store",
+      "floorTop": 0.584,
+      "floorHeight": 0.416,
+      "estimated": false
+     },
+     {
+      "place": "The Filing Catacomb",
+      "floorTop": 0.6553,
+      "floorHeight": 0.3447,
+      "estimated": false
+     },
+     {
+      "place": "The Overflow Ossuary",
+      "floorTop": 0.6191,
+      "floorHeight": 0.3809,
+      "estimated": false
+     }
+    ],
+    "boss_mini": [
+     {
+      "place": "the clerk's altar",
+      "floorTop": 0.625,
+      "floorHeight": 0.375,
+      "estimated": true
+     },
+     {
+      "place": "The Reading Room",
+      "floorTop": 0.6465,
+      "floorHeight": 0.3535,
+      "estimated": false
+     },
+     {
+      "place": "Lost and Found of Souls",
+      "floorTop": 0.6436,
+      "floorHeight": 0.3564,
+      "estimated": false
+     },
+     {
+      "place": "The Notary's Niche",
+      "floorTop": 0.6592,
+      "floorHeight": 0.3408,
+      "estimated": false
+     }
+    ],
+    "boss_mid": [
+     {
+      "place": "the doors of arrears",
+      "floorTop": 0.6172,
+      "floorHeight": 0.3828,
+      "estimated": true
+     },
+     {
+      "place": "The Chapel of Minutes",
+      "floorTop": 0.6729,
+      "floorHeight": 0.3271,
+      "estimated": false
+     },
+     {
+      "place": "The Mausoleum Boardroom",
+      "floorTop": 0.6309,
+      "floorHeight": 0.3691,
+      "estimated": false
+     },
+     {
+      "place": "The Embalming Office",
+      "floorTop": 0.6133,
+      "floorHeight": 0.3867,
+      "estimated": false
+     }
+    ],
+    "boss_final": [
+     {
+      "place": "the heart reliquary",
+      "floorTop": 0.6016,
+      "floorHeight": 0.3984,
+      "estimated": true
+     },
+     {
+      "place": "The Great Filing Sarcophagus",
+      "floorTop": 0.5684,
+      "floorHeight": 0.4316,
+      "estimated": false
+     },
+     {
+      "place": "The Hall of Overdue Notices",
+      "floorTop": 0.6387,
+      "floorHeight": 0.3613,
+      "estimated": false
+     },
+     {
+      "place": "The Countess's Archive",
+      "floorTop": 0.6133,
+      "floorHeight": 0.3867,
+      "estimated": false
+     }
+    ]
+   },
+   "executive": {
+    "battle": [
+     {
+      "place": "The Open-Plan Lounge",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     },
+     {
+      "place": "The Golf Simulator",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     },
+     {
+      "place": "The Wine Cellar",
+      "floorTop": 0.5566,
+      "floorHeight": 0.4434,
+      "estimated": false
+     },
+     {
+      "place": "The Glass Corridor",
+      "floorTop": 0.667,
+      "floorHeight": 0.333,
+      "estimated": false
+     }
+    ],
+    "boss_mini": [
+     {
+      "place": "The Assistant's Desk",
+      "floorTop": 0.6533,
+      "floorHeight": 0.3467,
+      "estimated": false
+     },
+     {
+      "place": "The Cocktail Bar",
+      "floorTop": 0.6738,
+      "floorHeight": 0.3262,
+      "estimated": false
+     },
+     {
+      "place": "The Private Lift",
+      "floorTop": 0.5713,
+      "floorHeight": 0.4287,
+      "estimated": false
+     },
+     {
+      "place": "The Trophy Cabinet",
+      "floorTop": 0.6016,
+      "floorHeight": 0.3984,
+      "estimated": false
+     }
+    ],
+    "boss_mid": [
+     {
+      "place": "The Boardroom",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     },
+     {
+      "place": "The Putting Green",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     },
+     {
+      "place": "The Helipad Lobby",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     },
+     {
+      "place": "The Portrait Gallery",
+      "floorTop": 0.6113,
+      "floorHeight": 0.3887,
+      "estimated": false
+     }
+    ],
+    "boss_final": [
+     {
+      "place": "The Corner Office",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     },
+     {
+      "place": "The Penthouse Terrace over the lava lake",
+      "floorTop": 0.5723,
+      "floorHeight": 0.4277,
+      "estimated": false
+     },
+     {
+      "place": "The Chairman's Study",
+      "floorTop": 0.6113,
+      "floorHeight": 0.3887,
+      "estimated": false
+     },
+     {
+      "place": "The Bonus Pool",
+      "floorTop": 0.582,
+      "floorHeight": 0.418,
+      "estimated": false
+     }
+    ]
+   },
+   "foundry": {
+    "battle": [
+     {
+      "place": "the forge floor",
+      "floorTop": 0.582,
+      "floorHeight": 0.418,
+      "estimated": true
+     },
+     {
+      "place": "The Casting Line",
+      "floorTop": 0.6475,
+      "floorHeight": 0.3525,
+      "estimated": false
+     },
+     {
+      "place": "The Slag Yard",
+      "floorTop": 0.6406,
+      "floorHeight": 0.3594,
+      "estimated": false
+     },
+     {
+      "place": "The Tool Crib",
+      "floorTop": 0.583,
+      "floorHeight": 0.417,
+      "estimated": false
+     }
+    ],
+    "boss_mini": [
+     {
+      "place": "the anvil office",
+      "floorTop": 0.6152,
+      "floorHeight": 0.3848,
+      "estimated": true
+     },
+     {
+      "place": "The Punch Clock",
+      "floorTop": 0.6533,
+      "floorHeight": 0.3467,
+      "estimated": false
+     },
+     {
+      "place": "The Quality Control Bench",
+      "floorTop": 0.6572,
+      "floorHeight": 0.3428,
+      "estimated": false
+     },
+     {
+      "place": "The Safety Office",
+      "floorTop": 0.5664,
+      "floorHeight": 0.4336,
+      "estimated": false
+     }
+    ],
+    "boss_mid": [
+     {
+      "place": "the gear gate",
+      "floorTop": 0.6133,
+      "floorHeight": 0.3867,
+      "estimated": true
+     },
+     {
+      "place": "The Crane Bay",
+      "floorTop": 0.5654,
+      "floorHeight": 0.4346,
+      "estimated": false
+     },
+     {
+      "place": "The Bellows Hall",
+      "floorTop": 0.6143,
+      "floorHeight": 0.3857,
+      "estimated": false
+     },
+     {
+      "place": "The Shift Manager's Gantry",
+      "floorTop": 0.5664,
+      "floorHeight": 0.4336,
+      "estimated": false
+     }
+    ],
+    "boss_final": [
+     {
+      "place": "the heart furnace",
+      "floorTop": 0.6641,
+      "floorHeight": 0.3359,
+      "estimated": true
+     },
+     {
+      "place": "The Forge Hearth",
+      "floorTop": 0.6289,
+      "floorHeight": 0.3711,
+      "estimated": false
+     },
+     {
+      "place": "The Crucible Pour",
+      "floorTop": 0.6074,
+      "floorHeight": 0.3926,
+      "estimated": false
+     },
+     {
+      "place": "The Overtime Engine",
+      "floorTop": 0.5801,
+      "floorHeight": 0.4199,
+      "estimated": false
+     }
+    ]
+   },
+   "hr": {
+    "battle": [
+     {
+      "place": "The Interview Room",
+      "floorTop": 0.6152,
+      "floorHeight": 0.3848,
+      "estimated": false
+     },
+     {
+      "place": "The Training Video Lounge",
+      "floorTop": 0.5967,
+      "floorHeight": 0.4033,
+      "estimated": false
+     },
+     {
+      "place": "The Complaints Filing",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     },
+     {
+      "place": "The Onboarding Corridor",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     }
+    ],
+    "boss_mini": [
+     {
+      "place": "The Reception Desk",
+      "floorTop": 0.6201,
+      "floorHeight": 0.3799,
+      "estimated": false
+     },
+     {
+      "place": "The Exit Interview Booth",
+      "floorTop": 0.5889,
+      "floorHeight": 0.4111,
+      "estimated": false
+     },
+     {
+      "place": "The Benefits Counter",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     },
+     {
+      "place": "The Wellness Corner",
+      "floorTop": 0.6494,
+      "floorHeight": 0.3506,
+      "estimated": false
+     }
+    ],
+    "boss_mid": [
+     {
+      "place": "The Disciplinary Hearing",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     },
+     {
+      "place": "The Team-Building Hall",
+      "floorTop": 0.5977,
+      "floorHeight": 0.4023,
+      "estimated": false
+     },
+     {
+      "place": "The Policy Library",
+      "floorTop": 0.5664,
+      "floorHeight": 0.4336,
+      "estimated": false
+     },
+     {
+      "place": "The Trust Fall Platform",
+      "floorTop": 0.5645,
+      "floorHeight": 0.4355,
+      "estimated": false
+     }
+    ],
+    "boss_final": [
+     {
+      "place": "The Complaints Box",
+      "floorTop": 0.6348,
+      "floorHeight": 0.3652,
+      "estimated": false
+     },
+     {
+      "place": "The Personnel Archive",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     },
+     {
+      "place": "The Mandatory Fun Ballroom",
+      "floorTop": 0.5645,
+      "floorHeight": 0.4355,
+      "estimated": false
+     },
+     {
+      "place": "The Performance Review Throne",
+      "floorTop": 0.5684,
+      "floorHeight": 0.4316,
+      "estimated": false
+     }
+    ]
+   },
+   "kitchen": {
+    "battle": [
+     {
+      "place": "the line",
+      "floorTop": 0.6094,
+      "floorHeight": 0.3906,
+      "estimated": true
+     },
+     {
+      "place": "The Walk-in Cooler",
+      "floorTop": 0.6738,
+      "floorHeight": 0.3262,
+      "estimated": false
+     },
+     {
+      "place": "The Pot Wash",
+      "floorTop": 0.6074,
+      "floorHeight": 0.3926,
+      "estimated": false
+     },
+     {
+      "place": "The Pastry Station",
+      "floorTop": 0.5898,
+      "floorHeight": 0.4102,
+      "estimated": false
+     }
+    ],
+    "boss_mini": [
+     {
+      "place": "the range",
+      "floorTop": 0.623,
+      "floorHeight": 0.377,
+      "estimated": true
+     },
+     {
+      "place": "The Expo Window",
+      "floorTop": 0.6074,
+      "floorHeight": 0.3926,
+      "estimated": false
+     },
+     {
+      "place": "The Spice Pantry",
+      "floorTop": 0.623,
+      "floorHeight": 0.377,
+      "estimated": false
+     },
+     {
+      "place": "The Staff Meal Table",
+      "floorTop": 0.5996,
+      "floorHeight": 0.4004,
+      "estimated": false
+     }
+    ],
+    "boss_mid": [
+     {
+      "place": "the dining room door",
+      "floorTop": 0.6348,
+      "floorHeight": 0.3652,
+      "estimated": true
+     },
+     {
+      "place": "The Banquet Hall",
+      "floorTop": 0.6738,
+      "floorHeight": 0.3262,
+      "estimated": false
+     },
+     {
+      "place": "The Butchery",
+      "floorTop": 0.6113,
+      "floorHeight": 0.3887,
+      "estimated": false
+     },
+     {
+      "place": "The Grill Pit",
+      "floorTop": 0.6211,
+      "floorHeight": 0.3789,
+      "estimated": false
+     }
+    ],
+    "boss_final": [
+     {
+      "place": "the heart oven",
+      "floorTop": 0.5859,
+      "floorHeight": 0.4141,
+      "estimated": true
+     },
+     {
+      "place": "The Pass",
+      "floorTop": 0.6738,
+      "floorHeight": 0.3262,
+      "estimated": false
+     },
+     {
+      "place": "The Hellfire Rotisserie",
+      "floorTop": 0.6045,
+      "floorHeight": 0.3955,
+      "estimated": false
+     },
+     {
+      "place": "The Chef's Table",
+      "floorTop": 0.584,
+      "floorHeight": 0.416,
+      "estimated": false
+     }
+    ]
+   },
+   "legal": {
+    "battle": [
+     {
+      "place": "The Law Library",
+      "floorTop": 0.5684,
+      "floorHeight": 0.4316,
+      "estimated": false
+     },
+     {
+      "place": "The Contract Stacks",
+      "floorTop": 0.5918,
+      "floorHeight": 0.4082,
+      "estimated": false
+     },
+     {
+      "place": "The Deposition Room",
+      "floorTop": 0.5693,
+      "floorHeight": 0.4307,
+      "estimated": false
+     },
+     {
+      "place": "The Corridor of Appeals",
+      "floorTop": 0.583,
+      "floorHeight": 0.417,
+      "estimated": false
+     }
+    ],
+    "boss_mini": [
+     {
+      "place": "The Clerk\u2019s Counter",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     },
+     {
+      "place": "The Notary Desk",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     },
+     {
+      "place": "The Evidence Locker",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     },
+     {
+      "place": "The Witness Stand",
+      "floorTop": 0.5645,
+      "floorHeight": 0.4355,
+      "estimated": false
+     }
+    ],
+    "boss_mid": [
+     {
+      "place": "The Courtroom",
+      "floorTop": 0.6006,
+      "floorHeight": 0.3994,
+      "estimated": false
+     },
+     {
+      "place": "The Jury Box",
+      "floorTop": 0.5918,
+      "floorHeight": 0.4082,
+      "estimated": false
+     },
+     {
+      "place": "The Sealing Chamber",
+      "floorTop": 0.5674,
+      "floorHeight": 0.4326,
+      "estimated": false
+     },
+     {
+      "place": "The Archive of Precedent",
+      "floorTop": 0.6436,
+      "floorHeight": 0.3564,
+      "estimated": false
+     }
+    ],
+    "boss_final": [
+     {
+      "place": "The Infernal Contract",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     },
+     {
+      "place": "The Supreme Bench",
+      "floorTop": 0.584,
+      "floorHeight": 0.416,
+      "estimated": false
+     },
+     {
+      "place": "The Signing Chamber",
+      "floorTop": 0.6523,
+      "floorHeight": 0.3477,
+      "estimated": false
+     },
+     {
+      "place": "The Vault of Fine Print",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     }
+    ]
+   },
+   "marketing": {
+    "battle": [
+     {
+      "place": "The Mood Board Studio",
+      "floorTop": 0.625,
+      "floorHeight": 0.375,
+      "estimated": false
+     },
+     {
+      "place": "The Mascot Costume Room",
+      "floorTop": 0.625,
+      "floorHeight": 0.375,
+      "estimated": false
+     },
+     {
+      "place": "The Print Shop",
+      "floorTop": 0.5938,
+      "floorHeight": 0.4062,
+      "estimated": false
+     },
+     {
+      "place": "The Billboard Alley",
+      "floorTop": 0.625,
+      "floorHeight": 0.375,
+      "estimated": false
+     }
+    ],
+    "boss_mini": [
+     {
+      "place": "The Social Media Desk",
+      "floorTop": 0.625,
+      "floorHeight": 0.375,
+      "estimated": false
+     },
+     {
+      "place": "The Focus Group Mirror",
+      "floorTop": 0.6016,
+      "floorHeight": 0.3984,
+      "estimated": false
+     },
+     {
+      "place": "The Swag Cupboard",
+      "floorTop": 0.5859,
+      "floorHeight": 0.4141,
+      "estimated": false
+     },
+     {
+      "place": "The Jingle Booth",
+      "floorTop": 0.625,
+      "floorHeight": 0.375,
+      "estimated": false
+     }
+    ],
+    "boss_mid": [
+     {
+      "place": "The Pitch Room",
+      "floorTop": 0.5859,
+      "floorHeight": 0.4141,
+      "estimated": false
+     },
+     {
+      "place": "The Photo Studio",
+      "floorTop": 0.625,
+      "floorHeight": 0.375,
+      "estimated": false
+     },
+     {
+      "place": "The Neon Workshop",
+      "floorTop": 0.625,
+      "floorHeight": 0.375,
+      "estimated": false
+     },
+     {
+      "place": "The Launch Stage",
+      "floorTop": 0.5859,
+      "floorHeight": 0.4141,
+      "estimated": false
+     }
+    ],
+    "boss_final": [
+     {
+      "place": "The Hype Engine",
+      "floorTop": 0.6016,
+      "floorHeight": 0.3984,
+      "estimated": false
+     },
+     {
+      "place": "The Campaign War Room",
+      "floorTop": 0.6016,
+      "floorHeight": 0.3984,
+      "estimated": false
+     },
+     {
+      "place": "The Red Carpet",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     },
+     {
+      "place": "The Brand Shrine",
+      "floorTop": 0.625,
+      "floorHeight": 0.375,
+      "estimated": false
+     }
+    ]
+   },
+   "parking": {
+    "battle": [
+     {
+      "place": "Bay 13B",
+      "floorTop": 0.6279,
+      "floorHeight": 0.3721,
+      "estimated": false
+     },
+     {
+      "place": "The Trolley Graveyard",
+      "floorTop": 0.5801,
+      "floorHeight": 0.4199,
+      "estimated": false
+     },
+     {
+      "place": "The Stairwell Landing",
+      "floorTop": 0.5684,
+      "floorHeight": 0.4316,
+      "estimated": false
+     },
+     {
+      "place": "The Endless Ramp",
+      "floorTop": 0.6279,
+      "floorHeight": 0.3721,
+      "estimated": false
+     }
+    ],
+    "boss_mini": [
+     {
+      "place": "The Pay Machine",
+      "floorTop": 0.6279,
+      "floorHeight": 0.3721,
+      "estimated": false
+     },
+     {
+      "place": "The Attendant\u2019s Booth",
+      "floorTop": 0.6309,
+      "floorHeight": 0.3691,
+      "estimated": false
+     },
+     {
+      "place": "The Lost Ticket Office",
+      "floorTop": 0.5615,
+      "floorHeight": 0.4385,
+      "estimated": false
+     },
+     {
+      "place": "The Valet Stand",
+      "floorTop": 0.6299,
+      "floorHeight": 0.3701,
+      "estimated": false
+     }
+    ],
+    "boss_mid": [
+     {
+      "place": "The Barrier Gate",
+      "floorTop": 0.626,
+      "floorHeight": 0.374,
+      "estimated": false
+     },
+     {
+      "place": "The Car Wash",
+      "floorTop": 0.5615,
+      "floorHeight": 0.4385,
+      "estimated": false
+     },
+     {
+      "place": "The Clamp Pound",
+      "floorTop": 0.5615,
+      "floorHeight": 0.4385,
+      "estimated": false
+     },
+     {
+      "place": "The Loading Bay",
+      "floorTop": 0.5771,
+      "floorHeight": 0.4229,
+      "estimated": false
+     }
+    ],
+    "boss_final": [
+     {
+      "place": "The Ticket Barrier",
+      "floorTop": 0.6279,
+      "floorHeight": 0.3721,
+      "estimated": false
+     },
+     {
+      "place": "The Lowest Level",
+      "floorTop": 0.5781,
+      "floorHeight": 0.4219,
+      "estimated": false
+     },
+     {
+      "place": "The Lift Shaft",
+      "floorTop": 0.6279,
+      "floorHeight": 0.3721,
+      "estimated": false
+     },
+     {
+      "place": "The Reserved Space",
+      "floorTop": 0.6279,
+      "floorHeight": 0.3721,
+      "estimated": false
+     }
+    ]
+   },
+   "postal": {
+    "battle": [
+     {
+      "place": "the sorting hall",
+      "floorTop": 0.6094,
+      "floorHeight": 0.3906,
+      "estimated": true
+     },
+     {
+      "place": "The Parcel Belt",
+      "floorTop": 0.6562,
+      "floorHeight": 0.3438,
+      "estimated": false
+     },
+     {
+      "place": "The Dead Letter Office",
+      "floorTop": 0.6475,
+      "floorHeight": 0.3525,
+      "estimated": false
+     },
+     {
+      "place": "The Franking Room",
+      "floorTop": 0.5938,
+      "floorHeight": 0.4062,
+      "estimated": false
+     }
+    ],
+    "boss_mini": [
+     {
+      "place": "the counter",
+      "floorTop": 0.6172,
+      "floorHeight": 0.3828,
+      "estimated": true
+     },
+     {
+      "place": "The Weighing Station",
+      "floorTop": 0.6562,
+      "floorHeight": 0.3438,
+      "estimated": false
+     },
+     {
+      "place": "The Pneumatic Exchange",
+      "floorTop": 0.584,
+      "floorHeight": 0.416,
+      "estimated": false
+     },
+     {
+      "place": "The Returns Desk",
+      "floorTop": 0.6738,
+      "floorHeight": 0.3262,
+      "estimated": false
+     }
+    ],
+    "boss_mid": [
+     {
+      "place": "the registered mail gate",
+      "floorTop": 0.5977,
+      "floorHeight": 0.4023,
+      "estimated": true
+     },
+     {
+      "place": "Pigeonhole Canyon",
+      "floorTop": 0.6738,
+      "floorHeight": 0.3262,
+      "estimated": false
+     },
+     {
+      "place": "The Stamp Press",
+      "floorTop": 0.583,
+      "floorHeight": 0.417,
+      "estimated": false
+     },
+     {
+      "place": "The Customs Hall",
+      "floorTop": 0.6738,
+      "floorHeight": 0.3262,
+      "estimated": false
+     }
+    ],
+    "boss_final": [
+     {
+      "place": "the heart of the sorter",
+      "floorTop": 0.6348,
+      "floorHeight": 0.3652,
+      "estimated": true
+     },
+     {
+      "place": "The Sorting Engine",
+      "floorTop": 0.6738,
+      "floorHeight": 0.3262,
+      "estimated": false
+     },
+     {
+      "place": "The Eternal Queue",
+      "floorTop": 0.5967,
+      "floorHeight": 0.4033,
+      "estimated": false
+     },
+     {
+      "place": "The Undeliverable Vault",
+      "floorTop": 0.6738,
+      "floorHeight": 0.3262,
+      "estimated": false
+     }
+    ]
+   },
+   "servers": {
+    "battle": [
+     {
+      "place": "The Rack Aisle",
+      "floorTop": 0.6172,
+      "floorHeight": 0.3828,
+      "estimated": false
+     },
+     {
+      "place": "The Cable Tray Crawl",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     },
+     {
+      "place": "The Cooling Loop",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     },
+     {
+      "place": "The Cold Aisle",
+      "floorTop": 0.625,
+      "floorHeight": 0.375,
+      "estimated": false
+     }
+    ],
+    "boss_mini": [
+     {
+      "place": "The Helpdesk",
+      "floorTop": 0.625,
+      "floorHeight": 0.375,
+      "estimated": false
+     },
+     {
+      "place": "The Ticket Spike Wall",
+      "floorTop": 0.625,
+      "floorHeight": 0.375,
+      "estimated": false
+     },
+     {
+      "place": "The Patch Bench",
+      "floorTop": 0.625,
+      "floorHeight": 0.375,
+      "estimated": false
+     },
+     {
+      "place": "The Backup Tape Cage",
+      "floorTop": 0.5938,
+      "floorHeight": 0.4062,
+      "estimated": false
+     }
+    ],
+    "boss_mid": [
+     {
+      "place": "The Network Core",
+      "floorTop": 0.625,
+      "floorHeight": 0.375,
+      "estimated": false
+     },
+     {
+      "place": "The Firewall",
+      "floorTop": 0.625,
+      "floorHeight": 0.375,
+      "estimated": false
+     },
+     {
+      "place": "The Lava Chiller",
+      "floorTop": 0.625,
+      "floorHeight": 0.375,
+      "estimated": false
+     },
+     {
+      "place": "The Server Cathedral",
+      "floorTop": 0.5703,
+      "floorHeight": 0.4297,
+      "estimated": false
+     }
+    ],
+    "boss_final": [
+     {
+      "place": "The Mainframe",
+      "floorTop": 0.5625,
+      "floorHeight": 0.4375,
+      "estimated": false
+     },
+     {
+      "place": "The Data Lake",
+      "floorTop": 0.6172,
+      "floorHeight": 0.3828,
+      "estimated": false
+     },
+     {
+      "place": "The Root Directory",
+      "floorTop": 0.5781,
+      "floorHeight": 0.4219,
+      "estimated": false
+     },
+     {
+      "place": "The Blue Screen Chamber",
+      "floorTop": 0.5859,
+      "floorHeight": 0.4141,
+      "estimated": false
+     }
+    ]
+   },
+   "sewer": {
+    "battle": [
+     {
+      "place": "the valve junction",
+      "floorTop": 0.6094,
+      "floorHeight": 0.3906,
+      "estimated": true
+     },
+     {
+      "place": "The Overflow Channel",
+      "floorTop": 0.6211,
+      "floorHeight": 0.3789,
+      "estimated": false
+     },
+     {
+      "place": "The Grate Gallery",
+      "floorTop": 0.5654,
+      "floorHeight": 0.4346,
+      "estimated": false
+     },
+     {
+      "place": "Lost Ducks Office",
+      "floorTop": 0.5713,
+      "floorHeight": 0.4287,
+      "estimated": false
+     }
+    ],
+    "boss_mini": [
+     {
+      "place": "the inspection booth",
+      "floorTop": 0.6094,
+      "floorHeight": 0.3906,
+      "estimated": true
+     },
+     {
+      "place": "The Pump Kiosk",
+      "floorTop": 0.6514,
+      "floorHeight": 0.3486,
+      "estimated": false
+     },
+     {
+      "place": "The Flood Desk",
+      "floorTop": 0.5684,
+      "floorHeight": 0.4316,
+      "estimated": false
+     },
+     {
+      "place": "The Lock Keeper's Hut",
+      "floorTop": 0.5918,
+      "floorHeight": 0.4082,
+      "estimated": false
+     }
+    ],
+    "boss_mid": [
+     {
+      "place": "the outflow gate",
+      "floorTop": 0.5928,
+      "floorHeight": 0.4072,
+      "estimated": true
+     },
+     {
+      "place": "The Cistern",
+      "floorTop": 0.5752,
+      "floorHeight": 0.4248,
+      "estimated": false
+     },
+     {
+      "place": "The Settling Tanks",
+      "floorTop": 0.5928,
+      "floorHeight": 0.4072,
+      "estimated": false
+     },
+     {
+      "place": "The Clog Shrine",
+      "floorTop": 0.5684,
+      "floorHeight": 0.4316,
+      "estimated": false
+     }
+    ],
+    "boss_final": [
+     {
+      "place": "the heart pumpworks",
+      "floorTop": 0.6191,
+      "floorHeight": 0.3809,
+      "estimated": true
+     },
+     {
+      "place": "The Cistern Sluice",
+      "floorTop": 0.6455,
+      "floorHeight": 0.3545,
+      "estimated": false
+     },
+     {
+      "place": "The Sludge Throne",
+      "floorTop": 0.5957,
+      "floorHeight": 0.4043,
+      "estimated": false
+     },
+     {
+      "place": "The Treatment Plant",
+      "floorTop": 0.5791,
+      "floorHeight": 0.4209,
+      "estimated": false
+     }
+    ]
+   },
+   "tower": {
+    "battle": [
+     {
+      "place": "the crystal library",
+      "floorTop": 0.6133,
+      "floorHeight": 0.3867,
+      "estimated": true
+     },
+     {
+      "place": "The Potion Lab",
+      "floorTop": 0.6738,
+      "floorHeight": 0.3262,
+      "estimated": false
+     },
+     {
+      "place": "The Scroll Copy Room",
+      "floorTop": 0.6719,
+      "floorHeight": 0.3281,
+      "estimated": false
+     },
+     {
+      "place": "The Spiral Stair Landing",
+      "floorTop": 0.6035,
+      "floorHeight": 0.3965,
+      "estimated": false
+     }
+    ],
+    "boss_mini": [
+     {
+      "place": "the observatory desk",
+      "floorTop": 0.6455,
+      "floorHeight": 0.3545,
+      "estimated": true
+     },
+     {
+      "place": "The Grant Office",
+      "floorTop": 0.6738,
+      "floorHeight": 0.3262,
+      "estimated": false
+     },
+     {
+      "place": "The Enchanted Mailroom",
+      "floorTop": 0.6621,
+      "floorHeight": 0.3379,
+      "estimated": false
+     },
+     {
+      "place": "The Ethics Committee Nook",
+      "floorTop": 0.6611,
+      "floorHeight": 0.3389,
+      "estimated": false
+     }
+    ],
+    "boss_mid": [
+     {
+      "place": "the arcane door",
+      "floorTop": 0.6133,
+      "floorHeight": 0.3867,
+      "estimated": true
+     },
+     {
+      "place": "The Summoning Circle",
+      "floorTop": 0.5684,
+      "floorHeight": 0.4316,
+      "estimated": false
+     },
+     {
+      "place": "The Peer Review Lectern",
+      "floorTop": 0.6562,
+      "floorHeight": 0.3438,
+      "estimated": false
+     },
+     {
+      "place": "The Hall of Mirrors",
+      "floorTop": 0.584,
+      "floorHeight": 0.416,
+      "estimated": false
+     }
+    ],
+    "boss_final": [
+     {
+      "place": "the heart orrery",
+      "floorTop": 0.623,
+      "floorHeight": 0.377,
+      "estimated": true
+     },
+     {
+      "place": "The Orrery",
+      "floorTop": 0.666,
+      "floorHeight": 0.334,
+      "estimated": false
+     },
+     {
+      "place": "The Rooftop Observatory",
+      "floorTop": 0.5879,
+      "floorHeight": 0.4121,
+      "estimated": false
+     },
+     {
+      "place": "The Paradox Office",
+      "floorTop": 0.6738,
+      "floorHeight": 0.3262,
+      "estimated": false
+     }
+    ]
+   },
+   "vault": {
+    "battle": [
+     {
+      "place": "the strongroom",
+      "floorTop": 0.6055,
+      "floorHeight": 0.3945,
+      "estimated": true
+     },
+     {
+      "place": "The Counting House",
+      "floorTop": 0.5918,
+      "floorHeight": 0.4082,
+      "estimated": false
+     },
+     {
+      "place": "Deposit Box Corridor",
+      "floorTop": 0.6699,
+      "floorHeight": 0.3301,
+      "estimated": false
+     },
+     {
+      "place": "The Coin Laundry",
+      "floorTop": 0.666,
+      "floorHeight": 0.334,
+      "estimated": false
+     }
+    ],
+    "boss_mini": [
+     {
+      "place": "the teller's cage",
+      "floorTop": 0.6172,
+      "floorHeight": 0.3828,
+      "estimated": true
+     },
+     {
+      "place": "The Loan Office",
+      "floorTop": 0.6094,
+      "floorHeight": 0.3906,
+      "estimated": false
+     },
+     {
+      "place": "The Appraisal Desk",
+      "floorTop": 0.6689,
+      "floorHeight": 0.3311,
+      "estimated": false
+     },
+     {
+      "place": "The Petty Cash Window",
+      "floorTop": 0.665,
+      "floorHeight": 0.335,
+      "estimated": false
+     }
+    ],
+    "boss_mid": [
+     {
+      "place": "the double doors",
+      "floorTop": 0.5977,
+      "floorHeight": 0.4023,
+      "estimated": true
+     },
+     {
+      "place": "The Trading Floor",
+      "floorTop": 0.5762,
+      "floorHeight": 0.4238,
+      "estimated": false
+     },
+     {
+      "place": "The Mint Press",
+      "floorTop": 0.6025,
+      "floorHeight": 0.3975,
+      "estimated": false
+     },
+     {
+      "place": "The Audit Chamber",
+      "floorTop": 0.5684,
+      "floorHeight": 0.4316,
+      "estimated": false
+     }
+    ],
+    "boss_final": [
+     {
+      "place": "the heart vault",
+      "floorTop": 0.6289,
+      "floorHeight": 0.3711,
+      "estimated": true
+     },
+     {
+      "place": "The Vault Door",
+      "floorTop": 0.6709,
+      "floorHeight": 0.3291,
+      "estimated": false
+     },
+     {
+      "place": "The Gold Reserve",
+      "floorTop": 0.6143,
+      "floorHeight": 0.3857,
+      "estimated": false
+     },
+     {
+      "place": "The Compound Interest Engine",
+      "floorTop": 0.5762,
+      "floorHeight": 0.4238,
+      "estimated": false
+     }
+    ]
+   }
+  }
  },
  "gear": {
   "legacy": {
@@ -1510,6 +3397,225 @@
    "relocate",
    "get_stronger",
    "shred"
+  ]
+ },
+ "boardKit": {
+  "callcentre": [
+   "callcentre_floor",
+   "callcentre_landmark",
+   "callcentre_bossroom_mini",
+   "callcentre_bossroom_mid",
+   "callcentre_bossroom_final",
+   "callcentre_slab_plain",
+   "callcentre_slab_worn",
+   "callcentre_slab_bridge",
+   "callcentre_slab_junction",
+   "callcentre_prop_00",
+   "callcentre_prop_01",
+   "callcentre_prop_02",
+   "callcentre_prop_03",
+   "callcentre_prop_04",
+   "callcentre_prop_05",
+   "callcentre_prop_06",
+   "callcentre_prop_07",
+   "callcentre_prop_08",
+   "callcentre_prop_09",
+   "callcentre_prop_10",
+   "callcentre_prop_11",
+   "callcentre_decal_rug",
+   "callcentre_decal_spill",
+   "callcentre_decal_scorch",
+   "callcentre_decal_arrow",
+   "callcentre_decal_grate",
+   "callcentre_decal_chalk",
+   "callcentre_decal_crack",
+   "callcentre_decal_papers"
+  ],
+  "executive": [
+   "executive_floor",
+   "executive_landmark",
+   "executive_bossroom_mini",
+   "executive_bossroom_mid",
+   "executive_bossroom_final",
+   "executive_slab_plain",
+   "executive_slab_worn",
+   "executive_slab_bridge",
+   "executive_slab_junction",
+   "executive_prop_00",
+   "executive_prop_01",
+   "executive_prop_02",
+   "executive_prop_03",
+   "executive_prop_04",
+   "executive_prop_05",
+   "executive_prop_06",
+   "executive_prop_07",
+   "executive_prop_08",
+   "executive_prop_09",
+   "executive_prop_10",
+   "executive_prop_11",
+   "executive_decal_rug",
+   "executive_decal_spill",
+   "executive_decal_scorch",
+   "executive_decal_arrow",
+   "executive_decal_grate",
+   "executive_decal_chalk",
+   "executive_decal_crack",
+   "executive_decal_papers"
+  ],
+  "hr": [
+   "hr_floor",
+   "hr_landmark",
+   "hr_bossroom_mini",
+   "hr_bossroom_mid",
+   "hr_bossroom_final",
+   "hr_slab_plain",
+   "hr_slab_worn",
+   "hr_slab_bridge",
+   "hr_slab_junction",
+   "hr_prop_00",
+   "hr_prop_01",
+   "hr_prop_02",
+   "hr_prop_03",
+   "hr_prop_04",
+   "hr_prop_05",
+   "hr_prop_06",
+   "hr_prop_07",
+   "hr_prop_08",
+   "hr_prop_09",
+   "hr_prop_10",
+   "hr_prop_11",
+   "hr_decal_rug",
+   "hr_decal_spill",
+   "hr_decal_scorch",
+   "hr_decal_arrow",
+   "hr_decal_grate",
+   "hr_decal_chalk",
+   "hr_decal_crack",
+   "hr_decal_papers"
+  ],
+  "legal": [
+   "legal_floor",
+   "legal_landmark",
+   "legal_bossroom_mini",
+   "legal_bossroom_mid",
+   "legal_bossroom_final",
+   "legal_slab_plain",
+   "legal_slab_worn",
+   "legal_slab_bridge",
+   "legal_slab_junction",
+   "legal_prop_00",
+   "legal_prop_01",
+   "legal_prop_02",
+   "legal_prop_03",
+   "legal_prop_04",
+   "legal_prop_05",
+   "legal_prop_06",
+   "legal_prop_07",
+   "legal_prop_08",
+   "legal_prop_09",
+   "legal_prop_10",
+   "legal_prop_11",
+   "legal_decal_rug",
+   "legal_decal_spill",
+   "legal_decal_scorch",
+   "legal_decal_arrow",
+   "legal_decal_grate",
+   "legal_decal_chalk",
+   "legal_decal_crack",
+   "legal_decal_papers"
+  ],
+  "marketing": [
+   "marketing_floor",
+   "marketing_landmark",
+   "marketing_bossroom_mini",
+   "marketing_bossroom_mid",
+   "marketing_bossroom_final",
+   "marketing_slab_plain",
+   "marketing_slab_worn",
+   "marketing_slab_bridge",
+   "marketing_slab_junction",
+   "marketing_prop_00",
+   "marketing_prop_01",
+   "marketing_prop_02",
+   "marketing_prop_03",
+   "marketing_prop_04",
+   "marketing_prop_05",
+   "marketing_prop_06",
+   "marketing_prop_07",
+   "marketing_prop_08",
+   "marketing_prop_09",
+   "marketing_prop_10",
+   "marketing_prop_11",
+   "marketing_decal_rug",
+   "marketing_decal_spill",
+   "marketing_decal_scorch",
+   "marketing_decal_arrow",
+   "marketing_decal_grate",
+   "marketing_decal_chalk",
+   "marketing_decal_crack",
+   "marketing_decal_papers"
+  ],
+  "parking": [
+   "parking_floor",
+   "parking_landmark",
+   "parking_bossroom_mini",
+   "parking_bossroom_mid",
+   "parking_bossroom_final",
+   "parking_slab_plain",
+   "parking_slab_worn",
+   "parking_slab_bridge",
+   "parking_slab_junction",
+   "parking_prop_00",
+   "parking_prop_01",
+   "parking_prop_02",
+   "parking_prop_03",
+   "parking_prop_04",
+   "parking_prop_05",
+   "parking_prop_06",
+   "parking_prop_07",
+   "parking_prop_08",
+   "parking_prop_09",
+   "parking_prop_10",
+   "parking_prop_11",
+   "parking_decal_rug",
+   "parking_decal_spill",
+   "parking_decal_scorch",
+   "parking_decal_arrow",
+   "parking_decal_grate",
+   "parking_decal_chalk",
+   "parking_decal_crack",
+   "parking_decal_papers"
+  ],
+  "servers": [
+   "servers_floor",
+   "servers_landmark",
+   "servers_bossroom_mini",
+   "servers_bossroom_mid",
+   "servers_bossroom_final",
+   "servers_slab_plain",
+   "servers_slab_worn",
+   "servers_slab_bridge",
+   "servers_slab_junction",
+   "servers_prop_00",
+   "servers_prop_01",
+   "servers_prop_02",
+   "servers_prop_03",
+   "servers_prop_04",
+   "servers_prop_05",
+   "servers_prop_06",
+   "servers_prop_07",
+   "servers_prop_08",
+   "servers_prop_09",
+   "servers_prop_10",
+   "servers_prop_11",
+   "servers_decal_rug",
+   "servers_decal_spill",
+   "servers_decal_scorch",
+   "servers_decal_arrow",
+   "servers_decal_grate",
+   "servers_decal_chalk",
+   "servers_decal_crack",
+   "servers_decal_papers"
   ]
  }
 }
