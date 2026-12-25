@@ -3152,3 +3152,19 @@ Each commit must include at least one new change marker. Include date/time with 
   - The idle-only player stalls at D3 for 60 days; a design note for Tommy.
   - A short smoke on 6a32b1c reproduced A, B and D–G. It also showed the v0.13 deferred reshape-on-load migration, which is by design and now logged as info.
 - **Evidence:** `npx tsc --noEmit` exit 0; `npx vitest run --maxWorkers=2` on 6a32b1c+this: 1766 passed, 11 failed, 76 skipped. All 11 are timeouts or timing checks under a shared-machine load average of 25–45 from other agents, in v10-navigation, v1-a11y, v1-polish and v08-threat-advice. Each of those files passes alone: 21/21, 29/29, 27/27 and 17/17. The soak entry is skipped without `SOAK=1`. `npm run build` OK; `python3 scripts/check_ledger.py --staged` exit 0. [Work log](worklogs/claude/20261225-claude-soak-001.md).
+
+<!-- change: 20261225-claude-v0140-001 -->
+### 20261225-claude-v0140-001 — version 0.14.0: the shell and Home as the Town; the soak bot
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merges:**
+  - the shell build (`20261225-claude-shell-001..004`, c074fd1; merge 0587420): the system, the overlay queue, the HUD/Menu/wallet, the five-slot bar and Home as the Town;
+  - the soak bots (`20261225-claude-soak-001`, 9e81e25).
+- **Conflicts:**
+  - The ledger: both sides kept.
+  - V04App `readSettings`: carries both `board` (v0.12) and `motion` (Package D). The Settings sheet keeps both the Board fieldset and the Motion segment.
+  - The away sheet: shown by the shell's overlay queue, and still holds the V1-09 guidance turn, so explainers wait behind it.
+  - rooms.ts: both the Competitor Analysis row and the Town's Daily Briefing row.
+  - a11y.e2e: the shell's room list plus the v0.13 explainer close.
+  - v10-guidance: one timeout comment.
+- **CSS baseline** regenerated for board.css, siteVisit.css and v05.css, which predate the rule; logged in the [doc 43](docs/43_V1_PLAN.md) decisions log. The bar decision is in the same log.
+- **Evidence on v1-int:** tsc clean. Full vitest: 1805 passed, 4 failed. Of the four, v092-saves-safety and v1-polish pass alone with v1-system-lint at 61/63, and v1-system-lint passes 7/7 after the baseline. [Work log](worklogs/claude/20261225-claude-v0140-001.md).
