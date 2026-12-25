@@ -19,3 +19,7 @@ Doc 56 keeps the variant 1 source bytes and floor estimates. The validator check
 - New floor starts run from y582 to y687. The largest distance from a measured horizon to the dominant band is 10 px, and the greatest strong-edge share on the foreground is 0.66%. The closest same-kind thumbnails differ by 22.05/255 in mean RGB distance.
 - Inspected all 16 rooms on decoded 390 px previews with two dark silhouette stand-ins. The Trading Floor keeps its entire blank ticker board in frame, the Gold Reserve has an oblique approach, and the Compound Interest Engine sits at the end of a much deeper hall than the other Heart rooms.
 - The preserved strongroom, teller’s cage and heart vault retain their documented estimates and emit diagnostic horizon notes. All four inherited foregrounds meet the open-floor limit.
+
+## SC-4 · Sewer Services
+
+- New scenes use measured horizons y579–667. Maximum foreground edge share 0.616%, maximum horizon gap 22 px, closest same-kind pair 22.01/255. Reviewed the 390 px phone-width compositions with two dark unit silhouettes. The channels keep the unit lines clear above the open floor. The oblique galleries and receding tunnels use different depth and set silhouettes. The Treatment Plant keeps a smaller Heart at the far end of its cathedral.
