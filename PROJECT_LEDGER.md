@@ -3942,3 +3942,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Codex, queue item 13, `codex/v1-copy-pass` from `6af5b2b`.
 - Revised 13 authorized content JSON files, with 380 generic lines, 320 class lines, 300 employee names, 12 room names per theme and a 121-row code-held table in the PR. The new class and room pools are ready for runtime wiring.
 - Evidence: full Vitest 1,684 passed, 75 skipped. Focused gates and regressions 245 passed. TypeScript and the UI-kit validator passed. [Work log](worklogs/codex/20261225-codex-v1-copy-pass-001.md).
+
+<!-- change: 20261225-codex-board-br1-001 -->
+### 20261225-codex-board-br1-001 — art: shared board kit and Foundry
+- Date: 2026-12-25 UTC. Codex for queue item 12, `codex/board-br1` from `0eb38e5`.
+- Added the Doc 53 shared kit, Foundry floor, hearth, three boss façades, path slabs, 12 props, 8 decals, source manifest, validator and mock board.
+- Evidence: `python3 -I art-source/board-library/validate.py` → `PASS: BR-1, shared kit and 1 biome, 11 source WebPs, 41 IDs, 24 stand-ups, 4 empty cells, 2 repeatable surfaces.` Both repeat surfaces and the requested display scales reviewed. [Work log](worklogs/codex/20261225-codex-board-br1-001.md).
+- Next: BR-2 starts when the BR-1 PR opens. Claude reviews and wires the library.
+
+<!-- change: 20261225-codex-board-br1-sync-001 -->
+### 20261225-codex-board-br1-sync-001 — sync Board Library BR-1 with Claude’s latest ledger
+- Date: 2026-12-25 UTC. Codex on `codex/board-br1`, merging `6af5b2b` into PR #43.
+- Preserved both append-only histories. The board source library is byte-identical to the initial BR-1 delivery.
+- Evidence: `python3 -I art-source/board-library/validate.py` and the ledger guard pass. [Work log](worklogs/codex/20261225-codex-board-br1-sync-001.md).
