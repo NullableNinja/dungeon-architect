@@ -94,7 +94,7 @@ import { featureUnlock } from '../engine/unlocks';
 // Package D (docs/proposals/pkg-D §2): the feel library and the system's primitives
 import { cleanMotion, installPress, motionMode, recentPress, setMotionChoice, type MotionChoice } from './system/feel';
 import { collect as collectFx } from './system/collect'; // Package D §6: collect and the odometer
-import { ladderCues, ladderRoot, useLadder } from './system/ladder'; // Package D §7: the reward ladder
+import { ladderRoot, useLadder } from './system/ladder'; // Package D §7: the reward ladder
 import { Segment } from './system/primitives';
 
 /** The v0.9 tab names: badges, explainers and the lazy chunks still key on them (rooms.ts maps them to rooms). */

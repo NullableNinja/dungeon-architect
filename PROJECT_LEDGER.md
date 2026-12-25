@@ -4533,3 +4533,20 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v1-explain-002 — B7/B8 gate evidence
 - Date: 2026-12-25 UTC. Actor: Claude. Evidence for `20261225-claude-v1-explain-001`, no code change.
 - LONG_GUARDS v10-balance 54/54; build OK; phone e2e (port 4857, `--retries=1 --trace off`) 84 passed / 1 skipped / 1 flaky (`[small]` a11y text-size root font 16 vs 18 on the first try, passed on retry; unrelated). [Work log](worklogs/claude/20261225-claude-v1-explain-002.md).
+
+<!-- change: 20261225-claude-v0230-001 -->
+### 20261225-claude-v0230-001 — version 0.23.0: Package A (results, stars, Special Projects, Petty Cash), Package D (odometer, reward ladder, dice, the calm HQ desk), Handbook pages and juice gaps
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merges, on v0.22.0 (3e7a5a2):**
+  - Package A (33a774f, `20261225-claude-pkgA-build-001..006`): conflicts in doc 43, the ledger and `FranchiseEditor.tsx`'s import (both `tileCode` and `dungeonPermits` kept).
+  - Package D (d48cfe9, `20261225-claude-pkgD-feel-001..006`): only the ledger conflicted.
+  - The Handbook and juice branch (`claude/v1-v1-explain`, d404e85, `20261225-claude-v1-explain-*`, from a cloud session):
+    - `handbook.ts`: both page sets kept. Package A's real pages are live; the explain team's Package A drafts stay hidden (decision row).
+    - `V04App.tsx`: the promotion ceremony keeps Package D's H-tier ladder root with B8's own promotion cues. Duplicate import removed; unused `ladderCues` import dropped.
+- **Gates on the A merge:**
+  - tsc 0.
+  - Full vitest 2258 passed / 6 failed under load; all 6 files pass alone (109/109).
+  - `LONG_GUARDS=1` v10-balance + pkgA-balance 55/55 on the merged tree, with the new Lords and loot.
+- **Gates on A+D+explain:** tsc 0; CSS lint 11/11; v1-explain, v1-ladder, v1-hq-desk, v10-guidance and pkgA-ui pass.
+- **Decision rows added to doc 43:** Package A's Overtime souls lever; the hidden duplicate pages.
+- Full gates in `release.sh 0.23.0`. [Work log](worklogs/claude/20261225-claude-v0230-001.md).
