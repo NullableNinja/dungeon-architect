@@ -1,4 +1,5 @@
 import type { BossGate, ThemeId, TrapId } from './types';
+import { EMPIRE_RULES, branchHirePrice, branchLevelPrice } from './branchRules'; // Package C rules batch 1 (leaf module)
 import { ORIGINAL_THEME_IDS, THEME_IDS } from './types';
 import { themeText } from './content05'; // doc 57: dungeonName finds the theme a name belongs to
 import { finiteCap } from './finite'; // v0.9.2 R-002
@@ -168,7 +169,7 @@ export const trapDamagePct = (trap: TrapId, level: number) => Math.min(30, TRAP_
 // v0.10 (MARCUS-07, docs/44): hire growth 2.4 → 1.5 per dungeon, so a late supervisor still pays back in hours, not
 // thousands of hours (its income grows 1.42 per dungeon). Level costs keep their ×1.32 per level on this base.
 export const MANAGER_COST = { base: 400, growth: 1.5 };
-export const managerCost = (n: number) => finiteCap(Math.round(MANAGER_COST.base * MANAGER_COST.growth ** (n - 1)));
+export const managerCost = (n: number) => (EMPIRE_RULES.branches ? branchHirePrice(n) : finiteCap(Math.round(MANAGER_COST.base * MANAGER_COST.growth ** (n - 1)))); // Package C rules batch 1
 export const offlineCapHours = (rank: number) => (rank >= 4 ? 12 : 8);
 /**
  * v1.0 readiness #1 (docs/44 §6, the idle runaway): supervisors pay full rate while the player is active
@@ -214,7 +215,7 @@ export const GEMS_PER_MANAGER_HOUR = 0.125;
 
 // ---------- v0.6 supervisor levels (design §16) ----------
 /** Gold to raise dungeon n's supervisor from `level` to `level + 1`. */
-export const managerLevelCost = (n: number, level: number) => Math.round(managerCost(n) * 0.5 * 1.32 ** (level - 1));
+export const managerLevelCost = (n: number, level: number) => (EMPIRE_RULES.branches ? branchLevelPrice(n, level) : Math.round(managerCost(n) * 0.5 * 1.32 ** (level - 1))); // Package C rules batch 1
 /**
  * Income and souls multiplier for a supervisor at `level` in dungeon n: +25% a level (v1.0 readiness #1: +15% past
  * Dungeon 4), ×2 at every tenth level (AdVenture Capitalist milestones).

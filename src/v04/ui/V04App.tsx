@@ -47,6 +47,7 @@ import { AwaySheet, Odometer, useAwaySheet, useTabRequests } from './AwayGoals';
 import { restampRewound } from '../engine/away'; // v0.9.2 R-080
 import { CalmContext } from './help/calm'; // v0.9.2 R-023
 import { attributeCost, canPromote, rankCap } from '../engine/economy';
+import { PromotionGains } from './empire/PromotionGains'; // Package C step 6 (C-10)
 import { reviewRaids } from '../engine/data05';
 import { CORES } from '../engine/types';
 import type { Autopilot } from './RaidView';
@@ -495,7 +496,7 @@ export function V04App() {
     { id: 'settings', label: 'Settings', line: 'Sound, vibration, motion, text size, save code', icon: 'settings', run: () => setSettingsOpen(true) },
     { id: 'handbook', label: 'Employee Handbook', line: 'How every room works', icon: 'handbook', run: () => setShellSheet('handbook') },
     { id: 'everything', label: 'Everything, A to Z', line: 'Find any department and where it lives', icon: 'help', run: () => setShellSheet('everything') },
-    { id: 'clock-out', label: 'Clock out', line: 'End the shift; a one-page report waits next time', icon: 'leave', run: () => clockOut() },
+    // Package C (lead decision): Clock out is retired from the Menu; the welcome-back sheet reports the time away.
   ]} />;
   return <CalmContext.Provider value={calmValue}><main className="v4-app ds-app">
     <ThemeArtVars />{/* v0.9 theme-library art as CSS variables */}
@@ -594,12 +595,6 @@ function Ceremony({ rank, onClose }: { rank: number; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const done = useRef<HTMLButtonElement>(null);
   useDialogFocus(true, box, done);
-  const unlocks = [
-    rank === UNLOCKS.soulTuning && 'Unlocked: Fine-Tuning on the Strategy Board!',
-    rank === UNLOCKS.blacksmith && 'Unlocked: the full Blacksmith — merge, reforge and salvage your gear!',
-    (rank === 3 || rank === 6) && 'Unlocked: +1 desk in every boss room!',
-    rank === 5 && 'Unlocked: rarer tavern hires!',
-  ].filter((u): u is string => !!u);
   return <div className="v4-ceremony v1-ceremony" role="dialog" aria-modal="true" aria-label="Promotion" ref={box}>
     <div className="v4-confetti" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <i key={i} style={{ ['--i' as string]: i }} />)}</div>
     <article className="v1-letter">
@@ -609,7 +604,7 @@ function Ceremony({ rank, onClose }: { rank: number; onClose: () => void }) {
         <RankBadge rank={rank} /><Stamp text="Promoted" tone="approved" /></div>
       <h2>{rankTitle(rank)}</h2>
       <p className="v1-ceremony-speech">{CONTENT.company.ranks.find(r => r.rank === rank)?.promotionSpeech}</p>
-      {unlocks.map(u => <p key={u} className="v4-unlock">{u}</p>)}
+      <PromotionGains rank={rank} />{/* Package C (C-10): every number the promotion changed */}
       <div className="v5-applause"><StaffCameo roles={['executive assistant']} staffKey="promo-a" className="compact" /><StaffCameo roles={['pr executive']} staffKey="promo-b" className="compact" /></div>
       <button type="button" className="v4-primary v4-big" ref={done} onClick={onClose}>Back to work</button>
     </article>

@@ -1,5 +1,6 @@
 import { migrateBoardShapes, repairBoardNote } from './reshape'; // v0.12
 import type { CompanyState } from './company';
+import { migrateBranches } from './branches'; // Package C rules batch 1
 import { CONTENT } from './content';
 import { CONTENT05 } from './content05';
 import { autoStation, capacity, fitTemps, newDungeon, type DungeonState, type Post } from './dungeon';
@@ -217,7 +218,7 @@ export function repair(loaded: CompanyState): CompanyState {
   // v0.12 board redesign (docs/53 §7.1): the update note is kept only when well formed; dungeons from before v0.12 are reshaped.
   const note = repairBoardNote(floors.boardNote);
   const noted = note ? { ...floors, boardNote: note } : (({ boardNote: _n, ...r }) => r)(floors) as CompanyState;
-  return migrateBoardShapes(noted);
+  return migrateBranches(migrateBoardShapes(noted)); // Package C rules batch 1: supervisor levels → branch levels, once
 }
 
 export function loadSave(storage: Pick<Storage, 'getItem'>): { status: 'empty' } | { status: 'ok'; company: CompanyState } | { status: 'error'; message: string } {

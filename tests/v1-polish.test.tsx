@@ -238,7 +238,9 @@ describe('R-047 Since you left headlines', () => {
     const s = summary({ dungeons: [line(1, 400), line(2, 900)], gold: 1300 });
     const news = sinceYouLeft(c3, s, today);
     expect(news.length).toBeLessThanOrEqual(HEADLINES_MAX);
-    expect(news[0]).toEqual({ id: 'supervisors', text: '2 supervisors kept the doors open for 3 h.' });
+    // Package C C-12: past full pay (the taper) the time away is not the time paid for, so the line names the gold banked.
+    expect(news[0]).toEqual({ id: 'supervisors', text: '2 supervisors banked 1.3K gold.' });
+    expect(sinceYouLeft(c3, summary({ hours: 0.4, awayHours: 0.4, dungeons: [line(1, 400), line(2, 900)], gold: 1300 }), today)[0]).toEqual({ id: 'supervisors', text: '2 supervisors kept the doors open for 24 min.' });
     expect(news[1]!.id).toBe('haul');
     expect(news[1]!.text).toMatch(/^Best haul: .+, 900 gold\.$/);
     for (const h of news) expect(h.text).not.toMatch(GUILT_WORDS);
@@ -247,8 +249,9 @@ describe('R-047 Since you left headlines', () => {
     const capped = sinceYouLeft(c3, summary({ capped: true, hours: 8, awayHours: 30, dungeons: [line(1, 400), line(2, 100)] }), today);
     expect(capped[0]!.text).toBe('2 supervisors worked a short shift, then took a long lunch.');
     const d1 = c3.dungeons[0]!;
-    const one = sinceYouLeft(c3, summary({ hours: 0.75, dungeons: [line(d1.n, 50)], items: 3 }), today);
-    expect(one[0]!.text).toMatch(/ kept .+ open for 45 min\.$/);
+    const one = sinceYouLeft(c3, summary({ hours: 0.45, dungeons: [line(d1.n, 50)], items: 3 }), today);
+    expect(one[0]!.text).toMatch(/ kept .+ open for 27 min\.$/);
+    expect(sinceYouLeft(c3, summary({ hours: 0.75, dungeons: [line(d1.n, 50)], gold: 50 }), today)[0]!.text).toMatch(/ banked 50 gold at .+\.$/); // C-12
     expect(one[1]).toEqual({ id: 'gear', text: '3 pieces of gear came in with the haul.' });
     expect([shiftHours(0.25), shiftHours(6), shiftHours(6.5)]).toEqual(['15 min', '6 h', '6 h 30 min']);
   });

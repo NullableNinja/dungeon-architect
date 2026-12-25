@@ -160,7 +160,10 @@ export function gapsOver(r: DriverResult, minutes: number, hours: number): { at:
 }
 /** The long policy runs (Marcus's driver): depth, clear rate, frontier win rate and early dead zones. */
 export function longStudy(policy: string, seeds: string[], hours = 40): LongResult {
-  const runs = seeds.map(seed => drive(seed, { ...POLICIES[policy]!.o, activeHours: hours }));
+  return longFromRuns(policy, seeds, seeds.map(seed => drive(seed, { ...POLICIES[policy]!.o, activeHours: hours })), hours);
+}
+/** Package C (docs/proposals/pkg-C §2.3): `longStudy` over runs already driven (one process per seed, merged afterwards). */
+export function longFromRuns(policy: string, seeds: string[], runs: DriverResult[], hours = 40): LongResult {
   const win = (from: number, to: number) => { let w = 0, r = 0; for (const run of runs) for (const h of run.hours.slice(from, to)) { w += h.frontierWins; r += h.frontierRaids; } return r ? r1((100 * w) / r) : NaN; };
   const rate812 = median(runs.map(r => clearsIn(r.firstClear, 8, 12) / 4)), rate3040 = median(runs.map(r => clearsIn(r.firstClear, 30, 40) / 10));
   const bestAt = (h: number) => runs.map(r => r.bestByHour[h - 1] ?? r.bestByHour.at(-1) ?? 0);
