@@ -3047,3 +3047,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Actor: Claude (lead), recording Tommy's decision ("Add all of it").
 - **Decision:** Expense Envelopes and a Vending Machine in Competitor Analysis (the wave-1 team is building them), and a Petty Cash envelope after about 1 in 6 raid wins (the Package A results team). The rules are in the [doc 43](docs/43_V1_PLAN.md) decisions log.
 - **Sound:** [doc 62](docs/62_CHATGPT_WAVE3.md) §2 (queue item 23) gains five cues: `envelope_flip`, `reel_spin`, `reel_stop`, `jackpot` and `jam`. [Work log](worklogs/claude/20261225-claude-prize-games-001.md).
+
+<!-- change: 20261225-codex-competitor-art-ca1-001 -->
+### 20261225-codex-competitor-art-ca1-001 — Item 18 CA-1 Competitor Analysis pilot
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/competitor-art` from Claude’s `72ec879`.
+- Delivered 21 Doc 58 source WebPs and 71 manifest entries. The pilot includes six UI kit files, twelve Sewer and Postal walk files, two Undertow CEO files and one atlas of eight Merger icons.
+- The source validator passes all 50 ordered jamb comparisons, the y560 walk floor, open door and report apertures, UI atlas order and CEO fill, baseline and gold checks. Reviewed the walk at 390 px and the UI and character art at phone scale. [Work log](worklogs/codex/20261225-codex-competitor-art-ca1-001.md).
+- Ready for creative review and runtime handoff to Claude. CA-2 through CA-5 remain held.
