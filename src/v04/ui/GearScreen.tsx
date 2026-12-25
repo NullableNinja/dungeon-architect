@@ -6,6 +6,8 @@ import { GEAR_MAX_LEVEL, RARITIES, UNLOCKS } from '../engine/data';
 import { autoEquip } from '../engine/equip';
 import { autoMerge, bulkCandidates, bulkSalvage, bulkSell, itemStats, reforgeCost, reforgeItem, rescaleAffix, salvageItem, salvageValue, type MergeRecord } from '../engine/forge';
 import { CHESTS, chestPrice, openChest, type ChestDef, type ChestId } from '../engine/treasury';
+import { applyForge, openChests, ownerPriority, planChests, planForge, type BulkSize } from '../engine/bulk'; // Package B bulk kit
+import { BulkControl, type BulkQuote } from './bulk/BulkControl';
 import { abbreviate } from '../engine/format';
 import type { ItemInstance, MonsterInstance, Rarity, Slot, SubId } from '../engine/types';
 import { GearIcon, UiIcon, chestArtUrl } from './art';
@@ -16,6 +18,7 @@ import { HiringContractCard } from './RosterUi';
 import { auditLabel } from '../engine/audit';
 import { useBack } from './nav';
 import { useDialogFocus } from './focus'; // v1.0 W5 R-033
+import { useOverlay } from './shell/overlay'; // v0.14 shell: the one overlay queue
 import { STAT_SHORT } from './describe';
 import type { Act } from './act';
 import { ShowMore, usePaged } from './ShowMore'; // v0.9.2 R-005
@@ -61,18 +64,6 @@ function wearers(c: CompanyState): Map<string, MonsterInstance> {
   const out = new Map<string, MonsterInstance>();
   for (const m of c.monsters) for (const uid of Object.values(m.gear)) if (uid) out.set(uid, m);
   return out;
-}
-/** Monster uids in owner priority: frontier dungeon (Heart, mid, mini, rooms), other dungeons newest first, then the rest. */
-function ownerPriority(c: CompanyState): string[] {
-  const frontier = c.dungeons.filter(d => !d.cleared).at(-1) ?? c.dungeons.at(-1);
-  const dungeons = frontier ? [frontier, ...c.dungeons.filter(d => d !== frontier).sort((a, b) => b.n - a.n)] : [];
-  const seen: string[] = [];
-  for (const d of dungeons) {
-    const rooms = Object.keys(d.rooms).map(Number).sort((a, b) => a - b).flatMap(t => d.rooms[String(t)] ?? []);
-    for (const uid of [...d.bosses.final, ...d.bosses.mid, ...d.bosses.mini, ...rooms]) if (!seen.includes(uid)) seen.push(uid);
-  }
-  for (const m of [...c.monsters].sort((a, b) => b.level - a.level)) if (!seen.includes(m.uid)) seen.push(m.uid);
-  return seen;
 }
 function statRows(item: ItemInstance): [SubId, number][] {
   return Object.entries(itemStats(item)).filter((e): e is [SubId, number] => typeof e[1] === 'number');
@@ -235,7 +226,7 @@ function Inventory({ company, worn, onPick }: { company: CompanyState; worn: Map
 }
 
 // ---------- forge ----------
-function Forge({ company, worn, act, onPick }: { company: CompanyState; worn: Map<string, MonsterInstance>; act: Act; onPick: (uid: string) => void }) {
+function Forge({ company, worn, act, onPick, onNotice = () => {} }: { company: CompanyState; worn: Map<string, MonsterInstance>; act: Act; onPick: (uid: string) => void; onNotice?: (m: string) => void }) {
   if (!upgradeOpen(company)) return <section className="g6-locked" aria-label="Forge locked">
     <LockGlyph />
     <h3>The Forge is closed</h3>
@@ -245,34 +236,70 @@ function Forge({ company, worn, act, onPick }: { company: CompanyState; worn: Ma
   const priority = ownerPriority(company);
   const rows = company.inventory.filter(i => worn.has(i.uid))
     .sort((a, b) => priority.indexOf(worn.get(a.uid)!.uid) - priority.indexOf(worn.get(b.uid)!.uid) || gearDef(a.defId).slot.localeCompare(gearDef(b.defId).slot));
+  // Package B (docs/proposals/pkg-B §8): one bulk control. Max is "Optimise and upgrade": better spares go on first,
+  // then bones go round the worn gear, front-line staff first, one level a pass. The per-item rows stay, folded.
+  const quote = (size: BulkSize): BulkQuote => {
+    const p = planForge(company, size, { optimise: size === 'max' });
+    const cost = <>{abbreviate(p.bones)} bones · {abbreviate(p.gold)} gold</>;
+    if (!rows.length) return { line: 'Nobody is wearing anything yet.', commit: 'Upgrade', reason: 'Try Auto-equip best gear first' };
+    if (!p.upgradable) return { line: 'Every worn item is at level 100.', commit: 'Upgrade', reason: 'Nothing left to upgrade' };
+    if (size === 'all') {
+      const short = p.shortBones ? `Need ${abbreviate(p.shortBones)} more bones · try Max` : p.shortGold ? `Need ${abbreviate(p.shortGold)} more gold · try Max` : null;
+      return { line: <><b>All: +1 on all {p.items} worn items</b> · {cost}</>, commit: `Upgrade all ${p.items}`, sub: cost, reason: short };
+    }
+    if (!p.levels) return { line: <>Not enough for one level: the cheapest costs {abbreviate(cheapest(rows).bones)} bones.</>, commit: size === 'max' ? 'Optimise and upgrade' : 'Upgrade', reason: 'Out of bones: salvage spare gear or raid' };
+    const swaps = p.swaps ? ` · ${p.swaps} better spare${p.swaps === 1 ? '' : 's'} put on first` : '';
+    return { line: <><b>{size === 'max' ? 'Max: ' : ''}+{p.levels} level{p.levels === 1 ? '' : 's'}</b> on {p.items} item{p.items === 1 ? '' : 's'} · {cost}{swaps}</>,
+      commit: size === 'max' ? `Optimise and upgrade · +${p.levels}` : `Upgrade +${p.levels}`, sub: <>{cost} · front-line staff first</> };
+  };
   return <section className="g6-forge" aria-label="Forge">
     <h3 className="g6-h">Upgrade worn gear <small>front-line staff first</small></h3>
+    <p className="bk-note" data-forge-explain>The Forge raises the level of gear your monsters wear: each level adds a few percent to the item&apos;s stats. It costs bones (from salvaging spare gear and from raids) and a little gold.</p>
     {!smithOpen(company) && <p className="g6-dim" data-forge-partial>Upgrades are open: spend your bones here. Reforging, salvaging and merging open at {rankTitle(UNLOCKS.blacksmith)} (rank {UNLOCKS.blacksmith}).</p>}
     {!rows.length && <p className="g6-empty">Nobody is wearing anything. Try Auto-equip best gear.</p>}
-    <ul className="g6-forge-list">{rows.map(i => {
-      const m = worn.get(i.uid)!, cost = upgradeCost(i), maxed = i.level >= GEAR_MAX_LEVEL;
-      const can = !maxed && company.bones >= cost.bones && company.gold >= cost.gold;
-      return <li key={i.uid} className="g6-forge-row" style={rarityStyle(i.rarity)}>
-        <button type="button" className="g6-forge-item" onClick={() => onPick(i.uid)} aria-label={`${gearDef(i.defId).name} details`}>
-          <GearIcon defId={i.defId} rarity={i.rarity} />
-          <span className="g6-forge-copy"><b>{gearDef(i.defId).name}</b><small><span className="g6-mini"><MonsterSprite look={m.look} type={m.type} /></span>{monsterName(m)} · Lv {i.level}</small></span>
-        </button>
-        <button type="button" className="g6-btn primary compact" disabled={!can} onClick={() => act(c => levelItem(c, i.uid), 'level')} aria-label={`Upgrade ${gearDef(i.defId).name}`}>
-          {maxed ? <span>Max</span> : <><span>Upgrade</span><Cost bones={cost.bones} gold={cost.gold} /></>}
-        </button>
-      </li>;
-    })}</ul>
+    {rows.length > 0 && <BulkControl room="forge" sizes={['1', '10', 'max', 'all']} initial="max" label="How much to upgrade" quote={quote}
+      onCommit={size => {
+        const p = planForge(company, size, { optimise: size === 'max' });
+        act(c => applyForge(c, size, { optimise: size === 'max' }), 'level');
+        if (p.levels) onNotice(`Forge: +${p.levels} level${p.levels === 1 ? '' : 's'} on ${p.items} item${p.items === 1 ? '' : 's'} for ${abbreviate(p.bones)} bones${p.swaps ? `, ${p.swaps} better spare${p.swaps === 1 ? '' : 's'} put on first` : ''}.`);
+      }} />}
+    {rows.length > 0 && <details className="bk-fold" data-forge-one>
+      <summary>Upgrade one item instead · {rows.length} worn</summary>
+      <ul className="g6-forge-list">{rows.map(i => {
+        const m = worn.get(i.uid)!, cost = upgradeCost(i), maxed = i.level >= GEAR_MAX_LEVEL;
+        const can = !maxed && company.bones >= cost.bones && company.gold >= cost.gold;
+        return <li key={i.uid} className="g6-forge-row" style={rarityStyle(i.rarity)}>
+          <button type="button" className="g6-forge-item" onClick={() => onPick(i.uid)} aria-label={`${gearDef(i.defId).name} details`}>
+            <GearIcon defId={i.defId} rarity={i.rarity} />
+            <span className="g6-forge-copy"><b>{gearDef(i.defId).name}</b><small><span className="g6-mini"><MonsterSprite look={m.look} type={m.type} /></span>{monsterName(m)} · Lv {i.level}</small></span>
+          </button>
+          <button type="button" className="g6-btn primary compact" disabled={!can} onClick={() => act(c => levelItem(c, i.uid), 'level')} aria-label={`Upgrade ${gearDef(i.defId).name}`}>
+            {maxed ? <span>Max</span> : <><span>Upgrade</span><Cost bones={cost.bones} gold={cost.gold} /></>}
+          </button>
+        </li>;
+      })}</ul>
+    </details>}
   </section>;
 }
+const cheapest = (items: ItemInstance[]) => items.filter(i => i.level < GEAR_MAX_LEVEL).map(upgradeCost).sort((a, b) => a.bones - b.bones)[0] ?? { bones: 0, gold: 0 };
 
 // ---------- treasury ----------
-function Treasury({ company, onOpen }: { company: CompanyState; onOpen: (id: ChestId) => void }) {
+function Treasury({ company, onOpen }: { company: CompanyState; onOpen: (id: ChestId, n: number) => void }) {
   return <section className="g6-treasury" aria-label="Treasury">
     <h3 className="g6-h">Treasury <small>chests of gear, paid in gold or gems</small></h3>
     <div className="g6-chests">{CHESTS.map(chest => {
       const price = chestPrice(company, chest.id);
       const have = chest.currency === 'gold' ? company.gold : company.gems;
       const left = pityLeft(company, chest);
+      // Package B (docs/proposals/pkg-B §8): the Supply Crate opens ×1, ×10 or Max, each crate exactly as one opening.
+      const bulk = chest.currency === 'gold';
+      const quote = (size: BulkSize): BulkQuote => {
+        const p = planChests(company, chest.id, size);
+        const items = p.n * chest.items;
+        if (!p.n) return { line: <>Each crate costs {abbreviate(price)} gold.</>, commit: 'Open', reason: `Need ${abbreviate(price - have)} more gold` };
+        return { line: <><b>{size === 'max' ? 'Max: ' : ''}{p.n} crate{p.n === 1 ? '' : 's'}</b> · {items} items · {abbreviate(p.cost)} gold</>,
+          commit: <>Open{p.n > 1 ? ` ×${p.n}` : ''} · <Cost gold={p.cost} /></>, reason: p.short ? `Need ${abbreviate(p.short)} more gold${size === '10' ? ' · try Max' : ''}` : null };
+      };
       return <article key={chest.id} className="g6-chest-card" data-chest={chest.id}>
         <ChestArt id={chest.id} />
         <div className="g6-chest-copy">
@@ -281,13 +308,39 @@ function Treasury({ company, onOpen }: { company: CompanyState; onOpen: (id: Che
           <p className="v6-num">{chest.items} items · {guaranteeText(chest)}</p>
           {left !== null && <p className="g6-pity v6-num">Guaranteed Legendary within {left} chest{left === 1 ? '' : 's'}</p>}
         </div>
-        <button type="button" className="g6-btn primary" disabled={have < price} onClick={() => onOpen(chest.id)} aria-label={`Open ${chest.name} for ${price} ${chest.currency}`}>
-          <span>Open</span>{chest.currency === 'gold' ? <Cost gold={price} /> : <Cost gems={price} />}
+        {bulk ? <div className="g6-chest-bulk"><BulkControl room={`chest-${chest.id}`} sizes={['1', '10', 'max']} label={`How many ${chest.name}s`} quote={quote}
+            commitLabel={size => { const p = planChests(company, chest.id, size); return p.n === 1 ? `Open ${chest.name} for ${price} ${chest.currency}` : `Open ${p.n} ${chest.name}s for ${p.cost} ${chest.currency}`; }}
+            onCommit={size => onOpen(chest.id, planChests(company, chest.id, size).n)} /></div>
+          : <button type="button" className="g6-btn primary" disabled={have < price} onClick={() => onOpen(chest.id, 1)} aria-label={`Open ${chest.name} for ${price} ${chest.currency}`}>
+          <span>Open</span><Cost gems={price} />
           {have < price && <small>Need {abbreviate(price - have)} more {chest.currency}</small>}
-        </button>
+        </button>}
       </article>;
     })}</div>
   </section>;
+}
+
+/** Package B: a ×N opening shows every item at once in a grid, with a one-line summary. */
+function RevealGrid({ name, count, items, onEquip, onClose }: { name: string; count: number; items: ItemInstance[]; onEquip: () => void; onClose: () => void }) {
+  // v0.14 shell: the reveal takes its turn in the one overlay queue (a takeover, answering the player's tap).
+  const shown = useOverlay('reveal:treasury', 'takeover', true, { origin: 'player' });
+  useBack(shown, onClose);
+  const box = useRef<HTMLDivElement>(null), title = useRef<HTMLHeadingElement>(null);
+  useDialogFocus(shown, box, title);
+  if (!shown) return null;
+  const rare = items.filter(i => RARITIES.indexOf(i.rarity) >= RARITIES.indexOf('rare')).length;
+  const order = [...items].sort((a, b) => RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity));
+  return <div className="bk-reveal" role="dialog" aria-modal="true" aria-label={`${count} ${name}s opened`} ref={box} data-reveal-grid>
+    <h2 ref={title} tabIndex={-1}>{count} {name}s</h2>
+    <p className="bk-reveal-sum">{items.length} items · {rare} rare or better · all in the stockroom</p>
+    <ul className="bk-reveal-grid">{order.map((i, n) => <li key={i.uid} data-rarity={i.rarity} style={{ ...rarityStyle(i.rarity), animationDelay: `${Math.min(n, 30) * 40}ms` }}>
+      <GearIcon defId={i.defId} rarity={i.rarity} /><small>{i.rarity}</small><b>{gearDef(i.defId).name}</b>
+    </li>)}</ul>
+    <div className="bk-reveal-actions">
+      <button type="button" className="g6-btn primary" onClick={() => { onEquip(); onClose(); }}><span>Equip best</span></button>
+      <button type="button" className="g6-btn" onClick={onClose}><span>Done</span></button>
+    </div>
+  </div>;
 }
 
 /** Full-screen chest opening: the chest shakes, the lid pops, then each item flies out ~180 ms apart. */
@@ -323,11 +376,12 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
   const [selected, setSelected] = useState<string | null>(initialItem);
   const [auditing, setAuditing] = useState<string | null>(null);
   const [reveal, setReveal] = useState<{ chest: ChestId; items: ItemInstance[] } | null>(null);
-  const pending = useRef<{ chest: ChestId; opened: number; before: Set<string> } | null>(null);
+  const pending = useRef<{ chest: ChestId; opened: number; before: Set<string>; n: number } | null>(null);
+  const [grid, setGrid] = useState<{ chest: ChestId; count: number; items: ItemInstance[] } | null>(null); // Package B ×N reveal
   // Playtest audit: a double-tap still bought two chests (the first purchase settled between the taps), so the
   // Treasury stays busy until the reveal is closed; a purchase that never lands releases it after a moment.
   const busy = useRef(false);
-  const closeReveal = () => { busy.current = false; setReveal(null); };
+  const closeReveal = () => { busy.current = false; setReveal(null); setGrid(null); };
   const worn = useMemo(() => wearers(company), [company]);
   const item = company.inventory.find(i => i.uid === selected) ?? null;
 
@@ -336,9 +390,10 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
     const p = pending.current;
     if (!p || (company.chestsOpened ?? 0) <= p.opened) return;
     pending.current = null;
-    const count = CHESTS.find(c => c.id === p.chest)?.items ?? 0;
+    const count = (CHESTS.find(c => c.id === p.chest)?.items ?? 0) * p.n;
     const fresh = company.inventory.filter(i => !p.before.has(i.uid));
-    setReveal({ chest: p.chest, items: fresh.length ? fresh : company.inventory.slice(-count) });
+    const items = fresh.length ? fresh : company.inventory.slice(-count);
+    if (p.n > 1) setGrid({ chest: p.chest, count: (company.chestsOpened ?? 0) - p.opened, items }); else setReveal({ chest: p.chest, items });
   }, [company]);
   // v0.8 WP-06: the chest plays in the shared reward reveal (cards flip one at a time, rarest last).
   useEffect(() => {
@@ -362,12 +417,12 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
     act(c => autoMerge(c).company, 'rankup');
     onNotice(`${merges.length} merge${merges.length === 1 ? '' : 's'}: ${mergeSummary(merges)}.`);
   };
-  const open = (id: ChestId) => {
-    if (pending.current || busy.current || reveal) return; // review M6: a double-tap must not buy two chests
+  const open = (id: ChestId, n = 1) => {
+    if (pending.current || busy.current || reveal || grid || n < 1) return; // review M6: a double-tap must not buy two chests
     busy.current = true;
-    const mark = { chest: id, opened: company.chestsOpened ?? 0, before: new Set(company.inventory.map(i => i.uid)) };
+    const mark = { chest: id, opened: company.chestsOpened ?? 0, before: new Set(company.inventory.map(i => i.uid)), n };
     pending.current = mark;
-    act(c => openChest(c, id).company, 'coin');
+    act(c => (n === 1 ? openChest(c, id).company : openChests(c, id, n).company), 'coin');
     window.setTimeout(() => { if (pending.current === mark) { pending.current = null; busy.current = false; } }, 1500);
   };
   // v0.8 rollout (docs/35): the Forge and Treasury sections appear when they open; one quiet chip names the next.
@@ -397,7 +452,7 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
     {company.audit && !auditing && <button type="button" className="v6-handbook-row" onClick={() => setAuditing(company.audit!.item)}><span className="v6-label">Audit in progress</span><b>Floor {company.audit.floor} · tap to continue</b></button>}
     {shown === 'inventory' && <ClearOut company={company} act={act} onNotice={onNotice} />}
     {shown === 'inventory' && <Inventory company={company} worn={worn} onPick={setSelected} />}
-    {shown === 'forge' && <Preview company={company} id="forge"><Forge company={company} worn={worn} act={act} onPick={setSelected} /></Preview>}
+    {shown === 'forge' && <Preview company={company} id="forge"><Forge company={company} worn={worn} act={act} onPick={setSelected} onNotice={onNotice} /></Preview>}
     {shown === 'treasury' && isUnlocked(company, 'contracts') && <Preview company={company} id="contracts"><HiringContractCard company={company} act={act} /></Preview>}
     {shown === 'treasury' && <Preview company={company} id="treasury"><Treasury company={company} onOpen={open} /></Preview>}{/* v0.9.2 R-051: view-only under Show all */}
     <Drawer open={!!item} onClose={() => setSelected(null)} title={item ? 'Item file' : ''}>
@@ -407,5 +462,6 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
       {auditing && <AuditView company={company} act={act} itemUid={company.audit?.item ?? auditing ?? undefined} onClose={() => setAuditing(null)} />}
     </Drawer>
     {/* v0.8 WP-06: ChestReveal replaced by the shared RewardReveal (see the effect above). */}
+    {grid && <RevealGrid name={CHESTS.find(c => c.id === grid.chest)?.name ?? 'Chest'} count={grid.count} items={grid.items} onEquip={equipBest} onClose={closeReveal} />}
   </div>;
 }

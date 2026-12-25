@@ -1,7 +1,7 @@
 import { createRng } from '../../engine/rng';
 import { TUNING } from './data';
-import type { ClassId, ChampionId, MonsterId, Role, SkillId, Stats, StatusId } from './types';
-import { SKILLS, STATUS, isEvolved, skillLevelMult, type Element } from './skills';
+import type { BattleSkillId, ClassId, ChampionId, MonsterId, Role, Stats, StatusId } from './types';
+import { HOLD_MUSIC, MARK, SKILLS, STATUS, isEvolved, skillLevelMult, type Element } from './skills';
 import { HEALER_SPECIALS, INCIDENT_EVERY, INCIDENT_MAX, INCIDENT_STREAM, INCIDENT_TEXT, INCIDENT_TUNING, STANCES, drawIncident, type IncidentId, type StanceId } from './battleControls'; // v0.10 battle controls
 
 /** One fighter in a team battle. Crew stats are already effective (company, gear, cards applied). */
@@ -15,7 +15,12 @@ export interface Combatant {
   statusPower?: number;
 }
 /** Run-card effects that act inside a battle (crew side only). */
-export interface BattleMods { lifesteal: number; thorns: number; doubleStrike: number; shieldStart: number; executeBelow: number; reviveCharges: number; reviveHpPct: number; skills?: { id: SkillId; level: number }[];
+/**
+ * A run skill a crew member fires. v2 P7 (docs/58 §6.3), optional: `every` overrides the skill's cadence and `offset`
+ * shifts it (it fires when the actor's action count plus `offset` is a multiple of `every`). Absent, it is v0.5's rule.
+ */
+export interface SkillMod { id: BattleSkillId; level: number; every?: number; offset?: number }
+export interface BattleMods { lifesteal: number; thorns: number; doubleStrike: number; shieldStart: number; executeBelow: number; reviveCharges: number; reviveHpPct: number; skills?: SkillMod[];
   /** v0.7 Strategy Board (R&D): skill damage multiplier (default 1) and the skill level that counts as evolved (default 5). */
   skillPower?: number; evolveAt?: number;
   /** v0.7b divisions (Hell's Kitchen heat): the action count at which Overtime begins (default TUNING.overtimeAt; 0 = from the first action). */
@@ -77,6 +82,8 @@ interface Live extends Combatant { gauge: number; actions: number; shield: numbe
 interface Live { charmed?: number; howl?: number; raiseUsed?: boolean; cleanseUsed?: boolean }
 // v0.10 incidents: turns left without crits (Power cut) and at reduced damage (Mandatory fun), and a turn to sit out.
 interface Live { noCrit?: number; fun?: number; drill?: number }
+// v2 P7 (docs/58 §6.2): Audit Trail's mark, actions left (the marked unit takes MARK.damageTakenPct% more damage).
+interface Live { marked?: number }
 /** v0.7 roster tuning (design §13). */
 export const ROSTER_TUNING = { raiseHpPct: 30, regrowPct: 6, howlPct: 20, howlActions: 2, screamChance: 40, cleanseHealMag: 1.6, hoardCapPct: 50,
   counterPct: 50, drainPct: 50, multiHits: 3, multiScale: 0.5, enemyPctCap: 30 };
@@ -205,6 +212,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
       return;
     }
     emit('ko', `${target.name} is knocked out!`, { actor: by.id, target: target.id });
+    if (target.marked && jumpMark) markStrongest(by, target.side); // v2 P7: Full Audit, the mark jumps on a KO
     if (target.side === 'enemy') {
       kills += 1;
       if (by.special === 'opening_crit') bonusGold += 1;
@@ -219,7 +227,8 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
       if (guard && part > 0) { raw -= part; hurt(guard, part, attacker, { special: 'protect' }); if (target.hp <= 0) return; }
     }
     if (guardMult !== 1 && target.side === 'crew') raw = Math.max(1, Math.round(raw * guardMult)); // v0.10 stance DEF
-    const shocked = target.shock > 0 ? Math.round(raw * (1 + STATUS.shock.damageTakenPct / 100)) : raw;
+    const shocked0 = target.shock > 0 ? Math.round(raw * (1 + STATUS.shock.damageTakenPct / 100)) : raw;
+    const shocked = target.marked ? Math.round(shocked0 * (1 + MARK.damageTakenPct / 100)) : shocked0; // v2 P7: Audit Trail's mark
     const amount = Math.round((overtime() || (crewOvertime && attacker.side === 'crew') ? shocked * TUNING.overtimeDamage : shocked) * sudden()); // v0.7 directors: early Overtime; v1.0 sudden death
     let damage = amount;
     if (target.shield > 0) { const absorbed = Math.min(target.shield, damage); target.shield -= absorbed; damage -= absorbed; }
@@ -282,7 +291,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   }
 
   /** Skill damage: never dodged, may crit, uses the better of attack and magic. */
-  function skillHit(u: Live, target: Live, scale: number, element: Element, skill: SkillId, opts: { ignoreDefPct?: number; ignoreResist?: boolean } = {}): number {
+  function skillHit(u: Live, target: Live, scale: number, element: Element, skill: BattleSkillId, opts: { ignoreDefPct?: number; ignoreResist?: boolean } = {}): number {
     if (target.hp <= 0 || u.hp <= 0) return 0;
     const power = Math.max(u.stats.atk, u.stats.mag) * scale * (u.weakened > 0 ? 0.8 : 1) * (mods.skillPower ?? 1) * (u.fun ? 1 + INCIDENT_TUNING.funAtkPct / 100 : 1); // v0.10 Mandatory fun
     const defence = (element === 'physical' ? target.stats.def : target.stats.res) * (1 - (opts.ignoreDefPct ?? 0) / 100);
@@ -294,7 +303,16 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
     return damage;
   }
 
-  function fireSkill(u: Live, id: SkillId, level: number) {
+  // v2 P7 (docs/58 §6.2): Audit Trail marks the strongest foe on `side`; evolved (Full Audit), the mark jumps on a KO.
+  let jumpMark = false;
+  function markStrongest(by: Live, side: 'crew' | 'enemy') {
+    const list = alive(side);
+    const who = list.reduce<Live | undefined>((a, b) => (!a || Math.max(b.stats.atk, b.stats.mag) > Math.max(a.stats.atk, a.stats.mag) ? b : a), undefined);
+    if (!who) return;
+    who.marked = MARK.actions;
+    emit('status', `${who.name} is marked for audit (takes more damage).`, { actor: by.id, target: who.id, special: 'marked' });
+  }
+  function fireSkill(u: Live, id: BattleSkillId, level: number) {
     if (u.career?.skillLevel) level += u.career.skillLevel; // v0.7 careers
     const spec = SKILLS[id], mult = skillLevelMult(level), evo = mods.evolveAt ? level >= mods.evolveAt : isEvolved(level);
     const power = Math.max(u.stats.atk, u.stats.mag) * (mods.skillPower ?? 1);
@@ -347,6 +365,42 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
         if (evo && t.hp > 0) { t.weakened = 3; emit('status', `${t.name} must read the memo (attack down).`, { actor: u.id, target: t.id, special: 'weaken' }); }
         break;
       }
+      // ---------- v2 P7 (docs/58 §6.2): the Site Visit's four new actives
+      case 'shredder': // six shreds at random, each may Bleed; evolved (Cross-Cut), every shred hits every foe
+        for (let i = 0; i < 6; i++) {
+          const targets = evo ? others() : [random()].filter((t): t is Live => !!t);
+          if (!targets.length) break;
+          for (const t of targets) { skillHit(u, t, spec.scale * mult, spec.element, id); if (t.hp > 0 && chance(20)) applyStatus(u, t, 'bleed', Math.round(power * 0.08 * mult)); }
+        }
+        break;
+      case 'coffee_spill': { // the front foe, Burn; on a Frozen foe it Shatters; evolved (Scalding Rebrew), the Burn stacks
+        const t = first(); if (!t) break;
+        const frozen = t.frozen > 0;
+        const hit = skillHit(u, t, spec.scale * mult, spec.element, id);
+        if (frozen && t.hp > 0) { t.frozen = 0; emit('status', `Shatter! Hot coffee meets ice on ${t.name}.`, { actor: u.id, target: t.id, special: 'shatter' }); hurt(t, Math.max(1, Math.round(hit * 0.5)), u, { special: 'shatter' }); }
+        if (t.hp > 0) {
+          const d = Math.max(1, Math.round(power * 0.2 * mult));
+          if (evo && t.burn) { t.burn = { ticks: Math.max(t.burn.ticks, STATUS.burn.ticks), damage: t.burn.damage + d, from: u.id }; emit('status', `${t.name}'s burn gets worse!`, { actor: u.id, target: t.id, special: 'burn' }); }
+          else applyStatus(u, t, 'burn', d);
+        }
+        break;
+      }
+      case 'hold_music': // every foe's turn gauge goes back; evolved (On Hold Forever), they are Weakened too
+        for (const o of others()) {
+          skillHit(u, o, spec.scale * mult, spec.element, id);
+          if (o.hp <= 0) continue;
+          o.gauge -= HOLD_MUSIC.gauge;
+          if (evo) o.weakened = Math.max(o.weakened, HOLD_MUSIC.weaken);
+        }
+        emit('status', evo ? 'On hold forever. The rival\'s staff wait, and lose heart.' : 'Please hold. The rival\'s staff wait their turn.', { actor: u.id, special: 'hold_music' });
+        break;
+      case 'audit_trail': { // marks the strongest foe; evolved (Full Audit), the mark jumps on a KO
+        const t = first(); if (!t) break;
+        if (evo) jumpMark = true;
+        markStrongest(u, t.side);
+        skillHit(u, t, spec.scale * mult, spec.element, id);
+        break;
+      }
     }
   }
 
@@ -376,6 +430,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
     directorTick(u); // v0.7 directors
     if (tick(u, 'poison', 'poison') || tick(u, 'burn', 'burn') || tick(u, 'bleed', 'bleed')) return;
     if (u.shock > 0) u.shock -= 1;
+    if (u.marked) u.marked -= 1; // v2 P7
     if (u.special === 'regrow' && u.hp > 0) heal(u, u, u.maxHp * ROSTER_TUNING.regrowPct / 100 * (u.hp < u.maxHp / 2 ? 2 : 1), 'regrow', true); // v0.7 roster
     if (u.frozen > 0) { u.frozen -= 1; emit('status', `${u.name} is frozen solid and loses a turn.`, { actor: u.id, target: u.id, special: 'frozen' }); return; }
     if (u.stunned > 0) { u.stunned -= 1; emit('status', `${u.name} is stunned and loses a turn.`, { actor: u.id, target: u.id, special: 'stunned' }); return; }
@@ -386,7 +441,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
     const target = pickTarget(u);
     if (!target) return;
     emit('action', special ? `${u.name} uses a special!` : `${u.name} attacks.`, { actor: u.id, target: target.id, special: special ? u.special : undefined });
-    try { if (!(special && directorTurn(u, target))) attackStep(u, target, special); } finally { if (u.side === 'crew' && u.hp > 0) for (const skill of mods.skills ?? []) if (u.actions % SKILLS[skill.id].every === 0) fireSkill(u, skill.id, skill.level); }
+    try { if (!(special && directorTurn(u, target))) attackStep(u, target, special); } finally { if (u.side === 'crew' && u.hp > 0) for (const skill of mods.skills ?? []) if ((u.actions + (skill.offset ?? 0)) % (skill.every ?? SKILLS[skill.id].every) === 0) fireSkill(u, skill.id, skill.level); } // v2 P7: the cadence override
     // v0.7 roster: career splash on specials; Howl lasts a number of the unit's own actions.
     if (special && u.career?.splashPct && u.hp > 0) for (const f of foes(u)) if (f !== target) strike(u, f, u.career.splashPct / 100, 'splash');
     if (u.howl) u.howl -= 1;

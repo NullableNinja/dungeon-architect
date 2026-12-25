@@ -263,4 +263,5 @@ export const POLICIES: Record<string, { note: string; o: Omit<DriverOptions, 'ac
   'real-dedicated': { note: 'REAL_PLAYER with dedicated crews', o: { sim: { ...REAL_PLAYER, crew: 'dedicated' } } },
   'real-idle-dedicated': { note: 'REAL_PLAYER idle (3 × 20 min a day) with dedicated crews', o: { sim: { ...REAL_PLAYER, crew: 'dedicated' }, schedule: { sessionMin: 20, perDay: 3 } } },
   'real-idle-env-greedy': { note: 'REAL_PLAYER idle (3 × 20 min a day), every envelope opened, the best-paying directive adopted', o: { sim: { ...REAL_PLAYER, envelopes: 'greedy' }, schedule: { sessionMin: 20, perDay: 3 } } },
+  // Package B (docs/44 §8) uses 'real-dedicated' and 'real-idle-dedicated' above (the same players Package C added).
 };

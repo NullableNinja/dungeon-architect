@@ -163,7 +163,7 @@ describe('every op (docs/58 §7.1)', () => {
     expect(run([{ op: 'redTape', n: 5 }], { redTape: 1 }).v.redTape).toBe(VISIT.redTapeMax);
     expect(run([{ op: 'redTape', n: -1 }], { redTape: 0 }).v.redTape).toBe(0);
     expect(run([{ op: 'reroll', n: 1 }]).v.rerolls).toBe(VISIT.rerolls + 1);
-    expect(run([{ op: 'shred', n: 1 }]).v.shreds).toBe(1);
+    expect(run([{ op: 'shred', n: 1 }]).v.shreds).toBe(VISIT.shreds + 1); // v2 P7 [C6]: one Shred a visit, plus the event's
     expect(run([{ op: 'keycard', n: 2 }]).v.keycards).toBe(2);
     expect(run([{ op: 'reveal', days: 3 }]).v.reveal).toBe(9);
     expect(run([{ op: 'next', kind: 'shrine' }]).v.forced).toEqual({ day: 7, kind: 'shrine' });

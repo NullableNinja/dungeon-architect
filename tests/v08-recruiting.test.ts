@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { exitVouchers, hire, tavernRarities } from '../src/v04/engine/actions';
 import { abandonRaid, dismissOutcome, finishRaid, startRaid } from '../src/v04/engine/raid';
@@ -11,6 +11,7 @@ import { decodeSave, encodeSave, repair } from '../src/v04/engine/save';
 import { hireCost } from '../src/v04/engine/economy';
 import { hireCostFor, promoteFee } from '../src/v04/engine/roster';
 import { EXIT_INTERVIEW, PROMOTE } from '../src/v04/engine/data07';
+import { setEconLiteR6 } from '../src/v04/engine/econ'; // Package B: these tests are about the v0.8 rule
 import { isUnlocked } from '../src/v04/engine/unlocks';
 import { arrange, simulatePacing, voucherCandidate } from '../src/v04/engine/simulate';
 import { createRng } from '../src/engine/rng';
@@ -40,6 +41,11 @@ describe('v0.8 recruiting D1: Merger fee base 150', () => {
   });
 });
 
+// Package B Lite + R6 (docs/44 §8) moved Exit Interviews to 40% / hold 6 and adds a voucher a Merger; these tests are
+// about the v0.8 rule (25% / hold 3), so they run on the old path. tests/pkgB-econ.test.tsx covers the new values.
+let econWas = true;
+beforeAll(() => { econWas = setEconLiteR6(false); });
+afterAll(() => { setEconLiteR6(econWas); });
 describe('v0.8 recruiting D2: Exit Interview', () => {
   it('a frontier win awards a voucher at about 25%, measured over 4,000 raid seeds', () => {
     const c = mid(), n = c.dungeons.length; // frontier dungeon 6

@@ -28,3 +28,13 @@ describe('CA-1 art wiring', () => {
     for (const id of ['ceo_undertow', 'ceo_undertow_bust']) expect(lock[`v05/competitor/${id}.webp`], id).toMatch(/^[0-9a-f]{64}$/);
   });
 });
+
+describe('CA-1 in wave 2\'s table', () => {
+  it('the eight Merger icons and the day track draw the CA-1 files', async () => {
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { createElement } = await import('react');
+    const { CardArt, DayIcon } = await import('../src/v04/ui/siteVisit/visitArt');
+    for (const id of ['burnout', 'restructuring']) expect(renderToStaticMarkup(createElement(CardArt, { id }))).toContain(v05File('competitor', `card_${id}`)!);
+    for (const [kind, art] of Object.entries(STAND_INS.days)) expect(renderToStaticMarkup(createElement(DayIcon, { kind: kind as never })), kind).toContain(v05File('competitor', art)!);
+  });
+});

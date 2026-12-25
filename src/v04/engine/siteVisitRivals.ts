@@ -2,13 +2,13 @@
 // its two premises (biomes) by day half, a small stat leaning, two elites with a trait each, a CEO who fights in two
 // phases (chained `simulateBattle` calls; the battle engine is unchanged) under a boardroom rule, five signature
 // events, four story beats and three dossier stars. The copy and the art stand-ins are data
-// (src/v04/content/siteVisitRivals.json, drafts for the narrative owner); the rules are here. Pure, no rng.
-import data from '../content/siteVisitRivals.json';
+// (src/v04/content/siteVisit/siteVisitRivals.json, drafts for the narrative owner); the rules are here. Pure, no rng.
+import data from '../content/siteVisit/siteVisitRivals.json';
 import { MONSTERS } from './data';
 import type { ClassId, MonsterId } from './types';
 
-export type RuleId = 'lights_off' | 'aide_returns' | 'objection' | 'margin_call' | 'rollback' | 'no_departments' | 'please_hold' | 'due_diligence';
-export const RULE_IDS: readonly RuleId[] = ['lights_off', 'aide_returns', 'objection', 'margin_call', 'rollback', 'no_departments', 'please_hold', 'due_diligence'];
+import { RULE_IDS, type RuleId } from './siteVisitIndex';
+export { RULE_IDS, type RuleId };
 export type StarRule = 'no_red_tape' | 'evolved' | 'paperwork_pair' | 'rich' | 'four_actives' | 'bard' | 'healthy' | 'lean';
 export interface PhaseSpec { name: string; special: string; hint: string }
 export interface EliteSpec { day?: number; name: string; type: MonsterId; trait: string; special: string; traitText: string }

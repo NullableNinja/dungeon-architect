@@ -3003,6 +3003,49 @@ Each commit must include at least one new change marker. Include date/time with 
   - crew-proof parties (#11, accepted in `20261225-claude-decisions-003`).
 
   The release record follows from release.sh. [Work log](worklogs/claude/20261225-claude-v0112-001.md).
+<!-- change: 20261225-claude-crew-econ-001 -->
+### 20261225-claude-crew-econ-001 — Package B step 1 (UI only): the bulk kit, Forge "Optimise and upgrade", Treasury ×10 and the merge preview totals
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent, Crew economy). Worktree from origin/claude/focused-ptolemy-0g8hln at f6cfd0c, rebased onto 5f8967a (v0.11.2). Not pushed; version unchanged. **No rule, price or rate changed:** every bulk action replays the engine's own single action (`levelItem`, `openChest`); the merge preview reads the engine's own `autoMergeMonsters`.
+- **Engine (helpers only):** new `engine/bulk.ts` (`planForge` / `applyForge`: ×1, ×10 and Max go round the worn gear in Forge order, front-line staff first, one level a pass while bones and gold last; All is +1 on every worn item and reports the shortfall; Max optimises first with the existing auto-equip; `planChests` / `openChests`: ×N crates, each exactly one `openChest`, Max capped at 20 crates; `ownerPriority` moved here from GearScreen). `staffing.ts`: `AutoMerge` gains `keepPower` / `resultPower` / `donorPowers` / `postedDonors`; new `mergeLedger`, `filledDesks`, `crewPower`.
+- **UI:** new shared `ui/bulk/BulkControl.tsx` (×1 / ×10 / Max / All, the total line in a polite live region, one commit with its total or a disabled reason, size remembered per room for the session) and `bulk.css`. Forge: the control (opens on Max, "Optimise and upgrade · +N"), a plain explanation line, the per-item rows folded under "Upgrade one item instead", a notice with what was spent. Treasury: the Supply Crate's control (×1 / ×10 / Max) and a reveal grid for ×N (every item at once, rarest first, Equip best / Done). Auto-merge sheet: totals first (payroll, desks filled, crew power before → after, next hire), one row per Merger (who stays, PWR before → after, who leaves and desks freed, "X is stronger" when a donor out-powers the keeper), the commit states leavers, empty desks and gold. Export names and props of GearScreen, CrewScreen, TavernScreen, BlacksmithScreen unchanged.
+- **8 h golden save (gold raised so all six Mergers can be paid):** 6 Mergers, payroll 33 → 21, desks filled 24 → 18, crew power 48,682 → 29,337 (−40%), fees 2,574, next hire 315 → 141; in 5 of 6 a donor is stronger than the keeper (Velvet 2,603 fed to Larry 845). Forge Max on that save: +32 levels on 31 items, 754 of 755 bones, 980 gold, 20 better spares put on first.
+- **Evidence:** `npx tsc --noEmit` exit 0; `npx vitest run --maxWorkers=2` on the rebased branch 110 files passed, 11 skipped; 1,715 tests passed, 75 skipped (new `tests/pkgB-bulk.test.tsx`, 10: plan = single actions by hand, ×10 crates = ten `openChest`, ledger = engine). One unrelated timing test (`v08-threat-advice` "is cheap", 30 ms bound) failed once under load and passed alone and on the rerun. Build OK; 12 art validators PASS, processor test and bake check OK; phone smoke 54 passed (local config, `/opt/pw-browsers/chromium`, port 4793). Screenshots at 390×844 DSF 2, each looked at and fixed (merge row density and ink colours, reveal backdrop, commit layout): session scratchpad `crew-build/step1/`. 0 text under 12 px, 0 targets under 44 px on those screens. [Work log](worklogs/claude/20261225-claude-crew-econ-001.md).
+- **Open:** step 2 (keep the strongest), step 3 (Lite + R6 behind a flag), step 4 (Tavern bulk hire, Staff every desk) follow in their own commits.
+
+<!-- change: 20261225-claude-crew-econ-002 -->
+### 20261225-claude-crew-econ-002 — Package B step 2: auto-merge keeps the strongest (lead-approved rule)
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent, Crew economy). On top of `20261225-claude-crew-econ-001`. Not pushed; version unchanged.
+- **Rule (approved by the lead under Tommy's delegation, [doc 43](docs/43_V1_PLAN.md) "Package B merge rule"):** `autoMergeMonsters` keeps the strongest of each three by the PWR the game shows (`monsterPower`), then the posted one, then the most invested, then roster order; it was the highest level first. The keeper still takes the highest level of the three (`promotePreview`, unchanged). Manual Mergers in the Personnel file still keep whoever the player chose. The simulator's own merge policy (`mergeDuplicates`) is unchanged.
+- **Test first:** new `tests/pkgB-merge-strongest.test.tsx` (4) failed on the old rule (4 of 4), passes now. **8 h golden save, gold raised:** Mergers where a stronger monster leaves 5 of 6 → 0; Velvet (2,603 PWR, the company's strongest) stays and is a keeper (was fed to Larry, 845); crew power after the six Mergers 29,337 (−40%) → 34,415 (−29%); payroll 33 → 21 and desks 24 → 18 unchanged; fees 2,574 unchanged. The merge preview shows no "is stronger" warning and its copy says the strongest stays.
+- **Evidence:** `npx tsc --noEmit` 0; `npx vitest run --maxWorkers=2` 111 files passed, 11 skipped; 1,719 passed, 75 skipped (no existing expectation changed); build OK; 12 art validators, processor test and bake check OK; phone smoke 54 passed (port 4793). Screenshots: session scratchpad `crew-build/step2/` (08–10, looked at). [Work log](worklogs/claude/20261225-claude-crew-econ-002.md).
+
+<!-- change: 20261225-claude-crew-econ-003 -->
+### 20261225-claude-crew-econ-003 — fix: Mergers never double-post across divisions or consume the Item Audit crew (soak bot A and B)
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent, Crew economy), at the lead's request. On top of `20261225-claude-crew-econ-002`. Not pushed; version unchanged.
+- **Findings** (soak report `docs/audits/soak/2026-12-25-4c8f199.md`, the soak bot's worktree; both high):
+  - **A.** `promoteMonster`'s heir rule ("a keeper with no post takes a donor's post") checked only the active track, so a keeper posted in a parked division also took a donor's active post; a reload kept one and dropped the other. Needs Divisions (D10 cleared).
+  - **B.** `promoteDonors` excluded the raid crew but not `c.audit.crew`, so a Merger could consume an Item Audit auditor; on reload `repairAudit` ended the audit as fallen.
+- **Rule now:** a monster is posted if it holds a post in ANY division track, active or parked (`divisionPostOf`); the open Item Audit's crew and the raid crew are never donors. `roster.ts`: `onAuditCrew`; `promoteDonors` skips the audit crew; `promotePreview` refuses an audit-crew donor ("… is on the Item Audit crew. Finish the audit first."); `promoteMonster` decides "has a post" across divisions and inherits only an active-track post. `staffing.ts` `autoMergeMonsters`: the audit crew sits out (never keeper, never donor), as the raid crew already did; its keep-the-strongest choice and final placement already read posts across divisions.
+- **Test first:** the soak bot's two pinned repros copied to `tests/fixtures/soak/` (stateBefore only) and new `tests/merge-soak-fixes.test.ts` (6): 3 failed before the fix (a manual Merger left m:736 at 2 posts; m:30 on the audit crew was a donor; a manual Merger naming an auditor was accepted), all 6 pass after. Auto-merge on the cross-division repro no longer reaches the bug once "keep the strongest" picks another keeper; the manual-Merger case covers the root cause.
+- **Evidence:** `npx tsc --noEmit` 0; `npx vitest run --maxWorkers=2` 1,721 passed, 75 skipped; the 4 failures were load timeouts and the 30 ms wall-clock bound while simulators ran (reruns green except the 30 ms bound at 32 ms under load). [Work log](worklogs/claude/20261225-claude-crew-econ-003.md).
+
+<!-- change: 20261225-claude-crew-econ-004 -->
+### 20261225-claude-crew-econ-004 — Package B step 3: the "Lite + R6" crew economy behind a flag, on by default after the 4-seed guard run
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent, Crew economy). On top of `20261225-claude-crew-econ-003`. Not pushed; version unchanged.
+- **Rules** ([doc 44 §8](docs/44_BALANCE_PASS.md), flag `ECON.liteR6` in `src/v04/engine/econFlag.ts`, switch `setEconLiteR6` in `econ.ts`): R1 back-office hiring (`hireCostFor`: past the frontier's desks, min(today, max(today at the frontier's desk count, 4% of the frontier pot)) × rarity); R2 one voucher a Merger (`promoteMonster`); R3 Exit Interviews 40% / hold 6; R4 souls 1.5 a downed hero; R6 supervisor staff bonus counted up to 7 staff (+70%). B2's 5% / 50% / +100% each failed one guard (dedicated starved 92 min; board share 0.315 < 0.33; dedicated 8–12 h win 74.3% > 70%) and were tuned within their own lever; the Merger stat step is untouched.
+- **Decision (lead's delegated rule):** every guard and band passed on 4 seeds, roaming and dedicated, so the flag is **on by default**. The table is in doc 44 §8.2; highlights flag off → on: roaming 8–12 h 66.7 → 65.0%, 30–40 h 68.5 → 62.8%, clears/h ratio 0.93 → 1.04×; idle (roaming) depth ÷ continuous 1.42 → 1.42×, day-35 gold 4.5 × 10⁹ → 4.2 × 10⁹; dedicated 8–12 h 62.3 → 61.6%, 30–40 h 58.3 → 64.0%, ratio 0.96 → 1.20×, depth ÷ roaming 0.87 → 0.96×; dedicated idle 30–40 h 68.2 → 60.1%, depth ÷ continuous 1.38 → 1.44×, day-35 gold 3.8 → 6.0 × 10⁹; **dedicated 20 h longest starved 831 → 66.8 min, desks filled at 8 h 72.4 → 100%, at 20 h 37.9 → 99.3%, gold at 20 h 1.6 → 2.0 × 10⁵**.
+- **Prices (8 h golden save):** next hire 315 → 107; 60 commons 256,922 → 6,420.
+- **Simulator:** `tools/sim/marcus.ts` policies `real-dedicated`, `real-idle-dedicated`; `tools/sim/balance.ts` `dedicatedStudy`, `deskFill`; runner `tools/sim/econ.sim.ts` (`ECON_STUDY=1`). New `LONG_GUARDS` guard (dedicated player, 20 h) in `tests/v10-balance.test.ts`.
+- **Tests:** new `tests/pkgB-econ.test.ts` (4). `tests/v08-recruiting.test.ts` is about the v0.8 Exit Interview rule (25% / hold 3) and runs on the old path (`setEconLiteR6(false)` for the file; before/after: the voucher rate test measured 25% then, 40% would be the new rule, covered in pkgB-econ). The bulk control's size buttons drop `aria-pressed` (not allowed on `role="radio"`, found by the axe test once the Tavern uses it). The parked gold-find-aware auto-equip was tried again: it passes the board-bites guard (+8.3) but drops the dedicated player's 8 h desk fill to 84.5%, so it stays parked.
+- **Evidence:** `npx tsc --noEmit` 0; `npx vitest run --maxWorkers=2` (flag on by default) 112 files passed, 11 skipped; 1,728 passed, 76 skipped, 1 failed: the 30 ms wall-clock bound in `v08-threat-advice` while a 40 h simulator ran (load); the board-bites, economy, recruiting and decisions files pass alone. Full run with the flag on before tuning found the old-rule tests and the a11y issue above. `LONG_GUARDS=1` v10-balance 54 passed with the flag on (the new dedicated guard included); `v08-threat-advice` alone 17 passed; build, 12 validators, processor and bake check OK; phone smoke 54 passed. [Work log](worklogs/claude/20261225-claude-crew-econ-004.md).
+
+<!-- change: 20261225-claude-crew-econ-005 -->
+### 20261225-claude-crew-econ-005 — Package B step 4: Tavern bulk hiring with one reveal and the rate card, "Staff every desk"
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent, Crew economy). On top of `20261225-claude-crew-econ-004`. Not pushed; version unchanged. Shown only while `ECON.liteR6` is on ("×10 hire must not ship before R1").
+- **Engine:** `actions.ts` splits `hire` into `hireUnplaced` + `stationBest` (same seeds, same result) and names the seat replacement `replacementFor`. `bulk.ts`: `openDeskCount`, `idleCount`, `cheapestSeat`, `hireMany` (the engine's own hire on the cheapest seat, a held voucher first, the batch posted once with `staffAll`), `quoteHires` (the same prices without hiring; a test holds it equal to `hireMany`), `planHires` / `applyHires` (×1, ×10 all or nothing with the shortfall, Max = open desks the break room can't fill, never over-hires), `staffEveryDesk` / `planStaffEveryDesk`. `roster.ts`: the company-only part of a hire price (careers discount, Strategy Board, frontier desks) is cached per company object, so a 276-hire quote stays cheap.
+- **UI:** `TavernScreen.tsx`: `RateCard` (the real next price and one plain line on why: "…every hire past them is back-office: the price stops climbing with head count"), the shared bulk control ×1 / ×10 / Max with its total, and `HireReveal` (one reveal per ×N batch: every new face, the rarity mix; ×1 keeps the Welcome aboard polaroid). `StaffingPlan.tsx`: `StaffEveryDesk` at the top of the Crew screen's Staffing plan ("post 9 idle · hire 50 · 8.7K gold"), quoted a frame after the drawer paints; the merge copy says the audit crew sits out; the "Full" buttons are 64 px wide (were 43). TavernScreen and CrewScreen keep their exports and props; CrewScreen itself is unchanged (a button on the Crew list moved the filter chips under the Personnel drawer's edge and tripped axe target-size).
+- **Evidence:** `npx tsc --noEmit` 0; `npx vitest run --maxWorkers=2` 113 files passed; 1,733 passed, 76 skipped; the one failure was the PWR glossary check (`v10-guidance`, the Staffing plan must keep `<Term word="PWR">`), restored and passing (20/20). New `tests/pkgB-hire.test.tsx` (5). Build OK; 12 validators, processor test and bake check OK; phone smoke 53 of 54 with one explainer-timing failure in `tabs.e2e` (8 h save, small), then `tabs.e2e` + `a11y.e2e` twice over: 100 passed. That explainer-timing flake (an explainer opening under the next tap) also showed 1 in 6 with the flag off, so it predates this change. Screenshots: session scratchpad `crew-build/step4/` (01–17), looked at. [Work log](worklogs/claude/20261225-claude-crew-econ-005.md).
+
 <!-- change: 20261225-claude-site-visit-build-001 -->
 ### 20261225-claude-site-visit-build-001 — Competitor Analysis v1 core loop: engine, screen, unlock, tests
 - Date: 2026-12-25 UTC. Actor: Claude (principal game engineer sub-agent). Worktree from `claude/focused-ptolemy-0g8hln` db38f4c, rebased onto f6cfd0c. One commit; not pushed; version unchanged. Implements doc 54 (approved, §11 lead calls) with the lead's C1 and C2 from doc 58 / docs/43.
@@ -3740,6 +3783,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Content fix the roster check then caught:** Level B13's draft room "Bay 13B" broke the digit-free room-name rule. It is renamed "The Reserved Bay" in roomNames.json and the content07.ts fallback. The battle scene's place label in artLibrary.json is not a room name and is kept.
 - **Evidence:** every `art-source/*/validate.py` passes; roster: 120 room names. [Work log](worklogs/claude/20261225-claude-validators-001.md).
 
+<!-- change: 20261225-claude-crew-econ-006 -->
+### 20261225-claude-crew-econ-006 — merge origin/claude/focused-ptolemy-0g8hln (1bbdf7a, v0.16.0) into the Crew economy branch; Lite + R6 re-tuned on the v0.16 boards
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent, Crew economy), at the lead's request. A merge, not a rebase, of 1bbdf7a into the branch at 5126a09 (`-001`…`-005`). Not pushed.
+- **Resolved:** the ledger (both histories kept, every marker unique); `tools/sim/marcus.ts` (Package C added the same `real-dedicated` / `real-idle-dedicated` players: theirs kept, mine dropped). Auto-merged and checked: `staffing.ts` (keep the strongest, the merge ledger and the soak fixes intact with v0.13's changes), `data05.ts` (Package C's imports and the R4/R6 flag reads), `GearScreen.tsx` (the shell's CSS rarity letter and the Forge/Treasury bulk control).
+- **Shell:** the Treasury ×N reveal and the Tavern's ×N hire reveal take their turn in the overlay queue (`useOverlay`, takeovers answering the tap; Back and focus only while shown). The merge sheet and the Staffing plan were already queued through `Drawer`. `ui/bulk/bulk.css` now uses the system tokens for colour, type and motion, and is in `tests/fixtures/css-baseline.json` (53 selectors); no older sheet changed.
+- **Re-tune (the v0.13 board shapes and the v0.16 13-theme cycle moved the early raids):** with R3 at 40%, `tests/v08-board-bites` smart − random fell to +1.4 (guard 6). R3 30% passes it (+8.3, share 0.364), but on the 4-seed run the idle player went to 1.51× continuous and the dedicated player filled 81.7% of desks at 8 h. So: **R1 4% → 3% of a frontier pot, R3 40% → 30%, R6 +70% → +60%**. R1 and R6 don't move the 1–3 h probe; they put both guards back. Probes tried: R3 at 35–45%, and souls 1.25–1.45 with R3 at 35–40%. Each failed one of tile ≥ 0.33, HP at the final boss ≤ 0.66 or smart − random ≥ 6. The 4-seed table and the gates are in `20261225-claude-crew-econ-007`.
+- **Package C's bulk control is not swapped:** `engine/empireBulk.ts` and `ui/empire/BulkControl.tsx` are a step-function planner with a fourth mode ("Next ×2 / next review / tier"), a chip with a pop-over, and session-remembered modes, used by StrategyBoard, Directors, Career, branches.ts and two test files. Mine is a segmented ×1 / ×10 / Max / All with a quote callback. A swap would change four screens and Package C's tests, so it is listed for the lead.
+- [Work log](worklogs/claude/20261225-claude-crew-econ-006.md).
+
 <!-- change: 20261225-claude-v0160-live-001 -->
 ### 20261225-claude-v0160-live-001 — v0.16.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.16.0 release verification, branch claude/focused-ptolemy-0g8hln.
@@ -3978,4 +4030,94 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261225-claude-chatgpt-int-share-002 -->
 ### 20261225-claude-chatgpt-int-share-002 — the share card draws only where OffscreenCanvas exists
 - Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Avoids jsdom's canvas "not implemented" noise in the suite; older browsers keep the code-only share. Full vitest before this: 133 files / 2027 tests passed, 76 skipped. [Work log](worklogs/claude/20261225-claude-chatgpt-int-share-002.md).
+
+<!-- change: 20261225-claude-ca-v2-p7-001 -->
+### 20261225-claude-ca-v2-p7-001 — Competitor Analysis v2, P7: Build v2 (77 cards, sets, Mergers, Shred, pins, Epic pity, Auto presets)
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent). On `v1-int` f8a32d4 (v0.15.0). Not pushed; version unchanged. Implements docs/58 §16 P7.
+- **Engine (the three optional additions only):** four Site Visit `SkillId`s (`SV_SKILL_IDS`; the main game's `SKILL_IDS` unchanged), a `marked` status, a per-skill cadence override (`SkillMod.every`/`offset`). A 600-battle corpus fingerprinted on f8a32d4 before the edit replays 600/600 identical (`tests/v2-battle-replay.test.ts`).
+- **Cards as data:** `src/v04/content/siteVisit/siteVisitCards.json` (mechanics) and `siteVisitCardText.json` (every word, keyed by doc 58 ids for the copy pass): 12 actives, 37 passives, 16 class signatures, 4 pacts, 8 Mergers; v1 ids and numbers kept. Sets (six, tiers add up), Mergers (first slot of every hand once ready; the merge scene in the overlay queue; the Server Closet deals one), one Shred a visit (long-press or Shred), pins (Seniority 3 and 8), the visible Epic pity, Auto-pick presets (menu), three new pacts on M11, M12, M22. Mergers are cadence and volley changes plus small stat lines: doc 58's other hooks need engine changes outside the three allowed.
+- **Lazy chunk:** the main game loads only `siteVisitCore.ts`, `siteVisitSave.ts` and an id index; the mode's JSON moved to `src/v04/content/siteVisit/` (the main game's loaders glob `content/*.json`). Main chunk 1,600.70 → 1,412.34 kB; SiteVisitScreen 63.99 → 192.41 kB.
+- **Balance** (60 seeds × 8, Auto): first visit 27.7% (P6 25.4%); class spread 11.7 (P6 15–47); Merger build 31.3% vs random 13.3% (+17.9); RE/min below a raid at every speed, claim ≤ 1.04 RE; per-rival spread 8–40 (P6 5–52); chapters 7–8 17.9% / 20.6% (P6 14.4% / 13.5%). **Not met:** no card in > 40% of winning builds (top 61%, Team Lunch; v1-like 80%). Retunes kept off saved fights: dayGrowth 1.046, `classKit2` (rules 2), Middle Management +8%, Burnout Culture +25%, Brimstone, Pandemonium and Infernal Holdings leanings.
+- **Saves:** new fields optional and repaired; a fight snapshot records its build rules, so 95 fights recorded on f8a32d4 (`tests/fixtures/site-visit-p6-fights.json`) replay identically; golden saves load; a visit stays under 6 KB.
+- **Evidence:** `tsc` 0; vitest 1911 passed / 2 failed (both pass alone: a 30-seed CEO guard fixed by the Brimstone retune after the run, and `v12-board-stage` axe timing out under load) / 76 skipped; mode suites after the last edit 152/152; LONG guards 52 passed / 1 failed (the known "every envelope opened" idle 38.5 vs 37.5, same numbers as the base); build OK; 12 validators PASS; `site-visit.e2e.mjs` 8 passed (port 4823; new: an evolution, the Merger proposal, the scene, File it); screenshots `/tmp/claude-0/s/497567161513/scratchpad/ca-v2-w2/shots/p7-*.png`. [Work log](worklogs/claude/20261225-claude-ca-v2-p7-001.md).
+- **Shared files touched:** `src/v04/engine/save.ts`, `src/v04/ui/rooms.ts` (one import each), `tools/sim/proposals/siteVisit.ts` (one line), `tests/fixtures/css-baseline.json` (my sheet only). **Open:** the card-share guard; Merger hooks needing engine changes; stand-in card icons; P8 next.
+
+<!-- change: 20261225-claude-ca-v2-p8-001 -->
+### 20261225-claude-ca-v2-p8-001 — Competitor Analysis v2, P8: Field Agents (roster, perks, Training, Field Kit, Chaperone, Album)
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent). On P7 (`20261225-claude-ca-v2-p7-001`, 9ffa86e). Not pushed; version unchanged. Implements docs/58 §16 P8. No battle-engine change.
+- **Roster** (16 slots, class × look family) recruited from today's applicants (Case Files, Exit Interview walk-ins); a second copy is a Training point; referrals (a CEO beaten with a voucher; P6's defectors) recruit at Seniority 1. Sending an applicant recruits them; `startAgentVisit` sends a roster agent.
+- **Perks** from the twelve personalities, **Seniority milestones** (third reroll at 6, gold frame at 10; pins and the senior signature from P7), **Training Records** (five, a point every two Seniority levels plus duplicates), the **Field Kit** (persistent items at four grades, Merge all, Auto-equip best, +15% stat cap, finds and CEO/elite drops filed with the report), the **Chaperone** (one of your crew or the Slime Intern, a second crew `Combatant` that cannot fall or hurt, a stat-free species skill about every 4th action, level by visits joined), the **Album** (+0.5% a recruit, at most +5%). Each enters the build as a hidden card, so fight snapshots replay. Screen: the Field Agents page (paper doll, applicants, roster, Album, Send) and its sheets in the overlay queue; the Chaperone in the fight.
+- **Finding (doc 58 risk 3):** the engine fires the build's run skills for every crew member, so the Chaperone echoes them at power 1 (control effects repeat). Included in the study; stopping it needs an engine flag outside the three allowed additions.
+- **Balance** (60 seeds × 8, Auto, as Field Agents): first visit 27.7% (spread 11.7); chapters 2–8 18.3 / 23.3 / 22.3 / 33.8 / 33.1 / 20.6 / 19.0%; Merger build +9.4 over a random build; RE/min 0.11–0.12 / 0.21–0.23 / 0.34–0.37 (raid 0.20 / 0.39 / 0.79), claim ≤ 1.04 RE; per-rival spread 12–40 (P6 5–52). Not met: top card in 53% of winning builds. Retunes: dayGrowth 1.048, knight `classKit2`, Slagworks' CEO, Pandemonium 1.050.
+- **Saves:** new fields optional and repaired; 16 agents with 40 items under 6 KB; a filed report now keeps each agent's pins (a P7 slip).
+- **Evidence:** `tsc` 0; vitest 137 files, 1929 passed / 0 failed / 76 skipped; LONG guards 52 passed / 1 failed (the known "every envelope opened", idle 38.5 vs 37.5, same as the base); build OK (main 1,416.95 kB; SiteVisitScreen 219.69 kB); 12 validators PASS; `site-visit.e2e.mjs` 10 passed (port 4823; new: recruit, Merge all, Auto-equip, the Album, Send with the Chaperone); screenshots `/tmp/claude-0/s/497567161513/scratchpad/ca-v2-w2/shots/p8-*.png`. [Work log](worklogs/claude/20261225-claude-ca-v2-p8-001.md).
+- **Shared files touched:** `tests/fixtures/css-baseline.json` (my sheet only). **Open:** the card-share guard; the Chaperone's run-skill echo; stand-in art for items and agents; P9–P11.
+
+<!-- change: 20261225-claude-chatgpt-queue-004 -->
+### 20261225-claude-chatgpt-queue-004 — ChatGPT queue items 24–27 and doc 63; item 18 CA-2 to CA-5 GO
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Docs only.
+- New [doc 63](docs/63_CHATGPT_WAVE4.md) and four [queue](docs/CHATGPT_QUEUE.md) items:
+  - 24, the Package C ladder tuning;
+  - 25, the Competitor Analysis Auto-pick card-share study;
+  - 26, the board-shape review and exploit probe;
+  - 27, the v1.0 store kit art.
+- Item 18 opens CA-2 to CA-5, since the item 16 rollout is merged.
+- Items 17–23 have been delivered (PRs #68–#76) and are with the integration team. [Work log](worklogs/claude/20261225-claude-chatgpt-queue-004.md).
+
+<!-- change: 20261225-claude-v0170-001 -->
+### 20261225-claude-v0170-001 — version 0.17.0: Competitor Analysis wave 2 (cards, Mergers, Field Agents)
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merges** wave 2 (`20261225-claude-ca-v2-p7-001`, 9ffa86e; `…-p8-001`, bce3c2b; merge 83ba894) onto v0.16.0.
+- **Conflicts:**
+  - The ledger: both sides kept.
+  - siteVisit.ts: wave 2's file, with the main side's only two edits (the doc 57 `ORIGINAL_THEME_IDS` import and `chapterTheme`) re-applied.
+- **Evidence on v1-int 83ba894:**
+  - tsc clean; build OK;
+  - vitest 2002 passed / 76 skipped / 0 failed;
+  - `LONG_GUARDS=1` v10-balance: 53/53;
+  - site-visit.e2e plus the fresh tab tour: 10 passed.
+- **Decision:** the card-share guard is accepted as a watch item; logged in the [doc 43](docs/43_V1_PLAN.md) decisions log. [Work log](worklogs/claude/20261225-claude-v0170-001.md).
+
+<!-- change: 20261225-claude-v0170-live-001 -->
+### 20261225-claude-v0170-live-001 — v0.17.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.17.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages fee8917 (bundle index-CwFPYC55.js) after 50 s. Live phone smoke: 4 failed 69 passed 4 passed .
+<!-- change: 20261225-claude-crew-econ-007 -->
+### 20261225-claude-crew-econ-007 — merge origin/claude/focused-ptolemy-0g8hln (ef7461a, v0.17.0) on top; the 4-seed table and the gates on the merged tree
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent, Crew economy). A second merge, ef7461a into 91c16c6 (`-006`). Not pushed.
+- **Merge:** only the ledger conflicted (both histories kept, 452 unique markers). The CSS baseline and docs/43 auto-merged. Nothing in siteVisit* touches the economy.
+- **4-seed table on the merged tree** ([doc 44 §8.4](docs/44_BALANCE_PASS.md); R1 3%, R2 1, R3 30% / hold 6, R4 1.5, R6 +60%). Every guard and band passes with the flag on. Highlights, off → on:
+  - roaming 8–12 h 65.2 → 68.2%, 30–40 h 68.1 → 67.8%, clears/h ratio 0.96 → 0.93×;
+  - roaming idle depth ÷ continuous 1.45 → 1.41×, day-35 gold 1.9 × 10¹⁰ → 1.0 × 10¹⁰;
+  - dedicated 8–12 h 64.3 → 66.7%, 30–40 h 54.5 → 66.7%, depth ÷ roaming 0.89 → 0.98×;
+  - dedicated idle 30–40 h 66.4 → 63.4%, depth ÷ continuous 1.38 → 1.48×, day-35 gold 4.5 × 10⁹ → 1.6 × 10¹⁰;
+  - dedicated 20 h: longest starved 867 → 39 min, desks filled at 8 h 83.9 → 100% and at 20 h 37.5 → 94.3%, gold 1.2 → 2.0 × 10⁵.
+  - The flag stays on.
+- **Prices (8 h save):** next hire 315 → 107; 60 commons 256,922 → 6,420.
+- **Gates on the merged tree** (flag on):
+  - `npx tsc --noEmit` 0;
+  - `npx vitest run --maxWorkers=2`: 137 files passed, 12 skipped; 2,031 passed, 77 skipped, 0 failed;
+  - `LONG_GUARDS=1` `tests/v10-balance.test.ts`: 54 passed;
+  - `npm run build` OK (in the smoke's web server);
+  - 13 art validators PASS; processor test and bake check OK;
+  - the whole phone suite (local config importing tests/e2e/playwright.config.mjs, `npx vite preview --port 4825`, baseURL :4825, `--retries=1`, `--trace off`, `/opt/pw-browsers/chromium`): 73 passed, none flaky.
+- Screenshots on the new shell (390×844, DSF 2): session scratchpad `crew-build/merged/` (Forge, Treasury and its reveal, merge sheet, Tavern and its reveal, Staffing plan), looked at; 0 text under 12 px; the only small targets are the existing PWR glossary links. [Work log](worklogs/claude/20261225-claude-crew-econ-007.md).
+
+<!-- change: 20261225-claude-v0180-001 -->
+### 20261225-claude-v0180-001 — version 0.18.0: the Crew economy (cheaper staffing, bulk, keep the strongest)
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merges** the Crew economy (`20261225-claude-crew-econ-001..007`, merge commit 1283b9a, which already contains v0.17.0; merge 85f8a00) onto the v0.17.0 live record. Only the ledger conflicted; both sides kept. Bumps the version to 0.18.0.
+- **The team's gates on the merged tree:**
+  - tsc 0; build OK; 13 validators PASS;
+  - vitest 2,031 passed / 0 failed;
+  - `LONG_GUARDS=1`: 54/54;
+  - phone suite: 73 passed.
+- **The 4-seed table** is in docs/44 §8.4.
+- **Decisions:** in the [doc 43](docs/43_V1_PLAN.md) decisions log.
+- **Release gates** follow in release.sh. [Work log](worklogs/claude/20261225-claude-v0180-001.md).
+
+<!-- change: 20261225-claude-chatgpt-int-tip-001 -->
+### 20261225-claude-chatgpt-int-tip-001 — v0.17.0 and v0.18.0 merged into chatgpt-int; CA-1 drawn through wave 2's table
+- Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. Merges 8d2d865; only the ledger conflicted (both kept).
+- CA-1, keyed by doc 58 manifest ids in `STAND_INS.art`, now also draws the eight Merger icons and the day track (`days`). [Work log](worklogs/claude/20261225-claude-chatgpt-int-tip-001.md).
 

@@ -8,7 +8,7 @@ import { pickMonsterLook } from '../../engine/monsterLooks';
 import { visitCard } from '../../engine/siteVisitData';
 import type { DayKind } from '../../engine/siteVisitData';
 import type { FoeSpec } from '../../engine/siteVisit';
-import type { ClassId, MonsterId } from '../../engine/types';
+import type { ClassId, MonsterId, SkillId } from '../../engine/types';
 import { VISIT } from '../../engine/siteVisitData';
 import { premisesHalf, rivalOf } from '../../engine/siteVisitRivals';
 import { STAND_INS } from './standIns';
@@ -59,7 +59,12 @@ export const KeycardIcon = () => <svg viewBox="0 0 24 24" width="40" height="40"
 export function CardArt({ id }: { id: string }) {
   const card = visitCard(id);
   if (card?.kit) { const url = v05File('gear', STAND_INS.kit[id] ?? ''); if (url) return <img src={url} alt="" aria-hidden="true" draggable={false} />; }
-  if (card?.active) return <EffectSprite skill={card.active} />;
+  // v2 P7: the four new actives and the Mergers draw their stand-in (standIns.ts `cards`, keyed by manifest id).
+  const stand = STAND_INS.cards[`card_${id}`];
+  const ca1 = STAND_INS.art[`card_${id}`], ca1Url = ca1 && v05File(ca1[0], ca1[1]); // CA-1: the Merger sheet's icon
+  if (ca1Url) return <span className="sv-card-art" data-merger={card?.merger ? '' : undefined}><img src={ca1Url} alt="" aria-hidden="true" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></span>;
+  if (stand) return <span className="sv-card-art" data-merger={card?.merger ? '' : undefined}><EffectSprite skill={stand.effect} />{stand.badge && <span className="sv-card-badge"><UiIcon name={stand.badge} /></span>}</span>;
+  if (card?.active) return <EffectSprite skill={card.active as SkillId} />;
   if (id === 'termination_notice') { const url = uiKitUrl('stamp', 'written_off'); if (url) return <img src={url} alt="" aria-hidden="true" draggable={false} />; }
   if (card?.cls) return <UiIcon name="card" />;
   const p = card?.passive?.[0];
@@ -71,6 +76,8 @@ const CUP = <svg className="sv-cup" width="18" height="18" viewBox="0 0 24 24" f
 /** A day's icon on the track ("?" until the die lands; mysteries stay "?"). */
 export function DayIcon({ kind }: { kind: DayKind | null }) {
   if (!kind || kind === 'mystery') return <span className="sv-q" aria-hidden="true">?</span>;
+  const day = STAND_INS.art[STAND_INS.days[kind] ?? ''], dayUrl = day && v05File(day[0], day[1]); // CA-1: the day track set (AV-7e)
+  if (dayUrl) return <img src={dayUrl} alt="" aria-hidden="true" draggable={false} />;
   if (kind === 'shrine' || kind === 'rest') return CUP;
   if (kind === 'elite' || kind === 'ambush') return <MonsterSprite className="sv-dt-face" look={pickMonsterLook('minotaur_middle_manager', 'sv-track')} type="minotaur_middle_manager" />;
   const url = kind === 'treasure' ? uiKitUrl('chest', 'rare_closed') : kind === 'boss' ? themeArtUrl('seal_horn_ember') : undefined;

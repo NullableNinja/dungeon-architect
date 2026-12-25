@@ -1,10 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { exitVouchers, hire, tavernOffers, tavernRarities } from '../engine/actions';
 import { EXIT_INTERVIEW } from '../engine/data07'; // v0.8 recruiting D2
 import { CONTENT, monsterText } from '../engine/content';
 import { MONSTERS } from '../engine/data';
-import { hireCostFor } from '../engine/roster';
+import { frontierDesks, frontierDungeon, hireCostFor } from '../engine/roster';
+import { ECON } from '../engine/econFlag'; // Package B Lite + R6
+import { applyHires, planHires, type BulkSize } from '../engine/bulk';
+import { BulkControl, type BulkQuote } from './bulk/BulkControl';
+import { useBack } from './nav';
+import { useDialogFocus } from './focus';
+import { useOverlay } from './shell/overlay'; // v0.14 shell: the one overlay queue
+import type { MonsterInstance } from '../engine/types';
+import { monsterRarity } from '../engine/recruit';
 import { TUNING } from '../engine/data'; // v0.9.2 R-012
 import { HiringContractCard, RarityBadge, rarityFrameClass } from './RosterUi';
 import { isUnlocked } from '../engine/unlocks'; // v0.8 rollout
@@ -21,6 +29,68 @@ import { WelcomeAboard, welcomeFor, type Welcome } from './juice/WelcomeAboard';
 /** Playtest audit: how long a hired candidate's button rests, so a double-tap can't also hire their unseen replacement. */
 export const HIRE_COOLDOWN_MS = 900;
 
+/**
+ * Package B (docs/proposals/pkg-B §5), only with back-office hiring (Lite + R6): the rate card says why the price is
+ * what it is, in one plain line.
+ */
+export function RateCard({ company }: { company: CompanyState }) {
+  const fd = frontierDesks(company), n = frontierDungeon(company)?.n ?? 1, owned = company.monsters.length;
+  const price = hireCostFor(company, 'goblin_grunt', 'common'); // what a common costs right now (the engine's own price)
+  const flat = hireCostFor(company, 'goblin_grunt', 'common', Math.max(owned, fd) + 1); // the back-office price, once past the frontier
+  const back = owned >= fd;
+  return <section className="bk-rate" data-rate-card>
+    <p className="bk-rate-head"><b><UiIcon name="gold" />{abbreviate(price)}</b> <span>{back ? 'a hire, flat: the back-office rate' : 'the next frontier hire'}</span></p>
+    <p className="bk-note" data-rate-line>{back
+      ? `You have ${owned} monsters and Dungeon ${n}, your frontier, has ${fd} desks, so every hire past them is back-office: the price stops climbing with head count (rarer recruits cost ×2, ×4 and up).`
+      : `Your first ${fd} monsters crew the frontier (Dungeon ${n}): each of those hires costs 7% more than the last. Past ${fd}, every hire is back-office at a flat ${abbreviate(flat)} gold.`}</p>
+  </section>;
+}
+/** Package B: one reveal for a ×N hire, every new face at once. */
+function HireReveal({ company, hired, onClose }: { company: CompanyState; hired: MonsterInstance[]; onClose: () => void }) {
+  // v0.14 shell: the reveal takes its turn in the one overlay queue (a takeover, answering the player's tap).
+  const shown = useOverlay('reveal:tavern', 'takeover', true, { origin: 'player' });
+  useBack(shown, onClose);
+  const box = useRef<HTMLDivElement>(null), title = useRef<HTMLHeadingElement>(null);
+  useDialogFocus(shown, box, title);
+  if (!shown) return null;
+  const counts = new Map<string, number>();
+  for (const m of hired) counts.set(monsterRarity(m), (counts.get(monsterRarity(m)) ?? 0) + 1);
+  const mix = [...counts].map(([r, k]) => `${k} ${r}`).join(' · ');
+  const fresh = hired.filter(m => !company.monsters.some(x => x.type === m.type && !hired.includes(x))).length;
+  return <div className="bk-reveal" role="dialog" aria-modal="true" aria-label={`${hired.length} new hires`} ref={box} data-hire-reveal>
+    <h2 ref={title} tabIndex={-1}>Welcome aboard: {hired.length} new hires</h2>
+    <p className="bk-reveal-sum">{mix}{fresh ? ` · ${fresh} of a new type` : ''} · posted at the best open desks</p>
+    <ul className="bk-reveal-grid hires">{hired.map((m, i) => <li key={m.uid} className={rarityFrameClass(m)} data-rarity={monsterRarity(m)} style={{ animationDelay: `${Math.min(i, 30) * 40}ms`, ['--rc' as string]: `var(--r-${monsterRarity(m)})` }}>
+      <span className="v5-portrait"><MonsterSprite look={m.look} type={m.type} /></span><b>{m.name ?? monsterText(m.type).name}</b><small>{monsterText(m.type).name}</small><RarityBadge rarity={monsterRarity(m)} />
+    </li>)}</ul>
+    <div className="bk-reveal-actions one"><button type="button" className="g6-btn primary" onClick={onClose}><span>Done</span></button></div>
+  </div>;
+}
+/** Package B: ×1 / ×10 / Max hiring with its total (only with back-office hiring: "×10 hire must not ship before R1"). */
+function BulkHire({ company, act, onBatch }: { company: CompanyState; act: Act; onBatch: (hired: MonsterInstance[], vouchers: number) => void }) {
+  const plans = useMemo(() => new Map<BulkSize, ReturnType<typeof planHires>>(), [company]);
+  const plan = (size: BulkSize) => { let p = plans.get(size); if (!p) { p = planHires(company, size); plans.set(size, p); } return p; };
+  const quote = (size: BulkSize): BulkQuote => {
+    const p = plan(size);
+    const after = Math.max(0, p.openDesks - p.idle - p.n);
+    const free = p.vouchers ? ` · ${p.vouchers} free with a voucher` : '';
+    if (size === 'max' && p.target === 0) return { line: p.openDesks ? `${p.openDesks} open desk${p.openDesks === 1 ? '' : 's'}, and ${p.idle} idle monster${p.idle === 1 ? '' : 's'} can fill ${p.openDesks === 1 ? 'it' : 'them'}.` : 'Every desk is filled.', commit: 'Hire', reason: p.openDesks ? 'Post your idle monsters first (Crew, Staff every desk)' : 'Every desk is filled' };
+    if (!p.n) return { line: 'Not enough gold for one hire.', commit: 'Hire', reason: 'Not enough gold' };
+    const line = size === 'max'
+      ? <><b>Max: {p.n} hire{p.n === 1 ? '' : 's'}</b> · {p.n >= p.target ? 'fills every open desk' : `${p.n} of ${p.target} open desks (all your gold allows)`} · {abbreviate(p.gold)} gold{free}</>
+      : <><b>{p.n} hire{p.n === 1 ? '' : 's'}</b> · {abbreviate(p.gold)} gold{free} · {after} desk{after === 1 ? '' : 's'} still open after</>;
+    return { line, commit: <>Hire {p.n} · <UiIcon name="gold" />{abbreviate(p.gold)}</>, reason: p.short ? `Need ${abbreviate(p.short)} more gold${size === '10' ? ' · try Max' : ''}` : null, sub: 'cheapest seat first · one reveal' };
+  };
+  return <section className="bk-hire" aria-label="Hire in bulk">
+    <BulkControl room="tavern" sizes={['1', '10', 'max']} label="How many to hire" quote={quote} onCommit={size => {
+      const run = applyHires(company, size);
+      if (!run.hired.length) return;
+      act(c => applyHires(c, size).company, 'coin');
+      onBatch(run.hired, run.vouchers);
+    }} />
+  </section>;
+}
+
 export function TavernScreen({ company, act }: { company: CompanyState; act: Act }) {
   const rarities = tavernRarities(company);
   const [hired, setHired] = useState<number | null>(null);
@@ -29,6 +99,7 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
   const line = tavern.barkeepLines[company.tavern.refresh % tavern.barkeepLines.length];
   const vouchers = exitVouchers(company); // v0.8 recruiting D2
   const [welcome, setWelcome] = useState<Welcome | null>(null); // v1 juice R-014: the "Welcome aboard" polaroid
+  const [batch, setBatch] = useState<MonsterInstance[] | null>(null); // Package B: one reveal per ×N hire
   const take = (i: number, voucher: boolean) => {
     if (hired === i) return; setHired(i);
     act(c => { const next = hire(c, i, { voucher }); const w = welcomeFor(c, next, voucher); if (w) window.setTimeout(() => setWelcome(w), 0); return next; }, 'coin');
@@ -41,6 +112,8 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
   return <div className="v4-screen v4-tavern">
     <SceneBanner id="bg_tavern" />
     <StaffCameo roles={['hr recruiter', 'recruiter']} staffKey="recruiter" fallbackLine="Every hire reports to the first open post. I do the paperwork." className="compact" />
+    {ECON.liteR6 && <RateCard company={company} />}
+    {ECON.liteR6 && <BulkHire company={company} act={act} onBatch={(h, vouchers) => { if (h.length > 1) { setBatch(h); return; } const w = welcomeFor(company, { ...company, monsters: [...company.monsters, ...h] }, vouchers > 0); if (w) setWelcome(w); }} />}
     <div className="v4-tavern-board"><h2>{tavern.boardTitle}</h2><p>“{line}”</p>
       <small>{company.monsters.length} on staff · new hires report to the first open post · new faces after every real raid (a Leave before any fight doesn’t count)</small>
       {/* v0.8 recruiting D2; v0.9.2 R-036 (JUN-14): the box waits for the first voucher */}{vouchers > 0 && <p className="v8-vouchers has" data-vouchers={vouchers}><b>Exit Interview vouchers: {vouchers}/{EXIT_INTERVIEW.cap}</b>
@@ -65,6 +138,7 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
       })}
     </div>
     {welcome && <WelcomeAboard company={company} welcome={welcome} onDone={() => setWelcome(null)} />}
+    {batch && <HireReveal company={company} hired={batch} onClose={() => setBatch(null)} />}
     {isUnlocked(company, 'contracts') ? <Preview company={company} id="contracts"><HiringContractCard company={company} act={act} /></Preview> : <LockedChip company={company} ids={['contracts']} />}{/* v0.8 rollout; v0.9.2 R-051 */}
   </div>;
 }
