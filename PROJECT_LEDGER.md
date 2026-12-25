@@ -3079,3 +3079,22 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-4`, merging `baecc8c`.
 - Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
 - Evidence: the incoming merge changes no files in `art-source/` or `src/v04/art/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-4-002.md).
+
+<!-- change: 20261225-codex-character-rollout-5-001 -->
+### 20261225-codex-character-rollout-5-001 — art: Bard and paladin P-B artwork
+- Date: 2026-12-25 UTC. Codex, queue item 16, rollout 5 of 6, `codex/v1-character-rollout-5` on `91710e9`.
+- Replaced both bard sheets and Paladin A with P-B sprites. Bard performance shows a lifted head or open mouth with a readable lute, and paladins raise their hammers for a distinct action. Maintained the original file names, 36 appearance IDs and 72 pose indices.
+- Evidence: the unchanged manifest and pilot geometry checks passed for all 72 replaced cells. The runtime slicer matched all 36 strips exactly, the radius-9 outline fit every updated pose, and `tests/v05-art.test.ts` passed 19/19. Reviewed paired sprites at 57 and 85 px on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-5-001.md).
+- Next: the remaining rollout batches and Claude's runtime processing.
+
+<!-- change: 20261225-codex-character-rollout-sync-5-001 -->
+### 20261225-codex-character-rollout-sync-5-001 — sync character rollout 5 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-5`, merging `a48dec2`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-5-001.md).
+
+<!-- change: 20261225-codex-character-rollout-sync-5-002 -->
+### 20261225-codex-character-rollout-sync-5-002 — sync character rollout 5 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-5`, merging `85f7137`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/v04/art/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-5-002.md).
