@@ -1,0 +1,106 @@
+/* System tokens (src/v04/ui/system/system.css, v0.14.0) first; the v9 theme tokens they map to are the fallback until it lands. */
+/* Package A 05: Performance Stars. Text ≥ 12 px, targets ≥ 44 px. The star is a CSS stand-in (mustard and ink). */
+.pa-star { display: inline-block; width: 40px; height: 40px; flex: none; vertical-align: middle;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  background: #d9cdb4; }
+.pa-star.on { background: linear-gradient(160deg, #ffd768, var(--role-reward, var(--v9-mustard)) 55%, var(--role-reward-edge, var(--v9-mustard-dk))); }
+.pa-star.pop { animation: pa-star-pop 420ms cubic-bezier(.3, 1.7, .5, 1) both; }
+@keyframes pa-star-pop { 0% { scale: 0; rotate: -40deg; } 100% { scale: 1; rotate: 0deg; } }
+.pa-mini { display: inline-flex; gap: 1px; }
+
+/* the statement row */
+.pa-stars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pa-stars > div { display: grid; justify-items: center; align-content: start; gap: 0; padding: 4px 3px; border-radius: 8px; text-align: center; min-width: 0;
+  background: var(--surface-card, var(--v9-card)); box-shadow: inset 0 0 0 1px var(--edge, var(--v9-card-edge)); }
+.pa-stars > div.on { box-shadow: inset 0 0 0 2px var(--role-reward, var(--v9-mustard)); }
+.pa-stars b { font: 900 .78rem/1.1 var(--f-body, var(--v9-body)); color: var(--ds-text, var(--v9-ink)); }
+.pa-stars .miss b { color: var(--ds-text-3, var(--v9-ink-3)); }
+.pa-stars .pa-star { width: 30px; height: 30px; }
+.pa-stars small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 .75rem/1.15 var(--f-body, var(--v9-body)); color: var(--ds-text-2, var(--v9-ink-2)); }
+
+/* the star bar (under the pips, and on the rank sheet) */
+.pa-starbar { display: grid; gap: 4px; padding-top: 4px; border-top: 1px dashed rgb(35 48 75 / .25); }
+.pa-bar { position: relative; height: 10px; border-radius: 5px; background: #e6dcc6; box-shadow: inset 0 0 0 1px rgb(35 48 75 / .2); overflow: visible; }
+.pa-bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: linear-gradient(90deg, var(--role-reward, var(--v9-mustard)), #ffd768); transition: width .8s var(--v9-ease, ease); }
+.pa-tick { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: var(--ds-text-2, var(--v9-ink-2)); opacity: .5; }
+.pa-tick.chest { background: var(--role-premium, var(--v9-plum)); }
+.pa-waits { display: flex; flex-wrap: wrap; gap: 6px; }
+.pa-wait { flex: 1; min-height: 44px; padding: 4px 10px; border: 0; border-radius: 10px; cursor: pointer; font: 900 .8rem/1.15 var(--f-body, var(--v9-body)); color: #fff; }
+.pa-wait.rev { background: var(--role-premium, var(--v9-plum)); box-shadow: 0 3px 0 var(--v9-plum-dk); }
+.pa-wait.chest { background: var(--role-reward-edge, var(--v9-mustard-dk)); color: var(--ds-text, var(--v9-ink)); box-shadow: 0 3px 0 rgb(0 0 0 / .25); }
+
+/* the Dungeons header's rank track */
+.pa-strip { display: flex; gap: 6px; align-items: stretch; margin: 2px 0 4px; }
+.pa-track { position: relative; flex: 1; display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; min-height: 44px; min-width: 0; padding: 2px 10px 2px 6px;
+  border: 0; border-radius: 10px; cursor: pointer; text-align: left; color: var(--ds-text, var(--v9-ink)); background: var(--surface-note, var(--v9-note)); box-shadow: inset 0 0 0 1px var(--v9-note-edge), 0 2px 0 rgb(0 0 0 / .15); }
+.pa-track-text { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; min-width: 0; }
+.pa-track-text b { font: 900 .8rem/1.1 var(--f-body, var(--v9-body)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pa-track .pa-bar { height: 8px; }
+.pa-track-count { display: inline-flex; align-items: center; gap: 3px; font: 400 1.1rem/1 var(--f-brush, var(--v9-brush)); white-space: nowrap; }
+.pa-dot { position: absolute; top: -5px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; font: 900 .75rem/20px var(--f-body, var(--v9-body)); text-align: center; color: #fff; background: var(--role-action, var(--v9-tomato)); }
+.pa-badge { width: 32px; height: 32px; object-fit: contain; }
+.pa-track > .pa-star { width: 26px; height: 26px; }
+.pa-badge.big { width: 92px; height: 92px; }
+.pa-badge-css { display: grid; place-items: center; border-radius: 50%; font: 900 .9rem/1 var(--f-body, var(--v9-body)); color: var(--ds-text, var(--v9-ink)); background: var(--role-reward, var(--v9-mustard)); }
+
+/* the rank sheet */
+.pa-rank { display: grid; gap: 12px; }
+.pa-rank-sub { margin: 0; font: 800 .85rem/1.3 var(--f-body, var(--v9-body)); color: var(--ds-text-2, var(--v9-ink-2)); }
+.pa-rank-sub .pa-star { margin: -2px 0 0; }
+.pa-rail { position: relative; height: 104px; margin: 0 28px; }
+.pa-rail > .pa-bar { position: absolute; left: 0; right: 0; top: 12px; }
+.pa-pip { position: absolute; top: 0; translate: -50% 0; display: grid; justify-items: center; gap: 1px; width: 84px; text-align: center; opacity: .6; }
+.pa-pip.on { opacity: 1; }
+.pa-pip .pa-badge { width: 40px; height: 40px; margin-top: 18px; }
+.pa-pip b { font: 900 .75rem/1.1 var(--f-body, var(--v9-body)); }
+.pa-pip small { font: 700 .75rem/1.1 var(--f-body, var(--v9-body)); color: var(--ds-text-2, var(--v9-ink-2)); }
+.pa-review-go { width: 100%; }
+.pa-chests { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pa-chest { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 10px; text-align: center; background: var(--surface-card, var(--v9-card)); box-shadow: inset 0 0 0 1px var(--edge, var(--v9-card-edge)); }
+.pa-chest img, .pa-chest-css { width: 64px; height: 64px; object-fit: contain; }
+.pa-chest:not(.ready):not(.claimed) img { filter: grayscale(.8) opacity(.6); }
+.pa-chest.ready { box-shadow: inset 0 0 0 2px var(--role-reward, var(--v9-mustard)), 0 0 0 3px rgb(255 209 102 / .3); }
+.pa-chest b { font: 400 1.1rem/1 var(--f-brush, var(--v9-brush)); }
+.pa-chest small { font: 700 .75rem/1.15 var(--f-body, var(--v9-body)); color: var(--ds-text-2, var(--v9-ink-2)); }
+.pa-chest .v4-primary { min-height: 44px; width: 100%; padding: 4px; font-size: .9rem; }
+.pa-files h3 { margin: 0 0 6px; font: 400 1.3rem/1 var(--f-brush, var(--v9-brush)); }
+.pa-grid { display: grid; gap: 6px; }
+.pa-party { display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; align-items: center; min-height: 56px; padding: 6px 8px; border-radius: 10px; background: var(--surface-card, var(--v9-card)); box-shadow: inset 0 0 0 1px var(--edge, var(--v9-card-edge)); }
+.pa-party.next { box-shadow: inset 0 0 0 2px var(--role-crew, var(--v9-teal)); }
+.pa-party.locked { opacity: .65; }
+.pa-party-face { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--surface-sheet, var(--v9-page-hi)); font: 900 .85rem/1 var(--f-body, var(--v9-body)); color: var(--ds-text-2, var(--v9-ink-2)); }
+.pa-party-face .v5-char { width: 150%; margin: -6% 0 0 -25%; }
+.pa-party-text { display: grid; gap: 2px; min-width: 0; }
+.pa-party-text b { font: 900 .85rem/1.15 var(--f-body, var(--v9-body)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pa-party-text small { font: 700 .75rem/1.15 var(--f-body, var(--v9-body)); color: var(--ds-text-2, var(--v9-ink-2)); }
+.pa-replay { min-height: 44px; min-width: 72px; padding: 4px 10px; font-size: .85rem; }
+
+/* the review letter: pick one of three */
+.pa-review .pa-perks { display: grid; gap: 8px; width: 100%; }
+.pa-review .v1-letter .pa-perk small, .pa-review .v1-letter .pa-perk-tag { letter-spacing: 0; text-transform: none; }
+.pa-review .v1-letter .pa-perk small { font: 700 .82rem/1.25 var(--f-body, var(--v9-body)); color: var(--ds-text-2, var(--v9-ink-2)); }
+.pa-review .v1-letter .pa-perk-tag { font: 900 .75rem/1 var(--f-body, var(--v9-body)); letter-spacing: .08em; text-transform: uppercase; color: var(--role-crew-ink, var(--v9-teal-dk)); }
+.pa-perk { display: grid; gap: 2px; min-height: 56px; padding: 8px 12px; border: 2px solid var(--edge, var(--v9-card-edge)); border-radius: 10px; cursor: pointer; text-align: left; color: var(--ds-text, var(--v9-ink)); background: var(--surface-card, var(--v9-card)); }
+.pa-perk.on { border-color: var(--role-crew, var(--v9-teal)); box-shadow: 0 0 0 3px rgb(35 150 139 / .25); background: #eefaf7; }
+.pa-perk:disabled { opacity: .5; cursor: default; }
+.pa-perk-tag { font: 900 .75rem/1 var(--f-body, var(--v9-body)); letter-spacing: .1em; text-transform: uppercase; color: var(--role-crew-ink, var(--v9-teal-dk)); }
+.pa-perk b { font: 900 1rem/1.2 var(--f-body, var(--v9-body)); }
+.pa-perk small { font: 700 .8rem/1.25 var(--f-body, var(--v9-body)); color: var(--ds-text-2, var(--v9-ink-2)); }
+.pa-review .v4-secondary { width: 100%; min-height: 44px; }
+
+@media (max-height: 760px) {
+  .pa-stars > div { grid-template-columns: auto 1fr; justify-items: start; align-items: center; column-gap: 4px; padding: 2px 4px; text-align: left; }
+  .pa-stars b { font-size: .75rem; }
+  .pa-stars .pa-star { width: 22px; height: 22px; grid-row: span 2; }
+  .pa-stars small { display: none; }
+  .pa-starbar { grid-column: 1 / -1; grid-template-columns: 1fr auto; gap: 3px 8px; align-items: center; padding-top: 3px; }
+  .pa-starbar > .pa-row { display: contents; }
+  .pa-starbar > .pa-row > span { display: none; }
+  .pa-starbar > .pa-row > b { grid-column: 2; grid-row: 1; }
+  .pa-starbar > .pa-bar { grid-column: 1; grid-row: 1; }
+  .pa-starbar > .pa-waits { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pa-star.pop { animation: none; }
+  .pa-bar > i { transition: none; }
+}

@@ -3216,6 +3216,36 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0130-live-001 — v0.13.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.13.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 68428de (bundle index-CArN54tv.js) after 60 s. Live phone smoke: 1 failed 55 passed 1 passed .
+
+<!-- change: 20261225-claude-pkgA-build-001 -->
+### 20261225-claude-pkgA-build-001 — Package A 06: the one-screen results statement
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent). Worktree from `claude/focused-ptolemy-0g8hln` 4c8f199, rebased onto 6a32b1c. Not pushed; version unchanged. No rule changes.
+- **What:** the Quarterly Statement becomes one paper sheet that fits a phone (docs/proposals/pkg-A §06): stamp and headline, three count-up numbers (gold, souls, gear), a progress block (pips toward the clear), Next up with the game's own forecast (the threat read at the doors, on a scratch copy: `engine/forecast.ts`), and on a loss Why with exactly one fix. Details and Get stronger open as drawers; under Auto-continue Next raid fills like a bar with a Stop chip. The LossPause card, the StopCue, Relocate, Staff the new dungeon, the paused banners and the announce() lines are kept.
+- **Files:** new `src/v04/ui/results/` and `src/v04/engine/forecast.ts`; `DungeonsScreen.tsx` mounts it (one import; the old function removed). `tests/v10-guidance.test.tsx` re-pointed at the new file (same assertion). New `tests/e2e/results.e2e.mjs` (a win and a loss statement at both phone sizes, fit, axe, 12 px floor).
+- **v0.14.0 rebase:** the new feature sheet `ui/results/results.css` is added to `tests/fixtures/css-baseline.json` (the shell's shrink-only rule; no older sheet gains a selector).
+- **Evidence:** in the [work log](worklogs/claude/20261225-claude-pkgA-build-001.md) and the hand-back.
+
+<!-- change: 20261225-claude-pkgA-build-002 -->
+### 20261225-claude-pkgA-build-002 — Package A 05: Performance Stars, and the Petty Cash envelope
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent). On top of `20261225-claude-pkgA-build-001`. Not pushed; version unchanged. Implements Tommy's yes on the star rules, thresholds, perk pool and replays (docs/proposals/pkg-A §05), the lead's par decision, and the lead's Petty Cash scope; rows in the [doc 43](docs/43_V1_PLAN.md) decisions log.
+- **Rules:** Repelled, Nothing stolen, Under par (par from the threat read of the party at the doors), Damage report on a loss; reviews 6 / 15 / 24 with a crate and a pick-1-of-3 perk (+1 permit, +10% supervisor pay, +1 Heart desk), star chests 10 / 20 / 30 (supply, rare, legendary); replay cleared parties for the missing stars. Petty Cash: ~1 in 6 frontier wins, odds 5 / 60 / 28 / 7%, prizes 5 / 12 / 35% of the win's gold, no two blanks in a row, never blocks or expires.
+- **Doc 44 tuning (the proposal's levers):** reviews and chests from Dungeon 4 (D1–D2 reviews put the D2 clear at 1.13 h, under the 1.2 h guard; from D3 the board-bites probe's smart-fork gain fell to +4.2–5.6, guard ≥ 6; from D4 +6.9); star-chest souls 3 / 10 / 25 (6 / 20 / 50 was 78% of raid souls over 40 h); Petty Cash also from Dungeon 3 (D1–D2 envelopes broke the board-bites probe: HP at the final boss 0.678, guard ≤ 0.66; smart forks +4.9, guard ≥ 6; from D3: 0.616 and +8.3); reviews at 9 / 18 / 27 with supply crates and the 30-star chest rare (the proposal's values put the 8–12 h frontier win rate at 73.5% on 8 fresh seeds, band 55–70%; tuned: 69.6%, with 07's lighter crates).
+- **v0.14.0 rebase:** the review letter asks the shell's overlay queue for a popup turn (`results/overlaySeam.ts` re-exports `useOverlay`; a review that opens by itself waits as a game surface); `ui/results/stars.css` joins the CSS baseline.
+- **Seams:** one call each in `raid.ts` (finishRaid), `save.ts` (repair), `dungeon.ts` (desks, pay), `franchise.ts` (permits), `simulate.ts` (the sim player), `HomeScreen.tsx` (the strip). Optional save fields `stars`, `pettyCash`, `DungeonState.perks`, repaired. [Work log](worklogs/claude/20261225-claude-pkgA-build-002.md).
+
+<!-- change: 20261225-claude-pkgA-build-003 -->
+### 20261225-claude-pkgA-build-003 — Package A 07: Special Projects (Hostile Takeover and Overtime)
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent). On top of `20261225-claude-pkgA-build-002`. Not pushed; version unchanged. Implements Tommy's yes on both modes, the tickets and the milestone and floor rewards (docs/proposals/pkg-A §07); rows in the [doc 43](docs/43_V1_PLAN.md) decisions log.
+- **Hostile Takeover:** one raider (his HP his champion party's), 3 laps on the real floor plan, traps and the real crew fights via `simulateBattle` unchanged, banked damage, crates at 10 / 25 / 50 / 75 / 100%, no loss path, a damage-bar HUD with big floating numbers. **Overtime:** +8% a floor, stamina carried, Clock in / Clock out · bank it all, a lost floor pays the bank, the stop cue. Tickets 3 at most, +1 a day, never lost, one of each to start; open at the Dungeon 4 clear (doc 44 tuning: at the D3 clear the board-bites probe failed; with three of each at the unlock the simulator's player ran six projects at once and the 8–12 h frontier win rate went 59.5% → 84.8%; one of each: 73.8%). The raid engine (`raid.ts`, RaidView) is not used or changed.
+- The Takeover HUD and the Overtime lobby take a takeover turn in the shell's overlay queue; `ui/results/projects.css` joins the CSS baseline.
+- Optional save field `projects`, repaired. [Work log](worklogs/claude/20261225-claude-pkgA-build-003.md).
+
+<!-- change: 20261225-claude-pkgA-build-004 -->
+### 20261225-claude-pkgA-build-004 — Package A gate record; doc 44 §8 (guards before and after)
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent). Docs only, on top of `20261225-claude-pkgA-build-003`. Not pushed.
+- [Doc 44 §8](docs/44_BALANCE_PASS.md): the tuned values, the guard table (base 7e87fd4 → Package A) and what is short. All LONG_GUARDS hold after (54/54 with the new Package A sources guard); **the 8–12 h frontier win rate is 73.8% on the pace seeds (70.4% on eight fresh ones), over doc 44's 55–70% band** (base 65.6%): for the lead. The greedy-envelope idle ratio fails at the base (1.54×) and passes after (1.44×).
+- Gate results per commit (tsc, vitest, LONG_GUARDS, build, validators, e2e) in the [work log](worklogs/claude/20261225-claude-pkgA-build-004.md); the only e2e failure on every commit is the Big Call card, which fails the same at the base.
+
 <!-- change: 20261225-claude-ca-v2-p5-001 -->
 ### 20261225-claude-ca-v2-p5-001 — Competitor Analysis v2, P5: the campaign of eight rivals
 - Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent). Worktree reset to `v1-int` c8573dd (the v1 core loop on v0.11.2). Not pushed; version unchanged. Implements docs/58 §16 P5 with the lead's calls (C1, C2 kept; CEO phases mode-side; risk 2 checked; Nemesis on day 20 once a chapter).
@@ -4432,3 +4462,18 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merges `20261225-claude-ca-copy2-001` (46b7ebe): 76 of 77 unused copy lines in the game (dossiers, CEO phase and victory lines, elite intros, Field Report headlines, stop lines, Walk past). Only the ledger conflicted.
 - **Decision (lead, delegated):** the copy's five Walk past flavour lines each name the room behind the door, which the player hasn't opened yet. So the Bullseye door shows the copy's label with one room-neutral line (`DOOR_WALK_LINE`) until ChatGPT item 28 brings neutral variants. The data and the per-seed pick are kept.
 - tsc 0; `site-visit-copy2` 14/14. Full gates in `release.sh 0.22.0`. [Work log](worklogs/claude/20261225-claude-v0220-002.md).
+<!-- change: 20261225-claude-pkgA-build-005 -->
+### 20261225-claude-pkgA-build-005 — Merge v0.18.0 (8d2d865) into Package A
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent). Merge, not rebase, per the lead. Not pushed.
+- Conflicts resolved keeping both intents: supervisor pay (Package C branch takings × the review perk), drag-and-drop Remodel's editor with review-perk permits, save repair (`migrateBranches` then `repairPackageA`), the sim spend (stars and projects, then the branch spender). Doc 44: the Crew economy keeps §8, Package A moves to §9. CSS baseline combined. Re-tune and gates in `-006`. [Work log](worklogs/claude/20261225-claude-pkgA-build-005.md).
+
+<!-- change: 20261225-claude-pkgA-build-006 -->
+### 20261225-claude-pkgA-build-006 — Package A re-tuned on v0.18 (the Crew economy)
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent). Not pushed; the lead merges.
+- Special Projects open at the **Dungeon 6** clear (the lead's lever (a)). An Overtime floor pays **1** a-hero unit of souls, the same on every floor (was 4, +8% a floor). Levers (b), Takeover pay milestones, and (c), fewer Overtime crates, were measured and left out: the Overtime souls were the cause. The Crew economy's levers were not touched.
+- The simulator charges project runs 5 s a Takeover turn and 6 s an Overtime floor (`takeProjectSeconds`, both drivers).
+- The Takeover board uses `BoardStage`, the raid's renderer.
+- The project tests and the e2e Takeover test use the 20 h golden save.
+- 4 seeds, roaming and dedicated, before (8d2d865) and after: every doc 44 guard and band passes (doc 44 §9.4). 8–12 h roaming 68.2 → 66.2, dedicated 66.7 → 68.4.
+- `LONG_GUARDS` 55 passed. Board-bites 0.353 / 0.376 / 0.629 / +11.8. Petty Cash 1.4% of raid gold.
+- [Work log](worklogs/claude/20261225-claude-pkgA-build-006.md).
