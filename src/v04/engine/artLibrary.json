@@ -4024,5 +4024,88 @@
     }
    }
   }
+ },
+ "competitor": {
+  "surface": [
+   "sewer_walk_1",
+   "sewer_walk_2",
+   "sewer_walk_3",
+   "sewer_walk_4",
+   "sewer_secret",
+   "postal_walk_1",
+   "postal_walk_2",
+   "postal_walk_3",
+   "postal_walk_4",
+   "postal_secret"
+  ],
+  "stand": [
+   "sewer_door",
+   "postal_door"
+  ],
+  "sprite": [
+   "ceo_undertow",
+   "ceo_undertow_bust"
+  ],
+  "kit": [
+   "report_kit"
+  ],
+  "icon": [
+   "logo_brimstone",
+   "logo_undertow",
+   "logo_ossuary",
+   "logo_gildmaw",
+   "logo_slagworks",
+   "logo_spire",
+   "logo_pandemonium",
+   "logo_holdings",
+   "map_pin_card",
+   "map_pin_pushpin",
+   "map_pin_padlock_tag",
+   "map_pin_red_string_end",
+   "intel_folder",
+   "intel_keycard",
+   "intel_shred",
+   "intel_merger_seal",
+   "node_fo_1",
+   "node_fo_2",
+   "node_fo_3",
+   "node_fo_4",
+   "node_fo_5",
+   "node_fo_6",
+   "node_an_1",
+   "node_an_2",
+   "node_an_3",
+   "node_an_4",
+   "node_an_5",
+   "node_an_6",
+   "node_lo_1",
+   "node_lo_2",
+   "node_lo_3",
+   "node_lo_4",
+   "node_lo_5",
+   "node_lo_6",
+   "node_li_1",
+   "node_li_2",
+   "node_li_3",
+   "node_li_4",
+   "node_li_5",
+   "node_li_6",
+   "day_enemy",
+   "day_treasure",
+   "day_shrine",
+   "day_merchant",
+   "day_mystery",
+   "day_elite",
+   "day_boss",
+   "day_secret",
+   "card_burnout",
+   "card_cold_shoulder",
+   "card_static_office",
+   "card_toxic_positivity",
+   "card_paper_trail",
+   "card_star_performer",
+   "card_policy_update",
+   "card_restructuring"
+  ]
  }
 }

@@ -37,6 +37,8 @@ Codex art stack (art wire 2026-12-23; also skipped while a manifest is absent) -
 - town/<stem>.webp        doc 59 Town art (art-source/town-library): base layers (baked afterwards), lit overlays and
                           animated parts cropped to their boxes, the tileable strips and interior bands; boxes in
                           artLibrary.json `town`
+- competitor/<id>.webp    doc 58 section 15 (art-source/competitor-library): CEOs and busts (baked afterwards), doors,
+                          icons 128x128 and the report kit; the AV-1 walk panels go to stages/<biome>-walk_<n>.webp
 - fx `states` entries (loot sack, vault door) also get fx/<id>-<state>.webp per named state; ground-anchored
   fx carry `baseline` (bottom of the visible art, fraction of the cell) in fx.json
 
@@ -714,6 +716,45 @@ def paper_kit(w: Writer, anomalies: list[str]) -> dict:
     return meta
 
 
+def competitor(w: Writer, anomalies: list[str]) -> dict:
+    """Doc 58 section 15 (queue item 18): art-source/competitor-library -> runtime, keyed by the manifest ids.
+
+    - AV-1 walk panels `<biome>_walk_<n>` and `<biome>_secret` -> stages/<biome>-walk_<n>.webp, <biome>-secret.webp
+      960x640 q80 (the stage size and aspect: the walk draws them where it drew the biome's stages);
+    - AV-1b doors -> competitor/<id>.webp at half size (alpha);
+    - AV-6 CEO strips (2 cells) and busts -> competitor/<id>.webp, full size (baked by tools/bake-paper-outline.py);
+    - icons (logos, map pins, Intel, tree nodes, day track, cards) -> competitor/<id>.webp 128x128; the report kit at
+      full size. meta lists the processed ids by kind (the stand-in table, ui/siteVisit/standIns.ts, maps to them)."""
+    lib = root / 'art-source' / 'competitor-library'
+    if not (lib / 'manifest.json').exists():
+        return {}
+    entries = json.loads((lib / 'manifest.json').read_text())['entries']
+    sheets: dict[str, Image.Image] = {}
+    meta: dict = {}
+    for e in entries:
+        if e['file'] not in sheets:
+            sheets[e['file']] = Image.open(lib / e['file']).convert('RGBA')
+        im = crop(sheets[e['file']], e) if 'x' in e else sheets[e['file']]
+        if im.size != (e['width'], e['height']):
+            anomalies.append(f"competitor-library/{e['id']}: {im.size} is not {e['width']}x{e['height']}"); continue
+        eid, kind = e['id'], e['kind']
+        if kind == 'surface':
+            biome, _, rest = eid.partition('_')
+            w.save(im.convert('RGB'), out / 'stages' / f'{biome}-{rest}.webp', (960, 640), quality=80)
+        elif kind == 'stand':
+            w.save(im, out / 'competitor' / f'{eid}.webp', (e['width'] // 2, e['height'] // 2), quality=86)
+        elif kind == 'sprite':
+            w.save(im, out / 'competitor' / f'{eid}.webp', quality=86)
+        elif kind == 'icon':
+            if im.getchannel('A').getbbox() is None:
+                anomalies.append(f'competitor-library/{eid}: empty cell'); continue
+            w.save(im, out / 'competitor' / f'{eid}.webp', (128, 128), quality=86)
+        else:
+            w.save(im, out / 'competitor' / f'{eid}.webp', quality=86)
+        meta.setdefault(kind, []).append(eid)
+    return meta
+
+
 TOWN_STRIPS = {'sky', 'ridge', 'road', 'bunting'}
 
 
@@ -844,7 +885,7 @@ def main(argv: list[str] | None = None) -> None:
         library = {'ui': ui_kit(w, anomalies), 'biome': biome_meta, 'gear': gear(w, anomalies),
                    'traps': traps(w, anomalies), 'portraits': portraits(w, anomalies), 'theme': theme(w, anomalies),
                    'paperKit': paper_kit(w, anomalies), 'boardKit': board_kits(w, anomalies, sorted(legacy_boards)),
-                   'town': town(w, anomalies)}
+                   'town': town(w, anomalies), 'competitor': competitor(w, anomalies)}
         scenery(w, anomalies)
         written = w.results()
     # Remove outputs that no longer correspond to any source (renamed/removed art).
@@ -890,6 +931,7 @@ def main(argv: list[str] | None = None) -> None:
           f"gear: {len(library['gear']['entries'])} icons, {len(library['gear']['legacy'])} legacy ids mapped; "
           f"traps: {sum(len(t['levels']) + t['triggered'] for t in library['traps'].values())} looks; portraits: {library['portraits']}; "
           f"paper-kit emblems: {len(library['paperKit']['emblems'])}")
+    print(f"  competitor: {', '.join(f'{k} {len(v)}' for k, v in library['competitor'].items())}")
     print(f"  town: {len(library['town'])} pieces, {sum(len(v.get('parts', {})) for v in library['town'].values())} animated parts")
     for g in ('ui', 'stages', 'tiles', 'gear', 'traps', 'portraits', 'boardkit', 'boards', 'town'):
         biggest(g, g)

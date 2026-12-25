@@ -4,6 +4,9 @@
 // fallback (docs/58 §16 P11). The CEOs' battle stand-ins are content (`ceo.art` in src/v04/content/siteVisitRivals.json).
 import type { StageKind } from '../../engine/artLibrary';
 
+/** A doc 58 AV-1 walk panel, processed into stages/<biome>-walk_<n>.webp (stage size), drawn where the stages were. */
+const walk = (...n: number[]) => n.map(i => `walk_${i}` as unknown as StageKind);
+
 export const STAND_INS = {
   /** The Competitor Map's backdrop (docs/58 §3.5): the game's own company map. CA: AV-7b pins over it. */
   map: { group: 'backgrounds', id: 'company_map', width: 390, height: 585 },
@@ -13,7 +16,8 @@ export const STAND_INS = {
    * Postal floor and the Vault; the rest play their first premises).
    */
   rooms: {
-    basement: ['boss_mini', 'boss_mid'], sewer: ['battle', 'boss_mini', 'boss_mid'], postal: ['battle', 'boss_mini', 'boss_mid'],
+    // CA-1 (PR #69): Undertow's sewer and postal walk panels, any order joins
+    basement: ['boss_mini', 'boss_mid'], sewer: walk(1, 2, 3, 4), postal: walk(1, 2, 3, 4),
     crypt: ['boss_mini', 'boss_mid'], vault: ['boss_mini', 'boss_mid'], kitchen: ['battle', 'boss_mini', 'boss_mid'],
     foundry: ['battle', 'boss_mini', 'boss_mid'], tower: ['battle', 'boss_mini', 'boss_mid'],
   } as Record<string, readonly StageKind[]>,
@@ -21,8 +25,8 @@ export const STAND_INS = {
   borrow: { parking: 'basement', legal: 'crypt', servers: 'foundry', marketing: 'tower', callcentre: 'postal', hr: 'postal', executive: 'vault' } as Record<string, string>,
   /** The CEO's room (day 30): the biome's final boss stage. */
   ceoRoom: 'boss_final' as StageKind,
-  /** The secret room behind a Bullseye door (AV-1c): the sewer's final stage, dimmed in CSS, as the prototype does. */
-  secretRoom: { kit: 'sewer', kind: 'boss_final' as StageKind },
+  /** The secret room behind a Bullseye door (AV-1c, CA-1): the sewer's Maintenance Washroom (stages/sewer-secret.webp). */
+  secretRoom: { kit: 'sewer', kind: 'secret' as unknown as StageKind },
   /** Rival logos (AV-7a): a CSS dot in the rival's accent colour (siteVisitRivals.json `accent`) with its initial. */
   logo: 'css-dot',
   /** Dossier and pin portraits (AV-6b busts): the CEO's roster stand-in (`ceo.art`), drawn as a monster sprite. */
@@ -50,6 +54,19 @@ export const STAND_INS = {
   } as Record<string, readonly [string, string]>,
   eventKind: { treasure: ['chest', 'rare_closed'], shrine: ['stat', 'luck'], merchant: ['ui', 'gold'], mystery: ['stat', 'card'], rare: ['stamp', 'favoured'], secret: ['stamp', 'confidential'] } as Record<string, readonly [string, string]>,
   /** Field Kit items (docs/58 §5.4): the gear library's icons. */
+  /**
+   * CA-1 (PR #69) processed art by doc 58 manifest id -> its runtime file [group, id] (src/v04/art/v05/<group>/<id>.webp),
+   * for the screens to point at as wave 2 lands. Wired above: the walk panels (`rooms`) and the secret room.
+   */
+  art: Object.fromEntries([
+    ...['brimstone', 'undertow', 'ossuary', 'gildmaw', 'slagworks', 'spire', 'pandemonium', 'holdings'].map(r => `logo_${r}`),
+    ...['card', 'pushpin', 'padlock_tag', 'red_string_end'].map(p => `map_pin_${p}`),
+    ...['folder', 'keycard', 'shred', 'merger_seal'].map(i => `intel_${i}`),
+    ...['fo', 'an', 'lo', 'li'].flatMap(b => [1, 2, 3, 4, 5, 6].map(n => `node_${b}_${n}`)),
+    ...['enemy', 'treasure', 'shrine', 'merchant', 'mystery', 'elite', 'boss', 'secret'].map(d => `day_${d}`),
+    ...['burnout', 'cold_shoulder', 'static_office', 'toxic_positivity', 'paper_trail', 'star_performer', 'policy_update', 'restructuring'].map(c => `card_${c}`),
+    'ceo_undertow', 'ceo_undertow_bust', 'report_kit', 'sewer_door', 'postal_door',
+  ].map(id => [id, ['competitor', id] as const])) as Record<string, readonly [group: string, id: string]>,
   kit: { kit_stapler: 'weapon_stationery_01', kit_umbrella: 'weapon_staff_01', kit_jacket: 'armor_coat_01', kit_boots: 'armor_boots_01', kit_hardhat: 'armor_helm_01',
     kit_mug: 'trinket_mug_01', kit_lanyard: 'trinket_lanyard_01', kit_inkwell: 'trinket_inkwell_01', kit_broom: 'weapon_spear_01', kit_bicycle: 'trinket_hourglass_01' } as Record<string, string>,
 } as const;

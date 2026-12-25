@@ -19,7 +19,8 @@ CSS outline at the board and battle sizes (2 px at ~57 px, 3 px at ~85 px on scr
 Which sprites: v05/characters (all), v05/adventurers (all), v05/monsters for combat looks only (office staff portraits
 never had an outline), the v0.4 art/monsters and art/adventurers single sprites, and (doc 57) the v05/directors
 idle|action strips of the theme Lords (their busts, portrait_ and supervisor_, keep no outline like the champion busts),
-and (doc 59 section 4) the Town's building and prop base layers, 9 px wide on their 2x canvases.
+(doc 58 section 15) the Competitor Analysis CEO strips and busts, and (doc 59 section 4) the Town's building and prop
+base layers, 9 px wide on their 2x canvases.
 
 Run: python3 -I tools/bake-paper-outline.py [--radius 9] [--quality 86] [--check] [--force]
   --check  report what would be baked; write nothing (exit 1 if anything is unbaked)
@@ -148,6 +149,8 @@ def targets() -> list[str]:
     rels += [p.relative_to(ART).as_posix() for p in sorted((ART / 'v05' / 'monsters').glob('*.webp')) if p.stem in combat]
     rels += [p.relative_to(ART).as_posix() for p in sorted((ART / 'v05' / 'directors').glob('*.webp'))
              if not p.stem.startswith(('portrait_', 'supervisor_'))]
+    # doc 58 section 15: the Competitor Analysis CEOs (2-cell strips) and their busts, delivered without the edge
+    rels += [p.relative_to(ART).as_posix() for p in sorted((ART / 'v05' / 'competitor').glob('ceo_*.webp'))]
     return rels + town_targets()
 
 

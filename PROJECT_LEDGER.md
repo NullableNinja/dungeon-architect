@@ -3821,3 +3821,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date 2026-12-24 America/Chicago. Codex, PR #69 on `codex/competitor-art`.
 - Reconciled the topic with Claude’s `6a32b1c` guidance test-timeout update. Both CA-1 ledger entries and the integration ledger are preserved.
 - The CA-1 source files and validator are byte-identical to the initial delivery. The validator and ledger gates pass. [Work log](worklogs/codex/20261225-codex-competitor-art-ca1-sync-002.md).
+
+<!-- change: 20261225-claude-chatgpt-int-ca1-001 -->
+### 20261225-claude-chatgpt-int-ca1-001 — Competitor Analysis CA-1 processed; the walk uses Undertow's panels (item 18 wiring)
+- Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. Follows the merge of #69 (validator PASS: 21 files, 71 ids).
+- **Processed** (new `competitor` step): walk panels and secret rooms into `stages/` at stage size, CEO strip and bust (baked), doors, 56 icons and the report kit into `competitor/`.
+- **Wired, in `ui/siteVisit/standIns.ts` only:** sewer and postal rooms are the four walk panels; the secret room is the sewer washroom; `STAND_INS.art` maps every other CA-1 id to its file. Logos, pins, Intel, tree nodes, day icons, cards, the report kit and the CEO wait for wave 2's screens.
+- **Evidence:** tsc 0; new `tests/ca1-art-wiring.test.ts` 3 passed; bake check 614/614; screenshot of an Undertow walk at 390 × 844. [Work log](worklogs/claude/20261225-claude-chatgpt-int-ca1-001.md).
+
