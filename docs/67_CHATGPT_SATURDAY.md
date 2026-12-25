@@ -7,10 +7,11 @@ ChatGPT is offline until Saturday. In the meantime:
 - Waiting for you, in this order:
   1. **28** (Competitor Analysis copy, round 2; doc 64);
   2. **29** (the narrative pass; §2 below);
-  3. **18** (CA-2 to CA-5 art; doc 63 §5);
-  4. **27** (store kit art; doc 63 §4);
-  5. **26** (board-shape review; doc 63 §3);
-  6. the **item 17 fix** (the Town sky strip smears about 150 px at each tile seam; redo the wrap so it tiles cleanly).
+  3. **30** (copy round 3; `docs/65_V1_GAP.md` B14, same rules as §2);
+  4. **18** (CA-2 to CA-5 art; doc 63 §5);
+  5. **27** (store kit art; doc 63 §4);
+  6. **26** (board-shape review; doc 63 §3);
+  7. the **item 17 fix** (the Town sky strip smears about 150 px at each tile seam; redo the wrap so it tiles cleanly).
 
 ## 1. How to deliver and merge your own work
 Claude may be busy with other teams when you finish. Tommy wants you to be able to merge your own deliveries, so follow these steps exactly for every item.
@@ -38,7 +39,7 @@ npm run build
 python3 scripts/check_ledger.py --staged
 ```
 Also run, depending on what you changed:
-- **Copy items (28, 29):** `node tools/copy/check-competitor-copy.mjs` and `node tools/copy/apply-competitor-copy.mjs --check --verbose`; plus `npx vitest run tests/v2-site-visit-events.test.ts tests/v2-site-visit-ui.test.tsx` for 28, and `npx vitest run tests/v10-guidance.test.tsx` for 29.
+- **Copy items (28, 29, 30):** `node tools/copy/check-competitor-copy.mjs` and `node tools/copy/apply-competitor-copy.mjs --check --verbose`; plus `npx vitest run tests/v2-site-visit-events.test.ts tests/v2-site-visit-ui.test.tsx` for 28, and `npx vitest run tests/v10-guidance.test.tsx` for 29.
 - **Art items (18, 27, 17 fix):** every `python3 art-source/*/validate.py` touched by your delivery, `python3 -I tests/test_art_processor.py`, `python3 -I tools/bake-paper-outline.py --check`, and regenerate the item's contact sheet.
 - **Study (26):** only your report and `tools/sim/proposals/**`. The gates above are enough.
 

@@ -1,6 +1,6 @@
 # ChatGPT work queue (start here)
 
-> **2026-12-25 (Tommy): ChatGPT is offline until Saturday.** Claude took items 24 and 25. Waiting for ChatGPT: items 18, 26, 27, 28, 29 and the item 17 sky-seam fix. Run them in this order: **28, 29, 18, 27, 26, 17-fix**. Each delivery follows `docs/67_CHATGPT_SATURDAY.md` §1, *How to deliver and merge your own work*.
+> **2026-12-25 (Tommy): ChatGPT is offline until Saturday.** Claude took items 24 and 25. Waiting for ChatGPT: items 18, 26, 27, 28, 29, 30 and the item 17 sky-seam fix. Run them in this order: **28, 29, 30, 18, 27, 26, 17-fix**. Each delivery follows `docs/67_CHATGPT_SATURDAY.md` §1, *How to deliver and merge your own work*.
 
 
 **For ChatGPT / Codex:**
@@ -42,6 +42,7 @@
 | 27 | **GO** | v1.0 store kit art: app icon set, maskable icon, splash, feature graphic, wordmark | `docs/63_CHATGPT_WAVE4.md` §4 | `codex/store-kit` |
 | 28 | **GO** | Competitor Analysis copy, round 2: (A) rewrite the 112 kept lines against the runtime's numbers and mechanics; (B) write copy for the in-game words that have none (pact choices, PC1/PC2, 53 outcome lines, 64 card lines, policies, rival signs and gossip, CEO rules, 22 trait lines) | `docs/64_CHATGPT_WAVE5.md` | `codex/competitor-copy-2` |
 | 29 | **GO (Saturday)** | Narrative pass: rewrite Claude's placeholder copy in the house voice: Handbook pages and glossary (`src/v04/content/handbook.json`, `src/v04/ui/help/handbook.ts` strings), tour and Spotlight lines, the premise and hand-play invites, memos (`memos.json`), and the second-pass line pools in `lines.json` | `docs/67_CHATGPT_SATURDAY.md` §2 | `codex/narrative-pass` |
+| 30 | **GO (Saturday)** | Copy round 3: rewrite the drafts still on screen in the house voice: the 20 placeholder Handbook pages and the new pages Claude adds for the Town, Branch Offices, Silent Partners, board shapes, the Staffing board, the Competitor Analysis meta and Stars/Takeover/Overtime; Town, Branch Offices, Silent Partners and Lords strings; Package A and D strings (doc 65 B14). Text in `src/v04/content/**` only; list strings that live in `src/v04/ui/**` with proposed text | `docs/65_V1_GAP.md` B14; `docs/67_CHATGPT_SATURDAY.md` §1–§2 rules | `codex/copy-round-3` |
 
 **Notes:**
 - Text overlap: doc 30 batches 3 and 4 also list careers, daily and caseFiles TEXT. Doc 33's text packages (#6) take precedence. When a batch reaches those items and the JSON is already merged, deliver the ART only.

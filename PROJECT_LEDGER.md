@@ -4375,3 +4375,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - `LONG_GUARDS=1` v10-balance 54/54 (954 s);
   - the new `tools/sim/v1gap.sim.ts` (`V1GAP=1`, 4 seeds): D1 cleared at 29–52 min, D2 not cleared by 90 min on any seed.
 - **Blocker found:** the disk reached 0 bytes free mid-audit. The session scratchpad holds about 23 GB of old release folders. [Work log](worklogs/claude/20261225-claude-v1-gap-001.md).
+
+<!-- change: 20261225-claude-chatgpt-item30-001 -->
+### 20261225-claude-chatgpt-item30-001 — ChatGPT queue item 30: copy round 3 (doc 65 B14)
+- Date: 2026-12-25 UTC. Actor: Claude (lead). From the v1.0 gap audit (`20261225-claude-v1-gap-001`, doc 65 B14). Queue row 30 and the Saturday order (28, 29, 30, 18, 27, 26, the item 17 fix) in `docs/CHATGPT_QUEUE.md` and `docs/67_CHATGPT_SATURDAY.md`. [Work log](worklogs/claude/20261225-claude-chatgpt-item30-001.md).
