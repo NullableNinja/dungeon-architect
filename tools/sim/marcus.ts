@@ -17,7 +17,7 @@ import { claimObjective, ensureDaily, objectiveDone } from '../../src/v04/engine
 import { buyoutShares, deepestCleared, investorBuyout } from '../../src/v04/engine/buyout';
 import { FEATURE_UNLOCKS, isEarned } from '../../src/v04/engine/unlocks';
 import { GOLD_IN, REAL_PLAYER, canRaid, designerRemodel, playRaid, spend, simOptions, type Book, type GoldIn, type GoldOut, type SimOptions } from '../../src/v04/engine/simulate';
-import { EMPIRE_RULES } from '../../src/v04/engine/branchRules'; // Package C rules switches
+import { BRANCH, EMPIRE_RULES } from '../../src/v04/engine/branchRules'; // Package C rules switches (and the ladder's levers)
 import { monsterRarity } from '../../src/v04/engine/recruit';
 import { talentsOwned } from '../../src/v04/engine/talents';
 
@@ -46,6 +46,8 @@ export interface DriverOptions {
   onRaid?: (c: CompanyState, n: number, won: boolean, activeHours: number) => void;
   /** Package C (docs/proposals/pkg-C §2.3): rule switches for this run (`EMPIRE_RULES`), restored afterwards. */
   rules?: Partial<typeof EMPIRE_RULES>;
+  /** Package C ladder tuning (docs/proposals/pkg-C/LADDER_TUNING.md): the Branch Offices numbers for this run (`BRANCH`), restored afterwards. */
+  branch?: Partial<typeof BRANCH>;
   /** Package C: sell the company whenever the offer at least doubles what is held (and is more than 0). */
   sell?: 'doubling';
 }
@@ -116,9 +118,10 @@ function safeSpend(c: CompanyState, n: number, now: number, opts: SimOptions, bo
 }
 /** Play a company under a schedule and buyout plan. Deterministic for a seed. */
 export function drive(seed: string, o: DriverOptions): DriverResult {
-  const saved = { ...EMPIRE_RULES };
+  const saved = { ...EMPIRE_RULES }, savedBranch = { ...BRANCH };
   Object.assign(EMPIRE_RULES, o.rules ?? {});
-  try { return driveRun(seed, o); } finally { Object.assign(EMPIRE_RULES, saved); }
+  Object.assign(BRANCH, o.branch ?? {});
+  try { return driveRun(seed, o); } finally { Object.assign(EMPIRE_RULES, saved); Object.assign(BRANCH, savedBranch); }
 }
 const IN_KINDS = new Set<string>(GOLD_IN);
 function driveRun(seed: string, o: DriverOptions): DriverResult {
