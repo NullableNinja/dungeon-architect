@@ -9,7 +9,7 @@
  * room benches a posted monster. Everything stays inside the dungeon on screen.
  */
 import type { CompanyState } from '../../engine/company';
-import { capacity, dungeonOf, postKey, station, tempsAt, unstation, type DungeonState, type Post } from '../../engine/dungeon';
+import { capacity, dungeonOf, fitTemps, postKey, station, tempsAt, unstation, type DungeonState, type Post } from '../../engine/dungeon';
 import { abbreviate } from '../../engine/format';
 import { monsterText } from '../../engine/content';
 import { roomName } from '../../engine/content07';
@@ -105,3 +105,22 @@ export function staffSays(v: StaffVerdict, carried: string, there: string): stri
   return `${there}: ${title}. ${line}.`;
 }
 export const staffTone = (v: StaffVerdict): 'ok' | 'warn' | 'bad' => (!v.ok ? 'bad' : v.fit && v.fit.powerAfter < v.fit.powerBefore ? 'warn' : 'ok');
+
+/**
+ * v1.0 (20261225-claude-staffdrag-001 open item): Undo of a drop. Each touched post gets its guards back, and the temps
+ * it held before the drop come back too (a real monster arriving at a full post sends a temp home; hiring a temp is
+ * free, so Undo simply recalls them). Temps never exceed the desks the restored guards leave free (`fitTemps`).
+ */
+export interface StaffUndoPost { post: Post; uids: string[]; temps: number }
+export function undoStaff(c: CompanyState, n: number, posts: readonly StaffUndoPost[]): CompanyState {
+  let next = posts.reduce((x, p) => station(x, n, p.post, p.uids.filter(uid => x.monsters.some(m => m.uid === uid))), c);
+  const d = dungeonOf(next, n);
+  const temps = { ...d.temps };
+  let changed = false;
+  for (const p of posts) {
+    const key = postKey(p.post), want = Math.min(p.temps, capacity(d, p.post, next) - guardsAt(d, p.post).length);
+    if (want > (temps[key] ?? 0)) { temps[key] = want; changed = true; }
+  }
+  if (changed) next = { ...next, dungeons: next.dungeons.map(x => (x.n === n ? fitTemps({ ...d, temps }, next) : x)) };
+  return next;
+}

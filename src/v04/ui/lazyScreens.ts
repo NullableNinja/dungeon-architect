@@ -70,6 +70,15 @@ const hire = screen(() => import('./TavernScreen'), m => m.TavernScreen);
 // v1.0 W8 (docs/46_PLATFORM.md): the Remodel editor opens rarely (from D4, between raids), so it is a chunk of its own.
 const remodel = screen(() => import('./FranchiseEditor'), m => m.FranchiseEditor);
 export const FranchiseEditor = remodel.Component;
+// v1.0 W8 C10 (docs/46 §6): the reward reveal and the full Handbook load after the first screen, prefetched on idle.
+const reward = screen(() => import('./reward/RewardReveal'), m => m.RewardReveal);
+export const RewardRevealScreen = reward.Component;
+const handbook = screen(() => import('./help/HandbookDrawer'), m => m.HandbookDrawer);
+const handbookPageSheet = screen(() => import('./help/HandbookDrawer'), m => m.HandbookPageDrawer);
+export const HandbookDrawerScreen = handbook.Component;
+export const HandbookPageDrawerScreen = handbookPageSheet.Component;
+/** Has the Handbook chunk loaded (so a closed drawer can stay mounted for its open and close motion)? */
+export const handbookLoaded = () => handbook.ready() && handbookPageSheet.ready();
 
 export const CrewScreen = crew.Component;
 const BY_TAB = { crew, gear, company, hire } as const;
@@ -88,7 +97,7 @@ let prefetched = false;
 export function prefetchScreens(schedule: (run: () => void) => void = defaultSchedule): void {
   if (prefetched) return;
   prefetched = true;
-  schedule(() => { for (const s of [crew, gear, company, hire, remodel]) s.fetch().catch(() => { /* retried on first use */ }); });
+  schedule(() => { for (const s of [crew, gear, company, hire, remodel, reward, handbook, handbookPageSheet]) s.fetch().catch(() => { /* retried on first use */ }); });
 }
 function defaultSchedule(run: () => void): void {
   if (typeof window === 'undefined') return;

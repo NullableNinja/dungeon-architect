@@ -391,7 +391,8 @@ export function playV2Visit(seed: string, cls: ClassId, options: V2Options): V2R
     const foes = [monster(rng, tier + 1, tune.hp * (1 + (elite ? consume('nextEliteHp') : 0) / 100),
       tune.hit * (1 + (elite ? consume('nextEliteAtk') : 0) / 100), true)];
     if (elite) foes.push(monster(rng, tier, 0.7, 0.8));
-    if (elite && enabled.has('extra_elite_aide')) foes.push(monster(rng, tier, 0.5, 0.65));
+    // The engine's second aide (siteVisit.ts, Contract Terms 'aides'): the first aide's stats, from its own stream.
+    if (elite && enabled.has('extra_elite_aide')) foes.push(monster(createRng(seedKey, `sv-aide:${day}`), tier, 0.7, 0.8));
     if (!fight(foes, kind, suffix)) return false;
     gainXp(VISIT.xpElite);
     elites++;
@@ -520,7 +521,6 @@ export function playV2Visit(seed: string, cls: ClassId, options: V2Options): V2R
     const requested = available.find(choice => choice.id === manual && legalChoice(choice, scale, true));
     const selected = requested ?? available.filter(choice => legalChoice(choice, scale, false))
       .sort((a, b) => choiceValue(b, guess, scale, bonus) - choiceValue(a, guess, scale, bonus))[0]!;
-    if (item.kind === 'mystery' && selected.id !== 'walk_past' && enabled.has('mystery_hp_cost')) injury(5);
     cash -= (selected.price ?? 0) * scale;
     eventLog.push([day, item.id, selected.id]);
     addTime((PACE.eventMs + PACE.choiceMs) / 1000, (PACE.eventMs / 4 + PACE.choiceMs) / 1000);
@@ -537,6 +537,8 @@ export function playV2Visit(seed: string, cls: ClassId, options: V2Options): V2R
       if (createRng(seedKey, `sv-keycard:${day}`).nextFloat() < 0.10) keycards++;
       if (day === 15) return processEvent(EVENT_BY_ID.get('L4')!);
     }
+    // The engine's toll (Contract Terms 'toll'): a Mystery takes 5% of max HP before it is seen, whatever is chosen.
+    if (kind === 'mystery' && enabled.has('mystery_hp_cost')) injury(5);
     const rng = kind === 'mystery' ? rareRng : createRng(seedKey, `sv-event:${day}:deal`);
     const event = drawEvent(rng, kind as EventKind, rival.id, history, cash, () => true);
     return !event || processEvent(event);
@@ -580,7 +582,8 @@ export function playV2Visit(seed: string, cls: ClassId, options: V2Options): V2R
     }
     const protectedDay = cycle === 9 || cycle === 19 || cycle === 29;
     if (protectedDay && (kind === 'enemy' || kind === 'ambush')) kind = 'break_room';
-    if (day < 30 && enabled.has('no_break_room') && (kind === 'rest' || kind === 'break_room')) kind = 'start';
+    // The engine closes only the Break Room before a CEO (cycle day 29, in Overtime too), not the quiet days 9 and 19.
+    if (cycle === 29 && enabled.has('no_break_room') && (kind === 'rest' || kind === 'break_room')) kind = 'start';
     kinds[kind] = (kinds[kind] ?? 0) + 1;
     if (!scheduled && !protectedDay && force?.kind === 'double_fight' && force.until >= day) {
       force = undefined;

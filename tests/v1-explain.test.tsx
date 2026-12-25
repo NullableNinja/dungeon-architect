@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { act as reactAct, type ReactElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { decodeSave } from '../src/v04/engine/save';
 import { newDungeon } from '../src/v04/engine/dungeon';
@@ -16,7 +16,9 @@ import {
   EXPLAIN_MARK, FEATURE_UNLOCKS, announceMark, baselineUnlocks, featureUnlock, needsAnyBaseline, nextLocked, pendingAnnouncements, setShowAllFeatures, type FeatureId,
 } from '../src/v04/engine/unlocks';
 import { HANDBOOK, LIMITS, PACKAGE_A_PAGE_IDS, PAGE_IDS, PLACEHOLDER, V1_EXPLAIN_PAGE_IDS, HANDBOOK_SOURCE, type PageId } from '../src/v04/ui/help/handbook';
-import { Explainer, HandbookDrawer, setExplainerVisit } from '../src/v04/ui/help/Help';
+import { Explainer, setExplainerVisit } from '../src/v04/ui/help/Help';
+import { HandbookDrawer } from '../src/v04/ui/help/HandbookDrawer'; // v1.0 W8 C10: the drawer is its own chunk
+import { prefetchScreens } from '../src/v04/ui/lazyScreens';
 import { PAGE_FEATURE, pageHidden, pageLock, pendingFeatureOf } from '../src/v04/ui/help/seen';
 import { claimGuide, releaseGuide, resetGuide } from '../src/v04/ui/guide/queue';
 import { SPOT_LINE_MAX, SpotlightHost, currentTour, endTour, startTour } from '../src/v04/ui/guide/Spotlight';
@@ -29,7 +31,8 @@ import { StaffingPlan } from '../src/v04/ui/StaffingPlan';
 import { UnlockCard } from '../src/v04/ui/Unlocks';
 import { overlays } from '../src/v04/ui/shell/overlay';
 import { chestMoment, claimMoment, permanentMoment, type RewardMoment } from '../src/v04/ui/reward/moments';
-import { RewardHost, RewardReveal } from '../src/v04/ui/reward/RewardReveal';
+import { RewardReveal } from '../src/v04/ui/reward/RewardReveal';
+import { RewardHost } from '../src/v04/ui/reward/RewardHost'; // v1.0 W8 C10: the host stays in the first-load chunk
 import { InterimOffice } from '../src/v04/ui/InterimSupervisor';
 import { onSfx, setSoundEnabled, type Sfx } from '../src/v04/ui/sound';
 import { setMotionChoice } from '../src/v04/ui/system/feel';
@@ -49,6 +52,9 @@ function clearedTo(c: CompanyState, n: number, raids = n * 6): CompanyState {
   return { ...c, dungeons, counters: { ...c.counters, raids, raidsWon: raids } };
 }
 const started = (seed: string) => baselineUnlocks({ ...newCompany(seed, 0), seen: ['orientation', 'orientation-offer', 'forks', 'cards', 'managers'] });
+
+// v1.0 W8 C10: the reward reveal is a lazy chunk; load it (as the app's idle prefetch does) before the fake clocks start.
+beforeAll(async () => { prefetchScreens(run => run()); await import('../src/v04/ui/reward/RewardReveal'); await import('../src/v04/ui/help/HandbookDrawer'); await new Promise(r => setTimeout(r, 0)); });
 
 describe('B7 Handbook pages', () => {
   it('twelve new pages: registered, within the limits, no emoji, and the house-voice copy in handbook.json is used', () => {

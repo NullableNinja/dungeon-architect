@@ -502,6 +502,19 @@ export function removeTile(c: CompanyState, n: number, slot: number): CompanySta
     return { d: { ...relocate(d, tiles, tiles.map((_, i) => (i === slot ? -1 : i))), franchise: stockIn(d.franchise!, tile) }, gold: refundOf(tile).gold };
   });
 }
+/**
+ * v1.0 lead decision 3 (Remodel): change a trap's kind in place. The tile keeps what it cost (its permits and gold paid,
+ * so a standard trap stays free), its fit-out and its level; only the trap type changes. The usual checks apply.
+ */
+export function retrapTile(c: CompanyState, n: number, slot: number, trap: TrapId): CompanyState {
+  return edit(c, n, d => {
+    const tile = slotOf(d, slot);
+    if (tile.kind !== 'trap') fail('Only a trap can change its kind.');
+    if (!TRAP_IDS.includes(trap)) fail('Unknown trap.');
+    if ((tile.trap ?? 'spikes') === trap) fail('Already here.');
+    return { d: { ...d, tiles: d.tiles.map((t, i) => (i === slot ? { ...t, trap } : t)) } };
+  });
+}
 /** Raise a room or trap one level with permits (at most `fitCap` levels per tile this way; gold upgrades are separate). */
 export function fitOut(c: CompanyState, n: number, slot: number): CompanyState {
   return edit(c, n, d => {

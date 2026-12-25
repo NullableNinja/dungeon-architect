@@ -9,6 +9,8 @@ import { abbreviate } from '../engine/format';
 import { countersParty, directorName, recommendDirector } from '../engine/directors'; // v0.10 R-081
 import { isEarned } from '../engine/unlocks';
 import type { Act } from './act';
+import { Button } from './system/primitives'; // v1.0 W7 R-057
+import { staffGate, staffGatePlan } from './staffIt'; // v1.0 W7 R-057
 import './v08-threat.css';
 
 const GATE_SHORT = { mini: 'Mini-boss', mid: 'Mid-boss', final: 'Final boss' } as const;
@@ -47,20 +49,33 @@ export function bestDirectorLine(company: CompanyState): string | null {
   return `Best Director for this party: ${directorName(best)} (counters it). Seat them between raids.`;
 }
 
-/** Every gate still ahead (Incident Report): "your posts vs this party". */
-export function ThreatList({ company }: { company: CompanyState }) {
+/**
+ * Every gate still ahead (Incident Report): "your posts vs this party". v1.0 W7 R-057: with `act`, a row that reads
+ * empty or Risky carries a one-tap "Staff it" (./staffIt: this dungeon's break-room monsters only).
+ */
+export function ThreatList({ company, act }: { company: CompanyState; act?: Act }) {
   const reads = useMemo(() => threatRead(company), [company]);
   if (!reads.length) return null;
   const risky = reads.find(t => !t.staffed || t.level === 'risky');
+  const n = company.raid?.dungeon;
   return <section className="v8-threat-list" aria-label="Threat read">
     <h3>Threat read · your posts vs this party</h3>
     {reads.map(t => <div key={t.gate} className="v8-threat-row">
-      <span><b>{CONTENT05.board.bosses[t.gate]}</b><small>{GATE_SHORT[t.gate]} · turn {t.turn}</small></span>
+      <span><b>{CONTENT05.board.bosses[t.gate]}</b><small>{GATE_SHORT[t.gate]} · turn {t.turn}</small>
+        {act && n !== undefined && (!t.staffed || t.level === 'risky') && <StaffIt company={company} act={act} n={n} t={t} />}</span>
       <small>{after(t)}</small>
       <Seal t={t} />
     </div>)}
     {risky && <p className="v8-threat-tip">{risky.staffed ? THREAT_HINT.risky : 'An empty boss room lets them straight past.'} Tap a boss room on the floor plan to restaff it.</p>}
   </section>;
+}
+
+/** v1.0 W7 R-057: "Staff it" on one weak or empty gate; disabled with the reason when nobody stronger is free. */
+function StaffIt({ company, act, n, t }: { company: CompanyState; act: Act; n: number; t: GateThreat }) {
+  const plan = useMemo(() => staffGatePlan(company, n, t.gate), [company, n, t.gate]);
+  return <Button variant="secondary" className="v8-staff-it" style={{ justifySelf: 'start', marginTop: 4, whiteSpace: 'nowrap' }} data-staff-it={t.gate}
+    aria-label={`Staff it: ${GATE_SHORT[t.gate]}`} reason={plan.blocked ?? undefined} title={plan.blocked ?? undefined}
+    onClick={() => act(staffGate(n, t.gate), 'tap')}>Staff it</Button>;
 }
 
 /** One row of the card: an engine fix (scored) or a v1.0 UX pass 2 extra (a real spend the score can't see). */

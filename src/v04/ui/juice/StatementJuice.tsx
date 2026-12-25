@@ -15,7 +15,7 @@ import type { RaidOutcome } from '../../engine/raid';
 import { isUnlocked } from '../../engine/unlocks';
 import { boardBackgroundUrl } from '../art05';
 import { Takeover } from '../shell/Popup'; // Package D prototype 07
-import { Confetti } from '../reward/RewardReveal';
+import { Confetti } from '../reward/RewardHost';
 import { buzz } from '../sound';
 import { journalForOutcome } from './journal';
 import { autoBeatMs, prefersReducedMotion } from './motion';

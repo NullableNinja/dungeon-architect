@@ -1,12 +1,11 @@
 /**
- * The Employee Handbook, coach marks, first-time explainers and glossary (design §6, §17).
+ * The Employee Handbook's pages (design §6, §17), over the first-screen half in ./handbookCore (re-exported here, so
+ * this module is the whole Handbook). v1.0 W8 C10 (docs/46_PLATFORM.md §6): only the Handbook drawer (./HandbookDrawer,
+ * its own chunk) and tests import this module; first-screen code imports ./handbookCore.
  *
- * The copy below is Claude's placeholder in the deadpan company voice: plain explanation first, the joke second. ChatGPT
- * may deliver `src/v04/content/handbook.json` (schema in docs/24_V06_CHATGPT_UI_KIT_REQUEST.md); every entry in it that
- * validates (known id, non-empty, within the length limit) replaces the placeholder with the same id, and anything
- * missing or invalid falls back here.
+ * The page copy below is Claude's placeholder in the deadpan company voice; a validating handbook.json page replaces
+ * the placeholder with the same id (see ./handbookCore).
  */
-
 import { PAGE_REWARD, SHRED_COPIES, albumPage } from '../../engine/album';
 import { BUYOUT, buyoutShares } from '../../engine/buyout';
 import { CAREER_GRADES, CAREER_UNLOCK_LEVEL, GRADE_BONUS_PCT, RENEWAL_STAR_PCT, RESPEC_GEMS, renewalCost } from '../../engine/careers';
@@ -39,60 +38,9 @@ import { shapeFor } from '../../engine/dungeon';
 import { FRANCHISE as REMODEL } from '../../engine/franchise';
 import { opensAtLabel } from '../../engine/unlocks';
 import { BRANCH_IDS, BRANCHES as INTEL_BRANCHES, BRIEFS, DIVISION_NODES, TERM_IDS, TERM_INTEL_PCT, TERM_FOES_PCT, TREE_COST } from '../../engine/siteVisitMeta';
+import { HANDBOOK_JSON, PH_COACH, PH_EXPLAINERS, PH_GLOSSARY, deliveredPages, isObj, mergeHandbookText, type Handbook, type HandbookPage, type PageId } from './handbookCore';
 
-/** The v0.7 additions (Strategy Board, Case Files, Daily Briefing, Directors, Item Audits, roster, careers, buyout). */
-export const V07_PAGE_IDS = ['strategy_board', 'case_files', 'daily_briefing', 'directors', 'item_audits', 'ranked_monsters', 'contracts', 'careers', 'buyout'] as const;
-export const V07_EXPLAINER_IDS = ['strategy_board', 'case_files', 'daily_briefing', 'directors', 'item_audits', 'ranked_monsters', 'careers', 'buyout'] as const;
-export const V07_GLOSSARY_TERMS = ['Shares', 'Mastery', 'Tenure', 'Director', 'Title', 'Renewal star', 'Merger', 'Contract', 'Pity', 'Briefing streak', 'Talent'] as const;
-
-/**
- * v1.0 W4 (R-075, JUN-02): the v0.8–v0.9 systems that had no page (Red Tape, Remodel, temps, room levels, build sites,
- * memos, vouchers, Divisions), and the jargon the glossary was missing (R-046).
- */
-export const V011_PAGE_IDS = ['red_tape', 'remodel', 'temp_agency', 'room_levels', 'build_sites', 'memos', 'vouchers', 'divisions'] as const;
-export const V011_GLOSSARY_TERMS = ['Red Tape', 'Permit', 'Synergy', 'Temp', 'Voucher', 'Division', 'Room level', 'PWR', 'Resisted'] as const;
-/** v1.0 "make it special" (docs/50): Board Meetings (R-061) and the Nemesis. */
-export const V1_SPECIAL_PAGE_IDS = ['board_meetings', 'nemesis'] as const;
-export const V1_SPECIAL_GLOSSARY_TERMS = ['Directive', 'Nemesis'] as const;
-/** v1 Competitor Analysis (docs/54). */
-export const V1_SITE_VISIT_PAGE_IDS = ['site_visits'] as const;
-/** Package A: Performance Stars (with the par rule), Special Projects and Petty Cash. */
-export const PKG_A_PAGE_IDS = ['performance_stars', 'special_projects', 'petty_cash'] as const;
-/**
- * v1.0 B7 (docs/43 C6): the systems that shipped without a page (the Town, Package C's Branch Offices and Silent
- * Partners, board shapes and Renovate, Arrange posts, the Competitor Analysis meta), then Package A's three, which stay
- * hidden until their feature exists (`PENDING_PAGE_FEATURES` in ./seen).
- */
-export const V1_EXPLAIN_PAGE_IDS = ['town', 'branch_offices', 'silent_partners', 'board_shapes', 'staffing_board', 'intel_division', 'market_research', 'contract_terms', 'hall_of_records'] as const;
-export const PACKAGE_A_PAGE_IDS = ['stars', 'hostile_takeover', 'overtime_shifts'] as const;
-
-/** v0.8 WP-14: the terms renamed for players; deliveries and old links that use the old words still find them. */
-export const GLOSSARY_ALIASES: Record<string, string> = { 'career grade': 'Title', 'promotion (monster)': 'Merger' };
-
-export const PAGE_IDS = ['raids', 'forks', 'alarm', 'stations', 'traps', 'cards', 'loot', 'managers', 'promotion', 'blacksmith', 'autopilot', 'tavern', 'crew', 'forge', 'treasury', ...V07_PAGE_IDS, ...V011_PAGE_IDS, ...V1_SPECIAL_PAGE_IDS, ...V1_SITE_VISIT_PAGE_IDS, ...PKG_A_PAGE_IDS, ...V1_EXPLAIN_PAGE_IDS, ...PACKAGE_A_PAGE_IDS] as const;
-// v0.8 WP-04: the 7 coach marks became 4 one-line chips that advance on the action (was intro, stations, roll, tiles, alarm, fork, outcome).
-export const COACH_IDS = ['roll', 'fork', 'battle', 'report'] as const;
-/** Coach ids of the v0.6 seven-step tour (replaced in v0.8); delivered lines for them are ignored. */
-export const RETIRED_COACH_IDS: readonly string[] = ['intro', 'stations', 'tiles', 'alarm', 'outcome', 'forks', 'cards'];
-// v0.9.2 R-016 (JUN-03): `forge` is the card for the Forge opening at the Dungeon 1 clear; `blacksmith` is the rank 3 extras.
-export const EXPLAINER_IDS = ['forks', 'cards', 'blacksmith', 'managers', 'soul_tuning', 'treasury', ...V07_EXPLAINER_IDS, 'forge'] as const;
-export const GLOSSARY_TERMS = ['Overtime', 'Shatter', 'Ticket Booth', 'Loot sack', 'Fortify', 'Replay', 'Boss alarm', 'Station', 'Evolve', 'Theft', 'Bones', 'Gems', 'Supervisor', ...V07_GLOSSARY_TERMS, ...V011_GLOSSARY_TERMS, ...V1_SPECIAL_GLOSSARY_TERMS] as const;
-export type PageId = typeof PAGE_IDS[number];
-export type CoachId = typeof COACH_IDS[number];
-export type ExplainerId = typeof EXPLAINER_IDS[number];
-export type GlossaryTerm = typeof GLOSSARY_TERMS[number];
-
-export interface HandbookPage { id: PageId; title: string; body: string; example: string }
-export interface ExplainerText { title: string; body: string }
-export interface Handbook {
-  pages: HandbookPage[];
-  coach: Record<CoachId, string>;
-  explainers: Record<ExplainerId, ExplainerText>;
-  glossary: Record<GlossaryTerm, string>;
-}
-
-/** Character limits from the ChatGPT request (docs/24). */
-export const LIMITS = { pageTitle: 32, pageBody: 420, pageExample: 160, coach: 110, explainerTitle: 32, explainerBody: 220, glossary: 110 } as const;
+export * from './handbookCore';
 
 // ---------- placeholder copy ----------
 const PH_PAGES: HandbookPage[] = [
@@ -284,93 +232,7 @@ PH_PAGES.push(
     example: 'Floor 8 pays more than floor 7 and hits harder. Clock out after floor 7 and keep all of it. Nobody asks you to stay late.' },
 );
 
-// v0.8 WP-04: one line each (the chip sits above the control it names).
-const PH_COACH: Record<CoachId, string> = {
-  roll: 'Tap Roll. Whatever tile they land on happens to them.',
-  fork: 'A fork! Herd them onto your trap or staffed room.',
-  battle: 'Your crew fights on its own. Downed heroes pay out.',
-  report: 'Raid filed. Win raids to clear the dungeon.',
-};
-
-const PH_EXPLAINERS: Record<ExplainerId, ExplainerText> = {
-  forks: { title: 'Forks: You Choose',
-    body: 'When the party stops at a fork, tap a corridor and they walk the rest of their roll that way. Steer them into traps and staffed rooms. Auto-path can do this for you, minus the satisfaction.' },
-  cards: { title: 'Card Shrine',
-    body: 'Card shrines and boss wins offer three picks: a perk for your whole crew or a skill your monsters cast in fights. Picking a skill again levels it; level 5 evolves it. All of it resets when the raid ends.' },
-  blacksmith: { title: 'The Full Blacksmith',
-    body: 'Rank 3 adds merging, reforging and salvage to the Forge: merge three copies into a rarer one, reforge a bonus stat, salvage spares for bones. Auto-merge does the tedious part.' },
-  forge: { title: 'The Forge Is Open',
-    body: 'Bones from every raid upgrade the gear your crew wears, in HQ › Gear, under Forge. Front line first: they take the hits. Merging, reforging and salvage join at rank 3.' },
-  managers: { title: 'Dungeon Cleared',
-    body: 'This dungeon is cleared and the next one is open. Hire its manager to earn gold, souls and gems every hour, even offline, then tap Collect. Level the supervisor to multiply it.' },
-  soul_tuning: { title: 'Fine-Tuning',
-    body: 'Fine-Tuning is open: the bottom row of the Strategy Board in HQ › Company. Souls buy permanent boosts to one stat at a time, such as attack, HP or crit, for your whole crew. The rest of the board opens after Dungeon 3.' }, // v0.10-int: shows at rank 2, with the row; v1 nav: rooms named
-  treasury: { title: 'A Chest Is Affordable',
-    body: 'You can afford a chest in the Treasury. Supply Crates cost gold; Rare and Legendary Chests cost gems and guarantee better rarities. Items suit your newest dungeon. Spending is encouraged.' },
-  strategy_board: { title: 'Souls to Spend',
-    body: `You can afford a Strategy Board node. It is in HQ › Company: four branches of ${NODES_PER_BRANCH} permanent upgrades, bought with souls. Every node raises the price of all the others, so pick an order.` },
-  case_files: { title: 'Case Files',
-    body: `Every hero you down files a card in Case Files, in HQ › Company. Complete a class page for ${PAGE_REWARD.gems} gems and a Rare Chest. Shred spare copies at ${SHRED_COPIES} per gem. Nobody leaves without a record.` },
-  daily_briefing: { title: 'Your Daily Shift Briefing',
-    body: `Three objectives a day, here on Home. Each claimed pays ${DAILY_REWARD.perObjective} gems; all three open a free Supply Crate. Claim all three ${DAILY_REWARD.streakDays} days running for ${DAILY_REWARD.streakGems} gems more. New orders at midnight.` },
-  directors: { title: 'A Director Joins the Board',
-    body: 'A Lord joined your Board of Directors. Seat them in a dungeon’s Director’s Chair on Home: they fight in its final-boss battle and their aura covers the dungeon. Level them with souls.' },
-  item_audits: { title: 'Item Audits',
-    body: `Open an item in HQ › Gear and choose Internal audit. Your crew fights auditors floor by floor; each floor adds +${AUDIT.floorMastery} mastery, raising the item’s stats past level ${GEAR_MAX_LEVEL}. Cash out any time: gains stay.` },
-  ranked_monsters: { title: 'Three of a Kind',
-    body: `You have three monsters of one type and rank. Open one in Crew and start a Merger: the other two merge into it, one rank up (to ${PROMOTE.maxRarity} at most), for gold. It keeps the highest level.` },
-  careers: { title: 'New Title: Associate',
-    body: `A monster reached ${CAREER_GRADES[1].name} (level ${CAREER_UNLOCK_LEVEL}). Open its file in Crew and choose a career path, free. Each title adds +${GRADE_BONUS_PCT}% stats, and the title climbs with every level.` },
-  buyout: { title: 'Investors Are Interested',
-    body: `Dungeon ${BUYOUT.unlockDungeon} is cleared, so you can sell the company. Gold, rank, training, dungeons and levels reset; monsters, gear, gems and souls stay. Each share: +${BUYOUT.sharePct}% gold, XP, bones and stats, for good.` },
-};
-
-const PH_GLOSSARY: Record<GlossaryTerm, string> = {
-  Overtime: 'From a battle’s 60th action, damage is ×1.5 and healing ×0.5. Nobody gets paid extra.',
-  Shatter: 'Ice Shard hitting a burning hero ends the burn and deals 50% bonus damage. A frank exchange of views.',
-  'Ticket Booth': 'The start tile. Every lap the party passes it, they pay you a ticket fee in gold.',
-  'Loot sack': 'Gold the heroes grab from your vault. Beat them and you get it back with 50% interest.',
-  Fortify: 'A build option: your next boss room’s crew fights 25% stronger for the rest of the raid.',
-  Replay: 'Raiding a dungeon you already cleared. Easier parties, still paid, still counts for your review.',
-  'Boss alarm': 'A turn counter. When it rings, the party is pulled into your next boss room, ready or not.',
-  Station: 'A post your monsters guard: a minion room or a boss room. One post per monster.',
-  Evolve: 'A raid skill picked up to level 5 becomes its stronger evolved form until the raid ends.',
-  Theft: 'If heroes win, they take 15% of your gold (capped) and your best item not worn at a post, locked or not.',
-  Bones: 'Common currency earned on every board move, trap hit, battle and downed hero. Spent at the Forge.',
-  Gems: 'Rare currency from first clears, champion wins, promotions and managers. Buys chests of gear.',
-  Supervisor: 'A dungeon’s manager. Level them up with gold to multiply that dungeon’s gold and soul income.',
-  Shares: `Earned by an Investor Buyout. Each adds +${BUYOUT.sharePct}% gold, XP, bones and monster stats, permanently.`,
-  Mastery: 'Bonus levels from Item Audits. Added to an item’s level for its stats, with no cap.',
-  Tenure: `A Director’s seniority: +${DIRECTOR_TUNING.tenurePct}% stats for each later first clear of a dungeon of its theme.`,
-  Director: 'A theme’s Lord on your board. Seated in a dungeon’s chair, it fights the final-boss battle there.',
-  Title: `A monster’s career title by level, ${CAREER_GRADES[0].name} to ${CAREER_GRADES.at(-1)!.name}. Each title above ${CAREER_GRADES[0].name} adds +${GRADE_BONUS_PCT}% stats.`,
-  'Renewal star': `From Career Renewal at the level cap: back to level 1, +${RENEWAL_STAR_PCT}% stats and +${MONSTER_LEVEL_CAP(0, 1)} level cap, for good.`,
-  Merger: `Merging three monsters of one type and rank into one of the next rank, up to ${PROMOTE.maxRarity}, for gold.`,
-  Contract: `Gems for a guaranteed recruit: ${CONTRACT.gems} for a legendary, ${MYTHIC_CONTRACT.gems} for a mythic. Pity applies.`,
-  Pity: `Contract insurance: after ${CONTRACT.pity - 1} in a row bring types you employ, the next brings a new one.`,
-  'Briefing streak': `Days with all three briefing objectives claimed (missed days never reset it). Every ${DAILY_REWARD.streakDays}th day pays +${DAILY_REWARD.streakGems} gems.`,
-  Talent: 'A Strategy Board node: a permanent upgrade bought with souls. Each one bought makes every other dearer.',
-  // v1.0 W4 (R-046, JUN-02)
-  'Red Tape': `A token that moves a roll one tile less or more. ${RED_TAPE.start} per raid, ${RED_TAPE.max} at most; spent ones are gone.`,
-  Permit: 'Remodel allowance: each dungeon has a few for new rooms and traps. After that, parts cost gold.',
-  Synergy: 'Tiles side by side on the route that boost each other. Remodel shows which pairs count.',
-  Temp: `A stand-in from the Temp Agency: fights at ${Math.round(TEMPS.strength * 100)}% strength, never levels, draws a salary each raid.`,
-  Voucher: `An Exit Interview voucher: one free Tavern hire. Hold ${EXIT_INTERVIEW.cap} at most.`,
-  Division: 'A second company branch with its own dungeons and house rule. Opens after your first buyout.',
-  'Room level': `A minion room's level, bought with gold. Each level above 1: monsters posted there fight ${RAID.roomLevelBonusPct}% harder.`,
-  PWR: 'Power: one number for a monster\u2019s HP, attack, defence and resistance together. Higher fights better.',
-  Resisted: 'This party shrugs off part of that element. The skill still works, just less. Pick another if you can.',
-  // v1.0 docs/50
-  Directive: `A Board Meeting order for your next ${BOARD_MEETING.raids} raids: an upside with a downside. Envelopes never expire.`,
-  Nemesis: `The party that returns at raid ${NEMESIS.raidNo} of every new dungeon from Dungeon ${NEMESIS.fromDungeon}, with a counter to what beat it.`,
-};
-
 export const PLACEHOLDER: Handbook = { pages: PH_PAGES, coach: PH_COACH, explainers: PH_EXPLAINERS, glossary: PH_GLOSSARY };
-
-// ---------- the ChatGPT delivery ----------
-type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
-const okStr = (v: unknown, max: number): v is string => typeof v === 'string' && v.trim().length > 0 && v.length <= max;
 
 /**
  * Merge a handbook.json-shaped object over the placeholders, entry by entry. Unknown ids, duplicates, empty or
@@ -381,72 +243,15 @@ export function mergeHandbook(data: unknown): Handbook & { problems: string[] } 
   const out: Handbook = { pages: PH_PAGES.map(p => ({ ...p })), coach: { ...PH_COACH }, explainers: { ...PH_EXPLAINERS }, glossary: { ...PH_GLOSSARY } };
   if (data === undefined) return { ...out, problems };
   if (!isObj(data)) return { ...out, problems: ['handbook.json must be an object'] };
-  const entries = (key: string, known: readonly string[]): Obj[] => {
-    const list = data[key];
-    if (list === undefined) return [];
-    if (!Array.isArray(list)) { problems.push(`${key} must be an array`); return []; }
-    const seen = new Set<string>();
-    return list.filter((e): e is Obj => {
-      const id = isObj(e) ? e.id : undefined;
-      // v0.8 WP-04 retired the seven-step tour; its delivered coach lines are skipped quietly, not rejected.
-      if (key === 'coach' && typeof id === 'string' && RETIRED_COACH_IDS.includes(id)) return false;
-      if (typeof id !== 'string' || !known.includes(id)) { problems.push(`${key}: unknown id ${JSON.stringify(id)}`); return false; }
-      if (seen.has(id)) { problems.push(`${key}: duplicate id "${id}"`); return false; }
-      seen.add(id);
-      return true;
-    });
-  };
-  for (const e of entries('pages', PAGE_IDS)) {
-    if (okStr(e.title, LIMITS.pageTitle) && okStr(e.body, LIMITS.pageBody) && okStr(e.example, LIMITS.pageExample)) {
-      out.pages = out.pages.map(p => (p.id === e.id ? { id: p.id, title: e.title as string, body: e.body as string, example: e.example as string } : p));
-    } else problems.push(`pages.${String(e.id)}: title ≤ ${LIMITS.pageTitle}, body ≤ ${LIMITS.pageBody} and example ≤ ${LIMITS.pageExample} chars, all non-empty`);
-  }
-  for (const e of entries('coach', COACH_IDS)) {
-    if (okStr(e.line, LIMITS.coach)) out.coach[e.id as CoachId] = e.line;
-    else problems.push(`coach.${String(e.id)}: line must be 1–${LIMITS.coach} chars`);
-  }
-  for (const e of entries('explainers', EXPLAINER_IDS)) {
-    if (okStr(e.title, LIMITS.explainerTitle) && okStr(e.body, LIMITS.explainerBody)) out.explainers[e.id as ExplainerId] = { title: e.title, body: e.body };
-    else problems.push(`explainers.${String(e.id)}: title ≤ ${LIMITS.explainerTitle} and body ≤ ${LIMITS.explainerBody} chars, non-empty`);
-  }
-  if (data.glossary !== undefined) {
-    if (!isObj(data.glossary)) problems.push('glossary must be an object');
-    else for (const [term, line] of Object.entries(data.glossary)) {
-      const known = GLOSSARY_TERMS.find(t => t.toLowerCase() === (GLOSSARY_ALIASES[term.toLowerCase()] ?? term).toLowerCase());
-      if (!known) problems.push(`glossary: unknown term "${term}"`);
-      else if (!okStr(line, LIMITS.glossary)) problems.push(`glossary.${term}: must be 1–${LIMITS.glossary} chars`);
-      else out.glossary[known] = line;
-    }
-  }
-  return { ...out, problems };
+  for (const e of deliveredPages(data, problems)) out.pages = out.pages.map(p => (p.id === e.id ? e : p));
+  return { ...out, ...mergeHandbookText(data, problems), problems };
 }
 
-const files = import.meta.glob('../../content/handbook.json', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
-function parse(text: string | undefined): unknown {
-  if (typeof text !== 'string') return undefined;
-  try { return JSON.parse(text) as unknown; } catch { return null; }
-}
-const loaded = mergeHandbook(parse(files['../../content/handbook.json']));
+const loaded = mergeHandbook(HANDBOOK_JSON);
 if (loaded.problems.length && import.meta.env?.DEV) console.warn('[v0.6 handbook] handbook.json entries rejected, using placeholders:', loaded.problems);
 
 /** Handbook pages in display order. */
 export const HANDBOOK: HandbookPage[] = loaded.pages;
-/** Coach marks for the guided first raid, keyed by step. */
-export const COACH: Record<CoachId, string> = loaded.coach;
-/** First-time explainer cards, keyed by id. */
-export const EXPLAINERS: Record<ExplainerId, ExplainerText> = loaded.explainers;
-/** One-line glossary definitions, keyed by term. */
-export const GLOSSARY: Record<GlossaryTerm, string> = loaded.glossary;
 /** Problems found in handbook.json (rejected entries fall back to the placeholders); empty when it is absent or clean. */
 export const HANDBOOK_SOURCE = { rejected: loaded.problems };
-/** v0.8 WP-04: the forks explainer while an autopilot is on ("you choose" was wrong under Auto-path). */
-export const FORKS_AUTO: ExplainerText = { title: 'Forks: Auto-path Chooses',
-  body: 'Some corridors split. Auto-path chooses for you, herding the party toward traps and staffed rooms. Turn autopilot off and you choose: tap a corridor and they walk the rest of their roll that way.' };
-
 export const handbookPage = (id: PageId): HandbookPage => HANDBOOK.find(p => p.id === id) ?? PH_PAGES.find(p => p.id === id)!;
-/** Glossary line for a term, case-insensitive; undefined for unknown terms. */
-export function glossaryLine(word: string): string | undefined {
-  const w = word.trim().toLowerCase();
-  const term = GLOSSARY_TERMS.find(t => t.toLowerCase() === (GLOSSARY_ALIASES[w] ?? w).toLowerCase());
-  return term ? GLOSSARY[term] : undefined;
-}
