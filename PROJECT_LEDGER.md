@@ -3255,3 +3255,17 @@ Each commit must include at least one new change marker. Include date/time with 
 - 2026-12-25 UTC. Codex, queue item 15, `codex/dungeon-marketing`, PR #65.
 - Merged `ee69f66` through Claude’s `5f8967a`. The project ledger was the only merge conflict. The two ledger histories and all source and gallery bytes are preserved.
 - Evidence: scoped stage validator, staged whitespace and both ledger checks pass. [Work log](worklogs/codex/20261225-codex-dungeon-marketing-sync-001.md).
+
+
+<!-- change: 20261225-codex-dungeon-legal-001 -->
+### 20261225-codex-dungeon-legal-001 — Item 15 ND-6 Hall of Litigation
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-legal` from The Brand Pit topic.
+- Delivered 27 Doc 57 source files for Hall of Litigation. The Infernal Contract anchors a modular court-and-library kit, Crypt-order tiles and sixteen open battle stages. The source Director, supervisor and draft text follow the approved cast.
+- All four source gates and the staged ledger guard pass. The Director validator adopts a 33-character limit for this pilot’s canonical Lord name. [Work log](worklogs/codex/20261225-codex-dungeon-legal-001.md).
+- Ready for creative review. Claude owns the art processor and runtime integration. Integrate The Brand Pit first.
+
+<!-- change: 20261225-codex-dungeon-legal-sync-001 -->
+### 20261225-codex-dungeon-legal-sync-001 — synchronize the legal dungeon review stack
+- 2026-12-25 UTC. Codex, queue item 15, `codex/dungeon-legal`, PR #66.
+- Merged `a3e3767` through Claude’s `5f8967a`. The project ledger was the only merge conflict. The two ledger histories and all source and gallery bytes are preserved.
+- Evidence: scoped stage validator, staged whitespace and both ledger checks pass. [Work log](worklogs/codex/20261225-codex-dungeon-legal-sync-001.md).

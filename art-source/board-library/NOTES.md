@@ -64,3 +64,17 @@ Ember-black cardstock tiles catch small plum and coral reflections. A brass mega
 | 4 | Transparent | Transparent | Transparent | Transparent |
 
 The stand-ups have a 3 px warm-white cut edge and 24 transparent rows beneath the baseline. Cream and basalt review checks the silhouette of the dressing and the relative prominence of the doors.
+
+
+## Hall of Litigation
+
+Ink-navy and muted cream marble checks sit under walnut, brass and wax-red architecture. A blank infernal scroll hangs from the landmark lectern with its large horned red seal. The final façade has the largest Heart.
+
+| Row | Cell 1 | Cell 2 | Cell 3 | Cell 4 |
+|---|---|---|---|---|
+| 1 | Tied contracts | Brass scales | Skull inkwell | Law bookcase |
+| 2 | Witness stand | Gavel and block | Wax seal stamp | Book ladder |
+| 3 | Filing desk | Quill jar | Sealing brazier | Blank notice stand |
+| 4 | Transparent | Transparent | Transparent | Transparent |
+
+The 16 stand-ups were checked at 64 and 160 px on cream and basalt. All have 24 fully clear rows below their feet.

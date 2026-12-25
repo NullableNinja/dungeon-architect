@@ -67,3 +67,8 @@ The sixteen measured floor bands begin at y576–665. Foreground edge share is a
 ## ND-5 · The Brand Pit
 
 The sixteen wall seams are y576–640. The largest deviation from the dominant horizontal band is 16 px. The maximum edge share in the open floor is 0.0005, and the nearest same-kind thumbnail pair differs by 22.56/255. The 390 px proofs leave room for both combatants and keep the four Hearts prominent. [Scene briefs](MARKETING.md) describe the empty costumes, blank billboards and different stage compositions.
+
+
+## ND-6 · Hall of Litigation
+
+New floors start at y576–668. The maximum edge share is 0.00478 and the nearest same-kind pair differs by 20.48/255. The greatest horizon offset is 22 px. The 390 px review used two unit stand-ins on the checked marble. Each final room has a readable amber Heart with a distinct landmark. [Hall of Litigation scene briefs](LEGAL.md).

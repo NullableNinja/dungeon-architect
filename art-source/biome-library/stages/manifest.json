@@ -3123,6 +3123,246 @@
         "height": 384,
         "estimated": false
       }
+    },
+    {
+      "id": "legal-battle-v1",
+      "biome": "legal",
+      "kind": "battle",
+      "variant": 1,
+      "file": "legal-battle-v1.webp",
+      "existing": false,
+      "place": "The Law Library",
+      "camera": "straight",
+      "floorBand": {
+        "y": 582,
+        "height": 442,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-battle-v2",
+      "biome": "legal",
+      "kind": "battle",
+      "variant": 2,
+      "file": "legal-battle-v2.webp",
+      "existing": false,
+      "place": "The Contract Stacks",
+      "camera": "straight",
+      "floorBand": {
+        "y": 606,
+        "height": 418,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-battle-v3",
+      "biome": "legal",
+      "kind": "battle",
+      "variant": 3,
+      "file": "legal-battle-v3.webp",
+      "existing": false,
+      "place": "The Deposition Room",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 583,
+        "height": 441,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-battle-v4",
+      "biome": "legal",
+      "kind": "battle",
+      "variant": 4,
+      "file": "legal-battle-v4.webp",
+      "existing": false,
+      "place": "The Corridor of Appeals",
+      "camera": "deep",
+      "floorBand": {
+        "y": 597,
+        "height": 427,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_mini-v1",
+      "biome": "legal",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "legal-boss_mini-v1.webp",
+      "existing": false,
+      "place": "The Clerk’s Counter",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_mini-v2",
+      "biome": "legal",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "legal-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Notary Desk",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_mini-v3",
+      "biome": "legal",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "legal-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Evidence Locker",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_mini-v4",
+      "biome": "legal",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "legal-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Witness Stand",
+      "camera": "deep",
+      "floorBand": {
+        "y": 578,
+        "height": 446,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_mid-v1",
+      "biome": "legal",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "legal-boss_mid-v1.webp",
+      "existing": false,
+      "place": "The Courtroom",
+      "camera": "straight",
+      "floorBand": {
+        "y": 615,
+        "height": 409,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_mid-v2",
+      "biome": "legal",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "legal-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Jury Box",
+      "camera": "straight",
+      "floorBand": {
+        "y": 606,
+        "height": 418,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_mid-v3",
+      "biome": "legal",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "legal-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Sealing Chamber",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 581,
+        "height": 443,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_mid-v4",
+      "biome": "legal",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "legal-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Archive of Precedent",
+      "camera": "deep",
+      "floorBand": {
+        "y": 659,
+        "height": 365,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_final-v1",
+      "biome": "legal",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "legal-boss_final-v1.webp",
+      "existing": false,
+      "place": "The Infernal Contract",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_final-v2",
+      "biome": "legal",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "legal-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Supreme Bench",
+      "camera": "straight",
+      "floorBand": {
+        "y": 598,
+        "height": 426,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_final-v3",
+      "biome": "legal",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "legal-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Signing Chamber",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 668,
+        "height": 356,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_final-v4",
+      "biome": "legal",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "legal-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Vault of Fine Print",
+      "camera": "deep",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
     }
   ]
 }
