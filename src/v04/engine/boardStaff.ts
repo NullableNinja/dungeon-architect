@@ -9,7 +9,8 @@ import { idleMonsters, monsterPower, staffAll } from './staffing';
  *
  * - **Best team** (one dungeon): its guards step down to the break room (`unstation`), then the Crew team's
  *   `staffAll({ only })` fills the dungeon again from everyone available, strongest first, Dungeon Heart first. Nobody
- *   is taken from another dungeon. Knocked-out guards stay where they are; a dungeon in a fight is left alone.
+ *   is taken from another dungeon. Knocked-out guards stay where they are; a dungeon in a fight is left alone. It is
+ *   offered only when it raises the dungeon's posted PWR (a reshuffle of the same crew is not a change).
  * - **Upgrade posts** (every dungeon, frontier first; ×1, ×10 or Max with the bulk kit's sizes): one step at a time,
  *   the strongest idle monster takes an open desk (`staffAll({ uids: [it] })`), or else replaces the weakest guard it
  *   beats, frontier dungeon first (`station`), and the guard it replaces goes to the break room. Every step raises the
@@ -66,8 +67,10 @@ export function planBestTeam(c: CompanyState, n: number, power: Map<string, numb
   const was = where(d), now = where(dungeonOf(next, n));
   let moves = 0;
   for (const uid of new Set([...was.keys(), ...now.keys()])) if (c.monsters.some(m => m.uid === uid) && was.get(uid) !== now.get(uid)) moves++;
-  if (!moves) return none(idleMonsters(c).length || stationedIn(d).length ? 'Already the best team for this dungeon.' : 'Nobody to post: hire at the Tavern.');
-  return { company: next, moves, before, after: sum(real(next, stationedIn(dungeonOf(next, n))), power), reason: null, undo };
+  const after = sum(real(next, stationedIn(dungeonOf(next, n))), power);
+  // Only a real gain counts: a reshuffle of the same crew (same PWR, new seats) is not offered.
+  if (!moves || after <= before) return none(idleMonsters(c).length || stationedIn(d).length ? 'Already the best team for this dungeon.' : 'Nobody to post: hire at the Tavern.');
+  return { company: next, moves, before, after, reason: null, undo };
 }
 
 /** How many steps a bulk size allows (Max: until no step helps). */

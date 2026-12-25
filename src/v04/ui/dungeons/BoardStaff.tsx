@@ -219,10 +219,10 @@ export function useBoardStaff({ company, act, d, open, onDone }: { company: Comp
       : <>
         <div className="df-tray-head">
           <h2>Break room · {idle.length}<small>{openDesks} open desk{openDesks === 1 ? '' : 's'} here · {carry ? `tap a post for ${carry.name}` : 'drag onto a post'}</small></h2>
-          <button type="button" className="df-tbtn df-best" data-best-team disabled={!best || !!best.reason || fighting} onClick={runBest}
-            aria-label={best && !best.reason ? `Best team for this dungeon: ${bestLine}` : `Best team: ${best?.reason ?? 'counting'}`}>Best team<small>{bestLine}</small></button>
-          <button type="button" className="df-tbtn" data-upgrade-posts disabled={!upMax || !upMax.swaps.length} onClick={() => setUpgrading(true)}
-            aria-label={upMax?.swaps.length ? `Upgrade posts in every dungeon: up to ${upMax.swaps.length} swaps, PWR ${signed(upMax.gain)}` : 'Upgrade posts: no idle monster is stronger than a guard'}>Upgrade posts<small>{upMax?.swaps.length ? '×1 · ×10 · Max' : 'none'}</small></button>
+          <button type="button" className="df-tbtn df-best" data-best-team disabled={!best || !!best.reason || fighting} onClick={runBest}>
+            Best team <small>{bestLine}</small><span className="a11y-sr">{best && !best.reason ? ' PWR, in this dungeon' : `: ${best?.reason ?? 'counting'}`}</span></button>
+          <button type="button" className="df-tbtn" data-upgrade-posts disabled={!upMax || !upMax.swaps.length} onClick={() => setUpgrading(true)}>
+            Upgrade posts <small>{upMax?.swaps.length ? '×1 · ×10 · Max' : 'none'}</small><span className="a11y-sr">{upMax?.swaps.length ? `: every dungeon, up to ${upMax.swaps.length} swaps, PWR ${signed(upMax.gain)}` : ': no idle monster is stronger than a guard'}</span></button>
         </div>
         <div className="df-strip">
           {idle.map(m => { const on = carry?.uid === m.uid;

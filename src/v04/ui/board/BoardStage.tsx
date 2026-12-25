@@ -25,7 +25,7 @@
  * (painted once); stand-ups are flat overlay elements as before. A frame budget drops props and decals for the rest of
  * the mount on a device that cannot keep up while the board moves (kitArt.ts FrameBudget).
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { CONTENT05, tileText, trapText } from '../../engine/content05';
 import { capacity, layoutOf, tempsAt } from '../../engine/dungeon';
 import { roomName } from '../../engine/content07';
@@ -93,6 +93,36 @@ export const planeTransform = (c: Camera) => `translate(${r2(c.cx)}px, ${r2(c.cy
 const r2 = (x: number) => Math.round(x * 100) / 100, r3 = (x: number) => Math.round(x * 1000) / 1000;
 /** Every stop is at least this big as a tap target (px), whatever the perspective does to its slab. */
 export const TAP_MIN = 48;
+/** A boss room's name plate is about this tall with its guards' faces (px); a pinned plate keeps this much room. */
+export const PLATE_H = 78;
+/**
+ * Far rows of a dense board (change 20261225-claude-dungeons-first-001): the perspective packs far stops closer than
+ * TAP_MIN on screen (about 35 px on the 20 h save's Basement III), so their tap boxes must overlap to stay 44 px and up,
+ * and a tap in the overlap went to whichever box was drawn on top. Now a pointer tap goes to the stop whose centre is
+ * nearest among the boxes under it (the drag layer already drops this way). Boxes, art and keyboard focus are unchanged.
+ * Returns the index of the box to tap, or -1 when none is under the point.
+ */
+export function nearestTap(x: number, y: number, boxes: readonly { left: number; top: number; width: number; height: number }[]): number {
+  let best = -1, bestD = Infinity;
+  boxes.forEach((b, i) => {
+    if (x < b.left || x > b.left + b.width || y < b.top || y > b.top + b.height) return;
+    const d = Math.hypot(x - (b.left + b.width / 2), y - (b.top + b.height / 2));
+    if (d < bestD) { best = i; bestD = d; }
+  });
+  return best;
+}
+/** The over layer's click capture: re-aim a pointer tap that landed in an overlap at the nearest stop. */
+function aimTap(e: RMouseEvent<HTMLDivElement>) {
+  if (e.detail === 0) return; // keyboard (Enter / Space) or a programmatic click: the focused stop is the one meant
+  const hit = (e.target as Element).closest<HTMLElement>('button.bs-tap');
+  if (!hit) return;
+  const taps = [...e.currentTarget.querySelectorAll<HTMLElement>('button.bs-tap')].filter(el => el.style.opacity !== '0' && !(el as HTMLButtonElement).disabled);
+  const i = nearestTap(e.clientX, e.clientY, taps.map(el => el.getBoundingClientRect()));
+  const to = i >= 0 ? taps[i]! : hit;
+  if (to === hit) return;
+  e.preventDefault(); e.stopPropagation();
+  to.click();
+}
 
 /**
  * Raid room (change 20261225-claude-raidroom-001): the whole-board camera. Same tilt and anchor as the family's camera,
@@ -164,7 +194,7 @@ const lastView: Partial<Record<'raid' | 'home', { w: number; h: number }>> = {};
 export type Anchor = 'foot' | 'center' | 'plate' | 'label' | 'tap';
 type Placed = { el: HTMLElement; wx: number; wy: number; size: number; anchor: Anchor };
 /** The overlay style of a world point under camera `c` (shared by the first paint and the frame loop). */
-export function placeStyle(c: Camera, wx: number, wy: number, size: number, anchor: Anchor, view: { w: number; h: number }): { transform: string; width?: number; height?: number; zIndex: number; hidden: boolean } {
+export function placeStyle(c: Camera, wx: number, wy: number, size: number, anchor: Anchor, view: { w: number; h: number; pinPlates?: boolean }): { transform: string; width?: number; height?: number; zIndex: number; hidden: boolean } {
   const s = project(c, wx, wy);
   const hidden = c.persp - s.z < 120 || s.x < -160 || s.x > view.w + 160 || s.y < -220 || s.y > view.h + 260;
   const z = Math.round(s.y);
@@ -174,7 +204,9 @@ export function placeStyle(c: Camera, wx: number, wy: number, size: number, anch
   }
   // A name plate stays whole on screen (clamped to the viewport's sides). Raid room: it sits under the party and the
   // stops' tap targets (their markers and step coins read over it), so a plate never covers a stop.
-  if (anchor === 'plate') return { transform: `translate(${r2(Math.max(84, Math.min(view.w - 84, s.x)))}px, ${r2(s.y)}px) translate(-50%, 0)`, zIndex: z + 1400, hidden };
+  // Home (change 20261225-claude-dungeons-first-001): a plate whose room is just below the board's edge pins to that
+  // edge too, whole and tappable, instead of showing a clipped sliver (the fresh save's mini-boss room, which Now names).
+  if (anchor === 'plate') return { transform: `translate(${r2(Math.max(84, Math.min(view.w - 84, s.x)))}px, ${r2(view.pinPlates ? Math.min(view.h - PLATE_H, s.y) : s.y)}px) translate(-50%, 0)`, zIndex: z + 1400, hidden };
   if (anchor === 'label') return { transform: `translate(${r2(s.x)}px, ${r2(s.y)}px) translate(-50%, -50%)`, zIndex: z + 2600, hidden };
   return { transform: `translate(${r2(s.x)}px, ${r2(s.y)}px) translate(-50%, ${anchor === 'foot' ? '-100%' : '-50%'}) scale(${r3(c.zoom * s.k)})`, zIndex: z, hidden };
 }
@@ -201,6 +233,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   const box = useRef<HTMLDivElement>(null);
   const plane = useRef<HTMLDivElement>(null);
   const [view, setView] = useState(() => lastView[kind] ?? { w: 360, h: follow ? 300 : 420 });
+  const pinView = useMemo(() => ({ ...view, pinPlates: scrollTail !== undefined && !follow }), [view, scrollTail, follow]);
   useLayoutEffect(() => {
     const el = box.current; if (!el) return;
     const measure = () => { const next = { w: el.clientWidth, h: el.clientHeight }; if (!next.w || !next.h) return; lastView[kind] = next; setView(v => (v.w === next.w && v.h === next.h ? v : next)); };
@@ -253,7 +286,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     const c = cam.current!;
     if (plane.current) plane.current.style.transform = planeTransform(c);
     for (const p of placed.current.values()) {
-      const st = placeStyle(c, p.wx, p.wy, p.size, p.anchor, view);
+      const st = placeStyle(c, p.wx, p.wy, p.size, p.anchor, pinView);
       p.el.style.transform = st.transform;
       if (st.width !== undefined) { p.el.style.width = `${st.width}px`; p.el.style.height = `${st.height}px`; }
       p.el.style.opacity = st.hidden ? '0' : '';
@@ -268,7 +301,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
       tokenEl.current.style.zIndex = String(Math.round(s.y) + 1500);
       if (countEl.current) { countEl.current.style.transform = `translate(${r2(s.x + 30 * scale)}px, ${r2(foot - 120 * scale)}px)`; countEl.current.style.zIndex = String(Math.round(s.y) + 1501); }
     }
-  }, [view.w, view.h]);
+  }, [pinView]);
 
   const lastFrame = useRef(0);
   const tick = useCallback((now: number) => {
@@ -327,7 +360,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   };
   // First paint (and SSR): place everything from the current camera in the markup itself.
   const at = (wx: number, wy: number, size: number, anchor: Anchor): CSSProperties => {
-    const st = placeStyle(cam.current!, wx, wy, size, anchor, view);
+    const st = placeStyle(cam.current!, wx, wy, size, anchor, pinView);
     return { transform: st.transform, zIndex: st.zIndex, ...(st.width !== undefined ? { width: st.width, height: st.height } : {}), ...(st.hidden ? { opacity: 0 } : {}) };
   };
   useLayoutEffect(() => { write(); });
@@ -507,7 +540,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
       ...(art ? { background: `radial-gradient(120% 78% at 50% ${family === 'run' ? 85 : 78}%, ${art.sky.hi}, ${art.sky.lo} 74%)`, ['--bs-lip' as string]: art.sky.lip } : {}) }}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {planeEl}
-      <div className="bs-over">
+      <div className="bs-over" onClickCapture={aimTap}>
         {standups}
         {rooms}
         {ring && (() => { const p = stopAt(ring.at); return <div key={ring.key} ref={reg('ring', p.x, p.y, STOP * 1.3, 'center')} className="bs-ring" style={{ ...at(p.x, p.y, STOP * 1.3, 'center'), width: STOP * 1.3, height: STOP * 1.3 }} aria-hidden="true" />; })()}

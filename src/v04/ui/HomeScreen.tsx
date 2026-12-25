@@ -43,6 +43,8 @@ import { permitsLeft, synergiesOf } from '../engine/franchise'; // v0.9 WP-12
 import { needMore, nextDungeonReason } from '../engine/whyNot'; // v1.0 W4 R-018
 import { WhyNot } from './guide/Cues';
 import { DungeonsStrip } from './results/DungeonsStrip'; // Package A
+import { RankTrack } from './results/Stars'; // Package A 05: in the board-first header
+import { ProjectsChip } from './results/Projects'; // Package A 07: floats on the board
 
 /** Every department the rollout opens over time, for Home's one "coming up" chip. */
 const TIERED = FEATURE_UNLOCKS.filter(f => f.rule.kind !== 'always').map(f => f.id);
@@ -156,32 +158,32 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
     return <div className="v6-home df-home" data-fold data-board-first ref={crew.rootRef} data-staffing={crew.open || undefined} data-carrying={carrying || undefined}>
       <Explainer id="managers" company={company} act={act} when={explainerDue(company, 'managers')} />
       <ScreenExplainer screen="home" company={company} act={act} />
-      <OrientationOffer company={company} act={act} compact />
-      {company.boardNote && <section className="df-row df-note" role="status" aria-label="Floor plans renovated" data-board-note>{/* v0.12 (docs/53 §7.1 decision 3), folded to one row */}
-        <span><b>Floor plans renovated</b> {boardNoteLines(company.boardNote).length} dungeon{boardNoteLines(company.boardNote).length === 1 ? '' : 's'} changed shape</span>
-        <button type="button" className="df-row-btn" onClick={() => setNoteOpen(true)}>Read</button>
-        <button type="button" className="df-row-go" onClick={() => act(dismissBoardNote)}>OK</button>
-      </section>}
       <header className="df-head" aria-label="Dungeon">
         <button type="button" className="df-step" aria-label="Previous dungeon" disabled={index <= 0} onClick={() => go(-1)}>‹</button>
         <button type="button" className="df-name" onClick={() => setPortfolio(true)} aria-label={`${name}. Dungeon ${d.n}, ${d.cleared ? 'cleared' : `raid ${raidNo} of ${total}`}. All dungeons`}>
           <h2 className="v10-home-name">{name}</h2>
-          <span className="df-line"><span>D{d.n}</span><span>{d.cleared ? `Cleared · ${d.raidsWon} repelled` : `Raid ${raidNo} of ${total}`}</span>
-            <span>{crew.idle.length ? `${crew.idle.length} idle` : `${stationedIn(d).length} on staff`}</span></span>
         </button>
-        {/* Package A (results and performance stars): their stars sit here, beside the name. */}<span className="df-stars-slot" data-stars-slot={d.n} />
         <button type="button" className="df-step" aria-label={index >= company.dungeons.length - 1 ? `Next dungeon. ${nextDungeonReason(d)}` : 'Next dungeon'} title={index >= company.dungeons.length - 1 ? nextDungeonReason(d) : undefined} disabled={index >= company.dungeons.length - 1} onClick={() => go(1)}>›</button>
+        {/* The header's second line: D and the raid count around Package A 05's rank track (theirs; HQ dungeons only). */}
+        <div className="df-line" data-stars-slot={d.n}><span>D{d.n}</span>
+          {activeDivision(company) === 'hq' ? <RankTrack company={company} act={act} n={d.n} /> : <span>{stationedIn(d).length} on staff</span>}
+          <span>{d.cleared ? `Cleared · ${d.raidsWon}` : `Raid ${raidNo} of ${total}`}</span></div>
       </header>
       <div className="v6-home-plan df-board">
         <BoardStage company={company} d={d} follow={false} scrollTail={24} {...crew.board}
           onTile={crew.onTile(raidHere ? undefined : setManage)} onBossRoom={crew.onBossRoom(raidHere ? undefined : g => setManage({ gate: g }))} />
         <div className="df-float df-tl">
           {!raidHere && <button type="button" className="df-pill" data-break-room-open aria-pressed={crew.open} onClick={() => { play('tap'); setStaffing(o => !o); }}
-            aria-label={crew.open ? 'Done staffing: close the break room' : `Break room: ${crew.idle.length} idle, ${crew.openDesks} open desk${crew.openDesks === 1 ? '' : 's'} here. Staff on the board`}>
-            <UiIcon name="crew" /><span>{crew.open ? 'Done' : `Break room · ${crew.idle.length}`}</span>{!crew.open && crew.idle.length > 0 && crew.openDesks > 0 && <i className="v8-goal-dot" aria-hidden="true" />}</button>}
+>
+            <UiIcon name="crew" /><span>{crew.open ? 'Done' : `Break room · ${crew.idle.length}`}</span><span className="a11y-sr">{crew.open ? ': close the break room' : ` idle, ${crew.openDesks} open desk${crew.openDesks === 1 ? '' : 's'} here. Staff on the board`}</span>{!crew.open && crew.idle.length > 0 && crew.openDesks > 0 && <i className="v8-goal-dot" aria-hidden="true" />}</button>}
         </div>
-        {/* top right: kept clear for Package A's Special Projects pill */}
+        {/* top right: Package A 07's Special Projects chip (theirs; the board only places it) */}
+        {activeDivision(company) === 'hq' && !crew.open && <div className="df-float df-tr"><ProjectsChip company={company} act={act} /></div>}
         <div className="df-float df-bl">
+          {!crew.open && <OrientationOffer company={company} act={act} compact />}{/* the one-time offer, folded onto the board */}
+          {company.boardNote && !crew.open && <span className="df-note" role="status" data-board-note>{/* v0.12 (docs/53 §7.1 decision 3): the note, folded to a pill on the board */}
+            <button type="button" className="df-pill" onClick={() => setNoteOpen(true)}>Floor plans renovated<small>Read</small></button>
+            <button type="button" className="df-pill df-pill-go" onClick={() => act(dismissBoardNote)} aria-label="OK: dismiss the floor plans note">OK</button></span>}
           {crew.undo && <button type="button" className="df-pill" data-staff-undo onClick={crew.undoLast} aria-label={`Undo: ${crew.undo.label}`}>Undo<small>{crew.undo.label}</small></button>}
           {!crew.open && relocateFrom !== null && <button type="button" className="v4-primary v8-relocate df-relocate" data-relocate={relocateFrom} onClick={() => act(c => relocateTeam(c, relocateFrom, d.n, Date.now()), 'level')}>
             Relocate team from {dname(company, relocateFrom)}<small>Strongest to the Heart first{isEarned(company, 'temp_agency') ? ' · temps cover the old desks' : ''}</small></button>}
