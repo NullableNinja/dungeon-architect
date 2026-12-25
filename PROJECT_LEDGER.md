@@ -3069,3 +3069,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Conflicts: the ledger (both kept) and one import line in raid.ts (the union of both sides: `isRunBoard` and `postOf`). Then merges the latest claude-branch docs and bumps the version to 0.13.0.
 - Logs the diorama-default decision, including the sandbox fps caveat, in the [doc 43](docs/43_V1_PLAN.md) decisions log.
 - **Evidence on v1-int 38e5834:** tsc clean; vitest 1777 passed / 75 skipped. Release gates follow in release.sh. [Work log](worklogs/claude/20261225-claude-v0130-001.md).
+
+<!-- change: 20261225-claude-flake-001 -->
+### 20261225-claude-flake-001 — test: the "Show me" V04App test gets a 30 s timeout
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Test-only.
+- **What failed:** release.sh 0.13.0 stopped before publishing on 2 unit failures in tests/v10-guidance.test.tsx.
+  - "Show me" timed out at the default 5 s: it renders the whole V04App, and the runner was loaded by eight agents. The perf/QA pass had already seen it fail on base.
+  - The next test ("locks a page…") then failed in 28 ms, reading DOM the timed-out test never cleaned up.
+- **Evidence:** alone, the file passes 20/20.
+- **Fix:** a 30 s timeout on that one test. No assertion changed. [Work log](worklogs/claude/20261225-claude-flake-001.md).
