@@ -184,3 +184,4 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Package B merge rule: auto-merge keeps the strongest monster, not the highest level (today 5 of 6 merges let a stronger one leave; crew power drop about 40% → 29%) | yes; ships with the Package B build | lead (delegated) |
 | Package B "Lite + R6" economy and every other new hiring-price rule | held until the 4-seed idle-schedule simulator run (roaming and dedicated) passes | lead |
 | New dungeons ND-3 to ND-7 (doc 57: The Server Pits, Inhuman Resources, The Brand Pit, Hall of Litigation, The Executive Floor), 15 dungeons in all | yes; queue item 15 GO for all seven | Tommy |
+| Crew-proof parties (#11, doc 44 §7.1): from D5 a party with no tank and no healer is 2.5× tougher (HP, defence, resistance); D1–D4 unchanged. Crew strength now moves them 25 points (was 0). Cost: 40 h depth D29 → D27.5, 30–40 h win rate 69.8% → 68.5% | yes; ships in v0.11.2 | lead (delegated) |

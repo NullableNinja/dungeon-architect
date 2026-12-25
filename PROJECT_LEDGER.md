@@ -2986,3 +2986,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Saves compatible (no new save field; the handover note and shift stamps are browser-only). Determinism: no rng stream moved; D1–D4 parties identical.
 - Next: lead review; measure C10 on a quiet machine or a phone, then trim the per-step app render (fight end, raid start); Tommy's call on #11 and the solo Bard/Barbarian.
 - Details: [work log](worklogs/claude/20261225-claude-v1-perfqa-001.md); doc 44 §7.1; doc 43 C10 row.
+
+<!-- change: 20261225-claude-decisions-003 -->
+### 20261225-claude-decisions-003 — decision: crew-proof parties retune accepted
+- Date: 2026-12-25 UTC. Actor: Claude (lead, under Tommy's delegation). Docs only.
+- Accepts the perf/QA team's #11 retune (`20261225-claude-v1-perfqa-001`, merged at 0f22aa0) for v0.11.2 and adds the row to the [doc 43](docs/43_V1_PLAN.md) decisions log. Crew strength now matters against no-tank, no-healer parties. The pacing cost is small: 40 h depth D29 → D27.5. [Work log](worklogs/claude/20261225-claude-decisions-003.md).
