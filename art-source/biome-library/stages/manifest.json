@@ -483,6 +483,246 @@
         "height": 396,
         "estimated": false
       }
+    },
+    {
+      "id": "vault-battle-v1",
+      "biome": "vault",
+      "kind": "battle",
+      "variant": 1,
+      "file": "../../v04/backgrounds/battle_vault.webp",
+      "existing": true,
+      "place": "the strongroom",
+      "camera": "straight",
+      "floorBand": {
+        "y": 620,
+        "height": 404,
+        "estimated": true
+      }
+    },
+    {
+      "id": "vault-battle-v2",
+      "biome": "vault",
+      "kind": "battle",
+      "variant": 2,
+      "file": "vault-battle-v2.webp",
+      "existing": false,
+      "place": "The Counting House",
+      "camera": "straight",
+      "floorBand": {
+        "y": 606,
+        "height": 418,
+        "estimated": false
+      }
+    },
+    {
+      "id": "vault-battle-v3",
+      "biome": "vault",
+      "kind": "battle",
+      "variant": 3,
+      "file": "vault-battle-v3.webp",
+      "existing": false,
+      "place": "Deposit Box Corridor",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 686,
+        "height": 338,
+        "estimated": false
+      }
+    },
+    {
+      "id": "vault-battle-v4",
+      "biome": "vault",
+      "kind": "battle",
+      "variant": 4,
+      "file": "vault-battle-v4.webp",
+      "existing": false,
+      "place": "The Coin Laundry",
+      "camera": "deep",
+      "floorBand": {
+        "y": 682,
+        "height": 342,
+        "estimated": false
+      }
+    },
+    {
+      "id": "vault-boss_mini-v1",
+      "biome": "vault",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "../vault/boss_mini.webp",
+      "existing": true,
+      "place": "the teller's cage",
+      "camera": "straight",
+      "floorBand": {
+        "y": 632,
+        "height": 392,
+        "estimated": true
+      }
+    },
+    {
+      "id": "vault-boss_mini-v2",
+      "biome": "vault",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "vault-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Loan Office",
+      "camera": "straight",
+      "floorBand": {
+        "y": 624,
+        "height": 400,
+        "estimated": false
+      }
+    },
+    {
+      "id": "vault-boss_mini-v3",
+      "biome": "vault",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "vault-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Appraisal Desk",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 685,
+        "height": 339,
+        "estimated": false
+      }
+    },
+    {
+      "id": "vault-boss_mini-v4",
+      "biome": "vault",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "vault-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Petty Cash Window",
+      "camera": "deep",
+      "floorBand": {
+        "y": 681,
+        "height": 343,
+        "estimated": false
+      }
+    },
+    {
+      "id": "vault-boss_mid-v1",
+      "biome": "vault",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "../vault/boss_mid.webp",
+      "existing": true,
+      "place": "the double doors",
+      "camera": "straight",
+      "floorBand": {
+        "y": 612,
+        "height": 412,
+        "estimated": true
+      }
+    },
+    {
+      "id": "vault-boss_mid-v2",
+      "biome": "vault",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "vault-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Trading Floor",
+      "camera": "straight",
+      "floorBand": {
+        "y": 590,
+        "height": 434,
+        "estimated": false
+      }
+    },
+    {
+      "id": "vault-boss_mid-v3",
+      "biome": "vault",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "vault-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Mint Press",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 617,
+        "height": 407,
+        "estimated": false
+      }
+    },
+    {
+      "id": "vault-boss_mid-v4",
+      "biome": "vault",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "vault-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Audit Chamber",
+      "camera": "deep",
+      "floorBand": {
+        "y": 582,
+        "height": 442,
+        "estimated": false
+      }
+    },
+    {
+      "id": "vault-boss_final-v1",
+      "biome": "vault",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "../vault/boss_final.webp",
+      "existing": true,
+      "place": "the heart vault",
+      "camera": "straight",
+      "floorBand": {
+        "y": 644,
+        "height": 380,
+        "estimated": true
+      }
+    },
+    {
+      "id": "vault-boss_final-v2",
+      "biome": "vault",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "vault-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Vault Door",
+      "camera": "straight",
+      "floorBand": {
+        "y": 687,
+        "height": 337,
+        "estimated": false
+      }
+    },
+    {
+      "id": "vault-boss_final-v3",
+      "biome": "vault",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "vault-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Gold Reserve",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 629,
+        "height": 395,
+        "estimated": false
+      }
+    },
+    {
+      "id": "vault-boss_final-v4",
+      "biome": "vault",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "vault-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Compound Interest Engine",
+      "camera": "deep",
+      "floorBand": {
+        "y": 590,
+        "height": 434,
+        "estimated": false
+      }
     }
   ]
 }
