@@ -15,6 +15,7 @@ import { redTapeRaid, type Nudge } from '../engine/redTape'; // v0.9 WP-02
 import { NudgeBar, RedTapeCount, RedTapeIcon, RedTapeSnip, spentRedTape } from './RedTape'; // v0.9 WP-02
 import { RAID, partiesToClear, roomSlots } from '../engine/data05'; // v0.8 WP-01: RAID
 import { abbreviate } from '../engine/format';
+import { DIRECTIVES } from '../engine/boardMeeting'; // v1.0 R-061
 import { abandonRaid, leavePreview, chooseBuild, chooseMemo, choosePath, heroesAlive, isSkillOffer, offerSkill, partyWinded, pickOffer, resolveRaidBattle, rollDie, type BuildOption, type RaidState } from '../engine/raid';
 import { SKILL_MAX_LEVEL } from '../engine/skills';
 import type { BossGate, SkillId } from '../engine/types';
@@ -396,6 +397,9 @@ function PartyPanel({ r }: { r: RaidState }) {
       {/* v0.8 WP-01: the party's Winded stacks, until the next boss fight */}
       {partyWinded(r) > 0 && <span className="v8-winded-chip" title={`Winded: −${RAID.windedPct * partyWinded(r)}% attack and defence until the next boss fight`}><WindedIcon /> Winded ×{partyWinded(r)}</span>}
       {Object.entries(r.skills).map(([id, level]) => <span key={id} className="v5-skill-chip" title={skillText(id as never).name}><EffectSprite skill={id as never} /> {level}</span>)}
+      {/* v1.0 docs/50: the Board directive this raid runs under (a sticky note), and the Nemesis tag */}
+      {r.directive && DIRECTIVES[r.directive] && <span className="sp-raid-note" data-raid-directive={r.directive}>{DIRECTIVES[r.directive].name}</span>}
+      {r.nemesis && <span className="sp-raid-note nemesis" data-raid-nemesis>Nemesis</span>}
     </div>
   </section>;
 }
@@ -403,7 +407,7 @@ function PartyPanel({ r }: { r: RaidState }) {
 function AlarmMeter({ r, gates }: { r: RaidState; gates: [number, number, number] }) {
   const final = gates[2];
   const pct = Math.min(100, (r.turn / final) * 100);
-  return <div className="v5-alarm" aria-label={`Boss alarm: turn ${r.turn} of ${final}`}>
+  return <div className="v5-alarm" role="img" aria-label={`Boss alarm: turn ${r.turn} of ${final}`}>{/* v1.0 QA V1-04: a named graphic (axe: a label needs a role) */}
     <BoardTileIcon id="alarm" className="v5-alarm-bell" />
     <div className="v5-alarm-track"><i style={{ width: `${pct}%` }} />
       {(['mini', 'mid', 'final'] as const).map((g, i) => <span key={g} className={`v5-alarm-gate ${r.gatesDone > i ? 'done' : ''}`} style={{ left: `${(gates[i]! / final) * 100}%` }} title={`${GATE_LABEL[g]} at turn ${gates[i]}`}>

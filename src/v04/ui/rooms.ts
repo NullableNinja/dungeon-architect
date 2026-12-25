@@ -16,6 +16,7 @@ import { abbreviate } from '../engine/format';
 import { UNLOCKS } from '../engine/data';
 import { isUnlocked, opensAtLabel, previewOnly, type FeatureId, type FeatureWhere } from '../engine/unlocks';
 import { frontierOf } from './defend';
+import { activeDirective, envelopesHeld } from '../engine/boardMeeting'; // v1.0 R-061
 import type { UiIconName } from './art';
 import type { PageId } from './help/handbook';
 
@@ -53,7 +54,7 @@ export const BAR: readonly { id: BarItem; label: string; icon: UiIconName }[] = 
 
 export type GearSection = 'inventory' | 'forge' | 'treasury';
 /** Company-room drawers a link can open directly (each lives on the Company screen). */
-export type CompanySection = 'strategy_board' | 'directors' | 'case_files' | 'buyout' | 'handbook';
+export type CompanySection = 'strategy_board' | 'directors' | 'case_files' | 'buyout' | 'handbook' | 'board_meeting'; // v1.0 R-061: board_meeting
 /** Sheets the app shell owns. */
 export type ShellSheet = 'settings' | 'briefing' | 'everything' | 'handbook';
 /** Where a link goes: a room, optionally a Gear section, a Company drawer or a shell sheet over it. */
@@ -107,6 +108,9 @@ export function hqGroups(c: CompanyState, now: number, today: string, companyBad
   const pages = isUnlocked(c, 'case_files') ? claimablePages(c).length : 0;
   const offer = isUnlocked(c, 'buyout') ? buyoutShares(c) : 0;
   const briefing = briefingReady(c, today);
+  const envelopes = isUnlocked(c, 'board_meetings') && !previewOnly(c, 'board_meetings') ? envelopesHeld(c, now) : 0; // v1.0 R-061
+  const active = activeDirective(c);
+  const directiveNote = active ? `${active.directive.name} · ${active.raidsLeft} left` : undefined;
   return [
     { id: 'operations', title: 'Operations', rows: [
       { id: 'dungeons', name: 'Dungeons', icon: 'floor', line: 'Floor plans: staff rooms, build traps, hire supervisors', target: { room: 'dungeons' },
@@ -131,6 +135,9 @@ export function hqGroups(c: CompanyState, now: number, today: string, companyBad
         locked: lock('directors'), note: isUnlocked(c, 'directors') ? `${(c.directors ?? []).length} of 6` : undefined },
       { id: 'case_files', name: 'Case Files', icon: 'card', line: 'Every hero you down, on file; pages pay rewards', target: { room: 'company', company: 'case_files' }, feature: 'case_files',
         locked: lock('case_files'), free: pages > 0 ? `${pages} reward${pages === 1 ? '' : 's'}` : undefined },
+      // v1.0 R-061 (docs/50): the envelope on the desk is free and never expires, so it is a "something to claim" badge.
+      { id: 'board_meeting', name: 'Board Meeting', icon: 'handbook', line: 'A sealed envelope twice a day: a directive for your next 3 raids', target: { room: 'company', company: 'board_meeting' }, feature: 'board_meetings',
+        locked: lock('board_meetings'), free: envelopes > 0 ? `${envelopes} envelope${envelopes === 1 ? '' : 's'}` : undefined, note: directiveNote },
       { id: 'buyout', name: 'Investor Buyout', icon: 'gold', line: 'Sell the company for shares; start over faster', target: { room: 'company', company: 'buyout' }, feature: 'buyout',
         locked: lock('buyout'), note: offer > 0 ? `Offer: ${offer} shares` : undefined },
     ] },
@@ -173,6 +180,7 @@ export interface IndexEntry { name: string; where: string; target: NavTarget; fe
 export const EVERYTHING: readonly IndexEntry[] = [
   { name: 'Auto-equip and loadouts', where: 'Gear (and each Crew file)', target: { room: 'gear', gear: 'inventory' } },
   { name: 'Backups and restore', where: 'Settings', target: { room: 'hq', sheet: 'settings' } },
+  { name: 'Board Meeting envelopes', where: 'HQ › Company › Board Meeting', target: { room: 'company', company: 'board_meeting' }, feature: 'board_meetings' }, // v1.0 R-061
   { name: 'Board of Directors', where: 'HQ › Company › Board of Directors', target: { room: 'company', company: 'directors' }, feature: 'directors' },
   { name: 'Boss rooms and staffing', where: 'Dungeons › tap a boss room', target: { room: 'dungeons' } },
   { name: 'Careers', where: 'Crew › open a monster (level 10+)', target: { room: 'crew' }, feature: 'careers' },

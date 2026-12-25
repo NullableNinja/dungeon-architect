@@ -22,6 +22,7 @@ import type { BattleResult } from './battle'; // v1.0 readiness #4
 import { isEarned, type FeatureId } from './unlocks'; // v0.9 WP-12; v0.9.2 R-051 (the real schedule)
 import { assignDirector, directorLevelCost, directorMaxLevel, findDirector, levelUpDirector, recommendDirector } from './directors'; // v0.10 R-078
 import { claimPageReward, claimablePages } from './album'; // v0.10 R-078
+import { boardTick, chooseDirective, openBlock, openEnvelope, type DirectiveId } from './boardMeeting'; // v1.0 R-061 (docs/50)
 
 /** Seconds of real play: a roll with its landing, a battle at 2×, and a pick or choice. */
 export const SECONDS = { roll: 5, battle: 22, choice: 6 };
@@ -81,6 +82,24 @@ export interface SimOptions {
   rollout?: boolean;
   /** v0.10 R-078: seat the recommended Director in the dungeon being raided (once the Board opens) and level it with souls. */
   directors?: boolean;
+  /**
+   * v1.0 R-061 (docs/50): open Board Meeting envelopes as they arrive (on the driver's clock) and adopt a directive.
+   * 'first' takes the first one offered; 'greedy' the first of `GREEDY_DIRECTIVES` on offer; a directive id that one
+   * when offered (else the first). Absent: envelopes pile up unopened, as for a player who ignores them.
+   */
+  envelopes?: 'first' | 'greedy' | DirectiveId;
+}
+/** v1.0 R-061: the 'greedy' envelope player's order (pay first, then the easy ones). */
+export const GREEDY_DIRECTIVES: readonly DirectiveId[] = ['overtime', 'hostile_audit', 'training_seminar', 'soul_audit', 'safety_inspection', 'paperwork_amnesty', 'lean_quarter'];
+/** v1.0 R-061: the simulated player at the HQ desk: open an envelope when one waits and no directive is in force. */
+export function boardMeetingStep(c: CompanyState, now: number, policy: SimOptions['envelopes']): CompanyState {
+  if (!policy) return c;
+  c = boardTick(c, now);
+  if (!c.boardMeeting || openBlock(c, now)) return c;
+  if (!c.boardMeeting.offer) c = openEnvelope(c, now);
+  const offer = c.boardMeeting!.offer!;
+  const want = policy === 'first' ? offer[0] : policy === 'greedy' ? GREEDY_DIRECTIVES.find(id => offer.includes(id)) : offer.includes(policy) ? policy : offer[0];
+  return chooseDirective(c, Math.max(0, offer.indexOf(want!)));
 }
 /** v0.10 R-078: the realistic player the balance pass is measured on (docs/44): the rollout respected, Directors seated. */
 export const REAL_PLAYER: Readonly<SimOptions> = { rollout: true, directors: true };
@@ -207,6 +226,7 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
   const policy = opts.policy;
   const ctx: PolicyContext = { n, seconds: now / 1000, book };
   const open = (id: FeatureId) => !opts.rollout || isEarned(c, id); // v0.10 R-078
+  c = boardMeetingStep(c, now, opts.envelopes); // v1.0 R-061
   for (const d of c.dungeons) if (d.cleared && !d.manager && c.gold >= managerCost(d.n) * 1.5) c = track('supervisors', hireManager(c, d.n, now));
   // Supervisor levels that pay for themselves within ~2 hours of that dungeon's income.
   for (const x of c.dungeons) for (let guard = 0; guard < 100; guard++) {

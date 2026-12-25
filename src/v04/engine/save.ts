@@ -23,6 +23,8 @@ import { EXIT_INTERVIEW } from './data07'; // v0.8 recruiting D2
 import { MONSTER_LOOKS, pickMonsterLook } from './monsterLooks';
 import { sanitizeCompany, sanitizeWorld } from './saveGuard';
 import { repairFranchise } from './franchise'; // v0.8 franchise
+import { repairNemesis, repairRaidNemesis } from './nemesis'; // v1.0 docs/50
+import { isDirectiveId, repairBoardMeeting } from './boardMeeting'; // v1.0 R-061
 
 export const V04_SAVE_KEY = 'dungeon-architect:v04:company';
 const FORMAT = 'dungeon-architect-v04';
@@ -163,6 +165,9 @@ export function repair(loaded: CompanyState): CompanyState {
       raid = { ...rest, ...(incidents === true ? { incidents } : {}), ...(stanceLocked === true && rest.stage === 'battle' ? { stanceLocked } : {}),
         ...(typeof tapeStun === 'string' && rest.stage === 'battle' && rest.heroes.some(h => h.id === tapeStun) ? { tapeStun } : {}),
         ...(isStanceId(autoStance) && rest.stage === 'battle' ? { autoStance } : {}) }; } // v0.10 R-039
+    // v1.0 docs/50 and R-061: a Nemesis record and a directive id are kept only when well formed (absent = none).
+    { const { nemesis, directive, ...rest } = raid; const nem = repairRaidNemesis(nemesis);
+      raid = { ...rest, ...(nem ? { nemesis: nem } : {}), ...(isDirectiveId(directive) ? { directive } : {}) }; }
   }
   const tavern = { ...c.tavern, offers: tavernOffers(c), rarities: tavernRarities(c) };
   const count = (n: unknown) => (finite(n) ? (n as number) : 0);
@@ -178,7 +183,8 @@ export function repair(loaded: CompanyState): CompanyState {
   const directors = repairDirectors(c.directors);
   const chaired = repairChairs(dungeons, directors);
   const fixed = { ...c, monsters, inventory };
-  const { milestones: rawMilestones, exitVouchers: rawVouchers, lossStreak: rawStreak, lastActive: rawActive, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
+  const { milestones: rawMilestones, exitVouchers: rawVouchers, lossStreak: rawStreak, lastActive: rawActive, nemesis: rawNemesis, boardMeeting: rawBoard, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
+  const nemesis = repairNemesis(rawNemesis), boardMeeting = repairBoardMeeting(rawBoard); // v1.0 docs/50, R-061
   const lastActive = finite(rawActive) && (rawActive as number) >= 0 ? rawActive as number : undefined; // v1.0 readiness #1
   // v0.9.2 R-071: losses in a row (Auto-continue's three-loss pause), a whole number; absent or 0 means none.
   const lossStreak = finite(rawStreak) ? Math.min(1000, Math.floor(rawStreak as number)) : 0;
@@ -199,6 +205,7 @@ export function repair(loaded: CompanyState): CompanyState {
     ...(exitVouchers !== undefined ? { exitVouchers } : {}), // v0.8 recruiting D2
     ...(lossStreak > 0 ? { lossStreak } : {}), // v0.9.2 R-071
     ...(lastActive !== undefined ? { lastActive } : {}), // v1.0 readiness #1
+    ...(nemesis ? { nemesis } : {}), ...(boardMeeting ? { boardMeeting } : {}), // v1.0 docs/50, R-061
   });
   // v0.8 franchise: parked division tracks get the same floor-plan repair.
   return out.divisions ? { ...out, divisions: Object.fromEntries(Object.entries(out.divisions).map(([id, list]) => [id, list?.map(repairFranchise)])) } : out;

@@ -28,6 +28,7 @@ import { autoContinuePrep, relocateSource, relocateTeam } from '../engine/staffi
 import { LootCeremony } from './LootCeremony'; // art wire: loot ceremony fx
 import { directorLine } from '../engine/text07'; // art wire: directors.json lines
 import { GrandOpening, SoClose, StatementStinger, YourCalls, outcomeKey } from './juice/StatementJuice'; // v1 juice (docs/43 W3)
+import { NemesisStatement, directiveRow } from './special/Special'; // v1.0 docs/50
 import { FirstLossPointer, HandPlayInvite } from './guide/Cues'; // v1.0 W4 R-007
 import { AUTO_LOSS_PAUSE, LossPause } from './ux2/LossPause'; // v1.0 UX pass 2 (Readiness #2)
 import { StopCue, stopReason } from './ux2/StopCue'; // v1.0 UX pass 2 (#15)
@@ -133,6 +134,7 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot, onClockOu
     ...(o.issued ? [{ label: 'Issued to crew (auto-equip)', value: `${o.issued} change${o.issued === 1 ? '' : 's'}` }] : []),
     ...(o.exitVoucher ? [{ label: 'Exit Interview voucher', value: `${o.exitVoucher}/${EXIT_INTERVIEW.cap}`, tone: 'gain' as const }] : []), // v0.8 recruiting D2
     ...(o.voucherGold ? [{ label: `Exit Interview (vouchers full at ${EXIT_INTERVIEW.cap}): paid as a hire`, value: `+${abbreviate(o.voucherGold)}`, tone: 'gain' as const }] : []), // v1.0 readiness #12
+    ...(directiveRow(o) ? [directiveRow(o)!] : []), // v1.0 R-061: the Board Meeting directive this raid ran under
   ];
   // v0.9.2 R-022 (REX-07): why Auto-continue stopped, in one sticky banner at the top of the statement (it used to sit
   // below the fold, under the ledger and the cameos, so the stop looked like a stall).
@@ -158,6 +160,7 @@ function Outcome({ company, act, openStations, autopilot, onAutopilot, onClockOu
       stamp={<Stamp text={o.won ? 'Approved' : o.abandoned ? 'Void' : 'Written off'} tone={o.won ? 'approved' : 'void'} />}>
       <p className="v6-outcome-headline">{o.won ? 'Raid repelled.' : o.abandoned ? 'Raid abandoned.' : 'The heroes got away with it.'}</p>
       {/* v1 juice R-015 */}<SoClose company={company} o={o} hideWhy={autopilot !== 'off' && tooManyLosses && nextStaffed} />
+      <NemesisStatement company={company} o={o} />{/* v1.0 docs/50: "Nemesis defeated", or they got away */}
       <blockquote>“{o.line}”</blockquote>
       <LootCeremony won={o.won} abandoned={!!o.abandoned} gold={o.gold} souls={o.souls ?? 0} items={o.items.length} stolen={!!o.stolenGold || !!o.stolenItem} />
       <Ledger rows={rows} />

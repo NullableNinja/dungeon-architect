@@ -31,7 +31,7 @@ export function ThreatChip({ company }: { company: CompanyState }) {
   const t = reads[0];
   if (!t) return null;
   const best = bestDirectorLine(later);
-  return <p className="v8-threat-chip" aria-label={`Threat read: ${GATE_SHORT[t.gate]} ${t.staffed ? THREAT_LABEL[t.level] : 'unstaffed'}`}>
+  return <p className="v8-threat-chip" role="note" aria-label={`Threat read: ${GATE_SHORT[t.gate]} ${t.staffed ? THREAT_LABEL[t.level] : 'unstaffed'}`}>
     <small>{GATE_SHORT[t.gate]} · turn {t.turn}</small><Seal t={t} /><span>{after(t)}</span>
     {best && <small className="v8-threat-director" data-best-director>{best}</small>}{/* v0.10 R-081 */}
   </p>;
