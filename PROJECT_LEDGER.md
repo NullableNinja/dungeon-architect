@@ -3955,3 +3955,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Codex on `codex/board-br1`, merging `6af5b2b` into PR #43.
 - Preserved both append-only histories. The board source library is byte-identical to the initial BR-1 delivery.
 - Evidence: `python3 -I art-source/board-library/validate.py` and the ledger guard pass. [Work log](worklogs/codex/20261225-codex-board-br1-sync-001.md).
+
+<!-- change: 20261225-codex-board-br2-001 -->
+### 20261225-codex-board-br2-001 — art: five more diorama biome kits
+- Date: 2026-12-25 UTC. Codex, queue item 12, `codex/board-br2` on BR-1.
+- Delivered full Doc 53 source kits and tilted mocks for Basement, Crypt, Vault, Sewer and Tower.
+- Evidence: `python3 -I art-source/board-library/validate.py` → `PASS: BR-2, shared kit and 6 biomes, 41 source WebPs, 186 IDs, 104 stand-ups, 24 empty cells, 7 repeatable surfaces.` Reviewed the new repeats and the required display sizes. [Work log](worklogs/codex/20261225-codex-board-br2-001.md).

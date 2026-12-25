@@ -34,4 +34,44 @@ Source gallery from top to bottom covers [floor](foundry/floor.webp), [landmark]
 
 ![The Foundry tilted mock board](gallery/foundry-mock.webp)
 
+## The Basement
+
+Source gallery from top to bottom covers [floor](basement/floor.webp), [landmark](basement/landmark.webp), [bossrooms](basement/bossrooms.webp), [slabs](basement/slabs.webp), [dressing](basement/dressing.webp), [decals](basement/decals.webp).
+
+![The Basement source art on cream and basalt](gallery/basement.webp)
+
+![The Basement tilted mock board](gallery/basement-mock.webp)
+
+## Crypt Annex
+
+Source gallery from top to bottom covers [floor](crypt/floor.webp), [landmark](crypt/landmark.webp), [bossrooms](crypt/bossrooms.webp), [slabs](crypt/slabs.webp), [dressing](crypt/dressing.webp), [decals](crypt/decals.webp).
+
+![Crypt Annex source art on cream and basalt](gallery/crypt.webp)
+
+![Crypt Annex tilted mock board](gallery/crypt-mock.webp)
+
+## Vault Division
+
+Source gallery from top to bottom covers [floor](vault/floor.webp), [landmark](vault/landmark.webp), [bossrooms](vault/bossrooms.webp), [slabs](vault/slabs.webp), [dressing](vault/dressing.webp), [decals](vault/decals.webp).
+
+![Vault Division source art on cream and basalt](gallery/vault.webp)
+
+![Vault Division tilted mock board](gallery/vault-mock.webp)
+
+## Sewer Services
+
+Source gallery from top to bottom covers [floor](sewer/floor.webp), [landmark](sewer/landmark.webp), [bossrooms](sewer/bossrooms.webp), [slabs](sewer/slabs.webp), [dressing](sewer/dressing.webp), [decals](sewer/decals.webp).
+
+![Sewer Services source art on cream and basalt](gallery/sewer.webp)
+
+![Sewer Services tilted mock board](gallery/sewer-mock.webp)
+
+## Arcane Tower
+
+Source gallery from top to bottom covers [floor](tower/floor.webp), [landmark](tower/landmark.webp), [bossrooms](tower/bossrooms.webp), [slabs](tower/slabs.webp), [dressing](tower/dressing.webp), [decals](tower/decals.webp).
+
+![Arcane Tower source art on cream and basalt](gallery/tower.webp)
+
+![Arcane Tower tilted mock board](gallery/tower-mock.webp)
+
 Run `python3 -I art-source/board-library/validate.py` from the repository root.
