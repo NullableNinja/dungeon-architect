@@ -78,6 +78,8 @@ export interface CompanyState {
   division?: DivisionId;
   /** Parked tracks of the divisions that are not active (never the active one). */
   divisions?: Partial<Record<DivisionId, DungeonState[]>>;
+  /** v0.12 (docs/53 §7.1): the board-reshape update note, until the Dungeons screen dismisses it. Absent = none. */
+  boardNote?: import('./reshape').BoardNote;
   // end v0.7b divisions
   /** v0.8 recruiting D2 (docs/36): Exit Interview vouchers held, each one free tavern hire (0–3; absent = 0). */
   exitVouchers?: number;

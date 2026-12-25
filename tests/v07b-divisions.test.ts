@@ -28,7 +28,11 @@ function posts(c: CompanyState, uid: string): number {
 /** Put the raid where the next roll lands exactly on tile `target` (no fork, no boss gate), setting its kind if given. */
 function aimAt(c: CompanyState, target: number, kind?: TileId): CompanyState {
   const r = c.raid!, d = c.dungeons[0]!, die = nextDie(r), layout = layoutOf(d);
-  const from = layout.pos.findIndex((_, p) => { const w = walk(layout, p, die); return !w.stop && w.path.at(-1) === target && !w.path.includes(0); });
+  const fromFor = (t: number) => layout.pos.findIndex((_, p) => { const w = walk(layout, p, die); return !w.stop && w.path.at(-1) === t && !w.path.includes(0); });
+  // v0.12: division boards are twin loops and lanes, with forks every few slots; a slot the die can't reach without one
+  // gives way to the nearest one it can (never a minion room, which the tests keep).
+  if (fromFor(target) < 0 && !(d.tiles[target]?.kind === 'minion_room')) target = d.tiles.map((_, i) => i).filter(i => i > 3 && d.tiles[i]!.kind !== 'minion_room' && fromFor(i) >= 0).sort((a, b) => Math.abs(a - target) - Math.abs(b - target))[0] ?? target;
+  const from = fromFor(target);
   if (from < 0) throw new Error('no start tile reaches the target');
   const tiles = kind ? d.tiles.map((t, i) => (i === target ? { kind, level: 1 } : t)) : d.tiles;
   return { ...c, dungeons: [{ ...d, tiles }], raid: { ...r, pos: from } };
@@ -221,11 +225,10 @@ describe('v0.7b Expansion Divisions: Hell’s Kitchen heat', () => {
     expect(divisionBattleMods({ ...startRaid(openDivision('kitchen'), 1).raid!, heat: 100 })).toEqual({ overtimeFrom: 0 });
     expect(divisionBattleMods({ ...startRaid(openDivision('postal'), 1).raid!, heat: 100 })).toEqual({});
     const fightAt = (heat: number) => {
-      let c = openDivision('kitchen');
-      const room = Number(Object.keys(c.dungeons[0]!.rooms)[1]);
-      c = station(c, 1, { kind: 'room', tile: room }, [c.monsters[1]!.uid]);
-      c = startRaid(c, 1);
-      c = aimAt(c, room);
+      const c0 = openDivision('kitchen');
+      // v0.12: the Kitchen is a lanes board; take the first minion room the die reaches without a fork on the way.
+      const tries = Object.keys(c0.dungeons[0]!.rooms).map(Number).slice(1).map(room => { try { return aimAt(startRaid(station(c0, 1, { kind: 'room', tile: room }, [c0.monsters[1]!.uid]), 1), room); } catch { return null; } });
+      let c = tries.find(x => x !== null)!;
       c = rollDie({ ...c, raid: { ...c.raid!, heat } });
       expect(c.raid!.stage).toBe('battle');
       return c.raid!.battle!;

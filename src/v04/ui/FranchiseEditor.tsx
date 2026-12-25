@@ -20,6 +20,8 @@ import { REMODEL_REVIEW_REASON } from '../engine/whyNot'; // v1.0 W4 R-018
 import { WhyNot } from './guide/Cues';
 import { Term } from './help/Help'; // v1.0 W4 R-046
 import './v09-remodel.css';
+import { SHAPE_TEXT, shapeFamily, type ShapeId } from '../engine/board'; // v0.12
+import { renovateBlock, renovateFloorPlan, renovatePreview, unlockedShapes } from '../engine/reshape'; // v0.12
 
 /**
  * v0.9 WP-12 Remodel (the Franchise Builder, design docs/superpowers/specs/2026-12-23-v08-franchise-builder-design.md).
@@ -126,6 +128,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
         })}
       </div>
     </section>
+    <RenovatePanel company={company} act={act} n={n} locked={locked} drafting={ops.length > 0} />{/* v0.12 (docs/53 §7.1 decision 2) */}
     <Allowance d={d} />
     <p className="v8-hint">{locked ? 'Showing the current floor plan.' : selected === null ? 'Tap a tile, then another to swap them. Tap an empty corridor to buy a component for it.' : `${tileLabel(d, selected)} selected: tap another tile to swap, or use the options below.`}</p>
     {failed && <p className="v8-error" role="alert" data-remodel-failed>Remodel not applied: nothing was spent and the floor plan is unchanged. Your draft is kept, so you can review it and try again.</p>}
@@ -285,5 +288,36 @@ function ShareSection({ code, locked, importText, setImportText, copied, setCopi
     </label>
     <button type="button" className="v4-secondary" disabled={locked || !importText.trim()} onClick={onApply}>Apply layout</button>
     <small className="v4-muted">Codes carry the floor plan only: your tiles keep their levels and staff where they match. You review the cost before anything changes.</small>
+  </section>;
+}
+
+/**
+ * v0.12 Remodel "Renovate the floor plan" (docs/53 §7.1 decision 2): rebuild this dungeon on any shape unlocked so far.
+ * A minimal entry (pick a shape, read what comes back, confirm); Package A turns it into drag-and-drop editing later.
+ */
+export function RenovatePanel({ company, act, n, locked, drafting }: { company: CompanyState; act: Act; n: number; locked: boolean; drafting: boolean }) {
+  const [pick, setPick] = useState<ShapeId | null>(null);
+  const d = dungeonOf(company, n);
+  const current = d.shape ?? 'ring';
+  const shapes = unlockedShapes(company);
+  const block = pick ? renovateBlock(company, n, pick) : null;
+  const preview = pick && !block ? renovatePreview(company, n, pick) : null;
+  return <section className="v12-renovate" aria-label="Renovate the floor plan" data-renovate>
+    <h2 className="v8-h">Renovate the floor plan <small>pick any shape unlocked so far</small></h2>
+    <p className="v8-hint">Now: <b>{SHAPE_TEXT[current].name}</b>. {shapeFamily(current) === 'run' ? 'The Heart waits at the end of the road.' : 'Bosses come when the alarm rings.'}</p>
+    <div className="v12-shape-row" role="group" aria-label="Floor plan shapes">
+      {shapes.map(s => <button key={s} type="button" className="v12-shape" data-shape={s} aria-pressed={s === current || s === pick} disabled={locked || drafting || s === current} onClick={() => setPick(s === pick ? null : s)}>
+        <b>{SHAPE_TEXT[s].name}</b><small>{shapeFamily(s) === 'run' ? 'Road: the Heart at the end' : 'Loop: alarm bosses'}</small>
+      </button>)}
+    </div>
+    {drafting && <p className="v8-hint">Confirm or discard your draft first: a renovation starts from the plan you have.</p>}
+    {pick && <div className="v12-renovate-confirm" role="status">
+      <p>{SHAPE_TEXT[pick].blurb}</p>
+      {block ? <p className="v8-error">{block}</p> : preview && <p>Your tiles keep their levels and your staff follow their rooms. The plan becomes the shape&rsquo;s standard floor plan{preview.gold || preview.permits ? `; bought components are sold back (${[preview.permits ? `${preview.permits} permit${preview.permits === 1 ? '' : 's'}` : '', preview.gold ? `${abbreviate(preview.gold)} gold` : ''].filter(Boolean).join(', ')})` : ''}{preview.benched ? `; ${preview.benched} monster${preview.benched === 1 ? '' : 's'} go to the break room` : ''}.</p>}
+      <div className="v12-renovate-actions">
+        <button type="button" className="v4-primary" disabled={!!block || locked || drafting} onClick={() => { const to = pick; setPick(null); act(c => renovateFloorPlan(c, n, to), 'level'); }}>Renovate to {SHAPE_TEXT[pick].name.toLowerCase()}</button>
+        <button type="button" className="v4-secondary" onClick={() => setPick(null)}>Cancel</button>
+      </div>
+    </div>}
   </section>;
 }

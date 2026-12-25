@@ -1,6 +1,7 @@
 import { MAX_RANK, MONSTER_LEVEL_CAP, GEAR_MAX_LEVEL } from './data';
 import { themeFor } from './data05';
 import { newDungeon } from './dungeon';
+import { isShapeId } from './board'; // v0.12
 import { rollCandidates } from './actions';
 import { CONTENT05 } from './content05';
 import { CONTENT, gearDef } from './content';
@@ -157,7 +158,9 @@ export function sanitizeWorld<T>(raw: T): T {
     // v0.8 WP-03: the Interim Supervisor's marks are kept only when well-formed (absent = an ordinary supervisor).
     if (manager) { const m = manager as Obj; if (m.interim !== true) delete m.interim; if (!num(m.since) || (m.since as number) < 0) delete m.since; if (!m.interim) delete m.since; }
     if (d.firstSession !== true) delete (d as Obj).firstSession;
-    const { chords, incomeDust, ...rest } = d;
+    const { chords, incomeDust, shape, ...rest } = d;
+    // v0.12: a known shape is kept (always the last key); a regenerated board takes the generator's own shape.
+    const shapeKept = tilesOk ? (isShapeId(shape) ? { shape } : {}) : { shape: newDungeon(seed, n).shape };
     const fraction = (x: unknown) => num(x) && x >= 0 && x < 1;
     const dustOk = isObj(incomeDust) && fraction(incomeDust.gold) && fraction(incomeDust.souls) && fraction(incomeDust.xp);
     return [{
@@ -166,6 +169,7 @@ export function sanitizeWorld<T>(raw: T): T {
       raidsWon: whole(d.raidsWon), raidsLost: whole(d.raidsLost), cleared: d.cleared === true, manager,
       ...(dustOk ? { incomeDust } : {}),
       ...(tilesOk ? (num(chords) && Number.isInteger(chords) && chords >= 0 && chords <= 8 ? { chords } : {}) : { chords: newDungeon(seed, n).chords }),
+      ...shapeKept,
     }];
   }).sort((a, b) => a.n - b.n);
   // A company always has at least its first dungeon.

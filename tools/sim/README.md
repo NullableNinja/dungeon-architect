@@ -41,3 +41,16 @@ RECRUIT_STUDY=1 RECRUIT_SEEDS=pace-a,pace-b,pace-c RECRUIT_VARIANTS=current,v08/
 ```
 
 Defaults: seeds `pace-a` to `pace-f`, 20 h of active play, every variant in `STUDY_VARIANTS` (about 6 minutes per 14 variants on 4 cores; sticky-crew variants are the slow ones). Doc 36 used `pace-a` to `pace-l` in four parallel shards. The runner prints the doc's tables and writes `tools/sim/out/recruiting.json` (gitignored).
+
+## Board shapes (v0.12, docs/53 §7.2)
+
+`boardShapes.ts` plays each board shape on the same frontier companies (`midFrontier`, REAL_PLAYER) with paired raids,
+and the whole realistic run with the depth shapes against every board a ring (`BOARD_SHAPES.enabled`, a study switch).
+`door` re-runs the run family with other `RUN_DOOR.leadTurns` values. About 2 minutes for paired D4/D8/D13 and 20 h of
+pacing on 4 seeds.
+
+```sh
+BOARD_STUDY=1 BOARD_PARTS=paired,pacing BOARD_DEPTHS=4,8,13 BOARD_RAIDS=24 BOARD_HOURS=20 \
+  npx vitest run --config tools/sim/vitest.config.ts tools/sim/boardShapes.sim.ts
+BOARD_STUDY=1 BOARD_PARTS=door BOARD_LEADS=0,2,4 BOARD_DEPTHS=4,8 npx vitest run --config tools/sim/vitest.config.ts tools/sim/boardShapes.sim.ts
+```

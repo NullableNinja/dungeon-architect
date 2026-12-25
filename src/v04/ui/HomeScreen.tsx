@@ -13,7 +13,8 @@ import { UiIcon } from './art';
 import type { Act } from './act';
 import { withReward } from './reward/store'; // v0.8 WP-06
 import { claimMoment } from './reward/moments'; // v0.8 WP-06
-import { FloorPlan } from './FloorPlan';
+import { BoardStage } from './board/BoardStage'; // v0.12: Diorama or Classic (Settings › Board)
+import { boardNoteLines, dismissBoardNote } from '../engine/reshape'; // v0.12
 import { ManageDrawer, type ManageTarget } from './ManageDrawer';
 import { Drawer } from './paper';
 import { TempAgency } from './TempAgency';
@@ -109,8 +110,14 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
       desk={{ open: desk.open, onToggle: desk.toggle, before: chips, after: <>{departments}{comingUp}</>, dot: !!d.manager && (income.gold > 0 || income.souls > 0) && awaySummary(company, now).meaningful }} />;
     return <>{chips}<GoalsStrip company={company} act={act} onHome={onHome} />{departments}{comingUp}</>;
     })()}
+    {company.boardNote && <section className="v12-board-note" role="status" aria-label="Floor plans renovated" data-board-note>{/* v0.12 (docs/53 §7.1 decision 3) */}
+      <b>Floor plans renovated</b>
+      <span>Every dungeon past the first now has its own board shape. The Basement keeps its original ring.</span>
+      <ul>{boardNoteLines(company.boardNote).map(line => <li key={line}>{line}</li>)}</ul>
+      <button type="button" className="v4-secondary" onClick={() => act(dismissBoardNote)}>OK</button>
+    </section>}
     <div className="v6-home-plan">
-      <FloorPlan company={company} d={d} follow={false} scrollTail={isFrontier || !staff || !!company.raid ? 24 : 96} onTile={company.raid?.dungeon === d.n ? undefined : setManage} onBossRoom={company.raid?.dungeon === d.n ? undefined : g => setManage({ gate: g })} />
+      <BoardStage company={company} d={d} follow={false} scrollTail={isFrontier || !staff || !!company.raid ? 24 : 96} onTile={company.raid?.dungeon === d.n ? undefined : setManage} onBossRoom={company.raid?.dungeon === d.n ? undefined : g => setManage({ gate: g })} />
       {(() => { const from = relocateSource(company, d.n); return from !== null && <button type="button" className="v4-primary v8-relocate" data-relocate={from} onClick={() => act(c => relocateTeam(c, from, d.n, Date.now()), 'level')}>
         Relocate team from {dname(company, from)}<small>Strongest to the Heart first{isEarned(company, 'temp_agency') ? ' · temps cover the old desks' : ''}</small>{/* v0.8 review I-1 */}</button>; })()}
       <p className="v6-plan-hint">{company.raid?.dungeon === d.n ? 'Raid on: manage rooms between rolls' : 'Tap a room, trap or boss room to staff or upgrade it'}</p>

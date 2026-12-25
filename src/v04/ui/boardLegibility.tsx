@@ -111,6 +111,14 @@ export function plotTiles(layout: BoardLayout, W: number): TilePlot {
   let byW = plots.get(layout);
   if (!byW) { byW = new Map(); plots.set(layout, byW); }
   const hit = byW.get(W); if (hit) return hit;
+  // v0.12: only the original ring sits on the rectangle; every other shape is drawn where its generator put it.
+  if (layout.shape !== 'ring') {
+    const pos = layout.pos.map(p => ({ x: p.x * W, y: p.y * W }));
+    const circle = Math.max(28, Math.min(TILE_MAX, Math.floor(minSpacing(pos) * 0.94)));
+    const plot = { pos, circle, box: Math.max(TILE_MIN_TAP, circle) };
+    byW.set(W, plot);
+    return plot;
+  }
   const w = 1 - 2 * PAD, h = BOARD_ASPECT - 2 * PAD, total = 2 * (w + h), ring = layout.ring;
   const t = Array.from({ length: ring }, (_, i) => (i / ring) * total);
   const want = (total / ring) * 0.97;
