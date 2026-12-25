@@ -2858,3 +2858,12 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261223-claude-v0110-live-001 — v0.11.0 verified live
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.11.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages db8b675 (bundle index-_CwrFuL3.js) after 130 s. Live phone smoke: 54 passed .
+
+<!-- change: 20261225-claude-creative-001 -->
+### 20261225-claude-creative-001 — Creative direction charter, character style audit and the ChatGPT v1 package (docs 51, 52; queue item 11)
+- Date: 2026-12-25 UTC. Actor: Claude (Creative Director sub-agent for the v1 redesign). Worktree branch reset to local `v1-int` at 882a6cb (v0.11.0). One commit, docs only; not pushed; version unchanged.
+- **Doc 51 (charter):** pillars (papercraft scrapbook, infernal office, satire voice), 14 mobile-feel rules (scene ≥ 65% of the screen, HUD ≤ 56 px, modes as pop-overs, bottom sheets, icon-first grids, paper-doll gear, drag and drop, bulk ×10/Max, filling bars), art rules, copy voice, betterment tests, Priya's ethics rules, a one-page checklist, an empty review log.
+- **Character audit (doc 51 §8):** ~640 files measured. Proportions, fill (0.74), silhouette and outline match across monsters and heroes; the mismatch is gold trim (hero 18 gold pieces vs 10–12), faces (half-lidded human vs catchlit species faces), no hero faction colour (2% off-warm vs core monsters 11%) and the faceted champion busts (no edge, 12% gold). **Verdict: harmonise via a hero pilot (P-A house style vs P-B mascot), do not redo the monsters (360 files, 30 atlases); redo the 3 busts regardless.** Style bible in §9.
+- **Doc 52 (ChatGPT package):** §1 the pilot (READY, queue item 11, prompts and validator); doc 48 carry-over plus B7 Nemesis trophy and B8 stamp; a board art direction draft (pop-up diorama, composable path kits for any board shape) pending doc 53; item 5 proposed HOLD; item 8 palette fixed; package sections A–D ready to fill; the rollout plan.
+- **Evidence:** in-game check at 390×844 (vite preview port 4793, Playwright Chromium, golden saves raid-roll and 20h); reference sheets and scripts in `docs/style/character-audit/`. [Work log](worklogs/claude/20261225-claude-creative-001.md).
+- **Open:** Tommy's pick after the pilot; the lead flips item 11 to GO and rules on item 5; runtime edge bake for directors, investors, busts and office staff (lead); package reviews in later passes.
