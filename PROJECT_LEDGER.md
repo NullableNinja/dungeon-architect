@@ -2949,9 +2949,20 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Evidence:** `npx tsc --noEmit` exit 0; the sim tsconfig reports errors only in the pre-existing goldfind-equip.pending-test.ts; both replay tests pass; the v2 study JSON is byte-identical across runs and after the rebase. [Work log](worklogs/claude/20261225-claude-adventurer-v2-001.md).
 - **Open:** Tommy's decisions (doc 58 §18); the cleric lags in the campaign (10% mean CEO rate) and the class spread is 18–33 points; cards, Mergers, events, Field Kit, perks and the Chaperone are not yet modelled (P7–P9 sim work for Codex); the Site Visit scene is 45% of the screen (charter M1, as in v1; a notes-ticker fix is proposed); all names and lines are drafts for the narrative owner.
 
+<!-- change: 20261225-claude-decisions-002 -->
+### 20261225-claude-decisions-002 — decisions: Competitor Analysis C1/C2 and the Package B merge rule
+- Date: 2026-12-25 UTC. Actor: Claude (lead, under Tommy's delegation of design decisions). Docs only; version unchanged.
+- Adds four rows to the [doc 43](docs/43_V1_PLAN.md) decisions log: doc 58's C1 (chapter step ×1.08, a monster tier every 4 chapters) and C2 (a 1.25 RE cap on each visit's expense claim), both yes; Package B's "keep the strongest" merge rule, yes; "Lite + R6" and the other hiring-price rules held until the 4-seed idle-schedule simulator run.
+- Also recorded: Package B (worktree commit b56c50d), Package C (7266cb2) and Competitor Analysis v2 (42b8924, merged) are on artifact pages for Tommy. [Work log](worklogs/claude/20261225-claude-decisions-002.md).
+
 <!-- change: 20261225-codex-dungeon-parking-001 -->
 ### 20261225-codex-dungeon-parking-001 — Item 15 ND-1 Level B13 pilot
 - Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-parking` from Claude’s `42b8924`.
 - Delivered the 27 Doc 57 source files for Level B13. The modular board and Crypt-order tile atlas use mustard and concrete. The sixteen arena sources carry measured floor bands. Warden Clampjaw and Gristle Ticketwhistle have source art and content drafts.
 - The stage, board, biome and Director validators pass. Scene foregrounds were reviewed at 390 px and the character strip at 40, 75 and 160 px. [Work log](worklogs/codex/20261225-codex-dungeon-parking-001.md).
 - Ready for review. Claude owns the art processor and runtime integration. Creative approval and device play remain open.
+
+<!-- change: 20261225-codex-dungeon-parking-sync-001 -->
+### 20261225-codex-dungeon-parking-sync-001 — Level B13 ledger reconciliation
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-parking`, PR #50.
+- Merged Claude’s `f6cfd0c` into the topic branch. Preserved both ledger histories and the package paths. Re-ran the source validators and ledger guard. [Work log](worklogs/codex/20261225-codex-dungeon-parking-sync-001.md).
