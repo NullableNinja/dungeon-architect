@@ -2,7 +2,7 @@
   "office_staff_a_01": {
     "role": "Maintenance technician",
     "lines": [
-      "The leak has been promoted to feature.",
+      "I’ve asked the leak to fill in its own work order.",
       "That noise is within acceptable limits.",
       "I ordered a wrench. We're renting it."
     ]
@@ -18,7 +18,7 @@
   "office_staff_a_03": {
     "role": "Mailroom courier",
     "lines": [
-      "Special delivery! It is surprisingly warm.",
+      "Delivery for management. The routing slip is still warm.",
       "I deliver everything except bad news.",
       "One envelope has requested a transfer.",
       "Memo for management. Sign here, please.",
@@ -47,7 +47,7 @@
   "office_staff_a_05": {
     "role": "Facilities security",
     "lines": [
-      "The door has been thoroughly defended.",
+      "The door has held. I’ll put that in the report.",
       "Your badge appears to be a cracker.",
       "No unauthorized heroism beyond this point.",
       "In my defence, they had a very convincing clipboard.",
@@ -83,7 +83,7 @@
   "office_staff_a_08": {
     "role": "Janitor",
     "lines": [
-      "The mop has seniority over both of us.",
+      "The mop has a name on the duty board. I’m still waiting.",
       "I swept up three prophecies this morning.",
       "Please use the designated slime spill area."
     ]
@@ -107,7 +107,7 @@
   "office_staff_a_11": {
     "role": "Medic",
     "lines": [
-      "Please stop putting armor in your wound.",
+      "Put the armor on after I’ve wrapped the wound.",
       "Rest is not a disciplinary action.",
       "I prescribe one hour of not being stabbed."
     ]
@@ -115,7 +115,7 @@
   "office_staff_a_12": {
     "role": "Parcel courier",
     "lines": [
-      "The package is arguing with its label.",
+      "The parcel has disputed its forwarding address.",
       "Please sign here, not on the package.",
       "Delivering to the other basement again.",
       "Parcel for the dungeon. It is ticking politely.",
@@ -136,7 +136,7 @@
   "office_staff_b_01": {
     "role": "Records archivist",
     "lines": [
-      "That document predates the building.",
+      "This receipt predates the building. File under Prior Occupant.",
       "Everything here has a permanent record.",
       "The file cabinet is filing a grievance."
     ]
@@ -144,7 +144,7 @@
   "office_staff_b_02": {
     "role": "IT shaman",
     "lines": [
-      "Have you tried turning the curse off?",
+      "I turned the curse off. It applied for reinstatement.",
       "The rune network is experiencing omens.",
       "Please attach a screenshot of the haunting."
     ]
@@ -216,7 +216,7 @@
   "office_staff_b_11": {
     "role": "Armor mail carrier",
     "lines": [
-      "I have two letters and no elbows.",
+      "Two letters. Both say handle with care. I have no elbows.",
       "Return to sender. The sender was a ghost.",
       "The helmet is my secure mailbox."
     ]
@@ -224,7 +224,7 @@
   "office_staff_b_12": {
     "role": "Executive assistant",
     "lines": [
-      "Your meeting has been moved to the crypt.",
+      "Your new meeting room is in the crypt. I checked the accessibility route.",
       "I booked a room with fewer teeth.",
       "The agenda is breathing. Shall I cancel?"
     ]

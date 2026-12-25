@@ -8,7 +8,7 @@
       "intro": "I am a committee of one. I voted unanimously to kick your door in.",
       "midLine": "The committee has entered its difficult phase.",
       "heroesWin": "I found lunch money and a souvenir. Meeting adjourned.",
-      "heroesLose": "The committee regrets to announce a very short recess.",
+      "heroesLose": "The committee has voted to go home. I’m still its only member.",
       "members": [
         {
           "name": "Garran Bonkfirst",
@@ -26,7 +26,7 @@
       "intro": "We request dialogue, tea and a receipt. Preferably all three.",
       "midLine": "We are still trying to negotiate with the furniture.",
       "heroesWin": "We shall classify this gold as a recovered donation.",
-      "heroesLose": "The dungeon has rejected our application for mercy.",
+      "heroesLose": "We’re withdrawing our questions until we’ve checked the donation book.",
       "members": [
         {
           "name": "Sister Asha Braceford",
@@ -54,7 +54,7 @@
       "name": "The Pocket Patrol",
       "goal": "A cautious knight and an overconfident rogue seek a misplaced insurance deposit.",
       "intro": "We came to retrieve a small deposit. If it has grown, we are flexible.",
-      "midLine": "The deposit has become a considerably larger problem.",
+      "midLine": "The deposit is larger than advertised. So are the guards.",
       "heroesWin": "The deposit is returned. With very creative interest.",
       "heroesLose": "Our insurer is not going to like this.",
       "members": [
@@ -78,7 +78,7 @@
       "name": "The Platinum Inspectors",
       "goal": "Dame Terribly Professional has brought a full inspection team to audit your dangerous workplace.",
       "intro": "We have reviewed your premises. Please prepare to be found noncompliant.",
-      "midLine": "Your mid-level supervision has failed our first test.",
+      "midLine": "We’ve inspected the middle office. I’ll need a second findings sheet.",
       "heroesWin": "The evidence has been confiscated. It is mostly gold.",
       "heroesLose": "I shall file a report. It will be extremely detailed.",
       "members": [
@@ -114,7 +114,7 @@
       "name": "The Bardic Collective",
       "goal": "Four performers want the crypt for a concert because the audience never complains.",
       "intro": "We heard the acoustics were to die for. We brought the entire band.",
-      "midLine": "The echo is magnificent. The management is less so.",
+      "midLine": "The echo is magnificent. Keep the next verse short enough to leave by.",
       "heroesWin": "We paid ourselves in gold. An encore is negotiable.",
       "heroesLose": "We are calling this a rehearsal. Nobody review it.",
       "members": [
@@ -149,7 +149,7 @@
       "slot": "mid",
       "name": "The Office Archaeologists",
       "goal": "A mage and ranger seek an ancient attendance register reputed to predict future absences.",
-      "intro": "We are scholars. Our funding expires before the next full moon.",
+      "intro": "We’re here to survey the old records. The grant covers one set of brushes.",
       "midLine": "That door is statistically significant.",
       "heroesWin": "At last! Research equipment and several gold coins.",
       "heroesLose": "Peer review was harsher than expected.",
@@ -174,7 +174,7 @@
       "name": "The Rival Interns",
       "goal": "Three recruits from a competing dungeon company have been assigned an impossible benchmarking trip.",
       "intro": "Our manager asked us to see how successful companies operate.",
-      "midLine": "This will make an excellent graph if we survive.",
+      "midLine": "The second point on our graph is marked Unexpected Resistance.",
       "heroesWin": "We have benchmarks, samples and a conflict of interest.",
       "heroesLose": "Our internship evaluation has been postponed indefinitely.",
       "members": [
@@ -204,7 +204,7 @@
       "name": "The Distinguished Faculty",
       "goal": "Dean Incanterclock leads tenured specialists seeking the legendary First Memo of the Dead.",
       "intro": "Welcome to our field seminar. Attendance is mandatory for the dungeon.",
-      "midLine": "Excellent specimen. Consider revising the curriculum.",
+      "midLine": "Note that specimen in the margin. We’ll discuss it outside.",
       "heroesWin": "Our expedition has secured a grant of entirely unexpected size.",
       "heroesLose": "This is merely an unfavorable peer review.",
       "members": [
@@ -240,7 +240,7 @@
       "name": "The Fiscal Fitness Club",
       "goal": "A ranger and a barbarian argue that raiding the vault qualifies as cardiovascular reimbursement.",
       "intro": "We are here for wellness. The gold is a medically necessary bonus.",
-      "midLine": "We have exceeded our recommended daily stairs.",
+      "midLine": "The stairs count toward today’s total. So does carrying the bag.",
       "heroesWin": "The wellness budget is looking unusually healthy.",
       "heroesLose": "We would like to cancel our membership.",
       "members": [
@@ -264,7 +264,7 @@
       "name": "The Advisory Board",
       "goal": "A smug knight, greedy mage and dramatic bard seek a lucrative endorsement from the vault.",
       "intro": "We have prepared a short pitch and an extremely long invoice.",
-      "midLine": "Your objections have been noted by our advisory group.",
+      "midLine": "Put their objections in the minutes. They can help carry the box later.",
       "heroesWin": "The venture was profitable. Please admire our exit strategy.",
       "heroesLose": "Our investors would prefer that we call this a learning round.",
       "members": [
@@ -294,7 +294,7 @@
       "name": "The Locked-Box Society",
       "goal": "A patient paladin and fidgety rogue seek a single forgotten safe key, ostensibly to return it.",
       "intro": "We have a perfectly legal reason to enter. The legal reason is in my other pocket.",
-      "midLine": "That safe looks like it has opinions.",
+      "midLine": "That lock has more pins than I have pockets. Pass me the ring.",
       "heroesWin": "We returned the key. The chest was surprisingly generous.",
       "heroesLose": "The society is now holding an emergency closed session.",
       "members": [
@@ -318,7 +318,7 @@
       "name": "The Unreasonable Tour",
       "goal": "The Unreasonable Encore leads an all-star touring party after the vault's mythical golden stage pass.",
       "intro": "Good evening, treasury! Tonight's performance includes an unscheduled withdrawal.",
-      "midLine": "We are contractually obliged to finish the second act.",
+      "midLine": "We’ve reached the second act. Someone check which door we exit through.",
       "heroesWin": "Our tour gross was spectacular. Thank you for your generous involuntary support.",
       "heroesLose": "The encore has been canceled due to circumstances beyond our dignity.",
       "members": [

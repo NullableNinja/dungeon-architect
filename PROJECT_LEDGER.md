@@ -3937,3 +3937,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. Follows the merge of #41.
 - Remodel's layout code section prepares the card before the tap and offers **Share card** (native share with the PNG and the code, else a download). Hidden where a canvas cannot draw. tsc 0; 31 tests passed (new `tests/share-card-remodel.test.ts`). Native share not tested on a device. [Work log](worklogs/claude/20261225-claude-chatgpt-int-share-001.md).
 
+<!-- change: 20261225-codex-v1-copy-pass-001 -->
+### 20261225-codex-v1-copy-pass-001 — copy: Doc 55 house-voice pass
+- Date: 2026-12-25 UTC. Codex, queue item 13, `codex/v1-copy-pass` from `6af5b2b`.
+- Revised 13 authorized content JSON files, with 380 generic lines, 320 class lines, 300 employee names, 12 room names per theme and a 121-row code-held table in the PR. The new class and room pools are ready for runtime wiring.
+- Evidence: full Vitest 1,684 passed, 75 skipped. Focused gates and regressions 245 passed. TypeScript and the UI-kit validator passed. [Work log](worklogs/codex/20261225-codex-v1-copy-pass-001.md).

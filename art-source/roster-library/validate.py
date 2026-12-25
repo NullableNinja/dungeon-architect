@@ -65,11 +65,12 @@ def validate_text(types):
     assert set(rooms['themes']) == set(themes) | (set(divisions) - {'hq'})
     names = set()
     for room_list in rooms['themes'].values():
-        check_lines(room_list, 8, 22)
+        # 8 names a theme; doc 55's copy pass grew the first eight kits by half (12), the same shape
+        check_lines(room_list, 12 if len(room_list) == 12 else 8, 22)
         for name in room_list:
             assert not re.search(r'\d', name) and name.casefold() not in names, name
             names.add(name.casefold())
-    assert len(names) == 8 * len(rooms['themes'])  # 8 unique names a theme (64 before doc 57's seven new dungeons)
+    assert len(names) == sum(len(v) for v in rooms['themes'].values())  # unique across every theme
 
 
 def validate_alpha(frame, label):
@@ -151,7 +152,7 @@ def main():
     assert len(types) == len(set(types)) == 24
     validate_text(types)
     validate_art(types)
-    print('PASS: 12 Paper Material atlases, 144 looks, 288 unique frames, 24 monster profiles, and {} room names.'.format(8 * len(catalogue('roomNames.json')['themes'])))
+    print('PASS: 12 Paper Material atlases, 144 looks, 288 unique frames, 24 monster profiles, and {} room names.'.format(sum(len(v) for v in catalogue('roomNames.json')['themes'].values())))
 
 
 if __name__ == '__main__':
