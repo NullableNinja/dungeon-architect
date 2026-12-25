@@ -22,6 +22,7 @@ import { Term } from './help/Help'; // v1.0 W4 R-046
 import './v072.css';
 import { withReward } from './reward/store'; // v1 juice R-028
 import { autoMergerMoment } from './reward/moments'; // v1 juice R-028
+import { StaffingBoard } from './drag/StaffingBoard'; // 20261225-claude-staffdrag-001: Package A prototype 04
 
 const GATE: Record<string, string> = { final: 'Dungeon Heart', mid: 'Mid-boss room', mini: 'Mini-boss room' };
 const nameOf = (m: MonsterInstance) => m.name ?? monsterText(m.type).name;
@@ -72,6 +73,7 @@ export function StaffingPlan({ company, act, variant = 'chip', initialOpen = fal
   const [open, setOpen] = useState(initialOpen);
   const [rebalance, setRebalance] = useState(initialRebalance);
   const [note, setNote] = useState<string | null>(null);
+  const [arrange, setArrange] = useState(false); // the drag-and-drop board (Package A prototype 04)
   const idle = useMemo(() => idleMonsters(company), [company]);
   // v0.9.2 R-005: the plan and every monster's power are only needed in the open drawer (on a late-game roster they
   // cost ~100 ms at 4× throttle on every Home and Crew render).
@@ -98,6 +100,7 @@ export function StaffingPlan({ company, act, variant = 'chip', initialOpen = fal
     <Drawer open={open} onClose={() => setOpen(false)} title="Staffing plan" wide>
       <p className="v4-muted">Posts the strongest monsters from the break room at the most important open desks: the newest dungeon first, its Dungeon Heart first, then the mid and mini boss rooms, then the minion rooms along the route.</p>
       {ECON.liteR6 && <StaffEveryDesk company={company} act={act} onNotice={m => setNote(m)} />}
+      <button type="button" className="v4-secondary v72-tool" data-arrange-open onClick={() => setArrange(true)}>Arrange posts by drag<small>Drag monsters onto posts, swap guards, bench them</small></button>
       <section className="v72-dungeons" aria-label="Dungeons">
         {dungeons.map(d => {
           const total = deskCount(d, company), filled = stationedIn(d).length, temps = tempCount(d, company);
@@ -129,6 +132,9 @@ export function StaffingPlan({ company, act, variant = 'chip', initialOpen = fal
         <p className="v4-muted">Desks still empty and nobody left to post. The Temp Agency can cover them (<Term word="Temp">temps</Term> fight at 70% and draw a salary each raid).</p>
         {tempable.slice(0, 3).map(d => <button key={d.n} type="button" className="v4-secondary" onClick={() => act(c => hireTemps(c, d.n), 'tap')}>Temps for D{d.n} · {emptyDesks(d, company)} desk{emptyDesks(d, company) === 1 ? '' : 's'}</button>)}
       </div>}
+    </Drawer>
+    <Drawer open={open && arrange} onClose={() => setArrange(false)} title="Arrange posts" wide>
+      {open && arrange && <StaffingBoard company={company} act={act} />}
     </Drawer>
   </>;
 }

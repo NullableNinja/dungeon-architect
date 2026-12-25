@@ -4213,3 +4213,28 @@ Each commit must include at least one new change marker. Include date/time with 
   - Per-biome camera presets (doc 53 P3).
   - The fog seam waits for Deep Dive and event boards.
   - Far rows of dense boards still overlap their tap boxes (as before).
+
+<!-- change: 20261225-claude-staffdrag-001 -->
+### 20261225-claude-staffdrag-001 — Staffing drag-and-drop (Package A prototype 04): Arrange posts
+- Date: 2026-12-25 UTC. Actor: Claude (front-end and graphics engineer sub-agent). Same worktree, after 20261225-claude-boardkit-001. One commit; not pushed; version unchanged.
+- **Built:** "Arrange posts", a new board in the Staffing plan (Crew or Home › Staffing plan › Arrange posts by drag). It shows one dungeon at a time: each post with its guards, desks and PWR, and the break room in the thumb zone, strongest first.
+  - Drag a monster from the break room onto a post. An open desk posts it; a full post swaps it with that post's weakest guard, who goes to the break room.
+  - Drag a guard onto another post to move it, or to swap with the weakest guard there (who takes the old desk). Drag it onto the break room to bench it.
+  - Tap-tap and Enter/Space do the same. Tap again, Escape or Back puts it down.
+  - While carrying, each post shows a fit badge: the PWR change, desks before → after, who a swap sends away, or why it is refused. A solid ring means PWR rises, a dashed ring that it falls, hatching that the drop is refused.
+  - Changes apply at once through `act`; Undo puts the last one back. "Fill empty desks" calls the Crew team's `staffAll({ only })`.
+- **Rules:** none changed. Every drop is the engine's `station` / `unstation` (capacity, one post across divisions, the fight lock, temps), test-applied first so a refusal carries the engine's message. PWR is `monsterPower`. The Remodel drag layer (`ui/drag/dragLayer.ts`) is reused as is.
+- **Files:** `ui/drag/staffDrop.ts` (pure verdicts), `ui/drag/StaffingBoard.tsx`, and `ui/system/staffboard.css` (a tokens-only system sheet, per the shrink-only rule).
+- **Shared file touched:** `ui/StaffingPlan.tsx`, +6 lines: the button and a nested Drawer.
+- **Evidence:** the gates in 20261225-claude-boardkit-001 ran on this tree.
+  - New tests/v19-staffing-drag.test.tsx (11): verdicts against hand-applied `station`; the fight lock and a knocked-out monster; tap-tap post, swap, bench and Undo; axe mid-carry.
+  - New `tests/e2e/staffing-drag.e2e.mjs`, phone and small, 4/4 passed:
+    - a mouse drag from the break room onto an open desk;
+    - a guard dragged onto a full post (a swap, checked in the saved company);
+    - tap-tap onto the frontier's full Dungeon Heart, then a tap-tap bench, then Undo;
+    - mid-carry: controls ≥ 44 px, text ≥ 12 px, axe 0 serious.
+  - Screenshots, looked at: session scratchpad `boardkit/shots/staff-*`. The first e2e run caught a label-content-name mismatch; names now come from the visible text plus a hidden suffix. [Work log](worklogs/claude/20261225-claude-staffdrag-001.md).
+- **Open:**
+  - The proposal's full version (faces and the tray on the Dungeons board itself) needs Package A's Dungeons screen.
+  - Best team / Upgrade posts and ×1/×10/Max upgrades are not built.
+  - Undo does not re-call a temp that a drop sent home.

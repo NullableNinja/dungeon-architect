@@ -1,0 +1,68 @@
+/* Staffing drag-and-drop (Package A prototype 04, change 20261225-claude-staffdrag-001): the Arrange posts board.
+   A system sheet (tokens only: the shrink-only rule keeps new styles out of the older sheets). Targets are at least
+   44 px (48 px for the board's own controls), text at least 12 px (--t-caption). While carrying only transform and
+   opacity animate; reduced motion drops them. Lit posts: a solid ring where the drop helps, a dashed ring where it
+   lowers the post's PWR, hatching where it is refused (never colour alone: the badge says it in words). */
+.sb-board { display: grid; gap: var(--s2); }
+.sb-nav { display: grid; grid-template-columns: var(--tap-std) minmax(0, 1fr) var(--tap-std); align-items: center; gap: var(--s2); }
+.sb-nav > button { min-width: var(--tap-std); min-height: var(--tap-std); border: 0; border-radius: var(--r-pill); background: var(--surface-tab); color: var(--ds-text); font: 800 var(--t-title)/1 var(--f-body); }
+.sb-nav > button:disabled { opacity: .5; }
+.sb-nav > div { display: grid; text-align: center; min-width: 0; }
+.sb-nav b { font: 800 var(--t-title)/1.2 var(--f-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-nav small, .sb-hint { font-size: var(--t-caption); color: var(--ds-text-2); }
+.sb-hint { margin: 0; }
+.sb-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.sb-actions > button { min-height: var(--tap-std); }
+
+.sb-posts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+.sb-post { position: relative; display: grid; align-content: start; gap: var(--s1); min-height: 112px; padding: var(--s2); border-radius: var(--r-card); background: var(--surface-card); box-shadow: var(--lift-1), inset 0 0 0 1px var(--edge); }
+.sb-post.sb-boss { background: var(--surface-note); }
+.sb-post-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s1); min-width: 0; }
+.sb-post-head b { font: 800 var(--t-body)/1.2 var(--f-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-desks { flex: none; padding: 1px var(--s2); border-radius: var(--r-pill); background: var(--role-crew); color: var(--ds-on-dark); font: 800 var(--t-caption)/1.4 var(--f-body); }
+.sb-desks[data-open] { background: var(--role-action); }
+.sb-pwr { font-size: var(--t-caption); color: var(--ds-text-2); }
+.sb-guards { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.sb-guard, .sb-desk { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: var(--s1); min-height: var(--tap-std); min-width: 0; flex: 1 1 100%; padding: 2px var(--s1); border-radius: var(--r-chit); font-size: var(--t-caption); text-align: left; }
+.sb-guard { border: 0; background: var(--surface-sheet); color: var(--ds-text); box-shadow: inset 0 0 0 1px var(--edge); cursor: grab; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.sb-guard > span:last-child, .sb-idle > span:last-child { display: grid; min-width: 0; line-height: 1.2; }
+.sb-guard b, .sb-idle b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--t-caption); }
+.sb-guard small, .sb-idle small { font-size: var(--t-caption); color: var(--ds-text-2); }
+.sb-guard .v5-portrait, .sb-idle .v5-portrait { width: 32px; height: 32px; }
+.sb-guard[aria-pressed='true'], .sb-idle[aria-pressed='true'], .sb-guard[data-drag-lifted], .sb-idle[data-drag-lifted] { box-shadow: inset 0 0 0 3px var(--role-select); background: var(--tint-select); }
+.sb-desk { color: var(--ds-text-3); box-shadow: inset 0 0 0 1px var(--tint-ink-2); }
+.sb-desk.sb-empty { border: 2px dashed var(--role-action); }
+.sb-desk > i { width: 32px; height: 32px; border-radius: var(--r-pill); background: var(--tint-ink); }
+
+/* While carrying: each post is one drop button with its fit badge (PWR change and desks), lit by verdict. */
+.sb-drop { position: absolute; inset: 0; z-index: 2; display: grid; align-content: center; justify-items: center; gap: 2px; padding: var(--s2); border: 0; border-radius: var(--r-card);
+  background: var(--surface-sheet); color: var(--ds-text); font: 700 var(--t-caption)/1.25 var(--f-body); text-align: center; box-shadow: inset 0 0 0 3px var(--role-reward); cursor: pointer; }
+.sb-drop b { font: 800 var(--t-body)/1.2 var(--f-body); }
+.sb-drop .sb-chip { padding: 2px var(--s2); border-radius: var(--r-pill); background: var(--role-reward); color: var(--role-reward-ink); font: 900 var(--t-title)/1.2 var(--f-body); }
+.sb-drop.sb-warn { box-shadow: inset 0 0 0 0 transparent; outline: 3px dashed var(--role-action); outline-offset: -3px; }
+.sb-drop.sb-warn .sb-chip { background: var(--role-action); color: var(--ds-on-dark); }
+.sb-drop.sb-bad { color: var(--role-danger-ink); box-shadow: inset 0 0 0 2px var(--role-danger-ink);
+  background: repeating-linear-gradient(135deg, var(--tint-ink) 0 6px, transparent 6px 12px), var(--surface-sheet); }
+.sb-drop.sb-bad .sb-chip { background: var(--tint-ink-2); color: var(--ds-text); }
+.sb-drop.sb-same { box-shadow: inset 0 0 0 3px var(--role-select); }
+.sb-drop.sb-hot { transform: scale(1.03); box-shadow: inset 0 0 0 5px var(--role-select), var(--lift-2); }
+.sb-drop:focus-visible { outline: 3px solid var(--role-select); outline-offset: 2px; }
+
+/* The break room: idle monsters in the thumb zone, strongest first; a bench drop zone while a guard is carried. */
+.sb-tray { position: sticky; bottom: calc(-1 * var(--s4)); z-index: 3; display: grid; gap: var(--s1); margin: 0 calc(-1 * var(--s4)); padding: var(--s2) var(--s4) var(--s3); background: var(--surface-sheet); box-shadow: 0 -6px 14px var(--tint-ink-2); }
+.sb-tray > p { margin: 0; font-size: var(--t-caption); color: var(--ds-text-2); }
+.sb-tray-row { display: grid; grid-auto-flow: column; grid-auto-columns: 132px; gap: var(--s2); overflow-x: auto; overscroll-behavior-x: contain; touch-action: pan-x; padding: 2px 2px var(--s1); }
+.sb-idle { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: var(--s1); min-height: 56px; padding: var(--s1); border: 0; border-radius: var(--r-chit); background: var(--surface-card); color: var(--ds-text); box-shadow: var(--lift-1), inset 0 0 0 1px var(--edge); text-align: left; cursor: grab; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.sb-bench { min-height: 72px; display: grid; gap: 2px; place-content: center; border: 2px dashed var(--role-select); border-radius: var(--r-card); background: var(--tint-select); color: var(--ds-text); font: 700 var(--t-caption)/1.25 var(--f-body); text-align: center; }
+.sb-bench b { font: 800 var(--t-body)/1.2 var(--f-body); }
+.sb-bench.sb-hot { border-style: solid; box-shadow: var(--lift-2); }
+
+/* The ghost: fixed, portalled to <body>, measured once; it rides above the finger on touch. */
+.sb-ghost { position: fixed; left: 0; top: 0; z-index: 95; display: none; justify-items: center; gap: 2px; width: 64px; pointer-events: none; will-change: transform; }
+.sb-ghost.on { display: grid; }
+.sb-ghost .v5-portrait { width: 52px; height: 52px; border-radius: var(--r-pill); background: var(--surface-sheet); box-shadow: 0 0 0 3px var(--role-reward), var(--lift-2); }
+.sb-ghost small { padding: 1px var(--s2); border-radius: var(--r-pill); background: var(--surface-sheet); color: var(--ds-text); box-shadow: 0 0 0 2px var(--role-reward); font: 800 var(--t-caption)/1.4 var(--f-body); white-space: nowrap; }
+.sb-ghost.sb-bad small { color: var(--role-danger-ink); box-shadow: 0 0 0 2px var(--role-danger-ink); }
+
+@media (max-width: 370px) { .sb-tray-row { grid-auto-columns: 120px; } }
+@media (prefers-reduced-motion: reduce) { .sb-drop.sb-hot { transform: none; } }
