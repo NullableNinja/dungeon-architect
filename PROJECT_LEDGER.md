@@ -5192,3 +5192,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Gates on the merged tree:** tsc 0; full vitest 2524 passed / 0 failed; `LONG_GUARDS=1` v10 + pkgA + replay 61/61 (run on the Dungeons-first tree after the container restart).
 - **Open for the v1.0 balance pass** (`claude/v1-balance`): the 8–12 h frontier win reads 70.4–75.1% outside the guard's seeds.
 - Full gates in `release.sh 0.27.0`. [Work log](worklogs/claude/20261225-claude-v0270-001.md).
+
+<!-- change: 20261225-claude-v0270-live-001 -->
+### 20261225-claude-v0270-live-001 — v0.27.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.27.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 2dcf712 (bundle index-B3hertwq.js) after 50 s. Live phone smoke: 151 passed .
