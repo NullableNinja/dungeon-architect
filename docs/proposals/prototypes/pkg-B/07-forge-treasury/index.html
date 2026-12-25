@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Package B · 07 The Forge and the Treasury · Dungeon Architect</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="b-kit.css">
+<link rel="stylesheet" href="forge.css">
+</head>
+<body class="pf">
+<div class="pf-stage">
+  <div class="pf-phone">
+    <div class="pf-screen ds-root" data-screen>
+      <div class="ds-app" id="app">
+        <div class="ds-body-host" id="host">
+          <!-- the Forge -->
+          <section class="ds-room is-paper fg-room" id="forge" aria-labelledby="fg-title">
+            <div class="bk-tb"><a class="ds-back ds-press" href="../01-town/index.html" data-hit="44"><span data-icon="back"></span>Town</a><h2 class="ds-h1" id="fg-title" tabindex="-1">Forge</h2>
+              <button type="button" class="ds-info ds-press" data-info="forge" aria-label="How the Forge works"><span>i</span></button></div>
+            <div class="fg-band" aria-hidden="true"><span class="fg-hearth"></span><img class="fg-anvil" src="../shared/ui/ui-blacksmith.webp" alt=""><span class="fg-band-txt"><span class="bk-band-lv"><b>Lv 3</b>Facilities &amp; Maintenance</span><q>If it isn't broken, upgrade it anyway.</q></span></div>
+            <div class="fg-plaques"><span class="ds-stat"><img class="ds-art" src="../shared/ui/stat-bones.webp" alt=""><span><small>Bones</small><b id="bones">755</b></span></span>
+              <span class="ds-stat"><img class="ds-art" src="../shared/ui/ui-crew.webp" alt=""><span><small>Worn gear</small><b>99 items</b></span></span>
+              <span class="ds-stat"><img class="ds-art" src="../shared/ui/stat-promotion.webp" alt=""><span><small>Levels</small><b id="lv">+0</b></span></span></div>
+            <div class="bk-section fg-auto">
+              <button type="button" class="ds-switch ds-press" id="auto" role="switch" aria-checked="false"><span>Auto-upgrade after each raid<small>Up to 50% of new bones (Forge Lv 3) · front-line first · skips locked loadouts</small></span><span class="ds-switch-track"></span></button>
+              <button type="button" class="ds-switch ds-press" id="judge" role="switch" aria-checked="true"><span>Auto-judge new drops<small>Better than what's worn: wear it. Spare below Rare: salvage for bones</small></span><span class="ds-switch-track"></span></button>
+            </div>
+            <details class="bk-section fg-one" id="one"><summary class="ds-cap-label"><span data-icon="down"></span>Upgrade one item instead (33 monsters)</summary><div id="rows"></div></details>
+            <div class="bk-section"><a class="ds-btn ds-btn--secondary ds-press fg-next" href="#treasury" data-go="treasury"><img class="ds-art" src="../shared/ui/chest-supply_closed.webp" alt="">Next door: the Treasury<span data-icon="next"></span></a></div>
+          </section>
+          <!-- the Treasury -->
+          <section class="ds-room is-paper fg-room" id="treasury" aria-labelledby="ts-title" hidden>
+            <div class="bk-tb"><a class="ds-back ds-press" href="../01-town/index.html" data-hit="44"><span data-icon="back"></span>Town</a><h2 class="ds-h1" id="ts-title" tabindex="-1">Treasury</h2>
+              <button type="button" class="ds-info ds-press" data-info="treasury" aria-label="How chests work"><span>i</span></button></div>
+            <div class="fg-band ts-band" aria-hidden="true"><img class="ts-vault" src="../shared/fx/vault_door_states-open_glowing.webp" alt=""><span class="fg-band-txt"><span class="bk-band-lv"><b>Lv 2</b>Procurement</span><q>Crates in, crates out, no questions.</q></span></div>
+            <div class="bk-section"><span class="ds-cap-label">Earned, free</span>
+              <div class="ts-shelf" id="free"></div></div>
+            <div class="bk-section"><span class="ds-cap-label">Buy</span>
+              <div class="ts-buy" id="buy"></div></div>
+            <div class="bk-section"><a class="ds-btn ds-btn--secondary ds-press fg-next" href="#forge" data-go="forge"><img class="ds-art" src="../shared/ui/ui-blacksmith.webp" alt="">Next door: the Forge<span data-icon="next"></span></a></div>
+          </section>
+          <div class="bk-dock" id="dock"><div class="bk-dock-inner" id="bulk"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="pf-panel">
+    <section class="pf-card"><h1>07 · Forge and Treasury</h1>
+      <p><b>Forge.</b> Today it is one row per worn item, one level per tap: 99 rows and about 6,700 px at 8 h, and 755 bones buy about 30 taps. Here it is one tap:
+        "Optimise and upgrade" on Max spends the bones front-line first (+31 levels on 31 items for 751 bones, the engine's prices), after swapping in better spare gear.
+        Auto-upgrade and auto-judge take the chore away; the per-item list stays, folded.</p>
+      <p><b>Treasury.</b> Today: one crate at a time, gem chests a grey wall, no free crates. Here: earned crates first with one "Open all", x1 or x10 on the Supply Crate (2,309 gold at 8 h), gem progress on the gem chests, the pity line in sight, and one reveal for a batch.</p>
+      <p><a href="../index.html">All Package B prototypes</a> · <a href="../05-bulk-kit/index.html">Bulk kit</a></p></section>
+  </aside>
+</div>
+<script>
+window.PROTO = {
+  period: 17000, viewports: true, wordBudget: 150,
+  steps: [
+    [0, 'The Forge opens on Max: one tap does the whole crew', () => R.reset()],
+    [1000, 'Optimise and upgrade: sparks, +31 levels, bones 755 to 4', () => R.tap('.bk-commit')],
+    [3000, 'Auto-upgrade on: the chore is gone', () => R.tap('#auto')],
+    [4000, 'The per-item list is still there, folded', () => R.open()],
+    [5300, 'Next door: the Treasury', () => R.room('treasury')],
+    [6500, 'Open 2 free crates: the chest moment', () => R.tap('[data-free]')],
+    [9800, 'Collect', () => R.tap('[data-collect]')],
+    [10800, 'Supply Crate x10', () => R.tap('[data-qty="10"]')],
+    [11800, 'Open x10: one reveal for 20 items, auto-judged', () => R.tap('[data-open="supply"]')],
+    [15400, 'Collect', () => R.tap('[data-collect]')],
+  ],
+  reset() { R.reset(); },
+};
+</script>
+<script src="crew-data.js"></script>
+<script src="feel.js"></script>
+<script src="shell.js"></script>
+<script src="b-kit.js"></script>
+<script src="frame.js"></script>
+<script src="forge.js"></script>
+</body>
+</html>

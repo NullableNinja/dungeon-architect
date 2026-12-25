@@ -1,0 +1,68 @@
+/* Prototype 04: staffing on the board, the break room tray, Best team and bulk upgrades. */
+.d-nextrow { display: none; }
+.s-tray { flex: none; margin-top: 6px; padding: 6px 6px 4px; border-radius: 12px; color: var(--v9-ink); background: var(--v9-page); box-shadow: 0 -4px 14px rgb(0 0 0 / .35); }
+.s-tray-head { display: flex; align-items: center; gap: 6px; }
+.s-tray-head h2 { flex: 1; margin: 0; font: 400 1.25rem/1 var(--v9-brush); color: var(--v9-ink); white-space: nowrap; }
+.s-tray-head h2 small { display: block; font: 800 .75rem/1.2 var(--v9-body); color: var(--v9-ink-2); }
+.s-tray-head .k-btn { min-height: 44px; padding: 4px 10px; flex-direction: column; gap: 0; font-size: .82rem; }
+.s-tray-head .k-btn small { font-size: .75rem; }
+.s-strip { display: flex; gap: 6px; overflow-x: auto; padding: 8px 2px 6px; scrollbar-width: none; touch-action: pan-x; }
+.s-strip::-webkit-scrollbar { display: none; }
+.s-mon { flex: none; display: grid; justify-items: center; width: 70px; padding: 4px 2px 5px; border: 0; border-radius: 10px; cursor: grab; color: var(--v9-ink); background: var(--v9-card);
+  box-shadow: 0 0 0 1px var(--v9-card-edge), 0 3px 0 var(--v9-card-edge-dk); touch-action: pan-x; }
+.s-mon .k-mon { width: 48px !important; height: 48px !important; }
+.s-mon b { font: 800 .75rem/1.1 var(--v9-body); white-space: nowrap; max-width: 66px; overflow: hidden; text-overflow: ellipsis; }
+.s-mon small { font: 400 1rem/1 var(--v9-brush); color: var(--v9-teal-dk); }
+.s-mon.k-lifted { opacity: .35; }
+.s-tray.drop { box-shadow: 0 0 0 3px var(--v9-tomato), 0 -4px 14px rgb(0 0 0 / .35); }
+.s-tray.drop::after { content: 'Drop here to send to the break room'; position: absolute; }
+
+/* posts on the board: weakest guard face and desks; the fit badge appears while carrying */
+.s-face { position: absolute; left: -10px; bottom: -10px; width: 30px; height: 30px; border-radius: 50%; background-color: var(--v9-page-hi) !important; box-shadow: 0 0 0 2px var(--v9-teal); }
+.s-desks { position: absolute; right: -10px; bottom: -8px; min-width: 28px; height: 20px; padding: 0 5px; border-radius: 10px; display: grid; place-items: center;
+  font: 900 .75rem/1 var(--v9-body); color: #fff; background: var(--v9-teal-dk); box-shadow: 0 0 0 2px #fff; }
+.s-desks.open { background: var(--v9-tomato); }
+.k-room .s-faces { display: flex; justify-content: center; gap: 1px; margin-top: 2px; }
+.k-room .s-faces .k-mon { width: 26px !important; height: 26px !important; }
+.k-room .s-faces i { width: 26px; height: 26px; border-radius: 50%; border: 2px dashed rgb(35 48 75 / .35); }
+.k-room.post { cursor: pointer; }
+.s-fit { position: absolute; z-index: 18; transform: translate(-50%, -100%); margin-top: -32px; padding: 3px 8px; border-radius: 8px; white-space: nowrap; pointer-events: none;
+  font: 900 .75rem/1.25 var(--v9-body); color: var(--v9-ink); background: var(--v9-page-hi); box-shadow: 0 0 0 2px var(--v9-card-edge-dk), 0 4px 8px rgb(0 10 30 / .4); }
+.s-fit.up { box-shadow: 0 0 0 2.5px var(--v9-teal), 0 4px 8px rgb(0 10 30 / .4); color: var(--v9-teal-dk); }
+.s-fit.empty { box-shadow: 0 0 0 2.5px #ffd166, 0 4px 8px rgb(0 10 30 / .4); }
+.s-fit.down { opacity: .8; color: var(--v9-ink-2); }
+.s-fit.hot { scale: 1.12; box-shadow: 0 0 0 3px var(--v9-tomato), 0 6px 12px rgb(0 10 30 / .5); }
+.k-room .s-fit { margin-top: -6px; }
+.k-ghost.s-ghost { display: grid; justify-items: center; width: 68px; padding: 4px; border-radius: 12px; background: var(--v9-page-hi); box-shadow: 0 0 0 2px var(--v9-teal), 0 16px 22px rgb(0 0 0 / .5); }
+.k-ghost.s-ghost b { font: 400 1rem/1 var(--v9-brush); color: var(--v9-teal-dk); }
+
+/* post sheet */
+.p-head { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.p-head .k-chip { min-height: 44px; }
+.p-rows { display: grid; gap: 4px; margin: 0 0 10px; padding: 0; list-style: none; }
+.p-rows li { display: grid; grid-template-columns: 44px 1fr auto auto; gap: 8px; align-items: center; min-height: 52px; padding: 4px 8px; border-radius: 8px; background: var(--v9-card); box-shadow: inset 0 0 0 1px var(--v9-card-edge); }
+.p-rows li.duty { box-shadow: inset 4px 0 0 var(--v9-teal), inset 0 0 0 1px var(--v9-card-edge); }
+.p-rows b { display: block; font: 900 .88rem/1.15 var(--v9-body); }
+.p-rows small { display: block; font: 700 .75rem/1.2 var(--v9-body); color: var(--v9-ink-2); }
+.p-rows .pwr { font: 400 1.1rem/1 var(--v9-brush); }
+.p-rows .d { font: 900 .78rem/1 var(--v9-body); color: var(--v9-teal-dk); }
+.p-rows .d.neg { color: var(--v9-ink-3); }
+.p-rows .k-btn { min-height: 44px; padding: 4px 10px; font-size: .82rem; }
+.p-sub { margin: 12px 0 6px; font: 900 .75rem/1.2 var(--v9-body); letter-spacing: .14em; text-transform: uppercase; color: var(--v9-ink-2); display: flex; align-items: center; justify-content: space-between; }
+.p-up { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 8px 10px; margin: 0 0 6px; border-radius: 8px; background: var(--v9-card); box-shadow: inset 0 0 0 1px var(--v9-card-edge); }
+.p-up b { display: block; font: 900 .9rem/1.2 var(--v9-body); }
+.p-up small { display: block; font: 700 .78rem/1.2 var(--v9-body); color: var(--v9-ink-2); }
+.p-up .k-btn { min-width: 112px; flex-direction: column; gap: 1px; }
+.p-swaps { display: grid; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
+.p-swaps li { display: grid; grid-template-columns: 40px 18px 40px 1fr auto; gap: 6px; align-items: center; padding: 6px 8px; border-radius: 8px; background: var(--v9-card); box-shadow: inset 0 0 0 1px var(--v9-card-edge); font-size: .82rem; }
+.p-swaps li b { font-weight: 900; }
+.p-swaps li .d { font: 900 .82rem/1 var(--v9-body); color: var(--v9-teal-dk); }
+.p-total { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 10px; border-radius: 8px; background: var(--v9-note); font: 800 .9rem/1.2 var(--v9-body); }
+.p-total b { font: 400 1.5rem/1 var(--v9-brush); color: var(--v9-teal-dk); }
+/* 360 x 640: the tray keeps its strip, the header line shrinks, the board keeps more room */
+.k-phone[data-size='small'] .s-tray-head h2 small { display: none; }
+.k-phone[data-size='small'] .s-tray-head .k-btn small { display: none; }
+.k-phone[data-size='small'] .s-strip { padding: 4px 2px 2px; }
+.k-phone[data-size='small'] .s-mon { width: 60px; }
+.k-phone[data-size='small'] .s-mon .k-mon { width: 36px !important; height: 36px !important; }
+.k-phone[data-size='small'] .d-head { height: 52px; }

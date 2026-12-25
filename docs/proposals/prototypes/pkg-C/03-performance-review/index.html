@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Package C · 03 Performance review and title · Dungeon Architect</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="pkgc.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="pf">
+<div class="pf-stage">
+  <div class="pf-phone">
+    <div class="pf-screen ds-root" data-screen>
+      <div class="ds-app" id="app">
+        <div class="ds-body-host">
+          <section class="c-room" aria-labelledby="room-title">
+            <div class="ds-titlebar">
+              <button type="button" class="ds-back ds-press" data-hit="44"><span data-icon="back"></span>Town</button>
+              <h1 class="ds-h1" id="room-title" tabindex="-1">Career</h1>
+              <button type="button" class="ds-info ds-press" id="info" aria-label="How reviews and promotions work"><span>i</span></button>
+            </div>
+            <div class="c-strip pr-title">
+              <img class="ds-art" id="t-emblem" src="../shared/ui/rank-rank_2.webp" alt="">
+              <div class="pr-title-n"><span class="c-lab" id="t-rank">Rank 2</span><span class="ds-h1" id="t-name">Junior Associate</span></div>
+              <div class="pr-track"><span class="ds-pips" id="t-pips" aria-hidden="true"></span><span class="c-cap" id="t-next">2 of 4 reviews to Associate</span></div>
+            </div>
+            <div class="c-scroll is-paper" id="body">
+              <div class="pr-next" id="next-card">
+                <div class="pr-next-h"><span class="c-lab">Next review</span><span class="c-cap" id="next-what">all five at Lv 30</span></div>
+                <div class="c-meter is-gold" id="meter" role="img"><i></i><b id="meter-b">8 / 25 levels</b></div>
+                <div class="pr-next-r"><img class="ds-art" src="../shared/ui/stat-promotion.webp" alt=""><span id="next-reward">Review 6: <b>+3% crew stats</b> and pick 1 of 3 perks</span></div>
+              </div>
+              <div class="c-sec-h"><h2 class="ds-h2">Company training</h2><button type="button" id="bulk"></button></div>
+              <div class="pr-cores" id="cores" role="group" aria-label="Train one attribute"></div>
+              <div class="c-sec-h"><h2 class="ds-h2">On file</h2><span class="c-cap">this run</span></div>
+              <div class="pr-file">
+                <div class="ds-stat"><img class="ds-art" src="../shared/ui/stat-attack.webp" alt=""><span><b class="c-num" id="crew-x">×1.22</b><small>crew stats</small></span></div>
+                <div class="ds-stat"><img class="ds-art" src="../shared/ui/stat-promotion.webp" alt=""><span><b class="c-num" id="rev-n">5</b><small>reviews</small></span></div>
+                <div class="ds-stat"><img class="ds-art" src="../shared/ui/stat-card.webp" alt=""><span><b class="c-num" id="perk-n">5</b><small>perks</small></span></div>
+              </div>
+              <div class="pr-perks" id="perks" aria-label="Perks on file"></div>
+              <div class="pr-ladder" id="ladder"></div>
+            </div>
+            <div class="c-dock">
+              <button type="button" class="ds-btn ds-btn--primary ds-press" id="main"><span class="ds-btn-stack"><span id="main-t">Train to next review</span><small id="main-s"></small></span></button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="pf-panel">
+    <section class="pf-card"><h1>03 · Performance review and title</h1>
+      <p>Training is unchanged in spirit (five attributes, gold), but the reward moves into <b>performance reviews</b>: every 5 levels of all five is a review
+        (+3% crew stats and a pick of 1 of 3 perks). Reviews add up to a <b>promotion</b>: 3 reviews for rank 2, then one more each rank (3, 4, 5…), each with a
+        title ceremony that lists exactly what you got.</p>
+      <p>The company: about 2 h in, rank 2, five reviews done. Prices from the C2 model (15 × 1.03<sup>L</sup> gold a level, no rank wall).
+        <a href="../index.html">All Package C prototypes</a> · <a href="../PROPOSAL.md">Proposal</a></p></section>
+    <section class="pf-card"><h2>Prototype options</h2>
+      <div class="pf-ctrls"><div class="pf-ctrl"><span id="l-r">Try it</span><div class="pf-opts"><button type="button" id="gold">+5K gold</button></div></div></div>
+      <p>Tap a tile for one attribute (the bulk chip sets how many), or the primary to train all five to the next review. A review is filed with one tap.</p>
+    </section>
+  </aside>
+</div>
+<script src="feel.js"></script>
+<script src="shell.js"></script>
+<script src="pkgc.js"></script>
+<script src="app.js"></script>
+<script src="frame.js"></script>
+</body>
+</html>

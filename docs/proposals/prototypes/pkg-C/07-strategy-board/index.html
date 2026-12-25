@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Package C · 07 Strategy Board as a grid · Dungeon Architect</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="pkgc.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="pf">
+<div class="pf-stage">
+  <div class="pf-phone">
+    <div class="pf-screen ds-root" data-screen>
+      <div class="ds-app" id="app">
+        <div class="ds-body-host">
+          <section class="c-room" aria-labelledby="room-title">
+            <div class="ds-titlebar">
+              <button type="button" class="ds-back ds-press" data-hit="44"><span data-icon="back"></span>HQ</button>
+              <h1 class="ds-h1" id="room-title" tabindex="-1">Strategy Board</h1>
+              <button type="button" class="ds-info ds-press" id="info" aria-label="How the Strategy Board works"><span>i</span></button>
+            </div>
+            <div class="c-strip sb-strip">
+              <div class="ds-seg" id="seg" role="group" aria-label="Strategy view" style="flex:1"><button type="button" aria-pressed="true" data-v="board">Board <span class="ds-count c-num" id="own-n">12/40</span></button><button type="button" aria-pressed="false" data-v="tune">Fine-Tuning</button></div>
+            </div>
+            <div class="c-scroll sb-paper" id="board-v"><div class="c-ngrid" id="grid" role="grid" aria-label="Strategy Board: four branches of ten nodes"></div></div>
+            <div class="c-scroll is-paper" id="tune-v" hidden></div>
+            <div class="c-dock sb-dock">
+              <div class="sb-next"><span class="c-lab">Next node</span><span class="c-big c-num" id="next-c">549</span><span class="c-cap">each node raises every price</span></div>
+              <button type="button" class="ds-btn ds-btn--primary ds-press" id="rec"><span class="ds-btn-stack"><span id="rec-t">Approve HR 5</span><small id="rec-s">+1 minion slot</small></span></button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="pf-panel">
+    <section class="pf-card"><h1>07 · The Strategy Board as a grid</h1>
+      <p>Forty nodes on one screen instead of six pages of cards: four branches as columns, ten nodes as tiles, owned ones filled, the next one in each branch
+        breathing, milestones starred. A tap opens the node's sheet with its numbers (now → after), its price and a ×N buy for that branch. The price rule is
+        one line on the dock, next to the one recommended node. Fine-Tuning is the second tab.</p>
+      <p>Rules unchanged from v0.11.0 (talents.ts: 15 × 1.35<sup>owned</sup> souls). <a href="../index.html">All Package C prototypes</a> · <a href="../PROPOSAL.md">Proposal</a></p></section>
+    <section class="pf-card"><h2>Before and after</h2>
+      <table class="pf-table"><thead><tr><th></th><th>v0.11.0</th><th>Grid</th></tr></thead><tbody>
+        <tr><td>Screens to see the board</td><td>6+ pages of 100 px cards</td><td>1, no scroll</td></tr>
+        <tr><td>Taps to buy 3 nodes in a branch</td><td>3 + scrolling</td><td>2 (node, ×3)</td></tr>
+        <tr><td>The price rule</td><td>a sentence on page 1</td><td>always on the dock</td></tr>
+      </tbody></table>
+    </section>
+  </aside>
+</div>
+<script src="feel.js"></script>
+<script src="shell.js"></script>
+<script src="pkgc.js"></script>
+<script src="app.js"></script>
+<script src="frame.js"></script>
+</body>
+</html>

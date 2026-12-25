@@ -1,0 +1,27 @@
+/* 05 Welcome back: a stand-in town behind the sheet, and the sheet's pieces */
+.wb-town { position: absolute; inset: 0; overflow: hidden; background: var(--frame-dk); }
+.wb-sky { position: absolute; inset: 0; background: radial-gradient(ellipse 90% 40% at 50% 100%, rgb(255 120 30 / .45), transparent 70%), linear-gradient(#140e0d, var(--v9-basalt) 60%); }
+.wb-sky::after { content: ''; position: absolute; left: 0; right: 0; bottom: 220px; height: 120px; opacity: .7; background: url(../shared/theme/embers.webp) 0 0 / 480px 120px repeat-x; }
+.wb-street { position: absolute; left: 0; right: 0; bottom: 0; height: 330px; background: linear-gradient(var(--v9-kraft) 0 40px, var(--v9-kraft-dk) 40px 46px, var(--v9-page) 46px); }
+.wb-b { position: absolute; top: -78px; width: 110px; display: grid; justify-items: center; gap: 2px; }
+.wb-b img { width: 104px; height: 104px; filter: var(--sticker); }
+.wb-b i { font: 800 var(--t-caption)/1 var(--f-body); font-style: normal; padding: 3px 8px; border-radius: var(--r-pill); background: var(--frame); color: var(--text-on-dark); }
+.wb-tag { position: absolute; left: 12px; top: 12px; margin: 0; padding: 4px 8px; border-radius: 6px; background: rgb(0 0 0 / .35); color: var(--v9-tab); font: 700 var(--t-caption)/1.2 var(--f-body); }
+.wb-away { margin: 0 0 8px; }
+.wb-first { margin-bottom: 10px; padding: 8px 10px; border-radius: 8px; background: var(--v9-note); box-shadow: var(--lift-1); font: 700 var(--t-body)/1.35 var(--f-body); }
+.wb-haul { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.wb-gold { font-size: 2.5rem; }
+.wb-mini { display: grid; gap: 4px; justify-items: end; font: 400 var(--t-h2)/1 var(--f-hand); }
+.wb-mini span { display: inline-flex; align-items: center; gap: 4px; }
+.wb-mini img { width: 24px; height: 24px; }
+.wb-tray { padding: 8px 10px; border-radius: 8px; background: var(--surface-folder); box-shadow: inset 0 0 0 1px var(--v9-manila-edge); }
+.wb-tray-bar { position: relative; height: 24px; border-radius: 6px; background: rgb(35 48 75 / .12); overflow: hidden; box-shadow: inset 0 1px 2px rgb(60 40 20 / .3); }
+.wb-tray-bar > i { position: absolute; inset: 0; transform-origin: 0 50%; background: linear-gradient(var(--v9-ember-lt), var(--role-reward)); }
+.wb-tray-bar > b { position: absolute; inset: 0; display: grid; place-items: center; font: 900 var(--t-caption)/1 var(--f-body); color: var(--text); }
+.wb-tray-l { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font: 700 var(--t-caption)/1.2 var(--f-body); }
+.wb-heads { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.wb-heads li { display: grid; grid-template-columns: 32px 1fr; gap: 8px; align-items: center; font: 700 var(--t-body)/1.25 var(--f-body); }
+.wb-heads img { width: 32px; height: 32px; object-fit: contain; }
+.wb-heads b { font-weight: 900; }
+.wb-actions { display: grid; gap: 4px; margin-top: 12px; justify-items: center; }
+.wb-honest { margin: 6px 0 0; text-align: center; }

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Package D · make it feel like a mobile game · prototypes</title>
+<meta name="claude:search" content="A gallery of eight clickable phone prototypes that make the mobile game Dungeon Architect feel like a mobile game: a shared component sheet, a new app shell with a raised Defend button, a scrollable paper town as the home screen, coin collect and odometer animations, a four-tier reward ladder, a dice roll sequence, a pop-up family and an icon-tile HQ.">
+<link rel="stylesheet" href="01-components/system.css">
+<style>
+  body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse 70% 40% at 50% 105%, rgb(255 120 30 / .35), transparent 70%), #1b1513; color: var(--text-on-dark); font: 600 15px/1.45 var(--f-body); }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px 18px 60px; }
+  h1 { margin: 0; font: 400 2.6rem/1 var(--f-brush); }
+  .lede { max-width: 72ch; color: #f3dcc0; }
+  .lede a { color: var(--v9-note); }
+  ul.grid { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+  .card { display: grid; grid-template-rows: auto 1fr; height: 100%; border-radius: var(--r-sheet); overflow: hidden; background: var(--v9-page); color: var(--text); text-decoration: none; box-shadow: 0 8px 20px rgb(0 0 0 / .45); }
+  .card:focus-visible { outline: 3px solid var(--v9-sky); outline-offset: 3px; }
+  .card img { display: block; width: 100%; height: 300px; object-fit: cover; object-position: top; background: #241c1a; }
+  .card div { padding: 12px 14px 14px; }
+  .card b { display: block; font: 400 1.4rem/1.1 var(--f-brush); }
+  .card span { display: block; margin-top: 4px; font: 600 var(--t-body)/1.35 var(--f-body); color: var(--text-2); }
+  .card:hover { transform: translateY(-2px); }
+  .note { margin-top: 26px; padding: 14px 16px; border-radius: var(--r-card); background: rgb(255 250 240 / .08); color: #f3dcc0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Package D: make the whole game feel like a mobile game</h1>
+  <p class="lede">Clickable prototypes for Tommy to choose from. Each opens a 390 x 844 phone with a control panel: Motion (Full or Reduced), Slow x0.25, Sound,
+    the demo loop with its timeline in milliseconds, the cues that fired (sound and haptic, with the iPhone stand-ins), and live measures of the screen.
+    Touch anything to take over from the loop. The case, the numbers and the build plan are in <a href="PROPOSAL.md">PROPOSAL.md</a>.</p>
+  <ul class="grid">
+    <li><a class="card" href="01-components/index.html"><img src="gallery/01-components.jpg" alt=""><div><b>01 · Component sheet</b><span>The 8 components with every state, the type scale, spacing, colour roles, press states, haptics and sounds. Publish first.</span></div></a></li>
+    <li><a class="card" href="02-shell/index.html"><img src="gallery/02-shell.jpg" alt=""><div><b>02 · The shell</b><span>52 px HUD with gold, souls and gems (+), the menu, rails with red dots and timers, the 5-slot bar with Defend raised, room transitions.</span></div></a></li>
+    <li><a class="card" href="03-home-town/index.html"><img src="gallery/03-home-town.jpg" alt=""><div><b>03 · Home: the Town</b><span>Tommy's call: a wide paper town that scrolls with momentum; tap a building to walk in; badges live on the buildings.</span></div></a></li>
+    <li><a class="card" href="04-collect/index.html"><img src="gallery/04-collect.jpg" alt=""><div><b>04 · Collect and the odometer</b><span>Income bars that fill, coins that fly to the wallet, "+N", a rolling odometer, spending that ticks down, Collect all, the first paycheck.</span></div></a></li>
+    <li><a class="card" href="05-reward-ladder/index.html"><img src="gallery/05-reward-ladder.jpg" alt=""><div><b>05 · The reward ladder</b><span>Small, medium, big and huge payoffs, each looping, with the timing table and chests sized by rarity.</span></div></a></li>
+    <li><a class="card" href="06-dice/index.html"><img src="gallery/06-dice.jpg" alt=""><div><b>06 · Dice roll to landing</b><span>Hold to roll: charge, throw, tumble, thunk, one camera move, hops with rising pitch, the landing payout, and a fork.</span></div></a></li>
+    <li><a class="card" href="07-popups/index.html"><img src="gallery/07-popups.jpg" alt=""><div><b>07 · The pop-up family</b><span>Sheet, pop-over, popup, full-screen ceremony and toast, through one queue: never two at once, repeats collapse.</span></div></a></li>
+    <li><a class="card" href="08-hq-grid/index.html"><img src="gallery/08-hq-grid.jpg" alt=""><div><b>08 · HQ as a grid</b><span>Icon tiles with badges and a Career card replace the 16-row list; search replaces Everything A to Z; before and after.</span></div></a></li>
+  </ul>
+  <p class="note">No game code changed. Art is copied from src/v04/art/v05; the town's buildings are placeholder cut-outs until ChatGPT draws them (PROPOSAL.md §3). Copy is draft, in the game's voice, for the narrative owner.</p>
+</main>
+</body>
+</html>
