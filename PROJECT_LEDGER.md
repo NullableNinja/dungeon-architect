@@ -4462,3 +4462,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Actor: Claude (engineer). Branch `claude/v1-ca-rest`. Test only.
 - `tests/v2-site-visit-fight-bound.test.ts`: (1) real visits under Auto, 8 chapters × 8 classes × 2 seeds at expected and full meta, every elite, ambush and CEO fight; (2) an unkillable stress build (survival cards maxed, 10M HP) against every rival's elites and CEO on days 10/20/30/60, at no meta and full meta (512 fights). Asserts no stalemate, ≤ 3 sudden-death rounds a phase (cap 10), each round within the 120-action cap.
 - Measured first: 4,124 Auto fights, 0 stalls, ≤ 1 round; 1,024 stress fights, 0 stalls, ≤ 2 rounds. Test 2 passed (4.7 s). [Work log](worklogs/claude/20261225-claude-ca-rest-004.md).
+
+<!-- change: 20261225-claude-ca-rest-005 -->
+### 20261225-claude-ca-rest-005 — Competitor Analysis remainder: the Mystery door's plaque centred; every gate on the branch tip
+- Date: 2026-12-25 UTC. Actor: Claude (engineer). Branch `claude/v1-ca-rest`. One existing CSS rule (no selector added).
+- Gates: tsc 0; full vitest 2229 passed / 77 skipped / 0 failed; `LONG_GUARDS` v10-balance 54/54 (318 s); build OK; 16 validators PASS; e2e (webServer `vite preview --port 4869`, `--retries=1 --trace off`): site-visit 12 passed, full phone suite 85 passed / 1 skipped (existing) / 0 failed / 0 flaky; doorway screenshots at 390×844 DSF 2 looked at and fixed. [Work log](worklogs/claude/20261225-claude-ca-rest-005.md).
