@@ -1,0 +1,1860 @@
+{
+  "schemaVersion": 1,
+  "rivals": {
+    "brimstone": {
+      "name": "Brimstone Solutions",
+      "tagline": "Keeping overhead low, including the ceiling.",
+      "ceo": "Mortimer Coalbrook",
+      "ceoTitle": "CEO",
+      "dossier": "Runs four dungeons on the budget of one. The cheapest department is responsible for the other three.",
+      "beats": [
+        "Inspect four dungeons on one budget. Bring a torch and keep the receipt.",
+        "All bulbs are now display stock. Staff may admire them during daylight hours.",
+        "All four dungeons met the budget. The ceilings are under review."
+      ]
+    },
+    "undertow": {
+      "name": "Undertow Logistics",
+      "tagline": "Every parcel has a destination. Every delay has a department.",
+      "ceo": "Delphine Draynwater",
+      "ceoTitle": "Managing Director",
+      "dossier": "Runs the pipes and the post. Whether a parcel goes by cart or by sluice depends on the stamp.",
+      "beats": [
+        "Ask Undertow where our parcels went. Start upstream.",
+        "Route complaints downhill. Urgent complaints may go through the sluice.",
+        "Our parcels arrived. Their missing parcel form was among them."
+      ]
+    },
+    "ossuary": {
+      "name": "Ossuary & Quill LLP",
+      "tagline": "Counsel for the building and most of its contents.",
+      "ceo": "Sir Ambrose Quillbone KC",
+      "ceoTitle": "Senior Partner",
+      "dossier": "Keeps the records, writes the terms and bills for opening the door to discuss either.",
+      "beats": [
+        "They sued us twice last quarter. Take notes on paper we own.",
+        "Visitors may be billed in six-minute increments. Waiting to object counts.",
+        "The archive retains everything, including the lawyers who work there."
+      ]
+    },
+    "gildmaw": {
+      "name": "Gildmaw Capital",
+      "tagline": "Private wealth, with a soup course.",
+      "ceo": "Lady Aurelia Gildmaw",
+      "ceoTitle": "Chair",
+      "dossier": "A members' club upstairs and a vault below. The menu doubles as a list of financial products.",
+      "beats": [
+        "Order the soup. Find out what the restaurant keeps under the kitchen.",
+        "Today's soup is a financial product. Bread remains separately priced.",
+        "Starters begin at 400 gold. The mains come with a mortgage application."
+      ]
+    },
+    "slagworks": {
+      "name": "Slagworks Industries",
+      "tagline": "The update ships while the metal is still hot.",
+      "ceo": "Ingot Vexhammer",
+      "ceoTitle": "Founder and CTO",
+      "dossier": "The foundry casts hardware for the server floor. Both teams file tickets in the same heatproof tray.",
+      "beats": [
+        "Watch them ship an update. Check what stops working after it lands.",
+        "Rollback has moved from the incident guide to the staff handbook.",
+        "Server cooling works. The engineers have applied to use it."
+      ]
+    },
+    "spire": {
+      "name": "Spire Strategy Group",
+      "tagline": "Every outcome has a slide.",
+      "ceo": "Prudence Highclere",
+      "ceoTitle": "Managing Partner",
+      "dossier": "Sells advice to the other firms. The first slide explains why the second slide is billable.",
+      "beats": [
+        "We have paid for their advice. Find out whether they follow it.",
+        "Please move failed projects to the pre-success column.",
+        "The framework has four quadrants. None was marked Exit."
+      ]
+    },
+    "pandemonium": {
+      "name": "Pandemonium People Services",
+      "tagline": "Your complaint is in excellent hands and a very long queue.",
+      "ceo": "Hollis Waitwell",
+      "ceoTitle": "Chief Customer Officer",
+      "dossier": "Handles other firms' complaints and writes the scripts their callers hear.",
+      "beats": [
+        "File a complaint. Time how long it takes to reach a person.",
+        "Play the hold music through every fight. Leave the microphone muted.",
+        "Average hold time is six centuries. The survey arrived first."
+      ]
+    },
+    "holdings": {
+      "name": "Infernal Holdings",
+      "tagline": "Each firm has its own letterhead. The ink comes from upstairs.",
+      "ceo": "The Chairman",
+      "ceoTitle": "Chairman",
+      "dossier": "The parent group owns the firms under review. Its board pack has a familiar slot for our floor plans.",
+      "beats": [
+        "Infernal Holdings owns our rivals. We appear to have an appointment.",
+        "All competitors in the board pack are wholly owned subsidiaries. Check the appendix.",
+        "Our floor plans were filed with the competition. Obtain a copy of the register."
+      ]
+    }
+  },
+  "cards": {
+    "1": {
+      "name": "Throwing Stars",
+      "evolvedName": "Hazard Pay Stars",
+      "flavour": "Each point was sharpened on company time."
+    },
+    "2": {
+      "name": "Paper Cut",
+      "evolvedName": "Thousand Cuts",
+      "flavour": "The stationery budget finally drew attention."
+    },
+    "3": {
+      "name": "Arcane Memo",
+      "evolvedName": "Mandatory Reading",
+      "flavour": "Operations would appreciate your immediate and involuntary attention."
+    },
+    "4": {
+      "name": "Fireball",
+      "evolvedName": "Inferno",
+      "flavour": "Facilities would like the room temperature recorded in writing."
+    },
+    "5": {
+      "name": "Ice Shard",
+      "evolvedName": "Glacier",
+      "flavour": "Facilities keeps the thermostat behind glass."
+    },
+    "6": {
+      "name": "Meteor",
+      "evolvedName": "Extinction Event",
+      "flavour": "Facilities has logged the impact as a ceiling repair."
+    },
+    "7": {
+      "name": "Poison Cloud",
+      "evolvedName": "Toxic Workplace",
+      "flavour": "The ventilation complaint has been marked resolved."
+    },
+    "8": {
+      "name": "Chain Lightning",
+      "evolvedName": "Storm Front",
+      "flavour": "The charge is travelling down the original thread."
+    },
+    "9": {
+      "name": "Shredder",
+      "evolvedName": "Cross-Cut",
+      "flavour": "Records Disposal would like everyone to stand well back."
+    },
+    "10": {
+      "name": "Coffee Spill",
+      "evolvedName": "Scalding Rebrew",
+      "flavour": "The mug says workplace safety. Its lid has been requisitioned."
+    },
+    "11": {
+      "name": "Hold Music",
+      "evolvedName": "On Hold Forever",
+      "flavour": "Several departments are still waiting for the bridge."
+    },
+    "12": {
+      "name": "Audit Trail",
+      "evolvedName": "Full Audit",
+      "flavour": "Keep the receipts. The largest one goes on top."
+    },
+    "13": {
+      "name": "Mandatory Fun Day",
+      "evolvedName": "",
+      "flavour": "Attendance has been entered under morale."
+    },
+    "14": {
+      "name": "Office Snack Stash",
+      "evolvedName": "",
+      "flavour": "The emergency biscuits are behind the official emergency biscuits."
+    },
+    "15": {
+      "name": "Ergonomic Workshop",
+      "evolvedName": "",
+      "flavour": "Please bend at the knees when lifting a new policy."
+    },
+    "16": {
+      "name": "Espresso Policy",
+      "evolvedName": "",
+      "flavour": "The second cup goes through without a signature."
+    },
+    "17": {
+      "name": "Peer Review",
+      "evolvedName": "",
+      "flavour": "A colleague has highlighted exactly where it hurts."
+    },
+    "18": {
+      "name": "Flexible Hours",
+      "evolvedName": "",
+      "flavour": "Your calendar is free to move out of the way."
+    },
+    "19": {
+      "name": "Constructive Feedback",
+      "evolvedName": "",
+      "flavour": "One small note arrived in a very large envelope."
+    },
+    "20": {
+      "name": "Free Pizza Friday",
+      "evolvedName": "",
+      "flavour": "Recovery comes in slices. The box goes to Recycling."
+    },
+    "21": {
+      "name": "Blood Donation",
+      "evolvedName": "",
+      "flavour": "The collection form has a box for return to sender."
+    },
+    "22": {
+      "name": "Office Thistles",
+      "evolvedName": "",
+      "flavour": "Water on Tuesdays. Handle at your own expense."
+    },
+    "23": {
+      "name": "Safety Briefing",
+      "evolvedName": "",
+      "flavour": "The safety officer checks the shield before each fight."
+    },
+    "24": {
+      "name": "Team Building",
+      "evolvedName": "",
+      "flavour": "Please pair up. Yes, even for that."
+    },
+    "25": {
+      "name": "Hazard Pay",
+      "evolvedName": "",
+      "flavour": "Accounts has finally put a price on the job description."
+    },
+    "26": {
+      "name": "Termination Notice",
+      "evolvedName": "",
+      "flavour": "The signature line is available as soon as the target is eligible."
+    },
+    "27": {
+      "name": "Severance Package",
+      "evolvedName": "",
+      "flavour": "One return from the brink, as agreed in writing."
+    },
+    "28": {
+      "name": "Cross-Dept Training",
+      "evolvedName": "",
+      "flavour": "You may now file an incident in several departments."
+    },
+    "29": {
+      "name": "Hostile Takeover",
+      "evolvedName": "",
+      "flavour": "The new board has very strong views about operating reserves."
+    },
+    "30": {
+      "name": "Expense Account",
+      "evolvedName": "",
+      "flavour": "Keep the receipt and Procurement will be less cross."
+    },
+    "31": {
+      "name": "Open-Door Policy",
+      "evolvedName": "",
+      "flavour": "Come in. Someone finally oiled the hinge."
+    },
+    "32": {
+      "name": "Business Class",
+      "evolvedName": "",
+      "flavour": "The good seats are the ones you can walk away from."
+    },
+    "33": {
+      "name": "Corner Office Plant",
+      "evolvedName": "",
+      "flavour": "A small root system with a surprisingly large brief."
+    },
+    "34": {
+      "name": "Lanyard of Authority",
+      "evolvedName": "",
+      "flavour": "The closer you get to the boardroom, the heavier it feels."
+    },
+    "35": {
+      "name": "Hot Desk",
+      "evolvedName": "",
+      "flavour": "Someone left a perfectly usable chair and a reason to get up."
+    },
+    "36": {
+      "name": "Overtime Approved",
+      "evolvedName": "",
+      "flavour": "Management signed off on bringing the whole stack home."
+    },
+    "37": {
+      "name": "Morale Officer",
+      "evolvedName": "",
+      "flavour": "Progress is measured on a chart the officer drew themselves."
+    },
+    "38": {
+      "name": "Whistleblower",
+      "evolvedName": "",
+      "flavour": "The senior team has been asked to stand away from the whistle."
+    },
+    "39": {
+      "name": "Paper Shield",
+      "evolvedName": "",
+      "flavour": "Buy the thick stock. Tick the box marked personal protection."
+    },
+    "40": {
+      "name": "Second Opinion",
+      "evolvedName": "",
+      "flavour": "A second reviewer spotted both the gap and the exit."
+    },
+    "41": {
+      "name": "Team Lunch",
+      "evolvedName": "",
+      "flavour": "Receipts go in the tin. Leftovers are operational supplies."
+    },
+    "42": {
+      "name": "Inbox Zero",
+      "evolvedName": "",
+      "flavour": "The first item cleared before anyone could send a reminder."
+    },
+    "43": {
+      "name": "Golden Handshake",
+      "evolvedName": "",
+      "flavour": "Please hold on to the severance paperwork."
+    },
+    "44": {
+      "name": "Synergy Consultant",
+      "evolvedName": "",
+      "flavour": "Two signatures look like three if you put them in a diagram."
+    },
+    "45": {
+      "name": "Performance Bonus",
+      "evolvedName": "",
+      "flavour": "The performance under review is the report itself."
+    },
+    "46": {
+      "name": "Red Tape Dispenser",
+      "evolvedName": "",
+      "flavour": "One strip now. Please leave the roll where Accounts can find it."
+    },
+    "47": {
+      "name": "Middle Management",
+      "evolvedName": "",
+      "flavour": "You have every authority except permission to revise the plan."
+    },
+    "48": {
+      "name": "Burnout Culture",
+      "evolvedName": "",
+      "flavour": "The pace has been praised. Water breaks remain under discussion."
+    },
+    "49": {
+      "name": "Unpaid Intern",
+      "evolvedName": "",
+      "flavour": "The credit is in the footer. The help is very real."
+    },
+    "50": {
+      "name": "Shield Wall Policy",
+      "evolvedName": "",
+      "flavour": "The shield goes on the front line and the expense form."
+    },
+    "51": {
+      "name": "Moral High Ground",
+      "evolvedName": "",
+      "flavour": "For once, the policy is strong enough to stand on."
+    },
+    "52": {
+      "name": "Creative Accounting",
+      "evolvedName": "",
+      "flavour": "That second entry was always part of the original figures."
+    },
+    "53": {
+      "name": "Remote Work",
+      "evolvedName": "",
+      "flavour": "In attendance from a position of their own choosing."
+    },
+    "54": {
+      "name": "Rage Quit",
+      "evolvedName": "",
+      "flavour": "A forceful departure was recorded in the minutes."
+    },
+    "55": {
+      "name": "Reply All",
+      "evolvedName": "",
+      "flavour": "The memo came back marked Received, in very large type."
+    },
+    "56": {
+      "name": "Duty of Care",
+      "evolvedName": "",
+      "flavour": "The first-aid box is easier to open than the handbook."
+    },
+    "57": {
+      "name": "Networking Event",
+      "evolvedName": "",
+      "flavour": "Everyone leaves with a card. Some of them are yours."
+    },
+    "58": {
+      "name": "Safety Officer",
+      "evolvedName": "",
+      "flavour": "The hazard report comes with a sturdy cover."
+    },
+    "59": {
+      "name": "Ethics Committee",
+      "evolvedName": "",
+      "flavour": "The committee has resolved to put people back on their feet."
+    },
+    "60": {
+      "name": "Off the Books",
+      "evolvedName": "",
+      "flavour": "Tiny balances may be written off at the officer's discretion."
+    },
+    "61": {
+      "name": "Field Trip",
+      "evolvedName": "",
+      "flavour": "The route was approved by the one person who walked it."
+    },
+    "62": {
+      "name": "Performance Plan",
+      "evolvedName": "",
+      "flavour": "A difficult review can bring out the whole department."
+    },
+    "63": {
+      "name": "Thought Leadership",
+      "evolvedName": "",
+      "flavour": "There was room for another thought after all."
+    },
+    "64": {
+      "name": "Occupational Health",
+      "evolvedName": "",
+      "flavour": "Put the kettle on. Someone has finally budgeted for a Break Room."
+    },
+    "65": {
+      "name": "Viral Post",
+      "evolvedName": "",
+      "flavour": "The finance team is tracking impressions in a cash ledger."
+    },
+    "66": {
+      "name": "Non-compete Clause",
+      "evolvedName": "",
+      "flavour": "Power up front. Details in the attached schedule."
+    },
+    "67": {
+      "name": "Golden Parachute",
+      "evolvedName": "",
+      "flavour": "Please read the weight allowance before you jump."
+    },
+    "68": {
+      "name": "Exclusivity Deal",
+      "evolvedName": "",
+      "flavour": "The good rate covers one supplier and a little silence."
+    },
+    "69": {
+      "name": "Zero-Hours Contract",
+      "evolvedName": "",
+      "flavour": "The break has been shortened to fit the staffing model."
+    },
+    "70": {
+      "name": "Burnout",
+      "evolvedName": "",
+      "flavour": "The coffee went straight into the furnace."
+    },
+    "71": {
+      "name": "Cold Shoulder",
+      "evolvedName": "",
+      "flavour": "Frozen staff may raise it at the next review."
+    },
+    "72": {
+      "name": "Static Office",
+      "evolvedName": "",
+      "flavour": "Wear shoes with proper insulation near the office plants."
+    },
+    "73": {
+      "name": "Toxic Positivity",
+      "evolvedName": "",
+      "flavour": "The inspection found elevated levels of morale in the air."
+    },
+    "74": {
+      "name": "Paper Trail",
+      "evolvedName": "",
+      "flavour": "Every critical finding requires an additional copy."
+    },
+    "75": {
+      "name": "Star Performer",
+      "evolvedName": "",
+      "flavour": "Payroll would like both performances on the same timesheet."
+    },
+    "76": {
+      "name": "Policy Update",
+      "evolvedName": "",
+      "flavour": "Please circulate to all staff in the affected area."
+    },
+    "77": {
+      "name": "Restructuring",
+      "evolvedName": "",
+      "flavour": "The organisational chart now fits on one page."
+    }
+  },
+  "events": {
+    "L1": {
+      "title": "Unclaimed chest",
+      "setup": "Lost Property put a tag on this chest three reorganizations ago. The tag now has seniority.",
+      "choices": [
+        "Open the chest",
+        "Walk past"
+      ],
+      "results": [
+        "55%: a pick. 25%: heal 20% HP. 20%: +40 cash.",
+        "You leave it with Lost Property."
+      ]
+    },
+    "L2": {
+      "title": "The locked filing cabinet",
+      "setup": "The cabinet is locked. A second label specifies which stapler you are forbidden to take.",
+      "choices": [
+        "Force the lock",
+        "Spend Red Tape",
+        "Leave"
+      ],
+      "results": [
+        "Lose 5% HP and take a Rare pick.",
+        "Take a Rare pick.",
+        "The cabinet stays locked."
+      ]
+    },
+    "L3": {
+      "title": "Somebody’s lunch",
+      "setup": "The sandwich is labeled with a name, a date, and a warning in smaller print.",
+      "choices": [
+        "Eat the sandwich",
+        "Leave a note",
+        "Walk past"
+      ],
+      "results": [
+        "Heal 30% HP. There’s a 30% chance the owner catches you and starts a tier +1 fight.",
+        "+10 XP. The sandwich stays where you found it.",
+        "You leave the lunch alone."
+      ]
+    },
+    "L4": {
+      "title": "The stationery cupboard",
+      "setup": "The audit seal came off with the handle. Inside, three pieces of Field Kit are still in their boxes.",
+      "choices": [
+        "Choose a Field Kit item",
+        "Walk past"
+      ],
+      "results": [
+        "Take 1 of 3 Field Kit items.",
+        "You leave the cupboard as you found it."
+      ]
+    },
+    "L5": {
+      "title": "The lost badge",
+      "setup": "The job title on this badge is longer than the lanyard. It may get you into a better meeting.",
+      "choices": [
+        "Wear the badge",
+        "Hand in the badge",
+        "Walk past"
+      ],
+      "results": [
+        "Your next Mystery gets +15%.",
+        "+30 cash. Lost Property files a receipt.",
+        "You leave the badge where it fell."
+      ]
+    },
+    "L6": {
+      "title": "The Mimic in Accounts",
+      "setup": "Something in the expense chest is breathing in time with the adding machine.",
+      "choices": [
+        "Fight the Mimic Accountant",
+        "Back away"
+      ],
+      "results": [
+        "Fight an elite-lite Mimic Accountant for a golden chest.",
+        "Accounts can close that lid."
+      ]
+    },
+    "B1": {
+      "title": "Unassigned birthday cake",
+      "setup": "Nobody in the Break Room will admit to a birthday. They will all admit to wanting a slice.",
+      "choices": [
+        "Take a slice",
+        "Walk past"
+      ],
+      "results": [
+        "Heal 35% HP.",
+        "You leave the cake for the next shift."
+      ]
+    },
+    "B2": {
+      "title": "The nap pod",
+      "setup": "Every slot is booked except this one. Someone finally canceled the meeting about sleep.",
+      "choices": [
+        "Nap · 1 Red Tape",
+        "Take a power nap",
+        "Walk past"
+      ],
+      "results": [
+        "Heal 50% HP and spend 1 Red Tape.",
+        "Heal 25% HP.",
+        "You leave the pod free."
+      ]
+    },
+    "B3": {
+      "title": "The coffee machine",
+      "setup": "The machine has two settings. Someone has filed the manual under Performance Equipment.",
+      "choices": [
+        "Drink an espresso",
+        "Drink a decaf",
+        "Walk past"
+      ],
+      "results": [
+        "+10% speed for 3 fights.",
+        "Heal 35% HP.",
+        "You put the cup back."
+      ]
+    },
+    "B4": {
+      "title": "Water cooler gossip",
+      "setup": "Two sorters are taking a water break while they work out what the next shift has in store.",
+      "choices": [
+        "Take a water break",
+        "Walk past"
+      ],
+      "results": [
+        "Heal 20% HP and reveal the kinds of the next 3 days.",
+        "The sorters keep chatting."
+      ]
+    },
+    "B5": {
+      "title": "The wellness seminar",
+      "setup": "The sign says attendance is voluntary. The Supervisor is holding a register.",
+      "choices": [
+        "Attend the seminar",
+        "Skip the seminar",
+        "Walk past"
+      ],
+      "results": [
+        "Heal 35% HP.",
+        "+1 reroll.",
+        "You carry on past the seminar."
+      ]
+    },
+    "P1": {
+      "title": "The vending machine",
+      "setup": "The machine sells coffee and professional development. Both have the same refund slot.",
+      "choices": [
+        "Buy espresso · 30 cash",
+        "Buy a course · 45 cash",
+        "Walk past"
+      ],
+      "results": [
+        "Heal 40% HP.",
+        "Take a pick.",
+        "You keep your petty cash."
+      ]
+    },
+    "P2": {
+      "title": "The supply catalogue",
+      "setup": "The next-day delivery stamp has been on this catalogue for a very long day.",
+      "choices": [
+        "Buy Common card · 40 cash",
+        "Buy Rare card · 60 cash",
+        "Buy Epic card · 90 cash",
+        "Walk past"
+      ],
+      "results": [
+        "Buy a Common card.",
+        "Buy a Rare card.",
+        "Buy an Epic card.",
+        "You put down the catalogue."
+      ]
+    },
+    "P3": {
+      "title": "The surplus auction",
+      "setup": "The auctioneer describes the crate as having contents. That is as far as the inventory goes.",
+      "choices": [
+        "Bid 35 cash",
+        "Pass"
+      ],
+      "results": [
+        "50%: a Rare pick. 50%: two Common picks.",
+        "You keep your cash."
+      ]
+    },
+    "P4": {
+      "title": "The rival’s gift shop",
+      "setup": "Even the price tags in the gift shop have their own price tags.",
+      "choices": [
+        "Buy Field Kit · 60 cash",
+        "Sell a passive copy",
+        "Leave"
+      ],
+      "results": [
+        "Buy a Field Kit item.",
+        "+40 cash. You give up one copy of a passive.",
+        "You walk out without buying or selling."
+      ]
+    },
+    "P5": {
+      "title": "Petty cash audit",
+      "setup": "The auditor opens a case when you have at least 50 cash. They would like each coin to explain itself.",
+      "choices": [
+        "Comply · 20 cash",
+        "Appeal",
+        "Walk out",
+        "Walk past the audit"
+      ],
+      "results": [
+        "Pay 20 cash and gain 1 reroll.",
+        "Red Tape. No cash lost.",
+        "The next shop is 50% off.",
+        "You make no trade or appeal."
+      ]
+    },
+    "M1": {
+      "title": "The suggestion box",
+      "setup": "The suggestion box has a suggestion of its own. Please limit all feedback to the size of the slot.",
+      "choices": [
+        "Post a suggestion",
+        "Walk past"
+      ],
+      "results": [
+        "65%: a pick. 35%: lose 8% HP.",
+        "Your suggestion stays with you."
+      ]
+    },
+    "M2": {
+      "title": "The wellness coordinator",
+      "setup": "The coordinator offers first aid or a professional development plan. Both are listed as urgent.",
+      "choices": [
+        "Take first aid",
+        "Choose a pick",
+        "Walk past"
+      ],
+      "results": [
+        "Heal 40% HP.",
+        "Take a pick.",
+        "You leave the appointment open."
+      ]
+    },
+    "M3": {
+      "title": "The non-compete clause",
+      "setup": "There is a space for your name and a surprisingly large space for what you give up.",
+      "choices": [
+        "Sign the clause",
+        "Decline"
+      ],
+      "results": [
+        "Get a level 3 active and lose 12% max HP.",
+        "You leave the clause unsigned."
+      ]
+    },
+    "M4": {
+      "title": "Rival contractors",
+      "setup": "Your Nemesis is auditing the same building. You both have the same visitor sticker.",
+      "choices": [
+        "Share notes",
+        "Race your Nemesis",
+        "Walk past"
+      ],
+      "results": [
+        "+20 XP.",
+        "Beat the day 30 Lord to win the race. The Nemesis mentions the loss in their next intro.",
+        "You continue on your own."
+      ]
+    },
+    "M5": {
+      "title": "The water cooler rumour",
+      "setup": "The CEO’s name comes up at the water cooler. Someone immediately turns the tap back on.",
+      "choices": [
+        "Listen to the rumour",
+        "Walk past"
+      ],
+      "results": [
+        "+10 XP and +20 cash. You also hear a detail about the CEO.",
+        "You leave the rumour where you found it."
+      ]
+    },
+    "M6": {
+      "title": "The photocopier jam",
+      "setup": "The printer’s service log has one entry. It is the noise it is making now.",
+      "choices": [
+        "Clear the jam",
+        "Kick the photocopier",
+        "Walk past"
+      ],
+      "results": [
+        "60%: +1 Red Tape. 40%: lose 6% HP.",
+        "30% chance of a pick.",
+        "You leave the service log open."
+      ]
+    },
+    "M7": {
+      "title": "The fire drill",
+      "setup": "The warden says to leave everything behind. Several desks look as though staff have taken that advice.",
+      "choices": [
+        "Evacuate",
+        "Search the desks",
+        "Walk past"
+      ],
+      "results": [
+        "+10 XP. You get out safely.",
+        "70%: +40 cash. 30%: lose 10% HP.",
+        "You leave the desks alone."
+      ]
+    },
+    "M8": {
+      "title": "The trust fall",
+      "setup": "The department is testing trust. The people assigned to catch you are discussing their lunch breaks.",
+      "choices": [
+        "Take the trust fall",
+        "Opt out"
+      ],
+      "results": [
+        "75%: +1 Office Snack Stash copy. 25%: lose 8% HP.",
+        "You stay on your feet."
+      ]
+    },
+    "M9": {
+      "title": "Bring your pet to work",
+      "setup": "The hellhound’s visitor badge says it is here in a professional capacity. It rolls over anyway.",
+      "choices": [
+        "Pat the hellhound",
+        "Walk on"
+      ],
+      "results": [
+        "Your Chaperone gains 1 level for this visit.",
+        "The hellhound finds another hand to sniff."
+      ]
+    },
+    "M10": {
+      "title": "The lift",
+      "setup": "The lift lists exactly one floor. The stairs have declined to endorse it.",
+      "choices": [
+        "Take the lift",
+        "Take the stairs",
+        "Walk past"
+      ],
+      "results": [
+        "Tomorrow is a Break Room.",
+        "+15 XP.",
+        "You leave the lift and stairs to the staff."
+      ]
+    },
+    "M11": {
+      "title": "The leaving card",
+      "setup": "A rival employee is leaving. They ask whether you could sign around the three people who wrote “good luck.”",
+      "choices": [
+        "Sign the card",
+        "Take the stapler",
+        "Walk past"
+      ],
+      "results": [
+        "+8 Intel. You also hear a piece of gossip.",
+        "Get a Common Field Kit item.",
+        "You leave the card on the desk."
+      ]
+    },
+    "M12": {
+      "title": "Hot desking",
+      "setup": "A desk swap has left one drawer unclaimed. The stationery committee wants something in exchange.",
+      "choices": [
+        "Trade one passive",
+        "Keep your passive"
+      ],
+      "results": [
+        "Trade one passive for a random Rare passive.",
+        "You keep your current passive."
+      ]
+    },
+    "M13": {
+      "title": "The office raffle",
+      "setup": "The prize sheet gives more space to the lollipop than to the top prize. It knows its audience.",
+      "choices": [
+        "Buy a ticket · 10 cash",
+        "Decline"
+      ],
+      "results": [
+        "15%: an Epic pick. 85%: a lollipop (+2% HP).",
+        "You keep your 10 cash."
+      ]
+    },
+    "M14": {
+      "title": "Casual Friday",
+      "setup": "The dress code has relaxed for the week. So, apparently, has the protective equipment.",
+      "choices": [
+        "Dress down",
+        "Keep your work clothes"
+      ],
+      "results": [
+        "For 5 days, +15% speed and −10% defence.",
+        "Your stats stay as they are."
+      ]
+    },
+    "M15": {
+      "title": "The printer prophecy",
+      "setup": "The printer has finally produced tomorrow’s schedule. Today’s is still stuck in the tray.",
+      "choices": [
+        "Read the printout",
+        "Walk past"
+      ],
+      "results": [
+        "Reveal the kinds of the next 5 days.",
+        "You leave the schedule in the tray."
+      ]
+    },
+    "M16": {
+      "title": "The lost intern",
+      "setup": "The intern has been following the arrows since induction. They have only found more arrows.",
+      "choices": [
+        "Escort the intern",
+        "Give directions and leave"
+      ],
+      "results": [
+        "+30 XP. You get them where they need to go.",
+        "You point out the route and carry on."
+      ]
+    },
+    "M17": {
+      "title": "The self-assessment",
+      "setup": "The review form asks you to pick your own measure of success. It reserves the right to disagree.",
+      "choices": [
+        "Choose a stat",
+        "Skip the review"
+      ],
+      "results": [
+        "For this visit, 60%: +10% to that stat. 40%: −5% to that stat.",
+        "Your stats stay as they are."
+      ]
+    },
+    "M18": {
+      "title": "Two doors",
+      "setup": "One door says Authorised Personnel. The other says Fire Exit. Only one has a chair beside it.",
+      "choices": [
+        "Enter the authorised door",
+        "Take the fire exit",
+        "Walk past"
+      ],
+      "results": [
+        "Take an elite-lite fight for a Rare pick.",
+        "Heal 20% HP.",
+        "You leave both doors alone."
+      ]
+    },
+    "M19": {
+      "title": "The out-of-office reply",
+      "setup": "Tomorrow’s opponents have forwarded your appointment to a calendar that is out of the office too.",
+      "choices": [
+        "Reschedule · 20 cash",
+        "Ignore the reply"
+      ],
+      "results": [
+        "The next fight day becomes a Break Room.",
+        "Your schedule stays as it is."
+      ]
+    },
+    "M20": {
+      "title": "The haunted spreadsheet",
+      "setup": "Cell B13 is screaming. The other cells have marked themselves unavailable.",
+      "choices": [
+        "Debug the spreadsheet",
+        "Close the spreadsheet"
+      ],
+      "results": [
+        "Lose 5% HP and get a 50% chance of a pick. Bookish and Methodical +10%.",
+        "You close the file without making changes."
+      ]
+    },
+    "M21": {
+      "title": "The all-hands",
+      "setup": "Attendance is compulsory. There are three slides explaining that before the meeting can begin.",
+      "choices": [
+        "Attend the meeting",
+        "Sneak out",
+        "Walk past"
+      ],
+      "results": [
+        "+20 XP.",
+        "Red Tape and +1 reroll.",
+        "You leave the meeting to its slides."
+      ]
+    },
+    "M22": {
+      "title": "Coffee with the competition",
+      "setup": "A rival manager wants to compare notes. Their second cup has already been paid for.",
+      "choices": [
+        "Compare notes",
+        "Decline"
+      ],
+      "results": [
+        "+1 reroll. The next elite gets +5% HP.",
+        "You keep your notes."
+      ]
+    },
+    "M23": {
+      "title": "The ergonomic assessment",
+      "setup": "The safety notice identifies your chair as a workplace hazard. The chair has declined to comment.",
+      "choices": [
+        "Replace the chair",
+        "Sell the chair",
+        "Walk past"
+      ],
+      "results": [
+        "+1 Ergonomic Workshop copy.",
+        "+25 cash.",
+        "You leave the chair where it is."
+      ]
+    },
+    "M24": {
+      "title": "The shredding bin",
+      "setup": "The bin is marked confidential. The bin beside it is marked more confidential.",
+      "choices": [
+        "Shred a passive copy",
+        "Leave"
+      ],
+      "results": [
+        "Shred one passive copy for +1 Shred and +25 cash.",
+        "You keep your passive copies."
+      ]
+    },
+    "BR1": {
+      "title": "Out of order",
+      "setup": "The lights have gone out. The notice explaining how to report it is on the far wall.",
+      "choices": [
+        "Feel your way through",
+        "Report the outage",
+        "Walk past"
+      ],
+      "results": [
+        "60%: +25 cash. 40%: an ambush-lite fight.",
+        "+10 XP.",
+        "You leave the lights to Maintenance."
+      ]
+    },
+    "BR2": {
+      "title": "Budget cuts",
+      "setup": "Facilities has been told to find savings in the Break Rooms. They started with the breaks.",
+      "choices": [
+        "Accept the cuts",
+        "Pay the caretaker · 30 cash",
+        "Walk past"
+      ],
+      "results": [
+        "For 5 days, Break Rooms heal 25% HP. Gain 30 cash.",
+        "The Break Room cut is canceled.",
+        "You make no agreement."
+      ]
+    },
+    "BR3": {
+      "title": "Pay and display",
+      "setup": "A parking clamp is chained to the meter for illustrative purposes. The caretaker has a spare.",
+      "choices": [
+        "Pay the meter · 15 cash",
+        "Risk the clamp",
+        "Walk past"
+      ],
+      "results": [
+        "+1 Red Tape.",
+        "70%: nothing happens. 30%: lose 10% HP and take −10% speed for 3 days.",
+        "You leave the space empty."
+      ]
+    },
+    "BR4": {
+      "title": "The boiler inspection",
+      "setup": "The boiler has two valves. One is tagged urgent, and the other is tagged more urgent.",
+      "choices": [
+        "Tighten the valve",
+        "Leave"
+      ],
+      "results": [
+        "65%: +1 Facilities level or a Facilities pick. 35%: lose 8% HP.",
+        "You leave the valves as they are."
+      ]
+    },
+    "BR5": {
+      "title": "The missing car keys",
+      "setup": "The caretaker has checked under every car except the one they came in.",
+      "choices": [
+        "Help find the keys",
+        "Ignore the search"
+      ],
+      "results": [
+        "+20 XP and a Commute item.",
+        "You leave them to check the last car."
+      ]
+    },
+    "UN1": {
+      "title": "Wrong delivery",
+      "setup": "A parcel has arrived with three forwarding labels. None of them agree on who should open it.",
+      "choices": [
+        "Open the parcel",
+        "Return the parcel to sender",
+        "Leave it"
+      ],
+      "results": [
+        "50%: a Rare pick. Otherwise, a Slime fight. Bookish +10%.",
+        "+15 cash.",
+        "You leave the parcel where it landed."
+      ]
+    },
+    "UN2": {
+      "title": "Signed for",
+      "setup": "The carrier needs a signature. Their form has a box for the condition in which you were received.",
+      "choices": [
+        "Sign for the delivery",
+        "Refuse delivery"
+      ],
+      "results": [
+        "One active gains 1 level. Lose 5% max HP.",
+        "The carrier takes the form away."
+      ]
+    },
+    "UN3": {
+      "title": "The sluice gate",
+      "setup": "The gate has a handle marked Drain. Someone has put the fight schedule directly underneath it.",
+      "choices": [
+        "Open the sluice gate",
+        "Leave"
+      ],
+      "results": [
+        "Wash out the next fight and lose 1 day of pay.",
+        "You leave the gate shut."
+      ]
+    },
+    "UN4": {
+      "title": "Next-day delivery",
+      "setup": "The sorter can get two rolls onto tomorrow’s truck. The extra space comes off your petty cash.",
+      "choices": [
+        "Pay for delivery · 20 cash",
+        "Decline"
+      ],
+      "results": [
+        "Tomorrow, roll twice and keep either result.",
+        "Tomorrow keeps its regular roll."
+      ]
+    },
+    "UN5": {
+      "title": "The dead letter office",
+      "setup": "The clerk keeps the undelivered letters in order of how badly people wanted them delivered.",
+      "choices": [
+        "Read a letter",
+        "Burn a letter",
+        "Walk past"
+      ],
+      "results": [
+        "+5 Intel. You also pick up some gossip.",
+        "Heal 10% HP.",
+        "You leave the letters in the file."
+      ]
+    },
+    "OQ1": {
+      "title": "Cease and desist",
+      "setup": "The bailiff has two copies of the order. They would like you to stop long enough to sign both.",
+      "choices": [
+        "Comply with the order",
+        "Contest the order",
+        "Fight the bailiff",
+        "Walk past"
+      ],
+      "results": [
+        "One active is suspended for 3 days. Gain 40 cash.",
+        "Red Tape.",
+        "Start a fight with the bailiff.",
+        "You leave without taking the order."
+      ]
+    },
+    "OQ2": {
+      "title": "The fine print",
+      "setup": "The waiver has one page of terms and four pages explaining where to find them.",
+      "choices": [
+        "Sign the waiver",
+        "Read the waiver",
+        "Walk past"
+      ],
+      "results": [
+        "Take a Rare pick. Break Room healing is −10% this visit.",
+        "+10 XP.",
+        "You leave the waiver unsigned."
+      ]
+    },
+    "OQ3": {
+      "title": "Discovery",
+      "setup": "The document clerk offers the CEO’s papers and a warning about the spring in the file drawer.",
+      "choices": [
+        "Request the documents",
+        "Decline"
+      ],
+      "results": [
+        "50%: reveal the CEO’s phase 2. 50%: lose 5% HP.",
+        "The file stays closed."
+      ]
+    },
+    "OQ4": {
+      "title": "The records room",
+      "setup": "The chest is properly filed. The clerk disputes whether the filing permits anybody to open it.",
+      "choices": [
+        "File a claim",
+        "Leave"
+      ],
+      "results": [
+        "Get a chest. There’s a 30% chance a Skeleton Clerk objects and starts a fight.",
+        "The records stay filed."
+      ]
+    },
+    "OQ5": {
+      "title": "Billable hours",
+      "setup": "Counsel can take the first swing at your next elite. Billing starts before they stand up.",
+      "choices": [
+        "Retain counsel · 50 cash",
+        "Decline"
+      ],
+      "results": [
+        "The next elite starts with 20% less HP.",
+        "You keep your petty cash."
+      ]
+    },
+    "GC1": {
+      "title": "The tasting menu",
+      "setup": "The waiter describes each course by its price. The bread requires no introduction.",
+      "choices": [
+        "Order 3 courses · 10 cash each",
+        "Have just the bread",
+        "Walk past"
+      ],
+      "results": [
+        "Heal 15% HP per course.",
+        "Heal 5% HP.",
+        "You leave the waiter with the menu."
+      ]
+    },
+    "GC2": {
+      "title": "Compound interest",
+      "setup": "The banker offers to hold all your cash and sets the date in ink.",
+      "choices": [
+        "Invest all petty cash",
+        "Keep your cash"
+      ],
+      "results": [
+        "If you reach day 20, receive 1.5× the cash you invested.",
+        "The banker returns your envelope."
+      ]
+    },
+    "GC3": {
+      "title": "The vault tour",
+      "setup": "The tour ends at a locked safe. The guide waits beside the alarm with a handkerchief.",
+      "choices": [
+        "Crack the safe",
+        "Admire the safe"
+      ],
+      "results": [
+        "45%: an Epic pick (Greedy +10%). 55%: the alarm starts an elite-lite fight.",
+        "You leave the lock alone."
+      ]
+    },
+    "GC4": {
+      "title": "The dress code",
+      "setup": "The cloakroom attendant has a spare jacket and a copy of the dress code thick enough to wear.",
+      "choices": [
+        "Borrow a jacket",
+        "Argue the dress code",
+        "Walk past"
+      ],
+      "results": [
+        "Get a Common Armour item.",
+        "Red Tape.",
+        "You leave the jacket on its peg."
+      ]
+    },
+    "GC5": {
+      "title": "Members only",
+      "setup": "The club offers a day pass. The application form has already asked whether you will renew.",
+      "choices": [
+        "Buy a day pass · 40 cash",
+        "Decline"
+      ],
+      "results": [
+        "Your next 3 Procurements are half price.",
+        "You keep your cash."
+      ]
+    },
+    "SW1": {
+      "title": "Try turning it off",
+      "setup": "The technician has found the power switch. There is a silence while everyone checks who can sign for it.",
+      "choices": [
+        "Reboot",
+        "Leave it running"
+      ],
+      "results": [
+        "Lose temporary buffs and heal 40% HP.",
+        "Your current buffs stay in place."
+      ]
+    },
+    "SW2": {
+      "title": "Forge a copy",
+      "setup": "The forge can turn one of your passives into a matched set. The smith quotes the cost in health.",
+      "choices": [
+        "Copy an owned passive",
+        "Decline"
+      ],
+      "results": [
+        "Get 1 extra copy of that passive. Lose 6% max HP.",
+        "You leave the forge without making a copy."
+      ]
+    },
+    "SW3": {
+      "title": "The helpdesk ticket",
+      "setup": "The Helpdesk has two trays. The urgent tray has been placed very close to the normal tray.",
+      "choices": [
+        "Log the ticket",
+        "Escalate the ticket",
+        "Walk past"
+      ],
+      "results": [
+        "Get a free pick in 5 days.",
+        "Red Tape. Take the pick now.",
+        "You leave the queue as it is."
+      ]
+    },
+    "SW4": {
+      "title": "Molten overtime",
+      "setup": "The Supervisor has found room for two shifts on tomorrow’s timesheet.",
+      "choices": [
+        "Take the double shift",
+        "Decline"
+      ],
+      "results": [
+        "Tomorrow is two fights with 2× XP.",
+        "Tomorrow keeps its usual schedule."
+      ]
+    },
+    "SW5": {
+      "title": "The firmware update",
+      "setup": "The update is ready. The technician has underlined “usually” in the installation instructions.",
+      "choices": [
+        "Install the update",
+        "Postpone"
+      ],
+      "results": [
+        "60%: +1 level to a random active. 40%: −10% speed for 3 days.",
+        "You keep the current version."
+      ]
+    },
+    "SS1": {
+      "title": "The synergy workshop",
+      "setup": "The trainer says one department can do the work of two. Their own department has asked to go last.",
+      "choices": [
+        "Attend the workshop",
+        "Skip the workshop",
+        "Walk past"
+      ],
+      "results": [
+        "One department counts one higher for 5 days.",
+        "+10 XP.",
+        "You leave the workshop to its attendees."
+      ]
+    },
+    "SS2": {
+      "title": "The rebrand",
+      "setup": "A consultant says the current passive has a recognition problem. They would like to solve it with a new passive.",
+      "choices": [
+        "Reroll an owned passive",
+        "Decline"
+      ],
+      "results": [
+        "Replace it with a different passive of the same rarity.",
+        "You keep the passive you have."
+      ]
+    },
+    "SS3": {
+      "title": "The focus group",
+      "setup": "The clipboard asks what your build says about you. The focus group would like to answer first.",
+      "choices": [
+        "Show your build",
+        "Refuse"
+      ],
+      "results": [
+        "+1 reroll. See Auto-pick’s top suggestion for this visit.",
+        "You keep your build to yourself."
+      ]
+    },
+    "SS4": {
+      "title": "Blue-sky thinking",
+      "setup": "The facilitator wants ideas from the roof. The railing is the next item on the improvement list.",
+      "choices": [
+        "Climb to the roof",
+        "Stay inside"
+      ],
+      "results": [
+        "50%: an Epic pick. 50%: lose 10% HP.",
+        "You keep your meeting on this floor."
+      ]
+    },
+    "SS5": {
+      "title": "The framework",
+      "setup": "The consultant has drawn a grid and calls the empty square scope for future work.",
+      "choices": [
+        "Raise attack, lower defence",
+        "Raise defence, lower speed",
+        "Raise HP, lower attack",
+        "Decline"
+      ],
+      "results": [
+        "For the rest of the visit, +15% attack and −10% defence.",
+        "For the rest of the visit, +15% defence and −10% speed.",
+        "For the rest of the visit, +15% HP and −10% attack.",
+        "Your stats stay as they are."
+      ]
+    },
+    "PP1": {
+      "title": "Please hold",
+      "setup": "The line promises that your time is important. It has made no such promise about your pay.",
+      "choices": [
+        "Stay on hold",
+        "Hang up",
+        "Walk past"
+      ],
+      "results": [
+        "Heal 30% HP and lose the day’s pay.",
+        "+15 XP.",
+        "You leave the unclaimed phone on its hook."
+      ]
+    },
+    "PP2": {
+      "title": "The satisfaction survey",
+      "setup": "The survey offers a low score and a high score. They have very different follow-up procedures.",
+      "choices": [
+        "Give a rating of 1",
+        "Give a rating of 5",
+        "Walk past"
+      ],
+      "results": [
+        "In the next fight, foes get +10% attack and you earn 2× XP.",
+        "+20 cash.",
+        "You leave the survey blank."
+      ]
+    },
+    "PP3": {
+      "title": "The mandatory module",
+      "setup": "The opening slide says the module is mandatory. The button at the bottom says Skip.",
+      "choices": [
+        "Complete the module",
+        "Skip the module",
+        "Walk past"
+      ],
+      "results": [
+        "Get 1 extra copy of an owned passive. Lose 5% HP.",
+        "Red Tape.",
+        "You leave the module unopened."
+      ]
+    },
+    "PP4": {
+      "title": "The disciplinary meeting",
+      "setup": "The Supervisor has booked a meeting about attendance. They are charging for the room.",
+      "choices": [
+        "Attend · 20 cash",
+        "Ignore the meeting",
+        "Spend Red Tape",
+        "Walk past"
+      ],
+      "results": [
+        "Lose 20 cash.",
+        "The next elite gets +10% attack.",
+        "The case is dismissed.",
+        "You leave the notice on the door."
+      ]
+    },
+    "PP5": {
+      "title": "Transferring you now",
+      "setup": "The switchboard has three open lines for tomorrow. The operator waits while you choose one.",
+      "choices": [
+        "Schedule a fight",
+        "Schedule a chest",
+        "Schedule a Break Room",
+        "Walk past"
+      ],
+      "results": [
+        "Tomorrow is a fight.",
+        "Tomorrow is a chest.",
+        "Tomorrow is a Break Room.",
+        "Tomorrow’s kind stays as it is."
+      ]
+    },
+    "IH1": {
+      "title": "The golf simulator",
+      "setup": "The course was booked for the Board. The next opening is available if you can find the ball.",
+      "choices": [
+        "Play a round",
+        "Watch"
+      ],
+      "results": [
+        "Roll a d20. On 12 or more, take an Epic pick. Otherwise, lose 8% HP.",
+        "You leave the scorecard blank."
+      ]
+    },
+    "IH2": {
+      "title": "The bonus pool",
+      "setup": "Members have been invited to dip into the bonus pool. No one mentioned they would have to swim.",
+      "choices": [
+        "Swim in the pool",
+        "Stay on the side"
+      ],
+      "results": [
+        "+60 cash and −10% speed for 3 days.",
+        "You stay out of the pool."
+      ]
+    },
+    "IH3": {
+      "title": "The Board pack",
+      "setup": "The Board papers have been left outside the meeting room. Security has the same schedule.",
+      "choices": [
+        "Take the Board pack",
+        "Leave the pack"
+      ],
+      "results": [
+        "+20 Intel. Tomorrow is an elite ambush.",
+        "The Board papers stay put."
+      ]
+    },
+    "IH4": {
+      "title": "The nephew",
+      "setup": "The nephew knows a shortcut, according to the nephew. He will explain it for the rest of the visit.",
+      "choices": [
+        "Befriend the nephew",
+        "Decline"
+      ],
+      "results": [
+        "Your Chaperone gains 1 level this visit. The nephew has plenty to say.",
+        "You go on without him."
+      ]
+    },
+    "IH5": {
+      "title": "The synergy review",
+      "setup": "The Board’s report promises to make every department count for more. It has crossed out all the second chances.",
+      "choices": [
+        "Accept the review",
+        "Decline"
+      ],
+      "results": [
+        "Every department counts one higher this visit. Lose your rerolls.",
+        "You keep your current departments and rerolls."
+      ]
+    },
+    "R1": {
+      "title": "Head Office is calling",
+      "setup": "Your own boss calls with two Executive cards on their desk. The first time here earns an Album stamp.",
+      "choices": [
+        "Choose an Executive card",
+        "Walk past"
+      ],
+      "results": [
+        "Choose 1 of 2 Executive cards.",
+        "You leave the cards on the desk."
+      ]
+    },
+    "R2": {
+      "title": "The golden stapler",
+      "setup": "This stapler has a gem where the refill should go. The first time here earns an Album stamp.",
+      "choices": [
+        "Take the legendary Trinket",
+        "Walk past"
+      ],
+      "results": [
+        "Get a legendary Trinket. Future passive picks grant 1 extra copy this visit, up to the caps.",
+        "The stapler stays where it is."
+      ]
+    },
+    "R3": {
+      "title": "The time clock",
+      "setup": "The clock has a punch slot for yesterday. The first time here earns an Album stamp.",
+      "choices": [
+        "Clock back to yesterday",
+        "Walk past"
+      ],
+      "results": [
+        "Replay yesterday with a new roll. You can do this once.",
+        "You leave yesterday as it was."
+      ]
+    },
+    "R4": {
+      "title": "The defector",
+      "setup": "A rival employee has packed one desk plant and a resignation note. The first time here earns an Album stamp.",
+      "choices": [
+        "Recruit the defector",
+        "Walk past"
+      ],
+      "results": [
+        "A new Field Agent look joins the roster. Record a Headhunting Album entry.",
+        "You leave them to their plans."
+      ]
+    },
+    "R5": {
+      "title": "The doppelganger",
+      "setup": "One of your Nemesis’s team has shown up in your clothes. The first time here earns an Album stamp.",
+      "choices": [
+        "Fight your double",
+        "Walk past"
+      ],
+      "results": [
+        "Fight a mirror of your build for a Rare chest.",
+        "You leave them wearing your clothes."
+      ]
+    },
+    "R6": {
+      "title": "The office party",
+      "setup": "Everyone has been diverted to the punch bowl. The first time here earns an Album stamp.",
+      "choices": [
+        "Join the office party",
+        "Walk past"
+      ],
+      "results": [
+        "No fights for 3 days. Break Rooms heal 50% HP.",
+        "You leave the punch bowl to its queue."
+      ]
+    },
+    "S1": {
+      "title": "The server closet",
+      "setup": "The hidden door opens on a server rack that has been quietly drafting merger proposals.",
+      "choices": [
+        "Check for a Merger",
+        "Walk past"
+      ],
+      "results": [
+        "If an evolved active has its catalyst, get a Merger proposal now. Otherwise, take a Rare pick.",
+        "You leave the rack to its proposals."
+      ]
+    },
+    "S2": {
+      "title": "The supply bunker",
+      "setup": "Three pieces of Field Kit are laid out on a bench. The form asks you to leave two for the next visitor.",
+      "choices": [
+        "Pick a Field Kit item",
+        "Walk past"
+      ],
+      "results": [
+        "Take 1 of 3 Field Kit items, each Rare or better.",
+        "You leave the Field Kit on the bench."
+      ]
+    },
+    "S3": {
+      "title": "The executive washroom",
+      "setup": "The hidden washroom has hot water and a tray for forms that management would like to see again.",
+      "choices": [
+        "Use the washroom",
+        "Walk past"
+      ],
+      "results": [
+        "Heal to full HP and gain 1 Revise and resubmit.",
+        "You leave the washroom as you found it."
+      ]
+    },
+    "S4": {
+      "title": "Archive of rejected ideas",
+      "setup": "Someone has filed the proposals by how rarely anyone has dared to take one.",
+      "choices": [
+        "Choose an archived card",
+        "Walk past"
+      ],
+      "results": [
+        "Pick 1 of 3 from the rarest cards you have never taken.",
+        "You put the drawer back."
+      ]
+    },
+    "S5": {
+      "title": "The rival’s war room",
+      "setup": "The rival has left a wall chart of the CEO’s phases facing the door. The cover sheet says internal.",
+      "choices": [
+        "Read the wall chart",
+        "Walk past"
+      ],
+      "results": [
+        "+30 Intel. The CEO’s phases and rule are shown from now on.",
+        "You leave the chart on the wall."
+      ]
+    }
+  },
+  "elites": {
+    "brimstone:10": {
+      "name": "Head Caretaker",
+      "trait": "Locked Up",
+      "intro": "A shield goes across the door at closing time. So does the Head Caretaker."
+    },
+    "brimstone:20": {
+      "name": "Chief Clamper",
+      "trait": "Clamped",
+      "intro": "The doorman has found a clamp that fits a swinging arm."
+    },
+    "undertow:10": {
+      "name": "Night Courier",
+      "trait": "Double Delivery",
+      "intro": "Two deliveries. One knock on the door."
+    },
+    "undertow:20": {
+      "name": "Sorting Supervisor",
+      "trait": "Return to Sender",
+      "intro": "The supervisor sends every complaint back by the route it came."
+    },
+    "ossuary:10": {
+      "name": "The Notary",
+      "trait": "Witnessed",
+      "intro": "The notary is authorised to sign an aide back into good health."
+    },
+    "ossuary:20": {
+      "name": "Junior Partner",
+      "trait": "Billable",
+      "intro": "Even the strength he takes from you goes on the timesheet."
+    },
+    "gildmaw:10": {
+      "name": "The Sommelier",
+      "trait": "Pairing",
+      "intro": "The house recommends a charm with whatever you were about to do."
+    },
+    "gildmaw:20": {
+      "name": "Head of Private Wealth",
+      "trait": "Compound",
+      "intro": "Principal and health both accrue while you watch."
+    },
+    "slagworks:10": {
+      "name": "Senior Engineer",
+      "trait": "Hotfix",
+      "intro": "The engineer opens with a hit that should have had a release note."
+    },
+    "slagworks:20": {
+      "name": "Foundry Foreman",
+      "trait": "Crunch",
+      "intro": "The foreman is halfway through a very long shift."
+    },
+    "spire:10": {
+      "name": "Associate Consultant",
+      "trait": "Reframe",
+      "intro": "The presentation describes your attack as an area for reduction."
+    },
+    "spire:20": {
+      "name": "Brand Director",
+      "trait": "Rebrand",
+      "intro": "The director can remove every mark that clashes with the new brand."
+    },
+    "pandemonium:10": {
+      "name": "Team Leader, Inbound",
+      "trait": "Please Hold",
+      "intro": "Nobody instructed the team leader to use an indoor voice."
+    },
+    "pandemonium:20": {
+      "name": "HR Business Partner",
+      "trait": "Policy",
+      "intro": "Please consult the poison policy before contacting HR."
+    },
+    "holdings:10": {
+      "name": "The Chairman's Nephew",
+      "trait": "Entitled",
+      "intro": "The young man was given a management howl and someone else's desk."
+    },
+    "holdings:20": {
+      "name": "Company Secretary",
+      "trait": "Minutes",
+      "intro": "The auditor has one eye on the minutes and several on you."
+    },
+    "ambush:the_auditor": {
+      "name": "The Auditor",
+      "trait": "Counter",
+      "intro": "Any hit submitted without a receipt comes straight back."
+    },
+    "ambush:the_mystery_mimic": {
+      "name": "The Mystery Mimic",
+      "trait": "Drain",
+      "intro": "The accountant keeps its petty cash in a drawer with teeth."
+    },
+    "ambush:health_and_safety": {
+      "name": "Health and Safety",
+      "trait": "Area Magic",
+      "intro": "The safety demonstration covers the whole room."
+    },
+    "ambush:the_recruiter": {
+      "name": "The Recruiter",
+      "trait": "Charm",
+      "intro": "The recruiter has an opening and an unusually persuasive form."
+    },
+    "ambush:the_reorg": {
+      "name": "The Reorg",
+      "trait": "Poison",
+      "intro": "The new structure has been circulated through the air vents."
+    },
+    "ambush:the_night_shift": {
+      "name": "The Night Shift",
+      "trait": "Double Strike",
+      "intro": "The werewolf clocked in twice. Payroll would like a word."
+    }
+  },
+  "ceos": {
+    "brimstone": {
+      "intro": "One shield in the budget. Lights off. No critical hits for the first 6 actions.",
+      "phase2": "Redundancy Round begins. Please return any company property I happen to hit.",
+      "phase3": "We'll record any dents in the post-visit budget.",
+      "defeat": "Cancel my parking permit. Leave my name on the energy savings.",
+      "victory": "The visit is closed. You may keep your torch."
+    },
+    "undertow": {
+      "intro": "Express service. Two strikes per delivery. My aide gets one return trip.",
+      "phase2": "Backflow procedure. Every hit brings some of the sluice with it.",
+      "phase3": "The manifest has room for one last signature.",
+      "defeat": "Please sign here. That's proof of my departure, for my records.",
+      "victory": "I'll file your report with outgoing post. We do deliver."
+    },
+    "ossuary": {
+      "intro": "Objection. Your actions may be returned by counsel. Workplace Incidents are in session.",
+      "phase2": "I am raising a colleague under established precedent.",
+      "phase3": "The clerk may start a new page for the closing arguments.",
+      "defeat": "Objection overruled. I'll write the judgment myself, since I have the pen.",
+      "victory": "This hearing is adjourned. You have leave to go."
+    },
+    "gildmaw": {
+      "intro": "My fortune grows as we speak. Each hit you take costs 5 petty cash.",
+      "phase2": "Margin Call. I will require a little more of your working capital.",
+      "phase3": "The cashier would like to know whose account this goes on.",
+      "defeat": "Close my account. The bread still goes on the house.",
+      "victory": "I'll have the coat check bring your things. The meeting is concluded."
+    },
+    "slagworks": {
+      "intro": "The hot patch hits the whole room. Your first skill is delayed one action. I'll open a ticket.",
+      "phase2": "Rolling back. One heal, then a critical hit on restart.",
+      "phase3": "I've assigned the ticket to the person still standing.",
+      "defeat": "Please mark me down as failed equipment. Skip the satisfaction survey.",
+      "victory": "Ticket closed. The door runs on a separate system."
+    },
+    "spire": {
+      "intro": "We've reframed your attack as an area for reduction. Department bonuses are off.",
+      "phase2": "Paradigm Shift. Look at this slide very carefully.",
+      "phase3": "Leave the last slide up for the minutes.",
+      "defeat": "Put the framework in the appendix. Give them the exit slide.",
+      "victory": "We have reached the end of the session. I'll send the deck."
+    },
+    "pandemonium": {
+      "intro": "Thank you for holding. Turn your headset down. The service agreement reduces your speed by 15%.",
+      "phase2": "Escalation team speaking. You may hear several strikes on this call.",
+      "phase3": "Keep your reference number handy. We are still on the same call.",
+      "defeat": "Your call has ended. Keep the reference number if you want a record of it.",
+      "victory": "This call is complete. There is no survey."
+    },
+    "holdings": {
+      "intro": "Two former CEOs will see you first. Workplace Incidents are active. Keep a copy for the board.",
+      "phase2": "Hostile Takeover. I will be using your leading active skill in my portfolio.",
+      "phase3": "Keep your notes. The board can pay for its own copy.",
+      "defeat": "You audited the portfolio. Take the board pack, including the page about us.",
+      "victory": "The meeting is over. You may take your papers with you."
+    }
+  },
+  "report": {
+    "headlines": [
+      "Field Notes Filed",
+      "Audit Record Filed",
+      "Findings for the Board",
+      "Visit Claims Filed",
+      "Site Papers Received",
+      "Observations on File",
+      "Minutes from the Field",
+      "Visit Entered in Register",
+      "Rival Dossier Updated",
+      "Inspection Papers Filed",
+      "Report with Attachments",
+      "Field Evidence Logged"
+    ],
+    "stopLines": [
+      "The report is filed. This is a good place to stop.",
+      "You can close the folder here.",
+      "The visit is complete. The paperwork can wait.",
+      "This is a good place to take a break.",
+      "You can leave the next visit for another time.",
+      "End of the visit. A good place to put the pen down."
+    ]
+  }
+}

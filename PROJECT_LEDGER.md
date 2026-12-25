@@ -3796,6 +3796,241 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0160-live-001 — v0.16.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.16.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 0207291 (bundle index-pvDbl-FU.js) after 60 s. Live phone smoke: 69 passed .
+
+<!-- change: 20261225-codex-town-t1-001 -->
+### 20261225-codex-town-t1-001 — Item 17 T1 Town street and first facades
+- Date 2026-12-25 America/Chicago. Codex, branch `codex/town-t1` from Claude’s `afeb449`.
+- Delivered 33 exact-size lossless alpha WebPs and corresponding PNG masters for the Elevator, Tavern, Head Office, lot, signposts and street kit. The [street proof](art-source/town-library/gallery/t1-street.webp) shows both lighting states at half size.
+- The new validator passed all 33 files. Sky, ridge, road and bunting wrap with exactly matching four-pixel strips. [Work log](worklogs/codex/20261225-codex-town-t1-001.md).
+- Ready for source review. Claude owns Town wiring, outlines and runtime grounding.
+
+<!-- change: 20261225-codex-town-t1-sync-001 -->
+### 20261225-codex-town-t1-sync-001 — synchronize Town T1 review branch
+- Date 2026-12-25 UTC. Codex, `codex/town-t1`.
+- Merged review base `72ec879`, keeping upstream and Town ledger records. No Town source art or runtime asset bytes changed.
+- The Town source and ledger validators passed. [Work log](worklogs/codex/20261225-codex-town-t1-sync-001.md).
+
+<!-- change: 20261225-codex-town-t1-sync-002 -->
+### 20261225-codex-town-t1-sync-002 — synchronize Town T1 review branch
+- Date 2026-12-25 UTC. Codex, `codex/town-t1`.
+- Merged review base `ec28f7b`, keeping upstream and Town ledger records. No Town source art or runtime asset bytes changed.
+- The Town source and ledger validators passed. [Work log](worklogs/codex/20261225-codex-town-t1-sync-002.md).
+
+<!-- change: 20261225-codex-town-t1-sync-003 -->
+### 20261225-codex-town-t1-sync-003 — synchronize Town T1 review branch
+- Date 2026-12-25 UTC. Codex, `codex/town-t1`.
+- Merged review base `6a32b1c`, keeping upstream and Town ledger records. No Town source art or runtime asset bytes changed.
+- The Town source and ledger validators passed. [Work log](worklogs/codex/20261225-codex-town-t1-sync-003.md).
+
+<!-- change: 20261225-codex-town-t2-001 -->
+### 20261225-codex-town-t2-001 — Item 17 T2 Town services
+- Date 2026-12-25 America/Chicago. Codex, branch `codex/town-t2` stacked on T1 and Claude’s 0.13.0 review base.
+- Delivered 31 exact-size lossless WebPs and PNG layers for the Forge, Treasury, Mergers, Temp Agency and Clinic. [Street and lighting proof](art-source/town-library/gallery/t2-street.webp) · [Animation proof](art-source/town-library/gallery/t2-motion.webp).
+- The batch and cumulative source validators passed 31 and 64 files. [Work log](worklogs/codex/20261225-codex-town-t2-001.md).
+- Ready for source review. Claude owns Town screen integration and device verification.
+
+<!-- change: 20261225-codex-town-t2-sync-001 -->
+### 20261225-codex-town-t2-sync-001 — synchronize Town T2 review branch
+- Date 2026-12-25 UTC. Codex, `codex/town-t2`.
+- Merged review base `31f5af6`, keeping upstream and Town ledger records. No Town source art or runtime asset bytes changed.
+- The Town source and ledger validators passed. [Work log](worklogs/codex/20261225-codex-town-t2-sync-001.md).
+
+<!-- change: 20261225-codex-town-t3-001 -->
+### 20261225-codex-town-t3-001 — Item 17 T3 Town civic facades and interiors
+- Date 2026-12-25 America/Chicago. Codex, branch `codex/town-t3` on T2.
+- Delivered 30 exact-size lossless WebPs and corresponding PNG layers for the Boardroom, Training, Archive, Shareholder Relations, Notice Board, Branch Offices and six interiors. [Street proof](art-source/town-library/gallery/t3-street.webp) · [Interior proofs](art-source/town-library/gallery/t3-interiors.webp).
+- Cumulative source validation passed all 94 Doc 59 files. The T3 validator passed 30 files, and the earlier assets were preserved. [Work log](worklogs/codex/20261225-codex-town-t3-001.md).
+- T1–T3 sources are ready for review. Claude owns game wiring and device verification.
+
+<!-- change: 20261225-codex-town-t3-sync-001 -->
+### 20261225-codex-town-t3-sync-001 — synchronize Town T3 review branch
+- Date 2026-12-25 UTC. Codex, `codex/town-t3`.
+- Merged review base `817353b`, keeping upstream and Town ledger records. No Town source art or runtime asset bytes changed.
+- The Town source and ledger validators passed. [Work log](worklogs/codex/20261225-codex-town-t3-sync-001.md).
+
+<!-- change: 20261225-claude-chatgpt-int-town-001 -->
+### 20261225-claude-chatgpt-int-town-001 — the Town wears doc 59's art (item 17 wiring)
+- Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int` from f3d6f58 (v0.16.0); not pushed. Follows the merges of #68, #70 and #73 (each reviewed against its predecessor's head; validator PASS 33 / 31 / 30, cumulative 94).
+- **Processed** with the existing processor (new `town` step) and **baked** with `bake-paper-outline.py` (20 base layers, 9 px on the 2× canvas, cut flat at the ground line). Lit layers become small overlays of the changed pixels; parts are cropped to their boxes; boxes in `artLibrary.json` `town`. The Town validator checks the masters and accepts the processed runtime.
+- **Wired:** `TOWN_ART` without stand-ins; base + lit (fades in when the building is centred or has something waiting) + animated parts (step swaps, smoke rise-and-fade, the lava pulse; only near the middle; frame 1 under Reduced motion); sky, ridge, road and bunting strips, signposts, benches, lamps and the lot. The CSS stand-ins are removed.
+- **Evidence:** tsc 0; v1-town, v1-system-lint, v1-a11y, v10-navigation 70 passed; processor test OK; bake check 612/612; build OK, dist +817 KB. **Issue:** the sky strip's wrap is smeared (visible at each tile seam). [Work log](worklogs/claude/20261225-claude-chatgpt-int-town-001.md).
+
+<!-- change: 20261225-codex-competitor-art-ca1-001 -->
+### 20261225-codex-competitor-art-ca1-001 — Item 18 CA-1 Competitor Analysis pilot
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/competitor-art` from Claude’s `72ec879`.
+- Delivered 21 Doc 58 source WebPs and 71 manifest entries. The pilot includes six UI kit files, twelve Sewer and Postal walk files, two Undertow CEO files and one atlas of eight Merger icons.
+- The source validator passes all 50 ordered jamb comparisons, the y560 walk floor, open door and report apertures, UI atlas order and CEO fill, baseline and gold checks. Reviewed the walk at 390 px and the UI and character art at phone scale. [Work log](worklogs/codex/20261225-codex-competitor-art-ca1-001.md).
+- Ready for creative review and runtime handoff to Claude. CA-2 through CA-5 remain held.
+
+<!-- change: 20261225-codex-competitor-art-ca1-sync-001 -->
+### 20261225-codex-competitor-art-ca1-sync-001 — CA-1 source-art ledger reconciliation
+- Date 2026-12-24 America/Chicago. Codex, PR #69 on `codex/competitor-art`.
+- Synchronized the topic to Claude’s v0.13.0 source `ec28f7b`. The only overlap was this ledger. The published CA-1 source art and the incoming product tree are both preserved.
+- The CA-1 validator and ledger guard pass. [Work log](worklogs/codex/20261225-codex-competitor-art-ca1-sync-001.md).
+
+<!-- change: 20261225-codex-competitor-art-ca1-sync-002 -->
+### 20261225-codex-competitor-art-ca1-sync-002 — CA-1 final handoff ledger reconciliation
+- Date 2026-12-24 America/Chicago. Codex, PR #69 on `codex/competitor-art`.
+- Reconciled the topic with Claude’s `6a32b1c` guidance test-timeout update. Both CA-1 ledger entries and the integration ledger are preserved.
+- The CA-1 source files and validator are byte-identical to the initial delivery. The validator and ledger gates pass. [Work log](worklogs/codex/20261225-codex-competitor-art-ca1-sync-002.md).
+
+<!-- change: 20261225-claude-chatgpt-int-ca1-001 -->
+### 20261225-claude-chatgpt-int-ca1-001 — Competitor Analysis CA-1 processed; the walk uses Undertow's panels (item 18 wiring)
+- Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. Follows the merge of #69 (validator PASS: 21 files, 71 ids).
+- **Processed** (new `competitor` step): walk panels and secret rooms into `stages/` at stage size, CEO strip and bust (baked), doors, 56 icons and the report kit into `competitor/`.
+- **Wired, in `ui/siteVisit/standIns.ts` only:** sewer and postal rooms are the four walk panels; the secret room is the sewer washroom; `STAND_INS.art` maps every other CA-1 id to its file. Logos, pins, Intel, tree nodes, day icons, cards, the report kit and the CEO wait for wave 2's screens.
+- **Evidence:** tsc 0; new `tests/ca1-art-wiring.test.ts` 3 passed; bake check 614/614; screenshot of an Undertow walk at 390 × 844. [Work log](worklogs/claude/20261225-claude-chatgpt-int-ca1-001.md).
+
+<!-- change: 20261225-codex-redesign-extras-001 -->
+### 20261225-codex-redesign-extras-001 — art: 23 redesign UI assets
+- 2026-12-25 UTC. Codex, queue item 20, branch `codex/redesign-extras`.
+- Added the Doc 60 §1 class chits, tickets, rank badges, paired star chests, Hostile Takeover raider strip, Dividend certificate and six supervisor busts. All 23 lossless masters have byte-identical runtime copies and named manifest records.
+- Evidence: cumulative UI kit validator passed, including 23 redesign pairs. 19 art tests passed. Reviewed on cream and basalt at display size. [Work log](worklogs/codex/20261225-codex-redesign-extras-001.md).
+- Open: Claude wires the art into the redesigned raid party strip, rewards, and Branch Offices.
+
+<!-- change: 20261225-codex-redesign-extras-sync-001 -->
+### 20261225-codex-redesign-extras-sync-001 — synchronize the redesign art review
+- 2026-12-25 UTC. Codex, queue item 20, PR #71.
+- Merged Claude’s `6a32b1c` into the topic branch. Kept both ledger histories and every UI art source and runtime file.
+- Evidence: cumulative UI kit validator and both ledger guards pass. [Work log](worklogs/codex/20261225-codex-redesign-extras-sync-001.md).
+
+<!-- change: 20261225-claude-chatgpt-int-extras-001 -->
+### 20261225-claude-chatgpt-int-extras-001 — doc 60 extras through the processor; supervisor busts on Branch Offices rows (item 20 wiring)
+- Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. Follows the merge of #71 (ui-kit validator PASS, 23 redesign pairs).
+- **Processed:** the ui-kit step copies the 23 extras byte for byte (kept by the processor; the validator's runtime-equals-master check holds).
+- **Wired:** Branch Offices rows show the branch supervisor's bust (doc 60 for the six originals, doc 57 for the seven new) once supervised; `supervisorPortraitUrl` covers all 13 themes. **Not wired (no screen):** class glyphs (no raid party strip yet), tickets, rank badges, star chest, the raider, the Dividend certificate.
+- **Evidence:** tsc 0; 15 tests passed (new `tests/redesign-extras-wiring.test.ts`, `pkgc-empire`). [Work log](worklogs/claude/20261225-claude-chatgpt-int-extras-001.md).
+
+<!-- change: 20261225-codex-paper-sfx-2-001 -->
+### 20261225-codex-paper-sfx-2-001 — Paper Sound Pack 2
+- Date: 2026-12-25 UTC. Codex, queue item 23, branch `codex/paper-sfx-2` from `6a32b1c`.
+- Implemented all 21 cue IDs explicitly named in Doc 62 §2, including the distinct d20 roll and landing, with C1 options and seeded Web Audio scheduling. Added the audition page and scoped tests. The queue summary says 22 and the binding table lists 21.
+- Evidence: independent Chromium verified all cue renders at 44.1 and 48 kHz. Town ambience measures −31.45 dB relative to the legacy tap in K-weighted RMS. The odometer and walk cadence, loop joins, tests and typecheck receipts are recorded in the [work log](worklogs/codex/20261225-codex-paper-sfx-2-001.md).
+
+<!-- change: 20261225-claude-chatgpt-int-sfx2-001 -->
+### 20261225-claude-chatgpt-int-sfx2-001 — sound pack 2 wired behind the Sound setting (item 23 wiring)
+- Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. Follows the merge of #75 (53 tests passed; 21 cue ids).
+- **Wired through `sound.ts`** like C1 (Sound setting, repeat gaps, `onSfx`): the prize stubs (`envelope_flip`, `reel_spin`, `reel_stop`, `jackpot` epic, `jam`); the Town's `town_bell` (going in), `building_open` (a building unfolds) and `town_ambience` (half volume, only while the Town is mounted and visible, off with Sound); the collect tally's `odometer_tick`/`odometer_land`; a contract renewal's `star_pop`.
+- **Not wired:** d20, bullseye, walk_step, field_report (Site Visit screen, wave 2); review_stamp, chest_star, takeover_hit, milestone, overtime_floor (Package A screens not built).
+- **Evidence:** tsc 0; 105 tests passed (new `tests/paper-sfx-2-wiring.test.ts`). [Work log](worklogs/claude/20261225-claude-chatgpt-int-sfx2-001.md).
+
+<!-- change: 20261225-codex-competitor-copy-001 -->
+### 20261225-codex-competitor-copy-001 — Competitor Analysis copy
+- Date: 2026-12-25 UTC. Actors: Codex and production_a. Queue item 22, [Doc 62 §1](docs/62_CHATGPT_WAVE3.md), branch `codex/competitor-copy`, base `6a32b1c` on `claude/focused-ptolemy-0g8hln`.
+- Delivered words for 8 rivals, 77 cards, 91 events, 22 elites, 8 CEOs, 12 report headlines and 6 gentle stop lines. Owned paths: `docs/copy/competitor-analysis.json`, `tools/copy/check-competitor-copy.mjs`, ledger and work log. No runtime or balance changes.
+- Evidence: checker `PASS: 224 entries`, five negative fixtures rejected, existing content/line-pool/site-visit gates passed 159/159. [Work log and stable card ID crosswalk](worklogs/codex/20261225-codex-competitor-copy-001.md).
+- Handoff: Claude maps the copy to runtime IDs and preserves ordered event outcomes. Runtime phone review follows integration.
+
+<!-- change: 20261225-codex-competitor-sim-001 -->
+### 20261225-codex-competitor-sim-001 — Competitor Analysis P7–P9 proposal simulator
+- Date: 2026-12-25 UTC. Codex, queue item 19, branch `codex/competitor-sim` from `ec28f7b`.
+- Models Doc 58's 77 cards, six sets, Mergers, Shred, 91 events, day-15 Lost Property, Field Kit effects, perks, Chaperone and Contract Terms. Combats run through the released battle engine. The simulator approximates draft combat hooks the engine does not yet support.
+- Evidence: five passing test cases including the 20-seed study, plus a passing focused TypeScript run. All eight expected-meta campaign rates land in band, pay holds at both speeds, and 223 event options meet the modeled EV bound. The pre-CEO Merger cohort leads matched random by 19.36 points.
+- Open: 15 of 40 balance guard rows miss, affecting class spread, winning-card concentration, three Contract Terms and the +7% meta estimate. The strict study surfaces each miss for Claude. [Work log](worklogs/codex/20261225-codex-competitor-sim-001.md).
+
+<!-- change: 20261225-codex-competitor-sim-sync-001 -->
+### 20261225-codex-competitor-sim-sync-001 — synchronize Competitor Analysis simulator review
+- Date: 2026-12-25 UTC. Codex, queue item 19, branch `codex/competitor-sim`, PR #72.
+- Merged Claude’s `6a32b1c` into the published topic. Resolved the shared ledger and preserved both parent histories and the simulator source bytes.
+- The focused simulator tests and strict TypeScript check pass. The prior 60-seed study on the same simulator source passed 29 of 40 balance guards. [Work log](worklogs/codex/20261225-codex-competitor-sim-sync-001.md).
+
+<!-- change: 20261225-codex-qa-v011-001 -->
+### 20261225-codex-qa-v011-001 — independent phone QA on live v0.12.0 and branch v0.13.0
+- Date: 2026-12-25 UTC. Actor: Codex. Queue item 21, `codex/qa-v011`. Report and screenshot evidence.
+- Four 30-minute fresh companies and 36 ten-minute fixture sessions at 390×844 and 360×740 in touch-enabled Chromium. One fresh run used 4× CPU throttling. All 40 reload comparisons kept the checked state, 3/3 cached offline reloads worked, and no online browser errors were recorded. The focused save and board suite passed 50 tests. Both additional live Competitor Analysis smoke cases passed.
+- The v0.13 build sheet hides the selected tile at both sizes. The audit also covers two hire labels, the Postal party header, Autopilot touch targets, and slow Roll feedback under CPU throttling. [Audit](docs/audits/61_QA_V011.md) · [Work log](worklogs/codex/20261225-codex-qa-v011-001.md).
+
+<!-- change: 20261225-claude-chatgpt-int-qa-001 -->
+### 20261225-claude-chatgpt-int-qa-001 — doc 61 QA findings triaged on v0.16.0 (no fixes)
+- Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. Follows the merge of #74.
+- **Rechecked on f3d6f58** at 390×844 and 360×740: **5 still present** (the build sheet covers the spotlit tile, major; the free-hire label; "Hired ✓" on the replacement card; 36 px Autopilot targets; crowded party portraits), **1 not reproducible here** (roll latency at 4× CPU; load average 40–47, no valid timing). Table in [docs/audits/61_QA_V011.md](docs/audits/61_QA_V011.md). [Work log](worklogs/claude/20261225-claude-chatgpt-int-qa-001.md).
+
+<!-- change: 20261225-claude-chatgpt-int-casim-001 -->
+### 20261225-claude-chatgpt-int-casim-001 — Competitor Analysis P7–P9 study re-run on today's tip (item 19 receipt)
+- Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. Follows the merge of #72.
+- 60 seeds per class, 5 tests passed. **23/40 guards pass** (the PR reported 29/40 on 6a32b1c; the released battle engine has moved since). Misses: Slagworks CEO 38.13%; class spread in 10 of 11 rows; card concentration (Hostile Takeover 84.5%); 4 of 5 Contract Terms; meta schedule +9.43%/chapter. Pay, Merger-vs-random (+35.1 pts) and event economics pass. [Work log](worklogs/claude/20261225-claude-chatgpt-int-casim-001.md).
+
+<!-- change: 20261225-codex-v1-art-001 -->
+### 20261225-codex-v1-art-001 — art: v1.0 scrapbook surfaces, stationery and emblems
+- Date: 2026-12-25 UTC. Codex for queue item 10, `codex/v1-art` from `882a6cb`.
+- Delivered 21 source WebPs (2,374,752 bytes) for Doc 48, plus the manifest, validator and display gallery. The Case Files frames have the existing `416 × 416` transparent portrait windows. Character and hero illustrations are on hold.
+- Evidence: `python3 -I art-source/v1-library/validate.py` → `PASS: 21 v1 WebPs, 37 manifest IDs, 20 sprite cells, 2 tileable assets, 2 exact portrait windows.` All 12 existing art validators pass. Reviewed the art against cream and basalt, 28 px emblems and both repeats. [Work log](worklogs/codex/20261225-codex-v1-art-001.md).
+- Next: Claude reviews source, generates runtime art and checks fit and contrast on the screens in Doc 48.
+
+<!-- change: 20261225-codex-v1-art-nemesis-001 -->
+### 20261225-codex-v1-art-nemesis-001 — art: Nemesis additions to the v1 library
+- Date: 2026-12-25 UTC. Codex, queue item 10, Doc 52 §2, `codex/v1-art` on PR #40. Synchronized with `6af5b2b`.
+- Added the dark-kraft B7 trophy with an exact 384 × 336 portrait opening and the B8 plum `NEMESIS DEFEATED` stamp. Updated manifest, validator, gallery and notes.
+- Evidence: `python3 -I art-source/v1-library/validate.py` → `PASS: 23 v1 WebPs, 39 manifest IDs, 20 sprite cells, 2 tileable assets, 3 exact portrait windows.` [Work log](worklogs/codex/20261225-codex-v1-art-nemesis-001.md).
+
+<!-- change: 20261225-claude-chatgpt-int-v1art-001 -->
+### 20261225-claude-chatgpt-int-v1art-001 — doc 48 v1.0 art processed and partly wired (item 10)
+- Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. Follows the merge of #40 (validator PASS: 23 WebPs, 39 ids).
+- **Processed:** new `v1_library` step, 39 files in `v1/`.
+- **Wired:** the ten Workplace Incident emblems (battle event cards), the Red Tape complaint (battle intro), Case Files' binder page, story and champion frames and CASE CLOSED stamp, the Remodel special-room chits; every one keeps its stand-in as the fallback.
+- **Not wired:** letterhead, the five other stamps and NEMESIS DEFEATED, seating chart, division tabs, mugshot wall, photo kit, permit and Remodel emblems, synergy thread and pin, the Nemesis trophy.
+- **Evidence:** tsc 0; 108 tests in the five affected files passed (two test files updated to the new art). [Work log](worklogs/claude/20261225-claude-chatgpt-int-v1art-001.md).
+
+<!-- change: 20261225-codex-share-card-001 -->
+### 20261225-codex-share-card-001 — tool: Franchise layout share card
+- Date: 2026-12-25 UTC. Codex for queue item 8, Doc 33 C5, `codex/v09-share-card` from `882a6cb`.
+- Added a deterministic print layout and a 1080 × 1350 PNG renderer for up to 40 route tiles. The code is shown in blocks of four and retained in full. The caller can share the PNG with the original code string.
+- Evidence: `npx vitest run tests/share-card.test.ts tests/v08-franchise.test.ts tests/v09-remodel.test.tsx --maxWorkers=2` → 3 files, 63 tests passed. `npm run build` passed. Chromium rendered a 40-tile, 127-character Franchise export on three canvas paths. All 12 existing art validators pass. [Work log](worklogs/codex/20261225-codex-share-card-001.md).
+- Next: Claude wires the standalone renderer into the Remodel Share action.
+
+<!-- change: 20261225-codex-share-card-scrapbook-001 -->
+### 20261225-codex-share-card-scrapbook-001 — style: scrapbook palette for Franchise share card
+- Date: 2026-12-25 UTC. Codex for queue item 8, Doc 52 §5, `codex/v09-share-card`, PR #41. Synchronized with `6af5b2b`.
+- Restyled the C5 PNG with white die-cut chits on the blueprint strip, mustard code box, Caveat Brush display and code, and Nunito body. Kept the share-card API and exact layout codes.
+- Evidence: three suites and 63 tests passed. TypeScript and production build passed. A 40-tile, 127-character export rendered and decoded at 1080 × 1350 on three canvas paths, and the result was reviewed at 390 px. [Work log](worklogs/codex/20261225-codex-share-card-scrapbook-001.md).
+
+<!-- change: 20261225-claude-chatgpt-int-share-001 -->
+### 20261225-claude-chatgpt-int-share-001 — the share card on Remodel's layout code (item 8)
+- Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. Follows the merge of #41.
+- Remodel's layout code section prepares the card before the tap and offers **Share card** (native share with the PNG and the code, else a download). Hidden where a canvas cannot draw. tsc 0; 31 tests passed (new `tests/share-card-remodel.test.ts`). Native share not tested on a device. [Work log](worklogs/claude/20261225-claude-chatgpt-int-share-001.md).
+
+<!-- change: 20261225-codex-v1-copy-pass-001 -->
+### 20261225-codex-v1-copy-pass-001 — copy: Doc 55 house-voice pass
+- Date: 2026-12-25 UTC. Codex, queue item 13, `codex/v1-copy-pass` from `6af5b2b`.
+- Revised 13 authorized content JSON files, with 380 generic lines, 320 class lines, 300 employee names, 12 room names per theme and a 121-row code-held table in the PR. The new class and room pools are ready for runtime wiring.
+- Evidence: full Vitest 1,684 passed, 75 skipped. Focused gates and regressions 245 passed. TypeScript and the UI-kit validator passed. [Work log](worklogs/codex/20261225-codex-v1-copy-pass-001.md).
+
+<!-- change: 20261225-codex-board-br1-001 -->
+### 20261225-codex-board-br1-001 — art: shared board kit and Foundry
+- Date: 2026-12-25 UTC. Codex for queue item 12, `codex/board-br1` from `0eb38e5`.
+- Added the Doc 53 shared kit, Foundry floor, hearth, three boss façades, path slabs, 12 props, 8 decals, source manifest, validator and mock board.
+- Evidence: `python3 -I art-source/board-library/validate.py` → `PASS: BR-1, shared kit and 1 biome, 11 source WebPs, 41 IDs, 24 stand-ups, 4 empty cells, 2 repeatable surfaces.` Both repeat surfaces and the requested display scales reviewed. [Work log](worklogs/codex/20261225-codex-board-br1-001.md).
+- Next: BR-2 starts when the BR-1 PR opens. Claude reviews and wires the library.
+
+<!-- change: 20261225-codex-board-br1-sync-001 -->
+### 20261225-codex-board-br1-sync-001 — sync Board Library BR-1 with Claude’s latest ledger
+- Date: 2026-12-25 UTC. Codex on `codex/board-br1`, merging `6af5b2b` into PR #43.
+- Preserved both append-only histories. The board source library is byte-identical to the initial BR-1 delivery.
+- Evidence: `python3 -I art-source/board-library/validate.py` and the ledger guard pass. [Work log](worklogs/codex/20261225-codex-board-br1-sync-001.md).
+
+<!-- change: 20261225-codex-board-br2-001 -->
+### 20261225-codex-board-br2-001 — art: five more diorama biome kits
+- Date: 2026-12-25 UTC. Codex, queue item 12, `codex/board-br2` on BR-1.
+- Delivered full Doc 53 source kits and tilted mocks for Basement, Crypt, Vault, Sewer and Tower.
+- Evidence: `python3 -I art-source/board-library/validate.py` → `PASS: BR-2, shared kit and 6 biomes, 41 source WebPs, 186 IDs, 104 stand-ups, 24 empty cells, 7 repeatable surfaces.` Reviewed the new repeats and the required display sizes. [Work log](worklogs/codex/20261225-codex-board-br2-001.md).
+
+<!-- change: 20261225-codex-board-br3-001 -->
+### 20261225-codex-board-br3-001 — art: modular Postal and Kitchen boards
+- Date: 2026-12-25 UTC. Codex, queue item 12, `codex/board-br3` on BR-2.
+- Added the full modular Postal and Kitchen sets with both B7 stop sheets and two mocks. The cumulative library now covers eight biomes and the shared kit.
+- Evidence: `python3 -I art-source/board-library/validate.py` → `PASS: BR-3, shared kit and 8 biomes, 55 source WebPs, 276 IDs, 136 stand-ups, 32 empty cells, 9 repeatable surfaces.` Reviewed both repeats and all new stop cells at 56 px. [Work log](worklogs/codex/20261225-codex-board-br3-001.md).
+- Next: Claude reviews the three stacked source PRs in order and verifies the boards in the runtime.
+
+<!-- change: 20261225-claude-chatgpt-int-boardkit-001 -->
+### 20261225-claude-chatgpt-int-boardkit-001 — doc 53 board kits processed (item 12); the renderer has no kit seam yet
+- Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. Follows the stack #43 -> #45 -> #46 (new-dungeon validator kept, manifests combined by id, both notes kept; PASS: 15 kits, 479 ids).
+- **Processed:** all 479 pieces to `boardkit/` (the shared kit's three `kit` pieces added to the processor). **Not wired:** BoardStage draws no kit art; the work log lists what the diorama needs (floor, slabs, stops, boss rooms, landmark, props, decals, shared kit, fog).
+- **Evidence:** tsc 0; `art-int-scenes` 12 passed (new 479-id check). [Work log](worklogs/claude/20261225-claude-chatgpt-int-boardkit-001.md).
+
+<!-- change: 20261225-claude-chatgpt-int-share-002 -->
+### 20261225-claude-chatgpt-int-share-002 — the share card draws only where OffscreenCanvas exists
+- Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Avoids jsdom's canvas "not implemented" noise in the suite; older browsers keep the code-only share. Full vitest before this: 133 files / 2027 tests passed, 76 skipped. [Work log](worklogs/claude/20261225-claude-chatgpt-int-share-002.md).
+
 <!-- change: 20261225-claude-ca-v2-p7-001 -->
 ### 20261225-claude-ca-v2-p7-001 — Competitor Analysis v2, P7: Build v2 (77 cards, sets, Mergers, Shred, pins, Epic pity, Auto presets)
 - Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent). On `v1-int` f8a32d4 (v0.15.0). Not pushed; version unchanged. Implements docs/58 §16 P7.
@@ -3880,6 +4115,52 @@ Each commit must include at least one new change marker. Include date/time with 
 - **The 4-seed table** is in docs/44 §8.4.
 - **Decisions:** in the [doc 43](docs/43_V1_PLAN.md) decisions log.
 - **Release gates** follow in release.sh. [Work log](worklogs/claude/20261225-claude-v0180-001.md).
+
+<!-- change: 20261225-claude-chatgpt-int-tip-001 -->
+### 20261225-claude-chatgpt-int-tip-001 — v0.17.0 and v0.18.0 merged into chatgpt-int; CA-1 drawn through wave 2's table
+- Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. Merges 8d2d865; only the ledger conflicted (both kept).
+- CA-1, keyed by doc 58 manifest ids in `STAND_INS.art`, now also draws the eight Merger icons and the day track (`days`). [Work log](worklogs/claude/20261225-claude-chatgpt-int-tip-001.md).
+
+<!-- change: 20261225-claude-chatgpt-int-gates-001 -->
+### 20261225-claude-chatgpt-int-gates-001 — chatgpt-int gates on the merged tree
+- Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. tsc 0; vitest 2105 passed / 77 skipped (143 files); LONG_GUARDS v10-balance 54 passed; build OK (dist +4.17 MB of art, entry chunk +108 KB vs 8d2d865); 16 validators, processor test, bake check and copy checker PASS; phone e2e 73 passed, 1 skipped. [Work log](worklogs/claude/20261225-claude-chatgpt-int-gates-001.md).
+
+
+<!-- change: 20261225-claude-v0190-001 -->
+### 20261225-claude-v0190-001 — version 0.19.0: ChatGPT's deliveries integrated (Town art, CA-1, extras, sound pack 2, copy, board kits, v1 art, share card)
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Fast-forwards** to the integration branch `chatgpt-int` (28f5aca, `20261225-claude-chatgpt-int-*`), which already contains v0.18.0. It merges, each checked against its intended predecessor:
+  - #68, #70, #73 (Town art);
+  - #69 (CA-1);
+  - #71 (extras);
+  - #75 (sound pack 2);
+  - #76 (Competitor Analysis copy, not yet applied);
+  - #72 (Competitor Analysis simulator);
+  - #74 (QA report, with triage added);
+  - #40 (v1 art);
+  - #41 (share card);
+  - #44 (copy pass);
+  - #43 → #45 → #46 (board kits, 479 ids).
+  #38 (item 5, HOLD) and #39 (a draft prototype) are not merged.
+- **Wiring:**
+  - the Town's buildings, lit layers, animations and street;
+  - the CA-1 stand-ins;
+  - supervisor busts on Branch Offices;
+  - pack 2 cues (prizes, Town, odometer);
+  - doc 48 emblems and Case Files;
+  - the share card in Remodel;
+  - the board kits processed to runtime.
+- [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) statuses are updated.
+- **The integration branch's gates:**
+  - tsc 0; build OK; 16 validators PASS;
+  - vitest 2105 passed;
+  - `LONG_GUARDS`: 54;
+  - phone suite: 73 passed.
+- **Sizes:** dist +4.17 MB of art; entry chunk +108 KB. [Work log](worklogs/claude/20261225-claude-v0190-001.md).
+<!-- change: 20261225-claude-v0180-live-001 -->
+### 20261225-claude-v0180-live-001 — v0.18.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.18.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages c425370 (bundle index-De4ixLdC.js) after 60 s. Live phone smoke: 73 passed .
 
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
@@ -4076,3 +4357,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source 8d2d865225d355bf8b561dcbd39773090a2892f6 (tree 2fb534a34f4dd92a1b801f66515f3a36463032e7) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 2031 tests (77 skipped), phone smoke 73/73. Previous deployment fee8917.
 - Milestone: The Crew economy: hiring about a third of the price, bulk Forge, Treasury and Tavern, keep-the-strongest merges with free-hire vouchers, more souls, Staff every desk
 - Evidence: [work log](worklogs/claude/20261225-claude-v0180-publish-001.md); live verification follows.
+
+<!-- change: 20261225-claude-v0190-publish-001 -->
+### 20261225-claude-v0190-publish-001 — Publish v0.19.0 to GitHub Pages
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.19.0 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source c7def1cbeeddece6d9693370e0429b24cc3c85d8 (tree 45398621c7805bd5957453dfddde32a64c2fc3c5) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 2105 tests (77 skipped), phone smoke 72/72. Previous deployment c425370.
+- Milestone: ChatGPT's deliveries: the Town art, Competitor Analysis art, sound pack 2, the copy pass, board kits, v1 art, the share card
+- Evidence: [work log](worklogs/claude/20261225-claude-v0190-publish-001.md); live verification follows.

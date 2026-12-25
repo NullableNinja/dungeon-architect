@@ -1,12 +1,12 @@
 {
-  "version": "0.18.0",
-  "milestone": "The Crew economy: hiring about a third of the price, bulk Forge, Treasury and Tavern, keep-the-strongest merges with free-hire vouchers, more souls, Staff every desk",
+  "version": "0.19.0",
+  "milestone": "ChatGPT's deliveries: the Town art, Competitor Analysis art, sound pack 2, the copy pass, board kits, v1 art, the share card",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "8d2d865225d355bf8b561dcbd39773090a2892f6",
-  "sourceTree": "2fb534a34f4dd92a1b801f66515f3a36463032e7",
-  "automatedTests": { "passed": 2031, "total": 2031, "skipped": 77, "phoneSmoke": "73/73" },
+  "sourceCommit": "c7def1cbeeddece6d9693370e0429b24cc3c85d8",
+  "sourceTree": "45398621c7805bd5957453dfddde32a64c2fc3c5",
+  "automatedTests": { "passed": 2105, "total": 2105, "skipped": 77, "phoneSmoke": "72/72" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "fee8917"
+  "previousDeployment": "c425370"
 }
