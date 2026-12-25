@@ -1,0 +1,579 @@
+{
+ "visit": {
+  "days": 30,
+  "endlessTo": 60,
+  "elites": [
+   10,
+   20
+  ],
+  "bossDay": 30,
+  "restBefore": 29,
+  "table": [
+   {
+    "kind": "enemy",
+    "faces": 8
+   },
+   {
+    "kind": "treasure",
+    "faces": 3
+   },
+   {
+    "kind": "shrine",
+    "faces": 2
+   },
+   {
+    "kind": "merchant",
+    "faces": 2
+   },
+   {
+    "kind": "mystery",
+    "faces": 4
+   },
+   {
+    "kind": "ambush",
+    "faces": 1
+   }
+  ],
+  "heroBase": 1.9,
+  "levelGrowthPct": 7,
+  "classKit": {
+   "knight": [
+    1,
+    1
+   ],
+   "paladin": [
+    1,
+    1
+   ],
+   "cleric": [
+    1.2,
+    1.1
+   ],
+   "rogue": [
+    0.95,
+    1
+   ],
+   "ranger": [
+    1.35,
+    1.1
+   ],
+   "barbarian": [
+    1.15,
+    1
+   ],
+   "mage": [
+    1.55,
+    1.05
+   ],
+   "bard": [
+    1.45,
+    1.9
+   ]
+  },
+  "dayGrowth": 1.052,
+  "chapterStep": 1.4,
+  "enemyHp": 1,
+  "enemyHit": 1.55,
+  "elite": {
+   "hp": 2.4,
+   "hit": 1.2
+  },
+  "boss": {
+   "hp": 6,
+   "hit": 1.45
+  },
+  "ambush": {
+   "hp": 2.2,
+   "hit": 1.15
+  },
+  "xpKill": 10,
+  "xpElite": 45,
+  "xpBoss": 90,
+  "xpBase": 25,
+  "xpStep": 12,
+  "levelHealPct": 15,
+  "shrineHealPct": 35,
+  "restHealPct": 60,
+  "merchantHealPct": 40,
+  "activeSlots": 4,
+  "rerolls": 2,
+  "seniorityPct": 3,
+  "rePerDay": 0.025,
+  "rePerDayOvertime": 0.035,
+  "reElite": 0.12,
+  "reBoss": 0.4,
+  "reBoss2": 0.6
+ },
+ "seeds": 60,
+ "rows": [
+  {
+   "label": "ch1 greedy seniority 0 (a first visit, Auto-pick)",
+   "runs": 480,
+   "p10": 19,
+   "p25": 26,
+   "median": 30,
+   "p75": 32,
+   "p90": 46,
+   "reach10": 97.08,
+   "reach20": 87.71,
+   "reach30": 25.63,
+   "reach45": 10.21,
+   "reach60": 1.04,
+   "meanRe": 1.13,
+   "meanMin1x": 6.18,
+   "meanMin4x": 2.45,
+   "rePerMin1x": 0.18,
+   "rePerMin4x": 0.46,
+   "meanLevel": 7.81,
+   "meanFights": 14.54,
+   "meanPicks": 17.75,
+   "byClass": {
+    "knight": {
+     "median": 30,
+     "reach30": 28.33
+    },
+    "mage": {
+     "median": 30,
+     "reach30": 18.33
+    },
+    "cleric": {
+     "median": 30,
+     "reach30": 23.33
+    },
+    "rogue": {
+     "median": 30,
+     "reach30": 35
+    },
+    "ranger": {
+     "median": 28,
+     "reach30": 28.33
+    },
+    "barbarian": {
+     "median": 30,
+     "reach30": 18.33
+    },
+    "bard": {
+     "median": 30,
+     "reach30": 21.67
+    },
+    "paladin": {
+     "median": 30,
+     "reach30": 31.67
+    }
+   },
+   "hist": {
+    "10": 2.71,
+    "20": 2.08,
+    "30": 40.83,
+    "60": 2.29,
+    "1-9": 0.21,
+    "11-19": 7.29,
+    "21-29": 21.25,
+    "31-59": 23.33
+   }
+  },
+  {
+   "label": "ch1 random picks seniority 0 (no build)",
+   "runs": 480,
+   "p10": 17,
+   "p25": 21,
+   "median": 30,
+   "p75": 30,
+   "p90": 44,
+   "reach10": 94.38,
+   "reach20": 75.63,
+   "reach30": 23.54,
+   "reach45": 8.75,
+   "reach60": 1.88,
+   "meanRe": 1.06,
+   "meanMin1x": 6,
+   "meanMin4x": 2.35,
+   "rePerMin1x": 0.18,
+   "rePerMin4x": 0.45,
+   "meanLevel": 7.36,
+   "meanFights": 13.68,
+   "meanPicks": 16.53,
+   "byClass": {
+    "knight": {
+     "median": 30,
+     "reach30": 30
+    },
+    "mage": {
+     "median": 30,
+     "reach30": 20
+    },
+    "cleric": {
+     "median": 30,
+     "reach30": 15
+    },
+    "rogue": {
+     "median": 23,
+     "reach30": 16.67
+    },
+    "ranger": {
+     "median": 28,
+     "reach30": 21.67
+    },
+    "barbarian": {
+     "median": 30,
+     "reach30": 25
+    },
+    "bard": {
+     "median": 25,
+     "reach30": 18.33
+    },
+    "paladin": {
+     "median": 30,
+     "reach30": 41.67
+    }
+   },
+   "hist": {
+    "10": 4.79,
+    "20": 4.38,
+    "30": 33.96,
+    "60": 2.5,
+    "1-9": 0.83,
+    "11-19": 14.38,
+    "21-29": 18.13,
+    "31-59": 21.04
+   }
+  },
+  {
+   "label": "ch1 passives-only",
+   "runs": 480,
+   "p10": 10,
+   "p25": 16,
+   "median": 21,
+   "p75": 30,
+   "p90": 30,
+   "reach10": 83.33,
+   "reach20": 50.63,
+   "reach30": 3.13,
+   "reach45": 0.83,
+   "reach60": 0,
+   "meanRe": 0.7,
+   "meanMin1x": 4.89,
+   "meanMin4x": 1.85,
+   "rePerMin1x": 0.14,
+   "rePerMin4x": 0.38,
+   "meanLevel": 5.63,
+   "meanFights": 10.28,
+   "meanPicks": 12.16,
+   "byClass": {
+    "knight": {
+     "median": 26,
+     "reach30": 0
+    },
+    "mage": {
+     "median": 26,
+     "reach30": 3.33
+    },
+    "cleric": {
+     "median": 16,
+     "reach30": 1.67
+    },
+    "rogue": {
+     "median": 20,
+     "reach30": 6.67
+    },
+    "ranger": {
+     "median": 19,
+     "reach30": 3.33
+    },
+    "barbarian": {
+     "median": 27,
+     "reach30": 1.67
+    },
+    "bard": {
+     "median": 22,
+     "reach30": 6.67
+    },
+    "paladin": {
+     "median": 27,
+     "reach30": 1.67
+    }
+   },
+   "hist": {
+    "10": 13.75,
+    "20": 9.79,
+    "30": 29.58,
+    "60": 0,
+    "1-9": 2.92,
+    "11-19": 22.92,
+    "21-29": 17.92,
+    "31-59": 3.13
+   }
+  },
+  {
+   "label": "ch1 actives-first",
+   "runs": 480,
+   "p10": 18,
+   "p25": 22,
+   "median": 30,
+   "p75": 31,
+   "p90": 43,
+   "reach10": 96.88,
+   "reach20": 81.04,
+   "reach30": 25.21,
+   "reach45": 7.92,
+   "reach60": 3.13,
+   "meanRe": 1.09,
+   "meanMin1x": 5.63,
+   "meanMin4x": 2.27,
+   "rePerMin1x": 0.19,
+   "rePerMin4x": 0.48,
+   "meanLevel": 7.46,
+   "meanFights": 13.95,
+   "meanPicks": 16.94,
+   "byClass": {
+    "knight": {
+     "median": 30,
+     "reach30": 31.67
+    },
+    "mage": {
+     "median": 30,
+     "reach30": 13.33
+    },
+    "cleric": {
+     "median": 28,
+     "reach30": 18.33
+    },
+    "rogue": {
+     "median": 25,
+     "reach30": 25
+    },
+    "ranger": {
+     "median": 25,
+     "reach30": 25
+    },
+    "barbarian": {
+     "median": 30,
+     "reach30": 26.67
+    },
+    "bard": {
+     "median": 23,
+     "reach30": 16.67
+    },
+    "paladin": {
+     "median": 30,
+     "reach30": 45
+    }
+   },
+   "hist": {
+    "10": 2.71,
+    "20": 3.54,
+    "30": 26.46,
+    "60": 3.13,
+    "1-9": 0.42,
+    "11-19": 12.29,
+    "21-29": 29.38,
+    "31-59": 22.08
+   }
+  },
+  {
+   "label": "ch1 greedy seniority 5",
+   "runs": 480,
+   "p10": 26,
+   "p25": 30,
+   "median": 30,
+   "p75": 46,
+   "p90": 56,
+   "reach10": 98.96,
+   "reach20": 96.04,
+   "reach30": 41.88,
+   "reach45": 25.83,
+   "reach60": 5.21,
+   "meanRe": 1.46,
+   "meanMin1x": 7.33,
+   "meanMin4x": 2.92,
+   "rePerMin1x": 0.2,
+   "rePerMin4x": 0.5,
+   "meanLevel": 9.16,
+   "meanFights": 17.48,
+   "meanPicks": 21.44,
+   "byClass": {
+    "knight": {
+     "median": 30,
+     "reach30": 31.67
+    },
+    "mage": {
+     "median": 30,
+     "reach30": 41.67
+    },
+    "cleric": {
+     "median": 30,
+     "reach30": 35
+    },
+    "rogue": {
+     "median": 30,
+     "reach30": 48.33
+    },
+    "ranger": {
+     "median": 30,
+     "reach30": 41.67
+    },
+    "barbarian": {
+     "median": 30,
+     "reach30": 48.33
+    },
+    "bard": {
+     "median": 30,
+     "reach30": 48.33
+    },
+    "paladin": {
+     "median": 30,
+     "reach30": 40
+    }
+   },
+   "hist": {
+    "10": 1.04,
+    "20": 0.42,
+    "30": 44.58,
+    "60": 7.71,
+    "1-9": 0,
+    "11-19": 2.5,
+    "21-29": 9.58,
+    "31-59": 34.17
+   }
+  },
+  {
+   "label": "ch1 greedy seniority 10 (cap)",
+   "runs": 480,
+   "p10": 30,
+   "p25": 30,
+   "median": 39,
+   "p75": 57,
+   "p90": 60,
+   "reach10": 98.96,
+   "reach20": 98.96,
+   "reach30": 52.71,
+   "reach45": 42.29,
+   "reach60": 17.29,
+   "meanRe": 1.79,
+   "meanMin1x": 8.2,
+   "meanMin4x": 3.3,
+   "rePerMin1x": 0.22,
+   "rePerMin4x": 0.54,
+   "meanLevel": 10.27,
+   "meanFights": 19.88,
+   "meanPicks": 24.55,
+   "byClass": {
+    "knight": {
+     "median": 30,
+     "reach30": 33.33
+    },
+    "mage": {
+     "median": 48,
+     "reach30": 56.67
+    },
+    "cleric": {
+     "median": 30,
+     "reach30": 40
+    },
+    "rogue": {
+     "median": 48,
+     "reach30": 58.33
+    },
+    "ranger": {
+     "median": 50,
+     "reach30": 60
+    },
+    "barbarian": {
+     "median": 39,
+     "reach30": 58.33
+    },
+    "bard": {
+     "median": 50,
+     "reach30": 71.67
+    },
+    "paladin": {
+     "median": 30,
+     "reach30": 43.33
+    }
+   },
+   "hist": {
+    "10": 1.04,
+    "20": 0,
+    "30": 43.13,
+    "60": 21.25,
+    "1-9": 0,
+    "11-19": 0,
+    "21-29": 3.13,
+    "31-59": 31.46
+   }
+  },
+  {
+   "label": "ch2 greedy seniority 10",
+   "runs": 480,
+   "p10": 19,
+   "p25": 25,
+   "median": 30,
+   "p75": 31,
+   "p90": 46,
+   "reach10": 98.75,
+   "reach20": 84.58,
+   "reach30": 25,
+   "reach45": 10.21,
+   "reach60": 3.54,
+   "meanRe": 1.15,
+   "meanMin1x": 6.48,
+   "meanMin4x": 2.55,
+   "rePerMin1x": 0.18,
+   "rePerMin4x": 0.45,
+   "meanLevel": 8.62,
+   "meanFights": 14.72,
+   "meanPicks": 18.53,
+   "byClass": {
+    "knight": {
+     "median": 30,
+     "reach30": 20
+    },
+    "mage": {
+     "median": 30,
+     "reach30": 21.67
+    },
+    "cleric": {
+     "median": 27,
+     "reach30": 11.67
+    },
+    "rogue": {
+     "median": 30,
+     "reach30": 43.33
+    },
+    "ranger": {
+     "median": 30,
+     "reach30": 31.67
+    },
+    "barbarian": {
+     "median": 26,
+     "reach30": 20
+    },
+    "bard": {
+     "median": 30,
+     "reach30": 33.33
+    },
+    "paladin": {
+     "median": 30,
+     "reach30": 18.33
+    }
+   },
+   "hist": {
+    "10": 1.04,
+    "20": 3.54,
+    "30": 39.38,
+    "60": 4.58,
+    "1-9": 0.21,
+    "11-19": 10.63,
+    "21-29": 20.21,
+    "31-59": 20.42
+   }
+  }
+ ],
+ "mainRaid": {
+  "rePerRaid": 0.98,
+  "min1x": 5,
+  "min4x": 1.25,
+  "rePerMin1x": 0.2,
+  "rePerMin4x": 0.79
+ }
+}
