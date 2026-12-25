@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competitor Analysis: a Site Visit (prototype)</title>
+<!--
+  PROPOSAL PROTOTYPE for docs/54_ADVENTURER_MODE.md. Self-contained: no build step, open this file in a browser.
+  Art: copied unchanged from src/v04/art/v05 into ./assets. Fonts: Anton, Nunito, Patrick Hand (SIL OFL, from @fontsource).
+  The battle here is a small stand-in written for the prototype; the shipped mode would call src/v04/engine/battle.ts
+  (simulateBattle), which tools/sim/proposals/siteVisit.ts already drives for the balance numbers.
+  URL options: ?demo=1 plays the 10-day demo at once, ?rm=1 starts in reduced motion, ?speed=4, ?seed=abc, ?shot=NAME (screenshot helper).
+  Copy is a functional draft for the narrative owner.
+-->
+<style>
+@font-face { font-family: Anton; src: url(assets/anton-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: Nunito; font-weight: 700; src: url(assets/nunito-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: Nunito; font-weight: 900; src: url(assets/nunito-latin-900-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Patrick Hand'; src: url(assets/patrick-hand-latin-400-normal.woff2) format('woff2'); }
+:root {
+  --ink: #2a0d14; --ink-dim: #6b4a52; --paper: #f1e3d3; --paper-hi: #fff6e6; --manila: #d9b77e; --kraft: #b98b5a;
+  --plum: #2c1a22; --plum-2: #3d2530; --plum-3: #4f3140; --crimson: #8e1838; --hot: #c0245a; --gold: #e3ae50; --gold-ink: #6a4310;
+  --teal: #1f8f66; --mint: #3fd97f; --tomato: #e0553f; --arcane: #6b4fd0; --edge: #fffaf0;
+  --r-common: #7a7263; --r-rare: #2f74c8; --r-epic: #8a4fc9;
+  --t: 1; /* time scale, set by speed */
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: #1b1015 radial-gradient(circle at 50% 30%, #3a2430, #140b10 70%); font: 700 14px/1.35 Nunito, system-ui, sans-serif; color: var(--ink);
+  display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.wrap { display: flex; gap: 28px; align-items: center; padding: 16px; }
+.phone { width: 390px; height: 844px; border-radius: 46px; background: #0d0709; padding: 0; position: relative; overflow: hidden;
+  box-shadow: 0 0 0 10px #241419, 0 0 0 12px #4a2a30, 0 30px 60px rgba(0,0,0,.6); }
+#app { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--plum); overflow: hidden; }
+.side { width: 260px; color: #e8d7c8; font-size: 13px; }
+.side h1 { font: 400 26px/1.05 Anton, Impact, sans-serif; letter-spacing: .5px; color: var(--paper); margin: 0 0 8px; }
+.side p { margin: 0 0 10px; color: #cbb3a6; }
+.side kbd { background: #3d2530; border: 1px solid #6b4a52; border-radius: 4px; padding: 0 5px; }
+@media (max-width: 700px) { .side { display: none; } .wrap { padding: 0; } }
+
+/* ---------- HUD ---------- */
+.status { height: 34px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 26px; color: #e8d7c8; font-size: 12px; }
+.hud { flex: none; padding: 0 10px 6px; }
+.topline { display: flex; align-items: center; gap: 8px; }
+.icon-btn { width: 44px; height: 44px; flex: none; border-radius: 12px; border: 2px solid var(--edge); background: var(--plum-3); display: grid; place-items: center; box-shadow: 0 2px 0 #12070b; }
+.icon-btn svg { width: 24px; height: 24px; }
+.daytrack { flex: 1; height: 44px; border-radius: 22px; background: linear-gradient(#4f3140, #3d2530); border: 2px solid #6b4a52; display: flex; align-items: center; padding: 0 6px 0 12px; gap: 4px; position: relative; overflow: hidden; }
+.daytrack .lbl { font: 400 15px/1 Anton, sans-serif; color: var(--paper); letter-spacing: .5px; margin-right: 2px; }
+.daytrack .lbl small { display: block; font: 700 12px/1 Nunito, sans-serif; color: #cbb3a6; letter-spacing: 0; }
+.dt-line { position: absolute; left: 70px; right: 14px; top: 17px; height: 4px; background: #6b4a52; border-radius: 2px; }
+.dt { position: relative; width: 34px; flex: none; text-align: center; }
+.dt .ic { width: 26px; height: 26px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; background: #6b4a52; border: 2px solid var(--edge); }
+.dt .ic img { width: 20px; height: 20px; object-fit: contain; }
+.dt .n { font-size: 12px; color: #e8d7c8; line-height: 12px; margin-top: 1px; }
+.dt.today .ic { background: var(--gold); box-shadow: 0 0 0 3px rgba(227,174,80,.35); }
+.dt.today .n { color: var(--gold); }
+.dt.past .ic { background: #2a1a20; opacity: .75; }
+.dt.past .q { color: #cbb3a6; }
+.dt.past svg { stroke: #cbb3a6; }
+.dt .ic img.sheet1 { width: 24px; height: 24px; object-fit: cover; object-position: 0 0; }
+.dt .q { font: 400 15px/1 Anton, sans-serif; color: var(--ink); }
+.dt.unknown .ic { background: #4f3140; }
+.dt.unknown .q { color: #cbb3a6; }
+.dt.elite .ic { background: #e0553f; } .dt.boss .ic { background: var(--crimson); }
+.dt.gap { width: 16px; color: #cbb3a6; font: 400 15px/1 Anton, sans-serif; padding-bottom: 10px; }
+.stats { display: grid; grid-template-columns: 1fr 1.55fr .8fr .8fr; gap: 6px; margin-top: 6px; }
+.st { height: 30px; border-radius: 15px; background: #1a0d12; border: 2px solid #4f3140; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 2px; position: relative; overflow: hidden; color: var(--paper); font-size: 12px; }
+.st img { width: 26px; height: 26px; flex: none; position: relative; z-index: 1; }
+.st .bar { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#3fae5a, #23753a); width: 0; transition: width calc(.4s * var(--t)); }
+.st.hp .bar { background: linear-gradient(#e0553f, #a3233a); }
+.st span { position: relative; z-index: 1; white-space: nowrap; }
+.st .big { font: 900 12px/1 Nunito, sans-serif; }
+.lvl { font: 400 13px/1 Anton, sans-serif; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: var(--ink); display: grid; place-items: center; position: relative; z-index: 1; flex: none; }
+.st .pct { position: absolute; left: 3px; bottom: 0; font: 900 12px/1 Nunito; color: #fff; text-shadow: 0 1px 0 #000; z-index: 2; }
+
+/* ---------- scene ---------- */
+.scene { position: relative; flex: none; height: 390px; overflow: hidden; background: #3a2029; border-top: 3px solid #12070b; border-bottom: 3px solid #12070b; }
+.world { position: absolute; left: 0; top: 0; height: 100%; display: flex; will-change: transform; }
+.room { position: relative; width: 585px; height: 390px; flex: none; background-size: cover; background-position: center bottom; }
+.room::after { content: ''; position: absolute; right: -9px; top: 0; bottom: 0; width: 18px; z-index: 2;
+  background: linear-gradient(90deg, #12070b, #5a3a42 30%, #8c6a5a 50%, #5a3a42 70%, #12070b); box-shadow: 0 0 12px rgba(0,0,0,.6); }
+.sign { position: absolute; top: 18px; left: 50%; transform: translateX(-50%) rotate(-2deg); background: var(--paper); border: 2px solid var(--ink); border-radius: 4px; padding: 3px 10px;
+  font: 400 13px/1.1 Anton, sans-serif; letter-spacing: .5px; color: var(--ink); box-shadow: 0 3px 0 rgba(0,0,0,.35); white-space: nowrap; z-index: 1; }
+.sign::before, .sign::after { content: ''; position: absolute; top: -14px; width: 2px; height: 14px; background: #2a0d14; }
+.sign::before { left: 14px; } .sign::after { right: 14px; }
+.floorshade { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: linear-gradient(transparent, rgba(20,8,12,.35)); pointer-events: none; }
+.vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 60px rgba(0,0,0,.55); z-index: 6; }
+#hero { left: 34px; }
+.actor { position: absolute; bottom: 44px; width: 132px; height: 132px; z-index: 4; transition: transform calc(.25s * var(--t)) ease-out, opacity .3s; }
+.actor .spr { width: 132px; height: 132px; background-size: 264px 132px; background-repeat: no-repeat; filter: drop-shadow(0 6px 3px rgba(0,0,0,.35)); }
+.actor.flip .spr { transform: scaleX(-1); }
+.actor .shadow { position: absolute; left: 26px; right: 26px; bottom: -6px; height: 14px; border-radius: 50%; background: rgba(0,0,0,.35); z-index: -1; }
+.actor .hpb { position: absolute; left: 14px; right: 14px; bottom: -26px; height: 16px; border-radius: 8px; background: #1a0d12; border: 2px solid var(--edge); overflow: hidden; display: none; }
+.actor.fighting .hpb { display: block; }
+.actor .hpb i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#e0553f, #a3233a); transition: width calc(.25s * var(--t)); }
+.actor.foe .hpb i { background: linear-gradient(#b689ff, #6b4fd0); }
+.actor .hpb b { position: absolute; inset: 0; font: 900 12px/12px Nunito; color: #fff; text-align: center; text-shadow: 0 1px 0 #000; }
+.actor .tag { position: absolute; left: 50%; top: -18px; transform: translateX(-50%); white-space: nowrap; font: 900 12px/1 Nunito; color: var(--paper); background: rgba(26,13,18,.85); border: 1px solid #6b4a52; border-radius: 9px; padding: 2px 7px; }
+.actor.elite .tag { background: #e0553f; color: #fff; border-color: #fff; }
+.actor.boss .tag { background: var(--crimson); color: #fff; border-color: var(--gold); }
+.actor.back { bottom: 92px; transform: scale(.8); }
+.actor.back .tag { display: none; }
+.actor.back .hpb { bottom: auto; top: -10px; }
+.actor.big { width: 176px; height: 176px; } .actor.big .spr { width: 176px; height: 176px; background-size: 352px 176px; }
+.actor.big .shadow { left: 34px; right: 34px; }
+.walking .spr { animation: bob calc(.42s * var(--t)) ease-in-out infinite; }
+@keyframes bob { 0%,100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -7px; rotate: -3deg; } }
+.lunge-r { transform: translateX(46px); } .lunge-l { transform: translateX(-46px); }
+.hurt .spr { animation: hurt calc(.3s * var(--t)); }
+@keyframes hurt { 0% { filter: brightness(2.2) drop-shadow(0 6px 3px rgba(0,0,0,.35)); translate: 0 0; } 30% { translate: 6px 0; } 60% { translate: -4px 0; } 100% { filter: none; translate: 0 0; } }
+.ko { opacity: 0 !important; transition: opacity calc(.5s * var(--t)) !important; }
+.num { position: absolute; z-index: 8; font: 400 24px/1 Anton, sans-serif; color: #fff; -webkit-text-stroke: 1.5px #2a0d14; text-shadow: 0 2px 0 #2a0d14; pointer-events: none;
+  animation: rise calc(.9s * var(--t)) ease-out forwards; white-space: nowrap; }
+.num.crit { color: var(--gold); font-size: 32px; }
+.num.heal { color: var(--mint); }
+.num.skill { color: #ffb27a; }
+.num small { font: 900 12px/1 Nunito; -webkit-text-stroke: 0; display: block; text-align: center; }
+@keyframes rise { 0% { transform: translateY(8px) scale(.6); opacity: 0; } 15% { transform: translateY(0) scale(1.15); opacity: 1; } 100% { transform: translateY(-46px) scale(1); opacity: 0; } }
+.fx { position: absolute; z-index: 7; width: 96px; height: 96px; background-size: 384px 96px; pointer-events: none; animation: sheet calc(.36s * var(--t)) steps(4) forwards; }
+@keyframes sheet { from { background-position: 0 0; } to { background-position: -384px 0; } }
+.proj { position: absolute; z-index: 7; width: 64px; height: 64px; background-size: contain; background-repeat: no-repeat; pointer-events: none; transition: transform calc(.32s * var(--t)) ease-in; }
+.die { position: absolute; left: 50%; top: 30px; width: 96px; height: 96px; margin-left: -48px; z-index: 9; display: none; }
+.die .face { position: absolute; inset: 0; clip-path: polygon(50% 0, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%); background: linear-gradient(160deg, #fff6e6, #e6cfa8); display: grid; place-items: center; }
+.die .rim { position: absolute; inset: -4px; clip-path: polygon(50% 0, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%); background: var(--ink); }
+.die svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.die b { position: relative; font: 400 34px/1 Anton, sans-serif; color: var(--crimson); }
+.die.rolling { animation: tumble calc(.18s * var(--t)) linear infinite; }
+@keyframes tumble { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(180deg) scale(.9); } 100% { transform: rotate(360deg) scale(1); } }
+.die.land { animation: land calc(.3s * var(--t)) ease-out; }
+@keyframes land { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.rollchip { position: absolute; left: 50%; top: 134px; transform: translateX(-50%); z-index: 9; display: none; background: var(--paper); border: 2px solid var(--ink); border-radius: 18px; padding: 6px 14px; font: 900 14px/1 Nunito; white-space: nowrap; box-shadow: 0 3px 0 rgba(0,0,0,.4); }
+.rollchip .k { font: 400 16px/1 Anton, sans-serif; letter-spacing: .5px; }
+.banner { position: absolute; left: 0; right: 0; top: 70px; z-index: 10; text-align: center; display: none; pointer-events: none; }
+.banner .ribbon { display: inline-block; font: 400 34px/1 Anton, sans-serif; letter-spacing: 1px; color: #fff; padding: 10px 26px 12px; background: var(--crimson); border: 3px solid var(--edge);
+  transform: rotate(-3deg); box-shadow: 0 6px 0 rgba(0,0,0,.4); }
+.banner.win .ribbon { background: var(--teal); }
+.banner.gold .ribbon { background: var(--gold); color: var(--ink); }
+.banner .sub { display: block; font: 900 13px/1.2 Nunito; letter-spacing: 0; margin-top: 4px; }
+.pop { animation: popin calc(.35s * var(--t)) cubic-bezier(.2,1.6,.4,1); }
+@keyframes popin { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.intro-card { position: absolute; inset: 0; z-index: 11; display: none; background: rgba(20,8,12,.72); align-items: center; justify-content: center; }
+.intro-card .card { width: 330px; background: var(--paper); border: 3px solid var(--ink); border-radius: 10px; padding: 12px; display: flex; gap: 12px; align-items: center; box-shadow: 0 8px 0 rgba(0,0,0,.5); position: relative; transform: rotate(-1.5deg); }
+.intro-card img { width: 96px; height: 96px; border-radius: 8px; background: #e6cfa8; border: 2px solid var(--ink); object-fit: cover; object-position: left center; flex: none; }
+.intro-card h3 { margin: 0; font: 400 20px/1.05 Anton, sans-serif; letter-spacing: .3px; }
+.intro-card .kicker { font: 900 12px/1 Nunito; color: #fff; background: var(--crimson); display: inline-block; padding: 3px 8px; border-radius: 4px; margin-bottom: 5px; }
+.intro-card q { display: block; font: 400 16px/1.2 'Patrick Hand', cursive; margin-top: 5px; color: var(--ink-dim); }
+.tape { position: absolute; width: 90px; height: 22px; background: url(assets/theme_tape_masking.webp) center/cover; top: -11px; left: 50%; margin-left: -45px; transform: rotate(3deg); opacity: .95; }
+
+/* ---------- notes (story box) ---------- */
+.notes { flex: 1; min-height: 0; margin: 8px 10px 0; background: url(assets/theme_paper_lined.webp) 0 0/260px; border-radius: 6px; border: 2px solid #c9a979; position: relative; padding: 8px 12px 6px; box-shadow: 0 4px 0 rgba(0,0,0,.35); overflow: hidden; }
+.notes h2 { margin: 0 0 2px; font: 400 17px/1.1 Anton, sans-serif; letter-spacing: .4px; display: flex; justify-content: space-between; align-items: baseline; }
+.notes h2 small { font: 900 12px/1 Nunito; color: var(--ink-dim); letter-spacing: 0; }
+.notes ol { list-style: none; margin: 0; padding: 0; font: 400 17px/22px 'Patrick Hand', cursive; }
+.notes li { animation: fadein calc(.3s * var(--t)); }
+.notes li.dim { color: var(--ink-dim); }
+.notes li b { font-weight: 400; color: var(--crimson); }
+@keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* ---------- build row ---------- */
+.build { flex: none; display: flex; gap: 6px; padding: 8px 10px 0; align-items: center; min-height: 54px; }
+.build .lbl { font: 900 12px/1.1 Nunito; color: #cbb3a6; width: 44px; }
+.sk { width: 44px; height: 44px; border-radius: 10px; background: var(--plum-3); border: 2px solid #6b4a52; position: relative; display: grid; place-items: center; flex: none; }
+.sk img { width: 34px; height: 34px; object-fit: contain; }
+.sk.passive { background: #3a2a1a; border-color: #9c7a45; }
+.sk .lv { position: absolute; right: -4px; bottom: -4px; min-width: 20px; height: 18px; border-radius: 9px; background: var(--gold); color: var(--ink); font: 900 12px/18px Nunito; text-align: center; padding: 0 3px; border: 1px solid var(--ink); }
+.sk.evo { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(227,174,80,.4); }
+.sk.empty { border-style: dashed; background: transparent; }
+.dept { margin-left: auto; font: 900 12px/1.15 Nunito; color: #e8d7c8; text-align: right; max-width: 92px; }
+
+/* ---------- controls ---------- */
+.controls { flex: none; display: flex; gap: 8px; padding: 10px 10px 22px; align-items: center; }
+.toggle { height: 48px; min-width: 76px; border-radius: 14px; border: 2px solid var(--edge); background: var(--plum-3); color: var(--paper); font: 900 13px/1.05 Nunito; padding: 0 8px; box-shadow: 0 3px 0 #12070b; }
+.toggle[aria-pressed='true'] { background: var(--teal); }
+.seg { display: flex; border-radius: 14px; overflow: hidden; border: 2px solid var(--edge); box-shadow: 0 3px 0 #12070b; }
+.seg button { width: 44px; height: 44px; border: 0; background: var(--plum-3); color: var(--paper); font: 400 16px/1 Anton, sans-serif; }
+.seg button + button { border-left: 2px solid #12070b; }
+.seg button[aria-pressed='true'] { background: var(--gold); color: var(--ink); }
+.go { flex: 1; height: 52px; border-radius: 16px; border: 3px solid var(--edge); background: linear-gradient(#c0245a, #8e1838); color: #fff; font: 400 19px/1 Anton, sans-serif; letter-spacing: .6px; box-shadow: 0 4px 0 #3a0a18; }
+.go:disabled { background: #4f3140; color: #b79aa2; box-shadow: 0 4px 0 #1a0d12; cursor: default; }
+
+/* ---------- sheets ---------- */
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; display: none; flex-direction: column; background: var(--paper); border-top: 3px solid var(--ink); border-radius: 18px 18px 0 0;
+  padding: 14px 12px 24px; box-shadow: 0 -10px 30px rgba(0,0,0,.5); max-height: 520px; }
+.sheet.open { display: flex; animation: slideup calc(.3s * var(--t)) ease-out; }
+@keyframes slideup { from { transform: translateY(100%); } to { transform: none; } }
+.sheet h2 { margin: 0; font: 400 24px/1.05 Anton, sans-serif; letter-spacing: .4px; text-align: center; }
+.sheet .sub { text-align: center; font: 400 17px/1.2 'Patrick Hand', cursive; color: var(--ink-dim); margin: 2px 0 10px; }
+.cards { display: flex; flex-direction: column; gap: 8px; }
+.card-btn { display: flex; gap: 10px; align-items: center; text-align: left; min-height: 74px; border-radius: 10px; border: 2px solid var(--ink); background: var(--paper-hi); padding: 8px 10px; position: relative; box-shadow: 0 3px 0 rgba(42,13,20,.35); }
+.card-btn .art { width: 52px; height: 52px; flex: none; border-radius: 8px; background: #3d2530; display: grid; place-items: center; border: 2px solid var(--ink); }
+.card-btn .art img { width: 44px; height: 44px; object-fit: contain; }
+.card-btn .tx { flex: 1; min-width: 0; }
+.card-btn .nm { font: 400 17px/1.1 Anton, sans-serif; letter-spacing: .3px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.card-btn .nm, .card-btn .ef, .card-btn .fl { display: block; }
+.card-btn .nm { display: flex; }
+.card-btn .ef { font: 700 13px/1.25 Nunito; color: var(--ink); margin-top: 2px; }
+.card-btn .fl { font: 400 14px/1.15 'Patrick Hand', cursive; color: var(--ink-dim); }
+.rar { font: 900 12px/1 Nunito; color: #fff; padding: 2px 6px; border-radius: 4px; letter-spacing: 0; }
+.rar.common { background: var(--r-common); } .rar.rare { background: var(--r-rare); } .rar.epic { background: var(--r-epic); } .rar.pact { background: var(--crimson); }
+.deptag { font: 900 12px/1 Nunito; color: var(--ink-dim); border: 1px solid var(--ink-dim); padding: 1px 5px; border-radius: 4px; letter-spacing: 0; }
+.card-btn.auto { outline: 4px solid var(--gold); outline-offset: 1px; }
+.card-btn.chosen { background: #fff0c2; }
+.card-btn .stamp { position: absolute; right: 8px; top: 6px; font: 400 14px/1 Anton, sans-serif; color: var(--teal); border: 2px solid var(--teal); padding: 2px 6px; transform: rotate(8deg); letter-spacing: .5px; background: rgba(255,255,255,.7); }
+.row { display: flex; gap: 8px; margin-top: 10px; }
+.btn { flex: 1; min-height: 48px; border-radius: 12px; border: 2px solid var(--ink); background: var(--manila); font: 900 14px/1.15 Nunito; padding: 6px 10px; box-shadow: 0 3px 0 rgba(42,13,20,.35); }
+.btn.primary { background: var(--crimson); color: #fff; }
+.btn:disabled { opacity: .5; cursor: default; }
+.autobar { height: 4px; background: #e6cfa8; border-radius: 2px; margin-top: 10px; overflow: hidden; }
+.autobar i { display: block; height: 100%; width: 0; background: var(--gold); }
+.chest { width: 170px; height: 170px; margin: 4px auto; display: block; }
+.chest.shake { animation: shake calc(.12s * var(--t)) linear 4; }
+@keyframes shake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+.applicants { display: flex; gap: 8px; }
+.app { flex: 1; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper-hi); padding: 6px 4px 8px; text-align: center; min-height: 150px; box-shadow: 0 3px 0 rgba(42,13,20,.35); }
+.app[aria-pressed='true'] { background: #fff0c2; outline: 4px solid var(--gold); }
+.app .spr { width: 92px; height: 92px; margin: 0 auto; background-size: 184px 92px; transform: scaleX(-1); }
+.app .nm { font: 400 15px/1.1 Anton, sans-serif; } .app .cl { font: 900 12px/1.2 Nunito; color: var(--ink-dim); }
+.report-list { list-style: none; padding: 0; margin: 6px 0 0; }
+.report-list li { display: flex; align-items: center; gap: 10px; padding: 6px 2px; border-bottom: 1px dashed #c9a979; font: 900 14px/1.2 Nunito; }
+.report-list img { width: 30px; height: 30px; object-fit: contain; }
+.report-list .v { margin-left: auto; font: 400 18px/1 Anton, sans-serif; }
+.stampbig { display: block; width: 200px; margin: 0 auto -6px; transform: rotate(-6deg); }
+.menu-row { display: flex; align-items: center; justify-content: space-between; min-height: 52px; border-bottom: 1px dashed #c9a979; gap: 10px; }
+.menu-row label { font: 900 14px/1.2 Nunito; }
+.menu-row small { display: block; font: 700 12px/1.2 Nunito; color: var(--ink-dim); }
+.sw { width: 64px; height: 44px; border-radius: 22px; border: 2px solid var(--ink); background: #cbb3a6; position: relative; flex: none; }
+.sw::after { content: ''; position: absolute; left: 4px; top: 4px; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); transition: left .15s; }
+.sw[aria-checked='true'] { background: var(--teal); } .sw[aria-checked='true']::after { left: 24px; }
+.nudge { position: absolute; left: 50%; top: 172px; transform: translateX(-50%); z-index: 9; display: none; gap: 6px; }
+.nudge button { height: 48px; min-width: 86px; padding: 0 6px; white-space: nowrap; border-radius: 12px; border: 2px solid var(--edge); background: var(--plum-3); color: #fff; font: 900 13px/1 Nunito; box-shadow: 0 3px 0 #12070b; }
+.nudge button.red { background: #a3233a; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* reduced motion: no tumble, walk bob, lunge, shake, rise or slide; quick fades only */
+.rm .walking .spr, .rm .die.rolling, .rm .die.land, .rm .chest.shake, .rm .hurt .spr, .rm .pop, .rm .sheet.open { animation: none !important; }
+.rm .lunge-r, .rm .lunge-l { transform: none !important; }
+.rm .num { animation: fadeout calc(.9s * var(--t)) forwards; }
+@keyframes fadeout { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+.rm .world { transition: none !important; }
+.rm .fx, .rm .proj { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phone" role="application" aria-label="Competitor Analysis prototype, phone 390 by 844">
+    <div id="app">
+      <div class="status" aria-hidden="true"><span>9:41</span><span>Competitor Analysis</span></div>
+      <header class="hud">
+        <div class="topline">
+          <button class="icon-btn" id="menuBtn" aria-label="Menu: demo, new visit, reduced motion">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#f1e3d3" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div class="daytrack" id="daytrack" aria-label="Day track"></div>
+        </div>
+        <div class="stats" aria-label="Contractor stats">
+          <div class="st xp" title="Experience and level"><div class="bar" id="xpBar"></div><div class="lvl" id="lvl">1</div><span class="big" id="xpTx">0/25</span><span class="vh">experience</span></div>
+          <div class="st hp" title="Health"><div class="bar" id="hpBar"></div><img src="assets/ui_stat-hp.webp" alt=""><span class="big" id="hpTx">0/0</span><span class="pct" id="hpPct"></span></div>
+          <div class="st" title="Attack"><img src="assets/ui_stat-attack.webp" alt=""><span class="big" id="atkTx">0</span><span class="vh">attack</span></div>
+          <div class="st" title="Defence"><img src="assets/ui_stat-defence.webp" alt=""><span class="big" id="defTx">0</span><span class="vh">defence</span></div>
+        </div>
+      </header>
+      <section class="scene" id="scene" aria-label="The rival dungeon">
+        <div class="world" id="world"></div>
+        <div class="floorshade"></div>
+        <div class="actor flip" id="hero"><div class="shadow"></div><div class="spr"></div><div class="hpb"><i></i><b></b></div></div>
+        <div id="foes"></div>
+        <div class="die" id="die" aria-hidden="true"><div class="rim"></div><div class="face"><svg viewBox="0 0 100 100" fill="none" stroke="#c9a979" stroke-width="2"><path d="M50 18 L80 68 L20 68 Z M50 18 L50 0 M80 68 L95 75 M20 68 L5 75 M50 18 L5 25 M50 18 L95 25 M80 68 L50 100 M20 68 L50 100"/></svg><b id="dieN">20</b></div></div>
+        <div class="rollchip" id="rollchip" role="status"></div>
+        <div class="nudge" id="nudge" aria-label="Red Tape: bend the roll by one"></div>
+        <div class="banner" id="banner"><span class="ribbon"></span></div>
+        <div class="intro-card" id="introCard" role="dialog" aria-live="assertive"></div>
+        <div class="vignette"></div>
+      </section>
+      <section class="notes" aria-live="polite" aria-label="Field notes">
+        <h2><span id="notesTitle">Field notes</span><small id="cash">Petty cash 0</small></h2>
+        <ol id="log"></ol>
+      </section>
+      <section class="build" aria-label="The contractor's build"><span class="lbl">Build</span><div id="buildRow" style="display:flex;gap:6px"></div><span class="dept" id="deptTx"></span></section>
+      <nav class="controls" aria-label="Controls">
+        <button class="toggle" id="autoBtn" aria-pressed="true">Auto<br>on</button>
+        <div class="seg" role="group" aria-label="Speed">
+          <button data-speed="1" aria-pressed="true" aria-label="Speed 1x">1x</button><button data-speed="2" aria-pressed="false" aria-label="Speed 2x">2x</button><button data-speed="4" aria-pressed="false" aria-label="Speed 4x">4x</button>
+        </div>
+        <button class="go" id="goBtn">Next day</button>
+      </nav>
+      <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+    </div>
+  </div>
+  <aside class="side">
+    <h1>Competitor Analysis</h1>
+    <p>Your company hires an adventurer and sends them through a rival's dungeon for 30 business days. You watch their rolls, tweak their build at every promotion, and they file a report you can cash in.</p>
+    <p><b>Tap</b> Next day, a skill card or a choice. <b>Auto</b> plays itself and picks for you after a short pause, so you can still overrule it. <b>1x/2x/4x</b> speed. Menu: the 10-day demo, a full 30-day visit, reduced motion.</p>
+    <p>Keys: <kbd>Space</kbd> next day, <kbd>1</kbd>-<kbd>3</kbd> pick a card, <kbd>A</kbd> auto.</p>
+    <p style="font-size:12px;color:#9c8478">Proposal prototype for docs/54. The battle is a stand-in; the shipped mode would call the real engine. Art is the game's own (src/v04/art/v05).</p>
+  </aside>
+</div>
+<script>
+'use strict';
+// ------------------------------------------------------------------ utilities
+const $ = s => document.querySelector(s);
+const Q = new URLSearchParams(location.search);
+function rng(seedStr) { let h = 2166136261; for (const ch of seedStr) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } let s = h >>> 0;
+  return () => { s = (s + 0x6d2b79f5) >>> 0; let v = s; v = Math.imul(v ^ (v >>> 15), v | 1); v ^= v + Math.imul(v ^ (v >>> 7), v | 61); return ((v ^ (v >>> 14)) >>> 0) / 4294967296; }; }
+const A = n => `assets/${n}.webp`;
+const ABORT = Symbol('abort');
+const S = { speed: Number(Q.get('speed')) || 1, auto: true, rm: Q.get('rm') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches, token: 0, waiting: null, demo: false };
+function wait(ms) { const tk = S.token; return new Promise((res, rej) => setTimeout(() => (tk === S.token ? res() : rej(ABORT)), ms / S.speed * (S.rm ? .6 : 1))); }
+function check(tk) { if (tk !== S.token) throw ABORT; }
+
+// ------------------------------------------------------------------ content (draft copy for the narrative owner)
+const ROOMS = [
+  ['stages_basement-boss_mini', 'RECEPTION'], ['stages_sewer-battle', 'FACILITIES'], ['stages_postal-battle', 'MAILROOM'], ['stages_foundry-battle', 'ACCOUNTS PAYABLE'],
+  ['stages_kitchen-battle', 'BREAK ROOM'], ['stages_tower-battle', 'COMPLIANCE'], ['stages_crypt-boss_mid', 'RECORDS'], ['stages_basement-boss_final', 'CORNER OFFICE'],
+];
+const CONTRACTORS = [
+  { id: 'knight', name: 'Dame Asha', cls: 'Knight', sheet: 'characters_knight_a_01', hp: 560, atk: 30, def: 30, spd: 90, crit: 5, special: 'Shield up every 3rd swing', line: 'Ex-raider. Exit Interview referral. Brings her own shield.' },
+  { id: 'rogue', name: 'Agent Omar', cls: 'Rogue', sheet: 'characters_rogue_b_03', hp: 420, atk: 37, def: 16, spd: 125, crit: 20, special: 'Strikes twice every 3rd swing', line: 'On file since Dungeon 2. Claims mileage for every room.' },
+  { id: 'mage', name: 'Professor Mei', cls: 'Mage', sheet: 'characters_mage_a_02', hp: 420, atk: 40, def: 14, spd: 100, crit: 6, special: 'Hits everyone every 3rd swing', line: 'Downed in your Crypt. No hard feelings. Mostly.' },
+];
+const MON = {
+  goblin: { name: 'Goblin Grunt', sheet: 'monsters_goblin_grunt_a_01', flip: true, hp: 150, atk: 24, def: 10, spd: 100 },
+  slime: { name: 'Slime Intern', sheet: 'monsters_slime_intern_a_01', flip: true, hp: 220, atk: 14, def: 18, spd: 80 },
+  spider: { name: 'Spider HR', sheet: 'monsters_spider_hr_a_01', flip: false, hp: 120, atk: 22, def: 8, spd: 110 },
+  skeleton: { name: 'Skeleton Clerk', sheet: 'monsters_skeleton_clerk_a_01', flip: true, hp: 130, atk: 19, def: 8, spd: 90 },
+  imp: { name: 'Imp Marketing Rep', sheet: 'monsters_imp_marketing_a_01', flip: false, hp: 115, atk: 22, def: 6, spd: 115 },
+  mimic: { name: 'Mimic Accountant', sheet: 'monsters_mimic_accountant_a_01', flip: true, hp: 180, atk: 26, def: 14, spd: 85 },
+  minotaur: { name: 'Minotaur Middle Manager', sheet: 'monsters_minotaur_middle_manager_01', flip: false, hp: 420, atk: 30, def: 16, spd: 85, big: true },
+  lord: { name: 'The Rival Basement Lord', sheet: 'directors_basement', flip: true, hp: 1150, atk: 34, def: 22, spd: 85, big: true },
+};
+const LINES = {
+  enemy: ['{m} asks to see a work order. {h} does not have one.', '{m} blocks the corridor for "a quick sync".', '{m} has been told visitors are a threat to morale.', '{m} would like a word. Several words. With fists.'],
+  win: ['Victory. {m} files a grievance from the floor.', 'Victory. {m} goes on indefinite leave.', 'Victory. {m} will be fine. HR has a form for this.'],
+  treasure: 'Lost Property: a chest nobody has claimed since the last reorg.',
+  shrine: 'The Break Room. Someone\u2019s birthday cake. {h} takes a slice for morale.',
+  rest: 'The Break Room before the Corner Office. {h} reads every safety poster twice.',
+  merchant: 'Procurement\u2019s vending machine takes petty cash and complaints. Only one of those works.',
+  mystery: 'A Suggestion Box. The sign says 65% of suggestions are read.',
+  elite: 'ELITE: Middle Management. "I\u2019ll need you to circle back on that."',
+  boss: 'BOSS: The Rival Basement Lord. "Visitors sign in. You did not sign in."',
+  start: 'Day 1. Badge issued: VISITOR, escort required. No escort provided.',
+  ko: '{h} is escorted off the premises. The report gets filed anyway.',
+  level: 'Promotion pending. {h} needs a new skill on the timesheet.',
+};
+// Skills: the game's eight run skills (Lv 1-5, evolve at 5) and its run cards as passives.
+const SKILLS = {
+  fireball: { name: 'Fireball', art: 'effects_fireball', kind: 'active', dept: 'Facilities', every: 3, scale: 1.1, rarity: 'common', ef: 'Every 3rd swing: a hot take for 110% damage, and Burn.', fl: 'Hot take, delivered in person.' },
+  paper_cut: { name: 'Paper Cut', art: 'effects_paper_cut', kind: 'active', dept: 'Paperwork', every: 2, scale: .16, hits: 4, rarity: 'common', ef: 'Every 2nd swing: 4 cuts that Bleed.', fl: 'Death by a thousand memos.' },
+  ice_shard: { name: 'Ice Shard', art: 'effects_ice_shard', kind: 'active', dept: 'Facilities', every: 3, scale: .8, rarity: 'common', ef: 'Every 3rd swing: 80% damage, may Freeze a turn. Shatters on Burn.', fl: 'A frosty reception.' },
+  chain_lightning: { name: 'Chain Lightning', art: 'effects_chain_lightning', kind: 'active', dept: 'Compliance', every: 3, scale: .6, all: true, rarity: 'common', ef: 'Every 3rd swing: jumps to every foe for 60%.', fl: 'Forwarded to everyone on the thread.' },
+  arcane_memo: { name: 'Arcane Memo', art: 'effects_arcane_memo', kind: 'active', dept: 'Paperwork', every: 3, scale: 1.0, pierce: true, rarity: 'common', ef: 'Every 3rd swing: 100%, ignores defence.', fl: 'Mandatory reading.' },
+  meteor: { name: 'Meteor', art: 'effects_meteor', kind: 'active', dept: 'Facilities', every: 6, scale: 1.4, all: true, rarity: 'rare', ef: 'Every 6th swing: 140% to every foe.', fl: 'Rare, expensive, devastating.' },
+  mandatory_fun: { name: 'Mandatory Fun Day', art: 'ui_stat-attack', kind: 'passive', rarity: 'common', ef: '+12% attack.', fl: 'Team spirit has been weaponised.', apply: h => { h.atkPct += 12; } },
+  snack_stash: { name: 'Office Snack Stash', art: 'ui_stat-hp', kind: 'passive', rarity: 'common', ef: '+15% max HP.', fl: 'Collective health, individual crumbs.', apply: h => { h.hpPct += 15; } },
+  ergonomic: { name: 'Ergonomic Workshop', art: 'ui_stat-defence', kind: 'passive', rarity: 'common', ef: '+15% defence.', fl: 'Bend at the knees. Block at the elbows.', apply: h => { h.defPct += 15; } },
+  blood_donation: { name: 'Blood Donation', art: 'ui_stat-magic', kind: 'passive', rarity: 'common', ef: 'Heal 8% of the damage you deal.', fl: 'The benefit is unusually immediate.', apply: h => { h.lifesteal += 8; } },
+  pizza: { name: 'Free Pizza Friday', art: 'ui_stat-luck', kind: 'passive', rarity: 'common', ef: 'Heal 10% after every fight.', fl: 'Morale is round and tax deductible.', apply: h => { h.afterHeal += 10; } },
+  team_building: { name: 'Team Building', art: 'ui_stat-might', kind: 'passive', rarity: 'common', ef: '10% chance to swing twice.', fl: 'The second swing is a trust exercise.', apply: h => { h.double += 10; } },
+  termination: { name: 'Termination Notice', art: 'ui_stamp-written_off', kind: 'passive', rarity: 'rare', ef: 'Foes under 12% HP are let go.', fl: 'Expedited offboarding.', apply: h => { h.execute = 12; } },
+  hostile: { name: 'Hostile Takeover', art: 'ui_stat-crit', kind: 'passive', rarity: 'epic', ef: '+30% attack, -10% max HP.', fl: 'Synergy, with more swinging.', apply: h => { h.atkPct += 30; h.hpPct -= 10; } },
+};
+const DAY_ICON = { enemy: 'ui_stat-attack', treasure: 'ui_chest-rare_closed', merchant: 'ui_ui-gold', elite: 'monsters_minotaur_middle_manager_01', boss: 'theme_seal_horn_ember', start: 'ui_stat-card' };
+const SHORT = { enemy: 'Fight', treasure: 'Chest', shrine: 'Break Room', merchant: 'Shop', mystery: 'Mystery', ambush: 'Elite' };
+const KIND_NAME = { enemy: 'Department encounter', treasure: 'Lost Property', shrine: 'Break Room', merchant: 'Procurement', mystery: 'Mystery', ambush: 'Elite ambush', elite: 'Elite', boss: 'Boss', rest: 'Break Room', start: 'Onboarding' };
+// The d20 morning roll (doc 54 section 3): 1-8 encounter, 9-11 Lost Property, 12-13 Break Room, 14-15 Procurement, 16-19 Mystery, 20 ambush.
+const TABLE = [[8, 'enemy'], [11, 'treasure'], [13, 'shrine'], [15, 'merchant'], [19, 'mystery'], [20, 'ambush']];
+const kindOf = roll => TABLE.find(([hi]) => roll <= hi)[1];
+// The 10-day demo: scripted rolls so every beat appears once (the full visit rolls each day).
+const DEMO = { days: 10, plan: { 1: ['start'], 2: ['enemy', 4, ['goblin']], 3: ['treasure', 10], 4: ['enemy', 2, ['slime', 'spider']], 5: ['mystery', 17], 6: ['elite', 0, ['minotaur', 'skeleton']],
+  7: ['merchant', 14], 8: ['enemy', 6, ['imp', 'skeleton']], 9: ['rest'], 10: ['boss', 0, ['lord', 'goblin']] }, elites: [6], boss: 10, picks: ['fireball', 'chain_lightning', 'fireball', 'mandatory_fun', 'snack_stash', 'fireball', 'blood_donation'] };
+const FULL = { days: 30, elites: [10, 20], boss: 30, rest: 29 };
+
+// ------------------------------------------------------------------ state
+let R; // the run
+function newRun(contractor, demo, seed) {
+  const c = CONTRACTORS.find(x => x.id === contractor) || CONTRACTORS[0];
+  R = { c, demo, seed, rand: rng(seed), day: 0, level: 1, xp: 0, cash: 0, owned: {}, rerolls: 2, redTape: 1, kills: 0, elites: 0, bosses: 0, plan: demo ? DEMO : FULL, picksDone: 0, maxDay: demo ? DEMO.days : 60, log: [] };
+  R.hp = stats().hp;
+}
+function stats() {
+  const h = { atkPct: 0, hpPct: 0, defPct: 0, lifesteal: 0, afterHeal: 0, double: 0, execute: 0 };
+  for (const [id, n] of Object.entries(R.owned)) if (SKILLS[id].apply) for (let i = 0; i < n; i++) SKILLS[id].apply(h);
+  const g = (1 + .08 * (R.level - 1)) * (R.demo ? 1.15 : 1); // the demo's contractor is on seniority 5 (doc 54: +3% a level)
+  return { ...h, hp: Math.round(R.c.hp * g * (1 + h.hpPct / 100)), atk: Math.round(R.c.atk * g * (1 + h.atkPct / 100)), def: Math.round(R.c.def * g * (1 + h.defPct / 100)), spd: R.c.spd, crit: R.c.crit };
+}
+const xpNeed = () => 20 + 10 * (R.level - 1);
+function depts() { const d = {}; for (const id of Object.keys(R.owned)) if (SKILLS[id].dept) d[SKILLS[id].dept] = (d[SKILLS[id].dept] || 0) + 1; return d; }
+function skillPower() { let p = 1; for (const n of Object.values(depts())) p += n >= 3 ? .25 : n >= 2 ? .1 : 0; return p; }
+
+// ------------------------------------------------------------------ rendering
+const world = $('#world'), heroEl = $('#hero');
+function sheetBg(el, sheet) { el.querySelector('.spr').style.backgroundImage = `url(${A(sheet)})`; }
+function buildWorld() {
+  world.innerHTML = '';
+  const n = Math.ceil(R.maxDay / 2) + 3;
+  for (let i = 0; i < n; i++) { const [img, name] = ROOMS[i % ROOMS.length]; const d = document.createElement('div'); d.className = 'room'; d.style.backgroundImage = `url(${A(img)})`; d.innerHTML = `<span class="sign">${name}</span>`; world.appendChild(d); }
+  setWorld(0, true);
+}
+function setWorld(day, instant) { world.style.transition = instant || S.rm ? 'none' : `transform ${1.6 / S.speed}s ease-in-out`; world.style.transform = `translateX(${-Math.max(0, day - 1) * 270}px)`; }
+function hud() {
+  const s = stats(); R.hp = Math.min(R.hp, s.hp);
+  $('#lvl').textContent = R.level; $('#xpTx').textContent = `${R.xp}/${xpNeed()}`; $('#xpBar').style.width = `${Math.min(100, R.xp / xpNeed() * 100)}%`;
+  $('#hpTx').textContent = `${R.hp}/${s.hp}`; $('#hpBar').style.width = `${R.hp / s.hp * 100}%`; $('#hpPct').textContent = '';
+  $('#atkTx').textContent = s.atk; $('#defTx').textContent = s.def; $('#cash').textContent = `Petty cash ${R.cash}`;
+  const row = $('#buildRow'); row.innerHTML = '';
+  const ids = Object.keys(R.owned);
+  for (const id of ids) { const sk = SKILLS[id], n = R.owned[id]; row.insertAdjacentHTML('beforeend', `<div class="sk ${sk.kind === 'passive' ? 'passive' : ''} ${sk.kind === 'active' && n >= 5 ? 'evo' : ''}" title="${sk.name} level ${n}"><img src="${A(sk.art)}" alt="${sk.name}"><span class="lv">${n}</span></div>`); }
+  for (let i = ids.length; i < 5; i++) row.insertAdjacentHTML('beforeend', '<div class="sk empty" aria-hidden="true"></div>');
+  const d = Object.entries(depts()).filter(([, n]) => n >= 2);
+  $('#deptTx').textContent = d.length ? d.map(([k, n]) => `${k} x${n}: +${n >= 3 ? 25 : 10}% skills`).join(' ') : 'Pair a department: +10% skills';
+  dayTrack();
+}
+function dayIcon(kind, known) {
+  if (!known) return '<span class="q">?</span>';
+  if (kind === 'mystery') return '<span class="q">?</span>';
+  if (kind === 'shrine' || kind === 'rest') return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2a0d14" stroke-width="2.4"><path d="M5 8h11v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2M8 3c0 2 2 2 2 4M12 3c0 2 2 2 2 4"/></svg>';
+  if (kind === 'ambush') kind = 'elite';
+  return `<img ${kind === 'elite' ? 'class="sheet1"' : ''} src="${A(DAY_ICON[kind] || 'ui_stat-attack')}" alt="">`;
+}
+function fixedKind(day) {
+  const p = R.plan;
+  if (R.demo) return DEMO.plan[day] && ['elite', 'boss', 'rest', 'start'].includes(DEMO.plan[day][0]) ? DEMO.plan[day][0] : null;
+  const c = ((day - 1) % 30) + 1;
+  if (day === 1) return 'start';
+  if (c === 30) return 'boss'; if (p.elites.includes(c)) return 'elite'; if (c === p.rest) return 'rest';
+  return null;
+}
+function dayTrack() {
+  const el = $('#daytrack'); const total = R.demo ? DEMO.days : R.day > 30 ? 60 : 30;
+  let html = `<span class="lbl">DAY<small>${Math.max(1, R.day)}/${total}</small></span><div class="dt-line"></div>`;
+  const today = Math.max(1, R.day); const shown = [];
+  for (let d = Math.max(1, Math.min(today - 1, total - 4)); shown.length < 5 && d <= total; d++) shown.push(d);
+  let next = null; for (let d = shown[shown.length - 1] + 1; d <= total; d++) if (fixedKind(d) === 'boss' || fixedKind(d) === 'elite') { next = d; break; }
+  for (const d of shown) {
+    const fixed = fixedKind(d), rolled = R.kinds && R.kinds[d];
+    const kind = rolled || fixed; const known = !!kind;
+    const cls = d < today ? 'past' : d === today ? 'today' : '';
+    html += `<div class="dt ${cls} ${known ? '' : 'unknown'} ${kind === 'elite' || kind === 'ambush' ? 'elite' : ''} ${kind === 'boss' ? 'boss' : ''}" title="Day ${d}${kind ? ': ' + KIND_NAME[kind] : ''}"><div class="ic">${dayIcon(kind, known)}</div><div class="n">${d}</div></div>`;
+  }
+  if (next) { const k = fixedKind(next); html += `<span class="dt gap" aria-hidden="true">...</span><div class="dt ${k}" title="Day ${next}: ${KIND_NAME[k]}"><div class="ic">${dayIcon(k, true)}</div><div class="n">${next}</div></div>`; }
+  el.innerHTML = html;
+}
+function note(text, title) {
+  if (title) $('#notesTitle').textContent = title;
+  const ol = $('#log'); [...ol.children].forEach(li => li.classList.add('dim'));
+  ol.insertAdjacentHTML('beforeend', `<li>${text}</li>`);
+  while (ol.children.length > 4) ol.firstElementChild.remove();
+}
+const fill = (t, m) => t.replace(/\{h\}/g, R.c.name).replace(/\{m\}/g, m || '');
+function banner(text, cls = '', sub = '') { const b = $('#banner'); b.className = `banner ${cls}`; b.querySelector('.ribbon').innerHTML = `${text}${sub ? `<span class="sub">${sub}</span>` : ''}`; b.style.display = 'block'; b.querySelector('.ribbon').classList.remove('pop'); void b.offsetWidth; b.querySelector('.ribbon').classList.add('pop'); }
+const unbanner = () => { $('#banner').style.display = 'none'; };
+
+// ------------------------------------------------------------------ actors and battle
+function mkFoe(key, i, count, scale, tag) {
+  const m = MON[key]; const el = document.createElement('div');
+  el.className = `actor foe fighting ${m.flip ? 'flip' : ''} ${m.big ? 'big' : ''} ${tag || ''}`;
+  // One foe stands centre right; with two, the second waits behind and to the right (its HP bar above its head).
+  const x = count === 1 ? (m.big ? 200 : 228) : i === 0 ? (m.big ? 156 : 176) : 262;
+  if (i > 0) el.classList.add('back');
+  el.style.left = `${x}px`; el.style.zIndex = 5 - i;
+  el.innerHTML = `<div class="shadow"></div><div class="spr" style="background-image:url(${A(m.sheet)})"></div><span class="tag">${m.name}</span><div class="hpb"><i></i><b></b></div>`;
+  $('#foes').appendChild(el);
+  const hp = Math.round(m.hp * scale * (count > 1 ? .8 : 1));
+  return { key, name: m.name, el, hp, max: hp, atk: m.atk * scale * .85, def: m.def * Math.sqrt(scale), spd: m.spd, gauge: 0, frozen: 0, burn: 0, big: !!m.big, x };
+}
+function bar(u) { u.el.querySelector('.hpb i').style.width = `${Math.max(0, u.hp / u.max * 100)}%`; u.el.querySelector('.hpb b').textContent = `${Math.max(0, Math.round(u.hp))}`; }
+function heroBar() { const s = stats(); heroEl.querySelector('.hpb i').style.width = `${R.hp / s.hp * 100}%`; heroEl.querySelector('.hpb b').textContent = `${R.hp}/${s.hp}`; $('#hpTx').textContent = `${R.hp}/${s.hp}`; $('#hpBar').style.width = `${R.hp / s.hp * 100}%`; }
+let popK = 0;
+function popNum(x, y, text, cls = '') { const n = document.createElement('div'); n.className = `num ${cls}`; n.innerHTML = text; popK = (popK + 1) % 4; n.style.left = `${x + [-14, 12, -4, 20][popK]}px`; n.style.top = `${y + [0, 22, -18, 10][popK]}px`; $('#scene').appendChild(n); setTimeout(() => n.remove(), 1000 / S.speed + 200); }
+function fx(x, y, sheet) { if (S.rm) return; const f = document.createElement('div'); f.className = 'fx'; f.style.backgroundImage = `url(${A(sheet)})`; f.style.left = `${x}px`; f.style.top = `${y}px`; $('#scene').appendChild(f); setTimeout(() => f.remove(), 500 / S.speed + 100); }
+async function projectile(art, from, to) {
+  if (S.rm) return; const p = document.createElement('div'); p.className = 'proj'; p.style.backgroundImage = `url(${A(art)})`; p.style.left = `${from}px`; p.style.top = '205px';
+  $('#scene').appendChild(p); void p.offsetWidth; p.style.transform = `translateX(${to - from}px)`; await wait(330); p.remove();
+}
+const centre = u => (u === 'hero' ? 100 : u.x + (u.big ? 88 : 66));
+async function battle(keys, scale, tag) {
+  const tk = S.token; $('#foes').innerHTML = '';
+  const foes = keys.map((k, i) => mkFoe(k, i, keys.length, scale * (i > 0 && tag ? .7 : 1), i === 0 ? tag : ''));
+  heroEl.classList.add('fighting'); heroBar(); foes.forEach(bar);
+  foes.forEach(f => { f.el.style.transform = 'translateX(200px)'; f.el.style.opacity = 0; });
+  await wait(60); foes.forEach(f => { f.el.style.transition = S.rm ? 'none' : `transform ${.5 / S.speed}s ease-out, opacity .3s`; f.el.style.transform = ''; f.el.style.opacity = 1; });
+  await wait(600); foes.forEach(f => { f.el.style.transition = ''; });
+  const h = { gauge: 0, acts: 0 }; let rounds = 0; const s = stats(); const pow = skillPower();
+  const hit = (atk, def) => Math.max(1, Math.round(atk * 100 / (100 + def) * (0.9 + R.rand() * .2)));
+  const live = () => foes.filter(f => f.hp > 0);
+  async function damage(f, amt, cls, label) {
+    f.hp -= amt; bar(f); f.el.classList.remove('hurt'); void f.el.offsetWidth; f.el.classList.add('hurt');
+    popNum(centre(f) - 20, f.big ? 196 : 186, `${amt}${label ? `<small>${label}</small>` : ''}`, cls);
+    if (s.lifesteal && R.hp > 0) { R.hp = Math.min(s.hp, R.hp + Math.round(amt * s.lifesteal / 100)); heroBar(); }
+    if (f.hp > 0 && s.execute && f.hp / f.max * 100 < s.execute) { f.hp = 0; bar(f); popNum(centre(f) - 30, 140, 'LET GO', 'skill'); }
+    if (f.hp <= 0) { fx(centre(f) - 48, 200, 'fx_ko_puff'); f.el.classList.add('ko'); R.kills += 1; }
+  }
+  while (R.hp > 0 && live().length && rounds < 60) {
+    check(tk); rounds += 1;
+    // speed gauge: whoever reaches 1000 first acts
+    const all = [{ u: 'hero', spd: s.spd, ref: h }, ...live().map(f => ({ u: f, spd: f.spd, ref: f }))];
+    let best = all[0], t = Infinity; for (const a of all) { const tt = (1000 - a.ref.gauge) / a.spd; if (tt < t) { t = tt; best = a; } }
+    for (const a of all) a.ref.gauge += t * a.spd; best.ref.gauge -= 1000;
+    if (best.u === 'hero') {
+      h.acts += 1; const target = live()[0];
+      heroEl.classList.add('lunge-r'); heroEl.querySelector('.spr').style.backgroundPosition = '-132px 0';
+      await wait(160);
+      const special = h.acts % 3 === 0; const swings = (special && R.c.id === 'rogue' ? 2 : 1) + (R.rand() * 100 < s.double ? 1 : 0);
+      const targets = special && R.c.id === 'mage' ? live() : [target];
+      for (let k = 0; k < swings; k++) for (const f of targets) { if (f.hp <= 0) continue; const crit = R.rand() * 100 < s.crit; let d = hit(s.atk * (special && R.c.id === 'mage' ? .7 : 1), f.def); if (crit) d = Math.round(d * 1.6); fx(centre(f) - 48, 190, crit ? 'fx_crit_burst' : 'fx_hit_spark'); await damage(f, d, crit ? 'crit' : '', crit ? 'CRIT' : ''); }
+      if (special && R.c.id === 'knight') { R.hp = Math.min(s.hp, R.hp + Math.round(s.hp * .06)); heroBar(); popNum(90, 170, `+${Math.round(s.hp * .06)}<small>SHIELD</small>`, 'heal'); }
+      await wait(160); heroEl.classList.remove('lunge-r'); heroEl.querySelector('.spr').style.backgroundPosition = '0 0';
+      for (const [id, n] of Object.entries(R.owned)) {
+        const sk = SKILLS[id]; if (sk.kind !== 'active' || h.acts % sk.every !== 0 || !live().length) continue;
+        const mult = (1 + .25 * (Math.min(5, n) - 1)) * pow;
+        await projectile(sk.art, 120, centre(live()[0]) - 32);
+        const tg = sk.all ? live() : [live()[0]];
+        for (const [ti, f] of tg.entries()) { for (let k = 0; k < (sk.hits || 1); k++) { if (f.hp <= 0) break; const d = Math.max(1, Math.round(s.atk * sk.scale * mult * 100 / (100 + (sk.pierce ? 0 : f.def)))); await damage(f, d, 'skill', k === 0 && ti === 0 ? sk.name.toUpperCase() : ''); } if (id === 'fireball') f.burn = 3; if (id === 'ice_shard' && R.rand() < .3) f.frozen = 1; }
+        await wait(220);
+      }
+    } else {
+      const f = best.u;
+      if (f.burn > 0 && f.hp > 0) { f.burn -= 1; const d = Math.max(1, Math.round(f.max * .04)); await damage(f, d, 'skill', 'BURN'); if (f.hp <= 0) continue; }
+      if (f.frozen > 0) { f.frozen -= 1; popNum(centre(f) - 30, 150, 'FROZEN', 'skill'); await wait(300); continue; }
+      f.el.classList.add('lunge-l'); f.el.querySelector('.spr').style.backgroundPosition = f.big ? '-176px 0' : '-132px 0'; await wait(160);
+      const crit = R.rand() < .06; let d = hit(f.atk, s.def); if (crit) d = Math.round(d * 1.5);
+      R.hp = Math.max(0, R.hp - d); heroBar(); heroEl.classList.remove('hurt'); void heroEl.offsetWidth; heroEl.classList.add('hurt'); fx(84, 196, 'fx_hit_spark');
+      popNum(100, 180, `${d}${crit ? '<small>CRIT</small>' : ''}`, crit ? 'crit' : '');
+      await wait(160); f.el.classList.remove('lunge-l'); f.el.querySelector('.spr').style.backgroundPosition = '0 0';
+    }
+    await wait(170);
+  }
+  const won = R.hp > 0 && !live().length;
+  await wait(350);
+  heroEl.classList.remove('fighting');
+  if (won) { const heal = Math.round(stats().hp * stats().afterHeal / 100); if (heal) { R.hp = Math.min(stats().hp, R.hp + heal); popNum(100, 160, `+${heal}<small>PIZZA</small>`, 'heal'); } }
+  return won;
+}
+
+// ------------------------------------------------------------------ choices (tap, or Auto after a pause)
+function openSheet(html) { const sh = $('#sheet'); sh.innerHTML = html; sh.classList.add('open'); return sh; }
+function closeSheet() { $('#sheet').classList.remove('open'); }
+/** Waits for a tap on one of `buttons`; under Auto, takes `autoIndex` after `ms` (a visible bar counts it down). */
+function choose(buttons, autoIndex, ms = 1800) {
+  const tk = S.token;
+  return new Promise((res, rej) => {
+    let done = false; const bar = $('#sheet .autobar i');
+    const finish = (i, how) => { if (done) return; done = true; S.waiting = null; clearInterval(iv); res({ i, how }); };
+    buttons.forEach((b, i) => b.addEventListener('click', () => finish(i, 'tap')));
+    let t = 0; const step = 50;
+    const iv = setInterval(() => {
+      if (tk !== S.token) { clearInterval(iv); done = true; rej(ABORT); return; }
+      if (!S.auto) { if (bar) bar.style.width = '0'; return; }
+      if (autoIndex >= 0) buttons[autoIndex].classList.add('auto');
+      t += step * S.speed; if (bar) bar.style.width = `${Math.min(100, t / ms * 100)}%`;
+      if (autoIndex >= 0 && t >= ms) finish(autoIndex, 'auto');
+    }, step);
+    S.waiting = { pick: i => buttons[i] && finish(i, 'tap') };
+  });
+}
+function offer() {
+  const actives = Object.keys(R.owned).filter(id => SKILLS[id].kind === 'active').length;
+  const pool = Object.keys(SKILLS).filter(id => (R.owned[id] || 0) < 5 && (SKILLS[id].kind === 'passive' ? (R.owned[id] || 0) < 3 : (R.owned[id] || actives < 4)));
+  const out = []; while (out.length < 3 && pool.length) out.push(pool.splice(Math.floor(R.rand() * pool.length), 1)[0]);
+  if (R.demo) { const want = DEMO.picks[R.picksDone]; if (want && !out.includes(want)) out[0] = want; }
+  return out;
+}
+function autoPick(ids) {
+  if (R.demo) { const want = DEMO.picks[R.picksDone]; if (ids.includes(want)) return ids.indexOf(want); }
+  const sc = id => { const sk = SKILLS[id], n = R.owned[id] || 0; return sk.kind === 'active' ? (n ? 60 + 5 * n : 55) : sk.rarity === 'epic' ? 58 : 40 + (id === 'blood_donation' ? 10 : 0); };
+  let b = 0; ids.forEach((id, i) => { if (sc(id) > sc(ids[b])) b = i; }); return b;
+}
+function cardHtml(id, i) {
+  const sk = SKILLS[id], n = R.owned[id] || 0;
+  const lv = sk.kind === 'active' ? (n ? `Lv ${n} → ${n + 1}${n + 1 === 5 ? ' EVOLVES' : ''}` : 'NEW') : n ? `x${n + 1}` : 'NEW';
+  return `<button class="card-btn" data-i="${i}" aria-label="${sk.name}: ${sk.ef}"><span class="art"><img src="${A(sk.art)}" alt=""></span><span class="tx">
+    <span class="nm">${sk.name} <span class="rar ${sk.rarity}">${sk.rarity[0].toUpperCase() + sk.rarity.slice(1)}</span>${sk.dept ? `<span class="deptag">${sk.dept}</span>` : ''}<span class="deptag">${lv}</span></span>
+    <span class="ef">${sk.ef}</span><span class="fl">${sk.fl}</span></span></button>`;
+}
+async function skillPick(title, sub) {
+  let ids = offer();
+  for (;;) {
+    const sh = openSheet(`<h2>${title}</h2><div class="sub">${sub}</div><div class="cards">${ids.map(cardHtml).join('')}</div>
+      <div class="row"><button class="btn" id="reroll" ${R.rerolls ? '' : 'disabled'}>Revise and resubmit (${R.rerolls} left)</button></div><div class="autobar"><i></i></div>`);
+    const btns = [...sh.querySelectorAll('.card-btn')];
+    const { i, how } = await choose([...btns, sh.querySelector('#reroll')], autoPick(ids), 2200);
+    if (i === btns.length) { if (R.rerolls) { R.rerolls -= 1; note('Revise and resubmit: three new cards.'); } ids = offer(); continue; }
+    const id = ids[i]; btns[i].classList.add('chosen'); btns[i].insertAdjacentHTML('beforeend', `<span class="stamp">${how === 'auto' ? 'AUTO' : 'FILED'}</span>`);
+    await wait(500); closeSheet();
+    R.owned[id] = (R.owned[id] || 0) + 1; R.picksDone += 1;
+    if (id === 'snack_stash' || id === 'hostile') R.hp = Math.min(stats().hp, R.hp + Math.round(stats().hp * .15));
+    note(`${how === 'auto' ? 'Auto-picked' : 'Picked'} <b>${SKILLS[id].name}</b>${SKILLS[id].kind === 'active' ? ` (Lv ${R.owned[id]})` : ''}.`);
+    hud(); return id;
+  }
+}
+async function gainXp(xp) {
+  R.xp += xp; hud();
+  while (R.xp >= xpNeed()) {
+    R.xp -= xpNeed(); const before = stats().hp; R.level += 1; R.hp += stats().hp - before; R.hp = Math.min(stats().hp, R.hp + Math.round(stats().hp * .15));
+    hud(); banner(`LEVEL ${R.level}`, 'gold', 'Promotion pending'); note(fill(LINES.level)); await wait(900); unbanner();
+    await skillPick(`Level up! Lv ${R.level}`, 'Pick one for the build. Same skill again levels it up.');
+  }
+}
+
+// ------------------------------------------------------------------ the day
+async function walk() {
+  heroEl.classList.add('walking'); setWorld(R.day); await wait(S.rm ? 300 : 1600); heroEl.classList.remove('walking');
+}
+async function roll(forced) {
+  const die = $('#die'), n = $('#dieN'), chip = $('#rollchip');
+  let v = forced || 1 + Math.floor(R.rand() * 20);
+  die.style.display = 'block'; chip.style.display = 'none';
+  if (!S.rm) { die.className = 'die rolling'; for (let i = 0; i < 9; i++) { n.textContent = 1 + Math.floor(Math.random() * 20); await wait(70); } }
+  n.textContent = v; die.className = 'die land';
+  const show = () => { const k = kindOf(v); chip.innerHTML = `<span class="k">${v}</span> &middot; ${KIND_NAME[k]}`; chip.style.display = 'block'; return k; };
+  let kind = show(); await wait(700);
+  // Red Tape: bend the roll by one (the main game's token, one per 10 days). Only when the player is driving.
+  if (R.redTape > 0 && !S.auto && !R.demo) {
+    const nd = $('#nudge'); const lo = Math.max(1, v - 1), hi = Math.min(20, v + 1);
+    nd.innerHTML = `<button class="red" data-d="-1" aria-label="Spend Red Tape: ${lo}, ${KIND_NAME[kindOf(lo)]}">-1: ${lo}<br>${SHORT[kindOf(lo)]}</button><button data-d="0">Keep ${v}<br>(Red Tape ${R.redTape})</button><button class="red" data-d="1" aria-label="Spend Red Tape: ${hi}, ${KIND_NAME[kindOf(hi)]}">+1: ${hi}<br>${SHORT[kindOf(hi)]}</button>`;
+    nd.style.display = 'flex';
+    const d = await new Promise(res => { nd.querySelectorAll('button').forEach(b => b.addEventListener('click', () => res(Number(b.dataset.d)))); S.waiting = { pick: i => res([-1, 0, 1][i] ?? 0) }; });
+    S.waiting = null; nd.style.display = 'none';
+    if (d) { R.redTape -= 1; v = d < 0 ? lo : hi; n.textContent = v; kind = show(); note(`Red Tape filed. The roll is now <b>${v}</b>.`); await wait(600); }
+  }
+  await wait(300); die.style.display = 'none'; chip.style.display = 'none';
+  return { v, kind };
+}
+const scaleAt = d => Math.pow(1.055, d - 1);
+const pickMon = tier => { const pools = [['goblin', 'slime', 'spider', 'skeleton', 'imp'], ['goblin', 'spider', 'imp', 'mimic', 'skeleton']]; const p = pools[Math.min(1, tier)]; return p[Math.floor(R.rand() * p.length)]; };
+async function introCard(kicker, title, quote, img) {
+  const c = $('#introCard'); c.innerHTML = `<div class="card pop"><span class="tape"></span><img src="${A(img)}" alt=""><div><span class="kicker">${kicker}</span><h3>${title}</h3><q>${quote}</q></div></div>`;
+  c.style.display = 'flex'; await wait(2300); c.style.display = 'none';
+}
+async function chest(golden) {
+  const sh = openSheet(`<h2>${golden ? 'Golden chest' : 'Lost Property'}</h2><div class="sub">${golden ? 'The elite dropped its expense account.' : 'Unclaimed since the last reorg. Finders keepers.'}</div>
+    <button class="btn" id="chestBtn" style="background:transparent;border:0;box-shadow:none" aria-label="Open the chest"><img class="chest" id="chestImg" src="${A('ui_chest-rare_closed')}" alt="A closed chest"></button><div class="row"><button class="btn primary" id="openBtn">Open it</button></div><div class="autobar"><i></i></div>`);
+  await choose([sh.querySelector('#openBtn'), sh.querySelector('#chestBtn')], 0, 1400);
+  const img = sh.querySelector('#chestImg'); img.classList.add('shake'); await wait(520); img.src = A('ui_chest-rare_open'); img.alt = 'An open chest'; img.classList.remove('shake');
+  fx(150, 230, 'fx_confetti_burst');
+  const cash = golden ? 60 : 25; R.cash += cash; hud();
+  sh.querySelector('.sub').textContent = `Inside: ${cash} petty cash and a training voucher.`; await wait(900); closeSheet();
+  note(`${golden ? 'Golden chest' : 'Lost Property'}: <b>${cash} petty cash</b> and a training voucher.`);
+  await skillPick(golden ? 'Golden chest: a rare pick' : 'Training voucher', 'Inside the chest: one skill for the build.');
+}
+async function merchant() {
+  const s = stats(); const items = [['Espresso (heal 40%)', 30, () => { R.hp = Math.min(s.hp, R.hp + Math.round(s.hp * .4)); }], ['Training course (a skill pick)', 45, null]];
+  const sh = openSheet(`<h2>Procurement</h2><div class="sub">Petty cash: ${R.cash}. Prices include a processing fee.</div><div class="cards">${items.map(([n, p], i) => `<button class="card-btn" data-i="${i}" ${R.cash < p ? 'disabled' : ''}><span class="art"><img src="${A(i ? 'ui_stat-card' : 'ui_stat-speed')}" alt=""></span><span class="tx"><span class="nm">${n}</span><span class="ef">${p} petty cash</span></span></button>`).join('')}
+    <button class="card-btn" data-i="2"><span class="tx"><span class="nm">Walk past</span><span class="fl">Budget is a state of mind.</span></span></button></div><div class="autobar"><i></i></div>`);
+  const btns = [...sh.querySelectorAll('.card-btn')];
+  const autoI = R.hp < s.hp * .7 && R.cash >= 30 ? 0 : R.cash >= 45 ? 1 : 2;
+  const { i } = await choose(btns, autoI, 1800); closeSheet();
+  if (i === 0 && R.cash >= 30) { R.cash -= 30; items[0][2](); note('Bought an <b>espresso</b>. HP +40%.'); hud(); }
+  else if (i === 1 && R.cash >= 45) { R.cash -= 45; hud(); await skillPick('Training course', 'Procurement approved one course.'); }
+  else note('Walked past Procurement. The machine looks hurt.');
+}
+async function mystery() {
+  const sh = openSheet(`<h2>Mystery: the Suggestion Box</h2><div class="sub">Post a suggestion: 65% it gets read (a free skill), 35% it gets read aloud (-8% HP).</div>
+    <div class="cards"><button class="card-btn"><span class="art"><span style="font:400 30px Anton;color:#e3ae50">?</span></span><span class="tx"><span class="nm">Post a suggestion <span class="rar rare">65%</span></span><span class="ef">Success: one skill pick. Failure: -8% HP.</span></span></button>
+    <button class="card-btn"><span class="tx"><span class="nm">Walk past</span><span class="fl">Nobody reads these anyway.</span></span></button></div><div class="autobar"><i></i></div>`);
+  const { i } = await choose([...sh.querySelectorAll('.card-btn')], 0, 1800); closeSheet();
+  if (i === 1) { note('Walked past the Suggestion Box.'); return; }
+  const ok = R.demo ? true : R.rand() < .65;
+  if (ok) { banner('READ!', 'win', 'Suggestion accepted'); note('The suggestion was <b>read</b>. Management "loves the energy".'); await wait(900); unbanner(); await skillPick('Suggestion accepted', 'Management offers a skill as a thank-you.'); }
+  else { const d = Math.round(stats().hp * .08); R.hp = Math.max(1, R.hp - d); hud(); banner('READ ALOUD', '', `-${d} HP`); note('The suggestion was <b>read aloud</b> at the all-hands.'); await wait(1100); unbanner(); }
+}
+async function runDay() {
+  const tk = S.token; R.day += 1; R.kinds = R.kinds || {};
+  const plan = R.demo ? DEMO.plan[R.day] : null;
+  const fixed = fixedKind(R.day);
+  hud(); $('#goBtn').disabled = true;
+  if (R.day > 1) await walk();
+  check(tk);
+  let kind = fixed, v = 0;
+  if (!kind || kind === 'start') { if (R.day > 1) { const r = await roll(plan && plan[1]); v = r.v; kind = r.kind; } else kind = 'start'; }
+  if (plan && plan[0] !== kind && !fixed) kind = plan[0];
+  R.kinds[R.day] = kind; hud();
+  $('#notesTitle').textContent = `Field notes, Day ${R.day}`;
+  const sc = scaleAt(R.day);
+  if (kind === 'start') {
+    note(fill(LINES.start), `Field notes, Day 1`); await wait(900);
+    await skillPick('Onboarding', 'Day 1 perk: pick a starting skill.');
+  } else if (kind === 'enemy' || kind === 'ambush') {
+    const keys = plan && plan[2] ? plan[2] : kind === 'ambush' ? ['mimic'] : Array.from({ length: R.day <= 5 ? 1 : 1 + Math.floor(R.rand() * 2) }, () => pickMon(R.day > 15 ? 1 : 0));
+    note(fill(LINES.enemy[Math.floor(R.rand() * LINES.enemy.length)], MON[keys[0]].name));
+    const won = await battle(keys, sc * (kind === 'ambush' ? 1.8 : 1), kind === 'ambush' ? 'elite' : '');
+    if (!won) return end(false);
+    banner('VICTORY', 'win'); note(fill(LINES.win[Math.floor(R.rand() * LINES.win.length)], MON[keys[0]].name)); R.cash += 10 * keys.length; await wait(900); unbanner(); $('#foes').innerHTML = '';
+    await gainXp(15 * keys.length * (kind === 'ambush' ? 3 : 1));
+  } else if (kind === 'elite' || kind === 'boss') {
+    const keys = plan && plan[2] ? plan[2] : kind === 'boss' ? ['lord', 'goblin'] : ['minotaur', pickMon(1)];
+    if (kind === 'elite') await introCard('ELITE', 'Minotaur Middle Manager', 'I\u2019ll need you to circle back on that. In person. Now.', 'monsters_minotaur_middle_manager_01');
+    else await introCard('BOSS', 'The Rival Basement Lord', 'Visitors sign in. You did not sign in. Security!', 'directors_portrait_basement');
+    note(LINES[kind]);
+    const won = await battle(keys, sc * (kind === 'boss' ? 1 : 1.1), kind);
+    if (!won) return end(false);
+    if (kind === 'boss') { R.bosses += 1; banner('BOSS DOWN', 'gold', 'The Corner Office is yours to audit'); fx(150, 120, 'fx_confetti_burst'); await wait(1400); unbanner(); $('#foes').innerHTML = ''; await gainXp(60); return end(true); }
+    R.elites += 1; banner('ELITE DOWN', 'gold'); note('The Middle Manager drops an expense account.'); await wait(1000); unbanner(); $('#foes').innerHTML = '';
+    await gainXp(40); await chest(true);
+  } else if (kind === 'treasure') { note(LINES.treasure); await wait(500); await chest(false); }
+  else if (kind === 'shrine' || kind === 'rest') {
+    const pct = kind === 'rest' ? 60 : 35; const s = stats(); const h0 = R.hp; R.hp = Math.min(s.hp, R.hp + Math.round(s.hp * pct / 100));
+    note(`${fill(kind === 'rest' ? LINES.rest : LINES.shrine)} HP +${R.hp - h0}.`); fx(70, 200, 'fx_heal_sparkle'); popNum(100, 170, `+${R.hp - h0}`, 'heal'); hud(); await wait(1200);
+  } else if (kind === 'merchant') { note(LINES.merchant); await wait(400); await merchant(); }
+  else if (kind === 'mystery') { note(LINES.mystery); await wait(400); await mystery(); }
+  if (R.day % 10 === 0) R.redTape += 1;
+  hud();
+  if (R.day >= R.maxDay) return end(true);
+  return 'next';
+}
+
+// ------------------------------------------------------------------ the loop
+async function loop() {
+  const tk = S.token;
+  try {
+    for (;;) {
+      const r = await runDay(); check(tk);
+      if (r !== 'next') return;
+      if (S.auto) { $('#goBtn').disabled = true; $('#goBtn').textContent = 'Auto...'; await wait(900); }
+      else { $('#goBtn').disabled = false; $('#goBtn').textContent = 'Next day'; await new Promise(res => { S.next = res; }); S.next = null; }
+      check(tk);
+    }
+  } catch (e) { if (e !== ABORT) console.error(e); }
+}
+function rewards(won) {
+  // Doc 54 section 6: paid in raid-equivalents of your frontier raid (RE). Shown here for a Dungeon 6 company (1 RE = 1,443 gold).
+  const RE = 1443, days = R.bosses ? R.day : R.day - 1, re = .025 * days + .12 * R.elites + .4 * R.bosses;
+  return [['ui_ui-gold', 'Expense claim (gold)', Math.round(re * RE).toLocaleString('en-US')], ['ui_ui-souls', 'Souls (1 a foe)', R.kills],
+    ...(R.elites ? [['ui_chest-rare_closed', 'Supply Crate (per elite)', `x${R.elites}`]] : []), ...(R.bosses ? [['ui_chest-rare_open', 'Rare chest', 'x1'], ['ui_stat-card', 'Exit Interview referral', 'x1'], ['theme_seal_horn_ember', 'Intel: your Nemesis\u2019s next counter', 'Filed']] : [])];
+}
+async function end(won) {
+  const tk = S.token; $('#goBtn').disabled = true; heroEl.classList.remove('fighting');
+  if (!won) { heroEl.classList.add('ko'); note(fill(LINES.ko)); banner('SENT HOME', '', `Day ${R.day}`); await wait(1600); unbanner(); }
+  check(tk);
+  const list = rewards(won).map(([img, n, v]) => `<li><img src="${A(img)}" alt=""><span>${n}</span><span class="v">${v}</span></li>`).join('');
+  const sh = openSheet(`<img class="stampbig" src="${A(won ? 'ui_stamp-approved' : 'ui_stamp-written_off')}" alt="${won ? 'Approved' : 'Written off'}"><h2>Field Report</h2>
+    <div class="sub">${R.c.name} ${won ? `finished the ${R.demo ? '10-day demo' : 'Site Visit'}` : `was sent home on Day ${R.day}`}. Findings: their coffee is better. Recommend: take it.</div>
+    <ul class="report-list">${list}</ul><div class="row"><button class="btn" id="againBtn">New Site Visit</button><button class="btn primary" id="demoBtn">Watch the demo</button></div>`);
+  sh.querySelector('#againBtn').addEventListener('click', () => { closeSheet(); start(false); });
+  sh.querySelector('#demoBtn').addEventListener('click', () => { closeSheet(); go(true, 'mage'); });
+  S.waiting = { pick: i => sh.querySelectorAll('.row .btn')[i]?.click() };
+}
+function go(demo, contractor, seed) {
+  S.token += 1; S.demo = demo; closeSheet(); unbanner(); $('#foes').innerHTML = ''; $('#introCard').style.display = 'none'; $('#nudge').style.display = 'none';
+  newRun(contractor, demo, seed || Q.get('seed') || (demo ? 'demo-1' : `visit-${Date.now() % 100000}`));
+  heroEl.classList.remove('ko', 'fighting'); sheetBg(heroEl, R.c.sheet); $('#log').innerHTML = '';
+  if (demo) setAuto(true);
+  buildWorld(); hud(); loop();
+}
+function start(demo) {
+  S.token += 1; closeSheet();
+  let chosen = 'knight';
+  const sh = openSheet(`<h2>Competitor Analysis</h2><div class="sub">Head Office wants a Site Visit at Brimstone Solutions. 30 business days. Pick today's contractor.</div>
+    <div class="applicants">${CONTRACTORS.map(c => `<button class="app" data-id="${c.id}" aria-pressed="${c.id === chosen}"><div class="spr" style="background-image:url(${A(c.sheet)})"></div><div class="nm">${c.name}</div><div class="cl">${c.cls}<br>${c.special}</div></button>`).join('')}</div>
+    <div class="sub" id="appLine" style="margin-top:8px">${CONTRACTORS[0].line}</div>
+    <div class="row"><button class="btn" id="demoGo">Watch the 10-day demo</button><button class="btn primary" id="visitGo">Start the visit</button></div>`);
+  sh.querySelectorAll('.app').forEach(b => b.addEventListener('click', () => { chosen = b.dataset.id; sh.querySelectorAll('.app').forEach(x => x.setAttribute('aria-pressed', x === b)); sh.querySelector('#appLine').textContent = CONTRACTORS.find(c => c.id === chosen).line; }));
+  sh.querySelector('#demoGo').addEventListener('click', () => go(true, chosen));
+  sh.querySelector('#visitGo').addEventListener('click', () => go(false, chosen));
+  S.waiting = { pick: i => sh.querySelectorAll('.app')[i]?.click() };
+}
+function setAuto(on) { S.auto = on; const b = $('#autoBtn'); b.setAttribute('aria-pressed', on); b.innerHTML = `Auto<br>${on ? 'on' : 'off'}`; if (!on && S.next === null) {} if (on && S.next) S.next(); }
+function setSpeed(v) { S.speed = v; document.documentElement.style.setProperty('--t', String(1 / v)); document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.speed) === v)); }
+function setRm(on) { S.rm = on; $('#app').classList.toggle('rm', on); }
+function menu() {
+  const sh = openSheet(`<h2>Menu</h2><div class="sub">Seed: ${R ? R.seed : '-'}</div>
+    <div class="menu-row"><label for="rmSw">Reduced motion<small>No tumbling, walking bob, lunges or flying numbers.</small></label><button class="sw" id="rmSw" role="switch" aria-checked="${S.rm}" aria-label="Reduced motion"></button></div>
+    <div class="menu-row"><label>10-day demo<small>Plays every beat unattended.</small></label><button class="btn" id="mDemo" style="flex:none;width:120px">Watch</button></div>
+    <div class="menu-row"><label>New Site Visit<small>30 days, elites on 10 and 20, the boss on 30.</small></label><button class="btn" id="mNew" style="flex:none;width:120px">Start</button></div>
+    <div class="row"><button class="btn primary" id="mClose">Close</button></div>`);
+  sh.querySelector('#rmSw').addEventListener('click', e => { setRm(!S.rm); e.currentTarget.setAttribute('aria-checked', S.rm); });
+  sh.querySelector('#mDemo').addEventListener('click', () => go(true, 'mage'));
+  sh.querySelector('#mNew').addEventListener('click', () => start(false));
+  sh.querySelector('#mClose').addEventListener('click', closeSheet);
+}
+$('#menuBtn').addEventListener('click', menu);
+$('#autoBtn').addEventListener('click', () => setAuto(!S.auto));
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setSpeed(Number(b.dataset.speed))));
+$('#goBtn').addEventListener('click', () => S.next && S.next());
+document.addEventListener('keydown', e => {
+  if (e.key === ' ' && S.next) { e.preventDefault(); S.next(); }
+  if (['1', '2', '3'].includes(e.key) && S.waiting) S.waiting.pick(Number(e.key) - 1);
+  if (e.key.toLowerCase() === 'a' && !e.metaKey && !e.ctrlKey) setAuto(!S.auto);
+});
+setSpeed(S.speed); setRm(S.rm);
+// first paint: a resting scene behind the start sheet
+newRun('knight', false, 'idle'); sheetBg(heroEl, R.c.sheet); buildWorld(); hud(); note('Head Office: "Go and see how the competition does it. Take notes. Take snacks."', 'Field notes');
+if (Q.get('demo') === '1') go(true, Q.get('who') || 'mage'); else start(false);
+</script>
+</body>
+</html>
