@@ -4171,3 +4171,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-decisions-005 — Tommy keeps 13 boardroom seats
 - Date: 2026-12-25 UTC. Actor: Claude (lead), recording Tommy's decision ("Keep").
 - The Directors screen keeps one seat per HQ dungeon theme, 13 in all, as shipped in v0.16.0. Logged in the [doc 43](docs/43_V1_PLAN.md) decisions log. [Work log](worklogs/claude/20261225-claude-decisions-005.md).
+
+<!-- change: 20261225-claude-decisions-006 -->
+### 20261225-claude-decisions-006 — Tommy: the new Lords get their own abilities, and the new dungeons their own loot pools
+- Date: 2026-12-25 UTC. Actor: Claude (lead), recording Tommy's decision ("Yes, give the Lords their own abilities and loot pools").
+- Logged in the [doc 43](docs/43_V1_PLAN.md) decisions log. A build team starts now. [Work log](worklogs/claude/20261225-claude-decisions-006.md).
