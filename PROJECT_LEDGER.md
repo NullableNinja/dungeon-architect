@@ -3070,6 +3070,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Logs the diorama-default decision, including the sandbox fps caveat, in the [doc 43](docs/43_V1_PLAN.md) decisions log.
 - **Evidence on v1-int 38e5834:** tsc clean; vitest 1777 passed / 75 skipped. Release gates follow in release.sh. [Work log](worklogs/claude/20261225-claude-v0130-001.md).
 
+<!-- change: 20261225-claude-flake-001 -->
+### 20261225-claude-flake-001 — test: the "Show me" V04App test gets a 30 s timeout
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Test-only.
+- **What failed:** release.sh 0.13.0 stopped before publishing on 2 unit failures in tests/v10-guidance.test.tsx.
+  - "Show me" timed out at the default 5 s: it renders the whole V04App, and the runner was loaded by eight agents. The perf/QA pass had already seen it fail on base.
+  - The next test ("locks a page…") then failed in 28 ms, reading DOM the timed-out test never cleaned up.
+- **Evidence:** alone, the file passes 20/20.
+- **Fix:** a 30 s timeout on that one test. No assertion changed. [Work log](worklogs/claude/20261225-claude-flake-001.md).
+
 <!-- change: 20261225-codex-competitor-art-ca1-001 -->
 ### 20261225-codex-competitor-art-ca1-001 — Item 18 CA-1 Competitor Analysis pilot
 - Date 2026-12-24 America/Chicago. Codex, branch `codex/competitor-art` from Claude’s `72ec879`.
@@ -3082,3 +3091,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date 2026-12-24 America/Chicago. Codex, PR #69 on `codex/competitor-art`.
 - Synchronized the topic to Claude’s v0.13.0 source `ec28f7b`. The only overlap was this ledger. The published CA-1 source art and the incoming product tree are both preserved.
 - The CA-1 validator and ledger guard pass. [Work log](worklogs/codex/20261225-codex-competitor-art-ca1-sync-001.md).
+
+<!-- change: 20261225-codex-competitor-art-ca1-sync-002 -->
+### 20261225-codex-competitor-art-ca1-sync-002 — CA-1 final handoff ledger reconciliation
+- Date 2026-12-24 America/Chicago. Codex, PR #69 on `codex/competitor-art`.
+- Reconciled the topic with Claude’s `6a32b1c` guidance test-timeout update. Both CA-1 ledger entries and the integration ledger are preserved.
+- The CA-1 source files and validator are byte-identical to the initial delivery. The validator and ledger gates pass. [Work log](worklogs/codex/20261225-codex-competitor-art-ca1-sync-002.md).
