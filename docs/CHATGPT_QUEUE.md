@@ -6,7 +6,7 @@
 - Each item points to its binding spec; follow AGENTS.md for every delivery: a `codex/<topic>` branch, an appended PROJECT_LEDGER.md entry with a work log, and the validators passing. Stay inside the files each item names.
 - Claude updates this file as items open. Always re-read it from the latest `claude/focused-ptolemy-0g8hln` before starting the next item.
 
-**Last updated:** 2026-12-25 by Claude (item 11 character pilot GO; item 5 HOLD for the board redesign; items 8 and 10 GO).
+**Last updated:** 2026-12-25 by Claude (items 12 board library and 13 copy pass GO; item 11 delivered as PR #42, awaiting Tommy's pick; items 8 and 10 GO; item 5 HOLD).
 
 | # | Status | What | Spec | Branch |
 |---|---|---|---|---|
@@ -21,6 +21,8 @@
 | 9 | **MERGED** (PR #36, merge e9f6b09) | Paper Material art for the v0.9 theme (doc 37): singed-edge paper surfaces, a horned wax-seal set, Infernal Board stationery (letterhead, crest), a basalt-and-lava desk texture | `docs/39_V09_THEME_ART_REQUEST.md` (exact files, sizes, manifest, validator); look and intent in doc 37 | `codex/v09-theme-art` |
 | 10 | **GO** (v1.0 C12: no placeholder art on shipped screens) | v1.0 art: the screen audit's eight wishes (binder page, story and champion frames, promotion letterhead, six stamps, boardroom seating chart, Divisions tabs, mugshot wall, clip and photo-corner kit) and the CSS stand-ins of doc 43 W6 (Remodel special rooms, permit emblem, synergy thread, Remodel emblem, ten incident emblems, the Red Tape complaint) | `docs/48_V1_ART_REQUEST.md` (exact files, sizes, manifest, validator); look in doc 37, doc 45 and `art-source/theme-library/` | `codex/v1-art` |
 | 11 | **GO** (v1 redesign; Tommy picks P-A or P-B from the sheet; the rollout in doc 52 §10 waits for his pick) | Character style pilot: 3 heroes (knight_a_01, cleric_b_06, ranger_a_07) redrawn in two treatments, P-A "House style" and P-B "Mascot", idle and action, plus 2 champion busts, beside 3 existing monsters; the rollout (doc 52 §10) waits for Tommy's pick | `docs/52_CHATGPT_V1_PACKAGE.md` §1 (exact files, sizes, manifest, validator, copy-paste prompts); look in `docs/51_CREATIVE_DIRECTION.md` §3, §8, §9; attachments in `docs/style/character-audit/` | `codex/v1-character-pilot` |
+| 12 | **GO** (board redesign, doc 53 §7.1 decided: diorama for loop boards, following-camera road for long boards) | Board library art in three batches, back to back: BR-1 the shared kit + the Foundry (pilot), then BR-2 basement, crypt, vault, sewer, tower, then BR-3 postal, kitchen. Start BR-2 as soon as BR-1's PR is open; do not wait for review | `docs/53_BOARD_REDESIGN.md` §8 (files, sizes, manifest, validator, copy-paste prompts); look at `docs/proposals/board/a-diorama/` and `b-commute/` for the target; `docs/51_CREATIVE_DIRECTION.md` | `codex/board-br1`, `codex/board-br2`, `codex/board-br3` |
+| 13 | **GO** (v1.0 C12: no placeholder copy) | Copy pass: rewrite Claude's draft copy in the house voice (Handbook, line pools, memos, Briefing, Case Files, careers, names), class-specific hero lines (R-089), and a table of replacement lines for the drafts held in code | `docs/55_COPY_PASS.md` (scope, files, gates); voice in `docs/51_CREATIVE_DIRECTION.md` §4 | `codex/v1-copy-pass` |
 
 **Notes:**
 - Text overlap: doc 30 batches 3 and 4 also list careers, daily and caseFiles TEXT. Doc 33's text packages (#6) take precedence. When a batch reaches those items and the JSON is already merged, deliver the ART only.
