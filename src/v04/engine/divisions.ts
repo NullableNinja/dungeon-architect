@@ -1,7 +1,7 @@
 import { createRng } from '../../engine/rng';
 import { boardHit } from './data05'; // v0.10 R-006
 import { isEarned, opensAtLabel } from './unlocks'; // v0.10 R-011
-import { capacity, fitTemps, newDungeon, postOf, type BoardTile, type DungeonState, type Post } from './dungeon';
+import { capacity, fitTemps, newDungeon, shapeFor, postOf, type BoardTile, type DungeonState, type Post } from './dungeon';
 import { generateRaidParty, type Hero } from './heroes';
 import { BOSS_GATES, DIVISION_TILE_IDS, type DivisionTileId, type TileId } from './types';
 import type { CompanyState } from './company';
@@ -92,7 +92,7 @@ const SOURCES: { kind: TileId; keep: number }[] = [
 export function newDivisionDungeon(seed: string, division: DivisionId, n: number, now = 0): DungeonState {
   if (division === 'hq') return newDungeon(seed, n, now);
   if (!isDivision(division)) fail('Unknown division.');
-  const base = newDungeon(`${seed}:${division}`, n, now);
+  const base = newDungeon(`${seed}:${division}`, n, now, shapeFor(n, division)); // v0.12: the division's own board shape
   const extra = Math.max(0, Math.floor((base.tiles.length - DIVISION_BOARD.baseSize) / DIVISION_BOARD.extraTileEvery));
   const want = (Object.entries(DIVISIONS[division].tiles) as [DivisionTileId, number][]).flatMap(([kind, count]) => Array<DivisionTileId>(count + extra).fill(kind));
   const rng = createRng(seed, `v07b-division:${division}:${n}`);
