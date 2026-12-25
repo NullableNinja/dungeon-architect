@@ -151,6 +151,15 @@ describe('seven new dungeons (doc 57, queue item 15)', () => {
       expect(kit.length, id).toBe(29);
       for (const id of kit) expect(boardKitUrl(id), id).toBeTruthy();
     }
-    for (const id of ORIGINAL_THEME_IDS) expect(supervisorPortraitUrl(id)).toBeUndefined();
+    // doc 60 §1 (PR #71): the six original themes' supervisors are the redesign busts
+    for (const id of ORIGINAL_THEME_IDS) expect(supervisorPortraitUrl(id)).toBe(v05File('ui', `bust-supervisor-${id}`));
+  });
+  it('docs 53 + 57: every board kit piece (479 ids over 15 kits and the shared kit) is processed to boardkit/', () => {
+    const manifest = JSON.parse(readFileSync('art-source/board-library/manifest.json', 'utf8')) as { entries: { id: string }[] };
+    const listed = Object.values(ART_LIBRARY.boardKit ?? {}).flat();
+    expect(manifest.entries).toHaveLength(479);
+    expect([...listed].sort()).toEqual(manifest.entries.map(e => e.id).sort());
+    for (const id of listed) expect(boardKitUrl(id), id).toBeTruthy();
+    for (const kit of [...ORIGINAL_THEME_IDS, 'postal', 'kitchen']) expect(ART_LIBRARY.boardKit?.[kit]?.length, kit).toBeGreaterThanOrEqual(29);
   });
 });

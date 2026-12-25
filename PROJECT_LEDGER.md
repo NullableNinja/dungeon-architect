@@ -3968,3 +3968,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Added the full modular Postal and Kitchen sets with both B7 stop sheets and two mocks. The cumulative library now covers eight biomes and the shared kit.
 - Evidence: `python3 -I art-source/board-library/validate.py` → `PASS: BR-3, shared kit and 8 biomes, 55 source WebPs, 276 IDs, 136 stand-ups, 32 empty cells, 9 repeatable surfaces.` Reviewed both repeats and all new stop cells at 56 px. [Work log](worklogs/codex/20261225-codex-board-br3-001.md).
 - Next: Claude reviews the three stacked source PRs in order and verifies the boards in the runtime.
+
+<!-- change: 20261225-claude-chatgpt-int-boardkit-001 -->
+### 20261225-claude-chatgpt-int-boardkit-001 — doc 53 board kits processed (item 12); the renderer has no kit seam yet
+- Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. Follows the stack #43 -> #45 -> #46 (new-dungeon validator kept, manifests combined by id, both notes kept; PASS: 15 kits, 479 ids).
+- **Processed:** all 479 pieces to `boardkit/` (the shared kit's three `kit` pieces added to the processor). **Not wired:** BoardStage draws no kit art; the work log lists what the diorama needs (floor, slabs, stops, boss rooms, landmark, props, decals, shared kit, fog).
+- **Evidence:** tsc 0; `art-int-scenes` 12 passed (new 479-id check). [Work log](worklogs/claude/20261225-claude-chatgpt-int-boardkit-001.md).
+

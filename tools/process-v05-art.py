@@ -496,7 +496,7 @@ def stage_variants(w: Writer, anomalies: list[str], meta: dict) -> None:
     meta['stages'] = dict(sorted(meta['stages'].items()))
 
 
-BOARD_KIT_QUALITY = {'surface': 80, 'standup': 86, 'slab': 86, 'decal': 86}
+BOARD_KIT_QUALITY = {'surface': 80, 'standup': 86, 'slab': 86, 'decal': 86, 'kit': 86}
 
 
 def board_kits(w: Writer, anomalies: list[str], boards: list[str]) -> dict:
