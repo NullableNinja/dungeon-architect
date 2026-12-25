@@ -3103,3 +3103,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date 2026-12-25 UTC. Codex, `codex/town-t1`.
 - Merged review base `6a32b1c`, keeping upstream and Town ledger records. No Town source art or runtime asset bytes changed.
 - The Town source and ledger validators passed. [Work log](worklogs/codex/20261225-codex-town-t1-sync-003.md).
+
+<!-- change: 20261225-codex-town-t2-001 -->
+### 20261225-codex-town-t2-001 — Item 17 T2 Town services
+- Date 2026-12-25 America/Chicago. Codex, branch `codex/town-t2` stacked on T1 and Claude’s 0.13.0 review base.
+- Delivered 31 exact-size lossless WebPs and PNG layers for the Forge, Treasury, Mergers, Temp Agency and Clinic. [Street and lighting proof](art-source/town-library/gallery/t2-street.webp) · [Animation proof](art-source/town-library/gallery/t2-motion.webp).
+- The batch and cumulative source validators passed 31 and 64 files. [Work log](worklogs/codex/20261225-codex-town-t2-001.md).
+- Ready for source review. Claude owns Town screen integration and device verification.
+
+<!-- change: 20261225-codex-town-t2-sync-001 -->
+### 20261225-codex-town-t2-sync-001 — synchronize Town T2 review branch
+- Date 2026-12-25 UTC. Codex, `codex/town-t2`.
+- Merged review base `31f5af6`, keeping upstream and Town ledger records. No Town source art or runtime asset bytes changed.
+- The Town source and ledger validators passed. [Work log](worklogs/codex/20261225-codex-town-t2-sync-001.md).

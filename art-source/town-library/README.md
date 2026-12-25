@@ -5,6 +5,7 @@ The Town contains exact-size lossless runtime WebPs and editable PNG source laye
 | Batch | Files | Review |
 |---|---|---|
 | T1 | Elevator, Tavern, Head Office, lot, signposts, sky, ridge, road, lamp, bunting and bench | [Street at half size](gallery/t1-street.webp) · [Cream and basalt](gallery/t1-facades.webp) |
+| T2 | Forge, Treasury, Mergers, Temp Agency and Clinic | [Street at half size](gallery/t2-street.webp) · [Cream and basalt](gallery/t2-facades.webp) · [Motion frames](gallery/t2-motion.webp) |
 
 The PNG names match the runtime file stems. Each asset folder keeps its base, lit state and independent motion frames as editable source layers. The manifest uses repository-relative runtime paths, `part: null` for unanimated layers, and a 1-based frame number for each animation. The three signpost variants use the shared `signpost` ID, with `a`, `b` or `c` in `part`.
 
