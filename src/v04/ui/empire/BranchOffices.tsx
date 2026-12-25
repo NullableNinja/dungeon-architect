@@ -16,6 +16,8 @@ import { UiIcon } from '../art';
 import { boardBackgroundUrl } from '../art05';
 import { Drawer } from '../paper';
 import { play } from '../sound';
+import { useBack } from '../nav';
+import { useOverlay } from '../shell/overlay';
 import { BulkControl, useBulkMode } from './BulkControl';
 import './empire.css';
 
@@ -67,6 +69,8 @@ function RowBuy({ company, act, row, now }: { company: CompanyState; act: Act; r
 function ChipMenu<T extends string | number>({ label, value, options, render, onPick }: { label: string; value: T; options: readonly T[]; render: (v: T) => ReactNode; onPick: (v: T) => void }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
+  const shown = useOverlay(`popover:${label}`, 'sheet', open); // v0.14 shell: the one overlay queue
+  useBack(open && shown, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const away = (e: PointerEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
@@ -75,7 +79,7 @@ function ChipMenu<T extends string | number>({ label, value, options, render, on
   }, [open]);
   return <span className="em-bulk" ref={box}>
     <button type="button" className="em-chip" aria-haspopup="menu" aria-expanded={open} onClick={() => { play('tap'); setOpen(o => !o); }}>{label} <b>{render(value)}</b><i className="em-caret" aria-hidden="true" /></button>
-    {open && <span className="em-pop" role="menu" aria-label={label} style={{ bottom: 'calc(100% + 6px)', top: 'auto', left: 0, right: 'auto' }}>
+    {open && shown && <span className="em-pop" role="menu" aria-label={label} style={{ bottom: 'calc(100% + 6px)', top: 'auto', left: 0, right: 'auto' }}>
       {options.map(o => <button key={String(o)} type="button" role="menuitemradio" aria-checked={o === value} className="em-pop-item" onClick={() => { onPick(o); setOpen(false); }}><b>{render(o)}</b></button>)}
     </span>}
   </span>;

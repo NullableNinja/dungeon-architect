@@ -496,7 +496,7 @@ export function V04App() {
     { id: 'settings', label: 'Settings', line: 'Sound, vibration, motion, text size, save code', icon: 'settings', run: () => setSettingsOpen(true) },
     { id: 'handbook', label: 'Employee Handbook', line: 'How every room works', icon: 'handbook', run: () => setShellSheet('handbook') },
     { id: 'everything', label: 'Everything, A to Z', line: 'Find any department and where it lives', icon: 'help', run: () => setShellSheet('everything') },
-    { id: 'clock-out', label: 'Clock out', line: 'End the shift; a one-page report waits next time', icon: 'leave', run: () => clockOut() },
+    // Package C (lead decision): Clock out is retired from the Menu; the welcome-back sheet reports the time away.
   ]} />;
   return <CalmContext.Provider value={calmValue}><main className="v4-app ds-app">
     <ThemeArtVars />{/* v0.9 theme-library art as CSS variables */}

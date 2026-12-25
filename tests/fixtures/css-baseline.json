@@ -3,6 +3,7 @@
   "src/v04/ui/artWire.css": 40,
   "src/v04/ui/away.css": 45,
   "src/v04/ui/board/board.css": 109,
+  "src/v04/ui/empire/empire.css": 120,
   "src/v04/ui/events/events.css": 39,
   "src/v04/ui/gear.css": 152,
   "src/v04/ui/guide/guide.css": 50,
