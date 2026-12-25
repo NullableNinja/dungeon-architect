@@ -1,9 +1,10 @@
 import { shareMult } from './buyout';
+import { BRANCH, EMPIRE_RULES, branchTakings, legacyLevel, trayPayHours } from './branchRules'; // Package C rules batch 1
 import { gearPerManagerHour, grantManagerGear } from './treasury';
 import { createRng } from '../../engine/rng';
 import { GEMS_PER_MANAGER_HOUR, addTrapCost, alarmGates, bossSlots, boardSize, heroLevel, incomePerHour, managerCost, managerLevelCost, managerXpPerHour, offlineCapHours, offlinePayHours, partiesToClear, roomSlots, soulsPerHour, themeFor, upgradeCost } from './data05';
-import { BOSS_GATES, TRAP_IDS, type BossGate, type ThemeId, type TileId, type TrapId } from './types';
-import { CHORD_LENGTH, boardLayout, type BoardLayout } from './board';
+import { BOSS_GATES, THEME_IDS, TRAP_IDS, type BossGate, type ThemeId, type TileId, type TrapId } from './types';
+import { CHORD_LENGTH, boardLayout, shapeFamily, trapRunsOn, type BoardLayout, type ShapeId } from './board';
 import type { CompanyState } from './company';
 import { talentBonus } from './talents';
 import { bump } from './lifetime';
@@ -58,14 +59,48 @@ export interface DungeonState {
   stances?: Record<string, StanceId>;
   /** v0.10.3 milestone crate (docs/44 §5): raids played here before the clear that count toward it. Absent = 0. */
   crateRaids?: number;
+  /**
+   * v0.12 board redesign (docs/53 §4, Tommy §7.1): the floor plan's shape. Absent = the original ring (a save from before
+   * v0.12, until its load reshapes it: see reshape.ts). Always the last key, after `chords` (a reload keeps key order).
+   */
+  shape?: ShapeId;
 }
 export type Post = { kind: 'room'; tile: number } | { kind: 'boss'; gate: BossGate };
 import type { StanceId } from './battleControls'; // v0.10
 
 const fail = (message: string): never => { throw new Error(message); };
 
-/** Build dungeon n's board deterministically: START at 0, then a seeded shuffle of the template. */
-export function newDungeon(seed: string, n: number, now = 0): DungeonState {
+/**
+ * v0.12 (docs/53 §4.2): the shape each Headquarters dungeon is built with, by biome and depth (the biomes cycle every six
+ * dungeons, so the second Basement is not the first Basement again). Dungeon 1, the company's original office, keeps
+ * the ring. Divisions: the Postal Service's two belts are twin loops, the Kitchen's line stations are lanes.
+ */
+export const DEPTH_SHAPES: Record<ThemeId, readonly [ShapeId, ShapeId, ShapeId]> = {
+  basement: ['loop', 'switchbacks', 'lanes'], crypt: ['run', 'braids', 'twin'], vault: ['loop', 'twin', 'run'],
+  sewer: ['switchbacks', 'lanes', 'twin'], foundry: ['loop', 'twin', 'lanes'], tower: ['run', 'switchbacks', 'braids'],
+  // doc 57 §2 (each new dungeon's 1st / 2nd / 3rd+ visit): Level B13 ramps then a descent; the Hold Line's queues;
+  // the mainframe loop; the complaints box; the parade route; the corridor of appeals; the private lift climb.
+  parking: ['switchbacks', 'run', 'lanes'], callcentre: ['lanes', 'twin', 'braids'], servers: ['loop', 'lanes', 'twin'],
+  hr: ['loop', 'twin', 'switchbacks'], marketing: ['run', 'loop', 'lanes'], legal: ['braids', 'switchbacks', 'twin'],
+  executive: ['run', 'loop', 'braids'],
+};
+export const DIVISION_SHAPES: Record<string, ShapeId> = { postal: 'twin', kitchen: 'lanes' };
+/** Study switch (tools/sim/boardShapes.ts): false builds every new dungeon as the original ring, for the before/after pass. */
+export const BOARD_SHAPES = { enabled: true };
+export function shapeFor(n: number, division: string = 'hq'): ShapeId {
+  if (!BOARD_SHAPES.enabled) return 'ring';
+  if (division !== 'hq') return DIVISION_SHAPES[division] ?? 'ring';
+  if (n <= 1) return 'ring';
+  // The visit to this biome: the themes cycle every THEME_IDS.length dungeons (13 since doc 57), first, second, third+.
+  return DEPTH_SHAPES[themeFor(n)][Math.min(2, Math.floor((n - 1) / THEME_IDS.length))] ?? 'ring';
+}
+/** The dungeon's shape (absent = the original ring). */
+export const shapeOf = (d: Pick<DungeonState, 'shape'>): ShapeId => d.shape ?? 'ring';
+/** Run-family boards (long run, braids, switchbacks, lanes) end at the Heart's door: the final boss is at the end of the road. */
+export const isRunBoard = (d: Pick<DungeonState, 'tiles' | 'chords' | 'shape'>) => shapeFamily(layoutOf(d).shape) === 'run'; // the drawn shape: a board too small for its shape is a ring
+
+/** The standard tile bag of dungeon n (START first, then the seeded shuffle; today's rules, unchanged since v0.5). */
+function standardTiles(seed: string, n: number): BoardTile[] {
   const size = boardSize(n), extra = size - 24;
   const rng = createRng(seed, `v05-board:${n}`);
   const counts: [TileId, number][] = [
@@ -77,18 +112,54 @@ export function newDungeon(seed: string, n: number, now = 0): DungeonState {
   for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(rng.nextFloat() * (i + 1)); [bag[i], bag[j]] = [bag[j]!, bag[i]!]; }
   // Keep the first two tiles after START gentle: no hero campfire or shrine before the party has been hurt.
   for (let i = 0; i < 2; i++) if (bag[i] === 'campfire' || bag[i] === 'shrine') { const k = bag.findIndex((t, idx) => idx > 3 && (t === 'minion_room' || t === 'trap')); if (k > 0) [bag[i], bag[k]] = [bag[k]!, bag[i]!]; }
-  const tiles: BoardTile[] = [{ kind: 'start', level: 1 }, ...bag.map(kind => ({ kind, level: 1, ...(kind === 'trap' ? { trap: TRAP_IDS[Math.floor(rng.nextFloat() * TRAP_IDS.length)]! } : {}) }))];
+  return [{ kind: 'start', level: 1 }, ...bag.map(kind => ({ kind, level: 1, ...(kind === 'trap' ? { trap: TRAP_IDS[Math.floor(rng.nextFloat() * TRAP_IDS.length)]! } : {}) }))];
+}
+/**
+ * v0.12: lay a tile bag out on a shape. The ring and the loop share one route, so they keep the bag as it is (the boards
+ * of v0.5–v0.11, slot for slot). Other shapes keep the same tiles and only move traps that would break the fire code
+ * (three in a row along any corridor) to a free slot, deterministically from the seed. Never touches START or the two
+ * slots after it beyond what the lobby rule allows.
+ */
+export function fitTilesToShape<T extends { kind: TileId }>(tiles: T[], layout: BoardLayout, seed: string, salt: string): T[] {
+  if (layout.shape === 'ring' || layout.shape === 'loop') return tiles;
+  const out = [...tiles];
+  const rng = createRng(seed, `v12-shape:${salt}`);
+  const isTrap = (arr: readonly { kind: TileId }[]) => arr.map(t => t.kind === 'trap');
+  const gentle = (i: number, kind: TileId) => !(i >= 1 && i <= 2 && (kind === 'campfire' || kind === 'shrine'));
+  for (let guard = 0; guard < 64; guard++) {
+    const rows = trapRunsOn(layout, isTrap(out));
+    if (!rows.length) break;
+    const hits = new Map<number, number>();
+    for (const row of rows) for (const i of row) hits.set(i, (hits.get(i) ?? 0) + 1);
+    const from = [...hits.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]![0];
+    const order = out.map((_, i) => i).filter(i => i > 0 && out[i]!.kind !== 'trap' && out[i]!.kind !== 'start' && gentle(from, out[i]!.kind));
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rng.nextFloat() * (i + 1)); [order[i], order[j]] = [order[j]!, order[i]!]; }
+    const swap = (to: number) => { const next = [...out]; [next[from], next[to]] = [next[to]!, next[from]!]; return next; };
+    const to = order.find(j => trapRunsOn(layout, isTrap(swap(j))).length < rows.length) ?? order[0];
+    if (to === undefined) break;
+    const next = swap(to);
+    out.splice(0, out.length, ...next);
+  }
+  return out;
+}
+
+/** Build dungeon n's board deterministically: START at 0, then a seeded shuffle of the template, laid out on its shape. */
+export function newDungeon(seed: string, n: number, now = 0, shape: ShapeId = shapeFor(n)): DungeonState {
+  const layout = boardLayout(boardSize(n), CHORD_LENGTH, shape);
+  const tiles = fitTilesToShape(standardTiles(seed, n), layout, seed, String(n));
   const rooms: Record<string, string[]> = {};
   tiles.forEach((t, i) => { if (t.kind === 'minion_room') rooms[String(i)] = []; });
-  return { n, theme: themeFor(n), tiles, rooms, bosses: { mini: [], mid: [], final: [] }, raidsWon: 0, raidsLost: 0, cleared: false, manager: null, lastClaim: now, chords: CHORD_LENGTH };
+  return { n, theme: themeFor(n), tiles, rooms, bosses: { mini: [], mid: [], final: [] }, raidsWon: 0, raidsLost: 0, cleared: false, manager: null, lastClaim: now, chords: CHORD_LENGTH, shape: layout.shape };
 }
 
 const layouts = new Map<string, BoardLayout>();
-/** The dungeon's floor plan (route graph + drawing positions), derived from its size and corridor setting. */
-export function layoutOf(d: DungeonState): BoardLayout {
-  const key = `${d.tiles.length}:${d.chords ?? 0}`;
+/** v0.12: the cache key of a floor plan's route: its shape, slot count and corridor setting. */
+export const layoutKey = (d: Pick<DungeonState, 'tiles' | 'chords' | 'shape'>) => `${d.shape ?? 'ring'}:${d.tiles.length}:${d.chords ?? 0}`;
+/** The dungeon's floor plan (route graph + drawing positions), derived from its shape, size and corridor setting. */
+export function layoutOf(d: Pick<DungeonState, 'tiles' | 'chords' | 'shape'>): BoardLayout {
+  const key = layoutKey(d);
   let layout = layouts.get(key);
-  if (!layout) { layout = boardLayout(d.tiles.length, d.chords ?? 0); layouts.set(key, layout); }
+  if (!layout) { layout = boardLayout(d.tiles.length, d.chords ?? 0, d.shape ?? 'ring'); layouts.set(key, layout); }
   return layout;
 }
 export const dungeonOf = (c: CompanyState, n: number): DungeonState => c.dungeons.find(d => d.n === n) ?? fail(`Dungeon ${n} is not open yet.`);
@@ -277,7 +348,7 @@ export function hireManager(c: CompanyState, n: number, now: number): CompanySta
   // v0.8 WP-03: "Make it permanent" is free; the Interim Supervisor's pending pay is banked first, at its rate.
   if (isInterim(d)) {
     const paid = claimIncome(c, n, now, x => x);
-    return replaceDungeon(paid, { ...dungeonOf(paid, n), manager: { level: 1 }, lastClaim: now, staffAtClaim: stationedIn(d).filter(uid => c.monsters.some(m => m.uid === uid)).length });
+    return replaceDungeon(paid, { ...dungeonOf(paid, n), manager: { level: EMPIRE_RULES.branches ? BRANCH.interimLevel : 1 }, lastClaim: now, staffAtClaim: stationedIn(d).filter(uid => c.monsters.some(m => m.uid === uid)).length });
   }
   // end v0.8 WP-03
   if (d.manager) fail('This dungeon already has a manager.');
@@ -357,25 +428,28 @@ export function pendingIncome(c: CompanyState, d: DungeonState, now: number, wor
   // v1.0 readiness #1: full rate while the player was active (and `OFFLINE.fullHours` after), then a taper. `hours`
   // stays the time paid for; `pay` is the hours of income it buys.
   const present = Math.max(0, Math.min(hours, (Math.min(c.lastActive ?? -Infinity, now) - (now - unpaidMs(d, now))) / 3_600_000));
-  const pay = present + offlinePayHours(hours - present);
+  const pay = EMPIRE_RULES.branches ? trayPayHours(present, hours) : present + offlinePayHours(hours - present); // Package C batch 1: the in-tray
   const staffNow = worked?.count ?? stationedIn(d).filter(uid => c.monsters.some(m => m.uid === uid)).length;
   const staff = Math.min(staffNow, d.staffAtClaim ?? staffNow); // A-07
-  const level = d.manager.level ?? 1;
   // v0.8 WP-03: the Interim Supervisor earns 25% of the gold and souls, and no gems, gear or XP.
   const interim = isInterim(d), share = interimMult(d);
+  const level = interim && EMPIRE_RULES.branches ? BRANCH.interimLevel : d.manager.level ?? 1; // Package C batch 1: the Interim runs a level-25 branch
   const gemDust = interim ? 0 : GEMS_PER_MANAGER_HOUR * pay;
   const t = talentBonus(c);
   // A-04: fractions carry over, so collecting often pays the same as collecting rarely.
   const carried = d.incomeDust ?? { gold: 0, souls: 0, xp: 0 };
-  const [gold, goldDust] = split(carried.gold, incomePerHour(d.n, totalLevels(d), staff, incomeTiles(d), level) * t.supervisorMult * synergyIncomeMult(d) * pay * share); // v0.8 franchise: +2% per synergy; v0.10 R-082
-  const [souls, soulDust] = split(carried.souls, soulsPerHour(d.n, level) * pay * share);
+  const branches = EMPIRE_RULES.branches; // Package C batch 1: branch takings (no staff or tile terms); souls and gear at today's rates
+  const rate = branches ? branchTakings(d.n, level, (d.manager as { grade?: number }).grade ?? 0) : incomePerHour(d.n, totalLevels(d), staff, incomeTiles(d), level);
+  const [gold, goldDust] = split(carried.gold, rate * t.supervisorMult * synergyIncomeMult(d) * pay * share); // v0.8 franchise: +2% per synergy; v0.10 R-082
+  const soulLevel = branches ? legacyLevel(level) : level;
+  const [souls, soulDust] = split(carried.souls, soulsPerHour(d.n, soulLevel) * pay * share);
   const [xp, xpDust] = split(carried.xp, interim ? 0 : managerXpPerHour(d.n) * t.xpMult * pay);
   return {
     hours, gold, souls, xp, dust: { gold: goldDust, souls: soulDust, xp: xpDust },
     gems: Math.floor((c.gemDust ?? 0) + gemDust + 1e-9),
     gemDust,
-    items: interim ? 0 : Math.floor((d.itemDust ?? 0) + gearPerManagerHour(level) * pay + 1e-9),
-    itemDust: interim ? 0 : gearPerManagerHour(level) * pay,
+    items: interim ? 0 : Math.floor((d.itemDust ?? 0) + gearPerManagerHour(soulLevel) * pay + 1e-9),
+    itemDust: interim ? 0 : gearPerManagerHour(soulLevel) * pay,
   };
 }
 /**

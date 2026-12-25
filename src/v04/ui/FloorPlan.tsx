@@ -3,7 +3,7 @@ import type { CompanyState } from '../engine/company';
 import { CONTENT05, tileText, trapText } from '../engine/content05';
 import { capacity, layoutOf, tempsAt, type DungeonState } from '../engine/dungeon';
 import { roomName } from '../engine/content07'; // v0.8 WP-10
-import { BOARD_ASPECT } from '../engine/board';
+import { branchLabel, roomSpots } from '../engine/board';
 import type { BossGate, ClassId } from '../engine/types';
 import { BoardTileIcon, CharacterSprite, MonsterSprite, TrapIcon, boardBackgroundUrl, bossRoomUrl, dungeonKit } from './art05';
 import { activeDivision } from '../engine/divisions'; // art wire: division boards and tile atlases
@@ -22,8 +22,16 @@ const lastView: Partial<Record<'raid' | 'home' | 'plan', { w: number; h: number 
  * tappable for management.
  */
 /** v0.8 franchise: the Franchise Builder's edit mode — every slot after START is tappable, with selection and synergy highlights (v0.9: `changed` marks the draft's edited slots). */
-export interface FloorPlanEdit { selected: number | null; onSlot: (slot: number) => void; glow?: number[]; links?: [number, number][]; problems?: number[]; changed?: number[] }
+export interface FloorPlanEdit { selected: number | null; onSlot: (slot: number) => void; glow?: number[]; links?: [number, number][]; problems?: number[]; changed?: number[]; drop?: FloorPlanDrop }
+/**
+ * Drag-and-drop Remodel (20261225-claude-remodel-drag-001): while something is carried, each slot's fit (`ok` legal,
+ * `warn` legal past the permit allowance, `bad` refused), the lifted slot, and the line its name gains ("swap with the
+ * Vault, free"). The plan stays flat; only classes and names change.
+ */
+export interface FloorPlanDrop { tones: Readonly<Record<number, 'ok' | 'warn' | 'bad'>>; source?: number | null; says?: Readonly<Record<number, string>> }
 
+/** v0.12: BoardStage (ui/board/BoardStage.tsx) takes exactly these props, so the raid HUD can change around either board. */
+export type FloorPlanProps = Parameters<typeof FloorPlan>[0];
 export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail, burnt = [], edit, hope, callout }: {
   company: CompanyState; d: DungeonState;
   /** v0.8 WP-01: campfires this raid has burnt out (drawn as cold ashes). */
@@ -68,7 +76,7 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
     ro.observe(el);
     return () => ro.disconnect();
   }, [kind]);
-  const W = Math.max(280, view.w), H = W * BOARD_ASPECT;
+  const W = Math.max(edit ? 160 : 280, view.w), H = W * layout.aspect; // v0.12: each shape has its own height (the Remodel editor fits the whole plan, so it may draw narrower)
   // v0.8 board legibility: tiles sized from the space the layout leaves (44 px tap target minimum, 64 px cap).
   const plot = plotTiles(layout, W);
   const at = (i: number) => plot.pos[i] ?? plot.pos[0]!;
@@ -83,8 +91,13 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
   const bg = boardBackgroundUrl(d.theme, activeDivision(company));
   const ys = layout.chords.map(c => c.y * W).sort((a, b) => a - b);
   const bands = ys.length === 2 ? [[0.11 * W, ys[0]!], [ys[0]!, ys[1]!], [ys[1]!, H - 0.11 * W]] : [[0, H / 3], [H / 3, (2 * H) / 3], [(2 * H) / 3, H]];
+  // v0.12: the ring keeps its three bands; every other shape puts its boss rooms in the space its road leaves (smaller cards).
+  const spots = layout.shape === 'ring' ? null : roomSpots(layout);
   const rooms: { gate: BossGate; band: number[] }[] = [{ gate: 'final', band: bands[0]! }, { gate: 'mid', band: bands[1]! }, { gate: 'mini', band: bands[2]! }];
-  return <div className={`v5-board-viewport ${scrollTail !== undefined ? 'v61-scroll' : ''}`} ref={viewport}>
+  const roomBox = (gate: BossGate, band: number[]) => (spots
+    ? { left: Math.max(4, Math.min(W * 0.62 - 4, spots[gate].x * W - W * 0.19)), width: W * 0.38, top: spots[gate].y * W - W * 0.11, height: W * 0.22 }
+    : { left: W * 0.24, width: W * 0.52, top: (band[0]! + band[1]!) / 2 - W * 0.14, height: W * 0.28 });
+  return <div className={`v5-board-viewport ${scrollTail !== undefined ? 'v61-scroll' : ''}`} ref={viewport} style={edit ? { height: H } : undefined}>{/* the editor shows the whole plan: the viewport is the plan's own height */}
     {scrollTail !== undefined && <div className="v61-scroll-spacer" aria-hidden="true" style={{ height: H + scrollTail }} />}
     <div className="v5-board v5-plan v8b-legible" style={{ width: W, height: H, transform: `translateY(${camY}px)` } as CSSProperties}>
       {bg ? <img className="v5-plan-bg" src={bg} alt="" aria-hidden="true" draggable={false} /> : <div className="v5-plan-bg v5-plan-fallback" />}
@@ -95,7 +108,7 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
         const Tag = onBossRoom ? 'button' : 'div';
         // v1.0 W5 R-034: the name starts with the visible text (WCAG 2.5.3); "Staff the … room" follows as screen-reader text
         return <Tag key={gate} {...(onBossRoom ? { type: 'button' as const, onClick: () => onBossRoom(gate), 'data-boss-room': gate } : {})}
-          className={`v5-plan-room ${done ? 'done' : ''} ${next ? 'next' : ''} ${onBossRoom ? 'tappable' : ''}`} style={{ left: W * 0.24, width: W * 0.52, top: (band[0]! + band[1]!) / 2 - W * 0.14, height: W * 0.28 }}>
+          className={`v5-plan-room ${done ? 'done' : ''} ${next ? 'next' : ''} ${onBossRoom ? 'tappable' : ''}`} style={roomBox(gate, band)}>
           {url && <img src={url} alt="" aria-hidden="true" draggable={false} />}
           <span><b><GlyphTag kind={gate} />{CONTENT05.board.bosses[gate]}</b>
             <small>{GATE_LABEL[gate]} · {staff.length ? `${staff.length} on duty` : 'unstaffed'}{done ? ' · cleared' : next ? ' · next' : ''}</small>
@@ -105,7 +118,7 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
         </Tag>;
       })}
       <svg className="v5-plan-paths" width={W} height={H} aria-hidden="true">
-        {layout.links.flatMap((next, i) => next.map(j => { const a = at(i), b = at(j); return <line key={`${i}-${j}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={layout.chords.some(c => c.nodes.includes(j) || c.nodes.includes(i)) ? 'shortcut' : ''} />; }))}
+        {layout.links.flatMap((next, i) => next.map(j => { const a = at(i), b = at(j); return <line key={`${i}-${j}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={layout.branches.some(c => c.nodes.includes(j) || c.nodes.includes(i)) ? 'shortcut' : layout.end === i && j === 0 ? 'lift' : ''} />; }))}
         {edit?.links?.map(([a0, b0], k) => { const a = at(a0), b = at(b0); return <line key={`syn-${k}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className="v8-link" />; })}
       </svg>
       {d.tiles.map((tile, i) => {
@@ -126,9 +139,11 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
         const facts = [tile.level > 1 && (tile.kind === 'trap' || tile.kind === 'minion_room') ? `level ${tile.level}` : '', tile.kind === 'minion_room' ? `${filled} of ${desks} desks filled` : '',
           step ? `${step} step${step === 1 ? '' : 's'} away` : '', token?.at === i ? 'the party is here' : ''].filter(Boolean).join(', ');
         const named = facts ? `${label}, ${facts}` : label;
-        return <Tag {...(click ? { type: 'button' as const, onClick: click, 'aria-label': editable ? `Edit ${named}${edit!.selected === i ? ' (selected)' : ''}` : fork ? `Send them this way: ${named}` : `Manage ${named}`, ...(editable ? { 'aria-pressed': edit!.selected === i } : {}) } : { role: 'group', 'aria-label': named })}
-          {...tipProps(i)} aria-describedby={tip?.tile === i ? tipId : undefined} data-cat={categoryOf(tile.kind)}
-          className={`v5-node v5-tile-${tile.kind} v8b-chit ${plot.circle >= 52 ? 'v8b-roomy' : ''} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''} ${tile.kind === 'campfire' && burnt.includes(i) ? 'v8-ash' : ''}${step && hope?.best === i ? ' jc-best' : ''}${edit ? ` v8-slot${edit.selected === i ? ' v8-selected' : ''}${edit.glow?.includes(i) ? ' v8-glow' : ''}${edit.problems?.includes(i) ? ' v8-problem' : ''}${edit.changed?.includes(i) ? ' v9-changed' : ''}` : ''}`}
+        // The Remodel editor has no tile tips: it owns the long-press (it lifts the tile) and shows its own fit badge.
+        const tone = edit?.drop?.tones[i], says = edit?.drop?.says?.[i];
+        return <Tag {...(click ? { type: 'button' as const, onClick: click, 'aria-label': editable ? `Edit ${named}${edit!.selected === i ? ' (selected)' : ''}${says ? `. ${says}` : ''}` : fork ? `Send them this way: ${named} (${branchLabel(layout, i, token?.at)})` : `Manage ${named}`, ...(editable ? { 'aria-pressed': edit!.selected === i } : {}) } : { role: 'group', 'aria-label': named })}
+          {...(edit ? {} : tipProps(i))} aria-describedby={tip?.tile === i ? tipId : undefined} data-cat={categoryOf(tile.kind)} {...(edit ? { 'data-slot': i } : {})}
+          className={`v5-node v5-tile-${tile.kind} v8b-chit ${plot.circle >= 52 ? 'v8b-roomy' : ''} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''} ${tile.kind === 'campfire' && burnt.includes(i) ? 'v8-ash' : ''}${step && hope?.best === i ? ' jc-best' : ''}${edit ? ` v8-slot${edit.selected === i ? ' v8-selected' : ''}${edit.glow?.includes(i) ? ' v8-glow' : ''}${edit.problems?.includes(i) ? ' v8-problem' : ''}${edit.changed?.includes(i) ? ' v9-changed' : ''}${tone ? ` dl-${tone}` : ''}${edit.drop?.source === i ? ' dl-source' : ''}` : ''}`}
           key={promoted?.tile === i ? `p${promoted.key}` : i}
           style={{ left: p.x - plot.box / 2, top: p.y - plot.box / 2, width: plot.box, height: plot.box, '--chit': `${plot.circle}px`, '--chit-inset': `${(plot.box - plot.circle) / 2}px` } as CSSProperties}>
           {tile.kind === 'trap' ? <TrapIcon trap={tile.trap ?? 'spikes'} level={tile.level} triggered={token?.at === i} /> : <BoardTileIcon id={tile.kind} kit={kit} />}

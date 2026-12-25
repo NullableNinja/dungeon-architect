@@ -6,7 +6,7 @@
 - Each item points to its binding spec; follow AGENTS.md for every delivery: a `codex/<topic>` branch, an appended PROJECT_LEDGER.md entry with a work log, and the validators passing. Stay inside the files each item names.
 - Claude updates this file as items open. Always re-read it from the latest `claude/focused-ptolemy-0g8hln` before starting the next item.
 
-**Last updated:** 2026-12-25 by Claude (item 15 GO for all seven new dungeons; items 18–21 opened; item 17 town art GO).
+**Last updated:** 2026-12-25 by Claude (items 22–23 opened: Competitor Analysis copy, sound pack 2; items 17–21 still GO).
 
 | # | Status | What | Spec | Branch |
 |---|---|---|---|---|
@@ -31,6 +31,8 @@
 | 19 | **GO** (simulator only; stay in `tools/sim/proposals/siteVisitV2*` and new files beside them) | Competitor Analysis balance model, P7–P9: add the 77 cards, Mergers, sets, Shred, the event library, Lost Property, Field Kit effects, perks, the Chaperone and Contract Terms to the v2 model, with the doc 58 §14 guards (a Merger build beats random by ≥ 8 points; no card in > 40% of winning builds; event choices within ±0.03 RE of walking past, pacts excepted; class spread ≤ 20 points, the cleric included) | `docs/58_COMPETITOR_ANALYSIS_V2.md` §14 (the open-issues table, rows 2–5) | `codex/competitor-sim` |
 | 20 | **GO** | Redesign art extras: 8 class glyphs, Board approval and Overtime tickets, 3 dungeon rank badges, a star chest, the Hostile Takeover raider, a Dividend certificate, 6 supervisor busts | `docs/60_CHATGPT_EXTRAS.md` §1 | `codex/redesign-extras` |
 | 21 | **GO** (report only, no code changes) | Independent QA pass on the live build and the golden saves at two phone sizes; findings to `docs/audits/61_QA_V011.md` | `docs/60_CHATGPT_EXTRAS.md` §2 | `codex/qa-v011` |
+| 22 | **GO** (words only; mechanics stay exactly as doc 58) | Competitor Analysis copy in the house voice: rivals, CEOs, 77 cards, 91 events, 22 elites, Field Report headlines and stop lines, keyed by doc 58 ids, with a checker script | `docs/62_CHATGPT_WAVE3.md` §1 | `codex/competitor-copy` |
+| 23 | **GO** (new files only) | Paper sound pack 2: 22 procedural (including the prize mini-game cues) Web Audio cues for the Town, the collect odometer, stars and reviews, Special Projects and Competitor Analysis, with C1's API shape | `docs/62_CHATGPT_WAVE3.md` §2 | `codex/paper-sfx-2` |
 
 **Notes:**
 - Text overlap: doc 30 batches 3 and 4 also list careers, daily and caseFiles TEXT. Doc 33's text packages (#6) take precedence. When a batch reaches those items and the JSON is already merged, deliver the ART only.

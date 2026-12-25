@@ -10,9 +10,9 @@ import { RAID, incomePerHour } from '../src/v04/engine/data05';
 import { backOfficeRate, frontierDesks, hireCostFor, promoteMonster, promoteDonors } from '../src/v04/engine/roster';
 
 /**
- * Package B "Lite + R6" (docs/proposals/pkg-B §9, B2 §6; the 4-seed guard run in docs/44 §8): R1 back-office hiring at 4% of a pot (B2: 5%),
- * R2 a voucher a Merger, R3 Exit Interviews 40% / hold 6 (B2: 50%), R4 souls 1.5 a downed hero, R6 the supervisor staff bonus
- * capped at +70% (B2: +100%). These tests switch the flag on themselves.
+ * Package B "Lite + R6" (docs/proposals/pkg-B §9, B2 §6; the 4-seed guard run in docs/44 §8): R1 back-office hiring at 3% of a pot (B2: 5%),
+ * R2 a voucher a Merger, R3 Exit Interviews 30% / hold 6 (B2: 50%), R4 souls 1.5 a downed hero, R6 the supervisor staff bonus
+ * capped at +60% (B2: +100%). These tests switch the flag on themselves.
  */
 const load = (name: string): CompanyState => decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'))!;
 let was = false;
@@ -50,10 +50,10 @@ describe('Lite + R6 rules', () => {
     expect(full.exitVouchers).toBe(EXIT_INTERVIEW.cap);
   });
   it('R3, R4 and R6 values, and the flag switches them back', () => {
-    expect(EXIT_INTERVIEW).toEqual({ chance: 0.4, cap: 6 });
+    expect(EXIT_INTERVIEW).toEqual({ chance: 0.3, cap: 6 }); // B2: 50%; 40% before the v0.16 boards (docs/44 §8.4)
     expect(RAID.soulsPerHero).toBe(1.5);
     const cap = LITE_R6.staffBonusCap;
-    expect(cap).toBe(7); // +70% (B2 proposed +100%; docs/44 §8)
+    expect(cap).toBe(6); // +60% (B2 proposed +100%; docs/44 §8)
     expect(incomePerHour(6, 120, 30, 10, 3)).toBe(incomePerHour(6, 120, cap, 10, 3));
     expect(incomePerHour(6, 120, cap - 1, 10, 3)).toBeLessThan(incomePerHour(6, 120, cap, 10, 3));
     setEconLiteR6(false);

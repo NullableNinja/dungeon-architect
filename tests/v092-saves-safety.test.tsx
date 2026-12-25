@@ -420,7 +420,7 @@ describe('R-001 V04App: another tab saves, this tab turns read-only, and "Use it
     await settle(450);
     expect(document.querySelector('[data-tab-lock]')).toBeTruthy();
     // Anything this tab does now is refused and never written.
-    reactAct(() => { document.querySelector<HTMLButtonElement>('button[aria-label="Settings"]')?.click(); });
+    reactAct(() => { document.querySelector<HTMLButtonElement>('button[aria-label="Menu"]')?.click(); }); // Package D: Settings is in the Menu
     await settle(1700);
     expect(decodeSave(localStorage.getItem(V04_SAVE_KEY)!).gold).toBe(1_668_864);
     const use = [...document.querySelectorAll('button')].find(b => /Use it here/.test(b.textContent ?? ''))!;

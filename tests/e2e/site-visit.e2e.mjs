@@ -1,0 +1,167 @@
+// v1 Competitor Analysis (docs/54, change 20261225-claude-site-visit-build-001): a Site Visit on a phone. The 8-hour
+// golden save has the department open (Dungeon 4 cleared). The visit is deterministic (company seed and visit number),
+// so this plays the same visit every run, at 4× under Auto, from HQ to the filed Field Report.
+// v2 (docs/58, 20261225-claude-ca-v2-p5-001): the department opens on the Competitor Map; a pin opens the dossier, then
+// Choose an agent. A second test jumps a visit to day 30 and crosses the CEO's phase change.
+import { readFileSync } from 'node:fs';
+import { SAVE_KEY, dismissAway, dismissTip, expect, readCompany, selectRoom, test } from './session.mjs';
+
+const save = readFileSync(new URL('../fixtures/saves/8h.json', import.meta.url), 'utf8');
+const PREFS = 'dungeon-architect:site-visit:prefs';
+
+/** Every visible control in the Site Visit screen is at least 44 px; every visible text at least 12 px. */
+async function checkSizes(page, where) {
+  const r = await page.evaluate(() => {
+    const root = document.querySelector('[data-site-visit]');
+    const small = [...root.querySelectorAll('button')].filter(b => b.checkVisibility({ visibilityProperty: true, opacityProperty: true }))
+      .map(b => ({ b, r: b.getBoundingClientRect() })).filter(x => x.r.width < 43.5 || x.r.height < 43.5).map(x => `${x.b.getAttribute('aria-label') ?? x.b.textContent} ${Math.round(x.r.width)}x${Math.round(x.r.height)}`);
+    const tiny = [];
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const el = n.parentElement;
+      if (!n.textContent.trim() || !el || !el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || el.closest('[aria-hidden="true"]')) continue;
+      const size = parseFloat(getComputedStyle(el).fontSize);
+      if (size < 11.9) tiny.push(`${n.textContent.trim().slice(0, 30)} ${size}px`);
+    }
+    return { small, tiny, width: document.scrollingElement.scrollWidth, inner: window.innerWidth };
+  });
+  expect(r.small, `${where}: targets under 44 px`).toEqual([]);
+  expect(r.tiny, `${where}: text under 12 px`).toEqual([]);
+  expect(r.width, `${where}: no sideways scroll`).toBeLessThanOrEqual(r.inner);
+}
+
+/**
+ * The 8-hour save is old enough now that its "While you were away" sheet can arrive after the shared helper's 2 s wait
+ * (it then covers HQ). Wait for it a little longer, then close it as a player would.
+ */
+async function settleAway(page) {
+  await page.getByRole('dialog', { name: 'While you were away' }).waitFor({ timeout: 8_000 }).catch(() => {});
+  await dismissAway(page);
+  await dismissTip(page);
+}
+async function openDepartment(page) {
+  await page.addInitScript(({ key, raw, prefs }) => {
+    if (sessionStorage.getItem('sv-e2e')) return;
+    sessionStorage.setItem('sv-e2e', '1');
+    localStorage.setItem(key, raw);
+    localStorage.setItem('dungeon-architect:site-visit:prefs', prefs);
+  }, { key: SAVE_KEY, raw: save, prefs: JSON.stringify({ auto: true, speed: 4 }) });
+  await page.goto('./'); // v0.12 live fix: relative to the app's base path
+  await settleAway(page);
+  await selectRoom(page, 'HQ');
+  await page.locator('.v10-hq [data-hq="site_visit"]').tap();
+  const screen = page.getByRole('dialog', { name: 'Competitor Analysis' }).first();
+  await expect(screen).toBeVisible();
+  await expect(page.locator('[data-pin]')).toHaveCount(8);
+  await checkSizes(page, 'competitor map');
+  await page.locator('[data-pin="1"]').tap();
+  await expect(page.locator('[data-sheet="dossier"]')).toContainText('Brimstone Solutions');
+  await checkSizes(page, 'dossier');
+  await page.locator('[data-choose-agent]').tap();
+  await expect(page.locator('[data-applicant]')).toHaveCount(3);
+  return screen;
+}
+
+test('Competitor Analysis: start a Site Visit from HQ and play it to the Field Report at 4×', async ({ app }, info) => {
+  const { page } = app;
+  test.setTimeout(9 * 60_000);
+  await openDepartment(page);
+  await checkSizes(page, 'applicants');
+  await page.locator('[data-start-visit]').tap();
+  await expect(page.locator('[data-sheet="pick"]')).toBeVisible({ timeout: 15_000 });
+  await checkSizes(page, 'onboarding pick');
+  if (info.project.name !== 'phone') return; // the small phone checks the layout; the full visit plays once
+  await expect(page.locator('.sv-battle').first()).toBeAttached({ timeout: 60_000 });
+  await checkSizes(page, 'battle');
+  const report = page.locator('[data-sheet="report"]');
+  await expect(report).toBeVisible({ timeout: 8 * 60_000 });
+  await checkSizes(page, 'field report');
+  await expect(report.locator('[data-report="gold"]')).toBeVisible();
+  const before = await readCompany(page);
+  expect(before.siteVisit.stage).toBe('over');
+  await page.locator('[data-file-report]').tap();
+  await expect(page.locator('[data-stop-line]')).toContainText('good place to stop');
+  await expect(page.locator('[data-pin]')).toHaveCount(8);
+  const after = await readCompany(page);
+  expect(after.siteVisit ?? null).toBeNull();
+  expect(after.siteVisits.filed).toBe(1);
+  expect(after.gold).toBeGreaterThan(before.gold);
+  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)), PREFS)).toEqual({ auto: true, speed: 4 });
+});
+
+test('Competitor Analysis: the CEO on day 30 fights in two phases, with the phase card between them', async ({ app }, info) => {
+  const { page } = app;
+  test.setTimeout(4 * 60_000);
+  if (info.project.name !== 'phone') return;
+  await openDepartment(page);
+  await page.locator('[data-start-visit]').tap();
+  await expect(page.locator('[data-sheet="pick"]')).toBeVisible({ timeout: 15_000 });
+  // Jump the visit to the morning of day 30 with a strong build (the save is the game's own JSON), then reload.
+  await page.evaluate(key => {
+    window.dispatchEvent(new Event('pagehide'));
+    const save = JSON.parse(localStorage.getItem(key));
+    const v = save.company.siteVisit;
+    Object.assign(v, { day: 30, stage: 'morning', level: 30, hp: 999999, picks: [], kinds: Array.from({ length: 29 }, () => 'enemy'),
+      owned: { fireball: 5, ice_shard: 5, meteor: 5, chain_lightning: 5, office_snack_stash: 5, ergonomic_workshop: 5, mandatory_fun_day: 5 } });
+    delete v.offer; delete v.last;
+    localStorage.setItem(key, JSON.stringify(save));
+  }, SAVE_KEY);
+  await page.reload();
+  await settleAway(page);
+  await selectRoom(page, 'HQ');
+  await page.locator('.v10-hq [data-hq="site_visit"]').tap();
+  await expect(page.locator('[data-intro="lord"]')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('[data-intro="lord"]')).toContainText('Mortimer Coalbrook');
+  await expect(page.locator('.sv-battle [data-phase-bar]')).toBeAttached({ timeout: 30_000 });
+  await expect(page.locator('[data-phase-card]')).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator('[data-phase-card]')).toContainText('PHASE 2');
+  await checkSizes(page, 'phase card');
+  await expect(page.locator('[data-banner="CEO DOWN"]')).toBeVisible({ timeout: 90_000 });
+  const c = await readCompany(page);
+  expect(c.siteVisit.tally.bosses).toBe(1);
+  expect(c.siteVisit.last.phases).toHaveLength(1);
+});
+
+/** Put an event on today's table in the saved visit (the save is the game's own JSON), then reload and reopen the mode. */
+async function stageEvent(page, id, kind, extra = {}) {
+  await page.evaluate(({ key, id, kind, extra }) => {
+    window.dispatchEvent(new Event('pagehide'));
+    const save = JSON.parse(localStorage.getItem(key));
+    const v = save.company.siteVisit;
+    Object.assign(v, { day: 6, stage: 'event', event: { id }, picks: [], cash: 200, kinds: ['start', 'enemy', 'enemy', 'enemy', 'enemy', kind], last: { day: 6, kind, event: { id } }, ...extra });
+    delete v.offer;
+    localStorage.setItem(key, JSON.stringify(save));
+  }, { key: SAVE_KEY, id, kind, extra });
+  await page.reload();
+  await settleAway(page);
+  await selectRoom(page, 'HQ');
+  await page.locator('.v10-hq [data-hq="site_visit"]').tap();
+}
+
+test('Competitor Analysis (P6): a rival\u2019s signature event and a Petty Cash envelope on a phone', async ({ app }, info) => {
+  const { page } = app;
+  test.setTimeout(4 * 60_000);
+  if (info.project.name !== 'phone') return;
+  await page.addInitScript(({ prefs }) => { localStorage.setItem('dungeon-architect:site-visit:prefs', prefs); }, { prefs: JSON.stringify({ auto: false, speed: 1 }) });
+  await openDepartment(page);
+  await page.locator('[data-start-visit]').tap();
+  await expect(page.locator('[data-sheet="pick"]')).toBeVisible({ timeout: 15_000 });
+  // Brimstone's Out of Order (chapter 1): its kicker, odds on the card, and a walk past.
+  await stageEvent(page, 'BR1', 'mystery');
+  const sheet = page.locator('[data-sheet="mystery"]');
+  await expect(sheet).toBeVisible({ timeout: 20_000 });
+  await expect(sheet.locator('[data-rival-kick]')).toContainText('Brimstone Solutions');
+  await expect(sheet.locator('[data-option="0"] .sv-rar')).toHaveText('60%');
+  await checkSizes(page, 'rival event');
+  await sheet.locator('[data-option="1"]').tap();
+  await expect.poll(async () => (await readCompany(page)).siteVisit.last.event.choice).toBe(1);
+  // The envelopes: the ladder before the pick, then the reveal.
+  await stageEvent(page, 'PC1', 'treasure');
+  const petty = page.locator('[data-sheet="petty"]');
+  await expect(petty.locator('.sv-ladder')).toBeVisible({ timeout: 20_000 });
+  await checkSizes(page, 'petty cash');
+  await petty.locator('[data-envelope="0"]').tap();
+  await expect(page.locator('[data-prize-result]')).toBeVisible({ timeout: 5_000 });
+  const c = await readCompany(page);
+  expect(['blank', 'small', 'medium', 'large']).toContain(c.siteVisit.last.prize.tier);
+});

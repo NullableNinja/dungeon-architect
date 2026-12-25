@@ -3,10 +3,10 @@ import { CalmContext } from './help/calm'; // v1.0 QA V1-09
 import type { CompanyState } from '../engine/company';
 import { CONTENT } from '../engine/content';
 import { CONTENT05, skillText, themeText, tileText, trapText } from '../engine/content05';
-import { dungeonOf, gatesFor, layoutOf } from '../engine/dungeon';
-import { BOARD_ASPECT, reachableTiles, walk } from '../engine/board';
+import { dungeonOf, gatesFor, isRunBoard, layoutOf } from '../engine/dungeon';
+import { BOARD_ASPECT, branchLabel, reachableTiles, walk } from '../engine/board';
 import { bestFork, bestNudge, nudgeLandings } from '../engine/forkChoice';
-import { memoChoices, nudgeChoices, pendingDie } from '../engine/raid'; // v0.9 WP-02
+import { doorTurn, memoChoices, nudgeChoices, pendingDie } from '../engine/raid'; // v0.9 WP-02; v0.12 doorTurn
 import { applyRecommendedStance, battleStance, battleStanceOptions, lockBattleStance, redTapeStunTarget } from '../engine/raid'; // v0.10 battle controls; R-039
 import { STANCE_TEXT } from '../engine/battleControls'; // v1.0 UX pass 2 (#14)
 import { isUnlocked } from '../engine/unlocks';
@@ -29,7 +29,7 @@ import { EXPLAINERS } from './help/handbook'; // v1.0 UX pass 2 (#5)
 import { purposeOfVisit } from './ux2/copy'; // v1.0 UX pass 2 (#13)
 import { BigCallCard, bigCallDue, closeBigCall, forkKey, openBigCall, useBigCalls } from './ux2/BigCall'; // v1.0 UX pass 2: the Big Call
 import { CARDS_FIRST_USE, hasSeen, markSeen } from './help/seen';
-import { FloorPlan } from './FloorPlan';
+import { BoardStage } from './board/BoardStage'; // v0.12: Diorama or Classic (Settings › Board)
 import { ManageDrawer, type ManageTarget } from './ManageDrawer';
 import { UiIcon } from './art';
 import { StaffCameo } from './StaffCameo';
@@ -235,7 +235,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
 
   // v1.0 UX pass 2: the Big Call (once per raid, the fork that matters) pauses even autopilot on its own card.
   useBigCalls();
-  const big = settled && !showIntro && r.stage === 'fork' && bigCallDue(company, r);
+  const big = settled && !showIntro && !awayUp && r.stage === 'fork' && bigCallDue(company, r); // v0.13: never under the away sheet (its 8 s timer would run unseen)
   useEffect(() => { if (big) openBigCall(company, r); }, [big]); // eslint-disable-line react-hooks/exhaustive-deps
   const takeBigCall = useCallback((o: number, byHand: boolean) => { closeBigCall(company, r, o, byHand); goTo(o); }, [company, r, goTo]);
 
@@ -245,14 +245,14 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     const wait = Math.max(450, 1000 / speed);
     let run: (() => void) | null = null;
     if (r.stage === 'roll' && level >= 1) run = roll;
-    else if (r.stage === 'fork' && level >= 2 && !big) run = () => goTo(bestBranch(company, r));
+    else if (r.stage === 'fork' && level >= 2 && !big && !(awayUp && bigCallDue(company, r))) run = () => goTo(bestBranch(company, r)); // v0.13: a Big Call fork waits for the away sheet
     else if (level >= 3 && r.stage === 'pick' && r.offer?.length) { const id = r.offer.find(isSkillOffer) ?? r.offer[0]!; run = () => act(c => pickOffer(c, id), 'card'); }
     else if (level >= 3 && r.stage === 'build' && r.build?.length) run = () => takeBuild(0);
     else if (level >= 3 && r.stage === 'memo') run = () => act(c => chooseMemo(c, 0), 'card');
     if (!run) return;
     const t = window.setTimeout(run, wait);
     return () => window.clearTimeout(t);
-  }, [level, settled, showIntro, drawerOpen, promo, takeBuild, r.stage, r.turn, r.moves, roll, goTo, speed, act, company, r, big]);
+  }, [level, settled, showIntro, drawerOpen, promo, takeBuild, r.stage, r.turn, r.moves, roll, goTo, speed, act, company, r, big, awayUp]);
 
   // Auto-continue must not stall on every new raid's Incident Report (playtest audit): open the doors after a short read.
   const introMs = introAutoCloseMs(autopilot, speed);
@@ -270,9 +270,11 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   // v0.10 R-039 (Decision 14): Auto-continue fights each post in its recommended stance; playing by hand keeps yours.
   const startFight = useCallback(() => act(c => lockBattleStance(level >= 3 ? applyRecommendedStance(c) : c)), [act, level]);
   useEffect(() => { if (fighting && !intro && !r.stanceLocked) startFight(); }, [fighting, intro, r.stanceLocked, startFight]);
-  const gates = gatesFor(d);
+  // v0.12 run boards: the third mark is when the Heart's door opens; the party still walks there (no alarm pull).
+  const run = isRunBoard(d);
+  const gates: [number, number, number] = run ? [gatesFor(d)[0], gatesFor(d)[1], doorTurn(d)] : gatesFor(d);
   const nextGate = r.gatesDone < 3 ? gates[r.gatesDone]! : null;
-  const bossNext = nextGate !== null && r.turn + 1 >= nextGate;
+  const bossNext = nextGate !== null && r.turn + 1 >= nextGate && !(run && r.gatesDone === 2 && r.pos !== layout.end);
   const reach = phase.kind === 'nudge' ? nudgeReach(company) : settled && r.stage === 'roll' && !r.netted && !bossNext ? reachableTiles(layout, r.pos)
     : phase.kind === 'dice' ? reachableTiles(layout, shown) /* v1 juice R-009: the hope pips stay up while the die tumbles */ : new Map<number, number>(); // v0.9 WP-02
   const forkOptions = settled && r.stage === 'fork' ? r.fork?.options ?? [] : [];
@@ -293,13 +295,14 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     <PartyPanel r={r} />
     <ParcelCounter raid={r} />
     <HeatMeter raid={r} />
-    <AlarmMeter r={r} gates={gates} />
+    <AlarmMeter r={r} gates={gates} run={run} />
     {/* v0.8 WP-08 */}<ThreatChip company={company} />
     <div className="v5-board-wrap">
       <p className="v5-here v8b-has-legend"><b>Here</b> {here ? (here.kind === 'trap' ? trapText(here.trap ?? 'spikes').name : tileText(here.kind).name) : '—'}
-        <span><b>Ahead</b> {nextGate !== null ? `${CONTENT05.board.bosses[(['mini', 'mid', 'final'] as const)[r.gatesDone]!]} in ${Math.max(0, nextGate - r.turn)} turn${nextGate - r.turn === 1 ? '' : 's'}` : 'The Dungeon Heart'}</span>
+        <span><b>Ahead</b> {run && r.gatesDone === 2 ? (r.turn + 1 >= gates[2] ? 'The Heart\'s door is open: the end of the road' : `The Heart's door opens in ${Math.max(0, gates[2] - r.turn)} turn${gates[2] - r.turn === 1 ? '' : 's'}`)
+          : nextGate !== null ? `${CONTENT05.board.bosses[(['mini', 'mid', 'final'] as const)[r.gatesDone]!]} in ${Math.max(0, nextGate - r.turn)} turn${nextGate - r.turn === 1 ? '' : 's'}` : 'The Dungeon Heart'}</span>
         {/* v0.8 board legibility */}<LegendButton withDivision={d.tiles.some(t => isDivisionTile(t.kind))} kit={dungeonKit(d.theme, activeDivision(company))} redTape={redTapeRaid(r)} /></p>
-      {!boardReady ? <div className="v5-board-viewport" aria-hidden="true" /> : <FloorPlan company={company} d={d} token={{ at: shown, look: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).look, classId: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).classId, count: heroesAlive(r).length, hopping: phase.kind === 'hop' }}
+      {!boardReady ? <div className="v5-board-viewport" aria-hidden="true" /> : <BoardStage company={company} d={d} token={{ at: shown, look: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).look, classId: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).classId, count: heroesAlive(r).length, hopping: phase.kind === 'hop' }}
         reach={reach} forkOptions={forkOptions} onChoose={goTo} monsterHp={r.monsterHp} gatesDone={r.gatesDone} burnt={r.burnt}
         spotlight={settled && r.stage === 'build' && level < 3 ? buildTile(r.build?.[buildPick]) : null} promoted={promo} hope={hope} callout={callout}
         onTile={settled && (r.stage === 'roll' || r.stage === 'fork') ? setManage : undefined} onBossRoom={settled && (r.stage === 'roll' || r.stage === 'fork') ? g => setManage({ gate: g }) : undefined} />}
@@ -311,14 +314,13 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
       {forkOptions.length > 0 && !big && <div className="v5-fork-bar" role="group" aria-label="Choose a corridor">
         <small>The corridor forks — herd them:</small>
         {forkOptions.map((o, oi) => {
-          const shortcut = layout.chords.some(ch => ch.nodes[0] === o);
           // Show where the party actually LANDS with the rest of this roll (critic review: the first tile misled).
           const route = r.fork ? walk(layout, r.fork.at, r.fork.steps, o) : null;
           const end = route?.path[route.path.length - 1] ?? o;
           const tile = d.tiles[end]!;
           const name = tile.kind === 'trap' ? trapText(tile.trap ?? 'spikes').name : tileText(tile.kind).name;
           const effect = route?.stop ? '' : landingQuote(company, r, end); // v0.8 WP-08
-          return <button key={o} type="button" className="v4-secondary" onClick={() => goTo(o)}>{shortcut ? 'Shortcut' : 'Outer corridor'} <small>{route?.stop ? `→ ${name}, then another fork` : `lands on ${name}`}</small>{/* v0.8 WP-08 */}{effect && <small className="v8-landing">{effect}</small>}<ChoiceCueRow cue={cues[oi]} />{/* v1.0 W4 R-019 */}</button>;
+          return <button key={o} type="button" className="v4-secondary" onClick={() => goTo(o)}>{branchLabel(layout, o, r.fork?.at)} <small>{route?.stop ? `→ ${name}, then another fork` : `lands on ${name}`}</small>{/* v0.8 WP-08 */}{effect && <small className="v8-landing">{effect}</small>}<ChoiceCueRow cue={cues[oi]} />{/* v1.0 W4 R-019 */}</button>;
         })}
       </div>}
     </div>
@@ -349,7 +351,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     {battleUp && r.battle && <div className="v5-overlay v5-battle-overlay">
       <header className="v5-battle-head"><b>{r.context?.kind === 'boss' ? CONTENT05.board.bosses[r.context.gate] : r.context?.kind === 'room' ? roomName(d, r.context.tile) : tileText('minion_room').name}</b><span>{r.info.name}</span></header>
       {/* v0.10 */}{intro && <BattleIntro company={company} act={act} manual={level === 0} onFight={startFight} speed={speed} hold={drawerOpen} />}
-      <BattleView paused={intro} battle={r.battle} speed={speed} onDone={resolve} panel={{ stance: isUnlocked(company, 'stances') ? STANCE_TEXT[battleStance(company)].name : null }} /* v1.0 UX pass 2 (#14) */ theme={dungeonKit(d.theme, activeDivision(company))} bossGate={r.context?.kind === 'boss' ? r.context.gate : undefined} evolved={new Set((Object.entries(r.skills) as [SkillId, number][]).filter(([, l]) => l >= SKILL_MAX_LEVEL).map(([id]) => id))} />
+      <BattleView paused={intro} battle={r.battle} speed={speed} onDone={resolve} panel={{ stance: isUnlocked(company, 'stances') ? STANCE_TEXT[battleStance(company)].name : null }} /* v1.0 UX pass 2 (#14) */ theme={dungeonKit(d.theme, activeDivision(company))} bossGate={r.context?.kind === 'boss' ? r.context.gate : undefined} scene={{ dungeon: r.dungeon, tile: r.context?.kind === 'room' ? r.context.tile : undefined }} /* docs 56/57: this room's scene */ evolved={new Set((Object.entries(r.skills) as [SkillId, number][]).filter(([, l]) => l >= SKILL_MAX_LEVEL).map(([id]) => id))} />
       <div className="v4-battle-controls">
         <div className="v4-speed" role="group" aria-label="Battle speed">{[1, 2, 4].map(v => <button key={v} type="button" aria-pressed={speed === v} onClick={() => onSpeed(v)}>{v}×</button>)}</div>
         <button type="button" className="v4-secondary" onClick={resolve}>Skip ›</button>
@@ -404,13 +406,13 @@ function PartyPanel({ r }: { r: RaidState }) {
   </section>;
 }
 
-function AlarmMeter({ r, gates }: { r: RaidState; gates: [number, number, number] }) {
+function AlarmMeter({ r, gates, run = false }: { r: RaidState; gates: [number, number, number]; run?: boolean }) {
   const final = gates[2];
   const pct = Math.min(100, (r.turn / final) * 100);
   return <div className="v5-alarm" role="img" aria-label={`Boss alarm: turn ${r.turn} of ${final}`}>{/* v1.0 QA V1-04: a named graphic (axe: a label needs a role) */}
     <BoardTileIcon id="alarm" className="v5-alarm-bell" />
     <div className="v5-alarm-track"><i style={{ width: `${pct}%` }} />
-      {(['mini', 'mid', 'final'] as const).map((g, i) => <span key={g} className={`v5-alarm-gate ${r.gatesDone > i ? 'done' : ''}`} style={{ left: `${(gates[i]! / final) * 100}%` }} title={`${GATE_LABEL[g]} at turn ${gates[i]}`}>
+      {(['mini', 'mid', 'final'] as const).map((g, i) => <span key={g} className={`v5-alarm-gate ${r.gatesDone > i ? 'done' : ''}`} style={{ left: `${(gates[i]! / final) * 100}%` }} title={run && g === 'final' ? `The Heart's door opens at turn ${gates[i]}` : `${GATE_LABEL[g]} at turn ${gates[i]}`}>
         <BoardTileIcon id={g} />
       </span>)}
     </div>

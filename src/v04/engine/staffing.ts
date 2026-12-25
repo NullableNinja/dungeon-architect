@@ -116,7 +116,7 @@ export function staffTouched(before: CompanyState, after: CompanyState): number[
   }).map(d => d.n);
 }
 /** v0.10 R-082: what supervised income reads off a board (tiles, levels, corridors, the supervisor's level). */
-const boardKey = (d: DungeonState) => `${d.chords ?? 0}|${d.manager?.level ?? 0}|${d.tiles.map(t => `${t.kind}:${t.trap ?? ''}:${t.level}:${t.fit ?? 0}`).join(',')}`;
+const boardKey = (d: DungeonState) => `${d.shape ?? 'ring'}|${d.chords ?? 0}|${d.manager?.level ?? 0}|${d.tiles.map(t => `${t.kind}:${t.trap ?? ''}:${t.level}:${t.fit ?? 0}`).join(',')}`;
 /** v0.10 R-082 (VERA-05): supervised dungeons whose board or supervisor level differs between `before` and `after`. */
 export function boardTouched(before: CompanyState, after: CompanyState): number[] {
   if ((before.division ?? 'hq') !== (after.division ?? 'hq')) return [];

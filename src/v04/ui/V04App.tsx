@@ -23,11 +23,16 @@ import { explainerDue, nextExplainer } from './help/seen';
 import { CHESTS, chestPrice } from '../engine/treasury';
 import { useBack } from './nav';
 // v0.10 navigation (docs/42_NAVIGATION.md): rooms, the Defend button, Company HQ, focus management
-import { DefendButton, EverythingIndex, HqScreen, MainBar, QuickRow, RoomBack, RoomHeader } from './Navigation';
-import { hqGroups, quickActions, ROOM, targetOfTab, targetOfWhere, type BarItem, type CompanySection, type GearSection, type NavTarget, type QuickId, type Room } from './rooms';
+import { DefendButton, DefendFix, EverythingIndex, HqScreen, MainBar, RoomBack, RoomHeader } from './Navigation';
+import { barOf, hqGroups, isTabRoot, PARENT, quickActions, targetOfTab, targetOfWhere, type BarItem, type CompanySection, type GearSection, type NavTarget, type QuickId, type Room } from './rooms';
+// Package D §4 / Package B §2: the HUD, the menu, the wallet sheet, and Home as the Town
+import { coinsFor, Hud, Menu, WalletSheet } from './shell/Hud';
+import { TownScreen } from './town/TownScreen';
 import { defendState, frontierOf, previewRaid, runDefend, runFix } from './defend';
 import { useDialogFocus } from './focus';
-import { Drawer, Stamp } from './paper';
+import { Drawer, OverlayTurn, Stamp } from './paper';
+import { TIER, useOverlay } from './shell/overlay'; // Package D §9: the one overlay queue
+import { pushToast, ToastHost } from './shell/Toast';
 import { prefersReducedMotion } from './juice/motion'; // v1.0 W6: the ceremony's confetti_burst
 import { DailyBriefingPanel } from './DailyBriefing';
 import { requestOrientation } from './help/seen';
@@ -42,10 +47,11 @@ import { AwaySheet, Odometer, useAwaySheet, useTabRequests } from './AwayGoals';
 import { restampRewound } from '../engine/away'; // v0.9.2 R-080
 import { CalmContext } from './help/calm'; // v0.9.2 R-023
 import { attributeCost, canPromote, rankCap } from '../engine/economy';
+import { PromotionGains } from './empire/PromotionGains'; // Package C step 6 (C-10)
 import { reviewRaids } from '../engine/data05';
 import { CORES } from '../engine/types';
 import type { Autopilot } from './RaidView';
-import { CurrencySheet, type Currency } from './CurrencySheet'; // v0.8 WP-14
+import type { Currency } from './CurrencySheet'; // v0.8 WP-14 (the wallet sheet is shell/Hud.tsx)
 import './v08.css'; // v0.8 QoL
 // v0.8 tiered rollout (docs/35_FEATURE_ROLLOUT.md)
 import { announceUnlocks, baselineUnlocks, isUnlocked, needsBaseline, pendingAnnouncements, setShowAllFeatures, showAllFeatures, type FeatureId, type FeatureWhere } from '../engine/unlocks';
@@ -74,6 +80,7 @@ import { buildLabel } from './buildInfo';
 import { YourStats } from './juice/YourStats'; // v1 juice R-067
 import { DeviceStatus, SaveCode, UpdateToast } from './platform/Platform'; // v1.0 W8 (docs/46_PLATFORM.md)
 import { cleanFont, cleanSize, TextSettings, useTextPrefs, type FontChoice, type TextSize } from './a11y/textPrefs'; // v1.0 W5 R-042
+import { BOARD_PREFS, cleanBoardPref, setBoardPref, type BoardPref } from './board/boardPref'; // v0.12
 import { announce, ensureLiveRegion } from './a11y/announce'; // v1.0 W5 R-087
 // v1.0 polish (docs/43 W3/W4): the shift report (R-026), Tips & memos replays and the New departments tray (R-057)
 import { ShiftReportCard, useShift } from './polish/ShiftReport';
@@ -82,10 +89,13 @@ import { markVisited, onReplay } from './polish/memoLog';
 import { FIRST_HOME_TOUR } from './guide/tours';
 import { emptyBossDesk } from './guide/Cues';
 import { featureUnlock } from '../engine/unlocks';
+// Package D (docs/proposals/pkg-D §2): the feel library and the system's primitives
+import { cleanMotion, installPress, motionMode, setMotionChoice, type MotionChoice } from './system/feel';
+import { Segment } from './system/primitives';
 
 /** The v0.9 tab names: badges, explainers and the lazy chunks still key on them (rooms.ts maps them to rooms). */
 type Tab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
-const TAB_OF: Record<Room, Tab | null> = { dungeons: 'home', crew: 'crew', gear: 'gear', hire: 'hire', company: 'company', hq: null };
+const TAB_OF: Record<Room, Tab | null> = { town: null, dungeons: 'home', crew: 'crew', gear: 'gear', hire: 'hire', company: 'company', hq: null };
 /* v0.8 WP-11: red dots mean only "something free to claim" (designer brief): supervisor income worth collecting or a
    finished Briefing objective (both on Home), a free hire, a Case Files page reward (Company). Nothing else gets a dot. */
 function badges(c: CompanyState, now: number): Partial<Record<Tab, boolean>> {
@@ -112,18 +122,22 @@ export function LevelUpToast({ onDone, children }: { onDone: () => void; childre
   return <div className="v5-levelup" onAnimationEnd={() => done.current()}>{children}</div>;
 }
 /* end v0.8 WP-11 */
+/** Package D §9: three level-ups at once are one toast. */
+const levelUpLine = (n: number, names: string[]) => `${n} level-ups · ${[...new Set(names)].slice(0, 3).join(', ')}`;
 export const SETTINGS_KEY = 'dungeon-architect:v04:settings';
 const AUTOPILOTS: readonly string[] = ['off', 'roll', 'path', 'continue'] satisfies Autopilot[];
 /**
  * Saved settings (sound, vibration, speed and the autopilot mode). v0.8 WP-09: the autopilot mode survives a reload,
  * so a reload mid-Auto-continue resumes Auto-continue; an unknown stored mode falls back to Off.
  */
-export function readSettings(storage?: Pick<Storage, 'getItem'>): { sound: boolean; haptics: boolean; speed: number; autopilot: Autopilot; font: FontChoice; textSize: TextSize } {
-  const base = { sound: true, haptics: true, speed: 1, autopilot: 'off' as Autopilot, font: 'hand' as FontChoice, textSize: 'normal' as TextSize };
+export function readSettings(storage?: Pick<Storage, 'getItem'>): { sound: boolean; haptics: boolean; speed: number; autopilot: Autopilot; font: FontChoice; textSize: TextSize; board: BoardPref; motion: MotionChoice | null } {
+  const base = { sound: true, haptics: true, speed: 1, autopilot: 'off' as Autopilot, font: 'hand' as FontChoice, textSize: 'normal' as TextSize, board: 'diorama' as BoardPref, motion: null as MotionChoice | null };
   try {
     const saved = { ...base, ...JSON.parse(storage?.getItem(SETTINGS_KEY) ?? '{}') };
     // v1.0 W5 R-042: the text options (an unknown stored value falls back to the default, like the autopilot mode)
     saved.font = cleanFont(saved.font); saved.textSize = cleanSize(saved.textSize);
+    saved.board = cleanBoardPref(saved.board); // v0.12 Settings › Board
+    saved.motion = cleanMotion(saved.motion); // Package D: Settings › Motion; unset follows the OS
     return AUTOPILOTS.includes(saved.autopilot) ? saved : { ...saved, autopilot: 'off' };
   } catch { return base; }
 }
@@ -141,8 +155,11 @@ export function V04App() {
   // v0.9.2 R-001: this tab's save writer, made before the company loads so both see the same stored revision.
   const [writer] = useState<CompanyWriter | null>(() => (typeof window === 'undefined' ? null : createCompanyWriter(window.localStorage)));
   const [{ company, error: loadError }, setState] = useState(initial);
-  // v0.10 navigation (docs/42): the room on screen. Dungeons is the root; Gear and Company are rooms of Company HQ.
-  const [room, setRoomNow] = useState<Room>('dungeons');
+  // v0.10 navigation (docs/42): the room on screen. Package D / B: Home is the Town (the root); the Tavern, Gear and
+  // Company are drill-ins that go back to where they were opened from (`back`).
+  // A raid statement still on the desk (the app closed on it) opens where it is read: the Dungeons tab.
+  const [room, setRoomNow] = useState<Room>(() => (company.lastOutcome ? 'dungeons' : 'town'));
+  const [back, setBack] = useState<Room | null>(null);
   // Playtest audit: every room opens at its top (the shared scroller kept the last room's scroll, e.g. Gear opened at the
   // bottom). v1.0 W8/W5 (docs/47 §7): the reset happens on the OLD room, before the new one renders. It used to run in a
   // layout effect after the commit, which forced a synchronous layout of the whole new room (~140 ms of a first Crew open
@@ -161,13 +178,14 @@ export function V04App() {
   // A NEW raid (new seed) opens raid mode; returning to HQ mid-raid stays in HQ until Return.
   const lastRaid = useRef<string | undefined>(undefined);
   useEffect(() => { const seed = company.raid?.seed; if (seed && seed !== lastRaid.current) setRaidOpen(true); lastRaid.current = seed; }, [company.raid?.seed]);
-  const [toast, setToast] = useState<string | null>(null);
+  // Package D §9: toasts go through the one overlay queue (shell/Toast.tsx); children still call onNotice(text).
+  const setToast = useCallback((text: string | null) => { if (text) pushToast(text); }, []);
   const [ceremony, setCeremony] = useState<number | null>(null);
-  const [levelUps, setLevelUps] = useState<{ key: string; uid: string; level: number }[]>([]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [wallet, setWallet] = useState<Currency | null>(null); // v0.8 WP-14
   const [gearSection, setGearSection] = useState<{ tab: GearSection; key: number }>({ tab: 'inventory', key: 0 }); // v0.8 rollout: "Show me"
-  const [settings, setSettings] = useState(() => readSettings(typeof window === 'undefined' ? undefined : window.localStorage));
+  // v0.12: the Board setting is also a store BoardStage reads; set before any board mounts, then on every change.
+  const [settings, setSettings] = useState(() => { const s = readSettings(typeof window === 'undefined' ? undefined : window.localStorage); setBoardPref(s.board); return s; });
   const saveBlocked = useRef(!!loadError);
   // v0.9.2 R-001: 'elsewhere' while another tab owns the company (this one is read-only); R-004: the last failed write.
   const [tabMode, setTabMode] = useState<'live' | 'elsewhere'>('live');
@@ -176,6 +194,10 @@ export function V04App() {
   const [saveError, setSaveError] = useState<string | null>(null);
 
   useTextPrefs(settings.font, settings.textSize); // v1.0 W5 R-042: readable font and text size on <html>
+  // Package D: the motion mode on <html data-motion> before the first paint, and the one press listener.
+  if (typeof document !== 'undefined' && document.documentElement.dataset.motion !== motionMode()) setMotionChoice(settings.motion);
+  useEffect(() => { setMotionChoice(settings.motion); }, [settings.motion]);
+  useEffect(() => { installPress(); }, []);
   useEffect(() => { setSoundEnabled(settings.sound); setHapticsEnabled(settings.haptics); try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* storage full: settings stay in memory */ } }, [settings]);
   // perf audit: coalesced saves (one write after a quiet moment; flushed when the page is hidden or closed).
   const saver = useRef<SaveScheduler<CompanyState> | null>(null);
@@ -258,9 +280,7 @@ export function V04App() {
   // v0.9.2 R-004: drop the crash backups older builds piled up, and ask the browser to keep the save.
   useEffect(() => { try { pruneBackups(window.localStorage); } catch { /* storage unavailable */ } void requestPersistence(navigator.storage); }, []);
   const freeSpace = () => { try { freeSaveSpace(window.localStorage); } catch { /* best effort */ } saver.current?.schedule(company, true); };
-  useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(null), 2600); return () => window.clearTimeout(t); }, [toast]);
   useEffect(() => { ensureLiveRegion(); }, []); // v1.0 W5 R-087: the one live region exists before anything is said
-  useEffect(() => { if (toast) announce(toast, { kind: 'toast' }); }, [toast]); // the toast is read through it (not a live region of its own)
 
   const act: Act = useCallback((fn, sfx) => {
     setState(current => {
@@ -271,7 +291,8 @@ export function V04App() {
         if (next.rank > current.company.rank) window.setTimeout(() => setCeremony(next.rank), 0);
         const grown = next.monsters.filter(m => (current.company.monsters.find(x => x.uid === m.uid)?.level ?? m.level) < m.level);
         const levelled = grown.length > 0;
-        if (levelled) window.setTimeout(() => setLevelUps(list => [...list, ...grown.slice(0, 3).map(m => ({ key: `${m.uid}:${m.level}:${Date.now()}`, uid: m.uid, level: m.level }))].slice(-3)), 0);
+        // Package D §9: level-ups are toasts with one key, so three at once collapse into "3 level-ups · …".
+        if (levelled) window.setTimeout(() => { for (const m of grown.slice(0, 3)) { const name = m.name ?? monsterText(m.type).name; pushToast(`${name} reached level ${m.level}`, { key: 'levelup', name, face: <MonsterSprite look={m.look} type={m.type} pose="action" /> }); } }, 0);
         if (sfx) play(levelled ? 'level' : sfx);
         buzz(8);
         return { ...current, company: next };
@@ -289,7 +310,7 @@ export function V04App() {
     try { const raw = window.localStorage.getItem(V04_SAVE_KEY); if (raw) writeBackup(window.localStorage, raw); } catch { /* best effort */ } // v0.9.2 R-004: kept with the newest 3
     saveBlocked.current = false;
     setState({ company: newPlayerCompany(freshSeed()), error: null }); // v0.8 WP-03
-    setSettingsOpen(false); setRoom('dungeons');
+    setSettingsOpen(false); setRoom('town'); setBack(null);
   }
 
   /** v0.9.2 R-004: restore a backup from Settings (the current save is backed up first, so this can be undone). */
@@ -301,7 +322,7 @@ export function V04App() {
     try { const raw = window.localStorage.getItem(V04_SAVE_KEY); if (raw) writeBackup(window.localStorage, raw); } catch { /* best effort */ }
     saveBlocked.current = false;
     setState({ company: restored, error: null });
-    setSettingsOpen(false); setRoom('dungeons');
+    setSettingsOpen(false); setRoom('town'); setBack(null);
   }
   /** v1.0 W8: Settings › Save code › Replace my company (confirmed in the panel; the current save is backed up first). */
   function importCompany(imported: CompanyState) {
@@ -309,7 +330,7 @@ export function V04App() {
     try { const raw = window.localStorage.getItem(V04_SAVE_KEY); if (raw) writeBackup(window.localStorage, raw); } catch { /* best effort */ }
     saveBlocked.current = false;
     setState({ company: imported, error: null });
-    setSettingsOpen(false); setRoom('dungeons');
+    setSettingsOpen(false); setRoom('town'); setBack(null);
     setToast('Save code imported. Welcome back!');
   }
   // v0.9.2 Team A: the other-tab sheet covers the whole app (fixed, at the root); the failed-save banner sits in the content.
@@ -318,6 +339,10 @@ export function V04App() {
   useScreenLoads(); // v0.9.2 R-099: re-render when a tab chunk arrives (its explainer waits for it)
 
   const raidMode = !!company.raid && raidOpen;
+  // Package D §9: the one overlay queue. Settings is the player's own sheet; the promotion is a takeover that waits for
+  // nothing but holds the screen; the memo and the shift report are popups that wait for whatever is up.
+  const settingsShown = useOverlay('settings', 'sheet', settingsOpen);
+  const ceremonyShown = useOverlay('promotion', 'takeover', ceremony !== null);
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
   const closeCeremony = useCallback(() => setCeremony(null), []);
   /**
@@ -327,6 +352,8 @@ export function V04App() {
   const roomRef = useRef(room); roomRef.current = room;
   const go = useCallback((t: NavTarget) => {
     play('tap'); setRaidOpen(false);
+    // A drill-in remembers where it was opened from (Crew's Hire, HQ's Gear, the Town's Forge); a tab root forgets.
+    setBack(isTabRoot(t.room) ? null : roomRef.current !== t.room ? roomRef.current : PARENT[t.room]);
     if (t.gear) setGearSection(g => ({ tab: t.gear!, key: g.key + 1 }));
     setCompanySection(cur => (t.company ? { id: t.company, key: (cur?.key ?? 0) + 1, from: roomRef.current } : null));
     setRoom(t.room);
@@ -334,7 +361,8 @@ export function V04App() {
     else if (t.sheet) setShellSheet(t.sheet);
   }, []);
   const goBar = (item: BarItem) => go({ room: item });
-  const up = useCallback((to: Room) => { play('tap'); setCompanySection(null); setRoom(to); }, []);
+  const up = useCallback((to: Room) => { play('tap'); setCompanySection(null); setBack(isTabRoot(to) ? null : PARENT[to]); setRoom(to); }, []);
+  const upTo: Room | null = room === 'town' ? null : isTabRoot(room) ? 'town' : back ?? PARENT[room];
   // v0.8 WP-11: the dots follow the clock too (income becomes "worth collecting" while you look at the screen).
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => { const t = window.setInterval(() => setClock(Date.now()), 60_000); return () => window.clearInterval(t); }, []);
@@ -343,7 +371,7 @@ export function V04App() {
   const [awayOpen, closeAway] = useAwaySheet(company);
   // v1.0 QA V1-09: the away sheet takes its turn in the guidance queue (one voice at a time), and a raid's Incident
   // Report waits under it (CalmContext `away`), so the two never stack on resume.
-  const awayShown = useGuideTurn('away', 'away', awayOpen) && awayOpen;
+  useGuideTurn('away', 'away', awayOpen); // explainers and tours wait while it is up; it is shown by the overlay queue below (Package D §9)
   useTabRequests(t => go(targetOfTab(t)));
   /* end v0.8 WP-05 */
   // v0.8 rollout: a save the rollout has not looked at yet opens what it already has silently (no flood of cards).
@@ -372,6 +400,7 @@ export function V04App() {
     const steps = departmentTour(id);
     if (steps.length) startTour({ id: `dept:${id}`, steps });
   };
+  const memoShown = useOverlay('memo', 'popup', memo.length > 0);
   const unlockMemo = memo.length > 0 && <UnlockCard company={company} ids={memo} onDone={closeMemo} onShow={showMe} />;
   /* end v0.8 rollout */
   // ---------- v1.0 polish (R-026): the shift report, on the next open after a shift ends ----------
@@ -385,6 +414,7 @@ export function V04App() {
     return () => window.clearTimeout(t);
   }, [shiftOpen, shiftCalm, drawerOpen]);
   const closeShift = useCallback(() => { setShiftOpen(false); shift.file(); }, [shift]);
+  const shiftShown = useOverlay('shift', 'popup', shiftOpen);
   const clockOut = () => {
     const reported = shift.clockOut();
     play('stamp'); setSettingsOpen(false);
@@ -443,6 +473,8 @@ export function V04App() {
     else if (id === 'hire') go({ room: 'hire' });
     else if (id === 'briefing') { play('tap'); setShellSheet('briefing'); }
   };
+  // Package D §9: the away sheet is the game's own, so it waits its turn (after a promotion, before memos and toasts).
+  const awayShown = useOverlay('away', 'sheet', awayOpen, { origin: 'game', tier: TIER.sheet + 1.5 });
   const away = <AwaySheet company={company} act={act} open={awayShown} onClose={closeAway} onDefend={defendNow.mode === 'collect' ? defend : undefined} />;
   /* end v0.10 Defend */
 
@@ -452,38 +484,37 @@ export function V04App() {
   if (raidMode) return <CalmContext.Provider value={calmValue}><main className="v4-app v6-raid-mode">
     <ThemeArtVars />{/* v0.9 theme-library art as CSS variables */}
     <div className="v4-content v6-raid-content">{saveFailed}{dungeons}</div>
-    {toast && <div className="v4-toast">{toast}</div>}
+    <ToastHost collapsed={levelUpLine} />
     {away /* v0.8 WP-05 */}
     {tabLock /* v0.9.2 R-001 */}
     <RaidBack onBack={() => setRaidOpen(false)} />
   </main></CalmContext.Provider>;
   const dots: Partial<Record<BarItem, string>> = {
-    ...(marks.home ? { dungeons: 'something to collect' } : {}), ...(marks.hire ? { hire: 'a free hire' } : {}), ...(marks.company ? { hq: 'something to claim' } : {}),
+    ...(marks.home ? { dungeons: 'something to collect' } : {}), ...(marks.hire ? { town: 'a free hire' } : {}), ...(marks.company ? { hq: 'something to claim' } : {}),
   };
-  return <CalmContext.Provider value={calmValue}><main className="v4-app v10-app">
+  const menu = <Menu items={[
+    { id: 'settings', label: 'Settings', line: 'Sound, vibration, motion, text size, save code', icon: 'settings', run: () => setSettingsOpen(true) },
+    { id: 'handbook', label: 'Employee Handbook', line: 'How every room works', icon: 'handbook', run: () => setShellSheet('handbook') },
+    { id: 'everything', label: 'Everything, A to Z', line: 'Find any department and where it lives', icon: 'help', run: () => setShellSheet('everything') },
+    // Package C (lead decision): Clock out is retired from the Menu; the welcome-back sheet reports the time away.
+  ]} />;
+  return <CalmContext.Provider value={calmValue}><main className="v4-app ds-app">
     <ThemeArtVars />{/* v0.9 theme-library art as CSS variables */}
-    <RoomBack key={room} room={room} onUp={up} />{/* v0.10: Back and Escape go up one level once no sheet is open */}
-    <header className="v4-header">
-      <button type="button" className="v4-header-rank v6-rank-button" onClick={() => go({ room: 'company' })}><RankBadge rank={company.rank} /><span><small>Rank {company.rank}</small><b>{rankTitle(company.rank)}</b><span className="a11y-sr">: open Company</span></span></button>{/* v1.0 W5 R-034: named by its visible text */}
-      <div className="v4-wallet">
-        {/* v0.8 WP-14: each chip opens Earn here / Spend here. v0.9 C-4: gem dust has no display (the engine keeps it). v0.10: the name is on the button (JUN-22). */}
-        <button type="button" className="v8-wallet-chip" data-currency="gold" aria-label={`Gold ${abbreviate(company.gold)}`} title={Math.abs(company.gold) <= Number.MAX_SAFE_INTEGER ? `${company.gold.toLocaleString('en-US')} gold` : undefined} onClick={() => setWallet('gold')}><span><UiIcon name="gold" /><Odometer value={company.gold} /></span></button>
-        <button type="button" className="v8-wallet-chip" data-currency="souls" aria-label={`Souls ${abbreviate(company.souls)}`} onClick={() => setWallet('souls')}><span><UiIcon name="soul" /><Odometer value={company.souls} /></span></button>
-        <button type="button" className="v8-wallet-chip v6-wallet-extra" data-currency="bones" aria-label={`Bones ${abbreviate(company.bones)}`} onClick={() => setWallet('bones')}><span><i className="g6-glyph g6-bone" aria-hidden="true" />{abbreviate(company.bones)}</span></button>
-        <button type="button" className="v8-wallet-chip v6-wallet-extra" data-currency="gems" aria-label={`Gems ${abbreviate(company.gems)}`} onClick={() => setWallet('gems')}><span><i className="g6-glyph g6-gem" aria-hidden="true" />{abbreviate(company.gems)}</span></button>
-      </div>
-      <button type="button" className="v4-icon-button" aria-label="Settings" aria-haspopup="dialog" onClick={() => setSettingsOpen(true)}>⚙</button>
-    </header>
-    <div className="v4-content" ref={content}>
-      <RoomHeader room={room} onUp={up} />{/* v0.10: "where am I" */}
+    <RoomBack key={`${room}:${upTo}`} room={room} up={upTo} onUp={up} />{/* v0.10: Back and Escape go up one level once no sheet is open */}
+    <Hud company={company} coins={coinsFor(room, gearSection.tab)} onRank={() => go({ room: 'company' })} onCoin={k => setWallet(k)} menu={menu} />
+    <div className={`v4-content${room === 'town' ? ' is-town' : ''}`} ref={content}>
+      <RoomHeader room={room} up={upTo} onUp={up} />{/* v0.10: "where am I"; Package D: a title bar on drill-ins only */}
       {loadError && <div className="v4-banner" role="alert">Your saved company couldn’t be read ({loadError}). It has not been changed. Playing here won’t save until you restore a backup or start a new company in Settings.</div>}
       {saveFailed /* v0.9.2 R-004 */}
+      {room === 'town' && <TownScreen company={company} now={clock} today={today} onGo={go} />}
       {room === 'dungeons' && dungeons}
       {room === 'hq' && <HqScreen groups={hqGroups(company, clock, today, companyBadge(company))} quick={quick} onAction={quickAction}
         onGo={(t, feature) => { if (feature) act(c => markVisited(c, [feature])); go(t); }}
         tray={<NewDepartmentsTray company={company} onOpen={replayDept} onClear={ids => act(c => markVisited(c, ids))} />}
         footer={<button type="button" className="v4-secondary v1p-clock-btn ux2-clock-top" data-clock-out onClick={clockOut} title="Ends this shift. A one-page shift report waits for you next time.">Clock out</button>} />}
       <Suspense fallback={null}>
+      {room === 'crew' && <div className="ds-crew-hire"><button type="button" className="ds-btn ds-btn--secondary ds-press" data-crew-hire onClick={() => go({ room: 'hire' })}>
+        <UiIcon name="tavern" />Hire monsters at the Tavern{marks.hire && <span className="v10-badge free">Free hire</span>}</button></div>}{/* Package B: hiring from Crew */}
       {room === 'crew' && <CrewScreen company={company} act={act} onNotice={setToast} />}
       {room === 'company' && <CompanyScreen key={companySection?.key ?? 0} company={company} act={act} onNotice={setToast} section={companySection?.id}
         onSectionClose={() => { const from = companySection?.from; setCompanySection(null); if (from && from !== 'company') setRoom(from); }} />}
@@ -493,38 +524,38 @@ export function V04App() {
     </div>
     {/* v0.10: frequent free jobs sit right above Defend. HQ lists them all under "To do now"; on Dungeons the goals
         strip's Now cell already offers the top one, so the board keeps that height (only Defend's fix shows there). */}
-    <QuickRow actions={room === 'hq' || room === 'dungeons' ? [] : quick} onAction={quickAction} max={2} className="v10-dock-quick"
-      fix={defendNow.fix ? { label: defendNow.fix.label, kind: defendNow.fix.kind, onFix: fix } : undefined} />
-    <MainBar room={room} onGo={goBar} dots={dots} defend={<DefendButton state={defendNow} onDefend={defend} />} />
+    {/* Package D: the dock keeps only Defend's one-tap fix (the jobs are on the Town's buildings and HQ's To do now) */}
+    <DefendFix fix={defendNow.fix ? { label: defendNow.fix.label, kind: defendNow.fix.kind, onFix: fix } : undefined} />
+    <MainBar current={barOf(room, upTo)} here={isTabRoot(room)} onGo={goBar} dots={dots} compact={!isTabRoot(room)} yieldFill={room === 'gear' || room === 'company'} defend={<DefendButton state={defendNow} onDefend={defend} />} />
     {(tab === 'crew' || tab === 'gear' || tab === 'hire' || tab === 'company') && screenReady(tab) && <ScreenExplainer screen={tab} company={company} act={act} /> /* v0.9.2 R-099: never over a Retry button */}
-    <CurrencySheet company={company} kind={wallet} onClose={() => setWallet(null)} onGo={t => go(targetOfTab(t))} />
-    <OverlayBack active={settingsOpen} onBack={closeSettings} />
-    <OverlayBack active={ceremony !== null} onBack={closeCeremony} />
+    <WalletSheet company={company} kind={wallet} onPick={setWallet} onClose={() => setWallet(null)} onGo={t => go(targetOfTab(t))} />
+    <OverlayBack active={settingsShown} onBack={closeSettings} />
+    <OverlayBack active={ceremonyShown} onBack={closeCeremony} />
     {room === 'company' && <Explainer id="soul_tuning" company={company} act={act} when={explainerDue(company, 'soul_tuning')} />}
     {room === 'gear' && (() => { const id = nextExplainer(company, ['forge', 'blacksmith', 'treasury'], { chestAffordable: CHESTS.some(ch => (ch.currency === 'gold' ? company.gold : company.gems) >= chestPrice(company, ch.id)) }); return id ? <Explainer id={id} company={company} act={act} /> : null; })()}
     {/* v0.10: Company HQ's own sheets */}
     <Drawer open={shellSheet === 'briefing'} onClose={() => setShellSheet(null)} title="Daily Shift Briefing"><DailyBriefingPanel company={company} act={act} today={today} /></Drawer>
     <Drawer open={shellSheet === 'everything'} onClose={() => setShellSheet(null)} title="Everything, A to Z"><EverythingIndex company={company} onGo={t => { setShellSheet(null); go(t); }} /></Drawer>
     <HandbookDrawer open={shellSheet === 'handbook'} onClose={() => setShellSheet(null)} company={company} onReplayOrientation={() => { act(requestOrientation); setShellSheet(null); }} />
-    {toast && <div className="v4-toast">{toast}</div>}
+    <ToastHost collapsed={levelUpLine} />
     <UpdateToast onBeforeReload={() => saver.current?.flush()} />{/* v1.0 W8: never in raid mode; only the player's tap reloads */}
     {away /* v0.8 WP-05 */}
-    {unlockMemo /* v0.8 rollout */}
-    {shift.report && <ShiftReportCard report={shift.report} company={company} open={shiftOpen} onClose={closeShift} />}{/* v1.0 polish R-026 */}
+    {/* Package D §9: the memo and the shift report are popups of the one queue; their sheets take that turn */}
+    <OverlayTurn.Provider value="memo">{memoShown && unlockMemo /* v0.8 rollout */}</OverlayTurn.Provider>
+    <OverlayTurn.Provider value="shift">{shift.report && <ShiftReportCard report={shift.report} company={company} open={shiftShown} onClose={closeShift} />}</OverlayTurn.Provider>{/* v1.0 polish R-026 */}
     <SpotlightHost />{/* v1.0 W4 R-050: tap-here tours (memos' Show me, the next-step helper) */}
-    {levelUps.length > 0 && <div className="v5-levelups" aria-live="polite">{levelUps.map(l => {
-      const m = company.monsters.find(x => x.uid === l.uid);
-      if (!m) return null;
-      return <LevelUpToast key={l.key} onDone={() => setLevelUps(list => list.filter(x => x.key !== l.key))}>
-        <span className="v5-portrait"><MonsterSprite look={m.look} type={m.type} pose="action" /></span>
-        <span><b>{m.name ?? monsterText(m.type).name}</b><small>reached level {l.level}!</small></span>
-      </LevelUpToast>;
-    })}</div>}
-    {ceremony && <Ceremony rank={ceremony} onClose={closeCeremony} />}
-    {settingsOpen && <SettingsSheet onClose={closeSettings}>
+    {ceremony && ceremonyShown && <Ceremony rank={ceremony} onClose={closeCeremony} />}
+    {settingsShown && <SettingsSheet onClose={closeSettings}>
         <label className="v4-toggle"><input type="checkbox" checked={settings.sound} onChange={e => setSettings((s: typeof settings) => ({ ...s, sound: e.target.checked }))} /> Sound effects</label>
         <label className="v4-toggle"><input type="checkbox" checked={settings.haptics} onChange={e => setSettings((s: typeof settings) => ({ ...s, haptics: e.target.checked }))} /> Vibration</label>
         <TextSettings font={settings.font} size={settings.textSize} onFont={font => setSettings((s: typeof settings) => ({ ...s, font }))} onSize={textSize => setSettings((s: typeof settings) => ({ ...s, textSize }))} />{/* v1.0 W5 R-042 */}
+        <fieldset className="v12-board-setting" data-setting="board"><legend>Board</legend>{/* v0.12 (docs/53 §7.1 decision 5) */}
+          {BOARD_PREFS.map(b => <label key={b.id} className="v4-toggle"><input type="radio" name="board-pref" value={b.id} checked={settings.board === b.id} onChange={() => { setBoardPref(b.id); setSettings((s: typeof settings) => ({ ...s, board: b.id })); }} /> {b.label}<small className="v4-muted"> {b.hint}</small></label>)}
+        </fieldset>
+        {/* Package D: Full or Reduced, defaulting to the OS. Reduced replaces each motion with a fade or a flash. */}
+        <Segment legend="Motion" value={settings.motion ?? motionMode()} options={[{ value: 'full', label: 'Full' }, { value: 'reduced', label: 'Reduced' }]}
+          onChange={motion => setSettings((s: typeof settings) => ({ ...s, motion }))} />
+        <p className="v4-muted small v8u-setting-note">Reduced swaps slides and bounces for fades. Starts as your phone’s setting.</p>
         <button type="button" className="v4-secondary v1p-clock-btn" data-clock-out onClick={clockOut}>Clock out</button>{/* v1.0 polish R-026; v1.0 UX pass 2 (C3): near the top */}
         <p className="v4-muted small v8u-setting-note">Ends this shift. A one-page shift report waits for you next time you open the company.</p>
         {/* v0.8 rollout: veterans and testers can open every department at once (saved with the company). */}
@@ -564,12 +595,6 @@ function Ceremony({ rank, onClose }: { rank: number; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const done = useRef<HTMLButtonElement>(null);
   useDialogFocus(true, box, done);
-  const unlocks = [
-    rank === UNLOCKS.soulTuning && 'Unlocked: Fine-Tuning on the Strategy Board!',
-    rank === UNLOCKS.blacksmith && 'Unlocked: the full Blacksmith — merge, reforge and salvage your gear!',
-    (rank === 3 || rank === 6) && 'Unlocked: +1 desk in every boss room!',
-    rank === 5 && 'Unlocked: rarer tavern hires!',
-  ].filter((u): u is string => !!u);
   return <div className="v4-ceremony v1-ceremony" role="dialog" aria-modal="true" aria-label="Promotion" ref={box}>
     <div className="v4-confetti" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <i key={i} style={{ ['--i' as string]: i }} />)}</div>
     <article className="v1-letter">
@@ -579,7 +604,7 @@ function Ceremony({ rank, onClose }: { rank: number; onClose: () => void }) {
         <RankBadge rank={rank} /><Stamp text="Promoted" tone="approved" /></div>
       <h2>{rankTitle(rank)}</h2>
       <p className="v1-ceremony-speech">{CONTENT.company.ranks.find(r => r.rank === rank)?.promotionSpeech}</p>
-      {unlocks.map(u => <p key={u} className="v4-unlock">{u}</p>)}
+      <PromotionGains rank={rank} />{/* Package C (C-10): every number the promotion changed */}
       <div className="v5-applause"><StaffCameo roles={['executive assistant']} staffKey="promo-a" className="compact" /><StaffCameo roles={['pr executive']} staffKey="promo-b" className="compact" /></div>
       <button type="button" className="v4-primary v4-big" ref={done} onClick={onClose}>Back to work</button>
     </article>

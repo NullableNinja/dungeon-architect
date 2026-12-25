@@ -26,7 +26,7 @@ describe('v0.5 content contract', () => {
     expect(validateContent05('parties', badParty).length).toBeGreaterThan(0);
   });
   it('loads placeholders when no ChatGPT files exist', () => {
-    expect(CONTENT05.dungeons.themes.length).toBe(6);
+    expect(CONTENT05.dungeons.themes.length).toBe(13); // doc 57: six originals and seven new dungeons
     expect(['chatgpt', 'placeholder']).toContain(CONTENT05.source.parties);
   });
 });

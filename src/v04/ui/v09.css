@@ -20,10 +20,6 @@
   --v9-loss-ink: #a3122b;        /* on the paper memo */
 }
 
-/* ---------- Help and Settings header buttons: 44 px to the touch, 36 px drawn ---------- */
-.v4-header > .v4-icon-button { width: 44px; height: 44px; margin: calc((var(--header-button-visual) - var(--header-button-hit)) / 2); clip-path: none; background: transparent; box-shadow: none; }
-.v4-header > .v4-icon-button::before, .v4-header > .v4-icon-button::after { inset: calc((var(--header-button-hit) - var(--header-button-visual)) / 2); }
-
 /* ---------- C-1: the Strategy Board's Fine-Tuning row ---------- */
 .v9-tuning { display: grid; gap: 8px; padding: 10px; background: var(--v9-tuning-face); box-shadow: inset 0 0 0 1px var(--v9-tuning-rule); }
 .v9-tuning h3 { margin: 0; font-size: 1.05rem; }

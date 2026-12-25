@@ -10,7 +10,7 @@ import { partyQuotes } from './linePools'; // v1.0 W7
 import { simulateBattle, type BattleMods, type BattleResult, type Combatant } from './battle';
 import { buildCrew, buildTemps, isTempId, tempId } from './shift';
 import { generateRaidParty, heroResist, type Hero, type HeroItem, type PartyInfo } from './heroes';
-import { dungeonOf, gatesFor, layoutOf, newDungeon, postKey, postOf, postsOf, raidsToClear, stationedIn, tempCount, tempsAt, type DungeonState, type Post } from './dungeon';
+import { dungeonOf, gatesFor, isRunBoard, layoutOf, newDungeon, postKey, postOf, postsOf, raidsToClear, stationedIn, tempCount, tempsAt, type DungeonState, type Post } from './dungeon';
 import { walk } from './board';
 import { companyBonus, monsterStats } from './stats';
 import { SKILL_MAX_LEVEL } from './skills';
@@ -66,7 +66,7 @@ export interface LandingEvent {
   /** Memo outcome: the effect chosen and its measured result. */
   memo?: MemoEffect; gold?: number; souls?: number; monsters?: number; monsterHp?: number; traps?: number;
   /** Boss gate step: the alarm pulled them in, the room was empty/unstaffed, or the party fought past it. Room: an ambush. */
-  step?: 'alarm' | 'unstaffed' | 'past' | 'ambush' | 'empty';
+  step?: 'alarm' | 'unstaffed' | 'past' | 'ambush' | 'empty' | 'door'; // v0.12 'door': a run board's Heart's door
   /** v0.9 WP-02: Red Tape tokens gained (memo, build site). */
   redTape?: number;
 }
@@ -244,11 +244,26 @@ function softenHero(h: Hero, soft: SoftRaid): Hero {
   const maxHp = Math.max(1, Math.round(h.maxHp * hp));
   return { ...h, maxHp, hp: maxHp, stats: { ...h.stats, hp: Math.round(h.stats.hp * hp * 10) / 10, atk: Math.round(h.stats.atk * hit * 10) / 10, mag: Math.round(h.stats.mag * hit * 10) / 10 } };
 }
-/** The boss gate the alarm reaches on `turn`, if any. */
+/**
+ * The boss gate the alarm reaches on `turn`, if any. v0.12 (docs/53 §7.1 decision 4): on a run-family board the final
+ * boss is not on the alarm: it waits at the Heart's door at the end of the road (`doorOpen`).
+ */
 export function gateAt(d: DungeonState, gatesDone: number, turn: number): BossGate | null {
   const gates = gatesFor(d);
+  if (gatesDone >= 2 && isRunBoard(d)) return null;
   return gatesDone < 3 && turn >= gates[gatesDone]! ? (['mini', 'mid', 'final'] as const)[gatesDone]! : null;
 }
+/**
+ * v0.12 run boards (Tommy: "for the long boards I'd like for it to go to the end of the board"): the Heart's door at the
+ * end of the road opens once the mid-boss is behind the party, `leadTurns` before the final alarm turn would have rung.
+ * Until then the end of the road is the lift back to the lobby (the lap); from then the next time the party reaches the
+ * end of the road, it walks into the Heart. The party needs about half a lap (three turns) to get there, so three turns
+ * early puts the average Heart fight where the ring's alarm does (simulator pass, docs/53 §7.1: on the alarm turn
+ * itself, runs played 1–2 turns longer and the dungeon won 5–9 points more at D4 and D8).
+ */
+export const RUN_DOOR = { leadTurns: 3 };
+export const doorTurn = (d: DungeonState) => Math.max(1, gatesFor(d)[2] - RUN_DOOR.leadTurns);
+export const doorOpen = (d: DungeonState, gatesDone: number, turn: number) => isRunBoard(d) && gatesDone === 2 && turn >= doorTurn(d);
 /** Tiles a roll of 1–6 would reach from the current position (for the board highlight). */
 export function reachable(r: RaidState, size: number): number[] {
   return [1, 2, 3, 4, 5, 6].map(step => (r.pos + step) % size);
@@ -259,7 +274,9 @@ export const nextDie = (r: RaidState) => 1 + Math.floor(createRng(r.seed, `v05-r
 export function pendingDie(c: CompanyState): number | null {
   const r = c.raid;
   if (!r || r.stage !== 'roll' || r.netted || r.skipTurn) return null;
-  if (gateAt(dungeonOf(c, r.dungeon), r.gatesDone, r.turn + 1)) return null;
+  const d = dungeonOf(c, r.dungeon);
+  if (gateAt(d, r.gatesDone, r.turn + 1)) return null;
+  if (doorOpen(d, r.gatesDone, r.turn + 1) && r.pos === layoutOf(d).end) return null; // v0.12: already at the Heart's door
   return nextDie(r);
 }
 /** v0.9 WP-02: the nudges Red Tape offers on the next roll ([] = the roll never pauses: no token, or no die). */
@@ -384,6 +401,7 @@ export function rollDie(c: CompanyState, nudge: Nudge = 0): CompanyState {
   }
   if (r.netted) return { ...c, raid: pushLog({ ...r, netted: false }, { turn, roll: null, tile: r.pos, kind: 'net', text: 'The party is still untangling itself from the net.' }) };
   if (r.skipTurn) return { ...c, raid: pushLog({ ...r, skipTurn: null }, { turn, roll: null, tile: r.pos, kind: r.skipTurn, text: SKIP_TEXT[r.skipTurn] }) }; // v0.7b divisions
+  if (doorOpen(d, r.gatesDone, turn) && r.pos === layoutOf(d).end) return atTheDoor(c, r, null, []); // v0.12: the door opened where they stand
   const die = nextDie(r0);
   if (nudge === 0) return move(c, r, die, die);
   // v0.9 WP-02: one token, one tile either way; the die (and every later rng draw) is unchanged.
@@ -396,7 +414,12 @@ export function rollDie(c: CompanyState, nudge: Nudge = 0): CompanyState {
 /** Walk the party along the floor plan; at a fork the move pauses for the dungeon to choose (stage 'fork'). */
 function move(c: CompanyState, r0: RaidState, die: number, steps: number, choice?: number, bent?: { die: number; note: string }): CompanyState {
   const d = dungeonOf(c, r0.dungeon);
-  const result = walk(layoutOf(d), r0.pos, steps, choice);
+  const layout = layoutOf(d);
+  let result = walk(layout, r0.pos, steps, choice);
+  // v0.12 run boards: once the Heart's door is open, reaching the end of the road ends the move there.
+  const door = doorOpen(d, r0.gatesDone, r0.turn) ? layout.end : null;
+  const reached = door === null ? -1 : result.path.indexOf(door);
+  if (reached >= 0) result = { path: result.path.slice(0, reached + 1), stop: null };
   let r: RaidState = { ...r0, moves: (r0.moves ?? 0) + 1 };
   let company = c;
   [company, r] = bank(company, r, result.path.length);
@@ -409,11 +432,20 @@ function move(c: CompanyState, r0: RaidState, die: number, steps: number, choice
     lapText = `${pickFrom(createRng(r.seed, `lap:${r.turn}`), CONTENT05.heroEvents.lap)} (+${lapGold} ticket gold) `;
   }
   r = { ...r, pos: result.path.at(-1) ?? r.pos };
+  if (reached >= 0) return atTheDoor(company, { ...r, fork: null }, die, result.path, bent);
   if (result.stop) {
     return { ...company, raid: pushLog({ ...r, stage: 'fork', fork: { ...result.stop, die } },
       { turn: r.turn, roll: die, tile: r.pos, kind: 'fork', text: `${bent?.note ?? ''}${lapText}The corridor forks. Which way do you herd them?`, path: result.path, move: r.moves, lap: !!lapText, gold: lapGold || undefined, ...(bent ? { bent: bent.die } : {}) }) };
   }
   return land(company, { ...r, fork: null }, die, lapText, lapGold, result.path, bent);
+}
+/** v0.12 run boards: the party stands at the Heart's door at the end of the road; the final boss fight starts (or they walk in). */
+function atTheDoor(c: CompanyState, r: RaidState, die: number | null, path: number[], bent?: { die: number; note: string }): CompanyState {
+  const bossName = CONTENT05.board.bosses.final;
+  const base = { turn: r.turn, roll: die, tile: r.pos, kind: 'boss' as const, gate: 'final' as const, ...(path.length ? { path, move: r.moves } : {}), ...(bent ? { bent: bent.die } : {}) };
+  const fought = fight(c, { ...r, stage: 'roll' }, { kind: 'boss', gate: 'final' });
+  if (fought) return { ...c, raid: pushLog(fought, { ...base, text: `${bent?.note ?? ''}The party reaches the Heart's door at the end of the road. ${bossName} is waiting.${windedText(partyWinded(r))}`, ev: { step: 'door', monsters: fought.battle?.units.filter(u => u.side === 'crew').length } }) };
+  return finishRaid({ ...c, raid: pushLog({ ...r, stage: 'roll' }, { ...base, text: `${bent?.note ?? ''}The party reaches the Heart's door at the end of the road. ${bossName} is empty. The heroes walk right in.`, ev: { step: 'unstaffed' } }) }, false);
 }
 
 /** At a fork, send the party down `option` (one of raid.fork.options) and finish the move. */
@@ -777,8 +809,9 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   const crateRaids = !r.division && !r.replay && !d.cleared && !abandoned ? (d.crateRaids ?? 0) + 1 : d.crateRaids;
   const settled = { ...d, raidsWon, raidsLost: d.raidsLost + (won ? 0 : 1), cleared: d.cleared || clearsNow };
   // The count sits before `incomeDust` and `chords`, where a reload's repair puts it (a reload must give the same save).
-  const { incomeDust: dust, chords, ...early } = settled;
-  next = replaceDungeon(next, crateRaids ? { ...early, crateRaids, ...(dust ? { incomeDust: dust } : {}), ...(chords !== undefined ? { chords } : {}) } : settled);
+  // v0.12: then `shape`, and the layout record last (repairFranchise writes it there).
+  const { incomeDust: dust, chords, shape, franchise, ...early } = settled;
+  next = replaceDungeon(next, crateRaids ? { ...early, crateRaids, ...(dust ? { incomeDust: dust } : {}), ...(chords !== undefined ? { chords } : {}), ...(shape !== undefined ? { shape } : {}), ...(franchise ? { franchise } : {}) } : settled);
   let milestoneCrate: RaidOutcome['milestoneCrate'];
   if (crateRaids !== d.crateRaids && crateRaids && !clearsNow && n >= MILESTONE_CRATE.fromDungeon && crateRaids % MILESTONE_CRATE.every === 0) {
     const crate = openChest(next, MILESTONE_CRATE.chest, { free: true });

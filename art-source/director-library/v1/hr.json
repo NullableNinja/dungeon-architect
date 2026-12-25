@@ -1,0 +1,50 @@
+{
+  "dungeon": {
+    "id": "hr",
+    "name": "Inhuman Resources",
+    "description": "A rose-carpeted office where every complaint has a file and every file can file a complaint.",
+    "lordName": "Madame Grievance Thornquill",
+    "managerName": "Doris Formwell",
+    "managerTitle": "Onboarding Coordinator",
+    "managerLine": "Welcome aboard. Sign here, here, and in blood here."
+  },
+  "director": {
+    "id": "hr",
+    "title": "Chief People Officer",
+    "bio": "Thornquill has a file on everyone, including the files. The Board promoted her to make sure its folder stayed within reach.",
+    "auraName": "Mandatory Training",
+    "auraFlavor": "The company’s spiders and cultists defend better after Thornquill’s training.",
+    "abilityName": "Disciplinary Hearing",
+    "abilityFlavor": "Thornquill suspends the hardest-hitting hero, briefly stopping them from acting.",
+    "lines": {
+      "join": [
+        "Cleared, and properly documented. I accept the Board seat pending a reference check on you.",
+        "I’ll join the Board. Put my file where everyone can see that it’s closed."
+      ],
+      "tenure": [
+        "My tenure is renewed. Personnel has already filed the certificate under Complaints.",
+        "Another shift done. Please initial the corner so I can file the fact that you saw it."
+      ],
+      "levelUp": [
+        "The training budget cleared. I’ve assigned a make-up session for everyone who cheered.",
+        "My file has a new tab. Use the tab, please. It took a committee."
+      ],
+      "seated": [
+        "This chair is fine. The previous occupant’s feedback is under the cushion.",
+        "I’ll sit here. Keep the complaints box where I can hear it fill."
+      ],
+      "enter": [
+        "I called you in to discuss your equipment.",
+        "Take a seat. We have your name on the file."
+      ],
+      "ability": [
+        "You’re suspended pending review.",
+        "I’ll mark this as an immediate suspension."
+      ],
+      "ko": [
+        "Doris, file this under Appeals.",
+        "Please record my objection before I fall."
+      ]
+    }
+  }
+}

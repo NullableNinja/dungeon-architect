@@ -1,0 +1,78 @@
+# Battle stage quality checks
+
+Doc 56 keeps the variant 1 source bytes and floor estimates. The validator checks their floor openness and reports when a retained estimate differs from the strongest measured horizon. All newly produced stages must meet the measured-horizon tolerance. QA used decoded quality 90 WebPs and 390 px thumbnails with two dark silhouettes over the floor band.
+
+## SC-1 · Basement
+
+- The 13 new scenes use clear floor starts from y594 to y685. In their decoded foreground, strong luminance edges cover no more than 1.01% of the sample. The largest distance between a measured horizon and the strongest band is 23 px. The closest pair of same-kind thumbnails differs by 24.72 of 255 in mean RGB distance.
+- Reviewed the 16 previews at 390 px with two dark unit silhouettes. The deep Lost Property Cage and Steam Manifold keep their visible depth above the open foreground. The three-quarter angles, the management banners and the four distinct Heart rooms remain readable at phone size.
+- The preserved Basement final has its original y660 floor estimate, while the dominant derivative band peaks at y569. Its inspected floor remains open and its source stays unchanged.
+
+## SC-2 · Crypt Annex
+
+- New horizons run from y582 to y689. The largest peak offset is 17 px and the strongest floor-edge share is 0.76%. The closest same-kind pair differs by 24.69/255 in mean RGB distance.
+- Inspected 16 decoded scenes at 390 px with two dark silhouette stand-ins. The filing banks and lost-and-found counter are angled, with a gentler turn in the boardroom and window compositions. The ossuary, notary, embalming office and archive have separate deep room views. The final scene references the approved filing sarcophagus landmark.
+- The earlier Mini and Final references retain their documented floor estimates and emit horizon diagnostic notes. Their existing foregrounds meet the open-floor limit.
+
+## SC-3 · Vault Division
+
+- New floor starts run from y582 to y687. The largest distance from a measured horizon to the dominant band is 10 px, and the greatest strong-edge share on the foreground is 0.66%. The closest same-kind thumbnails differ by 22.05/255 in mean RGB distance.
+- Inspected all 16 rooms on decoded 390 px previews with two dark silhouette stand-ins. The Trading Floor keeps its entire blank ticker board in frame, the Gold Reserve has an oblique approach, and the Compound Interest Engine sits at the end of a much deeper hall than the other Heart rooms.
+- The preserved strongroom, teller’s cage and heart vault retain their documented estimates and emit diagnostic horizon notes. All four inherited foregrounds meet the open-floor limit.
+
+## SC-4 · Sewer Services
+
+- New scenes use measured horizons y579–667. Maximum foreground edge share 0.616%, maximum horizon gap 22 px, closest same-kind pair 22.01/255. Reviewed the 390 px phone-width compositions with two dark unit silhouettes. The channels keep the unit lines clear above the open floor. The oblique galleries and receding tunnels use different depth and set silhouettes. The Treatment Plant keeps a smaller Heart at the far end of its cathedral.
+
+## SC-5 · Foundry Works
+
+- New scenes use measured horizons y579–673. Maximum foreground edge share 0.287%, maximum horizon gap 20 px, closest same-kind pair 22.23/255. Reviewed the 390 px phone-width compositions with two dark unit silhouettes. The three-quarter mill rooms keep the cogs, bellows and crucible prominent. Deep variants lead toward illuminated office and machinery silhouettes while the fight foreground stays empty.
+
+## SC-6 · Arcane Tower
+
+- New floor starts span y582–690. The maximum distance to the strongest horizon band is 22 px. Strong luminance edges cover at most 0.327% of the decoded floor sample. The closest same-kind thumbnails differ by 25.91/255 in mean RGB distance.
+- Reviewed all 16 decoded scenes at 390 px with two combatant silhouettes. The angled copying desks, mail cubbies, tiered lectern and rooftop telescope each occupy a distinct three-quarter view. The floating spiral stair, three high-backed chairs, mirror hall and repeated office doors stay readable in the deep scenes. The open rooftop keeps the entire Heart visible against the night sky.
+- The original Mini, Mid and Final retain their documented y661, y628 and y638 floor estimates. Their strongest horizon bands peak at y577, y587 and y586, respectively. All four original floors still meet the open-floor limit.
+
+## SC-7 · Purgatory Postal Service
+
+- The twelve new scenes use measured floors from y597–690, with maximum horizon peak distance 9 px. The greatest strong floor-edge share is 1.151%, and the closest pair of same-kind scenes differs by 30.76/255.
+- At 390 px, two unit silhouettes stand clear of the fixtures in each of the 16 decoded scenes. The Franking Room and the Pneumatic Exchange use separately refined compositions. The returns rail and the Eternal Queue ropes sit above the foreground in the decoded images. The four Hearts remain separate by the landmarks and camera views.
+- The preserved variants for the counter and the heart of the sorter emit diagnostic horizon notes. All four inherited foregrounds pass the floor openness gate, with their source bytes and estimates retained.
+
+## SC-8 · Hell’s Kitchen
+
+- The twelve new scenes use measured floors from y598–690, with maximum horizon peak distance 11 px. The greatest strong floor-edge share is 0.242%, and the closest pair of same-kind scenes differs by 27.36/255.
+- At 390 px, two unit silhouettes stand clear of the fixtures in each of the 16 decoded scenes. The Expo Window retains the warming lights, plates and enough of the blank ticket rail to identify it after framing. The pastry corridor, staff table, grill and Chef’s Table recede separately in the four deep scenes.
+- The preserved variants for the range and the dining room door emit diagnostic horizon notes. All four inherited foregrounds pass the floor openness gate, with their source bytes and estimates retained.
+
+# Stage review notes
+
+## ND-1 · Level B13
+
+All sixteen horizons are measured at y575–646. The highest clear-floor edge share is 0.0002, and the lowest same-kind thumbnail pair difference is 21.38/255. The [scene briefs](PARKING.md) label all sixteen places and camera choices. At 390 px, two silhouette stand-ins remained clear of the painted fixtures in each foreground. All four final scenes have a readable amber heart and a larger architectural anchor than the corresponding supervisor and mid-boss spaces.
+
+## ND-2 · The Hold Line
+
+The measured floor bands start at y576–658. The largest difference between the annotated seam and the strongest horizontal band is 16 px. The highest foreground edge share is 0.0052. The closest pair differs by 27.97/255 on thumbnails. At 390 px the two silhouette stand-ins fit on each clear floor. The Switchboard, Hold Queue, Complaints Furnace and Call Recording Archive each show their amber Heart. [The 16 scene briefs](CALLCENTRE.md) list the verified places and cameras.
+
+## ND-3 · The Server Pits
+
+The sixteen floor bands start at y576–640. The largest gap from the annotated seam to the strongest horizontal band is 16 px, and the maximum open-floor edge share is 0.0002. The nearest same-kind thumbnails differ by 23.95/255. Two stand-in silhouettes fit the clear floor in every 390 px composition. Each final chamber has its own prominent amber Heart between or above the office fixtures. The [scene briefs](SERVERS.md) list all places and cameras.
+
+## ND-4 · Inhuman Resources
+
+The sixteen measured floor bands begin at y576–665. Foreground edge share is at most 0.00536, and the nearest same-kind pair differs by 21.77/255. The 390 px proofs place two silhouette stand-ins in each open foreground. All final scenes have a readable Heart and different architecture. [Inhuman Resources scene briefs](HR.md).
+
+## ND-5 · The Brand Pit
+
+The sixteen wall seams are y576–640. The largest deviation from the dominant horizontal band is 16 px. The maximum edge share in the open floor is 0.0005, and the nearest same-kind thumbnail pair differs by 22.56/255. The 390 px proofs leave room for both combatants and keep the four Hearts prominent. [Scene briefs](MARKETING.md) describe the empty costumes, blank billboards and different stage compositions.
+
+
+## ND-6 · Hall of Litigation
+
+New floors start at y576–668. The maximum edge share is 0.00478 and the nearest same-kind pair differs by 20.48/255. The greatest horizon offset is 22 px. The 390 px review used two unit stand-ins on the checked marble. Each final room has a readable amber Heart with a distinct landmark. [Hall of Litigation scene briefs](LEGAL.md).
+
+## ND-7 · The Executive Floor
+
+The four fight kinds share the marble, glass and lava skyline materials. The wine cellar, private lift and Chairman’s study turn the camera. The corridor rooms pull it toward a bright destination. All 16 foreground bands were reviewed on 390 px previews with unit silhouettes.

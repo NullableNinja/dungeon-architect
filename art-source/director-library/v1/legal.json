@@ -1,0 +1,50 @@
+{
+  "dungeon": {
+    "id": "legal",
+    "name": "Hall of Litigation",
+    "description": "A courtroom buried in a law library where every appeal leads to another tied bundle of contracts.",
+    "lordName": "Archbarrister Clauseworth Hexwrit",
+    "managerName": "Paralegal Mumsby Quillfeather",
+    "managerTitle": "Clerk of Appeals",
+    "managerLine": "Objection noted, filed and lost."
+  },
+  "director": {
+    "id": "legal",
+    "title": "General Counsel",
+    "bio": "Hexwrit drafted the contract every soul signs and then wrote a contract for the contract. The amendment has its own clerk.",
+    "auraName": "Binding Terms",
+    "auraFlavor": "Heroes recover less health while Hexwrit’s terms are in effect.",
+    "abilityName": "Fine Print",
+    "abilityFlavor": "Each hero’s next heal hurts them instead. The clause was on the back.",
+    "lines": {
+      "join": [
+        "I accept the seat, subject to clauses one through four hundred. You've already agreed to them.",
+        "I’ll join the Board. The acceptance letter is on top of the indemnity agreement."
+      ],
+      "tenure": [
+        "My tenure stands. The appeal was dismissed on a point of stationery.",
+        "Another session concludes. Mumsby, file the record with the contracts that cite it."
+      ],
+      "levelUp": [
+        "The amendment is in force. Kindly initial the red ribbon.",
+        "I have acquired a higher rank and a heavier bundle of supporting papers."
+      ],
+      "seated": [
+        "This seat is acceptable, subject to the attached conditions.",
+        "Keep the chair beside the clerk. I may need the complete record."
+      ],
+      "enter": [
+        "You’re appearing without a permit for that sword.",
+        "The Hall will hear the matter of your intrusion."
+      ],
+      "ability": [
+        "Kindly read the clause marked Healing.",
+        "The remedy is subject to the Fine Print."
+      ],
+      "ko": [
+        "Mumsby, lodge the appeal before I hit the floor.",
+        "The verdict is stayed pending a chair."
+      ]
+    }
+  }
+}

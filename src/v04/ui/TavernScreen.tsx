@@ -10,6 +10,7 @@ import { applyHires, planHires, type BulkSize } from '../engine/bulk';
 import { BulkControl, type BulkQuote } from './bulk/BulkControl';
 import { useBack } from './nav';
 import { useDialogFocus } from './focus';
+import { useOverlay } from './shell/overlay'; // v0.14 shell: the one overlay queue
 import type { MonsterInstance } from '../engine/types';
 import { monsterRarity } from '../engine/recruit';
 import { TUNING } from '../engine/data'; // v0.9.2 R-012
@@ -46,9 +47,12 @@ export function RateCard({ company }: { company: CompanyState }) {
 }
 /** Package B: one reveal for a ×N hire, every new face at once. */
 function HireReveal({ company, hired, onClose }: { company: CompanyState; hired: MonsterInstance[]; onClose: () => void }) {
-  useBack(true, onClose);
+  // v0.14 shell: the reveal takes its turn in the one overlay queue (a takeover, answering the player's tap).
+  const shown = useOverlay('reveal:tavern', 'takeover', true, { origin: 'player' });
+  useBack(shown, onClose);
   const box = useRef<HTMLDivElement>(null), title = useRef<HTMLHeadingElement>(null);
-  useDialogFocus(true, box, title);
+  useDialogFocus(shown, box, title);
+  if (!shown) return null;
   const counts = new Map<string, number>();
   for (const m of hired) counts.set(monsterRarity(m), (counts.get(monsterRarity(m)) ?? 0) + 1);
   const mix = [...counts].map(([r, k]) => `${k} ${r}`).join(' · ');

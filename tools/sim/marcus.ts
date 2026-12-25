@@ -16,7 +16,8 @@ import { claimIncome, dungeonOf } from '../../src/v04/engine/dungeon';
 import { claimObjective, ensureDaily, objectiveDone } from '../../src/v04/engine/daily';
 import { buyoutShares, deepestCleared, investorBuyout } from '../../src/v04/engine/buyout';
 import { FEATURE_UNLOCKS, isEarned } from '../../src/v04/engine/unlocks';
-import { REAL_PLAYER, canRaid, designerRemodel, playRaid, spend, simOptions, type Book, type GoldIn, type GoldOut, type SimOptions } from '../../src/v04/engine/simulate';
+import { GOLD_IN, REAL_PLAYER, canRaid, designerRemodel, playRaid, spend, simOptions, type Book, type GoldIn, type GoldOut, type SimOptions } from '../../src/v04/engine/simulate';
+import { EMPIRE_RULES } from '../../src/v04/engine/branchRules'; // Package C rules switches
 import { monsterRarity } from '../../src/v04/engine/recruit';
 import { talentsOwned } from '../../src/v04/engine/talents';
 
@@ -43,6 +44,10 @@ export interface DriverOptions {
   rollout?: boolean;
   /** v0.10.3 (docs/44 §5): called after every raid (the dead-zone study reads attempts per dungeon). */
   onRaid?: (c: CompanyState, n: number, won: boolean, activeHours: number) => void;
+  /** Package C (docs/proposals/pkg-C §2.3): rule switches for this run (`EMPIRE_RULES`), restored afterwards. */
+  rules?: Partial<typeof EMPIRE_RULES>;
+  /** Package C: sell the company whenever the offer at least doubles what is held (and is more than 0). */
+  sell?: 'doubling';
 }
 export interface TimelineEvent { h: number; day: number; kind: string; detail: string }
 export interface HourBook {
@@ -68,6 +73,8 @@ export interface DriverResult {
   final: Summary;
   /** v1.0 readiness (docs/44 §6): the most gold ever held, and the most held by the end of real day 35. */
   peakGold: number; peakGoldDay35: number;
+  /** Package C: each sale's income payback (hours until the 15-minute gold-in rate is back to the rate before it) and back-to-depth. */
+  saleBooks: { h: number; payback: number | null; back: number | null }[];
 }
 export interface Summary {
   rank: number; monsters: number; rarities: Record<string, number>; careers: number; renewals: number;
@@ -109,6 +116,12 @@ function safeSpend(c: CompanyState, n: number, now: number, opts: SimOptions, bo
 }
 /** Play a company under a schedule and buyout plan. Deterministic for a seed. */
 export function drive(seed: string, o: DriverOptions): DriverResult {
+  const saved = { ...EMPIRE_RULES };
+  Object.assign(EMPIRE_RULES, o.rules ?? {});
+  try { return driveRun(seed, o); } finally { Object.assign(EMPIRE_RULES, saved); }
+}
+const IN_KINDS = new Set<string>(GOLD_IN);
+function driveRun(seed: string, o: DriverOptions): DriverResult {
   const opts = simOptions(o.sim ?? {});
   const schedule = o.schedule ?? CONTINUOUS;
   let c = newCompany(seed, 0);
@@ -125,7 +138,10 @@ export function drive(seed: string, o: DriverOptions): DriverResult {
   const firsts = new Set<string>();
   const ev = (kind: string, detail: string) => timeline.push({ h: active / 3600, day: real / DAY_MS, kind, detail });
   const hourAt = () => { const h = Math.floor(active / 3600); while (hours.length <= h) hours.push({ hour: hours.length + 1, gold: {}, frontier: 0, deepest: 0, rank: 0, monsters: 0, gems: 0, souls: 0, bones: 0, goldBanked: 0, raids: 0, wins: 0, shares: 0, frontierRaids: 0, frontierWins: 0, day: 0, goldPeak: 0 }); return hours[h]!; };
-  const book: Book = (kind, amount) => { if (!amount) return; const h = hourAt(); h.gold[kind] = (h.gold[kind] ?? 0) + amount; };
+  const recent: [number, number][] = []; // Package C: [active seconds, gold in] for the sale payback
+  const book: Book = (kind, amount) => { if (!amount) return; const h = hourAt(); h.gold[kind] = (h.gold[kind] ?? 0) + amount; if (IN_KINDS.has(kind) && amount > 0) recent.push([active, amount]); };
+  const rate15 = () => { while (recent.length && recent[0]![0] < active - 900) recent.shift(); return recent.reduce((t, [, g]) => t + g, 0) * 4; };
+  const saleBooks: { h: number; payback: number | null; back: number | null; before: number; at: number }[] = [];
   const plan = o.buyoutPlan ?? (o.buyoutAt ? [o.buyoutAt] : []);
   const sessionMs = Number.isFinite(schedule.sessionMin) ? schedule.sessionMin * 60_000 : Infinity;
   const gap = DAY_MS / schedule.perDay;
@@ -184,13 +200,19 @@ export function drive(seed: string, o: DriverOptions): DriverResult {
     for (let k = 1; k <= deep; k++) if (firstClear[k] === undefined) { firstClear[k] = active / 3600; ev('clear', `D${k}`); }
     if (deep > best) best = deep;
     checkEarned();
+    for (const sb of saleBooks) {
+      if (sb.payback === null && active / 3600 - sb.h >= 0.25 && rate15() >= sb.before) sb.payback = active / 3600 - sb.h;
+      if (sb.back === null && deep >= sb.at) sb.back = active / 3600 - sb.h;
+    }
     const end = hourAt();
     Object.assign(end, { frontier: frontier.n, deepest: deep, rank: c.rank, monsters: c.monsters.length, gems: c.gems ?? 0, souls: c.souls, bones: c.bones, goldBanked: c.gold, shares: c.shares ?? 0 });
     const hIdx = Math.floor(active / 3600);
     while (deepestByHour.length < hIdx) { deepestByHour.push(deep); bestByHour.push(best); }
     // Buyout policy.
     const target = plan.length ? plan[Math.min(buyouts.length, plan.length - 1)]! : null;
-    if (target !== null && deep >= target && !c.raid) {
+    const doubling = o.sell === 'doubling' && buyoutShares(c) > 0 && buyoutShares(c) >= Math.max(1, c.shares ?? 0);
+    if (((target !== null && deep >= target) || doubling) && !c.raid) {
+      saleBooks.push({ h: active / 3600, payback: null, back: null, before: rate15(), at: deep });
       const shares = buyoutShares(c);
       for (const d of c.dungeons) if (d.manager) { const g = c.gold; c = claimIncome(c, d.n, real, addXp); book('supervisor', c.gold - g); }
       c = investorBuyout(c, real);
@@ -200,7 +222,8 @@ export function drive(seed: string, o: DriverOptions): DriverResult {
       checkEarned();
     }
   }
-  return { activeHours: active / 3600, realDays: real / DAY_MS, raids, wins, firstClear, deepestByHour, bestByHour, timeline, hours, buyouts, final: summarize(c), peakGold, peakGoldDay35 };
+  return { activeHours: active / 3600, realDays: real / DAY_MS, raids, wins, firstClear, deepestByHour, bestByHour, timeline, hours, buyouts, final: summarize(c), peakGold, peakGoldDay35,
+    saleBooks: saleBooks.map(({ h, payback, back }) => ({ h, payback, back })) };
 }
 
 /** The players compared in the review. `sim` options are the stock simulator's; schedules model session habits. */
@@ -226,8 +249,19 @@ export const POLICIES: Record<string, { note: string; o: Omit<DriverOptions, 'ac
   'real-env': { note: 'REAL_PLAYER, every envelope opened, the first directive adopted', o: { sim: { ...REAL_PLAYER, envelopes: 'first' } } },
   'real-env-greedy': { note: 'REAL_PLAYER, every envelope opened, the best-paying directive adopted', o: { sim: { ...REAL_PLAYER, envelopes: 'greedy' } } },
   'real-idle-env': { note: 'REAL_PLAYER idle (3 × 20 min a day), every envelope opened, the first directive adopted', o: { sim: { ...REAL_PLAYER, envelopes: 'first' }, schedule: { sessionMin: 20, perDay: 3 } } },
+  // Package C (docs/proposals/pkg-C §2.3): the realistic players with dedicated crews (every open dungeon keeps a full crew);
+  // "-c2" = rules batch 1 (Branch Offices numbers and the 30-min in-tray) with the branch spender; "-sell" sells at every doubling.
+  'real-c2': { note: 'REAL_PLAYER, Branch Offices rules + in-tray, branch spender', o: { sim: { ...REAL_PLAYER, branchSpender: true }, rules: { branches: true } } },
+  'real-idle-c2': { note: 'REAL_PLAYER idle, Branch Offices rules + in-tray, branch spender', o: { sim: { ...REAL_PLAYER, branchSpender: true }, rules: { branches: true }, schedule: { sessionMin: 20, perDay: 3 } } },
+  'real-dedicated-c2': { note: 'REAL_PLAYER dedicated crews, Branch Offices rules + in-tray, branch spender', o: { sim: { ...REAL_PLAYER, crew: 'dedicated', branchSpender: true }, rules: { branches: true } } },
+  'real-idle-dedicated-c2': { note: 'REAL_PLAYER idle, dedicated crews, Branch Offices rules + in-tray, branch spender', o: { sim: { ...REAL_PLAYER, crew: 'dedicated', branchSpender: true }, rules: { branches: true }, schedule: { sessionMin: 20, perDay: 3 } } },
+  'real-sell': { note: 'REAL_PLAYER selling at every doubling of shares (today\'s rules)', o: { sim: { ...REAL_PLAYER }, sell: 'doubling' } },
+  'real-sell-c2': { note: 'REAL_PLAYER, Branch Offices rules, selling at every doubling', o: { sim: { ...REAL_PLAYER, branchSpender: true }, rules: { branches: true }, sell: 'doubling' } },
+  'real-c2-q05': { note: 'REAL_PLAYER, Branch Offices rules at half the takings (C2 q = 0.0005)', o: { sim: { ...REAL_PLAYER, branchSpender: true }, rules: { branches: true, takingsScale: 0.5 } } },
+  'real-idle-c2-q05': { note: 'REAL_PLAYER idle, Branch Offices rules at half the takings', o: { sim: { ...REAL_PLAYER, branchSpender: true }, rules: { branches: true, takingsScale: 0.5 }, schedule: { sessionMin: 20, perDay: 3 } } },
+  'real-1h-c2': { note: 'REAL_PLAYER idle, Branch Offices rules with a 1 h in-tray (the generous option)', o: { sim: { ...REAL_PLAYER, branchSpender: true }, rules: { branches: true, trayHours: 1 }, schedule: { sessionMin: 20, perDay: 3 } } },
+  'real-dedicated': { note: 'REAL_PLAYER with dedicated crews', o: { sim: { ...REAL_PLAYER, crew: 'dedicated' } } },
+  'real-idle-dedicated': { note: 'REAL_PLAYER idle (3 × 20 min a day) with dedicated crews', o: { sim: { ...REAL_PLAYER, crew: 'dedicated' }, schedule: { sessionMin: 20, perDay: 3 } } },
   'real-idle-env-greedy': { note: 'REAL_PLAYER idle (3 × 20 min a day), every envelope opened, the best-paying directive adopted', o: { sim: { ...REAL_PLAYER, envelopes: 'greedy' }, schedule: { sessionMin: 20, perDay: 3 } } },
-  // Package B (docs/proposals/pkg-B §9, B2 §6.4): the dedicated player (Tommy's style) staffs every dungeon it owns.
-  'real-dedicated': { note: 'REAL_PLAYER that keeps every dungeon fully staffed (crew: dedicated), continuous play', o: { sim: { ...REAL_PLAYER, crew: 'dedicated' } } },
-  'real-idle-dedicated': { note: 'REAL_PLAYER dedicated crew, 3 sessions a day of 20 min', o: { sim: { ...REAL_PLAYER, crew: 'dedicated' }, schedule: { sessionMin: 20, perDay: 3 } } },
+  // Package B (docs/44 §8) uses 'real-dedicated' and 'real-idle-dedicated' above (the same players Package C added).
 };

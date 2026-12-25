@@ -1,6 +1,6 @@
 # 53 — Board redesign: from a kids' ring to a diorama world (proposal)
 
-**Status:** proposal for Tommy's decision. No product code changed. Built on v0.11.0 (local `v1-int`, 882a6cb).
+**Status:** decided (§7.1); P1 and P2 built (§7.2, change 20261225-claude-board-build-001). Proposal built on v0.11.0 (local `v1-int`, 882a6cb).
 **Prototypes:** [`docs/proposals/board/`](proposals/board/): four clickable pages, each self-contained at 390×844.
 Open any `index.html` in a browser. Each page auto-rolls on a loop: roll, hop, land and a landing effect. Tap **Roll**
 to roll yourself. **Auto** opens the autopilot pop-over; **1×** cycles the speed.
@@ -318,6 +318,92 @@ Conclusions for the build:
 
 Art style: the board unifies heroes and monsters by standing **both** on the same cardboard stand base with the same
 die-cut outline (§8 kit K1). That helps the mismatch Tommy raised, but the creative director owns the fix.
+
+### 7.2 Build record: P2 engine and P1 Board Stage (20261225-claude-board-build-001)
+
+**Engine (P2).** `DungeonState.shape` (optional; absent = the original ring). `board.ts` has one generator per shape
+(`ring`, `loop`, `run`, `braids`, `switchbacks`, `lanes`, `twin`, `spokes`), `checkLayout` (exact slot count, no dead
+ends, forks of at most 3 with a label each, every slot reachable from START and back, branches well formed, START and
+slot 1 straight on, and on a run the Heart's door leads to START and no lap skips it), `branchLabel` (the six `chords`
+lookups are gone), `trapRunsOn` and `roomSpots`. Every generator keeps slot i → i + 1 along the main road, so the lobby
+rule and "slots in a row" still mean what they did.
+- **Tiles.** `newDungeon(seed, n, now, shape = shapeFor(n))`: the same seeded bag as v0.5–v0.11 (same mix and counts).
+  The ring and the loop share one route, so their boards are slot for slot the old ones; other shapes move only the
+  traps that would break the fire code, deterministically from the seed. Every generated board passes `validateLayout`.
+- **Shapes by depth:** §4.2 exactly (`DEPTH_SHAPES`); Dungeon 1 is the ring; Postal twin loops, Kitchen lanes.
+- **Final boss by family (decision 4).** Loops keep the alarm. On a run the final gate is off the alarm: the Heart's
+  door opens (mid-boss done) **3 turns before** the final alarm turn would ring (`RUN_DOOR.leadTurns`), and the next
+  time the party reaches the end of the road it stops there and fights the Heart (`ev.step 'door'`). Until then the end
+  of the road is the lift (the lap). At lead 0 runs played 1–2 turns longer and the dungeon won 5–9 points more at D4
+  and D8; lead 3 puts the average Heart fight where the ring's alarm does.
+- **Lap pacing.** A lap with coin-flip forks is about 0.58 × the slot count on the ring. Branch sizes scale with the
+  board so every shape laps within about +5–20% of that (spokes excepted, event-only): first drafts lapped 30–80%
+  slower, and the dungeon won 14–29 points more at D4 because heroes got less lap power.
+- **Reshape on update (decision 3).** On load (`migrateBoardShapes`, idempotent): every dungeon without a shape takes
+  its shape; HQ Dungeon 1 keeps the ring; a loop keeps its tiles and layout (same route). Others get the shape's
+  standard plan: rooms and traps keep their levels, staff and temps and stances follow their rooms, extra traps take
+  free corridors within the fire code. A replaced Remodel layout is refunded in full (component permits and gold,
+  fit-out permits); staff of sold rooms go to the break room. A dungeon being raided waits for the next load. The
+  update note ("Floor plans renovated") lists each dungeon and its refund until dismissed. Golden saves round-trip byte
+  for byte; layout codes carry the route shape (a loop code still fits the ring).
+- **Renovate the floor plan (decision 2).** `renovateFloorPlan(c, n, shape)`: any shape unlocked so far (the ring, the
+  loop and the shapes of every depth opened, plus the division shapes); free; locked during a raid there; bought
+  components are sold back at the Remodel rate (all permits, half the gold) and fit-outs stay, so it never undercuts a
+  removal. A minimal Remodel panel (pick, read what comes back, confirm) for Package A to turn into drag and drop.
+
+**Simulator pass** (REAL_PLAYER, `tools/sim/boardShapes.ts`; 4 seeds × 24 paired frontier raids = 96 raids per cell,
+about ±5 points of noise; dungeon win %, Δ against the ring, and the raid's gold to the company):
+
+| shape | D4 win (Δ) | D4 gold Δ | D8 win (Δ) | D8 gold Δ | D13 win (Δ) | D13 gold Δ | tickets vs ring (D4 / D8 / D13) |
+|---|---|---|---|---|---|---|---|
+| ring = loop | 39.6 | — | 70.8 | — | 82.3 | — | — |
+| twin loops | 44.8 (+5.2) | +6.5% | 65.6 (−5.2) | −10.2% | 85.4 (+3.1) | +3.3% | +3% / −5% / +1% |
+| spokes (event only) | 49.0 (+9.4) | +6.6% | 75.0 (+4.2) | +0.6% | 88.6 (+6.3) | +1.7% | −48% / −44% / −59% |
+| long run | 53.1 (+13.5) | +19.1% | 71.9 (+1.1) | −0.8% | 85.4 (+3.1) | +1.1% | −17% / −21% / −27% |
+| long run + braids | 54.2 (+14.6) | +24.0% | 71.9 (+1.1) | −3.4% | 88.6 (+6.3) | +4.1% | −15% / −18% / −25% |
+| switchbacks | 45.8 (+6.2) | +5.6% | 74.0 (+3.2) | +2.4% | 85.4 (+3.1) | +1.9% | −21% / −17% / −19% |
+| lanes | 40.6 (+1.0) | −2.7% | 71.9 (+1.1) | −3.1% | 83.3 (+1.0) | −0.5% | −15% / −13% / −14% |
+
+- Twin loops and lanes, the two Tommy flagged: lanes are neutral on wins and −0.5 to −3% on gold (ticket gold −13 to
+  −15%, made up by pots). Twin loops are within noise on wins (−5 to +5) and −10 to +6% on gold; tickets unchanged
+  (the bridge keeps the lap short; coin-flip forks send the party round the far loop half the time).
+- Run-family boards lap less (fewer ticket booths, less hero lap power), so they are a little easier: +13.5 and +14.6
+  points at the D4 wall for the long runs (D4 itself is switchbacks, +6.2), within noise from D8. Watch item for Codex's
+  economy pass.
+- **The whole run** (20 h, 4 seeds, every board a ring vs the depth shapes): frontier 15, 15, 14, 16 vs 16, 15, 13, 15
+  (mean 15.0 vs 14.75); win rate 65.2% vs 66.2%. **Every doc 44 guard holds: `LONG_GUARDS=1` 53/53**, no guard re-ruled.
+
+**Renderer (P1).** `ui/board/BoardStage.tsx` takes FloorPlan's props. Settings › Board: Diorama (default for everyone)
+or Classic (FloorPlan); every edit mode (the Remodel editor) keeps the flat plan. Loops render as A's tilted model
+(46°), runs as B's road (42°) with a camera leading up it, a progress rail and the lift drawn as a dashed shaft.
+- One 3D plane (the painted floor un-greyed, the walkway as an SVG with the biome's path art, the slabs with the tile
+  art), memoised; a flat overlay of stand-ups (monsters on staffed rooms, trap art, vault chests, props, boss buildings
+  with their boss) projected in JS through the same camera; nothing nests in preserve-3d and nothing has a CSS filter.
+- A dead-zone camera: while the party stays near the middle the camera holds still, so a hop moves one element. No
+  landing zoom punch (rescaling the plane re-rasterises it); a landing ring instead. Reduced motion cuts the camera,
+  drops the hop arc and the ring.
+- Every slot is a button (or named group) in the flat overlay, named exactly as FloorPlan names it (fork options add
+  the corridor's name, which also shows on the board), at least 48 px; boss-room plates are the boss buttons, never
+  scaled (12 px text, 44 px tall); markers (glyph shape + step number) only on reachable slots in a raid.
+- **Frames per second** (`tests/e2e/board-fps-probe.mjs`, 20 h golden save and its frontier raid rebuilt as each shape,
+  Auto-continue at 1×, 4× CPU, 390×844 DPR 2, headless Chromium with **no GPU**, a shared loaded CPU; median of 3 runs,
+  whole board time / hop frames only):
+
+| board | Diorama fps | Classic fps | Diorama hop fps | Classic hop fps |
+|---|---|---|---|---|
+| 20 h save, frontier D13 (lanes, the road) | 38 | 36 | 25 | 40 |
+| 20 h, D13 as a loop (the diorama) | 25 | 52 | 33 | 54 |
+| 20 h, D13 as a long run (the road) | 24 | 31 | 22 | 31 |
+
+  Runs varied ±15 fps with machine load. In this sandbox the Diorama is at best level with Classic and up to half its
+  frame rate during hops: with software compositing every frame redraws the perspective plane. **The §5.5 gate (≥ 50
+  fps during a hop) is not met here and must be measured on a real mid-range Android (Pixel 6a / Galaxy A54 class) with
+  a GPU** before anyone calls the Diorama ready; Classic stays one tap away in Settings.
+
+**Open:** the device fps check; far rows of dense boards (40-slot loops, twin loops' far loop) still overlap their
+48 px tap boxes; boss name plates can sit over a slab's marker; landmarks, bossroom façades and biome dressing wait for
+the §8 art (today's tile art stands in); the fork is chosen on the board and in the fork bar, the Big Call stays Package
+A's card; Package A's HUD will give the board more of the screen (it is still today's 300 px band).
 
 ## 8. Art request: board library (for ChatGPT / Codex)
 

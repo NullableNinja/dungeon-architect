@@ -25,6 +25,11 @@ Codex art stack (art wire 2026-12-23; also skipped while a manifest is absent) -
                           textures at tile size, chests 384x384 (with their ground baseline); backgrounds/forge.webp 960x400
 - stages/<theme>-<kind>.webp  art-source/biome-library battle and boss stages 960x640 (floor band kept as fractions),
                           boards/<division>.webp 640x960, tiles/<theme>-<tileId>.webp 128x128 (8 kits x 16 cells)
+- stages/<kit>-<kind>-v<n>.webp  docs 56/57 battle scenes (art-source/biome-library/stages): 4 variants per fight kind per
+                          kit, 960x640; variant 1 keeps the name above. biome.variants lists them with their floor bands
+- boardkit/<id>.webp      doc 53/57 board kits (art-source/board-library), half size; boards/<theme>.webp 640x960 is
+                          built from a kit's floor for a theme with no board backdrop of its own
+- directors/supervisor_<themeId>.webp  doc 57 supervisor busts 256x256 (director-library `supervisor` entries)
 - gear/<entryId>.webp     art-source/gear-library icons 128x128 + the legacy gear id -> icon map (families.json)
 - traps/<trapId>-<look>.webp  art-source/trap-library lv1/lv10/lv25 looks + triggered overlay, 128x128
 - portraits/<championId>.webp art-source/portrait-library champion busts 256x256
@@ -248,6 +253,13 @@ def directors(w: Writer, anomalies: list[str]) -> list[str]:
                 anomalies.append(f"director-library/{e['id']}: empty portrait")
             w.save(cell, out / 'directors' / f'portrait_{theme}.webp', (PORTRAIT_CELL, PORTRAIT_CELL), quality=86)
             done.append(f'portrait_{theme}')
+        elif kind == 'supervisor':  # doc 57: the dungeon supervisor's bust (the seven new dungeons have one)
+            f = e['frames'][0]
+            cell = sheet.crop((f['x'], f['y'], f['x'] + f['width'], f['y'] + f['height']))
+            if cell.getchannel('A').getbbox() is None:
+                anomalies.append(f"director-library/{e['id']}: empty supervisor bust")
+            w.save(cell, out / 'directors' / f'supervisor_{theme}.webp', (PORTRAIT_CELL, PORTRAIT_CELL), quality=86)
+            done.append(f'supervisor_{theme}')
         else:
             anomalies.append(f"director-library/{e['id']}: unknown kind {kind}")
     for theme in themes:
@@ -419,6 +431,81 @@ def biome(w: Writer, anomalies: list[str]) -> dict:
     meta['tiles'] = dict(sorted(meta['tiles'].items()))
     meta['stages'] = dict(sorted(meta['stages'].items()))
     return meta
+
+
+def stage_variants(w: Writer, anomalies: list[str], meta: dict) -> None:
+    """Docs 56/57 (queue items 14, 15): art-source/biome-library/stages/manifest.json, four places per fight kind per kit.
+    v1 is stages/<kit>-<kind>.webp (kept as is where the biome step already wrote it), v2-v4 are
+    stages/<kit>-<kind>-v<n>.webp, all 960x640. meta['variants'][kit][kind] lists them in variant order with the floor
+    band as fractions, so the runtime can pick one per room and keep the stage's floor line."""
+    meta.setdefault('variants', {})
+    path = root / 'art-source' / 'biome-library' / 'stages' / 'manifest.json'
+    if not path.exists():
+        return
+    lib = path.parent
+    kits = set(ts_ids('THEME_IDS')) | set(meta['divisions'])
+    manifest = json.loads(path.read_text())
+    slots: dict = {}
+    for e in sorted(manifest['entries'], key=lambda e: (e['biome'], STAGE_KINDS.index(e['kind']), e['variant'])):
+        kit, kind, n = e['biome'], e['kind'], e['variant']
+        if kit not in kits or kind not in STAGE_KINDS:
+            anomalies.append(f"stages/{e['id']}: unknown kit or kind"); continue
+        name = f'{kit}-{kind}' if n == 1 else f'{kit}-{kind}-v{n}'
+        band = e['floorBand']
+        h = manifest.get('height', 1024)
+        floor = {'floorTop': round(band['y'] / h, 4), 'floorHeight': round(band['height'] / h, 4), 'estimated': bool(band.get('estimated'))}
+        if not (n == 1 and kind in meta['stages'].get(kit, {})):
+            im = Image.open(lib / e['file']).convert('RGB')
+            w.save(im, out / 'stages' / f'{name}.webp', (960, 640), quality=80)
+            if n == 1:
+                meta['stages'].setdefault(kit, {})[kind] = floor
+        if n != len(slots.get(kit, {}).get(kind, [])) + 1:
+            anomalies.append(f"stages/{e['id']}: variants must run v1, v2, ... without gaps"); continue
+        # Compact on purpose (this JSON ships in the entry chunk): the file is <kit>-<kind> for v1, else -v<n>.
+        slots.setdefault(kit, {}).setdefault(kind, []).append({'place': e.get('place', ''), **floor})
+    for kit, kinds in slots.items():
+        for kind, vs in kinds.items():
+            if len(vs) != 4:
+                anomalies.append(f'stages/{kit}-{kind}: {len(vs)} variants, want v1..v4')
+    meta['variants'] = dict(sorted(slots.items()))
+    meta['stages'] = dict(sorted(meta['stages'].items()))
+
+
+BOARD_KIT_QUALITY = {'surface': 80, 'standup': 86, 'slab': 86, 'decal': 86}
+
+
+def board_kits(w: Writer, anomalies: list[str], boards: list[str]) -> dict:
+    """Doc 53 B1-B6 / doc 57 board kits (art-source/board-library): every entry -> boardkit/<id>.webp at half its source
+    size (surfaces opaque, the rest with alpha), its id listed by kit for the board renderer. A theme kit whose theme has no
+    board backdrop of its own also gets boards/<theme>.webp (640x960): its floor surface tiled, as the board's paper."""
+    meta: dict = {}
+    lib = root / 'art-source' / 'board-library'
+    if not (lib / 'manifest.json').exists():
+        return meta
+    manifest = json.loads((lib / 'manifest.json').read_text())
+    sheets: dict[str, Image.Image] = {}
+    themes = set(ts_ids('THEME_IDS'))
+    for e in manifest['entries']:
+        kind = e['kind']
+        if kind not in BOARD_KIT_QUALITY:
+            anomalies.append(f"board-library/{e['id']}: unknown kind {kind}"); continue
+        if e['file'] not in sheets:
+            sheets[e['file']] = Image.open(lib / e['file']).convert('RGBA')
+        im = sheets[e['file']]
+        if 'x' in e:
+            im = crop(im, e)
+        if im.size != (e['width'], e['height']):
+            anomalies.append(f"board-library/{e['id']}: {im.size} is not {e['width']}x{e['height']}"); continue
+        size = (max(64, e['width'] // 2), max(64, e['height'] // 2))
+        w.save(im if e['alpha'] else im.convert('RGB'), out / 'boardkit' / f"{e['id']}.webp", size, quality=BOARD_KIT_QUALITY[kind])
+        kit = e['file'].partition('/')[0]
+        meta.setdefault(kit, []).append(e['id'])  # ids only (entry-chunk JSON); kinds and sizes are in the board-library manifest
+        if kind == 'surface' and e['id'] == f'{kit}_floor' and kit in themes and kit not in boards:
+            tile = im.convert('RGB').resize((640, 640), Image.LANCZOS)
+            board = Image.new('RGB', (640, 960))
+            board.paste(tile, (0, 0)); board.paste(tile, (0, 640))
+            w.save(board, out / 'boards' / f'{kit}.webp', quality=80)
+    return dict(sorted(meta.items()))
 
 
 def gear(w: Writer, anomalies: list[str]) -> dict:
@@ -666,9 +753,12 @@ def main(argv: list[str] | None = None) -> None:
         dirs = directors(w, anomalies)
         comp = company(w, anomalies)
         fx_meta = fx(w, anomalies)
-        library = {'ui': ui_kit(w, anomalies), 'biome': biome(w, anomalies), 'gear': gear(w, anomalies),
+        biome_meta = biome(w, anomalies)
+        stage_variants(w, anomalies, biome_meta)
+        legacy_boards = {f.stem.removeprefix('board_') for f in (src / 'boards').glob('board_*.webp')} | set(biome_meta['boards'])
+        library = {'ui': ui_kit(w, anomalies), 'biome': biome_meta, 'gear': gear(w, anomalies),
                    'traps': traps(w, anomalies), 'portraits': portraits(w, anomalies), 'theme': theme(w, anomalies),
-                   'paperKit': paper_kit(w, anomalies)}
+                   'paperKit': paper_kit(w, anomalies), 'boardKit': board_kits(w, anomalies, sorted(legacy_boards))}
         scenery(w, anomalies)
         written = w.results()
     # Remove outputs that no longer correspond to any source (renamed/removed art).
@@ -709,10 +799,12 @@ def main(argv: list[str] | None = None) -> None:
     print(f'  directors: {len(dirs)} files; company library: {len(comp)} files')
     print(f"  ui-kit: {', '.join(f'{k} {len(v)}' for k, v in library['ui'].items())}; biome: {len(library['biome']['stages'])} stage kits, "
           f"{sum(len(v) for v in library['biome']['tiles'].values())} tiles over {len(library['biome']['tiles'])} kits, boards {library['biome']['boards']}; "
+          f"stage variants: {sum(len(v) for k in library['biome']['variants'].values() for v in k.values())} over {len(library['biome']['variants'])} kits; "
+          f"board kits: {sum(len(v) for v in library['boardKit'].values())} pieces over {len(library['boardKit'])} kits; "
           f"gear: {len(library['gear']['entries'])} icons, {len(library['gear']['legacy'])} legacy ids mapped; "
           f"traps: {sum(len(t['levels']) + t['triggered'] for t in library['traps'].values())} looks; portraits: {library['portraits']}; "
           f"paper-kit emblems: {len(library['paperKit']['emblems'])}")
-    for g in ('ui', 'stages', 'tiles', 'gear', 'traps', 'portraits'):
+    for g in ('ui', 'stages', 'tiles', 'gear', 'traps', 'portraits', 'boardkit', 'boards'):
         biggest(g, g)
     biggest('directors', 'director file')
     biggest('company', 'company file')

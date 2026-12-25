@@ -1,4 +1,5 @@
 import { STARTER_MONSTERS } from './data';
+import { EMPIRE_RULES } from './branchRules'; // Package C rules batch 1 (leaf module)
 import { newDungeon, type DungeonState } from './dungeon';
 import type { CoreId, ItemInstance, MonsterId, MonsterInstance, MonsterRarity, SubId } from './types';
 import { rollIdentity, type MonsterIdentity } from './names';
@@ -15,6 +16,7 @@ import type { DivisionId } from './divisionsText'; // v0.7b divisions
 import { stageFirstDungeon } from './firstSession'; // v0.8 WP-03
 import type { NemesisState } from './nemesis'; // v1.0 docs/50
 import type { BoardMeetingState } from './boardMeeting'; // v1.0 R-061
+import type { SiteVisitDept, SiteVisitState } from './siteVisit'; // v1 docs/54
 
 export interface CompanyState {
   version: 2;
@@ -77,6 +79,8 @@ export interface CompanyState {
   division?: DivisionId;
   /** Parked tracks of the divisions that are not active (never the active one). */
   divisions?: Partial<Record<DivisionId, DungeonState[]>>;
+  /** v0.12 (docs/53 §7.1): the board-reshape update note, until the Dungeons screen dismisses it. Absent = none. */
+  boardNote?: import('./reshape').BoardNote;
   // end v0.7b divisions
   /** v0.8 recruiting D2 (docs/36): Exit Interview vouchers held, each one free tavern hire (0–3; absent = 0). */
   exitVouchers?: number;
@@ -91,6 +95,11 @@ export interface CompanyState {
   nemesis?: NemesisState;
   /** v1.0 R-061 (docs/50): Board Meeting envelopes on the HQ desk and the directive in force (absent = none yet). */
   boardMeeting?: BoardMeetingState;
+  /** v1 Competitor Analysis (docs/54): the Site Visit in progress (absent = none) and the department (absent = never visited). Repaired on load. */
+  siteVisit?: SiteVisitState;
+  siteVisits?: SiteVisitDept;
+  /** Package C rules batch 1: supervisor levels are Branch Offices levels (absent = an older save, migrated on load). */
+  branchRules?: number;
 }
 
 /**
@@ -118,5 +127,6 @@ export function newCompany(seed: string, now = 0, opts: { firstSession?: boolean
     bones: 0, gems: 0, gemDust: 0, chestPity: 0, chestsOpened: 0, seen: [], contractPity: 0, mythicPity: 0, shares: 0, buyouts: 0,
     directors: [], audit: null, auditsRun: 0,
     album: {}, albumClaimed: [], daily: null, talents: newTalents(), stats: newStats(),
+    ...(EMPIRE_RULES.branches ? { branchRules: 1 } : {}), // Package C rules batch 1
   };
 }

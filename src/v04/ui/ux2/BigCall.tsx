@@ -5,7 +5,7 @@
 // so unattended play never stalls. The statement credits it ("Your call: …"). Presentation only: the choice is the same
 // choosePath the fork bar makes, and the record lives in memory (no save field; after a reload a later fork may be it).
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { walk } from '../../engine/board';
+import { walk, branchLabel } from '../../engine/board';
 import { forkCues } from '../../engine/choiceCues';
 import type { CompanyState } from '../../engine/company';
 import { dungeonOf, layoutOf } from '../../engine/dungeon';
@@ -119,10 +119,9 @@ export function BigCallCard({ company, r, auto, onChoose }: { company: CompanySt
           const w = r.fork ? walk(layout, r.fork.at, r.fork.steps, o) : null;
           const end = w ? w.path.at(-1) ?? o : o, t = d.tiles[end];
           const name = t ? tileLabel(d, end) : 'Corridor';
-          const shortcut = layout.chords.some(ch => ch.nodes[0] === o);
           const effect = w?.stop ? 'then another fork' : landingQuote(company, r, end);
           return <button key={o} type="button" className="ux2-bigcall-option" data-tone={cues[i]?.tone ?? 'none'} data-recommended={o === recommended ? '' : undefined} onClick={() => choose(o, true)}>
-            <small>{shortcut ? 'Shortcut' : 'Outer corridor'}</small>
+            <small>{branchLabel(layout, o, r.fork?.at)}</small>{/* v0.12: the shape's own corridor names */}
             <b>{name}</b>
             {effect && <span className="ux2-bigcall-effect">{effect}</span>}
             <ChoiceCueRow cue={cues[i] ? { ...cues[i]!, autoPick: o === recommended } : undefined} />

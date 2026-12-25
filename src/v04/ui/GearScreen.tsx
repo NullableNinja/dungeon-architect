@@ -18,6 +18,7 @@ import { HiringContractCard } from './RosterUi';
 import { auditLabel } from '../engine/audit';
 import { useBack } from './nav';
 import { useDialogFocus } from './focus'; // v1.0 W5 R-033
+import { useOverlay } from './shell/overlay'; // v0.14 shell: the one overlay queue
 import { STAT_SHORT } from './describe';
 import type { Act } from './act';
 import { ShowMore, usePaged } from './ShowMore'; // v0.9.2 R-005
@@ -215,7 +216,7 @@ function Inventory({ company, worn, onPick }: { company: CompanyState; worn: Map
         aria-label={`${gearDef(i.defId).name}, ${i.rarity}, level ${i.level}${m ? `, worn by ${monsterName(m)}` : ''}${i.locked ? ', locked' : ''}`}>
         <GearIcon defId={i.defId} rarity={i.rarity} />
         <small className="g6-cell-lv v6-num">{i.level}</small>
-        <small className="g6-rarity-tag" data-rarity-tag={RARITY_LETTER[i.rarity]} aria-hidden="true">{RARITY_LETTER[i.rarity]}</small>{/* v1.0 polish (JUN-25): rarity is not colour-only */}
+        <small className="g6-rarity-tag" data-rarity-tag={RARITY_LETTER[i.rarity]} aria-hidden="true" />{/* v1.0 polish (JUN-25): rarity is not colour-only; the letter is drawn by CSS (attr), so the cell's visible text stays its level, which its name contains (WCAG 2.5.3) */}
         {m && <span className="g6-badge worn" title={`Worn by ${monsterName(m)}`}><MonsterSprite look={m.look} type={m.type} /></span>}
         {i.locked && <span className="g6-badge locked" title="Locked"><LockGlyph /></span>}
         {i.affix && <span className="g6-badge affix" aria-hidden="true" />}
@@ -321,9 +322,12 @@ function Treasury({ company, onOpen }: { company: CompanyState; onOpen: (id: Che
 
 /** Package B: a ×N opening shows every item at once in a grid, with a one-line summary. */
 function RevealGrid({ name, count, items, onEquip, onClose }: { name: string; count: number; items: ItemInstance[]; onEquip: () => void; onClose: () => void }) {
-  useBack(true, onClose);
+  // v0.14 shell: the reveal takes its turn in the one overlay queue (a takeover, answering the player's tap).
+  const shown = useOverlay('reveal:treasury', 'takeover', true, { origin: 'player' });
+  useBack(shown, onClose);
   const box = useRef<HTMLDivElement>(null), title = useRef<HTMLHeadingElement>(null);
-  useDialogFocus(true, box, title);
+  useDialogFocus(shown, box, title);
+  if (!shown) return null;
   const rare = items.filter(i => RARITIES.indexOf(i.rarity) >= RARITIES.indexOf('rare')).length;
   const order = [...items].sort((a, b) => RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity));
   return <div className="bk-reveal" role="dialog" aria-modal="true" aria-label={`${count} ${name}s opened`} ref={box} data-reveal-grid>

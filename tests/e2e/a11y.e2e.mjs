@@ -3,7 +3,7 @@
 // Runs with the phone smoke (playwright.config.mjs). The measuring helpers are shared with the manual a11y-probe.mjs.
 import { readFileSync } from 'node:fs';
 import { runAxe, tinyText } from './a11y-probe.mjs';
-import { barItem, button, defendButton, dismissAway, dismissTip, expect, mainNav, SAVE_KEY, selectRoom, test } from './session.mjs';
+import { barItem, button, defendButton, dismissAway, dismissTip, expect, mainNav, openMenuItem, SAVE_KEY, selectRoom, test } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 const serious = violations => violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${v.id} (${v.nodes}): ${v.sample.join(' | ')}`);
@@ -28,13 +28,18 @@ test('every room and the main drawers pass axe (0 serious) with no text under 12
   if (await away.isVisible().catch(() => false)) await checkHere(page, 'away sheet');
   await dismissAway(page);
   await closeExplainers(page);
-  for (const room of ['Dungeons', 'Crew', 'Gear', 'Hire', 'HQ', 'Company']) {
+  for (const room of ['Town', 'Dungeons', 'Crew', 'Gear', 'Tavern', 'HQ', 'Company']) {
+    await closeExplainers(page); // v0.13: a first-time card (e.g. a new Title) can pop up between rooms on a loaded runner
     await selectRoom(page, room);
     await closeExplainers(page);
     await checkHere(page, `${info.project.name} ${room}`);
   }
-  // Drawers: Settings, the Handbook, Everything, a Personnel file, the board legend.
-  await page.getByRole('button', { name: 'Settings' }).tap();
+  // Drawers: the Menu, Settings, the Handbook, Everything, a Personnel file, the Town directory and the wallet.
+  await button(page, 'Menu').tap();
+  await expect(page.getByRole('menu', { name: 'Menu' })).toBeVisible();
+  await checkHere(page, 'Menu');
+  await page.keyboard.press('Escape');
+  await openMenuItem(page, 'Settings');
   await checkHere(page, 'Settings');
   await button(page, 'Done').tap();
   await selectRoom(page, 'HQ');
@@ -47,9 +52,18 @@ test('every room and the main drawers pass axe (0 serious) with no text under 12
   await expect(page.getByRole('dialog', { name: 'Personnel file' })).toBeVisible();
   await checkHere(page, 'Personnel file');
   await page.keyboard.press('Escape');
-  await page.locator('.v10-room .v10-room-help').tap();
+  await openMenuItem(page, 'Employee Handbook');
   await expect(page.getByRole('dialog', { name: 'Employee Handbook' })).toBeVisible();
   await checkHere(page, 'Handbook');
+  await page.keyboard.press('Escape');
+  await selectRoom(page, 'Town');
+  await page.locator('.tw-district').tap();
+  await expect(page.getByRole('dialog', { name: 'Town directory' })).toBeVisible();
+  await checkHere(page, 'Town directory');
+  await page.keyboard.press('Escape');
+  await page.locator('.ds-hud .ds-coin').first().tap();
+  await expect(page.getByRole('dialog', { name: 'Wallet' })).toBeVisible();
+  await checkHere(page, 'Wallet');
   await page.keyboard.press('Escape');
 });
 
@@ -92,8 +106,11 @@ test('dialog focus is taken, trapped and returned (Settings), and the readable-t
   await expect(mainNav(page)).toBeVisible();
   await dismissAway(page);
   await dismissTip(page);
-  const gear = page.getByRole('button', { name: 'Settings' });
+  // Package D: Settings is the Menu's first item; the keyboard path is Menu, Enter, Enter.
+  const gear = page.getByRole('button', { name: 'Menu' });
   await gear.focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('role'))).toBe('menuitem');
   await page.keyboard.press('Enter');
   const sheet = page.getByRole('dialog', { name: 'Settings' });
   await expect(sheet).toBeVisible();
@@ -110,7 +127,7 @@ test('dialog focus is taken, trapped and returned (Settings), and the readable-t
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('dungeon-architect:v04:settings')))).toMatchObject({ font: 'readable', textSize: 'large' });
   await page.keyboard.press('Escape');
   await expect(sheet).toBeHidden();
-  await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('Settings');
+  await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('Menu');
   // Still usable at the large size: no sideways scrolling, the bar and Defend in view.
   expect(await page.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(defendButton(page)).toBeInViewport();
@@ -133,8 +150,11 @@ test('UX pass 2: the Big Call card under Auto-continue passes axe, keeps focus a
   const { page } = app;
   await seedUx2(page, save('raid-fork'), JSON.stringify({ sound: false, haptics: false, speed: 1, autopilot: 'continue' }));
   await page.goto('./');
-  await dismissAway(page);
   const card = page.getByRole('dialog', { name: /this fork decides the raid/i });
+  // v0.13: the card waits until the away sheet closes (its 8 s timer must not run unseen), so close the sheet first.
+  await expect(page.getByRole('dialog', { name: 'While you were away' })).toBeVisible({ timeout: 20_000 });
+  await expect(card).toHaveCount(0);
+  await dismissAway(page);
   await expect(card).toBeVisible();
   await expect(card.locator('[data-big-call-timer]')).toBeVisible();
   await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[data-big-call]'))).toBe(true);

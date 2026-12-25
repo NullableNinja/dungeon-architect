@@ -1,0 +1,124 @@
+/*
+ * Drag-and-drop Remodel (Package A prototype 02, change 20261225-claude-remodel-drag-001): the one-screen editor, the
+ * lit drop states, the fit badge, the ghost and the sell zone. Colours come from the editor's --rm-* tokens
+ * (v09-remodel.css) and the theme. Targets are at least 44 px (48 px for the editor's own controls); text at least 12 px.
+ * While carrying only `transform` and `opacity` animate; reduced motion drops every animation.
+ *
+ * System tokens (v0.14.0 src/v04/ui/system/system.css: --role-*, --surface-*, --t-*, --r-*, --tap*) are used with the
+ * editor's own --rm-* / theme tokens as fallbacks, so the sheet reads the same before and after that merge.
+ */
+.v8-editor.dl-editor { overflow: hidden; display: flex; flex-direction: column; gap: 6px; padding: 0 0 calc(4px + env(safe-area-inset-bottom)); }
+.dl-editor .dl-head { position: relative; top: 0; margin: 0; padding: 2px 8px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; flex: 0 0 auto; }
+.dl-editor .dl-head > div { min-width: 0; text-align: center; }
+.dl-editor .dl-head h1 { font-size: var(--t-h2, 1.125rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dl-editor .dl-head .v8-done, .dl-editor .dl-more-btn { min-width: 76px; min-height: var(--tap-std, 48px); }
+.dl-editor > :not(.dl-head):not(.dl-stage):not(.v9-footer):not(.dl-ghost):not(.dl-more):not(.dl-ask) { margin-inline: 8px; flex: 0 0 auto; }
+
+/* Status line: permits left (with the meter), gold, synergies or problems */
+.dl-editor .dl-status { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 2px 8px; clip-path: none; }
+.dl-status .dl-permits { display: grid; gap: 3px; min-width: 0; }
+.dl-status .dl-permits p { margin: 0; font-size: var(--t-body, .875rem); white-space: nowrap; }
+.dl-status .v8-meter { height: 8px; }
+.dl-status .dl-gold { font-size: var(--t-body, .875rem); font-weight: 800; white-space: nowrap; }
+.dl-status .dl-syn { min-height: var(--tap, 44px); padding: 4px 10px; font-size: var(--t-caption, .75rem); white-space: nowrap; }
+.dl-status .dl-syn.dl-problem { box-shadow: inset 0 0 0 2px var(--rm-danger); color: var(--rm-danger-text); }
+.dl-editor .v8-lock, .dl-editor .v8-error, .dl-editor .dl-done { font-size: var(--t-caption, .75rem); padding: 6px 10px; }
+.dl-editor .dl-done { position: absolute; z-index: 9; left: 8px; right: 8px; top: 120px; }
+
+.dl-hint-row { display: flex; align-items: center; gap: 8px; min-height: var(--tap, 44px); margin-block: -2px; }
+.dl-hint-row .v8-hint { flex: 1 1 auto; min-width: 0; font-size: var(--t-caption, .75rem); line-height: 1.25; }
+.dl-hint-row .dl-zoom { flex: 0 0 auto; min-width: 84px; min-height: var(--tap, 44px); padding: 4px 10px; font-size: var(--t-caption, .75rem); }
+
+/* The stage: the whole plan, flat; it scrolls (and pans) only when zoomed. touch-action none: the long-press drag is
+   never stolen by the browser, and stageZoom.ts gives the finger its pan and pinch. */
+.dl-editor .dl-stage { position: relative; display: grid; flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: none; margin: 0; scrollbar-width: thin; }
+.dl-stage-inner { box-sizing: border-box; margin: auto; padding: 0 10px 10px; transform-origin: 0 0; }
+.dl-editor .v8-plan { margin: 0 auto; }
+.dl-editor .v8-plan > .v5-board-viewport { aspect-ratio: auto; min-height: 0; touch-action: none; }
+.dl-editor .v5-node.v8-slot { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.dl-overlay { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 20; }
+
+/* Lit places while carrying: a solid gold ring where it may go, a dashed amber ring past the allowance (gold), red
+   hatching where it may not (never colour alone: solid, dashed and hatched, and the badge's words). */
+.dl-carrying .v5-plan .v5-node.v8b-chit[data-cat].dl-ok { outline: 4px solid var(--role-reward, var(--v9-mustard, var(--gold6))); outline-offset: 1px; }
+.dl-carrying .v5-plan .v5-node.v8b-chit[data-cat].dl-warn { outline: 4px dashed var(--role-action, var(--hot)); outline-offset: 1px; }
+.dl-carrying .v5-plan .v5-node.v8b-chit[data-cat].dl-bad { outline: 3px solid var(--role-danger-ink, var(--crimson)); outline-offset: -1px; }
+.dl-carrying .v5-plan .v5-node.v8b-chit.dl-bad::before { content: ''; position: absolute; inset: 0; z-index: 4; border-radius: 50%; pointer-events: none;
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--role-danger-ink, var(--crimson)) 62%, transparent) 0 5px, transparent 5px 10px); }
+.dl-carrying .v5-plan .v5-node.v8b-chit.dl-source { opacity: .5; outline: 3px dashed var(--role-select, var(--rm-select)); outline-offset: 2px; }
+.dl-editor .dl-tray .v8-tray-item.dl-carried { box-shadow: inset 0 0 0 4px var(--role-select, var(--rm-select)); background: color-mix(in srgb, var(--role-select, var(--rm-select)) 16%, var(--rm-paper)); transform: translateY(-3px); } /* inset: the item's clip-path cuts outer rings */
+@media (prefers-reduced-motion: reduce) { .dl-editor .dl-tray .v8-tray-item.dl-carried { transform: none; } }
+
+/* The fit badge, above the slot under the finger (below it on the top row, inside the board's top margin) */
+.dl-badge { position: absolute; transform: translate(-50%, -100%); display: grid; gap: 1px; width: max-content; max-width: 188px; padding: 6px 9px; border-radius: var(--r-card, 10px);
+  background: var(--rm-panel); color: var(--rm-text); box-shadow: 0 0 0 2px var(--gold6), 0 6px 14px var(--rm-shadow); font-size: var(--t-caption, .75rem); line-height: 1.25; text-align: center; }
+.dl-badge.below { transform: translate(-50%, 0); }
+.dl-badge b { font-size: var(--t-caption, .75rem); }
+.dl-badge.dl-warn { box-shadow: 0 0 0 2px var(--role-action, var(--hot)), 0 6px 14px var(--rm-shadow); }
+.dl-badge.dl-bad { background: var(--rm-danger-bg); color: var(--rm-danger-text); box-shadow: 0 0 0 2px var(--role-danger-ink, var(--crimson)), 0 6px 14px var(--rm-shadow); }
+.dl-floats { position: absolute; transform: translate(-50%, -100%); display: grid; gap: 4px; justify-items: center; }
+.dl-floats i { font-style: normal; font-weight: 800; font-size: var(--t-caption, .75rem); padding: 3px 8px; border-radius: var(--r-pill, 999px); background: var(--rm-panel); color: var(--rm-ok); box-shadow: 0 0 0 2px var(--rm-ok); animation: dl-float 1.6s ease-out both; }
+.dl-floats i.minus { color: var(--rm-danger-text); box-shadow: 0 0 0 2px var(--role-danger-ink, var(--crimson)); }
+@keyframes dl-float { 0% { opacity: 0; transform: translateY(8px); } 15% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-18px); } }
+
+/* The ghost: fixed size so it is measured once; it rides above the finger on touch. */
+.dl-ghost { position: fixed; left: 0; top: 0; z-index: 90; width: 64px; height: 84px; display: none; justify-items: center; align-content: start; gap: 4px; pointer-events: none; will-change: transform; }
+.dl-ghost.on { display: grid; }
+.dl-ghost > .v5-icon, .dl-ghost > .v8-tile-icon, .dl-ghost > :first-child { width: 56px; height: 56px; border-radius: 50%; background: var(--rm-paper); box-shadow: 0 0 0 3px var(--gold6), 0 10px 18px var(--rm-shadow); transform: scale(1.08); }
+.dl-ghost > small { padding: 2px 8px; border-radius: var(--r-pill, 999px); background: var(--rm-panel); color: var(--rm-text); box-shadow: 0 0 0 2px var(--gold6); font-size: var(--t-caption, .75rem); font-weight: 800; white-space: nowrap; }
+.dl-ghost.dl-warn > small { box-shadow: 0 0 0 2px var(--role-action, var(--hot)); }
+.dl-ghost.dl-bad > small { background: var(--rm-danger-bg); color: var(--rm-danger-text); box-shadow: 0 0 0 2px var(--role-danger-ink, var(--crimson)); }
+
+/* The tray in the thumb zone; it turns into the sell zone while a board tile is carried. */
+.dl-editor .dl-tray { flex: 0 0 auto; display: grid; gap: 2px; min-height: 104px; padding: 2px 0 0; touch-action: pan-x; }
+.dl-tray .dl-tray-note { margin: 0; font-size: var(--t-caption, .75rem); }
+.dl-editor .dl-tray .v8-tray-row { grid-auto-columns: 84px; gap: 6px; padding: 2px 2px 4px; touch-action: pan-x; }
+.dl-editor .dl-tray .v8-tray-item { min-height: 80px; padding: 6px 4px; gap: 2px; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.dl-editor .dl-tray .v8-tray-item .v5-icon, .dl-editor .dl-tray .v8-tray-item .v8-tile-icon { width: 34px; height: 34px; }
+.dl-editor .dl-tray .v8-tray-item .v92-cap-note { display: none; }
+.dl-tray.dl-sell { min-height: 104px; border-radius: var(--r-card, 10px); box-shadow: inset 0 0 0 2px var(--rm-accent); background: repeating-linear-gradient(135deg, var(--rm-panel) 0 10px, var(--rm-panel-2) 10px 20px); padding: 6px 8px; }
+.dl-tray.dl-sell.dl-hot { box-shadow: inset 0 0 0 4px var(--role-select, var(--rm-select)); }
+.dl-tray.dl-sell.dl-bad { box-shadow: inset 0 0 0 2px var(--role-danger-ink, var(--crimson)); }
+.dl-sell-zone { display: grid; gap: 6px; }
+.dl-sell-zone > p { margin: 0; display: grid; gap: 2px; font-size: var(--t-body, .875rem); text-align: center; }
+.dl-sell-zone > p small { font-size: var(--t-caption, .75rem); color: var(--rm-text-dim); }
+.dl-sell-zone .v8-selected-panel { padding: 6px 8px; gap: 4px; }
+.dl-sell-zone .v8-selected-panel > p, .dl-sell-zone .v8-selected-panel > small, .dl-sell-zone .v8-selected-head { display: none; }
+
+/* Footer: the change summary, Undo, Redo and Review */
+.dl-editor .v9-footer.dl-footer { position: relative; left: auto; bottom: auto; transform: none; width: auto; margin: 0; flex: 0 0 auto;
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-areas: 'sum sum sum' 'undo redo go'; gap: 4px 6px; padding: 6px 8px; }
+.dl-editor .dl-footer > span { grid-area: sum; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-width: 0; font-size: var(--t-body, .875rem); }
+.dl-editor .dl-footer > span small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.dl-editor .dl-footer > .dl-undo { grid-area: undo; min-width: 72px; min-height: var(--tap-std, 48px); }
+.dl-editor .dl-footer > .dl-redo { grid-area: redo; min-width: 72px; min-height: var(--tap-std, 48px); }
+.dl-editor .dl-footer > .v4-primary { grid-area: go; min-height: var(--tap-std, 48px); min-width: 0; }
+
+/* Plans and codes: a sheet over the editor (designed plans, Renovate, synergies, the check, layout codes). One grid
+   column that may shrink (the designed-plan row scrolls inside it), and above the footer (z-index 61 in v09-remodel.css). */
+.dl-more { position: absolute; inset: 64px 0 0; z-index: 62; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; padding: 10px 12px 24px;
+  background: var(--rm-bg); border-top: 2px solid var(--rm-accent); box-shadow: 0 -10px 24px var(--rm-shadow); border-radius: var(--r-sheet, 14px) var(--r-sheet, 14px) 0 0; }
+.dl-more[hidden] { display: none; }
+.dl-more-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: -10px; z-index: 2; margin: -10px -12px 0; padding: 8px 12px; background: var(--rm-bg); }
+.dl-more-head .v4-secondary { min-height: var(--tap-std, 48px); min-width: 84px; }
+.dl-ask { position: absolute; z-index: 63; left: 12px; right: 12px; top: 30%; display: grid; gap: 8px; padding: 14px; border-radius: var(--r-card, 10px); background: var(--rm-panel); box-shadow: 0 0 0 2px var(--rm-accent), 0 20px 40px var(--rm-shadow); }
+.dl-ask p { margin: 0; font-size: var(--t-body, .875rem); }
+.dl-ask .v8-actions > button { min-height: var(--tap-std, 48px); }
+
+/* Small phones (360 × 640): the tray drops its note and the summary line wraps less. */
+@media (max-height: 700px) {
+  .dl-tray .dl-tray-note { display: none; }
+  .dl-editor .dl-tray, .dl-tray.dl-sell { min-height: 84px; }
+  .dl-editor .dl-tray .v8-tray-item { min-height: 76px; }
+  .dl-editor .dl-head h1 { font-size: var(--t-title, 1rem); }
+  .dl-editor .dl-head .v6-label { font-size: var(--t-caption, .75rem); }
+  /* the footer on one row: the count stays visible, the cost line and the Review hint stay for screen readers */
+  .dl-editor .v9-footer.dl-footer { grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1.3fr); grid-template-areas: 'sum undo redo go'; align-items: center; }
+  .dl-editor .dl-footer > span small, .dl-editor .dl-footer .vg-why { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .dl-editor .dl-footer > .dl-undo, .dl-editor .dl-footer > .dl-redo { min-width: 62px; }
+  .dl-editor .dl-footer > span b { white-space: normal; font-size: var(--t-caption, .75rem); line-height: 1.2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dl-floats i { animation: none; }
+  .dl-ghost > :first-child { transform: none; }
+}
