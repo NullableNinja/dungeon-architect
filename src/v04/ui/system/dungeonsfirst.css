@@ -1,0 +1,128 @@
+/* Package A prototype 03, "Dungeons, board first", with staffing on the board (prototype 04); change
+   20261225-claude-dungeons-first-001. A system sheet (tokens only; the shrink-only rule keeps new styles out of the older
+   sheets). On a phone the Dungeons room is one column: compact rows (only when there is something to say), the dungeon
+   header, the board (it takes what is left), and the Now row (Now, Edit, Office) or, in staffing mode, the break room
+   tray. Targets are at least 44 px, text at least 12 px (--t-caption). Fit badges say their verdict in words, never by
+   colour alone: a solid ring helps, a dashed outline lowers the post's PWR, hatching is refused. */
+
+/* the column */
+.v6-home.df-home { display: flex; flex-direction: column; gap: var(--s1); height: 100%; min-height: 0; overflow: hidden; }
+.df-home > * { flex: none; }
+.df-home > .df-board { position: relative; display: block; flex: 1 1 auto; min-height: 200px; }
+.df-home > .df-board > .v5-board-viewport { position: absolute; inset: 0; height: auto; min-height: 0; border-radius: var(--r-card); }
+
+/* one-line notes over the board (the orientation offer, the board note) */
+.df-row { display: flex; align-items: center; gap: var(--s2); min-height: var(--tap-std); padding: var(--s1) var(--s1) var(--s1) var(--s3); border-radius: var(--r-card);
+  background: var(--surface-note); color: var(--ds-text); box-shadow: var(--lift-1); font: 700 var(--t-caption)/1.25 var(--f-body); }
+.df-row > span { flex: 1; min-width: 0; }
+.df-row b { font-weight: 900; }
+.df-row-btn, .df-row-go { flex: none; min-height: var(--tap); padding: 0 var(--s3); border: 0; border-radius: var(--r-card); background: var(--surface-sheet); color: var(--ds-text);
+  box-shadow: var(--lift-btn); font: 900 var(--t-body)/1 var(--f-body); cursor: pointer; }
+.df-row-go { background: var(--role-action); color: var(--ds-on-dark); box-shadow: var(--lift-primary); }
+
+/* the dungeon header: ‹ name › (the name opens every dungeon) */
+.df-head { position: relative; display: grid; grid-template-columns: var(--tap-std) minmax(0, 1fr) auto var(--tap-std); align-items: center; gap: var(--s1); }
+.df-step { width: var(--tap-std); height: var(--tap-std); padding: 0; border: 0; border-radius: var(--r-card); background: var(--surface-sheet); color: var(--ds-text);
+  box-shadow: var(--lift-btn); font: 900 var(--t-h1)/1 var(--f-body); cursor: pointer; }
+.df-step:disabled { opacity: .45; box-shadow: var(--lift-off); cursor: default; }
+.df-name { display: grid; justify-items: center; align-content: center; min-width: 0; min-height: var(--tap-std); padding: 0 var(--s1); border: 0; border-radius: var(--r-card);
+  background: transparent; color: var(--ds-text); text-align: center; cursor: pointer; }
+.df-name > h2.v10-home-name { max-width: 100%; margin: 0; font: 400 var(--t-h1)/1.1 var(--f-brush); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: none; }
+.df-line { display: flex; justify-content: center; gap: var(--s1); max-width: 100%; font: 800 var(--t-caption)/1.25 var(--f-body); color: var(--ds-text-2); white-space: nowrap; overflow: hidden; }
+.df-line > span + span::before { content: '·'; margin-right: var(--s1); }
+.df-stars-slot:empty { display: none; }
+
+/* the board and what floats on it */
+.df-float { position: absolute; z-index: 10; display: flex; gap: var(--s2); pointer-events: none; }
+.df-float > * { pointer-events: auto; }
+.df-tl { left: var(--s2); top: var(--s2); }
+.df-bl { left: var(--s2); right: var(--s2); bottom: var(--s2); flex-wrap: wrap; align-items: end; }
+.df-pill { position: relative; display: inline-flex; align-items: center; gap: var(--s1); min-height: var(--tap); padding: 0 var(--s3) 0 var(--s2); border: 0; border-radius: var(--r-pill);
+  background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-2); font: 900 var(--t-body)/1.1 var(--f-body); cursor: pointer; }
+.df-pill .v4-ui-icon { width: 26px; height: 26px; }
+.df-pill small { margin-left: var(--s1); max-width: 150px; font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--ds-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.df-pill[aria-pressed='true'] { background: var(--role-crew); color: var(--ds-on-dark); }
+.df-pill > .v8-goal-dot { position: absolute; right: -2px; top: -2px; }
+.df-relocate { max-width: 100%; }
+.df-carry { position: absolute; z-index: 10; left: var(--s2); right: var(--s2); top: calc(var(--tap) + var(--s3)); margin: 0; padding: var(--s1) var(--s2); border-radius: var(--r-card);
+  background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-2); font: 800 var(--t-caption)/1.3 var(--f-body); text-align: center; pointer-events: none; }
+
+/* posts on the board: the weakest guard's face on a room, every guard (and open desks) under a boss room's name */
+.bs-tap > .df-face.v5-portrait { position: absolute; left: -6px; bottom: -6px; width: 26px; height: 26px; border-radius: var(--r-pill); overflow: hidden;
+  background: var(--surface-sheet); box-shadow: 0 0 0 2px var(--role-crew); pointer-events: none; }
+.bs-room .df-faces { display: flex; justify-content: center; gap: 2px; margin-top: 2px; }
+.bs-room .df-faces > .v5-portrait { width: 24px; height: 24px; border-radius: var(--r-pill); overflow: hidden; background: var(--surface-sheet); }
+.df-faces > .df-empty { width: 24px; height: 24px; box-sizing: border-box; border: 2px dashed var(--tint-ink-2); border-radius: var(--r-pill); }
+.df-faces > .df-more::after { content: attr(data-more); font: 900 var(--t-caption)/24px var(--f-body); color: var(--ds-text-2); }
+/* while carrying: posts come forward with their fit; everything else steps back */
+.df-home[data-carrying] .bs-over > [data-post] { z-index: 5000 !important; }
+.df-home[data-carrying] .bs-tap:not([data-post]) { opacity: .35; }
+.df-fit { position: absolute; left: 50%; top: -4px; z-index: 3; transform: translate(-50%, -100%); padding: 2px var(--s2); border-radius: var(--r-chit); white-space: nowrap; pointer-events: none;
+  background: var(--surface-sheet); color: var(--ds-text); box-shadow: 0 0 0 2px var(--edge-dk), var(--lift-2); font: 900 var(--t-caption)/1.3 var(--f-body); }
+.df-fit::after { content: attr(data-fit); }
+.df-fit.df-ok { color: var(--role-crew-ink); box-shadow: 0 0 0 3px var(--role-crew), var(--lift-2); }
+.df-fit.df-warn { color: var(--role-danger-ink); box-shadow: var(--lift-2); outline: 2px dashed var(--role-action); }
+.df-fit.df-bad { color: var(--ds-text-2); background: repeating-linear-gradient(135deg, var(--tint-ink) 0 6px, transparent 6px 12px), var(--surface-sheet); }
+.df-fit.df-same { box-shadow: 0 0 0 2px var(--role-select), var(--lift-2); }
+.df-fit.df-hot { z-index: 4; transform: translate(-50%, -100%) scale(1.12); box-shadow: 0 0 0 3px var(--role-action), var(--lift-3); }
+.bs-room > .df-fit { top: -6px; }
+
+/* the Now row: Now (does the next step), Edit, Office */
+.df-home .v1p-desk-row { display: flex; align-items: stretch; gap: var(--s1); }
+.df-home .v1p-desk-row > .v8-goal { flex: 1 1 auto; min-width: 0; }
+.df-tools { display: flex; flex: none; gap: var(--s1); }
+.df-fab { position: relative; display: grid; justify-items: center; align-content: center; gap: 1px; min-width: 58px; min-height: 52px; padding: var(--s1); border: 0; border-radius: var(--r-sheet);
+  background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-btn); font: 900 var(--t-caption)/1.1 var(--f-body); cursor: pointer; }
+.df-fab > img, .df-fab > .v4-ui-icon { width: 26px; height: 26px; }
+.df-fab:disabled { opacity: .5; box-shadow: var(--lift-off); cursor: default; }
+.df-fab > .v8-goal-dot { position: absolute; right: 2px; top: 2px; }
+
+/* the break room tray (staffing mode): Best team, Upgrade posts, idle monsters strongest first */
+.df-tray { display: grid; gap: var(--s1); padding: var(--s2) var(--s2) var(--s1); border-radius: var(--r-sheet); background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-2); }
+.df-tray-head { display: flex; align-items: center; gap: var(--s1); min-width: 0; }
+.df-tray-head > h2 { flex: 1; min-width: 0; margin: 0; font: 400 var(--t-h2)/1.1 var(--f-brush); color: var(--ds-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.df-tray-head > h2 small { display: block; font: 800 var(--t-caption)/1.25 var(--f-body); color: var(--ds-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.df-tbtn { flex: none; display: grid; justify-items: center; align-content: center; min-height: var(--tap-std); padding: 2px var(--s2); border: 0; border-radius: var(--r-card);
+  background: var(--surface-card); color: var(--ds-text); box-shadow: var(--lift-btn); font: 900 var(--t-body)/1.15 var(--f-body); cursor: pointer; }
+.df-tbtn small { font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--ds-text-2); }
+.df-tbtn.df-best:not(:disabled) { background: var(--role-crew); color: var(--ds-on-dark); }
+.df-tbtn.df-best:not(:disabled) small { color: var(--ds-on-dark); }
+.df-tbtn:disabled { background: var(--surface-tab); color: var(--ds-text-2); box-shadow: var(--lift-off); cursor: default; }
+.df-strip { display: flex; gap: var(--s1); overflow-x: auto; overscroll-behavior-x: contain; touch-action: pan-x; scrollbar-width: none; padding: 2px 2px var(--s1); }
+.df-strip::-webkit-scrollbar { display: none; }
+.df-mon { flex: none; display: grid; justify-items: center; align-content: center; gap: 1px; width: 74px; min-height: 84px; padding: var(--s1) 2px; border: 0; border-radius: var(--r-card);
+  background: var(--surface-card); color: var(--ds-text); box-shadow: var(--lift-1), inset 0 0 0 1px var(--edge); cursor: grab; touch-action: pan-x;
+  -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.df-mon > .v5-portrait { width: 44px; height: 44px; }
+.df-mon > b { max-width: 70px; font: 800 var(--t-caption)/1.2 var(--f-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.df-mon > small { font: 400 var(--t-title)/1 var(--f-brush); color: var(--role-crew-ink); }
+.df-mon[aria-pressed='true'], .df-mon[data-drag-lifted] { background: var(--tint-select); box-shadow: inset 0 0 0 3px var(--role-select); }
+.df-none { margin: var(--s2); font: 400 var(--t-title)/1.25 var(--f-hand); color: var(--ds-text-2); }
+.df-tray > .df-bench { width: 100%; min-height: 96px; }
+
+/* the Office sheet and the Upgrade posts sheet */
+.df-tabs { display: flex; gap: var(--s1); padding: var(--s1); border-radius: var(--r-pill); background: var(--surface-tab); }
+.df-tabs > button { flex: 1; min-height: var(--tap); border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ds-text-2); font: 900 var(--t-body)/1 var(--f-body); cursor: pointer; }
+.df-tabs > [aria-selected='true'] { background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-1); }
+.df-office { display: grid; gap: var(--s2); }
+.df-office > [data-office-staff] { flex-direction: column; gap: 0; }
+.df-office > [data-office-staff] small { font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--ds-text-2); }
+.df-sheet-lede { margin: 0; font-size: var(--t-body); color: var(--ds-text-2); }
+.df-swaps { display: grid; gap: var(--s1); margin: 0; padding: 0; list-style: none; }
+.df-swaps > li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: var(--s2); padding: var(--s1) var(--s2); border-radius: var(--r-card);
+  background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); font: 700 var(--t-caption)/1.3 var(--f-body); }
+.df-swaps > li > .v5-portrait { width: 40px; height: 40px; }
+.df-swaps small { display: block; color: var(--ds-text-2); }
+.df-swaps em { font: 900 var(--t-body)/1 var(--f-body); font-style: normal; color: var(--role-crew-ink); }
+
+/* 360 x 640 and other short phones: the tray and the header keep the board's share */
+@media (max-height: 700px) {
+  .df-mon { width: 64px; min-height: 70px; }
+  .df-mon > .v5-portrait { width: 34px; height: 34px; }
+  .df-tray-head > h2 small { display: none; }
+  .df-tbtn small { display: none; }
+  .df-fab { min-height: 48px; }
+  .df-line > span:nth-child(3) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .df-fit.df-hot { transform: translate(-50%, -100%); } }
+:root[data-motion='reduced'] .df-fit.df-hot { transform: translate(-50%, -100%); }

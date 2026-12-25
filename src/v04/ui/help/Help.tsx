@@ -161,16 +161,24 @@ export function Term({ word, children }: { word: string; children?: ReactNode })
 }
 
 /** The one-time "Orientation available" card for existing saves (§11.4). Both answers mark it seen. */
-export function OrientationOffer({ company, act, onStart }: { company: CompanyState; act: Act; onStart?: () => void }) {
+export function OrientationOffer({ company, act, onStart, compact = false }: { company: CompanyState; act: Act; onStart?: () => void;
+  /** Package A 03 (board first): one row over the board instead of the card. */ compact?: boolean }) {
   // v1.0 W4 (R-023, JUN-05): the offer waits while a memo, an explainer, a tour or any drawer has the floor.
   const busy = useGuideHolder() !== null, drawer = useAnyDrawerOpen();
   if (!orientationOfferDue(company) || busy || drawer) return null;
+  const take = () => { act(c => requestOrientation(markSeen(c, 'orientation-offer'))); onStart?.(); };
+  const skip = () => act(c => markSeen(markSeen(c, 'orientation-offer'), 'orientation'));
+  if (compact) return <section className="df-row df-offer" aria-label="Orientation available">
+    <span><b>Orientation</b> a two-minute guided raid</span>
+    <button type="button" className="df-row-go" onClick={take}>Take it</button>
+    <button type="button" className="df-row-btn" onClick={skip}>No thanks</button>
+  </section>;
   return <section className="v6h-offer" aria-label="Orientation available">
     <span className="v6-label">Orientation available</span>
     <StaffCameo roles={['executive assistant']} staffKey="coach" line="We have a new two-minute guided raid. Attendance optional, for once." />
     <div className="v6h-row">
-      <button type="button" className="v6h-btn primary" onClick={() => { act(c => requestOrientation(markSeen(c, 'orientation-offer'))); onStart?.(); }}>Take the 2-minute orientation</button>
-      <button type="button" className="v6h-btn" onClick={() => act(c => markSeen(markSeen(c, 'orientation-offer'), 'orientation'))}>No thanks</button>
+      <button type="button" className="v6h-btn primary" onClick={take}>Take the 2-minute orientation</button>
+      <button type="button" className="v6h-btn" onClick={skip}>No thanks</button>
     </div>
   </section>;
 }

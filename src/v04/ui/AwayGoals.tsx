@@ -239,7 +239,10 @@ function Cell({ label, goal, sub, onClick }: { label: string; goal: Goal; sub?: 
  * v1.0 polish (JUN-12, R-063): on a short screen Home folds its cards into one desk row: the Now cell and a "More" toggle.
  * `before` and `after` are the cards that open with it (next party, supervisor; staffing plan, departments).
  */
-export interface DeskFold { open: boolean; onToggle: () => void; before: ReactNode; after: ReactNode; /** a free claim is folded away */ dot?: boolean }
+export interface DeskFold { open: boolean; onToggle: () => void; before: ReactNode; after: ReactNode; /** a free claim is folded away */ dot?: boolean;
+  /** Package A 03 (board first, change 20261225-claude-dungeons-first-001): the row's own tools after Now (Edit, Office)
+   *  replace the More toggle, and the panel lives in the screen's Office sheet instead of under the row. */
+  row?: (dot: boolean) => ReactNode }
 export const DESK_PANEL_ID = 'v1p-desk-panel';
 
 /** Now / Today / Long: three compact cells under the dungeon header. Each is one tap to its screen. */
@@ -304,12 +307,12 @@ export function GoalsStrip({ company, act, onHome, today: fixedToday, now: fixed
     return <div className="v1p-desk" ref={strip} data-desk={desk.open ? 'open' : 'closed'}>
       <div className="v1p-desk-row v8-goals" role="group" aria-label="Goals">
         {nowEl}
-        <button type="button" className="v1p-desk-toggle" aria-expanded={desk.open} aria-controls={DESK_PANEL_ID} onClick={() => { play('tap'); desk.onToggle(); }}
+        {desk.row ? desk.row(dot) : <button type="button" className="v1p-desk-toggle" aria-expanded={desk.open} aria-controls={DESK_PANEL_ID} onClick={() => { play('tap'); desk.onToggle(); }}
           aria-label={`More: next party, supervisor, goals and staffing${dot && !desk.open ? ' (something free to claim)' : ''}`}>
           <span>{desk.open ? 'Less' : 'More'}</span><i className="v1p-chevron" aria-hidden="true" />{dot && !desk.open && <i className="v8-goal-dot" aria-hidden="true" />}
-        </button>
+        </button>}
       </div>
-      {desk.open && <div className="v1p-desk-panel" id={DESK_PANEL_ID}>
+      {desk.open && !desk.row && <div className="v1p-desk-panel" id={DESK_PANEL_ID}>
         {desk.before}
         {(todayEl || longEl) && <div className="v8-goals v1p-desk-goals" role="group" aria-label="More goals">{todayEl}{longEl}</div>}
         {nextList}

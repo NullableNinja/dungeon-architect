@@ -50,7 +50,17 @@ const GATE_INDEX: Record<BossGate, number> = { mini: 0, mid: 1, final: 2 };
  * - `dock`: something another team mounts on the board (Package D's dice), laid over the board's bottom edge. The board
  *   only places it; the component stays theirs.
  */
-export type BoardStageProps = FloorPlanProps & { fog?: number; dock?: ReactNode };
+export type BoardStageProps = FloorPlanProps & { fog?: number; dock?: ReactNode } & BoardStaffProps;
+/**
+ * Staffing on the Dungeons board (Package A prototypes 03/04, change 20261225-claude-dungeons-first-001). The board only
+ * places these; the staffing layer that owns them lives in ../dungeons/:
+ * - every post's tap target carries `data-post` (the engine's postKey: `room:<tile>`, `boss:<gate>`), so a drag layer can
+ *   measure posts as drop targets;
+ * - `postDecor(key)` draws inside a post's tap target (the guards' faces, a fit badge while carrying);
+ * - `postNote(key)` ends a post's accessible name (what dropping the carried monster there would do);
+ * - while `holdPan()` is true (a monster is being carried) a finger moving on the board does not pan the camera.
+ */
+export interface BoardStaffProps { postDecor?: (key: string) => ReactNode; postNote?: (key: string) => string | null; holdPan?: () => boolean }
 /** The board: Classic (FloorPlan) or the Diorama by shape family. */
 export function BoardStage({ fog, dock, ...props }: BoardStageProps) {
   const pref = useBoardPref();
@@ -139,7 +149,7 @@ export function placeStyle(c: Camera, wx: number, wy: number, size: number, anch
   return { transform: `translate(${r2(s.x)}px, ${r2(s.y)}px) translate(-50%, ${anchor === 'foot' ? '-100%' : '-50%'}) scale(${r3(c.zoom * s.k)})`, zIndex: z, hidden };
 }
 
-function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail, burnt = [], hope, callout, fog, dock }: BoardStageProps) {
+function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail, burnt = [], hope, callout, fog, dock, postDecor, postNote, holdPan }: BoardStageProps) {
   const layout = layoutOf(d);
   const family = shapeFamily(layout.shape);
   const F = FAMILY[family];
@@ -292,6 +302,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   const onDown = (e: RPointerEvent<HTMLDivElement>) => { if (follow || e.button !== 0) return; const c = cam.current!; drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, tx: c.tx, ty: c.ty, moved: false }; };
   const onMove = (e: RPointerEvent<HTMLDivElement>) => {
     const g = drag.current; if (!g || g.id !== e.pointerId) return;
+    if (holdPan?.()) { drag.current = null; return; } // a monster is being carried: the finger is not panning
     const dx = e.clientX - g.x, dy = e.clientY - g.y;
     if (!g.moved && Math.hypot(dx, dy) < 8) return;
     g.moved = true;
@@ -388,11 +399,12 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
         {facade && <img className="bs-room-art" src={facade} alt="" draggable={false} />}
         {boss && <span className="bs-room-boss"><MonsterSprite look={boss.look} type={boss.type} className={(monsterHp[boss.uid] ?? 1) <= 0 ? 'down' : ''} /></span>}
       </div>,
-      <Tag key={`room-${gate}`} ref={reg(`room-${gate}`, foot.x, foot.y + 6, size, 'plate') as never} {...(onBossRoom ? { type: 'button' as const, onClick: () => onBossRoom(gate), 'data-boss-room': gate } : {})}
+      <Tag key={`room-${gate}`} ref={reg(`room-${gate}`, foot.x, foot.y + 6, size, 'plate') as never} {...(onBossRoom ? { type: 'button' as const, onClick: () => onBossRoom(gate), 'data-boss-room': gate, 'data-post': `boss:${gate}` } : {})}
         className={`bs-room ${done ? 'done' : ''} ${next ? 'next' : ''} ${onBossRoom ? 'tappable' : ''}`} style={at(foot.x, foot.y + 6, size, 'plate')}>
         <b><GlyphTag kind={gate} />{CONTENT05.board.bosses[gate]}</b>
         <small>{family === 'run' && gate === 'final' ? 'The end of the road' : GATE_LABEL[gate]} · {staff.length ? `${staff.length} on duty` : 'unstaffed'}{done ? ' · cleared' : next ? ' · next' : ''}</small>
-        {onBossRoom && <span className="a11y-sr">. Staff the {GATE_LABEL[gate]} room</span>}
+        {onBossRoom && <span className="a11y-sr">. Staff the {GATE_LABEL[gate]} room{postNote?.(`boss:${gate}`) ? `. ${postNote(`boss:${gate}`)}` : ''}</span>}
+        {postDecor?.(`boss:${gate}`)}
       </Tag>,
     ];
   });
@@ -419,8 +431,8 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     const quiet = raidView && !step && !fork; // markers only where the roll can reach (the rest stays a picture)
     const key = `tap${i}`;
     return <Tag key={key} ref={reg(key, p.x, p.y, STOP, 'tap') as never}
-      {...(click ? { type: 'button' as const, onClick: click, onFocus: () => lookAt(i), 'aria-label': fork ? `Send them this way: ${named} (${corridor})` : `Manage ${named}` } : { role: 'group', 'aria-label': named })}
-      {...tipProps(i)} aria-describedby={tip?.tile === i ? tipId : undefined} data-cat={categoryOf(tile.kind)}
+      {...(click ? { type: 'button' as const, onClick: click, onFocus: () => lookAt(i), 'aria-label': fork ? `Send them this way: ${named} (${corridor})` : `Manage ${named}${(tile.kind === 'minion_room' && postNote?.(`room:${i}`)) ? `. ${postNote!(`room:${i}`)}` : ''}` } : { role: 'group', 'aria-label': named })}
+      {...tipProps(i)} aria-describedby={tip?.tile === i ? tipId : undefined} data-cat={categoryOf(tile.kind)} data-post={tile.kind === 'minion_room' && manageable ? `room:${i}` : undefined}
       className={`bs-tap bs-kind-${tile.kind} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''} ${quiet ? 'bs-quiet' : ''}${step && hope?.best === i ? ' jc-best' : ''}`}
       style={at(p.x, p.y, STOP, 'tap')}>
       {!unseen && <GlyphTag kind={tile.kind} />}
@@ -428,6 +440,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
       {(tile.kind === 'trap' || tile.kind === 'minion_room') && tile.level > 1 && !raidView && <span className="bs-level" aria-hidden="true" data-badge={tile.level} />}
       {tile.kind === 'minion_room' && !raidView && <span className={`bs-staff ${!filled ? 'empty' : filled >= desks ? 'full' : ''}`} aria-hidden="true" data-badge={`${filled}/${desks}`} />}
       {step && <span className="bs-step" data-hope={hope?.tiles.get(i)?.hope} aria-hidden="true" data-badge={step} style={coin} />}
+      {tile.kind === 'minion_room' && manageable && postDecor?.(`room:${i}`)}
     </Tag>;
   });
 

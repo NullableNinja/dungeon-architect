@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { BULK_LABEL, type BulkSize } from '../../engine/bulk';
 import './bulk.css';
 
@@ -22,15 +22,18 @@ const MEMORY = new Map<string, BulkSize>();
 /** Test hook: forget the remembered sizes. */
 export const resetBulkMemory = () => MEMORY.clear();
 
-export function BulkControl({ room, sizes, initial = sizes[0]!, quote, onCommit, label, busy = false, commitLabel }: {
+export function BulkControl({ room, sizes, initial = sizes[0]!, quote, onCommit, label, busy = false, commitLabel, onSize }: {
   room: string; sizes: readonly BulkSize[]; initial?: BulkSize; quote: (size: BulkSize) => BulkQuote; onCommit: (size: BulkSize) => void;
   /** What the size group chooses, for screen readers ("How much to upgrade"). */
   label: string; busy?: boolean;
   /** The commit's accessible name for a size, when the visible label is not enough. */
   commitLabel?: (size: BulkSize) => string;
+  /** The size on show (on mount and on every change), for a screen that lists what that size does. */
+  onSize?: (size: BulkSize) => void;
 }) {
   const [size, setSizeState] = useState<BulkSize>(() => { const m = MEMORY.get(room); return m && sizes.includes(m) ? m : initial; });
   const setSize = (s: BulkSize) => { MEMORY.set(room, s); setSizeState(s); };
+  useEffect(() => { onSize?.(size); }, [size]); // eslint-disable-line react-hooks/exhaustive-deps
   const q = quote(size);
   const blocked = busy || !!q.reason;
   return <div className="bk-bulk" data-bulk={room} data-size={size}>
