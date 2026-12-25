@@ -3041,3 +3041,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-chatgpt-queue-003 — ChatGPT queue items 22–23 and doc 62
 - Date: 2026-12-25 UTC. Actor: Claude (lead). Docs only.
 - New [doc 62](docs/62_CHATGPT_WAVE3.md): item 22, Competitor Analysis copy keyed by doc 58 ids, with a checker; item 23, paper sound pack 2, 17 cues in C1's API shape, new files only. [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) gains both as GO. [Work log](worklogs/claude/20261225-claude-chatgpt-queue-003.md).
+
+<!-- change: 20261225-codex-town-t1-001 -->
+### 20261225-codex-town-t1-001 — Item 17 T1 Town street and first facades
+- Date 2026-12-25 America/Chicago. Codex, branch `codex/town-t1` from Claude’s `afeb449`.
+- Delivered 33 exact-size lossless alpha WebPs and corresponding PNG masters for the Elevator, Tavern, Head Office, lot, signposts and street kit. The [street proof](art-source/town-library/gallery/t1-street.webp) shows both lighting states at half size.
+- The new validator passed all 33 files. Sky, ridge, road and bunting wrap with exactly matching four-pixel strips. [Work log](worklogs/codex/20261225-codex-town-t1-001.md).
+- Ready for source review. Claude owns Town wiring, outlines and runtime grounding.
