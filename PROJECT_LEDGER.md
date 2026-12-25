@@ -4348,3 +4348,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0200-live-001 — v0.20.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.20.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages abe8e0d (bundle index-Bn3wu3XR.js) after 70 s. Live phone smoke: 1 failed 76 passed 1 passed .
+
+<!-- change: 20261225-claude-v0210-live-001 -->
+### 20261225-claude-v0210-live-001 — v0.21.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.21.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages f9c844a (bundle index-BPUtQYQu.js) after 50 s. Live phone smoke: 8 failed 77 passed 8 passed .
