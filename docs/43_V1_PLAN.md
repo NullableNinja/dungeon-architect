@@ -182,3 +182,4 @@ Status: **todo / building / review / shipped (version)**. Owner: the team or age
 | Competitor Analysis v2 C2: each visit's expense claim is capped at 1.25 RE, so a Site Visit never out-earns raiding (0.11–0.16 RE a minute at 1× against a raid's 0.20) | yes | lead (delegated) |
 | Package B merge rule: auto-merge keeps the strongest monster, not the highest level (today 5 of 6 merges let a stronger one leave; crew power drop about 40% → 29%) | yes; ships with the Package B build | lead (delegated) |
 | Package B "Lite + R6" economy and every other new hiring-price rule | held until the 4-seed idle-schedule simulator run (roaming and dedicated) passes | lead |
+| New dungeons ND-3 to ND-7 (doc 57: The Server Pits, Inhuman Resources, The Brand Pit, Hall of Litigation, The Executive Floor), 15 dungeons in all | yes; queue item 15 GO for all seven | Tommy |
