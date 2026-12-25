@@ -3301,3 +3301,22 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-1`, merging `5f8967a`.
 - Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
 - Evidence: the incoming merge changes no files in `art-source/` or `src/v04/art/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-1-002.md).
+
+<!-- change: 20261225-codex-character-rollout-2-001 -->
+### 20261225-codex-character-rollout-2-001 — art: Mage and cleric P-B artwork
+- Date: 2026-12-25 UTC. Codex, queue item 16, rollout 2 of 6, `codex/v1-character-rollout-2` on `b33173e`.
+- Replaced the second mage sheet and both cleric sheets with P-B sprites. Clerics now have ivory and ink-navy uniforms with teal or sky-blue cloth, and their small paper spell marks read against warm floors. Maintained the original file names, 36 appearance IDs and 72 pose indices.
+- Evidence: the unchanged manifest and pilot geometry checks passed for all 72 replaced cells. The runtime slicer matched all 36 strips exactly, the radius-9 outline fit every updated pose, and `tests/v05-art.test.ts` passed 19/19. Reviewed paired sprites at 57 and 85 px on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-2-001.md).
+- Next: the remaining rollout batches and Claude's runtime processing.
+
+<!-- change: 20261225-codex-character-rollout-sync-2-001 -->
+### 20261225-codex-character-rollout-sync-2-001 — sync character rollout 2 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-2`, merging `60b5929`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-2-001.md).
+
+<!-- change: 20261225-codex-character-rollout-sync-2-002 -->
+### 20261225-codex-character-rollout-sync-2-002 — sync character rollout 2 with its review base
+- Date: 2026-12-25 UTC. Codex, `codex/v1-character-rollout-2`, merging `d00ead3`.
+- Kept both ledger histories and the existing rollout asset bytes. Preserved the review stack and the previous commit.
+- Evidence: the incoming merge changes no files in `art-source/` or `src/v04/art/` from this branch's prior commit. The ledger guard passed. [Work log](worklogs/codex/20261225-codex-character-rollout-sync-2-002.md).
