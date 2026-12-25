@@ -29,6 +29,7 @@ test('every room and the main drawers pass axe (0 serious) with no text under 12
   await dismissAway(page);
   await closeExplainers(page);
   for (const room of ['Dungeons', 'Crew', 'Gear', 'Hire', 'HQ', 'Company']) {
+    await closeExplainers(page); // v0.13: a first-time card (e.g. a new Title) can pop up between rooms on a loaded runner
     await selectRoom(page, room);
     await closeExplainers(page);
     await checkHere(page, `${info.project.name} ${room}`);

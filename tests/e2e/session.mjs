@@ -28,6 +28,8 @@ export { expect };
  */
 export async function dismissAway(page) {
   const sheet = page.getByRole('dialog', { name: 'While you were away' });
+  // v0.13: the 2 s window counts from the app being up, not from the page load (a loaded runner can take longer to boot).
+  await page.getByRole('navigation', { name: 'Main' }).or(sheet).first().waitFor({ timeout: 20_000 }).catch(() => {});
   if (!await sheet.waitFor({ timeout: 2_000 }).then(() => true, () => false)) return;
   const collect = sheet.getByRole('button', { name: /^collect all$/i });
   if (await collect.isEnabled().catch(() => false)) {

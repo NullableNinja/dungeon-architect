@@ -3078,3 +3078,19 @@ Each commit must include at least one new change marker. Include date/time with 
   - The next test ("locks a page…") then failed in 28 ms, reading DOM the timed-out test never cleaned up.
 - **Evidence:** alone, the file passes 20/20.
 - **Fix:** a 30 s timeout on that one test. No assertion changed. [Work log](worklogs/claude/20261225-claude-flake-001.md).
+
+<!-- change: 20261225-claude-v0130-fix-001 -->
+### 20261225-claude-v0130-fix-001 — fix: the Big Call never opens under the away sheet; e2e waits that follow the app, not the page load
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **What failed:** release.sh 0.13.0's phone smoke failed `a11y.e2e.mjs:132`, the Big Call focus check. It failed 2 of 2 when run alone, so it was not load.
+- **Cause:**
+  - On a save that resumes at a Big Call fork, the away sheet opened after the card and held focus. The card's 8 s Auto-continue timer then ran unseen under it. This is a real bug: autopilot took the fork without the player seeing the card.
+  - The test helper also gave up on the away sheet 2 s after page load.
+- **Fix** ([RaidView.tsx](src/v04/ui/RaidView.tsx)):
+  - `big` waits while `CalmContext.away` is up.
+  - Autopilot doesn't take a Big Call fork under the away sheet.
+- **Test changes:**
+  - [session.mjs](tests/e2e/session.mjs) `dismissAway`: the 2 s window starts once the Main navigation or the sheet is up.
+  - [a11y.e2e.mjs](tests/e2e/a11y.e2e.mjs): the 20 h room walk closes explainers before each tab as well as after. A new-Title card popping up between rooms blocked the HQ tap.
+  - release.sh's phone smoke now runs with `--retries=1`. A test that fails twice still blocks the release, and Playwright reports a pass on retry as "flaky".
+- **Evidence:** the Big Call check passes after the fix. The phone a11y + tabs suite on the patched release copy: 24 passed, and the 20 h walk failed until the explainer change. The full gates follow in release.sh. [Work log](worklogs/claude/20261225-claude-v0130-fix-001.md).
