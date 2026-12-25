@@ -18,7 +18,8 @@ CSS outline at the board and battle sizes (2 px at ~57 px, 3 px at ~85 px on scr
 
 Which sprites: v05/characters (all), v05/adventurers (all), v05/monsters for combat looks only (office staff portraits
 never had an outline), the v0.4 art/monsters and art/adventurers single sprites, and (doc 57) the v05/directors
-idle|action strips of the theme Lords (their busts, portrait_ and supervisor_, keep no outline like the champion busts).
+idle|action strips of the theme Lords (their busts, portrait_ and supervisor_, keep no outline like the champion busts),
+and (doc 59 section 4) the Town's building and prop base layers, 9 px wide on their 2x canvases.
 
 Run: python3 -I tools/bake-paper-outline.py [--radius 9] [--quality 86] [--check] [--force]
   --check  report what would be baked; write nothing (exit 1 if anything is unbaked)
@@ -94,8 +95,25 @@ def cells_of(path: Path) -> tuple[int, int]:
     raise ValueError(f'{path.name}: unexpected size {w}x{h}')
 
 
+def bake_canvas(rel: str, radius: float, quality: int) -> tuple[str, str | None, str]:
+    """Doc 59 Town base layers: one free-size canvas, the edge `radius` px wide on the 2x file (not scaled by a cell).
+    Their baseline sits on the canvas's bottom edge and some props come within a few px of the sides, so the canvas is
+    padded, baked and cropped back: the edge is cut flat where the canvas ends (the ground line, a signpost's arrow tip)."""
+    path = ART / rel
+    im = np.asarray(Image.open(path).convert('RGBA'), dtype=np.float32) / 255
+    r = int(np.ceil(radius)) + 2
+    baked = bake_cell(np.pad(im, ((r, r), (r, r), (0, 0))), radius)
+    if baked is None:  # cannot happen with the padding; kept for symmetry with the cell path
+        return rel, None, 'edge would reach the padded border'
+    out = baked[r:-r, r:-r]
+    Image.fromarray(np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8), 'RGBA').save(path, 'WEBP', quality=quality, method=6)
+    return rel, hashlib.sha256(path.read_bytes()).hexdigest(), 'baked'
+
+
 def bake_file(job: tuple[str, float, int]) -> tuple[str, str | None, str]:
     rel, radius256, quality = job
+    if rel.startswith(TOWN):
+        return bake_canvas(rel, radius256, quality)
     path = ART / rel
     size, count = cells_of(path)
     im = np.asarray(Image.open(path).convert('RGBA'), dtype=np.float32) / 255
@@ -111,6 +129,16 @@ def bake_file(job: tuple[str, float, int]) -> tuple[str, str | None, str]:
     return rel, hashlib.sha256(path.read_bytes()).hexdigest(), 'baked'
 
 
+TOWN = 'v05/town/'
+
+
+def town_targets() -> list[str]:
+    """Doc 59 section 4: the Town base layers the art processor marked `baked` in artLibrary.json (buildings and props;
+    not the lit overlays, animated parts, tileable strips or interior bands)."""
+    lib = json.loads((ROOT / 'src' / 'v04' / 'engine' / 'artLibrary.json').read_text()).get('town', {})
+    return [f'{TOWN}{key}-base.webp' for key, item in sorted(lib.items()) if item.get('baked') and (ART / f'{TOWN}{key}-base.webp').exists()]
+
+
 def targets() -> list[str]:
     looks = json.loads((ROOT / 'src' / 'v04' / 'engine' / 'monsterLooks.json').read_text())
     combat = {look for ids in looks['monsters'].values() for look in ids}
@@ -120,14 +148,14 @@ def targets() -> list[str]:
     rels += [p.relative_to(ART).as_posix() for p in sorted((ART / 'v05' / 'monsters').glob('*.webp')) if p.stem in combat]
     rels += [p.relative_to(ART).as_posix() for p in sorted((ART / 'v05' / 'directors').glob('*.webp'))
              if not p.stem.startswith(('portrait_', 'supervisor_'))]
-    return rels
+    return rels + town_targets()
 
 
 def write_runtime_manifest(lock: dict[str, str]) -> None:
     groups: dict[str, list[str]] = {}
     for rel in sorted(lock):
-        if lock[rel].startswith('skip:'):
-            continue  # left unbaked: the runtime keeps its CSS outline
+        if lock[rel].startswith('skip:') or rel.startswith(TOWN):
+            continue  # left unbaked: the runtime keeps its CSS outline (the Town draws no CSS outline: not listed)
         folder, _, name = rel.rpartition('/')
         groups.setdefault(folder, []).append(name.removesuffix('.webp'))
     MANIFEST.write_text(json.dumps(groups, separators=(',', ':'), sort_keys=True) + '\n')

@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""Validate the exact layered Town art source and handoff files in Doc 59."""
+"""Validate the exact layered Town art source and handoff files in Doc 59.
+
+The PNG masters carry the delivery checks; the runtime WebPs may be the lossless handoff or the processed and baked
+output (doc 59 section 4), which is checked against its master."""
 
 import argparse
+import hashlib
 from collections import defaultdict
 import json
 from pathlib import Path
@@ -114,31 +118,63 @@ def check_wrap(image, file):
         assert max(differences) <= 9, (file, "the outer four columns exceed ΔE76 3", backdrop)
 
 
+BAKE_LOCK = REPO / "tools" / "paper-baked.lock.json"
+
+
+def check_master(record, source, path):
+    """Doc 59's delivery checks, on the PNG master (the handoff the runtime is made from)."""
+    name, layer = record["id"], record["layer"]
+    size = record["w"], record["h"]
+    assert source.format == "PNG" and source.mode == "RGBA" and source.size == size, (path, "invalid master")
+    alpha = source.getchannel("A")
+    assert alpha.getextrema() == (0, 255) or (layer == "animated" and alpha.getextrema()[0] == 0
+                                               and alpha.getextrema()[1] > 0), (path, "invalid alpha")
+    width, height = size
+    edge = alpha.crop((0, 0, width, 1)), alpha.crop((0, 0, 1, height)), alpha.crop((width - 1, 0, width, height))
+    assert any(strip.getextrema()[0] < 255 for strip in edge), (path, "fully opaque outer border")
+    if name in LAYERS_WITH_BASELINE and layer in ("base", "lit"):
+        assert alpha.crop((0, height - 1, width, height)).getextrema()[1] >= 128, (path, "floating baseline")
+    if name in TILEABLE_SIZES:
+        check_wrap(source, path)
+
+
+def check_runtime(record, source, path):
+    """The runtime file is either Codex's lossless handoff (identical to the master) or the art processor's output
+    (tools/process-v05-art.py: lit overlays and animated parts cropped to their boxes, base layers baked with the 9 px
+    die-cut edge by tools/bake-paper-outline.py, doc 59 section 4)."""
+    file, layer = record["file"], record["layer"]
+    with Image.open(path) as output:
+        assert output.format == "WEBP", (file, "expected WebP")
+        assert not getattr(output, "is_animated", False), (file, "provide frame files, not an animated container")
+        if lossless_webp(path):
+            assert output.mode == "RGBA" and output.size == source.size, (file, "invalid output")
+            alpha = output.getchannel("A")
+            assert ImageChops.difference(alpha, source.getchannel("A")).getbbox() is None, (file, "master alpha differs")
+            difference = ImageChops.difference(output.convert("RGB"), source.convert("RGB"))
+            opaque = alpha.point(lambda value: 255 if value else 0).convert("RGB")
+            assert ImageChops.multiply(difference, opaque).getbbox() is None, (file, "master colors differ")
+            return
+        if layer == "base":
+            assert output.size == source.size, (file, "processed base layer changed size")
+            rel = Path(file).relative_to("src/v04/art").as_posix()
+            lock = json.loads(BAKE_LOCK.read_text(encoding="utf-8")) if BAKE_LOCK.exists() else {}
+            if rel in lock:
+                assert lock[rel] == hashlib.sha256(path.read_bytes()).hexdigest(), (file, "baked bytes differ from the lock")
+                grown = ImageChops.subtract(source.getchannel("A"), output.convert("RGBA").getchannel("A"))
+                assert grown.point(lambda value: 255 if value > 8 else 0).getbbox() is None, (file, "the edge removed art")
+        else:
+            assert output.width <= source.width and output.height <= source.height, (file, "overlay larger than its canvas")
+
+
 def check_entry(record):
-    file, name, layer = (record[key] for key in ("file", "id", "layer"))
+    file, name = record["file"], record["id"]
     path = REPO / file
     master = LIBRARY / name / f"{path.stem}.png"
-    assert lossless_webp(path), (file, "expected lossless WebP")
-    size = record["w"], record["h"]
-    with Image.open(path) as output, Image.open(master) as source:
-        assert output.format == "WEBP" and output.mode == "RGBA" and output.size == size, (file, "invalid output")
-        assert not output.is_animated, (file, "provide frame files, not an animated container")
-        assert source.format == "PNG" and source.mode == "RGBA" and source.size == size, (master, "invalid master")
-        alpha = output.getchannel("A")
-        assert alpha.getextrema() == (0, 255) or (layer == "animated" and alpha.getextrema()[0] == 0
-                                                   and alpha.getextrema()[1] > 0), (file, "invalid alpha")
-        assert ImageChops.difference(alpha, source.getchannel("A")).getbbox() is None, (file, "master alpha differs")
-        difference = ImageChops.difference(output.convert("RGB"), source.convert("RGB"))
-        opaque = alpha.point(lambda value: 255 if value else 0).convert("RGB")
-        assert ImageChops.multiply(difference, opaque).getbbox() is None, (file, "master colors differ")
-        width, height = size
-        edge = alpha.crop((0, 0, width, 1)), alpha.crop((0, 0, 1, height)), alpha.crop((width - 1, 0, width, height))
-        assert any(strip.getextrema()[0] < 255 for strip in edge), (file, "fully opaque outer border")
-        if name in LAYERS_WITH_BASELINE and layer in ("base", "lit"):
-            assert alpha.crop((0, height - 1, width, height)).getextrema()[1] >= 128, (file, "floating baseline")
-        if name in TILEABLE_SIZES:
-            check_wrap(output, file)
-        return alpha.tobytes(), output.tobytes()
+    with Image.open(master) as source:
+        source.load()
+        check_master(record, source, master)
+        check_runtime(record, source, path)
+        return source.getchannel("A").tobytes(), source.tobytes()
 
 
 def validate(batch):

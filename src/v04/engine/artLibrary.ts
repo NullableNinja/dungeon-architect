@@ -27,7 +27,12 @@ export interface ArtLibrary {
   paperKit: { emblems: string[] };
   /** Docs 53/57: board kit piece ids by kit (boardkit/<id>.webp), for the board renderer; kinds and sizes: board-library. */
   boardKit?: Record<string, string[]>;
+  /** Doc 59: the Town's pieces (town/<id>-base.webp ...) with their 2x canvas, lit overlay box and animated part boxes. */
+  town?: Record<string, TownPiece>;
 }
+/** A box on a Town piece's 2x canvas. */
+export interface TownBox { x: number; y: number; w: number; h: number }
+export interface TownPiece { w: number; h: number; baked?: boolean; /** first row of the art (the sign hangs here) */ top?: number; lit?: TownBox; parts?: Record<string, TownBox & { frames: number }> }
 export interface ThemeArt { kind: 'surface' | 'edge' | 'seal' | 'stationery' | 'tape' | 'fx'; tile: 'xy' | 'x' | 'none'; alpha: boolean; width: number; height: number; frames?: number; fps?: number; loop?: boolean }
 const EMPTY: ArtLibrary = {
   ui: { ui: [], stat: [], rank: [], stamp: [], texture: [], chest: [], background: [] },

@@ -10,62 +10,94 @@ import { play } from '../sound';
 import { haptic, nope } from '../system/feel';
 import { Badge, Icon, Meter } from '../system/primitives';
 import type { NavTarget } from '../rooms';
-import { BUILDINGS, buildingLabel, DISTRICTS, facadeOf, LOT_ART, stickerUrl, TOWN_ART, townArtUrl, type Building, type FacadeState } from './buildings';
+import type { TownBox, TownPiece } from '../../engine/artLibrary';
+import { BUILDINGS, buildingLabel, DISTRICTS, facadeOf, LOT_ART, PROP_ART, TOWN_ART, townArtUrl, townFile, townPiece, type Building, type FacadeState, type TownPart } from './buildings';
 import { PARALLAX, useStreet } from './street';
 import './town.css';
 
 /** Design height of the street scene; the scene scales to the room between the HUD and the bar. */
 const DESIGN_H = 640;
-const GAP = 22, EDGE = 40, SIGN_W = 74;
+const GAP = 22, EDGE = 40, SIGN_W = PROP_ART.signpost.w, BENCH_W = PROP_ART.bench.w;
 /** Two monsters stroll the sidewalk (existing strips; the first frame of each). */
 const walkerUrl = (id: string) => { const u = v05File('monsters', id); return u ? `url(${u})` : 'none'; };
-const WALKERS = { '--tw-walker-1': walkerUrl('imp_marketing_a_01'), '--tw-walker-2': walkerUrl('goblin_grunt_a_02'),
-  // the kraft cardstock of the road (theme library; doc 59's road strip replaces it)
-  '--tw-kraft': (() => { const u = v05File('theme', 'paper_kraft'); return u ? `url(${u})` : 'none'; })() } as CSSProperties;
+const cssUrl = (stem: string) => { const u = townFile(stem); return u ? `url(${u})` : 'none'; };
+/** doc 59's scene strips (tileable: sky with the volcano, the mid ridges, the road, the bunting). */
+const SCENE = { '--tw-walker-1': walkerUrl('imp_marketing_a_01'), '--tw-walker-2': walkerUrl('goblin_grunt_a_02'),
+  '--tw-road-art': cssUrl('road-base'), '--tw-bunting-art': cssUrl('bunting-base') } as CSSProperties;
+const FAR = { '--tw-sky-art': cssUrl('sky-base'), '--tw-ridge-art': cssUrl('ridge-base') } as CSSProperties;
+/** The sky strip is 1024 css px wide (2048 at 2×); the lava pulse is placed on the volcano of every tile. */
+const SKY_TILE = 1024;
 /** The buildings open when the player last walked the street, per company (the unfold beat). */
 const openedSeen = new Map<string, string>();
 /** The building the player left the Town at (coming back lands there; Package B). */
 let lastStop = 1;
-type Item = { kind: 'sign'; district: string; x: number } | { kind: 'building'; b: Building; x: number; w: number; h: number };
+type Item = { kind: 'sign'; district: string; sign: string; x: number } | { kind: 'bench'; x: number } | { kind: 'lamp'; x: number }
+  | { kind: 'building'; b: Building; x: number; w: number; h: number };
 
-/** The street in design px: a signpost at each district, then its buildings; stops are the buildings' centres. */
+/**
+ * The street in design px: a signpost and a bench at each district, then its buildings, with a lamp post in front of
+ * every other gap; stops are the buildings' centres.
+ */
 export function streetLayout(): { items: Item[]; width: number; stops: number[] } {
   const items: Item[] = []; const stops: number[] = [];
-  let x = EDGE;
+  let x = EDGE; let gaps = 0;
   for (const d of DISTRICTS) {
-    items.push({ kind: 'sign', district: d.name, x }); x += SIGN_W + GAP;
+    items.push({ kind: 'sign', district: d.name, sign: d.sign, x }); x += SIGN_W + GAP / 2;
+    items.push({ kind: 'bench', x }); x += BENCH_W + GAP;
     for (const b of BUILDINGS.filter(q => q.district === d.id)) {
       const a = TOWN_ART[b.id];
       items.push({ kind: 'building', b, x, w: a.w, h: a.h }); stops.push(x + a.w / 2); x += a.w + GAP;
+      if (gaps++ % 2) items.push({ kind: 'lamp', x: x - GAP / 2 - PROP_ART.lamp.w / 2 });
     }
   }
   return { items, width: x + EDGE, stops };
 }
 
-function StandIn({ b, locked }: { b: Building; locked: boolean }) {
-  const a = TOWN_ART[b.id]; const s = a.standIn;
-  if (locked) return <span className="tw-lot" aria-hidden="true"><span className="tw-fence" /><span className="tw-soon"><Icon name="lock" /></span></span>;
-  const art = townArtUrl(b.id);
-  if (art) return <img className="tw-art" src={art} width={a.w} height={a.h} alt="" loading="lazy" decoding="async" draggable={false} />;
-  const sticker = stickerUrl(s.sticker);
-  const style = { '--wall': `var(--v9-${s.wall})`, '--roof': `var(--v9-${s.roofTone})`, '--trim': `var(--v9-${s.trim})`, '--cols': Math.max(1, s.cols) } as CSSProperties;
-  return <span className="tw-fac" data-roof={s.roof} style={style} aria-hidden="true">
-    <span className="tw-roof" /><span className="tw-body" />
-    {s.cols > 0 && <span className="tw-wins">{Array.from({ length: s.cols * s.rows }, (_, i) => <i key={i} className={(i * 7 + a.w) % 3 ? 'is-lit' : undefined} />)}</span>}
-    {s.roof !== 'none' && <span className="tw-door" />}
-    {(b.id === 'tavern' || b.id === 'forge') && <span className="tw-smoke"><i /><i /><i /></span>}
-    {sticker && <img className="tw-sticker" src={sticker} alt="" loading="lazy" decoding="async" draggable={false} />}
+/** A box on a piece's 2× canvas as percentages of the facade (the facade scales; the overlays stay registered). */
+const at = (p: TownPiece, b: TownBox): CSSProperties => ({ left: `${(b.x / p.w) * 100}%`, top: `${(b.y / p.h) * 100}%`, width: `${(b.w / p.w) * 100}%`, height: `${(b.h / p.h) * 100}%` });
+const img = (src: string | undefined, className: string, style?: CSSProperties) =>
+  src ? <img className={className} src={src} style={style} alt="" loading="lazy" decoding="async" draggable={false} /> : null;
+
+/** One animated part: every frame stacked; town.css runs the swap (or the state shows one frame). */
+function Part({ id, piece, part, frame, busy }: { id: string; piece: TownPiece; part: TownPart; frame?: number; busy: boolean }) {
+  const box = piece.parts?.[part.name]; if (!box) return null;
+  const n = box.frames;
+  const still = part.motion === 'state' ? (frame ?? 1) : part.motion === 'busy' && !busy ? 1 : 0;
+  if (part.motion === 'state' && still === 0) return null;
+  const motion = still ? 'still' : part.motion === 'smoke' ? 'smoke' : 'cycle';
+  return <span className={`tw-part is-${motion}${part.slow ? ' is-slow' : ''}`} data-n={n} style={at(piece, box)}>
+    {Array.from({ length: n }, (_, i) => (still && i + 1 !== Math.min(n, still) ? null
+      : img(townFile(`${id}-${part.name}-${i + 1}`), 'tw-fr', { '--i': i } as CSSProperties)))}
   </span>;
 }
 
+/** The facade: doc 59's base (die-cut edge baked), the lit windows as an overlay that fades in, the animated parts. */
+function FacadeArt({ b, f, lit }: { b: Building; f: FacadeState; lit: boolean }) {
+  const piece = townPiece(b.id); const base = townArtUrl(b.id);
+  if (!piece || !base) return null;
+  const busy = !!(f.free || f.count);
+  return <span className="tw-art" aria-hidden="true">
+    {img(base, 'tw-base')}
+    {piece.lit && img(townArtUrl(b.id, 'lit'), `tw-lit${lit ? ' is-on' : ''}`, at(piece, piece.lit))}
+    {TOWN_ART[b.id].parts?.map(part => <Part key={part.name} id={b.id} piece={piece} part={part} frame={f.frames?.[part.name]} busy={busy} />)}
+  </span>;
+}
+
+/** A closed department: doc 59's fenced lot with its blank board (the lock sits on the board; the sign says when). */
+function Lot() {
+  return <span className="tw-lot" aria-hidden="true">{img(townArtUrl('lot'), 'tw-base')}<span className="tw-soon"><Icon name="lock" /></span></span>;
+}
+
 /** One building. Memoised: walking the street re-renders only the facades whose focus or state changed. */
-const Facade = memo(function Facade({ b, f, x, w, h, current, fresh, onOpen, onFocusMe }: { b: Building; f: FacadeState; x: number; w: number; h: number; current: boolean; fresh: boolean; onOpen: (b: Building, el: HTMLElement) => void; onFocusMe: (b: Building) => void }) {
+const Facade = memo(function Facade({ b, f, x, w, h, current, near, fresh, onOpen, onFocusMe }: { b: Building; f: FacadeState; x: number; w: number; h: number; current: boolean; near: boolean; fresh: boolean; onOpen: (b: Building, el: HTMLElement) => void; onFocusMe: (b: Building) => void }) {
   const locked = !!f.locked;
   const box = locked ? LOT_ART : { w, h };
-  return <button type="button" className={`tw-b ds-press${locked ? ' is-locked' : ''}${fresh ? ' is-new' : ''}`} data-b={b.id}
-    style={{ left: x + (w - box.w) / 2, width: box.w, height: box.h }} tabIndex={current ? 0 : -1} aria-label={buildingLabel(b, f)}
+  const piece = townPiece(locked ? 'lot' : b.id);
+  const top = piece?.top ? `${(piece.top / piece.h) * 100}%` : '0%'; // where the art starts: the sign and tags hang here
+  return <button type="button" className={`tw-b ds-press${locked ? ' is-locked' : ''}${near ? ' is-near' : ''}${fresh ? ' is-new' : ''}`} data-b={b.id}
+    style={{ left: x + (w - box.w) / 2, width: box.w, height: box.h, '--tw-art-top': top } as CSSProperties} tabIndex={current ? 0 : -1} aria-label={buildingLabel(b, f)}
     aria-disabled={locked || undefined} onClick={e => onOpen(b, e.currentTarget)} onFocus={() => onFocusMe(b)}>
-    <StandIn b={b} locked={locked} />
+    {locked ? <Lot /> : <FacadeArt b={b} f={f} lit={current || !!(f.free || f.count)} />}
     {/* the spaces keep the visible words apart, so the name (WCAG 2.5.3) contains them as they read */}
     <span className="tw-sign" aria-hidden="true">{b.name}{' '}<small>{locked ? f.locked : b.office}</small></span>{' '}
     {!locked && (f.free || f.count) && <span className="tw-badges" aria-hidden="true">
@@ -78,11 +110,13 @@ const Facade = memo(function Facade({ b, f, x, w, h, current, fresh, onOpen, onF
 
 export function TownScreen({ company, now, today, onGo }: { company: CompanyState; now: number; today: string; onGo: (t: NavTarget) => void }) {
   const layout = useMemo(streetLayout, []);
+  const sky = townPiece('sky'); const lava = sky?.parts?.lava;
   const facades = useMemo(() => BUILDINGS.map(b => facadeOf(b, company, now, today)), [company, now, today]);
   const view = useRef<HTMLDivElement>(null);
   const street = useRef<HTMLDivElement>(null), far = useRef<HTMLDivElement>(null), mid = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   const scaleRef = useRef(1); scaleRef.current = scale;
+  const farW = layout.width * scale * PARALLAX.far + 480;
   const [current, setCurrent] = useState(() => lastStop); // the building you left the Town at; the first visit opens on the Tavern
   const [directory, setDirectory] = useState(false);
   // Newly opened buildings unfold once (the town fills in as dungeons are cleared).
@@ -136,19 +170,27 @@ export function TownScreen({ company, now, today, onGo }: { company: CompanyStat
   const walk = (dir: 1 | -1) => { play('tap'); focusBuilding(Math.max(0, Math.min(BUILDINGS.length - 1, current + dir))); };
 
   return <section className="tw" aria-label="Town">
-    <div className="tw-view" ref={view} onKeyDown={onKey} role="group" aria-label="The street: drag, or use the arrow keys, to walk between buildings">
-      <div className="tw-sky" aria-hidden="true"><span className="tw-glow" /></div>
-      <div className="tw-layer tw-far" ref={far} aria-hidden="true" style={{ width: layout.width * scale * PARALLAX.far + 480 }}><span className="tw-volcano" /><span className="tw-ridge" /></div>
-      <div className="tw-layer tw-mid" ref={mid} aria-hidden="true" style={{ width: layout.width * scale * PARALLAX.mid + 480 }}>
+    <div className="tw-view" ref={view} style={{ '--tw-k': scale } as CSSProperties} onKeyDown={onKey} role="group" aria-label="The street: drag, or use the arrow keys, to walk between buildings">
+      <div className="tw-sky" aria-hidden="true" />
+      <div className="tw-layer tw-far" ref={far} aria-hidden="true" style={{ width: farW, ...FAR }}>
+        {lava && Array.from({ length: Math.ceil(farW / SKY_TILE) }, (_, k) => (
+          <span key={k} className="tw-part is-pulse tw-lava" data-n={lava.frames} style={{ left: k * SKY_TILE + lava.x / 2, bottom: `calc(${(sky!.h - lava.y - lava.h) / 2}px + var(--tw-sky-y) * var(--tw-k, 1))`, width: lava.w / 2, height: lava.h / 2 }}>
+            {Array.from({ length: lava.frames }, (_, i) => img(townFile(`sky-lava-${i + 1}`), 'tw-fr', { '--i': i } as CSSProperties))}
+          </span>))}
+      </div>
+      <div className="tw-layer tw-mid" ref={mid} aria-hidden="true" style={{ width: layout.width * scale * PARALLAX.mid + 480, ...FAR }}>
+        <span className="tw-ridge" />
         <span className="tw-banner">Hellmouth Business Park</span>
-        {[60, 210, 420, 640, 860, 1080, 1290].map((l, i) => <span key={l} className="tw-tower" style={{ left: l, height: 110 + (i % 3) * 34 }} />)}
       </div>
       <div className="tw-layer tw-street" ref={street} style={{ width: layout.width * scale }}>
-        <div className="tw-scale" style={{ width: layout.width, transform: `scale(${scale})`, ...WALKERS }}>
+        <div className="tw-scale" style={{ width: layout.width, transform: `scale(${scale})`, ...SCENE }}>
           <div className="tw-road" aria-hidden="true" />
+          <div className="tw-bunting" aria-hidden="true" />
           {layout.items.map((it, i) => it.kind === 'sign'
-            ? <span key={`s${i}`} className="tw-post" style={{ left: it.x }} aria-hidden="true"><b>{it.district}</b></span>
-            : <Facade key={it.b.id} b={it.b} f={facades[BUILDINGS.indexOf(it.b)]!} x={it.x} w={it.w} h={it.h} current={BUILDINGS.indexOf(it.b) === current}
+            ? <span key={`s${i}`} className="tw-post" style={{ left: it.x }} aria-hidden="true">{img(townArtUrl(it.sign), 'tw-base')}<b>{it.district}</b></span>
+            : it.kind === 'bench' ? <span key={`p${i}`} className="tw-prop tw-bench" style={{ left: it.x }} aria-hidden="true">{img(townArtUrl('bench'), 'tw-base')}</span>
+            : it.kind === 'lamp' ? <span key={`p${i}`} className="tw-prop tw-lamp" style={{ left: it.x }} aria-hidden="true">{img(townArtUrl('lamp'), 'tw-base')}{img(townArtUrl('lamp', 'lit'), 'tw-lit is-on', (() => { const p = townPiece('lamp'); return p?.lit ? at(p, p.lit) : undefined; })())}</span>
+            : <Facade key={it.b.id} b={it.b} f={facades[BUILDINGS.indexOf(it.b)]!} x={it.x} w={it.w} h={it.h} current={BUILDINGS.indexOf(it.b) === current} near={Math.abs(BUILDINGS.indexOf(it.b) - current) <= 2}
                 fresh={fresh.includes(it.b.id)} onOpen={open} onFocusMe={focusMe} />)}
           <span className="tw-walker w1" aria-hidden="true" /><span className="tw-walker w2" aria-hidden="true" />
         </div>
@@ -171,7 +213,7 @@ export function TownScreen({ company, now, today, onGo }: { company: CompanyStat
       {DISTRICTS.map(d => <section key={d.id} className="tw-dir" aria-label={d.name}><h3 className="ds-cap-label">{d.name}</h3>
         {BUILDINGS.map((x, i) => (x.district !== d.id ? null : <button key={x.id} type="button" className="tw-dir-row ds-press" data-go={x.id}
           onClick={() => { setDirectory(false); play('tap'); window.setTimeout(() => focusBuilding(i), 0); }}>
-          <span className="tw-dir-face" aria-hidden="true">{(() => { const u = stickerUrl(TOWN_ART[x.id].standIn.sticker); return u ? <img src={u} alt="" loading="lazy" /> : null; })()}</span>
+          <span className="tw-dir-face" aria-hidden="true">{img(townArtUrl(facades[i]!.locked ? 'lot' : x.id), '')}</span>
           <span><b>{x.name}</b><small className={facades[i]!.free && !facades[i]!.locked ? 'is-free' : undefined}>{facades[i]!.locked ?? (facades[i]!.free ? `${facades[i]!.free} · ${facades[i]!.status}` : facades[i]!.status)}</small></span>
           {facades[i]!.locked ? <Badge kind="lock" /> : facades[i]!.free ? <Badge kind="dot" /> : null}
         </button>))}

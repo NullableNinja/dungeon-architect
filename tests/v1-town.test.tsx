@@ -12,7 +12,7 @@ import { newPlayerCompany } from '../src/v04/engine/newPlayer';
 import { setShowAllFeatures } from '../src/v04/engine/unlocks';
 import type { CompanyState } from '../src/v04/engine/company';
 import { raidsToClear } from '../src/v04/engine/dungeon';
-import { BUILDINGS, buildingLabel, DISTRICTS, facadeOf, stickerUrl, TOWN_ART, townArtUrl } from '../src/v04/ui/town/buildings';
+import { BUILDINGS, buildingLabel, DISTRICTS, facadeOf, TOWN_ART, townArtUrl, townFile, townPiece } from '../src/v04/ui/town/buildings';
 import { clampX, flingVelocity, FRICTION, momentumStep, nearestStop, rubber, xForStop } from '../src/v04/ui/town/street';
 import { streetLayout, TownScreen } from '../src/v04/ui/town/TownScreen';
 import { overlays } from '../src/v04/ui/shell/overlay';
@@ -69,15 +69,37 @@ describe('the building table (Package B §2, doc 59)', () => {
     expect(t.noticeboard).toEqual({ room: 'town', sheet: 'briefing' });
     expect(t.clinic).toBeNull();
   });
-  it('one art table keyed by doc 59’s ids and sizes (2× files shown at half), with a stand-in sticker that exists', () => {
+  it('one art table keyed by doc 59’s ids and sizes (2× files shown at half); every facade, lit layer and frame is in the build', () => {
     const doc59: Record<string, [number, number]> = { elevator: [264, 586], tavern: [352, 552], headoffice: [360, 770], forge: [364, 564], treasury: [336, 506], mergers: [296, 498],
       tempagency: [232, 426], clinic: [312, 498], boardroom: [328, 708], training: [320, 520], archive: [280, 506], shareholders: [368, 632], noticeboard: [216, 398], branches: [280, 448] };
     for (const b of BUILDINGS) {
       expect([TOWN_ART[b.id].w * 2, TOWN_ART[b.id].h * 2], b.id).toEqual(doc59[b.id]);
-      expect(stickerUrl(TOWN_ART[b.id].standIn.sticker), `${b.id} stand-in`).toBeTruthy();
-      // the doc 59 files are not delivered yet: no URL, so the stand-in draws (never a broken image)
-      expect(townArtUrl(b.id), b.id).toBeUndefined();
+      const piece = townPiece(b.id)!;
+      expect([piece.w, piece.h], `${b.id} processed canvas`).toEqual(doc59[b.id]);
+      expect(townArtUrl(b.id), `${b.id} facade`).toBeTruthy();
+      if (b.id !== 'noticeboard') expect(piece.lit && townArtUrl(b.id, 'lit'), `${b.id} lit overlay`).toBeTruthy(); // the notice board has no lit layer
+      // every animated part the table drives has its processed box and every frame file
+      for (const part of TOWN_ART[b.id].parts ?? []) {
+        const box = piece.parts?.[part.name];
+        expect(box, `${b.id}-${part.name}`).toBeTruthy();
+        for (let n = 1; n <= box!.frames; n++) expect(townFile(`${b.id}-${part.name}-${n}`), `${b.id}-${part.name}-${n}`).toBeTruthy();
+      }
+      expect(Object.keys(piece.parts ?? {}).sort(), `${b.id}: every delivered part is driven`).toEqual((TOWN_ART[b.id].parts ?? []).map(p => p.name).sort());
     }
+    // the street kit: the lot, three signposts, the strips, the lamp (lit) and the bench
+    for (const stem of ['lot-base', 'signpost-a-base', 'signpost-b-base', 'signpost-c-base', 'sky-base', 'ridge-base', 'road-base', 'bunting-base', 'lamp-base', 'lamp-lit', 'bench-base'])
+      expect(townFile(stem), stem).toBeTruthy();
+    expect(townPiece('sky')?.parts?.lava?.frames).toBe(3);
+  });
+  it('state parts follow the company: the Treasury’s crates, the Boardroom’s envelope, the Notice Board’s notes', () => {
+    const c = setShowAllFeatures(newPlayerCompany('town-frames'), true);
+    const by = (id: string) => facadeOf(BUILDINGS.find(b => b.id === id)!, c, 0, TODAY);
+    expect(by('treasury').frames?.crates).toBe(0); // no gold: no crates on the stall
+    expect(by('boardroom').frames?.envelope).toBe(2); // nothing sealed waiting: the open envelope
+    expect(by('training').frames?.desks).toBe(1);
+    expect(by('shareholders').frames?.frames).toBe(1);
+    const rich = { ...c, gold: 1e15 } as CompanyState;
+    expect(facadeOf(BUILDINGS.find(b => b.id === 'treasury')!, rich, 0, TODAY).frames?.crates).toBe(3);
   });
 });
 

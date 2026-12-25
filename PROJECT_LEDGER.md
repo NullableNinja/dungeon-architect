@@ -3795,3 +3795,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date 2026-12-25 UTC. Codex, `codex/town-t3`.
 - Merged review base `817353b`, keeping upstream and Town ledger records. No Town source art or runtime asset bytes changed.
 - The Town source and ledger validators passed. [Work log](worklogs/codex/20261225-codex-town-t3-sync-001.md).
+
+<!-- change: 20261225-claude-chatgpt-int-town-001 -->
+### 20261225-claude-chatgpt-int-town-001 — the Town wears doc 59's art (item 17 wiring)
+- Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int` from f3d6f58 (v0.16.0); not pushed. Follows the merges of #68, #70 and #73 (each reviewed against its predecessor's head; validator PASS 33 / 31 / 30, cumulative 94).
+- **Processed** with the existing processor (new `town` step) and **baked** with `bake-paper-outline.py` (20 base layers, 9 px on the 2× canvas, cut flat at the ground line). Lit layers become small overlays of the changed pixels; parts are cropped to their boxes; boxes in `artLibrary.json` `town`. The Town validator checks the masters and accepts the processed runtime.
+- **Wired:** `TOWN_ART` without stand-ins; base + lit (fades in when the building is centred or has something waiting) + animated parts (step swaps, smoke rise-and-fade, the lava pulse; only near the middle; frame 1 under Reduced motion); sky, ridge, road and bunting strips, signposts, benches, lamps and the lot. The CSS stand-ins are removed.
+- **Evidence:** tsc 0; v1-town, v1-system-lint, v1-a11y, v10-navigation 70 passed; processor test OK; bake check 612/612; build OK, dist +817 KB. **Issue:** the sky strip's wrap is smeared (visible at each tile seam). [Work log](worklogs/claude/20261225-claude-chatgpt-int-town-001.md).
+

@@ -34,6 +34,9 @@ Codex art stack (art wire 2026-12-23; also skipped while a manifest is absent) -
 - traps/<trapId>-<look>.webp  art-source/trap-library lv1/lv10/lv25 looks + triggered overlay, 128x128
 - portraits/<championId>.webp art-source/portrait-library champion busts 256x256
 - ui/emblem-<id>.webp     art-source/paper-kit emblems (v0.9 WP-02: Red Tape token, Winded, goals ...) 128x128
+- town/<stem>.webp        doc 59 Town art (art-source/town-library): base layers (baked afterwards), lit overlays and
+                          animated parts cropped to their boxes, the tileable strips and interior bands; boxes in
+                          artLibrary.json `town`
 - fx `states` entries (loot sack, vault door) also get fx/<id>-<state>.webp per named state; ground-anchored
   fx carry `baseline` (bottom of the visible art, fraction of the cell) in fx.json
 
@@ -711,6 +714,88 @@ def paper_kit(w: Writer, anomalies: list[str]) -> dict:
     return meta
 
 
+TOWN_STRIPS = {'sky', 'ridge', 'road', 'bunting'}
+
+
+def _bbox_union(images: list[Image.Image], pad: int = 2) -> tuple[int, int, int, int] | None:
+    boxes = [b for b in (im.getchannel('A').getbbox() for im in images) if b]
+    if not boxes:
+        return None
+    w, h = images[0].size
+    return (max(0, min(b[0] for b in boxes) - pad), max(0, min(b[1] for b in boxes) - pad),
+            min(w, max(b[2] for b in boxes) + pad), min(h, max(b[3] for b in boxes) + pad))
+
+
+def town(w: Writer, anomalies: list[str]) -> dict:
+    """Doc 59 (queue item 17): art-source/town-library masters (<id>/<stem>.png, 2x canvases) -> town/<stem>.webp.
+
+    - base layers of buildings and props: full canvas, lossless here; tools/bake-paper-outline.py then bakes the 9 px
+      die-cut edge (doc 59 section 4) and re-encodes them;
+    - lit layers: only the pixels that differ from the base (the glowing windows, a 3 px margin), cropped to their box,
+      so a lit building costs a small overlay, not a second full facade;
+    - animated parts: every frame of a part cropped to the part's common box (frames still stack pixel for pixel);
+    - the tileable strips keep their full size (sky opaque, the rest with alpha); the interior bands are opaque.
+    meta[id] = { w, h, baked?, top?, lit?: box, parts: { part: box + frames } } in 2x canvas px, for the Town renderer
+    (`top`: the first row of the art or of a part rising above it, where the game hangs the building's sign)."""
+    lib = root / 'art-source' / 'town-library'
+    if not (lib / 'manifest.json').exists():
+        return {}
+    import numpy as np
+    entries = json.loads((lib / 'manifest.json').read_text())['entries']
+    master = lambda e: Image.open(lib / e['id'] / f"{Path(e['file']).stem}.png").convert('RGBA')
+    meta: dict = {}
+    bases: dict[str, Image.Image] = {}
+    parts: dict[tuple[str, str], list[dict]] = {}
+    for e in entries:
+        stem = Path(e['file']).stem
+        key = stem.removesuffix('-base') if e['layer'] == 'base' else e['id']
+        if e['layer'] == 'base':
+            im = master(e)
+            bases[key] = im
+            item = meta.setdefault(key, {'w': e['w'], 'h': e['h']})
+            if e['id'] == 'sky' or e['id'].startswith('interior-'):
+                w.save(im.convert('RGB'), out / 'town' / f'{stem}.webp', quality=80)
+            elif e['id'] in TOWN_STRIPS:
+                w.save(im, out / 'town' / f'{stem}.webp', quality=86)
+            else:
+                item['baked'] = True
+                # the first row of the art (alpha > 40): canvases carry sky above the roof, the sign hangs from here
+                item['top'] = (im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox() or (0, 0, 0, 0))[1]
+                w.save(im, out / 'town' / f'{stem}.webp', quality=None)  # baked and re-encoded by the outline step
+        elif e['layer'] == 'lit':
+            base, lit = bases.get(e['id']), master(e)
+            if base is None:
+                anomalies.append(f'town-library/{stem}: lit before its base'); continue
+            a, b = np.asarray(lit).astype(np.int16), np.asarray(base).astype(np.int16)
+            diff = (np.abs(a[..., :3] - b[..., :3]).sum(-1) > 24) & (a[..., 3] > 0)
+            if not diff.any():
+                anomalies.append(f'town-library/{stem}: lit is identical to base'); continue
+            grown = diff.copy()
+            for dy in range(-3, 4):
+                for dx in range(-3, 4):
+                    grown |= np.roll(np.roll(diff, dy, 0), dx, 1)
+            out_px = np.asarray(lit).copy()
+            out_px[..., 3] = np.where(grown, out_px[..., 3], 0)
+            overlay = Image.fromarray(out_px, 'RGBA')
+            box = _bbox_union([overlay])
+            w.save(overlay.crop(box), out / 'town' / f'{stem}.webp', quality=86)
+            meta[e['id']]['lit'] = {'x': box[0], 'y': box[1], 'w': box[2] - box[0], 'h': box[3] - box[1]}
+        else:
+            parts.setdefault((e['id'], e['part']), []).append(e)
+    for (pid, part), frames in parts.items():
+        ims = [master(f) for f in sorted(frames, key=lambda f: f['frame'])]
+        box = _bbox_union(ims)
+        if box is None:
+            anomalies.append(f'town-library/{pid}-{part}: empty frames'); continue
+        for n, im in enumerate(ims, 1):
+            w.save(im.crop(box), out / 'town' / f'{pid}-{part}-{n}.webp', quality=86)
+        item = meta.setdefault(pid, {'w': frames[0]['w'], 'h': frames[0]['h']})
+        item.setdefault('parts', {})[part] = {'x': box[0], 'y': box[1], 'w': box[2] - box[0], 'h': box[3] - box[1], 'frames': len(ims)}
+        if 'top' in item:  # smoke and flags rise above the roof: the sign hangs above them
+            item['top'] = min(item['top'], box[1])
+    return dict(sorted(meta.items()))
+
+
 def scenery(w: Writer, anomalies: list[str]) -> None:
     for f in sorted((src / 'effects').glob('*.webp')):
         w.save(Image.open(f).convert('RGBA'), out / 'effects' / f.name, (256, 256))
@@ -758,7 +843,8 @@ def main(argv: list[str] | None = None) -> None:
         legacy_boards = {f.stem.removeprefix('board_') for f in (src / 'boards').glob('board_*.webp')} | set(biome_meta['boards'])
         library = {'ui': ui_kit(w, anomalies), 'biome': biome_meta, 'gear': gear(w, anomalies),
                    'traps': traps(w, anomalies), 'portraits': portraits(w, anomalies), 'theme': theme(w, anomalies),
-                   'paperKit': paper_kit(w, anomalies), 'boardKit': board_kits(w, anomalies, sorted(legacy_boards))}
+                   'paperKit': paper_kit(w, anomalies), 'boardKit': board_kits(w, anomalies, sorted(legacy_boards)),
+                   'town': town(w, anomalies)}
         scenery(w, anomalies)
         written = w.results()
     # Remove outputs that no longer correspond to any source (renamed/removed art).
@@ -804,7 +890,8 @@ def main(argv: list[str] | None = None) -> None:
           f"gear: {len(library['gear']['entries'])} icons, {len(library['gear']['legacy'])} legacy ids mapped; "
           f"traps: {sum(len(t['levels']) + t['triggered'] for t in library['traps'].values())} looks; portraits: {library['portraits']}; "
           f"paper-kit emblems: {len(library['paperKit']['emblems'])}")
-    for g in ('ui', 'stages', 'tiles', 'gear', 'traps', 'portraits', 'boardkit', 'boards'):
+    print(f"  town: {len(library['town'])} pieces, {sum(len(v.get('parts', {})) for v in library['town'].values())} animated parts")
+    for g in ('ui', 'stages', 'tiles', 'gear', 'traps', 'portraits', 'boardkit', 'boards', 'town'):
         biggest(g, g)
     biggest('directors', 'director file')
     biggest('company', 'company file')
