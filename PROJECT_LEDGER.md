@@ -2961,6 +2961,21 @@ Each commit must include at least one new change marker. Include date/time with 
 - New [doc 59](docs/59_TOWN_ART.md): the Town's building facades with base, lit and animated layers, plus the sky, ridges, road and street furniture, in batches T1 to T3, taken from Package B §11 (worktree commit b56c50d). It gives exact ids, sizes, runtime paths `src/v04/art/v05/town/`, a manifest and a validator to create, and a copy-paste prompt. Sizes for the lamp, bunting and bench, which Package B left as "various", are the lead's call.
 - [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) gains item 17, GO. The shell build (Home is the Town) uses stand-ins until the batches land. [Work log](worklogs/claude/20261225-claude-town-art-001.md).
 
+<!-- change: 20261225-claude-chatgpt-queue-002 -->
+### 20261225-claude-chatgpt-queue-002 — ChatGPT queue items 18–21 and doc 60
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Docs only; version unchanged.
+- [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) gains four items:
+  - 18, Competitor Analysis art. CA-1 is GO; CA-2 waits for item 16's first rollout PR.
+  - 19, the Competitor Analysis simulator P7–P9, with doc 58 §14's guards.
+  - 20, redesign art extras: the stand-ins listed by Packages A and C.
+  - 21, an independent QA pass. It reports only; CLAUDE.md leaves independent QA to Codex.
+- New [doc 60](docs/60_CHATGPT_EXTRAS.md) specifies items 20 and 21: ids, sizes, paths, validator and prompts. [Work log](worklogs/claude/20261225-claude-chatgpt-queue-002.md).
+
+<!-- change: 20261225-claude-dungeons-approved-001 -->
+### 20261225-claude-dungeons-approved-001 — Tommy approves new dungeons 3 to 7
+- Date: 2026-12-25 UTC. Actor: Claude (lead), recording Tommy's decision ("Approve dungeons 3 to 7"). Docs only; version unchanged.
+- [Doc 57](docs/57_NEW_DUNGEONS.md) is now approved. [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) item 15 is GO for ND-1 to ND-7: the pilot pair first, then the rest back to back. The [doc 43](docs/43_V1_PLAN.md) decisions log gains the row. [Work log](worklogs/claude/20261225-claude-dungeons-approved-001.md).
+
 <!-- change: 20261225-codex-dungeon-parking-001 -->
 ### 20261225-codex-dungeon-parking-001 — Item 15 ND-1 Level B13 pilot
 - Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-parking` from Claude’s `42b8924`.
@@ -2978,9 +2993,19 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-parking`, PR #50.
 - Merged Claude’s `59770e7` into the topic branch and kept the new Doc 59 history alongside both Level B13 entries. The pilot artifacts and validators are unchanged. [Work log](worklogs/codex/20261225-codex-dungeon-parking-sync-002.md).
 
+<!-- change: 20261225-codex-dungeon-parking-sync-003 -->
+### 20261225-codex-dungeon-parking-sync-003 — Level B13 ledger reconciliation
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-parking`, PR #50.
+- Synchronized the topic branch with `90ffa21`, keeping both ledger histories and all pilot sources. [Work log](worklogs/codex/20261225-codex-dungeon-parking-sync-003.md).
+
 <!-- change: 20261225-codex-dungeon-callcentre-001 -->
 ### 20261225-codex-dungeon-callcentre-001 — Item 15 ND-2 The Hold Line pilot
 - Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-callcentre` from the Level B13 topic at `d475b0b`.
 - Delivered the 27 Doc 57 source files for The Hold Line. Its blue-grey carpet and sky-blue accents carry across the Switchboard kit, the Crypt-order tile atlas, all four battle families, and the Duchess and Barry’s art.
 - All stage, board, biome and Director validators pass. Reviewed the 390 px arena previews and the 40, 75 and 160 px character compositions. Character texture and paper-piece audit deviations are recorded in the [work log](worklogs/codex/20261225-codex-dungeon-callcentre-001.md).
 - Ready for creative review. Merge Level B13 first, then retarget this topic. Claude owns runtime integration.
+
+<!-- change: 20261225-codex-dungeon-callcentre-sync-001 -->
+### 20261225-codex-dungeon-callcentre-sync-001 — The Hold Line ledger reconciliation
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-callcentre`, PR #55.
+- Synchronized the topic branch with `09a7ce0`, keeping both ledger histories and all pilot sources. [Work log](worklogs/codex/20261225-codex-dungeon-callcentre-sync-001.md).
