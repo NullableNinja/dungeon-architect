@@ -1,190 +1,274 @@
-import { GOLD_FIND } from '../engine/raid'; // v0.10 R-010
-import { startTransition, useEffect, useMemo, useState } from 'react';
+// Package B prototype 02, the Crew roster ("Org Chart"): an icon-first grid of monster tiles with one row of tools
+// (Filter sheet, Sort pop-over, Select), multi-select with a selection bar (Post to, Break room, Pin, Merge), and one
+// primary in thumb reach (Staff every desk). A tap on a tile opens the monster file (prototype 03, crew/MonsterFile).
+// Every action is an existing engine call; nothing here changes a rule.
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CompanyState } from '../engine/company';
-import { equip, renameFee, renameMonster, NAME_MAX, unequip, xpToNext } from '../engine/actions';
-import { dungeonOf, postOf, unstation } from '../engine/dungeon';
-import { dungeonName } from '../engine/data05';
-import { themeText } from '../engine/content05';
-import { gearDef, monsterText } from '../engine/content';
-import { MONSTERS, MONSTER_LEVEL_CAP, RARITY_MULT } from '../engine/data';
-import { abbreviate } from '../engine/format';
-import { monsterStats } from '../engine/stats';
-import { itemStats } from '../engine/forge';
-import { SLOTS, type ItemInstance, type MonsterInstance, type SubId } from '../engine/types';
-import { GearIcon, UiIcon } from './art';
-import { MonsterSprite } from './art05';
-import { CONTENT } from '../engine/content';
-import { ROLE_NAMES, STAT_NAMES, STAT_SHORT, specialFlavorFor } from './describe';
-import { monsterPower } from './ManageDrawer';
-import { Drawer } from './paper';
-import { HelpButton } from './help/Help';
-import type { Act } from './act';
-import { ShowMore, usePaged } from './ShowMore'; // v0.9.2 R-005
 import { autoEquip } from '../engine/equip';
-import { CareerPanel, GradeBadge } from './CareerPanel';
-import { isUnlocked } from '../engine/unlocks'; // v0.8 rollout
-import { LockedChip, Preview } from './Unlocks';
-import { PromotePanel, RarityBadge, rarityFrameClass } from './RosterUi';
-import { monsterRarity } from '../engine/recruit';
-import { roomName } from '../engine/content07'; // v0.8 WP-10
+import { abbreviate } from '../engine/format';
+import { deskCount, monsterPower, promoteAndPlace, staffAll } from '../engine/staffing';
+import { dungeonOf, stationedIn, unstation } from '../engine/dungeon';
+import { themeText } from '../engine/content05';
+import { dungeonName } from '../engine/data05';
+import { openDeskCount, planStaffEveryDesk, staffEveryDesk } from '../engine/bulk';
+import { ECON } from '../engine/econFlag';
+import { isUnlocked } from '../engine/unlocks';
+import { v05File } from './artFiles';
+import { UiIcon } from './art';
+import { Drawer } from './paper';
+import { HandbookDrawer } from './help/Help';
+import { useBack } from './nav';
+import type { Act } from './act';
+import { ShowMore, usePaged } from './ShowMore'; // v0.9.2 R-005: the first 60, then Show more
 import { AutoMergeButton, StaffingPlan } from './StaffingPlan';
+import { withReward } from './reward/store';
+import { mergerMoment } from './reward/moments';
+import { ROLE_NAMES } from './describe';
+import { MonsterTile } from './crew/MonsterTile';
+import { MonsterFile, MergeLedger } from './crew/MonsterFile';
+import { Chip, CrewIcon, Popover, useLongPress } from './crew/Popover';
+import {
+  filterLabel, isFiltered, layout, matches, mergeOfThree, nameOf, NO_FILTER, num, RARITY_LABEL, ROLES, rosterRows, SORTS, sortRows, type Filter, type MergeVerdict, type Row, type Sort,
+} from './crew/model';
+import './system/crew.css';
 
-const PERCENT = new Set(['crit', 'critdmg', 'dodge', 'goldfind']);
-const fmtStat = (key: string, v: number) => (PERCENT.has(key) ? `${Math.round(v * 10) / 10}%` : abbreviate(Math.round(v)));
-// v0.8 WP-14: a monster's crit damage is a bonus on top of the base 150%, so its file shows the real total ("CRIT DMG 151%", not "C.DMG 1%").
-const fmtTotal = (key: string, v: number) => (key === 'critdmg' ? `${Math.round((150 + v) * 10) / 10}%` : fmtStat(key, v));
-/** Gear stat line including the affix (review M8). */
-export const itemLine = (item: ItemInstance) => (Object.entries(itemStats(item)) as [SubId, number][]).map(([k, v]) => `${STAT_SHORT[k]} +${fmtStat(k, v)}`).join(' · ');
+/** The first open draws the tiles a phone shows (16), then the rest one frame later (docs/47 §8). */
+const FIRST = 16;
 
-const monsterName = (m: MonsterInstance) => m.name ?? monsterText(m.type).name;
-function where(company: CompanyState, uid: string): string {
-  const at = postOf(company, uid);
-  if (!at) return 'Break room';
-  const d = dungeonOf(company, at.n);
-  const place = at.post.kind === 'boss' ? { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart' }[at.post.gate] : roomName(d, at.post.tile); // v0.8 WP-10
-  return `${dungeonName(d.n, themeText(d.theme).name)} · ${place}`;
-}
-const personalityName = (id?: string) => CONTENT.adventurers.personalities.find(p => p.id === id)?.name ?? '';
-
-type Filter = 'all' | 'duty' | 'break' | `d${number}`;
-type Sort = 'power' | 'level' | 'name';
-
-function MonsterRow({ company, monster, power, onOpen }: { company: CompanyState; monster: MonsterInstance; power: number; onOpen: () => void }) {
-  const spec = MONSTERS[monster.type];
-  const atCap = monster.level >= MONSTER_LEVEL_CAP(company.rank, monster.renewals);
-  const posted = postOf(company, monster.uid);
-  return <button type="button" className={`v4-monster-card v61-row ${posted ? '' : 'idle'} ${rarityFrameClass(monster)}`} onClick={onOpen}>
-    <span className="v5-portrait"><MonsterSprite look={monster.look} type={monster.type} /></span>
-    <span className="v4-monster-copy">
-      <strong>{monsterName(monster)} <small className="v5-type-tag">{monsterText(monster.type).name}</small> <RarityBadge rarity={monsterRarity(monster)} /> <GradeBadge level={monster.level} compact /></strong>
-      <small>{ROLE_NAMES[spec.role]} · Lv {monster.level}{atCap ? ' (max)' : ''} · <span className={posted ? 'v61-duty' : 'v61-break'}>{where(company, monster.uid)}</span></small>
-      <span className="v4-meter thin"><i style={{ width: `${atCap ? 100 : (monster.xp / xpToNext(monster.level)) * 100}%` }} /></span>
-    </span>
-    <span className="v61-pwr"><small>PWR</small><b>{abbreviate(power)}</b></span>
-  </button>;
-}
-
-/** The personnel file: identity, rename, full stats, posting, gear. */
-function PersonnelFile({ company, act, monster, onNotice }: { company: CompanyState; act: Act; monster: MonsterInstance; onNotice: (m: string) => void }) {
-  const [picking, setPicking] = useState<(typeof SLOTS)[number] | null>(null);
-  const [renaming, setRenaming] = useState<string | null>(null);
-  const posted = postOf(company, monster.uid);
-  const stats = monsterStats(company, monster), spec = MONSTERS[monster.type];
-  const fee = renameFee(company);
-  const score = (uid: string) => { const i = company.inventory.find(x => x.uid === uid)!; return RARITY_MULT[i.rarity] * (1 + 0.1 * (i.level - 1)); };
-  const statKeys = ['hp', 'atk', 'mag', 'def', 'res', 'spd', 'crit', 'critdmg', 'dodge', 'goldfind'] as const;
-  return <div className="v61-file">
-    <div className="v61-file-head">
-      <span className="v5-portrait big"><MonsterSprite look={monster.look} type={monster.type} /></span>
-      <div>
-        <span className="v6-label">{monsterText(monster.type).name} · {ROLE_NAMES[spec.role]}{monster.personality ? ` · ${personalityName(monster.personality)}` : ''}</span>
-        {renaming === null
-          ? <h3 className="v61-name">{monsterName(monster)} <button type="button" className="v61-link" onClick={() => setRenaming(monsterName(monster))}>Rename</button></h3>
-          : <form className="v61-rename" onSubmit={e => { e.preventDefault(); try { act(c => renameMonster(c, monster.uid, renaming), 'tap'); onNotice(`Name-change form filed: ${fee} gold.`); setRenaming(null); } catch (err) { onNotice((err as Error).message); } }}>
-              <input aria-label="New name" value={renaming} maxLength={NAME_MAX} autoFocus onChange={e => setRenaming(e.target.value)} />
-              <button type="submit" className="v4-primary" disabled={!renaming.trim() || renaming.trim() === monsterName(monster) || company.gold < fee}>File · <UiIcon name="gold" />{abbreviate(fee)}</button>
-              <button type="button" className="v4-secondary" onClick={() => setRenaming(null)}>Cancel</button>
-            </form>}
-        <p className="v4-muted">Lv {monster.level} / {MONSTER_LEVEL_CAP(company.rank, monster.renewals)} · {abbreviate(monster.xp)} / {abbreviate(xpToNext(monster.level))} XP</p>
-      </div>
-    </div>
-    <p className="v4-muted">{monsterText(monster.type).description}</p>
-    {spec.special === 'hoard' && <p className="v4-muted small" data-hoard><b>{monsterText(monster.type).specialName}:</b> {specialFlavorFor(company, monster.type)}</p>}{/* v0.9: Hoard's cap scales */}
-
-    <h4 className="v6-label">Performance review</h4>
-    <dl className="v61-stats">{statKeys.map(k => <div key={k}><dt title={STAT_NAMES[k]}>{STAT_SHORT[k]}</dt><dd>{fmtTotal(k, stats[k])}</dd></div>)}</dl>
-    <p className="v4-muted small">Attacks with {spec.attack === 'magic' ? 'magic (MAG vs RES)' : 'weapons (ATK vs DEF)'}{spec.taunt ? ' · draws enemy attacks' : ''}. Includes gear, training and rank bonuses.</p>
-    {stats.goldfind > 0 && <p className="v4-muted small" data-goldfind-cap>Gold find: a raid counts your company bonus plus the two best gold-finders posted in that dungeon, capped at about +{GOLD_FIND.cap}%.</p>}{/* v0.10 R-010 */}
-
-    {/* v0.8 rollout (docs/35): Careers and Mergers appear when they open; one quiet chip names the next. */}
-    {(isUnlocked(company, 'careers') || isUnlocked(company, 'merging')) && <p className="v4-muted small">{isUnlocked(company, 'careers') && isUnlocked(company, 'merging') ? 'Careers, titles and Mergers' : isUnlocked(company, 'careers') ? 'Careers and titles' : 'Mergers'}{isUnlocked(company, 'careers') && <> <HelpButton topic="careers" /></>}{isUnlocked(company, 'merging') && <> <HelpButton topic="ranked_monsters" /></>}</p>}
-    {isUnlocked(company, 'careers') && <Preview company={company} id="careers"><CareerPanel company={company} monster={monster} act={act} /></Preview>}
-    {isUnlocked(company, 'merging') && <Preview company={company} id="merging"><PromotePanel company={company} monster={monster} act={act} /></Preview>}{/* v0.9.2 R-051 */}
-    <LockedChip company={company} ids={['merging', 'careers']} />
-    <h4 className="v6-label">Posting</h4>
-    <p className={posted ? 'v61-duty' : 'v61-break'}>{where(company, monster.uid)}</p>
-    {!posted && <p className="v4-muted small">In the break room: hired but not posted anywhere, so not fighting and not earning. Tap a room on Home to post them.</p>}
-    <div className="v4-detail-actions">
-      <button type="button" className="v4-secondary" disabled={!posted || (company.raid?.dungeon === posted.n && company.raid.stage === 'battle')} onClick={() => act(c => unstation(c, monster.uid), 'tap')}>Send to break room</button>
-      <label className="v4-toggle"><input type="checkbox" checked={!!monster.keepLoadout} onChange={e => { const on = e.target.checked; act(c => ({ ...c, monsters: c.monsters.map(m => (m.uid === monster.uid ? { ...m, keepLoadout: on } : m)) })); }} /> Keep my loadout (auto-equip skips them)</label>
-    </div>
-
-    <h4 className="v6-label">Equipment</h4>
-    <div className="v4-gear-slots">{SLOTS.map(slot => {
-      const uid = monster.gear[slot]; const item = uid && company.inventory.find(i => i.uid === uid);
-      return <button type="button" key={slot} className={`v4-gear-slot ${picking === slot ? 'selected' : ''}`} onClick={() => setPicking(picking === slot ? null : slot)}>
-        {item ? <GearIcon defId={item.defId} rarity={item.rarity} /> : <i className="v4-empty-slot" />}
-        <span><small>{slot}</small><b>{item ? gearDef(item.defId).name : 'Empty'}</b>{item && <small>Lv {item.level} · {itemLine(item)}</small>}</span>
-      </button>;
-    })}</div>
-    {picking && <div className="v4-gear-picker" role="group" aria-label="Choose an item">
-      {monster.gear[picking] && <button type="button" className="v4-secondary" onClick={() => { act(c => unequip(c, monster.uid, picking), 'tap'); setPicking(null); }}>Unequip</button>}
-      {(() => {
-        const holderOf = (uid: string) => company.monsters.find(m => Object.values(m.gear).includes(uid));
-        const options = company.inventory.filter(i => gearDef(i.defId).slot === picking && i.uid !== monster.gear[picking]).sort((a, b) => score(b.uid) - score(a.uid));
-        const free = options.filter(i => !holderOf(i.uid)).slice(0, 30);
-        const worn = options.filter(i => holderOf(i.uid)).slice(0, 30);
-        const row = (i: ItemInstance) => {
-          const holder = holderOf(i.uid);
-          return <button type="button" key={i.uid} className={`v4-pick-item rarity-${i.rarity} ${holder ? 'v5-worn' : ''}`}
-            onClick={() => { act(c => equip(c, monster.uid, i.uid), 'tap'); if (holder) onNotice(`${gearDef(i.defId).name} moved from ${monsterName(holder)} to ${monsterName(monster)}.`); setPicking(null); }}>
-            <GearIcon defId={i.defId} rarity={i.rarity} />
-            <span><b>{gearDef(i.defId).name}</b><small>{i.rarity} · Lv {i.level} · {itemLine(i)}</small></span>
-            {holder && <span className="v5-worn-by"><span className="v5-portrait tiny"><MonsterSprite look={holder.look} type={holder.type} /></span><small>Take from {monsterName(holder)}</small></span>}
-          </button>;
-        };
-        return <>
-          <h4 className="v5-pick-head">Available <small>{free.length}</small></h4>
-          {free.length ? free.map(row) : <p className="v4-muted">No spare {picking}s: everything is being worn.</p>}
-          {worn.length > 0 && <><h4 className="v5-pick-head">Worn by other monsters <small>equipping takes it off them</small></h4>{worn.map(row)}</>}
-        </>;
-      })()}
-    </div>}
-  </div>;
-}
-
-export function CrewScreen({ company, act, onNotice = () => {} }: { company: CompanyState; act: Act; onNotice?: (message: string) => void }) {
-  const [open, setOpen] = useState<string | null>(null);
-  const [filter, setFilter] = useState<Filter>('all');
+export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire = false }: {
+  company: CompanyState; act: Act; onNotice?: (message: string) => void;
+  /** Opens the Tavern (Package B: hiring from Crew). */ onHire?: () => void; freeHire?: boolean;
+}) {
+  const [filter, setFilter] = useState<Filter>(NO_FILTER);
   const [sort, setSort] = useState<Sort>('power');
-  const monster = company.monsters.find(m => m.uid === open);
-  const postN = (m: MonsterInstance) => postOf(company, m.uid)?.n ?? 0;
-  const onDuty = company.monsters.filter(m => postN(m) > 0).length;
-  const counts = new Map<number, number>();
-  for (const m of company.monsters) { const n = postN(m); if (n) counts.set(n, (counts.get(n) ?? 0) + 1); }
-  const shown = company.monsters.filter(m => filter === 'all' || (filter === 'duty' ? postN(m) > 0 : filter === 'break' ? postN(m) === 0 : postN(m) === Number(filter.slice(1))));
-  const power = useMemo(() => new Map(company.monsters.map(m => [m.uid, monsterPower(company, m)])), [company]); // v0.9.2 R-005: once per company
-  shown.sort((a, b) => (sort === 'power' ? power.get(b.uid)! - power.get(a.uid)! : sort === 'level' ? b.level - a.level : monsterName(a).localeCompare(monsterName(b))));
-  const [limit, more] = usePaged(`${filter}:${sort}`); // v0.9.2 R-005: first 60 rows, then Show more
-  // v1.0 W8 (docs/47 §7): the first open draws the rows a phone shows (8), then the rest one frame later in a
-  // transition, so the tap that opens Crew paints sooner. In jsdom and server rendering (no ResizeObserver) all at once.
+  const [selecting, setSelecting] = useState(false);
+  const [sel, setSel] = useState<ReadonlySet<string>>(new Set());
+  const [file, setFile] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<'filter' | 'post' | 'merge' | 'automerge' | 'staffing' | 'help' | null>(null);
+  const [pop, setPop] = useState<'sort' | 'actions' | null>(null);
+  const sortBtn = useRef<HTMLButtonElement>(null), actionsBtn = useRef<HTMLButtonElement>(null);
+
+  const power = useMemo(() => new Map(company.monsters.map(m => [m.uid, monsterPower(company, m)])), [company]); // once per company
+  const rows = useMemo(() => rosterRows(company, power), [company, power]);
+  const shown = useMemo(() => sortRows(rows.filter(r => matches(r, filter)), sort), [rows, filter, sort]);
+  const [limit, more] = usePaged(`${JSON.stringify(filter)}:${sort}`);
+  // docs/47 §8: in the browser the first frame draws one phone screen of tiles, the rest follow in a transition.
   const [warm, setWarm] = useState(() => !(typeof ResizeObserver === 'function' && typeof requestAnimationFrame === 'function'));
   useEffect(() => {
     if (warm) return;
     const id = requestAnimationFrame(() => startTransition(() => setWarm(true)));
     return () => cancelAnimationFrame(id);
   }, [warm]);
-  const chips: { id: Filter; label: string }[] = [
-    { id: 'all', label: `All ${company.monsters.length}` }, { id: 'duty', label: `On duty ${onDuty}` }, { id: 'break', label: `Break room ${company.monsters.length - onDuty}` },
-    ...[...counts.keys()].sort((a, b) => a - b).map(n => ({ id: `d${n}` as Filter, label: `D${n} · ${counts.get(n)}` })),
-  ];
-  return <div className="v4-screen v4-crew">
-    <div className="v6-crew-tools">
-      <button type="button" className="v4-primary" disabled={!!company.raid} onClick={() => { let n = 0; try { n = autoEquip(company).changes.length; } catch { /* paused */ } act(c => autoEquip(c).company, 'level'); onNotice(n ? `Auto-equip: ${n} upgrade${n === 1 ? '' : 's'} issued.` : 'Everyone already has their best gear.'); }}>{company.raid ? 'Auto-equip paused during a raid' : 'Auto-equip best gear'}</button>
-      <div className="v72-crew-row"><AutoMergeButton company={company} act={act} onNotice={onNotice} /><StaffingPlan company={company} act={act} variant="button" /></div>
-      <label className="v4-toggle"><input type="checkbox" checked={company.prefs.autoEquip} onChange={e => { const on = e.target.checked; act(c => ({ ...c, prefs: { ...c.prefs, autoEquip: on } })); }} /> Auto-equip after each raid</label>
+  const items = layout(shown, sort, warm ? limit : Math.min(limit, FIRST));
+
+  const posted = rows.filter(r => r.post).length;
+  const openDesks = useMemo(() => openDeskCount(company), [company]);
+  const exitSelect = useCallback(() => { setSelecting(false); setSel(new Set()); }, []);
+  useBack(selecting && !sheet && !file, exitSelect); // Back and Escape leave select mode
+  const toggle = (uid: string) => setSel(s => { const n = new Set(s); if (n.has(uid)) n.delete(uid); else n.add(uid); return n; });
+  const onTap = useCallback((uid: string) => { if (selecting) toggle(uid); else setFile(uid); }, [selecting]);
+  const press = useLongPress(uid => { setSelecting(true); setSel(s => new Set(s).add(uid)); });
+  const picked = rows.filter(r => sel.has(r.uid));
+
+  // ---------------------------------------------------------------- the selection bar
+  const fighting = (n: number) => company.raid?.dungeon === n && company.raid.stage === 'battle';
+  const benchable = picked.filter(r => r.post && !fighting(r.post.n));
+  const merge3: MergeVerdict | null = selecting && picked.length === 3 && isUnlocked(company, 'merging') ? mergeOfThree(company, picked.map(r => r.uid)) : null;
+  const mergeWhy = !isUnlocked(company, 'merging') ? 'Mergers open later' : picked.length !== 3 ? 'A Merger takes 3 of the same type and rarity' : merge3 && 'reason' in merge3 ? merge3.reason : null;
+  const bench = () => {
+    act(c => benchable.reduce((x, r) => unstation(x, r.uid), c), 'tap');
+    onNotice(`${benchable.length} sent to the break room.`); exitSelect();
+  };
+  const pinAll = () => {
+    const on = !picked.every(r => r.pinned), uids = new Set(picked.map(r => r.uid));
+    act(c => ({ ...c, monsters: c.monsters.map(m => (uids.has(m.uid) ? { ...m, keepLoadout: on } : m)) }), 'tap');
+    onNotice(on ? `${uids.size} pinned: auto-equip and auto-merge leave them alone.` : `${uids.size} unpinned.`); exitSelect();
+  };
+  const postTo = (n: number) => {
+    const uids = picked.map(r => r.uid);
+    const d = dungeonOf(company, n), free = deskCount(d, company) - stationedIn(d).filter(u => company.monsters.some(m => m.uid === u) && !uids.includes(u)).length;
+    act(c => staffAll(uids.reduce((x, u) => unstation(x, u), c), { uids, only: n }).company, 'tap');
+    onNotice(`${Math.min(free, uids.length)} posted to ${dungeonName(d.n, themeText(d.theme).name)}${uids.length > free ? `; ${uids.length - free} stay in the break room (no desk)` : ''}.`);
+    setSheet(null); exitSelect();
+  };
+
+  // ---------------------------------------------------------------- render
+  const summary = <><b>{rows.length}</b> staff · <b>{posted}</b> on duty · <b>{rows.length - posted}</b> idle · <b>{openDesks}</b> open desk{openDesks === 1 ? '' : 's'}</>;
+  const label = filterLabel(filter, shown.length);
+  const sortLabel = SORTS.find(s => s.id === sort)!.label;
+  const ready = rows.filter(r => r.todo === 'merge').length;
+  return <div className="v4-screen v4-crew cr-room" data-crew>
+    <header className="cr-head">
+      <h2 className="cr-title">Crew</h2>
+      <p className="cr-sum">{summary}</p>
+      {onHire && <button type="button" className="ds-btn ds-btn--secondary ds-press cr-hire" data-crew-hire onClick={onHire} aria-label={`Hire${freeHire ? ', a free hire waiting' : ''}: opens the Tavern`}>
+        <UiIcon name="tavern" />Hire{freeHire && <span className="ds-badge ds-badge--dot" aria-hidden="true" />}</button>}
+      <button ref={actionsBtn} type="button" className="ds-btn ds-btn--icon ds-press cr-more" data-crew-actions aria-label="Crew actions" aria-haspopup="menu" aria-expanded={pop === 'actions'}
+        onClick={() => setPop(p => (p === 'actions' ? null : 'actions'))}><CrewIcon name="menu" /></button>
+    </header>
+    <div className="cr-tools" role="toolbar" aria-label="Filter, sort and select">
+      <button type="button" className="cr-mode ds-press cr-filter" data-crew-filter aria-haspopup="dialog" onClick={() => setSheet('filter')}>
+        <CrewIcon name="filter" /><span className="cr-mode-val"><small>Showing</small> <b>{label}</b><span className="ds-sr">. Filter</span></span><CrewIcon name="down" /></button>
+      <button ref={sortBtn} type="button" className="cr-mode ds-press" data-crew-sort aria-haspopup="menu" aria-expanded={pop === 'sort'} 
+        onClick={() => setPop(p => (p === 'sort' ? null : 'sort'))}><span className="cr-mode-val"><small>Sort</small> <b>{sortLabel}</b><span className="ds-sr">. Change</span></span><CrewIcon name="down" /></button>
+      <button type="button" className="cr-chip cr-select ds-press" data-crew-select aria-pressed={selecting} onClick={() => (selecting ? exitSelect() : setSelecting(true))}>
+        <CrewIcon name="check" />{selecting ? 'Done' : 'Select'}</button>
     </div>
-    <h2 className="v4-section-title">Personnel <HelpButton topic="crew" /></h2>
-    <div className="v61-filters" role="radiogroup" aria-label="Show">{chips.map(ch =>
-      <button type="button" key={ch.id} role="radio" aria-checked={filter === ch.id} className={`g6-chip ${filter === ch.id ? 'on' : ''}`} onClick={() => setFilter(ch.id)}>{ch.label}</button>)}</div>
-    <div className="v61-sort"><span className="v6-label">Sort</span>{(['power', 'level', 'name'] as Sort[]).map(s =>
-      <button type="button" key={s} aria-pressed={sort === s} className={`g6-chip ${sort === s ? 'on' : ''}`} onClick={() => setSort(s)}>{s === 'power' ? 'Power' : s === 'level' ? 'Level' : 'Name'}</button>)}</div>
-    {filter === 'break' && <p className="v61-note">The <b>break room</b> is where hired monsters wait when they aren't posted to a dungeon. They don't fight, earn or gain supervisor XP there. Tap a room on Home to post them.</p>}
-    <div className="v4-monster-list">{shown.slice(0, warm ? limit : Math.min(limit, 8)).map(m => <MonsterRow key={m.uid} company={company} monster={m} power={power.get(m.uid) ?? 0} onOpen={() => setOpen(m.uid)} />)}</div>
+    {filter.where === 'break' && <p className="cr-note">The <b>break room</b>: hired, not posted. They don’t fight, earn or gain supervisor XP there.</p>}
+    <div className={`cr-grid v4-monster-list${selecting ? ' is-selecting' : ''}`} role="list" aria-label="Your monsters" {...press}>
+      {items.map(it => it.kind === 'head'
+        ? <div key={`h:${it.key}`} role="listitem" className="cr-group"><h3>{it.title} <small>{it.count}</small></h3></div>
+        : <div key={it.row.uid} role="listitem" className="cr-cell"><MonsterTile row={it.row} selecting={selecting} selected={sel.has(it.row.uid)} onTap={onTap} /></div>)}
+    </div>
     <ShowMore shown={Math.min(limit, shown.length)} total={shown.length} onMore={more} noun="monsters" />
-    {!shown.length && <p className="v4-muted">Nobody here.</p>}
-    <Drawer open={!!monster} onClose={() => setOpen(null)} title="Personnel file" wide>
-      {monster && <PersonnelFile key={monster.uid} company={company} act={act} monster={monster} onNotice={onNotice} />}
+    {!shown.length && <div className="cr-empty"><UiIcon name="crew" /><p>{rows.length ? 'No monster matches.' : 'Nobody on the payroll yet.'}</p>
+      {isFiltered(filter) && <button type="button" className="ds-btn ds-btn--secondary ds-press" onClick={() => setFilter(NO_FILTER)}>Clear the filter</button>}</div>}
+
+    {selecting
+      ? <div className="cr-selbar" role="toolbar" aria-label="Selected monsters" data-crew-selbar>
+          <span className="cr-seln"><b>{picked.length}</b><small>selected</small></span>
+          <SelAct img={v05File('ui', 'emblem-relocate')} label="Post to" why={picked.length ? null : 'Select monsters first'} onWhy={onNotice} onClick={() => setSheet('post')} />
+          <SelAct img={v05File('ui', 'ui-leave')} label="Break room" why={benchable.length ? null : picked.length ? 'None of these can leave a desk now' : 'Select monsters first'} onWhy={onNotice} onClick={bench} />
+          <SelAct img={v05File('ui', 'ui-lock')} label={picked.length && picked.every(r => r.pinned) ? 'Unpin' : 'Pin'} why={picked.length ? null : 'Select monsters first'} onWhy={onNotice} onClick={pinAll} />
+          <SelAct img={v05File('company', 'objective_merge')} label="Merge" why={mergeWhy} onWhy={onNotice} onClick={() => setSheet('merge')} />
+        </div>
+      : <StaffDock company={company} act={act} onNotice={onNotice} />}
+
+    <Popover id="sort" open={pop === 'sort'} anchor={sortBtn} label="Sort by" radio options={SORTS.map(s => ({ id: s.id, label: s.label, line: s.line, checked: s.id === sort }))}
+      onPick={id => setSort(id as Sort)} onClose={() => setPop(null)} />
+    <Popover id="actions" open={pop === 'actions'} anchor={actionsBtn} label="Crew actions" width={296} onClose={() => setPop(null)}
+      options={[
+        { id: 'equip', label: company.raid ? 'Auto-equip paused during a raid' : 'Auto-equip best gear', line: 'Best gear on everyone, front line first', img: v05File('ui', 'ui-blacksmith'), disabled: !!company.raid },
+        ...(isUnlocked(company, 'merging') ? [{ id: 'merge', label: ready ? `Review mergers (${ready} ready)` : 'Auto-merge', line: ready ? 'What you gain and lose, then one tap' : 'Nothing to merge: no three of a kind', img: v05File('company', 'objective_merge'), disabled: !ready }] : []),
+        { id: 'staffing', label: 'Staffing plan', line: 'Every dungeon’s desks, fill or rebalance', img: v05File('ui', 'emblem-relocate') },
+        { id: 'auto', label: `Auto-equip after raids: ${company.prefs.autoEquip ? 'on' : 'off'}`, line: company.prefs.autoEquip ? 'Tap to turn it off' : 'Tap to turn it on', img: v05File('ui', 'ui-settings') },
+        { id: 'help', label: 'How the Crew works', line: 'The Employee Handbook page', img: v05File('ui', 'ui-handbook') },
+      ]}
+      onPick={id => {
+        if (id === 'equip') { let n = 0; try { n = autoEquip(company).changes.length; } catch { /* paused */ } act(c => autoEquip(c).company, 'level'); onNotice(n ? `Auto-equip: ${n} upgrade${n === 1 ? '' : 's'} issued.` : 'Everyone already has their best gear.'); }
+        if (id === 'merge') setSheet('automerge');
+        if (id === 'staffing') setSheet('staffing');
+        if (id === 'help') setSheet('help');
+        if (id === 'auto') { const on = !company.prefs.autoEquip; act(c => ({ ...c, prefs: { ...c.prefs, autoEquip: on } })); onNotice(`Auto-equip after each raid: ${on ? 'on' : 'off'}.`); }
+      }} />
+    <FilterSheet open={sheet === 'filter'} rows={rows} filter={filter} company={company} onApply={f => { setFilter(f); setSheet(null); }} onClose={() => setSheet(null)} />
+    <Drawer open={sheet === 'post'} onClose={() => setSheet(null)} title={`Post ${picked.length} to`}>
+      <p className="cr-caption">The strongest go to the boss rooms first. Nobody leaves a dungeon mid-fight.</p>
+      {[...company.dungeons].reverse().map(d => {
+        const real = stationedIn(d).filter(u => company.monsters.some(m => m.uid === u));
+        const total = deskCount(d, company), here = real.filter(u => !sel.has(u)).length, free = Math.max(0, total - here), fit = Math.min(free, picked.length);
+        const why = fighting(d.n) ? 'Fight on' : !free ? 'Full' : null;
+        return <button key={d.n} type="button" className="cr-dest ds-press" data-post-to={d.n} aria-disabled={why ? true : undefined} onClick={() => (why ? onNotice(why === 'Full' ? `${dungeonName(d.n, themeText(d.theme).name)}: every desk is taken.` : 'That dungeon is fighting a raid.') : postTo(d.n))}>
+          <span><b>D{d.n} {dungeonName(d.n, themeText(d.theme).name)}</b><small>{real.length} of {total} desks{d.cleared ? (d.manager ? ' · cleared, supervised' : ' · cleared') : ' · the frontier'}</small></span>
+          <span className="cr-fit">{why ?? `Post ${fit}`}</span><span className="cr-meter" aria-hidden="true"><i style={{ ['--v' as string]: total ? real.length / total : 0 }} /></span>
+        </button>;
+      })}
     </Drawer>
+    <Drawer open={sheet === 'merge' && !!merge3 && 'plan' in merge3} onClose={() => setSheet(null)} title="Merger">
+      {merge3 && 'plan' in merge3 && <>
+        <MergeLedger company={company} plan={merge3.plan} rows={rows} />
+        <button type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press" data-merge-three disabled={company.gold < merge3.plan.preview.fee} onClick={() => {
+          const { keep, donors, includePinned } = merge3.plan;
+          act(withReward(c => promoteAndPlace(c, keep.uid, donors.map(d => d.uid), { includePinned }), (b, a) => mergerMoment(b, a, keep.uid)), 'rankup');
+          setSheet(null); exitSelect();
+        }}><span className="cr-btn-stack"><span>Merge · {abbreviate(merge3.plan.preview.fee)} gold</span><small>{company.gold < merge3.plan.preview.fee ? `Need ${abbreviate(merge3.plan.preview.fee - company.gold)} more gold` : `${donors(merge3)} leave`}</small></span></button>
+      </>}
+    </Drawer>
+    <AutoMergeButton company={company} act={act} onNotice={onNotice} hideButton open={sheet === 'automerge'} onClose={() => setSheet(null)} />
+    <StaffingPlan company={company} act={act} variant="none" open={sheet === 'staffing'} onClose={() => setSheet(null)} />
+    <Drawer open={!!file && company.monsters.some(m => m.uid === file)} onClose={() => setFile(null)} title="Personnel file" wide>
+      {file && company.monsters.some(m => m.uid === file) && <MonsterFile key={file} company={company} act={act} uid={file} order={shown.map(r => r.uid)} power={power} rows={rows} onGo={setFile} onNotice={onNotice} />}
+    </Drawer>
+    <HandbookDrawer open={sheet === 'help'} onClose={() => setSheet(null)} initial="crew" company={company} />
   </div>;
+}
+const donors = (v: MergeVerdict) => ('plan' in v ? v.plan.donors.map(nameOf).join(' and ') : '');
+
+/** One action of the selection bar: disabled-with-reason (still focusable; a tap says why). */
+function SelAct({ img, label, why, onWhy, onClick }: { img?: string; label: string; why: string | null; onWhy: (m: string) => void; onClick: () => void }) {
+  return <button type="button" className="ds-press" aria-disabled={why ? true : undefined} data-sel-act={label.toLowerCase().replace(' ', '-')} onClick={() => (why ? onWhy(why) : onClick())}>
+    {img ? <img src={img} alt="" /> : null}{label}</button>;
+}
+
+/** Package B §3: the one primary, in thumb reach. "Staff every desk" (post the idle, hire the rest) with back-office hiring; else post the idle. */
+function StaffDock({ company, act, onNotice }: { company: CompanyState; act: Act; onNotice: (m: string) => void }) {
+  // The quote prices every hire it would make, so it is worked out a frame after Crew paints (at once without rAF).
+  const now = !(typeof requestAnimationFrame === 'function');
+  const [late, setLate] = useState<{ for: CompanyState; plan: ReturnType<typeof planStaffEveryDesk> } | null>(null);
+  const [confirm, setConfirm] = useState(false);
+  useEffect(() => {
+    if (now || !ECON.liteR6) return;
+    const id = requestAnimationFrame(() => startTransition(() => setLate({ for: company, plan: planStaffEveryDesk(company) })));
+    return () => cancelAnimationFrame(id);
+  }, [company, now]);
+  const battle = company.raid?.stage === 'battle';
+  if (!ECON.liteR6) {
+    const moves = staffAll(company).moves.length;
+    return <div className="cr-dock"><button type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press" data-staff-dock aria-disabled={!moves || battle || undefined}
+      onClick={() => { if (!moves || battle) return; act(c => staffAll(c).company, 'tap'); onNotice(`Posted ${moves} monster${moves === 1 ? '' : 's'}.`); }}>
+      <span className="cr-btn-stack"><span>{moves ? `Post ${moves} idle` : 'Every desk is staffed'}</span><small>{moves ? 'The strongest to the most important desks' : 'Nobody idle with a desk to go to'}</small></span></button></div>;
+  }
+  const plan = now ? planStaffEveryDesk(company) : late?.plan ?? null;
+  const stale = !now && late?.for !== company;
+  if (!plan) return <div className="cr-dock"><button type="button" className="ds-btn ds-btn--primary ds-btn--wide" data-staff-dock aria-disabled="true"><span className="cr-btn-stack"><span>Staff every desk</span><small>Counting desks…</small></span></button></div>;
+  const { posted, hires } = plan;
+  const short = hires.target > hires.n;
+  const reason = battle ? 'After the fight' : !posted && !hires.n ? (hires.openDesks ? (hires.target ? 'Not enough gold for a hire' : 'Nothing to do') : 'Every desk is staffed') : null;
+  const title = !hires.openDesks ? 'Every desk is staffed' : hires.n && hires.gold ? `Staff every desk · ${abbreviate(hires.gold)} gold` : 'Staff every desk';
+  const sub = reason ?? [posted ? `post ${posted} idle` : '', hires.n ? `hire ${hires.n}${short ? ` of ${hires.target}` : ''}` : '', `${hires.openDesks} desk${hires.openDesks === 1 ? '' : 's'} open`].filter(Boolean).join(' · ');
+  const filled = desksTotal(company) - hires.openDesks, after = filled + posted + hires.n;
+  const commit = () => {
+    act(c => staffEveryDesk(c).company, 'coin');
+    onNotice(`Staffed: ${posted} posted, ${hires.n} hired${hires.gold ? ` for ${abbreviate(hires.gold)} gold` : ''}.${short ? ` ${hires.target - hires.n} desks still open: not enough gold.` : ''}`);
+    setConfirm(false);
+  };
+  return <div className="cr-dock"><button type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press" data-staff-dock data-staff-every-desk aria-haspopup="dialog" aria-disabled={stale || !!reason || undefined}
+    onClick={() => { if (stale || reason) { if (reason) onNotice(reason); return; } setConfirm(true); }}>
+    <span className="cr-btn-stack"><span>{title}</span><small>{sub.charAt(0).toUpperCase() + sub.slice(1)}</small></span></button>
+    {/* Prototype 02: the bill first (who is posted, who is hired, the gold, the desks), then one tap */}
+    <Drawer open={confirm && !reason} onClose={() => setConfirm(false)} title="Staff every desk">
+      <dl className="fl-ledger" data-staff-ledger>
+        <div><dt>Post from the break room</dt><dd>{posted}</dd></div>
+        <div><dt>Hire{hires.vouchers ? ` (${hires.vouchers} with free-hire vouchers)` : ''}</dt><dd>{hires.n}{short ? ` of ${hires.target}` : ''}</dd></div>
+        <div><dt>Gold</dt><dd><UiIcon name="gold" />{abbreviate(hires.gold)}</dd></div>
+        <div className="is-gain"><dt>Desks filled</dt><dd>{num(filled)} → {num(after)}</dd></div>
+        {short && <div className="is-loss"><dt>Still open: not enough gold</dt><dd>{hires.target - hires.n}</dd></div>}
+      </dl>
+      <p className="cr-caption">The strongest go to the boss rooms first, the frontier first. New hires take the most important desks left.</p>
+      <div className="cr-sheet-foot cr-sheet-foot--one"><button type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press" data-staff-confirm onClick={commit}>
+        {[posted ? `Post ${posted}` : '', hires.n ? `hire ${hires.n}` : ''].filter(Boolean).join(' and ').replace(/^h/, 'H')}{hires.gold ? ` · ${abbreviate(hires.gold)} gold` : ''}</button></div>
+    </Drawer></div>;
+}
+const desksTotal = (c: CompanyState) => c.dungeons.reduce((t, d) => t + deskCount(d, c), 0);
+
+/** Prototype 02's filter sheet: where, role, rarity, something to do. "Show N" applies it; "Clear all" resets it. */
+function FilterSheet({ open, rows, filter, company, onApply, onClose }: { open: boolean; rows: readonly Row[]; filter: Filter; company: CompanyState; onApply: (f: Filter) => void; onClose: () => void }) {
+  const [f, setF] = useState(filter);
+  useEffect(() => { if (open) setF(filter); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  const count = (p: (r: Row) => boolean) => rows.filter(p).length;
+  const n = rows.filter(r => matches(r, f)).length;
+  const dungeons = [...new Set(rows.flatMap(r => (r.post ? [r.post.n] : [])))].sort((a, b) => b - a);
+  const rarities = (Object.keys(RARITY_LABEL) as (keyof typeof RARITY_LABEL)[]).filter(k => rows.some(r => r.rarity === k));
+  const todo = count(r => !!r.todo);
+  return <Drawer open={open} onClose={onClose} title="Filter the crew">
+    <div className="cr-fsec" role="group" aria-labelledby="cr-f-where"><span className="ds-cap-label" id="cr-f-where">Where</span><div className="cr-chips">
+      <Chip on={f.where === 'all'} onClick={() => setF({ ...f, where: 'all' })} count={rows.length}>Everyone</Chip>
+      <Chip on={f.where === 'duty'} onClick={() => setF({ ...f, where: 'duty' })} count={count(r => !!r.post)}>On duty</Chip>
+      <Chip on={f.where === 'break'} onClick={() => setF({ ...f, where: 'break' })} count={count(r => !r.post)}>Break room</Chip>
+      {dungeons.map(d => { const name = rows.find(r => r.post?.n === d)!.post!.dungeon.replace(/^The /, ''); return <Chip key={d} on={f.where === `d${d}`} onClick={() => setF({ ...f, where: `d${d}` })} count={count(r => r.post?.n === d)}>D{d} {name}</Chip>; })}
+    </div></div>
+    <div className="cr-fsec" role="group" aria-labelledby="cr-f-role"><span className="ds-cap-label" id="cr-f-role">Role</span><div className="cr-chips">
+      {ROLES.filter(r => rows.some(x => x.role === r)).map(r => <Chip key={r} on={f.role === r} onClick={() => setF({ ...f, role: f.role === r ? null : r })} count={count(x => x.role === r)}>{ROLE_NAMES[r]}s</Chip>)}
+    </div></div>
+    {rarities.length > 1 && <div className="cr-fsec" role="group" aria-labelledby="cr-f-rar"><span className="ds-cap-label" id="cr-f-rar">Rarity</span><div className="cr-chips">
+      {rarities.map(k => <Chip key={k} on={f.rarity === k} onClick={() => setF({ ...f, rarity: f.rarity === k ? null : k })} count={count(r => r.rarity === k)}><span className="cr-rdot" data-r={k} aria-hidden="true" />{RARITY_LABEL[k]}</Chip>)}
+    </div></div>}
+    {(isUnlocked(company, 'merging') || isUnlocked(company, 'careers')) && <div className="cr-fsec" role="group" aria-labelledby="cr-f-todo"><span className="ds-cap-label" id="cr-f-todo">Something to do</span><div className="cr-chips">
+      <Chip on={f.todo} onClick={() => setF({ ...f, todo: !f.todo })} count={todo}>{isUnlocked(company, 'merging') && isUnlocked(company, 'careers') ? 'Merger or career ready' : isUnlocked(company, 'merging') ? 'Merger ready' : 'Career ready'}</Chip>
+    </div></div>}
+    <div className="cr-sheet-foot">
+      <button type="button" className="ds-btn ds-btn--ghost ds-press" data-filter-clear onClick={() => setF(NO_FILTER)}>Clear all</button>
+      <button type="button" className="ds-btn ds-btn--primary ds-press" data-filter-apply onClick={() => onApply(f)}>Show {n}</button>
+    </div>
+  </Drawer>;
 }

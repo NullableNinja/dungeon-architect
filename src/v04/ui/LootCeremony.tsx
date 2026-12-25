@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { VAULT_DOOR_STATES, type LootSackState, type VaultDoorState } from '../engine/fx';
 import { FxSprite, LootSack, VaultDoor } from './art05';
+import { ladderMs, type Tier } from './system/ladder'; // Package D §7: the reward ladder
+import { reducedMotion } from './system/feel';
 
 /**
  * Art wire (fx-library batch 2): the loot ceremony on the Quarterly Statement. The vault door and the loot sack stand on
@@ -9,8 +11,13 @@ import { FxSprite, LootSack, VaultDoor } from './art05';
  */
 export interface LootCeremonyProps { won: boolean; abandoned?: boolean; gold: number; souls: number; items: number; stolen: boolean }
 
-const STEP_MS = 260;
-const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+/**
+ * Package D §7: the statement's loot is on the ladder. A loss (or a raid called off) is an S beat (0.7 s); a win is M
+ * (1.2 s; M-short 0.8 s when it carried no gear). The door walks its states over the first 60% of the tier.
+ */
+export const lootTier = (won: boolean, items: number): { tier: Tier; short: boolean } => (won ? { tier: 'M', short: items === 0 } : { tier: 'S', short: false });
+export const lootStepMs = (won: boolean, items: number, steps: number) => { const t = lootTier(won, items); return Math.round((ladderMs(t.tier, t) * 0.6) / Math.max(1, steps - 1)); };
+const reduced = () => reducedMotion();
 
 /** Door states this outcome walks through, in order (a win swings it all the way open; a loss leaves it forced ajar). */
 export function doorSequence(won: boolean, abandoned = false): VaultDoorState[] {
@@ -23,14 +30,16 @@ export const sackFor = (won: boolean, abandoned = false, gold = 0): LootSackStat
 export function LootCeremony({ won, abandoned = false, gold, souls, items, stolen }: LootCeremonyProps) {
   const doors = doorSequence(won, abandoned);
   const [step, setStep] = useState(() => (reduced() ? doors.length - 1 : 0));
+  const lad = lootTier(won, items), stepMs = lootStepMs(won, items, doors.length);
+  // (the statement's own cues, StatementJuice, already sound the loot: the ladder sets only its pace here)
   useEffect(() => {
     if (step >= doors.length - 1) return;
-    const t = window.setTimeout(() => setStep(s => s + 1), STEP_MS);
+    const t = window.setTimeout(() => setStep(s => s + 1), stepMs);
     return () => window.clearTimeout(t);
-  }, [step, doors.length]);
+  }, [step, doors.length, stepMs]);
   const door = doors[Math.min(step, doors.length - 1)]!;
   const settled = step >= doors.length - 1;
-  return <div className="v8-loot" data-won={won ? 'true' : 'false'} aria-hidden="true">
+  return <div className="v8-loot" data-won={won ? 'true' : 'false'} data-tier={lad.tier} aria-hidden="true">
     <span className="v8-loot-item" data-role="vault">
       <VaultDoor state={door} />
       {won && settled && gold > 0 && <FxSprite id="coin_shower" play="loop" />}

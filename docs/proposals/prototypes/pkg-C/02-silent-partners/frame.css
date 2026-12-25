@@ -1,0 +1,45 @@
+/* Prototype chrome only (the phone frame and the control panel). NOT part of the component system. */
+html, body { margin: 0; min-height: 100%; }
+body.pf { background: radial-gradient(ellipse 70% 40% at 50% 105%, rgb(255 120 30 / .35), transparent 70%), #1b1513; color: #fff7ea; font: 600 14px/1.45 'Nunito', system-ui, sans-serif; }
+.pf-stage { display: flex; gap: 28px; justify-content: center; align-items: flex-start; padding: 24px 16px 40px; flex-wrap: wrap; }
+.pf-phone { --pw: 390px; --ph: 844px; flex: none; width: calc(var(--pw) + 20px); height: calc(var(--ph) + 20px); padding: 10px; border-radius: 46px; background: #0e0b0a;
+  box-shadow: 0 0 0 2px #3a302c, 0 30px 60px rgb(0 0 0 / .6); }
+.pf-phone[data-vp='360'] { --pw: 360px; --ph: 640px; border-radius: 34px; }
+.pf-screen { position: relative; width: var(--pw); height: var(--ph); overflow: hidden; border-radius: 36px; isolation: isolate; background: #241c1a; }
+.pf-phone[data-vp='360'] .pf-screen { border-radius: 26px; }
+.pf-panel { width: 360px; max-width: 100%; display: grid; gap: 14px; align-content: start; color: #23304b; }
+.pf-card { background: #f8f1e3; border-radius: 14px; padding: 14px 16px; box-shadow: 0 6px 18px rgb(0 0 0 / .4); }
+.pf-card h1 { margin: 0 0 4px; font: 400 1.75rem/1.05 'Caveat Brush', cursive; color: #23304b; }
+.pf-card h2 { margin: 0 0 8px; font: 900 .75rem/1 'Nunito', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #4e586f; }
+.pf-card p { margin: 6px 0 0; color: #4e586f; }
+.pf-card a { color: #16695f; font-weight: 800; }
+.pf-ctrls { display: grid; gap: 8px; }
+.pf-ctrl { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 8px; }
+.pf-ctrl > span { font: 900 .75rem/1 'Nunito', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #4e586f; }
+.pf-opts { display: flex; gap: 4px; flex-wrap: wrap; }
+.pf-opts button, .pf-btn { min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: #e7d8bd; color: #4e586f; font: 800 .875rem/1 'Nunito', sans-serif; cursor: pointer; }
+.pf-opts button[aria-pressed='true'] { background: #fffaf0; color: #23304b; box-shadow: inset 0 -3px 0 #cc3a17, 0 1px 3px rgb(60 40 20 / .3); }
+.pf-btn { background: #fffaf0; color: #23304b; box-shadow: 0 3px 0 #c7b796; }
+.pf-btn:focus-visible, .pf-opts button:focus-visible { outline: 3px solid #2c7fb0; outline-offset: 2px; }
+.pf-loopbar { height: 6px; border-radius: 3px; background: rgb(35 48 75 / .14); overflow: hidden; margin: 6px 0 8px; }
+.pf-loopbar i { display: block; height: 100%; width: 0; background: #cc3a17; }
+.pf-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 300px; overflow: auto; }
+.pf-steps li { display: grid; grid-template-columns: 56px 1fr; gap: 8px; padding: 3px 6px; border-radius: 6px; font: 600 .8125rem/1.3 'Nunito', sans-serif; color: #4e586f; }
+.pf-steps li b { font-variant-numeric: tabular-nums; color: #23304b; text-align: right; }
+.pf-steps li.on { background: #fbe68a; color: #23304b; }
+.pf-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font: 600 .75rem/1.35 ui-monospace, Menlo, monospace; color: #4e586f; min-height: 90px; }
+.pf-log li b { color: #a8300f; }
+.pf-measure { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font: 600 .8125rem/1.35 'Nunito', sans-serif; }
+.pf-measure b { font-variant-numeric: tabular-nums; text-align: right; }
+.pf-measure .pass { color: #16695f; } .pf-measure .fail { color: #a8300f; }
+.pf-table { width: 100%; border-collapse: collapse; font: 600 .8125rem/1.3 'Nunito', sans-serif; }
+.pf-table th, .pf-table td { text-align: left; padding: 4px 4px; border-bottom: 1px dotted rgb(35 48 75 / .3); vertical-align: top; }
+.pf-table th { font-weight: 900; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: #4e586f; }
+.pf-paused { display: none; margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: #fbe68a; color: #23304b; font-weight: 800; }
+.pf-paused.on { display: block; }
+@media (max-width: 820px) {
+  .pf-stage { padding: 0 0 32px; gap: 16px; }
+  .pf-phone { padding: 0; border-radius: 0; box-shadow: none; width: var(--pw); height: var(--ph); }
+  .pf-screen { border-radius: 0; }
+  .pf-panel { width: 100%; padding: 0 12px; }
+}

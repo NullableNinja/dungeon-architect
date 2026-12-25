@@ -1,6 +1,8 @@
 // docs/audits/61_QA_V011.md: the phone findings fixed in 20261225-claude-fixes-001, checked in the real browser at both
 // phone sizes (the phone and small projects): the build sheet never covers the tile it spotlights, the Autopilot
 // buttons are full-size touch targets, and a long party name never pushes the hero portraits over each other.
+// Raid room (20261225-claude-raidroom-001): the Autopilot buttons live in the mode chip's pop-over beside Roll, and
+// the party is one strip with small portraits.
 import { readFileSync } from 'node:fs';
 import { button, dismissAway, expect, SAVE_KEY, test } from './session.mjs';
 
@@ -43,6 +45,10 @@ test('the build sheet keeps every spotlit work-order tile visible above it, and 
 test('the Autopilot buttons are at least 44 px high and the raid HUD does not scroll sideways', async ({ app }) => {
   const { page } = app;
   await load(page, 'raid-roll');
+  const chip = page.locator('[data-raid-mode-chip]');
+  const c = await chip.boundingBox();
+  expect(c.height, 'the mode chip').toBeGreaterThanOrEqual(44);
+  await chip.tap();
   const group = page.getByRole('group', { name: 'Autopilot' });
   await group.scrollIntoViewIfNeeded();
   const sizes = await group.locator('button').evaluateAll(bs => bs.map(b => { const r = b.getBoundingClientRect(); return { name: b.textContent.trim(), w: r.width, h: r.height, right: r.right }; }));
@@ -59,12 +65,12 @@ test('a long party name never pushes the hero portraits over each other or off s
   if (await resume.isVisible().catch(() => false)) await resume.tap();
   const doors = button(page, /^open the doors$/i);
   if (await doors.isVisible({ timeout: 2_000 }).catch(() => false)) await doors.tap();
-  await expect(page.locator('.v5-party-heroes')).toBeVisible();
+  await expect(page.locator('.rr-party-heroes')).toBeVisible();
   const vw = page.viewportSize().width;
-  const faces = await page.locator('.v5-party-heroes .v5-hero-portrait').evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width }; }));
+  const faces = await page.locator('.rr-party-heroes .v5-hero-portrait').evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width }; }));
   expect(faces.length).toBeGreaterThanOrEqual(2);
   for (let i = 1; i < faces.length; i++) expect(faces[i].left, `portrait ${i} starts after portrait ${i - 1} ends`).toBeGreaterThanOrEqual(faces[i - 1].right);
-  for (const f of faces) { expect(f.right).toBeLessThanOrEqual(vw); expect(f.width).toBeGreaterThanOrEqual(40); }
-  const name = await box(page, '.v6-party-open');
+  for (const f of faces) { expect(f.right).toBeLessThanOrEqual(vw); expect(f.width).toBeGreaterThanOrEqual(32); } // raid room: a compact strip
+  const name = await box(page, '.rr-party-name');
   expect(name.right, 'the name ends before the first portrait').toBeLessThanOrEqual(faces[0].left);
 });

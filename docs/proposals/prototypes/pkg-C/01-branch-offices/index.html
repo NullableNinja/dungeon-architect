@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Package C · 01 Branch Offices · Dungeon Architect</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="pkgc.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="pf">
+<div class="pf-stage">
+  <div class="pf-phone">
+    <div class="pf-screen ds-root" data-screen>
+      <div class="ds-app" id="app">
+        <div class="ds-body-host">
+          <section class="c-room" aria-labelledby="room-title">
+            <div class="ds-titlebar">
+              <button type="button" class="ds-back ds-press" data-hit="44"><span data-icon="back"></span>Town</button>
+              <h1 class="ds-h1" id="room-title" tabindex="-1">Branch Offices</h1>
+              <button type="button" class="ds-info ds-press" id="info" aria-label="How Branch Offices work"><span>i</span></button>
+            </div>
+            <div class="c-strip c-income">
+              <div class="c-income-n" aria-live="off">
+                <span class="c-lab">Takings</span>
+                <span class="c-big"><span id="rate" aria-label="Takings per hour"></span><small>/h</small></span>
+              </div>
+              <button type="button" class="c-chip-partners ds-press" id="partners" aria-label="Silent Partners: none yet, 43 waiting to buy in. Open">
+                <img class="ds-art" src="../shared/company/investor_03.webp" alt="" style="object-fit:cover;object-position:0 50%;width:32px">
+                <span><small>Partners</small><b class="c-num">×1.00</b></span>
+              </button>
+              <button type="button" id="bulk"></button>
+            </div>
+            <div class="c-scroll is-paper" id="rows" data-scene role="list" aria-label="Branches"></div>
+            <div class="c-dock">
+              <button type="button" class="ds-btn ds-btn--primary ds-press" id="levelall"><span class="ds-btn-stack">Level all<small id="la-sub">best value first</small></span></button>
+              <button type="button" class="ds-mode ds-press" id="payback" aria-haspopup="menu" aria-expanded="false"><span class="ds-mode-val"><small>Pays back</small><span id="pb-v">in 1 h</span></span><span data-icon="down"></span></button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="pf-panel">
+    <section class="pf-card"><h1>01 · Branch Offices</h1>
+      <p>Every cleared dungeon runs as a <b>branch</b>: a timer bar fills and pays its takings, a supervisor keeps it looping, and levels, ×2 milestones and supervisor
+        promotions raise the rate. One bulk chip (×1, ×10, Next target, Max) drives every buy button; <b>Level all</b> buys the best value first, only what pays back
+        inside the window you choose, so the crew still gets its gold.</p>
+      <p>Numbers are the C2 economy model's recommended constants (a calibrated stand-in, not the game). <a href="../index.html">All Package C prototypes</a> ·
+        <a href="../PROPOSAL.md">Proposal</a></p></section>
+    <section class="pf-card"><h2>Prototype options</h2>
+      <div class="pf-ctrls">
+        <div class="pf-ctrl"><span id="l-open">New branch</span><div class="pf-opts" role="group" aria-labelledby="l-open"><button type="button" data-open="ceremony" aria-pressed="true">Grand Opening</button><button type="button" data-open="manual" aria-pressed="false">Opens at Lv 1</button></div></div>
+        <div class="pf-ctrl"><span id="l-clock">Clock</span><div class="pf-opts" role="group" aria-labelledby="l-clock"><button type="button" data-clock="1" aria-pressed="true">Real time</button><button type="button" data-clock="10" aria-pressed="false">×10</button></div></div>
+        <div class="pf-ctrl"><span id="l-open2">Try it</span><div class="pf-opts"><button type="button" id="clear8">Clear Dungeon 8</button></div></div>
+      </div>
+      <p>The company: about 12 h of play, seven branches, no sale yet. Dungeon 8 clears during the loop. "Grand Opening" runs the opening rush as one ceremony
+        (hire, Lv 25, Shift Lead, Lv 50, Lv 100, Branch Manager); "Opens at Lv 1" leaves the six taps to you.</p>
+    </section>
+  </aside>
+</div>
+<script src="feel.js"></script>
+<script src="shell.js"></script>
+<script src="pkgc.js"></script>
+<script src="app.js"></script>
+<script src="frame.js"></script>
+</body>
+</html>

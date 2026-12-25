@@ -1,0 +1,11 @@
+/* 06 Bulk buy */
+.bb-strip { gap: 8px; padding: 6px 12px; }
+.bb-strip .ds-seg { min-width: 0; }
+.bb-strip .ds-seg button { font-size: var(--t-caption); }
+.bb-row { grid-template-columns: 44px 1fr auto; min-height: 68px; margin-bottom: 8px; padding: 6px 8px 6px 6px; }
+.bb-row > img { width: 44px; height: 44px; }
+.bb-art { object-fit: cover; border-radius: 6px; box-shadow: 0 0 0 2px var(--die-cut); }
+.bb-row b { font: 800 var(--t-title)/1.15 var(--f-body); }
+.c-li.is-flash { animation: c-flash calc(600ms * var(--k)) var(--e-out); }
+.bb-states { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bb-states > div { display: grid; justify-items: start; gap: 4px; }

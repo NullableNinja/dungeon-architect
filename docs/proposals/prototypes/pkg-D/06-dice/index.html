@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Package D · 06 Dice roll to landing · Dungeon Architect</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="proto.css">
+</head>
+<body class="pf">
+<div class="pf-stage">
+  <div class="pf-phone">
+    <div class="pf-screen ds-root" data-screen>
+      <div class="ds-app dc-app" id="app">
+        <!-- the raid's own HUD: one 44 px line, then a 44 px party strip (D1 P4; Package A owns the raid layout) -->
+        <header class="dc-hud">
+          <button type="button" class="ds-btn ds-btn--icon ds-press dc-hud-back" aria-label="Back to Dungeons; the raid keeps running" data-icon="back"></button>
+          <h2 class="dc-title">Raid 4 · D6</h2>
+          <div class="dc-wallet"><span class="dc-chip" id="w-gold"><img class="ds-art" src="../shared/ui/ui-gold.webp" alt=""><span id="g-n"></span><span class="ds-sr">gold</span></span><span class="dc-chip"><img class="ds-art" src="../shared/ui/ui-souls.webp" alt=""><span>122</span><span class="ds-sr">souls</span></span></div>
+        </header>
+        <div class="dc-party" role="group" aria-label="Party: four paladins, risky">
+          <span class="dc-face" style="--hp:.91;background-image:url(../shared/characters/paladin_a_01.webp)" role="img" aria-label="Dame Odile, 91% HP"></span>
+          <span class="dc-face" style="--hp:.82;background-image:url(../shared/characters/knight_a_01.webp)" role="img" aria-label="Sir Hollis, 82% HP"></span>
+          <span class="dc-face" style="--hp:.55;background-image:url(../shared/characters/cleric_a_01.webp)" role="img" aria-label="Sister Dorne, 55% HP"></span>
+          <span class="dc-face" style="--hp:.73;background-image:url(../shared/characters/ranger_a_01.webp)" role="img" aria-label="Warden Tara, 73% HP"></span>
+          <span class="ds-chip ds-chip--status" data-tone="risky">Risky</span><span class="dc-lap">Lap 1 · 8/30</span>
+        </div>
+        <section class="dc-board" id="board" data-scene aria-label="Board">
+          <div class="dc-world" id="world"></div>
+          <div class="dc-pill" id="here"><b>Here</b> Start <span aria-hidden="true">·</span> <b>Ahead</b> Mini-boss in 8</div>
+        </section>
+        <div class="dc-controls">
+          <button type="button" class="ds-btn ds-btn--icon ds-press" aria-label="Leave the raid"><img class="ds-art" src="../shared/ui/ui-leave.webp" alt=""></button>
+          <button type="button" class="ds-btn ds-btn--primary ds-press dc-roll" id="roll" aria-describedby="roll-hint"><span class="dc-ring" aria-hidden="true"></span><span class="dc-mini-die" aria-hidden="true"></span>Roll dice</button>
+          <span class="ds-sr" id="roll-hint">Hold to charge, release to throw. A tap rolls too.</span>
+          <button type="button" class="ds-mode ds-press dc-auto" aria-label="Autopilot: off. Change"><img class="ds-art" src="../shared/ui/ui-autopilot.webp" alt=""><span data-icon="down"></span></button>
+          <button type="button" class="ds-mode ds-press dc-speed" id="speed" aria-label="Raid speed x1. Tap to change">x1</button>
+        </div>
+        <div class="dc-ticker" aria-live="polite" id="ticker">Your monsters greet the visitors with clubs.</div>
+      </div>
+    </div>
+  </div>
+  <aside class="pf-panel">
+    <section class="pf-card"><h1>06 · Dice roll to landing</h1>
+      <p>Hold to roll (the lead's yes): the die lifts and rattles, a charge ring fills, reachable tiles glow. Release throws it onto the board: it
+        tumbles, thunks, the number pops, the camera eases once, the party hops with rising pitch and squashes on landing, and the tile pays out at its
+        tier. A tap still rolls. Every hand roll tumbles, including the fork rolls that are dead today (D2-06).</p>
+      <p><a href="../index.html">All Package D prototypes</a></p></section>
+    <section class="pf-card"><h2>Timing (ms at x1; raid speed divides the board parts)</h2>
+      <table class="pf-table"><thead><tr><th>t</th><th>Beat</th><th>Cue</th></tr></thead><tbody>
+        <tr><td>0</td><td>Touch-down: die lifts 1.1, rattles</td><td>dice_shake loop, quiet</td></tr>
+        <tr><td>0-600</td><td>Hold: charge ring fills; hope pips brighten</td><td>-</td></tr>
+        <tr><td>release</td><td>Thrown to the board centre (280 arc)</td><td>whoosh</td></tr>
+        <tr><td>+280-880</td><td>Tumble (rattle 120 ms period)</td><td>rattle</td></tr>
+        <tr><td>+880</td><td>Thunk: slam 280, number pops</td><td>dice_land · medium 18</td></tr>
+        <tr><td>+900-1,220</td><td>Camera eases once (320 e-inout)</td><td>-</td></tr>
+        <tr><td>+1,000</td><td>Hops 220 each; squash y .9 for 60 ms</td><td>hop, +1 semitone each</td></tr>
+        <tr><td>landing</td><td>Tile stamp 300 (slam), reward at its tier</td><td>stamp · light 10</td></tr>
+        <tr><td>fork</td><td>Same tumble; the chooser rises from the token (280)</td><td>flip</td></tr>
+      </tbody></table>
+      <p>At x2 and x4 hops divide by the speed (floor 110 ms, stamps 80 ms). Hand rolls keep the full tumble; Auto-roll at x4 skips it (today's rule).</p>
+    </section>
+  </aside>
+</div>
+<script>
+window.PROTO = {
+  period: 10400, viewports: true, wordBudget: 30,
+  steps: [
+    [0, 'Raid board; the party at the start', () => D.reset()],
+    [500, 'Hold Roll: die lifts, rattles; charge ring fills over 600 ms; reachable tiles glow', () => D.demoHold(700)],
+    [1200, 'Release: thrown, tumbles 600 ms, thunk at +880 with the number; camera eases; hops; the trap pays "+27" (S tier)', null],
+    [5600, 'Tap Roll (no hold): the same tumble; this roll stops at a fork', () => D.demoTap()],
+    [7400, 'The fork chooser rises from the token (280 ms)', null],
+    [8600, 'Pick a branch: hops continue', () => D.pick()],
+  ],
+  reset() { D.reset(); },
+};
+</script>
+<script src="feel.js"></script>
+<script src="frame.js"></script>
+<script src="proto.js"></script>
+</body>
+</html>

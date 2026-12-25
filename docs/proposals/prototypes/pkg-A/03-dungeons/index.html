@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 · Dungeons, board first · Package A prototype</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../kit/shell.css">
+<style>
+  .r-before { position: absolute; inset: 0; z-index: 80; background: #1b1513; }
+  .r-before img { display: block; width: 100%; height: 100%; }
+  .r-before .tag { position: absolute; left: 8px; right: 8px; bottom: 10px; padding: 8px 10px; border-radius: 4px; text-align: center; font: 900 .78rem/1.3 var(--v9-body); color: #fff; background: var(--v9-tomato); }
+  .o-goal { display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px dotted var(--v9-card-edge-dk); }
+  .o-goal img { width: 36px; height: 36px; }
+  .o-goal b { display: block; font: 900 .88rem/1.2 var(--v9-body); }
+  .o-goal small { display: block; font: 700 .78rem/1.2 var(--v9-body); color: var(--v9-ink-2); }
+  .o-goal .k-bar { margin-top: 4px; height: 8px; }
+  .o-chair { display: grid; grid-template-columns: 72px 1fr; gap: 10px; align-items: center; }
+  .o-chair img { width: 72px; height: 72px; object-fit: contain; border-radius: 6px; background: var(--v9-page-hi); box-shadow: 0 0 0 3px #fff, 0 2px 6px rgb(60 40 20 / .3); }
+</style>
+</head>
+<body>
+<div class="k-stage">
+  <div class="k-phone" id="phone"><div class="k-screen" id="screen">
+    <div class="r-before" id="before" hidden><img src="before.webp" alt="The v0.11.0 Dungeons screen on the 8 hour save: the board starts a third of the way down"><span class="tag">Before: v0.11.0, 8 h save. Board 53%; tools hidden under More.</span></div>
+    <div class="k-bands" id="bands" hidden></div>
+  </div></div>
+  <aside class="k-notes">
+    <span class="k-kicker">Package A · prototype 03 of 7</span>
+    <h1>Dungeons, board first</h1>
+    <p>The floor plan fills the screen. One HUD line, one dungeon header you can swipe (with stars toward the next rank and the raid count), the board, one "Next" chip that does the thing when tapped, and the nav. The seven tools hidden under "More" move into an <b>Office</b> sheet; <b>Edit layout</b> floats on the board and opens prototype 02 in one tap.</p>
+    <div class="k-panel"><h2>Try it</h2><div id="ctl"></div></div>
+    <div class="k-panel"><h2>Space budget (measured live)</h2>
+      <table class="k-measure" id="measure"><thead><tr><th>Band</th><th class="n">Before</th><th class="n">After</th></tr></thead><tbody></tbody></table></div>
+    <div class="k-panel"><h2>Taps from this screen</h2>
+      <table class="k-measure"><thead><tr><th>Verb</th><th class="n">Today</th><th class="n">Here</th></tr></thead><tbody>
+        <tr><td>Open Remodel</td><td class="n">2 (More, Remodel)</td><td class="n">1</td></tr>
+        <tr><td>Staffing plan / Director chair</td><td class="n">2 + scroll</td><td class="n">2 (Office, tab)</td></tr>
+        <tr><td>Do the suggested next step</td><td class="n">1 + the screen it opens</td><td class="n">1 (done in place)</td></tr>
+        <tr><td>Change dungeon</td><td class="n">1 per step (‹ ›)</td><td class="n">1 swipe or ‹ ›</td></tr>
+      </tbody></table></div>
+    <div class="k-panel"><h2>Things to try</h2><ul>
+      <li>Swipe the dungeon name left or right (or use ‹ ›).</li>
+      <li>Tap <b>Office</b>: Staff, Supervisor and Goals in one sheet. Drag its grip down to close.</li>
+      <li>Tap the yellow <b>Next</b> chip: it does the job and offers the next one.</li>
+      <li><b>Edit layout</b> opens the drag-and-drop editor (prototype 02).</li>
+    </ul></div>
+  </aside>
+</div>
+<script src="../kit/kit.js"></script>
+<script src="../kit/shell.js"></script>
+<script src="dungeons.js"></script>
+</body>
+</html>
