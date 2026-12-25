@@ -3931,3 +3931,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Codex for queue item 8, Doc 52 §5, `codex/v09-share-card`, PR #41. Synchronized with `6af5b2b`.
 - Restyled the C5 PNG with white die-cut chits on the blueprint strip, mustard code box, Caveat Brush display and code, and Nunito body. Kept the share-card API and exact layout codes.
 - Evidence: three suites and 63 tests passed. TypeScript and production build passed. A 40-tile, 127-character export rendered and decoded at 1080 × 1350 on three canvas paths, and the result was reviewed at 390 px. [Work log](worklogs/codex/20261225-codex-share-card-scrapbook-001.md).
+
+<!-- change: 20261225-claude-chatgpt-int-share-001 -->
+### 20261225-claude-chatgpt-int-share-001 — the share card on Remodel's layout code (item 8)
+- Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. Follows the merge of #41.
+- Remodel's layout code section prepares the card before the tap and offers **Share card** (native share with the PNG and the code, else a download). Hidden where a canvas cannot draw. tsc 0; 31 tests passed (new `tests/share-card-remodel.test.ts`). Native share not tested on a device. [Work log](worklogs/claude/20261225-claude-chatgpt-int-share-001.md).
+

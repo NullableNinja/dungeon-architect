@@ -6,7 +6,7 @@ import { dungeonName } from '../engine/data05';
 import { dungeonOf, layoutOf, type BoardTile, type DungeonState } from '../engine/dungeon';
 import { abbreviate } from '../engine/format';
 import {
-  COMPONENTS, FRANCHISE, capReached, componentOf, componentPrice, fitOutAllowed, isStandard, neighbours, permitAllowance, permitsLeft, permitsSpent, refundOf, synergiesOf,
+  COMPONENTS, FRANCHISE, capReached, tileCode, componentOf, componentPrice, fitOutAllowed, isStandard, neighbours, permitAllowance, permitsLeft, permitsSpent, refundOf, synergiesOf,
   validateLayout, SYNERGIES, FIRE_CODE_TEXT, SYNERGY_TUNING, synergyIncomePct, type Component, type ComponentId, type Synergy, // v0.10 R-025
 } from '../engine/franchise';
 import {
@@ -14,6 +14,7 @@ import {
   type DropAt, type DropVerdict, type RemodelCarry, type RemodelOp, type RemodelPreview,
 } from '../engine/remodel';
 import { BoardTileIcon, TrapIcon } from './art05';
+import { renderShareCard, type ShareTile } from '../share/shareCard'; // doc 33 C5
 import type { Act } from './act';
 import { FloorPlan, type FloorPlanEdit } from './FloorPlan';
 import { TILE_MIN_TAP, plotTiles } from './boardLegibility';
@@ -377,7 +378,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
         {problems.length ? <ul role="alert">{problems.map(p => <li key={`${p.code}-${p.message}`}>{p.message}{legacy.has(p.message) ? ' This plan was drawn before the cap: it keeps its tiles but cannot add more.' : ''}</li>)}</ul>
           : <p className="v8-ok">Floor plan approved: every tile is on the route and the fire code is met.</p>}
       </section>
-      <ShareSection code={preview.code} locked={locked} importText={importText} setImportText={setImportText} copied={copied} setCopied={setCopied}
+      <ShareSection code={preview.code} title={name} tiles={d.tiles} locked={locked} importText={importText} setImportText={setImportText} copied={copied} setCopied={setCopied}
         onApply={() => { try { const op = layoutOp(importText); push(op); setImportText(''); } catch (e) { setError((e as Error).message); } }} />
     </section>
   ), [moreShown, draft, d, designs, synergies, problems, legacy, locked, ops.length, company, n, preview.code, importText, copied]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -591,9 +592,39 @@ export function SelectedPanel({ company, n, slot, tile, locked, onOp, onDone }: 
   </section>;
 }
 
-function ShareSection({ code, locked, importText, setImportText, copied, setCopied, onApply }: {
-  code: string; locked: boolean; importText: string; setImportText: (s: string) => void; copied: boolean; setCopied: (b: boolean) => void; onApply: () => void;
+/** Doc 33 C5 (PR #41): the share card's route chits from the floor plan: the code's glyph and a tone per kind. */
+const SHARE_TONE: Partial<Record<string, ShareTile['tone']>> = { trap: 'trap', minion_room: 'room', campfire: 'heal', shrine: 'heal', vault: 'loot', card_shrine: 'loot', start: 'boss' };
+export const shareTiles = (tiles: readonly BoardTile[]): ShareTile[] =>
+  tiles.slice(0, 40).map(t => ({ glyph: tileCode(t), label: t.kind === 'trap' ? trapText(t.trap ?? 'spikes').name : tileText(t.kind).name, tone: SHARE_TONE[t.kind] ?? 'neutral' }));
+/**
+ * The layout's share card as a PNG file, drawn ahead of the tap (so the Share gesture can open the native sheet), or
+ * null where the browser cannot draw it.
+ */
+function useShareCard(code: string, title: string, tiles: readonly BoardTile[]): File | null {
+  const [file, setFile] = useState<File | null>(null);
+  const key = `${code}|${title}`;
+  useEffect(() => {
+    let live = true; setFile(null);
+    if (typeof document === 'undefined' || !document.createElement('canvas').getContext?.('2d')) return;
+    const chits = shareTiles(tiles);
+    renderShareCard({ title, code, tiles: chits, stats: [{ label: 'Tiles', value: String(tiles.length) }, { label: 'Traps', value: String(tiles.filter(t => t.kind === 'trap').length) }] })
+      .then(png => { if (live) setFile(new File([png], 'dungeon-layout.png', { type: png.type || 'image/png' })); }, () => {});
+    return () => { live = false; };
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  return file;
+}
+
+function ShareSection({ code, title, tiles, locked, importText, setImportText, copied, setCopied, onApply }: {
+  code: string; title: string; tiles: readonly BoardTile[]; locked: boolean; importText: string; setImportText: (s: string) => void; copied: boolean; setCopied: (b: boolean) => void; onApply: () => void;
 }) {
+  const card = useShareCard(code, title, tiles);
+  const shareCard = () => {
+    if (!card) return;
+    const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+    if (nav.canShare?.({ files: [card] }) && nav.share) { void nav.share({ files: [card], text: code }).catch(() => {}); return; }
+    const url = URL.createObjectURL(card); const a = document.createElement('a');
+    a.href = url; a.download = card.name; document.body.appendChild(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
   return <section className="v8-share" aria-label="Share layout">
     <h2 className="v8-h">Layout code</h2>
     <label className="v8-field"><span>This floor plan</span>
@@ -602,6 +633,7 @@ function ShareSection({ code, locked, importText, setImportText, copied, setCopi
     <button type="button" className="v4-secondary" onClick={() => {
       void navigator.clipboard?.writeText(code).then(() => setCopied(true), () => setCopied(false));
     }}>{copied ? 'Copied' : 'Copy code'}</button>
+    {card && <button type="button" className="v4-secondary" data-share-card onClick={shareCard}>Share card</button>}
     <label className="v8-field"><span>Apply a layout code</span>
       <input type="text" value={importText} placeholder="DA8-..." onChange={e => setImportText(e.currentTarget.value)} aria-label="Layout code to apply" spellCheck={false} autoCapitalize="off" autoCorrect="off" />
     </label>
