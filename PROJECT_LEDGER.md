@@ -4621,3 +4621,29 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Speed:** 20 h save, 4× CPU, `perf-taps.mjs` ×5: Crew longest task **70 ms** (budget 130; base 986fd0e 57 ms), tap → frame 176 ms (base 147). Defend unchanged (182 / 179 ms).
 - **Evidence:** `tsc` 0; full vitest on the final tree 151 files, 2,207 passed / 77 skipped / 0 failed; `tests/pkgB-crew.test.tsx` 31 (10 new: filters combined, empty state, grouped paging, select-bar reason, auto-equip, Staff every desk bill = `staffEveryDesk`, take off = `unequip`, rename = `renameMonster`, service record, manual Merger = `promoteAndPlace`); `LONG_GUARDS=1` v10-balance 54 passed (362 s); build OK; 16 art validators PASS; phone e2e (all `tests/e2e/*.e2e.mjs`, webServer `npx vite preview --port 4849`, `--retries=1 --trace off`) 89 passed, 1 skipped, 0 failed; new `crew.e2e.mjs` checks axe 0 serious, 12 px text, 44 px targets and accessible names on every new surface, 3 h and 20 h, both phones. Screenshots 390×844 and 360×640 (DSF 2), fresh / 3 h / 20 h beside both prototypes, looked at. [Work log](worklogs/claude/20261225-claude-crew-screens-001.md).
 - **Shared files touched:** `engine/bulk.ts` (helpers only), `V04App.tsx` (CrewScreen props, Defend yields its fill on Crew), `StaffingPlan.tsx` (controlled open), `guide/tours.ts` (two targets), handbook copy (`help/handbook.ts`, `content/handbook.json`), old sheets (deletions only) and `css-baseline.json` (lowered), `tests/e2e/session.mjs` (one selector), `tests/e2e/staffing-drag.e2e.mjs` (opens the plan from Crew actions). **Open:** Owned bonus (Tommy); tap → frame ~30 ms over base, within the bound.
+
+<!-- change: 20261225-claude-v0220-live-001 -->
+### 20261225-claude-v0220-live-001 — v0.22.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.22.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages cc1cb8e (bundle index-AibberUa.js) after 50 s. Live phone smoke: 1 failed 84 passed 1 passed .
+<!-- change: 20261225-claude-qa-vera-001 -->
+### 20261225-claude-qa-vera-001 — QA (Vera, doc 65 B2) VQ-01: an empty card hand no longer locks Competitor Analysis
+- Date: 2026-12-25 UTC. Actor: Claude (QA). Branch `claude/v1-qa-vera`, base 3e7a5a2 (v0.22.0). Area: Competitor Analysis engine.
+- **High, fixed:** an Exclusivity Deal with all four active slots at Lv 5 dealt an empty hand; nothing could leave the pick stage and no new visit could start, even after a reload. Now the owed pick lapses and the day ends (`dealHand` in siteVisit.ts; save repair waits at dusk). No value changed.
+- Evidence: tests/v022-qa-vera-01.test.ts 3/3 (3 failed before); site-visit suites 186/186; tsc 0. [Work log](worklogs/claude/20261225-claude-qa-vera-001.md).
+<!-- change: 20261225-claude-qa-vera-002 -->
+### 20261225-claude-qa-vera-002 — QA (Vera, doc 65 B2) VQ-02: a second-copy Training point pays once, for a Case Files hero
+- Date: 2026-12-25 UTC. Actor: Claude (QA). Branch `claude/v1-qa-vera`. Area: Competitor Analysis Field Agents (engine + FieldAgents sheet).
+- **High, fixed:** re-recruiting the same "second copy" applicant (or any walk-in look) paid a Training point every visit: 71 points in 30 instant visits, all five records on a Seniority-0 agent. Now each Case Files card pays once (`FieldAgent.copies`, saved and repaired); walk-ins pay none (docs/58 §5.1). No value changed.
+- Evidence: tests/v022-qa-vera-02.test.ts 2/2 (both failed before); site-visit agent suites pass; tsc 0. [Work log](worklogs/claude/20261225-claude-qa-vera-002.md).
+<!-- change: 20261225-claude-qa-vera-003 -->
+### 20261225-claude-qa-vera-003 — QA (Vera, doc 65 B2): the v0.22 exploit and economy audit, its probes and the guard runs
+- Date: 2026-12-25 UTC. Actor: Claude (QA). Branch `claude/v1-qa-vera`. Docs, skipped probes and a report-only simulator file; no engine, UI or balance change.
+- [Audit](docs/audits/2026-12-25-v022-qa-vera.md): Critical 0 · High 2 (VQ-01, VQ-02, fixed in -001 and -002) · Medium 6 open (VQ-03/04 Renovate: fire code and unbanked pay, Dungeons tab; VQ-05 Industry Report replays; VQ-06/07 save guard: Director level, parked division dungeons; V1-02 still Tommy's) · Low 17 open (VQ-13, rules batch 1, becomes High when that ships).
+- Guards: `LONG_GUARDS` 54/54 on v0.22.0 and on the tip; doc 44 §8.2 4-seed run (flag on) all green; the dedicated idle depth ratio sits exactly at its 1.5× limit.
+- For the lead, not changed: sudden death's ×6 heals cost the crew 4–33 points where the heroes bring a healer (timeouts); √6 like DoT ticks is recommended. First hour: D2 at 105–133 min, inside the guarded 1.2–6 h band; the D2 champion (6 tries on 3 seeds) is the wall, for Tommy's playtest.
+- Evidence: probes 52/52 (`VERA22_PROBES=1`); full suite 2,220 passed / 0 failed; tsc 0; build OK; `site-visit.e2e` 12/12 on preview port 4863. [Work log](worklogs/claude/20261225-claude-qa-vera-003.md).
+<!-- change: 20261225-claude-qa-vera-004 -->
+### 20261225-claude-qa-vera-004 — QA (Vera): merge the target branch (v0.23.0) into `claude/v1-qa-vera`; gates on the merge
+- Date: 2026-12-25 UTC. Actor: Claude (QA). Merges origin/claude/focused-ptolemy-0g8hln at f702cb4 onto 8633d6b. Only the ledger conflicted (append-only; both kept).
+- Evidence on the merge: tsc 0; vitest 2,345 passed / 0 failed; `VERA22_PROBES` 52/52; `LONG_GUARDS` 54/54; build OK; `site-visit.e2e` 12/12 (preview port 4863). The audit's numbers are from v0.22.0; v0.23.0's raid screen is UI. [Work log](worklogs/claude/20261225-claude-qa-vera-004.md).

@@ -11,6 +11,7 @@ import { abbreviate } from '../../engine/format';
 import {
   CHAP_TEXT, TRAINING_IDS, agentOnRoster, albumCopies, albumPct, chaperoneFor, fieldRating, itemSlot, pageClosed, personalityName, perkCard, referralsHeld,
   rosterOf, seniorityOf, slotKey, startCards, trainingPoints, type TrainingId,
+  copyPays,
 } from '../../engine/siteVisitAgents';
 import { FIELD, KIT_GRADES, KIT_SLOTS, visitCard, type KitSlot } from '../../engine/siteVisitData';
 import { nextSeniorityAt, pinSlots } from '../../engine/siteVisitCore';
@@ -74,18 +75,20 @@ export function AgentsSheet({ company, dept, chapter, list, block, onSend, onSen
     <div className="sv-applicants" role="group" aria-label="Applicants from your Case Files">
       {list.map((x, i) => {
         const on = !!agentOnRoster(dept, x.card), slotHeld = !on && roster.some(a => slotKey(a.card) === slotKey(x.card));
+        // v0.22 QA VQ-02: a second copy pays its Training point once, and only for a Case Files hero.
+        const pays = slotHeld && copyPays(company, roster.find(a => slotKey(a.card) === slotKey(x.card)), x.card);
         return <button key={x.card} type="button" className="sv-app-card" aria-pressed={sel.kind === 'applicant' && sel.i === i} data-applicant={x.cls}
-          aria-label={`${x.name}, ${classText(x.cls).name}: ${SOLO_KIT[x.cls]}${on ? ', on the roster' : slotHeld ? ', a second copy (a Training point)' : ''}`}
+          aria-label={`${x.name}, ${classText(x.cls).name}: ${SOLO_KIT[x.cls]}${on ? ', on the roster' : pays ? ', a second copy (a Training point)' : slotHeld ? ', a second copy (no Training point)' : ''}`}
           onClick={() => { if (on) setSel({ kind: 'agent', card: x.card }); else setSel({ kind: 'applicant', i }); play('tap'); }}>
           <span className="sv-app-spr"><AgentSprite look={x.look} cls={x.cls} /></span>
           <span className="sv-nm">{x.name}</span>
-          <span className="sv-cl">{classText(x.cls).name}<br />{on ? 'On the roster' : slotHeld ? 'Copy: +1 Training' : SOLO_KIT[x.cls]}</span>
+          <span className="sv-cl">{classText(x.cls).name}<br />{on ? 'On the roster' : pays ? 'Copy: +1 Training' : slotHeld ? 'Copy: no point' : SOLO_KIT[x.cls]}</span>
           {x.seniority > 0 && <span className="sv-sen">Seniority {x.seniority}</span>}
         </button>;
       })}
     </div>
     {app && !agentOnRoster(dept, app.card) && <div className="sv-row">
-      <button type="button" className="sv-btn" data-recruit disabled={roster.length >= FIELD.rosterMax && !roster.some(a => slotKey(a.card) === slotKey(app.card))} onClick={() => { act.recruit(sel.kind === 'applicant' ? sel.i : 0); setSel({ kind: 'agent', card: app.card }); play('stamp'); }}>Recruit {app.name.split(' ').slice(-1)[0]}</button>
+      <button type="button" className="sv-btn" data-recruit disabled={roster.some(a => slotKey(a.card) === slotKey(app.card)) ? !copyPays(company, roster.find(a => slotKey(a.card) === slotKey(app.card)), app.card) : roster.length >= FIELD.rosterMax} onClick={() => { act.recruit(sel.kind === 'applicant' ? sel.i : 0); setSel({ kind: 'agent', card: app.card }); play('stamp'); }}>Recruit {app.name.split(' ').slice(-1)[0]}</button>
       {referralsHeld(dept) > 0 && !roster.some(a => slotKey(a.card) === slotKey(app.card)) && <button type="button" className="sv-btn" data-recruit-referral onClick={() => { act.recruitReferral(sel.kind === 'applicant' ? sel.i : 0); setSel({ kind: 'agent', card: app.card }); play('stamp'); }}>Recruit at Seniority 1</button>}
     </div>}
     <h3 className="sv-fa-h">The roster <small>{roster.length} of {FIELD.rosterMax}</small></h3>

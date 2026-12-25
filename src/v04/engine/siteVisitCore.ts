@@ -223,6 +223,8 @@ export interface FieldAgent {
   card: string; cls: ClassId; name: string; look: string; personality: PersonalityId;
   /** Training Record points unspent, and the records bought (docs/58 §5.3). */
   points?: number;
+  /** v0.22 QA VQ-02: the other cards of this class and look already filed as a second copy (each pays its point once). */
+  copies?: string[];
   training?: { start?: string; kit?: KitSlot; redTape?: boolean; secondWind?: boolean; specialism?: Dept };
   /** The Field Kit on the paper doll: an item uid per slot. */
   kit?: Partial<Record<KitSlot, string>>;
