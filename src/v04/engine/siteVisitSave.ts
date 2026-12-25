@@ -5,11 +5,11 @@ import type { CompanyState } from './company';
 import { CLASSES, MONSTERS } from './data';
 import { isEarned } from './unlocks';
 import { CLASS_IDS, THEME_IDS, type ClassId, type MonsterId, type StatusId, type ThemeId } from './types';
-import { EPIC_PITY, VISIT, VOUCHERS, isVisitCard, visitCard, type DayKind, type RolledKind } from './siteVisitData';
+import { CHAP_SKILLS, EPIC_PITY, FIELD, KIT_SLOTS, PERSONALITY_IDS, VISIT, VOUCHERS, isVisitCard, visitCard, type ChapSkill, type DayKind, type KitSlot, type PersonalityId, type RolledKind } from './siteVisitData';
 import { BUFF_KINDS, MYSTERY_IDS, PRIZE_TIER_IDS, RULE_IDS, isEventId, type BuffKind, type MysteryId, type RuleId } from './siteVisitIndex';
 import {
   AUTO_PRESETS, BUILD_RULES, PICK_SOURCES, STAGES, STAT_BUFFS, SUDDEN, drawOffer, maxHpOf, mergerReady, offerPool, pinSlots, seniorityLevel, todayFixed, type AutoPreset,
-  type Buff, type DayLog, type FieldReport, type FoeSpec, type Fight, type PickSource, type SiteVisitDept, type SiteVisitState, type VisitNote,
+  type Buff, type DayLog, type FieldAgent, type FieldReport, type FoeSpec, type Fight, type KitItem, type PickSource, type SiteVisitDept, type SiteVisitState, type VisitNote,
 } from './siteVisitCore';
 import { SKILL_MAX_LEVEL } from './skills';
 
@@ -76,6 +76,12 @@ function repairFoe(raw: unknown): FoeSpec | null {
   { const n = num(raw.hpNow, 0, 1e12); if (n !== null) out.hpNow = n; }
   return out;
 }
+const CHAP_SKILL_IDS = Object.keys(CHAP_SKILLS) as ChapSkill[];
+function repairChapSnap(raw: unknown): { type: MonsterId; level: number; skill: ChapSkill; mult?: number } | undefined {
+  if (!isObj(raw) || typeof raw.type !== 'string' || !(raw.type in MONSTERS) || !CHAP_SKILL_IDS.includes(raw.skill as ChapSkill)) return undefined;
+  const mult = int(raw.mult, 2, 4, 0);
+  return { type: raw.type as MonsterId, level: int(raw.level, 1, FIELD.chapMaxLevel, 1), skill: raw.skill as ChapSkill, ...(mult ? { mult } : {}) };
+}
 function repairFight(raw: unknown): Fight | undefined {
   if (!isObj(raw) || !Array.isArray(raw.foes) || !isObj(raw.hero)) return undefined;
   const foes = raw.foes.map(repairFoe);
@@ -84,7 +90,8 @@ function repairFight(raw: unknown): Fight | undefined {
   const statuses = Array.isArray(h.statuses) ? STATUS_KEYS.filter(k => (h.statuses as unknown[]).includes(k)) : [];
   const buffs = Array.isArray(h.buffs) ? h.buffs.filter(isObj).filter(b => STAT_BUFFS.includes(b.k as BuffKind) && num(b.v, -1000, 1000) !== null).slice(0, 40).map(b => ({ k: b.k as BuffKind, v: b.v as number })) : [];
   const rules = int(h.rules, 2, BUILD_RULES, 0); // v2 P7: absent (or unknown) is the v1 rules, so a saved fight replays as it was played
-  const out: Fight = { foes: foes as FoeSpec[], hero: { hp: h.hp as number, level: int(h.level, 1, 999, 1), owned: repairOwned(h.owned), revive: h.revive === true, ...(num(h.xp, 0, 1e9) !== null ? { xp: h.xp as number } : {}), ...(statuses.length ? { statuses } : {}), ...(buffs.length ? { buffs } : {}), ...(rules ? { rules } : {}) }, won: raw.won === true };
+  const chap = repairChapSnap(h.chap); // v2 P8: the Chaperone in the fight
+  const out: Fight = { foes: foes as FoeSpec[], hero: { hp: h.hp as number, level: int(h.level, 1, 999, 1), owned: repairOwned(h.owned), revive: h.revive === true, ...(num(h.xp, 0, 1e9) !== null ? { xp: h.xp as number } : {}), ...(statuses.length ? { statuses } : {}), ...(buffs.length ? { buffs } : {}), ...(rules ? { rules } : {}), ...(chap ? { chap } : {}) }, won: raw.won === true };
   if (RULE_IDS.includes(raw.rule as RuleId)) out.rule = raw.rule as RuleId;
   const phase = int(raw.phase, 2, 3, 0); if (phase) out.phase = phase;
   const ot = int(raw.ot, 1, SUDDEN.maxRounds, 0); if (ot) out.ot = ot;
@@ -174,6 +181,10 @@ export function repairSiteVisit(raw: unknown): SiteVisitState | undefined {
   if (AUTO_PRESETS.includes(raw.preset as AutoPreset) && raw.preset !== 'balanced') v.preset = raw.preset as AutoPreset;
   if (Array.isArray(raw.setGrants)) { const g = [...new Set(raw.setGrants.map(x => int(x, 1, 99, 0)).filter(Boolean))].slice(0, 30); if (g.length) v.setGrants = g; }
   if (raw.fullHeal === true) v.fullHeal = true;
+  // v2 P8 fields (docs/58 §5): the Chaperone along, Field Kit finds, Second wind used.
+  if (isObj(raw.chaperone)) { const s = repairChapSnap(raw.chaperone); const key = str(raw.chaperone.key, 40), name = str(raw.chaperone.name, 60); if (s && key && name) v.chaperone = { key, name, type: s.type, level: s.level, skill: s.skill }; }
+  { const f = Array.isArray(raw.found) ? raw.found.filter((id): id is string => typeof id === 'string' && visitCard(id)?.group === 'kit').slice(-12) : []; if (f.length) v.found = f; }
+  if (raw.secondWind === true) v.secondWind = true;
   const max = maxHpOf(v);
   v.hp = Math.min(max, int(raw.hp, 0, 1e12, max));
   if (raw.race === true) v.race = true;
@@ -212,6 +223,7 @@ export function repairSiteVisits(raw: unknown): SiteVisitDept | undefined {
     // v2 P7: the agent's pinned cards (as many as its Seniority allows; setPins checks the class).
     const pins = Array.isArray(rec.pins) ? [...new Set(rec.pins.filter((id): id is string => isVisitCard(id) && !visitCard(id)!.hidden))].slice(0, pinSlots(seniorityLevel(agents[k]!.days))) : [];
     if (pins.length) agents[k]!.pins = pins;
+    if (isObj(rec.byRival)) { const m: Record<string, number> = {}; for (const [ch, d] of Object.entries(rec.byRival)) { const n = int(Number(ch), 1, VISIT.chapters, 0), x = int(d, 1, VISIT.maxDay, 0); if (n && x) m[String(n)] = x; } if (Object.keys(m).length) agents[k]!.byRival = m; } // v2 P8
   }
   const out: SiteVisitDept = {
     vouchers, nextAt: vouchers >= VOUCHERS.hold ? null : nextAt, started: int(raw.started, 0, 1e9), filed: int(raw.filed, 0, 1e9),
@@ -231,6 +243,46 @@ export function repairSiteVisits(raw: unknown): SiteVisitDept | undefined {
   if (isObj(raw.revealed)) { const r: Record<string, boolean> = {}; for (const [k, x] of Object.entries(raw.revealed)) { const ch = Number(k) <= VISIT.chapters ? int(Number(k), 1, VISIT.chapters, 0) : 0; if (ch && x === true) r[String(ch)] = true; } if (Object.keys(r).length) out.revealed = r; }
   { const d = int(raw.defectors, 0, VISIT.defectorsMax); if (d) out.defectors = d; }
   if (AUTO_PRESETS.includes(raw.preset as AutoPreset) && raw.preset !== 'balanced') out.preset = raw.preset as AutoPreset; // v2 P7
+  // v2 P8 (docs/58 §5): the roster, the Field Kit inventory, referrals, the Chaperones' visits.
+  if (Array.isArray(raw.items)) {
+    const seen = new Set<string>();
+    const items = raw.items.filter(isObj).filter(i => typeof i.u === 'string' && i.u.length <= 12 && !seen.has(i.u) && visitCard(i.d as string)?.group === 'kit' && seen.add(i.u as string)).slice(0, FIELD.itemsMax)
+      .map((i): KitItem => ({ u: i.u as string, d: i.d as string, g: int(i.g, 1, 4, 1) }));
+    if (items.length) out.items = items;
+  }
+  if (Array.isArray(raw.roster)) {
+    const slots = new Set<string>();
+    const ids = new Set((out.items ?? []).map(i => i.u)), worn = new Set<string>();
+    const roster = raw.roster.filter(isObj).map((a): FieldAgent | null => {
+      if (typeof a.card !== 'string' || a.card.length > 80 || !(CLASS_IDS as readonly unknown[]).includes(a.cls) || typeof a.name !== 'string' || typeof a.look !== 'string') return null;
+      const cls = a.cls as ClassId;
+      const slot = `${cls}_${/_b_\d+$/.test(a.card) ? 'b' : 'a'}`;
+      if (slots.has(slot)) return null;
+      slots.add(slot);
+      const ag: FieldAgent = { card: a.card, cls, name: a.name.slice(0, 60), look: a.look.slice(0, 80), personality: (PERSONALITY_IDS as readonly unknown[]).includes(a.personality) ? a.personality as PersonalityId : 'METHODICAL' };
+      const pts = int(a.points, 0, 99); if (pts) ag.points = pts;
+      if (isObj(a.training)) {
+        const t = a.training, tr: NonNullable<FieldAgent['training']> = {};
+        if (typeof t.start === 'string' && visitCard(t.start) && !visitCard(t.start)!.hidden && !visitCard(t.start)!.cls) tr.start = t.start;
+        if ((KIT_SLOTS as readonly unknown[]).includes(t.kit)) tr.kit = t.kit as KitSlot;
+        if (t.redTape === true) tr.redTape = true;
+        if (t.secondWind === true) tr.secondWind = true;
+        if ((['paperwork', 'facilities', 'compliance'] as const).includes(t.specialism as 'paperwork')) tr.specialism = t.specialism as 'paperwork';
+        if (Object.keys(tr).length) ag.training = tr;
+      }
+      if (isObj(a.kit)) {
+        const kit: Partial<Record<KitSlot, string>> = {};
+        for (const sl of KIT_SLOTS) { const u = a.kit[sl]; const item = typeof u === 'string' ? itemOf(u) : undefined; if (item && visitCard(item.d)?.kit === sl && !worn.has(item.u)) { kit[sl] = item.u; worn.add(item.u); } }
+        if (Object.keys(kit).length) ag.kit = kit;
+      }
+      if (typeof a.chap === 'string' && a.chap.length <= 40) ag.chap = a.chap;
+      return ag;
+    }).filter((a): a is FieldAgent => !!a).slice(0, FIELD.rosterMax);
+    function itemOf(u: string) { return ids.has(u) ? out.items!.find(i => i.u === u) : undefined; }
+    if (roster.length) out.roster = roster;
+  }
+  { const r = int(raw.referrals, 0, FIELD.referralsMax); if (r) out.referrals = r; }
+  if (isObj(raw.chaps)) { const m: Record<string, number> = {}; for (const [k, n] of Object.entries(raw.chaps)) { const x = int(n, 1, 1e6, 0); if (k.length <= 40 && x) m[k] = x; } if (Object.keys(m).length) out.chaps = m; }
   if (isObj(raw.last) && isObj(raw.last.agent) && typeof raw.last.agent.name === 'string' && (CLASS_IDS as readonly unknown[]).includes(raw.last.agent.cls)) out.last = raw.last as unknown as FieldReport;
   return out;
 }

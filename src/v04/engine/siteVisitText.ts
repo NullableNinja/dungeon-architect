@@ -26,6 +26,22 @@ const TEXT = cardText as unknown as { sets: Record<SetId, { name: string; tiers:
 /** The mode's own hidden helpers (never dealt): a pact's scar, the Field Kit items. */
 const OWN_TEXT: Record<string, { name: string; flavor: string }> = {
   pact_scar: { name: 'Small Print', flavor: 'The signature that keeps on costing.' },
+  // v2 P8: the Field Kit items (docs/58 §5.4; draft names), the Album's bonus and the Training Records.
+  kit_stapler: { name: 'Heavy-Duty Stapler', flavor: 'Binds documents. And arguments.' },
+  kit_umbrella: { name: 'Golf Umbrella', flavor: 'Branded, enormous, surprisingly pointy.' },
+  kit_jacket: { name: 'Hi-Vis Jacket', flavor: 'Nobody questions a hi-vis jacket.' },
+  kit_boots: { name: 'Steel-Toe Boots', flavor: 'For stepping on toes, professionally.' },
+  kit_hardhat: { name: 'Hard Hat', flavor: 'Mandatory on site. Optional in meetings.' },
+  kit_mug: { name: '"World\u2019s Best Agent" Mug', flavor: 'Bought for yourself. Twice.' },
+  kit_lanyard: { name: 'Visitor Lanyard Pro', flavor: 'Opens doors and wallets.' },
+  kit_inkwell: { name: 'Fountain Pen Set', flavor: 'Signs things that hurt.' },
+  kit_broom: { name: 'Folding Broom', flavor: 'Fits in a briefcase. Flies, a little.' },
+  kit_bicycle: { name: 'Hellhound Bicycle', flavor: 'Fast, hot, and it bites back.' },
+  album_bonus: { name: 'The Agent Album', flavor: 'Everyone you ever hired, in one binder.' },
+  train_second_wind: { name: 'Second Wind', flavor: 'Trained to get back up.' },
+  train_spec_paperwork: { name: 'Specialism: Paperwork', flavor: 'Forms in triplicate.' },
+  train_spec_facilities: { name: 'Specialism: Facilities', flavor: 'Knows where the fuse box is.' },
+  train_spec_compliance: { name: 'Specialism: Compliance', flavor: 'Has read the whole handbook.' },
 };
 const STAT_WORD: Partial<Record<string, string>> = { atk: 'attack', mag: 'magic', hp: 'max HP', def: 'defence', res: 'resistance', spd: 'speed' };
 function passiveLine(p: Passive): string {
@@ -65,6 +81,15 @@ function passiveLine(p: Passive): string {
     case 'firstAction': return 'you act first in every fight';
     case 'reroll': return `+${p.n} Revise and resubmit`;
     case 'shred': return `+${p.n} Shred`;
+    case 'peek': return `the day track shows ${p.n} more day ahead`;
+    case 'earlySpd': return `+${p.pct}% speed on days 1 to ${p.until}`;
+    case 'eliteStartHp': return `elites start ${p.pct}% down`;
+    case 'lowHpDef': return `+${p.pct}% defence in a fight you start below half HP`;
+    case 'firstHand': return `the first pick of a visit shows ${p.n} cards`;
+    case 'bossHeal': return `heal ${p.pct}% before an elite or the CEO`;
+    case 'deptPower': return `+${p.pct}% skill damage with a ${DEPT_NAME[p.dept]} active`;
+    case 'secondWind': return `once a visit, the first fight that leaves you under ${p.at}% HP heals ${p.pct}%`;
+    case 'deptUp': return `${DEPT_NAME[p.dept]} counts one higher`;
   }
 }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

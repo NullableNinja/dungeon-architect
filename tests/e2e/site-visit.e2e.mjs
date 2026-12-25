@@ -214,3 +214,47 @@ test('Competitor Analysis (P7): a card evolves, then its Merger is proposed, fil
   expect(c.siteVisit.owned.fireball).toBeUndefined();
   await expect(page.locator('.sv-build-row li[data-merged]')).toHaveCount(1);
 });
+
+test('Competitor Analysis (P8): recruit a Field Agent, merge and equip their Field Kit, open the Album, send them on a phone', async ({ app }, info) => {
+  const { page } = app;
+  test.setTimeout(4 * 60_000);
+  if (info.project.name !== 'phone') return;
+  await page.addInitScript(({ prefs }) => { localStorage.setItem('dungeon-architect:site-visit:prefs', prefs); }, { prefs: JSON.stringify({ auto: false, speed: 1 }) });
+  await openDepartment(page);
+  await checkSizes(page, 'field agents');
+  await page.locator('[data-recruit]').tap();
+  await expect(page.locator('[data-agent-file]')).toBeVisible();
+  await expect.poll(async () => (await readCompany(page)).siteVisits.roster?.length ?? 0).toBe(1);
+  // Items from earlier visits (the save is the game's own JSON): three staplers and a jacket.
+  await page.evaluate(key => {
+    window.dispatchEvent(new Event('pagehide'));
+    const save = JSON.parse(localStorage.getItem(key));
+    save.company.siteVisits.items = [{ u: 'a1', d: 'kit_stapler', g: 1 }, { u: 'a2', d: 'kit_stapler', g: 1 }, { u: 'a3', d: 'kit_stapler', g: 1 }, { u: 'a4', d: 'kit_jacket', g: 1 }];
+    localStorage.setItem(key, JSON.stringify(save));
+  }, SAVE_KEY);
+  await page.reload();
+  await settleAway(page);
+  await selectRoom(page, 'HQ');
+  await page.locator('.v10-hq [data-hq="site_visit"]').tap();
+  await page.locator('[data-pin="1"]').tap();
+  await page.locator('[data-choose-agent]').tap();
+  await expect(page.locator('[data-agent-file]')).toBeVisible();
+  await page.locator('[data-slot="weapon"]').tap();
+  const kit = page.locator('[data-sheet="kit"]');
+  await expect(kit).toBeVisible();
+  await checkSizes(page, 'field kit');
+  await kit.locator('[data-merge-all]').tap();
+  await kit.locator('[data-auto-equip]').tap();
+  await kit.locator('[data-primary]').tap();
+  await expect(page.locator('[data-slot="weapon"]')).toHaveAttribute('data-grade', '2');
+  await checkSizes(page, 'paper doll');
+  await page.locator('[data-album]').tap();
+  await expect(page.locator('[data-sheet="album"] [data-page]')).toHaveCount(8);
+  await checkSizes(page, 'album');
+  await page.locator('[data-sheet="album"] [data-primary]').tap();
+  await page.locator('[data-start-visit]').tap();
+  await expect.poll(async () => (await readCompany(page)).siteVisit?.chaperone?.type ?? null).toBe('slime_intern');
+  const c = await readCompany(page);
+  expect(c.siteVisit.owned).toMatchObject({ kit_stapler: 2, kit_jacket: 1 });
+  expect(c.siteVisits.roster[0].kit).toMatchObject({ weapon: 'a1', armour: 'a4' });
+});

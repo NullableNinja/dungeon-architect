@@ -9,6 +9,7 @@ import { RAID, raidPot } from '../../src/v04/engine/data05';
 import { groupBeats } from '../../src/v04/ui/beats';
 import { VISIT, beginVisit, chooseOffer, dayBattle, fixedKind, paceSeconds, playOut, reportOf, autoStep, rerollOffer, type SiteVisitState } from '../../src/v04/engine/siteVisit';
 import { MERGERS, visitCard } from '../../src/v04/engine/siteVisitData';
+import { recruitHero } from '../../src/v04/engine/siteVisitAgents';
 import { createRng } from '../../src/engine/rng';
 import { autoScore } from '../../src/v04/engine/siteVisit';
 import { pickAppearance } from '../../src/v04/engine/appearances';
@@ -28,8 +29,11 @@ export function siteCompany(seed: string, opts: { seniority?: number; chapter?: 
     siteVisits: { vouchers: 3, nextAt: null, started: 0, filed: 0, chapters: opts.chapter ?? 1, best: {}, agents: days ? { card: { days, best: 0 } } : {}, intel: 0 } };
 }
 /** One visit under Auto; the screen's time at 1×, 2× and 4× from the events it played. */
-export function runVisit(seed: string, cls: ClassId, opts: { seniority?: number; chapter?: number; pick?: PickPolicy } = {}): VisitRun {
-  let c = beginVisit(siteCompany(seed, opts), { card: opts.seniority ? 'card' : `card-${cls}`, cls, name: 'Agent', look: pickAppearance(cls, seed) }, 0, { chapter: opts.chapter });
+export function runVisit(seed: string, cls: ClassId, opts: { seniority?: number; chapter?: number; pick?: PickPolicy; field?: boolean } = {}): VisitRun {
+  // v2 P8 (docs/58 §16 risk 3): as a Field Agent (perk from their personality, the Slime Intern as Chaperone), unless field is false.
+  const hero = { card: opts.seniority ? 'card' : `card-${cls}`, cls, name: 'Agent', look: pickAppearance(cls, seed) };
+  const base = siteCompany(seed, opts);
+  let c = beginVisit(opts.field === false ? base : recruitHero(base, { ...hero, card: hero.card }, 0).company, hero, 0, { chapter: opts.chapter });
   const ev = { days: 0, fixedIntros: 0, beats: 0, fights: 0, picks: 0, choices: 0, events: 0 };
   let guard = 0;
   let at30: string[] | null = null;
@@ -63,7 +67,7 @@ export interface StudyRow {
   /** v2 P7 (docs/58 §14.3): the share of CEO wins whose build held each card (the top ones), and Merger builds' CEO rate. */
   cardShare: Record<string, number>; mergerBuilds: number; mergerWin: number;
 }
-export function study(label: string, seeds: number, opts: { seniority?: number; chapter?: number; pick?: PickPolicy } = {}): StudyRow {
+export function study(label: string, seeds: number, opts: { seniority?: number; chapter?: number; pick?: PickPolicy; field?: boolean } = {}): StudyRow {
   const runs: VisitRun[] = [];
   for (const cls of CLASS_IDS) for (let i = 0; i < seeds; i++) runs.push(runVisit(`sv-${i}`, cls, opts));
   const share = (f: (r: VisitRun) => boolean) => r2(100 * runs.filter(f).length / runs.length);

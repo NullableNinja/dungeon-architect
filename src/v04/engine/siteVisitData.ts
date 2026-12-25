@@ -29,7 +29,7 @@ export const VISIT = {
    * rules (HeroSnap.rules 2), tuned on the real engine with the 77 cards; `classKit` stays as it was for fights saved
    * before P7, so they replay as they were played.
    */
-  classKit2: { knight: [0.82, 1.03], paladin: [0.47, 0.84], cleric: [1.17, 1.06], rogue: [1.1, 1.16], ranger: [1.47, 1.19], barbarian: [1.19, 1.04], mage: [1.63, 1.1], bard: [1.54, 2.02] } as Record<ClassId, readonly [number, number]>,
+  classKit2: { knight: [0.76, 0.97], paladin: [0.47, 0.84], cleric: [1.17, 1.06], rogue: [1.1, 1.16], ranger: [1.47, 1.19], barbarian: [1.19, 1.04], mage: [1.63, 1.1], bard: [1.54, 2.02] } as Record<ClassId, readonly [number, number]>,
   /**
    * Foes: monster base × crewStatMult × dayGrowth^(day − 1) × chapterStep^(chapter − 1). The lead's call C1 (docs/43,
    * doc 58 §1.2): a chapter is ×1.08 harder than the last and the monster tier rises every 4 chapters (v1 had ×1.4 and
@@ -37,9 +37,9 @@ export const VISIT = {
    */
   // v2 P6: foes grow 1.048 a day (v1 1.052): the event library's guard (every choice within ±0.03 RE of walking past) made
   // Break Rooms and free picks smaller, so the walls ease to keep the first-try CEO rate in doc 58's band.
-  // v2 P7: 1.046. The 77-card pool deals evolutions more often (BUILD_WEIGHT) and spreads Auto's builds, which made the
+  // v2 P7: 1.046, and P8 1.048 again: every visit now goes as a Field Agent with a perk and a Chaperone. The 77-card pool deals evolutions more often (BUILD_WEIGHT) and spreads Auto's builds, which made the
   // first try harder; the wall eases again to keep it near 25%. A fight keeps its foes' scale, so old fights replay.
-  dayGrowth: 1.046, chapterStep: 1.08, tierEveryChapters: 4, enemyHp: 1.0, enemyHit: 1.55,
+  dayGrowth: 1.048, chapterStep: 1.08, tierEveryChapters: 4, enemyHp: 1.0, enemyHit: 1.55,
   elite: { hp: 2.4, hit: 1.2 }, boss: { hp: 6.0, hit: 1.45 }, ambush: { hp: 2.2, hit: 1.15 },
   /** XP per foe (× tier), per elite or ambush, per Lord; level n → n + 1 costs xpBase + xpStep × (n − 1). */
   xpKill: 10, xpElite: 45, xpBoss: 90, xpBase: 25, xpStep: 12,
@@ -147,11 +147,33 @@ export type Passive =
   /** You act first in every fight (Flexible Working 4: the engine's ambush opening). */
   | { t: 'firstAction' }
   /** +n rerolls, +n Shreds a visit (Admin 3 and 4). */
-  | { t: 'reroll'; n: number } | { t: 'shred'; n: number };
+  | { t: 'reroll'; n: number } | { t: 'shred'; n: number }
+  // ---------- v2 P8 (docs/58 §5.2–5.3): personality perks and Training Records
+  /** The day track shows this many more days ahead (Cautious). */
+  | { t: 'peek'; n: number }
+  /** +pct% speed in fights up to this day (Hyper). */
+  | { t: 'earlySpd'; pct: number; until: number }
+  /** Elites start this % down (Smug: "they are intimidated"). */
+  | { t: 'eliteStartHp'; pct: number }
+  /** +pct% defence and resistance in a fight started below half HP (Stubborn). */
+  | { t: 'lowHpDef'; pct: number }
+  /** The first hand of a visit shows this many cards (Methodical). */
+  | { t: 'firstHand'; n: number }
+  /** Heal this % before an elite or CEO fight (Dramatic: the boss intro). */
+  | { t: 'bossHeal'; pct: number }
+  /** +pct% skill damage while the build holds an active of this department (Bookish: Paperwork). */
+  | { t: 'deptPower'; dept: Dept; pct: number }
+  /** Once a visit, the first fight to leave you under `at`% HP heals pct% (Training: Second wind). */
+  | { t: 'secondWind'; pct: number; at: number }
+  /** One department counts one higher (Training: Specialism). */
+  | { t: 'deptUp'; dept: Dept };
 export const PASSIVE_TYPES: readonly Passive['t'][] = ['stat', 'mod', 'execute', 'heal', 'gold', 'revive', 'pt', 'skillPower', 'rest', 'shop', 'odds', 'walkHeal', 'vsElite', 'vsEliteMod',
-  'afterRest', 'overtimeAtk', 'perLevel', 'fightCash', 'inbox', 'reviveAt', 'synergy', 'intelPct', 'redTape', 'noRerolls', 'dailyHurt', 'chaperone', 'lowHpAtk', 'slot', 'noPassives', 'fullHeal', 'firstAction', 'reroll', 'shred'];
+  'afterRest', 'overtimeAtk', 'perLevel', 'fightCash', 'inbox', 'reviveAt', 'synergy', 'intelPct', 'redTape', 'noRerolls', 'dailyHurt', 'chaperone', 'lowHpAtk', 'slot', 'noPassives', 'fullHeal', 'firstAction', 'reroll', 'shred',
+  'peek', 'earlySpd', 'eliteStartHp', 'lowHpDef', 'firstHand', 'bossHeal', 'deptPower', 'secondWind', 'deptUp'];
 /** docs/58 §6.1: the groups of the 77 (and the mode's own hidden helpers: Field Kit items and a pact's scar). */
-export type CardGroup = 'active' | 'passive' | 'signature' | 'senior' | 'pact' | 'merger' | 'kit' | 'scar';
+export type CardGroup = 'active' | 'passive' | 'signature' | 'senior' | 'pact' | 'merger' | 'kit' | 'scar'
+  /** v2 P8 (docs/58 §5): a Field Agent's perk, Training Records and the Album bonus, carried in the build as hidden cards. */
+  | 'perk' | 'training' | 'album';
 export type CardRarity = 'common' | 'rare' | 'epic' | 'pact' | 'merger';
 /** docs/58 §6.4: the six policy sets. */
 export type SetId = 'wellness' | 'safety' | 'performance' | 'flexible' | 'politics' | 'admin';
@@ -182,16 +204,61 @@ function bad(what: string): never { throw new Error(`siteVisitCards.json: ${what
 const HELPERS: readonly VisitCard[] = [
   { id: 'pact_scar', group: 'scar', rarity: 'common', hidden: true, passive: [{ t: 'stat', stat: ['hp'], pct: -1 }], max: 60 },
   // Small, mostly effects, one per slot. Stand-in art is the gear library (standIns.ts).
-  { id: 'kit_stapler', group: 'kit', rarity: 'common', hidden: true, kit: 'weapon', passive: [{ t: 'stat', stat: ['atk', 'mag'], pct: 5 }], max: 1 },
-  { id: 'kit_umbrella', group: 'kit', rarity: 'rare', hidden: true, kit: 'weapon', passive: [{ t: 'pt', stat: 'crit', value: 5 }, { t: 'stat', stat: ['atk', 'mag'], pct: 4 }], max: 1 },
-  { id: 'kit_jacket', group: 'kit', rarity: 'common', hidden: true, kit: 'armour', passive: [{ t: 'stat', stat: ['def', 'res'], pct: 6 }], max: 1 },
-  { id: 'kit_boots', group: 'kit', rarity: 'common', hidden: true, kit: 'armour', passive: [{ t: 'stat', stat: ['hp'], pct: 6 }], max: 1 },
-  { id: 'kit_hardhat', group: 'kit', rarity: 'rare', hidden: true, kit: 'armour', passive: [{ t: 'mod', key: 'shieldStart', value: 10 }, { t: 'stat', stat: ['def'], pct: 4 }], max: 1 },
-  { id: 'kit_mug', group: 'kit', rarity: 'common', hidden: true, kit: 'trinket', passive: [{ t: 'rest', pct: 10 }], max: 1 },
-  { id: 'kit_lanyard', group: 'kit', rarity: 'common', hidden: true, kit: 'trinket', passive: [{ t: 'gold', pct: 15 }], max: 1 },
-  { id: 'kit_inkwell', group: 'kit', rarity: 'rare', hidden: true, kit: 'trinket', passive: [{ t: 'skillPower', pct: 10 }], max: 1 },
-  { id: 'kit_broom', group: 'kit', rarity: 'common', hidden: true, kit: 'commute', passive: [{ t: 'stat', stat: ['spd'], pct: 5 }], max: 1 },
-  { id: 'kit_bicycle', group: 'kit', rarity: 'rare', hidden: true, kit: 'commute', passive: [{ t: 'stat', stat: ['spd'], pct: 8 }], max: 1 },
+  { id: 'kit_stapler', group: 'kit', rarity: 'common', hidden: true, kit: 'weapon', passive: [{ t: 'stat', stat: ['atk', 'mag'], pct: 5 }], max: 4 },
+  { id: 'kit_umbrella', group: 'kit', rarity: 'rare', hidden: true, kit: 'weapon', passive: [{ t: 'pt', stat: 'crit', value: 5 }, { t: 'stat', stat: ['atk', 'mag'], pct: 4 }], max: 4 },
+  { id: 'kit_jacket', group: 'kit', rarity: 'common', hidden: true, kit: 'armour', passive: [{ t: 'stat', stat: ['def', 'res'], pct: 6 }], max: 4 },
+  { id: 'kit_boots', group: 'kit', rarity: 'common', hidden: true, kit: 'armour', passive: [{ t: 'stat', stat: ['hp'], pct: 6 }], max: 4 },
+  { id: 'kit_hardhat', group: 'kit', rarity: 'rare', hidden: true, kit: 'armour', passive: [{ t: 'mod', key: 'shieldStart', value: 10 }, { t: 'stat', stat: ['def'], pct: 4 }], max: 4 },
+  { id: 'kit_mug', group: 'kit', rarity: 'common', hidden: true, kit: 'trinket', passive: [{ t: 'rest', pct: 10 }], max: 4 },
+  { id: 'kit_lanyard', group: 'kit', rarity: 'common', hidden: true, kit: 'trinket', passive: [{ t: 'gold', pct: 15 }], max: 4 },
+  { id: 'kit_inkwell', group: 'kit', rarity: 'rare', hidden: true, kit: 'trinket', passive: [{ t: 'skillPower', pct: 10 }], max: 4 },
+  { id: 'kit_broom', group: 'kit', rarity: 'common', hidden: true, kit: 'commute', passive: [{ t: 'stat', stat: ['spd'], pct: 5 }], max: 4 },
+  { id: 'kit_bicycle', group: 'kit', rarity: 'rare', hidden: true, kit: 'commute', passive: [{ t: 'stat', stat: ['spd'], pct: 8 }], max: 4 },
+];
+// ---------------------------------------------------------------- v2 P8, Field Agents (docs/58 §5)
+/** The game's twelve personalities (content/adventurers.json; DEC-005), each a Field Agent's perk (docs/58 §5.2). */
+export const PERSONALITY_IDS = ['RECKLESS', 'CAUTIOUS', 'HEARTY', 'HYPER', 'SMUG', 'FIDGETY', 'BOOKISH', 'STUBBORN', 'LAZY', 'METHODICAL', 'DRAMATIC', 'GREEDY'] as const;
+export type PersonalityId = typeof PERSONALITY_IDS[number];
+export const PERKS: Record<PersonalityId, Passive[]> = {
+  RECKLESS: [{ t: 'odds', pct: 10 }, { t: 'rest', pct: -10 }],
+  CAUTIOUS: [{ t: 'peek', n: 1 }],
+  HEARTY: [{ t: 'stat', stat: ['hp'], pct: 8 }],
+  HYPER: [{ t: 'earlySpd', pct: 10, until: 10 }],
+  SMUG: [{ t: 'eliteStartHp', pct: 5 }],
+  FIDGETY: [{ t: 'reroll', n: 1 }],
+  BOOKISH: [{ t: 'odds', pct: 5 }, { t: 'deptPower', dept: 'paperwork', pct: 5 }],
+  STUBBORN: [{ t: 'lowHpDef', pct: 10 }],
+  LAZY: [{ t: 'rest', pct: 15 }, { t: 'stat', stat: ['spd'], pct: -5 }],
+  METHODICAL: [{ t: 'firstHand', n: 4 }],
+  DRAMATIC: [{ t: 'bossHeal', pct: 5 }, { t: 'reroll', n: 1 }],
+  GREEDY: [{ t: 'gold', pct: 20 }],
+};
+/** The Field Kit's slots and grades (docs/58 §5.4): three of one item and grade merge into one of the next grade. */
+export const KIT_SLOTS = ['weapon', 'armour', 'trinket', 'commute'] as const;
+export type KitSlot = typeof KIT_SLOTS[number];
+export const KIT_GRADES = ['Common', 'Rare', 'Epic', 'Executive'] as const;
+/** docs/58 §5: the roster (8 classes × 2 looks), the Field Kit's stat cap, Training, the Album bonus, the Chaperone. */
+export const FIELD = {
+  rosterMax: 16, itemsMax: 40, referralsMax: 3,
+  /** A whole Field Kit adds at most this % to any stat (docs/58 §5.4, §9.4). */
+  kitCapPct: 15,
+  /** A Training Record point every this many Seniority levels (docs/58 §5.3); a duplicate recruit adds one. */
+  trainingEvery: 2,
+  /** +0.5% to every stat per recruited agent, at most +5% (docs/58 §5.6). */
+  albumPct: 0.5, albumMax: 10,
+  /** Seniority milestones (docs/58 §5.3): a third reroll at 6, the gold frame at 10 (pins and the senior signature are P7). */
+  rerollAt: 6, goldFrameAt: 10,
+  /** The Chaperone's level rises with visits it joins, 1 to 10. It acts this often against the agent (0.75: its special every 4th of the agent's actions), a little more each level. */
+  chapMaxLevel: 10, chapSpeed: 0.75, chapSpeedPerLevel: 0.03,
+} as const;
+/** The Chaperone's species skills (docs/58 §5.5), each an engine special that needs no stats (it fights at 1 attack). */
+export const CHAP_SKILLS = { mop: 'cleanse', trip: 'gaze', file: 'weaken', market: 'howl' } as const;
+export type ChapSkill = keyof typeof CHAP_SKILLS;
+const PERK_CARDS: VisitCard[] = PERSONALITY_IDS.map(p => ({ id: `perk_${p.toLowerCase()}`, group: 'perk', rarity: 'common', hidden: true, passive: PERKS[p], max: 1 }));
+const TRAINING_CARDS: VisitCard[] = [
+  { id: 'train_second_wind', group: 'training', rarity: 'common', hidden: true, passive: [{ t: 'secondWind', pct: 10, at: 20 }], max: 1 },
+  ...(['paperwork', 'facilities', 'compliance'] as const).map((d): VisitCard => ({ id: `train_spec_${d}`, group: 'training', rarity: 'common', hidden: true, passive: [{ t: 'deptUp', dept: d }], max: 1 })),
+  { id: 'album_bonus', group: 'album', rarity: 'common', hidden: true, passive: [{ t: 'stat', stat: ['hp', 'atk', 'def', 'mag', 'res', 'spd'], pct: 0.5 }], max: 10 },
 ];
 const SKILL_SET = new Set<string>([...SKILL_IDS, ...SV_SKILL_IDS]);
 const STATS = new Set<string>(STAT_KEYS);
@@ -205,7 +272,7 @@ export const VISIT_CARDS: readonly VisitCard[] = [...raw.cards.map(c => {
   if (c.merger && (!SKILL_SET.has(c.merger.active) || !c.merger.skills.length || c.merger.skills.some(k => k.id !== c.merger!.active))) bad(`${c.id}: merger`);
   if (!(c.max >= 1)) bad(`${c.id}: max`);
   return c;
-}), ...HELPERS];
+}), ...HELPERS, ...PERK_CARDS, ...TRAINING_CARDS];
 const BY_ID = new Map(VISIT_CARDS.map(c => [c.id, c]));
 if (BY_ID.size !== VISIT_CARDS.length) bad('duplicate ids');
 for (const c of VISIT_CARDS) if (c.merger && (!BY_ID.get(c.merger.catalyst) || BY_ID.get(c.merger.catalyst)!.group !== 'passive')) bad(`${c.id}: catalyst`);

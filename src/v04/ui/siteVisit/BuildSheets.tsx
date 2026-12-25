@@ -3,6 +3,7 @@
 // v2 prototype's (docs/proposals/adventurer-mode-v2): the proposal card in teal, the two cards sliding together, the
 // APPROVED stamp; reduced motion shows the result at once (docs/58 §13.4).
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { AUTO_PRESETS, activeSets, epicMeter, pinSlots, pinnable, type AutoPreset, type SiteVisitState } from '../../engine/siteVisitCore';
 import { EPIC_PITY, SETS, visitCard, type SetId } from '../../engine/siteVisitData';
 import { SKILL_MAX_LEVEL } from '../../engine/skills';
@@ -27,9 +28,12 @@ export function QueuedSurface({ id, kind, open, label, onClose, children, data }
   useBack(shown, onClose);
   useDialogFocus(shown, box);
   if (!shown) return null;
-  return <div className="sv-ov-scrim" data-overlay={kind} onClick={kind === 'sheet' ? onClose : undefined}>
+  const surface = <div className="sv-ov-scrim" data-overlay={kind} onClick={kind === 'sheet' ? onClose : undefined}>
     <section ref={box} tabIndex={-1} className={kind === 'popup' ? 'sv-ov-pop' : 'sv-sheet sv-ov-sheet'} role="dialog" aria-modal="true" aria-label={label} data-sheet={data} onClick={e => e.stopPropagation()}>{children}</section>
   </div>;
+  // Over the whole visit, not inside the sheet that opened it (that one may be scrolled, or slide in on a transform).
+  const host = typeof document !== 'undefined' ? document.querySelector('[data-site-visit] .sv-app') : null;
+  return host ? createPortal(surface, host) : surface;
 }
 
 // ---------------------------------------------------------------- the Merger scene (docs/58 §6.3)

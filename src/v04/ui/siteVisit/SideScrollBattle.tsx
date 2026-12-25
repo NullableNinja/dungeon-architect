@@ -16,7 +16,9 @@ import { MERGERS } from '../../engine/siteVisitData';
 import { cardName } from '../../engine/siteVisitText';
 import { STAND_INS } from './standIns';
 import { groupBeats } from '../beats';
-import { EffectSprite, FxSprite, StatusIcon } from '../art05';
+import { EffectSprite, FxSprite, MonsterSprite, StatusIcon } from '../art05';
+import { pickMonsterLook } from '../../engine/monsterLooks';
+import type { MonsterId } from '../../engine/types';
 import { play } from '../sound';
 import { AgentSprite, FoeSprite } from './visitArt';
 
@@ -70,7 +72,8 @@ export function SideScrollBattle({ battle, foes, agent, speed, reduced, width, o
   /** v2 P7: the build the fight was played with (a Merger labels its own hits). */ owned?: Record<string, number>;
   onDone: () => void; onHeroHp?: (hp: number) => void;
 }) {
-  const beats = useMemo(() => groupBeats(battle.events), [battle]);
+  // v2 P8: with a Chaperone the engine plays on after the agent falls (the Chaperone cannot); the screen stops there.
+  const beats = useMemo(() => { const ko = battle.events.findIndex(e => e.kind === 'ko' && e.target === 'c'); return groupBeats(ko >= 0 ? battle.events.slice(0, ko + 1) : battle.events); }, [battle]);
   const [beat, setBeat] = useState(-1);
   const [floats, setFloats] = useState<Float[]>([]);
   const [shots, setShots] = useState<Shot[]>([]);
@@ -155,6 +158,7 @@ export function SideScrollBattle({ battle, foes, agent, speed, reduced, width, o
       onAnimationEnd={() => setShots(list => list.filter(x => x.key !== s.key))} aria-hidden="true"><EffectSprite skill={s.skill} /></span>);
 
   const heroUnit = battle.units[0]!;
+  const chap = battle.units.find(u => u.id === 'k'); // v2 P8: the Chaperone, behind the agent
   const heroAlive = (hp[0] ?? 0) > 0;
   return <div className="sv-battle" data-battle-beats={beats.length} data-beat={beat} aria-hidden="true">
     <div className={`sv-actor sv-flip ${actor === heroUnit.id ? (reduced ? '' : 'sv-lunge-r') : ''} ${hurt.has(heroUnit.id) ? 'sv-hurt' : ''} ${heroAlive ? '' : 'sv-ko'}`} style={{ left: HERO_LEFT }} data-unit="hero">
@@ -163,6 +167,9 @@ export function SideScrollBattle({ battle, foes, agent, speed, reduced, width, o
       <div className="sv-hpb"><i style={{ width: `${Math.max(0, Math.min(100, ((hp[0] ?? 0) / heroUnit.maxHp) * 100))}%` }} /><b>{abbreviate(Math.max(0, hp[0] ?? 0))}</b></div>
       {floatsOf(0)}{boomsOf(0)}
     </div>
+    {chap && <div className={`sv-actor sv-flip sv-chap ${actor === chap.id && !reduced ? 'sv-lunge-r' : ''}`} style={{ left: 4 }} data-unit="chaperone">
+      <div className="sv-spr"><MonsterSprite look={pickMonsterLook(chap.kind as MonsterId, `sv-chap:${chap.kind}`)} type={chap.kind as MonsterId} pose={actor === chap.id ? 'action' : 'idle'} /><i className="sv-moustache" /></div>
+    </div>}
     {enemies.map(({ u, i }, k) => {
       const f = foes[k];
       if (!f) return null;

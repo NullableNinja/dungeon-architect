@@ -9,7 +9,7 @@ import '@fontsource/anton/latin-400.css';
 import type { CompanyState } from '../../engine/company';
 import {
   VISIT, agentStats, applicants, chooseEvent, chooseOffer, clockOut, currentEvent, dayBattles, dayFights, deptAt, deptBonus, faceKind, fileReport, fixedKind,
-  bossRead, openDoor, previewKind, raidEquivalent, setPins, setPreset, shredOffer, todayFixed, type FightRead,
+  bossRead, openDoor, previewKind, raidEquivalent, setPins, setPreset, shredOffer, startAgentVisit, todayFixed, type FightRead,
   maxHpOf, nextDay, nextWall, nudgeOptions, phaseLine, reportOf, rerollOffer, resolveDay, rollDay, startBlock, startVisit, xpNeed,
   type DayKind, type SiteVisitState,
 } from '../../engine/siteVisit';
@@ -33,6 +33,8 @@ import { eventById } from '../../engine/siteVisitEvents';
 import { AgentSprite, CardArt, DAY_W, DayIcon, FoeSprite, ROOM_W, linedUrl, roomUrl, tapeUrl } from './visitArt';
 import { CompetitorMap, DossierSheet, MapTopBar } from './CompetitorMap';
 import { MergerScene, setLine } from './BuildSheets';
+import { AgentsSheet, type FieldActions } from './FieldAgents';
+import { autoEquip, equip, mergeAll, recruitHero, recruitReferral, setChaperone, train } from '../../engine/siteVisitAgents';
 import { nextVoucherIn } from '../../engine/siteVisit';
 import { abbreviate as abbr } from '../../engine/format';
 import './siteVisit.css';
@@ -172,6 +174,18 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
 
   const rival = rivalOf(v?.chapter ?? desk.chapter);
   const rootProps = { className: `sv-root ${reduced ? 'sv-rm' : ''}`, role: 'dialog', 'aria-modal': true, 'aria-label': 'Competitor Analysis', ref: box, tabIndex: -1, style: t, 'data-site-visit': '', 'data-phase': phase, 'data-stage': v?.stage ?? 'department' } as const;
+  // v2 P8: the Field Agents page's actions (each a pure engine step on the company).
+  const hire = (i: number) => applicants(company, Date.now())[i];
+  const field: FieldActions = {
+    recruit: i => { const a = hire(i); if (a) act(c => recruitHero(c, a, Date.now()).company); },
+    recruitReferral: i => { const a = hire(i); if (a) act(c => recruitReferral(c, a, Date.now()).company); },
+    equip: (card, uid, slot) => act(c => equip(c, card, uid, slot, Date.now())),
+    autoEquip: card => act(c => autoEquip(c, card, Date.now())),
+    mergeAll: () => act(c => mergeAll(c, Date.now())),
+    chaperone: (card, uid) => act(c => setChaperone(c, card, uid, Date.now())),
+    train: (card, rec, choice) => act(c => train(c, card, rec, Date.now(), choice)),
+    pins: (card, pins) => act(c => setPins(c, card, pins, Date.now()), 'stamp'),
+  };
   // ---------------------------------------------------------------- the department: the Competitor Map (docs/58 §3.5)
   if (!v) {
     const last = dept?.last, wait = nextVoucherIn(company, Date.now());
@@ -181,9 +195,10 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
         {filed && last && <p className="sv-stopline" role="status" data-stop-line>Report filed: {abbr(last.gold)} gold paid{last.intelPoints ? `, ${last.intelPoints} Intel` : ''}. A good place to stop{wait !== null ? `: the next Travel Voucher arrives in ${waitLabel(wait)}` : ''}. Nothing here expires.</p>}
         <CompetitorMap dept={dept} onPin={chapter => { setDesk({ view: 'dossier', chapter }); play('page_turn'); }} />
         {!menu && desk.view === 'dossier' && <DossierSheet dept={dept} chapter={desk.chapter} onClose={() => setDesk(d => ({ ...d, view: 'map' }))} onChoose={() => { setDesk(d => ({ ...d, view: 'applicants' })); play('tap'); }} />}
-        {!menu && desk.view === 'applicants' && <ApplicantsSheet company={company} dept={dept} chapter={desk.chapter} list={applicants(company, Date.now())} now={Date.now()} block={startBlock(company)} onClose={() => setDesk(d => ({ ...d, view: 'dossier' }))}
-          onStart={(i, chapter) => { act(c => startVisit(c, i, Date.now(), { chapter }), 'card'); setFiled(false); setPhase('ready'); }}
-          onPins={(card, pins) => act(c => setPins(c, card, pins, Date.now()), 'stamp')} />}
+        {/* v2 P8 (docs/58 §5, §13.1): the Field Agents page: the paper doll, the applicants, the roster, the Album, Send. */}
+        {!menu && desk.view === 'applicants' && <AgentsSheet company={company} dept={dept} chapter={desk.chapter} list={applicants(company, Date.now())} block={startBlock(company)} onClose={() => setDesk(d => ({ ...d, view: 'dossier' }))}
+          onSend={card => { act(c => startAgentVisit(c, card, Date.now(), { chapter: desk.chapter }), 'card'); setFiled(false); setPhase('ready'); }}
+          onSendApplicant={i => { act(c => startVisit(c, i, Date.now(), { chapter: desk.chapter }), 'card'); setFiled(false); setPhase('ready'); }} act={field} />}
         {menu && <MenuSheet v={null} reduced={reduced} onReduced={setReduced} onClose={() => setMenu(false)} onLeave={onClose} onClockOut={() => {}}
           preset={dept?.preset ?? 'balanced'} onPreset={p => act(c => setPreset(c, p, Date.now()))} />}
       </div>

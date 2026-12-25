@@ -8,8 +8,8 @@ import { CLASSES } from './data';
 import { RAID } from './data05';
 import type { ClassId, MonsterId, Stats, StatusId, ThemeId } from './types';
 import {
-  ACTIVE_WEIGHT, BUILD_WEIGHT, D20, EPIC_PITY, MERGERS, RARITY_WEIGHT, SETS, SET_IDS, VISIT, VISIT_CARDS, visitCard,
-  type DayKind, type DealRarity, type Dept, type Passive, type RolledKind, type SetId, type VisitCard,
+  ACTIVE_WEIGHT, BUILD_WEIGHT, D20, EPIC_PITY, FIELD, MERGERS, RARITY_WEIGHT, SETS, SET_IDS, VISIT, VISIT_CARDS, visitCard,
+  type ChapSkill, type DayKind, type DealRarity, type Dept, type KitSlot, type Passive, type PersonalityId, type RolledKind, type SetId, type VisitCard,
 } from './siteVisitData';
 import { SKILL_MAX_LEVEL } from './skills';
 import type { BuffKind, MysteryId, RuleId } from './siteVisitIndex';
@@ -58,7 +58,9 @@ export interface HeroSnap { hp: number; level: number; owned: Record<string, num
   /** v2 P6: the event buffs acting on the contractor's stats then. */
   buffs?: Buff[];
   /** v2 P7: the build rules the fight was played under (absent: 1, before policy sets; see BUILD_RULES). */
-  rules?: number }
+  rules?: number;
+  /** v2 P8: the Chaperone in this fight (a second crew Combatant). */
+  chap?: { type: MonsterId; level: number; skill: ChapSkill; mult?: number } }
 /** One fight's inputs. v2: the CEO's boardroom rule and which phase this is (1 is the first). */
 export interface Fight { foes: FoeSpec[]; hero: HeroSnap; won: boolean; rule?: RuleId; phase?: number;
   /** Tommy's playtest: a sudden-death round (1, 2, …) after the engine's action cap; both sides hit 25% harder each round. */
@@ -142,6 +144,13 @@ export interface SiteVisitState {
   preset?: AutoPreset;
   /** The Admin set's grants already paid (its 3 and 4: a reroll, a Shred), and the Wellness set's full heal used. */
   setGrants?: number[]; fullHeal?: boolean;
+  // ---------------- v2 P8, Field Agents (docs/58 §5)
+  /** The Chaperone along on this visit. */
+  chaperone?: Chaperone;
+  /** Field Kit items found on this visit ("kit_stapler:1"), filed into the inventory with the report. */
+  found?: string[];
+  /** A Training Record's Second wind, used this visit. */
+  secondWind?: boolean;
 }
 /** The department: Travel Vouchers, records and each contractor's seniority. */
 export interface SiteVisitDept {
@@ -151,7 +160,9 @@ export interface SiteVisitDept {
   /** The highest chapter open (1–6) and the best day per chapter. */
   chapters: number; best: Record<string, number>;
   /** Per Case Files card: cumulative days survived and the best day (the Field Report stamp); v2 P7, its pinned cards. */
-  agents: Record<string, { days: number; best: number; pins?: string[] }>;
+  agents: Record<string, { days: number; best: number; pins?: string[];
+    /** v2 P8: the best day this agent reached at each rival (the Album's polaroid). */
+    byRival?: Record<string, number> }>;
   /** Intel files sent to Head Office (each strips the Nemesis's counter for its next visit). */
   intel: number;
   /** The last filed report, for the department page. */
@@ -166,7 +177,31 @@ export interface SiteVisitDept {
   revealed?: Record<string, boolean>; defectors?: number;
   /** v2 P7: the Auto-pick preset the next visit starts with (absent: balanced). */
   preset?: AutoPreset;
+  // ---------------- v2 P8, Field Agents (docs/58 §5): every field optional and repaired
+  /** The roster (8 classes × 2 looks). */
+  roster?: FieldAgent[];
+  /** The Field Kit inventory (items persist between visits; mode-only, never the crew's gear). */
+  items?: KitItem[];
+  /** Exit Interview referrals and defectors' files waiting: each recruits a Case Files hero at Seniority 1. */
+  referrals?: number;
+  /** Visits each Chaperone has joined (its level), by crew uid or 'intern' (the Slime Intern on work experience). */
+  chaps?: Record<string, number>;
 }
+/** A Field Kit item (docs/58 §5.4): its definition (a `kit_*` card) and grade, 1 Common to 4 Executive. */
+export interface KitItem { u: string; d: string; g: number }
+/** A Field Agent (docs/58 §5): a Case Files hero on the roster. Seniority stays in `agents[card].days`. */
+export interface FieldAgent {
+  card: string; cls: ClassId; name: string; look: string; personality: PersonalityId;
+  /** Training Record points unspent, and the records bought (docs/58 §5.3). */
+  points?: number;
+  training?: { start?: string; kit?: KitSlot; redTape?: boolean; secondWind?: boolean; specialism?: Dept };
+  /** The Field Kit on the paper doll: an item uid per slot. */
+  kit?: Partial<Record<KitSlot, string>>;
+  /** The Chaperone: a crew uid, or absent for the Slime Intern on work experience. */
+  chap?: string;
+}
+/** The Chaperone on a visit (docs/58 §5.5): one of your crew in a fake moustache; the mode sets its strength. */
+export interface Chaperone { key: string; type: MonsterId; name: string; level: number; skill: ChapSkill }
 export interface FieldReport {
   agent: Agent; chapter: number; day: number; home: boolean; level: number;
   fights: number; kills: number; elites: number; bosses: number;
@@ -185,6 +220,8 @@ export interface FieldReport {
   eventIntel?: number; prizes?: number; secrets?: number; revealed?: boolean; defectors?: number;
   /** Tommy's playtest: a partial report at the CEO's door; a loss told as a story, with one fix. */
   partial?: boolean; story?: { line: string; fix: string };
+  /** v2 P8: the Field Kit items this visit files into the inventory (definitions), and the Chaperone along. */
+  items?: string[]; chaperone?: { name: string; level: number };
 }
 
 
@@ -224,11 +261,11 @@ export function activeSets(owned: Record<string, number>): { id: SetId; n: numbe
     return { id, n: counts[id]!, tiers: tiers.map(t => t.n), bonus: tiers.flatMap(t => t.bonus) };
   });
 }
-/** Every passive effect the build holds, copies counted, with the set bonuses under rules 2: [effect, multiplier]. */
-function effects(owned: Record<string, number>, rules = BUILD_RULES): [Passive, number][] {
-  const out: [Passive, number][] = [];
-  for (const [id, n] of Object.entries(owned)) for (const p of visitCard(id)?.passive ?? []) out.push([p, n]);
-  if (rules >= 2) for (const s of activeSets(owned)) for (const p of s.bonus) out.push([p, 1]);
+/** Every passive effect the build holds, copies counted, with the set bonuses under rules 2: [effect, multiplier, from a Field Kit item]. */
+function effects(owned: Record<string, number>, rules = BUILD_RULES, withKit = false): [Passive, number, boolean][] {
+  const out: [Passive, number, boolean][] = [];
+  for (const [id, n] of Object.entries(owned)) { const kit = visitCard(id)?.group === 'kit'; for (const p of visitCard(id)?.passive ?? []) out.push([p, n, withKit && kit]); }
+  if (rules >= 2) for (const s of activeSets(owned)) for (const p of s.bonus) out.push([p, 1, false]);
   return out;
 }
 /** The sum of one numeric effect over the build (`pct`, `n` or `value`), set bonuses included. */
@@ -266,8 +303,12 @@ export function agentStats(v: BuildView, opts: { noDepts?: boolean } = {}): { st
     // v2 P7 (docs/58 §6.3): a Merger fires its active at Lv 5 on its own cadence(s), and counts in the active's department.
     if (card.merger) { for (const k of card.merger.skills) mods.skills!.push({ ...k, level: SKILL_MAX_LEVEL }); depts[card.dept!] = (depts[card.dept!] ?? 0) + 1; }
   }
-  for (const [p, n] of effects(v.owned, rules)) {
-    if (p.t === 'stat') for (const k of p.stat) pct[k] = (pct[k] ?? 0) + p.pct * n;
+  // v2 P8 (docs/58 §5.4, §9.4): a whole Field Kit adds at most FIELD.kitCapPct to any stat.
+  const kitPct: Partial<Record<keyof Stats, number>> = {};
+  for (const [id, n] of Object.entries(v.owned)) { const card = visitCard(id); if (card?.group === 'kit') for (const p of card.passive ?? []) if (p.t === 'stat') for (const k of p.stat) kitPct[k] = (kitPct[k] ?? 0) + p.pct * n; }
+  for (const [k, x] of Object.entries(kitPct)) pct[k as keyof Stats] = (pct[k as keyof Stats] ?? 0) + Math.min(FIELD.kitCapPct, x!);
+  for (const [p, n, kit] of effects(v.owned, rules, true)) {
+    if (p.t === 'stat' && !kit) for (const k of p.stat) pct[k] = (pct[k] ?? 0) + p.pct * n;
     if (p.t === 'mod') mods[p.key] += p.value * n;
     if (p.t === 'execute') mods.executeBelow = Math.max(mods.executeBelow, p.value);
     if (p.t === 'heal') heal += p.pct * n;
@@ -278,6 +319,9 @@ export function agentStats(v: BuildView, opts: { noDepts?: boolean } = {}): { st
     if (p.t === 'perLevel') for (const k of p.stat) pct[k] = (pct[k] ?? 0) + p.pct * n * (v.level - 1);
     if (p.t === 'reviveAt') mods.reviveHpPct = Math.max(mods.reviveHpPct, p.pct);
     if (p.t === 'firstAction') mods.ambush = true;
+    // v2 P8: Bookish's department power, a Training Record's Specialism.
+    if (p.t === 'deptPower' && Object.keys(v.owned).some(id => { const c = visitCard(id); return isActiveCard(c) && c!.dept === p.dept; })) mods.skillPower! += p.pct / 100;
+    if (p.t === 'deptUp' && depts[p.dept]) depts[p.dept] = depts[p.dept]! + 1;
   }
   // Inbox Zero: the first active fires one action earlier (the cadence offset, docs/58 §6.2 #30).
   if (rules >= 2 && hasEffect(v.owned, 'inbox', rules) && mods.skills!.length) mods.skills![0] = { ...mods.skills![0]!, offset: (mods.skills![0]!.offset ?? 0) + 1 };
@@ -407,6 +451,8 @@ export function drawOffer(v: SiteVisitState): string[] {
   }
   const pity = Math.min(EPIC_PITY.max, v.epicPity ?? 0);
   const left = pool.filter(card => !out.includes(card.id));
+  // v2 P8: a Methodical agent's first hand of a visit shows four cards.
+  const size = src === 'start' && v.offerN === 1 ? Math.max(3, effectSum(v.owned, 'firstHand')) : 3;
   const catalysts = new Set(MERGERS.filter(m => (v.owned[m.merger!.active] ?? 0) >= SKILL_MAX_LEVEL - 1).map(m => m.merger!.catalyst));
   const weight = (card: VisitCard) => RARITY_WEIGHT[card.rarity as DealRarity] * (card.rarity === 'epic' ? EPIC_PITY.step ** pity : 1) * (card.active ? ACTIVE_WEIGHT : 1)
     * (card.active && v.owned[card.id] !== undefined ? BUILD_WEIGHT.ownedActive : 1) * (catalysts.has(card.id) ? BUILD_WEIGHT.catalyst : 1);
@@ -415,6 +461,6 @@ export function drawOffer(v: SiteVisitState): string[] {
     const epics = left.filter(c => c.rarity === 'epic');
     if (epics.length && out.length < 3) { const e = epics[weighted(rng, epics.map(weight))]!; out.push(e.id); left.splice(left.indexOf(e), 1); }
   }
-  while (out.length < 3 && left.length) out.push(left.splice(weighted(rng, left.map(weight)), 1)[0]!.id);
+  while (out.length < size && left.length) out.push(left.splice(weighted(rng, left.map(weight)), 1)[0]!.id);
   return out;
 }

@@ -47,7 +47,7 @@ const V1_IDS = ['throwing_stars', 'fireball', 'chain_lightning', 'ice_shard', 'p
   'termination_notice', 'severance_package', 'hostile_takeover', 'cross_training', 'non_compete', 'sig_knight', 'sig_paladin', 'sig_rogue', 'sig_ranger', 'sig_barbarian', 'sig_mage', 'sig_cleric', 'sig_bard'];
 
 describe('the 77 cards as data (docs/58 §6.1, src/v04/content/siteVisit/)', () => {
-  const the77 = VISIT_CARDS.filter(c => !['kit', 'scar'].includes(c.group));
+  const the77 = VISIT_CARDS.filter(c => !['kit', 'scar', 'perk', 'training', 'album'].includes(c.group)); // the mode's hidden helpers are not among the 77
   it('12 actives, 37 passives, 16 class signatures, 4 pacts and 8 Mergers', () => {
     expect(the77).toHaveLength(77);
     const n = (g: string) => the77.filter(c => c.group === g).length;
