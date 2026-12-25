@@ -4745,3 +4745,43 @@ Each commit must include at least one new change marker. Include date/time with 
   - phone e2e (`vite preview --port 4859`, `--retries=1 --trace off`): 107 passed, 1 skipped, 0 flaky;
   - 16 validators PASS; CSS baseline unchanged after regeneration.
 - [Work log](worklogs/claude/20261225-claude-v1-wire-002.md).
+<!-- change: 20261225-claude-ca-rest-001 -->
+### 20261225-claude-ca-rest-001 — Competitor Analysis: the walk's doorway layer (event rooms, the Bullseye's secret door, the CEO's door)
+- Date: 2026-12-25 UTC. Actor: Claude (engineer). Branch `claude/v1-ca-rest` from v0.22.0. Closes the P11 hand-back "the doors have a lookup but no doorway layer".
+- `src/v04/ui/siteVisit/doorways.tsx` (pure): a door at each stop where one belongs, from the visit's known day kinds (no random stream, no visit change). `STAND_INS.doors` lists the day kinds that get a door and each door kind's manifest ids (`{biome}_door` today), drawn through the existing `caUrl` lookup, else the CSS stand-in arch. CA-2 to CA-5's doors draw by manifest id alone.
+- The walk draws them past the agent's stop (off during fights). The Bullseye and CEO sheets cover the floor, so each sheet's kicker shows today's door as a badge from the same lookup. The CEO door's world no longer snaps back a day under its sheet.
+- Evidence: tsc 0; the 16 Site Visit suites + `ca1-art-wiring` 215 passed (new `v2-site-visit-doorways` 4); siteVisit.css baseline 556 → 567 (that entry only); build OK; screenshots at 390×844 DSF 2 looked at and fixed (sheet cover, snap-back, badge overlap). [Work log](worklogs/claude/20261225-claude-ca-rest-001.md).
+- Shared files touched: `tests/fixtures/css-baseline.json` (siteVisit.css entry only).
+
+<!-- change: 20261225-claude-ca-rest-002 -->
+### 20261225-claude-ca-rest-002 — Competitor Analysis: doc 58 §14 guard study re-run; model-fidelity fixes; a report with recommended values
+- Date: 2026-12-25 UTC. Actor: Claude (engineer). Branch `claude/v1-ca-rest`.
+- PR #72's proposal study **did not load** on today's tip (the live 77-card pool broke its v1 lookup); fixed, 23/40 as the integration receipt. Its Contract Terms now match the engine's rules (second aide 0.7/0.8 on its own stream, the Mystery toll before the Mystery, only day 29's Break Room closed); tree price reads `TREE_COST`. No balance number changed.
+- Guards after: 23/40 (`extra_elite_aide` now passes, −4.17; `no_break_room` now fails honestly, −1.88). The shipped-engine study (the authority): every chapter 18.33–33.75 (Slagworks' proposal-model miss is the model's stale leanings), pay below a raid everywhere, class spread fails chapters 3–8.
+- **For the lead** ([report](docs/audits/2026-12-25-ca-guards.md)): Foes +10% → +5% (−4.79); the toll 5% → 20% (−3.96); replace One fewer reroll and No Break Room (no value reaches −3). Card concentration is items 24/25; full meta ch1 is Tommy's.
+- Evidence: proposal study 5 passed, byte-identical twice; shipped-engine study passed its asserted guards; sim tsc clean apart from the untouched `goldfind-equip` pending test; root tsc 0. [Work log](worklogs/claude/20261225-claude-ca-rest-002.md).
+
+<!-- change: 20261225-claude-ca-rest-003 -->
+### 20261225-claude-ca-rest-003 — Competitor Analysis: the Chaperone without the run-skill echo, and doc 58's Merger hooks (build rules 3); balance re-run and retune
+- Date: 2026-12-25 UTC. Actor: Claude (engineer). Branch `claude/v1-ca-rest`. Closes the P7 hand-back (Merger hooks needing engine changes) and the P8 finding (the Chaperone echoes run skills).
+- **Engine** (`battle.ts`, optional and inert when absent; the 600-battle corpus replays identically): `Combatant.noSkills`; `SkillMod.burnStacks/all/crit`; `BattleMods.frozenTakenPct/thornsShock/poisonLeechPct/critBleedPct`. **Site Visit:** `BUILD_RULES` 3. The Chaperone fires only its species skill. Each Merger plays doc 58 §6.3's hook from `MergerSpec.hooks`, replacing P7's cadence and stat-line stand-ins. Fights saved under rules 1–2 replay as played. Seven Merger effect lines now say what they do.
+- **Balance:** the hooks alone move nothing (Mergers are in 2–7% of day-30 builds). Stopping the echo cost 3–5 points everywhere (chapters 2, 7 and 8 fell under 18%). **Retune (lead's delegated call; new fights only):** `VISIT.dayGrowth` 1.048 → 1.047 (P8 had raised it for the Chaperone with its echo), Pandemonium 1.05 → 1.049, Undertow's CEO hit 1.45 → 1.41. After, on the shipped engine: first visit 27.92; chapters 18.33–33.33; RE a minute ≤ 55% / 47% of a raid at 1× / 4×; tree 41.2 visits; full meta ch8 43.13 (ch1 91.04 as before, for Tommy). Class spread and top card unchanged misses (report §7; items 24/25).
+- Evidence: tsc 0; full vitest 155 files, 2229 passed / 77 skipped / 0 failed; new `v2-site-visit-merger-hooks` 8; shipped-engine and proposal studies as above (proposal JSON byte-identical). [Report](docs/audits/2026-12-25-ca-guards.md) · [Work log](worklogs/claude/20261225-claude-ca-rest-003.md).
+- Shared files touched: `src/v04/engine/battle.ts` (new optional fields only).
+
+<!-- change: 20261225-claude-ca-rest-004 -->
+### 20261225-claude-ca-rest-004 — Competitor Analysis: no CEO or elite fight stalls past sudden death (Tommy's "neither of us could kill the other"), asserted
+- Date: 2026-12-25 UTC. Actor: Claude (engineer). Branch `claude/v1-ca-rest`. Test only.
+- `tests/v2-site-visit-fight-bound.test.ts`: (1) real visits under Auto, 8 chapters × 8 classes × 2 seeds at expected and full meta, every elite, ambush and CEO fight; (2) an unkillable stress build (survival cards maxed, 10M HP) against every rival's elites and CEO on days 10/20/30/60, at no meta and full meta (512 fights). Asserts no stalemate, ≤ 3 sudden-death rounds a phase (cap 10), each round within the 120-action cap.
+- Measured first: 4,124 Auto fights, 0 stalls, ≤ 1 round; 1,024 stress fights, 0 stalls, ≤ 2 rounds. Test 2 passed (4.7 s). [Work log](worklogs/claude/20261225-claude-ca-rest-004.md).
+
+<!-- change: 20261225-claude-ca-rest-005 -->
+### 20261225-claude-ca-rest-005 — Competitor Analysis remainder: the Mystery door's plaque centred; every gate on the branch tip
+- Date: 2026-12-25 UTC. Actor: Claude (engineer). Branch `claude/v1-ca-rest`. One existing CSS rule (no selector added).
+- Gates: tsc 0; full vitest 2229 passed / 77 skipped / 0 failed; `LONG_GUARDS` v10-balance 54/54 (318 s); build OK; 16 validators PASS; e2e (webServer `vite preview --port 4869`, `--retries=1 --trace off`): site-visit 12 passed, full phone suite 85 passed / 1 skipped (existing) / 0 failed / 0 flaky; doorway screenshots at 390×844 DSF 2 looked at and fixed. [Work log](worklogs/claude/20261225-claude-ca-rest-005.md).
+
+<!-- change: 20261225-claude-ca-rest-006 -->
+### 20261225-claude-ca-rest-006 — Competitor Analysis remainder merged with `origin/claude/v1-next`; the proposal-model figure corrected
+- Date: 2026-12-25 UTC. Actor: Claude (engineer). Branch `claude/v1-ca-rest`. Merges f272692 at the lead's request (merge, not rebase). Only the ledger conflicted: both sides' entries kept, 541 markers, no duplicates. v1-next touches none of this branch's engine, Site Visit or simulator files.
+- **Correction to -003:** on the final tip the proposal model is **20/40, not 23/40**. Its v1 base reads `VISIT.dayGrowth`, and my "after" run predated the retune. Confirmed byte-identical at 088ac33 and on the merge. New proposal-model campaign misses (Brimstone 36.67, Spire 36.04) come from the model's stale leanings; the shipped engine still passes every chapter (18.33–33.33). Report §6 corrected, §8 added.
+- Gates on the merge: tsc 0; vitest 179 files, 2386 passed / 78 skipped / 0 failed; `LONG_GUARDS` 54/54 (404 s); build OK; 16 validators PASS; shipped-engine study byte-identical to before the merge; e2e 107 passed / 1 skipped (existing) / 0 failed / 0 flaky. [Work log](worklogs/claude/20261225-claude-ca-rest-006.md).

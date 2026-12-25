@@ -5,6 +5,7 @@ import { playV2Visit, type V2Options, type V2Result } from './siteVisitV2Run';
 import { CONTRACT_TERMS, termIntelMultiplier, type ContractTerm } from './siteVisitV2Agents';
 import { choiceValue, V2_EVENTS } from './siteVisitV2Events';
 import type { PickPolicy } from './siteVisitV2Cards';
+import { TREE_COST } from '../../../src/v04/engine/siteVisitMeta';
 
 export { playV2Visit };
 export type { V2Options, V2Result };
@@ -25,8 +26,8 @@ export const V2 = {
   reCap: 1.25,
   /** Intel per visit: per day survived, per elite, per CEO beaten, per Overtime milestone (every 10 days past 30). */
   intelPerDay: 1, intelElite: 6, intelBoss: 25, intelMilestone: 10,
-  /** The Intelligence Division tree's total price (docs/58 §9.2): 24 nodes. */
-  treeCost: 2400,
+  /** The Intelligence Division tree's total price as shipped (siteVisitMeta.ts TREE_COST: doc 58's 24 nodes × 0.785, 2,935). */
+  treeCost: TREE_COST,
 };
 
 /** The eight rivals (docs/58 §2). Each leans one way so a chapter feels different; the leanings are small on purpose. */

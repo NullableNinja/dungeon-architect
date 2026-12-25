@@ -13,13 +13,21 @@ export interface Combatant {
   statuses?: StatusId[]; resist?: Partial<Record<Element, number>>; look?: string;
   /** v0.7 Strategy Board (Operations node 10): carried-in statuses hit this many times as hard (default 1). */
   statusPower?: number;
+  /** CA rest (docs/58 §5.5): this crew member fires no run skills (the Site Visit's Chaperone, which has its own skill). */
+  noSkills?: boolean;
 }
 /** Run-card effects that act inside a battle (crew side only). */
 /**
  * A run skill a crew member fires. v2 P7 (docs/58 §6.3), optional: `every` overrides the skill's cadence and `offset`
  * shifts it (it fires when the actor's action count plus `offset` is a multiple of `every`). Absent, it is v0.5's rule.
  */
-export interface SkillMod { id: BattleSkillId; level: number; every?: number; offset?: number }
+export interface SkillMod { id: BattleSkillId; level: number; every?: number; offset?: number;
+  /**
+   * CA rest, the Merger hooks (docs/58 §6.3), optional and inert when absent: `burnStacks` lets this skill's Burn stack
+   * up to that many times its own (Burnout); `all` hits every foe (Policy Update's memo); `crit` always crits
+   * (Restructuring's meteor).
+   */
+  burnStacks?: number; all?: boolean; crit?: boolean }
 export interface BattleMods { lifesteal: number; thorns: number; doubleStrike: number; shieldStart: number; executeBelow: number; reviveCharges: number; reviveHpPct: number; skills?: SkillMod[];
   /** v0.7 Strategy Board (R&D): skill damage multiplier (default 1) and the skill level that counts as evolved (default 5). */
   skillPower?: number; evolveAt?: number;
@@ -32,7 +40,14 @@ export interface BattleMods { lifesteal: number; thorns: number; doubleStrike: n
   /** v0.10 R-006 board fatigue: statuses the heroes carried in from the board (and the Sewer Lord's opening poison) can't take them below this % of max HP. */
   fatigueFloorPct?: number;
   /** v1.0 readiness #4: this fight plays sudden death (TUNING.suddenDeathAt); the raid sets it from TUNING.suddenDeathFromDungeon. */
-  suddenDeath?: boolean }
+  suddenDeath?: boolean;
+  /**
+   * CA rest, the Merger hooks (docs/58 §6.3), optional and inert when absent or 0. Crew side only. `frozenTakenPct`:
+   * a Frozen foe takes this % more from every hit (Cold Shoulder). `thornsShock`: thorns also Shock the attacker
+   * (Static Office). `poisonLeechPct`: each poison tick on a foe heals the crew member who poisoned it this % of their
+   * max HP (Toxic Positivity). `critBleedPct`: every crit adds a Bleed stack of this % of the striker's power (Paper Trail).
+   */
+  frozenTakenPct?: number; thornsShock?: boolean; poisonLeechPct?: number; critBleedPct?: number }
 export type BattleEventKind = 'start' | 'action' | 'damage' | 'heal' | 'miss' | 'shield' | 'status' | 'ko' | 'end'
   | 'incident'; // v0.10: a Workplace Incident (phase 'warn' one turn ahead, then 'fire')
 export interface BattleEvent {
@@ -329,6 +344,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
       if (guard && part > 0) { raw -= part; hurt(guard, part, attacker, { special: 'protect' }); if (target.hp <= 0) return; }
     }
     if (guardMult !== 1 && target.side === 'crew') raw = Math.max(1, Math.round(raw * guardMult)); // v0.10 stance DEF
+    if (mods.frozenTakenPct && target.side === 'enemy' && target.frozen > 0 && attacker.side === 'crew') raw = Math.max(1, Math.round(raw * (1 + mods.frozenTakenPct / 100))); // CA rest: Cold Shoulder
     const shocked0 = target.shock > 0 ? Math.round(raw * (1 + STATUS.shock.damageTakenPct / 100)) : raw;
     const shocked = target.marked ? Math.round(shocked0 * (1 + MARK.damageTakenPct / 100)) : shocked0; // v2 P7: Audit Trail's mark
     const amount = Math.round((overtime() || (crewOvertime && attacker.side === 'crew') ? shocked * TUNING.overtimeDamage : shocked) * sudden()); // v0.7 directors: early Overtime; v1.0 sudden death
@@ -357,12 +373,14 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
     const crit = forceCrit || (!attacker.noCrit && chance(attacker.stats.crit)); // v0.10 Power cut
     if (crit) damage = Math.round(damage * (1.5 + attacker.stats.critdmg / 100));
     hurt(target, damage, attacker, { crit, special });
+    if (crit) critBleed(attacker, target); // CA rest: Paper Trail
     if (attacker.side === 'crew' && mods.lifesteal > 0 && attacker.hp > 0) heal(attacker, attacker, Math.round(damage * mods.lifesteal / 100), 'lifesteal', true);
     if (target.side === 'crew' && mods.thorns > 0 && target.hp > 0 && attacker.hp > 0) {
       const back = Math.max(1, Math.round(damage * mods.thorns / 100));
       attacker.hp = Math.max(0, attacker.hp - back);
       emit('damage', `${attacker.name} takes ${back} in office-politics blowback.`, { actor: target.id, target: attacker.id, amount: back, special: 'thorns' });
       if (attacker.hp === 0) knockOut(attacker, target);
+      else if (mods.thornsShock) applyStatus(target, attacker, 'shock', 0); // CA rest: Static Office
     }
     if (target.special === 'stun_attacker' && target.hp > 0 && attacker.hp > 0 && chance(25)) {
       attacker.stunned = 1;
@@ -385,7 +403,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
     };
     if (status === 'burn') dot('burn', STATUS.burn.ticks);
     if (status === 'poison') dot('poison', STATUS.poison.ticks, stack);
-    if (status === 'bleed') dot('bleed', STATUS.bleed.ticks);
+    if (status === 'bleed') dot('bleed', STATUS.bleed.ticks, stack);
     if (status === 'shock') target.shock = STATUS.shock.ticks;
     if (status === 'freeze') target.frozen = Math.max(target.frozen, STATUS.freeze.skips);
     if (!quiet) emit('status', `${target.name} is afflicted: ${status}!`, { actor: source.id, target: target.id, special: status });
@@ -393,16 +411,22 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
   }
 
   /** Skill damage: never dodged, may crit, uses the better of attack and magic. */
-  function skillHit(u: Live, target: Live, scale: number, element: Element, skill: BattleSkillId, opts: { ignoreDefPct?: number; ignoreResist?: boolean } = {}): number {
+  function skillHit(u: Live, target: Live, scale: number, element: Element, skill: BattleSkillId, opts: { ignoreDefPct?: number; ignoreResist?: boolean; crit?: boolean } = {}): number {
     if (target.hp <= 0 || u.hp <= 0) return 0;
     const power = Math.max(u.stats.atk, u.stats.mag) * scale * (u.weakened > 0 ? 0.8 : 1) * (mods.skillPower ?? 1) * (u.fun ? 1 + INCIDENT_TUNING.funAtkPct / 100 : 1); // v0.10 Mandatory fun
     const defence = (element === 'physical' ? target.stats.def : target.stats.res) * (1 - (opts.ignoreDefPct ?? 0) / 100);
     let damage = Math.max(1, Math.round(power * 100 / (100 + Math.max(0, defence))));
     if (!opts.ignoreResist) damage = resisted(target, element, damage);
-    const crit = !u.noCrit && chance(u.stats.crit); // v0.10 Power cut
+    const crit = opts.crit || (!u.noCrit && chance(u.stats.crit)); // v0.10 Power cut; CA rest: Restructuring always crits
     if (crit) { damage = Math.round(damage * (1.5 + u.stats.critdmg / 100)); if (target.bleed) target.bleed.damage *= 2; }
     hurt(target, damage, u, { crit, special: skill });
+    if (crit) critBleed(u, target); // CA rest: Paper Trail
     return damage;
+  }
+  /** CA rest (docs/58 §6.3, Paper Trail): a crew crit adds a Bleed stack. Inert without `critBleedPct`. */
+  function critBleed(u: Live, target: Live) {
+    if (!mods.critBleedPct || u.side !== 'crew' || u.hp <= 0 || target.hp <= 0) return;
+    applyStatus(u, target, 'bleed', Math.round(Math.max(u.stats.atk, u.stats.mag) * (mods.skillPower ?? 1) * mods.critBleedPct / 100), false, true);
   }
 
   // v2 P7 (docs/58 §6.2): Audit Trail marks the strongest foe on `side`; evolved (Full Audit), the mark jumps on a KO.
@@ -414,7 +438,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
     who.marked = MARK.actions;
     emit('status', `${who.name} is marked for audit (takes more damage).`, { actor: by.id, target: who.id, special: 'marked' });
   }
-  function fireSkill(u: Live, id: BattleSkillId, level: number) {
+  function fireSkill(u: Live, id: BattleSkillId, level: number, hook: Pick<SkillMod, 'burnStacks' | 'all' | 'crit'> = {}) {
     if (u.career?.skillLevel) level += u.career.skillLevel; // v0.7 careers
     const spec = SKILLS[id], mult = skillLevelMult(level), evo = mods.evolveAt ? level >= mods.evolveAt : isEvolved(level);
     const power = Math.max(u.stats.atk, u.stats.mag) * (mods.skillPower ?? 1);
@@ -428,7 +452,11 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
         break;
       case 'fireball': {
         const t = first(); if (!t) break;
-        skillHit(u, t, spec.scale * mult, spec.element, id); applyStatus(u, t, 'burn', Math.round(power * 0.2 * mult));
+        skillHit(u, t, spec.scale * mult, spec.element, id);
+        const burn = Math.round(power * 0.2 * mult);
+        // CA rest (Burnout): the Burn stacks, up to `burnStacks` times one Inferno's.
+        if (hook.burnStacks && t.hp > 0 && t.burn) { t.burn = { ticks: STATUS.burn.ticks, damage: Math.min(t.burn.damage + Math.max(1, burn), Math.max(1, burn) * hook.burnStacks), from: u.id }; emit('status', `${t.name}'s burn stacks!`, { actor: u.id, target: t.id, special: 'burn' }); }
+        else applyStatus(u, t, 'burn', burn);
         if (evo) for (const o of others()) if (o !== t) skillHit(u, o, spec.scale * mult * 0.4, spec.element, id);
         break;
       }
@@ -456,15 +484,18 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
         for (const o of others()) applyStatus(u, o, 'poison', Math.round(power * spec.scale * mult), false, evo);
         break;
       case 'meteor':
-        for (const o of others()) { skillHit(u, o, spec.scale * mult, spec.element, id); if (evo) applyStatus(u, o, 'freeze', 0); }
+        for (const o of others()) { skillHit(u, o, spec.scale * mult, spec.element, id, { crit: hook.crit }); if (evo) applyStatus(u, o, 'freeze', 0); }
         break;
       case 'paper_cut':
         for (let i = 0; i < 4 + (evo ? 3 : 0); i++) { const t = random(); if (!t) break; skillHit(u, t, spec.scale * mult, spec.element, id); applyStatus(u, t, 'bleed', Math.round(power * 0.08 * mult)); }
         break;
       case 'arcane_memo': {
         const t = first(); if (!t) break;
-        skillHit(u, t, spec.scale * mult, spec.element, id, { ignoreDefPct: 30, ignoreResist: true });
-        if (evo && t.hp > 0) { t.weakened = 3; emit('status', `${t.name} must read the memo (attack down).`, { actor: u.id, target: t.id, special: 'weaken' }); }
+        // CA rest (Policy Update): the memo goes to every foe, the first target first.
+        for (const o of hook.all ? [t, ...others().filter(x => x !== t)] : [t]) {
+          skillHit(u, o, spec.scale * mult, spec.element, id, { ignoreDefPct: 30, ignoreResist: true });
+          if (evo && o.hp > 0) { o.weakened = 3; emit('status', `${o.name} must read the memo (attack down).`, { actor: u.id, target: o.id, special: 'weaken' }); }
+        }
         break;
       }
       // ---------- v2 P7 (docs/58 §6.2): the Site Visit's four new actives
@@ -536,6 +567,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
     if (mods.fatigueFloorPct && u.side === 'enemy' && p.from === u.id) { const floor = Math.max(1, Math.ceil(u.maxHp * mods.fatigueFloorPct / 100)); damage = u.hp <= floor ? 0 : Math.min(damage, u.hp - floor); }
     u.hp = Math.max(0, u.hp - damage); p.ticks -= 1;
     emit('damage', `${u.name} suffers ${damage} ${label} damage.`, { actor: p.from, target: u.id, amount: damage, special: key });
+    if (mods.poisonLeechPct && key === 'poison' && u.side === 'enemy') { const src = units.find(x => x.id === p.from); if (src && src.side === 'crew' && src.hp > 0) heal(src, src, src.maxHp * mods.poisonLeechPct / 100, 'toxic_positivity', true); } // CA rest: Toxic Positivity
     if (p.ticks <= 0) u[key] = null;
     if (u.hp === 0) { knockOut(u, units.find(x => x.id === p.from) ?? u); return true; }
     return false;
@@ -559,7 +591,7 @@ export function simulateBattle({ crew, enemies, seed, mods, director }: { crew: 
     if (!target) return;
     emit('action', special ? `${u.name} uses a special!` : `${u.name} attacks.`, { actor: u.id, target: target.id, special: special ? u.special : undefined });
     if (special && director?.ability === 'delegation' && u.side === 'crew' && u.id !== director.unit) lastCrewSpecial = u.special; // doc 57 Lords: Delegation
-    try { if (!(special && directorTurn(u, target))) attackStep(u, target, special); } finally { if (u.side === 'crew' && u.hp > 0) for (const skill of mods.skills ?? []) if ((u.actions + (skill.offset ?? 0)) % (skill.every ?? SKILLS[skill.id].every) === 0) fireSkill(u, skill.id, skill.level); } // v2 P7: the cadence override
+    try { if (!(special && directorTurn(u, target))) attackStep(u, target, special); } finally { if (u.side === 'crew' && u.hp > 0 && !u.noSkills) for (const skill of mods.skills ?? []) if ((u.actions + (skill.offset ?? 0)) % (skill.every ?? SKILLS[skill.id].every) === 0) fireSkill(u, skill.id, skill.level, skill); } // v2 P7: the cadence override; CA rest: the Chaperone fires none
     // v0.7 roster: career splash on specials; Howl lasts a number of the unit's own actions.
     if (special && u.career?.splashPct && u.hp > 0) for (const f of foes(u)) if (f !== target) strike(u, f, u.career.splashPct / 100, 'splash');
     if (u.howl) u.howl -= 1;
